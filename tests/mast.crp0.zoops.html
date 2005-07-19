@@ -1,0 +1,990 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<HTML>
+<HEAD>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<TITLE>MAST</TITLE>
+<STYLE type="text/css">
+  TD.invisible { color: '#D5F0FF'; }
+  TD.c0 { background: aqua; color: black; }
+  TD.cw0 { background: aqua; color: black; font: 50% sans-serif; }
+  TD.c1 { background: blue; color: white; }
+  TD.cw1 { background: blue; color: white; font: 50% sans-serif; }
+  TD.c2 { background: red; color: white; }
+  TD.cw2 { background: red; color: white; font: 50% sans-serif; }
+  TD.c3 { background: fuchsia; color: black; }
+  TD.cw3 { background: fuchsia; color: black; font: 50% sans-serif; }
+  TD.c4 { background: yellow; color: black; }
+  TD.cw4 { background: yellow; color: black; font: 50% sans-serif; }
+  TD.c5 { background: lime; color: black; }
+  TD.cw5 { background: lime; color: black; font: 50% sans-serif; }
+  TD.c6 { background: teal; color: white; }
+  TD.cw6 { background: teal; color: white; font: 50% sans-serif; }
+  TD.c7 { background: #444444; color: white; }
+  TD.cw7 { background: #444444; color: white; font: 50% sans-serif; }
+  TD.c8 { background: green; color: white; }
+  TD.cw8 { background: green; color: white; font: 50% sans-serif; }
+  TD.c9 { background: silver; color: black; }
+  TD.cw9 { background: silver; color: black; font: 50% sans-serif; }
+  TD.c10 { background: purple; color: white; }
+  TD.cw10 { background: purple; color: white; font: 50% sans-serif; }
+  TD.c11 { background: olive; color: black; }
+  TD.cw11 { background: olive; color: black; font: 50% sans-serif; }
+  TD.c12 { background: navy; color: white; }
+  TD.cw12 { background: navy; color: white; font: 50% sans-serif; }
+  TD.c13 { background: maroon; color: white; }
+  TD.cw13 { background: maroon; color: white; font: 50% sans-serif; }
+  TD.c14 { background: black; color: white; }
+  TD.cw14 { background: black; color: white; font: 50% sans-serif; }
+  TD.c15 { background: white; color: black; }
+  TD.cw15 { background: white; color: black; font: 50% sans-serif; }
+  B.red { color: red; }
+  TD.red { color: red; }
+  TH.red { color: red; }
+  B.blue { color: blue; }
+  TD.blue { color: blue; }
+  TH.blue { color: blue; }
+  B.orange { color: orange; }
+  TD.orange { color: orange; }
+  TH.orange { color: orange; }
+  B.green { color: green; }
+  TD.green { color: green; }
+  TH.green { color: green; }
+  B.black { color: black; }
+  TD.black { color: black; }
+  TH.black { color: black; }
+  B.magenta { color: magenta; }
+  TD.magenta { color: magenta; }
+  TH.magenta { color: magenta; }
+  B.pink { color: pink; }
+  TD.pink { color: pink; }
+  TH.pink { color: pink; }
+  B.yellow { color: yellow; }
+  TD.yellow { color: yellow; }
+  TH.yellow { color: yellow; }
+  B.turquoise { color: turquoise; }
+  TD.turquoise { color: turquoise; }
+  TH.turquoise { color: turquoise; }
+</STYLE>
+</HEAD>
+<BODY BGCOLOR='#D5F0FF'>
+<A NAME=top_buttons></A><HR>
+<TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#00FFFF'><A HREF='#motifs'><B>Dataset and Motifs</B></A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#sec_i'><B>High-scoring Sequences</B></A>
+  <TD BGCOLOR='#FFDDFF'><A HREF='#sec_ii'><B>Motif Diagrams</B></A>
+  <TD BGCOLOR='#00FF00'><A HREF='#sec_iii'><B>Annotated Sequences</B></A>
+  <TD BGCOLOR='#DDDDFF'><A HREF='#debug'><B>Debugging Information</B></A></TABLE>
+<BR CLEAR=LEFT>
+<HR><CENTER>  <BIG><B>
+ MAST - Motif Alignment and Search Tool 
+</B></BIG></CENTER><HR>
+<P>
+	MAST version 3.0 (Release date: 2004/07/16 05:53:30)
+<P>
+	For further information on how to interpret these results or to get
+	a copy of the MAST software please access <A HREF='http://meme.sdsc.edu'>http://meme.sdsc.edu</A>.
+
+<HR><CENTER>  <BIG><B>
+ REFERENCE 
+</B></BIG></CENTER><HR>
+<P>
+	If you use this program in your research, please cite:
+<P>
+	Timothy L. Bailey and Michael Gribskov,
+	"Combining evidence using p-values: application to sequence homology
+	searches", Bioinformatics, 14(48-54), 1998.
+
+<HR><CENTER><A NAME=motifs></A>
+  <BIG><B> <A HREF="#motifs_doc"></A> DATABASE AND MOTIFS
+</B></BIG></CENTER><HR>
+<PRE>
+	DATABASE /home/meme/meme.3.0.6/tests/crp0.s (nucleotide)
+	Last updated on Fri Jul 16 15:53:54 2004
+	Database contains 18 sequences, 1890 residues
+
+	Scores for positive and reverse complement strands are combined.
+
+	MOTIFS meme.crp0.zoops.4.Linuxx86_64.html (nucleotide)
+	MOTIF WIDTH BEST POSSIBLE MATCH
+	----- ----- -------------------
+	  1    19   TGTGAGCGAGGTCACACTT
+	  2     8   CGGCGGGG
+
+	PAIRWISE MOTIF CORRELATIONS:
+	MOTIF     1
+	----- -----
+	   2   0.33
+	No overly similar pairs (correlation > 0.60) found.
+
+	Random model letter frequencies (from non-redundant database):
+	A 0.281 C 0.222 G 0.229 T 0.267 
+</PRE>
+
+<HR><CENTER><A NAME=sec_i></A>
+  <BIG><B> <A HREF="#sec_i_doc"></A> SECTION I: HIGH-SCORING SEQUENCES
+</B></BIG></CENTER><HR>
+<UL>
+<LI> Each of the following 18 sequences has E-value less than 10.
+<LI> The E-value of a sequence is the expected number of sequences
+in a random database of the same size that would match the motifs as
+well as the sequence does and is equal to the combined p-value of the
+sequence times the number of sequences in the database.
+<LI> The combined p-value of a sequence measures the strength of the
+match of the sequence to all the motifs and is calculated by
+<UL>
+<LI> finding the score of the single best match of each motif
+to the sequence (best matches may overlap),
+<LI> calculating the sequence p-value of each score,
+<LI> forming the product of the p-values,
+<LI> taking the p-value of the product.
+</UL>
+<LI> The sequence p-value of a score is defined as the
+probability of a random sequence of the same length containing
+some match with as good or better a score.
+<LI> The score for the match of a position in a sequence to a motif
+is computed by by summing the appropriate entry from each column of
+the position-dependent scoring matrix that represents the motif.
+<LI> Sequences shorter than one or more of the motifs are skipped.
+<LI> The table is sorted by increasing E-value.
+
+</UL>
+
+<TABLE SUMMARY='sec_i' BORDER><TR><TH>Links<TH ALIGN=LEFT>Sequence Name<TH ALIGN=LEFT>Description<TH>E-value<TH>Length
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d1'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a1'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s1></A>male
+ <TD>
+ <TD ALIGN=RIGHT>0.00048
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d2'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a2'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s2></A>ilv
+ <TD>
+ <TD ALIGN=RIGHT>0.0014
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d3'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a3'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s3></A>ara
+ <TD>
+ <TD ALIGN=RIGHT>0.0014
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d4'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a4'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s4></A>ompa
+ <TD>
+ <TD ALIGN=RIGHT>0.014
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d5'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a5'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s5></A>ce1cg
+ <TD>
+ <TD ALIGN=RIGHT>0.026
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d6'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a6'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s6></A>malt
+ <TD>
+ <TD ALIGN=RIGHT>0.037
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d7'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a7'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s7></A>gale
+ <TD>
+ <TD ALIGN=RIGHT>0.038
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d8'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a8'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s8></A>bglr1
+ <TD>
+ <TD ALIGN=RIGHT>0.046
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d9'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a9'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s9></A>crp
+ <TD>
+ <TD ALIGN=RIGHT>0.054
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d10'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a10'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s10></A>deop2
+ <TD>
+ <TD ALIGN=RIGHT>0.06
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d11'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a11'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s11></A>pbr322
+ <TD>
+ <TD ALIGN=RIGHT>0.075
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d12'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a12'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s12></A>cya
+ <TD>
+ <TD ALIGN=RIGHT>0.077
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d13'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a13'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s13></A>tnaa
+ <TD>
+ <TD ALIGN=RIGHT>0.081
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d14'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a14'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s14></A>lac
+ <TD>
+ <TD ALIGN=RIGHT>0.12
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d15'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a15'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s15></A>tdc
+ <TD>
+ <TD ALIGN=RIGHT>0.24
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d16'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a16'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s16></A>uxu1
+ <TD>
+ <TD ALIGN=RIGHT>0.34
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d17'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a17'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s17></A>malk
+ <TD>
+ <TD ALIGN=RIGHT>0.35
+ <TD ALIGN=RIGHT>105
+ <TR><TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d18'>D</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a18'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=s18></A>trn9cat
+ <TD>
+ <TD ALIGN=RIGHT>0.48
+ <TD ALIGN=RIGHT>105
+</TABLE>
+
+<HR><CENTER><A NAME=sec_ii></A>
+  <BIG><B> <A HREF="#sec_ii_doc"></A> SECTION II: MOTIF DIAGRAMS
+</B></BIG></CENTER><HR>
+<UL>
+<LI> The ordering and spacing of all non-overlapping motif occurrences
+are shown for each high-scoring sequence listed in Section I.
+<LI> A motif occurrence is defined as a position in the sequence whose
+match to the motif has POSITION p-value less than 0.0001.
+<LI> The POSITION p-value of a match is the probability of
+a single random subsequence of the length of the motif
+scoring at least as well as the observed match.
+<LI> For each sequence, all motif occurrences are shown unless there
+are overlaps.  In that case, a motif occurrence is shown only if its
+p-value is less than the product of the p-values of the other
+(lower-numbered) motif occurrences that it overlaps.
+<LI> The table also shows the E-value of each sequence.
+<LI> Spacers and motif occurences are indicated by
+
+
+<UL>
+<LI> <TABLE SUMMARY='intro' BORDER=0 CELLPADDING=0><TR ALIGN=CENTER> <TD WIDTH=10><HR SIZE=4 NOSHADE> <TD CLASS='c1' WIDTH=20> sn <TD WIDTH=10><HR SIZE=4 NOSHADE></TABLE>  occurrence of motif `n' with p-value less than 0.0001.
+A minus sign indicates that the occurrence is on the
+reverse complement strand.
+<LI> <TABLE SUMMARY='intro' BORDER=0 CELLPADDING=0><TR ALIGN=CENTER> <TD WIDTH=10> <HR SIZE=8 NOSHADE> <TD CLASS='c1' WIDTH=20> 1 <TD WIDTH=10> <HR SIZE=8 NOSHADE> </TABLE> Sequences longer than 1000 are not shown to scale and are indicated by thicker lines.
+
+</UL>
+
+</UL>
+
+<BR>
+<TABLE SUMMARY='motif diagrams' BORDER=1>
+<TR><TH>Links<TH>Name<TH>Expect<TH ALIGN=LEFT>&nbsp;&nbsp; Motifs
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s1'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a1'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d1></A>male
+ <TD ALIGN=RIGHT NOWRAP>0.00048
+ <TD><TABLE SUMMARY='diagram 1' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=32><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=10><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=30>+2
+  <TD WIDTH=114><HR SIZE=4 NOSHADE>
+  <TD WIDTH=27>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s2'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a2'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d2></A>ilv
+ <TD ALIGN=RIGHT NOWRAP>0.0014
+ <TD><TABLE SUMMARY='diagram 2' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=8><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=30>+2
+  <TD WIDTH=58><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=90><HR SIZE=4 NOSHADE>
+  <TD WIDTH=27>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s3'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a3'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d3></A>ara
+ <TD ALIGN=RIGHT NOWRAP>0.0014
+ <TD><TABLE SUMMARY='diagram 3' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=114><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=58><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s4'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a4'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d4></A>ompa
+ <TD ALIGN=RIGHT NOWRAP>0.014
+ <TD><TABLE SUMMARY='diagram 4' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=100><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=72><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s5'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a5'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d5></A>ce1cg
+ <TD ALIGN=RIGHT NOWRAP>0.026
+ <TD><TABLE SUMMARY='diagram 5' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=32><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>-1
+  <TD WIDTH=56><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=46><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s6'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a6'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d6></A>malt
+ <TD ALIGN=RIGHT NOWRAP>0.037
+ <TD><TABLE SUMMARY='diagram 6' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=80><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>-1
+  <TD WIDTH=92><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s7'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a7'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d7></A>gale
+ <TD ALIGN=RIGHT NOWRAP>0.038
+ <TD><TABLE SUMMARY='diagram 7' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=88><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=84><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s8'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a8'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d8></A>bglr1
+ <TD ALIGN=RIGHT NOWRAP>0.046
+ <TD><TABLE SUMMARY='diagram 8' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=16><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s9'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a9'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d9></A>crp
+ <TD ALIGN=RIGHT NOWRAP>0.054
+ <TD><TABLE SUMMARY='diagram 9' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=130><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=42><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s10'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a10'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d10></A>deop2
+ <TD ALIGN=RIGHT NOWRAP>0.06
+ <TD><TABLE SUMMARY='diagram 10' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=18><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=62><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>-1
+  <TD WIDTH=54><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s11'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a11'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d11></A>pbr322
+ <TD ALIGN=RIGHT NOWRAP>0.075
+ <TD><TABLE SUMMARY='diagram 11' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=104><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>-1
+  <TD WIDTH=68><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s12'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a12'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d12></A>cya
+ <TD ALIGN=RIGHT NOWRAP>0.077
+ <TD><TABLE SUMMARY='diagram 12' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=98><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>-1
+  <TD WIDTH=74><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s13'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a13'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d13></A>tnaa
+ <TD ALIGN=RIGHT NOWRAP>0.081
+ <TD><TABLE SUMMARY='diagram 13' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=146><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=26><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s14'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a14'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d14></A>lac
+ <TD ALIGN=RIGHT NOWRAP>0.12
+ <TD><TABLE SUMMARY='diagram 14' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=22><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=150><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s15'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a15'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d15></A>tdc
+ <TD ALIGN=RIGHT NOWRAP>0.24
+ <TD><TABLE SUMMARY='diagram 15' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=16><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s16'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a16'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d16></A>uxu1
+ <TD ALIGN=RIGHT NOWRAP>0.34
+ <TD><TABLE SUMMARY='diagram 16' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=38><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>+1
+  <TD WIDTH=134><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s17'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a17'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d17></A>malk
+ <TD ALIGN=RIGHT NOWRAP>0.35
+ <TD><TABLE SUMMARY='diagram 17' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=120><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>-1
+  <TD WIDTH=52><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR>
+ <TD><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s18'>S</A>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#a18'>A</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>
+ <TD><A NAME=d18></A>trn9cat
+ <TD ALIGN=RIGHT NOWRAP>0.48
+ <TD><TABLE SUMMARY='diagram 18' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=166><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>-1
+  <TD WIDTH=6><HR SIZE=4 NOSHADE>
+  <TD WIDTH=41>
+ </TABLE>
+<TR><TH CLASS='blue' COLSPAN=3 ROWSPAN=2 ALIGN=LEFT>SCALE
+  <TD><TABLE SUMMARY='scale' WIDTH=251 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+    <TD CLASS='blue' WIDTH=48 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+  <TR><TD CLASS='blue' WIDTH=48 ALIGN=LEFT>1</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>25</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>50</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>75</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>100</TD>
+  </TABLE>
+</TABLE>
+
+<HR><CENTER><A NAME=sec_iii></A>
+  <BIG><B> <A HREF="#sec_iii_doc"></A> SECTION III: ANNOTATED SEQUENCES
+</B></BIG></CENTER><HR>
+<UL>
+<LI> The positions and p-values of the non-overlapping motif occurrences
+are shown above the actual sequence for each of the high-scoring
+sequences from Section I.
+<LI> A motif occurrence is defined as a position in the sequence whose
+match to the motif has POSITION p-value less than 0.0001 as 
+defined in Section II.
+<LI> For each sequence, the first line specifies the name of the sequence.
+<LI> The second (and possibly more) lines give a description of the 
+sequence.
+<LI> Following the description line(s) is a line giving the length, 
+combined p-value, and E-value of the sequence as defined in Section I.
+<LI> The next line reproduces the motif diagram from Section II.
+<LI> The entire sequence is printed on the following lines.
+<LI> Motif occurrences are indicated directly above their positions in the
+sequence on lines showing
+<UL>
+<LI> the motif number of the occurrence (a minus sign indicates that
+the occurrence is on the reverse complement strand),
+<LI> the position p-value of the occurrence,
+<LI> the best possible match to the motif (or its reverse complement), and
+<LI> columns whose match to the motif has a positive score (indicated 
+by a plus sign).
+
+</UL>
+
+</UL>
+
+<HR>
+<A NAME=a1></A>male <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s1'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d1'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 2.66e-05  E-VALUE =  0.00048<BR>
+  DIAGRAM: 16-[+1]-5-[+2]-57<PRE>
+                     [+1]                    [+2]
+                     3.6e-06                 1.5e-05
+                     TGTGAGCGAGGTCACACTT     CGGCGGGG
+                     +++ +  +++ ++++++++     ++++++++
+1    ACATTACCGCCAATTCTGTAACAGAGATCACACAAAGCGACGGTGGGGCGTAGGGGCAAGGAGGATGGAAAGAGG
+
+
+</PRE>
+
+<HR>
+<A NAME=a2></A>ilv <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s2'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d2'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 7.52e-05  E-VALUE =   0.0014<BR>
+  DIAGRAM: 4-[+2]-29-[+1]-45<PRE>
+         [+2]                                 [+1]
+         7.0e-06                              2.4e-05
+         CGGCGGGG                             TGTGAGCGAGGTCACACTT
+         ++++++++                              ++++++ ++  + ++ ++
+1    GCTCCGGCGGGGTTTTTTGTTATCTGCAATTCAGTACAAAACGTGATCAACCCCTCAATTTTCCCTTTGCTGAAA
+
+
+</PRE>
+
+<HR>
+<A NAME=a3></A>ara <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s3'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d3'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 7.91e-05  E-VALUE =   0.0014<BR>
+  DIAGRAM: 57-[+1]-29<PRE>
+                                                              [+1]
+                                                              3.6e-08
+                                                              TGTGAGCGAGGTCACACT
+                                                              ++++  ++++++++++++
+1    GACAAAAACGCGTAACAAAAGTGTCTATAATCACGGCAGAAAAGTCCACATTGATTATTTGCACGGCGTCACACT
+
+     
+     
+     T
+     +
+76   TTGCTATGCCATAGCATTTTTATCCATAAG
+
+
+</PRE>
+
+<HR>
+<A NAME=a4></A>ompa <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s4'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d4'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 7.52e-04  E-VALUE =    0.014<BR>
+  DIAGRAM: 50-[+1]-36<PRE>
+                                                       [+1]
+                                                       4.2e-07
+                                                       TGTGAGCGAGGTCACACTT
+                                                         +++ +++++++++++++
+1    GCTGACAAAAAAGATTAAACATACCTTATACAAGACTTTTTTTTCATATGCCTGACGGAGTTCACACTTGTAAGT
+
+
+</PRE>
+
+<HR>
+<A NAME=a5></A>ce1cg <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s5'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d5'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 1.46e-03  E-VALUE =    0.026<BR>
+  DIAGRAM: 16-[-1]-28-[+1]-23<PRE>
+                     [-1]                                           [+1]
+                     7.0e-05                                        1.1e-06
+                     AAGTGTGACCTCGCTCACA                            TGTGAGCGAGGT
+                     ++ ++++ + +++  + +                             ++++++++  ++
+1    TAATGTTTGTGCTGGTTTTTGTGGCATCGGGCGAGAATAGCGCGTGGTGTGAAAGACTGTTTTTTTGATCGTTTT
+
+     
+     
+     CACACTT
+     ++++ ++
+76   CACAAAAATGGAAGTCCACAGTCTTGACAG
+
+
+</PRE>
+
+<HR>
+<A NAME=a6></A>malt <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s6'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d6'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 2.08e-03  E-VALUE =    0.037<BR>
+  DIAGRAM: 40-[-1]-46<PRE>
+                                             [-1]
+                                             1.3e-06
+                                             AAGTGTGACCTCGCTCACA
+                                             ++ ++++++ + +  ++++
+1    GATCAGCGTCGTTTTAGGTGAGTTGTTAATAAAGATTTGGAATTGTGACACAGTGCAAATTCAGACACATAAAAA
+
+
+</PRE>
+
+<HR>
+<A NAME=a7></A>gale <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s7'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d7'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 2.13e-03  E-VALUE =    0.038<BR>
+  DIAGRAM: 44-[+1]-42<PRE>
+                                                 [+1]
+                                                 1.3e-06
+                                                 TGTGAGCGAGGTCACACTT
+                                                 +++  ++ + +++++++++
+1    GCGCATAAAAAACGGCTAAATTCTTGTGTAAACGATTCCACTAATTTATTCCATGTCACACTTTTCGCATCTTTG
+
+
+</PRE>
+
+<HR>
+<A NAME=a8></A>bglr1 <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s8'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d8'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 2.57e-03  E-VALUE =    0.046<BR>
+  DIAGRAM: 78-[+1]-8<PRE>
+
+        [+1]
+        1.6e-06
+        TGTGAGCGAGGTCACACTT
+        +++++++  +++++ + ++
+76   AACTGTGAGCATGGTCATATTTTTATCAAT
+
+
+</PRE>
+
+<HR>
+<A NAME=a9></A>crp <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s9'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d9'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 3.01e-03  E-VALUE =    0.054<BR>
+  DIAGRAM: 65-[+1]-21<PRE>
+                                                                      [+1]
+                                                                      2.0e-06
+                                                                      TGTGAGCGAG
+                                                                      ++  + ++++
+1    CACAAAGCGAAAGCTATGCTAAAACAGTCAGGATGCTACAGTAATACATTGATGTACTGCATGTATGCAAAGGAC
+
+     
+     
+     GTCACACTT
+     ++++++ ++
+76   GTCACATTACCGTGCAGTACAGTTGATAGC
+
+
+</PRE>
+
+<HR>
+<A NAME=a10></A>deop2 <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s10'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d10'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 3.35e-03  E-VALUE =     0.06<BR>
+  DIAGRAM: 9-[+1]-31-[-1]-27<PRE>
+              [+1]                                              [-1]
+              2.7e-06                                           8.7e-06
+              TGTGAGCGAGGTCACACTT                               AAGTGTGACCTCGCTC
+              +++++ + ++ ++ ++ ++                               ++ +++++ ++  +++
+1    AGTGAATTATTTGAACCAGATCGCATTACAGTGATGCAAACTTGTAAGTAGATTTCCTTAATTGTGATGTGTATC
+
+     
+     
+     ACA
+      ++
+76   GAAGTGTGTTGCGGAGTAGATGTTAGAATA
+
+
+</PRE>
+
+<HR>
+<A NAME=a11></A>pbr322 <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s11'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d11'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 4.16e-03  E-VALUE =    0.075<BR>
+  DIAGRAM: 52-[-1]-34<PRE>
+                                                         [-1]
+                                                         4.7e-06
+                                                         AAGTGTGACCTCGCTCACA
+                                                           +++++++ + ++ ++++
+1    CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG
+
+
+</PRE>
+
+<HR>
+<A NAME=a12></A>cya <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s12'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d12'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 4.28e-03  E-VALUE =    0.077<BR>
+  DIAGRAM: 49-[-1]-37<PRE>
+                                                      [-1]
+                                                      2.9e-06
+                                                      AAGTGTGACCTCGCTCACA
+                                                      + ++++ ++ + ++++++
+1    ACGGTGCTACACTTGTATGTAGCGCATCTTTCTTTACGGTCAATCAGCAAGGTGTTAAATTGATCACGTTTTAGA
+
+
+</PRE>
+
+<HR>
+<A NAME=a13></A>tnaa <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s13'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d13'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 4.51e-03  E-VALUE =    0.081<BR>
+  DIAGRAM: 73-[+1]-13<PRE>
+                                                                              [+
+                                                                              5.
+                                                                              TG
+                                                                              ++
+1    TTTTTTAAACATTAAAATTCTTACGTAATTTATAATCTTTAAAAAAAGCATTTAATATTGCTCCCCGAACGATTG
+
+     1]
+     1e-06
+     TGAGCGAGGTCACACTT
+     ++++  + ++++++ ++
+76   TGATTCGATTCACATTTAAACAATTTCAGA
+
+
+</PRE>
+
+<HR>
+<A NAME=a14></A>lac <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s14'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d14'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 6.48e-03  E-VALUE =     0.12<BR>
+  DIAGRAM: 11-[+1]-75<PRE>
+                [+1]
+                5.6e-06
+                TGTGAGCGAGGTCACACTT
+                ++++++  ++ ++++ +++
+1    AACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTG
+
+
+</PRE>
+
+<HR>
+<A NAME=a15></A>tdc <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s15'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d15'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 1.31e-02  E-VALUE =     0.24<BR>
+  DIAGRAM: 78-[+1]-8<PRE>
+
+        [+1]
+        1.0e-05
+        TGTGAGCGAGGTCACACTT
+        ++++ + + ++++ +++++
+76   TAATTTGTGAGTGGTCGCACATATCCTGTT
+
+
+</PRE>
+
+<HR>
+<A NAME=a16></A>uxu1 <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s16'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d16'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 1.88e-02  E-VALUE =     0.34<BR>
+  DIAGRAM: 19-[+1]-67<PRE>
+                        [+1]
+                        1.9e-05
+                        TGTGAGCGAGGTCACACTT
+                        +++++++ ++++ ++ +++
+1    CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
+
+
+</PRE>
+
+<HR>
+<A NAME=a17></A>malk <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s17'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d17'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 1.94e-02  E-VALUE =     0.35<BR>
+  DIAGRAM: 60-[-1]-26<PRE>
+                                                                 [-1]
+                                                                 4.2e-05
+                                                                 AAGTGTGACCTCGCT
+                                                                 ++  ++++ ++ +++
+1    GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
+
+     
+     
+     CACA
+       ++
+76   TGCAAAAATCGTGGCGATTTTATGTGCGCA
+
+
+</PRE>
+
+<HR>
+<A NAME=a18></A>trn9cat <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#s18'>S</A>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#d18'>D</A>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE><BR CLEAR=LEFT>
+  <BR>
+  LENGTH = 105  COMBINED P-VALUE = 2.64e-02  E-VALUE =     0.48<BR>
+  DIAGRAM: 83-[-1]-3<PRE>
+
+             [-1]
+             2.4e-05
+             AAGTGTGACCTCGCTCACA
+             ++ ++ +++++ ++++
+76   TTTGGCGAAAATGAGACGTTGATCGGCACG
+</PRE>
+
+<A NAME=debug></A><HR><CENTER><H3>Debugging Information</H3></CENTER><HR>
+<PRE>
+
+
+CPU: chromo
+Time 0.010000 secs.
+
+mast meme.crp0.zoops.4.Linuxx86_64.html -stdout
+</PRE>
+<A NAME=bh></A>
+<A NAME=sbh></A>
+<A NAME=dbh></A>
+<A NAME=abh></A>
+<HR><CENTER><H3>Button Help</H3></CENTER><HR>
+<TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDDFF'><A HREF='#bh'>E</A></TABLE>Links to Entrez database at <A HREF='http://www.ncbi.nlm.nih.gov'>NCBI</A> <BR CLEAR=LEFT>
+<TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDD88'><A HREF='#sbh'>S</A></TABLE>Links to sequence scores (<A HREF='#sec_i'>section I</A>) <BR CLEAR=LEFT>
+<TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDFFDD'><A HREF='#dbh'>D</A></TABLE>Links to motif diagrams (<A HREF='#sec_ii'>section II</A>) <BR CLEAR=LEFT>
+<TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#FFDDDD'><A HREF='#abh'>A</A></TABLE>Links to sequence/motif annotated alignments (<A HREF='#sec_iii'>section III</A>) <BR CLEAR=LEFT>
+<TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#FFFFFF'><A HREF='#bh'>?</A></TABLE>This information <BR CLEAR=LEFT>
+
+<HR><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDDFF'><A HREF='#top_buttons'><B>Go to top</B></A></TABLE><BR>
+</BODY>
+</HTML>
