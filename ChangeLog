@@ -1,0 +1,9 @@
+                    ChangeLog for meme
+
+Changes in 4.0.0 (July 2005)
+- use GNU automake/autoconf tools to install. Resstructure direcotry tree,
+  and create configure.am, and all Makefile.am files
+        
+Changes in 3.0.14 and prior
+- see website/html/release_notes.html
+

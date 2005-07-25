@@ -1,0 +1,46 @@
+
+                       INSTALL
+
+In prior versions, installation was driven by the interactive 
+install script.  Starting with version 4.0.0 it is done using 
+GNU autoconf and automake tools.
+
+
+INSTALLING the meme software
+============================
+
+0. on UNIX machines do
+   $ gunzip  -c meme-<version>.tar.gz | tar xvf -
+   $ cd meme-<version>
+
+1. Compiling and installing
+Run configure with specific parameters, see section 2 below.
+   $ ./configure [parameters here]
+   $ make
+   $ make install
+
+2.  Customizing the configuraton
+
+Customization is done via the command line arguiments to configure.
+To find out a list and the syntax of the configurable arguments, type:
+   ./configure --help
+
+This command will print informatio on stdout.
+
+A list of parameters :
+
+Installation location
+  --prefix               Pprovide the installation path (defaults to /ur/local)
+
+Compile Features:
+  --enable-debug          Produce an executable with debugging symbols. Default none
+  --enable-opt            Produce an executable with optimization. Default
+  --enable-server         Produce server executables. Default is disabled
+  --enable-website        Build website applications. Default is disabled
+
+Localization features:
+  --with-mpi=MPIDIR       MPI installation path
+  --with-url,             Set url for the website. Default http://`hostname`/meme
+  --with-contact,         Set email of website administrator. Default meme
+  --with-webdir,          Set path to website part. Default $prefix/web
+
