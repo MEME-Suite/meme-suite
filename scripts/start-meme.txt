@@ -1,0 +1,131 @@
+#!/bin/csh
+#
+# $Id$
+# $Log$
+# Revision 1.1  2005/07/28 23:56:39  nadya
+# Initial revision
+#
+#
+#
+# meme.init.start
+#
+set pgm = $0
+
+################################################################################
+#	Uncomment and edit the lines below appropriately.
+################################################################################
+
+#
+# Set the correct path to the meme bin directory below.
+#
+#set bin = ~/meme.?.?.?/bin
+
+#
+# Set the number of processors to run MEME jobs on.
+#
+#set nprocs = ?
+
+#
+# Set the amount of wall time that jobs may take.  This should
+# be 10% larger than $MAXTIME given in website/cgi-bin/meme.cgi
+# set maxtime = 7900
+
+#
+# Set the name of the queue that MEME jobs are submitted to if there is one
+# (uncomment line below and set name of queue).
+#
+#set queue = ""
+#set queue = "-q ?"
+
+#
+# Set the place for standard output and error from jobs (uncomment one line).
+#
+#set job_out = "job.out"
+#set job_out = "/dev/null" 		# may not work on some PBS systems
+
+#
+# Set the type of MPI (uncomment one line).
+#
+#set mpi = mpich
+#set mpi = mpich_mpd
+#set mpi = lam
+
+#
+# Set the type of queueing system (uncomment one line).
+#set qsystem = sge
+#set qsystem = pbs
+
+################################################################################
+#	End of user changes
+################################################################################
+
+#
+# Check that the user has set things correctly
+#
+if (! $?bin) then
+  echo "You must edit the $pgm script to set variable "'$bin.'
+  exit 1
+endif
+if (! $?nprocs) then
+  echo "You must edit the $pgm script to set variable "'$nprocs.'
+  exit 1
+endif
+if (! $?maxtime) then
+  echo "You must edit the $pgm script to set variable "'$maxtime.'
+  exit 1
+endif
+if (! $?queue) then
+  echo "You must edit the $pgm script to set variable "'$queue.'
+  exit
+  exit 1
+endif
+if (! $?job_out) then
+  echo "You must edit the $pgm script to set variable "'$job_out.'
+  exit 1
+endif
+if (! $?mpi) then
+  echo "You must edit the $pgm script to set variable "'$mpi.'
+  exit 1
+endif
+if (! $?qsystem) then
+  echo "You must edit the $pgm script to set variable "'$qsystem.'
+  exit 1
+endif
+
+#
+# These are the shell MEME runs under and the temporary directory needed by mpich.
+#
+set shell = '/bin/csh'
+set tmpdir = '$TMPDIR'
+
+#
+# Set up the MEME command
+#
+if ($mpi == mpich) then
+  set meme_cmd = "../bin/meme -p $nprocs -nolocal -machinefile $tmpdir/machines"
+else if ($mpi == mpich_mpd) then
+  set meme_cmd = "../bin/meme -p $nprocs -1 -m $tmpdir/machines"
+else if ($mpi == lam) then
+  set meme_cmd = "../bin/meme -p $nprocs" 
+else 
+  echo Unknown type of MPI: $mpi
+  exit 1
+endif
+
+#
+# Set up the queueing command
+#
+if ($qsystem == pbs) then
+  set qsub_cmd = "qsub -lncpus=$nprocs -l walltime=$maxtime $queue -j oe -o $job_out -S $shell %s" 
+else if ($qsystem == sge) then
+  set qsub_cmd = "qsub -pe mpich $nprocs -l h_rt=$maxtime $queue -j y -o $job_out -S $shell %s"
+else 
+  echo Unknown type of queueing system: $qsystem
+  exit 1
+endif
+
+#
+# Start the server with the given meme command and queueing command.
+#
+
+$bin/start-server meme "$meme_cmd" "$qsub_cmd"
