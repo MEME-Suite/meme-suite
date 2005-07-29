@@ -1,0 +1,15 @@
+#!/bin/bash
+#
+# $Id$
+# $Log$
+# Revision 1.1  2005/07/29 00:01:06  nadya
+# Initial revision
+#
+#
+
+HOME=/home/meme
+HOST=meme.nbcr.net
+PATH=$PATH:$HOME/meme/bin
+
+cd $HOME/support/LOGS; update-plot-usage /home/meme/mhp meme $HOST:meme/LOGS/meme-log rumc mast $HOST:mhp/meme/LOGS/mast-log rum metameme nbcr5.sdsc.edu:mhp/METAMEME/metameme/website/LOGS/history.log rumc 
+

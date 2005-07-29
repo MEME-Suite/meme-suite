@@ -1,0 +1,237 @@
+#!/bin/csh
+#
+# $Id$
+# $Log$
+# Revision 1.1  2005/07/29 00:03:17  nadya
+# Initial revision
+#
+#
+
+# This script runs MEME on a series of datasets using each
+# of the three motif occurrence models. The outputs are stored
+# in local files with names of the form 
+#	'tests/[meme|mast]dataset.model.[nprocs].LOCAL.html'.
+# It should be run in directory meme.
+
+set pgm = $0; set pgm = $pgm:t
+set args = ($*)
+if ($#argv < 0) then
+  usage:
+  more << USAGE
+  USAGE:
+        $pgm [-p <n>] [-s] [-nomeme] [-nomast]
+
+	-p <n>		run parallel version of MEME on <n> nodes
+	-s		save results of MEME and MAST
+	-nomeme		don't run MEME tests
+	-nomast		don't run MAST tests
+	This script should be run in directory meme
+USAGE
+  exit 1
+endif
+
+# get input arguments
+while ("$1" != "")
+  switch ($1)
+  case -h:
+    goto usage
+  case -p:
+    shift
+    set para = 1
+    set parallel_args = ($1)
+    breaksw
+  case -s:
+    set save
+    breaksw
+  case -nomeme:
+    set nomeme
+    breaksw
+  case -nomast:
+    set nomast
+    breaksw
+  default:
+  endsw
+  shift
+end
+
+# Check previous failed/unfinished test and ask to user to clean
+set tfile = "tests/*" # get a list of files
+set pat = "*LOCAL*" # The pattern used to scan file name
+foreach i ($tfile)
+  if ($i =~ $pat) then
+    echo "Previous failed/unfinshed test detected."
+    echo -n "Do you want to re-run them (Y/N)? "
+    set usrchoice = ($<)
+    if ($usrchoice == "Y" || $usrchoice == "y" ) then
+      echo "Cleaning previous failed/unfinished tests."
+      rm -f tests/$pat
+    endif
+    break
+  endif
+end
+
+set nostatus = "-nostatus"
+if ($?save) then
+  set nostatus = ""
+endif
+
+@ errors = 0
+echo testing MEME and MAST
+
+unlimit cputime >& /dev/null
+
+onintr cleanup
+
+# This is the list of datasets and their corresponding types.
+set datasets =  (crp0 INO_up800 farntrans5 lipocalin adh)
+set bfiles = ("" yeast.nc.6.freq "" "" "")
+set datatypes = (dna dna protein protein protein)
+set mtypes = (oops zoops tcm)
+
+# Numbers of allowable different lines in diff files
+@ MEME_MAX_DIFF = 40
+@ MAST_MAX_DIFF = 40
+
+# set bin directory
+set bin = `\pwd`/bin
+
+#
+# move to the tests directory
+#
+cd tests
+
+#
+# run meme on each file and diff; then run mast and diff
+#
+
+if ($?para) then
+  set nprocs = $parallel_args[1]
+  set snprocs = ".$nprocs"
+  set suffix = "using $nprocs nodes"
+else 
+  set snprocs = ""
+  set suffix = ""
+endif
+
+@ index = 1
+while ($index <= $#datasets)
+  set dataset = $datasets[$index]
+  set datatype = $datatypes[$index]
+  set bfile = $bfiles[$index]
+
+  if ($datatype == "dna") then
+    set params = "-revcomp"
+  else
+    set params = ""
+  endif
+
+  if ($bfile != "") then
+    set params = "$params -bfile $PWD/$bfile"
+  endif
+
+  foreach model ($mtypes);
+
+    echo dataset: $dataset model: $model $suffix
+
+    #
+    # meme test
+    #
+    set memefile = meme.$dataset.$model$snprocs.LOCAL.html
+    if (!(-e $memefile) && !($?nomeme)) then
+      # run MEME
+      if ($?para) then
+        $bin/meme -p "$parallel_args" $PWD/${dataset}.s -mod $model -$datatype $params $nostatus \
+	  -nmotifs 2 > $memefile
+      else
+        $bin/meme $PWD/${dataset}.s -mod $model -$datatype $params $nostatus \
+	  -nmotifs 2 > $memefile
+      endif
+    else
+      echo "  MEME SKIPPED"
+    endif
+
+    # check that the meme output file looks correct
+    if (!($?nomeme)) then
+      set file = $memefile
+      set compare_to = meme.$dataset.$model.html
+      @ numlines = `diff $file $compare_to | wc | awk '{print $1}'`
+      if ($status != 0 || $numlines > $MEME_MAX_DIFF) then
+	diff $file $compare_to >! $file.diff
+	echo "  MEME FAILED.  There were $numlines differences. See file tests/$file.diff"
+	@ errors++
+      else
+	echo "  MEME OK ($numlines differences)"
+      endif
+    endif 
+
+    # mast test 
+    # use new memefile if it exists
+    if (!(-e $memefile)) then
+      set memefile = meme.$dataset.$model.html
+    endif
+    set mastfile = mast.$dataset.$model$snprocs.LOCAL.html
+    if (!(-e $mastfile) && !($?nomast)) then
+      # run MAST
+      $bin/mast $memefile $nostatus -stdout >! $mastfile
+    else
+      echo "  MAST SKIPPED"
+    endif
+
+    # check that the mast output file looks correct
+    if (!($?nomast)) then
+      set compare_to = mast.$dataset.$model.html
+      @ numlines = `diff $mastfile $compare_to | wc | awk '{print $1}'`
+      if ($status != 0 || $numlines > $MAST_MAX_DIFF) then
+	diff $mastfile $compare_to >! $mastfile.diff
+	echo "  MAST FAILED.  There were $numlines differences. See file tests/$mastfile.diff"
+	@ errors++
+      else
+	echo "  MAST OK ($numlines differences)"
+      endif
+    endif # mast diff
+
+    #
+    # MAST -dna test
+    #
+    if ($dataset == "adh") then
+      # run MAST -dna
+      set mastfile = mast.adh.$model.mini-drosoph.s$snprocs.LOCAL.html
+      if (!(-e $mastfile) && !($?nomast)) then
+      else
+	echo "  MAST SKIPPED"
+      endif
+
+      if (!($?nomast)) then
+	cat mini-drosoph.s | \
+	  $bin/mast $memefile -stdin -dna -seqp $nostatus -stdout \
+	  >! $mastfile
+	# check that the mast output file looks correct
+	set compare_to = mast.adh.$model.mini-drosoph.s.html
+	@ numlines = `diff $mastfile $compare_to | wc | awk '{print $1}'`
+	if ($status != 0 || $numlines > $MAST_MAX_DIFF) then
+	  diff $mastfile $compare_to >! $mastfile.diff
+	  echo "  MAST DNA FAILED.  There were $numlines differences. See file tests/$mastfile.diff"
+	  @ errors++
+	else
+	  echo "  MAST DNA OK ($numlines differences)"
+	endif # errors
+      endif # mast dna diff
+
+    endif # mast -dna test
+
+  end # model
+
+  @ index++
+end # index
+
+echo ""
+if ($errors == 0) then
+  echo Passed all tests.
+  if (!($?save)) rm *.LOCAL.html
+else
+  echo Failed $errors tests.
+endif
+
+exit
+
+cleanup:

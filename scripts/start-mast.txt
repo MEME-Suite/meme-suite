@@ -1,0 +1,21 @@
+#!/bin/csh
+#
+# $Id$
+# $Log$
+# Revision 1.1  2005/07/29 00:02:18  nadya
+# Initial revision
+#
+#
+# mast.init.start
+#
+
+#
+# Set the correct path to the meme bin directory below.
+# Uncomment one of the following lines or add a new line for the
+# type of processor the meme server is running on.
+#
+
+#set bin = ~/meme.3.0.3/bin
+
+# serial processor without NQS
+#bin/start-server mast ../bin/mast ""

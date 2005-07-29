@@ -1,0 +1,16 @@
+#!/bin/csh
+#
+# $Id$
+# $Log$
+# Revision 1.1  2005/07/29 00:00:23  nadya
+# Initial revision
+#
+#
+
+set file = $1
+if ($file:e == "tex") set file = $file:r
+latex $file.tex
+echo $file
+dvips -o $file.ps $file
+chmod 644 $file.ps
+rm $file.dvi $file.log
