@@ -1,0 +1,21 @@
+#!/bin/csh
+#
+# $Id$
+# $Log$
+# Revision 1.1  2005/07/29 00:02:45  nadya
+# Initial revision
+#
+#
+
+foreach d (crp0 INO_up800 lipocalin farntrans5 adh)
+  foreach m (oops zoops tcm)
+    echo $d $m
+    mv -f meme.$d.$m.LOCAL.html meme.$d.$m.html
+    mv -f mast.$d.$m.LOCAL.html mast.$d.$m.html
+    if ($d == "adh") then
+      mv -f mast.$d.$m.mini-drosoph.s.LOCAL.html mast.$d.$m.mini-drosoph.s.html
+    endif
+    if (-e meme.$d.$m.LOCAL.html.diff) rm -f meme.$d.$m.LOCAL.html.diff
+    if (-e mast.$d.$m.LOCAL.html.diff) rm -f mast.$d.$m.LOCAL.html.diff
+  end
+end
