@@ -1,0 +1,56 @@
+MEME -- Multiple EM for Motif Elicitation
+ 
+MEME is a tool for discovering motifs in a group of related DNA or protein
+sequences.
+ 
+A motif is a sequence pattern that occurs repeatedly in a group of related
+protein or DNA sequences. MEME represents motifs as position-dependent
+letter-probability matrices which describe the probability of each possible
+letter at each position in the pattern. Individual MEME motifs do not 
+contain gaps. Patterns with variable-length gaps are split by MEME into two 
+or more separate motifs.
+ 
+MEME takes as input a group of DNA or protein sequences (the training set)
+and outputs as many motifs as requested. MEME uses statistical modeling
+techniques to automatically choose the best width, number of occurrences,
+and description for each motif.
+ 
+MEME outputs its results as a hypertext (HTML) document.
+
+The MEME results consist of:
+
+       The version of MEME and the date it was released. 
+
+       The reference to cite if you use MEME in your research. 
+
+       A description of the sequences you submitted (the "training set")
+       showing the name, "weight" and length of each sequence. 
+
+       The command line summary detailing the parameters with which you
+       ran MEME. 
+
+       Information on each of the motifs MEME discovered, including: 
+           1.A summary line showing the width, number of occurrences, log
+              likelihood ratio and statistical significance of the motif. 
+           2.A simplified position-specific probability matrix. 
+           3.A diagram showing the degree of conservation at each motif
+              position. 
+           4.A multilevel consensus sequence showing the most conserved
+              letter(s) at each motif position. 
+           5.The occurrences of the motif sorted by p-value and aligned with
+              each other. 
+           6.Block diagrams of the occurrences of the motif within each
+              sequence in the training set. 
+           7.The motif in BLOCKS format. 
+           8.A position-specific scoring matrix (PSSM) for use by the
+              MAST database search program. 
+           9.The position specific probability matrix (PSPM) describing the
+              motif. 
+
+       A summary of motifs showing an optimized (non-overlapping) tiling of
+       all of the motifs onto each of the sequences in the training set. 
+
+       The reason why MEME stopped and the name of the CPU on which it
+       ran. 
+
+       This explanation of how to interpret MEME results.  
