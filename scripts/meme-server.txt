@@ -1,0 +1,45 @@
+#!/bin/csh
+#
+# $Id$
+# $Log$
+# Revision 1.1  2005/07/30 01:55:21  nadya
+# Initial revision
+#
+#
+# This script was created by the MEME install command
+set pgm = $0
+set pgm = $pgm:t
+
+#
+# set the directories we need and get the machine/OS type
+#
+setenv MEME_DIRECTORY @MEMEDIR@
+set bin = @MEMEDIR@/bin
+
+#
+# check for no arguments
+#
+if ($#argv < 1) then
+  usage:
+  cat << USAGE
+  USAGE:
+        meme-server <command> <qcmd>
+
+
+USAGE
+endif
+
+#
+# execute the binary version of the program with the arguments given
+# during install and the arguments on the command line
+# 
+@ i = 1
+set args = ""
+# protect each argument with single quotes so they won't get lumped
+while ($i <= $#argv)
+ set a = \'"$argv[$i]"\'
+ set args = "$args $a"
+ @ i++
+end
+set argv = "$args"
+eval $bin/meme-server @MEMEPORT@  $args
