@@ -1,0 +1,266 @@
+## $Id$
+##
+## Process this file with autoconf to produce a configure script.
+##
+## # $Log$
+## # Revision 1.1  2005/07/30 02:19:40  nadya
+## # Initial revision
+## #
+##
+
+AC_PREREQ(2.57)
+AC_INIT(src/alphtype.c)
+AM_CONFIG_HEADER([config.h])
+AM_INIT_AUTOMAKE(meme, 4.0.0)
+
+# Checks for programs.
+AC_PROG_CC
+AC_PROG_RANLIB
+AC_CANONICAL_HOST
+AC_PROG_INSTALL
+AC_PROG_MAKE_SET
+AC_PATH_PROG(MPICC, mpicc)
+AC_PATH_PROG(MAIL, mail)
+AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
+
+AC_PATH_PROG(PERL, perl)
+
+AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
+
+# Checks for libraries.
+AC_CHECK_LIB([m], 
+             [isnan sqrt log exp fabs pow floor ceil], 
+             [], 
+             [AC_MSG_WARN([Math library not found])])
+
+# Checks for header files.
+AC_HEADER_STDC
+AC_HEADER_SYS_WAIT
+AC_CHECK_HEADERS([arpa/inet.h fcntl.h limits.h netdb.h netinet/in.h stdlib.h string.h strings.h sys/socket.h sys/time.h unistd.h])
+
+# Checks for typedefs, structures, and compiler characteristics.
+AC_C_CONST
+AC_HEADER_STDBOOL
+AC_TYPE_PID_T
+AC_TYPE_SIZE_T
+
+# Checks for library functions.
+AC_FUNC_FORK
+AC_FUNC_MALLOC
+AC_FUNC_REALLOC
+AC_TYPE_SIGNAL
+AC_FUNC_STAT
+AC_CHECK_FUNCS([floor getcwd gethostbyname isascii memset pow rint socket sqrt strchr strcspn strdup strspn strstr])
+AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
+AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
+
+# Check for compiler-specific settings
+ac_mpicc_flags="-O"
+if test "${CC}" = "gcc"; then
+  ac_cc_opt="-O3"
+  ac_cc_warn="-Wall"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
+else
+  ac_cc_opt="-O"
+  ac_cc_warn=""
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
+fi
+
+# Check for platform-specific settings
+case $host in
+   *darwin*)
+      AC_DEFINE(MACOSX, [], [Using MacOS X])
+      ;;
+   *linux*)
+      AC_DEFINE(Linux, [], [Using Linux])
+      ;;
+   *aix*)
+      ac_mpicc_flags="-O3 -qstrict -qarch=pwr3 -qtune=pwr3"
+      AC_DEFINE(AIX, [], [Using AIX])
+      ;;
+   *cray*)
+      ac_mpicc_flags="-O3 -h msglevel_3"
+      AC_DEFINE(cray3e, [], [Using cray3e])
+      ;;
+   *irix*)
+      ac_mpicc_flags="-O3"
+      ;;
+   *irix*64*)
+      ac_mpicc_flags="-O3"
+      AC_DEFINE(IRIX64, [], [Using IRIX64])
+      LIBS="-lmpi"
+      ;;
+   *solaris*|*sunos*)
+      if test "${CC}" != "gcc"; then
+          ac_cc_opt="-Xa"
+      fi
+      AC_DEFINE(SunOS, [], [Using SunOS])
+      AC_CHECK_LIB([nsl], [gethostbyname], [], [AC_MSG_ERROR([Nsl library not found])])
+      AC_CHECK_LIB([socket], [socket], [], [AC_MSG_ERROR([Socket library not found])])
+      LIBS="-lsocket -lnsl"
+      ;;
+esac
+
+# Check for configuration switches
+AC_ARG_ENABLE(
+    debug,
+    [  --enable-debug          Produce an executable with debugging symbols. Default none],
+    [if test "$enableval" = "yes"; then
+        DEBUG_FLAGS="-g";
+     fi],
+    [DEBUG_FLAGS=""])
+
+AC_ARG_ENABLE(
+    opt,
+    [  --enable-opt            Produce an executable with optimization. Default],
+    [if test "$enableval" = "yes"; then
+       OPT_FLAGS="$ac_cc_opt";
+     fi],
+        [OPT_FLAGS="$ac_cc_opt"])
+
+AC_ARG_WITH(
+    mpi,
+    [  --with-mpi=MPIDIR       MPI installation path],
+    [mpidir="$withval";
+     MPICC=$mpidir/bin/mpicc;
+     MPILIBDIR=$mpidir/lib;
+     MPIINC="-DMPI -I$mpidir/include";
+     AC_CHECK_LIB([mpi], [MPI_Comm_rank])
+     parallel="yes";],
+    [if test "$MPICC" = ""; then
+        MPILIBDIR="";
+        MPIINC="";
+        parallel="no";
+     else
+        mpidir=`echo $MPICC | sed -e 's/\/bin\/mpicc//'`
+        MPILIBDIR="$mpidir/lib"
+        MPIINC="-DMPI -I$mpidir/include"
+        AC_CHECK_LIB([mpi], [MPI_Comm_rank])
+        parallel="yes";
+     fi])
+
+if test "$parallel" = "yes"; then
+   lammpi=`strings $MPICC | grep liblam | wc -l`;
+   AC_MSG_WARN([LAM is $lammpi])
+   if test "$lammpi" = "0"; then
+      MPI_CMD="$mpidir/bin/mpirun -np";
+   else
+      MPI_CMD="$prefix/bin/lrun -n";
+   fi
+fi
+
+AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
+
+AC_ARG_ENABLE(
+    server,
+    [  --enable-server         Produce server executables. Default is disabled],
+    server=$enableval, server=no)
+AM_CONDITIONAL(SERVER, test ["$server" != no])
+
+AC_ARG_ENABLE(
+    web,
+    [  --enable-web            Build website applications. Default is disabled],
+    web=$enableval, web=no)
+AM_CONDITIONAL(WEBSITE, test ["$web" != no])
+
+AC_ARG_WITH(
+    url,
+    [  --with-url,             Set url for the website. Default http://`hostname`/meme],
+    [URL=$withval],
+    [URL="http:/$HOSTNAME/meme"])
+
+AC_ARG_WITH(
+    contact,
+    [  --with-contact,         Set email of website administrator. Default meme],
+    [CONTACT=$withval],
+    [CONTACT="meme"])
+
+AC_ARG_WITH(
+    webdir,
+    [  --with-webdir,          Set path to website part. Default $prefix/web],
+    [WEBDIR=$withval],
+    [WEBDIR="$prefix/web"])
+
+AC_ARG_WITH(
+    meme-port,
+    [  --with-meme-port,       Set port to use for meme. Default 3012],
+    [MEME_PORT=$withval],
+    [MEME_PORT="3012"])
+
+AC_ARG_WITH(
+    mast-port,
+    [  --with-mast-port,       Set port to use for meme. Default 3013],
+    [MAST_PORT=$withval],
+    [MAST_PORT="3013"])
+
+
+CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
+MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
+MEME_DIRECTORY=$prefix
+
+AC_SUBST(MEME_DIRECTORY)
+AC_SUBST(MEME_PORT)
+AC_SUBST(MAST_PORT)
+AC_SUBST(DEBUG_FLAGS)
+AC_SUBST(OPT_FLAGS)
+AC_SUBST(LIBS)
+AC_SUBST(MPICC)
+AC_SUBST(MPIINC)
+AC_SUBST(MPI_CMD)
+AC_SUBST(MPILIBDIR)
+AC_SUBST(MPIFLAGS)
+AC_SUBST(VERSION)
+AC_SUBST(LD)
+AC_SUBST(LDFLAGS)
+AC_SUBST(URL)
+AC_SUBST(CONTACT)
+AC_SUBST(MAIL)
+AC_SUBST(SENDMAIL)
+AC_SUBST(HOSTNAME)
+AC_SUBST(SERVER)
+AC_SUBST(WEBDIR)
+
+
+AC_CONFIG_FILES([Makefile
+                 etc/Makefile
+                 scripts/Makefile
+                 src/Makefile
+                 src/parallel/Makefile
+                 tests/Makefile
+                 website/Makefile
+                 website/cgi-bin/Makefile
+                 website/html/Makefile
+                 website/scripts/Makefile
+                 website/examples/Makefile
+                 website/images/Makefile])
+AC_OUTPUT
+
+echo \
+"
+        ========================
+        Configuration parameters
+        ========================
+
+  Shell:                      ${SHELL}
+  Install path:               ${prefix}
+  C compiler:                 ${CC}
+  C compiler flags:           ${CFLAGS} 
+  CDEBUG:                     ${DEBUG_FLAGS}
+  COPT:                       ${OPT_FLAGS}
+  Linker:                     ${LD}
+  Linker flags:               ${LDFLAGS}
+  Libs:                       ${LIBS}
+  MPICC                       ${MPICC}
+  MPIINC                      ${MPIINC}
+  MPILIBDIR                   ${MPILIBDIR}
+  MPIFLAGS                    ${MPIFLAGS}
+  MPIRUN                      ${MPI_CMD}
+  version:                    ${VERSION}
+  URL:                        ${URL}
+  MAIL:                       ${MAIL}
+  SENDMAIL:                   ${SENDMAIL}
+  PERL:                       ${PERL}
+  SERVER:                     ${SERVER}
+  HOST:                       ${HOSTNAME}
+
+"
