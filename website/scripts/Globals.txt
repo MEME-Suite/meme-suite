@@ -1,0 +1,30 @@
+## GLobals.pl - this file is created from Globals.txt
+##
+## $Id$
+##
+## $Log$
+## Revision 1.1  2005/07/31 20:37:51  nadya
+## Initial revision
+##
+
+# The following section sets site-specific global variables.  
+#
+# SITE_CONTACT - Contact person in case of trouble. The server will
+#                automatically send email to this address in case of error.
+#
+# SITE_URL - The URL of the server. 
+# LOG_DIR  - The location of LOGS/
+#
+
+package Site;
+
+@EXPORT = qw(
+         $SITE_CONTACT
+         $SITE_URL
+         $LOG_DIR
+	);
+
+$SITE_CONTACT = "@SITE_CONTACT@";
+$SITE_URL = "@SITE_URL@";
+$LOG_DIR = "@MEMDIR@/LOGS";
+
