@@ -1,0 +1,43 @@
+## $Id$
+##
+## Process this file with automake to produce Makefile.in
+##
+## # $Log$
+## # Revision 1.1  2005/07/31 20:22:38  nadya
+## # Initial revision
+## #
+##
+
+AUTOMAKE_OPTIONS = no-dependencies
+
+if WEBSITE
+htmldir = $(WEBDIR)
+html_DATA = $(FILES)
+endif
+
+FILES = \
+	COPYRIGHT.html \
+	help_alphabet.html \
+	help_distribution.html \
+	help_format.html \
+	intro.html \
+	mast-databases.html \
+	mast-faq.html \
+	mast-input.html \
+	mast-intro.html \
+	mast-output-example.html \
+	mast-output.html \
+	mast.html \
+	meme-download.html \
+	meme-explanation.html \
+	meme-faq.html \
+	meme-input.html \
+	meme-intro.html \
+	meme-output-example.html \
+	meme.html \
+	motif-format.html \
+	papers.html \
+	release_notes.html 
+
+EXTRA_DIST = $(FILES)
+
