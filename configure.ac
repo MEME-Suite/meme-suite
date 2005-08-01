@@ -3,8 +3,11 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
-## # Revision 1.1  2005/07/30 02:19:40  nadya
-## # Initial revision
+## # Revision 1.2  2005/08/01 01:36:26  nadya
+## # change location of WEBDIR to depend on prefix
+## #
+## # Revision 1.1.1.1  2005/07/30 02:19:40  nadya
+## # Importing from meme-3.0.14, and adding configure/make
 ## #
 ##
 
@@ -179,7 +182,7 @@ AC_ARG_WITH(
     webdir,
     [  --with-webdir,          Set path to website part. Default $prefix/web],
     [WEBDIR=$withval],
-    [WEBDIR="$prefix/web"])
+    [WEBDIR="\${prefix}/web"])
 
 AC_ARG_WITH(
     meme-port,
