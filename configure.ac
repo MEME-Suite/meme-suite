@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/01 01:56:21  nadya
+## # rm msg line
+## #
 ## # Revision 1.2  2005/08/01 01:36:26  nadya
 ## # change location of WEBDIR to depend on prefix
 ## #
@@ -144,7 +147,6 @@ AC_ARG_WITH(
 
 if test "$parallel" = "yes"; then
    lammpi=`strings $MPICC | grep liblam | wc -l`;
-   AC_MSG_WARN([LAM is $lammpi])
    if test "$lammpi" = "0"; then
       MPI_CMD="$mpidir/bin/mpirun -np";
    else
