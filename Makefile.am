@@ -3,8 +3,11 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
-## # Revision 1.1  2005/07/25 21:33:48  nadya
-## # Initial revision
+## # Revision 1.2  2005/08/01 00:25:15  nadya
+## # change default tar name configuration, conflicts with rolls
+## #
+## # Revision 1.1.1.1  2005/07/25 21:33:48  nadya
+## # Importing from meme-3.0.14, and adding configure/make
 ## #
 ##
 
@@ -15,5 +18,7 @@ SUBDIRS = src scripts tests etc website
 else
 SUBDIRS = src scripts tests 
 endif
+
+distdir = $(PACKAGE)_$(VERSION)
 
 EXTRA_DIST = bootstrap
