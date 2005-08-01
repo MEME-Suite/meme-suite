@@ -3,8 +3,11 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
-## # Revision 1.1  2005/07/31 20:30:51  nadya
-## # Initial revision
+## # Revision 1.2  2005/08/01 01:35:40  nadya
+## # change location of LOGS to depend on prefix
+## #
+## # Revision 1.1.1.1  2005/07/31 20:30:51  nadya
+## # Importing from meme-3.0.14, and adding configure/make
 ## #
 ##
 
@@ -13,5 +16,5 @@ AUTOMAKE_OPTIONS = no-dependencies
 if WEBSITE
 SUBDIRS = html cgi-bin images scripts examples
 install-data-hook:
-	mkdir -p $(MEME_DIRECTORY)/LOGS
+	mkdir -p $(prefix)/LOGS
 endif
