@@ -3,8 +3,11 @@
 ## $Id$
 ##
 ## $Log$
-## Revision 1.1  2005/07/31 20:37:51  nadya
-## Initial revision
+## Revision 1.2  2005/08/06 01:23:09  nadya
+## fix package name
+##
+## Revision 1.1.1.1  2005/07/31 20:37:51  nadya
+## Importing from meme-3.0.14, and adding configure/make
 ##
 
 # The following section sets site-specific global variables.  
@@ -16,7 +19,7 @@
 # LOG_DIR  - The location of LOGS/
 #
 
-package Site;
+package Globals;
 
 @EXPORT = qw(
          $SITE_CONTACT
