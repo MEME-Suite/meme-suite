@@ -3,6 +3,10 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.3  2005/08/07 06:03:44  nadya
+## add variables needed by cgi-scripts. Change SITE_CONTACT to
+## SITE_MAINTAINER
+##
 ## Revision 1.2  2005/08/06 01:23:09  nadya
 ## fix package name
 ##
@@ -10,24 +14,34 @@
 ## Importing from meme-3.0.14, and adding configure/make
 ##
 
-# The following section sets site-specific global variables.  
+# The following section sets site-specific global variables  
+# that are set during running "configure"
 #
-# SITE_CONTACT - Contact person in case of trouble. The server will
-#                automatically send email to this address in case of error.
-#
-# SITE_URL - The URL of the server. 
-# LOG_DIR  - The location of LOGS/
+# SITE_MAINTAINER - Contact person in case of trouble. The server will
+#                   automatically send email to this address in case of error.
+# SITE_URL        - URL of the server. 
+# MEME_DlIR       - meme installation directory
+# MEME_LOGS       - location of LOGS/
+# MEME_BIN        - location of bin/
+# MEME_WEB        - location of web/ directory.
 #
 
 package Globals;
 
 @EXPORT = qw(
-         $SITE_CONTACT
+         $SITE_MAINTAINER
          $SITE_URL
-         $LOG_DIR
+         $MEME_LOGS
 	);
 
-$SITE_CONTACT = "@SITE_CONTACT@";
+$SITE_MAINTAINER = "@SITE_MAINTAINER@";
 $SITE_URL = "@SITE_URL@";
-$LOG_DIR = "@MEMDIR@/LOGS";
+$MEME_DlIR = "@MEMDIR@";
+$MEME_LOGS = "@MEMDIR@/LOGS";
+$MEME_BIN = "@MEMDIR@/bin";
+$MEME_WEB = "@WEBDIR@";
 
+# default location from Makefile
+if ( $MEME_WEB eq "${prefix}/web" ) {
+    $MEME_WEB = $MEME_DIR/web;
+}
