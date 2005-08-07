@@ -3,8 +3,12 @@
 ## $Id$
 ##
 ## $Log$
-## Revision 1.1  2005/07/25 23:26:55  nadya
-## Initial revision
+## Revision 1.2  2005/08/07 05:58:26  nadya
+## use vairables in Globals for meme locations,
+## fix locatio of website.
+##
+## Revision 1.1.1.1  2005/07/25 23:26:55  nadya
+## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
 
@@ -26,13 +30,12 @@ $MAXMOTIFS = 100;		# this must be MAXG-1 in src/INCLUDE/user.h
 # use the CGI package
 use CGI qw/:standard/;          # use the CGI package
 
-# get the directories relative to working directory
-#$root = "/rna/tbailey/web/meme";        # for kisac only
-$root = "..";
-$scratch = "../../LOGS";
-$bin = "$root/bin";
-#$cgidir = "$root/website/cgi-bin";
-$cgidir = "$root/website/cgi-bin";
+# get the directory for executables relative to working directory 
+$scratch = "$MEME_LOGS";
+$bin = "$MEME_BIN";
+$cgidir = "$MEME_WEB";
+# email address of maintainer; this is set by the install script
+$maint = "$SITE_MAINTAINER";
 
 # start the response form
 print <<END; 
@@ -40,7 +43,7 @@ Content-type: text/html
 
 <HTML>
 <TITLE> MEME - Verification </TITLE>
-<BODY BACKGROUND=\"../bkg.jpg\">
+<BODY BACKGROUND=\"images/bkg.jpg\">
 <HR>
 END
 
@@ -50,11 +53,6 @@ $sequences_given = 1;
 
 # change working directory to LOGS
 chdir($scratch) || &whine("Can't cd to $scratch");
-
-# email address of maintainer; this is set by the install script
-open(MAINTAINER, "< $root/maintainer") ||  whine("Can't open maintainer file");
-$maint = <MAINTAINER>;
-close(MAINTAINER);
 
 
 #
@@ -159,7 +157,7 @@ if ($nerrors == 0) {
     &whine("
       MEME was unable to read your data. <BR>
       Please check to be sure that your data is 
-      <A HREF=../help/help_format.html> formatted</A> properly.  <BR>
+      <A HREF=../help_format.html> formatted</A> properly.  <BR>
       If you are still having trouble, you can try to convert
       your data to 
       <A 
@@ -431,7 +429,7 @@ sub check_data
   if ($num <= 0) {
     &whine("Your dataset appears to be in a format that MEME does not recognize.
       <BR> Please check to be sure that your data is 
-      <A HREF=../help/help_format.html> formatted</A> properly.
+      <A HREF=../help_format.html> formatted</A> properly.
     ");
     &copy_stdout ("$datafile");
   }
@@ -440,7 +438,7 @@ sub check_data
   if ($num > 0 && $min == 0) {
     &whine("Your dataset appears to contain one or more zero-length sequences.
       <BR> Please check to be sure that your data is 
-      <A HREF=../help/help_format.html> formatted</A> properly.
+      <A HREF=../help_format.html> formatted</A> properly.
     ");
   }
 
@@ -479,7 +477,7 @@ sub get_alph
 	Your sequences contained the following unrecognized letters: $x.
 	<BR>
 	Please convert your sequences to one of the sequence
-	<A HREF=../help/help_alphabet.html>alphabets</A> which MEME recognizes.
+	<A HREF=../help_alphabet.html>alphabets</A> which MEME recognizes.
       ");
     }
   }

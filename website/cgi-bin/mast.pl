@@ -3,8 +3,12 @@
 ## $Id$
 ##
 ## $Log$
-## Revision 1.1  2005/07/25 23:26:17  nadya
-## Initial revision
+## Revision 1.2  2005/08/07 05:58:26  nadya
+## use vairables in Globals for meme locations,
+## fix locatio of website.
+##
+## Revision 1.1.1.1  2005/07/25 23:26:17  nadya
+## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
 
@@ -25,11 +29,11 @@ $MAX_UPLOAD_SIZE = 1000000;	# note: change mast.html if you change this
 use CGI qw/:standard/;          # use the CGI package
 
 # get the directory for executables relative to working directory 
-#$root = "/rna/tbailey/web/meme";	# for kisac only
-$root = "..";
-$scratch = "../../LOGS";
-$bin = "$root/bin";
-$cgidir = "$root/website/cgi-bin";
+$scratch = "$MEME_LOGS";
+$bin = "$MEME_BIN";
+$cgidir = "$MEME_WEB";
+# email address of maintainer; this is set by the install script
+$maint = "$SITE_MAINTAINER";
 
 # start the response form
 
@@ -38,7 +42,7 @@ Content-type: text/html
 
 <HTML>
 <TITLE> MAST - Verification </TITLE>
-<BODY BACKGROUND=\"../bkg.jpg\">
+<BODY BACKGROUND=\"images/bkg.jpg\">
 <HR>
 END
 
@@ -50,10 +54,6 @@ chdir($scratch) || &whine("Can't cd to $scratch");
 #$fred = `groups`;
 #print "$fred\n";
 
-# email address of maintainer; this is set by the install script
-open(MAINTAINER, "< $root/maintainer") || whine("Can't open maintainer file");
-$maint = <MAINTAINER>;
-close(MAINTAINER);
 
 if (0) {
   $debugfile = "debug.$$";
@@ -503,7 +503,7 @@ sub get_alph
         Your sequences contained the following unrecognized letters: $x.
         <BR>
         Please convert your sequences to one of the sequence
-        <A HREF=../help/help_alphabet.html>alphabets</A> which MAST recognizes.
+        <A HREF=../help_alphabet.html>alphabets</A> which MAST recognizes.
       ");
     }
   }

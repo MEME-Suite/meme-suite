@@ -3,8 +3,12 @@
 ## $Id$
 ##
 ## $Log$
-## Revision 1.1  2005/07/25 23:27:26  nadya
-## Initial revision
+## Revision 1.2  2005/08/07 05:58:26  nadya
+## use vairables in Globals for meme locations,
+## fix locatio of website.
+##
+## Revision 1.1.1.1  2005/07/25 23:27:26  nadya
+## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
 
@@ -47,7 +51,6 @@ use HTTP::Request::Common qw(POST);
 use LWP::UserAgent;
 
 # get the directories relative to working directory
-#$root = "/rna/tbailey/web/meme";	# for kisac only
 $root = "..";
 
 #
@@ -147,9 +150,9 @@ sub mast_search {
       for ($i=1; $i<=$nmotifs; $i++) { print(param('pssm'.$i)); }
       print "\">\n";
     } elsif (/^\s*ACTION =/) {			# use specified url for MAST
-      print "ACTION = \"$url/website/cgi-bin/mast.cgi\"\n";
+      print "ACTION = \"$url/web/cgi-bin/mast.cgi\"\n";
     } elsif (/\/HEAD/) {
-      print "<BASE HREF=\"$url/website/\">";	# base url 
+      print "<BASE HREF=\"$url/web/\">";	# base url 
     } else {
       print;					# copy other lines
     }
@@ -254,8 +257,8 @@ sub print_man {
   Content-type: text/plain
 
 END
-  chdir("../../LOGS");
-  $bin = "../bin";
+  chdir("$MEME_LOGS");
+  $bin = "$MEME_BIN";
   @tmp = `$bin/$command`;
   print @tmp[3..$#tmp];
 }
@@ -270,6 +273,6 @@ Content-type: text/html
 
 <HTML>
 <TITLE> MEME - $action</TITLE>
-<BODY BACKGROUND=\"../bkg.jpg\">
+<BODY BACKGROUND=\"images/bkg.jpg\">
 END
 } # print_header
