@@ -1,21 +1,65 @@
-#!/bin/csh
+#!/bin/sh
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/29 00:02:18  nadya
-# Initial revision
+# Revision 1.2  2005/08/09 23:08:04  nadya
+# change completely. eliminates need for start-server, mast.init.start, mast-server.
 #
-#
-# mast.init.start
-#
-
-#
-# Set the correct path to the meme bin directory below.
-# Uncomment one of the following lines or add a new line for the
-# type of processor the meme server is running on.
+# Revision 1.1.1.1  2005/07/29 00:02:18  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 
-#set bin = ~/meme.3.0.3/bin
+# load localization variables configured durign install
+. @MEMEDIR@/etc/meme_config
 
-# serial processor without NQS
-#bin/start-server mast ../bin/mast ""
+#######################################################
+#            define functions
+#######################################################
+
+# Prints usage command
+func_usage () {
+    echo "Uses mast-client to check if server is running."
+    echo "If not, starts the mast-server and updates"
+    echo "file $log"
+}
+
+# Check if server is alive   
+func_ping() {
+    tmpfile=/tmp/start-mast.$$
+    echo "ping" > $tmpfile
+    $bin/meme-client $MAST_PORT $HOST $tmpfile 1
+    ALIVE=$?
+    if [ -f $tmpfile ] ; then
+       rm -f $tmpfile
+    fi
+}
+
+# If server is already running do nothing, otherwise
+# start the server, and update the server log
+func_start () {
+    if [ $ALIVE -eq 0 ] ; then
+        echo Mast-server is already running
+    else
+        # create or update the startup log
+        echo Starting mast-server ...
+        log=$LOGS/mast.startup.log
+        touch $log
+        echo "" >> $log
+        date >> $log
+        nohup $bin/mast-server $MAST_PORT $bin/mast >> $log 2>&1 &
+        echo Mast-server started
+      fi
+}
+
+#######################################################
+#            main
+#######################################################
+
+if [ $# -gt 1 ] ; then
+    func_usage 1>&2
+    exit 1
+else
+    func_ping
+    func_start
+fi
+
