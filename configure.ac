@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.4  2005/08/09 23:08:49  nadya
+## # add sed
+## #
 ## # Revision 1.3  2005/08/01 01:56:21  nadya
 ## # rm msg line
 ## #
@@ -25,6 +28,7 @@ AC_PROG_RANLIB
 AC_CANONICAL_HOST
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
+AC_PATH_PROG(SED, sed)
 AC_PATH_PROG(MPICC, mpicc)
 AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
