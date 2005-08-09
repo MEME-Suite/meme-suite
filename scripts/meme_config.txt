@@ -1,0 +1,55 @@
+#
+# config  - created from config.txt by configure
+# holds site localization variables for runnign meme and mast
+#
+# $Id$
+#
+# $Log$
+# Revision 1.1  2005/08/09 23:05:55  nadya
+# localization file. Holds all the variabls needed for runnign scripts
+#
+#
+
+# installation path
+MEME_DIRECTORY=@MEMEDIR@
+
+# installation bin/
+bin=$MEME_DIRECTORY/bin
+
+# directory where log files for meme/mast servers and the output 
+# of the meme/mat programs are kept. 
+LOGS=$MEME_DIRECTORY/LOGS
+
+# port ofor meme and mast servers and clients
+MEME_PORT=@MEMEPORT@
+MAST_PORT=@MASTPORT@
+
+# server hostname
+HOST=@HOST_NAME@
+
+# number of processors to run MEME jobs on.
+nprocs=@NPROCS@
+
+# amount of wall time that jobs may take.  This should
+# be 10% larger than $MAXTIME used in cgi-bin/meme.cgi
+WALL=@MAXTIME@
+maxtime=$[$WALL + $WALL/10]
+
+# name of the queue that MEME jobs are submitted to if there is one
+queue="@QNAME@"
+
+# Set the type of queueing system. Possible values: sge, pbs.
+qsystem=@QTYPE@
+
+# place for standard output and error from jobs.
+# Can set job_out to /dev/null, but this may not work on some PBS systems
+job_out="job.out"
+
+# MPI type. Possible values : mpich, mpich_mpd and lam.
+mpi=@MPITYPE@
+
+
+if [ -d $BIN ]; then
+    export PATH=$PATH:$bin
+fi
+
