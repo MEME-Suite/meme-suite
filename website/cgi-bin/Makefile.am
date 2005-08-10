@@ -3,12 +3,20 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
-## # Revision 1.1  2005/07/25 23:17:00  nadya
-## # Initial revision
+## # Revision 1.2  2005/08/10 20:33:24  nadya
+## # use variable for MAXTIME, set by configure
+## #
+## # Revision 1.1.1.1  2005/07/25 23:17:00  nadya
+## # Importing from meme-3.0.14, and adding configure/make
 ## #
 ##
 
 AUTOMAKE_OPTIONS = no-dependencies
+
+SEDSPEC = \
+	-e 's%@WHICHPERL@%$(PERL)%'  \
+	-e 's%@MAX_TIME@%$(MAXTIME)%' \
+	-e 's%@PERLLIBDIR@%$(libdir)/perl%' 
 
 if WEBSITE
 cgidir = $(WEBDIR)/cgi-bin
@@ -16,8 +24,7 @@ cgi_SCRIPTS = check_address.cgi mast.cgi meme.cgi process_request.cgi
 
 SUFFIXES= .pl .cgi
 .pl.cgi:
-	sed -e 's%@WHICHPERL@%$(PERL)%'  \
-	    -e 's%@PERLLIBDIR@%$(libdir)/perl%' $< > $@
+	$(SED) $(SEDSPEC) $< > $@
 
 CLEANFILES = $(cgi_SCRIPTS)
 
