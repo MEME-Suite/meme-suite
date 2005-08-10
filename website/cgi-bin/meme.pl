@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.4  2005/08/10 21:02:39  nadya
+## mv MAXTIME to Globals module
+##
 ## Revision 1.3  2005/08/10 20:33:24  nadya
 ## use variable for MAXTIME, set by configure
 ##
@@ -21,7 +24,6 @@ use Globals;
 # turn on/off debugging
 $debug = 0;
 
-$MAXTIME = @MAX_TIME@;		# max CPU time in seconds
 $MAXDATASET = 60000; 		# maximum size of training set
 $MINW = 2;
 $MAXW = 300;

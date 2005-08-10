@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/10 21:02:40  nadya
+## # mv MAXTIME to Globals module
+## #
 ## # Revision 1.2  2005/08/07 06:20:31  nadya
 ## # clean typos, rm debug
 ## #
@@ -13,19 +16,21 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if WEBSITE
-moduledir = $(libdir)/perl
-module_SCRIPTS = Globals.pm
+SEDSPEC = \ 
+	-e 's%@SITE_CONTACT@%$(CONTACT)%'  \
+	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@WEB_DIR@%$(WEBDIR)%' \
+	-e 's%@MAX_TIME@%$(MAXTIME)%' \
+	-e 's%@SITE_URL@%$(URL)%' 
 
 SUFFIXES= .txt .pm
 .txt.pm:
-	sed -e 's%@SITE_CONTACT@%$(CONTACT)%'  \
-	    -e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-	    -e 's%@WEB_DIR@%$(WEBDIR)%' \
-	    -e 's%@SITE_URL@%$(URL)%' $< > $@
+	$(SED) $(SEDSPEC) $< > $@
 
+if WEBSITE
+moduledir = $(libdir)/perl
+module_SCRIPTS = Globals.pm
 CLEANFILES = $(module_SCRIPTS)
-
 endif
 
 EXTRA_DIST = Globals.txt

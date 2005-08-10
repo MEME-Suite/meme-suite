@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/10 21:02:39  nadya
+## # mv MAXTIME to Globals module
+## #
 ## # Revision 1.2  2005/08/10 20:33:24  nadya
 ## # use variable for MAXTIME, set by configure
 ## #
@@ -15,19 +18,16 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%'  \
-	-e 's%@MAX_TIME@%$(MAXTIME)%' \
 	-e 's%@PERLLIBDIR@%$(libdir)/perl%' 
-
-if WEBSITE
-cgidir = $(WEBDIR)/cgi-bin
-cgi_SCRIPTS = check_address.cgi mast.cgi meme.cgi process_request.cgi
 
 SUFFIXES= .pl .cgi
 .pl.cgi:
 	$(SED) $(SEDSPEC) $< > $@
 
+if WEBSITE
+cgidir = $(WEBDIR)/cgi-bin
+cgi_SCRIPTS = check_address.cgi mast.cgi meme.cgi process_request.cgi
 CLEANFILES = $(cgi_SCRIPTS)
-
 endif
 
 EXTRA_DIST = check_address.pl mast.pl meme.pl process_request.pl
