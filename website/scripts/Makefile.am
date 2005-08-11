@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/08/11 17:41:29  nadya
+## # rm trailing space
+## #
 ## # Revision 1.3  2005/08/10 21:02:40  nadya
 ## # mv MAXTIME to Globals module
 ## #
@@ -16,7 +19,7 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-SEDSPEC = \ 
+SEDSPEC = \
 	-e 's%@SITE_CONTACT@%$(CONTACT)%'  \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@WEB_DIR@%$(WEBDIR)%' \
