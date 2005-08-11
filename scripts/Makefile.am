@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/11 18:53:09  nadya
+## # rename from 2html. Perl does not understand modules if their name start as numeric.
+## #
 ## # Revision 1.2  2005/08/09 23:08:30  nadya
 ## # simplify rules.
 ## #
@@ -22,7 +25,12 @@ SEDSPEC = \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
 	-e 's%@MASTPORT@%$(MAST_PORT)%'\
-	-e 's%@MEMEPORT@%$(MEME_PORT)%'
+	-e 's%@MEMEPORT@%$(MEME_PORT)%' \
+	-e 's%@Q_TYPE@%$(QTYPE)%' \
+	-e 's%@Q_NAME@%$(NAME)%' \
+	-e 's%@MAX_TIME@%$(MAXTIME)%' \
+	-e 's%@N_PROCS@%$(NPROCS)%' \
+	-e 's%@MPI_TYPE@%$(MPITYPE)%'
 
 CONFIG = meme_config
 
@@ -47,7 +55,7 @@ etcdir = $(prefix)/etc
 etc_DATA = $(CONFIG)
 
 perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = 2html.pm
+perlmod_SCRIPTS = convert2html.pm
 SCRIPTS_SERVER = \
 	$(CSH_FORMATTED) \
 	$(TXT_FORMATTED) \
@@ -59,7 +67,7 @@ endif
 bin_SCRIPTS = $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT)
 
 
-2html.pm: 2html.txt
+convert2html.pm: convert2html.txt
 	$(SED) $(SEDSPEC) $< > $@
 
 meme2html: meme2html.pl
@@ -70,8 +78,6 @@ mast2html: mast2html.pl
 
 
 CSHFILES = \
-	mast-server.txt \
-	meme-server.txt \
 	mast-client.txt \
 	meme-client.txt \
 	meme.txt \
@@ -95,9 +101,11 @@ TXTFILES = \
 	make_logodds.txt \
 	mailer.txt \
 	start-mast.txt  \
+	start-meme.txt  \
 	transfac2meme.txt \
 	update-plot-usage.txt \
-	update_mast_databases.txt
+	update_mast_databases.txt \
+        memed.txt
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
@@ -112,7 +120,7 @@ CLEANFILES = \
 	$(CSH_FORMATTED) \
 	$(TXT_FORMATTED) \
 	$(CONFIG) \
-	2html.pm \
+	convert2html.pm \
 	meme2html \
 	mast2html 
 
@@ -121,7 +129,7 @@ EXTRA_DIST = \
 	$(TXTFILES) \
 	$(REST) \
 	meme_config.txt \
-	2html.txt \
+	convert2html.txt \
 	meme2html.pl \
 	mast2html.pl 
 
