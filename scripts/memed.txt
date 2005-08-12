@@ -1,0 +1,107 @@
+#!/bin/sh
+#
+# chkconfig: 345 90 90
+# description: Starts and stops meme and mast server
+#
+# $Id$
+#
+# $Log$
+# Revision 1.1  2005/08/12 20:48:29  nadya
+# initial revision
+#
+#
+
+MEME_DIR=@MEMEDIR@
+MEME_BIN=$MEME_DIR/bin
+MEME=$MEME_BIN/start-meme
+MAST=$MEME_BIN/start-mast
+
+if [ -f @MEMEDIR@/etc/meme.sh ] ; then
+    . @MEMEDIR@/etc/meme.sh
+else
+    echo "@MEMEDIR@/etc/meme.sh does not exist. Meme installation is incomplete"
+    exit 1
+fi
+if [ ! -x $MEME -o ! -x $MAST ]; then
+    echo  "$MEME and $MAST are not executables. Skipping startup"
+    exit 1
+fi
+
+pids () {
+    meme_pid=`/bin/ps auwx | grep meme-server | grep -v grep | awk '{print $2}'`
+    mast_pid=`/bin/ps auwx | grep mast-server | grep -v grep | awk '{print $2}'`
+}
+
+status () {
+    pids
+    if [ -n "$meme_pid" ]; then
+        echo "Meme (pid $meme_pid) is running ..."
+        MEME_RETVAL=0
+    else
+        MEME_RETVAL=1
+    fi
+    if [ -n "$mast_pid" ]; then
+        echo "Mast (pid $mast_pid) is running ..."
+        MAST_RETVAL=0
+    else
+        MAST_RETVAL=1
+    fi
+    RETVAL=$[$MEME_RETVAL + $MAST_RETVAL]
+    return $RETVAL
+}
+
+case "$1" in
+    start)
+        status
+        if [ $MEME_RETVAL -eq "1" ] ; then
+            echo "Starting meme server" 
+            $MEME > /dev/null 2>&1
+            MEME_RETVAL=$?
+        fi
+        if [ $MAST_RETVAL -eq "1" ] ; then
+            echo "Starting mast server" 
+            $MAST > /dev/null 2>&1
+            MAST_RETVAL=$?
+        fi
+        RETVAL=$[$MEME_RETVAL + $MAST_RETVAL]
+        ;;
+
+    stop)
+        status
+        if [ $MEME_RETVAL -eq "0" ] ; then
+            echo "Shutting down meme server" 
+            kill -TERM $meme_pid
+            MEME_RETVAL=$?
+        else
+            echo "Meme is not running"
+            MEME_RETVAL=0
+        fi
+
+        if [ $MAST_RETVAL -eq "0" ] ; then
+            echo "Shutting down mast server" 
+            kill -TERM $mast_pid
+            MAST_RETVAL=$?
+        else
+            echo "Mast is not running"
+            MAST_RETVAL=0
+        fi
+        RETVAL=$[$MEME_RETVAL + $MAST_RETVAL]
+        ;;
+
+    status)
+        status
+        RETVAL=$?
+        ;;
+
+    restart)
+        $0 stop
+        $0 start
+        RETVAL=$?
+        ;;
+    *)
+        echo "Usage: $0 {start | stop | restart | status}"
+        exit 1
+esac
+       
+exit $RETVAL
+
