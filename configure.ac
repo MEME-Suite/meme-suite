@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.5  2005/08/12 18:01:23  nadya
+## # add variables for running meme
+## #
 ## # Revision 1.4  2005/08/09 23:08:49  nadya
 ## # add sed
 ## #
@@ -32,8 +35,8 @@ AC_PATH_PROG(SED, sed)
 AC_PATH_PROG(MPICC, mpicc)
 AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
-
 AC_PATH_PROG(PERL, perl)
+AC_PATH_PROG(QSTAT, qstat)
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
@@ -111,7 +114,11 @@ case $host in
       ;;
 esac
 
+####################################
 # Check for configuration switches
+####################################
+
+# debugging
 AC_ARG_ENABLE(
     debug,
     [  --enable-debug          Produce an executable with debugging symbols. Default none],
@@ -120,14 +127,31 @@ AC_ARG_ENABLE(
      fi],
     [DEBUG_FLAGS=""])
 
+# optimization
 AC_ARG_ENABLE(
     opt,
     [  --enable-opt            Produce an executable with optimization. Default],
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
      fi],
-        [OPT_FLAGS="$ac_cc_opt"])
+    [OPT_FLAGS="$ac_cc_opt"])
 
+# queue type
+AC_ARG_WITH(
+    queue,
+    [  --with-queue=QUEUE      QUEUE type (sge or pbs). Defaults to the type of found qstat.],
+    [QTYPE="$withval"],
+    [QTYPE=""])
+if test "$QTYPE" = ""; then
+   info=`qstat -help | grep SGE | wc -l`;
+   if test "$info" = "1"; then
+      QTYPE="sge";
+   else
+      QTYPE="pbs";
+   fi
+fi
+
+# mpi info
 AC_ARG_WITH(
     mpi,
     [  --with-mpi=MPIDIR       MPI installation path],
@@ -153,54 +177,83 @@ if test "$parallel" = "yes"; then
    lammpi=`strings $MPICC | grep liblam | wc -l`;
    if test "$lammpi" = "0"; then
       MPI_CMD="$mpidir/bin/mpirun -np";
+      MPITYPE="mpich"
    else
       MPI_CMD="$prefix/bin/lrun -n";
+      MPITYPE="lam"
    fi
 fi
-
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 
+# enable server installation
 AC_ARG_ENABLE(
     server,
     [  --enable-server         Produce server executables. Default is disabled],
     server=$enableval, server=no)
 AM_CONDITIONAL(SERVER, test ["$server" != no])
 
+# enable website installation
 AC_ARG_ENABLE(
     web,
     [  --enable-web            Build website applications. Default is disabled],
     web=$enableval, web=no)
 AM_CONDITIONAL(WEBSITE, test ["$web" != no])
 
+# set website url
 AC_ARG_WITH(
     url,
     [  --with-url,             Set url for the website. Default http://`hostname`/meme],
     [URL=$withval],
     [URL="http:/$HOSTNAME/meme"])
 
+# set contact for website
 AC_ARG_WITH(
     contact,
     [  --with-contact,         Set email of website administrator. Default meme],
     [CONTACT=$withval],
     [CONTACT="meme"])
 
+# set website location
 AC_ARG_WITH(
     webdir,
     [  --with-webdir,          Set path to website part. Default $prefix/web],
     [WEBDIR=$withval],
     [WEBDIR="\${prefix}/web"])
 
+# set meme port
 AC_ARG_WITH(
     meme-port,
     [  --with-meme-port,       Set port to use for meme. Default 3012],
     [MEME_PORT=$withval],
     [MEME_PORT="3012"])
 
+# set mast port
 AC_ARG_WITH(
     mast-port,
     [  --with-mast-port,       Set port to use for meme. Default 3013],
     [MAST_PORT=$withval],
     [MAST_PORT="3013"])
+
+# set number of processors
+AC_ARG_WITH(
+    procs,
+    [  --with-procs,           Set number of processors to use for parallel jobs. Default 2],
+    [NPROCS=$withval],
+    [NPROCS="2"])
+
+# set wall time limit 
+AC_ARG_WITH(
+    maxtime,
+    [  --with-maxtime,         Set wall time limit (sec) a job may use. Default 7200.],
+    [MAXTIME=$withval],
+    [MAXTIME="7200"])
+
+# set queue name 
+AC_ARG_WITH(
+    qname,
+    [  --with-qname,         Set queue name. Default is empty string.],
+    [QNAME=$withval],
+    [QNAME=""])
 
 
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
@@ -218,6 +271,7 @@ AC_SUBST(MPIINC)
 AC_SUBST(MPI_CMD)
 AC_SUBST(MPILIBDIR)
 AC_SUBST(MPIFLAGS)
+AC_SUBST(MPITYPE)
 AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LDFLAGS)
@@ -228,6 +282,10 @@ AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(SERVER)
 AC_SUBST(WEBDIR)
+AC_SUBST(QTYPE)
+AC_SUBST(NPROCS)
+AC_SUBST(MAXTIME)
+AC_SUBST(QNAME)
 
 
 AC_CONFIG_FILES([Makefile
