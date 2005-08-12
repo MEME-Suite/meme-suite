@@ -14,18 +14,29 @@ INSTALLING the meme software
    $ cd meme-<version>
 
 1. Compiling and installing
-Run configure with specific parameters, see section 2 below.
+Run configure with specific parameters, see section Customizing below
    $ ./configure [parameters here]
    $ make
    $ make install
 
-2.  Customizing the configuraton
+2. Starting servers
+Set needed environment variables
+	for csh/tcsh 
+		source <install-dir>/etc/meme.csh
+	for sh/bash 
+		. <install-dir>/etc/meme.sh
+start servers
+   memed start
+
+============================
+      Customizing 
+============================
 
 Customization is done via the command line arguiments to configure.
 To find out a list and the syntax of the configurable arguments, type:
    ./configure --help
 
-This command will print informatio on stdout.
+This command will print information on stdout.
 
 A list of parameters :
 
@@ -43,4 +54,11 @@ Localization features:
   --with-url,             Set url for the website. Default http://`hostname`/meme
   --with-contact,         Set email of website administrator. Default meme
   --with-webdir,          Set path to website part. Default $prefix/web
+
+The MEME system has been tested with the following UNIX operating systems.
+	Linux 2.2
+	OS X		
+System requirements:
+	Memory	10 Megabytes
+	Disk	100 Megabytes
 
