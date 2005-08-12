@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.2  2005/08/12 17:50:30  nadya
+# add variables
+#
 # Revision 1.1  2005/08/09 23:05:55  nadya
 # localization file. Holds all the variabls needed for runnign scripts
 #
@@ -28,26 +31,29 @@ MAST_PORT=@MASTPORT@
 HOST=@HOST_NAME@
 
 # number of processors to run MEME jobs on.
-nprocs=@NPROCS@
+nprocs=@N_PROCS@
 
 # amount of wall time that jobs may take.  This should
 # be 10% larger than $MAXTIME used in cgi-bin/meme.cgi
-WALL=@MAXTIME@
+WALL=@MAX_TIME@
 maxtime=$[$WALL + $WALL/10]
 
 # name of the queue that MEME jobs are submitted to if there is one
-queue="@QNAME@"
+queue="@Q_NAME@"
 
 # Set the type of queueing system. Possible values: sge, pbs.
-qsystem=@QTYPE@
+qsystem=@Q_TYPE@
 
 # place for standard output and error from jobs.
-# Can set job_out to /dev/null, but this may not work on some PBS systems
-job_out="job.out"
+# Can set jobout to /dev/null, but this may not work on some PBS systems
+jobout="job.out"
 
 # MPI type. Possible values : mpich, mpich_mpd and lam.
-mpi=@MPITYPE@
+mpi=@MPI_TYPE@
 
+# shell and temporary location used for meme runs. Needed by mpi.
+shell='/bin/csh'
+tmpdir='$TMPDIR'
 
 if [ -d $BIN ]; then
     export PATH=$PATH:$bin
