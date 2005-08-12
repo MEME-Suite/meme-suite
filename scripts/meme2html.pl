@@ -2,13 +2,17 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/30 02:13:51  nadya
-# Initial revision
+# Revision 1.2  2005/08/12 17:52:20  nadya
+# rename 2html into convert2html. Perl needs module name start with alpha char,
+# not numeric
+#
+# Revision 1.1.1.1  2005/07/30 02:13:51  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 
 use lib qw(@PERLMODDIR@);
-use 2html;
+use convert2html;
 use Globals;
 
 $pgm = $0;                      # name of program
