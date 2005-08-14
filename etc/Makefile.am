@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/14 20:04:32  nadya
+## # change $$@ target dependency. Does not work with some verisons of make
+## #
 ## # Revision 1.2  2005/08/10 20:12:00  nadya
 ## # add environment setting scripts
 ## #
@@ -25,14 +28,14 @@ etc_DATA = $(WEBFILES)
 endif
 
 etcdir = $(prefix)/etc
-etc_SCRIPTS = $(SHELLFILES)
+etc_SCRIPTS = meme.sh meme.csh
 
-
-SHELLFILES = ${SHELLFILES_IN:.in=}
-
-$(SHELLFILES): $$@.in
+meme.sh: meme.sh.in
 	$(SED) $(SEDSPEC) $< > $@
 
-CLEANFILES = $(SHELLFILES)
+meme.csh: meme.csh.in
+	$(SED) $(SEDSPEC) $< > $@
+
+CLEANFILES = meme.sh meme.csh
 
 EXTRA_DIST = $(SHELLFILES_IN) $(WEBFILES)
