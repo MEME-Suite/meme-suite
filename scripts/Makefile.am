@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/08/14 19:55:28  nadya
+## # change $$@ target. Does not work with some versions of make.
+## #
 ## # Revision 1.3  2005/08/11 18:53:09  nadya
 ## # rename from 2html. Perl does not understand modules if their name start as numeric.
 ## #
@@ -109,7 +112,35 @@ TXTFILES = \
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
-$(TXT_FORMATTED): $$@.txt
+#$(TXT_FORMATTED): $$@.txt
+#	$(SED) $(SEDSPEC) $< > $@
+cat_max: cat_max.txt 
+	$(SED) $(SEDSPEC) $< > $@
+compare_dates: compare_dates.txt 
+	$(SED) $(SEDSPEC) $< > $@
+fasta-get-markov: fasta-get-markov.txt 
+	$(SED) $(SEDSPEC) $< > $@
+fasta-make-index: fasta-make-index.txt 
+	$(SED) $(SEDSPEC) $< > $@
+fasta-shuffle-letters: fasta-shuffle-letters.txt 
+	$(SED) $(SEDSPEC) $< > $@
+fasta-unique-names: fasta-unique-names.txt 
+	$(SED) $(SEDSPEC) $< > $@
+make_logodds: make_logodds.txt 
+	$(SED) $(SEDSPEC) $< > $@
+mailer: mailer.txt 
+	$(SED) $(SEDSPEC) $< > $@
+start-mast: start-mast.txt  
+	$(SED) $(SEDSPEC) $< > $@
+start-meme: start-meme.txt  
+	$(SED) $(SEDSPEC) $< > $@
+transfac2meme: transfac2meme.txt
+	$(SED) $(SEDSPEC) $< > $@
+update-plot-usage: update-plot-usage.txt 
+	$(SED) $(SEDSPEC) $< > $@
+update_mast_databases: update_mast_databases.txt 
+	$(SED) $(SEDSPEC) $< > $@
+memed: memed.txt
 	$(SED) $(SEDSPEC) $< > $@
 
 $(CONFIG): meme_config.txt
