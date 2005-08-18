@@ -3,16 +3,43 @@
 ## $Id$
 ##
 ## $Log$
-## Revision 1.1  2005/07/31 20:14:31  nadya
-## Initial revision
+## Revision 1.2  2005/08/18 05:14:36  nadya
+## added email checking
 ##
 ##
+## Revision 1.1.1.1  2005/07/31 20:14:31  nadya
+## Importing from meme-3.0.14, and adding configure/make
 --->
 
 <HTML>
 
 <HEAD>
 <TITLE> MAST - Submission form</TITLE>
+
+<script language="javascript" type="text/javascript">
+<!--
+
+function check(form) {
+        var email = form.address.value;
+        var email_verify = form.address_verify.value;
+        if(!email_verify) {
+                alert("Please fill in the \"Re-enter email address\" field.");
+                return false;
+        }
+        if(!email.match(email_verify)) {
+                alert("Email addresses do not match.");
+                return false;
+        }
+        if(!email_verify.match(email)) {
+                alert("Email addresses do not match.");
+                return false;
+        }
+}
+
+
+-->
+</script>
+
 </HEAD>
 
 <BODY BACKGROUND="images/bkg.jpg">
@@ -55,8 +82,10 @@ and the results will be sent to you via e-mail.
   <TR>
     <TD>
       Your <A HREF="mast-input.html#e-mail"><B>e-mail address:</B></A>
-      <INPUT TYPE = "TEXT" SIZE = 30 NAME = "address">
-
+      <br><INPUT TYPE = "TEXT" SIZE = 30 NAME = "address">
+      <br>Re-enter <b>e-mail address:</b>
+      <br><INPUT TYPE = "TEXT" SIZE = 30 NAME = "address_verify" >	
+	
     <TD>
       Your <A HREF="mast-input.html#motif-file"><B>motif</B></A> file:
       <B><INPUT NAME="motifs" TYPE="file"></B>
@@ -135,8 +164,8 @@ and the results will be sent to you via e-mail.
 	      <OPTION VALUE = "B.subtilis_upstream none bsubtilis_-500_50.na"> B. subtilis (upstream)
 	      <OPTION VALUE = "E.coli_upstream none ecoli_-500_50.na"> E. coli (upstream)
 	      <OPTION VALUE = "S.cerevisiae_upstream none yeast_-950_50.na"> S. cerevisiae (upstream)
-	      <OPTION VALUE = "human_upstream none hs.upstream.na"> Human (upstream)
-	      <OPTION VALUE = "mouse_upstream none mouse.upstream.na"> Mouse (upstream)
+              <OPTION VALUE = "human_upstream none hs.upstream.na"> Human (upstream)
+              <OPTION VALUE = "mouse_upstream none mouse.upstream.na"> Mouse (upstream)
           </SELECT>
         <LI>
 	Your <A HREF="mast-input.html#FASTA"><B>FASTA</B></A> 
@@ -147,7 +176,7 @@ and the results will be sent to you via e-mail.
       </UL>
 
    <TD>
-     <INPUT TYPE = "SUBMIT" value="Start search"> &nbsp &nbsp &nbsp
+     <INPUT TYPE = "SUBMIT" value="Start search" onClick="return check(this.form)"> &nbsp &nbsp &nbsp
      <INPUT TYPE = "RESET" value="Clear Input">
 
   <TR>
@@ -273,7 +302,7 @@ and the results will be sent to you via e-mail.
 
     <TR>
       <TD>
-        <INPUT TYPE = "SUBMIT" value="Start search"> &nbsp &nbsp &nbsp
+        <INPUT TYPE = "SUBMIT" value="Start search" onClick="return check(this.form)"> &nbsp &nbsp &nbsp
         <INPUT TYPE = "RESET" value="Clear Input">
 </TABLE>
 

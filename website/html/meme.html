@@ -3,8 +3,11 @@
 ## $Id$
 ##
 ## $Log$
-## Revision 1.1  2005/07/31 20:17:33  nadya
-## Initial revision
+## Revision 1.2  2005/08/18 05:14:36  nadya
+## added email checking
+##
+## Revision 1.1.1.1  2005/07/31 20:17:33  nadya
+## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
 --->
@@ -13,6 +16,31 @@
 
 <HEAD>
 <TITLE>	MEME - Submission form</TITLE>
+
+<script language="javascript" type="text/javascript">
+<!--
+
+function check(form) {
+        var email = form.address.value;
+        var email_verify = form.address_verify.value;
+        if(!email_verify) {
+                alert("Please fill in the \"Re-enter email address\" field.");
+                return false;
+        }
+        if(!email.match(email_verify)) {
+                alert("Email addresses do not match.");
+                return false;
+        }
+        if(!email_verify.match(email)) {
+                alert("Email addresses do not match.");
+                return false;
+        }
+}
+
+
+-->
+</script>
+
 </HEAD>
 
 <BODY BACKGROUND="images/bkg.jpg">
@@ -76,8 +104,9 @@ Your results will be sent to you by e-mail.
   <TR>
     <TD>
       Your <A HREF=meme-input.html#email><B>e-mail address:</B></A>
-      <INPUT TYPE = "TEXT" SIZE = 30 NAME = "address">
-
+      <br><INPUT TYPE = "TEXT" SIZE = 30 NAME = "address">
+      <br>Re-enter <b>e-mail address:</b>
+      <br><INPUT TYPE = "TEXT" SIZE = 30 NAME = "address_verify" >	
     <TD COLSPAN=2>
       <B>[Optional]</B>
       <A HREF=meme-input.html#description><B>Description</B></A>
@@ -157,7 +186,7 @@ Your results will be sent to you by e-mail.
      <A HREF=meme-input.html#nmotifs><B>number of motifs</B></A> to find
      <BR> 
      <BR>
-     <INPUT TYPE = "SUBMIT" value="Start search"> &nbsp &nbsp &nbsp
+     <INPUT TYPE = "SUBMIT" value="Start search" onClick="return check(this.form)"> &nbsp &nbsp &nbsp
      <INPUT TYPE = "RESET" value="Clear Input">
 
     <TD>
