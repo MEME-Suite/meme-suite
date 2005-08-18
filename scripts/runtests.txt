@@ -1,0 +1,242 @@
+#!/bin/sh
+
+# runtests - created from runtests.txt by make
+#
+# $Id$
+#
+# $Log$
+# Revision 1.1  2005/08/18 01:40:18  nadya
+# new runtests, initial revision
+#
+#
+
+# set meme environment
+if [ -f @MEMEDIR@/etc/meme.sh ] ; then
+    . @MEMEDIR@/etc/meme.sh
+else
+    echo "@MEMEDIR@/etc/meme.sh does not exist. Meme installation is incomplete"
+    exit 1
+fi
+
+####################################################################
+#                      define functions 
+####################################################################
+
+# prints usage on stdout
+func_usage () {
+   echo "USAGE: $0 [OPTION]"
+   echo
+   echo "Known options:"
+   echo "    -p NUM    run parallel version of MEME on NUM nodes"
+   echo "    -s        save results of MEME and MAST"
+   echo "    -nomeme   don't run MEME tests"
+   echo "    -nomast   don't run MAST tests"
+   echo "    -h        print this help"
+
+}
+
+# sets parameters for datasets
+# takes a dataset name as an argument
+func_set_params () {
+    case "$1" in 
+    crp0)
+        params="-dna -revcomp" ;;
+    INO_up800)
+        params="-dna -revcomp -bfile $dir/yeast.nc.6.freq" ;;
+    farntrans5)
+        params="-protein" ;;
+    lipocalin)
+        params="-protein" ;;
+    adh)
+        params="-protein" ;;
+    esac
+    params="$params -nostatus -nmotifs 2"
+}
+
+# runs make_logodds on input file and outputs
+# alphabet and database used for corresponding meme run
+# takes a meme filename as an argument
+func_logodds () {
+    logodds=$dirout/logodds.$$
+    info=(`$MEME_BIN/make_logodds $1 $logodds`)
+    alphabet=${info[0]}
+    database=${info[1]}
+}
+
+
+# run mast tests on all datasets 
+func_run_mast () {
+    if [ $nomast ] ; then
+        echo "Skipping mast test"
+        return
+    fi
+    echo  "Mast test for "
+    for dset in $datasets
+    do
+        for mod in $models
+        do
+            echo -n -e "\tdataset: $dset model: $mod\t ... "
+            memefile=meme.$dset.$mod$suffix
+            func_logodds $dir/$memefile
+            params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
+            if [ "$dset" = "adh" ]; then
+                str=mini-drosoph.s
+                mastfile=mast.$dset.$mod.$str$suffix
+                args="$memefile -stdin -dna -seqp"
+                params="$params -stdin -df -stdin -dna -seqp"
+                cat $dir/$str | $MEME_BIN/mast "mast $args" $params > $dirout/$mastfile
+            else
+                mastfile=mast.$dset.$mod$suffix
+                params="$params -database $database -df $database"
+                $MEME_BIN/mast "mast $memefile" $params > $dirout/$mastfile
+            fi
+            cmd=`func_diff $dir/$mastfile $dirout/$mastfile`
+            status=$?
+            case $status in
+                0) echo "OK" ;;
+                1) echo "FAIL" ;;
+                2) echo "SKIPPED" ;;
+            esac
+            func_save $dirout/$mastfile
+        done
+    done
+}
+
+# run meme tests on all datasets
+func_run_meme () {
+    if [ $nomeme ] ; then
+        echo "Skipping meme test"
+        return
+    fi
+    echo "Meme test for "
+    for dset in $datasets
+    do
+        func_set_params $dset 
+        for mod in $models
+        do
+            echo -n -e "\tdataset: $dset model: $mod\t ... "
+            memefile=meme.$dset.$mod$suffix
+            $MEME_BIN/meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
+            cmd=`func_diff $dir/$memefile $dirout/$memefile`
+            status=$?
+            case $status in
+                0) echo "OK" ;;
+                1) echo "FAIL" ;;
+                2) echo "SKIPPED" ;;
+            esac
+            func_save $dirout/$memefile
+        done
+    done
+}
+
+# remove lines specified by regexpr from the file
+# takes a filename as an argument
+func_sed () {
+    e1="/Release date/d"
+    e2="/http:/d"
+    e3="/^MOTIFS /d"
+    e4="/^Time /d"
+    e5="/^CPU: /d"
+    e6="/^DATAFILE= /d"
+    e7="/^DATABASE /d"
+    e8="/^command: /d"
+    e9="/^Last updated/d"
+    sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
+        -e "$e6" -e "$e7" -e "$e8" -e "$e9" $1 > $1.sed
+}
+
+# checks two files for differences.  Arguments - two filesnames
+# returns :
+#    0 if files are the same
+#    1 if files are different
+#    2 if any file does not exist
+func_diff () {
+    f1=$1
+    f2=$2
+    if [ ! -f  $f1 ]; then
+        echo "File $f1 does not exist, can't compare output"
+        return 2
+    fi
+    if [ ! -f  $f2 ]; then
+        echo "File $f2 does not exist, can't compare output"
+        return 2
+    fi
+    func_sed $f1 
+    func_sed $f2 
+    num=`diff $f1.sed $f2.sed | wc -l`
+    status=$?
+    if [ $status -eq 0 -a  $num -eq 0 ]; then
+        retval=0
+    else
+        retval=1
+        err=1
+    fi
+    return $retval
+}
+
+# initializes tests parameters
+func_set () {
+    datasets="crp0 INO_up800 farntrans5 lipocalin adh"
+    models="oops zoops tcm"
+    dir=$MEME_DIRECTORY/tests
+    dirout=$MEME_DIRECTORY/tests/results
+    if [ ! -d $dirout ]; then
+        cmd=`mkdir $dirout`
+        status=$?
+        if [ $status -eq 1 ] ; then 
+            exit 1
+        fi
+    fi
+}
+
+# removes temp output files
+func_clean () {
+    rm -rf $dir/*.sed $dirout/*.sed $dirout/logodds.*
+    if [ ! $err ] ; then
+        rm -rf $dirout
+    fi
+}
+
+# saves file produced by meme or mast into tests/
+# takes a file name as an argument
+func_save () {
+    if [ $save ]; then
+        mv $1 $dir
+    fi
+}
+
+
+####################################################################
+#             check command line arguments and run tests
+####################################################################
+# check arguments
+while test $# -gt 0; do
+    case "$1" in
+    -s)
+        save=1 ;;
+    -p)
+        shift
+        procs=$1
+        pargs="-p $1"
+        suffix=".$1"
+        ;;
+    -nomeme)
+        nomeme=1 ;;
+    -nomast)
+        nomast=1 ;;
+    -h)
+        func_usage
+        exit 1 ;;
+    *)
+        func_usage
+        exit 1 ;;
+    esac
+    shift
+done
+
+# run tests
+func_set 
+func_run_meme
+func_run_mast
+func_clean
+

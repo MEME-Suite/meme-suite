@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/08/18 01:40:18  nadya
+## # new runtests, initial revision
+## #
 ## # Revision 1.4  2005/08/14 19:55:28  nadya
 ## # change $$@ target. Does not work with some versions of make.
 ## #
@@ -47,7 +50,6 @@ REST = \
 	plot-usage \
 	plotgen \
 	rocket \
-	runtests \
 	sd \
 	texit \
 	usage-reports \
@@ -108,7 +110,8 @@ TXTFILES = \
 	transfac2meme.txt \
 	update-plot-usage.txt \
 	update_mast_databases.txt \
-        memed.txt
+        memed.txt \
+        runtests.txt
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
@@ -141,6 +144,8 @@ update-plot-usage: update-plot-usage.txt
 update_mast_databases: update_mast_databases.txt 
 	$(SED) $(SEDSPEC) $< > $@
 memed: memed.txt
+	$(SED) $(SEDSPEC) $< > $@
+runtests: runtests.txt
 	$(SED) $(SEDSPEC) $< > $@
 
 $(CONFIG): meme_config.txt
