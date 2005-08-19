@@ -3,6 +3,10 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.3  2005/08/19 01:26:56  nadya
+## change check_address to do email address verification.
+## all functionality is there. update mast.pl and meme.pl for a new call.
+##
 ## Revision 1.2  2005/08/07 05:58:26  nadya
 ## use vairables in Globals for meme locations,
 ## fix locatio of website.
@@ -297,7 +301,7 @@ END
 
   # send the data to the mast client
   if (!$debug) {
-    $status = system ("$bin/mast-client $msgfile 1>mast.client.msg.$$ 2>&1");
+    $status = system ("$bin/mast-client.csh $msgfile 1>mast.client.msg.$$ 2>&1");
   }
   $status /= 256;
   if ($status) {
@@ -311,7 +315,7 @@ END
     $wd = `pwd`; chop $wd;
     $command =
       "cat mast.client.msg.$$ | \
-        /usr/ucb/Mail -s \'mast-client error: $status   user: $address   dir: $wd\' $maint"; 
+        @mail@ -s \'mast-client error: $status   user: $address   dir: $wd\' $maint"; 
     system($command);
   } else {
     # set up the message
@@ -437,29 +441,11 @@ sub check_address
       Please go back and include one.
     ");
   } else {
-    # check that host in email address is ok
-    $address =~ s/^\s*//;			# strip leading whitespace
-    $address =~ s/\s*$//;			# strip trailing whitespace
-    if ($address =~ /\s/) {                     # check for embedded spaces
+    $status = (system("$cgidir/check_address.cgi $address"));
+    if ($status == 0) {
       &whine("
-        Your email address may not contain spaces.
-      ");
-    }
-    $address =~ /([^\@]*)\@(.*)/;		# extract user and host names
-    $host = $2; 
-    if (!$host) {
-      &whine("
-        There seems to be an error in your return email address:<BR>
+        There is an error in your return email address:<BR>
         &nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
-        You must specify a host in your email address (for example, user\@host).
-      ");
-    } elsif (system("$cgidir/check_address.cgi $host")) {
-    #} elsif (!((gethostbyname($host))[4])) {
-      &whine("
-        There seems to be an error in your return email address:<BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
-        I can't find the host you specified:<BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$host</TT><BR>
         It is possible that your email address is correct, in which case
         the problem may be that your host is behind a firewall and
         is consequently not found by the nslookup routines.  Consult with
