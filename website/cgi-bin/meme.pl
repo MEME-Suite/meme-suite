@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.6  2005/08/19 22:59:20  nadya
+## move email validation to Validation module from check_address.cgi
+##
 ## Revision 1.5  2005/08/19 01:26:56  nadya
 ## change check_address to do email address verification.
 ## all functionality is there. update mast.pl and meme.pl for a new call.
@@ -24,6 +27,8 @@
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
+use Validation;
+use CGI qw/:standard/;          # use the CGI package
 
 # turn on/off debugging
 $debug = 0;
@@ -35,16 +40,10 @@ $MINSITES = 2;
 $MAXSITES = 300;
 $MAXMOTIFS = 100;		# this must be MAXG-1 in src/INCLUDE/user.h
 
-# requires
-# use the CGI package
-use CGI qw/:standard/;          # use the CGI package
-
-# get the directory for executables relative to working directory 
-$scratch = "$MEME_LOGS";
-$bin = "$MEME_BIN";
+$scratch = "$MEME_LOGS";        # directory for temp files
+$bin = "$MEME_BIN";             # directory for executables 
 $cgidir = "$MEME_WEB";
-# email address of maintainer; this is set by the install script
-$maint = "$SITE_MAINTAINER";
+$maint = "$SITE_MAINTAINER";    # email address of site maintainer; 
 
 # start the response form
 print <<END; 
@@ -63,12 +62,7 @@ $sequences_given = 1;
 # change working directory to LOGS
 chdir($scratch) || &whine("Can't cd to $scratch");
 
-
-#
 # retrieve the fields from the form
-#
-
-# basic form fields
 $address = param('address');
 $subject = param('subject');
 $subject =~ s/[^\w:;-_"()<>%]/ /g;	# remove funny characters
@@ -307,7 +301,7 @@ sub check_address
       Please go back and include one.
     ");
   } else {
-    $status = (system("$cgidir/check_address.cgi $address"));
+    $status = valid_address($address);
     if ($status == 0) {
       &whine("
 	There is an error in your return email address:<BR>
@@ -322,7 +316,7 @@ sub check_address
       ");
     }
   }
-} # check_address
+} 
 
 #
 # check that number of sites is OK

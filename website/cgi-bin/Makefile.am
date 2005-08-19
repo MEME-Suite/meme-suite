@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/08/19 22:59:20  nadya
+## # move email validation to Validation module from check_address.cgi
+## #
 ## # Revision 1.4  2005/08/19 01:25:44  nadya
 ## # use "mail" variable in meme.cgi and mast.cgi
 ## #
@@ -32,8 +35,8 @@ SUFFIXES= .pl .cgi
 
 if WEBSITE
 cgidir = $(WEBDIR)/cgi-bin
-cgi_SCRIPTS = check_address.cgi mast.cgi meme.cgi process_request.cgi
+cgi_SCRIPTS = job-status.cgi mast.cgi meme.cgi process_request.cgi
 CLEANFILES = $(cgi_SCRIPTS)
 endif
 
-EXTRA_DIST = check_address.pl mast.pl meme.pl process_request.pl
+EXTRA_DIST = job-status.pl mast.pl meme.pl process_request.pl

@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.4  2005/08/19 22:59:20  nadya
+## move email validation to Validation module from check_address.cgi
+##
 ## Revision 1.3  2005/08/19 01:26:56  nadya
 ## change check_address to do email address verification.
 ## all functionality is there. update mast.pl and meme.pl for a new call.
@@ -18,6 +21,7 @@
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
+use Validation;
 
 
 # tlb 6-28-00; move to CGI from CGI_Lite
@@ -441,7 +445,7 @@ sub check_address
       Please go back and include one.
     ");
   } else {
-    $status = (system("$cgidir/check_address.cgi $address"));
+    $status = valid_address($address);
     if ($status == 0) {
       &whine("
         There is an error in your return email address:<BR>
