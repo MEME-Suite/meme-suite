@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/08/19 01:25:44  nadya
+## # use "mail" variable in meme.cgi and mast.cgi
+## #
 ## # Revision 1.3  2005/08/10 21:02:39  nadya
 ## # mv MAXTIME to Globals module
 ## #
@@ -17,8 +20,11 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 SEDSPEC = \
+        -e 's%@sendmail@%$(SENDMAIL)%' \
+        -e 's%@mail@%$(MAIL)%'\
 	-e 's%@WHICHPERL@%$(PERL)%'  \
 	-e 's%@PERLLIBDIR@%$(libdir)/perl%' 
+
 
 SUFFIXES= .pl .cgi
 .pl.cgi:
