@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/08/20 02:21:49  nadya
+## # add Validation module
+## #
 ## # Revision 1.4  2005/08/11 17:41:29  nadya
 ## # rm trailing space
 ## #
@@ -32,8 +35,8 @@ SUFFIXES= .txt .pm
 
 if WEBSITE
 moduledir = $(libdir)/perl
-module_SCRIPTS = Globals.pm
+module_SCRIPTS = Globals.pm Validation.pm
 CLEANFILES = $(module_SCRIPTS)
 endif
 
-EXTRA_DIST = Globals.txt
+EXTRA_DIST = Globals.txt Validation.txt
