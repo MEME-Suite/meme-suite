@@ -3,8 +3,11 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
-## # Revision 1.1  2005/07/31 19:35:29  nadya
-## # Initial revision
+## # Revision 1.2  2005/08/20 04:13:39  nadya
+## # add missing tests results
+## #
+## # Revision 1.1.1.1  2005/07/31 19:35:29  nadya
+## # Importing from meme-3.0.14, and adding configure/make
 ## #
 ##
 
@@ -22,39 +25,39 @@ DATAFILES = \
 	farntrans5.s \
 	lex0.s \
 	lipocalin.s \
-	mast.INO_up800.oops.html \
-	mast.INO_up800.tcm.html \
-	mast.INO_up800.zoops.html \
-	mast.adh.oops.html \
-	mast.adh.oops.mini-drosoph.s.html \
-	mast.adh.tcm.html \
-	mast.adh.tcm.mini-drosoph.s.html \
-	mast.adh.zoops.html \
-	mast.adh.zoops.mini-drosoph.s.html \
-	mast.crp0.oops.html \
-	mast.crp0.tcm.html \
-	mast.crp0.zoops.html \
-	mast.farntrans5.oops.html \
-	mast.farntrans5.tcm.html \
-	mast.farntrans5.zoops.html \
-	mast.lipocalin.oops.html \
-	mast.lipocalin.tcm.html \
-	mast.lipocalin.zoops.html \
-	meme.INO_up800.oops.html \
-	meme.INO_up800.tcm.html \
-	meme.INO_up800.zoops.html \
-	meme.adh.oops.html \
-	meme.adh.tcm.html \
-	meme.adh.zoops.html \
-	meme.crp0.oops.html \
-	meme.crp0.tcm.html \
-	meme.crp0.zoops.html \
-	meme.farntrans5.oops.html \
-	meme.farntrans5.tcm.html \
-	meme.farntrans5.zoops.html \
-	meme.lipocalin.oops.html \
-	meme.lipocalin.tcm.html \
-	meme.lipocalin.zoops.html \
+	mast.INO_up800.oops \
+	mast.INO_up800.tcm \
+	mast.INO_up800.zoops \
+	mast.adh.oops \
+	mast.adh.oops.mini-drosoph.s \
+	mast.adh.tcm \
+	mast.adh.tcm.mini-drosoph.s \
+	mast.adh.zoops \
+	mast.adh.zoops.mini-drosoph.s \
+	mast.crp0.oops \
+	mast.crp0.tcm \
+	mast.crp0.zoops \
+	mast.farntrans5.oops \
+	mast.farntrans5.tcm \
+	mast.farntrans5.zoops \
+	mast.lipocalin.oops \
+	mast.lipocalin.tcm \
+	mast.lipocalin.zoops \
+	meme.INO_up800.oops \
+	meme.INO_up800.tcm \
+	meme.INO_up800.zoops \
+	meme.adh.oops \
+	meme.adh.tcm \
+	meme.adh.zoops \
+	meme.crp0.oops \
+	meme.crp0.tcm \
+	meme.crp0.zoops \
+	meme.farntrans5.oops \
+	meme.farntrans5.tcm \
+	meme.farntrans5.zoops \
+	meme.lipocalin.oops \
+	meme.lipocalin.tcm \
+	meme.lipocalin.zoops \
 	mini-drosoph.s \
 	noq.s \
 	nr.freq \
