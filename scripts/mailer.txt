@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/28 23:55:28  nadya
-# Initial revision
+# Revision 1.2  2005/08/20 23:19:59  nadya
+# fixing missing reference
+#
+# Revision 1.1.1.1  2005/07/28 23:55:28  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 # AUTHOR: Timothy L. Bailey
@@ -73,7 +76,7 @@ $hostname = hostname();
 $header = "X-Accept-Language: en\n";
 $header .= "MIME-version: 1.0\n";
 $header .= "Subject: $subject\n";
-$header .= "From: meme\@hostname\n";
+$header .= "From: meme\@$hostname\n";
 $header .= "To: $address\n";
 if ($html) {					# HTML
   $boundary .= "------------3EB8BC8662557B32E3D01D43";
