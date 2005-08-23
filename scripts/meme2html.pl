@@ -2,6 +2,11 @@
 #
 # $Id$
 # $Log$
+# Revision 1.3  2005/08/23 23:57:56  nadya
+# change use of convert2html from module to perl file
+# update regexpr string that makes a tag
+# update doc string to get file locally
+#
 # Revision 1.2  2005/08/12 17:52:20  nadya
 # rename 2html into convert2html. Perl needs module name start with alpha char,
 # not numeric
@@ -12,8 +17,8 @@
 #
 
 use lib qw(@PERLMODDIR@);
-use convert2html;
 use Globals;
+require "@PERLMODDIR@/convert2html.pl";
 
 $pgm = $0;                      # name of program
 $pgm =~ s#.*/##;                # remove part up to last slash
@@ -108,7 +113,7 @@ $line = &next_section();
 $line = &format_section( "", $line, "", "version");
 print "$line\n";
 $line = &next_block();
-$line =~ s/(http:.*edu)/<A HREF=\"\1\">\1<\/A>/g;		# make links to MEME
+$line =~ s/(http:.*)/<A HREF=\"\1\">\1<\/A>/g;		# make links to MEME
 $line = &format_para( $line );
 print "$line\n";
 
@@ -271,7 +276,7 @@ while (($line = &next_section())) {
 #
 # print the documentation section
 #
-$docfile = "$url/web/html/meme-explanation.html";
+$docfile = "$MEME_WEB/meme-explanation.html";
 open(IN, "<$docfile") || die("Can not open file $docfile: $!\n");
 while (<IN>) { print; }
 close(IN);
