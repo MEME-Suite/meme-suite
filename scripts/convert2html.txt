@@ -1,12 +1,17 @@
-# convert2html.pm - this file is created from convert2html.txt  
+#!@WHICHPERL@
+# convert2html.pl - this file is created from convert2html.txt  
 #
 # $Id$
 # $Log$
+# Revision 1.2  2005/08/23 23:52:41  nadya
+# change form module back into pl file. Too much trouble to
+# do separation of functions with *2html.pl files.
+#
 # Revision 1.1  2005/08/11 18:53:09  nadya
 # rename from 2html. Perl does not understand modules if their name start as numeric.
 #
 # Revision 1.3  2005/08/11 17:42:58  nadya
-# add exporting funcionality
+# add exporting functionality
 #
 # Revision 1.2  2005/08/06 01:22:37  nadya
 # add exporting info to the package
@@ -14,38 +19,11 @@
 # Revision 1.1.1.1  2005/07/28 23:51:34  nadya
 # Importing from meme-3.0.14, and adding configure/make
 #
+
+
+#
 # subroutines and globals used by meme2html, mast2html and mhmm2html
 #
-
-package convert2html;
-
-require Exporter;
-@ISA = qw(Exporter);
-@EXPORT = qw(
-	print_header
-	find_section
-	next_section
-	read_block
-	next_block
-	format_section
-	format_para
-	format_pre
-	format_diagrams
-	find_line
-	make_button_panel
-	get_color
-	cleanup
-	format_subtitle
-	format_hidden
-	delete_first_letter
-	make_end
-	format_table
-	add_entrez_link
-        $SUBDIV
-        $SCALE
-        $MAX_DIAGRAM 
-	);
-
 
 $DIVIDER = "^\\*\\*\\*\\*\\*";		# section divider in output
 $SUBDIV = "^--------------------------------------------------------------------------------";				# subsection divider in output
