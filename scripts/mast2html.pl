@@ -2,6 +2,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.3  2005/08/23 23:56:33  nadya
+# change use of convert2html from module to perl file
+# update regexpr string that makes a tag
+#
 # Revision 1.2  2005/08/12 17:52:20  nadya
 # rename 2html into convert2html. Perl needs module name start with alpha char,
 # not numeric
@@ -12,7 +16,7 @@
 #
 
 use lib qw(@PERLMODDIR@);
-use convert2html;
+require "@PERLMODDIR@/convert2html.pl";
 
 $pgm = $0;                      # name of program
 $pgm =~ s#.*/##;                # remove part up to last slash
@@ -140,7 +144,7 @@ if (!($line =~ /^MAST/)) {			# MAST error; exit
 $line = &format_section( "", $line );
 print "$line\n";
 $line = &next_block();
-$line =~ s/(http:.*edu)/<A HREF='\1'>\1<\/A>/g;
+$line =~ s/(http:.*)/<A HREF='\1'>\1<\/A>/g;
 $line = &format_para( $line );
 print "$line\n";
 
