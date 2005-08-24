@@ -3,6 +3,10 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.6  2005/08/24 19:27:53  nadya
+## # add MACH_ID for using ini meme.csh
+## # add MEME_DB for database location
+## #
 ## # Revision 1.5  2005/08/12 18:01:23  nadya
 ## # add variables for running meme
 ## #
@@ -83,25 +87,35 @@ fi
 case $host in
    *darwin*)
       AC_DEFINE(MACOSX, [], [Using MacOS X])
+      MACHID="darwin"
       ;;
    *linux*)
       AC_DEFINE(Linux, [], [Using Linux])
+      MACHID="linux"
       ;;
    *aix*)
       ac_mpicc_flags="-O3 -qstrict -qarch=pwr3 -qtune=pwr3"
       AC_DEFINE(AIX, [], [Using AIX])
+      MACHID="aix"
+      if /usr/sbin/lsattr -EHl proc0 | grep POWER >/dev/null 2>&1; then
+          MACHID=rs6000
+      fi
+
       ;;
    *cray*)
       ac_mpicc_flags="-O3 -h msglevel_3"
       AC_DEFINE(cray3e, [], [Using cray3e])
+      MACHID="cray"
       ;;
    *irix*)
       ac_mpicc_flags="-O3"
+      MACHID="irix"
       ;;
    *irix*64*)
       ac_mpicc_flags="-O3"
       AC_DEFINE(IRIX64, [], [Using IRIX64])
       LIBS="-lmpi"
+      MACHID="irix"
       ;;
    *solaris*|*sunos*)
       if test "${CC}" != "gcc"; then
@@ -111,8 +125,10 @@ case $host in
       AC_CHECK_LIB([nsl], [gethostbyname], [], [AC_MSG_ERROR([Nsl library not found])])
       AC_CHECK_LIB([socket], [socket], [], [AC_MSG_ERROR([Socket library not found])])
       LIBS="-lsocket -lnsl"
+      MACHID="solaris"
       ;;
 esac
+
 
 ####################################
 # Check for configuration switches
@@ -220,6 +236,13 @@ AC_ARG_WITH(
     [WEBDIR=$withval],
     [WEBDIR="\${prefix}/web"])
 
+# set database location
+AC_ARG_WITH(
+    db,
+    [  --with-db,              Set path to databases. Default $prefix/db],
+    [MEME_DB=$withval],
+    [MEME_DB="\${prefix}/db"])
+
 # set meme port
 AC_ARG_WITH(
     meme-port,
@@ -261,6 +284,7 @@ MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY=$prefix
 
 AC_SUBST(MEME_DIRECTORY)
+AC_SUBST(MACHID)
 AC_SUBST(MEME_PORT)
 AC_SUBST(MAST_PORT)
 AC_SUBST(DEBUG_FLAGS)
@@ -282,6 +306,7 @@ AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(SERVER)
 AC_SUBST(WEBDIR)
+AC_SUBST(MEME_DB)
 AC_SUBST(QTYPE)
 AC_SUBST(NPROCS)
 AC_SUBST(MAXTIME)
