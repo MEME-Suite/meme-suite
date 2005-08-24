@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/24 21:57:32  nadya
+## # clean autom4te.cache
+## #
 ## # Revision 1.2  2005/08/01 00:25:15  nadya
 ## # change default tar name configuration, conflicts with rolls
 ## #
@@ -22,3 +25,9 @@ endif
 distdir = $(PACKAGE)_$(VERSION)
 
 EXTRA_DIST = bootstrap
+
+distclean-local: clean-local
+clean-local: clean-ac
+clean-ac:
+	rm -rf autom4te.cache
+
