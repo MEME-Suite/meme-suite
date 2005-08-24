@@ -13,20 +13,25 @@ INSTALLING the meme software
    $ gunzip  -c meme-<version>.tar.gz | tar xvf -
    $ cd meme-<version>
 
-1. Compiling and installing
+1. Configure 
 Run configure with specific parameters, see section Customizing below
    $ ./configure [parameters here]
+
+In general, defaults are sufficient except providing installation directory.
+To install server:
+   $ ./configure --prefix=install.path.here --enable-server --enable-web
+
+To install client:
+   $ ./configure --prefix=install.path.here 
+
+2. Compiling and installing
    $ make
    $ make install
 
-2. Starting servers
-Set needed environment variables
-	for csh/tcsh 
-		source <install-dir>/etc/meme.csh
-	for sh/bash 
-		. <install-dir>/etc/meme.sh
-start servers
-   memed start
+3. Starting servers
+   <install-path>/bin/memed start
+Check status 
+   <install-path>/bin/memed status
 
 ============================
       Customizing 
@@ -41,7 +46,7 @@ This command will print information on stdout.
 A list of parameters :
 
 Installation location
-  --prefix               Pprovide the installation path (defaults to /ur/local)
+  --prefix               Provide the installation path (defaults to /ur/local)
 
 Compile Features:
   --enable-debug          Produce an executable with debugging symbols. Default none
@@ -50,10 +55,18 @@ Compile Features:
   --enable-website        Build website applications. Default is disabled
 
 Localization features:
+  --with-queue=QUEUE      QUEUE type (sge or pbs). Defaults to the type of found qstat.
   --with-mpi=MPIDIR       MPI installation path
   --with-url,             Set url for the website. Default http://`hostname`/meme
   --with-contact,         Set email of website administrator. Default meme
   --with-webdir,          Set path to website part. Default $prefix/web
+  --with-db,              Set path to databases. Default $prefix/db
+  --with-meme-port,       Set port to use for meme. Default 3012
+  --with-mast-port,       Set port to use for meme. Default 3013
+  --with-procs,           Set number of processors to use for parallel jobs. Default 2
+  --with-maxtime,         Set wall time limit (sec) a job may use. Default 7200.
+  --with-qname,           Set queue name. Default is empty string.
+
 
 The MEME system has been tested with the following UNIX operating systems.
 	Linux 2.2
