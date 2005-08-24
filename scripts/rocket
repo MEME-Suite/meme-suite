@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/29 00:11:58  nadya
-# Initial revision
+# Revision 1.2  2005/08/24 00:35:12  nadya
+# use roc.csh for now
+#
+# Revision 1.1.1.1  2005/07/29 00:11:58  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 
@@ -77,7 +80,7 @@ echo "" >! $output
 
 set files = "$dir/$experiment.*$model_suffix"
 foreach exp ($files)
-  bin/roc $exp $dswitch $seq $opt $thresh >> $output
+  bin/roc.csh $exp $dswitch $seq $opt $thresh >> $output
   echo " " >> $output; echo " " >> $output
 end
 
@@ -86,4 +89,3 @@ grep Average $output | colex 5 | sd -n >> $output
 grep Average $output | colex 6 | sd -n >> $output
 grep Average $output | colex 7 | sd >> $output
 
-/* $Header$ */
