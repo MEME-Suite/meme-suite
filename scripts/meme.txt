@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.3  2005/08/24 04:16:37  nadya
+# add machid
+#
 # Revision 1.2  2005/08/24 00:31:04  nadya
 # set machid during configure step, and user variable for it
 #
@@ -18,7 +21,7 @@ set pgm = meme
 setenv MEME_DIRECTORY @MEMEDIR@
 set bin = @MEMEDIR@/bin
 set mpicmd = '@MPICMD@'
-set machid = @MACHID@
+set machid = @MACH_ID@
 
 # 
 # handle interrupts
