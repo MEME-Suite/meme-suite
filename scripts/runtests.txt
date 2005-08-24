@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.2  2005/08/24 04:04:39  nadya
+# add func_run_mast_adn() for a speciic test
+#
 # Revision 1.1  2005/08/18 01:40:18  nadya
 # new runtests, initial revision
 #
@@ -75,31 +78,32 @@ func_run_mast () {
     do
         for mod in $models
         do
-            echo -n -e "\tdataset: $dset model: $mod\t ... "
             memefile=meme.$dset.$mod$suffix
             func_logodds $dir/$memefile
             params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
-            if [ "$dset" = "adh" ]; then
-                str=mini-drosoph.s
-                mastfile=mast.$dset.$mod.$str$suffix
-                args="$memefile -stdin -dna -seqp"
-                params="$params -stdin -df -stdin -dna -seqp"
-                cat $dir/$str | $MEME_BIN/mast "mast $args" $params > $dirout/$mastfile
-            else
-                mastfile=mast.$dset.$mod$suffix
-                params="$params -database $database -df $database"
-                $MEME_BIN/mast "mast $memefile" $params > $dirout/$mastfile
-            fi
-            cmd=`func_diff $dir/$mastfile $dirout/$mastfile`
-            status=$?
-            case $status in
-                0) echo "OK" ;;
-                1) echo "FAIL" ;;
-                2) echo "SKIPPED" ;;
-            esac
+            mastfile=mast.$dset.$mod$suffix
+            params="$params -database $database -df $database"
+            $MEME_BIN/mast "mast $memefile" $params > $dirout/$mastfile
+            func_diff $mastfile "\tdataset: $dset model: $mod\t ... "
             func_save $dirout/$mastfile
+            if [ "$dset" = "adh" ]; then
+                func_run_mast_adn 
+            fi
+
         done
     done
+}
+
+# run additional mast test for adh dataset
+func_run_mast_adn () {
+    params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
+    str=mini-drosoph.s
+    mastfile=mast.$dset.$mod.$str$suffix
+    args="$memefile -stdin -dna -seqp"
+    params="$params -stdin -df -stdin -dna -seqp"
+    cat $dir/$str | $MEME_BIN/mast "mast $args" $params > $dirout/$mastfile
+    func_diff $mastfile "\tdataset: $dset model: $mod\t ... "
+    func_save $dirout/$mastfile
 }
 
 # run meme tests on all datasets
@@ -114,16 +118,9 @@ func_run_meme () {
         func_set_params $dset 
         for mod in $models
         do
-            echo -n -e "\tdataset: $dset model: $mod\t ... "
             memefile=meme.$dset.$mod$suffix
             $MEME_BIN/meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
-            cmd=`func_diff $dir/$memefile $dirout/$memefile`
-            status=$?
-            case $status in
-                0) echo "OK" ;;
-                1) echo "FAIL" ;;
-                2) echo "SKIPPED" ;;
-            esac
+            func_diff $memefile  "\tdataset: $dset model: $mod\t ... "
             func_save $dirout/$memefile
         done
     done
@@ -145,33 +142,33 @@ func_sed () {
         -e "$e6" -e "$e7" -e "$e8" -e "$e9" $1 > $1.sed
 }
 
-# checks two files for differences.  Arguments - two filesnames
-# returns :
-#    0 if files are the same
-#    1 if files are different
-#    2 if any file does not exist
+# checks two files for differences.  Arguments - a filename
+# and a string containing dataset and model info to print.
 func_diff () {
-    f1=$1
-    f2=$2
+    f1=$dir/$1      # first file
+    f2=$dirout/$1   # second file
+    str=$2          # string to print
     if [ ! -f  $f1 ]; then
         echo "File $f1 does not exist, can't compare output"
-        return 2
+        echo  -e "$str" "SKIPPED"
+        return 
     fi
     if [ ! -f  $f2 ]; then
         echo "File $f2 does not exist, can't compare output"
-        return 2
+        echo  -e "$str" "SKIPPED"
+        return 
     fi
     func_sed $f1 
     func_sed $f2 
     num=`diff $f1.sed $f2.sed | wc -l`
     status=$?
     if [ $status -eq 0 -a  $num -eq 0 ]; then
-        retval=0
+        echo  -e "$str" "OK"
     else
-        retval=1
+        echo  -e "$str" "FAIL"
         err=1
     fi
-    return $retval
+    return 
 }
 
 # initializes tests parameters
