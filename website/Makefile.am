@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/24 21:31:14  nadya
+## # make LOGS world writeable
+## #
 ## # Revision 1.2  2005/08/01 01:35:40  nadya
 ## # change location of LOGS to depend on prefix
 ## #
@@ -17,4 +20,5 @@ if WEBSITE
 SUBDIRS = html cgi-bin images scripts examples
 install-data-hook:
 	mkdir -p $(prefix)/LOGS
+	chmod a+w (prefix)/LOGS
 endif
