@@ -3,8 +3,11 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
-## # Revision 1.1  2005/07/31 20:22:38  nadya
-## # Initial revision
+## # Revision 1.2  2005/08/24 05:29:06  nadya
+## # add job-status and general-faq files
+## #
+## # Revision 1.1.1.1  2005/07/31 20:22:38  nadya
+## # Importing from meme-3.0.14, and adding configure/make
 ## #
 ##
 
@@ -17,10 +20,12 @@ endif
 
 FILES = \
 	COPYRIGHT.html \
+	general-faq.html \
 	help_alphabet.html \
 	help_distribution.html \
 	help_format.html \
 	intro.html \
+	job-status.html \
 	mast-databases.html \
 	mast-faq.html \
 	mast-input.html \
