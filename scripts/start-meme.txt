@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.3  2005/08/24 00:32:55  nadya
+# use csh scripts for now when starting the servers
+#
 # Revision 1.2  2005/08/12 17:51:03  nadya
 # use meme_config file to set variables
 #
@@ -86,7 +89,7 @@ func_start () {
         touch $log
         echo "" >> $log
         date >> $log
-        nohup $bin/meme-server $MEME_PORT "$bin/meme $mpiargs" "$qsub" >> $log 2>&1 &
+        nohup $bin/meme-server $MEME_PORT "$bin/meme.csh $mpiargs" "$qsub" >> $log 2>&1 &
         echo "Meme-server started"
       fi
 }
