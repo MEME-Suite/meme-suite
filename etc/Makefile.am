@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/08/24 04:33:05  nadya
+## # use MEME_DB for database location. Given as an option to configure
+## #
 ## # Revision 1.3  2005/08/14 20:04:32  nadya
 ## # change $$@ target dependency. Does not work with some verisons of make
 ## #
@@ -17,7 +20,8 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 SEDSPEC = \
-	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' 
+	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@MEMEDB@%$(MEME_DB)%' 
 
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
