@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/08/24 19:22:17  nadya
+## # add hook to make a symbolic link for index.html
+## #
 ## # Revision 1.2  2005/08/24 05:29:06  nadya
 ## # add job-status and general-faq files
 ## #
@@ -16,6 +19,8 @@ AUTOMAKE_OPTIONS = no-dependencies
 if WEBSITE
 htmldir = $(WEBDIR)
 html_DATA = $(FILES)
+install-data-hook:
+	(cd $(WEBDIR); ln -s intro.html index.html)
 endif
 
 FILES = \
