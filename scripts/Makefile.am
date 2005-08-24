@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.6  2005/08/24 04:17:20  nadya
+## # change convert2html from .pm to .pl
+## # add machid handling
+## #
 ## # Revision 1.5  2005/08/18 01:40:18  nadya
 ## # new runtests, initial revision
 ## #
@@ -25,6 +29,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
+	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \
 	-e 's%@mail@%$(MAIL)%'\
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
@@ -60,7 +65,7 @@ etcdir = $(prefix)/etc
 etc_DATA = $(CONFIG)
 
 perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = convert2html.pm
+perlmod_SCRIPTS = convert2html.pl
 SCRIPTS_SERVER = \
 	$(CSH_FORMATTED) \
 	$(TXT_FORMATTED) \
@@ -72,7 +77,7 @@ endif
 bin_SCRIPTS = $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT)
 
 
-convert2html.pm: convert2html.txt
+convert2html.pl: convert2html.txt
 	$(SED) $(SEDSPEC) $< > $@
 
 meme2html: meme2html.pl
@@ -115,8 +120,6 @@ TXTFILES = \
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
-#$(TXT_FORMATTED): $$@.txt
-#	$(SED) $(SEDSPEC) $< > $@
 cat_max: cat_max.txt 
 	$(SED) $(SEDSPEC) $< > $@
 compare_dates: compare_dates.txt 
@@ -156,7 +159,7 @@ CLEANFILES = \
 	$(CSH_FORMATTED) \
 	$(TXT_FORMATTED) \
 	$(CONFIG) \
-	convert2html.pm \
+	convert2html.pl \
 	meme2html \
 	mast2html 
 
