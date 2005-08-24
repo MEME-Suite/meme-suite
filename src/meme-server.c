@@ -2,8 +2,12 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 17:17:54  nadya
- * Initial revision
+ * Revision 1.2  2005/08/24 04:37:07  nadya
+ * change script layout. Don't assume a given directory,
+ * just use full path where needed for files and binaries.
+ *
+ * Revision 1.1.1.1  2005/07/29 17:17:54  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -76,7 +80,6 @@ Error messages:
  * Constants
  ***********************************************************************/
 #define MAXHEADERLINE 256
-#define MAIL "../bin/mailer"
 
 /* ParaMEME parameters */
 #define MINW 12
@@ -306,12 +309,13 @@ void send_ack(int sock)
  *      meme.<pid>.<filename>
  *
  ***********************************************************************/
-char *newfilename(char *filename)
+char *newfilename(char *filename, char * dir)
 {
-  int length = 6 + 20 + strlen(filename) + 1;
+  int length = 6 + 20 + strlen(filename) + 1 + strlen(dir);
   char *name = (char *) mymalloc(length);
  
-  sprintf(name, "meme.%ld.%s", (long) getpid(), filename);
+  /* $dir is a palce holder, it will be filled in a shells cript */
+  sprintf(name, "%s/meme.%ld.%s", dir, (long) getpid(), filename);
   return name;
 }
 
@@ -322,15 +326,12 @@ char *newfilename(char *filename)
  * Write out an NQS submission file for the current job.
  *
  ***********************************************************************/
-void make_q_script(HEADER *a_header, char *meme_input, char *qfilename)
+void make_q_script(HEADER *a_header, char *meme_input, char *qfilename, 
+                   char *meme_bin, char *meme_logs)
 {
   FILE *qfile;
   char *resfilename, *datefilename;
   long job = (long) getpid(); 		/* get the job number */
-  /*char *getwd(char *path); */
-  /*char working_dir[1024]; */               /* current directory */
-  char *working_dir = NULL;
-  size_t dsize = 256; 
   char dcmd[256];			/* date command */
   /*char *dfmt = "-u '+\%d/\%m/\%y \%H:\%M:\%S'";*/	/* date format */
   char *dfmt = "-u '+%d/%m/%y %H:%M:%S'";	/* date format */
@@ -338,17 +339,12 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename)
   int nprocs = 0;			/* assume non-parallel */
   char *p0;
 
-  /* get working directory */
   
   #include <errno.h>
-  do {
-    dsize *= 2;
-    working_dir = getcwd(NULL, dsize);
-  } while (working_dir == NULL);
 
   /* create temporary file names */
-  resfilename = newfilename("results");
-  datefilename = newfilename("date");
+  resfilename = newfilename("results", meme_logs);
+  datefilename = newfilename("date", meme_logs);
 
   /* get the type of output: html or ascii */
   type = strstr(a_header->description, "(Use web browser to view results)") ?
@@ -381,10 +377,10 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename)
   fprintf(qfile, "# This script was automatically generated ");
   fprintf(qfile, "by the MEME server (meme-server.c).\n\n");
 
+
   /* change to LOGS directory (needed by qsub) */
-  fprintf(qfile, "cd %s\n", working_dir);
-  fprintf(qfile, "set dir = %s\n", working_dir);
-  myfree(working_dir);
+  fprintf(qfile, "set dir = %s\n", meme_logs);
+  fprintf(qfile, "set bin = %s\n", meme_bin);
 
   /* save the submission time */
   sprintf(dcmd, "date %s > %s\n", dfmt, datefilename);
@@ -407,14 +403,14 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename)
   } else {
     fprintf(qfile, "%s\\\n", MEME);
   }
-  fprintf(qfile, "  $dir/%s \\\n", meme_input);
+  fprintf(qfile, "  %s \\\n", meme_input);
   fprintf(qfile, "  %s \\\n", a_header->switches);      /* overridable */
   fprintf(qfile, "  -nostatus -maxiter %d \\\n", MAXITER);
   fprintf(qfile, "  -sf '%s' \\\n", a_header->remotename);
   fprintf(qfile, "    >& %s\n\n", resfilename);
 
   /* mail the MEME results */
-  fprintf(qfile, "%s\\\n", MAIL);
+  fprintf(qfile, "%s/mailer\\\n", meme_bin);
   fprintf(qfile, "  %s\\\n", a_header->address);
   fprintf(qfile, "  \'MEME job %ld results: %s\' attach %s < %s\n\n",
     job, a_header->description, type, resfilename);
@@ -422,15 +418,15 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename)
   /*
    run MAST on the MEME output and mail results back
   */
-  fprintf(qfile, "../bin/make_logodds %s /dev/null > /dev/null\n", 
+  fprintf(qfile, "$bin/make_logodds %s /dev/null > /dev/null\n", 
     resfilename);
   fprintf(qfile, "if ($status == 0) then\n");
-  fprintf(qfile, "  set mast_out = meme-server.$$.mast.tmp\n");
-  fprintf(qfile, "  ../bin/mast %s %s -mf \'<motifs found in %s>\'\\\n",
+  fprintf(qfile, "  set mast_out = $dir/meme-server.$$.mast.tmp\n");
+  fprintf(qfile, "  $bin/mast.csh %s %s -mf \'<motifs found in %s>\'\\\n",
     resfilename, meme_input, a_header->remotename);
   fprintf(qfile, "    -df \'%s\' -stdout %s > $mast_out\n",
     a_header->remotename, text);
-  fprintf(qfile, "  %s\\\n", MAIL);
+  fprintf(qfile, "  %s/mailer\\\n", meme_bin);
   fprintf(qfile, "    %s\\\n", a_header->address);
   fprintf(qfile, "    \'MAST job %ld results: %s\' attach %s < $mast_out\n",
     job, a_header->description, type);
@@ -441,23 +437,26 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename)
   fprintf(qfile, "set t2 = `date %s`\n", dfmt);
 
   /* log this job */
-  fprintf(qfile, "touch meme-log\n");		/* make sure log-file exists */
+  fprintf(qfile, "touch $dir/meme-log\n");		/* make sure log-file exists */
   fprintf(qfile, 
-    "echo `hostname` %9ld submit: `cat %s` start: $t1 end: $t2 %s %s %s >> meme-log\n\n", 
+    "echo `hostname` %9ld submit: `cat %s` start: $t1 end: $t2 %s %s %s >> $dir/meme-log\n\n", 
     job, datefilename, a_header->switches, a_header->loginfo, a_header->address
   );
 
+  fprintf(qfile, "exit 0 \n" );	
+
   /* delete the files we have created */
-  fprintf(qfile, "/bin/rm %s\n", meme_input);	/* sequence file */
-  fprintf(qfile, "/bin/rm %s\n", datefilename);	/* submission date file */
-  fprintf(qfile, "/bin/rm %s\n", resfilename);	/* output of MEME */
-  fprintf(qfile, "/bin/rm %s\n", qfilename);	/* this script */
+  fprintf(qfile, "/bin/rm -f %s\n", meme_input);	/* sequence file */
+  fprintf(qfile, "/bin/rm -f %s\n", datefilename);	/* submission date file */
+  fprintf(qfile, "/bin/rm -f %s\n", resfilename);	/* output of MEME */
+  fprintf(qfile, "/bin/rm -f %s\n", qfilename);	/* this script */
 
   /* Close the script file. */
   fclose(qfile);
 
   /* free the file names created here */
   myfree(resfilename);
+  myfree(datefilename);
 }
 
 /***********************************************************************
@@ -467,9 +466,7 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename)
  * Send a confirmation message to the user
  *
  ***********************************************************************/
-void confirm(
-  HEADER *a_header
-)
+void confirm( HEADER *a_header, char * meme_bin )
 {
   char command[2024];                   /* confirmation message command */
   int job = getpid();                   /* get the job number */
@@ -477,13 +474,13 @@ void confirm(
  
   /* make the message */
   sprintf(command, 
-"%s %s \'MEME job %d confirmation: %s\' attach << END\n"
+"%s/mailer %s \'MEME job %d confirmation: %s\' attach << END\n"
 "Your MEME search request %d is being processed.\n"
 "You should receive two subsequent messages containing:\n"
 "	1) your MEME results\n"
 "	2) a MAST analysis of your sequences using the MEME results\n"
 "END\n",
-    MAIL, a_header->address, job, a_header->description, job);
+    meme_bin, a_header->address, job, a_header->description, job);
  
   /* send it */
   if ((result = system(command)) != SYSTEM_OK) {
@@ -526,23 +523,38 @@ void doit (int sock)
   char *meme_input;
   char *qfilename;
   HEADER a_header;
+  static char *meme_logs = NULL;     /* meme logs directory */
+  static char *meme_bin = NULL;     /* meme bin directory */
+
+  meme_logs = getenv("MEME_LOGS");
+  if (meme_logs == NULL) {
+      fprintf(stderr, "You must define environment variable MEME_LOGS\n");
+  exit(1);
+  }
+
+  meme_bin = getenv("MEME_BIN");
+  if (meme_bin == NULL) {
+      fprintf(stderr, "You must define environment variable MEME_BIN\n");
+  exit(1);
+  }
+
 
   /* get unique filenames */
-  meme_input = newfilename("data");
-  qfilename = newfilename("script");
+  meme_input = newfilename("data", meme_logs);
+  qfilename = newfilename("script", meme_logs);
 
   /* Get the file from the client. */
   receive_file(sock, meme_input, &a_header);
   send_ack(sock);
 
   /* Write out an NQS job file. */
-  make_q_script(&a_header, meme_input, qfilename);
+  make_q_script(&a_header, meme_input, qfilename, meme_bin, meme_logs);
   
   /* Submit the job file to the queue. */
   submit_job(qfilename);
 
   /* Send confirmation message */
-  confirm(&a_header);
+  confirm(&a_header, meme_bin);
  
   /* free filenames */
   myfree(meme_input);

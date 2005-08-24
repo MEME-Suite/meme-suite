@@ -2,8 +2,12 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 17:16:51  nadya
- * Initial revision
+ * Revision 1.2  2005/08/24 04:37:07  nadya
+ * change script layout. Don't assume a given directory,
+ * just use full path where needed for files and binaries.
+ *
+ * Revision 1.1.1.1  2005/07/29 17:16:51  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -101,7 +105,6 @@ Error messages:
 #else
   int SYSTEM_OK = 0;
 #endif
-#define MAIL "../bin/mailer"
 
 /***********************************************************************
  * Type definitions
@@ -337,12 +340,12 @@ void send_ack(int sock)
  *	mast.<pid>.<filename>
  *
  ***********************************************************************/
-char *newfilename(char *filename)
+char *newfilename(char *filename, char * dir)
 {
-  int length = 6 + 20 + strlen(filename) + 1;
+  int length = 6 + 20 + strlen(filename) + 1 + strlen(dir);
   char *name = (char *) mymalloc(length);
 
-  sprintf(name, "mast.%ld.%s", (long) getpid(), filename);
+  sprintf(name, "%s/mast.%ld.%s", dir, (long) getpid(), filename);
   return name;
 }
 
@@ -353,13 +356,9 @@ char *newfilename(char *filename)
  * Create a script to run the job and mail back the results.
  *
  ***********************************************************************/
-void make_q_script(
-  HEADER *a_header, 
-  char *motiffilename, 
-  char *dbfilename, 
-  char *qfilename,
-  char *rfilename
-)
+void make_q_script(HEADER *a_header, char *motiffilename, 
+                   char *dbfilename, char *qfilename, char *rfilename, 
+                   char *meme_bin, char *meme_logs, char *meme_db)
 {
   FILE *qfile;
   int job = getpid();			/* get the job number */
@@ -376,12 +375,14 @@ void make_q_script(
   fprintf(qfile, "#!/bin/csh \n\n");
   fprintf(qfile, "# This shell script was automatically generated ");
   fprintf(qfile, "by the MAST server (mast-server.c).\n\n");
+  fprintf(qfile, "set dir = %s\n", meme_logs);
+  fprintf(qfile, "set bin = %s\n\n", meme_bin);
 
   /* log this job */
-  fprintf(qfile, "touch mast-log\n");           /* make sure log-file exists */
+  fprintf(qfile, "touch $dir/mast-log\n");           /* make sure log-file exists */
   fprintf(qfile, "set db = '%s'\n", a_header->database);
   fprintf(qfile, 
-    "echo `hostname` %9d `date` \'%s\' $db %s %s %s %s >> mast-log\n\n",
+    "echo `hostname` %9d `date` \'%s\' $db %s %s %s %s >> $dir/mast-log\n\n",
     job, a_header->motif_file, a_header->alphabet, 
     a_header->switches, a_header->loginfo, a_header->address 
   );
@@ -390,9 +391,9 @@ void make_q_script(
   type = strstr(a_header->description, "(Use web browser to view results)") ? 
     "-html" : "";
   if (strcmp(a_header->db_type, "uploaded") == 0) {
-    fprintf(qfile, "set db = '%s'\n", dbfilename);
+    fprintf(qfile, "set db = '%s/%s'\n", meme_db, dbfilename);
   } else {
-    fprintf(qfile, "set db = ../mast_databases/%s\n", a_header->database);
+    fprintf(qfile, "set db = %s/%s\n", meme_db, a_header->database);
   }
   fprintf(qfile, "set bfile = ''\n");
   if (strstr(a_header->switches, "-dna")) {	/* translating dna */
@@ -407,14 +408,17 @@ void make_q_script(
   fprintf(qfile, "  %s \\\n", a_header->switches);	/* overridable */
   fprintf(qfile, "  $nseqs $bfile -a %s \\\n", a_header->alphabet);
   fprintf(qfile, "  -stdout -nostatus >& %s \n", rfilename);
-  fprintf(qfile, "cat %s | %s\\\n", rfilename, MAIL);
+  fprintf(qfile, "cat %s | %s/mailer\\\n", rfilename, meme_bin);
   fprintf(qfile, "  %s\\\n", a_header->address);
   fprintf(qfile, "  \'MAST job %d results: %s\' attach %s\n\n", 
     job, a_header->description, type);
-  fprintf(qfile, "if (-e '%s') /bin/rm '%s' \n", motiffilename, motiffilename);
-  fprintf(qfile, "if (-e '%s') /bin/rm '%s' \n", dbfilename, dbfilename);
-  fprintf(qfile, "if (-e '%s') /bin/rm '%s' \n", rfilename, rfilename);
-  fprintf(qfile, "/bin/rm '%s' \n", qfilename);
+  fprintf(qfile, "exit 0 \n");
+/*
+  fprintf(qfile, "/bin/rm -f '%s' \n", motiffilename);
+  fprintf(qfile, "/bin/rm -f '%s' \n", dbfilename);
+  fprintf(qfile, "/bin/rm -f '%s' \n", rfilename);
+  fprintf(qfile, "/bin/rm -f '%s' \n", qfilename);
+*/
 
   /* Close the job file. */
   fclose(qfile);
@@ -427,9 +431,7 @@ void make_q_script(
  * Send a confirmation message to the user
  *
  ***********************************************************************/
-void confirm(
-  HEADER *a_header
-)
+void confirm( HEADER *a_header, char * meme_bin)
 {
   char command[2024];			/* confirmation message */
   int job = getpid();			/* get the job number */
@@ -437,12 +439,12 @@ void confirm(
 
   /* make the message */
   sprintf(command, 
-"%s %s \'MAST job %d confirmation: %s\' attach << END\n"
+"%s/mailer %s \'MAST job %d confirmation: %s\' attach << END\n"
 "Your MAST search request %d is being processed:\n"
 "  Motif file: %s\n"
 "  Database to search: %s\n"
 "END\n",
-    MAIL, a_header->address, job, a_header->description, 
+    meme_bin, a_header->address, job, a_header->description, 
     job, a_header->motif_file, a_header->database);
 
   /* send it */
@@ -490,19 +492,42 @@ void doit (int sock)
   char *qfilename;
   char *rfilename;
   HEADER a_header;
+  static char *meme_logs = NULL;    /* meme logs directory */
+  static char *meme_bin = NULL;     /* meme bin directory */
+  static char *meme_db = NULL;      /* meme databases directory */
+
+  meme_logs = getenv("MEME_LOGS");
+  if (meme_logs == NULL) {
+      fprintf(stderr, "You must define environment variable MEME_LOGS\n");
+      exit(1);
+  }
+
+  meme_bin = getenv("MEME_BIN");
+  if (meme_bin == NULL) {
+      fprintf(stderr, "You must define environment variable MEME_BIN\n");
+      exit(1);
+  }
+
+  meme_db = getenv("MEME_DB");
+  if (meme_db == NULL) {
+      fprintf(stderr, "You must define environment variable MEME_DB\n");
+      exit(1);
+  }
+
 
   /* get unique filenames */
-  motiffilename = newfilename("motifs");
-  dbfilename = newfilename("uploaded_db");
-  qfilename = newfilename("script");
-  rfilename = newfilename("results");
+  motiffilename = newfilename("motifs", meme_logs);
+  dbfilename = newfilename("uploaded_db", meme_logs);
+  qfilename = newfilename("script", meme_logs);
+  rfilename = newfilename("results", meme_logs);
 
   /* Get the file from the client. */
   receive_file(sock, motiffilename, dbfilename, &a_header);
   send_ack(sock);
 
   /* Write out an NQS job file. */
-  make_q_script(&a_header, motiffilename, dbfilename, qfilename, rfilename);
+  make_q_script(&a_header, motiffilename, dbfilename, qfilename, rfilename,
+                meme_bin, meme_logs, meme_db);
 
   /* Log the job. */
   printf("\njob: %d\n", (int) getpid());
@@ -512,11 +537,13 @@ void doit (int sock)
   submit_job(qfilename);
 
   /* Send confirmation message */
-  confirm(&a_header);
+  confirm(&a_header, meme_bin);
 
   /* free filenames */
   myfree(motiffilename);
   myfree(qfilename);
+  myfree(dbfilename);
+  myfree(rfilename);
 }
 
 /***********************************************************************
