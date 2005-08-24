@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.8  2005/08/24 05:42:07  nadya
+## add variables from meme.cgi and mast.cgi
+##
 ## Revision 1.7  2005/08/20 02:22:06  nadya
 ## fix typo
 ##
@@ -51,6 +54,14 @@ require Exporter;
          $MEME_BIN
          $MEME_WEB
          $MAXTIME
+         $debug
+         $MAX_UPLOAD_SIZE
+         $MAXDATASET
+         $MAXMOTIFS
+         $MINW
+         $MAXW
+         $MINSITES
+         $MAXSITES
 	);
 
 $SITE_MAINTAINER = "@SITE_CONTACT@";
@@ -61,3 +72,19 @@ $MEME_BIN = "@MEMEDIR@/bin";
 $MEME_WEB = "@WEB_DIR@";
 $MAXTIME = "@MAX_TIME@";
 
+# turn on/off debug output
+$debug = 0;
+
+# maximum allowed sequence characters in upload file
+$MAX_UPLOAD_SIZE = 1000000;	# note: change mast.html if you change this
+
+# maximum size of training set
+$MAXDATASET = 60000; 		
+
+# this must be MAXG-1 in src/INCLUDE/user.h
+$MAXMOTIFS = 100;		
+
+$MINW = 2;
+$MAXW = 300;
+$MINSITES = 2;
+$MAXSITES = 300;
