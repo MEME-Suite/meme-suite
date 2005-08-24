@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.7  2005/08/24 05:42:39  nadya
+## move variables to Globals
+##
 ## Revision 1.6  2005/08/19 22:59:20  nadya
 ## move email validation to Validation module from check_address.cgi
 ##
@@ -29,16 +32,6 @@ use lib qw(@PERLLIBDIR@);
 use Globals;
 use Validation;
 use CGI qw/:standard/;          # use the CGI package
-
-# turn on/off debugging
-$debug = 0;
-
-$MAXDATASET = 60000; 		# maximum size of training set
-$MINW = 2;
-$MAXW = 300;
-$MINSITES = 2;
-$MAXSITES = 300;
-$MAXMOTIFS = 100;		# this must be MAXG-1 in src/INCLUDE/user.h
 
 $scratch = "$MEME_LOGS";        # directory for temp files
 $bin = "$MEME_BIN";             # directory for executables 
@@ -172,9 +165,6 @@ if ($nerrors == 0) {
   }
 
   # Make sure there isn't too much data.
-  if ($address eq 'tbailey@sdsc.edu' || $address eq 'noble@cs.columbia.edu') {
-    $MAXDATASET = 10000000;
-  }
   if ($total > $MAXDATASET) {
     &whine("
       The data you have entered contains more than $MAXDATASET characters.  

@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.5  2005/08/24 05:42:39  nadya
+## move variables to Globals
+##
 ## Revision 1.4  2005/08/19 22:59:20  nadya
 ## move email validation to Validation module from check_address.cgi
 ##
@@ -23,16 +26,6 @@ use lib qw(@PERLLIBDIR@);
 use Globals;
 use Validation;
 
-
-# tlb 6-28-00; move to CGI from CGI_Lite
-
-# turn on/off debug output
-$debug = 0;
-
-# maximum allowed sequence characters in upload file
-$MAX_UPLOAD_SIZE = 1000000;	# note: change mast.html if you change this
-
-# requires
 # use the CGI package
 use CGI qw/:standard/;          # use the CGI package
 
