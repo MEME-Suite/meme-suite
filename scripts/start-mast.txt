@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.5  2005/08/25 21:04:41  nadya
+# check for config file existance
+#
 # Revision 1.4  2005/08/24 00:32:55  nadya
 # use csh scripts for now when starting the servers
 #
@@ -16,7 +19,13 @@
 #
 
 # load localization variables configured during install
-. @MEMEDIR@/etc/meme_config
+if [ -f @MEMEDIR@/etc/meme_config ] ; then
+    . @MEMEDIR@/etc/meme_config
+else
+    echo "@MEMEDIR@/etc/meme_config does not exist. Meme installation is incomplete"
+    exit 1
+fi
+
 
 #######################################################
 #            define functions
