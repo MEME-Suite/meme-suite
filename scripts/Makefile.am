@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.7  2005/08/25 20:18:02  nadya
+## # use vavriable for setting mpi-lam direcotry
+## #
 ## # Revision 1.6  2005/08/24 04:17:20  nadya
 ## # change convert2html from .pm to .pl
 ## # add machid handling
@@ -32,6 +35,7 @@ SEDSPEC = \
 	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \
 	-e 's%@mail@%$(MAIL)%'\
+	-e 's%@LAM_BIN@%$(LAMBIN)%'\
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
@@ -51,7 +55,6 @@ SCRIPTS_CLIENT = \
 
 REST = \
 	download \
-	lrun \
 	plot-usage \
 	plotgen \
 	rocket \
@@ -109,6 +112,7 @@ TXTFILES = \
 	fasta-shuffle-letters.txt \
 	fasta-unique-names.txt \
 	make_logodds.txt \
+	lrun.txt \
 	mailer.txt \
 	start-mast.txt  \
 	start-meme.txt  \
@@ -132,6 +136,8 @@ fasta-shuffle-letters: fasta-shuffle-letters.txt
 	$(SED) $(SEDSPEC) $< > $@
 fasta-unique-names: fasta-unique-names.txt 
 	$(SED) $(SEDSPEC) $< > $@
+lrun: lrun.txt 
+	$(SED) $(SEDSPEC) $< > $@
 make_logodds: make_logodds.txt 
 	$(SED) $(SEDSPEC) $< > $@
 mailer: mailer.txt 
@@ -153,7 +159,6 @@ runtests: runtests.txt
 
 $(CONFIG): meme_config.txt
 	$(SED) $(SEDSPEC) $< > $@
-
 
 CLEANFILES = \
 	$(CSH_FORMATTED) \
