@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/08/25 00:48:28  nadya
+## # check for existing file before installing
+## #
 ## # Revision 1.3  2005/08/24 19:22:17  nadya
 ## # add hook to make a symbolic link for index.html
 ## #
@@ -20,7 +23,10 @@ if WEBSITE
 htmldir = $(WEBDIR)
 html_DATA = $(FILES)
 install-data-hook:
-	(cd $(WEBDIR); ln -s intro.html index.html)
+	cd $(WEBDIR); \
+	if [ ! -e index.html ]; then \
+	    ln -s intro.html index.html; \
+	fi
 endif
 
 FILES = \
