@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/08/25 00:29:40  nadya
+## # fix typo
+## #
 ## # Revision 1.3  2005/08/24 21:31:14  nadya
 ## # make LOGS world writeable
 ## #
@@ -20,5 +23,5 @@ if WEBSITE
 SUBDIRS = html cgi-bin images scripts examples
 install-data-hook:
 	mkdir -p $(prefix)/LOGS
-	chmod a+w (prefix)/LOGS
+	chmod a+w $(prefix)/LOGS
 endif
