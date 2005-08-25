@@ -3,6 +3,10 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.7  2005/08/25 03:20:34  nadya
+## # change test for SGE: remove "wc" from the test.
+## # somw versions of wc pad extra spaces to the output.
+## #
 ## # Revision 1.6  2005/08/24 19:27:53  nadya
 ## # add MACH_ID for using ini meme.csh
 ## # add MEME_DB for database location
@@ -159,8 +163,8 @@ AC_ARG_WITH(
     [QTYPE="$withval"],
     [QTYPE=""])
 if test "$QTYPE" = ""; then
-   info=`qstat -help | grep SGE | wc -l`;
-   if test "$info" = "1"; then
+   info=`qstat -help | grep SGE`;
+   if test -n "$info" ; then
       QTYPE="sge";
    else
       QTYPE="pbs";
