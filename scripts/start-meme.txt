@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.4  2005/08/25 20:22:11  nadya
+# -add -V to get all the shell variables when using qsub
+#
 # Revision 1.3  2005/08/24 00:32:55  nadya
 # use csh scripts for now when starting the servers
 #
@@ -41,7 +44,7 @@ func_set_mpi () {
 func_set_queue () {
     case "$qsystem" in
         sge)
-            qsub="qsub -pe mpich $nprocs -l h_rt=$maxtime $queue -j y -o $jobout -S $shell %s"
+            qsub="qsub -pe mpich $nprocs -l h_rt=$maxtime $queue -j y -o $jobout -S $shell -V %s"
             ;;
         pbs)
             qsub="qsub -lncpus=$nprocs -l walltime=$maxtime $queue -j oe -o $jobout -S $shell %s" 
