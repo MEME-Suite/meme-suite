@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.4  2005/08/30 22:39:19  nadya
+# fix link path
+#
 # Revision 1.3  2005/08/23 23:57:56  nadya
 # change use of convert2html from module to perl file
 # update regexpr string that makes a tag
@@ -96,7 +99,7 @@ print "ACTION = \"$url/web/cgi-bin/process_request.cgi\">\n";
 $line = "<B>\n";
 $line .= "<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'MAST'>";
 $line .= " Search sequence databases with these motifs using ";
-$line .= "<A HREF='$url/web/html/mast-intro.html'>MAST.</A>\n";
+$line .= "<A HREF='$url/web/mast-intro.html'>MAST.</A>\n";
 # all blocks submit
 $line .= "<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'BLOCKS'>";
 $line .= " Submit these motifs to <A HREF='http://blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</A>\n";
