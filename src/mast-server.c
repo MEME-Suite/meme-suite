@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2005/08/30 22:46:21  nadya
+ * update calls to mailer
+ *
  * Revision 1.2  2005/08/24 04:37:07  nadya
  * change script layout. Don't assume a given directory,
  * just use full path where needed for files and binaries.
@@ -408,10 +411,10 @@ void make_q_script(HEADER *a_header, char *motiffilename,
   fprintf(qfile, "  %s \\\n", a_header->switches);	/* overridable */
   fprintf(qfile, "  $nseqs $bfile -a %s \\\n", a_header->alphabet);
   fprintf(qfile, "  -stdout -nostatus >& %s \n", rfilename);
-  fprintf(qfile, "cat %s | %s/mailer\\\n", rfilename, meme_bin);
+  fprintf(qfile, "%s/mailer\\\n",  meme_bin);
   fprintf(qfile, "  %s\\\n", a_header->address);
-  fprintf(qfile, "  \'MAST job %d results: %s\' attach %s\n\n", 
-    job, a_header->description, type);
+  fprintf(qfile, "  \'MAST job %d results: %s\' %s %s\n\n", 
+    job, a_header->description, rfilename, type);
   fprintf(qfile, "exit 0 \n");
 /*
   fprintf(qfile, "/bin/rm -f '%s' \n", motiffilename);
@@ -439,12 +442,15 @@ void confirm( HEADER *a_header, char * meme_bin)
 
   /* make the message */
   sprintf(command, 
-"%s/mailer %s \'MAST job %d confirmation: %s\' attach << END\n"
+"%s/mailer %s \'MAST job %d confirmation: \' -stdin << END\n"
 "Your MAST search request %d is being processed:\n"
 "  Motif file: %s\n"
 "  Database to search: %s\n"
+"You should receive a subsequent message containing:\n"
+"       1) MAST search results\n"
+
 "END\n",
-    meme_bin, a_header->address, job, a_header->description, 
+    meme_bin, a_header->address, job, 
     job, a_header->motif_file, a_header->database);
 
   /* send it */
