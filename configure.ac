@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.10  2005/08/31 22:49:58  nadya
+## # really do these changes that were claimed in v.1,8
+## #
 ## # Revision 1.9  2005/08/31 22:10:57  nadya
 ## # update configuration output
 ## # add info on running make
@@ -46,6 +49,7 @@ AC_PREREQ(2.57)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
 AM_INIT_AUTOMAKE(meme, 4.0.0)
+AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
 AC_PROG_CC
@@ -53,6 +57,7 @@ AC_PROG_RANLIB
 AC_CANONICAL_HOST
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
+AC_PATH_PROG(LD, ld)
 AC_PATH_PROG(SED, sed)
 AC_PATH_PROG(MPICC, mpicc)
 AC_PATH_PROG(MAIL, mail)
@@ -64,7 +69,7 @@ AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
 # Checks for libraries.
 AC_CHECK_LIB([m], 
-             [isnan sqrt log exp fabs pow floor ceil], 
+             [isnan, sqrt, log, exp, fabs, pow, floor, ceil], 
              [], 
              [AC_MSG_WARN([Math library not found])])
 
@@ -210,8 +215,9 @@ AC_ARG_WITH(
 if test "$parallel" = "yes"; then
    lammpi=`strings $MPICC | grep liblam`;
    if test -n "$lammpi" ; then
-      MPI_CMD="$prefix/bin/lrun -n";
+      MPI_CMD="\${prefix}/bin/lrun -n";
       MPITYPE="lam"
+      LAMBIN="$mpidir/bin"
    else
       MPI_CMD="$mpidir/bin/mpirun -np";
       MPITYPE="mpich"
@@ -222,9 +228,16 @@ AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 # enable server installation
 AC_ARG_ENABLE(
     server,
-    [  --enable-server         Produce server executables. Default is disabled],
-    server=$enableval, server=no)
-AM_CONDITIONAL(SERVER, test ["$server" != no])
+    [  --enable-server         Produce server executables. Default is enabled],
+    server=$enableval, server=yes)
+AM_CONDITIONAL(SERVER, test ["$server" != yes])
+
+# enable client installation
+AC_ARG_ENABLE(
+    client,
+    [  --enable-client         Produce client executables. Default is enabled],
+    client=$enableval, client=yes)
+AM_CONDITIONAL(CLIENT, test ["$client" != yes])
 
 # enable website installation
 AC_ARG_ENABLE(
@@ -299,7 +312,7 @@ AC_ARG_WITH(
 
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
-MEME_DIRECTORY=$prefix
+MEME_DIRECTORY="\${prefix}"
 
 AC_SUBST(MEME_DIRECTORY)
 AC_SUBST(MACHID)
@@ -316,7 +329,7 @@ AC_SUBST(MPIFLAGS)
 AC_SUBST(MPITYPE)
 AC_SUBST(VERSION)
 AC_SUBST(LD)
-AC_SUBST(LDFLAGS)
+AC_SUBST(LAMBIN)
 AC_SUBST(URL)
 AC_SUBST(CONTACT)
 AC_SUBST(MAIL)
@@ -355,7 +368,8 @@ echo \
   Version:                    ${VERSION}
   C compiler:                 ${CC}
   C compiler flags:           ${CFLAGS} 
-  Libs:                       ${LIBS}
+  Linker:                     ${LD}
+  Special Libs:               ${LIBS}
   MPICC                       ${MPICC}
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
