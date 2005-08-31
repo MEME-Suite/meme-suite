@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.3  2005/08/31 04:12:47  nadya
+# fix sed regexpr
+#
 # Revision 1.2  2005/08/24 04:04:39  nadya
 # add func_run_mast_adn() for a speciic test
 #
@@ -131,13 +134,13 @@ func_run_meme () {
 func_sed () {
     e1="/Release date/d"
     e2="/http:/d"
-    e3="/^MOTIFS /d"
-    e4="/^Time /d"
+    e3="/MOTIFS/d"
+    e4="/Time/d"
     e5="/^CPU: /d"
     e6="/^DATAFILE= /d"
     e7="/^DATABASE /d"
     e8="/^command: /d"
-    e9="/^Last updated/d"
+    e9="/Last updated/d"
     sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
         -e "$e6" -e "$e7" -e "$e8" -e "$e9" $1 > $1.sed
 }
