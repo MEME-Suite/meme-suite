@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/08/31 04:53:52  nadya
+## # move usage info from mast.txt to mast.doc
+## # add target mast.doc to Makefile.am
+## #
 ## # Revision 1.4  2005/08/24 04:33:05  nadya
 ## # use MEME_DB for database location. Given as an option to configure
 ## #
@@ -25,7 +29,7 @@ SEDSPEC = \
 
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
-WEBFILES = mast_db.list prior1.plib prior30.plib meme.doc
+WEBFILES = mast_db.list prior1.plib prior30.plib meme.doc mast.doc
 
 if WEBSITE
 etc_DATA = $(WEBFILES)
