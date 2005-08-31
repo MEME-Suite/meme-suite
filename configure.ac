@@ -3,6 +3,10 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.9  2005/08/31 22:10:57  nadya
+## # update configuration output
+## # add info on running make
+## #
 ## # Revision 1.8  2005/08/31 21:43:46  nadya
 ## # set default prefix to $HOME
 ## # add check for ld
@@ -347,26 +351,21 @@ echo \
         Configuration parameters
         ========================
 
-  Shell:                      ${SHELL}
   Install path:               ${prefix}
+  Version:                    ${VERSION}
   C compiler:                 ${CC}
   C compiler flags:           ${CFLAGS} 
-  CDEBUG:                     ${DEBUG_FLAGS}
-  COPT:                       ${OPT_FLAGS}
-  Linker:                     ${LD}
-  Linker flags:               ${LDFLAGS}
   Libs:                       ${LIBS}
   MPICC                       ${MPICC}
   MPIINC                      ${MPIINC}
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
   MPIRUN                      ${MPI_CMD}
-  version:                    ${VERSION}
   URL:                        ${URL}
-  MAIL:                       ${MAIL}
-  SENDMAIL:                   ${SENDMAIL}
   PERL:                       ${PERL}
-  SERVER:                     ${SERVER}
-  HOST:                       ${HOSTNAME}
 
+  Run the following commands to compile, test and install meme:
+        make   
+        make check
+        make install
 "
