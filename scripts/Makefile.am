@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.8  2005/08/31 04:51:55  nadya
+## # create script and target for "make check"
+## #
 ## # Revision 1.7  2005/08/25 20:18:02  nadya
 ## # use vavriable for setting mpi-lam direcotry
 ## #
@@ -78,7 +81,7 @@ SCRIPTS_SERVER = \
 endif
 
 bin_SCRIPTS = $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT)
-
+TESTS = runcheck
 
 convert2html.pl: convert2html.txt
 	$(SED) $(SEDSPEC) $< > $@
@@ -172,6 +175,7 @@ EXTRA_DIST = \
 	$(CSHFILES)  \
 	$(TXTFILES) \
 	$(REST) \
+	$(TESTS) \
 	meme_config.txt \
 	convert2html.txt \
 	meme2html.pl \

@@ -1,0 +1,148 @@
+#!/bin/sh
+
+# runcheck - for testing of meme and mast
+#
+# $Id$
+#
+# $Log$
+# Revision 1.1  2005/08/31 04:51:55  nadya
+# create script and target for "make check"
+#
+
+
+# set meme environment
+top=.. 
+etcdir=$top/etc
+testdir=$top/tests
+
+if [ -f $etcdir/meme.sh ] ; then
+    . $etcdir/meme.sh
+else
+    echo "$etcdir/meme.sh does not exist. Run 'make' first"
+    exit 1
+fi
+
+####################################################################
+#                      define functions 
+####################################################################
+# run mast tests 
+func_run_mast () {
+    echo  "Mast test for "
+    for mod in $models
+    do
+        memefile=meme.$dset.$mod$suffix
+        mastfile=mast.$dset.$mod$suffix
+        logodds=$dirout/logodds.$$
+        info=(`$MEME_BIN/make_logodds $dir/$memefile $logodds`)
+        alphabet=${info[0]}
+        database=${info[1]}
+        params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
+        params="$params -database $database -df $database"
+        $MEME_BIN/mast "mast $memefile" $params > $dirout/$mastfile
+        func_diff $mastfile "\tdataset: $dset model: $mod\t ... "
+    done
+}
+
+# run meme tests 
+func_run_meme () {
+    echo "Meme test for "
+    for mod in $models
+    do
+        memefile=meme.$dset.$mod$suffix
+        $MEME_BIN/meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
+        func_diff $memefile  "\tdataset: $dset model: $mod\t ... "
+    done
+}
+
+# remove lines specified by regexpr from the file
+# takes a filename as an argument
+func_sed () {
+    e1="/Release date/d"
+    e2="/http:/d"
+    e3="/MOTIFS/d"
+    e4="/^Time/d"
+    e5="/^CPU: /d"
+    e6="/^DATAFILE= /d"
+    e7="/^DATABASE /d"
+    e8="/^command: /d"
+    e9="/Last updated/d"
+    sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
+        -e "$e6" -e "$e7" -e "$e8" -e "$e9" $1 > $1.sed
+}
+
+# checks two files for differences.  Arguments - a filename
+# and a string containing dataset and model info to print.
+func_diff () {
+    f1=$dir/$1      # first file
+    f2=$dirout/$1   # second file
+    str=$2          # string to print
+    if [ ! -f  $f1 ]; then
+        echo "File $f1 does not exist, can't compare output"
+        echo  -e "$str" "SKIPPED"
+        return 
+    fi
+    if [ ! -f  $f2 ]; then
+        echo "File $f2 does not exist, can't compare output"
+        echo  -e "$str" "SKIPPED"
+        return 
+    fi
+    func_sed $f1 
+    func_sed $f2 
+    num=`diff $f1.sed $f2.sed | wc -l`
+    status=$?
+    if [ $status -eq 0 -a  $num -eq 0 ]; then
+        echo  -e "$str" "OK"
+    else
+        echo  -e "$str" "FAIL"
+        err=1
+    fi
+    return 
+}
+
+# initializes tests parameters
+func_set () {
+    dset="crp0"
+    models="oops zoops tcm"
+    params="-dna -revcomp -nostatus -nmotifs 2"
+    dir=$top/tests
+    dirout=$top/tests/results
+    if [ ! -d $dirout ]; then
+        cmd=`mkdir $dirout`
+        status=$?
+        if [ $status -eq 1 ] ; then 
+            exit 1
+        fi
+    fi
+}
+
+# removes temp output files
+func_clean () {
+    rm -rf $dir/*.sed $dirout/*.sed $dirout/logodds.*
+    if [ ! $err ] ; then
+        rm -rf $dirout
+    fi
+}
+
+
+####################################################################
+#             check command line arguments and run tests
+####################################################################
+# check arguments
+while test $# -gt 0; do
+    case "$1" in
+    -p)
+        shift
+        procs=$1
+        pargs="-p $1"
+        suffix=".$1"
+        ;;
+    esac
+    shift
+done
+
+# run tests
+func_set 
+func_run_meme
+func_run_mast
+func_clean
+
