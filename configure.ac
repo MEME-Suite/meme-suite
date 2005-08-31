@@ -3,6 +3,16 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.8  2005/08/31 21:43:46  nadya
+## # set default prefix to $HOME
+## # add check for ld
+## # fix list of math functions
+## # fix prefix in MPI_CMD, MEME_DIRECTORY
+## # add LAMBIN for use in full path in scripts
+## # add enable-client option
+## # enable server and client build by defaul
+## # remove wc from lampi test
+## #
 ## # Revision 1.7  2005/08/25 03:20:34  nadya
 ## # change test for SGE: remove "wc" from the test.
 ## # somw versions of wc pad extra spaces to the output.
@@ -194,13 +204,13 @@ AC_ARG_WITH(
      fi])
 
 if test "$parallel" = "yes"; then
-   lammpi=`strings $MPICC | grep liblam | wc -l`;
-   if test "$lammpi" = "0"; then
-      MPI_CMD="$mpidir/bin/mpirun -np";
-      MPITYPE="mpich"
-   else
+   lammpi=`strings $MPICC | grep liblam`;
+   if test -n "$lammpi" ; then
       MPI_CMD="$prefix/bin/lrun -n";
       MPITYPE="lam"
+   else
+      MPI_CMD="$mpidir/bin/mpirun -np";
+      MPITYPE="mpich"
    fi
 fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
