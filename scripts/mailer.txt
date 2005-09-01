@@ -3,6 +3,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.5  2005/09/01 06:37:07  nadya
+# add extra new line before first body line. Some sendmail version need it to show it.
+#
 # Revision 1.4  2005/08/31 04:16:05  nadya
 # update usage
 #
@@ -98,11 +101,12 @@ $header .= "Subject: $subject\n";
 
 $header .= "This is a multi-part message in MIME format.\n\n";
 $header .= "--$boundary\n";
-  $header .= "Content-Disposition: inline;";
-  $header .= "Content-Transfer-Encoding: binary\n";
-  $header .= "Content-Type: text/plain; format=flowed\n";
-  $header .= "$subject\n\n\n";
-  $header .= "--$boundary\n";
+$header .= "Content-Disposition: inline;";
+$header .= "Content-Transfer-Encoding: binary\n";
+$header .= "Content-Type: text/plain; format=flowed\n";
+$header .= "\n$subject\n\n\n";
+$header .= "--$boundary\n";
+
 if ($html) {					# HTML
   if( $name !~ m/\.html/) { $name="$name.html";}
   $header .= "Content-Disposition: attachment; filename=\"$name\"\n";
