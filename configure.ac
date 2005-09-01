@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.11  2005/09/01 00:52:09  nadya
+## # put "no" in rught places for server and client
+## #
 ## # Revision 1.10  2005/08/31 22:49:58  nadya
 ## # really do these changes that were claimed in v.1,8
 ## #
@@ -230,14 +233,14 @@ AC_ARG_ENABLE(
     server,
     [  --enable-server         Produce server executables. Default is enabled],
     server=$enableval, server=yes)
-AM_CONDITIONAL(SERVER, test ["$server" != yes])
+AM_CONDITIONAL(SERVER, test ["$server" != no])
 
 # enable client installation
 AC_ARG_ENABLE(
     client,
     [  --enable-client         Produce client executables. Default is enabled],
     client=$enableval, client=yes)
-AM_CONDITIONAL(CLIENT, test ["$client" != yes])
+AM_CONDITIONAL(CLIENT, test ["$client" != no])
 
 # enable website installation
 AC_ARG_ENABLE(
