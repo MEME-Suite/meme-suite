@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.13  2005/09/01 18:47:32  nadya
+## # add missing slash in url
+## #
 ## # Revision 1.12  2005/09/01 01:31:17  nadya
 ## # change check to test, otherwise all dirs are traversed automatically.
 ## #
@@ -257,7 +260,7 @@ AC_ARG_WITH(
     url,
     [  --with-url,             Set url for the website. Default http://`hostname`/meme],
     [URL=$withval],
-    [URL="http:/$HOSTNAME/meme"])
+    [URL="http://$HOSTNAME/meme"])
 
 # set contact for website
 AC_ARG_WITH(
