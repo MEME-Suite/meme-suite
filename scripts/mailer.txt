@@ -3,6 +3,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.6  2005/09/01 21:50:59  nadya
+# add a new line for making different version of sendmail to understand
+# first line in the inline plain text attachment
+#
 # Revision 1.5  2005/09/01 06:37:07  nadya
 # add extra new line before first body line. Some sendmail version need it to show it.
 #
@@ -104,7 +108,8 @@ $header .= "--$boundary\n";
 $header .= "Content-Disposition: inline;";
 $header .= "Content-Transfer-Encoding: binary\n";
 $header .= "Content-Type: text/plain; format=flowed\n";
-$header .= "\n$subject\n\n\n";
+$header .= "\n";
+$header .= "$subject\n\n\n";
 $header .= "--$boundary\n";
 
 if ($html) {					# HTML
@@ -116,7 +121,8 @@ if ($html) {					# HTML
 } else {					# plain text
   $header .= "Content-Disposition: inline;";
   $header .= "Content-Transfer-Encoding: binary\n";
-  $header .= "Content-Type: text/plain;\n";
+  $header .= "Content-Type: text/plain;\n\n";
+  $header .= "\n";
 }
 
 # open a pipe to the mail program
