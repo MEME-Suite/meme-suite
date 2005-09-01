@@ -1,15 +1,19 @@
 <!---
 ##
+## intro.html created from intro.in by make
+##
 ## $Id$
 ##
 ## $Log$
+## Revision 1.1  2005/09/01 22:14:34  nadya
+## create template files to use version automatically
+##
+##
 ## Revision 1.2  2005/08/18 05:14:36  nadya
 ## added email checking
 ##
 ## Revision 1.1.1.1  2005/07/31 20:13:10  nadya
 ## Importing from meme-3.0.14, and adding configure/make
-##
-##
 --->
 
 <HTML>
@@ -32,7 +36,7 @@
     <H1>Motif Discovery and Search</H1>
 <TR>
   <TD ALIGN=LEFT>
-    <H1>Version 3.0.14</H1>
+    <H1>Version @version@</H1>
 </TABLE>
 
 <TABLE>

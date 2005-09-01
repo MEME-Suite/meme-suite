@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/09/01 22:14:34  nadya
+## # create template files to use version automatically
+## #
 ## # Revision 1.4  2005/08/25 00:48:28  nadya
 ## # check for existing file before installing
 ## #
@@ -19,9 +22,20 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+SEDSPEC = \
+	-e 's%@version@%$(VERSION)%' 
+
+INFILES = intro.in meme.in mast.in
+IN_FORMATTED = ${INFILES:.in=.html}
+
+SUFFIXES = .in .html
+.in.html:
+	$(SED) $(SEDSPEC) $< > $@
+
+
 if WEBSITE
 htmldir = $(WEBDIR)
-html_DATA = $(FILES)
+html_DATA = $(FILES) $(IN_FORMATTED)
 install-data-hook:
 	cd $(WEBDIR); \
 	if [ ! -e index.html ]; then \
@@ -35,7 +49,6 @@ FILES = \
 	help_alphabet.html \
 	help_distribution.html \
 	help_format.html \
-	intro.html \
 	job-status.html \
 	mast-databases.html \
 	mast-faq.html \
@@ -43,17 +56,18 @@ FILES = \
 	mast-intro.html \
 	mast-output-example.html \
 	mast-output.html \
-	mast.html \
 	meme-download.html \
 	meme-explanation.html \
 	meme-faq.html \
 	meme-input.html \
 	meme-intro.html \
 	meme-output-example.html \
-	meme.html \
 	motif-format.html \
 	papers.html \
 	release_notes.html 
 
-EXTRA_DIST = $(FILES)
+CLEANFILES = $(IN_FORMATTED)
+
+EXTRA_DIST = $(FILES) $(INFILES)
+
 

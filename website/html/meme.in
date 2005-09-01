@@ -1,8 +1,14 @@
 <!---
 ##
+## meme.html created from meme.in by make
+##
 ## $Id$
 ##
 ## $Log$
+## Revision 1.1  2005/09/01 22:14:34  nadya
+## create template files to use version automatically
+##
+##
 ## Revision 1.4  2005/08/24 05:31:24  nadya
 ## update references to other thml files. use local urls.
 ##
@@ -14,8 +20,6 @@
 ##
 ## Revision 1.1.1.1  2005/07/31 20:17:33  nadya
 ## Importing from meme-3.0.14, and adding configure/make
-##
-##
 --->
 
 <HTML>
@@ -63,7 +67,7 @@ function check(form) {
   <THEAD VALIGN="CENTER">
   <TR>
     <TD><img src="images/meme.png" alt="MEME logo">
-    <TD><H3>Version 3.0</H3>
+    <TD><H3>Version @version@</H3>
     <TD>
     <TABLE>
       <TR>
