@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/09/01 00:51:43  nadya
+## # add test target for "make test"
+## #
 ## # Revision 1.3  2005/08/24 21:57:32  nadya
 ## # clean autom4te.cache
 ## #
@@ -31,3 +34,5 @@ clean-local: clean-ac
 clean-ac:
 	rm -rf autom4te.cache
 
+test:
+	cd scripts; $(MAKE) check
