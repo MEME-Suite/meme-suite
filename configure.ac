@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.12  2005/09/01 01:31:17  nadya
+## # change check to test, otherwise all dirs are traversed automatically.
+## #
 ## # Revision 1.11  2005/09/01 00:52:09  nadya
 ## # put "no" in rught places for server and client
 ## #
@@ -383,6 +386,6 @@ echo \
 
   Run the following commands to compile, test and install meme:
         make   
-        make check
+        make test
         make install
 "
