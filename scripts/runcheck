@@ -5,23 +5,41 @@
 # $Id$
 #
 # $Log$
+# Revision 1.2  2005/09/01 00:42:05  nadya
+# call executables form $topdir befiore they are installed
+# update sed regexpr
+#
 # Revision 1.1  2005/08/31 04:51:55  nadya
 # create script and target for "make check"
 #
 
-
 # set meme environment
-top=.. 
+top=`pwd`/.. 
+MEME_DIRECTORY="$top"
+export MEME_DIRECTORY
 etcdir=$top/etc
 testdir=$top/tests
+make_logodds=$top/scripts/make_logodds
+meme=$top/src/meme
+mast=$top/src/mast
 
-if [ -f $etcdir/meme.sh ] ; then
-    . $etcdir/meme.sh
-else
-    echo "$etcdir/meme.sh does not exist. Run 'make' first"
+if [ ! -e $make_logodds ] ; then
+    echo "$make_logodds does not exist"
+    echo "Run 'make' before running 'make check'"
     exit 1
 fi
 
+if [ ! -x $meme ] ; then
+    echo "$meme does not exist or is not executable"
+    echo "Run 'make' before running 'make check'"
+    exit 1
+fi
+
+if [ ! -x $mast ] ; then
+    echo "$mast does not exist or is not executable"
+    echo "Run 'make' before running 'make check'"
+    exit 1
+fi
 ####################################################################
 #                      define functions 
 ####################################################################
@@ -33,12 +51,12 @@ func_run_mast () {
         memefile=meme.$dset.$mod$suffix
         mastfile=mast.$dset.$mod$suffix
         logodds=$dirout/logodds.$$
-        info=(`$MEME_BIN/make_logodds $dir/$memefile $logodds`)
+        info=(`perl $make_logodds $dir/$memefile $logodds`)
         alphabet=${info[0]}
-        database=${info[1]}
+        database=$dir/`basename ${info[1]}`
         params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
         params="$params -database $database -df $database"
-        $MEME_BIN/mast "mast $memefile" $params > $dirout/$mastfile
+        $mast "mast $memefile" $params > $dirout/$mastfile
         func_diff $mastfile "\tdataset: $dset model: $mod\t ... "
     done
 }
@@ -49,7 +67,7 @@ func_run_meme () {
     for mod in $models
     do
         memefile=meme.$dset.$mod$suffix
-        $MEME_BIN/meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
+        $meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
         func_diff $memefile  "\tdataset: $dset model: $mod\t ... "
     done
 }
@@ -60,14 +78,15 @@ func_sed () {
     e1="/Release date/d"
     e2="/http:/d"
     e3="/MOTIFS/d"
-    e4="/^Time/d"
-    e5="/^CPU: /d"
-    e6="/^DATAFILE= /d"
-    e7="/^DATABASE /d"
-    e8="/^command: /d"
-    e9="/Last updated/d"
+    e4="/Time/d"
+    e5="/CPU:/d"
+    e6="/DATAFILE=/d"
+    e7="/DATABASE/d"
+    e8="/command: /d"
+    e9="/Background letter frequencies/d"
+    e10="/Last updated/d"
     sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
-        -e "$e6" -e "$e7" -e "$e8" -e "$e9" $1 > $1.sed
+        -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" $1 > $1.sed
 }
 
 # checks two files for differences.  Arguments - a filename
@@ -146,3 +165,4 @@ func_run_meme
 func_run_mast
 func_clean
 
+exit $err
