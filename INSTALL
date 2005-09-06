@@ -18,11 +18,11 @@ Run configure with specific parameters, see section Customizing below
    $ ./configure [parameters here]
 
 In general, defaults are sufficient except providing installation directory.
-To install server:
-   $ ./configure --prefix=install.path.here --enable-server --enable-web
-
-To install client:
+To install both client and server (default):
    $ ./configure --prefix=install.path.here 
+
+To install client or server only:
+   $ ./configure --prefix=install.path.here --disable-[client|server]
 
 2. Compiling and installing
    $ make
