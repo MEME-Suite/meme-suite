@@ -22,7 +22,9 @@ To install both client and server (default):
    $ ./configure --prefix=install.path.here 
 
 To install client or server only:
-   $ ./configure --prefix=install.path.here --disable-[client|server]
+   $ ./configure --prefix=install.path.here --disable-[client|server] 
+   
+To install the website as well, add --enable-web #this may become a default 
 
 2. Compiling and installing
    $ make
