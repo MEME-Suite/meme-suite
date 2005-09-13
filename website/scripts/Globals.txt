@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.9  2005/09/13 18:48:09  nadya
+## clarify comment
+##
 ## Revision 1.8  2005/08/24 05:42:07  nadya
 ## add variables from meme.cgi and mast.cgi
 ##
@@ -38,7 +41,7 @@
 # MEME_DlIR       - meme installation directory
 # MEME_LOGS       - location of LOGS/
 # MEME_BIN        - location of bin/
-# MEME_WEB        - location of web/ directory.
+# MEME_WEB        - directory containing web-related files, default $MEME_DIR/web
 # MAXTIME         - wall time limit for job to run
 #
 
