@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.6  2005/09/13 18:48:45  nadya
+## # make clean target independent of conditional variable
+## #
 ## # Revision 1.5  2005/08/20 02:21:49  nadya
 ## # add Validation module
 ## #
@@ -33,10 +36,12 @@ SUFFIXES= .txt .pm
 .txt.pm:
 	$(SED) $(SEDSPEC) $< > $@
 
+SCRIPTS = Globals.pm Validation.pm
+
 if WEBSITE
 moduledir = $(libdir)/perl
-module_SCRIPTS = Globals.pm Validation.pm
-CLEANFILES = $(module_SCRIPTS)
+module_SCRIPTS = $(SCRIPTS)
 endif
 
+CLEANFILES = $(SCRIPTS)
 EXTRA_DIST = Globals.txt Validation.txt
