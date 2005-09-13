@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.6  2005/09/13 18:40:43  nadya
+## # make clean target independent of conditional variable
+## #
 ## # Revision 1.5  2005/08/19 22:59:20  nadya
 ## # move email validation to Validation module from check_address.cgi
 ## #
@@ -33,10 +36,12 @@ SUFFIXES= .pl .cgi
 .pl.cgi:
 	$(SED) $(SEDSPEC) $< > $@
 
+SCRIPTS = job-status.cgi mast.cgi meme.cgi process_request.cgi
+
 if WEBSITE
 cgidir = $(WEBDIR)/cgi-bin
-cgi_SCRIPTS = job-status.cgi mast.cgi meme.cgi process_request.cgi
-CLEANFILES = $(cgi_SCRIPTS)
+cgi_SCRIPTS = $(SCRIPTS)
 endif
 
+CLEANFILES = $(SCRIPTS)
 EXTRA_DIST = job-status.pl mast.pl meme.pl process_request.pl
