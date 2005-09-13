@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.5  2005/09/13 18:52:56  nadya
+# rm "web" from url string
+#
 # Revision 1.4  2005/08/30 22:39:19  nadya
 # fix link path
 #
@@ -91,7 +94,7 @@ print "<A NAME='top_buttons'></A><HR>\n$button\n<BR CLEAR=LEFT>\n";
 # make it a form
 print "\n<FORM ENCTYPE = \"application/x-www-form-urlencoded\" METHOD = POST\n";
 print "TARGET = \"_new\"\n";
-print "ACTION = \"$url/web/cgi-bin/process_request.cgi\">\n";
+print "ACTION = \"$url/cgi-bin/process_request.cgi\">\n";
 
 # submit buttons at top
 
@@ -99,7 +102,7 @@ print "ACTION = \"$url/web/cgi-bin/process_request.cgi\">\n";
 $line = "<B>\n";
 $line .= "<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'MAST'>";
 $line .= " Search sequence databases with these motifs using ";
-$line .= "<A HREF='$url/web/mast-intro.html'>MAST.</A>\n";
+$line .= "<A HREF='$url/mast-intro.html'>MAST.</A>\n";
 # all blocks submit
 $line .= "<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'BLOCKS'>";
 $line .= " Submit these motifs to <A HREF='http://blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</A>\n";
