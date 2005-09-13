@@ -71,7 +71,7 @@ cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks.
 
 to creae a distribution tar ball meme_VERSION.tar.gz
     cd nbcr/apps.meme-rocks
-    ./bootstrap
+    config/bootstrap
     ./configure
     make dist
 
