@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.3  2005/09/13 18:40:01  nadya
+## rm "web" from url string
+##
 ## Revision 1.2  2005/08/07 05:58:26  nadya
 ## use vairables in Globals for meme locations,
 ## fix locatio of website.
@@ -150,9 +153,9 @@ sub mast_search {
       for ($i=1; $i<=$nmotifs; $i++) { print(param('pssm'.$i)); }
       print "\">\n";
     } elsif (/^\s*ACTION =/) {			# use specified url for MAST
-      print "ACTION = \"$url/web/cgi-bin/mast.cgi\"\n";
+      print "ACTION = \"$url/cgi-bin/mast.cgi\"\n";
     } elsif (/\/HEAD/) {
-      print "<BASE HREF=\"$url/web/\">";	# base url 
+      print "<BASE HREF=\"$url/\">";	# base url 
     } else {
       print;					# copy other lines
     }
