@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.7  2005/09/13 19:32:50  nadya
+## # don't use reserved names
+## #
 ## # Revision 1.6  2005/09/13 18:40:43  nadya
 ## # make clean target independent of conditional variable
 ## #
@@ -36,12 +39,12 @@ SUFFIXES= .pl .cgi
 .pl.cgi:
 	$(SED) $(SEDSPEC) $< > $@
 
-SCRIPTS = job-status.cgi mast.cgi meme.cgi process_request.cgi
+CGI = job-status.cgi mast.cgi meme.cgi process_request.cgi
 
 if WEBSITE
 cgidir = $(WEBDIR)/cgi-bin
-cgi_SCRIPTS = $(SCRIPTS)
+cgi_SCRIPTS = $(CGI)
 endif
 
-CLEANFILES = $(SCRIPTS)
+CLEANFILES = $(CGI)
 EXTRA_DIST = job-status.pl mast.pl meme.pl process_request.pl
