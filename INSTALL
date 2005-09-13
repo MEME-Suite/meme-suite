@@ -2,10 +2,11 @@
                        INSTALL
 
 In prior versions, installation was driven by the interactive 
-install script.  Starting with version 4.0.0 it is done using 
+install script.  Starting with version 3.5 it is done using 
 GNU autoconf and automake tools.
 
 
+============================
 INSTALLING the meme software
 ============================
 
@@ -18,21 +19,26 @@ Run configure with specific parameters, see section Customizing below
    $ ./configure [parameters here]
 
 In general, defaults are sufficient except providing installation directory.
-To install both client and server (default):
+To install server, client and web-related things:
    $ ./configure --prefix=install.path.here 
 
-To install client or server only:
-   $ ./configure --prefix=install.path.here --disable-[client|server] 
-   
-To install the website as well, add --enable-web #this may become a default 
+To install only client:
+   $ ./configure --prefix=install.path.here --disable-server
+
+To install only server:
+   $ ./configure --prefix=install.path.here --disable-client
 
 2. Compiling and installing
+To compile simply type while at the top directory:
    $ make
+If there are no errors make a test (tests meme and mast output against known output)
+   $ make test
+To install the software in the directory specified by "prefix" do:
    $ make install
 
 3. Starting servers
    <install-path>/bin/memed start
-Check status 
+   To check server status 
    <install-path>/bin/memed status
 
 ============================
@@ -48,31 +54,33 @@ This command will print information on stdout.
 A list of parameters :
 
 Installation location
-  --prefix               Provide the installation path (defaults to /ur/local)
+  --prefix               Provide the installation path (defaults to $HOME)
 
-Compile Features:
+Optional Features:
+  --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
+  --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
   --enable-debug          Produce an executable with debugging symbols. Default none
   --enable-opt            Produce an executable with optimization. Default
-  --enable-server         Produce server executables. Default is disabled
-  --enable-website        Build website applications. Default is disabled
+  --enable-server         Produce server executables. Default is enabled
+  --enable-client         Produce client executables. Default is enabled
+  --enable-web            Build website applications. Default is enabled
 
-Localization features:
+Optional localization features:
   --with-queue=QUEUE      QUEUE type (sge or pbs). Defaults to the type of found qstat.
-  --with-mpi=MPIDIR       MPI installation path
-  --with-url,             Set url for the website. Default http://`hostname`/meme
-  --with-contact,         Set email of website administrator. Default meme
-  --with-webdir,          Set path to website part. Default $prefix/web
-  --with-db,              Set path to databases. Default $prefix/db
-  --with-meme-port,       Set port to use for meme. Default 3012
-  --with-mast-port,       Set port to use for meme. Default 3013
-  --with-procs,           Set number of processors to use for parallel jobs. Default 2
-  --with-maxtime,         Set wall time limit (sec) a job may use. Default 7200.
-  --with-qname,           Set queue name. Default is empty string.
+  --with-mpi=MPIDIR       Set MPI installation path
+  --with-url=URL          Set url for the website. Default http://`hostname`/meme
+  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`
+  --with-webdir=DIR       Set path to website part. Default $prefix/web
+  --with-db=DBDIR         Set path to databases. Default $prefix/db
+  --with-meme-port=PORT   Set port to use for meme. Default 3012
+  --with-mast-port=PORT   Set port to use for meme. Default 3013
+  --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2
+  --with-maxtime=TIME     Set wall time limit (sec) a job may use. Default 7200.
+  --with-qname=NAME       Set queue name (needed only for PBS scheduler). Default is empty string.
 
 
 The MEME system has been tested with the following UNIX operating systems.
-	Linux 2.2
-	OS X		
+	Linux Red Hat
 System requirements:
 	Memory	10 Megabytes
 	Disk	100 Megabytes

@@ -1,9 +1,9 @@
 
                                README
 
-===========================
-       Introduction       
-===========================
+=============================================================================
+                           Introduction             
+=============================================================================
 The MEME system provides online tools for discovering and using protein and 
 DNA sequence motifs.  A motif is a pattern of nucleotides or amino acids that 
 appears repeatedly in a group of related DNA or protein sequences. The MEME 
@@ -13,11 +13,11 @@ The MEME system consists of two programs which allow you to:
   meme - for discovery of motifs shared by a group of sequences and, 
   mast - for search of databases for sequences containing these motifs. 
 
-You can download the ANSI C source code for MEME system by anonymous ftp
-from ftp.cs.ucsd.edu in directory pub/guest/tbailey/meme.
+You can download the ANSI C source code for MEME system from
+http://meme.nbcr.net/meme/website/meme-download.html
 
 You can also use the MEME system via its website at
-	http://www.nbcr.net
+	http://meme.nbcr.net
 
 If you use MEME in your research, please cite: 
         Timothy L. Bailey and Charles Elkan, "Fitting a mixture model
@@ -30,35 +30,48 @@ If you use MAST in your research, please cite:
 	"Combining evidence using p-values: application to sequence 
 	homology searches", Bioinformatics, 14(48-54), 1998.
 
-===========================
-      Installation         
-===========================
+
+=============================================================================
+                          Installation         
+=============================================================================
 See INSTALL file for installation instructions.
 
-===========================
-      Documentation 
-===========================
+
+=============================================================================
+                          Documentation 
+=============================================================================
 Once you have installed the MEME system, you can get complete documentation 
 on each of the MEME system tools by typing the name of the program without 
 any arguments at the UNIX prompt:
 	meme
 	mast
-
 More documentation is available online at the MEME system website.
 
-===========================
-  Problems and comments 
-===========================
-Please address any problems or comments to: tbailey@sdsc.edu
 
-===========================
-      Release Notes 
-===========================
+=============================================================================
+                      Problems and comments 
+=============================================================================
+Please address any problems or comments to: 
+	tbailey@sdsc.edu
+or to 
+	nbcr-meme@nbcr.net
+
+
+=============================================================================
+                          Release Notes 
+=============================================================================
 See file website/html/release_notes.html
 
-===========================
-      Developers Notes
-===========================
-New release:
-cvs export -r HEAD -d meme.x.x.x meme
+
+=============================================================================
+                          Developers Notes
+=============================================================================
+Check out from cvs ( oyu ahve ot have read/write access to this cvs)
+cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks.
+
+to creae a distribution tar ball meme_VERSION.tar.gz
+    cd nbcr/apps.meme-rocks
+    ./bootstrap
+    ./configure
+    make dist
 
