@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.4  2005/09/13 21:11:36  nadya
+ * rm exit line from mast/meme submit scripts
+ *
  * Revision 1.3  2005/08/30 22:46:21  nadya
  * update calls to mailer
  *
@@ -443,7 +446,7 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename,
     job, datefilename, a_header->switches, a_header->loginfo, a_header->address
   );
 
-  fprintf(qfile, "exit 0 \n" );	
+  /* fprintf(qfile, "exit 0 \n" );	*/
 
   /* delete the files we have created */
   fprintf(qfile, "/bin/rm -f %s\n", meme_input);	/* sequence file */

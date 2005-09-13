@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.4  2005/09/13 21:11:36  nadya
+ * rm exit line from mast/meme submit scripts
+ *
  * Revision 1.3  2005/08/30 22:46:21  nadya
  * update calls to mailer
  *
@@ -415,13 +418,13 @@ void make_q_script(HEADER *a_header, char *motiffilename,
   fprintf(qfile, "  %s\\\n", a_header->address);
   fprintf(qfile, "  \'MAST job %d results: %s\' %s %s\n\n", 
     job, a_header->description, rfilename, type);
-  fprintf(qfile, "exit 0 \n");
-/*
+  /* fprintf(qfile, "exit 0 \n"); */
+
   fprintf(qfile, "/bin/rm -f '%s' \n", motiffilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", dbfilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", rfilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", qfilename);
-*/
+
 
   /* Close the job file. */
   fclose(qfile);
