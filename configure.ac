@@ -3,6 +3,11 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.14  2005/09/13 19:04:24  nadya
+## # set CONTACT to meme@host, othwerwise email from the compute nodes has worng email address.
+## # update help strings
+## # set version to 3.5
+## #
 ## # Revision 1.13  2005/09/01 18:47:32  nadya
 ## # add missing slash in url
 ## #
@@ -57,7 +62,7 @@
 AC_PREREQ(2.57)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
-AM_INIT_AUTOMAKE(meme, 4.0.0)
+AM_INIT_AUTOMAKE(meme, 3.5)
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
@@ -202,7 +207,7 @@ fi
 # mpi info
 AC_ARG_WITH(
     mpi,
-    [  --with-mpi=MPIDIR       MPI installation path],
+    [  --with-mpi=MPIDIR       Set MPI installation path],
     [mpidir="$withval";
      MPICC=$mpidir/bin/mpicc;
      MPILIBDIR=$mpidir/lib;
@@ -251,70 +256,70 @@ AM_CONDITIONAL(CLIENT, test ["$client" != no])
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web            Build website applications. Default is disabled],
-    web=$enableval, web=no)
+    [  --enable-web            Build website applications. Default is enabled],
+    web=$enableval, web=yes)
 AM_CONDITIONAL(WEBSITE, test ["$web" != no])
 
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url,             Set url for the website. Default http://`hostname`/meme],
+    [  --with-url=URL          Set url for the website. Default http://`hostname`/meme],
     [URL=$withval],
     [URL="http://$HOSTNAME/meme"])
 
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact,         Set email of website administrator. Default meme],
+    [  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`],
     [CONTACT=$withval],
-    [CONTACT="meme"])
+    [CONTACT="meme@$HOSTNAME"])
 
 # set website location
 AC_ARG_WITH(
     webdir,
-    [  --with-webdir,          Set path to website part. Default $prefix/web],
+    [  --with-webdir=DIR       Set path to website part. Default $prefix/web],
     [WEBDIR=$withval],
     [WEBDIR="\${prefix}/web"])
 
 # set database location
 AC_ARG_WITH(
     db,
-    [  --with-db,              Set path to databases. Default $prefix/db],
+    [  --with-db=DBDIR         Set path to databases. Default $prefix/db],
     [MEME_DB=$withval],
     [MEME_DB="\${prefix}/db"])
 
 # set meme port
 AC_ARG_WITH(
     meme-port,
-    [  --with-meme-port,       Set port to use for meme. Default 3012],
+    [  --with-meme-port=PORT   Set port to use for meme. Default 3012],
     [MEME_PORT=$withval],
     [MEME_PORT="3012"])
 
 # set mast port
 AC_ARG_WITH(
     mast-port,
-    [  --with-mast-port,       Set port to use for meme. Default 3013],
+    [  --with-mast-port=PORT   Set port to use for meme. Default 3013],
     [MAST_PORT=$withval],
     [MAST_PORT="3013"])
 
 # set number of processors
 AC_ARG_WITH(
     procs,
-    [  --with-procs,           Set number of processors to use for parallel jobs. Default 2],
+    [  --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2],
     [NPROCS=$withval],
     [NPROCS="2"])
 
 # set wall time limit 
 AC_ARG_WITH(
     maxtime,
-    [  --with-maxtime,         Set wall time limit (sec) a job may use. Default 7200.],
+    [  --with-maxtime=TIME     Set wall time limit (sec) a job may use. Default 7200.],
     [MAXTIME=$withval],
     [MAXTIME="7200"])
 
 # set queue name 
 AC_ARG_WITH(
     qname,
-    [  --with-qname,         Set queue name. Default is empty string.],
+    [  --with-qname=NAME       Set queue name (needed only for PBS scheduler). Default is empty string.],
     [QNAME=$withval],
     [QNAME=""])
 
