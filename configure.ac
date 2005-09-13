@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.15  2005/09/13 22:07:24  nadya
+## # move gnu-related files in config/
+## #
 ## # Revision 1.14  2005/09/13 19:04:24  nadya
 ## # set CONTACT to meme@host, othwerwise email from the compute nodes has worng email address.
 ## # update help strings
@@ -62,6 +65,7 @@
 AC_PREREQ(2.57)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
+AC_CONFIG_AUX_DIR(config)
 AM_INIT_AUTOMAKE(meme, 3.5)
 AC_PREFIX_DEFAULT(${HOME})
 

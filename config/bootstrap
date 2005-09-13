@@ -1,0 +1,28 @@
+#!/bin/sh
+##
+## $Id$
+## $Log$
+## Revision 1.1  2005/09/13 22:07:24  nadya
+## move gnu-related files in config/
+##
+##
+## Purpose: to generate GNU configure script. 
+## execute this file IFF:
+##
+## (1) ther is no configure scirpt in the top most directory
+##
+## (2) you have edited one of 
+##         configure.ac 
+##         config.h.in  
+##         Makefile.am
+##
+## (3) autoconf/automake tools on your system are of different version
+##     then those provided here, and the current ones do not work
+
+rm -rf config.cache autom4te.cache
+
+aclocal 
+autoheader
+automake -a -c 
+autoconf
+
