@@ -3,8 +3,11 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
-## # Revision 1.1  2005/07/25 23:21:55  nadya
-## # Initial revision
+## # Revision 1.2  2005/09/14 00:39:52  nadya
+## # add mast sample sequences
+## #
+## # Revision 1.1.1.1  2005/07/25 23:21:55  nadya
+## # Importing from meme-3.0.14, and adding configure/make
 ## #
 ##
 
@@ -16,6 +19,8 @@ ex_DATA = $(EXAMPLES)
 endif
 
 EXAMPLES = \
-	At.fa 
+	At.fa \
+        sample-kabat.seq \
+        sample-motif.dna \
 
 EXTRA_DIST = $(EXAMPLES)

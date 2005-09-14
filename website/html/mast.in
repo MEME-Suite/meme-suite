@@ -5,6 +5,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.2  2005/09/14 00:39:52  nadya
+## add mast sample sequences
+##
 ## Revision 1.1  2005/09/01 22:14:34  nadya
 ## create template files to use version automatically
 ##
@@ -97,7 +100,7 @@ and the results will be sent to you via e-mail.
       Your <A HREF="mast-input.html#motif-file"><B>motif</B></A> file:
       <B><INPUT NAME="motifs" TYPE="file"></B>
       <BR>
-      <A HREF="sample-motif.dna">Sample DNA motif</A>, right click and "save target as" to download	
+      <A HREF="examples/sample-motif.dna">Sample DNA motif</A>, right click and "save target as" to download	
 
   <TR>
     <TD>
@@ -176,7 +179,7 @@ and the results will be sent to you via e-mail.
           </SELECT>
         <LI>
 	Your <A HREF="mast-input.html#FASTA"><B>FASTA</B></A> 
-	sequence file (1,000,000 sequence characters maximum):<BR><A HREF="sample-kabat.seq">Sample<A> DNA sequence, right click and "save target as" to download.
+	sequence file (1,000,000 sequence characters maximum):<BR><A HREF="examples/sample-kabat.seq">Sample<A> DNA sequence, right click and "save target as" to download.
         <BR>
 	<!-- Note: change $MAX_UPLOAD_SIZE in mast.cgi if you change this. -->
 	<B><INPUT NAME="upload_db" TYPE="file"></B>
