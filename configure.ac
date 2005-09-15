@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.16  2005/09/15 21:28:31  nadya
+## # Wilfred wanted 0 in verison
+## #
 ## # Revision 1.15  2005/09/13 22:07:24  nadya
 ## # move gnu-related files in config/
 ## #
@@ -66,7 +69,7 @@ AC_PREREQ(2.57)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(meme, 3.5)
+AM_INIT_AUTOMAKE(meme, 3.5.0)
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
