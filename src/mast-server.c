@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.5  2005/09/15 21:27:12  nadya
+ * fix db path for uploaded files
+ *
  * Revision 1.4  2005/09/13 21:11:36  nadya
  * rm exit line from mast/meme submit scripts
  *
@@ -397,7 +400,7 @@ void make_q_script(HEADER *a_header, char *motiffilename,
   type = strstr(a_header->description, "(Use web browser to view results)") ? 
     "-html" : "";
   if (strcmp(a_header->db_type, "uploaded") == 0) {
-    fprintf(qfile, "set db = '%s/%s'\n", meme_db, dbfilename);
+    fprintf(qfile, "set db = '%s'\n", dbfilename);
   } else {
     fprintf(qfile, "set db = %s/%s\n", meme_db, a_header->database);
   }
@@ -420,7 +423,7 @@ void make_q_script(HEADER *a_header, char *motiffilename,
     job, a_header->description, rfilename, type);
   /* fprintf(qfile, "exit 0 \n"); */
 
-  fprintf(qfile, "/bin/rm -f '%s' \n", motiffilename);
+  fprintf(qfile, "/bin/r.m -f '%s' \n", motiffilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", dbfilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", rfilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", qfilename);
