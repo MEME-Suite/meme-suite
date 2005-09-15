@@ -2,6 +2,9 @@
 ##
 ## $Id$
 ## $Log$
+## Revision 1.3  2005/09/15 21:36:43  nadya
+## move bootstrap to top
+##
 ## Revision 1.1  2005/09/13 22:07:24  nadya
 ## move gnu-related files in config/
 ##
