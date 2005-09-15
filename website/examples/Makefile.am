@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/09/15 21:35:28  nadya
+## # remove extra trailing slash
+## #
 ## # Revision 1.2  2005/09/14 00:39:52  nadya
 ## # add mast sample sequences
 ## #
@@ -21,6 +24,6 @@ endif
 EXAMPLES = \
 	At.fa \
         sample-kabat.seq \
-        sample-motif.dna \
+        sample-motif.dna 
 
 EXTRA_DIST = $(EXAMPLES)
