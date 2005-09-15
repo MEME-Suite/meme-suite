@@ -41,6 +41,27 @@ To install the software in the directory specified by "prefix" do:
    To check server status 
    <install-path>/bin/memed status
 
+4. Installaing the mast database.
+To download the databases go to the directory that was specified with
+the --with-db=DBDIR argument during configure step (1).  If none was
+given, then the defualt path to the database will be $prefix/db. This 
+directory is created during "make install".
+
+Set the environment to get path to newly installed meme/mast executables:
+source $prefix/etc/meme.csh     # for csh, tcsh
+or
+. $prefix/etc/meme.sh           # for bash, sh
+
+Execute command to download the databases:
+update_mast_databases yourmail@site `pwd` < $prefix/etc/mast_db.list
+
+The resulting files in the databases directory will be around 26Gb.
+It can take time to download all the databases, and the connecitons to some 
+sites from which files are downloaded may be not alwyas available.  The result 
+of the download will be emailed, and if there are errors, the commadn will need 
+to be repeated.
+
+
 ============================
       Customizing 
 ============================
