@@ -1,12 +1,16 @@
-###########################################################
+# ##########################################################
 #
-## $Id$
-## $Log$
-## Revision 1.1  2005/07/29 00:14:07  nadya
-## Initial revision
-##
+# $Id$
+# $Log$
+# Revision 1.2  2005/09/15 20:44:58  nadya
+# for now, bend around word count that happnes  when this file
+# is read, and put a space after #
 #
-###########################################################
+# Revision 1.1.1.1  2005/07/29 00:14:07  nadya
+# Importing from meme-3.0.14, and adding configure/make
+#
+#
+# ##########################################################
 #
 ftp.ncbi.nih.gov/blast/db/FASTA/pdbaa.gz pdb.aa 
 ftp.ncbi.nih.gov/blast/db/FASTA/pdbnt.gz pdb.na 
