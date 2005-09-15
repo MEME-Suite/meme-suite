@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/09/15 21:29:24  nadya
+## # add db directory creation
+## #
 ## # Revision 1.4  2005/09/01 00:51:43  nadya
 ## # add test target for "make test"
 ## #
@@ -25,9 +28,14 @@ else
 SUBDIRS = src scripts tests 
 endif
 
+if SERVER
+install-data-hook:
+	mkdir -p $(MEME_DB)
+endif
+
 distdir = $(PACKAGE)_$(VERSION)
 
-EXTRA_DIST = bootstrap
+EXTRA_DIST = config/bootstrap
 
 distclean-local: clean-local
 clean-local: clean-ac
