@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.5  2005/09/16 22:24:10  nadya
+# put temp files in LOGS
+#
 # Revision 1.4  2005/08/31 04:17:13  nadya
 # move usage part to etc/*.doc file
 #
@@ -21,12 +24,13 @@ set pgm = meme
 # set the directories we need and get the machine/OS type
 setenv MEME_DIRECTORY @MEMEDIR@
 set bin = @MEMEDIR@/bin
+set LOGS = @MEMEDIR@/LOGS
 set mpicmd = '@MPICMD@'
 set machid = @MACH_ID@
 
 # handle interrupts
 set exe_status = 0
-set usage = /tmp/$pgm.usage.$$.tmp
+set usage = $LOGS/$pgm.usage.$$.tmp
 onintr cleanup
 
 # get input arguments
@@ -95,7 +99,7 @@ if ($text) then
   $exe $memeargs $exe_args
   set exe_status = $status
 else
-  set text = $pgm.text.$$.tmp
+  set text = $LOGS/$pgm.text.$$.tmp
   $exe $memeargs $exe_args > $text
   set exe_status = $status
   if ($exe_status == 0) then

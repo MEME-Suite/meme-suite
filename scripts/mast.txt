@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.4  2005/09/16 22:24:10  nadya
+# put temp files in LOGS
+#
 # Revision 1.3  2005/08/31 04:17:13  nadya
 # move usage part to etc/*.doc file
 #
@@ -19,11 +22,12 @@ set args = "$*"
 # set the directories we need
 setenv MEME_DIRECTORY @MEMEDIR@
 set bin = @MEMEDIR@/bin
+set LOGS = @MEMEDIR@/LOGS
 
 # check for no arguments
 if ($#argv < 1) then
   usage:
-  set tmp = /tmp/$pgm.usage.$$.tmp
+  set tmp = $LOGS/$pgm.usage.$$.tmp
   cat << USAGE > $tmp
  USAGE:
 	$pgm <mfile> [optional arguments ...]
@@ -279,7 +283,7 @@ endif
 
 # get the log-odds matrix file, training set name and alphabet
 if (!($?alphabet)) then
-  set logodds = $pgm.logodds.$$.tmp
+  set logodds = $LOGS/$pgm.logodds.$$.tmp
   set tmp = `$bin/make_logodds $mfile $logodds $count`
   if ($status || $#tmp < 1) then
     # print the error message from make_logodds
@@ -374,7 +378,7 @@ else
 endif
 
 cleanup:
-if (-e $pgm.logodds.$$.tmp) rm -f $pgm.logodds.$$.tmp
+if (-e $LOGS/$pgm.logodds.$$.tmp) rm -f $LOGS/$pgm.logodds.$$.tmp
 if ($exe_status && $?output) then
   if (-e $output) rm -f $output	# remove output file 
 endif
