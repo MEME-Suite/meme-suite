@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.3  2005/09/16 04:54:51  wilfred
+## updated release notes
+##
 ## Revision 1.2  2005/09/16 01:23:42  wilfred
 ## updated release note for version 3.5
 ##
@@ -25,9 +28,27 @@
 <HR>
 <P>
 <B>MEME version 3.5.0 -- September 15, 2005 </B>
-<P>
+<P>This is the <B>10th year of MEME development</B>. The current anniversay maintenance release for MEME contains a number of improvements to the installation and configuration of MEME/MAST servers and clients. Thanks to Nadya Williams of SDSC/NBCR for this work.
 <UL>
-<LI><B>Refactoring of installation and configuration: </B> Highly simplied and optimized installtion and configuration for MEME and MAST servers and clients. Thanks to Nadya Williams of SDSC/NBCR for this work.
+<LI><B>Refactoring of installation and configuration: </B> 
+<UL>
+<LI>Highly simplied and optimized installtion and configuration for MEME and MAST servers and clients. 
+<LI>Default installation of MEME, MAST server and clients, as well as web site.
+<LI>Updated 'make test' suite.
+<LI>Standard configure, make and make test, make install procedures are implemented.
+<LI>MEME/MAST servers can now be run as services, and automatically restarted when the host reboots.
+<LI>Site variables are encapsulated in Globals.pm.
+<LI>Availability as Rocks Roll for integration with <a href="http://www.rocksclusters.org">Rocks based cluster system</a>.
+</UL>
+<LI><B>Enhancements: </B> 
+<UL>
+<LI>MEME/MAST search results are now sent as attachments, rather than inclusions in the email message body. This allows the MEME output to be saved properly for subsequent use with MetaMEME, as well as reducing the chance of the output being modified by email filters.
+<LI>Email addresses are now checked for entry accuracy using javascript. Thanks to Chris Misleh of NBCR for this feature.
+<LI>Email addresses are also checked for valid domain names.
+<LI>Updated FAQ's for MEME and MAST.
+</UL>
+<LI><B>Support Team Members: </B>
+Wilfred W. Li, Ph.D., Nadya Williams, M.S., Chris Misleh, and Tim Bailey, Ph.D.
 </UL>
 <P>
 <P>
