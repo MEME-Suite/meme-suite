@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.6  2005/09/16 01:44:55  wilfred
+## url fixed
+##
 ## Revision 1.5  2005/08/24 05:42:39  nadya
 ## move variables to Globals
 ##
@@ -448,7 +451,7 @@ sub check_address
         is consequently not found by the nslookup routines.  Consult with
         your systems people to see if you have an nslookup-visible email
         address.  If none is available, please send email to <BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>meme\@sdsc.edu</TT> <BR>
+        &nbsp&nbsp&nbsp&nbsp <TT>meme\@nbcr.net</TT> <BR>
         mentioning this problem.
       ");
     }
