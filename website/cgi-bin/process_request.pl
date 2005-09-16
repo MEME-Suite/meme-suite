@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.4  2005/09/16 01:00:40  nadya
+## add csh extention to capture output for the web page in process-request.cgi
+##
 ## Revision 1.3  2005/09/13 18:40:01  nadya
 ## rm "web" from url string
 ##
@@ -262,7 +265,7 @@ sub print_man {
 END
   chdir("$MEME_LOGS");
   $bin = "$MEME_BIN";
-  @tmp = `$bin/$command`;
+  @tmp = `$bin/$command.csh`;
   print @tmp[3..$#tmp];
 }
 
