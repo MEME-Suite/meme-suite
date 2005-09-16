@@ -9,6 +9,7 @@ GNU autoconf and automake tools.
 ============================
 INSTALLING the meme software
 ============================
+It is recommended to create a meme user prior to installation.
 
 0. on UNIX machines do
    $ gunzip  -c meme-<version>.tar.gz | tar xvf -
@@ -19,7 +20,7 @@ Run configure with specific parameters, see section Customizing below
    $ ./configure [parameters here]
 
 In general, defaults are sufficient except providing installation directory.
-To install server, client and web-related things:
+To install server, client and web site:
    $ ./configure --prefix=install.path.here 
 
 To install only client:
@@ -60,6 +61,15 @@ It can take time to download all the databases, and the connecitons to some
 sites from which files are downloaded may be not alwyas available.  The result 
 of the download will be emailed, and if there are errors, the commadn will need 
 to be repeated.
+
+5. Configuring apache web access
+This part requires  root access to create a symbolic link from the document root
+directory to the web directory in meme installation. For example, if meme software
+is installed in /home/meme, and the HTTP DocumentRoot is /var/www/html, then create a link:
+ln -s /var/www/html/meme <install.path.here>/web
+
+The URL for web access is typically http://<hostname>/meme/. Virtual hosts may be 
+configured accordingly.
 
 
 ============================
