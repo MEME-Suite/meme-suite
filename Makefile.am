@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.6  2005/09/16 00:22:05  nadya
+## # put bootstrap back to top dir
+## #
 ## # Revision 1.5  2005/09/15 21:29:24  nadya
 ## # add db directory creation
 ## #
@@ -35,7 +38,7 @@ endif
 
 distdir = $(PACKAGE)_$(VERSION)
 
-EXTRA_DIST = config/bootstrap
+EXTRA_DIST = bootstrap
 
 distclean-local: clean-local
 clean-local: clean-ac
