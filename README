@@ -52,9 +52,9 @@ More documentation is available online at the MEME system website.
                       Problems and comments 
 =============================================================================
 Please address any problems or comments to: 
-	tbailey@sdsc.edu
+	tbailey@imb.uq.edu.au
 or to 
-	nbcr-meme@nbcr.net
+	meme@nbcr.net
 
 
 =============================================================================
@@ -66,12 +66,12 @@ See file website/html/release_notes.html
 =============================================================================
                           Developers Notes
 =============================================================================
-Check out from cvs ( oyu ahve ot have read/write access to this cvs)
+Check out from cvs ( you have to have read/write access to this cvs)
 cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks.
 
-to creae a distribution tar ball meme_VERSION.tar.gz
-    cd nbcr/apps.meme-rocks
-    config/bootstrap
+to create a distribution tar ball meme_VERSION.tar.gz
+    cd nbcr/apps/meme-rocks
+    ./bootstrap
     ./configure
     make dist
 
