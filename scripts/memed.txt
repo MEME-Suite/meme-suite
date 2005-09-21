@@ -6,6 +6,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.2  2005/09/21 20:12:57  nadya
+# Don't start servers unless executed by the meme user.
+#
 # Revision 1.1  2005/08/12 20:48:29  nadya
 # initial revision
 #
@@ -13,8 +16,10 @@
 
 MEME_DIR=@MEMEDIR@
 MEME_BIN=$MEME_DIR/bin
+MEME_USER=@MEMEUSER@
 MEME=$MEME_BIN/start-meme
 MAST=$MEME_BIN/start-mast
+USER=`id -un`
 
 if [ -f @MEMEDIR@/etc/meme.sh ] ; then
     . @MEMEDIR@/etc/meme.sh
@@ -30,6 +35,13 @@ fi
 pids () {
     meme_pid=`/bin/ps auwx | grep meme-server | grep -v grep | awk '{print $2}'`
     mast_pid=`/bin/ps auwx | grep mast-server | grep -v grep | awk '{print $2}'`
+}
+
+checkUser () {
+    if [ $USER != $MEME_USER ] ; then
+        echo "Mast start servers as user meme."
+        exit 1
+    fi
 }
 
 status () {
@@ -53,6 +65,7 @@ status () {
 case "$1" in
     start)
         status
+        checkUser
         if [ $MEME_RETVAL -eq "1" ] ; then
             echo "Starting meme server" 
             $MEME > /dev/null 2>&1
