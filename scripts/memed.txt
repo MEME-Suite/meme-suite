@@ -6,6 +6,10 @@
 # $Id$
 #
 # $Log$
+# Revision 1.3  2005/09/21 23:00:02  nadya
+# add check for uid on start/stop. Allow only meme user to start
+# and meme/root to stop.
+#
 # Revision 1.2  2005/09/21 20:12:57  nadya
 # Don't start servers unless executed by the meme user.
 #
@@ -21,14 +25,20 @@ MEME=$MEME_BIN/start-meme
 MAST=$MEME_BIN/start-mast
 USER=`id -un`
 
-if [ -f @MEMEDIR@/etc/meme.sh ] ; then
-    . @MEMEDIR@/etc/meme.sh
+if [ -f $MEME_DIR/etc/meme.sh ] ; then
+    . $MEME_DIR/etc/meme.sh
 else
-    echo "@MEMEDIR@/etc/meme.sh does not exist. Meme installation is incomplete"
+    echo "$MEME_DIR/etc/meme.sh does not exist. Meme installation is incomplete"
     exit 1
 fi
-if [ ! -x $MEME -o ! -x $MAST ]; then
-    echo  "$MEME and $MAST are not executables. Skipping startup"
+
+if [ ! -x $MEME ]; then
+    echo  "$MEME is not an executable. Skipping startup"
+    exit 1
+fi
+
+if [ ! -x $MAST ]; then
+    echo  "$MAST is not an executable. Skipping startup"
     exit 1
 fi
 
@@ -37,9 +47,16 @@ pids () {
     mast_pid=`/bin/ps auwx | grep mast-server | grep -v grep | awk '{print $2}'`
 }
 
-checkUser () {
+checkUserStart () {
     if [ $USER != $MEME_USER ] ; then
-        echo "Mast start servers as user meme."
+        echo "Mast and meme servers need to be started by user $MEME_USER."
+        exit 1
+    fi
+}
+
+checkUserStop () {
+    if [ $USER != $MEME_USER -a $USER != root ] ; then
+        echo "Mast and meme servers need to be stopped by users $MEME_USER or root."
         exit 1
     fi
 }
@@ -65,7 +82,7 @@ status () {
 case "$1" in
     start)
         status
-        checkUser
+        checkUserStart
         if [ $MEME_RETVAL -eq "1" ] ; then
             echo "Starting meme server" 
             $MEME > /dev/null 2>&1
@@ -81,6 +98,7 @@ case "$1" in
 
     stop)
         status
+        checkUserStop
         if [ $MEME_RETVAL -eq "0" ] ; then
             echo "Shutting down meme server" 
             kill -TERM $meme_pid
