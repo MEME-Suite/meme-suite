@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.17  2005/09/21 20:38:44  nadya
+## # add user to run servers
+## #
 ## # Revision 1.16  2005/09/15 21:28:31  nadya
 ## # Wilfred wanted 0 in verison
 ## #
@@ -10,7 +13,7 @@
 ## # move gnu-related files in config/
 ## #
 ## # Revision 1.14  2005/09/13 19:04:24  nadya
-## # set CONTACT to meme@host, othwerwise email from the compute nodes has worng email address.
+## # set CONTACT to meme@host, othwerwise email from the compute nodes has wrong email address.
 ## # update help strings
 ## # set version to 3.5
 ## #
@@ -274,12 +277,19 @@ AC_ARG_WITH(
     [URL=$withval],
     [URL="http://$HOSTNAME/meme"])
 
+# set meme user 
+AC_ARG_WITH(
+    user,
+    [  --with-user=USER        Set user for starting the servers. Default meme],
+    [MEME_USER=$withval],
+    [MEME_USER="meme"])
+
 # set contact for website
 AC_ARG_WITH(
     contact,
     [  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`],
     [CONTACT=$withval],
-    [CONTACT="meme@$HOSTNAME"])
+    [CONTACT="$MEME_USER@$HOSTNAME"])
 
 # set website location
 AC_ARG_WITH(
@@ -353,6 +363,7 @@ AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
 AC_SUBST(CONTACT)
+AC_SUBST(MEME_USER)
 AC_SUBST(MAIL)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
