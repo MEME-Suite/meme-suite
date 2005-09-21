@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.5  2005/09/21 21:34:50  nadya
+## add comments on improvements/changes
+##
 ## Revision 1.4  2005/09/19 06:08:03  wilfred
 ## fixed typos and other grammar issues
 ##
@@ -36,11 +39,16 @@
 <LI><B>Refactoring of installation and configuration: </B> 
 <UL>
 <LI>Highly simplified and optimized installation and configuration for MEME and MAST servers and clients. 
+<LI>Multiple configuration options available via arguments to "configure".
 <LI>Default installation of MEME, MAST server and clients, as well as the web site.
-<LI>Updated test suites for 'make test'.
+<LI>Separate installatiion of server, client or web site iof desired.
+<LI>Create a small test suite for 'make test'.
 <LI>Standard configure, make, 'make test', and 'make install' procedures are implemented.
 <LI>MEME/MAST servers can now be run as services, and automatically restarted when the physical host server reboots.
-<LI>Site variables are encapsulated in Globals.pm.
+<LI>Simplified start of the servers with start-mast and start-meme scripts.
+<LI>Site-specific variables are encapsulated in Globals.pm for perl scripts 
+    and in meme_config for bash scripts.
+<LI>Add csh and sh configuration scripts to set working environment.
 <LI>Availability as a Rocks Roll for integration with <a href="http://www.rocksclusters.org">Rocks based cluster system</a>.
 </UL>
 <LI><B>Enhancements: </B> 
@@ -48,7 +56,11 @@
 <LI>MEME/MAST search results are now sent as attachments, rather than inclusions in the email message body. This allows the MEME output to be saved properly for subsequent use with MetaMEME. It also reduces the chance of the output being modified by email filters.
 <LI>Email addresses are now checked for entry accuracy using javascript. Thanks to Chris Misleh of NBCR for this feature.
 <LI>Email addresses are also checked for valid domain names.
+<LI>New 'runtests' script to run all test suites. Simplify parsing of the output.
 <LI>Updated FAQ's for MEME and MAST.
+<LI>Separate web-related files by type (html, cgi or image) and create a dir structure to support it. 
+This simplifies web maintenace.
+<LI>Add examples of database and motif sequences files. 
 </UL>
 <LI><B>Support Team Members: </B>
 Wilfred W. Li, Ph.D., Nadya Williams, M.S., Chris Misleh, and Tim Bailey, Ph.D.
