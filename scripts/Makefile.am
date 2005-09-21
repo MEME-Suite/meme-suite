@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.9  2005/09/21 20:37:42  nadya
+## # add variable to specify user to run servers
+## #
 ## # Revision 1.8  2005/08/31 04:51:55  nadya
 ## # create script and target for "make check"
 ## #
@@ -44,6 +47,7 @@ SEDSPEC = \
 	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
 	-e 's%@MASTPORT@%$(MAST_PORT)%'\
 	-e 's%@MEMEPORT@%$(MEME_PORT)%' \
+	-e 's%@MEMEUSER@%$(MEME_USER)%' \
 	-e 's%@Q_TYPE@%$(QTYPE)%' \
 	-e 's%@Q_NAME@%$(NAME)%' \
 	-e 's%@MAX_TIME@%$(MAXTIME)%' \
