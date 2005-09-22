@@ -2,39 +2,50 @@
                        INSTALL
 
 In prior versions, installation was driven by the interactive 
-install script.  Starting with version 3.5 it is done using 
+install script.  Starting with version 3.5.0 it is done using 
 GNU autoconf and automake tools.
 
+Table of Contents:
+A. Installing from a tarball
+B. Customizing 
+C. Installing from a cvs repository 
 
-============================
-INSTALLING the meme software
-============================
+===========================================
+A. Installing meme software from a tarball
+===========================================
 It is recommended to create a meme user prior to installation.
+The latest release of the meme/mast software can be obtained from 
+    http://meme.nbcr.net/meme/meme-download.html
+Put the tarball you obtained from the web site in a directory where you 
+want to build the software. If the software distribution was obtained 
+via cvs access please see section "Installing from a cvs repository" 
 
 0. on UNIX machines do
-   $ gunzip  -c meme-<version>.tar.gz | tar xvf -
-   $ cd meme-<version>
+   $ gunzip  -c meme_VERSION.tar.gz | tar xvf -
+   $ cd meme_VERSION 
 
 1. Configure 
-Run configure with specific parameters, see section Customizing below
+   Run configure with specific parameters, see section "Customizing" below
    $ ./configure [parameters here]
 
-In general, defaults are sufficient except providing installation directory.
-To install server, client and web site:
+   In general, defaults are sufficient except providing installation directory.
+   To install server, client and web site:
    $ ./configure --prefix=install.path.here 
 
-To install only client:
+   To install only client:
    $ ./configure --prefix=install.path.here --disable-server
 
-To install only server:
+   To install only server:
    $ ./configure --prefix=install.path.here --disable-client
 
 2. Compiling and installing
-To compile simply type while at the top directory:
+   To compile simply type while at the top directory:
    $ make
-If there are no errors make a test (tests meme and mast output against known output)
+
+   If there are no errors make a test (tests meme and mast output against known output)
    $ make test
-To install the software in the directory specified by "prefix" do:
+
+   To install the software in the directory specified by "prefix" do:
    $ make install
 
 3. Starting servers
@@ -49,32 +60,33 @@ given, then the defualt path to the database will be $prefix/db. This
 directory is created during "make install".
 
 Set the environment to get path to newly installed meme/mast executables:
-source $prefix/etc/meme.csh     # for csh, tcsh
+    source $prefix/etc/meme.csh     # for csh, tcsh
 or
-. $prefix/etc/meme.sh           # for bash, sh
+    . $prefix/etc/meme.sh           # for bash, sh
 
 Execute command to download the databases:
 update_mast_databases yourmail@site `pwd` < $prefix/etc/mast_db.list
 
 The resulting files in the databases directory will be around 26Gb.
-It can take time to download all the databases, and the connecitons to some 
+It can take time to download all the databases, and the connections to some 
 sites from which files are downloaded may be not alwyas available.  The result 
-of the download will be emailed, and if there are errors, the commadn will need 
-to be repeated.
+of the download will be emailed, and if there are errors, the command will need 
+to be repeated. 
 
 5. Configuring apache web access
 This part requires  root access to create a symbolic link from the document root
 directory to the web directory in meme installation. For example, if meme software
-is installed in /home/meme, and the HTTP DocumentRoot is /var/www/html, then create a link:
-ln -s /var/www/html/meme <install.path.here>/web
+is installed in /home/meme, and the HTTP DocumentRoot is /var/www/html, then create 
+a link:
+    ln -s /var/www/html/meme <install.path.here>/web
 
 The URL for web access is typically http://<hostname>/meme/. Virtual hosts may be 
 configured accordingly.
 
 
-============================
-      Customizing 
-============================
+===========================================
+B. Customizing 
+===========================================
 
 Customization is done via the command line arguiments to configure.
 To find out a list and the syntax of the configurable arguments, type:
@@ -111,8 +123,25 @@ Optional localization features:
 
 
 The MEME system has been tested with the following UNIX operating systems.
-	Linux Red Hat
+    Linux Red Hat
 System requirements:
-	Memory	10 Megabytes
-	Disk	100 Megabytes
+    Memory	10 Megabytes
+    Disk	100 Megabytes
+    Database    ~26Gb  if installing server
+   
+===========================================
+C. Installing from a cvs repository 
+===========================================
+
+The read-write access to the cvs is granted at this point only to the developers. 
+We provide the tarball distribution of the latest version on the ftp site. 
+
+If you have cvs access, you can check out the source code by
+    cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks
+
+To start working with the distribution on needs to create a "configure" script:
+    cd nbcr/apps/meme-rocks
+    ./bootstrap
+
+At this point, one can proceed with the installation as outlined in section A step 1.
 
