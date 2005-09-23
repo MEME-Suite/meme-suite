@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.10  2005/09/23 20:07:06  nadya
+## # change $< to $? in target rules. Some make variants on solaris
+## # don't understand former.
+## #
 ## # Revision 1.9  2005/09/21 20:37:42  nadya
 ## # add variable to specify user to run servers
 ## #
@@ -88,13 +92,13 @@ bin_SCRIPTS = $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT)
 TESTS = runcheck
 
 convert2html.pl: convert2html.txt
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 
 meme2html: meme2html.pl
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 
 mast2html: mast2html.pl
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 
 
 CSHFILES = \
@@ -132,40 +136,40 @@ TXTFILES = \
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
 cat_max: cat_max.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 compare_dates: compare_dates.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 fasta-get-markov: fasta-get-markov.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 fasta-make-index: fasta-make-index.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 fasta-shuffle-letters: fasta-shuffle-letters.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 fasta-unique-names: fasta-unique-names.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 lrun: lrun.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 make_logodds: make_logodds.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 mailer: mailer.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 start-mast: start-mast.txt  
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 start-meme: start-meme.txt  
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 transfac2meme: transfac2meme.txt
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 update-plot-usage: update-plot-usage.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 update_mast_databases: update_mast_databases.txt 
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 memed: memed.txt
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 runtests: runtests.txt
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 
 $(CONFIG): meme_config.txt
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 
 CLEANFILES = \
 	$(CSH_FORMATTED) \

@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.6  2005/09/23 20:07:06  nadya
+## # change $< to $? in target rules. Some make variants on solaris
+## # don't understand former.
+## #
 ## # Revision 1.5  2005/08/31 04:53:52  nadya
 ## # move usage info from mast.txt to mast.doc
 ## # add target mast.doc to Makefile.am
@@ -39,10 +43,10 @@ etcdir = $(prefix)/etc
 etc_SCRIPTS = meme.sh meme.csh
 
 meme.sh: meme.sh.in
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 
 meme.csh: meme.csh.in
-	$(SED) $(SEDSPEC) $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 
 CLEANFILES = meme.sh meme.csh
 
