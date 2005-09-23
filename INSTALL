@@ -7,12 +7,14 @@ GNU autoconf and automake tools.
 
 Table of Contents:
 A. Installing from a tarball
-B. Customizing 
-C. Installing from a cvs repository 
+B. Installing from a cvs repository 
+C. Customizing configuration
+D. Installation Examples
+E. Using meme/mast
 
-===========================================
+======================================================================================
 A. Installing meme software from a tarball
-===========================================
+======================================================================================
 It is recommended to create a meme user prior to installation.
 The latest release of the meme/mast software can be obtained from 
     http://meme.nbcr.net/meme/meme-download.html
@@ -25,7 +27,7 @@ via cvs access please see section "Installing from a cvs repository"
    $ cd meme_VERSION 
 
 1. Configure 
-   Run configure with specific parameters, see section "Customizing" below
+   Run configure with specific parameters, see section "Customizing configuration" below
    $ ./configure [parameters here]
 
    In general, defaults are sufficient except providing installation directory.
@@ -43,7 +45,7 @@ via cvs access please see section "Installing from a cvs repository"
    $ make
 
    If there are no errors make a test (tests meme and mast output against known output)
-   $ make test
+   $ make check
 
    To install the software in the directory specified by "prefix" do:
    $ make install
@@ -83,10 +85,25 @@ a link:
 The URL for web access is typically http://<hostname>/meme/. Virtual hosts may be 
 configured accordingly.
 
+======================================================================================
+B. Installing from a cvs repository 
+======================================================================================
 
-===========================================
-B. Customizing 
-===========================================
+The read-write access to the cvs is granted at this point only to the developers. 
+We provide the tarball distribution of the latest version on the ftp site. 
+
+If you have cvs access, you can check out the source code by
+    cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks
+
+To start working with the distribution on needs to create a "configure" script:
+    cd nbcr/apps/meme-rocks
+    ./bootstrap
+
+At this point, one can proceed with the installation as outlined in section A step 1.
+
+======================================================================================
+C. Customizing configuration
+======================================================================================
 
 Customization is done via the command line arguiments to configure.
 To find out a list and the syntax of the configurable arguments, type:
@@ -125,23 +142,81 @@ Optional localization features:
 The MEME system has been tested with the following UNIX operating systems.
     Linux Red Hat
 System requirements:
-    Memory	10 Megabytes
-    Disk	100 Megabytes
-    Database    ~26Gb  if installing server
-   
-===========================================
-C. Installing from a cvs repository 
-===========================================
+    Memory     10 Mb
+    Disk      100 Mb
+    Database  ~26 Gb  (if installing server will need databases)
 
-The read-write access to the cvs is granted at this point only to the developers. 
-We provide the tarball distribution of the latest version on the ftp site. 
 
-If you have cvs access, you can check out the source code by
-    cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks
+======================================================================================
+D. Installation Examples
+======================================================================================
 
-To start working with the distribution on needs to create a "configure" script:
-    cd nbcr/apps/meme-rocks
-    ./bootstrap
+Example 1: Installing meme including the web services in /home/meme
+    gunzip -c meme_3.5.0.tar.gz | tar xvf -
+    cd meme_3.5.0
+    ./configure --prefix=/home/meme
+    make
+    make check
+    make install
+After execution of these commands, provided none resulted in error, 
+the following structure will be created in /home/meme:
+    bin/  db/  etc/  lib/  LOGS/    tests/  web/
 
-At this point, one can proceed with the installation as outlined in section A step 1.
+Example 2: installing meme without the web services in /opt/meme
+    gunzip -c meme_3.5.0.tar.gz | tar xvf -
+    cd meme_3.5.0
+    ./configure --prefix=/opt/meme --disable-web
+    make
+    make check
+    make install
+After execution of these commands, provided none resulted in error, 
+the following structure will be created in /opt/meme:
+    bin/  db/  etc/  lib/  LOGS/    tests/
+
+Directories contents:
+bin/  - meme and mast executables and scripts.
+db/   - this directory or DIR specified by --with-db=DIR option is created.
+        Initially, the database directory is empty, and is filled with the databases
+        after running update_mast_databases command. 
+etc/  - contains the following files
+        mast_db.list - databases list, for running update_mast_databases command
+        mast.doc, meme.doc - text files used by a few commands to provide usage info 
+        meme_config - localization file, holds the variabls needed for runnign scripts
+        prior1.plib, prior30.plib - these files are used by meme
+        meme.csh - used for setting user environment for tcsh or csh 
+        meme.sh - used for setting user environment for sh or bash
+lib/  - contains common perl modules
+LOGS/ - directory for temporary files created by mast or meme when jobs are
+        submitted via web.
+tests/ - known correct output of meme and mast for specific sequences and databases.
+         These files are used when running "make test" during instllation or bin/runtests
+web/   - contains files necessary to setup up a web-based access to meme/mast servers. 
+
+
+======================================================================================
+E. Using meme/mast
+======================================================================================
+
+Before using meme and mast, users must add a few environment variables.
+All needed variables are defined in meme.csh and meme.sh files.
+
+To set the environment execute the following command
+    source $prefix/etc/meme.csh     # if using csh, tcsh
+or
+    . $prefix/etc/meme.sh           # if using bash, sh
+
+To make the edition of these variabls automatic do the following:
+
+add a line to your .cshrc or .tcshrc file if using tcsh or csh:
+    source $prefix/etc/meme.csh     
+
+add a line to your .profile or .bash_profile file if using sh or bash:
+    . $prefix/etc/meme.sh           # if using bash, sh
+
+The $prefix should be a full path to the installation directory.
+To find out how to use meme or mast execute
+    meme.csh
+    mast.csh
+Both scripts print usage on stdout. 
+
 
