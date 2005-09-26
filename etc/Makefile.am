@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.7  2005/09/26 23:15:16  nadya
+## # add startup scripts for linux and solaris.
+## #
 ## # Revision 1.6  2005/09/23 20:07:06  nadya
 ## # change $< to $? in target rules. Some make variants on solaris
 ## # don't understand former.
@@ -31,8 +34,8 @@ SEDSPEC = \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' 
 
-
 SHELLFILES_IN = meme.sh.in meme.csh.in
+STARTUP_IN = meme.linux.in meme.solaris.in
 WEBFILES = mast_db.list prior1.plib prior30.plib meme.doc mast.doc
 
 if WEBSITE
@@ -42,12 +45,18 @@ endif
 etcdir = $(prefix)/etc
 etc_SCRIPTS = meme.sh meme.csh
 
+startupdir = $(prefix)/etc/startup
+startup_SCRIPTS = meme.$(MACHID)
+
 meme.sh: meme.sh.in
 	$(SED) $(SEDSPEC) $? > $@
 
 meme.csh: meme.csh.in
 	$(SED) $(SEDSPEC) $? > $@
 
-CLEANFILES = meme.sh meme.csh
+meme.$(MACHID): meme.$(MACHID).in
+	$(SED) $(SEDSPEC) $? > $@
 
-EXTRA_DIST = $(SHELLFILES_IN) $(WEBFILES)
+CLEANFILES = meme.sh meme.csh meme.$(MACHID)
+
+EXTRA_DIST = $(SHELLFILES_IN) $(WEBFILES) $(STARTUP_IN)
