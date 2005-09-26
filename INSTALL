@@ -55,6 +55,30 @@ via cvs access please see section "Installing from a cvs repository"
    To check server status 
    <install-path>/bin/memed status
 
+   The servers should be started as user meme (or another deesignated user chosen during
+   configure step). The startup will fail if servers started by the superuser. 
+
+   In order to start serverrs automatically upon reboot, startup scripts are created
+   during "make install" in install.path.here/etc/startup/. Currently, there are following
+   scripts:    
+
+         Script        Platform
+       ==============================
+       meme.linux      RedHat linux
+       meme.solaris    Solaris
+
+   All commands below are executed by a superuser. 
+   For linux: 
+   (1) Copy  meme.linux into /etc/init.d/meme
+   (2) Add new services for management: 
+         chkconfig --add meme
+
+   For Solaris: 
+   (1) Copy  meme.solaris into /etc/init.d/meme
+   (2) Add new services for management, for exxample:
+         ln -s /etc/init.d/meme /etc/rc2.d/K57meme
+         ln -s /etc/init.d/meme /etc/rc3.d/S99meme
+
 4. Installaing the mast database.
 To download the databases go to the directory that was specified with
 the --with-db=DBDIR argument during configure step (1).  If none was
