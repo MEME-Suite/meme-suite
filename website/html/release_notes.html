@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.6  2005/09/27 00:51:04  nadya
+## add usage changes (meme vs. meme.csh)
+##
 ## Revision 1.5  2005/09/21 21:34:50  nadya
 ## add comments on improvements/changes
 ##
@@ -61,6 +64,20 @@
 <LI>Separate web-related files by type (html, cgi or image) and create a dir structure to support it. 
 This simplifies web maintenace.
 <LI>Add examples of database and motif sequences files. 
+</UL>
+<LI><B>Usage changes: </B> 
+<UL>
+<LI>The new meme and mast are binary executables, not shell scripts as they used to be. When run with 
+the appropriate arguments, they produce text (non-html) output. To get the "old" behavior of meme and 
+mast wi the html output, use meme.csh and mast.csh (without -text option). The following table gives 
+new vs. old usage comparison. 
+<pre>
+              old                                      new
+     meme myfile -dna -text &gt; meme.res       meme myfile -dna &gt; meme.res         # output will be a text file
+     meme myfile -dna &gt; meme.res             meme.csh myfile -dna &gt; meme.res     # output will be an html file
+     mast meme.res                           mast.csh meme.res                   # output will be an html file
+
+</pre>
 </UL>
 <LI><B>Support Team Members: </B>
 Wilfred W. Li, Ph.D., Nadya Williams, M.S., Chris Misleh, and Tim Bailey, Ph.D.
