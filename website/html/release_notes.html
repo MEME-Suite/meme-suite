@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.7  2005/09/28 07:15:24  wilfred
+## added some known issues with meme-3.5.0 to keep users aware of the potential problems if they intend to try this.
+##
 ## Revision 1.6  2005/09/27 00:51:04  nadya
 ## add usage changes (meme vs. meme.csh)
 ##
@@ -65,7 +68,7 @@
 This simplifies web maintenace.
 <LI>Add examples of database and motif sequences files. 
 </UL>
-<LI><B>Usage changes: </B> 
+<LI><B>Known Issues: </B> 
 <UL>
 <LI>The new meme and mast are binary executables, not shell scripts as they used to be. When run with 
 the appropriate arguments, they produce text (non-html) output. To get the "old" behavior of meme and 
@@ -78,6 +81,7 @@ new vs. old usage comparison.
      mast meme.res                           mast.csh meme.res                   # output will be an html file
 
 </pre>
+<LI>The configuration and installation is extensively tested on Linux, but not fully tested on Windows/Cygwin, Mac, Sun or SGI platforms. Some issues with autoconf versions, and mpicc locations have been reported.
 </UL>
 <LI><B>Support Team Members: </B>
 Wilfred W. Li, Ph.D., Nadya Williams, M.S., Chris Misleh, and Tim Bailey, Ph.D.
