@@ -5,6 +5,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.3  2005/09/28 19:26:04  wilfred
+## added MEME forum link
+##
 ## Revision 1.2  2005/09/28 19:21:42  nadya
 ## rm obsolete reference to process_request.cgi
 ##
@@ -89,6 +92,9 @@ The MEME/MAST system allows you to
   <A HREF="general-faq.html"><B>GENERAL FAQ</B></A>,
   <A HREF="meme-faq.html"><B>MEME FAQ</B></A>, and
   <A HREF="mast-faq.html"><B>MAST FAQ</B></A>.
+<LI>
+  Visit the <a href="http://nbcr.net/forum/viewforum.php?f=5">MEME user forum</a> for online discussions with
+  the MEME support team memebers and other MEME users.
 <LI>
   You can see 
   <A HREF="meme-output-example.html"><B>sample MEME output</B></A> or 
