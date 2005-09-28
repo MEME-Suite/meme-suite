@@ -5,6 +5,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.2  2005/09/28 19:21:42  nadya
+## rm obsolete reference to process_request.cgi
+##
 ## Revision 1.1  2005/09/01 22:14:34  nadya
 ## create template files to use version automatically
 ##
@@ -21,8 +24,6 @@
 <BODY BACKGROUND="images/bkg.jpg">
 <TITLE>	MEME - Introduction</TITLE>
 </HEAD>
-<FORM ENCTYPE = "multipart/form-data" METHOD = "POST"
-  ACTION ="cgi-bin/process_request.cgi.sav">
 
 <TABLE>
 <TR>
