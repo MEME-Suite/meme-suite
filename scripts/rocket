@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.3  2005/09/28 22:11:03  nadya
+# revert roc.csh to roc
+#
 # Revision 1.2  2005/08/24 00:35:12  nadya
 # use roc.csh for now
 #
@@ -80,7 +83,7 @@ echo "" >! $output
 
 set files = "$dir/$experiment.*$model_suffix"
 foreach exp ($files)
-  bin/roc.csh $exp $dswitch $seq $opt $thresh >> $output
+  bin/roc $exp $dswitch $seq $opt $thresh >> $output
   echo " " >> $output; echo " " >> $output
 end
 

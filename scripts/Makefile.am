@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.11  2005/09/28 22:11:03  nadya
+## # revert roc.csh to roc
+## #
 ## # Revision 1.10  2005/09/23 20:07:06  nadya
 ## # change $< to $? in target rules. Some make variants on solaris
 ## # don't understand former.
@@ -105,8 +108,7 @@ CSHFILES = \
 	mast-client.txt \
 	meme-client.txt \
 	meme.txt \
-	mast.txt \
-	roc.txt
+	mast.txt 
 
 CSH_FORMATTED = ${CSHFILES:.txt=.csh}
 
@@ -131,7 +133,8 @@ TXTFILES = \
 	update-plot-usage.txt \
 	update_mast_databases.txt \
         memed.txt \
-        runtests.txt
+        runtests.txt \
+        roc.txt
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
@@ -167,7 +170,8 @@ memed: memed.txt
 	$(SED) $(SEDSPEC) $? > $@
 runtests: runtests.txt
 	$(SED) $(SEDSPEC) $? > $@
-
+roc: roc.txt
+	$(SED) $(SEDSPEC) $? > $@
 $(CONFIG): meme_config.txt
 	$(SED) $(SEDSPEC) $? > $@
 
