@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 18:06:43  nadya
- * Initial revision
+ * Revision 1.2  2005/10/01 23:58:04  nadya
+ * update documentation comment
+ *
+ * Revision 1.1.1.1  2005/07/29 18:06:43  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -48,10 +51,8 @@
 /**********************************************************************/
 /*
   mast <logodds> <database> <alphabet> [optional arguments...]
-
-	See src/mast.csh for documentation.
-
-	See bin/make_logodds for format of logodds file.
+	See <install-path>/bin/mast for documentation.
+	See <install-path>/bin/make_logodds for format of logodds file.
 */
 /**********************************************************************/
 
