@@ -5,6 +5,11 @@
 # $Id$
 #
 # $Log$
+# Revision 1.5  2005/10/02 05:13:54  nadya
+# set a variable for sourcing meme.sh
+# add sourcing of meme_config to set additional environment
+# calli binary executables by variables set in meme_config.
+#
 # Revision 1.4  2005/09/01 00:30:42  nadya
 # extrapolate dataset name from one  embedded (with wrong path) in memefile
 #
@@ -19,14 +24,22 @@
 #
 #
 
-# set meme environment
-if [ -f @MEMEDIR@/etc/meme.sh ] ; then
-    . @MEMEDIR@/etc/meme.sh
+# set meme environment variables
+ENV=@MEMEDIR@/etc/meme.sh
+if [ -f $ENV ] ; then
+    . $ENV
 else
-    echo "@MEMEDIR@/etc/meme.sh does not exist. Meme installation is incomplete"
+    echo "$ENV does not exist. Meme installation is incomplete"
     exit 1
 fi
 
+CONF=@MEMEDIR@/etc/meme_config
+if [ -f $CONF ] ; then
+    . $CONF
+else
+    echo "$CONF does not exist. Meme installation is incomplete"
+    exit 1
+fi
 ####################################################################
 #                      define functions 
 ####################################################################
@@ -89,7 +102,7 @@ func_run_mast () {
             params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
             mastfile=mast.$dset.$mod$suffix
             params="$params -database $database -df $database"
-            $MEME_BIN/mast "mast $memefile" $params > $dirout/$mastfile
+            $MEME_BIN/$MAST_EXEC "mast $memefile" $params > $dirout/$mastfile
             func_diff $mastfile "\tdataset=$dset model=$mod\t ... "
             func_save $dirout/$mastfile
             if [ "$dset" = "adh" ]; then
@@ -107,7 +120,7 @@ func_run_mast_adn () {
     mastfile=mast.$dset.$mod.$str$suffix
     args="$memefile -stdin -dna -seqp"
     params="$params -stdin -df -stdin -dna -seqp"
-    cat $dir/$str | $MEME_BIN/mast "mast $args" $params > $dirout/$mastfile
+    cat $dir/$str | $MEME_BIN/$MAST_EXEC "mast $args" $params > $dirout/$mastfile
     func_diff $mastfile "\tdataset=$dset model=$mod sequence=$str\t ... "
     func_save $dirout/$mastfile
 }
@@ -125,7 +138,7 @@ func_run_meme () {
         for mod in $models
         do
             memefile=meme.$dset.$mod$suffix
-            $MEME_BIN/meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
+            $MEME_BIN/$MEME_EXEC $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
             func_diff $memefile  "\tdataset=$dset model=$mod\t ... "
             func_save $dirout/$memefile
         done
