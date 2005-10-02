@@ -3,6 +3,12 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.18  2005/10/02 06:11:27  nadya
+## # test for qstat, if not found disable parallel compilation
+## # add switch for compiling in serial mode only
+## # set no web installation as a default
+## # clean all options comments
+## #
 ## # Revision 1.17  2005/09/21 20:38:44  nadya
 ## # add user to run servers
 ## #
@@ -184,7 +190,7 @@ esac
 # debugging
 AC_ARG_ENABLE(
     debug,
-    [  --enable-debug          Produce an executable with debugging symbols. Default none],
+    [  --enable-debug          Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="-g";
      fi],
@@ -193,7 +199,7 @@ AC_ARG_ENABLE(
 # optimization
 AC_ARG_ENABLE(
     opt,
-    [  --enable-opt            Produce an executable with optimization. Default],
+    [  --enable-opt            Produce an executable with optimization. Default.],
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
      fi],
@@ -202,10 +208,11 @@ AC_ARG_ENABLE(
 # queue type
 AC_ARG_WITH(
     queue,
-    [  --with-queue=QUEUE      QUEUE type (sge or pbs). Defaults to the type of found qstat.],
+    [  --with-queue=QUEUE      QUEUE type (sge or pbs). Default is the type of found qstat.],
     [QTYPE="$withval"],
     [QTYPE=""])
-if test "$QTYPE" = ""; then
+
+if test "$QTYPE" = "" -a "$QSTAT" != "" ; then
    info=`qstat -help | grep SGE`;
    if test -n "$info" ; then
       QTYPE="sge";
@@ -214,10 +221,10 @@ if test "$QTYPE" = ""; then
    fi
 fi
 
-# mpi info
+# get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
     mpi,
-    [  --with-mpi=MPIDIR       Set MPI installation path],
+    [  --with-mpidir=MPIDIR    Set MPI installation path. Default is path of found mpicc.],
     [mpidir="$withval";
      MPICC=$mpidir/bin/mpicc;
      MPILIBDIR=$mpidir/lib;
@@ -236,6 +243,19 @@ AC_ARG_WITH(
         parallel="yes";
      fi])
 
+if test "$QSTAT" = ""; then
+        parallel="no";
+fi
+
+# enable only serial installation
+AC_ARG_ENABLE(
+    serial,
+    [  --enable-serial         Produce only serial executables. Default parallel and serial.],
+    serial=$enableval, serial=no)
+if test "$serial" = "yes"; then
+    parallel="no";
+fi
+
 if test "$parallel" = "yes"; then
    lammpi=`strings $MPICC | grep liblam`;
    if test -n "$lammpi" ; then
@@ -252,77 +272,77 @@ AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 # enable server installation
 AC_ARG_ENABLE(
     server,
-    [  --enable-server         Produce server executables. Default is enabled],
+    [  --enable-server         Produce server executables. Default is enabled.],
     server=$enableval, server=yes)
 AM_CONDITIONAL(SERVER, test ["$server" != no])
 
 # enable client installation
 AC_ARG_ENABLE(
     client,
-    [  --enable-client         Produce client executables. Default is enabled],
+    [  --enable-client         Produce client executables. Default is enabled.],
     client=$enableval, client=yes)
 AM_CONDITIONAL(CLIENT, test ["$client" != no])
 
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web            Build website applications. Default is enabled],
-    web=$enableval, web=yes)
+    [  --enable-web            Build website applications. Default is disabled.],
+    web=$enableval, web=no)
 AM_CONDITIONAL(WEBSITE, test ["$web" != no])
 
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL          Set url for the website. Default http://`hostname`/meme],
+    [  --with-url=URL          Set url for the website. Default http://`hostname`/meme.],
     [URL=$withval],
     [URL="http://$HOSTNAME/meme"])
 
 # set meme user 
 AC_ARG_WITH(
     user,
-    [  --with-user=USER        Set user for starting the servers. Default meme],
+    [  --with-user=USER        Set user for starting the servers. Default meme.],
     [MEME_USER=$withval],
     [MEME_USER="meme"])
 
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`],
+    [  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`.],
     [CONTACT=$withval],
     [CONTACT="$MEME_USER@$HOSTNAME"])
 
 # set website location
 AC_ARG_WITH(
     webdir,
-    [  --with-webdir=DIR       Set path to website part. Default $prefix/web],
+    [  --with-webdir=DIR       Set path to website part. Default $prefix/web.],
     [WEBDIR=$withval],
     [WEBDIR="\${prefix}/web"])
 
 # set database location
 AC_ARG_WITH(
     db,
-    [  --with-db=DBDIR         Set path to databases. Default $prefix/db],
+    [  --with-db=DBDIR         Set path to databases. Default $prefix/db.],
     [MEME_DB=$withval],
     [MEME_DB="\${prefix}/db"])
 
 # set meme port
 AC_ARG_WITH(
     meme-port,
-    [  --with-meme-port=PORT   Set port to use for meme. Default 3012],
+    [  --with-meme-port=PORT   Set port to use for meme. Default 3012.],
     [MEME_PORT=$withval],
     [MEME_PORT="3012"])
 
 # set mast port
 AC_ARG_WITH(
     mast-port,
-    [  --with-mast-port=PORT   Set port to use for meme. Default 3013],
+    [  --with-mast-port=PORT   Set port to use for meme. Default 3013.],
     [MAST_PORT=$withval],
     [MAST_PORT="3013"])
 
 # set number of processors
 AC_ARG_WITH(
     procs,
-    [  --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2],
+    [  --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2.],
     [NPROCS=$withval],
     [NPROCS="2"])
 
@@ -374,7 +394,6 @@ AC_SUBST(QTYPE)
 AC_SUBST(NPROCS)
 AC_SUBST(MAXTIME)
 AC_SUBST(QNAME)
-
 
 AC_CONFIG_FILES([Makefile
                  etc/Makefile
