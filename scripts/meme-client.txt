@@ -2,6 +2,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.3  2005/10/02 05:41:17  nadya
+# add sourcing file to set all the environment
+# use variables when calling real binaries.
+#
 # Revision 1.2  2005/10/02 05:01:49  nadya
 # remove ".csh" from the name. Use extension ".bin" to call a real executable
 #
@@ -14,11 +18,15 @@
 set pgm = $0
 set pgm = $pgm:t
 
-#
-# set the directories we need and get the machine/OS type
-#
-setenv MEME_DIRECTORY @MEMEDIR@
-set bin = @MEMEDIR@/bin
+# set the environment 
+setenv CONF @MEMEDIR@/etc/meme_config.csh
+if ( -f $CONF) then
+    source $CONF
+else
+    echo "$CONF does not exist. Meme installation is incomplete"
+    exit 1
+endif
+
 
 #
 # check for no arguments
@@ -106,7 +114,7 @@ while (1)
     set ncpus = 1
   endif
   # ping the server
-  $bin/meme-client.bin $sockets[$cpunum] $cpus[$cpunum] $ping 1
+  $MEME_BIN/$MEME_CLIENT_EXEC $sockets[$cpunum] $cpus[$cpunum] $ping 1
   set exe_status = $status			# save the status
   if ($1 == __PING__) goto cleanup		# exit if this was a ping
   if ($exe_status == 0) break;			# server is alive
@@ -134,7 +142,7 @@ mv -f $up $down					# clear semaphore
 #
 # execute the client
 #
-eval $bin/meme-client.bin $sockets[$cpunum] $cpus[$cpunum] $args
+eval $MEME_BIN/$MEME_CLIENT_EXEC $sockets[$cpunum] $cpus[$cpunum] $args
 set exe_status = $status			# save the status
 
 #
