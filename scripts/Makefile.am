@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.12  2005/10/02 05:56:49  nadya
+## # rm ".csh" extension from scripts. Add ".bin" to the executables names.
+## # add creation of meme_config.csh to source the environment in csh scripts
+## #
 ## # Revision 1.11  2005/09/28 22:11:03  nadya
 ## # revert roc.csh to roc
 ## #
@@ -61,11 +65,11 @@ SEDSPEC = \
 	-e 's%@N_PROCS@%$(NPROCS)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%'
 
-CONFIG = meme_config
+CONFIG = meme_config meme_config.csh
 
 SCRIPTS_CLIENT = \
-        meme-client.csh \
-        mast-client.csh 
+        meme-client \
+        mast-client
 
 REST = \
 	download \
@@ -104,14 +108,8 @@ mast2html: mast2html.pl
 	$(SED) $(SEDSPEC) $? > $@
 
 
-CSHFILES = \
-	mast-client.txt \
-	meme-client.txt \
-	meme.txt \
-	mast.txt 
-
+CSHFILES = 
 CSH_FORMATTED = ${CSHFILES:.txt=.csh}
-
 SUFFIXES = .txt .csh
 .txt.csh:
 	$(SED) $(SEDSPEC) $< > $@
@@ -127,6 +125,10 @@ TXTFILES = \
 	make_logodds.txt \
 	lrun.txt \
 	mailer.txt \
+	mast-client.txt \
+	meme-client.txt \
+	meme.txt \
+	mast.txt \
 	start-mast.txt  \
 	start-meme.txt  \
 	transfac2meme.txt \
@@ -156,6 +158,14 @@ make_logodds: make_logodds.txt
 	$(SED) $(SEDSPEC) $? > $@
 mailer: mailer.txt 
 	$(SED) $(SEDSPEC) $? > $@
+mast-client: mast-client.txt 
+	$(SED) $(SEDSPEC) $? > $@
+meme-client: meme-client.txt 
+	$(SED) $(SEDSPEC) $? > $@
+mast: mast.txt 
+	$(SED) $(SEDSPEC) $? > $@
+meme: meme.txt 
+	$(SED) $(SEDSPEC) $? > $@
 start-mast: start-mast.txt  
 	$(SED) $(SEDSPEC) $? > $@
 start-meme: start-meme.txt  
@@ -172,7 +182,9 @@ runtests: runtests.txt
 	$(SED) $(SEDSPEC) $? > $@
 roc: roc.txt
 	$(SED) $(SEDSPEC) $? > $@
-$(CONFIG): meme_config.txt
+meme_config: meme_config.txt
+	$(SED) $(SEDSPEC) $? > $@
+meme_config.csh: meme_config.csh.txt
 	$(SED) $(SEDSPEC) $? > $@
 
 CLEANFILES = \
@@ -189,6 +201,7 @@ EXTRA_DIST = \
 	$(REST) \
 	$(TESTS) \
 	meme_config.txt \
+	meme_config.csh.txt \
 	convert2html.txt \
 	meme2html.pl \
 	mast2html.pl 
