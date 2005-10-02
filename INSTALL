@@ -145,20 +145,21 @@ Optional Features:
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
   --enable-debug          Produce an executable with debugging symbols. Default none
   --enable-opt            Produce an executable with optimization. Default
+  --enable-serial         Produce only serial executables. Default parallel and serial.
   --enable-server         Produce server executables. Default is enabled
   --enable-client         Produce client executables. Default is enabled
-  --enable-web            Build website applications. Default is enabled
+  --enable-web            Build website applications. Default is disabled
 
 Optional localization features:
   --with-queue=QUEUE      QUEUE type (sge or pbs). Defaults to the type of found qstat.
-  --with-mpi=MPIDIR       Set MPI installation path
-  --with-url=URL          Set url for the website. Default http://`hostname`/meme
-  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`
-  --with-webdir=DIR       Set path to website part. Default $prefix/web
-  --with-db=DBDIR         Set path to databases. Default $prefix/db
-  --with-meme-port=PORT   Set port to use for meme. Default 3012
-  --with-mast-port=PORT   Set port to use for meme. Default 3013
-  --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2
+  --with-mpidir=MPIDIR    Set MPI installation path.
+  --with-url=URL          Set url for the website. Default http://`hostname`/meme.
+  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`.
+  --with-webdir=DIR       Set path to website part. Default $prefix/web.
+  --with-db=DBDIR         Set path to databases. Default $prefix/db.
+  --with-meme-port=PORT   Set port to use for meme. Default 3012.
+  --with-mast-port=PORT   Set port to use for meme. Default 3013.
+  --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2.
   --with-maxtime=TIME     Set wall time limit (sec) a job may use. Default 7200.
   --with-qname=NAME       Set queue name (needed only for PBS scheduler). Default is empty string.
 
