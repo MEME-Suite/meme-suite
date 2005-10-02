@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.7  2005/10/02 01:00:10  nadya
+## move meme-client and mast-client names into Globals and use variables instead.
+##
 ## Revision 1.6  2005/09/16 01:44:55  wilfred
 ## url fixed
 ##
@@ -301,7 +304,7 @@ END
 
   # send the data to the mast client
   if (!$debug) {
-    $status = system ("$bin/mast-client.csh $msgfile 1>mast.client.msg.$$ 2>&1");
+    $status = system ("$bin/$MAST_CLIENT $msgfile 1>mast.client.msg.$$ 2>&1");
   }
   $status /= 256;
   if ($status) {
@@ -315,7 +318,7 @@ END
     $wd = `pwd`; chop $wd;
     $command =
       "cat mast.client.msg.$$ | \
-        @mail@ -s \'mast-client error: $status   user: $address   dir: $wd\' $maint"; 
+        @mail@ -s \'$MAST_CLIENT error: $status   user: $address   dir: $wd\' $maint"; 
     system($command);
   } else {
     # set up the message

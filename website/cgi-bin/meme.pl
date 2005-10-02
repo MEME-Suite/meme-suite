@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.9  2005/10/02 01:00:10  nadya
+## move meme-client and mast-client names into Globals and use variables instead.
+##
 ## Revision 1.8  2005/09/16 01:44:55  wilfred
 ## url fixed
 ##
@@ -468,7 +471,7 @@ sub submit
 {
   # submit it
   if (!$debug) {
-    $status = system ("$bin/meme-client.csh meme.msg.$$ 1>meme.client.msg.$$ 2>&1");
+    $status = system ("$bin/$MEME_CLIENT meme.msg.$$ 1>meme.client.msg.$$ 2>&1");
     $status /= 256;
   }
 
@@ -488,7 +491,7 @@ sub submit
     $wd = `pwd`; chop $wd;
     $command = 
       "cat meme.client.msg.$$ | \
-        @mail@ -s \'meme-client error: $status  user: $address  dir: $wd\' $maint";
+        @mail@ -s \'$MEME_CLIENT error: $status  user: $address  dir: $wd\' $maint";
     # warn maintainer unless debugging
     if (!$debug) { system($command); }
 

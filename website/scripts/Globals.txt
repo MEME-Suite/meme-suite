@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.10  2005/10/02 01:00:10  nadya
+## move meme-client and mast-client names into Globals and use variables instead.
+##
 ## Revision 1.9  2005/09/13 18:48:09  nadya
 ## clarify comment
 ##
@@ -65,6 +68,8 @@ require Exporter;
          $MAXW
          $MINSITES
          $MAXSITES
+         $MEME_CLIENT
+         $MAST_CLIENT
 	);
 
 $SITE_MAINTAINER = "@SITE_CONTACT@";
@@ -74,6 +79,9 @@ $MEME_LOGS = "@MEMEDIR@/LOGS";
 $MEME_BIN = "@MEMEDIR@/bin";
 $MEME_WEB = "@WEB_DIR@";
 $MAXTIME = "@MAX_TIME@";
+$MAST_CLIENT = "mast-client";
+$MEME_CLIENT = "meme-client";
+
 
 # turn on/off debug output
 $debug = 0;

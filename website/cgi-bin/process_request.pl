@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.5  2005/10/02 01:00:10  nadya
+## move meme-client and mast-client names into Globals and use variables instead.
+##
 ## Revision 1.4  2005/09/16 01:00:40  nadya
 ## add csh extention to capture output for the web page in process-request.cgi
 ##
@@ -265,7 +268,7 @@ sub print_man {
 END
   chdir("$MEME_LOGS");
   $bin = "$MEME_BIN";
-  @tmp = `$bin/$command.csh`;
+  @tmp = `$bin/$command`;
   print @tmp[3..$#tmp];
 }
 
