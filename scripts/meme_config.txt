@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.4  2005/10/02 05:40:10  nadya
+# add variable for meme-client executable
+#
 # Revision 1.3  2005/10/02 05:18:22  nadya
 # change $bin to $MEME_BIN.
 # add variables for meme/mas shell scripts and meme/mast executables.
@@ -37,6 +40,7 @@ MAST_SH=mast
 # true binary executables
 MEME_EXEC=meme.bin
 MAST_EXEC=mast.bin
+MEME_CLIENT_EXEC=meme-client.bin
 
 # server hostname
 HOST=@HOST_NAME@
