@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.6  2005/10/02 05:48:07  nadya
+# use variable to call meme-client
+#
 # Revision 1.5  2005/08/25 21:04:41  nadya
 # check for config file existance
 #
@@ -81,7 +84,7 @@ func_usage () {
 func_ping() {
     tmpfile=/tmp/start-meme.$$
     echo "ping" > $tmpfile
-    $bin/meme-client $MEME_PORT $HOST $tmpfile 1
+    $MEME_BIN/$MEME_CLIENT_EXEC $MEME_PORT $HOST $tmpfile 1
     ALIVE=$?
     if [ -f $tmpfile ] ; then
        rm -f $tmpfile
@@ -101,7 +104,7 @@ func_start () {
         touch $log
         echo "" >> $log
         date >> $log
-        nohup $bin/meme-server $MEME_PORT "$bin/meme.csh $mpiargs" "$qsub" >> $log 2>&1 &
+        nohup $MEME_BIN/meme-server $MEME_PORT "$MEME_BIN/$MEME_SH $mpiargs" "$qsub" >> $log 2>&1 &
         echo "Meme-server started"
       fi
 }

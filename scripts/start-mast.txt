@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.6  2005/10/02 05:48:07  nadya
+# use variable to call meme-client
+#
 # Revision 1.5  2005/08/25 21:04:41  nadya
 # check for config file existance
 #
@@ -39,7 +42,7 @@ func_log () {
 # Prints usage command
 func_usage () {
     func_log
-    echo "Uses mast-client to check if server is running."
+    echo "Uses meme-client to check if server is running."
     echo "If not, starts the mast-server and updates"
     echo "file $log"
 }
@@ -48,7 +51,7 @@ func_usage () {
 func_ping() {
     tmpfile=/tmp/start-mast.$$
     echo "ping" > $tmpfile
-    $bin/meme-client $MAST_PORT $HOST $tmpfile 1
+    $MEME_BIN/$MEME_CLIENT_EXEC $MAST_PORT $HOST $tmpfile 1
     ALIVE=$?
     if [ -f $tmpfile ] ; then
        rm -f $tmpfile
@@ -66,7 +69,7 @@ func_start () {
         touch $log
         echo "" >> $log
         date >> $log
-        nohup $bin/mast-server $MAST_PORT $bin/mast.csh >> $log 2>&1 &
+        nohup $MEME_BIN/mast-server $MAST_PORT $MEME_BIN/$MAST_SH >> $log 2>&1 &
         echo Mast-server started
       fi
 }
