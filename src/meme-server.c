@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.5  2005/10/02 00:18:25  nadya
+ * revert to mast from mast.csh
+ *
  * Revision 1.4  2005/09/13 21:11:36  nadya
  * rm exit line from mast/meme submit scripts
  *
@@ -425,7 +428,7 @@ void make_q_script(HEADER *a_header, char *meme_input, char *qfilename,
     resfilename);
   fprintf(qfile, "if ($status == 0) then\n");
   fprintf(qfile, "  set mast_out = $dir/mast.%ld.results\n", job);
-  fprintf(qfile, "  $bin/mast.csh %s %s -mf \'<motifs found in %s>\'\\\n",
+  fprintf(qfile, "  $bin/mast %s %s -mf \'<motifs found in %s>\'\\\n",
     resfilename, meme_input, a_header->remotename);
   fprintf(qfile, "    -df \'%s\' -stdout %s > $mast_out\n",
     a_header->remotename, text);
