@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/30 02:21:41  nadya
-# Initial revision
+# Revision 1.2  2005/10/02 05:01:49  nadya
+# remove ".csh" from the name. Use extension ".bin" to call a real executable
+#
+# Revision 1.1.1.1  2005/07/30 02:21:41  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 
@@ -103,7 +106,7 @@ while (1)
     set ncpus = 1
   endif
   # ping the server
-  $bin/meme-client $sockets[$cpunum] $cpus[$cpunum] $ping 1
+  $bin/meme-client.bin $sockets[$cpunum] $cpus[$cpunum] $ping 1
   set exe_status = $status			# save the status
   if ($1 == __PING__) goto cleanup		# exit if this was a ping
   if ($exe_status == 0) break;			# server is alive
@@ -131,7 +134,7 @@ mv -f $up $down					# clear semaphore
 #
 # execute the client
 #
-eval $bin/meme-client $sockets[$cpunum] $cpus[$cpunum] $args
+eval $bin/meme-client.bin $sockets[$cpunum] $cpus[$cpunum] $args
 set exe_status = $status			# save the status
 
 #
