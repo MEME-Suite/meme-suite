@@ -2,6 +2,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.6  2005/10/02 05:54:33  nadya
+# add sourcing meme_config.csh to set all the environment.
+# use variables when calling real binaries
+#
 # Revision 1.5  2005/09/16 22:24:10  nadya
 # put temp files in LOGS
 #
@@ -19,23 +23,29 @@
 #
 #
 
-set pgm = meme
+# set the environment 
+setenv CONF @MEMEDIR@/etc/meme_config.csh
+if ( -f $CONF) then
+    source $CONF
+else
+    echo "$CONF does not exist. Meme installation is incomplete"
+    exit 1
+endif
 
-# set the directories we need and get the machine/OS type
-setenv MEME_DIRECTORY @MEMEDIR@
-set bin = @MEMEDIR@/bin
-set LOGS = @MEMEDIR@/LOGS
+# set the mpi command
 set mpicmd = '@MPICMD@'
+
+# set the machine/OS type
 set machid = @MACH_ID@
 
 # handle interrupts
 set exe_status = 0
-set usage = $LOGS/$pgm.usage.$$.tmp
+set usage = $LOGS/meme.usage.$$.tmp
 onintr cleanup
 
 # get input arguments
 set memeargs = ""
-set exe = "$bin/$pgm"
+set exe = "$MEME_BIN/$MEME_EXEC"
 set exe_check = $exe
 set exe_args = ""
 set text = 0
@@ -44,12 +54,12 @@ while ("$1" != "")
     case -p:
       shift
       if ($machid == rs6000) then
-	set exe = "poe $bin/${pgm}_p"
-	set exe_check = "poe $bin/$pgm"
+	set exe = "poe $MEME_BIN/meme_p"
+	set exe_check = "poe $MEME_BIN/$MEME_EXEC"
         set exe_args = "-nodes $1 -tasks_per_node 8"
       else 
-        set exe = "$mpicmd $1 $bin/${pgm}_p"
-        set exe_check = "$mpicmd 1 $bin/${pgm}_p"
+        set exe = "$mpicmd $1 $MEME_BIN/meme_p"
+        set exe_check = "$mpicmd 1 $MEME_BIN/meme_p"
       endif
       set parallel = 1
       breaksw
@@ -99,11 +109,11 @@ if ($text) then
   $exe $memeargs $exe_args
   set exe_status = $status
 else
-  set text = $LOGS/$pgm.text.$$.tmp
+  set text = $LOGS/meme.text.$$.tmp
   $exe $memeargs $exe_args > $text
   set exe_status = $status
   if ($exe_status == 0) then
-    $bin/meme2html < $text
+    $MEME_BIN/meme2html < $text
     set exe_status = $status
   else
     echo "<HTML><BODY><PRE>"

@@ -2,6 +2,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.5  2005/10/02 05:54:33  nadya
+# add sourcing meme_config.csh to set all the environment.
+# use variables when calling real binaries
+#
 # Revision 1.4  2005/09/16 22:24:10  nadya
 # put temp files in LOGS
 #
@@ -16,21 +20,24 @@
 #
 #
 
-set pgm = mast
 set args = "$*"
 
-# set the directories we need
-setenv MEME_DIRECTORY @MEMEDIR@
-set bin = @MEMEDIR@/bin
-set LOGS = @MEMEDIR@/LOGS
+# set the environment 
+setenv CONF @MEMEDIR@/etc/meme_config.csh
+if ( -f $CONF) then
+    source $CONF
+else
+    echo "$CONF does not exist. Meme installation is incomplete" 
+    exit 1
+endif
 
 # check for no arguments
 if ($#argv < 1) then
   usage:
-  set tmp = $LOGS/$pgm.usage.$$.tmp
+  set tmp = $LOGS/mast.usage.$$.tmp
   cat << USAGE > $tmp
  USAGE:
-	$pgm <mfile> [optional arguments ...]
+	mast <mfile> [optional arguments ...]
 
 	<mfile>		file containing motifs to use; may be a MEME output
 			file or a file with the format given below 
@@ -40,7 +47,7 @@ if ($#argv < 1) then
 			Default: reads database specified inside <mfile>
 	[-c <count>]	only use the first <count> motifs
 	[-a <alphabet>]	<mfile> is assumed to contain motifs in the
-			format output by bin/make_logodds
+			format output by make_logodds
 			and <alphabet> is their alphabet; -d <database>
 			or -stdin must be specified when this option is used
 	[-stdout]	print output to standard output instead of file
@@ -49,7 +56,7 @@ if ($#argv < 1) then
 USAGE
 
   # run mast with no arguments to get its usage message
-  # mast.doc made ffrom running mast without args, and the section
+  # mast.doc made from running mast without args, and the section
   # made from mast-intro.html, mast-output.html and motif-format.html.  
   # Cut and paste here if any of those files changes.
   cat $MEME_DIRECTORY/etc/mast.doc >> $tmp
@@ -66,7 +73,7 @@ set mfile = $1
 shift
 
 # initialize optional arguments
-set mast2html = " $bin/mast2html "
+set mast2html = " $MEME_BIN/mast2html "
 set html = ".html"
 set mastargs = ""
 set mf = "$mfile"
@@ -283,8 +290,8 @@ endif
 
 # get the log-odds matrix file, training set name and alphabet
 if (!($?alphabet)) then
-  set logodds = $LOGS/$pgm.logodds.$$.tmp
-  set tmp = `$bin/make_logodds $mfile $logodds $count`
+  set logodds = $LOGS/mast.logodds.$$.tmp
+  set tmp = `$MEME_BIN/make_logodds $mfile $logodds $count`
   if ($status || $#tmp < 1) then
     # print the error message from make_logodds
     echo $tmp | awk '{ \
@@ -331,7 +338,7 @@ if (!($?stdout)) then
   endif
   set mfile_t = $mfile:t
   if ($mfile_t:e == "html") set mfile_t = $mfile_t:r
-  set output = ${R}$pgm.$mfile_t$ds$strs$cs$mevs$ms$ranks$evs$mt$bfs$mx$rs$ks$bs$ww$ps$ss$diags$sonlys$lumps$html
+  set output = ${R}mast.$mfile_t$ds$strs$cs$mevs$ms$ranks$evs$mt$bfs$mx$rs$ks$bs$ww$ps$ss$diags$sonlys$lumps$html
   echo "Writing to file $output"
 endif
 
@@ -364,21 +371,21 @@ if (!("$database" == "-stdin")) set database = "-database $database"
 set alphabet = "-alphabet $alphabet"
 
 # annotate the database using mast executable
-set exe = $bin/mast
+set exe = $MEME_BIN/$MAST_EXEC
 if ($?output) then
-  $exe "mast $args" $logodds $database $alphabet \
+  $exe "$MAST_EXEC $args" $logodds $database $alphabet \
     $mastargs "$diag" -mf "$mf" -df "$df" | \
     $mast2html >! $output
   set exe_status = $status
 else
-  $exe "mast $args" $logodds $database $alphabet \
+  $exe "$MAST_EXEC $args" $logodds $database $alphabet \
     $mastargs "$diag" -mf "$mf" -df "$df" | \
     $mast2html
   set exe_status = $status
 endif
 
 cleanup:
-if (-e $LOGS/$pgm.logodds.$$.tmp) rm -f $LOGS/$pgm.logodds.$$.tmp
+if (-e $LOGS/mast.logodds.$$.tmp) rm -f $LOGS/mast.logodds.$$.tmp
 if ($exe_status && $?output) then
   if (-e $output) rm -f $output	# remove output file 
 endif
