@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 17:16:24  nadya
- * Initial revision
+ * Revision 1.2  2005/10/02 00:20:33  nadya
+ * update command line with a proper path
+ *
+ * Revision 1.1.1.1  2005/07/29 17:16:24  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -36,7 +39,7 @@
 	  3) Bit score values  can be restored (with some loss of significance) 
 	       score_bit = (score/scale) + (w*offset)
 
-	See make_logodds.csh for format of logodds file.
+	See (install-path>/bin/make_logodds for format of logodds file.
 */
 /**********************************************************************/
 extern int read_log_odds(
