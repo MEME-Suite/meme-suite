@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.7  2005/10/04 23:18:40  nadya
+## # need etc/ always, contains init scripts.
+## #
 ## # Revision 1.6  2005/09/16 00:22:05  nadya
 ## # put bootstrap back to top dir
 ## #
@@ -28,7 +31,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 if WEBSITE
 SUBDIRS = src scripts tests etc website
 else
-SUBDIRS = src scripts tests 
+SUBDIRS = src scripts tests etc
 endif
 
 if SERVER
