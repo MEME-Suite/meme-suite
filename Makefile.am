@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.8  2005/10/04 23:44:24  nadya
+## # make LOGS/unconditionally. Always need it for temp files that gets
+## # created even for man pages.
+## #
 ## # Revision 1.7  2005/10/04 23:18:40  nadya
 ## # need etc/ always, contains init scripts.
 ## #
@@ -38,6 +42,10 @@ if SERVER
 install-data-hook:
 	mkdir -p $(MEME_DB)
 endif
+
+install-data-local:
+	mkdir -p $(prefix)/LOGS
+	chmod a+w $(prefix)/LOGS
 
 distdir = $(PACKAGE)_$(VERSION)
 

@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/10/04 23:44:26  nadya
+## # make LOGS/unconditionally. Always need it for temp files that gets
+## # created even for man pages.
+## #
 ## # Revision 1.4  2005/08/25 00:29:40  nadya
 ## # fix typo
 ## #
@@ -21,7 +25,4 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 if WEBSITE
 SUBDIRS = html cgi-bin images scripts examples
-install-data-hook:
-	mkdir -p $(prefix)/LOGS
-	chmod a+w $(prefix)/LOGS
 endif
