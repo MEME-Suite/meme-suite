@@ -2,8 +2,11 @@
 #
 ## $Id$
 ## $Log$
-## Revision 1.1  2005/07/28 23:55:47  nadya
-## Initial revision
+## Revision 1.2  2005/10/04 17:46:58  nadya
+## use full path for "rm". Some systems set rm alias that ask for confirmation.
+##
+## Revision 1.1.1.1  2005/07/28 23:55:47  nadya
+## Importing from meme-3.0.14, and adding configure/make
 ##
 #
 
@@ -216,6 +219,5 @@ $perl -ne 's/\r$//; print;' $mfile | awk -f $awk logodds=$logodds count=$count
 set sav_status = $status
 
 cleanup:
-rm -f make_logodds.*.$$.tmp
+/bin/rm -f make_logodds.*.$$.tmp
 exit $sav_status
-# $Header$ 
