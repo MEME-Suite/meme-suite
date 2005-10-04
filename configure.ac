@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.19  2005/10/04 23:47:50  nadya
+## # lower prerequisite autoconf verison to 2.53
+## #
 ## # Revision 1.18  2005/10/02 06:11:27  nadya
 ## # test for qstat, if not found disable parallel compilation
 ## # add switch for compiling in serial mode only
@@ -74,7 +77,7 @@
 ## #
 ##
 
-AC_PREREQ(2.57)
+AC_PREREQ(2.53)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_AUX_DIR(config)
