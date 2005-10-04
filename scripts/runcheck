@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.4  2005/10/04 00:02:04  nadya
+# change to "-f", the option "-e" does not run solaris
+#
 # Revision 1.3  2005/10/02 05:09:39  nadya
 # add extension ".bin" to executables names for meme and mast
 #
@@ -26,7 +29,7 @@ make_logodds=$top/scripts/make_logodds
 meme=$top/src/meme.bin
 mast=$top/src/mast.bin
 
-if [ ! -e $make_logodds ] ; then
+if [ ! -f $make_logodds ] ; then
     echo "$make_logodds does not exist"
     echo "Run 'make' before running 'make check'"
     exit 1
