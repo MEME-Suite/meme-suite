@@ -2,6 +2,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.9  2005/10/05 23:10:43  nadya
+# revert to previous version. For now the exit case is used for all the
+# unknown and untested mopicc and queing combinations.
+#
 # Revision 1.8  2005/10/05 08:43:57  wilfred
 # commented out the exit for meme server start up process if mpicc isn't found.
 # configure should indicate whether serial or parallel will be installed.
@@ -55,7 +59,7 @@ func_set_mpi () {
             ;;
         *)
             echo "Unknown type of MPI: $mpi"
-	    echo "Serial version will be installed"
+            exit 1
     esac
 }
 
