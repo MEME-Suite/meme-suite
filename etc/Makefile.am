@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.8  2005/10/05 05:54:36  nadya
+## # always put files in etc/. Needed for man-like output
+## #
 ## # Revision 1.7  2005/09/26 23:15:16  nadya
 ## # add startup scripts for linux and solaris.
 ## #
@@ -36,14 +39,11 @@ SEDSPEC = \
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
 STARTUP_IN = meme.linux.in meme.solaris.in
-WEBFILES = mast_db.list prior1.plib prior30.plib meme.doc mast.doc
-
-if WEBSITE
-etc_DATA = $(WEBFILES)
-endif
+ETCFILES = mast_db.list prior1.plib prior30.plib meme.doc mast.doc
 
 etcdir = $(prefix)/etc
 etc_SCRIPTS = meme.sh meme.csh
+etc_DATA = $(ETCFILES)
 
 startupdir = $(prefix)/etc/startup
 startup_SCRIPTS = meme.$(MACHID)
@@ -59,4 +59,4 @@ meme.$(MACHID): meme.$(MACHID).in
 
 CLEANFILES = meme.sh meme.csh meme.$(MACHID)
 
-EXTRA_DIST = $(SHELLFILES_IN) $(WEBFILES) $(STARTUP_IN)
+EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN)
