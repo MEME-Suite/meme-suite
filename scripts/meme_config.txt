@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.5  2005/10/05 23:13:14  nadya
+# move job.out file into LOGS/
+#
 # Revision 1.4  2005/10/02 05:40:10  nadya
 # add variable for meme-client executable
 #
@@ -61,7 +64,7 @@ qsystem=@Q_TYPE@
 
 # place for standard output and error from jobs.
 # Can set jobout to /dev/null, but this may not work on some PBS systems
-jobout="job.out"
+jobout="$LOGS/job.out"
 
 # MPI type. Possible values : mpich, mpich_mpd and lam.
 mpi=@MPI_TYPE@
