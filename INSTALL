@@ -5,12 +5,26 @@ In prior versions, installation was driven by the interactive
 install script.  Starting with version 3.5.0 it is done using 
 GNU autoconf and automake tools.
 
+======================================================================================
+Prerequisites: 
+======================================================================================
+
+1. A PERL5 installation http://www.perl.org, with CGI.pm if web site is to be installed.
+2. [optional] A linux cluster running the Rocks cluster platform (http://www.rocksclusters.org) 
+   which provides 3 and 4 below or equivalent cluster environment. 
+3. [optional] MPI implementation, LAM (http://www.lam-mpi.org) or MPICH (http://www-unix.mcs.anl.gov/mpi/mpich).
+4. [optional] Batch scheduler, SGE (http://gridengine.sunsource.net) or PBS (http://www.openpbs.org) 
+
+
+======================================================================================
 Table of Contents:
+======================================================================================
 A. Installing from a tarball
 B. Installing from a cvs repository 
 C. Customizing configuration
 D. Installation Examples
 E. Using meme/mast
+F. Know issues
 
 ======================================================================================
 A. Installing meme software from a tarball
@@ -245,3 +259,12 @@ To find out how to use meme or mast execute
 Both scripts print usage on stdout. 
 
 
+======================================================================================
+E. Known Issues
+======================================================================================
+
+Current version 3.5.0 is fully tested on the Rocks Linux (Redhat and Cent OS) platform.
+Some users have reported configure issues with Sun, SGI platforms.
+
+Some users have reported some confusion over the difference between bin/meme and bin/meme.csh 
+and the difference between etc/meme.csh and bin/meme.csh. 
