@@ -2,6 +2,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.8  2005/10/05 08:43:57  wilfred
+# commented out the exit for meme server start up process if mpicc isn't found.
+# configure should indicate whether serial or parallel will be installed.
+#
 # Revision 1.7  2005/10/05 06:18:35  nadya
 # use full path for "rm". Asssume everybody has /bin/rm.
 #
@@ -51,7 +55,7 @@ func_set_mpi () {
             ;;
         *)
             echo "Unknown type of MPI: $mpi"
-            exit 1
+	    echo "Serial version will be installed"
     esac
 }
 
