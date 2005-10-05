@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.13  2005/10/05 06:17:56  nadya
+## # rm .txt.csh: rule and anything related.
+## # It breaks making meme_config.csh on solaris if non-gnu make is used
+## #
 ## # Revision 1.12  2005/10/02 05:56:49  nadya
 ## # rm ".csh" extension from scripts. Add ".bin" to the executables names.
 ## # add creation of meme_config.csh to source the environment in csh scripts
@@ -88,7 +92,6 @@ etc_DATA = $(CONFIG)
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = convert2html.pl
 SCRIPTS_SERVER = \
-	$(CSH_FORMATTED) \
 	$(TXT_FORMATTED) \
 	$(REST) \
 	meme2html \
@@ -106,14 +109,6 @@ meme2html: meme2html.pl
 
 mast2html: mast2html.pl
 	$(SED) $(SEDSPEC) $? > $@
-
-
-CSHFILES = 
-CSH_FORMATTED = ${CSHFILES:.txt=.csh}
-SUFFIXES = .txt .csh
-.txt.csh:
-	$(SED) $(SEDSPEC) $< > $@
-
 
 TXTFILES = \
 	cat_max.txt \
@@ -188,7 +183,6 @@ meme_config.csh: meme_config.csh.txt
 	$(SED) $(SEDSPEC) $? > $@
 
 CLEANFILES = \
-	$(CSH_FORMATTED) \
 	$(TXT_FORMATTED) \
 	$(CONFIG) \
 	convert2html.pl \
@@ -196,7 +190,6 @@ CLEANFILES = \
 	mast2html 
 
 EXTRA_DIST = \
-	$(CSHFILES)  \
 	$(TXTFILES) \
 	$(REST) \
 	$(TESTS) \
