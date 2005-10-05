@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/29 00:01:33  nadya
-# Initial revision
+# Revision 1.2  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
+# Revision 1.1.1.1  2005/07/29 00:01:33  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 
@@ -282,8 +285,8 @@ plotgen -f -nocat -color \
   $ps
 
 if (!($?s)) then
-  rm $pgm.$ts$name.tex
+  /bin/rm $pgm.$ts$name.tex
 endif
 
 cleanup:
-rm $pgm.$$.*.tmp
+/bin/rm $pgm.$$.*.tmp

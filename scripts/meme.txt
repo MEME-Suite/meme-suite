@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.7  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
 # Revision 1.6  2005/10/02 05:54:33  nadya
 # add sourcing meme_config.csh to set all the environment.
 # use variables when calling real binaries
@@ -124,8 +127,8 @@ else
 endif
 
 cleanup:
-if (-e $usage) rm -f $usage
-if (-e $text) rm -f $text
+if (-e $usage) /bin/rm -f $usage
+if (-e $text) /bin/rm -f $text
 exit $exe_status
 
 # Describe MEME and its output format:

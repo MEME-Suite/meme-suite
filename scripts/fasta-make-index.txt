@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/28 23:53:45  nadya
-# Initial revision
+# Revision 1.2  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
+# Revision 1.1.1.1  2005/07/28 23:53:45  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 
@@ -112,6 +115,6 @@ while (<FILE>) {
 #&cleanup($status);
  
 sub cleanup {
-  system "rm $pgm.$$.*.tmp";
+  system "/bin/rm $pgm.$$.*.tmp";
   if ($_[0] eq "INT") { exit(1); } else { exit($_[0]); }
 }

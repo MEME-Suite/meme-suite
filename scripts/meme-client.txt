@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.4  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
 # Revision 1.3  2005/10/02 05:41:17  nadya
 # add sourcing file to set all the environment
 # use variables when calling real binaries.
@@ -149,5 +152,5 @@ set exe_status = $status			# save the status
 # cleanup temporary files
 #
 cleanup:
-if (-e $ping) rm -f $ping			# delete the ping file
+if (-e $ping) /bin/rm -f $ping			# delete the ping file
 exit $exe_status

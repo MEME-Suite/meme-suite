@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.6  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
 # Revision 1.5  2005/10/02 05:13:54  nadya
 # set a variable for sourcing meme.sh
 # add sourcing of meme_config to set additional environment
@@ -208,9 +211,9 @@ func_set () {
 
 # removes temp output files
 func_clean () {
-    rm -rf $dir/*.sed $dirout/*.sed $dirout/logodds.*
+    /bin/rm -rf $dir/*.sed $dirout/*.sed $dirout/logodds.*
     if [ ! $err ] ; then
-        rm -rf $dirout
+        /bin/rm -rf $dirout
     fi
 }
 

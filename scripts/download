@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/29 00:00:02  nadya
-# Initial revision
+# Revision 1.2  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
+# Revision 1.1.1.1  2005/07/29 00:00:02  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 # 02-10-01 tlb; add -f switch
@@ -144,7 +147,7 @@ endif
 #
 # save remote file size and date
 #
-set x = (`cat $ls`); rm -f $ls
+set x = (`cat $ls`); /bin/rm -f $ls
 set rsize = $x[1]
 set rdate = ($x[2] $x[3] $x[4])
 
@@ -287,10 +290,10 @@ ls -l $newname
 echo SUCCEEDED: Download of $site/$dir/$file succeeded.
 
 cleanup:
-if (-e $local) rm -f $local
-if (-e $ftp) rm -f $ftp
-if (-e $ls) rm -f $ls
-if (-e $tmp) rm -f $tmp
+if (-e $local) /bin/rm -f $local
+if (-e $ftp) /bin/rm -f $ftp
+if (-e $ls) /bin/rm -f $ls
+if (-e $tmp) /bin/rm -f $tmp
 
 echo download exit_status = $exit_status
 exit $exit_status

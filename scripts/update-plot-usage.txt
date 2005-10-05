@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/30 01:20:36  nadya
-# Initial revision
+# Revision 1.2  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
+# Revision 1.1.1.1  2005/07/30 01:20:36  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 # AUTHOR: Timothy L. Bailey
@@ -119,7 +122,7 @@ sub make_plots {
   $status = system("scp $log $tmpfile");
   #$status = 1;
   unless ($status) {				# copy succeded
-    system("ssh $host \"rm -f $file\""); 	# remove log file
+    system("ssh $host \"/bin/rm -f $file\""); 	# remove log file
     if (-e $log_saved) {			# append to saved file
       system("cat $tmpfile >> $log_saved"); unlink($tmpfile);
     } else {
@@ -248,7 +251,7 @@ EOF
 sub cleanup {
   local($status, $msg) = @_;
   
-  #$status = system("rm plot-usage.*.ps");
+  #$status = system("/bin/rm plot-usage.*.ps");
   if ($status && "$msg") {print STDERR "$msg: $status\n";}
   exit($status);
 }

@@ -2,8 +2,11 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/30 01:19:47  nadya
-# Initial revision
+# Revision 1.2  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
+# Revision 1.1.1.1  2005/07/30 01:19:47  nadya
+# Importing from meme-3.0.14, and adding configure/make
 #
 #
 
@@ -151,7 +154,7 @@ if (!(-e $motif_file)) set motif_file = datasets/$motif_file
 # check that motif/tag file exists
 if (!(-e $motif_file)) then
   echo File containing motifs \"$motif_file\" not found!
-  rm $pgm.*.$$.tmp
+  /bin/rm $pgm.*.$$.tmp
   exit 1
 endif
 
@@ -205,5 +208,5 @@ plotgen $labels $ps -point 20\
 # -misc "set grid" 
 
 cleanup:
-rm $pgm.*.$$.tmp
+/bin/rm $pgm.*.$$.tmp
 

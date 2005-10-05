@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.7  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
 # Revision 1.6  2005/10/02 05:48:07  nadya
 # use variable to call meme-client
 #
@@ -54,7 +57,7 @@ func_ping() {
     $MEME_BIN/$MEME_CLIENT_EXEC $MAST_PORT $HOST $tmpfile 1
     ALIVE=$?
     if [ -f $tmpfile ] ; then
-       rm -f $tmpfile
+       /bin/rm -f $tmpfile
     fi
 }
 

@@ -2,8 +2,11 @@
 #
 ## $Id$
 ## $Log$
-## Revision 1.1  2005/07/29 00:00:42  nadya
-## Initial revision
+## Revision 1.2  2005/10/05 06:18:35  nadya
+## use full path for "rm". Asssume everybody has /bin/rm.
+##
+## Revision 1.1.1.1  2005/07/29 00:00:42  nadya
+## Importing from meme-3.0.14, and adding configure/make
 ##
 #
 
@@ -176,7 +179,7 @@ if ($?out) then
     if (!($ans == "y" || $ans == "Y")) then
       exit
     endif
-    rm $out
+    /bin/rm $out
   endif
   echo Output will be to $otype file $out | perl -n -e 'print stderr $_'
   if ("$otype" == "ps") then
@@ -203,7 +206,7 @@ if ($?latex) then
     echo "File $latex already exists.  Overwrite? (n)" | perl -n -e 'print stderr $_'
     set ans = $<
     if ($ans == "y" || $ans == "Y") then
-      rm $latex
+      /bin/rm $latex
     else
       set latex = /dev/null
     endif
@@ -307,4 +310,4 @@ endif
 gnuplot $gnuplot
 
 cleanup:
-rm $pgm.*.$$.tmp
+/bin/rm $pgm.*.$$.tmp

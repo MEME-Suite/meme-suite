@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.6  2005/10/05 06:18:35  nadya
+# use full path for "rm". Asssume everybody has /bin/rm.
+#
 # Revision 1.5  2005/10/02 05:54:33  nadya
 # add sourcing meme_config.csh to set all the environment.
 # use variables when calling real binaries
@@ -61,7 +64,7 @@ USAGE
   # Cut and paste here if any of those files changes.
   cat $MEME_DIRECTORY/etc/mast.doc >> $tmp
   more $tmp
-  rm -f $tmp
+  /bin/rm -f $tmp
   exit 1
 endif
 
@@ -385,9 +388,9 @@ else
 endif
 
 cleanup:
-if (-e $LOGS/mast.logodds.$$.tmp) rm -f $LOGS/mast.logodds.$$.tmp
+if (-e $LOGS/mast.logodds.$$.tmp) /bin/rm -f $LOGS/mast.logodds.$$.tmp
 if ($exe_status && $?output) then
-  if (-e $output) rm -f $output	# remove output file 
+  if (-e $output) /bin/rm -f $output	# remove output file 
 endif
 exit $exe_status 
 
