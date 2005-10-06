@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.9  2005/10/06 20:06:00  nadya
+## # add definitions for configure macros that are missing from autoconf v < 2.54
+## # will need to run bootstrap on install hostbefore running configure.
+## #
 ## # Revision 1.8  2005/10/04 23:44:24  nadya
 ## # make LOGS/unconditionally. Always need it for temp files that gets
 ## # created even for man pages.
@@ -49,7 +53,7 @@ install-data-local:
 
 distdir = $(PACKAGE)_$(VERSION)
 
-EXTRA_DIST = bootstrap
+EXTRA_DIST = bootstrap m4
 
 distclean-local: clean-local
 clean-local: clean-ac
