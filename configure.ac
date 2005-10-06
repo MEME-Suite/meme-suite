@@ -3,6 +3,11 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.20  2005/10/06 22:04:50  nadya
+## # add -O flags when compiling on sun
+## # add -lm when linking on sun
+## # upgrade distro version
+## #
 ## # Revision 1.19  2005/10/04 23:47:50  nadya
 ## # lower prerequisite autoconf verison to 2.53
 ## #
@@ -81,7 +86,7 @@ AC_PREREQ(2.53)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(meme, 3.5.0)
+AM_INIT_AUTOMAKE(meme, 3.5.1)
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
@@ -156,7 +161,6 @@ case $host in
       if /usr/sbin/lsattr -EHl proc0 | grep POWER >/dev/null 2>&1; then
           MACHID=rs6000
       fi
-
       ;;
    *cray*)
       ac_mpicc_flags="-O3 -h msglevel_3"
@@ -175,12 +179,12 @@ case $host in
       ;;
    *solaris*|*sunos*)
       if test "${CC}" != "gcc"; then
-          ac_cc_opt="-Xa"
+          ac_cc_opt="-O -Xa"
       fi
       AC_DEFINE(SunOS, [], [Using SunOS])
       AC_CHECK_LIB([nsl], [gethostbyname], [], [AC_MSG_ERROR([Nsl library not found])])
       AC_CHECK_LIB([socket], [socket], [], [AC_MSG_ERROR([Socket library not found])])
-      LIBS="-lsocket -lnsl"
+      LIBS="-lsocket -lnsl -lm"
       MACHID="solaris"
       ;;
 esac
