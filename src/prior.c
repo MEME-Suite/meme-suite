@@ -2,8 +2,12 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 17:24:18  nadya
- * Initial revision
+ * Revision 1.2  2005/10/06 22:51:02  nadya
+ * SUN compiler can't reduce expression inside define.
+ * redefine array size to be an int from start.
+ *
+ * Revision 1.1.1.1  2005/07/29 17:24:18  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -261,10 +265,21 @@ Real	logpajgy(
 
 #define MAXX1 100
 #define DELTA1 .001
-static double lgam_array1[(int) (MAXX1/DELTA1) + 2];
 #define MAXX2 100000
 #define DELTA2 1.0
-static double lgam_array2[(int) (MAXX2/DELTA2) + 2];
+
+#ifdef SunOS
+/* some SUN compilers can't reduce expression, hence this modification.
+   Change if MAXX/DELTA constants change */
+   #define SIZE1 100000
+   #define SIZE2 100000
+#else
+   #define SIZE1 (int)(MAXX1/DELTA1)
+   #define SIZE2 (int)(MAXX2/DELTA2)
+#endif
+
+static double lgam_array1[SIZE1 + 2];
+static double lgam_array2[SIZE2 + 2];
 static double lgam(double x);
 
 RealPrec	logpygaj(
