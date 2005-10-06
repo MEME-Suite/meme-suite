@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 18:41:32  nadya
- * Initial revision
+ * Revision 1.2  2005/10/06 22:52:19  nadya
+ * redefine cast because some SUN compilers cant reduce expression inside define
+ *
+ * Revision 1.1.1.1  2005/07/29 18:41:32  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -22,7 +25,7 @@
 /* table of log(x) for 0 < x <= 2 */
 
 #define log_precision 1.0e5
-EXTERN double log_table[(int)(2*log_precision+2)];	/* leave room for n+1 */
+EXTERN double log_table[2*(int)log_precision+2];	/* leave room for n+1 */
 
 /* log lookup function; use linear interpolation */
 #define LOGL_Y(x) 	((x) * log_precision)
@@ -33,7 +36,7 @@ EXTERN double log_table[(int)(2*log_precision+2)];	/* leave room for n+1 */
 				(LOGL_HI(x) - LOGL_LOW(x)))
 
 #define exp_precision 1.0e3
-EXTERN double exp_table[(int)(BITS*exp_precision+2)];	/* leave room for n+1 */
+EXTERN double exp_table[(int)BITS*(int)exp_precision+2];	/* leave room for n+1 */
 
 /* exp lookup function; use linear interpolation */
 #define EXPL_Y(x) 	(-(x) * exp_precision)
