@@ -3,6 +3,10 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.21  2005/10/07 19:23:27  nadya
+## # check uid of the user who runs configure.
+## # set MEME_USER to uid if --with-user is not provided.
+## #
 ## # Revision 1.20  2005/10/06 22:04:50  nadya
 ## # add -O flags when compiling on sun
 ## # add -lm when linking on sun
@@ -143,6 +147,9 @@ else
   ac_cc_warn=""
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 fi
+
+# who is installing 
+USER=`whoami`
 
 # Check for platform-specific settings
 case $host in
@@ -307,14 +314,14 @@ AC_ARG_WITH(
 # set meme user 
 AC_ARG_WITH(
     user,
-    [  --with-user=USER        Set user for starting the servers. Default meme.],
+    [  --with-user=USER        Set user for starting the servers. Default `whoami`.],
     [MEME_USER=$withval],
-    [MEME_USER="meme"])
+    [MEME_USER="$USER"])
 
 # set contact for website
 AC_ARG_WITH(
     contact,
-    [  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`.],
+    [  --with-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.],
     [CONTACT=$withval],
     [CONTACT="$MEME_USER@$HOSTNAME"])
 
@@ -423,6 +430,7 @@ echo \
         ========================
 
   Install path:               ${prefix}
+  Install UID:                ${MEME_USER}
   Version:                    ${VERSION}
   C compiler:                 ${CC}
   C compiler flags:           ${CFLAGS} 
