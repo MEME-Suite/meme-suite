@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.8  2005/10/07 05:33:55  nadya
+# keep uniform name MEME_LOGS throughout scripts.
+#
 # Revision 1.7  2005/10/05 06:18:35  nadya
 # use full path for "rm". Asssume everybody has /bin/rm.
 #
@@ -39,7 +42,7 @@ fi
 
 # Set logfile
 func_log () {
-    log=$LOGS/mast.startup.log
+    log=$MEME_LOGS/mast.startup.log
 }
 
 # Prints usage command

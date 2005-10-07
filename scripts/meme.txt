@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.8  2005/10/07 05:33:55  nadya
+# keep uniform name MEME_LOGS throughout scripts.
+#
 # Revision 1.7  2005/10/05 06:18:35  nadya
 # use full path for "rm". Asssume everybody has /bin/rm.
 #
@@ -43,7 +46,7 @@ set machid = @MACH_ID@
 
 # handle interrupts
 set exe_status = 0
-set usage = $LOGS/meme.usage.$$.tmp
+set usage = $MEME_LOGS/meme.usage.$$.tmp
 onintr cleanup
 
 # get input arguments
@@ -112,7 +115,7 @@ if ($text) then
   $exe $memeargs $exe_args
   set exe_status = $status
 else
-  set text = $LOGS/meme.text.$$.tmp
+  set text = $MEME_LOGS/meme.text.$$.tmp
   $exe $memeargs $exe_args > $text
   set exe_status = $status
   if ($exe_status == 0) then

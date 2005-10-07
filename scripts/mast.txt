@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.7  2005/10/07 05:33:55  nadya
+# keep uniform name MEME_LOGS throughout scripts.
+#
 # Revision 1.6  2005/10/05 06:18:35  nadya
 # use full path for "rm". Asssume everybody has /bin/rm.
 #
@@ -37,7 +40,7 @@ endif
 # check for no arguments
 if ($#argv < 1) then
   usage:
-  set tmp = $LOGS/mast.usage.$$.tmp
+  set tmp = $MEME_LOGS/mast.usage.$$.tmp
   cat << USAGE > $tmp
  USAGE:
 	mast <mfile> [optional arguments ...]
@@ -293,7 +296,7 @@ endif
 
 # get the log-odds matrix file, training set name and alphabet
 if (!($?alphabet)) then
-  set logodds = $LOGS/mast.logodds.$$.tmp
+  set logodds = $MEME_LOGS/mast.logodds.$$.tmp
   set tmp = `$MEME_BIN/make_logodds $mfile $logodds $count`
   if ($status || $#tmp < 1) then
     # print the error message from make_logodds
@@ -388,7 +391,7 @@ else
 endif
 
 cleanup:
-if (-e $LOGS/mast.logodds.$$.tmp) /bin/rm -f $LOGS/mast.logodds.$$.tmp
+if (-e $MEME_LOGS/mast.logodds.$$.tmp) /bin/rm -f $MEME_LOGS/mast.logodds.$$.tmp
 if ($exe_status && $?output) then
   if (-e $output) /bin/rm -f $output	# remove output file 
 endif

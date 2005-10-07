@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.10  2005/10/07 05:33:55  nadya
+# keep uniform name MEME_LOGS throughout scripts.
+#
 # Revision 1.9  2005/10/05 23:10:43  nadya
 # revert to previous version. For now the exit case is used for all the
 # unknown and untested mopicc and queing combinations.
@@ -80,7 +83,7 @@ func_set_queue () {
 
 # Set logfile
 func_log () {
-    log=$LOGS/meme.startup.log
+    log=$MEME_LOGS/meme.startup.log
 }
 
 # Print usage info

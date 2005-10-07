@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.6  2005/10/07 05:33:55  nadya
+# keep uniform name MEME_LOGS throughout scripts.
+#
 # Revision 1.5  2005/10/05 23:13:14  nadya
 # move job.out file into LOGS/
 #
@@ -29,7 +32,14 @@ MEME_BIN=$MEME_DIRECTORY/bin
 
 # directory where log files for meme/mast servers and the output 
 # of the meme/mat programs are kept. 
-LOGS=$MEME_DIRECTORY/LOGS
+MEME_LOGS=$MEME_DIRECTORY/LOGS
+
+# UID to start servers
+MEME_USER=@MEMEUSER@
+
+# server scripts
+MEME_SERVER=$MEME_BIN/start-meme
+MAST_SERVER=$MEME_BIN/start-mast
 
 # port for meme and mast servers and clients
 MEME_PORT=@MEMEPORT@
@@ -64,7 +74,7 @@ qsystem=@Q_TYPE@
 
 # place for standard output and error from jobs.
 # Can set jobout to /dev/null, but this may not work on some PBS systems
-jobout="$LOGS/job.out"
+jobout="$MEME_LOGS/job.out"
 
 # MPI type. Possible values : mpich, mpich_mpd and lam.
 mpi=@MPI_TYPE@
