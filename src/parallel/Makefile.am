@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.4  2005/10/07 02:48:45  nadya
+## # create a rule for making an *.o file with mpicc
+## # use $< in place of $? to compile on SUN
+## #
 ## # Revision 1.3  2005/10/07 02:43:14  nadya
 ## # *** empty log message ***
 ## #
@@ -58,6 +62,7 @@ meme_p_SOURCES = \
         ../subseq7.c \
         ../tcm.c 
 
+# need this rule for making object files with mpicc
 COMPILE_RULE = $(COMPILE) -c `test -f $? || echo '$(srcdir)/'`$?
 
 background.o: ../background.c 
