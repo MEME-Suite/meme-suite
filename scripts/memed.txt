@@ -6,6 +6,10 @@
 # $Id$
 #
 # $Log$
+# Revision 1.5  2005/10/07 05:43:43  nadya
+# add check for existance of LOGS/ for writing tmp files
+# add output when no running servers found
+#
 # Revision 1.4  2005/10/07 05:33:14  nadya
 # move user and servers variables to meme_config
 # source meme-config instead of meme.sh
@@ -38,6 +42,11 @@ fi
 
 if [ ! -x $MAST_SERVER ]; then
     echo  "$MAST_SERVER is not an executable. Skipping startup"
+    exit 1
+fi
+
+if [ ! -d $MEME_LOGS ]; then
+    echo  "$MEME_LOGS does not exist. Meme installation is incomplete"
     exit 1
 fi
 
@@ -124,6 +133,12 @@ case "$1" in
     status)
         status
         RETVAL=$?
+        if [ $MEME_RETVAL -eq "1" ] ; then
+            echo "No running meme server found" 
+        fi
+        if [ $MAST_RETVAL -eq "1" ] ; then
+            echo "No running mast server found" 
+        fi
         ;;
 
     restart)
