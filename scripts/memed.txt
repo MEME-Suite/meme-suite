@@ -6,6 +6,10 @@
 # $Id$
 #
 # $Log$
+# Revision 1.4  2005/10/07 05:33:14  nadya
+# move user and servers variables to meme_config
+# source meme-config instead of meme.sh
+#
 # Revision 1.3  2005/09/21 23:00:02  nadya
 # add check for uid on start/stop. Allow only meme user to start
 # and meme/root to stop.
@@ -18,29 +22,25 @@
 #
 #
 
-MEME_DIR=@MEMEDIR@
-MEME_BIN=$MEME_DIR/bin
-MEME_USER=@MEMEUSER@
-MEME=$MEME_BIN/start-meme
-MAST=$MEME_BIN/start-mast
-USER=`id -un`
+CONF=@MEMEDIR@/etc/meme_config
 
-if [ -f $MEME_DIR/etc/meme.sh ] ; then
-    . $MEME_DIR/etc/meme.sh
+if [ -f $CONF ] ; then
+    . $CONF
 else
-    echo "$MEME_DIR/etc/meme.sh does not exist. Meme installation is incomplete"
+    echo "$CONF does not exist. Meme installation is incomplete"
     exit 1
 fi
 
-if [ ! -x $MEME ]; then
-    echo  "$MEME is not an executable. Skipping startup"
+if [ ! -x $MEME_SERVER ]; then
+    echo  "$MEME_SERVER is not an executable. Skipping startup"
     exit 1
 fi
 
-if [ ! -x $MAST ]; then
-    echo  "$MAST is not an executable. Skipping startup"
+if [ ! -x $MAST_SERVER ]; then
+    echo  "$MAST_SERVER is not an executable. Skipping startup"
     exit 1
 fi
+
 
 pids () {
     meme_pid=`/bin/ps auwx | grep meme-server | grep -v grep | awk '{print $2}'`
@@ -48,6 +48,7 @@ pids () {
 }
 
 checkUserStart () {
+    USER=`id -un`
     if [ $USER != $MEME_USER ] ; then
         echo "Mast and meme servers need to be started by user $MEME_USER."
         exit 1
@@ -55,6 +56,7 @@ checkUserStart () {
 }
 
 checkUserStop () {
+    USER=`id -un`
     if [ $USER != $MEME_USER -a $USER != root ] ; then
         echo "Mast and meme servers need to be stopped by users $MEME_USER or root."
         exit 1
@@ -85,12 +87,12 @@ case "$1" in
         checkUserStart
         if [ $MEME_RETVAL -eq "1" ] ; then
             echo "Starting meme server" 
-            $MEME > /dev/null 2>&1
+            $MEME_SERVER > /dev/null 2>&1
             MEME_RETVAL=$?
         fi
         if [ $MAST_RETVAL -eq "1" ] ; then
             echo "Starting mast server" 
-            $MAST > /dev/null 2>&1
+            $MAST_SERVER > /dev/null 2>&1
             MAST_RETVAL=$?
         fi
         RETVAL=$[$MEME_RETVAL + $MAST_RETVAL]
