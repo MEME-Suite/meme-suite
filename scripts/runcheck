@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.6  2005/10/07 02:54:28  nadya
+# clean debugging output, fix typo
+#
 # Revision 1.5  2005/10/04 20:03:23  nadya
 # changes to accommodate sh on solaris:
 # substitute array with awk parsing and  initialize err.
@@ -16,7 +19,7 @@
 # add extension ".bin" to executables names for meme and mast
 #
 # Revision 1.2  2005/09/01 00:42:05  nadya
-# call executables form $topdir befiore they are installed
+# call executables from $topdir befiore they are installed
 # update sed regexpr
 #
 # Revision 1.1  2005/08/31 04:51:55  nadya
@@ -68,9 +71,6 @@ func_run_mast () {
         memefile=meme.$dset.$mod$suffix
         mastfile=mast.$dset.$mod$suffix
         logodds=$dirout/logodds.$$
-        info1=(`perl $make_logodds $dir/$memefile $logodds`)
-        alphabet1=${info1[0]}
-        database1=$dir/`basename ${info1[1]}`
 
         info=`perl $make_logodds $dir/$memefile $logodds`
         alphabet=`echo $info | awk '{print $1}'`
