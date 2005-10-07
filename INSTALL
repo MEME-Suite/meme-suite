@@ -6,17 +6,6 @@ install script.  Starting with version 3.5.0 it is done using
 GNU autoconf and automake tools.
 
 ======================================================================================
-Prerequisites: 
-======================================================================================
-
-1. A PERL5 installation http://www.perl.org, with CGI.pm if web site is to be installed.
-2. [optional] A linux cluster running the Rocks cluster platform (http://www.rocksclusters.org) 
-   which provides 3 and 4 below or equivalent cluster environment. 
-3. [optional] MPI implementation, LAM (http://www.lam-mpi.org) or MPICH (http://www-unix.mcs.anl.gov/mpi/mpich).
-4. [optional] Batch scheduler, SGE (http://gridengine.sunsource.net) or PBS (http://www.openpbs.org) 
-
-
-======================================================================================
 Table of Contents:
 ======================================================================================
 A. Installing from a tarball
@@ -24,7 +13,6 @@ B. Installing from a cvs repository
 C. Customizing configuration
 D. Installation Examples
 E. Using meme/mast
-F. Know issues
 
 ======================================================================================
 A. Installing meme software from a tarball
@@ -41,12 +29,23 @@ via cvs access please see section "Installing from a cvs repository"
    $ cd meme_VERSION 
 
 1. Configure 
+
+   This distribution was build using GNU autotools autoconf-2.59 and automake-1.9.2,
+   and it contains some files relative to these versions. If your system has a 
+   different verison of either tool, you will need to recreate some of these files.
+   Run provided script:
+   $ ./bootstrap
+
    Run configure with specific parameters, see section "Customizing configuration" below
+   for the list of parameters and the default settings. 
    $ ./configure [parameters here]
 
    In general, defaults are sufficient except providing installation directory.
-   To install server, client and web site:
+   To install server and client:
    $ ./configure --prefix=install.path.here 
+
+   To install everything (server, client and web) :
+   $ ./configure --prefix=install.path.here --enable-web 
 
    To install only client:
    $ ./configure --prefix=install.path.here --disable-server
@@ -59,18 +58,20 @@ via cvs access please see section "Installing from a cvs repository"
    $ make
 
    If there are no errors make a test (tests meme and mast output against known output)
-   $ make check
+   $ make test
 
-   To install the software in the directory specified by "prefix" do:
+   To install the software in the directory specified by "$prefix" do:
    $ make install
 
 3. Starting servers
-   <install-path>/bin/memed start
-   To check server status 
-   <install-path>/bin/memed status
+   $ <install-path>/bin/memed start
 
-   The servers should be started as user meme (or another deesignated user chosen during
-   configure step). The startup will fail if servers started by the superuser. 
+   To check server status 
+   $ <install-path>/bin/memed status
+
+   The servers should be started as user meme (or another designated user chosen during
+   configure step). The startup will fail if servers started by the superuser.
+   If not user name were provided during configuration step, the default will be the user
 
    In order to start serverrs automatically upon reboot, startup scripts are created
    during "make install" in install.path.here/etc/startup/. Currently, there are following
@@ -82,46 +83,49 @@ via cvs access please see section "Installing from a cvs repository"
        meme.solaris    Solaris
 
    All commands below are executed by a superuser. 
+
    For linux: 
-   (1) Copy  meme.linux into /etc/init.d/meme
+   (1) Copy  meme.linux into /etc/init.d/meme:
+       # cp <install-path>/etc/meme.linux /etc/init.d/meme
    (2) Add new services for management: 
-         chkconfig --add meme
+       # chkconfig --add meme
 
    For Solaris: 
    (1) Copy  meme.solaris into /etc/init.d/meme
-   (2) Add new services for management, for exxample:
-         ln -s /etc/init.d/meme /etc/rc2.d/K57meme
-         ln -s /etc/init.d/meme /etc/rc3.d/S99meme
+       # cp <install-path>/etc/meme.solaris /etc/init.d/meme
+   (2) Add new services for management, for example:
+       # ln -s /etc/init.d/meme /etc/rc2.d/K57meme
+       # ln -s /etc/init.d/meme /etc/rc3.d/S99meme
 
-4. Installaing the mast database.
-To download the databases go to the directory that was specified with
-the --with-db=DBDIR argument during configure step (1).  If none was
-given, then the defualt path to the database will be $prefix/db. This 
-directory is created during "make install".
+4. Installaing mast databases.
+   To download the databases go to the directory that was specified with
+   the --with-db=DBDIR argument during configure step (1).  If none was
+   given, then the defualt path to the database will be $prefix/db. This 
+   directory is created during "make install".
 
-Set the environment to get path to newly installed meme/mast executables:
-    source $prefix/etc/meme.csh     # for csh, tcsh
-or
-    . $prefix/etc/meme.sh           # for bash, sh
+   Set the environment to get path to newly installed meme/mast executables:
+       $ source $prefix/etc/meme.csh     # for csh, tcsh
+   or
+       $ . $prefix/etc/meme.sh           # for bash, sh
 
-Execute command to download the databases:
-update_mast_databases yourmail@site `pwd` < $prefix/etc/mast_db.list
+   Execute command to download the databases:
+       $ update_mast_databases yourmail@site `pwd` < $prefix/etc/mast_db.list
 
-The resulting files in the databases directory will be around 26Gb.
-It can take time to download all the databases, and the connections to some 
-sites from which files are downloaded may be not alwyas available.  The result 
-of the download will be emailed, and if there are errors, the command will need 
-to be repeated. 
+   The resulting files in the databases directory will use around 26Gb.
+   It can take time to download all the databases, and the connections to some 
+   sites from which files are downloaded may be not alwyas available.  The result 
+   of the download will be emailed, and if there are errors, the command will need 
+   to be repeated. 
 
 5. Configuring apache web access
-This part requires  root access to create a symbolic link from the document root
-directory to the web directory in meme installation. For example, if meme software
-is installed in /home/meme, and the HTTP DocumentRoot is /var/www/html, then create 
-a link:
-    ln -s /var/www/html/meme <install.path.here>/web
+   This part requires  root access to create a symbolic link from the document root
+   directory to the web directory in meme installation. For example, if meme software
+   is installed in /home/meme, and the HTTP DocumentRoot is /var/www/html, then create 
+   a link:
+       ln -s /var/www/html/meme <install.path.here>/web
 
-The URL for web access is typically http://<hostname>/meme/. Virtual hosts may be 
-configured accordingly.
+   The URL for web access is typically http://<hostname>/meme/. Virtual hosts may be 
+   configured accordingly.
 
 ======================================================================================
 B. Installing from a cvs repository 
@@ -137,7 +141,7 @@ To start working with the distribution on needs to create a "configure" script:
     cd nbcr/apps/meme-rocks
     ./bootstrap
 
-At this point, one can proceed with the installation as outlined in section A step 1.
+At this point, proceed with the installation as outlined in section A step 1.
 
 ======================================================================================
 C. Customizing configuration
@@ -160,6 +164,8 @@ Optional Features:
   --enable-debug          Produce an executable with debugging symbols. Default none
   --enable-opt            Produce an executable with optimization. Default
   --enable-serial         Produce only serial executables. Default parallel and serial.
+                          Parallel will be disabled if no mpicc is ofund or if no batch
+                          scheduler is found.
   --enable-server         Produce server executables. Default is enabled
   --enable-client         Produce client executables. Default is enabled
   --enable-web            Build website applications. Default is disabled
@@ -168,7 +174,8 @@ Optional localization features:
   --with-queue=QUEUE      QUEUE type (sge or pbs). Defaults to the type of found qstat.
   --with-mpidir=MPIDIR    Set MPI installation path.
   --with-url=URL          Set url for the website. Default http://`hostname`/meme.
-  --with-contact=EMAIL    Set email of website administrator. Default meme@`hostname`.
+  --with-user=USER        Set user for starting the servers. Default `whoami`.
+  --with-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.
   --with-webdir=DIR       Set path to website part. Default $prefix/web.
   --with-db=DBDIR         Set path to databases. Default $prefix/db.
   --with-meme-port=PORT   Set port to use for meme. Default 3012.
@@ -178,36 +185,30 @@ Optional localization features:
   --with-qname=NAME       Set queue name (needed only for PBS scheduler). Default is empty string.
 
 
-The MEME system has been tested with the following UNIX operating systems.
-    Linux Red Hat
-System requirements:
-    Memory     10 Mb
-    Disk      100 Mb
-    Database  ~26 Gb  (if installing server will need databases)
-
-
 ======================================================================================
 D. Installation Examples
 ======================================================================================
 
-Example 1: Installing meme including the web services in /home/meme
-    gunzip -c meme_3.5.0.tar.gz | tar xvf -
-    cd meme_3.5.0
-    ./configure --prefix=/home/meme
-    make
-    make check
-    make install
+Example 1: Installing meme servers and clients, including the web services in /home/meme
+    $ gunzip -c meme_3.5.0.tar.gz | tar xvf -
+    $ cd meme_3.5.0
+    $ ./configure --prefix=/home/meme --enable-web
+    $ make
+    $ make test
+    $ make install
+
 After execution of these commands, provided none resulted in error, 
 the following structure will be created in /home/meme:
     bin/  db/  etc/  lib/  LOGS/    tests/  web/
 
-Example 2: installing meme without the web services in /opt/meme
-    gunzip -c meme_3.5.0.tar.gz | tar xvf -
-    cd meme_3.5.0
-    ./configure --prefix=/opt/meme --disable-web
-    make
-    make check
-    make install
+Example 2: installing meme servers and clients without the web services in /opt/meme
+    $ gunzip -c meme_3.5.0.tar.gz | tar xvf -
+    $ cd meme_3.5.0
+    $ ./configure --prefix=/opt/meme 
+    $ make
+    $ make check
+    $ make install
+
 After execution of these commands, provided none resulted in error, 
 the following structure will be created in /opt/meme:
     bin/  db/  etc/  lib/  LOGS/    tests/
@@ -258,13 +259,3 @@ To find out how to use meme or mast execute
     mast.csh
 Both scripts print usage on stdout. 
 
-
-======================================================================================
-E. Known Issues
-======================================================================================
-
-Current version 3.5.0 is fully tested on the Rocks Linux (Redhat and Cent OS) platform.
-Some users have reported configure issues with Sun, SGI platforms.
-
-Some users have reported some confusion over the difference between bin/meme and bin/meme.csh 
-and the difference between etc/meme.csh and bin/meme.csh. 

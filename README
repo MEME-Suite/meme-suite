@@ -4,9 +4,9 @@
 =============================================================================
                            Introduction             
 =============================================================================
-The MEME system provides online tools for discovering and using protein and 
+The  MEME system provides online tools for discovering  and using protein and 
 DNA sequence motifs.  A motif is a pattern of nucleotides or amino acids that 
-appears repeatedly in a group of related DNA or protein sequences. The MEME 
+appears repeatedly in a group of related  DNA or protein sequences.  The MEME 
 system represents motifs as position-dependent scoring matrices. 
 
 The MEME system consists of two programs which allow you to: 
@@ -16,19 +16,61 @@ The MEME system consists of two programs which allow you to:
 You can download the ANSI C source code for MEME system from
 http://meme.nbcr.net/meme/website/meme-download.html
 
-You can also use the MEME system via its website at
-	http://meme.nbcr.net
+You can also use the MEME system via its website at http://meme.nbcr.net
 
 If you use MEME in your research, please cite: 
-        Timothy L. Bailey and Charles Elkan, "Fitting a mixture model
-        by expectation maximization to discover motifs in biopolymers",
-        Proceedings of the Second International Conference on Intelligent
-        Systems for Molecular Biology, (28-36), AAAI Press, 1994. 
+    Timothy  L. Bailey  and Charles Elkan,  "Fitting a mixture model
+    by expectation  maximization to discover  motifs in biopolymers",
+    Proceedings of the Second International Conference on Intelligent
+    Systems for Molecular Biology, (28-36), AAAI Press, 1994. 
 
 If you use MAST in your research, please cite: 
-	Timothy L. Bailey and Michael Gribskov,
-	"Combining evidence using p-values: application to sequence 
-	homology searches", Bioinformatics, 14(48-54), 1998.
+    Timothy L. Bailey and Michael Gribskov, "Combining evidence using 
+    p-values: application to sequence homology searches", Bioinformatics, 
+    14(48-54), 1998.
+
+=============================================================================
+                          Prerequisite Software        
+=============================================================================
+Most of the software mentioned here is standrard on many UNIX systems.
+To build meme/mast you will need:
+
+   1  Perl (v.5.6.1 or higher) is needed to run some scripts. 
+      See http://www.perl.org for download and installation instructions.
+   2. The GNU Autoconf (version 2.53 or later)
+   3. The GNU Automake (version 1.6 or later)
+   4. Make
+   5. A C compiler
+   5. Gzip/gunzip 
+
+Optional software:
+
+   1. The CGI.pm perl module is needed if the web site is to be installed, 
+   2. A linux cluster running  Rocks (see http://www.rocksclusters.org) or
+      equivalent cluster environment.  Rocks provides all the required and 
+      optional software.
+   3. MPI implementation is needed to run parallel version of meme. One of 
+      the following: 
+                     LAM (http://www.lam-mpi.org) 
+                     MPICH (http://www-unix.mcs.anl.gov/mpi/mpich).
+   4. Batch  scheduler is needed to run parallel  verison of meme.  One of
+      the following:        
+                     SGE (http://gridengine.sunsource.net) 
+                     PBS (http://www.openpbs.org)
+
+
+=============================================================================
+                      Operating System Requirements
+=============================================================================
+The MEME system has been tested with the following UNIX operating systems:
+
+    Redhat Enterprise Linux
+    SunOS 5.9
+    
+System requirements:
+    Memory     10 Mb
+    Disk      100 Mb
+    Database  ~26 Gb  (needed if installing servers)
 
 
 =============================================================================
@@ -40,28 +82,24 @@ See INSTALL file for installation instructions.
 =============================================================================
                           Documentation 
 =============================================================================
-Once you have installed the MEME system, you can get complete documentation 
-on each of the MEME system tools by typing the name of the program without 
-any arguments at the UNIX prompt:
-	meme
-	mast
-More documentation is available online at the MEME system website.
+Documentation is available online at http://meme.nbcr.net/meme/website/meme
+If you did installation with the --enable-web switch, the html documentation
+will be installed in <install-path>/web/ directory. 
 
 
 =============================================================================
                       Problems and comments 
 =============================================================================
 Please address any problems or comments to: 
-	tbailey@imb.uq.edu.au
+    tbailey@imb.uq.edu.au
 or to 
-	meme@nbcr.net
+    meme@nbcr.net
 
 
 =============================================================================
                           Release Notes 
 =============================================================================
-See file website/html/release_notes.html
-
+See file <install-path>/web/release_notes.html
 
 =============================================================================
                           Developers Notes
@@ -74,4 +112,15 @@ to create a distribution tar ball meme_VERSION.tar.gz
     ./bootstrap
     ./configure
     make dist
+
+
+=============================================================================
+                          Known Issues    
+=============================================================================
+
+Current version 3.5.0 is fully tested on Rocks Linux (Redhat and Cent OS).
+Some users have reported configure issues with Sun and SGI platforms.
+
+Some users have reported some confusion over the difference between bin/meme 
+and bin/meme.csh and the difference between etc/meme.csh and bin/meme.csh.
 
