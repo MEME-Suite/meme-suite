@@ -3,6 +3,10 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.9  2005/10/08 00:35:24  nadya
+## add notes for v.3.5.1
+## restore desription of bug in v3.5.0 (binary and scripts names)
+##
 ## Revision 1.8  2005/09/28 21:00:23  nadya
 ## rm usage changes section from v 3.5.0. Update layout throughout.
 ##
@@ -41,6 +45,34 @@
 
 <HR>
 <P>
+<B>MEME version 3.5.1 -- October 15, 2005 </B>
+<UL>
+  <LI><B>Bug fixes </B> 
+  <UL>
+    <LI>Revert binary and scripts names to what they used to be in version prior to 3.5.0.
+        The binary executables have an extension ".bin", and the shell scripts have
+        their extension ".csh" removed. This allows to keep compatibility with
+        earlier versions.
+    <LI>Change startup scripts to start servers as a user specified during configuration.
+        If none were specified, then the uid of the user who runs configure will be used.
+    <LI>Always install files in etc/. 
+  </UL>
+
+  <LI><B>Enhancements</B> 
+  <UL>
+    <LI>Add meme_config.csh file that is used automatically by csh scripts to set
+        needed environment variables.
+    <LI>Move job.out file (created when SGE scheduler is used) to LOGS/
+    <LI>Add '--with-serial' option to 'configure.ac' for compiling only serial version
+    <LI>Disable installlation of web by default. To install use --with-web configure option.
+    <LI>Lower prerequisite verison for autoconf to 2.53, and add missing funcions in m4/.
+        Add check for autoconf verison in bootstrap, and use m4 functions when needed.
+    <LI>Change option '--with-mpi' to '--with-mpidir'
+  </UL>
+</UL>
+
+<HR>
+<P>
 <B>MEME version 3.5.0 -- September 15, 2005 </B>
 <P>This is the <B>12th year of MEME development</B>. The current anniversary maintenance release 
    for MEME contains a number of improvements to the installation and configuration of MEME/MAST 
@@ -48,36 +80,52 @@
 <UL>
   <LI><B>Refactoring of installation and configuration</B> 
   <UL>
+    <LI>Restructure source directory tree to ease configuration.
     <LI>Highly simplified and optimized installation and configuration for MEME and MAST servers 
-        and clients. 
+        and clients using GNU autoconf/automake tools. 
     <LI>Multiple configuration options available via arguments to "configure".
     <LI>Default installation of MEME, MAST server and clients, as well as the web site.
-    <LI>Separate installatiion of server, client or web site iof desired.
+    <LI>Separate installatiion of server, client or web site if desired.
     <LI>Create a small test suite for 'make test'.
-    <LI>Standard configure, make, 'make test', and 'make install' procedures are implemented.
-    <LI>MEME/MAST servers can now be run as services, and automatically restarted when the physical 
-        host server reboots.
-    <LI>Simplified start of the servers with start-mast and start-meme scripts.
-    <LI>Site-specific variables are encapsulated in Globals.pm for perl scripts 
-        and in meme_config for bash scripts.
+    <LI>Implement procedures for standard 'configure', 'make', 'make test', and 'make install'.
+    <LI>Create scripts to run MEME/MAST servers as services, and automatically restarted them 
+        when physical host server reboots. Currenly, Linux and SunOS are supported.
+    <LI>Simplified start of the servers with 'start-mast' and 'start-meme' scripts.
+    <LI>Encapsulate site-specific variables in Globals.pm for perl scripts 
+        and in meme_config for sh scripts.
     <LI>Add csh and sh configuration scripts to set working environment.
-    <LI>Availability as a Rocks Roll for integration with <a href="http://www.rocksclusters.org">Rocks based cluster system</a>.
+    <LI>Availability as a Rocks Roll for integration with 
+        <a href="http://www.rocksclusters.org">Rocks based cluster system</a>.
   </UL>
 
   <LI><B>Enhancements</B> 
   <UL>
-    <LI>MEME/MAST search results are now sent as attachments, rather than inclusions in the 
-        email message body. This allows the MEME output to be saved properly for subsequent 
+    <LI>Sent MEME/MAST search results via an email as attachments, rather than inlined in the 
+        message body. This allows the MEME output to be saved properly for subsequent 
         use with MetaMEME. It also reduces the chance of the output being modified by email 
         filters.
-    <LI>Email addresses are now checked for entry accuracy using javascript. Thanks to Chris 
+    <LI>Check email addresses for entry accuracy using javascript. Thanks to Chris 
         Misleh of NBCR for this feature.
-    <LI>Email addresses are also checked for valid domain names.
-    <LI>New 'runtests' script to run all test suites. Simplify parsing of the output.
-    <LI>Updated FAQ's for MEME and MAST.
+    <LI>Check email addresses for valid domain names.
+    <LI>Create new 'runtests' script to run all test suites. Simplify parsing of the output.
+    <LI>Update FAQ(s) for MEME and MAST.
     <LI>Separate web-related files by type (html, cgi or image) and create a dir structure 
-        to support it.  This simplifies web maintenace.
+        to support it. This simplifies web maintenace.
     <LI>Add examples of database and motif sequences files. 
+  </UL>
+
+  <LI><B>Known Issues</B> 
+  <UL>
+    <LI>The new meme and mast are binary executables, not shell scripts as they used to be. 
+        When run with the appropriate arguments, they produce text (non-html) output. To get 
+        the "old" behavior of meme and mast with the html output, use meme.csh and mast.csh 
+        (without -text option). The following table gives new vs. old usage comparison. 
+<pre>
+               old                                      new
+      meme myfile -dna -text &gt; meme.res       meme myfile -dna &gt; meme.res         # output will be a text file
+      meme myfile -dna &gt; meme.res             meme.csh myfile -dna &gt; meme.res     # output will be an html file
+      mast meme.res                           mast.csh meme.res                   # output will be an html file
+</pre>
   </UL>
 
   <LI><B>Support Team Members</B>
