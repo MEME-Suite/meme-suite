@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.10  2005/10/13 21:14:53  nadya
+## add bug fixes for Globals.pm and meme-explanation.html
+##
 ## Revision 1.9  2005/10/08 00:35:24  nadya
 ## add notes for v.3.5.1
 ## restore desription of bug in v3.5.0 (binary and scripts names)
@@ -56,6 +59,9 @@
     <LI>Change startup scripts to start servers as a user specified during configuration.
         If none were specified, then the uid of the user who runs configure will be used.
     <LI>Always install files in etc/. 
+    <LI>Always install Globals.pm in lib/perl/. 
+    <LI>Move meme-explanation.html from web/html/ to etc/. This allows to run scripts that do
+        conversion to html when web site is not installed. 
   </UL>
 
   <LI><B>Enhancements</B> 
