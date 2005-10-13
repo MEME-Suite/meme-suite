@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.10  2005/10/13 19:58:53  nadya
+## # add m4/ files implicitly
+## #
 ## # Revision 1.9  2005/10/06 20:06:00  nadya
 ## # add definitions for configure macros that are missing from autoconf v < 2.54
 ## # will need to run bootstrap on install hostbefore running configure.
@@ -53,7 +56,7 @@ install-data-local:
 
 distdir = $(PACKAGE)_$(VERSION)
 
-EXTRA_DIST = bootstrap m4
+EXTRA_DIST = bootstrap m4/functions.m4 m4/headers.m4
 
 distclean-local: clean-local
 clean-local: clean-ac
