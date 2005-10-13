@@ -2,6 +2,9 @@
 #
 # $Id$
 # $Log$
+# Revision 1.6  2005/10/13 21:15:52  nadya
+# move meme-explanation.html to etc/ to allow html conversion without installing web site
+#
 # Revision 1.5  2005/09/13 18:52:56  nadya
 # rm "web" from url string
 #
@@ -282,7 +285,7 @@ while (($line = &next_section())) {
 #
 # print the documentation section
 #
-$docfile = "$MEME_WEB/meme-explanation.html";
+$docfile = "$MEME_DIR/etc/meme-explanation.html";
 open(IN, "<$docfile") || die("Can not open file $docfile: $!\n");
 while (<IN>) { print; }
 close(IN);

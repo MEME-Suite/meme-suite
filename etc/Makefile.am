@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.9  2005/10/13 21:15:51  nadya
+## # move meme-explanation.html to etc/ to allow html conversion without installing web site
+## #
 ## # Revision 1.8  2005/10/05 05:54:36  nadya
 ## # always put files in etc/. Needed for man-like output
 ## #
@@ -39,7 +42,13 @@ SEDSPEC = \
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
 STARTUP_IN = meme.linux.in meme.solaris.in
-ETCFILES = mast_db.list prior1.plib prior30.plib meme.doc mast.doc
+ETCFILES = \
+    mast_db.list \
+    prior1.plib \
+    prior30.plib \
+    meme.doc \
+    mast.doc \
+    meme-explanation.html
 
 etcdir = $(prefix)/etc
 etc_SCRIPTS = meme.sh meme.csh

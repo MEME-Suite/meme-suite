@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.6  2005/10/13 21:15:52  nadya
+## # move meme-explanation.html to etc/ to allow html conversion without installing web site
+## #
 ## # Revision 1.5  2005/09/01 22:14:34  nadya
 ## # create template files to use version automatically
 ## #
@@ -32,7 +35,6 @@ SUFFIXES = .in .html
 .in.html:
 	$(SED) $(SEDSPEC) $< > $@
 
-
 if WEBSITE
 htmldir = $(WEBDIR)
 html_DATA = $(FILES) $(IN_FORMATTED)
@@ -57,7 +59,6 @@ FILES = \
 	mast-output-example.html \
 	mast-output.html \
 	meme-download.html \
-	meme-explanation.html \
 	meme-faq.html \
 	meme-input.html \
 	meme-intro.html \
@@ -68,6 +69,5 @@ FILES = \
 
 CLEANFILES = $(IN_FORMATTED)
 
-EXTRA_DIST = $(FILES) $(INFILES)
-
+EXTRA_DIST = $(FILES) $(INFILES) 
 
