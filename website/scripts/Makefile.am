@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.8  2005/10/13 20:11:42  nadya
+## # install Globals.pm with or without website. Need for perl scripts
+## #
 ## # Revision 1.7  2005/09/13 19:32:50  nadya
 ## # don't use reserved names
 ## #
@@ -40,10 +43,12 @@ SUFFIXES= .txt .pm
 	$(SED) $(SEDSPEC) $< > $@
 
 PM = Globals.pm Validation.pm
+moduledir = $(libdir)/perl
 
 if WEBSITE
-moduledir = $(libdir)/perl
 module_SCRIPTS = $(PM)
+else 
+module_SCRIPTS = Globals.pm
 endif
 
 CLEANFILES = $(PM)

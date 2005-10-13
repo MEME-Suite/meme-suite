@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.11  2005/10/13 20:11:41  nadya
+## # install Globals.pm with or without website. Need for perl scripts
+## #
 ## # Revision 1.10  2005/10/13 19:58:53  nadya
 ## # add m4/ files implicitly
 ## #
@@ -39,11 +42,7 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if WEBSITE
 SUBDIRS = src scripts tests etc website
-else
-SUBDIRS = src scripts tests etc
-endif
 
 if SERVER
 install-data-hook:
