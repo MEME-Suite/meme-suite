@@ -3,6 +3,10 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.22  2005/10/14 21:20:49  nadya
+## # add --with-mpicc switch for providing a specific mpicc.
+## # add mpcc to MPICC for automatic detection
+## #
 ## # Revision 1.21  2005/10/07 19:23:27  nadya
 ## # check uid of the user who runs configure.
 ## # set MEME_USER to uid if --with-user is not provided.
@@ -101,7 +105,7 @@ AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 AC_PATH_PROG(LD, ld)
 AC_PATH_PROG(SED, sed)
-AC_PATH_PROG(MPICC, mpicc)
+AC_PATH_PROG(MPICC, mpicc mpcc)
 AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
@@ -237,7 +241,13 @@ fi
 
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
-    mpi,
+    mpicc,
+    [  --with-mpicc=MPICC      Set MPICC to use. Default is found mpicc.],
+    [MPICC="$withval"],
+    [MPICC="$MPICC"])
+    
+AC_ARG_WITH(
+    mpidir,
     [  --with-mpidir=MPIDIR    Set MPI installation path. Default is path of found mpicc.],
     [mpidir="$withval";
      MPICC=$mpidir/bin/mpicc;
@@ -250,7 +260,7 @@ AC_ARG_WITH(
         MPIINC="";
         parallel="no";
      else
-        mpidir=`echo $MPICC | sed -e 's/\/bin\/mpicc//'`
+        mpidir=`echo $MPICC | sed -e 's/\/bin\/.*//'`
         MPILIBDIR="$mpidir/lib"
         MPIINC="-DMPI -I$mpidir/include"
         AC_CHECK_LIB([mpi], [MPI_Comm_rank])
