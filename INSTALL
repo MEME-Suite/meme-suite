@@ -12,7 +12,7 @@ A. Installing from a tarball
 B. Installing from a cvs repository 
 C. Customizing configuration
 D. Installation Examples
-E. Using meme/mast
+E. Parallel meme
 
 ======================================================================================
 A. Installing meme software from a tarball
@@ -32,7 +32,7 @@ via cvs access please see section "Installing from a cvs repository"
 
    This distribution was build using GNU autotools autoconf-2.59 and automake-1.9.2,
    and it contains some files relative to these versions. If your system has a 
-   different verison of either tool, you will need to recreate some of these files.
+   different version of either tool, you will need to recreate some of these files.
    Run provided script:
    $ ./bootstrap
 
@@ -164,7 +164,7 @@ Optional Features:
   --enable-debug          Produce an executable with debugging symbols. Default none
   --enable-opt            Produce an executable with optimization. Default
   --enable-serial         Produce only serial executables. Default parallel and serial.
-                          Parallel will be disabled if no mpicc is ofund or if no batch
+                          Parallel will be disabled if no mpicc is found or if no batch
                           scheduler is found.
   --enable-server         Produce server executables. Default is enabled
   --enable-client         Produce client executables. Default is enabled
@@ -172,7 +172,8 @@ Optional Features:
 
 Optional localization features:
   --with-queue=QUEUE      QUEUE type (sge or pbs). Defaults to the type of found qstat.
-  --with-mpidir=MPIDIR    Set MPI installation path.
+  --with-mpicc=MPICC      Set MPICC to use. Default is found mpicc.
+  --with-mpidir=MPIDIR    Set MPI installation path. Default is path of found mpicc.
   --with-url=URL          Set url for the website. Default http://`hostname`/meme.
   --with-user=USER        Set user for starting the servers. Default `whoami`.
   --with-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.
@@ -234,28 +235,21 @@ web/   - contains files necessary to setup up a web-based access to meme/mast se
 
 
 ======================================================================================
-E. Using meme/mast
+E. Parallel meme
 ======================================================================================
 
-Before using meme and mast, users must add a few environment variables.
-All needed variables are defined in meme.csh and meme.sh files.
+By defauult, configure will establish if your system has the right software to produce
+parallel version of meme. Parallel compilation is disabled if no mpicc is found or if 
+no batch scheduler is found. Currently, parallel version of meme is known to work with:
 
-To set the environment execute the following command
-    source $prefix/etc/meme.csh     # if using csh, tcsh
-or
-    . $prefix/etc/meme.sh           # if using bash, sh
+     MPI distributions                  Batch schedulers
+     -----------------      and         ----------------
+       LAM MPI                              SGE
+       MPICH                                PBS
 
-To make the edition of these variabls automatic do the following:
-
-add a line to your .cshrc or .tcshrc file if using tcsh or csh:
-    source $prefix/etc/meme.csh     
-
-add a line to your .profile or .bash_profile file if using sh or bash:
-    . $prefix/etc/meme.sh           # if using bash, sh
-
-The $prefix should be a full path to the installation directory.
-To find out how to use meme or mast execute
-    meme.csh
-    mast.csh
-Both scripts print usage on stdout. 
+If your mpicc is installed in non-standard place, use --with-mpidir=MPIDIR option when
+running 'configure' to specify the installation directory.  If you have a custom 
+version of mpicc (for example, one from Sun HPC ClusterTools) that provides wrappers 
+use --with-mpicc=MPICC to specify mpicc or its wrapper by full path. The configure 
+looks by default only for names 'mpicc' and 'mpcc'.
 
