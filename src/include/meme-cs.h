@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 18:44:08  nadya
- * Initial revision
+ * Revision 1.2  2005/10/19 20:33:57  nadya
+ * add checking for MACOSX to prevent clash with OS-defined accept(),bind(),conenct()
+ *
+ * Revision 1.1.1.1  2005/07/29 18:44:08  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -44,7 +47,7 @@
 
 #ifndef SunOS
 
-  #if !defined(Linux)
+  #if !defined(Linux) && !defined(MACOSX)
     #if !defined(IRIX64) && !defined(ibmrs6000)
       int accept(int, struct sockaddr *, int *);
       int bind(int, CONST struct sockaddr *, int);
