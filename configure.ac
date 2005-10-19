@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.23  2005/10/19 19:36:23  nadya
+## # for irix v. 6*: redefine host and rm lmpi from LIBS.
+## #
 ## # Revision 1.22  2005/10/14 21:20:49  nadya
 ## # add --with-mpicc switch for providing a specific mpicc.
 ## # add mpcc to MPICC for automatic detection
@@ -178,14 +181,13 @@ case $host in
       AC_DEFINE(cray3e, [], [Using cray3e])
       MACHID="cray"
       ;;
-   *irix*)
-      ac_mpicc_flags="-O3"
-      MACHID="irix"
-      ;;
-   *irix*64*)
+   *irix6*)
       ac_mpicc_flags="-O3"
       AC_DEFINE(IRIX64, [], [Using IRIX64])
-      LIBS="-lmpi"
+      MACHID="irix"
+      ;;
+   *irix*)
+      ac_mpicc_flags="-O3"
       MACHID="irix"
       ;;
    *solaris*|*sunos*)
