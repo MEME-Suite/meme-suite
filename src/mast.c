@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2005/10/20 00:20:52  tbailey
+ * *** empty log message ***
+ *
  * Revision 1.2  2005/10/01 23:58:04  nadya
  * update documentation comment
  *
@@ -505,7 +508,8 @@ extern int main (int argc, char *argv[])
   */
   Resize(pv, nmotifs, double *);
   for (i=0, error=FALSE; i<nmotifs; i++) {
-    pv[i] = calc_cdf(los[i], RANGE, back);
+    //pv[i] = calc_cdf(los[i], RANGE, back);
+    pv[i] = calc_pssm_cdf(los[i]->w, los[i]->alen, RANGE, los[i]->logodds, back);
     if (!pv[i]) {
       fprintf(stderr, "There is something wrong with motif %d\n", los[i]->name);
       error = TRUE;
@@ -1471,7 +1475,10 @@ static SORT_SEQ *get_scores(
       calculate p-values of all integer score values in range [0...w*RANGE] 
     */
     Resize(pv, nmotifs, double *);
-    for (j=0; j<nmotifs; j++)  pv[j] = calc_cdf(los[j], range, seq->comp);
+    for (j=0; j<nmotifs; j++) {
+      // pv[j] = calc_cdf(los[j], range, seq->comp);
+      pv[j] = calc_pssm_cdf(los[j]->w, los[j]->alen, range, los[j]->logodds, seq->comp);
+    }
 
     /* 
       recalculate the combined p-value for this sequence using the actual

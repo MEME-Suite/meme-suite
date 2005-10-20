@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 18:43:40  nadya
- * Initial revision
+ * Revision 1.2  2005/10/20 00:20:52  tbailey
+ * *** empty log message ***
+ *
+ * Revision 1.1.1.1  2005/07/29 18:43:40  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -14,6 +17,7 @@
 #include "macros.h"
 #include "general.h"
 #include "banner.h"
+#include "pssm-distr.h"
 #include <sys/types.h>
 #include <sys/stat.h>
 
@@ -83,12 +87,6 @@ extern void make_block(
   BOOLEAN print_p,		/* print p-value in block if TRUE */
   char *block			/* put block string here */
 );	
-
-extern double *calc_cdf(
-  LO *lo,		/* pointer to log-odds structure */
-  int range,		/* range for log-odds matrix entries */
-  double prob[]		/* letter distribution */
-);
 
 extern double qfast(
   int n,			/* number of random variables in product */

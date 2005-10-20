@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.24  2005/10/20 00:20:51  tbailey
+## # *** empty log message ***
+## #
 ## # Revision 1.23  2005/10/19 19:36:23  nadya
 ## # for irix v. 6*: redefine host and rm lmpi from LIBS.
 ## #
@@ -455,6 +458,7 @@ echo \
   MPIRUN                      ${MPI_CMD}
   URL:                        ${URL}
   PERL:                       ${PERL}
+  HOST:   $host $host_os
 
   Run the following commands to compile, test and install meme:
         make   

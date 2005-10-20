@@ -108,7 +108,7 @@ or .bash_profile file:
     . $prefix/etc/meme.sh   
 
 The $prefix should be a full path to the installation directory.
-To find out how to use meme or mast execute
+To find out how to use MEME or mast execute
     meme
     mast
 

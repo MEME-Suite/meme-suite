@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/10/20 00:20:52  tbailey
+## # *** empty log message ***
+## #
 ## # Revision 1.2  2005/10/02 00:24:28  nadya
 ## # make adding libadd conditional in include switches . Now shows in
 ## # the compilation only when needed, noty by default
@@ -40,11 +43,13 @@ readseq_SOURCES = readseq.c ureadseq.c $(READSEQ_ADDSRC)
 meme_server_SOURCES = meme-server.c readwrite.c
 mast_server_SOURCES = mast-server.c readwrite.c
 meme_bin_SOURCES = clock.c display.c dpalign.c em.c init.c mast-util.c \
-               meme.c meme_util.c seq2theta.c starts.c prior.c justlike.c \
+               pssm-distr.c meme.c meme_util.c seq2theta.c starts.c prior.c \
+	       justlike.c \
                oops.c tcm.c banner.c gamma.c likelihood.c subseq7.c \
                discretize.c mp.c message.c $(MOTIF) $(SEQ) llr.c io.c logs.c
 meme_bin_LDADD = -lm
-mast_bin_SOURCES = mast.c clock.c diagram.c mast-util.c $(MOTIF) $(SEQ) 
+mast_bin_SOURCES = mast.c clock.c diagram.c mast-util.c pssm-distr.c \
+               $(MOTIF) $(SEQ) 
 mast_bin_LDADD = -lm
 meme_client_bin_SOURCES = meme-client.c readwrite.c
 

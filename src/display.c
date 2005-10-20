@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 23:35:53  nadya
- * Initial revision
+ * Revision 1.2  2005/10/20 00:20:52  tbailey
+ * *** empty log message ***
+ *
+ * Revision 1.1.1.1  2005/07/29 23:35:53  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -304,7 +307,9 @@ extern void print_results(
   
   /* create a table of p-values and store it in the array */
   los[imotif]->alen--;			/* ignore X since freq isn't set right*/
-  pv[imotif] = calc_cdf(los[imotif], RANGE, dataset->back);
+  //pv[imotif] = calc_cdf(los[imotif], RANGE, dataset->back);
+  pv[imotif] = calc_pssm_cdf(los[imotif]->w, los[imotif]->alen, RANGE, los[imotif]->logodds, dataset->back);
+
   los[imotif]->alen++;
 
   /* score the sites and sort by position p-value */
