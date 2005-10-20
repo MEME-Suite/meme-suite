@@ -13,7 +13,6 @@ B. Installing from a CVS repository
 C. Customizing configuration
 D. Installation Examples
 E. Parallel MEME 
-F. Reinstalling MEME
 
 ======================================================================================
 A. Installing MEME software from a tarball
@@ -63,6 +62,13 @@ via CVS access please see section "Installing from a CVS repository"
 
    To install the software in the directory specified by "$prefix" do:
    $ make install
+
+   If you have installed MEME and wish to install it in a new location 
+   or with new configuration parameters, execute:
+   $ make clean
+   and then repeat configuration part of step 1.
+
+Then, do the installation starting with the configuration.
 
 3. Starting servers
    $ <install-path>/bin/memed start
@@ -254,19 +260,4 @@ version of mpicc (for example, one from Sun HPC ClusterTools) that provides wrap
 use --with-mpicc=MPICC to specify mpicc or its wrapper by full path. The configure 
 looks by default only for names 'mpicc' and 'mpcc'.
 
-======================================================================================
-F. Reinstalling MEME
-======================================================================================
 
-If you have installed MEME already (frome either a tarball or CVS repository) 
-and wish to install it in a new location or with new configuration
-parameters, you must first execute
-
-  make clean
-
-in the meme_VERSION (tarball) or meme-rocks (CVS) directory.
-Then, repeat the installation starting at the 
-
-  ./configure [options]
-
-step.
