@@ -1,17 +1,25 @@
-// pssm-distr.c
+/*
+ * $Id$
+ * 
+ * $Log$
+ * Revision 1.2  2005/10/25 21:23:44  nadya
+ * add Id and Log lines for keeping track of changes
+ * change C++-style comments to C-style
+ *
+ *
+ */
 
 #include "macros.h"
 #include "pssm-distr.h"
-//#include "pssm-macros.h"
 
 static double *calc_pssm_pdf(
-  int w,		// width of PSSM
-  int alen,		// length of alphabet
-  int range,		// largest value in PSSM
-  double **pssm,	// scaled, integer PSSM: pssm[i][j] is score for 
-			// j_th letter in i_th column of motif; 
-			// entries in PSSM are in range [0..range]
-  double *prob		// 0-order Markov background model
+  int w,		/* width of PSSM */
+  int alen,		/* length of alphabet */
+  int range,		/* largest value in PSSM */
+  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for 
+			   j_th letter in i_th column of motif; 
+			   entries in PSSM are in range [0..range] */
+  double *prob		/* 0-order Markov background model */
 );
 
 /**********************************************************************/
@@ -28,13 +36,13 @@ static double *calc_pssm_pdf(
 */
 /**********************************************************************/
 extern double *calc_pssm_cdf(
-  int w,		// width of PSSM
-  int alen,		// length of alphabet
-  int range,		// largest value in PSSM
-  double **pssm,	// scaled, integer PSSM: pssm[i][j] is score for 
-			// j_th letter in i_th column of motif; 
-			// entries in PSSM are in range [0..range]
-  double *prob		// 0-order Markov background model
+  int w,		/* width of PSSM */
+  int alen,		/* length of alphabet */
+  int range,		/* largest value in PSSM */
+  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for 
+			   j_th letter in i_th column of motif; 
+			   entries in PSSM are in range [0..range] */
+  double *prob		/* 0-order Markov background model */
 )
 {
   int i;
@@ -74,13 +82,13 @@ extern double *calc_pssm_cdf(
 */
 /**********************************************************************/
 static double *calc_pssm_pdf(
-  int w,		// width of PSSM
-  int alen,		// length of alphabet
-  int range,		// largest value in PSSM
-  double **pssm,	// scaled, integer PSSM: pssm[i][j] is score for 
-			// j_th letter in i_th column of motif; 
-			// entries in PSSM are in range [0..range]
-  double *prob		// 0-order Markov background model
+  int w,		/* width of PSSM */
+  int alen,		/* length of alphabet */
+  int range,		/* largest value in PSSM */
+  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for 
+			   j_th letter in i_th column of motif; 
+			   entries in PSSM are in range [0..range] */
+  double *prob		/* 0-order Markov background model */
 )
 {
   int i, j, k;
