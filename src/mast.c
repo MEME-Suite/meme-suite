@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.4  2005/10/25 19:02:26  nadya
+ * change c++ style comment to proper c
+ *
  * Revision 1.3  2005/10/20 00:20:52  tbailey
  * *** empty log message ***
  *
@@ -508,7 +511,7 @@ extern int main (int argc, char *argv[])
   */
   Resize(pv, nmotifs, double *);
   for (i=0, error=FALSE; i<nmotifs; i++) {
-    //pv[i] = calc_cdf(los[i], RANGE, back);
+    /*pv[i] = calc_cdf(los[i], RANGE, back);*/
     pv[i] = calc_pssm_cdf(los[i]->w, los[i]->alen, RANGE, los[i]->logodds, back);
     if (!pv[i]) {
       fprintf(stderr, "There is something wrong with motif %d\n", los[i]->name);
@@ -1476,7 +1479,7 @@ static SORT_SEQ *get_scores(
     */
     Resize(pv, nmotifs, double *);
     for (j=0; j<nmotifs; j++) {
-      // pv[j] = calc_cdf(los[j], range, seq->comp);
+      /* pv[j] = calc_cdf(los[j], range, seq->comp);*/
       pv[j] = calc_pssm_cdf(los[j]->w, los[j]->alen, range, los[j]->logodds, seq->comp);
     }
 
@@ -1996,4 +1999,3 @@ static int get_bad_motifs(
   return nbad;
 } /* get_bad_motifs */
 
-/* $Header$ */

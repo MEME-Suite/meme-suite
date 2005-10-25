@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2005/10/25 19:00:37  nadya
+ * change c++ style comment to proper c
+ *
  * Revision 1.2  2005/10/20 00:20:52  tbailey
  * *** empty log message ***
  *
@@ -307,7 +310,7 @@ extern void print_results(
   
   /* create a table of p-values and store it in the array */
   los[imotif]->alen--;			/* ignore X since freq isn't set right*/
-  //pv[imotif] = calc_cdf(los[imotif], RANGE, dataset->back);
+  /*pv[imotif] = calc_cdf(los[imotif], RANGE, dataset->back);*/
   pv[imotif] = calc_pssm_cdf(los[imotif]->w, los[imotif]->alen, RANGE, los[imotif]->logodds, dataset->back);
 
   los[imotif]->alen++;
@@ -1606,4 +1609,3 @@ static void align_sites(
 
 } /* align_sites */
 
-/* $Header$ */
