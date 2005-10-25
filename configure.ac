@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.25  2005/10/25 18:51:12  nadya
+## # rm debug output
+## #
 ## # Revision 1.24  2005/10/20 00:20:51  tbailey
 ## # *** empty log message ***
 ## #
@@ -458,7 +461,6 @@ echo \
   MPIRUN                      ${MPI_CMD}
   URL:                        ${URL}
   PERL:                       ${PERL}
-  HOST:   $host $host_os
 
   Run the following commands to compile, test and install meme:
         make   
