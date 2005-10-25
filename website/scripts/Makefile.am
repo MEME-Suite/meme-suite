@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.9  2005/10/25 21:25:20  nadya
+## # make LOGS/ location configurable during "configure" step
+## #
 ## # Revision 1.8  2005/10/13 20:11:42  nadya
 ## # install Globals.pm with or without website. Need for perl scripts
 ## #
@@ -34,6 +37,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 SEDSPEC = \
 	-e 's%@SITE_CONTACT@%$(CONTACT)%'  \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@WEB_DIR@%$(WEBDIR)%' \
 	-e 's%@MAX_TIME@%$(MAXTIME)%' \
 	-e 's%@SITE_URL@%$(URL)%' 

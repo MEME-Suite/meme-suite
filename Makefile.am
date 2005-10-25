@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.12  2005/10/25 21:25:20  nadya
+## # make LOGS/ location configurable during "configure" step
+## #
 ## # Revision 1.11  2005/10/13 20:11:41  nadya
 ## # install Globals.pm with or without website. Need for perl scripts
 ## #
@@ -50,8 +53,8 @@ install-data-hook:
 endif
 
 install-data-local:
-	mkdir -p $(prefix)/LOGS
-	chmod a+w $(prefix)/LOGS
+	mkdir -p $(MEME_LOGS)
+	chmod a+w $(MEME_LOGS)
 
 distdir = $(PACKAGE)_$(VERSION)
 

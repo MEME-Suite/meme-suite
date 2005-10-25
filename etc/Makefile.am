@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.10  2005/10/25 21:25:20  nadya
+## # make LOGS/ location configurable during "configure" step
+## #
 ## # Revision 1.9  2005/10/13 21:15:51  nadya
 ## # move meme-explanation.html to etc/ to allow html conversion without installing web site
 ## #
@@ -38,7 +41,8 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SEDSPEC = \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-	-e 's%@MEMEDB@%$(MEME_DB)%' 
+	-e 's%@MEMEDB@%$(MEME_DB)%' \
+	-e 's%@MEMELOGS@%$(MEME_LOGS)%' 
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
 STARTUP_IN = meme.linux.in meme.solaris.in

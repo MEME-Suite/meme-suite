@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.11  2005/10/25 21:25:20  nadya
+## make LOGS/ location configurable during "configure" step
+##
 ## Revision 1.10  2005/10/02 01:00:10  nadya
 ## move meme-client and mast-client names into Globals and use variables instead.
 ##
@@ -75,7 +78,7 @@ require Exporter;
 $SITE_MAINTAINER = "@SITE_CONTACT@";
 $SITE_URL = "@SITE_URL@";
 $MEME_DIR = "@MEMEDIR@";
-$MEME_LOGS = "@MEMEDIR@/LOGS";
+$MEME_LOGS = "@MEMELOGS@";
 $MEME_BIN = "@MEMEDIR@/bin";
 $MEME_WEB = "@WEB_DIR@";
 $MAXTIME = "@MAX_TIME@";

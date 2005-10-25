@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.26  2005/10/25 21:25:20  nadya
+## # make LOGS/ location configurable during "configure" step
+## #
 ## # Revision 1.25  2005/10/25 18:51:12  nadya
 ## # rm debug output
 ## #
@@ -234,7 +237,7 @@ AC_ARG_ENABLE(
 # queue type
 AC_ARG_WITH(
     queue,
-    [  --with-queue=QUEUE      QUEUE type (sge or pbs). Default is the type of found qstat.],
+    [  --with-queue=QUEUE      QUEUE type (SGE or PBS). Default is the type of found qstat.],
     [QTYPE="$withval"],
     [QTYPE=""])
 
@@ -357,6 +360,13 @@ AC_ARG_WITH(
     [MEME_DB=$withval],
     [MEME_DB="\${prefix}/db"])
 
+# set logs location
+AC_ARG_WITH(
+    logs,
+    [  --with-logs=LOGDIR      Set path to logs. Default $prefix/LOGS.],
+    [MEME_LOGS=$withval],
+    [MEME_LOGS="\${prefix}/LOGS"])
+
 # set meme port
 AC_ARG_WITH(
     meme-port,
@@ -422,6 +432,7 @@ AC_SUBST(HOSTNAME)
 AC_SUBST(SERVER)
 AC_SUBST(WEBDIR)
 AC_SUBST(MEME_DB)
+AC_SUBST(MEME_LOGS)
 AC_SUBST(QTYPE)
 AC_SUBST(NPROCS)
 AC_SUBST(MAXTIME)
@@ -461,6 +472,7 @@ echo \
   MPIRUN                      ${MPI_CMD}
   URL:                        ${URL}
   PERL:                       ${PERL}
+  MEME_LOGS:                  ${MEME_LOGS}
 
   Run the following commands to compile, test and install meme:
         make   

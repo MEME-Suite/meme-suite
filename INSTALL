@@ -190,6 +190,7 @@ Optional localization features:
   --with-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.
   --with-webdir=DIR       Set path to website part. Default $prefix/web.
   --with-db=DBDIR         Set path to databases. Default $prefix/db.
+  --with-logs=LOGDIR      Set path to logs. Default $prefix/LOGS.
   --with-meme-port=PORT   Set port to use for MEME. Default 3012.
   --with-mast-port=PORT   Set port to use for MEME. Default 3013.
   --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2.
