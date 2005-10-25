@@ -33,7 +33,7 @@ If you use MAST in your research, please cite:
                           Prerequisite Software        
 =============================================================================
 Most of the software mentioned here is standrard on many UNIX systems.
-To build meme/mast you will need:
+To build MEME/MAST you will need:
 
    1  Perl (v.5.6.1 or higher) is needed to run some scripts. 
       See http://www.perl.org for download and installation instructions.
@@ -49,11 +49,11 @@ Optional software:
    2. A linux cluster running  Rocks (see http://www.rocksclusters.org) or
       equivalent cluster environment.  Rocks provides all the required and 
       optional software.
-   3. MPI implementation is needed to run parallel version of meme. One of 
+   3. MPI implementation is needed to run parallel version of MEME. One of 
       the following: 
                      LAM (http://www.lam-mpi.org) 
                      MPICH (http://www-unix.mcs.anl.gov/mpi/mpich).
-   4. Batch  scheduler is needed to run parallel  verison of meme.  One of
+   4. Batch  scheduler is needed to run parallel  verison of MEME.  One of
       the following:        
                      SGE (http://gridengine.sunsource.net) 
                      PBS (http://www.openpbs.org)
@@ -88,9 +88,9 @@ will be installed in <install-path>/web/ directory.
 
 
 =============================================================================
-                        Using meme/mast
+                        Using MEME/MAST
 =============================================================================
-Before using meme and mast, users must add a few environment variables.
+Before using MEME and mast, users must add a few environment variables.
 All needed variables are defined in meme.csh and meme.sh files.
 
 (1) if using csh and tcsh, execute the following command:
@@ -108,7 +108,7 @@ or .bash_profile file:
     . $prefix/etc/meme.sh   
 
 The $prefix should be a full path to the installation directory.
-To find out how to use MEME or mast execute
+To find out how to use MEME or MAST execute
     meme
     mast
 
