@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.5  2005/10/25 21:22:09  nadya
+## # add pssm-distr.c to list of sources
+## #
 ## # Revision 1.4  2005/10/07 02:48:45  nadya
 ## # create a rule for making an *.o file with mpicc
 ## # use $< in place of $? to compile on SUN
@@ -55,6 +58,7 @@ meme_p_SOURCES = \
         ../mp.c \
         ../oops.c \
         ../prior.c  \
+        ../pssm-distr.c  \
         ../read_seq_file.c \
         ../regress.c \
         ../seq2theta.c \
@@ -114,6 +118,8 @@ mp.o: ../mp.c
 oops.o: ../oops.c 
 	$(COMPILE_RULE)
 prior.o: ../prior.c  
+	$(COMPILE_RULE)
+pssm-distr.o: ../pssm-distr.c  
 	$(COMPILE_RULE)
 read_seq_file.o: ../read_seq_file.c 
 	$(COMPILE_RULE)
