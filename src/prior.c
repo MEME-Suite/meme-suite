@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2005/10/25 19:06:39  nadya
+ * rm old macro for Header, all info is taken care of by Id and Log.
+ *
  * Revision 1.2  2005/10/06 22:51:02  nadya
  * SUN compiler can't reduce expression inside define.
  * redefine array size to be an int from start.
@@ -335,4 +338,3 @@ static double lgam(double x)
   }
 } /* lgam */
 
-/* $Header$ */

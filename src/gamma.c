@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 00:19:25  nadya
- * Initial revision
+ * Revision 1.2  2005/10/25 19:06:39  nadya
+ * rm old macro for Header, all info is taken care of by Id and Log.
+ *
+ * Revision 1.1.1.1  2005/07/29 00:19:25  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -146,4 +149,3 @@ double loggamma(
   return ((x+0.5) * log(x+5.5)) - (x+5.5) + log(2.5066282746310005*s/x); 
 }
 
-/* $Header$ */

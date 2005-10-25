@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2005/10/25 19:06:39  nadya
+ * rm old macro for Header, all info is taken care of by Id and Log.
+ *
  * Revision 1.2  2005/10/02 00:20:33  nadya
  * update command line with a proper path
  *
@@ -504,4 +507,3 @@ extern void shuffle_cols(
   }
 } /* shuffle_cols */
 
-/* $Header$ */
