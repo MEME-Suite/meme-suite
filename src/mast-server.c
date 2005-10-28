@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.6  2005/10/28 22:44:19  nadya
+ * fix typo in "rm"
+ *
  * Revision 1.5  2005/09/15 21:27:12  nadya
  * fix db path for uploaded files
  *
@@ -423,7 +426,7 @@ void make_q_script(HEADER *a_header, char *motiffilename,
     job, a_header->description, rfilename, type);
   /* fprintf(qfile, "exit 0 \n"); */
 
-  fprintf(qfile, "/bin/r.m -f '%s' \n", motiffilename);
+  fprintf(qfile, "/bin/rm -f '%s' \n", motiffilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", dbfilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", rfilename);
   fprintf(qfile, "/bin/rm -f '%s' \n", qfilename);
