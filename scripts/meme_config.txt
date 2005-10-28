@@ -5,6 +5,10 @@
 # $Id$
 #
 # $Log$
+# Revision 1.7  2005/10/28 23:48:51  nadya
+# set MEME_LOGS and MEME_DB to user provided
+# need both environment settings when starting servers.
+#
 # Revision 1.6  2005/10/07 05:33:55  nadya
 # keep uniform name MEME_LOGS throughout scripts.
 #
@@ -32,7 +36,10 @@ MEME_BIN=$MEME_DIRECTORY/bin
 
 # directory where log files for meme/mast servers and the output 
 # of the meme/mat programs are kept. 
-MEME_LOGS=$MEME_DIRECTORY/LOGS
+MEME_LOGS="@MEMELOGS@"
+
+# database directory
+MEME_DB="@MEMEDB@"
 
 # UID to start servers
 MEME_USER=@MEMEUSER@

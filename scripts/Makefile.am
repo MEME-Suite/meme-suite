@@ -3,6 +3,10 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.14  2005/10/28 23:48:51  nadya
+## # set MEME_LOGS and MEME_DB to user provided
+## # need both environment settings when starting servers.
+## #
 ## # Revision 1.13  2005/10/05 06:17:56  nadya
 ## # rm .txt.csh: rule and anything related.
 ## # It breaks making meme_config.csh on solaris if non-gnu make is used
@@ -59,6 +63,8 @@ SEDSPEC = \
 	-e 's%@LAM_BIN@%$(LAMBIN)%'\
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
+	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
 	-e 's%@MASTPORT@%$(MAST_PORT)%'\
 	-e 's%@MEMEPORT@%$(MEME_PORT)%' \
@@ -68,6 +74,7 @@ SEDSPEC = \
 	-e 's%@MAX_TIME@%$(MAXTIME)%' \
 	-e 's%@N_PROCS@%$(NPROCS)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%'
+
 
 CONFIG = meme_config meme_config.csh
 
