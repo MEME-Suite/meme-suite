@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.27  2005/10/28 23:53:21  nadya
+## # make location of LOGS configurable
+## #
 ## # Revision 1.26  2005/10/25 21:25:20  nadya
 ## # make LOGS/ location configurable during "configure" step
 ## #
@@ -228,7 +231,7 @@ AC_ARG_ENABLE(
 # optimization
 AC_ARG_ENABLE(
     opt,
-    [  --enable-opt            Produce an executable with optimization. Default.],
+    [  --enable-opt            Produce an executable with optimization. Default compiler dependent.],
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
      fi],
