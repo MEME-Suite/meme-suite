@@ -61,8 +61,8 @@ via CVS access please see section "Installing from a CVS repository"
    $ make test
 
    If there are errors, the output files from each test will be kept in tests/results/
-   and these files can be compared to ones in tests/.  When tests pass without errors
-   the results/ direcotry with theoutput files is removed automatically. 
+   and these files can be compared to ones in tests/.  When all tests pass without errors,
+   the results/ directory and the output files it contains is removed automatically. 
 
    To install the software in the directory specified by "$prefix" do:
    $ make install
@@ -108,7 +108,7 @@ Then, do the installation starting with the configuration.
        # ln -s /etc/init.d/meme /etc/rc2.d/K57meme
        # ln -s /etc/init.d/meme /etc/rc3.d/S99meme
 
-4. Installing mast databases.
+4. Installing MAST databases.
    To download the databases go to the directory that was specified with
    the --with-db=DBDIR argument during configure step (1).  If none was
    given, then the default path to the database will be $prefix/db. This 
@@ -239,7 +239,7 @@ etc/  - contains the following files
         meme.csh - used for setting user environment for tcsh or csh 
         meme.sh - used for setting user environment for sh or bash
 lib/  - contains common Perl modules
-LOGS/ - directory for temporary files created by mast or MEME when jobs are
+LOGS/ - directory for temporary files created by MAST or MEME when jobs are
         submitted via web.
 tests/ - known correct output of MEME and MAST for specific sequences and databases.
          These files are used when running "make test" during installation or bin/runtests
