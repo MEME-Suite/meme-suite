@@ -172,8 +172,8 @@ Installation location
 Optional Features:
   --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
-  --enable-debug          Produce an executable with debugging symbols. Default none
-  --enable-opt            Produce an executable with optimization. Default
+  --enable-debug          Produce an executable with debugging symbols. Default none.
+  --enable-opt            Produce an executable with optimization. Default compiler dependent.
   --enable-serial         Produce only serial executables. Default parallel and serial.
                           Parallel will be disabled if no mpicc is found or if no batch
                           scheduler is found.
