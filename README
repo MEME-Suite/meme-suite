@@ -47,7 +47,7 @@ Optional software:
 
    1. The CGI.pm perl module is needed if the web site is to be installed, 
    2. A linux cluster running  Rocks (see http://www.rocksclusters.org) or
-      equivalent cluster environment.  Rocks provides all the required and 
+      similar cluster environment.  Rocks provides all the required and 
       optional software.
    3. MPI implementation is needed to run parallel version of MEME. One of 
       the following: 
