@@ -2,6 +2,10 @@
 #
 # $Id$
 # $Log$
+# Revision 1.7  2005/12/01 03:38:44  tbailey
+# Add new button to MEME DNA output to submit PSPM to JASPAR database for
+# searching against known DNA motifs.
+#
 # Revision 1.6  2005/10/13 21:15:52  nadya
 # move meme-explanation.html to etc/ to allow html conversion without installing web site
 #
@@ -268,6 +272,10 @@ while (($line = &next_section())) {
       } elsif ($name =~ /Motif \d+ position-specific p/) {	# pspm
 	$line1 = &format_hidden( "$section_name$motif_num", $line );
 	$line = $line1 . "<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSPM $motif_num'>\n";
+        if ($db eq "dna") {
+	  $line .= "<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'COMPARE PSPM $motif_num'>\n"; 
+	  $line .= "<B>to known motifs in <A HREF='http://jaspar.cgb.ki.se'>JASPAR database.</A></B>\n";
+        }
       } else {		# other sections
 	$line = &format_pre( $line );
       }
