@@ -133,8 +133,11 @@ Then, do the installation starting with the configuration.
       http://meme.sdsc.edu/meme/mast-databases.html#upstream.
    Then create a "background model file" for each of the upstream 
    databases by executing the command:
-      $ fasta-get-markov < db_name.na > db_name.bfile
-   where "db_name" is replaced with the name of each upstream database in turn.
+      $ csh
+      $ foreach f (`cat $prefix/etc/mast_upstream_db.list`)
+      $ set f = $f:r
+      $ fasta-get-markov < $f.na > $f.bfile
+      $ exit
 
 5. Configuring apache web access
    This part requires  root access to create a symbolic link from the document root
