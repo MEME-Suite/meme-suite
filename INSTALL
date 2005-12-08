@@ -128,6 +128,14 @@ Then, do the installation starting with the configuration.
    of the download will be emailed, and if there are errors, the command will need 
    to be repeated. 
 
+   You then need to add the "upstream" (promoter region)
+   databases by following the instructions at 
+      http://meme.sdsc.edu/meme/mast-databases.html#upstream.
+   Then create a "background model file" for each of the upstream 
+   databases by executing the command:
+      $ fasta-get-markov < db_name.na > db_name.bfile
+   where "db_name" is replaced with the name of each upstream database in turn.
+
 5. Configuring apache web access
    This part requires  root access to create a symbolic link from the document root
    directory to the web directory in MEME installation. For example, if MEME software
