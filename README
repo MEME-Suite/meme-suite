@@ -140,6 +140,12 @@ to create a distribution tar ball meme_VERSION.tar.gz
     ./configure
     make dist
 
+Whenever databases are added to MAST:
+	1) add the database to website/mast.html
+	2) add the database to website/mast-databases.html
+	3) add the database to etc/mast_db.list or etc/mast_upstream_db.list 
+
+
 
 =============================================================================
                           Known Issues    
