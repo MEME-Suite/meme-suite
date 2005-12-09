@@ -1,5 +1,5 @@
-bsubtilis_-500_50.na
-ecoli_-500_50.na
-yeast_-950_50.na
+bsubtilis_-500_50.na 	# bacillus subtilis
+ecoli_-500_50.na	# eschericia coli K12
+yeast_-950_50.na 	# saccharomyces cerevisiae
 hs.upstream.na
 mouse.upstream.na

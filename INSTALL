@@ -128,16 +128,33 @@ Then, do the installation starting with the configuration.
    of the download will be emailed, and if there are errors, the command will need 
    to be repeated. 
 
-   You then need to add the "upstream" (promoter region)
-   databases by following the instructions at 
-      http://meme.sdsc.edu/meme/mast-databases.html#upstream.
-   Then create a "background model file" for each of the upstream 
-   databases by executing the command:
-      $ csh
-      $ foreach f (`cat $prefix/etc/mast_upstream_db.list`)
-      $ set f = $f:r
-      $ fasta-get-markov < $f.na > $f.bfile
-      $ exit
+   You then need to add the "upstream" (promoter region) databases.  
+   Except as noted in that file, they are retrieved from http://rsat.scmbb.ulb.ac.be/rsat/.
+   The upstream databases are listed in file $prefix/etc/mast_upstream_db.list.
+   Each line in the file gives the name of the database, followed by "#", followed
+   by the name of the organism.  For example, 
+	"bsubtilis_-500_50.na # bacillus subtilis"
+   means the database name is "bsubtilis_-500_50.na", the organism is "bacillus subtilis",
+   and the file contains the -500 to +50 upstream regions of all genes.
+ 
+   To download the upstream database files do the following:
+   First point your browser to http://rsat.scmbb.ulb.ac.be/rsat/.
+   Then, click on "retrieve sequence" on the left side of that web page. 
+   Then, for each line in file $prefix/etc/mast_upstream_db.list:
+   	1) choose the organism in the "Organism" window 
+   	2) click "all" in the "Genes" field
+	3) set "Feature type" to "CDS"
+	4) set "Sequence type" to "upstream"
+	5) set "From" to the first value in the database file name
+	6) set "To" to the second value in the database file name
+	7) set "Sequence format" to "FASTA"
+	8) set "Sequence label" to "Gene Name"
+	9) set "Output" to "server"
+	10) save the resulting link target to a file named "x.na"
+		where "x.na" is the database name given 
+		in file $prefix/etc/mast_upstream_db.list
+	11) at the command line type "fasta-get-markov < "x".na > "x".bfile
+		where "x" is the database name without ".na"
 
 5. Configuring apache web access
    This part requires  root access to create a symbolic link from the document root

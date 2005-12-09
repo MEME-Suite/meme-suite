@@ -5,6 +5,10 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.3  2005/12/09 06:52:56  tbailey
+## Added detailed instructions for downloading upstream databases.
+## Put "K12" after E. coli database name to make clear which strain it is.
+##
 ## Revision 1.2  2005/09/14 00:39:52  nadya
 ## add mast sample sequences
 ##
@@ -116,7 +120,7 @@ and the results will be sent to you via e-mail.
 	    <OPTION VALUE = "c_elegans_cosmids none c_elegans_cosmids.na"> C. elegans (all cosmids)
 	    <OPTION VALUE = "dicty_gen dicty_gen.aa dicty_gen.na"> D. discoideum (Genbank)
 	    <OPTION VALUE = "drosoph drosoph.aa drosoph.na"> Drosophila 
-	    <OPTION VALUE = "ecoli ecoli.aa ecoli.na"> E. coli 
+	    <OPTION VALUE = "ecoli ecoli.aa ecoli.na"> E. coli
 	    <OPTION VALUE = "epd none epd"> epd
 	    <OPTION VALUE = "dbest none est"> est
 	    <OPTION VALUE = "est_human none est_human"> est (human)
@@ -172,7 +176,7 @@ and the results will be sent to you via e-mail.
 	     <OPTION VALUE = "Xylella_fastidiosa Xylella_fastidiosa.aa Xylella_fastidiosa.na"> Xylella fastidiosa
 	    <OPTION VALUE = "none none none"> -----Upstream Sequence Databases-----
 	      <OPTION VALUE = "B.subtilis_upstream none bsubtilis_-500_50.na"> B. subtilis (upstream)
-	      <OPTION VALUE = "E.coli_upstream none ecoli_-500_50.na"> E. coli (upstream)
+	      <OPTION VALUE = "E.coli_upstream none ecoli_-500_50.na"> E. coli K12 (upstream)
 	      <OPTION VALUE = "S.cerevisiae_upstream none yeast_-950_50.na"> S. cerevisiae (upstream)
               <OPTION VALUE = "human_upstream none hs.upstream.na"> Human (upstream)
               <OPTION VALUE = "mouse_upstream none mouse.upstream.na"> Mouse (upstream)
