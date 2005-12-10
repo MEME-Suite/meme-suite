@@ -1,8 +1,63 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
 <head>
-<title>MEME Suite Regression Testing</title>
+<!--
+$Log
+-->
+<title>MEME Suite Testing Plan</title>
 </head>
 <body bgcolor="white">
+<H1>MEME Suite Testing Plan</H1>
+<H2>Divisions of Testing</H2>
+There are multiple competing models of software testing
+and each classifies testing tasks differently. 
+For this project I suggest the following division of testing activities:
+<UL>
+<LI><b>System Testing&nbsp;</b>
+Tests the overall suitability of the software for release on all platfrom.
+It consists of multiple sub-tests:
+<UL>
+<LI><b>Installation testing&nbsp;</b>
+Tests that the distributed source can be configured, built, and
+installed correctly.
+<LI><b>Documentation testing&nbsp;</b>
+Tests that the documenation is complete, correct, and free
+from spelling and grammar errors.
+<LI><b>Integration testing&nbsp;</b>
+Tests that each of the command line tools and the web interface functions 
+correctly (correctness is defined by the specification).
+<LI><b>Unit Testing&nbsp;</b>
+Tests that individual functions at the module level function correctly.
+<LI><b>Regression Testing&nbsp;</b>
+Tests that fixes to known bugs have not been re-introduced.
+</UL>
+</UL>
+<H2>Current State of Testing in MEME and Meta-MEME</H2>
+MEME and Meta-MEME presently have only limted suites of integration tests.
+Both packages use purpose-made shell and Perl scripts to test the basic
+functionality of the command line tools called using a sub-set of the available
+options. In order to merge the two packages a set of common scripts should be
+created that duplicates the existing tests. These scripts have been started.
+See the <A HREF='./meme_sys_testing.html'>MEME System Testing Plan</A>,
+and the scripts <code>generate-meme_test.pl</code> and 
+<code>meme-test.pl</code>.
+<H2>System Testing Plan</H2>
+The need here is not so much for automation as for writen procedures
+that insure that each of the testing sub-tasks has been completed
+satisfactorily before a package is released, i.e. a release checklist.
+<H2>Installation Testinng Plan</H2>
+Before each release the candidate distribution should be downloaded,
+configured, built, integration tested, and installed, on each of the
+supported platforms. Automation of this should be supported by shell
+and Perl scripts that are stored in the version control system,
+but not be made part of the distribution.
+<H2>Documentation Testinng Plan</H2>
+Before each release the documentation files should be reviewed and
+updated to reflect any changes in the software. As with system testing
+this will primarily be handled procedurealy, but it would be nice
+if we could create automated tests of any examples in the documentation.
+<H2>Integration Testinng Plan</H2>
+<H2>Unit Testing Plan</H2>
+<H2>Regression Testing Plan</H2>
 </body>
 </html>
