@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.11  2005/12/13 00:58:10  nadya
+## # make creation of startup script conditional
+## #
 ## # Revision 1.10  2005/10/25 21:25:20  nadya
 ## # make LOGS/ location configurable during "configure" step
 ## #
@@ -45,21 +48,26 @@ SEDSPEC = \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' 
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
-STARTUP_IN = meme.linux.in meme.solaris.in
+STARTUP_IN = meme.linux.in meme.solaris.in meme.irix.in
 ETCFILES = \
     mast_db.list \
+	mast_upstream_db.list \
     prior1.plib \
     prior30.plib \
     meme.doc \
     mast.doc \
     meme-explanation.html
 
+if WANT_STARTUP
+STARTUP = meme.$(MACHID)
+endif
+
 etcdir = $(prefix)/etc
 etc_SCRIPTS = meme.sh meme.csh
 etc_DATA = $(ETCFILES)
 
 startupdir = $(prefix)/etc/startup
-startup_SCRIPTS = meme.$(MACHID)
+startup_SCRIPTS = $(STARTUP)
 
 meme.sh: meme.sh.in
 	$(SED) $(SEDSPEC) $? > $@
