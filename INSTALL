@@ -5,6 +5,11 @@ In prior versions, installation was driven by the interactive
 install script.  Starting with version 3.5.0 it is done using 
 GNU autoconf and automake tools.
 
+Please read this document in its entirety. While the installation
+and configuration are straight forward, all the features and steps
+needed to customize, compile and install the package are fully 
+explained here.
+
 ======================================================================================
 Table of Contents:
 ======================================================================================
@@ -41,7 +46,7 @@ via CVS access please see section "Installing from a CVS repository"
    $ ./configure [parameters here]
 
    In general, defaults are sufficient except providing installation directory.
-   To install server and client:
+   The default installation will install server and client:
    $ ./configure --prefix=install.path.here 
 
    To install everything (server, client and web) :
@@ -71,8 +76,7 @@ via CVS access please see section "Installing from a CVS repository"
    or with new configuration parameters, execute:
    $ make clean
    and then repeat configuration part of step 1.
-
-Then, do the installation starting with the configuration.
+   Then, do the installation starting with the configuration.
 
 3. Starting servers
    $ <install-path>/bin/memed start
