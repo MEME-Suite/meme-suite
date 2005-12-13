@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.28  2005/12/13 01:01:37  nadya
+## # add WANT_STARTUP for making platform dependent scripts in etc/
+## #
 ## # Revision 1.27  2005/10/28 23:53:21  nadya
 ## # make location of LOGS configurable
 ## #
@@ -179,6 +182,7 @@ case $host in
    *linux*)
       AC_DEFINE(Linux, [], [Using Linux])
       MACHID="linux"
+	  have_startup="yes"
       ;;
    *aix*)
       ac_mpicc_flags="-O3 -qstrict -qarch=pwr3 -qtune=pwr3"
@@ -197,10 +201,12 @@ case $host in
       ac_mpicc_flags="-O3"
       AC_DEFINE(IRIX64, [], [Using IRIX64])
       MACHID="irix"
+	  have_startup="yes"
       ;;
    *irix*)
       ac_mpicc_flags="-O3"
       MACHID="irix"
+	  have_startup="yes"
       ;;
    *solaris*|*sunos*)
       if test "${CC}" != "gcc"; then
@@ -211,9 +217,11 @@ case $host in
       AC_CHECK_LIB([socket], [socket], [], [AC_MSG_ERROR([Socket library not found])])
       LIBS="-lsocket -lnsl -lm"
       MACHID="solaris"
+	  have_startup="yes"
       ;;
 esac
 
+AM_CONDITIONAL(WANT_STARTUP, test ["$have_startup" = yes])
 
 ####################################
 # Check for configuration switches
