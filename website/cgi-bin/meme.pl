@@ -3,6 +3,10 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.10  2005/12/15 06:27:42  tbailey
+## Don't allow more than $MAXSITES sequences in OOPS mode.
+## Set maxsites to minimum of number of sequences and $MAXSITES in ZOOPS mode.
+##
 ## Revision 1.9  2005/10/02 01:00:10  nadya
 ## move meme-client and mast-client names into Globals and use variables instead.
 ##
@@ -152,32 +156,45 @@ if ($datafile_name) {
 if ($sequences_given) {
   &check_data;
 }
-if ($nerrors == 0) {
 
-  # Make sure the data was in FASTA format or got converted correctly. 
-  if ($num == 0) {
-    &whine("
-      MEME was unable to read your data. <BR>
-      Please check to be sure that your data is 
-      <A HREF=../help_format.html> formatted</A> properly.  <BR>
-      If you are still having trouble, you can try to convert
-      your data to 
-      <A 
-	HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html>
-      FASTA format</A> using the
-      <A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html>
-      ReadSeq</A> program and then resubmit it.
-    ");
-  }
+# Make sure the data was in FASTA format or got converted correctly. 
+if ($nerrors == 0 && $num == 0 ) {
+  &whine("
+    MEME was unable to read your data. <BR>
+    Please check to be sure that your data is 
+    <A HREF=../help_format.html> formatted</A> properly.  <BR>
+    If you are still having trouble, you can try to convert
+    your data to 
+    <A 
+      HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html>
+    FASTA format</A> using the
+    <A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html>
+    ReadSeq</A> program and then resubmit it.
+  ");
+}
 
-  # Make sure there isn't too much data.
-  if ($total > $MAXDATASET) {
-    &whine("
-      The data you have entered contains more than $MAXDATASET characters.  
-      MEME cannot process it at this time. <BR>
-      Please submit a smaller dataset.
-    ");
-  }
+# Make sure there isn't too much data.
+if ($total > $MAXDATASET) {
+  &whine("
+    The data you have entered contains more than $MAXDATASET characters.  
+    MEME cannot process it at this time. <BR>
+    Please submit a smaller dataset.
+  ");
+}
+
+# Make sure there aren't too many sequences in OOPS mode 
+if ($dist eq "oops" && $num > $MAXSITES) {
+  &whine("
+    Your dataset must contain no more than $MAXSITES sequencs when you specify
+    that the motif is <I>distributed</I> one per sequence.
+    Please input a dataset with no more than $MAXSITES sequences or chose a
+    different motif distribution.
+  ");
+}
+
+# Set the maximum number of sites in ZOOPS mode if not specified
+if ($dist eq "zoops" && !$maxsites) {
+  $maxsites = min($num, $MAXSITES);
 }
 
 # check that DNA dataset specified if using DNA switches
