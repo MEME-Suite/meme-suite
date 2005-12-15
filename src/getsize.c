@@ -2,6 +2,11 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2005/12/15 05:32:10  tbailey
+ * getsize.c: Change getsize behavior: unless -nd given, duplicate sequences are flagged
+ *   and NOT counted.
+ * meme-cs.h: remove some Architecture checks to fix Cygwin version
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -145,6 +150,21 @@ extern int main(
     /* Skip weights */
     if (strcmp(sample_name, "WEIGHTS")==0) continue;
 
+    if (print_duplicates) { /* ignore duplicate (same sample name) sequences */
+      if (hash_lookup(sample_name, 0, ht_seq_names)) {
+	fprintf(stderr, "Duplicate sequence: %s.\n", 
+          sample_name);
+	/* free up unneeded space */
+	myfree(sample_name);
+	myfree(id);
+	myfree(seq);
+	continue;
+      }
+      hash_insert(sample_name, 0, ht_seq_names);	/* put name in table */
+    } else {
+      myfree(sample_name);
+    }
+
     /*
        Count letters used in sequence.
     */
@@ -155,42 +175,28 @@ extern int main(
 	  for (j=0; j<3; j++) {		/* frame */
 	    int f = j + 3 * i;
 	    for (k=j; k<length-2; k+=3) {
-              /* hash DNAB codon to PROTEINB*/
-              int index = chash(TRUE, FALSE, seq+k);
-              alphabet[f][index]++;
-              total_res[f]++;
+	      /* hash DNAB codon to PROTEINB*/
+	      int index = chash(TRUE, FALSE, seq+k);
+	      alphabet[f][index]++;
+	      total_res[f]++;
 	      if (print_codons && f == 0) {		/* frame 0 */
-                int i1 = dnabhash(seq[k]); 
-                int i2 = dnabhash(seq[k+1]); 
-                int i3 = dnabhash(seq[k+2]); 
+		int i1 = dnabhash(seq[k]); 
+		int i2 = dnabhash(seq[k+1]); 
+		int i3 = dnabhash(seq[k+2]); 
 		codons[i1][i2][i3]++;
-              }
-            }
+	      }
+	    }
 	  } /* frame */
 	} /* strand */
       } else {					/* don't translate */
 	for (i=0; i<length; i++) alphabet[0][hash(seq[i])]++;
-        total_res[0] += length;
+	total_res[0] += length;
       } /* xlate_dna */
-    } /* count letters used in sequence */
+    } /* !l_only */
 
     /* free up unneeded space */
     myfree(id);
     myfree(seq);
-
-    /* ignore duplicate (same sample name) sequences */
-    if (print_duplicates) {
-      if (hash_lookup(sample_name, 0, ht_seq_names)) {
-	fprintf(stderr, "Duplicate sequence: %s (sequence number %d).\n", 
-          sample_name, n_samples+1);
-	myfree(sample_name);
-        n_samples++;
-	continue;
-      }
-      hash_insert(sample_name, 0, ht_seq_names);	/* put name in table */
-    } else {
-      myfree(sample_name);
-    }
 
     /* record maximum length of actual sequences */
     max_slength = MAX(length, max_slength);
@@ -198,9 +204,8 @@ extern int main(
 
     if (l_only) printf("%ld\n", length);
 
-    n_samples++;
-    if (print_frequencies && n_samples%1000 == 0) 
-      fprintf(stderr, "%d\r", n_samples);
+    n_samples++;				/* number of non-duplicate sequences */
+    if (print_frequencies && n_samples%1000 == 0) fprintf(stderr, "%d\r", n_samples);
   } /* read_sequence */
 
   /* print results */
