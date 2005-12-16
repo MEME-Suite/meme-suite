@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.15  2005/12/16 23:34:33  nadya
+## # reorganize scripts separation for serer and client.
+## #
 ## # Revision 1.14  2005/10/28 23:48:51  nadya
 ## # set MEME_LOGS and MEME_DB to user provided
 ## # need both environment settings when starting servers.
@@ -75,37 +78,62 @@ SEDSPEC = \
 	-e 's%@N_PROCS@%$(NPROCS)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%'
 
-
 CONFIG = meme_config meme_config.csh
 
+if SERVER
+SCRIPTS_SERVER = \
+    lrun \
+    mailer \
+    memed \
+    plot-usage \
+    start-mast \
+    start-meme \
+    texit \
+    update-plot-usage \
+    usage-reports 
+endif
+
 SCRIPTS_CLIENT = \
-        meme-client \
-        mast-client
+    download \
+    cat_max \
+    compare_dates \
+    fasta-get-markov \
+    fasta-make-index \
+    fasta-shuffle-letters \
+    fasta-unique-names \
+    make_logodds \
+    mast \
+    mast-client \
+    mast2html \
+    meme \
+    meme-client \
+    meme2html \
+    plotgen \
+    roc \
+    rocket \
+    runtests \
+    sd \
+    transfac2meme \
+    update_mast_databases \
+    update_meme_tests 
 
 REST = \
-	download \
-	plot-usage \
-	plotgen \
-	rocket \
-	sd \
-	texit \
-	usage-reports \
-	update_meme_tests  
+    download \
+    plot-usage \
+    plotgen \
+    rocket \
+    sd \
+    texit \
+    usage-reports \
+    update_meme_tests  
 
-if SERVER
 etcdir = $(prefix)/etc
 etc_DATA = $(CONFIG)
 
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = convert2html.pl
-SCRIPTS_SERVER = \
-	$(TXT_FORMATTED) \
-	$(REST) \
-	meme2html \
-	mast2html 
-endif
 
-bin_SCRIPTS = $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT)
+bin_SCRIPTS = $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) 
 TESTS = runcheck
 
 convert2html.pl: convert2html.txt
@@ -131,14 +159,16 @@ TXTFILES = \
 	meme-client.txt \
 	meme.txt \
 	mast.txt \
+	meme_config.txt \
+	meme_config.csh.txt \
 	start-mast.txt  \
 	start-meme.txt  \
 	transfac2meme.txt \
 	update-plot-usage.txt \
 	update_mast_databases.txt \
-        memed.txt \
-        runtests.txt \
-        roc.txt
+	memed.txt \
+   	runtests.txt \
+   	roc.txt
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
@@ -191,7 +221,6 @@ meme_config.csh: meme_config.csh.txt
 
 CLEANFILES = \
 	$(TXT_FORMATTED) \
-	$(CONFIG) \
 	convert2html.pl \
 	meme2html \
 	mast2html 
@@ -200,8 +229,6 @@ EXTRA_DIST = \
 	$(TXTFILES) \
 	$(REST) \
 	$(TESTS) \
-	meme_config.txt \
-	meme_config.csh.txt \
 	convert2html.txt \
 	meme2html.pl \
 	mast2html.pl 
