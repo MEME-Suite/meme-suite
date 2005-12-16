@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.3  2005/12/16 21:50:39  nadya
+## # always install files in tests/
+## #
 ## # Revision 1.2  2005/08/20 04:13:39  nadya
 ## # add missing tests results
 ## #
@@ -13,10 +16,8 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if SERVER
 testdir = $(prefix)/tests
 test_DATA = $(DATAFILES)
-endif
 
 DATAFILES = \
 	INO_up800.s \
