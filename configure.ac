@@ -3,6 +3,11 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.30  2005/12/16 23:31:55  nadya
+## # if parallel is disabled make server disabled.
+## # currently this is for mac and more likely cygwin platforms
+## # or when no mpi is installed.
+## #
 ## # Revision 1.29  2005/12/16 05:08:35  tbailey
 ## # Add support for CYGWIN operating system.
 ## #
@@ -327,6 +332,10 @@ AC_ARG_ENABLE(
     server,
     [  --enable-server         Produce server executables. Default is enabled.],
     server=$enableval, server=yes)
+
+if test "$parallel" = "no"; then
+    server="no";
+fi
 AM_CONDITIONAL(SERVER, test ["$server" != no])
 
 # enable client installation
