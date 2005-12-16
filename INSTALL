@@ -13,24 +13,28 @@ explained here.
 ======================================================================================
 Table of Contents:
 ======================================================================================
-A. Installing from a tarball
+A. Installing from a downloaded .tar.gz file (tarball)
 B. Installing from a CVS repository 
 C. Customizing configuration
 D. Installation Examples
 E. Parallel MEME 
 
 ======================================================================================
-A. Installing MEME software from a tarball
+A. Installing MEME software from a downloaded .tar.gz file (tarball)
 ======================================================================================
-It is recommended to create a MEME user prior to installation.
 The latest release of the MEME/MAST software can be obtained from 
     http://meme.nbcr.net/meme/meme-download.html
+The file will have a name like: meme_VERSION.tar.gz, where "VERSION"
+is three numbers separated by dots.  This file is called a "tarball".
+In what follows, you should type the actual version numbers in place
+of "VERSION" without any spaces.
+
 Put the tarball you obtained from the web site in a directory where you 
-want to build the software. If the software distribution was obtained 
+want to build the software.  If the software distribution was obtained 
 via CVS access please see section "Installing from a CVS repository" 
 
 0. on UNIX machines do
-   $ gunzip  -c meme_VERSION.tar.gz | tar xvf -
+   $ gunzip -c meme_VERSION.tar.gz | tar xvf -
    $ cd meme_VERSION 
 
 1. Configure 

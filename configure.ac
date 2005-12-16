@@ -3,6 +3,9 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.29  2005/12/16 05:08:35  tbailey
+## # Add support for CYGWIN operating system.
+## #
 ## # Revision 1.28  2005/12/13 01:01:37  nadya
 ## # add WANT_STARTUP for making platform dependent scripts in etc/
 ## #
@@ -175,6 +178,10 @@ USER=`whoami`
 
 # Check for platform-specific settings
 case $host in
+   *cygwin*)
+      AC_DEFINE(CYGWIN, [], [Using cygwin])
+      MACHID="cygwin"
+      ;;
    *darwin*)
       AC_DEFINE(MACOSX, [], [Using MacOS X])
       MACHID="darwin"

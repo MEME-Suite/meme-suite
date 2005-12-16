@@ -2,13 +2,8 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.3  2005/12/15 05:32:10  tbailey
- * getsize.c: Change getsize behavior: unless -nd given, duplicate sequences are flagged
- *   and NOT counted.
- * meme-cs.h: remove some Architecture checks to fix Cygwin version
- *
- * Revision 1.2  2005/10/19 20:33:57  nadya
- * add checking for MACOSX to prevent clash with OS-defined accept(),bind(),conenct()
+ * Revision 1.4  2005/12/16 05:08:36  tbailey
+ * Add support for CYGWIN operating system.
  *
  * Revision 1.1.1.1  2005/07/29 18:44:08  nadya
  * Importing from meme-3.0.14, and adding configure/make
@@ -52,7 +47,7 @@
 
 #ifndef SunOS
 
-  #if !defined(Linux) && !defined(MACOSX)
+  #if !defined(Linux)
     #if !defined(IRIX64) && !defined(ibmrs6000)
       int accept(int, struct sockaddr *, int *);
       int bind(int, CONST struct sockaddr *, int);
@@ -65,6 +60,11 @@
 
   #ifdef intelparagon
     unsigned short htons(unsigned int);
+  #else
+    #if !defined(crayc90) && !defined(crayt3e) && !defined(MACOSX) \
+  && !defined(IRIX64) && !defined(Linux) && !defined(ibmrs6000)
+      unsigned short htons(unsigned short);
+    #endif
   #endif
 
 #endif
