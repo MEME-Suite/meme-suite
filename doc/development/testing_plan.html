@@ -5,6 +5,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.6  2005/12/16 19:13:12  cegrant
+# Draft of testing plan.
+#
 # Revision 1.5  2005/12/13 06:07:54  nadya
 # add cvs logging and id
 #
@@ -25,26 +28,26 @@ and each classifies testing tasks differently.
 For this project I suggest the following division of testing activities:
 <UL>
 <LI><b>System Testing&nbsp;</b>
-Tests the overall suitability of the software for release on all platfrom.
+Tests the overall suitability of the software for release on all platform.
 It consists of multiple sub-tests:
 <UL>
 <LI><b>Installation testing&nbsp;</b>
 Tests that the distributed source can be configured, built, and
 installed correctly.
 <LI><b>Documentation testing&nbsp;</b>
-Tests that the documenation is complete, correct, and free
+Tests that the documentation is complete, correct, and free
 from spelling and grammar errors.
 <LI><b>Integration testing&nbsp;</b>
 Tests that each of the command line tools and the web interface functions 
 correctly (correctness is defined by the specification).
 <LI><b>Unit Testing&nbsp;</b>
-Tests that individual functions at the module level function correctly.
+Tests that individual functions and modules function correctly.
 <LI><b>Regression Testing&nbsp;</b>
 Tests that fixes to known bugs have not been re-introduced.
 </UL>
 </UL>
 <H2>Current State of Testing in MEME and Meta-MEME</H2>
-MEME and Meta-MEME presently have only limted suites of integration tests.
+MEME and Meta-MEME presently have only limited suites of integration tests.
 Both packages use purpose-made shell and Perl scripts to test the basic
 functionality of the command line tools called using a sub-set of the available
 options. In order to merge the two packages a set of common scripts should be
@@ -53,22 +56,80 @@ See the <A HREF='./meme_sys_testing.html'>MEME System Testing Plan</A>,
 and the scripts <code>generate-meme_test.pl</code> and 
 <code>meme-test.pl</code>.
 <H2>System Testing Plan</H2>
-The need here is not so much for automation as for writen procedures
+The need here is not so much for automation as for written procedures
 that insure that each of the testing sub-tasks has been completed
 satisfactorily before a package is released, i.e. a release checklist.
-<H2>Installation Testinng Plan</H2>
+<H2>Installation Testing Plan</H2>
 Before each release the candidate distribution should be downloaded,
 configured, built, integration tested, and installed, on each of the
-supported platforms. Automation of this should be supported by shell
+supported platforms. Automation should be supported by shell
 and Perl scripts that are stored in the version control system,
-but not be made part of the distribution.
-<H2>Documentation Testinng Plan</H2>
+but are not included in the distribution.
+<H2>Documentation Testing Plan</H2>
 Before each release the documentation files should be reviewed and
 updated to reflect any changes in the software. As with system testing
-this will primarily be handled procedurealy, but it would be nice
+this will primarily be handled procedurally, but it would be nice
 if we could create automated tests of any examples in the documentation.
-<H2>Integration Testinng Plan</H2>
+<H2>Integration Testing Plan</H2>
+Tests should be written that exercise all the options of all 
+the command-line tools in the suite. Additional tests should be written that
+exercise the web applications included in the suite. These tests should be
+automated, which will require writing a framework of scripts in Perl.
+The scripts described in <A HREF='./meme_sys_testing.html'>Meme System
+Testing Plan</A> will provide a starting point.
 <H2>Unit Testing Plan</H2>
+Most software development strategies now agree that unit testing
+by developers is essential for a successful project.
+In the ideal unit testing plan, every developer would write tests at
+the function and module
+for every function and every class before writing the implementation.
+Not only would this catch gross bugs, but it would expose ambiguities
+in the specification at an early stage. 
+The cost of unit testing is that more lines of code must be written,
+albeit rather simple code.
+This cost is ameliorated by making use of unit testing packages that
+provide some infrastructure for writing tests.
+Three popular open source packages supporting unit testing in C programs are 
+<A href='http://sourceforge.net/projects/cut'>CUT</A>,
+<A href='http://sourceforge.net/projects/check'>Check</A>,
+and
+<A href='http://sourceforge.net/projects/cunit'>C Unit</A>.
+The first two may be more suitable because they are available
+under the zlib/lbpng and LGPL licenses respectively.
+C Unit is only available under the GPL,
+which may be too restrictive for the MEME suite.
+<P>
+We are starting with a substantial code base for which we have no unit tests.
+Since that code seems to be working correctly,
+I would suggest that we concentrate on tests for new code,
+and only add tests for existing code as it is substantially modified.
+Before a developer begins work on a new function they should write a
+test that checks that the function returns the correct values and
+produces the correct side-effects when given correct arguments.
+Additional tests should determine that correct error messages are
+generated in common error conditions.
+The tests should be organized by module and scripts should be written that
+automate running all tests for a module (each of the testing packages
+listed provides a framework that makes this trivial).
+<P>
+The full suite of unit tests should be run using the GNU code coverage tool
+<a href='http://gcc.gnu.org/onlinedocs/gcc/Gcov.html'><code>gcov</code></a>.
+This will tell us how complete our testing is
+and allow us to insure that critical sections of code are tested.
 <H2>Regression Testing Plan</H2>
+The purpose of regression testing is to insure that once bugs are fixed,
+they are not inadvertently re-introduced by later code changes.
+The tests may be part of the unit tests or part of the integration tests.
+To support regression testing we will need to track the history of bugs
+in the MEME suite. We will need to record how the bug was reported,
+a brief summary of the bug,
+who has worked on it,
+how to reproduce the bug,
+a brief summary of how the bug was resolved,
+and the location of the test that demonstrates the bug,
+and its resolution.
+We may be able to get by with a plain-text log file,
+but we may want to consider using a formal bug tracking system
+like <a href='http://www.bestpractical.com/rt/download.html'>RT</a>.
 </body>
 </html>
