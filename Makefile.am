@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.13  2005/12/16 23:29:08  nadya
+## # make install-data-hook target available in non-server mode
+## #
 ## # Revision 1.12  2005/10/25 21:25:20  nadya
 ## # make LOGS/ location configurable during "configure" step
 ## #
@@ -48,9 +51,13 @@ AUTOMAKE_OPTIONS = no-dependencies
 SUBDIRS = src scripts tests etc website
 
 if SERVER
-install-data-hook:
-	mkdir -p $(MEME_DB)
+install-data-hook: dbdir
+else
+install-data-hook: 
 endif
+
+dbdir:
+	mkdir -p $(MEME_DB)
 
 install-data-local:
 	mkdir -p $(MEME_LOGS)
