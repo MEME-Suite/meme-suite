@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.2  2005/12/16 06:18:17  nadya
+## add info on checksum and database requirements
+##
 ## Revision 1.1  2005/12/15 21:13:53  nadya
 ## initial revision.
 ## This file should go on the web download site.
@@ -120,11 +123,23 @@ specified in the README file included in the release distribution meme_3.0.14.ta
 
 <p>The software is distributed as a source tarball
 <code>meme_VERSION.tar.gz</code>. For each file there is a corresponding file
-with the checksum <code>meme_VERSION.md5sum</code>. When downloading the
+with the MD5 checksum <code>meme_VERSION.md5sum</code>. When downloading the
 software, please make sure you download the corresponding checksum file and verify
-the the checksum information is correct. Here is the checksum information for
-available MEME versions:</p>
-
+that the checksum information is correct. Depending on a platform and
+available software, the verification command can be different. Here there are 3
+possible ways to do verification:
+<ol class="withnum">
+<li>Using md5sum command, usually available on Linux.
+<br><code>$ md5sum meme_VERSION.tar.gz</code></li>
+<br>
+<li>Using md5 command, usually available on Solaris.
+<br><code>$ md5 meme_VERSION.tar.gz</code></li>
+<br>
+<li>Using openssl command, usually available on any UNIX.
+<br><code>$ openssl dgst -md5 meme_VERSION.tar.gz</code></li>
+</ol>
+The output of the command (numerical part) should be exactly the same as one provided in the
+checksum file. Here is the checksum information for available MEME versions:</p>
 <center>
 <table class="small" border=1  cellspacing=0>
 <tr>
@@ -157,7 +172,8 @@ MEME has been used successfully on the following platforms
 <ul>
 <li>Memory     10 Mb</li>
 <li>Disk      100 Mb</li>
-<li>Database  ~26 Gb  (needed if installing servers)</li>
+<li>Additional sufficient (approximately 26 Gb) diskspace is needed to store
+sequence databases required by MAST. No need if using only MEME.</li>
 </ul>
 <p>[<a href="#top"> Top </a>]</p>
 
