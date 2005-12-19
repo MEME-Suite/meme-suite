@@ -1,0 +1,197 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<!---
+# $Id$
+#
+# $Log$
+# Revision 1.1  2005/12/19 20:36:41  noble
+# Initial version.
+#
+#
+#
+--->
+
+<html>
+<title>The MEME Suite: Coding Standards</title>
+<body>
+<blockquote>
+
+<h1>Coding standards</h1>
+
+<h3>Object-oriented philosophy</h3>
+
+<p>
+Although the MEME Suite is written in C, we aim to produce modularized
+code, with each module acting like a C++ object.  In particular, a
+<code>struct</code> object should be encapsulated in a pair of
+<code>.c</code> and <code>.h</code> files.  The fields of the struct
+should only appear in the <code>.c</code> file, and the
+<code>.h</code> file should provide access routines of the form
+<code>get_&lt;object&gt;_&lt;field&gt;</code> and
+<code>set_&lt;object&gt;_&lt;field&gt;</code>.  Each module should
+also provide <code>new_&lt;object&gt;</code> and
+<code>free_&lt;object&gt;</code> functions.
+</p>
+
+
+<h3>Syntactic standards</h3>
+
+<ul>
+
+<li>
+Insert a space after every comma.
+
+<li>
+Use no more than eight parameters per function.
+
+<li>
+Use underscores, rather than internal capitalization, to separate
+multi-word variable and function names.
+
+<li>
+Indent two characters per level.  Note that, within emacs, this
+indentation can be automatically achieved by appending the following
+comment at the end of the file:
+
+<pre>
+/*
+ * Local Variables:
+ * mode: c
+ * c-basic-offset: 2
+ * End:
+ */
+</pre>
+
+This comment should be included in every <code>.c</code> and
+<code>.h</code> file.
+
+
+<li>
+Make each line at most 80 characters wide.
+
+<li>
+Follow the keywords <code>for</code>, <code>while</code>, etc. by a
+brace on the same line.  Do not leave off the braces, even for a
+single-line block.
+
+<li>
+Place each end brace on a line of its own.
+
+<li>
+The keyword <code>else</code> may optionally "cuddle" between two
+braces:
+<pre>
+  } else {
+</pre>
+
+<li>
+Do not use single-letter variable names.
+
+<li>
+Name loop indices using <code>&lt;name&gt;_idx</code>.
+
+<li>
+Use only the following allowed abbreviations:
+<ul>
+
+<li>
+num = number
+
+<li>
+cur = current
+
+</ul>
+
+<li>
+Use all lowercase characters.  The only exceptions are constants,
+which are written in all uppercase.
+
+<li>
+Precede each function definition with a block comment.  The comment
+should be contained within two rows of asterisks.  The comment itself
+should give a brief description of the function, and should describe
+the input and output parameters and side effects.
+
+<li>
+Begin each file with a header of the following form:
+<PRE>
+/*****************************************************************************
+ * FILE: sample-file.c
+ * AUTHOR: William Stafford Noble
+ * CREATE DATE: 01/01/04
+ * PROJECT: MEME Suite
+ * VERSION: $Revision$
+ * DESCRIPTION: Insert brief description of file contents here.
+ *****************************************************************************/
+</PRE>
+
+<li>
+Name files using hyphens rather than underscores.
+
+<li>
+Use <code>/*  */</code> comment style only for multi-line comments.
+Use <code>//</code> comment style for single-line comments.
+
+<li>
+Enumerated types should be defined in all caps as
+<code>&lt;type&gt;_T</code>, and values of the type should take
+integer values starting at 0, with names like
+<code>&lt;name&gt;_&lt;type&gt;</code>.  The zeroth value should be
+reserved for <code>INVALID_&lt;type&gt;</code>.  All <code>if</code>
+statements that handle the type should handle all possible values.
+
+<li>
+Known deviations from the coding standards and other bugs should be
+indicated with a one-line comment like this:
+
+<pre>
+// FIXME (WSN 19-Dec-05): Create access routines for this module.
+</pre>
+
+</ul>
+
+<h3>Command line standards</h3>
+
+<ul>
+
+<li>
+All command lines should be of the following form:
+
+<pre>
+     command [options] arg1 arg2
+</pre>
+
+where <code>arg1 arg2</code> are required arguments.  Obviously, the
+number of required arguments will differ by program, but every program
+will have at least one required argument.
+
+<li>
+Every program should send its primary output to standard output, and
+should produce informative status messages on standard error.
+
+<li>
+Command line option names should be verbose, and should be preceded
+with a double hyphen.
+
+<li>
+Multi-word command line options should have internal hyphens.
+
+<li>
+Where it makes sense, a hyphen on the command line in place of a file
+name should be interpreted to mean "read from standard input."  Where
+this is possible, it should be documented.
+
+<li>
+Every program should provide a <code>--verbose [0|1|2|3|4]</code>
+option that controls the verbosity of messages to standard error.
+
+<li>
+The usage message should list the default value for every option.
+
+</ul>
+
+<h3>Compilation and makefile standards</h3>
+
+</blockquote>
+</body>
+</html>
