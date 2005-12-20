@@ -4,6 +4,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.3  2005/12/20 00:42:30  cegrant
+# Added some suggested coding standards.
+#
 # Revision 1.2  2005/12/19 20:44:10  noble
 # Change required header format.
 #
@@ -48,6 +51,25 @@ Insert a space after every comma.
 Use no more than eight parameters per function.
 
 <li>
+
+If a function call doesn't fit on one line,
+place each argument on a separate line.
+For example:
+
+<pre>
+  foo(
+    parameter1,
+    parameter2,
+    paramater3,
+    parameter4,
+    parameter5
+  );
+</pre>
+
+This does use a lot of vertical space,
+but it makes changes to function signatures less error prone.
+
+<li>
 Use underscores, rather than internal capitalization, to separate
 multi-word variable and function names.
 
@@ -66,11 +88,32 @@ comment at the end of the file:
 </pre>
 
 This comment should be included in every <code>.c</code> and
-<code>.h</code> file.
+<code>.h</code> file. 
+<P>
+In vim this is set by including the line 
+
+<pre>
+set tabstop=2
+</pre>
+
+in your .vimrc file.
 
 
 <li>
 Make each line at most 80 characters wide.
+
+<li>
+
+Configure your editor to use spaces rather then tabs for indentation.
+In emacs this is done by setting <code>indent-tabs-mode</code> 
+to <code>nil</code>.
+In vim this is set by including the line
+
+<pre>
+set expandtab
+</pre>
+
+in your .vimrc file.
 
 <li>
 Follow the keywords <code>for</code>, <code>while</code>, etc. by a
@@ -85,6 +128,32 @@ The keyword <code>else</code> may optionally "cuddle" between two
 braces:
 <pre>
   } else {
+</pre>
+
+<li>
+
+Use parentheses to make expression precedence explicit.
+
+<li>
+
+When an expression continues over more then one line,
+begin the continuation line with an operator whenever possible.
+For example:
+
+<pre>
+  foo = param1 + param2 + param3
+    + param4 + param5;
+</pre>
+
+
+<li>
+
+When a fixed string assignment continues over more then one line,
+take advantage of ANSI C's implicit concatentation:
+
+<pre>
+  string = "this is a really long string"
+    " that runs over two lines";
 </pre>
 
 <li>
@@ -121,6 +190,9 @@ Begin each file with a header of the following form:
 /*****************************************************************************
  * $Id$
  * $Log$
+ * Revision 1.3  2005/12/20 00:42:30  cegrant
+ * Added some suggested coding standards.
+ *
  * Revision 1.2  2005/12/19 20:44:10  noble
  * Change required header format.
  *
@@ -192,10 +264,18 @@ option that controls the verbosity of messages to standard error.
 <li>
 The usage message should list the default value for every option.
 
+<li>
+If you find yourself making small changes in a file that doesn't meet these
+coding standards, write your changes in the existing style of the file.
+If you are making a substantial revision to the file, take the time
+to bring the entire file into conformance with these standards.
+
 </ul>
 
 <h3>Compilation and makefile standards</h3>
 
+Write code to the ANSI C standard. Default GNU extensions are allowed.
+Compile with <code>-Wall</code>.
 </blockquote>
 </body>
 </html>
