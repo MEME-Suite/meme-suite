@@ -3,6 +3,9 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.7  2005/12/21 20:20:07  nadya
+## # add meme-install.html
+## #
 ## # Revision 1.6  2005/10/13 21:15:52  nadya
 ## # move meme-explanation.html to etc/ to allow html conversion without installing web site
 ## #
@@ -62,6 +65,7 @@ FILES = \
 	meme-faq.html \
 	meme-input.html \
 	meme-intro.html \
+	meme-install.html \
 	meme-output-example.html \
 	motif-format.html \
 	papers.html \
