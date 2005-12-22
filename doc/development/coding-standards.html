@@ -4,6 +4,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.6  2005/12/22 19:26:32  noble
+# *** empty log message ***
+#
 # Revision 1.5  2005/12/22 19:02:19  cegrant
 # Added information about doxygen documentation system.
 #
@@ -184,49 +187,6 @@ enumerated types (see below) and macros, which are written in all
 uppercase.
 
 <li>
-Precede each function definition with a block comment.  The comment
-should conform to doxygen standards, and should give a brief
-description of the function, as well as describing the input and
-output parameters and side effects. The documentation for doxygen can be found
-<a href='http://www.stack.nl/~dimitri/doxygen/manual.html'>here</a>.
-Doxygen is a program documentation system similar to Javadoc,
-but more flexible. It can produce documenation in HTML or TeX
-formats among others.
-A simple C program following basic doxygen markup standards is
-<a href='./sample_doxygen/test.c'>here</a>.
-The doxygen HTML output for that program is
-<a href='./sample_doxygen/index.html'>here</a>.
-
-<li>
-Function parameters lists should begin with input parameters, followed
-by input/output parameters, followed by output parameters.  In the
-formal parameter list, each parameter should be followed by a one-line
-explanatory comment.
-
-<li>
-Begin each file with a header of the following form:
-<PRE>
-/*****************************************************************************
- * $Id$
- * $Log$
- * Revision 1.5  2005/12/22 19:02:19  cegrant
- * Added information about doxygen documentation system.
- *
- * Revision 1.4  2005/12/21 21:13:58  noble
- * Modifications based on phone conversation with Tim Bailey.
- *
- * Revision 1.3  2005/12/20 00:42:30  cegrant
- * Added some suggested coding standards.
- *
- * Revision 1.2  2005/12/19 20:44:10  noble
- * Change required header format.
- *
- * PROJECT: MEME Suite
- * DESCRIPTION: Insert brief description of file contents here.
- *****************************************************************************/
-</PRE>
-
-<li>
 Name files using hyphens rather than underscores.
 
 <li>
@@ -250,6 +210,53 @@ indicated with a one-line comment like this:
 </pre>
 
 </ul>
+
+<h3>Structured comments</h3>
+
+<p>
+The MEME Suite uses <a
+href='http://www.stack.nl/~dimitri/doxygen/manual.html'>doxygen</a> to
+produce HTML pages directly from structured comments in the source
+code.  A simple C program following basic doxygen markup standards is
+<a href='./sample_doxygen/test.c'>here</a>, and the corresponding HTML
+output for that program is <a
+href='./sample_doxygen/index.html'>here</a>.  Following is an
+abbreviated description of how to use doxygen-style structured
+comments.  See the <a
+href='http://www.stack.nl/~dimitri/doxygen/manual.html'>doxygen
+documentation</a> for a full description:</p>
+
+<ul>
+
+<li>
+Begin each file with a header of the following form:
+<PRE>
+/**
+ * @file foo.c
+ * $Id$
+ * $Log$
+ * Revision 1.6  2005/12/22 19:26:32  noble
+ * *** empty log message ***
+ *
+ *
+ * PROJECT: MEME Suite
+ * DESCRIPTION: Insert brief description of file contents here.
+ **/
+</PRE>
+
+<li>
+Precede each function definition with a block comment.  The comment
+should give a brief description of the function, as well as describing
+the input and output parameters and side effects.
+
+<li>
+Function parameters lists should begin with input parameters, followed
+by input/output parameters, followed by output parameters.  In the
+formal parameter list, each parameter should be followed by a one-line
+explanatory comment.
+
+</ul>
+
 
 <h3>Command line standards</h3>
 
