@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.3  2005/12/22 00:20:12  nadya
+## color commands, swap columns and rows in  the table for parallel section
+##
 ## Revision 1.2  2005/12/16 06:18:17  nadya
 ## add info on checksum and database requirements
 ##
@@ -26,6 +29,7 @@ ol.withroman { list-style-type: lower-roman }
 ol.withnum { list-style-type: arabic-numbers }
 span.required { color: FF4A0F}
 span.head { color: 004F66; text-align: center; font-weight: bold}
+span.command { color: 076477; font-family: helvetica; font-size: 10pt;}
 h1 {color: FF4A0F}
 h2,h3 {color: 004F66}
 hr { color: 004F66}
@@ -123,20 +127,20 @@ specified in the README file included in the release distribution meme_3.0.14.ta
 
 <p>The software is distributed as a source tarball
 <code>meme_VERSION.tar.gz</code>. For each file there is a corresponding file
-with the MD5 checksum <code>meme_VERSION.md5sum</code>. When downloading the
+with the MD5 checksum: <code>meme_VERSION.md5sum</code>. When downloading the
 software, please make sure you download the corresponding checksum file and verify
 that the checksum information is correct. Depending on a platform and
 available software, the verification command can be different. Here there are 3
 possible ways to do verification:
 <ol class="withnum">
 <li>Using md5sum command, usually available on Linux.
-<br><code>$ md5sum meme_VERSION.tar.gz</code></li>
+<br><span class="command">$ md5sum meme_VERSION.tar.gz</span></li>
 <br>
 <li>Using md5 command, usually available on Solaris.
-<br><code>$ md5 meme_VERSION.tar.gz</code></li>
+<br><span class="command">$ md5 meme_VERSION.tar.gz</span></li>
 <br>
 <li>Using openssl command, usually available on any UNIX.
-<br><code>$ openssl dgst -md5 meme_VERSION.tar.gz</code></li>
+<br><span class="command">$ openssl dgst -md5 meme_VERSION.tar.gz</span></li>
 </ol>
 The output of the command (numerical part) should be exactly the same as one provided in the
 checksum file. Here is the checksum information for available MEME versions:</p>
@@ -188,44 +192,47 @@ via cvs access please see section
 
 <p>
 <strong>0.  On UNIX systems unzip and untar the distribution:</strong><br>
-<br><code>$ gunzip  -c meme_VERSION.tar.gz | tar xvf - </code>
-<br><code>$ cd meme_VERSION</code>
+<br><span class="command">$ gunzip  -c meme_VERSION.tar.gz | tar xvf - </span>
+<br><span class="command">$ cd meme_VERSION</span>
 </p>
 
 <p>
 <strong>1.  Configuring</strong><br>
 <p>Run configure with specific parameters, see section 
 <a href="#custom">Customizing configuration</a> below.
-<br><code>$ ./configure [parameters here]</code>
+<br><span class="command">$ ./configure [parameters here]</span>
 </p>
 
 <p>In general, defaults are sufficient. The only required parameter is 
-<code>prefix</code> that specifies the installation
+<span class="command">prefix</span> that specifies the installation
 directory. The default configuration will configure for installing server and client which is
 the most general installation.
-<br><code>$ ./configure --prefix=your-install-path</code></p>
+<br><span class="command">$ ./configure --prefix=your-install-path</span></p>
 
 <p> The other possible configurations include configurations for installing 
 a web site in addition to the server and client, or installing server and client
 separately.</p>
 
 <p>To install server, client and web site:
-<br><code>$ ./configure --enable-web --prefix=your-install-path</code></p>
+<br><span class="command">$ ./configure --enable-web
+--prefix=your-install-path</span></p>
 
 <p>To configure install only client:
-<br><code>$ ./configure --prefix=your-install-path --disable-server</code></p>
+<br><span class="command">$ ./configure --prefix=your-install-path
+--disable-server</span></p>
 
 <p>To install only server:
-<br><code>$ ./configure --prefix=your-install-path --disable-client</code></p>
+<br><span class="command">$ ./configure --prefix=your-install-path
+--disable-client</span></p>
 
 <p>
 <strong>2.  Compiling and installing</strong><br>
 <p>To compile simply type while at the top directory:
-<br><code>$ make</code>
+<br><span class="command">$ make</span>
 
 <p>If there are no errors make a test. The test will check meme and mast 
 output against known output
-<br><code>$ make test</code>
+<br><span class="command">$ make test</span>
 
 <p>If there are errors, the output files from each test will be kept in
 <code>tests/results/</code> and can be compared to files in <code>tests/</code>.  
@@ -234,15 +241,15 @@ is removed automatically.
 </p>
 
 <p>To install the software in the directory specified by <code>prefix</code> do:
-<br><code>$ make install</code></p>
+<br><span class="command">$ make install</span></p>
 
 <p><strong>3.  Starting servers</strong>
 <p>The servers should be started as user <strong>meme</strong> (or another designated user
 chosen during configure step). The startup will fail if servers started by 
 the superuser.  To start servers, execute command:
-<br><code>$ your-install-path/bin/memed start</code></p>
+<br><span class="command">$ your-install-path/bin/memed start</span></p>
 <p>To check server status
-<br><code>$ your-install-path/bin/memed status</code></p>
+<br><span class="command">$ your-install-path/bin/memed status</span></p>
 
 <p>In order to start servers automatically upon reboot, startup scripts are
 created during <code>make install</code> in
@@ -271,20 +278,20 @@ available:</p>
 <li>For linux:
   <ol>
   <li>Copy  meme.linux into /etc/init.d/meme
-  <br><code># cp your-install-path/etc/startup/meme.linux /etc/init.d/meme</code>
+  <br><span class="command"># cp your-install-path/etc/startup/meme.linux /etc/init.d/meme</span>
   <br>
   <li>Add new services for management:
-  <br><code># chkconfig --add meme</code>
+  <br><span class="command"># chkconfig --add meme</span>
   </ol>
 
 <li>For Solaris:
   <ol>
   <li>Copy  meme.solaris into /etc/init.d/meme
-  <br><code># cp your-install-path/etc/startup/meme.solaris /etc/init.d/meme</code>
+  <br><span class="command"># cp your-install-path/etc/startup/meme.solaris /etc/init.d/meme</span>
   <br>
   <li>Add new services for management, for example:
-  <br><code># ln -s /etc/init.d/meme /etc/rc2.d/K57meme</code>
-  <br><code># ln -s /etc/init.d/meme /etc/rc3.d/S99meme</code>
+  <br><span class="command"># ln -s /etc/init.d/meme /etc/rc2.d/K57meme</span>
+  <br><span class="command"># ln -s /etc/init.d/meme /etc/rc3.d/S99meme</span>
   </ol>
 </ul>
 
@@ -296,28 +303,30 @@ available:</p>
 the <code>--with-db=DBDIR</code> argument during configure step (1). If none was
 given, then the default path to the database will be <code>your-install-path/db</code>. This
 directory is created during <code>make install</code> step (2). For example:
-<br><code>$ cd install-path/db</code>
+<br><span class="command">$ cd install-path/db</span>
 
 <li><p>Set the environment to get path to newly installed meme/mast executables:
 
 <table width="70%">
 <tr>
-  <td width="70%"><code>&nbsp;&nbsp;&nbsp;source your-install-path/etc/meme.csh</code></td>
+  <td width="70%"><span class="command">&nbsp;&nbsp;&nbsp;source
+  your-install-path/etc/meme.csh</span></td>
   <td># for csh, tcsh</td>
 </tr>
 <tr >
   <td colspan="2">or</td>
 </tr>
 <tr>
-  <td><code>&nbsp;&nbsp;&nbsp;. your-install-path/etc/meme.sh</code></td>
+  <td><span class="command">&nbsp;&nbsp;&nbsp;.
+  your-install-path/etc/meme.sh</span></td>
   <td># for bash, sh</td>
 </tr>
 </table>
 </p>
 
 <li><p>Execute command to download the databases:
-<br><code>$ update_mast_databases yourmail@your.address `pwd` &lt;
-your-install-path/etc/mast_db.list</code>
+<br><span class="command">$ update_mast_databases yourmail@your.address `pwd` &lt;
+your-install-path/etc/mast_db.list</span>
 </ul>
 
 <p>The resulting files in the databases directory will be around 26Gb.
@@ -335,7 +344,8 @@ directory to the web directory in meme installation. For example, if meme
 software is installed in <code>/home/meme</code>, and the HTTP
 <code>DocumentRoot</code> is <code>/var/www/html</code>, then create
 a link:
-<br><code>$ ln -s /var/www/html/meme <install.path.here>/web</code>
+<br><span class="command">$ ln -s /var/www/html/meme
+<install.path.here>/web</span>
 </p>
 <p>The URL for web access is typically <code>http://your.host.name/meme/</code>. 
 Virtual hosts may be configured accordingly.
@@ -348,13 +358,14 @@ Virtual hosts may be configured accordingly.
 meme developers. We provide the tarball distribution of the latest version 
 on the ftp site.</p>
 <p>If you have the cvs access, you can check out the source code by
-<br><code>$ cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks</code>
+<br><span class="command">$ cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co
+nbcr/apps/meme-rocks</span>
 </p>
 <p>
 To start working with the distribution one needs to create a
 <code>configure</code> script:
-<br><code>$ cd nbcr/apps/meme-rocks</code>
-<br><code>$ ./bootstrap</code>
+<br><span class="command">$ cd nbcr/apps/meme-rocks</span>
+<br><span class="command">$ ./bootstrap</span>
 </p>
 <p>
 At this point, proceed with the installation as outlined in section 
@@ -374,14 +385,19 @@ the software.  Currently, parallel version of MEME is known to work with:</p>
 
 <center>
 <table class="small" border=1  cellspacing=0>
-<tr align="center">
-  <td><span class="head">MPI distributions</span></td>
-  <td>LAM MPI <br>MPICH</td>
+<tr>
+  <th class="head">MPI ditributions</th>
+  <th class="head">Batch Schedulers</th>
 </tr>
 <tr align="center">
-  <td><span class="head">Batch schedulers</span></td>
-  <td>SGE <br>PBS</td>
+  <td>LAM MPI</td>
+  <td>SGE</td>
 </tr>
+<tr align="center">
+  <td>MPICH</td>
+  <td>PBS</td>
+</tr>
+
 </table>
 </center>
 
@@ -406,7 +422,7 @@ automatically via commands <code>make</code> and <code>make install</code>.
 <h2><a name="customconfig">Customizing configuration</a></h2>
 <p>Customization is done via the command line arguments to configure.
 To find out a list and the syntax of the configurable arguments, execute:</p>
-<code>$ ./configure --help</code>
+<span class="command">$ ./configure --help</span>
 
 <p>The general syntax for all the options is one of the following:</p>
 <ul>
@@ -560,14 +576,14 @@ hostname.</p>
 <ol>
 <li><b>Example 1</b>: installing MEME servers and clients, including the web services in
 /home/meme.
-<code>
+<span class="command">
 <br>$ gunzip -c meme_3.5.0.tar.gz | tar xvf -
 <br>$ cd meme_3.5.0
 <br>$ ./configure --prefix=/home/meme --enable-web
 <br>$ make
 <br>$ make test
 <br>$ make install
-</code>
+</span>
 
 <p>After execution of these commands, provided none resulted in error,
 the following directory structure will be created in /home/meme:</p>
@@ -577,14 +593,14 @@ the following directory structure will be created in /home/meme:</p>
 
 <li><b>Example 2</b>: installing MEME servers and clients without the web services in
 /opt/meme.
-<code>
+<span class="command">
 <br>$ gunzip -c meme_3.5.0.tar.gz | tar xvf -
 <br>$ cd meme_3.5.0
 <br>$ ./configure --prefix=/opt/meme
 <br>$ make
 <br>$ make check
 <br>$ make install
-</code>
+</span>
 </ol>
 
 <p>After execution of these commands, provided none resulted in error,
@@ -644,25 +660,25 @@ All needed variables are defined in <code>meme.csh</code> and
 
 <ol class="withnum">
 <li>If using <b>csh</b> or <b>tcsh</b>, execute the following command:
-<br><code>$ source install-path/etc/meme.csh   </code>
+<br><span class="command">$ source install-path/etc/meme.csh   </span>
 
 <p>To make the addition of these variables automatic upon login, add a line to your 
 <code>.cshrc</code> or <code>.tcshrc</code> file:
-<br><code>$ source install-path/etc/meme.csh</code>   
+<br><span class="command">$ source install-path/etc/meme.csh</span>   
 </p>
 
 <li>If using <b>sh</b> or <b>bash</b>, execute the following command:
-<br><code>$ . install-path/etc/meme.sh</code>
+<br><span class="command">$ . install-path/etc/meme.sh</span>
 
 <p>To make the addition of these variables automatic add a line to your .profile 
 or .bash_profile file:
-<br><code>$ . install-path/etc/meme.sh</code>
+<br><span class="command">$ . install-path/etc/meme.sh</span>
 </ol>
 
 <p>The <code>install-path</code> should be a full path to the installation directory.
 To find out how to use MEME or MAST execute respectively:
-<br><code>$ meme </code>
-<br><code>$ mast </code>
+<br><span class="command">$ meme </span>
+<br><span class="command">$ mast </span>
 </p>
 
 <p>Both commands print usage on stdout.</p>
@@ -680,7 +696,7 @@ directory <code>install-path/tests/results/</code>. If the tests pass without
 errors this directory with its output files will be deleted. If there are
 errors the output files are kept and can be compared to files in
 install-path/tests/.  To run the regression tests do:</p>
-<p><code>$ install-path/bin/runtests</code></p>
+<p><span class="command">$ install-path/bin/runtests</span></p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
