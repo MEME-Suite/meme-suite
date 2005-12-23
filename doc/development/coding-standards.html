@@ -4,6 +4,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.7  2005/12/23 21:20:52  cegrant
+# Updated section on coding standards
+#
 # Revision 1.6  2005/12/22 19:26:32  noble
 # *** empty log message ***
 #
@@ -67,7 +70,7 @@ separate line.  For example:
   foo(
     parameter1,
     parameter2,
-    paramater3,
+    parameter3,
     parameter4,
     parameter5
   );
@@ -216,17 +219,73 @@ indicated with a one-line comment like this:
 <p>
 The MEME Suite uses <a
 href='http://www.stack.nl/~dimitri/doxygen/manual.html'>doxygen</a> to
-produce HTML pages directly from structured comments in the source
-code.  A simple C program following basic doxygen markup standards is
-<a href='./sample_doxygen/test.c'>here</a>, and the corresponding HTML
-output for that program is <a
-href='./sample_doxygen/index.html'>here</a>.  Following is an
-abbreviated description of how to use doxygen-style structured
-comments.  See the <a
-href='http://www.stack.nl/~dimitri/doxygen/manual.html'>doxygen
-documentation</a> for a full description:</p>
+produce documentation directly from structured comments in the source code.
+Unstructured comments are still allowed,
+and do not show up in the generated documentation.
+Because Doxygen is able to parse 'C' only a few additional markup
+tags are required to generate documentation from the structured comments.
+Following is an abbreviated description of how to use 
+doxygen-style structured comments.  See the 
+<a href='http://www.stack.nl/~dimitri/doxygen/manual.html'>
+doxygen documentation</a> for a full description:</p>
 
-<ul>
+<p>
+A structured comment block begins with <code>/**</code> and 
+ends with <code>*/</code>. Note that a comment beginning with
+<code>/***</code> is <i>not</i> considered a structured comment.
+In-line structured comments are marked with <code>///</code>.
+Structured comments are assumed to refer to the code
+immediately following the comment.
+If you wish an in-line structured comment to refer to the code
+immediately preceding it, use <code>///&lt;</code>.
+Within a structured comment markup tags are identified
+by a leading '\'.
+You may embed HTML or Tex formatting in your structured comments.
+<p>
+The lines in a structured comment block up to the first '.'
+are assumed to be a brief description of the code that follows.
+Further text in the comment block is assumed to be a more detailed explanation.
+The structured comment describing a file is shown below:
+<pre>
+/**
+ * \file test.c
+ * A test module.
+ * This module demonstrates doxygen structured comments and tags.
+ * It might go on for several lines.
+ */
+</pre>
+The markup tag <code>file</code> tells doxygen that the comment
+refers to the file <code>test.c</code> as a whole. 
+The next line is brief description of the file, 
+and the following lines are a fuller description.
+<p>
+A function <code>foo</code> would be commented like this:
+<pre>
+/**
+ * foo operates on its parameters.
+ * This is a detailed description of foo.
+ * It might go on for several lines.
+ * \return The result of foo.
+ */
+int foo(
+  char a, ///< The user's first initial - in
+  int b, ///< user's age  - in
+  double c, ///< The distance to the nearest coffee stand - in
+  char* d ///< The functions guess for the users middle initial - out
+)
+</pre>
+Doxygen assumes that the comment refers to the function 
+<code>foo</code> immediately following it.
+It also will recognize the comments
+following the formal arguments to <code>foo</code> as
+parameter descriptions. 
+A markup tag, <code>\return</code>,
+is used to identify the text describing the return value of the function.
+<p>
+A simple C program following basic doxygen markup standards is
+<a href='./sample_doxygen/test.c'>here</a>, and the corresponding HTML
+output for that program is 
+<a href='./sample_doxygen/html/index.html'>here</a>.  <ul>
 
 <li>
 Begin each file with a header of the following form:
@@ -235,6 +294,9 @@ Begin each file with a header of the following form:
  * @file foo.c
  * $Id$
  * $Log$
+ * Revision 1.7  2005/12/23 21:20:52  cegrant
+ * Updated section on coding standards
+ *
  * Revision 1.6  2005/12/22 19:26:32  noble
  * *** empty log message ***
  *
