@@ -1,9 +1,14 @@
 /**
-@file test.c 
-A test module. 
- 
-A long description of the the module.
-**/
+ * \file $Name $
+ * A test module 
+ * This module demonstrates doxygen structured comments and tags.
+ * \version $Revision $
+ **/
+
+/*
+ * $Id $.
+ * $Log $
+ */
 
 #include <stdio.h>
 
