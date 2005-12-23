@@ -1,13 +1,16 @@
 /**
- * \file $Name $
+ * \file $Name$
  * A test module 
  * This module demonstrates doxygen structured comments and tags.
- * \version $Revision $
+ * \version $Revision$
  **/
 
 /*
- * $Id $.
- * $Log $
+ * $Id$.
+ * $Log$
+ * Revision 1.3  2005/12/23 19:12:10  cegrant
+ * Fixed CVS keywords.
+ *
  */
 
 #include <stdio.h>
