@@ -1,13 +1,9 @@
-/**
- * \file $Name$
- * A test module 
- * This module demonstrates doxygen structured comments and tags.
- * \version $Revision$
- **/
-
 /*
  * $Id$.
  * $Log$
+ * Revision 1.5  2005/12/23 21:17:07  cegrant
+ * Updated section on structured comments.
+ *
  * Revision 1.4  2005/12/23 19:12:58  cegrant
  * Fixed cvs keywords.
  *
@@ -16,33 +12,39 @@
  *
  */
 
+/**
+ * \file test.c
+ * A test module.
+ * This module demonstrates doxygen structured comments and tags.
+ * It might go on for several lines.
+ */
+
 #include <stdio.h>
 
 /**
-  foo operates on its parameters.
-
-  A long description of foo.
-
- \return The result of the operation
-**/
+ * foo operates on its parameters.
+ * This is a detailed description of foo.
+ * It might go on for several lines.
+ * \return The result of foo.
+ */
 int foo(
-  char a, ///< the users first initial - in
-  int b, ///< users age  - in
-  double c, ///< the distance to the nearest coffe stand - in
-  char* d ///< the functions guess for the users middle initial - out
+  char a, ///< The user's first initial - in
+  int b, ///< The user's age  - in
+  double c, ///< The distance to the nearest coffee stand - in
+  char* d ///< The functions guess for the users middle initial - out
 )
 {
   return a + b + c + d;
 }
-
+                                                
 /**
-  main is the entry point for the program test.
-
-  A long description of main.
-
-  \return 0 if successful, a positive integer indicating the
-  type of error otherwise.
-**/
+ * main is the entry point for the program test.
+ *
+ * A long description of main.
+ *
+ * \return 0 if successful, otherwises a positive integer indicating the
+ * type of error.
+ */
 int main(
   int argc,  ///< number of arguments
   char* argv[] ///< pointers to the arguments
