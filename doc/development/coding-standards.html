@@ -4,6 +4,9 @@
 # $Id$
 #
 # $Log$
+# Revision 1.8  2005/12/24 14:52:17  noble
+# *** empty log message ***
+#
 # Revision 1.7  2005/12/23 21:20:52  cegrant
 # Updated section on coding standards
 #
@@ -222,7 +225,7 @@ href='http://www.stack.nl/~dimitri/doxygen/manual.html'>doxygen</a> to
 produce documentation directly from structured comments in the source code.
 Unstructured comments are still allowed,
 and do not show up in the generated documentation.
-Because Doxygen is able to parse 'C' only a few additional markup
+Because Doxygen is able to parse 'C,' only a few additional markup
 tags are required to generate documentation from the structured comments.
 Following is an abbreviated description of how to use 
 doxygen-style structured comments.  See the 
@@ -285,24 +288,31 @@ is used to identify the text describing the return value of the function.
 A simple C program following basic doxygen markup standards is
 <a href='./sample_doxygen/test.c'>here</a>, and the corresponding HTML
 output for that program is 
-<a href='./sample_doxygen/html/index.html'>here</a>.  <ul>
+<a href='./sample_doxygen/html/index.html'>here</a>.
+
+<p>
+Here are some coding standards related to structured comments:</p>
+
+<ul>
 
 <li>
 Begin each file with a header of the following form:
 <PRE>
 /**
  * @file foo.c
+ *
+ * Insert brief description of file contents here.
+ *
  * $Id$
  * $Log$
+ * Revision 1.8  2005/12/24 14:52:17  noble
+ * *** empty log message ***
+ *
  * Revision 1.7  2005/12/23 21:20:52  cegrant
  * Updated section on coding standards
  *
  * Revision 1.6  2005/12/22 19:26:32  noble
  * *** empty log message ***
- *
- *
- * PROJECT: MEME Suite
- * DESCRIPTION: Insert brief description of file contents here.
  **/
 </PRE>
 
