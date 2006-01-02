@@ -144,16 +144,3 @@ Whenever databases are added to MAST:
 	1) add the database to website/mast.html
 	2) add the database to website/mast-databases.html
 	3) add the database to etc/mast_db.list or etc/mast_upstream_db.list 
-
-
-
-=============================================================================
-                          Known Issues    
-=============================================================================
-
-Version 3.5.0 is fully tested on Rocks Linux (Redhat and Cent OS).
-Some users have reported configure issues with Sun and SGI platforms.
-
-Some users have reported some confusion over the difference between bin/meme 
-and bin/meme.csh and the difference between etc/meme.csh and bin/meme.csh.
-

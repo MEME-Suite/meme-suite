@@ -256,7 +256,7 @@ After execution of these commands, provided none resulted in error,
 the following structure will be created in /home/meme:
     bin/  db/  etc/  lib/  LOGS/    tests/  web/
 
-Example 2: installing MEME servers and clients without the web services in /opt/meme
+Example 2: installing MEME servers and clients without the web server in /opt/meme
     $ gunzip -c meme_3.5.0.tar.gz | tar xvf -
     $ cd meme_3.5.0
     $ ./configure --prefix=/opt/meme 
