@@ -3,6 +3,10 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.5  2006/01/03 01:56:14  tbailey
+## Fix documentation of PSSM and PSPM in meme-explanation.html and
+## meme-output-example.html.
+##
 ## Revision 1.4  2005/08/24 05:31:24  nadya
 ## update references to other thml files. use local urls.
 ##
@@ -1954,37 +1958,53 @@ the motif sites in FASTA format instead of BLOCKS format.
 The position-specific scoring matrix corresponding to the motif is printed
 for use by database search programs such as MAST.  This matrix is a
 log-odds matrix calculated
-by taking the log (base 2) of the ratio <TT>p/f</TT> at each position in
-the motif where <TT>p</TT> is the probability of a particular letter at that
-position in the motif, and <TT>f</TT> is the background frequency of the
+by taking the log (base 2) of the ratio <I>p/f</I> at each position in
+the motif where <I>p</I> is the probability of a particular letter at that
+position in the motif, and <I>f</I> is the background frequency of the
 letter (given in the <A HREF=#command_doc>command line summary</A> section.)
 This is the same matrix that is used above in computing the <I>p</I>-values
 of the occurrences of the motif in the <A HREF=#sites_doc2>Occurrences of the
 Motif</A> and <A HREF=#diagrams_doc2>Block Diagrams of Motif Occurrences</A>
-sections.
-
+sections.  
 The scoring matrix is printed "sideways"--columns
 correspond to the letters in the alphabet (in the same order as shown in
 the simplified motif) and rows corresponding to the positions of the motif,
 position one first.  The scoring matrix is preceded by a line starting with
 "log-odds matrix:" and containing the length of the alphabet, width
-of the motif, number of characters in the training set and the scoring 
-threshold used in the list of possible motif examples.
+of the motif, number of characters in the training set, the scoring 
+threshold (obsolete) and the motif <I>E</I>-value.
+<P>
+<B>Note:</B> The probability <I>p</I> used to compute the PSSM
+is <I>not</I> exactly the same as the corresponding value in the 
+Position Specific Probability Matrix (PSPM).  
+The values of <I>p</I> used to compute the PSSM take 
+into account the motif prior, whereas the values in the PSPM are just
+the <I>observed</I> frequencies of letters in the motif sites.
+
 
 <P>
 <LI> <A NAME=pspm_doc2 HREF=#pspm1><H4>
 Position-Specific Probability Matrix</H4></A>
 
 The motif itself is a position-specific probability matrix giving,
-for each position in the pattern, the probabilities of each possible
-letter occurring there.
+for each position in the pattern, the observed frequency
+("probability") of each possible letter.
 The probability matrix is printed "sideways"--columns
 correspond to the letters in the alphabet (in the same order as shown in
 the simplified motif) and rows corresponding to the positions of the motif,
 position one first.
 The motif is preceded by a line starting with
 "letter-probability matrix:" and containing the length of the alphabet, width
-of the motif and number of characters in the training set. 
+of the motif, number of occurrences of the motif, and the <I>E</I>-value of the
+motif.
+<p>
+<b>Note:</b> Earlier versions
+of MEME gave the posterior probabilities--the probability after applying
+a prior on letter frequencies--rather than the observed frequencies.
+These versions of MEME also gave the number of <I>possible</I>
+positions for the motif rather than the actual number of occurrences.
+The output from these earlier versions of MEME can be distinguished
+by "n=" rather than "nsites=" in the line preceding the matrix.
 
 </UL>
 <HR><TABLE ALIGN=LEFT CELLSPACING=0><TR>
