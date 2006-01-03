@@ -3,6 +3,9 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.11  2006/01/03 06:42:24  tbailey
+## Fix use of "min()".
+##
 ## Revision 1.10  2005/12/15 06:27:42  tbailey
 ## Don't allow more than $MAXSITES sequences in OOPS mode.
 ## Set maxsites to minimum of number of sequences and $MAXSITES in ZOOPS mode.
@@ -37,6 +40,8 @@
 ## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
+
+#$debug = 1;                     # uncomment to debug this script
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
@@ -185,7 +190,7 @@ if ($total > $MAXDATASET) {
 # Make sure there aren't too many sequences in OOPS mode 
 if ($dist eq "oops" && $num > $MAXSITES) {
   &whine("
-    Your dataset must contain no more than $MAXSITES sequencs when you specify
+    Your dataset must contain no more than $MAXSITES sequences when you specify
     that the motif is <I>distributed</I> one per sequence.
     Please input a dataset with no more than $MAXSITES sequences or chose a
     different motif distribution.
@@ -194,7 +199,7 @@ if ($dist eq "oops" && $num > $MAXSITES) {
 
 # Set the maximum number of sites in ZOOPS mode if not specified
 if ($dist eq "zoops" && !$maxsites) {
-  $maxsites = min($num, $MAXSITES);
+  $maxsites = ($num <= $MAXSITES ? $num : $MAXSITES);
 }
 
 # check that DNA dataset specified if using DNA switches
