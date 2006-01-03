@@ -2,8 +2,12 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 17:21:42  nadya
- * Initial revision
+ * Revision 1.2  2006/01/03 06:37:00  tbailey
+ * Fix "MEME_BINbin" bug in mast-client.txt.
+ * Fix indentation in meme-server.c and meme-client.c.
+ *
+ * Revision 1.1.1.1  2005/07/29 17:21:42  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -152,7 +156,7 @@ void meme_send_file(int sock, char *filename)
   
   /* Transfer the file byte by byte. */
   while (read(filedescriptor, &achar, 1) == 1) {
-    /*printf("%c", achar);*/
+    /* fprintf(stderr, "%c\n", achar);*/
     if (writen(sock, &achar, 1) != 1) {
       fprintf(stderr, "Error writing to socket.\n");
       close(sock);

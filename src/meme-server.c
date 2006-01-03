@@ -2,6 +2,10 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.6  2006/01/03 06:37:00  tbailey
+ * Fix "MEME_BINbin" bug in mast-client.txt.
+ * Fix indentation in meme-server.c and meme-client.c.
+ *
  * Revision 1.5  2005/10/02 00:18:25  nadya
  * revert to mast from mast.csh
  *
@@ -534,14 +538,14 @@ void doit (int sock)
 
   meme_logs = getenv("MEME_LOGS");
   if (meme_logs == NULL) {
-      fprintf(stderr, "You must define environment variable MEME_LOGS\n");
-  exit(1);
-  }
+    fprintf(stderr, "You must define environment variable MEME_LOGS\n");
+    exit(1);
+  } 
 
   meme_bin = getenv("MEME_BIN");
   if (meme_bin == NULL) {
-      fprintf(stderr, "You must define environment variable MEME_BIN\n");
-  exit(1);
+    fprintf(stderr, "You must define environment variable MEME_BIN\n");
+    exit(1);
   }
 
 
