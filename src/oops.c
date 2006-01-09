@@ -2,6 +2,10 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2006/01/09 02:47:09  tbailey
+ * Fixed bug in e_step: put parentheses around conditional in
+ * 	double log_pXijtheta = LOG(not_o[j]) + (conditional)
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -247,7 +251,7 @@ double e_step(
         /* sum_j=1^m sum_k=0^ndir-1 Pr(X_i | z_ij=1, s_ijk=1, \phi) =
 		log Pr(X_i | z_ij=1, s_ijk=1 \phi) */
 	double log_pXijtheta = LOG(not_o[j]) + 
-          (mtype==Oops) ? log_sigma+log_gamma : log_sigma+log_lambda;
+          ((mtype==Oops) ? log_sigma+log_gamma : log_sigma+log_lambda);
 	int off = ic ? lseq-w-j : j; 	/* - strand offset from rgt. */
         char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
 
