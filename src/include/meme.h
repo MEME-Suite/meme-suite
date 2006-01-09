@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 18:44:21  nadya
- * Initial revision
+ * Revision 1.2  2006/01/09 08:17:35  tbailey
+ * *** empty log message ***
+ *
+ * Revision 1.1.1.1  2005/07/29 18:44:21  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -336,7 +339,6 @@ extern int subseq7(
   DATASET *dataset,		/* the dataset */
   int w,			/* width of motif */
   int n_nsites0,		/* number of nsites0 values to try */
-  double alpha,			/* sampling probability */
   S_POINT s_points[]  		/* array of starting points: 1 per nsites0 */
 );
 extern int pY_compare(
