@@ -1,4 +1,10 @@
-/* heap.c */
+/**
+ * @file heap.c
+ *
+ * This module the fixed-size heap datatype.
+ *
+ * $Id$
+*/
 
 #include "macros.h"
 #include "heap.h"
@@ -268,3 +274,11 @@ int get_best_node(
   }
   return (best_node_index);
 } // get_best_node
+
+/*
+ * Local Variables:
+ * mode: c
+ * c-basic-offset: 2
+ * End:
+ */
+

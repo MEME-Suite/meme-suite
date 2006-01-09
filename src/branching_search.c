@@ -1,8 +1,12 @@
-/*
+/**
+ * @file branching_search.c
+ *
+ * This module implements the branching search algorithm.
+ *
  * $Id$
  * $Log$
- * Revision 1.2  2006/01/09 08:17:34  tbailey
- * *** empty log message ***
+ * Revision 1.3  2006/01/09 08:36:24  tbailey
+ * Add new files for branching search algorithm.
  *
  * Revision 1.1  2006/01/09 06:43:36  tbailey
  * Created boiler-plate C file for branching search functions.
@@ -10,30 +14,34 @@
  *
  */
 
-/**
- * \file branching_search.c
- * This module implements the branching search algorithm.
- * Each seed contained in a heap is evaluated as a potential
- * starting point for EM.  A fixed-size heap is returned 
- * containing the best seeds and their evaluation scores.
- */
-
-#include <stdio.h>
+#include "macros.h"
+#include "heap.h"
 
 /**
- * foo operates on its parameters.
- * This is a detailed description of foo.
- * It might go on for several lines.
- * \return The result of foo.
+ * branching_search
+ *
+ * The input is a fixed-size heap of "starting point" objects.
+ * Each starting point object contains a seed string and an evaluation score. 
+ *
+ * Branching search consists of 1 or more passes.
+ * Each pass of branching search evaluates all strings Hamming distance 1 from
+ * each seed string, saving the best ones (including the current seed strings)
+ * in a new fixed-size heap.
+ *
+ * \return fixed-size heap of containing the best seed objects
  */
-int foo(
-  char a, ///< The user's first initial - in
-  int b, ///< The user's age  - in
-  double c, ///< The distance to the nearest coffee stand - in
-  char* d ///< The functions guess for the users middle initial - out
+
+HEAP *branching_search(
+  HEAP *heap, 		/// the heap of potential seeds for local search
+  MTYPE mtype,          /// type of sequence model
+  int w,                /// width of motif
+  BOOLEAN ic,           /// allow motifs on reverse complement strand of DNA too
+  THETA map,            /// freq x letter map (for converting seed to theta)
+  DATASET *dataset      /// the dataset of sequences
 )
 {
-  return a + b + c + d;
+  HEAP *new_heap = NULL;
+  return new_heap;
 }
 
 /*
