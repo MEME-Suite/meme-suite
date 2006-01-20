@@ -2,8 +2,11 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 17:27:03  nadya
- * Initial revision
+ * Revision 1.2  2006/01/20 03:03:32  tbailey
+ * Remove obsolete (unused) argument sample_prob from call to subseq7().
+ *
+ * Revision 1.1.1.1  2005/07/29 17:27:03  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
@@ -88,7 +91,7 @@ extern S_POINT *get_starts(
       /* fill in the starting points with the subsequence to use */
       if (!e_cons && sample_prob != 0) {   	/* sample subsequences */
 	n_nsites0 = subseq7(mtype, ic, map, dataset, w0, n_nsites0, 
-	  sample_prob, s_points+n);
+	  s_points+n);
       } else {					/* don't sample subsequences */
 	for (i=n; i<n+n_nsites0; i++) {
 	  s_points[i].e_cons0 = e_cons;		/* use the input consensus */
