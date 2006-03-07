@@ -3,6 +3,12 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.7  2006/03/07 23:30:19  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.6.6.1  2006/02/16 23:22:35  nadya
+## update path to show the background image on the page.
+##
 ## Revision 1.6  2005/12/01 01:18:53  tbailey
 ## Add handling of JASPAR searches with MEME motifs.
 ##
@@ -335,6 +341,6 @@ Content-type: text/html
 
 <HTML>
 <TITLE> MEME - $action</TITLE>
-<BODY BACKGROUND=\"images/bkg.jpg\">
+<BODY BACKGROUND=\"../images/bkg.jpg\">
 END
 } # print_header

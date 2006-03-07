@@ -3,6 +3,12 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.12  2006/03/07 23:30:17  nadya
+## # merge branches v3_5_1 and v3_5_2 back to the trunk
+## #
+## # Revision 1.11.6.1  2006/03/01 18:23:06  nadya
+## # add startup items for MacOS X
+## #
 ## # Revision 1.11  2005/12/13 00:58:10  nadya
 ## # make creation of startup script conditional
 ## #
@@ -48,10 +54,16 @@ SEDSPEC = \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' 
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
-STARTUP_IN = meme.linux.in meme.solaris.in meme.irix.in
+STARTUP_IN = \
+    meme.linux.in \
+    meme.solaris.in \
+    meme.irix.in \
+    meme.darwin.in \
+    StartupParameters.plist
+
 ETCFILES = \
     mast_db.list \
-	mast_upstream_db.list \
+    mast_upstream_db.list \
     prior1.plib \
     prior30.plib \
     meme.doc \
@@ -59,7 +71,12 @@ ETCFILES = \
     meme-explanation.html
 
 if WANT_STARTUP
+if WANT_DARWIN
+STARTUP = Meme 
+PLIST = StartupParameters.plist
+else
 STARTUP = meme.$(MACHID)
+endif
 endif
 
 etcdir = $(prefix)/etc
@@ -67,7 +84,7 @@ etc_SCRIPTS = meme.sh meme.csh
 etc_DATA = $(ETCFILES)
 
 startupdir = $(prefix)/etc/startup
-startup_SCRIPTS = $(STARTUP)
+startup_SCRIPTS = $(STARTUP) $(PLIST)
 
 meme.sh: meme.sh.in
 	$(SED) $(SEDSPEC) $? > $@
@@ -78,6 +95,9 @@ meme.csh: meme.csh.in
 meme.$(MACHID): meme.$(MACHID).in
 	$(SED) $(SEDSPEC) $? > $@
 
-CLEANFILES = meme.sh meme.csh meme.$(MACHID)
+Meme: meme.darwin.in
+	$(SED) $(SEDSPEC) $? > $@
+
+CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN)

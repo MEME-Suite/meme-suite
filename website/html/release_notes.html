@@ -3,6 +3,15 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.15  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.14.6.2  2006/03/01 19:35:21  nadya
+## add changes and fixes for v 3.5.2
+##
+## Revision 1.14.6.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
 ## Revision 1.14  2005/12/16 23:44:10  nadya
 ## add note about mac support. Rm bad entries form previously committed version
 ##
@@ -48,28 +57,47 @@
 --->
 
 <HTML>
-
 <HEAD>
 <TITLE>MEME - Release Notes</TITLE>
+<script src="template-css.js" type="text/javascript"></script>
 </HEAD>
-
-<BODY BACKGROUND="images/bkg.jpg">
-
+<body class="body">
+<table class="maintable">
+<script src="template-header.js" type="text/javascript"></script>	
 <center>
 <H2> MEME System Release Notes </H2>
 </center>
 
-<!---
 <HR>
-<P
-<B>MEME version 3.5.2 </B>
+<P>
+<B>MEME version 3.5.2 -- March 1, 2006</B>
 <UL>
   <LI><B> New Features and Enhancements </B>
   <UL>
-    <LI> Add support for CYGWIN operating system.
+    <LI>Newly designed web insterface using javascript and css styling.
+    <LI>Add support for Macos X server startup.
+    <LI>Add meme-install.html with detailed explanation of installation
+	    procedures.
   </UL> 
+
+  <LI><B>Bug fixes </B> 
+  <UL>
+    <LI>In "configure" remove check dependency on parallele condition when 
+	    creating server executables.
+    <LI>Path to images/ in cgi scripts.
+    <LI>Description syntax in linux startup script meme.linux.
+    <LI>Provide fix for a cygwin's new line representation when searching strings.
+    <LI>Bug in e_step (oops.c)
+	<LI>Bug caused by typo "MEME_BINbin"
+	<LI>Remove use of min() in meme.pl
+	<LI>Remove obsolete argument sample_prob from subseq7()
+	<LI>Remove OS-dependent declarations of accept(), bind(), connect(), 
+	    socket(), listen(), htons(). They are defined in system header files.
+
+
+  </UL>
+
 </UL>
---->
 
 <HR>
 <P>
@@ -102,10 +130,11 @@
     <LI>Move job.out file (created when SGE scheduler is used) to LOGS/
     <LI>Add '--with-serial' option to 'configure.ac' for compiling only serial version
     <LI>Disable installlation of web by default. To install use --with-web configure option.
-    <LI>Lower prerequisite verison for autoconf to 2.53, and add missing funcions in m4/.
+    <LI>Lower prerequisite verison for autoconf to 2.53, and add missing functions in m4/.
         Add check for autoconf verison in bootstrap, and use m4 functions when needed.
     <LI>Change option '--with-mpi' to '--with-mpidir'
   </UL>
+
 </UL>
 
 <HR>
@@ -153,6 +182,7 @@
 
   <LI><B>Known Issues</B> 
   <UL>
+
     <LI>The new meme and mast are binary executables, not shell scripts as they used to be. 
         When run with the appropriate arguments, they produce text (non-html) output. To get 
         the "old" behavior of meme and mast with the html output, use meme.csh and mast.csh 
@@ -176,6 +206,7 @@
 <UL>
   <LI><B>Bug Fixes</B> 
   <UL>
+
     <LI>an array out of bound error when MEME is run in parallel mode using certain DNA 
        sequences with the "look for palindromes only" option enabled. Thanks to Tim Kaiser of 
        SDSC/NBCR for the bug fix.
@@ -270,6 +301,7 @@
 	of that sequence.  This can greatly reduce erroneous matches due
 	to biased sequence compostion.
     <LI><B>New databases:</B>
+
 	The MAST website includes several new databases including "upstream"
         sequences for E. coli, B. subtilis and S. cerevesiae, and many complete
 	genomes from GenBank.
@@ -281,6 +313,7 @@
   <UL>
     <LI><B>MEME and MAST can be installed under the following operating systems:</B>
     <UL>
+
       <LI> Mac OS X
       <LI> Linux (various manufacturers)
       <LI> SunSparc workstations (SunOS and Solaris operating systems)
@@ -290,6 +323,7 @@
       <LI> Cray T3D parallel computers
       <LI> IBM SP (AIX operating system)
     </UL>
+
   </UL>
 
 </UL>
@@ -305,6 +339,7 @@
     <LI>The sites composing each motif are output in BLOCKS or FASTA format.
     BLOCKS format motifs can be converted to LOGOS, PSSMS and phylogeny trees
     using the <A HREF="http://blocks.fhcrc.org/blocks/process_blocks.html">
+
     Blocks Multiple Alignment Processor</A>.
     <LI>A "negative" dataset may be specified causing the motifs to be optimized 
         to discriminate between the training set family and the negative family.
@@ -317,6 +352,7 @@
     </UL>
   </UL>
   <LI><B>MAST enhancements</B>
+
   <UL>
     <LI>DNA sequences (translated in six reading frames) can be searched
 	using protein motifs. 
@@ -336,6 +372,7 @@
 <HR>
 <P>
 <B>MEME version 2.1 -- March 25, 1997 </B>
+
 <P>
 <UL>
   <LI><B>Enhancements</B>
@@ -352,6 +389,7 @@
 <HR> 
 <P>
 <B>MEME version 2.0 -- October 17, 1996 </B>
+
 <P>
 <UL>
   <LI><B>Enhancements</B>
@@ -366,6 +404,7 @@
       <LI> Intel Paragon parallel computers
       <LI> Cray T3D parallel computers 
     </UL>
+
     <LI>MAST has been completely rewritten to provide more accurate 
         p-values and to run significantly faster.
     <LI>A MAST server has been added to the MEME system website.
@@ -380,6 +419,7 @@
       <LI> dbest (expressed sequence tag database)
       <LI> dbsts (sequence tag site database)
     </UL>
+
     <LI> Several improvements have been made to the MEME website: 
     <UL>
       <LI> You can now give the name of a file containing your sequences 
@@ -396,6 +436,7 @@
     <LI>NOTE and PROBER have been removed from the MEME system since their 
 	functionality is now superseded by MAST.
   </UL>
+
 </UL>
 
 <HR>
@@ -415,6 +456,7 @@
     This provides better discrimination between true and false positives than
     using z-scores.  MAST is still only available via ftp, not via the web server.
   </UL>
+
   <LI> Various bug fixes to MEME. 
 </UL>
 
@@ -446,9 +488,15 @@
 </UL>
 
 <HR> 
+
 <P>
 <B>MEME version 1.1 -- June 30, 1995 </B>
 <P>
 <UL>
   <LI> Initial release of MEME, NOTE and PROBER.
 </UL>
+
+<script src="template-footer.js" type="text/javascript"></script>
+</body>
+</html>
+

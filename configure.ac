@@ -3,6 +3,36 @@
 ## Process this file with autoconf to produce a configure script.
 ##
 ## # $Log$
+## # Revision 1.31  2006/03/07 23:30:15  nadya
+## # merge branches v3_5_1 and v3_5_2 back to the trunk
+## #
+## # Revision 1.30.4.5.2.3  2006/03/01 18:23:43  nadya
+## # add variable to handle startup items on MacOS X
+## #
+## # Revision 1.30.4.5.2.2  2006/02/23 21:50:14  nadya
+## # set version to 3.5.2
+## #
+## # Revision 1.30.4.5.2.1  2006/02/16 23:18:25  nadya
+## # allow cration of server executables without checking
+## # for parallel condition
+## #
+## # Revision 1.30.4.5  2006/01/31 20:53:31  nadya
+## # use spaces to delimit file names (for cygwin)
+## #
+## # Revision 1.30.4.4  2006/01/31 20:02:52  nadya
+## # use ":" delimiter in file list for cygwin
+## #
+## # Revision 1.30.4.3  2006/01/31 19:06:05  nadya
+## # change CYGWIN to Cygwin. The former has a special meaning to OS.
+## # add backslashes to the file names to prevent newline translation
+## # problems on cygwin.
+## #
+## # Revision 1.30.4.2  2006/01/24 02:24:29  nadya
+## # EXT is obsoleted by using printf()
+## #
+## # Revision 1.30.4.1  2006/01/24 02:16:01  nadya
+## # add EXT for echo output (by platform)
+## #
 ## # Revision 1.30  2005/12/16 23:31:55  nadya
 ## # if parallel is disabled make server disabled.
 ## # currently this is for mac and more likely cygwin platforms
@@ -120,7 +150,7 @@ AC_PREREQ(2.53)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(meme, 3.5.1)
+AM_INIT_AUTOMAKE(meme, 3.5.2)
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
@@ -184,12 +214,13 @@ USER=`whoami`
 # Check for platform-specific settings
 case $host in
    *cygwin*)
-      AC_DEFINE(CYGWIN, [], [Using cygwin])
+      AC_DEFINE(Cygwin, [], [Using cygwin])
       MACHID="cygwin"
       ;;
    *darwin*)
       AC_DEFINE(MACOSX, [], [Using MacOS X])
       MACHID="darwin"
+	  have_startup="yes"
       ;;
    *linux*)
       AC_DEFINE(Linux, [], [Using Linux])
@@ -234,6 +265,7 @@ case $host in
 esac
 
 AM_CONDITIONAL(WANT_STARTUP, test ["$have_startup" = yes])
+AM_CONDITIONAL(WANT_DARWIN, test ["$MACHID" = darwin])
 
 ####################################
 # Check for configuration switches
@@ -333,9 +365,9 @@ AC_ARG_ENABLE(
     [  --enable-server         Produce server executables. Default is enabled.],
     server=$enableval, server=yes)
 
-if test "$parallel" = "no"; then
-    server="no";
-fi
+#if test "$parallel" = "no"; then
+#    server="no";
+#fi
 AM_CONDITIONAL(SERVER, test ["$server" != no])
 
 # enable client installation
@@ -465,18 +497,7 @@ AC_SUBST(NPROCS)
 AC_SUBST(MAXTIME)
 AC_SUBST(QNAME)
 
-AC_CONFIG_FILES([Makefile
-                 etc/Makefile
-                 scripts/Makefile
-                 src/Makefile
-                 src/parallel/Makefile
-                 tests/Makefile
-                 website/Makefile
-                 website/cgi-bin/Makefile
-                 website/html/Makefile
-                 website/scripts/Makefile
-                 website/examples/Makefile
-                 website/images/Makefile])
+AC_CONFIG_FILES([Makefile etc/Makefile scripts/Makefile src/Makefile src/parallel/Makefile tests/Makefile website/Makefile website/cgi-bin/Makefile website/html/Makefile website/scripts/Makefile website/examples/Makefile website/images/Makefile])
 AC_OUTPUT
 
 echo \

@@ -3,6 +3,15 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.6  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.5.4.1.2.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
+## Revision 1.5.4.1  2006/01/21 07:05:03  nadya
+## use updated meme-installhtml in its place
+##
 ## Revision 1.5  2005/11/09 21:10:11  nadya
 ## add install instructions
 ##
@@ -22,12 +31,12 @@
 --->
 
 <HTML>
-
 <HEAD>
-<TITLE> MEME - Submission form</TITLE>
+<TITLE>MEME - Submission form</TITLE>
+<script src="template-css.js" type="text/javascript"></script>
 </HEAD>
-
-<BODY BACKGROUND="images/bkg.jpg">
+<body class="body">
+<script src="template-header.js" type="text/javascript"></script> 
 
 <FORM ENCTYPE = "multipart/form-data" METHOD = "POST"
   ACTION ="cgi-bin/process_request.cgi">
@@ -36,6 +45,7 @@
 
 <TABLE>
 <TR>
+
   <TD><img src="images/meme.png" alt="MEME logo">
   <TD><img src="images/mast.png" alt="MAST logo">
 </TABLE>
@@ -58,7 +68,7 @@ HREF="http://meme.nbcr.net">interactive use</A> via the web.
 Alternatively, you can download the software for installation
 elsewhere.  The software includes the complete source code for MEME and MAST,
 and instructions on how to install and test them. The online installation 
-guide is <A href="userguide.html">Installation instructions</a>.
+guide is <A href="meme-install.html">Installation instructions</a>.
 
 <P>When you install the MEME/MAST software on your own
 computer, you can use many features not available with the interactive
@@ -69,17 +79,19 @@ features of MEME and MAST available in the downloadable versions.
 <LI> <A HREF="http://meme.nbcr.net/downloads/">Download the MEME/MAST source code</A>
 <LI> <INPUT TYPE = SUBMIT NAME = action VALUE = 'View MEME Man Page'>
 <LI> <INPUT TYPE = SUBMIT NAME = action VALUE = 'View MAST Man Page'>
+
 </UL>
 
 <HR>
 
-<A HREF="intro.html">Return</A> to the MEME/MAST home page.
+<font><A HREF="intro.html">Return</A> to the MEME/MAST home page.</font>
 
 <P>
 
 <I>Please send comments and questions to MEME support at
 <A HREF="mailto:meme@nbcr.net">meme@nbcr.net</A>.</B>
 
-
+<script src="template-footer.js" type="text/javascript"></script>
+</body>
 </HTML>
 

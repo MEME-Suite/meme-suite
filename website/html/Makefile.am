@@ -3,6 +3,18 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.8  2006/03/07 23:30:20  nadya
+## # merge branches v3_5_1 and v3_5_2 back to the trunk
+## #
+## # Revision 1.7.4.1.2.2  2006/02/23 19:03:57  nadya
+## # add installation of js and css templates
+## #
+## # Revision 1.7.4.1.2.1  2006/02/22 20:49:02  nadya
+## # enabling styling with js and css
+## #
+## # Revision 1.7.4.1  2006/01/24 21:14:57  nadya
+## # create COPYRIGHT.htmlk from new header file and copyright notice
+## #
 ## # Revision 1.7  2005/12/21 20:20:07  nadya
 ## # add meme-install.html
 ## #
@@ -31,16 +43,27 @@ AUTOMAKE_OPTIONS = no-dependencies
 SEDSPEC = \
 	-e 's%@version@%$(VERSION)%' 
 
-INFILES = intro.in meme.in mast.in
+HEAD = head-copyright
+TAIL = tail-copyright
+JSFILES = \
+	template-css.js \
+	template-footer.js \
+	template-header.js \
+	style-default.css
+
+INFILES = intro.in meme.in mast.in 
 IN_FORMATTED = ${INFILES:.in=.html}
 
 SUFFIXES = .in .html
 .in.html:
 	$(SED) $(SEDSPEC) $< > $@
 
+COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
+	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
+
 if WEBSITE
 htmldir = $(WEBDIR)
-html_DATA = $(FILES) $(IN_FORMATTED)
+html_DATA = $(FILES) $(IN_FORMATTED) COPYRIGHT.html
 install-data-hook:
 	cd $(WEBDIR); \
 	if [ ! -e index.html ]; then \
@@ -48,8 +71,7 @@ install-data-hook:
 	fi
 endif
 
-FILES = \
-	COPYRIGHT.html \
+FILES = $(JSFILES) \
 	general-faq.html \
 	help_alphabet.html \
 	help_distribution.html \
@@ -71,7 +93,7 @@ FILES = \
 	papers.html \
 	release_notes.html 
 
-CLEANFILES = $(IN_FORMATTED)
+CLEANFILES = $(IN_FORMATTED) COPYRIGHT.html
 
-EXTRA_DIST = $(FILES) $(INFILES) 
+EXTRA_DIST = $(FILES) $(INFILES) $(HEAD) $(TAIL) $(JSFILES)
 

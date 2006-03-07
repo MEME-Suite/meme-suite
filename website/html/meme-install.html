@@ -3,6 +3,37 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.4  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.3.4.6.2.3  2006/03/01 19:04:34  nadya
+## add MacOS X services startup
+##
+## Revision 1.3.4.6.2.2  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
+## Revision 1.3.4.6.2.1  2006/02/16 23:25:02  nadya
+## add explanation for with-url flag. Needed when submitting meme output
+## to a remote server
+##
+## Revision 1.3.4.6  2006/02/01 02:04:47  nadya
+## add info for v3.5.1
+##
+## Revision 1.3.4.5  2006/01/24 20:46:50  nadya
+## update copyright
+##
+## Revision 1.3.4.4  2006/01/24 04:46:19  nadya
+## add bug issue for mast-client
+##
+## Revision 1.3.4.3  2006/01/24 01:53:08  nadya
+## use table for patch list
+##
+## Revision 1.3.4.2  2006/01/22 20:46:27  nadya
+## calrify installation options
+##
+## Revision 1.3.4.1  2006/01/19 22:54:06  nadya
+## Add patching info for 3.5.0
+##
 ## Revision 1.3  2005/12/22 00:20:12  nadya
 ## color commands, swap columns and rows in  the table for parallel section
 ##
@@ -56,6 +87,7 @@ th.head { color: 004F66; text-align: center; font-weight: bold}
 <ul>
 <li><a href="#prerequisite">Prerequisite software</a>
 <li><a href="#getting">Getting the source</a>
+<li><a href="#patch">Getting and installing the patches</a>
 <li><a href="#sysrequirements">System Requirements</a>
 <li><a href="#installingtar">Installing from a tarball</a>
 <li><a href="#installingcvs">Installing from a cvs repository</a>
@@ -110,7 +142,7 @@ implementation and a batch scheduler. For MPI, one of the following:
 
 <hr>
 <h2><a name="getting">Getting the source</a></h2>
-<p>The current version of MEME is 3.5.0 and is available from <a
+<p>The current version of MEME is 3.5.1 and is available from <a
 href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.</p>
 
 <p>
@@ -126,8 +158,8 @@ specified in the README file included in the release distribution meme_3.0.14.ta
 </p>
 
 <p>The software is distributed as a source tarball
-<code>meme_VERSION.tar.gz</code>. For each file there is a corresponding file
-with the MD5 checksum: <code>meme_VERSION.md5sum</code>. When downloading the
+<span class="command">meme_VERSION.tar.gz</span>. For each file there is a corresponding file
+with the MD5 checksum: <span class="command">meme_VERSION.md5sum</span>. When downloading the
 software, please make sure you download the corresponding checksum file and verify
 that the checksum information is correct. Depending on a platform and
 available software, the verification command can be different. Here there are 3
@@ -151,6 +183,12 @@ checksum file. Here is the checksum information for available MEME versions:</p>
   <th class="head">md5sum</th>
 </tr>
 <tr>
+  <td>meme_3.5.1.tar.gz</td>
+  <td>please see 
+  <a href="http://meme.nbcr.net/downloads/meme_3.5.1.md5sum">meme_3.5.1.md5sum</a>
+  </td>
+</tr>
+<tr>
   <td>meme_3.5.0.tar.gz</td>
   <td>cb552052c82c40ce3111c95f1e9697eb</td>
 </tr>
@@ -164,13 +202,69 @@ checksum file. Here is the checksum information for available MEME versions:</p>
 <p>[<a href="#top"> Top </a>]</p>
 
 <hr>
+<h2><a name="patch">Getting and installing the patches</a></h2>
+<p>The distribution may have patches associated with it. They are available 
+from <a href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.
+The patch file name is <span class="command">filename.VERSION.patch</span>. In addition, a
+patched file is distributed as well and can be used as a drop-in substitute
+for the original file. The drop-in file is <span class="command">filename.VERSION</span>.
+It is necessary to download only one of the two files depending on the method used for
+patching. All patches for a specific version should be installed. The list
+below provides instructions for installation of availble patches for specific
+version.
+</p>
+
+<center>
+<table class="large" border=1  cellspacing=0>
+<tr>
+  <th width=7% class="head">Version</th>
+  <th width=25% class="head">Patch list</th>
+  <th class="head">Installation</th>
+</tr>
+<tr>
+  <td align=center>3.5.0</td>
+  <td align=center>mast-client.txt</td>
+  <td>
+  <ol>
+  <li>If downloaded a patch file <code>mast-client.txt.3.5.0.patch</code>:
+  <br><span class="command"># cp mast-client.txt.3.5.0 meme_3.5.0/scripts/</span>
+  <br><span class="command"># cd meme_3.5.0/scripts/</span>
+  <br><span class="command"># patch -p0 &lt; mast-client.txt.3.5.0.patch </span>
+  <br>
+  </li>
+  <li>If downloaded a patched file <code>mast-client.txt.3.5.0</code>:
+  <br><span class="command"># cp mast-client.txt.3.5.0 meme_3.5.0/scripts/mast-client.txt</span>
+  </li>
+  </ol>
+  </td>
+</tr>
+</table>
+</center>
+
+<p>
+<p>[<a href="#top"> Top </a>]</p>
+
+<hr>
 <h2><a name="sysrequirements">System Requirements</a></h2>
 <p>
 MEME has been used successfully on the following platforms
 <ul>
-<li>Solaris 5.9</li>
-<li>Redhat Enterprise Linux</li>
+  <li><span class="head">v 3.5.1</span>
+    <ul>
+    <li>SunOS 5.9</li>
+    <li>MacOS X 10.4.4 (Tiger)</li>
+    <li>Redhat Enterprise Linux, release 4</li>
+    <li>Cygwin (DLL 1.5.19-4.)</li>
+    </ul>
+  </li>
+  <li><span class="head">v 3.5.0</span>
+    <ul>
+    <li>SunOS 5.9</li>
+    <li>Redhat Enterprise Linux, release 4</li>
+    </ul>
+  </li>
 </ul>
+
 </p>
 <p>Disk and memory use: </p>
 <ul>
@@ -195,6 +289,9 @@ via cvs access please see section
 <br><span class="command">$ gunzip  -c meme_VERSION.tar.gz | tar xvf - </span>
 <br><span class="command">$ cd meme_VERSION</span>
 </p>
+<P>If there are patchees associated with the VERSION please see section 
+<a href="#patch">Getting and installing the patches</a> that explains how to
+download and install the patches.
 
 <p>
 <strong>1.  Configuring</strong><br>
@@ -246,16 +343,20 @@ is removed automatically.
 <p><strong>3.  Starting servers</strong>
 <p>The servers should be started as user <strong>meme</strong> (or another designated user
 chosen during configure step). The startup will fail if servers started by 
-the superuser.  To start servers, execute command:
+the superuser.</p>
+<p>To start servers, execute:
 <br><span class="command">$ your-install-path/bin/memed start</span></p>
-<p>To check server status
+<p>To check server status, execute:
 <br><span class="command">$ your-install-path/bin/memed status</span></p>
+<p>To stop servers, execute:
+<br><span class="command">$ your-install-path/bin/memed stop</span></p>
 
 <p>In order to start servers automatically upon reboot, startup scripts are
 created during <code>make install</code> in
 <code>your-install-path/etc/startup/</code>. Currently, the following scripts are
 available:</p>
 
+<p>
 <center>
 <table class="small" border=1  cellspacing=0>
 <tr>
@@ -270,8 +371,14 @@ available:</p>
   <td>Solaris</td>
   <td>meme.solaris</td>
 </tr>
+<tr>
+  <td>MacOS X</td>
+  <td>Meme
+  <br>StartupParameters.plist</td>
+</tr>
 </table>
 </center>
+</p>
 
 <p>All commands below must be executed by a superuser.
 <ul>
@@ -282,8 +389,10 @@ available:</p>
   <br>
   <li>Add new services for management:
   <br><span class="command"># chkconfig --add meme</span>
+  <li>To start new services without reboot:
+  <br><span class="command"># /etc/init.d/meme start</span>
   </ol>
-
+<br>
 <li>For Solaris:
   <ol>
   <li>Copy  meme.solaris into /etc/init.d/meme
@@ -292,8 +401,25 @@ available:</p>
   <li>Add new services for management, for example:
   <br><span class="command"># ln -s /etc/init.d/meme /etc/rc2.d/K57meme</span>
   <br><span class="command"># ln -s /etc/init.d/meme /etc/rc3.d/S99meme</span>
+  <li>To start new services without reboot:
+  <br><span class="command"># /etc/init.d/meme start</span>
   </ol>
+<br>
+<li>For MacOS X:
+  <ol>
+  <li>Create a new directory for startup items:
+  <br><span class="command"># mkdir /Library/StartupItems/Meme</span>
+  <li>Copy Meme and StartupParameters.plist:
+  <br><span class="command"># cp your-install-path/etc/startup/Meme /Library/StartupItems/Meme</span>
+  <br><span class="command"># cp your-install-path/etc/startup/StartupParameters.plist 
+                              /Library/StartupItems/Meme</span>
+  <br>
+  <li>To start new services without reboot:
+  <br><span class="command"># /sbin/SystemStarter start Meme</span>
+  </ol>
+
 </ul>
+</p>
 
 <p>
 <strong>4. Installing mast databases</strong><br>
@@ -577,8 +703,8 @@ hostname.</p>
 <li><b>Example 1</b>: installing MEME servers and clients, including the web services in
 /home/meme.
 <span class="command">
-<br>$ gunzip -c meme_3.5.0.tar.gz | tar xvf -
-<br>$ cd meme_3.5.0
+<br>$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
+<br>$ cd meme_3.5.1
 <br>$ ./configure --prefix=/home/meme --enable-web
 <br>$ make
 <br>$ make test
@@ -590,36 +716,51 @@ the following directory structure will be created in /home/meme:</p>
 <pre>
     bin/    db/    etc/    lib/    LOGS/    tests/    web/
 </pre>
+</li>
 
 <li><b>Example 2</b>: installing MEME servers and clients without the web services in
 /opt/meme.
 <span class="command">
-<br>$ gunzip -c meme_3.5.0.tar.gz | tar xvf -
-<br>$ cd meme_3.5.0
+<br>$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
+<br>$ cd meme_3.5.1
 <br>$ ./configure --prefix=/opt/meme
 <br>$ make
 <br>$ make check
 <br>$ make install
 </span>
-</ol>
 
 <p>After execution of these commands, provided none resulted in error,
 the following structure will be created in /opt/meme:</p>
 <pre>
     bin/    db/    etc/    lib/    LOGS/    tests/
 </pre>
+
+<li><b>Example 3</b>: When installing MEME servers and clients without the web services
+it is still possible to use web access to a remote server in order to submit meme output. 
+In this case the users do not install the web services on a local machine.
+Instead, they can specify a remote known server which will be used in meme
+output form.  Using a remote known server will allow users to use buttons on a
+meme output form (once this output is loaded in the web browser) and submit 
+the meme results for additional processing if desired. We specifiy a 
+remote server during configuration step, and
+the rest of the installation is as in <b>Example 2</b> above.
+<span class="command">
+<br>$ ./configure --prefix=/opt/meme --with-url=http://meme.nbcr.net/meme
+</span>
+
+</ol>
 </p>
 
 <p>Directories contents:</p>
-<dt><b>bin/</b></td>  
+<dt><b>bin/</b></dt>  
 <dd>MEME and MAST executables and scripts</dd>
 
-<dt><b>db/</b></td>
+<dt><b>db/</b></dt>
 <dd>this directory or DIR specified by --with-db=DIR option is created.
     Initially, the database directory is empty, and is filled with the
     databases after running update_mast_databases command.</dd>
 
-<dt><b>etc/</b></td>
+<dt><b>etc/</b></dt>
 <dd>contains the following files
     <ul>
     <li>mast_db.list - databases list, for running update_mast_databases command
@@ -707,6 +848,7 @@ install-path/tests/.  To run the regression tests do:</p>
 <ol>
 <li>Fully tested on Rocks Linux (Redhat and Cent OS).
 Some users have reported configure issues with Sun and SGI platforms.
+</li>
 
 <li><p>Some users have reported confusion over the difference between</p>
 <pre>
@@ -730,9 +872,15 @@ release.</p>
 They are created for setting user environment in a simple and uniform way.  
 Please see section <a href="#using">Using meme/mast</a> for a reference.
 </p>
+</li>
 
 <li>Option <code>--enable-web</code> is currently required to install perl
 modules properly and to create <code>LOGS/</code> directory. 
+</li>
+<li>The file <code>bin/mast-client</code> contains a typo. Patch and installation 
+instructions are available. See section 
+<a href="#patch">Getting and installing the patches</a>
+</li>
 </ol>
 
 <p>Fixes to these bugs and problems will be available in the next release, 
@@ -785,7 +933,7 @@ Provide the relevant output from running <code>configure</code> or
 <p>[<a href="#top"> Top </a>]</p>
 
 <hr>
-<p align="center"><b>Copyright &copy; 1994-2000 The Regents of the University of
+<p align="center"><b>Copyright &copy; 1994-2006 The Regents of the University of
 California. All rights Reserved.</b></p>
 <br><br><br>
 

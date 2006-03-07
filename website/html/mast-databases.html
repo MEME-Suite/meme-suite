@@ -3,6 +3,12 @@
 ## $Id$
 ##
 ## $Log$
+## Revision 1.4  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.3.6.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
 ## Revision 1.3  2005/12/09 06:52:56  tbailey
 ## Added detailed instructions for downloading upstream databases.
 ## Put "K12" after E. coli database name to make clear which strain it is.
@@ -18,9 +24,12 @@
 
 <HTML>
 <HEAD>
-<BODY BACKGROUND="images/bkg.jpg">
-<TITLE>Databases available for MAST search</TITLE> 
+<TITLE>Databases available for MAST search</TITLE>
+<script src="template-css.js" type="text/javascript"></script>
 </HEAD>
+<body class="body">
+<script src="template-header.js" type="text/javascript"></script>	
+<font>
 <H1>MAST -- Motif Alignment and Search Tool</H1>
 <H2><I>Motif search tool</I></H2>
 <HR>
@@ -37,11 +46,12 @@ The sequence databases that MAST can search are grouped into three categories:
   <LI> <A HREF=#genbank>Genbank Single Organism Databases</A>
     <BR> Single organism peptide and nucleotide databases from Genbank.
   <LI> <A HREF=#upstream>Upstream Sequence Databases</A>
+
     <BR>Nucleotide sequences located upstream from known genes.
 </UL>
 </H3>
 
-<A NAME=assorted>
+<A NAME=assorted></A>
 <HR>
 <H3> Assorted Databases</H3>
 &nbsp&nbsp&nbsp&nbsp
@@ -51,6 +61,7 @@ searchable by NCBI BLAST.</B>
 <DL>
 
 <P>
+
 <dt><b>alu</b>
 <dd>Select Alu repeats from REPBASE, suitable for masking Alu repeats from quer
 y sequences.  It is available by anonymous FTP from ncbi.nih.gov (under the
@@ -71,6 +82,7 @@ for more information
 (effectively the cDNA sequence BUT with no UTRs); see
 <A HREF = "http://www.sanger.ac.uk/Projects/C_elegans/wormpep/">
 http://www.sanger.ac.uk/Projects/C_elegans/wormpep</A>
+
 for more information
 <P>
 
@@ -85,6 +97,7 @@ for more information
 <dd>Complete E. coli genome proteins and nucleotides 
 from <A HREF=ftp://ftp.ncbi.nih.gov/blast/db/> NCBI BLAST databases</A>.
 
+
 <P>
 <DT><B>epd</B>
 <dd>Eucaryotic Promoter Database found on the web at
@@ -98,6 +111,7 @@ from <A HREF=ftp://ftp.ncbi.nih.gov/blast/db/> NCBI BLAST databases</A>.
 <DT><B>mouse ESTs</B>
 
 <P>
+
 <DT><B>human ESTs</B>
 
 <P>
@@ -114,6 +128,7 @@ sequences, and Alu PCR sequences.
 
 <P>
 <dt><b>htgs</b>
+
 <dd> High Throughput Genomic Sequences
 
 <P>
@@ -134,6 +149,7 @@ the last 30 days.
 
 <P>
 <DT><B>nr</B>
+
 <dd>Peptide: All non-redundant GenBank CDS translations+PDB+SwissProt+PIR
 <DD>Nucleotide: All Non-redundant GenBank+EMBL+DDBJ+PDB sequences (but
 no EST's or STS's)
@@ -152,6 +168,7 @@ no EST's or STS's)
 <dd>Yeast (Saccharomyces cerevisiae) peptide and nucleotide sequences.
 
 <P>
+
 <DT><B>swissprot</B> 
 <dd>The last major release of the SWISS-PROT peptide sequence 
 database (no updates).
@@ -164,9 +181,10 @@ database (no updates).
 
 </DL>
 
-<A NAME=genbank>
+<A NAME=genbank></A>
 <HR>
 <H3> Genbank Single Organism Databases</H3>
+
 &nbsp&nbsp&nbsp&nbsp
 <B>Single organism peptide (*.faa files) and nucleotide (*.fna files) from 
 <A HREF=ftp://ftp.ncbi.nih.gov/genbank/genomes/README> Genbank.</A></B>
@@ -180,6 +198,7 @@ database (no updates).
 <DT><B>Archaeoglobus fulgidus</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Archaeoglobus fulgidus</I>.
 
+
 <P>
 <DT><B>Aquifex aeolicus</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Aquifex aeolicus</I>.
@@ -191,6 +210,7 @@ database (no updates).
 <P>
 <DT><B>Borrelia burgdorferi</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Borrelia burgdorferi</I>.
+
 
 <P>
 <DT><B>Borrelia burgdorferi 11 plasmids</B>
@@ -204,6 +224,7 @@ database (no updates).
 <DT><B>Chlamydia trachomatis</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydia trachomatis</I>.
 
+
 <P>
 <DT><B>Chlamydia muridarum</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydia muridarum</I>.
@@ -215,6 +236,7 @@ database (no updates).
 <P>
 <DT><B>Chlamydophila pneumoniae AR39</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydophila pneumoniae AR39</I>.
+
 
 <P>
 <DT><B>Chlamydophila pneumoniae J138</B>
@@ -228,6 +250,7 @@ database (no updates).
 <DT><B>Escherichia coli</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Escherichia coli</I>.
 
+
 <P>
 <DT><B>Haemophilus influenzae </B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Haemophilus influenzae </I>.
@@ -239,6 +262,7 @@ database (no updates).
 <P>
 <DT><B>Helicobacter pylori strain J99</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Helicobacter pylori strain J99</I>.
+
 
 <P>
 <DT><B>Mycoplasma genitalium</B>
@@ -252,6 +276,7 @@ database (no updates).
 <DT><B>Methanococcus jannaschii large extrachromosomal element</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Methanococcus jannaschii large extrachromosomal element</I>.
 
+
 <P>
 <DT><B>Methanococcus jannaschii small extrachromosomal element</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Methanococcus jannaschii small extrachromosomal element</I>.
@@ -263,6 +288,7 @@ database (no updates).
 <P>
 <DT><B>Methanobacterium thermoautotrophicum</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Methanobacterium thermoautotrophicum</I>.
+
 
 <P>
 <DT><B>Mycobacterium tuberculosis H37Rv</B>
@@ -276,6 +302,7 @@ database (no updates).
 <DT><B>Neisseria meningitidis serogroup A strain Z2491</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Neisseria meningitidis serogroup A strain Z2491</I>.
 
+
 <P>
 <DT><B>Pyrococcus abyssi</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Pyrococcus abyssi</I>.
@@ -288,6 +315,7 @@ database (no updates).
 <DT><B>Rhizobium sp. NGR234 complete plasmid sequence</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Rhizobium sp. NGR234 complete plasmid sequence</I>.
 
+
 <P>
 <DT><B>Rickettsia prowazekii strain Madrid E</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Rickettsia prowazekii strain Madrid E</I>.
@@ -299,6 +327,7 @@ database (no updates).
 <P>
 <DT><B>Thermotoga maritima</B>
 <DD>Peptide and nucleotide sequences from Genbank for <I>Thermotoga maritima</I>.
+
 
 <P>
 <DT><B>Treponema pallidum</B>
@@ -313,7 +342,8 @@ database (no updates).
 <DD>Peptide and nucleotide sequences from Genbank for <I>Xylella fastidiosa</I>.
 
 
-<A NAME=upstream>
+
+<A NAME=upstream></A>
 <HR>
 <H3> Upstream Sequence Databases </H3> 
 &nbsp&nbsp&nbsp&nbsp
@@ -340,6 +370,7 @@ base pairs downstream from the origin. </B>
 <DT><B> S. cerevisiae (upstream) </B>
 <DD> Sequence in the range of -950 to +50 relative to the start codon of each gene.
 
+
 <P>
 <DT><B> S. cerevisiae (upstream) </B>
 <DD> Sequence in the range of -950 to +50 relative to the start codon of each gene.
@@ -353,6 +384,7 @@ base pairs downstream from the origin. </B>
 <DD> 5-kb upstream sequences (promoter regions)
 
 
+
 <HR>
 
 <A HREF="mast.html"><B>Search using MAST</B></A>
@@ -361,5 +393,7 @@ base pairs downstream from the origin. </B>
 <BR>
 <A HREF="intro.html"><B>MEME SYSTEM introduction</B></A>
 
+<script src="template-footer.js" type="text/javascript"></script>
 </BODY>
 </HTML>
+

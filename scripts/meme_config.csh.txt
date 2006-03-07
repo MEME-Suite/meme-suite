@@ -6,6 +6,12 @@
 # $Id$
 #
 # $Log$
+# Revision 1.3  2006/03/07 23:30:18  nadya
+# merge branches v3_5_1 and v3_5_2 back to the trunk
+#
+# Revision 1.2.6.1  2006/02/28 20:28:33  nadya
+# set MEME_LOGS and MEME_DB to user provided
+#
 # Revision 1.2  2005/10/07 05:33:55  nadya
 # keep uniform name MEME_LOGS throughout scripts.
 #
@@ -22,7 +28,10 @@ setenv MEME_BIN $MEME_DIRECTORY/bin
 
 # directory where log files for meme/mast servers and the output 
 # of the meme/mat programs are kept. 
-setenv MEME_LOGS $MEME_DIRECTORY/LOGS
+setenv MEME_LOGS @MEMELOGS@
+
+# database direcotry
+setenv MEME_DB @MEMEDB@
 
 # port for meme and mast servers and clients
 setenv MEME_PORT @MEMEPORT@
