@@ -2,6 +2,14 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.6  2006/03/08 20:50:12  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.5.4.1  2006/01/31 18:22:56  nadya
+ * rm OS-dependent declarations of
+ * accept(), bind(), connect(), socket(), listen(), htons().
+ * They are defined in system header files.
+ *
  * Revision 1.5  2005/12/16 23:11:11  nadya
  * put MACOSX check back
  * add removed log entries
@@ -54,32 +62,6 @@
   extern "C" {
 #else
   #define CONST const
-#endif
-
-/* operating system dependent declarations */
-
-#ifndef SunOS
-
-  #if !defined(Linux) && !defined(MACOSX)
-    #if !defined(IRIX64) && !defined(ibmrs6000)
-      int accept(int, struct sockaddr *, int *);
-      int bind(int, CONST struct sockaddr *, int);
-      int connect(int, CONST struct sockaddr *, int);
-    #endif
-    int listen(int, int);
-  #endif
-
-  int socket(int, int, int);
-
-  #ifdef intelparagon
-    unsigned short htons(unsigned int);
-  #else
-    #if !defined(crayc90) && !defined(crayt3e) && !defined(MACOSX) \
-  && !defined(IRIX64) && !defined(Linux) && !defined(ibmrs6000)
-      unsigned short htons(unsigned short);
-    #endif
-  #endif
-
 #endif
 
 #ifdef __cplusplus

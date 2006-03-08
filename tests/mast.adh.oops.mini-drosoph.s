@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 4.0.0 (Release date: 2005/07/29 20:02:31)
+	MAST version 3.5.1 (Release date: 2006/02/01 02:08:55)
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -27,7 +27,7 @@ DATABASE AND MOTIFS
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/nadya/TEST/tests/meme.adh.oops (peptide)
+	MOTIFS /home/meme/TEST/tests/meme.adh.oops (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    29   YSASKFAVRMLTRSMAHEYAPHGIRVNCI
@@ -317,6 +317,6 @@ gi|7289301|gb|AE002567.1|AE002567
 
 
 CPU: rocks-155.sdsc.edu
-Time 1.618753 secs.
+Time 1.550764 secs.
 
 mast meme.adh.oops -stdin -dna -seqp

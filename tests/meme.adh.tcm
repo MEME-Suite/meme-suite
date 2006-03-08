@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2005/07/29 20:02:31)
+MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/nadya/TEST/tests/adh.s
+DATAFILE= /home/meme/TEST/tests/adh.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -57,7 +57,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/nadya/TEST/tests/adh.s -mod tcm -protein -nostatus 
+command: meme /home/meme/TEST/tests/adh.s -mod tcm -protein -nostatus -nmotifs 2 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -302,7 +302,7 @@ letter-probability matrix: alength= 20 w= 22 nsites= 31 E= 2.3e-120
 
 
 
-Time 51.08 secs.
+Time 51.25 secs.
 
 ********************************************************************************
 
@@ -533,7 +533,7 @@ letter-probability matrix: alength= 20 w= 25 nsites= 31 E= 1.3e-139
 
 
 
-Time 95.83 secs.
+Time 96.17 secs.
 
 ********************************************************************************
 

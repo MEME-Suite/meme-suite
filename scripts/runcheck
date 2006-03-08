@@ -5,6 +5,16 @@
 # $Id$
 #
 # $Log$
+# Revision 1.7  2006/03/08 20:50:11  nadya
+# merge chamges from v3_5_2 branch
+#
+# Revision 1.6.4.2  2006/01/24 02:24:29  nadya
+# EXT is obsoleted by using printf()
+#
+# Revision 1.6.4.1  2006/01/24 02:04:55  nadya
+# source meme_config to set needed environment
+# make output table-like
+#
 # Revision 1.6  2005/10/07 02:54:28  nadya
 # clean debugging output, fix typo
 #
@@ -35,6 +45,7 @@ testdir=$top/tests
 make_logodds=$top/scripts/make_logodds
 meme=$top/src/meme.bin
 mast=$top/src/mast.bin
+conf=$top/scripts/meme_config
 
 if [ ! -f $make_logodds ] ; then
     echo "$make_logodds does not exist"
@@ -54,18 +65,26 @@ if [ ! -x $mast ] ; then
     exit 1
 fi
 
-if [ `uname -s` = "Linux" ] ; then
-    EXT="-e"
+if [ -f $conf ] ; then
+    . $conf
 else
-    EXT=""
+    echo "$conf does not exist"
+    echo "Run 'make' before running 'make check'"
+    exit 1
 fi
+
 
 ####################################################################
 #                      define functions 
 ####################################################################
 # run mast tests 
 func_run_mast () {
-    echo  "Mast test for "
+    echo ""
+    echo  "              Mast test for "
+    echo  "    ---------------------------------"
+    echo  "      Dataset       Model     result " 
+    echo  "    ---------------------------------"
+
     for mod in $models
     do
         memefile=meme.$dset.$mod$suffix
@@ -80,18 +99,22 @@ func_run_mast () {
         params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
         params="$params -database $database -df $database"
         $mast "mast $memefile" $params > $dirout/$mastfile
-        func_diff $mastfile "\tdataset: $dset model: $mod\t ... "
+        func_diff $mastfile 
     done
 }
 
 # run meme tests 
 func_run_meme () {
-    echo "Meme test for "
+    echo ""
+    echo  "              Meme test for "
+    echo  "    ---------------------------------"
+    echo  "      Dataset       Model     result " 
+    echo  "    ---------------------------------"
     for mod in $models
     do
         memefile=meme.$dset.$mod$suffix
         $meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
-        func_diff $memefile  "\tdataset: $dset model: $mod\t ... "
+        func_diff $memefile 
     done
 }
 
@@ -117,15 +140,18 @@ func_sed () {
 func_diff () {
     f1=$dir/$1      # first file
     f2=$dirout/$1   # second file
-    str=$2          # string to print
+
+    # string to print
+	str=`echo $dset $mod | awk '{printf("    %-16s%-8s  ",$1,$2)}'`
+
     if [ ! -f  $f1 ]; then
         echo "File $f1 does not exist, can't compare output"
-        echo $EXT "$str" "SKIPPED"
+        echo "$str" "SKIPPED"
         return 
     fi
     if [ ! -f  $f2 ]; then
         echo "File $f2 does not exist, can't compare output"
-        echo $EXT "$str" "SKIPPED"
+        echo "$str" "SKIPPED"
         return 
     fi
     func_sed $f1 
@@ -133,9 +159,9 @@ func_diff () {
     num=`diff $f1.sed $f2.sed | wc -l`
     status=$?
     if [ $status -eq 0 -a  $num -eq 0 ]; then
-        echo $EXT "$str" "OK"
+        echo "$str" "OK"
     else
-        echo $EXT "$str" "FAIL"
+        echo "$str" "FAIL"
         err=1
     fi
     return 

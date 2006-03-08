@@ -2,6 +2,15 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.5  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.4.4.2  2006/01/31 20:51:38  nadya
+ * rm initialization for 'name'
+ *
+ * Revision 1.4.4.1  2006/01/31 20:22:48  nadya
+ * init name with zeros
+ *
  * Revision 1.4  2005/10/25 19:02:26  nadya
  * change c++ style comment to proper c
  *

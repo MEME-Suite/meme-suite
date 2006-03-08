@@ -5,6 +5,26 @@
 # $Id$
 #
 # $Log$
+# Revision 1.7  2006/03/08 20:50:11  nadya
+# merge chamges from v3_5_2 branch
+#
+# Revision 1.6.4.4  2006/01/31 19:16:42  nadya
+# rm obsolete $suffix references
+# use MEME_SH variable for script calling
+#
+# Revision 1.6.4.3  2006/01/25 08:07:52  tbailey
+# Remove blank lines from output files before diff-ing so that they
+# don't mess up the automatic tests.
+# Remove output file lines starting with "LAM " produced by some MPI implementations.
+#
+# Revision 1.6.4.2  2006/01/24 02:24:29  nadya
+# EXT is obsoleted by using printf()
+#
+# Revision 1.6.4.1  2006/01/24 02:09:22  nadya
+# use EXT variable for echo
+# change "info" from an array to string to make it work on solaris
+# change output to be table-like
+#
 # Revision 1.6  2005/10/05 06:18:35  nadya
 # use full path for "rm". Asssume everybody has /bin/rm.
 #
@@ -83,9 +103,10 @@ func_set_params () {
 # takes a meme filename as an argument
 func_logodds () {
     logodds=$dirout/logodds.$$
-    info=(`$MEME_BIN/make_logodds $1 $logodds`)
-    alphabet=${info[0]}
-    database=$dir/`basename ${info[1]}`
+    info=`perl $MEME_BIN/make_logodds $1 $logodds`
+    alphabet=`echo $info | awk '{print $1}'`
+    vardb=`echo $info | awk '{print $2}'`
+    database=$dir/`basename $vardb`
 }
 
 
@@ -95,18 +116,24 @@ func_run_mast () {
         echo "Skipping mast test"
         return
     fi
-    echo  "Mast test for "
+	echo ""
+    echo  "                   Mast test for "
+	echo  "    ----------------------------------------------"
+	echo  "      Dataset       Model     Sequence     result " 
+	echo  "    ----------------------------------------------"
     for dset in $datasets
     do
         for mod in $models
         do
-            memefile=meme.$dset.$mod$suffix
+		    seq=""
+            memefile=meme.$dset.$mod
             func_logodds $dir/$memefile
             params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
-            mastfile=mast.$dset.$mod$suffix
+            mastfile=mast.$dset.$mod
             params="$params -database $database -df $database"
             $MEME_BIN/$MAST_EXEC "mast $memefile" $params > $dirout/$mastfile
-            func_diff $mastfile "\tdataset=$dset model=$mod\t ... "
+			line=`echo $dset $mod | awk '{printf("    %-16s%-8s%-14s  ", $1,$2, "")}'`
+            func_diff $mastfile 
             func_save $dirout/$mastfile
             if [ "$dset" = "adh" ]; then
                 func_run_mast_adn 
@@ -118,13 +145,13 @@ func_run_mast () {
 
 # run additional mast test for adh dataset
 func_run_mast_adn () {
+    seq=mini-drosoph.s
     params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
-    str=mini-drosoph.s
-    mastfile=mast.$dset.$mod.$str$suffix
+    mastfile=mast.$dset.$mod.$seq
     args="$memefile -stdin -dna -seqp"
     params="$params -stdin -df -stdin -dna -seqp"
-    cat $dir/$str | $MEME_BIN/$MAST_EXEC "mast $args" $params > $dirout/$mastfile
-    func_diff $mastfile "\tdataset=$dset model=$mod sequence=$str\t ... "
+    cat $dir/$seq | $MEME_BIN/$MAST_EXEC "mast $args" $params > $dirout/$mastfile
+    func_diff $mastfile 
     func_save $dirout/$mastfile
 }
 
@@ -134,15 +161,19 @@ func_run_meme () {
         echo "Skipping meme test"
         return
     fi
-    echo "Meme test for "
+	echo ""
+    echo  "                   Meme test for "
+	echo  "    ----------------------------------------------"
+	echo  "      Dataset       Model     Sequence     result " 
+	echo  "    ----------------------------------------------"
     for dset in $datasets
     do
         func_set_params $dset 
         for mod in $models
         do
-            memefile=meme.$dset.$mod$suffix
-            $MEME_BIN/$MEME_EXEC $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
-            func_diff $memefile  "\tdataset=$dset model=$mod\t ... "
+            memefile=meme.$dset.$mod
+            $MEME_BIN/$MEME_SH $pargs -text $dir/$dset.s -mod $mod $params > $dirout/$memefile
+            func_diff $memefile 
             func_save $dirout/$memefile
         done
     done
@@ -161,8 +192,11 @@ func_sed () {
     e8="/command: /d"
     e9="/Background letter frequencies/d"
     e10="/Last updated/d"
+    e11="/^LAM/d"
+    e12="/^\$/d"
     sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
-        -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" $1 > $1.sed
+        -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" \
+        -e "$e11" -e "$e12" $1 > $1.sed
 }
 
 # checks two files for differences.  Arguments - a filename
@@ -170,15 +204,18 @@ func_sed () {
 func_diff () {
     f1=$dir/$1      # first file
     f2=$dirout/$1   # second file
-    str=$2          # string to print
+
+    # string to print
+    str=`echo $dset $mod $seq | awk '{printf("    %-16s%-8s%-14s  ", $1,$2,$3)}'`
+
     if [ ! -f  $f1 ]; then
         echo "File $f1 does not exist, can't compare output"
-        echo  -e "$str" "SKIPPED"
+        echo  "$str" "SKIPPED"
         return 
     fi
     if [ ! -f  $f2 ]; then
         echo "File $f2 does not exist, can't compare output"
-        echo  -e "$str" "SKIPPED"
+        echo  "$str" "SKIPPED"
         return 
     fi
     func_sed $f1 
@@ -186,9 +223,9 @@ func_diff () {
     num=`diff $f1.sed $f2.sed | wc -l`
     status=$?
     if [ $status -eq 0 -a  $num -eq 0 ]; then
-        echo  -e "$str" "OK"
+        echo  "$str" "OK"
     else
-        echo  -e "$str" "FAIL"
+        echo  "$str" "FAIL"
         err=1
     fi
     return 
@@ -207,6 +244,7 @@ func_set () {
             exit 1
         fi
     fi
+    err=0
 }
 
 # removes temp output files
@@ -238,7 +276,6 @@ while test $# -gt 0; do
         shift
         procs=$1
         pargs="-p $1"
-        suffix=".$1"
         ;;
     -nomeme)
         nomeme=1 ;;

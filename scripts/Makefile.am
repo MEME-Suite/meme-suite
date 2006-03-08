@@ -3,6 +3,15 @@
 ## Process this file with automake to produce Makefile.in
 ##
 ## # $Log$
+## # Revision 1.16  2006/03/08 20:50:11  nadya
+## # merge chamges from v3_5_2 branch
+## #
+## # Revision 1.15.4.2  2006/01/24 02:24:29  nadya
+## # EXT is obsoleted by using printf()
+## #
+## # Revision 1.15.4.1  2006/01/24 02:13:32  nadya
+## # add handling of EXT variable
+## #
 ## # Revision 1.15  2005/12/16 23:34:33  nadya
 ## # reorganize scripts separation for serer and client.
 ## #

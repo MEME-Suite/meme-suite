@@ -2,6 +2,13 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.2.4.1  2006/01/25 08:06:03  tbailey
+ * Print "CPU: " even if UNIX not defined so output file will pass automatic
+ * tests.
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -147,6 +154,8 @@ extern int main(
   }
 #ifdef UNIX
   if (!no_print && VERBOSE) system("echo ''; echo CPU: `hostname`; echo '' ");
+#else
+  if (!no_print && VERBOSE) printf("\nCPU: unknown\n\n");
 #endif /* UNIX */
 
   /* initialize everything from the command line */
@@ -331,6 +340,8 @@ extern int main(
 
 #ifdef UNIX
   if (!no_print) system("echo ''; echo CPU: `hostname`; echo '' ");
+#else
+  if (!no_print) printf("\nCPU: unknown\n\n");
 #endif /* UNIX */
   PSTARS;
 

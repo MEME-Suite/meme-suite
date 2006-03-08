@@ -2,14 +2,24 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/29 00:22:18  nadya
- * Initial revision
+ * Revision 1.2  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.1.1.1.4.2  2006/01/26 09:16:27  tbailey
+ * Rename local function getline() to getline2() to avoid conflict with
+ * function defined in stdio.h.
+ *
+ * Revision 1.1.1.1.4.1  2006/01/24 20:44:08  nadya
+ * update copyright
+ *
+ * Revision 1.1.1.1  2005/07/29 00:22:18  nadya
+ * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
 /************************************************************************
 *	Copyright							*
-*	(1999-2000) The Regents of the University of California.	*
+*	(1999-2006) The Regents of the University of California.	*
 *	All Rights Reserved.						*
 *	Author: Timothy L. Bailey
 *									*
@@ -659,7 +669,7 @@ extern int main(
     USAGE(\tIf <frac> is given only the most probable <frac> fraction of);
     USAGE(\tvalues are used to speed the calculation.);
     USAGE(\n\tCopyright);
-    USAGE(\t(2000) The Regents of the University of California);
+    USAGE(\t(2000-2006) The Regents of the University of California);
     USAGE(\tAll Rights Reserved.);
     USAGE(\tAuthor: Timothy L. Bailey);
   );
@@ -680,7 +690,7 @@ extern int main(
   Resize(dd, A, double);
   Resize(alphabet, A, char);
   i = 0;
-  while ((line = getline(ffile))) {
+  while ((line = getline2(ffile))) {
     char c;
     double f;
     if (line[0] == '#') continue;		/* skip comments */

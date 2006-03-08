@@ -2,6 +2,12 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.1.1.1.4.1  2006/01/24 21:08:38  nadya
+ * move to branch properly
+ *
  * Revision 1.2  2006/01/20 03:03:32  tbailey
  * Remove obsolete (unused) argument sample_prob from call to subseq7().
  *

@@ -1,7 +1,14 @@
-#!/bin/csh
+#!/bin/csh -f
 #
 ## $Id$
 ## $Log$
+## Revision 1.3  2006/03/08 20:50:11  nadya
+## merge chamges from v3_5_2 branch
+##
+## Revision 1.2.4.1  2006/01/31 20:50:43  nadya
+## add '-f' flag to prevent sourcing init files
+## was causing problem on cygwin
+##
 ## Revision 1.2  2005/10/04 17:46:58  nadya
 ## use full path for "rm". Some systems set rm alias that ask for confirmation.
 ##

@@ -2,6 +2,16 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.2.4.2  2006/01/31 20:30:46  nadya
+ * Attemp to fix control-m in description
+ *
+ * Revision 1.2.4.1  2006/01/31 19:11:54  nadya
+ * add '\r' character to look for when delimiting strings
+ * this is a fix for cygwin newline representation
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -417,7 +427,7 @@ extern BOOLEAN read_sequence(
   for (i=0; (c=fgetc(data_file))!=EOF; ) {
     if ((c==' ') && i==0) {	/* skip blanks until name starts */
       continue;
-    } else if (c==' ' || c=='\t' || c=='\n') {
+    } else if (c==' ' || c=='\t' || c=='\n' || c=='\r') {
       break;				/* blank or nl ends name */
     } else if (i < msn) {
       name[i++] = c;			/* non-blank: add to name */
@@ -428,7 +438,7 @@ extern BOOLEAN read_sequence(
   /* read in description */
   *sample_de = NULL;			/* in case no description found */
   if (format == FASTA) {
-    if (c != '\n' && c != EOF) { 
+    if (c != '\n' && c != '\r' && c != EOF) { 
        Skip_whi(c, data_file);		/* skip whitespace to name */
        (void) read_sequence_de(data_file, sample_de);
     }

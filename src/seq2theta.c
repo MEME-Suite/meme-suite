@@ -2,6 +2,12 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.2.4.1  2006/01/24 20:44:08  nadya
+ * update copyright
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -14,7 +20,7 @@
 /***********************************************************************
 *                                                                      *
 *       MEME++                                                         *
-*       Copyright 1994-2000, The Regents of the University of California *
+*       Copyright 1994-2006, The Regents of the University of California *
 *       Author: Timothy L. Bailey                                      *
 *                                                                      *
 ***********************************************************************/

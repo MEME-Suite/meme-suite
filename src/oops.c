@@ -2,6 +2,12 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.4  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.3.4.1  2006/01/24 20:44:08  nadya
+ * update copyright
+ *
  * Revision 1.3  2006/01/09 02:47:09  tbailey
  * Fixed bug in e_step: put parentheses around conditional in
  * 	double log_pXijtheta = LOG(not_o[j]) + (conditional)
@@ -17,7 +23,7 @@
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 1994-2000, The Regents of the University of California    *
+*	Copyright 1994-2006, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/

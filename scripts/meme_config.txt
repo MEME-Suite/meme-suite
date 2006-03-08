@@ -5,6 +5,16 @@
 # $Id$
 #
 # $Log$
+# Revision 1.8  2006/03/08 20:50:11  nadya
+# merge chamges from v3_5_2 branch
+#
+# Revision 1.7.4.2  2006/01/24 01:58:17  nadya
+# export environ variables
+# add variable EXT to handle echo ouput in scripts, differs by platform
+#
+# Revision 1.7.4.1  2006/01/23 02:05:45  nadya
+# change export so it works in sh on solaris
+#
 # Revision 1.7  2005/10/28 23:48:51  nadya
 # set MEME_LOGS and MEME_DB to user provided
 # need both environment settings when starting servers.
@@ -30,16 +40,20 @@
 
 # installation path
 MEME_DIRECTORY=@MEMEDIR@
+export MEME_DIRECTORY
 
 # installation bin/
 MEME_BIN=$MEME_DIRECTORY/bin
+export MEME_BIN
 
 # directory where log files for meme/mast servers and the output 
 # of the meme/mat programs are kept. 
 MEME_LOGS="@MEMELOGS@"
+export MEME_LOGS
 
 # database directory
 MEME_DB="@MEMEDB@"
+export MEME_DB
 
 # UID to start servers
 MEME_USER=@MEMEUSER@
@@ -71,7 +85,7 @@ nprocs=@N_PROCS@
 # amount of wall time that jobs may take.  This should
 # be 10% larger than $MAXTIME used in cgi-bin/meme.cgi
 WALL=@MAX_TIME@
-maxtime=$[$WALL + $WALL/10]
+maxtime=`expr $WALL + $WALL / 10`
 
 # name of the queue that MEME jobs are submitted to if there is one
 queue="@Q_NAME@"
@@ -90,7 +104,11 @@ mpi=@MPI_TYPE@
 shell='/bin/csh'
 tmpdir='$TMPDIR'
 
+# variable for echo output of tests
+EXT="@EXT_STR@"
+
 if [ -d $MEME_BIN ]; then
-    export PATH=$PATH:$MEME_BIN
+    PATH=$PATH:$MEME_BIN
+	export PATH
 fi
 

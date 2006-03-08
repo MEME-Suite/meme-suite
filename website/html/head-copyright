@@ -1,0 +1,28 @@
+<!---
+##
+## $Id$
+##
+## $Log$
+## Revision 1.2  2006/03/08 20:50:14  nadya
+## merge chamges from v3_5_2 branch
+##
+## Revision 1.1.2.1.2.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
+## Revision 1.1.2.1  2006/01/24 21:15:35  nadya
+## add header file for COPYRIGHT.html creation
+##
+##
+--->
+<HTML>
+<HEAD>
+<TITLE>MEME / MAST - COPYRIGHT NOTICE</TITLE>
+<link href="style-default.css" rel="stylesheet" type="text/css">
+</HEAD>
+<body class="body">
+<script src="template-header.js" type="text/javascript"></script>    
+<textcopyright>
+<PRE>
+    MEME / MAST    
+    Author: Timothy L. Bailey   
+

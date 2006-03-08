@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 4.0.0 (Release date: 2005/07/29 20:02:31)
+	MAST version 3.5.1 (Release date: 2006/02/01 02:08:55)
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -22,13 +22,13 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/nadya/TEST/tests/INO_up800.s (nucleotide)
-	Last updated on Mon Aug 15 14:25:45 2005
+	DATABASE /home/meme/TEST/tests/INO_up800.s (nucleotide)
+	Last updated on Tue Jan 31 18:16:52 2006
 	Database contains 7 sequences, 5600 residues
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/nadya/TEST/tests/meme.INO_up800.tcm (nucleotide)
+	MOTIFS /home/meme/TEST/tests/meme.INO_up800.tcm (nucleotide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    15   TTCACATGCCGCCCC
@@ -320,6 +320,6 @@ CHO2
 
 
 CPU: rocks-155.sdsc.edu
-Time 0.017997 secs.
+Time 0.011998 secs.
 
 mast meme.INO_up800.tcm

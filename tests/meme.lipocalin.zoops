@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2005/07/29 20:02:31)
+MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/nadya/TEST/tests/lipocalin.s
+DATAFILE= /home/meme/TEST/tests/lipocalin.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/nadya/TEST/tests/lipocalin.s -mod zoops -protein -nostatus 
+command: meme /home/meme/TEST/tests/lipocalin.s -mod zoops -protein -nostatus -nmotifs 2 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -219,7 +219,7 @@ letter-probability matrix: alength= 20 w= 26 nsites= 5 E= 5.0e-006
 
 
 
-Time  1.32 secs.
+Time  1.30 secs.
 
 ********************************************************************************
 
@@ -363,7 +363,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 1.3e-004
 
 
 
-Time  2.21 secs.
+Time  2.16 secs.
 
 ********************************************************************************
 

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2005/07/29 20:02:31)
+MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/nadya/TEST/tests/INO_up800.s
+DATAFILE= /home/meme/TEST/tests/INO_up800.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/nadya/TEST/tests/INO_up800.s -mod oops -dna -revcomp -bfile /home/nadya/TEST/tests/yeast.nc.6.freq -nostatus 
+command: meme /home/meme/TEST/tests/INO_up800.s -mod oops -dna -revcomp -bfile /home/meme/TEST/tests/yeast.nc.6.freq -nostatus -nmotifs 2 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -59,7 +59,7 @@ strands: + -
 sample: seed=            0    seqfrac=         1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
-Background letter frequencies (from /home/nadya/TEST/tests/yeast.nc.6.freq):
+Background letter frequencies (from /home/meme/TEST/tests/yeast.nc.6.freq):
 A 0.324 C 0.176 G 0.176 T 0.324 
 ********************************************************************************
 
@@ -176,7 +176,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 7 E= 2.0e-001
 
 
 
-Time  6.08 secs.
+Time  6.02 secs.
 
 ********************************************************************************
 
@@ -289,7 +289,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 7 E= 1.1e+002
 
 
 
-Time 12.04 secs.
+Time 11.96 secs.
 
 ********************************************************************************
 
