@@ -1,11 +1,8 @@
-#!@WHICHPERL@
+#!/usr/bin/perl
 ##
 ## $Id$
 ##
-## $Log$
-## Revision 1.7  2006/03/07 23:30:19  nadya
-## merge branches v3_5_1 and v3_5_2 back to the trunk
-##
+## $Log: process_request.pl,v $
 ## Revision 1.6.6.1  2006/02/16 23:22:35  nadya
 ## update path to show the background image on the page.
 ##
@@ -30,7 +27,7 @@
 ##
 ##
 
-use lib qw(@PERLLIBDIR@);
+use lib qw(/home/meme/meme352/lib/perl);
 use Globals;
 
 #
@@ -58,8 +55,8 @@ use Globals;
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
 # You can change this if you wish to use a different JASPAR server
-$jaspar_root = "http://jaspar.cgb.ki.se";
-$jaspar_url = "$jaspar_root/cgi-bin/jaspar_db.pl";
+$jaspar_root = "http://mordor.cgb.ki.se";
+$jaspar_url = "$jaspar_root/cgi-bin/jaspar2005/jaspar_db.pl";
 #
 # You can change this if you wish to use a different Meta-MEME server
 #$metameme_url = "http://metameme.sdsc.edu/beta";
@@ -91,8 +88,12 @@ if ($action eq "MAST") {
 } elsif ($action =~ /^Submit BLOCK (\d+)/) {
   submit_block($1);
 } elsif ($action =~ /^COMPARE PSPM (\d+)/) {
-  submit_pspm_to_jaspar($1);
+  ($motif_db, $motif_sub_db) = split(/\s+/, param("motif_db_$1"));
+  # for backwards compatibility:
+  if ($motif_db eq "") { $motif_db = 'JASPAR'; $motif_sub_db = 'CORE'; }
+  submit_pspm_to_jaspar($1, $motif_db, $motif_sub_db);
 } elsif ($action =~ /^View motif summary/) {
+  hidden_field('motif-summary');
   hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
   submit_metameme();
@@ -276,10 +277,10 @@ sub submit_block {
 # Compare a PSPM to the JASPAR database of DNA motifs
 #
 sub submit_pspm_to_jaspar {
-  my($number) = @_;
+  my($number, $db, $sub_db) = @_;
   my($pspm, @fields, $i, $n, $w, $row, $col);
 
-  print_header("Search JASPAR with motif $number");
+  print_header("Search $db $sub_db database with motif $number");
 
   # get the motif PSPM 
   $_ = param('pspm'.$number);
@@ -304,12 +305,9 @@ sub submit_pspm_to_jaspar {
   $ua = LWP::UserAgent->new();
   my $req = POST $jaspar_url,
     Content_Type => 'multipart/form-data',
-    Content => [ 'matrix_string' => $pspm,  'rm' => 'compare'];
+    Content => [ 'matrix_string' => $pspm,  'rm' => 'compare', 'db_for_compare' => $sub_db ];
   my $request = $ua->request($req);
   $content = $request->content;
-
-  # put in the absolute URLs : this is FRAGILE!
-  $content =~ s#/TEMP#$jaspar_root/TEMP#g;
 
   # display the page
   print $content;

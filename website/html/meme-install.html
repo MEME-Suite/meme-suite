@@ -94,7 +94,7 @@ th.head { color: 004F66; text-align: center; font-weight: bold}
 <li><a href="#parallel">Parallel MEME</a>
 <li><a href="#customconfig">Customizing configuration</a>
 <li><a href="#installexample">Installation Examples</a>
-<li><a href="#using">Using meme/mast</a>
+<li><a href="#using">Using MEME/MAST</a>
 <li><a href="#regresstest">Running regression tests</a>
 <li><a href="#issues">Known issues</a>
 <li><a href="#report">Reporting problems</a>
@@ -103,7 +103,7 @@ th.head { color: 004F66; text-align: center; font-weight: bold}
 <hr>
 <h2><a name="prerequisite">Prerequisite software </a></h2>
 <p>Most of the software mentioned here is standard on many UNIX systems.
-To build meme/mast you will need:</p>
+To build MEME/MAST you will need:</p>
 <ul>
 <li>Perl (v.5.6.1 or higher) is needed to run some scripts. 
     See <a href="http://www.perl.org">http://www.perl.org </a> for download 
@@ -300,10 +300,15 @@ download and install the patches.
 <br><span class="command">$ ./configure [parameters here]</span>
 </p>
 
-<p>In general, defaults are sufficient. The only required parameter is 
-<span class="command">prefix</span> that specifies the installation
-directory. The default configuration will configure for installing server and client which is
-the most general installation.
+<p>The most common configure command creates only command-line
+versions of MEME and MAST (no web servers or clients) and connects
+the hyperlinks on the MEME HTML output to the web server at NBCR.
+The parameter <span class="command">prefix</span> is required,
+and specifies the installation directory. 
+<br><span class="command">$ ./configure --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
+
+<p> Without any optional parameters, command-line versions as well
+as servers and clients for MEME and MAST will be installed. 
 <br><span class="command">$ ./configure --prefix=your-install-path</span></p>
 
 <p> The other possible configurations include configurations for installing 
@@ -327,7 +332,7 @@ separately.</p>
 <p>To compile simply type while at the top directory:
 <br><span class="command">$ make</span>
 
-<p>If there are no errors make a test. The test will check meme and mast 
+<p>If there are no errors make a test. The test will check MEME and MAST 
 output against known output
 <br><span class="command">$ make test</span>
 
@@ -466,7 +471,7 @@ email, and the command to install the databases will need to be repeated.</p>
 <strong>5. Configuring apache web access</strong><br>
 <p>
 This part requires  root access to create a symbolic link from the document root
-directory to the web directory in meme installation. For example, if meme
+directory to the web directory in MEME installation. For example, if meme
 software is installed in <code>/home/meme</code>, and the HTTP
 <code>DocumentRoot</code> is <code>/var/www/html</code>, then create
 a link:
@@ -481,7 +486,7 @@ Virtual hosts may be configured accordingly.
 <hr>
 <h2><a name="installingcvs">Installing from a cvs repository</a></h2>
 <p>The read-write access to the cvs is granted at this point only to the
-meme developers. We provide the tarball distribution of the latest version 
+MEME developers. We provide the tarball distribution of the latest version 
 on the ftp site.</p>
 <p>If you have the cvs access, you can check out the source code by
 <br><span class="command">$ cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co
@@ -738,10 +743,10 @@ the following structure will be created in /opt/meme:</p>
 <li><b>Example 3</b>: When installing MEME servers and clients without the web services
 it is still possible to use web access to a remote server in order to submit meme output. 
 In this case the users do not install the web services on a local machine.
-Instead, they can specify a remote known server which will be used in meme
+Instead, they can specify a remote known server which will be used in MEME 
 output form.  Using a remote known server will allow users to use buttons on a
-meme output form (once this output is loaded in the web browser) and submit 
-the meme results for additional processing if desired. We specifiy a 
+MEME output form (once this output is loaded in the web browser) and submit 
+the MEME results for additional processing if desired. We specifiy a 
 remote server during configuration step, and
 the rest of the installation is as in <b>Example 2</b> above.
 <span class="command">
@@ -866,11 +871,11 @@ the binary is <code>meme.csh</code>. This requires a change in the command
 line execution, namely typing <code>meem.csh</code> in place of <code>meme</code>.
 This was deemed undesirable by some users, others pointed out that their
 parsing scripts would have to change. In order to maintain compatibility with
-the previous versions of meme, the old behavior will be restored in the next
+the previous versions of MEME, the old behavior will be restored in the next
 release.</p>
 <p>The files <code>etc/meme.csh</code> and <code>etc/meme.sh</code> are newly introduced. 
 They are created for setting user environment in a simple and uniform way.  
-Please see section <a href="#using">Using meme/mast</a> for a reference.
+Please see section <a href="#using">Using MEME/MAST</a> for a reference.
 </p>
 </li>
 

@@ -274,8 +274,13 @@ while (($line = &next_section())) {
 	$line = $line1 . "<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSPM $motif_num'>\n";
         if ($db eq "dna") {
 	  $line .= "<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'COMPARE PSPM $motif_num'>\n"; 
-	  $line .= "<B>to known motifs in <A HREF='http://jaspar.cgb.ki.se'>JASPAR database.</A></B>\n";
-        }
+	  $line .= "<B>to known motifs in <A HREF='http://mordor.cgb.ki.se/cgi-bin/jaspar2005/jaspar_db.pl'>JASPAR database:</A></B>\n";
+  	  $line .= "<SELECT SIZE=3 NAME=\"motif_db_$motif_num\">\n";
+          $line .= "  <OPTION VALUE='JASPAR CORE' SELECTED>JASPAR CORE </OPTION>\n";
+          $line .= "  <OPTION VALUE='JASPAR PHYLOFACTS'>JASPAR PHYLOFACTS </OPTION>\n";
+          $line .= "  <OPTION VALUE='JASPAR FAM'>JASPAR FAM </OPTION>\n";
+  	  $line .= "</SELECT>\n"; 
+        } # dna
       } else {		# other sections
 	$line = &format_pre( $line );
       }
