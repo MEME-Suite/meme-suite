@@ -166,7 +166,7 @@ sub mast_search {
 
   # read the submission form and remove the motifs field and put in inline motifs
   while (<MASTFORM>) {
-    if (/INPUT NAME=\"motifs\"/) {		# remove this line
+	if (/INPUT class=\"maininput\" NAME=\"motifs\"/) {# remove this line
       print "MEME results on <B>$name</B>\n";
       # put the inline motifs here
       print "<INPUT TYPE = HIDDEN NAME = inline_name VALUE = \"MEME motifs from sequences in $name\">\n";
