@@ -46,6 +46,8 @@ Next available tag: Q002
         <LI> <A HREF="#Q002"> <B>Q.</B> Is there a job queue that I can see how busy the cluster is?
         <LI> <A HREF="#Q003"> <B>Q.</B> Why don't the motif occurrences in the "Summary of Motifs" block diagrams match the occurrences shown in the individual motif block diagrams?
         <LI> <A HREF="#Q004"> <B>Q.</B> MAST returns "Your sequence contains unrecognized characters..."
+	<LI> <A HREF="#Q005"> <B>Q.</B> Is it possible to introduce specific amino acid 
+             compoistions in the MEME and MAST programs?
       </UL>
       <HR>
       <!-- Answers -->
@@ -82,6 +84,24 @@ Next available tag: Q002
         <LI> <B>Q.</B> MAST returns "Your sequence contains unrecognized characters..."
           <P> <B>A.</B> The file must be a <B>plain text</B> file. MSWord files, for example, are <B>not</B> acceptable. MSWord files can be converted to plain text by: <BR>
 "File"-->"Save As"-->"Save As Type"-->"Plain Text' (*.txt).
+      </UL>
+      <HR>	
+      <UL>
+        <A NAME="#Q005"></A>
+        <LI> <B>Q.</B> Is it possible to introduce specific amino acid
+             compoistions in the MEME and MAST programs?
+          <P> <B>A.</B> MEME can utilize higher-order background models. This requires a
+          locally installed MEME and running "fasta-get-markov", which
+          is included in the distribution. The switch to MEME is
+          "-bfile". Would be nice to make uploading
+          such a file possible via the web server.
+	  <br><br>
+	  MAST can use 0-order (composition only) models. This is done
+	  automatically on the web server when searching the "upstream" databases
+	  using a file based on all upstream regions for the particular organism.
+	  As with MEME, users of locally installed MAST can specify their own 
+	  background files. The switch to MAST is "-bfile".
+	  Would be nice to make uploading such a file possible via the web server.
       </UL>
       <HR>
 <!--
