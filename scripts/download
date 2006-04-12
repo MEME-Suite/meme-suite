@@ -159,7 +159,7 @@ if (!($?ignore_dates) && -e $newname) then
   set ldate = ($x[5] $x[6] $x[7])
   compare_dates $rdate $ldate
   if ($status == 1) then			# local file more recent
-    echo SKIPPED: Download of $site/$dir/$file skipped.
+    echo UP TO DATE: $site/$dir/$file is up to date.
     echo Local file is newer: local $ldate remote $rdate
     set exit_status = 2
     goto cleanup
