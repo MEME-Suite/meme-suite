@@ -70,7 +70,7 @@ var TREE_TPL = {
         'icon_16' : 'images/blankpixel.gif', // node icon normal
         'icon_20' : 'images/blankpixel.gif', // node icon selected
         'icon_24' : 'images/blankpixel.gif', // node icon opened
-        'icon_28' : 'images/blankpixele.gif', // node icon selected opened
+        'icon_28' : 'images/blankpixel.gif', // node icon selected opened
 
         'icon_0'  : 'images/blankpixel.gif', // leaf icon normal
         'icon_4'  : 'images/blankpixel.gif', // leaf icon selected
