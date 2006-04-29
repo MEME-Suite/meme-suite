@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!@WHICHPERL@
 ##
 ## $Id$
 ##
@@ -27,7 +27,7 @@
 ##
 ##
 
-use lib qw(/home/meme/meme352/lib/perl);
+use lib qw(@PERLLIBDIR@);
 use Globals;
 
 #

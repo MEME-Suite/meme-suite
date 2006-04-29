@@ -1,7 +1,7 @@
 # ##########################################################
 #
 # $Id$
-# $Log$
+# $Log: mast_db.list,v $
 # Revision 1.2  2005/09/15 20:44:58  nadya
 # for now, bend around word count that happnes  when this file
 # is read, and put a space after #
@@ -41,13 +41,13 @@ ftp.ncbi.nih.gov/blast/db/FASTA/alu.n.gz alu.na
 # ftp.ncbi.nih.gov/pub/jmc/alu/ALU.327.6trans.UNIQUE_ID alu.aa 
 # ftp.ncbi.nih.gov/pub/jmc/alu/ALU.327.dna.ref alu.na 
 #
-ftp://ftp.ncbi.nih.gov/genbank/rel152.fsa_aa.gz genpept 
+ftp.ncbi.nih.gov/genbank/rel153.fsa_aa.gz genpept 
 #
 ftp.sanger.ac.uk/pub/databases/wormpep/wormpep c_elegans.aa 
 ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.dna c_elegans.na 
 ftp.sanger.ac.uk/pub/wormbase/sequences/ALL_COSMIDS/allcmid.gz c_elegans_cosmids.na 
 #
-ftp.ncbi.nih.gov/repository/EPD/views/epd85.seq epd 
+ftp.ncbi.nih.gov/repository/EPD/views/epd86.seq epd 
 ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_AMINO.Z kabat.aa
 ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_BASES.Z kabat.na
 #
