@@ -116,8 +116,19 @@ double tcm_e_step(
 	    )
           )
         */
-        zi[j] = k==0 ? LOGL_SUM(log_pXijtheta0, log_pXijtheta1) : 
-          LOGL_SUM(zi[j], LOGL_SUM(log_pXijtheta0, log_pXijtheta1));
+        /* tlb; Modified to avoid 241,000 character expansion!
+	    Thanks to Jorn Amundsen for suggesting this change. 
+		runtests times on TCM models, MEME only--
+		old way: 144 s
+		new way: 129 s
+		LOG_SUM: 139 s
+	    zi[j] = k==0 ? LOGL_SUM(log_pXijtheta0, log_pXijtheta1) : 
+              LOGL_SUM(zi[j], LOGL_SUM(log_pXijtheta0, log_pXijtheta1));
+        */
+        {
+	  double logsum0 = LOGL_SUM(log_pXijtheta0, log_pXijtheta1);
+	  zi[j] = k==0 ? logsum0 : LOGL_SUM(zi[j], logsum0);
+	}
       } /* site start */
     } /* strand */
 
