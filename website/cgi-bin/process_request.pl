@@ -94,7 +94,6 @@ if ($action eq "MAST") {
   submit_pspm_to_jaspar($1, $motif_db, $motif_sub_db);
 } elsif ($action =~ /^View motif summary/) {
   hidden_field('motif-summary');
-  hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
   submit_metameme();
 } elsif ($action =~ /MEME Man Page/){
@@ -222,7 +221,8 @@ sub block2raw {
 
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
-  for ($i = 2; $i<$#lines; $i++) {
+  for ($i = 1; $i<$#lines; $i++) {
+    last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get sequence line
     $raw .= "$words[3]\n";
@@ -239,7 +239,8 @@ sub block2fasta {
 
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
-  for ($i = 2; $i<$#lines; $i++) {
+  for ($i = 1; $i<$#lines; $i++) {
+    last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get id line and sequence line
     $start = substr($words[2], 0, length($words[2])-1);
