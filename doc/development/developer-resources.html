@@ -1,10 +1,13 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
 <head>
-<title>MEME Suite Developer's Lore</title>
+<title>MEME Suite Developer Resources</title>
 </head>
 <body bgcolor="white">
-<H1>Living With <code>automake</code> and <code>autoconf</code></H1>
+<H1>MEME Suite Developer Resources</H1>
+This document contains advice and suggested procedures for 
+developers working on the MEME suite of software.
+<H2>Living With <code>automake</code> and <code>autoconf</code></H2>
 Most developers will be familiar with using the program
 <code>make</code> to build their software.
 <code>make</code> is a very flexible tool,
@@ -35,7 +38,7 @@ to generate the <code>Makefile</code> files that actually control the build.
 The <code>Makefile.am</code> templates use a super-set of 
 ordinary <code>make</code> syntax and the <code>configure.ac</code> 
 template uses a super-set of Bourne shell synatx.
-<H2>Adding a File</H2>
+<H3>Adding a File</H3>
 The most common question faced by a new developer working on
 the MEME suite is: "How do I add a new file to the build?"
 <P>
@@ -111,7 +114,7 @@ and then define the appropriate <code>SOURCES</code> variables.
 If a file is not a dependency for any target but none-the-less should be
 included in the distribution, 
 it can be specified in the <code>EXTRA_DIST</code> variable.
-<H2>Adding A Directory</H2>
+<H3>Adding A Directory</H3>
 To add an entire directory to the autoconf/automake build process you will
 need to add the path to the make file in that directory to the
 <code>AC_CONFIG_FILES</code> macro in the configure.ac file 
