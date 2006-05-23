@@ -75,5 +75,6 @@ clean-ac:
 test:
 	cd scripts; $(MAKE) check
 
+# Do not include .svn directories in the distribution
 dist-hook:
         rm -rf `find $(distdir) -name .svn`
