@@ -87,11 +87,16 @@ See file <install-path>/web/release_notes.html
 =============================================================================
                           Developers Notes
 =============================================================================
-1. Check out from cvs (you have to have read/write access to this cvs):
-cvs -d cvs.rocksclusters.org:/home/cvs/CVSROOT co nbcr/apps/meme-rocks
+Detailed notes are given in the MEME wiki: 
+  https://nbcr.net/pub/wiki/index.php?title=MEME_Developers%27_Guide
 
-2. to create a distribution tar ball meme_VERSION.tar.gz
-    cd nbcr/apps/meme-rocks
+1. Check out from svn (you have to have read/write access to this svn):
+    svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk
+
+2. To create a distribution tar ball meme_VERSION.tar.gz.  (Note: the
+	version number is set in configure.ac using variable
+	AM_INIT_AUTOMAKE.)
+    cd trunk
     ./bootstrap
     ./configure
     make dist
