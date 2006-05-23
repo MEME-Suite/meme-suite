@@ -74,3 +74,6 @@ clean-ac:
 
 test:
 	cd scripts; $(MAKE) check
+
+dist-hook:
+        rm -rf `find $(distdir) -name .svn`
