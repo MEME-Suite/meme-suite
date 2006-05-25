@@ -42,8 +42,7 @@ var TREE_ITEMS = [
                 ],
                 ['</a><font class=menufont>Alternate Servers</font>', ,
                         ['NBCR', 'http://meme.nbcr.net'],
-                        ['ABC', 'http://meme.imb.uq.edu.au'],
-                        ['Institut Pasteur', 'http://bioweb.pasteur.fr/seqanal/motif/meme']
+                        ['ABC', 'http://meme.imb.uq.edu.au']
                 ],
                 ['</a><font class=menufont>Other Tools</font>', ,
                         ['Block Maker', 'http://blocks.fhcrc.org/blockmkr'],
