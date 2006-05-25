@@ -21,6 +21,9 @@ var TREE_ITEMS = [
                         ['MEME', 'meme.html'],
                         ['MAST', 'mast.html']
                 ],
+                ['</a><font class=menufont>Downloads</font>', ,
+                        ['Download MEME/MAST software', 'meme-download.html'],
+		],
                 ['</a><font class=menufont>Resources</font>', ,
                         ['Introduction', 'intro.html'],
                         ['FAQ', 'general-faq.html'],
