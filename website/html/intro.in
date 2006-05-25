@@ -54,15 +54,15 @@
       </H3>
       <HR>
       <UL>
-        <LI> The MEME/MAST system was developed by <A href="mailto:t.bailey@imb.uq.edu.au">Timothy Bailey</A>, <A HREF="mailto:elkan@cs.ucsd.edu">Charles Elkan</A>, and <A HREF="mailto:noble@gs.washington.edu">Bill Noble</A> at the <A HREF="http://www-cse.ucsd.edu"> UCSD Computer Science and Engineering</A> department with input from <A HREF="mailto:gribskov@purdue.edu"> Michael Gribskov</A> at <A HREF="http://www.purdue.edu/">Purdue University</A>.
-        <LI> MEME and MAST are described in detail in the <A HREF="papers.html"><B>papers</B></A> available here.
-        <LI> Answers to Frequently Asked Questions about MEME and MAST are given in the <A HREF="general-faq.html"><B>GENERAL FAQ</B></A>.
-        <LI> Visit the <a href="http://nbcr.net/forum/viewforum.php?f=5">MEME user forum</a> for online discussions with the MEME support team memebers and other MEME users.
-        <LI> You can see <A HREF="meme-output-example.html"><B>sample MEME output</B></A> or <A HREF="mast-output-example.html"><B>sample MAST output</B></A>.
-        <LI> Differences between the current release of the MEME/MAST system and earlier releases are described in the <A HREF="release_notes.html"><B>release notes </B></A>.
-        <LI> You can <A HREF="meme-download.html">download</A> the MEME/MAST software and install it on your own computer. This will allow you to use many features that are not available with the interactive versions of MEME and MAST.
-        <LI> <A HREF="http://metameme.sdsc.edu"> <B>Meta-MEME</B></A> combines motif models from MEME into a hidden Markov model framework for use in searching sequence databases.
-        <LI> MEME and MAST are copyrighted software and can be <A HREF="COPYRIGHT.html">licensed</A> for commercial use.
+        <LI> <B>Authors:</B> The MEME/MAST system was developed by <B><A href="mailto:t.bailey@imb.uq.edu.au">Timothy Bailey</A></B>, <B><A HREF="mailto:elkan@cs.ucsd.edu">Charles Elkan</A></B>, and <B><A HREF="mailto:noble@gs.washington.edu">Bill Noble</A></B> at the <A HREF="http://www-cse.ucsd.edu"> UCSD Computer Science and Engineering</A> department with input from <B><A HREF="mailto:gribskov@purdue.edu"> Michael Gribskov</A></B> at <A HREF="http://www.purdue.edu/">Purdue University</A>.
+        <LI> <B>Publications:</B> MEME and MAST are described in detail in the <A HREF="papers.html"><B>papers</B></A> available here.
+        <LI> <B>FAQ:</B> Answers to Frequently Asked Questions about MEME and MAST are given in the <A HREF="general-faq.html"><B>GENERAL FAQ</B></A>.
+        <LI> <B>User Forum:</B> Visit the <B><A href="http://nbcr.net/forum/viewforum.php?f=5">MEME User Forum</A></B> for online discussions with the MEME support team memebers and other MEME users.
+        <LI> <B>Sample Output:</B> You can see <A HREF="meme-output-example.html"><B>sample MEME output</B></A> or <A HREF="mast-output-example.html"><B>sample MAST output</B></A>.
+        <LI> <B>Release Notes:</B> Differences between the current release of the MEME/MAST system and earlier releases are described in the <A HREF="release_notes.html"><B>release notes </B></A>.
+        <LI> <B>Downloads:</B> You can <B><A HREF="meme-download.html">download</A></B> the MEME/MAST software and install it on your own computer. This will allow you to use many features that are not available with the interactive versions of MEME and MAST.
+        <LI> <B>License:</B> MEME and MAST are copyrighted software and can be <B><A HREF="COPYRIGHT.html">licensed</A></B> for commercial use.
+        <LI> <B>Meta-MEME:</B> <A HREF="http://metameme.sdsc.edu"> <B>Meta-MEME</B></A> combines motif models from MEME into a hidden Markov model framework for use in searching sequence databases.
       </UL>
 <B><font>Developed and maintained by:</font></B>
 <TABLE align="center">
