@@ -53,10 +53,11 @@ EXTERN double _expl_x;
                           (EXPL_HI(_expl_x) - EXPL_LOW(_expl_x)))
 
 /* used for summing logarithms:  log(x + y) where log(x) and log(y) are avail.*/
-#define LOGL_SUM(logx,logy) 						\
-  ( ( (logx) < (logy) ) ? (SWAP(double,(logx),(logy))) : 0,	 	\
-    ( ( ( (logy)<=LOGZERO ) || ((logx)-(logy))>BITS)) ? 		\
-      (logx) : (logx) + LOGL( 1 + EXPL((logy) - (logx) ) ) )
+#define LOGL_SUM1(logx,logy)                                            \
+  (((((logy)<=LOGZERO) || ((logx)-(logy))>BITS)) ?                      \
+  (logx) : (logx) + LOGL( 1 + EXPL((logy) - (logx) ) ) )
+#define LOGL_SUM(logx, logy) ( ( (logx) > (logy) ) ?                    \
+  LOGL_SUM1( (logx), (logy) ) : LOGL_SUM1( (logy), (logx) ) )
 
 /* function prototypes */
 extern void init_log(void);

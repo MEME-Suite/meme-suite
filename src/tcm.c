@@ -122,6 +122,9 @@ double tcm_e_step(
 		old way: 144 s
 		new way: 129 s
 		LOG_SUM: 139 s
+		new way chromo:                  109 s
+		w/_logl_x on chromo:             108 s
+		w/_logl_x and _expl_x on chromo: 108 s
 	    zi[j] = k==0 ? LOGL_SUM(log_pXijtheta0, log_pXijtheta1) : 
               LOGL_SUM(zi[j], LOGL_SUM(log_pXijtheta0, log_pXijtheta1));
         */

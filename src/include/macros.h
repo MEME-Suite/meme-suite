@@ -162,10 +162,10 @@ DEXTERN(char *, __crash_x__, NULL);
 #define BITS 64.0
 #define LOGZERO -1e100			/* log of number close to zero */
 #define LOGZEROI -2147483647		/* log of number close  zero (integer)*/
-#define LOG_SUM(logx, logy) 					\
-  ( ( (logx) < (logy) ) ? (SWAP(double,(logx),(logy))) : 0, 	\
-    ( ( ( (logy)<=LOGZERO) || ((logx)-(logy))>BITS) ) ?		\
+#define LOG_SUM1(logx, logy) (((((logy)<=LOGZERO) || ((logx)-(logy))>BITS)) ? \
     (logx) : (logx) + log( 1 + exp((logy) - (logx) ) ) )
+#define LOG_SUM(logx, logy) ( ( (logx) > (logy) ) ? \
+  LOG_SUM1( (logx), (logy) ) : LOG_SUM1( (logy), (logx) ) )
 
 /* Largest X  L = e^(-1/SCALE_LOGS); larger X yeild INT_LOG(x) = 0 */
 #define SCALE_LOGS 1e6			/* don't use larger! */
