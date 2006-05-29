@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 3.5.1 (Release date: 2006/02/01 02:08:55)
+	MAST version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -22,13 +22,13 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/meme/TEST/tests/crp0.s (nucleotide)
-	Last updated on Tue Jan 31 18:16:52 2006
+	DATABASE /home/tbailey/meme_trunk/scripts/../tests/crp0.s (nucleotide)
+	Last updated on Mon May 29 14:53:46 2006
 	Database contains 18 sequences, 1890 residues
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/meme/TEST/tests/meme.crp0.oops (nucleotide)
+	MOTIFS /home/tbailey/meme_trunk/scripts/../tests/meme.crp0.oops (nucleotide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    15   GTGACCCGGTTCACA
@@ -72,24 +72,24 @@ SECTION I: HIGH-SCORING SEQUENCES
 
 SEQUENCE NAME                      DESCRIPTION                   E-VALUE  LENGTH
 -------------                      -----------                   -------- ------
-ara                                                               2.8e-06    105
-ompa                                                              8.8e-06    105
-ce1cg                                                             0.00025    105
-bglr1                                                              0.0014    105
-cya                                                                0.0031    105
-malk                                                                0.004    105
-tnaa                                                               0.0042    105
-lac                                                                0.0077    105
-deop2                                                               0.013    105
-uxu1                                                                0.013    105
-pbr322                                                              0.015    105
-malt                                                                0.025    105
-gale                                                                0.033    105
-crp                                                                 0.055    105
-tdc                                                                 0.063    105
-ilv                                                                 0.073    105
-male                                                                  0.2    105
-trn9cat                                                              0.63    105
+ara                                17 55                          2.8e-06    105
+ompa                               48                             8.8e-06    105
+ce1cg                              17 61                          0.00025    105
+bglr1                              76                              0.0014    105
+cya                                50                              0.0031    105
+malk                               29 61                            0.004    105
+tnaa                               71                              0.0042    105
+lac                                9 80                            0.0077    105
+deop2                              7 60                             0.013    105
+uxu1                               17                               0.013    105
+pbr322                             53                               0.015    105
+malt                               41                               0.025    105
+gale                               42                               0.033    105
+crp                                63                               0.055    105
+tdc                                78                               0.063    105
+ilv                                39                               0.073    105
+male                               14                                 0.2    105
+trn9cat                            1 84                              0.63    105
 
 ********************************************************************************
 
@@ -171,7 +171,7 @@ SECTION III: ANNOTATED SEQUENCES
 
 
 ara
-  
+  17 55
   LENGTH = 105  COMBINED P-VALUE = 1.55e-07  E-VALUE =  2.8e-06
   DIAGRAM: 1_[+2]_41_[-1]_33
 
@@ -183,7 +183,7 @@ ara
 
 
 ompa
-  
+  48
   LENGTH = 105  COMBINED P-VALUE = 4.91e-07  E-VALUE =  8.8e-06
   DIAGRAM: 4_[+2]_32_[+1]_39
 
@@ -195,7 +195,7 @@ ompa
 
 
 ce1cg
-  
+  17 61
   LENGTH = 105  COMBINED P-VALUE = 1.39e-05  E-VALUE =  0.00025
   DIAGRAM: 7_[-2]_42_[+1]_26
 
@@ -213,7 +213,7 @@ ce1cg
 
 
 bglr1
-  
+  76
   LENGTH = 105  COMBINED P-VALUE = 7.74e-05  E-VALUE =   0.0014
   DIAGRAM: [+2]_63_[-1]_12
 
@@ -231,7 +231,7 @@ bglr1
 
 
 cya
-  
+  50
   LENGTH = 105  COMBINED P-VALUE = 1.70e-04  E-VALUE =   0.0031
   DIAGRAM: 18_[-2]_19_[-1]_38
 
@@ -243,7 +243,7 @@ cya
 
 
 malk
-  
+  29 61
   LENGTH = 105  COMBINED P-VALUE = 2.22e-04  E-VALUE =    0.004
   DIAGRAM: 36_[+2]_13_[+1]_26
 
@@ -261,7 +261,7 @@ malk
 
 
 tnaa
-  
+  71 
   LENGTH = 105  COMBINED P-VALUE = 2.35e-04  E-VALUE =   0.0042
   DIAGRAM: 74_[+1]_16
 
@@ -279,7 +279,7 @@ tnaa
 
 
 lac
-  
+  9 80
   LENGTH = 105  COMBINED P-VALUE = 4.28e-04  E-VALUE =   0.0077
   DIAGRAM: 11_[-1]_79
 
@@ -291,7 +291,7 @@ lac
 
 
 deop2
-  
+  7 60
   LENGTH = 105  COMBINED P-VALUE = 7.23e-04  E-VALUE =    0.013
   DIAGRAM: 9_[-1]_81
 
@@ -303,7 +303,7 @@ deop2
 
 
 uxu1
-  
+  17
   LENGTH = 105  COMBINED P-VALUE = 7.34e-04  E-VALUE =    0.013
   DIAGRAM: 20_[+1]_70
 
@@ -315,7 +315,7 @@ uxu1
 
 
 pbr322
-  
+  53
   LENGTH = 105  COMBINED P-VALUE = 8.14e-04  E-VALUE =    0.015
   DIAGRAM: 55_[-1]_35
 
@@ -327,7 +327,7 @@ pbr322
 
 
 malt
-  
+  41
   LENGTH = 105  COMBINED P-VALUE = 1.41e-03  E-VALUE =    0.025
   DIAGRAM: 44_[+1]_46
 
@@ -339,7 +339,7 @@ malt
 
 
 gale
-  
+  42
   LENGTH = 105  COMBINED P-VALUE = 1.85e-03  E-VALUE =    0.033
   DIAGRAM: 4_[+2]_35_[+1]_36
 
@@ -351,7 +351,7 @@ gale
 
 
 crp
-  
+  63
   LENGTH = 105  COMBINED P-VALUE = 3.05e-03  E-VALUE =    0.055
   DIAGRAM: 65_[-1]_25
 
@@ -369,7 +369,7 @@ crp
 
 
 tdc
-  
+  78
   LENGTH = 105  COMBINED P-VALUE = 3.51e-03  E-VALUE =    0.063
   DIAGRAM: 81_[+1]_9
 
@@ -382,7 +382,7 @@ tdc
 
 
 ilv
-  
+  39
   LENGTH = 105  COMBINED P-VALUE = 4.04e-03  E-VALUE =    0.073
   DIAGRAM: 5_[-2]_85
 
@@ -394,7 +394,7 @@ ilv
 
 
 male
-  
+  14
   LENGTH = 105  COMBINED P-VALUE = 1.09e-02  E-VALUE =      0.2
   DIAGRAM: 16_[-1]_74
 
@@ -406,7 +406,7 @@ male
 
 
 trn9cat
-  
+  1 84
   LENGTH = 105  COMBINED P-VALUE = 3.52e-02  E-VALUE =     0.63
   DIAGRAM: 105
 
@@ -414,7 +414,7 @@ trn9cat
 ********************************************************************************
 
 
-CPU: rocks-155.sdsc.edu
-Time 0.004999 secs.
+CPU: node27.imb.uq.edu.au
+Time 0.003999 secs.
 
 mast meme.crp0.oops
