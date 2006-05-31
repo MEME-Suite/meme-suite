@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
+MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/meme/TEST/tests/adh.s
+DATAFILE= /home/tbailey/tests/adh.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -57,7 +57,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/meme/TEST/tests/adh.s -mod oops -protein -nostatus -nmotifs 2 
+command: meme /home/tbailey/tests/adh.s -mod oops -protein -nostatus -nmotifs 2 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -319,11 +319,16 @@ letter-probability matrix: alength= 20 w= 29 nsites= 33 E= 3.6e-165
  0.060606  0.030303  0.000000  0.000000  0.030303  0.030303  0.000000  0.272727  0.000000  0.181818  0.000000  0.030303  0.000000  0.000000  0.000000  0.030303  0.030303  0.303030  0.000000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+YSASK[AF][AG][VL]xG[LF][TS][RE]S[LM][AR]x[ED]LAPxG[IV]RVNV[VI]
+--------------------------------------------------------------------------------
 
 
 
 
-Time  8.70 secs.
+Time  7.65 secs.
 
 ********************************************************************************
 
@@ -565,11 +570,16 @@ letter-probability matrix: alength= 20 w= 29 nsites= 33 E= 2.3e-159
  0.121212  0.000000  0.000000  0.000000  0.030303  0.060606  0.000000  0.090909  0.030303  0.333333  0.000000  0.030303  0.000000  0.000000  0.000000  0.030303  0.000000  0.272727  0.000000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 2 regular expression
+--------------------------------------------------------------------------------
+KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KR]A[TI]AKx[LF]A[AK]EGAKVV[LV]
+--------------------------------------------------------------------------------
 
 
 
 
-Time 15.98 secs.
+Time 14.04 secs.
 
 ********************************************************************************
 
@@ -625,6 +635,6 @@ YURA_MYXXA                       3.34e-19  116_[2(2.77e-07)]_14_[1(4.82e-19)]_70
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: rocks-155.sdsc.edu
+CPU: chromo.imb.uq.edu.au
 
 ********************************************************************************

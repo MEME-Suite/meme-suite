@@ -39,6 +39,8 @@
 
 #include <meme.h>
 #include <mast.h>
+#include <string.h>
+
 
 static char *yesno[] = {"no", "yes"};
 static char *stars = NULL;
@@ -183,6 +185,11 @@ static void print_block_diagrams(
   double *pv[MAXG],			/* p-value tables for each motif */
   FILE *outfile
 );
+static char *get_regexp(
+  MODEL *model,			/* the model */
+  DATASET *dataset,		/* the dataset */
+  int prosite                   /* prosite ==1 [AK]-E-[EG]. ==0 [AK]E[EG] */
+);
 
 /**********************************************************************/
 /*
@@ -241,8 +248,9 @@ extern void print_results(
     printf("\n\n%s\nMOTIF%3d\twidth = %4d   sites = %3d   ",
       stars, model->imotif, w, nsites_dis);
   }
-  printf("llr = %.0f   E-value = %3.1fe%+04.0f\n%s\n", model->llr, m2, e2, stars);
-
+  printf("llr = %.0f   E-value = %3.1fe%+04.0f\n%s\n", model->llr, m2, e2, 
+    stars);
+  
   if (VERBOSE) {
     printf("p-value = %3.1fe%+04.0f   E-value = %3.1fe%+04.0f\n%s\n", 
       m1, e1, m2, e2, stars);
@@ -348,6 +356,16 @@ extern void print_results(
   if (pair || blend) 
     print_theta(model->imotif, 1, neg_model->nsites_dis, neg_obs, w, 
       model->logev, str_space, dataset, stdout);
+
+  /* 
+    print a regular expression corresponding to motif
+  */
+  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  fprintf(outfile, "\tMotif %d regular expression\n", 
+    model->imotif);
+  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fputc('\n', outfile);
+  fprintf(outfile, "%s\n", get_regexp(model, dataset, 0));
+  for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile); fprintf(outfile, "\n\n"); 
 
   /* display elapsed time */
   printf("\n\n\nTime %5.2f secs.\n\n", myclock()/1E6);
@@ -555,7 +573,6 @@ static void print_entropy(
   fprintf(outfile, "%-*.*s %*.1f ", IND, IND, "", IND2,0.0);
   for (i=0; i<w; i++) fputc('-', outfile);
   fprintf(outfile, "\n\n");
-
   /* get and print the consensus sequences */
   consensus = get_consensus(obs, w, dataset, MAXDEPTH, MINCONS);
   for (i=0; i<MAXDEPTH && i<alength; i++) {/* print next levels of consensus */
@@ -563,9 +580,9 @@ static void print_entropy(
       (i==0 ? "Multilevel" : i == 1 ? "consensus" : i == 2 ? "sequence" : ""), 
       IND2, "", w, w, consensus+(i*w));
   }
-
   /* free up space */
   myfree(consensus);
+
 } /* print_entropy */
 
 /**********************************************************************/
@@ -612,7 +629,7 @@ extern void print_theta(
       fprintf(outfile, "\n");
     }
     for (i=0; i<PAGEWIDTH; i++) fputc('-', outfile);
-    fprintf(outfile, "\n\n");
+    fprintf(outfile, "\n");
 
   } else if (format == 2) {
     /* print theta: rows = letter; cols = position in motif; 1-digit integer */
@@ -710,8 +727,8 @@ extern void print_wij(
 
         Get the consensus string from a motif.
 	For each position, N consensus letters are found.
-	If no letter has 
-	probability > min_prob, 'x' is written for the first consensus
+	If no letter has probability > min_prob, 
+        'x' is written for the first consensus
 	letter and ' ' in the others.
         Otherwise, N letters are written in decreasing order of
 	probability until one with min_prob is reached, and then ' ' is 
@@ -766,6 +783,48 @@ extern char *get_consensus(
 
   return string;
 } /* get_consensus */
+
+
+/**********************************************************************/
+/*      get_regexp
+
+	Get a regular expression using the same rules as for
+	the multilevel consensus sequence.
+*/
+/**********************************************************************/
+static char *get_regexp(
+  MODEL *model,			/* the model */
+  DATASET *dataset,		/* the dataset */
+  int prosite                   /* prosite ==1 [AK]-E-[EG]. ==0 [AK]E[EG] */
+)
+{
+  THETA obs = model->obs;	/* motif observed theta */
+  int w = model->w;		/* width of motif */
+  int i, j;
+  char *pcons = get_consensus(obs, w, dataset, MAXDEPTH, MINCONS);
+  char *re = NULL;		/* RE string to return */
+
+  /* regular expression string */
+  Resize(re, w*(MAXDEPTH+6), char);
+
+  /* create the regular expression from the "packed" consensus */
+  int pos = 0;
+  for (i=0; i<w; i++) {
+    /* see if there is more than one letter in consensus for this column */ 
+    if (i>0 && prosite==1) re[pos++] = '-';
+    if (MAXDEPTH > 1 && pcons[w + i] != ' ') re[pos++] = '[';
+    for (j=0; j<MAXDEPTH; j++) {	/* copy consensus */
+      char a = pcons[w*j + i];
+      if (a == ' ') break;
+      re[pos++] = a;
+    }
+    if (MAXDEPTH > 1 && pcons[w + i] != ' ') re[pos++] = ']';
+  }
+  if (prosite==1) re[pos++] = '.';
+  re[pos++] = '\0';
+      
+  return re;
+} /* get_regexp */
 
 /**********************************************************************/
 /*

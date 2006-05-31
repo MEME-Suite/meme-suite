@@ -69,6 +69,8 @@ EXPLANATION OF MEME RESULTS
 <LI>    The <A NAME=pspm_doc HREF=#pspm_doc2>
         position specific probability matrix (PSPM)</A> 
 	describing the motif.
+<LI>    A <A NAME=regular_expression_doc HREF=#regular_expression_doc2>
+        regular expression</A> describing the motif.
 </OL>
 
 <A NAME=motif-summary_doc></A><LI>
@@ -256,8 +258,11 @@ Second, that only letter <TT>A</TT> has probability more than 0.2 in
 position 3 of the motif, both <TT>T</TT> and <TT>A</TT> have probability
 greater than 0.2 in position 1, etc.
 Third, a <I>rough approximation</I> of the motif can be made by converting the
-multilevel consensus sequence into the Prosite signature<UL> 
-<TT>[TA]-[TA]-A-T-[GT]-[T]-[GA]-A-[AGT]-C-[GAC]-A-[CGT]-[GAT]-T-C-A-C-A-[CAT]-[TA]</TT>.</UL>
+multilevel consensus sequence into a 
+<A HREF=#regular_expression_doc2>regular expression</A> for the motif.
+<UL> 
+<TT>[TA][TA]AT[GT][T][GA]A[AGT]C[GAC]A[CGT][GAT]TCACA[CAT][TA]</TT>
+</UL>
 
 <P>
 <LI> <A NAME=sites_doc2 HREF=#sites1><H4>Occurrences of the Motif</H4></A>
@@ -372,6 +377,21 @@ positions for the motif rather than the actual number of occurrences.
 The output from these earlier versions of MEME can be distinguished
 by "n=" rather than "nsites=" in the line preceding the matrix.
 
+<P>
+<LI> <A NAME=regular_expression_doc2 HREF=#regular_expression1><H4>
+Regular Expression</H4></A>
+This is the <A HREF=#consensus_doc2>multilevel consensus</A> expressed as
+a regular expression for convenience.  Regular expressions can
+be used for searching for against sequences (using, for example,
+<A HREF="http://nar.oxfordjournals.org/cgi/content/full/33/suppl_2/W262">PatMatch</A>)  
+but the search accuracy will usually be better with the PSSM (using,
+for example
+<A HREF=http://meme.nbcr.net/meme/mast-intro.html>MAST</A>.)
+MEME regular expressions are interpreted as follows: 
+single letters match that letter; groups of letters in square brackets 
+match any of the letters in the group.
+
+<P>
 <LI> <A NAME=motif-summary-doc2 HREF=#motif-summary><H4>
 Motif Summary Tiling</H4></A>
 The motif summary tiling is done using the same algorithm as used

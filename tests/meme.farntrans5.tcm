@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
+MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/meme/TEST/tests/farntrans5.s
+DATAFILE= /home/tbailey/tests/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/meme/TEST/tests/farntrans5.s -mod tcm -protein -nostatus -nmotifs 2 
+command: meme /home/tbailey/tests/farntrans5.s -mod tcm -protein -nostatus -nmotifs 2 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -264,11 +264,16 @@ letter-probability matrix: alength= 20 w= 30 nsites= 24 E= 2.2e-094
  0.000000  0.000000  0.250000  0.125000  0.041667  0.083333  0.125000  0.000000  0.000000  0.041667  0.000000  0.041667  0.000000  0.041667  0.041667  0.000000  0.125000  0.000000  0.041667  0.041667 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
+--------------------------------------------------------------------------------
 
 
 
 
-Time  8.71 secs.
+Time  6.65 secs.
 
 ********************************************************************************
 
@@ -429,11 +434,16 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 3.1e-019
  0.000000  0.142857  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.095238  0.000000  0.047619  0.000000  0.000000  0.619048  0.000000  0.000000  0.000000  0.000000  0.047619  0.047619 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 2 regular expression
+--------------------------------------------------------------------------------
+INKEKLLE[FYW][IVL]LSCQ
+--------------------------------------------------------------------------------
 
 
 
 
-Time 13.75 secs.
+Time 10.51 secs.
 
 ********************************************************************************
 
@@ -461,6 +471,6 @@ CAL1_YEAST                       3.16e-22  125_[2(1.65e-08)]_50_[2(5.01e-10)]_1_
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: rocks-155.sdsc.edu
+CPU: chromo.imb.uq.edu.au
 
 ********************************************************************************

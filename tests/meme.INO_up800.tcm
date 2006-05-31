@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
+MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/meme/TEST/tests/INO_up800.s
+DATAFILE= /home/tbailey/tests/INO_up800.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/meme/TEST/tests/INO_up800.s -mod tcm -dna -revcomp -bfile /home/meme/TEST/tests/yeast.nc.6.freq -nostatus -nmotifs 2 
+command: meme /home/tbailey/tests/INO_up800.s -mod tcm -dna -revcomp -bfile /home/tbailey/tests/yeast.nc.6.freq -nostatus -nmotifs 2 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -59,7 +59,7 @@ strands: + -
 sample: seed=            0    seqfrac=         1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
-Background letter frequencies (from /home/meme/TEST/tests/yeast.nc.6.freq):
+Background letter frequencies (from /home/tbailey/tests/yeast.nc.6.freq):
 A 0.324 C 0.176 G 0.176 T 0.324 
 ********************************************************************************
 
@@ -192,11 +192,16 @@ letter-probability matrix: alength= 4 w= 15 nsites= 14 E= 2.3e-003
  0.142857  0.428571  0.000000  0.428571 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+TTCACATG[CG][CA][AGC][CA][CA][CT][CT]
+--------------------------------------------------------------------------------
 
 
 
 
-Time 35.38 secs.
+Time 19.50 secs.
 
 ********************************************************************************
 
@@ -327,11 +332,16 @@ letter-probability matrix: alength= 4 w= 21 nsites= 8 E= 1.8e+000
  0.000000  0.750000  0.250000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 2 regular expression
+--------------------------------------------------------------------------------
+G[GAT][CGT]C[AC]C[AT][TA]C[AGT][ACG][CT][AT]C[TCG]G[TG]C[GC][TG][CG]
+--------------------------------------------------------------------------------
 
 
 
 
-Time 68.79 secs.
+Time 37.59 secs.
 
 ********************************************************************************
 
@@ -361,6 +371,6 @@ OPI3                             9.86e-08  173_[+2(4.19e-05)]_97_[+2(9.79e-08)]_
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: rocks-155.sdsc.edu
+CPU: chromo.imb.uq.edu.au
 
 ********************************************************************************

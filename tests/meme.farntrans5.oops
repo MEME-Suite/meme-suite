@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
+MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/meme/TEST/tests/farntrans5.s
+DATAFILE= /home/tbailey/tests/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/meme/TEST/tests/farntrans5.s -mod oops -protein -nostatus -nmotifs 2 
+command: meme /home/tbailey/tests/farntrans5.s -mod oops -protein -nostatus -nmotifs 2 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -227,11 +227,16 @@ letter-probability matrix: alength= 20 w= 32 nsites= 5 E= 2.1e-031
  0.200000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.200000  0.000000  0.000000  0.000000  0.000000  0.000000  0.600000  0.000000  0.000000  0.000000  0.000000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+[QLM][LQRS][PDEF][EDS][GR]G[FL][NQC]GR[PCES][NES]K[LF][PVA]D[GVT]CY[SA][FW]W[VCQ][LAG][GANS][SL][LA][AHKP][IL][LI][GEHT][RAK]
+--------------------------------------------------------------------------------
 
 
 
 
-Time  0.80 secs.
+Time  0.66 secs.
 
 ********************************************************************************
 
@@ -375,11 +380,16 @@ letter-probability matrix: alength= 20 w= 22 nsites= 5 E= 4.4e-013
  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.200000  0.800000  0.000000  0.000000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 2 regular expression
+--------------------------------------------------------------------------------
+[CT][QC][DEKQ][ECKT][EKLP][TAKQ][GP]G[FLI][SALR][DK][KRN][PD][GE][ADEKN][DEHMS][VARS]D[FLPV][YF]H[TS]
+--------------------------------------------------------------------------------
 
 
 
 
-Time  1.44 secs.
+Time  1.17 secs.
 
 ********************************************************************************
 
@@ -407,6 +417,6 @@ CAL1_YEAST                       2.37e-33  270_[1(5.02e-27)]_18_[2(4.79e-14)]_34
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: rocks-155.sdsc.edu
+CPU: chromo.imb.uq.edu.au
 
 ********************************************************************************

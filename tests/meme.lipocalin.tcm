@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
+MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/meme/TEST/tests/lipocalin.s
+DATAFILE= /home/tbailey/tests/lipocalin.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/meme/TEST/tests/lipocalin.s -mod tcm -protein -nostatus -nmotifs 2 
+command: meme /home/tbailey/tests/lipocalin.s -mod tcm -protein -nostatus -nmotifs 2 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -213,11 +213,16 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  1.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+[HRY][DP][GC][ARY][CV][PS][DES][VF][KR][PV][VK][DEN][ND]FD[KLW][SA][ANR][FY][AH]G[AKT]W[HWY][EA][IMV]AK
+--------------------------------------------------------------------------------
 
 
 
 
-Time  2.91 secs.
+Time  2.27 secs.
 
 ********************************************************************************
 
@@ -392,11 +397,16 @@ letter-probability matrix: alength= 20 w= 42 nsites= 2 E= 9.9e-004
  0.000000  0.000000  0.000000  0.000000  0.000000  1.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 2 regular expression
+--------------------------------------------------------------------------------
+V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV]LS[KR]SKVL[ET]G
+--------------------------------------------------------------------------------
 
 
 
 
-Time  5.62 secs.
+Time  4.34 secs.
 
 ********************************************************************************
 
@@ -424,6 +434,6 @@ MUP2_MOUSE                       5.20e-02  180
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: rocks-155.sdsc.edu
+CPU: chromo.imb.uq.edu.au
 
 ********************************************************************************

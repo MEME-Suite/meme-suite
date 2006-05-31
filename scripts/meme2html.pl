@@ -183,7 +183,9 @@ $xlate = 0;						# not translating DNA
 #
 $f = +4;						# font size
 $sp = "&nbsp;&nbsp;&nbsp;";
-@section_names = ("description", "sites", "diagrams", "BLOCKS", "pssm", "pspm");
+@section_names = ("description", "sites", "diagrams", "BLOCKS", "pssm", "pspm",
+  "regular_expression");
+$n_sections = $#section_names+1;
   
 $motif_num = 1;
 while (($line = &next_section())) {
@@ -228,7 +230,7 @@ while (($line = &next_section())) {
   print "$line\n";
 
   if ($line =~ /MOTIF/ ) {				# motif|summary section
-    for ($i=0; $i<6; $i++) {
+    for ($i=0; $i<$n_sections; $i++) {
       $name = &next_section($SUBDIV);
       $section_name = $section_names[$i];
       unless ($name =~ /Description|sorted|Combined/) {
@@ -281,6 +283,9 @@ while (($line = &next_section())) {
           $line .= "  <OPTION VALUE='JASPAR FAM'>JASPAR FAM </OPTION>\n";
   	  $line .= "</SELECT>\n"; 
         } # dna
+      } elsif ($name =~ /Motif \d+ regular expression/) {	# regular expression
+	$line1 = &format_hidden( "$section_name$motif_num", $line );
+        $line1 =  $line;
       } else {		# other sections
 	$line = &format_pre( $line );
       }

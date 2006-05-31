@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.1 (Release date: 2006/02/01 02:08:55)
+MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/meme/TEST/tests/crp0.s
+DATAFILE= /home/tbailey/tests/crp0.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -49,7 +49,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/meme/TEST/tests/crp0.s -mod zoops -dna -revcomp -nostatus -nmotifs 2 
+command: meme /home/tbailey/tests/crp0.s -mod zoops -dna -revcomp -nostatus -nmotifs 2 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -224,11 +224,16 @@ letter-probability matrix: alength= 4 w= 19 nsites= 18 E= 2.1e-008
  0.333333  0.000000  0.055556  0.611111 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+T[GT]T[GA]A[TGA][CG][GAT][AG][GCT][GT]TCACA[CTA][TA][TA]
+--------------------------------------------------------------------------------
 
 
 
 
-Time  3.30 secs.
+Time  2.58 secs.
 
 ********************************************************************************
 
@@ -318,11 +323,16 @@ letter-probability matrix: alength= 4 w= 8 nsites= 2 E= 1.5e+004
  0.000000  0.000000  1.000000  0.000000 
 --------------------------------------------------------------------------------
 
+--------------------------------------------------------------------------------
+	Motif 2 regular expression
+--------------------------------------------------------------------------------
+CGG[CT]GGGG
+--------------------------------------------------------------------------------
 
 
 
 
-Time  5.37 secs.
+Time  4.26 secs.
 
 ********************************************************************************
 
@@ -363,6 +373,6 @@ tdc                              1.29e-02  78_[+1(1.01e-05)]_8
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: rocks-155.sdsc.edu
+CPU: chromo.imb.uq.edu.au
 
 ********************************************************************************
