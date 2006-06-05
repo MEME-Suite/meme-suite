@@ -69,7 +69,8 @@ extern TILING score_tile_diagram(
   double m_thresh,			/* maximum motif p-value to print */
   double w_thresh,			/* maximum motif p-value-- weak hits */
   BOOLEAN use_seq_p, 			/* use sequence not position p-values */
-  BOOLEAN hit_list                      /* create hit list instead of diagram */
+  BOOLEAN hit_list,                     /* create hit list instead of diagram */
+  char *name                            /* name of sequence; only used if hit_list=TRUE */
 );
 
 extern void print_diagram(
@@ -117,6 +118,7 @@ extern char *create_diagram(
   LO *los[],				/* array of pointers to lo matrices */
   long length,				/* length of sample */
   BOOLEAN hit_list,			/* create hit list instead of diagram */
+  char *name,                           /* name of sequence; only used if hit_list=TRUE */
   TILING tiling				/* tiling of sequence */
 );
 

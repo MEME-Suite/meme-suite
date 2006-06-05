@@ -330,6 +330,7 @@ extern char *create_diagram(
   LO *los[],				/* array of pointers to lo matrices */
   long length,				/* length of sample */
   BOOLEAN hit_list,			/* create hit list instead of diagram */
+  char *name,				/* name of sequence; only used if hit_list=TRUE */
   TILING tiling				/* tiling of sequence */
 )
 {
@@ -357,8 +358,9 @@ extern char *create_diagram(
       }
       if (hit_list) {
         if (bsize-c < BLIMIT) Resize(blocks, bsize+=BCHUNK, char);
-        c += sprintf(blocks+c, " %s%d %ld %ld %8.2e,", 
-          strand, m+1, i+1, i+los[m]->ws, pvalues[i]);
+        /* c += sprintf(blocks+c, " %s%d %ld %ld %8.2e,", */
+        c += sprintf(blocks+c, "%s %s%d %ld %ld %8.2e\n", 
+          name, strand, los[m]->name, i+1, i+los[m]->ws, pvalues[i]);
       } else {
 	make_block(los[m]->name, strand, frame, thresh, pvalues[i], print_p, tmp);
         if (bsize-c < BLIMIT) Resize(blocks, bsize+=BCHUNK, char);
@@ -596,7 +598,8 @@ extern TILING score_tile_diagram(
   double m_thresh,			/* maximum motif p-value to print */
   double w_thresh,			/* max. motif p-value for weak hits */
   BOOLEAN use_seq_p, 			/* use sequence not position p-values */
-  BOOLEAN hit_list 			/* create hit list instead of diagram */
+  BOOLEAN hit_list, 			/* create hit list instead of diagram */
+  char *name				/* name of sequence; only used if hit_list=TRUE */
 )
 {
   SCORE **scores;			/* scores for each motif vs seq. pos. */
@@ -617,7 +620,7 @@ extern TILING score_tile_diagram(
     add the block diagram to the tiling structure
   */
   tiling.diagram = create_diagram(dna, stype, xlate_dna, best_motifs, print_p,
-    m_thresh, nmotifs, los, length, hit_list, tiling);
+    m_thresh, nmotifs, los, length, hit_list, name, tiling);
 
   free_2array(scores, nmotifs);
 

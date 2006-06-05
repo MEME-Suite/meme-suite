@@ -379,12 +379,12 @@ set alphabet = "-alphabet $alphabet"
 # annotate the database using mast executable
 set exe = $MEME_BIN/$MAST_EXEC
 if ($?output) then
-  $exe "$MAST_EXEC $args" $logodds $database $alphabet \
+  $exe "mast $args" $logodds $database $alphabet \
     $mastargs "$diag" -mf "$mf" -df "$df" | \
     $mast2html >! $output
   set exe_status = $status
 else
-  $exe "$MAST_EXEC $args" $logodds $database $alphabet \
+  $exe "mast $args" $logodds $database $alphabet \
     $mastargs "$diag" -mf "$mf" -df "$df" | \
     $mast2html
   set exe_status = $status

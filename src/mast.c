@@ -337,7 +337,7 @@ extern int main (int argc, char *argv[])
   char *arguments;			/* saved argv[1] */
   FILE *fdata = NULL;			/* the database */
   FILE *fsave = NULL;			/* good seqs if reading stdin */
-  FILE *hit_file, *diag_file, *note_file;/* temporary files for tables */
+  FILE *hit_file = NULL, *diag_file=NULL, *note_file=NULL;/* temporary files for tables */
   char *motif_file = NULL;		/* motif file name */
   char *bfile = NULL;			/* no background file */
   int nseqs = 0;			/* total sequences in database */
@@ -431,7 +431,7 @@ extern int main (int argc, char *argv[])
       \tbrief output--do not print documentation, doc = FALSE);
     FLAG_OPTN(1, b, \t\tprint only sections I and II, print_seq = FALSE);
     FLAG_OPTN(1, nostatus, \tdo not print progress report, status = FALSE);
-    FLAG_OPTN(1, hit_list, \tprint hit_list instead of diagram; implies -text, hit_list = TRUE);
+    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits; implies -text, hit_list = TRUE);
     /* DEBUG OPTIONS */
     FLAG_OPTN(EXP, deb, \t\tprint p-values and exit; implies -text, debug = TRUE);
     DATA_OPTN(EXP, k, <k>, 
@@ -562,9 +562,11 @@ extern int main (int argc, char *argv[])
   }
 
   /* create the three output tables in temporary files */
-  hit_file = tmpfile();
-  diag_file = tmpfile();
-  note_file = print_seq ? tmpfile() : NULL;
+  if (!hit_list) {			/* files if -hit_list; prints directly */
+    hit_file = tmpfile();
+    diag_file = tmpfile();
+    note_file = print_seq ? tmpfile() : NULL;
+  }
   if (fsave) fdata = fsave;			/* saved sequences */
   n_hits = make_mast_tables(dna, stype, xlate_dna, use_seq_comp, best_motifs, 
     kmotifs, motif, motif_file, fdata, nseqs, seqs, n_hits, hit_file, 
@@ -573,16 +575,23 @@ extern int main (int argc, char *argv[])
   );
 
   /* print the results */
-  print_mast_results(
-    read_stdin, alphabet, back, bfile, dna, stype, xlate_dna, use_seq_comp,
-    hit_file, diag_file, note_file, doc, 
-    rank, e_max, m_thresh, w_thresh, use_seq_p,
-    n_hits, los, bad_list, nbad, rem_corr, mfname, nmotifs, database, dfname,
-    nseqs, residues
-  );
+  if (!hit_list) {
+    print_mast_results(
+      read_stdin, alphabet, back, bfile, dna, stype, xlate_dna, use_seq_comp,
+      hit_file, diag_file, note_file, doc, 
+      rank, e_max, m_thresh, w_thresh, use_seq_p,
+      n_hits, los, bad_list, nbad, rem_corr, mfname, nmotifs, database, dfname,
+      nseqs, residues
+    );
+  }
 
   /* print the command line to the script which was saved in argv[1] */
-  printf("%s\n", arguments);
+  if (hit_list) {
+    printf("# %s\n", arguments);
+  } else {
+    printf("%s\n", arguments);
+  }
+
 
   /* finish status report */
   if (status) fprintf(stderr, "\n");
@@ -1185,6 +1194,11 @@ static int make_mast_tables(
   char *id;				/* identifier text for sample */
   int pseqs = 0;			/* number of sequences printed */
 
+  if (hit_list) {
+    printf("# All non-overlapping hits in all sequences with E-values <= %g.\n", e_max);
+    printf("# sequence_name motif hit_start hit_end hit_p-value\n");
+  }
+
   for (seqno=0; seqno < n_hits; seqno++) {
     SORT_SEQ *seq = seqs + seqno;		/* next seq */
     TILING tiling;				/* tiling of sequence */
@@ -1207,25 +1221,6 @@ static int make_mast_tables(
     fseek(fdata, seq->fp, 0);			/* go to start of sequence */
     read_sequence(fdata, &sample_name, &id, &sequence, &length);
 
-#ifdef obsolete
-    /* 
-      Create a copy of the sequence name that has the "gi|...|" removed
-      if there is more to the name.  Full name is used only in annotation
-      section.
-    */
-    /* find amount to remove */
-    if (strncmp(sample_name, "gi|", 3) == 0) { 	/* starts with "gi|" */
-      char *s = strchr(sample_name+3, '|');	/* next "|" character */
-      if (s != NULL) shift = (int) (s-sample_name+1);	/* shift amount */
-    }
-    /* copy the (truncated) name into the new location */
-    for (i=shift; sample_name[i] && i-shift+1<1000; i++) {
-      name[i-shift] = sample_name[i];
-    }
-    /* remove trailing "|" */
-    if (i-shift+1<1000 && name[i-shift-1] == '|') i--;	
-    name[i-shift] = '\0';
-#endif
     strncpy(name, sample_name, 999);
 
     /*
@@ -1237,7 +1232,7 @@ static int make_mast_tables(
       score, tile and diagram the sequence with each of the motifs
     */
     tiling = score_tile_diagram(sequence, length, los, nmotifs, dna, stype, 
-      xlate_dna, best_motifs, FALSE, pv, m_thresh, w_thresh, use_seq_p, hit_list);
+      xlate_dna, best_motifs, FALSE, pv, m_thresh, w_thresh, use_seq_p, hit_list, name);
 
     /* 
       Print the hit in the hits section. 
@@ -1257,11 +1252,18 @@ static int make_mast_tables(
     /* 
       Print the motif diagram in the diagrams section.
     */
-    if (diag_file != NULL){
+    if (diag_file != NULL) {
       char hdr[80];						/* header */
       char *st = stype!=Separate ? "" : (strand==-1 ? " -" : " +"); 
       sprintf(hdr, "%-*.*s%s %8.2g  ", MMSN, MMSN, name, st, evalue);
       print_diagram(tiling.diagram, hdr, diag_file);
+    }
+
+    /* 
+      Print the hit list straight to standard output.
+    */
+    if (hit_list) {			/* print hits straight to stdout */
+      print_diagram(tiling.diagram, "", stdout);
     }
 
     /* 

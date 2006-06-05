@@ -75,10 +75,30 @@
 <UL>
   <LI><B> New Features and Enhancements </B>
     <UL>
+      <LI>Changed the MAST -hit_list behavior to print ONLY a list
+	of the non-overlapping significant motif matches in each
+	sequence in a machine-readable format.  
+	(More complete documentation is given in the MAST "usage"
+	message.  Type "mast" on the UNIX command line to see the usage message.)
+	An example of the (complete) output of MAST using the -hit_list switch is:
+      <pre>
+  # All non-overlapping hits in all sequences with E-values <= 10.
+  # sequence_name motif hit_start hit_end hit_p-value
+  ara +2 2 16 6.55e-08
+  ompa +2 5 19 2.74e-07
+  ce1cg -2 8 22 2.12e-06
+  bglr1 +2 1 15 1.48e-05
+  cya -2 19 33 6.91e-05
+  ilv -2 6 20 7.61e-05
+  malk +2 37 51 8.37e-05
+  gale +2 5 19 8.37e-05
+  # mast tests/meme.crp0.oops tests/crp0.s -stdout -hit_list -m 2
+      </pre>
       <LI>New "regular expression" section added to each MEME motif.
     </UL>
   <LI><B>Bug fixes </B>
     <UL>
+      <LI>Fixed printing of command name in MAST results.
       <LI>Fixed the handling of the "View FASTA", "View RAW" and "View motif summary" buttons on the MEME form.
       <LI>Improved documentation of the "Motif Summary" section of MEME output.
       <LI>Restored ability to have multiple MEME and MAST servers running on a single host.  Each server is distinguished by the socket number it listens on.

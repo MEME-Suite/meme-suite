@@ -459,7 +459,7 @@ static void print_block_diagrams(
     char *sequence = s->seq;
     TILING tiling = score_tile_diagram(sequence, lseq, los, nmotifs,
       dna, stype, xlate_dna, best_motifs, TRUE, pv, m_thresh, w_thresh, 
-      use_seq_p, FALSE);
+      use_seq_p, FALSE, NULL);
     fprintf(outfile, "%-*.*s %16.2e  %s\n", MSN, MSN, name, tiling.pv,
       tiling.diagram);
     free_tiling(tiling);
@@ -1554,7 +1554,7 @@ static void print_site_diagrams(
 
     /* create the block diagram */
     tiling.diagram = create_diagram(dna, stype, xlate_dna, best_motifs, FALSE,
-      m_thresh, nmotifs, los, lseq, FALSE, tiling);
+      m_thresh, nmotifs, los, lseq, FALSE, NULL, tiling);
 
     /* print the diagram */
     sprintf(hdr, "%-*.*s %16.2g  ", MSN, MSN, name, minpv);
