@@ -67,7 +67,6 @@ while ("$1" != "")
         set exe = "$mpicmd $1 $MEME_BIN/meme_p"
         set exe_check = "$mpicmd 1 $MEME_BIN/meme_p"
       endif
-      set parallel = 1
       breaksw
     case -text:
       set text = 1
@@ -85,11 +84,7 @@ while ("$1" != "")
     case -print_starts:
       set text = 1
     default:
-      if ($?parallel) then		# protect arguments from mpirun
-        set memeargs = "$memeargs $1"
-      else
-        set memeargs = "$memeargs $1"
-      endif
+      set memeargs = "$memeargs $1"
   endsw
   shift
 end
