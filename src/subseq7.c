@@ -687,7 +687,9 @@ static int score_llr_pop(
       for (j=0; j<alength; j++) {		/* letter */
 	double f = wN ? counts[i][j] / wN : 1; 	/* observed letter frequency */
 	double p = back[j];			/* backgrnd letter frequency */
-	llr += (f&&p) ? f*(LOGL(f)-LOGL(p)) : 0;/* column log likelihood */
+        double log_f = LOGL(f);
+        double log_p = LOGL(p);
+	llr += (f&&p) ? f*(log_f-log_p) : 0;	/* column log likelihood */
       } /* letter */
       RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
       llr *= wN;				/* convert entropy to ll */ 
