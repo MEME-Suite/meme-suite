@@ -667,27 +667,28 @@ are required, the rest are optional:</p>
 </tr>
 <tr>
   <td>--with-meme-port=PORT</td>
-  <td>Set port to use for MEME</td>
+  <td>Set port to use for MEME web server</td>
   <td>3012</td>
 </tr>
 <tr>
   <td>--with-mast-port=PORT</td>
-  <td>Set port to use for MEME</td>
+  <td>Set port to use for MAST web server</td>
   <td>3013</td>
 </tr>
 <tr>
   <td>--with-procs=PROCS</td>
-  <td>Set number of processors to use for parallel jobs</td>
+  <td>Set number of processes that each MEME job started by the web server will use;
+  does not affect jobs started from the command line</td>
   <td>2</td>
 </tr>
 <tr>
   <td>--with-maxtime=TIME</td>
-  <td>Set wall time limit (sec) a job may use</td>
+  <td>Set wall time limit (sec) a job started by the web server may use</td>
   <td>7200</td>
 </tr>
 <tr>
   <td>--with-qname=NAME</td>
-  <td>Set queue name (needed only for PBS scheduler)</td>
+  <td>Set queue name (needed only for PBS scheduler) web server jobs will use</td>
   <td>none</td>
 </tr>
 </table>
