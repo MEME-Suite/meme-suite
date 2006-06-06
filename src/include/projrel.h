@@ -25,4 +25,4 @@
 	a project is released.
 */
 
-#define ARCHIVE_DATE "$Date$" 
+#define ARCHIVE_DATE "$Date:$" 
