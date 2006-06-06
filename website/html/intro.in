@@ -58,7 +58,7 @@
         <LI> <B>Publications:</B> MEME and MAST are described in detail in the <A HREF="papers.html"><B>papers</B></A> available here.
         <LI> <B>FAQ:</B> Answers to Frequently Asked Questions about MEME and MAST are given in the <A HREF="general-faq.html"><B>GENERAL FAQ</B></A>.
         <LI> <B>User Forum:</B> Visit the <B><A href="http://nbcr.net/forum/viewforum.php?f=5">MEME User Forum</A></B> for online discussions with the MEME support team memebers and other MEME users.
-	<LI> <B>Email support:</B> <A HREF="mailto:meme@nbcr.net">Contact us</A> if you have questions that are not answered in the FAQ or User Forum.
+	<LI> <B>Email support:</B> <B><A HREF="mailto:meme@nbcr.net">Contact us</A></B> if you have questions that are not answered in the FAQ or User Forum.
         <LI> <B>Sample Output:</B> You can see <A HREF="meme-output-example.html"><B>sample MEME output</B></A> or <A HREF="mast-output-example.html"><B>sample MAST output</B></A>.
         <LI> <B>Release Notes:</B> Differences between the current release of the MEME/MAST system and earlier releases are described in the <A HREF="release_notes.html"><B>release notes </B></A>.
         <LI> <B>Downloads:</B> You can <B><A HREF="meme-download.html">download</A></B> the MEME/MAST software and install it on your own computer. This will allow you to use many features that are not available with the interactive versions of MEME and MAST.
