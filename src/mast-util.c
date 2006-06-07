@@ -371,7 +371,9 @@ extern char *create_diagram(
       spacer++;					/* increase spacer */
     }
   }
-  if (spacer > 0 && !hit_list) {
+  if (hit_list) {
+    /* nothing to do */
+  } else if (spacer > 0) {
     if (bsize-c < BLIMIT) Resize(blocks, bsize+=BCHUNK, char);
     sprintf(blocks+c, "%d", spacer);        /* final spacer */
   } else if (c>0) {
