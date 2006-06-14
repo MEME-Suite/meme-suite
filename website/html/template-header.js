@@ -36,6 +36,7 @@ var TREE_ITEMS = [
                         ['Release Notes', 'release_notes.html'],
                         ['MEME Sample', 'meme-output-example.html'],
                         ['MAST Sample', 'mast-output-example.html'],
+                        ['Installation Guide', 'meme-install.html'],
                         ['Papers', 'papers.html'],
                         ['Download', 'meme-download.html'],
                         ['License', 'COPYRIGHT.html']
