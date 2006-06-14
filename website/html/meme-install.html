@@ -316,15 +316,14 @@ a web site in addition to the server and client, or installing server and client
 separately.</p>
 
 <p>To install server, client and web site on a host with a PBS or SGE
-queueing system:
+batch scheduler:
 <br><span class="command">$ ./configure --enable-web
 --prefix=your-install-path</span></p>
 
-<br>To install a server, client and web site on a single processor host without 
-a queueing system:
+<p>To install a server, client and web site on a single processor host without 
+a batch scheduler:
 <br><span class="command">$ ./configure --enable-web
 --prefix=your-install-path
---with-url=http://meme.nbcr.net/meme 
 --with-queue=shell
 --with-procs=1
 </span></p>
@@ -634,7 +633,7 @@ are required, the rest are optional:</p>
   <td>--with-queue=QUEUE</td>
   <td>QUEUE type ("sge" or "pbs" or "shell"); "shell" runs each submitted
     MEME job as a background process and should be
-    used if the MEME server is running on a host without a queueing system.
+    used if the MEME server is running on a host without a batch scheduler.
   </td>
   <td>determined by running qstat</td>
 </tr>
@@ -692,7 +691,7 @@ are required, the rest are optional:</p>
   <td>--with-procs=PROCS</td>
   <td>Set number of processes that each MEME job started by the web server will use;
   does not affect jobs started from the command line.  Use "1" if
-  the MEME server is running on a host without a queueing system.</td>
+  the MEME server is running on a host without a batch scheduler.</td>
   <td>2</td>
 </tr>
 <tr>
