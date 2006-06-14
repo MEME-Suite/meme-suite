@@ -50,6 +50,10 @@ fi
 
 # Set up the MEME command
 func_set_mpi () {
+    if [ $nprocs == 1 ] ; then
+      mpiargs=""
+      return
+    fi
     case "$mpi" in
         mpich)
             mpiargs="-p $nprocs -nolocal -machinefile $tmpdir/machines"
@@ -74,6 +78,9 @@ func_set_queue () {
             ;;
         pbs)
             qsub="qsub -lncpus=$nprocs -l walltime=$maxtime $queue -j oe -o $jobout -S $shell %s" 
+            ;;
+        shell)
+            qsub="$shell %s &"
             ;;
         *)
             echo "Unknown queueing system"

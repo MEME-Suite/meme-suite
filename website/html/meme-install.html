@@ -51,7 +51,7 @@
 
 <head>
 <meta http-equiv="Content-Language" content="en-us">
-<title>Installing MEME</title>
+<title>Installing the MEME System</title>
 <link rel="stylesheet" type="text/css" href="meme.css">
 </head>
 
@@ -315,9 +315,19 @@ as servers and clients for MEME and MAST will be installed.
 a web site in addition to the server and client, or installing server and client
 separately.</p>
 
-<p>To install server, client and web site:
+<p>To install server, client and web site on a host with a PBS or SGE
+queueing system:
 <br><span class="command">$ ./configure --enable-web
 --prefix=your-install-path</span></p>
+
+<br>To install a server, client and web site on a single processor host without 
+a queueing system:
+<br><span class="command">$ ./configure --enable-web
+--prefix=your-install-path
+--with-url=http://meme.nbcr.net/meme 
+--with-queue=shell
+--with-procs=1
+</span></p>
 
 <p>To configure install only client:
 <br><span class="command">$ ./configure --prefix=your-install-path
@@ -622,8 +632,11 @@ are required, the rest are optional:</p>
 
 <tr>
   <td>--with-queue=QUEUE</td>
-  <td>QUEUE type (SGE or PBS)</td>
-  <td>type of found qstat</td>
+  <td>QUEUE type ("sge" or "pbs" or "shell"); "shell" runs each submitted
+    MEME job as a background process and should be
+    used if the MEME server is running on a host without a queueing system.
+  </td>
+  <td>determined by running qstat</td>
 </tr>
 <tr>
   <td>--with-mpicc=MPICC</td>
@@ -678,7 +691,8 @@ are required, the rest are optional:</p>
 <tr>
   <td>--with-procs=PROCS</td>
   <td>Set number of processes that each MEME job started by the web server will use;
-  does not affect jobs started from the command line</td>
+  does not affect jobs started from the command line.  Use "1" if
+  the MEME server is running on a host without a queueing system.</td>
   <td>2</td>
 </tr>
 <tr>
