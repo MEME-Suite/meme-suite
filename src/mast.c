@@ -1263,7 +1263,7 @@ static int make_mast_tables(
       Print the hit list straight to standard output.
     */
     if (hit_list) {			/* print hits straight to stdout */
-      printf("%s", tiling.diagram);
+      if (tiling.diagram) printf("%s", tiling.diagram);
       //print_diagram(tiling.diagram, "", stdout);
     }
 
