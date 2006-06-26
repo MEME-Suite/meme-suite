@@ -310,6 +310,9 @@ sub submit_pspm_to_jaspar {
   my $request = $ua->request($req);
   $content = $request->content;
 
+  # fix bug in JASPAR output; add database field to view buttons
+  $content =~ s/rm=present/rm=present&db=$sub_db/g;
+
   # display the page
   print $content;
 } # submit_pspm_to_jaspar
