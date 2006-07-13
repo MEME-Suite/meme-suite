@@ -106,6 +106,7 @@ SCRIPTS_CLIENT = \
     download \
     cat_max \
     compare_dates \
+    fasta-fetch \
     fasta-get-markov \
     fasta-make-index \
     fasta-shuffle-letters \
@@ -157,6 +158,7 @@ mast2html: mast2html.pl
 TXTFILES = \
 	cat_max.txt \
 	compare_dates.txt \
+	fasta-fetch.txt \
 	fasta-get-markov.txt \
 	fasta-make-index.txt \
 	fasta-shuffle-letters.txt \
@@ -184,6 +186,8 @@ TXT_FORMATTED = ${TXTFILES:.txt=}
 cat_max: cat_max.txt 
 	$(SED) $(SEDSPEC) $? > $@
 compare_dates: compare_dates.txt 
+	$(SED) $(SEDSPEC) $? > $@
+fasta-fetch: fasta-fetch.txt 
 	$(SED) $(SEDSPEC) $? > $@
 fasta-get-markov: fasta-get-markov.txt 
 	$(SED) $(SEDSPEC) $? > $@
