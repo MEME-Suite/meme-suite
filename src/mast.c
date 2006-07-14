@@ -450,8 +450,9 @@ extern int main (int argc, char *argv[])
     exit(1); 
   }
 
-  /* set e_max to BIG if doing ROC or printing all sequence p-values */
-  if (roc_num > 0 || debug) e_max = BIG;
+  /* set e_max to BIG if doing ROC or printing all sequence p-values 
+     or printing hit-list */
+  if (roc_num > 0 || debug || hit_list) e_max = BIG;
 
   /* set maximum p-value for weak hits */
   if (weak) {
