@@ -26,7 +26,7 @@
 
 /* minimum allowable motif width before shortening; 
    never make less than 2 or will crash! */
-#define MIN_W 8
+#define MIN_W 6
 /* maximum allowable length before shortening */
 #define MAX_W 50
 
