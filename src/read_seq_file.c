@@ -39,8 +39,7 @@ Note:
 
 All formats:
 	<id>		:= <alpha>+
-			   The *unique* name of the sequence; may
-			   be no longer than 2*MSN characters; may *not*
+			   The *unique* name of the sequence.  May *not*
 			   contain whitespace!
 
 			   NOTE: if <id> is "WEIGHTS", the <description>
@@ -400,7 +399,6 @@ extern BOOLEAN read_sequence(
 )
 {
   int i, c;
-  int msn = 2 * MSN;			/* define maximum internal name size */
   FORMAT_TYPE format = FASTA;		/* assume FASTA format */
   char *name = NULL;
 
@@ -421,15 +419,17 @@ extern BOOLEAN read_sequence(
   }
   if (c==EOF) return FALSE;		/* no more sequences */
 
-  /* get the sample name; truncate to msn characters */
-  Resize(name, msn+1, char);
+  /* get the sample name */
   /* read to first blank/tab/ or end of line/file */
   for (i=0; (c=fgetc(data_file))!=EOF; ) {
     if ((c==' ') && i==0) {	/* skip blanks until name starts */
       continue;
     } else if (c==' ' || c=='\t' || c=='\n' || c=='\r') {
       break;				/* blank or nl ends name */
-    } else if (i < msn) {
+    } else {
+      if ((i % RCHUNK) == 0) {
+        Resize(name, i+RCHUNK, char);
+      }
       name[i++] = c;			/* non-blank: add to name */
     }
   }
