@@ -689,7 +689,9 @@ extern void init_meme(
   /* save command line */
   dataset->command = NULL;
   argv[0] = "meme";
-  for (i=pos=len=0; i<argc-2; i++) {		/* don't save last arguments */
+  /*for (i=pos=len=0; i<argc-2; i++) {*/	/* don't save last arguments */
+  /* save all arguments; used to not save last 2; why??? */
+  for (i=pos=len=0; i<argc; i++) {
     len += strlen(argv[i])+1;			/* +1 for space following */
     Resize(dataset->command, len+2, char);	/* +1 for null */
     strcpy((dataset->command)+pos, argv[i]);
