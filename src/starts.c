@@ -83,7 +83,7 @@ extern S_POINT *get_starts(
     try all values of w up to max_w in geometric progression 
   */
   for (w = min_w; w <= max_w; w = MIN(max_w, MAX(w+2, (int)(w*w_factor) ) ) ) {
-  /*for (w = min_w; w <= max_w; w++) {	*/	/* all widths */
+  /*for (w = min_w; w <= max_w; w++) {*/		/* all widths */
 
     for (incr=0; incr<=max_incr; incr++) {	/* w, w+1 for palindromes */
       int w0 = MIN(w+incr, MAXSITE);
