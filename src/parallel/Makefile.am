@@ -64,73 +64,10 @@ meme_p_SOURCES = \
         ../seq2theta.c \
         ../starts.c \
         ../subseq7.c \
-        ../tcm.c 
+        ../tcm.c
 
 # need this rule for making object files with mpicc
 COMPILE_RULE = $(COMPILE) -c `test -f $? || echo '$(srcdir)/'`$?
 
-background.o: ../background.c 
+%.o: ../%.c
 	$(COMPILE_RULE)
-banner.o: ../banner.c 
-	$(COMPILE_RULE)
-clock.o: ../clock.c
-	$(COMPILE_RULE)
-display.o: ../display.c
-	$(COMPILE_RULE)
-discretize.o: ../discretize.c 
-	$(COMPILE_RULE)
-dpalign.o: ../dpalign.c
-	$(COMPILE_RULE)
-em.o: ../em.c
-	$(COMPILE_RULE)
-gamma.o: ../gamma.c 
-	$(COMPILE_RULE)
-hash.o: ../hash.c 
-	$(COMPILE_RULE)
-hash_alph.o: ../hash_alph.c 
-	$(COMPILE_RULE)
-init.o: ../init.c
-	$(COMPILE_RULE)
-io.o: ../io.c 
-	$(COMPILE_RULE)
-justlike.o: ../justlike.c 
-	$(COMPILE_RULE)
-likelihood.o: ../likelihood.c 
-	$(COMPILE_RULE)
-llr.o: ../llr.c 
-	$(COMPILE_RULE)
-logs.o: ../logs.c 
-	$(COMPILE_RULE)
-logodds.o: ../logodds.c 
-	$(COMPILE_RULE)
-mast-util.o: ../mast-util.c
-	$(COMPILE_RULE)
-meme.o: ../meme.c 
-	$(COMPILE_RULE)
-meme_util.o: ../meme_util.c 
-	$(COMPILE_RULE)
-message.o: ../message.c 
-	$(COMPILE_RULE)
-motifs.o: ../motifs.c 
-	$(COMPILE_RULE)
-mp.o: ../mp.c 
-	$(COMPILE_RULE)
-oops.o: ../oops.c 
-	$(COMPILE_RULE)
-prior.o: ../prior.c  
-	$(COMPILE_RULE)
-pssm-distr.o: ../pssm-distr.c  
-	$(COMPILE_RULE)
-read_seq_file.o: ../read_seq_file.c 
-	$(COMPILE_RULE)
-regress.o: ../regress.c
-	$(COMPILE_RULE)
-seq2theta.o: ../seq2theta.c 
-	$(COMPILE_RULE)
-starts.o: ../starts.c 
-	$(COMPILE_RULE)
-subseq7.o: ../subseq7.c 
-	$(COMPILE_RULE)
-tcm.o: ../tcm.c 
-	$(COMPILE_RULE)
-
