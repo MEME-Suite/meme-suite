@@ -28,7 +28,7 @@ $order = 0;			# order of Markov model to assume
 $DNA_ALPHABET = "ACGT";		# DNA sequence alphabet
 $PROT_ALPHABET = "ACDEFGHIKLMNPQRSTVWY";	# protein sequence alphabet
 $ALPHABET = $DNA_ALPHABET;	# sequence alphabet
-$ADD_RC = 1;			# combine tuples and their reverse complements
+$USE_RC = 1;			# combine tuples and their reverse complements
 
 $usage = <<USAGE;		# usage message
   USAGE:
@@ -40,7 +40,7 @@ $usage = <<USAGE;		# usage message
 	Estimate a Markov model from a FASTA file of sequences.
 
 	Ignores (removes) ambiguous characters before computing
-	the model.
+	the model.  Combines both strands of DNA.
 
 	Reads standard input.
 	Writes standard output.
