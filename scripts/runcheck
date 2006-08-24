@@ -171,7 +171,7 @@ func_diff () {
 func_set () {
     dset="crp0"
     models="oops zoops tcm"
-    params="-dna -revcomp -nostatus -nmotifs 2"
+    params="-dna -revcomp -nostatus -nmotifs 2 -minw 8"
     dir=$top/tests
     dirout=$top/tests/results
     if [ ! -d $dirout ]; then

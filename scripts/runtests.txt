@@ -95,7 +95,7 @@ func_set_params () {
     adh)
         params="-protein" ;;
     esac
-    params="$params -nostatus -nmotifs 2"
+    params="$params -nostatus -nmotifs 2 -minw 8"
 }
 
 # runs make_logodds on input file and outputs
