@@ -150,7 +150,7 @@ AC_PREREQ(2.53)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(meme, 3.5.3)
+AM_INIT_AUTOMAKE(meme, 3.5.4)
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
