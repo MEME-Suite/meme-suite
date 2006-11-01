@@ -68,6 +68,19 @@
 <H2> MEME System Release Notes </H2>
 </center>
 
+<HR>
+<P>
+<B>MEME version ?.?.? -- Month Day, Year </B>
+<UL>
+  <LI><B> New Features and Enhancements </B>
+    <UL>
+      <LI>MAST -hit_list can now handle very long sequences
+	and prints ALL hits regardless of the sequence E-value cutoff.
+	It splits them into "swaths".  The -hit_list switch now
+	overrides the -seqp switch, and hits are NOT sorted
+	by the E-value of the sequence.
+    </UL>
+</UL>
 
 <HR>
 <P>
@@ -82,7 +95,7 @@
 	message.  Type "mast" on the UNIX command line to see the usage message.)
 	An example of the (complete) output of MAST using the -hit_list switch is:
       <pre>
-  # All non-overlapping hits in all sequences with E-values <= 10.
+  # All non-overlapping hits in all sequences with E-values <= inf.
   # sequence_name motif hit_start hit_end hit_p-value
   ara +2 2 16 6.55e-08
   ompa +2 5 19 2.74e-07

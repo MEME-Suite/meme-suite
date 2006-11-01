@@ -259,9 +259,22 @@ static int make_mast_tables(
   double m_thresh,			/* maximum motif p-value to print */
   double w_thresh,	 		/* maximum motif p-value-- weak hits */
   BOOLEAN use_seq_p,			/* use sequence not position p-values */
-  BOOLEAN hit_list,                     /* create hit list instead of diagram */
   LO *los[],				/* array of pointers to lo matrices */
   int nmotifs 				/* number motifs read */ 
+);
+
+void print_hit_list(
+  FILE *fdata,				// input stream
+  LO *los[],                            /* array of pointers to lo matrices */
+  int nmotifs,                          /* number motifs read */
+  BOOLEAN dna,                          /* database is DNA */
+  STYPE stype,                          /* handling of different strands */
+  BOOLEAN xlate_dna,                    /* database is DNA and motifs protein */
+  BOOLEAN best_motifs,                  /* show only best motifs in diagrams */
+  double **pv,                          /* p-value tables for each motif */
+  double m_thresh,                      /* maximum motif p-value to print */
+  double w_thresh,                      /* max. motif p-value for weak hits */
+  BOOLEAN status			// print sequence numbers to STDERR
 );
 
 static void print_annotation(
@@ -431,7 +444,7 @@ extern int main (int argc, char *argv[])
       \tbrief output--do not print documentation, doc = FALSE);
     FLAG_OPTN(1, b, \t\tprint only sections I and II, print_seq = FALSE);
     FLAG_OPTN(1, nostatus, \tdo not print progress report, status = FALSE);
-    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits; implies -text, hit_list = TRUE);
+    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits implies -text\n\t\t\toverrides -seqp, hit_list = TRUE);
     /* DEBUG OPTIONS */
     FLAG_OPTN(EXP, deb, \t\tprint p-values and exit; implies -text, debug = TRUE);
     DATA_OPTN(EXP, k, <k>, 
@@ -530,6 +543,14 @@ extern int main (int argc, char *argv[])
   }
   if (error) exit(1);			/* error with motifs */
 
+  // Create and print a hit list and exit if requested.
+  if (hit_list) {
+    print_hit_list(fdata, los, nmotifs, dna, stype, xlate_dna, best_motifs, pv,
+      m_thresh, w_thresh, status);
+    printf("# %s\n", arguments);
+    return 0;				// all done!
+  }
+
   /* 
      get the scores and p-values for all sequences in the database and
      sort them by p-value in ascending order 
@@ -538,6 +559,7 @@ extern int main (int argc, char *argv[])
     RANGE, pv, sonly, lump, use_seq_comp, e_max,
     kmotifs, motif, status, min_seqs, &nseqs, &residues, &n_hits
   );
+
 
   /* print p-values and exit if debug on */
   if (debug) {
@@ -563,35 +585,28 @@ extern int main (int argc, char *argv[])
   }
 
   /* create the three output tables in temporary files */
-  if (!hit_list) {			/* files if -hit_list; prints directly */
-    hit_file = tmpfile();
-    diag_file = tmpfile();
-    note_file = print_seq ? tmpfile() : NULL;
-  }
+  hit_file = tmpfile();
+  diag_file = tmpfile();
+  note_file = print_seq ? tmpfile() : NULL;
+
   if (fsave) fdata = fsave;			/* saved sequences */
   n_hits = make_mast_tables(dna, stype, xlate_dna, use_seq_comp, best_motifs, 
     kmotifs, motif, motif_file, fdata, nseqs, seqs, n_hits, hit_file, 
     diag_file, note_file, rank, smax, e_max, m_thresh, w_thresh, use_seq_p, 
-    hit_list, los, nmotifs
+    los, nmotifs
   );
 
   /* print the results */
-  if (!hit_list) {
-    print_mast_results(
-      read_stdin, alphabet, back, bfile, dna, stype, xlate_dna, use_seq_comp,
-      hit_file, diag_file, note_file, doc, 
-      rank, e_max, m_thresh, w_thresh, use_seq_p,
-      n_hits, los, bad_list, nbad, rem_corr, mfname, nmotifs, database, dfname,
-      nseqs, residues
-    );
-  }
+  print_mast_results(
+    read_stdin, alphabet, back, bfile, dna, stype, xlate_dna, use_seq_comp,
+    hit_file, diag_file, note_file, doc, 
+    rank, e_max, m_thresh, w_thresh, use_seq_p,
+    n_hits, los, bad_list, nbad, rem_corr, mfname, nmotifs, database, dfname,
+    nseqs, residues
+  );
 
   /* print the command line to the script which was saved in argv[1] */
-  if (hit_list) {
-    printf("# %s\n", arguments);
-  } else {
-    printf("%s\n", arguments);
-  }
+  printf("%s\n", arguments);
 
 
   /* finish status report */
@@ -1182,7 +1197,6 @@ static int make_mast_tables(
   double m_thresh,			/* maximum motif p-value to print */
   double w_thresh,	 		/* maximum motif p-value-- weak hits */
   BOOLEAN use_seq_p,			/* use sequence not position p-values */
-  BOOLEAN hit_list,                     /* create hit list instead of diagram */
   LO *los[],				/* array of pointers to lo matrices */
   int nmotifs 				/* number motifs read */ 
 )
@@ -1194,11 +1208,6 @@ static int make_mast_tables(
   char *sequence;			/* sequence of sample */
   char *id;				/* identifier text for sample */
   int pseqs = 0;			/* number of sequences printed */
-
-  if (hit_list) {
-    printf("# All non-overlapping hits in all sequences with E-values <= %g.\n", e_max);
-    printf("# sequence_name motif hit_start hit_end hit_p-value\n");
-  }
 
   for (seqno=0; seqno < n_hits; seqno++) {
     SORT_SEQ *seq = seqs + seqno;		/* next seq */
@@ -1233,7 +1242,7 @@ static int make_mast_tables(
       score, tile and diagram the sequence with each of the motifs
     */
     tiling = score_tile_diagram(sequence, length, los, nmotifs, dna, stype, 
-      xlate_dna, best_motifs, FALSE, pv, m_thresh, w_thresh, use_seq_p, hit_list, name);
+      xlate_dna, best_motifs, FALSE, pv, m_thresh, w_thresh, use_seq_p, FALSE, name);
 
     /* 
       Print the hit in the hits section. 
@@ -1258,14 +1267,6 @@ static int make_mast_tables(
       char *st = stype!=Separate ? "" : (strand==-1 ? " -" : " +"); 
       sprintf(hdr, "%-*.*s%s %8.2g  ", MMSN, MMSN, name, st, evalue);
       print_diagram(tiling.diagram, hdr, diag_file);
-    }
-
-    /* 
-      Print the hit list straight to standard output.
-    */
-    if (hit_list) {			/* print hits straight to stdout */
-      if (tiling.diagram) printf("%s", tiling.diagram);
-      //print_diagram(tiling.diagram, "", stdout);
     }
 
     /* 
@@ -2012,3 +2013,45 @@ static int get_bad_motifs(
   return nbad;
 } /* get_bad_motifs */
 
+/************************************************************************/
+/*
+	print_hit_list
+
+	Create and print a list of non-overlapping hits.
+*/
+/************************************************************************/
+void print_hit_list(
+  FILE *fdata,				// input stream
+  LO *los[],                            /* array of pointers to lo matrices */
+  int nmotifs,                          /* number motifs read */
+  BOOLEAN dna,                          /* database is DNA */
+  STYPE stype,                          /* handling of different strands */
+  BOOLEAN xlate_dna,                    /* database is DNA and motifs protein */
+  BOOLEAN best_motifs,                  /* show only best motifs in diagrams */
+  double **pv,                          /* p-value tables for each motif */
+  double m_thresh,                      /* maximum motif p-value to print */
+  double w_thresh,                      /* max. motif p-value for weak hits */
+  BOOLEAN status 			// print sequence numbers to STDERR
+) 
+{
+  long length;			/* length of sample */
+  char *sample_name;			/* name of sample */
+  char *sequence;			/* sequence of sample */
+  char *id;				/* identifier text for sample */
+  TILING tiling;			/* tiling and diagram of sequence */
+  int nseqs = 0;
+
+  printf("# All non-overlapping hits in all sequences.\n");
+  printf("# sequence_name motif hit_start hit_end hit_p-value\n");
+
+  while (read_sequence(fdata, &sample_name, &id, &sequence, &length)) {
+    nseqs++;
+    if (status && nseqs % 100 == 0) fprintf(stderr, "\rsequences: %6d ", nseqs);
+    tiling = score_tile_diagram(sequence, length, los, nmotifs, dna, stype,
+      xlate_dna, best_motifs, FALSE, pv, m_thresh, w_thresh, FALSE, TRUE, sample_name);
+    myfree(sample_name);
+    myfree(sequence);
+    myfree(id);
+  } // read_sequence
+  if (status) fprintf(stderr, "\n");
+} // print_hit_list

@@ -1554,7 +1554,7 @@ static void print_site_diagrams(
 
     /* create the block diagram */
     tiling.diagram = create_diagram(dna, stype, xlate_dna, best_motifs, FALSE,
-      m_thresh, nmotifs, los, lseq, FALSE, NULL, tiling);
+      m_thresh, nmotifs, los, lseq, FALSE, NULL, 0, 0, tiling);
 
     /* print the diagram */
     sprintf(hdr, "%-*.*s %16.2g  ", MSN, MSN, name, minpv);

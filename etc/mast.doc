@@ -25,6 +25,7 @@
 	[-b]		print only sections I and II
 	[-nostatus]	do not print progress report
 	[-hit_list]	print machine-readable list of all hits only; implies -text
+			overrides -seqp
 
  
  MAST: Motif Alignment and Search Tool
@@ -241,16 +242,16 @@
  and the MAST command line is printed as a comment line after the list.
  An example of the output using the -hit_list switch to MAST is:
 
-  # All non-overlapping hits in all sequences with E-values <= 10.
+  # All non-overlapping hits in all sequences.
   # sequence_name motif hit_start hit_end hit_p-value
-  ara +2 2 16 6.55e-08
-  ompa +2 5 19 2.74e-07
   ce1cg -2 8 22 2.12e-06
+  ara +2 2 16 6.55e-08
   bglr1 +2 1 15 1.48e-05
   cya -2 19 33 6.91e-05
+  gale +2 5 19 8.37e-05
   ilv -2 6 20 7.61e-05
   malk +2 37 51 8.37e-05
-  gale +2 5 19 8.37e-05
+  ompa +2 5 19 2.74e-07
   # mast tests/meme.crp0.oops tests/crp0.s -stdout -hit_list -m 2
 
 

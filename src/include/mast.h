@@ -119,6 +119,8 @@ extern char *create_diagram(
   long length,				/* length of sample */
   BOOLEAN hit_list,			/* create hit list instead of diagram */
   char *name,                           /* name of sequence; only used if hit_list=TRUE */
+  int skip,                             // skip first "skip" positions in sequence
+  int offset,                           // offset of start of sequence
   TILING tiling				/* tiling of sequence */
 );
 

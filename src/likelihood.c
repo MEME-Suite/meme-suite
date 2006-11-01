@@ -72,7 +72,9 @@ extern double get_log_sig(
   log_pv = log_qfast(w, -score);	/* p-value of product of p-values */
 
   if (N) {				/* use E-value of alignment */
-    log_sig = log_pv + get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
+    double log_n = get_log_nalign(mtype, w, N, invcomp && !pal, dataset);
+    log_sig = log_pv + log_n;
+    // printf("n = %g  pv = %g\n", exp(log_n), exp(log_pv));
   } else { 				/* use p-value of alignment */
     log_sig = log_pv;
   }
