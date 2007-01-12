@@ -1,0 +1,483 @@
+/****************************************************************************
+ * FILE: alignment.c
+ * AUTHOR: William Stafford Noble, Charles E. Grant
+ * CREATE DATE: 10/28/2004
+ * PROJECT: EVOMCAST
+ * DESCRIPTION: Multiple alignment of biological sequences.
+ * COPYRIGHT: 1998-2004, UCSD, UCSC, Columbia, UW
+ ****************************************************************************/
+#include <assert.h>
+#include <string.h>
+#include "alignment.h"
+#include "alphabet.h"
+#include "utils.h"
+
+#define MAX_ALIGNMENT_NAME 40     // Longest alignment ID.
+#define MAX_ALIGNMENT_COMMENT 128 // Longest comment.
+
+extern char alphabet[];
+
+// Instantiate the ALIGNMENT_T type.
+struct alignment {
+  char  name[MAX_ALIGNMENT_NAME + 1];     // Alignment program name.
+  char  desc[MAX_ALIGNMENT_COMMENT + 1];  // Alignment description.
+  int   length;                 // Length of the Alignment
+  int   num_sequences;          // Number of sequences in the alignment
+  SEQ_T** sequences;             // The aligned sequences.
+  char* consensus_string;       // The string representing the alignment
+  // N.B. At some point, we'll need to assign an alignment ID.
+};
+
+/****************************************************************************
+ * Allocate one alignment object. Name and description may be NULL.
+ * 
+ * Returns a pointer to the newly created alignment.
+ ****************************************************************************/
+ALIGNMENT_T* allocate_alignment(
+   char* name,
+   char* description,
+   int num_sequences,
+   SEQ_T** sequences,
+   char* consensus_string
+)
+{
+  ALIGNMENT_T* new_alignment;
+  int i;
+  int seq_length = 0;
+
+  assert(num_sequences > 0);
+  assert(sequences != NULL);
+  assert(consensus_string != NULL);
+
+  // Allocate the alignment object.
+  new_alignment = (ALIGNMENT_T*)mymalloc(sizeof(ALIGNMENT_T));
+  if (new_alignment == NULL) {
+    die("Error allocating alignment\n");
+  }
+
+  // Store the name, truncating if necessary.
+  if (name != NULL) {
+    
+    strncpy(new_alignment->name, name, MAX_ALIGNMENT_NAME);
+    new_alignment->name[MAX_ALIGNMENT_NAME] = '\0';
+    if (strlen(new_alignment->name) != strlen(name)) {
+      fprintf(stderr, "Warning: truncating alignment program name %s to %s.\n",
+	      name, new_alignment->name);
+    }
+  }
+
+  // Store the description, truncating if necessary.
+  if (description != NULL) {
+    strncpy(new_alignment->desc, description, MAX_ALIGNMENT_COMMENT);
+    new_alignment->desc[MAX_ALIGNMENT_COMMENT] = '\0';
+  }
+
+  // Store the sequences.
+  new_alignment->sequences = (SEQ_T**) mymalloc(num_sequences * sizeof(SEQ_T*));
+  if (new_alignment->sequences == NULL) {
+    die("Error allocating sequences\n");
+  }
+  new_alignment->num_sequences = num_sequences;
+  for (i = 0; i < num_sequences; i++) {
+    seq_length = strlen(get_raw_sequence(sequences[i]));
+    new_alignment->sequences[i] = 
+      allocate_seq(get_seq_name(sequences[i]),
+        get_seq_description(sequences[i]),
+        get_seq_offset(sequences[i]), 
+        get_raw_sequence(sequences[i])
+      );
+  }
+
+  // Fill in the remaining fields.
+  new_alignment->length = seq_length;
+  copy_string(&(new_alignment->consensus_string), consensus_string);
+
+  return(new_alignment);
+}
+
+/****************************************************************************
+ * Get and set various fields.
+ ****************************************************************************/
+char* get_alignment_name(ALIGNMENT_T* alignment) {
+  assert(alignment != NULL);
+  return(alignment->name);
+}
+
+void set_alignment_name(char* name, ALIGNMENT_T* alignment) {
+  assert(name != NULL);
+  assert(alignment != NULL);
+  alignment->name[0] = 0;
+  strncat(alignment->name, name, MAX_ALIGNMENT_NAME); 
+}
+
+char* get_alignment_description(ALIGNMENT_T* alignment) {
+  assert(alignment != NULL);
+  return(alignment->desc);
+}
+
+char* get_consensus_string(ALIGNMENT_T* alignment) {
+  assert(alignment != NULL);
+  return(alignment->consensus_string);
+}
+
+SEQ_T* get_consensus_sequence(double threshold, ALIGNMENT_T* alignment) {
+  char* seq_string = NULL;
+  unsigned char c = 0;
+  unsigned char most_freq_char = 0;
+  #define NUM_CHARS 127
+  char char_counts[NUM_CHARS];
+  int i = 0;
+  int j = 0;
+  double max_char_freq = 0.0;
+  SEQ_T* consensus;
+  assert(alignment != NULL);
+  
+  seq_string = mymalloc(alignment->length * sizeof(char) + 1);
+  if (seq_string == NULL) {
+    die("Error allocating consensus sequence string\n");
+  }
+  // For each column in the alignment
+  for (i = 0; i < alignment->length; i++) {
+    most_freq_char = 0;
+    memset(char_counts, 0, NUM_CHARS * sizeof(char));
+    // Count character occurances
+    for (j = 0; j < alignment->num_sequences; j++) {
+      c = get_seq_char(i, alignment->sequences[j]);
+      char_counts[c]++;
+    }
+    // Find the index of the character that occures the most frequently
+    for (c = 0; c < NUM_CHARS; c++) {
+      most_freq_char = char_counts[most_freq_char] >= char_counts[c] ? 
+        most_freq_char : c;
+    }
+    // If the most frequent character exceeds the threshold
+    // it will be the consensus characters
+    max_char_freq = (double) char_counts[most_freq_char] / 
+      (double) alignment->num_sequences;
+    if (max_char_freq >= threshold) {
+      seq_string[i] = most_freq_char;
+    } else {
+      // Otherwise the consensus is the gap character
+      seq_string[i] = '-';
+    }
+  }
+  seq_string[i] = '\0';
+  consensus = allocate_seq("Consensus", "", 0, seq_string);
+  if (seq_string != NULL) myfree(seq_string);
+  return(consensus);
+}
+
+int get_alignment_length(ALIGNMENT_T* alignment) {
+  assert(alignment != NULL);
+  return(alignment->length);
+}
+
+int get_num_aligned_sequences(ALIGNMENT_T* alignment) {
+  assert(alignment != NULL);
+  return(alignment->num_sequences);
+}
+
+SEQ_T** get_alignment_sequences(ALIGNMENT_T* alignment) {
+  assert(alignment != NULL);
+  assert(alignment->sequences != NULL);
+  return(alignment->sequences);
+}
+
+SEQ_T* get_alignment_sequence(int index, ALIGNMENT_T* alignment) {
+  assert(alignment != NULL);
+  assert(alignment->sequences != NULL);
+  assert(index >= 0);
+  assert(index < alignment->num_sequences);
+  return(alignment->sequences[index]);
+}
+
+SEQ_T* get_alignment_sequence_by_name(char* name, ALIGNMENT_T* alignment) {
+  int i = 0;
+  SEQ_T* sequence = NULL;
+
+  assert(alignment != NULL);
+  assert(alignment->sequences != NULL);
+  assert(name != NULL);
+
+  for (i = 0; i < alignment->num_sequences; i++) {
+    if (strcmp(name, get_seq_name(alignment->sequences[i])) == 0) {
+      sequence = alignment->sequences[i];
+      break;
+    }
+  }
+
+  return sequence;
+}
+
+int get_num_identical_sites(ALIGNMENT_T* alignment) {
+  char *c = NULL;
+  int length = 0;
+  int num_identical_sites = 0;
+
+  assert(alignment != NULL);
+  assert(alignment->consensus_string != NULL);
+
+  c = alignment->consensus_string;
+  while (*c != '\0') {
+    length++;
+    if (*c == '*') {
+      num_identical_sites++;
+    }
+    c++;
+  }
+  assert(length == alignment->length);
+  return(num_identical_sites);
+}
+
+int get_num_conserved_sites(ALIGNMENT_T* alignment) {
+  char *c = NULL;
+  int length = 0;
+  int num_conserved_sites = 0;
+  
+  assert(alignment != NULL);
+
+  c = alignment->consensus_string;
+  while (*c != '\0') {
+    length++;
+    if (*c == ':') {
+      num_conserved_sites++;
+    }
+    c++;
+  }
+  assert(length == alignment->length);
+  return(num_conserved_sites);
+}
+
+int get_num_semiconserved_sites(ALIGNMENT_T* alignment) {
+  char *c = NULL;
+  int length = 0;
+  int num_semiconserved_sites = 0;
+
+  assert(alignment != NULL);
+
+  c = alignment->consensus_string;
+  while (*c != '\0') {
+    length++;
+    if (*c == '.') {
+      num_semiconserved_sites++;
+    }
+    c++;
+  }
+  assert(length == alignment->length);
+  return(num_semiconserved_sites);
+}
+
+int get_num_nonconserved_sites(ALIGNMENT_T* alignment) {
+  char *c = NULL;
+  int length = 0;
+  int num_nonconserved_sites = 0;
+  
+  assert(alignment != NULL);
+
+  c = alignment->consensus_string;
+  while (*c != '\0') {
+    length++;
+    if (*c == '.') {
+      num_nonconserved_sites++;
+    }
+    c++;
+  }
+  assert(length == alignment->length);
+  return(num_nonconserved_sites);
+}
+
+int count_residues(char* seq) {
+
+  int count = 0;
+
+  while(*seq != '\0') {
+    if (*seq != '-' && *seq != '.') count++;
+    seq++;
+  }
+
+  return count;
+}
+
+/****************************************************************************
+ * Fill in a null terminated string with the bases in one column of the 
+ * alignment. The user must allocate the memory for the string, which should
+ * be large enough to store one characters from each sequence in the alignment
+ * plus the trailing null character. This is done for reasons of efficiency,
+ * since in most cases the user will be making for this call iterively over
+ * the length of the alignment.
+ ****************************************************************************/
+void get_alignment_col(int col, char* alignment_col, ALIGNMENT_T* alignment) {
+
+  int i;
+
+  for (i = 0; i < alignment->num_sequences; i++, alignment_col++) {
+    *alignment_col = get_seq_char(col, alignment->sequences[i]);
+  }
+  *alignment_col = '\0';
+}
+
+/****************************************************************************
+ *  Return an array containing the frequencies in the alignment for each 
+ *  character of the alphabet. Gaps and ambiguity characters other then
+ *  ANY_BASE are not counted. The freq. of ANY_BASE characters is stored
+ *  in the last element of the array.
+ ****************************************************************************/
+ARRAY_T* get_alignment_freqs(ALIGNMENT_T* alignment) {
+  char c = 0;
+  int alph_index = 0;
+  int alph_size = 0;
+  int i = 0;
+  int s = 0;
+  int total_bases = 0;
+  int* num_bases = NULL;
+  ARRAY_T* freqs = NULL;
+  
+  // Initialize counts for each character in the alphabet
+  alph_size = get_alph_size(ALPH_SIZE);
+  num_bases = mymalloc(alph_size * sizeof(int));
+  for (i = 0; i < alph_size; i++) {
+    num_bases[i] = 0;
+  }
+
+  for (s = 0; s < alignment->num_sequences; s++) {
+    for (i = 0; i < alignment->length; i++) {
+      c = get_seq_char(i, alignment->sequences[s]);
+      if (c != '-' && c != '.') {
+        alph_index = alphabet_index(c, alphabet);
+        // c might be an ambiguity code. We don't count ambiguity codes.
+        if (alph_index < alph_size) {
+          num_bases[alph_index]++;
+          total_bases++;
+        } 
+      }
+    }
+  }
+
+  freqs = allocate_array(alph_size);
+  for (i = 0; i < alph_size; i++) {
+    set_array_item(i, (double) num_bases[i] / (double) total_bases, freqs);
+  }
+
+  // Clean up the count of characters
+  myfree(num_bases);
+
+  return freqs;
+}
+
+/****************************************************************************
+ *  Does a column of an alignment contain gaps?
+ ****************************************************************************/
+BOOLEAN_T alignment_site_has_gaps(int index, ALIGNMENT_T* alignment) {
+  char c = 0;
+  int i = 0;
+  BOOLEAN_T result = FALSE;
+
+  // For the given site index check
+  // if any of the sequences contains a gap character
+  for (i = 0; i < alignment->num_sequences; i++) {
+    c = get_seq_char(index, alignment->sequences[i]);
+    if (c == '-' || c == '.') {
+      result = TRUE;
+      break;
+    }
+  }
+  return result;
+}
+
+/****************************************************************************
+ *  Does a column of an alignment contain any ambiguity codes?
+ ****************************************************************************/
+BOOLEAN_T alignment_site_ambiguous(int index, ALIGNMENT_T* alignment) {
+  char c = 0;
+  int i = 0;
+  BOOLEAN_T result = FALSE;
+
+  // For the given site index check
+  // if any of the sequences contains a gap character
+  for (i = 0; i < alignment->num_sequences; i++) {
+    c = get_seq_char(index, alignment->sequences[i]);
+    if (alphabet_index(c, alphabet) > (get_alph_size(ALPH_SIZE) - 1)) {
+      result = TRUE;
+      break;
+    }
+  }
+  return result;
+}
+
+/****************************************************************************
+ * Create a lookup table for converting an index into an alignment to an index
+ * into a gapless version of one of the sequences in the alignment.
+ ****************************************************************************/
+int* make_alignment_to_seq_table(int ref_seq_index, ALIGNMENT_T* an_alignment) {
+
+  char* raw_seq = NULL;
+  int align_length = 0;
+  int align_index = 0;
+  int seq_index = 0;
+  int *table = NULL;
+  SEQ_T* seq = NULL;
+
+  align_length = get_alignment_length(an_alignment);
+  seq = get_alignment_sequence(ref_seq_index, an_alignment);
+  raw_seq = get_raw_sequence(seq);
+
+  // Table is indexed by position in the alignment
+  // Table values are the corresponding position in the
+  // reference sequence not including gaps.
+  table = (int *) mymalloc((align_length) * sizeof(int));
+  seq_index = 0;
+  for (align_index = 0; align_index < align_length; align_index++) {
+    if (raw_seq[align_index] != '-' && raw_seq[align_index] != '.') {
+      seq_index++;
+    }
+    table[align_index] = seq_index;
+  }
+
+  return table;
+
+}
+
+/****************************************************************************
+ * Get a list of the names of the species in the alignment.
+ ****************************************************************************/
+STRING_LIST_T* get_species_names(ALIGNMENT_T* an_alignment) {
+  STRING_LIST_T* return_value;
+  int i_seq;
+  int num_seqs;
+
+  // Allocate a new string list.
+  return_value = new_string_list();
+
+  // Extract all the sequence names and add them to the list.
+  num_seqs = get_num_aligned_sequences(an_alignment);
+  for (i_seq = 0; i_seq < num_seqs; i_seq++) {
+    add_string(get_seq_name(get_alignment_sequence(i_seq, an_alignment)),
+	       return_value);
+  }
+
+  return(return_value);
+}
+
+/****************************************************************************
+ * Free one alignment object.
+ ****************************************************************************/
+void free_alignment(ALIGNMENT_T* alignment) {
+
+  if (alignment == NULL) {
+    return;
+  }
+  else {
+    if (alignment->consensus_string != NULL) {
+      myfree(alignment->consensus_string);
+    }
+    if (alignment->sequences != NULL) {
+      int i; 
+      for(i = 0; i < alignment->num_sequences; i++) {
+        assert(alignment->sequences[i] != NULL);
+        free_seq(alignment->sequences[i]);
+      }
+      myfree(alignment->sequences);
+    }
+    myfree(alignment);
+  }
+}
