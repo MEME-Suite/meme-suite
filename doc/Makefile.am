@@ -1,0 +1,54 @@
+#####################################################################
+## FILE: Makefile.am
+# AUTHOR: William Stafford Noble, Charles E. Grant
+# CREATE DATE: 2003
+# PROJECT: Meta-MEME
+# COPYRIGHT: 2003, UW
+#####################################################################
+
+## Automake uses this file to generate a Makefile
+
+#####################################################################
+#  This is the Makefile for the documentation directory.
+#####################################################################
+METAMEME_HTML = alphabets.html \
+  bfile-format.html \
+  clustalw2fasta.html \
+  clustalw-format.html \
+  copyright.html \
+  draw-mhmm.html \
+  fasta-format.html \
+  index.html \
+  install.html \
+  lipo.fasta \
+  lipo.linear.all.mhmms \
+  lipo.linear.mhmm \
+  lipo.meme.html \
+  lipo.meme.stripped.txt \
+  mcast.html \
+  meme-format.html \
+  metameme.css \
+  meta-meme.gif \
+  mhmme.html \
+  mhmm.html \
+  mhmm-output.html \
+  mhmmscan.html \
+  mhmms.html \
+  motif-order.html \
+  release-notes.html \
+  sdsc.gif \
+  standards.html \
+  transfac-format.html 
+
+if METAMEME
+if WEBSITE
+# Define the installation directory for the documentation
+htmldir = $(METAMEME_WEBDIR)/doc
+else
+htmldir = $(prefix)/doc
+endif
+# The following files should be included in the distribution
+dist_html_DATA = $(METAMEME_HTML)
+endif
+
+EXTRA_DIST = $(METAMEME_HTML)
