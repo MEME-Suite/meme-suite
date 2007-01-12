@@ -1,0 +1,132 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+<meta name="generator" content=
+"HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
+<title>The MCAST Web Server - Architecture and Setup</title>
+</head>
+<body bgcolor="#FFFFFF">
+<blockquote><img alt="" src="../images/mcast-logo.png"><br>
+<h2>Architecture and Setup</h2>
+<p>This document describes the MCAST web server, and provides
+instructions for setting up your own web server.</p>
+<h3>Web server architecture</h3>
+<center><img alt="Flowchart of MCAST Server" src=
+"../images/flowchart.gif"></center>
+<p>The figure above illustrates the flow design of the MCAST
+server. Grey boxes indicate web pages that the user sees.</p>
+<p>The site is run via the following three CGI scripts:</p>
+<ul>
+<li><code>nph-SVMsubmit.cgi</code>: This is the main script that
+prints the user interface form, reads the input, starts the job,
+and analyzes the results.</li>
+<li><code>nph-endpointtest.cgi</code>: This script runs
+periodically, in response to a client pull, and checks the status
+of the user's job. If the job is finished, it displays the results.
+Otherwise, it runs <code>nph-placeholder.cgi</code>.</li>
+<li><code>nph-placeholder.cgi</code>: This script displays a web
+page showing the status of the job, either running or an
+error.</li>
+</ul>
+These scripts are stored in the <code>cgi-bin</code> directory.<br>
+<p>The three primary CGI scripts use a shared code library, stored
+in <code>cgi-bin/SERVER</code>. In the source, a code library named
+<code>Foo</code> would be accessed by doing <code>use
+SERVER::Foo</code>. The libraries are as follows:</p>
+<ul>
+<li><code>CGIutil.pm</code>: A library of existing code that deals
+with common situations in CGI. The code here is generic, and much
+of it is <em>not</em> used by the MCAST server. It
+<ul>
+<li>validates forms for legal input (used here),</li>
+<li>managed file uploads (not used here), and</li>
+<li>handles errors. The <code>CGIutil.pm</code> error handler is
+only used under restricted conditions, and is usually replaced by a
+custom error handler.</li>
+</ul>
+</li>
+<li><code>Globals.pm</code>: Defines all paths and constants for
+the code, and error handler, parsing of log files, and some HTML
+tidbits that appear commonly on pages.</li>
+<li><code>Queue.pm</code>: Common functions for implementing a job
+queue. These include
+<ul>
+<li>creating and reading queue signal files,</li>
+<li>entering a job in the queue,</li>
+<li>removing a job from the queue,</li>
+<li>checking whether a job is done, and</li>
+<li>running the command lines that are waiting.</li>
+</ul>
+</li>
+<li><code>Process.pm</code>: Common functions for managing IPC,
+forking, etc. These functions include
+<ul>
+<li>creating and reading the signal files,</li>
+<li>checking and setting up the environment for forking,</li>
+<li>checking whether a job is done, and</li>
+<li>canceling a job.</li>
+</ul>
+</li>
+<li><code>UID.pm</code>: Common functions for managing user ids,
+temporary directories, etc., including
+<ul>
+<li>choosing a user id,</li>
+<li>validating a user id, and</li>
+<li>creating a directory for a user's stuff.</li>
+</ul>
+</li>
+<li><code>Log.pm</code>: Common functions to manage logs, including
+<ul>
+<li>creating a log file for a job,</li>
+<li>writing to the log, and</li>
+<li>notifiying the admin on errors by email. Note that this
+function only works if the mail server allows unauthenticated mail
+from the web server.</li>
+</ul>
+</li>
+</ul>
+<p>Note that the <code>Queue</code> and <code>Process</code>
+libraries work closely together.</p>
+<p>Most of the web server code, as well as the description above,
+were written by <a href=
+"http://microarray.cpmc.columbia.edu/pavlidis">Paul Pavlidis</a>
+for the <a href="http://svm.sdsc.edu">Gist SVM web server</a>.</p>
+<h3>Setting up your own web server</h3>
+<p>Following are the steps you should follow in order to set up
+your own web server. These instructions assume you are working in a
+Unix environment.</p>
+<ol>
+<li>Download and install Meta-MEME from the <a href=
+"http://metameme.sdsc.edu">web site</a>. For more information, read
+the <a href="../doc/install.html">installation
+instructions</a>.</li>
+<li>After compiling Meta-MEME, change into the directory
+<code>web/mcast/bin</code> and type <code>make all</code>. This
+will create soft links from the <code>web/mcast/bin</code>
+directory to the programs that are required by the MCAST server.
+Note that if you run <code>make all</code> on a different machine
+than your web server, you may need to edit the <code>ARCH</code>
+variable in <code>web/mcast/bin/makefile</code>.</li>
+<li>Edit the file <code>web/mcast/cgi-bin/SERVER/Globals.pm</code>
+so that the variables listed at the top of that file are correct
+for your system.</li>
+<li>Configure your web server...</li>
+</ol>
+<hr>
+<blockquote><font size="1">The MCAST software was developed by
+<a href="http://www.maths.uq.edu.au/~tlb">Timothy Bailey</a> at the
+Advanced Computational Modelling Centre at the University of
+Queensland and <a href=
+"http://www.gs.washington.edu/~noble">William Stafford Noble</a> in
+the Department of Genome Sciences and Computer Science at the
+University of Washington. Computational resources are provided by
+the National Biomedical Computation Research at the <a href=
+"http://www.sdsc.edu">San Diego Supercomputer Center</a>. NBCR is
+funded by the National Center for Research Resources (P41
+RR08605-07).</font></blockquote>
+<br>
+<p><a href="http://www.sdsc.edu"><i><img height="28" width="500"
+alt="" src="../images/sdsc.gif" border="0"></i></a></p>
+</blockquote>
+</body>
+</html>
