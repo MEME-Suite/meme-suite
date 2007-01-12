@@ -1,0 +1,39 @@
+<!--
+FILE: standards.html
+AUTHOR: William Stafford Noble
+PROJECT: MHMM
+REVISION: $Revision: 1.1.1.1 $ -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta name="generator" content=
+"HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
+<title>Meta-MEME standards</title>
+<link href="metameme.css" rel="styleSheet" type="text/css">
+</head>
+<body bgcolor="white">
+<blockquote>
+<h1><img height="81" width="444" src="meta-meme.gif"></h1>
+<center>
+<h1>Meta-MEME standards</h1>
+</center>
+<ul>
+<li>Command lines follow the POSIX.2 standard, but always use long
+options preceded by a double hyphen. Required arguments do not have
+flags associated with them and occur at the end of the command
+line:
+<pre>
+   command --flag1 option1 --flag2 required1 required2
+</pre></li>
+<li>Programs are written in C or Perl. C programs reside in the
+<code>src</code> directory and are compiled into an
+architecture-specific subdirectory of <code>bin</code>. Perl
+programs reside in the <code>bin</code> directory.</li>
+<li>All programs provide a brief usage statement on the command
+line when they are typed with no arguments. Detailed documentation
+associated with program <code>foo</code> is given in
+<code>doc/foo.html</code>.</li>
+</ul>
+</blockquote>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta name="generator" content=
+"HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
+<title>Meta-MEME - Sequence file format</title>
+<link href="metameme.css" rel="styleSheet" type="text/css">
+</head>
+<body bgcolor="white">
+<blockquote>
+<h1><img height="81" width="444" src="meta-meme.gif"></h1>
+<center>
+<h1>Sequence file format</h1>
+</center>
+Various Meta-MEME programs require as input a file containing
+protein or DNA sequences. These input files must be in FASTA
+format. The format is very simple. Every entry consists of a
+sequence identifier (ID), an optional comment (COMMENT), and a
+sequence (SEQUENCE). The format looks like this:
+<pre>
+  &gt;ID COMMENT
+  SEQUENCE
+</pre>
+The special character "&gt;" marks the beginning of a new sequence.
+The "&gt;" character is followed immediately by the sequence
+identifier. The rest of that line is occupied by the optional
+comment. Subsequent lines contain the sequence itself.
+<p>Some rules about representing sequences:</p>
+<ul>
+<li>Case doesn't matter. Meta-MEME converts everything to
+uppercase.</li>
+<li>White space (spaces and newlines) within the sequence are
+ignored.</li>
+<li>Characters should be from a valid
+<A href="./alphabets.html">alphabet</A>
+</ul>
+<p>Here is an example of three sequences in FASTA format:</p>
+<pre>
+&gt;ICYA_MANSE 
+GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAKLPLENENQGKCTIAEYKY
+DGKKASVYNSFVSNGVKEYMEGDLEIAPDAKYTKQGKYVMTFKFGQRVVN
+LVPWVLATDYKNYAINYNCDYHPDKKAHSIHAWILSKSKVLEGNTKEVVD
+NVLKTFSHLIDASKFISNDFSEAACQYSTTYSLTGPDRH
+
+&gt;LACB_BOVIN 
+MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDA
+QSAPLRVYVEELKPTPEGDLEILLQKWENGECAQKKIIAEKTKIPAVFKI
+DALNENKVLVLDTDYKKYLLFCMENSAEPEQSLACQCLVRTPEVDDEALE
+KFDKALKALPMHIRLSFNPTQLEEQCHI
+
+&gt;BBP_PIEBR 
+NVYHDGACPEVKPVDNFDWSNYHGKWWEVAKYPNSVEKYGKCGWAEYTPE
+GKSVKVSNYHVIHGKEYFIEGTAYPVGDSKIGKIYHKLTYGGVTKENVFN
+VLSTDNKNYIIGYYCKYDEDKKGHQDFVWVLSRSKVLTGEAKTAVENYLI
+GSPVVDSQKLVYSDFSEAACKVN
+</pre>
+<hr>
+<p>Author: <a href="http://www.gs.washington.edu/~noble">William
+Stafford Noble</a>.</p>
+<p><a href="/doc/index.html">Meta-MEME program documentation</a></p>
+<p><a href="http://metameme.sdsc.edu">Meta-MEME home</a></p>
+</blockquote>
+</body>
+</html>

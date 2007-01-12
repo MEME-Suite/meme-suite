@@ -1,0 +1,73 @@
+<html>
+<head>
+<title>Meta-MEME - Background model format</title>
+<link href="metameme.css" rel="styleSheet" type="text/css">
+</head>
+
+<body bgcolor="white">
+<blockquote>
+<h1><img height="81" width="444" src="meta-meme.gif"></h1>
+
+<CENTER><H1>Background model format</H1></CENTER>
+
+<P>
+The format for n-order Markov background models is as follows.
+<P>
+The file must contain one line for each combination of
+1, 2, ..., n-1 letters in the alphabet.  The DNA alphabet is <B>ACGT</B> 
+and protein the protein alphabet is <B>ACDEFGHIKLMNPQRSTVWY</B>.
+<P>
+Each line must contain the letter combination followed by the 
+letter combination's frequency (probability).  
+All other lines in the file are ignored, including 
+comment lines starting with '#'.  
+
+<P>
+For example, a 0-order Markov model &lt;file&gt; might contain:
+<P>
+<UL>
+<PRE>
+# tuple   frequency_non_coding
+a       0.324
+c       0.176
+g       0.176
+t       0.324
+</PRE>
+</UL>
+
+A 1-order Markov model &lt;file&gt; might contain:
+<P>
+<UL>
+<PRE>
+# tuple   frequency_non_coding
+a       0.324
+c       0.176
+g       0.176
+t       0.324
+# tuple   frequency_non_coding
+aa      0.119
+ac      0.052
+ag      0.056
+at      0.097
+ca      0.058
+cc      0.033
+cg      0.028
+ct      0.056
+ga      0.056
+gc      0.035
+gg      0.033
+gt      0.052
+ta      0.091
+tc      0.056
+tg      0.058
+tt      0.119
+</PRE>
+</UL>
+
+<B>NOTE:</B>
+You can create a background model file from any 
+<A HREF="fasta-format.html">FASTA sequence file</A> using the 
+<CODE>fasta-get-markov</CODE> command.
+
+</BODY>
+</HTML>
