@@ -444,7 +444,7 @@ extern int main (int argc, char *argv[])
       \tbrief output--do not print documentation, doc = FALSE);
     FLAG_OPTN(1, b, \t\tprint only sections I and II, print_seq = FALSE);
     FLAG_OPTN(1, nostatus, \tdo not print progress report, status = FALSE);
-    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits implies -text\n\t\t\toverrides -seqp, hit_list = TRUE);
+    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits; implies -text, hit_list = TRUE);
     /* DEBUG OPTIONS */
     FLAG_OPTN(EXP, deb, \t\tprint p-values and exit; implies -text, debug = TRUE);
     DATA_OPTN(EXP, k, <k>, 

@@ -28,23 +28,50 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-SEDSPEC = \
-        -e 's%@sendmail@%$(SENDMAIL)%' \
-        -e 's%@mail@%$(MAIL)%'\
-	-e 's%@WHICHPERL@%$(PERL)%'  \
-	-e 's%@PERLLIBDIR@%$(libdir)/perl%' 
+memecgidir = $(WEBDIR)/cgi-bin
+metamemecgidir = $(METAMEME_WEBDIR)/cgi-bin
+
+SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
+          -e 's%@mail@%$(MAIL)%'\
+	        -e 's%@WHICHPERL@%$(PERL)%'  \
+	        -e 's%@PERLLIBDIR@%$(libdir)/perl%' 
 
 
 SUFFIXES= .pl .cgi
 .pl.cgi:
 	$(SED) $(SEDSPEC) $< > $@
 
-CGI = job-status.cgi mast.cgi meme.cgi process_request.cgi
+MEME_FILES = job-status.pl \
+             mast.pl \
+             meme.pl \
+             process_request.pl
 
-if WEBSITE
-cgidir = $(WEBDIR)/cgi-bin
-cgi_SCRIPTS = $(CGI)
+METAMEME_FILES = metameme.pl \
+                 nph-endpointtest.pl \
+                 nph-mcast-submit.pl \
+                 nph-placeholder.pl \
+                 mhmm_process_request.pl \
+                 submit-verify.pl
+
+if MEME
+MEME_CGI = job-status.cgi mast.cgi meme.cgi process_request.cgi
 endif
 
-CLEANFILES = $(CGI)
-EXTRA_DIST = job-status.pl mast.pl meme.pl process_request.pl
+if METAMEME
+METAMEME_CGI = metameme.cgi \
+  nph-endpointtest.cgi \
+  nph-mcast-submit.cgi \
+  nph-placeholder.cgi  \
+  mhmm_process_request.cgi  \
+  submit-verify.cgi
+endif
+
+if WEBSITE
+memecgi_SCRIPTS = $(MEME_CGI)
+metamemecgi_SCRIPTS = $(METAMEME_CGI)
+endif
+
+CLEANFILES = $(MEME_CGI) $(METAMEME_CGI)
+
+# These files should be included in the distribution.
+EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES)

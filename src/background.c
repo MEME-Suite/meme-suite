@@ -30,10 +30,6 @@ static int setup_index(
   char *alpha					/* the alphabet */
 );
 
-static int s2i(
-  char *string					/* the string to index */
-);
-
 static char *check_prob(
   BOOLEAN add_x,				/* add x-tuples if TRUE */
   double  *a_p,					/* tuple->prob assoc. array */
@@ -521,7 +517,7 @@ static int setup_index(
 	Returns the index or -1 if the string contains illegal characters.
 */
 /***************************************************************************/
-static int s2i(
+int s2i(
   char *string					/* the string to index */
 )
 {
@@ -538,6 +534,41 @@ static int s2i(
 
   return(index-1);
 } /* s2i */
+
+/***************************************************************************/
+/*
+	i2s
+
+	Convert an array index to a string.
+
+	Returns the string.
+*/
+/***************************************************************************/
+char *i2s(
+  int index
+)
+{
+  int i;
+  int q, r, c;
+  char *string = NULL;
+  int l = 0;
+  
+  /* complete the computation */
+  do {
+    q = (index)/index_alen;
+    r = (index) - q*index_alen;
+    c = r;
+//printf("index %d, q %d r %d c %d char %c\n", index,q,r,c,i2a(c));
+    Resize(string, l + 1, char)
+    string[l++] = i2a(c);
+    index = q-1;
+  } while (q > 0); 
+  Resize(string, l + 1, char)
+  string[l] = '\0';
+  for (i=0; i<l/2; i++) SWAP(char, string[i], string[l-i-1]);
+
+  return(string);
+} /* i2s */
 
 /*
 	To compile:

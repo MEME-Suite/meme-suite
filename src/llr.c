@@ -133,6 +133,7 @@ extern void init_llr_pv_tables(
 
 #ifdef DEBUG
   /* print results */
+  int n;
   for (n=min; n<=max; n++) {
     int I;
     int w = 1;

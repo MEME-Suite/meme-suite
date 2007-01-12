@@ -87,7 +87,7 @@ func_set_params () {
     crp0)
         params="-dna -revcomp" ;;
     INO_up800)
-        params="-dna -revcomp -bfile $dir/yeast.nc.6.freq" ;;
+        params="-dna -revcomp -bfile $dir/common/yeast.nc.6.freq" ;;
     farntrans5)
         params="-protein" ;;
     lipocalin)
@@ -116,23 +116,25 @@ func_run_mast () {
         echo "Skipping mast test"
         return
     fi
-	echo ""
+    echo ""
     echo  "                   Mast test for "
-	echo  "    ----------------------------------------------"
-	echo  "      Dataset       Model     Sequence     result " 
-	echo  "    ----------------------------------------------"
+    echo  "    ----------------------------------------------"
+    echo  "      Dataset       Model     Sequence     result " 
+    echo  "    ----------------------------------------------"
     for dset in $datasets
     do
         for mod in $models
         do
-		    seq=""
-            memefile=meme.$dset.$mod
+        seq=""
+            memefile=meme/meme.$dset.$mod
             func_logodds $dir/$memefile
-            params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
-            mastfile=mast.$dset.$mod
+            params="-nostatus -logodds $logodds -alphabet $alphabet \
+               -mf $dir/$memefile"
+            mastfile=mast/mast.$dset.$mod
             params="$params -database $database -df $database"
             $MEME_BIN/$MAST_EXEC "mast $memefile" $params > $dirout/$mastfile
-			line=`echo $dset $mod | awk '{printf("    %-16s%-8s%-14s  ", $1,$2, "")}'`
+             line=`echo $dset $mod | \
+               awk '{printf("    %-16s%-8s%-14s  ", $1,$2, "")}'`
             func_diff $mastfile 
             func_save $dirout/$mastfile
             if [ "$dset" = "adh" ]; then
@@ -146,11 +148,13 @@ func_run_mast () {
 # run additional mast test for adh dataset
 func_run_mast_adn () {
     seq=mini-drosoph.s
-    params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
+    params="-nostatus -logodds $logodds -alphabet $alphabet \
+      -mf $dir/meme/$memefile"
     mastfile=mast.$dset.$mod.$seq
     args="$memefile -stdin -dna -seqp"
     params="$params -stdin -df -stdin -dna -seqp"
-    cat $dir/$seq | $MEME_BIN/$MAST_EXEC "mast $args" $params > $dirout/$mastfile
+    cat $dir/common/$seq | $MEME_BIN/$MAST_EXEC \
+      "mast $args" $params > $dirout/$mastfile
     func_diff $mastfile 
     func_save $dirout/$mastfile
 }
@@ -161,18 +165,20 @@ func_run_meme () {
         echo "Skipping meme test"
         return
     fi
-	echo ""
+    echo ""
     echo  "                   Meme test for "
-	echo  "    ----------------------------------------------"
-	echo  "      Dataset       Model     Sequence     result " 
-	echo  "    ----------------------------------------------"
+    echo  "    ----------------------------------------------"
+    echo  "      Dataset       Model     Sequence     result " 
+    echo  "    ----------------------------------------------"
     for dset in $datasets
     do
         func_set_params $dset 
         for mod in $models
         do
-            memefile=meme.$dset.$mod
-            $MEME_BIN/$MEME_SH $pargs -text $dir/$dset.s -mod $mod $params > $dirout/$memefile
+            memefile=meme/meme.$dset.$mod
+            echo memefile  $memefile
+            $MEME_BIN/$MEME_SH $pargs -text $dir/common/$dset.s -mod \
+              $mod $params > $dirout/$memefile
             func_diff $memefile 
             func_save $dirout/$memefile
         done

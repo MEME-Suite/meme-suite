@@ -20,37 +20,43 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if WEBSITE
-imgdir = $(WEBDIR)/images
-img_DATA = $(IMAGES)
+memeimgdir = $(WEBDIR)/images
+memeimg_DATA = $(MEME_IMAGES)
+if METAMEME
+metamemeimgdir = $(METAMEME_WEBDIR)/images
+metamemeimg_DATA = $(METAMEME_IMAGES)
+endif
 endif
 
-IMAGES = $(PNG) $(GIF)
+MEME_IMAGES = acb_logo.png \
+	            bkg.jpg \
+	            mast.png \
+	            meme.png \
+	            nbcr_logo.png \
+	            pasteur_logo.png \
+	            sdsc_logo.png \
+	            ucsd_logo.png \
+	            host_logo.png \
+	            uq_logo.png \
+	            base.gif \
+	            blankpixel.gif \
+	            empty.gif \
+              flowchart.gif \
+	            folder.gif \
+	            folderopen.gif \
+	            join.gif \
+	            joinbottom.gif \
+	            line.gif \
+	            minus.gif \
+	            minusbottom.gif \
+	            page.gif \
+	            plus.gif \
+	            plusbottom.gif
 
-PNG = \
-	acb_logo.png \
-	bkg.jpg \
-	mast.png \
-	meme.png \
-	nbcr_logo.png \
-	pasteur_logo.png \
-	sdsc_logo.png \
-	ucsd_logo.png \
-	host_logo.png \
-	uq_logo.png 
+METAMEME_IMAGES = mcast-logo.png \
+                  meta-meme.gif \
+                  mcast-logo.fig \
+                  sdsc.gif
 
-GIF = \
-	base.gif \
-	blankpixel.gif \
-	empty.gif \
-	folder.gif \
-	folderopen.gif \
-	join.gif \
-	joinbottom.gif \
-	line.gif \
-	minus.gif \
-	minusbottom.gif \
-	page.gif \
-	plus.gif \
-	plusbottom.gif 
 
-EXTRA_DIST = $(IMAGES)
+EXTRA_DIST = $(MEME_IMAGES) $(METAMEME_IMAGES)

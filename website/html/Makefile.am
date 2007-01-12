@@ -61,17 +61,7 @@ SUFFIXES = .in .html
 COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
-if WEBSITE
-htmldir = $(WEBDIR)
-html_DATA = $(FILES) $(IN_FORMATTED) COPYRIGHT.html
-install-data-hook:
-	cd $(WEBDIR); \
-	if [ ! -e index.html ]; then \
-	    ln -s intro.html index.html; \
-	fi
-endif
-
-FILES = $(JSFILES) \
+MEME_FILES = $(JSFILES) \
 	general-faq.html \
 	help_alphabet.html \
 	help_distribution.html \
@@ -93,7 +83,56 @@ FILES = $(JSFILES) \
 	papers.html \
 	release_notes.html 
 
+METAMEME_FILES = metameme-help-format.html \
+  mcast-intro.html \
+  mcast-server.html \
+  metameme.css \
+  metameme-intro.html \
+  mhmm-download.html \
+  mhmm-faq.html \
+  mhmm-links.html \
+  mhmm-options.html \
+  mhmm-overview.html \
+  mhmm-papers.html \
+  sample.database \
+  sample.query \
+  submit-verify.html \
+  validate.js
+
+if WEBSITE
+
+if MEME
+MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
+endif
+
+if METAMEME
+METAMEME_INSTALL = $(METAMEME_FILES)
+endif
+
+memehtmldir = $(WEBDIR)
+metamemehtmldir = $(METAMEME_WEBDIR)
+memehtml_DATA = $(MEME_INSTALL)
+metamemehtml_DATA = $(METAMEME_INSTALL)
+
+# Setup index.html file. If MEME and METAMEME share the
+# same directory MEME gets the index.html file.
+install-data-hook:
+if MEME
+	cd $(WEBDIR); \
+	if [ ! -e index.html ]; then \
+	    ln -s intro.html index.html; \
+	fi
+endif
+if METAMEME
+	cd $(METAMEME_WEBDIR); \
+	if [ ! -e index.html ]; then \
+	    ln -s metameme-intro.html index.html; \
+	fi
+endif
+
+endif
+
 CLEANFILES = $(IN_FORMATTED) COPYRIGHT.html
 
-EXTRA_DIST = $(FILES) $(INFILES) $(HEAD) $(TAIL) $(JSFILES)
-
+EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) $(INFILES) \
+             $(HEAD) $(TAIL) $(JSFILES)

@@ -16,56 +16,10 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-testdir = $(prefix)/tests
-test_DATA = $(DATAFILES)
-
-DATAFILES = \
-	INO_up800.s \
-	adh.s \
-	crp0.s \
-	farntrans5.s \
-	lex0.s \
-	lipocalin.s \
-	mast.INO_up800.oops \
-	mast.INO_up800.tcm \
-	mast.INO_up800.zoops \
-	mast.adh.oops \
-	mast.adh.oops.mini-drosoph.s \
-	mast.adh.tcm \
-	mast.adh.tcm.mini-drosoph.s \
-	mast.adh.zoops \
-	mast.adh.zoops.mini-drosoph.s \
-	mast.crp0.oops \
-	mast.crp0.tcm \
-	mast.crp0.zoops \
-	mast.farntrans5.oops \
-	mast.farntrans5.tcm \
-	mast.farntrans5.zoops \
-	mast.lipocalin.oops \
-	mast.lipocalin.tcm \
-	mast.lipocalin.zoops \
-	meme.INO_up800.oops \
-	meme.INO_up800.tcm \
-	meme.INO_up800.zoops \
-	meme.adh.oops \
-	meme.adh.tcm \
-	meme.adh.zoops \
-	meme.crp0.oops \
-	meme.crp0.tcm \
-	meme.crp0.zoops \
-	meme.farntrans5.oops \
-	meme.farntrans5.tcm \
-	meme.farntrans5.zoops \
-	meme.lipocalin.oops \
-	meme.lipocalin.tcm \
-	meme.lipocalin.zoops \
-	mini-drosoph.s \
-	noq.s \
-	nr.freq \
-	nt.freq \
-	uprot.freq \
-	yeast.nc.1.freq \
-	yeast.nc.3.freq \
-	yeast.nc.6.freq 
-
-EXTRA_DIST = $(DATAFILES)
+if METAMEME
+## Call additional Makefiles in child directories
+SUBDIRS = common clustalw2fasta draw-mhmm mast meme mhmm mhmms motiph \
+          scaffold tomtom
+else
+SUBDIRS = common mast meme
+endif

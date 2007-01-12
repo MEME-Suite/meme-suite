@@ -149,8 +149,9 @@
 AC_PREREQ(2.53)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
+AC_CONFIG_SRCDIR(src/meme.c)
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(meme, 3.5.5beta1)
+AM_INIT_AUTOMAKE(meme, 3.5.5beta2)
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
@@ -166,6 +167,8 @@ AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(QSTAT, qstat)
+AC_PATH_PROG(CONVERT, convert)
+AC_PATH_PROG(DOT, dot)
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
@@ -337,6 +340,21 @@ if test "$QSTAT" = ""; then
         parallel="no";
 fi
 
+# enable meme installation
+AC_ARG_ENABLE(
+    meme,
+    [  --enable-meme           Build meme applications. Default is enabled.],
+    meme=$enableval, meme=yes)
+AM_CONDITIONAL(MEME, test ["$meme" != no])
+
+# enable metameme installation
+AC_ARG_ENABLE(
+    metameme,
+    [  --enable-metameme        Build metameme applications. Default is disabled.],
+    metameme=$enableval, metameme=no)
+AM_CONDITIONAL(METAMEME, test ["$metameme" != no])
+AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
+
 # enable only serial installation
 AC_ARG_ENABLE(
     serial,
@@ -391,6 +409,13 @@ AC_ARG_WITH(
     [URL=$withval],
     [URL="http://$HOSTNAME/meme"])
 
+# set metameme website url
+AC_ARG_WITH(
+    metameme_url,
+    [  --with-metameme-url=URL Set url for the website. Default http://`hostname`/metameme.],
+    [METAMEME_URL=$withval],
+    [METAMEME_URL="$URL"])
+
 # set meme user 
 AC_ARG_WITH(
     user,
@@ -405,12 +430,26 @@ AC_ARG_WITH(
     [CONTACT=$withval],
     [CONTACT="$MEME_USER@$HOSTNAME"])
 
+# set contact for website
+AC_ARG_WITH(
+    metamemecontact,
+    [  --with-metameme-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.],
+    [METAMEME_CONTACT=$withval],
+    [METAMEME_CONTACT="$CONTACT"])
+
 # set website location
 AC_ARG_WITH(
     webdir,
     [  --with-webdir=DIR       Set path to website part. Default $prefix/web.],
     [WEBDIR=$withval],
     [WEBDIR="\${prefix}/web"])
+
+# set metameme website location
+AC_ARG_WITH(
+    metameme_webdir,
+    [  --with-metameme-webdir=DIR    Set path to website part. Default $prefix/web.],
+    [METAMEME_WEBDIR=$withval],
+    [METAMEME_WEBDIR="$WEBDIR"])
 
 # set database location
 AC_ARG_WITH(
@@ -461,7 +500,6 @@ AC_ARG_WITH(
     [QNAME=$withval],
     [QNAME=""])
 
-
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY="\${prefix}"
@@ -483,13 +521,16 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
+AC_SUBST(METAMEME_URL)
 AC_SUBST(CONTACT)
+AC_SUBST(METAMEME_CONTACT)
 AC_SUBST(MEME_USER)
 AC_SUBST(MAIL)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(SERVER)
 AC_SUBST(WEBDIR)
+AC_SUBST(METAMEME_WEBDIR)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
 AC_SUBST(QTYPE)
@@ -497,8 +538,50 @@ AC_SUBST(NPROCS)
 AC_SUBST(MAXTIME)
 AC_SUBST(QNAME)
 
-AC_CONFIG_FILES([Makefile etc/Makefile scripts/Makefile src/Makefile src/parallel/Makefile tests/Makefile website/Makefile website/cgi-bin/Makefile website/html/Makefile website/scripts/Makefile website/examples/Makefile website/images/Makefile])
+AC_CONFIG_FILES([Makefile \
+    doc/Makefile \
+    etc/Makefile \
+    scripts/Makefile \
+    src/Makefile \
+    src/parallel/Makefile \
+    tests/Makefile \
+    tests/common/Makefile \
+    tests/mast/Makefile \
+    tests/meme/Makefile \
+    tests/clustalw2fasta/Makefile \
+    tests/draw-mhmm/Makefile \
+    tests/mhmm/Makefile \
+    tests/mhmms/Makefile \
+    tests/motiph/Makefile \
+    tests/tomtom/Makefile \
+    tests/scaffold/Makefile \
+    website/Makefile \
+    website/cgi-bin/Makefile \
+    website/html/Makefile \
+    website/scripts/Makefile \
+    website/examples/Makefile \
+    website/images/Makefile])
 AC_OUTPUT
+
+# Raise error if external dependencies for Meta-MEME web
+# application are missing.
+if test "$metameme" != "no" -a "$web" != "no"
+then
+  if test "$CONVERT" = ""
+  then
+    AC_MSG_ERROR( \
+      [The 'convert' utility required for the Meta-MEME web application \
+can't be found.] \
+    )
+  fi
+  if test "$DOT" = ""
+  then
+    AC_MSG_ERROR( \
+      [The 'dot' utility required for the Meta-MEME web application \
+can't be found.] \
+    )
+  fi
+fi
 
 echo \
 "
@@ -518,8 +601,15 @@ echo \
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
   MPIRUN                      ${MPI_CMD}
-  URL:                        ${URL}
+  MEME URL:                   ${URL}
+  MEME WEB DIRECTORY:         ${WEBDIR}
+  MEME CONTACT:               ${CONTACT}
+  METAMEME URL:               ${METAMEME_URL}
+  METAMEME WEB DIRECTORY:     ${METAMEME_WEBDIR}
+  METAMEME CONTACT:           ${METAMEME_CONTACT}
   PERL:                       ${PERL}
+  CONVERT:                    ${CONVERT}
+  DOT:                        ${DOT}
   MEME_LOGS:                  ${MEME_LOGS}
 
   Run the following commands to compile, test and install meme:
@@ -527,3 +617,4 @@ echo \
         make test
         make install
 "
+

@@ -27,7 +27,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 # redefine make macros 
 CC = $(MPICC)
 AM_CFLAGS = $(MPIFLAGS)
-INCLUDES = -I../include $(MPIINC)
+INCLUDES = -I.. $(MPIINC)
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(AM_CFLAGS)
 LINK = $(CCLD) $(AM_CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
 

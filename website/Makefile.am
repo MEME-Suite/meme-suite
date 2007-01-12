@@ -28,6 +28,21 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 if WEBSITE
 SUBDIRS = html cgi-bin images scripts examples
+if METAMEME
+## If we are building the web application, build each
+## of the child subdirectories.
+# Make some directories needed by the web application
+install-data-local:
+	mkdir -p $(METAMEME_WEBDIR)/output
+	chmod a+w $(METAMEME_WEBDIR)/output
+	mkdir -p $(METAMEME_WEBDIR)/logs
+	chmod a+w $(METAMEME_WEBDIR)/logs
+	mkdir -p $(METAMEME_WEBDIR)/queue
+	chmod a+w $(METAMEME_WEBDIR)/queue
+	mkdir -p $(METAMEME_WEBDIR)/user-files
+	chmod a+w $(METAMEME_WEBDIR)/user-files
+endif
+
 else
 SUBDIRS = scripts 
 endif

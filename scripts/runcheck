@@ -41,7 +41,9 @@ top=`pwd`/..
 MEME_DIRECTORY="$top"
 export MEME_DIRECTORY
 etcdir=$top/etc
-testdir=$top/tests
+if [ ! $testdir ] ; then
+  testdir=$top/tests
+fi
 make_logodds=$top/scripts/make_logodds
 meme=$top/src/meme.bin
 mast=$top/src/mast.bin
@@ -87,14 +89,14 @@ func_run_mast () {
 
     for mod in $models
     do
-        memefile=meme.$dset.$mod$suffix
-        mastfile=mast.$dset.$mod$suffix
-        logodds=$dirout/logodds.$$
+        memefile=meme/meme.$dset.$mod$suffix
+        mastfile=mast/mast.$dset.$mod$suffix
+        logodds=$dirout/mast/logodds.$$
 
         info=`perl $make_logodds $dir/$memefile $logodds`
         alphabet=`echo $info | awk '{print $1}'`
         vardb=`echo $info | awk '{print $2}'`
-        database=$dir/`basename $vardb`
+        database=$dir/common/`basename $vardb`
 
         params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
         params="$params -database $database -df $database"
@@ -112,8 +114,8 @@ func_run_meme () {
     echo  "    ---------------------------------"
     for mod in $models
     do
-        memefile=meme.$dset.$mod$suffix
-        $meme $pargs $dir/$dset.s -mod $mod $params > $dirout/$memefile
+        memefile=meme/meme.$dset.$mod$suffix
+        $meme $pargs $dir/common/$dset.s -mod $mod $params > $dirout/$memefile
         func_diff $memefile 
     done
 }
@@ -174,8 +176,15 @@ func_set () {
     params="-dna -revcomp -nostatus -nmotifs 2 -minw 8"
     dir=$top/tests
     dirout=$top/tests/results
-    if [ ! -d $dirout ]; then
-        cmd=`mkdir $dirout`
+    if [ ! -d $dirout/mast ]; then
+        cmd=`mkdir -p $dirout/mast`
+        status=$?
+        if [ $status -eq 1 ] ; then 
+            exit 1
+        fi
+    fi
+    if [ ! -d $dirout/meme ]; then
+        cmd=`mkdir -p $dirout/meme`
         status=$?
         if [ $status -eq 1 ] ; then 
             exit 1
@@ -186,7 +195,7 @@ func_set () {
 
 # removes temp output files
 func_clean () {
-    /bin/rm -rf $dir/*.sed $dirout/*.sed $dirout/logodds.*
+    /bin/rm -rf $dir/*.sed $dirout
     if [ ! $err ] ; then
         /bin/rm -rf $dirout
     fi

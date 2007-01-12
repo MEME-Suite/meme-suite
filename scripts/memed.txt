@@ -52,8 +52,8 @@ fi
 
 
 pids () {
-    meme_pid=`/bin/ps uwx | grep "meme-server $MEME_PORT" | grep -v grep | awk '{print $2}'`
-    mast_pid=`/bin/ps uwx | grep "mast-server $MAST_PORT" | grep -v grep | awk '{print $2}'`
+    meme_pid=`/bin/ps auwx | grep "meme-server $MEME_PORT" | grep -v grep | awk '{print $2}'`
+    mast_pid=`/bin/ps auwx | grep "mast-server $MAST_PORT" | grep -v grep | awk '{print $2}'`
 }
 
 checkUserStart () {
@@ -152,4 +152,3 @@ case "$1" in
 esac
        
 exit $RETVAL
-

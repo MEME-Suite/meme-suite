@@ -22,14 +22,31 @@ $pseudo_total = 1; # default total pseudocounts
 
 $usage = "USAGE: transfac2meme [options] <matrix file>
 
-  Options: -species <name>
-           -skip <transfac ID> (may be repeated)
-           -ids <file containing list of transfac IDs>
-           -bg <background file>        set of f_a
-           -pseudo <total pseudocounts> add <total pseudocounts> times f_a to each freq
-                                        default: $pseudo_total
+  Options: 
+           -numbers		print numbers instead of names as motif IDs
+	   -use_acc		use and print accession names instead of IDs
+           -species <name>	extract only motifs for this species
+           [-skip <ID>]* 	IDs to skip
+           -ids <idfile>		file with TRANSFAC IDs, one per line
+           -bg <bfile>		file with background frequencies in MEME
+				-bfile format; default: uniform frequencies
+           -pseudo <A> 	        add <A> times background frequency to 
+				each count when computing letter frequencies
+                                default: $pseudo_total
 
-  N.B. Dollar signs in TRANSFAC IDs are converted to underscores.\n";
+  Extract motifs from a transfac 'matrix.dat' file and print them in
+  MEME Version 3.0 format.
+
+  Counts are converted to frequencies using pseudo-counts determined by
+  the backgoround frequencies and the total pseudocounts (see -bg and 
+  -pseudo, above).  The log-odds matrix uses the background frequencies
+  in the denominator and is log base 2.
+
+  N.B. Dollar signs in TRANSFAC IDs are converted to underscores.
+
+  Writes to standard output.
+";
+
 
 # Process command line arguments.
 if (scalar(@ARGV) == 0) {
@@ -38,9 +55,15 @@ if (scalar(@ARGV) == 0) {
 }
 $species = "";
 $id_list = "";
+$use_numbers = 0;
+$id_type = "ID";
 while (scalar(@ARGV) > 1) {
   $next_arg = shift(@ARGV);
-  if ($next_arg eq "-species") {
+  if ($next_arg eq "-numbers") {
+    $use_numbers = 1;
+  } elsif ($next_arg eq "-use_acc") {
+    $id_type = "AC";
+  } elsif ($next_arg eq "-species") {
     $species = shift(@ARGV);
   } elsif ($next_arg eq "-skip") {
     $skips{shift(@ARGV)} = 1;
@@ -107,7 +130,7 @@ while ($line = <$matrix_file>) {
   ($id, @data) = split(' ', $line);
 
   # Have we reached a new matrix?
-  if (defined($id) && ($id eq "ID")) {
+  if (defined($id) && ($id eq $id_type)) {
     $matrix_name = shift(@data);
     $matrix_name =~ tr/\$/_/;
 
@@ -205,8 +228,13 @@ while ($line = <$matrix_file>) {
     if ($print_it) {
       $num_motifs++;
       print(STDERR "Printing motif $matrix_name.\n");
-      print("MOTIF $num_motifs $matrix_name\n\n");
-      print("BL   MOTIF $num_motifs width=$width seqs=$num_seqs\n");
+      if ($use_numbers) {
+        print("MOTIF $num_motifs $matrix_name\n\n");
+        print("BL   MOTIF $num_motifs width=$width seqs=$num_seqs\n");
+      } else {
+        print("MOTIF $matrix_name\n\n");
+        print("BL   MOTIF $matrix_name width=$width seqs=$num_seqs\n");
+      }
 
       # PSSM for MAST
       print("log-odds matrix: alength= $num_bases w= $width n= 0 bayes= 0 E= 0\n");

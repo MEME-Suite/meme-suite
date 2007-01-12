@@ -34,26 +34,102 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+moduledir=$(libdir)/perl
+
 SEDSPEC = \
 	-e 's%@SITE_CONTACT@%$(CONTACT)%'  \
+	-e 's%@METAMEME_SITE_CONTACT@%$(METAMEME_CONTACT)%'  \
+	-e 's%@BIN_DIR@%$(bindir)%'  \
+	-e 's%@MODULE_DIR@%$(moduledir)%'  \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@METAMEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@WEB_DIR@%$(WEBDIR)%' \
+	-e 's%@METAMEME_WEB_DIR@%$(METAMEME_WEBDIR)%' \
 	-e 's%@MAX_TIME@%$(MAXTIME)%' \
-	-e 's%@SITE_URL@%$(URL)%' 
+	-e 's%@SITE_URL@%$(URL)%' \
+	-e 's%@METAMEME_SITE_URL@%$(METAMEME_URL)%'
 
 SUFFIXES= .txt .pm
 .txt.pm:
 	$(SED) $(SEDSPEC) $< > $@
 
-PM = Globals.pm Validation.pm
-moduledir = $(libdir)/perl
-
+if MEME
 if WEBSITE
-module_SCRIPTS = $(PM)
+MODULES_MEME = Globals.pm Validation.pm
 else 
-module_SCRIPTS = Globals.pm
+MODULES_MEME = Globals.pm
+endif
 endif
 
-CLEANFILES = $(PM)
-EXTRA_DIST = Globals.txt Validation.txt
+if METAMEME
+if WEBSITE
+## If we are building the web application then generate the
+## supporting perl scripts with the local Perl path and module path.
+if METAMEME_EXTERNAL
+SCRIPTS_METAMEME = changetoweb metameme oldmeme2meme
+
+changetoweb: changetoweb.txt
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+metameme: metameme.txt
+	sed -e 's%use lib qw(.)%use lib qw($(moduledir))%' \
+      -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+oldmeme2meme: oldmeme2meme.txt
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+
+# Build the supporting Perl modules with local configuration information.
+MODULES_METAMEME = MetaGlobals.pm \
+                   mhmm_globals.pm \
+                   CGIutil.pm \
+                   Log.pm \
+                   Process.pm \
+                   Queue.pm \
+                   Submit.pm  \
+                   UID.pm
+
+else
+$(error Meta-MEME web application cannot find external programs convert and dot)
+endif
+endif
+endif
+
+module_SCRIPTS = $(MODULES_MEME) $(MODULES_METAMEME)
+bin_SCRIPTS = $(SCRIPTS_METAMEME)
+
+# The Meta-MEME web application requires the dot and convert utilities
+# to be in $(bindir) due to restrictions on the PATH set by perl
+# taint mode.
+install-exec-hook:
+if METAMEME
+if WEBSITE
+	if test ! -e $(bindir)/convert; then ln -s $(CONVERT) $(bindir)/convert; fi
+	if test ! -e $(bindir)/dot; then ln -s $(DOT) $(bindir)/dot; fi
+endif
+endif
+
+# These files should be deleted if the target is 'make clean'
+CLEANFILES = Globals.pm \
+             Log.pm \
+             MetaGlobals.pm \
+             mhmm_globals.pm \
+             Submit.pm \
+             UID.pm \
+             Validation.pm \
+             changetoweb \
+             metameme \
+             oldmeme2meme
+
+# These files should included with the distribution
+EXTRA_DIST = Globals.txt \
+             Validation.txt \
+             MetaGlobals.txt \
+             mhmm_globals.txt\
+             CGIutil.pm \
+             Log.txt \
+             Process.pm \
+             Queue.pm \
+             Submit.txt \
+             UID.txt \
+             changetoweb.txt \
+             metameme.txt \
+             oldmeme2meme.txt

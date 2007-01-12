@@ -64,7 +64,7 @@
 ## #
 ##
 
-AUTOMAKE_OPTIONS = no-dependencies
+SCRIPTS_COMMON = fasta-get-markov jaspar2meme
 
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%' \
@@ -87,7 +87,53 @@ SEDSPEC = \
 	-e 's%@N_PROCS@%$(NPROCS)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%'
 
+# Needed by both MEME and Meta-MEME
+fasta-get-markov: fasta-get-markov.txt 
+	$(SED) $(SEDSPEC) $? > $@
+
+jaspar2meme: jaspar2meme.pl
+	$(SED) $(SEDSPEC) $? > $@
+
+TXTFILES = \
+	cat_max.txt \
+	compare_dates.txt \
+	fasta-fetch.txt \
+	fasta-get-markov.txt \
+	fasta-make-index.txt \
+	fasta-shuffle-letters.txt \
+	fasta-unique-names.txt \
+	make_logodds.txt \
+	lrun.txt \
+	mailer.txt \
+	mast-client.txt \
+	meme-client.txt \
+	meme.txt \
+	mast.txt \
+	meme_config.txt \
+	meme_config.csh.txt \
+	start-mast.txt  \
+	start-meme.txt  \
+	transfac2meme.txt \
+	update-plot-usage.txt \
+	update_mast_databases.txt \
+	memed.txt \
+	runtests.txt \
+	roc.txt
+
+REST = \
+    download \
+    plot-usage \
+    plotgen \
+    rocket \
+    sd \
+    texit \
+    usage-reports \
+    update_meme_tests  
+
+if MEME
+
 CONFIG = meme_config meme_config.csh
+MEME_TESTS = runcheck
 
 if SERVER
 SCRIPTS_SERVER = \
@@ -127,24 +173,11 @@ SCRIPTS_CLIENT = \
     update_mast_databases \
     update_meme_tests 
 
-REST = \
-    download \
-    plot-usage \
-    plotgen \
-    rocket \
-    sd \
-    texit \
-    usage-reports \
-    update_meme_tests  
-
 etcdir = $(prefix)/etc
 etc_DATA = $(CONFIG)
 
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = convert2html.pl
-
-bin_SCRIPTS = $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) 
-TESTS = runcheck
 
 convert2html.pl: convert2html.txt
 	$(SED) $(SEDSPEC) $? > $@
@@ -155,32 +188,6 @@ meme2html: meme2html.pl
 mast2html: mast2html.pl
 	$(SED) $(SEDSPEC) $? > $@
 
-TXTFILES = \
-	cat_max.txt \
-	compare_dates.txt \
-	fasta-fetch.txt \
-	fasta-get-markov.txt \
-	fasta-make-index.txt \
-	fasta-shuffle-letters.txt \
-	fasta-unique-names.txt \
-	make_logodds.txt \
-	lrun.txt \
-	mailer.txt \
-	mast-client.txt \
-	meme-client.txt \
-	meme.txt \
-	mast.txt \
-	meme_config.txt \
-	meme_config.csh.txt \
-	start-mast.txt  \
-	start-meme.txt  \
-	transfac2meme.txt \
-	update-plot-usage.txt \
-	update_mast_databases.txt \
-	memed.txt \
-   	runtests.txt \
-   	roc.txt
-
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
 cat_max: cat_max.txt 
@@ -188,8 +195,6 @@ cat_max: cat_max.txt
 compare_dates: compare_dates.txt 
 	$(SED) $(SEDSPEC) $? > $@
 fasta-fetch: fasta-fetch.txt 
-	$(SED) $(SEDSPEC) $? > $@
-fasta-get-markov: fasta-get-markov.txt 
 	$(SED) $(SEDSPEC) $? > $@
 fasta-make-index: fasta-make-index.txt 
 	$(SED) $(SEDSPEC) $? > $@
@@ -232,17 +237,78 @@ meme_config: meme_config.txt
 meme_config.csh: meme_config.csh.txt
 	$(SED) $(SEDSPEC) $? > $@
 
-CLEANFILES = \
+
+endif
+
+if METAMEME
+METAMEME_TESTS = metatest
+TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
+# Update the testing script with the local path to Perl.
+metatest: metatest.pl
+	sed -e 's#!/usr/bin/perl#!$(PERL)#' $(srcdir)/metatest.pl > metatest
+	chmod ugo+x metatest
+if WEBSITE
+DOCDIR = $(METAMEME_WEBDIR)/doc
+else
+DOCDIR = $(prefix)/doc
+endif
+
+
+# This Makefile builds supporting Perl scripts
+SCRIPTS_METAMEME = 2html mcast mhmm2html memehtml2text
+
+# Descibe dependencies and build instructions for scripts.
+# (substitute in local path to Perl).
+2html: 2html.pl
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+mcast: mcast.pl
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+mhmm2html: mhmm2html.pl
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+	sed -e 's%@DOCDIR@%$(DOCDIR)%' $< > $@
+#jaspar2meme: jaspar2meme.pl
+#	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+memehtml2text: memehtml2text.pl
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+
+# Define which files to delete if target is 'make clean'.
+METAMEME_CLEANFILES = $(SCRIPTS_METAMEME) $(METAMEME_TESTS)
+
+
+endif
+
+COMMON_EXTRA_DIST = fasta-get-markov.txt jaspar2meme.pl
+COMMON_CLEANFILES = fasta-get-markov jaspar2meme
+
+MEME_CLEANFILES = \
 	$(TXT_FORMATTED) \
 	convert2html.pl \
 	meme2html \
 	mast2html 
 
-EXTRA_DIST = \
+# This files should be included in the distribution
+MEME_EXTRA_DIST = \
 	$(TXTFILES) \
 	$(REST) \
 	$(TESTS) \
+  runcheck \
 	convert2html.txt \
 	meme2html.pl \
 	mast2html.pl 
 
+METAMEME_EXTRA_DIST = 2html.pl \
+	mcast.pl \
+	mhmm2html.pl \
+	memehtml2text.pl \
+  metatest.pl
+
+TESTS = $(MEME_TESTS) $(METAMEME_TESTS)
+bin_SCRIPTS = $(SCRIPTS_COMMON) $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) \
+              $(SCRIPTS_METAMEME)
+
+CLEANFILES = $(COMMON_CLEANFILES) $(MEME_CLEANFILES) $(METAMEME_CLEANFILES)
+
+EXTRA_DIST =  $(COMMON_EXTRA_DIST) $(MEME_EXTRA_DIST) $(METAMEME_EXTRA_DIST)
+
+dist-hook:
+	rm -f $(distdir)/metatest
