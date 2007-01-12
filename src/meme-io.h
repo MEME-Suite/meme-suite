@@ -1,0 +1,55 @@
+/**************************************************************************
+ * FILE: meme-io.h
+ * CREATE DATE: 3/5/2001
+ * AUTHOR: William Stafford Noble
+ * PROJECT: MHMM
+ * COPYRIGHT: 2001, Columbia University
+ * DESCRIPTION: Read a collection of motifs from a MEME output file.
+ **************************************************************************/
+#ifndef MEME_IO_H
+#define MEME_IO_H
+
+#include "matrix.h"
+#include "array.h"
+#include "motif.h"
+#include "order.h"
+#include "string-list.h"
+
+/***********************************************************************
+ * Read motifs from a MEME file.
+ ***********************************************************************/
+void read_meme_file
+  (char*      meme_filename,          // Name of MEME file  IN
+   int*       num_motifs,             // Number of motifs retrieved  OUT
+   MOTIF_T*   motifs,                 // The retrieved motifs 
+   STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
+   BOOLEAN_T* has_reverse_strand,     // Does this file have both strands? OUT
+   ARRAY_T**  background);            // Background emission distribution  OUT
+
+/***********************************************************************
+ * Create two copies of each motif.  The new IDs are preceded by "+"
+ * and "-", and the "-" version is the reverse complement of the "+"
+ * version.
+ ***********************************************************************/
+void add_reverse_complements
+  (int* num_motifs,
+   MOTIF_T* motifs);
+
+/*************************************************************************
+ * Setup motif-to-motif occurrence and spacer length frequency
+ * transition matrices in a naive fashion, without taking into account
+ * any motif occurrence information.
+ *************************************************************************/
+void compute_naive_transitions_and_spacers
+  (const int  nmotifs,     // The number of motifs.
+   MATRIX_T** transp_freq, // Motif-to-motif occurrence matrix.
+   MATRIX_T** spacer_ave);  // Average spacer length matrix.
+
+#endif /* MEME_IO_H */
+
+/*
+ * Local Variables:
+ * mode: c++
+ * c-basic-offset: 2
+ * End:
+ */

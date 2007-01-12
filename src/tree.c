@@ -1,0 +1,880 @@
+/*************************************************************************
+ * FILE: tree.c
+ * AUTHOR: William Stafford Noble, Charles E. Grant
+ * CREATE DATE: 3-9-98
+ * PROJECT: EVOMCAST
+ * COPYRIGHT: 1998-2004, W. S. N., UW
+ *************************************************************************/
+#include "tree.h"
+#include "utils.h"
+#include "string-list.h"
+#include <stdio.h>
+#include <string.h>
+#include <assert.h>
+
+struct tree_t {
+  char      key[MAX_LABEL+1];   /* The key of a leaf node is just the
+				   label, and for an interior node is the 
+				   lexicographically lowest key of the 
+				   children. */
+  char      label[MAX_LABEL+1]; /* The label of this leaf. Interior nodes
+				   are unlabelled. */
+  int       num_children;       /* How many children does this leaf have? */
+  BOOLEAN_T has_length;         /* Does this node have a branch length? */
+  float     length;             /* Length of branch leading to this node. */
+  BOOLEAN_T has_descendants;    /* Has the number of descendents been 
+				                           calculated? */
+  int       num_descendants;    /* Number of nodes below this in the tree. */
+  struct tree_t* children[MAX_DEGREE];    /* Children of the current node. */
+};
+
+
+/*************************************************************************
+ * Allocate memory for a new tree.
+ *************************************************************************/
+TREE_T* allocate_tree()
+{
+  TREE_T* a_tree = (TREE_T *) mymalloc(sizeof(TREE_T));
+  a_tree->label[0] = '\0';
+  a_tree->key[0] = '\0';
+  a_tree->num_children = 0;
+  a_tree->has_length = FALSE;
+  a_tree->length = 0.0;
+  a_tree->has_descendants = FALSE;
+  a_tree->num_descendants = 0;
+  int i;
+  for(i = 0; i < MAX_DEGREE; i++) {
+    a_tree->children[i] = NULL;
+  }
+
+  return a_tree;
+}
+
+/*************************************************************************
+ * Is the given tree a null tree?
+ *************************************************************************/
+static void check_null_tree
+  (TREE_T * const a_tree)
+{
+  if (a_tree == NULL) {
+    die("Attempted to access null tree.\n");
+  }
+}
+
+
+/*************************************************************************
+ * Is the given tree a leaf node?
+ *************************************************************************/
+BOOLEAN_T is_leaf
+  (TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+
+  if (a_tree->num_children == 0) {
+    return(TRUE);
+  }
+  return(FALSE);
+}
+
+/*************************************************************************
+ * What is the label at the root of the given tree?
+ *************************************************************************/
+char * get_label
+  (TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+
+  return(a_tree->label);
+}
+
+/*************************************************************************
+ * What is the key at the root of the given tree?
+ *************************************************************************/
+char * get_key
+  (TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+
+  return(a_tree->key);
+}
+
+/*************************************************************************
+ * What is the branch length at the root of the given tree?
+ *************************************************************************/
+float get_length
+  (TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+
+  return(a_tree->length);
+}
+
+void set_length
+  (const float length,
+   TREE_T *    a_tree)
+{
+  check_null_tree(a_tree);
+
+  if (length <= 0.0) {
+    die("Bad branch length (%d) for tree %s.\n",
+	length, get_key(a_tree));
+  }
+
+  a_tree->has_length = TRUE;
+  a_tree->length = length;
+}
+
+/*************************************************************************
+ * Get the number of children at the root of a tree.
+ *************************************************************************/
+int get_num_children
+  (TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+  return(a_tree->num_children);
+}
+
+
+/**************************************************************************
+ * Compute and store the number of descendants of each node in a tree.
+ **************************************************************************/
+static void compute_descendants
+  (TREE_T * a_tree)
+{
+  int i_child;
+  int num_descendants;
+
+  /* Don't do anything if we've already computed the descendants. */
+  if (a_tree->has_descendants) {
+    return;
+  }
+
+  /* Base case: A leaf has only itself as a descendant. */
+  if (is_leaf(a_tree)) {
+    num_descendants = 0;
+    a_tree->has_descendants = FALSE;
+  }
+  else {
+    /* Recursive case: Descendants of each child. */
+    num_descendants = 0;
+    a_tree->has_descendants = TRUE;
+    for (i_child = 0; i_child < a_tree->num_children; i_child++) {
+      compute_descendants(get_nth_child(i_child, a_tree));
+      num_descendants = get_num_descendants(get_nth_child(i_child, a_tree)) + 1;
+    }
+    
+  }
+  a_tree->num_descendants = num_descendants;
+}
+
+/*************************************************************************
+ * Get the total number of leaf descendants under a given root node.
+ *************************************************************************/
+int get_num_descendants
+  (TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+  compute_descendants(a_tree);
+  return(a_tree->num_descendants);
+}
+
+/*************************************************************************
+ * Get the total number of edges under in a tree
+ * by recursively summing all of the children.
+ *************************************************************************/
+int get_num_edges
+  (TREE_T * const a_tree)
+{
+  assert(a_tree != NULL);
+  TREE_T* child = NULL;
+  int num_children = get_num_children(a_tree);
+  int num_edges = num_children;
+  int c = 0;
+  for (c = 0; c < num_children; c++) {
+    child = get_nth_child(c, a_tree);
+    num_edges += get_num_edges(child);
+  }
+  return num_edges;
+}
+
+/*************************************************************************
+ * Compute the maximum depth of a tree.
+ *************************************************************************/
+int compute_depth
+  (TREE_T * const a_tree)
+{
+  /* Base case: leaf. */
+  if (is_leaf(a_tree)) {
+    return(1);
+  }
+
+  /* Recursive case: internal node. */
+  else {
+    int max_depth = 0;
+    int num_children = get_num_children(a_tree);
+    int i_child;
+    for (i_child = 0; i_child < num_children; i_child++) {
+      int this_depth = compute_depth(get_nth_child(i_child, a_tree));
+      if (this_depth > max_depth) {
+	max_depth = this_depth;
+      }
+    }
+    return(max_depth + 1);
+  }
+  /* Unreachable. */
+  abort();
+  return(0);
+}
+
+
+/*************************************************************************
+ * Add a given child to a tree.
+ *************************************************************************/
+void add_child
+  (const VERBOSE_T verbosity,
+   TREE_T * const  a_child,
+   TREE_T *        a_tree)
+{
+  check_null_tree(a_tree);
+
+  /* Make sure we don't put too many children in the tree. */
+  if (get_num_children(a_tree) >= MAX_DEGREE) {
+    die("Attempted to add %s to tree (%s) with maximum degree (%d).\n",
+	get_key(a_child), get_key(a_tree), get_num_children(a_tree));
+  }
+
+  if (verbosity >= HIGHER_VERBOSE) {
+      fprintf(stderr, "Adding child %s to tree %s.\n", get_key(a_child),
+	      get_key(a_tree));
+  }
+
+  /* Add the child to the tree. */
+  a_tree->children[get_num_children(a_tree)] = a_child;
+  (a_tree->num_children)++;
+
+  /* Update the number of descendants, if necessary. */
+  if (a_tree->has_descendants) {
+    compute_descendants(a_child);
+    a_tree->num_descendants += a_child->num_descendants;
+  }
+  
+}
+
+
+
+/*************************************************************************
+ * Retrieve the nth child of a given tree.
+ *************************************************************************/
+TREE_T * get_nth_child
+  (const int      n,
+   TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+
+  /* Make sure the child exists. */
+  if (n >= get_num_children(a_tree)) {
+    die("Attempted to retrieve child %d from a tree with %d children.\n", 
+	n, get_num_children(a_tree));
+  }
+
+  /* Return the requested child. */
+  return(a_tree->children[n]);
+}
+
+/*************************************************************************
+ * Remove the nth child of a given tree.
+ *
+ * Does not free dynamic memory. 
+ *************************************************************************/
+void remove_nth_child
+  (const VERBOSE_T verbosity,
+   const BOOLEAN_T free_children, /* Boolean: Free children as well? */
+   const int       n,
+   TREE_T *        a_tree)
+{
+  int i_child;
+
+  check_null_tree(a_tree);
+
+  /* Make sure the child exists. */
+  if (n >= get_num_children(a_tree)) {
+    die("Attempted to remove child %d from a tree with %d children.\n", 
+	n, get_num_children(a_tree));
+  }
+
+  if (verbosity >= HIGHER_VERBOSE) {
+      fprintf(stderr, "Removing child %s from tree %s.\n", 
+	      get_key(a_tree->children[n]), get_key(a_tree));
+  }
+
+  /* Free the child. */
+  free_tree(free_children, a_tree->children[n]);
+
+  /* Move the remaining children left one slot. */
+  for (i_child = n; i_child < get_num_children(a_tree) - 1; i_child++) {
+    a_tree->children[i_child] = a_tree->children[i_child+1];
+  }
+
+  /* Decrement the number of children. */
+  (a_tree->num_children)--;
+
+}
+
+
+/*************************************************************************
+ * Read the branch length of a node.
+ *
+ * This function is based upon code from PHYLIP.
+ *************************************************************************/
+static void process_length
+  (char *   one_char,
+   FILE *   tree_file,
+   TREE_T * a_tree)
+{
+  long int  digit;
+  long int  ordzero;
+  double    value;
+  double    divisor;
+  BOOLEAN_T pointread; /* Have we read a decimal point? */
+  BOOLEAN_T minusread; /* Have we read a minus sign? */
+
+  ordzero = '0';
+  pointread = FALSE;
+  minusread = FALSE;
+  value = 0.0;
+  divisor = 1.0;
+  get_non_blank(tree_file, one_char);
+  digit = *one_char - ordzero;
+
+  while (((unsigned long)digit <= 9) | (*one_char == '.') ||
+         (*one_char == '-')) {
+    if (*one_char == '.') {
+      pointread = TRUE;
+    } else if (*one_char == '-') {
+      minusread = TRUE;
+    } else {
+      value = value * 10.0 + digit;
+      if (pointread) {
+	divisor *= 10.0;
+      }
+    }
+    get_non_blank(tree_file, one_char);
+    digit = *one_char - ordzero;
+  }
+
+  if (minusread) {
+    a_tree->length = 0.0;
+  } else {
+    a_tree->length = value / divisor;
+  }
+}
+
+/*************************************************************************
+ * Recursively read a tree from a file.
+ *
+ * This function is based upon code from PHYLIP.
+ *************************************************************************/
+static void read_node
+(char *    one_char,
+ FILE *    tree_file,
+ TREE_T ** a_tree)
+{
+  BOOLEAN_T last_child;
+  int i_child;
+  int i_char;
+
+  /* Allocate memory for the new node. */
+  *a_tree = allocate_tree();
+
+  /* Are we starting a new subtree? */
+  if (*one_char == '(') {
+
+    /* Read in the children, one by one. */
+    last_child = FALSE;
+    i_child = 0;
+    while (!last_child) {
+      get_non_blank(tree_file, one_char);
+
+      /* Read one child. */
+      read_node(one_char, tree_file, &(*a_tree)->children[i_child]);
+
+      /* Increment the number of children. */
+      i_child++;
+
+      /* Are we done with this set of children? */
+      if (*one_char == ')') {
+        last_child = TRUE;
+        do {
+          get_non_blank(tree_file, one_char);
+        } while (*one_char != ':' && *one_char != ',' && *one_char != ')' && 
+                 *one_char != '[' && *one_char != ';');
+      }
+    }
+    (*a_tree)->num_children = i_child;
+  }
+
+  /* Otherwise, this is a leaf node. */
+  else {
+    (*a_tree)->num_children = 0;
+    i_char = 0;
+    do {
+
+      /* Replace special characters. */
+      /*if (*one_char == '_')
+        *one_char = ' ';*/
+      if ((*one_char & 255) == 255)
+        *one_char = '\'';
+      if ((*one_char & 255) > 175)
+        *one_char -= 48;
+      if ((*one_char & (~127)) != 0)
+        *one_char -= 64;
+
+      /* Only store the first MAX_LABEL characters. */
+      if (i_char < MAX_LABEL)
+        (*a_tree)->label[i_char] = *one_char;
+
+      /* Skip line breaks. */
+      if (is_eoln(tree_file)) {
+        fscanf(tree_file, "%*[^\n]");
+        getc(tree_file);
+      }
+      *one_char = getc(tree_file);
+      i_char++;
+    } while (*one_char != ':' && *one_char != ',' && *one_char != ')');
+
+    if (i_char > MAX_LABEL)
+      i_char = MAX_LABEL;
+    (*a_tree)->label[i_char] = '\0';
+  }
+
+  /* Get the branch length. */
+  if (*one_char == ':') {
+    process_length(one_char, tree_file, *a_tree);
+    (*a_tree)->has_length = TRUE;
+  }
+}
+
+/*************************************************************************
+ * Read a tree from New Hampshire parentheses format from an open
+ * FILE structure.
+  *
+ * This function is based upon code from PHYLIP.
+ *************************************************************************/
+void read_tree
+  (FILE *    tree_file,
+   TREE_T ** a_tree)
+{
+  char one_char;
+
+  get_non_blank(tree_file, &one_char);
+  read_node(&one_char, tree_file, a_tree);
+  fscanf(tree_file, "%*[^\n]");
+  getc(tree_file);
+}
+
+TREE_T* read_tree_from_file
+  (char* filename) 
+{
+
+    TREE_T* tree;
+    FILE* tree_file = NULL;
+
+    if (open_file(filename, "r", 1, "tree", "tree", &tree_file) == 0) {
+      die("Couldn't open the file %s.\n", filename);
+    }
+    read_tree(tree_file, &tree);
+    (void) fclose(tree_file);
+    if (verbosity >= HIGH_VERBOSE) {
+      fprintf(stderr, "Read tree: ");
+      write_tree(tree, stderr);
+    }
+
+    return tree;
+}
+
+/*************************************************************************
+ * Deep copy a tree. Assume memory is already allocated.
+ *************************************************************************/
+void copy_tree
+  (TREE_T * source_tree,
+   TREE_T * dest_tree)
+{
+  memcpy(dest_tree, source_tree, sizeof(TREE_T));
+  int i;
+  for (i = 0; i < dest_tree->num_children; i++) {
+    dest_tree->children[i] = allocate_tree();
+    copy_tree(source_tree->children[i], dest_tree->children[i]);
+  }
+}
+
+/*************************************************************************
+ * Write a tree to a file in New Hampshire parentheses format.
+ *************************************************************************/
+
+/* This auxiliary function is only necessary because the tree must end
+   with a semi-colon. */
+static void write_tree_aux
+  (TREE_T * a_tree,
+   FILE *   outfile)
+{
+  int i_child;
+
+  /* If it's a leaf, print it. */
+  if (is_leaf(a_tree)) {
+    fprintf(outfile, "%s", a_tree->label);
+    if (a_tree->has_length) {
+      fprintf(outfile, ":%7.5f", a_tree->length);
+    }
+  }
+
+  /* Otherwise, parenthesize and print the children with commas between. */
+  else {
+    fprintf(outfile, "(");
+    for (i_child = 0; i_child < a_tree->num_children - 1; i_child++) {
+      write_tree_aux(a_tree->children[i_child], outfile);
+      fprintf(outfile, ",");
+    }
+    write_tree_aux(a_tree->children[i_child], outfile);
+    fprintf(outfile, ")");
+    if (a_tree->has_length) {
+      fprintf(outfile, ":%7.5f", a_tree->length);
+    }
+  }
+}
+
+void write_tree
+  (TREE_T * a_tree,
+   FILE *   outfile)
+{
+  write_tree_aux(a_tree, outfile);
+  fprintf(outfile, ";\n");
+}
+
+/*************************************************************************
+ * Compare two trees according to the lexicographical ordering of the
+ * keys of their roots.
+ *************************************************************************/
+#ifndef TREE_DEBUG
+#define TREE_DEBUG 0
+#endif
+static int key_compare
+  (const void * t1,
+   const void * t2)
+{
+  const TREE_T ** tree1 = (const TREE_T **) t1;
+  const TREE_T ** tree2 = (const TREE_T **) t2;
+
+  DEBUG_CODE(TREE_DEBUG,
+	     printf("tree1->key=%s tree2->key=%s\n", (*tree1)->key,
+		    (*tree2)->key);
+	     );
+  
+  return(strcmp((*tree1)->key, (*tree2)->key));
+}
+
+/***************************************************************************
+ * Find the length of the longest label in a tree.
+ ***************************************************************************/
+int longest_label
+  (TREE_T * the_tree)
+{
+  int i_child;     /* Index of the current child of this node. */
+  int this_length; /* Length of the label of this leaf. */
+  int max_length;  /* Maximum leaf label length. */
+
+  /* Base case: Just return the length of this label. */
+  if (is_leaf(the_tree)) {
+    max_length = strlen(the_tree->label);
+  }
+
+  /* Recursion: Find the longest label of the child subtrees. */
+  else {
+    max_length = 0;
+    for (i_child = 0; i_child < the_tree->num_children; i_child++) {
+      this_length = longest_label(the_tree->children[i_child]);
+      if (this_length > max_length) {
+	max_length = this_length;
+      }
+    }
+  }
+  return(max_length);
+}
+
+/***************************************************************************
+ * Count the number of leaves in a tree.
+ ***************************************************************************/
+int leaf_count
+  (TREE_T * the_tree)
+{
+  int i_child;
+  int num_leaves;
+
+  /* Base case: A single leaf. */
+  if (is_leaf(the_tree)) {
+    num_leaves = 1;
+  }
+
+  /* Recursion: Add up the leaves of each child. */
+  else {
+    num_leaves = 0;
+    for (i_child = 0; i_child < the_tree->num_children; i_child++) {
+      num_leaves += leaf_count(the_tree->children[i_child]);
+    }
+  }
+  return(num_leaves);
+}
+
+
+/***************************************************************************
+ * Recursive version of 'make_leaf_list', this function does not
+ * allocate memory.
+ ***************************************************************************/
+static void get_leaf_names
+  (TREE_T * const  the_tree,   /* The array of trees to be searched. */
+   STRING_LIST_T * leaf_list)  /* The leaf labels. */
+{
+  int i_child;
+
+  /* Base case: A single leaf. */
+  if (is_leaf(the_tree)) {
+    add_string(the_tree->label, leaf_list);
+  }
+
+  /* Recursion. */
+  else {
+    for (i_child = 0; i_child < the_tree->num_children; i_child++) {
+      get_leaf_names(the_tree->children[i_child], leaf_list);
+    }
+  }
+}
+
+/***************************************************************************
+ * Accumulate into an array of strings the list of all leaf labels
+ * that appear at or below a given tree.
+ ***************************************************************************/
+STRING_LIST_T * make_leaf_list
+ (TREE_T *         the_tree)
+{
+  STRING_LIST_T *  leaf_list;   /* The list of leaves. */
+
+  /* Allocate the list of leaves. */
+  leaf_list = new_string_list();
+
+  /* Make a list of all the leaves in the tree. */
+  get_leaf_names(the_tree, leaf_list);
+
+  return(leaf_list);
+}
+
+/*************************************************************************
+ * Helper function for trim_tree.
+ *************************************************************************/
+static TREE_T* trim_tree_recursive
+(TREE_T*        the_tree,
+ STRING_LIST_T* the_leaves)
+{
+
+  // Base case.
+  if (is_leaf(the_tree)) {
+    char* label = get_label(the_tree);
+
+    // Should we prune this leaf?
+    if (have_string(label, the_leaves)) {
+      return(the_tree);
+    } else {
+      if (verbosity > NORMAL_VERBOSE) {
+	      fprintf(stderr, "Removing leaf (%s).\n", label);
+      }
+      free_tree(FALSE, the_tree);
+      return(NULL);
+    }
+  } 
+
+  // Recursive case.
+  int num_children = get_num_children(the_tree);
+  int i_child;
+  int num_remaining_children = 0;
+  for (i_child = 0; i_child < num_children; i_child++) {
+
+    // Trim this child.
+    TREE_T* this_child = trim_tree_recursive(get_nth_child(i_child, the_tree),
+					     the_leaves);
+
+    // If the child is non-NULL, keep it.
+    if (this_child != NULL) {
+      the_tree->children[num_remaining_children] = this_child;
+      num_remaining_children++;
+    } else {
+      if (verbosity >= HIGHER_VERBOSE) {
+	      fprintf(stderr, "Removed a child.\n");
+      }
+    }
+  }
+
+  // If we removed children, check for zero or one child case.
+  if (num_remaining_children != num_children) {
+    if (verbosity >= HIGHER_VERBOSE) {
+      fprintf(stderr, "Changed from %d to %d children.\n", 
+	      num_children, num_remaining_children);
+    }
+
+    // Update the number of children.
+    the_tree->num_children = num_remaining_children;
+
+    // Check for one remaining child.
+    if (num_remaining_children == 1) {
+      TREE_T* this_child = get_nth_child(0, the_tree);
+      assert(this_child != NULL);
+
+      if (verbosity >= HIGHER_VERBOSE) {
+	      fprintf(stderr, "Collapsing a branch.\n");
+      }
+
+      // Compute the new branch length.
+      float new_length = get_length(the_tree) + get_length(this_child);
+      if (verbosity >= HIGHER_VERBOSE) {
+	      fprintf(stderr, "New length: %g + %g = %g\n", 
+		    get_length(the_tree), get_length(this_child), new_length);
+      }
+
+      // Copy the child into this location.
+      copy_tree(this_child, the_tree);
+
+      // Free the child.
+      free_tree(TRUE, this_child);
+
+      // Set the new branch length.
+      set_length(new_length, the_tree);
+    }
+
+    // Check for no remaining children.
+    else if (num_remaining_children == 0) {
+      free_tree(TRUE, the_tree);
+      return(NULL);
+    }
+  }
+
+  return(the_tree);
+}
+
+/*************************************************************************
+ * Remove leaves from a given tree.
+ *************************************************************************/
+TREE_T* trim_tree
+(BOOLEAN_T      allocate,
+ TREE_T*        the_tree,
+ STRING_LIST_T* the_leaves)
+{
+  TREE_T* return_value;
+
+  // If requested, allocate a copy of the tree.
+  if (allocate) {
+    return_value = allocate_tree();
+    copy_tree(the_tree, return_value);
+  } else {
+    return_value = the_tree;
+  }
+
+  // Do the trimming.
+  return_value = trim_tree_recursive(return_value, the_leaves);
+
+  return(return_value);
+}
+
+/*************************************************************************
+ * Free dynamic memory used by a tree.
+ *************************************************************************/
+void free_tree
+  (const BOOLEAN_T free_children, /* Free children as well? */
+   TREE_T * a_tree)
+{
+  int i_child;
+
+  if (a_tree == NULL) {
+    return;
+  }
+
+  /* Recursively free all the children in the tree. */
+  if (free_children == TRUE) {
+    for (i_child = 0; i_child < a_tree->num_children; i_child++) {
+      free_tree(free_children, a_tree->children[i_child]);
+    }
+  }
+
+  /* Free the tree struct. */
+  myfree(a_tree);
+}
+
+/***************************************************************************
+ * MAIN
+ ***************************************************************************/
+#ifdef MAIN
+
+#include "simple-getopt.h"
+VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+int main
+  (int    argc,
+   char * argv[])
+{
+  char *    tree_filename = NULL;
+  FILE *    tree_file = NULL;
+  int c = 0;
+	int option_count = 1;
+  int option_index = 0;
+  char* option_name = NULL;
+  char* option_value = NULL;
+	const char *  message = NULL;
+  TREE_T *  the_tree = NULL;
+  VERBOSE_T verbosity = NORMAL_VERBOSE;
+  cmdoption const options[] = {
+    { "verbosity", REQUIRED_VALUE }
+  };
+
+  // Define the usage message.
+  char      usage[400] = "";
+  strcat(usage, "USAGE: tree [options] <tree file>\n");
+  strcat(usage, "\n");
+  strcat(usage, "   Options:\n");
+  strcat(usage, "     -verbosity 1|2|3|4 (default = 2)\n");
+  strcat(usage, "\n");
+
+  /* Parse the command line. */
+	simple_setopt(argc, argv, option_count, options);
+  while(1) {
+    // Read the next option, and break if we're done.
+    c = simple_getopt(&option_name, &option_value, &option_index);
+    if (c == 0) {
+      break;
+    } else if (c < 0) {
+    	simple_getopterror(&message);
+      die("Error processing command line options (%s)\n", message);
+    }
+
+    if (strcmp(option_name, "verbosity") == 0) {
+      verbosity = FALSE;
+    }
+  }
+
+  // Read the single required argument.
+  if (option_index + 1 != argc) {
+    fprintf(stderr, usage);
+    exit(1);
+  }
+  tree_filename = argv[option_index];
+  /* Read both trees. */
+  if (open_file(tree_filename, "r", 1, "tree", "tree", &tree_file) == 0) {
+    exit(1);
+  }
+  read_tree(tree_file, &the_tree);
+  fclose(tree_file);
+
+  /* Write the tree to stdout. */
+  write_tree(the_tree, stdout);
+
+  /* Tie up loose ends. */
+  free_tree(TRUE, the_tree);
+  return(0);
+}
+
+#endif
