@@ -1,0 +1,153 @@
+<!--
+FILE: tomtom-req.html
+AUTHOR: Timothy Bailey
+CREATE DATE: 08/29/06
+PROJECT: TOMTOM
+REVISION: $$ -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta name="generator" content=
+"HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
+<title>TOM-TOM</title>
+<link href="metameme.css" rel="styleSheet" type="text/css">
+</head>
+<body bgcolor="white">
+<blockquote>
+<h1><img height="81" width="444" src="meta-meme.gif"></h1>
+<center>
+
+<h1>TomTom webserver project</h1>
+</center>
+
+The project has five main parts:<br>
+<ol>
+<li> Enhancements to TomTom
+<li> Providing nice XML output for TomTom
+<li> Constructing a webserver for TomTom
+<li>Creating/maintaining databases of target motifs
+<li>Adding a TomTom button to MEME output
+</ol>
+<br>
+
+<h3> 1. Enhancements to TomTom</h3>
+
+<ul>
+  <li>The target motif database format should include <b>species
+information</b> (as JASPAR and TRANSFAC) do, and the user should be
+able to specify what (set of) species to include in the TomTom search.&nbsp;
+E-values should take the restricted number of target motifs into
+account.</li>
+  <li>The target motif database format should include the <b>name of
+the source database</b> (eg, JASPAR, SCPD) that the motif is taken
+from.&nbsp; This will allow all databases to be combined and the user can
+select what (set of) databases for TomTom to search.&nbsp; E-values should
+take the restricted number of target motifs into account.</li>
+  <li>The user will be able to use one of several common formats for
+the <b>query </b>motif: MEME, Raw,
+FASTA-like, TRANSFAC and JASPAR/CONSITE (see
+    <a class="moz-txt-link-freetext"
+ href="http://treg.molgen.mpg.de/TREG_Comparator_Help.html#Input_formats">http://treg.molgen.mpg.de/TREG_Comparator_Help.html#Input_formats</a>)</li>
+  <li>TomTom must <b>output motif names</b> or some other human
+readable identifier, not just motif numbers.&nbsp; These will also need to
+be used to generate links to auxiliary data and LOGOS when the TomTom
+output is converted to XML.</li>
+  <li>Seqlogo2 requires "count matrices", whereas TomTom needs
+"probability
+matrices".&nbsp; So we need to <b>modify seqlogo2</b> to take probability
+matrices
+as input.&nbsp; This seems cleaner than maintaining two versions of each
+target database.&nbsp; (I added my new seqlogo2 program to the src/
+directory; it probably will need to go somewhere.)
+The new version of seqlogo should be able to read a database
+and extract a particular target motif given its identifier.
+It will align its motif with that of the query motif, input as
+a single cprobability matrix.<br>
+
+
+&nbsp;&nbsp;&nbsp; else later, but I didn't know where else to put it.</li>
+  <li>We will need a way (script) to extract a given target motif from
+the database for input to seqlogo2.</li>
+</ul>
+
+<h3> 2. XML Output for TomTom</h3>
+<ul>
+  <li>TomTom's output will be changed to XML.  This will be done
+in C, not as a post-processing script.  A style sheet will be
+created so that browsers will display the XML.&nbsp; <br>
+  </li>
+  <li>The XML output will list each motif in the target database, <b>sorted
+by increasing E-value</b>, whose E-value is below the E-value threshold.</li>
+  <li>For each target motif, the E-value, p-value and raw score and
+offset will be shown.</li>
+  <li>For each target motif, a <b>pairwise LOGO</b> alignment (made
+using seqlogo2) will be shown.</li>
+  <li>For each target motif, there will be a <b>link to more
+information</b> about the target motif (like the "view" button on
+JASPAR search output).&nbsp; These should link to the home website of the
+target database, if possible:</li>
+
+</ul>
+<blockquote>
+  <blockquote><a class="moz-txt-link-freetext"
+ href="http://jaspar.cgb.ki.se/cgi-bin/jaspar_db.pl?ID=MA0010&amp;rm=present">http://jaspar.cgb.ki.se/cgi-bin/jaspar_db.pl?ID=MA0010&amp;rm=present</a><br>
+    <a class="moz-txt-link-freetext"
+ href="http://www.biobase.de/cgi-bin/biobase/transfac/8.4/bin/getTFProf.cgi?M00100">http://www.biobase.de/cgi-bin/biobase/transfac/8.4/bin/getTFProf.cgi?M00100</a><br>
+  </blockquote>
+</blockquote>
+
+<h3>3. Constructing a website and webserver for TomTom</h3>
+<ul>
+  <li>The capabilities will be similar to the "compare" function at
+    <a class="moz-txt-link-freetext"
+ href="http://treg.molgen.mpg.de/cgi-bin/pfm_meme_form.pl">http://treg.molgen.mpg.de/cgi-bin/pfm_meme_form.pl</a></li>
+  <li>Search results will be returned immediately as an XML file, as
+with JASPAR and T_REG.<br>
+  </li>
+  <li>The TomTom webserver will allow users to input a query motif by
+cutting and pasting or by file upload.</li>
+  <li>The query motif may be in any of the formats supported by TomTom.<br>
+  </li>
+  <li>The user will select which target databases to search.&nbsp; One or
+more may be selected.</li>
+  <li>The user will select which species that target motifs may come
+from.&nbsp; More than one species may be selected.&nbsp; Logical groups (eg,
+vertebrates) may also be selected.<br>
+  </li>
+  <li>An example CGI script for uploading a motif file for searching a
+database is "mast.cgi" in the MEME SVN repository; this can be used as
+a starting point for the webserver.<br>
+  </li>
+</ul>
+
+<h3>4. Creating/maintaining databases of target motifs</h3>
+<ul>
+  <li>The TomTom website should be able to search JASPAR CORE, JASPAR
+PHYLO, JASPAR FAMILY, and BLOCKS.  A method to add new databases
+will be designed.<br>
+  </li>
+  <li>We need to establish a format for target databases that includes
+the species information and source database information.  I believe
+that the TRANSFAC format would be a logical starting point for
+developing a format for probability matrices.</li>
+  <li> TomTom will be able to search multiple databases at once, combining
+	the results.  All databases will need to be in the same, standard
+	format.
+</ul>
+
+<h3>5. Adding a TomTom button to MEME output</h3>
+<ul>
+  <li>The "Search Jaspar" button on the MEME output will be replaced
+with a "Search Motif Databases" button.</li>
+  <li>The button is created by script meme2html.pl, which will need to
+be modified.&nbsp; The button should be included for both DNA and protein
+motifs.<br>
+  </li>
+  <li>The MEME process_request.cgi script will be modified to create a
+request to the TomTom webserver instead of the JASPAR webserver.&nbsp; The
+request will include the type of motifs: DNA or protein.</li>
+</ul>
+
+<br>
+</body>
+</html>

@@ -1,0 +1,941 @@
+<!--
+FILE: tomtom-impl.html
+AUTHOR: Shobhit Gupta
+CREATE DATE: 9 Feb 2006
+PROJECT: MEME
+REVISION: $$ -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta name="generator" content=
+"HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
+<title>tom-tom implementation specification</title>
+<link href="metameme.css" rel="styleSheet" type="text/css">
+</head>
+<body bgcolor="white">
+<blockquote>
+<h1><img height="81" width="444" src="meta-meme.gif"></h1>
+<center>
+
+<h1>tom-tom implementation specification</h1>
+</center>
+
+
+
+<h2>Background</h2>
+<blockquote>
+
+
+<p>
+MAST computes "sequence p-values" defined as "the probability of a
+random sequence the width of the motif having score X or greater".
+The sequence model is 0-order Markov because then you can use DP to
+compute the score distribution for the whole motif as a function of
+the independent score distributions for each of the motif column
+scores.  The key idea is that the query motif is fixed, and we assume
+that the database of sequences we are comparing it to is 0-order
+Markov.  The score distribution for a single column of the query motif
+is trivial to compute since the sequence alphabet is finite and we
+know the background letter distribution: the probability of score X is
+just the sum of the background probabilities of the letters with score
+X according to the motif column.</p>
+
+<p>
+There are two differences from the motif-sequence case.  Firstly, the
+target database is motifs over an infinite "column" alphabet.
+Secondly, we want to score alignments that may only include a segment
+of the query motif.  Solutions to both of these problems are given
+below.</p>
+
+<p>
+The database is now motifs and we need a random model for them.  One
+possibility is to model motifs as 0-order Markov sequences of motif
+columns.  Note that the "sequence" alphabet for motifs is now not
+finite, so we can't trivially estimate a score distribution for a
+motif query column the way we did when the sequences were really
+sequences.  But since we are going to compare a query motif column to
+each target motif column anyway during the scoring phase, we can
+easily estimate the query motif column score distributions
+empirically.  To do so, for query motif column i, we record a list of
+all of its pairwise scores with each of the motif columns in the
+target motifs.  We then sort the list of scores, discretize them by
+scaling and rounding to integral scores and bin the scaled-rounded
+scores.  The probability of scaled-rounded score X is gotten by
+dividing the number of entries in bin X by the total number of target
+database motif columns.  This score distribution vector can be input
+to MAST's existing routine for computing the score distribution for a
+whole query motif.</p>
+
+<p>
+We now want the p-value of an alignment that may only include a
+contiguous subsegment of query motif columns.  Since we know the
+(empirical) score distributions for each query column, we can easily
+compute the score distributions for all subsegments of the query
+motif.  If we consider all overlaps of two query motifs of width N and
+M, enforcing a minimum overlap of w, then there are N + M - w
+possibilities.  Computing all those score distributions can be done by
+modifying MAST's existing routine so that it saves the score
+distributions for intermediate length subsegments (it already computes
+them).</p>
+
+<p>
+A Bonferroni adjustment will be needed to account for the multiple
+tests that arise due to allowing subsegment matches.  Code exists in
+MAST for this purpose.</p>
+
+<p>
+Following is a more detailed description of the above procedure.  In
+analogy to MAST, we define several different types of p-values.</p>
+
+</blockquote>
+
+<h2>Overview of algorithm</h2>
+
+<center>
+<img src="tomtom.png">
+</center>
+
+<blockquote>
+
+<p>
+The <code>tom-tom</code> program takes as input two sets of motifs,
+queries and targets.  Each query is searched against the complete set
+of targets, and the output is the resulting ranked list of targets per
+query.</p>
+
+<p>
+Thus, a simple pseudocode description of the algorithm is as
+follows:</p>
+
+<pre>
+foreach query
+  initialize a score array
+  foreach target
+    compute and store the query-target score
+  print the sorted list of targets for the current query
+</pre>
+
+<p>
+Essentially all of the complexity of the program lies in how the
+scores are computed, so we will spend some time describing this.
+Briefly, we compute one of several different types of scores.  This
+score is then converted into an expectation value (E-value).  These
+two tasks, score computation and E-value computation, are described in
+detail below.</p>
+
+<h3>
+Column-wise score computation</h3>
+
+<p>
+For a given pair of motifs, <code>tom-tom</code> considers all
+possible offsets between the query and the target of the reverse
+complement of the target, while requiring a minimum number of
+overlapping positions.  For a given offset, each overlapping position
+is scored using one of the seven measures defined below.  In subsequent
+steps, the column-wise scores are combined to get an overall
+p-value.</p>
+
+<ul>
+<p>
+<li>
+<h4>Average log-likelihood ratio (ALLR)</h4>
+
+<p>
+For two columns <i>X</i> and <i>Y</i> the average log-likelihood ratio
+(ALLR) is computed using the formula:</p>
+
+<div style="margin-left: 2em"><math>
+        ALLR = ( &#x3A3;<sub>b=A..T</sub> n<sub>bY</sub> 
+ln(f<sub>bX</sub>/p<sub>b</sub>) + &#x3A3;<sub>b=A..T</sub> n<sub>bX</sub>
+ln(f<sub>bY</sub>/p<sub>b</sub>) ) / 
+(&#x3A3;<sub>b=A..T</sub> n<sub>bX</sub> + n<sub>bY</sub> )
+</math>,</div></p>
+
+<p>where p<sub>b</sub> denotes the background letter frequencies,
+n<sub>b</sub> denotes the denotes the observed letter counts and
+f<sub>b</sub> denotes the observed letter frequencies estimated from
+n<sub>b</sub> by adding some pseudocounts.</p>
+
+<li>
+<h4>Pearson correlation coefficient (PCC)</h4>
+
+<p>
+For two columns <i>X</i> and <i>Y</i> the Pearson correlation
+coefficient (PCC) is computed using the formula:<p>
+
+<p><div style="margin-left: 2em"><math>
+        PCC = ( &#x3A3;<sub>b=A..T</sub> (X<sub>b</sub> - X<sub>avg</sub>) 
+(Y<sub>b</sub> - Y<sub>avg</sub>) ) / ( (&#x3A3;<sub>b=A..T</sub> 
+(X<sub>b</sub> - X<sub>avg</sub>)<sup>2</sup>) ( &#x3A3;<sub>b=A..T</sub> 
+(Y<sub>b</sub> - Y<sub>avg</sub>)<sup>2</sup>) )<sup>&frac12</sup>
+</math>,</div></p>
+<p>where X<sub>avg</sub> and Y<sub>avg</sub> are equal to (&frac14 &#x3A3;
+<sub>b=A..T</sub> X<sub>b</sub>) or just "&frac14", since (&#x3A3;
+<sub>b=A..T</sub> X<sub>b</sub>) = 1 for letter probability matrices. </p>
+
+<li>
+<h4>Kullback-Leiber divergence (KLD)</h4>
+
+The symmetric form of Kullback-Leiber divergence for two columns 
+X and Y is given by:
+<p><div style="margin-left: 2em"><math>
+        KLD = 1/2(&#x3A3;<sub>b=A..T</sub>X<sub>a</sub>log(X<sub>a</sub>)/
+Y<sub>a</sub> + &#x3A3;<sub>b=A..T</sub>Y<sub>a</sub>log(Y<sub>a</sub>)/
+X<sub>a</sub>)
+</math></div></p>
+
+<li>
+<h4>Eucleidian distance (ED)</h4>
+
+The Eucleidian distance between two columns X and Y is given by:
+<p><div style="margin-left: 2em"><math>
+        ED = - sqrt(&#x3A3;<sub>b=A..T</sub>(X<sub>a</sub> - Y<sub>a</sub>)
+<sup>2</sup>)
+</math></div></p>
+
+<p>Negative ED is used so that increasing score implies similarity.</p>
+
+<li>
+<h4>Sandelin and Wasserman score (SW)</h4>
+
+Sandelin and Wasserman introduced a new similarity function: 
+
+<p><div style="margin-left: 2em"><math>
+        SW = 2 - (&#x3A3;<sub>b=A..T</sub>(X<sub>a</sub> - Y<sub>a</sub>)
+<sup>2</sup>)
+</math></div></p>
+
+<li>
+<h4>Pearson &Chi;<sup>2</sup> p-value (PCST)</h4>
+
+<p>
+In order to compute the Pearson chi-squared score (PCS) for two
+columns <i>X</i> and <i>Y</i> a contingency table with margins is
+constructed.
+
+<center>
+<table cellspacing=5 cellpadding=5 border="yes">
+<tr>
+<th align="left" valign="top">&nbsp;</th>
+<th align="left" valign="top">A</th>
+<th align="left" valign="top">C</th>
+<th align="left" valign="top">G</th>
+<th align="left" valign="top">T</th>
+<th align="left" valign="top">&nbsp;</th>
+</tr>
+
+<tr>
+<th align="left" valign="top"><i>X</i> </th>
+
+<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>A</sub> </td>
+<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>C</sub> </td>
+<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>G</sub> </td>
+<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>T</sub> </td>
+<th align="left" valign="top"> <i>N</i> <sub> <i>x</i> </sub></th>
+</tr>
+
+<tr>
+<th align="left" valign="top"> <i>Y</i></th>
+
+<td align="left" valign="top"> <i>n</i> <sub><i>y</i>A</sub></td>
+<td align="left" valign="top"> <i>n</i> <sub> <i>y</i>C</sub></td>
+<td align="left" valign="top"> <i>n</i> <sub><i>y</i>G</sub></td>
+<td align="left" valign="top"> <i>n</i><sub><i>y</i>T</sub></td>
+<th align="left" valign="top"><i>N</i><sub><i>y</i></sub> </th>
+</tr>
+
+<tr>
+<td align="left" valign="top">&nbsp;</td>
+<th align="left" valign="top"><i>N</i><sub>A</sub></th>
+<th align="left" valign="top"><i>N</i><sub>C</sub> </th>
+<th align="left" valign="top"><i>N</i><sub>G</sub></th>
+<th align="left" valign="top"><i>N</i><sub>T</sub></th>
+<th align="left" valign="top"><i>N</i></th>
+</tr>
+</table>
+
+</center>
+
+<p>
+Using this table, the &Chi;<sup>2</sup> is computed using the formula:<p>
+
+<center>
+<div style="margin-left: 2em"><math>
+        &Chi;<sup>2</sup> = &#x3A3;<sub>j=X,Y</sub>&#x3A3;<sub>b=A..T</sub> 
+((<i>n<sup>o</sup><sub>jb</sub></i> - <i>n<sup>e</sup><sub>jb</sub></i>)
+<sup>2</sup>/ <i>n<sup>e</sup><sub>jb</sub></i>)
+</math>,</div></p>
+</center>
+
+<p>
+where <i>n<sup>o</sup><sub>jb</sub></i> is the observed number of base 
+<i>b</i> at position <i>j</i> and <i>n<sup>e</sup><sub>jb</sub></i> is
+the expected number of base at position j, calculated as
+<i>n<sup>e</sup><sub>jb</sub> = N<sub>j</sub>N<sub>b</sub>/ N</i>.</p>
+
+<p>
+The p-value (PCST) is calculated from this &Chi;<sup>2</sup> score 
+using 3 degrees of freedom. This p-value is treated as an additive score.
+</p>
+
+<li>
+<h4>Fisher-Irwin exact test p-value (FIET)</h4>
+
+<p>
+The Fisher-Irwin exact test is an analytical computation of the
+Pearson &Chi;<sup>2</sup> p-value. The marginal p-value of the 
+contingency table (shown above for PCST) follows the multiple 
+hypergeometric distribution:
+<center>
+<p><div style="margin-left: 2em"><math>
+P  = (<sup>N<sub>X</sub></sup><sub>N<sub>XA</sub></sub><sub>N<sub>XC</sub>
+</sub><sub>N<sub>XG</sub></sub><sub>N<sub>XT</sub></sub>)
+(<sup>N<sub>Y</sub></sup><sub>N<sub>YA</sub></sub><sub>N<sub>YC</sub>
+</sub><sub>N<sub>YG</sub></sub><sub>N<sub>YT</sub></sub>)/
+(<sup>N</sup><sub>N<sub>A</sub></sub><sub>N<sub>C</sub>
+</sub><sub>N<sub>G</sub></sub><sub>N<sub>T</sub></sub>)
+
+</math>,</div></p>
+</center>
+
+The two-sided p-value for the table is the sum of probabilities of all
+tables that are at least as extreme. This p-value (FIET) is computed 
+using the algorithm described by Mehta and Patel [1992].
+</ul>
+
+<h3>
+Offset p-value</h3>
+
+<p>
+The offset p-value corresponds to the match of a query motif versus a
+target motif with a fixed offset. The offset p-value is computed using a
+dynamic programming algorithm, similar to the motif position p-value
+computation in MAST.  For <code>tom-tom</code>, the steps of the
+algorithm are as follows:</p>
+
+<ol>
+
+<li>
+For a given motif Q, compute a matrix A of scores using one of the 
+seven column comparison functions described above (ALLR, PCC, ED, SW, 
+KLD, PCST, FIET). Each row in A corresponds to one column of the query 
+motif, and each column in A corresponds to a column in the target motif
+ database.
+
+<li>
+Linearly rescale the matrix A so that all entries lie between zero and
+some pre-determined integral value N (e.g., 100).  At the same time,
+round all entries in A to integers between 0 and N-1.
+
+<li>
+Compute a new matrix A', which contains the same number of rows as A,
+but contains N columns.  Each entry in A' is the frequency of
+observing a given value in the corresponding row in A.
+
+<li>
+For every subsequence of rows in A', compute a cumulative distribution
+of N bins, using the MAST dynamic programming algorithm.  Each entry
+in this distribution is the p-value associated with an observed
+scaled, rounded score over the given subsequence of query motif
+columns.  Note that this computation does not need to be repeated for
+every subsequence; rather, the MAST algorithm can be modified to store
+intermediate information.  Thus, rather than running the dynamic
+programming w<sup>2</sup> times for a query of with w, we only need to
+run the algorithm w times.
+
+<li>
+For every target in the database, and for every legal offset (i.e., an
+offset in which the target or its reverse complement overlaps with the
+query by at least a specified minimum number of columns), compute the
+sum of the scores from A, scale and round the resulting summed score,
+and convert it to a p-value using the corresponding cumulative
+distribution.
+
+</ol>
+
+
+
+<h3>
+Motif p-value</h3>
+
+<p>
+The motif p-value corresponds to the best match of the query versus
+the target with any offset.  This is computed by assuming that the
+offset p-values are independent and uniformly distributed.  The
+corresponding formula is
+
+<pre>
+    EV(p) = 1 - (1 - p)**n
+</pre>
+
+where p is the minimum offset p-value and n is the number of offsets
+tried in computing the minimum p-value.
+
+<p>
+To avoid round-off and speed the computation, the motif p-value is
+computed using the following macro from <code>mast.h</code>:</p>
+
+<pre>
+   /* compute the p-value of value of n samples of an extreme value whose
+      p-value is known and return it in r
+   */
+   #define EV(pvalue, n, r) \
+           (r) = (pvalue) * (n);           /* good approximation if small */ \
+           if (r &gt; .001) (r) = 1.0 - pow((1.0 - (pvalue)), (double)(n));
+</pre>
+
+
+<h3>E-value</h3>
+
+The E-value is the expected number of times that a motif p-value as
+small or smaller than the observed p-value would be observed in a
+random target motif database of the given size.  This is computed
+using a Bonferroni correction; i.e., it is simply the motif p-value
+multiplied by the number of target motifs in the database.
+
+</blockquote>
+
+<h2>Implementation</h2>
+<blockquote>
+
+<p>
+The <code>tom-tom</code> programs takes two sets of motifs, queries
+and targets in <ahref="meme-format.html">MEME format</a>.  Each query
+is searched against the complete set of targets, and the output is a
+tab-delimited file containing a ranked list of targets per query.
+
+<p>
+The main module reads in the query and target files using
+<code>read_meme_file</code> from <code>meme-io.h</code>. The function
+parses the given query and target files and stores the respective
+motifs in <code>query_motifs</code> and
+<code>target_motifs</code>. The background frequencies from the target
+database are stored in an array called <code>bg_freqs</code>.
+
+<p>
+Subsequently, all the retained query motifs are evaluated against the
+target set of motifs.</p>
+
+<ol>
+<li>
+<b>Computation of scores</b>
+<br>
+For a given query motif and for each target in the database, one of the
+score function (<code>allr_scores</code>, <code>pearson_scores</code>, 
+<code>chi_square_scores</code>, <code>fisher_irwin_scores</code>, 
+<code>sandelin_scores</code>, <code>rms_scores</code> or <code>
+kullback_scores</code>) is used to compute the score of every query 
+column versus every column of the target. The resulting scores are 
+stored in a matrix (defined in <code>matrix.h</code>) called <code>
+all_columnwise_scores </code>. This is a <i>w</i>-by-<i>N</i> matrix, 
+where <i>w</i> is the width of the query motif, and <i>N</i> is the 
+sum of the widths of all the target motifs.  This matrix will serve 
+both as a source for the computation of composite query-target scores
+ (for various overlaps) as well as for the computation of the 
+background probability distribution for every query motif alignment.
+
+
+<p><li>
+<b>Scaling of scores</b>
+
+<br>
+The function <code>scale_pssm</code> from <code>pssm.h</code> converts
+all of the entries in <code>all_columnwise_scores</code> to integers
+between 0 and <code>range</code>, where the input parameter
+<code>bins</code> is a constant (currently set to 100).
+
+<p><li>
+<b>Initialization of p-value lookup tables</b>
+
+<br>
+The data structure, <code>pvalue_lookup_matrix</code> is a
+three-dimensional matrix.  The first two dimensions of this data
+structure correspond to the start and stop positions of overlap with
+respect to the query.  At each of these locations will be stored a p-value
+lookup table, as computed by <code>get_pv_lookup</code> (in
+<code>pssm.h</code>).  Initially, however, all of the p-value lookup
+tables are initialized to be null pointers.  The tables are computed
+as needed, during the next two steps.
+
+<p><li>
+<b>Computation of p-value lookup tables</b>
+<br>
+Each target motif is compared to the query at all possible offsets.
+For a given offset, the overlap is computed, and the start and stop
+positions of the overlap provide an index into the
+<code>pvalue_lookup_matrix</code>.  If the corresponding entry in the
+matrix is NULL, then the appropriate p-value lookup table is computed
+and stored in the matrix.
+
+<p>
+To compute a single p-value lookup table, the function
+<code>get_matrix_rows</code> extracts a selection of rows (based on
+the start and stop positions of the current overlap) from
+<code>all_columnwise_scores</code>.  The resulting submatrix is the
+<code>pssm</code> parameter to <code>get_pv_lookup</code>.  The
+alphabet size parameter (<code>alen</code>) is the sum of the widths
+of all of the targets in the database.  The <code>background</code>
+array of letter frequencies is set to uniform values equal to 1/alen.
+
+<p><li>
+<b>Computation of scores, position p-values, motif p-values and E-values</b>
+
+<br>
+Once the appropriate p-value lookup table is either computed or
+retrieved from the <code>pvalue_lookup_matrix</code>, the sum of ALLR
+scores is computed from the <code>all_columnwise_scores</code>
+matrix, and the corresponding p-value is then extracted from the
+lookup table.  After computing these p-values for all offsets, the
+minimal p-value is selected and re-scaled according to the motif
+p-value formula given above.  This p-value is then multiplied by the
+number of target queries to give the E-value for the current
+query-target pair.
+</ol>
+
+
+
+</ol>
+</blockquote>
+
+<h2>Modules</h2>
+<blockquote>
+<p>
+The <code>tom-tom</code> program makes use of the following modules:
+
+<ul>
+
+<li>
+<code>tomtom.c</code>
+
+<ul>
+
+<p>
+<li>
+<code>allr_scores:</code> for columnwise comparison of two motifs using 
+ALLR as the distance measure.<br>
+<ul>
+<code>
+void allr_scores(<br>
+                      MOTIF_T*,//query_motif<br>
+                      MOTIF_T*,//target_motif<br>
+                      ARRAY_T*,//background_frequencies<br>
+		      MATRIX_T**,//output score matrix<br>
+		      char* //Program mode for print options :qq/dep<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>pearson_scores:</code> for columnwise comparison of two motifs 
+using pearson correlation score as the distance measure.<br>
+<ul>
+<code>
+void pearson_scores(<br>
+                      MOTIF_T*,//query_motif<br>
+                      MOTIF_T*,//target_motif<br>
+                      ARRAY_T*,//background_frequencies<br>
+		      MATRIX_T**,//output score matrix<br>
+		      char* //Program mode for print options :qq/dep<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>sandelin_scores:</code> for columnwise comparison of two motifs 
+using Sandelin-Wasserman score as the distance measure.<br>
+<ul>
+<code>
+void sandelin_scores(<br>
+                      MOTIF_T*,//query_motif<br>
+                      MOTIF_T*,//target_motif<br>
+                      ARRAY_T*,//background_frequencies<br>
+		      MATRIX_T**,//output score matrix<br>
+		      char* //Program mode for print options :qq/dep<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>rms_scores:</code> for columnwise comparison of two motifs 
+using Eucleidian distance scores.<br>
+<ul>
+<code>
+void rms_scores(<br>
+                      MOTIF_T*,//query_motif<br>
+                      MOTIF_T*,//target_motif<br>
+                      ARRAY_T*,//background_frequencies<br>
+		      MATRIX_T**,//output score matrix<br>
+		      char* //Program mode for print options :qq/dep<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>kullback_scores:</code> for columnwise comparison of two motifs 
+using Kullback-Leiber score.<br>
+<ul>
+<code>
+void kullback_scores(<br>
+                      MOTIF_T*,//query_motif<br>
+                      MOTIF_T*,//target_motif<br>
+                      ARRAY_T*,//background_frequencies<br>
+		      MATRIX_T**,//output score matrix<br>
+		      char* //Program mode for print options :qq/dep<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>chi_square_scores:</code> for columnwise comparison of two motifs 
+using pearson &Chi;<sup>2</sup> score as the distance measure. This 
+function requires the functions <code>gammq</code> (imported from 
+Numerical recipes in C) to get the pvalue. <code>gammq</code> in turn uses
+some more functions, viz. <code>gser, gcf & gammln</code>. These functions
+are also imported from Numerical recipes in C.
+<br>
+<ul>
+<code>
+void chi_square_scores(<br>
+                      MOTIF_T*,//query_motif<br>
+                      MOTIF_T*,//target_motif<br>
+                      ARRAY_T*,//background_frequencies<br>
+		      MATRIX_T**,//output score matrix<br>
+		      char* //Program mode for print options :qq/dep<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>gser:</code> a sub-function of <code>chi_square_scores</code>.
+<ul>
+<code>
+void gser(<br>
+	   float*, // gammser <br>
+	   float, // a <br>
+	   float, // x <br>
+	   float *, // gln<br>
+         );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>gcf:</code> a sub-function of <code>chi_square_scores</code>.
+<ul>
+<code>
+void gcf(<br>
+	   float*, // gammser <br>
+	   float, // a <br>
+	   float, // x <br>
+	   float *, // gln<br>
+         );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>gammln:</code> a sub-function of <code>chi_square_scores</code>.
+<ul>
+<code>
+void gammln(<br>
+	   double*<br>
+           );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>gammp:</code> a sub-function of <code>chi_square_scores</code>.
+<ul>
+<code>
+void gammp(<br>
+	   float*, // a<br> 
+	   float // x<br>
+         );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>gammq:</code> a sub-function of <code>chi_square_scores</code>.
+<ul>
+<code>
+void gammq(<br>
+	   float*, // a <br>
+	   float // x<br>
+         );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>fisher_irvin_scores:</code> for columnwise comparison of two motifs 
+using fisher-irwin score as the distance measure. This function generates a
+ <code>2 X 4</code> contingency table corresponding to the query and target
+column. This table is then input to the function <code>fexact</code> from 
+<code>fisher2.h</code> (adapted from an open source library <code>apophenia
+</code>). There are some additional dependencies of <code>fisher2.h</code>,
+ viz. <code>Boolean.h, Constants.h & Memory.h</code>. These modules have 
+also been imported from the external library.
+<ul>
+<code>
+void fisher_irvin_scores(<br>
+		      MOTIF_T*,//query_motif<br>
+                      MOTIF_T*,//target_motif<br>
+                      ARRAY_T*,//background_frequencies<br>
+		      MATRIX_T**,//output score matrix<br>
+		      char* //Program mode for print options :qq/dep<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>compare_motifs:</code> for parsing all possible overlaps of the
+query motif and target motif. Uses the function
+<code>compute_allr</code> to compute the score for a given overlap and
+returns the optimal overlap, and the corresponding score and pvalue.
+<ul>
+<code>
+double compare_motifs(<br>
+                      MATRIX_T*,//computed_scores<br>
+                      int*,//optimal_offset<br>
+                      MATRIX_T*,//reference matrix for pv lookup<br>
+                      MATRIX_T*,//pv lookup matrix<br>
+                      double*,//optimal pvalue<br>
+		      char*, //Program mode for print options :qq/dep<br>
+		      int*//Number of Overlapping bases<br>
+                      );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>compute_overlap_score:</code> computes the score for a given overlap
+of two motifs.<br>
+<ul>
+<code>
+double compute_overlap_score(<br>
+                    MATRIX_T*,//computed_scores<br>
+                    int,//current_configuration<br>
+                    MATRIX_T*,//reference matrix for pv lookup<br>
+                    MATRIX_T*,//pv lookup matrix<br>
+                    double*,<br>
+		    char* //Program mode for print options :qq/dep<br>
+                    );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>get_pv_lookup_new:</code> to get a pv_lookup table for the given 
+pssm. This function is adapted from <code>get_pdf_lookup</code> in 
+<code>pssm.h</code> to store intermediate score distributions which 
+are computed during dynamic programming. This function would eventually
+be moved to <code>pssm.h</code> and replace the original functions<br>
+<ul>
+<code>
+ARRAY_T* get_pv_lookup(<br>
+  MATRIX_T* pssm, // The PSSM.<br>
+  int range, // Maximum score in PSSM.<br>
+  int alen,  // Alphabet size.<br>
+  ARRAY_T* background,   // The background model.<br>
+  int, //Start position of query motif column<br>
+  int *, // index: last row of pv_lookup_matrix<br>
+  MATRIX_T*, // reference_matrix<br>
+  MATRIX_T* // pv_lookup_matrix<br>
+);
+</code>
+</ul>
+
+<p>
+<li>
+<code>get_pdf_lookup_new:</code> Used by <code>get_pv_lookup</code> 
+table. This function is adapted from <code>get_pdf_lookup</code> in 
+<code>pssm.h</code> to store intermediate score distributions which 
+are computed during dynamic programming. This function would eventually
+be moved to <code>pssm.h</code> and replace the original functions<br>
+
+<ul>
+<code>
+ARRAY_T* get_pdf_lookup(<br>
+  MATRIX_T* pssm, // The PSSM.<br>
+  int range, // Maximum score in PSSM.<br>
+  int alen,  // Alphabet size.<br>
+  ARRAY_T* background,   // The background model.<br>
+  int, //Start position of query motif column <br>
+  int *, // index: last row of pv_lookup_matrix <br>
+  MATRIX_T*, // reference_matrix <br>
+  MATRIX_T* // pv_lookup_matrix <br>
+);
+</code>
+</ul>
+
+<p>
+<li>
+<code>select_strand:</code> Parses tomtom output file and selects the 
+orientation for each query-output pair. Prints out the final output file.
+
+<ul>
+<code>
+void select_strand(<br>
+                   STRING_LIST_T*, // Source<br>
+                   STRING_LIST_T* // Destination<br>
+                   );<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>get_cons:</code> to get the nucleotide/amino acid consensus sequence 
+from a frequency matrix.
+<ul>
+<code>
+void get_cons(<br>
+		  MATRIX_T*,//freq matrix<br>
+		  char * // Consensus sequence
+                  );<br>
+</code>
+</ul>
+
+</ul>
+
+<p>
+<li>
+<code>fisher2.c</code>
+<ul>
+<li>
+<code>
+For function <code>fexact</code>. Requires other modules.
+<ul>
+<li>Memory.h
+<li>Boolean.h
+<li>Constants.h
+</ul>
+</ul>
+
+<p>
+<li>
+<code>meme-io.c</code>
+
+<ul>
+<li>
+<code>read_meme_file:</code> for reading query and target motifs into
+memory.<br>
+
+<ul><code>
+ void read_meme_file<br>
+  (char*      meme_filename, /* Name of MEME file. */<br>
+   STRING_LIST_T* requested_motifs, /* Indices of motifs to include. */<br>
+   double     e_threshold,   /* E-value to include motifs. */<br>
+   double     complexity_threshold, // For eliminating low-complexity motifs.<br>
+   double     p_threshold,   /* P-value to include motif occurences. */<br>
+   BOOLEAN_T  keep_unused,   // Keep unused transitions.<br>
+   ORDER_T**  order_spacing, /* Motif order and spacing (linear HMM). */<br>
+   ARRAY_T**  background,    /* Background emission distribution. */<br>
+   double     trans_pseudo,  /* Transition pseudocount. */<br>
+   double     spacer_pseudo, // Spacer pseudocounts (self-loop).<br>
+   int        strands,       // Number of strands to be stored (0|1|2).<br>
+   MATRIX_T** transp_freq,   /* Motif-to-motif transitions. */<br>
+   MATRIX_T** spacer_ave,    /* Average inter-motif distances. */<br>
+   int*       num_motifs,    /* Number of motifs retrieved. */<br>
+   MOTIF_T*   motifs);       /* The retrieved motifs. */<br>
+
+</code>
+</ul>
+
+</ul>
+
+<li>
+<code>pssm.c</code>
+
+<ul>
+<li>
+<code>scale_pssm:</code> to scale a pssm into an integer matrix.<br>
+<ul>
+<code>
+void scale_pssm(<br>
+  MATRIX_T *pssm, // The PSSM.<br>
+  int range       // The desired range.<br>
+);<br>
+</code>
+</ul>
+
+<p>
+<li>
+<code>matrix.c</code>
+<ul>
+<li>
+<code>
+get_matrix_rows:</code> to retrieve a subset of rows from a matrix,
+given the starting row index and ending row index.
+<br>
+<ul>
+<code>
+MATRIX_T* get_matrix_rows (<br>
+		      int,//Start row index<br>
+		      int,//End row index<br>
+		      MATRIX_T*//Input matrix<br>
+		      );<br>
+</code>
+</ul>
+</ul>
+
+<ul>
+<li>
+<code>
+Some of the matrix manipulation functions. <br>
+</ul>
+
+
+<p>
+<li>
+<code>array.c</code>
+<ul>
+<li>
+<code>
+Some of the array manipulation functions. <br>
+</ul>
+
+<p>
+<li>
+<code>string.c</code>
+<ul>
+<li>
+<code>
+Some of the string manipulation functions. <br>
+</ul>
+
+<p>
+<li>
+<code>simple_getopt.c</code>
+<ul>
+<li>
+<code>
+For parsing the command line arguments. <br>
+</ul>
+
+
+</ul>
+</blockquote>
+
+<hr>
+<p>Authors: Shobhit Gupta (shobhitg@u.washington.edu), William Noble
+(noble@gs.washington.edu) </p>
+
+<p><a href="/doc/index.html">Meta-MEME program documentation</a></p>
+
+<p><a href="http://metameme.sdsc.edu">Meta-MEME home</a></p>
+
+</body>
+</html>
+
+
+<!--
+
