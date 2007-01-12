@@ -1,0 +1,110 @@
+<HTML>
+
+<HEAD>
+<TITLE>Meta-MEME v3.0 - Data submission</TITLE>
+<base href="http://metameme.sdsc.edu/cgi-bin/submit-verify.cgi" target="_self" />
+<link rel="stylesheet" type="text/css" href="metameme.css" />
+<!--
+<script src="validate.js" type="text/javascript" language="JAVASCRIPT"></script>
+-->
+</HEAD>
+
+<body bgcolor="White"><IMG ALIGN='LEFT' SRC='../images/meta-meme.gif' Height='81' Width='444'><BR><BR><BR><BR><BR><BR>
+
+<H3>Data submission Form</H3>
+
+Use this form to submit DNA or protein sequences to Meta-MEME. In addition to your sequences, 
+Meta-MEME requires as input a <a href="http://www.sdsc.edu/MEME">MEME</a> motif analysis of your data. 
+Using the output from MEME, Meta-MEME will build a motif-based hidden Markov model of your sequences and will use the
+model to produce a multiple alignment of your sequences and to search a sequence database for homologous sequences.
+
+<P>Your data will be processed at the <a href="http://www.sdsc.edu/">San Diego Supercomputer Center</a> 
+and you will be directed to a URL that contains the links to your results.<HR>
+
+The name of a file containing a set of <a href="http://www.sdsc.edu/MEME">MEME motifs</a>from your sequences
+ This file will be used to build the initial hidden Markov model.
+<BR>
+
+
+<H3>Inputs</H3>
+Please enter the following inputs:<BR>
+<form method="post" action="/beta/cgi-bin/submit-verify.cgi" enctype="multipart/form-data" 
+onsubmit="return validateForm()" name="form1">
+<OL><LI> 
+<b>[Optional]</b> The name of a file containing a set of 
+<input type="radio" name="seqtype" value="DNA" >DNA or <input type="radio" name="seqtype" value="protein" checked />protein 
+sequences in an acceptable <a href="metameme-help-format.html">format</a>. 
+This file will be used to train the hidden Markov model.
+<BR>
+<input type="file" name="seq"  size="40" maxlength="80" 
+>
+
+<input type="file" name="meme" size="40" maxlength="80">
+
+<BR>
+<LI>
+<b>[Optional]</b> Description of your sequences:
+<BR>
+<input type="textfield" Name = "Description" VALUE="" Size="40">
+
+<LI>
+ The sequence database you want to search:<BR><select name="database">
+<option  value="PDB pdb.aa pdb.na">Protein Databank</option>
+<option  value="Non-redundant nr.aa nr.na">NCBI non-redundant database</option>
+<option  value="Monthly month.aa month.na">New NCBI entries this month</option>
+<option  value="Yeast yeast.aa yeast.na">Yeast (S. cerevisiae) genome</option>
+<option  value="C_elegans c_elegans.aa c_elegans.na">C. elegans genome</option>
+<option  value="Ecoli ecoli.aa ecoli.na">E. coli genome</option>
+<option  value="SWISS-PROT swissprot none">SWISS-PROT (protein only)</option>
+<option  value="Genpept genpept none">Genpept (protein only)</option>
+<option  value="DBEST none est">NCBI non-redundant EST database (DNA only)</option>
+<option  value="DBSTS none sts">NCBI non-redundant STS database (DNA only)</option>
+<option  value="Vector none vector">Vector subset of Genbank (DNA only)</option>
+<option  value="EPD none epd">Eukaryotic Promoter Database (DNA only)</option>
+</select></OL><BR>
+<!--
+<input type="submit" name=".submit" value="Submit" />
+<input type="reset" value="Clear Input" />
+-->
+<input type="hidden" name=".cgifields" value="mult" />
+<input type="hidden" name=".cgifields" value="seqtype" />
+<input type="hidden" name=".cgifields" value="occur" />
+<input type="hidden" name=".cgifields" value="search" />
+
+<HR>
+
+<H3>Outputs</H3>
+Please select the desired output(s).<BR>
+<OL>
+<LI> A motif-based hidden Markov model.<BR>
+<LI><input type="checkbox" name="mult" value="on" onclick="changeValue(this)" />
+A multiple alignment of the motif regions of your sequences.<BR>
+<LI><input type="checkbox" name="occur" value="on" onclick="changeValue(this)" />
+An analysis of the motif occurrences in your sequences.<BR>
+<LI><input type="checkbox" name="search" value="on" checked onclick="changeValue(this)" />
+A list of homologous sequences from the selected database.</OL><BR>
+<HR>
+
+<input type="submit" name=".submit" value="Submit" />
+<input type="reset" value="Clear Input" />
+<input type="hidden" name=".cgifields" value="mult" />
+<input type="hidden" name=".cgifields" value="seqtype" />
+<input type="hidden" name=".cgifields" value="occur" />
+<input type="hidden" name=".cgifields" value="search" />
+</form>
+<HR>
+
+<a href="metameme-intro.html">Return</a> to the Meta-MEME home page.<BR><BR>
+<I>Please send comments and questions to <a href="mailto:hz125@cs.columbia.edu">
+hz125@cs.columbia.edu
+</a>
+</I>
+
+</BLOCKQUOTE>
+</BODY>
+</HTML>
+
+
+
+
+
