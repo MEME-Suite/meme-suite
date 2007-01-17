@@ -24,27 +24,27 @@
 #include "mhmm-state.h"  // HMM data structure. 
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
-#include "fitevd.h"	 // Extreme value distribution routines. 
+#include "fitevd.h"   // Extreme value distribution routines. 
 #include "rdb-matrix.h"  // For reading background files 
 #include "match.h"       // Find a match in the traceback matrix.
-#include "pssm.h"	 // Needed for computing motif scores.
+#include "pssm.h"   // Needed for computing motif scores.
 #include "dp.h"
 
-#define FIRST_COL 1		// First "real" (non-padding)  sequence column.
+#define FIRST_COL 1    // First "real" (non-padding)  sequence column.
 
 /**************************************************************************
  * See .h file for description.
  **************************************************************************/
 ARRAY_T *read_background_file(
-  char*      bg_filename  		// Name of the file to read from. 
+  char*      bg_filename      // Name of the file to read from. 
 )
 {
   int i, j, alen1, alen2;
-  char *alpha1;				// alphabet in file
-  char *alpha2;				// target alphabet
+  char *alpha1;        // alphabet in file
+  char *alpha2;        // target alphabet
   RDB_MATRIX_T *rdb_matrix;
-  FILE *bg_file;	 		/* Pointer to the background file. */
-  ARRAY_T *background;			// Array of probs to return.
+  FILE *bg_file;       /* Pointer to the background file. */
+  ARRAY_T *background;      // Array of probs to return.
 
   /* Open the file for reading. */
   if (open_file(bg_filename, "r", FALSE, "background", "frequencies", &bg_file)
@@ -59,15 +59,15 @@ ARRAY_T *read_background_file(
   alpha1 = (char *)mymalloc(sizeof(char) * (alen1 + 1));
   for (i=j=0; i<alen1; i++) {
     char *wa = get_nth_string(i, rdb_matrix->row_names);
-    if (strlen(wa) > 1) continue;	// ignore tuples 
+    if (strlen(wa) > 1) continue;  // ignore tuples 
     alpha1[j++] = islower((int)wa[0]) ? toupper(wa[0]) : wa[0];
   }
   alpha1[j] = '\0';
-  alen1 = strlen(alpha1);		// length of alphabet in file
+  alen1 = strlen(alpha1);    // length of alphabet in file
 
   // Get the target alphabet without ambigs.
   alpha2 = get_alphabet(FALSE); 
-  alen2 = get_alph_size(ALPH_SIZE);	// length of target alphabet
+  alen2 = get_alph_size(ALPH_SIZE);  // length of target alphabet
 
   // Check that alphabets are the same length.
   if (alen1 != alen2)
@@ -122,8 +122,8 @@ ARRAY_T* get_background(
 * Print the dp and traceback matrices for debug purposes.
 **************************************************************************/
 void print_matrices(
-  int 	    num_hot_states,
-  int* 	    hot_states,
+  int       num_hot_states,
+  int*       hot_states,
   int seq_length,
   MATRIX_T* dp_matrix,
   MATRIX_T* trace_matrix
@@ -165,8 +165,8 @@ BOOLEAN_T viterbi_algorithm
   int       i_col;           // Index of current column in dp matrix.
   const int num_states = the_log_hmm->num_states;
   BOOLEAN_T motif_scoring = (motif_score_matrix != NULL);
-  int 	    num_hot_states = the_log_hmm->num_hot_states;
-  int* 	    hot_states = the_log_hmm->hot_states;
+  int       num_hot_states = the_log_hmm->num_hot_states;
+  int*       hot_states = the_log_hmm->hot_states;
   double    best_score;
   int       best_row;
   int       in_index;
@@ -188,10 +188,11 @@ BOOLEAN_T viterbi_algorithm
 
     // Consider each (hot) state in the model.
     for (i_hot = 0; i_hot < num_hot_states; i_hot++) {
-      MHMM_STATE_T*  this_state;      	// The current state in the model.
-      PROB_T         emit_logprob;    	// Log prob of emitting the current
-                                  	// character at the current position.
-      int	     start_col;	     	// Index of starting column of "motif" in dp matrix.
+      MHMM_STATE_T*  this_state;   // The current state in the model.
+      PROB_T         emit_logprob; // Log prob of emitting the current
+                                   // character at the current position.
+      int       start_col;         // Index of starting column of 
+                                   // "motif" in dp matrix.
   
       // Set current row.
       i_row = hot_states[i_hot];
@@ -201,8 +202,8 @@ BOOLEAN_T viterbi_algorithm
 
       // Ignore start and mid-motif states if doing motif-scoring.
       if (motif_scoring && ((this_state->type == START_MOTIF_STATE) ||
-			    (this_state->type == MID_MOTIF_STATE))) {
-	continue;
+          (this_state->type == MID_MOTIF_STATE))) {
+         continue;
       }
 
       //
@@ -212,48 +213,48 @@ BOOLEAN_T viterbi_algorithm
       //
       if (motif_scoring && this_state->type == END_MOTIF_STATE) {
         int w = this_state->w_motif;
-        start_col = i_col-w+1;       	   	// Start pos in sequence.
-        if (start_col < FIRST_COL) continue;	// Motif doesn't fit.
-        this_state -= (w - 1);		      	// Start of motif.
-	emit_logprob = get_matrix_cell(this_state->i_motif, start_col,
-				       motif_score_matrix);
+        start_col = i_col-w+1;                // Start pos in sequence.
+        if (start_col < FIRST_COL) continue;  // Motif doesn't fit.
+        this_state -= (w - 1);                // Start of motif.
+        emit_logprob = get_matrix_cell(this_state->i_motif, start_col,
+          motif_score_matrix);
       } else {
-        start_col = i_col;			// Start pos in sequence.
-	emit_logprob = get_array_item(int_sequence[i_col], 
-				      this_state->emit_odds);
+        start_col = i_col;      // Start pos in sequence.
+        emit_logprob = get_array_item(int_sequence[i_col], 
+              this_state->emit_odds);
       }
 
       // Find the preceding state with the highest score + transition cost.
       best_score = LOG_ZERO;
       best_row = -1;
       for (in_index = 0; in_index < this_state->ntrans_in; in_index++) {
-        double trans;	  	   // Transition cost to get here.
-        double prv_score; 	   // Best score in previous state.
-        double score;		   // Current score.
-	int prv_row;   		   // Index of the previous state. 
-	int prv_col;   		   // Index of the previous seq. pos. 
+        double trans;         // Transition cost to get here.
+        double prv_score;     // Best score in previous state.
+        double score;         // Current score.
+        int prv_row;          // Index of the previous state. 
+        int prv_col;          // Index of the previous seq. pos. 
 
         //
         // Get previous state from list of in-transitions to current state.
         //
-	// Previous state index.
-	prv_row = this_state->itrans_in[in_index];
+        // Previous state index.
+        prv_row = this_state->itrans_in[in_index];
 
-	// Previous sequence position.
+        // Previous sequence position.
         prv_col = start_col - 1;
 
-	// Transition cost to get here.
-        trans = get_array_item(in_index, this_state->trans_in);	
+        // Transition cost to get here.
+        trans = get_array_item(in_index, this_state->trans_in);  
 
-	// Previous state score.
+        // Previous state score.
         prv_score = get_matrix_cell(prv_row, prv_col, dp_matrix); 
 
-	// Total score to get here.
+        // Total score to get here.
         score = prv_score + trans; 
 
         //
         // Save best predecessor.
-	//
+        //
         if (score > best_score) {
           best_score = score;
           best_row = prv_row;
@@ -262,8 +263,8 @@ BOOLEAN_T viterbi_algorithm
 
       // Compute the score for this cell.
       if (local && best_score < 0.0) {  // Local and no positive predecessor.
-	best_score = emit_logprob > 0 ? emit_logprob : 0;
-	best_row = -1;
+        best_score = emit_logprob > 0 ? emit_logprob : 0;
+        best_row = -1;
       } else {                          // Positive predecessor or non-local.
         best_score += emit_logprob;
       }
@@ -275,15 +276,15 @@ BOOLEAN_T viterbi_algorithm
 
   // Traceback and scoring.
   return traceback_and_scoring(local ? LOCAL_VITERBI_SEARCH : 
-			       GLOBAL_VITERBI_SEARCH,
-			       compute_trace,
-			       num_states,
-			       seq_length,
-			       the_log_hmm,
-			       motif_scoring,
-			       dp_matrix,
-			       trace_matrix,
-			       this_match);
+             GLOBAL_VITERBI_SEARCH,
+             compute_trace,
+             num_states,
+             seq_length,
+             the_log_hmm,
+             motif_scoring,
+             dp_matrix,
+             trace_matrix,
+             this_match);
 }
 
 
@@ -333,49 +334,49 @@ void forward_algorithm
       
       // Don't bother with unreachable states.
       if (get_matrix_cell(i_row, i_col, dp_matrix) <= LOG_SMALL) {
-	continue;
+  continue;
       }
 
       // If we're in a motif, there is no transition cost.
       if ((this_state->type == START_MOTIF_STATE) ||
-	  (this_state->type == MID_MOTIF_STATE)) {
+    (this_state->type == MID_MOTIF_STATE)) {
 
-	set_matrix_cell(i_row + 1, i_col + 1, get_matrix_cell(i_row, i_col, 
-							  dp_matrix),
-			dp_matrix);
+  set_matrix_cell(i_row + 1, i_col + 1, get_matrix_cell(i_row, i_col, 
+                dp_matrix),
+      dp_matrix);
 
       } else {
-	int i_trans; // Index of current transition out of this state.
+  int i_trans; // Index of current transition out of this state.
 
-	// Added during optimization.
-	const int  ntrans_out = this_state->ntrans_out;
-	const int* itrans_out = this_state->itrans_out;
-	ARRAY_T*   trans_out = this_state->trans_out;
+  // Added during optimization.
+  const int  ntrans_out = this_state->ntrans_out;
+  const int* itrans_out = this_state->itrans_out;
+  ARRAY_T*   trans_out = this_state->trans_out;
 
-	// Add up the contributions from this state to the next column.
-	for (i_trans = 0; i_trans < ntrans_out; i_trans++) {
-	
-	  // Figure out where we're going to transition to.
-	  const int next_state = itrans_out[i_trans];
-	  
-	  // Figure out the log probability of reaching that state.
-	  const PROB_T total_logprob 
-	    = get_matrix_cell(i_row, i_col, dp_matrix) + 
-	    get_array_item(i_trans, trans_out);
+  // Add up the contributions from this state to the next column.
+  for (i_trans = 0; i_trans < ntrans_out; i_trans++) {
+  
+    // Figure out where we're going to transition to.
+    const int next_state = itrans_out[i_trans];
+    
+    // Figure out the log probability of reaching that state.
+    const PROB_T total_logprob 
+      = get_matrix_cell(i_row, i_col, dp_matrix) + 
+      get_array_item(i_trans, trans_out);
 
-	  // Store the cost in the next column.
-	  set_matrix_cell(next_state, i_col + 1, 
-			  LOG_SUM(get_matrix_cell(next_state, i_col + 1, 
-						  dp_matrix), 
-				  total_logprob), dp_matrix);
+    // Store the cost in the next column.
+    set_matrix_cell(next_state, i_col + 1, 
+        LOG_SUM(get_matrix_cell(next_state, i_col + 1, 
+              dp_matrix), 
+          total_logprob), dp_matrix);
 
-	  if (FORWARD_DEBUG) {
-	    fprintf(stderr, 
-		    "Adding %g (= %g + %g) for transition from %d to %d.\n",
-		    total_logprob, get_matrix_cell(i_row, i_col, dp_matrix),
-		    get_array_item(i_trans, trans_out), i_row, next_state);
-	  }
-	}
+    if (FORWARD_DEBUG) {
+      fprintf(stderr, 
+        "Adding %g (= %g + %g) for transition from %d to %d.\n",
+        total_logprob, get_matrix_cell(i_row, i_col, dp_matrix),
+        get_array_item(i_trans, trans_out), i_row, next_state);
+    }
+  }
       }
     }
 
@@ -383,42 +384,42 @@ void forward_algorithm
     this_char_index = int_sequence[i_col + 1];
     if (i_col + 1 != seq_length - 1) { // Skip flanking Xs
       for (i_row = 0; i_row < num_states; i_row++) {
-	MHMM_STATE_T* this_state = &(the_log_hmm->states[i_row]);
+  MHMM_STATE_T* this_state = &(the_log_hmm->states[i_row]);
 
-	PROB_T this_emit = get_array_item(this_char_index, 
-					  this_state->emit_odds);
+  PROB_T this_emit = get_array_item(this_char_index, 
+            this_state->emit_odds);
 
-	incr_matrix_cell(i_row, i_col + 1, this_emit, dp_matrix);
+  incr_matrix_cell(i_row, i_col + 1, this_emit, dp_matrix);
 
-	if (FORWARD_DEBUG) {
-	  fprintf(stderr, "Adding %g for char %d in [%d][%d] -> %g.\n", 
-		  this_emit, this_char_index, i_row, i_col + 1,
-		  get_matrix_cell(i_row, i_col + 1, dp_matrix));
-	}
+  if (FORWARD_DEBUG) {
+    fprintf(stderr, "Adding %g for char %d in [%d][%d] -> %g.\n", 
+      this_emit, this_char_index, i_row, i_col + 1,
+      get_matrix_cell(i_row, i_col + 1, dp_matrix));
+  }
 
-	// Set negative values to zero if we're doing local scoring.
-	if ((local) && (get_matrix_cell(i_row, i_col + 1, dp_matrix) < 0.0)) {
-	  set_matrix_cell(i_row, i_col + 1, 0.0, dp_matrix);
+  // Set negative values to zero if we're doing local scoring.
+  if ((local) && (get_matrix_cell(i_row, i_col + 1, dp_matrix) < 0.0)) {
+    set_matrix_cell(i_row, i_col + 1, 0.0, dp_matrix);
 
-	  if (FORWARD_DEBUG) {
-	    fprintf(stderr, "Setting negative value to zero at [%d][%d].\n",
-		    i_row, i_col + 1);
-	  }
-	}
+    if (FORWARD_DEBUG) {
+      fprintf(stderr, "Setting negative value to zero at [%d][%d].\n",
+        i_row, i_col + 1);
+    }
+  }
       }
     }
   }
 
   // Compute the sum of the last column.
   traceback_and_scoring(local ? LOCAL_TOTAL_SEARCH : GLOBAL_TOTAL_SEARCH,
-			FALSE, // Don't compute traceback.
-			num_states,
-			seq_length,
-		        the_log_hmm,
-			motif_scoring,
-			dp_matrix,
-			NULL,
-			this_match);
+      FALSE, // Don't compute traceback.
+      num_states,
+      seq_length,
+            the_log_hmm,
+      motif_scoring,
+      dp_matrix,
+      NULL,
+      this_match);
 }
 
 /**************************************************************************
@@ -428,21 +429,21 @@ void backward_algorithm
   (const int *       int_sequence,  // Sequence to be scored, int format. 
    const int         seq_length,    // The length of the sequence. 
    const MHMM_T *    the_log_hmm,   /* An HMM in which the distributions have 
-				       already been converted to log format. */
+               already been converted to log format. */
    MATRIX_T*         dp_matrix)     // Dynamic programming matrix. 
 {
   int            i_row;           // Index of current row in dp matrix. 
   int            i_col;           // Index of current column in dp matrix. 
   int            i_trans;         /* Index of current transition out of this 
-				     state. */
+             state. */
   int            this_char_index; // Index of current character in alphabet. 
   MHMM_STATE_T * this_state;      // The current state in the model. 
   int            prev_state;      // Index of the previous state.
   PROB_T         emit_logprob;    /* Log prob of emitting the current
-				     character at the current position. */
+             character at the current position. */
   PROB_T         before_logprob;  // emit_logprob + current_logprob. 
   PROB_T         total_logprob;   /* before_logprob + log prob of transition
-				     from current state to the next state. */
+             from current state to the next state. */
 
   // Added during optimization. 
   const int      num_states = the_log_hmm->num_states;
@@ -469,53 +470,53 @@ void backward_algorithm
       
       // Don't bother with unreachable states. 
       if (get_matrix_cell(i_row, i_col, dp_matrix) <= LOG_SMALL) {
-	continue;
+  continue;
       }
 
       // Compute the emission cost at the current position. 
       this_state = &(the_log_hmm->states[i_row]);
       if (i_col == seq_length-1) {
-	emit_logprob = 0.0; // Skip flanking Xs 
+  emit_logprob = 0.0; // Skip flanking Xs 
       } else {
-	emit_logprob
-	    = get_array_item(this_char_index, this_state->emit_odds);
+  emit_logprob
+      = get_array_item(this_char_index, this_state->emit_odds);
       }
 
       /* Compute the total cost at this position after emitting but
-	 before transitioning. */
+   before transitioning. */
       before_logprob = get_matrix_cell(i_row, i_col, dp_matrix) + 
-	emit_logprob;
+  emit_logprob;
 
-	 // If we're in a motif, there is no transition cost. 
+   // If we're in a motif, there is no transition cost. 
       if ((this_state->type == END_MOTIF_STATE) ||
-	  (this_state->type == MID_MOTIF_STATE)) {
-	set_matrix_cell(i_row - 1, i_col - 1, before_logprob, dp_matrix);
+    (this_state->type == MID_MOTIF_STATE)) {
+  set_matrix_cell(i_row - 1, i_col - 1, before_logprob, dp_matrix);
 
       } else {
 
-	// Add up the contributions from this state to the next column. 
-	ntrans_in = this_state->ntrans_in;
-	itrans_in = this_state->itrans_in;
-	trans_in = this_state->trans_in;
-	for (i_trans = 0; i_trans < ntrans_in; i_trans++) {
-	
-	  // Figure out where we're transitioning from. 
-	  prev_state = itrans_in[i_trans];
-	  
-	  // Figure out the log probability of reaching that state. 
-	  total_logprob = before_logprob + get_array_item(i_trans, trans_in);
+  // Add up the contributions from this state to the next column. 
+  ntrans_in = this_state->ntrans_in;
+  itrans_in = this_state->itrans_in;
+  trans_in = this_state->trans_in;
+  for (i_trans = 0; i_trans < ntrans_in; i_trans++) {
+  
+    // Figure out where we're transitioning from. 
+    prev_state = itrans_in[i_trans];
+    
+    // Figure out the log probability of reaching that state. 
+    total_logprob = before_logprob + get_array_item(i_trans, trans_in);
 
-	  // Store the cost in the previous column. 
-	  if (get_matrix_cell(prev_state, i_col-1, dp_matrix) 
-	      <= LOG_SMALL) {
-	    set_matrix_cell(prev_state, i_col-1, total_logprob, dp_matrix);
-	  } else {
-	    set_matrix_cell(prev_state, i_col-1, 
-			    LOG_SUM(get_matrix_cell(prev_state, i_col-1,
-						    dp_matrix),
-				    total_logprob), dp_matrix);
-	  }
-	}
+    // Store the cost in the previous column. 
+    if (get_matrix_cell(prev_state, i_col-1, dp_matrix) 
+        <= LOG_SMALL) {
+      set_matrix_cell(prev_state, i_col-1, total_logprob, dp_matrix);
+    } else {
+      set_matrix_cell(prev_state, i_col-1, 
+          LOG_SUM(get_matrix_cell(prev_state, i_col-1,
+                dp_matrix),
+            total_logprob), dp_matrix);
+    }
+  }
       }
     }
   }
@@ -545,15 +546,15 @@ BOOLEAN_T verify_matrices
     this_total = LOG_ZERO;
     for (i_state = 0; i_state < num_states; i_state++) {
       this_value = get_matrix_cell(i_state, i_seq, forward_matrix) +
-	get_matrix_cell(i_state, i_seq, backward_matrix);
+  get_matrix_cell(i_state, i_seq, backward_matrix);
       this_total = LOG_SUM(this_total, this_value);
     }
 
     // Check to see if the result is close to what we expect. 
     if (!almost_equal(forward_score, this_total, SLOP)) {
       fprintf(stderr, 
-	      "Matrix error for position %d: difference=%.4g.\n", i_seq,
-	      forward_score - this_total);
+        "Matrix error for position %d: difference=%.4g.\n", i_seq,
+        forward_score - this_total);
       abort();
       return(FALSE);
     }
@@ -591,13 +592,13 @@ void repeated_match_algorithm
    MATRIX_T* trace_matrix,  // Traceback matrix.
    MATCH_T*  this_match)    // Most probable path through model.
 {
-  int	    i_hot;	     // Index of current hot state.
+  int      i_hot;       // Index of current hot state.
   int       i_row;           // Index of current row in dp matrix.
   int       i_col;           // Index of current column in dp matrix.
   int       in_index;
   BOOLEAN_T motif_scoring = (motif_score_matrix != NULL);
-  int 	    num_hot_states = the_log_hmm->num_hot_states;
-  int* 	    hot_states = the_log_hmm->hot_states;
+  int       num_hot_states = the_log_hmm->num_hot_states;
+  int*       hot_states = the_log_hmm->hot_states;
   const int num_states = the_log_hmm->num_states;
 
   // Initialize the upper left corner to one.
@@ -640,8 +641,8 @@ void repeated_match_algorithm
       this_value = get_matrix_cell(i_row, prv_col, dp_matrix) - dp_threshold;
 
       if (top_row_value < this_value) {
-	top_row_value = this_value;
-	top_row_index = i_row;
+  top_row_value = this_value;
+  top_row_index = i_row;
       }
     } // state
 
@@ -674,7 +675,7 @@ void repeated_match_algorithm
       int           start_col;
 
       // Row zero score for being in a non-match region.
-      double 	    no_match_score;
+      double       no_match_score;
    
       // Get index of current state.
       i_row = hot_states[i_hot];
@@ -691,18 +692,18 @@ void repeated_match_algorithm
       //
       if (motif_scoring && this_state->type == END_MOTIF_STATE) {
         int w = this_state->w_motif;
-        start_col = i_col-w+1;			// Start pos in sequence.
+        start_col = i_col-w+1;      // Start pos in sequence.
 
-	// Check to be sure motif fits.
+  // Check to be sure motif fits.
         if (start_col < FIRST_COL) continue;
 
-        this_state -= (w - 1);			// Start of motif.
+        this_state -= (w - 1);      // Start of motif.
         emit_logprob = get_matrix_cell(this_state->i_motif, start_col,
-				       motif_score_matrix);
+               motif_score_matrix);
       } else {
         start_col = i_col;
         emit_logprob = get_array_item(int_sequence[i_col], 
-				      this_state->emit_odds);
+              this_state->emit_odds);
       }
 
       //
@@ -711,7 +712,7 @@ void repeated_match_algorithm
       //
 
       no_match_score = get_matrix_cell(0, start_col, dp_matrix);
-      top_row_value = no_match_score;	 
+      top_row_value = no_match_score;   
       top_row_index = 0;
 
       for (in_index = 0; in_index < this_state->ntrans_in; in_index++) {
@@ -726,18 +727,18 @@ void repeated_match_algorithm
         //
 
         // Previous state index.
-	prv_row = this_state->itrans_in[in_index];
+  prv_row = this_state->itrans_in[in_index];
 
-	// Previous sequence position.
+  // Previous sequence position.
         prv_col = start_col - 1;              
 
-	// Previous state score.
+  // Previous state score.
         prv_score = get_matrix_cell(prv_row, prv_col, dp_matrix);
 
-	// Transition cost to get here.
+  // Transition cost to get here.
         trans = get_array_item(in_index, this_state->trans_in); 
 
-	// Total score to get here.
+  // Total score to get here.
         score = prv_score + trans;
 
         //
@@ -759,12 +760,12 @@ void repeated_match_algorithm
 
   // Traceback and scoring.
   traceback_and_scoring(REPEATED_MATCH_SEARCH,
-			TRUE,   // Compute the trace.
-			num_states,
-	       		seq_length,
-			the_log_hmm,
-			motif_scoring,
-			dp_matrix,
-			trace_matrix,
-			this_match);
+      TRUE,   // Compute the trace.
+      num_states,
+             seq_length,
+      the_log_hmm,
+      motif_scoring,
+      dp_matrix,
+      trace_matrix,
+      this_match);
 } // repeated_match

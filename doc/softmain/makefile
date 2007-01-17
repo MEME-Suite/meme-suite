@@ -14,6 +14,8 @@ meme-suite.bbl: meme-suite.tex \
 	YML123Cbot.eps \
 	meme-flow.eps
 
+%.dvi : %.tex
+
 %.eps: %.fig
 	fig2dev -L eps $*.fig $*.eps
 

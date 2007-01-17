@@ -1238,6 +1238,7 @@ int main (int argc, char *argv[])
   FILE*     seq_file;
   char*     viterbi_string;   // Command line buffer.
   BOOLEAN_T viterbi;          // Use Viterbi scoring.
+  BOOLEAN_T local_scoring;    // Use local scoring.
   BOOLEAN_T motif_scoring;    // Perform motif-scoring.
   BOOLEAN_T use_pvalues;      // Convert motif scores to p-values.
   PROB_T    p_threshold;      // P-value threshold for motif hits.
@@ -1290,6 +1291,7 @@ int main (int argc, char *argv[])
   seq_filename = NULL;
   viterbi_string = NULL;
   viterbi = TRUE;
+  local_scoring = TRUE;
   motif_scoring = FALSE;
   use_pvalues = FALSE;
   p_threshold = -1;	// Don't do p-value scoring.
@@ -1318,6 +1320,7 @@ int main (int argc, char *argv[])
     // Define command line options.
     cmdoption const options[] = {
 			{"paths", REQUIRED_VALUE},
+			{"global", NO_VALUE},
 			{"pthresh", REQUIRED_VALUE},
 			{"both-strands", NO_VALUE},
 			{"ethresh", REQUIRED_VALUE},
@@ -1348,6 +1351,7 @@ int main (int argc, char *argv[])
     strcat(usage, "\n");
     strcat(usage, "   Options:\n");
     strcat(usage, "     --paths [single|all] (default=single)\n");
+    strcat(usage, "     --global (default=local)\n");
     strcat(usage, "     --pthresh <p-value>\n");
     strcat(usage, "     --both-strands\n");
     strcat(usage, "     --ethresh <E-value>\n");
@@ -1386,57 +1390,59 @@ int main (int argc, char *argv[])
       // Read the next option, and break if we're done.
       c = simple_getopt(&option_name, &option_value, &option_index);
       if (c == 0) {
-				break;
+	break;
       } else if (c < 0) {
       	simple_getopterror(&message);
-				die("Error process command line options (%s)\n", message);
+	die("Error process command line options (%s)\n", message);
       }
 
       if (strcmp(option_name, "paths") == 0) {
-				viterbi_string = option_value;
+	viterbi_string = option_value;
+      } else if (strcmp(option_name, "global") == 0) {
+	local_scoring = FALSE;
       } else if (strcmp(option_name, "pthresh") == 0) {
-				p_threshold = atof(option_value);
+	p_threshold = atof(option_value);
       } else if (strcmp(option_name, "both-strands") == 0) {
-				both_strands = TRUE;
+	both_strands = TRUE;
       } else if (strcmp(option_name, "ethresh") == 0) {
-				e_threshold = atof(option_value);
+	e_threshold = atof(option_value);
       } else if (strcmp(option_name, "fancy") == 0) {
-				print_fancy = TRUE;
+	print_fancy = TRUE;
       } else if (strcmp(option_name, "width") == 0) {
-				output_width = atoi(option_value);
+	output_width = atoi(option_value);
       } else if (strcmp(option_name, "nosort") == 0) {
-				sort_output = FALSE;
+	sort_output = FALSE;
       } else if (strcmp(option_name, "bg-file") == 0) {
-				bg_filename = option_value;
+	bg_filename = option_value;
       } else if (strcmp(option_name, "allow-weak-motifs") == 0) {
-				allow_weak_motifs = TRUE;
+	allow_weak_motifs = TRUE;
       } else if (strcmp(option_name, "progress") == 0) {
-				progress_every = atoi(option_value);
+	progress_every = atoi(option_value);
       } else if (strcmp(option_name, "verbosity") == 0) {
-				verbosity = (VERBOSE_T)atoi(option_value);
+	verbosity = (VERBOSE_T)atoi(option_value);
       } else if (strcmp(option_name, "noheader") == 0) {
-				print_header = FALSE;
+	print_header = FALSE;
       } else if (strcmp(option_name, "noparams") == 0) {
-				print_params = FALSE;
+	print_params = FALSE;
       } else if (strcmp(option_name, "notime") == 0) {
-				print_time = FALSE;
+	print_time = FALSE;
       } else if (strcmp(option_name, "quiet") == 0) {
-				print_header = print_params = print_time = FALSE;
-				verbosity = QUIET_VERBOSE;
+	print_header = print_params = print_time = FALSE;
+	verbosity = QUIET_VERBOSE;
       } else if (strcmp(option_name, "zselo") == 0) {
-				zero_spacer_emit_lo = TRUE;
+	zero_spacer_emit_lo = TRUE;
       } else if (strcmp(option_name, "gap-open") == 0) {
-				gap_open = atof(option_value);
+	gap_open = atof(option_value);
       } else if (strcmp(option_name, "gap-extend") == 0) {
-				gap_extend = atof(option_value);
+	gap_extend = atof(option_value);
       } else if (strcmp(option_name, "motif-scoring") == 0) {
-				motif_scoring = TRUE;
+	motif_scoring = TRUE;
       } else if (strcmp(option_name, "pseudo-weight") == 0) {
-				beta = atof(option_value);
+	beta = atof(option_value);
       } else if (strcmp(option_name, "pam") == 0) {
-				pam_distance = atof(option_value);
+	pam_distance = atof(option_value);
       } else if (strcmp(option_name, "score-file") == 0) {
-				sc_filename = option_value;
+	sc_filename = option_value;
       } 
     }
 
@@ -1599,17 +1605,17 @@ int main (int argc, char *argv[])
 
     // Perform the appropriate type of dynamic programming.
     if (viterbi) {
-      viterbi_algorithm(TRUE,
+      viterbi_algorithm(local_scoring,
 			get_int_sequence(sequence),
 			get_seq_length(sequence),
 			the_log_hmm,
-			TRUE,  // Get start/end since its a local match.
+			TRUE,  // Save Viterbi path?
 			motif_score_matrix,
 			dp_matrix,
 			trace_matrix,
 			this_match);
     } else {
-      forward_algorithm(TRUE,
+      forward_algorithm(local_scoring,
 			get_int_sequence(sequence),
 			get_seq_length(sequence),
 			the_log_hmm,
@@ -1619,8 +1625,8 @@ int main (int argc, char *argv[])
     }      
 
     // Store the score, ID, length and comment for later printing. 
-    assert(get_match_seq_length(this_match) == get_seq_length(sequence));
-    assert(get_match_seq_length(this_match) == get_seq_length(sequence));
+    //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
+    //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     store_sequence(motif_scoring,
 		   FALSE, // Don't print in mhmmscan format.
 		   output_width, 
@@ -1761,3 +1767,10 @@ int main (int argc, char *argv[])
   return(0);
 }
 #endif /* MAIN */
+
+/*
+ * Local Variables:
+ * mode: c++
+ * c-basic-offset: 2
+ * End:
+ */

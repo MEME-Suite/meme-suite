@@ -1,4 +1,4 @@
- /**************************************************************************
+/**************************************************************************
  * FILE: tomtom.c
  * AUTHOR: Shobhit Gupta
  * CREATE DATE: 02-21-06
@@ -347,7 +347,7 @@ int main(int argc, char *argv[])
 			  );
 	} else {
 	  fprintf(stderr,
-		  "Invalid Distance measure [allr|pearson|fish|chi]\n" 
+		  "Invalid Distance measure [allr|pearson|fish|chi|kullback|sandelin|rms]\n" 
 		  );
 	}
 
@@ -1568,11 +1568,11 @@ void fisher_irvin_scores(MOTIF_T* query_motif,
 	   index++) {
 	/* Sum the query and target frequencies for the alphabet letter */
 	/* No need to subtract the extra 0.25 - rint takes care of that. */
-	int quer_fre = (int) rint(((query_motif->num_sites + PSEUDOCOUNT)
+	int quer_fre = (int) rint((query_motif->num_sites
 				   * get_matrix_cell(index_query,
 						     index,
 						     query_motif->freqs)));
-	int targ_fre = (int) rint(((target_motif->num_sites + PSEUDOCOUNT)
+	int targ_fre = (int) rint((target_motif->num_sites
 				   * get_matrix_cell(index_target,
 						     index,
 						     target_motif->freqs)));

@@ -8,7 +8,7 @@
 #**********************************************************************/
 
 #defaults:
-my $pseudo_total = 1; 		# default total pseudocounts
+my $pseudo_total = 0; 		# default total pseudocounts
 my $alen = 4;
 my @letters = ('A', 'C', 'G', 'T');
 my %bg = ( 'A' => .25, 'C' => .25, 'G' => .25, 'T' => .25,);
@@ -198,28 +198,26 @@ foreach my $file (@files) {
 		$sum_row += $vals{$key2} = $bg{$key2};
 	    }
 	}
-	#$log_odds .= sprintf ("%1s");
-	#$letter_prob .= sprintf ("%1s");
+
 	$log_odds .= " ";
 	$letter_prob .= " ";
 	foreach my $key (@letters) {
 	    my $val1 = $vals{$key}/$sum_row;
-	    my $val2 = log($val1/$bg{$key}) / log(2.0);
-	    if ($val2 >= 0){
-		#$log_odds .= sprintf ("%1s");
-		$log_odds .= " ";
-	    }
+	    #my $val2 = log($val1/$bg{$key}) / log(2.0);
+	    #if ($val2 >= 0){
+		#$log_odds .= " ";
+	    #}
 	    $val1 = sprintf ("%2.6f", $val1);
-	    $val2 = sprintf ("%2.6f", $val2); 
-	    $log_odds .= "$val2\t";
+	    #$val2 = sprintf ("%2.6f", $val2); 
+	    #$log_odds .= "$val2\t";
 	    $letter_prob .= "$val1\t";
 	}
 	$letter_prob .= "\n";
-	$log_odds .= "\n";
+	#$log_odds .= "\n";
     }
     $letter_prob .= "\n";
 
-    print $log_odds;
+    #print $log_odds;
     print $letter_prob;
 
     close IN;

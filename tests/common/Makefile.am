@@ -19,14 +19,23 @@ AUTOMAKE_OPTIONS = no-dependencies
 DATAFILES = \
 	INO_up800.s \
 	adh.s \
+	crp0.fasta \
+	crp0-test.fasta \
+	crp0.meme.html \
 	crp0.s \
 	farntrans5.s \
 	lex0.s \
 	lipocalin.s \
+	lipo.fasta \
+	lipo-test.fasta \
+	lipo.meme.html \
 	mini-drosoph.s \
 	noq.s \
 	nr.freq \
 	nt.freq \
+  sample.meme \
+	simple.aln \
+	test_tree.txt \
 	uprot.freq \
 	yeast.nc.1.freq \
 	yeast.nc.3.freq \

@@ -235,7 +235,7 @@ int main(int argc, char *argv[]) {
           get_motif_id(motif), motif->length
         );
       }
-
+     
       score_sequence(
         sequence,
         motif, 

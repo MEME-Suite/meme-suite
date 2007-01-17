@@ -449,12 +449,13 @@ void remove_overlapping_palindromic_motifs(
     char c_seq_name[100], p_seq_name[100],
       c_program_name[100], p_program_name[100],
       c_feature_type[100], p_feature_type[100];
-    int c_seq_index, p_seq_index, c_motif, p_motif;
+    int c_seq_index, p_seq_index;
     char c_dir, p_dir, arbit, c_motif_sign, p_motif_sign;
-  
+    char p_motif[100], c_motif[100];
+
     // Current line
     sscanf(get_nth_string(i_line, lines),
-     "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%d+\"",
+     "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s\"",
      c_seq_name,
      c_program_name,
      c_feature_type,
@@ -464,12 +465,12 @@ void remove_overlapping_palindromic_motifs(
      &c_dir,
      &arbit,
      &c_motif_sign,
-     &c_motif
+     c_motif
      );
     
     // Previous line
     sscanf(get_nth_string(i_line-1, lines),
-     "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%d+\"",
+     "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s\"",
      p_seq_name,
      p_program_name,
      p_feature_type,
@@ -479,62 +480,62 @@ void remove_overlapping_palindromic_motifs(
      &p_dir,
      &arbit,
      &p_motif_sign,
-     &p_motif
+     p_motif
      );  
     
     if ((strcmp(c_seq_name, p_seq_name) == 0) 
-  && (c_motif == p_motif) && 
-  (c_dir != p_dir)){
+	&& (strcmp(c_motif, p_motif) == 0) && 
+	(c_dir != p_dir)){
 
-      // Get the overlap
+       // Get the overlap
       int overlap = 0;
       
       if ((p_seq_index >= c_seq_index) 
-    && (p_seq_index <= c_seq_index_end)) {
+	  && (p_seq_index <= c_seq_index_end)) {
  
-  overlap = (c_seq_index_end - p_seq_index + 1); 
+	overlap = (c_seq_index_end - p_seq_index + 1); 
   
       } else if ((p_seq_index_end >= c_seq_index) 
-    && (p_seq_index_end <= c_seq_index_end)) {
-
-  overlap = p_seq_index_end - c_seq_index + 1; 
-
+		 && (p_seq_index_end <= c_seq_index_end)) {
+	
+	overlap = p_seq_index_end - c_seq_index + 1; 
+	
       } else if ((p_seq_index_end <= c_seq_index_end) 
-     && (p_seq_index >= c_seq_index)) {
-
-  overlap = p_seq_index_end - p_seq_index + 1; 
- 
+		 && (p_seq_index >= c_seq_index)) {
+	
+	overlap = p_seq_index_end - p_seq_index + 1; 
+	
       } else if ((c_seq_index_end <= p_seq_index_end) 
-     && (c_seq_index >= p_seq_index)) {
-
-  overlap = c_seq_index_end - c_seq_index + 1; 
- 
+		 && (c_seq_index >= p_seq_index)) {
+	
+	overlap = c_seq_index_end - c_seq_index + 1; 
+	
       }
             
       // Compute percentage overlap.
       double c_overlap;
       c_overlap = (double) ((float) overlap) / 
-  ((float) (c_seq_index_end 
-      - c_seq_index + 1));
+	((float) (c_seq_index_end 
+		  - c_seq_index + 1));
       double p_overlap;
       p_overlap = (double) ((float) overlap) / 
-  ((float) (p_seq_index_end 
-      - p_seq_index + 1));
-
+	((float) (p_seq_index_end 
+		  - p_seq_index + 1));
+      
       // Delete, if one of the motif overlap is above theshold
       if ((c_overlap >= allowed_overlap) ||
-    (p_overlap >= allowed_overlap)) {
-  
-  if (c_pvalue > p_pvalue) {
-    // Delete current line
-    remove_string(get_nth_string(i_line, lines), 
-      lines);
-  } else {
-    // Delete previous line
-    remove_string(get_nth_string(i_line-1, lines), 
-      lines);
-  }
-  
+	  (p_overlap >= allowed_overlap)) {
+	
+	if (c_pvalue > p_pvalue) {
+	  // Delete current line
+	  remove_string(get_nth_string(i_line, lines), 
+			lines);
+	} else {
+	  // Delete previous line
+	  remove_string(get_nth_string(i_line-1, lines), 
+			lines);
+	}
+	
       }
     }
   }
@@ -632,12 +633,15 @@ void score_sequence(
   // of the reference sequence within the window.
   char* window_seq = (char *) mymalloc(sizeof(char) * (motif->length + 1));
   window_seq[motif->length] = '\0';
-
+  
   // Build PSSM for motif
   MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs, pseudocounts);
+  
 
   // Build tables to translate log-odds scores to p-values
   scale_pssm(pssm, 100);
+
+
   ARRAY_T* pv_lookup = get_pv_lookup(
     pssm, 
     100,

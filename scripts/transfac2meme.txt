@@ -18,7 +18,7 @@ $bg{"A"} = 0.25;
 $bg{"C"} = 0.25;
 $bg{"G"} = 0.25;
 $bg{"T"} = 0.25;
-$pseudo_total = 1; # default total pseudocounts
+$pseudo_total = 0; # default total pseudocounts
 
 $usage = "USAGE: transfac2meme [options] <matrix file>
 
@@ -235,15 +235,16 @@ while ($line = <$matrix_file>) {
         print("MOTIF $matrix_name\n\n");
         print("BL   MOTIF $matrix_name width=$width seqs=$num_seqs\n");
       }
-
-      # PSSM for MAST
-      print("log-odds matrix: alength= $num_bases w= $width n= 0 bayes= 0 E= 0\n");
-      for ($i_motif = 0; $i_motif < $width; $i_motif++) {
-	for ($i_base = 0; $i_base < $num_bases; $i_base++) {
-	  printf("%7.3f ", log( $motif{$i_base, $i_motif} / $bg{$bases[$i_base]} ) /log(2.0) );
-	}
-	print("\n");
-      }
+      
+      ## Log odds matrices not printed any longer: Psuedocounts required.
+      ## PSSM for MAST
+      ##print("log-odds matrix: alength= $num_bases w= $width n= 0 bayes= 0 E= 0\n");
+      ##for ($i_motif = 0; $i_motif < $width; $i_motif++) {
+	##for ($i_base = 0; $i_base < $num_bases; $i_base++) {
+	  ##printf("%7.3f ", log( $motif{$i_base, $i_motif} / $bg{$bases[$i_base]} ) /log(2.0) );
+	##}
+	##print("\n");
+      ##}
 
       # PSFM for Meta-MEME
       print("letter-probability matrix: ");
