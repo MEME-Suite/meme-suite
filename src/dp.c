@@ -171,9 +171,9 @@ BOOLEAN_T viterbi_algorithm
   int       best_row;
   int       in_index;
 
-  // Initialize the matrices
-  init_matrix(LOG_ZERO, dp_matrix);
-  init_matrix(-1, trace_matrix);
+  // The matrices should start life with safe values
+  init_matrix(LOG_ZERO, dp_matrix); // Minimal score
+  init_matrix(-1, trace_matrix); // Invalid state
 
   // Initialize the first column.
   set_matrix_cell(0, 0, 0.0, dp_matrix);
