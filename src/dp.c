@@ -171,6 +171,10 @@ BOOLEAN_T viterbi_algorithm
   int       best_row;
   int       in_index;
 
+  // Initialize the matrices
+  init_matrix(LOG_ZERO, dp_matrix);
+  init_matrix(-1, trace_matrix);
+
   // Initialize the first column.
   set_matrix_cell(0, 0, 0.0, dp_matrix);
   set_matrix_cell(0, 0, -1, trace_matrix);
