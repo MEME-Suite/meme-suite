@@ -1,0 +1,148 @@
+<html>
+<title>Meta-MEME: A unified motif search tool</title>
+<body>
+<blockquote>
+
+<p>
+<b>Usage:</b> <code>metameme [options] &lt;mode&gt; &lt;motifs&gt; &lt;database&gt;</code>
+
+<p>
+<b>Description:</b>
+
+<blockquote>
+<code>metameme</code> searches a sequence database for occurrences of
+a known collection of motifs.  The program can search DNA or protein
+databases, and can search for individual motifs, or for ordered series
+or unordered clusters of motifs.
+</blockquote>
+
+<p>
+<b>Inputs:</b>
+
+<ul>
+
+<p>
+<li>
+The <code>&lt;mode&gt;</code> parameter specifies how the search is
+performed.  Currently, <code>metameme</code> offers three search
+modes:
+
+<ul>
+
+<p>
+<li>
+<code>single</code>: Search independently with each motif.  The program
+reports all motif occurrences below a specified p-value threshold.
+
+<p>
+<li>
+<code>oops</code>: Require exactly <b>o</b>ne <b>o</b>ccurrence
+<b>p</b>er <b>s</b>equence.  Each sequence in the database is assigned
+a p-value, which is based on the product of the p-values of the
+individual motif occurrences in that sequence.  This algorithm is
+described in
+
+<blockquote>
+<a
+href="http://bioinformatics.oxfordjournals.org/content/abstract/14/1/48">Bailey
+and Gribskov. "Combining evidence using p-values: application to
+sequence homology searches." <i>Bioinformatics</i>. Vol. 14, pp. 48-54,
+1998.</a>
+</blockquote>
+
+<p>
+<li>
+<code>beadstring</code>: Require that motifs appear in a specified
+order.  The motifs are represented using a motif-based hidden Markov
+model, as described in
+
+<blockquote>
+<a
+href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/13/4/397">Grundy,
+Bailey, Elkan and Baker. "Meta-MEME: Motif-based Hidden Markov Models
+of Protein Families".  <i>Computer Applications in the
+Biosciences.</i> 13(4):397-406, 1997.</a> </blockquote>
+
+<p>
+<li>
+<code>anoops</code>: Allow <b>a</b>ny <b>n</b>umber <b>o</b>f
+<b>o</b>ccurrences <b>p</b>er <b>s</b>equence.  Like
+<code>beadstring</code>, this mode employs a motif-based hidden Markov
+model, but the model topology allows the motifs to occur in any order.
+Two variants of this model are described in
+
+<blockquote>
+<a
+href="http://noble.gs.washington.edu/papers/thesis.html">Grundy. <i>A
+Bayesian Approach to Motif-based Protein
+Modeling</i>. Ph.D. dissertation. University of California, San
+Diego. June, 1998.</a> </blockquote>
+
+and
+
+<blockquote>
+<a
+href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">Bailey
+and Noble. "Searching for statistically significant regulatory
+modules." <i>Bioinformatics (Proceedings of the European Conference on
+Computational Biology)</i>. 19(Suppl. 2):ii16-ii25, 2003.</a>
+</blockquote>
+
+</ul>
+
+<p>
+<li>
+<code>&lt;motifs&gt;</code>: A collection of DNA or protein motifs in XML
+format.  Typically, these will be motifs discovered using MEME or
+motifs extracted from an existing motif database.  The XML motif
+representation is described <a href="">here</a>.
+
+<p>
+<li>
+<code>&lt;database&gt;</code>: A collection of DNA or protein
+sequences in <a href="">FASTA format</a>.  These may be individual
+proteins, upstream DNA regions, or entire chromosomes.  Note that it
+is an error to provide DNA motifs and a protein database, or vice
+versa.
+
+</ul>
+
+<p>
+<b>Outputs:</b>
+
+<i>We need to discuss what the outputs should look like.</i>
+
+<p>
+<b>Options:</b>
+<blockquote>
+
+<p>
+<code>metameme</code> offers a large number of parameters, many of
+which only make sense in a subset of the four different search modes.
+The options are described here, grouped according to which modes they
+are applicable in.
+
+<p>
+<b>Options available in any search mode</b>
+
+<ul>
+
+<p>
+<li>
+<code>--motif &lt;id&gt;</code> Use only the specified motif.  This
+option may be repeated.  By default, all motifs are used.
+
+<p>
+<li>
+<code>--verbosity 1|2|3|4</code> Set the verbosity of status reports
+to standard error.  The default level is 2.
+
+</ul>
+
+
+<blockquote>
+
+
+</blockquote>
+</body>
+</html>
