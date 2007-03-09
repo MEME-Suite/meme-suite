@@ -22,52 +22,82 @@
 ## #
 ##
 
-AUTOMAKE_OPTIONS = no-dependencies
-
 # redefine make macros 
 CC = $(MPICC)
 AM_CFLAGS = $(MPIFLAGS)
-INCLUDES = -I.. $(MPIINC)
+INCLUDES = -I .. $(MPIINC)
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(AM_CFLAGS)
 LINK = $(CCLD) $(AM_CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
 
 bin_PROGRAMS = meme_p
+
+if MEME
 meme_p_SOURCES = \
         ../background.c \
+        ../background.h \
         ../banner.c \
+        ../banner.h \
+        ../chi.h \
         ../clock.c \
-        ../display.c \
+        ../clock.h \
         ../discretize.c \
+        ../display.c \
+        ../display.h \
         ../dpalign.c \
+        ../dpalign.h \
         ../em.c  \
+        ../em.h  \
         ../gamma.c \
+        ../gamma.h \
         ../hash.c \
+        ../hash.h \
         ../hash_alph.c \
+        ../hash_alph.h \
+        ../histogram.h \
         ../init.c  \
         ../io.c \
+        ../io.h \
         ../justlike.c \
         ../likelihood.c \
         ../llr.c \
-        ../logs.c \
+        ../llr.h \
         ../logodds.c \
+        ../logodds.h \
+        ../logs.c \
+        ../logs.h \
+        ../macros.h \
+        ../mast.h \
         ../mast-util.c \
         ../meme.c \
+        ../meme.h \
         ../meme_util.c \
         ../message.c \
+        ../message.h \
         ../motifs.c \
+        ../motifs.h \
         ../mp.c \
+        ../mp.h \
+        ../mtype.h \
         ../oops.c \
         ../prior.c  \
+        ../prior.h  \
         ../pssm-distr.c  \
+        ../pssm-distr.h  \
         ../read_seq_file.c \
+        ../read_seq_file.h \
+        ../read_sequence.c \
+        ../read_sequence.h \
         ../regress.c \
         ../seq2theta.c \
+        ../star.h \
         ../starts.c \
         ../subseq7.c \
-        ../tcm.c
+        ../tcm.c \
+        ../user.h
 
 # need this rule for making object files with mpicc
 COMPILE_RULE = $(COMPILE) -c `test -f $? || echo '$(srcdir)/'`$?
 
 %.o: ../%.c
 	$(COMPILE_RULE)
+endif

@@ -40,19 +40,8 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-SEDSPEC = \
-	-e 's%@version@%$(VERSION)%' 
+SEDSPEC = -e 's%@version@%$(VERSION)%' 
 
-HEAD = head-copyright
-TAIL = tail-copyright
-JSFILES = \
-	template-css.js \
-	template-footer.js \
-	template-header.js \
-	style-default.css
-
-INFILES = intro.in meme.in mast.in 
-IN_FORMATTED = ${INFILES:.in=.html}
 
 SUFFIXES = .in .html
 .in.html:
@@ -61,6 +50,17 @@ SUFFIXES = .in .html
 COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
+if MEME
+INFILES = intro.in meme.in mast.in
+IN_FORMATTED = ${INFILES:.in=.html}
+memehtmldir = $(WEBDIR)
+HEAD = head-copyright
+TAIL = tail-copyright
+JSFILES = \
+	template-css.js \
+	template-footer.js \
+	template-header.js \
+	style-default.css
 MEME_FILES = $(JSFILES) \
 	general-faq.html \
 	help_alphabet.html \
@@ -83,6 +83,12 @@ MEME_FILES = $(JSFILES) \
 	papers.html \
 	release_notes.html 
 
+MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
+
+endif
+
+if METAMEME
+metamemehtmldir = $(METAMEME_WEBDIR)
 METAMEME_FILES = metameme-help-format.html \
   mcast-intro.html \
   mcast-server.html \
@@ -99,24 +105,13 @@ METAMEME_FILES = metameme-help-format.html \
   submit-verify.html \
   validate.js
 
-if WEBSITE
-
-if MEME
-MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
-endif
-
-if METAMEME
 METAMEME_INSTALL = $(METAMEME_FILES)
+
 endif
 
-memehtmldir = $(WEBDIR)
-metamemehtmldir = $(METAMEME_WEBDIR)
-memehtml_DATA = $(MEME_INSTALL)
-metamemehtml_DATA = $(METAMEME_INSTALL)
-
+if WEBSITE
 # Setup index.html file. If MEME and METAMEME share the
 # same directory MEME gets the index.html file.
-install-data-hook:
 if MEME
 	cd $(WEBDIR); \
 	if [ ! -e index.html ]; then \
@@ -129,8 +124,10 @@ if METAMEME
 	    ln -s metameme-intro.html index.html; \
 	fi
 endif
-
 endif
+
+memehtml_DATA = $(MEME_INSTALL)
+metamemehtml_DATA = $(METAMEME_INSTALL)
 
 CLEANFILES = $(IN_FORMATTED) COPYRIGHT.html
 

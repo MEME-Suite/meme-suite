@@ -16,6 +16,7 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+if MEME
 DATAFILES = \
 	meme.INO_up800.oops \
 	meme.INO_up800.tcm \
@@ -32,5 +33,6 @@ DATAFILES = \
 	meme.lipocalin.oops \
 	meme.lipocalin.tcm \
 	meme.lipocalin.zoops
+endif
 
 EXTRA_DIST = $(DATAFILES)

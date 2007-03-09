@@ -34,8 +34,10 @@
 */
 	
 #define DEFINE_GLOBALS 
-#include "meme.h"
+#include "read_sequence.h"
 #include "general.h"
+#include "hash.h"
+#include "hash_alph.h"
 
 #define DATA_HASH_SIZE 100000
 #define LDNAB 30

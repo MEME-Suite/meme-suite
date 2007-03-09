@@ -14,6 +14,7 @@
 #define MEME_H
 
 #include "config.h"
+#include <read_sequence.h>
 #include <user.h>
 #include <macros.h>
 #include <mtype.h>

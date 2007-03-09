@@ -17,12 +17,4 @@ extern DATASET *read_seq_file(
   double seqfrac		/* fraction of input sequences to use */
 );
 
-extern BOOLEAN read_sequence(
-  FILE *data_file,              /* file containing sequences */
-  char **sample_name,           /* unique identifier of sequence */
-  char **sample_de,             /* descriptor of sequence */
-  char **sequence,              /* protein or DNA letters */
-  long *length                   /* length of sequence */
-);
-
 #endif

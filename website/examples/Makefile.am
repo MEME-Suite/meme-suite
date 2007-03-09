@@ -16,6 +16,7 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+if MEME
 if WEBSITE
 exdir = $(WEBDIR)/examples
 ex_DATA = $(EXAMPLES)
@@ -25,5 +26,6 @@ EXAMPLES = \
 	At.fa \
         sample-kabat.seq \
         sample-motif.dna 
+endif
 
 EXTRA_DIST = $(EXAMPLES)

@@ -15,7 +15,28 @@
 COMMON_PROGS = alphtype getsize readseq
 COMMON_LIB = libcommon.a
 
+# Build the source common to all the binaries into a library
+libcommon_a_SOURCES = \
+  background.c \
+  background.h \
+  general.h \
+  hash.c \
+  hash.h \
+  hash_alph.c \
+  hash_alph.h \
+  macros.h \
+  read_sequence.c \
+  read_sequence.h \
+  user.h
+
+alphtype_SOURCES = alphtype.c
+alphtype_LDADD = libcommon.a
+getsize_SOURCES = getsize.c meme-cs.h
+getsize_LDADD = libcommon.a -lm
+readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
+
 if MEME
+
 MEME_PROGS = meme.bin mast.bin meme-client.bin
 if SERVER 
 SERVER_PROGS = meme-server mast-server 
@@ -23,18 +44,98 @@ if PARALLEL
 SUBDIRS = parallel
 endif
 endif
-endif
+
+meme_client_bin_SOURCES = meme-client.c meme-cs.h readwrite.c readwrite.h
+mast_server_SOURCES = mast-server.c meme-cs.h readwrite.c readwrite.h
+meme_server_SOURCES = meme-server.c meme-cs.h readwrite.c readwrite.h
+
+mast_bin_LDADD = libcommon.a -lm
+mast_bin_SOURCES = \
+  clock.c \
+  clock.h \
+  diagram.c \
+  diagram.h \
+  logodds.c \
+  logodds.h \
+  macros.h \
+  mast.c \
+  mast.h \
+  motifs.c \
+  motifs.h \
+  mast-util.c \
+  projrel.h \
+  pssm-distr.c \
+  pssm-distr.h \
+  regress.c \
+  regress.h
+
+meme_bin_LDADD = libcommon.a -lm
+meme_bin_SOURCES = \
+  banner.c \
+  banner.h \
+  chi.h \
+  clock.c  \
+  clock.h \
+  discretize.c \
+  display.c  \
+  display.h \
+  dpalign.c  \
+  dpalign.h \
+  em.c  \
+  em.h \
+  gamma.c \
+  gamma.h \
+  histogram.h \
+  init.c  \
+  io.c \
+  io.h \
+  justlike.c \
+  likelihood.c \
+  llr.c \
+  llr.h \
+  logodds.c \
+  logodds.h \
+  logs.c \
+  logs.h \
+  macros.h \
+  mast.h \
+  mast-util.c \
+  meme.c \
+  meme.h \
+  meme_util.c \
+  message.c \
+  message.h \
+  motifs.c \
+  motifs.h \
+  mp.c \
+  mp.h \
+  mtype.h \
+  oops.c \
+  prior.c \
+  prior.h \
+  pssm-distr.c \
+  pssm-distr.h \
+  read_seq_file.c \
+  read_seq_file.h \
+  regress.c \
+  seq2theta.c \
+  star.h \
+  starts.c \
+  subseq7.c \
+  tcm.c
+
+MEME_DATAFILES = diagram.y
+
+endif               
 
 if METAMEME
+
 METAMEME_LIB = libmetameme.a
 METAMEME_PROGS = clustalw-io clustalw2fasta draw-mhmm fasta-io fitevd log-hmm \
                  meme-io mhmm mhmm-io mhmme mhmms mhmmscan \
                  motiph shadow motif-scan tomtom tree
-endif
 
 # Describe the dependencies and build options for each executable
-alphtype_SOURCES = alphtype.c
-alphtype_LDADD = libcommon.a
 clustalw2fasta_SOURCES = clustalw2fasta.c
 clustalw2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw2fasta_LDADD = libmetameme.a -lm
@@ -50,26 +151,12 @@ fasta_io_LDADD = libmetameme.a -lm
 fitevd_SOURCES = fitevd.c
 fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
 fitevd_LDADD = libmetameme.a -lm
-getsize_SOURCES = getsize.c
-getsize_LDADD = libcommon.a -lm
 log_hmm_SOURCES = log-hmm.c
 log_hmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 log_hmm_LDADD = libmetameme.a -lm
-mast_bin_SOURCES = mast.c clock.c diagram.c mast-util.c pssm-distr.c \
-                   logodds.c motifs.c regress.c
-mast_bin_LDADD = libcommon.a -lm
-mast_server_SOURCES = mast-server.c readwrite.c
-meme_bin_SOURCES = clock.c display.c dpalign.c em.c init.c mast-util.c \
-               pssm-distr.c meme.c meme_util.c seq2theta.c starts.c prior.c \
-               justlike.c oops.c tcm.c banner.c gamma.c likelihood.c subseq7.c \
-               discretize.c mp.c message.c llr.c io.c logs.c logodds.c \
-               motifs.c regress.c
-meme_bin_LDADD = libcommon.a -lm
-meme_client_bin_SOURCES = meme-client.c readwrite.c
 meme_io_SOURCES = meme-io.c
 meme_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 meme_io_LDADD = libmetameme.a -lm
-meme_server_SOURCES = meme-server.c readwrite.c
 mhmm_SOURCES = mhmm.c
 mhmm_LDADD = libmetameme.a -lm
 mhmm_io_SOURCES = mhmm-io.c
@@ -85,7 +172,6 @@ mhmmscan_LDADD = libmetameme.a libcommon.a -lm
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS)
 motiph_SOURCES = motiph.c
 motiph_LDADD = libmetameme.a -lm
-readseq_SOURCES = readseq.c ureadseq.c $(READSEQ_ADDSRC)
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS)
 shadow_SOURCES = shadow.c
 shadow_LDADD = libmetameme.a -lm
@@ -100,137 +186,94 @@ tree_CFLAGS = -DMAIN $(AM_CFLAGS)
 tree_LDADD = libmetameme.a -lm
 
 # Build the source common to all the metameme binaries into a library
-libmetameme_a_SOURCES = alignment.c \
+libmetameme_a_SOURCES = \
+  alignment.c \
+  alignment.h \
   alphabet.c \
-  tomtom.c \
+  alphabet.h \
   array.c \
+  array.h \
+  background.c \
+  background.h \
+  Boolean.h \
   build-hmm.c \
+  build-hmm.h \
   clustalw-io.c \
+  clustalw-io.h \
+  Constants.h \
   dp.c \
+  dp.h \
   evomodel.c \
+  evomodel.h \
   fasta-io.c \
+  fasta-io.h \
+  fcodon.h \
   fisher2.c \
+  fisher2.h \
   fitevd.c \
+  fitevd.h \
   gendb.c \
+  gendb.h \
   karlin.c \
+  karlin.h \
   log-hmm.c \
+  log-hmm.h \
   match.c \
+  match.h \
   matrix.c \
+  matrix.h \
   meme-io.c \
+  meme-io.h \
+  Memory.h \
   metameme.c \
+  metameme.h \
+  metameme-macros.h \
   mhmms.c \
+  mhmms.h \
   mhmm-state.c \
+  mhmm-state.h \
   motif.c \
+  motif.h \
   motiph-scoring.c \
+  motiph-scoring.h \
   object-list.c \
+  object-list.h \
   order.c \
+  order.h \
   params.c \
+  params.h \
   pssm.c \
+  pssm.h \
   qsort.c \
   rdb-matrix.c \
+  rdb-matrix.h \
   read-mhmm.c \
+  read-mhmm.h \
   seq.c \
+  seq.h \
   simple-getopt.c \
+  simple-getopt.h \
+  star.h \
   string-list.c \
+  string-list.h \
   subst-matrix.c \
+  subst-matrix.h \
   substmatrix-table.c \
+  substmatrix-table.h \
+  tomtom.c \
+  tomtom.h \
   tree.c \
+  tree.h \
   utils.c \
-  write-mhmm.c
+  utils.h \
+  write-mhmm.c \
+  write-mhmm.h
 
-# Build the source common to all the meme binaries into a library
-libcommon_a_SOURCES = hash.c hash_alph.c background.c read_seq_file.c
+METAMEME_DATAFILES =
+endif
+
 
 bin_PROGRAMS = $(COMMON_PROGS) $(MEME_PROGS) $(SERVER_PROGS) $(METAMEME_PROGS)
 noinst_LIBRARIES = $(COMMON_LIB) $(METAMEME_LIB)
 
-EXTRA_DIST = diagram.y \
-        aa.h \
-        align.h \
-        alignment.h \
-        alphabet.h \
-        array.h \
-        background.h \
-        banner.h \
-        Boolean.h \
-        build-hmm.h \
-        chi.h \
-        clock.h \
-        clustalw-io.h \
-        Constants.h \
-        curves.h \
-        diagram.h \
-        display.h \
-        dpalign.h \
-        dp.h \
-        em.h \
-        evomodel.h \
-        fasta-io.h \
-        fcodon.h \
-        fisher2.h \
-        fitevd.h \
-        gamma.h \
-        gendb.h \
-        general.h \
-        hash_alph.h \
-        hash-alph.h \
-        hash.h \
-        hashu.h \
-        histogram.h \
-        ic.h \
-        io.h \
-        karlin.h \
-        llr.h \
-        log-hmm.h \
-        logodds.h \
-        logs.h \
-        macros.h \
-        mast.h \
-        match.h \
-        matrix.h \
-        meme-cs.h \
-        meme.h \
-        meme-io.h \
-        Memory.h \
-        message.h \
-        metameme.h \
-        metameme-macros.h \
-        meta-pssm-distr.h \
-        mhmms.h \
-        mhmm-state.h \
-        motif.h \
-        motifnormal.h \
-        motifs.h \
-        motiph-scoring.h \
-        mp.h \
-        mtype.h \
-        nrutil.h \
-        object-list.h \
-        order.h \
-        params.h \
-        prior.h \
-        ProfileNormal.h \
-        projrel.h \
-        pssm-distr.h \
-        pssm.h \
-        rdb-matrix.h \
-        read-mhmm.h \
-        read_seq_file.h \
-        readwrite.h \
-        regress.h \
-        rtarray.h \
-        seq.h \
-        shuffle_int.h \
-        simple-getopt.h \
-        split.h \
-        star.h \
-        string-list.h \
-        strlcpy.h \
-        subst-matrix.h \
-        substmatrix-table.h \
-        tomtom.h \
-        tree.h \
-        ureadseq.h \
-        user.h \
-        utils.h \
-        write-mhmm.h
+EXTRA_DIST = $(MEME_DATAFILES) $(METAMEME_DATAFILES)

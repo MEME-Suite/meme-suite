@@ -41,10 +41,18 @@ SUFFIXES= .pl .cgi
 .pl.cgi:
 	$(SED) $(SEDSPEC) $< > $@
 
+if MEME
+
 MEME_FILES = job-status.pl \
              mast.pl \
              meme.pl \
              process_request.pl
+
+MEME_CGI = job-status.cgi mast.cgi meme.cgi process_request.cgi
+
+endif
+
+if METAMEME
 
 METAMEME_FILES = metameme.pl \
                  nph-endpointtest.pl \
@@ -53,17 +61,13 @@ METAMEME_FILES = metameme.pl \
                  mhmm_process_request.pl \
                  submit-verify.pl
 
-if MEME
-MEME_CGI = job-status.cgi mast.cgi meme.cgi process_request.cgi
-endif
-
-if METAMEME
 METAMEME_CGI = metameme.cgi \
   nph-endpointtest.cgi \
   nph-mcast-submit.cgi \
   nph-placeholder.cgi  \
   mhmm_process_request.cgi  \
   submit-verify.cgi
+
 endif
 
 if WEBSITE

@@ -237,6 +237,21 @@ meme_config: meme_config.txt
 meme_config.csh: meme_config.csh.txt
 	$(SED) $(SEDSPEC) $? > $@
 
+MEME_CLEANFILES = \
+	$(TXT_FORMATTED) \
+	convert2html.pl \
+	meme2html \
+	mast2html 
+
+# This files should be included in the distribution
+MEME_EXTRA_DIST = \
+	$(TXTFILES) \
+	$(REST) \
+	$(TESTS) \
+  runcheck \
+	convert2html.txt \
+	meme2html.pl \
+	mast2html.pl 
 
 endif
 
@@ -274,33 +289,17 @@ memehtml2text: memehtml2text.pl
 # Define which files to delete if target is 'make clean'.
 METAMEME_CLEANFILES = $(SCRIPTS_METAMEME) $(METAMEME_TESTS)
 
-
-endif
-
-COMMON_EXTRA_DIST = fasta-get-markov.txt jaspar2meme.pl
-COMMON_CLEANFILES = fasta-get-markov jaspar2meme
-
-MEME_CLEANFILES = \
-	$(TXT_FORMATTED) \
-	convert2html.pl \
-	meme2html \
-	mast2html 
-
-# This files should be included in the distribution
-MEME_EXTRA_DIST = \
-	$(TXTFILES) \
-	$(REST) \
-	$(TESTS) \
-  runcheck \
-	convert2html.txt \
-	meme2html.pl \
-	mast2html.pl 
-
 METAMEME_EXTRA_DIST = 2html.pl \
 	mcast.pl \
 	mhmm2html.pl \
 	memehtml2text.pl \
   metatest.pl
+
+
+endif
+
+COMMON_EXTRA_DIST = fasta-get-markov.txt jaspar2meme.pl
+COMMON_CLEANFILES = fasta-get-markov jaspar2meme
 
 TESTS = $(MEME_TESTS) $(METAMEME_TESTS)
 bin_SCRIPTS = $(SCRIPTS_COMMON) $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) \

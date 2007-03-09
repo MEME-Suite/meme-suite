@@ -11,9 +11,13 @@
 # This Makefile adds testing input files to the distribution.
 
 # These files should be included in the distribution.
-EXTRA_DIST = crp0.fasta \
+if METAMEME
+DATAFILES = crp0.fasta \
   crp0.meme-io \
   crp0.prior \
   lipo.fasta \
   lipo.meme-io \
   lipo.prior
+endif
+
+EXTRA_DIST = $(DATAFILES)

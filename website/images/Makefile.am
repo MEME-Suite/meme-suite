@@ -19,15 +19,7 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if WEBSITE
-memeimgdir = $(WEBDIR)/images
-memeimg_DATA = $(MEME_IMAGES)
-if METAMEME
-metamemeimgdir = $(METAMEME_WEBDIR)/images
-metamemeimg_DATA = $(METAMEME_IMAGES)
-endif
-endif
-
+if MEME
 MEME_IMAGES = acb_logo.png \
 	            bkg.jpg \
 	            mast.png \
@@ -53,10 +45,22 @@ MEME_IMAGES = acb_logo.png \
 	            plus.gif \
 	            plusbottom.gif
 
+if WEBSITE
+memeimgdir = $(WEBDIR)/images
+memeimg_DATA = $(MEME_IMAGES)
+endif
+endif
+
+if METAMEME
 METAMEME_IMAGES = mcast-logo.png \
                   meta-meme.gif \
                   mcast-logo.fig \
                   sdsc.gif
+if WEBSITE
+metamemeimgdir = $(METAMEME_WEBDIR)/images
+metamemeimg_DATA = $(METAMEME_IMAGES)
+endif
+endif
 
 
 EXTRA_DIST = $(MEME_IMAGES) $(METAMEME_IMAGES)

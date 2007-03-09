@@ -10,7 +10,9 @@
 
 # This Makefile adds known good testing output files to the distribution.
 
+if METAMEME
 # These files should be included in the distribution
 EXTRA_DIST = test.fasta \
   test.consensus.fasta \
   test.nogap.fasta
+endif

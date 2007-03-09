@@ -11,7 +11,8 @@
 # This Makefile adds known good testing output files to the distribution.
 
 # These files should be included in the distribution.
-EXTRA_DIST = crp0.complete.all.mhmms \
+if METAMEME
+DATAFILES = crp0.complete.all.mhmms \
   crp0.complete.fim.all.mhmms \
   crp0.complete.fim.single.mhmms \
   crp0.complete.single.mhmms \
@@ -43,3 +44,6 @@ EXTRA_DIST = crp0.complete.all.mhmms \
   lipo.star.single.mhmms \
   lipo.star.spacer.all.mhmms \
   lipo.star.spacer.single.mhmms
+endif
+
+EXTRA_DIST = $(DATAFILES)

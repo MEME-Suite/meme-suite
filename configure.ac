@@ -149,7 +149,7 @@
 AC_PREREQ(2.53)
 AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
-AC_CONFIG_SRCDIR(src/meme.c)
+AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AM_INIT_AUTOMAKE(meme, 3.5.5beta2)
 AC_PREFIX_DEFAULT(${HOME})
@@ -344,14 +344,21 @@ fi
 AC_ARG_ENABLE(
     meme,
     [  --enable-meme           Build meme applications. Default is enabled.],
-    meme=$enableval, meme=yes)
-AM_CONDITIONAL(MEME, test ["$meme" != no])
+    meme=$enableval;metameme=no, meme=yes)
 
 # enable metameme installation
 AC_ARG_ENABLE(
     metameme,
     [  --enable-metameme        Build metameme applications. Default is disabled.],
-    metameme=$enableval, metameme=no)
+    metameme=$enableval;meme=no, metameme=no)
+
+# enable installation of both meme and metameme
+AC_ARG_ENABLE(
+    both,
+    [  --enable-both        Build meme and metameme applications. Default is disabled.],
+    metameme=$enableval;meme=$enableval, )
+
+AM_CONDITIONAL(MEME, test ["$meme" != no])
 AM_CONDITIONAL(METAMEME, test ["$metameme" != no])
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 

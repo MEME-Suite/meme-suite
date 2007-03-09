@@ -21,8 +21,11 @@ profile:
 
 # These files should be removed as part of the 'make clean' target.
 CLEANFILES = 
-endif
 
 # These files should be included with the distribution.
-EXTRA_DIST = MCM1.meme.html motif-scan.gff motiph.gff shadow.gff \
+DATAFILES = MCM1.meme.html motif-scan.gff motiph.gff shadow.gff \
              spiked.aln spiked.fasta yeast.tree
+
+endif
+
+EXTRA_DIST = $(DATAFILES)

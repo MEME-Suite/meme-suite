@@ -55,6 +55,8 @@ SUFFIXES= .txt .pm
 	$(SED) $(SEDSPEC) $< > $@
 
 if MEME
+MEME_FILES = Globals.txt Validation.txt
+MEME_CLEANFILES = Globals.pm Validation.pm
 if WEBSITE
 MODULES_MEME = Globals.pm Validation.pm
 else 
@@ -78,15 +80,38 @@ oldmeme2meme: oldmeme2meme.txt
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 
 # Build the supporting Perl modules with local configuration information.
-MODULES_METAMEME = MetaGlobals.pm \
-                   mhmm_globals.pm \
+MODULES_METAMEME = \
                    CGIutil.pm \
                    Log.pm \
+                   MetaGlobals.pm \
+                   mhmm_globals.pm \
                    Process.pm \
                    Queue.pm \
                    Submit.pm  \
                    UID.pm
 
+METAMEME_FILES = \
+             changetoweb.txt \
+             Log.txt \
+             CGIutil.pm \
+             metameme.txt \
+             mhmm_globals.txt \
+             MetaGlobals.txt \
+             oldmeme2meme.txt \
+             Process.pm \
+             Queue.pm \
+             Submit.txt \
+             UID.txt
+
+METAMEME_CLEANFILES = \
+             changetoweb \
+             Log.pm \
+             MetaGlobals.pm \
+             metameme \
+             mhmm_globals.pm \
+             oldmeme2meme \
+             Submit.pm \
+             UID.pm
 else
 $(error Meta-MEME web application cannot find external programs convert and dot)
 endif
@@ -108,28 +133,7 @@ endif
 endif
 
 # These files should be deleted if the target is 'make clean'
-CLEANFILES = Globals.pm \
-             Log.pm \
-             MetaGlobals.pm \
-             mhmm_globals.pm \
-             Submit.pm \
-             UID.pm \
-             Validation.pm \
-             changetoweb \
-             metameme \
-             oldmeme2meme
+CLEANFILES = $(MEME_CLEANFILES) $(METAMEME_CLEANFILES)
 
 # These files should included with the distribution
-EXTRA_DIST = Globals.txt \
-             Validation.txt \
-             MetaGlobals.txt \
-             mhmm_globals.txt\
-             CGIutil.pm \
-             Log.txt \
-             Process.pm \
-             Queue.pm \
-             Submit.txt \
-             UID.txt \
-             changetoweb.txt \
-             metameme.txt \
-             oldmeme2meme.txt
+EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES)

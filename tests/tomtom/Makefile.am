@@ -11,5 +11,9 @@
 # This Makefile builds the scripts used to test the Meta-MEME components.
 
 # These files should be included with the distribution.
-EXTRA_DIST = tomtom.out.allr tomtom.out.chi \
+if METAMEME
+DATAFILES = tomtom.out.allr tomtom.out.chi \
 	tomtom.out.pearson tomtom.out.fish
+endif
+
+EXTRA_DIST = $(DATAFILES)
