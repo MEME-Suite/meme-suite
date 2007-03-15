@@ -7,6 +7,7 @@ clustalw2fasta
 clustalw-io
 draw-mhmm
 fasta-io
+fitevd
 getsize
 log-hmm
 mast.bin
