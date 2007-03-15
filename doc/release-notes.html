@@ -12,9 +12,70 @@
 <center>
 <h1>Release notes</h1>
 </center>
+<b>Release 3.3</b>
+<ul>
+<li>Added new tools:
+<dl>
+<dt>
+<a href="motif-scan.html">motif-scan</a>
+</dt>
+<dd>
+Scans a database of sequences for the presence of motifs by 
+calculating the p-value of the match to the motif PSPM at each position 
+in the sequences.
+</dd>
+<dt>
+<a href="shadow.html">shadow</a>
+</dt>
+<dd>
+Calculates the log-odds of a multiple alignment for a given phylogentic
+tree and evolutionary model at each position in the alignment.
+</dd>
+<dt>
+<a href="motiph.html">motiph</a>
+</dt>
+<dd>
+Scans a multiple alignment for the presence of motifs by
+by calculating the p-values of motif-width windows in the alignment
+for a given phylogentic tree and evolutionary model.
+</dd>
+<dt>
+<a href="tomtom.html">tom-tom</a>
+</dt>
+<dd>
+Searches target motifs for elements similar to any in a set of query motifs.
+</dd>
+</dl>
+</li>
+<li>
+Added <code>--global</code> option to <code>mhmms</code>. 
+This option causes <code>mhmms</code> to score sequences using the best 
+match between the model and the entire sequence.
+The default is to score using the best local match within a sequence.
+</li>
+<li>
+Added <code>--maxhits</code> option to <code>mhmms</code>. 
+This option sets an absolute limit to the number of hits 
+returned by <code>mhmms</code>.
+The default is to return all hits consistent with the
+E-value and p-value thresholds.
+</li>
+<li>
+Fixed error in <code>mhmms</code> that resulted in a sequence being considered 
+a hit even if all positions were matched to a spacer state.
+</li>
+<li>
+Fixed error causing segmentation a fault in <code>mhmms</code> when the 
+<code>--motif-scoring</code> or <code>--pthresh</code> options were used.
+</li>
+<li>
+Fixed error causing segmentation a fault in <code>mhmm</code> when the 
+<code>--order</code> option was used.
+</li>
+</ul>
 <b>Release 3.21</b>
 <ul>
-<li>Modified meme-io.c to be able to parse the ouput from the latest versions of MEME.</li>
+<li>Modified meme-io.c to be able to parse the output from the latest versions of MEME.</li>
 <li>Modified the mcast script: removed the -allow-weak-motifs swich, and added the --keep-unused switch
 to the call to mhmm from mcast.</li>
 </ul>
