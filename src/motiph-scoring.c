@@ -569,16 +569,15 @@ double site_likelihood(
     likelihood = get_array_item(i, priors);
   } 
   else if (model_type == AVERAGE_MODEL) {
-    // Calculate likelihood directly from PSFM averaged over 
-    // bases in alignment column.
-    int num_seq = 0;
+    // Calculate likelihood as the *product* of the likelihoods
+    // of the bases in the column.  This corresponds to *summing*
+    // the log-likelihoods.
+    likelihood = 1.0;
     while (*alignment_col != '\0') {
       i = alphabet_index(*alignment_col, alphabet);
-      likelihood += get_array_item(i, priors);
+      likelihood *= get_array_item(i, priors);
       alignment_col++;
-      num_seq++;
     }
-    likelihood = likelihood / num_seq;
   } 
   else {
     // Calcluate likelihood using Felsenstein pruning algorithm
