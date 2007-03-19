@@ -16,7 +16,7 @@
 #include "string-list.h"
 #include "utils.h"
 
-#define LONGEST_LINE 5000  // Longest input line allowed.
+#define LONGEST_LINE 10000  // Longest input line allowed.
 
 /****************************************************************************
  * Read and parse the header line from a CLUSTALW file
