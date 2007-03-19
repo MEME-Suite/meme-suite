@@ -50,10 +50,10 @@ SUFFIXES = .in .html
 COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
+memehtmldir = $(WEBDIR)
 if MEME
 INFILES = intro.in meme.in mast.in
 IN_FORMATTED = ${INFILES:.in=.html}
-memehtmldir = $(WEBDIR)
 HEAD = head-copyright
 TAIL = tail-copyright
 JSFILES = \
@@ -87,8 +87,8 @@ MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
 
 endif
 
-if METAMEME
 metamemehtmldir = $(METAMEME_WEBDIR)
+if METAMEME
 METAMEME_FILES = metameme-help-format.html \
   mcast-intro.html \
   mcast-server.html \
