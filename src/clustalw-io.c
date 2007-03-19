@@ -16,7 +16,7 @@
 #include "string-list.h"
 #include "utils.h"
 
-#define LONGEST_LINE 500  // Longest input line allowed.
+#define LONGEST_LINE 5000  // Longest input line allowed.
 
 /****************************************************************************
  * Read and parse the header line from a CLUSTALW file
@@ -315,6 +315,7 @@ BOOLEAN_T read_clustalw(
     }
     if (got_block == -1) {
       // An error occured while trying to read a clustal block.
+      fprintf(stderr, "Error reading CLUSTAL W block.\n");
       result = FALSE;
     } else {
       // Build the array of sequences for the alignment.
@@ -337,6 +338,8 @@ BOOLEAN_T read_clustalw(
     if (sequences != NULL) free_string_list(sequences);
     if (names != NULL) free_string_list(names);
     if (aligned_sequences != NULL) myfree(aligned_sequences);
+  } else {
+    fprintf(stderr, "Error reading CLUSTALW header.\n");
   }
 
   return result;
@@ -502,6 +505,6 @@ int main(int argc, char *argv[]) {
   }
 
   fclose(clustalw_file);
-  return(0);
+  return(!result);
 }
 #endif
