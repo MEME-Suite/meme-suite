@@ -153,5 +153,5 @@ ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Ureaplasma_urealyticum/AF222894.fna  U
 ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Xylella_fastidiosa/AE003849.faa Xylella_fastidiosa.aa
 ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Xylella_fastidiosa/AE003849.fna Xylella_fastidiosa.na
 #
-ftp.ncbi.nih.gov/genbank/genomes/A_thaliana/OLD/faa.Z A_thaliana.aa
-ftp.ncbi.nih.gov/genbank/genomes/A_thaliana/OLD/fna.Z A_thaliana.na
+ftp.arabidopsis.org/home/tair/Sequences/blast_datasets/ArabidopsisP.Z Arabidopsis_thaliana.aa
+ftp.arabidopsis.org/home/tair/Sequences/blast_datasets/ArabidopsisN.Z Arabidopsis_thaliana.na

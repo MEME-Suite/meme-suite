@@ -130,6 +130,7 @@ function check(form) {
                   <OPTION VALUE = "vector none vector"> vector
                   <OPTION VALUE = "none none none"> -----Genbank Single Organism Databases-----
                   <OPTION VALUE = "Aeropyrum_pernix_K1 Aeropyrum_pernix_K1.aa Aeropyrum_pernix_K1.na"> Aeropyrum pernix K1
+                  <OPTION VALUE = "Arabidospis_thaliana Arabidospis_thaliana.aa Arabidospis_thaliana.na"> Arabidospis thaliana
                   <OPTION VALUE = "Archaeoglobus_fulgidus Archaeoglobus_fulgidus.aa Archaeoglobus_fulgidus.na"> Archaeoglobus fulgidus
                   <OPTION VALUE = "Aquifex_aeolicus Aquifex_aeolicus.aa Aquifex_aeolicus.na"> Aquifex aeolicus
                   <OPTION VALUE = "Aquifex_aeolicus_ece1 Aquifex_aeolicus_ece1.aa Aquifex_aeolicus_ece1.na"> Aquifex aeolicus ece1
