@@ -68,6 +68,7 @@ extern BOOLEAN read_sequence(
       name[i++] = c;			/* non-blank: add to name */
     }
   }
+  Resize(name, i+1, char);
   name[i] = '\0';
 
   /* read in description */
