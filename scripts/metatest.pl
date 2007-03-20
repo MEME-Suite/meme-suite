@@ -64,6 +64,13 @@ if ($complete) {
 &test_core("crp0", 1);
 &test_core("lipo", 0);
 
+# Test mhmms with --maxseqs option
+&test_program($update, $continue, "mhmms", 
+  "--maxseqs 3 --quiet"
+    . " mhmm/crp0.linear.mhmm"
+    . " common/crp0.fasta",
+    "mhmms/mhmms.maxseq.linear");
+
 # Test motiph
 &test_program($update, $continue, "motiph", 
   "--bg 2.0 --pseudocount 0.01"
