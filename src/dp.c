@@ -279,16 +279,17 @@ BOOLEAN_T viterbi_algorithm
   } // i_col
 
   // Traceback and scoring.
-  return traceback_and_scoring(local ? LOCAL_VITERBI_SEARCH : 
-             GLOBAL_VITERBI_SEARCH,
-             compute_trace,
-             num_states,
-             seq_length,
-             the_log_hmm,
-             motif_scoring,
-             dp_matrix,
-             trace_matrix,
-             this_match);
+  return traceback_and_scoring(
+    local ? LOCAL_VITERBI_SEARCH : GLOBAL_VITERBI_SEARCH,
+    compute_trace,
+    num_states,
+    seq_length,
+    the_log_hmm,
+    motif_scoring,
+    dp_matrix,
+    trace_matrix,
+    this_match
+  );
 }
 
 
@@ -310,7 +311,7 @@ void forward_algorithm
   int       i_row;   // Index of current row in dp matrix.
   int       i_col;   // Index of current column in dp matrix.
   const int num_states = the_log_hmm->num_states; // Number of states in HMM.
-//FIXME: handle motif scoring here!
+  //FIXME: handle motif scoring here!
   BOOLEAN_T motif_scoring = FALSE;
 
   // Initialize the first column to zeroes.
@@ -338,49 +339,52 @@ void forward_algorithm
       
       // Don't bother with unreachable states.
       if (get_matrix_cell(i_row, i_col, dp_matrix) <= LOG_SMALL) {
-  continue;
+        continue;
       }
 
       // If we're in a motif, there is no transition cost.
       if ((this_state->type == START_MOTIF_STATE) ||
-    (this_state->type == MID_MOTIF_STATE)) {
+        (this_state->type == MID_MOTIF_STATE)) {
 
-  set_matrix_cell(i_row + 1, i_col + 1, get_matrix_cell(i_row, i_col, 
-                dp_matrix),
-      dp_matrix);
+         set_matrix_cell(
+           i_row + 1, 
+           i_col + 1, 
+           get_matrix_cell(i_row, i_col, dp_matrix),
+           dp_matrix
+         );
 
       } else {
-  int i_trans; // Index of current transition out of this state.
+        int i_trans; // Index of current transition out of this state.
 
-  // Added during optimization.
-  const int  ntrans_out = this_state->ntrans_out;
-  const int* itrans_out = this_state->itrans_out;
-  ARRAY_T*   trans_out = this_state->trans_out;
+        // Added during optimization.
+        const int  ntrans_out = this_state->ntrans_out;
+        const int* itrans_out = this_state->itrans_out;
+        ARRAY_T*   trans_out = this_state->trans_out;
 
-  // Add up the contributions from this state to the next column.
-  for (i_trans = 0; i_trans < ntrans_out; i_trans++) {
-  
-    // Figure out where we're going to transition to.
-    const int next_state = itrans_out[i_trans];
-    
-    // Figure out the log probability of reaching that state.
-    const PROB_T total_logprob 
-      = get_matrix_cell(i_row, i_col, dp_matrix) + 
-      get_array_item(i_trans, trans_out);
+        // Add up the contributions from this state to the next column.
+        for (i_trans = 0; i_trans < ntrans_out; i_trans++) {
+        
+          // Figure out where we're going to transition to.
+          const int next_state = itrans_out[i_trans];
+          
+          // Figure out the log probability of reaching that state.
+          const PROB_T total_logprob 
+            = get_matrix_cell(i_row, i_col, dp_matrix) + 
+            get_array_item(i_trans, trans_out);
 
-    // Store the cost in the next column.
-    set_matrix_cell(next_state, i_col + 1, 
-        LOG_SUM(get_matrix_cell(next_state, i_col + 1, 
-              dp_matrix), 
-          total_logprob), dp_matrix);
+          // Store the cost in the next column.
+          set_matrix_cell(next_state, i_col + 1, 
+              LOG_SUM(get_matrix_cell(next_state, i_col + 1, 
+                    dp_matrix), 
+                total_logprob), dp_matrix);
 
-    if (FORWARD_DEBUG) {
-      fprintf(stderr, 
-        "Adding %g (= %g + %g) for transition from %d to %d.\n",
-        total_logprob, get_matrix_cell(i_row, i_col, dp_matrix),
-        get_array_item(i_trans, trans_out), i_row, next_state);
-    }
-  }
+          if (FORWARD_DEBUG) {
+            fprintf(stderr, 
+              "Adding %g (= %g + %g) for transition from %d to %d.\n",
+              total_logprob, get_matrix_cell(i_row, i_col, dp_matrix),
+              get_array_item(i_trans, trans_out), i_row, next_state);
+          }
+        }
       }
     }
 
@@ -388,42 +392,44 @@ void forward_algorithm
     this_char_index = int_sequence[i_col + 1];
     if (i_col + 1 != seq_length - 1) { // Skip flanking Xs
       for (i_row = 0; i_row < num_states; i_row++) {
-  MHMM_STATE_T* this_state = &(the_log_hmm->states[i_row]);
+        MHMM_STATE_T* this_state = &(the_log_hmm->states[i_row]);
 
-  PROB_T this_emit = get_array_item(this_char_index, 
+        PROB_T this_emit = get_array_item(this_char_index, 
             this_state->emit_odds);
 
-  incr_matrix_cell(i_row, i_col + 1, this_emit, dp_matrix);
+        incr_matrix_cell(i_row, i_col + 1, this_emit, dp_matrix);
 
-  if (FORWARD_DEBUG) {
-    fprintf(stderr, "Adding %g for char %d in [%d][%d] -> %g.\n", 
-      this_emit, this_char_index, i_row, i_col + 1,
-      get_matrix_cell(i_row, i_col + 1, dp_matrix));
-  }
+        if (FORWARD_DEBUG) {
+          fprintf(stderr, "Adding %g for char %d in [%d][%d] -> %g.\n", 
+            this_emit, this_char_index, i_row, i_col + 1,
+            get_matrix_cell(i_row, i_col + 1, dp_matrix));
+        }
 
-  // Set negative values to zero if we're doing local scoring.
-  if ((local) && (get_matrix_cell(i_row, i_col + 1, dp_matrix) < 0.0)) {
-    set_matrix_cell(i_row, i_col + 1, 0.0, dp_matrix);
+        // Set negative values to zero if we're doing local scoring.
+        if ((local) && (get_matrix_cell(i_row, i_col + 1, dp_matrix) < 0.0)) {
+          set_matrix_cell(i_row, i_col + 1, 0.0, dp_matrix);
 
-    if (FORWARD_DEBUG) {
-      fprintf(stderr, "Setting negative value to zero at [%d][%d].\n",
-        i_row, i_col + 1);
-    }
-  }
+          if (FORWARD_DEBUG) {
+            fprintf(stderr, "Setting negative value to zero at [%d][%d].\n",
+              i_row, i_col + 1);
+          }
+        }
       }
     }
   }
 
   // Compute the sum of the last column.
-  traceback_and_scoring(local ? LOCAL_TOTAL_SEARCH : GLOBAL_TOTAL_SEARCH,
-      FALSE, // Don't compute traceback.
-      num_states,
-      seq_length,
-            the_log_hmm,
-      motif_scoring,
-      dp_matrix,
-      NULL,
-      this_match);
+  traceback_and_scoring(
+    local ? LOCAL_TOTAL_SEARCH : GLOBAL_TOTAL_SEARCH,
+    FALSE, // Don't compute traceback.
+    num_states,
+    seq_length,
+    the_log_hmm,
+    motif_scoring,
+    dp_matrix,
+    NULL,
+    this_match
+  );
 }
 
 /**************************************************************************
@@ -645,8 +651,8 @@ void repeated_match_algorithm
       this_value = get_matrix_cell(i_row, prv_col, dp_matrix) - dp_threshold;
 
       if (top_row_value < this_value) {
-  top_row_value = this_value;
-  top_row_index = i_row;
+        top_row_value = this_value;
+        top_row_index = i_row;
       }
     } // state
 
@@ -698,7 +704,7 @@ void repeated_match_algorithm
         int w = this_state->w_motif;
         start_col = i_col-w+1;      // Start pos in sequence.
 
-  // Check to be sure motif fits.
+        // Check to be sure motif fits.
         if (start_col < FIRST_COL) continue;
 
         this_state -= (w - 1);      // Start of motif.
@@ -731,18 +737,18 @@ void repeated_match_algorithm
         //
 
         // Previous state index.
-  prv_row = this_state->itrans_in[in_index];
+        prv_row = this_state->itrans_in[in_index];
 
-  // Previous sequence position.
+        // Previous sequence position.
         prv_col = start_col - 1;              
 
-  // Previous state score.
+        // Previous state score.
         prv_score = get_matrix_cell(prv_row, prv_col, dp_matrix);
 
-  // Transition cost to get here.
+        // Transition cost to get here.
         trans = get_array_item(in_index, this_state->trans_in); 
 
-  // Total score to get here.
+        // Total score to get here.
         score = prv_score + trans;
 
         //
@@ -763,13 +769,15 @@ void repeated_match_algorithm
   } // i_col
 
   // Traceback and scoring.
-  traceback_and_scoring(REPEATED_MATCH_SEARCH,
-      TRUE,   // Compute the trace.
-      num_states,
-             seq_length,
-      the_log_hmm,
-      motif_scoring,
-      dp_matrix,
-      trace_matrix,
-      this_match);
+  traceback_and_scoring(
+    REPEATED_MATCH_SEARCH,
+    TRUE,   // Compute the trace.
+    num_states,
+    seq_length,
+    the_log_hmm,
+    motif_scoring,
+    dp_matrix,
+    trace_matrix,
+    this_match
+  );
 } // repeated_match

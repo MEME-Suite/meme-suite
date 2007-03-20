@@ -963,6 +963,7 @@ void sort_and_print_scores
    BOOLEAN_T got_evd,      // EVD found? 
    BOOLEAN_T motif_scoring,// Motif-scoring being used.
    BOOLEAN_T mhmmscan,     // Print in mhmmscan format (else mhmms)?
+   int       maxseqs,     // Maximum number of sequences to print
    int       output_width, // Width of output, in chars.
    PROB_T    threshold,    // Print sequences scoring below this. 
    BOOLEAN_T sort_output,  // Sort scores? 
@@ -1020,32 +1021,33 @@ void sort_and_print_scores
     // Allocate memory for this item. 
     if (print_fancy) {
       tosort[i_tosort].out_string =
-	(char *)mymalloc(sizeof(char) * (output_width + 2 +
-					 strlen(stored_traces[i_stored])));
+        (char *)mymalloc(sizeof(char) * (output_width + 2 +
+       strlen(stored_traces[i_stored])));
     } else {
       tosort[i_tosort].out_string =
-	(char *)mymalloc(sizeof(char) * (output_width + 2));
+         (char *)mymalloc(sizeof(char) * (output_width + 2));
     }
     if (gff_file != NULL) {
       tosort[i_tosort].gff_string =
-	(char *)mymalloc(sizeof(char) * (strlen(stored_match_gffs[i_stored])
-					 + strlen(stored_motif_gffs[i_stored])
-					 + 50)); // Space for the evalue, etc.
+        (char *)mymalloc(sizeof(char) * (strlen(stored_match_gffs[i_stored])
+          + strlen(stored_motif_gffs[i_stored])
+          + 50)); // Space for the evalue, etc.
     }
 
     // Format the ID, scores and description. 
     evalue = got_evd ? score : NaN();
-    sprintf(tosort[i_tosort].out_string,
-	    "%-*.*s %*.2e %*.*s\n",
-	    longest_ID, 
-	    longest_ID, 
-	    stored_IDs[i_stored], 
-	    PV_WIDTH,
-	    evalue,
-	    output_width - (longest_ID + PV_WIDTH + 2),
-	    output_width - (longest_ID + PV_WIDTH + 2),
-	    stored_seqs[i_stored]
-	    );
+    sprintf(
+      tosort[i_tosort].out_string,
+      "%-*.*s %*.2e %*.*s\n",
+      longest_ID, 
+      longest_ID, 
+      stored_IDs[i_stored], 
+      PV_WIDTH,
+      evalue,
+      output_width - (longest_ID + PV_WIDTH + 2),
+      output_width - (longest_ID + PV_WIDTH + 2),
+      stored_seqs[i_stored]
+    );
 
     // Add the trace, if requested. 
     if (print_fancy) {
@@ -1054,10 +1056,12 @@ void sort_and_print_scores
 
     // Add the GFF entry, if requested.
     if (gff_file != NULL) {
-      sprintf(tosort[i_tosort].gff_string, "%s%g\t.\t.\n%s",
-	      stored_match_gffs[i_stored], 
-	      fabs(score),
-	      stored_motif_gffs[i_stored]);
+      sprintf(
+        tosort[i_tosort].gff_string, "%s%g\t.\t.\n%s",
+        stored_match_gffs[i_stored], 
+        fabs(score),
+        stored_motif_gffs[i_stored]
+      );
     }
 
     // Store the associated key. 
@@ -1072,7 +1076,11 @@ void sort_and_print_scores
   }
 
   // Decide how many sequences to print. 
-  num_toprint = got_evd ? num_under : MIN(num_stored, threshold);
+  num_toprint = got_evd ? num_under : num_stored;
+  // If the maxseqs limit has been set, apply it
+  if (maxseqs > NO_MAX_SEQS) {
+    num_toprint = MIN(num_toprint, maxseqs);
+  }
     
   // Print the header. 
   if (print_header) {
@@ -1242,6 +1250,7 @@ int main (int argc, char *argv[])
   BOOLEAN_T motif_scoring;    // Perform motif-scoring.
   BOOLEAN_T use_pvalues;      // Convert motif scores to p-values.
   PROB_T    p_threshold;      // P-value threshold for motif hits.
+  int       maxseqs;          // Maximum number of sequences to print
   BOOLEAN_T both_strands;     // Score both DNA strands.
   PROB_T    e_threshold;      // E-value threshold for scores.
   char*     bg_filename;      // File containing background frequencies. 
@@ -1295,6 +1304,7 @@ int main (int argc, char *argv[])
   motif_scoring = FALSE;
   use_pvalues = FALSE;
   p_threshold = -1;	// Don't do p-value scoring.
+  maxseqs = NO_MAX_SEQS;
   both_strands = FALSE; // Score given DNA strand only.
   e_threshold = DEFAULT_E_THRESHOLD;
   bg_filename = NULL;
@@ -1321,6 +1331,7 @@ int main (int argc, char *argv[])
     cmdoption const options[] = {
 			{"paths", REQUIRED_VALUE},
 			{"global", NO_VALUE},
+      {"maxseqs", REQUIRED_VALUE},
 			{"pthresh", REQUIRED_VALUE},
 			{"both-strands", NO_VALUE},
 			{"ethresh", REQUIRED_VALUE},
@@ -1352,6 +1363,7 @@ int main (int argc, char *argv[])
     strcat(usage, "   Options:\n");
     strcat(usage, "     --paths [single|all] (default=single)\n");
     strcat(usage, "     --global (default=local)\n");
+    strcat(usage, "     --maxseqs <int>\n");
     strcat(usage, "     --pthresh <p-value>\n");
     strcat(usage, "     --both-strands\n");
     strcat(usage, "     --ethresh <E-value>\n");
@@ -1390,59 +1402,61 @@ int main (int argc, char *argv[])
       // Read the next option, and break if we're done.
       c = simple_getopt(&option_name, &option_value, &option_index);
       if (c == 0) {
-	break;
+        break;
       } else if (c < 0) {
-      	simple_getopterror(&message);
-	die("Error process command line options (%s)\n", message);
+        simple_getopterror(&message);
+        die("Error process command line options (%s)\n", message);
       }
 
       if (strcmp(option_name, "paths") == 0) {
-	viterbi_string = option_value;
+        viterbi_string = option_value;
       } else if (strcmp(option_name, "global") == 0) {
-	local_scoring = FALSE;
+        local_scoring = FALSE;
+      } else if (strcmp(option_name, "maxseqs") == 0) {
+        maxseqs = atoi(option_value);
       } else if (strcmp(option_name, "pthresh") == 0) {
-	p_threshold = atof(option_value);
+        p_threshold = atof(option_value);
       } else if (strcmp(option_name, "both-strands") == 0) {
-	both_strands = TRUE;
+        both_strands = TRUE;
       } else if (strcmp(option_name, "ethresh") == 0) {
-	e_threshold = atof(option_value);
+        e_threshold = atof(option_value);
       } else if (strcmp(option_name, "fancy") == 0) {
-	print_fancy = TRUE;
+        print_fancy = TRUE;
       } else if (strcmp(option_name, "width") == 0) {
-	output_width = atoi(option_value);
+        output_width = atoi(option_value);
       } else if (strcmp(option_name, "nosort") == 0) {
-	sort_output = FALSE;
+        sort_output = FALSE;
       } else if (strcmp(option_name, "bg-file") == 0) {
-	bg_filename = option_value;
+        bg_filename = option_value;
       } else if (strcmp(option_name, "allow-weak-motifs") == 0) {
-	allow_weak_motifs = TRUE;
+        allow_weak_motifs = TRUE;
       } else if (strcmp(option_name, "progress") == 0) {
-	progress_every = atoi(option_value);
+        progress_every = atoi(option_value);
       } else if (strcmp(option_name, "verbosity") == 0) {
-	verbosity = (VERBOSE_T)atoi(option_value);
+        verbosity = (VERBOSE_T)atoi(option_value);
       } else if (strcmp(option_name, "noheader") == 0) {
-	print_header = FALSE;
+        print_header = FALSE;
       } else if (strcmp(option_name, "noparams") == 0) {
-	print_params = FALSE;
+        print_params = FALSE;
       } else if (strcmp(option_name, "notime") == 0) {
-	print_time = FALSE;
+        print_time = FALSE;
       } else if (strcmp(option_name, "quiet") == 0) {
-	print_header = print_params = print_time = FALSE;
-	verbosity = QUIET_VERBOSE;
+        print_header = print_params = print_time = FALSE;
+        verbosity = QUIET_VERBOSE;
       } else if (strcmp(option_name, "zselo") == 0) {
-	zero_spacer_emit_lo = TRUE;
+        zero_spacer_emit_lo = TRUE;
       } else if (strcmp(option_name, "gap-open") == 0) {
-	gap_open = atof(option_value);
+        gap_open = atof(option_value);
       } else if (strcmp(option_name, "gap-extend") == 0) {
-	gap_extend = atof(option_value);
+        gap_extend = atof(option_value);
       } else if (strcmp(option_name, "motif-scoring") == 0) {
-	motif_scoring = TRUE;
+        motif_scoring = TRUE;
       } else if (strcmp(option_name, "pseudo-weight") == 0) {
-	beta = atof(option_value);
+        beta = atof(option_value);
       } else if (strcmp(option_name, "pam") == 0) {
-	pam_distance = atof(option_value);
+        pam_distance = atof(option_value);
       } else if (strcmp(option_name, "score-file") == 0) {
-	sc_filename = option_value;
+        sc_filename = option_value;
       } 
     }
 
@@ -1605,23 +1619,27 @@ int main (int argc, char *argv[])
 
     // Perform the appropriate type of dynamic programming.
     if (viterbi) {
-      viterbi_algorithm(local_scoring,
-			get_int_sequence(sequence),
-			get_seq_length(sequence),
-			the_log_hmm,
-			TRUE,  // Save Viterbi path?
-			motif_score_matrix,
-			dp_matrix,
-			trace_matrix,
-			this_match);
+      viterbi_algorithm(
+        local_scoring,
+			  get_int_sequence(sequence),
+			  get_seq_length(sequence),
+			  the_log_hmm,
+			  TRUE,  // Save Viterbi path?
+			  motif_score_matrix,
+			  dp_matrix,
+			  trace_matrix,
+			  this_match
+      );
     } else {
-      forward_algorithm(local_scoring,
-			get_int_sequence(sequence),
-			get_seq_length(sequence),
-			the_log_hmm,
-			//motif_score_matrix, // FIXME
-			dp_matrix,
-			this_match);
+      forward_algorithm(
+        local_scoring,
+			  get_int_sequence(sequence),
+			  get_seq_length(sequence),
+			  the_log_hmm,
+			  //motif_score_matrix, // FIXME
+			  dp_matrix,
+			  this_match
+      );
     }      
 
     // Store the score, ID, length and comment for later printing. 
@@ -1693,12 +1711,14 @@ int main (int argc, char *argv[])
    * Print header information.
    ***********************************************/
   if (print_header) {
-    write_header(MHMMS_HEADER,
-		 the_hmm->description,
-		 the_hmm->motif_file,
-		 hmm_filename,
-		 seq_filename,
-		 stdout);
+    write_header(
+      MHMMS_HEADER,
+      the_hmm->description,
+      the_hmm->motif_file,
+      hmm_filename,
+      seq_filename,
+      stdout
+    );
   }
 
   /***********************************************
@@ -1707,52 +1727,55 @@ int main (int argc, char *argv[])
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "\nSorting the E-values.\n");
   }
-  sort_and_print_scores(print_fancy, 
-			print_header, 
-      			got_evd,
-			motif_scoring,
-			FALSE, // Don't print in mhmmscan format.
-			output_width,
-			e_threshold,
-			sort_output, 
-			NULL, // FIXME: GFF output?
-			stdout);
+  sort_and_print_scores(
+    print_fancy, 
+    print_header, 
+    got_evd,
+    motif_scoring,
+    FALSE, // Don't print in mhmmscan format.
+    maxseqs, // Maximum number of sequences to print
+    output_width,
+    e_threshold,
+    sort_output, 
+    NULL, // FIXME: GFF output?
+    stdout
+  );
 
   /***********************************************
    * Print the program parameters.
    ***********************************************/
   if (print_params) {
     print_parameters(
-		     argv,
-		     argc,
-		     "mhmms",
-		     hmm_filename,
-		     seq_filename,
-		     viterbi,
-		     NO_REPEAT, 	// Repeated match threshold.
-		     motif_scoring,
-		     use_pvalues,
-		     p_threshold,
-		     e_threshold,
-		     both_strands,
-		     bg_filename,
-		     sc_filename,
-		     pam_distance,
-		     beta,
-		     zero_spacer_emit_lo,
-		     -1,		// No max_gap.
-		     0,			// No egcost.
-		     gap_open,
-		     gap_extend,
-		     print_fancy,
-		     print_time,
-		     start_time,
-		     end_time,
-		     num_seqs,
-		     evd_set,
-		     *score_set,
-		     stdout
-		     );
+     argv,
+     argc,
+     "mhmms",
+     hmm_filename,
+     seq_filename,
+     viterbi,
+     NO_REPEAT,   // Repeated match threshold.
+     motif_scoring,
+     use_pvalues,
+     p_threshold,
+     e_threshold,
+     both_strands,
+     bg_filename,
+     sc_filename,
+     pam_distance,
+     beta,
+     zero_spacer_emit_lo,
+     -1,    // No max_gap.
+     0,      // No egcost.
+     gap_open,
+     gap_extend,
+     print_fancy,
+     print_time,
+     start_time,
+     end_time,
+     num_seqs,
+     evd_set,
+     *score_set,
+     stdout
+    );
   }
 
   /* Tie up loose ends. */

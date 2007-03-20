@@ -353,6 +353,7 @@ int main (int argc, char * const argv[])
   char*     gff_filename;     // GFF output file.
   FILE*     gff_file;
   PROB_T    p_threshold;      // P-value threshold for motif hits. 
+  int       maxseqs;          // Maximum number of sequences to print
   double    max_gap;	      // Maximum gap length to allow in matches.
   double    egcost;	      // Fraction of E[score] that E[gap] should cost.
   PROB_T    dp_threshold;     // Score threshold for DP.
@@ -412,6 +413,7 @@ int main (int argc, char * const argv[])
   p_threshold = -1;	// Don't do p-value scoring.
   dp_threshold = -BIG;
   e_threshold = DEFAULT_E_THRESHOLD;
+  maxseqs = NO_MAX_SEQS;
   bg_filename = NULL;
   pam_distance = -1;  // Use default PAM distance.
   sc_filename = NULL;
@@ -439,6 +441,7 @@ int main (int argc, char * const argv[])
     cmdoption const options[] = {
 			{"gff", REQUIRED_VALUE},
 			{"p-thresh", REQUIRED_VALUE},
+      {"maxseqs", REQUIRED_VALUE},
 			{"max-gap", REQUIRED_VALUE},
 			{"e-thresh", REQUIRED_VALUE},
 			{"fancy", NO_VALUE},
@@ -474,6 +477,7 @@ int main (int argc, char * const argv[])
     strcat(usage, "\n");
     strcat(usage, "   Options:\n");
     strcat(usage, "     --gff <file>\n");
+    strcat(usage, "     --maxseqs <int>\n");
     strcat(usage, "     --p-thresh <p-value>\n");
     strcat(usage, "     --max-gap <int>\n");
     strcat(usage, "     --e-thresh <E-value> (default=10.0)\n");
@@ -530,6 +534,8 @@ int main (int argc, char * const argv[])
 				max_gap = atof(option_value);
       } else if (strcmp(option_name, "e-thresh") == 0) {
 				e_threshold = atof(option_value);
+      } else if (strcmp(option_name, "maxseqs") == 0) {
+        maxseqs = atoi(option_value);
       } else if (strcmp(option_name, "fancy") == 0) {
 				print_fancy = TRUE;
       } else if (strcmp(option_name, "width") == 0) {
@@ -991,6 +997,7 @@ int main (int argc, char * const argv[])
       			got_evd,
 			motif_scoring,
 			TRUE, // Print in mhmmscan format.
+      maxseqs, // Maximum number of sequences to print
 			output_width,
 			e_threshold,
 			sort_output,

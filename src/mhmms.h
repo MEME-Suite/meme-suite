@@ -16,6 +16,7 @@
 #define DEFAULT_DP_THRESHOLD 10.0 // Threshold for repeated matches.
 
 #define EVD_NUM_SEQS 10000        // Number of sequences required for EVD.
+#define NO_MAX_SEQS -1     // Value indicating maxseqs not set
 
 // Print progress report every N iterations.
 #define DEFAULT_PROGRESS_EVERY 1000
@@ -97,6 +98,7 @@ void sort_and_print_scores
    BOOLEAN_T got_evd,      // EVD found? 
    BOOLEAN_T motif_scoring,// Motif-scoring being used.
    BOOLEAN_T mhmmscan,     // Print in mhmmscan format (else mhmms)?
+   int       maxseqs,     // Maximum number of sequences to print
    int       output_width, // Width of output, in chars.
    PROB_T    threshold,    // Print sequences scoring below this. 
    BOOLEAN_T sort_output,  // Sort scores? 

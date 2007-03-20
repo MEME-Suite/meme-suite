@@ -275,8 +275,8 @@ static void get_match
     // the growing match.  No gap penalty is charged.
     //
     if (motif_scoring && current_state == 0 && prev_state != 0) {
-      current_state 
-	= (int)(get_matrix_cell(current_state, i_seq+1, trace_matrix));
+      current_state = 
+        (int) (get_matrix_cell(current_state, i_seq+1, trace_matrix));
     }
 
   }
@@ -505,13 +505,30 @@ BOOLEAN_T traceback_and_scoring
   // Store the sequence length.
   set_seq_length(seq_length, this_match);
 
-  // Fill the trace with -1s.
+  // Fill the trace with -1s since this doesn't match any real state.
   init_array(-1, this_match->trace);
 
   // Get the trace.
   if (compute_trace) {
     get_match(end_row, end_col, the_log_hmm, motif_scoring, trace_matrix, 
 	      this_match);
+    // get_match may identify a run of identical spacer states as a match
+    // We don't want to score matches like this. It is enough to test
+    // whether the first state in the match is identical to the last
+    // state in the match, since this would never happen in a genuine
+    // match.
+    int first_state = get_array_item(
+      this_match->start_match, 
+      this_match->trace
+    );
+    int last_state = get_array_item(
+      this_match->end_match, 
+      this_match->trace
+    );
+    if (first_state == last_state) {
+      this_match->score = LOG_ZERO;
+      return(FALSE);
+    }
   }
 
   // Otherwise, assume it's a global match.
