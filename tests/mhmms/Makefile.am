@@ -45,8 +45,8 @@ DATAFILES =  \
   lipo.star.single.mhmms \
   lipo.star.spacer.all.mhmms \
   lipo.star.spacer.single.mhmms \
-  crp0.maxseq.linear.mhmms \
   r1584.fasta \
+  r1584.hmm \
   r1584.mhmms \
   r1635.fasta \
   r1635.global.mhmms \
