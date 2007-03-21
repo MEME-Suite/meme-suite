@@ -12,7 +12,9 @@
 
 # These files should be included in the distribution.
 if METAMEME
-DATAFILES = crp0.complete.all.mhmms \
+DATAFILES =  \
+  bck2.fixed.hmm \
+  crp0.complete.all.mhmms \
   crp0.complete.fim.all.mhmms \
   crp0.complete.fim.single.mhmms \
   crp0.complete.single.mhmms \
@@ -40,10 +42,18 @@ DATAFILES = crp0.complete.all.mhmms \
   lipo.linear.single.mhmms \
   lipo.linear.spacer.all.mhmms \
   lipo.linear.spacer.single.mhmms \
+  lipo.no_hits.linear.mhmms \
   lipo.star.all.mhmms \
   lipo.star.single.mhmms \
   lipo.star.spacer.all.mhmms \
-  lipo.star.spacer.single.mhmms
+  lipo.star.spacer.single.mhmms \
+  crp0.maxseq.linear.mhmms \
+  r1584.fasta \
+  r1584.mhmms \
+  r1635.fasta \
+  r1635.global.mhmms \
+  r1635.maxseqs.mhmms \
+  r1635.mhmms
 endif
 
 EXTRA_DIST = $(DATAFILES)
