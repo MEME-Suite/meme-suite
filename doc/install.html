@@ -15,15 +15,15 @@
 <h2>Basic Installation</h2>
 Unzip and de-tar the distribution file as follows:
 <pre>
-        tar xzf meta-meme-3.2.arch.tar.gz
+        tar xzf meta-meme-3.3.arch.tar.gz
 </pre>
 or
 <pre>
-        gunzip meta-meme-3.2.tar.arch.gz
-        tar xf meta-meme-3.2.arch.tar
+        gunzip meta-meme-3.3.tar.arch.gz
+        tar xf meta-meme-3.3.arch.tar
 </pre>
 <p>This will expand the Meta-MEME files into a directory named
-'meta-meme-3.2'. If you have downloaded a binary distribution you
+'meta-meme-3.3'. If you have downloaded a binary distribution you
 will find the compiled components of Meta-MEME in the
 <code>bin</code> subdirectory.</p>
 <p>You will need to add the Meta-MEME bin directory to your path.
@@ -44,8 +44,8 @@ directory where you installed Meta-MEME).<br>
 to configure and build the program. Configure the installation
 using the commands:</p>
 <pre>
-cd meta-meme-3.2
-./configure --prefix=&lt;<i>directory</i>&gt;
+cd meta-meme-3.3
+./configure --enable-metameme --prefix=&lt;<i>directory</i>&gt;
 </pre>
 where <code>&lt;<i>directory</i>&gt;</code> is the path to where
 you want Meta-MEME to be installed. If you omit the
@@ -55,7 +55,7 @@ you want Meta-MEME to be installed. If you omit the
 install Meta-MEME using the commands:</p>
 <pre>
 make
-make check
+make test
 make install
 </pre>
 '<code>make</code>' compiles the Meta-MEME software, '<code>make
@@ -73,7 +73,7 @@ available on your system, you can specify that a different compiler
 should be used by passing a CC argument to 'configure'. For
 example:
 <pre>
-./configure CC=c89 --prefix=/opt/meta-meme
+./configure CC=c89 --enable-metameme --prefix=/opt/meta-meme
 </pre>
 <h3>Supporting Multiple Architectures</h3>
 If you wish to support Meta-MEME on multiple processor
@@ -84,7 +84,7 @@ by the <code>--exec-prefix</code>. For example, if you were
 building Meta-MEME for Linux on a 686 processor, you would used the
 command:
 <pre>
-./configure --prefix=/opt/meta-meme --exec-prefix=/opt/meta-meme/Linux686
+./configure --enable-metameme --prefix=/opt/meta-meme --exec-prefix=/opt/meta-meme/Linux686
 </pre>
 This would place common files in the directory /opt/meta-meme while
 the processor dependent files would be installed to
@@ -94,7 +94,7 @@ The Meta-MEME distribution includes an optional Perl CGI web
 application. These files are not built or installed by default. To
 install the web components configure the build with the command:
 <pre>
-./configure --prefix=&lt;<i>directory</i>&gt; --enable-web[=&lt;<i>web directory</i>&gt;] \
+./configure --enable-metameme --prefix=&lt;<i>directory</i>&gt; --enable-web[=&lt;<i>web directory</i>&gt;] \
            [--with-url=&lt;<i>url</i>&gt;] \
            [--with-contact=&lt;<i>contact</i>&gt;] \
            [--with-perl-shebang=&lt;<i>perl path</i>&gt;]

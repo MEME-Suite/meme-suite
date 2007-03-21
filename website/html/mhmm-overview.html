@@ -57,15 +57,11 @@ parameters that need to be learned. This reduction in parameter
 space allows Meta-MEME models to be accurately trained from smaller
 sets of sequences.</p>
 <p>In constructing the HMM, Meta-MEME uses information about the
-order and spacing of motifs within the family. This information
-comes from a <a href=
-"http://www.sdsc.edu/MEME/meme/website/mast-intro.html">MAST</a>
-analysis of the sequences. By default, Meta-MEME builds a model
+order and spacing of motifs within the family. 
+By default, Meta-MEME builds a model
 with a linear topology, in which the motifs are arranged like beads
-on a string. The order in which the motifs appear in the model
-corresponds to the order in which they appear in the
-highest-scoring training set sequence, according to MAST.</p>
-<p>It is also possible to request that Meta-MEME build a model in
+on a string.  
+It is also possible to request that Meta-MEME build a model in
 which every motif is connected to every other motif. This
 completely connected topology allows for the accurate modeling of
 families containing repeated or shuffled elements. <!--

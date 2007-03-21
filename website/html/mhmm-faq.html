@@ -14,29 +14,25 @@
 <ul>
 <li><b>Why can't the Meta-MEME program 'mhmm' read my MEME output
 file?</b>
-<p>Currently, Meta-MEME cannot read MEME files that contain both
+<p>Meta-MEME can only read the HTML version of MEME ouput.
+Also, Meta-MEME cannot read MEME files that contain both
 positive and negative motifs. If you don't know what this means,
 don't worry about it. Only advanced MEME users are likely to
 produce files containing positive and negative motifs. In the
 future, Meta-MEME will be capable of processing these motifs.</p>
 </li>
-<li><b>Why can't the Meta-MEME program 'mhmm' read my MAST output
-file?</b>
-<p>Meta-MEME requires that the MAST output file be in text, rather
-than HTML, format. Use the '-text' option when you run MAST.</p>
-</li>
 <li><b>Why doesn't Meta-MEME include in the hidden Markov model all
 of the motifs that I requested?</b>
 <p>This is generally only a problem if you have downloaded the
 Meta-MEME source code and installed it locally.</p>
-<p>When building a linear HMM, Meta-MEME uses output from MAST to
+<p>When building a linear HMM, Meta-MEME uses output from MEME to
 set the order and spacing of motifs within the model. Meta-MEME
-therefore requires that the MAST output provided to 'mhmm' contains
+therefore requires that the MEME output provided to 'mhmm' contains
 at least one motif occurence diagram that contains exactly one
 occurence of each of the selected motifs. Occurences of motifs that
 were not requested are ignored.</p>
 <p>If, for example, you request that the model contain motifs 1, 2
-and 3, but the MAST output file contains only these diagrams</p>
+and 3, but the MEME output file contains only these diagrams</p>
 <pre>
    30-[1]-23-[3]-1
    28-[1]-32
@@ -49,13 +45,6 @@ the diagrams, repeating this procedure until it finds a diagram
 that works. In this case, there is no diagram containing motifs 1
 and 2 either, so the final model would be based upon the first
 diagram and would contain only motif 1.
-<p>If you compile MAST with the experimental options turned on
-("-DEXP" in the makefile), then you can request that MAST return
-diagrams that contain only the best (i.e., lowest p-value)
-occurence of each motif in each sequence. In conjunction with a low
-motif occurence threshold, this virtually guarantees that the MAST
-file will contain a usable motif occurence diagram. The web
-interface uses MAST in this manner.</p>
 </li>
 <li><b>All of the scores from my Meta-MEME search are below zero.
 What does this mean, and how do I fix it?</b>
