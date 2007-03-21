@@ -64,12 +64,36 @@ if ($complete) {
 &test_core("crp0", 1);
 &test_core("lipo", 0);
 
-# Test mhmms with --maxseqs option
+# Test mhmms with --maxseqs option (r1635)
 &test_program($update, $continue, "mhmms", 
   "--maxseqs 3 --quiet"
     . " mhmm/crp0.linear.mhmm"
     . " common/crp0.fasta",
-    "mhmms/mhmms.maxseq.linear");
+    "mhmms/r1635.maxseqs.mhmms");
+
+# Test mhmms with --global option (r1635)
+&test_program($update, $continue, "mhmms", 
+  "--global --quiet"
+    . " mhmm/lipo.linear.mhmm"
+    . " common/lipo.fasta",
+    "mhmms/r1635.global.mhmms");
+
+# Test mhmms for bug where runs of 
+# spacer states are scored as matches (r1635).
+# With theses input files mhmms should find no matches.
+&test_program($update, $continue, "mhmms", 
+  "--quiet --motif-scoring"
+    . " mhmm/lipo.linear.mhmm"
+    . " mhmms/r1635.fasta",
+    "mhmms/r1635.mhmms");
+
+# Test mhmms for segmentation fault when --motif-scoring option 
+# is used. (r1584)
+&test_program($update, $continue, "mhmms", 
+  "--motif-scoring --quiet"
+    . " mhmms/r1584.hmm"
+    . " mhmms/r1584.fasta",
+    "mhmms/r1584.mhmms");
 
 # Test motiph
 &test_program($update, $continue, "motiph", 
