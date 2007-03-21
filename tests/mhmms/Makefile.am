@@ -42,7 +42,6 @@ DATAFILES =  \
   lipo.linear.single.mhmms \
   lipo.linear.spacer.all.mhmms \
   lipo.linear.spacer.single.mhmms \
-  lipo.no_hits.linear.mhmms \
   lipo.star.all.mhmms \
   lipo.star.single.mhmms \
   lipo.star.spacer.all.mhmms \
