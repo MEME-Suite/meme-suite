@@ -13,7 +13,6 @@
 # These files should be included in the distribution.
 if METAMEME
 DATAFILES =  \
-  bck2.fixed.hmm \
   crp0.complete.all.mhmms \
   crp0.complete.fim.all.mhmms \
   crp0.complete.fim.single.mhmms \
