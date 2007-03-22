@@ -38,6 +38,7 @@ METAMEME_HTML = alphabets.html \
   release-notes.html \
   sdsc.gif \
   standards.html \
+  tomtom.html \
   transfac-format.html 
 
 if METAMEME
