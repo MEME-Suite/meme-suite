@@ -121,6 +121,9 @@ sub submit_job {
   $command .= "-hmm mhmm.$jobnum ";
   $command .= "-draw mhmm.$jobnum.gif ";
   $command .= "-topology $form{'topology'} ";
+  if ($form{'maxseqs'} > 0) {
+    $command .= "-maxseqs $form{'maxseqs'} ";
+  }
 
   # $form{'motif'} can only return the first element of the array 
   # in this way of implementation.  To access the whole array, use 

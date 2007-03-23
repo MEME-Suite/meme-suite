@@ -48,8 +48,6 @@ if (!$maincgi->param){
   # Pass the main CGI object and 3 array references (pointers) to the callee.
   ($userinputmotif,$userinputseq,$memetype) 
     = &verify($maincgi, $global_log_filename, $job_log_filename, \@statistic, \@dbase, \@all_Motif);
-  #print $userinputmotif,"<BR>",$userinputseq;exit(0); 
-  #@temp = split(' ',$userinputmotif);
   if ($userinputseq eq ""){
       &display_statistic("nonstat", $memetype,$maincgi, $dbase[0], $#all_Motif+1, @statistic);
   }
@@ -61,17 +59,10 @@ if (!$maincgi->param){
     $new_meme_filename, $new_seq_filename, "$userinputmotif", 
     "$userinputseq", @statistic);
 
-  if ($userinputseq eq ""){
-      &prompt_advanced_option("nontraining",$maincgi, @all_Motif);
-  }
-  else{
-			# Training is currently unavailable
-      #&prompt_advanced_option("training",$maincgi, @all_Motif);
-      &prompt_advanced_option("nontraining",$maincgi, @all_Motif);
-  }  
+  &prompt_advanced_option($maincgi, @all_Motif);
 }
 
-print $maincgi->a({href=>"/metameme-intro.html"}, "Return"),
+print $maincgi->a({href=>"../metameme-intro.html"}, "Return"),
     " to the Meta-MEME home page.<BR><BR>",
     "<I>Please send comments and questions to ",
     $maincgi->a({href=>"mailto:$webmaster"},
@@ -84,7 +75,7 @@ print $maincgi->a({href=>"/metameme-intro.html"}, "Return"),
 ##############################################################################
 sub print_intro {
   
-  print $maincgi->start_html(-title=>"Meta-MEME v3.2 - Data submission",
+  print $maincgi->start_html(-title=>"Meta-MEME v3.3 - Data submission",
                              -style=>{'src'=>"../metameme.css"},
                              -target=>'_self',
                              -bgcolor=>"White",
@@ -187,21 +178,15 @@ sub submit {
   
   #MHMM model is not optional for output
   "<LI> A motif-based hidden Markov model.<BR>",
-
-  "<!--<LI>",
-  $query->checkbox(-name=>'mult', -checked=>0, -value=>'on',
-		   -label=>"A multiple alignment of the motif regions of your sequences.",
-		   -onClick=>"changeValue(this)"),
-  "<BR>-->",
   "<LI>",
-  $query->checkbox(-name=>'occur', -checked=>0, -value=>'on',
+  $query->checkbox(-name=>'occur', -value=>'on',
 		   -label=>"An analysis of the motif occurrences in your sequences.",
 		   -onClick=>"changeValue(this)"),
   "<BR>",
   'Maximum number of sequences to return (optional)',
   $query->textfield(-name=>'maxseqs', -default=>'', -size=>'10'),
   "<LI>",
-  $query->checkbox(-name=>'search', -checked=>1, -value=>'on',
+  $query->checkbox(-name=>'search', -value=>'on',
 		   -label=>"A list of homologous sequences from the selected database.",
 		   -onClick=>"changeValue(this)"),
   "</OL><BR><HR>",
@@ -235,71 +220,82 @@ sub verify {
   my(@db_items, @all_motifs);
 
   # Make sure we got all the inputs.
+  if ($form->param('meme') eq "") {
+    # No MEME file
+    &return_error(
+      $global_log_filename, 
+      $job_log_filename, 
+      "No MEME file provided.",
+      "You must provide a MEME analysis of your sequences."
+    );
+    exit (1);
+  }
+  else {
+    $userinput_motif = $form->param('meme');
+    $userinput_motif =~ s/.*[\/\\]([\w\s]*)/$1/;
+  }
   if ($form->param('seq') eq "") {
-      $userinput_seq = "";
-    #&return_error($global_log_filename, $job_log_filename, "No sequence file given",
-	#	  "You must provide as input a training set of 
-         #          sequences.");
-      if ((defined $form->param('occur') && $form->param('occur') eq "on")||
-			    (defined $form->param('mult') && $form->param('mult') eq "on")){
-	  #print $form->header;
-	  #print "<BLOCKQUOTE>";
-	  print $form->start_html(-title=>"Erroneous Selection",
-				  -target=>'_self',
-				  -bgcolor=>"White");
-	  print $form->h1('Meta-MEME Error');
-	  print "<HR>";
-	  print $form->p("Meta-MEME cannot produce a multiple alignment or an 
-                          analysis of the motif occurrences in your sequences if
-                          you do not provide a sequence file.  Consequently, it
-                          will not process an alignment of your sequences or an analysis
-                          of the motif occurrences in your sequences unless you go back and 
-                          provide the sequence name.");
-	  print "Use the <B>back</B> button on your browser to change your initial choice.";
-	  print "<HR>";
+    # No sequence file
+    $userinput_seq = "";
+    if (defined $form->param('occur') && $form->param('occur') eq "on"){
+      &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "No sequence file provided.",
+        "If you select analysis of the motif occurrences as output" .
+          " you must provide a sequence file."
+      );
+    }
+  }
+  else{
+    $userinput_seq = $form->param('seq');
+    # We only what the file name, not the path
+    $userinput_seq =~ s/.*[\/\\]([\w\s]*)/$1/;
+  }
+  if ((($form->param('occur') eq 'on') or ($form->param('search') eq 'on')) 
+      and not ($form->param('maxseqs') eq '')) {
+    # Check that maxseqs field is a number
+    my $maxseqs = $form->param('maxseqs');
+    if (($maxseqs + 0) <= 0) {
+      # maxseqs not a positive number
+      &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Maximum number of sequences not a positive number.", 
+        "The maximum number of sequences must be a positive number or empty."
+      );
+    }
+  }
 
-	  print "</BLOCKQUOTE>";
-	  print $form->end_html;
-	  exit (1);
-	  
-      }
-  }
-  else{
-      $userinput_seq = $form->param('seq');
-      # We only what the file name, not the path
-      $userinput_seq =~ s/.*[\/\\]([\w\s]*)/$1/;
-  }
-  if (!$inline_motifs){
-      if ($form->param('meme') eq "") {
-	  &return_error($global_log_filename, $job_log_filename, "No MEME file given",
-			"You must provide as input a MEME analysis of your
-                         sequences.");
-      }
-      else{
-	  $userinput_motif = $form->param('meme');
-          $userinput_motif =~ s/.*[\/\\]([\w\s]*)/$1/;
-      }
-  }
-  else{
-      $userinput_motif = $motif_file_name;
-  }
-  # Choose the appropriate database.
-  # The actual name of the database file is in positions 1 (peptide)
-  # or 2 (nucleotide) of $database.
-  # If no such type exists, that name is "none".
-  @db_list = split(/ +/, $form->param('database'));
-  $db_items[0] = $db_list[0];
- 
-  if ($form->param('seqtype') eq "DNA") {
-      $db_items[1] = $db_list[2];
-  } elsif ($form->param('seqtype') eq "protein") {
-      $db_items[1] = $db_list[1];
-  }
-  
-  # Make sure the right flavor of database exists
-  if ($db_items[1] && $db_items[1] eq "none") {
-    &return_error($global_log_filename, $job_log_filename, "Database and sequence file mismatch",
-                  "There is no $form->param('seqtype') version of $db_list[0].");
+  if ($form->param('search') eq 'on') {
+    # If search is turned on the must have selected a db.
+    if ($form->param('database') eq '') {
+      &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "No database selected.",
+        "If you request a list of homologous sequences from a database as " .
+          " output you must select a database."
+      );
+    }
+    # Choose the appropriate database.
+    # The actual name of the database file is in positions 1 (peptide)
+    # or 2 (nucleotide) of $database.
+    # If no such type exists, that name is "none".
+    @db_list = split(/ +/, $form->param('database'));
+    $db_items[0] = $db_list[0];
+   
+    if ($form->param('seqtype') eq "DNA") {
+        $db_items[1] = $db_list[2];
+    } elsif ($form->param('seqtype') eq "protein") {
+        $db_items[1] = $db_list[1];
+    }
+    my $seqtype = $form->param('seqtype');
+    # Make sure the right flavor of database exists
+    if ($db_items[1] && $db_items[1] eq "none") {
+      &return_error($global_log_filename, $job_log_filename, "Database and sequence type mismatch",
+                    "There is no $seqtype version of $db_list[0].");
+    }
   }
 
   # Copy the uploaded files to local files to be used by the
@@ -514,20 +510,19 @@ sub display_statistic{
   my $mult    = $entry->param('mult');
   my $occur   = $entry->param('occur');
   my $search  = $entry->param('search');
+  my $maxseqs  = $entry->param('maxseqs');
 
-  print $entry->start_html(-title=>"Meta-MEME v3.2 - Data Verification",
+  print $entry->start_html(-title=>"Meta-MEME v3.3 - Data Verification",
                            -style=>{"Src"=>"../metameme.css"},
                            -target=>'_self',
                            -bgcolor=>"White"),
   "<IMG ALIGN='LEFT' SRC='../images/meta-meme.gif' Height='81' Width='444'>",
-  "<BR><BR><BR><BR><BR>",
-  "<BR><H3>Select type of output desired</H3>",
-  "<HR>";
+  "<BR><BR><BR><BR><BR>";
   #"You have submitted Meta-MEME job \#$$."
  
   if ($stat eq "stat"){
       # Print characteristics of the data set.
-      print $entry->p("Statistics of your dataset:
+      print $entry->p("<H3>Statistics of your dataset:</H3>
      <ul>
      <TABLE BORDER>
       <TR> <TD> Type of sequences <TH ALIGN=RIGHT> $seqtype
@@ -546,17 +541,25 @@ sub display_statistic{
   print $entry->p("The following output will be produced:"),
   "<UL>",
   "<LI> A motif-based hidden Markov model.</LI>\n";
-  if ($mult && $mult eq "on") {
-    print "<LI> A multiple alignment of the motif regions of your ",
-    "sequences.</LI>\n";
-  }
   if ($occur && ($occur eq "on")) {
-    print "<LI> An analysis of the motif occurrences in your ",
-    "sequences.</LI>\n";
+    if ($maxseqs > 0) {
+      print "<LI> An analysis of the motif occurrences in your ",
+      "sequences. A maximum of $maxseqs sequences will be returned.</LI>\n";
+    }
+    else {
+      print "<LI> An analysis of the motif occurrences in your ",
+      "sequences.</LI>\n";
+    }
   }
   if ($search && ($search eq "on")) {
-    print "<LI> A list of homologous sequences from the ",
-    "<B>$db_name</B> database.</LI>\n";
+    if ($maxseqs > 0) {
+      print "<LI> A list of homologous sequences from the ",
+      "<B>$db_name</B> database. A maximum of $maxseqs sequences will be returned.</LI>\n";
+    }
+    else {
+      print "<LI> A list of homologous sequences from the ",
+      "<B>$db_name</B> database.</LI>\n";
+    }
   }
   print "</UL>\n",
   $entry->end_html;
@@ -568,9 +571,10 @@ sub display_statistic{
 ##############################################################################
 sub prompt_default_option{
   my($entry, $db_filename, $job_log_filename, $new_meme_filename,
-    $new_seq_filename, $userinput_motif, $userinput_seq, @stat)
+    $new_seq_filename, $userinput_motif, $userinput_seq, $maxseqs, @stat)
       = @_;
 
+  my $maxseqs = $entry->param('maxseqs');
   print $entry->start_multipart_form(-name=>'form2',
                                      -action=>'metameme.cgi');
 
@@ -603,6 +607,8 @@ sub prompt_default_option{
 		       -default=>$userinput_motif);
   print $entry->hidden(-name=>'userinputseq',
 		       -default=>$userinput_seq);
+  print $entry->hidden(-name=>'maxseqs',
+		       -default=>$maxseqs);
   
 
   # At this point, do not end multipart form yet.
@@ -614,7 +620,7 @@ sub prompt_default_option{
 # Prompt advanced option
 ##############################################################################
 sub prompt_advanced_option{
-  my($training,$form, @motifs) = @_;
+  my($form, @motifs) = @_;
 
   print "<H3>Model building</H3>\n";
   print "<UL>\n";
@@ -640,122 +646,12 @@ sub prompt_advanced_option{
 		    -default=>1),
   " state(s) to model each spacer.";
   print "</ul>";
-  if ($training eq "training"){
-      print "<HR>\n";
-      print "<H3>Model training</H3>\n";
-      print "<UL>\n";
-      print "<BR><LI><B>Parameters to train</B><BR><BR>\n",
-      $form->checkbox_group(-name=>'training',
-			    -"values"=>['trans','length','spacer','motif'],
-			    #-default=>['trans','length'],
-			    #Default value changed to no training - Haoyuan Zhu 04/07/2002
-			    -default=>[],
-			    -linebreak=>'true',
-			    -labels=>{'trans'=>"Transition probabilities exiting motifs.",
-				      'length'=>"Transition probabilities on spacer state self-loops.",
-				      'spacer'=>"Emission probabilities in spacer states.",
-				      'motif'=>"Emission probabilities in motifs."});
-      print "<BR><LI><B>Training algorithm</B><BR><BR>\n",
-      $form->radio_group(-name=>'viterbi',
-			 -"values"=>['on','off'],
-			 -default=>'on',
-			 -linebreak=>'true',
-			 -labels=>{'on'=>"Re-estimate model parameters using the single most
-                                            likely path through the model (Viterbi algorithm).",
-				       'off'=>"Re-estimate model parameters using all possible paths
-                                             through the model (forward-backward procedure)."});
-      print "<BR><LI><B>Model updating</B><BR><BR>\n",
-      $form->radio_group(-name=>'online',
-			 -"values"=>['on','off'],
-			 -default=>'on',
-			 -linebreak=>'true',
-			 -labels=>{'on'=>"Update the model after each sequence in the training
-                                             set (online learning).",
-				       'off'=>"Update the model after all sequences in the training
-                                               set (batch learning)."});
-      print "<BR><LI><B>Maximum number of training iterations</B><BR><BR>\n",
-      "Allow a maximum number of ",
-      $form->textfield(-name=>'maxiter', -default=>20, -size=>3),
-      " training iterations.<BR>";
-      print "<BR><LI><B>Training convergence threshold</B><BR><BR>",
-      "Stop training when the re-estimated model's score differs from the previous model's score by ",
-      $form->textfield(-name=>'converge', -default=>0.0001, -size=>8),
-      " or less.<BR>";
-      print "<BR><LI><B>Mixing of current and re-estimated model</B><BR><BR>",
-      "Update the model so that each parameter consists of ",
-      $form->textfield(-name=>'mixing', -default=>0.99, -size=>4),
-      "  from the previous model and the remainder from<BR>the re-estimated model.<BR>";
-      print "<BR><LI><B>Transition pseudocount</B><BR><BR>",
-      "Add to each transition parameter a pseudocount of ",
-      $form->textfield(-name=>'transpseudo', -default=>0.1, -size=>4),
-      ".<BR>";
-      print "<BR><LI><B>Sequence weighting</B><BR><BR>\n",
-      $form->radio_group(-name=>'weights',
-			 -"values"=>['internal','none'],
-			 -default=>'internal',
-			 -linebreak=>'true',
-			 -labels=>{'internal'=>"Use internal sequence weighting.",
-				   'none'=>"Don't use any sequence weighting."});
-      print "</UL>\n";
-  }
-  if ($form->param('mult') && ($form->param('mult') eq "on")) {
-    print "<HR>\n";
-    print "<H3>Multiple alignment</H3>\n";
-    print "<UL>\n";
-    # Only allow MSF output - Haoyuan Zhu 04/07/2002
-    #print "<BR><LI><B>Multiple alignment format</B><BR><BR>\n",
-    #$form->radio_group(-name=>'alignformat',
-    #     	       -"values"=>['msf','phylip','selex','fasta'],
-    #		       -default=>'msf',
-    #		       -linebreak=>'true',
-    #		       -labels=>{'msf'=>"Produce MSF output.",
-    #				 'phylip'=>"Produce Phylip output.",
-    #				 'selex'=>"Produce Selex output.",
-    #				 'fasta'=>"Produce FASTA output."});
-    print "<BR><LI><B>Non-motif alignment regions</B><BR><BR>\n",
-    $form->radio_group(-name=>'non-motif',
-		       -"values"=>['exclude','include'],
-		       -default=>'exclude',
-		       -linebreak=>'true',
-		       -labels=>{'exclude'=>"Align only the motif regions.",
-				 'include'=>"Include non-motif regions in the alignment output."});
-    print "</UL>\n";
-  }
 
-  if (($form->param('search') && ($form->param('search') eq "on")) || 
-		  ($form->param('occur') && ($form->param('occur') eq "on"))) {
+  if (($form->param('search') && ($form->param('search') eq "on"))) {
     print "<HR>";
-    if (!$form->param('search') || $form->param('search') ne "on") {
-      print "<H3>Motif occurences</H3>\n";
-    } else {
-      print "<H3>Homology detection</H3>\n";
-    }
+    print "<H3>Homology detection</H3>\n";
     print "<UL>\n";
-    #Only use local viterbi scores - Haoyuan Zhu 04/07/2002
-    #print "<BR><LI><B>Scoring</B><BR><BR>\n",
-    #$form->radio_group(-name=>'scoring',
-    #                  -"values"=>['viterbi','total','both'],
-    #		       -default=>'viterbi',
-    #		       -linebreak=>'true',
-    #		       -labels=>{'viterbi'=>"Compute Viterbi scores.",
-    #				 'total'=>"Compute total probability scores.",
-    #				 'both'=>"Compute both types of scores."});
-    #12/6/01 Replace it with local-Viterbi score
-    #"Compute Local Viterbi Scores.";
-    #print "<BR>\n"
-    #print "</UL>\n";
-  }
 
-  if ($form->param('search') && ($form->param('search') eq "on")) {
-    #print "<UL>";
-    #print "<BR><LI><B>Score threshold</B><BR><BR>\n",
-    #"Report scores for sequences scoring above ",
-    #$form->textfield(-name=>'threshold', -default=>0, -size=>4),
-    #".<BR>";
-    #print "<BR><LI><B>Minimum number of sequences</B><BR><BR>\n",
-    #"Report scores for at least ",
-    #$form->textfield(-name=>'minprint', -default=>10, -size=>3),
-    #" sequences.<BR>";
     #  
     # Add E-value option
     #
@@ -769,8 +665,8 @@ sub prompt_advanced_option{
     #$form->textfield(-name=>'maxprint', -default=>100, -size=>3),
     #" sequences.<BR>";
     if ($memetype =~ /protein/){
-	print "<BR><LI><B>BLOSUM</B><BR><BR>\n",
-	$form->radio_group(-name=>'BLOSUM',
+	    print "<BR><LI><B>BLOSUM</B><BR><BR>\n",
+	       $form->radio_group(-name=>'BLOSUM',
 			   -"values"=>['BLOSUM62','BLOSUM45','BLOSUM80'],
 			   -default=>'BLOSUM62',
 			   -linebreak=>'true',
@@ -779,13 +675,10 @@ sub prompt_advanced_option{
 				     'BLOSUM80'=>"BLOSUM80"});
     }
     if ($memetype =~ /DNA/){
-	print "<BR><LI><B>PAM</B><BR><BR>\n",
-	"PAM value ",$form->textfield(-name=>'pamvalue',-default=>1,-size=>4),"<BR>";
+	    print "<BR><LI><B>PAM</B><BR><BR>\n",
+	      "PAM value ",$form->textfield(-name=>'pamvalue',-default=>1,-size=>4),"<BR>";
     }
-	print "</UL>\n";
-  }
-  else{
-      print "</UL>\n";
+	  print "</UL>\n";
   }
   print "<HR>\n";
 

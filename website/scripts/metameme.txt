@@ -50,6 +50,7 @@ if ($#ARGV < 1) {
                   -format eps|png|gif               (default=png)
 
           ##### HOMOLOGY DETECTION #####
+                  -maxseqs <int>
                   -threshold <score>                 (default=10)
                   -bg nrdb|<file>                  (default=nrdb)
                   -pam <distance>                   (default=250)
@@ -160,7 +161,10 @@ while ($#ARGV >= 0) {
   }
   
   # Homology detection.
-  elsif ($next_arg eq "-threshold") {  
+  elsif ($next_arg eq "-maxseqs") {  
+    $maxseqs = shift(@ARGV);
+    $mhmms_parameters .= "--maxseqs $maxseqs ";
+  } elsif ($next_arg eq "-threshold") {  
     $threshold = shift(@ARGV);
     $mhmms_parameters .= "--ethresh $threshold ";
   } elsif ($next_arg eq "-bg") {         
@@ -386,7 +390,7 @@ if ($trainscore_file ne "") {
       
       # Create a link on the web page.
       &write_html_output($html_out, $error_status,
-			 "Motif occurrences in training set", $trainscore_file_html,"",1);
+			 "Motif occurrences in sequence file", $trainscore_file_html,"",1);
     }
     if ($error_status) {
       &html_error($html_out);
