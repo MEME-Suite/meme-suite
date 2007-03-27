@@ -325,6 +325,14 @@ int main(int argc, char *argv[]) {
     for(file_index = 0; file_index < num_filenames; file_index++) { 
       char* filename = get_nth_string(file_index, filenames);
 
+      if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
+	fprintf(
+	  stderr, 
+	  "Using alignment file number %d of %d total files.\n",
+	  file_index+1, num_filenames
+	);
+      }
+
       // Read the alignment.
       alignment = read_alignment_from_clustalw_file(filename);
 

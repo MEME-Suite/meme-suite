@@ -79,11 +79,13 @@ void store_object
   an_object_list->keys[an_object_list->num_objects] = key;
   an_object_list->values[an_object_list->num_objects] = object;
   (an_object_list->num_objects)++;
-  fprintf(
+  if (verbosity > NORMAL_VERBOSE) {
+    fprintf(
 	  stderr,
 	  "Added OBJECT %d to list with key %s.\n",
 	  an_object_list->num_objects,
 	  combine_string_list(an_object_list->keys[(an_object_list->num_objects) - 1], "-"));
+  }
 }
 
 /*************************************************************************
