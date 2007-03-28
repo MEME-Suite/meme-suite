@@ -76,7 +76,8 @@ void store_object
   }
 
   // Add to the list.
-  an_object_list->keys[an_object_list->num_objects] = key;
+  //an_object_list->keys[an_object_list->num_objects] = key;
+  an_object_list->keys[an_object_list->num_objects] = copy_string_list(key);
   an_object_list->values[an_object_list->num_objects] = object;
   (an_object_list->num_objects)++;
   if (verbosity > NORMAL_VERBOSE) {

@@ -430,7 +430,7 @@ int main(int argc, char *argv[]) {
         pthresh
       );
       free_alignment(alignment);
-    }
+    } // score current alignment
 
 
     if (models != NULL) {
@@ -442,10 +442,10 @@ int main(int argc, char *argv[]) {
       myfree(models);
     }
     free_object_list((void*)free_matrix, pssm_list);
-    // FIXME: Free string-list multiple times.
-    //free_object_list((void*)free_array, alignment_col_probs_list);
-    //free_object_list((void*)free_array, pv_lookup_list);
-  }
+    free_object_list((void*)free_array, alignment_col_probs_list);
+    free_object_list((void*)free_array, pv_lookup_list);
+  } // score using current motif
+
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_matrix(motifs[motif_index].freqs);
   }
