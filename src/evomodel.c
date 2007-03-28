@@ -99,6 +99,7 @@ struct evomodel {
                    const char new_base, 
                    const double t,
                    const EVOMODEL_T* model);
+    // FIXME: Free string-list multiple times.
 };
 
 /*******************************************************************
@@ -700,13 +701,9 @@ void free_model(EVOMODEL_T* model) {
   }
 
   free_array(model->equil_freqs);
-  model->equil_freqs = NULL;
   myfree(model->param_names);
-  model->param_names = NULL;
   myfree(model->param_values);
-  model->param_values = NULL;
   free_matrix(model->rate_matrix);
-  model->rate_matrix = NULL;
   myfree(model);
 }
 
