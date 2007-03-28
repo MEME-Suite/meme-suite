@@ -336,9 +336,6 @@ int main(int argc, char *argv[]) {
       // Read the alignment.
       alignment = read_alignment_from_clustalw_file(filename);
 
-      // Trim the tree to match the species in the alignment.
-      trimmed_tree = trim_tree_to_alignment(tree, alignment);
-
       // Get the names of the species in the alignment.
       alignment_species = get_species_names(alignment);
       sort_string_list(alignment_species); // Is this necessary?
@@ -353,6 +350,9 @@ int main(int argc, char *argv[]) {
           combine_string_list(alignment_species, "-"));
         }
 
+	// Trim the tree to match the species in the alignment.
+	trimmed_tree = trim_tree_to_alignment(tree, alignment);
+
         // Build PSSM for motiph
         pssm = build_alignment_pssm(
           alignment_species,
@@ -361,6 +361,7 @@ int main(int argc, char *argv[]) {
           trimmed_tree, 
           gap_support
         );
+        free_tree(TRUE, trimmed_tree);
 
         // The first row of the matrix contains the  probabilities for 
         // the alignment columns given the background model
@@ -410,6 +411,9 @@ int main(int argc, char *argv[]) {
               pv_lookup_list);
       }
 
+      // free list of species
+      free_string_list(alignment_species);
+
       // Build a table for converting the index into the alignment 
       // to an index into ungapped reference sequence.
       int* coord_conv_table = make_alignment_to_seq_table(0, alignment);
@@ -432,7 +436,6 @@ int main(int argc, char *argv[]) {
       free_alignment(alignment);
     } // score current alignment
 
-
     if (models != NULL) {
       int model_index;
       int num_models = motif->length + 1;
@@ -454,14 +457,11 @@ int main(int argc, char *argv[]) {
    * Clean up.
    **********************************************/
   free_array(bg_freqs);
-  if (tree != trimmed_tree) {
-    free_tree(TRUE, tree);
-  }
-  free_tree(TRUE, trimmed_tree);
+  free_tree(TRUE, tree);
   free_string_list(filenames);
 
   return(0);
-}
+} // main
 
 /*******************************************************************
   Read the background nucleotide frequenices from a file
