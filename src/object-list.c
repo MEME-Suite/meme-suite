@@ -16,6 +16,7 @@
 struct object_list_t {
   int             num_objects; // Number of objects in the array.
   int             max_objects; // Total amount of memory allocated.
+  int             next_object; // Next object to retrieve.
   STRING_LIST_T** keys;        // Each OBJECT is identified by a string-list.
   void**          values;      // The OBJECTs themselves.
 };
@@ -31,6 +32,7 @@ OBJECT_LIST_T* new_object_list()
   new_object_list = (OBJECT_LIST_T*)mycalloc(1, sizeof(OBJECT_LIST_T));
   new_object_list->num_objects = 0;
   new_object_list->max_objects = DEFAULT_MAX_OBJECTS;
+  new_object_list->next_object = 0;
   new_object_list->keys = 
     (STRING_LIST_T**)mycalloc(DEFAULT_MAX_OBJECTS, sizeof(STRING_LIST_T**));
   new_object_list->values = 
@@ -105,6 +107,24 @@ void* retrieve_object
   }
   // If we didn't find it, return null pointer.
   return(NULL);
+}
+
+/*************************************************************************
+ * Get the next object in a list; saves state.  
+ * First call retrieves first object; successive calls retrieve next ones.
+ * Returns NULL if at end * of list.  
+ * The next call after that will retrieve the first object again.
+ *************************************************************************/
+void* retrieve_next_object
+ (OBJECT_LIST_T* an_object_list)
+{
+  if (an_object_list->next_object == an_object_list->num_objects) {
+    an_object_list->next_object = 0;		// rewind
+    return(NULL);
+  }
+  else {
+    return(an_object_list->values[an_object_list->next_object++]);
+  }
 }
 
 /*************************************************************************

@@ -23,11 +23,12 @@
 #include "simple-getopt.h"
 #include "tree.h"
 #include "object-list.h"
+#include "metameme-macros.h"
 
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-// Nucleotide alphabest order as in motif.h
+// Nucleotide alphabet order as in motif.h
 extern char alphabet[];
 
 static TREE_T* trim_tree_to_alignment(TREE_T* tree, ALIGNMENT_T* alignment);
@@ -278,12 +279,87 @@ int main(int argc, char *argv[]) {
     } 
   }
 
+//FIXME: tlb
+// I will move this stuff to its own function and add a switch
+// to select using the empirical column frequencies rather than
+// the ones predicted using the model.  This should probably
+// move to alignment.c.
+    // Consider each alignment in turn.
+  int file_index;
+  ALIGNMENT_T* alignment = NULL;
+  ARRAY_T* alignment_column_freqs = NULL;
+  OBJECT_LIST_T* alignment_column_freqs_list = new_object_list();
+    for(file_index = 0; file_index < num_filenames; file_index++) { 
+      char* filename = get_nth_string(file_index, filenames);
+
+      if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
+	fprintf(
+	  stderr, 
+	  "Compute background: alignment file number %d of %d total files.\r",
+	  file_index+1, num_filenames
+	);
+      }
+
+      // Read the alignment.
+      alignment = read_alignment_from_clustalw_file(filename);
+      STRING_LIST_T* alignment_species = get_species_names(alignment);
+      sort_string_list(alignment_species); // Is this necessary?
+
+      alignment_column_freqs = 
+        (ARRAY_T*)retrieve_object(
+          alignment_species, 
+          alignment_column_freqs_list
+        );
+      
+      if (alignment_column_freqs) {
+        (void) build_alignment_column_counts(alignment, alignment_column_freqs);
+        // objects in lists are references, so no need to re-store
+	// after modification
+      } 
+      // Didn't find frequencies for this species list, so create it.
+      else {
+        alignment_column_freqs = build_alignment_column_counts(alignment, NULL);
+        store_object(
+          (void*)alignment_column_freqs,
+          alignment_species,
+          alignment_column_freqs_list
+        );
+      }
+      free_alignment(alignment);
+   }
+   // Convert counts to frequencies.
+   while ( 
+     (alignment_column_freqs = retrieve_next_object(alignment_column_freqs_list)
+     ) != NULL 
+   )
+   {
+     int num_freqs = get_array_length(alignment_column_freqs);
+     int alph_size = get_alph_size(ALPH_SIZE);
+     int num_leaves = NINT(pow(num_freqs, 1.0/alph_size));
+     char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
+     double total_counts = 0.0;
+     int i;
+     for (i=0; i<num_freqs; i++) {
+       total_counts += get_array_item(i, alignment_column_freqs);
+     }
+     for (i=0; i<num_freqs; i++) {
+       double f = get_array_item(i, alignment_column_freqs);
+       set_array_item(i, f/total_counts, alignment_column_freqs);
+       unhash_alignment_col(
+         i, 				//col_index
+         alignment_col,
+         num_leaves
+      );
+       //printf("%s %g %g\n", alignment_col, f, f/total_counts);
+     }
+   }
+
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.
   **************************************************************/
   int motif_index;
-  int file_index;
-  ALIGNMENT_T* alignment = NULL;
+  //int file_index;
+  //ALIGNMENT_T* alignment = NULL;
   for(motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     if (use_selected_motif_index && (motif_index != selected_motif_index)) {
@@ -363,11 +439,16 @@ int main(int argc, char *argv[]) {
         );
         free_tree(TRUE, trimmed_tree);
 
-        // The first row of the matrix contains the  probabilities for 
-        // the alignment columns given the background model
-        alignment_col_probs = allocate_array(get_num_cols(pssm)); 
-        copy_array(get_matrix_row(0, pssm), alignment_col_probs);
+        // The first row of the PSSM contains the  probabilities for 
+        // the alignment columns given the background model.
+	// Remove that row from the PSSM and use it as the background
+	// probabilities for computing p-values.
+//FIXME: test for using probs in model vs. input file
+        //alignment_col_probs = allocate_array(get_num_cols(pssm)); 
+        //copy_array(get_matrix_row(0, pssm), alignment_col_probs);
         remove_matrix_row(0, pssm);
+        alignment_col_probs = 
+          retrieve_object(alignment_species, alignment_column_freqs_list);
 
         // Build tables to translate log-odds scores to p-values
         scale_pssm(pssm, 100);
@@ -445,7 +526,6 @@ int main(int argc, char *argv[]) {
       myfree(models);
     }
     free_object_list((void*)free_matrix, pssm_list);
-    free_object_list((void*)free_array, alignment_col_probs_list);
     free_object_list((void*)free_array, pv_lookup_list);
   } // score using current motif
 
@@ -456,6 +536,7 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Clean up.
    **********************************************/
+  //free_object_list((void*)free_array, alignment_col_probs_list);
   free_array(bg_freqs);
   free_tree(TRUE, tree);
   free_string_list(filenames);
@@ -535,7 +616,7 @@ ARRAY_T* read_bg_from_file(char* bg_filename) {
 }
 
 /*******************************************************************
-  Determine the background nucleotide frequenices from an alignment.
+  Determine the background nucleotide frequencies from an alignment.
  ********************************************************************/
 static ARRAY_T* read_bg_from_alignment(
   ALIGNMENT_T* alignment, 

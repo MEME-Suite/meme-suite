@@ -37,6 +37,14 @@ void* retrieve_object
  (STRING_LIST_T* key,
   OBJECT_LIST_T* an_object_list);
 
+/*************************************************************************
+ * Get the next object in a list; saves state.
+ * First call retrieves first object; successive calls retrieve next ones.
+ * Returns NULL if at end * of list.  
+ * The next call after that will retrieve the first object again.
+ *************************************************************************/
+void* retrieve_next_object
+ (OBJECT_LIST_T* an_object_list);
 
 /*************************************************************************
  * Free dynamic memory used by a list of objects.

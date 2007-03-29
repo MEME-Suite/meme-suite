@@ -65,11 +65,11 @@ static int hash_alignment_col(char* alignment_col, int alignment_col_size) {
  * the array of all alignment columns is conveniently numbered by the set of
  * consecutive n-digit base m numerals: 
  *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
- * The caller must allocate the memory for the aligment column string. 
+ * The caller must allocate the memory for the alignment column string. 
  * The memory required is the number of sequences in the alignment, plus one
  * for the terminating null.
  *************************************************************************/
-static void unhash_alignment_col(
+void unhash_alignment_col(
   int alignment_col_index, 
   char *alignment_col, 
   int alignment_col_size
@@ -99,10 +99,17 @@ static void unhash_alignment_col(
 }
 
 /*************************************************************************
- *  Build array containing the frequencies of columns in the alignment
+ *  Build array containing the counts of columns in the alignment
  *  Caller is responsible for freeing the returned array.
+ *  If input parameter "freqs" is NULL, allocates the array.
+ *  Otherwise, the counts are added to the existing counts in the counts
+ *  array.
  *************************************************************************/
-static ARRAY_T* build_alignment_column_freqs(ALIGNMENT_T* alignment) {
+ARRAY_T* build_alignment_column_counts(
+  ALIGNMENT_T* alignment,
+  ARRAY_T* counts 
+) 
+{
 
   assert(alignment != NULL);
 
@@ -112,10 +119,12 @@ static ARRAY_T* build_alignment_column_freqs(ALIGNMENT_T* alignment) {
   // and create storage for counting occurences.
   int num_seqs = get_num_aligned_sequences(alignment);
   int num_alignment_cols = (int) pow((double) alph_size, (double) num_seqs);
-  ARRAY_T* freqs = allocate_array(num_alignment_cols);
+  if (counts == NULL) {
+    counts = allocate_array(num_alignment_cols);
+  }
 
-  // Count how many example of each column occur in the alignment.
-  // Skip columns that contain gaps.
+  // Count how many examples of each column occur in the alignment.
+  // Skip columns that contain gaps or ambiguity characters.
   int alignment_length = get_alignment_length(alignment);
   char* alignment_col = mymalloc(sizeof(char) * (num_seqs + 1));
   alignment_col[num_seqs] = 0;
@@ -124,17 +133,15 @@ static ARRAY_T* build_alignment_column_freqs(ALIGNMENT_T* alignment) {
     get_alignment_col(i, alignment_col, alignment);
     if (strchr(alignment_col, '-') != NULL) { continue; }
     if (strchr(alignment_col, '.') != NULL) { continue; }
+    if (strchr(alignment_col, 'N') != NULL) { continue; }
+    if (strchr(alignment_col, 'n') != NULL) { continue; }
+    if (strchr(alignment_col, 'X') != NULL) { continue; }
+    if (strchr(alignment_col, 'x') != NULL) { continue; }
     h = hash_alignment_col(alignment_col, num_seqs);
-    incr_array_item(h, 1, freqs);
+    incr_array_item(h, 1, counts);
   }
 
-  double value = 0.0;
-  for(i = 0; i < num_alignment_cols; i++) {
-    value = get_array_item(i, freqs);
-    set_array_item(i, value / (double) num_alignment_cols, freqs);
-  }
-
-  return freqs;
+  return counts;
 }
 
 /*************************************************************************
@@ -177,7 +184,7 @@ MATRIX_T* build_alignment_pssm(
   else {
     num_leaves = leaf_count(tree);
     if (model_type != AVERAGE_MODEL) {
-      // Create a table of the transtion probability matrices
+      // Create a table of the transition probability matrices
       // for each model and each edge of the tree.
       substmatrix_table = make_substmatrix_table(tree, num_models, models);
       // Get the array of substitution matrices for the
@@ -224,7 +231,7 @@ MATRIX_T* build_alignment_pssm(
         fg_substmatrices =
           get_substmatrix_array_from_table(substmatrix_table, row_index);
       }
-      // Calculate the log-odss for this column using the
+      // Calculate the log-odds for this column using the
       // foreground and background models.
       double fg_likelihood = site_likelihood(
         alignment_col, 

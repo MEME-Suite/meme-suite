@@ -84,9 +84,9 @@ void scale_pssm(
 *
 **************************************************************************/
 ARRAY_T* get_pv_lookup(
-  MATRIX_T* pssm,			// The PSSM.
-  int range,					// Maximum score in PSSM.
+  MATRIX_T* pssm,		// The PSSM.
+  int range,			// Maximum score in PSSM.
   int alen,		        // Alphabet size.
-  ARRAY_T* background	// The background model.
+  ARRAY_T* background		// The background model.
 );
 #endif

@@ -121,6 +121,8 @@ EVOMODEL_T** make_motif_models(
   int alph_size = get_alph_size(ALPH_SIZE);
   int num_models = motif->length + 1;
   EVOMODEL_T** models = mymalloc(num_models * sizeof(EVOMODEL_T*));
+
+  // Make the background model and save it as models[0].
   // We never use HB for the background model.
   EVOMODEL_T* model = make_model(
     model_type,
@@ -132,6 +134,7 @@ EVOMODEL_T** make_motif_models(
   );
   int i = 0;
   models[i] = model;
+
   for (i = 1; i < num_models; i++) {
     // Use motif psfm for equilibrium freqs. for model.
     ARRAY_T* site_specific_freqs = allocate_array(alph_size);
