@@ -137,19 +137,20 @@ are applicable in.
 to standard error.  The default level is 2.
 <li>
 <code>--bg-file &lt;bfile&gt;</code>
- read background frequencies from &lt;bfile&lt;
-<li>
-<code>--sep</code>
-score reverse complement DNA strand as a separate sequence
+read background frequencies from &lt;bfile&gt;. 
+The default is to calculate the frequences from the database.
+If the keyword <code>motife-file</code> is passed as
+<code>&lt;bfile&gt;</code> the frequencies will be taken
+from the motife file.
 <li>
 <code>--motif &lt;id&gt;</code>
 Use only the motif identified by &lt;id&gt;.  This option may be repeated.
 <li>
-<code>--norc</code>
- do not score reverse complement DNA strand
+<code>--sep</code>
+score reverse complement DNA strand as a separate sequence
 <li>
-<code>--dna</code>
-translate DNA sequences to protein
+<code>--norc</code>
+Do not score reverse complement DNA strand
 <li>
 <code>--smax &lt;smax&gt;</code>
 print results for no more than &lt;smax&lt; sequences
@@ -161,28 +162,17 @@ print results starting with <rank> best (default: 1)
 <code>--max-seq-length &lt;int&gt;</code> The maximum length of an
 input sequence.  Default=1e6.
 <li>
-<code>--ethresh &lt;ev&gt;</code>
-print results for sequences with E-value &lt; &lt;ev&gt;
-(default: 10)
-
-<li>
 <code>--pseudocounts &lt;float&gt;</code> A pseudocount to be added to
 each count in the motif matrix, weighted by the background frequencies
 for the nucleotides (Dirichlet prior), before converting the motif to
 probabilities.  The default value is 0.1.
-
 <li>
-<code>--pthresh &lt;p&gt;</code>
-show motif matches with p-value &lt; p (default: 0.0001)
-<li>
-<code>--nosort</code>
-Do not sort the output.</li>
+<code>--ethresh &lt;ev&gt;</code>
+print results for cluster with E-value &lt; &lt;ev&gt;
+(default: 10)
 <li>
 <code>--progress &lt;value&gt;</code>Print to standard error a progress
 message after every <i>value</i> sequences.</li>
-<li>
-<code>--weak-matches</code>
-show weak matches (mt&lt;p-value&lt;mt*10) in angle brackets
 </ul>
 
 <b>Options available in oops mode</b>
@@ -207,9 +197,7 @@ value, the feature will not be printed.  The default value is 1e-6.
 </ul>
 
 <b>Options available in beadstring and anoops mode:</b>
-
 <ul>
-
 <li>
 <code>--paths single|all</code> - This option determines how raw
 scores are computed. With the <code>single</code> option, compute the
@@ -218,9 +206,12 @@ most likely match between the sequence and the model. The
 <code>all</code> option yields the total log-odds score, which is the
 sum of the log-odds of all sequence-to-model matches. The default is
 Viterbi scoring.</li>
-
+<li>
+<code>--global</code>
+Causes scores to be computed for the match between the entire sequence 
+and the model (default local).
+</li>
 </ul>
-
 <b>Options available in beadstring mode:</b>
 <ul>
 
@@ -250,7 +241,7 @@ gap penalty function, overriding the gap penalty implicit in the model
 (transition probabilities into and out of gap states).</li>
 
 <li>
-<code>--gap-extend &lt;<i>cost</i>&gt;</code> - Thisswitch causes
+<code>--gap-extend &lt;<i>cost</i>&gt;</code> - This switch causes
 <b>all</b> spacer self-loop log-odds scores to be set to
 <em>-cost</em>. In addition, it causes all other transitions out of a
 spacer to be set to zero. Together with the <code>--gap-open</code>
@@ -294,7 +285,7 @@ probability matrix for DNA is given below:
 <li>
 --score-file &lt;<i>score file</i>&gt; - The '--score-file' switch
 causes a score file (in BLAST format) to be read and used instead of
-the built-in PAM (for proteins) or transition/transversion (for DNA)
+the built-in PAM (for proteins) or transition/transversion (for DNA)ZZ
 score file. Several score files are provided (including BLOSUM62) in
 directory mhmm/data. Other, user-provided score files may be specified
 as well, as long as they are in the proper format.</li>
@@ -303,7 +294,12 @@ as well, as long as they are in the proper format.</li>
 
 <b>anoops Options</b>
 <ul>
-
+<li>
+<code>--toplogy star | complete</code>
+This option specifies the topology of the model.
+In the complete topology every motif is connected to every other motif.
+In the star toplogy 
+</li>
 <li>
 --max-gap &lt;<i>maxgap</i>&gt; - The value of <i>maxgap</i> specifies
 the longest distance allowed between two hits in a match.  Hits
