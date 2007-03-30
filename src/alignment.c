@@ -11,6 +11,9 @@
 #include "alignment.h"
 #include "alphabet.h"
 #include "utils.h"
+#include "object-list.h"
+#include "clustalw-io.h"
+#include "metameme-macros.h"
 
 #define MAX_ALIGNMENT_NAME 40     // Longest alignment ID.
 #define MAX_ALIGNMENT_COMMENT 128 // Longest comment.
@@ -316,12 +319,236 @@ void get_alignment_col(int col, char* alignment_col, ALIGNMENT_T* alignment) {
   *alignment_col = '\0';
 }
 
+/*************************************************************************
+ * Convert the string representing an alignment column into an integer
+ * which will be the column index for that alignment column in the PSSM.
+ * If the alphabet has m characters, and the alignment columns have n entries,
+ * the array of all alignment columns is conveniently numbered by the set of
+ * consecutive n-digit base m numerals: 
+ *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
+ *************************************************************************/
+int hash_alignment_col(char* alignment_col, int alignment_col_size) {
+
+  // The alignment column must have at least
+  // one character aside from the terminating null.
+  assert(alignment_col_size >= 1);
+  assert(alignment_col != NULL);
+
+  char* alphabet = get_alphabet(FALSE);
+  int alph_size = get_alph_size(ALPH_SIZE);
+  int hash = 0;
+  int place = 1;
+  int i;
+  for (i = alignment_col_size - 1; i >= 0; i--) {
+    // Find alignment column character in alphabet
+    int j;
+    for (j = 0; j < alph_size; j++) {
+      if (alignment_col[i] == alphabet[j]) {
+        break;
+      }
+    }
+    if (j == alph_size)  {
+      die("Alignment character %c not found in alphabet\n", alignment_col[i]);
+    }
+    hash += j * place;
+    place *= alph_size;
+  }
+
+  return hash;
+} // hash_alignment_col
+
+/*************************************************************************
+ * Convert an integer representing a column in a PSSM into the
+ * corresponding alignment column string. 
+ * If the alphabet has m characters, and the alignment columns have n entries,
+ * the array of all alignment columns is conveniently numbered by the set of
+ * consecutive n-digit base m numerals: 
+ *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
+ * The caller must allocate the memory for the alignment column string. 
+ * The memory required is the number of sequences in the alignment, plus one
+ * for the terminating null.
+ *************************************************************************/
+void unhash_alignment_col(
+  int alignment_col_index, 
+  char *alignment_col, 
+  int alignment_col_size
+) {
+  char* alphabet = get_alphabet(FALSE);
+  int alph_size = get_alph_size(ALPH_SIZE);
+
+  assert(alignment_col_index >= 0);
+  assert(
+    alignment_col_index < pow(
+      (double) alph_size, 
+      (double) alignment_col_index
+    )
+  );
+  assert(alignment_col != NULL);
+  assert(alignment_col_size >= 1);
+  
+  alignment_col[alignment_col_size] = '\0';
+  int i, j;
+  for (i = alignment_col_size - 1; i >= 0; i--) {
+    j = alignment_col_index % alph_size;
+    alignment_col_index -= j;
+    alignment_col[i] = alphabet[j];
+    alignment_col_index /= alph_size;
+  }
+} // unhash_alignment_col
+
+/*************************************************************************
+ *  Build array containing the counts of columns in the alignment
+ *  Caller is responsible for freeing the returned array.
+ *  If input parameter "freqs" is NULL, allocates the array.
+ *  Otherwise, the counts are added to the existing counts in the counts
+ *  array.  Ignores all columns containing gaps or ambiguity characters:
+ *    [.-nNxX]
+ *************************************************************************/
+static ARRAY_T* build_alignment_column_counts(
+  ALIGNMENT_T* alignment,
+  ARRAY_T* counts 
+) 
+{
+
+  assert(alignment != NULL);
+
+  int alph_size = get_alph_size(ALPH_SIZE);
+
+  // Calculate number of possible alignment columns
+  // and create storage for counting occurences.
+  int num_seqs = get_num_aligned_sequences(alignment);
+  int num_alignment_cols = (int) pow((double) alph_size, (double) num_seqs);
+  if (counts == NULL) {
+    counts = allocate_array(num_alignment_cols);
+  }
+
+  // Count how many examples of each column occur in the alignment.
+  // Skip columns that contain gaps or ambiguity characters.
+  int alignment_length = get_alignment_length(alignment);
+  char* alignment_col = mymalloc(sizeof(char) * (num_seqs + 1));
+  alignment_col[num_seqs] = 0;
+  int i, h;
+  for(i = 0; i < alignment_length; i++) {
+    get_alignment_col(i, alignment_col, alignment);
+    if (strchr(alignment_col, '-') != NULL) { continue; }
+    if (strchr(alignment_col, '.') != NULL) { continue; }
+    if (strchr(alignment_col, 'N') != NULL) { continue; }
+    if (strchr(alignment_col, 'n') != NULL) { continue; }
+    if (strchr(alignment_col, 'X') != NULL) { continue; }
+    if (strchr(alignment_col, 'x') != NULL) { continue; }
+    h = hash_alignment_col(alignment_col, num_seqs);
+    incr_array_item(h, 1, counts);
+  }
+
+  return counts;
+} // build_alignment_column_counts
+
 /****************************************************************************
- *  Return an array containing the frequencies in the alignment for each 
- *  character of the alphabet. Gaps and ambiguity characters other then
- *  ANY_BASE are not counted. The freq. of ANY_BASE characters is stored
- *  in the last element of the array.
+ *  Return an list containing the empirical column frequency distributions
+ *  for all alignments in the input.
+ *
+ *  Each file in the list of filenames is read and the species list is
+ *  determined and sorted.  The counts of each occurring column are tallied.  
+ *  All files with the same (sorted) species lists get their counts combined.
+ *
+ *  The returned list contains one distribution per species list that 
+ *  occurs in some alignment.
  ****************************************************************************/
+OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames) 
+{
+  int file_index;
+  int num_filenames = get_num_strings(filenames);
+  ARRAY_T* alignment_column_freqs = NULL;
+  OBJECT_LIST_T* alignment_column_freqs_list = new_object_list();
+
+  // Consider each alignment in turn.
+  for(file_index = 0; file_index < num_filenames; file_index++) { 
+    char* filename = get_nth_string(file_index, filenames);
+
+    if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
+      fprintf(
+	stderr, 
+	"Computing column freqs: alignment file number %d of %d total files.\r",
+	file_index+1, num_filenames
+      );
+    }
+
+    // Read the alignment.
+    ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
+    STRING_LIST_T* alignment_species = get_species_names(alignment);
+    sort_string_list(alignment_species); 
+
+    // Try to retrieve the counts so far for this list of species.
+    alignment_column_freqs = 
+      (ARRAY_T*)retrieve_object(
+	alignment_species, 
+	alignment_column_freqs_list
+      );
+    
+    // Found counts for current species list?
+    if (alignment_column_freqs) {
+      // Add counts from current alignment.
+      (void) build_alignment_column_counts(alignment, alignment_column_freqs);
+      // Note: objects in lists are references, so no need to re-store
+      // after modification.
+    } 
+    // Didn't find counts for this species list, so create new array of counts.
+    else {
+      alignment_column_freqs = build_alignment_column_counts(alignment, NULL);
+      store_object(
+	(void*)alignment_column_freqs,
+	alignment_species,
+	alignment_column_freqs_list
+      );
+    }
+    // free space used by alignment
+    free_alignment(alignment);
+  } // each filename
+
+  // Convert counts to frequencies by retrieving each array of counts
+  // and dividing by the total counts for that list of species.
+  while ( 
+    (alignment_column_freqs = retrieve_next_object(alignment_column_freqs_list)
+    ) != NULL )
+  {
+    int i;
+    int num_freqs = get_array_length(alignment_column_freqs);
+    double total_counts;
+
+    // Get total counts.
+    for (i=total_counts=0; i<num_freqs; i++) {
+      total_counts += get_array_item(i, alignment_column_freqs);
+    }
+
+    // Get frequencies.
+    for (i=0; i<num_freqs; i++) {
+      double f = get_array_item(i, alignment_column_freqs);
+      set_array_item(i, f/total_counts, alignment_column_freqs);
+
+#ifdef DEBUG
+      int alph_size = get_alph_size(ALPH_SIZE);
+      int num_leaves = NINT(pow(num_freqs, 1.0/alph_size));
+      char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
+      unhash_alignment_col(
+        i, 				//col_index
+	alignment_col,
+	num_leaves
+      );
+      printf("%s %g %g\n", alignment_col, f, f/total_counts);
+      myfree(alignment_col);
+#endif
+    } // get frequencies
+  } // while more species lists
+
+  return(alignment_column_freqs_list);
+} // get_alignment_column_freqs_list
+  
+/****************************************************************************
+*  Return an array containing the frequencies in the alignment for each 
+*  character of the alphabet. Gaps and ambiguity characters other then
+*  ANY_BASE are not counted. The freq. of ANY_BASE characters is stored
+*  in the last element of the array.
+****************************************************************************/
 ARRAY_T* get_alignment_freqs(ALIGNMENT_T* alignment) {
   char c = 0;
   int alph_index = 0;

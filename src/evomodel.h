@@ -29,6 +29,12 @@ typedef enum {
   TAMURA_NEI_MODEL 
 } MODEL_TYPE_T;
 
+typedef enum {
+  SIMULATED_COL_FREQS,
+  EMPIRICAL_COL_FREQS,
+  PRECOMPUTED_COL_FREQS
+} COLUMN_FREQS_TYPE_T;
+
 // An evomodel object.
 typedef struct evomodel EVOMODEL_T;
 

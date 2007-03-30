@@ -13,6 +13,7 @@
 #include "matrix.h"
 #include "array.h"
 #include "seq.h"
+#include "object-list.h"
 
 // An alignment object.
 typedef struct alignment ALIGNMENT_T;
@@ -60,11 +61,45 @@ void get_alignment_col(
   ALIGNMENT_T* an_alignment
 );
 
+/*************************************************************************
+ * Convert the string representing an alignment column into an integer
+ * which will be the column index for that alignment column in the PSSM.
+ * If the alphabet has m characters, and the alignment columns have n entries,
+ * the array of all alignment columns is conveniently numbered by the set of
+ * consecutive n-digit base m numerals:
+ *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
+ *************************************************************************/
+int hash_alignment_col(char* alignment_col, int alignment_col_size); 
+
+/*************************************************************************
+ * Convert an integer representing a column in a PSSM into the
+ * corresponding alignment column string.
+ * If the alphabet has m characters, and the alignment columns have n entries,
+ * the array of all alignment columns is conveniently numbered by the set of
+ * consecutive n-digit base m numerals:
+ *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
+ * The caller must allocate the memory for the alignment column string.
+ * The memory required is the number of sequences in the alignment, plus one
+ * for the terminating null.
+ *************************************************************************/
+void unhash_alignment_col(
+  int alignment_col_index,
+  char *alignment_col,
+  int alignment_col_size
+);
+
 /****************************************************************************
  *  Return an array containing the frequencies in the alignment for each 
  *  character of the alphabet. Gaps not counted. 
  ****************************************************************************/
 ARRAY_T* get_alignment_freqs(ALIGNMENT_T* an_alignment);
+
+/****************************************************************************
+ *  Return an list containing the empirical column frequency distributions
+ *  for all alignments in the input.
+ *
+ ****************************************************************************/
+OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames);
 
 /****************************************************************************
  *  Does a column of an alignment contain gaps?

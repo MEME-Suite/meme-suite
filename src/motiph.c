@@ -58,7 +58,9 @@ int main(int argc, char *argv[]) {
   double pseudocount = 0.1;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
+  COLUMN_FREQS_TYPE_T column_freqs_type = EMPIRICAL_COL_FREQS;
   BOOLEAN_T use_halpern_bruno = FALSE;
+  OBJECT_LIST_T* alignment_col_freqs_list = NULL;
 
   program_name = "motiph";
 
@@ -67,11 +69,14 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options. (FIXME: Repeated code)
+  // FIXME: Note that if you add or remove options you
+  // must change the third argument to simple_setopt.
   cmdoption const motiph_options[] = {
     {"list", NO_VALUE},
     {"hb", NO_VALUE},
     {"pthresh", REQUIRED_VALUE},
     {"model", REQUIRED_VALUE},
+    {"column-freqs", REQUIRED_VALUE},
     {"pur-pyr", REQUIRED_VALUE},
     {"transition-transversion", REQUIRED_VALUE},
     {"bg", REQUIRED_VALUE},
@@ -99,6 +104,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --list\n");
   strcat(usage, "     --model single|average|jc|k2|f81|f84|hky|tn");
   strcat(usage, " (default=f81)\n");
+  strcat(usage, "     --column-freqs simulated|empirical (default=empirical)\n");
   strcat(usage, "     --pur-pyr <float> (default=1.0)\n");
   strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
   strcat(usage, "     --bg <float> (default=1.0)\n");
@@ -122,7 +128,7 @@ int main(int argc, char *argv[]) {
 
 
   // Parse the command line.
-  if (simple_setopt(argc, argv, 16, motiph_options) != NO_ERROR) {
+  if (simple_setopt(argc, argv, 17, motiph_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
 
@@ -160,6 +166,14 @@ int main(int argc, char *argv[]) {
         model_type = AVERAGE_MODEL;
       } else {
         die("Unknown model: %s\n", option_value);
+      }
+    } else if (strcmp(option_name, "column-freqs") == 0) {
+      if (strcmp(option_value, "simulated") == 0) {
+        column_freqs_type = SIMULATED_COL_FREQS;
+      } else if (strcmp(option_value, "empirical") == 0) {
+        column_freqs_type = EMPIRICAL_COL_FREQS;
+      } else {
+        die("Unknown column-freqs type: %s\n", option_value);
       }
     } else if (strcmp(option_name, "hb") == 0){
         use_halpern_bruno = TRUE;
@@ -279,80 +293,29 @@ int main(int argc, char *argv[]) {
     } 
   }
 
-//FIXME: tlb
-// I will move this stuff to its own function and add a switch
-// to select using the empirical column frequencies rather than
-// the ones predicted using the model.  This should probably
-// move to alignment.c.
-    // Consider each alignment in turn.
-  int file_index;
-  ALIGNMENT_T* alignment = NULL;
-  ARRAY_T* alignment_column_freqs = NULL;
-  OBJECT_LIST_T* alignment_column_freqs_list = new_object_list();
-    for(file_index = 0; file_index < num_filenames; file_index++) { 
-      char* filename = get_nth_string(file_index, filenames);
+  // Only SIMULATED column frequencies are supported for SINGLE model.
+  if (model_type == SINGLE_MODEL) {
+    column_freqs_type = SIMULATED_COL_FREQS;
+  }
 
-      if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
-	fprintf(
-	  stderr, 
-	  "Compute background: alignment file number %d of %d total files.\r",
-	  file_index+1, num_filenames
-	);
-      }
-
-      // Read the alignment.
-      alignment = read_alignment_from_clustalw_file(filename);
-      STRING_LIST_T* alignment_species = get_species_names(alignment);
-      sort_string_list(alignment_species); // Is this necessary?
-
-      alignment_column_freqs = 
-        (ARRAY_T*)retrieve_object(
-          alignment_species, 
-          alignment_column_freqs_list
-        );
-      
-      if (alignment_column_freqs) {
-        (void) build_alignment_column_counts(alignment, alignment_column_freqs);
-        // objects in lists are references, so no need to re-store
-	// after modification
-      } 
-      // Didn't find frequencies for this species list, so create it.
-      else {
-        alignment_column_freqs = build_alignment_column_counts(alignment, NULL);
-        store_object(
-          (void*)alignment_column_freqs,
-          alignment_species,
-          alignment_column_freqs_list
-        );
-      }
-      free_alignment(alignment);
-   }
-   // Convert counts to frequencies.
-   while ( 
-     (alignment_column_freqs = retrieve_next_object(alignment_column_freqs_list)
-     ) != NULL 
-   )
-   {
-     int num_freqs = get_array_length(alignment_column_freqs);
-     int alph_size = get_alph_size(ALPH_SIZE);
-     int num_leaves = NINT(pow(num_freqs, 1.0/alph_size));
-     char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
-     double total_counts = 0.0;
-     int i;
-     for (i=0; i<num_freqs; i++) {
-       total_counts += get_array_item(i, alignment_column_freqs);
-     }
-     for (i=0; i<num_freqs; i++) {
-       double f = get_array_item(i, alignment_column_freqs);
-       set_array_item(i, f/total_counts, alignment_column_freqs);
-       unhash_alignment_col(
-         i, 				//col_index
-         alignment_col,
-         num_leaves
+  // Compute the column frequencies distributions from the input
+  // alignments if necessary.
+  if (column_freqs_type == EMPIRICAL_COL_FREQS) {
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+	stderr, 
+	"Computing column frequencies from multiple alignment file(s).\n"
       );
-       //printf("%s %g %g\n", alignment_col, f, f/total_counts);
-     }
-   }
+    }
+    alignment_col_freqs_list = get_alignment_column_freqs_list(filenames);
+  } else if (column_freqs_type == PRECOMPUTED_COL_FREQS) {
+    // FIXME: add switch --column-freqs-file <file> and read that
+    // file of column frequency distributions for different sets of species.
+    die("PRECOMPUTED column frequencies not yet supported.\n");
+  } else {
+    // Using SIMULATED column frequencies.  Initialize list.
+    alignment_col_freqs_list = new_object_list();
+  } // column freqs list
 
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.
@@ -391,11 +354,11 @@ int main(int argc, char *argv[]) {
 
     STRING_LIST_T* alignment_species = NULL;
     MATRIX_T* pssm = NULL;
-    ARRAY_T* alignment_col_probs = NULL;
+    ARRAY_T* alignment_col_freqs = NULL;
     ARRAY_T* pv_lookup = NULL;
     OBJECT_LIST_T* pssm_list = new_object_list();
-    OBJECT_LIST_T* alignment_col_probs_list = new_object_list();
     OBJECT_LIST_T* pv_lookup_list = new_object_list();
+    int file_index;
 
     // Consider each alignment in turn.
     for(file_index = 0; file_index < num_filenames; file_index++) { 
@@ -410,7 +373,7 @@ int main(int argc, char *argv[]) {
       }
 
       // Read the alignment.
-      alignment = read_alignment_from_clustalw_file(filename);
+      ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
 
       // Get the names of the species in the alignment.
       alignment_species = get_species_names(alignment);
@@ -419,7 +382,7 @@ int main(int argc, char *argv[]) {
       // Try to retrieve the pre-computed PSSM from memory.
       pssm = (MATRIX_T*)retrieve_object(alignment_species, pssm_list);
 
-      // Did we fail to retrieve it?
+      // Did we fail to retrieve the PSSM?
       if (pssm == NULL) {
         if (verbosity > NORMAL_VERBOSE) {
           fprintf(stderr, "Building PSSM for %s.\n",
@@ -439,16 +402,29 @@ int main(int argc, char *argv[]) {
         );
         free_tree(TRUE, trimmed_tree);
 
-        // The first row of the PSSM contains the  probabilities for 
-        // the alignment columns given the background model.
-	// Remove that row from the PSSM and use it as the background
-	// probabilities for computing p-values.
-//FIXME: test for using probs in model vs. input file
-        //alignment_col_probs = allocate_array(get_num_cols(pssm)); 
-        //copy_array(get_matrix_row(0, pssm), alignment_col_probs);
+        // Get the column frequency distribution for computing p-values.
+        alignment_col_freqs = 
+          retrieve_object(alignment_species, alignment_col_freqs_list);
+        // Column frequencies not found?
+        if (alignment_col_freqs == NULL) {
+          if (column_freqs_type != SIMULATED_COL_FREQS) {
+            die("No column frequency distribution was given for species: %s\n",
+              combine_string_list(alignment_species, "-"));
+          }
+          // Get the simulated column frequencies from first row of PSSM.
+          // They are based on the single-letter frequencies and the evo model.
+	  alignment_col_freqs = allocate_array(get_num_cols(pssm)); 
+	  copy_array(get_matrix_row(0, pssm), alignment_col_freqs);
+          // Save the column frequencies for this species list for future use.
+	  store_object(
+	    (void*)alignment_col_freqs,
+	    alignment_species, 
+	    alignment_col_freqs_list
+	  );
+        } // using simulated column frequencies from PSSM row 1
+
+	// Remove first row from the PSSM.  It was saved above if needed.
         remove_matrix_row(0, pssm);
-        alignment_col_probs = 
-          retrieve_object(alignment_species, alignment_column_freqs_list);
 
         // Build tables to translate log-odds scores to p-values
         scale_pssm(pssm, 100);
@@ -456,7 +432,7 @@ int main(int argc, char *argv[]) {
           pssm, 
           100,
           get_num_cols(pssm), 
-          alignment_col_probs
+          alignment_col_freqs
         );
 
         // Store them for later use.
@@ -464,11 +440,6 @@ int main(int argc, char *argv[]) {
           (void*)pssm,
           alignment_species,
           pssm_list
-        );
-        store_object(
-          (void*)alignment_col_probs,
-          alignment_species, 
-          alignment_col_probs_list
         );
         store_object(
           (void*)pv_lookup,
@@ -484,9 +455,9 @@ int main(int argc, char *argv[]) {
           combine_string_list(alignment_species, "-"));
         }
 
-        alignment_col_probs 
-          = (ARRAY_T*) retrieve_object(alignment_species,
-              alignment_col_probs_list);
+	alignment_col_freqs 
+	  = (ARRAY_T*) retrieve_object(alignment_species,
+	      alignment_col_freqs_list);
         pv_lookup
           = (ARRAY_T*) retrieve_object(alignment_species,
               pv_lookup_list);
@@ -536,7 +507,7 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Clean up.
    **********************************************/
-  //free_object_list((void*)free_array, alignment_col_probs_list);
+  //free_object_list((void*)free_array, alignment_col_freqs_list);
   free_array(bg_freqs);
   free_tree(TRUE, tree);
   free_string_list(filenames);
@@ -545,7 +516,7 @@ int main(int argc, char *argv[]) {
 } // main
 
 /*******************************************************************
-  Read the background nucleotide frequenices from a file
+  Read the background nucleotide frequencies from a file
  ********************************************************************/
 ARRAY_T* read_bg_from_file(char* bg_filename) {
 

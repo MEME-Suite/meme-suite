@@ -105,33 +105,5 @@ MATRIX_T* build_alignment_pssm(
   TREE_T* tree,
   GAP_SUPPORT_T gap_support
 );
-/*************************************************************************
- *  Build array containing the counts of columns in the alignment
- *  Caller is responsible for freeing the returned array.
- *  If input parameter "freqs" is NULL, allocates the array.
- *  Otherwise, the counts are added to the existing counts in the counts
- *  array.
- *************************************************************************/
-ARRAY_T* build_alignment_column_counts(
-  ALIGNMENT_T* alignment,
-  ARRAY_T* counts
-);
-
-/*************************************************************************
- * Convert an integer representing a column in a PSSM into the
- * corresponding alignment column string.
- * If the alphabet has m characters, and the alignment columns have n entries,
- * the array of all alignment columns is conveniently numbered by the set of
- * consecutive n-digit base m numerals:
- *   AAAA = 0000, AAAC = 0001, ..., TTTG = 3332, TTTT = 3333.
- * The caller must allocate the memory for the alignment column string.
- * The memory required is the number of sequences in the alignment, plus one
- * for the terminating null.
- *************************************************************************/
-void unhash_alignment_col(
-  int alignment_col_index,
-  char *alignment_col,
-  int alignment_col_size
-);
 
 #endif
