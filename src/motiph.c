@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
   double pseudocount = 0.1;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
-  COLUMN_FREQS_TYPE_T column_freqs_type = EMPIRICAL_COL_FREQS;
+  COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
   BOOLEAN_T use_halpern_bruno = FALSE;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
 
@@ -104,7 +104,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --list\n");
   strcat(usage, "     --model single|average|jc|k2|f81|f84|hky|tn");
   strcat(usage, " (default=f81)\n");
-  strcat(usage, "     --column-freqs simulated|empirical (default=empirical)\n");
+  strcat(usage, "     --column-freqs simulated|empirical (default=simulated)\n");
   strcat(usage, "     --pur-pyr <float> (default=1.0)\n");
   strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
   strcat(usage, "     --bg <float> (default=1.0)\n");
@@ -421,7 +421,7 @@ int main(int argc, char *argv[]) {
 	    alignment_species, 
 	    alignment_col_freqs_list
 	  );
-        } // using simulated column frequencies from PSSM row 1
+        } 
 
 	// Remove first row from the PSSM.  It was saved above if needed.
         remove_matrix_row(0, pssm);
