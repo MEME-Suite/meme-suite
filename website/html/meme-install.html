@@ -29,7 +29,7 @@
 ## use table for patch list
 ##
 ## Revision 1.3.4.2  2006/01/22 20:46:27  nadya
-## calrify installation options
+## clarify installation options
 ##
 ## Revision 1.3.4.1  2006/01/19 22:54:06  nadya
 ## Add patching info for 3.5.0
@@ -213,7 +213,7 @@ patched file is distributed as well and can be used as a drop-in substitute
 for the original file. The drop-in file is <span class="command">filename.VERSION</span>.
 It is necessary to download only one of the two files depending on the method used for
 patching. All patches for a specific version should be installed. The list
-below provides instructions for installation of availble patches for specific
+below provides instructions for installation of available patches for specific
 version.
 </p>
 
@@ -292,7 +292,7 @@ via SVN access please see section
 <br><span class="command">$ gunzip  -c meme_VERSION.tar.gz | tar xvf - </span>
 <br><span class="command">$ cd meme_VERSION</span>
 </p>
-<P>If there are patchees associated with the VERSION please see section 
+<P>If there are patches associated with the VERSION please see section 
 <a href="#patch">Getting and installing the patches</a> that explains how to
 download and install the patches.
 
@@ -488,7 +488,7 @@ software is installed in <code>/home/meme</code>, and the HTTP
 <code>DocumentRoot</code> is <code>/var/www/html</code>, then create
 a link:
 <br><span class="command">$ ln -s /var/www/html/meme
-<install.path.here>/web</span>
+&lt;install.path.here&gt;/web</span>
 </p>
 <p>The URL for web access is typically <code>http://your.host.name/meme/</code>. 
 Virtual hosts may be configured accordingly.
@@ -510,8 +510,28 @@ To start working with the distribution one needs to create a
 <br><span class="command">$ ./bootstrap</span>
 </p>
 <p>
-At this point, proceed with the installation as outlined in section 
+The MEME SVN repository contains the source code for both MEME and Meta-MEME.
+If you are only interested in working with MEME 
+you may proceed with the installation as outlined in section 
 <a href="#installingtar">Installing from a tarball</a> step 1. 
+If you only wish to work with Meta-MEME the configure command is:
+<br><span class="command">$ ./configure --enable-metameme 
+--prefix=your-install-path
+--with-url=http://metameme.nbcr.net</span>
+</p>
+<p>
+If you wish to work with both MEME and Meta-MEME, the configure command is:
+<br><span class="command">$ ./configure --enable-both --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
+<p>
+If you are installing the web site MEME and Meta-MEME will share the 
+same web directory, URL, and contact information by default.
+If you wish to provide distinct directories, URL, or contact information
+for MEME and Meta-MEME, you can do so by providing the --metameme-webdir, 
+--metameme-url, --metameme-contact options to configure.
+
+<br><span class="command">$ ./configure --enable-web --enable-both 
+--prefix=your-install-path --with-metamame-wedir --with-url=http://&lt;domain&gt;/meme
+</span></p>
 </p>
 
 <p>[<a href="#top"> Top </a>]</p>
@@ -528,7 +548,7 @@ the software.  Currently, parallel version of MEME is known to work with:</p>
 <center>
 <table class="small" border=1  cellspacing=0>
 <tr>
-  <th class="head">MPI ditributions</th>
+  <th class="head">MPI distributions</th>
   <th class="head">Batch Schedulers</th>
 </tr>
 <tr align="center">
@@ -636,6 +656,11 @@ are required, the rest are optional:</p>
   <td>Produce Meta-MEME and Tomtom executables</td> 
   <td>disabled</td>
 </tr>
+<tr>
+  <td>--enable-both</td>
+  <td>Produces MEME, Meta-MEME, and Tomtom executables</td> 
+  <td>disabled</td>
+</tr>
 
 <tr>
   <td>--with-queue=QUEUE</td>
@@ -661,6 +686,11 @@ are required, the rest are optional:</p>
   <td>http://<b>fqdn</b>/meme</td>
 </tr>
 <tr>
+  <td>--with-metameme-url=URL</td>
+  <td>Set url for the Meta-MEME web site</td>
+  <td>http://<b>fqdn</b>/meme</td>
+</tr>
+<tr>
   <td>--with-user=USER</td>
   <td>Set user for starting the servers</td>
   <td><b>uid</b></td>
@@ -671,8 +701,18 @@ are required, the rest are optional:</p>
   <td><b>uid@fqdn</b></td>
 </tr>
 <tr>
+  <td>--with-metameme-contact=EMAIL</td>
+  <td>Set email of web site administrator for Meta-MEME</td>
+  <td><b>uid@fqdn</b></td>
+</tr>
+<tr>
   <td>--with-webdir=DIR</td>
   <td>Set path to web site part</td>
+  <td>install-path/web/</td>
+</tr>
+<tr>
+  <td>--with-metameme-webdir=DIR</td>
+  <td>Set path to Meta-MEME web site part</td>
   <td>install-path/web/</td>
 </tr>
 <tr>
@@ -767,7 +807,7 @@ In this case the users do not install the web services on a local machine.
 Instead, they can specify a remote known server which will be used in MEME 
 output form.  Using a remote known server will allow users to use buttons on a
 MEME output form (once this output is loaded in the web browser) and submit 
-the MEME results for additional processing if desired. We specifiy a 
+the MEME results for additional processing if desired. We specify a 
 remote server during configuration step, and
 the rest of the installation is as in <b>Example 2</b> above.
 <span class="command">
