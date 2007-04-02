@@ -136,7 +136,7 @@ EVOMODEL_T** make_motif_models(
   models[i] = model;
 
   for (i = 1; i < num_models; i++) {
-    // Use motif psfm for equilibrium freqs. for model.
+    // Use motif PSFM for equilibrium freqs. for model.
     ARRAY_T* site_specific_freqs = allocate_array(alph_size);
     int j = 0;
     for(j = 0; j < alph_size; j++) {

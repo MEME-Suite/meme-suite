@@ -527,7 +527,7 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
 
 #ifdef DEBUG
       int alph_size = get_alph_size(ALPH_SIZE);
-      int num_leaves = NINT(pow(num_freqs, 1.0/alph_size));
+      int num_leaves = NINT(log(num_freqs)/log(alph_size));
       char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
       unhash_alignment_col(
         i, 				//col_index

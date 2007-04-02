@@ -37,6 +37,7 @@ static ARRAY_T* read_bg_from_alignment(
   ALIGNMENT_T* alignment, 
   MODEL_TYPE_T model_type
 );
+static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
 
 /*************************************************************************
  * Entry point for motiph
@@ -60,6 +61,7 @@ int main(int argc, char *argv[]) {
   MODEL_TYPE_T model_type = F81_MODEL;
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
   BOOLEAN_T use_halpern_bruno = FALSE;
+  BOOLEAN_T print_col_freqs = FALSE;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
 
   program_name = "motiph";
@@ -88,6 +90,7 @@ int main(int argc, char *argv[]) {
     {"bgfile", REQUIRED_VALUE},
     {"sequence-name", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
+    {"print-col-freqs", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -123,12 +126,13 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --pthresh <float> (default 1e-6)\n");
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
+  strcat(usage, "     --print-col-freqs\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
 
 
   // Parse the command line.
-  if (simple_setopt(argc, argv, 17, motiph_options) != NO_ERROR) {
+  if (simple_setopt(argc, argv, 18, motiph_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
 
@@ -214,6 +218,8 @@ int main(int argc, char *argv[]) {
         seq_name = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){
         pseudocount = atof(option_value);
+    } else if (strcmp(option_name, "print-col-freqs") == 0){
+        print_col_freqs = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0){
         verbosity = atoi(option_value);
     }
@@ -294,7 +300,10 @@ int main(int argc, char *argv[]) {
   }
 
   // Only SIMULATED column frequencies are supported for SINGLE model.
-  if (model_type == SINGLE_MODEL) {
+  if (model_type == SINGLE_MODEL && column_freqs_type == SIMULATED_COL_FREQS) {
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(stderr, "Using simulated column frequencies.\n");
+    }
     column_freqs_type = SIMULATED_COL_FREQS;
   }
 
@@ -421,7 +430,14 @@ int main(int argc, char *argv[]) {
 	    alignment_species, 
 	    alignment_col_freqs_list
 	  );
-        } 
+          if (print_col_freqs && column_freqs_type == SIMULATED_COL_FREQS) {
+	    print_col_frequencies(alignment_col_freqs);
+            exit(1);
+          }
+        } else if (print_col_freqs) {
+	  print_col_frequencies(alignment_col_freqs);
+          exit(1);
+        }
 
 	// Remove first row from the PSSM.  It was saved above if needed.
         remove_matrix_row(0, pssm);
@@ -463,7 +479,7 @@ int main(int argc, char *argv[]) {
               pv_lookup_list);
       }
 
-      // free list of species
+      // Free list of species
       free_string_list(alignment_species);
 
       // Build a table for converting the index into the alignment 
@@ -585,6 +601,32 @@ ARRAY_T* read_bg_from_file(char* bg_filename) {
 
   return bg_freqs;
 }
+
+
+/*******************************************************************
+  Print the column frequency distribution.
+ ********************************************************************/
+static void print_col_frequencies(
+  ARRAY_T* alignment_column_freqs
+)
+{
+  int i;
+  int num_freqs = get_array_length(alignment_column_freqs);
+  int alph_size = get_alph_size(ALPH_SIZE);
+  int num_leaves = NINT(log(num_freqs)/log(alph_size));
+  char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
+  //printf("# num_freqs %d alph_size %d num_leaves %d\n", num_freqs,
+    //alph_size, num_leaves);
+  for (i=0; i<num_freqs; i++) {
+    unhash_alignment_col(
+    i,                              //col_index
+    alignment_col,
+    num_leaves
+    );
+    printf("%s %d %g\n", alignment_col, i+1, get_array_item(i, alignment_column_freqs));
+  }
+} // print_col_freqs
+
 
 /*******************************************************************
   Determine the background nucleotide frequencies from an alignment.
