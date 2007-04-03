@@ -326,13 +326,15 @@ int main(int argc, char *argv[]) {
     alignment_col_freqs_list = new_object_list();
   } // column freqs list
 
+  // Save alignments for speed?
+  // FIXME:
+  OBJECT_LIST_T* alignment_list = new_object_list();
+
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.
   **************************************************************/
   int motif_index;
-  //int file_index;
-  //ALIGNMENT_T* alignment = NULL;
-  for(motif_index = 0; motif_index < num_motifs; motif_index++) {
+  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     if (use_selected_motif_index && (motif_index != selected_motif_index)) {
       continue;
@@ -373,16 +375,39 @@ int main(int argc, char *argv[]) {
     for(file_index = 0; file_index < num_filenames; file_index++) { 
       char* filename = get_nth_string(file_index, filenames);
 
-      if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
-	fprintf(
-	  stderr, 
-	  "Using alignment file number %d of %d total files.\n",
-	  file_index+1, num_filenames
-	);
-      }
 
-      // Read the alignment.
-      ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
+      // Try to retrieve the alignment from memory.
+      STRING_LIST_T* filename_key = new_string_list();
+      add_string(filename, filename_key);
+      ALIGNMENT_T* alignment = 
+        (ALIGNMENT_T*)retrieve_object(filename_key, alignment_list);
+
+      // Did we fail to find the alignment already read in? 
+      if (alignment == NULL) {
+        // Read in the alignment.
+        alignment = read_alignment_from_clustalw_file(filename);
+        // Save alignment for use with subsequent motifs.
+        store_object(
+          (void*)alignment,
+          filename_key,
+          alignment_list
+        );
+	if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
+	  fprintf(
+	    stderr, 
+	    "Using alignment file number %d of %d total files.\n",
+	    file_index+1, num_filenames
+	  );
+	}
+      } else {
+	if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
+	  fprintf(
+	    stderr, 
+	    "Using previously read file number %d of %d total files.\n",
+	    file_index+1, num_filenames
+	  );
+         }
+       }
 
       // Get the names of the species in the alignment.
       alignment_species = get_species_names(alignment);
@@ -501,7 +526,7 @@ int main(int argc, char *argv[]) {
         gap_cost,
         pthresh
       );
-      free_alignment(alignment);
+      //FIXME free_alignment(alignment);
     } // score current alignment
 
     if (models != NULL) {
