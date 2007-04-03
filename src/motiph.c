@@ -300,7 +300,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Only SIMULATED column frequencies are supported for SINGLE model.
-  if (model_type == SINGLE_MODEL && column_freqs_type == SIMULATED_COL_FREQS) {
+  if (model_type == SINGLE_MODEL && column_freqs_type != SIMULATED_COL_FREQS) {
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Using simulated column frequencies.\n");
     }
