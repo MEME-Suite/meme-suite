@@ -1,11 +1,21 @@
 <html>
 <title>Meta-MEME: A unified motif search tool</title>
+<style>
+  code {
+    font-size: 15px
+  }
+  td {
+    text-align: center
+  }
+  th {
+    text-align: center
+  }
+</style>
 <body>
 <blockquote>
-
 <p>
-<p>
-<b>Usage:</b> <code>metameme [general options] &lt;mode&gt; [mode specific options]
+<b>Usage:</b> 
+<code>metameme [general options] &lt;mode&gt; [mode specific options]
 &lt;motifs&gt; &lt;database&gt;</code>
 <p>
 <b>Description:</b>
@@ -31,13 +41,17 @@ performed.  Currently, <code>metameme</code> offers four search modes:
 
 <p>
 <li>
-<code>single</code>: Search independently with each motif.  The program
+<a name="single"><code>single</code></a>:
+Search independently with each motif.  The program
 reports all motif occurrences below a specified p-value threshold.
 
 <p>
 <li>
-<code>oops</code>: Require exactly <b>o</b>ne <b>o</b>ccurrence
-<b>p</b>er <b>s</b>equence.  Each sequence in the database is assigned
+<a name="MAST"><code>MAST</code></a>:
+Uses the same algorithm as
+<a href="http://meme.nbcr.net">MAST</a>.
+The model in this algorithm assumes exactly one occurrence per sequence.
+Each sequence in the database is assigned
 a p-value, which is based on the product of the p-values of the
 individual motif occurrences in that sequence.  This algorithm is
 described in
@@ -52,8 +66,9 @@ sequence homology searches." <i>Bioinformatics</i>. Vol. 14, pp. 48-54,
 
 <p>
 <li>
-<code>beadstring</code>: Require that motifs appear in a specified
-order.  The motifs are represented using a motif-based hidden Markov
+<a name="beadstring"><code>beadstring</code></a>:
+Require that motifs appear in a specified order.
+The motifs are represented using a motif-based hidden Markov
 model with a linear topology, as described in
 
 <blockquote>
@@ -65,10 +80,13 @@ Biosciences.</i> 13(4):397-406, 1997.</a> </blockquote>
 
 <p>
 <li>
-<code>anoops</code>: Allow <b>a</b>ny <b>n</b>umber <b>o</b>f
-<b>o</b>ccurrences <b>p</b>er <b>s</b>equence.  Like
-<code>beadstring</code>, this mode also employs a motif-based hidden Markov
-model but with a complete topology. This allows the motifs to occur in any 
+<a name="anoops"><code>anoops</code></a>:
+Allow <b>a</b>ny <b>n</b>umber <b>o</b>f
+<b>o</b>occurrences <b>p</b>er <b>s</b>equence.  Like
+<code>beadstring</code>,
+this mode also employs a motif-based hidden Markov model,
+but with a complete topology.
+This allows the motifs to occur in any 
 order.
 This model is described in
 
@@ -81,10 +99,10 @@ Diego. June, 1998.</a> </blockquote>
 
 <p>
 <li>
-<code>mcast</code>: 
+<a name="MCAST"><code>mcast</code></a>: 
 Like <code>beadstring</code>, and <code>anoops</code>, 
-this mode employs a motif-based hidden Markov model but with a
-star topology and a novel scoring algorithm.
+this mode employs a motif-based hidden Markov model, 
+but uses a star topology and a novel scoring algorithm.
 This model is described in
 <blockquote>
 <a
@@ -100,7 +118,7 @@ Computational Biology)</i>. 19(Suppl. 2):ii16-ii25, 2003.</a>
 <li>
 <code>&lt;motifs&gt;</code>: A collection of DNA or protein motifs in XML
 format.  Typically, these will be motifs discovered using MEME or
-motifs extracted from an existing motif database.  The XML motif
+extracted from an existing motif database.  The XML motif
 representation is described <a href="">here</a>.
 
 <p>
@@ -129,131 +147,242 @@ schema.
 
 <p>
 <code>metameme</code> offers a large number of parameters, many of
-which to a subset of the four different search modes.
-The options are described here, grouped according to which modes they
-are applicable in.
-
-</ul>
-
-<!-- FIXME: The options should be listed alphabetically. 3/6/07 -->
+which only apply to a subset of the four search modes.
+We describe first the options that are available in all modes.
 
 <p>
-<b>Options available in any search mode</b>
+<b>General options (available in any search mode)</b>
 <ul>
 <li>
-<code>--bg-file &lt;bfile&gt;</code>
-- Read background frequencies from &lt;bfile&gt;. 
-The default is to calculate the frequences from the database.
-If the keyword <code>motif-file</code> is passed as
-<code>&lt;bfile&gt;</code> the frequencies will be taken
-from the motife file.
+<code>--bg-file <i>&lt;bfile&gt;</i></code>
+- Read background frequencies from <i>&lt;bfile&gt;</i>. 
+The default is to calculate the frequencies from the database.
+If the argument is the keyword <code>motif-file</code>
+the frequencies will be taken from the motif file.
 </li>
 <li>
-<code>--ethresh &lt;ev&gt;</code>
-- Print results for cluster with E-value &lt; &lt;ev&gt; (default: 10).
+<code>--max-seqs <i>&lt;max&gt;</i></code>
+- Print results for no more than <i>&lt;max&gt;</i>
+sequences (default: all).
 </li>
 <li>
-<code>--fim</code>
-- A free-insertion module (FIM) is an insert state with
-1.0 probability of self-transition and 1.0 probability of exit
-transition. Thus, traversing such a state has zero transition cost.
-Specifying this option causes all spacers to be represented using
-FIMs.</li>
-<li>
-<code>--keep-unused</code>
-- By default, <code>mhmm</code> remove from the
-transition probability matrix all inter-motif transitions that are
-not observed in the data. This option allows those transitions to
-be retained. This option is only relevant if the model has a
-completely connected topology.</li>
-<li>
-<code>--max-seq-length &lt;int&gt;</code>
-- The maximum length of an input sequence. Default=1e6.
+<code>--motif <i>&lt;id&gt;</i></code>
+- Use only the motif identified by <i>&lt;id&gt;</i>. 
+This option may be repeated.
 </li>
 <li>
-<code>--motif &lt;id&gt;</code>
-- Use only the motif identified by &lt;id&gt;. This option may be repeated.
-</li>
-<li>
-<code>--norc</code>
-- Do not score reverse complement DNA strand
-</li>
-<li>
-<code>--progress &lt;value&gt;</code>
+<code>--progress <i>&lt;value&gt;</i></code>
 - Print to standard error a progress
-message after every <i>value</i> sequences.
+message after every <i>&lt;value&gt;</i> seconds.
 </li>
-<li>
-<code>--pseudocounts &lt;float&gt;</code> 
-- A pseudocount to be added to
-each count in the motif matrix, weighted by the background frequencies
-for the nucleotides (Dirichlet prior), before converting the motif to
-probabilities.  The default value is 0.1.
-</li>
-<li>
-<code>--rank &lt;rank&gt;</code>
-Print results starting with <rank> best (default: 1).
-</li>
-<li>
-<code>--sep</code>
-- Score reverse complement DNA strand as a separate sequence.
-</li>
-<li>
-<code>--smax &lt;smax&gt;</code>
-- Print results for no more than &lt;smax&gt; sequences (default: all).
-</li>
-<li>
-<code>--spacerpseudo &lt;<i>value</i>&gt;</code> 
-- Specify the value of the
-pseudocount used in converting transition counts to spacer
-self-loop probabilities.</li>
 <li>
 <code>--verbosity 1|2|3|4</code>
 - Set the verbosity of status reports to standard error.
 The default level is 2.
 </li>
 </ul>
-
-<b>Options available in single mode</b>
+<b>Mode specific options</b>
+<p>
+The table below lists all of the mode specific options and shows which modes
+each of themm is available in.
+<p>
+<table rules="all" border="1">
+<thead>
+<th>option/mode</th>
+<th>single</th>
+<th>MAST</th>
+<th>beadstring</th>
+<th>anoops</th>
+<th>MCAST</th>
+</th>
+</thead>
+<tbody>
+<tr>
+<td>--allow-weak-motifs</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--comp</td>
+<td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--eg-cost</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--e-thresh</td>
+<td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&#149;</td><td>&#149;</td>
+</tr>
+<tr>
+<td>--fim</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--gap-extend</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--gap-open</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--global</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--keep-unsued</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--max-gap</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td>
+</tr>
+<tr>
+<td>--min-score</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--motif-pseudo</td>
+<td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--motif-scoring</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--norc</td>
+<td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--nspacer</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--order</td>
+<td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--output-pthresh</td>
+<td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--pam</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--paths</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--p-thresh</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&#149;</td>
+</tr>
+<tr>
+<td>--score-file</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--sep</td>
+<td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--seqp</td>
+<td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--spacer-pseudo</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--synth</td>
+<td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&#149;</td><td>&#149;</td>
+</tr>
+<tr>
+<td>--trans-pseudo</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--type</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+<tr>
+<td>--zselo</td>
+<td>&nbsp;</td><td>&nbsp;</td><td>&#149;</td><td>&#149;</td><td>&nbsp;</td>
+</tr>
+</tbody>
+</table>
+</p>
+<b>Options available in MAST, beadstring, anoops, and MCAST modes</b>
 <ul>
-
 <li>
-<code>--pthresh &lt;float&gt;</code> 
-- The P-value threshold for
-displaying features.  If the p-value of a feature is greater than this
-value, the feature will not be printed.  The default value is 1e-6.
-
-</ul>
-
-<b>Options available in oops mode</b>
-<ul>
+<code>--e-thresh <i>&lt;ev&gt;</i></code>
+- Print results for cluster with E-value less then 
+<i>&lt;ev&gt;</i> (default: 10).
+<p>
+Available in 
+<a href="#MAST">MAST</a>, 
+<a href="#beadstring">beadstring</a>, 
+<a href="#anoops">anoops</a>,
+and <a href="#MCAST">MCAST</a> modes.
+</li>
 <li>
-<code>-comp</code>
-- Adjust p-values and E-values for sequence composition
-<li>
-<code>-seqp</code>
-- Use SEQUENCE p-values for motif thresholds (default: use POSITION p-values).
-</ul>
-<b>Options available in beadstring and anoops mode:</b>
-<ul>
-<li>
-<code>--paths single|all</code>
-- This option determines how raw
-scores are computed. With the <code>single</code> option, compute the
-Viterbi score, which is the log-odds score associated with the single
-most likely match between the sequence and the model. The
-<code>all</code> option yields the total log-odds score, which is the
-sum of the log-odds of all sequence-to-model matches. The default is
-Viterbi scoring.</li>
-<li>
-<code>--global</code>
-- Causes scores to be computed for the match between the entire sequence 
-and the model (default local).
+<code>--synth</code>
+- Create synthetic sequences for estimating
+<i>E</i>-values. This is useful with small input databases where
+not enough match scores are found to estimate <i>E</i>-values.
+<p>
+Available in 
+<a href="#MAST">MAST</a>, 
+<a href="#beadstring">beadstring</a>, 
+<a href="#anoops">anoops</a>,
+and <a href="#MCAST">MCAST</a> modes.
 </li>
 </ul>
-<b>Options available in beadstring mode</b>
-<ul>
 
+<b>Options available in MAST, beadstring</b>
+<ul>
+<li>
+<code>--order &lt;<i>string</i>&gt;</code>
+ - The given string specifies the order and spacing of the motifs within the
+model, and has the format "l=n=l=n=...=l=n=l", where "l" is the
+length of a region between motifs, and "n" is a motif index. Thus,
+for example, the string "34=3=17=2=5" specifies a two-motif linear
+model, with motifs 3 and 2 separated by 17 letters and flanked by
+34 letters and 5 letters on the left and right. If the MEME file
+contains motif occurrences on both strands, then the motif IDs in
+the order string should be preceded by "+" or "-" indicating the
+strandedness of the motif.
+<p>
+Available in <a href="#MAST">MAST</a>, 
+and <a href="#beadstring">beadstring</a> modes.
+</li>
+</ul>
+
+<b>Options available in beadstring, anoops, and MCAST mode</b>
+<ul>
+<li>
+<code>--p-thresh <i>&lt;p-value threshold&gt;</i></code>
+- The <code>--p-thresh</code> switch
+activates p-value score mode with the given threshold. (The default
+score mode is called "log-odds score mode".) In p-value score mode,
+motif match scores are converted to their p-values. They are then
+converted to bit scores as follows:
+<div style="margin-left: 2em">S = -log<sub>2</sub>(p/T)</div>
+where S is the bit score of the hit, p is the p-value of the
+log-odds score, and T is the p-value threshold. In this way, only
+hits more significant than the p-value threshold get positive
+scores. The p-value threshold, T, must be in the range
+0&lt;T&lt;=1. This mode of scoring automatically activates the
+<code>--motif-scoring</code> feature described below.
+<p>
+Available in <a href="#beadstring">beadstring</a>, 
+<a href="#anoops">anoops</a>,
+and <a href="#MCAST">MCAST</a> modes.
+</li>
+</ul>
+
+<b>Options available in beadstring and anoops mode</b>
+<ul>
 <li>
 <code>--allow-weak-motifs</code>
 - In p-value score mode, weak motifs
@@ -263,56 +392,80 @@ in p-value score mode. By default, <code>metameme</code> rejects any
 search containing weak motifs, unless the -allow-weak-motifs switch is
 given. In that case, the search will proceed, but the weak motifs will
 never appear in any matches. <b>Note</b>:This switch only applies to
-p-value score mode.</li>
-
+p-value score mode.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
+<li>
+<code>--fim</code>
+- Gaps between motifs are not penalized. 
+Spacer states between motifs are represented as free-insertion modules (FIM).
+A FIM is an insert state with
+1.0 probability of self-transition and 1.0 probability of exit
+transition. Thus, traversing such a state has zero transition cost.
+Specifying this option causes all spacers to be represented using
+FIMs.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 <li>
 <code>--gap-extend &lt;<i>cost</i>&gt;</code> 
 - This switch causes
 <b>all</b> spacer self-loop log-odds scores to be set to
-<em>-cost</em>. In addition, it causes all other transitions out of a
+<i><code>&lt;cost&gt;</code></i>. 
+In addition, it causes all other transitions out of a
 spacer to be set to zero. Together with the <code>--gap-open</code>
 switch, this allows you to specify an affine gap penalty function,
 overriding the gap penalty implicit in the model (self-loop transition
-probabilities of gap states).</li>
-
+probabilities of gap states).
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 <li>
 <code>--gap-open &lt;<i>cost</i>&gt;</code> 
 - This switch causes
 <b>all</b> transitions into a spacer state to be assigned a log-odds
-score equal to <em>cost</em>. Together with the
+score equal to <i><code>&lt;cost&gt;</code></i>. Together with the
 <code>--gap-extend</code> switch, this allows you to specify an affine
 gap penalty function, overriding the gap penalty implicit in the model
-(transition probabilities into and out of gap states).</li>
-
+(transition probabilities into and out of gap states).
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 <li>
 <code>--motif-scoring</code> 
 - This option prevents alignments from containing a
 partial motif.  This option is automatically invoked when you specify
 --p-thresh. You can also set it when you do not want a p-value score
-but want to prevent partial matches to motifs.</li>
-
+but want to prevent partial matches to motifs.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 <li>
-<code>--order &lt;<i>string</i>&gt;</code>
-- This option instructs
-<code>mhmm</code> to build an HMM with linear topology. The given
-string specifies the order and spacing of the motifs within the
-model, and has the format "l=n=l=n=...=l=n=l", where "l" is the
-length of a region between motifs, and "n" is a motif index. Thus,
-for example, the string "34=3=17=2=5" specifies a two-motif linear
-model, with motifs 3 and 2 separated by 17 letters and flanked by
-34 letters and 5 letters on the left and right. If the MEME file
-contains motif occurrences on both strands, then the motif IDs in
-the order string should be preceded by "+" or "-" indicating the
-strandedness of the motif.</li>
-
+<code>--nspacer &lt;<i>value</i>&gt;</code> 
+- By default, beadonstring and anoops
+model each spacer using a single insert state. The distribution of
+spacer lengths produced by a single insert state is exponential in
+form. A more reasonable distribution would be a bell-shaped curve
+such as a Gaussian. Modeling the length distribution explicitly is
+computationally expensive; however, a Gaussian distribution can be
+approximated using multiple insert states to represent a single
+spacer region. The <code>--nspacer</code> option specifies the number of
+insert states used to represent each spacer.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 <li>
-<code>--pam &lt;distance&gt;</code>
+<code>--pam <i>&lt;distance&gt;</i></code>
 - By default, target probabilities are derived
 from the <em>distance-250</em> PAM matrix for proteins, and from a
-<em>distance-1</em> transition/transversion matrix for DNA.  With the
-'-pam' switch, you can specify a different <b>integer</b> distance
-from 1 to 500. (This can be overridden with the '--score-file' switch,
-below). The <em>distance-1</em> transition/transversion joint
+<em>distance-1</em> 
+transition/transversion matrix for DNA.  
+With the <code>-pam</code> switch, 
+you can specify a different <b>integer</b> distance
+from 1 to 500. (This can be overridden with 
+the <code>--score-file</code> switch below). 
+The <em>distance-1</em> transition/transversion joint
 probability matrix for DNA is given below:
 
 <pre>
@@ -321,18 +474,10 @@ probability matrix for DNA is given below:
   C  .002 .990 .002 .006
   G  .006 .002 .990 .002
   T  .002 .006 .002 .990
-</pre></li>
-
-<li>
-<code>--pseudo-weight &lt;<i>weight on pseudocounts</i>&gt;</code>
-- By default,
-the pseudocount probabilities are weighted by 10, and emission
-probabilities in the model by 20. The weight on the pseudocount
-probabilities can be adjusted to any value greater than or equal to
-zero using the '--pseudo-weight' switch. The smaller the weight, the
-less effect the pseudocount probabilities have, and the closer the
-adjusted probabilities will be to the emission probabilities in the
-model.</li>
+</pre>
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 
 <li>
 <code>--score-file &lt;<i>score file</i>&gt;</code> 
@@ -341,18 +486,38 @@ causes a score file (in BLAST format) to be read and used instead of
 the built-in PAM (for proteins) or transition/transversion (for DNA)ZZ
 score file. Several score files are provided (including BLOSUM62) in
 directory mhmm/data. Other, user-provided score files may be specified
-as well, as long as they are in the proper format.</li>
-
+as well, as long as they are in the proper format.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
+<li>
+<code>--spacer-pseudo &lt;<i>value</i>&gt;</code> 
+- Specify the value of the
+pseudocount used in converting transition counts to spacer
+self-loop probabilities.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
+<li>
+<code>--trans-pseudo &lt;<i>value</i>&gt;</code>
+- Specify the value of the
+pseudocount used in converting transition counts to transition
+probabilities.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 <li>
 <code>--zselo</code> - Specifying the '--zselo' switch causes the
 spacer emission log-odds scores to be set to zero. This prevents
 regions of unusual base/residue composition matching spacers well when
 the spacer emission frequencies are different than the background
-frequencies. It is particularly useful with DNA models.</li>
-
+frequencies. It is particularly useful with DNA models.
+<p>
+Available in <a href="#beadstring">beadstring</a> and <a href="#anoops">anoops</a> modes.
+</li>
 </ul>
 
-<b>Options available in anoops mode</b>
+<b>Options available in anoops, and MCAST modes</b>
 <ul>
 <li>
 <code>--max-gap &lt;<i>maxgap</i>&gt;</code>
@@ -362,27 +527,132 @@ separated by more than <i>maxgap</i> will be placed in different
 matches. <b>Note</b>: Large values of <i>maxgap</i> combined with
 large values of <i>pthresh</i> may prevent <code>MCAST</code> from
 computing <i>E</i>-values due to the problem described above in the
-second note for the -p switch.</li>
-
+second note for the -p switch.
+<p>
+Available in <a href="#anoops">anoops</a> and <a href="#MCAST">MCAST</a> modes.
+</li>
 </ul>
 
-<b>Options available in MCAST mode</b>
+<b>Options available in single mode</b>
 <ul>
+<li>
+<code>--motif-pseudo <i>&lt;float&gt;</i></code> 
+- A pseudocount to be added to
+each count in the motif matrix, weighted by the background frequencies
+for the nucleotides (Dirichlet prior), before converting the motif to
+probabilities.  The default value is 0.1.
+<p>
+Available in <a href="#single">single</a> mode.
+</li>
+<li>
+<code>--output-pthresh <i>&lt;float&gt;</i></code> 
+- The P-value threshold for
+displaying features.  If the p-value of a feature is greater than this
+value, the feature will not be printed.  The default value is 1e-6.
+<p>
+Available in <a href="#single">single</a> mode.
+</li>
 </ul>
 
-<b>Notes:</b>
-
+<b>Options available in MAST mode</b>
 <ul>
-
 <li>
-When a p-value threshold is in effect, some motifs may be incapable of
-matching with a score that is more significant than the specified
-threshold.  These motifs are identified at the beginning, and are not
-used during the search.
-
+<code>--comp</code>
+- Adjust p-values and E-values for sequence composition
+<p>
+Available in <a href="#MAST">MAST</a> mode.
+</li>
 <li>
-We should add a switch to allow elimination of redundant motifs.
+<code>--norc</code>
+- Do not score reverse complement DNA strand
+<p>
+Available in <a href="#MAST">MAST</a> mode.
+</li>
+<li>
+<code>--seqp</code>
+- Use SEQUENCE p-values for motif thresholds (default: use POSITION p-values).
+<p>
+Available in <a href="#MAST">MAST</a> mode.
+</li>
+<li>
+<code>--sep</code>
+- Score reverse complement DNA strand as a separate sequence.
+<p>
+Available in <a href="#MAST">MAST</a> mode.
+</li>
+</ul>
 
+<b>Options available in beadstring mode:</b>
+<ul>
+<li>
+<code>--global</code>
+- Scores are computed for the match between the entire sequence 
+and the model (the default is to use the maximal local score).
+<p>
+Available in <a href="#beadstring">beadstring</a> mode.
+</li>
+<li>
+<code>--paths single|all</code>
+- This option determines how raw
+scores are computed. With the <code>single</code> option, compute the
+Viterbi score, which is the log-odds score associated with the single
+most likely match between the sequence and the model. The
+<code>all</code> option yields the total log-odds score, which is the
+sum of the log-odds of all sequence-to-model matches. The default is
+Viterbi scoring.
+<p>
+Available in <a href="#beadstring">beadstring</a> mode.
+</li>
+</ul>
+
+
+<b>Options available in anoops mode</b>
+<ul>
+<li>
+<code>--egcost <i>&lt;egcost&gt;</i></code>
+- Scale the expected cost of a
+random gap to be <i><code>&lt;egcost&gt;</code></i>
+times the expected score of a
+random hit. By default, gap costs are essentially zero. The larger
+you set <i><code>&lt;egcost&gt;</code></i>, 
+the more gaps will be penalized. 
+This can only be used in conjunction with <code>--max-gap</code>. 
+This may not be used in conjunction with <code>--min-score</code>.
+<p>
+Available in <a href="#anoops">anoops</a> mode.
+</li>
+<li>
+<code>--keep-unused</code>
+- By default all inter-motif transitions that are
+not observed in the data are removed from the transition probability matrix. This option allows those transitions to
+be retained. This option is only relevant if the model has a
+completely connected topology.</li>
+<p>
+Available in <a href="#anoops">anoops</a> mode.
+<li>
+<code>--min-score &lt;<i>minscore</i>&gt;</code>
+- This switch allows you to
+specify the threshold for the repeated match algorithm used by
+<code>mhmmscan</code>. Matches must have a score of at least
+<em>minscore</em> to be detected. Matches containing internal
+regions with scores less than minus 'threshold' will be split and
+reported as two separate matches.</li>
+<p>
+Available in <a href="#anoops">anoops</a> mode.
+<li>
+<code>--type [complete|star]</code>
+- This option specifies the topology of the model.
+The <code>complete</code> topology includes
+transitions from the end of each motif to the beginning of every
+other motif in the model (with a spacer model along each
+transition). This allows for motifs that are repeated, deleted or shuffled.
+In the <code>star</code> topology the transitions from each motif lead to
+the intra-motif state. 
+The default for anoops mode is the <code>complete</code> topology.
+<p>
+Available in <a href="#anoops">anoops</a> mode.
+</li>
+</ul>
 </blockquote>
 </body>
 </html>
