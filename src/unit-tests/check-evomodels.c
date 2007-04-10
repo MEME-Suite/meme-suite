@@ -543,6 +543,75 @@ END_TEST
 
 /*******************************************************************
  * This function tests our implemenation of the transition probability 
+ * matrices for the F81 HKY models. The sum of a row in the rate matrix
+ * should be 0. The sum of a row in the transition probability matrix
+ * should be 1.
+ ********************************************************************/
+START_TEST(test_hbf81_model) {
+  double const epsilon = 1e-6;
+  ARRAY_T* equil_freqs = allocate_array(4);
+  ARRAY_T* site_specific_freqs = allocate_array(4);
+  set_array_item(0, 0.25, equil_freqs);
+  set_array_item(1, 0.25, equil_freqs);
+  set_array_item(2, 0.25, equil_freqs);
+  set_array_item(3, 0.25, equil_freqs);
+  set_array_item(0, 0.25, site_specific_freqs);
+  set_array_item(1, 0.25, site_specific_freqs);
+  set_array_item(2, 0.25, site_specific_freqs);
+  set_array_item(3, 0.25, site_specific_freqs);
+  EVOMODEL_T* f81_model = make_f81_model(1.0, equil_freqs);
+  EVOMODEL_T* hbf81_model = make_f81_model(1.0, equil_freqs);
+  make_halpern_bruno_model(hbf81_model, site_specific_freqs);
+  // Check the rate matrix
+  MATRIX_T* f81_rate_matrix = get_model_rate_matrix(f81_model);
+  MATRIX_T* hbf81_rate_matrix = get_model_rate_matrix(hbf81_model);
+  MATRIX_T* f81_prob_matrix = get_model_prob_matrix(1.0, f81_model);
+  MATRIX_T* hbf81_prob_matrix = get_model_prob_matrix(1.0, hbf81_model);
+  int i, j;
+  for(i = 0; i < 4; i++) {
+    double hbf81_rate_sum = 0.0;
+    double hbf81_prob_sum = 0.0;
+    for(j = 0; j < 4; j++) {
+      double f81_rate = get_matrix_cell(i, j, f81_rate_matrix);
+      double f81_prob = get_matrix_cell(i, j, f81_prob_matrix);
+      double hbf81_rate = get_matrix_cell(i, j, hbf81_rate_matrix);
+      double hbf81_prob = get_matrix_cell(i, j, hbf81_prob_matrix);
+      double diff = f81_rate - hbf81_rate;
+      hbf81_rate_sum += hbf81_rate;
+      hbf81_prob_sum += hbf81_prob;
+      fail_unless(
+        fabs(diff) < epsilon,
+        "f81 %d -> %d rate != hbf81 rate: f81 rate = %f, hbf81 rate = %f\n", 
+         i, j, f81_rate, hbf81_rate
+      );
+      fail_unless(
+        fabs(f81_prob - hbf81_prob) < epsilon,
+        "f81 %d -> %d prob != hbf81 prob: f81 prob = %f, hbf81 rate = %f\n", 
+         i, j, f81_prob, hbf81_prob
+      );
+    }
+    // Rates should sum to 0
+    fail_unless(
+      fabs(hbf81_rate_sum) < epsilon,
+      "hbf81 rate sum failed: sum = %f\n", 
+      hbf81_rate_sum
+    );
+    // Probabilities should sum to 1
+    fail_unless(
+      fabs(1.0 - hbf81_prob_sum) < epsilon,
+      "hbf81 probability sum failed: sum = %f\n", 
+      hbf81_prob_sum
+    );
+  }
+  free_array(equil_freqs);
+  free_array(site_specific_freqs);
+  free_model(f81_model);
+  free_model(hbf81_model);
+}
+END_TEST
+
+/*******************************************************************
+ * This function tests our implemenation of the transition probability 
  * matrices for the HB HKY models. The sum of a row in the rate matrix
  * should be 0. The sum of a row in the transition probability matrix
  * should be 1.
@@ -590,6 +659,7 @@ START_TEST(test_hbhky_model) {
   free_model(hky_model);
 }
 END_TEST
+
 static void setup (void) {
   set_alphabet(2, "ACGT");
 }
@@ -613,6 +683,7 @@ Suite *make_evomodel_suite (void) {
   tcase_add_test(standard, test_k2_f81_model);
   tcase_add_test(standard, test_k2_hky_model);
   tcase_add_test(standard, test_hky_f84_model);
+  tcase_add_test(standard, test_hbf81_model);
   tcase_add_test(standard, test_hbhky_model);
   tcase_add_checked_fixture(standard, setup, teardown);
   return s;
