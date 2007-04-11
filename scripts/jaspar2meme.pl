@@ -8,7 +8,7 @@
 #**********************************************************************/
 
 #defaults:
-my $pseudo_total = 0; 		# default total pseudocounts
+my $pseudo_total = 1; 		# default total pseudocounts
 my $alen = 4;
 my @letters = ('A', 'C', 'G', 'T');
 my %bg = ( 'A' => .25, 'C' => .25, 'G' => .25, 'T' => .25,);
@@ -20,6 +20,7 @@ my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
 
   Options: 
 	   -pfm		    read JASPAR count files (.pfm); 
+	   -cm		    read count file with line labels 'A|' etc. (.cm); 
 			    default: site files (.sites)
            -numbers         use numbers instead of strings as motif IDs
            -strands [1|2]   print '+ -' '+' on the MEME strand line;
@@ -39,7 +40,9 @@ my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
   FASTA format.  Only capitalized sequence letters are part of the alignment.
 
   A JASPAR count file ('.pfm') contains a count matrix where the rows
-  correspond to A, C, G and T, respectively.
+  correspond to A, C, G and T, respectively.  
+
+  A CM count file ('.cm') prefixes the rows with 'A| ', 'C| ', 'G| ' and 'T| '.
 
   A log-odds matrix and a probability matrix are output for each
   motif ('.sites') file.  The probability matrix is computed using
@@ -61,6 +64,8 @@ while($#ARGV > 0) {
     $arg = shift;
     if ($arg eq "-pfm") {
       $ext = "pfm";
+    } elsif ($arg eq "-cm") {
+      $ext = "cm";
     } elsif ($arg eq "-numbers") {
       $use_numbers = 1;
     } elsif ($arg eq "-strands") {
@@ -125,11 +130,12 @@ foreach my $file (@files) {
     my $n_sites = 0;
     my $header = "";
 
-    if ($ext eq "pfm") {			# read a counts file (.pfm)
+    if ($ext eq "pfm" || $ext eq "cm") {	# read a counts file (.pfm, .cm)
        my $letter_index = -1;
        while (<IN>) {
             next if (/^#/ || /^\s*$/); 		# skip comment, blank lines
             my @words = split;
+            shift @words if ($ext eq "cm");	# discard line labels
             $motif_length = @words;
 	    $letter_index++;
             my $curr_letter = $letters[$letter_index];
@@ -193,9 +199,9 @@ foreach my $file (@files) {
 	my $sum_row = 0;
 	foreach my $key2 (@letters) {
 	    if (exists($counts{$key1}{$key2})){
-		$sum_row += $vals{$key2} = $counts{$key1}{$key2} + $bg{$key2};
+		$sum_row += $vals{$key2} = $counts{$key1}{$key2} + ($pseudo_total * $bg{$key2});
 	    } else {
-		$sum_row += $vals{$key2} = $bg{$key2};
+		$sum_row += $vals{$key2} = $pseudo_total * $bg{$key2};
 	    }
 	}
 
