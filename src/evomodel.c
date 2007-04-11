@@ -102,6 +102,15 @@ struct evomodel {
     // FIXME: Free string-list multiple times.
 };
 
+/****************************************************************************
+   Print a evolutionary model.
+  ****************************************************************************/
+static void print_evomodel(EVOMODEL_T* model)
+{
+  print_array(model->equil_freqs, 8, 4, TRUE, stderr);
+  print_matrix(model->rate_matrix, 8, 4, TRUE, stderr);
+}
+
 /*******************************************************************
  * Build an array of evolutionary models for the positions of a motif. 
  * The background model is stored in the first element of the array.
@@ -134,6 +143,7 @@ EVOMODEL_T** make_motif_models(
   );
   int i = 0;
   models[i] = model;
+  //FIXME:  print_evomodel(model);
 
   for (i = 1; i < num_models; i++) {
     // Use motif PSFM for equilibrium freqs. for model.
@@ -173,6 +183,7 @@ EVOMODEL_T** make_motif_models(
       );
     }
     models[i] = model;
+    //FIXME: print_evomodel(model);
     free_array(site_specific_freqs);
   }
 
