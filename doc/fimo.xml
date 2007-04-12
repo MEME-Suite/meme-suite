@@ -2,6 +2,17 @@
 <html>
 <head>
 <title>fimo - a motif search tool</title>
+<style>
+  code {
+    font-size: 15px
+  }
+  td {
+    text-align: center
+  }
+  th {
+    text-align: center
+  }
+</style>
 </head>
 <body>
 <b>Usage:</b> 
