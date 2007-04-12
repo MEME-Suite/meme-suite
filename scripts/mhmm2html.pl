@@ -32,7 +32,7 @@ require "$FindBin::Bin/2html";
 my $docdir = "@DOCDIR@";
 
 # process_request.cgi is used to print plain text file
-my $process_request = "http://metameme.sdsc.edu/cgi-bin/process_request.cgi";
+my $process_request = "../cgi-bin/mhmm_process_request.cgi";
 
 # Dimensions of motif occurrence diagrams.
 my $SCALE = 0.25;          # sequence_positions/pixel
@@ -210,8 +210,8 @@ sub make_introduction {
   print($header);
 
   # Add a "View plain text" button.
-  print("<FORM METHOD = POST ACTION = \"$process_request\">
-  <INPUT TYPE = SUBMIT NAME = action VALUE = 'VIEW PLAIN TEXT'>\n");
+  #print("<FORM METHOD = POST ACTION = \"$process_request\">
+  #<INPUT TYPE = SUBMIT NAME = action VALUE = 'VIEW PLAIN TEXT'>\n");
 
   return($program);
 } #sub make_introduction
