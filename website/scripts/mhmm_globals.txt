@@ -27,7 +27,7 @@ $metasite_output = "$metasite/output";
 $bindir = "@BIN_DIR@";
 
 # MAST database directory.
-$datadir = "$webroot/bin/mast_databases";
+$datadir = "$bindir/mast_databases";
 
 # Location of dirichlet mixture priors file.
 $dirichlets = "$webroot/bin/prior30.plib";

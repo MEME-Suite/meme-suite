@@ -16,7 +16,6 @@ $form =  new CGI;
 
 chdir($outputdir) || die("Can't cd to $outputdir");
 
-&validate_selection($cgi);
 print $cgi->header;
 print $cgi->start_html;
 
@@ -27,51 +26,6 @@ print "<META HTTP-EQUIV=\"Refresh\" CONTENT=\"1; URL=$output_page\">\n";
 print "<BODY bgcolor=\"#FFFFFF\">";
 
 print $cgi->end_html;
-############################################################################
-# Validate the given data.
-############################################################################
-sub validate_selection {
-  my($form) = @_;
-
-  # Can't do a multiple alignment from a completely connected model.
-  if ($form->param('mult') && $form->param('mult') eq "on" &&
-      $form->param('toplogy') && $form->param('topology') eq "complete") {
-    print $form->header;
-    print "<BLOCKQUOTE>";
-    print $form->start_html(-title=>"Erroneous Selection",
-                            -target=>'_self',
-                            -bgcolor=>"White");
-    print $form->h1('Meta-MEME Error');
-    print "<HR>";
-    print $form->start_multipart_form(-action=>'metameme.cgi');
-    print $form->p("Meta-MEME cannot produce a multiple alignment from a model
-                    with a completely connected topology.  Consequently, it
-                    will not process an alignment of your sequences and will
-                    not train spacer transitions unless you go back and select
-                    a linear model topology.");
-    print "Use the <B>back</B> button on your browser to change the model
-          topology; otherwise, click ", 
-	$form->submit(-label=>'Submit', -value=>'here'),
-	" to continue.";
-    print "<HR>";
-
-    # Pass along all the options from the original submission page.
-    foreach my $item ($form->param) {
-      if ($item ne "mult") {
-        print $form->hidden(-name=>$item,
-                            -default=>[$form->param($item)]);
-      }
-    }
-
-    $form->param('mult', 'off');          # Reset the 'mult' value to off
-    print $form->hidden(-name=>'mult', -default=>'off');
-    print $form->end_multipart_form;
-    print "</BLOCKQUOTE>";
-    print $form->end_html;
-    exit(1);
-  }
-}
-
 
 ############################################################################
 # Submit the job
@@ -99,8 +53,14 @@ sub submit_job {
 	if ($job_log_filename && $job_log_filename =~ /^([\w\.]+)$/o) {
 		$job_log_filename = $1;
 	}
-  $memefile = $form{'memefile'}; #print $memefile,"\n";
-  $seqfile = $form{'seqfile'}; #print $seqfile,"\n";
+  $memefile = '';
+  if (defined $form{'memefile'}) {
+    $memefile = $form{'memefile'};
+  }
+  $seqfile = '';
+  if (defined $form{'seqfile'}) {
+    $seqfile = $form{'seqfile'};
+  }
 
   # Create the output filename.
   $linkpage = "$metasite/output/$jobnum.html";
@@ -121,14 +81,15 @@ sub submit_job {
   $command .= "-hmm mhmm.$jobnum ";
   $command .= "-draw mhmm.$jobnum.gif ";
   $command .= "-topology $form{'topology'} ";
-  if ($form{'maxseqs'} > 0) {
+  if (defined $form{'maxseqs'} and ($form{'maxseqs'} ne '')
+      and ($form{'maxseqs'} > 0)) {
     $command .= "-maxseqs $form{'maxseqs'} ";
   }
 
   # $form{'motif'} can only return the first element of the array 
   # in this way of implementation.  To access the whole array, use 
   # the param() method to access the original $formdata.
-  if ($form{'motif'} && $form{'motif'} ne "")  {
+  if (defined $form{'motif'} && $form{'motif'} ne "")  {
     my @selected_motifs = $form->param('motif');
     foreach my $motif (@selected_motifs) {
       $command .= "-motif $motif ";
@@ -138,62 +99,22 @@ sub submit_job {
   # 
   # Add sequence file description 
   #
-  if ($form{'Description'} ne ""){
+  if (defined $form{'Description'} and $form{'Description'} ne ""){
       my $descriptiontext = $form->param('Description');
       $command .= "-description \'$descriptiontext\' ";
   }
 
   $command .= "-nspacer $form{'nspacer'} ";
 
-  # Training the model.
- 
-  if ($form{'training'} && $form{'training'} ne "") {
-    $command .= "-hmmt mhmmt.$jobnum ";
-    my @selected_training = $formdata->param('training');
-    foreach my $training_param (@selected_training) {
-	  	$command .= "-training $training_param ";
-     }
-      
-    if ($form{'viterbi'} eq "on") {
-	    $command .= "-viterbi ";
-    }
-      
-    #$command .= "-local-viterbi ";
-      
-    if ($form{'online'} eq "on") {
-	  	$command .= "-online ";
-    }
-    $command .= "-maxiter $form{'maxiter'} ";
-    $command .= "-converge $form{'converge'} ";
-    $command .= "-mixing $form{'mixing'} ";
-    if ($form{'seqtype'} eq "protein") {
-	    $command .= "-prior $dirichlets ";
-    }
-    $command .= "-transpseudo $form{'transpseudo'} ";
-    $command .= "-weights $form{'weights'} ";
-  } else {
-      
-      # I may need to fix at this place - Haoyuan Zhu 04/07/02
-      #$command .= "-training none ";
-  }
-  # Creating the multiple alignment.
-  if ($form{'mult'} && $form{'mult'} eq "on") {
-      $command .= "-align mult.$jobnum ";
-      $command .= "-non-motif $form{'non-motif'} ";
-      #$command .= "-alignformat $form{'alignformat'} ";
-      #only msf output format is allowed
-      $command .= "-alignformat msf ";
-  }
-  
   # Finding motif occurrences.
-  if ($form{'occur'} && $form{'occur'} eq "on") {
+  if (defined $form{'occur'} && $form{'occur'} eq "on") {
       #$command .= "-scoring $form{'scoring'} ";
       #$command .= "-scoring local-viterbi ";
       $command .= "-scoretrain occur.$jobnum ";
   }
 
   # Searching a database.
-  if ($form{'search'} && $form{'search'} eq "on") {
+  if (defined $form{'search'} && $form{'search'} eq "on") {
     $command .= "-test $datadir/$form{'db'} ";
     #$command .= "-scoring $form{'scoring'} ";
     #$command .= "-scoring local-viterbi ";
@@ -204,7 +125,7 @@ sub submit_job {
   }
 
   #dna or protein?
-  if ($form{'BLOSUM'} && $form{'BLOSUM'} ne ""){
+  if (defined $form{'BLOSUM'} && $form{'BLOSUM'} ne ""){
       $command .= "-sc $bindir/$form{'BLOSUM'} ";
   }
   #if ($form{'pamvalue'} ne ""){
@@ -229,14 +150,19 @@ sub submit_job {
 	if ($command =~ /^([-:\s\w\.\@\/\'\~]+)$/o) {
 		$command = $1;
 	} else {
-    &return_error("Error running metameme, invalid characters in command: $command");
+    &return_error(
+      "Error running metameme, invalid characters in command: $command"
+    );
 	}
 
 	# Detaint, looking for dangerous shell metacharacters in the file name 
 	if ($job_log_filename =~ /^([\w\.\/-]+)$/o) {
 		$job_log_filename= $1;
 	} else {
-    &return_error("Error running metameme, invalid characters in file name: $job_log_filename");
+    &return_error(
+      "Error running metameme, invalid characters in file name:"
+     . " $job_log_filename"
+    );
 	}
   # Pipe output to the logfile.
   $command .= ">> $job_log_filename";
@@ -295,9 +221,4 @@ sub return_error {
   $cgi->p("If you have questions, please contact $webmaster.<BR>");
   exit(1);
 }
-
-
-
-
-
 

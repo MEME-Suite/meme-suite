@@ -161,10 +161,7 @@ while ($#ARGV >= 0) {
   }
   
   # Homology detection.
-  elsif ($next_arg eq "-maxseqs") {  
-    $maxseqs = shift(@ARGV);
-    $mhmms_parameters .= "--maxseqs $maxseqs ";
-  } elsif ($next_arg eq "-threshold") {  
+  elsif ($next_arg eq "-threshold") {  
     $threshold = shift(@ARGV);
     $mhmms_parameters .= "--ethresh $threshold ";
   } elsif ($next_arg eq "-bg") {         
@@ -175,6 +172,9 @@ while ($#ARGV >= 0) {
       $mhmms_parameters .= "--score-file $sc ";
   }
   # Output format.
+  elsif ($next_arg eq "-maxseqs") {  
+    $maxseqs = shift(@ARGV);
+  }
   elsif ($next_arg eq "-statusto") {
     my $logfname = shift(@ARGV);
     open($status_stream, ">>$logfname");
@@ -216,11 +216,14 @@ $ipaddress = $ENV{REMOTE_ADDR};
 ($date,$time) = &date_and_time();
 $submit_date_and_time = "$hostname $job_id submit: $date $time ";   
 
-# Put the name of the output directory at the beginnning of all output files.
+# Put the name of the output directory at the beginnning of all 
+# non-empty output files.
 if ($job_id ne "") {
   foreach $file ($hmm_file, $hmmt_file, $align_file, $trainscore_file,
 		 $testscore_file, $drawing_file) {
-    $file = "$outputdir/$file";
+    if ($file ne '') {
+      $file = "$outputdir/$file";
+    }
   }
 }
 
@@ -355,43 +358,99 @@ if ($html_open eq "true"){
 $format = &proteinordna($hmm_file);
 
 #########################################################################
-# STEP 3: SCORE AGAINST TRAINING SET
+# STEP 3: SCORE AGAINST USER SEQUENCES
 #########################################################################
-if ($trainscore_file ne "") {
-  if ((-e $trainscore_file) && !(-z $trainscore_file)) {
-    print($status_stream "Skipping training set scoring: ");
-    print($status_stream "$trainscore_file exists.\n");
-  } 
+if ($trainscore_file ne '') {
+  my($command);
+  $command  = "mhmms --fancy --motif-scoring $print_what ";
+  if ($maxseqs ne '' and $maxseqs > 0) {
+    $command .= " --maxseqs $maxseqs ";
+  }
+  $command .= "$hmm_file $train_file ";
+  &run_command($command, $trainscore_file, $job_id, $log_file);
+  if ($job_id ne ""){
+    $web_trainscore_file = $trainscore_file.".web";
+    $command = "changetoweb ";
+    $command .= "$trainscore_file \'$userinputmotif\' \'$userinputseq\'";
+    $error_status = &run_command($command,$web_trainscore_file,
+      $job_id,$log_file);
+    
+  }
+  else{
+    $web_trainscore_file = $trainscore_file;
+  }
+  if ($error_status) {
+    &html_error($html_out);
+    exit($error_status);
+  }
+  if ($html_open eq "true"){
+    $trainscore_file_html = $trainscore_file.".htm";
+    $command = "mhmm2html -alphabet $format $web_trainscore_file"; 
+    $error_status = &run_command($command, $trainscore_file_html,
+      $job_id,$log_file);
+    
+    # Create a link on the web page.
+    &write_html_output($html_out, $error_status,
+     "Motif occurrences in sequence file", $trainscore_file_html,"",1);
+  }
+  if ($error_status) {
+    &html_error($html_out);
+    exit($error_status);
+  }
+}
+
+#########################################################################
+# STEP 4: SCORE AGAINST DATABASE
+#########################################################################
+if ($test_file ne "") {
+  if ((-e $testscore_file) && !(-z $testscore_file)) {
+    print($status_stream
+          "Skipping test set scoring: $testscore_file exists.\n");
+  }
   else {
     my($command);
-    $command  = "mhmms $mhmms_parameters $print_what ";
-    $command .= "$hmm_file $train_file ";
-    &run_command($command, $trainscore_file, $job_id, $log_file);
+    $command  = "mhmms  $mhmms_parameters $print_what ";
+    if ($maxseqs ne '' and $maxseqs > 0) {
+      $command .= " --maxseqs $maxseqs ";
+    }
+    $command .= " $hmm_file $test_file ";
+    &run_command($command, $testscore_file, $job_id, $log_file);
     if ($job_id ne ""){
-      $web_trainscore_file = $trainscore_file.".web";
+      $web_testscore_file = $testscore_file.".web";
       $command = "changetoweb ";
-      $command .= "$trainscore_file \'$userinputmotif\' \'$userinputseq\'";
-      $error_status = &run_command($command,$web_trainscore_file,
-        $job_id,$log_file);
-      
+      $command .= "$testscore_file \'$userinputmotif\' \'$userinputseq\'";
+      $error_status = &run_command(
+        $command,$web_testscore_file,
+        $job_id,
+        $log_file
+      );
     }
     else{
-      $web_trainscore_file = $trainscore_file;
+      $web_testscore_file = $testscore_file;
     }
     if ($error_status) {
       &html_error($html_out);
       exit($error_status);
     }
     if ($html_open eq "true"){
-      $trainscore_file_html = $trainscore_file.".htm";
-      $command = "mhmm2html -alphabet $format $web_trainscore_file"; 
-      $error_status = &run_command($command, $trainscore_file_html,
-        $job_id,$log_file);
-      
+      $testscore_file_html = $testscore_file.".htm";
+      $command = "mhmm2html -alphabet $format $web_testscore_file";
+      $error_status = &run_command(
+        $command, 
+        $testscore_file_html,
+        $job_id,$log_file
+      );
       # Create a link on the web page.
-      &write_html_output($html_out, $error_status,
-			 "Motif occurrences in sequence file", $trainscore_file_html,"",1);
+      &write_html_output(
+        $html_out, 
+        $error_status, 
+        "Database search results",
+        $testscore_file_html,
+        "", 
+        1
+      );
     }
+
     if ($error_status) {
       &html_error($html_out);
       exit($error_status);

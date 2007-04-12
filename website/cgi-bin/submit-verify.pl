@@ -81,7 +81,7 @@ sub print_intro {
                              -bgcolor=>"White",
 			     ),
 			     #-script=>{-language=>'JAVASCRIPT',
-                              #         -src=>'../validate.js'}),
+           #          -src=>'../validate.js'}),b
   "<IMG ALIGN='LEFT' SRC='../images/meta-meme.gif' Height='81' Width='444'>",
   "<BR><BR><BR><BR><BR>",
   "<BR><H3>Data submission Form</H3>",
@@ -182,13 +182,13 @@ sub submit {
   $query->checkbox(-name=>'occur', -value=>'on',
 		   -label=>"An analysis of the motif occurrences in your sequences.",
 		   -onClick=>"changeValue(this)"),
-  "<BR>",
-  'Maximum number of sequences to return (optional)',
-  $query->textfield(-name=>'maxseqs', -default=>'', -size=>'10'),
   "<LI>",
   $query->checkbox(-name=>'search', -value=>'on',
 		   -label=>"A list of homologous sequences from the selected database.",
 		   -onClick=>"changeValue(this)"),
+  "<LI>",
+  'Maximum number of sequences to return (optional)',
+  $query->textfield(-name=>'maxseqs', -default=>'', -size=>'10'),
   "</OL><BR><HR>",
 
   $query->submit(-label=>'Submit'),
@@ -204,13 +204,52 @@ sub verify {
   # Create a dynamic scope object to be available to the callee.
   local ($form) = $_[0]; 
 
-  my($inline_motifs) = $form->param('inline_motifs');
-  my($motif_summary) = $form->param('motif-summary');
-  my($motif_file_name) = $form->param('memename');
+  my($inline_motifs) = '';
+  if (defined $form->param('inline_motifs')) {
+    $inline_motifs = $form->param('inline_motifs');
+  }
+  my($motif_summary) = '';
+  if (defined $form->param('motif-summary')) {
+    $motif_summary = $form->param('motif-summary');
+  }
+  my($motif_file_name) = '';
+  if (defined $form->param('memename')) {
+    $motif_file_name = $form->param('memename');
+  }
+  my($meme) = '';
+  if (defined $form->param('meme')) {
+    $meme = $form->param('meme');
+  }
+  my($seq) = '';
+  if (defined $form->param('seq')) {
+    $seq = $form->param('seq');
+  }
+  my($occur) = '';
+  if (defined $form->param('occur')) {
+    $occur = $form->param('occur');
+  }
+  my($search) = '';
+  if (defined $form->param('search')) {
+    $search = $form->param('search');
+  }
+  my($maxseqs) = '';
+  if (defined $form->param('maxseqs')) {
+    $maxseqs = $form->param('maxseqs');
+  }
+  my($database) = '';
+  if (defined $form->param('database')) {
+    $database = $form->param('database');
+  }
+  my($seqtype) = '';
+  if (defined $form->param('seqtype')) {
+    $seqtype = $form->param('seqtype');
+  }
 
-  my($motif_summary_begin) = "<INPUT TYPE = HIDDEN NAME = motif-summary VALUE = \"";
+  my($motif_summary_begin) 
+    = "<INPUT TYPE = HIDDEN NAME = motif-summary VALUE = \"";
   my($motif_summary_end) = "\">";
-  my($global_log_filename, $job_log_filename, $stat, $dbse, $all_mtf) = @_[1..5];
+  my($global_log_filename, $job_log_filename, $stat, $dbse, $all_mtf)
+    = @_[1..5];
 
   my($getsize1, $getsize2, $x);
   my(@stat, @db_list, $all_motifs_str);
@@ -220,7 +259,7 @@ sub verify {
   my(@db_items, @all_motifs);
 
   # Make sure we got all the inputs.
-  if ($form->param('meme') eq "") {
+  if ($meme eq '') {
     # No MEME file
     &return_error(
       $global_log_filename, 
@@ -231,31 +270,29 @@ sub verify {
     exit (1);
   }
   else {
-    $userinput_motif = $form->param('meme');
+    $userinput_motif = $meme;
     $userinput_motif =~ s/.*[\/\\]([\w\s]*)/$1/;
   }
-  if ($form->param('seq') eq "") {
+  if ($seq eq '') {
     # No sequence file
-    $userinput_seq = "";
-    if (defined $form->param('occur') && $form->param('occur') eq "on"){
+    $userinput_seq = '';
+    if ($occur eq 'on'){
       &return_error(
         $global_log_filename, 
         $job_log_filename, 
         "No sequence file provided.",
-        "If you select analysis of the motif occurrences as output" .
-          " you must provide a sequence file."
+        "If you select analysis of the motif occurrences as output"
+        .  " you must provide a sequence file."
       );
     }
   }
-  else{
-    $userinput_seq = $form->param('seq');
+  else {
+    $userinput_seq = $seq;
     # We only what the file name, not the path
     $userinput_seq =~ s/.*[\/\\]([\w\s]*)/$1/;
   }
-  if ((($form->param('occur') eq 'on') or ($form->param('search') eq 'on')) 
-      and not ($form->param('maxseqs') eq '')) {
-    # Check that maxseqs field is a number
-    my $maxseqs = $form->param('maxseqs');
+  if ((($occur eq 'on') or ($search eq 'on')) and (not $maxseqs eq '')) {
+    # Check that maxseqs field is a nummber
     if (($maxseqs + 0) <= 0) {
       # maxseqs not a positive number
       &return_error(
@@ -267,34 +304,37 @@ sub verify {
     }
   }
 
-  if ($form->param('search') eq 'on') {
+  if ($search eq 'on') {
     # If search is turned on the must have selected a db.
-    if ($form->param('database') eq '') {
+    if ($database eq '') {
       &return_error(
         $global_log_filename, 
         $job_log_filename, 
         "No database selected.",
-        "If you request a list of homologous sequences from a database as " .
-          " output you must select a database."
+        "If you request a list of homologous sequences from a database as "
+        . " output you must select a database."
       );
     }
     # Choose the appropriate database.
     # The actual name of the database file is in positions 1 (peptide)
     # or 2 (nucleotide) of $database.
     # If no such type exists, that name is "none".
-    @db_list = split(/ +/, $form->param('database'));
+    @db_list = split(/ +/, $database);
     $db_items[0] = $db_list[0];
    
-    if ($form->param('seqtype') eq "DNA") {
+    if ($seqtype eq "DNA") {
         $db_items[1] = $db_list[2];
-    } elsif ($form->param('seqtype') eq "protein") {
+    } elsif ($seqtype eq "protein") {
         $db_items[1] = $db_list[1];
     }
-    my $seqtype = $form->param('seqtype');
     # Make sure the right flavor of database exists
     if ($db_items[1] && $db_items[1] eq "none") {
-      &return_error($global_log_filename, $job_log_filename, "Database and sequence type mismatch",
-                    "There is no $seqtype version of $db_list[0].");
+      &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Database and sequence type mismatch",
+        "There is no $seqtype version of $db_list[0]."
+      );
     }
   }
 
@@ -302,7 +342,7 @@ sub verify {
   # metameme.cgi script later on because CGI.pm automatically
   # unlinks them after submit-verify.cgi finishes executing. 
   # In the process, remove extra carriage returns.
-   
+  my($meme_type);
   open ($new_meme_file, ">$new_meme_filename");
   if ($inline_motifs){
     #my $meme_file = $form->tmpFileName($form->param('inline_motifs'));
@@ -316,17 +356,22 @@ sub verify {
     print ($new_meme_file $motif_summary);
     print ($new_meme_file "$motif_summary_end\n");
 
-    $meme_type = $form->param('seqtype');
+    $meme_type = $seqtype;
   }
-  else{
-    my $meme_file = $form->tmpFileName($form->param('meme'));
+  else {
+    my $meme_file = $form->tmpFileName($meme);
 		# We are only going to read from this file so we can 
 		# allow '/' characters in the file name when we untaint it
 		if ($meme_file =~ /^([\w\.\/]+)$/o) {
 			$meme_file = $1;
-		} else {
-			&return_error($global_log_filename, $job_log_filename, "Invalid file name",
-				"$meme_file is not a valid file name");
+		} 
+    else {
+			&return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Invalid file name",
+				"$meme_file is not a valid file name"
+      );
 		}	
     my $meme = `/bin/cat $meme_file`;
     #s/\r\n/\n/g;
@@ -335,12 +380,15 @@ sub verify {
     $meme =~ s/\r/$sub/g;
     $meme_type = type_check($meme);
       
-    if ($form->param('seq') ne ""){
-	  	$seq_type = $form->param('seqtype');
-	  	if ($meme_type ne $seq_type){
-	      &return_error($global_log_filename, $job_log_filename, "Type does not match",
-			    "The sequence file you provided is in $seq_type format
-                         but your motif file is in $meme_type format.<BR>");
+    if ($seq ne "") {
+	  	if ($meme_type ne $seqtype) {
+	      &return_error(
+          $global_log_filename, 
+          $job_log_filename, 
+          "Type does not match",
+			    "The sequence file you provided is in $seqtype format"
+          . " but your motif file is in $meme_type format.<BR>"
+        );
 	  	}
     }
     $meme_version = version_check($meme);
@@ -353,10 +401,14 @@ sub verify {
 	  	$error = `/bin/cat $temp_meme_error`;
 	  	unlink ($temp_meme_error);
 	  	if ($status){
-	      &return_error($global_log_filename, $job_log_filename, "oldmeme2meme error",
-			    "An error occurred when oldmeme2meme program 
-                             attemped to convert your MEME file to new version.
-                             <BR> oldmeme2meme returned: $error");
+	      &return_error(
+          $global_log_filename, 
+          $job_log_filename, 
+          "oldmeme2meme error",
+			    "An error occurred when oldmeme2meme program"
+          . " attemped to convert your MEME file to new version."
+          . " <BR> oldmeme2meme returned: $error"
+        );
 	    }
    
 	    $meme = `/bin/cat $temp_meme_file`;
@@ -368,18 +420,21 @@ sub verify {
   }
   close($new_meme_file);
   chmod(0664, $new_meme_filename);
-  #unlink($new_meme_filename);
-  #$meme_type = $form->param('seqtype');
 
-  if ($form->param('seq') ne ""){
-    my $seq_file = $form->tmpFileName($form->param('seq'));
+  if ($seq ne ""){
+    my $seq_file = $form->tmpFileName($seq);
 		# We are only going to read from this file so we can 
 		# allow '/' characters in the file name when we untaint it
 		if ($seq_file =~ /^([\w\.\/]+)$/o) {
 			$seq_file = $1;
-		} else {
-			&return_error($global_log_filename, $job_log_filename, "Invalid file name",
-				"$seq_file is not a valid file name");
+		} 
+    else {
+			&return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Invalid file name",
+				"$seq_file is not a valid file name"
+      );
 		}	
     my $sequences = `/bin/cat $seq_file`;
     if (open($new_seq_file, ">$new_seq_filename")) {
@@ -398,10 +453,14 @@ sub verify {
     $error = `/bin/cat $readseq_error`;
     unlink($readseq_file, $readseq_error);
     if ($status) {
-	  	&return_error($global_log_filename, $job_log_filename, "READSEQ error", 
-			  "An error occurred when the READSEQ program attempted
-                   to convert your dataset to FASTA format.<BR>
-                   READSEQ returned: $error");
+	  	&return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "READSEQ error", 
+			  "An error occurred when the READSEQ program attempted"
+        . "to convert your dataset to FASTA format.<BR>"
+        . "READSEQ returned: $error"
+      );
     }
       
     # Run the 'getsize' program to get information on converted data.
@@ -413,36 +472,51 @@ sub verify {
     chop($getsize = `/bin/cat $getsize_file`); 
     unlink($getsize_file, $getsize_error);
     if ($error || $status || ($getsize eq "")) {
-	    &return_error($global_log_filename, $job_log_filename, "Sequence error",
-			  "After converting to FASTA format using the READSEQ
-                   program, the following errors in your dataset were
-                   detected:<BR>$error.\n");
+	    &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Sequence error",
+			  "After converting to FASTA format using the READSEQ"
+        . "program, the following errors in your dataset were"
+        . "detected:<BR>$error.\n"
+      );
     }
     ($num, $min, $max, $ave, $total, $letters) = split (' ', $getsize);
     # Check for problem reading the dataset.
     if ($num <= 0) {
-	    &return_error($global_log_filename, $job_log_filename, "Sequence format error",
-			  "Your dataset appears to be in a format that Meta-MEME
-                   does not recognize.<BR> Please check to be sure that
-                   your data is <A HREF=\"/help_format.html\"> 
-                   formatted</A> properly.");
+	    &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Sequence format error",
+			  "Your dataset appears to be in a format that Meta-MEME"
+        . " does not recognize.<BR> Please check to be sure that"
+        . " your data is <A HREF=\"/help_format.html\">"
+        . " formatted</A> properly."
+      );
     }
       
     # Make sure there isn't too much data.
     if ($total > $maxdataset) {
-	    &return_error($global_log_filename, $job_log_filename, "Data set too large.", 
-			  "The data you have entered contains more than $maxdataset ".
-			  "characters.  Meta-MEME cannot process it at this time. ".
-			  "<BR>Please submit a smaller dataset.");
+	    &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Data set too large.", 
+			  "The data you have entered contains more than $maxdataset"
+			  . " characters.  Meta-MEME cannot process it at this time. "
+			  . "<BR>Please submit a smaller dataset."
+      );
     }
       
     # Check for bad sequences.
     if ($num > 0 && $min == 0) {
-	    &return_error($global_log_filename, $job_log_filename, "Zero-length sequence.",
-			  "Your dataset appears to contain one or more zero-length
-                   sequences.<BR> Please check to be sure that your data
-                   is <A HREF=\"/help_format.html\"> formatted</A> 
-                   properly.");
+	    &return_error(
+        $global_log_filename, 
+        $job_log_filename, 
+        "Zero-length sequence.",
+			  "Your dataset appears to contain one or more zero-length"
+        . " sequences.<BR> Please check to be sure that your data"
+        . " is <A HREF=\"/help_format.html\"> formatted</A> properly."
+      );
     }
       
     # Check for illegal characters.
@@ -452,11 +526,15 @@ sub verify {
       if (length($x) != length($letters)) {
 	      $x = $letters;
 	      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//d;
-	      &return_error($global_log_filename, $job_log_filename, "Unrecognized letters",
-			    "Your sequences contain the following unrecognized
-                   letters: $x<BR> Please convert your sequences to one
-                   of the sequence <A HREF=/help_alphabet.html>
-                   alphabets</A> that Meta-MEME recognizes.");
+	      &return_error(
+          $global_log_filename, 
+          $job_log_filename, 
+          "Unrecognized letters",
+			    "Your sequences contain the following unrecognized"
+          . " letters: $x<BR> Please convert your sequences to one"
+          . " of the sequence <A HREF=/help_alphabet.html>"
+          . " alphabets</A> that Meta-MEME recognizes."
+        );
 			}
     }
   }
@@ -464,15 +542,21 @@ sub verify {
   # Find motifs in the MEME file.
   my $motif_ids_file = "motifs.$$";
   my $motif_ids_error = "motifs.error.$$";
-  $status = system("$bindir/meme-io --indices --verbosity 1  $new_meme_filename \\
-                    1> $motif_ids_file 2> $motif_ids_error");
+  $status = system(
+    "$bindir/meme-io --indices --verbosity 1  $new_meme_filename"
+    . " 1> $motif_ids_file 2> $motif_ids_error"
+  );
   $error = `/bin/cat $motif_ids_error`;
   unlink($motif_ids_error);
   if ( $status) {
-    &return_error($global_log_filename, $job_log_filename, "MEME file error",
-                  "Meta-MEME could not parse the MEME file that you provided.
-                   <BR>$error status = $status
-                   <BR>Meta-MEME requires the HTML version of the MEME file.");
+    &return_error(
+      $global_log_filename, 
+      $job_log_filename, 
+      "MEME file error",
+      "Meta-MEME could not parse the MEME file that you provided."
+      . " <BR>$error status = $status"
+      . " <BR>Meta-MEME requires the HTML version of the MEME file."
+    );
   }
 
   $all_motifs_str = `/bin/cat $motif_ids_file`;
@@ -482,9 +566,13 @@ sub verify {
 
   # Make sure we found some motifs.
   if ($#all_motifs < 0) {
-    &return_error($global_log_filename, $job_log_filename, "Motifs not found",
-                  "Meta-MEME could not find any motifs in the MEME file
-                   that you provided.");
+    &return_error(
+      $global_log_filename, 
+      $job_log_filename, 
+      "Motifs not found",
+      "Meta-MEME could not find any motifs in the MEME file"
+      . " that you provided."
+    );
   }
 
   @{$stat}    = ($num, $min, $max, $ave, $total);
@@ -542,7 +630,7 @@ sub display_statistic{
   "<UL>",
   "<LI> A motif-based hidden Markov model.</LI>\n";
   if ($occur && ($occur eq "on")) {
-    if ($maxseqs > 0) {
+    if (($maxseqs ne '') and ($maxseqs > 0)) {
       print "<LI> An analysis of the motif occurrences in your ",
       "sequences. A maximum of $maxseqs sequences will be returned.</LI>\n";
     }
@@ -552,7 +640,7 @@ sub display_statistic{
     }
   }
   if ($search && ($search eq "on")) {
-    if ($maxseqs > 0) {
+    if (($maxseqs ne "") and ($maxseqs > 0)) {
       print "<LI> A list of homologous sequences from the ",
       "<B>$db_name</B> database. A maximum of $maxseqs sequences will be returned.</LI>\n";
     }
@@ -574,7 +662,7 @@ sub prompt_default_option{
     $new_seq_filename, $userinput_motif, $userinput_seq, $maxseqs, @stat)
       = @_;
 
-  my $maxseqs = $entry->param('maxseqs');
+  #my $maxseqs = $entry->param('maxseqs');
   print $entry->start_multipart_form(-name=>'form2',
                                      -action=>'metameme.cgi');
 
