@@ -24,7 +24,7 @@ reports all motif occurrences below a specified p-value threshold.
 <blockquote>
 <ul>
 <li><code>--bg-file</code>
-- <option name="bg-file"/>
+- <command-option name="bg-file"/>
 </li>
 </ul>
 </blockquote>

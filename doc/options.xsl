@@ -5,7 +5,7 @@
     <xsl:apply-templates select="@*|node()"/>
   </xsl:copy>
 </xsl:template>
-<xsl:template match="option[@name='bg-file']">
+<xsl:template match="command-option[@name='bg-file']">
 Read background frequencies from <i>&lt;bfile&gt;</i>. 
 The default is to calculate the frequencies from the database.
 If the argument is the keyword <code>motif-file</code>
