@@ -26,6 +26,18 @@ reports all motif occurrences below a specified p-value threshold.
 <li><code>--bg-file</code>
 - <command-option name="bg-file"/>
 </li>
+<li><code>--max-seqs</code>
+- <command-option name="max-seqs"/>
+</li>
+<li><code>--motif</code>
+- <command-option name="motif"/>
+</li>
+<li><code>--progress</code>
+- <command-option name="progress"/>
+</li>
+<li><code>--verbosity</code>
+- <command-option name="verbosity"/>
+</li>
 </ul>
 </blockquote>
 </body>
