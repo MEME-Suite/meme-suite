@@ -1,0 +1,32 @@
+<?xml-stylesheet type='text/xsl' href='options.xsl'?>
+<html>
+<head>
+<title>fimo - a motif search tool</title>
+</head>
+<body>
+<b>Usage:</b> 
+<blockquote>
+<code>fimo [options] &lt;motifs&gt; &lt;database&gt;</code>
+</blockquote>
+<p>
+<b>Description:</b>
+</p>
+<blockquote>
+<code>fimo</code> searches a sequence database for occurrences of
+a known collection of motifs.  The program can search DNA or protein
+databases, and can search for individual motifs, or for ordered series
+or unordered clusters of motifs.
+<code>fimo </code>independently with each motif.  The program
+reports all motif occurrences below a specified p-value threshold.
+</blockquote>
+<br/>
+<b>Options:</b> 
+<blockquote>
+<ul>
+<li><code>--bg-file</code>
+- <option name="bg-file"/>
+</li>
+</ul>
+</blockquote>
+</body>
+</html>
