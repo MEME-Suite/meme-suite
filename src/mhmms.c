@@ -1355,7 +1355,7 @@ int main (int argc, char *argv[])
 			{"score-file", REQUIRED_VALUE}
     };
 
-    int option_count = 22;
+    int option_count = 24;
     int option_index = 0;
 
     strcat(usage, "USAGE: mhmms [options] <HMM> <database>\n");

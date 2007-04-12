@@ -11,8 +11,8 @@
 
 #include "utils.h"
 
-#define VERSION "3.21"           /* Software version (no spaces allowed). */
-#define RELEASE "August 2004"   /* Release date. */
+#define VERSION "3.3"           /* Software version (no spaces allowed). */
+#define RELEASE "March 23, 2007"   /* Release date. */
 
 /* Enumerated type for specifying the current program. */
 typedef enum {INVALID_HEADER, MHMM_HEADER, MHMMS_HEADER, MHMMSCAN_HEADER,
