@@ -18,7 +18,7 @@ METAMEME_HTML = alphabets.html \
   copyright.html \
   draw-mhmm.html \
   fasta-format.html \
-  index.html \
+  fimo.xml \
   install.html \
   lipo.fasta \
   lipo.linear.all.mhmms \
@@ -28,6 +28,7 @@ METAMEME_HTML = alphabets.html \
   mcast.html \
   meme-format.html \
   metameme.css \
+  metameme.html \
   meta-meme.gif \
   mhmme.html \
   mhmm.html \
@@ -35,6 +36,7 @@ METAMEME_HTML = alphabets.html \
   mhmmscan.html \
   mhmms.html \
   motif-order.html \
+  options.xsl \
   release-notes.html \
   sdsc.gif \
   standards.html \
