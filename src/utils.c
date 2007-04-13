@@ -231,8 +231,8 @@ void die
   fflush(stderr);
 
 #ifdef DEBUG
-  int* i = 0;
-  int j = i[0];
+  //int* i = 0;		// Force a core dump.
+  //int j = i[0];
   abort();
 #else
   exit(1);
