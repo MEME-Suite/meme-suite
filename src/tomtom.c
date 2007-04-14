@@ -305,7 +305,7 @@ int main(int argc, char *argv[])
 			    &pairwise_column_scores,
 			    program_mode
 			    );
-	} else if (strcmp(distance_measure, "fish") == 0) {
+	} else if (strcmp(distance_measure, "fisher") == 0) {
 	  fisher_irvin_scores(
 			      motif_query,
 			      motif_target,
@@ -347,7 +347,7 @@ int main(int argc, char *argv[])
 			  );
 	} else {
 	  fprintf(stderr,
-		  "Invalid Distance measure [allr|pearson|fish|chi|kullback|sandelin|rms]\n" 
+		  "Invalid Distance measure [allr|pearson|fisher|chi|kullback|sandelin|rms]\n" 
 		  );
 	}
 
