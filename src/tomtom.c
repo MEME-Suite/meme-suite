@@ -1258,10 +1258,10 @@ void kullback_scores(MOTIF_T* query_motif,
       for (index = 0; index < query_motif->alph_size; index++) {
 	double query_freq = get_matrix_cell(index_query,
 					    index,
-					    query_motif->freqs);
+					    query_motif->freqs) + PSEUDOCOUNT / query_motif->alph_size;
 	double target_freq = get_matrix_cell(index_target,
 					     index,
-					     target_motif->freqs);
+					     target_motif->freqs) + PSEUDOCOUNT / target_motif->alph_size;
 	/* Average Kullback */
 	double avg_kull;
 	avg_kull = ((query_freq * log10(query_freq/target_freq))
@@ -1382,34 +1382,33 @@ void chi_square_scores(MOTIF_T* query_motif,
       for (index = 0; index < query_motif->alph_size; index++) {
 
 	/* Sum the query and target frequencies for the alphabet letter */
-	col_n[index] = ((query_motif->num_sites)
-			* (get_matrix_cell(index_query,
+	col_n[index] = ((query_motif->num_sites + PSEUDOCOUNT)
+			* ((get_matrix_cell(index_query,
 					   index,
-					   query_motif->freqs)
+					   query_motif->freqs) + PSEUDOCOUNT/query_motif->alph_size)
 			   )) /* Query frequency */
-	  + ((target_motif->num_sites)
-	     * (get_matrix_cell(index_target,
+	  + ((target_motif->num_sites + PSEUDOCOUNT)
+	     * ((get_matrix_cell(index_target,
 				index,
-				target_motif->freqs)
+				target_motif->freqs) + PSEUDOCOUNT/target_motif->alph_size)
 		)); /* Target frequency */
       }
       
       /* Compute the score */
       for (index = 0; index < query_motif->alph_size; index++) {
-	double n_o_query = ((query_motif->num_sites)
-			    * (get_matrix_cell(index_query,
+	double n_o_query = ((query_motif->num_sites + PSEUDOCOUNT)
+			    * ((get_matrix_cell(index_query,
 					       index,
-					       query_motif->freqs)
+					       query_motif->freqs) + PSEUDOCOUNT/query_motif->alph_size)
 			       ));
-	double n_o_target = ((target_motif->num_sites)
-			     * (get_matrix_cell(index_target,
+	double n_o_target = ((target_motif->num_sites + PSEUDOCOUNT)
+			     * ((get_matrix_cell(index_target,
 						index,
-						target_motif->freqs)
+						target_motif->freqs) + PSEUDOCOUNT/target_motif->alph_size)
 				));
 
 	double n_e_query = col_n[index] * row_n_query / row_n;
 	double n_e_target = col_n[index] * row_n_target / row_n;
-	
 	/* Increment the score for query and target terms */
 	SCORE_F += (pow((n_o_query - n_e_query), 2)) / n_e_query;
 	SCORE_F += (pow((n_o_target - n_e_target), 2)) / n_e_target;
