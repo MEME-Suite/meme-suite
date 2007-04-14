@@ -597,7 +597,7 @@ void score_sequence(
       if (pvalue <= pthresh) {
         char pline[1000];
         sprintf(pline,
-          "%s\t%s\t%s\t%d\t%d\t%6.4g\t%c\t.\tmotif \"%s\";Sequence \"%s\"\n",
+          "%s\t%s\t%s\t%d\t%d\t%6.4g\t%c\t.\tmotif \"%s\";log odds=%g;Sequence \"%s\"\n",
           seq_name,
           program_name,
           feature_type,
@@ -606,6 +606,7 @@ void score_sequence(
           pvalue,
           strand,
           motif->id,
+		log_odds,
           window_seq
         );
         add_string_with_score(pline, printlines, seq_index);
