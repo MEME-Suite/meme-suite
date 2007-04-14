@@ -32,7 +32,7 @@
 #define MAX_QUERYS 5000
 #define BINS 100
 #define ITERATIONS 1000
-#define PSEUDOCOUNT 1
+#define PSEUDOCOUNT 1.0
 
 //Definitions for chi square
 #define ITMAX 100
@@ -1092,40 +1092,39 @@ void allr_scores(MOTIF_T* query_motif,
       int index; /* Index corresponds to the alphabets. */
 
       for (index = 0; index < query_motif->alph_size; index++) {
-	/* The numerator of the ALLR */ 
-	SCORE_NUMERATOR += (
+	/* The numerator of the ALLR */
+ double nr_part1, nr_part2; 
 	/* 	Part 1 of the numerator  */
-	((target_motif->num_sites *
-	  get_matrix_cell(index_target, index,
-			  target_motif->freqs)) /* nb  for target */
-	 * log(get_matrix_cell(index_query, index,
-			       query_motif->freqs)
+	nr_part1 = (((target_motif->num_sites + PSEUDOCOUNT)*
+	  (get_matrix_cell(index_target, index,
+			  target_motif->freqs) + (PSEUDOCOUNT/target_motif->alph_size))) /* nb  for target */
+	 * log((get_matrix_cell(index_query, index,
+			       query_motif->freqs) + (PSEUDOCOUNT/query_motif->alph_size))
 	       / get_array_item(index,
-				background))) /* Likelihood for query */
+				background))); /* Likelihood for query */
 	 /*  Part 2 of the numerator */
-	+((query_motif->num_sites *
-	  get_matrix_cell(index_query, index,
-			  query_motif->freqs)) /* nb  for query */
-	 * log(get_matrix_cell(index_target, index,
-			       target_motif->freqs)
+	nr_part2 = (((query_motif->num_sites + PSEUDOCOUNT)*
+	  (get_matrix_cell(index_query, index,
+			  query_motif->freqs) + (PSEUDOCOUNT/query_motif->alph_size))) /* nb  for query */
+	 * log((get_matrix_cell(index_target, index,
+			       target_motif->freqs) + (PSEUDOCOUNT/target_motif->alph_size))
 	       / get_array_item(index,
-				background))) /* Likelihood for target */
-	 ); /* Sum of the two parts. */
-
+				background))); /* Likelihood for target */
+	 /* Sum of the two parts. */
+ SCORE_NUMERATOR += nr_part1 + nr_part2;
       /*  The denominoator of the ALLR */
       SCORE_DENOMINATOR += (
-			    (query_motif->num_sites
-			     *  get_matrix_cell(index_query,
+			    ((query_motif->num_sites + PSEUDOCOUNT)
+			     *  (get_matrix_cell(index_query,
 						index,
-						query_motif->freqs))/* nb for query */
-			    + (target_motif->num_sites
-			       * get_matrix_cell(index_target,
+						query_motif->freqs) + PSEUDOCOUNT /query_motif->alph_size))/* nb for query */
+			    + ((target_motif->num_sites + PSEUDOCOUNT)
+			       * (get_matrix_cell(index_target,
 						 index,
-						 target_motif->freqs))/* nb for target */
+						 target_motif->freqs) + PSEUDOCOUNT /target_motif->alph_size))/* nb for target */
 			    ); /* Sum of nb for query and nb for target */
 
       } /* Nr and Dr of the score summed over the entire alphabet. */
-      
       SCORE_F = SCORE_NUMERATOR / SCORE_DENOMINATOR;
       set_matrix_cell(index_query, index_target, SCORE_F, *score);
 
@@ -1138,7 +1137,6 @@ void allr_scores(MOTIF_T* query_motif,
     } /* Target motif */
   } /* Query motif */
 } /* Function ALLR scores */
-
 
  /**************************************************************************
  * Computes eucleidian distance between all columns of the query matrix 
