@@ -132,7 +132,7 @@ if ($complete) {
     "tomtom/tomtom.out.chi");
 &test_program($update, $continue, "tomtom", 
   " -query common/sample.meme -target common/sample.meme"
-    . " -dist fish  ",
+    . " -dist fisher  ",
     "tomtom/tomtom.out.fish");
 
 exit(0);
