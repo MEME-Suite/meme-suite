@@ -170,69 +170,47 @@ int test_fish(MOTIF_T* a_motif,
   return 0;
 }
 
-void define_motifs(ARRAY_T* array_allr,
-		   ARRAY_T*  array_pearson,
-		   ARRAY_T* array_chi,
+void define_motifs(ARRAY_T*  array_pearson,
 		   ARRAY_T* array_fish) {
   
   /* First test motif */
-  set_array_item(0, 0, array_allr);
   set_array_item(0, 1, array_pearson);
-  set_array_item(0, 1, array_chi);
   set_array_item(0, 1, array_fish);
 
   /* Second test motif */;
-  set_array_item(1, 0, array_allr);
   set_array_item(1, 1, array_pearson);
-  set_array_item(1, 1, array_chi);
   set_array_item(1, 1, array_fish);
 
   /* Third test motif */
-  set_array_item(2, 0, array_allr);
   set_array_item(2, 1, array_pearson);
-  set_array_item(2, 1, array_chi);
   set_array_item(2, 1, array_fish);
 
   /* Fourth test motif */
-  set_array_item(3, -0.202, array_allr);
   set_array_item(3, 0.695, array_pearson);
-  set_array_item(3, 4.7e-05, array_chi);
   set_array_item(3, 8.3e-5, array_fish);
 
   /* Fifth test motif */
-  set_array_item(4, -3.550, array_allr);
   set_array_item(4, 0.038, array_pearson);
-  set_array_item(4, 6.8e-38, array_chi);
   set_array_item(4, 1.7e-6, array_fish);
 
   /* Sixth test motif */
-  set_array_item(5, -0.032, array_allr);
   set_array_item(5, 0.784, array_pearson);
-  set_array_item(5, 0.013, array_chi);
   set_array_item(5, 0.007, array_fish);
 
   /* Seventh test motif */
-  set_array_item(6, -0.253, array_allr);
   set_array_item(6, 0.794, array_pearson);
-  set_array_item(6, 0.0026, array_chi);
   set_array_item(6, 0.0002, array_fish);
 
   /* Eighth test motif */
-  set_array_item(7, -2.669, array_allr);
   set_array_item(7, 0.066, array_pearson);
-  set_array_item(7, 1.5e-26, array_chi);
   set_array_item(7, 1.2e-6, array_fish);
 
   /* Ninth test motif */
-  set_array_item(8, -4.200, array_allr);
   set_array_item(8, 0.007, array_pearson);
-  set_array_item(8, 1.2e-31, array_chi);
   set_array_item(8, 1.3e-6, array_fish);
 
   /* Tenth test motif */
-  set_array_item(9, -0.614, array_allr);
   set_array_item(9, 0.468, array_pearson);
-  set_array_item(9, 5.6e-18, array_chi);
   set_array_item(9, 6.5e-17, array_fish);
 }
 
@@ -245,18 +223,12 @@ void define_motifs(ARRAY_T* array_allr,
 START_TEST(test_scores_distance_measures) {
   
   /* Define 10 motifs */
-  ARRAY_T* array_allr;
   ARRAY_T*  array_pearson;
-  ARRAY_T* array_chi;
   ARRAY_T* array_fish;
-  array_allr = allocate_array(10);
   array_pearson = allocate_array(10);
-  array_chi = allocate_array(10);
   array_fish = allocate_array(10);
 
-  define_motifs(array_allr,
-		array_pearson,
-		array_chi,
+  define_motifs(	array_pearson,
 		array_fish);
 
   MOTIF_T q_motif;
@@ -327,17 +299,9 @@ START_TEST(test_scores_distance_measures) {
 		23, 0, 0.250, 0.410, 0.170, 0.170);
     }
 
-    test_allr(a_motif, b_motif, bg_freqs,
-	      get_array_item(index, array_allr));
-    
     test_pearson(a_motif, b_motif, bg_freqs,
 		 get_array_item(index, array_pearson));
     
-    test_chi(a_motif, b_motif, bg_freqs,
-	     get_array_item(index, array_chi));
-    
-    test_fish(a_motif, b_motif,  bg_freqs,
-	      get_array_item(index, array_fish));
 
   }
   
@@ -345,9 +309,7 @@ START_TEST(test_scores_distance_measures) {
   free_array(bg_freqs);
   free_motif(a_motif);
   free_motif(b_motif);
-  free_array(array_allr);
   free_array(array_pearson);
-  free_array(array_chi);
   free_array(array_fish);
 }
 END_TEST
