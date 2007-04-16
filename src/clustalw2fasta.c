@@ -49,6 +49,7 @@ int main(int argc, char* argv[]) {
   int       num_sequences = 0;
   double    threshold = 0.0;
   FILE*     clustalw_file = NULL;
+  STRING_LIST_T* seq_order_list = NULL;
   SEQ_T*    sequence = NULL;
   SEQ_T**   sequences = NULL;
   ALIGNMENT_T* alignment = NULL;
@@ -57,8 +58,9 @@ int main(int argc, char* argv[]) {
   cmdoption const options[] = {
     {"nogap", NO_VALUE},
     {"consensus", REQUIRED_VALUE},
+    {"seqorder", REQUIRED_VALUE},
   };
-	int option_count = 2;
+	int option_count = 3;
   int option_index = 0;
   int c = 0;
   char* option_name = NULL;
@@ -72,6 +74,7 @@ int main(int argc, char* argv[]) {
   strcat(usage, "   Options:\n");
   strcat(usage, "     -nogap\n");
   strcat(usage, "     -consensus <threshold>\n");
+  strcat(usage, "     -seqorder <seqorder filename>\n");
   strcat(usage, "\n");
 
 	simple_setopt(argc, argv, option_count, options);
@@ -93,6 +96,8 @@ int main(int argc, char* argv[]) {
     } else if (strcmp(option_name, "consensus") == 0) {
       consensus = TRUE;
       threshold = atof(option_value)/100.0;
+    } else if (strcmp(option_name, "seqorder") == 0) {
+      seq_order_list = read_string_list_from_file(option_value);
     }
   }
 
@@ -119,6 +124,22 @@ int main(int argc, char* argv[]) {
     } else {
       num_sequences = get_num_aligned_sequences(alignment);
       sequences = get_alignment_sequences(alignment);
+      // Sort the sequences in the given order if requested.
+      if (seq_order_list) {
+        int num_seq_order = get_num_strings(seq_order_list);
+        int i, j, next;
+        for (i=next=0; i<num_seq_order && next<num_sequences; i++) {
+          for (j=next; j<num_sequences; j++) {
+            if (strcmp(
+                 get_nth_string(i, seq_order_list),
+                 get_seq_name(sequences[j]) ) == 0) {
+              swap(SEQ_T*, sequences[next], sequences[j]);
+              next++;
+              break;
+            }
+          }
+        }
+      }
       print_seqs(show_gap, num_sequences, sequences);
     }
     free_alignment(alignment);
