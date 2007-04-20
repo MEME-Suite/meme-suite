@@ -546,7 +546,16 @@ void write_tree
   (TREE_T * a_tree,
    FILE *   outfile)
 {
-  write_tree_aux(a_tree, outfile);
+  /* If the tree has only one node, print it in legal Newick format */
+  if (is_leaf(a_tree)) {
+    fprintf(outfile, "(%s", a_tree->label);
+    if (a_tree->has_length) {
+      fprintf(outfile, ":%7.5f", a_tree->length);
+    }
+    fprintf(outfile, ")");
+  } else {
+    write_tree_aux(a_tree, outfile);
+  }
   fprintf(outfile, ";\n");
 }
 

@@ -62,6 +62,7 @@ int main(int argc, char *argv[]) {
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
   BOOLEAN_T use_halpern_bruno = FALSE;
   BOOLEAN_T print_col_freqs = FALSE;
+  BOOLEAN_T print_trimmed_tree = FALSE;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
 
   program_name = "motiph";
@@ -72,7 +73,8 @@ int main(int argc, char *argv[]) {
 
   // Define command line options. (FIXME: Repeated code)
   // FIXME: Note that if you add or remove options you
-  // must change the third argument to simple_setopt.
+  // must change n_options.
+  int n_options = 19;
   cmdoption const motiph_options[] = {
     {"list", NO_VALUE},
     {"hb", NO_VALUE},
@@ -91,6 +93,7 @@ int main(int argc, char *argv[]) {
     {"sequence-name", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"print-col-freqs", NO_VALUE},
+    {"print-trimmed-tree", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -127,12 +130,13 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --print-col-freqs\n");
+  strcat(usage, "     --print-trimmed-tree\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
 
 
   // Parse the command line.
-  if (simple_setopt(argc, argv, 18, motiph_options) != NO_ERROR) {
+  if (simple_setopt(argc, argv, n_options, motiph_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
 
@@ -220,6 +224,8 @@ int main(int argc, char *argv[]) {
         pseudocount = atof(option_value);
     } else if (strcmp(option_name, "print-col-freqs") == 0){
         print_col_freqs = TRUE;
+    } else if (strcmp(option_name, "print-trimmed-tree") == 0){
+        print_trimmed_tree = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0){
         verbosity = atoi(option_value);
     }
@@ -379,6 +385,15 @@ int main(int argc, char *argv[]) {
 	);
       }
       ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
+
+      // Print the tree and then exit?  (Needed for testing Monkey.)
+      if (print_trimmed_tree) {
+	trimmed_tree = trim_tree_to_alignment(tree, alignment);
+        fprintf(stdout, "%s ", filename);
+        write_tree(trimmed_tree, stdout);
+        free_tree(TRUE, trimmed_tree);
+        continue;			// get next alignment
+      }
 
       // Get the names of the species in the alignment.
       alignment_species = get_species_names(alignment);
