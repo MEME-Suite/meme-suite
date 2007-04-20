@@ -133,11 +133,15 @@ Pearson chi square test (<code>PCST</code>), Average log-likelihood ratio
 (<code>ALLR</code>), Fisher-Irwin exact test (<code>FIET</code>), Kullback-
 Leiber divergence (<code>KLD</code>), Eucleidian distance (<code>ED</code>) 
 and Sandelin-Wasserman function (<code>SW</code>). Detailed descriptions 
-of these functions can be found in the <a href="http://gs.washington.edu
+of these functions can be found in the <a href="http://noble.gs.washington.edu
 /~shobhitg/proj/meme/branches/code-merge/doc/tomtom-impl.html">implementation 
 specifications</a> for <code>tom-tom</code>. FIET is not feasible for large 
-tables, therefore it is not allowed for protein motifs.</ul>
+tables, therefore it is not allowed for protein motifs.
 
+<li>
+<code>-pseudocount &lt;float&gt;</code>
+Psuedocounts are applied if the distance metric is <code>chi|allr|kullback</code>.
+The default is 1.0.</ul>
 <p>
 <b>Bugs:</b> none known.</p>
 
