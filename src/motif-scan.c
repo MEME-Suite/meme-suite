@@ -64,12 +64,14 @@ int main(int argc, char *argv[]) {
   double pthresh = 1e-6;
   double pseudocount = 0.1;
   BOOLEAN_T wiggle_format = FALSE;
+  BOOLEAN_T report_log_odds = FALSE;
   program_name = "motif-scan";
 
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
 
+  const int num_options = 10;
   cmdoption const motif_scan_options[] = {
     {"pthresh", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
@@ -79,6 +81,7 @@ int main(int argc, char *argv[]) {
     {"sequence-name", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"wiggle", NO_VALUE},
+    {"log-odds", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -102,11 +105,12 @@ int main(int argc, char *argv[]) {
                 " in alignment)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --wiggle\n");
+  strcat(usage, "     --log-odds\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
 
   // Parse the command line.
-  if (simple_setopt(argc, argv, 8, motif_scan_options) != NO_ERROR) {
+  if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
 
@@ -142,6 +146,8 @@ int main(int argc, char *argv[]) {
       pseudocount = atof(option_value);
     } else if (strcmp(option_name, "wiggle") == 0) {
       wiggle_format = TRUE;
+    } else if (strcmp(option_name, "log-odds") == 0) {
+      report_log_odds = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
@@ -245,15 +251,18 @@ int main(int argc, char *argv[]) {
         seq_name, 
         pthresh,
         wiggle_format,
-	printlines
+        report_log_odds,
+        printlines
       );
     } // All motifs parsed
     
     // Remove overlapping palindromic motifs
     if (get_num_strings(printlines) > 1){
       remove_overlapping_palindromic_motifs(
-					    printlines,
-					    MAX_PALINDROMIC_OVERLAP_ALLOWED);
+        printlines,
+        MAX_PALINDROMIC_OVERLAP_ALLOWED,
+        report_log_odds
+      );
     }
 
     // Print the lines
@@ -261,34 +270,36 @@ int main(int argc, char *argv[]) {
       
       // Print this line in the requested format.
       if (wiggle_format) {
-	int seq_index_end = 0;
-	float pvalue;
-	char c_seq_name[100], 
-	  c_program_name[100], 
-	  c_feature_type[100];
-	int c_seq_index = 0;
-	
-	sscanf(get_nth_string(i_line, printlines),
-	       "%s\t%s\t%s\t%d\t%d\t%g",
-	       c_seq_name,
-	       c_program_name,
-	       c_feature_type,
-	       &c_seq_index,
-	       &seq_index_end,
-	       &pvalue
-	       );
-	
-	c_seq_index -= 1;
-	
-	printf(
-	       "%s\t%d\t%d\t%6.3g\n",
-	       c_seq_name,
-	       c_seq_index,
-	       c_seq_index + 1,
-	       -1 * (log(pvalue) / log(10.0))
-	       );
-      } else {
-	printf("%s", get_nth_string(i_line, printlines));
+        int seq_index_end = 0;
+        float pvalue;
+        char c_seq_name[100], 
+        c_program_name[100], 
+        c_feature_type[100];
+        int c_seq_index = 0;
+  
+        sscanf(
+          get_nth_string(i_line, printlines),
+          "%s\t%s\t%s\t%d\t%d\t%g",
+          c_seq_name,
+          c_program_name,
+          c_feature_type,
+          &c_seq_index,
+          &seq_index_end,
+          &pvalue
+        );
+  
+        c_seq_index -= 1;
+  
+        printf(
+          "%s\t%d\t%d\t%6.3g\n",
+          c_seq_name,
+          c_seq_index,
+          c_seq_index + 1,
+          -1 * (log(pvalue) / log(10.0))
+        );
+      } 
+      else {
+        printf("%s", get_nth_string(i_line, printlines));
       }
     }
     

@@ -54,6 +54,7 @@ int main(int argc, char *argv[]) {
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
   double pseudocounts = 0.1;
+  BOOLEAN_T report_log_odds = FALSE;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
   program_name = "shadow";
@@ -63,6 +64,7 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options. (FIXME: Repeated code)
+  const int num_options = 15;
   cmdoption const shadow_options[] = {
     {"list", NO_VALUE},
     {"model", REQUIRED_VALUE},
@@ -77,6 +79,7 @@ int main(int argc, char *argv[]) {
     {"bgfile", REQUIRED_VALUE},
     {"sequence-name", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
+    {"log-odds", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -106,12 +109,13 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --sequence-name <string> (default first sequence" \
                 " in alignment)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
+  strcat(usage, "     --log-odds\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)]\n");
   strcat(usage, "\n");
 
 
   // Parse the command line.
-  if (simple_setopt(argc, argv, 14, shadow_options) != NO_ERROR) {
+  if (simple_setopt(argc, argv, num_options, shadow_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
 
@@ -187,6 +191,8 @@ int main(int argc, char *argv[]) {
         seq_name = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){
         pseudocounts = atof(option_value);
+    } else if (strcmp(option_name, "log-odds") == 0){
+        report_log_odds = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0){
         verbosity = atoi(option_value);
     }
@@ -331,13 +337,16 @@ int main(int argc, char *argv[]) {
     remove_matrix_row(0, pssm);
 
     // Build tables to translate log-odds scores to p-values
-    scale_pssm(pssm, 100);
-    ARRAY_T* pv_lookup = get_pv_lookup(
-      pssm, 
-      100,
-      get_num_cols(pssm), 
-      alignment_col_probs 
-    );
+    ARRAY_T* pv_lookup = NULL;
+    if (report_log_odds == FALSE) {
+      scale_pssm(pssm, 100);
+      pv_lookup = get_pv_lookup(
+        pssm, 
+        100,
+        get_num_cols(pssm), 
+        alignment_col_probs 
+      );
+    }
 
     // Build a table for converting the index into the alignment 
     // to an index into ungapped reference sequence.
@@ -356,7 +365,8 @@ int main(int argc, char *argv[]) {
       coord_conv_table,
       gap_support, 
       gap_cost,
-      pthresh
+      pthresh,
+      report_log_odds
     );
 
     free_string_list(alignment_species);

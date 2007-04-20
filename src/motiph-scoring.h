@@ -49,7 +49,8 @@ double site_likelihood(
  ****************************************************************************/
 void remove_overlapping_palindromic_motifs(
   STRING_LIST_T* lines,
-  double allowed_overlap
+  double allowed_overlap,
+  BOOLEAN_T report_log_odds
 );
 
 /*************************************************************************
@@ -66,6 +67,7 @@ void score_sequence(
   char* seq_name,
   double pthresh,
   BOOLEAN_T wiggle_format,
+  BOOLEAN_T report_log_odds,
   STRING_LIST_T* printlines
 );
 
@@ -86,7 +88,8 @@ void score_sequence_in_alignment(
   int* coord_conv_table,
   GAP_SUPPORT_T gap_support,
   double gap_cost,
-  double pthresh
+  double pthresh,
+  BOOLEAN_T report_log_odds
 );
 /*************************************************************************
  *  Build a Position Specific Scoring Matrix (PSSM) for an alignment

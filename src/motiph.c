@@ -62,6 +62,7 @@ int main(int argc, char *argv[]) {
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
   BOOLEAN_T use_halpern_bruno = FALSE;
   BOOLEAN_T print_col_freqs = FALSE;
+  BOOLEAN_T report_log_odds = FALSE;
   BOOLEAN_T print_trimmed_tree = FALSE;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
 
@@ -74,7 +75,7 @@ int main(int argc, char *argv[]) {
   // Define command line options. (FIXME: Repeated code)
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 19;
+  int n_options = 20;
   cmdoption const motiph_options[] = {
     {"list", NO_VALUE},
     {"hb", NO_VALUE},
@@ -93,6 +94,7 @@ int main(int argc, char *argv[]) {
     {"sequence-name", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"print-col-freqs", NO_VALUE},
+    {"log-odds", NO_VALUE},
     {"print-trimmed-tree", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
@@ -130,6 +132,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --print-col-freqs\n");
+  strcat(usage, "     --log-odds\n");
   strcat(usage, "     --print-trimmed-tree\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
@@ -224,6 +227,8 @@ int main(int argc, char *argv[]) {
         pseudocount = atof(option_value);
     } else if (strcmp(option_name, "print-col-freqs") == 0){
         print_col_freqs = TRUE;
+    } else if (strcmp(option_name, "log-odds") == 0){
+        report_log_odds = TRUE;
     } else if (strcmp(option_name, "print-trimmed-tree") == 0){
         print_trimmed_tree = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0){
@@ -378,11 +383,11 @@ int main(int argc, char *argv[]) {
       char* filename = get_nth_string(file_index, filenames);
 
       if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
-	fprintf(
-	  stderr, 
-	  "Using alignment file number %d of %d total files.\n",
-	  file_index+1, num_filenames
-	);
+        fprintf(
+          stderr, 
+          "Using alignment file number %d of %d total files.\n",
+          file_index+1, num_filenames
+        );
       }
       ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
 
@@ -409,8 +414,8 @@ int main(int argc, char *argv[]) {
           combine_string_list(alignment_species, "-"));
         }
 
-	// Trim the tree to match the species in the alignment.
-	trimmed_tree = trim_tree_to_alignment(tree, alignment);
+        // Trim the tree to match the species in the alignment.
+        trimmed_tree = trim_tree_to_alignment(tree, alignment);
 
         // Build PSSM for motiph
         pssm = build_alignment_pssm(
@@ -433,34 +438,36 @@ int main(int argc, char *argv[]) {
           }
           // Get the simulated column frequencies from first row of PSSM.
           // They are based on the single-letter frequencies and the evo model.
-	  alignment_col_freqs = allocate_array(get_num_cols(pssm)); 
-	  copy_array(get_matrix_row(0, pssm), alignment_col_freqs);
+          alignment_col_freqs = allocate_array(get_num_cols(pssm)); 
+          copy_array(get_matrix_row(0, pssm), alignment_col_freqs);
           // Save the column frequencies for this species list for future use.
-	  store_object(
-	    (void*)alignment_col_freqs,
-	    alignment_species, 
-	    alignment_col_freqs_list
-	  );
+          store_object(
+            (void*)alignment_col_freqs,
+            alignment_species, 
+            alignment_col_freqs_list
+          );
           if (print_col_freqs && column_freqs_type == SIMULATED_COL_FREQS) {
-	    print_col_frequencies(alignment_col_freqs);
+            print_col_frequencies(alignment_col_freqs);
             exit(1);
           }
         } else if (print_col_freqs) {
-	  print_col_frequencies(alignment_col_freqs);
+          print_col_frequencies(alignment_col_freqs);
           exit(1);
         }
 
-	// Remove first row from the PSSM.  It was saved above if needed.
+        // Remove first row from the PSSM.  It was saved above if needed.
         remove_matrix_row(0, pssm);
 
-        // Build tables to translate log-odds scores to p-values
-        scale_pssm(pssm, 100);
-        pv_lookup = get_pv_lookup(
-          pssm, 
-          100,
-          get_num_cols(pssm), 
-          alignment_col_freqs
-        );
+        if (report_log_odds == FALSE) {
+          // Build tables to translate log-odds scores to p-values
+          scale_pssm(pssm, 100);
+          pv_lookup = get_pv_lookup(
+            pssm, 
+            100,
+            get_num_cols(pssm), 
+            alignment_col_freqs
+          );
+        }
 
         // Store them for later use.
         store_object(
@@ -468,11 +475,13 @@ int main(int argc, char *argv[]) {
           alignment_species,
           pssm_list
         );
-        store_object(
-          (void*)pv_lookup,
-          alignment_species,
-          pv_lookup_list
+        if (report_log_odds == FALSE) {
+          store_object(
+            (void*)pv_lookup,
+            alignment_species,
+            pv_lookup_list
         );
+        }
       }
 
       // We got the PSSM, so get the other stuff that goes with it.
@@ -482,12 +491,15 @@ int main(int argc, char *argv[]) {
           combine_string_list(alignment_species, "-"));
         }
 
-	alignment_col_freqs 
-	  = (ARRAY_T*) retrieve_object(alignment_species,
-	      alignment_col_freqs_list);
-        pv_lookup
+        alignment_col_freqs 
           = (ARRAY_T*) retrieve_object(alignment_species,
-              pv_lookup_list);
+	      alignment_col_freqs_list);
+        if (report_log_odds == FALSE) {
+          pv_lookup = (ARRAY_T*) retrieve_object(
+            alignment_species, 
+            pv_lookup_list
+          );
+        }
       }
 
       // Free list of species
@@ -510,7 +522,8 @@ int main(int argc, char *argv[]) {
         coord_conv_table,
         gap_support, 
         gap_cost,
-        pthresh
+        pthresh,
+        report_log_odds
       );
       free_alignment(alignment);
     } // score current alignment

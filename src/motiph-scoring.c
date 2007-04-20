@@ -317,7 +317,8 @@ static double pruning_algorithm(
  ****************************************************************************/
 void remove_overlapping_palindromic_motifs(
   STRING_LIST_T* lines,
-  double allowed_overlap) 
+  double allowed_overlap,
+  BOOLEAN_T report_log_odds) 
 {
   // Sort list of motifs by position in the sequence
   sort_string_list_by_score(lines, FALSE);
@@ -368,58 +369,61 @@ void remove_overlapping_palindromic_motifs(
      );  
     
     if ((strcmp(c_seq_name, p_seq_name) == 0) 
-	&& (strcmp(c_motif, p_motif) == 0) && 
-	(c_dir != p_dir)){
+      && (strcmp(c_motif, p_motif) == 0) && 
+      (c_dir != p_dir)) {
 
        // Get the overlap
       int overlap = 0;
       
       if ((p_seq_index >= c_seq_index) 
-	  && (p_seq_index <= c_seq_index_end)) {
+         && (p_seq_index <= c_seq_index_end)) {
  
-	overlap = (c_seq_index_end - p_seq_index + 1); 
+         overlap = (c_seq_index_end - p_seq_index + 1); 
   
-      } else if ((p_seq_index_end >= c_seq_index) 
-		 && (p_seq_index_end <= c_seq_index_end)) {
-	
-	overlap = p_seq_index_end - c_seq_index + 1; 
-	
-      } else if ((p_seq_index_end <= c_seq_index_end) 
-		 && (p_seq_index >= c_seq_index)) {
-	
-	overlap = p_seq_index_end - p_seq_index + 1; 
-	
+      } 
+      else if ((p_seq_index_end >= c_seq_index) 
+        && (p_seq_index_end <= c_seq_index_end)) {
+  
+        overlap = p_seq_index_end - c_seq_index + 1; 
+  
+      } 
+      else if ((p_seq_index_end <= c_seq_index_end) 
+        && (p_seq_index >= c_seq_index)) {
+  
+        overlap = p_seq_index_end - p_seq_index + 1; 
+  
       } else if ((c_seq_index_end <= p_seq_index_end) 
-		 && (c_seq_index >= p_seq_index)) {
-	
-	overlap = c_seq_index_end - c_seq_index + 1; 
-	
+        && (c_seq_index >= p_seq_index)) {
+  
+        overlap = c_seq_index_end - c_seq_index + 1; 
+  
       }
             
       // Compute percentage overlap.
       double c_overlap;
       c_overlap = (double) ((float) overlap) / 
-	((float) (c_seq_index_end 
-		  - c_seq_index + 1));
+        ((float) (c_seq_index_end - c_seq_index + 1));
       double p_overlap;
       p_overlap = (double) ((float) overlap) / 
-	((float) (p_seq_index_end 
-		  - p_seq_index + 1));
+        ((float) (p_seq_index_end - p_seq_index + 1));
       
       // Delete, if one of the motif overlap is above theshold
-      if ((c_overlap >= allowed_overlap) ||
-	  (p_overlap >= allowed_overlap)) {
-	
-	if (c_pvalue > p_pvalue) {
-	  // Delete current line
-	  remove_string(get_nth_string(i_line, lines), 
-			lines);
-	} else {
-	  // Delete previous line
-	  remove_string(get_nth_string(i_line-1, lines), 
-			lines);
-	}
-	
+      if ((c_overlap >= allowed_overlap) || (p_overlap >= allowed_overlap)) {
+
+        // We want the line with the larger log-odds or the smaller p-value
+        BOOLEAN_T use_previous_line = 
+          report_log_odds ? (c_pvalue < p_pvalue) : (c_pvalue > p_pvalue);
+  
+        if (use_previous_line) {
+          // Delete current line
+          remove_string(get_nth_string(i_line, lines), 
+            lines);
+        } else {
+          // Delete previous line
+          remove_string(get_nth_string(i_line-1, lines), 
+            lines);
+        }
+  
       }
     }
   }
@@ -498,6 +502,7 @@ void score_sequence(
   char* seq_name,
   double pthresh,
   BOOLEAN_T wiggle_format,
+  BOOLEAN_T report_log_odds,
   STRING_LIST_T* printlines
 )
 {
@@ -521,16 +526,17 @@ void score_sequence(
   MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs, pseudocounts);
   
 
-  // Build tables to translate log-odds scores to p-values
-  scale_pssm(pssm, 100);
-
-
-  ARRAY_T* pv_lookup = get_pv_lookup(
-    pssm, 
-    100,
-    get_num_cols(pssm), 
-    bg_freqs
-  );
+  ARRAY_T* pv_lookup = NULL;
+  if (report_log_odds == FALSE) {
+    // Build tables to translate log-odds scores to p-values
+    scale_pssm(pssm, 100);
+    pv_lookup = get_pv_lookup(
+      pssm, 
+      100,
+      get_num_cols(pssm), 
+      bg_freqs
+    );
+  }
 
   // Get a character for the strand.
   char strand = 0;
@@ -593,8 +599,16 @@ void score_sequence(
     }
 
     if (skip_window == FALSE) {
-      double pvalue = get_array_item((int) log_odds, pv_lookup);
-      if (pvalue <= pthresh) {
+      double score = 0.0;
+      if (report_log_odds == TRUE) {
+        // Report raw log odds
+        score = log_odds;
+      }
+      else {
+        // Report pvalue of log odds
+        score = get_array_item((int) log_odds, pv_lookup);
+      }
+      if (report_log_odds == TRUE || score <= pthresh) {
         char pline[1000];
         sprintf(pline,
           "%s\t%s\t%s\t%d\t%d\t%6.4g\t%c\t.\tmotif \"%s\";Sequence \"%s\"\n",
@@ -603,7 +617,7 @@ void score_sequence(
           feature_type,
           seq_index + 1,
           seq_index + motif->length,
-          pvalue,
+          score,
           strand,
           motif->id,
           window_seq
@@ -636,7 +650,8 @@ void score_sequence_in_alignment(
   int* coord_conv_table,
   GAP_SUPPORT_T gap_support,
   double gap_cost,
-  double pthresh
+  double pthresh,
+  BOOLEAN_T report_log_odds
 ) 
 {
   assert(alignment != NULL);
@@ -765,18 +780,25 @@ void score_sequence_in_alignment(
         );
       }
 
-      myassert(TRUE,
-         (int)log_odds < get_array_length(pv_lookup),
-         "Log-odds for %s:%d=%s out of range (%g >= %d).\n",
-         full_name,
-         i,
-         window_seq,
-         log_odds, 
-         get_array_length(pv_lookup));
-
-      // Retrieve the p-value corresponding to this log-odds.
-      double pvalue = get_array_item((int) log_odds, pv_lookup);
-      if (pvalue <= pthresh) {
+      double score = 0;
+      if (report_log_odds == TRUE) {
+        score = log_odds;
+      }
+      else {
+        myassert(
+          TRUE,
+           (int)log_odds < get_array_length(pv_lookup),
+           "Log-odds for %s:%d=%s out of range (%g >= %d).\n",
+           full_name,
+           i,
+           window_seq,
+           log_odds, 
+           get_array_length(pv_lookup)
+        );
+        // Retrieve the p-value corresponding to this log-odds.
+        score = get_array_item((int) log_odds, pv_lookup);
+      }
+      if (report_log_odds == TRUE || score <= pthresh) {
         char strand = 0;
         if (motif_id != NULL) {
           strand = *motif_id;
@@ -787,7 +809,7 @@ void score_sequence_in_alignment(
             feature_type, 
             coord_conv_table[i], 
             coord_conv_table[i + window_size - 1], 
-            pvalue, 
+            score, 
             strand,
             motif_id,
             window_seq
@@ -802,7 +824,7 @@ void score_sequence_in_alignment(
             feature_type, 
             coord_conv_table[i], 
             coord_conv_table[i + window_size - 1], 
-            pvalue, 
+            score, 
             strand,
             window_seq
           );
