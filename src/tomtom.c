@@ -32,7 +32,6 @@
 #define MAX_QUERYS 5000
 #define BINS 100
 #define ITERATIONS 1000
-#define PSEUDOCOUNT 1.0
 
 //Definitions for chi square
 #define ITMAX 100
@@ -40,7 +39,7 @@
 #define FPMIN 1.0e-30
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-
+float PSEUDOCOUNT = 1.0;
 #ifdef MAIN
 
 int main(int argc, char *argv[])
@@ -57,7 +56,7 @@ int main(int argc, char *argv[])
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 7;			// Must be updated if list below is
+  int option_count = 8;			// Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"ethresh", OPTIONAL_VALUE},
     {"query", REQUIRED_VALUE},
@@ -65,7 +64,8 @@ int main(int argc, char *argv[])
     {"dist", OPTIONAL_VALUE},
     {"mode", OPTIONAL_VALUE},
     {"internal", OPTIONAL_VALUE},
-    {"min-overlap", OPTIONAL_VALUE}
+    {"min-overlap", OPTIONAL_VALUE},
+    {"pseudocount", OPTIONAL_VALUE}
   };
   
   int option_index = 0;
@@ -81,6 +81,7 @@ int main(int argc, char *argv[])
   strcat(usage, "     -dist allr|chi|fisher|pearson|rms|kullback|sandelin\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: rms (Euclidean distance)\n");
   strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
   strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
+  strcat(usage, "     -pseudocount <float>\tOnly applied if -dist allr|chi|kullback;\n\t\t\t\tdefault: 1.0\n");
   strcat(usage, "\n");
 
    /**********************************************
@@ -123,7 +124,9 @@ int main(int argc, char *argv[])
       double temp_var;
       temp_var = atof(option_value);
       min_overlap = rint(temp_var);
-    } 
+    } else if (strcmp(option_name, "pseudocount") == 0) {
+      PSEUDOCOUNT = atof(option_value);
+    }
   }
   if ((query_filename == NULL)||(target_filename == NULL)) {
     fprintf(stderr, usage);
