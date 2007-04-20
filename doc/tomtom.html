@@ -133,16 +133,18 @@ Pearson chi square test (<code>PCST</code>), Average log-likelihood ratio
 (<code>ALLR</code>), Fisher-Irwin exact test (<code>FIET</code>), Kullback-
 Leiber divergence (<code>KLD</code>), Eucleidian distance (<code>ED</code>) 
 and Sandelin-Wasserman function (<code>SW</code>). Detailed descriptions 
-of these functions can be found in the <a href="http://noble.gs.washington.edu
-/~shobhitg/proj/meme/branches/code-merge/doc/tomtom-impl.html">implementation 
+of these functions can be found in the <a href="tomtom-impl.html">implementation 
 specifications</a> for <code>tom-tom</code>. FIET is not feasible for large 
 tables, therefore it is not allowed for protein motifs.
 
 <li>
-<code>-pseudocount &lt;float&gt;</code>
-Psuedocounts are applied if the distance metric is <code>chi|allr|kullback</code>.
-The default is 1.0. If the MEME input file already contain pseudocount then it is 
-advisable to set pseudocount to 0.</ul>
+<code>-pseudocount &lt;float&gt;</code> This option adds a pseudocount
+to each entry in the given counts matrix for the motif.  By default,
+if the distance metric is <code>chi|allr|kullback</code>, then the
+pseudocount value is 1.0.  Otherwise, the default value is 0. If the
+given motifs already contain pseudocounts, then use
+<code>-pseudocount 0</code>.</ul>
+
 <p>
 <b>Bugs:</b> none known.</p>
 
