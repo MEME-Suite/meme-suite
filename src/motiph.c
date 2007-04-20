@@ -51,6 +51,8 @@ int main(int argc, char *argv[]) {
   char* seq_name = NULL;      // Use this sequence name in the output.
   int selected_motif_index = 0;
   double pthresh = 1e-6;
+  const double default_pv_pthresh = 1e-6;
+  const double default_log_odds_pthresh = 2.0;
   double gap_cost = 0.0;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
@@ -229,6 +231,9 @@ int main(int argc, char *argv[]) {
         print_col_freqs = TRUE;
     } else if (strcmp(option_name, "log-odds") == 0){
         report_log_odds = TRUE;
+        if (pthresh == default_pv_pthresh) {
+          pthresh = default_log_odds_pthresh;
+        }
     } else if (strcmp(option_name, "print-trimmed-tree") == 0){
         print_trimmed_tree = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0){

@@ -608,7 +608,10 @@ void score_sequence(
         // Report pvalue of log odds
         score = get_array_item((int) log_odds, pv_lookup);
       }
-      if (report_log_odds == TRUE || score <= pthresh) {
+      // Reporting log-odds changes the sense of the significance filter.
+      BOOLEAN_T print_line = 
+        report_log_odds ?  score >= pthresh : score <= pthresh;
+      if (print_line) {
         char pline[1000];
         sprintf(pline,
           "%s\t%s\t%s\t%d\t%d\t%6.4g\t%c\t.\tmotif \"%s\";Sequence \"%s\"\n",
@@ -798,7 +801,10 @@ void score_sequence_in_alignment(
         // Retrieve the p-value corresponding to this log-odds.
         score = get_array_item((int) log_odds, pv_lookup);
       }
-      if (report_log_odds == TRUE || score <= pthresh) {
+      // Reporting log-odds changes the sense of the significance filter.
+      BOOLEAN_T print_line = 
+        report_log_odds ?  score >= pthresh : score <= pthresh;
+      if (print_line) {
         char strand = 0;
         if (motif_id != NULL) {
           strand = *motif_id;

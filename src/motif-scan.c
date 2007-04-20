@@ -62,6 +62,8 @@ int main(int argc, char *argv[]) {
   char* seq_name = NULL;      // Use this sequence name in the output.
   int selected_motif_index = 0;
   double pthresh = 1e-6;
+  const double default_pv_pthresh = 1e-6;
+  const double default_log_odds_pthresh = 2.0;
   double pseudocount = 0.1;
   BOOLEAN_T wiggle_format = FALSE;
   BOOLEAN_T report_log_odds = FALSE;
@@ -148,6 +150,10 @@ int main(int argc, char *argv[]) {
       wiggle_format = TRUE;
     } else if (strcmp(option_name, "log-odds") == 0) {
       report_log_odds = TRUE;
+      // Reporting log-odds changes the sense of the significance filter.
+      if (pthresh == default_pv_pthresh) {
+        pthresh = default_log_odds_pthresh;
+      }
     } else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
