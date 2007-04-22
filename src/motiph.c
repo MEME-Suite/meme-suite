@@ -345,6 +345,7 @@ int main(int argc, char *argv[]) {
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.
   **************************************************************/
+  int n_scored = 0;		// number of positions that were scored
   int motif_index;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
@@ -538,7 +539,7 @@ if (0) { int i,j;
       // to an index into ungapped reference sequence.
       int* coord_conv_table = make_alignment_to_seq_table(0, alignment);
 
-      score_sequence_in_alignment(
+      n_scored += score_sequence_in_alignment(
         0, 
         alignment, 
         motif_name, 
@@ -581,6 +582,9 @@ if (0) { int i,j;
   free_array(bg_freqs);
   free_tree(TRUE, tree);
   free_string_list(filenames);
+
+  //FIXME: (tlb) this is useful for checking p-value accuracy
+  fprintf(stderr, "Total number of positions scored: %d\n", n_scored);
 
   return(0);
 } // main

@@ -638,8 +638,9 @@ void score_sequence(
  * Calculate the log odds score and p-value for each motif-sized window 
  * at each site in the specified sequence of the alignment using 
  * the given evolutionary models.
+ * Returns number of sites scored (not skipped).
  *************************************************************************/
-void score_sequence_in_alignment(
+int score_sequence_in_alignment(
   int ref_seq_index,
   ALIGNMENT_T* alignment,
   char* feature_type,
@@ -659,6 +660,9 @@ void score_sequence_in_alignment(
   assert(alignment != NULL);
   assert(feature_type != NULL);
   assert(models != NULL);
+
+  // keep track of how many positions were scored
+  int n_scored = 0;
 
   // Prepare storage for the string representing 
   // the current alignment column.
@@ -835,6 +839,7 @@ void score_sequence_in_alignment(
           );
         }
       }
+      n_scored++;
     }
   }
 
@@ -845,4 +850,6 @@ void score_sequence_in_alignment(
   myfree(alignment_col);
   myfree(coord_conv_table);
   myfree(window_seq);
+
+  return(n_scored);
 }

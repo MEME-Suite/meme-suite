@@ -74,8 +74,9 @@ void score_sequence(
 /*************************************************************************
  * Calculate the log odds score for each motif-sized window at each 
  * site in the specified sequence of the alignment using the given model.
+ * Returns number of sites scored (not skipped).
  *************************************************************************/
-void score_sequence_in_alignment(
+int score_sequence_in_alignment(
   int seq_index,
   ALIGNMENT_T* alignment,
   char* feature_type,
