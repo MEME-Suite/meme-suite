@@ -702,6 +702,9 @@ void make_halpern_bruno_model(EVOMODEL_T* model, ARRAY_T* site_specific_freqs) {
   }
   model->rate_matrix = hb_matrix;
   model->use_halpern_bruno = TRUE;
+  // Now replace the equilibrium frequecies with the site-specific ones
+  // so that pruning algorithm will work.
+  copy_array(site_specific_freqs, model->equil_freqs);
   free_matrix(rate_matrix);
 }
 

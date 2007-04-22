@@ -525,7 +525,6 @@ void score_sequence(
   // Build PSSM for motif
   MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs, pseudocounts);
   
-
   ARRAY_T* pv_lookup = NULL;
   if (report_log_odds == FALSE) {
     // Build tables to translate log-odds scores to p-values
