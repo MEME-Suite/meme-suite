@@ -473,6 +473,30 @@ int main(int argc, char *argv[]) {
             alignment_col_freqs
           );
         }
+//FIXME
+if (0) { int i,j;
+  int w = get_num_rows(pssm);
+  printf("w = %d\n", w);
+  int num_freqs = get_array_length(alignment_col_freqs);
+  int alph_size = get_alph_size(ALPH_SIZE);
+  int num_leaves = NINT(log(num_freqs)/log(alph_size));
+  char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
+  for (i=0; i<w; i++) {
+    for (j=0; j<num_freqs; j++) {
+      unhash_alignment_col(
+        j,                              //col_index
+        alignment_col,
+        num_leaves
+      );
+      double f = get_array_item(j, alignment_col_freqs);
+      int s = (int) get_matrix_cell(i, j, pssm);
+      printf("i %d j %d score %d freq %g col %s\n", i, j, s, f, alignment_col);
+    }
+    printf("\n");
+  }
+  exit(0);
+}
+
 
         // Store them for later use.
         store_object(
