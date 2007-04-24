@@ -53,21 +53,27 @@ MATRIX_T* build_alignment_pssm(
   // The number of possible alignment columns is (alph_size^column_height)
   // The column height is given by the number of leaves in the tree.
   int alph_size = get_alph_size(ALPH_SIZE);
-  MODEL_TYPE_T model_type = get_model_type(models[0]);
+  // Use the first column, not the background column (0) because
+  // AVERAGE_MODEL has JC_MODEL in background column.
+  MODEL_TYPE_T model_type = get_model_type(models[1]);
   int num_leaves;
   if (model_type == SINGLE_MODEL) {
     num_leaves = 1;
   }
   else {
     num_leaves = leaf_count(tree);
-    if (model_type != AVERAGE_MODEL) {
-      // Create a table of the transition probability matrices
-      // for each model and each edge of the tree.
-      substmatrix_table = make_substmatrix_table(tree, num_models, models);
-      // Get the array of substitution matrices for the
-      // background model
-      bg_substmatrices = get_substmatrix_array_from_table(substmatrix_table, 0);
-    }
+    // Create a table of the transition probability matrices
+    // for each model and each edge of the tree.
+    // One model is needed for the background to compute column frequencies
+    // for the AVERAGE_MODEL.
+    substmatrix_table = make_substmatrix_table(
+      tree, 
+      (model_type == AVERAGE_MODEL) ? 1 : num_models, 
+      models
+    );
+    // Get the array of substitution matrices for the
+    // background model
+    bg_substmatrices = get_substmatrix_array_from_table(substmatrix_table, 0);
   }
 
   int num_alignment_cols = (int) pow((double) alph_size, (double) num_leaves);
@@ -87,18 +93,36 @@ MATRIX_T* build_alignment_pssm(
       alignment_col, 
       num_leaves
     );
+
     // Calculate the likelihood for this column using the background model.
     double bg_likelihood = site_likelihood(
       alignment_col, 
       seq_names, 
       tree,
-      model_type,
+      (model_type == AVERAGE_MODEL) ? JC_MODEL : model_type,
       get_model_equil_freqs(bg_model),
       bg_substmatrices,
       gap_support
     );
+
+    // save background likelihood of this column for use as column frequency
     int row_index = 0;
     set_matrix_cell(row_index, col_index, bg_likelihood, pssm);
+
+    // recompute likelihood if using AVERAGE_MODEL for use in the
+    // denominator of the log-odds
+    if (model_type == AVERAGE_MODEL) {
+      bg_likelihood = site_likelihood(
+	alignment_col, 
+	seq_names, 
+	tree,
+	model_type,
+	get_model_equil_freqs(bg_model),
+	bg_substmatrices,
+	gap_support
+      );
+    }
+
     total_bg_likelihood += bg_likelihood;
 
     for (row_index = 1; row_index < num_models; row_index++) {
@@ -119,7 +143,7 @@ MATRIX_T* build_alignment_pssm(
         fg_substmatrices,
         gap_support
       );
-     total_fg_likelihood += fg_likelihood;
+      total_fg_likelihood += fg_likelihood;
 
       double log_odds = my_log2(fg_likelihood / bg_likelihood);
       set_matrix_cell(row_index, col_index, log_odds, pssm);
