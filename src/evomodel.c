@@ -105,10 +105,10 @@ struct evomodel {
 /****************************************************************************
    Print a evolutionary model.
   ****************************************************************************/
-static void print_evomodel(EVOMODEL_T* model)
+void print_evomodel(EVOMODEL_T* model)
 {
-  print_array(model->equil_freqs, 8, 4, TRUE, stderr);
-  print_matrix(model->rate_matrix, 8, 4, TRUE, stderr);
+  print_array(model->equil_freqs, 8, 4, TRUE, stdout);
+  print_matrix(model->rate_matrix, 8, 4, TRUE, stdout);
 }
 
 /*******************************************************************
@@ -133,8 +133,9 @@ EVOMODEL_T** make_motif_models(
 
   // Make the background model and save it as models[0].
   // We never use HB for the background model.
+  // AVG_MODEL uses JC_MODEL to compute column frequencies (for p-values).
   EVOMODEL_T* model = make_model(
-    model_type,
+    (model_type == AVERAGE_MODEL) ? JC_MODEL : model_type,
     bg_rate,
     transition_transversion,
     purine_pyrimidine,

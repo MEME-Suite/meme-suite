@@ -187,4 +187,8 @@ double get_model_equilibrium_freq(
   const char base, 
   const EVOMODEL_T* model
 );
+/****************************************************************************
+   Print a evolutionary model.
+  ****************************************************************************/
+void print_evomodel(EVOMODEL_T* model);
 #endif
