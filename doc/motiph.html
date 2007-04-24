@@ -110,7 +110,7 @@ HREF="meme-format.html">MEME format</A>.</li>
 The output is in 
 <A HREF='http://www.sanger.ac.uk/Software/formats/GFF/'>GFF</A> format
 with the forward and reverse scores listed as separate features.
-The scores are the p-values for the observed alignment columns in the motif sized windows.
+The scores are the <i>p</i>-values for the observed alignment columns in the motif sized windows.
 </BLOCKQUOTE>
 
 <P><B>Options:</B>
@@ -200,7 +200,10 @@ The way to compute the frequencies of all possible columns.
   total counts for that (sub)set of species.
 </ul>
 </li> 
-The default is <code>simulated</code>.
+The default is <code>simulated</code>.  These frequencies are used for
+computing <i>p</i>-values for scores.  If <code>simulated</code> is used, 
+the accuracy of the <i>p</i>-values depends strongly on the accuracy of the 
+evolutionary model.
 <li>
 <code>--motif &lt;int&gt;</code>
 Use only the specified motif from the motif file.
@@ -212,8 +215,8 @@ The default behavior is to scan using each motif from the file in turn.
 <code>&lt;feature&gt;</code></A>
 field of the output.  The default value is "motif".</li>
 <li>
-<code>--pthresh &lt;float&gt;</code> The P-value threshold for displaying features.
-If the p-value of a feature is greater then this value, the feature will not be printed.
+<code>--pthresh &lt;float&gt;</code> The <i>P</i>-value threshold for displaying features.
+If the <i>p</i>-value of a feature is greater then this value, the feature will not be printed.
 The default value is 1e-6.
 <li>
 <code>--sequence-name &lt;string&gt;</code> The sequence ID to appear in the 
