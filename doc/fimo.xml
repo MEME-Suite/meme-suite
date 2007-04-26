@@ -15,6 +15,8 @@
 </style>
 </head>
 <body>
+<h1><img height="81" width="444" src="meta-meme.gif"/></h1>
+<center><h1>fimo</h1></center>
 <b>Usage:</b> 
 <blockquote>
 <code>fimo [options] &lt;motifs&gt; &lt;database&gt;</code>
@@ -23,32 +25,69 @@
 <b>Description:</b>
 </p>
 <blockquote>
-<code>fimo</code> searches a sequence database for occurrences of
-a known collection of motifs.  The program can search DNA or protein
-databases, and can search for individual motifs, or for ordered series
-or unordered clusters of motifs.
-<code>fimo </code>independently with each motif.  The program
-reports all motif occurrences below a specified p-value threshold.
+<code>fimo</code> (<b>f</b>ind <b>i</b>ndividual <b>m</b>otif <b>o</b>ccurences)
+searches a DNA sequence database for occurrences of known motifs.
+The program reports all putative motif occurrences below a 
+specified p-value threshold.
+The algorithm is as follows:
+<pre>
+S = a DNA sequence
+M = a motif frequency matrix
+B = the background frequencies of the four bases in S
+
+// Build matrix of all possible scores
+for i in nucleotide bases {
+  for j in positions of M {
+    foreground = M[j][i]
+    background = B[j]
+    score_matrix[i][j] = log_2(foreground / background)
+  }    
+}
+// Calculate p-values of all possible scores for motif sized windows
+// windows in the alignment.
+pvalues = get_pv_lookup(score_matrix, B)
+
+// Calculate score for each motif sized window in the alignment.
+for i in columns of A {
+  score = 0
+  for j in positions of M {
+    index = calculate the index of S[i + j] in the nucleotide alphabet
+    score = score + score_matrix[index][j]
+  }    
+  print pvalues[score]
+}
+</pre>
 </blockquote>
-<br/>
+<p><b>Input:</b></p> 
+<ul> 
+<li>
+<code>&lt;motifs&gt;</code> is a list of motifs, in <A
+HREF="meme-format.html">MEME format</A>.
+</li>
+<li>
+<code>&lt;database&gt;</code> is a collection of sequences in
+<A HREF="fasta-format.html">FASTA</A> format. 
+</li>
+</ul>
+<p><b>Output:</b></p>
+<blockquote>
+<p>
+An XML file using the 
+<a
+href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/20/11/1815">CisML</a>
+schema.
+</p>
+</blockquote>
 <b>Options:</b> 
 <blockquote>
 <ul>
-<li><code>--bg-file</code>
-- <command-option name="bg-file"/>
-</li>
-<li><code>--max-seqs</code>
-- <command-option name="max-seqs"/>
-</li>
-<li><code>--motif</code>
-- <command-option name="motif"/>
-</li>
-<li><code>--progress</code>
-- <command-option name="progress"/>
-</li>
-<li><code>--verbosity</code>
-- <command-option name="verbosity"/>
-</li>
+<li><command-option name="bg-file"/></li>
+<li><command-option name="max-seqs"/></li>
+<li><command-option name="motif"/></li>
+<li><command-option name="motif-pseudo"/></li>
+<li><command-option name="output-pthresh"/></li>
+<li><command-option name="progress"/></li>
+<li><command-option name="verbosity"/></li>
 </ul>
 </blockquote>
 </body>
