@@ -33,8 +33,35 @@ original competing application.
 
 \subsection*{Specific aim 1: Improved software engineering}
 
+While maintaining a single repository for the MEME and Meta-MEME source
+we've extended our build tools to automate the generation
+of separate or shared distributions of the MEME and Meta-MEME programs.
+
+We've created a suite of unit and regression tests taking advantage 
+of the 'check' (http://check.sourceforge.net/unit) unit testing library.
+
+We've created a Document Type Defintion (DTD) for the output of MEME,
+and MEME can generate XML output conforming to that defintion.
+Code from the popular libxml2 (http://xmlsoft.org)
+library has been integrated into the MEME source. 
+This allows the components of the MEME suite to parse, validate, and 
+manipulate MEME XML (or any other XML) without depending 
+on the libxml2 library having been installed on the user's computer.
+We've also written an XSL stylesheet that allows the popular
+browsers to convert the MEME XML into HTML for presentation.
+
 \subsection*{Specific aim 2: Ongoing user support and database
-  maintenance}
+  maintenance
+
+We released an updated version of the source for the Meta-MEME tools.
+Meta-MEME 3.3 is available from the Meta-MEME webserver.
+This version includes several bug fixes and includes the source 
+for {\tt tom-tom}.
+
+We continue to provide on-going support to users of the MEME web server by
+responding to their email and user-forum queries.  These queries often
+concern how to use the web server, but sometimes report bugs that we
+repair.
 
 \subsection*{Specific aim 3: Algorithm development}
 
