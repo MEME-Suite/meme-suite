@@ -8,13 +8,15 @@
 <xsl:template match="command-option[@name='allow-weak-motifs']">
 <code>--allow-weak-motifs</code>
 - In p-value score mode, weak motifs
-are defined as ones where the best possible hit has a p-value less
-than the p-value threshold. Such motifs cannot contribute to a match
-in p-value score mode. By default, <code>metameme</code> rejects any
-search containing weak motifs, unless the -allow-weak-motifs switch is
-given. In that case, the search will proceed, but the weak motifs will
-never appear in any matches. <b>Note</b>:This switch only applies to
-p-value score mode.
+are defined as ones where the best possible hit has a p-value greater
+than the p-value threshold.
+Such motifs cannot contribute to a match
+in p-value score mode. By default, <code>beadstring</code> and
+<code>miao</code> reject any search results containing weak motifs, 
+unless the -allow-weak-motifs switch is given. 
+In that case, the search will proceed,
+but the weak motifs will never appear in any matches.
+<b>Note</b>:This switch only applies to p-value score mode.
 </xsl:template>
 <xsl:template match="command-option[@name='bg-file']">
 <code>--bg-file <i>&lt;bfile&gt;</i></code>
@@ -25,7 +27,7 @@ the frequencies will be taken from the motif file.
 </xsl:template>
 <xsl:template match="command-option[@name='comp']">
 <code>--comp</code>
-- Adjust p-values and E-values for sequence composition
+- Adjust p-values and E-values for sequence composition.
 </xsl:template>
 <xsl:template match="command-option[@name='eg-cost']">
 <code>--eg-cost <i>&lt;cost&gt;</i></code>
@@ -45,13 +47,12 @@ This may not be used in conjunction with <code>--min-score</code>.
 </xsl:template>
 <xsl:template match="command-option[@name='fim']">
 <code>--fim</code>
-- Gaps between motifs are not penalized. 
+- Gaps between motifs are not penalized.
 Spacer states between motifs are represented as free-insertion modules (FIM).
-A FIM is an insert state with
-1.0 probability of self-transition and 1.0 probability of exit
-transition. Thus, traversing such a state has zero transition cost.
-Specifying this option causes all spacers to be represented using
-FIMs.
+A FIM is an insert state with 1.0 probability of self-transition 
+and 1.0 probability of exit transition. 
+Thus, traversing such a state has zero transition cost.
+Specifying this option causes all spacers to be represented using FIMs.
 </xsl:template>
 <xsl:template match="command-option[@name='gap-extend']">
 <code>--gap-extend <i>&lt;cost&gt;</i></code>
@@ -68,9 +69,10 @@ probabilities of gap states).
 <code>--gap-open <i>&lt;cost&gt;</i></code>
 - This switch causes
 <b>all</b> transitions into a spacer state to be assigned a log-odds
-score equal to <code><i>&lt;cost&gt;</i></code>. Together with the
-<code>--gap-extend</code> switch, this allows you to specify an affine
-gap penalty function, overriding the gap penalty implicit in the model
+score equal to <code><i>&lt;cost&gt;</i></code>.
+Together with the <code>--gap-extend</code> switch,
+this allows you to specify an affine gap penalty function,
+overriding the gap penalty implicit in the model
 (transition probabilities into and out of gap states).
 </xsl:template>
 <xsl:template match="command-option[@name='global']">
@@ -81,35 +83,36 @@ and the model (the default is to use the maximal local score).
 <xsl:template match="command-option[@name='keep-unused']">
 <code>--keep-unused</code>
 - By default all inter-motif transitions that are
-not observed in the data are removed from the transition probability matrix. This option allows those transitions to
-be retained. This option is only relevant if the model has a
+not observed in the data are removed from the transition probability matrix.
+This option allows those transitions to be retained.
+This option is only relevant if the model has a
 completely connected topology.
 </xsl:template>
 <xsl:template match="command-option[@name='max-gap']">
 <code>--max-gap <i>&lt;max-gap&gt;</i></code>
 - The value of <code><i>&lt;max-gap&gt;</i></code> specifies
-the longest distance allowed between two hits in a match.  Hits
-separated by more than <code><i>&lt;max-gap&gt;</i></code> 
+the longest distance allowed between two hits in a match.
+Hits separated by more than <code><i>&lt;max-gap&gt;</i></code> 
 will be placed in different matches. 
 <b>Note</b>:
 Large values of <code><i>&lt;max-gap&gt;</i></code> combined with
 large values of <i>pthresh</i> may prevent <code>MCAST</code> from
-computing <i>E</i>-values due to the problem described above in the
-second note for the -p switch.
+computing <i>E</i>-values.
 </xsl:template>
 <xsl:template match="command-option[@name='max-seqs']">
 <code>--max-seqs <code><i>&lt;max&gt;</i></code></code>
 - Print results for no more than <code><i>&lt;max&gt;</i></code>
 sequences (default: all).
 </xsl:template>
-<xsl:template match="command-option[@name='minscore']">
-<code>--minscore <i>&lt;minscore&gt;</i></code>
+<xsl:template match="command-option[@name='min-score']">
+<code>--min-score <i>&lt;minscore&gt;</i></code>
 - This switch allows you to
 specify the threshold for the repeated match algorithm used by
-<code>mhmmscan</code>. Matches must have a score of at least
-<code><i>&lt;minscore&gt;</i></code> to be detected. Matches containing internal
-regions with scores less than minus 'threshold' will be split and
-reported as two separate matches.
+<code>miao</code>.
+Matches must have a score of at least
+<code><i>&lt;minscore&gt;</i></code> to be detected.
+Matches containing internal regions with scores less than minus 
+'threshold' will be split and reported as two separate matches.
 </xsl:template>
 <xsl:template match="command-option[@name='motif']">
 <code>--motif <i>&lt;id&gt;</i></code>
@@ -118,30 +121,32 @@ This option may be repeated.
 </xsl:template>
 <xsl:template match="command-option[@name='motif-pseudo']">
 <code>--motif-pseudo <i>&lt;float&gt;</i></code>
-- A pseudocount to be added to
-each count in the motif matrix, weighted by the background frequencies
-for the nucleotides (Dirichlet prior), before converting the motif to
-probabilities.  The default value is 0.1.
+- A pseudocount to be added to each count in the motif matrix,
+weighted by the background frequencies for the nucleotides (Dirichlet prior),
+before converting the motif to probabilities.
+The default value is 0.1.
 </xsl:template>
 <xsl:template match="command-option[@name='motif-scoring']">
 <code>--motif-scoring</code>
-This option prevents alignments from containing a
-partial motif.  This option is automatically invoked when you specify
---p-thresh. You can also set it when you do not want a p-value score
+This option prevents alignments from containing a partial motif.
+This option is automatically invoked when you specify
+<code>--p-thresh</code>.
+You can also set it when you do not want a p-value score
 but want to prevent partial matches to motifs.
 </xsl:template>
 <xsl:template match="command-option[@name='norc']">
 <code>--norc</code>
-Do not score reverse complement DNA strand
+Do not score the reverse complement DNA strand
 </xsl:template>
 <xsl:template match="command-option[@name='nspacer']">
 <code>--nspacer <i>&lt;value&gt;</i></code>
 - By default, beadonstring and anoops
-model each spacer using a single insert state. The distribution of
-spacer lengths produced by a single insert state is exponential in
-form. A more reasonable distribution would be a bell-shaped curve
-such as a Gaussian. Modeling the length distribution explicitly is
-computationally expensive; however, a Gaussian distribution can be
+model each spacer using a single insert state.
+The distribution of spacer lengths produced by a single insert
+state is exponential in form.
+A more reasonable distribution would be a bell-shaped curve such as a Gaussian.
+Modeling the length distribution explicitly is computationally expensive;
+however, a Gaussian distribution can be
 approximated using multiple insert states to represent a single
 spacer region. The <code>--nspacer</code> option specifies the number of
 insert states used to represent each spacer.
@@ -153,16 +158,17 @@ model, and has the format "l=n=l=n=...=l=n=l", where "l" is the
 length of a region between motifs, and "n" is a motif index. Thus,
 for example, the string "34=3=17=2=5" specifies a two-motif linear
 model, with motifs 3 and 2 separated by 17 letters and flanked by
-34 letters and 5 letters on the left and right. If the MEME file
+34 letters and 5 letters on the left and right. If the motif file
 contains motif occurrences on both strands, then the motif IDs in
 the order string should be preceded by "+" or "-" indicating the
 strandedness of the motif.
 </xsl:template>
 <xsl:template match="command-option[@name='output-pthresh']">
 <code>--output-pthresh <i>&lt;float&gt;</i></code>
-- The p-value threshold for
-displaying features.  If the p-value of a feature is greater than this
-value, the feature will not be printed.  The default value is 1e-6.
+- The p-value threshold for displaying search results.
+If the p-value of a result is greater than this value,
+the feature will not be printed.
+The default value is 1e-6.
 </xsl:template>
 <xsl:template match="command-option[@name='p-thresh']">
 <code>--p-thresh <i>&lt;float&gt;</i></code>
@@ -172,11 +178,13 @@ score mode is called "log-odds score mode".) In p-value score mode,
 motif match scores are converted to their p-values. They are then
 converted to bit scores as follows:
 <div style="margin-left: 2em">S = -log<sub>2</sub>(p/T)</div>
-where S is the bit score of the hit, p is the p-value of the
-log-odds score, and T is the p-value threshold. In this way, only
-hits more significant than the p-value threshold get positive
-scores. The p-value threshold, T, must be in the range
-0&lt;T&lt;=1. This mode of scoring automatically activates the
+where S is the bit score of the hit,
+p is the p-value of the log-odds score,
+and T is the p-value threshold.
+In this way,
+only hits more significant than the p-value threshold get positive scores.
+The p-value threshold, T, must be in the range 0&lt;T&lt;=1.
+This mode of scoring automatically activates the
 <code>--motif-scoring></code> option.
 </xsl:template>
 <xsl:template match="command-option[@name='pam']">
@@ -202,13 +210,14 @@ probability matrix for DNA is given below:
 </xsl:template>
 <xsl:template match="command-option[@name='paths']">
 <code>--paths single|all</code>
-- This option determines how raw
-scores are computed. With the <code>single</code> option, compute the
-Viterbi score, which is the log-odds score associated with the single
+- This option determines how <code>beadstring</code> computes raw scores.
+With the <code>single</code> option,
+<code>beadstring</code> computes the Viterbi score,
+which is the log-odds score associated with the single
 most likely match between the sequence and the model. The
-<code>all</code> option yields the total log-odds score, which is the
-sum of the log-odds of all sequence-to-model matches. The default is
-Viterbi scoring.
+<code>all</code> option yields the total log-odds score,
+which is the sum of the log-odds of all sequence-to-model matches.
+The default is Viterbi scoring.
 </xsl:template>
 <xsl:template match="command-option[@name='progress']">
 <code>--progress <i>&lt;value&gt;</i></code>
@@ -220,9 +229,10 @@ message after every <code><i>&lt;value&gt;</i></code> seconds.
 - The <code>--score-file</code> switch
 causes a score file (in BLAST format) to be read and used instead of
 the built-in PAM (for proteins) or transition/transversion (for DNA)ZZ
-score file. Several score files are provided (including BLOSUM62) in
-directory mhmm/data. Other, user-provided score files may be specified
-as well, as long as they are in the proper format.
+score file. Several score files are provided (including BLOSUM62) in the
+directory <code>doc</code>.
+Other, user-provided, score files may be specified as well,
+as long as they are in the proper format.
 </xsl:template>
 <xsl:template match="command-option[@name='sep']">
 <code>--sep</code>
@@ -256,10 +266,11 @@ probabilities.
 The <code>complete</code> topology includes
 transitions from the end of each motif to the beginning of every
 other motif in the model (with a spacer model along each
-transition). This allows for motifs that are repeated, deleted or shuffled.
+transition). 
+This allows for motifs that are repeated, deleted or shuffled.
 In the <code>star</code> topology the transitions from each motif lead to
 the intra-motif state. 
-The default for anoops mode is the <code>complete</code> topology.
+The default for <code>miao</code> is the <code>complete</code> topology.
 </xsl:template>
 <xsl:template match="command-option[@name='verbosity']">
 <code>--verbosity 1|2|3|4</code>
@@ -269,9 +280,10 @@ The default level is 2.
 <xsl:template match="command-option[@name='zselo']">
 <code>--zselo</code>
 Set the verbosity of status reports to standard error.
-Spacer emission log-odds scores to be set to zero. This prevents
-regions of unusual base/residue composition matching spacers well when
-the spacer emission frequencies are different than the background
-frequencies. It is particularly useful with DNA models.
+Spacer emission log-odds scores to be set to zero.
+This prevents regions of unusual base/residue composition 
+matching spacers well when
+the spacer emission frequencies are different than the background frequencies.
+It is particularly useful with DNA models.
 </xsl:template>
 </xsl:stylesheet>

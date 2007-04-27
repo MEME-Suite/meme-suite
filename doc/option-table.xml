@@ -161,7 +161,7 @@ to one or more of the Meta-MEME programs.
 <li><a name="keep-unused"><command-option name="keep-unused"/></a></li>
 <li><a name="maxgap"><command-option name="max-gap"/></a></li>
 <li><a name="max-seqs"><command-option name="max-seqs"/></a></li>
-<li><a name="minscore"><command-option name="minscore"/></a></li>
+<li><a name="min-score"><command-option name="min-score"/></a></li>
 <li><a name="motif-pseudo"><command-option name="motif-pseudo"/></a></li>
 <li><a name="motif-scoring"><command-option name="motif-scoring"/></a></li>
 <li><a name="norc"><command-option name="norc"/></a></li>
