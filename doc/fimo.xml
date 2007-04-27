@@ -25,40 +25,17 @@
 <b>Description:</b>
 </p>
 <blockquote>
-<code>fimo</code>
-(<b>f</b>ind <b>i</b>ndividual <b>m</b>otif <b>o</b>ccurences)
-searches a sequence database for occurrences of known motifs.
-This program treats each motif independenttly and reports all 
-putative motif occurrences below a specified p-value threshold.
-The algorithm is as follows:
-<pre>
-S = a DNA or protein sequence
-M = a motif frequency matrix
-B = the background frequencies of the four bases in S
-
-// Build matrix of all possible scores
-for i in nucleotide bases {
-  for j in positions of M {
-    foreground = M[j][i]
-    background = B[j]
-    score_matrix[i][j] = log_2(foreground / background)
-  }    
-}
-// Calculate p-values of all possible scores for motif sized windows
-// windows in the alignment.
-pvalues = get_pv_lookup(score_matrix, B)
-
-// Calculate score for each motif sized window in the alignment.
-for i in columns of A {
-  score = 0
-  for j in positions of M {
-    index = calculate the index of S[i + j] in the nucleotide alphabet
-    score = score + score_matrix[index][j]
-  }    
-  print pvalues[score]
-}
-</pre>
+The name <code>fimo</code> stands for "Find Individual Motif
+Occurences."  The program searches a sequence database for occurrences
+of known motifs, treating each motif independently.  The program uses
+a dynamic programming algorithm to convert log-odds scores into
+p-values, assuming a zero-order background model.  The program reports
+all motif occurrences that receive p-values smaller than a specified
+threshold.  If a given motif has the <code>strand</code> feature set
+to <code>+/-</code> (rather than <code>+</code>), then
+<code>fimo</code> will search both strands for occurrences.
 </blockquote>
+
 <p><b>Input:</b></p> 
 <ul> 
 <li>
@@ -79,7 +56,6 @@ schema.
 </p>
 </blockquote>
 <b>Options:</b> 
-<blockquote>
 <ul>
 <li><command-option name="bg-file"/></li>
 <li><command-option name="max-seqs"/></li>
@@ -89,6 +65,5 @@ schema.
 <li><command-option name="progress"/></li>
 <li><command-option name="verbosity"/></li>
 </ul>
-</blockquote>
 </body>
 </html>

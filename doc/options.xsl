@@ -102,7 +102,8 @@ computing <i>E</i>-values.
 <xsl:template match="command-option[@name='max-seqs']">
 <code>--max-seqs <code><i>&lt;max&gt;</i></code></code>
 - Print results for no more than <code><i>&lt;max&gt;</i></code>
-sequences (default: all).
+sequences.  By default, all matches are reported, up to the specified
+p-value threshold (see <code>--output-pthresh</code>).
 </xsl:template>
 <xsl:template match="command-option[@name='min-score']">
 <code>--min-score <i>&lt;minscore&gt;</i></code>
@@ -122,8 +123,7 @@ This option may be repeated.
 <xsl:template match="command-option[@name='motif-pseudo']">
 <code>--motif-pseudo <i>&lt;float&gt;</i></code>
 - A pseudocount to be added to each count in the motif matrix,
-weighted by the background frequencies for the nucleotides (Dirichlet prior),
-before converting the motif to probabilities.
+after first multiplying by the corresponding background frequency.
 The default value is 0.1.
 </xsl:template>
 <xsl:template match="command-option[@name='motif-scoring']">
@@ -166,9 +166,9 @@ strandedness of the motif.
 <xsl:template match="command-option[@name='output-pthresh']">
 <code>--output-pthresh <i>&lt;float&gt;</i></code>
 - The p-value threshold for displaying search results.
-If the p-value of a result is greater than this value,
-the feature will not be printed.
-The default value is 1e-6.
+If the p-value of a match is greater than this value,
+then the match will not be printed.
+The default threshold is 1e-6.
 </xsl:template>
 <xsl:template match="command-option[@name='p-thresh']">
 <code>--p-thresh <i>&lt;float&gt;</i></code>
@@ -222,7 +222,7 @@ The default is Viterbi scoring.
 <xsl:template match="command-option[@name='progress']">
 <code>--progress <i>&lt;value&gt;</i></code>
 - Print to standard error a progress
-message after every <code><i>&lt;value&gt;</i></code> seconds.
+message approximately every <code><i>&lt;value&gt;</i></code> seconds.
 </xsl:template>
 <xsl:template match="command-option[@name='score-file']">
 <code>--score-file <i>&lt;score file&gt;</i></code>
@@ -274,7 +274,7 @@ The default for <code>miao</code> is the <code>complete</code> topology.
 </xsl:template>
 <xsl:template match="command-option[@name='verbosity']">
 <code>--verbosity 1|2|3|4</code>
-Set the verbosity of status reports to standard error.
+- Set the verbosity of status reports to standard error.
 The default level is 2.
 </xsl:template>
 <xsl:template match="command-option[@name='zselo']">
