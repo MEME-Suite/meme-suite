@@ -1,0 +1,89 @@
+<?xml-stylesheet type='text/xsl' href='options.xsl'?>
+<html>
+<head>
+<title>beadstring - a motif search tool</title>
+<style>
+  code {
+    font-size: 15px
+  }
+  td {
+    text-align: center
+  }
+  th {
+    text-align: center
+  }
+</style>
+</head>
+<body>
+<h1><img height="81" width="444" src="meta-meme.gif"/></h1>
+<center><h1>beadstring</h1></center>
+<b>Usage:</b> 
+<blockquote>
+<code>beadstring [options] &lt;motifs&gt; &lt;database&gt;</code>
+</blockquote>
+<p>
+<b>Description:</b>
+</p>
+<blockquote>
+<code>beadstring</code> 
+Searches a sequence database for clusters of known motifs.
+The motifs are represented using a hidden Markov model with a linear topology.
+This requires that the motifs appear in a specified order.
+A full description of the algorithm is found in:
+<blockquote>
+<a
+href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/13/4/397">Grundy,
+Bailey, Elkan and Baker. "Meta-MEME: Motif-based Hidden Markov Models
+of Protein Families".  <i>Computer Applications in the
+Biosciences.</i> 13(4):397-406, 1997.</a>
+</blockquote>
+</blockquote>
+<p><b>Input:</b></p> 
+<ul> 
+<li>
+<code>&lt;motifs&gt;</code> is a list of motifs, in <A
+HREF="meme-format.html">MEME format</A>.
+</li>
+<li>
+<code>&lt;database&gt;</code> is a collection of sequences in
+<A HREF="fasta-format.html">FASTA</A> format. 
+</li>
+</ul>
+<p><b>Output:</b></p>
+<blockquote>
+<p>
+An XML file using the 
+<a
+href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/20/11/1815">CisML</a>
+schema.
+</p>
+</blockquote>
+<b>Options:</b> 
+<blockquote>
+<ul>
+<li><command-option name="allow-weak-motifs"/></li>
+<li><command-option name="bg-file"/></li>
+<li><command-option name="e-thresh"/></li>
+<li><command-option name="fim"/></li>
+<li><command-option name="gap-extend"/></li>
+<li><command-option name="gap-open"/></li>
+<li><command-option name="global"/></li>
+<li><command-option name="max-seqs"/></li>
+<li><command-option name="motif"/></li>
+<li><command-option name="motif-scoring"/></li>
+<li><command-option name="nspacer"/></li>
+<li><command-option name="order"/></li>
+<li><command-option name="pam"/></li>
+<li><command-option name="paths"/></li>
+<li><command-option name="p-thresh"/></li>
+<li><command-option name="progress"/></li>
+<li><command-option name="score-file"/></li>
+<li><command-option name="spacer-pseudo"/></li>
+<li><command-option name="synth"/></li>
+<li><command-option name="trans-pseudo"/></li>
+<li><command-option name="verbosity"/></li>
+<li><command-option name="zselo"/></li>
+</ul>
+</blockquote>
+</body>
+</html>
