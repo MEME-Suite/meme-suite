@@ -54,7 +54,6 @@ also provide <code>new_&lt;object&gt;</code> and
 <code>free_&lt;object&gt;</code> functions.
 </p>
 
-
 <h3>Syntactic standards</h3>
 
 <ul>
@@ -64,6 +63,9 @@ Insert a space after every comma.
 
 <li>
 Use no more than eight parameters per function.
+
+<li>
+Use no more than 79 characters per line.
 
 <li>
 If a function call doesn't fit on one line, place each argument on a
@@ -115,10 +117,7 @@ in your .vimrc file.
 
 
 <li>
-Make each line at most 80 characters wide.
-
-<li>
-Configure your editor to use spaces rather then tabs for indentation.
+Configure your editor to use spaces rather than tabs for indentation.
 In emacs this is done by setting <code>indent-tabs-mode</code> to
 <code>nil</code>.  In vim this is set by including the line
 
@@ -347,7 +346,13 @@ will have at least one required argument.
 
 <li>
 Every program should send its primary output to standard output, and
-should produce informative status messages on standard error.
+should produce informative status messages on standard error.  In the
+case of multiple primary outputs, the program should have a required
+&lt;fileroot&gt; option, and should produce a predefined set of files
+with names like <code>&lt;fileroot&gt;.ext</code>.  In addition, the
+program should have an <code>--out-dir</code> option that allows the
+user to specify an output directory (with default being the current
+directory).
 
 <li>
 Command line option names should be verbose, and should be preceded
@@ -358,21 +363,55 @@ Multi-word command line options should have internal hyphens.
 
 <li>
 Where it makes sense, a hyphen on the command line in place of a file
-name should be interpreted to mean "read from standard input."  Where
-this is possible, it should be documented.
+name should be interpreted to mean "read from standard input" or
+"write to standard output." Where this is possible, it should be
+documented.
 
 <li>
 Every program should provide a <code>--verbose [0|1|2|3|4]</code>
 option that controls the verbosity of messages to standard error.
 
 <li>
-The usage message should list the default value for every option.
+The usage message should be printed when the program is called with no
+arguments or with incorrect arguments.  The message should be
+structured as follows:
+
+<ul>
 
 <li>
-If you find yourself making small changes in a file that doesn't meet these
-coding standards, write your changes in the existing style of the file.
-If you are making a substantial revision to the file, take the time
-to bring the entire file into conformance with these standards.
+A one-line usage statement.
+
+<li>
+A one-line summary of what the program does.
+
+<li>
+A summary of options.
+
+<li>
+Brief explanatory notes, as necessary.
+
+</ul>
+An example is as follows:
+
+<pre>
+Usage: cat [OPTION] [FILE]...
+Concatenate FILE(s), or standard input, to standard output.
+
+  --show-all           equivalent to -vET
+  --number-nonblank    number nonblank output lines
+                       equivalent to -vE
+  --show-ends          display $ at end of each line
+  --number             number all output lines
+  --squeeze-blank      never more than one single blank line
+                       equivalent to -vT
+  --show-tabs          display TAB characters as ^I
+                       (ignored)
+  --show-nonprinting   use ^ and M- notation, except for LFD and TAB
+  --help     display this help and exit
+  --version  output version information and exit
+
+With no FILE, or when FILE is -, read standard input.
+</pre>
 
 </ul>
 
@@ -380,6 +419,14 @@ to bring the entire file into conformance with these standards.
 
 Write code to the ANSI C standard. Default GNU extensions are allowed.
 Compile with <code>-Wall</code>.
+
+<p>
+If you find yourself making small changes in a file that doesn't meet these
+coding standards, write your changes in the existing style of the file.
+If you are making a substantial revision to the file, take the time
+to bring the entire file into conformance with these standards.
+
+
 </blockquote>
 </body>
 </html>
