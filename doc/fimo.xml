@@ -25,13 +25,14 @@
 <b>Description:</b>
 </p>
 <blockquote>
-<code>fimo</code> (<b>f</b>ind <b>i</b>ndividual <b>m</b>otif <b>o</b>ccurences)
-searches a DNA sequence database for occurrences of known motifs.
-The program reports all putative motif occurrences below a 
-specified p-value threshold.
+<code>fimo</code>
+(<b>f</b>ind <b>i</b>ndividual <b>m</b>otif <b>o</b>ccurences)
+searches a sequence database for occurrences of known motifs.
+This program treats each motif independenttly and reports all 
+putative motif occurrences below a specified p-value threshold.
 The algorithm is as follows:
 <pre>
-S = a DNA sequence
+S = a DNA or protein sequence
 M = a motif frequency matrix
 B = the background frequencies of the four bases in S
 

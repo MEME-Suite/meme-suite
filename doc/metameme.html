@@ -5,6 +5,17 @@
 "HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
 <title>Meta-MEME v3.3</title>
 <link href="metameme.css" rel="styleSheet" type="text/css">
+<style>
+  code {
+    font-size: 15px
+  }
+  td {
+    text-align: center
+  }
+  th {
+    text-align: center
+  }
+</style>
 </head>
 <body bgcolor="white">
 <blockquote>
@@ -30,68 +41,39 @@ Build a motif based HMM.
 </li>
 <li>
 <a href="fimo.xml">fimo</a>:
-<b>f</b>ind <b>i</b>ndividual <b>m</b>otif <b>o</b>ccurences.
-Search independently with each motif.
-The program reports all motif occurrences below a specified p-value threshold.
+Searches a sequence database for occurrences of known motifs.
+This program treats each motif independently and reports all 
+putative motif occurrences below a specified p-value threshold.
 </li>
 <li>
-<a href="mast.html">mast</a>:
-The model in this program assumes exactly one occurrence per sequence.
-Each sequence in the database is assigned a p-value, 
-which is based on the product of the p-values of the
-individual motif occurrences in that sequence.  
-The algorithm is described in
-<blockquote>
-<a
-href="http://bioinformatics.oxfordjournals.org/content/abstract/14/1/48">Bailey
-and Gribskov. "Combining evidence using p-values: application to
-sequence homology searches." <i>Bioinformatics</i>. Vol. 14, pp. 48-54,
-1998.</a>
-</blockquote>
+<a href="mast.xml">mast</a>:
+Searches a sequence database for occurences of known motifs.
+This program assumes exactly one occurrence of a motif per sequence,
+and each sequence in the database is assigned
+a p-value, which is based on the product of the p-values of the
+individual motif occurrences in that sequence.
 </li>
 <li>
-<a href="mhmms.html">beadstring</a>:
-Require that motifs appear in a specified order.
-The motifs are represented using a motif-based hidden Markov
-model with a linear topology, as described in
-<blockquote>
-<a
-href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/13/4/397">Grundy,
-Bailey, Elkan and Baker. "Meta-MEME: Motif-based Hidden Markov Models
-of Protein Families".  <i>Computer Applications in the
-Biosciences.</i> 13(4):397-406, 1997.</a>
-</blockquote>
+<a href="beadstring.xml">beadstring</a>:
+Searches a sequence database for clusters of known motifs.
+The motifs are represented using a hidden Markov model with a linear topology.
+This requires that the motifs appear in a specified order.
 </li>
 <li>
-<a href="mhmmscan.html">miao</a>:
-Like <a href="mhmms.html">beadstring</a>,
-this mode also employs a motif-based hidden Markov model,
-but with a complete topology.
-This allows the motifs to occur in any 
-order.
-This model is described in
-
-<blockquote>
-<a
-href="http://noble.gs.washington.edu/papers/thesis.html">Grundy. <i>A
-Bayesian Approach to Motif-based Protein
-Modeling</i>. Ph.D. dissertation. University of California, San
-Diego. June, 1998.</a>
-</blockquote>
-
+<a href="miao.xml">miao</a>:
+Searches a sequence database for clusters of known motifs.
+As in <code><a href="beadstring.xml">beadstring</a></code> 
+motifs are represented using a hidden Markov model,
+but <code>miao</code> uses the complete or star topologies.
+This allows the motifs to appear in any order.
 <li>
-<a href="mcast.html">mcast</a>: 
-Like <a href="mhmms.html">beadstring</a>, and <a href="mhmmscan.html">miao</a>, 
-this mode employs a motif-based hidden Markov model, 
+<a href="mcast.xml">mcast</a>: 
+Searches a sequence database for clusters of known motifs.
+Like <a href="beadstring.xml">beadstring</a>, 
+and <a href="miao.xml">miao</a>, 
+<code>mcast</code> employs a motif-based hidden Markov model, 
 but uses a star topology and a novel scoring algorithm.
-This model is described in
-<blockquote>
-<a
-href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">Bailey
-and Noble. "Searching for statistically significant regulatory
-modules." <i>Bioinformatics (Proceedings of the European Conference on
-Computational Biology)</i>. 19(Suppl. 2):ii16-ii25, 2003.</a>
-</blockquote>
+The motifs may appear in any order.
 <li>
 <a href="tomtom.html">tomtom</a>: 
 Measure the similarity of motifs.

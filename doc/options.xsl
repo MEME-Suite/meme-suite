@@ -85,14 +85,14 @@ not observed in the data are removed from the transition probability matrix. Thi
 be retained. This option is only relevant if the model has a
 completely connected topology.
 </xsl:template>
-<xsl:template match="command-option[@name='maxgap']">
-<code>--maxgap <i>&lt;maxgap&gt;</i></code>
-- The value of <code><i>&lt;maxgap&gt;</i></code> specifies
+<xsl:template match="command-option[@name='max-gap']">
+<code>--max-gap <i>&lt;max-gap&gt;</i></code>
+- The value of <code><i>&lt;max-gap&gt;</i></code> specifies
 the longest distance allowed between two hits in a match.  Hits
-separated by more than <code><i>&lt;maxgap&gt;</i></code> 
+separated by more than <code><i>&lt;max-gap&gt;</i></code> 
 will be placed in different matches. 
 <b>Note</b>:
-Large values of <code><i>&lt;maxgap&gt;</i></code> combined with
+Large values of <code><i>&lt;max-gap&gt;</i></code> combined with
 large values of <i>pthresh</i> may prevent <code>MCAST</code> from
 computing <i>E</i>-values due to the problem described above in the
 second note for the -p switch.

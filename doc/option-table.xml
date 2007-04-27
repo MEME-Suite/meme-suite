@@ -159,7 +159,7 @@ to one or more of the Meta-MEME programs.
 <li><a name="gap-open"><command-option name="gap-open"/></a></li>
 <li><a name="global"><command-option name="global"/></a></li>
 <li><a name="keep-unused"><command-option name="keep-unused"/></a></li>
-<li><a name="maxgap"><command-option name="maxgap"/></a></li>
+<li><a name="maxgap"><command-option name="max-gap"/></a></li>
 <li><a name="max-seqs"><command-option name="max-seqs"/></a></li>
 <li><a name="minscore"><command-option name="minscore"/></a></li>
 <li><a name="motif-pseudo"><command-option name="motif-pseudo"/></a></li>
