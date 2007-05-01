@@ -40,8 +40,8 @@ of separate or shared distributions of the MEME and Meta-MEME programs.
 We've created a suite of unit and regression tests taking advantage 
 of the 'check' (http://check.sourceforge.net/unit) unit testing library.
 
-We've created a Document Type Defintion (DTD) for the output of MEME,
-and MEME can generate XML output conforming to that defintion.
+We've created a Document Type Definition (DTD) for the output of MEME,
+and MEME can generate XML output conforming to that definition.
 Code from the popular libxml2 (http://xmlsoft.org)
 library has been integrated into the MEME source. 
 This allows the components of the MEME suite to parse, validate, and 
@@ -50,8 +50,15 @@ on the libxml2 library having been installed on the user's computer.
 We've also written an XSL stylesheet that allows the popular
 browsers to convert the MEME XML into HTML for presentation.
 
+We have begun the specification of requirements for a webserver for 
+{\tt tom-tom}, and created a version of the {\tt seqlogo} program that
+can create alignments of sequence ``logos" for use in the output
+of {\tt tom-tom}.  We are now implementing a version of {\tt seqlogo}
+in C that can output PNG images of motifs, in order to integrate it 
+with MEME and and {\tt tom-tom} XML output.
+
 \subsection*{Specific aim 2: Ongoing user support and database
-  maintenance
+  maintenance}
 
 We released an updated version of the source for the Meta-MEME tools.
 Meta-MEME 3.3 is available from the Meta-MEME webserver.
@@ -65,11 +72,49 @@ repair.
 
 \subsection*{Specific aim 3: Algorithm development}
 
+We have finished implementation of improved methods of global search in
+MEME (manuscript in preparation).  We have also developed a discriminative
+motif discovery algorithm, DEME, aimed at improved discovery when sequences
+known not to contain the motif are available, such as with ChIP-chip 
+experiments to discover transcription factor binding sites (manuscript
+in preparation).
+
+We have begun studies exploring the use of more informative priors with the
+MEME algorithm.  We have also studied integrating MEME with the GONOME
+software for analysing the correlation of the genomic positions of motifs
+with biological function, process and component categories, as defined
+in the Genome Ontology (GO) database.  We developed the GONOME software,
+and showed that it can be used in conjunction with MEME to discover 
+transcription factor binding site motifs in lower 
+organisms~\cite{stanley:gonome}.
+
 \section*{C. Significance}
+
+Usage of the MEME Suite continued to increase during the past year.
+Recently over 1000 individual users utilized the MEME webserver at
+SDSC, performing over 4000 motif searches, in a single month.
 
 \section*{D. Plans}
 
+In the coming year we will develop new webservers for MEME, Meta-MEME and
+{\tt tom-tom}, build on a common set of components and caching results
+at the server as XML documents, rather than emailing them to the user.
+
+We will improve the MEME output format by adding sequence Logos for 
+illustrating motifs, and adding additional buttons for using MEME motifs
+in further searches, including searching for the biological function,
+process or component the motif is involved in using GONOME.
+We will also integrate some of the features of the DEME discriminative
+motif discovery algorithm into MEME to allow MEME users to take advantage of
+informative "negative" sets of sequences.
+
+We will release a new version of MEME containing the entire MEME Suite of tools.
+
+We will continue to support users via email and the MEME user-group
+Wiki established last year.
+
 \nocite{gupta:quantifying}
+
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
