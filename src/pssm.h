@@ -89,4 +89,9 @@ ARRAY_T* get_pv_lookup(
   int alen,		        // Alphabet size.
   ARRAY_T* background		// The background model.
 );
+
+double get_unscaled_score(
+  double score,
+  int w
+);
 #endif

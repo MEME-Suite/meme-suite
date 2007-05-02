@@ -29,6 +29,19 @@ static double scale;
 static double offset;
 
 /**************************************************************************
+*
+*	get_unscaled_score
+*
+**************************************************************************/
+double get_unscaled_score(
+  double score,
+  int w
+)
+{
+  return scaled_to_raw(score, w, scale, offset);
+}
+
+/**************************************************************************
 *	get_min_pvalue
 *
 *	Return the minimum p-value for a given pssm.
