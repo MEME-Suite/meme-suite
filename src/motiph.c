@@ -466,10 +466,10 @@ int main(int argc, char *argv[]) {
 
         if (report_log_odds == FALSE) {
           // Build tables to translate log-odds scores to p-values
-          scale_pssm(pssm, 100);
+          scale_pssm(pssm, RANGE);
           pv_lookup = get_pv_lookup(
             pssm, 
-            100,
+            RANGE,
             get_num_cols(pssm), 
             alignment_col_freqs
           );
@@ -649,15 +649,14 @@ static void print_col_frequencies(
   int alph_size = get_alph_size(ALPH_SIZE);
   int num_leaves = NINT(log(num_freqs)/log(alph_size));
   char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
-  //printf("# num_freqs %d alph_size %d num_leaves %d\n", num_freqs,
-    //alph_size, num_leaves);
   for (i=0; i<num_freqs; i++) {
     unhash_alignment_col(
     i,                              //col_index
     alignment_col,
     num_leaves
     );
-    printf("%s %d %g\n", alignment_col, i+1, get_array_item(i, alignment_column_freqs));
+    printf("%s %d %g\n", alignment_col, i+1, 
+      get_array_item(i, alignment_column_freqs));
   }
 } // print_col_freqs
 
