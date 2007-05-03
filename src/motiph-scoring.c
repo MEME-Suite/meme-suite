@@ -581,7 +581,7 @@ void score_sequence(
      );
   } else {
     printf(
-      "%s\tmotif-scan\tsequence\t1\t%d\t.\t+\t.\t\n",
+      "%s\tfimo\tsequence\t1\t%d\t.\t+\t.\t\n",
       seq_name,
       seq_length
     );
