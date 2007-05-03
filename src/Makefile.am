@@ -133,7 +133,7 @@ if METAMEME
 METAMEME_LIB = libmetameme.a
 METAMEME_PROGS = clustalw-io clustalw2fasta draw-mhmm fasta-io fitevd log-hmm \
                  meme-io mhmm mhmm-io mhmme mhmms mhmmscan \
-                 motiph shadow motif-scan tomtom tree
+                 motiph shadow fimo tomtom tree
 
 # Describe the dependencies and build options for each executable
 clustalw2fasta_SOURCES = clustalw2fasta.c
@@ -175,9 +175,9 @@ motiph_LDADD = libmetameme.a -lm
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS)
 shadow_SOURCES = shadow.c
 shadow_LDADD = libmetameme.a -lm
-motif_scan_CFLAGS = -DMOTIF_SCAN $(AM_CFLAGS)
-motif_scan_SOURCES = motif-scan.c 
-motif_scan_LDADD = libmetameme.a -lm
+fimo_CFLAGS = -DMOTIF_SCAN $(AM_CFLAGS)
+fimo_SOURCES = fimo.c 
+fimo_LDADD = libmetameme.a -lm
 tomtom_SOURCES = tomtom.c
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
 tomtom_LDADD = libmetameme.a -lm
