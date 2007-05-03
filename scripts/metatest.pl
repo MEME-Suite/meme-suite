@@ -103,12 +103,12 @@ if ($complete) {
     . " motiph/MCM1.meme.html",
     "motiph/motiph.gff");
 
-# Test motif-scan
-&test_program($update, $continue, "motif-scan", 
+# Test fimo
+&test_program($update, $continue, "fimo", 
   "--pseudocount 0.01"
     . " motiph/spiked.fasta"
     . " motiph/MCM1.meme.html",
-    "motiph/motif-scan.gff");
+    "motiph/fimo.gff");
 
 # Test shadow 
 &test_program($update, $continue, "shadow", 
