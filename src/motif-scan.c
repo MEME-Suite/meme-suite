@@ -1,31 +1,9 @@
 /********************************************************************
- * $Id: motif-scan.c,v 1.7 2006/02/24 00:32:50 cegrant Exp $
- * $Log: motif-scan.c,v $
- * Revision 1.7  2006/02/24 00:32:50  cegrant
- * Changes to command line help.
- * Now only build PSSM once per motif.
- *
- * Revision 1.6  2006/02/15 02:43:52  cegrant
- * Fixes to commmand line options and usage message.
- *
- * Revision 1.5  2006/02/13 22:03:16  cegrant
- * Removed unused function declaration.
- *
- * Revision 1.4  2006/02/10 08:31:34  cegrant
- * *** empty log message ***
- *
- * Revision 1.3  2005/12/20 17:32:23  noble
- * Make max seq length a command line parameter.
- *
- * Revision 1.2  2005/12/19 23:50:53  noble
- * Add --wiggle option.
- * Read FASTA file one sequence at a time.
- *
  * FILE: motiph.c
  * AUTHOR: William Stafford Noble, Charles E. Grant
  * CREATE DATE: 12/17/2004
  * PROJECT: EVOMCAST
- * COPYRIGHT: 2004, UW
+ * COPYRIGHT: 2004-2007, UW
  ********************************************************************/
 
 #include <assert.h>
@@ -51,7 +29,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 static ARRAY_T* read_bg_from_file(char* bg_filename);
 
 /*************************************************************************
- * Entry point for motif-scan
+ * Entry point for fimo
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
@@ -67,7 +45,7 @@ int main(int argc, char *argv[]) {
   double pseudocount = 0.1;
   BOOLEAN_T wiggle_format = FALSE;
   BOOLEAN_T report_log_odds = FALSE;
-  program_name = "motif-scan";
+  program_name = "fimo";
 
   /**********************************************
    * COMMAND LINE PROCESSING
@@ -91,7 +69,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char usage[1000] = "";
-  strcat(usage, "USAGE: motif-scan [options] <sequences> <motif>\n");
+  strcat(usage, "USAGE: fimo [options] <sequences> <motif>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
 
