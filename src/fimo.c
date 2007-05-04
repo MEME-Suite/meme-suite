@@ -162,6 +162,7 @@ int main(int argc, char *argv[]) {
    **********************************************/
   char* meme_filename = argv[option_index];
   int num_motifs = 0; 
+  int num_motifs_after_rc = 0; 
   MOTIF_T motifs[2 * MAX_MOTIFS];
   STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand;
@@ -177,7 +178,9 @@ int main(int argc, char *argv[]) {
   );
   // If both strands, make reverse complements.
   if (has_reverse_strand) {
-    add_reverse_complements(&num_motifs, motifs);
+    num_motifs_after_rc = num_motifs;
+    add_reverse_complements(&num_motifs_after_rc, motifs);
+    assert(num_motifs_after_rc == (2 * num_motifs));
   }
 
   /**********************************************
@@ -205,17 +208,19 @@ int main(int argc, char *argv[]) {
   SEQ_T* sequence = NULL;
   while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
     
-    // Index for printing lines
-    int i_line;
-    STRING_LIST_T * printlines;
-    printlines = new_string_list();
-    
     int motif_index;
     for(motif_index = 0; motif_index < num_motifs; motif_index++) {
+
+      // Index for printing lines
+      int i_line;
+      STRING_LIST_T * printlines;
+    
 
       if (use_selected_motif_index && (motif_index != selected_motif_index)) {
         continue;
       }
+
+      printlines = new_string_list();
 
       MOTIF_T* motif = &(motifs[motif_index]);
       if (verbosity >= NORMAL_VERBOSE) {
@@ -238,58 +243,90 @@ int main(int argc, char *argv[]) {
         report_log_odds,
         printlines
       );
+
+      if (has_reverse_strand) {
+        motif = &(motifs[num_motifs + motif_index]);
+        if (verbosity >= NORMAL_VERBOSE) {
+          fprintf(
+            stderr, 
+            "Using motif %s of width %d.\n",
+            get_motif_id(motif), motif->length
+          );
+        }
+     
+        score_sequence(
+          sequence,
+          motif, 
+          bg_freqs, 
+          pseudocount, 
+          motif_name, 
+          seq_name, 
+          pthresh,
+          wiggle_format,
+          report_log_odds,
+          printlines
+        );
+      }
+
+      /****************************************
+       * FIXME - develop better algorithm     *
+       * and fix bugs in implementation       *
+       * (doesn't match motif with rc         *
+      // Remove overlapping palindromic motifs
+      if (get_num_strings(printlines) > 1){
+        remove_overlapping_palindromic_motifs(
+          printlines,
+          MAX_PALINDROMIC_OVERLAP_ALLOWED,
+          report_log_odds
+        );
+      }
+       ***************************************/
+
+      // Print the lines
+      for(i_line = 0; i_line < get_num_strings(printlines); i_line++){
+        
+        // Print this line in the requested format.
+        if (wiggle_format) {
+          int seq_index_end = 0;
+          float pvalue;
+          char c_seq_name[100], 
+          c_program_name[100], 
+          c_feature_type[100];
+          int c_seq_index = 0;
+    
+          sscanf(
+            get_nth_string(i_line, printlines),
+            "%s\t%s\t%s\t%d\t%d\t%g",
+            c_seq_name,
+            c_program_name,
+            c_feature_type,
+            &c_seq_index,
+            &seq_index_end,
+            &pvalue
+          );
+    
+          c_seq_index -= 1;
+    
+          printf(
+            "%s\t%d\t%d\t%6.3g\n",
+            c_seq_name,
+            c_seq_index,
+            c_seq_index + 1,
+            -1 * (log(pvalue) / log(10.0))
+          );
+        } 
+        else {
+          printf("%s", get_nth_string(i_line, printlines));
+        }
+      }
+
+      free_string_list(printlines);
+
     } // All motifs parsed
     
-    // Remove overlapping palindromic motifs
-    if (get_num_strings(printlines) > 1){
-      remove_overlapping_palindromic_motifs(
-        printlines,
-        MAX_PALINDROMIC_OVERLAP_ALLOWED,
-        report_log_odds
-      );
-    }
-
-    // Print the lines
-    for(i_line = 0; i_line < get_num_strings(printlines); i_line++){
-      
-      // Print this line in the requested format.
-      if (wiggle_format) {
-        int seq_index_end = 0;
-        float pvalue;
-        char c_seq_name[100], 
-        c_program_name[100], 
-        c_feature_type[100];
-        int c_seq_index = 0;
-  
-        sscanf(
-          get_nth_string(i_line, printlines),
-          "%s\t%s\t%s\t%d\t%d\t%g",
-          c_seq_name,
-          c_program_name,
-          c_feature_type,
-          &c_seq_index,
-          &seq_index_end,
-          &pvalue
-        );
-  
-        c_seq_index -= 1;
-  
-        printf(
-          "%s\t%d\t%d\t%6.3g\n",
-          c_seq_name,
-          c_seq_index,
-          c_seq_index + 1,
-          -1 * (log(pvalue) / log(10.0))
-        );
-      } 
-      else {
-        printf("%s", get_nth_string(i_line, printlines));
-      }
-    }
     
     // Free the memory
     free_seq(sequence);
-    free_string_list(printlines);
 
   }
 
@@ -300,7 +337,10 @@ int main(int argc, char *argv[]) {
 
   int motif_index;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    free_matrix(motifs[motif_index].freqs);
+    free_motif(&motifs[motif_index]);
+    if (has_reverse_strand) {
+      free_motif(&motifs[num_motifs + motif_index]);
+    }
   }
   free_array(bg_freqs);
 

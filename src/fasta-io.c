@@ -133,16 +133,16 @@ BOOLEAN_T read_one_fasta
   static char desc[LONGEST_LINE];     // Just the comment field.
   static char* buffer = NULL;         // The sequence, as it's read in.
 
-  // Create local static storage space.
-  if (buffer == NULL) {
-    buffer = mymalloc(sizeof(char) * max_seq_length);
-  }
-
   // Read the title line.
   if (!read_title_line(fasta_file, name, desc)) {
     return(FALSE);
   }
   
+  // Create local static storage space.
+  if (buffer == NULL) {
+    buffer = mymalloc(sizeof(char) * max_seq_length);
+  }
+
   // Read the sequence.
   buffer[0] = '\0';
   if (!read_raw_sequence(fasta_file, name, max_seq_length, buffer)) {
@@ -151,6 +151,7 @@ BOOLEAN_T read_one_fasta
     
   // Allocate the new sequence object.
   *sequence = allocate_seq(name, desc, 0, buffer);
+  myfree(buffer);
   return(TRUE);
 }
 
