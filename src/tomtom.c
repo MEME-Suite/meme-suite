@@ -37,6 +37,7 @@
 #define ITMAX 100
 #define EPS 3.0e-7
 #define FPMIN 1.0e-30
+#define MIN_TARGET_DATABASE_SIZE 50
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 float PSEUDOCOUNT = 1.0;
@@ -166,6 +167,13 @@ int main(int argc, char *argv[])
 		 );
   add_reverse_complements(&num_motifs_target, motifs_target);
 
+
+  /* Check for Small target databases (multiply by 2 for reverse complements) */
+  if (num_motifs_target < (MIN_TARGET_DATABASE_SIZE * 2)) {
+    fprintf(stderr, 
+	    "\nWarning: Target database size too small (%d). Provide at least %d motifs for accurate p-value computation\n\n", 
+	    num_motifs_target/2, MIN_TARGET_DATABASE_SIZE);
+  }
   int motif_index_query;
   int motif_index_target;
   int total_target_length = 0;
