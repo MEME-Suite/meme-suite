@@ -651,9 +651,9 @@ static void print_col_frequencies(
   char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
   for (i=0; i<num_freqs; i++) {
     unhash_alignment_col(
-    i,                              //col_index
-    alignment_col,
-    num_leaves
+      i,                              //col_index
+      alignment_col,
+      num_leaves
     );
     printf("%s %d %g\n", alignment_col, i+1, 
       get_array_item(i, alignment_column_freqs));
