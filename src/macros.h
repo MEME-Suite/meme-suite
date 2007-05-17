@@ -411,6 +411,11 @@ typedef int BOOLEAN;
   strcpy(dst+w1, (s2));							\
 }
 
+/* turn a macro into a string: MAKE_STRING(x) turns macro "x" into a string */
+#define MAKE_STRING(x) MAKE_STRING1(x)
+#define MAKE_STRING1(x) #x
+
+
 /* end of Perl2C stuff */
 
 /*
