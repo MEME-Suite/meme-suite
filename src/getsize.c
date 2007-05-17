@@ -114,7 +114,7 @@ extern int main(
   } else if (bfile == 2) {			/* get PROT frequencies */
     setup_hash_alph(PROTEINB);			/* PROTEINB to position hash */
   } else {
-    setup_hash_alph("ABCDEFGHIJKLMNOPQRSTUVWXYZ*");	/* full alphabet */
+    setup_hash_alph("ABCDEFGHIJKLMNOPQRSTUVWXYZ*-");	/* full alphabet */
   }
   Resize(letters, MAXASCII, char);
 
