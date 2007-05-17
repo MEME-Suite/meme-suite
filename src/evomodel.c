@@ -91,6 +91,7 @@ struct evomodel {
   char**         param_names;  // Names of the parameters, useful for debugging
   double*        param_values;
   ARRAY_T*       equil_freqs;
+  ARRAY_T*       site_spec_freqs;
   MATRIX_T*      rate_matrix;
   // Function evaluating probability of nucleotide new being substituted
   // for nucleotide old in time t
@@ -144,7 +145,8 @@ EVOMODEL_T** make_motif_models(
   );
   int i = 0;
   models[i] = model;
-  //FIXME: print_evomodel(model);
+  // FIXME:
+  print_evomodel(model);
 
   for (i = 1; i < num_models; i++) {
     // Use motif PSFM for equilibrium freqs. for model.
@@ -206,7 +208,7 @@ EVOMODEL_T** make_motif_models(
  * In order to support the most general model all of the parameters
  * will be required even if the model chosen doesn't make use of them.
  *
- * If an array of site-specific frequencies is provided the Halpern-Brun
+ * If an array of site-specific frequencies is provided the Halpern-Bruno
  * modification of the model will be used.
  ********************************************************************/
 EVOMODEL_T* make_model(
@@ -254,7 +256,7 @@ EVOMODEL_T* make_model(
     case TAMURA_NEI_MODEL:
       model = make_tamura_nei_model(rate, 
                                     equil_freqs, 
-				                            transition_transversion, 
+				    transition_transversion, 
                                     purine_pyrimidine);
       break;
   }
@@ -684,7 +686,7 @@ void make_halpern_bruno_model(EVOMODEL_T* model, ARRAY_T* site_specific_freqs) {
         double numerator = Qij * log((fj * Qji) / (fi * Qij));
         double denominator = (1.0 - (fi * Qij) / (fj * Qji));
         if (fabs(fi * Qij - fj *Qji) < epsilon) {
-          // Using L'Hopital'ss rule
+          // Using L'Hopital's rule
           value = Qij;
         }
         else {
