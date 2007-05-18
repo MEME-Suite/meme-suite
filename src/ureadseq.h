@@ -15,7 +15,7 @@
 #include "config.h"
 #include "macros.h"
 
-#define MAXLINE 1024
+#define MAXLINE 10240
 
 typedef char  boolean;
 #define NEWLINE         '\n'

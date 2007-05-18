@@ -206,10 +206,9 @@ Local void countseq(char *s, struct ReadSeqVars *V)
 
 Local void addinfo(char *s, struct ReadSeqVars *V)
 {
-  char s2[256], *si;
+  char *si = (char *) malloc((strlen(s) + 40) * sizeof(char));
   boolean saveadd;
 
-  si = s2;
   while (*s == ' ') s++;
   sprintf(si, " %d)  %s\n", V->nseq, s);
 
@@ -217,6 +216,7 @@ Local void addinfo(char *s, struct ReadSeqVars *V)
   V->addit = true;
   V->isseqchar = isAnyChar;
   addseq( si, V);
+  free(si);
   V->addit = saveadd;
   V->isseqchar = isSeqChar;
 }
@@ -966,7 +966,6 @@ Local void readSeqMain(
     } while ((l == 0) && !feof(V->f));
 
     if (feof(V->f)) V->err = eNoData;
-
     else switch (format_) {
       case kPlain : readPlain(V); break;
       case kIG    : readIG(V); break;
@@ -1181,7 +1180,7 @@ short seqFileFormatFp(
   int       nlines= 0, k=0, splen= 0, otherlines= 0, aminolines= 0, dnalines= 0;
   char      sp[MAXLINE];
   long      linestart=0;
-  int     maxlines2check=500;
+  int     maxlines2check=5000;
 
 #define ReadOneLine(sp)   \
   { done |= (feof(fseq)); \
