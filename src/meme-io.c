@@ -217,11 +217,12 @@ static ARRAY_T* read_freqs
 /***********************************************************************
  * Read a motif frequency matrix.
  ***********************************************************************/
-static void read_letter_freq
-  (FILE *    infile,    /* An open file in MEME output format with the 
-         pointer before the requested motif. */
-   MOTIF_T * a_motif)   /* The motif. */
-{
+static void read_letter_freq(
+  FILE *    infile,   /* An open file in MEME output format with the 
+                         pointer before the requested motif. IN */
+  double pseudocount, /* pseudocount IN */
+  MOTIF_T * a_motif   /* The motif. OUT */
+) {
   char     buffer[MAX_LINE];    /* Buffer for reading. */
   ARRAY_T* these_freqs;
   int      alph_size;           /* Size of the alphabet, as read from file. */
@@ -293,12 +294,19 @@ static void read_letter_freq
   for (i = 0; i < a_motif->length; i++) {
     these_freqs = get_matrix_row(i, a_motif->freqs);
 
+    double row_sum = 0.0;
     for (j = 0; j < alph_size; j++) {
       if (fscanf(infile, PROB_SCAN, &value) != 1) {
         die("Error reading frequency at [%d][%d].\n", i, j);
       }
+      // Adjust freq using pseudocount
+      value = ((a_motif->num_sites * value) + pseudocount) 
+        / (a_motif->num_sites  + (alph_size * pseudocount));
+      row_sum += value;
       set_array_item(j, value, these_freqs);
     }
+    double epsilon = 1e-3;
+    assert(fabs(row_sum - 1.0) < epsilon);
 
     /* Normalize the first alph_size positions. (MEME prints six
        digits of precision.) */
@@ -314,10 +322,11 @@ static void read_letter_freq
  *
  * RETURN: Boolean - Was a motif found?
  ***********************************************************************/
-static BOOLEAN_T read_motif
-  (FILE*    infile,     /* An open file in MEME output format. */
-   MOTIF_T* a_motif)    /* The motif (pre-allocated). */
-{
+static BOOLEAN_T read_motif(
+  FILE*    infile,      /* An open file in MEME output format. IN */
+  double   pseudocount, /* Pseudocount IN */
+  MOTIF_T* a_motif      /* The motif (pre-allocated). OUT */
+) {
   char word[MAX_LINE];          // Buffer for reading. 
   int  num_scanned;             // How many elements were read by fscanf? 
   char *  motif_id_end;          // Use to mark end of MOTIF marker
@@ -362,7 +371,7 @@ static BOOLEAN_T read_motif
   }
 
   /* Read the frequency matrix. */
-  read_letter_freq(infile, a_motif);
+  read_letter_freq(infile, pseudocount, a_motif);
 
   /* Store the alphabet size in the motif. */
   a_motif->alph_size = get_alph_size(ALPH_SIZE);
@@ -377,17 +386,18 @@ static BOOLEAN_T read_motif
 /***********************************************************************
  * Read just the motifs from a MEME file.
  ***********************************************************************/
-static void read_motifs
-  (FILE*          motif_file,       // MEME file. 
-   int*           num_motifs,       // Number of motifs retrieved. 
-   MOTIF_T*       motifs)           // The retrieved motifs. 
-{
+static void read_motifs(
+  FILE*          motif_file,       // MEME file. IN
+  double         pseudocount,      // Pseudocount IN
+  int*           num_motifs,       // Number of motifs retrieved.  OUT
+  MOTIF_T*       motifs            // The retrieved motifs.  OUT
+) {
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Reading motif");
   }
 
   *num_motifs = 0;
-  while (read_motif(motif_file, &(motifs[*num_motifs]))) {
+  while (read_motif(motif_file, pseudocount, &(motifs[*num_motifs]))) {
     (*num_motifs)++;
   }
 
@@ -558,6 +568,7 @@ void compute_naive_transitions_and_spacers
  ***********************************************************************/
 void read_meme_file(
    char*      meme_filename,          // Name of MEME file  IN
+   double     pseudocount,            // Value of pseudocount IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,                 // The retrieved motifs 
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
@@ -590,7 +601,7 @@ void read_meme_file(
   *background = read_freqs(motif_file);
 
   // Read the specified motifs
-  read_motifs(motif_file, num_motifs, motifs);
+  read_motifs(motif_file, pseudocount, num_motifs, motifs);
 
   // Read the motif occurences
   read_motif_occurrences(motif_file, motif_occurrences);
@@ -800,6 +811,7 @@ int main(int argc, char *argv[])
   // Read all the motifs from the MEME file. 
   read_meme_file(
      meme_filename,
+     0.0, // pseudocount
      &num_motifs,
      motifs,
      &motif_occurrences,

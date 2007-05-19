@@ -170,6 +170,7 @@ int main(int argc, char *argv[]) {
   option_index++;
   read_meme_file(
     meme_filename, 
+    pseudocount, 
     &num_motifs, 
     motifs, 
     &motif_occurrences,

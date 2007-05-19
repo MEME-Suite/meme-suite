@@ -18,13 +18,15 @@
 /***********************************************************************
  * Read motifs from a MEME file.
  ***********************************************************************/
-void read_meme_file
-  (char*      meme_filename,          // Name of MEME file  IN
+void read_meme_file (
+   char*      meme_filename,          // Name of MEME file  IN
+   double     pseudocount,            // Value of pseudocount IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,                 // The retrieved motifs 
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
    BOOLEAN_T* has_reverse_strand,     // Does this file have both strands? OUT
-   ARRAY_T**  background);            // Background emission distribution  OUT
+   ARRAY_T**  background              // Background emission distribution  OUT
+);
 
 /***********************************************************************
  * Create two copies of each motif.  The new IDs are preceded by "+"

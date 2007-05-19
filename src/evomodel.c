@@ -120,7 +120,6 @@ EVOMODEL_T** make_motif_models(
   MOTIF_T* motif, 
   ARRAY_T* bg_freqs,
   MODEL_TYPE_T model_type,
-  double pseudocounts,
   double fg_rate,
   double bg_rate,
   double purine_pyrimidine,
@@ -154,12 +153,7 @@ EVOMODEL_T** make_motif_models(
     int j = 0;
     for(j = 0; j < alph_size; j++) {
       double value = get_matrix_cell(i - 1, j, motif->freqs);
-      if (pseudocounts > 0.0) {
-        set_array_item(j, (value + pseudocounts) 
-          / (1.0 + (alph_size * pseudocounts)), site_specific_freqs);
-      } else {
-        set_array_item(j, value, site_specific_freqs);
-      }
+      set_array_item(j, value, site_specific_freqs);
     }
     if (use_halpern_bruno == FALSE) {
       // If not using Halpern-Bruno use site specific freqs for 

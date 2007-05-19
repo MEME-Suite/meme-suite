@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
   double bg_rate = 1.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
-  double pseudocount = 0.1;
+  double pseudocount = 1e-6;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
@@ -285,10 +285,11 @@ int main(int argc, char *argv[]) {
   option_index++;
   read_meme_file(
     meme_filename, 
+    pseudocount,
     &num_motifs, 
     motifs, 
     &motif_occurrences,
-    &has_reverse_strand, 
+    &has_reverse_strand,
     &bg_freqs
   );
   // If both strands, make reverse complements.
@@ -368,7 +369,6 @@ int main(int argc, char *argv[]) {
       motif, 
       bg_freqs,
       model_type,
-      pseudocount, 
       fg_rate, 
       bg_rate, 
       purine_pyrimidine, 

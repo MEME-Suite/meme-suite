@@ -865,8 +865,10 @@ int main(int argc, char *argv[])
    **********************************************/
 
   /* Read all the motifs from the MEME file. */
+  double pseudocount = 0.0;
   read_meme_file(
      meme_filename,
+     pseudocount,
 		 &num_motifs,
 		 motifs,
      &motif_occurrences,

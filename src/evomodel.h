@@ -58,7 +58,6 @@ EVOMODEL_T** make_motif_models(
   MOTIF_T* motif, 
   ARRAY_T* bg_freqs,
   MODEL_TYPE_T model_type,
-  double pseudocounts,
   double fg_rate,
   double bg_rate,
   double purine_pyrimidine,
