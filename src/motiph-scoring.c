@@ -167,8 +167,7 @@ MATRIX_T* build_alignment_pssm(
  *************************************************************************/
 static MATRIX_T* build_motif_pssm(
   MOTIF_T* motif, 
-  ARRAY_T* bg_freqs, 
-  double pseudocounts
+  ARRAY_T* bg_freqs 
 ) 
 {
   assert(motif != NULL);
@@ -192,11 +191,6 @@ static MATRIX_T* build_motif_pssm(
       motif_position_index++) {
       double fg_likelihood = 
         get_matrix_cell(motif_position_index, alph_index, motif->freqs);
-      if (pseudocounts > 0.0) { 
-        fg_likelihood = 
-          (fg_likelihood + (alph_size * pseudocounts * bg_likelihood)) 
-            / (1.0 + (alph_size * pseudocounts));
-      }
       total_fg_likelihood += fg_likelihood;
       double log_odds = my_log2(fg_likelihood / bg_likelihood);
       // Caution: we're avoiding the overhead of a function call here
@@ -521,7 +515,6 @@ void score_sequence(
   SEQ_T* seq,
   MOTIF_T* motif,
   ARRAY_T* bg_freqs,
-  double pseudocounts,
   char* feature_type,
   char* seq_name,
   double pthresh,
@@ -547,7 +540,7 @@ void score_sequence(
   window_seq[motif->length] = '\0';
   
   // Build PSSM for motif
-  MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs, pseudocounts);
+  MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
   
   ARRAY_T* pv_lookup = NULL;
   if (report_log_odds == FALSE) {

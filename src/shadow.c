@@ -55,7 +55,6 @@ int main(int argc, char *argv[]) {
   double bg_rate = 1.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
-  double pseudocounts = 0.1;
   BOOLEAN_T report_log_odds = FALSE;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
@@ -66,7 +65,7 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options. (FIXME: Repeated code)
-  const int num_options = 15;
+  const int num_options = 14;
   cmdoption const shadow_options[] = {
     {"list", NO_VALUE},
     {"model", REQUIRED_VALUE},
@@ -80,7 +79,6 @@ int main(int argc, char *argv[]) {
     {"gap-freq", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"sequence-name", REQUIRED_VALUE},
-    {"pseudocount", REQUIRED_VALUE},
     {"log-odds", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
@@ -110,7 +108,6 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from alignment)\n");
   strcat(usage, "     --sequence-name <string> (default first sequence" \
                 " in alignment)\n");
-  strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --log-odds\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)]\n");
   strcat(usage, "\n");
@@ -191,8 +188,6 @@ int main(int argc, char *argv[]) {
       bg_filename = option_value;
     } else if (strcmp(option_name, "sequence-name") == 0){
         seq_name = option_value;
-    } else if (strcmp(option_name, "pseudocount") == 0){
-        pseudocounts = atof(option_value);
     } else if (strcmp(option_name, "log-odds") == 0){
         report_log_odds = TRUE;
         if (pthresh == default_pv_pthresh) {

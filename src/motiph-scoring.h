@@ -62,7 +62,6 @@ void score_sequence(
   SEQ_T* seq,
   MOTIF_T* motif,
   ARRAY_T* bg_freqs,
-  double pseudocounts,
   char* feature_type,
   char* seq_name,
   double pthresh,
