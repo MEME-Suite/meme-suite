@@ -30,6 +30,7 @@ var TREE_ITEMS = [
                         ['Release Notes', 'release_notes.html'],
                         ['Installation Guide', 'meme-install.html'],
                         ['Publications', 'papers.html'],
+			['Stand-alone Versions (Man Pages)', 'meme-download.html'],
 		],
                 ['</a><font class=menufont>Downloads</font>', ,
                         ['Download MEME/MAST software', 'meme-download.html'],
