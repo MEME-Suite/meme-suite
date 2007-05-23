@@ -1,4 +1,5 @@
-#!/usr/bin/perl -w
+#!@WHICHPERL@ -w
+
 # FILE: mcast 
 # CREATE DATE: 13-1-2003
 # AUTHOR: Timothy L. Bailey
@@ -61,7 +62,7 @@ while (scalar(@ARGV) > 2) {
     $b = shift(@ARGV);
   } elsif ($next_arg eq "-bg-file") {
     $bg = shift(@ARGV);
-    $mhmmscan_args .= " --bg $bg";
+    $mhmmscan_args .= " --bg-file $bg";
     $transfac2meme_args .= " -bg $bg";
   } elsif ($next_arg eq "-scratch") {
     $scratch_dir = shift(@ARGV);
