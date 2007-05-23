@@ -239,6 +239,15 @@ frequency estimates</p>
 <center><i>Q<sub>i</sub> = (alpha f<sub>i</sub> + beta
 g<sub>i</sub>) / (alpha + beta).</i></center>
 <br>
+<p>
+Finally, the log-odds score for a letter in the motif column
+is computed by dividing by the background frequency of the letter and
+taking the logarithm,
+</p>
+<center><i>
+  S<sub>i</sub> = log(Q<sub>i</sub> / p<sub>i</sub>).
+</i></center>
+<br>
 In general, alpha should be proportional to the amount of
 independent information in the emission frequencies. We have set it
 to the constant 20. The parameter beta is arbitrary and controls
