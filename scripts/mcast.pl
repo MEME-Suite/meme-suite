@@ -1,4 +1,4 @@
-#!@WHICHPERL@ -w
+#!/usr/bin/perl
 
 # FILE: mcast 
 # CREATE DATE: 13-1-2003
