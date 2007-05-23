@@ -271,12 +271,10 @@ endif
 
 
 # This Makefile builds supporting Perl scripts
-SCRIPTS_METAMEME = 2html mcast mhmm2html memehtml2text
+SCRIPTS_METAMEME = mcast mhmm2html memehtml2text
 
 # Descibe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
-2html: 2html.pl
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 mcast: mcast.pl
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 mhmm2html: mhmm2html.pl
@@ -289,8 +287,7 @@ memehtml2text: memehtml2text.pl
 # Define which files to delete if target is 'make clean'.
 METAMEME_CLEANFILES = $(SCRIPTS_METAMEME) $(METAMEME_TESTS)
 
-METAMEME_EXTRA_DIST = 2html.pl \
-	mcast.pl \
+METAMEME_EXTRA_DIST = mcast.pl \
 	mhmm2html.pl \
 	memehtml2text.pl \
   metatest.pl

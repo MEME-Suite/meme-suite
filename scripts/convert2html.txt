@@ -268,18 +268,16 @@ sub format_pre {
 # Weak motifs are labeled with font size $WEAK_FONT.
 # When the motifs are protein and the database DNA, the motif widths are
 # multiplied by 3 since they are in codon units to start with.
-# Uses global variables @MOTIF_COLORS, $WEAK_FONT, $FAT_LINE, $THIN_LINE 
-# and @width (motif widths).
+# Uses global variables @MOTIF_COLORS, $WEAK_FONT, $FAT_LINE, $THIN_LINE.
+# 
 #
 # Sets global $META to contain information from SUMMARY of MOTIFS for 
 # Meta-MEME.
 #
-# USAGE: $text = &format_diagrams( scale, max_diagram, text, db, stype, xlate,
-#   make_buttons, col2hdr, no_gi_names, field_delim);
 #------------------------------------------------------------------------------
 sub format_diagrams {
   my( $scale, $max_diagram, $text, $db, $stype, $xlate, $make_buttons,
-    $col2hdr, $no_gi_names, $field_delim) = @_;
+    $col2hdr, $no_gi_names, $field_delim, $skip, $width_ref) = @_;
   my( $i, $out, @line, $l, $w, $wid_sum, $nmotifs, $nspacers);
   my( $max_spacers, $max_motifs, $name, $evalue, $diagram);
   my( @field, $f, $motif, $link, $seqno );
@@ -328,6 +326,7 @@ sub format_diagrams {
   #
   $lno = 0;				# line number
   $max_motifs = $max_spacers = 0;	# no diagrams read yet
+  $seqno = 0;
   foreach $l (@line) {
 	  if ($stype eq "s") {
 	    ($name,$strand,$evalue,$diagram) = ($field_delim eq " ") ?
@@ -338,14 +337,18 @@ sub format_diagrams {
 	      split( " ", $l ) :
 	      split( $field_delim, $l );
 	  }
+
 	  # get sequence number
-	  if ($stype eq "s" && $strand eq "-") {
-	    $seqno = $SEQNO{"-".$name};		# negative DNA strand
+          if (!defined(%SEQNO)) {	# metameme
+            $seqno++;
+	  } elsif ($stype eq "s" && $strand eq "-") {
+	    $seqno = $SEQNO{"-".$name};	# negative DNA strand
 	  } else {
 	    $seqno = $SEQNO{$name};
 	  }
 
-	  if (defined($SKIP[$seqno])) { next; }		# skip this sequence
+	  # skip this sequence?
+	  if (defined($skip) && defined($skip[$seqno])) { next; }
 
 	  # split the diagram into fields
 	  @field = split( '[ _]', $diagram );
@@ -354,10 +357,10 @@ sub format_diagrams {
 	  foreach $f (@field) {
 	    if ( $f =~ /[<>\[\]]/ ) {		# motif occurrence
 	      ($motif) = $f =~ /[<\[][+-]?(\d+)[abc]?($re_en)?[>\]]/;
-	      $wid_sum += $width{$motif} * $mscale;
-              $seqlen[$lno] += $width{$motif};	# length of sequence
+	      $wid_sum += $$width_ref{$motif} * $mscale;
+              $seqlen[$lno] += $$width_ref{$motif};	# length of sequence
 	      $nocc[$lno]++;			# number of motif occurrences
-	    } else {				# spacer
+	    } elsif ($f ne "") {			# spacer
               $seqlen[$lno] += $f;		# length of sequence
 	      $wid_sum += $f;
 	    }
@@ -374,14 +377,16 @@ sub format_diagrams {
 	  foreach $f (@field) {
 	    if ( $f =~ /[<>\[\]]/ ) {
 	      ($motif) = $f =~ /[<\[][+-]?(\d+)[abc]?($re_en)?[>\]]/;
-	      $wide = int($mscale*$width{$motif}/$scale1[$seqno]+0.5);
+	      $wide = int($mscale*$$width_ref{$motif}/$scale1[$seqno]+0.5);
 	      if ($wide < $MIN_WIDTH) { $wide = $MIN_WIDTH; }
 	      $nmotifs++;
-	    } else {
+	    } elsif ($f ne "") {
 	      $wide = $f/$scale1[$seqno];
 	      $wide = int($wide + 0.5);		# round to integer
 	      $nspacers++;
-	    }
+	    } else {
+	      $wide = 0;
+            } 
 	    $wid_sum += $wide;
 	  }
 	  # save the length of the longest diagram
@@ -403,6 +408,7 @@ sub format_diagrams {
   # make the diagrams
   $META = "";
   $lno = 0;					# line number
+  $seqno = 0;
   foreach $l (@line) {
     # length of space holder at end of diagram
     if ($stype eq "s") {
@@ -414,14 +420,16 @@ sub format_diagrams {
 	split( " ", $l ) :
 	split( $field_delim, $l );
     }
-    if ($stype eq 's' && $strand eq "-") {
+    if (!defined(%SEQNO)) {	# metameme
+      $seqno++;
+    } elsif ($stype eq "s" && $strand eq "-") {
       $seqno = $SEQNO{"-".$name};		# negative DNA strand
     } else {
       $seqno = $SEQNO{$name};
     }
 
-    if (defined($SKIP[$seqno])) {
-      if (!defined($SKIP[$seqno-1])) { $out .= "<TR><TD COLSPAN=5>$ELIPSIS\n"; }
+    if (defined($skip) && defined($skip[$seqno])) {
+      if (!defined($skip[$seqno-1])) { $out .= "<TR><TD COLSPAN=5>$ELIPSIS\n"; }
       next;				# skip this sequence
     } 
 
@@ -460,11 +468,16 @@ sub format_diagrams {
     $tail = $max_width;
     $position = 0;				# position in sequence
     foreach $f (@field) {
-      if ( $f =~ /[<>\[\]]/ ) {			# motif occurence
+      if ($f eq "") {
+        next;
+      } elsif ( $f =~ /[<>\[\]]/ ) {		# motif occurence
 	($st, $motif, $frame, $pv) = $f =~ 
           /[<\[]([+-]?)(\d+)([abc]?)($re_en)?[>\]]/;
+        if (!defined $pv) {
+          $pv = "(?)";
+        }
         ($pv) = $pv =~ /\(([^)]+)\)/;
-	$wide = int($mscale*$width{$motif}/$scale1[$seqno]+0.5);
+	$wide = int($mscale*$$width_ref{$motif}/$scale1[$seqno]+0.5);
 	if ($wide < $MIN_WIDTH) { $wide = $MIN_WIDTH; }
         if ($motif eq ""){
           $color = "gray";
@@ -480,8 +493,8 @@ sub format_diagrams {
         $class = ($f =~ /</) ? "cw$col" : "c$col"; 
 	$out .= "  <TD CLASS='$class' WIDTH=$wide>$st$motif$frame\n";
         $META .= "  $st$motif $position $pv";	# for meta-meme
-        $position += $width{$motif};		# letter position in sequence
-      } else {					# spacer
+        $position += $$width_ref{$motif};	# letter position in sequence
+      } elsif ($f ne "") {			# spacer
 	$wide = $f/$scale1[$seqno];
 	$wide = int($wide + 0.5);		# round to integer
 	$out .= 

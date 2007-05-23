@@ -242,7 +242,7 @@ while (($line = &next_section())) {
         $hdr = ($name =~ /Combined/) ?
           "Combined<BR>p-value" : "Lowest<BR>p-value";
 	$line = &format_diagrams($SCALE, $MAX_DIAGRAM, $line, $db, $stype,
-	  $xlate, 0, $hdr, 0, ' ');
+	  $xlate, 0, $hdr, 0, ' ', undef, \%width);
 	if ($name =~ /Combined/) {			# hidden combined summary
           $line .= &format_hidden( "motif-summary", $META );
           $nmotifs = $motif_num - 1;

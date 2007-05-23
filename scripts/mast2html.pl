@@ -240,7 +240,7 @@ if (!$brief) {
 
 $line = &next_block();
 $line = &format_diagrams( $SCALE, $MAX_DIAGRAM, $line, $db, $stype, $xlate,
-  1, "Expect", 1, ' ');
+  1, "Expect", 1, ' ', $SKIP, \%width);
 print "$line\n";
 
 # Section III introduction

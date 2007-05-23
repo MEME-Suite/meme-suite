@@ -34,12 +34,15 @@ require "@PERLMODDIR@/convert2html.pl";
 my $docdir = "@DOCDIR@";
 
 # process_request.cgi is used to print plain text file
-my $process_request = "http://metameme.sdsc.edu/cgi-bin/process_request.cgi";
-#my $process_request = "../cgi-bin/mhmm_process_request.cgi";
+#my $process_request = "http://metameme.sdsc.edu/cgi-bin/process_request.cgi";
+my $process_request = "../cgi-bin/mhmm_process_request.cgi";
 
 # Dimensions of motif occurrence diagrams.
 my $SCALE = 0.25;          # sequence_positions/pixel
 my $MAX_DIAGRAM = 100000;  # maximum number of pixels per diagram
+
+# Global list of motif widths
+my %WIDTHS;
 
 # Section header names.
 my @mhmm_sections = ("HMM STATES", "HMM TRANSITIONS", 
@@ -124,6 +127,8 @@ else {
 
 # Print the end of the HTML file.
 print(&make_end(\%buttons));
+
+close(\*INFILE);
 
 ########################################################################
 # Print out some introductory information.
@@ -213,8 +218,8 @@ sub make_introduction {
   print($header);
 
   # Add a "View plain text" button.
-  print("<FORM METHOD = POST ACTION = \"$process_request\">
-  <INPUT TYPE = SUBMIT NAME = action VALUE = 'VIEW PLAIN TEXT'>\n");
+  #print("<FORM METHOD = POST ACTION = \"$process_request\">
+  #<INPUT TYPE = SUBMIT NAME = action VALUE = 'VIEW PLAIN TEXT'>\n");
 
   return($program);
 } #sub make_introduction
@@ -599,7 +604,9 @@ sub print_motif_diagrams {
 			 0,  # no buttons on left
 			 "E-value",
 			 0, # leave gi names.
-			 '\t'	# field delimiter
+			 '\t',	# field delimiter
+			 undef,	# skip list
+			 \%WIDTHS	# width list
 			 ));
 
   print(&format_hidden("motif diagrams plain text", $text_diagram));
@@ -820,9 +827,15 @@ sub format_text_diagram{
   my $end_motif = 0;
   while ($label_line =~ /\*_*([+-]?\d+)_*\*/g) {
     my $start = index $label_line, $&, $end_motif;
-    my $end = $start + length($&);
+    my $w = length($&);
+    my $end = $start + $w;
     my $space = $start - $end_motif;
-    $return_value .= "_" . $space . "_[" . $1 . "]";
+    my $name = $1;
+    # save the width of the motif in a global for use in making diagrams
+    $name =~ /[+-]?(\d+)/;
+    my $motif_id = $1;
+    $WIDTHS{$motif_id} = $w;
+    $return_value .= "_" . $space . "_[" . $name . "]";
     $end_motif = $end;
   }
 
@@ -835,7 +848,7 @@ sub format_text_diagram{
   }
   $return_value .= "\n";
 
-  print(STDERR "return_value=$return_value\n");
+  #print(STDERR "return_value=$return_value\n");
   return($return_value);
 }
 
@@ -847,7 +860,7 @@ sub make_parameters {
   while (my $line = <$infile>) {
     print("$line<BR>\n");
   }
-  close($infile);
+  #close($infile);
 }
 
 sub is_id_line() {
@@ -856,7 +869,7 @@ sub is_id_line() {
 
   # N.B. This line needs a comment!
   if ($line =~ /^[\S]+.*$/) {
-    print(STDERR "ID line: $line");
+    #print(STDERR "ID line: $line");
     $result = 1;
   }
   return($result);
@@ -868,7 +881,7 @@ sub is_divider_line() {
 
   # N.B. This line needs a comment!
   if ($line =~ /^ -+$/) {
-    print(STDERR "Divider line: $line");
+    #print(STDERR "Divider line: $line");
     $result = 1;
   }
   return($result);
