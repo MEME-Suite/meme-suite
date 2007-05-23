@@ -17,7 +17,8 @@ $maxgap = 200;
 $egcost = 1;
 $b = 4;
 $ethresh = 100;
-$mhmmscan_args = "--fancy --pseudo-weight 0 --allow-weak-motifs";
+#$mhmmscan_args = "--fancy --pseudo-weight 0 --allow-weak-motifs";
+$mhmmscan_args = "--fancy --allow-weak-motifs";
 $transfac2meme_args = "";
 $scratch_dir = ".";
 $qformat = "transfac";
@@ -88,7 +89,8 @@ if ($qformat eq "meme") {
 } else {
   $memefile = "$scratch_dir/mcast.$$.meme.tmp";
   print(STDERR "Converting query to MEME format...\n");
-  $command = "transfac2meme $transfac2meme_args -pseudo $b $query > $memefile";
+  #$command = "transfac2meme $transfac2meme_args -pseudo $b $query > $memefile";
+  $command = "transfac2meme $transfac2meme_args -pseudo 0 $query > $memefile";
   &run_command($command);
 }
 
@@ -105,7 +107,7 @@ $command = "mhmm --type star --keep-unused $memefile > $mhmmfile";
 #
 print(STDERR "Running mhmmscan...\n");
 $command = "mhmmscan --p-thresh $pthresh --max-gap $maxgap --e-thresh $ethresh";
-$command .= " --eg-cost $egcost $mhmmscan_args $mhmmfile $database";
+$command .= " --eg-cost $egcost --pseudo-weight $b $mhmmscan_args $mhmmfile $database";
 &run_command($command);
 
 #
