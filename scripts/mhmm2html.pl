@@ -1,4 +1,4 @@
-#!/usr/bin/perl -w
+#!@WHICHPERL@ -w
 # AUTHOR: Haoyuan Zhu and William Stafford Noble and Timothy L. Bailey
 # CREATE DATE: 1/29/2002
 # PROJECT: MHMM
@@ -21,18 +21,21 @@ my $usage = "USAGE: mhmm2html [options] <file>
   Options: -alphabet dna|protein (default=dna)
            -diagram-scale <value> (default=1)\n";
 
-use FindBin;
-use File::Basename;
 
-# Use the FindBin module to locate the 2html.pl source file.
-# 2html.pl is a program written by Tim
-require "$FindBin::Bin/2html";
+# Use the FindBin module to locate the convert2html.pl source file.
+# convert2html.pl is a program written by Tim
+#require "$FindBin::Bin/convert2html";
+#use FindBin;
+#use File::Basename;
+use lib qw(@PERLMODDIR@);
+require "@PERLMODDIR@/convert2html.pl";
 
 # Get the documentation directory path by finding the
 my $docdir = "@DOCDIR@";
 
 # process_request.cgi is used to print plain text file
-my $process_request = "../cgi-bin/mhmm_process_request.cgi";
+my $process_request = "http://metameme.sdsc.edu/cgi-bin/process_request.cgi";
+#my $process_request = "../cgi-bin/mhmm_process_request.cgi";
 
 # Dimensions of motif occurrence diagrams.
 my $SCALE = 0.25;          # sequence_positions/pixel
@@ -120,7 +123,7 @@ else {
 &make_hidden_copy(\*INFILE);
 
 # Print the end of the HTML file.
-print(&make_end);
+print(&make_end(\%buttons));
 
 ########################################################################
 # Print out some introductory information.
@@ -210,8 +213,8 @@ sub make_introduction {
   print($header);
 
   # Add a "View plain text" button.
-  #print("<FORM METHOD = POST ACTION = \"$process_request\">
-  #<INPUT TYPE = SUBMIT NAME = action VALUE = 'VIEW PLAIN TEXT'>\n");
+  print("<FORM METHOD = POST ACTION = \"$process_request\">
+  <INPUT TYPE = SUBMIT NAME = action VALUE = 'VIEW PLAIN TEXT'>\n");
 
   return($program);
 } #sub make_introduction

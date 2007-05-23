@@ -311,7 +311,8 @@ close(IN);
 #
 # Print the end of the HTML file.
 #
-print(&make_end);
+print(&make_end(\%buttons));
+
 
 # cleanup files
 # note: "if ($status == 130) {cleanup(1);}" must follow $status = system(...)

@@ -85,7 +85,8 @@ SEDSPEC = \
 	-e 's%@Q_NAME@%$(NAME)%' \
 	-e 's%@MAX_TIME@%$(MAXTIME)%' \
 	-e 's%@N_PROCS@%$(NPROCS)%' \
-	-e 's%@MPI_TYPE@%$(MPITYPE)%'
+	-e 's%@MPI_TYPE@%$(MPITYPE)%' \
+	-e 's%@DOCDIR@%$(DOCDIR)%'
 
 # Needed by both MEME and Meta-MEME
 fasta-get-markov: fasta-get-markov.txt 
@@ -279,8 +280,7 @@ SCRIPTS_METAMEME = 2html mcast mhmm2html memehtml2text
 mcast: mcast.pl
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 mhmm2html: mhmm2html.pl
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
-	sed -e 's%@DOCDIR@%$(DOCDIR)%' $< > $@
+	$(SED) $(SEDSPEC) $? > $@
 #jaspar2meme: jaspar2meme.pl
 #	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 memehtml2text: memehtml2text.pl

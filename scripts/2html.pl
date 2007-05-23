@@ -745,14 +745,14 @@ sub delete_first_letter{
 # make_end
 # Add some "last" info. to the html output page
 #
-# USAGE: $end = &make_end()
+# USAGE: $end = &make_end(\%buttons)
 #--------------------------------------------------------------------------
 sub make_end{
+    my ($buttons_ref) = @_;
     my ($out, $button);
 
     # button to take user to top of form
-    $button = (defined %buttons) ? 
-      make_button_panel("!", \%buttons, "top") : "";
+    $button = make_button_panel("!", $buttons_ref, "top");
     # finish form, body and documument
     $out = "<HR>$button<BR>\n</FORM>\n</BODY>\n</HTML>\n";
     return ($out);

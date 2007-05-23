@@ -38,16 +38,20 @@ $MIN_WIDTH = 30;	# minimum width (in pixels) for motifs
 $MAX_NAME_LEN = 34;	# maximum length of truncated sequence name
 
 # Colors for the motifs and their labels (motif numbers).
-@MOTIF_COLORS=( aqua, blue, red, fuchsia,
-	yellow, lime, teal, '#444444',
-	green, silver, purple, olive,
-	navy, maroon, black, white );
-@MOTIF_LABEL_COLORS=( black, white, white, black,
-	black, black, white, white,
-	white, black, white, black,
-	white, white, white, black );
-@IC_COLORS=( red, blue, orange, green, black,
-	magenta, pink, yellow, turquoise );
+@MOTIF_COLORS=( "aqua", "blue", "red", "fuchsia",
+        "yellow", "lime", "teal", '#444444',
+        "green", "silver", "purple", "olive",
+        "navy", "maroon", "black", "white" );
+@MOTIF_LABEL_COLORS=( "black", "white", "white", "black",
+        "black", "black", "white", "white",
+        "white", "black", "white", "black",
+        "white", "white", "white", "black" );
+@IC_COLORS=( "red", "blue", "orange", "green", "black",
+        "magenta", "pink", "yellow", "turquoise" );
+
+# Added this global here--must be the same as the global in all the calling
+# programs (meme2html, mast2html), but they will obsolete soon!
+$MBPSUB = "XXX---XXX";
 
 #-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*
 #-*  SUBROUTINES
@@ -322,7 +326,8 @@ sub format_diagrams {
   #
   # calculate the approximate width of diagram
   #
-  $lno = 0;					# line number
+  $lno = 0;				# line number
+  $max_motifs = $max_spacers = 0;	# no diagrams read yet
   foreach $l (@line) {
 	  if ($stype eq "s") {
 	    ($name,$strand,$evalue,$diagram) = ($field_delim eq " ") ?
@@ -753,13 +758,14 @@ sub delete_first_letter{
 # make_end
 # Add some "last" info. to the html output page
 #
-# USAGE: $end = &make_end()
+# USAGE: $end = &make_end(\%buttons)
 #--------------------------------------------------------------------------
 sub make_end{
+    my ($buttons_ref) = @_;
     my ($out, $button);
 
     # button to take user to top of form
-    $button = make_button_panel("!", \%buttons, "top");
+    $button = make_button_panel("!", $buttons_ref, "top");
     # finish form, body and documument
     $out = "<HR>$button<BR>\n</FORM>\n</BODY>\n</HTML>\n";
     return ($out);
