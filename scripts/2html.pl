@@ -314,6 +314,7 @@ sub format_diagrams {
   # calculate the approximate width of diagram
   #
   $lno = 0;					# line number
+  $max_motifs = $max_spacers = 0;		# no diagrams found yet
   foreach $l (@line) {
 	  if ($stype eq "s") {
 	    ($name,$strand,$evalue,$diagram) = ($field_delim eq " ") ?
@@ -750,7 +751,8 @@ sub make_end{
     my ($out, $button);
 
     # button to take user to top of form
-    $button = make_button_panel("!", \%buttons, "top");
+    $button = (defined %buttons) ? 
+      make_button_panel("!", \%buttons, "top") : "";
     # finish form, body and documument
     $out = "<HR>$button<BR>\n</FORM>\n</BODY>\n</HTML>\n";
     return ($out);
