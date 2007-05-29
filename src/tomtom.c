@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
   strcat(usage, "     -dist allr|chi|fisher|pearson|rms|kullback|sandelin\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: rms (Euclidean distance)\n");
   strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
   strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
-  strcat(usage, "     -pseudocount <float>\tOnly applied if -dist allr|chi|kullback;\n\t\t\t\tdefault: 1.0\n");
+  strcat(usage, "     -pseudocount <float>\tdefault: 1.0\n");
   strcat(usage, "\n");
 
    /**********************************************
@@ -1108,33 +1108,33 @@ void allr_scores(MOTIF_T* query_motif,
 	/* The numerator of the ALLR */
  double nr_part1, nr_part2; 
 	/* 	Part 1 of the numerator  */
-	nr_part1 = (((target_motif->num_sites + PSEUDOCOUNT)*
+	nr_part1 = (((target_motif->num_sites)*
 	  (get_matrix_cell(index_target, index,
-			  target_motif->freqs) + (PSEUDOCOUNT/target_motif->alph_size))) /* nb  for target */
+			  target_motif->freqs))) /* nb  for target */
 	 * log((get_matrix_cell(index_query, index,
-			       query_motif->freqs) + (PSEUDOCOUNT/query_motif->alph_size))
+			       query_motif->freqs))
 	       / get_array_item(index,
 				background))); /* Likelihood for query */
 	 /*  Part 2 of the numerator */
-	nr_part2 = (((query_motif->num_sites + PSEUDOCOUNT)*
-	  (get_matrix_cell(index_query, index,
-			  query_motif->freqs) + (PSEUDOCOUNT/query_motif->alph_size))) /* nb  for query */
-	 * log((get_matrix_cell(index_target, index,
-			       target_motif->freqs) + (PSEUDOCOUNT/target_motif->alph_size))
-	       / get_array_item(index,
-				background))); /* Likelihood for target */
+	nr_part2 = (((query_motif->num_sites)*
+		     (get_matrix_cell(index_query, index,
+				      query_motif->freqs))) /* nb  for query */
+		    * log((get_matrix_cell(index_target, index,
+					   target_motif->freqs))
+			  / get_array_item(index,
+					   background))); /* Likelihood for target */
 	 /* Sum of the two parts. */
  SCORE_NUMERATOR += nr_part1 + nr_part2;
       /*  The denominoator of the ALLR */
       SCORE_DENOMINATOR += (
-			    ((query_motif->num_sites + PSEUDOCOUNT)
+			    ((query_motif->num_sites)
 			     *  (get_matrix_cell(index_query,
 						index,
-						query_motif->freqs) + PSEUDOCOUNT /query_motif->alph_size))/* nb for query */
-			    + ((target_motif->num_sites + PSEUDOCOUNT)
+						query_motif->freqs)))/* nb for query */
+			    + ((target_motif->num_sites)
 			       * (get_matrix_cell(index_target,
 						 index,
-						 target_motif->freqs) + PSEUDOCOUNT /target_motif->alph_size))/* nb for target */
+						 target_motif->freqs)))/* nb for target */
 			    ); /* Sum of nb for query and nb for target */
 
       } /* Nr and Dr of the score summed over the entire alphabet. */
@@ -1271,10 +1271,10 @@ void kullback_scores(MOTIF_T* query_motif,
       for (index = 0; index < query_motif->alph_size; index++) {
 	double query_freq = get_matrix_cell(index_query,
 					    index,
-					    query_motif->freqs) + PSEUDOCOUNT / query_motif->alph_size;
+					    query_motif->freqs);
 	double target_freq = get_matrix_cell(index_target,
 					     index,
-					     target_motif->freqs) + PSEUDOCOUNT / target_motif->alph_size;
+					     target_motif->freqs);
 	/* Average Kullback */
 	double avg_kull;
 	avg_kull = ((query_freq * log10(query_freq/target_freq))
@@ -1395,29 +1395,29 @@ void chi_square_scores(MOTIF_T* query_motif,
       for (index = 0; index < query_motif->alph_size; index++) {
 
 	/* Sum the query and target frequencies for the alphabet letter */
-	col_n[index] = ((query_motif->num_sites + PSEUDOCOUNT)
+	col_n[index] = ((query_motif->num_sites)
 			* ((get_matrix_cell(index_query,
 					   index,
-					   query_motif->freqs) + PSEUDOCOUNT/query_motif->alph_size)
+					   query_motif->freqs))
 			   )) /* Query frequency */
-	  + ((target_motif->num_sites + PSEUDOCOUNT)
+	  + ((target_motif->num_sites)
 	     * ((get_matrix_cell(index_target,
 				index,
-				target_motif->freqs) + PSEUDOCOUNT/target_motif->alph_size)
+				target_motif->freqs))
 		)); /* Target frequency */
       }
       
       /* Compute the score */
       for (index = 0; index < query_motif->alph_size; index++) {
-	double n_o_query = ((query_motif->num_sites + PSEUDOCOUNT)
+	double n_o_query = ((query_motif->num_sites)
 			    * ((get_matrix_cell(index_query,
 					       index,
-					       query_motif->freqs) + PSEUDOCOUNT/query_motif->alph_size)
+					       query_motif->freqs))
 			       ));
-	double n_o_target = ((target_motif->num_sites + PSEUDOCOUNT)
+	double n_o_target = ((target_motif->num_sites)
 			     * ((get_matrix_cell(index_target,
 						index,
-						target_motif->freqs) + PSEUDOCOUNT/target_motif->alph_size)
+						target_motif->freqs))
 				));
 
 	double n_e_query = col_n[index] * row_n_query / row_n;
