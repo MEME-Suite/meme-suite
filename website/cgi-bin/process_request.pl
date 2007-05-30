@@ -312,7 +312,8 @@ sub submit_pspm_to_jaspar {
   $content = $request->content;
 
   # fix bug in JASPAR output; add database field to view buttons
-  $content =~ s/rm=present/rm=present&db=$sub_db/g;
+  # remove fix: JASPAR fixed the bug
+  # $content =~ s/rm=present/rm=present&db=$sub_db/g;
 
   # display the page
   print $content;
