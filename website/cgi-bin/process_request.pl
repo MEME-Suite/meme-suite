@@ -95,7 +95,6 @@ if ($action eq "MAST") {
   submit_pspm_to_jaspar($1, $motif_db, $motif_sub_db);
 } elsif ($action =~ /^View motif summary/) {
   hidden_field('motif-summary');
-  hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
   submit_metameme();
 } elsif ($action =~ /MEME Man Page/){
