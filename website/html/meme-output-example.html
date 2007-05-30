@@ -1,61 +1,106 @@
-<!---
-##
-## $Id$
-##
-## $Log$
-## Revision 1.5  2006/01/03 01:56:14  tbailey
-## Fix documentation of PSSM and PSPM in meme-explanation.html and
-## meme-output-example.html.
-##
-## Revision 1.4  2005/08/24 05:31:24  nadya
-## update references to other thml files. use local urls.
-##
-## Revision 1.3  2005/08/24 05:28:16  nadya
-## update links
-##
-## Revision 1.2  2005/08/10 21:02:05  nadya
-## update path
-##
-## Revision 1.1.1.1  2005/07/31 20:18:20  nadya
-## Importing from meme-3.0.14, and adding configure/make
-##
-##
---->
-
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <HTML>
 <HEAD>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
 <TITLE>MEME</TITLE>
+<STYLE type="text/css">
+  TD.invisible { color: '#D5F0FF'; }
+  TD.c0 { background: aqua; color: black; }
+  TD.cw0 { background: aqua; color: black; font: 50% sans-serif; }
+  TD.c1 { background: blue; color: white; }
+  TD.cw1 { background: blue; color: white; font: 50% sans-serif; }
+  TD.c2 { background: red; color: white; }
+  TD.cw2 { background: red; color: white; font: 50% sans-serif; }
+  TD.c3 { background: fuchsia; color: black; }
+  TD.cw3 { background: fuchsia; color: black; font: 50% sans-serif; }
+  TD.c4 { background: yellow; color: black; }
+  TD.cw4 { background: yellow; color: black; font: 50% sans-serif; }
+  TD.c5 { background: lime; color: black; }
+  TD.cw5 { background: lime; color: black; font: 50% sans-serif; }
+  TD.c6 { background: teal; color: white; }
+  TD.cw6 { background: teal; color: white; font: 50% sans-serif; }
+  TD.c7 { background: #444444; color: white; }
+  TD.cw7 { background: #444444; color: white; font: 50% sans-serif; }
+  TD.c8 { background: green; color: white; }
+  TD.cw8 { background: green; color: white; font: 50% sans-serif; }
+  TD.c9 { background: silver; color: black; }
+  TD.cw9 { background: silver; color: black; font: 50% sans-serif; }
+  TD.c10 { background: purple; color: white; }
+  TD.cw10 { background: purple; color: white; font: 50% sans-serif; }
+  TD.c11 { background: olive; color: black; }
+  TD.cw11 { background: olive; color: black; font: 50% sans-serif; }
+  TD.c12 { background: navy; color: white; }
+  TD.cw12 { background: navy; color: white; font: 50% sans-serif; }
+  TD.c13 { background: maroon; color: white; }
+  TD.cw13 { background: maroon; color: white; font: 50% sans-serif; }
+  TD.c14 { background: black; color: white; }
+  TD.cw14 { background: black; color: white; font: 50% sans-serif; }
+  TD.c15 { background: white; color: black; }
+  TD.cw15 { background: white; color: black; font: 50% sans-serif; }
+  B.red { color: red; }
+  TD.red { color: red; }
+  TH.red { color: red; }
+  B.blue { color: blue; }
+  TD.blue { color: blue; }
+  TH.blue { color: blue; }
+  B.orange { color: orange; }
+  TD.orange { color: orange; }
+  TH.orange { color: orange; }
+  B.green { color: green; }
+  TD.green { color: green; }
+  TH.green { color: green; }
+  B.black { color: black; }
+  TD.black { color: black; }
+  TH.black { color: black; }
+  B.magenta { color: magenta; }
+  TD.magenta { color: magenta; }
+  TH.magenta { color: magenta; }
+  B.pink { color: pink; }
+  TD.pink { color: pink; }
+  TH.pink { color: pink; }
+  B.yellow { color: yellow; }
+  TD.yellow { color: yellow; }
+  TH.yellow { color: yellow; }
+  B.turquoise { color: turquoise; }
+  TD.turquoise { color: turquoise; }
+  TH.turquoise { color: turquoise; }
+</STYLE>
 </HEAD>
-<BODY BGCOLOR=#D5F0FF>
-<A NAME=top_buttons>
-<TABLE ALIGN=LEFT CELLSPACING=0><TR>
-  <TD BGCOLOR=#DDDDFF><A HREF=#command><B>Command line</B></A>
-  <TD BGCOLOR=#00FFFF><A HREF=#sequences><B>Training Set</B></A>
-  <TD BGCOLOR=#DDFFDD><A HREF=#summary1><B>First Motif</B></A>
-  <TD BGCOLOR=#FFDDFF><A HREF=#motif-summary><B>Summary of Motifs</B></A>
-  <TD BGCOLOR=#00FF00><A HREF=#stopped><B>Termination</B></A>
-  <TD BGCOLOR=#FFFF00><A HREF=#explanation><B>Explanation</B></A></TABLE>
+<BODY BGCOLOR='#D5F0FF'>
+<A NAME='top_buttons'></A><HR>
+<TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDDFF'><A HREF="#command"><B>Command line</B></A>
+  <TD BGCOLOR='#00FFFF'><A HREF="#sequences"><B>Training Set</B></A>
+  <TD BGCOLOR='#DDFFDD'><A HREF="#summary1"><B>First Motif</B></A>
+  <TD BGCOLOR='#FFDDFF'><A HREF="#motif-summary"><B>Summary of Motifs</B></A>
+  <TD BGCOLOR='#00FF00'><A HREF="#stopped"><B>Termination</B></A>
+  <TD BGCOLOR='#FFFF00'><A HREF="#explanation"><B>Explanation</B></A></TABLE>
 <BR CLEAR=LEFT>
 
 <FORM ENCTYPE = "application/x-www-form-urlencoded" METHOD = POST
-ACTION = "cgi-bin/process_request.cgi">
-<B><BR><INPUT TYPE = SUBMIT NAME = action VALUE = 'MAST'> Search sequence databases with these motifs using <A HREF='mast-intro.html'>MAST.</A><BR><INPUT TYPE = SUBMIT NAME = action VALUE = 'BLOCKS'> Submit these motifs to <A HREF='http://blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</A><BR><INPUT TYPE = SUBMIT NAME = action VALUE = 'MetaMEME'> Build and use a motif-based hidden Markov model (HMM) using <A HREF='http://metameme.sdsc.edu'>Meta-MEME.</A> </B><BR CLEAR=LEFT>
-<CENTER><H3><A NAME=version><HR></A>
-<A HREF=#version_doc>MEME - Motif discovery tool</A> 
-<HR></H3></CENTER>
+TARGET = "_new"
+ACTION = "http://meme.nbcr.net/meme/cgi-bin/process_request.cgi">
+<B>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'MAST'> Search sequence databases with these motifs using <A HREF='http://meme.nbcr.net/meme/mast-intro.html'>MAST.</A>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'BLOCKS'> Submit these motifs to <A HREF='http://blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</A>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'MetaMEME'> Build and use a motif-based hidden Markov model (HMM) using <A HREF='http://metameme.sdsc.edu'>Meta-MEME.</A>
+</B><BR CLEAR=LEFT>
+<HR><CENTER><A NAME=version></A>
+  <BIG><B> <A HREF="#version_doc">MEME - Motif discovery tool</A> 
+</B></BIG></CENTER><HR>
 <P>
-MEME version 3.0 (Release date: 2001/03/03 13:05:22)
+MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
 <P>
 For further information on how to interpret these results or to get
-a copy of the MEME software please access <A HREF=http://meme.nbcr.net>http://meme.nbcr.net</A>.
+a copy of the MEME software please access <A HREF="http://meme.nbcr.net.">http://meme.nbcr.net.</A>
 <P>
 This file may be used as input to the MAST algorithm for searching
 sequence databases for matches to groups of motifs.  MAST is available
-for interactive use and downloading at <A HREF=http://meme.nbcr.net>http://meme.nbcr.net</A>.
+for interactive use and downloading at <A HREF="http://meme.nbcr.net.">http://meme.nbcr.net.</A>
 
-<CENTER><H3><A NAME=reference><HR></A>
-<A HREF=#reference_doc>REFERENCE</A> 
-<HR></H3></CENTER>
+<HR><CENTER><A NAME=reference></A>
+  <BIG><B> <A HREF="#reference_doc">REFERENCE</A> 
+</B></BIG></CENTER><HR>
 <P>
 If you use this program in your research, please cite:
 <P>
@@ -65,1596 +110,1451 @@ motifs in biopolymers", Proceedings of the Second International
 Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
 AAAI Press, Menlo Park, California, 1994.
 
-<CENTER><H3><A NAME=sequences><HR></A>
-<A HREF=#sequences_doc>TRAINING SET</A> 
-<HR></H3></CENTER>
+<HR><CENTER><A NAME=sequences></A>
+  <BIG><B> <A HREF="#sequences_doc">TRAINING SET</A> 
+</B></BIG></CENTER><HR>
 <PRE>
-DATAFILE= D:\seqs
-ALPHABET= ACDEFGHIKLMNPQRSTVWY
-Sequence name           Weight Length  Sequence name           Weight Length  
--------------           ------ ------  -------------           ------ ------  
-ICYA_MANSE              1.0000    189  LACB_BOVIN              1.0000    178  
-BBP_PIEBR               1.0000    173  RETB_BOVIN              1.0000    183  
-MUP2_MOUSE              1.0000    180  
+DATAFILE= tests/common/crp0.s
+ALPHABET= ACGT
+Sequence name            Weight Length  Sequence name            Weight Length  
+-------------            ------ ------  -------------            ------ ------  
+ce1cg                    1.0000    105  ara                      1.0000    105  
+bglr1                    1.0000    105  crp                      1.0000    105  
+cya                      1.0000    105  deop2                    1.0000    105  
+gale                     1.0000    105  ilv                      1.0000    105  
+lac                      1.0000    105  male                     1.0000    105  
+malk                     1.0000    105  malt                     1.0000    105  
+ompa                     1.0000    105  tnaa                     1.0000    105  
+uxu1                     1.0000    105  pbr322                   1.0000    105  
+trn9cat                  1.0000    105  tdc                      1.0000    105  
 </PRE>
-<INPUT TYPE = HIDDEN NAME = name VALUE = "D:\seqs" >
-<INPUT TYPE = HIDDEN NAME = alphabet VALUE = "ACDEFGHIKLMNPQRSTVWY" >
+<INPUT TYPE = HIDDEN NAME = name VALUE = "tests/common/crp0.s" >
+<INPUT TYPE = HIDDEN NAME = alphabet VALUE = "ACGT" >
 <INPUT TYPE = HIDDEN NAME = url VALUE = "http://meme.nbcr.net/meme" >
 
-<CENTER><H3><A NAME=command><HR></A>
-<A HREF=#command_doc>COMMAND LINE SUMMARY</A> 
-<HR></H3></CENTER>
+<HR><CENTER><A NAME=command></A>
+  <BIG><B> <A HREF="#command_doc">COMMAND LINE SUMMARY</A> 
+</B></BIG></CENTER><HR>
 <PRE>
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme meme.6266.data -protein -mod zoops -nmotifs 3 -minw 6 -maxw 50 -evt 10000 -time 7200 -nostatus -maxiter 20 
+command: meme tests/common/crp0.s -dna -nmotifs 3 -minw 6 -maxw 50 -maxiter 20 -dir /home/t.bailey/MEME/SVNROOT/trunk/INSTALLED 
 
-model:  mod=         zoops    nmotifs=         3    evt=         10000
+model:  mod=         zoops    nmotifs=         3    evt=           inf
 object function=  E-value of product of p-values
 width:  minw=            6    maxw=           50    minic=        0.00
 width:  wg=             11    ws=              1    endgaps=       yes
-nsites: minsites=        2    maxsites=        5    wnsites=       0.8
-theta:  prob=            1    spmap=         pam    spfuzz=        120
-em:     prior=       megap    b=            4515    maxiter=        20
+nsites: minsites=        2    maxsites=       18    wnsites=       0.8
+theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+em:     prior=   dirichlet    b=            0.01    maxiter=        20
         distance=    1e-05
-data:   n=             903    N=               5
-
+data:   n=            1890    N=              18
+strands: +
 sample: seed=            0    seqfrac=         1
-Dirichlet mixture priors file: prior30.plib
 Letter frequencies in dataset:
-A 0.072 C 0.029 D 0.069 E 0.078 F 0.043 G 0.058 H 0.025 I 0.048 K 0.086 
-L 0.087 M 0.018 N 0.053 P 0.032 Q 0.029 R 0.031 S 0.059 T 0.048 V 0.070 
-W 0.017 Y 0.050 
+A 0.303 C 0.183 G 0.209 T 0.306 
 Background letter frequencies (from dataset with add-one prior applied):
-A 0.072 C 0.029 D 0.068 E 0.077 F 0.043 G 0.057 H 0.026 I 0.048 K 0.086 
-L 0.087 M 0.018 N 0.053 P 0.033 Q 0.029 R 0.031 S 0.059 T 0.048 V 0.069 
-W 0.017 Y 0.050 
+A 0.303 C 0.183 G 0.209 T 0.306 
 </PRE>
+<INPUT TYPE = HIDDEN NAME = bgfreq VALUE = "
+A 0.303 C 0.183 G 0.209 T 0.306 
+" >
 
-<CENTER><H3><A NAME=summary1><HR></A>
-<A HREF=#summary_doc><TABLE ALIGN=LEFT CELLSPACING=0><TR>
-  <TD BGCOLOR=#OOFFFF><A HREF=#motif-summary><B>P</B></A>
-  <TD BGCOLOR=#FFFFOO><A HREF=#summary2><B>N</B></A></TABLE>
-MOTIF  1
-</A>  &nbsp&nbsp&nbsp width = 26     &nbsp&nbsp&nbsp sites =   5    &nbsp&nbsp&nbsp llr = 244    &nbsp&nbsp&nbsp E-value = 5.0e-006<BR CLEAR=LEFT>
-<HR></H3></CENTER>
-<TABLE CELLPADDING=0 CELLSPACING=1>
-<TR><TD COLSPAN=8><TH><A NAME=simplified1 HREF=#simplified_doc>Simplified</A><TH ALIGN=RIGHT>A<TH><TD
-  >:<TD>6<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>2<TD>2<TD>:<TD>6<TD
-  >:<TD>2<TD>:<TD>:<TD>2<TD>:<TD
-  >8<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>pos.-specific</A><TH ALIGN=RIGHT>C<TH><TD
-  >2<TD>:<TD>4<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>probability</A><TH ALIGN=RIGHT>D<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>2<TD>2<TD>:<TD
-  >8<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>matrix</A><TH ALIGN=RIGHT>E<TH><TD
-  >:<TD>:<TD>2<TD>2<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >:<TD>:<TD>2<TD>:<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>4<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>F<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>8<TD
-  >:<TD>:<TD>:<TD>:<TD>4<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>G<TH><TD
-  >4<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>2<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >a<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>H<TH><TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>:<TD>:<TD>4<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>I<TH><TD
-  >:<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>4<TD
-  >2<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>K<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >4<TD>:<TD>2<TD>2<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>4<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>6</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>L<TH><TD
-  >:<TD>:<TD>2<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>2</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>M<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>2<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>2</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>N<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>2<TD>6<TD>:<TD
-  >2<TD>:<TD>:<TD>2<TD>:<TD>2<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>P<TH><TD
-  >:<TD>:<TD>:<TD>4<TD>:<TD>:<TD
-  >:<TD>4<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>Q<TH><TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>2<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>R<TH><TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>:<TD
-  >2<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>S<TH><TD
-  >:<TD>:<TD>:<TD>2<TD>2<TD>2<TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>4<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>T<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>4<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>4<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>V<TH><TD
-  >:<TD>:<TD>2<TD>:<TD>2<TD>4<TD
-  >:<TD>2<TD>4<TD>:<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>W<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>a<TD>2<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>Y<TH><TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>4<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TD COLSPAN=8><TH> <A NAME=IC1>          bits    </A><TH ALIGN=RIGHT>5.9<TH><TD
+<HR><CENTER><A NAME=summary1></A>
+ <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#OOFFFF'><A HREF="#motif-summary"><B>P</B></A>
+  <TD BGCOLOR='#FFFFOO'><A HREF="#summary2"><B>N</B></A></TABLE> <BIG><B> <A HREF="#summary_doc">MOTIF  1</A>  &nbsp;&nbsp;&nbsp; width = 19     &nbsp;&nbsp;&nbsp; sites =  17    &nbsp;&nbsp;&nbsp; llr = 175    &nbsp;&nbsp;&nbsp; E-value = 4.1e-009<BR CLEAR=LEFT>
+</B></BIG></CENTER><HR>
+<TABLE SUMMARY='motif description' CELLPADDING=0 CELLSPACING=1>
+<TR><TD COLSPAN=8><TH><A NAME='simplified1' HREF="#simplified_doc">Simplified</A><TH ALIGN=RIGHT>A<TH><TD 
+  >:<TD>:<TD>:<TD>2<TD>8<TD>3<TD 
+  >3<TD>1<TD>5<TD>1<TD>2<TD>:<TD 
+  >1<TD>8<TD>1<TD>8<TD>2<TD>4<TD 
+  >4
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">pos.-specific</A><TH ALIGN=RIGHT>C<TH><TD 
+  >2<TD>1<TD>1<TD>:<TD>1<TD>2<TD 
+  >4<TD>2<TD>:<TD>2<TD>2<TD>1<TD 
+  >9<TD>:<TD>9<TD>1<TD>4<TD>:<TD 
+  >1
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">probability</A><TH ALIGN=RIGHT>G<TH><TD 
+  >:<TD>6<TD>:<TD>8<TD>:<TD>2<TD 
+  >2<TD>4<TD>2<TD>6<TD>3<TD>1<TD 
+  >:<TD>2<TD>:<TD>1<TD>1<TD>:<TD 
+  >:
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">matrix</A><TH ALIGN=RIGHT>T<TH><TD 
+  >8<TD>3<TD>9<TD>1<TD>1<TD>4<TD 
+  >1<TD>3<TD>3<TD>1<TD>3<TD>8<TD 
+  >1<TD>1<TD>1<TD>1<TD>4<TD>6<TD 
+  >6
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TD COLSPAN=8><TH> <A NAME='IC1'>          bits    </A><TH ALIGN=RIGHT>2.5<TH><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
-  ><TD><TD BGCOLOR=BLUE>&nbsp<TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>5.3<TH><TD
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>2.2<TH><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
-  ><TD><TD BGCOLOR=BLUE>&nbsp<TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>4.7<TH><TD
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>2.0<TH><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
-  ><TD><TD BGCOLOR=BLUE>&nbsp<TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>4.1<TH><TD
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.7<TH><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
+   BGCOLOR="blue">&nbsp;<TD><TD BGCOLOR="blue">&nbsp;<TD
+  ><TD><TD><TD
+  >
+<TR><TD COLSPAN=8><TH> <A HREF="#IC_doc"> Information </A><TH ALIGN=RIGHT>1.5<TH><TD
+  ><TD><TD BGCOLOR="green">&nbsp;<TD
   ><TD><TD><TD
   ><TD><TD><TD
-   BGCOLOR=ORANGE>&nbsp<TD><TD BGCOLOR=BLUE>&nbsp<TD
   ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH> <A HREF=#IC_doc> Information </A><TH ALIGN=RIGHT>3.5<TH><TD
+   BGCOLOR="blue">&nbsp;<TD><TD BGCOLOR="blue">&nbsp;<TD
+  ><TD><TD><TD
+  >
+<TR><TD COLSPAN=8><TH> <A HREF="#IC_doc"> content </A><TH ALIGN=RIGHT>1.2<TH><TD
+   BGCOLOR="green">&nbsp;<TD><TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
   ><TD><TD><TD
   ><TD><TD><TD
+   BGCOLOR="blue">&nbsp;<TD><TD BGCOLOR="blue">&nbsp;<TD
   ><TD><TD><TD
-  ><TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD><TD><TD
+  >
+<TR><TD COLSPAN=8><TH> (14.8 bits)<TH ALIGN=RIGHT>1.0<TH><TD
+   BGCOLOR="green">&nbsp;<TD BGCOLOR="orange">&nbsp;<TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
   ><TD><TD><TD
-   BGCOLOR=ORANGE>&nbsp<TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH> <A HREF=#IC_doc> content </A><TH ALIGN=RIGHT>2.9<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD><TD
+  ><TD><TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD><TD BGCOLOR="blue">&nbsp;<TD
   ><TD><TD><TD
-  ><TD BGCOLOR=BLACK>&nbsp<TD><TD
-  ><TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD><TD><TD
-  ><TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=ORANGE>&nbsp<TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD><TD><TD
-   BGCOLOR=BLUE>&nbsp<TD></TR>
-<TR><TD COLSPAN=8><TH> (70.4 bits)<TH ALIGN=RIGHT>2.3<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-  ><TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD><TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=ORANGE>&nbsp<TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=RED>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.8<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=ORANGE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=RED>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.2<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=ORANGE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=RED>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.6<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=ORANGE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=RED>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.0<TH><TD COLSPAN=26.> <HR></TR>
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TD COLSPAN=8><TH><A NAME=consensus1 HREF=#consensus_doc>Multilevel           </A><TD><TH><TD
-  ><FONT COLOR=ORANGE><TT><B>G</B><TD><FONT COLOR=BLUE><TT><B>A</B><TD
-  ><FONT COLOR=BLUE><TT><B>C</B><TD><FONT COLOR=YELLOW><TT><B>P</B><TD
-  ><FONT COLOR=BLUE><TT><B>A</B><TD><FONT COLOR=BLUE><TT><B>V</B><TD
-  ><FONT COLOR=RED><TT><B>K</B><TD><FONT COLOR=YELLOW><TT><B>P</B><TD
-  ><FONT COLOR=BLUE><TT><B>V</B><TD><FONT COLOR=MAGENTA><TT><B>D</B><TD
-  ><FONT COLOR=GREEN><TT><B>N</B><TD><FONT COLOR=BLUE><TT><B>F</B><TD
-  ><FONT COLOR=MAGENTA><TT><B>D</B><TD><FONT COLOR=BLUE><TT><B>I</B><TD
-  ><FONT COLOR=GREEN><TT><B>S</B><TD><FONT COLOR=RED><TT><B>K</B><TD
-  ><FONT COLOR=BLUE><TT><B>F</B><TD><FONT COLOR=BLUE><TT><B>A</B><TD
-  ><FONT COLOR=ORANGE><TT><B>G</B><TD><FONT COLOR=GREEN><TT><B>T</B><TD
-  ><FONT COLOR=BLUE><TT><B>W</B><TD><FONT COLOR=PINK><TT><B>H</B><TD
-  ><FONT COLOR=MAGENTA><TT><B>E</B><TD><FONT COLOR=BLUE><TT><B>I</B><TD
-  ><FONT COLOR=BLUE><TT><B>A</B><TD><FONT COLOR=RED><TT><B>K</B></TR>
-<TR><TD COLSPAN=8><TH><A HREF=#consensus_doc>consensus            </A><TD><TH><TD
-  ><FONT COLOR=BLUE><TT>C<TD><FONT COLOR=RED><TT>R<TD
-  ><FONT COLOR=MAGENTA><TT>E<TD><FONT COLOR=MAGENTA><TT>E<TD
-  ><FONT COLOR=MAGENTA><TT>D<TD><FONT COLOR=BLUE><TT>F<TD
-  ><FONT COLOR=GREEN><TT>Q<TD><FONT COLOR=GREEN><TT>T<TD
-  ><FONT COLOR=ORANGE><TT>G<TD><FONT COLOR=MAGENTA><TT>E<TD
-  ><FONT COLOR=MAGENTA><TT>D<TD><FONT COLOR=BLUE><TT>L<TD
-  ><FONT COLOR=GREEN><TT>N<TD><FONT COLOR=RED><TT>K<TD
-  ><FONT COLOR=BLUE><TT>A<TD><FONT COLOR=BLUE><TT>A<TD
-  ><FONT COLOR=BLUE><TT>I<TD><FONT COLOR=PINK><TT>H<TD
-  ><TD><FONT COLOR=BLUE><TT>A<TD
-  ><TD><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><FONT COLOR=BLUE><TT>A<TD><FONT COLOR=BLUE><TT>L<TD
-  ><FONT COLOR=BLUE><TT>I<TD><FONT COLOR=BLUE><TT>L</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#consensus_doc>sequence             </A><TD><TH><TD
-  ><FONT COLOR=PINK><TT>H<TD><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><FONT COLOR=BLUE><TT>L<TD><FONT COLOR=BLUE><TT>I<TD
-  ><FONT COLOR=MAGENTA><TT>E<TD><FONT COLOR=GREEN><TT>S<TD
-  ><FONT COLOR=RED><TT>R<TD><FONT COLOR=BLUE><TT>V<TD
-  ><FONT COLOR=RED><TT>K<TD><FONT COLOR=RED><TT>K<TD
-  ><FONT COLOR=ORANGE><TT>G<TD><TD
-  ><TD><FONT COLOR=BLUE><TT>L<TD
-  ><FONT COLOR=MAGENTA><TT>E<TD><FONT COLOR=GREEN><TT>N<TD
-  ><FONT COLOR=BLUE><TT>V<TD><FONT COLOR=GREEN><TT>N<TD
-  ><TD><FONT COLOR=MAGENTA><TT>E<TD
-  ><TD><FONT COLOR=BLUE><TT>W<TD
-  ><FONT COLOR=GREEN><TT>S<TD><FONT COLOR=BLUE><TT>M<TD
-  ><TD><FONT COLOR=BLUE><TT>M</TR>
-<TR><TD COLSPAN=8><TH>                     <TD><TH><TD
-  ><FONT COLOR=GREEN><TT>Q<TD><TD
-  ><FONT COLOR=BLUE><TT>V<TD><FONT COLOR=GREEN><TT>S<TD
-  ><FONT COLOR=GREEN><TT>S<TD><FONT COLOR=GREEN><TT>T<TD
-  ><FONT COLOR=GREEN><TT>S<TD><TD
-  ><FONT COLOR=BLUE><TT>M<TD><FONT COLOR=GREEN><TT>N<TD
-  ><TD><TD
-  ><TD><FONT COLOR=BLUE><TT>V<TD
-  ><FONT COLOR=GREEN><TT>Q<TD><FONT COLOR=RED><TT>R<TD
-  ><FONT COLOR=TURQUOISE><TT>Y<TD><TD
-  ><TD><FONT COLOR=RED><TT>K<TD
-  ><TD><TD
-  ><FONT COLOR=GREEN><TT>T<TD><FONT COLOR=BLUE><TT>V<TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                     <TD><TH><TD
-  ><TD><TD
-  ><TD><TD
-  ><FONT COLOR=BLUE><TT>V<TD><TD
-  ><TD><TD
-  ><TD><FONT COLOR=RED><TT>R<TD
-  ><TD><TD
-  ><TD><FONT COLOR=BLUE><TT>W<TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD></TR>
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.7<TH><TD
+   BGCOLOR="green">&nbsp;<TD BGCOLOR="orange">&nbsp;<TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+  ><TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD><TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD><TD BGCOLOR="green">&nbsp;<TD
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.5<TH><TD
+   BGCOLOR="green">&nbsp;<TD BGCOLOR="orange">&nbsp;<TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+  ><TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD><TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD><TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.2<TH><TD
+   BGCOLOR="green">&nbsp;<TD BGCOLOR="orange">&nbsp;<TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+   BGCOLOR="black">&nbsp;<TD BGCOLOR="black">&nbsp;<TD BGCOLOR="black">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD><TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="black">&nbsp;<TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.0<TH><TD COLSPAN=19> <HR>
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TD COLSPAN=8><TH><A NAME='consensus1' HREF="#consensus_doc">Multilevel           </A><TD><TH><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD>
+<TR><TD COLSPAN=8><TH><A HREF="#consensus_doc">consensus            </A><TD><TH><TD CLASS=black
+  ></TD><TD CLASS=green><TT>T</TT></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=red><TT>A</TT></TD><TD CLASS=red
+  ><TT>A</TT></TD><TD CLASS=green><TT>T</TT></TD><TD CLASS=green
+  ><TT>T</TT></TD><TD CLASS=blue><TT>C</TT></TD><TD CLASS=green
+  ><TT>T</TT></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=green
+  ><TT>T</TT></TD><TD CLASS=red><TT>A</TT></TD><TD CLASS=red
+  ><TT>A</TT></TD>
+<TR><TD COLSPAN=8><TH><A HREF="#consensus_doc">sequence             </A><TD><TH><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=orange
+  ><TT>G</TT></TD><TD CLASS=blue><TT>C</TT></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=blue
+  ><TT>C</TT></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD>
+<TR><TD COLSPAN=8><TH>                     <TD><TH><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD>
 
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TH ALIGN=LEFT>NAME<TH>&nbsp<TH>&nbsp<TH>&nbsp<TH>START<TH>&nbsp<TH><NOBR>P-VALUE<NOBR><TH>&nbsp<TH>&nbsp<TH>&nbsp<TH>&nbsp<TH><TH COLSPAN=26 ALIGN=CENTER><A NAME=sites1 HREF=#sites_doc>SITES</TR></A><TH>&nbsp
-<TR><TD>BBP_PIEBR<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>6<TD><TD ALIGN=RIGHT><NOBR>1.34e-24</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>NVYHD<TD><TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=BLUE><TT>C<TD><B><FONT COLOR=YELLOW><TT>P<TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=YELLOW><TT>P<TD
-  ><B><FONT COLOR=BLUE><TT>V<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=MAGENTA><TT>D<TD><B><FONT COLOR=BLUE><TT>W<TD
-  ><B><FONT COLOR=GREEN><TT>S<TD><B><FONT COLOR=GREEN><TT>N<TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=BLUE><TT>W<TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=RED><TT>K<TD><TD><TD ALIGN=LEFT><TT>YPNSVEKYGK</TR>
-<TR><TD>ICYA_MANSE<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>7<TD><TD ALIGN=RIGHT><NOBR>2.61e-24</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>GDIFYP<TD><TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=BLUE><TT>C<TD><B><FONT COLOR=YELLOW><TT>P<TD
-  ><B><FONT COLOR=MAGENTA><TT>D<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=YELLOW><TT>P<TD
-  ><B><FONT COLOR=BLUE><TT>V<TD><B><FONT COLOR=GREEN><TT>N<TD
-  ><B><FONT COLOR=MAGENTA><TT>D<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=MAGENTA><TT>D<TD><B><FONT COLOR=BLUE><TT>L<TD
-  ><B><FONT COLOR=GREEN><TT>S<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=BLUE><TT>F<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=RED><TT>K<TD><TD><TD ALIGN=LEFT><TT>LPLENENQGK</TR>
-<TR><TD>RETB_BOVIN<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>4<TD><TD ALIGN=RIGHT><NOBR>1.83e-19</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>ERD<TD><TD
-  ><B><FONT COLOR=BLUE><TT>C<TD><B><FONT COLOR=RED><TT>R<TD
-  ><B><FONT COLOR=BLUE><TT>V<TD><B><FONT COLOR=GREEN><TT>S<TD
-  ><B><FONT COLOR=GREEN><TT>S<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=RED><TT>R<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=MAGENTA><TT>E<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=MAGENTA><TT>D<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=RED><TT>R<TD
-  ><B><FONT COLOR=BLUE><TT>F<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=GREEN><TT>T<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=BLUE><TT>M<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=RED><TT>K<TD><TD><TD ALIGN=LEFT><TT>KDPEGLFLQD</TR>
-<TR><TD>LACB_BOVIN<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>15<TD><TD ALIGN=RIGHT><NOBR>2.99e-18</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>LLALALTCGA<TD><TD
-  ><B><FONT COLOR=GREEN><TT>Q<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=BLUE><TT>V<TD><B><FONT COLOR=GREEN><TT>T<TD
-  ><B><FONT COLOR=GREEN><TT>Q<TD><B><FONT COLOR=GREEN><TT>T<TD
-  ><B><FONT COLOR=BLUE><TT>M<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=BLUE><TT>L<TD
-  ><B><FONT COLOR=MAGENTA><TT>D<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=GREEN><TT>Q<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=BLUE><TT>V<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=GREEN><TT>T<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=GREEN><TT>S<TD><B><FONT COLOR=BLUE><TT>L<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=BLUE><TT>M<TD><TD><TD ALIGN=LEFT><TT>AASDISLLDA</TR>
-<TR><TD>MUP2_MOUSE<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>17<TD><TD ALIGN=RIGHT><NOBR>6.78e-17</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>LCLGLTLVCV<TD><TD
-  ><B><FONT COLOR=PINK><TT>H<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=MAGENTA><TT>E<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=GREEN><TT>S<TD
-  ><B><FONT COLOR=GREEN><TT>S<TD><B><FONT COLOR=GREEN><TT>T<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=RED><TT>R<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=BLUE><TT>I<TD><B><FONT COLOR=GREEN><TT>N<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=MAGENTA><TT>E<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=BLUE><TT>I<TD><B><FONT COLOR=BLUE><TT>L<TD><TD><TD ALIGN=LEFT><TT>ASDKREKIED</TR>
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TH ALIGN=LEFT>NAME<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH>START<TH>&nbsp;<TH>P-VALUE<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH><TH COLSPAN=19 ALIGN=CENTER><A NAME='sites1' HREF="#sites_doc">SITES</A><TH>&nbsp;
+<TR><TD>ompa<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>51<TD><TD ALIGN=RIGHT>3.07e-07<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>TTTTCATATG</TT><TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>GTAAGTTTTC</TT>
+<TR><TD>male<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>17<TD><TD ALIGN=RIGHT>3.07e-07<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>CCGCCAATTC</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>AGCGACGGTG</TT>
+<TR><TD>deop2<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>10<TD><TD ALIGN=RIGHT>4.90e-07<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>AGTGAATTA</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>CAGTGATGCA</TT>
+<TR><TD>ara<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>58<TD><TD ALIGN=RIGHT>6.87e-07<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>ACATTGATTA</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TGCTATGCCA</TT>
+<TR><TD>lac<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>12<TD><TD ALIGN=RIGHT>1.31e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>ACGCAATTAA</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TAGGCACCCC</TT>
+<TR><TD>tdc<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>79<TD><TD ALIGN=RIGHT>2.63e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>TGAAAGTTAA</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>ATCCTGTT</TT>
+<TR><TD>bglr1<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>79<TD><TD ALIGN=RIGHT>2.89e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>AGTTAATAAC</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TTATCAAT</TT>
+<TR><TD>tnaa<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>74<TD><TD ALIGN=RIGHT>3.18e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>CCCGAACGAT</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>AAACAATTTC</TT>
+<TR><TD>ce1cg<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>64<TD><TD ALIGN=RIGHT>3.18e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>AGACTGTTTT</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>ATGGAAGTCC</TT>
+<TR><TD>pbr322<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>56<TD><TD ALIGN=RIGHT>3.49e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>CCATATGCGG</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>GCGTAAGGAG</TT>
+<TR><TD>crp<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>66<TD><TD ALIGN=RIGHT>5.04e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>ACTGCATGTA</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>CCGTGCAGTA</TT>
+<TR><TD>gale<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>45<TD><TD ALIGN=RIGHT>7.17e-06<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>ATTCCACTAA</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TTCGCATCTT</TT>
+<TR><TD>uxu1<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>20<TD><TD ALIGN=RIGHT>2.24e-05<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>GTGAAATTGT</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TTAGAATTCG</TT>
+<TR><TD>malt<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>44<TD><TD ALIGN=RIGHT>3.26e-05<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>GATTTGGAAT</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>AGACACATAA</TT>
+<TR><TD>cya<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>53<TD><TD ALIGN=RIGHT>3.26e-05<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>ATCAGCAAGG</TT><TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TAGACCATTT</TT>
+<TR><TD>malk<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>64<TD><TD ALIGN=RIGHT>5.00e-05<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>TAAGGAATTT</TT><TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>ATCGTGGCGA</TT>
+<TR><TD>ilv<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>42<TD><TD ALIGN=RIGHT>5.36e-05<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>CAGTACAAAA</TT><TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TTCCCTTTGC</TT>
 </TABLE>
-<CENTER><H3><A NAME=diagrams1><HR></A>
-<A HREF=#diagrams_doc>	Motif 1 block diagrams</A> 
-<HR></H3></CENTER>
-<TABLE BORDER=1>
-<TR><TH>Name<TH>Lowest<BR>p-value<TH ALIGN=LEFT>&nbsp&nbsp Motifs
+<HR><CENTER><A NAME=diagrams1></A>
+  <BIG><B> <A HREF="#diagrams_doc">	Motif 1 block diagrams</A> 
+</B></BIG></CENTER><HR>
+<TABLE SUMMARY='motif diagrams' BORDER=1>
+<TR><TH>Name<TH>Lowest<BR>p-value<TH ALIGN=LEFT>&nbsp;&nbsp; Motifs
 <TR>
-  <TD><A NAME=d2></A>BBP_PIEBR
- <TD ALIGN=RIGHT NOWRAP>1.3e-24
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=10><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=284><HR SIZE=4 NOSHADE>
-  <TD WIDTH=54>
- </TABLE>
-<TR>
-  <TD><A NAME=d0></A>ICYA_MANSE
- <TD ALIGN=RIGHT NOWRAP>2.6e-24
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=12><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=314><HR SIZE=4 NOSHADE>
+  <TD><A NAME=d12></A>ompa
+ <TD ALIGN=RIGHT NOWRAP>3.1e-07
+ <TD><TABLE SUMMARY='diagram 12' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=100><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=72><HR SIZE=4 NOSHADE>
   <TD WIDTH=22>
  </TABLE>
 <TR>
-  <TD><A NAME=d3></A>RETB_BOVIN
- <TD ALIGN=RIGHT NOWRAP>1.8e-19
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=6><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=308><HR SIZE=4 NOSHADE>
-  <TD WIDTH=34>
- </TABLE>
-<TR>
-  <TD><A NAME=d1></A>LACB_BOVIN
- <TD ALIGN=RIGHT NOWRAP>3e-18
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=28><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=276><HR SIZE=4 NOSHADE>
-  <TD WIDTH=44>
- </TABLE>
-<TR>
-  <TD><A NAME=d4></A>MUP2_MOUSE
- <TD ALIGN=RIGHT NOWRAP>6.8e-17
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD><A NAME=d9></A>male
+ <TD ALIGN=RIGHT NOWRAP>3.1e-07
+ <TD><TABLE SUMMARY='diagram 9' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
   <TD WIDTH=32><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=276><HR SIZE=4 NOSHADE>
-  <TD WIDTH=40>
- </TABLE>
-<TR><TH COLSPAN=2 ROWSPAN=2 ALIGN=LEFT><FONT COLOR=BLUE>SCALE
-  <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-    <TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-  <TR><TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>1
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>25
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>50
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>75
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>100
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>125
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>150
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>175
-  </TABLE>
-</TABLE>
-
-<CENTER><H3><A NAME=BLOCKS1><HR></A>
-<A HREF=#BLOCKS_doc>	Motif 1 in BLOCKS format</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = BLOCKS1 VALUE = "
-BL   MOTIF 1 width=26 seqs=5
-BBP_PIEBR                (    6) GACPEVKPVDNFDWSNYHGKWWEVAK  1 
-ICYA_MANSE               (    7) GYCPDVKPVNDFDLSAFAGAWHEIAK  1 
-RETB_BOVIN               (    4) CRVSSFRVKENFDKARFAGTWYAMAK  1 
-LACB_BOVIN               (   15) QALIVTQTMKGLDIQKVAGTWYSLAM  1 
-MUP2_MOUSE               (   17) HAEEASSTGRNFNVEKINGEWHTIIL  1 
-//
-
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View BLOCK 1'>
-<BR><INPUT TYPE = SUBMIT NAME = action VALUE = 'Submit BLOCK 1'>
-<B>to <A HREF='http://blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</B></A>
-<CENTER><H3><A NAME=pssm1><HR></A>
-<A HREF=#pssm_doc>	Motif 1 position-specific scoring matrix</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = pssm1 VALUE = "
-log-odds matrix: alength= 20 w= 26 n= 778 bayes= 8.22029 E= 5.0e-006 
-   -99    144   -149   -133   -258    269    220   -210   -126   -235   -128    -87   -179    196    -34    -79   -105   -210   -298   -234 
-   289   -172   -248   -188   -180   -145   -157   -164   -148   -197    -97   -189   -221    -78    149    -45   -104   -119   -261     74 
-   -84    312   -314     44   -111   -230   -180     37   -244     92     33   -225   -204   -122   -125   -133    -66    135   -214   -197 
-   -92   -302   -187     36   -265   -208   -155     70   -160   -213   -130   -170    388    -48    -75     72   -103   -192   -332   -302 
-   115   -283     98    109   -244   -150    -77   -177    -69   -197    -86    -77   -126     44      3    111    -51     64   -286   -236 
-   -68   -167   -316   -260    114   -226   -183     30   -258    -72     12   -219   -200   -135   -133     95    164    231   -223   -188 
-  -144   -348   -210   -120   -327   -216    -91   -243    199   -239   -133   -129   -193    225    247    114   -111   -243   -308   -284 
-   -93   -241   -296   -256   -247   -224   -228   -113   -258   -190   -106   -229    361   -141   -151    -73    242     71   -330   -325 
-   -63   -187   -232   -163   -140     75   -134     22     37    -77    241   -166   -172    -51    -40   -100    -53    221   -226   -208 
-   -71   -310    103    103   -254   -142    -60   -205     81   -207    -94    124   -126     52    201    -34    -50   -195   -285   -234 
-  -242   -375     92   -196   -382     91    -98   -352   -243   -408   -311    349   -242   -122   -182    -80   -157   -389   -397   -351 
-  -318   -290   -467   -456    425   -423   -363   -172   -484    -47   -115   -430   -331   -373   -362   -296   -352   -245   -202   -103 
-  -301   -418    363   -117   -408   -310   -244   -367   -403   -415   -323    -21   -370   -260   -284   -260   -313   -381   -414   -410 
-  -107   -180   -350   -287   -106   -249   -200    251     -5     95     46   -249   -221   -152   -148   -153    -77    137    217   -191 
-    96   -298    -78    114   -258   -152    -75   -202    -65   -209    -96    -73   -125    216      7    200    -40   -190   -293   -244 
-    64   -339   -187   -114   -314   -206    -99   -238    222   -242   -133    101   -185     18    221   -102   -106   -240   -310   -282 
-  -180   -226   -378   -340    342   -310   -122     98   -351    -88    -39   -305   -258   -227   -212   -200   -176     43   -146    170 
-   273   -215   -127   -140   -272   -123    196   -223   -154   -247   -141    118   -194    -56    -71    -37    -96   -174   -321   -276 
-  -198   -392   -300   -366   -445    397   -328   -418   -373   -473   -335   -252   -325   -311   -239   -220   -319   -402   -398   -452 
-    89   -295    -91    104   -246   -153    -67   -184     77   -196    -82    -70   -123     52     29    -26    223   -176   -280   -234 
-  -388   -388   -438   -441   -134   -384   -353   -366   -445   -246   -240   -397   -380   -303   -275   -375   -362   -359    569   -207 
-  -290   -318   -383   -376     74   -360    354   -251   -386   -230   -173   -259   -307   -176   -201   -252   -277   -283    285    292 
-   106   -271    -97    173   -260   -150    -93   -197    -87   -214   -101    -85   -134     26    -13    137    156   -183   -299   -255 
-  -245   -306   -430   -410   -197   -384   -360    356   -396     52    173   -359   -346   -288   -286   -287   -197    121   -336   -320 
-   328   -140   -376   -329   -260   -140   -310     73   -352   -200   -114   -318   -308   -242   -222    -45   -138    -73   -332   -364 
-  -191   -312   -315   -227   -234   -288   -184   -127    276     37    218   -223   -256    -77     45   -195   -163   -176   -307   -303 
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View PSSM 1'>
-
-<CENTER><H3><A NAME=pspm1><HR></A>
-<A HREF=#pspm_doc>	Motif 1 position-specific probability matrix</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = pspm1 VALUE = "
-letter-probability matrix: alength= 20 w= 26 n= 778 E= 5.0e-006 
- 0.035997  0.079396  0.024270  0.030552  0.007242  0.369573  0.119477  0.011106  0.035722  0.017000  0.007599  0.029128  0.009422  0.113507  0.024823  0.033912  0.023083  0.016158  0.002197  0.009835 
- 0.529026  0.008904  0.012201  0.020906  0.012468  0.021086  0.008729  0.015333  0.030667  0.022169  0.009426  0.014283  0.007021  0.017019  0.088556  0.042715  0.023126  0.030302  0.002840  0.083222 
- 0.039960  0.253895  0.007721  0.104283  0.020065  0.011656  0.007451  0.061455  0.015802  0.163436  0.023082  0.011128  0.007922  0.012562  0.013200  0.023324  0.030167  0.176235  0.003940  0.012715 
- 0.037893  0.003615  0.018622  0.098427  0.006881  0.013569  0.008863  0.077698  0.028146  0.019797  0.007471  0.016333  0.477399  0.020944  0.018654  0.096133  0.023363  0.018291  0.001738  0.006160 
- 0.158322  0.004123  0.134266  0.163670  0.007975  0.020290  0.015246  0.013941  0.053092  0.022159  0.010156  0.031136  0.013575  0.039788  0.032134  0.126437  0.033480  0.108089  0.002395  0.009726 
- 0.044763  0.009173  0.007641  0.012711  0.095438  0.011956  0.007301  0.058544  0.014274  0.052753  0.020060  0.011630  0.008150  0.011464  0.012538  0.112634  0.148122  0.343646  0.003683  0.013518 
- 0.026372  0.002623  0.015955  0.033409  0.004480  0.012873  0.013864  0.008832  0.340883  0.016571  0.007339  0.021784  0.008508  0.139270  0.174281  0.128922  0.022153  0.012866  0.002048  0.006966 
- 0.037648  0.005501  0.008765  0.013021  0.007819  0.012183  0.005337  0.021760  0.014270  0.023208  0.008862  0.010843  0.397695  0.011040  0.010997  0.035380  0.255507  0.113151  0.001765  0.005249 
- 0.046148  0.008025  0.013645  0.024875  0.016458  0.096406  0.010301  0.055614  0.110953  0.050677  0.097771  0.016767  0.009858  0.020610  0.023801  0.029318  0.033050  0.320302  0.003617  0.011804 
- 0.043768  0.003408  0.139637  0.157518  0.007437  0.021402  0.017205  0.011549  0.150282  0.020596  0.009613  0.125451  0.013591  0.041992  0.126344  0.046274  0.033756  0.017918  0.002407  0.009853 
- 0.013340  0.002176  0.128895  0.019792  0.003065  0.108033  0.013208  0.004162  0.015830  0.005120  0.002130  0.596897  0.006075  0.012544  0.008899  0.033645  0.016038  0.004677  0.001109  0.004364 
- 0.007897  0.003917  0.002680  0.003261  0.825220  0.003049  0.002105  0.014496  0.002983  0.062366  0.008294  0.002695  0.003269  0.002197  0.002554  0.007506  0.004168  0.012667  0.004284  0.024393 
- 0.008872  0.001618  0.843839  0.034226  0.002560  0.006677  0.004782  0.003736  0.005249  0.004866  0.001963  0.045950  0.002506  0.004824  0.004397  0.009659  0.005427  0.004957  0.000981  0.002912 
- 0.034158  0.008398  0.006029  0.010539  0.020783  0.010237  0.006517  0.271739  0.082408  0.167783  0.025414  0.009464  0.007008  0.010200  0.011270  0.020324  0.027943  0.178674  0.077865  0.013246 
- 0.139154  0.003705  0.039637  0.169215  0.007267  0.020045  0.015457  0.011745  0.054561  0.020311  0.009476  0.032113  0.013669  0.130645  0.033095  0.233639  0.036218  0.018570  0.002276  0.009201 
- 0.111703  0.002786  0.018702  0.034797  0.004921  0.013734  0.013134  0.009141  0.399576  0.016168  0.007306  0.106564  0.009040  0.033103  0.145351  0.028873  0.022907  0.013104  0.002023  0.007067 
- 0.020475  0.006103  0.004954  0.007296  0.465058  0.006699  0.011153  0.094150  0.007527  0.046967  0.014044  0.006431  0.005439  0.006065  0.007205  0.014673  0.014079  0.093289  0.006305  0.162088 
- 0.474242  0.006597  0.028236  0.029163  0.006587  0.024524  0.100914  0.010144  0.029454  0.015659  0.006915  0.120434  0.008452  0.019893  0.019239  0.045115  0.024453  0.020764  0.001875  0.007340 
- 0.018080  0.001931  0.008523  0.006103  0.001978  0.898946  0.002679  0.002630  0.006445  0.003277  0.001808  0.009277  0.003409  0.003397  0.006001  0.012759  0.005207  0.004284  0.001098  0.002167 
- 0.132127  0.003792  0.036446  0.158523  0.007898  0.019837  0.016307  0.013317  0.146270  0.022232  0.010409  0.032682  0.013896  0.041836  0.038534  0.048888  0.224220  0.020422  0.002492  0.009872 
- 0.004843  0.001992  0.003278  0.003609  0.017084  0.003997  0.002255  0.003771  0.003911  0.015805  0.003499  0.003387  0.002340  0.003593  0.004663  0.004356  0.003890  0.005749  0.896136  0.011843 
- 0.009595  0.003235  0.004805  0.005679  0.072166  0.004720  0.302602  0.008347  0.005911  0.017649  0.005569  0.008799  0.003868  0.008653  0.007805  0.010215  0.006998  0.009772  0.125254  0.378358 
- 0.149280  0.004467  0.034739  0.254975  0.007168  0.020366  0.013608  0.012130  0.046891  0.019644  0.009145  0.029472  0.012858  0.035034  0.028705  0.151252  0.140126  0.019446  0.002175  0.008519 
- 0.013123  0.003519  0.003461  0.004471  0.011097  0.004013  0.002139  0.563637  0.005489  0.124417  0.061137  0.004401  0.002947  0.003962  0.004313  0.007984  0.012184  0.160598  0.001691  0.005416 
- 0.696958  0.011057  0.005051  0.007864  0.007129  0.021780  0.003024  0.078866  0.007471  0.021665  0.008337  0.005850  0.003845  0.005473  0.006750  0.042869  0.018347  0.041929  0.001740  0.003994 
- 0.018990  0.003357  0.007668  0.015921  0.008558  0.007816  0.007252  0.019764  0.578991  0.111958  0.083502  0.011287  0.005527  0.017179  0.043000  0.015133  0.015396  0.020540  0.002070  0.006090 
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View PSPM 1'>
-
-<PRE>
-
-
-
-
-
-Time  1.97 secs.
-
-</PRE>
-
-<CENTER><H3><A NAME=summary2><HR></A>
-<A HREF=#summary_doc><TABLE ALIGN=LEFT CELLSPACING=0><TR>
-  <TD BGCOLOR=#OOFFFF><A HREF=#summary1><B>P</B></A>
-  <TD BGCOLOR=#FFFFOO><A HREF=#summary3><B>N</B></A></TABLE>
-MOTIF  2
-</A>  &nbsp&nbsp&nbsp width = 20     &nbsp&nbsp&nbsp sites =   5    &nbsp&nbsp&nbsp llr = 195    &nbsp&nbsp&nbsp E-value = 1.3e-004<BR CLEAR=LEFT>
-<HR></H3></CENTER>
-<TABLE CELLPADDING=0 CELLSPACING=1>
-<TR><TD COLSPAN=8><TH><A NAME=simplified2 HREF=#simplified_doc>Simplified</A><TH ALIGN=RIGHT>A<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>4<TD>:<TD>2<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>pos.-specific</A><TH ALIGN=RIGHT>C<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>6</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>probability</A><TH ALIGN=RIGHT>D<TH><TD
-  >:<TD>2<TD>2<TD>:<TD>:<TD>:<TD
-  >:<TD>4<TD>:<TD>a<TD>:<TD>2<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>matrix</A><TH ALIGN=RIGHT>E<TH><TD
-  >4<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>2</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>F<TH><TD
-  >2<TD>:<TD>:<TD>4<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>4<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>G<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>H<TH><TD
-  >:<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>2<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>I<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>4<TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>2<TD>4<TD>:<TD>:<TD
-  >:<TD>2</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>K<TH><TD
-  >:<TD>:<TD>2<TD>:<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>6<TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>L<TH><TD
-  >:<TD>2<TD>:<TD>:<TD>2<TD>:<TD
-  >6<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>4<TD>2<TD>:<TD>:<TD
-  >2<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>M<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >2<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>N<TH><TD
-  >4<TD>6<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>2<TD>:<TD
-  >6<TD>:<TD>:<TD>:<TD>2<TD>:<TD
-  >2<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>P<TH><TD
-  >:<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>Q<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>2<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>R<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>S<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>2<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >2<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>T<TH><TD
-  >:<TD>:<TD>2<TD>:<TD>2<TD>:<TD
-  >:<TD>:<TD>a<TD>:<TD>:<TD>:<TD
-  >2<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>V<TH><TD
-  >:<TD>:<TD>4<TD>2<TD>:<TD>6<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>2<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>W<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>4<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>Y<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>8<TD>:<TD
-  >:<TD>6<TD>:<TD>:<TD>:<TD>6<TD
-  >2<TD>:</TR>
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TD COLSPAN=8><TH> <A NAME=IC2>          bits    </A><TH ALIGN=RIGHT>5.9<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>5.3<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>4.7<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD BGCOLOR=GREEN>&nbsp<TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>4.1<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH> <A HREF=#IC_doc> Information </A><TH ALIGN=RIGHT>3.5<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD><TD
-  ><TD BGCOLOR=TURQUOISE>&nbsp<TD><TD
-  ><TD><TD BGCOLOR=TURQUOISE>&nbsp<TD
-  ><TD BGCOLOR=BLUE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH> <A HREF=#IC_doc> content </A><TH ALIGN=RIGHT>2.9<TH><TD
-  ><TD BGCOLOR=GREEN>&nbsp<TD><TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-  ><TD><TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD><TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD><TD
-  ><TD><TD BGCOLOR=TURQUOISE>&nbsp<TD
-  ><TD BGCOLOR=BLUE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH> (56.1 bits)<TH ALIGN=RIGHT>2.3<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD><TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD><TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD><TD BGCOLOR=TURQUOISE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.8<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.2<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.6<TH><TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=TURQUOISE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.0<TH><TD COLSPAN=20.> <HR></TR>
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TD COLSPAN=8><TH><A NAME=consensus2 HREF=#consensus_doc>Multilevel           </A><TD><TH><TD
-  ><FONT COLOR=MAGENTA><TT><B>E</B><TD><FONT COLOR=GREEN><TT><B>N</B><TD
-  ><FONT COLOR=BLUE><TT><B>V</B><TD><FONT COLOR=BLUE><TT><B>F</B><TD
-  ><FONT COLOR=BLUE><TT><B>W</B><TD><FONT COLOR=BLUE><TT><B>V</B><TD
-  ><FONT COLOR=BLUE><TT><B>L</B><TD><FONT COLOR=MAGENTA><TT><B>D</B><TD
-  ><FONT COLOR=GREEN><TT><B>T</B><TD><FONT COLOR=MAGENTA><TT><B>D</B><TD
-  ><FONT COLOR=TURQUOISE><TT><B>Y</B><TD><FONT COLOR=RED><TT><B>K</B><TD
-  ><FONT COLOR=GREEN><TT><B>N</B><TD><FONT COLOR=TURQUOISE><TT><B>Y</B><TD
-  ><FONT COLOR=BLUE><TT><B>A</B><TD><FONT COLOR=BLUE><TT><B>I</B><TD
-  ><FONT COLOR=BLUE><TT><B>A</B><TD><FONT COLOR=TURQUOISE><TT><B>Y</B><TD
-  ><FONT COLOR=BLUE><TT><B>L</B><TD><FONT COLOR=BLUE><TT><B>C</B></TR>
-<TR><TD COLSPAN=8><TH><A HREF=#consensus_doc>consensus            </A><TD><TH><TD
-  ><FONT COLOR=GREEN><TT>N<TD><FONT COLOR=MAGENTA><TT>D<TD
-  ><FONT COLOR=MAGENTA><TT>D<TD><FONT COLOR=PINK><TT>H<TD
-  ><FONT COLOR=BLUE><TT>L<TD><FONT COLOR=BLUE><TT>I<TD
-  ><FONT COLOR=BLUE><TT>I<TD><FONT COLOR=BLUE><TT>A<TD
-  ><TD><TD
-  ><FONT COLOR=GREEN><TT>N<TD><FONT COLOR=MAGENTA><TT>D<TD
-  ><FONT COLOR=RED><TT>K<TD><FONT COLOR=BLUE><TT>F<TD
-  ><FONT COLOR=BLUE><TT>L<TD><FONT COLOR=BLUE><TT>L<TD
-  ><FONT COLOR=BLUE><TT>F<TD><FONT COLOR=BLUE><TT>C<TD
-  ><FONT COLOR=BLUE><TT>M<TD><FONT COLOR=MAGENTA><TT>E</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#consensus_doc>sequence             </A><TD><TH><TD
-  ><FONT COLOR=BLUE><TT>F<TD><FONT COLOR=BLUE><TT>L<TD
-  ><FONT COLOR=RED><TT>K<TD><FONT COLOR=YELLOW><TT>P<TD
-  ><FONT COLOR=GREEN><TT>N<TD><TD
-  ><FONT COLOR=YELLOW><TT>P<TD><FONT COLOR=RED><TT>K<TD
-  ><TD><TD
-  ><TD><FONT COLOR=MAGENTA><TT>E<TD
-  ><FONT COLOR=GREEN><TT>T<TD><TD
-  ><FONT COLOR=BLUE><TT>I<TD><FONT COLOR=BLUE><TT>M<TD
-  ><FONT COLOR=ORANGE><TT>G<TD><FONT COLOR=PINK><TT>H<TD
-  ><FONT COLOR=GREEN><TT>N<TD><FONT COLOR=BLUE><TT>I</TR>
-<TR><TD COLSPAN=8><TH>                     <TD><TH><TD
-  ><TD><TD
-  ><FONT COLOR=GREEN><TT>T<TD><FONT COLOR=BLUE><TT>V<TD
-  ><FONT COLOR=GREEN><TT>T<TD><TD
-  ><TD><FONT COLOR=GREEN><TT>S<TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><FONT COLOR=BLUE><TT>V<TD
-  ><FONT COLOR=GREEN><TT>N<TD><TD
-  ><FONT COLOR=GREEN><TT>S<TD></TR>
-<TR><TD COLSPAN=8><TH>                     <TD><TH><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><FONT COLOR=GREEN><TT>Q<TD><TD
-  ><FONT COLOR=TURQUOISE><TT>Y<TD></TR>
-
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TH ALIGN=LEFT>NAME<TH>&nbsp<TH>&nbsp<TH>&nbsp<TH>START<TH>&nbsp<TH><NOBR>P-VALUE<NOBR><TH>&nbsp<TH>&nbsp<TH>&nbsp<TH>&nbsp<TH><TH COLSPAN=20 ALIGN=CENTER><A NAME=sites2 HREF=#sites_doc>SITES</TR></A><TH>&nbsp
-<TR><TD>ICYA_MANSE<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>100<TD><TD ALIGN=RIGHT><NOBR>4.03e-19</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>MTFKFGQRVV<TD><TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>L<TD
-  ><B><FONT COLOR=BLUE><TT>V<TD><B><FONT COLOR=YELLOW><TT>P<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>C<TD><TD><TD ALIGN=LEFT><TT>DYHPDKKAHS</TR>
-<TR><TD>BBP_PIEBR<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>96<TD><TD ALIGN=RIGHT><NOBR>1.04e-18</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>HKLTYGGVTK<TD><TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=GREEN><TT>N<TD
-  ><B><FONT COLOR=BLUE><TT>V<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=GREEN><TT>S<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=BLUE><TT>I<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=BLUE><TT>C<TD><TD><TD ALIGN=LEFT><TT>KYDEDKKGHQ</TR>
-<TR><TD>RETB_BOVIN<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>101<TD><TD ALIGN=RIGHT><NOBR>2.40e-16</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>WGVASFLQKG<TD><TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=MAGENTA><TT>D<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=BLUE><TT>I<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=MAGENTA><TT>E<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=GREEN><TT>Q<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=GREEN><TT>S<TD><B><FONT COLOR=BLUE><TT>C<TD><TD><TD ALIGN=LEFT><TT>RLLNLDGTCA</TR>
-<TR><TD>MUP2_MOUSE<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>105<TD><TD ALIGN=RIGHT><NOBR>6.24e-14</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>AGEYSVTYDG<TD><TD
-  ><B><FONT COLOR=BLUE><TT>F<TD><B><FONT COLOR=GREEN><TT>N<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=YELLOW><TT>P<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=GREEN><TT>N<TD><B><FONT COLOR=BLUE><TT>F<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=BLUE><TT>M<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=BLUE><TT>I<TD><TD><TD ALIGN=LEFT><TT>NEKDGETFQL</TR>
-<TR><TD>LACB_BOVIN<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>105<TD><TD ALIGN=RIGHT><NOBR>6.57e-13</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>PAVFKIDALN<TD><TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=GREEN><TT>N<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=GREEN><TT>T<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=TURQUOISE><TT>Y<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=BLUE><TT>L<TD
-  ><B><FONT COLOR=BLUE><TT>F<TD><B><FONT COLOR=BLUE><TT>C<TD
-  ><B><FONT COLOR=BLUE><TT>M<TD><B><FONT COLOR=MAGENTA><TT>E<TD><TD><TD ALIGN=LEFT><TT>NSAEPEQSLA</TR>
-</TABLE>
-<CENTER><H3><A NAME=diagrams2><HR></A>
-<A HREF=#diagrams_doc>	Motif 2 block diagrams</A> 
-<HR></H3></CENTER>
-<TABLE BORDER=1>
-<TR><TH>Name<TH>Lowest<BR>p-value<TH ALIGN=LEFT>&nbsp&nbsp Motifs
-<TR>
-  <TD><A NAME=d0></A>ICYA_MANSE
- <TD ALIGN=RIGHT NOWRAP>4e-19
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=198><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
+  <TD CLASS='c0' WIDTH=38>1
   <TD WIDTH=140><HR SIZE=4 NOSHADE>
   <TD WIDTH=22>
  </TABLE>
 <TR>
-  <TD><A NAME=d2></A>BBP_PIEBR
- <TD ALIGN=RIGHT NOWRAP>1e-18
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=190><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=116><HR SIZE=4 NOSHADE>
-  <TD WIDTH=54>
- </TABLE>
-<TR>
-  <TD><A NAME=d3></A>RETB_BOVIN
- <TD ALIGN=RIGHT NOWRAP>2.4e-16
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=200><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=126><HR SIZE=4 NOSHADE>
-  <TD WIDTH=34>
- </TABLE>
-<TR>
-  <TD><A NAME=d4></A>MUP2_MOUSE
- <TD ALIGN=RIGHT NOWRAP>6.2e-14
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=208><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=112><HR SIZE=4 NOSHADE>
-  <TD WIDTH=40>
- </TABLE>
-<TR>
-  <TD><A NAME=d1></A>LACB_BOVIN
- <TD ALIGN=RIGHT NOWRAP>6.6e-13
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=208><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=108><HR SIZE=4 NOSHADE>
-  <TD WIDTH=44>
- </TABLE>
-<TR><TH COLSPAN=2 ROWSPAN=2 ALIGN=LEFT><FONT COLOR=BLUE>SCALE
-  <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-    <TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-  <TR><TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>1
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>25
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>50
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>75
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>100
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>125
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>150
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>175
-  </TABLE>
-</TABLE>
-
-<CENTER><H3><A NAME=BLOCKS2><HR></A>
-<A HREF=#BLOCKS_doc>	Motif 2 in BLOCKS format</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = BLOCKS2 VALUE = "
-BL   MOTIF 2 width=20 seqs=5
-ICYA_MANSE               (  100) NLVPWVLATDYKNYAINYNC  1 
-BBP_PIEBR                (   96) ENVFNVLSTDNKNYIIGYYC  1 
-RETB_BOVIN               (  101) NDDHWIIDTDYETFAVQYSC  1 
-MUP2_MOUSE               (  105) FNTFTIPKTDYDNFLMAHLI  1 
-LACB_BOVIN               (  105) ENKVLVLDTDYKKYLLFCME  1 
-//
-
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View BLOCK 2'>
-<BR><INPUT TYPE = SUBMIT NAME = action VALUE = 'Submit BLOCK 2'>
-<B>to <A HREF='http://blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</B></A>
-<CENTER><H3><A NAME=pssm2><HR></A>
-<A HREF=#pssm_doc>	Motif 2 position-specific scoring matrix</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = pssm2 VALUE = "
-log-odds matrix: alength= 20 w= 20 n= 808 bayes= 7.32733 E= 1.3e-004 
-  -116   -324    -64    181    136   -144    -82   -221   -110   -238   -136    235   -162      0    -39    -57    -86   -222   -289   -199 
-  -264   -361     -4   -243   -347   -231    -89   -277   -263    -94   -248    377   -263   -136   -183   -110   -174   -332   -348   -353 
-   -66   -251     55    -62   -218   -174    -92    -65     47   -162    -65    -95   -142     12     -3    -58    128    212   -277   -241 
-  -126   -208   -290   -239    294   -248    179    -55   -244    -93    -23   -219    151   -123   -126   -139   -115     66   -140    111 
-  -163   -256   -286   -240   -117   -258   -187   -104   -233     -2    -61     22   -239   -123   -124   -153     70   -128    496   -172 
-  -187   -259   -460   -433   -253   -411   -393    294   -445   -100    -72   -409   -350   -346   -317   -333   -179    284   -423   -403 
-  -241   -288   -462   -384   -125   -379   -303    115   -384    294     55   -375     98   -219   -226   -288   -207    -90   -286   -303 
-    87   -310    199    -26   -267   -139    -74   -219     69   -226   -114    -38   -135     29     -2    118    -60   -209   -302   -248 
-  -207   -284   -375   -406   -362   -318   -321   -234   -360   -351   -189   -221   -300   -234   -236    -21    413   -235   -394   -430 
-  -314   -425    368   -126   -416   -331   -261   -375   -424   -423   -332   -101   -381   -278   -298   -284   -333   -389   -419   -420 
-  -225   -294   -274   -298     79   -283    -38   -226   -307   -220   -157    120   -267   -192   -179   -191   -229   -254    -84    364 
-  -140   -422    109    152   -378   -212   -152   -292    227   -299   -190   -123   -188     11    -34   -125   -141   -275   -395   -345 
-  -219   -352   -147   -205   -340   -210    -87   -272     -8   -326   -217    360   -237    -84    -81    -94     66   -308   -341   -333 
-  -252   -295   -377   -356    284   -344    -34   -222   -366   -206   -151   -294   -288   -226   -210   -233   -263   -256    -55    339 
-   187   -211   -422   -353   -120   -290   -268    186   -351    201     34   -320   -273   -212   -215   -199   -130     -4   -258   -258 
-  -245   -306   -430   -410   -197   -384   -360    356   -396     52    173   -359   -346   -288   -286   -287   -197    121   -336   -320 
-   101   -261   -102    -53    108    107    -47   -151    -62   -172    -64    119   -120    207     16    -25    -39   -150   -255   -163 
-  -159    113   -291   -265    139   -272    185   -163   -283   -165    -93   -236   -215   -167   -141   -152   -187   -189    -63    335 
-   -70   -186   -203   -142    -27   -188    -50    -16   -146     73    243     97   -158    -34    -48    101    -41    -46   -169    156 
-  -296    492   -486   -201   -375   -433   -397    -94   -465   -327   -236   -427   -408   -348   -325   -347   -285   -273   -475   -467 
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View PSSM 2'>
-
-<CENTER><H3><A NAME=pspm2><HR></A>
-<A HREF=#pspm_doc>	Motif 2 position-specific probability matrix</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = pspm2 VALUE = "
-letter-probability matrix: alength= 20 w= 20 n= 808 E= 1.3e-004 
- 0.032008  0.003091  0.043880  0.270369  0.111568  0.021231  0.014687  0.010339  0.039904  0.016638  0.007179  0.270043  0.010552  0.029256  0.023973  0.039284  0.026211  0.014867  0.002331  0.012589 
- 0.011450  0.002401  0.066534  0.014318  0.003909  0.011552  0.014042  0.006973  0.013808  0.045272  0.003312  0.726528  0.005234  0.011368  0.008820  0.027339  0.014303  0.006960  0.001554  0.004324 
- 0.045251  0.005136  0.099769  0.049888  0.009538  0.017240  0.013704  0.030460  0.118766  0.028112  0.011727  0.027391  0.012135  0.031892  0.030823  0.039152  0.115493  0.301591  0.002541  0.009392 
- 0.029934  0.006911  0.009133  0.014670  0.332829  0.010301  0.090048  0.032519  0.015765  0.045539  0.015711  0.011656  0.092276  0.012458  0.013088  0.022310  0.021474  0.109455  0.006588  0.107334 
- 0.023030  0.004946  0.009422  0.014560  0.019318  0.009618  0.007125  0.023162  0.017027  0.085376  0.012045  0.061630  0.006208  0.012490  0.013307  0.020257  0.077420  0.028644  0.539262  0.015151 
- 0.019524  0.004853  0.002817  0.003837  0.007481  0.003333  0.001707  0.365109  0.003926  0.043264  0.011190  0.003119  0.002882  0.002667  0.003484  0.005829  0.013773  0.497223  0.000923  0.003058 
- 0.013417  0.003965  0.002769  0.005369  0.018159  0.004139  0.003187  0.105761  0.005997  0.664352  0.027015  0.003938  0.064037  0.006423  0.006558  0.007970  0.011357  0.037092  0.002389  0.006106 
- 0.130922  0.003407  0.270564  0.064021  0.006814  0.021865  0.015590  0.010435  0.137674  0.018102  0.008363  0.040899  0.012728  0.035797  0.031068  0.132991  0.031416  0.016267  0.002144  0.008934 
- 0.017077  0.004075  0.005057  0.004623  0.003535  0.006314  0.002802  0.009391  0.007043  0.007620  0.004986  0.011481  0.004052  0.005781  0.006120  0.050675  0.832113  0.013602  0.001127  0.002525 
- 0.008139  0.001535  0.873188  0.032034  0.002430  0.005774  0.004248  0.003537  0.004519  0.004622  0.001844  0.026334  0.002312  0.004257  0.003983  0.008174  0.004732  0.004687  0.000947  0.002703 
- 0.014990  0.003804  0.010209  0.009730  0.074757  0.008093  0.020011  0.009966  0.010205  0.018869  0.006196  0.122202  0.005112  0.007713  0.009088  0.015562  0.009739  0.011934  0.009679  0.622142 
- 0.027180  0.001567  0.145409  0.220364  0.003145  0.013192  0.009039  0.006306  0.411729  0.010929  0.004942  0.022649  0.008858  0.031479  0.024750  0.024543  0.017955  0.010291  0.001120  0.004554 
- 0.015679  0.002549  0.024718  0.018622  0.004114  0.013434  0.014186  0.007243  0.080917  0.009062  0.004102  0.644220  0.006273  0.016301  0.017863  0.030405  0.075495  0.008221  0.001627  0.004969 
- 0.012490  0.003782  0.004999  0.006533  0.311220  0.005292  0.020581  0.010241  0.006786  0.020735  0.006474  0.006937  0.004429  0.006107  0.007312  0.011667  0.007686  0.011774  0.011802  0.523153 
- 0.261687  0.006758  0.003650  0.006646  0.018855  0.007670  0.004061  0.173482  0.007529  0.349203  0.023390  0.005783  0.004898  0.006730  0.007085  0.014687  0.019305  0.067370  0.002891  0.008320 
- 0.013123  0.003519  0.003461  0.004471  0.011097  0.004013  0.002139  0.563637  0.005489  0.124417  0.061137  0.004401  0.002947  0.003962  0.004313  0.007984  0.012184  0.160598  0.001691  0.005416 
- 0.143897  0.004796  0.033739  0.053310  0.091558  0.120306  0.018800  0.016682  0.055672  0.026293  0.011807  0.121340  0.014186  0.123220  0.035201  0.049209  0.036293  0.024574  0.002968  0.016149 
- 0.023811  0.063840  0.009090  0.012295  0.113437  0.008693  0.094037  0.015423  0.012067  0.027627  0.009638  0.010374  0.007336  0.009197  0.011843  0.020453  0.013020  0.018662  0.011229  0.507930 
- 0.043881  0.008037  0.016679  0.028677  0.035909  0.015637  0.018373  0.042632  0.031185  0.143414  0.099065  0.103743  0.010902  0.023069  0.022578  0.117731  0.035868  0.050564  0.005357  0.146699 
- 0.009178  0.885360  0.002350  0.019074  0.003228  0.002854  0.001658  0.024777  0.003400  0.009005  0.003589  0.002760  0.001926  0.002623  0.003308  0.005279  0.006605  0.010428  0.000645  0.001953 
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View PSPM 2'>
-
-<PRE>
-
-
-
-
-
-Time  3.05 secs.
-
-</PRE>
-
-<CENTER><H3><A NAME=summary3><HR></A>
-<A HREF=#summary_doc><TABLE ALIGN=LEFT CELLSPACING=0><TR>
-  <TD BGCOLOR=#OOFFFF><A HREF=#summary2><B>P</B></A>
-  <TD BGCOLOR=#FFFFOO><A HREF=#summary4><B>N</B></A></TABLE>
-MOTIF  3
-</A>  &nbsp&nbsp&nbsp width = 23     &nbsp&nbsp&nbsp sites =   2    &nbsp&nbsp&nbsp llr = 119    &nbsp&nbsp&nbsp E-value = 5.0e+000<BR CLEAR=LEFT>
-<HR></H3></CENTER>
-<TABLE CELLPADDING=0 CELLSPACING=1>
-<TR><TD COLSPAN=8><TH><A NAME=simplified3 HREF=#simplified_doc>Simplified</A><TH ALIGN=RIGHT>A<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >5<TD>:<TD>:<TD>:<TD>:<TD>5<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>pos.-specific</A><TH ALIGN=RIGHT>C<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>probability</A><TH ALIGN=RIGHT>D<TH><TD
-  >:<TD>5<TD>:<TD>a<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>5<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><A HREF=#simplified_doc>matrix</A><TH ALIGN=RIGHT>E<TH><TD
-  >:<TD>:<TD>5<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>5<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>F<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>5<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>G<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >5<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>a</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>H<TH><TD
-  >:<TD>5<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>a<TD>:<TD>:<TD>5<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>I<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>5<TD>:<TD>:<TD
-  >:<TD>5<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>K<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>a<TD>a<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>5<TD>:<TD
-  >a<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>L<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>a<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>a<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>M<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>N<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>P<TH><TD
-  >:<TD>:<TD>5<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>Q<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>5<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>R<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>5<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>S<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>5<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>a<TD>:<TD>a<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>T<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>5<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>V<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>5<TD
-  >:<TD>5<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>a<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>W<TH><TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >a<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD COLSPAN=8><TH><TH ALIGN=RIGHT>Y<TH><TD
-  >a<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:<TD>:<TD
-  >:<TD>:<TD>:<TD>:<TD>:</TR>
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TD COLSPAN=8><TH> <A NAME=IC3>          bits    </A><TH ALIGN=RIGHT>5.9<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-   BGCOLOR=BLUE>&nbsp<TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>5.3<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD BGCOLOR=PINK>&nbsp<TD><TD
-  ><TD><TD><TD
-   BGCOLOR=BLUE>&nbsp<TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>4.7<TH><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD BGCOLOR=PINK>&nbsp<TD><TD
-  ><TD><TD><TD
-   BGCOLOR=BLUE>&nbsp<TD><TD><TD
-  ><TD><TD><TD
-  ><TD><TD><TD
-  ><TD></TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>4.1<TH><TD
-   BGCOLOR=TURQUOISE>&nbsp<TD><TD><TD
-   BGCOLOR=MAGENTA>&nbsp<TD><TD><TD
-  ><TD BGCOLOR=PINK>&nbsp<TD><TD
-  ><TD BGCOLOR=BLACK>&nbsp<TD><TD
-   BGCOLOR=BLUE>&nbsp<TD><TD><TD
-   BGCOLOR=GREEN>&nbsp<TD><TD BGCOLOR=GREEN>&nbsp<TD
-  ><TD BGCOLOR=BLUE>&nbsp<TD><TD
-  ><TD BGCOLOR=ORANGE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH> <A HREF=#IC_doc> Information </A><TH ALIGN=RIGHT>3.5<TH><TD
-   BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-  ><TD BGCOLOR=PINK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-  ><TD BGCOLOR=BLACK>&nbsp<TD><TD
-   BGCOLOR=BLUE>&nbsp<TD><TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-  ><TD BGCOLOR=ORANGE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH> <A HREF=#IC_doc> content </A><TH ALIGN=RIGHT>2.9<TH><TD
-   BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=PINK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=ORANGE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH> (85.9 bits)<TH ALIGN=RIGHT>2.3<TH><TD
-   BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=PINK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=ORANGE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.8<TH><TD
-   BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=PINK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=ORANGE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.2<TH><TD
-   BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=PINK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=ORANGE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.6<TH><TD
-   BGCOLOR=TURQUOISE>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD
-   BGCOLOR=MAGENTA>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=RED>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=PINK>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLACK>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=GREEN>&nbsp<TD BGCOLOR=RED>&nbsp<TD BGCOLOR=GREEN>&nbsp<TD
-   BGCOLOR=RED>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD BGCOLOR=BLUE>&nbsp<TD
-   BGCOLOR=BLACK>&nbsp<TD BGCOLOR=ORANGE>&nbsp</TR>
-<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.0<TH><TD COLSPAN=23.> <HR></TR>
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TD COLSPAN=8><TH><A NAME=consensus3 HREF=#consensus_doc>Multilevel           </A><TD><TH><TD
-  ><FONT COLOR=TURQUOISE><TT><B>Y</B><TD><FONT COLOR=MAGENTA><TT><B>D</B><TD
-  ><FONT COLOR=MAGENTA><TT><B>E</B><TD><FONT COLOR=MAGENTA><TT><B>D</B><TD
-  ><FONT COLOR=RED><TT><B>K</B><TD><FONT COLOR=RED><TT><B>K</B><TD
-  ><FONT COLOR=BLUE><TT><B>A</B><TD><FONT COLOR=PINK><TT><B>H</B><TD
-  ><FONT COLOR=GREEN><TT><B>Q</B><TD><FONT COLOR=MAGENTA><TT><B>D</B><TD
-  ><FONT COLOR=BLUE><TT><B>F</B><TD><FONT COLOR=BLUE><TT><B>A</B><TD
-  ><FONT COLOR=BLUE><TT><B>W</B><TD><FONT COLOR=BLUE><TT><B>I</B><TD
-  ><FONT COLOR=BLUE><TT><B>L</B><TD><FONT COLOR=GREEN><TT><B>S</B><TD
-  ><FONT COLOR=RED><TT><B>K</B><TD><FONT COLOR=GREEN><TT><B>S</B><TD
-  ><FONT COLOR=RED><TT><B>K</B><TD><FONT COLOR=BLUE><TT><B>V</B><TD
-  ><FONT COLOR=BLUE><TT><B>L</B><TD><FONT COLOR=MAGENTA><TT><B>E</B><TD
-  ><FONT COLOR=ORANGE><TT><B>G</B></TR>
-<TR><TD COLSPAN=8><TH><A HREF=#consensus_doc>consensus            </A><TD><TH><TD
-  ><TD><FONT COLOR=PINK><TT>H<TD
-  ><FONT COLOR=YELLOW><TT>P<TD><TD
-  ><TD><TD
-  ><FONT COLOR=ORANGE><TT>G<TD><TD
-  ><FONT COLOR=GREEN><TT>S<TD><FONT COLOR=BLUE><TT>I<TD
-  ><FONT COLOR=PINK><TT>H<TD><FONT COLOR=BLUE><TT>V<TD
-  ><TD><FONT COLOR=BLUE><TT>V<TD
-  ><TD><TD
-  ><FONT COLOR=RED><TT>R<TD><TD
-  ><TD><TD
-  ><TD><FONT COLOR=GREEN><TT>T<TD
-  ></TR>
-<TR><TD COLSPAN=8><TH><A HREF=#consensus_doc>sequence             </A><TD><TH><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ></TR>
-<TR><TD COLSPAN=8><TH>                     <TD><TH><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ></TR>
-<TR><TD COLSPAN=8><TH>                     <TD><TH><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ><TD><TD
-  ></TR>
-
-<TR><TD><FONT COLOR=#D5F0FF>.
-<TR><TH ALIGN=LEFT>NAME<TH>&nbsp<TH>&nbsp<TH>&nbsp<TH>START<TH>&nbsp<TH><NOBR>P-VALUE<NOBR><TH>&nbsp<TH>&nbsp<TH>&nbsp<TH>&nbsp<TH><TH COLSPAN=23 ALIGN=CENTER><A NAME=sites3 HREF=#sites_doc>SITES</TR></A><TH>&nbsp
-<TR><TD>BBP_PIEBR<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>117<TD><TD ALIGN=RIGHT><NOBR>6.11e-27</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>KNYIIGYYCK<TD><TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=MAGENTA><TT>E<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=GREEN><TT>Q<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=BLUE><TT>F<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=GREEN><TT>S<TD
-  ><B><FONT COLOR=RED><TT>R<TD><B><FONT COLOR=GREEN><TT>S<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=GREEN><TT>T<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><TD><TD ALIGN=LEFT><TT>EAKTAVENYL</TR>
-<TR><TD>ICYA_MANSE<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>121<TD><TD ALIGN=RIGHT><NOBR>1.93e-26</NOBR><TD>
-  <TD COLSPAN=2 ALIGN=RIGHT><TT>KNYAINYNCD<TD><TD
-  ><B><FONT COLOR=TURQUOISE><TT>Y<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=YELLOW><TT>P<TD><B><FONT COLOR=MAGENTA><TT>D<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=RED><TT>K<TD
-  ><B><FONT COLOR=BLUE><TT>A<TD><B><FONT COLOR=PINK><TT>H<TD
-  ><B><FONT COLOR=GREEN><TT>S<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=PINK><TT>H<TD><B><FONT COLOR=BLUE><TT>A<TD
-  ><B><FONT COLOR=BLUE><TT>W<TD><B><FONT COLOR=BLUE><TT>I<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=GREEN><TT>S<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=GREEN><TT>S<TD
-  ><B><FONT COLOR=RED><TT>K<TD><B><FONT COLOR=BLUE><TT>V<TD
-  ><B><FONT COLOR=BLUE><TT>L<TD><B><FONT COLOR=MAGENTA><TT>E<TD
-  ><B><FONT COLOR=ORANGE><TT>G<TD><TD><TD ALIGN=LEFT><TT>NTKEVVDNVL</TR>
-</TABLE>
-<CENTER><H3><A NAME=diagrams3><HR></A>
-<A HREF=#diagrams_doc>	Motif 3 block diagrams</A> 
-<HR></H3></CENTER>
-<TABLE BORDER=1>
-<TR><TH>Name<TH>Lowest<BR>p-value<TH ALIGN=LEFT>&nbsp&nbsp Motifs
-<TR>
-  <TD><A NAME=d2></A>BBP_PIEBR
- <TD ALIGN=RIGHT NOWRAP>6.1e-27
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=232><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=red WIDTH=46><FONT COLOR=white>3
-  <TD WIDTH=68><HR SIZE=4 NOSHADE>
-  <TD WIDTH=54>
- </TABLE>
-<TR>
-  <TD><A NAME=d0></A>ICYA_MANSE
- <TD ALIGN=RIGHT NOWRAP>1.9e-26
- <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=240><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=red WIDTH=46><FONT COLOR=white>3
-  <TD WIDTH=92><HR SIZE=4 NOSHADE>
+  <TD><A NAME=d5></A>deop2
+ <TD ALIGN=RIGHT NOWRAP>4.9e-07
+ <TD><TABLE SUMMARY='diagram 5' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=18><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=154><HR SIZE=4 NOSHADE>
   <TD WIDTH=22>
  </TABLE>
-<TR><TH COLSPAN=2 ROWSPAN=2 ALIGN=LEFT><FONT COLOR=BLUE>SCALE
-  <TD><TABLE WIDTH=400 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-    <TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-  <TR><TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>1
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>25
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>50
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>75
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>100
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>125
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>150
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>175
+<TR>
+  <TD><A NAME=d1></A>ara
+ <TD ALIGN=RIGHT NOWRAP>6.9e-07
+ <TD><TABLE SUMMARY='diagram 1' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=114><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=58><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d8></A>lac
+ <TD ALIGN=RIGHT NOWRAP>1.3e-06
+ <TD><TABLE SUMMARY='diagram 8' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=22><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=150><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d17></A>tdc
+ <TD ALIGN=RIGHT NOWRAP>2.6e-06
+ <TD><TABLE SUMMARY='diagram 17' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=16><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d2></A>bglr1
+ <TD ALIGN=RIGHT NOWRAP>2.9e-06
+ <TD><TABLE SUMMARY='diagram 2' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=16><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d13></A>tnaa
+ <TD ALIGN=RIGHT NOWRAP>3.2e-06
+ <TD><TABLE SUMMARY='diagram 13' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=146><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=26><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d0></A>ce1cg
+ <TD ALIGN=RIGHT NOWRAP>3.2e-06
+ <TD><TABLE SUMMARY='diagram 0' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=126><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=46><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d15></A>pbr322
+ <TD ALIGN=RIGHT NOWRAP>3.5e-06
+ <TD><TABLE SUMMARY='diagram 15' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=110><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=62><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d3></A>crp
+ <TD ALIGN=RIGHT NOWRAP>5e-06
+ <TD><TABLE SUMMARY='diagram 3' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=130><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=42><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d6></A>gale
+ <TD ALIGN=RIGHT NOWRAP>7.2e-06
+ <TD><TABLE SUMMARY='diagram 6' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=88><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=84><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d14></A>uxu1
+ <TD ALIGN=RIGHT NOWRAP>2.2e-05
+ <TD><TABLE SUMMARY='diagram 14' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=38><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=134><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d11></A>malt
+ <TD ALIGN=RIGHT NOWRAP>3.3e-05
+ <TD><TABLE SUMMARY='diagram 11' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=86><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=86><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d4></A>cya
+ <TD ALIGN=RIGHT NOWRAP>3.3e-05
+ <TD><TABLE SUMMARY='diagram 4' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=104><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=68><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d10></A>malk
+ <TD ALIGN=RIGHT NOWRAP>5e-05
+ <TD><TABLE SUMMARY='diagram 10' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=126><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=46><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d7></A>ilv
+ <TD ALIGN=RIGHT NOWRAP>5.4e-05
+ <TD><TABLE SUMMARY='diagram 7' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=82><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=90><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR><TH CLASS='blue' COLSPAN=2 ROWSPAN=2 ALIGN=LEFT>SCALE
+  <TD><TABLE SUMMARY='scale' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+    <TD CLASS='blue' WIDTH=48 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+  <TR><TD CLASS='blue' WIDTH=48 ALIGN=LEFT>1</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>25</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>50</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>75</TD>
   </TABLE>
 </TABLE>
 
-<CENTER><H3><A NAME=BLOCKS3><HR></A>
-<A HREF=#BLOCKS_doc>	Motif 3 in BLOCKS format</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = BLOCKS3 VALUE = "
-BL   MOTIF 3 width=23 seqs=5
-BBP_PIEBR                (  117) YDEDKKGHQDFVWVLSRSKVLTG  1 
-ICYA_MANSE               (  121) YHPDKKAHSIHAWILSKSKVLEG  1 
+<HR><CENTER><A NAME=BLOCKS1></A>
+  <BIG><B> <A HREF="#BLOCKS_doc">	Motif 1 in BLOCKS format</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "BLOCKS1" VALUE = "
+BL   MOTIF 1 width=19 seqs=17
+ompa                     (   51) CCTGACGGAGTTCACACTT  1 
+male                     (   17) TGTAACAGAGATCACACAA  1 
+deop2                    (   10) TTTGAACCAGATCGCATTA  1 
+ara                      (   58) TTTGCACGGCGTCACACTT  1 
+lac                      (   12) TGTGAGTTAGCTCACTCAT  1 
+tdc                      (   79) TTTGTGAGTGGTCGCACAT  1 
+bglr1                    (   79) TGTGAGCATGGTCATATTT  1 
+tnaa                     (   74) TGTGATTCGATTCACATTT  1 
+ce1cg                    (   64) TTTGATCGTTTTCACAAAA  1 
+pbr322                   (   56) TGTGAAATACCGCACAGAT  1 
+crp                      (   66) TGCAAAGGACGTCACATTA  1 
+gale                     (   45) TTTATTCCATGTCACACTT  1 
+uxu1                     (   20) TGTGATGTGGTTAACCCAA  1 
+malt                     (   44) TGTGACACAGTGCAAATTC  1 
+cya                      (   53) TGTTAAATTGATCACGTTT  1 
+malk                     (   64) CGTGATGTTGCTTGCAAAA  1 
+ilv                      (   42) CGTGATCAACCCCTCAATT  1 
 //
 
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View BLOCK 3'>
-<BR><INPUT TYPE = SUBMIT NAME = action VALUE = 'Submit BLOCK 3'>
-<B>to <A HREF='http://blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</B></A>
-<CENTER><H3><A NAME=pssm3><HR></A>
-<A HREF=#pssm_doc>	Motif 3 position-specific scoring matrix</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = pssm3 VALUE = "
-log-odds matrix: alength= 20 w= 23 n= 793 bayes= 8.62753 E= 5.0e+000 
-  -176   -240   -285   -270    130   -250     13   -148   -272   -146    -89   -219   -212   -153   -133   -163   -183   -182    -24    365 
-  -183   -327    287    -65   -253   -171    284   -277   -201   -289   -190     -4   -197    -16    -79   -118   -154   -273   -282   -182 
-  -101   -319    -72    213   -284   -181   -145   -229   -148   -241   -161   -148    341     12    -70   -102   -119   -214   -319   -301 
-  -283   -407    363    -98   -394   -295   -235   -352   -376   -398   -307    -82   -341   -233   -263   -250   -296   -363   -401   -396 
-  -305   -400   -418   -355   -478   -375   -305   -337    336   -408   -296   -309   -331   -224     52   -329   -294   -409   -406   -460 
-  -305   -400   -418   -355   -478   -375   -305   -337    336   -408   -296   -309   -331   -224     52   -329   -294   -409   -406   -460 
-   199   -186   -237   -248   -298    312   -237   -239   -270   -284   -174   -191   -182   -169   -150    -53   -130   -169   -312   -340 
-  -252   -300   -224   -252   -170   -257    479   -294   -279   -251   -156    -71   -221     33    -47   -164   -184   -290   -217    -72 
-   -58   -241   -120    -57   -236   -135     -5   -183    -92   -192    -82    -52    -91    354     16    179     18   -185   -243   -234 
-  -161   -273    270    -82   -206   -214   -176    215   -233   -120    -75    -88   -202   -113   -137   -160   -140     -8   -273   -263 
-  -184   -239   -243   -251    281   -254    348   -145   -265   -129    -82   -121   -202    -30    -84   -154   -166   -174    -41    136 
-   212   -142   -296   -256   -187   -157   -226     48   -277   -120    -55   -255   -177   -162   -152    -78    -74    246   -277   -283 
-  -372   -376   -426   -428   -122   -371   -335   -347   -429   -233   -225   -383   -367   -289   -261   -360   -346   -344    567   -191 
-  -159   -241   -393   -369   -194   -350   -324    328   -369    -32     -7   -335   -296   -267   -250   -262   -144    225   -334   -319 
-  -232   -281   -423   -355    -89   -354   -279     14   -351    312     78   -355   -259   -193   -199   -277   -203    -82   -245   -269 
-   -68   -199   -242   -263   -278   -169   -219   -248   -253   -287   -176   -124   -168   -158   -135    352    119   -255   -326   -308 
-  -247   -353   -346   -266   -414   -302   -180   -299    268   -325   -228   -235   -261    -81    333   -237   -222   -341   -332   -379 
-   -68   -199   -242   -263   -278   -169   -219   -248   -253   -287   -176   -124   -168   -158   -135    352    119   -255   -326   -308 
-  -305   -400   -418   -355   -478   -375   -305   -337    336   -408   -296   -309   -331   -224     52   -329   -294   -409   -406   -460 
-   -80   -198   -355   -318   -210   -299   -268    106   -341   -110    -68   -323   -234   -238   -198   -230   -101    331   -339   -345 
-  -232   -281   -423   -355    -89   -354   -279     14   -351    312     78   -355   -259   -193   -199   -277   -203    -82   -245   -269 
-   -93   -271    -46    252   -263   -166   -113   -175   -114   -220   -118    -96   -123     29    -39    -20    180   -162   -287   -264 
-  -157   -352   -261   -320   -404    391   -288   -372   -331   -425   -294   -212   -283   -265   -201   -179   -272   -355   -365   -412 
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View PSSM 3'>
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View BLOCK 1'>
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View FASTA 1'>
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View RAW 1'>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'Submit BLOCK 1'>
+<B>to <A HREF='http://www.blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</A></B>
+<HR><CENTER><A NAME=pssm1></A>
+  <BIG><B> <A HREF="#pssm_doc">	Motif 1 position-specific scoring matrix</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "pssm1" VALUE = "
+log-odds matrix: alength= 4 w= 19 n= 1566 bayes= 6.57994 E= 4.1e-009 
+ -1073     -5  -1073    143 
+ -1073   -163    163     -6 
+ -1073   -163  -1073    162 
+   -78  -1073    187   -237 
+   144   -163  -1073   -138 
+    -4     -5    -24     21 
+    -4     95     17   -138 
+  -136     36     76     -6 
+    81  -1073    -24     -6 
+  -236     36    149   -138 
+   -78     36     49     -6 
+ -1073   -163    -83    143 
+  -236    227  -1073   -237 
+   134  -1073    -24   -237 
+  -236    227  -1073   -237 
+   144   -163   -183   -237 
+   -78    117   -183     21 
+    44  -1073  -1073     94 
+    22   -163  -1073     94 
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSSM 1'>
 
-<CENTER><H3><A NAME=pspm3><HR></A>
-<A HREF=#pspm_doc>	Motif 3 position-specific probability matrix</A> 
-<HR></H3></CENTER>
-<INPUT TYPE = HIDDEN NAME = pspm3 VALUE = "
-letter-probability matrix: alength= 20 w= 23 n= 793 E= 5.0e+000 
- 0.021074  0.005545  0.009442  0.011806  0.106989  0.010167  0.028391  0.017145  0.013017  0.031534  0.009938  0.011622  0.007494  0.010134  0.012510  0.018865  0.013383  0.019683  0.014727  0.626535 
- 0.020132  0.003032  0.498396  0.049153  0.007490  0.017522  0.185746  0.007007  0.021262  0.011672  0.004938  0.051669  0.008296  0.026267  0.018118  0.025830  0.016416  0.010465  0.002454  0.014133 
- 0.035610  0.003211  0.041347  0.335832  0.006052  0.016330  0.009536  0.009760  0.030621  0.016271  0.006024  0.019092  0.345730  0.031687  0.019322  0.028915  0.020881  0.015692  0.001902  0.006186 
- 0.010039  0.001744  0.845361  0.038954  0.002823  0.007456  0.005091  0.004156  0.006327  0.005487  0.002194  0.030114  0.003057  0.005816  0.005073  0.010341  0.006112  0.005584  0.001077  0.003194 
- 0.008635  0.001832  0.003765  0.006570  0.001574  0.004282  0.003145  0.004625  0.878104  0.005138  0.002362  0.006219  0.003281  0.006204  0.044932  0.005962  0.006222  0.004061  0.001036  0.002051 
- 0.008635  0.001832  0.003765  0.006570  0.001574  0.004282  0.003145  0.004625  0.878104  0.005138  0.002362  0.006219  0.003281  0.006204  0.044932  0.005962  0.006222  0.004061  0.001036  0.002051 
- 0.284128  0.008073  0.013189  0.013762  0.005504  0.498844  0.005040  0.009123  0.013178  0.012094  0.005523  0.014126  0.009188  0.009076  0.011123  0.040504  0.019312  0.021479  0.001999  0.004735 
- 0.012485  0.003657  0.014436  0.013425  0.013306  0.009670  0.718734  0.006233  0.012384  0.015174  0.006235  0.032348  0.007016  0.036830  0.022616  0.018815  0.013329  0.009287  0.003839  0.030180 
- 0.047868  0.005519  0.029788  0.051696  0.008425  0.022480  0.025192  0.013415  0.045119  0.022880  0.010440  0.036936  0.017357  0.339798  0.035132  0.201663  0.053946  0.019266  0.003214  0.009865 
- 0.023482  0.004413  0.444534  0.043606  0.010404  0.013059  0.007652  0.211263  0.017081  0.037780  0.010976  0.028854  0.008009  0.013378  0.012161  0.019234  0.018044  0.065411  0.002620  0.008038 
- 0.019908  0.005594  0.012701  0.013468  0.303106  0.009878  0.289351  0.017423  0.013664  0.035423  0.010463  0.022902  0.007995  0.023708  0.017523  0.020185  0.015126  0.020796  0.013009  0.127777 
- 0.310240  0.010918  0.008760  0.013003  0.011896  0.019331  0.005434  0.066275  0.012520  0.037722  0.012579  0.009045  0.009510  0.009512  0.010979  0.034028  0.028493  0.380220  0.002544  0.006990 
- 0.005418  0.002154  0.003566  0.003960  0.018643  0.004375  0.002550  0.004296  0.004367  0.017235  0.003859  0.003725  0.002555  0.003948  0.005135  0.004829  0.004333  0.006395  0.885402  0.013256 
- 0.023777  0.005486  0.004484  0.005941  0.011307  0.005092  0.002762  0.464482  0.006631  0.069635  0.017521  0.005197  0.004178  0.004610  0.005573  0.009535  0.017574  0.329038  0.001707  0.005469 
- 0.014304  0.004170  0.003631  0.006553  0.023416  0.004928  0.003772  0.052636  0.007503  0.751493  0.031574  0.004546  0.005397  0.007699  0.007934  0.008556  0.011705  0.039303  0.003164  0.007717 
- 0.044571  0.007382  0.012728  0.012411  0.006292  0.017780  0.005709  0.008521  0.014858  0.011846  0.005422  0.022512  0.010123  0.009784  0.012333  0.669143  0.109071  0.011805  0.001807  0.005902 
- 0.012920  0.002527  0.006218  0.012213  0.002454  0.007068  0.007489  0.006015  0.548328  0.009124  0.003795  0.010390  0.005321  0.016639  0.316079  0.011329  0.010240  0.006508  0.001738  0.003603 
- 0.044571  0.007382  0.012728  0.012411  0.006292  0.017780  0.005709  0.008521  0.014858  0.011846  0.005422  0.022512  0.010123  0.009784  0.012333  0.669143  0.109071  0.011805  0.001807  0.005902 
- 0.008635  0.001832  0.003765  0.006570  0.001574  0.004282  0.003145  0.004625  0.878104  0.005138  0.002362  0.006219  0.003281  0.006204  0.044932  0.005962  0.006222  0.004061  0.001036  0.002051 
- 0.041201  0.007435  0.005831  0.008463  0.010089  0.007239  0.004060  0.099394  0.008038  0.040430  0.011510  0.005677  0.006404  0.005606  0.007984  0.011906  0.023625  0.688884  0.001651  0.004573 
- 0.014304  0.004170  0.003631  0.006553  0.023416  0.004928  0.003772  0.052636  0.007503  0.751493  0.031574  0.004546  0.005397  0.007699  0.007934  0.008556  0.011705  0.039303  0.003164  0.007717 
- 0.037625  0.004458  0.049517  0.440873  0.006992  0.018181  0.011880  0.014131  0.038873  0.018886  0.008129  0.027370  0.013849  0.035689  0.023932  0.050951  0.165744  0.022556  0.002370  0.007992 
- 0.024028  0.002544  0.011171  0.008344  0.002637  0.865006  0.003522  0.003627  0.008637  0.004549  0.002407  0.012192  0.004568  0.004674  0.007815  0.016879  0.007247  0.005904  0.001382  0.002867 
-">
-<INPUT TYPE = SUBMIT NAME = action VALUE = 'View PSPM 3'>
+<HR><CENTER><A NAME=pspm1></A>
+  <BIG><B> <A HREF="#pspm_doc">	Motif 1 position-specific probability matrix</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "pspm1" VALUE = "
+letter-probability matrix: alength= 4 w= 19 nsites= 17 E= 4.1e-009 
+ 0.000000  0.176471  0.000000  0.823529 
+ 0.000000  0.058824  0.647059  0.294118 
+ 0.000000  0.058824  0.000000  0.941176 
+ 0.176471  0.000000  0.764706  0.058824 
+ 0.823529  0.058824  0.000000  0.117647 
+ 0.294118  0.176471  0.176471  0.352941 
+ 0.294118  0.352941  0.235294  0.117647 
+ 0.117647  0.235294  0.352941  0.294118 
+ 0.529412  0.000000  0.176471  0.294118 
+ 0.058824  0.235294  0.588235  0.117647 
+ 0.176471  0.235294  0.294118  0.294118 
+ 0.000000  0.058824  0.117647  0.823529 
+ 0.058824  0.882353  0.000000  0.058824 
+ 0.764706  0.000000  0.176471  0.058824 
+ 0.058824  0.882353  0.000000  0.058824 
+ 0.823529  0.058824  0.058824  0.058824 
+ 0.176471  0.411765  0.058824  0.352941 
+ 0.411765  0.000000  0.000000  0.588235 
+ 0.352941  0.058824  0.000000  0.588235 
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSPM 1'>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'COMPARE PSPM 1'>
+<B>to known motifs in <A HREF='http://mordor.cgb.ki.se/cgi-bin/jaspar2005/jaspar_db.pl'>JASPAR database:</A></B>
+<SELECT SIZE=3 NAME="motif_db_1">
+  <OPTION VALUE='JASPAR CORE' SELECTED>JASPAR CORE </OPTION>
+  <OPTION VALUE='JASPAR PHYLOFACTS'>JASPAR PHYLOFACTS </OPTION>
+  <OPTION VALUE='JASPAR FAM'>JASPAR FAM </OPTION>
+</SELECT>
+
+<HR><CENTER><A NAME=regular_expression1></A>
+  <BIG><B> <A HREF="#regular_expression_doc">	Motif 1 regular expression</A> 
+</B></BIG></CENTER><HR>
+T[GT]TGA[TA][CAG][GTC][AT][GC][GTC]TCACA[CT][TA][TA]
 
 <PRE>
 
 
 
 
-
-Time  4.09 secs.
+Time  2.44 secs.
 
 </PRE>
 
-<A NAME=summary4><CENTER><H3><A NAME=motif-summary><HR></A>
-<A HREF=#motif-summary_doc><TABLE ALIGN=LEFT CELLSPACING=0><TR>
-  <TD BGCOLOR=#OOFFFF><A HREF=#summary3><B>P</B></A>
-  <TD BGCOLOR=#FFFFOO><A HREF=#summary1><B>N</B></A></TABLE>SUMMARY OF MOTIFS</A> <BR CLEAR=LEFT>
-<HR></H3></CENTER>
-<CENTER><H3><HR>
-	Combined block diagrams: non-overlapping sites with p-value < 0.0001 
-<HR></H3></CENTER></A><TABLE BORDER=1>
-<TR><TH>Name<TH>Combined<BR>p-value<TH ALIGN=LEFT>&nbsp&nbsp Motifs
+<HR><CENTER><A NAME=summary2></A>
+ <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#OOFFFF'><A HREF="#summary1"><B>P</B></A>
+  <TD BGCOLOR='#FFFFOO'><A HREF="#summary3"><B>N</B></A></TABLE> <BIG><B> <A HREF="#summary_doc">MOTIF  2</A>  &nbsp;&nbsp;&nbsp; width = 16     &nbsp;&nbsp;&nbsp; sites =   5    &nbsp;&nbsp;&nbsp; llr = 73    &nbsp;&nbsp;&nbsp; E-value = 2.8e+002<BR CLEAR=LEFT>
+</B></BIG></CENTER><HR>
+<TABLE SUMMARY='motif description' CELLPADDING=0 CELLSPACING=1>
+<TR><TD COLSPAN=8><TH><A NAME='simplified2' HREF="#simplified_doc">Simplified</A><TH ALIGN=RIGHT>A<TH><TD 
+  >:<TD>2<TD>4<TD>:<TD>a<TD>6<TD 
+  >a<TD>a<TD>:<TD>6<TD>2<TD>:<TD 
+  >4<TD>:<TD>4<TD>:
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">pos.-specific</A><TH ALIGN=RIGHT>C<TH><TD 
+  >:<TD>2<TD>4<TD>:<TD>:<TD>:<TD 
+  >:<TD>:<TD>2<TD>:<TD>6<TD>6<TD 
+  >:<TD>a<TD>:<TD>:
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">probability</A><TH ALIGN=RIGHT>G<TH><TD 
+  >a<TD>6<TD>:<TD>a<TD>:<TD>4<TD 
+  >:<TD>:<TD>2<TD>2<TD>2<TD>4<TD 
+  >6<TD>:<TD>4<TD>:
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">matrix</A><TH ALIGN=RIGHT>T<TH><TD 
+  >:<TD>:<TD>2<TD>:<TD>:<TD>:<TD 
+  >:<TD>:<TD>6<TD>2<TD>:<TD>:<TD 
+  >:<TD>:<TD>2<TD>a
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TD COLSPAN=8><TH> <A NAME='IC2'>          bits    </A><TH ALIGN=RIGHT>2.5<TH><TD
+  ><TD><TD><TD
+  ><TD><TD><TD
+  ><TD><TD><TD
+  ><TD><TD><TD
+  ><TD BGCOLOR="blue">&nbsp;<TD><TD
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>2.2<TH><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+  ><TD><TD><TD
+  ><TD><TD><TD
+  ><TD BGCOLOR="blue">&nbsp;<TD><TD
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>2.0<TH><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+  ><TD><TD><TD
+  ><TD><TD><TD
+  ><TD BGCOLOR="blue">&nbsp;<TD><TD
+  >
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.7<TH><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+  ><TD><TD><TD
+  ><TD BGCOLOR="blue">&nbsp;<TD><TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH> <A HREF="#IC_doc"> Information </A><TH ALIGN=RIGHT>1.5<TH><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+  ><TD><TD BGCOLOR="blue">&nbsp;<TD
+  ><TD BGCOLOR="blue">&nbsp;<TD><TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH> <A HREF="#IC_doc"> content </A><TH ALIGN=RIGHT>1.2<TH><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+  ><TD><TD BGCOLOR="blue">&nbsp;<TD
+  ><TD BGCOLOR="blue">&nbsp;<TD><TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH> (21.0 bits)<TH ALIGN=RIGHT>1.0<TH><TD
+   BGCOLOR="orange">&nbsp;<TD><TD><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+  ><TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD><TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.7<TH><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="orange">&nbsp;<TD><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD><TD
+  ><TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD><TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.5<TH><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="orange">&nbsp;<TD BGCOLOR="black">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="black">&nbsp;<TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.2<TH><TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="orange">&nbsp;<TD BGCOLOR="black">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="red">&nbsp;<TD BGCOLOR="green">&nbsp;<TD
+   BGCOLOR="red">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="orange">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="black">&nbsp;<TD
+   BGCOLOR="green">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.0<TH><TD COLSPAN=16> <HR>
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TD COLSPAN=8><TH><A NAME='consensus2' HREF="#consensus_doc">Multilevel           </A><TD><TH><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD>
+<TR><TD COLSPAN=8><TH><A HREF="#consensus_doc">consensus            </A><TD><TH><TD CLASS=black
+  ></TD><TD CLASS=red><TT>A</TT></TD><TD CLASS=blue
+  ><TT>C</TT></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=orange><TT>G</TT></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=blue
+  ><TT>C</TT></TD><TD CLASS=orange><TT>G</TT></TD><TD CLASS=red
+  ><TT>A</TT></TD><TD CLASS=orange><TT>G</TT></TD><TD CLASS=red
+  ><TT>A</TT></TD><TD CLASS=black></TD><TD CLASS=orange
+  ><TT>G</TT></TD><TD CLASS=black></TD>
+<TR><TD COLSPAN=8><TH><A HREF="#consensus_doc">sequence             </A><TD><TH><TD CLASS=black
+  ></TD><TD CLASS=blue><TT>C</TT></TD><TD CLASS=green
+  ><TT>T</TT></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=orange
+  ><TT>G</TT></TD><TD CLASS=green><TT>T</TT></TD><TD CLASS=orange
+  ><TT>G</TT></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=green
+  ><TT>T</TT></TD><TD CLASS=black></TD>
+<TR><TD COLSPAN=8><TH>                     <TD><TH><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD>
+
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TH ALIGN=LEFT>NAME<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH>START<TH>&nbsp;<TH>P-VALUE<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH><TH COLSPAN=16 ALIGN=CENTER><A NAME='sites2' HREF="#sites_doc">SITES</A><TH>&nbsp;
+<TR><TD>pbr322<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>81<TD><TD ALIGN=RIGHT>1.97e-09<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>AGATGCGTAA</TT><TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>CAGGCGCTC</TT>
+<TR><TD>ce1cg<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>30<TD><TD ALIGN=RIGHT>6.07e-09<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>TGTGGCATCG</TT><TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>GGTGTGAAAG</TT>
+<TR><TD>trn9cat<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>79<TD><TD ALIGN=RIGHT>2.41e-07<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>GCCAACTTTT</TT><TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TGATCGGCAC</TT>
+<TR><TD>ara<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>36<TD><TD ALIGN=RIGHT>4.44e-07<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>TATAATCACG</TT><TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TGATTATTTG</TT>
+<TR><TD>malk<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>15<TD><TD ALIGN=RIGHT>6.06e-07<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>GAGGCGGGAG</TT><TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=red
+  ><TT><B>A</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=red><TT><B>A</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=orange><TT><B>G</B></TT></TD><TD CLASS=orange
+  ><TT><B>G</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=green
+  ><TT><B>T</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>CTGTGAACTA</TT>
+</TABLE>
+<HR><CENTER><A NAME=diagrams2></A>
+  <BIG><B> <A HREF="#diagrams_doc">	Motif 2 block diagrams</A> 
+</B></BIG></CENTER><HR>
+<TABLE SUMMARY='motif diagrams' BORDER=1>
+<TR><TH>Name<TH>Lowest<BR>p-value<TH ALIGN=LEFT>&nbsp;&nbsp; Motifs
 <TR>
-  <TD><A NAME=d0></A>ICYA_MANSE
- <TD ALIGN=RIGHT NOWRAP>9.47e-58
- <TD><TABLE WIDTH=410 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=12><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=134><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=2><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=red WIDTH=46><FONT COLOR=white>3
-  <TD WIDTH=92><HR SIZE=4 NOSHADE>
-  <TD WIDTH=32>
+  <TD><A NAME=d15></A>pbr322
+ <TD ALIGN=RIGHT NOWRAP>2e-09
+ <TD><TABLE SUMMARY='diagram 15' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=160><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=18><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
  </TABLE>
 <TR>
-  <TD><A NAME=d1></A>LACB_BOVIN
- <TD ALIGN=RIGHT NOWRAP>1.58e-23
- <TD><TABLE WIDTH=410 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=28><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=128><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
+  <TD><A NAME=d0></A>ce1cg
+ <TD ALIGN=RIGHT NOWRAP>6.1e-09
+ <TD><TABLE SUMMARY='diagram 0' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=58><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=120><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d16></A>trn9cat
+ <TD ALIGN=RIGHT NOWRAP>2.4e-07
+ <TD><TABLE SUMMARY='diagram 16' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=22><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d1></A>ara
+ <TD ALIGN=RIGHT NOWRAP>4.4e-07
+ <TD><TABLE SUMMARY='diagram 1' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=70><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
   <TD WIDTH=108><HR SIZE=4 NOSHADE>
-  <TD WIDTH=54>
+  <TD WIDTH=22>
  </TABLE>
 <TR>
-  <TD><A NAME=d2></A>BBP_PIEBR
- <TD ALIGN=RIGHT NOWRAP>2.98e-58
- <TD><TABLE WIDTH=410 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=10><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=128><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=2><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=red WIDTH=46><FONT COLOR=white>3
-  <TD WIDTH=68><HR SIZE=4 NOSHADE>
-  <TD WIDTH=64>
+  <TD><A NAME=d10></A>malk
+ <TD ALIGN=RIGHT NOWRAP>6.1e-07
+ <TD><TABLE SUMMARY='diagram 10' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=28><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=150><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
  </TABLE>
-<TR>
-  <TD><A NAME=d3></A>RETB_BOVIN
- <TD ALIGN=RIGHT NOWRAP>1.16e-27
- <TD><TABLE WIDTH=410 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=6><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=142><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=126><HR SIZE=4 NOSHADE>
-  <TD WIDTH=44>
- </TABLE>
-<TR>
-  <TD><A NAME=d4></A>MUP2_MOUSE
- <TD ALIGN=RIGHT NOWRAP>3.44e-23
- <TD><TABLE WIDTH=410 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-  <TD WIDTH=32><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=aqua WIDTH=52>1
-  <TD WIDTH=124><HR SIZE=4 NOSHADE>
-  <TD BGCOLOR=blue WIDTH=40><FONT COLOR=white>2
-  <TD WIDTH=112><HR SIZE=4 NOSHADE>
-  <TD WIDTH=50>
- </TABLE>
-<TR><TH COLSPAN=2 ROWSPAN=2 ALIGN=LEFT><FONT COLOR=BLUE>SCALE
-  <TD><TABLE WIDTH=410 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
-    <TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>|
-  <TR><TD WIDTH=48 ALIGN=LEFT><FONT COLOR=BLUE>1
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>25
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>50
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>75
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>100
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>125
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>150
-    <TD WIDTH=50 ALIGN=LEFT><FONT COLOR=BLUE>175
+<TR><TH CLASS='blue' COLSPAN=2 ROWSPAN=2 ALIGN=LEFT>SCALE
+  <TD><TABLE SUMMARY='scale' WIDTH=232 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+    <TD CLASS='blue' WIDTH=48 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+  <TR><TD CLASS='blue' WIDTH=48 ALIGN=LEFT>1</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>25</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>50</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>75</TD>
   </TABLE>
 </TABLE>
-<INPUT TYPE = HIDDEN NAME = motif-summary VALUE = "
-ICYA_MANSE 9.47e-58 3   1 6 2.61e-24  2 99 4.03e-19  3 120 1.93e-26
-LACB_BOVIN 1.58e-23 2   1 14 2.99e-18  2 104 6.57e-13
-BBP_PIEBR 2.98e-58 3   1 5 1.34e-24  2 95 1.04e-18  3 116 6.11e-27
-RETB_BOVIN 1.16e-27 2   1 3 1.83e-19  2 100 2.40e-16
-MUP2_MOUSE 3.44e-23 2   1 16 6.78e-17  2 104 6.24e-14
-">
-<INPUT TYPE = HIDDEN NAME = nmotifs VALUE = 3><BR><INPUT TYPE = SUBMIT NAME = action VALUE = 'View motif summary'> <B>Motif summary in machine readable format.</B>
+
+<HR><CENTER><A NAME=BLOCKS2></A>
+  <BIG><B> <A HREF="#BLOCKS_doc">	Motif 2 in BLOCKS format</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "BLOCKS2" VALUE = "
+BL   MOTIF 2 width=16 seqs=5
+pbr322                   (   81) GGAGAAAATACCGCAT  1 
+ce1cg                    (   30) GGCGAGAATAGCGCGT  1 
+trn9cat                  (   79) GGCGAAAATGAGACGT  1 
+ara                      (   36) GCAGAAAAGTCCACAT  1 
+malk                     (   15) GATGAGAACACGGCTT  1 
+//
+
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View BLOCK 2'>
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View FASTA 2'>
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View RAW 2'>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'Submit BLOCK 2'>
+<B>to <A HREF='http://www.blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</A></B>
+<HR><CENTER><A NAME=pssm2></A>
+  <BIG><B> <A HREF="#pssm_doc">	Motif 2 position-specific scoring matrix</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "pssm2" VALUE = "
+log-odds matrix: alength= 4 w= 16 n= 1620 bayes= 7.76765 E= 2.8e+002 
+  -897   -897    226   -897 
+   -60     13    152   -897 
+    40    113   -897    -61 
+  -897   -897    226   -897 
+   172   -897   -897   -897 
+    99   -897     93   -897 
+   172   -897   -897   -897 
+   172   -897   -897   -897 
+  -897     13     -6     97 
+    99   -897     -6    -61 
+   -60    171     -6   -897 
+  -897    171     93   -897 
+    40   -897    152   -897 
+  -897    245   -897   -897 
+    40   -897     93    -61 
+  -897   -897   -897    171 
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSSM 2'>
+
+<HR><CENTER><A NAME=pspm2></A>
+  <BIG><B> <A HREF="#pspm_doc">	Motif 2 position-specific probability matrix</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "pspm2" VALUE = "
+letter-probability matrix: alength= 4 w= 16 nsites= 5 E= 2.8e+002 
+ 0.000000  0.000000  1.000000  0.000000 
+ 0.200000  0.200000  0.600000  0.000000 
+ 0.400000  0.400000  0.000000  0.200000 
+ 0.000000  0.000000  1.000000  0.000000 
+ 1.000000  0.000000  0.000000  0.000000 
+ 0.600000  0.000000  0.400000  0.000000 
+ 1.000000  0.000000  0.000000  0.000000 
+ 1.000000  0.000000  0.000000  0.000000 
+ 0.000000  0.200000  0.200000  0.600000 
+ 0.600000  0.000000  0.200000  0.200000 
+ 0.200000  0.600000  0.200000  0.000000 
+ 0.000000  0.600000  0.400000  0.000000 
+ 0.400000  0.000000  0.600000  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.400000  0.000000  0.400000  0.200000 
+ 0.000000  0.000000  0.000000  1.000000 
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSPM 2'>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'COMPARE PSPM 2'>
+<B>to known motifs in <A HREF='http://mordor.cgb.ki.se/cgi-bin/jaspar2005/jaspar_db.pl'>JASPAR database:</A></B>
+<SELECT SIZE=3 NAME="motif_db_2">
+  <OPTION VALUE='JASPAR CORE' SELECTED>JASPAR CORE </OPTION>
+  <OPTION VALUE='JASPAR PHYLOFACTS'>JASPAR PHYLOFACTS </OPTION>
+  <OPTION VALUE='JASPAR FAM'>JASPAR FAM </OPTION>
+</SELECT>
+
+<HR><CENTER><A NAME=regular_expression2></A>
+  <BIG><B> <A HREF="#regular_expression_doc">	Motif 2 regular expression</A> 
+</B></BIG></CENTER><HR>
+G[GAC][ACT]GA[AG]AA[TCG][AGT][CAG][CG][GA]C[AGT]T
+
 <PRE>
+
+
+
+
+Time  3.92 secs.
 
 </PRE>
 
-<CENTER><H3><A NAME=stopped><HR></A>
-<A HREF=#stopped_doc>Stopped</A>  because nmotifs = 3 reached.
-<HR></H3></CENTER>
+<HR><CENTER><A NAME=summary3></A>
+ <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#OOFFFF'><A HREF="#summary2"><B>P</B></A>
+  <TD BGCOLOR='#FFFFOO'><A HREF="#summary4"><B>N</B></A></TABLE> <BIG><B> <A HREF="#summary_doc">MOTIF  3</A>  &nbsp;&nbsp;&nbsp; width = 6     &nbsp;&nbsp;&nbsp; sites =   2    &nbsp;&nbsp;&nbsp; llr = 19    &nbsp;&nbsp;&nbsp; E-value = 4.1e+002<BR CLEAR=LEFT>
+</B></BIG></CENTER><HR>
+<TABLE SUMMARY='motif description' CELLPADDING=0 CELLSPACING=1>
+<TR><TD COLSPAN=8><TH><A NAME='simplified3' HREF="#simplified_doc">Simplified</A><TH ALIGN=RIGHT>A<TH><TD 
+  >:<TD>:<TD>:<TD>:<TD>:<TD>:
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">pos.-specific</A><TH ALIGN=RIGHT>C<TH><TD 
+  >a<TD>:<TD>a<TD>a<TD>a<TD>a
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">probability</A><TH ALIGN=RIGHT>G<TH><TD 
+  >:<TD>:<TD>:<TD>:<TD>:<TD>:
+<TR><TD COLSPAN=8><TH><A HREF="#simplified_doc">matrix</A><TH ALIGN=RIGHT>T<TH><TD 
+  >:<TD>a<TD>:<TD>:<TD>:<TD>:
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TD COLSPAN=8><TH> <A NAME='IC3'>          bits    </A><TH ALIGN=RIGHT>2.5<TH><TD
+   BGCOLOR="blue">&nbsp;<TD><TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>2.2<TH><TD
+   BGCOLOR="blue">&nbsp;<TD><TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>2.0<TH><TD
+   BGCOLOR="blue">&nbsp;<TD><TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>1.7<TH><TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="green">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH> <A HREF="#IC_doc"> Information </A><TH ALIGN=RIGHT>1.5<TH><TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="green">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH> <A HREF="#IC_doc"> content </A><TH ALIGN=RIGHT>1.2<TH><TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="green">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH> (14.0 bits)<TH ALIGN=RIGHT>1.0<TH><TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="green">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.7<TH><TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="green">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.5<TH><TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="green">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.2<TH><TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="green">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD
+   BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;<TD BGCOLOR="blue">&nbsp;
+<TR><TD COLSPAN=8><TH>                  <TH ALIGN=RIGHT>0.0<TH><TD COLSPAN=6> <HR>
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TD COLSPAN=8><TH><A NAME='consensus3' HREF="#consensus_doc">Multilevel           </A><TD><TH><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD>
+<TR><TD COLSPAN=8><TH><A HREF="#consensus_doc">consensus            </A><TD><TH><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD>
+<TR><TD COLSPAN=8><TH><A HREF="#consensus_doc">sequence             </A><TD><TH><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD>
+<TR><TD COLSPAN=8><TH>                     <TD><TH><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD><TD CLASS=black
+  ></TD><TD CLASS=black></TD>
+
+<TR><TD CLASS='invisible'>.</TD>
+<TR><TH ALIGN=LEFT>NAME<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH>START<TH>&nbsp;<TH>P-VALUE<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH>&nbsp;<TH><TH COLSPAN=6 ALIGN=CENTER><A NAME='sites3' HREF="#sites_doc">SITES</A><TH>&nbsp;
+<TR><TD>tnaa<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>61<TD><TD ALIGN=RIGHT>6.22e-05<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>TTTAATATTG</TT><TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>GAACGATTGT</TT>
+<TR><TD>ilv<TD><TD ALIGN=CENTER><TD><TD ALIGN=RIGHT>89<TD><TD ALIGN=RIGHT>6.22e-05<TD>
+  <TD COLSPAN=2 ALIGN=RIGHT><TT>TTTCCATTGT</TT><TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=green><TT><B>T</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD CLASS=blue
+  ><TT><B>C</B></TT></TD><TD CLASS=blue><TT><B>C</B></TT></TD><TD><TD><TD ALIGN=LEFT><TT>TGTAAAGCTG</TT>
+</TABLE>
+<HR><CENTER><A NAME=diagrams3></A>
+  <BIG><B> <A HREF="#diagrams_doc">	Motif 3 block diagrams</A> 
+</B></BIG></CENTER><HR>
+<TABLE SUMMARY='motif diagrams' BORDER=1>
+<TR><TH>Name<TH>Lowest<BR>p-value<TH ALIGN=LEFT>&nbsp;&nbsp; Motifs
+<TR>
+  <TD><A NAME=d13></A>tnaa
+ <TD ALIGN=RIGHT NOWRAP>6.2e-05
+ <TD><TABLE SUMMARY='diagram 13' WIDTH=250 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=120><HR SIZE=4 NOSHADE>
+  <TD CLASS='c2' WIDTH=30>3
+  <TD WIDTH=78><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR>
+  <TD><A NAME=d7></A>ilv
+ <TD ALIGN=RIGHT NOWRAP>6.2e-05
+ <TD><TABLE SUMMARY='diagram 7' WIDTH=250 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=176><HR SIZE=4 NOSHADE>
+  <TD CLASS='c2' WIDTH=30>3
+  <TD WIDTH=22><HR SIZE=4 NOSHADE>
+  <TD WIDTH=22>
+ </TABLE>
+<TR><TH CLASS='blue' COLSPAN=2 ROWSPAN=2 ALIGN=LEFT>SCALE
+  <TD><TABLE SUMMARY='scale' WIDTH=250 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+    <TD CLASS='blue' WIDTH=48 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+  <TR><TD CLASS='blue' WIDTH=48 ALIGN=LEFT>1</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>25</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>50</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>75</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>100</TD>
+  </TABLE>
+</TABLE>
+
+<HR><CENTER><A NAME=BLOCKS3></A>
+  <BIG><B> <A HREF="#BLOCKS_doc">	Motif 3 in BLOCKS format</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "BLOCKS3" VALUE = "
+BL   MOTIF 3 width=6 seqs=2
+tnaa                     (   61) CTCCCC  1 
+ilv                      (   89) CTCCCC  1 
+//
+
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View BLOCK 3'>
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View FASTA 3'>
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View RAW 3'>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'Submit BLOCK 3'>
+<B>to <A HREF='http://www.blocks.fhcrc.org/blocks/process_blocks.html'>BLOCKS multiple alignment processor.</A></B>
+<HR><CENTER><A NAME=pssm3></A>
+  <BIG><B> <A HREF="#pssm_doc">	Motif 3 position-specific scoring matrix</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "pssm3" VALUE = "
+log-odds matrix: alength= 4 w= 6 n= 1800 bayes= 9.81218 E= 4.1e+002 
+  -765    245   -765   -765 
+  -765   -765   -765    170 
+  -765    245   -765   -765 
+  -765    245   -765   -765 
+  -765    245   -765   -765 
+  -765    245   -765   -765 
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSSM 3'>
+
+<HR><CENTER><A NAME=pspm3></A>
+  <BIG><B> <A HREF="#pspm_doc">	Motif 3 position-specific probability matrix</A> 
+</B></BIG></CENTER><HR>
+<INPUT TYPE = "HIDDEN" NAME = "pspm3" VALUE = "
+letter-probability matrix: alength= 4 w= 6 nsites= 2 E= 4.1e+002 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ ">
+<INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View PSPM 3'>
+<BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'COMPARE PSPM 3'>
+<B>to known motifs in <A HREF='http://mordor.cgb.ki.se/cgi-bin/jaspar2005/jaspar_db.pl'>JASPAR database:</A></B>
+<SELECT SIZE=3 NAME="motif_db_3">
+  <OPTION VALUE='JASPAR CORE' SELECTED>JASPAR CORE </OPTION>
+  <OPTION VALUE='JASPAR PHYLOFACTS'>JASPAR PHYLOFACTS </OPTION>
+  <OPTION VALUE='JASPAR FAM'>JASPAR FAM </OPTION>
+</SELECT>
+
+<HR><CENTER><A NAME=regular_expression3></A>
+  <BIG><B> <A HREF="#regular_expression_doc">	Motif 3 regular expression</A> 
+</B></BIG></CENTER><HR>
+CTCCCC
+
 <PRE>
 
-CPU: nbcr2
+
+
+
+Time  5.24 secs.
 
 </PRE>
+
+<A NAME='summary4'></A><HR><CENTER><A NAME=motif-summary></A>
+ <TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#OOFFFF'><A HREF="#summary3"><B>P</B></A>
+  <TD BGCOLOR='#FFFFOO'><A HREF="#summary1"><B>N</B></A></TABLE> <BIG><B> <A HREF="#motif-summary_doc">SUMMARY OF MOTIFS</A> <BR CLEAR=LEFT>
+</B></BIG></CENTER><HR>
+<HR><CENTER>  <BIG><B>
+ 	Combined block diagrams: non-overlapping sites with p-value < 0.0001 
+</B></BIG></CENTER><HR><TABLE SUMMARY='motif diagrams' BORDER=1>
+<TR><TH>Name<TH>Combined<BR>p-value<TH ALIGN=LEFT>&nbsp;&nbsp; Motifs
+<TR>
+  <TD><A NAME=d0></A>ce1cg
+ <TD ALIGN=RIGHT NOWRAP>3.53e-08
+ <TD><TABLE SUMMARY='diagram 0' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=58><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=36><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=46><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d1></A>ara
+ <TD ALIGN=RIGHT NOWRAP>4.36e-07
+ <TD><TABLE SUMMARY='diagram 1' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=70><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=12><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=58><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d2></A>bglr1
+ <TD ALIGN=RIGHT NOWRAP>2.39e-03
+ <TD><TABLE SUMMARY='diagram 2' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=16><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d3></A>crp
+ <TD ALIGN=RIGHT NOWRAP>3.00e-03
+ <TD><TABLE SUMMARY='diagram 3' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=130><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=42><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d4></A>cya
+ <TD ALIGN=RIGHT NOWRAP>5.36e-02
+ <TD><TABLE SUMMARY='diagram 4' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=104><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=68><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d5></A>deop2
+ <TD ALIGN=RIGHT NOWRAP>2.02e-03
+ <TD><TABLE SUMMARY='diagram 5' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=18><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=154><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d6></A>gale
+ <TD ALIGN=RIGHT NOWRAP>2.00e-03
+ <TD><TABLE SUMMARY='diagram 6' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=88><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=84><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d7></A>ilv
+ <TD ALIGN=RIGHT NOWRAP>1.75e-03
+ <TD><TABLE SUMMARY='diagram 7' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=82><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=56><HR SIZE=4 NOSHADE>
+  <TD CLASS='c2' WIDTH=30>3
+  <TD WIDTH=22><HR SIZE=4 NOSHADE>
+  <TD WIDTH=27>
+ </TABLE>
+<TR>
+  <TD><A NAME=d8></A>lac
+ <TD ALIGN=RIGHT NOWRAP>1.44e-04
+ <TD><TABLE SUMMARY='diagram 8' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=22><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=150><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d9></A>male
+ <TD ALIGN=RIGHT NOWRAP>6.55e-04
+ <TD><TABLE SUMMARY='diagram 9' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=32><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=140><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d10></A>malk
+ <TD ALIGN=RIGHT NOWRAP>3.11e-05
+ <TD><TABLE SUMMARY='diagram 10' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=28><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=66><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=46><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d11></A>malt
+ <TD ALIGN=RIGHT NOWRAP>3.65e-02
+ <TD><TABLE SUMMARY='diagram 11' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=86><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=86><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d12></A>ompa
+ <TD ALIGN=RIGHT NOWRAP>8.90e-04
+ <TD><TABLE SUMMARY='diagram 12' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=100><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=72><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d13></A>tnaa
+ <TD ALIGN=RIGHT NOWRAP>1.69e-04
+ <TD><TABLE SUMMARY='diagram 13' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=120><HR SIZE=4 NOSHADE>
+  <TD CLASS='c2' WIDTH=30>3
+  <TD WIDTH=14><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=26><HR SIZE=4 NOSHADE>
+  <TD WIDTH=27>
+ </TABLE>
+<TR>
+  <TD><A NAME=d14></A>uxu1
+ <TD ALIGN=RIGHT NOWRAP>1.34e-02
+ <TD><TABLE SUMMARY='diagram 14' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=38><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=134><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d15></A>pbr322
+ <TD ALIGN=RIGHT NOWRAP>1.63e-08
+ <TD><TABLE SUMMARY='diagram 15' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=110><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=12><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=18><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d16></A>trn9cat
+ <TD ALIGN=RIGHT NOWRAP>1.27e-03
+ <TD><TABLE SUMMARY='diagram 16' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c1' WIDTH=32>2
+  <TD WIDTH=22><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR>
+  <TD><A NAME=d17></A>tdc
+ <TD ALIGN=RIGHT NOWRAP>6.25e-03
+ <TD><TABLE SUMMARY='diagram 17' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+  <TD WIDTH=156><HR SIZE=4 NOSHADE>
+  <TD CLASS='c0' WIDTH=38>1
+  <TD WIDTH=16><HR SIZE=4 NOSHADE>
+  <TD WIDTH=45>
+ </TABLE>
+<TR><TH CLASS='blue' COLSPAN=2 ROWSPAN=2 ALIGN=LEFT>SCALE
+  <TD><TABLE SUMMARY='scale' WIDTH=255 BORDER=0 ALIGN=LEFT CELLSPACING=0 CELLPADDING=0><TR ALIGN=CENTER>
+    <TD CLASS='blue' WIDTH=48 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>|</TD>
+  <TR><TD CLASS='blue' WIDTH=48 ALIGN=LEFT>1</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>25</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>50</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>75</TD>
+    <TD CLASS='blue' WIDTH=50 ALIGN=LEFT>100</TD>
+  </TABLE>
+</TABLE>
+<INPUT TYPE = "HIDDEN" NAME = "motif-summary" VALUE = "
+ce1cg 3.53e-08 2 105  2 29 6.07e-09  1 63 3.18e-06
+ara 4.36e-07 2 105  2 35 4.44e-07  1 57 6.87e-07
+bglr1 2.39e-03 1 105  1 78 2.89e-06
+crp 3.00e-03 1 105  1 65 5.04e-06
+cya 5.36e-02 1 105  1 52 3.26e-05
+deop2 2.02e-03 1 105  1 9 4.90e-07
+gale 2.00e-03 1 105  1 44 7.17e-06
+ilv 1.75e-03 2 105  1 41 5.36e-05  3 88 6.22e-05
+lac 1.44e-04 1 105  1 11 1.31e-06
+male 6.55e-04 1 105  1 16 3.07e-07
+malk 3.11e-05 2 105  2 14 6.06e-07  1 63 5.00e-05
+malt 3.65e-02 1 105  1 43 3.26e-05
+ompa 8.90e-04 1 105  1 50 3.07e-07
+tnaa 1.69e-04 2 105  3 60 6.22e-05  1 73 3.18e-06
+uxu1 1.34e-02 1 105  1 19 2.24e-05
+pbr322 1.63e-08 2 105  1 55 3.49e-06  2 80 1.97e-09
+trn9cat 1.27e-03 1 105  2 78 2.41e-07
+tdc 6.25e-03 1 105  1 78 2.63e-06
+ ">
+<INPUT TYPE = HIDDEN NAME = nmotifs VALUE = 3><BR><INPUT TYPE = 'SUBMIT' NAME = 'action' VALUE = 'View motif summary'> <B>Motif summary in machine readable format.</B>
+
+<HR><CENTER><A NAME=stopped></A>
+  <BIG><B> <A HREF="#stopped_doc">Stopped</A>  because nmotifs = 3 reached.
+</B></BIG></CENTER><HR>
+<PRE>
+
+CPU: tlb-sayonara.imb.uq.edu.au
+
+</PRE>
+
+<!---
+##
+## $Id$
+##
+## $Log$
+## Revision 1.2  2006/01/03 01:56:13  tbailey
+## Fix documentation of PSSM and PSPM in meme-explanation.html and
+## meme-output-example.html.
+##
+## Revision 1.1  2005/10/13 21:15:51  nadya
+## move meme-explanation.html to etc/ to allow html conversion without installing web site
+##
+##
+##
+--->
 
 <A NAME=explanation>
 <CENTER><H3><HR>
@@ -1664,21 +1564,21 @@ EXPLANATION OF MEME RESULTS
 <H4>The MEME results consist of:</H4>
 
 <UL>
-<A NAME=version_doc><LI></A>
+<A NAME=version_doc></A><LI>
 	The <A HREF=#version><B>version</B></A>
         of MEME and the date it was released.
-<A NAME=reference_doc><LI></A>
+<A NAME=reference_doc></A><LI>
 	The <A HREF=#reference><B>reference</B></A>
         to cite if you use MEME in your research.
-<A NAME=sequences_doc><LI></A>
+<A NAME=sequences_doc></A><LI>
 	A description of the
         <A HREF=#sequences><B>sequences</B></A>
         you submitted (the "training set") showing the name,
 	"weight" and length of each sequence.
-<A NAME=command_doc><LI></A>
+<A NAME=command_doc></A><LI>
 	The <A HREF=#command><B>command line summary
         </B></A> detailing the parameters with which you ran MEME.
-<A NAME=motifs_doc><LI></A>
+<A NAME=motifs_doc></A><LI>
 	Information on each of the
         <A HREF=#motifs><B>motifs</B></A> MEME discovered, including:
 <OL>
@@ -1711,16 +1611,19 @@ EXPLANATION OF MEME RESULTS
 <LI>    The <A NAME=pspm_doc HREF=#pspm_doc2>
         position specific probability matrix (PSPM)</A> 
 	describing the motif.
+<LI>    A <A NAME=regular_expression_doc HREF=#regular_expression_doc2>
+        regular expression</A> describing the motif.
 </OL>
 
-<A NAME=motif-summary_doc><LI></A>
+<A NAME=motif-summary_doc></A><LI>
 	A <A HREF=#motif-summary><B>summary of motifs</B></A>
-        showing an optimized (non-overlapping) tiling of all of the motifs onto
+        showing an optimized (non-overlapping) 
+        <A HREF=#motif-summary-doc2>tiling</A> of all of the motifs onto
         each of the sequences in the training set.
-<A NAME=stopped_doc><LI></A>
+<A NAME=stopped_doc></A><LI>
 	The reason why MEME <A HREF=#stopped>stopped</A>
 	and the name of the CPU on which it ran.
-<A NAME=explanation_doc><LI></A>
+<A NAME=explanation_doc></A><LI>
 	This <B>explanation</B> of how to interpret MEME results.
 </UL>
 
@@ -1770,9 +1673,9 @@ MEME motifs are represented by position-specific probability matrices
 that specify the probability of each possible letter appearing at each
 possible position in an occurrence of the motif.  In order to make it easier 
 to see which letters are most likely in each of the columns of the
-motif, the simplified motif
-shows the letter probabilities multiplied by 10 rounded to the nearest integer.
-Zeros are replaced by ":" (the colon) for readability.
+motif, the simplified motif shows the letter probabilities multiplied by 10 
+rounded to the nearest integer ("a" means 10).  Zeros are replaced by ":" 
+(the colon) for readability.
 
 <P>
 <LI> <A NAME=IC_doc2 HREF=#IC1><H4>Information Content Diagram</H4></A>
@@ -1796,56 +1699,64 @@ each.  For proteins,  the categories are based on the biochemical properties
 of the various amino acids.  The categories and their colors are:
 <P>
 <CENTER>
-<TABLE>
-  <TR>
-    <TD> 
-      <TABLE BORDER>
-	<TR> <TH>NUCLEIC ACIDS</TH> <TH ALIGN=LEFT>COLOR</TH> </TR>
-	<TR> 
-          <TD>A</TD> 
-          <TD><FONT COLOR=RED>RED</FONT></TD></TR>
-	<TR> 
-           <TD>C</TD> 
-           <TD><FONT COLOR=BLUE>BLUE</FONT></TD></TR>
-	<TR> 
-          <TD>G</TD> 
-          <TD><FONT COLOR=ORANGE>ORANGE</FONT></TD></TR>
-	<TR> 
-          <TD>T</TD> 
-          <TD><FONT COLOR=GREEN>GREEN</FONT></TD></TR>
-      </TABLE>
-    <TD> 
-      <TABLE BORDER>
-	<TR> <TH>AMINO ACIDS</TH> <TH ALIGN=LEFT>COLOR</TH> </TR>
-	<TR> 
-          <TD>ACFILVMW</TD> 
-          <TD><FONT COLOR=BLUE>BLUE</FONT></TD> </TR>
-	<TR> 
-          <TD>NQST</TD>
-          <TD><FONT COLOR=GREEN>GREEN</FONT></TD></TR>
-	<TR> 
-          <TD>DE</TD> 
-          <TD><FONT COLOR=MAGENTA>MAGENTA</FONT></TD> </TR>
-	<TR> 
-          <TD>KR</TD> 
-          <TD><FONT COLOR=RED>RED</FONT></TD> </TR>
-	<TR> 
-          <TD>H</TD> 
-          <TD><FONT COLOR=PINK>PINK</FONT></TD> </TR>
-	<TR> 
-          <TD>G</TD> 
-          <TD><FONT COLOR=ORANGE>ORANGE</FONT></TD> </TR>
-	<TR> 
-          <TD>P</TD> 
-          <TD><FONT COLOR=YELLOW>YELLOW</FONT></TD> </TR>
-	<TR> 
-          <TD>Y</TD> 
-          <TD><FONT COLOR=TURQUOISE>TURQUOISE</FONT></TD> </TR>
-      </TABLE>
-</TABLE>
+  <TABLE BORDER>
+    <TR> <TH>NUCLEIC ACIDS</TH> <TH ALIGN=LEFT>COLOR</TH> </TR>
+    <TR> 
+      <TD>A</TD> 
+      <TD><FONT COLOR=RED>RED</FONT></TD></TR>
+    <TR> 
+       <TD>C</TD> 
+       <TD><FONT COLOR=BLUE>BLUE</FONT></TD></TR>
+    <TR> 
+      <TD>G</TD> 
+      <TD><FONT COLOR=ORANGE>ORANGE</FONT></TD></TR>
+    <TR> 
+      <TD>T</TD> 
+      <TD><FONT COLOR=GREEN>GREEN</FONT></TD></TR>
+  </TABLE>
+  <P>
+  <TABLE BORDER>
+    <TR> <TH>AMINO ACIDS</TH> <TH ALIGN=LEFT>COLOR</TH> 
+	 <TH ALIGN=LEFT>PROPERTIES</TH> </TR>
+      <TD>A, C, F, I, L, V, W and M</TD>
+      <TD><FONT COLOR=BLUE>BLUE</FONT></TD>
+      <TD>Most hydrophobic[Kyte and Doolittle, 1982]</TD>
+    </TR>
+    <TR>
+      <TD>NQST</TD>
+      <TD><FONT COLOR=GREEN>GREEN</FONT></TD>
+      <TD>Polar, non-charged, non-aliphatic residues</TD>
+    </TR>
+    <TR>
+      <TD>DE</TD>
+      <TD><FONT COLOR=MAGENTA>MAGENTA</FONT></TD>
+      <TD>Acidic</TD>
+    </TR>
+    <TR>
+      <TD>KR</TD>
+      <TD><FONT COLOR=RED>RED</FONT></TD>
+      <TD>Positively charged</TD>
+    </TR>
+    <TR>
+      <TD>H</TD>
+      <TD><FONT COLOR=PINK>PINK</FONT></TD> </TR>
+    <TR>
+      <TD>G</TD>
+      <TD><FONT COLOR=ORANGE>ORANGE</FONT></TD> </TR>
+    <TR>
+      <TD>P</TD>
+      <TD><FONT COLOR=YELLOW>YELLOW</FONT></TD> </TR>
+    <TR>
+      <TD>Y</TD>
+      <TD><FONT COLOR=TURQUOISE>TURQUOISE</FONT></TD> </TR>
+  </TABLE>
 </CENTER>
+<p>
+J. Kyte and R. Doolittle, 1982.
+"A Simple Method for Displaying the Hydropathic Character of a Protein",
+J. Mol Biol. 157, 105-132.
 
-
+<p>
 Summing the information content for each position in the motif gives
 the total information content of the motif (shown in parentheses to the
 left of the diagram).  The total information content is approximately
@@ -1889,8 +1800,11 @@ Second, that only letter <TT>A</TT> has probability more than 0.2 in
 position 3 of the motif, both <TT>T</TT> and <TT>A</TT> have probability
 greater than 0.2 in position 1, etc.
 Third, a <I>rough approximation</I> of the motif can be made by converting the
-multilevel consensus sequence into the Prosite signature<UL> 
-<TT>[TA]-[TA]-A-T-[GT]-[T]-[GA]-A-[AGT]-C-[GAC]-A-[CGT]-[GAT]-T-C-A-C-A-[CAT]-[TA]</TT>.</UL>
+multilevel consensus sequence into a 
+<A HREF=#regular_expression_doc2>regular expression</A> for the motif.
+<UL> 
+<TT>[TA][TA]AT[GT][T][GA]A[AGT]C[GAC]A[CGT][GAT]TCACA[CAT][TA]</TT>
+</UL>
 
 <P>
 <LI> <A NAME=sites_doc2 HREF=#sites1><H4>Occurrences of the Motif</H4></A>
@@ -1977,18 +1891,17 @@ threshold (obsolete) and the motif <I>E</I>-value.
 <B>Note:</B> The probability <I>p</I> used to compute the PSSM
 is <I>not</I> exactly the same as the corresponding value in the 
 Position Specific Probability Matrix (PSPM).  
-The values of <I>p</I> used to compute the PSSM take 
+The values of <I>p</I> used to compute the PSSM take
 into account the motif prior, whereas the values in the PSPM are just
 the <I>observed</I> frequencies of letters in the motif sites.
-
 
 <P>
 <LI> <A NAME=pspm_doc2 HREF=#pspm1><H4>
 Position-Specific Probability Matrix</H4></A>
 
 The motif itself is a position-specific probability matrix giving,
-for each position in the pattern, the observed frequency
-("probability") of each possible letter.
+for each position in the pattern, the observed frequency 
+("probability") of each possible letter.  
 The probability matrix is printed "sideways"--columns
 correspond to the letters in the alphabet (in the same order as shown in
 the simplified motif) and rows corresponding to the positions of the motif,
@@ -2006,9 +1919,40 @@ positions for the motif rather than the actual number of occurrences.
 The output from these earlier versions of MEME can be distinguished
 by "n=" rather than "nsites=" in the line preceding the matrix.
 
+<P>
+<LI> <A NAME=regular_expression_doc2 HREF=#regular_expression1><H4>
+Regular Expression</H4></A>
+This is the <A HREF=#consensus_doc2>multilevel consensus</A> expressed as
+a regular expression for convenience.  Regular expressions can
+be used for searching for against sequences (using, for example,
+<A HREF="http://nar.oxfordjournals.org/cgi/content/full/33/suppl_2/W262">PatMatch</A>)  
+but the search accuracy will usually be better with the PSSM (using,
+for example
+<A HREF=http://meme.nbcr.net/meme/mast-intro.html>MAST</A>.)
+MEME regular expressions are interpreted as follows: 
+single letters match that letter; groups of letters in square brackets 
+match any of the letters in the group.
+
+<P>
+<LI> <A NAME=motif-summary-doc2 HREF=#motif-summary><H4>
+Motif Summary Tiling</H4></A>
+The motif summary tiling is done using the same algorithm as used
+by <A HREF=http://meme.nbcr.net/meme/mast-intro.html>MAST</A>.
+The motif occurrences shown in the motif summary
+<B>may not be exactly the same as those reported in each motif section</B>
+because only motifs with a position <em>p</em>-value of 0.0001 that
+don't overlap other, more significant motif occurrences are shown.
+The format of the machine readable motif-summary is:
+<pre>
+[sequence_name combined_<em>p</em>-value number_of_motif_occurrences [motif_number start_of_motif position_<em>p</em>-value]+]+
+</pre>
+See the documentation for 
+<A HREF=http://meme.nbcr.net/meme/mast-output.html>MAST output</A> for the definition of position and
+combined <em>p</em>-values.
+
 </UL>
-<HR><TABLE ALIGN=LEFT CELLSPACING=0><TR>
-  <TD BGCOLOR=#DDDDFF><A HREF=#top_buttons><B>Go to top</B></A></TABLE><BR>
+<HR><TABLE SUMMARY='buttons' ALIGN=LEFT CELLSPACING=0><TR>
+  <TD BGCOLOR='#DDDDFF'><A HREF="#top_buttons"><B>Go to top</B></A></TABLE><BR>
 </FORM>
 </BODY>
 </HTML>
