@@ -224,6 +224,7 @@ sub block2raw {
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
   for ($i = 2; $i<$#lines; $i++) {
+    last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get sequence line
     $raw .= "$words[3]\n";
@@ -241,6 +242,7 @@ sub block2fasta {
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
   for ($i = 2; $i<$#lines; $i++) {
+    last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get id line and sequence line
     $start = substr($words[2], 0, length($words[2])-1);
