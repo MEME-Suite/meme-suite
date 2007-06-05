@@ -86,7 +86,7 @@ files formatted with XML are robust to transfer between platforms.</li>
 <h3>Implementation Plan</h3>
 <ol>
 <li>
-Before begining this work the code-merge branch should be merged
+Before beginning this work the code-merge branch should be merged
 back into the trunk. The testing code is the only portion of the project
 that hasn't been merged. It will take about 3 full developer days
 to finish that work, and then coordination with the staff at SDSC.
@@ -130,12 +130,32 @@ This will take about 5 full days of developer time.
 Rewrite the output functions for MEME in 
 <code>meme.c</code> and <code>display.c</code> to 
 emit the XML matching to the MEME DTD.
-Create unit tests to check the correctness of the output routines.
+<li/>
+By default MEME will create a new subdirectory named <tt>meme</tt> in the working directory,
+and will die with an error message if that subdirectory already exists.
+Command line options will allow the name of this subdirectory to be overridden.
+The option <tt>--o <i>&lt;dir-name&gt;</i></tt> will set 
+the subdirectory name to <tt><i>&lt;dir-name&gt;</i></tt>
+but MEME will still fail if that subdirectory already exists.
+The option <tt>--oc <i>&lt;dir-name&gt;</i></tt> will also set 
+the subdirectory name to <tt><i>&lt;dir-name&gt;</i></tt>
+but will overwrite (clobber) any existing output files.
+<p/>
+All output files will be stored in the new subdirectory.
+The output files will be named:
+<ul>
+<li>meme.txt &#151; MEME results as plain text</li>
+<li>meme.xml &#151; MEME results as XML</li>
+<li>meme.html &#151; MEME results as HTML</li>
+<li>&lt;motif_id&gt;.png &#151; Logo for motif in png format</li>
+<li>&lt;motif_id&gt;.eps &#151; Logo for motif in encapsulated Postscript format</li>
+</ul>
+</li>
+Unit tests will be created to check the correctness of the output routines.
 Comment new and extensively modified functions using the Doxygen standards.
 The generation of XML output is straightforward, requiring only a 
-few extra parameters to 'printf' statments to generate the tags surrounding 
+few extra parameters to 'printf' statements to generate the tags surrounding 
 the data elements.
-This will take about 5 full days of developer time.
 </li>
 <li>
 Rewrite the functions for reading MEME output in 
