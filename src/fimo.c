@@ -33,12 +33,11 @@ static ARRAY_T* read_bg_from_file(char* bg_filename);
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  BOOLEAN_T use_selected_motif_index = FALSE;
   char* bg_filename = NULL;
   int max_seq_length = MAX_SEQ;
   char* motif_name = "motif"; // Use this motif name in the output.
   char* seq_name = NULL;      // Use this sequence name in the output.
-  int selected_motif_index = 0;
+  STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
   const double default_pv_pthresh = 1e-6;
   const double default_log_odds_pthresh = 2.0;
@@ -74,7 +73,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "   Options:\n");
 
   // Motif parameters.
-  strcat(usage, "     --motif <int> (default=all)\n");
+  strcat(usage, "     --motif <id> (default=all)\n");
   strcat(usage, "     --motif-name <string> (default from motif file)\n");
 
   // Miscellaneous parameters
@@ -110,8 +109,10 @@ int main(int argc, char *argv[]) {
     }
     
     if (strcmp(option_name, "motif") == 0){
-      use_selected_motif_index = TRUE;
-      selected_motif_index = atoi(option_value) - 1;
+      if (selected_motifs == NULL) {
+        selected_motifs = new_string_list();
+      }
+      add_string(option_value, selected_motifs);
     } else if (strcmp(option_name, "motif-name") == 0){
       motif_name = option_value;
     } else if (strcmp(option_name, "pthresh") == 0){
@@ -177,6 +178,8 @@ int main(int argc, char *argv[]) {
     &has_reverse_strand,
     &bg_freqs
   );
+  // We don't make use of the motif occurence data
+  free_string_list(motif_occurrences);
   // If both strands, make reverse complements.
   if (has_reverse_strand) {
     num_motifs_after_rc = num_motifs;
@@ -217,18 +220,29 @@ int main(int argc, char *argv[]) {
       STRING_LIST_T * printlines;
     
 
-      if (use_selected_motif_index && (motif_index != selected_motif_index)) {
-        continue;
+      MOTIF_T* motif = &(motifs[motif_index]);
+      char* motif_id = get_motif_id(motif);
+      char* bare_motif_id = motif_id;
+
+      // We may have specified on the command line that
+      // only certain motifs were to be used.
+      if (selected_motifs != NULL) {
+        if (*bare_motif_id == '+' || *bare_motif_id == '-') {
+          // The selected  motif id won't included a strand indicator.
+          bare_motif_id++;
+        }
+        if (have_string(bare_motif_id, selected_motifs) == FALSE) {
+          continue;
+        }
       }
 
       printlines = new_string_list();
 
-      MOTIF_T* motif = &(motifs[motif_index]);
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(
           stderr, 
           "Using motif %s of width %d.\n",
-          get_motif_id(motif), motif->length
+          motif_id, motif->length
         );
       }
      
@@ -342,6 +356,7 @@ int main(int argc, char *argv[]) {
     }
   }
   free_array(bg_freqs);
+  free_string_list(selected_motifs);
 
   return(0);
 }

@@ -131,7 +131,7 @@ void* retrieve_next_object
  * Free dynamic memory used by a list of objects.
  *************************************************************************/
 void free_object_list
-(void *(free_object)(void *),
+(void (*free_object)(),
  OBJECT_LIST_T* a_list)
 {
   int i_object;
@@ -142,7 +142,7 @@ void free_object_list
 
   for (i_object = 0; i_object < a_list->num_objects; i_object++) {
     free_string_list(a_list->keys[i_object]);
-    (*free_object)(a_list->values[i_object]);
+    (free_object)(a_list->values[i_object]);
   }
   myfree(a_list->keys);
   myfree(a_list->values);

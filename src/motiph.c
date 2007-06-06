@@ -44,12 +44,11 @@ static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  BOOLEAN_T use_selected_motif_index = FALSE;
   BOOLEAN_T use_file_list = FALSE;
   char* bg_filename = NULL;
   char* motif_name = "motif"; // Use this motif name in the output.
   char* seq_name = NULL;      // Use this sequence name in the output.
-  int selected_motif_index = 0;
+  STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
   const double default_pv_pthresh = 1e-6;
   const double default_log_odds_pthresh = 2.0;
@@ -124,7 +123,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --gap-cost <float> (default=0.0)\n");
 
   // Motif parameters.
-  strcat(usage, "     --motif <int> (default=all)\n");
+  strcat(usage, "     --motif <id> (default=all)\n");
   strcat(usage, "     --motif-name <string> (default from motif file)\n");
 
   // Miscellaneous parameters
@@ -215,8 +214,10 @@ int main(int argc, char *argv[]) {
     } else if (strcmp(option_name, "gap-cost") == 0) {
       gap_cost = atof(option_value);
     } else if (strcmp(option_name, "motif") == 0){
-        use_selected_motif_index = TRUE;
-        selected_motif_index = atoi(option_value) - 1;
+        if (selected_motifs == NULL) {
+          selected_motifs = new_string_list();
+        }
+       add_string(option_value, selected_motifs);
     } else if (strcmp(option_name, "motif-name") == 0){
         motif_name = option_value;
     } else if (strcmp(option_name, "list") == 0){
@@ -292,6 +293,8 @@ int main(int argc, char *argv[]) {
     &has_reverse_strand,
     &bg_freqs
   );
+  // We don't make use of the motif occurence data
+  free_string_list(motif_occurrences);
   // If both strands, make reverse complements.
   if (has_reverse_strand) {
     add_reverse_complements(&num_motifs, motifs);
@@ -350,17 +353,28 @@ int main(int argc, char *argv[]) {
   int motif_index;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
-    if (use_selected_motif_index && (motif_index != selected_motif_index)) {
-      continue;
+    MOTIF_T* motif = &(motifs[motif_index]);
+    char* motif_id = get_motif_id(motif);
+    char* bare_motif_id = motif_id;
+
+    // We may have specified on the command line that
+    // only certain motifs were to be used.
+    if (selected_motifs != NULL) {
+      if (*bare_motif_id == '+' || *bare_motif_id == '-') {
+        // The selected  motif id won't included a strand indicator.
+        bare_motif_id++;
+      }
+      if (have_string(bare_motif_id, selected_motifs) == FALSE) {
+        continue;
+      }
     }
 
-    MOTIF_T* motif = &(motifs[motif_index]);
     int window_size = motif->length;
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
         stderr, 
         "Using motif %s of width %d.\n",
-        get_motif_id(motif), motif->length
+        motif_id, motif->length
       );
     }
 
@@ -542,8 +556,8 @@ int main(int argc, char *argv[]) {
       }
       myfree(models);
     }
-    free_object_list((void*)free_matrix, pssm_list);
-    free_object_list((void*)free_array, pv_lookup_list);
+    free_object_list(free_matrix, pssm_list);
+    free_object_list(free_array, pv_lookup_list);
   } // score using current motif
 
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
@@ -553,11 +567,13 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Clean up.
    **********************************************/
-  //FIXME: (tlb) this free fails due to multiple freeing of space, I think.
-  //free_object_list((void*)free_array, alignment_col_freqs_list);
+  // TLB may have encountered a memory corruption bug here
+  // CEG has not been able to reproduce it. valgrind says all is well.
+  free_object_list(free_array, alignment_col_freqs_list);
   free_array(bg_freqs);
   free_tree(TRUE, tree);
   free_string_list(filenames);
+  free_string_list(selected_motifs);
 
   //FIXME: (tlb) this is useful for checking p-value accuracy
   fprintf(stderr, "Total number of positions scored: %d\n", n_scored);

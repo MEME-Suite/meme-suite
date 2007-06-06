@@ -144,8 +144,8 @@ EVOMODEL_T** make_motif_models(
   );
   int i = 0;
   models[i] = model;
-  // FIXME:
-  print_evomodel(model);
+  
+  // print_evomodel(model);
 
   for (i = 1; i < num_models; i++) {
     // Use motif PSFM for equilibrium freqs. for model.

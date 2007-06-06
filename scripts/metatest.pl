@@ -103,12 +103,30 @@ if ($complete) {
     . " motiph/MCM1.meme.html",
     "motiph/motiph.gff");
 
+# Test motiph with --motif option
+&test_program($update, $continue, "motiph", 
+  "--bg 2.0 --pseudocount 0.01"
+    . " --pthresh 1.0"
+    . " --motif 2 --motif 3"
+    . " motiph/spiked.aln"
+    . " motiph/yeast.tree"
+    . " common/crp0.meme.html",
+    "motiph/motiph-motif23.gff");
+
 # Test fimo
 &test_program($update, $continue, "fimo", 
   "--pseudocount 0.01"
     . " motiph/spiked.fasta"
     . " motiph/MCM1.meme.html",
     "motiph/fimo.gff");
+
+# Test fimo with --motif option
+&test_program($update, $continue, "fimo", 
+  "--motif 2 --motif 3"
+    . " --pthresh 1.0"
+    . " motiph/spiked.fasta"
+    . " common/crp0.meme.html",
+    "motiph/fimo-motif23.gff");
 
 # Test shadow 
 &test_program($update, $continue, "shadow", 

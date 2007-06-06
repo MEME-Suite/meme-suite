@@ -50,7 +50,7 @@ void* retrieve_next_object
  * Free dynamic memory used by a list of objects.
  *************************************************************************/
 void free_object_list
-(void *(free_object)(void *), // Function to free objects in the list.
+(void (*free_object)(), // Function to free objects in the list.
  OBJECT_LIST_T* a_list);
 
 #endif
