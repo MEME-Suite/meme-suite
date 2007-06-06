@@ -133,7 +133,7 @@ if ($complete) {
 &test_program($update, $continue, "tomtom", 
   " -query common/sample.meme -target common/sample.meme"
     . " -dist fisher  ",
-    "tomtom/tomtom.out.fish");
+    "tomtom/tomtom.out.fisher");
 
 exit(0);
 
