@@ -439,7 +439,7 @@ AC_ARG_WITH(
 
 # set contact for website
 AC_ARG_WITH(
-    metamemecontact,
+    metameme_contact,
     [  --with-metameme-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.],
     [METAMEME_CONTACT=$withval],
     [METAMEME_CONTACT="$CONTACT"])

@@ -95,6 +95,12 @@ fasta-get-markov: fasta-get-markov.txt
 jaspar2meme: jaspar2meme.pl
 	$(SED) $(SEDSPEC) $? > $@
 
+perlmoddir=$(libdir)/perl
+perlmod_SCRIPTS = convert2html.pl
+
+convert2html.pl: convert2html.txt
+	$(SED) $(SEDSPEC) $? > $@
+
 TXTFILES = \
 	cat_max.txt \
 	compare_dates.txt \
@@ -177,12 +183,6 @@ SCRIPTS_CLIENT = \
 etcdir = $(prefix)/etc
 etc_DATA = $(CONFIG)
 
-perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = convert2html.pl
-
-convert2html.pl: convert2html.txt
-	$(SED) $(SEDSPEC) $? > $@
-
 meme2html: meme2html.pl
 	$(SED) $(SEDSPEC) $? > $@
 
@@ -240,7 +240,6 @@ meme_config.csh: meme_config.csh.txt
 
 MEME_CLEANFILES = \
 	$(TXT_FORMATTED) \
-	convert2html.pl \
 	meme2html \
 	mast2html 
 
@@ -250,7 +249,6 @@ MEME_EXTRA_DIST = \
 	$(REST) \
 	$(TESTS) \
   runcheck \
-	convert2html.txt \
 	meme2html.pl \
 	mast2html.pl 
 
@@ -295,8 +293,8 @@ METAMEME_EXTRA_DIST = mcast.pl \
 
 endif
 
-COMMON_EXTRA_DIST = fasta-get-markov.txt jaspar2meme.pl
-COMMON_CLEANFILES = fasta-get-markov jaspar2meme
+COMMON_EXTRA_DIST = convert2html.txt fasta-get-markov.txt jaspar2meme.pl
+COMMON_CLEANFILES = fasta-get-markov jaspar2meme convert2html.pl
 
 TESTS = $(MEME_TESTS) $(METAMEME_TESTS)
 bin_SCRIPTS = $(SCRIPTS_COMMON) $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) \
