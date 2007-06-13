@@ -152,11 +152,6 @@ int main(int argc, char *argv[]) {
    ****************************************************/
   char* filename = argv[option_index];
   option_index++;
-  FILE* fasta_file = NULL;
-  if (open_file(filename, "r", TRUE, "FASTA", 
-                "sequences", &fasta_file) == 0) {
-    die("Couldn't open the file %s.\n", filename);
-  }
 
   /**********************************************
    * Read the motifs.
@@ -209,17 +204,19 @@ int main(int argc, char *argv[]) {
   /**************************************************************
    * Score each of the sequences for each of the selected motifs.
    **************************************************************/
-  SEQ_T* sequence = NULL;
-  while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
+  int motif_index;
+  for(motif_index = 0; motif_index < num_motifs; motif_index++) {
+    SEQ_T* sequence = NULL;
     
-    int motif_index;
-    for(motif_index = 0; motif_index < num_motifs; motif_index++) {
-
-      // Index for printing lines
-      int i_line;
-      STRING_LIST_T * printlines;
+    STRING_LIST_T * printlines;
+    printlines = new_string_list();
     
-
+    FILE* fasta_file = NULL;
+    if (open_file(filename, "r", TRUE, "FASTA", 
+		  "sequences", &fasta_file) == 0) {
+      die("Couldn't open the file %s.\n", filename);
+    }
+    while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
       MOTIF_T* motif = &(motifs[motif_index]);
       char* motif_id = get_motif_id(motif);
       char* bare_motif_id = motif_id;
@@ -235,8 +232,6 @@ int main(int argc, char *argv[]) {
           continue;
         }
       }
-
-      printlines = new_string_list();
 
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(
@@ -257,7 +252,7 @@ int main(int argc, char *argv[]) {
         report_log_odds,
         printlines
       );
-
+      
       if (has_reverse_strand) {
         motif = &(motifs[num_motifs + motif_index]);
         if (verbosity >= NORMAL_VERBOSE) {
@@ -280,7 +275,8 @@ int main(int argc, char *argv[]) {
           printlines
         );
       }
-
+      free_seq(sequence);
+	   
       /****************************************
        * FIXME - develop better algorithm     *
        * and fix bugs in implementation       *
@@ -294,61 +290,54 @@ int main(int argc, char *argv[]) {
         );
       }
        ***************************************/
+    } // All sequences parsed
+    fclose(fasta_file);
 
-      // Print the lines
-      for(i_line = 0; i_line < get_num_strings(printlines); i_line++){
-        
-        // Print this line in the requested format.
-        if (wiggle_format) {
-          int seq_index_end = 0;
-          float pvalue;
-          char c_seq_name[100], 
+    // Print the lines
+    int i_line;
+    for(i_line = 0; i_line < get_num_strings(printlines); i_line++){
+      // Print this line in the requested format.
+      if (wiggle_format) {
+	int seq_index_end = 0;
+	float pvalue;
+	char c_seq_name[100], 
           c_program_name[100], 
           c_feature_type[100];
-          int c_seq_index = 0;
+	int c_seq_index = 0;
     
-          sscanf(
-            get_nth_string(i_line, printlines),
-            "%s\t%s\t%s\t%d\t%d\t%g",
-            c_seq_name,
-            c_program_name,
-            c_feature_type,
-            &c_seq_index,
-            &seq_index_end,
-            &pvalue
-          );
-    
-          c_seq_index -= 1;
-    
-          printf(
-            "%s\t%d\t%d\t%6.3g\n",
-            c_seq_name,
-            c_seq_index,
-            c_seq_index + 1,
-            -1 * (log(pvalue) / log(10.0))
-          );
-        } 
-        else {
-          printf("%s", get_nth_string(i_line, printlines));
-        }
+	sscanf(
+	       get_nth_string(i_line, printlines),
+	       "%s\t%s\t%s\t%d\t%d\t%g",
+	       c_seq_name,
+	       c_program_name,
+	       c_feature_type,
+	       &c_seq_index,
+	       &seq_index_end,
+	       &pvalue
+	       );
+	
+	c_seq_index -= 1;
+	
+	printf(
+	       "%s\t%d\t%d\t%6.3g\n",
+	       c_seq_name,
+	       c_seq_index,
+	       c_seq_index + 1,
+	       -1 * (log(pvalue) / log(10.0))
+	       );
+      } 
+      else {
+	printf("%s", get_nth_string(i_line, printlines));
       }
+    }
+    free_string_list(printlines);
 
-      free_string_list(printlines);
-
-    } // All motifs parsed
-    
-    
-    // Free the memory
-    free_seq(sequence);
-
-  }
+  }// All motifs parsed
 
   /**************************************
    * Clean up.
    **************************************/
-  fclose(fasta_file);
 
-  int motif_index;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_motif(&motifs[motif_index]);
     if (has_reverse_strand) {
