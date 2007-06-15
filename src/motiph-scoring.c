@@ -641,7 +641,7 @@ void score_sequence(
           motif->id,
           window_seq
         );
-        add_string_with_score(pline, printlines, seq_index);
+        add_string_with_score(pline, printlines, score);
       }
     }
   }

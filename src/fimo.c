@@ -9,6 +9,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 #include "alignment.h"
 #include "alphabet.h"
 #include "clustalw-io.h"
@@ -22,11 +23,14 @@
 #include "simple-getopt.h"
 #include "tree.h"
 #define MAX_PALINDROMIC_OVERLAP_ALLOWED 0.8
+#define min(a,b)      (a<b)?a:b
 
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 static ARRAY_T* read_bg_from_file(char* bg_filename);
+void compute_qvalues(STRING_LIST_T* printlines);
+static ARRAY_T* get_rank(ARRAY_T* array);
 
 /*************************************************************************
  * Entry point for fimo
@@ -43,6 +47,7 @@ int main(int argc, char *argv[]) {
   const double default_log_odds_pthresh = 2.0;
   double pseudocount = 0.1;
   BOOLEAN_T wiggle_format = FALSE;
+  BOOLEAN_T qvalue = FALSE;
   BOOLEAN_T report_log_odds = FALSE;
   program_name = "fimo";
 
@@ -61,6 +66,7 @@ int main(int argc, char *argv[]) {
     {"pseudocount", REQUIRED_VALUE},
     {"wiggle", NO_VALUE},
     {"log-odds", NO_VALUE},
+    {"qvalue", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -84,6 +90,7 @@ int main(int argc, char *argv[]) {
                 " in alignment)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --wiggle\n");
+  strcat(usage, "     --qvalue\n");
   strcat(usage, "     --log-odds\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
@@ -127,6 +134,8 @@ int main(int argc, char *argv[]) {
       pseudocount = atof(option_value);
     } else if (strcmp(option_name, "wiggle") == 0) {
       wiggle_format = TRUE;
+    } else if (strcmp(option_name, "qvalue") == 0) {
+      qvalue = TRUE;
     } else if (strcmp(option_name, "log-odds") == 0) {
       report_log_odds = TRUE;
       // Reporting log-odds changes the sense of the significance filter.
@@ -292,7 +301,15 @@ int main(int argc, char *argv[]) {
        ***************************************/
     } // All sequences parsed
     fclose(fasta_file);
-
+    
+    // Sort the printlines
+    sort_string_list_by_score(printlines, FALSE);
+    
+    // If q-value option "on" replace p-values by q-values in printlines
+    if (qvalue){
+      compute_qvalues(printlines);
+    }
+    
     // Print the lines
     int i_line;
     for(i_line = 0; i_line < get_num_strings(printlines); i_line++){
@@ -330,6 +347,7 @@ int main(int argc, char *argv[]) {
 	printf("%s", get_nth_string(i_line, printlines));
       }
     }
+  
     free_string_list(printlines);
 
   }// All motifs parsed
@@ -420,4 +438,154 @@ ARRAY_T* read_bg_from_file(char* bg_filename) {
   set_array_item(index, t_freq, bg_freqs);
 
   return bg_freqs;
+}
+
+/*******************************************************************
+  Compute and replace p-values by q-values in printlines
+ ********************************************************************/
+void compute_qvalues(STRING_LIST_T* printlines) {
+  fprintf(stderr, "Computing qvalues\n");
+  double pi0 = 1;
+
+  // Sort the printlines
+  sort_string_list_by_score(printlines, FALSE);
+  ARRAY_T* pvalues = allocate_array(get_num_strings(printlines));
+  
+  // Get the pvalue array: Run through all the lines
+  int i_line;
+  int m = get_num_strings(printlines);
+  for(i_line = 0; i_line < m; i_line++){
+
+    // Parse the line
+    // Define variables
+    int c_seq_index_end, c_seq_index;
+    float c_pvalue;
+    char c_seq_name[100], c_program_name[100], 
+      c_feature_type[100], c_dir, arbit, c_motif_sign, c_motif[100];
+
+    // Current line (FIXME: access pvalue using score field)
+    sscanf(get_nth_string(i_line, printlines),
+	   "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s\"",
+	   c_seq_name,
+	   c_program_name,
+	   c_feature_type,
+	   &c_seq_index,
+	   &c_seq_index_end,
+	   &c_pvalue,
+	   &c_dir,
+	   &arbit,
+	   &c_motif_sign,
+	   c_motif
+	   );
+    set_array_item(i_line, c_pvalue, pvalues);
+  }
+    
+  // Get the rank array
+  ARRAY_T* rank_array;
+  rank_array = get_rank(pvalues);
+    
+  //Compute the qvalue'
+  ARRAY_T* fdr = allocate_array(m);
+  for(i_line = 0; i_line < m; i_line++){
+    double pv, qvalue_temp, rank;
+    pv = get_array_item(i_line, pvalues);
+    rank = get_array_item(i_line, rank_array);
+    qvalue_temp = (pi0 * m * pv) / rank;
+    set_array_item(i_line, qvalue_temp, fdr);
+  }
+  
+
+  //Compute the final qvalue
+  set_array_item(m, min(get_array_item(m,fdr), 1), fdr);
+  for(i_line = m-1; i_line >= 1; i_line--){
+    set_array_item(i_line, 
+		   min(get_array_item(i_line,fdr),
+		       get_array_item(i_line,fdr)), 
+		   fdr);
+  }
+  
+  // Replace the pvalues by qvalues in printlines...
+  for(i_line = 0; i_line < m; i_line++){
+    // Parse the line
+    // Define variables
+    int c_seq_index_end, c_seq_index;
+    float c_pvalue;
+    char c_seq_name[100], c_program_name[100], c_seq[1000],
+      c_feature_type[100], c_dir, arbit, c_motif_sign, c_motif[100];
+
+    // Current line (FIXME: access pvalue using score field)
+    sscanf(get_nth_string(i_line, printlines),
+	   "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s \"%s\"\n",
+	   c_seq_name,
+	   c_program_name,
+	   c_feature_type,
+	   &c_seq_index,
+	   &c_seq_index_end,
+	   &c_pvalue,
+	   &c_dir,
+	   &arbit,
+	   &c_motif_sign,
+	   c_motif,
+	   c_seq
+	   );
+    
+    double qvalue = get_array_item(i_line, fdr);
+    char pline[1000];
+    sprintf(pline,
+	    "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s \"%s\n",
+	    c_seq_name,
+	    c_program_name,
+	    c_feature_type,
+	    c_seq_index,
+	    c_seq_index_end,
+	    qvalue,
+	    c_dir,
+	    arbit,
+	    c_motif_sign,
+	    c_motif,
+	    c_seq
+	    );
+    set_nth_string(pline, i_line, printlines);
+  }
+
+  free_array(pvalues);
+  free_array(rank_array);
+  free_array(fdr);
+}
+
+/*******************************************************************
+  Computes rank array of a given sorted array
+ ********************************************************************/
+ARRAY_T* get_rank(ARRAY_T* sorted_array){
+  int i_item = 0;
+  int num_items;
+  num_items = get_array_length(sorted_array);
+  ARRAY_T* rank_array = allocate_array(num_items);
+  
+  int curr_rank = 1;
+  int total_count = 1;
+  
+  // Set rank 1 (Note that array is sorted, we just need to 
+  // take care of the fact that there could be equal values ...)
+  
+  set_array_item(i_item, curr_rank, rank_array);
+  
+  // Get the current value
+  double value, prev_value;
+  value = get_array_item(i_item, sorted_array);
+  prev_value = value;
+  
+  for (i_item = 1; i_item < num_items; i_item++) {
+    value = get_array_item(i_item, sorted_array);
+    if (value == prev_value){
+      set_array_item(i_item, curr_rank, rank_array);
+      total_count ++;
+    } else{
+      total_count ++;
+      curr_rank = total_count;
+      set_array_item(i_item, curr_rank, rank_array);
+    }
+    prev_value = value;
+  }
+  return(rank_array);
 }
