@@ -13,7 +13,6 @@
 #include "utils.h"
 #include "object-list.h"
 #include "clustalw-io.h"
-#include "metameme-macros.h"
 
 #define MAX_ALIGNMENT_NAME 40     // Longest alignment ID.
 #define MAX_ALIGNMENT_COMMENT 128 // Longest comment.
