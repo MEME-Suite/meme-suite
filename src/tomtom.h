@@ -6,13 +6,11 @@
  * DESCRIPTION: Compare two motifs using the ALLR statistic
  * COPYRIGHT: 2006, UW
  ****************************************************************************/
-#include <assert.h>
-#include <stdio.h>
-#include <math.h>
-#include "meme-io.h"
-#include "simple-getopt.h"
+#include "matrix.h"
+#include "array.h"
+#include "motif.h"
+#include "string-list.h"
 #include "utils.h"
-
 
 /**************************************************************************
 *

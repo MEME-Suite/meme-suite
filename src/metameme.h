@@ -9,7 +9,7 @@
 #ifndef METAMEME_H
 #define METAMEME_H
 
-#include "utils.h"
+#include <stdio.h>
 
 #define VERSION "3.3"           /* Software version (no spaces allowed). */
 #define RELEASE "March 23, 2007"   /* Release date. */

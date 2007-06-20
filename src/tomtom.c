@@ -15,8 +15,6 @@
 #include "utils.h"       // Generic utilities. 
 #include "motif.h"	 // Needed for complement_dna_freqs. 
 #include "mhmm-state.h"	 // HMM.
-#include "matrix.h"      // Routines for floating point matrices. 
-#include "array.h"       // Routines for floating point arrays. 
 #include "alphabet.h"	 // The alphabet.
 #include "fasta-io.h"
 #include "meme-io.h"
