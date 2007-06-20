@@ -1,4 +1,4 @@
 Scer	fimo	sequence	1	2666	.	+	.	
 Scer	fimo	sequence	1	2666	.	+	.	
-Scer	fimo	motif	121	133	3.318e-08	+	.	motif "+1";Sequence "TTTCCTAAATGGG"
 Scer	fimo	motif	1918	1930	3.318e-08	-	.	motif "-1";Sequence "CCCATTTAGGAAA"
+Scer	fimo	motif	121	133	3.318e-08	+	.	motif "+1";Sequence "TTTCCTAAATGGG"
