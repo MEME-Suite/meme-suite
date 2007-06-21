@@ -8,8 +8,7 @@
  **************************************************************************/
 
 #define DEFINE_GLOBALS
-#include "utils.h"
-#include "metameme-macros.h"
+#include "macros.h"
 #include "fcodon.h"
 #include "background.h"
 #include "hash_alph.h"

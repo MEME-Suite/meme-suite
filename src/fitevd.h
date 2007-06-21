@@ -252,29 +252,6 @@ typedef struct deriv {
   }                                                                     \
 } /* Split */
 
-/******************************************************************************/
-/*
-	Getline(stream, string, len)
-
-	Read a newline or EOF-terminated line from stream.
-	string is a pointer to the line or NULL if at EOF when called.
-	len is the length of the returned string including newline if present.
-	The string is freed if it initially is non-NULL.
-*/
-/******************************************************************************/
-#define GLBUFSIZ 100
-#define Getline(stream, string, len) 					\
-{                                                                       \
-  char c;                                                               \
-  if (string) free(string);                                             \
-  string = NULL;                                                        \
-  for (len=0; (c=getc(stream)) != EOF; len++) {                         \
-    if (len % GLBUFSIZ == 0) Resize(string, len+GLBUFSIZ+1, char);      \
-    string[len] = c;                                                    \
-    if (c == '\n') break;                                               \
-  }                                                                     \
-  if (string) {string[len] = '\0'; Resize(string,len+1,char);}          \
-}                                                                       \
 
 /******************************************************************************/
 /*

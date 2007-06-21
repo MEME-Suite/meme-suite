@@ -23,7 +23,6 @@
 #include "simple-getopt.h"
 #include "tree.h"
 #include "object-list.h"
-#include "metameme-macros.h"
 
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;

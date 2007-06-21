@@ -11,7 +11,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-
+#include "macros.h"
+#undef BITS
+#undef LOG_SUM1
+#undef myfree
+#undef mymalloc
+#undef myrealloc
+#undef Resize
+#undef swap
 #define FALSE 0
 #define TRUE 1
 typedef short BOOLEAN_T;
@@ -144,7 +151,6 @@ void * myrealloc
  * Dynamically create or grow an array; 
  * P = pointer, N = new size, T = type 
  **************************************************************************/
-typedef void *malloc_t;
 #define Resize(P,N,T) { \
   void *new_P; \
   new_P = (P) ? realloc((malloc_t)(P), (N)*sizeof(T)) : malloc((N)*sizeof(T)); \
