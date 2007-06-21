@@ -12,7 +12,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include "macros.h"
-#undef BITS
 #undef LOG_SUM1
 #undef myfree
 #undef mymalloc
@@ -188,7 +187,7 @@ typedef double PROB_T;       // Type definition for probability/frequency.
 
 #define LOG_ZERO  (-1.0E10)  // Zero on the log scale.
 #define LOG_SMALL (-0.5E10)  // Threshold below which everything is zero.
-#define BITS      (33.2)     // = LOG2(-LOG_ZERO)
+#define MM_BITS      (33.2)     // = LOG2(-LOG_ZERO)
 
 #ifndef MIN
 #define MIN(a,b)         (((a)<(b))?(a):(b))
@@ -244,7 +243,7 @@ PROB_T my_log
 
 #define LOG_SUM1(logx, logy) \
 ( \
-  ( ( (logx) - (logy) ) > BITS ) ? \
+  ( ( (logx) - (logy) ) > MM_BITS ) ? \
     LOG_VALUE(logx) : \
     (logx) + my_log2( 1 + EXP2((logy) - (logx) ) ) \
 )
