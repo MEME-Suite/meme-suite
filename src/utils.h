@@ -18,7 +18,7 @@
 #undef mymalloc
 #undef myrealloc
 #undef Resize
-#undef swap
+
 #define FALSE 0
 #define TRUE 1
 typedef short BOOLEAN_T;
@@ -196,11 +196,6 @@ typedef double PROB_T;       // Type definition for probability/frequency.
 #ifndef MAX
 #define MAX(a,b)         (((a)>(b))?(a):(b))
 #endif
-
-/**************************************************************************
- * Swap two values.
- **************************************************************************/
-#define swap(type, x, y) {type tmp; tmp = (x); (x) = (y); (y) = (tmp);}
 
 /***************************************************************************
  * Find the nearest integer.

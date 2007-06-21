@@ -808,7 +808,7 @@ void print_matrix
     return;
   }
 
-  swap(int,  num_rows, num_cols);
+  SWAP(int,  num_rows, num_cols);
 
   /* Print the header row. */
   if (print_titles) {

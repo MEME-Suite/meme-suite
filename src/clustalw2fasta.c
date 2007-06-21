@@ -133,7 +133,7 @@ int main(int argc, char* argv[]) {
             if (strcmp(
                  get_nth_string(i, seq_order_list),
                  get_seq_name(sequences[j]) ) == 0) {
-              swap(SEQ_T*, sequences[next], sequences[j]);
+              SWAP(SEQ_T*, sequences[next], sequences[j]);
               next++;
               break;
             }

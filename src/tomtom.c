@@ -677,7 +677,7 @@ static ARRAY_T* get_pdf_lookup_new(
   // Compute the pdf recursively.
   for (i=0; i<w; i++) {
     int max = i * range;
-    swap(ARRAY_T*, pdf_new, pdf_old)
+    SWAP(ARRAY_T*, pdf_new, pdf_old)
     for (k=0; k<=max+range; k++) set_array_item(k, 0, pdf_new);
     for (j=0; j<alen; j++) {
       int s = (int) get_matrix_cell(i, j, pssm);

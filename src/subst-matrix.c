@@ -193,7 +193,7 @@ extern MATRIX_T* gen_pam_matrix(
   copy_matrix(matrix, mul);
   for (i=dist; i>1; i--) {
     MATRIX_T *product = matrix_multiply(matrix, mul);
-    swap(MATRIX_T*, product, matrix)
+    SWAP(MATRIX_T*, product, matrix)
     free_matrix(product);
   } 
   free_matrix(mul);
