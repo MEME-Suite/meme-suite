@@ -52,7 +52,7 @@ ALIGNMENT_T* allocate_alignment(
   assert(consensus_string != NULL);
 
   // Allocate the alignment object.
-  new_alignment = (ALIGNMENT_T*)mymalloc(sizeof(ALIGNMENT_T));
+  new_alignment = (ALIGNMENT_T*)mm_malloc(sizeof(ALIGNMENT_T));
   if (new_alignment == NULL) {
     die("Error allocating alignment\n");
   }
@@ -75,7 +75,7 @@ ALIGNMENT_T* allocate_alignment(
   }
 
   // Store the sequences.
-  new_alignment->sequences = (SEQ_T**) mymalloc(num_sequences * sizeof(SEQ_T*));
+  new_alignment->sequences = (SEQ_T**) mm_malloc(num_sequences * sizeof(SEQ_T*));
   if (new_alignment->sequences == NULL) {
     die("Error allocating sequences\n");
   }
@@ -134,7 +134,7 @@ SEQ_T* get_consensus_sequence(double threshold, ALIGNMENT_T* alignment) {
   SEQ_T* consensus;
   assert(alignment != NULL);
   
-  seq_string = mymalloc(alignment->length * sizeof(char) + 1);
+  seq_string = mm_malloc(alignment->length * sizeof(char) + 1);
   if (seq_string == NULL) {
     die("Error allocating consensus sequence string\n");
   }
@@ -424,7 +424,7 @@ static ARRAY_T* build_alignment_column_counts(
   // Count how many examples of each column occur in the alignment.
   // Skip columns that contain gaps or ambiguity characters.
   int alignment_length = get_alignment_length(alignment);
-  char* alignment_col = mymalloc(sizeof(char) * (num_seqs + 1));
+  char* alignment_col = mm_malloc(sizeof(char) * (num_seqs + 1));
   alignment_col[num_seqs] = 0;
   int i, h;
   for(i = 0; i < alignment_length; i++) {
@@ -527,7 +527,7 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
 #ifdef DEBUG
       int alph_size = get_alph_size(ALPH_SIZE);
       int num_leaves = NINT(log(num_freqs)/log(alph_size));
-      char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
+      char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
       unhash_alignment_col(
         i, 				//col_index
 	alignment_col,
@@ -560,7 +560,7 @@ ARRAY_T* get_alignment_freqs(ALIGNMENT_T* alignment) {
   
   // Initialize counts for each character in the alphabet
   alph_size = get_alph_size(ALPH_SIZE);
-  num_bases = mymalloc(alph_size * sizeof(int));
+  num_bases = mm_malloc(alph_size * sizeof(int));
   for (i = 0; i < alph_size; i++) {
     num_bases[i] = 0;
   }
@@ -650,7 +650,7 @@ int* make_alignment_to_seq_table(int ref_seq_index, ALIGNMENT_T* an_alignment) {
   // Table is indexed by position in the alignment
   // Table values are the corresponding position in the
   // reference sequence not including gaps.
-  table = (int *) mymalloc((align_length) * sizeof(int));
+  table = (int *) mm_malloc((align_length) * sizeof(int));
   seq_index = 0;
   for (align_index = 0; align_index < align_length; align_index++) {
     if (raw_seq[align_index] != '-' && raw_seq[align_index] != '.') {

@@ -102,7 +102,7 @@ char get_motif_id_char
   assert(position < a_motif->length);
 
   // Allocate the string.
-  motif_id_string = mycalloc(sizeof(char), a_motif->length + 1);
+  motif_id_string = mm_calloc(sizeof(char), a_motif->length + 1);
 
   // Get position where ID starts relative to start of motif.
   id_start = id_width <= m_width ? ((m_width - id_width) / 2) : 0;

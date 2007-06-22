@@ -56,7 +56,7 @@ ARRAY_T *read_background_file(
 
   /* get alphabet from the row names; discard tuples */
   alen1 = get_num_strings(rdb_matrix->row_names);
-  alpha1 = (char *)mymalloc(sizeof(char) * (alen1 + 1));
+  alpha1 = (char *)mm_malloc(sizeof(char) * (alen1 + 1));
   for (i=j=0; i<alen1; i++) {
     char *wa = get_nth_string(i, rdb_matrix->row_names);
     if (strlen(wa) > 1) continue;  // ignore tuples 

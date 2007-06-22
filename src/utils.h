@@ -12,11 +12,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include "macros.h"
-#undef LOG_SUM1
-#undef myfree
-#undef mymalloc
-#undef myrealloc
-#undef Resize
 
 #define FALSE 0
 #define TRUE 1
@@ -137,12 +132,12 @@ void myassert
 /********************************************************************
  * Allocate dynamic memory. Die gracefully if memory is exhausted.
  ********************************************************************/
-void *mymalloc
+void *mm_malloc
   (size_t size);
-void *mycalloc
+void *mm_calloc
   (size_t nelem,
    size_t size);
-void * myrealloc
+void * mm_realloc
   (void * ptr,
    size_t size);
 
@@ -150,20 +145,15 @@ void * myrealloc
  * Dynamically create or grow an array; 
  * P = pointer, N = new size, T = type 
  **************************************************************************/
-#define Resize(P,N,T) { \
+#define mm_resize(P,N,T) { \
   void *new_P; \
   new_P = (P) ? realloc((malloc_t)(P), (N)*sizeof(T)) : malloc((N)*sizeof(T)); \
   if (!new_P) { \
-    fprintf(stderr, "Resize(" #P "," #N "," #T ") failed!\n"); \
+    fprintf(stderr, "mm_resize(" #P "," #N "," #T ") failed!\n"); \
     exit(1); \
   } \
   (P) = (T *) new_P; \
 }
-
-/********************************************************************
- * Only free memory if the given pointer is non-null.
- ********************************************************************/
-#define myfree(x) if (x) free((char* ) (x)); (x) = NULL
 
 /********************************************************************
  * Set the seed for the random number generator.

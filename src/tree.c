@@ -34,7 +34,7 @@ struct tree_t {
  *************************************************************************/
 TREE_T* allocate_tree()
 {
-  TREE_T* a_tree = (TREE_T *) mymalloc(sizeof(TREE_T));
+  TREE_T* a_tree = (TREE_T *) mm_malloc(sizeof(TREE_T));
   a_tree->label[0] = '\0';
   a_tree->key[0] = '\0';
   a_tree->num_children = 0;

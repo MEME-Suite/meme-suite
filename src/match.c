@@ -42,7 +42,7 @@ struct match_t {
 MATCH_T* allocate_match()
 {
   MATCH_T* return_value;
-  return_value = (MATCH_T*)mymalloc(sizeof(MATCH_T));
+  return_value = (MATCH_T*)mm_malloc(sizeof(MATCH_T));
   return_value->seq_length = -1;
   return_value->start_match = -1;
   return_value->end_match = -1;

@@ -165,7 +165,7 @@ static int* hash_sequence(
   int* hashed_sequence = NULL;
 
   // Allocate the hashed sequence.
-  Resize(hashed_sequence, seq_length, int); 
+  mm_resize(hashed_sequence, seq_length, int); 
 
   for(i=0; i<seq_length; i++) {
     int c = int_sequence[i];			// Character in hashed alphabet.
@@ -499,7 +499,7 @@ void set_up_pssms_and_pvalues (
   //    MID_MOTIF_STATE
   //
   the_hmm->hot_states = NULL;
-  Resize(the_hmm->hot_states, num_states, int);
+  mm_resize(the_hmm->hot_states, num_states, int);
   for (i_state=the_hmm->num_hot_states=0; i_state<num_states; i_state++) { // state
     MHMM_STATE_T *this_state = &the_hmm->states[i_state];
     // Skip cold states.  Always skip the START_STATE.
@@ -515,7 +515,7 @@ void set_up_pssms_and_pvalues (
     }
     the_hmm->hot_states[the_hmm->num_hot_states++] = i_state;
   } // state
-  Resize(the_hmm->hot_states, the_hmm->num_hot_states, int);
+  mm_resize(the_hmm->hot_states, the_hmm->num_hot_states, int);
 
 } // set_up_pssms_and_pvalues
 

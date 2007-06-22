@@ -129,7 +129,7 @@ EVOMODEL_T** make_motif_models(
 {
   int alph_size = get_alph_size(ALPH_SIZE);
   int num_models = motif->length + 1;
-  EVOMODEL_T** models = mymalloc(num_models * sizeof(EVOMODEL_T*));
+  EVOMODEL_T** models = mm_malloc(num_models * sizeof(EVOMODEL_T*));
 
   // Make the background model and save it as models[0].
   // We never use HB for the background model.
@@ -266,7 +266,7 @@ EVOMODEL_T* make_model(
   ****************************************************************************/
 EVOMODEL_T* make_psfm_model(ARRAY_T* equil_freqs) {
 
-  EVOMODEL_T* model = mymalloc(sizeof(EVOMODEL_T));
+  EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = SINGLE_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -289,7 +289,7 @@ EVOMODEL_T* make_avg_psfm_model (ARRAY_T* equil_freqs) {
 
   EVOMODEL_T* model = NULL;
 
-  model = mymalloc(sizeof(EVOMODEL_T));
+  model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = AVERAGE_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -319,7 +319,7 @@ EVOMODEL_T* make_jc_model (
   EVOMODEL_T* model = NULL;
   ARRAY_T* jc_freqs = NULL;
 
-  model = mymalloc(sizeof(EVOMODEL_T));
+  model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = JC_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -328,9 +328,9 @@ EVOMODEL_T* make_jc_model (
 
   // The only parameter for Jukes-Cantor is the subsitution substitution_rate
   model->num_params = 1;
-  model->param_names = (char **) mymalloc(model->num_params * sizeof(char *));
+  model->param_names = (char **) mm_malloc(model->num_params * sizeof(char *));
   *(model->param_names) = "overall substitution rate";
-  model->param_values = (double *) mymalloc(model->num_params * sizeof(double));
+  model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
 
   // JC doesn't use the equil freqs, but assumes all transitions
@@ -360,7 +360,7 @@ EVOMODEL_T* make_k2_model(
   const double transition_transversion
 ) 
 {
-  EVOMODEL_T* model = mymalloc(sizeof(EVOMODEL_T));
+  EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = K2_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -370,10 +370,10 @@ EVOMODEL_T* make_k2_model(
   // The only parameters for the Kimura 2 parameter model
   // are the overal substitution rate transition transversion ratio.
   model->num_params = 2;
-  model->param_names = (char **) mymalloc(model->num_params * sizeof(char *));
+  model->param_names = (char **) mm_malloc(model->num_params * sizeof(char *));
   (model->param_names)[0] = "overall substittution rate";
   (model->param_names)[1] = "transition/transversion ratio";
-  model->param_values = (double *) mymalloc(model->num_params * sizeof(double));
+  model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
   (model->param_values)[1] = transition_transversion;
 
@@ -419,7 +419,7 @@ EVOMODEL_T* make_f81_model(
   ARRAY_T* equil_freqs
 ) 
 {
-  EVOMODEL_T* model = mymalloc(sizeof(EVOMODEL_T));
+  EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = F81_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -428,13 +428,13 @@ EVOMODEL_T* make_f81_model(
 
   // The parameters for the F81 model are the equilibrium base frequencies.
   model->num_params = 5;
-  model->param_names = (char **) mymalloc(model->num_params * sizeof(char *));
+  model->param_names = (char **) mm_malloc(model->num_params * sizeof(char *));
   (model->param_names)[0] = "overall substitution rate";
   (model->param_names)[1] = "A frequency";
   (model->param_names)[2] = "C frequency";
   (model->param_names)[3] = "G frequency";
   (model->param_names)[4] = "T frequency";
-  model->param_values = (double *) mymalloc(model->num_params * sizeof(double));
+  model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
   double Pa = get_array_item(alphabet_index('A', alphabet), model->equil_freqs);
   double Pc = get_array_item(alphabet_index('C', alphabet), model->equil_freqs);
@@ -475,7 +475,7 @@ EVOMODEL_T* make_f84_model(
   const double transition_transversion
 ) 
 {
-  EVOMODEL_T* model = mymalloc(sizeof(EVOMODEL_T));
+  EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = F84_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -485,14 +485,14 @@ EVOMODEL_T* make_f84_model(
   // The parameters for the F84 model are the equilibrium 
   // base frequencies and the transition/transversion ratio.
   model->num_params = 6;
-  model->param_names = (char **) mymalloc(model->num_params * sizeof(char *));
+  model->param_names = (char **) mm_malloc(model->num_params * sizeof(char *));
   (model->param_names)[0] = "overall substitution rate";
   (model->param_names)[1] = "A frequency";
   (model->param_names)[2] = "C frequency";
   (model->param_names)[3] = "G frequency";
   (model->param_names)[4] = "T frequency";
   (model->param_names)[5] = "ratio of transition/transversion rates ";
-  model->param_values = (double *) mymalloc(model->num_params * sizeof(double));
+  model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
   double Pa = get_array_item(alphabet_index('A', alphabet), model->equil_freqs);
   double Pc = get_array_item(alphabet_index('C', alphabet), model->equil_freqs);
@@ -535,7 +535,7 @@ EVOMODEL_T* make_hky_model(
   const double transition_transversion
 ) 
 {
-  EVOMODEL_T* model = mymalloc(sizeof(EVOMODEL_T));
+  EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = HKY_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -546,7 +546,7 @@ EVOMODEL_T* make_hky_model(
   // base frequencies and the transition/transversion ratio.
   model->num_params = 6;
   model->param_names = 
-    (char **) mymalloc(model->num_params * sizeof(char *));
+    (char **) mm_malloc(model->num_params * sizeof(char *));
   (model->param_names)[0] = "overall substitution rate";
   (model->param_names)[1] = "A frequency";
   (model->param_names)[2] = "C frequency";
@@ -554,7 +554,7 @@ EVOMODEL_T* make_hky_model(
   (model->param_names)[4] = "T frequency";
   (model->param_names)[5] = "ratio of transition/transversion substitution"
     " rates";
-  model->param_values = (double *) mymalloc(model->num_params * sizeof(double));
+  model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
   double Pa = get_array_item(alphabet_index('A', alphabet), model->equil_freqs);
   double Pc = get_array_item(alphabet_index('C', alphabet), model->equil_freqs);
@@ -598,7 +598,7 @@ EVOMODEL_T* make_tamura_nei_model(
   const double transition_transversion,
   const double purine_pyrimidine) 
 {
-  EVOMODEL_T* model = mymalloc(sizeof(EVOMODEL_T));
+  EVOMODEL_T* model = mm_malloc(sizeof(EVOMODEL_T));
   model->type = TAMURA_NEI_MODEL;
   model->equil_freqs = allocate_array(get_array_length(equil_freqs));
   copy_array(equil_freqs, model->equil_freqs);
@@ -609,7 +609,7 @@ EVOMODEL_T* make_tamura_nei_model(
   // base frequencies, the transition/transversion ratio, and the
   // purine-purine/pyrimidine-pyrimidine rate ratio.
   model->num_params = 7;
-  model->param_names = (char **) mymalloc(model->num_params * sizeof(char *));
+  model->param_names = (char **) mm_malloc(model->num_params * sizeof(char *));
   (model->param_names)[0] = "overall substitution rate";
   (model->param_names)[1] = "A frequency";
   (model->param_names)[2] = "C frequency";
@@ -618,7 +618,7 @@ EVOMODEL_T* make_tamura_nei_model(
   (model->param_names)[5] = "ratio of transition/transversion substitution"
     " rates";
   (model->param_names)[6] = "ratio of R/R to Y/Y transitions";
-  model->param_values = (double *) mymalloc(model->num_params * sizeof(double));
+  model->param_values = (double *) mm_malloc(model->num_params * sizeof(double));
   (model->param_values)[0] = rate;
   double Pa = get_array_item(alphabet_index('A', alphabet), model->equil_freqs);
   double Pc = get_array_item(alphabet_index('C', alphabet), model->equil_freqs);

@@ -140,7 +140,7 @@ BOOLEAN_T read_one_fasta
   
   // Create local static storage space.
   if (buffer == NULL) {
-    buffer = mymalloc(sizeof(char) * max_seq_length);
+    buffer = mm_malloc(sizeof(char) * max_seq_length);
   }
 
   // Read the sequence.
@@ -170,7 +170,7 @@ BOOLEAN_T read_one_fasta_segment
   static char name[LONGEST_LINE];     // Just the sequence ID.
   static char desc[LONGEST_LINE];     // Just the comment field.
   int         offset = 0;             // Offset of this sequence.
-  char*       new_sequence = (char*)mycalloc(max_chars + 1, sizeof(char));
+  char*       new_sequence = (char*)mm_calloc(max_chars + 1, sizeof(char));
   BOOLEAN_T   is_complete;  // Is this a complete sequence?
 
   // Extract information from the current sequence.
@@ -219,7 +219,7 @@ void read_many_fastas
 
   /* Allocate initial memory. */
   num_allocated = NUM_ALLOC;
-  *sequences = (SEQ_T**)mymalloc(sizeof(SEQ_T*) * num_allocated);
+  *sequences = (SEQ_T**)mm_malloc(sizeof(SEQ_T*) * num_allocated);
 
   /* Read the sequences one by one. */
   i_seq = 0;
@@ -229,7 +229,7 @@ void read_many_fastas
     /* Allocate more space, if need be. */
     if (i_seq >= num_allocated) {
       num_allocated += NUM_ALLOC;
-      *sequences = (SEQ_T**)myrealloc(*sequences, 
+      *sequences = (SEQ_T**)mm_realloc(*sequences, 
 				      sizeof(SEQ_T*) * num_allocated);
     }
   }

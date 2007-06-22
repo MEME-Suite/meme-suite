@@ -244,14 +244,14 @@ void print_parameters(
     char *command = NULL;      // To hold the actual command line.
     int i = 1, pos = 0, len = 0;
     len += strlen(name)+1;                 // +1 for space following 
-    Resize(command, len+2, char);      	// +1 for null
+    mm_resize(command, len+2, char);      	// +1 for null
     strcpy(command+pos, name);
     command[len-1] = ' ';
     command[len] = '\0';
     pos = len;
     for (i=1; i<argc; i++) {
       len += strlen(argv[i])+1;                 // +1 for space following 
-      Resize(command, len+2, char);      	// +1 for null
+      mm_resize(command, len+2, char);      	// +1 for null
       strcpy(command+pos, argv[i]);
       command[len-1] = ' ';
       command[len] = '\0';
@@ -503,16 +503,16 @@ static void print_alignment
 
   // Create local dynamic storage.
   if (buffer0 == NULL) {
-    buffer0 = (char*)mymalloc(sizeof(char) * (align_width + 1));
-    buffer1 = (char*)mymalloc(sizeof(char) * (align_width + 1));
-    buffer2 = (char*)mymalloc(sizeof(char) * (align_width + 1));
-    buffer3 = (char*)mymalloc(sizeof(char) * (align_width + 1));
-    buffer4 = (char*)mymalloc(sizeof(char) * (align_width + 1));
+    buffer0 = (char*)mm_malloc(sizeof(char) * (align_width + 1));
+    buffer1 = (char*)mm_malloc(sizeof(char) * (align_width + 1));
+    buffer2 = (char*)mm_malloc(sizeof(char) * (align_width + 1));
+    buffer3 = (char*)mm_malloc(sizeof(char) * (align_width + 1));
+    buffer4 = (char*)mm_malloc(sizeof(char) * (align_width + 1));
   }
 
   // Return the empty string if there's no trace.
   if (this_match == NULL) {
-    *outstring = (char *)mymalloc(sizeof(char));
+    *outstring = (char *)mm_malloc(sizeof(char));
     (*outstring)[0] = '\0';
     return;
   }
@@ -528,10 +528,10 @@ static void print_alignment
 
   // Allocate space for sequences.
   seq_length = get_seq_length(sequence);
-  score_sequence = (char *)mymalloc(sizeof(char) * (seq_length + 1));
-  id_sequence = (char *)mymalloc(sizeof(char) * (seq_length + 1));
-  model_sequence = (char *)mymalloc(sizeof(char) * (seq_length + 1));
-  match_sequence = (char *)mymalloc(sizeof(char) * (seq_length + 1));
+  score_sequence = (char *)mm_malloc(sizeof(char) * (seq_length + 1));
+  id_sequence = (char *)mm_malloc(sizeof(char) * (seq_length + 1));
+  model_sequence = (char *)mm_malloc(sizeof(char) * (seq_length + 1));
+  match_sequence = (char *)mm_malloc(sizeof(char) * (seq_length + 1));
 
   // Find the correspondence between sequence and model.
   generate_match_sequence(the_log_hmm,
@@ -548,7 +548,7 @@ static void print_alignment
 
   // Allocate plenty of space for the output string.
   outstring_length = ((align_end - align_start) + align_width) * 10;
-  *outstring = (char *)mymalloc(sizeof(char) * outstring_length);
+  *outstring = (char *)mm_malloc(sizeof(char) * outstring_length);
 
   // Display the alignment.
   sprintf(*outstring, "\n");
@@ -739,7 +739,7 @@ void store_sequence
   if (viterbi_score > LOG_SMALL) {		/* don't save tiny scores */
     // Save unscaled score and sequence length for calculating EVD. 
     if (!(score_set->n % ALLOCATE_BLOCK)){
-      Resize(score_set->scores, score_set->n + ALLOCATE_BLOCK, SCORE);
+      mm_resize(score_set->scores, score_set->n + ALLOCATE_BLOCK, SCORE);
       //fprintf(stderr, "Resized score_set to %d \n", score_set->n + ALLOCATE_BLOCK);
     }
     score_set->scores[score_set->n].s = viterbi_score;	/* unscaled score */
@@ -778,23 +778,23 @@ void store_sequence
   if (num_stored >= num_allocated) {
     num_allocated += ALLOCATE_BLOCK;
     stored_IDs =
-      (char**)myrealloc(stored_IDs, sizeof(char*) * num_allocated);
+      (char**)mm_realloc(stored_IDs, sizeof(char*) * num_allocated);
     stored_keys = 
-      (PROB_T *)myrealloc(stored_keys, sizeof(PROB_T) * num_allocated);
+      (PROB_T *)mm_realloc(stored_keys, sizeof(PROB_T) * num_allocated);
     stored_scores = 
-      (PROB_T *)myrealloc(stored_scores, sizeof(PROB_T) * num_allocated);
+      (PROB_T *)mm_realloc(stored_scores, sizeof(PROB_T) * num_allocated);
     stored_lengths = 
-      (int *)myrealloc(stored_lengths, sizeof(int) * num_allocated);
+      (int *)mm_realloc(stored_lengths, sizeof(int) * num_allocated);
     stored_gcs = 
-      (double *)myrealloc(stored_gcs, sizeof(double) * num_allocated);
+      (double *)mm_realloc(stored_gcs, sizeof(double) * num_allocated);
     stored_seqs = 
-      (char**)myrealloc(stored_seqs, sizeof(char*) * num_allocated);
+      (char**)mm_realloc(stored_seqs, sizeof(char*) * num_allocated);
     stored_traces = 
-      (char**)myrealloc(stored_traces, sizeof(char*) * num_allocated);
+      (char**)mm_realloc(stored_traces, sizeof(char*) * num_allocated);
     stored_match_gffs = 
-      (char**)myrealloc(stored_match_gffs, sizeof(char*) * num_allocated);
+      (char**)mm_realloc(stored_match_gffs, sizeof(char*) * num_allocated);
     stored_motif_gffs = 
-      (char**)myrealloc(stored_motif_gffs, sizeof(char*) * num_allocated);
+      (char**)mm_realloc(stored_motif_gffs, sizeof(char*) * num_allocated);
   }
 
   /* Check how long this ID is. */
@@ -803,8 +803,8 @@ void store_sequence
   }
 
   /* Allocate memory for the new sequence. */
-  stored_IDs[num_stored] = (char*)mycalloc(longest_ID + 1, sizeof(char));
-  stored_seqs[num_stored] = (char*)mycalloc(output_width + 1, sizeof(char));
+  stored_IDs[num_stored] = (char*)mm_calloc(longest_ID + 1, sizeof(char));
+  stored_seqs[num_stored] = (char*)mm_calloc(output_width + 1, sizeof(char));
 
   /* Store the ID, the key and the length. */
   strcpy(stored_IDs[num_stored], get_seq_name(sequence));
@@ -1007,7 +1007,7 @@ void sort_and_print_scores
     threshold = HUGE_VAL;		// All keys less than this.
   }
 
-  tosort = (TOSORT_T *)mymalloc(sizeof(TOSORT_T) * num_stored);
+  tosort = (TOSORT_T *)mm_malloc(sizeof(TOSORT_T) * num_stored);
 
   // Consider each stored sequence in turn. 
   i_tosort = 0;
@@ -1021,15 +1021,15 @@ void sort_and_print_scores
     // Allocate memory for this item. 
     if (print_fancy) {
       tosort[i_tosort].out_string =
-        (char *)mymalloc(sizeof(char) * (output_width + 2 +
+        (char *)mm_malloc(sizeof(char) * (output_width + 2 +
        strlen(stored_traces[i_stored])));
     } else {
       tosort[i_tosort].out_string =
-         (char *)mymalloc(sizeof(char) * (output_width + 2));
+         (char *)mm_malloc(sizeof(char) * (output_width + 2));
     }
     if (gff_file != NULL) {
       tosort[i_tosort].gff_string =
-        (char *)mymalloc(sizeof(char) * (strlen(stored_match_gffs[i_stored])
+        (char *)mm_malloc(sizeof(char) * (strlen(stored_match_gffs[i_stored])
           + strlen(stored_motif_gffs[i_stored])
           + 50)); // Space for the evalue, etc.
     }

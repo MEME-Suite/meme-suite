@@ -178,7 +178,7 @@ extern SCORE_SET *set_up_score_set(
   //
   // Initialize everything.
   //
-  Resize(score_set, 1, SCORE_SET);	// Create score set.
+  mm_resize(score_set, 1, SCORE_SET);	// Create score set.
   score_set->scores = NULL;		// array of scores & lengths
   score_set->n = 0;			// number of scores saved
   score_set->max_t = 0;			// length of longest sequence
@@ -409,7 +409,7 @@ static EVD em_exp(
   EVD evd;					// Return;
 
   // Create missing information array.
-  Resize(z, n, double);
+  mm_resize(z, n, double);
 
   // Get sum of scores
   x_max = x_sum = 0;
@@ -566,7 +566,7 @@ static EVD_SET fitexp(
   evd_set.exponential = TRUE;
 
   // Create arrays.
-  Resize(evds, nranges, EVD);
+  mm_resize(evds, nranges, EVD);
 
   // Copy valid scores into new array saving the old array.
   scores = score_set.scores;
@@ -577,7 +577,7 @@ static EVD_SET fitexp(
     if ( (scores->t - scores->span) < 2*score_set.max_gap) 
       continue;				// Sequence too short; skip.
     if (valid_n % BLKSIZ == 0) {	/* make space in scores */
-      Resize(score_set.scores, valid_n + BLKSIZ, SCORE);
+      mm_resize(score_set.scores, valid_n + BLKSIZ, SCORE);
     }
     score_set.scores[valid_n++] = *scores;
   }
@@ -716,8 +716,8 @@ static EVD_SET ml_evd(
   int nranges = n/size + 1;		/* maximum number of length ranges */
 
   /* create arrays */
-  Resize(t_hist, max_t+1, int);
-  Resize(evds, nranges, EVD);
+  mm_resize(t_hist, max_t+1, int);
+  mm_resize(evds, nranges, EVD);
 
   // Using EVD, not exponential distribution.
   evd_set.exponential = FALSE;
@@ -747,7 +747,7 @@ static EVD_SET ml_evd(
     for (i=0; i<n; i++) {	 		/* subsample scores */
       if (drand48() >= frac) {			/* use this score */
 	if (score_set.n % BLKSIZ == 0) { 
-	  Resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
+	  mm_resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
 	}
         score_set.scores[score_set.n++] = scores[i];
       }
@@ -821,7 +821,7 @@ static EVD_SET ml_evd(
       int t = scores[i].t;			/* target length */
       if (t>lower && t<=max_t) {		/* use this score */
 	if (score_set.n % BLKSIZ == 0) { 	/* make space in scores */
-	  Resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
+	  mm_resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
 	}
         score_set.scores[score_set.n++] = scores[i];
         mid_t += t; 
@@ -991,9 +991,9 @@ EVD get_est (
   double factor = 3.1415/sqrt(6);	/* pi/sqrt(6) */
 
   /* initialize */
-  Resize(mu, max_bin+1, double);
-  Resize(var, max_bin+1, double);
-  Resize(count, max_bin+1, int);
+  mm_resize(mu, max_bin+1, double);
+  mm_resize(var, max_bin+1, double);
+  mm_resize(count, max_bin+1, int);
   for (i=0; i<=max_bin; i++) { mu[i] = 0; var[i] = 0; count[i] = 0; }
 
   /* get bin average lengths */
@@ -1100,7 +1100,7 @@ EVD ml_evd_nr(
 
   /* create a temporary score set */
   cur_score_set.scores = NULL;
-  Resize(cur_score_set.scores, score_set.n, SCORE);
+  mm_resize(cur_score_set.scores, score_set.n, SCORE);
   cur_score_set.q = q;
   
   /* initialize log-likelihood */
@@ -1640,7 +1640,7 @@ SCORE_SET read_scores ()
     if (s == NULL) break; 			/* at EOF when Getline called */
     Split(s, words, nwords); 
     if (score_set.n % BLKSIZ == 0) { 
-      Resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
+      mm_resize(score_set.scores, score_set.n + BLKSIZ, SCORE);
     }
     score_set.scores[score_set.n].s = atof(words[0]);
     score_set.scores[score_set.n].t = atoi(words[1]);
@@ -1648,7 +1648,7 @@ SCORE_SET read_scores ()
       score_set.max_t = score_set.scores[score_set.n].t; 
     }
     if (nwords == 3) {				/* id given */
-      Resize(score_set.scores[score_set.n].id, strlen(words[2])+1, char);
+      mm_resize(score_set.scores[score_set.n].id, strlen(words[2])+1, char);
       strcpy(score_set.scores[score_set.n].id, words[2]);
     } else {
       score_set.scores[score_set.n].id = NULL;

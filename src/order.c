@@ -56,7 +56,7 @@ ORDER_T* create_order
   }
 
   // Allocate the data structure. 
-  order = (ORDER_T*)mymalloc(sizeof(ORDER_T));
+  order = (ORDER_T*)mm_malloc(sizeof(ORDER_T));
 
   // Count the number of equals signs in the string. 
   string_length = strlen(order_string);
@@ -71,7 +71,7 @@ ORDER_T* create_order
 
   // Allocate the arrays.
   order->motif_occurs = new_string_list();
-  order->motif_spacers = (int*)mycalloc((order->num_alloc)+2, sizeof(int));
+  order->motif_spacers = (int*)mm_calloc((order->num_alloc)+2, sizeof(int));
 
   // Step through the string, looking for equals signs. 
   start_position = 0;
@@ -134,7 +134,7 @@ ORDER_T* create_empty_order
   ORDER_T* new_order;
 
   // Allocate the data structure. 
-  new_order = (ORDER_T*)mymalloc(sizeof(ORDER_T));
+  new_order = (ORDER_T*)mm_malloc(sizeof(ORDER_T));
 
   new_order->num_alloc = num_alloc;
   new_order->num_occurs = 0;
@@ -144,7 +144,7 @@ ORDER_T* create_empty_order
   // Allocate the arrays. 
   new_order->motif_occurs = new_string_list();
   // Add 1 for end transition.
-  new_order->motif_spacers = (int*)mycalloc(num_alloc + 1, sizeof(int));
+  new_order->motif_spacers = (int*)mm_calloc(num_alloc + 1, sizeof(int));
 
   return new_order;
 }
@@ -259,7 +259,7 @@ void reorder_motifs
   assert(order != NULL);
   
   /* Allocate memory for a temporary copy of the motif array. */
-  temp_motifs = (MOTIF_T *)mymalloc(sizeof(MOTIF_T) * order->num_alloc);
+  temp_motifs = (MOTIF_T *)mm_malloc(sizeof(MOTIF_T) * order->num_alloc);
 
   /* Print the original list. */
   if (verbosity >= NORMAL_VERBOSE) {

@@ -112,7 +112,7 @@ static FILE* run_program
   FILE* return_value;
 
   // Allocate space for the command.
-  command = (char*)mymalloc(sizeof(char) * (strlen(directory)
+  command = (char*)mm_malloc(sizeof(char) * (strlen(directory)
 					    + strlen(program) 
 					    + strlen(arguments) + 2));
 
@@ -148,7 +148,7 @@ static BOOLEAN_T try_to_run
   BOOLEAN_T return_value;
 
   // Allocate space for the reply.
-  reply = (char*)mymalloc(sizeof(char) * (strlen(expected_reply) + 1));
+  reply = (char*)mm_malloc(sizeof(char) * (strlen(expected_reply) + 1));
 
   // Run the command.
   pipe = run_program(program, directory, test_arguments, "r");
@@ -280,11 +280,11 @@ void myassert
 
 
 /********************************************************************
- * void mymalloc, mycalloc, myrealloc
+ * void mm_malloc, mm_calloc, mm_realloc
  * 
  * See .h file for descriptions.
  ********************************************************************/
-void *mymalloc
+void *mm_malloc
   (size_t size)
 {
   void * temp_ptr;
@@ -300,7 +300,7 @@ void *mymalloc
   return(temp_ptr);
 }
 
-void *mycalloc
+void *mm_calloc
   (size_t nelem,
    size_t size)
 {
@@ -322,7 +322,7 @@ void *mycalloc
   return(temp_ptr);
 }
 
-void * myrealloc
+void * mm_realloc
   (void * ptr,
    size_t  size)
 {
@@ -499,7 +499,7 @@ char* boolean_to_string
   static BOOLEAN_T first_time = TRUE;
 
   if (first_time) {
-    true_or_false = (char *)mymalloc(sizeof(char) * 6);
+    true_or_false = (char *)mm_malloc(sizeof(char) * 6);
     first_time = FALSE;
   }
 
@@ -646,7 +646,7 @@ void copy_string
   if (source == NULL) {
     *target = NULL;
   } else {
-    *target = (char *)mycalloc(strlen(source) + 1, sizeof(char));
+    *target = (char *)mm_calloc(strlen(source) + 1, sizeof(char));
     strcpy(*target, source);
   }
 }

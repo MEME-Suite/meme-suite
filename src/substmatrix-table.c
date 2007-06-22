@@ -37,10 +37,10 @@ struct substmatrix_table {
 SUBSTMATRIX_ARRAY_T* allocate_substmatrix_array(int length) {
 
   SUBSTMATRIX_ARRAY_T* a = 
-    (SUBSTMATRIX_ARRAY_T*) mymalloc(sizeof(SUBSTMATRIX_ARRAY_T));
+    (SUBSTMATRIX_ARRAY_T*) mm_malloc(sizeof(SUBSTMATRIX_ARRAY_T));
   a->length = length;
-  a->t = (double *) mymalloc(length * sizeof(double));
-  a->substmatrix = (MATRIX_T**) mymalloc(length * sizeof(MATRIX_T*));
+  a->t = (double *) mm_malloc(length * sizeof(double));
+  a->substmatrix = (MATRIX_T**) mm_malloc(length * sizeof(MATRIX_T*));
   int i;
   // Initialize all array elments.
   for (i = 0; i < length; i++) {
@@ -241,10 +241,10 @@ static void copy_substmatrix_array(
 SUBSTMATRIX_TABLE_T* allocate_substmatrix_table(int length) {
 
   SUBSTMATRIX_TABLE_T* table = 
-    (SUBSTMATRIX_TABLE_T*) mymalloc(sizeof(SUBSTMATRIX_TABLE_T));
+    (SUBSTMATRIX_TABLE_T*) mm_malloc(sizeof(SUBSTMATRIX_TABLE_T));
   table->length = length;
   table->substmatrix_array = (SUBSTMATRIX_ARRAY_T**) 
-    mymalloc(length * sizeof(SUBSTMATRIX_ARRAY_T*));
+    mm_malloc(length * sizeof(SUBSTMATRIX_ARRAY_T*));
   int i;
   // Initialize all array elments.
   for (i = 0; i < length; i++) {

@@ -25,11 +25,11 @@ MATRIX_T* allocate_matrix
   MATRIX_T* new_matrix;
   int i;
 
-  if ((new_matrix = (MATRIX_T *)mymalloc(sizeof(MATRIX_T))) == NULL) {
+  if ((new_matrix = (MATRIX_T *)mm_malloc(sizeof(MATRIX_T))) == NULL) {
     die("Error allocating matrix.\n");
   }
 
-  if ((new_matrix->rows = (ARRAY_T**)mymalloc(sizeof(ARRAY_T*) * num_rows))
+  if ((new_matrix->rows = (ARRAY_T**)mm_malloc(sizeof(ARRAY_T*) * num_rows))
       == NULL) {
     die("Error allocating matrix rows.\n");
   }
@@ -67,7 +67,7 @@ void grow_matrix
   }
 
   /* Reallocate the rows. */
-  if ((matrix->rows = (ARRAY_T**)myrealloc(matrix->rows, 
+  if ((matrix->rows = (ARRAY_T**)mm_realloc(matrix->rows, 
 					   sizeof(ARRAY_T*) * (num_rows + 1)))
       == NULL) {
     die("Error allocating matrix rows.\n");
@@ -103,7 +103,7 @@ void remove_matrix_row
   free_array(matrix->rows[num_rows - 1]);
 
   // Reallocate the rows.
-  if ((matrix->rows = (ARRAY_T**)myrealloc(matrix->rows, 
+  if ((matrix->rows = (ARRAY_T**)mm_realloc(matrix->rows, 
 					   sizeof(ARRAY_T*) * (num_rows - 1)))
       == NULL) {
     die("Error allocating matrix rows.\n");
@@ -683,7 +683,7 @@ MATRIX_T* read_matrix
   }
 
   /* Allocate the matrix. */
-  matrix = (MATRIX_T*)mymalloc(sizeof(MATRIX_T));
+  matrix = (MATRIX_T*)mm_malloc(sizeof(MATRIX_T));
 
   /* Read the first row. */
   fgets_result = fgets(one_row, MAX_ROW, infile);
@@ -703,7 +703,7 @@ MATRIX_T* read_matrix
   matrix->num_cols = num_columns;
 
   /* Allocate the first dimension of the matrix. */
-  matrix->rows = (ARRAY_T**)mymalloc(MAX_ROW * sizeof(ARRAY_T*));
+  matrix->rows = (ARRAY_T**)mm_malloc(MAX_ROW * sizeof(ARRAY_T*));
 
   /* Read the matrix. */
   for (i_row = 0; fgets_result != NULL; i_row++) {

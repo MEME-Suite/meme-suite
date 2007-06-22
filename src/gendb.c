@@ -72,7 +72,7 @@ char **get_letters(
       create_2array(letters, char, r, c);
       for (i=0; i<r; i++) {letters[i][0] = alph[i]; letters[i][1] = '\0';}
       /* remove ambiguity characters from frequencies */
-      Resize(f, r, double);
+      mm_resize(f, r, double);
       old_alph = DNAB;
       old_alen = strlen(old_alph);
       for (i=0; i<alen; i++) f[i] = 0;
@@ -90,7 +90,7 @@ char **get_letters(
       create_2array(letters, char, r, c);
       for (i=0; i<r; i++) {letters[i][0] = alph[i]; letters[i][1] = '\0';}
       /* remove ambiguity characters from frequencies */
-      Resize(f, r, double);
+      mm_resize(f, r, double);
       old_alph = PROTEINB;
       old_alen = strlen(old_alph);
       for (i=0; i<alen; i++) f[i] = 0;
@@ -147,7 +147,7 @@ double *get_cum_distr(
   if (bfile == NULL) {			// Get from array.
 
     /* letter/codon distribution */
-    Resize(cum, r, double);
+    mm_resize(cum, r, double);
     for (i=0; i<r; i++) cum[i] = f[i]; 
     *order = 0;
 
@@ -225,7 +225,7 @@ SEQ_T *print_random_seqs (
   char first_letter = letters[0][0];	// First letter in alphabet.
 
   // Create the buffer for the string.
-  Resize(buffer, max*(c-1)+1, char);
+  mm_resize(buffer, max*(c-1)+1, char);
 
   /* set up random number generator */
   if (seed != 0) srand48(seed);
@@ -240,7 +240,7 @@ SEQ_T *print_random_seqs (
     if (out != NULL) {
       fprintf(out, ">SEQ_%-d %d\n", i+1, n);
     } else {
-      Resize(id, 50, char);
+      mm_resize(id, 50, char);
       sprintf(id, ">SEQ_%-d %d\n", i+1, n);
     }
 

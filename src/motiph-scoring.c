@@ -77,7 +77,7 @@ MATRIX_T* build_alignment_pssm(
   }
 
   int num_alignment_cols = (int) pow((double) alph_size, (double) num_leaves);
-  char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
+  char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
   MATRIX_T* pssm = allocate_matrix(num_models, num_alignment_cols);
   EVOMODEL_T* bg_model = models[0];
 
@@ -536,7 +536,7 @@ void score_sequence(
 
   // Prepare storage for the string representing the portion  
   // of the reference sequence within the window.
-  char* window_seq = (char *) mymalloc(sizeof(char) * (motif->length + 1));
+  char* window_seq = (char *) mm_malloc(sizeof(char) * (motif->length + 1));
   window_seq[motif->length] = '\0';
   
   // Build PSSM for motif
@@ -685,11 +685,11 @@ int score_sequence_in_alignment(
   // the current alignment column.
   int alignment_length = get_alignment_length(alignment);
   int num_sequences = get_num_aligned_sequences(alignment);
-  char* alignment_col = mymalloc(sizeof(char) * (num_sequences + 1));
+  char* alignment_col = mm_malloc(sizeof(char) * (num_sequences + 1));
 
   // Prepare storage for the string representing the portion  
   // of the reference sequence within the window.
-  char* window_seq = (char *) mymalloc(sizeof(char) * (window_size + 1));
+  char* window_seq = (char *) mm_malloc(sizeof(char) * (window_size + 1));
   window_seq[window_size] = '\0';
 
   SEQ_T* ref_seq = get_alignment_sequence(ref_seq_index, alignment);
@@ -704,7 +704,7 @@ int score_sequence_in_alignment(
   else {
     seq_name = get_seq_name(ref_seq);
     align_name = get_alignment_name(alignment);
-    full_name = (char*) mymalloc(
+    full_name = (char*) mm_malloc(
       sizeof(char) * (strlen(align_name) + strlen(seq_name) + 2)
     );
     strcpy(full_name, align_name);

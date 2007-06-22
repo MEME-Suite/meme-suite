@@ -275,14 +275,14 @@ double e_step(
         /* set log z_ij to: 
           sum_k=0^ndir-1 Pr(X_i|z_ij=1,s_ijk=1,\theta)\sigma(\gamma or \lambda)
         */
-        zi[j] = !ic ? log_pXijtheta : LOG_SUM(zi[j], log_pXijtheta);
+        zi[j] = !ic ? log_pXijtheta : MEME_LOG_SUM(zi[j], log_pXijtheta);
       } /* site start */  
     } /* strand */
 
     /* compute Pr(X_i | \phi) */
     log_pXitheta = (mtype==Oops) ? LITTLE : lcb[lseq] + log_1mgamma;
     for (j=0; j < m; j++) {			/* site start */
-      log_pXitheta = LOG_SUM(log_pXitheta, zi[j]);
+      log_pXitheta = MEME_LOG_SUM(log_pXitheta, zi[j]);
     }
 
     /* calculate logpX = \sum_{i=1}^n Pr(X_i | \phi) */

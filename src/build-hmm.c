@@ -280,7 +280,7 @@ static void build_linear_state
   case START_MOTIF_STATE :
   case END_STATE :
     a_state->ntrans_in = 2;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int) * 2);
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int) * 2);
     a_state->itrans_in[0] = i_state - 2;
     a_state->itrans_in[1] = i_state - 1;
     a_state->trans_in = allocate_array(2);
@@ -290,14 +290,14 @@ static void build_linear_state
   case MID_MOTIF_STATE :
   case END_MOTIF_STATE :
     a_state->ntrans_in = 1;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int));
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int));
     a_state->itrans_in[0] = i_state - 1;
     a_state->trans_in = allocate_array(1);
     set_array_item(0, 1.0, a_state->trans_in);
     break;
   case SPACER_STATE :
     a_state->ntrans_in = 2;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int) * 2);
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int) * 2);
     a_state->itrans_in[0] = i_state - 1;
     a_state->itrans_in[1] = i_state;
     a_state->trans_in = allocate_array(2);
@@ -313,7 +313,7 @@ static void build_linear_state
   case START_STATE :
   case END_MOTIF_STATE :
     a_state->ntrans_out = 2;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int) * 2);
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int) * 2);
     a_state->itrans_out[0] = i_state + 1;
     a_state->itrans_out[1] = i_state + 2;
     a_state->trans_out = allocate_array(2);
@@ -323,14 +323,14 @@ static void build_linear_state
   case START_MOTIF_STATE :
   case MID_MOTIF_STATE :
     a_state->ntrans_out = 1;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int));
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int));
     a_state->itrans_out[0] = i_state + 1;
     a_state->trans_out = allocate_array(1);
     set_array_item(0, 1.0, a_state->trans_out);
     break;
   case SPACER_STATE :
     a_state->ntrans_out = 2;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int) * 2);
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int) * 2);
     a_state->itrans_out[0] = i_state;
     a_state->itrans_out[1] = i_state + 1;
     a_state->trans_out = allocate_array(2);
@@ -733,7 +733,7 @@ static void build_complete_state
   case START_MOTIF_STATE :
     /* Transitions come from any motif or from the start state. */
     a_state->ntrans_in = nmotifs + 1;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int) * (nmotifs + 1));
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int) * (nmotifs + 1));
     a_state->trans_in = allocate_array(nmotifs + 1);
     for (j_motif = 0; j_motif < nmotifs + 1; j_motif++) {
       a_state->itrans_in[j_motif]
@@ -746,7 +746,7 @@ static void build_complete_state
   case END_STATE :
     /* Transitions come from any motif. */
     a_state->ntrans_in = nmotifs;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int) * nmotifs);
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int) * nmotifs);
     a_state->trans_in = allocate_array(nmotifs);
     for (j_motif = 0; j_motif < nmotifs; j_motif++) {
       a_state->itrans_in[j_motif] = spacer_index(j_motif + 1,
@@ -760,14 +760,14 @@ static void build_complete_state
   case MID_MOTIF_STATE :
   case END_MOTIF_STATE :
     a_state->ntrans_in = 1;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int));
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int));
     a_state->itrans_in[0] = i_state - 1;
     a_state->trans_in = allocate_array(1);
     set_array_item(0, 1.0, a_state->trans_in);
     break;
   case SPACER_STATE :
     a_state->ntrans_in = 2;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int) * 2);
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int) * 2);
     a_state->trans_in = allocate_array(2);
     /* For multi-state spacers, incoming transition from previous state. */
     if (i_position != 0)
@@ -789,7 +789,7 @@ static void build_complete_state
   case START_STATE :
     /* Transitions go to each motif. */
     a_state->ntrans_out = nmotifs;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int) * nmotifs);
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int) * nmotifs);
     a_state->trans_out = allocate_array(nmotifs);
     for (j_motif = 0; j_motif < nmotifs; j_motif++) {
       a_state->itrans_out[j_motif] = spacer_index(0, j_motif + 1, FALSE,
@@ -802,7 +802,7 @@ static void build_complete_state
   case END_MOTIF_STATE :
     /* Can go to any other motif or to the end state. */
     a_state->ntrans_out = nmotifs + 1;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int) * (nmotifs + 1));
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int) * (nmotifs + 1));
     a_state->trans_out = allocate_array(nmotifs + 1);
     for (j_motif = 0; j_motif < nmotifs + 1; j_motif++) {
       a_state->itrans_out[j_motif] = spacer_index(i_motif + 1,
@@ -816,14 +816,14 @@ static void build_complete_state
   case START_MOTIF_STATE :
   case MID_MOTIF_STATE :
     a_state->ntrans_out = 1;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int));
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int));
     a_state->itrans_out[0] = i_state + 1;
     a_state->trans_out = allocate_array(1);
     set_array_item(0, 1.0, a_state->trans_out);
     break;
   case SPACER_STATE :
     a_state->ntrans_out = 2;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int) * 2);
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int) * 2);
     a_state->trans_out = allocate_array(2);
     /* The first transition is a self-transition. */
     a_state->itrans_out[0] = i_state;
@@ -1137,7 +1137,7 @@ static void build_star_state
   case START_MOTIF_STATE :
     // Transitions come from spacer state.
     a_state->ntrans_in = 1;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int));
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int));
     a_state->trans_in = allocate_array(1);
     a_state->itrans_in[0] = SPACER_INDEX;
     // Distribute non-self loop probability evenly among motifs and end state.
@@ -1148,7 +1148,7 @@ static void build_star_state
   case END_MOTIF_STATE :
     // Transitions come from previous state.
     a_state->ntrans_in = 1;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int));
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int));
     a_state->itrans_in[0] = i_state - 1;
     a_state->trans_in = allocate_array(1);
     set_array_item(0, 1.0, a_state->trans_in);
@@ -1157,7 +1157,7 @@ static void build_star_state
     // Transitions come from start and each motif except for internal
     // multi-states.
     a_state->ntrans_in = (i_position != 0) ? 2 : nmotifs + 2;
-    a_state->itrans_in = (int *)mymalloc(sizeof(int) * a_state->ntrans_in);
+    a_state->itrans_in = (int *)mm_malloc(sizeof(int) * a_state->ntrans_in);
     a_state->trans_in = allocate_array(a_state->ntrans_in);
 
     // First transition is a self-transition. 
@@ -1188,7 +1188,7 @@ static void build_star_state
   case END_MOTIF_STATE :
     // Transition goes to spacer. 
     a_state->ntrans_out = 1;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int));
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int));
     a_state->trans_out = allocate_array(1);
     a_state->itrans_out[0] = SPACER_INDEX;
     set_array_item(0, 1.0, a_state->trans_out);
@@ -1196,7 +1196,7 @@ static void build_star_state
   case START_MOTIF_STATE :
   case MID_MOTIF_STATE :
     a_state->ntrans_out = 1;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int));
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int));
     a_state->itrans_out[0] = i_state + 1;
     a_state->trans_out = allocate_array(1);
     set_array_item(0, 1.0, a_state->trans_out);
@@ -1205,7 +1205,7 @@ static void build_star_state
     // Transitions go to self, motifs and end (except for beginning
     // multi-state spacers)
     a_state->ntrans_out = (i_position < spacer_states -1 ) ? 2 : nmotifs + 2;
-    a_state->itrans_out = (int *)mymalloc(sizeof(int) * a_state->ntrans_out);
+    a_state->itrans_out = (int *)mm_malloc(sizeof(int) * a_state->ntrans_out);
     a_state->trans_out = allocate_array(a_state->ntrans_out);
 
     // The first transition is a self-transition.

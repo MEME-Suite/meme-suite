@@ -193,8 +193,6 @@ libmetameme_a_SOURCES = \
   alphabet.h \
   array.c \
   array.h \
-  background.c \
-  background.h \
   Boolean.h \
   build-hmm.c \
   build-hmm.h \

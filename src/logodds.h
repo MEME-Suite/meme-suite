@@ -45,7 +45,7 @@ typedef LOGODDS2B **LOGODDS2;	/* [pos][dhash(chash(l1),chash(l2),alen)] */
 	lo		pointer to logodds structure for motif
 */
 #define score3class(pos, neg, lo) \
-  ( -LOG_SUM( \
+  ( -MEME_LOG_SUM( \
     -((scaled_to_bit(pos, lo->w, lo->scale, lo->offset) \
        * (Log2)) - (lo->ln_lambda1)), \
     -((scaled_to_bit(neg, lo->w, lo->scalen, lo->offsetn) \

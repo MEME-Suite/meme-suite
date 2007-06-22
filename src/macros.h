@@ -162,10 +162,10 @@ DEXTERN(char *, __crash_x__, NULL);
 #define BITS 64.0
 #define LOGZERO -1e100			/* log of number close to zero */
 #define LOGZEROI -2147483647		/* log of number close  zero (integer)*/
-#define LOG_SUM1(logx, logy) (((((logy)<=LOGZERO) || ((logx)-(logy))>BITS)) ? \
+#define MEME_LOG_SUM1(logx, logy) (((((logy)<=LOGZERO) || ((logx)-(logy))>BITS)) ? \
     (logx) : (logx) + log( 1 + exp((logy) - (logx) ) ) )
-#define LOG_SUM(logx, logy) ( ( (logx) > (logy) ) ? \
-  LOG_SUM1( (logx), (logy) ) : LOG_SUM1( (logy), (logx) ) )
+#define MEME_LOG_SUM(logx, logy) ( ( (logx) > (logy) ) ? \
+  MEME_LOG_SUM1( (logx), (logy) ) : MEME_LOG_SUM1( (logy), (logx) ) )
 
 /* Largest X  L = e^(-1/SCALE_LOGS); larger X yeild INT_LOG(x) = 0 */
 #define SCALE_LOGS 1e6			/* don't use larger! */
@@ -210,7 +210,7 @@ DEXTERN(char *, __crash_x__, NULL);
 #define myfree(P) {							\
   fprintf(stdout, "myfree(" #P "(%x)(mhdr %x %x))\n",			\
     (unsigned)(P), ((unsigned *)(P))[-2], ((unsigned *)(P))[-1]);	\
-  if (P) free((char *) (P));						\
+  if (P) free((char *) (P)); (P) = NULL;				\
 }
 
 #define dbmalloc(P, N, T) {						\
@@ -239,7 +239,7 @@ DEXTERN(char *, __crash_x__, NULL);
 
 /* make a better free function */
 #define myfree(P) {							\
-  if (P) free((char *) (P));						\
+  if (P) free((char *) (P)); (P) = NULL;						\
 }
 #define dbmalloc(P, N, T) {						\
   (P) = (N) > 0 ? (T *) malloc((N)*sizeof(T)) : NULL;			\

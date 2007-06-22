@@ -242,7 +242,7 @@ MATRIX_T *read_score_matrix(
 
   /* get alphabet */
   alen = get_num_strings(rdb_matrix->col_names);
-  alpha = (char *)mymalloc(sizeof(char) * (alen+1));
+  alpha = (char *)mm_malloc(sizeof(char) * (alen+1));
   for (i=0; i<alen; i++) alpha[i] = get_nth_string(i, rdb_matrix->col_names)[0];
   alpha[i] = '\0';
   *alpha1 = alpha;			/* return alphabet */
@@ -347,7 +347,7 @@ KARLIN_INPUT_T *make_karlin_input(
     }
   }
 
-  karlin_input = (KARLIN_INPUT_T *)mymalloc(sizeof(KARLIN_INPUT_T));
+  karlin_input = (KARLIN_INPUT_T *)mm_malloc(sizeof(KARLIN_INPUT_T));
   karlin_input->low = lowest;
   karlin_input->high = highest;
   karlin_input->escore = escore;

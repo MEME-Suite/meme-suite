@@ -33,18 +33,18 @@ void allocate_mhmm
    MHMM_T** an_mhmm)
 {
   /* First allocate the struct itself. */
-  *an_mhmm = (MHMM_T*)mymalloc(sizeof(MHMM_T));
+  *an_mhmm = (MHMM_T*)mm_malloc(sizeof(MHMM_T));
 
   /* Then allocate the states. */
   (*an_mhmm)->states
-    = (MHMM_STATE_T *)mycalloc(num_states, sizeof(MHMM_STATE_T));
+    = (MHMM_STATE_T *)mm_calloc(num_states, sizeof(MHMM_STATE_T));
 
   /* ... and the transition matrix. */
   (*an_mhmm)->trans = allocate_matrix(num_states, num_states);
 
   /* Allocate the alphabet. */
   (*an_mhmm)->alphabet
-    = (char *)mymalloc(sizeof(char) * (get_alph_size(ALPH_SIZE) + 1));
+    = (char *)mm_malloc(sizeof(char) * (get_alph_size(ALPH_SIZE) + 1));
   (*an_mhmm)->alph_size = get_alph_size(ALPH_SIZE);
 
   // Allocate the background distribution.
@@ -108,9 +108,9 @@ static void copy_state
   new_state->type = a_state->type;
 
   /* Allocate memory. */
-  new_state->itrans_out = (int *)mymalloc(a_state->ntrans_out * sizeof(int));
+  new_state->itrans_out = (int *)mm_malloc(a_state->ntrans_out * sizeof(int));
   new_state->trans_out = allocate_array(a_state->ntrans_out);
-  new_state->itrans_in = (int *)mymalloc(a_state->ntrans_in * sizeof(int));
+  new_state->itrans_in = (int *)mm_malloc(a_state->ntrans_in * sizeof(int));
   new_state->trans_in = allocate_array(a_state->ntrans_in);
   new_state->emit = allocate_array(get_alph_size(ALL_SIZE));
   new_state->emit_odds = allocate_array(get_alph_size(ALL_SIZE));
@@ -333,14 +333,14 @@ void compute_ins_and_outs
         // out
         old_n = out_state->ntrans_out; 
         new_n = ++out_state->ntrans_out;
-        Resize(out_state->itrans_out, new_n, int);
+        mm_resize(out_state->itrans_out, new_n, int);
         out_state->trans_out = resize_array(out_state->trans_out, new_n);
         out_state->itrans_out[old_n] = i_col;
         set_array_item(old_n, p, out_state->trans_out);
         // in
         old_n = in_state->ntrans_in; 
         new_n = ++in_state->ntrans_in;
-        Resize(in_state->itrans_in, new_n, int);
+        mm_resize(in_state->itrans_in, new_n, int);
         in_state->trans_in = resize_array(in_state->trans_in, new_n);
         in_state->itrans_in[old_n] = i_row;
         set_array_item(old_n, p, in_state->trans_in);

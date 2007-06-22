@@ -29,14 +29,14 @@ OBJECT_LIST_T* new_object_list()
 {
   OBJECT_LIST_T* new_object_list;
 
-  new_object_list = (OBJECT_LIST_T*)mycalloc(1, sizeof(OBJECT_LIST_T));
+  new_object_list = (OBJECT_LIST_T*)mm_calloc(1, sizeof(OBJECT_LIST_T));
   new_object_list->num_objects = 0;
   new_object_list->max_objects = DEFAULT_MAX_OBJECTS;
   new_object_list->next_object = 0;
   new_object_list->keys = 
-    (STRING_LIST_T**)mycalloc(DEFAULT_MAX_OBJECTS, sizeof(STRING_LIST_T**));
+    (STRING_LIST_T**)mm_calloc(DEFAULT_MAX_OBJECTS, sizeof(STRING_LIST_T**));
   new_object_list->values = 
-    (void**)mycalloc(DEFAULT_MAX_OBJECTS, sizeof(void**));
+    (void**)mm_calloc(DEFAULT_MAX_OBJECTS, sizeof(void**));
 
   return(new_object_list);
 }
@@ -69,10 +69,10 @@ void store_object
   // Reallocate space if there isn't any.
   if (an_object_list->num_objects >= an_object_list->max_objects) {
     an_object_list->max_objects += DEFAULT_MAX_OBJECTS;
-    an_object_list->keys = (STRING_LIST_T**)myrealloc(an_object_list->keys,
+    an_object_list->keys = (STRING_LIST_T**)mm_realloc(an_object_list->keys,
 						   an_object_list->max_objects 
 						   * sizeof(STRING_LIST_T*));
-    an_object_list->values = (void**)myrealloc(an_object_list->values,
+    an_object_list->values = (void**)mm_realloc(an_object_list->values,
 					      an_object_list->max_objects 
 					      * sizeof(void*));
   }

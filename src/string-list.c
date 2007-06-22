@@ -34,16 +34,16 @@ STRING_LIST_T* new_string_list
   STRING_LIST_T* new_list;  /* The list being created. */
   int             i_string;  /* Index into the list. */
 
-  new_list = (STRING_LIST_T*)mycalloc(1, sizeof(STRING_LIST_T));
+  new_list = (STRING_LIST_T*)mm_calloc(1, sizeof(STRING_LIST_T));
   new_list->num_strings = 0;
   new_list->max_strings = DEFAULT_MAX_STRINGS;
   new_list->longest_string = DEFAULT_STRING_LENGTH;
-  new_list->strings = (char**)mycalloc(DEFAULT_MAX_STRINGS, sizeof(char*));
+  new_list->strings = (char**)mm_calloc(DEFAULT_MAX_STRINGS, sizeof(char*));
   for (i_string = 0; i_string < DEFAULT_MAX_STRINGS; i_string++) {
-    new_list->strings[i_string] = (char*)mycalloc(DEFAULT_STRING_LENGTH + 1,
+    new_list->strings[i_string] = (char*)mm_calloc(DEFAULT_STRING_LENGTH + 1,
 						   sizeof(char));
   }
-  new_list->scores = (double*)mycalloc(DEFAULT_MAX_STRINGS, sizeof(double));
+  new_list->scores = (double*)mm_calloc(DEFAULT_MAX_STRINGS, sizeof(double));
   return(new_list);
 }
 
@@ -93,7 +93,7 @@ static void resize_string_list
 
     for (i_string = 0; i_string < a_list->max_strings; i_string++) {
       a_list->strings[i_string] 
-	= (char*)myrealloc(a_list->strings[i_string], 
+	= (char*)mm_realloc(a_list->strings[i_string], 
 			    a_list->longest_string * sizeof(char));
     }
   }
@@ -167,20 +167,20 @@ void add_string
 
   /* Reallocate space if there isn't any. */
   if (a_list->num_strings >= a_list->max_strings) {
-    a_list->strings = (char**)myrealloc(a_list->strings, 
+    a_list->strings = (char**)mm_realloc(a_list->strings, 
 					 (a_list->max_strings 
 					  + DEFAULT_MAX_STRINGS)
 					 * sizeof(char*));
     for (i_string = 0; i_string < DEFAULT_MAX_STRINGS; i_string++) {
 	a_list->strings[a_list->max_strings + i_string] 
-	    = (char*)mycalloc(a_list->longest_string + 1, sizeof(char));
+	    = (char*)mm_calloc(a_list->longest_string + 1, sizeof(char));
     }
     a_list->max_strings += DEFAULT_MAX_STRINGS;
 
 
 
     a_list->scores
-      = (double*)myrealloc(a_list->scores,
+      = (double*)mm_realloc(a_list->scores,
 			   (a_list->max_strings 
 			    + DEFAULT_MAX_STRINGS) * sizeof(double));
 
@@ -425,13 +425,13 @@ void sort_string_list_by_score
   int num_stored = a_list->num_strings; // Number of strings to be sorted.
   int i_stored = 0;
 
-  forqsort = (FORQSORT_T *)mymalloc(sizeof(FORQSORT_T) * 
+  forqsort = (FORQSORT_T *)mm_malloc(sizeof(FORQSORT_T) * 
 				    num_stored);
 
   for (i_stored = 0; i_stored < num_stored; i_stored++) {
 
     forqsort[i_stored].string =
-      (char *)mymalloc(sizeof(char) * 
+      (char *)mm_malloc(sizeof(char) * 
 		       (strlen(get_nth_string(i_stored, 
 					      a_list)) + 1));
     
@@ -545,7 +545,7 @@ char* combine_string_list
 		   (max_string_length(a_list) + strlen(separator))) + 2;
 
   /* Allocate memory for the string. */
-  combined_string = (char*)mycalloc(string_length, sizeof(char));
+  combined_string = (char*)mm_calloc(string_length, sizeof(char));
 
   /* Accumulate all the strings, with spaces between. */
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {

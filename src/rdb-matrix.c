@@ -30,7 +30,7 @@ RDB_MATRIX_T* allocate_rdb_matrix
   RDB_MATRIX_T* return_value;
 
   /* Allocate the new RDB matrix. */
-  return_value = (RDB_MATRIX_T*)mymalloc(sizeof(RDB_MATRIX_T));
+  return_value = (RDB_MATRIX_T*)mm_malloc(sizeof(RDB_MATRIX_T));
 
   return_value->row_names = new_string_list();
   return_value->col_names = new_string_list();

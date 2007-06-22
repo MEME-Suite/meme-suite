@@ -41,7 +41,7 @@ SEQ_T* allocate_seq
   SEQ_T* new_sequence;
 
   // Allocate the sequence object.
-  new_sequence = (SEQ_T*)mymalloc(sizeof(SEQ_T));
+  new_sequence = (SEQ_T*)mm_malloc(sizeof(SEQ_T));
 
   // Store the name, truncating if necessary.
   strncpy(new_sequence->name, name, MAX_SEQ_NAME);
@@ -210,7 +210,7 @@ static void add_flanking_xs
 {
   char*  new_seq = NULL;         // Pointer to copy of the sequence. 
 
-  new_seq = (char*)mycalloc(sequence->length + 3, sizeof(char));
+  new_seq = (char*)mm_calloc(sequence->length + 3, sizeof(char));
   strcpy(&(new_seq[1]), sequence->sequence);
 
   new_seq[0] = get_any_char();
@@ -227,7 +227,7 @@ void remove_flanking_xs
 {
   char*  new_seq;         // Copy of the sequence. 
 
-  new_seq = (char*)mycalloc(sequence->length - 1, sizeof(char));
+  new_seq = (char*)mm_calloc(sequence->length - 1, sizeof(char));
   strncpy(new_seq, &(sequence->sequence[1]), sequence->length - 2);
   new_seq[sequence->length - 2] = '\0';
 
@@ -282,7 +282,7 @@ void prepare_sequence
   add_flanking_xs(sequence);
 
   // Make the integer sequence. 
-  sequence->intseq = (int *)mymalloc(sizeof(int) * get_seq_length(sequence));
+  sequence->intseq = (int *)mm_malloc(sizeof(int) * get_seq_length(sequence));
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
     (sequence->intseq)[i_seq] 
       = alphabet_index((sequence->sequence)[i_seq], alphabet);
@@ -295,7 +295,7 @@ void prepare_sequence
     int len = get_seq_length(sequence);
     char c = (sequence->sequence)[0];		// first character
 
-    sequence->gc = (int *)mymalloc(sizeof(int) * get_seq_length(sequence));
+    sequence->gc = (int *)mm_malloc(sizeof(int) * get_seq_length(sequence));
 
     // set count at first position
     (sequence->gc)[0] = (c == 'G' || c == 'C') ? 1 : 0;
@@ -320,7 +320,7 @@ void shift_sequence
   // Make a smaller copy of the raw sequence.
   assert(offset > 0);
   assert(offset <= sequence->length);
-  smaller_sequence = (char*)mymalloc((offset + 1) * sizeof(char));
+  smaller_sequence = (char*)mm_malloc((offset + 1) * sizeof(char));
   strcpy(smaller_sequence, &(sequence->sequence[offset]));
   assert((int)strlen(smaller_sequence) == (sequence->length - offset));
 
@@ -446,7 +446,7 @@ ARRAY_T* get_sequence_freqs
   
   // Initialize counts for each character in the alphabet
   alph_size = get_alph_size(ALPH_SIZE);
-  num_bases = mymalloc(alph_size * sizeof(int));
+  num_bases = mm_malloc(alph_size * sizeof(int));
   for (i = 0; i < alph_size; i++) {
     num_bases[i] = 0;
   }

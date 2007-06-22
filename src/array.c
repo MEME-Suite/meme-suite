@@ -20,8 +20,8 @@
 ARRAY_T* allocate_array
   (const int num_items)
 {
-  ARRAY_T* new_array = (ARRAY_T*)mymalloc(sizeof(ARRAY_T));
-  new_array->items = (ATYPE*)mycalloc(num_items, sizeof(ATYPE));
+  ARRAY_T* new_array = (ARRAY_T*)mm_malloc(sizeof(ARRAY_T));
+  new_array->items = (ATYPE*)mm_calloc(num_items, sizeof(ATYPE));
   new_array->num_items = num_items;
   return(new_array);
 }
@@ -39,7 +39,7 @@ ARRAY_T* resize_array
     new_array = allocate_array(num_items);
   } else {
     new_array = array;
-    Resize(new_array->items, num_items, ATYPE);
+    mm_resize(new_array->items, num_items, ATYPE);
     new_array->num_items = num_items;
   }
   return(new_array);
@@ -191,7 +191,7 @@ void remove_array_item
   }
 
   // Reallocate.
-  if ((array->items = (ATYPE*)myrealloc(array->items,
+  if ((array->items = (ATYPE*)mm_realloc(array->items,
 					sizeof(ATYPE) * (num_items - 1)))
       == NULL) {
     die("Error re-allocating array.\n");

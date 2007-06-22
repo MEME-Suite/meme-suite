@@ -319,7 +319,7 @@ BOOLEAN_T read_clustalw(
       result = FALSE;
     } else {
       // Build the array of sequences for the alignment.
-      aligned_sequences = (SEQ_T**) mymalloc(get_num_strings(sequences) 
+      aligned_sequences = (SEQ_T**) mm_malloc(get_num_strings(sequences) 
           * sizeof(SEQ_T *));
       for (i = 0; i < get_num_strings(names); i++) {
         aligned_sequences[i] = allocate_seq(get_nth_string(i, names), "", 0,
@@ -414,7 +414,7 @@ void print_clustalw(
   // Allocate space to keep track of residue counts
   // for each sequence
   num_sequences = get_num_aligned_sequences(an_alignment);
-  residue_counts = (int *) mymalloc(num_sequences * sizeof(int));
+  residue_counts = (int *) mm_malloc(num_sequences * sizeof(int));
   if (residue_counts == NULL) {
     die("Error allocating memory to track residue counts\n");
   }

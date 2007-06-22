@@ -77,10 +77,10 @@ static void convert_to_from_log_state
   if (to_log) {
     target_state->emit = allocate_array(get_alph_size(ALL_SIZE));
     target_state->emit_odds = allocate_array(get_alph_size(ALL_SIZE));
-    target_state->itrans_out = (int *)mymalloc(sizeof(int)
+    target_state->itrans_out = (int *)mm_malloc(sizeof(int)
 					       * source_state->ntrans_out);
     target_state->trans_out = allocate_array(source_state->ntrans_out);
-    target_state->itrans_in = (int *)mymalloc(sizeof(int)
+    target_state->itrans_in = (int *)mm_malloc(sizeof(int)
 					       * source_state->ntrans_in);
     target_state->trans_in = allocate_array(source_state->ntrans_in);
   }
@@ -269,7 +269,7 @@ void convert_to_from_log_hmm
   // Copy the hot_states.
   (*target_hmm)->hot_states = NULL;
   if (source_hmm->num_hot_states > 0) {
-    Resize((*target_hmm)->hot_states, source_hmm->num_hot_states, int);
+    mm_resize((*target_hmm)->hot_states, source_hmm->num_hot_states, int);
   }
   (*target_hmm)->num_hot_states = source_hmm->num_hot_states;
 

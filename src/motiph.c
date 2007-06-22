@@ -663,7 +663,7 @@ static void print_col_frequencies(
   int num_freqs = get_array_length(alignment_column_freqs);
   int alph_size = get_alph_size(ALPH_SIZE);
   int num_leaves = NINT(log(num_freqs)/log(alph_size));
-  char* alignment_col = mymalloc((num_leaves + 1) * sizeof(char));
+  char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
   for (i=0; i<num_freqs; i++) {
     unhash_alignment_col(
       i,                              //col_index
