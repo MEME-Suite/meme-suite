@@ -241,8 +241,10 @@ func_diff () {
 func_set () {
     datasets="crp0 INO_up800 farntrans5 lipocalin adh"
     models="oops zoops tcm"
-    dir=$MEME_DIRECTORY/tests
-    dirout=$MEME_DIRECTORY/tests/results
+    #dir=$MEME_DIRECTORY/tests
+    #dirout=$MEME_DIRECTORY/tests/results
+    $dir=`pwd`/../tests
+    $dirout=`pwd`/../tests/results
     if [ ! -d $dirout ]; then
         cmd=`mkdir $dirout`
         status=$?

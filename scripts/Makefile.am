@@ -124,7 +124,6 @@ TXTFILES = \
 	update-plot-usage.txt \
 	update_mast_databases.txt \
 	memed.txt \
-	runtests.txt \
 	roc.txt
 
 REST = \
@@ -174,7 +173,6 @@ SCRIPTS_CLIENT = \
     plotgen \
     roc \
     rocket \
-    runtests \
     sd \
     transfac2meme \
     update_mast_databases \
@@ -228,8 +226,6 @@ update-plot-usage: update-plot-usage.txt
 update_mast_databases: update_mast_databases.txt 
 	$(SED) $(SEDSPEC) $? > $@
 memed: memed.txt
-	$(SED) $(SEDSPEC) $? > $@
-runtests: runtests.txt
 	$(SED) $(SEDSPEC) $? > $@
 roc: roc.txt
 	$(SED) $(SEDSPEC) $? > $@
