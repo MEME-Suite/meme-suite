@@ -103,7 +103,7 @@ BOOLEAN debug = FALSE;		/* turn on debugging features */
 #define MAXIDLINES 10
 
 /* number of different integral score values */
-#define RANGE 100
+#define RANGE 1000
 
 /* macro to copy one open file to another; noop if file NULL */
 #define copy_file(in_file, out_file) \

@@ -89,6 +89,7 @@ static TILING tile_sequence(
   SCORE **scores, 			/* scores for each motif vs seq. pos. */
   int *hits,				// non-overlapping hits
   double *pvalues,			// hit p-values
+  int *svalues,				// scaled hit scores
   int start,				// begin tiling at this position in sequence
   BOOLEAN hit_list			// just update hits and pvalues
 );
@@ -188,6 +189,7 @@ static TILING tile_sequence(
   SCORE **scores, 			/* scores for each motif vs seq. pos. */
   int *hits,				// non-overlapping hits
   double *pvalues,			// hit p-values
+  int *svalues,				// scaled hit scores
   int start,				// begin tiling at this position in sequence
   BOOLEAN hit_list			// just update hits and pvalues
 )
@@ -266,10 +268,12 @@ static TILING tile_sequence(
 	if (ok_to_mark) {
 	  hits[j] = ic ? -(imotif+1) : imotif+1;
 	  pvalues[j] = pvalue;
+	  svalues[j] = scores[imotif][j].score;
 	  /* remove overlapped motifs on right */
 	  for (k=j+1; k<last; k++) {
 	    hits[k] = 0;
 	    pvalues[k] = 1;
+	    svalues[k] = 0;
 	  }
 
 	  /* 
@@ -280,6 +284,7 @@ static TILING tile_sequence(
 	    if (m >= 0 && los[m]->ws > j-k) {
 	      hits[k] = 0;
 	      pvalues[k] = 1;
+	      svalues[k] = 0;
 	    }
 	  }
 	} /* mark motif */
@@ -298,6 +303,7 @@ static TILING tile_sequence(
   */
   tiling.hits = hits;
   tiling.pvalues = pvalues;
+  tiling.svalues = svalues;
   tiling.pv = qfast(smotifs, prod_of_p);
 
   return(tiling);
@@ -340,6 +346,7 @@ extern char *create_diagram(
   int bsize = 0;				/* current size of blocks array */
   int *hits = tiling.hits;			/* non-overlapping hits */
   double *pvalues = tiling.pvalues;		/* hit p-values */
+  int *svalues = tiling.svalues;		/* scaled hit scores */
 
   /* create the diagram */
   for (i=skip; i < length; i++) {
@@ -355,10 +362,14 @@ extern char *create_diagram(
         if (!hit_list) c += sprintf(blocks+c, "%d_", spacer);	/* spacer */
       }
       if (hit_list) {
+        double scale = los[m]->scale;
+        double off = los[m]->offset;
+        int w = los[m]->w;
         if (bsize-c < BLIMIT) Resize(blocks, bsize+=BCHUNK, char);
         /* c += sprintf(blocks+c, " %s%d %ld %ld %8.2e,", */
-        c += sprintf(blocks+c, "%s %s%d %ld %ld %8.2e\n", 
-          name, strand, los[m]->name, i+offset+1, i+offset+los[m]->ws, pvalues[i]);
+        c += sprintf(blocks+c, "%s %s%d %ld %ld %8.2f %8.2e\n", 
+          name, strand, los[m]->name, i+offset+1, i+offset+los[m]->ws, 
+            scaled_to_bit(svalues[i], w, scale, off), pvalues[i]);
       } else {
 	make_block(los[m]->name, strand, frame, thresh, pvalues[i], print_p, tmp);
         if (bsize-c < BLIMIT) Resize(blocks, bsize+=BCHUNK, char);
@@ -607,6 +618,7 @@ extern TILING score_tile_diagram(
   TILING tiling;			/* tiling and diagram of sequence */
   int *hits = NULL;			// non-overlapping hits
   double *pvalues = NULL;		// hit p-values
+  int *svalues = NULL;			// scaled hit scores
   int max_w;				// maximum motif width
   int ssize;				// size of swaths in hit_list mode
 
@@ -631,6 +643,7 @@ extern TILING score_tile_diagram(
   // create storage for hits and pvalues
   Resize(hits, ssize, int);
   Resize(pvalues, ssize, double);
+  Resize(svalues, ssize, int);
 
   // clear array of hits
   for (i=0; i<ssize; i++) hits[i] = 0;
@@ -651,7 +664,7 @@ extern TILING score_tile_diagram(
 
     // mark the non-overlapping motif positions
     tiling = tile_sequence(stype, pv, w_thresh, use_seq_p, los, nmotifs, ssize,
-      scores, hits, pvalues, prv_overlap, hit_list);
+      scores, hits, pvalues, svalues, prv_overlap, hit_list);
 
     // add the block diagram to the tiling structure
     tiling.diagram = create_diagram(dna, stype, xlate_dna, best_motifs, print_p,
@@ -836,6 +849,7 @@ extern void free_tiling(
 ) 
 {
     myfree(tiling.pvalues);
+    myfree(tiling.svalues);
     myfree(tiling.diagram);
 
 } /* free_tiling */

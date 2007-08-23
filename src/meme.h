@@ -315,6 +315,7 @@ typedef struct {
   int *hits;		/* hit[i] = m, motif m occurs at position i in seq 
 			   <0, on reverse strand, =0 means no hit */
   double *pvalues;	/* pvalues[i] is p-value of match at position i */
+  int  *svalues;	/* svalues[i] is scaled score of match at position i */
   double pv;		/* p-value of product of p-values of best hits */
   char *diagram;	/* block diagram for printing */
 } TILING;

@@ -230,13 +230,14 @@
  list of "hits" in easily machine-readable format.
  Each line corresponds to one motif occurrence in one sequence.
  The format of the hit lines is
-	[<sequence_name> <strand><motif> <start> <end> <p-value>]+
+	[<sequence_name> <strand><motif> <start> <end> <score> <p-value>]+
  where 
 	 <sequence_name> is the name of the sequence containing the hit
          <strand>        is the strand (+ or - for DNA, blank for protein),
          <motif>         is the motif number,
          <start>         is the starting position of the hit,
          <end>           is the ending position of the hit, and
+         <score>         is the score the hit,
          <p-value>       is the position p-value of the hit.
  Two comment lines (starting with "#") is written above the list of hits,
  and the MAST command line is printed as a comment line after the list.
@@ -244,15 +245,15 @@
 
   # All non-overlapping hits in all sequences.
   # sequence_name motif hit_start hit_end hit_p-value
-  ce1cg -2 8 22 2.12e-06
-  ara +2 2 16 6.55e-08
-  bglr1 +2 1 15 1.48e-05
-  cya -2 19 33 6.91e-05
-  gale +2 5 19 8.37e-05
-  ilv -2 6 20 7.61e-05
-  malk +2 37 51 8.37e-05
-  ompa +2 5 19 2.74e-07
-  # mast tests/meme.crp0.oops tests/crp0.s -stdout -hit_list -m 2
+  ce1cg -2 8 22  1459.90 1.67e-06
+  ara +2 2 16  1661.18 5.04e-08
+  bglr1 +2 1 15  1274.97 1.42e-05
+  cya -2 19 33  1101.37 6.64e-05
+  gale +2 5 19  1076.21 8.11e-05
+  ilv -2 6 20  1098.85 6.78e-05
+  malk +2 37 51  1085.02 7.56e-05
+  ompa +2 5 19  1583.18 2.43e-07
+  # mast tests/meme/meme.crp0.oops tests/common/crp0.s -hit_list -m 2 -stdout
 
 
  MOTIF FORMAT 
