@@ -44,7 +44,8 @@ int main(int argc, char *argv[]) {
   STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
   const double default_pv_pthresh = 1e-6;
-  const double default_log_odds_pthresh = 2.0;
+  //const double default_log_odds_pthresh = 2.0;
+  const double default_log_odds_pthresh = -1e200;
   double pseudocount = 0.1;
   BOOLEAN_T wiggle_format = FALSE;
   BOOLEAN_T qvalue = FALSE;
