@@ -225,7 +225,6 @@ libmetameme_a_SOURCES = \
   Memory.h \
   metameme.c \
   metameme.h \
-  metameme-macros.h \
   mhmms.c \
   mhmms.h \
   mhmm-state.c \

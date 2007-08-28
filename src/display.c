@@ -1035,7 +1035,7 @@ extern void print_meme_doc(
 
   /* make the name of the meme documentation file */
   s1 = strlen(meme_directory);
-  Resize(name, s1 + 10, char);
+  Resize(name, s1 + 20, char);
   strcpy(name, meme_directory);
   strcpy(name + s1, "/etc/meme.doc");
 

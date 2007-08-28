@@ -171,7 +171,7 @@ extern int main(
   print_command_summary(model, dataset);
  
   /* print explanation of how to interpret the results */
-  if (DOC) print_meme_doc(dataset->meme_directory);
+  //if (DOC) print_meme_doc(dataset->meme_directory);
 
   if (!NO_STATUS) {
     fprintf(stderr, "\nseqs=%6d, min=%4ld, max=%5ld, total=%9d\n",
