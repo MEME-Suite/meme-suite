@@ -34,7 +34,8 @@ var TREE_ITEMS = [
 		],
                 ['</a><font class=menufont>Downloads</font>', ,
                         ['Download MEME/MAST software', 'meme-download.html'],
-                        ['License', 'COPYRIGHT.html']
+                        ['Copyright', 'COPYRIGHT.html'],
+                        ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm']
 		],
                 ['</a><font class=menufont>Resources</font>', ,
                         ['FAQ', 'general-faq.html'],
