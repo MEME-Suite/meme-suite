@@ -2042,7 +2042,7 @@ void print_hit_list(
   int nseqs = 0;
 
   printf("# All non-overlapping hits in all sequences.\n");
-  printf("# sequence_name motif hit_start hit_end hit_p-value\n");
+  printf("# sequence_name motif hit_start hit_end score hit_p-value\n");
 
   while (read_sequence(fdata, &sample_name, &id, &sequence, &length)) {
     nseqs++;
