@@ -244,7 +244,7 @@
  An example of the output using the -hit_list switch to MAST is:
 
   # All non-overlapping hits in all sequences.
-  # sequence_name motif hit_start hit_end hit_p-value
+  # sequence_name motif hit_start hit_end score hit_p-value
   ce1cg -2 8 22  1459.90 1.67e-06
   ara +2 2 16  1661.18 5.04e-08
   bglr1 +2 1 15  1274.97 1.42e-05
