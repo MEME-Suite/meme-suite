@@ -95,8 +95,12 @@ int checkoptions() {
  *							name is more then MAX_ARG_LENGTH characters long. This will should
  *							alert the developer to choose shorter names to avoid truncation.
  ***********************************************************************/
-int simple_setopt(const int argc, char * const argv[], const int optionc, 
-						const cmdoption optionv[]) {
+int simple_setopt(
+  const int argc, 
+  char * const argv[], 
+  const int optionc, 
+	const cmdoption optionv[]
+) {
 
 	arg_index = 1; /* Skip the program name */
 	arg_count = argc;
@@ -106,6 +110,7 @@ int simple_setopt(const int argc, char * const argv[], const int optionc,
 	error = NO_ERROR;
 	message[0] = (char) 0;	
 	return checkoptions();
+
 }
 
 /***********************************************************************
@@ -119,8 +124,9 @@ int simple_setopt(const int argc, char * const argv[], const int optionc,
  *							the option requires or permits an value. If an option value is 
  * 							required or permitted simple_getopt will try to assign it from
  *							the next command line argument. If the option value is required
- * 							but there are no more command line arguments or the next command 
- * 							line arguments starts with a '-' an error will be generated.
+ * 							but there are no more command line arguments or the option value
+ * 							starts with a '-' and matches a known option name an error will be 
+ *              generated.
  * 
  * Parameters:
  * 	name				A pointer to a null terminated string which is the name 
@@ -141,61 +147,115 @@ int simple_setopt(const int argc, char * const argv[], const int optionc,
 int simple_getopt(char ** name, char ** value, int * optindex) {
 	
 	int result = 0;
-	const cmdoption * o = NULL;
+	const cmdoption *o = NULL;
+  char *next_name = NULL;
 		
-	if (arg_index <= (arg_count - 1) && '-' == arguments[arg_index][0]) {
+	*value = NULL;
+
+  // Options have got to start with a '-'.
+	if (arg_index < arg_count && '-' == arguments[arg_index][0]) {
 		
+    // Drop the leading '-' from the argument to get the option identifier.
 		if ('-' == arguments[arg_index][1]) {
 			*name = &(arguments[arg_index][2]);
 		} else {
 			*name = &(arguments[arg_index][1]);
 		}
 		
-		if(**name != (char) 0) {
+		if (**name != (char) 0) {
 			
-			/* Looks like an option, is it one we know? */
+			// Looks like an option, is it one we know?
 			o = findoption(*name);
 			
 			if (o != NULL) {
-				/* The name matched a known option */
-				arg_index++;
-				result = 1;
+
+				// The identifier matched a known option.
+        arg_index++;
+
+				// Does this option take a value from the command line?
 				if (OPTIONAL_VALUE == o->has_value || REQUIRED_VALUE == o->has_value) {
-					/* This option may have an argument */
-					if (arg_index <= (arg_count - 1) && arguments[arg_index][0] != '-') {
-						/* Option argument found */
-						*value = arguments[arg_index];
-						arg_index++;
-					} else {
-						/* Option argument not found */
-						*value = NULL;
-						if (REQUIRED_VALUE == o->has_value) {
-							/* It was required	- throw an error */
-							result = - 1;
-							arg_index--;
-							error = MISSING_OPTION_ARG;
-							buildmessage(arguments[arg_index]);
-						} 
+      
+          // Are there any arguments left?
+					if (arg_index < arg_count) {
+
+            // Consider the next argument as an option value
+
+            if (arguments[arg_index][0] != '-') {
+              // Certainly not an option, must be a value.
+						  *value = arguments[arg_index];
+              arg_index++;
+				      result = 1;
+            }
+            else {
+
+              // This may be the next option rather then the value for the
+              // current option. Drop the leading '-' from the argument to 
+              // get the option identifier.
+              if ('-' == arguments[arg_index][1]) {
+                next_name = &(arguments[arg_index][2]);
+              } 
+              else {
+                next_name = &(arguments[arg_index][1]);
+              }
+              // Is the identifer strangely familiar?
+              if (next_name[0] == 0 || findoption(next_name) != NULL) {
+                // The argument is actually the next option or the start
+                // of the required arguments.
+                ;
+              }
+              else {
+                // The argument is an option value.
+                *value = arguments[arg_index];
+                arg_index++;
+				        result = 1;
+              }
+
+            }
+
 					}
+
+          // Did we come up with a value?
+          if (*value == NULL) {
+
+            if (REQUIRED_VALUE == o->has_value) {
+              // We didn't find a value and it was required. Throw an error.
+              result = -1;
+              arg_index--;
+              error = MISSING_OPTION_ARG;
+              buildmessage(arguments[arg_index]);
+            } 
+            else {
+				      result = 1;
+            }
+          }
+
 				}
+        else {
+          result = 1;
+        }
+
 				if (optindex != NULL) {	 
 					*optindex = arg_index;
 				}
-			} else {	
-				/* The name didn't match a known option */
+
+			} 
+      else {	
+				// The name didn't match a known option.
 				result = -1;
 				error = NO_SUCH_OPTION;
 				buildmessage(arguments[arg_index]);
 			}
+
 		} else {
 			/* This argument is exactly '-' or '--' 
 			 * and therefore is not an option,
 			 * but might be a required argument  */
 		}
+
 	} 
 	
 	if (0 == result) {
-		/* No more option arguments */
+		// No option arguments left.
 		*name = NULL;
 		*value = NULL;
 		if (optindex != NULL) {
