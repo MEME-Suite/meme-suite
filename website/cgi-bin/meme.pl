@@ -467,21 +467,21 @@ sub get_alph
 
   # check against allowed dna letters
   $x = $_;
-  $x =~ tr/ABCDGHKMNRSTUVWY//cd;
+  $x =~ tr/ABCDGHKMNRSTUVWY*-//cd;
   $new = length $x;
   if ($old == $new) {
     "dna";
   } else {
     # check against allowed protein letters
     $x = $_;
-    $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//cd;
+    $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ*-//cd;
     $new = length $x;
     if ($old == $new) {
       "protein";
     } else {
       # get the unknown letters
       $x = $_;
-      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//d;
+      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ*-//d;
       &whine("
 	Your sequences contained the following unrecognized letters: $x.
 	<BR>
