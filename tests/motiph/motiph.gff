@@ -1,9 +1,9 @@
 spiked.aln.Scer	motiph	sequence	1	2666	.	+	.	
-spiked.aln.Scer	motiph	motif	121	133	2.927e-17	+	.	motif "+1";Sequence "TTTCCTAAATGGG"
-spiked.aln.Scer	motiph	motif	2124	2136	3.177e-08	+	.	motif "+1";Sequence "TAACCTCTTTGGG"
+spiked.aln.Scer	motiph	motif	121	133	1.51e-17	+	.	motif "+1";Sequence "TTTCCTAAATGGG"
+spiked.aln.Scer	motiph	motif	2124	2136	1.831e-08	+	.	motif "+1";Sequence "TAACCTCTTTGGG"
 spiked.aln.Scer	motiph	sequence	1	2666	.	+	.	
-spiked.aln.Scer	motiph	motif	124	136	4.599e-11	-	.	motif "-1";Sequence "CCTAAATGGGTAA"
-spiked.aln.Scer	motiph	motif	1918	1930	1.535e-14	-	.	motif "-1";Sequence "CCCGTTTAGGAAA"
-spiked.aln.Scer	motiph	motif	1980	1992	3.789e-09	-	.	motif "-1";Sequence "CCGAATCAGGAAA"
-spiked.aln.Scer	motiph	motif	2127	2139	6.45e-10	-	.	motif "-1";Sequence "CCTCTTTGGGGAA"
-spiked.aln.Scer	motiph	motif	2128	2140	2.172e-09	-	.	motif "-1";Sequence "CTCTTTGGGGAAA"
+spiked.aln.Scer	motiph	motif	124	136	4.243e-11	-	.	motif "-1";Sequence "CCTAAATGGGTAA"
+spiked.aln.Scer	motiph	motif	1918	1930	1.721e-14	-	.	motif "-1";Sequence "CCCGTTTAGGAAA"
+spiked.aln.Scer	motiph	motif	1980	1992	4.357e-09	-	.	motif "-1";Sequence "CCGAATCAGGAAA"
+spiked.aln.Scer	motiph	motif	2127	2139	1.408e-09	-	.	motif "-1";Sequence "CCTCTTTGGGGAA"
+spiked.aln.Scer	motiph	motif	2128	2140	1.207e-09	-	.	motif "-1";Sequence "CTCTTTGGGGAAA"
