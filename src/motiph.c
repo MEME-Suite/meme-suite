@@ -31,11 +31,6 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 extern char alphabet[];
 
 static TREE_T* trim_tree_to_alignment(TREE_T* tree, ALIGNMENT_T* alignment);
-static ARRAY_T* read_bg_from_file(char* bg_filename);
-static ARRAY_T* read_bg_from_alignment(
-  ALIGNMENT_T* alignment, 
-  MODEL_TYPE_T model_type
-);
 static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
 
 /*************************************************************************
@@ -285,6 +280,7 @@ int main(int argc, char *argv[]) {
   option_index++;
   read_meme_file(
     meme_filename, 
+    bg_filename,
     pseudocount,
     &num_motifs, 
     motifs, 
@@ -297,25 +293,6 @@ int main(int argc, char *argv[]) {
   // If both strands, make reverse complements.
   if (has_reverse_strand) {
     add_reverse_complements(&num_motifs, motifs);
-  }
-
-  /**********************************************
-   * Determine the background frequencies.
-   **********************************************/
-  if (bg_filename != NULL) {
-    // Discard bg freqs taken from motif file in favor
-    // of freqs taken from specified bg file.
-    free_array(bg_freqs);
-    bg_freqs = read_bg_from_file(bg_filename);
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Read background frequencies from %s.\n", bg_filename);
-    }
-  } 
-  else {
-    // We've already taken the background freq. from motif file 
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Read background frequencies from MEME file.\n");
-    } 
   }
 
   // Only SIMULATED column frequencies are supported for SINGLE model.
@@ -581,78 +558,6 @@ int main(int argc, char *argv[]) {
 } // main
 
 /*******************************************************************
-  Read the background nucleotide frequencies from a file
- ********************************************************************/
-ARRAY_T* read_bg_from_file(char* bg_filename) {
-
-  FILE* bg_file = NULL;
-  if (open_file(bg_filename, "r", TRUE, "background", 
-                "background nucleotide frequencies", &bg_file) == 0) {
-    die("Couldn't open the file %s.\n", bg_filename);
-  }
-  
-  // Read four nucleotide frequencies from file
-  const int bufsize = 80;
-  char line[bufsize];
-  char word[bufsize];
-  int num_read = 0;
-  float a_freq = 0.0;
-  float c_freq = 0.0;
-  float t_freq = 0.0;
-  float g_freq = 0.0;
-  while (TRUE) {
-    if (fgets(line, 80, bg_file) == NULL) {
-      break;
-    }
-    if (sscanf(line, "# %s", word) == 1) {
-      continue;
-    }
-    if (sscanf(line, "A %f", &a_freq) == 1) {
-      num_read++;
-      continue;
-    }
-    if (sscanf(line, "C %f", &c_freq)) {
-      num_read++;
-      continue;
-    }
-    if (sscanf(line, "G %f", &g_freq) == 1) {
-      num_read++;
-      continue;
-    }
-    if (sscanf(line, "T %f", &t_freq) == 1) {
-      num_read++;
-      continue;
-    }
-    // Once we've read the four frequences we don't
-    // need to read any more.
-    if (num_read == 4) {
-      break;
-    }
-  }
-
-  fclose(bg_file);
-
-  if (num_read != 4) {
-    die("Can't read background frequences from file %s.\n", bg_filename);
-  }
-
-  int alph_size = get_alph_size(ALPH_SIZE);
-  ARRAY_T* bg_freqs = allocate_array(alph_size);
-  int index = 0;
-  index = alphabet_index('A', alphabet);
-  set_array_item(index, a_freq, bg_freqs);
-  index = alphabet_index('C', alphabet);
-  set_array_item(index, c_freq, bg_freqs);
-  index = alphabet_index('G', alphabet);
-  set_array_item(index, g_freq, bg_freqs);
-  index = alphabet_index('T', alphabet);
-  set_array_item(index, t_freq, bg_freqs);
-
-  return bg_freqs;
-}
-
-
-/*******************************************************************
   Print the column frequency distribution.
  ********************************************************************/
 static void print_col_frequencies(
@@ -675,38 +580,6 @@ static void print_col_frequencies(
   }
 } // print_col_freqs
 
-
-/*******************************************************************
-  Determine the background nucleotide frequencies from an alignment.
- ********************************************************************/
-static ARRAY_T* read_bg_from_alignment(
-  ALIGNMENT_T* alignment, 
-  MODEL_TYPE_T model_type
-)
-{
-  // Set up the frequency array.
-  ARRAY_T* bg_freqs;
-  if (model_type == SINGLE_MODEL) {
-    SEQ_T* seq = get_alignment_sequence(0, alignment);
-    bg_freqs = get_sequence_freqs(seq);
-    free_seq(seq);
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Computing background frequencies from %s.\n",
-              get_seq_name(seq));
-    }
-  } else {
-    bg_freqs = get_alignment_freqs(alignment);
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Computing background frequencies from alignment.\n");
-    }
-  }
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Background frequencies: ");
-    print_array(bg_freqs, 6, 3, TRUE, stderr);
-  }
-
-  return bg_freqs;
-}
 
 TREE_T* trim_tree_to_alignment(TREE_T* tree, ALIGNMENT_T* alignment) {
 

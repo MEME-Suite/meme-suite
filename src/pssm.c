@@ -20,7 +20,6 @@
 #include "array.h"       // Routines for floating point arrays. 
 #include "alphabet.h"	 // The alphabet.
 #include "fasta-io.h"
-//#include "dp.h"	 	 // Needed for get_background.
 #include "pssm.h"	 // PSSM routines.
 
 // 2 gives the best speed.

@@ -25,98 +25,11 @@
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
 #include "fitevd.h"   // Extreme value distribution routines. 
-#include "rdb-matrix.h"  // For reading background files 
 #include "match.h"       // Find a match in the traceback matrix.
 #include "pssm.h"   // Needed for computing motif scores.
 #include "dp.h"
 
 #define FIRST_COL 1    // First "real" (non-padding)  sequence column.
-
-/**************************************************************************
- * See .h file for description.
- **************************************************************************/
-ARRAY_T *read_background_file(
-  char*      bg_filename      // Name of the file to read from. 
-)
-{
-  int i, j, alen1, alen2;
-  char *alpha1;        // alphabet in file
-  char *alpha2;        // target alphabet
-  RDB_MATRIX_T *rdb_matrix;
-  FILE *bg_file;       /* Pointer to the background file. */
-  ARRAY_T *background;      // Array of probs to return.
-
-  /* Open the file for reading. */
-  if (open_file(bg_filename, "r", FALSE, "background", "frequencies", &bg_file)
-      == 0)
-    exit(1);
-
-  // Read in the background file.
-  rdb_matrix = read_rdb_matrix(" \t", FALSE, 1, FALSE, NULL, bg_file);
-
-  /* get alphabet from the row names; discard tuples */
-  alen1 = get_num_strings(rdb_matrix->row_names);
-  alpha1 = (char *)mm_malloc(sizeof(char) * (alen1 + 1));
-  for (i=j=0; i<alen1; i++) {
-    char *wa = get_nth_string(i, rdb_matrix->row_names);
-    if (strlen(wa) > 1) continue;  // ignore tuples 
-    alpha1[j++] = islower((int)wa[0]) ? toupper(wa[0]) : wa[0];
-  }
-  alpha1[j] = '\0';
-  alen1 = strlen(alpha1);    // length of alphabet in file
-
-  // Get the target alphabet without ambigs.
-  alpha2 = get_alphabet(FALSE); 
-  alen2 = get_alph_size(ALPH_SIZE);  // length of target alphabet
-
-  // Check that alphabets are the same length.
-  if (alen1 != alen2)
-    die("The -bg alphabet %s should be %s.\n", alpha1, alpha2);
-
-  /* Allocate the background array. */
-  background = allocate_array(get_alph_size(ALL_SIZE));
-
-  // Reorder the probabilities in target alphabet order.
-  for (i=0; i<alen2; i++) {
-    int ii = strchr(alpha1, alpha2[i]) - alpha1;
-    if (ii < 0 || ii >= alen1) 
-      die("The -bg alphabet %s ought to be %s.\n", alpha1, alpha2);
-    set_array_item(i, get_matrix_cell(ii, 0, rdb_matrix->matrix), background);
-  }
-
-  /* Extend the distribution to account for ambiguous characters. */
-  fill_in_ambiguous_chars(FALSE, background);
-
-  /* Close the file. */
-  fclose(bg_file);
-
-  return(background);
-}
-
-/***************************************************************************
- * See .h file for description.
- ***************************************************************************/
-ARRAY_T* get_background(
-  char* bg_filename
-)
-{
-  ARRAY_T* background;
-
-  if ((bg_filename == NULL) || (strcmp(bg_filename, "nrdb") == 0)) {
-    background = allocate_array(get_alph_size(ALL_SIZE));
-    get_nrdb_frequencies(background);
-    fill_in_ambiguous_chars(FALSE, background);
-  } else {
-    background = read_background_file(bg_filename);
-  }
-
-  if (verbosity > NORMAL_VERBOSE) {
-    fprintf(stderr, "Background distribution: ");
-    print_array(background, 5, 3, TRUE, stderr);
-  }
-
-  return(background);
-}
 
 /**************************************************************************
 * Print the dp and traceback matrices for debug purposes.

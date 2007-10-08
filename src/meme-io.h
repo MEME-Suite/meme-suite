@@ -15,11 +15,27 @@
 #include "order.h"
 #include "string-list.h"
 
+/**************************************************************************
+ * Read an emission distribution from a file in MEME -bfile format.
+ **************************************************************************/
+ARRAY_T *read_background_file(
+  char*      bg_filename 		// Name of the file to read from. */
+);
+
+/***************************************************************************
+ * Set a background distribution 
+ *  - by reading values from a file if filename is given, or
+ *  - equal to the NRDB frequencies if filename is NULL.
+ *
+ ***************************************************************************/
+ARRAY_T *get_background(char *bg_filename);
+
 /***********************************************************************
  * Read motifs from a MEME file.
  ***********************************************************************/
 void read_meme_file (
    char*      meme_filename,          // Name of MEME file  IN
+   char*      bg_filename,            // Name of background freq. file IN
    double     pseudocount,            // Value of pseudocount IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,                 // The retrieved motifs 

@@ -28,7 +28,6 @@
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-static ARRAY_T* read_bg_from_file(char* bg_filename);
 void compute_qvalues(STRING_LIST_T* printlines);
 static ARRAY_T* get_rank(ARRAY_T* array);
 
@@ -75,7 +74,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char usage[1000] = "";
-  strcat(usage, "USAGE: fimo [options] <sequences> <motif>\n");
+  strcat(usage, "USAGE: fimo [options] <motif> <sequences>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
 
@@ -148,8 +147,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // Must have tree and alignment file names (SHADOW)
-  // or sequence and motif file names (MOTIF_SCAN).
+  // Must have motif and sequence file names.
   if (argc != option_index + 2) {
     fprintf(stderr, usage);
     exit(EXIT_FAILURE);
@@ -157,25 +155,20 @@ int main(int argc, char *argv[]) {
 
   set_alphabet(verbosity, "ACGT");
 
-  /****************************************************
-   * Open the FASTA file for reading.
-   ****************************************************/
-  char* filename = argv[option_index];
-  option_index++;
-
   /**********************************************
    * Read the motifs.
    **********************************************/
   char* meme_filename = argv[option_index];
+  option_index++;
   int num_motifs = 0; 
   int num_motifs_after_rc = 0; 
   MOTIF_T motifs[2 * MAX_MOTIFS];
   STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand;
   ARRAY_T* bg_freqs = NULL;
-  option_index++;
   read_meme_file(
     meme_filename, 
+    bg_filename,
     pseudocount, 
     &num_motifs, 
     motifs, 
@@ -192,24 +185,11 @@ int main(int argc, char *argv[]) {
     assert(num_motifs_after_rc == (2 * num_motifs));
   }
 
-  /**********************************************
-   * Determine the background frequencies.
-   **********************************************/
-  if (bg_filename != NULL) {
-    // Discard bg freqs taken from motif file in favor
-    // of freqs taken from specified bg file.
-    free_array(bg_freqs);
-    bg_freqs = read_bg_from_file(bg_filename);
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Read background frequencies from %s.\n", bg_filename);
-    }
-  } 
-  else {
-    // We've already taken the background freq. from motif file 
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Read background frequencies from MEME file.\n");
-    } 
-  }
+  /****************************************************
+   * Open the FASTA file for reading.
+   ****************************************************/
+  char* filename = argv[option_index];
+  option_index++;
 
   /**************************************************************
    * Score each of the sequences for each of the selected motifs.
@@ -367,78 +347,6 @@ int main(int argc, char *argv[]) {
   free_string_list(selected_motifs);
 
   return(0);
-}
-
-/*******************************************************************
-  Read the background nucleotide frequenices from a file
- ********************************************************************/
-ARRAY_T* read_bg_from_file(char* bg_filename) {
-
-  FILE* bg_file = NULL;
-  if (open_file(bg_filename, "r", TRUE, "background", 
-                "background nucleotide frequencies", &bg_file) == 0) {
-    die("Couldn't open the file %s.\n", bg_filename);
-  }
-  
-  // Read four nucleotide frequencies from file
-  const int bufsize = 80;
-  char line[bufsize];
-  char word[bufsize];
-  int num_read = 0;
-  float a_freq = 0.0;
-  float c_freq = 0.0;
-  float t_freq = 0.0;
-  float g_freq = 0.0;
-  while (TRUE) {
-    if (fgets(line, 80, bg_file) == NULL) {
-      break;
-    }
-    if (sscanf(line, "# %s", word) == 1) {
-      continue;
-    }
-    if (sscanf(line, "A %f", &a_freq) == 1) {
-      num_read++;
-      continue;
-    }
-    if (sscanf(line, "C %f", &c_freq)) {
-      num_read++;
-      continue;
-    }
-    if (sscanf(line, "G %f", &g_freq) == 1) {
-      num_read++;
-      continue;
-    }
-    if (sscanf(line, "T %f", &t_freq) == 1) {
-      num_read++;
-      continue;
-    }
-    // Once we've read the four frequences we don't
-    // need to read any more.
-    if (num_read == 4) {
-      break;
-    }
-  }
-
-  fclose(bg_file);
-
-  if (num_read != 4) {
-    die("Can't read background frequences from file %s.\n", bg_filename);
-  }
-
-  int alph_size = get_alph_size(ALPH_SIZE);
-  char* alphabet = get_alphabet(FALSE);
-  ARRAY_T* bg_freqs = allocate_array(alph_size);
-  int index = 0;
-  index = alphabet_index('A', alphabet);
-  set_array_item(index, a_freq, bg_freqs);
-  index = alphabet_index('C', alphabet);
-  set_array_item(index, c_freq, bg_freqs);
-  index = alphabet_index('G', alphabet);
-  set_array_item(index, g_freq, bg_freqs);
-  index = alphabet_index('T', alphabet);
-  set_array_item(index, t_freq, bg_freqs);
-
-  return bg_freqs;
 }
 
 /*******************************************************************

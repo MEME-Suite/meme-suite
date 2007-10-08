@@ -144,6 +144,7 @@ int main(int argc, char *argv[])
   ARRAY_T* bg_freqs_query;
   read_meme_file(
 		 query_filename,
+     "motif-file", // background freq. filename
      PSEUDOCOUNT,
 		 &num_motifs_query,
 		 motifs_query,
@@ -158,6 +159,7 @@ int main(int argc, char *argv[])
   BOOLEAN_T has_reverse_strand_target = FALSE;
   read_meme_file(
 		 target_filename,
+     "motif-file", // background freq. filename
      PSEUDOCOUNT,
 		 &num_motifs_target,
 		 motifs_target,

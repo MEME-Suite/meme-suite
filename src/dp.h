@@ -12,22 +12,6 @@
 #include "match.h"
 
 /**************************************************************************
- * Read an emission distribution from a file in MEME -bfile format.
- **************************************************************************/
-ARRAY_T *read_background_file(
-  char*      bg_filename 		// Name of the file to read from. */
-);
-
-/***************************************************************************
- * Set a background distribution 
- *  - by reading values from a file if filename is given, or
- *  - equal to the NRDB frequencies if filename is NULL.
- *
- ***************************************************************************/
-ARRAY_T *get_background
-  (char *    bg_filename);
-
-/**************************************************************************
  * Compute the total likelihood of a sequence, given a model.
  **************************************************************************/
 void forward_algorithm

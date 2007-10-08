@@ -21,6 +21,7 @@
 #include "metameme.h"    // Global metameme functions. 
 #include "alphabet.h"    // The amino acid / nucleotide alphabet. 
 #include "fasta-io.h"    // Read FASTA format sequences. 
+#include "meme-io.h"     // Read background freq file.
 #include "mhmm-state.h"  // HMM data structure. 
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 

@@ -821,9 +821,9 @@ int main(int argc, char *argv[])
       die("Can't combine the -motif and -nmotifs options.\n");
     } else {
       for (i_motif = 0; i_motif < request_n; i_motif++) {
-	char motif_id[MAX_MOTIF_ID_LENGTH + 1];
-	sprintf(motif_id, "%d", i_motif + 1);
-	add_string(motif_id, requested_motifs);
+        char motif_id[MAX_MOTIF_ID_LENGTH + 1];
+        sprintf(motif_id, "%d", i_motif + 1);
+        add_string(motif_id, requested_motifs);
       }
     }
   }
@@ -868,6 +868,7 @@ int main(int argc, char *argv[])
   double pseudocount = 0.0;
   read_meme_file(
      meme_filename,
+     "motif-file", // Take bg freq. from motif file.
      pseudocount,
 		 &num_motifs,
 		 motifs,
@@ -910,33 +911,39 @@ int main(int argc, char *argv[])
           "the --order option.");
     }
 
-    build_linear_hmm(background,
-		     order_spacing,
-		     spacer_states,
-		     motifs,
-		     num_motifs, 
-		     fim,
-		     &the_hmm);
+    build_linear_hmm(
+      background,
+		  order_spacing,
+		  spacer_states,
+		  motifs,
+		  num_motifs, 
+		  fim,
+		  &the_hmm
+    );
 
   } else if (hmm_type == COMPLETE_HMM) {
 
-    build_complete_hmm(background,
-		       spacer_states,
-		       motifs,
-		       num_motifs,
-		       transp_freq,
-		       spacer_ave,
-		       fim,
-		       &the_hmm);
+    build_complete_hmm(
+      background,
+		  spacer_states,
+		  motifs,
+		  num_motifs,
+		  transp_freq,
+		  spacer_ave,
+		  fim,
+		  &the_hmm
+    );
 
   } else if (hmm_type == STAR_HMM) {
 
-    build_star_hmm(background,
-		   spacer_states,
-		   motifs,
-		   num_motifs,
-		   fim,
-		   &the_hmm);
+    build_star_hmm(
+      background,
+		  spacer_states,
+		  motifs,
+		  num_motifs,
+		  fim,
+		  &the_hmm
+    );
 
   }
 

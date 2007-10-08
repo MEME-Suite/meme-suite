@@ -14,6 +14,7 @@
 #include "metameme.h"
 #include "mhmm-state.h"
 #include "alphabet.h"
+#include "rdb-matrix.h"  // For reading background files 
 #include "string-list.h"
 
 char* END_TRANSITION = "*";
@@ -43,6 +44,92 @@ char* END_OCCURRENCES_2 = " \">\n";
 
 /* String that marks the end of the motif. */
 char* END_OF_MOTIF = "Combined";
+
+/**************************************************************************
+ * Read an emission distribution from a file in MEME -bfile format.
+ **************************************************************************/
+ARRAY_T *read_background_file(
+  char*      bg_filename      // Name of the file to read from. 
+)
+{
+  int i, j, alen1, alen2;
+  char *alpha1;        // alphabet in file
+  char *alpha2;        // target alphabet
+  RDB_MATRIX_T *rdb_matrix;
+  FILE *bg_file;       /* Pointer to the background file. */
+  ARRAY_T *background;      // Array of probs to return.
+
+  /* Open the file for reading. */
+  if (open_file(bg_filename, "r", FALSE, "background", "frequencies", &bg_file)
+      == 0)
+    exit(1);
+
+  // Read in the background file.
+  rdb_matrix = read_rdb_matrix(" \t", FALSE, 1, FALSE, NULL, bg_file);
+
+  /* get alphabet from the row names; discard tuples */
+  alen1 = get_num_strings(rdb_matrix->row_names);
+  alpha1 = (char *)mm_malloc(sizeof(char) * (alen1 + 1));
+  for (i=j=0; i<alen1; i++) {
+    char *wa = get_nth_string(i, rdb_matrix->row_names);
+    if (strlen(wa) > 1) continue;  // ignore tuples 
+    alpha1[j++] = islower((int)wa[0]) ? toupper(wa[0]) : wa[0];
+  }
+  alpha1[j] = '\0';
+  alen1 = strlen(alpha1);    // length of alphabet in file
+
+  // Get the target alphabet without ambigs.
+  alpha2 = get_alphabet(FALSE); 
+  alen2 = get_alph_size(ALPH_SIZE);  // length of target alphabet
+
+  // Check that alphabets are the same length.
+  if (alen1 != alen2)
+    die("The -bg alphabet %s should be %s.\n", alpha1, alpha2);
+
+  /* Allocate the background array. */
+  background = allocate_array(get_alph_size(ALL_SIZE));
+
+  // Reorder the probabilities in target alphabet order.
+  for (i=0; i<alen2; i++) {
+    int ii = strchr(alpha1, alpha2[i]) - alpha1;
+    if (ii < 0 || ii >= alen1) 
+      die("The -bg alphabet %s ought to be %s.\n", alpha1, alpha2);
+    set_array_item(i, get_matrix_cell(ii, 0, rdb_matrix->matrix), background);
+  }
+
+  /* Extend the distribution to account for ambiguous characters. */
+  fill_in_ambiguous_chars(FALSE, background);
+
+  /* Close the file. */
+  fclose(bg_file);
+
+  return(background);
+}
+
+/***************************************************************************
+ * Set a background distribution 
+ *  - by reading values from a file if filename is given, or
+ *  - equal to the NRDB frequencies if filename is NULL.
+ *
+ ***************************************************************************/
+ARRAY_T* get_background(char* bg_filename) {
+  ARRAY_T* background;
+
+  if ((bg_filename == NULL) || (strcmp(bg_filename, "nrdb") == 0)) {
+    background = allocate_array(get_alph_size(ALL_SIZE));
+    get_nrdb_frequencies(background);
+    fill_in_ambiguous_chars(FALSE, background);
+  } else {
+    background = read_background_file(bg_filename);
+  }
+
+  if (verbosity > NORMAL_VERBOSE) {
+    fprintf(stderr, "Background distribution: ");
+    print_array(background, 5, 3, TRUE, stderr);
+  }
+
+  return(background);
+}
 
 /***********************************************************************
  * Print out a given motif.
@@ -220,6 +307,7 @@ static ARRAY_T* read_freqs
 static void read_letter_freq(
   FILE *    infile,   /* An open file in MEME output format with the 
                          pointer before the requested motif. IN */
+  ARRAY_T* background, /* Pointer to array of bg freqs. */
   double pseudocount, /* pseudocount IN */
   MOTIF_T * a_motif   /* The motif. OUT */
 ) {
@@ -228,7 +316,6 @@ static void read_letter_freq(
   int      alph_size;           /* Size of the alphabet, as read from file. */
   int      i;
   int      j;
-  ATYPE    value;
   float    evalue;
   int      unused_value;
 
@@ -296,14 +383,17 @@ static void read_letter_freq(
 
     double row_sum = 0.0;
     for (j = 0; j < alph_size; j++) {
-      if (fscanf(infile, PROB_SCAN, &value) != 1) {
+      double letter_freq = 0.0;
+      double bg_letter_freq = get_array_item(j, background);
+      if (fscanf(infile, PROB_SCAN, &letter_freq) != 1) {
         die("Error reading frequency at [%d][%d].\n", i, j);
       }
       // Adjust freq using pseudocount
-      value = ((a_motif->num_sites * value) + pseudocount) 
-        / (a_motif->num_sites  + (alph_size * pseudocount));
-      row_sum += value;
-      set_array_item(j, value, these_freqs);
+      letter_freq = 
+        ((a_motif->num_sites * letter_freq) + pseudocount * bg_letter_freq) 
+        / (a_motif->num_sites  + pseudocount);
+      row_sum += letter_freq;
+      set_array_item(j, letter_freq, these_freqs);
     }
     double epsilon = 1e-3;
     assert(fabs(row_sum - 1.0) < epsilon);
@@ -324,6 +414,7 @@ static void read_letter_freq(
  ***********************************************************************/
 static BOOLEAN_T read_motif(
   FILE*    infile,      /* An open file in MEME output format. IN */
+  ARRAY_T* background,  /* Pointer to array of bg freqs. IN */
   double   pseudocount, /* Pseudocount IN */
   MOTIF_T* a_motif      /* The motif (pre-allocated). OUT */
 ) {
@@ -371,7 +462,7 @@ static BOOLEAN_T read_motif(
   }
 
   /* Read the frequency matrix. */
-  read_letter_freq(infile, pseudocount, a_motif);
+  read_letter_freq(infile, background, pseudocount, a_motif);
 
   /* Store the alphabet size in the motif. */
   a_motif->alph_size = get_alph_size(ALPH_SIZE);
@@ -387,17 +478,18 @@ static BOOLEAN_T read_motif(
  * Read just the motifs from a MEME file.
  ***********************************************************************/
 static void read_motifs(
-  FILE*          motif_file,       // MEME file. IN
-  double         pseudocount,      // Pseudocount IN
-  int*           num_motifs,       // Number of motifs retrieved.  OUT
-  MOTIF_T*       motifs            // The retrieved motifs.  OUT
+  FILE*    motif_file,       // MEME file. IN
+  ARRAY_T* background,       // Pointer to array of bg freqs. IN 
+  double   pseudocount,      // Pseudocount IN
+  int*     num_motifs,       // Number of motifs retrieved.  OUT
+  MOTIF_T* motifs            // The retrieved motifs.  OUT
 ) {
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Reading motif");
   }
 
   *num_motifs = 0;
-  while (read_motif(motif_file, pseudocount, &(motifs[*num_motifs]))) {
+  while (read_motif(motif_file, background, pseudocount, &(motifs[*num_motifs]))) {
     (*num_motifs)++;
   }
 
@@ -568,6 +660,7 @@ void compute_naive_transitions_and_spacers
  ***********************************************************************/
 void read_meme_file(
    char*      meme_filename,          // Name of MEME file  IN
+   char*      bg_filename,            // Name of background freq. file IN
    double     pseudocount,            // Value of pseudocount IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,                 // The retrieved motifs 
@@ -597,11 +690,45 @@ void read_meme_file(
     *has_reverse_strand = FALSE;
   }
 
-  // Read the background frequencies.
-  *background = read_freqs(motif_file);
+  // Establish the background frequencies.
+  if (bg_filename == NULL) {
+    // Default is to use pre-calculated bg freq. from NR database.
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+        stderr, 
+        "Using background frequencies from NR sequence database.\n"
+      );
+    }
+    *background = allocate_array(get_alph_size(ALL_SIZE));
+    get_nrdb_frequencies(*background);
+  }
+  else {
+    if (strcmp(bg_filename, "motif-file") == 0) {
+      // If bg_filename matches "motif-file" read bg freq. from motif file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr, 
+          "Using background frequencies from file %s.\n", 
+          meme_filename
+        );
+      }
+      *background = read_freqs(motif_file);
+    }
+    else {
+      // Otherwise read bg freqs. from external bg file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr, 
+          "Using background frequencies from file %s.\n", 
+          bg_filename
+        );
+      }
+      *background = read_background_file(bg_filename);;
+    }
+  } 
 
   // Read the specified motifs
-  read_motifs(motif_file, pseudocount, num_motifs, motifs);
+  read_motifs(motif_file, *background, pseudocount, num_motifs, motifs);
 
   // Read the motif occurences
   read_motif_occurrences(motif_file, motif_occurrences);
@@ -811,6 +938,7 @@ int main(int argc, char *argv[])
   // Read all the motifs from the MEME file. 
   read_meme_file(
      meme_filename,
+     "motif-file", // Name of background freq. file
      0.0, // pseudocount
      &num_motifs,
      motifs,
