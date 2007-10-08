@@ -116,16 +116,16 @@ if ($complete) {
 # Test fimo
 &test_program($update, $continue, "fimo", 
   "--pseudocount 0.01"
-    . " motiph/spiked.fasta"
-    . " motiph/MCM1.meme.html",
+    . " motiph/MCM1.meme.html"
+    . " motiph/spiked.fasta",
     "motiph/fimo.gff");
 
 # Test fimo with --motif option
 &test_program($update, $continue, "fimo", 
   "--motif 2 --motif 3"
     . " --pthresh 1.0"
-    . " motiph/spiked.fasta"
-    . " common/crp0.meme.html",
+    . " common/crp0.meme.html"
+    . " motiph/spiked.fasta",
     "motiph/fimo-motif23.gff");
 
 # Test shadow 
