@@ -30,11 +30,6 @@
 #define MAX_QUERYS 5000
 #define BINS 100
 #define ITERATIONS 1000
-
-//Definitions for chi square
-#define ITMAX 100
-#define EPS 3.0e-7
-#define FPMIN 1.0e-30
 #define MIN_TARGET_DATABASE_SIZE 50
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -77,7 +72,7 @@ int main(int argc, char *argv[])
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     -ethresh <float>\t\tE-value cutoff for alignments; default: 10\n");
-  strcat(usage, "     -dist allr|chi|fisher|pearson|rms|kullback|sandelin\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: rms (Euclidean distance)\n");
+  strcat(usage, "     -dist allr|fisher|pearson|rms|kullback|sandelin\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: rms (Euclidean distance)\n");
   strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
   strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
   strcat(usage, "     -pseudocount <float>\tdefault: 1.0\n");
@@ -310,14 +305,6 @@ int main(int argc, char *argv[])
 			 &pairwise_column_scores,
 			 program_mode
 			 );
-	} else if (strcmp(distance_measure, "chi") == 0) {
-	  chi_square_scores(
-			    motif_query,
-			    motif_target,
-			    bg_freqs_target,
-			    &pairwise_column_scores,
-			    program_mode
-			    );
 	} else if (strcmp(distance_measure, "fisher") == 0) {
 	  fisher_irvin_scores(
 			      motif_query,
@@ -360,7 +347,7 @@ int main(int argc, char *argv[])
 			  );
 	} else {
 	  fprintf(stderr,
-		  "Invalid Distance measure [allr|pearson|fisher|chi|kullback|sandelin|rms]\n" 
+		  "Invalid Distance measure [allr|pearson|fisher|kullback|sandelin|rms]\n" 
 		  );
 	}
 
@@ -1360,193 +1347,6 @@ void pearson_scores(MOTIF_T* query_motif,
 } /* Function pearson */
 
 /**************************************************************************
- * Computes Chi square scores for all columns of the query matrix against 
- * target motif. This can then be used to by compute_overlap_score.
- **************************************************************************/
-
-void chi_square_scores(MOTIF_T* query_motif, 
-		       MOTIF_T* target_motif, 
-		       ARRAY_T* background, 
-		       MATRIX_T** score,
-		       char* mode){
-  
-  /* Degrees of freedom */
-  double df;
-  df = 3;
-
-  /* Compute the margin column */
-  double row_n_query = query_motif->num_sites;
-  double row_n_target = target_motif->num_sites;
-  double row_n = row_n_query + row_n_target;
-  
-  /*   Recurse pairwise over the columns */
-  int index_query;
-  int index_target;
-  for (index_query = 0; index_query < query_motif->length;
-       index_query++) {
-    for (index_target = 0; index_target < target_motif->length;
-	 index_target++) {
-      double SCORE_F = 0;
-      /* Compute the margin row */
-      double *col_n; /* Array to contents of the margin row. */
-      col_n = malloc(query_motif->alph_size * sizeof(double));
- 	
-      int index;/*  Alphabets */
-      for (index = 0; index < query_motif->alph_size; index++) {
-
-	/* Sum the query and target frequencies for the alphabet letter */
-	col_n[index] = ((query_motif->num_sites)
-			* ((get_matrix_cell(index_query,
-					   index,
-					   query_motif->freqs))
-			   )) /* Query frequency */
-	  + ((target_motif->num_sites)
-	     * ((get_matrix_cell(index_target,
-				index,
-				target_motif->freqs))
-		)); /* Target frequency */
-      }
-      
-      /* Compute the score */
-      for (index = 0; index < query_motif->alph_size; index++) {
-	double n_o_query = ((query_motif->num_sites)
-			    * ((get_matrix_cell(index_query,
-					       index,
-					       query_motif->freqs))
-			       ));
-	double n_o_target = ((target_motif->num_sites)
-			     * ((get_matrix_cell(index_target,
-						index,
-						target_motif->freqs))
-				));
-
-	double n_e_query = col_n[index] * row_n_query / row_n;
-	double n_e_target = col_n[index] * row_n_target / row_n;
-	/* Increment the score for query and target terms */
-	SCORE_F += (pow((n_o_query - n_e_query), 2)) / n_e_query;
-	SCORE_F += (pow((n_o_target - n_e_target), 2)) / n_e_target;
-      }
-      /* Compute the p-value */
-      double PVALUE;
-      double a, b;
-      a = 0.5 * df;
-      b = 0.5 * SCORE_F;
-      
-      PVALUE = gammq(a, b);     
-
-      set_matrix_cell(index_query, index_target,
-		      PVALUE, *score);
-         
-      free(col_n); /* The array storing sum of column frequencies */
-
-      /* Print out to analyze dependence on number of sites */
-      if (strcmp(mode, "dep") == 0) {
-	printf("%s\t%s\t%d\t%d\t%g\t%f\t%f\n", query_motif->id,
-	       target_motif->id, index_query, index_target, SCORE_F,
-	       query_motif->num_sites, target_motif->num_sites);
-      }
-    } /* Target motif */
-  } /* Query motif */
-} /* Function chi square */
-
-/**************************************************************************
- * Gammq function: used for chi square (Numerical recepies in C).
- **************************************************************************/
-float gammq (float a, float x) {
-  void gcf(float *gammcf, float a, float x, float *gln);
-  void gser(float *gamser, float a, float x, float *gln);
-  float gamser, gammcf, gln;
-
-  if (x < 0.0 || a <= 0.0) fprintf(stderr, 
-				   "Invalid arguments in routine gammq");
-  if (x < (a + 1.0)) {
-    gser(&gamser, a, x, &gln);
-    return 1.0 - gamser;
-  } else {
-    gcf(&gammcf, a, x, &gln);
-    return gammcf;
-  }
-}
-
-/**************************************************************************
- * Gammq function: used for chi square (Numerical recepies in C).
- **************************************************************************/
-float gammp (float a, float x) {
-  void gcf(float *gammcf, float a, float x, float *gln);
-  void gser(float *gamser, float a, float x, float *gln);
-  float gamser, gammcf, gln;
-
-  if (x < 0.0 || a <= 0.0) fprintf(stderr, 
-				   "Invalid arguments in routine gammp");
-  if (x < (a + 1.0)) {
-    gser(&gamser, a, x, &gln);
-    return gamser;
-  } else {
-    gcf(&gammcf, a, x, &gln);
-    return 1.0 - gammcf;
-  }
-}
-
-/**************************************************************************
- * gcf function: used for chi square (Numerical recepies in C).
- **************************************************************************/
-void gcf (float *gammcf, float a, float x, float *gln) {
-  double gammln(double xx);
-  int i;
-  float an, b, c, d, del, h;
-
-  *gln = gammln(a);
-  b = x + 1.0 - a;
-  c= 1.0 / FPMIN;
-  d = 1.0 / b;
-  h = d;
-
-  for (i = 1; i <= ITMAX; i++){
-    an = -i * (i - a);
-    b += 2.0;
-    d = an * d + b;
-    if (fabs(d) < FPMIN) d = FPMIN;
-    c = b + an / c;
-    if (fabs(c) < FPMIN) c = FPMIN;
-    d = 1.0 / d;
-    del = d * c;
-    h *= del;
-    if (fabs(del - 1.0) < EPS) break;
-  }
-  if (i > ITMAX) fprintf(stderr, "a too large, ITMAX too small in gcf");
-  *gammcf = exp(-x + a * log(x) - (*gln)) * h;
-}
-
-/**************************************************************************
- * gser function: used for chi square (Numerical recepies in C).
- **************************************************************************/
-void gser (float *gamser, float a, float x, float *gln) {
-  double gammln(double xx);
-  int n;
-  float sum, del, ap;
-
-  *gln = gammln(a);
-  if (x <= 0.0) {
-    if (x < 0.0) fprintf(stderr, "x is less than 0 in routine gser");
-    *gamser = 0.0;
-    return;
-  } else {
-    ap = a;
-    del = sum = 1.0 / a;
-    for (n = 1; n <= ITMAX; n++) {
-      ++ap;
-      del *= x / ap;
-      sum += del;
-      if (fabs(del) < fabs(sum) * EPS) {
-	*gamser = sum * exp(-x + a * log(x) - (*gln));
-	return;
-      }
-    }
-    fprintf(stderr, "a too large, ITMAX too small in routine gser");
-    return;
-  }
-}
-/**************************************************************************
  * Computes Fisher-Irvin scores for all columns of the query matrix against 
  * target motif. This can then be used to by compute_overlap_score.
  **************************************************************************/
@@ -1617,61 +1417,6 @@ void fisher_irvin_scores(MOTIF_T* query_motif,
     } /* Target motif */
   } /* Query motif */
 } /* Function fisher irvin */
-
-/**************************************************************************
- * Returns the binomial coefficient (n choose k)(Numerical recepies in C).
- **************************************************************************/
-double bico (int n, int k) {
-  double factln (int n);
-  
-  double bic;
-  bic = floor(0.5 + exp ( factln (n) - factln (k) - factln (n-k)));
-
-  static double inf,zero,neg_inf; //initially zero
-  inf=1.0/zero;
-  neg_inf=-1.0/zero;
-  if ((bic == inf) || 
-      (bic== neg_inf)) {
-    bic = 0;
-    fprintf(stderr, "inf in function bico: %d %d %g\n", n, k, bic);
-    exit(2);
-  } else if (isnan(bic)) {
-    bic = -50;
-    fprintf(stderr, "nan in function bico: %d %d %g\n", n, k, bic);
-    exit(2);
-  }
-  return bic;
-  /* The floor function cleans up roundoff error for small values of n and k */
-}
-
-/**************************************************************************
- * Returns ln(n!)(Numerical recepies in C).
- **************************************************************************/
-double factln (int n) {
-  double gammln(double xx);
-  static double a[101];
-  if (n < 0) fprintf(stderr, "Negative factorial\n");
-  if (n <= 1) return 0.0;
-  if (n <= 100) return a[n] ? a[n] : (a[n] = gammln(n + 1.0));
-  else return gammln(n+1.0);
-}
-
-/**************************************************************************
- * Gamma function (Numerical recepies in C).
- **************************************************************************/
-double gammln (double xx) {
-  double x, y, tmp, ser;
-  static double cof[6] = {76.18009172947146, -86.50532032941677,
-			  24.01409824083091, -1.231739572450155,
-			  0.1208650973866179e-2, -0.5395239384953e-5};
-  int j;
-  y = x = xx;
-  tmp = x + 5.5;
-  tmp -= (x + 0.5) * log(tmp);
-  ser = 1.000000000190015;
-  for (j = 0; j <= 5; j++) ser += cof[j] / ++y;
-  return -tmp + log(2.5066282746310005 * ser / x);
-}
 
 /*
  * Local Variables:

@@ -294,16 +294,18 @@ RealPrec	logpygaj(
 	int		i;
 	RealPrec	temp;
 
-  /* set up array of values of loggamma to save time */
+  /* set up array of values of lgamma to save time */
   if (first_time) {
     double x;
     for (i=1, x=0; i<=MAXX1/DELTA1 + 1; i++) { 
       x += DELTA1;
-      lgam_array1[i] = loggamma(x);
+      lgam_array1[i] = lgamma(x);
+      lgam_array1[i] = lgam_array1[i] * signgam;
     }
     for (i=1, x=0; i<=MAXX2/DELTA2 + 1; i++) { 
       x += DELTA2;
-      lgam_array2[i] = loggamma(x);
+      lgam_array2[i] = lgamma(x);
+      lgam_array2[i] = lgam_array2[i] * signgam;
     }
     first_time = FALSE;
   }
