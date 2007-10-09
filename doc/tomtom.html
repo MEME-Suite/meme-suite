@@ -127,10 +127,10 @@ smaller than the value of <code>min-overlap</code>, then the corresponding
 completely contained in the longer motif.
 
 <li>
-<code>-dist &lt;pearson|chi|allr|fish|kullback|rms|sandelin&gt;</code>
+<code>-dist &lt;pearson|allr|fish|kullback|rms|sandelin&gt;</code>
 These values correspond to Pearson correlation coefficient (<code>PCC</code>),
-Pearson chi square test (<code>PCST</code>), Average log-likelihood ratio 
-(<code>ALLR</code>), Fisher-Irwin exact test (<code>FIET</code>), Kullback-
+Average log-likelihood ratio (<code>ALLR</code>), 
+Fisher-Irwin exact test (<code>FIET</code>), Kullback-
 Leiber divergence (<code>KLD</code>), Eucleidian distance (<code>ED</code>) 
 and Sandelin-Wasserman function (<code>SW</code>). Detailed descriptions 
 of these functions can be found in the <a href="tomtom-impl.html">implementation 
@@ -140,7 +140,7 @@ tables, therefore it is not allowed for protein motifs.
 <li>
 <code>-pseudocount &lt;float&gt;</code> This option adds a pseudocount
 to each entry in the given counts matrix for the motif.  By default,
-if the distance metric is <code>chi|allr|kullback</code>, then the
+if the distance metric is <code>allr|kullback</code>, then the
 pseudocount value is 1.0.  Otherwise, the default value is 0. If the
 given motifs already contain pseudocounts, then use
 <code>-pseudocount 0</code>.</ul>
