@@ -312,15 +312,15 @@ RealPrec	logpygaj(
 	
 	temp=0.0;
 
-	temp+= lgam(y[0]+1.0);
-	temp+= lgam(a[0]);
-	temp+= -lgam(y[0]+a[0]);
+	temp+= lgamma(y[0]+1.0);
+	temp+= lgamma(a[0]);
+	temp+= -lgamma(y[0]+a[0]);
 
 	for (i=1; i<=AlphLength; i++)
 	{
-		temp+= lgam(y[i]+a[i]);
-		temp+= -lgam(y[i]+1.0);
-		temp+= -lgam(a[i]);
+		temp+= lgamma(y[i]+a[i]);
+		temp+= -lgamma(y[i]+1.0);
+		temp+= -lgamma(a[i]);
 	}
 	
 	return(temp);

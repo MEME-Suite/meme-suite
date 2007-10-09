@@ -83,8 +83,6 @@ meme_bin_SOURCES = \
   dpalign.h \
   em.c  \
   em.h \
-  gamma.c \
-  gamma.h \
   histogram.h \
   init.c  \
   io.c \
