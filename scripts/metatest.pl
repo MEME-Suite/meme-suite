@@ -146,10 +146,6 @@ if ($complete) {
     "tomtom/tomtom.out.pearson");
 &test_program($update, $continue, "tomtom", 
   " -query common/sample.meme -target common/sample.meme"
-    . " -dist chi  ",
-    "tomtom/tomtom.out.chi");
-&test_program($update, $continue, "tomtom", 
-  " -query common/sample.meme -target common/sample.meme"
     . " -dist fisher  ",
     "tomtom/tomtom.out.fisher");
 
