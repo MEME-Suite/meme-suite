@@ -209,6 +209,9 @@ Sandelin and Wasserman introduced a new similarity function:
 <h4>Pearson &Chi;<sup>2</sup> p-value (PCST)</h4>
 
 <p>
+The PCS is not currently implmented in <code>tomtom</code>.
+</p>
+<p>
 In order to compute the Pearson chi-squared score (PCS) for two
 columns <i>X</i> and <i>Y</i> a contingency table with margins is
 constructed.
@@ -422,7 +425,7 @@ target set of motifs.</p>
 <br>
 For a given query motif and for each target in the database, one of the
 score function (<code>allr_scores</code>, <code>pearson_scores</code>, 
-<code>chi_square_scores</code>, <code>fisher_irwin_scores</code>, 
+<code>fisher_irwin_scores</code>, 
 <code>sandelin_scores</code>, <code>rms_scores</code> or <code>
 kullback_scores</code>) is used to compute the score of every query 
 column versus every column of the target. The resulting scores are 
@@ -586,90 +589,6 @@ void kullback_scores(<br>
 		      MATRIX_T**,//output score matrix<br>
 		      char* //Program mode for print options :qq/dep<br>
                       );<br>
-</code>
-</ul>
-
-<p>
-<li>
-<code>chi_square_scores:</code> for columnwise comparison of two motifs 
-using pearson &Chi;<sup>2</sup> score as the distance measure. This 
-function requires the functions <code>gammq</code> (imported from 
-Numerical recipes in C) to get the pvalue. <code>gammq</code> in turn uses
-some more functions, viz. <code>gser, gcf & gammln</code>. These functions
-are also imported from Numerical recipes in C.
-<br>
-<ul>
-<code>
-void chi_square_scores(<br>
-                      MOTIF_T*,//query_motif<br>
-                      MOTIF_T*,//target_motif<br>
-                      ARRAY_T*,//background_frequencies<br>
-		      MATRIX_T**,//output score matrix<br>
-		      char* //Program mode for print options :qq/dep<br>
-                      );<br>
-</code>
-</ul>
-
-<p>
-<li>
-<code>gser:</code> a sub-function of <code>chi_square_scores</code>.
-<ul>
-<code>
-void gser(<br>
-	   float*, // gammser <br>
-	   float, // a <br>
-	   float, // x <br>
-	   float *, // gln<br>
-         );<br>
-</code>
-</ul>
-
-<p>
-<li>
-<code>gcf:</code> a sub-function of <code>chi_square_scores</code>.
-<ul>
-<code>
-void gcf(<br>
-	   float*, // gammser <br>
-	   float, // a <br>
-	   float, // x <br>
-	   float *, // gln<br>
-         );<br>
-</code>
-</ul>
-
-<p>
-<li>
-<code>gammln:</code> a sub-function of <code>chi_square_scores</code>.
-<ul>
-<code>
-void gammln(<br>
-	   double*<br>
-           );<br>
-</code>
-</ul>
-
-<p>
-<li>
-<code>gammp:</code> a sub-function of <code>chi_square_scores</code>.
-<ul>
-<code>
-void gammp(<br>
-	   float*, // a<br> 
-	   float // x<br>
-         );<br>
-</code>
-</ul>
-
-<p>
-<li>
-<code>gammq:</code> a sub-function of <code>chi_square_scores</code>.
-<ul>
-<code>
-void gammq(<br>
-	   float*, // a <br>
-	   float // x<br>
-         );<br>
 </code>
 </ul>
 
