@@ -12,8 +12,7 @@
 
 # These files should be included with the distribution.
 if METAMEME
-DATAFILES = tomtom.out.allr tomtom.out.chi \
-	tomtom.out.pearson tomtom.out.fisher
+DATAFILES = tomtom.out.allr tomtom.out.pearson 
 endif
 
 EXTRA_DIST = $(DATAFILES)
