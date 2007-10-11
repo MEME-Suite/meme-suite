@@ -135,7 +135,7 @@ if ($complete) {
     . " motiph/yeast.tree",
     "motiph/shadow.gff");
 
-# Test tomtom (4 distance measures)
+# Test tomtom (2 distance measures)
 &test_program($update, $continue, "tomtom", 
   " -query common/sample.meme -target common/sample.meme"
     . " -dist allr  ",
@@ -144,10 +144,6 @@ if ($complete) {
   " -query common/sample.meme -target common/sample.meme"
     . " -dist pearson  ",
     "tomtom/tomtom.out.pearson");
-&test_program($update, $continue, "tomtom", 
-  " -query common/sample.meme -target common/sample.meme"
-    . " -dist fisher  ",
-    "tomtom/tomtom.out.fisher");
 
 exit(0);
 
