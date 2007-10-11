@@ -205,105 +205,6 @@ Sandelin and Wasserman introduced a new similarity function:
 <sup>2</sup>)
 </math></div></p>
 
-<li>
-<h4>Pearson &Chi;<sup>2</sup> p-value (PCST)</h4>
-
-<p>
-The PCS is not currently implmented in <code>tomtom</code>.
-</p>
-<p>
-In order to compute the Pearson chi-squared score (PCS) for two
-columns <i>X</i> and <i>Y</i> a contingency table with margins is
-constructed.
-
-<center>
-<table cellspacing=5 cellpadding=5 border="yes">
-<tr>
-<th align="left" valign="top">&nbsp;</th>
-<th align="left" valign="top">A</th>
-<th align="left" valign="top">C</th>
-<th align="left" valign="top">G</th>
-<th align="left" valign="top">T</th>
-<th align="left" valign="top">&nbsp;</th>
-</tr>
-
-<tr>
-<th align="left" valign="top"><i>X</i> </th>
-
-<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>A</sub> </td>
-<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>C</sub> </td>
-<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>G</sub> </td>
-<td align="left" valign="top"> <i>n</i> <sub> <i>x</i>T</sub> </td>
-<th align="left" valign="top"> <i>N</i> <sub> <i>x</i> </sub></th>
-</tr>
-
-<tr>
-<th align="left" valign="top"> <i>Y</i></th>
-
-<td align="left" valign="top"> <i>n</i> <sub><i>y</i>A</sub></td>
-<td align="left" valign="top"> <i>n</i> <sub> <i>y</i>C</sub></td>
-<td align="left" valign="top"> <i>n</i> <sub><i>y</i>G</sub></td>
-<td align="left" valign="top"> <i>n</i><sub><i>y</i>T</sub></td>
-<th align="left" valign="top"><i>N</i><sub><i>y</i></sub> </th>
-</tr>
-
-<tr>
-<td align="left" valign="top">&nbsp;</td>
-<th align="left" valign="top"><i>N</i><sub>A</sub></th>
-<th align="left" valign="top"><i>N</i><sub>C</sub> </th>
-<th align="left" valign="top"><i>N</i><sub>G</sub></th>
-<th align="left" valign="top"><i>N</i><sub>T</sub></th>
-<th align="left" valign="top"><i>N</i></th>
-</tr>
-</table>
-
-</center>
-
-<p>
-Using this table, the &Chi;<sup>2</sup> is computed using the formula:<p>
-
-<center>
-<div style="margin-left: 2em"><math>
-        &Chi;<sup>2</sup> = &#x3A3;<sub>j=X,Y</sub>&#x3A3;<sub>b=A..T</sub> 
-((<i>n<sup>o</sup><sub>jb</sub></i> - <i>n<sup>e</sup><sub>jb</sub></i>)
-<sup>2</sup>/ <i>n<sup>e</sup><sub>jb</sub></i>)
-</math>,</div></p>
-</center>
-
-<p>
-where <i>n<sup>o</sup><sub>jb</sub></i> is the observed number of base 
-<i>b</i> at position <i>j</i> and <i>n<sup>e</sup><sub>jb</sub></i> is
-the expected number of base at position j, calculated as
-<i>n<sup>e</sup><sub>jb</sub> = N<sub>j</sub>N<sub>b</sub>/ N</i>.</p>
-
-<p>
-The p-value (PCST) is calculated from this &Chi;<sup>2</sup> score 
-using 3 degrees of freedom. This p-value is treated as an additive score.
-</p>
-
-<li>
-<h4>Fisher-Irwin exact test p-value (FIET)</h4>
-
-<p>
-The Fisher-Irwin exact test is an analytical computation of the
-Pearson &Chi;<sup>2</sup> p-value. The marginal p-value of the 
-contingency table (shown above for PCST) follows the multiple 
-hypergeometric distribution:
-<center>
-<p><div style="margin-left: 2em"><math>
-P  = (<sup>N<sub>X</sub></sup><sub>N<sub>XA</sub></sub><sub>N<sub>XC</sub>
-</sub><sub>N<sub>XG</sub></sub><sub>N<sub>XT</sub></sub>)
-(<sup>N<sub>Y</sub></sup><sub>N<sub>YA</sub></sub><sub>N<sub>YC</sub>
-</sub><sub>N<sub>YG</sub></sub><sub>N<sub>YT</sub></sub>)/
-(<sup>N</sup><sub>N<sub>A</sub></sub><sub>N<sub>C</sub>
-</sub><sub>N<sub>G</sub></sub><sub>N<sub>T</sub></sub>)
-
-</math>,</div></p>
-</center>
-
-The two-sided p-value for the table is the sum of probabilities of all
-tables that are at least as extreme. This p-value (FIET) is computed 
-using the algorithm described by Mehta and Patel [1992].
 </ul>
 
 <h3>
@@ -321,7 +222,7 @@ algorithm are as follows:</p>
 <li>
 For a given motif Q, compute a matrix A of scores using one of the 
 seven column comparison functions described above (ALLR, PCC, ED, SW, 
-KLD, PCST, FIET). Each row in A corresponds to one column of the query 
+KLD, PCST). Each row in A corresponds to one column of the query 
 motif, and each column in A corresponds to a column in the target motif
  database.
 
@@ -425,7 +326,6 @@ target set of motifs.</p>
 <br>
 For a given query motif and for each target in the database, one of the
 score function (<code>allr_scores</code>, <code>pearson_scores</code>, 
-<code>fisher_irwin_scores</code>, 
 <code>sandelin_scores</code>, <code>rms_scores</code> or <code>
 kullback_scores</code>) is used to compute the score of every query 
 column versus every column of the target. The resulting scores are 
@@ -593,25 +493,6 @@ void kullback_scores(<br>
 </ul>
 
 <p>
-<li>
-<code>fisher_irvin_scores:</code> for columnwise comparison of two motifs 
-using fisher-irwin score as the distance measure. This function generates a
- <code>2 X 4</code> contingency table corresponding to the query and target
-column. This table is then input to the function <code>fexact</code> from 
-<code>fisher2.h</code> (adapted from an open source library <code>apophenia
-</code>). There are some additional dependencies of <code>fisher2.h</code>,
- viz. <code>Boolean.h, Constants.h & Memory.h</code>. These modules have 
-also been imported from the external library.
-<ul>
-<code>
-void fisher_irvin_scores(<br>
-		      MOTIF_T*,//query_motif<br>
-                      MOTIF_T*,//target_motif<br>
-                      ARRAY_T*,//background_frequencies<br>
-		      MATRIX_T**,//output score matrix<br>
-		      char* //Program mode for print options :qq/dep<br>
-                      );<br>
-</code>
 </ul>
 
 <p>
@@ -723,20 +604,6 @@ void get_cons(<br>
 </code>
 </ul>
 
-</ul>
-
-<p>
-<li>
-<code>fisher2.c</code>
-<ul>
-<li>
-<code>
-For function <code>fexact</code>. Requires other modules.
-<ul>
-<li>Memory.h
-<li>Boolean.h
-<li>Constants.h
-</ul>
 </ul>
 
 <p>
