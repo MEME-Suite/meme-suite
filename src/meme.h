@@ -21,8 +21,6 @@
 #include <logs.h>
 #include <prior.h>
 #include <hash.h>
-#include <gamma.h>
-#include <chi.h>
 #include <logodds.h>
 #include <background.h>
 

@@ -300,12 +300,12 @@ RealPrec	logpygaj(
     for (i=1, x=0; i<=MAXX1/DELTA1 + 1; i++) { 
       x += DELTA1;
       lgam_array1[i] = lgamma(x);
-      lgam_array1[i] = lgam_array1[i] * signgam;
+      lgam_array1[i] = lgam_array1[i];
     }
     for (i=1, x=0; i<=MAXX2/DELTA2 + 1; i++) { 
       x += DELTA2;
       lgam_array2[i] = lgamma(x);
-      lgam_array2[i] = lgam_array2[i] * signgam;
+      lgam_array2[i] = lgam_array2[i];
     }
     first_time = FALSE;
   }
@@ -336,7 +336,7 @@ static double lgam(double x)
     int i = (int) (x/DELTA2);
     return(lgam_array2[i] + (lgam_array2[i+1] - lgam_array2[i])/2);
   } else {
-    return(loggamma(x));
+    return(lgamma(x));
   }
 } /* lgam */
 

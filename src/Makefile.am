@@ -73,7 +73,6 @@ meme_bin_LDADD = libcommon.a -lm
 meme_bin_SOURCES = \
   banner.c \
   banner.h \
-  chi.h \
   clock.c  \
   clock.h \
   discretize.c \
@@ -204,8 +203,6 @@ libmetameme_a_SOURCES = \
   fasta-io.c \
   fasta-io.h \
   fcodon.h \
-  fisher2.c \
-  fisher2.h \
   fitevd.c \
   fitevd.h \
   gendb.c \

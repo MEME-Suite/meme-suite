@@ -22,7 +22,6 @@
 #include "pssm.h"
 #include "tomtom.h"
 #include "fitevd.h"
-#include "fisher2.h"
 #include "float.h"
 
 #define DEFAULT_TRANS_PSEUDO   0.1
@@ -72,7 +71,7 @@ int main(int argc, char *argv[])
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     -ethresh <float>\t\tE-value cutoff for alignments; default: 10\n");
-  strcat(usage, "     -dist allr|fisher|pearson|rms|kullback|sandelin\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: rms (Euclidean distance)\n");
+  strcat(usage, "     -dist allr|pearson|rms|kullback|sandelin\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: rms (Euclidean distance)\n");
   strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
   strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
   strcat(usage, "     -pseudocount <float>\tdefault: 1.0\n");
@@ -305,14 +304,6 @@ int main(int argc, char *argv[])
 			 &pairwise_column_scores,
 			 program_mode
 			 );
-	} else if (strcmp(distance_measure, "fisher") == 0) {
-	  fisher_irvin_scores(
-			      motif_query,
-			      motif_target,
-			      bg_freqs_target,
-			      &pairwise_column_scores,
-			      program_mode
-			      );
 	} else if (strcmp(distance_measure, "allr") == 0) {
 	  allr_scores(
 		      motif_query,
@@ -347,7 +338,7 @@ int main(int argc, char *argv[])
 			  );
 	} else {
 	  fprintf(stderr,
-		  "Invalid Distance measure [allr|pearson|fisher|kullback|sandelin|rms]\n" 
+		  "Invalid Distance measure [allr|pearson|kullback|sandelin|rms]\n" 
 		  );
 	}
 
@@ -1345,78 +1336,6 @@ void pearson_scores(MOTIF_T* query_motif,
     } /* Target motif */
   } /* Query motif */
 } /* Function pearson */
-
-/**************************************************************************
- * Computes Fisher-Irvin scores for all columns of the query matrix against 
- * target motif. This can then be used to by compute_overlap_score.
- **************************************************************************/
-
-void fisher_irvin_scores(MOTIF_T* query_motif, 
-			 MOTIF_T* target_motif, 
-			 ARRAY_T* background, 
-			 MATRIX_T** score,
-			 char* mode){
-  /* Compute the margin column */
-  int row_n_query, row_n_target, n;
-  row_n_query = (int) query_motif->num_sites;
-  row_n_target = (int) target_motif->num_sites;
-  n = row_n_query + row_n_target;
-
-  /*   Recurse pairwise over the columns */
-  int index_query;
-  int index_target;
-  for (index_query = 0; index_query < query_motif->length;
-       index_query++) {
-    for (index_target = 0; index_target < target_motif->length;
-	 index_target++) {
-      int index;/*  Alphabets */
-      double *table;
-      table = malloc(2 * query_motif->alph_size * sizeof(double));
-      int table_index = 0;
-
-      for (index = 0; index < query_motif->alph_size; 
-	   index++) {
-	/* Sum the query and target frequencies for the alphabet letter */
-	/* No need to subtract the extra 0.25 - rint takes care of that. */
-	int quer_fre = (int) rint((query_motif->num_sites
-				   * get_matrix_cell(index_query,
-						     index,
-						     query_motif->freqs)));
-	int targ_fre = (int) rint((target_motif->num_sites
-				   * get_matrix_cell(index_target,
-						     index,
-						     target_motif->freqs)));
-
-	table[table_index] = (float) (quer_fre);
-	table_index += 1;
-	table[table_index] = (float) (targ_fre);
-	table_index += 1;
-      }
-      int apop_nrow = 2;
-      int apop_ncol = query_motif->alph_size;
-      double expect;
-      double percent;
-      double emin;
-      double prt;
-      double pre;
-      int workspace;
-
-      expect = 5.0;// For Coheran condition (Hybrid algorithm)
-      percent = 80;
-      emin = 1;
-      workspace = 200000;
-      if (query_motif->alph_size > 4) {
-	workspace = 100000000; // 100 Megs, Usually  more than this.
-      }
-      fexact(&apop_nrow, &apop_ncol, table, &apop_nrow, &expect, &percent,
-	     &emin, &prt, &pre, &workspace);
-
-      set_matrix_cell(index_query, index_target,
-		      pre, *score);
-      free(table);
-    } /* Target motif */
-  } /* Query motif */
-} /* Function fisher irvin */
 
 /*
  * Local Variables:
