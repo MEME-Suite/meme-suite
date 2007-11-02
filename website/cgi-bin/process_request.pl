@@ -57,7 +57,10 @@ $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 # You can change this if you wish to use a different JASPAR server
 #$jaspar_root = "http://mordor.cgb.ki.se";
 $jaspar_root = "http://asp.ii.uib.no:8090";
-$jaspar_url = "$jaspar_root/cgi-bin/jaspar2005/jaspar_db.pl";
+$jaspar_root = "http://jaspar.genereg.net";
+#$jaspar_url = "$jaspar_root/cgi-bin/jaspar2005/jaspar_db.pl";
+$jaspar_url = "$jaspar_root/cgi-bin/jaspar_db.pl";
+
 #
 # You can change this if you wish to use a different Meta-MEME server
 #$metameme_url = "http://metameme.sdsc.edu/beta";
