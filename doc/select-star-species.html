@@ -40,7 +40,7 @@ n &larr; size(S)
 <br/>
 M &larr; pairwise distance matrix for T
 <br/>
-&mu; &larr; mean pairwise distance for M
+&mu;<sub>M</sub> &larr; mean pairwise distance for M
 <br/>
 C &larr; List of all subsets of S of size m
 <br/>
@@ -50,7 +50,7 @@ best_subset &larr; &oslash;
 <br/>
 <b>for each</b> s <b>in</b> C
 <blockquote>
-score &larr; score(M, &mu;, s)
+score &larr; score(M, &mu;<sub>M</sub>, s)
 <br/>
 <b>if</b> score &lt; best_score <b>then</b>
 <blockquote>
@@ -60,11 +60,15 @@ best_subset &larr; s
 </blockquote>
 </blockquote>
 <b>print</b> best_subset
+<br/>
+<br/>
+score(M, &mu;<sub>M</sub>, s) &larr; Var(s<sub>M</sub>) / &mu;<sub>M</sub>
 <br>
-<br>
-score(M, &mu;, s) &larr; var(s<sub>M</sub>) / &mu;
-<br>
-var(s<sub>M</sub>) &larr; &sum; <sub>a, b &isin; s, a &ne; b</sub>(M[a, b] - &mu;)<sup>2</sup>
+Var(s<sub>M</sub>) &larr; &sum; <sub>a, b &isin; s, a &ne; b</sub>
+(M[a, b] - &mu;<sub>s</sub>)<sup>2</sup>
+<br/>
+&mu;<sub>s</sub> &larr; &sum;<sub>a, b &isin; s, a &ne; b</sub>M[a,b] /
+((len(s)<sup>2</sup> - len(s)) / 2)
 </i>
 </blockquote>
 <p><b>Input:</b></p>
