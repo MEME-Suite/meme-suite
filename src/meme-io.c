@@ -103,6 +103,9 @@ ARRAY_T *read_background_file(
   /* Close the file. */
   fclose(bg_file);
 
+  free_rdb_matrix(rdb_matrix);
+  myfree(alpha1);
+
   return(background);
 }
 
