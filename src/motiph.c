@@ -308,8 +308,8 @@ int main(int argc, char *argv[]) {
   if (column_freqs_type == EMPIRICAL_COL_FREQS) {
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-	stderr, 
-	"Computing column frequencies from multiple alignment file(s).\n"
+       stderr, 
+       "Computing column frequencies from multiple alignment file(s).\n"
       );
     }
     alignment_col_freqs_list = get_alignment_column_freqs_list(filenames);
@@ -325,7 +325,7 @@ int main(int argc, char *argv[]) {
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.
   **************************************************************/
-  int n_scored = 0;		// number of positions that were scored
+  int n_scored = 0;    // number of positions that were scored
   int motif_index;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
@@ -389,16 +389,21 @@ int main(int argc, char *argv[]) {
 
       // Print the tree and then exit?  (Needed for testing Monkey.)
       if (print_trimmed_tree) {
-	trimmed_tree = trim_tree_to_alignment(tree, alignment);
+        trimmed_tree = trim_tree_to_alignment(tree, alignment);
         fprintf(stdout, "%s ", filename);
         write_tree(trimmed_tree, stdout);
         free_tree(TRUE, trimmed_tree);
-        continue;			// get next alignment
+        continue;      // get next alignment
       }
 
       // Get the names of the species in the alignment.
       alignment_species = get_species_names(alignment);
       sort_string_list(alignment_species); // Is this necessary?
+
+      // FIXME If the alignment contains species that are not
+      // also in the tree memory can be corrupted.
+      // Test that every species in the alignment is also in the tree.
+      // Die with error message if this is not true.
 
       // Try to retrieve the pre-computed PSSM from memory.
       pssm = (MATRIX_T*)retrieve_object(alignment_species, pssm_list);
@@ -489,7 +494,7 @@ int main(int argc, char *argv[]) {
 
         alignment_col_freqs 
           = (ARRAY_T*) retrieve_object(alignment_species,
-	      alignment_col_freqs_list);
+        alignment_col_freqs_list);
         if (report_log_odds == FALSE) {
           pv_lookup = (ARRAY_T*) retrieve_object(
             alignment_species, 
