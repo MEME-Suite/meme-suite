@@ -12,7 +12,7 @@
 
 SRC = metameme-unit-tests.c check-clustalw-io.c check-evomodels.c \
       check-motiph-scoring.c check-substmatrix.c check-tomtom.c \
-      check-meme-io.c
+      check-meme-io.c check-tree.c
 
 unittests:  $(SRC)
 	$(CC) -I.. -o unittests $(CFLAGS) $(SRC) ../libmetameme.a -lcheck -lm  

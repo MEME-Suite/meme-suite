@@ -19,7 +19,6 @@
 #include "../pssm.h"
 #include "../tomtom.h"
 #include "../fitevd.h"
-#include "../fisher2.h"
 
 int unit_motif(double n, MOTIF_T* a_motif, int dist) {
   set_motif_id("test", a_motif);
@@ -118,54 +117,6 @@ int test_pearson(MOTIF_T* a_motif,
   fail_unless(fabs(analytic_score - 
 		   get_matrix_cell(0, 0, scores)) < epsilon, 
 	      "Failure in Pearson correlation coefficient");
-  free_matrix(scores);
-  return 0;
-}
-
-int test_chi(MOTIF_T* a_motif,
-	     MOTIF_T* b_motif,
-	     ARRAY_T* bg_freqs,
-	     double analytic_score) {
-  /* Initialize the score matrix */
-  MATRIX_T* scores;
-  scores = allocate_matrix(a_motif->length,
-			   b_motif->length);
-  chi_square_scores(
-		    a_motif,
-		    b_motif,
-		    bg_freqs,
-		    &scores,
-		    "normal"
-		    );
-
-  double epsilon = .0001;
-  fail_unless(fabs(analytic_score - 
-		   get_matrix_cell(0, 0, scores)) < epsilon, 
-	      "Failure in Chi Square");
-  free_matrix(scores);
-  return 0;
-}
-
-int test_fish(MOTIF_T* a_motif,
-	      MOTIF_T* b_motif,
-	      ARRAY_T* bg_freqs,
-	      double analytic_score) {
-  /* Initialize the score matrix */
-  MATRIX_T* scores;
-  scores = allocate_matrix(a_motif->length,
-			   b_motif->length);
-  fisher_irvin_scores(
-		      a_motif,
-		      b_motif,
-		      bg_freqs,
-		      &scores,
-		      "normal"
-		      );
-
-  double epsilon = 0.001;
-  fail_unless(fabs(analytic_score - 
-		   get_matrix_cell(0, 0, scores)) < epsilon, 
-	      "Failure in Fisher-Irwin");
   free_matrix(scores);
   return 0;
 }
@@ -321,7 +272,7 @@ static void teardown (void) {
 }
 
 Suite *make_tomtom_suite (void) {
-  Suite *s = suite_create("Running suite: tomtom");
+  Suite *s = suite_create("\nUnit tests for tomtom\n");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_scores_distance_measures);

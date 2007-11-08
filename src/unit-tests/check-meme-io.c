@@ -27,6 +27,8 @@ START_TEST(test_read_html_meme_file) {
 
   read_meme_file(
     meme_filename,
+    NULL,
+    0.0, /* psedudo count */
     &num_motifs,
     motifs,
     &motif_occurrences,
@@ -50,10 +52,10 @@ START_TEST(test_read_html_meme_file) {
   fail_if(motif_occurrences == NULL);
   fail_if(get_num_strings(motif_occurrences) != 18);
   fail_if(has_reverse_strand != TRUE);
-  fail_if(get_array_item(0, background) != 0.304);
-  fail_if(get_array_item(1, background) != 0.196);
-  fail_if(get_array_item(2, background) != 0.196);
-  fail_if(get_array_item(3, background) != 0.304);
+  fail_if(get_array_item(0, background) != 0.281774);
+  fail_if(get_array_item(1, background) != 0.222020);
+  fail_if(get_array_item(2, background) != 0.228876);
+  fail_if(get_array_item(3, background) != 0.267330);
   int i;
   for (i = 0; i < num_motifs; i++) {
     free_motif(&(motifs[i]));
@@ -77,6 +79,8 @@ START_TEST(test_read_text_meme_file) {
 
   read_meme_file(
     meme_filename,
+    NULL,
+    0.0, /* psedudo count */
     &num_motifs,
     motifs,
     &motif_occurrences,
@@ -91,10 +95,10 @@ START_TEST(test_read_text_meme_file) {
   fail_if(motifs[0].num_sites != 14);
   fail_if(motif_occurrences != NULL);
   fail_if(has_reverse_strand != TRUE);
-  fail_if(get_array_item(0, background) != 0.316);
-  fail_if(get_array_item(1, background) != 0.184);
-  fail_if(get_array_item(2, background) != 0.184);
-  fail_if(get_array_item(3, background) != 0.316);
+  fail_if(get_array_item(0, background) != 0.281774);
+  fail_if(get_array_item(1, background) != 0.222020);
+  fail_if(get_array_item(2, background) != 0.228876);
+  fail_if(get_array_item(3, background) != 0.267330);
   int i;
   for (i = 0; i < num_motifs; i++) {
     free_motif(&(motifs[i]));
@@ -110,7 +114,7 @@ static void teardown (void) {
 }
 
 Suite *make_meme_io_suite (void) {
-  Suite *s = suite_create("meme-io");
+  Suite *s = suite_create("\nUnit tests for meme-io\n");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_read_html_meme_file);
