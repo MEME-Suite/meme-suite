@@ -791,6 +791,98 @@ TREE_T* trim_tree
 }
 
 /*************************************************************************
+ * Recursively calculate pairwise distances between distinct leaves.
+ * Traverses tree in post-fix order.
+ * Returns an array of doubles which are the distances from the leaves
+ * to the root.
+ *************************************************************************/
+static double* compute_leaf_distances(
+ TREE_T*  const the_tree,
+ STRING_LIST_T* leaf_labels,
+ MATRIX_T* matrix
+) {
+
+  double* distances[MAX_DEGREE]; // We will have an array of leaf distances
+                                 // for each child.
+  int i = 0;
+  int j = 0;
+  int num_leaves = get_num_strings(leaf_labels);
+
+  // For each child, recursively calculate distance to leaves.
+  for (i = 0; i < the_tree->num_children; i++) {
+    if (is_leaf(the_tree->children[i])) {
+      int leaf_index 
+        = get_index_in_string_list(the_tree->children[i]->label, leaf_labels);
+      if (leaf_index <  0) {
+        die(
+          "Leaf label %s not found in list of labels\n",
+          the_tree->children[i]->label
+        );
+      }
+      distances[i] = mm_calloc(num_leaves, sizeof(double));
+      distances[i][leaf_index] = the_tree->children[i]->length;
+    }
+    else {
+      distances[i] 
+        = compute_leaf_distances(the_tree->children[i], leaf_labels, matrix);
+      for (j = 0; j < num_leaves; j++) {
+        if (distances[i][j] > 0.0) {
+          distances[i][j] += the_tree->children[i]->length;
+        }
+      }
+    }
+  }
+  
+  // Calculate pairwise leaf distances.
+  for (i = 0; i < the_tree->num_children; i++) {
+    for (j = i + 1; j < the_tree->num_children; j++) {
+      int p = 0;
+      int q = 0;
+      for (p = 0; p < num_leaves; p++) {
+        for (q = 0; q < num_leaves; q++) {
+          if (distances[i][p] > 0.0 && distances[j][q] > 0.0) {
+            double pairwise_distance = distances[i][p] + distances[j][q];
+            set_matrix_cell(p, q, pairwise_distance, matrix);
+            set_matrix_cell(q, p, pairwise_distance, matrix);
+          }
+        }
+      }
+    }
+  }
+
+  // Consolidate distance arrays
+  for (i = 1; i < the_tree->num_children; i++) {
+    int p = 0;
+    for (p = 0; p < num_leaves; p++) {
+      distances[0][p] += distances[i][p];
+    }
+    myfree(distances[i]);
+  }
+  
+  return distances[0];
+
+}
+
+/*************************************************************************
+ * Calculate pairwise distances between distinct leaves in a tree.
+ * Returns a string labeled matrix. Caller is responsible for freeing matrix.
+ *************************************************************************/
+RDB_MATRIX_T* get_leaf_distances(TREE_T*  const the_tree) {
+
+  STRING_LIST_T *leaf_labels = make_leaf_list(the_tree);
+  int num_leaves = get_num_strings(leaf_labels);
+  MATRIX_T* raw_matrix = allocate_matrix(num_leaves, num_leaves);
+  double *distances 
+    = compute_leaf_distances(the_tree, leaf_labels, raw_matrix);
+  RDB_MATRIX_T* pairwise_distances 
+    = rdbize_matrix("", leaf_labels, leaf_labels, raw_matrix);
+  myfree(distances); // We don't use the list of root-leaf distances.
+  free_string_list(leaf_labels);
+
+  return pairwise_distances;
+}
+
+/*************************************************************************
  * Free dynamic memory used by a tree.
  *************************************************************************/
 void free_tree

@@ -9,6 +9,7 @@
 #ifndef TREE_H
 #define TREE_H
 
+#include "rdb-matrix.h"
 #include "string-list.h"
 #include "utils.h"
 
@@ -74,6 +75,12 @@ int get_num_edges
  *************************************************************************/
 int compute_depth
   (TREE_T * const a_tree);
+
+/*************************************************************************
+ * Calculate pairwise distances between distinct leaves in a tree.
+ * Returns a string labeled matrix. Caller is responsible for freeing matrix.
+ *************************************************************************/
+RDB_MATRIX_T* get_leaf_distances(TREE_T*  const the_tree);
 
 /*************************************************************************
  * Add a given child to a tree.
