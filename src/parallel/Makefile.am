@@ -37,7 +37,6 @@ meme_p_SOURCES = \
         ../background.h \
         ../banner.c \
         ../banner.h \
-        ../chi.h \
         ../clock.c \
         ../clock.h \
         ../discretize.c \
@@ -47,8 +46,6 @@ meme_p_SOURCES = \
         ../dpalign.h \
         ../em.c  \
         ../em.h  \
-        ../gamma.c \
-        ../gamma.h \
         ../hash.c \
         ../hash.h \
         ../hash_alph.c \
