@@ -1,0 +1,159 @@
+\documentclass[12pt]{article}
+\usepackage{natbib}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{amsmath,amssymb}
+
+% Use Helvetica font.
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% Use 1/2-inch margins.
+\usepackage[margin=0.5in]{geometry}
+
+% The default behavior should be to use parentheses around the cite.
+\renewcommand{\cite}{\citep}
+
+% No page numbers.
+\pagestyle{empty}
+
+\title{The MEME suite of motif-based sequence analysis tools}
+
+\author{William Stafford Noble\\
+Department of Genome Sciences\\
+Department of Computer Science and Engineering\\
+University of Washington
+\and
+Timothy Bailey\\
+Institute for Molecular Biosciences\\
+University of Queensland\\
+Brisbane, Australia}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+A competing renewal of NIH award R01~RR021692, submitted in response to \\
+{\em PAR-08-010: Continued Development and Maintenance of Software}.
+\end{center}
+
+\clearpage
+
+\begin{abstract}
+Insert abstract here.
+\end{abstract}
+
+\clearpage
+
+\tableofcontents
+
+\clearpage
+
+\section*{Project narrative}
+
+\clearpage
+
+\section{Specific aims}
+
+\begin{itemize}
+
+\item Add hardware to support search webservers
+
+\item Continue and improve user support
+
+\item Improve connections to other web resources
+
+\item Support large-scale searches
+
+\item Allow users to easily assemble sets of sequences based on
+  orthology.
+
+\item Create a service-oriented architecture for allowing other web
+  services to call our tools.
+
+\item Algorithmic improvements
+\begin{itemize}
+\item COSMO
+\item Clover
+\item Various types of priors, a la Alex Hartemink
+\end{itemize}
+
+\item Epigenetics
+\begin{itemize}
+\item methylation
+\item histone modifications
+\item DNaseI hypersensitive sites
+\end{itemize}
+
+\item Attach Meta-MEME web server to the UCSC Genome Browser
+
+\item Port MEME to an Invidia card or to the Intel multicore interface
+
+\item Parallelize searches
+
+\item Add a resource allocation protocol (a la BLAST) to the web
+  servers
+
+\item Discriminative motif discovery
+
+\item Integrating DEME and soft eng to replace NR code
+
+\end{itemize}
+
+\clearpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Background and significance}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Progress report}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Research design and methods}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SPECIFIC AIM 1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Specific aim 1: }
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SPECIFIC AIM 2
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Specific aim 2: }
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SPECIFIC AIM 1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Specific aim 3: }
+
+
+\clearpage
+
+\nocite{bailey:fitting}
+
+% Remove the name from the bibliography section.
+\bibliographystyle{plainnat}
+\renewcommand{\refname}{Literature Cited}
+\bibliography{refs}
+
+\clearpage
+
+\section*{Resource Sharing}
+
+\clearpage
+
+\section*{Consortium/Contractual arrangements}
+
+\section*{Letters of support}
+
+\begin{enumerate}
+
+\item SDSC
+
+\item UCSC
+
+\end{enumerate}
+
+\end{document}
+
