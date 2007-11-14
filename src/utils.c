@@ -10,10 +10,15 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/time.h>
+#include <sys/types.h>
 #include <sys/resource.h>
+#include <unistd.h>
 #include <math.h>
 #include <assert.h>
+#include <err.h>
+#include <errno.h>
 #include <ctype.h>
 #include "utils.h"
 
@@ -64,6 +69,31 @@ double myclock()
 }
 #endif /* crayc90 */
 #endif /* NOCLOCK */
+
+/************************************************************************
+ * char* make_path_to_file
+ *
+ * Concatenates the file name to the directory name
+ * Caller is responisble for freeing concatenated string.
+ * This should be suitable for an UNIX like OS, including cygwin
+ * but would be inappropriate for native Windows.
+ *
+ * RETURN: a pointer to the concatenated string.
+ ************************************************************************/
+char* make_path_to_file(char *directory, char* filename) {
+    size_t directory_length = strlen(directory);
+    size_t filename_length = strlen(filename);
+    size_t max_path_length = directory_length + filename_length  + 2;
+    char *path = mymalloc(max_path_length);
+    strncpy(path, directory, max_path_length);
+    // Check if the terminating '/' is present in the directory
+    // if not add it to the path.
+    if (path[directory_length - 1] != '/') {
+      strncat(path, "/", max_path_length - directory_length);
+    }
+    strncat(path, filename, max_path_length - directory_length - 1);
+    return path;
+}
 
 /************************************************************************
  * See .h file for description.
@@ -721,6 +751,36 @@ BOOLEAN_T is_eoln
   return(ch == '\n');
 }
 
+/************************************************************************
+ *  Does a file exist?
+ ************************************************************************/
+BOOLEAN_T file_exists(char* file_path) {
+
+  struct stat stat_buffer;
+  BOOLEAN_T result = FALSE;
+
+  // Does the file exist?
+  if (stat(file_path, &stat_buffer)) {
+    if (errno == ENOENT) {
+      // stat failed because the path doesn't exist.
+      result = FALSE;
+    }
+    else {
+      // stat failed for some other reason
+      die(
+        "Unable to check for status of file '%s'.\n"
+        "Error: %s.\n",
+        file_path,
+        strerror(errno)
+      );
+    }
+  }
+  else {
+    result = TRUE;
+  }
+
+  return result;
+}
 
 /*
  * Local Variables:

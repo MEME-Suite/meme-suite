@@ -18,7 +18,10 @@ struct tree_t {
 				   lexicographically lowest key of the 
 				   children. */
   char      label[MAX_LABEL+1]; /* The label of this leaf. Interior nodes
-				   are unlabelled. */
+				   are unlabelled. 
+				   TLB; The exception is when the target 
+			           genome is placed at the root of the tree.
+			        */
   int       num_children;       /* How many children does this leaf have? */
   BOOLEAN_T has_length;         /* Does this node have a branch length? */
   float     length;             /* Length of branch leading to this node. */
@@ -28,6 +31,7 @@ struct tree_t {
   struct tree_t* children[MAX_DEGREE];    /* Children of the current node. */
 };
 
+static void convert_to_uniform_star_tree_helper(TREE_T* the_tree, TREE_T* new_tree, double length);
 
 /*************************************************************************
  * Allocate memory for a new tree.
@@ -88,6 +92,17 @@ char * get_label
 }
 
 /*************************************************************************
+ * Is there a label at the root of the given tree?
+ *************************************************************************/
+BOOLEAN_T has_label
+  (TREE_T * const a_tree)
+{
+  check_null_tree(a_tree);
+
+  return((a_tree->label[0] != '\0'));
+}
+
+/*************************************************************************
  * What is the key at the root of the given tree?
  *************************************************************************/
 char * get_key
@@ -115,12 +130,16 @@ void set_length
 {
   check_null_tree(a_tree);
 
-  if (length <= 0.0) {
-    die("Bad branch length (%d) for tree %s.\n",
+  if (length < 0.0) {
+    die("Bad branch length (%g) for tree %s.\n",
 	length, get_key(a_tree));
   }
 
-  a_tree->has_length = TRUE;
+  if (length > 0) {
+    a_tree->has_length = TRUE;
+  } else {
+    a_tree->has_length = FALSE;
+  }
   a_tree->length = length;
 }
 
@@ -139,19 +158,19 @@ int get_num_children
  * Compute and store the number of descendants of each node in a tree.
  **************************************************************************/
 static void compute_descendants
-  (TREE_T * a_tree)
+  (TREE_T * a_tree, BOOLEAN_T force) 
 {
   int i_child;
   int num_descendants;
 
   /* Don't do anything if we've already computed the descendants. */
-  if (a_tree->has_descendants) {
+  if (!force && a_tree->has_descendants) {
     return;
   }
 
   /* Base case: A leaf has only itself as a descendant. */
   if (is_leaf(a_tree)) {
-    num_descendants = 0;
+    num_descendants = 1;
     a_tree->has_descendants = FALSE;
   }
   else {
@@ -159,10 +178,9 @@ static void compute_descendants
     num_descendants = 0;
     a_tree->has_descendants = TRUE;
     for (i_child = 0; i_child < a_tree->num_children; i_child++) {
-      compute_descendants(get_nth_child(i_child, a_tree));
-      num_descendants = get_num_descendants(get_nth_child(i_child, a_tree)) + 1;
+      compute_descendants(get_nth_child(i_child, a_tree), force);
+      num_descendants += get_num_descendants(get_nth_child(i_child, a_tree), force);
     }
-    
   }
   a_tree->num_descendants = num_descendants;
 }
@@ -171,12 +189,33 @@ static void compute_descendants
  * Get the total number of leaf descendants under a given root node.
  *************************************************************************/
 int get_num_descendants
+  (TREE_T * const a_tree, BOOLEAN_T force)
+{
+  check_null_tree(a_tree);
+  compute_descendants(a_tree, force);
+  return(a_tree->num_descendants);
+}
+
+/*************************************************************************
+ * What is the total branch length of the given tree?
+ *************************************************************************/
+float get_total_length
   (TREE_T * const a_tree)
 {
   check_null_tree(a_tree);
-  compute_descendants(a_tree);
-  return(a_tree->num_descendants);
-}
+  int num_children = get_num_children(a_tree);
+  double length = get_length(a_tree);
+  int c = 0;
+
+  if (!is_leaf(a_tree)) {
+    for (c = 0; c < num_children; c++) {
+      TREE_T* child = get_nth_child(c, a_tree);
+      length += get_total_length(child);
+    }
+  }
+
+  return length;
+} // get_total_length
 
 /*************************************************************************
  * Get the total number of edges under in a tree
@@ -226,7 +265,6 @@ int compute_depth
   return(0);
 }
 
-
 /*************************************************************************
  * Add a given child to a tree.
  *************************************************************************/
@@ -254,12 +292,11 @@ void add_child
 
   /* Update the number of descendants, if necessary. */
   if (a_tree->has_descendants) {
-    compute_descendants(a_child);
+    compute_descendants(a_child, FALSE);
     a_tree->num_descendants += a_child->num_descendants;
   }
   
 }
-
 
 
 /*************************************************************************
@@ -288,7 +325,8 @@ TREE_T * get_nth_child
  *************************************************************************/
 void remove_nth_child
   (const VERBOSE_T verbosity,
-   const BOOLEAN_T free_children, /* Boolean: Free children as well? */
+   const BOOLEAN free_child,		// free child node?
+   const BOOLEAN_T free_children, 	/* Boolean: Free children as well? */
    const int       n,
    TREE_T *        a_tree)
 {
@@ -307,8 +345,8 @@ void remove_nth_child
 	      get_key(a_tree->children[n]), get_key(a_tree));
   }
 
-  /* Free the child. */
-  free_tree(free_children, a_tree->children[n]);
+  /* Free the child and its children. */
+  if (free_child) free_tree(free_children, a_tree->children[n]);
 
   /* Move the remaining children left one slot. */
   for (i_child = n; i_child < get_num_children(a_tree) - 1; i_child++) {
@@ -318,7 +356,7 @@ void remove_nth_child
   /* Decrement the number of children. */
   (a_tree->num_children)--;
 
-}
+} // remove_nth_child
 
 
 /*************************************************************************
@@ -556,7 +594,8 @@ void write_tree
   } else {
     write_tree_aux(a_tree, outfile);
   }
-  fprintf(outfile, ";\n");
+  fprintf(outfile, "%s;\n", a_tree->label); // TLB; Print label 
+					    // of root if there is one.
 }
 
 /*************************************************************************
@@ -607,7 +646,36 @@ int longest_label
     }
   }
   return(max_length);
-}
+} // leaf_count
+
+/***************************************************************************
+ * Count the number of labeled nodes in a tree.
+ * TLB: This is needed when we are putting the target genome at the
+ * root of the tree.  In that case, the number of labels gives us
+ * the number of sequences in the alignment, and the leaf_count is one short.
+ ***************************************************************************/
+int label_count
+  (TREE_T * the_tree)
+{
+  int i_child;
+  int num_labels;
+
+  // See if current node has a label.
+  num_labels = has_label(the_tree) ? 1 : 0;
+
+  /* Base case: A single leaf. */
+  if (is_leaf(the_tree)) {
+    // NOOP
+  }
+
+  /* Recursion: Add up the labels of each child. */
+  else {
+    for (i_child = 0; i_child < the_tree->num_children; i_child++) {
+      num_labels += label_count(the_tree->children[i_child]);
+    }
+  }
+  return(num_labels);
+} // label_count
 
 /***************************************************************************
  * Count the number of leaves in a tree.
@@ -632,7 +700,6 @@ int leaf_count
   }
   return(num_leaves);
 }
-
 
 /***************************************************************************
  * Recursive version of 'make_leaf_list', this function does not
@@ -674,6 +741,184 @@ STRING_LIST_T * make_leaf_list
 
   return(leaf_list);
 }
+
+/*************************************************************************
+ * TLB;
+ * Return a labeled tree node.
+ *************************************************************************/
+TREE_T* get_named_tree(
+  TREE_T*       the_tree,
+  char* 	the_label
+)
+{
+  // Base case.
+  if (is_leaf(the_tree)) {
+    char* label = get_label(the_tree);
+    if (!strcmp(label, the_label)) {
+      return(the_tree);		// Found.
+    } else {
+      return(NULL);
+    }
+  } 
+
+  // Recursive case.
+  int num_children = get_num_children(the_tree);
+  int i_child;
+  for (i_child = 0; i_child < num_children; i_child++) {
+    TREE_T* child = get_nth_child(i_child, the_tree);
+    child = get_named_tree(child, the_label);
+    if (child != NULL) return(child); // Found on this branch.
+  }
+
+  return(NULL);			// Not found on this branch.
+} // get_named_tree
+
+/*************************************************************************
+ * TLB;
+ * Convert a tree into a star tree with the given label
+ * as the center.  Each leaf (except the given label) 
+ * becomes a leaf in the new tree, with length equal
+ * to total branch length of the old tree divided by N-1.
+ *
+ * This function modifies the tree in place and returns
+ * the new root.  The old tree is lost.
+ *************************************************************************/
+TREE_T* convert_to_uniform_star_tree(
+  TREE_T*       the_tree,
+  char* 	the_label
+)
+{
+  double d_tree = get_total_length(the_tree);
+  int N = get_num_descendants(the_tree, FALSE);
+  double d = d_tree/(N-1);		// new branch length
+  // Find the node corresponding to the given label.
+  TREE_T *new_tree = get_named_tree(the_tree, the_label);
+  if (new_tree == NULL) die("Couldn't find label %s in tree.\n", the_label);
+  // Set length to zero.
+  set_length(0, new_tree);
+  // Convert the tree.
+  convert_to_uniform_star_tree_helper(the_tree, new_tree, d);
+  // Make sure the tree is kosher.
+  (void) get_num_descendants(the_tree, TRUE);
+
+  return(new_tree);
+} // convert_to_uniform_star_tree
+
+/*************************************************************************
+ * TLB;
+ * Recursive helper routine for convert_to_uniform_star_tree
+ *************************************************************************/
+static void convert_to_uniform_star_tree_helper(
+  TREE_T*       the_tree,
+  TREE_T*       new_tree,
+  double 	length
+)
+{
+  if (the_tree == new_tree) return;
+  
+  if (is_leaf(the_tree)) {
+    // add current leaf to new tree
+    set_length(length, the_tree);
+    add_child(verbosity, the_tree, new_tree);
+  } else {
+    int num_children = get_num_children(the_tree);
+    int i_child;
+    for (i_child = 0; i_child < num_children; i_child++) {
+      TREE_T* child = get_nth_child(i_child, the_tree);
+      convert_to_uniform_star_tree_helper(child, new_tree, length);
+    }
+    free_tree(FALSE, the_tree);		// free non-leaf
+  }
+  return;
+} // convert_to_uniform_star_tree_helper
+
+/*************************************************************************
+ * TLB;
+ * Re-root a tree at the leaf node with the given label.
+ * The old root becomes an internal node.  The new root
+ * keeps its label (and associated sequence).
+ *
+ * This function modifies the tree in place and returns
+ * the new root.
+ *
+ * Note: this function appears to be pointless as it has 
+ * no effect on the scoring function of Motiph.
+ *************************************************************************/
+TREE_T* reroot_tree(
+  TREE_T*       the_tree,
+  char* 	the_label,
+  TREE_T*	the_parent		// Call with NULL
+)
+{
+  // Base case.
+  if (is_leaf(the_tree)) {
+    char* label = get_label(the_tree);
+
+    if (verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Rerooting- at leaf (%s).\n", label);
+    }
+
+    if (!strcmp(label, the_label)) {
+      // We have found the leaf we are looking for.
+      // Make it the root.
+      // Start by making its old parent its child.
+      // Then return the non-null current node.
+      add_child(verbosity, the_parent, the_tree);
+      return(the_tree);
+    } else {
+      // This leaf is not the one we want.
+      // Return NULL to signal this branch was a dead end.
+      return(NULL);
+    }
+  } 
+
+  // Recursive case.
+  int num_children = get_num_children(the_tree);
+  int i_child;
+  for (i_child = 0; i_child < num_children; i_child++) {
+    TREE_T* new_root = reroot_tree(
+      get_nth_child(i_child, the_tree),
+      the_label,
+      the_tree
+    );
+
+    if (new_root != NULL) {
+      // The desired leaf was found.  
+      // Continue fixing the tree.
+      // First, remove the current child.  
+      if (verbosity > NORMAL_VERBOSE) {
+	fprintf(stderr, "Rerooting- backing up from (%d).\n", i_child);
+      }
+      remove_nth_child(
+        verbosity,
+        FALSE,				// Don't free child node
+        FALSE,				// Don't go recursive
+        i_child,
+        the_tree
+      );
+      // Then, make the current node's parent its child.
+      // The new_root contains the branch-length for the current node.
+      // Then, return new_root.
+      // Old root has no parent!
+      double old_length = get_length(the_tree); // save old length to pass back up
+      double new_length = get_length(new_root);	// new length for node in new root
+      set_length(new_length, the_tree);		// update current node's length
+      if (the_parent != NULL) {
+        // backing up towards old root
+	add_child(verbosity, the_parent, the_tree);
+        set_length(old_length, new_root);		// pass old length up to parent
+      } else {
+        // backed up to the old root
+        new_root->has_length = FALSE;		// new root has no length
+      }
+      return(new_root);
+    }
+
+  } // loop over children
+ 
+  return(NULL);
+
+} // reroot_tree
 
 /*************************************************************************
  * Helper function for trim_tree.

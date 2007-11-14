@@ -19,6 +19,7 @@
 #define DEFAULT_SPACER_STATES  1   // Number of states in spacer.
 #define DEFAULT_TRANS_PSEUDO   0.1
 #define DEFAULT_SPACER_PSEUDO  0.0
+#define DEFAULT_MOTIF_PSEUDO  0.0
 #define DEFAULT_EMIT_PSEUDO    0.1
 
 // Enumerated type for different kinds of states. 

@@ -668,7 +668,7 @@ static void teardown (void) {
 }
 
 Suite *make_evomodel_suite (void) {
-  Suite *s = suite_create("evomodel\n");
+  Suite *s = suite_create("\nUnits tests for Evolutionary models\n");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_jc_model);

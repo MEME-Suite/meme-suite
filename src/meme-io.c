@@ -6,16 +6,22 @@
  * COPYRIGHT: 2001, Columbia University
  * DESCRIPTION: Read a collection of motifs from a MEME 3.0 output file.
  **************************************************************************/
+#include <assert.h>
+#include <libxml/parser.h>
+#include <libxml/tree.h>
+#include <libxml/xpath.h>
+#include <libxml/xpathInternals.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <assert.h>
+#include "io.h"
 #include "meme-io.h"
 #include "metameme.h"
 #include "mhmm-state.h"
 #include "alphabet.h"
 #include "rdb-matrix.h"  // For reading background files 
 #include "string-list.h"
+#include "xml-util.h"
 
 char* END_TRANSITION = "*";
 
@@ -27,23 +33,27 @@ char * SPACER_STRS[] = {"invalid", "nrdb", "data"};
 int NUM_SPACER_T = 3;
 
 // String that marks the letter frequency section.
-char* LETTER_FREQUENCY = 
+char* LETTER_FREQUENCY =
 "Background letter frequencies (from";
 // tlb; letter frequencies might be from a -bfile
 // "Background letter frequencies (from dataset with add-one prior applied):\n";
 
 /* String that marks the beginning of the motif occurrences section. */
-/* These have change slightly over time so we maintain a couple of   */
+/* These have change slightly over time so we maintain               */
 /* different version for the sake of compatibility                   */
-char* START_OCCURRENCES_1 = 
+char* START_OCCURRENCES_1 =
   "<INPUT TYPE = HIDDEN NAME = motif-summary VALUE = \"\n";
 char* END_OCCURRENCES_1 = "\">\n";
-char* START_OCCURRENCES_2 = 
+char* START_OCCURRENCES_2 =
   "<INPUT TYPE = \"HIDDEN\" NAME = \"motif-summary\" VALUE = \"\n";
+char* START_OCCURRENCES_3 =
+  "<input type=\"hidden\" name=\"motif-summary\" value=\" \n";
 char* END_OCCURRENCES_2 = " \">\n";
 
 /* String that marks the end of the motif. */
 char* END_OF_MOTIF = "Combined";
+
+#define MAX_XPATH_EXPRESSION 200
 
 /**************************************************************************
  * Read an emission distribution from a file in MEME -bfile format.
@@ -135,41 +145,63 @@ ARRAY_T* get_background(char* bg_filename) {
 }
 
 /***********************************************************************
- * Print out a given motif.
- ***********************************************************************/
-static void write_motif
-  (MOTIF_T* a_motif,     /* A data structure containing the motif. */
-   FILE*    outfile);    /* An ASCII version of the motif in MEME 
-	 		                      output format. */
-
-/***********************************************************************
  * Read the version information from a MEME file.
  * Accept only version 3.
  ***********************************************************************/
-static char* read_version
-  (FILE* motif_file)
+static char* read_version(FILE* motif_file)
 {
   static char version[20];       /* MEME version number. */
   char        word[MAX_LINE];    /* Buffer for reading. */
-  
+
   while (TRUE) {
     if (fgets(word, MAX_LINE, motif_file) == NULL) {
+      fclose(motif_file);
       die("Can't find MEME version.\n");
     }
     if ((sscanf(word, "MEME version %s", version) == 1) ||
         (sscanf(word, "Meta-MEME version %s", version) == 1)) {
       if (version[0] == '3') {
         break;
-      } 
+      }
       else if ((version[0] == '1') || (version[0] == '2')) {
+        fclose(motif_file);
         die("Sorry, MEME version %c output files are no longer supported.\n",
           version[0]);
-      } 
+      }
       else {
+        fclose(motif_file);
         die("Unknown MEME version: %s\n", version);
       }
     }
   }
+  return(version);
+}
+
+/***********************************************************************
+ * Read the version information from MEME XML.
+ * Accept only version 3.
+ * Caller is responsible for freeing returned xmlChar
+ ***********************************************************************/
+static xmlChar* read_version_from_xml(xmlDocPtr meme_doc) {
+
+  xmlXPathContextPtr xpathCtx = NULL;
+  xmlXPathObjectPtr xpathObj = NULL;
+  xmlChar* version = NULL;
+
+  xpathCtx = xmlXPathNewContext(meme_doc);
+  if(xpathCtx == NULL) {
+    die("Error: unable to create new XPath context while reading version.\n");
+  }
+  xpathObj = xmlXPathEvalExpression("/MEME", xpathCtx);
+  if(xpathObj == NULL) {
+      die("Error: unable to evaluate xpath expression /MEME.\n");
+  }
+  version = xmlGetProp(xpathObj->nodesetval->nodeTab[0], "version");
+  if (version == NULL) {
+    die("Error: missing version attribute in MEME.\n");
+  }
+  fprintf(stderr, "MEME version is %s\n", version);
+
   return(version);
 }
 
@@ -212,7 +244,7 @@ static BOOLEAN_T read_strand
     if (num_read == 1) {
       assert(strcmp(plus, "+") == 0);
       return(FALSE); // Only has forward strand.
-    } 
+    }
     else if (num_read == 2) {
       assert((strcmp(plus, "+") == 0) && (strcmp(minus, "-") == 0)) ;
       return(TRUE);  // Has forward and reverse strand.
@@ -220,39 +252,29 @@ static BOOLEAN_T read_strand
   }
 
   // This should be unreachable.
-  die("Can't find strand information in the motif file.\n");  
+  die("Can't find strand information in the motif file.\n");
   return(FALSE);
 }
 
 /***********************************************************************
- * A helper function to normalize a subarray.
+ * Read MEME XML to find out whether both strands are included.
  ***********************************************************************/
-static void normalize_subarray
-  (int      start_index,
-   int      length,
-   double   tolerance,
-   ARRAY_T* array)
-{
-  ATYPE total;
-  int   i;
+static BOOLEAN_T read_strand_from_xml(xmlXPathContextPtr xpath_ctxt) {
 
-  /* Compute the total. */
-  total = 0.0;
-  for (i = start_index; i < start_index + length; i++) {
-    total += get_array_item(i, array);
-  }
-  assert(total != 0.0);
+  xmlXPathObjectPtr xpath_obj = NULL;
+  xmlChar* strand = NULL;
+  BOOLEAN_T result = FALSE;
 
-  /* Don't bother if we're close enough. */
-  if (almost_equal(1.0, total, tolerance)) {
-    return;
+  xpath_obj = xpath_query(xpath_ctxt, "/MEME/model/strands");
+  strand = xmlXPathCastNodeToString(xpath_obj->nodesetval->nodeTab[0]);
+  if (strncmp("both", strand, 5) == 0) {
+    result = TRUE;
   }
-
-  /* Divide each element by the total. */
-  for (i = start_index; i < start_index + length; i++) {
-    set_array_item(i, get_array_item(i, array) / total, array);
-  }
+  xmlFree(strand);
+  xmlXPathFreeObject(xpath_obj);
+  return result;
 }
+
 
 /***********************************************************************
  * Read a set of letter frequencies from MEME output.
@@ -287,7 +309,7 @@ static ARRAY_T* read_freqs
       die("Error reading frequencies: %c %d\n", letter, i);
     }
     if (fscanf(infile, PROB_SCAN, &value) != 1) {
-      die("Error reading frequencies: %c %d %5.3f\n", letter, i, 
+      die("Error reading frequencies: %c %d %5.3f\n", letter, i,
         get_array_item(i, return_value));
     }
     set_array_item(i, value, return_value);
@@ -308,7 +330,7 @@ static ARRAY_T* read_freqs
  * Read a motif frequency matrix.
  ***********************************************************************/
 static void read_letter_freq(
-  FILE *    infile,   /* An open file in MEME output format with the 
+  FILE *    infile,   /* An open file in MEME output format with the
                          pointer before the requested motif. IN */
   ARRAY_T* background, /* Pointer to array of bg freqs. */
   double pseudocount, /* pseudocount IN */
@@ -353,7 +375,7 @@ static void read_letter_freq(
   }
 
   /* Read the motif parameters, dealing with old MEME format. */
-  if (sscanf(buffer, 
+  if (sscanf(buffer,
        "letter-probability matrix: alength= %d w= %d n= %d E= %f",
        &alph_size, &(a_motif->length), &unused_value, &evalue)
       == 4) {
@@ -367,13 +389,30 @@ static void read_letter_freq(
       fprintf(stderr, "to run an updated version of MEME on your data.\n");
       first_time = FALSE;
     }
-      
-  } 
-  else if (sscanf(buffer, 
+
+  }
+  else if (sscanf(buffer,
     "letter-probability matrix: alength= %d w= %d nsites= %lf E= %f",
     &alph_size, &(a_motif->length), &(a_motif->num_sites), &evalue)  != 4) {
       die("Error reading frequency matrix parameters in motif %s.\n[%s]\n",
         a_motif->id, buffer);
+  }
+  // Sanity checks for motif parameters
+  if (a_motif->num_sites <= 0.0) {
+    die(
+      "\nThe record for motif %s indicated the number of sites was %lf.\n"
+      "The number of sites for a motif must be a positive number.\n",
+      a_motif->id,
+      a_motif->num_sites
+    );
+  }
+  if (a_motif->length < 0) {
+    die(
+      "\nThe record for motif %s indicated the width of the motif was %d.\n"
+      "The width of a motif must be a positive number.\n",
+      a_motif->id,
+      a_motif->length
+    );
   }
   a_motif->evalue = evalue;
 
@@ -398,8 +437,7 @@ static void read_letter_freq(
       row_sum += letter_freq;
       set_array_item(j, letter_freq, these_freqs);
     }
-    double epsilon = 1e-3;
-    assert(fabs(row_sum - 1.0) < epsilon);
+    //printf("\nroswum=%e", row_sum);
 
     /* Normalize the first alph_size positions. (MEME prints six
        digits of precision.) */
@@ -408,6 +446,67 @@ static void read_letter_freq(
     /* Compute values for ambiguous characters. */
     fill_in_ambiguous_chars(FALSE, these_freqs);
   }
+}
+
+/***********************************************************************
+ * Read a motif frequency matrix from MEME XML into a motif.
+ ***********************************************************************/
+static void read_letter_freq_from_xml(
+  xmlXPathContextPtr xpath_ctxt,  // XML document stream IN
+  double pseudocount,  // Pseudoount to be applied to motif freq. IN
+  char* motif_id,      // XML id attribute for motif IN
+  MOTIF_T* motif       // Motif structure OUT
+) {
+
+  int      motif_col;
+  int      alpha_col;
+  ARRAY_T* these_freqs;
+  ATYPE    value;
+  xmlXPathObjectPtr xpath_obj;
+  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+
+  motif->freqs = allocate_matrix(motif->length, get_alph_size(ALL_SIZE));
+
+  // Read the letter frequency matrix,
+  // one array per position in the motif
+  for (motif_col = 0; motif_col < motif->length; motif_col++) {
+
+    these_freqs = get_matrix_row(motif_col, motif->freqs);
+
+    // Build the XPATH expression to get one row of the freq matrix.
+    snprintf(
+      xpath_expression,
+      MAX_XPATH_EXPRESSION,
+      "/MEME/motifs/motif[@id='%s']/probabilities/alphabet_matrix/"
+      "alphabet_array[position()=%d]/value",
+      motif_id,
+      motif_col + 1
+    );
+    xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
+    // The number of columns in the freq matrix should should
+    // match the size of the alphabet.
+    assert(motif->alph_size == xpath_obj->nodesetval->nodeNr);
+
+    // Fill in the values of the row from the XPATH result.
+    for (alpha_col = 0; alpha_col < motif->alph_size; alpha_col++) {
+      xmlNodePtr currValueNode = xpath_obj->nodesetval->nodeTab[alpha_col];
+      value = xmlXPathCastNodeToNumber(currValueNode);
+      set_array_item(alpha_col, value, these_freqs);
+    }
+
+    // Normalize the first alph_size positions. (MEME prints six
+    // digits of precision).
+    normalize_subarray(0, motif->alph_size, 0.00001, these_freqs);
+
+    /* Compute values for ambiguous characters. */
+    fill_in_ambiguous_chars(FALSE, these_freqs);
+
+    xmlXPathFreeObject(xpath_obj);
+
+  }
+
+  // FIXME CEG Apply pseudocounts to motif freq matrix.
+
 }
 
 /***********************************************************************
@@ -421,10 +520,12 @@ static BOOLEAN_T read_motif(
   double   pseudocount, /* Pseudocount IN */
   MOTIF_T* a_motif      /* The motif (pre-allocated). OUT */
 ) {
-  char word[MAX_LINE];          // Buffer for reading. 
-  int  num_scanned;             // How many elements were read by fscanf? 
+  char word[MAX_LINE];          // Buffer for reading.
+  int  num_scanned;             // How many elements were read by fscanf?
   char *  motif_id_end;          // Use to mark end of MOTIF marker
-  char motif_id[MAX_MOTIF_ID_LENGTH + 5]; // ID number of the current motif. Allow enough
+  char motif_id[MAX_MOTIF_ID_LENGTH + 5]; 
+  char motif_id2[MAX_MOTIF_ID_LENGTH + 5]; 
+                                // ID number of the current motif. Allow enough
                                 // space for trailing </A> in input string
 
   /* Read until we reach the next motif. */
@@ -439,27 +540,64 @@ static BOOLEAN_T read_motif(
 
     /* If we found the next motif index, break. */
     if (strcmp(word, "MOTIF") == 0) {
-      if (fscanf(infile, "%s", motif_id) != 1) {
-        die("Error reading motif number.\n");
+      // allow a second word in the ID line to be read as "id2"
+      // for use by Tomtom and possibly future programs
+      char *line_ptr=NULL;
+      int i, j;
+
+      // Read the rest of the line
+      line_ptr = getline2(infile);
+      if (! line_ptr) {
+        die("Error reading motif ID.\n");
       }
-      break;
+      int n_read = strlen(line_ptr);
+
+      // copy the ID
+      for (i=0; i<n_read-1 && isspace(line_ptr[i]); i++); // skip whitespace
+      // read ID
+      for (j=0; 
+        i<n_read-1 && !isspace(line_ptr[i]) && j<MAX_MOTIF_ID_LENGTH;
+        i++, j++) {
+        motif_id[j] = line_ptr[i];
+      }
+      motif_id[j] = '\0';
+      if (j == 0) {
+        die("Error reading motif ID.\n");
+      }
+
+      // copy the secondary ID
+      for ( ; i<n_read-1 && isspace(line_ptr[i]); i++); // skip whitespace
+      for (j=0;
+        i<n_read-1 && !isspace(line_ptr[i]) && j<MAX_MOTIF_ID_LENGTH;
+        i++, j++) {
+        motif_id2[j] = line_ptr[i];
+      }
+      motif_id2[j] = '\0';
+
+      myfree(line_ptr);
+
+      break;			// done
     }
+
     /* Check for the other variant of the motif marker */
-    if (strcmp(word, "HREF=\"#summary_doc\">MOTIF") == 0) {
+    if (strcmp(word, "HREF=\"#summary_doc\">MOTIF") == 0
+      || strcmp(word, "href=\"#summary_doc\">MOTIF") == 0) {
       if (fscanf(infile, "%s", motif_id) != 1) {
         die("Error reading motif number.\n");
       }
       motif_id_end = strchr(motif_id, '<');
       if (motif_id_end == NULL) {
-        die("Error reading motif number.\n");
+        die("Error reading motif ID.\n");
       }
       *motif_id_end = 0;
+      motif_id2[0] = '\0';	// No secondary ID in this format
       break;
     }
   }
 
-  /* Record the ID number of this motif. */
+  /* Record the ID of this motif. */
   set_motif_id(motif_id, a_motif);
+  set_motif_id2(motif_id2, a_motif);
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, " %s", get_motif_id(a_motif));
   }
@@ -503,6 +641,94 @@ static void read_motifs(
 }
 
 /***********************************************************************
+ * Read the motifs from an XML document.
+ * The caller is responsible for allocating the array of motifs.
+ ***********************************************************************/
+static void read_motifs_from_xml(
+  xmlXPathContextPtr xpath_ctxt,    // MEME XPath context.
+  double    pseudocount,            // pseudocount to be applied to motif IN
+  int*      num_motifs,             // Number of motifs retrieved. OUT
+  MOTIF_T*  motifs,                 // The retrieved motifs.  OUT
+  STRING_LIST_T** motif_occurrences // Strings desc. motif occurrences  OUT
+) {
+
+  xmlXPathObjectPtr xpath_obj = NULL;
+  xmlChar* property = NULL;
+  xmlChar* path = "/MEME/motifs/motif"; // This path will select all motifs.
+
+  // Use XPATH to get the set of motifs.
+  xpath_obj = xpath_query(xpath_ctxt, path);
+
+  *num_motifs = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Reading motifs ");
+  }
+
+  xmlNodePtr currMotifNode = NULL;
+  int i_motif = 0;
+  for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
+
+    currMotifNode = xpath_obj->nodesetval->nodeTab[i_motif];
+    if (currMotifNode == NULL) {
+      die("Error: missing motif %d\n", i_motif);
+    }
+
+    // Get the motif name attribute
+    property = read_xml_node_property(currMotifNode, "name");
+    set_motif_id(property, &motifs[i_motif]);
+    xmlFree(property);
+
+    // Get the motif length attribute
+    property = read_xml_node_property(currMotifNode, "width");
+    motifs[i_motif].length = atoi(property);
+    xmlFree(property);
+
+    // Get the motif evalue attribute
+    property = read_xml_node_property(currMotifNode, "e_value");
+    motifs[i_motif].evalue = atof(property);
+    xmlFree(property);
+
+    // Get the motif sites attribute
+    property = read_xml_node_property(currMotifNode, "sites");
+    motifs[i_motif].num_sites = atof(property);
+    xmlFree(property);
+
+    // Store the alphabet size in the motif.
+    motifs[i_motif].alph_size = get_alph_size(ALPH_SIZE);
+    motifs[i_motif].ambigs = get_alph_size(AMBIG_SIZE);
+
+    // Get the motif id attribute
+    xmlChar* motif_xml_id = read_xml_node_property(currMotifNode, "id");
+    // Get the freq. matrix for the motif.
+    read_letter_freq_from_xml(
+      xpath_ctxt, 
+      pseudocount, 
+      motif_xml_id, 
+      &motifs[i_motif]
+    );
+
+    xmlFree(motif_xml_id);
+
+    // Compute and store the motif complexity.
+    motifs[i_motif].complexity = compute_motif_complexity(&motifs[i_motif]);
+
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(stderr, " %d", i_motif);
+    }
+
+  }
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, ".\n");
+  }
+
+  /* Cleanup */
+  xmlXPathFreeObject(xpath_obj);
+
+}
+
+/***********************************************************************
  * Create two copies of each motif.  The new IDs are preceded by "+"
  * and "-", and the "-" version is the reverse complement of the "+"
  * version.
@@ -539,7 +765,7 @@ void add_reverse_complements
   // Add minuses to the second n motifs.
   motif_id[0] = '-';
   for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
-    strcpy(&(motif_id[1]), get_motif_id(&(motifs[i_motif + *num_motifs]))); 
+    strcpy(&(motif_id[1]), get_motif_id(&(motifs[i_motif + *num_motifs])));
     set_motif_id(motif_id, &(motifs[i_motif + *num_motifs]));
 
     if (verbosity >= NORMAL_VERBOSE) {
@@ -581,9 +807,9 @@ static BOOLEAN_T read_motif_occurrences(
   STRING_LIST_T** motif_occurences  /* List of motif occurence strings. OUT */
 )
 {
-  char      line[MAX_LINE]; // Buffer for reading. 
-  
-  // Look for the beginning of the motif occurrence section. 
+  char      line[MAX_LINE]; // Buffer for reading.
+
+  // Look for the beginning of the motif occurrence section.
   while (TRUE) {
     if (fgets(line, MAX_LINE, motif_file) == NULL) {
       return(FALSE);
@@ -597,13 +823,16 @@ static BOOLEAN_T read_motif_occurrences(
     if (strcmp(line, START_OCCURRENCES_2) == 0) {
       break;
     }
+    if (strcmp(line, START_OCCURRENCES_3) == 0) {
+      break;
+    }
   }
 
   *motif_occurences = new_string_list();
 
-  // Read each line, corresponding to each sequence. 
+  // Read each line, corresponding to each sequence.
   while (fgets(line, MAX_LINE, motif_file)) {
-    // Check to see if we've reached the end of the section. 
+    // Check to see if we've reached the end of the section.
     // The tag used to mark the end of the
     // motif occurence section has changed slightly
     // over time. Check for both versions.
@@ -613,12 +842,231 @@ static BOOLEAN_T read_motif_occurrences(
     if (strcmp(line, END_OCCURRENCES_2) == 0) {
       break;
     }
-    add_string(line, *motif_occurences); 
-    
-  
+    add_string(line, *motif_occurences);
+
+
   }
 
   return(TRUE);
+}
+
+/***********************************************************************
+ * Look up the sequence name corresponding to a sequence id in 
+ * the XML file.
+ *
+ * Returns the squence name. Caller is responsible for freeing the name.
+ ***********************************************************************/
+static xmlChar* get_sequence_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
+
+  xmlXPathObjectPtr sequence_obj;
+  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+  xmlNodePtr node = NULL;
+
+  int char_written = snprintf(
+    xpath_expression, 
+    MAX_XPATH_EXPRESSION, 
+    "/MEME/training_set/sequence[@id='%s']", 
+    id
+  );
+
+  // Check that we didn't have to truncate the string.
+  if (char_written >= MAX_XPATH_EXPRESSION) {
+    die("Unable to get sequence name from sequence id. XPath expression exceeded maxiumum allowed size.");
+  }
+  sequence_obj = xpath_query(ctxt, xpath_expression);
+  if (sequence_obj == NULL) {
+    die("Unable to query XML file for name of sequence with id %s.", id);
+  }
+  node = sequence_obj->nodesetval->nodeTab[0];
+  if (node == NULL) {
+    die("Unable to find name for sequence with id %s.", id);
+  }
+  xmlChar* sequence_name = xmlGetProp(node, "name");
+  xmlXPathFreeObject(sequence_obj);
+
+  if (sequence_name == NULL) {
+    die("Unable to find name for sequence with id %s.", id);
+  }
+
+  return sequence_name;
+}
+
+/***********************************************************************
+ * Look up the motif name corresponding to a motif id in 
+ * the XML file.
+ *
+ * Returns the squence name. Caller is responsible for freeing the name.
+ ***********************************************************************/
+static xmlChar* get_motif_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
+
+  xmlXPathObjectPtr motif_obj;
+  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+  xmlNodePtr node = NULL;
+
+  int char_written = snprintf(
+    xpath_expression, 
+    MAX_XPATH_EXPRESSION, 
+    "/MEME/motifs/motif[@id='%s']", 
+    id
+  );
+
+  // Check that we didn't have to truncate the string.
+  if (char_written >= MAX_XPATH_EXPRESSION) {
+    die("Unable to get motif name from motif id. XPath expression exceeded maxiumum allowed size.");
+  }
+  motif_obj = xpath_query(ctxt, xpath_expression);
+  if (motif_obj == NULL) {
+    die("Unable to query XML file for name of motif with id %s.", id);
+  }
+  node = motif_obj->nodesetval->nodeTab[0];
+  if (node == NULL) {
+    die("Unable to find name for motif with id %s.", id);
+  }
+  xmlChar* motif_name = xmlGetProp(node, "name");
+  xmlXPathFreeObject(motif_obj);
+
+  if (motif_name == NULL) {
+    die("Unable to find name for motif with id %s.", id);
+  }
+
+  return motif_name;
+}
+/***********************************************************************
+ * Look up the sequence length corresponding to a sequence id 
+ * in the XML file.
+ *
+ * Returns the squence length as a string. Caller is responsible 
+ * for freeing the string.
+ ***********************************************************************/
+static xmlChar* get_sequence_length_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
+
+  xmlXPathObjectPtr sequence_obj;
+  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+  xmlNodePtr node = NULL;
+
+  int char_written = snprintf(
+    xpath_expression, 
+    MAX_XPATH_EXPRESSION,
+    "/MEME/training_set/sequence[@id='%s']", 
+    id
+  );
+
+  // Check that we didn't have to truncate the string.
+  if (char_written >= MAX_XPATH_EXPRESSION) {
+    die("Unable to get sequence name from sequence id. XPath expression exceeded maxiumum allowed size.");
+  }
+  sequence_obj = xpath_query(ctxt, xpath_expression);
+  if (sequence_obj == NULL) {
+    die("Unable to query XML file for length of sequence with id %s.", id);
+  }
+  node = sequence_obj->nodesetval->nodeTab[0];
+  if (node == NULL) {
+    die("Unable to find length for sequence with id %s.", id);
+  }
+  xmlChar* sequence_length = xmlGetProp(node, "length");
+  xmlXPathFreeObject(sequence_obj);
+
+  if (sequence_length == NULL) {
+    die("Unable to find length for sequence with id %s.", id);
+  }
+
+  return sequence_length;
+}
+
+/***********************************************************************
+ * Read the motif occurrences info from MEME XML.
+ *
+ * Each line contains the following items
+ *  - sequence id,
+ *  - sequence p-value,
+ *  - number n of motif occurrences, and
+ *  - length of sequence.
+ *
+ * This is followed by n triples containing
+ *  - motif id,
+ *  - occurrence position, and
+ *  - occurrence p-value.
+ *
+ * Return value: Does the given file contain a motif occurrence section?
+ ***********************************************************************/
+static BOOLEAN_T read_motif_occurrences_from_xml(
+  xmlXPathContextPtr xpath_ctxt,    // MEME XPath context.
+  STRING_LIST_T** motif_occurrences  // List of motif occurrence strings. OUT
+) {
+
+  *motif_occurrences = new_string_list();
+
+  // Get all the scanned sites.
+  xmlXPathObjectPtr scanned_sites_obj = NULL;
+  scanned_sites_obj = xpath_query(xpath_ctxt, "/MEME/scanned_sites_summary/scanned_sites");
+
+  // Get scanned sites for each sequence.
+  int num_sequences =
+    (scanned_sites_obj->nodesetval ? scanned_sites_obj->nodesetval->nodeNr : 0);
+  xmlNodePtr currOccurenceNode = NULL;
+  int i = 0;
+  for (i = 0; i < num_sequences; i++) {
+
+    currOccurenceNode = scanned_sites_obj->nodesetval->nodeTab[i];
+    xmlChar* sequence_id = xmlGetProp(currOccurenceNode, "sequence_id");
+    xmlChar* pvalue = xmlGetProp(currOccurenceNode, "pvalue");
+    xmlChar* num_sites = xmlGetProp(currOccurenceNode, "num_sites");
+    xmlChar* sequence_name = get_sequence_name_from_id(xpath_ctxt, sequence_id);
+    xmlChar* sequence_length = get_sequence_length_from_id(xpath_ctxt, sequence_id);
+    char occurrence_string[255];
+    strcpy(occurrence_string, sequence_name);
+    strcat(occurrence_string, " ");
+    strcat(occurrence_string, pvalue);
+    strcat(occurrence_string, " ");
+    strcat(occurrence_string, num_sites);
+    strcat(occurrence_string, " ");
+    strcat(occurrence_string, sequence_length);
+    strcat(occurrence_string, " ");
+    xmlFree(sequence_id);
+    xmlFree(pvalue);
+    xmlFree(num_sites);
+    xmlFree(sequence_name);
+    xmlFree(sequence_length);
+
+    xmlNodePtr currChild = currOccurenceNode->children;
+    while (currChild != NULL) {
+
+      if (currChild->type == XML_ELEMENT_NODE) {
+        xmlChar* motif_id = xmlGetProp(currChild, "motif_id");
+        xmlChar* motif_name = get_motif_name_from_id(xpath_ctxt, motif_id);
+        xmlChar* strand = xmlGetProp(currChild, "strand");
+        xmlChar* position = xmlGetProp(currChild, "position");
+        xmlChar* site_pvalue = xmlGetProp(currChild, "pvalue");
+        if (strncmp("plus", strand, 4) == 0) {
+          strcat(occurrence_string, "+");
+        }
+        else if (strncmp("minus", strand, 5) == 0) {
+          strcat(occurrence_string, "-");
+        }
+        strcat(occurrence_string, motif_name);
+        strcat(occurrence_string, " ");
+        strcat(occurrence_string, position);
+        strcat(occurrence_string, " ");
+        strcat(occurrence_string, site_pvalue);
+        strcat(occurrence_string, " ");
+        xmlFree(motif_id);
+        xmlFree(motif_name);
+        xmlFree(strand);
+        xmlFree(position);
+        xmlFree(site_pvalue);
+      }
+      currChild = currChild->next;
+
+    }
+
+    add_string(occurrence_string, *motif_occurrences);
+
+  }
+
+  xmlXPathFreeObject(scanned_sites_obj);
+
+  return(TRUE);
+
 }
 
 /*************************************************************************
@@ -666,18 +1114,17 @@ void read_meme_file(
    char*      bg_filename,            // Name of background freq. file IN
    double     pseudocount,            // Value of pseudocount IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
-   MOTIF_T*   motifs,                 // The retrieved motifs 
+   MOTIF_T*   motifs,                 // The retrieved motifs
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
    BOOLEAN_T* has_reverse_strand,     // Does this file have both strands? OUT
    ARRAY_T**  background              // Background emission distribution  OUT
 )
 {
-  FILE*      motif_file;         // MEME file containing the motifs. 
+  FILE*      motif_file;         // MEME file containing the motifs.
   char*      version;            // MEME version number.
 
-  // Open the given MEME file. 
-  if (open_file(meme_filename, "r", TRUE, "motif", "motifs",
-    &motif_file) == 0)
+  // Open the given MEME file.
+  if (open_file(meme_filename, "r", TRUE, "motif", "motifs", &motif_file) == 0)
     exit(1);
 
   // Check to be sure we can read this version.
@@ -741,20 +1188,95 @@ void read_meme_file(
 }
 
 /***********************************************************************
+ * Read a MEME file in XML format using the libxml2 XML parsing tools.
+ ***********************************************************************/
+BOOLEAN_T read_meme_xml_file(
+   char*      meme_filename,        // Name of MEME file  IN
+   char*      bg_filename,            // Name of background freq. file IN
+   double     pseudocount,          // Pseudocount to be applied motif freqs. IN
+   int*       num_motifs,           // Number of motifs retrieved  OUT
+   MOTIF_T*   motifs,               // The retrieved motifs
+   STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
+   BOOLEAN_T* has_reverse_strand,     // Does this file have both strands? OUT
+   ARRAY_T**  background              // Background emission distribution  OUT
+)
+{
+  xmlParserCtxtPtr ctxt = NULL;         // The parser context
+  xmlDocPtr meme_doc = NULL;            // The resulting document tree
+  xmlXPathContextPtr xpath_ctxt = NULL; // XPath context.
+
+  ctxt = xmlNewParserCtxt();
+  if (ctxt == NULL) {
+    die("Failed to create XML parser.\n");
+  }
+
+  // Parse and validate the file.
+  meme_doc = xmlCtxtReadFile(
+    ctxt, 
+    meme_filename, 
+    NULL,  // Encoding
+    XML_PARSE_DTDVALID | XML_PARSE_NOERROR | XML_PARSE_NOWARNING
+  );
+
+  // Did it parse?
+  if (meme_doc == NULL) {
+   fprintf(stderr, "Failed to parse %s as MEME XML document.\n", meme_filename);
+   xmlFreeParserCtxt(ctxt);
+   return FALSE;
+  } else {
+    // Did it validate?
+    if (ctxt->valid == 0) {
+	    die("%s is not a valid MEME XML document.\n", meme_filename);
+    }
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "File %s is a valid MEME XML file.\n", meme_filename);
+  }
+
+  // Set up XPath context from parsed XML
+  xpath_ctxt = xmlXPathNewContext(meme_doc);
+
+  read_alphabet_from_xml(xpath_ctxt);
+
+  *has_reverse_strand = read_strand_from_xml(xpath_ctxt);
+
+  *background = read_bg_freqs_from_xml(xpath_ctxt);
+
+  // Read the motifs
+  read_motifs_from_xml(
+    xpath_ctxt, 
+    pseudocount, 
+    num_motifs, 
+    motifs, 
+    motif_occurrences
+  );
+
+  // Read the motif occurences
+  read_motif_occurrences_from_xml(xpath_ctxt, motif_occurrences);
+
+  /* free up the resulting document */
+  xmlXPathFreeContext(xpath_ctxt);
+  xmlFreeDoc(meme_doc);
+  xmlFreeParserCtxt(ctxt);
+
+  return TRUE;
+
+}
+
+/***********************************************************************
  * Print out a given motif.
  ***********************************************************************/
-static void write_motif
-  (MOTIF_T* a_motif,     /* A data structure containing the motif. */
-   FILE*    outfile)     /* An ASCII version of the motif in MEME 
-                output format. */
-{
+static void write_motif(
+  MOTIF_T* a_motif,     /* A data structure containing the motif. */
+  FILE*    outfile      /* An ASCII version of the motif in MEME  */
+) {                     /* output format.                         */
   int i;
   int j;
 
   fprintf(outfile, "MOTIF %s\n\n", a_motif->id);
   fprintf(outfile, "BL   MOTIF %s width=%d seqs=%6.3f\n", a_motif->id,
     a_motif->length, a_motif->num_sites);
-  fprintf(outfile, "letter-probability matrix: alength= %d ", 
+  fprintf(outfile, "letter-probability matrix: alength= %d ",
     a_motif->alph_size);
   fprintf(outfile, "w= %d ", a_motif->length);
   fprintf(outfile, "nsites= %6.3f ", a_motif->num_sites);
@@ -779,27 +1301,27 @@ VERBOSE_T verbosity = INVALID_VERBOSE;
  *************************************************************************/
 int main(int argc, char *argv[])
 {
-  // Data structures. 
-  int       num_motifs;         // The number of motifs in the model. 
-  MOTIF_T   motifs[2 * MAX_MOTIFS]; // The motifs. 
-  ARRAY_T*  background;         // Background probs for alphabet. 
-  ORDER_T*  order_spacing;      // Linear HMM order and spacing. 
+  // Data structures.
+  int       num_motifs;         // The number of motifs in the model.
+  MOTIF_T   motifs[2 * MAX_MOTIFS]; // The motifs.
+  ARRAY_T*  background;         // Background probs for alphabet.
+  ORDER_T*  order_spacing;      // Linear HMM order and spacing.
 
-  // Command line parameters. 
-  char *    meme_filename;      // Input file containg motifs. 
-  BOOLEAN_T ids_only;           // Print only the motif ids? 
-  BOOLEAN_T reorder;            // Reorder the motifs? 
+  // Command line parameters.
+  char *    meme_filename;      // Input file containg motifs.
+  BOOLEAN_T ids_only;           // Print only the motif ids?
+  BOOLEAN_T reorder;            // Reorder the motifs?
   BOOLEAN_T has_reverse_strand; // MEME file contains both strands
-  STRING_LIST_T* motif_occurrences; // Strings describing motif occurences. 
-  STRING_LIST_T* requested_motifs; // Indices of requested motifs. 
-  int       request_n;          // The user asked for the first n motifs. 
-  double    e_threshold;        // E-value threshold for motif inclusion. 
+  STRING_LIST_T* motif_occurrences; // Strings describing motif occurences.
+  STRING_LIST_T* requested_motifs; // Indices of requested motifs.
+  int       request_n;          // The user asked for the first n motifs.
+  double    e_threshold;        // E-value threshold for motif inclusion.
   double    complexity_threshold; // For eliminating low complexity motifs.
-  double    p_threshold;        // p-value threshold for motif occurences. 
+  double    p_threshold;        // p-value threshold for motif occurences.
   BOOLEAN_T keep_unused;        // Keep unused transitions?
   char*     order_string;       // Motif order and spacing. *
 
-  // Local variables. 
+  // Local variables.
   int       i_motif;
   int       alph_size;
   int       i_alph;
@@ -827,7 +1349,7 @@ int main(int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: meme-io [options] <motifs>\n");
+  strcpy(usage, "USAGE: meme-io [options] <motifs>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --indices\n");
@@ -845,7 +1367,7 @@ int main(int argc, char *argv[])
   // Initialize.
   order_spacing = NULL;
 
-  // Make sure various options are set to NULL or defaults. 
+  // Make sure various options are set to NULL or defaults.
   meme_filename = NULL;
   ids_only = FALSE;
   reorder = FALSE;
@@ -861,7 +1383,7 @@ int main(int argc, char *argv[])
   simple_setopt(argc, argv, option_count, options);
 
   // Parse the command line.
-  while (1) { 
+  while (1) {
 
     int c = 0;
     char* option_name = NULL;
@@ -907,7 +1429,7 @@ int main(int argc, char *argv[])
   }
   meme_filename = argv[option_index];
 
-  // Set up motif requests. 
+  // Set up motif requests.
   if (request_n != 0) {
     if (get_num_strings(requested_motifs) != 0) {
       die("Can't combine the -motif and -nmotifs options.\n");
@@ -920,7 +1442,7 @@ int main(int argc, char *argv[])
     }
   }
 
-  // Make sure motifs weren't selected redundantly. 
+  // Make sure motifs weren't selected redundantly.
   if ((get_num_strings(requested_motifs) != 0) && (e_threshold != 0.0)) {
     die("Can't use -motif or -nmotifs with -ethresh.");
   }
@@ -931,14 +1453,14 @@ int main(int argc, char *argv[])
     die("Can't use -ethresh and -order.");
   }
 
-  // Parse the order string. 
+  // Parse the order string.
   order_spacing = create_order(order_string);
 
   /**********************************************
    * READING THE MOTIFS
    **********************************************/
 
-  // Read all the motifs from the MEME file. 
+  // Read all the motifs from the MEME file.
   read_meme_file(
      meme_filename,
      "motif-file", // Name of background freq. file
@@ -972,27 +1494,27 @@ int main(int argc, char *argv[])
 
       alph_size = get_alph_size(ALPH_SIZE);
       for (i = 0; i < alph_size; i++) {
-  printf("%c %5.3f ", get_alph_char(i), get_array_item(i, background));
+        printf("%c %5.3f ", get_alph_char(i), get_array_item(i, background));
       }
       printf("\n\n");
     }
 
-    // Print the requested motifs. 
+    // Print the requested motifs.
     for (i_motif = 0; i_motif < num_motifs; i_motif++) {
       write_motif(&(motifs[i_motif]), stdout);
     }
 
-    // Print the letter frequencies. 
+    // Print the letter frequencies.
     printf("Letter frequencies:\n");
     alph_size = get_alph_size(ALPH_SIZE);
     for (i_alph = 0; i_alph < alph_size; i_alph++) {
-      printf("%c %5.3f ", get_alph_char(i_alph), 
+      printf("%c %5.3f ", get_alph_char(i_alph),
       get_array_item(i_alph, background));
     }
     printf("\n");
   }
 
-  // Clean up and exit. 
+  // Clean up and exit.
   free_string_list(requested_motifs);
   free_order(order_spacing);
   for (i_motif = 0; i_motif < num_motifs; i_motif++) {

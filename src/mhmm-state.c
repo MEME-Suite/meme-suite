@@ -44,7 +44,7 @@ void allocate_mhmm
 
   /* Allocate the alphabet. */
   (*an_mhmm)->alphabet
-    = (char *)mm_malloc(sizeof(char) * (get_alph_size(ALPH_SIZE) + 1));
+    = (char *)mm_calloc(sizeof(char), get_alph_size(ALPH_SIZE) + 1);
   (*an_mhmm)->alph_size = get_alph_size(ALPH_SIZE);
 
   // Allocate the background distribution.

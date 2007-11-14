@@ -249,7 +249,7 @@ static void teardown (void) {
 }
 
 Suite *make_motiph_scoring_suite (void) {
-  Suite *s = suite_create("motiph-scoring\n");
+  Suite *s = suite_create("\nUnit tests for motiph-scoring\n");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
   tcase_add_test(standard, test_matrix_exponential);

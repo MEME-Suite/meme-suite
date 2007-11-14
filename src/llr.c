@@ -66,7 +66,6 @@
 #include <general.h>
 #include <io.h>
 #include <stdio.h>
-#include <clock.h>
 #include <logs.h>
 #include <message.h>
 

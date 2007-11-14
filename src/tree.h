@@ -36,6 +36,12 @@ char * get_label
   (TREE_T * const a_tree);
 
 /*************************************************************************
+ * Is there a label at the root of the given tree?
+ *************************************************************************/
+BOOLEAN_T has_label
+  (TREE_T * const a_tree);
+
+/*************************************************************************
  * What is the key at the root of the given tree?
  *************************************************************************/
 char * get_key
@@ -61,7 +67,7 @@ int get_num_children
  * Get the total number of leaf descendants under a given root node.
  *************************************************************************/
 int get_num_descendants
-  (TREE_T * const a_tree);
+  (TREE_T * const a_tree, BOOLEAN_T force);
 
 /*************************************************************************
  * Get the total number of edges under in a tree
@@ -102,6 +108,7 @@ TREE_T * get_nth_child
  *************************************************************************/
 void remove_nth_child
   (const VERBOSE_T verbosity,
+   const BOOLEAN free_child,    // free child node?
    const BOOLEAN_T free_children, /* Boolean: Free children as well? */
    const int       n,
    TREE_T *        a_tree);
@@ -147,6 +154,15 @@ int leaf_count
   (TREE_T * the_tree);
 
 /***************************************************************************
+ * Count the number of labeled nodes in a tree.
+ * TLB: This is needed when we are putting the target genome at the
+ * root of the tree.  In that case, the number of labels gives us
+ * the number of sequences in the alignment, and the leaf_count is one short.
+ ***************************************************************************/
+int label_count
+  (TREE_T * the_tree);
+
+/***************************************************************************
  * Accumulate into an array of strings the list of all leaf labels
  * that appear at or below a given tree.
  ***************************************************************************/
@@ -160,6 +176,36 @@ TREE_T* trim_tree
 (BOOLEAN_T      allocate,
  TREE_T*        the_tree,
  STRING_LIST_T* the_leaves);
+
+/*************************************************************************
+ * TLB;
+ * Convert a tree into a star tree with the given label
+ * as the center.  Each leaf (except the given label)
+ * becomes a leaf in the new tree, with distance equal
+ * to total branch length of the old tree divided by N-1.
+ *
+ * This function modifies the tree in place and returns
+ * the new root.  The old tree is lost.
+ *************************************************************************/
+TREE_T* convert_to_uniform_star_tree(
+  TREE_T*       the_tree,
+  char*         the_label
+);
+
+/*************************************************************************
+ * TLB;
+ * Re-root a tree at the leaf node with the given label.
+ * The old root becomes an internal node.  The new root
+ * keeps its label (and associated sequence).
+ *
+ * This function modifies the tree in place and returns
+ * the new root.
+ *************************************************************************/
+TREE_T* reroot_tree(
+  TREE_T*       the_tree,
+  char*         the_label,
+  TREE_T*       the_parent              // Call with NULL
+);
 
 /*************************************************************************
  * Free dynamic memory used by a tree.

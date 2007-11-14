@@ -75,6 +75,7 @@
 #include "mast.h"
 #include "diagram.h"
 #include "projrel.h"
+#include "utils.h"
 
 /* printing */
 BOOLEAN debug = FALSE;		/* turn on debugging features */

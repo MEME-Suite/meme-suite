@@ -341,7 +341,7 @@ extern SEQ_T *gendb(
 #ifdef MAIN
 #include "simple-getopt.h"
 
-extern int main(int argc, char **argv) {
+int main(int argc, char **argv) {
   int nseqs=SEQS, min=LOWEST, max=HIGHEST, seed=0;
   BOOLEAN_T type = 0;			/* 0=protein, 1=dna, 2=codons */
 					// 3=dna w/0 ambigs 4=protein w/0 ambigs
@@ -349,28 +349,8 @@ extern int main(int argc, char **argv) {
   char *bfile = NULL;      		/* no Markov model file */
   int use_order = -1;			// Use order defined in bfile.
 
-  // Define the usage message.
-  char      usage[1000] = "";
-  strcat(usage, "USAGE: gendb [options]\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options:\n");
-  strcat(usage, "     -seed <int>\n");
-  strcat(usage, "     -numseqs <int> number of sequences\n");
-  strcat(usage, "     -minseq <int> (default=50)\n");
-  strcat(usage, "     -maxseq <int> (default=2000)\n");
-  strcat(usage, "     -bg <file>\n");
-  strcat(usage, "     -order <int> use Markov model of given order\n");
-  strcat(usage, "     -type 0|1|2|3|4\n");
-  strcat(usage, "            0=protein (default)\n");
-  strcat(usage, "            1=dna\n");
-  strcat(usage, "            2=codons\n");
-  strcat(usage, "            3=dna w/o ambiguous characters\n");
-  strcat(usage, "            4=protein w/o ambiguous characters\n");
-  strcat(usage, "     -dummy\n");
-  strcat(usage, "     -help\n");
-
   // Define command line options.
-  cmdoption constant options[] = {
+  cmdoption const options[] = {
     {"seed", REQUIRED_VALUE},
     {"numseqs", REQUIRED_VALUE},
     {"minseq", REQUIRED_VALUE},
@@ -382,9 +362,30 @@ extern int main(int argc, char **argv) {
     {"help", NO_VALUE},
   };
 	int option_count = 9;
+	int option_index = 0;
+
 	simple_setopt(argc, argv, option_count, options);
 
-	int option_index = 0;
+  // Define the usage message.
+  char      usage[1000] = "";
+  strcpy(usage, "USAGE: gendb [options]\n");
+  strcat(usage, "\n");
+  strcat(usage, "   Options:\n");
+  strcat(usage, "     --seed <int>\n");
+  strcat(usage, "     --numseqs <int> number of sequences\n");
+  strcat(usage, "     --minseq <int> (default=50)\n");
+  strcat(usage, "     --maxseq <int> (default=2000)\n");
+  strcat(usage, "     --bg <file>\n");
+  strcat(usage, "     --order <int> use Markov model of given order\n");
+  strcat(usage, "     --type 0|1|2|3|4\n");
+  strcat(usage, "            0=protein (default)\n");
+  strcat(usage, "            1=dna\n");
+  strcat(usage, "            2=codons\n");
+  strcat(usage, "            3=dna w/o ambiguous characters\n");
+  strcat(usage, "            4=protein w/o ambiguous characters\n");
+  strcat(usage, "     --dummy\n");
+  strcat(usage, "     --help\n");
+
 
   // Parse the command line.
   while (1) { 

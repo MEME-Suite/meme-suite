@@ -30,6 +30,19 @@ void set_motif_id
   strcpy(motif->id, id);
 }
 
+char* get_motif_id2
+  (MOTIF_T* motif)
+{
+  return motif->id2;
+}
+
+void set_motif_id2
+  (char* id2,
+   MOTIF_T* motif)
+{
+  strcpy(motif->id2, id2);
+}
+
 /***********************************************************************
  * Get the E-value of a motif.
  ***********************************************************************/
@@ -67,6 +80,7 @@ void copy_motif
    MOTIF_T* dest)
 {
   strcpy(dest->id, source->id);
+  strcpy(dest->id2, source->id2);
   dest->length = source->length;
   dest->alph_size = source->alph_size;
   dest->ambigs = source->ambigs;

@@ -12,10 +12,12 @@
 
 SRC = metameme-unit-tests.c check-clustalw-io.c check-evomodels.c \
       check-motiph-scoring.c check-substmatrix.c check-tomtom.c \
-      check-meme-io.c check-tree.c
+      check-meme-io.c check-read-mhmm.c check-tree.c
 
 unittests:  $(SRC)
-	$(CC) -I.. -o unittests $(CFLAGS) $(SRC) ../libmetameme.a -lcheck -lm  
+	$(CC) -I.. -o unittests $(CFLAGS) $(SRC) -lxml2 \
+  ../.libs/liblogo.al ../.libs/libcommon.al ../.libs/libmetameme.al \
+  -lcheck -lm  
 
 .PHONY : check clean
 

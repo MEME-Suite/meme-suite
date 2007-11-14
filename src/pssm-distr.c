@@ -1,6 +1,6 @@
 /*
  * $Id$
- * 
+ *
  * $Log$
  * Revision 1.2  2005/10/25 21:23:44  nadya
  * add Id and Log lines for keeping track of changes
@@ -16,8 +16,8 @@ static double *calc_pssm_pdf(
   int w,		/* width of PSSM */
   int alen,		/* length of alphabet */
   int range,		/* largest value in PSSM */
-  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for 
-			   j_th letter in i_th column of motif; 
+  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for
+			   j_th letter in i_th column of motif;
 			   entries in PSSM are in range [0..range] */
   double *prob		/* 0-order Markov background model */
 );
@@ -26,7 +26,7 @@ static double *calc_pssm_pdf(
 /*
         calc_pssm_cdf
 
-	Calculate the 1 minus the theoretical cumulative distribution 
+	Calculate the 1 minus the theoretical cumulative distribution
 	function for an (integer-valued) PSSM given a 0-order Markov
 	background model.  PSSM entries must be in range [0..range].
 
@@ -39,8 +39,8 @@ extern double *calc_pssm_cdf(
   int w,		/* width of PSSM */
   int alen,		/* length of alphabet */
   int range,		/* largest value in PSSM */
-  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for 
-			   j_th letter in i_th column of motif; 
+  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for
+			   j_th letter in i_th column of motif;
 			   entries in PSSM are in range [0..range] */
   double *prob		/* 0-order Markov background model */
 )
@@ -54,7 +54,7 @@ extern double *calc_pssm_cdf(
 
   /*for (i=0; i<size; i++) fprintf(stdout, "pdf %d %17.5e\n", i, pdf[i]);*/
 
-  /* compute 1-cdf from the pdf from the right to preserve right accuracy */ 
+  /* compute 1-cdf from the pdf from the right to preserve right accuracy */
   for (i=size-2; i>=0; i--) {
     pdf[i] += pdf[i+1];
     pdf[i] = MIN(1.0, pdf[i]);
@@ -74,7 +74,7 @@ extern double *calc_pssm_cdf(
 /*
         calc_pdf
 
-	Calculate the theoretical distribution function for an 
+	Calculate the theoretical distribution function for an
 	(integer-valued) PSSM.
 	Returns an array of pdf values:
           pvalue[x] = Pr(score == x)
@@ -85,8 +85,8 @@ static double *calc_pssm_pdf(
   int w,		/* width of PSSM */
   int alen,		/* length of alphabet */
   int range,		/* largest value in PSSM */
-  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for 
-			   j_th letter in i_th column of motif; 
+  double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for
+			   j_th letter in i_th column of motif;
 			   entries in PSSM are in range [0..range] */
   double *prob		/* 0-order Markov background model */
 )
@@ -106,16 +106,16 @@ static double *calc_pssm_pdf(
   /* recursively compute the pdf */
   for (i=0; i < w; i++) {		/* loop over columns in motif */
     int max_score = i * range;		/* maximum possible cumulative score */
-    swap(pdf_new, pdf_old, double *);	/* new column: swap old and new pdfs */
+    SWAP(double *, pdf_new, pdf_old); /* new column: swap old and new pdfs */
     /* zero out the new pdf; new maximum score is old max + range */
-    for (k=0; k<=max_score+range; k++) pdf_new[k] = 0;	
+    for (k=0; k<=max_score+range; k++) pdf_new[k] = 0;
     for (j=0; j < alen; j++) {		/* loop over letters */
       int score = (int) pssm[i][j];	/* get integer PSSM entry */
       for (k=0; k<=max_score; k++) {
 	if (pdf_old[k] != 0) pdf_new[k + score] += pdf_old[k] * prob[j];
 	if (k+score >= size) {
-	  fprintf(stderr, 
-	    "calc_pssm_pdf error: i=%d j=%d k=%d max_score=%d score=%d size=%d\n", 
+	  fprintf(stderr,
+	    "calc_pssm_pdf error: i=%d j=%d k=%d max_score=%d score=%d size=%d\n",
 	    i, j, k, max_score, score, size);
 	  return NULL;
 	}

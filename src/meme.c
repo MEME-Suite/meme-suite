@@ -1,6 +1,6 @@
 /*
  * $Id$
- * 
+ *
  * $Log$
  * Revision 1.3  2006/03/08 20:50:11  nadya
  * merge chamges from v3_5_2 branch
@@ -64,7 +64,7 @@
 /* 6-28-99 tlb; remove sigma from model */
 /* 8-7-97 tlb; removed Mcm stuff from erase */
 
-/*	
+/*
 	meme <datafile> [options]
 
 	Reads in a sequence file (Pearson/FASTA format).
@@ -73,9 +73,12 @@
 	<datafile>	set of samples: [>id sequence]+
 */
 
-	
-#define DEFINE_GLOBALS 
+
+#define DEFINE_GLOBALS
+#include "dir.h"
 #include "meme.h"
+#include "utils.h"
+#include "display_globals.h"
 
 /* FIXME ??? */
 #ifndef PARALLEL
@@ -108,7 +111,7 @@ BOOLEAN no_print = FALSE;	/* turn off printing if parallel and not main */
 
 /**********************************************************************/
 /*
-	main 
+	main
 */
 /**********************************************************************/
 
@@ -125,9 +128,15 @@ extern int main(
   MODEL *best_model;		/* the best model found (so far) */
   MODEL *scratch_model;		/* a scratch model */
   CANDIDATE *candidates = NULL;	/* list of candidate models */
+  MOTIF_SUMMARY *motif_summaries = NULL; /* properties of final motifs */
   int n_starts = 0;		/* number of starting points */
-  int nmotifs;			/* number of motifs to find */
+  int nmotifs;			/* number of to find */
   double stop_time=0, m1time=0;	/* time when stopped, for motif 1 (secs) */
+  char * text_filename = "meme.text";
+  char * xml_filename = "meme.xml";
+  char * stylesheet_filename = "meme.xsl";
+  char * html_filename = "meme.html";
+  FILE *text_output = NULL; /* File for text output */
 
 #ifdef PARALLEL
   int start_start, incr;
@@ -136,42 +145,48 @@ extern int main(
   /* turn off printing if parallel and not the main processor */
   no_print = (mpMyID() != 0);
   incr = mpNodes();
-  /*fprintf(stderr, "Running on %d nodes...\n", incr);*/
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "Running on %d nodes...\n", incr);
+#endif 
 #endif /* PARALLEL */
 
 #ifdef debug_ieee
   ieee_handler_setup("common");
-#endif 
+#endif
 
   (void) myclock();		/* record CPU time */
+
+  /* initialize everything from the command line */
+  char *output_dirname = NULL;
+  init_meme(
+    argc, argv, &model, &best_model, &scratch_model, &neg_model,
+    &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
+  );
+  nmotifs = dataset->nmotifs;		/* number of motifs to find */
+  Resize(candidates, model->max_w+2, CANDIDATE);        /* motif candidates; max_w+2 in case -pal given */
+  Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
+
+#ifdef UNIX
+  if (!no_print && VERBOSE) system("echo ''; echo CPU: `hostname`; echo '' ");
+#else
+  if (!no_print && VERBOSE) fprintf(text_output, "\nCPU: unknown\n\n");
+#endif /* UNIX */
 
   /* print the command line */
   if (VERBOSE) {
     argv[0] = "meme";
-    for (i=0; i<argc; i++) printf("%s ", argv[i]);
-    printf("\n\n");
-    fflush(stdout);
+    for (i=0; i<argc; i++) fprintf(text_output, "%s ", argv[i]);
+    fprintf(text_output, "\n\n");
+    fflush(text_output);
   }
-#ifdef UNIX
-  if (!no_print && VERBOSE) system("echo ''; echo CPU: `hostname`; echo '' ");
-#else
-  if (!no_print && VERBOSE) printf("\nCPU: unknown\n\n");
-#endif /* UNIX */
-
-  /* initialize everything from the command line */
-  init_meme(argc, argv, &model, &best_model, &scratch_model, &neg_model, 
-    &dataset, &neg_dataset);
-  nmotifs = dataset->nmotifs;		/* number of motifs to find */
-  Resize(candidates, model->max_w+2, CANDIDATE);        /* motif candidates; max_w+2 in case -pal given */
-
   /* describe the dataset */
-  print_dataset_summary (dataset);
+  print_dataset_summary (dataset, text_output);
 
   /* describe the command */
-  print_command_summary(model, dataset);
- 
+  print_command_summary(model, dataset, text_output);
+
   /* print explanation of how to interpret the results */
-  //if (DOC) print_meme_doc(dataset->meme_directory);
+  //if (DOC) print_meme_doc(text_output);
 
   if (!NO_STATUS) {
     fprintf(stderr, "\nseqs=%6d, min=%4ld, max=%5ld, total=%9d\n",
@@ -229,7 +244,7 @@ extern int main(
 
       /* initialize the model from the starting point */
       if (! init_model(s_point, model, dataset, imotif)) continue;
-      
+
       /* Count iters per loop. */
       model->iter = 0;
 
@@ -242,15 +257,15 @@ extern int main(
       /* store model as a candidate for best model;
 	 save model if best so far */
       if (save_candidate(model, dataset, s_point, candidates, best_sig)) {
-	best_w = model->w;			/* new best width */
-	swap(model, best_model, MODEL *);	/* save model as best_model */
-	best_sig = candidates[best_w].sig;	/* new best significance */
+        best_w = model->w;			/* new best width */
+        SWAP(MODEL*, model, best_model);	/* save model as best_model */
+        best_sig = candidates[best_w].sig;	/* new best significance */
       }
 
-    } /* starting point loop */ 
+    } /* starting point loop */
 
     /* found the best model */
-    swap(model, best_model, MODEL *);
+    SWAP(MODEL*, model, best_model);
 
 #ifdef PARALLEL
     /* Copy the consensus sequence into the model. */
@@ -258,24 +273,34 @@ extern int main(
 
     /* Do the reduction. */
     reduce_across_models(model, dataset->alength);
-    /*fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);*/
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: past reduction\n", mpMyID()); fflush(stderr);
+#endif 
 #endif /* PARALLEL */
 
     /* quit if model has too few sites */
     if (model->nsites_dis < MINSITES) break;
-    /*fprintf(stderr, "%d: past few sites\n", mpMyID()); fflush(stderr);*/
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: past few sites\n", mpMyID()); fflush(stderr);
+#endif 
 
     /* quit if model fails E-value test */
     if (model->logev > log(dataset->evt)) break;
-    /*fprintf(stderr, "%d: past E-value\n", mpMyID()); fflush(stderr);*/
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: past E-value\n", mpMyID()); fflush(stderr);
+#endif 
 
     /* Store the total number of EM's in the model. */
     model->iter = iter;
 
     /* ERASE the site and starts */
-    /*fprintf(stderr, "%d: at erase\n", mpMyID()); fflush(stderr);*/
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: at erase\n", mpMyID()); fflush(stderr);
+#endif 
     erase(dataset, model);
-    /*fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);*/
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: past erase\n", mpMyID()); fflush(stderr);
+#endif 
 
     /* calculate negative model by doing one EM iteration on negative ex's */
     if (neg_model) {
@@ -289,20 +314,36 @@ extern int main(
     }
 
     /* print results */
-    /*fprintf(stderr, "%d: at print results\n", mpMyID()); fflush(stderr);*/
-    if (!no_print) print_results(dataset, neg_dataset, model, neg_model,
-      candidates);
-    /*fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);*/
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: at print results\n", mpMyID()); fflush(stderr);
+#endif 
+    if (!no_print) {
+      print_results(
+        dataset,
+        neg_dataset,
+        model,
+        neg_model,
+        candidates,
+        text_output
+      );
+    }
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: past print results\n", mpMyID()); fflush(stderr);
+#endif 
+    if (!no_print) record_results(dataset, model, motif_summaries);
 
     /* stop if out of time */
     if (dataset->max_time && imotif<nmotifs) { 	/* considering another motif */
       stop_time = myclock()/1E6;		/* current time */
 #ifdef PARALLEL
       /* use stop_time from process 0 to avoid it stopping while others continue*/
-      /*fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
-	  */
+#ifdef DEBUG_PARALLEL
+      fprintf(stderr, "%d: time broadcast size %d\n", mpMyID(),sizeof(stop_time)); fflush(stderr);
+#endif 
       mpBroadcast((void *)&stop_time, sizeof(stop_time), 0);
-      /*fprintf(stderr, "%d: past time broadcast\n", mpMyID()); fflush(stderr); */
+#ifdef DEBUG_PARALLEL
+      fprintf(stderr, "%d: past time broadcast\n", mpMyID()); fflush(stderr); 
+#endif 
 #endif
       /* record time if this is motif 1 */
       if (imotif == 1) m1time = stop_time;
@@ -311,44 +352,141 @@ extern int main(
         break;
       }
     } /* check time */
-    
-    /*fprintf(stderr, "%d: past check time\n", mpMyID()); fflush(stderr); */
-  } /* nmotifs loop */ 
+
+#ifdef DEBUG_PARALLEL
+    fprintf(stderr, "%d: past check time\n", mpMyID()); fflush(stderr);
+#endif 
+  } /* nmotifs loop */
   --imotif;				/* number of motifs found */
 
   /* print the motif block diagrams using all the motifs */
-  if (!no_print && imotif) 
-     print_summary(model, dataset, los, imotif, pv, stdout);
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At print summary\n", mpMyID()); fflush(stderr);
+#endif
+  if (!no_print && imotif)
+     print_summary(model, dataset, los, imotif, pv, text_output);
 
-  /* print reason for stopping */
-  printf("\n"); PSTARS;
+  // Record the reason for stopping
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At print stop reason\n", mpMyID()); fflush(stderr);
+#endif
+  #define MAX_REASON_LENGTH 255
+  char stopping_reason[MAX_REASON_LENGTH];
   if (n_starts == 0) {
-    printf("Stopped because couldn't find any more starting points for EM.\n");
+    snprintf(
+      stopping_reason,
+      MAX_REASON_LENGTH,
+      "Stopped because couldn't find any more starting points for EM."
+    );
   } else if (imotif == nmotifs) {
-    printf("Stopped because nmotifs = %d reached.\n", nmotifs);
+    snprintf(
+      stopping_reason,
+      MAX_REASON_LENGTH,
+      "Stopped because nmotifs = %d reached.",
+      nmotifs
+    );
   } else if (dataset->max_time && (dataset->max_time - stop_time) < m1time) {
-    printf("Stopped because would probably run out of time (%.2f secs).\n", 
-      dataset->max_time);
+    snprintf(
+      stopping_reason,
+      MAX_REASON_LENGTH,
+      "Stopped because would probably run out of time (%.2f secs).",
+      dataset->max_time
+    );
   } else if (model->nsites_dis < MINSITES) {
-    printf("Stopped because next motif has fewer than %d sites.\n",
-      MINSITES);
+    snprintf(
+      stopping_reason,
+      MAX_REASON_LENGTH,
+      "Stopped because next motif has fewer than %d sites.",
+      MINSITES
+    );
   } else {
-    printf("Stopped because motif E-value > %8.2e.\n", dataset->evt);
+    snprintf(
+      stopping_reason,
+      MAX_REASON_LENGTH,
+      "Stopped because motif E-value > %8.2e.",
+      dataset->evt
+    );
   }
-  PSTARS;
-  fflush(stdout);
+  /* print reason for stopping */
+  fprintf(text_output, "\n");
+  PSTARS(text_output);
+  fprintf(text_output, "%s\n", stopping_reason);
+  PSTARS(text_output);
+  fflush(text_output);
 
 #ifdef UNIX
-  if (!no_print) system("echo ''; echo CPU: `hostname`; echo '' ");
+  if (!no_print) {
+    #define MAX_HOSTNAME 255
+    char hostname[MAX_HOSTNAME];
+    int result = gethostname(hostname, MAX_HOSTNAME);
+    if (result < 0) {
+      // gethostname failed, but we don't really care why
+      fprintf(text_output, "\nCPU: unknown\n\n");
+    }
+    else {
+      fprintf(text_output, "\nCPU: %s\n\n", hostname);
+    }
+  }
 #else
-  if (!no_print) printf("\nCPU: unknown\n\n");
+  if (!no_print) fprintf(text_output, "\nCPU: unknown\n\n");
 #endif /* UNIX */
-  PSTARS;
+  PSTARS(text_output);
 
   if (!NO_STATUS) fprintf(stderr, "\n");
 
+  /* Print results in XML and HTML format */
+  if (!no_print && TEXT_ONLY == FALSE) {
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
+#endif
+    char * stylesheet_path = make_path_to_file(ETC_DIR, stylesheet_filename);
+    char * xml_path = make_path_to_file(output_dirname, xml_filename);
+    char * html_path = make_path_to_file(output_dirname, html_filename);
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
+#endif
+    print_meme_file_xml(
+      model,
+      dataset,
+      los,
+      imotif,
+      motif_summaries,
+      stopping_reason,
+      xml_path
+    );
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At print_meme_file_html\n", mpMyID()); fflush(stderr);
+#endif
+    print_meme_file_html(
+      stylesheet_path, 
+      xml_path,
+      html_path
+    );
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
+#endif
+    myfree(stylesheet_path);
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
+#endif
+    myfree(xml_path);
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At free html_path\n", mpMyID()); fflush(stderr);
+#endif
+    myfree(html_path);
+
+    // Free arrays in motif_summaries
+    for (i = 0; i < imotif; i++) {
+      free_2array(motif_summaries[i].pssm, motif_summaries[i].width);
+      free_2array(motif_summaries[i].psfm, motif_summaries[i].width);
+    }
+  } // !no_print
+
 #ifdef PARALLEL
-   mpFinalize();
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At mpFinalize\n", mpMyID()); fflush(stderr);
+#endif
+  mpFinalize();
 #endif
 
   return(0);
@@ -374,14 +512,14 @@ static void erase(
   SAMPLE **samples = dataset->samples;		/* the sequences */
   int w = model->w;				/* width of motif */
 
-  /* 
+  /*
     Set z from the maxima stored in the learned model.
   */
     /*fprintf(stderr, "%d: at set_z\n", mpMyID()); fflush(stderr); */
   set_z(model, dataset);
     /*fprintf(stderr, "%d: past set_z\n", mpMyID()); fflush(stderr); */
 
-  /* 
+  /*
      z_ij is taken as the probability of a site occurring at i,j.
      The probability of a position being in a site is taken
      as the maximum of the z_ij for sites containing (overlapping) it.
@@ -431,8 +569,8 @@ static BOOLEAN init_model(
   int imotif				/* motif number */
 )
 {
-  int w0; 
-  
+  int w0;
+
   /* skip if no good starting points found for w0, nsites0 */
   if (s_point->score == LITTLE) { return FALSE; }
 
@@ -449,9 +587,9 @@ static BOOLEAN init_model(
   model->psites = s_point->nsites0;
 
   if (PRINTALL) {
-    printf("component %2d: lambda= %8.6f ps= %8.0f\n", 
+    printf("component %2d: lambda= %8.6f ps= %8.0f\n",
       1, model->lambda, wps(dataset, w0));
-    print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "", 
+    print_theta(0, 2, model->nsites_dis, model->theta, model->w, 0, "",
       dataset, stdout);
   }
 
@@ -472,7 +610,7 @@ static BOOLEAN init_model(
 		model->sig is smallest
 
 	Returns true if the model is the best so far among all widths.
-*/ 
+*/
 /**********************************************************************/
 static BOOLEAN save_candidate(
   MODEL *model,				/* final model */
@@ -486,15 +624,15 @@ static BOOLEAN save_candidate(
   /* objective function value */
   double sig = dataset->objfun==Pv ? model->logpv : model->logev;
 
-  /* print the results for this w0, nsites0 and THETA */ 
-  if (PRINT_STARTS) { 
-    printf("\n(start) %3d %6.1f %.*s --> %s ", 
+  /* print the results for this w0, nsites0 and THETA */
+  if (PRINT_STARTS) {
+    printf("\n(start) %3d %6.1f %.*s --> %s ",
       s_point->w0, s_point->nsites0, s_point->w0, s_point->cons0, model->cons);
     printf("w %3d nsites %4d sig %20.10g\n\n", w, model->nsites_dis, exp(sig));
     fflush(stdout);
-  } 
+  }
 
-  /* save the results if best so far for this width */ 
+  /* save the results if best so far for this width */
   if (sig < candidates[w].sig) {
     candidates[w].s_point = s_point;
     candidates[w].w = w;
@@ -502,6 +640,7 @@ static BOOLEAN save_candidate(
     candidates[w].invcomp = model->invcomp;
     candidates[w].lambda = model->lambda;
     strcpy(candidates[w].cons, model->cons);
+    candidates[w].ic = model->ic;
     candidates[w].rel = model->rel;
     candidates[w].ll = model->ll;
     candidates[w].sig = sig;

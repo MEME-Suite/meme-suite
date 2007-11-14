@@ -231,7 +231,7 @@ EXTERN int protbindex[MAXASCII];/* PROTEINB character vs. pos. in alphabet */
     comp_dna:	convert from DNA letter to complementary DNA letter
     comp_dnab:	convert from DNAB letter to complementary DNAB letter
 */
-char *dna_comp;					/* complementary letters */
+EXTERN char *dna_comp;					/* complementary letters */
 /*                          ABCDGHKMNRSTUVWY*- */
 DEXTERN(char *, dnab_comp, "TVGHCDMKNYSAABWRNN");
 /*			    ACGTX */

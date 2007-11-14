@@ -9,7 +9,7 @@ REVISION: $$ -->
 <head>
 <meta name="generator" content=
 "HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
-<title>tom-tom</title>
+<title>Tomtom</title>
 <link href="metameme.css" rel="styleSheet" type="text/css">
 </head>
 <body bgcolor="white">
@@ -17,32 +17,37 @@ REVISION: $$ -->
 <h1><img height="81" width="444" src="meta-meme.gif"></h1>
 <center>
 
-<h1>tom-tom</h1>
+<h1>Tomtom</h1>
 </center>
 
 <p>
-<b>Usage:</b> <code>tom-tom [options] -query &lt;query&nbsp;motifs&gt;
+<b>Usage:</b> <code>tomtom [options] -query &lt;query&nbsp;motifs&gt;
  -target &lt;target&nbsp;motifs&gt;
 </code></p>
 <p><b>Description:</b></p>
 <blockquote>
 
 <p>
-The <code>tom-tom</code> program searches one or more query motifs
+The <code>Tomtom</code> program searches one or more query motifs
 against a database of target motifs, and reports for each query a
-list of target motifs, ranked by E-value.</p>
+list of target motifs, ranked by <i>E</i>-value.
+The E-value is the expected number of times that a similarity this
+strong would be observed by chance in a target database of random
+motifs.  The output contains results for each query, in the order that
+the queries appear in the input file.  With respect to each query,
+targets are ranked by E-value.
 
 <p>
 For a given pair of motifs, the program considers all offsets, while
 requiring a minimum number of overlapping positions. For a given
-offset, each overlapping position is scored using one of seven column 
+offset, each overlapping position is scored using one of seven column
 similarity functions defined below. In order to compute the scores,
-<code>tom-tom</code> needs to know the frequencies of the letters of
+<code>Tomtom</code> needs to know the frequencies of the letters of
 the sequence alphabet in the database being searched (the "background"
-letter frequencies). By default, the background letter frequencies 
+letter frequencies). By default, the background letter frequencies
 included in the MEME input files are used. The scores of columns that
-overlap for a given offset are summed. This summed score is then converted 
-to an E-value. The reported E-value is the minimal E-value over all 
+overlap for a given offset are summed. This summed score is then converted
+to an <i>E</i>-value. The reported <i>E</i>-value is the minimal <i>E</i>-value over all
 possible offsets.</p>
 
 
@@ -66,45 +71,21 @@ href="meme-format.html">MEME format</a>.
 
 <blockquote>
 
-<p>
-<code>tom-tom</code> prints to standard output a tab-delimited text
-file.  The file begins with a header, indicated by leading "#"
-characters.  This is followed by a single title line, and then the
-actual values.  The columns are:
+<p><code>Tomtom</code> writes its output to files in a directory
+named <tt>tomtom_out</tt>, which it creates if necessary.
+(You can also cause the output to be written to a different directory;
+see <tt>-o</tt> and <tt>-oc</tt>, below.)
+The main output file is named <tt>tomtom.html</tt> and can be viewed
+with an internet browser.  A second file, <tt>tomtom.text</tt>, contains
+a simplified, text-only version of the output.  
+(See <tt>-text</tt>, below, for the text output format.)
+For each query-target match, two additional files containing 
+LOGO alignments are also written--an encapsulated postscript file (<tt>.eps</tt>) 
+and a PNG file (<tt>.png</tt>).
+If the <tt>convert</tt> program is not available, 
+no PNG files will be written.
 
-<ul>
-<li>
-Query motif name
-
-<li>
-Target motif name
-
-<li>
-Optimal offset: the offset between the query and the target motif
-
-<li>
-E-value
-
-<li>
-Overlap: the number of positions of overlap between the two motifs.
-
-<li>
-Query consensus sequence.
-
-<li>
-Target consensus sequence.
-
-<li>
-Orientation: Orientation of target motif with respect to query motif.
-
-</ul>
-
-<p>
-The E-value is the expected number of times that a similarity this
-strong would be observed by chance in a target database of random
-motifs.  The output contains results for each query, in the order that
-the queries appear in the input file.  With respect to each query,
-targets are ranked by E-value.</p>
+</p>
 
 </blockquote>
 
@@ -112,22 +93,77 @@ targets are ranked by E-value.</p>
 <ul>
 
 <li>
-<code>-ethresh &lt;value&gt;</code> - Only report E-values below the 
+<code>-o &lt;output dir&gt;</code> - 
+Name of the output directory for all output files.  If the output
+directory already exists, it will not be replaced and the program
+will exit without doing anything.
+
+<li>
+<code>-oc &lt;output dir&gt;</code> - 
+Name of the output directory for all output files.  If the output
+directory already exists, it will be replaced ('clobbered').
+
+<li>
+<code>-ethresh &lt;value&gt;</code> - Only report E-values below the
 specified threshold (Default = 1).
 
 <li>
-<code>-min-overlap &lt;value&gt;</code> - Only report motif matches 
-that overlap by this many positions or more. In case a query motif is 
+<code>-min-overlap &lt;value&gt;</code> - Only report motif matches
+that overlap by this many positions or more. In case a query motif is
 smaller than the value of <code>min-overlap</code>, then the corresponding
- motif-width is used as the required <code>min-overlap </code> for that query.
- The default value is 5.
+motif-width is used as the required <code>min-overlap </code> for that query.
+The default value is 5.
 
 <li>
-<code>-internal</code> - This parameter forces the shorter motif to be 
+<code>-internal</code> - This parameter forces the shorter motif to be
 completely contained in the longer motif.
 
 <li>
-<code>-dist &lt;pearson|allr|kullback|rms|sandelin&gt;</code>
+<code>-dist &lt;allr|ed|kullback|pearson|sandelin&gt;</code>
+These values correspond to Pearson correlation coefficient (<code>pearson</code>),
+Average log-likelihood ratio
+(<code>allr</code>), Kullback-Leibler divergence (<code>kullback</code>), 
+Eucleidian distance (<code>ed</code>)
+and Sandelin-Wasserman function (<code>sandelin</code>). Detailed descriptions
+of these functions can be found in the <a href="tomtom-impl.html">implementation
+specifications</a> for <code>Tomtom</code>. 
+
+<li>
+<code>-query-pseudo &lt;float&gt;</code> This option adds a pseudocount
+to each entry in the each query matrix.  The default value is 0.
+
+<li>
+<code>-target-pseudo &lt;float&gt;</code> This option adds a pseudocount
+to each entry in the each target matrix.  The default value is 0.
+
+<li>
+<code>-query-url-type &lt;jaspar|none&gt;</code> 
+This option causes the names of query motifs in the output to
+be hot-links to the entry for the motif in the given, on-line database.
+
+<li>
+<code>-target-url-type &lt;jaspar|none&gt;</code> 
+This option causes the names of target motifs in the output to
+be hot-links to the entry for the motif in the given, on-line database.
+
+<li>
+<code>-text</code> 
+This option causes <tt>Tomtom</tt> to print just a
+a tab-delimited text file to standard output.
+The output begins with a header, indicated by leading "#"
+characters.  This is followed by a single title line, and then the
+actual values.  The columns are:
+<ul>
+  <li> Query motif name
+  <li> Target motif name
+  <li> Optimal offset: the offset between the query and the target motif
+  <li> <i>E</i>-value
+  <li> Overlap: the number of positions of overlap between the two motifs.
+  <li> Query consensus sequence.
+  <li> Target consensus sequence.
+  <li> Orientation: Orientation of target motif with respect to query motif.
+</ul>
+<code>-dist &lt;allr|ed|kullback|pearson|sandelin&gt;</code>
 These values correspond to Pearson correlation coefficient (<code>PCC</code>),
 Average log-likelihood ratio (<code>ALLR</code>), 
 Kullback-Leiber divergence (<code>KLD</code>), Eucleidian distance (<code>ED</code>) 
@@ -153,11 +189,11 @@ given motifs already contain pseudocounts, then use
 <ul>
 
 <li>
--bg-file &lt;<i>file</i>&gt; - This parameter would allow the user to 
-provide a file containing the background letter frequencies in 
-<a href="bfile-format.html">background model</a> format.  Note that this 
-format allows "order-n" Markov models to be specified, but <code>tom-tom
-</code> uses only the single-letter frequencies from the file, ignoring 
+-bg-file &lt;<i>file</i>&gt; - This parameter would allow the user to
+provide a file containing the background letter frequencies in
+<a href="bfile-format.html">background model</a> format.  Note that this
+format allows "order-n" Markov models to be specified, but <code>Tomtom
+</code> uses only the single-letter frequencies from the file, ignoring
 any higher-order frequencies present there.
 
 <li>
@@ -171,15 +207,18 @@ Allow additional input formats (JASPAR, TRANSFAC, FASTA alignments,
 etc.).
 
 <li>
-Produce XML/HTML output.
+Produce XML output.
 
 </ul>
 
 <hr>
 
-<p>Authors: Shobhit Gupta (shobhitg@u.washington.edu), Charles
-E. Grant (cegrant@gs.washington.edu), William Noble
-(noble@gs.washington.edu) </p>
+<p>Authors: 
+Shobhit Gupta (shobhitg@u.washington.edu), 
+Timothy Bailey (tbailey@imb.uq.edu.au),
+Charles E. Grant (cegrant@gs.washington.edu), 
+William Noble(noble@gs.washington.edu)
+</p>
 
 <p>
 <a href="index.html">Meta-MEME program documentation</a></p>

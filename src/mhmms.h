@@ -69,6 +69,49 @@ int compute_align_width
   (int output_width);
 
 /*************************************************************************
+ * Figure out which positions to start and end the alignment.
+ *
+ * We are given the length of this sequence segment, its offset
+ * relative to the entire sequence, the width of the desired
+ * alignment, and the start and end positions of the match within this
+ * segment.  The function converts the start and end positions from
+ * segment-relative to sequence-relative coordinates.  Using these new
+ * positions, the function computes the start position of the row of
+ * the alignment that would contain the start of this match, and the
+ * end position of the row of the alignment that would contain the end
+ * of this match.  These coordinates are then converted back into
+ * segment-relative coordinates.
+ *************************************************************************/
+void compute_alignment_start_end(
+  int  align_width,
+  int  seq_length,
+  int  seq_offset,
+  int  start_match,
+  int  end_match,
+  int* align_start,
+  int* align_end
+);
+
+/*************************************************************************
+ * Given a sequence, model and traceback, generate a sequence-to-model
+ * match.
+ *
+ * Side effect: replaces the flanking Xs in the sequence with spaces.
+ *************************************************************************/
+void generate_match_sequence
+  (MHMM_T*  the_log_hmm,    // Log-odds version of the HMM.
+   int      trace_start,    // Position in sequence to start trace at.
+   int      trace_end,	    // Position in sequence to end trace at.
+   MATCH_T* traceback,      // The path through the model.
+   MATRIX_T* motif_score_matrix, // Motif score matrix.
+   PROB_T   p_threshold,    // P-value threshold for motif hits.
+   SEQ_T*   sequence,       // The sequence as characters.
+   char*    score_sequence, // Motif scores printed above the motif IDs.
+   char*    id_sequence,    // Motif IDs printed above the sequence.
+   char*    model_sequence, // Consensus chars along path.
+   char*    match_sequence);// Indications of matches between sequence & model.
+
+/*************************************************************************
  * Store a sequence's scores, ID and description for later printing.
  *************************************************************************/
 void store_sequence
@@ -87,6 +130,22 @@ void store_sequence
    MHMM_T*   the_log_hmm,    // The HMM.
    MATRIX_T* motif_score_matrix, // Motif score matrix.
    BOOLEAN_T store_gff);     // Store a GFF entry?
+
+/*************************************************************************
+ * Given a sequence, a model, and a match, print the sequence-to-model
+ * alignment in BLAST-style format.
+ *
+ * The formatted output is returned as a single string, which must
+ * be freed by the caller.
+ *************************************************************************/
+void print_alignment
+  (int      align_width,   // Number of characters in one alignment line.
+   MHMM_T*  the_log_hmm,   // Log-odds version of the HMM.
+   MATCH_T* this_match,	   // The match.
+   SEQ_T*   sequence,      // The sequence as characters.
+   MATRIX_T* motif_score_matrix, // Motif score matrix.
+   PROB_T    p_threshold,  // P-value threshold for motif hits.
+   char**   outstring);    // Output string.
 
 /*************************************************************************
  * Sort the stored list of sequences, scores and IDs, and print them

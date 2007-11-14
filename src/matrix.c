@@ -46,6 +46,43 @@ MATRIX_T* allocate_matrix
 }
 
 /**************************************************************************
+ * Duplicates a matrix.
+ **************************************************************************/
+MATRIX_T* duplicate_matrix
+  (MATRIX_T* matrix)
+{
+  MATRIX_T* new_matrix = allocate_matrix(get_num_rows(matrix),get_num_cols(matrix));
+
+  if(new_matrix != NULL)
+    copy_matrix(matrix, new_matrix);
+
+  return(new_matrix);
+}
+
+/**************************************************************************
+ * Converts a theta score matrix of MEME to a MATRIX_T matrix
+ * Note that a new matrix is allocated that must be freed.
+ * theta   : the input matrix
+ * w       : width of motif  (= rows of input/output matrix)
+ * alength : alphabet length (= cols of input/output matrix)
+ **************************************************************************/
+MATRIX_T* convert_matrix
+  (double **theta, int w, int alength)
+{
+  MATRIX_T* new_matrix = allocate_matrix(w,alength);
+
+  if(new_matrix != NULL) {
+    int r, c;
+    for(r=0; r<w; r++)
+      for(c=0; c<alength; c++)
+        set_matrix_cell(r,c, theta[r][c], new_matrix);
+  }
+
+  return(new_matrix);
+}
+
+
+/**************************************************************************
  * Grow a matrix by adding one row to it.  Signal an error if the row
  * does not have the same number of columns as the given matrix.
  **************************************************************************/
@@ -62,13 +99,13 @@ void grow_matrix
 
   /* Check to be sure the dimensions match. */
   if (get_array_length(one_row) != num_cols) {
-    die("Adding row of length %d to matrix of width %d.\n", 
-	get_array_length(one_row), num_cols);
+    die("Adding row of length %d to matrix of width %d.\n",
+  get_array_length(one_row), num_cols);
   }
 
   /* Reallocate the rows. */
-  if ((matrix->rows = (ARRAY_T**)mm_realloc(matrix->rows, 
-					   sizeof(ARRAY_T*) * (num_rows + 1)))
+  if ((matrix->rows = (ARRAY_T**)mm_realloc(matrix->rows,
+             sizeof(ARRAY_T*) * (num_rows + 1)))
       == NULL) {
     die("Error allocating matrix rows.\n");
   }
@@ -105,8 +142,8 @@ void remove_matrix_row
   free_array(matrix->rows[num_rows - 1]);
 
   // Reallocate the rows.
-  if ((matrix->rows = (ARRAY_T**)mm_realloc(matrix->rows, 
-					   sizeof(ARRAY_T*) * (num_rows - 1)))
+  if ((matrix->rows = (ARRAY_T**)mm_realloc(matrix->rows,
+             sizeof(ARRAY_T*) * (num_rows - 1)))
       == NULL) {
     die("Error allocating matrix rows.\n");
   }
@@ -166,8 +203,8 @@ static void matrix_row_check
   if (row < 0) {
     die("Invalid matrix row (%d).\n", row);
   } else if (row > get_num_rows(matrix)) {
-    die("Matrix row out of bounds (%d > %d).\n", 
-	row > get_num_rows(matrix));
+    die("Matrix row out of bounds (%d > %d).\n",
+  row > get_num_rows(matrix));
   }
 #else
   /* Avoid compiler warning. */
@@ -212,8 +249,8 @@ void set_matrix_row
 
   /* Check to be sure the dimensions match. */
   if (get_array_length(one_row) != num_cols) {
-    die("Adding row of length %d to matrix of width %d.\n", 
-	get_array_length(one_row), num_cols);
+    die("Adding row of length %d to matrix of width %d.\n",
+  get_array_length(one_row), num_cols);
   }
 
   matrix_row_check(row, matrix);
@@ -248,7 +285,7 @@ void incr_matrix_cell_defcheck
 {
   matrix_row_check(row, matrix);
   set_array_item(col, get_array_item(col, matrix->rows[row]) + value,
-		 matrix->rows[row]);
+     matrix->rows[row]);
 }
 
 /***********************************************************************
@@ -278,7 +315,7 @@ ARRAY_T* get_matrix_column
 }
 
 /***********************************************************************
- * Set a column in a matrix. 
+ * Set a column in a matrix.
  ***********************************************************************/
 void set_matrix_column
   (ARRAY_T*  column,
@@ -313,10 +350,10 @@ MATRIX_T* array_to_matrix
 
     /* Do a fast memcpy. */
     memcpy(raw_array(new_matrix->rows[0]), raw_array(array),
-	   sizeof(ATYPE) * num_items);
+     sizeof(ATYPE) * num_items);
   } else {
     new_matrix = allocate_matrix(num_items, 1);
-  
+
     for (i_item = 0; i_item < num_items; i_item++) {
       set_matrix_cell(i_item, 0, get_array_item(i_item, array), new_matrix);
     }
@@ -342,12 +379,12 @@ void copy_matrix
       num_rows, get_num_rows(target_matrix));
   }
   myassert(TRUE, get_num_cols(source_matrix) == get_num_cols(target_matrix),
-	   "Copying matrix with %d columns into matrix with %d columns.\n",
-	   get_num_cols(source_matrix), get_num_cols(target_matrix));
+     "Copying matrix with %d columns into matrix with %d columns.\n",
+     get_num_cols(source_matrix), get_num_cols(target_matrix));
 
   for (i_row = 0; i_row < num_rows; i_row++) {
-    copy_array(get_matrix_row(i_row, source_matrix), 
-	       get_matrix_row(i_row, target_matrix));
+    copy_array(get_matrix_row(i_row, source_matrix),
+         get_matrix_row(i_row, target_matrix));
   }
 }
 
@@ -411,7 +448,7 @@ void sum_matrices
   num_rows = get_num_rows(matrix1);
   if (num_rows != get_num_rows(matrix2)) {
     die("Attempted to add matrices with different dimensions (%d != %d).",
-	num_rows, get_num_rows(matrix2));
+  num_rows, get_num_rows(matrix2));
   }
 
   /* Add 'em up. */
@@ -461,7 +498,7 @@ BOOLEAN_T is_symmetric
   int i_col;
   MTYPE upper;
   MTYPE lower;
-  
+
   /* Get the matrix dimensions. */
   num_rows = get_num_rows(matrix);
   num_cols = get_num_cols(matrix);
@@ -473,11 +510,11 @@ BOOLEAN_T is_symmetric
       lower = get_matrix_cell(i_col, i_row, matrix);
 
       if (!almost_equal(upper, lower, slop)) {
-	if (verbose) {
-	  fprintf(stderr, "matrix[%d][%d]=%g matrix[%d][%d]=%g diff=%g\n",
-		  i_row, i_col, upper, i_col, i_row, lower, upper - lower);
-	}
-	return(FALSE);
+  if (verbose) {
+    fprintf(stderr, "matrix[%d][%d]=%g matrix[%d][%d]=%g diff=%g\n",
+      i_row, i_col, upper, i_col, i_row, lower, upper - lower);
+  }
+  return(FALSE);
       }
     }
   }
@@ -510,7 +547,7 @@ MATRIX_T* average_across_diagonal
 
       /* Compute the average of this and its reflection. */
       value = (get_matrix_cell(i_row, i_col, matrix1) +
-	       get_matrix_cell(i_col, i_row, matrix2)) / 2.0;
+         get_matrix_cell(i_col, i_row, matrix2)) / 2.0;
 
       /* Set the two cells to their average. */
       set_matrix_cell(i_row, i_col, value, new_matrix);
@@ -534,8 +571,8 @@ void add_to_diagonal
   num_rows = get_num_rows(matrix);
 
   if (num_rows != get_num_cols(matrix)) {
-    fprintf(stderr, "Can't reflect a non-square matrix (%d != %d).\n", 
-	    num_rows, get_num_cols(matrix));
+    fprintf(stderr, "Can't reflect a non-square matrix (%d != %d).\n",
+      num_rows, get_num_cols(matrix));
   }
 
   for (i_row = 0; i_row < num_rows; i_row++) {
@@ -566,7 +603,7 @@ BOOLEAN_T equal_matrices
   /* Compare each pair of corresponding rows. */
   for (i_row = 0; i_row < num_rows; i_row++) {
     if (!equal_arrays(close_enough, get_matrix_row(i_row, matrix1),
-		      get_matrix_row(i_row, matrix2))) {
+          get_matrix_row(i_row, matrix2))) {
       fprintf(stderr, "Matrices differ in row %d.\n", i_row);
       return(FALSE);
     }
@@ -595,7 +632,7 @@ void scalar_mult_matrix
 void scalar_add_matrix
   (MTYPE      value,
    MATRIX_T*  matrix)
-{     
+{
   int i_row;
   int num_rows = get_num_rows(matrix);
 
@@ -611,7 +648,7 @@ void scalar_add_matrix
 void mult_matrix
   (MATRIX_T* matrix1,
    MATRIX_T* matrix2)
-{     
+{
   int i_row;
   int i_col;
   int num_rows = get_num_rows(matrix1);
@@ -620,7 +657,7 @@ void mult_matrix
   for (i_row = 0; i_row < num_rows; i_row++) {
     for (i_col = 0; i_col < num_cols; i_col++) {
       set_matrix_cell(i_row, i_col, get_matrix_cell(i_row, i_col, matrix1) *
-		      get_matrix_cell(i_row, i_col, matrix2), matrix2);
+          get_matrix_cell(i_row, i_col, matrix2), matrix2);
     }
   }
 }
@@ -638,9 +675,9 @@ void convert_to_from_log_matrix
 
   num_rows = get_num_rows(source_matrix);
   for (i_row = 0; i_row < num_rows; i_row++) {
-    convert_to_from_log_array(to_log, 
-			      get_matrix_row(i_row, source_matrix),
-			      get_matrix_row(i_row, target_matrix));
+    convert_to_from_log_array(to_log,
+            get_matrix_row(i_row, source_matrix),
+            get_matrix_row(i_row, target_matrix));
   }
 }
 
@@ -657,11 +694,11 @@ void mix_log_matrices
 
   num_rows = get_num_rows(matrix1);
   for (i_row = 0; i_row < num_rows; i_row++) {
-    mix_log_arrays(mixing, get_matrix_row(i_row, matrix1), 
-		   get_matrix_row(i_row, matrix2));
+    mix_log_arrays(mixing, get_matrix_row(i_row, matrix1),
+       get_matrix_row(i_row, matrix2));
   }
 }
-  
+
 /**************************************************************************
  * Read a matrix from a file.
  **************************************************************************/
@@ -692,7 +729,7 @@ MATRIX_T* read_matrix
   if (one_row[strlen(one_row) - 1] != '\n') {
     die("Matrix lines too long.  Increase MAX_ROW.");
   }
-  
+
   /* Count the entries in the row. */
   strcpy(first_row, one_row);
   num_columns = 0;
@@ -721,11 +758,11 @@ MATRIX_T* read_matrix
 
       /* Make sure we read the number properly. */
       if (string_ptr == NULL) {
-	die("Error reading matrix at position (%d,%d). ", i_row, i_column);
+  die("Error reading matrix at position (%d,%d). ", i_row, i_column);
       }
       num_scanned = sscanf(string_ptr, MSCAN, &one_value);
       if ((num_scanned == 0) || (num_scanned == EOF)) {
-	die("Error reading matrix at position (%d,%d).", i_row, i_column);
+  die("Error reading matrix at position (%d,%d).", i_row, i_column);
       }
 
       /* Record the current number of rows. */
@@ -743,8 +780,8 @@ MATRIX_T* read_matrix
   }
 
   if (verbosity > NORMAL_VERBOSE) {
-    fprintf(stderr, "Read %d x %d matrix.\n", matrix->num_rows, 
-	    matrix->num_cols);
+    fprintf(stderr, "Read %d x %d matrix.\n", matrix->num_rows,
+      matrix->num_cols);
   }
 
   return(matrix);
@@ -776,16 +813,16 @@ MATRIX_T* read_known_matrix
     for (i_col = 0; i_col < num_cols; i_col++) {
       scan_result = fscanf(infile, MSCAN, &value);
       if (scan_result != 1) {
-	die("Error reading matrix at row %d, column %d (%s).\n", i_row, i_col,
-	    value);
+  die("Error reading matrix at row %d, column %d (%s).\n", i_row, i_col,
+      value);
       }
       set_matrix_cell(i_row, i_col, value, matrix);
     }
   }
 
   if (verbosity > NORMAL_VERBOSE) {
-    fprintf(stderr, "Read %d x %d matrix.\n", matrix->num_rows, 
-	    matrix->num_cols);
+    fprintf(stderr, "Read %d x %d matrix.\n", matrix->num_rows,
+      matrix->num_cols);
   }
 
   return(matrix);
@@ -819,7 +856,7 @@ void print_matrix
       fprintf(outfile, "%*d ", width, i_col);
     }
     fprintf(outfile, "\n");
-  }  
+  }
 
   /* Print the matrix values. */
   for (i_row = 0; i_row < num_rows; i_row++) {
@@ -913,20 +950,20 @@ MTYPE sum_of_squares_matrix
  ***********************************************************************/
 MTYPE sum_of_square_diff_matrices
   (MATRIX_T* matrix1,
-   MATRIX_T* matrix2) 
+   MATRIX_T* matrix2)
 {
   int num_rows = get_num_rows(matrix1);
   int i_row;
   MTYPE return_value;
 
   /* Check to be sure the matrices are the same size. */
-  /* FIX: Make generic function for doing this. */ 
+  /* FIX: Make generic function for doing this. */
 
   /* Add up the sum of squared errors for each row. */
   return_value = (MTYPE)0;
   for (i_row = 0; i_row < num_rows; i_row++) {
     return_value += sum_of_square_diffs(get_matrix_row(i_row, matrix1),
-					get_matrix_row(i_row, matrix2));
+          get_matrix_row(i_row, matrix2));
   }
   return(return_value);
 }
@@ -945,7 +982,7 @@ void normalize_rows
     normalize(tolerance, get_matrix_row(i_row, matrix));
   }
 }
-    
+
 
 /***********************************************************************
  * Subtract the mean from each row or column of a matrix.
@@ -999,11 +1036,11 @@ void normalize_matrix
 {
   ARRAY_T*  one_column; /* Storage for one column of the matrix. */
   ARRAY_T*  this_row;   /* The current row of the matrix. */
-  int       iter;    
+  int       iter;
   int       num_rows;
   int       num_cols;
   int       i_row;
-  int       i_col;    
+  int       i_col;
   BOOLEAN_T keep_going; /* Are we tolerably close to a normalized matrix? */
   MTYPE     total;
 
@@ -1027,15 +1064,15 @@ void normalize_matrix
     for (i_row = 0; i_row < num_rows; i_row++) {
       normalize(0.0, get_matrix_row(i_row, matrix));
     }
-    
+
     /* Then normalize the columns. */
     for (i_row = 0; i_row < num_rows; i_row++) {
       this_row = get_matrix_row(i_row, matrix);
 
       /* Copy column elements into an array. */
       for (i_col = 0; i_col < num_cols; i_col++) {
-	set_array_item(i_col, get_matrix_cell(i_row, i_col, matrix), 
-		       one_column);
+  set_array_item(i_col, get_matrix_cell(i_row, i_col, matrix),
+           one_column);
       }
 
       /* Normalize the column. */
@@ -1043,9 +1080,9 @@ void normalize_matrix
 
       /* Re-copy it back into the original position. */
       for (i_col = 0; i_col < num_cols; i_col++) {
-	set_matrix_cell(i_row, i_col, get_array_item(i_col, one_column),
-			matrix);
-      }    
+  set_matrix_cell(i_row, i_col, get_array_item(i_col, one_column),
+      matrix);
+      }
     }
 
     /* Now find out whether all rows are close enough to 1.0. */
@@ -1054,13 +1091,13 @@ void normalize_matrix
       total = array_total(get_matrix_row(i_row, matrix));
       if (!almost_equal(1.0, total, tolerance)) {
 
-	/* Tell the user what's up. */
-	if (verbosity > NORMAL_VERBOSE) {
-	  fprintf(stderr, "Iteration %d: row %d has difference of %g\n",
-		  iter, i_row, 1.0 - total);
-	}
-	keep_going = TRUE;
-	break;
+  /* Tell the user what's up. */
+  if (verbosity > NORMAL_VERBOSE) {
+    fprintf(stderr, "Iteration %d: row %d has difference of %g\n",
+      iter, i_row, 1.0 - total);
+  }
+  keep_going = TRUE;
+  break;
       }
 
     }
@@ -1096,7 +1133,7 @@ ARRAY_T* get_matrix_row_sums
     this_row = get_matrix_row(i_row, matrix);
     set_array_item(i_row, array_total(this_row), matrix_sums);
   }
-  
+
   return(matrix_sums);
 }
 
@@ -1172,7 +1209,7 @@ void sort_matrix_rows
   num_rows = get_num_rows(matrix);
   if (num_rows != get_array_length(keys)) {
     die("Tried to sort a matrix with %d rows using an array of %d keys.",
-	num_rows, get_array_length(keys));
+  num_rows, get_array_length(keys));
   }
 
   /* Put the keys into the rows. */
@@ -1216,19 +1253,19 @@ void shuffle_matrix
   for (i_row = 0; i_row < num_rows; i_row++)
     {
       for (i_col = 0; i_col < num_cols; i_col++)
-	{
-	  /* Call pseudo random number generator only once per entry. */
-	  entry = my_drand() * num_entries;
-	  i_row_rand = entry / num_cols;
-	  i_col_rand = entry % num_cols;
+  {
+    /* Call pseudo random number generator only once per entry. */
+    entry = my_drand() * num_entries;
+    i_row_rand = entry / num_cols;
+    i_col_rand = entry % num_cols;
 
-	  /* Swap entries */
-	  temp = get_matrix_cell(i_row, i_col, matrix);
-	  set_matrix_cell(i_row, i_col,
-			  get_matrix_cell(i_row_rand, i_col_rand, matrix),
-			  matrix);
-	  set_matrix_cell(i_row_rand, i_col_rand, temp, matrix);
-	}
+    /* Swap entries */
+    temp = get_matrix_cell(i_row, i_col, matrix);
+    set_matrix_cell(i_row, i_col,
+        get_matrix_cell(i_row_rand, i_col_rand, matrix),
+        matrix);
+    set_matrix_cell(i_row_rand, i_col_rand, temp, matrix);
+  }
     }
 }
 
@@ -1244,7 +1281,7 @@ void shuffle_matrix_cols
   int   i_row_rand;
   int   num_rows;
   int   num_cols;
- 
+
   /* Get bounds */
   num_rows = get_num_rows(matrix);
   num_cols = get_num_cols(matrix);
@@ -1259,10 +1296,10 @@ void shuffle_matrix_cols
       ARRAY_T* rand_col = NULL;
       rand_col = get_matrix_column(i_col_rand, matrix);
       set_matrix_column(
-			rand_col,
-			i_col,
-			matrix
-			);
+      rand_col,
+      i_col,
+      matrix
+      );
       set_matrix_column(temp_array, i_col_rand, matrix);
       free_array(temp_array);
       free_array(rand_col);
@@ -1275,15 +1312,15 @@ void shuffle_matrix_cols
       /*       Swap the rows */
       int temp_index;
       for (temp_index = 0; temp_index < num_cols; temp_index++){
-	double temp_var = get_matrix_cell(i_row, temp_index, matrix);
-	set_matrix_cell(i_row, temp_index, 
-			get_matrix_cell(i_row_rand, temp_index, matrix),
-			matrix
-			);
-	set_matrix_cell(i_row_rand, temp_index, 
-			temp_var,
-			matrix
-			);
+  double temp_var = get_matrix_cell(i_row, temp_index, matrix);
+  set_matrix_cell(i_row, temp_index,
+      get_matrix_cell(i_row_rand, temp_index, matrix),
+      matrix
+      );
+  set_matrix_cell(i_row_rand, temp_index,
+      temp_var,
+      matrix
+      );
       }//temp_index
     }//i_row
   }//else
@@ -1295,7 +1332,7 @@ void shuffle_matrix_cols
   ***********************************************************************/
 MATRIX_T* matrix_multiply
   (MATRIX_T* matrix1,
-   MATRIX_T* matrix2) 
+   MATRIX_T* matrix2)
 {
   int i, j, p;
   int r1 = get_num_rows(matrix1);
@@ -1307,18 +1344,18 @@ MATRIX_T* matrix_multiply
   /* Check to be sure the dimensions match. */
   if (c1 != r2) {
     die("Tried to multiply %d x %d matrix times a %d x %d matrix.\n",
-       r1, c1, r2, c2); 
+       r1, c1, r2, c2);
   }
- 
+
   /* create the product matrix */
-  product = allocate_matrix(r1, c2); 
+  product = allocate_matrix(r1, c2);
 
   for (i=0; i<r1; i++) {
     for (j=0; j<c2; j++) {
       double sum;
       /* dot product of the row of matrix 1 and column of matrix 2 */
       for (sum = p = 0; p < c1; p++) {
-        sum += get_matrix_cell(i, p, matrix1) * get_matrix_cell(p, j, matrix2); 
+        sum += get_matrix_cell(i, p, matrix1) * get_matrix_cell(p, j, matrix2);
       }
       set_matrix_cell(i, j, sum, product);
     }
@@ -1328,14 +1365,14 @@ MATRIX_T* matrix_multiply
 } /* matrix_multiply */
 
 /***********************************************************************
- * Get a selection of the matrix rows from index_start to index_stop 
+ * Get a selection of the matrix rows from index_start to index_stop
  * (including both indices).
   ***********************************************************************/
 void get_matrix_rows (int index_start, int index_stop, MATRIX_T* back_freqs, MATRIX_T** subset){
   *subset = allocate_matrix(
-			    index_stop-index_start+1,
-			    get_num_cols(back_freqs)
-			    );
+          index_stop-index_start+1,
+          get_num_cols(back_freqs)
+          );
   int temp_index;
   int i_row;
   i_row=0;

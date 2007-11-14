@@ -119,6 +119,8 @@ extern MODEL *create_model(
   create_2array(model->obs, double, max_w+1, alength);
   model->maxima = NULL;
   model->w = 0;
+  model->cons[0] = 0;
+  model->cons0[0] = 0;
 
   model->iter = 0;
   return model;
@@ -168,6 +170,7 @@ extern void copy_model(
     m2->rentropy[i] = m1->rentropy[i];
   }
   m2->rel = m1->rel;
+  m2->ic = m1->ic;
   m2->ll = m1->ll;
   m2->mll_0 = m1->mll_0;
   m2->mll_1 = m1->mll_1;

@@ -17,7 +17,15 @@
 #ifndef IO_H
 #define IO_H
 
+#include <utils.h>
+
 extern char *getline2(
   FILE *stream 						/* input stream */
 );
+
+int create_output_directory(
+  char *output_dirname,  /* Name of the output directory to create */
+  BOOLEAN_T clobber         /* Whether or not to overwrite an existing dir */
+);
+
 #endif

@@ -23,15 +23,15 @@
 /**************************************************************************
  * See .h file for description.
  **************************************************************************/
-static void convert_to_from_log_state
-  (BOOLEAN_T     to_log, 
-   BOOLEAN_T zero_spacer_emit_lo,     // Set spacer emission log-odds = 0?
-   ARRAY_T*      background,   // Background emission distribution.
-   MATRIX_T*     target_freq,  // Target frequency matrix.
-   double        beta,	       // Weight on pseudocounts.
-   MHMM_STATE_T* source_state, // The state to be converted.
-   MHMM_STATE_T* target_state) // The converted form of the given state.
-{
+static void convert_to_from_log_state(
+  BOOLEAN_T to_log, 
+  BOOLEAN_T zero_spacer_emit_lo, // Set spacer emission log-odds = 0?
+  ARRAY_T*  background,          // Background emission distribution.
+  MATRIX_T* target_freq,         // Target frequency matrix.
+  double beta,	                 // Weight on pseudocounts.
+  MHMM_STATE_T* source_state,         // The state to be converted.
+  MHMM_STATE_T* target_state     // The converted form of the given state.
+) {
   double alpha = source_state->alpha;
   int i_emit;
 
@@ -46,7 +46,7 @@ static void convert_to_from_log_state
 
   // Compute odds for the emission distribution in the source state.
   else if (to_log) {
-    ARRAY_T *g;			// Pseudocount frequencies.
+    ARRAY_T *g;      // Pseudocount frequencies.
 
     // Get the pseudocount frequencies for modifying observed frequencies.
     g = get_pseudocount_freqs(source_state->emit, background, target_freq);
@@ -55,21 +55,21 @@ static void convert_to_from_log_state
 
       // Start and end states have unity odds; spacers, too, if requested.
       if ((source_state->type == START_STATE) ||
-	  (source_state->type == END_STATE) ||
+          (source_state->type == END_STATE) ||
           (zero_spacer_emit_lo && source_state->type == SPACER_STATE)) { 
-	set_array_item(i_emit, 1.0, source_state->emit_odds);
+         set_array_item(i_emit, 1.0, source_state->emit_odds);
       }
 
       // Compute the adjusted odds.
       else {
-	double fi = get_array_item(i_emit, source_state->emit);	// observed freq
-	double gi = get_array_item(i_emit, g);			// pseudocount frequency
-	double q = (alpha * fi + beta * gi)/(alpha + beta);	// adjusted frequency
-	double b = get_array_item(i_emit, background);		// background frequency
-	set_array_item(i_emit, q / b, source_state->emit_odds);
+        double fi = get_array_item(i_emit, source_state->emit);  // observed freq
+        double gi = get_array_item(i_emit, g);      // pseudocount frequency
+        double q = (alpha * fi + beta * gi)/(alpha + beta);  // adjusted frequency
+        double b = get_array_item(i_emit, background);    // background frequency
+        set_array_item(i_emit, q / b, source_state->emit_odds);
       }
     }
-    free_array(g);			// Free pseudocounts.
+    free_array(g);      // Free pseudocounts.
 
   } // to_log
 
@@ -77,11 +77,11 @@ static void convert_to_from_log_state
   if (to_log) {
     target_state->emit = allocate_array(get_alph_size(ALL_SIZE));
     target_state->emit_odds = allocate_array(get_alph_size(ALL_SIZE));
-    target_state->itrans_out = (int *)mm_malloc(sizeof(int)
-					       * source_state->ntrans_out);
+    target_state->itrans_out = 
+      (int *)mm_malloc(sizeof(int) * source_state->ntrans_out);
     target_state->trans_out = allocate_array(source_state->ntrans_out);
-    target_state->itrans_in = (int *)mm_malloc(sizeof(int)
-					       * source_state->ntrans_in);
+    target_state->itrans_in = 
+      (int *)mm_malloc(sizeof(int) * source_state->ntrans_in);
     target_state->trans_in = allocate_array(source_state->ntrans_in);
   }
 
@@ -90,29 +90,41 @@ static void convert_to_from_log_state
 
   // Copy outgoing transitions.
   target_state->ntrans_out = source_state->ntrans_out;
-  copy_int_array(source_state->ntrans_out,
-		 source_state->itrans_out,
-		 target_state->itrans_out);
-  convert_to_from_log_array(to_log,
-			    source_state->trans_out, 
-			    target_state->trans_out);
+  copy_int_array(
+    source_state->ntrans_out,
+    source_state->itrans_out,
+    target_state->itrans_out
+  );
+  convert_to_from_log_array(
+    to_log,
+    source_state->trans_out, 
+    target_state->trans_out
+  );
 
   // Copy incoming transitions.
   target_state->ntrans_in = source_state->ntrans_in;
-  copy_int_array(source_state->ntrans_in,
-		 source_state->itrans_in,
-		 target_state->itrans_in);
-  convert_to_from_log_array(to_log,
-			    source_state->trans_in, 
-			    target_state->trans_in);
+  copy_int_array(
+    source_state->ntrans_in,
+    source_state->itrans_in,
+    target_state->itrans_in
+  );
+  convert_to_from_log_array(
+    to_log,
+    source_state->trans_in, 
+    target_state->trans_in
+  );
 
   // Copy the emission distribution.
-  convert_to_from_log_array(to_log,
-			    source_state->emit,
-			    target_state->emit);
-  convert_to_from_log_array(to_log,
-			    source_state->emit_odds,
-			    target_state->emit_odds);
+  convert_to_from_log_array(
+    to_log,
+    source_state->emit,
+    target_state->emit
+  );
+  convert_to_from_log_array(
+    to_log,
+    source_state->emit_odds,
+    target_state->emit_odds
+  );
 
   // Set the odds for the ambiguous characters as the (unweighted) average
   // of the odds for the characters they match.

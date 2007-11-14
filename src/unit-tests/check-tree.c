@@ -9,6 +9,7 @@
 #include <math.h>
 #include <stdio.h>
 #include "check-tree.h"
+#include "../rdb-matrix.h"
 #include "../tree.h"
 
 /*******************************************************************

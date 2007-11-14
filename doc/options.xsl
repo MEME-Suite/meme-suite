@@ -21,7 +21,8 @@ but the weak motifs will never appear in any matches.
 <xsl:template match="command-option[@name='bg-file']">
 <code>--bg-file <i>&lt;bfile&gt;</i></code>
 - Read background frequencies from <code><i>&lt;bfile&gt;</i></code>. 
-The default is to calculate the frequencies from the database.
+The default is to use frequencies embedded in the applilcation 
+from the non-redundant database.
 If the argument is the keyword <code>motif-file</code>
 the frequencies will be taken from the motif file.
 </xsl:template>
@@ -42,7 +43,7 @@ This may not be used in conjunction with <code>--min-score</code>.
 </xsl:template>
 <xsl:template match="command-option[@name='e-thresh']">
 <code>--e-thresh <i>&lt;ev&gt;</i></code>
-- Print results for cluster with E-value less then 
+- Print results only for clusters with E-value less then 
 <code><i>&lt;ev&gt;</i></code> (default: 10).
 </xsl:template>
 <xsl:template match="command-option[@name='fim']">
@@ -115,10 +116,28 @@ Matches must have a score of at least
 Matches containing internal regions with scores less than minus 
 'threshold' will be split and reported as two separate matches.
 </xsl:template>
+<xsl:template match="command-option[@name='model']">
+<code>--model <i>&lt;model file&gt;</i></code>
+- If <code><i>&lt;model file&gt;</i></code> exists,
+creation of the HMM will be skipped,
+and the HMM will be read from the file instead.
+If <code><i>&lt;model file&gt;</i></code> doesn't exist
+the HMM will be created, and saved to that file.
+</xsl:template>
 <xsl:template match="command-option[@name='motif']">
 <code>--motif <i>&lt;id&gt;</i></code>
 - Use only the motif identified by <code><i>&lt;id&gt;</i></code>. 
 This option may be repeated.
+</xsl:template>
+<xsl:template match="command-option[@name='motif-e-thresh']">
+<code>--motif-e-thresh <i>&lt;ev&gt;</i></code>
+- Only motifs with e-values less then 
+<code><i>&lt;ev&gt;</i></code> will be used to build the HMM.
+</xsl:template>
+<xsl:template match="command-option[@name='motif-p-thresh']">
+<code>--motif-p-thresh <i>&lt;pv&gt;</i></code>
+- Only motif occurences with p-values less then 
+<code><i>&lt;pv&gt;</i></code> will be used to build the HMM.
 </xsl:template>
 <xsl:template match="command-option[@name='motif-pseudo']">
 <code>--motif-pseudo <i>&lt;float&gt;</i></code>
@@ -138,10 +157,15 @@ but want to prevent partial matches to motifs.
 <code>--norc</code>
 Do not score the reverse complement DNA strand
 </xsl:template>
+<xsl:template match="command-option[@name='no-search']">
+<code>--no-search</code>
+This option turns off the search phase of <code>beadstring</code>.
+The HMM will be built if the <code>--model</code> option is specified, 
+but no sequence database need be provided.
+</xsl:template>
 <xsl:template match="command-option[@name='nspacer']">
 <code>--nspacer <i>&lt;value&gt;</i></code>
-- By default, beadonstring and anoops
-model each spacer using a single insert state.
+- By default each spacer is modeled using a single insert state.
 The distribution of spacer lengths produced by a single insert
 state is exponential in form.
 A more reasonable distribution would be a bell-shaped curve such as a Gaussian.

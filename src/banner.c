@@ -25,35 +25,43 @@
 #include "projrel.h"
 
 extern void banner(
-  char *program			/* name of program */
+  char *program, /* name of program */
+  FILE *outfile  /* destination for output */
 ) 
 {
   int i = strlen(ARCHIVE_DATE) - 9;
 
   /* announce the program */
-  PSTARS; printf("MEME - Motif discovery tool\n"); PSTARS;
-  printf("MEME version %s (Release date: %*.*s)\n\n"
-"For further information on how to interpret these results or to get\n"
-"a copy of the MEME software please access http://meme.nbcr.net.\n"
-"\n"
-"This file may be used as input to the MAST algorithm for searching\n"
-"sequence databases for matches to groups of motifs.  MAST is available\n"
-"for interactive use and downloading at http://meme.nbcr.net.\n",
-    VERSION, i, i, ARCHIVE_DATE+7);
-  PSTARS;
+  PSTARS(outfile); 
+  fprintf(outfile, "MEME - Motif discovery tool\n"); 
+  PSTARS(outfile);
+  fprintf(
+    outfile,
+    "MEME version %s (Release date: %*.*s)\n\n"
+    "For further information on how to interpret these results or to get\n"
+    "a copy of the MEME software please access http://meme.nbcr.net.\n"
+    "\n"
+    "This file may be used as input to the MAST algorithm for searching\n"
+    "sequence databases for matches to groups of motifs.  MAST is available\n"
+    "for interactive use and downloading at http://meme.nbcr.net.\n",
+    VERSION, i, i, ARCHIVE_DATE+7
+  );
+  PSTARS(outfile);
 
   /* print reference citation */
-  printf("\n\n");
-  PSTARS; printf("REFERENCE\n"); PSTARS;
-  printf(
-"If you use this program in your research, please cite:\n"
-"\n"
-"Timothy L. Bailey and Charles Elkan,\n"
-"\"Fitting a mixture model by expectation maximization to discover\n"
-"motifs in biopolymers\", Proceedings of the Second International\n"
-"Conference on Intelligent Systems for Molecular Biology, pp. 28-36,\n"
-"AAAI Press, Menlo Park, California, 1994.\n"
+  fprintf(outfile, "\n\n");
+  PSTARS(outfile); 
+  fprintf(outfile, "REFERENCE\n"); 
+  PSTARS(outfile);
+  fprintf(
+    outfile,
+    "If you use this program in your research, please cite:\n"
+    "\n"
+    "Timothy L. Bailey and Charles Elkan,\n"
+    "\"Fitting a mixture model by expectation maximization to discover\n"
+    "motifs in biopolymers\", Proceedings of the Second International\n"
+    "Conference on Intelligent Systems for Molecular Biology, pp. 28-36,\n"
+    "AAAI Press, Menlo Park, California, 1994.\n"
   );
-  PSTARS;
+  PSTARS(outfile);
 }
-

@@ -237,7 +237,7 @@ void print_parameters(
     fprintf(out_stream, "  Gap extension cost: %8.2g\n", gap_extend);
   }
   fprintf(out_stream, "  Fancy output format: %s\n",
-	  boolean_to_string(print_fancy));
+	  print_fancy ? "true" : "false");
   fprintf(out_stream, "\n");
 
   // Print the actual command line.
@@ -301,7 +301,7 @@ int compute_align_width
  *
  * Side effect: replaces the flanking Xs in the sequence with spaces.
  *************************************************************************/
-static void generate_match_sequence
+void generate_match_sequence
   (MHMM_T*  the_log_hmm,    // Log-odds version of the HMM.
    int      trace_start,    // Position in sequence to start trace at.
    int      trace_end,	    // Position in sequence to end trace at.
@@ -430,15 +430,15 @@ static BOOLEAN_T all_spaces
  * of this match.  These coordinates are then converted back into
  * segment-relative coordinates.
  *************************************************************************/
-static void compute_alignment_start_end
-  (int  align_width,
-   int  seq_length,
-   int  seq_offset,
-   int  start_match,
-   int  end_match,
-   int* align_start,
-   int* align_end)
-{
+void compute_alignment_start_end(
+  int  align_width,
+  int  seq_length,
+  int  seq_offset,
+  int  start_match,
+  int  end_match,
+  int* align_start,
+  int* align_end
+) {
   // Convert the start and end to absolute sequence coordinates.
   int absolute_start_match = start_match + seq_offset;
   int absolute_end_match = end_match + seq_offset;
@@ -473,7 +473,7 @@ static void compute_alignment_start_end
  * The formatted output is returned as a single string, which must
  * be freed by the caller.
  *************************************************************************/
-static void print_alignment
+void print_alignment
   (int      align_width,   // Number of characters in one alignment line.
    MHMM_T*  the_log_hmm,   // Log-odds version of the HMM.
    MATCH_T* this_match,	   // The match.
@@ -744,6 +744,7 @@ void store_sequence
       //fprintf(stderr, "Resized score_set to %d \n", score_set->n + ALLOCATE_BLOCK);
     }
     score_set->scores[score_set->n].s = viterbi_score;	/* unscaled score */
+			 get_alph_size(ALL_SIZE), 
     score_set->scores[score_set->n].t = length;
     score_set->scores[score_set->n].nhits = nhits;
     score_set->scores[score_set->n].span = span;
@@ -777,7 +778,12 @@ void store_sequence
     
   /* Allocate memory, if necessary. */
   if (num_stored >= num_allocated) {
-    num_allocated += ALLOCATE_BLOCK;
+    if (num_allocated > 0) {
+      num_allocated = 2 * num_allocated;
+    }
+    else {
+      num_allocated = ALLOCATE_BLOCK;
+    }
     stored_IDs =
       (char**)mm_realloc(stored_IDs, sizeof(char*) * num_allocated);
     stored_keys = 

@@ -57,6 +57,22 @@ MATRIX_T* allocate_matrix
    int num_columns);
 
 /**************************************************************************
+ * Duplicates a matrix.
+ **************************************************************************/
+MATRIX_T* duplicate_matrix
+  (MATRIX_T* matrix);
+
+/**************************************************************************
+ * Converts a theta score matrix of MEME to a MATRIX_T matrix
+ * Note that a new matrix is allocated that must be freed.
+ * theta   : the input matrix
+ * w       : width of motif  (= rows of input/output matrix)
+ * alength : alphabet length (= cols of input/output matrix)
+ **************************************************************************/
+MATRIX_T* convert_matrix
+  (double **theta, int w, int alength);
+
+/**************************************************************************
  * Grow a matrix by adding one row to it.  Signal an error if the row
  * does not have the same number of columns as the given matrix.
  **************************************************************************/
@@ -137,7 +153,7 @@ ARRAY_T* get_matrix_column
    MATRIX_T* matrix);
 
 /***********************************************************************
- * Set a column in a matrix. 
+ * Set a column in a matrix.
  ***********************************************************************/
 void set_matrix_column
   (ARRAY_T*  column,
@@ -390,16 +406,16 @@ void shuffle_matrix
 #endif
 
 /***********************************************************************
- * Get a selection of the matrix rows from index_start to index_stop 
+ * Get a selection of the matrix rows from index_start to index_stop
  * (including both indices).
   ***********************************************************************/
 /* Gets a selection of columns from a given matrix */
 void get_matrix_rows(
-		 int,//Start column index
-		 int,//End column index
-		 MATRIX_T*,//Input matrix
-		 MATRIX_T**//Output matrix
-		 );
+     int,//Start column index
+     int,//End column index
+     MATRIX_T*,//Input matrix
+     MATRIX_T**//Output matrix
+     );
 
 
 /*

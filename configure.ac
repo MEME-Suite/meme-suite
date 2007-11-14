@@ -156,8 +156,7 @@ AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
 AC_PROG_CC
-AC_PROG_RANLIB
-AC_CANONICAL_HOST
+AC_PROG_LIBTOOL
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 AC_PATH_PROG(LD, ld)
@@ -169,6 +168,8 @@ AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(QSTAT, qstat)
 AC_PATH_PROG(CONVERT, convert)
 AC_PATH_PROG(DOT, dot)
+AC_PATH_PROG(XML2_CONFIG, xml2-config)
+AC_PATH_PROG(XSLT_CONFIG, xslt-config)
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
@@ -181,7 +182,7 @@ AC_CHECK_LIB([m],
 # Checks for header files.
 AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS([arpa/inet.h fcntl.h limits.h netdb.h netinet/in.h stdlib.h string.h strings.h sys/socket.h sys/time.h unistd.h])
+AC_CHECK_HEADERS([arpa/inet.h ctype.h fcntl.h limits.h netdb.h netinet/in.h stdlib.h string.h strings.h sys/socket.h sys/time.h unistd.h ])
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
@@ -209,6 +210,41 @@ else
   ac_cc_opt="-O"
   ac_cc_warn=""
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
+fi
+
+# Set up default libxml2 settings
+# check for installed copy of libxml2
+build_libxml2="yes"
+if test -n "$XML2_CONFIG"; then
+  # Require at least version 2.6
+  required_libxml2_version="2006000"
+  LIBXML2_VERSION="`$XML2_CONFIG --version | \
+    awk 'BEGIN { FS = "."; } { printf "%d", ($1 * 1000 + $2) * 1000 + $3;}'`"
+  if test -n "$LIBXML2_VERSION" && \
+     test "$LIBXML2_VERSION"  -ge "$required_libxml2_version"; then 
+    build_libxml2="no"
+    LIBXML2_LIBS="`$XML2_CONFIG --libs`"
+    LIBXML2_CFLAGS="`$XML2_CONFIG --cflags`"
+  fi
+fi
+if test -z "$LIBXML2_LIBS"; then
+  AC_MSG_WARN([libxml2 library not found])
+  LIBXML2_LIBS="\${top_builddir}/src/libxml2/libxml2.la"
+  LIBXML2_CFLAGS="-I\${top_srcdir}/src/libxml2/include"
+fi
+
+# Set up default libxslt settings
+# check for installed copy of libxslt
+build_libxslt="yes"
+if test -n "$XSLT_CONFIG"; then
+  build_libxslt="no"
+  LIBXSLT_LIBS="`$XSLT_CONFIG --libs`"
+  LIBXSLT_CFLAGS="`$XSLT_CONFIG --cflags`"
+fi
+if test -z "$LIBXSLT_LIBS"; then
+  AC_MSG_WARN([libxslt library not found])
+  LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"
+  LIBXSLT_CFLAGS="-I\${top_srcdir}/src/"
 fi
 
 # who is installing 
@@ -277,7 +313,7 @@ AM_CONDITIONAL(WANT_DARWIN, test ["$MACHID" = darwin])
 # debugging
 AC_ARG_ENABLE(
     debug,
-    [  --enable-debug          Produce an executable with debugging symbols. Default is disabled.],
+    [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="-g";
      fi],
@@ -286,7 +322,7 @@ AC_ARG_ENABLE(
 # optimization
 AC_ARG_ENABLE(
     opt,
-    [  --enable-opt            Produce an executable with optimization. Default compiler dependent.],
+    [  --enable-opt             Produce an executable with optimization. Default compiler dependent.],
     [if test "$enableval" = "yes"; then
        OPT_FLAGS="$ac_cc_opt";
      fi],
@@ -343,7 +379,7 @@ fi
 # enable meme installation
 AC_ARG_ENABLE(
     meme,
-    [  --enable-meme           Build meme applications. Default is enabled.],
+    [  --enable-meme            Build meme applications. Default is enabled.],
     meme=$enableval;metameme=no, meme=yes)
 
 # enable metameme installation
@@ -355,17 +391,16 @@ AC_ARG_ENABLE(
 # enable installation of both meme and metameme
 AC_ARG_ENABLE(
     both,
-    [  --enable-both        Build meme and metameme applications. Default is disabled.],
+    [  --enable-both            Build meme and metameme applications. Default is disabled.],
     metameme=$enableval;meme=$enableval, )
 
 AM_CONDITIONAL(MEME, test ["$meme" != no])
 AM_CONDITIONAL(METAMEME, test ["$metameme" != no])
-AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 
 # enable only serial installation
 AC_ARG_ENABLE(
     serial,
-    [  --enable-serial         Produce only serial executables. Default parallel and serial.],
+    [  --enable-serial          Produce only serial executables. Default parallel and serial.],
     serial=$enableval, serial=no)
 if test "$serial" = "yes"; then
     parallel="no";
@@ -387,7 +422,7 @@ AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 # enable server installation
 AC_ARG_ENABLE(
     server,
-    [  --enable-server         Produce server executables. Default is enabled.],
+    [  --enable-server          Produce server executables. Default is enabled.],
     server=$enableval, server=yes)
 
 #if test "$parallel" = "no"; then
@@ -398,21 +433,39 @@ AM_CONDITIONAL(SERVER, test ["$server" != no])
 # enable client installation
 AC_ARG_ENABLE(
     client,
-    [  --enable-client         Produce client executables. Default is enabled.],
+    [  --enable-client          Produce client executables. Default is enabled.],
     client=$enableval, client=yes)
 AM_CONDITIONAL(CLIENT, test ["$client" != no])
 
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web            Build website applications. Default is disabled.],
+    [  --enable-web             Build website applications. Default is disabled.],
     web=$enableval, web=no)
 AM_CONDITIONAL(WEBSITE, test ["$web" != no])
+
+# enable building of included libxml2
+AC_ARG_ENABLE(
+    build_libxml2,
+    [  --enable-build-libxml2   Build included version of libxml2. Default is to use localy insstalled copy.],
+    build_libxml2=$enableval; \
+    LIBXML2_LIBS="\${top_builddir}/src/libxml2/libxml2.la"; \
+    LIBXML2_CFLAGS="-I\${top_srcdir}/src/libxml2/include" , )
+AM_CONDITIONAL(BUILD_LIBXML2, test ["$build_libxml2" = yes])
+
+# enable building of included libxslt
+AC_ARG_ENABLE(
+    build_libxslt,
+    [  --enable-build-libxslt   Build included version of libxslt. Default is to use localy insstalled copy.],
+    build_libxslt=$enableval; \
+    LIBXSLT_LIBS="\${top_builddir}/src/libxslt/libxslt.la"; \
+    LIBXSLT_CFLAGS="-I\${top_srcdir}/src/" , )
+AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL          Set url for the website. Default http://`hostname`/meme.],
+    [  --with-url=URL Set url for the website. Default http://`hostname`/meme.],
     [URL=$withval],
     [URL="http://$HOSTNAME/meme"])
 
@@ -426,7 +479,7 @@ AC_ARG_WITH(
 # set meme user 
 AC_ARG_WITH(
     user,
-    [  --with-user=USER        Set user for starting the servers. Default `whoami`.],
+    [  --with-user=USER   Set user for starting the servers. Default `whoami`.],
     [MEME_USER=$withval],
     [MEME_USER="$USER"])
 
@@ -507,6 +560,23 @@ AC_ARG_WITH(
     [QNAME=$withval],
     [QNAME=""])
 
+# set path to convert utility
+AC_ARG_WITH(
+    convert,
+    [  --with-convert=NAME     Set path to convert utility. Default is to take from user's PATH.],
+    [CONVERT=$withval],
+    [AC_PATH_PROG(CONVERT, convert)])
+AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
+
+# set path to dot utility
+AC_ARG_WITH(
+    dot,
+    [  --with-dot=NAME     Set path to dot utility. Default is to take from user's PATH.],
+    [CONVERT=$withval],
+    [AC_PATH_PROG(CONVERT, dot)])
+AC_DEFINE_UNQUOTED(DOT_PATH, "$dot", [Path to dot utility] )
+
+AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY="\${prefix}"
@@ -544,12 +614,20 @@ AC_SUBST(QTYPE)
 AC_SUBST(NPROCS)
 AC_SUBST(MAXTIME)
 AC_SUBST(QNAME)
+AC_SUBST(LIBXML2_CFLAGS)
+AC_SUBST(LIBXML2_LIBS)
+AC_SUBST(LIBXSLT_CFLAGS)
+AC_SUBST(LIBXSLT_LIBS)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
     etc/Makefile \
     scripts/Makefile \
     src/Makefile \
+    src/libxml2/Makefile \
+    src/libxml2/include/Makefile \
+    src/libxml2/include/libxml/Makefile \
+    src/libxslt/Makefile \
     src/parallel/Makefile \
     tests/Makefile \
     tests/common/Makefile \
@@ -570,17 +648,19 @@ AC_CONFIG_FILES([Makefile \
     website/images/Makefile])
 AC_OUTPUT
 
-# Raise error if external dependencies for Meta-MEME web
+# Raise warning if convert utility can't be found.
+if test -z "$CONVERT" -o ! -e "$CONVERT"
+then
+  AC_MSG_WARN( \
+    [The 'convert' utility required for the Meta-MEME web application \
+can't be found.] \
+  )
+fi
+
+# Raise errors if external dependencies for Meta-MEME web
 # application are missing.
 if test "$metameme" != "no" -a "$web" != "no"
 then
-  if test "$CONVERT" = ""
-  then
-    AC_MSG_ERROR( \
-      [The 'convert' utility required for the Meta-MEME web application \
-can't be found.] \
-    )
-  fi
   if test "$DOT" = ""
   then
     AC_MSG_ERROR( \
@@ -600,7 +680,7 @@ echo \
   Install UID:                ${MEME_USER}
   Version:                    ${VERSION}
   C compiler:                 ${CC}
-  C compiler flags:           ${CFLAGS} 
+  C compiler flags:           ${CFLAGS}
   Linker:                     ${LD}
   Special Libs:               ${LIBS}
   MPICC                       ${MPICC}
@@ -611,13 +691,19 @@ echo \
   MEME URL:                   ${URL}
   MEME WEB DIRECTORY:         ${WEBDIR}
   MEME CONTACT:               ${CONTACT}
+  MEME_LOGS:                  ${MEME_LOGS}
   METAMEME URL:               ${METAMEME_URL}
   METAMEME WEB DIRECTORY:     ${METAMEME_WEBDIR}
   METAMEME CONTACT:           ${METAMEME_CONTACT}
   PERL:                       ${PERL}
   CONVERT:                    ${CONVERT}
   DOT:                        ${DOT}
-  MEME_LOGS:                  ${MEME_LOGS}
+  BUILD LIBXML2:              ${build_libxml2}
+  LIBXML2 compiler flags:     ${LIBXML2_CFLAGS}
+  LIBXML2 libs:               ${LIBXML2_LIBS}
+  BUILD LIBXSLT:              ${build_libxslt}
+  LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
+  LIBXSLT libs:               ${LIBXSLT_LIBS}
 
   Run the following commands to compile, test and install meme:
         make   

@@ -1,0 +1,590 @@
+In file included from attrvt.c:17:
+libxslt.h:20:31: libxml/xmlversion.h: No such file or directory
+attrvt.c:21:30: libxml/xmlmemory.h: No such file or directory
+attrvt.c:22:25: libxml/tree.h: No such file or directory
+attrvt.c:23:26: libxml/xpath.h: No such file or directory
+attrvt.c:24:35: libxml/xpathInternals.h: No such file or directory
+In file included from attrvt.c:25:
+xslt.h:13:25: libxml/tree.h: No such file or directory
+In file included from attrvt.c:26:
+xsltutils.h:19:26: libxml/xpath.h: No such file or directory
+xsltutils.h:20:25: libxml/dict.h: No such file or directory
+xsltutils.h:21:29: libxml/xmlerror.h: No such file or directory
+In file included from xsltutils.h:23,
+                 from attrvt.c:26:
+xsltInternals.h:16:25: libxml/tree.h: No such file or directory
+xsltInternals.h:17:25: libxml/hash.h: No such file or directory
+xsltInternals.h:18:26: libxml/xpath.h: No such file or directory
+xsltInternals.h:19:29: libxml/xmlerror.h: No such file or directory
+xsltInternals.h:20:25: libxml/dict.h: No such file or directory
+xsltInternals.h:21:30: libxml/xmlstring.h: No such file or directory
+In file included from xsltInternals.h:24,
+                 from xsltutils.h:23,
+                 from attrvt.c:26:
+numbersInternals.h:13:25: libxml/tree.h: No such file or directory
+In file included from xsltInternals.h:24,
+                 from xsltutils.h:23,
+                 from attrvt.c:26:
+numbersInternals.h:29: warning: type defaults to `int' in declaration of `xmlChar'
+numbersInternals.h:29: warning: no semicolon at end of struct or union
+numbersInternals.h:29: syntax error before '*' token
+numbersInternals.h:30: syntax error before '*' token
+numbersInternals.h:30: warning: type defaults to `int' in declaration of `count'
+numbersInternals.h:30: warning: data definition has no type or storage class
+numbersInternals.h:31: syntax error before '*' token
+numbersInternals.h:31: warning: type defaults to `int' in declaration of `from'
+numbersInternals.h:31: warning: data definition has no type or storage class
+numbersInternals.h:32: syntax error before '*' token
+numbersInternals.h:32: warning: type defaults to `int' in declaration of `value'
+numbersInternals.h:32: warning: data definition has no type or storage class
+numbersInternals.h:33: syntax error before '*' token
+numbersInternals.h:33: warning: type defaults to `int' in declaration of `format'
+numbersInternals.h:33: warning: data definition has no type or storage class
+numbersInternals.h:38: syntax error before "doc"
+numbersInternals.h:38: warning: type defaults to `int' in declaration of `doc'
+numbersInternals.h:38: warning: data definition has no type or storage class
+numbersInternals.h:39: syntax error before "node"
+numbersInternals.h:39: warning: type defaults to `int' in declaration of `node'
+numbersInternals.h:39: warning: data definition has no type or storage class
+In file included from xsltutils.h:23,
+                 from attrvt.c:26:
+xsltInternals.h:233: syntax error before "xmlFreeFunc"
+xsltInternals.h:233: warning: no semicolon at end of struct or union
+xsltInternals.h:238: syntax error before '}' token
+xsltInternals.h:275: syntax error before "xmlChar"
+xsltInternals.h:275: warning: no semicolon at end of struct or union
+xsltInternals.h:277: syntax error before '*' token
+xsltInternals.h:277: warning: type defaults to `int' in declaration of `name'
+xsltInternals.h:277: warning: data definition has no type or storage class
+xsltInternals.h:278: syntax error before '*' token
+xsltInternals.h:278: warning: type defaults to `int' in declaration of `nameURI'
+xsltInternals.h:278: warning: data definition has no type or storage class
+xsltInternals.h:279: syntax error before '*' token
+xsltInternals.h:279: warning: type defaults to `int' in declaration of `mode'
+xsltInternals.h:279: warning: data definition has no type or storage class
+xsltInternals.h:280: syntax error before '*' token
+xsltInternals.h:280: warning: type defaults to `int' in declaration of `modeURI'
+xsltInternals.h:280: warning: data definition has no type or storage class
+xsltInternals.h:281: syntax error before "content"
+xsltInternals.h:281: warning: type defaults to `int' in declaration of `content'
+xsltInternals.h:281: warning: data definition has no type or storage class
+xsltInternals.h:282: syntax error before "elem"
+xsltInternals.h:282: warning: type defaults to `int' in declaration of `elem'
+xsltInternals.h:282: warning: data definition has no type or storage class
+xsltInternals.h:289: syntax error before '*' token
+xsltInternals.h:289: warning: type defaults to `int' in declaration of `inheritedNs'
+xsltInternals.h:289: warning: data definition has no type or storage class
+xsltInternals.h:295: syntax error before '}' token
+xsltInternals.h:306: syntax error before "xmlChar"
+xsltInternals.h:306: warning: no semicolon at end of struct or union
+xsltInternals.h:308: warning: type defaults to `int' in declaration of `digit'
+xsltInternals.h:308: warning: data definition has no type or storage class
+xsltInternals.h:309: syntax error before '*' token
+xsltInternals.h:309: warning: type defaults to `int' in declaration of `patternSeparator'
+xsltInternals.h:309: warning: data definition has no type or storage class
+xsltInternals.h:311: syntax error before '*' token
+xsltInternals.h:311: warning: type defaults to `int' in declaration of `minusSign'
+xsltInternals.h:311: warning: data definition has no type or storage class
+xsltInternals.h:312: syntax error before '*' token
+xsltInternals.h:312: warning: type defaults to `int' in declaration of `infinity'
+xsltInternals.h:312: warning: data definition has no type or storage class
+xsltInternals.h:313: syntax error before '*' token
+xsltInternals.h:313: warning: type defaults to `int' in declaration of `noNumber'
+xsltInternals.h:313: warning: data definition has no type or storage class
+xsltInternals.h:315: syntax error before '*' token
+xsltInternals.h:315: warning: type defaults to `int' in declaration of `decimalPoint'
+xsltInternals.h:315: warning: data definition has no type or storage class
+xsltInternals.h:316: syntax error before '*' token
+xsltInternals.h:316: warning: type defaults to `int' in declaration of `grouping'
+xsltInternals.h:316: warning: data definition has no type or storage class
+xsltInternals.h:317: syntax error before '*' token
+xsltInternals.h:317: warning: type defaults to `int' in declaration of `percent'
+xsltInternals.h:317: warning: data definition has no type or storage class
+xsltInternals.h:318: syntax error before '*' token
+xsltInternals.h:318: warning: type defaults to `int' in declaration of `permille'
+xsltInternals.h:318: warning: data definition has no type or storage class
+xsltInternals.h:319: syntax error before '*' token
+xsltInternals.h:319: warning: type defaults to `int' in declaration of `zeroDigit'
+xsltInternals.h:319: warning: data definition has no type or storage class
+xsltInternals.h:320: syntax error before '}' token
+xsltInternals.h:332: syntax error before "xmlDocPtr"
+xsltInternals.h:332: warning: no semicolon at end of struct or union
+xsltInternals.h:337: syntax error before '}' token
+xsltInternals.h:348: syntax error before "xmlNodePtr"
+xsltInternals.h:348: warning: no semicolon at end of struct or union
+xsltInternals.h:349: warning: type defaults to `int' in declaration of `name'
+xsltInternals.h:349: warning: data definition has no type or storage class
+xsltInternals.h:350: syntax error before '*' token
+xsltInternals.h:350: warning: type defaults to `int' in declaration of `nameURI'
+xsltInternals.h:350: warning: data definition has no type or storage class
+xsltInternals.h:351: syntax error before '*' token
+xsltInternals.h:351: warning: type defaults to `int' in declaration of `match'
+xsltInternals.h:351: warning: data definition has no type or storage class
+xsltInternals.h:352: syntax error before '*' token
+xsltInternals.h:352: warning: type defaults to `int' in declaration of `use'
+xsltInternals.h:352: warning: data definition has no type or storage class
+xsltInternals.h:353: syntax error before "comp"
+xsltInternals.h:353: warning: type defaults to `int' in declaration of `comp'
+xsltInternals.h:353: warning: data definition has no type or storage class
+xsltInternals.h:354: syntax error before "usecomp"
+xsltInternals.h:354: warning: type defaults to `int' in declaration of `usecomp'
+xsltInternals.h:354: warning: data definition has no type or storage class
+xsltInternals.h:355: syntax error before '*' token
+xsltInternals.h:355: warning: type defaults to `int' in declaration of `nsList'
+xsltInternals.h:355: warning: data definition has no type or storage class
+xsltInternals.h:357: syntax error before '}' token
+xsltInternals.h:369: syntax error before "xmlChar"
+xsltInternals.h:369: warning: no semicolon at end of struct or union
+xsltInternals.h:370: warning: type defaults to `int' in declaration of `nameURI'
+xsltInternals.h:370: warning: data definition has no type or storage class
+xsltInternals.h:371: syntax error before "keys"
+xsltInternals.h:371: warning: type defaults to `int' in declaration of `keys'
+xsltInternals.h:371: conflicting types for `keys'
+xsltInternals.h:333: previous declaration of `keys'
+xsltInternals.h:371: warning: data definition has no type or storage class
+xsltInternals.h:405: syntax error before "xmlNodePtr"
+xsltInternals.h:417: syntax error before "xmlNodePtr"
+xsltInternals.h:476: syntax error before "xmlNodePtr"
+xsltInternals.h:476: warning: no semicolon at end of struct or union
+xsltInternals.h:481: syntax error before '}' token
+xsltInternals.h:1369: syntax error before "xmlNodePtr"
+xsltInternals.h:1369: warning: no semicolon at end of struct or union
+xsltInternals.h:1375: syntax error before '*' token
+xsltInternals.h:1375: warning: type defaults to `int' in declaration of `stype'
+xsltInternals.h:1375: warning: data definition has no type or storage class
+xsltInternals.h:1378: syntax error before '*' token
+xsltInternals.h:1378: warning: type defaults to `int' in declaration of `order'
+xsltInternals.h:1378: warning: data definition has no type or storage class
+xsltInternals.h:1381: syntax error before '*' token
+xsltInternals.h:1381: warning: type defaults to `int' in declaration of `lang'
+xsltInternals.h:1381: warning: data definition has no type or storage class
+xsltInternals.h:1383: syntax error before '*' token
+xsltInternals.h:1383: warning: type defaults to `int' in declaration of `case_order'
+xsltInternals.h:1383: warning: data definition has no type or storage class
+xsltInternals.h:1386: syntax error before '*' token
+xsltInternals.h:1386: warning: type defaults to `int' in declaration of `use'
+xsltInternals.h:1386: warning: data definition has no type or storage class
+xsltInternals.h:1391: syntax error before '*' token
+xsltInternals.h:1391: warning: type defaults to `int' in declaration of `name'
+xsltInternals.h:1391: warning: data definition has no type or storage class
+xsltInternals.h:1393: syntax error before '*' token
+xsltInternals.h:1393: warning: type defaults to `int' in declaration of `ns'
+xsltInternals.h:1393: warning: data definition has no type or storage class
+xsltInternals.h:1396: syntax error before '*' token
+xsltInternals.h:1396: warning: type defaults to `int' in declaration of `mode'
+xsltInternals.h:1396: warning: data definition has no type or storage class
+xsltInternals.h:1397: syntax error before '*' token
+xsltInternals.h:1397: warning: type defaults to `int' in declaration of `modeURI'
+xsltInternals.h:1397: warning: data definition has no type or storage class
+xsltInternals.h:1399: syntax error before '*' token
+xsltInternals.h:1399: warning: type defaults to `int' in declaration of `test'
+xsltInternals.h:1399: warning: data definition has no type or storage class
+xsltInternals.h:1403: syntax error before '*' token
+xsltInternals.h:1403: warning: type defaults to `int' in declaration of `select'
+xsltInternals.h:1403: warning: data definition has no type or storage class
+xsltInternals.h:1406: syntax error before '*' token
+xsltInternals.h:1406: warning: type defaults to `int' in declaration of `filename'
+xsltInternals.h:1406: warning: data definition has no type or storage class
+xsltInternals.h:1411: syntax error before "comp"
+xsltInternals.h:1411: warning: type defaults to `int' in declaration of `comp'
+xsltInternals.h:1411: warning: data definition has no type or storage class
+xsltInternals.h:1412: syntax error before '*' token
+xsltInternals.h:1412: warning: type defaults to `int' in declaration of `nsList'
+xsltInternals.h:1412: warning: data definition has no type or storage class
+xsltInternals.h:1414: syntax error before '}' token
+xsltInternals.h:1432: warning: type defaults to `int' in declaration of `xmlChar'
+xsltInternals.h:1432: warning: no semicolon at end of struct or union
+xsltInternals.h:1432: syntax error before '*' token
+xsltInternals.h:1433: syntax error before '*' token
+xsltInternals.h:1433: warning: type defaults to `int' in declaration of `nameURI'
+xsltInternals.h:1433: warning: data definition has no type or storage class
+xsltInternals.h:1434: syntax error before '*' token
+xsltInternals.h:1434: warning: type defaults to `int' in declaration of `select'
+xsltInternals.h:1434: warning: data definition has no type or storage class
+xsltInternals.h:1435: syntax error before "tree"
+xsltInternals.h:1435: warning: type defaults to `int' in declaration of `tree'
+xsltInternals.h:1435: warning: data definition has no type or storage class
+xsltInternals.h:1437: syntax error before "value"
+xsltInternals.h:1437: warning: type defaults to `int' in declaration of `value'
+xsltInternals.h:1437: conflicting types for `value'
+numbersInternals.h:32: previous declaration of `value'
+xsltInternals.h:1437: warning: data definition has no type or storage class
+xsltInternals.h:1438: syntax error before "fragment"
+xsltInternals.h:1438: warning: type defaults to `int' in declaration of `fragment'
+xsltInternals.h:1438: warning: data definition has no type or storage class
+xsltInternals.h:1445: syntax error before '}' token
+xsltInternals.h:1497: syntax error before "xmlDocPtr"
+xsltInternals.h:1497: warning: no semicolon at end of struct or union
+xsltInternals.h:1498: warning: type defaults to `int' in declaration of `stripSpaces'
+xsltInternals.h:1498: warning: data definition has no type or storage class
+xsltInternals.h:1501: syntax error before "cdataSection"
+xsltInternals.h:1501: warning: type defaults to `int' in declaration of `cdataSection'
+xsltInternals.h:1501: warning: data definition has no type or storage class
+xsltInternals.h:1527: syntax error before "nsAliases"
+xsltInternals.h:1527: warning: type defaults to `int' in declaration of `nsAliases'
+xsltInternals.h:1527: warning: data definition has no type or storage class
+xsltInternals.h:1532: syntax error before "attributeSets"
+xsltInternals.h:1532: warning: type defaults to `int' in declaration of `attributeSets'
+xsltInternals.h:1532: warning: data definition has no type or storage class
+xsltInternals.h:1538: syntax error before "nsHash"
+xsltInternals.h:1538: warning: type defaults to `int' in declaration of `nsHash'
+xsltInternals.h:1538: warning: data definition has no type or storage class
+xsltInternals.h:1553: conflicting types for `keys'
+xsltInternals.h:371: previous declaration of `keys'
+xsltInternals.h:1558: syntax error before '*' token
+xsltInternals.h:1558: warning: type defaults to `int' in declaration of `method'
+xsltInternals.h:1558: warning: data definition has no type or storage class
+xsltInternals.h:1559: syntax error before '*' token
+xsltInternals.h:1559: warning: type defaults to `int' in declaration of `methodURI'
+xsltInternals.h:1559: warning: data definition has no type or storage class
+xsltInternals.h:1560: syntax error before '*' token
+xsltInternals.h:1560: warning: type defaults to `int' in declaration of `version'
+xsltInternals.h:1560: warning: data definition has no type or storage class
+xsltInternals.h:1561: syntax error before '*' token
+xsltInternals.h:1561: warning: type defaults to `int' in declaration of `encoding'
+xsltInternals.h:1561: warning: data definition has no type or storage class
+xsltInternals.h:1569: syntax error before '*' token
+xsltInternals.h:1569: warning: type defaults to `int' in declaration of `doctypePublic'
+xsltInternals.h:1569: warning: data definition has no type or storage class
+xsltInternals.h:1570: syntax error before '*' token
+xsltInternals.h:1570: warning: type defaults to `int' in declaration of `doctypeSystem'
+xsltInternals.h:1570: warning: data definition has no type or storage class
+xsltInternals.h:1572: syntax error before '*' token
+xsltInternals.h:1572: warning: type defaults to `int' in declaration of `mediaType'
+xsltInternals.h:1572: warning: data definition has no type or storage class
+xsltInternals.h:1581: syntax error before '*' token
+xsltInternals.h:1581: warning: type defaults to `int' in declaration of `exclPrefix'
+xsltInternals.h:1581: warning: data definition has no type or storage class
+xsltInternals.h:1582: syntax error before '*' token
+xsltInternals.h:1582: warning: type defaults to `int' in declaration of `exclPrefixTab'
+xsltInternals.h:1582: warning: data definition has no type or storage class
+xsltInternals.h:1591: syntax error before "extInfos"
+xsltInternals.h:1591: warning: type defaults to `int' in declaration of `extInfos'
+xsltInternals.h:1591: warning: data definition has no type or storage class
+xsltInternals.h:1602: syntax error before "dict"
+xsltInternals.h:1602: warning: type defaults to `int' in declaration of `dict'
+xsltInternals.h:1602: warning: data definition has no type or storage class
+xsltInternals.h:1611: syntax error before '*' token
+xsltInternals.h:1611: warning: type defaults to `int' in declaration of `defaultAlias'
+xsltInternals.h:1611: warning: data definition has no type or storage class
+xsltInternals.h:1636: syntax error before '}' token
+xsltInternals.h:1641: syntax error before "xmlDocPtr"
+xsltInternals.h:1641: warning: no semicolon at end of struct or union
+xsltInternals.h:1651: syntax error before '}' token
+xsltInternals.h:1686: syntax error before "xmlHashTablePtr"
+xsltInternals.h:1686: warning: no semicolon at end of struct or union
+xsltInternals.h:1687: warning: type defaults to `int' in declaration of `extElements'
+xsltInternals.h:1687: warning: data definition has no type or storage class
+xsltInternals.h:1688: syntax error before "extInfos"
+xsltInternals.h:1688: warning: type defaults to `int' in declaration of `extInfos'
+xsltInternals.h:1688: warning: data definition has no type or storage class
+xsltInternals.h:1690: syntax error before '*' token
+xsltInternals.h:1690: warning: type defaults to `int' in declaration of `mode'
+xsltInternals.h:1690: warning: data definition has no type or storage class
+xsltInternals.h:1691: syntax error before '*' token
+xsltInternals.h:1691: warning: type defaults to `int' in declaration of `modeURI'
+xsltInternals.h:1691: warning: data definition has no type or storage class
+xsltInternals.h:1696: syntax error before "node"
+xsltInternals.h:1696: warning: type defaults to `int' in declaration of `node'
+xsltInternals.h:1696: warning: data definition has no type or storage class
+xsltInternals.h:1697: syntax error before "nodeList"
+xsltInternals.h:1697: warning: type defaults to `int' in declaration of `nodeList'
+xsltInternals.h:1697: warning: data definition has no type or storage class
+xsltInternals.h:1700: syntax error before "output"
+xsltInternals.h:1700: warning: type defaults to `int' in declaration of `output'
+xsltInternals.h:1700: warning: data definition has no type or storage class
+xsltInternals.h:1701: syntax error before "insert"
+xsltInternals.h:1701: warning: type defaults to `int' in declaration of `insert'
+xsltInternals.h:1701: warning: data definition has no type or storage class
+xsltInternals.h:1703: syntax error before "xpathCtxt"
+xsltInternals.h:1703: warning: type defaults to `int' in declaration of `xpathCtxt'
+xsltInternals.h:1703: warning: data definition has no type or storage class
+xsltInternals.h:1709: syntax error before "globalVars"
+xsltInternals.h:1709: warning: type defaults to `int' in declaration of `globalVars'
+xsltInternals.h:1709: warning: data definition has no type or storage class
+xsltInternals.h:1711: syntax error before "inst"
+xsltInternals.h:1711: warning: type defaults to `int' in declaration of `inst'
+xsltInternals.h:1711: warning: data definition has no type or storage class
+xsltInternals.h:1732: syntax error before "error"
+xsltInternals.h:1732: warning: type defaults to `int' in declaration of `error'
+xsltInternals.h:1732: warning: data definition has no type or storage class
+xsltInternals.h:1741: syntax error before "tmpRVT"
+xsltInternals.h:1741: warning: type defaults to `int' in declaration of `tmpRVT'
+xsltInternals.h:1741: warning: data definition has no type or storage class
+xsltInternals.h:1742: syntax error before "persistRVT"
+xsltInternals.h:1742: warning: type defaults to `int' in declaration of `persistRVT'
+xsltInternals.h:1742: warning: data definition has no type or storage class
+xsltInternals.h:1748: syntax error before '*' token
+xsltInternals.h:1748: warning: type defaults to `int' in declaration of `lasttext'
+xsltInternals.h:1748: warning: data definition has no type or storage class
+xsltInternals.h:1762: syntax error before "dict"
+xsltInternals.h:1762: warning: type defaults to `int' in declaration of `dict'
+xsltInternals.h:1762: warning: data definition has no type or storage class
+xsltInternals.h:1763: syntax error before "tmpDoc"
+xsltInternals.h:1763: warning: type defaults to `int' in declaration of `tmpDoc'
+xsltInternals.h:1763: warning: data definition has no type or storage class
+xsltInternals.h:1771: syntax error before "initialContextNode"
+xsltInternals.h:1771: warning: type defaults to `int' in declaration of `initialContextNode'
+xsltInternals.h:1771: warning: data definition has no type or storage class
+xsltInternals.h:1772: syntax error before "initialContextDoc"
+xsltInternals.h:1772: warning: type defaults to `int' in declaration of `initialContextDoc'
+xsltInternals.h:1772: warning: data definition has no type or storage class
+xsltInternals.h:1775: syntax error before "localRVT"
+xsltInternals.h:1775: warning: type defaults to `int' in declaration of `localRVT'
+xsltInternals.h:1775: warning: data definition has no type or storage class
+xsltInternals.h:1778: syntax error before "localRVTBase"
+xsltInternals.h:1778: warning: type defaults to `int' in declaration of `localRVTBase'
+xsltInternals.h:1778: warning: data definition has no type or storage class
+xsltInternals.h:1835: warning: type defaults to `int' in declaration of `xmlChar'
+xsltInternals.h:1835: syntax error before '*' token
+xsltInternals.h:1839: syntax error before '*' token
+xsltInternals.h:1844: syntax error before "xmlChar"
+xsltInternals.h:1848: syntax error before "xmlDocPtr"
+xsltInternals.h:1851: syntax error before "xmlNodePtr"
+xsltInternals.h:1853: syntax error before "doc"
+xsltInternals.h:1855: syntax error before "doc"
+xsltInternals.h:1858: syntax error before "doc"
+xsltInternals.h:1862: syntax error before "xmlNodePtr"
+xsltInternals.h:1864: syntax error before "xsltFormatNumberConversion"
+xsltInternals.h:1865: syntax error before "xmlChar"
+xsltInternals.h:1867: warning: type defaults to `int' in declaration of `xsltFormatNumberConversion'
+xsltInternals.h:1867: warning: data definition has no type or storage class
+xsltInternals.h:1871: syntax error before "xmlNodePtr"
+xsltInternals.h:1880: syntax error before "xsltCreateRVT"
+xsltInternals.h:1880: warning: type defaults to `int' in declaration of `xsltCreateRVT'
+xsltInternals.h:1880: warning: data definition has no type or storage class
+xsltInternals.h:1883: syntax error before "xmlDocPtr"
+xsltInternals.h:1886: syntax error before "xmlDocPtr"
+xsltInternals.h:1889: syntax error before "xmlDocPtr"
+xsltInternals.h:1893: syntax error before "xmlXPathObjectPtr"
+xsltInternals.h:1901: syntax error before "xmlDocPtr"
+xsltInternals.h:1915: syntax error before "xmlAttrPtr"
+xsltInternals.h:1916: syntax error before '*' token
+xsltInternals.h:1919: syntax error before "xmlNodePtr"
+xsltInternals.h:1919: warning: type defaults to `int' in declaration of `xsltEvalAVT'
+xsltInternals.h:1919: warning: data definition has no type or storage class
+In file included from attrvt.c:26:
+xsltutils.h:85: syntax error before '*' token
+xsltutils.h:86: syntax error before "node"
+xsltutils.h:88: warning: type defaults to `int' in declaration of `xsltGetNsProp'
+xsltutils.h:88: warning: data definition has no type or storage class
+xsltutils.h:89: syntax error before '*' token
+xsltutils.h:91: syntax error before "xmlNodePtr"
+xsltutils.h:93: warning: type defaults to `int' in declaration of `xsltGetCNsProp'
+xsltutils.h:93: warning: data definition has no type or storage class
+xsltutils.h:140: syntax error before "xsltGenericError"
+xsltutils.h:140: warning: type defaults to `int' in declaration of `xsltGenericError'
+xsltutils.h:140: warning: data definition has no type or storage class
+xsltutils.h:142: syntax error before "xsltGenericDebug"
+xsltutils.h:142: warning: type defaults to `int' in declaration of `xsltGenericDebug'
+xsltutils.h:142: warning: data definition has no type or storage class
+xsltutils.h:148: syntax error before "xmlNodePtr"
+xsltutils.h:151: syntax error before "xmlNodePtr"
+xsltutils.h:155: syntax error before "xmlGenericErrorFunc"
+xsltutils.h:158: syntax error before "xmlGenericErrorFunc"
+xsltutils.h:162: syntax error before "xmlGenericErrorFunc"
+xsltutils.h:166: syntax error before "xmlNodePtr"
+xsltutils.h:178: syntax error before "list"
+xsltutils.h:186: syntax error before "xmlNodePtr"
+xsltutils.h:190: syntax error before "xmlNodePtr"
+xsltutils.h:192: syntax error before '*' token
+xsltutils.h:194: syntax error before "xmlNodePtr"
+xsltutils.h:194: warning: type defaults to `int' in declaration of `xsltComputeSortResult'
+xsltutils.h:194: warning: data definition has no type or storage class
+xsltutils.h:200: syntax error before '*' token
+xsltutils.h:201: syntax error before "dict"
+xsltutils.h:203: warning: type defaults to `int' in declaration of `xsltSplitQName'
+xsltutils.h:203: warning: data definition has no type or storage class
+xsltutils.h:204: syntax error before '*' token
+xsltutils.h:205: syntax error before "node"
+xsltutils.h:206: warning: type defaults to `int' in declaration of `xsltGetQNameURI'
+xsltutils.h:206: warning: data definition has no type or storage class
+xsltutils.h:208: syntax error before '*' token
+xsltutils.h:210: syntax error before "xmlNodePtr"
+xsltutils.h:211: warning: type defaults to `int' in declaration of `xsltGetQNameURI2'
+xsltutils.h:211: warning: data definition has no type or storage class
+xsltutils.h:217: syntax error before "buf"
+xsltutils.h:222: syntax error before "xmlDocPtr"
+xsltutils.h:226: syntax error before '*' token
+xsltutils.h:231: syntax error before "xmlDocPtr"
+xsltutils.h:234: syntax error before '*' token
+xsltutils.h:243: syntax error before "xsltXPathCompile"
+xsltutils.h:244: warning: type defaults to `int' in declaration of `xmlChar'
+xsltutils.h:244: syntax error before '*' token
+xsltutils.h:244: warning: type defaults to `int' in declaration of `xsltXPathCompile'
+xsltutils.h:244: warning: data definition has no type or storage class
+xsltutils.h:251: syntax error before "FILE"
+xsltutils.h:253: syntax error before "xsltGetProfileInformation"
+xsltutils.h:253: warning: type defaults to `int' in declaration of `xsltGetProfileInformation'
+xsltutils.h:253: warning: data definition has no type or storage class
+xsltutils.h:286: syntax error before "cur"
+xsltutils.h:288: syntax error before "xmlNodePtr"
+xsltutils.h:299: syntax error before "xmlNodePtr"
+In file included from attrvt.c:28:
+templates.h:14:26: libxml/xpath.h: No such file or directory
+templates.h:15:35: libxml/xpathInternals.h: No such file or directory
+In file included from attrvt.c:28:
+templates.h:25: syntax error before "xmlXPathCompExprPtr"
+templates.h:28: syntax error before '*' token
+templates.h:30: syntax error before "xmlNodePtr"
+templates.h:31: warning: type defaults to `int' in declaration of `xsltEvalTemplateString'
+templates.h:31: warning: data definition has no type or storage class
+templates.h:32: syntax error before '*' token
+templates.h:34: syntax error before "xmlNodePtr"
+templates.h:36: warning: type defaults to `int' in declaration of `xsltEvalAttrValueTemplate'
+templates.h:36: warning: data definition has no type or storage class
+templates.h:37: syntax error before '*' token
+templates.h:39: syntax error before "xmlNodePtr"
+templates.h:42: warning: type defaults to `int' in declaration of `xsltEvalStaticAttrValueTemplate'
+templates.h:42: warning: data definition has no type or storage class
+templates.h:45: syntax error before '*' token
+templates.h:47: syntax error before "xmlXPathCompExprPtr"
+templates.h:47: warning: type defaults to `int' in declaration of `xsltEvalXPathString'
+templates.h:47: warning: data definition has no type or storage class
+templates.h:48: syntax error before '*' token
+templates.h:50: syntax error before "xmlXPathCompExprPtr"
+templates.h:52: warning: type defaults to `int' in declaration of `xsltEvalXPathStringNs'
+templates.h:52: warning: data definition has no type or storage class
+templates.h:54: syntax error before '*' token
+templates.h:56: syntax error before "xmlNodePtr"
+templates.h:56: warning: type defaults to `int' in declaration of `xsltTemplateProcess'
+templates.h:56: warning: data definition has no type or storage class
+templates.h:58: syntax error before "xsltAttrListTemplateProcess"
+templates.h:59: syntax error before "xmlNodePtr"
+templates.h:60: warning: type defaults to `int' in declaration of `xsltAttrListTemplateProcess'
+templates.h:60: warning: data definition has no type or storage class
+templates.h:62: syntax error before "xsltAttrTemplateProcess"
+templates.h:63: syntax error before "xmlNodePtr"
+templates.h:64: warning: type defaults to `int' in declaration of `xsltAttrTemplateProcess'
+templates.h:64: warning: data definition has no type or storage class
+templates.h:65: syntax error before '*' token
+templates.h:67: warning: type defaults to `int' in declaration of `xmlChar'
+templates.h:67: syntax error before '*' token
+templates.h:67: warning: type defaults to `int' in declaration of `xsltAttrTemplateValueProcess'
+templates.h:67: warning: data definition has no type or storage class
+templates.h:68: syntax error before '*' token
+templates.h:70: warning: type defaults to `int' in declaration of `xmlChar'
+templates.h:70: syntax error before '*' token
+templates.h:71: warning: type defaults to `int' in declaration of `xsltAttrTemplateValueProcessNode'
+templates.h:71: warning: data definition has no type or storage class
+attrvt.c:46: syntax error before "xmlNsPtr"
+attrvt.c:46: warning: no semicolon at end of struct or union
+attrvt.c:52: syntax error before '}' token
+attrvt.c: In function `xsltNewAttrVT':
+attrvt.c:66: warning: implicit declaration of function `xmlMalloc'
+attrvt.c:66: sizeof applied to an incomplete type
+attrvt.c:70: dereferencing pointer to incomplete type
+attrvt.c:73: sizeof applied to an incomplete type
+attrvt.c:73: sizeof applied to an incomplete type
+attrvt.c:73: sizeof applied to an incomplete type
+attrvt.c:73: sizeof applied to an incomplete type
+attrvt.c:73: sizeof applied to an incomplete type
+attrvt.c:73: sizeof applied to an incomplete type
+attrvt.c:75: dereferencing pointer to incomplete type
+attrvt.c:76: dereferencing pointer to incomplete type
+attrvt.c:77: dereferencing pointer to incomplete type
+attrvt.c:78: dereferencing pointer to incomplete type
+attrvt.c:78: dereferencing pointer to incomplete type
+attrvt.c:83: dereferencing pointer to incomplete type
+attrvt.c: In function `xsltFreeAttrVT':
+attrvt.c:100: dereferencing pointer to incomplete type
+attrvt.c:101: dereferencing pointer to incomplete type
+attrvt.c:102: dereferencing pointer to incomplete type
+attrvt.c:103: warning: implicit declaration of function `xmlFree'
+attrvt.c:103: `xmlChar' undeclared (first use in this function)
+attrvt.c:103: (Each undeclared identifier is reported only once
+attrvt.c:103: for each function it appears in.)
+attrvt.c:103: syntax error before ')' token
+attrvt.c:103: dereferencing pointer to incomplete type
+attrvt.c:103: syntax error before ')' token
+attrvt.c:104: dereferencing pointer to incomplete type
+attrvt.c:105: warning: implicit declaration of function `xmlXPathFreeCompExpr'
+attrvt.c:105: `xmlXPathCompExprPtr' undeclared (first use in this function)
+attrvt.c:105: syntax error before "avt"
+attrvt.c:107: dereferencing pointer to incomplete type
+attrvt.c:108: syntax error before "avt"
+attrvt.c:109: dereferencing pointer to incomplete type
+attrvt.c:110: dereferencing pointer to incomplete type
+attrvt.c:111: syntax error before ')' token
+attrvt.c:111: dereferencing pointer to incomplete type
+attrvt.c:111: syntax error before ')' token
+attrvt.c:113: dereferencing pointer to incomplete type
+attrvt.c:114: dereferencing pointer to incomplete type
+attrvt.c: In function `xsltFreeAVTList':
+attrvt.c:129: dereferencing pointer to incomplete type
+attrvt.c: In function `xsltSetAttrVTsegment':
+attrvt.c:148: dereferencing pointer to incomplete type
+attrvt.c:148: dereferencing pointer to incomplete type
+attrvt.c:149: warning: implicit declaration of function `xmlRealloc'
+attrvt.c:149: sizeof applied to an incomplete type
+attrvt.c:150: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:154: dereferencing pointer to incomplete type
+attrvt.c:155: dereferencing pointer to incomplete type
+attrvt.c:157: dereferencing pointer to incomplete type
+attrvt.c:157: dereferencing pointer to incomplete type
+attrvt.c: At top level:
+attrvt.c:171: syntax error before "xmlAttrPtr"
+attrvt.c: In function `xsltCompileAttr':
+attrvt.c:172: syntax error before '*' token
+attrvt.c:173: syntax error before '*' token
+attrvt.c:174: `xmlChar' undeclared (first use in this function)
+attrvt.c:174: `ret' undeclared (first use in this function)
+attrvt.c:175: `expr' undeclared (first use in this function)
+attrvt.c:179: `style' undeclared (first use in this function)
+attrvt.c:179: `attr' undeclared (first use in this function)
+attrvt.c:181: `XML_TEXT_NODE' undeclared (first use in this function)
+attrvt.c:189: `str' undeclared (first use in this function)
+attrvt.c:190: warning: implicit declaration of function `xmlStrchr'
+attrvt.c:190: warning: comparison between pointer and integer
+attrvt.c:191: warning: comparison between pointer and integer
+attrvt.c:195: called object is not a function
+attrvt.c:200: called object is not a function
+attrvt.c:212: dereferencing pointer to incomplete type
+attrvt.c:212: warning: implicit declaration of function `xmlGetNsList'
+attrvt.c:213: dereferencing pointer to incomplete type
+attrvt.c:214: dereferencing pointer to incomplete type
+attrvt.c:217: dereferencing pointer to incomplete type
+attrvt.c:219: `cur' undeclared (first use in this function)
+attrvt.c:224: warning: implicit declaration of function `xmlStrncat'
+attrvt.c:238: dereferencing pointer to incomplete type
+attrvt.c:239: dereferencing pointer to incomplete type
+attrvt.c:256: warning: implicit declaration of function `xmlStrndup'
+attrvt.c:261: called object is not a function
+attrvt.c:264: `xmlXPathCompExprPtr' undeclared (first use in this function)
+attrvt.c:264: syntax error before "comp"
+attrvt.c:267: warning: comparison between pointer and integer
+attrvt.c:274: dereferencing pointer to incomplete type
+attrvt.c:275: dereferencing pointer to incomplete type
+attrvt.c:307: dereferencing pointer to incomplete type
+attrvt.c:308: dereferencing pointer to incomplete type
+attrvt.c: At top level:
+attrvt.c:348: syntax error before '*' token
+attrvt.c:349: syntax error before "xmlNodePtr"
+attrvt.c:349: warning: return type defaults to `int'
+attrvt.c: In function `xsltEvalAVT':
+attrvt.c:350: `xmlChar' undeclared (first use in this function)
+attrvt.c:350: `ret' undeclared (first use in this function)
+attrvt.c:350: `tmp' undeclared (first use in this function)
+attrvt.c:350: warning: left-hand operand of comma expression has no effect
+attrvt.c:351: `xmlXPathCompExprPtr' undeclared (first use in this function)
+attrvt.c:351: syntax error before "comp"
+attrvt.c:352: `avt' undeclared (first use in this function)
+attrvt.c:356: `ctxt' undeclared (first use in this function)
+attrvt.c:356: warning: comparison between pointer and integer
+attrvt.c:358: dereferencing pointer to incomplete type
+attrvt.c:359: dereferencing pointer to incomplete type
+attrvt.c:361: warning: implicit declaration of function `xmlStrcat'
+attrvt.c:361: syntax error before "xmlChar"
+attrvt.c:363: syntax error before "cur"
+attrvt.c:364: dereferencing pointer to incomplete type
+attrvt.c:364: dereferencing pointer to incomplete type
+attrvt.c: At top level:
+xsltInternals.h:1409: storage size of `numdata' isn't known
+make: *** [attrvt.lo] Error 1

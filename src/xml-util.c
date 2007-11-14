@@ -1,0 +1,155 @@
+/**************************************************************************
+ * FILE: xml-io.c
+ * CREATE DATE: 8/3/2007
+ * AUTHOR: William Stafford Noble, Tim Bailey, and Charles Grant
+ * PROJECT: MEME
+ * COPYRIGHT: 2007, University of Washington
+ * DESCRIPTION: Utility functions for reading XML files.
+ **************************************************************************/
+
+#include <assert.h>
+#include "alphabet.h"
+#include "array.h"
+#include "utils.h"
+#include "xml-util.h"
+
+/***********************************************************************
+ * Look up a set of elments using an XPath string.
+ * Caller is responsible for freeing the xmlXPathObj.
+ ***********************************************************************/
+xmlXPathObjectPtr xpath_query(
+  xmlXPathContextPtr xpath_ctxt,
+  char* path
+) {
+
+  xmlXPathObjectPtr xpathObj = NULL;
+
+  xpathObj = xmlXPathEvalExpression(path, xpath_ctxt);
+  if(xpathObj == NULL) {
+      die("Error: unable to evaluate xpath expression %s.", path);
+  }
+
+  return xpathObj;
+
+}
+
+/***********************************************************************
+ * Read a property from an XML node.
+ * Caller is responsible for freeing the xmlChar string.
+ ***********************************************************************/
+xmlChar* read_xml_node_property(
+  xmlNodePtr node, 
+  char* property_name
+) {
+
+  xmlChar* property = xmlGetProp(node, property_name);
+  if (property == NULL) {
+    die(
+      "Error: unable to retreive property %s in tag %s.\n",
+      property_name,
+      node->name
+    );
+  }
+
+  return property;
+
+}
+
+/***********************************************************************
+ * Read and set the alphabet from a parsed XML document.
+ ***********************************************************************/
+void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
+
+  xmlXPathObjectPtr xpathObj = NULL;
+  xmlChar* property = NULL;
+
+  xpathObj = xpath_query(xpath_ctxt, "//*/alphabet");
+  property = read_xml_node_property(
+    xpathObj->nodesetval->nodeTab[0], 
+    "length"
+  );
+  int alph_size = atoi(property);
+  xmlFree(property);
+  xmlXPathFreeObject(xpathObj);
+
+  xpathObj = xpath_query(xpath_ctxt, "//*/alphabet/letter");
+  // The stated size of the alphabet had better match the
+  // number of letter elements in the alphabet.
+  assert(alph_size == xpathObj->nodesetval->nodeNr);
+  char* buffer = mm_calloc(sizeof(char), alph_size);
+  int i = 0;
+  xmlNodePtr currLetterNode = NULL;
+  for (i = 0; i < alph_size; i++) {
+    currLetterNode = xpathObj->nodesetval->nodeTab[i];
+    if (currLetterNode == NULL) {
+      die("Error: missing letter %d in alphabet.\n", i);
+    }
+    // Get the letter symbol attribute
+    property = read_xml_node_property(currLetterNode, "symbol");
+    buffer[i] = *property;
+  }
+  buffer[i] = 0;
+  set_alphabet(verbosity, buffer);
+
+  myfree(buffer);
+  xmlFree(property);
+  xmlXPathFreeObject(xpathObj);
+
+}
+
+/***********************************************************************
+ * Read the background letter frequencies from XML.
+ * Caller is responsible for freeing the returned array.
+ ***********************************************************************/
+ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
+
+  xmlXPathObjectPtr xpathObj = NULL;
+  ATYPE    value;
+  ARRAY_T* bg_freqs;
+
+  int alph_size = get_alph_size(ALPH_SIZE);
+
+  // Use XPATH to get the background frequencies from XML
+  xpathObj = xpath_query(
+    xpath_ctxt, 
+    "//*/background_frequencies/alphabet_array/value"
+  );
+  int num_values = (xpathObj->nodesetval ? xpathObj->nodesetval->nodeNr : 0);
+  xmlXPathFreeObject(xpathObj);
+
+  // The number of background frequences should match the alphabet size.
+  assert(num_values == alph_size);
+
+  // Allocate the array.
+  bg_freqs= allocate_array(get_alph_size(ALL_SIZE));
+
+  // XML doesn't enforce any order on the emission probability values,
+  // so force reading bg frequency values in alphabet order.
+  const int MAX_XPATH_EXPRESSION = 200;
+  char xpath_expression[MAX_XPATH_EXPRESSION];
+  xmlNodePtr currValueNode = NULL;
+  int i_node = 0;
+  for (i_node = 0; i_node < alph_size; i_node++) {
+    // Build the XPATH expression to get bg freq for a character.
+    snprintf(
+      xpath_expression,
+      MAX_XPATH_EXPRESSION,
+      "//*/background_frequencies/"
+      "alphabet_array/value[@letter_id='letter_%c']",
+      get_alph_char(i_node)
+    );
+    // Read the selected bg frequency.
+    xpathObj = xpath_query(xpath_ctxt, xpath_expression);
+    // Should only find one node
+    assert(xpathObj->nodesetval->nodeNr == 1);
+    // Decode from node set to numeric value for bg freq.
+    currValueNode = xpathObj->nodesetval->nodeTab[0];
+    xmlXPathFreeObject(xpathObj);
+    value = xmlXPathCastNodeToNumber(currValueNode);
+    set_array_item(i_node, value, bg_freqs);
+  }
+
+  return bg_freqs;
+
+}
+

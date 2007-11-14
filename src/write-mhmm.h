@@ -26,4 +26,39 @@ void write_mhmm
    MHMM_T*   the_hmm,     /* The HMM. */
    FILE*     model_file);  /* The file to be written to. */
 
+/*************************************************************************
+ * void write_mhmm_to_file
+ *
+ * Write a hidden markov model in MHMM format to file with the given name.
+ *
+ * IN: filename - the name of the file to be created.
+ *     the_hmm - the HMM
+ * OUT: ---
+ * SIDE EFFECT: An MHMM-style HMM is written to the named file.
+ *************************************************************************/
+void write_mhmm_to_file(
+  MHMM_T* the_hmm, /* The HMM. */
+  char* filename   /* The name of the file to be written to. */
+);
+
+/*************************************************************************
+ * write_mhmm_xml
+ *
+ * Write out XML describing HMM
+ *************************************************************************/
+void write_mhmm_xml(
+  VERBOSE_T local_verbosity,
+  MHMM_T*   the_hmm,    /* The HMM. */
+  FILE*     model_file  /* The file to be written to. */
+);
+
+/*************************************************************************
+ * write_mhmm_xml_to_file
+ *
+ * Write out XML describing HMM to the named file.
+ *************************************************************************/
+void write_mhmm_xml_to_file(
+  MHMM_T* the_hmm, /* The HMM. */
+  char* filename   /* The name of the file to be written to. */
+);
 #endif

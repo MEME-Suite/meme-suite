@@ -197,16 +197,15 @@ static int populate_substmatrix_array(
   SUBSTMATRIX_ARRAY_T* array // OUT
 ) {
   // Recursively descend the tree, depth first
+  int num_children = get_num_children(tree);
   if (is_leaf(tree) != TRUE) {
     int c = 0;
-    int num_children = get_num_children(tree);
     for (c = 0; c < num_children; c++) {
       TREE_T* child = get_nth_child(c, tree);
       double t = get_length(child);
       set_substmatrix_time(array, current_position, t);
       MATRIX_T* prob_matrix = get_model_prob_matrix(t, model);
       set_substmatrix_matrix(array, current_position, prob_matrix);
-      free_matrix(prob_matrix);
       current_position = populate_substmatrix_array(
         model, 
         child, 
@@ -300,7 +299,7 @@ void free_substmatrix_table(SUBSTMATRIX_TABLE_T *table) {
 }
 
 /*************************************************************************
-  This function returns a copy of the of substmatrix_array correspoinding
+  This function returns a copy of the of substmatrix_array corresponding
   to the provided model number from the table.
   The caller is responsible for freeing the returned substmatrix_array.
  *************************************************************************/

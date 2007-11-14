@@ -1,8 +1,8 @@
 /********************************************************************
- * FILE: motiph.c
+ * FILE: fimo.c
  * AUTHOR: William Stafford Noble, Charles E. Grant
  * CREATE DATE: 12/17/2004
- * PROJECT: EVOMCAST
+ * PROJECT: MEME suite
  * COPYRIGHT: 2004-2007, UW
  ********************************************************************/
 
@@ -10,18 +10,14 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
-#include "alignment.h"
+#include "matrix.h"
 #include "alphabet.h"
-#include "clustalw-io.h"
-#include "evomodel.h"
+#include "cisml.h"
 #include "fasta-io.h"
 #include "meme-io.h"
-#include "mhmm-state.h"
-#include "motif.h"
 #include "motiph-scoring.h"
-#include "seq.h"
 #include "simple-getopt.h"
-#include "tree.h"
+
 #define MAX_PALINDROMIC_OVERLAP_ALLOWED 0.8
 #define min(a,b)      (a<b)?a:b
 
@@ -46,7 +42,6 @@ int main(int argc, char *argv[]) {
   //const double default_log_odds_pthresh = 2.0;
   const double default_log_odds_pthresh = -1e200;
   double pseudocount = 0.1;
-  BOOLEAN_T wiggle_format = FALSE;
   BOOLEAN_T qvalue = FALSE;
   BOOLEAN_T report_log_odds = FALSE;
   program_name = "fimo";
@@ -55,17 +50,15 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 10;
+  const int num_options = 9;
   cmdoption const motif_scan_options[] = {
-    {"pthresh", REQUIRED_VALUE},
+    {"bgfile", REQUIRED_VALUE},
+    {"log-odds", NO_VALUE},
+    {"max-seq-length", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-name", REQUIRED_VALUE},
-    {"bgfile", REQUIRED_VALUE},
-    {"max-seq-length", REQUIRED_VALUE},
-    {"sequence-name", REQUIRED_VALUE},
-    {"pseudocount", REQUIRED_VALUE},
-    {"wiggle", NO_VALUE},
-    {"log-odds", NO_VALUE},
+    {"motif-pseudo", REQUIRED_VALUE},
+    {"output-pthresh", REQUIRED_VALUE},
     {"qvalue", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
@@ -73,27 +66,20 @@ int main(int argc, char *argv[]) {
   int option_index = 0;
 
   // Define the usage message.
-  char usage[1000] = "";
-  strcat(usage, "USAGE: fimo [options] <motif> <sequences>\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options:\n");
-
-  // Motif parameters.
-  strcat(usage, "     --motif <id> (default=all)\n");
-  strcat(usage, "     --motif-name <string> (default from motif file)\n");
-
-  // Miscellaneous parameters
-  strcat(usage, "     --pthresh <float> (default 1e-6)\n");
-  strcat(usage, "     --bgfile <background> (default from motif file)\n");
-  strcat(usage, "     --max-seq-length <int> (default=1e6)\n");
-  strcat(usage, "     --sequence-name <string> (default first sequence" \
-                " in alignment)\n");
-  strcat(usage, "     --pseudocount <float> (default=0.1)\n");
-  strcat(usage, "     --wiggle\n");
-  strcat(usage, "     --qvalue\n");
-  strcat(usage, "     --log-odds\n");
-  strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
-  strcat(usage, "\n");
+  char usage[] = 
+    "USAGE: fimo [options] <motif file> <sequence file>\n"
+    "\n"
+    "   Options:\n"
+    "     --bgfile <background> (default from motif file)\n"
+    "     --log-odds\n"
+    "     --max-seq-length <int> (default=1e6)\n"
+    "     --motif <id> (default=all)\n"
+    "     --motif-name <string> (default from motif file)\n"
+    "     --motif-pseudo <float> (default=0.1)\n"
+    "     --output-pthresh <float> (default 1e-6)\n"
+    "     --qvalue\n"
+    "     --verbosity [1|2|3|4] (default 2)\n"
+    "\n";
 
   // Parse the command line.
   if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
@@ -110,50 +96,55 @@ int main(int argc, char *argv[]) {
     c = simple_getopt(&option_name, &option_value, &option_index);
     if (c == 0) {
       break;
-    } else if (c < 0) {
+    } 
+    else if (c < 0) {
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    
-    if (strcmp(option_name, "motif") == 0){
-      if (selected_motifs == NULL) {
-        selected_motifs = new_string_list();
-      }
-      add_string(option_value, selected_motifs);
-    } else if (strcmp(option_name, "motif-name") == 0){
-      motif_name = option_value;
-    } else if (strcmp(option_name, "pthresh") == 0){
-      pthresh = atof(option_value);
-    } else if (strcmp(option_name, "bgfile") == 0){
+    if (strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
-    } else if (strcmp(option_name, "max-seq-length") == 0) {
-      max_seq_length = atoi(option_value);
-    } else if (strcmp(option_name, "sequence-name") == 0){
-      seq_name = option_value;
-    } else if (strcmp(option_name, "pseudocount") == 0){
-      pseudocount = atof(option_value);
-    } else if (strcmp(option_name, "wiggle") == 0) {
-      wiggle_format = TRUE;
-    } else if (strcmp(option_name, "qvalue") == 0) {
-      qvalue = TRUE;
-    } else if (strcmp(option_name, "log-odds") == 0) {
+    }
+    else if (strcmp(option_name, "log-odds") == 0) {
       report_log_odds = TRUE;
       // Reporting log-odds changes the sense of the significance filter.
       if (pthresh == default_pv_pthresh) {
         pthresh = default_log_odds_pthresh;
       }
-    } else if (strcmp(option_name, "verbosity") == 0){
+    } 
+    else if (strcmp(option_name, "max-seq-length") == 0) {
+      max_seq_length = atoi(option_value);
+    } 
+    else if (strcmp(option_name, "motif") == 0){
+      if (selected_motifs == NULL) {
+        selected_motifs = new_string_list();
+      }
+      add_string(option_value, selected_motifs);
+    } 
+    else if (strcmp(option_name, "motif-name") == 0){
+      motif_name = option_value;
+    } 
+    else if (strcmp(option_name, "motif-pseudo") == 0){
+      pseudocount = atof(option_value);
+    } 
+    else if (strcmp(option_name, "output-pthresh") == 0){
+      pthresh = atof(option_value);
+    } 
+    else if (strcmp(option_name, "qvalue") == 0) {
+      qvalue = TRUE;
+    } 
+    else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
   }
 
-  // Must have motif and sequence file names.
+  // Must have sequence and motif file names
   if (argc != option_index + 2) {
     fprintf(stderr, usage);
     exit(EXIT_FAILURE);
   } 
 
   set_alphabet(verbosity, "ACGT");
+
 
   /**********************************************
    * Read the motifs.
@@ -166,18 +157,42 @@ int main(int argc, char *argv[]) {
   STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand;
   ARRAY_T* bg_freqs = NULL;
-  read_meme_file(
-    meme_filename, 
-    bg_filename,
-    pseudocount, 
-    &num_motifs, 
-    motifs, 
-    &motif_occurrences,
-    &has_reverse_strand,
-    &bg_freqs
+  BOOLEAN_T read_file = FALSE;
+
+  /****************************************************
+   * Open the FASTA file for reading.
+   ****************************************************/
+  char* fasta_filename = argv[option_index];
+  option_index++;
+
+  /* Asssume MEME XML file. */
+  read_file = read_meme_xml_file(
+     meme_filename,
+     bg_filename,
+     pseudocount,
+     &num_motifs,
+     motifs,
+     &motif_occurrences,
+     &has_reverse_strand,
+     &bg_freqs
   );
+
+  if (read_file == FALSE) {
+    // Wasn't MEME XML, try old file format.
+    read_meme_file(
+       meme_filename,
+       bg_filename,
+       pseudocount,
+       &num_motifs,
+       motifs,
+       &motif_occurrences,
+       &has_reverse_strand,
+       &bg_freqs
+    );
+  }
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
+
   // If both strands, make reverse complements.
   if (has_reverse_strand) {
     num_motifs_after_rc = num_motifs;
@@ -191,18 +206,28 @@ int main(int argc, char *argv[]) {
   char* filename = argv[option_index];
   option_index++;
 
+  print_cisml_header(argv[0]);
+  print_cisml_parameters(
+    meme_filename, 
+    fasta_filename, 
+    bg_filename, 
+    pthresh, 
+    argc, 
+    argv
+  );
+
   /**************************************************************
    * Score each of the sequences for each of the selected motifs.
    **************************************************************/
   int motif_index;
   for(motif_index = 0; motif_index < num_motifs; motif_index++) {
+
     SEQ_T* sequence = NULL;
-    
-    STRING_LIST_T * printlines;
-    printlines = new_string_list();
-    
+    MOTIF_T* motif = &(motifs[motif_index]);
+    char* motif_id = get_motif_id(motif);
+    char* bare_motif_id = motif_id;
     FILE* fasta_file = NULL;
-    if (open_file(filename, "r", TRUE, "FASTA", 
+    if (open_file(fasta_filename, "r", TRUE, "FASTA", 
 		  "sequences", &fasta_file) == 0) {
       die("Couldn't open the file %s.\n", filename);
     }
@@ -211,48 +236,39 @@ int main(int argc, char *argv[]) {
       char* motif_id = get_motif_id(motif);
       char* bare_motif_id = motif_id;
 
-      // We may have specified on the command line that
-      // only certain motifs were to be used.
-      if (selected_motifs != NULL) {
-        if (*bare_motif_id == '+' || *bare_motif_id == '-') {
-          // The selected  motif id won't included a strand indicator.
-          bare_motif_id++;
-        }
-        if (have_string(bare_motif_id, selected_motifs) == FALSE) {
-          continue;
-        }
-      }
+    // Drop the strand indicator from the motif id
+    if (*bare_motif_id == '+' || *bare_motif_id == '-') {
+      bare_motif_id++;
+    }
 
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(
-          stderr, 
-          "Using motif %s of width %d.\n",
-          motif_id, motif->length
-        );
-      }
-     
-      score_sequence(
-        sequence,
-        motif, 
-        bg_freqs, 
-        motif_name, 
-        seq_name, 
-        pthresh,
-        wiggle_format,
-        report_log_odds,
-        printlines
-      );
+    STRING_LIST_T * printlines;
+    printlines = new_string_list();
+
+    if (selected_motifs == NULL 
+        || have_string(bare_motif_id, selected_motifs) == FALSE) {
+
+      print_cisml_pattern_start(bare_motif_id, bare_motif_id);
+
       
-      if (has_reverse_strand) {
-        motif = &(motifs[num_motifs + motif_index]);
+      FILE* fasta_file = NULL;
+      if (open_file(fasta_filename, "r", TRUE, "FASTA", 
+        "sequences", &fasta_file) == 0) {
+        die("Couldn't open the file %s.\n", fasta_filename);
+      }
+      
+      while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
+
+        seq_name = get_seq_name(sequence);
+        print_cisml_scanned_sequence_start("", seq_name);
+
         if (verbosity >= NORMAL_VERBOSE) {
           fprintf(
             stderr, 
             "Using motif %s of width %d.\n",
-            get_motif_id(motif), motif->length
+            motif_id, motif->length
           );
         }
-     
+       
         score_sequence(
           sequence,
           motif, 
@@ -260,82 +276,74 @@ int main(int argc, char *argv[]) {
           motif_name, 
           seq_name, 
           pthresh,
-          wiggle_format,
           report_log_odds,
           printlines
         );
-      }
-      free_seq(sequence);
-	   
-      /****************************************
-       * FIXME - develop better algorithm     *
-       * and fix bugs in implementation       *
-       * (doesn't match motif with rc         *
-      // Remove overlapping palindromic motifs
-      if (get_num_strings(printlines) > 1){
-        remove_overlapping_palindromic_motifs(
-          printlines,
-          MAX_PALINDROMIC_OVERLAP_ALLOWED,
-          report_log_odds
-        );
-      }
-       ***************************************/
-    } // All sequences parsed
-    fclose(fasta_file);
-    
-    // Sort the printlines
-    sort_string_list_by_score(printlines, FALSE);
-    
-    // If q-value option "on" replace p-values by q-values in printlines
-    if (qvalue){
-      compute_qvalues(printlines);
-    }
-    
-    // Print the lines
-    int i_line;
-    for(i_line = 0; i_line < get_num_strings(printlines); i_line++){
-      // Print this line in the requested format.
-      if (wiggle_format) {
-	int seq_index_end = 0;
-	float pvalue;
-	char c_seq_name[100], 
-          c_program_name[100], 
-          c_feature_type[100];
-	int c_seq_index = 0;
-    
-	sscanf(
-	       get_nth_string(i_line, printlines),
-	       "%s\t%s\t%s\t%d\t%d\t%g",
-	       c_seq_name,
-	       c_program_name,
-	       c_feature_type,
-	       &c_seq_index,
-	       &seq_index_end,
-	       &pvalue
-	       );
-	
-	c_seq_index -= 1;
-	
-	printf(
-	       "%s\t%d\t%d\t%6.3g\n",
-	       c_seq_name,
-	       c_seq_index,
-	       c_seq_index + 1,
-	       -1 * (log(pvalue) / log(10.0))
-	       );
-      } 
-      else {
-	printf("%s", get_nth_string(i_line, printlines));
-      }
+        
+        if (has_reverse_strand) {
+          motif = &(motifs[num_motifs + motif_index]);
+          if (verbosity >= NORMAL_VERBOSE) {
+            fprintf(
+              stderr, 
+              "Using motif %s of width %d.\n",
+              get_motif_id(motif), motif->length
+            );
+          }
+       
+          score_sequence(
+            sequence,
+            motif, 
+            bg_freqs, 
+            motif_name, 
+            seq_name, 
+            pthresh,
+            report_log_odds,
+            printlines
+          );
+        }
+
+        free_seq(sequence);
+       
+        /****************************************
+         * FIXME - develop better algorithm     *
+         * and fix bugs in implementation       *
+         * (doesn't match motif with rc         *
+        // Remove overlapping palindromic motifs
+        if (get_num_strings(printlines) > 1){
+          remove_overlapping_palindromic_motifs(
+            printlines,
+            MAX_PALINDROMIC_OVERLAP_ALLOWED,
+            report_log_odds
+          );
+        }
+         ***************************************/
     }
   
-    free_string_list(printlines);
 
-  }// All motifs parsed
+        print_cisml_scanned_sequence_end();
+
+      } // All sequences parsed
+      fclose(fasta_file);
+    
+      // Sort the printlines
+      sort_string_list_by_score(printlines, FALSE);
+      
+      // If q-value option "on" replace p-values by q-values in printlines
+      if (qvalue){
+        compute_qvalues(printlines);
+      }
+    
+      print_cisml_pattern_end();
+      free_string_list(printlines);
+    }
+
+  } // All motifs parsed
 
   /**************************************
    * Clean up.
    **************************************/
+
+  print_cisml_trailer();
 
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_motif(&motifs[motif_index]);
@@ -404,7 +412,7 @@ void compute_qvalues(STRING_LIST_T* printlines) {
   }
   
 
-  //Compute the final qvalue
+  // Compute the final qvalue
   set_array_item(m, min(get_array_item(m,fdr), 1), fdr);
   for(i_line = m-1; i_line >= 1; i_line--){
     set_array_item(i_line, 
@@ -424,18 +432,18 @@ void compute_qvalues(STRING_LIST_T* printlines) {
 
     // Current line (FIXME: access pvalue using score field)
     sscanf(get_nth_string(i_line, printlines),
-	   "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s \"%s\"\n",
-	   c_seq_name,
-	   c_program_name,
-	   c_feature_type,
-	   &c_seq_index,
-	   &c_seq_index_end,
-	   &c_pvalue,
-	   &c_dir,
-	   &arbit,
-	   &c_motif_sign,
-	   c_motif,
-	   c_seq
+       "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s \"%s\"\n",
+       c_seq_name,
+       c_program_name,
+       c_feature_type,
+       &c_seq_index,
+       &c_seq_index_end,
+       &c_pvalue,
+       &c_dir,
+       &arbit,
+       &c_motif_sign,
+       c_motif,
+       c_seq
 	   );
     
     double qvalue = get_array_item(i_line, fdr);

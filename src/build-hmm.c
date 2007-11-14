@@ -247,13 +247,20 @@ static void build_linear_state
       state_type == END_MOTIF_STATE) {
     a_state->w_motif = w_motif;
   } else {
-    a_state->w_motif = 0;
+    a_state->w_motif = 1;
   }
   
   /* Set up the emission distribution and a few other tidbits. */
-  if (freqs != NULL) { /* Start and end don't have emissions. */
-    a_state->emit = allocate_array(alph_size);
-    a_state->emit_odds = allocate_array(alph_size);
+  a_state->emit = allocate_array(alph_size);
+  a_state->emit_odds = allocate_array(alph_size);
+  if (state_type == START_STATE || state_type == END_STATE) { 
+    /* Start and end don't have emissions. */
+    int i_alph;
+    for (i_alph = 0; i_alph < get_alph_size(ALL_SIZE); i_alph++) {
+      set_array_item(i_alph, 1.0, a_state->emit);
+    }
+  }
+  else {
     copy_array(freqs, a_state->emit);
   }
   a_state->num_sites = num_sites;
@@ -399,7 +406,7 @@ void build_linear_hmm
 		     get_spacer_length(order_spacing, 0),
 		     NULL, // Emissions.
 		     0, // Number of sites.
-		     0, // Size of emissions.
+		     get_alph_size(ALL_SIZE),
 		     NON_MOTIF_INDEX,
 		     NON_MOTIF_ID,
 		     NON_MOTIF_POSITION,
@@ -496,7 +503,7 @@ void build_linear_hmm
 		     get_spacer_length(order_spacing, i_motif),
 		     NULL, // Emissions.
 		     0, // Number of sites.
-		     0, // Size of emissions.
+			   get_alph_size(ALL_SIZE), // Size of emissions.
 		     NON_MOTIF_INDEX,
 		     NON_MOTIF_ID,
 		     NON_MOTIF_POSITION,

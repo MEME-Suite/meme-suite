@@ -51,7 +51,8 @@ AUTOMAKE_OPTIONS = no-dependencies
 SEDSPEC = \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
-	-e 's%@MEMELOGS@%$(MEME_LOGS)%' 
+	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
+	-e 's%@SITE_URL@%$(URL)%'
 
 SHELLFILES_IN = meme.sh.in meme.csh.in
 STARTUP_IN = \
@@ -61,13 +62,20 @@ STARTUP_IN = \
     meme.darwin.in \
     StartupParameters.plist
 
+ETCFILES_IN = \
+    meme.xsl.in
+
 ETCFILES = \
+    template.eps \
+    template.svg \
     mast_db.list \
     mast_upstream_db.list \
     prior1.plib \
     prior30.plib \
     meme.doc \
     mast.doc \
+    meme.xsl \
+    hmm-text.xsl \
     meme-explanation.html
 
 if WANT_STARTUP
@@ -79,11 +87,11 @@ STARTUP = meme.$(MACHID)
 endif
 endif
 
-etcdir = $(prefix)/etc
+etcdir=$(sysconfdir)
 etc_SCRIPTS = meme.sh meme.csh
 etc_DATA = $(ETCFILES)
 
-startupdir = $(prefix)/etc/startup
+startupdir = $(sysconfdir)/startup
 startup_SCRIPTS = $(STARTUP) $(PLIST)
 
 meme.sh: meme.sh.in
@@ -98,6 +106,9 @@ meme.$(MACHID): meme.$(MACHID).in
 Meme: meme.darwin.in
 	$(SED) $(SEDSPEC) $? > $@
 
-CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme
+meme.xsl: meme.xsl.in
+	$(SED) $(SEDSPEC) $? > $@
 
-EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN)
+CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl
+
+EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN)

@@ -37,6 +37,7 @@ use Globals;
 #	View hidden field
 #	Submit to BLOCKS
 #	Submit to Meta-MEME
+#	Submit to Tomtom
 #	Print a man page
 #
 #
@@ -54,13 +55,14 @@ use Globals;
 # You can change this if you wish to use a different BLOCKS server
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
+# You can change this if you wish to use a different TOMTOM server
+$tomtom_url = "http://meme.nbcr.net/tomtom/cgi-bin/tomtom-input.cgi";
 # You can change this if you wish to use a different JASPAR server
 #$jaspar_root = "http://mordor.cgb.ki.se";
 $jaspar_root = "http://asp.ii.uib.no:8090";
 $jaspar_root = "http://jaspar.genereg.net";
 #$jaspar_url = "$jaspar_root/cgi-bin/jaspar2005/jaspar_db.pl";
 $jaspar_url = "$jaspar_root/cgi-bin/jaspar_db.pl";
-
 #
 # You can change this if you wish to use a different Meta-MEME server
 #$metameme_url = "http://metameme.sdsc.edu/beta";
@@ -92,10 +94,7 @@ if ($action eq "MAST") {
 } elsif ($action =~ /^Submit BLOCK (\d+)/) {
   submit_block($1);
 } elsif ($action =~ /^COMPARE PSPM (\d+)/) {
-  ($motif_db, $motif_sub_db) = split(/\s+/, param("motif_db_$1"));
-  # for backwards compatibility:
-  if ($motif_db eq "") { $motif_db = 'JASPAR'; $motif_sub_db = 'CORE'; }
-  submit_pspm_to_jaspar($1, $motif_db, $motif_sub_db);
+  submit_pspm_to_tomtom($1);
 } elsif ($action =~ /^View motif summary/) {
   hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
@@ -279,20 +278,21 @@ sub submit_block {
 } # submit_block
 
 #
-# Compare a PSPM to the JASPAR database of DNA motifs
+# Compare a PSPM to the TOMTOM motif database search tool
 #
-sub submit_pspm_to_jaspar {
-  my($number, $db, $sub_db) = @_;
+sub submit_pspm_to_tomtom {
+  my($number) = @_;
   my($pspm, @fields, $i, $n, $w, $row, $col);
 
-  print_header("Search $db $sub_db database with motif $number");
+  print_header("Search databases with motif $number");
 
   # get the motif PSPM 
   $_ = param('pspm'.$number);
   @fields = split;
 
   # ignore 1st 10 entries
-  for ($i=0; $i<=$#fields-10; $i++) { $fields[$i] = $fields[$i+10]; }
+  $nsites = $fields[7];               # save number of sites
+  for ($i=0; $i<=$#fields-10; $i++) { $fields[$i] = $fields[$i+10] * $nsites; }
   $#fields = $#fields - 10;
 
   # rotate PSPM 90 degrees (natural format) as a string with newlines
@@ -308,9 +308,9 @@ sub submit_pspm_to_jaspar {
 
   # create the request
   $ua = LWP::UserAgent->new();
-  my $req = POST $jaspar_url,
+  my $req = POST $tomtom_url,
     Content_Type => 'multipart/form-data',
-    Content => [ 'matrix_string' => $pspm,  'rm' => 'compare', 'db_for_compare' => $sub_db ];
+    Content => [ 'query' => $pspm ];
   my $request = $ua->request($req);
   $content = $request->content;
 
@@ -320,7 +320,7 @@ sub submit_pspm_to_jaspar {
 
   # display the page
   print $content;
-} # submit_pspm_to_jaspar
+} # submit_pspm_to_tomtom
 
 
 #

@@ -1,6 +1,6 @@
 /********************************************************************
  * FILE: motiph.c
- * AUTHOR: William Stafford Noble, Charles E. Grant
+ * AUTHOR: William Stafford Noble, Charles E. Grant, Timothy L. Bailey
  * CREATE DATE: 12/17/2004
  * PROJECT: EVOMCAST
  * COPYRIGHT: 2004, UW
@@ -11,7 +11,7 @@
 #include <string.h>
 #include "alignment.h"
 #include "alphabet.h"
-#include "clustalw-io.h"
+//#include "clustalw-io.h"
 #include "evomodel.h"
 #include "fasta-io.h"
 #include "meme-io.h"
@@ -60,6 +60,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T report_log_odds = FALSE;
   BOOLEAN_T print_trimmed_tree = FALSE;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
+  char* ustar_label = NULL;	// TLB; create uniform star tree
 
   program_name = "motiph";
 
@@ -70,10 +71,11 @@ int main(int argc, char *argv[]) {
   // Define command line options. (FIXME: Repeated code)
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 20;
+  int n_options = 21;
   cmdoption const motiph_options[] = {
     {"list", NO_VALUE},
     {"hb", NO_VALUE},
+    {"ustar", REQUIRED_VALUE},
     {"pthresh", REQUIRED_VALUE},
     {"model", REQUIRED_VALUE},
     {"column-freqs", REQUIRED_VALUE},
@@ -104,6 +106,7 @@ int main(int argc, char *argv[]) {
 
   // Evolutionary model parameters.
   strcat(usage, "     --hb\n");
+  strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --list\n");
   strcat(usage, "     --model single|average|jc|k2|f81|f84|hky|tn");
   strcat(usage, " (default=f81)\n");
@@ -183,6 +186,8 @@ int main(int argc, char *argv[]) {
       }
     } else if (strcmp(option_name, "hb") == 0){
         use_halpern_bruno = TRUE;
+    } else if (strcmp(option_name, "ustar") == 0){	// TLB; create uniform star tree
+        ustar_label = option_value;
     } else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
     } else if (strcmp(option_name, "transition-transversion") == 0){
@@ -278,7 +283,9 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T has_reverse_strand = FALSE;
   ARRAY_T* bg_freqs = NULL;
   option_index++;
-  read_meme_file(
+  BOOLEAN_T read_file = FALSE;
+  // Assume MEME file is in XML format.
+  read_file = read_meme_xml_file(
     meme_filename, 
     bg_filename,
     pseudocount,
@@ -288,12 +295,32 @@ int main(int argc, char *argv[]) {
     &has_reverse_strand,
     &bg_freqs
   );
+  if (!read_file) {
+    // MEME file was not in XML format, try old format
+    read_meme_file(
+      meme_filename, 
+      bg_filename,
+      pseudocount,
+      &num_motifs, 
+      motifs, 
+      &motif_occurrences,
+      &has_reverse_strand, 
+      &bg_freqs
+    );
+  }
+
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
   // If both strands, make reverse complements.
   if (has_reverse_strand) {
     add_reverse_complements(&num_motifs, motifs);
   }
+
+  // TLB; need to resize bg_freqs array to 4 items
+  // or copy array breaks in HB mode.  This throws away
+  // the freqs for the ambiguous characters;
+  // FIXME: fix this so that ambigs are allowed
+  resize_array(bg_freqs, 4);
 
   // Only SIMULATED column frequencies are supported for SINGLE model.
   if (model_type == SINGLE_MODEL && column_freqs_type != SIMULATED_COL_FREQS) {
@@ -385,7 +412,7 @@ int main(int argc, char *argv[]) {
           file_index+1, num_filenames
         );
       }
-      ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
+      ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
 
       // Print the tree and then exit?  (Needed for testing Monkey.)
       if (print_trimmed_tree) {
@@ -398,7 +425,6 @@ int main(int argc, char *argv[]) {
 
       // Get the names of the species in the alignment.
       alignment_species = get_species_names(alignment);
-      sort_string_list(alignment_species); // Is this necessary?
 
       // FIXME If the alignment contains species that are not
       // also in the tree memory can be corrupted.
@@ -417,6 +443,22 @@ int main(int argc, char *argv[]) {
 
         // Trim the tree to match the species in the alignment.
         trimmed_tree = trim_tree_to_alignment(tree, alignment);
+
+        // TLB; Convert the tree to a uniform star tree with
+        // the target sequence at its center.
+        if (ustar_label != NULL) {
+          trimmed_tree = 
+            convert_to_uniform_star_tree(trimmed_tree, ustar_label);
+          if (trimmed_tree == NULL) 
+            die("Tree or alignment missing target %s\n", ustar_label);
+	  if (verbosity >= NORMAL_VERBOSE) {
+	    fprintf(stderr, 
+              "Target %s placed at center of uniform star tree:\n", 
+              ustar_label
+            );
+	    write_tree(trimmed_tree, stderr);
+	  }
+        }
 
         // Build PSSM for motiph
         pssm = build_alignment_pssm(

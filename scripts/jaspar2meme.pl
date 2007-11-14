@@ -141,8 +141,10 @@ foreach my $file (@files) {
             my $curr_letter = $letters[$letter_index];
             for (my $i=0; $i<$motif_length; $i++) {
               $counts{$i}{$curr_letter} = $words[$i]; 
+              $n_sites += $words[$i];
             }
         }
+        $n_sites /= $motif_length; 
     } elsif ($ext eq "sites") { 		# read a sites file
 	my @seq = ();
 	while (my $l = <IN>) {

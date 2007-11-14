@@ -27,7 +27,7 @@ $usage = "USAGE: transfac2meme [options] <matrix file>
 	   -use_acc		use and print accession names instead of IDs
            -species <name>	extract only motifs for this species
            [-skip <ID>]* 	IDs to skip
-           -ids <idfile>		file with TRANSFAC IDs, one per line
+           -ids <idfile>	file with TRANSFAC IDs, one per line
            -bg <bfile>		file with background frequencies in MEME
 				-bfile format; default: uniform frequencies
            -pseudo <A> 	        add <A> times background frequency to 
@@ -38,7 +38,7 @@ $usage = "USAGE: transfac2meme [options] <matrix file>
   MEME Version 3.0 format.
 
   Counts are converted to frequencies using pseudo-counts determined by
-  the backgoround frequencies and the total pseudocounts (see -bg and 
+  the background frequencies and the total pseudocounts (see -bg and 
   -pseudo, above).  The log-odds matrix uses the background frequencies
   in the denominator and is log base 2.
 
@@ -136,6 +136,9 @@ while ($line = <$matrix_file>) {
 
     # Read to the beginning of the motif.
     $this_species = "";
+    $this_name = "";
+    $this_descr = "";
+
     # Old versions of TRANSFAC use pee-zero; new use pee-oh.
     while (($id ne "PO") && ($id ne "P0")) {
       $line = <$matrix_file>;
@@ -145,9 +148,13 @@ while ($line = <$matrix_file>) {
       ($id, @data) = split(' ', $line);
 
       # Store the species line.
-      if ($id eq "BF") {
-	$this_species .= $line;
-      }
+      if ($id eq "BF") { $this_species .= $line; }
+
+      # Store the name line.
+      if ($id eq "NA") { $this_name .= join " ", @data; }
+
+      # Store the description line.
+      if ($id eq "DE") { $this_descr .= join " ", @data; }
     }
 
     # Read the motif.
@@ -227,12 +234,12 @@ while ($line = <$matrix_file>) {
     # Print the motif.
     if ($print_it) {
       $num_motifs++;
-      print(STDERR "Printing motif $matrix_name.\n");
+      print(STDERR "Printing motif $matrix_name $this_name.\n");
       if ($use_numbers) {
         print("MOTIF $num_motifs $matrix_name\n\n");
         print("BL   MOTIF $num_motifs width=$width seqs=$num_seqs\n");
       } else {
-        print("MOTIF $matrix_name\n\n");
+        print("MOTIF $matrix_name $this_name\n");
         print("BL   MOTIF $matrix_name width=$width seqs=$num_seqs\n");
       }
       

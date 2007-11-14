@@ -1,6 +1,10 @@
 ## Process this file with automake to produce Makefile.in
 
 #####################################################################
+#
+#  $Id$
+#
+#####################################################################
 # Note:
 #
 # To change compiler options at build time set the CFLAGS parameter
@@ -12,11 +16,17 @@
 #
 #####################################################################
 
-COMMON_PROGS = alphtype getsize readseq
-COMMON_LIB = libcommon.a
+BUILT_SOURCES = dir.h
+
+dir.h: Makefile
+	echo '#define MEME_DIR "$(prefix)"' >$@; \
+  echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
+
+COMMON_PROGS = alphtype getsize readseq 
+COMMON_LIBS = liblogo.la libcommon.la
 
 # Build the source common to all the binaries into a library
-libcommon_a_SOURCES = \
+libcommon_la_SOURCES = \
   background.c \
   background.h \
   general.h \
@@ -25,59 +35,83 @@ libcommon_a_SOURCES = \
   hash_alph.c \
   hash_alph.h \
   macros.h \
+  meme-io.c \
+  meme-io.h \
+  rdb-matrix.c \
+  rdb-matrix.h \
   read_sequence.c \
   read_sequence.h \
-  user.h
+  user.h \
+  xml-util.c \
+  xml-util.h
+
+libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+  
+# Build the source for the logo into a library
+liblogo_la_SOURCES = \
+  ceqlogo.c \
+  ceqlogo.h
+
+liblogo_la_CFLAGS = $(AM_CFLAGS)
 
 alphtype_SOURCES = alphtype.c
-alphtype_LDADD = libcommon.a
+alphtype_LDADD = libcommon.la
 getsize_SOURCES = getsize.c meme-cs.h
-getsize_LDADD = libcommon.a -lm
+getsize_LDADD = libcommon.la 
 readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
+
 
 if MEME
 
-MEME_PROGS = meme.bin mast.bin meme-client.bin
+MEME_PROGS = meme.bin mast.bin meme-client.bin meme-xml-html
 if SERVER 
 SERVER_PROGS = meme-server mast-server 
 if PARALLEL
-SUBDIRS = parallel
+PARALLEL_DIR = parallel
 endif
 endif
+
+SUBDIRS = libxml2 libxslt $(PARALLEL_DIR) .
 
 meme_client_bin_SOURCES = meme-client.c meme-cs.h readwrite.c readwrite.h
 mast_server_SOURCES = mast-server.c meme-cs.h readwrite.c readwrite.h
 meme_server_SOURCES = meme-server.c meme-cs.h readwrite.c readwrite.h
 
-mast_bin_LDADD = libcommon.a -lm
+mast_bin_LDADD = libcommon.la 
 mast_bin_SOURCES = \
-  clock.c \
-  clock.h \
+  array.c \
+  array.h \
   diagram.c \
   diagram.h \
   logodds.c \
   logodds.h \
-  macros.h \
   mast.c \
   mast.h \
+  mast-util.c \
   motifs.c \
   motifs.h \
-  mast-util.c \
   projrel.h \
   pssm-distr.c \
   pssm-distr.h \
   regress.c \
-  regress.h
+  regress.h \
+  utils.h \
+  utils.c 
 
-meme_bin_LDADD = libcommon.a -lm
+meme_bin_LDADD = liblogo.la libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 meme_bin_SOURCES = \
+  alphabet.h \
+  alphabet.c \
+  motif.h \
+  array.h \
+  array.c \
   banner.c \
   banner.h \
-  clock.c  \
-  clock.h \
   discretize.c \
   display.c  \
   display.h \
+  display_globals.h \
   dpalign.c  \
   dpalign.h \
   em.c  \
@@ -94,14 +128,19 @@ meme_bin_SOURCES = \
   logodds.h \
   logs.c \
   logs.h \
-  macros.h \
   mast.h \
   mast-util.c \
   meme.c \
   meme.h \
+  meme-dtd.h \
+  meme-print-html.c \
+  meme-print-html.h \
   meme_util.c \
   message.c \
   message.h \
+  matrix.h \
+  matrix.c \
+  motif.c \
   motifs.c \
   motifs.h \
   mp.c \
@@ -118,75 +157,96 @@ meme_bin_SOURCES = \
   seq2theta.c \
   star.h \
   starts.c \
+  string-list.h \
+  string-list.c \
   subseq7.c \
-  tcm.c
+  tcm.c \
+  utils.h \
+  utils.c \
+  verbosity.c
 
 MEME_DATAFILES = diagram.y
+
+meme_xml_html_LDADD = $(LIBXSLT_LIBS)
+meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
+meme_xml_html_SOURCES = \
+  meme-xml-html.c \
+  meme-print-html.c \
+  meme-print-html.h
 
 endif               
 
 if METAMEME
 
-METAMEME_LIB = libmetameme.a
-METAMEME_PROGS = clustalw-io clustalw2fasta draw-mhmm fasta-io fitevd log-hmm \
-                 meme-io mhmm mhmm-io mhmme mhmms mhmmscan \
-                 motiph shadow fimo select-star-species tomtom tree
+METAMEME_LIBS = libmetameme.la
+
+METAMEME_PROGS = beadstring ceqlogo clustalw-io clustalw2fasta draw-mhmm \
+                 fasta-io fimo fitevd gendb log-hmm meme-io mhmm mhmm-io mhmme \
+                 mhmms mhmmscan motiph shadow tomtom tree
 
 # Describe the dependencies and build options for each executable
+beadstring_SOURCES = beadstring.c
+beadstring_CFLAGS = $(AM_CFLAGS)
+beadstring_LDADD = $(METAMEME_LIBS)
+ceqlogo_SOURCES = ceqlogo.c
+ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS)
+ceqlogo_LDADD = $(METAMEME_LIBS) liblogo.la
 clustalw2fasta_SOURCES = clustalw2fasta.c
 clustalw2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
-clustalw2fasta_LDADD = libmetameme.a -lm
+clustalw2fasta_LDADD = $(METAMEME_LIBS)
 clustalw_io_SOURCES = clustalw-io.c
 clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
-clustalw_io_LDADD = libmetameme.a -lm
+clustalw_io_LDADD = $(METAMEME_LIBS) 
 draw_mhmm_SOURCES = draw-mhmm.c
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
-draw_mhmm_LDADD = libmetameme.a -lm
+draw_mhmm_LDADD = $(METAMEME_LIBS) 
 fasta_io_SOURCES = fasta-io.c
 fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
-fasta_io_LDADD = libmetameme.a -lm
+fasta_io_LDADD = $(METAMEME_LIBS) 
+fimo_SOURCES = fimo.c 
+fimo_CFLAGS = $(AM_CFLAGS)
+fimo_LDADD = $(METAMEME_LIBS) 
 fitevd_SOURCES = fitevd.c
 fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
-fitevd_LDADD = libmetameme.a -lm
+fitevd_LDADD = $(METAMEME_LIBS) 
+gendb_SOURCES = gendb.c
+gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
+gendb_LDADD = $(METAMEME_LIBS) 
 log_hmm_SOURCES = log-hmm.c
 log_hmm_CFLAGS = -DMAIN $(AM_CFLAGS)
-log_hmm_LDADD = libmetameme.a -lm
+log_hmm_LDADD = $(METAMEME_LIBS) 
 meme_io_SOURCES = meme-io.c
-meme_io_CFLAGS = -DMAIN $(AM_CFLAGS)
-meme_io_LDADD = libmetameme.a -lm
+meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
 mhmm_SOURCES = mhmm.c
-mhmm_LDADD = libmetameme.a -lm
+mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
+mhmm_LDADD = $(METAMEME_LIBS) 
 mhmm_io_SOURCES = mhmm-io.c
 mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS)
-mhmm_io_LDADD = libmetameme.a -lm
+mhmm_io_LDADD = $(METAMEME_LIBS) 
 mhmme_SOURCES = mhmme.c
-mhmme_LDADD = libmetameme.a -lm
+mhmme_LDADD = $(METAMEME_LIBS) 
 mhmms_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmms_SOURCES = mhmms.c
-mhmms_LDADD = libmetameme.a -lm
+mhmms_LDADD = $(METAMEME_LIBS) 
 mhmmscan_SOURCES = mhmmscan.c
-mhmmscan_LDADD = libmetameme.a libcommon.a -lm
+mhmmscan_LDADD = $(METAMEME_LIBS) libcommon.la 
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS)
 motiph_SOURCES = motiph.c
-motiph_LDADD = libmetameme.a -lm
+motiph_LDADD = $(METAMEME_LIBS) 
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS)
 shadow_SOURCES = shadow.c
-shadow_LDADD = libmetameme.a -lm
-fimo_CFLAGS = -DMOTIF_SCAN $(AM_CFLAGS)
-fimo_SOURCES = fimo.c 
-fimo_LDADD = libmetameme.a -lm
-select_star_species_CFLAGS = $(AM_CFLAGS)
-select_star_species_SOURCES = select-star-species.c 
-select_star_species_LDADD = libmetameme.a -lm
+shadow_LDADD = $(METAMEME_LIBS) 
 tomtom_SOURCES = tomtom.c
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
-tomtom_LDADD = libmetameme.a -lm
+tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
 tree_SOURCES = tree.c
 tree_CFLAGS = -DMAIN $(AM_CFLAGS)
-tree_LDADD = libmetameme.a -lm
+tree_LDADD = $(METAMEME_LIBS) 
+
 
 # Build the source common to all the metameme binaries into a library
-libmetameme_a_SOURCES = \
+libmetameme_la_SOURCES = \
   alignment.c \
   alignment.h \
   alphabet.c \
@@ -196,6 +256,9 @@ libmetameme_a_SOURCES = \
   Boolean.h \
   build-hmm.c \
   build-hmm.h \
+  cisml.h \
+  cisml.c \
+  cisml-dtd.h \
   clustalw-io.c \
   clustalw-io.h \
   Constants.h \
@@ -210,6 +273,8 @@ libmetameme_a_SOURCES = \
   fitevd.h \
   gendb.c \
   gendb.h \
+  io.c \
+  io.h \
   karlin.c \
   karlin.h \
   log-hmm.c \
@@ -218,13 +283,16 @@ libmetameme_a_SOURCES = \
   match.h \
   matrix.c \
   matrix.h \
-  meme-io.c \
+  Memory.h \
   meme-io.h \
   Memory.h \
   metameme.c \
   metameme.h \
+  mhmm.c \
+  mhmm.h \
   mhmms.c \
   mhmms.h \
+  mhmm-dtd.h \
   mhmm-state.c \
   mhmm-state.h \
   motif.c \
@@ -240,7 +308,6 @@ libmetameme_a_SOURCES = \
   pssm.c \
   pssm.h \
   qsort.c \
-  rdb-matrix.c \
   rdb-matrix.h \
   read-mhmm.c \
   read-mhmm.h \
@@ -263,12 +330,18 @@ libmetameme_a_SOURCES = \
   utils.h \
   write-mhmm.c \
   write-mhmm.h
+  
+libmetameme_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS)
+
 
 METAMEME_DATAFILES =
 endif
 
-
 bin_PROGRAMS = $(COMMON_PROGS) $(MEME_PROGS) $(SERVER_PROGS) $(METAMEME_PROGS)
-noinst_LIBRARIES = $(COMMON_LIB) $(METAMEME_LIB)
+noinst_LTLIBRARIES = $(COMMON_LIBS) $(METAMEME_LIBS)
+
+CLEANFILES = dir.h
+DISTCLEANFILES = dir.h
 
 EXTRA_DIST = $(MEME_DATAFILES) $(METAMEME_DATAFILES)

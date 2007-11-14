@@ -733,6 +733,8 @@ static EVD_SET ml_evd(
       n, MIN_SCORES
     );
     fprintf(stderr, "%s\n", evd_set.msg);
+    myfree(t_hist);
+    myfree(evds);
     return(evd_set);
   }
 
@@ -765,6 +767,8 @@ static EVD_SET ml_evd(
   if (evd_init.lambda == 0) {
     (void) sprintf( evd_set.msg, "Too few scores to estimate E-values.");
     fprintf(stderr, "%s\n", evd_set.msg);
+    myfree(t_hist);
+    myfree(evds);
     return(evd_set);
   }
       

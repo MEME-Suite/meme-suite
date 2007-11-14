@@ -75,7 +75,17 @@
        occurrences in each of the high-scoring sequences. 
  
  Each section of the results file contains an explanation of how to interpret
- them. 
+ them, except for the first section.  That section lists each motif along
+ with the sequence that would achieve the best possible match score.  In order
+ to avoid biased scores when multiple motif scores are combined, 
+ MAST also computes the pairwise correlations between
+ each pair of motifs.  The correlation between two motifs is the maximum sum of
+ Pearson's correlation coefficients for aligned columns divided
+ by the width of the shorter motif.  The maximum is found by trying all alignments 
+ of the two motifs.  Motifs with correlations below 0.60 have little effect
+ on the accuracy of the combined scores.  Pairs of motifs with higher correlations
+ should be removed from the query.
+ 
  
    Match Scores
  
@@ -297,8 +307,8 @@
      columns of scores in the motifs. The order need not be alphabetical
      and case does not matter, but there should be no spaces in alphabet.
      The letters in alphabet must be a subset of either the IUB/IUPAC DNA
-     (ABCDGHKMNRSTUVWY) or protein
-     (ABCDEFGHIKLMNPQRSTUVWXYZ) alphabets. DNA alphabets
+     (ABCDGHKMNRSTUVWY*-) or protein
+     (ABCDEFGHIKLMNPQRSTUVWXYZ*-) alphabets. DNA alphabets
      must contain at least the letters ACGT. Protein alphabets must contain
      at least the letters ACDEFGHIKLMNPQRSTVWY. All other letters in
      the alphabets are optional. If any of the optional letters are missing 

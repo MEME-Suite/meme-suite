@@ -9,7 +9,7 @@ REVISION: $$ -->
 <head>
 <meta name="generator" content=
 "HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
-<title>tom-tom implementation specification</title>
+<title>Tomtom implementation specification</title>
 <link href="metameme.css" rel="styleSheet" type="text/css">
 </head>
 <body bgcolor="white">
@@ -17,7 +17,7 @@ REVISION: $$ -->
 <h1><img height="81" width="444" src="meta-meme.gif"></h1>
 <center>
 
-<h1>tom-tom implementation specification</h1>
+<h1>Tomtom implementation specification</h1>
 </center>
 
 
@@ -98,7 +98,7 @@ analogy to MAST, we define several different types of p-values.</p>
 <blockquote>
 
 <p>
-The <code>tom-tom</code> program takes as input two sets of motifs,
+The <code>Tomtom</code> program takes as input two sets of motifs,
 queries and targets.  Each query is searched against the complete set
 of targets, and the output is the resulting ranked list of targets per
 query.</p>
@@ -127,7 +127,7 @@ detail below.</p>
 Column-wise score computation</h3>
 
 <p>
-For a given pair of motifs, <code>tom-tom</code> considers all
+For a given pair of motifs, <code>Tomtom</code> considers all
 possible offsets between the query and the target of the reverse
 complement of the target, while requiring a minimum number of
 overlapping positions.  For a given offset, each overlapping position
@@ -214,7 +214,7 @@ Offset p-value</h3>
 The offset p-value corresponds to the match of a query motif versus a
 target motif with a fixed offset. The offset p-value is computed using a
 dynamic programming algorithm, similar to the motif position p-value
-computation in MAST.  For <code>tom-tom</code>, the steps of the
+computation in MAST.  For <code>Tomtom</code>, the steps of the
 algorithm are as follows:</p>
 
 <ol>
@@ -303,7 +303,7 @@ multiplied by the number of target motifs in the database.
 <blockquote>
 
 <p>
-The <code>tom-tom</code> programs takes two sets of motifs, queries
+The <code>Tomtom</code> programs takes two sets of motifs, queries
 and targets in <ahref="meme-format.html">MEME format</a>.  Each query
 is searched against the complete set of targets, and the output is a
 tab-delimited file containing a ranked list of targets per query.
@@ -403,7 +403,7 @@ query-target pair.
 <h2>Modules</h2>
 <blockquote>
 <p>
-The <code>tom-tom</code> program makes use of the following modules:
+The <code>Tomtom</code> program makes use of the following modules:
 
 <ul>
 

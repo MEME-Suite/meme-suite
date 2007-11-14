@@ -89,6 +89,7 @@ extern double get_log_sig(
 		model->rentropy
 		model->rel
 		model->logev
+		model->ic
 */
 /**********************************************************************/
 extern void calc_entropy (
@@ -103,20 +104,26 @@ extern void calc_entropy (
   int alength = dataset->alength;		/* length of alphabet */
   double *back = dataset->back;			/* background model freqs */
   THETA obs = model->obs;			/* observed frequencies */
-  int  w = model->w;				/* width of motif */
+  int w = model->w;				/* width of motif */
   int N = model->nsites_dis;			/* number of sites */
   double log_pop;				/* log product of col p-value */
+  double max_ic = LOG(alength)/LOG(2);		// maximum IC per column
+  //double e = (alength-1) / (2 * LOG(2) * N);	// small sample correction
+  double ic = 0;				// "corrected" IC
 
   /* calculate the relative entropy of each column in motif */
   model->llr = log_pop = 0;
   for (i=0; i<w; i++) {			/* position */
     double llr;				/* log likelihood ratio of column */
     rentropy[i] = 0.0; 
+    double H = 0;			// negative entropy in this column
     for (j=0; j<alength; j++) {		/* alphabet letter */
       double f = obs(i, j);		/* motif freq */
       double p = back[j];		/* background freq */
-      ent += f ? f * LOG2(f) : 0;	/* entropy */
-      rel += p ? f * LOG2(p) : 0;	/* relative entropy */
+      double h = f ? f * LOG2(f) : 0;	// entropy of current letter
+      rel += p ? f * LOG2(p) : 0;	/* total relative entropy */
+      ent += h;				/* total entropy */
+      H += -h;				// negative entropy in this column
       rentropy[i] += (f && p) ? f * LOG(f/p) : 0;
     } /* alphabet letter */
     llr = N * rentropy[i];		/* log likelihood ratio */
@@ -124,16 +131,20 @@ extern void calc_entropy (
     model->llr += llr;                  /* llr for model */
     log_pop += get_llr_pv(llr, N, 1, LLR_RANGE, 1.0, alength, back);
     rentropy[i] /= LOG(2);
+    // ic += MAX(0, (max_ic - (H + e)));
+    ic += max_ic - H;
   } /* position in motif */
 
   /* compute the log E-value of the motif */
   model->logev = get_log_sig(-log_pop, model->mtype, w, N, N, model->invcomp,
     model->pal, dataset);
 
-  rel = (ent - rel)/w;			/* compute rel. entropy/col */
+  model->rel = (ent - rel)/w;		/* compute rel. entropy/col */
 
-  /* store results in model */
-  model->rel = rel;
+  // LOGO total information content
+  RND(ic, RNDDIG, ic);			// round to RNDDIG places
+  model->ic = ic;
+
 } /* calc_entropy */
 
 /**********************************************************************/

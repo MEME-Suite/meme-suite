@@ -128,6 +128,11 @@ STRING_LIST_T* get_species_names(ALIGNMENT_T* an_alignment);
 int count_residues(char* seq);
 
 /****************************************************************************
+ * Read an alignment from a file.  Sort the sequences by sequence name.
+ ****************************************************************************/
+ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort);
+
+/****************************************************************************
  * Free one alignment object.
  ****************************************************************************/
 void free_alignment(ALIGNMENT_T* an_alignment);

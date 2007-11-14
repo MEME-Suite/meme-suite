@@ -20,12 +20,10 @@
 #include "mhmm-state.h"      // Data structure for HMMs. 
 #include "build-hmm.h"       // Construct an HMM in memory. 
 #include "write-mhmm.h"      // Functions for producing MHMM output. 
-#include "simple-getopt.h"
 
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 #define SLOP 1E-5
-// Marker for end transition.
-extern char* END_TRANSITION;
+
+extern char* END_TRANSITION; // Marker for end transition.
 
 /***********************************************************************
  * Convert transition counts to transition probabilities, and compute
@@ -36,13 +34,13 @@ extern char* END_TRANSITION;
  * motif j.  Hence, after normalization, each row in the transition
  * matrix should sum to 1.
  ***********************************************************************/
-static void normalize_spacer_counts
-  (double    trans_pseudo,
-   double    spacer_pseudo,    // Pseudocount for self-loop.
-   BOOLEAN_T keep_unused,
-   MATRIX_T* transp_freq,
-   MATRIX_T* spacer_ave)
-{
+static void normalize_spacer_counts(
+  double    trans_pseudo,
+  double    spacer_pseudo,    // Pseudocount for self-loop.
+  BOOLEAN_T keep_unused,
+  MATRIX_T* transp_freq,
+  MATRIX_T* spacer_ave
+) {
   int i_row;
   int i_col;
   int num_rows;
@@ -58,8 +56,8 @@ static void normalize_spacer_counts
       num_transitions = get_matrix_cell(i_row, i_col, transp_freq);
       if (spacer_pseudo > 0) num_transitions++;
       if (num_transitions != 0.0) {
-  ave_spacer = total_spacer / num_transitions;
-  set_matrix_cell(i_row, i_col, ave_spacer, spacer_ave);
+        ave_spacer = total_spacer / num_transitions;
+        set_matrix_cell(i_row, i_col, ave_spacer, spacer_ave);
       }
     }
   }
@@ -70,19 +68,19 @@ static void normalize_spacer_counts
 
       // Force some transitions to zero.
       if (// No transitions to the start state.
-    (i_col == 0) || 
-    // No transitions from the end state.
-    (i_row == num_rows - 1) ||
-    // No transition from start to end.
-    ((i_row == 0) && (i_col == num_rows - 1))) {
-  set_matrix_cell(i_row, i_col, 0.0, transp_freq);
+        (i_col == 0) || 
+        // No transitions from the end state.
+        (i_row == num_rows - 1) ||
+        // No transition from start to end.
+        ((i_row == 0) && (i_col == num_rows - 1))) {
+        set_matrix_cell(i_row, i_col, 0.0, transp_freq);
       }
       else {
-  // Only increment the used transitions.
-  if ((keep_unused) || 
-      (get_matrix_cell(i_row, i_col, transp_freq) > 0.0)) {
-    incr_matrix_cell(i_row, i_col, trans_pseudo, transp_freq);
-  }
+        // Only increment the used transitions.
+        if ((keep_unused) || 
+            (get_matrix_cell(i_row, i_col, transp_freq) > 0.0)) {
+          incr_matrix_cell(i_row, i_col, trans_pseudo, transp_freq);
+        }
       }
     }
   }
@@ -103,9 +101,8 @@ static void normalize_spacer_counts
  * with MEME files that do not include strand information in the motif
  * occurrence section.
  ***********************************************************************/
-static void add_strand
-  (char* motif_id)
-{
+static void add_strand(char* motif_id) {
+
   static BOOLEAN_T warned = FALSE;
   static char new_motif_id[MAX_MOTIF_ID_LENGTH+1];
 
@@ -152,11 +149,12 @@ static void add_strand
  * The parameter 'num_motifs' is the total number of motifs: n for the
  * single-stranded case and 2n for the double-stranded case.
  ***********************************************************************/
-static int find_matrix_location
-  (MOTIF_T* motifs,
-   char* motif_id,
-   int   num_motifs)
-{
+static int find_matrix_location(
+  MOTIF_T* motifs,
+  char* motif_id,
+  int   num_motifs
+) {
+
   int motif_index = 0;
 
   // Make sure we're not looking for an end transition.
@@ -183,20 +181,21 @@ static int find_matrix_location
 /***********************************************************************
  * Record one motif occurrence.
  ***********************************************************************/
-static void record_occurrence
-  (char*     sequence_id,
-   char*     motif_id,
-   double    p_threshold,
-   double    motif_p,
-   char*     prev_motif,
-   int*      prev_position,
-   int       motif_position,
-   MATRIX_T* transp_freq,
-   MATRIX_T* spacer_ave,
-   ORDER_T*  new_order,
-   int       num_motifs,
-   MOTIF_T*  motifs)
-{
+static void record_occurrence(
+  char*     sequence_id,
+  char*     motif_id,
+  double    p_threshold,
+  double    motif_p,
+  char*     prev_motif,
+  int*      prev_position,
+  int       motif_position,
+  MATRIX_T* transp_freq,
+  MATRIX_T* spacer_ave,
+  ORDER_T*  new_order,
+  int       num_motifs,
+  MOTIF_T*  motifs
+) {
+
   int prev_motif_location;
   int motif_location;
 
@@ -258,13 +257,13 @@ static void record_occurrence
  * Should the given motif be inserted into the model?
  * FIXME: These tests needn't be mutually exclusive.
  ***********************************************************************/
-static BOOLEAN_T retain_motif
-  (STRING_LIST_T* requested_motifs, // IDs of motifs to include.
-   double         e_threshold,      // E-value to include motifs. 
-   double         complexity_threshold, // Complexity threshold to include.
-   ORDER_T*       order_spacing,    // Motif order and spacing (linear HMM). 
-   MOTIF_T*       motif)            // The motif. 
-{
+static BOOLEAN_T retain_motif(
+  STRING_LIST_T* requested_motifs, // IDs of motifs to include.
+  double         e_threshold,      // E-value to include motifs. 
+  double         complexity_threshold, // Complexity threshold to include.
+  ORDER_T*       order_spacing,    // Motif order and spacing (linear HMM). 
+  MOTIF_T*       motif             // The motif. 
+) {
   int num_requested;
   int i;
   char* motif_id;
@@ -303,14 +302,14 @@ static BOOLEAN_T retain_motif
 /***********************************************************************
  * Read just the motifs from a MEME file.
  ***********************************************************************/
-void filter_motifs
-  (STRING_LIST_T* requested_motifs, // Indices of motifs to include. 
-   double         e_threshold,      // E-value to include motifs. 
-   double         complexity_threshold, // For eliminate low-complexity motifs.
-   ORDER_T**      order_spacing,    // Motif order and spacing (linear HMM). 
-   int*           num_motifs,       // Number of motifs retrieved. 
-   MOTIF_T*       motifs)           // The retrieved motifs. 
-{
+static void filter_motifs(
+  STRING_LIST_T* requested_motifs, // Indices of motifs to include. 
+  double         e_threshold,      // E-value to include motifs. 
+  double         complexity_threshold, // For eliminate low-complexity motifs.
+  ORDER_T**      order_spacing,    // Motif order and spacing (linear HMM). 
+  int*           num_motifs,       // Number of motifs retrieved. 
+  MOTIF_T*       motifs            // The retrieved motifs. 
+) {
   int i_motif = 0;
   int num_motifs_kept = 0;
 
@@ -340,7 +339,7 @@ void filter_motifs
 /***********************************************************************
  * Discard motifs that are not connected.
  ***********************************************************************/
-void throw_out_unused_motifs
+static void throw_out_unused_motifs
   (MATRIX_T* transp_freq,
    MATRIX_T* spacer_ave,
    int*      num_motifs,
@@ -404,7 +403,7 @@ void throw_out_unused_motifs
  *  - occurrence p-value.
  *
  ***********************************************************************/
-void parse_motif_occurrences(
+static void parse_motif_occurrences(
   STRING_LIST_T*  motif_occurrences, // List of motif occurences OUT
   BOOLEAN_T  has_reverse_strand, // File included both strands? IN
   double     p_threshold,        // P-value to include motif occurences. OUT
@@ -414,8 +413,8 @@ void parse_motif_occurrences(
   MATRIX_T** spacer_ave,         // Average inter-motif distances. OUT
   int        num_motifs,         // Number of motifs retrieved. IN
   MOTIF_T*   motifs              // The retrieved motifs. IN
-)
-{
+) {
+
   ORDER_T*  new_order;      // New order and spacing. 
   BOOLEAN_T find_order;     // Should we look for the motif order? 
 
@@ -567,7 +566,7 @@ void parse_motif_occurrences(
  *  occurences, build the motif order object, and the motif
  *  and spacer frequency matrices.
  ***********************************************************************/
-static void process_raw_motifs_for_model(
+void process_raw_motifs_for_model(
      int* num_motifs,                  // Number of motifs. IN, OUT
      MOTIF_T* motifs,                  // Array of motifs IN, OUT
      STRING_LIST_T* motif_occurrences, // List of motif occurrences. OUT
@@ -582,8 +581,8 @@ static void process_raw_motifs_for_model(
      MATRIX_T** spacer_ave,            // Spacer transition freqs OUT
      double trans_pseudo,              // Motif transition pseudo-counts IN
      double spacer_pseudo              // Spacer transition pseudo-counts IN
-  )
-{
+) {
+
   /* Remove motifs not allowed by the command line parameters */
   filter_motifs(
     requested_motifs, 
@@ -593,6 +592,7 @@ static void process_raw_motifs_for_model(
     num_motifs, 
     motifs
   );
+
   // If both strands, make reverse complements.
   if (has_reverse_strand) {
     add_reverse_complements(num_motifs, motifs);
@@ -632,6 +632,11 @@ static void process_raw_motifs_for_model(
   // Throw out unused motifs.
   throw_out_unused_motifs(*transp_freq, *spacer_ave, num_motifs, motifs);
 }
+
+#ifdef MAIN
+#include "simple-getopt.h"
+
+VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 
 /*************************************************************************
@@ -864,9 +869,11 @@ int main(int argc, char *argv[])
    * READING THE MOTIFS
    **********************************************/
 
-  /* Read all the motifs from the MEME file. */
-  double pseudocount = 0.0;
-  read_meme_file(
+  BOOLEAN_T read_file = FALSE;
+  double pseudocount = 0;
+
+  /* Asssume MEME XML file. */
+  read_file = read_meme_xml_file(
      meme_filename,
      "motif-file", // Take bg freq. from motif file.
      pseudocount,
@@ -876,6 +883,20 @@ int main(int argc, char *argv[])
      &has_reverse_strand,
 		 &background
   );
+
+  if (read_file == FALSE) {
+    // Try old file format.
+    read_meme_file(
+       meme_filename,
+       "motif-file", // Take bg freq. from motif file.
+       pseudocount,
+       &num_motifs,
+       motifs,
+       &motif_occurrences,
+       &has_reverse_strand,
+       &background
+    );
+  }
 
   process_raw_motifs_for_model(
        &num_motifs,
@@ -991,4 +1012,5 @@ int main(int argc, char *argv[])
   free_mhmm(the_hmm);
   return(0);
 }
+#endif /* MAIN */
 

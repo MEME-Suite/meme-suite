@@ -24,9 +24,9 @@
 <h1>Meta-MEME motif search tools</h1>
 </center>
 <p>
-Meta-MEME provides a suite of programs for searching a sequence database for 
-occurrences of a known collection of motifs.  
-The programs can search DNA or protein databases, 
+Meta-MEME provides a suite of programs for searching a sequence database for
+occurrences of a known collection of motifs.
+The programs can search DNA or protein databases,
 and can search for individual motifs,
 or for ordered series or unordered clusters of motifs.
 </p>
@@ -34,7 +34,7 @@ or for ordered series or unordered clusters of motifs.
 <li>
 <a href="fimo.xml">fimo</a>:
 Searches a sequence database for occurrences of known motifs.
-This program treats each motif independently and reports all 
+This program treats each motif independently and reports all
 putative motif occurrences below a specified p-value threshold.
 </li>
 <li>
@@ -54,33 +54,33 @@ topology, thus requiring that the motifs appear in a specified order.
 <li>
 <a href="miao.xml">miao</a>:
 Searches a sequence database for clusters of known motifs.
-As in <code><a href="beadstring.xml">beadstring</a></code> 
+As in <code><a href="beadstring.xml">beadstring</a></code>
 motifs are represented using a hidden Markov model,
 but <code>miao</code> uses the complete or star topologies.
 This allows the motifs to appear in any order.
 <li>
-<a href="mcast.xml">mcast</a>: 
+<a href="mcast.xml">mcast</a>:
 Searches a sequence database for clusters of known motifs.
-Like <a href="beadstring.xml">beadstring</a>, 
-and <a href="miao.xml">miao</a>, 
-<code>mcast</code> employs a motif-based hidden Markov model, 
+Like <a href="beadstring.xml">beadstring</a>,
+and <a href="miao.xml">miao</a>,
+<code>mcast</code> employs a motif-based hidden Markov model,
 but uses a star topology and a novel scoring algorithm.
 The motifs may appear in any order.
 </ul>
-<p>  
+<p>
 <b>Inputs:</b>
 <blockquote>
-Each program takes as input a collection of DNA 
+Each program takes as input a collection of DNA
 or protein motifs in an <a href="">XML format</a>,
 and a databse of sequences in <a href="">FASTA format</a>.
 </blockquote>
 </p>
-<p>  
+<p>
 </p>
 <b>Outputs:</b>
 <blockquote>
 <p>
-An XML file using the 
+An XML file using the
 <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
 schema.
 </blockquote>
@@ -95,7 +95,7 @@ Some of the options may be used with any of the programs:
 <ul>
 <li>
 <code>--bg-file <i>&lt;bfile&gt;</i></code>
-- Read background frequencies from <i>&lt;bfile&gt;</i>. 
+- Read background frequencies from <i>&lt;bfile&gt;</i>.
 The default is to calculate the frequencies from the database.
 If the argument is the keyword <code>motif-file</code>
 the frequencies will be taken from the motif file.
@@ -107,7 +107,7 @@ sequences (default: all).
 </li>
 <li>
 <code>--motif <i>&lt;id&gt;</i></code>
-- Use only the motif identified by <i>&lt;id&gt;</i>. 
+- Use only the motif identified by <i>&lt;id&gt;</i>.
 This option may be repeated.
 </li>
 <li>
@@ -127,7 +127,7 @@ The default level is 2.
 <p>
 Other options are specific to the individual program.
 This
-<a href="option-table.xml">table</a> 
+<a href="option-table.xml">table</a>
 describes which options are available for which programs.
 </p>
 </blockquote>
@@ -136,8 +136,12 @@ describes which options are available for which programs.
 <p>The Meta-MEME software distribution also includes the following
 other programs:</p>
 <ul>
+li>
+<a href="ceqlogo.html">ceqlogo</a>:
+Creates logos in EPS or SVG format from motifs.
+</li>
 <li>
-<a href="tomtom.html">tomtom</a>: 
+<a href="tomtom.html">tomtom</a>:
 Measure the similarity of motifs.
 </li>
 <li>

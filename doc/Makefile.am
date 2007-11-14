@@ -41,6 +41,7 @@ METAMEME_HTML = alphabets.html \
   sdsc.gif \
   standards.html \
   tomtom.html \
+  ceqlogo.html \
   transfac-format.html 
 
 if METAMEME

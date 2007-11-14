@@ -77,13 +77,14 @@ BOOLEAN_T viterbi_algorithm
   int       i_row;           // Index of current row in dp matrix.
   int       i_col;           // Index of current column in dp matrix.
   const int num_states = the_log_hmm->num_states;
-  BOOLEAN_T motif_scoring = (motif_score_matrix != NULL);
+  BOOLEAN_T motif_scoring;
   int       num_hot_states = the_log_hmm->num_hot_states;
   int*       hot_states = the_log_hmm->hot_states;
   double    best_score;
   int       best_row;
   int       in_index;
 
+  motif_scoring = (motif_score_matrix != NULL);
   // The matrices should start life with safe values
   init_matrix(LOG_ZERO, dp_matrix); // Minimal score
   init_matrix(-1, trace_matrix); // Invalid state

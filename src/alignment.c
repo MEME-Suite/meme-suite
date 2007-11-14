@@ -305,7 +305,7 @@ int count_residues(char* seq) {
  * alignment. The user must allocate the memory for the string, which should
  * be large enough to store one characters from each sequence in the alignment
  * plus the trailing null character. This is done for reasons of efficiency,
- * since in most cases the user will be making for this call iterively over
+ * since in most cases the user will be making for this call iteratively over
  * the length of the alignment.
  ****************************************************************************/
 void get_alignment_col(int col, char* alignment_col, ALIGNMENT_T* alignment) {
@@ -443,12 +443,12 @@ static ARRAY_T* build_alignment_column_counts(
 } // build_alignment_column_counts
 
 /****************************************************************************
- *  Return an list containing the empirical column frequency distributions
+ *  Return a list containing the empirical column frequency distributions
  *  for all alignments in the input.
  *
  *  Each file in the list of filenames is read and the species list is
- *  determined and sorted.  The counts of each occurring column are tallied.  
- *  All files with the same (sorted) species lists get their counts combined.
+ *  determined.  The counts of each occurring column are tallied.  
+ *  All files with the same species lists get their counts combined.
  *
  *  The returned list contains one distribution per species list that 
  *  occurs in some alignment.
@@ -464,7 +464,7 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
   for(file_index = 0; file_index < num_filenames; file_index++) { 
     char* filename = get_nth_string(file_index, filenames);
 
-    if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
+    if (verbosity >= NORMAL_VERBOSE && !(file_index % 1)) {
       fprintf(
 	stderr, 
 	"Computing column freqs: alignment file number %d of %d total files.\r",
@@ -472,10 +472,10 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
       );
     }
 
-    // Read the alignment.
-    ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
+    // Read the alignment
+    //ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
+    ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
     STRING_LIST_T* alignment_species = get_species_names(alignment);
-    sort_string_list(alignment_species); 
 
     // Try to retrieve the counts so far for this list of species.
     alignment_column_freqs = 
@@ -503,6 +503,7 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
     // free space used by alignment
     free_alignment(alignment);
   } // each filename
+  fprintf(stderr, "\n");
 
   // Convert counts to frequencies by retrieving each array of counts
   // and dividing by the total counts for that list of species.
@@ -683,6 +684,36 @@ STRING_LIST_T* get_species_names(ALIGNMENT_T* an_alignment) {
 
   return(return_value);
 }
+
+/****************************************************************************
+ * Read an alignment from a file.  Sort the sequences by sequence name if
+ * requested.
+ ****************************************************************************/
+ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort)
+{
+  int i;
+
+  // Read the sequences.
+  ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
+
+  if (sort) {
+    // Create a temporary array to hold sorted sequence pointers.
+    int num_sequences = get_num_aligned_sequences(alignment);
+    SEQ_T** sequences = (SEQ_T**) mm_malloc(num_sequences * sizeof(SEQ_T*));
+
+    // Sort the sequences by name.
+    STRING_LIST_T* alignment_species = get_species_names(alignment);
+    sort_string_list(alignment_species); 
+    for (i=0; i<num_sequences; i++) { 
+      char *name = get_nth_string(i, alignment_species);
+      sequences[i] = get_alignment_sequence_by_name(name, alignment);
+    }
+    myfree(alignment->sequences);
+    alignment->sequences = sequences;
+  }
+
+  return(alignment);
+} // read_alignment_from_file
 
 /****************************************************************************
  * Free one alignment object.

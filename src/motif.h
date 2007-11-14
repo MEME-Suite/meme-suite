@@ -16,19 +16,18 @@
 #define NON_MOTIF_ID_CHAR '.'
 
 // Maximum number of motifs.
-#define MAX_MOTIFS 400 
+#define MAX_MOTIFS 400
 
 // Maximum number of characters in a motif ID.
 #define MAX_MOTIF_ID_LENGTH 100
 
-
-
-typedef struct motif {
+typedef struct motif_t {
   char id[MAX_MOTIF_ID_LENGTH+1]; // The motif ID.
+  char id2[MAX_MOTIF_ID_LENGTH+1]; // The motif secondary ID (for Tomtom).
   int length;         // The length of the motif.
-  int alph_size;      // The number of letters in the alphabet. 
-  int ambigs;         // The number of ambiguous characters. 
-  double evalue;      // E-value associated with this motif. 
+  int alph_size;      // The number of letters in the alphabet.
+  int ambigs;         // The number of ambiguous characters.
+  double evalue;      // E-value associated with this motif.
   double num_sites;   // Number of sites associated with this motif.
   double complexity;  // Complexity of this motif.
   MATRIX_T* freqs;    // The frequency matrix. (length by alph_size).
@@ -41,6 +40,13 @@ char* get_motif_id
   (MOTIF_T* motif);
 
 void set_motif_id
+  (char* id,
+   MOTIF_T* motif);
+
+char* get_motif_id2
+  (MOTIF_T* motif);
+
+void set_motif_id2
   (char* id,
    MOTIF_T* motif);
 
@@ -76,7 +82,7 @@ char get_motif_id_char
 
 /***********************************************************************
  * Compute the reverse complement of one DNA frequency distribution.
- * 
+ *
  * Assumes DNA alphabet in order ACGT.
  ***********************************************************************/
 void complement_dna_freqs

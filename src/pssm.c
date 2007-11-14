@@ -13,11 +13,12 @@
 #include <math.h>
 #include <unistd.h>
 #include <assert.h>
-#include "motif.h"	 // Needed for complement_dna_freqs. 
-#include "utils.h"       // Generic utilities. 
+#include "macros.h"
+#include "motif.h"	 // Needed for complement_dna_freqs.
+#include "utils.h"       // Generic utilities.
 #include "mhmm-state.h"	 // HMM.
-#include "matrix.h"      // Routines for floating point matrices. 
-#include "array.h"       // Routines for floating point arrays. 
+#include "matrix.h"      // Routines for floating point matrices.
+#include "array.h"       // Routines for floating point arrays.
 #include "alphabet.h"	 // The alphabet.
 #include "fasta-io.h"
 #include "pssm.h"	 // PSSM routines.
@@ -56,7 +57,7 @@ static double get_min_pvalue(
   int r = get_num_rows(pssm);
   int c = get_num_cols(pssm);
   double min_p_value;
-  
+
   // Get the largest score in each row and sum them.
   max_score = 0;
   for (i=0; i<r; i++) {
@@ -93,23 +94,23 @@ static void hash_pssm_pos(
 {
   int i;
   int alen = get_num_cols(pssm);	// alphabet length
-  int w = get_num_rows(pssm);		// pssm width 
+  int w = get_num_rows(pssm);		// pssm width
 
   if (n==0) {				// done, set hashed_pssm entry
     set_matrix_cell(hashed_pos, index, score, hashed_pssm);
   } else {				// combine next column of pssm
     for (i=0; i<=alen; i++) {		// letters + blank
       // not past right edge of motif and not blank?
-      double s = (pos<w && i!=alen) ? get_matrix_cell(pos, i, pssm) : 0; 
-      hash_pssm_pos(pssm, 
-		    hashed_pssm, 
+      double s = (pos<w && i!=alen) ? get_matrix_cell(pos, i, pssm) : 0;
+      hash_pssm_pos(pssm,
+		    hashed_pssm,
 		    pos+1, 		// position in old pssm
-		    hashed_pos, 	// position working on 
+		    hashed_pos, 	// position working on
 		    n-1, 		// positions remaining to hash
 		    score+s, 		// score so far
 		    index*(alen+1)+i);	// hashed alphabet index so far
     } // leter
-  } 
+  }
 } // hash_pssm_col
 
 /**************************************************************************
@@ -134,9 +135,9 @@ static MATRIX_T* hash_pssm(
   int hashed_alen = pow(alen+1, n) + 1;		// length of hashed alphabet
   MATRIX_T* hashed_pssm;
 
-  // Allocate the hashed PSSM. 
+  // Allocate the hashed PSSM.
   hashed_pssm = allocate_matrix(hashed_w, hashed_alen);
- 
+
   for (pos=hashed_pos=0; pos<w; pos+=n, hashed_pos++) {	// position in pssm
     hash_pssm_pos(pssm, hashed_pssm, pos, hashed_pos, n, 0, 0);
   } // position in pssm
@@ -164,7 +165,7 @@ static int* hash_sequence(
   int* hashed_sequence = NULL;
 
   // Allocate the hashed sequence.
-  mm_resize(hashed_sequence, seq_length, int); 
+  mm_resize(hashed_sequence, seq_length, int);
 
   for(i=0; i<seq_length; i++) {
     int c = int_sequence[i];			// Character in hashed alphabet.
@@ -226,7 +227,7 @@ void reverse_complement_pssm (
 *	Scale and round the scores in a PSSM so that they
 *	are in the range [0...range].
 *
-*	Returns the scaled PSSM. 
+*	Returns the scaled PSSM.
 *
 **************************************************************************/
 void scale_pssm(
@@ -239,7 +240,7 @@ void scale_pssm(
   int c = get_num_cols(pssm);
   double small = BIG;
   double large = -BIG;
-  
+
   // Get the largest and smallest scores in the PSSM.
   for (i=0; i<r; i++) {
     for (j=0; j<c; j++) {
@@ -296,8 +297,8 @@ static ARRAY_T* get_pdf_lookup(
 {
   int i, j, k;
   int size = w*range+1;
-  ARRAY_T* pdf_old = allocate_array(size); 
-  ARRAY_T* pdf_new = allocate_array(size); 
+  ARRAY_T* pdf_old = allocate_array(size);
+  ARRAY_T* pdf_new = allocate_array(size);
 
   init_array(0, pdf_new);
   set_array_item(0, 1, pdf_new);		// Prob(0)
@@ -312,7 +313,7 @@ static ARRAY_T* get_pdf_lookup(
       for(k=0; k<=max; k++) {
         double old = get_array_item(k, pdf_old);
         if (old != 0) {
-          double new = get_array_item(k+s, pdf_new) + 
+          double new = get_array_item(k+s, pdf_new) +
             (old * get_array_item(j, background));
           set_array_item(k+s, new, pdf_new);
         } // old
@@ -409,19 +410,19 @@ static void set_up_pssm_and_pvalue(
     convert_to_from_log_array(FALSE, the_hmm->background, background);
     scale_pssm(start_state->pssm, RANGE);
     start_state->pvalues = get_pv_lookup(
-      start_state->pssm, 
+      start_state->pssm,
       RANGE,
       get_alph_size(ALPH_SIZE),
       background
-    ); 
+    );
 //FIXME: comment out line below
-    //fprintf(stderr, "p-value of zero-score: %g\n", 
+    //fprintf(stderr, "p-value of zero-score: %g\n",
     //  get_array_item(raw_to_scaled(0, start_state->w_motif, scale, offset), start_state->pvalues));
     // Check that p_threshold is not too small.
     start_state->min_pvalue = get_min_pvalue(start_state->pssm, start_state->pvalues);
     if (start_state->min_pvalue > p_threshold) {
       if (allow_weak_motifs) {
-	fprintf(stderr, 
+	fprintf(stderr,
 	  "Warning: Weak motif %s: minimum p-value (%.2g) > p-value threshold (%.2g)\n",
 	  the_hmm->states[i_state].motif_id, start_state->min_pvalue, p_threshold);
       } else {
@@ -433,14 +434,14 @@ static void set_up_pssm_and_pvalue(
     for (i=0; get_array_item((int) i, start_state->pvalues) > p_threshold; i++);
     start_state->min_sig_score = i-1;
     free_array(background);
-  } 
+  }
 
   //
   // Create PSSM for negative strand.
   //
   if (use_both_strands) {
     start_state->npssm = allocate_matrix(
-      get_num_rows(start_state->pssm), 
+      get_num_rows(start_state->pssm),
       get_num_cols(start_state->pssm)
     );
     copy_matrix(start_state->pssm, start_state->npssm);
@@ -503,7 +504,7 @@ void set_up_pssms_and_pvalues (
     MHMM_STATE_T *this_state = &the_hmm->states[i_state];
     // Skip cold states.  Always skip the START_STATE.
     if (this_state->type == START_STATE ||
-	 (motif_scoring && 
+	 (motif_scoring &&
            (
 	     this_state->type == START_MOTIF_STATE ||
 	     this_state->type == MID_MOTIF_STATE
@@ -561,7 +562,7 @@ static void compute_motif_scores (
   // First position in sequence is not part of sequence.
   // Last position in sequence is not part of sequence.
   //
-  set_array_item(0, 0, score_array);		// Position 0 not part of sequence. 
+  set_array_item(0, 0, score_array);		// Position 0 not part of sequence.
   for (i=1; i<length-w; i++) {	// motif start
     int* seq = int_sequence+i;			// Letter at current position.
     double score = 0;				// Score for match.
@@ -569,7 +570,7 @@ static void compute_motif_scores (
     // j : position in hashed sequence.
     // k : position in hashed pssm.
     // seq[j] : letter in hashed sequence.
-    for (j=k=0; j<w; j+=hash_n, k++, seq+=hash_n) { 
+    for (j=k=0; j<w; j+=hash_n, k++, seq+=hash_n) {
       score += get_matrix_cell(k, *seq, pssm);
       // printf("%.0f ", get_matrix_cell(k, *seq, pssm));
     }
@@ -582,7 +583,7 @@ static void compute_motif_scores (
 
   // Set score where motif would run off edge to 0.
   for (i=length-w; i>=0 && i<length; i++) set_array_item(i, 0, score_array);
-    
+
 } // compute_motif_scores
 
 /**************************************************************************
@@ -605,7 +606,7 @@ void compute_motif_score_matrix(
   int* hashed_sequence = NULL;	// Hashed version of sequence for efficiency.
 
   // Allocate or re-allocate space, as necessary.
-  if ((*motif_score_matrix != NULL) && 
+  if ((*motif_score_matrix != NULL) &&
       (get_num_cols(*motif_score_matrix) < seq_length)) {
     free_matrix(*motif_score_matrix);
     *motif_score_matrix = NULL;
@@ -613,9 +614,9 @@ void compute_motif_score_matrix(
   if (*motif_score_matrix == NULL) {
     *motif_score_matrix = allocate_matrix(the_hmm->num_motifs, seq_length);
   }
- 
+
   // Hash the sequence to compressed format.
-  hashed_sequence = hash_n>1 ? 
+  hashed_sequence = hash_n>1 ?
     hash_sequence(int_sequence, seq_length, hash_n) :
     int_sequence;
 
@@ -633,7 +634,7 @@ void compute_motif_score_matrix(
 			   the_hmm,
 			   hashed_sequence,
 			   seq_length,
-			   get_matrix_row(this_state->i_motif, 
+			   get_matrix_row(this_state->i_motif,
 					  *motif_score_matrix));
     }
   }

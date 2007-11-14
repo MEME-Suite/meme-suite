@@ -1,6 +1,6 @@
 /*
  * $Id: macros.h 1048 2006-07-06 20:07:44Z cegrant $
- * 
+ *
  * $Log$
  * Revision 1.1  2005/07/29 18:43:23  nadya
  * Initial revision
@@ -38,8 +38,8 @@ extern double   cbrt(double); /* _XOPEN_SOURCE turns of definition cbrt */
 #ifdef UNIX
 
 #ifndef SUNOS_CC
-  /* this is defined in malloc.h which is in stdlib.h when compiler CC is 
-     used under SunOS; otherwise we must declare it 
+  /* this is defined in malloc.h which is in stdlib.h when compiler CC is
+     used under SunOS; otherwise we must declare it
   */
     typedef void *malloc_t;
 #endif
@@ -79,7 +79,7 @@ extern int	flsbuf(void);
 
 /* random number functions */
 double drand48(void);
-void srand48(long seedval); 
+void srand48(long seedval);
 
 #ifdef __cplusplus
 }
@@ -100,14 +100,14 @@ void srand48(long seedval);
 #define DEXTERN(A,B,C) extern A B
 #endif
 
-/* 
+/*
   Cause a crash
 */
 DEXTERN(char *, __crash_x__, NULL);
 #define Crash (*__crash_x__ = 'x')
 
-/* 
-  rounding 
+/*
+  rounding
 */
 /* macro to round to the nearest int value, except halfway cases are rounded
    to the int value larger in magnitude.
@@ -152,7 +152,7 @@ DEXTERN(char *, __crash_x__, NULL);
 #define SWAP(type, x, y) {type tmp; tmp = (x); (x) = (y); (y) = (tmp);}
 
 /* Used for preventing overflow with logarithms */
-#define EPSILON 1e-200		/* smallest LOG2(X) = -664.385 */ 
+#define EPSILON 1e-200		/* smallest LOG2(X) = -664.385 */
 #define LOG(X) log((double)((X) + EPSILON))
 #define DELOG(X) (exp((double)(X)) - EPSILON)
 #define LOG2(X) (LOG(X)/0.6931471805599452862)
@@ -172,7 +172,7 @@ DEXTERN(char *, __crash_x__, NULL);
 #define INT_LOG(X) ((int)(SCALE_LOGS * LOG(X)))
 #define INT_DELOG(X) DELOG((X)/SCALE_LOGS)
 
-/* 
+/*
    get the exponent and mantissa of large numbers expressed as log10(x)
    for printing with prec digits after the decimal point in mantissa
 */
@@ -183,13 +183,13 @@ DEXTERN(char *, __crash_x__, NULL);
 }
 
 /*
-  Compute the log p-value of the extreme value of n independent observations 
+  Compute the log p-value of the extreme value of n independent observations
   given the single-trial probability p of the observed extreme;
-  	if (n*p < 1e-6) pv = n*p 
+  	if (n*p < 1e-6) pv = n*p
         else if (n*p > A) pv = 1.0
         else pv = 1 - (1-A)**(n*p/A)
 */
-#define _A_ 1e-6 
+#define _A_ 1e-6
 #define LOGMINPROD -13.8155105579643	/* log(1e-6) */
 #define LOGMAXPROD 4.60517018598809	/* log(100) */
 #define LOGEV(logn, logp)						\
@@ -198,7 +198,7 @@ DEXTERN(char *, __crash_x__, NULL);
      log(1 - pow((1-_A_), exp((logn)+(logp)-LOGMINPROD))) ) )
 
 /*
-	Malloc stuff for improved debugging 
+	Malloc stuff for improved debugging
 */
 
 /* make a better malloc function */
@@ -283,9 +283,9 @@ typedef int BOOLEAN;
 #define FALSE 0
 #define TRUE 1
 
-/* macros to create and destroy an r x c array; 
-   avoids problems with multiply subscripted C array elements 
-   behaving differently when passed to subroutines or assigned locally 
+/* macros to create and destroy an r x c array;
+   avoids problems with multiply subscripted C array elements
+   behaving differently when passed to subroutines or assigned locally
 */
 #define create_2array(v, typ, r, c) {					\
   int _i, _ir=(r), _ic=(c);		/* avoid side effects */	\
@@ -311,8 +311,6 @@ typedef int BOOLEAN;
 }
 #endif
 
-/* swap two entities of a given type */
-#define swap(x, y, typ) {typ _tmp; _tmp = x; x = y; y = _tmp;}
 
 /* I/O functions */
 /* skip until end of line; start of next line to be read when done */
@@ -323,9 +321,9 @@ typedef int BOOLEAN;
   ungetc((c), (file)); \
 }
 
-/* 
+/*
         cpyfile
- 
+
         Copy from input file to output file until end of file is reached
 */
 #define cpyfile(IN, OUT)						\
@@ -434,10 +432,13 @@ typedef int BOOLEAN;
 
 #ifdef PARALLEL
 #include <mp.h>
+// #define printf printf("node %d: ", mpMyID()); fflush(stdout); printf
 #define printf if (mpMyID() == 0) printf
+//#define fprintf fprintf(stderr, "node %d: ", mpMyID()); fflush(stderr); fprintf //
+#ifndef DEBUG_PARALLEL
 #define fprintf if (mpMyID() == 0) fprintf
-/*#define printf printf("node %d: ", mpMyID()); fflush(stdout); printf*/
-/*#define fprintf fprintf(stderr, "node %d: ", mpMyID()); fflush(stderr); fprintf */
-#define exit(x) {mpFinalize(); exit(x);}
+#else
 #endif
 
+#define exit(x) {mpFinalize(); exit(x);}
+#endif

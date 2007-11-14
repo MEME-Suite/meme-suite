@@ -65,7 +65,6 @@ void score_sequence(
   char* feature_type,
   char* seq_name,
   double pthresh,
-  BOOLEAN_T wiggle_format,
   BOOLEAN_T report_log_odds,
   STRING_LIST_T* printlines
 );
@@ -108,5 +107,18 @@ MATRIX_T* build_alignment_pssm(
   TREE_T* tree,
   GAP_SUPPORT_T gap_support
 );
+
+/*************************************************************************
+ * Get the (index of) the base in the sequence in the alignment column
+ * corresponding to the given tree node.
+ *************************************************************************/
+int get_base_from_node(
+  TREE_T* node,
+  STRING_LIST_T* seq_names,
+  char* alignment_col,
+  char* alphabet,
+  int alph_size
+);
+
 
 #endif

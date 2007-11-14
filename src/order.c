@@ -281,10 +281,17 @@ void reorder_motifs
     }
     copy_motif(&(motifs[i_motif]), &(temp_motifs[i_order]));
   }
+  // Free the original motifs since we've copied them 
+  // and are about to write over them. (free_motif actually frees
+  // the frequency matrix contained in the motif).
+  for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
+    free_motif(&(motifs[i_motif])); 
+  }
 
   /* Copy back into the original place. */
   for (i_order = 0; i_order < order->num_occurs; i_order++) {
     copy_motif(&(temp_motifs[i_order]), &(motifs[i_order]));
+    free_motif(&(temp_motifs[i_order]));
   }
   *num_motifs = order->num_occurs;
 

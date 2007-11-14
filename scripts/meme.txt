@@ -54,35 +54,19 @@ set memeargs = ""
 set exe = "$MEME_BIN/$MEME_EXEC"
 set exe_check = $exe
 set exe_args = ""
-set text = 0
 while ("$1" != "")
   switch ($1)
     case -p:
       shift
       if ($machid == rs6000) then
-	set exe = "poe $MEME_BIN/meme_p"
-	set exe_check = "poe $MEME_BIN/$MEME_EXEC"
+        set exe = "poe $MEME_BIN/meme_p"
+        set exe_check = "poe $MEME_BIN/$MEME_EXEC"
         set exe_args = "-nodes $1 -tasks_per_node 8"
       else 
         set exe = "$mpicmd $1 $MEME_BIN/meme_p"
         set exe_check = "$mpicmd 1 $MEME_BIN/meme_p"
       endif
       breaksw
-    case -text:
-      set text = 1
-      breaksw
-    case -sf:
-      shift
-      setenv MEME_SEQUENCE_FILE "$1"
-      breaksw
-    case -V:
-    case -trace:
-    case -print_all:
-    case -print_w:
-    case -print_z:
-    case -print_ll:
-    case -print_starts:
-      set text = 1
     default:
       set memeargs = "$memeargs $1"
   endsw
@@ -92,11 +76,10 @@ end
 # print usage message if no arguments left
 if ("$memeargs" == "") then
   set memeargs = "$memeargs -h"
-  set text = 1
 endif
 
 # add meme source directory to arguments
-set memeargs = "$memeargs -dir $MEME_DIRECTORY"
+#set memeargs = "$memeargs -dir $MEME_DIRECTORY"
 
 # check the syntax
 $exe_check $memeargs -check_syntax >& $usage
@@ -105,28 +88,11 @@ if ($exe_status) then
   goto usage
 endif
 
-# cat to meme2html unless -text
-if ($text) then
-  $exe $memeargs $exe_args
-  set exe_status = $status
-else
-  set text = $MEME_LOGS/meme.text.$$.tmp
-  $exe $memeargs $exe_args > $text
-  set exe_status = $status
-  if ($exe_status == 0) then
-    $MEME_BIN/meme2html < $text
-    set exe_status = $status
-  else
-    echo "<HTML><BODY><PRE>"
-    echo "<H1>Errors occurred:</H1>"
-    cat $text
-    echo "</PRE></BODY></HTML>"
-  endif
-endif
+$exe $memeargs $exe_args
+set exe_status = $status
 
 cleanup:
 if (-e $usage) /bin/rm -f $usage
-if (-e $text) /bin/rm -f $text
 exit $exe_status
 
 # Describe MEME and its output format:

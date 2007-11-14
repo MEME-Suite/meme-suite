@@ -37,6 +37,9 @@ var TREE_ITEMS = [
                         ['Copyright', 'COPYRIGHT.html'],
                         ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm']
 		],
+                ['</a><font class=menufont>Citing</font>', ,
+                        ['Citing MEME/MAST software', 'cite.html'],
+		],
                 ['</a><font class=menufont>Resources</font>', ,
                         ['FAQ', 'general-faq.html'],
                         ['User Forum', 'https://nbcr.net/forum/viewforum.php?f=5'],

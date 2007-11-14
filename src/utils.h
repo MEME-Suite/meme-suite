@@ -48,6 +48,26 @@ double NaN
 double myclock(void);
 
 /************************************************************************
+ * char* make_path_to_file
+ *
+ * Concatenates the file name to the directory name
+ * Caller is responisble for freeing concatenated string.
+ * This should be suitable for an UNIX like OS, including cygwin
+ * but would be inappropriate for native Windows.
+ *
+ * RETURN: a pointer to the concatenated string.
+ ************************************************************************/
+char* make_path_to_file(char *directory, char* filename);
+
+BOOLEAN_T open_file
+  (char*     filename,            /* Name of the file to be opened. */
+   char*     file_mode,           /* Mode to be passed to fopen. */
+   BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
+   char*     file_description,   
+   char*     content_description,
+   FILE **         afile);              /* Pointer to the open file. */
+
+/************************************************************************
  * int open_file
  *
  * Open a file gracefully.
@@ -343,5 +363,11 @@ void get_non_blank
  ************************************************************************/
 BOOLEAN_T is_eoln
   (FILE * infile);
+
+/************************************************************************
+ *  Does a file exist?
+ ************************************************************************/
+BOOLEAN_T file_exists(char* file_path);
+
 #endif
 

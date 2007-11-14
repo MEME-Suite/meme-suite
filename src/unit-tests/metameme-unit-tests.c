@@ -7,6 +7,7 @@
 #include "check-substmatrix.h"
 #include "check-tomtom.h"
 #include "check-tree.h"
+#include "check-read-mhmm.h"
 #include "check-qvalue.h"
 
 int main (void) {
@@ -17,6 +18,7 @@ int main (void) {
   srunner_add_suite(sr, make_motiph_scoring_suite());
   srunner_add_suite(sr, make_tomtom_suite());
   srunner_add_suite(sr, make_meme_io_suite());
+  srunner_add_suite(sr, make_read_mhmm_suite());
   srunner_add_suite(sr, make_motiph_scoring_suite());
   srunner_add_suite(sr, make_substmatrix_suite());
   srunner_add_suite(sr, make_tree_suite());

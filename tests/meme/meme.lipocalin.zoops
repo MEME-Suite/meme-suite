@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
+MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/tbailey/tests/lipocalin.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/lipocalin.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/tbailey/tests/lipocalin.s -mod zoops -protein -nostatus -nmotifs 2 
+command: meme -text /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/lipocalin.s -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -99,8 +99,8 @@ matrix            E  ::222::::2::::2::::2::4:::
                  5.3                     *     
                  4.7                     *     
                  4.1                   * *     
-Information      3.5            **     * **    
-content          2.9 **     *  ***    ** **  * 
+Relative         3.5            **     * **    
+Entropy          2.9 **     *  ***    ** **  * 
 (70.4 bits)      2.3 **** **** *** ***** ** ***
                  1.8 **************************
                  1.2 **************************
@@ -224,7 +224,7 @@ letter-probability matrix: alength= 20 w= 26 nsites= 5 E= 5.0e-006
 
 
 
-Time  1.04 secs.
+Time  1.58 secs.
 
 ********************************************************************************
 
@@ -260,8 +260,8 @@ matrix            E  4::::::::::2:::::::2
                  5.3                     
                  4.7         *           
                  4.1         **          
-Information      3.5         ***  *   * *
-content          2.9  * ***  *** **   * *
+Relative         3.5         ***  *   * *
+Entropy          2.9  * ***  *** **   * *
 (56.1 bits)      2.3 ** **** ******** ***
                  1.8 ********************
                  1.2 ********************
@@ -373,7 +373,7 @@ letter-probability matrix: alength= 20 w= 20 nsites= 5 E= 1.3e-004
 
 
 
-Time  1.71 secs.
+Time  2.63 secs.
 
 ********************************************************************************
 
@@ -401,6 +401,6 @@ MUP2_MOUSE                       6.18e-24  16_[1(6.78e-17)]_62_[2(6.24e-14)]_56
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: chromo.imb.uq.edu.au
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************

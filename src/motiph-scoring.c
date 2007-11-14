@@ -1,6 +1,6 @@
 /****************************************************************************
  * FILE: motiph_scoring.c
- * AUTHOR: William Stafford Noble, Charles E. Grant
+ * AUTHOR: William Stafford Noble, Charles E. Grant, Timothy L. Bailey
  * CREATE DATE: 12/03/2004
  * PROJECT: EVOMCAST
  * DESCRIPTION: Define scores using the ratio of log-likelihoods
@@ -51,17 +51,19 @@ MATRIX_T* build_alignment_pssm(
   SUBSTMATRIX_ARRAY_T* fg_substmatrices = NULL;
 
   // The number of possible alignment columns is (alph_size^column_height)
-  // The column height is given by the number of leaves in the tree.
+  // The column height is given by the number of labels in the tree.
   int alph_size = get_alph_size(ALPH_SIZE);
   // Use the first column, not the background column (0) because
   // AVERAGE_MODEL has JC_MODEL in background column.
   MODEL_TYPE_T model_type = get_model_type(models[1]);
-  int num_leaves;
+  //int num_leaves;
+  int num_labels;		// TLB; Count labels, not leaves to get size
+				// of multiple alignment.
   if (model_type == SINGLE_MODEL) {
-    num_leaves = 1;
+    num_labels = 1;
   }
   else {
-    num_leaves = leaf_count(tree);
+    num_labels = label_count(tree);
     // Create a table of the transition probability matrices
     // for each model and each edge of the tree.
     // One model is needed for the background to compute column frequencies
@@ -76,8 +78,8 @@ MATRIX_T* build_alignment_pssm(
     bg_substmatrices = get_substmatrix_array_from_table(substmatrix_table, 0);
   }
 
-  int num_alignment_cols = (int) pow((double) alph_size, (double) num_leaves);
-  char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
+  int num_alignment_cols = (int) pow((double) alph_size, (double) num_labels);
+  char* alignment_col = mm_malloc((num_labels + 1) * sizeof(char));
   MATRIX_T* pssm = allocate_matrix(num_models, num_alignment_cols);
   EVOMODEL_T* bg_model = models[0];
 
@@ -91,7 +93,7 @@ MATRIX_T* build_alignment_pssm(
     unhash_alignment_col(
       col_index, 
       alignment_col, 
-      num_leaves
+      num_labels
     );
 
     // Calculate the likelihood for this column using the background model.
@@ -214,11 +216,14 @@ static MATRIX_T* build_motif_pssm(
  *  reaches the tree leaves. At the leaves paths through the tree whose final
  *  base doesn't match the appropriate sequence site are "pruned" 
  *  by returning a value of 0.0.
+ *  TLB: Compute
+ *    Pr(t | r(t)=root_base), where "t" is the tree and "r(t)" is the base
+ *  assigned to the root of t.
  ****************************************************************************/
 static double pruning_algorithm(
   char* alignment_col,
   STRING_LIST_T* seq_names,
-  int root_base,
+  int root_base,			// base at "root" of current subtree
   TREE_T* tree,
   SUBSTMATRIX_ARRAY_T* substmatrix_array,
   GAP_SUPPORT_T gap_support
@@ -239,18 +244,16 @@ static double pruning_algorithm(
   double result = 0.0;
   if (is_leaf(tree) == TRUE) {
     // End of recursion, get character at this leaf
-    char* name = get_label(tree);
-    int i = get_index_in_string_list(name, seq_names);
-    if (i == -1) {
-      // No sequence matches the leaf label
-      die("No sequence in the alignment matches the tree "
-          "node labeled %s.\n", name);
-    }
-    char new_char = alignment_col[i];
-    new_root_base = alphabet_index(new_char, alphabet);
-    assert(new_root_base < alph_size);
+    new_root_base = get_base_from_node(
+      tree, 
+      seq_names, 
+      alignment_col, 
+      alphabet, 
+      alph_size
+    );
 
     if (root_base == new_root_base) {
+      // TLB; Pr(T | r(t)=observed_base)
       result = 1.0;
     }
     else if (
@@ -267,6 +270,7 @@ static double pruning_algorithm(
     result = 1.0;
     int num_children = get_num_children(tree);
     int c = 0;
+    // TLB; Pr(t | r(t) = root_base) = \prod_{children(t)} Pr(child | r(t) = root_base)
     for (c = 0; c < num_children; c++) {
       min = HUGE;
       sum = 0.0;
@@ -275,7 +279,9 @@ static double pruning_algorithm(
         get_substmatrix_for_time(substmatrix_array, get_length(child));
       assert(prob_matrix != NULL);
 
-      // Call recursively for each child
+      // TLB
+      // Pr(child | r(t) = root_base) = 
+      //   \sum_{x \in \alphabet} Pr(r(t)->x | time=d) Pr(child | r(child)=x)
       for (new_root_base = 0; new_root_base < alph_size; new_root_base++) {
 
         double prior = get_matrix_cell(root_base, new_root_base, prob_matrix);
@@ -469,12 +475,13 @@ double site_likelihood(
   int alpha_size = get_alph_size(ALPH_SIZE);
   int i = 0;
   double likelihood = 0.0;
+
   if (model_type == SINGLE_MODEL) {
     // Calculate likelihood directly from PSFM
     i = alphabet_index(*alignment_col, alphabet);
     likelihood = get_array_item(i, priors);
-  } 
-  else if (model_type == AVERAGE_MODEL) {
+
+  } else if (model_type == AVERAGE_MODEL) {
     // Calculate likelihood as the *product* of the likelihoods
     // of the bases in the column.  This corresponds to *summing*
     // the log-likelihoods.
@@ -484,27 +491,72 @@ double site_likelihood(
       likelihood *= get_array_item(i, priors);
       alignment_col++;
     }
-  } 
-  else {
+
+  } else {
     // Calcluate likelihood using Felsenstein pruning algorithm
     int root_base = 0;
-    for (root_base = 0; root_base < alpha_size; root_base++) {
-      double prob = pruning_algorithm(
-        alignment_col, 
-        seq_names, 
-        root_base, 
+    int start_base = 0;
+    int end_base = alpha_size - 1;
+
+    // TLB; Check if the root is labeled with a sequence.
+    // If it is, this is the target genome.
+    // Use the observed base only as the ancestor base.
+    if (has_label(tree)) {			// target genome at root
+      // TLB; Only compute conditional probability given target at root
+      start_base = end_base = get_base_from_node(
         tree, 
-        substmatrix_array, 
-        gap_support
+        seq_names, 
+        alignment_col, 
+        alphabet, 
+        alpha_size);
+    } 
+
+    for (root_base = start_base; root_base <= end_base; root_base++) {
+      double prob = pruning_algorithm(
+	alignment_col, 
+	seq_names, 
+	root_base, 
+	tree, 
+	substmatrix_array, 
+	gap_support
       );
       double prior = get_array_item(root_base, priors);
       likelihood += (prob * prior);
     }
+
   }
 
   free_array(priors);
 
   return likelihood;
+}
+
+/*********************************************************************
+  print_cisml_matched_element()
+
+  Print the XML for a CisML matched element.
+**********************************************************************/
+static void print_cisml_matched_element(
+    int start, 
+    int stop, 
+    double* score,
+    double* pvalue, 
+    char* clusterid,
+    char* sequence
+) {
+  fprintf(stdout, "<matched-element start=\"%d\" stop=\"%d\"", start, stop);
+  if (score != NULL) {
+    fprintf(stdout, " score=\"%f\"" , *score);
+  }
+  if (pvalue != NULL) {
+    fprintf(stdout, " pvalue=\"%f\"" , *pvalue);
+  }
+  if (clusterid != NULL) {
+    fprintf(stdout, " clusterid=\"%s\"" , clusterid);
+  }
+  fprintf(stdout, ">\n");
+  fprintf(stdout, "<sequence>%s</sequence>\n", sequence);
+  fprintf(stdout, "</matched-element>\n");
 }
 
 /*************************************************************************
@@ -518,7 +570,6 @@ void score_sequence(
   char* feature_type,
   char* seq_name,
   double pthresh,
-  BOOLEAN_T wiggle_format,
   BOOLEAN_T report_log_odds,
   STRING_LIST_T* printlines
 )
@@ -564,22 +615,6 @@ void score_sequence(
     strand = '.';
   }
 
-  // Print a row corresponding to the entire sequence.
-  if (wiggle_format) {
-    printf("track type=wiggle_0 name=%s(%c) description=%s(%c)\n",
-     seq_name,
-     strand,
-     seq_name,
-     strand
-     );
-  } else {
-    printf(
-      "%s\tfimo\tsequence\t1\t%d\t.\t+\t.\t\n",
-      seq_name,
-      seq_length
-    );
-  }
-
   int max_index = seq_length - motif->length + 1;
   char* alphabet = get_alphabet(FALSE);
   int alph_size = get_alph_size(ALPH_SIZE);
@@ -616,14 +651,17 @@ void score_sequence(
 
     if (skip_window == FALSE) {
       double score = 0.0;
-      if (report_log_odds == TRUE) {
-        // Report raw log odds
-        score = log_odds;
-      }
-      else {
-        // Report pvalue of log odds
-        score = get_array_item((int) log_odds, pv_lookup);
-      }
+      double pvalue = 0.0;
+      score = log_odds;
+      pvalue = get_array_item((int) log_odds, pv_lookup);
+      print_cisml_matched_element(
+        seq_index, 
+        seq_index + motif->length,
+        &score,
+        &pvalue,
+        NULL, // clusterid
+        window_seq
+      );
       // Reporting log-odds changes the sense of the significance filter.
       BOOLEAN_T print_line = 
         report_log_odds ?  score >= pthresh : score <= pthresh;
@@ -870,3 +908,29 @@ int score_sequence_in_alignment(
 
   return(n_scored);
 }
+
+/*************************************************************************
+ * Get the (index of) the base in the sequence in the alignment column
+ * corresponding to the given tree node.
+ *************************************************************************/
+int get_base_from_node(
+  TREE_T* node,
+  STRING_LIST_T* seq_names,
+  char* alignment_col, 
+  char* alphabet, 
+  int alph_size
+)
+{
+  char* name = get_label(node);
+  int i = get_index_in_string_list(name, seq_names);
+  if (i == -1) {
+    // No sequence matches the leaf label
+    die("No sequence in the alignment matches the tree "
+          "node labeled %s.\n", name);
+  }
+  char new_char = alignment_col[i];
+  int base = alphabet_index(new_char, alphabet);
+  assert(base < alph_size);
+
+  return(base);
+} // get_sequence_index_from_node

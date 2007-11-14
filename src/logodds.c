@@ -1,6 +1,6 @@
 /*
  * $Id$
- * 
+ *
  * $Log$
  * Revision 1.3  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
@@ -28,18 +28,18 @@
 /*
 	read_log_odds
 
-	Read in the next log-odds matrices from a file. 
+	Read in the next log-odds matrices from a file.
 	Returns the number of matrices read.
 	Updates los and f.  Sets up alphabet hash tables.
 
 	Ambiguous letters are given logodds scores equal to the
 	weighted average of the scores of the possible true letters.
 
-	If range > 0, 
-          1) scale and round the log-odds matrices so that all entries are 
+	If range > 0,
+          1) scale and round the log-odds matrices so that all entries are
              in range [0...range].
 	  2) Matrix entries will be rounded to log_10(range) significant digits.
-	  3) Bit score values  can be restored (with some loss of significance) 
+	  3) Bit score values  can be restored (with some loss of significance)
 	       score_bit = (score/scale) + (w*offset)
 
 	See (install-path>/bin/make_logodds for format of logodds file.
@@ -56,14 +56,14 @@ extern int read_log_odds(
   double *f 		/* null letter frequencies for alphabet (pointer) */
 )
 {
-  int i, j, k; 
+  int i, j, k;
   int nmotifs;				/* number of motifs */
   static FILE *fptr;			/* file pointer */
   LO *lo;				/* log odds structure pointer */
   int alen = strlen(blast_alphabet); 	/* length of BLAST alphabet */
 
-  /* 
-    open the log-odds file 
+  /*
+    open the log-odds file
   */
   fptr = fopen(filename, "r");
   if (fptr == NULL) {
@@ -72,7 +72,7 @@ extern int read_log_odds(
   }
 
   /*
-    read in all the log-odds matrices 
+    read in all the log-odds matrices
   */
   for (nmotifs=0; ; nmotifs++) {	/* number of logodds matrix */
     lo = NULL; Resize(lo, 1, LO);	/* create a log odds structure */
@@ -82,15 +82,15 @@ extern int read_log_odds(
       Too many logodds matrices?
     */
     if (nmotifs > MAXLO) {
-      fprintf(stderr, 
+      fprintf(stderr,
         "Too many logodds matrices.  Recompile with larger MAXLO.\n");
       exit(1);
     }
 
-    /* 
-      read in header line 
+    /*
+      read in header line
     */
-    if ( (i=fscanf(fptr, "%d %d %le %d", 
+    if ( (i=fscanf(fptr, "%d %d %le %d",
       &(lo->w), &(lo->alen), &(lo->ev), &(lo->pair))) != 4 ) {
       if (nmotifs == 0) {
 	fprintf(stderr, "Error reading log-odds matrix file `%s'.\n", filename);
@@ -100,22 +100,22 @@ extern int read_log_odds(
       }
     }
 
-    /* 
-      create the score matrix and best matching sequence 
+    /*
+      create the score matrix and best matching sequence
     */
     lo->logodds = NULL; Resize(lo->logodds, lo->w, double *);
     lo->best_seq = NULL; Resize(lo->best_seq, lo->w+1, char);
-    lo->best_icseq = NULL; 
+    lo->best_icseq = NULL;
     for (i=0; i < lo->w; i++) {
-      double tmp; 
+      double tmp;
       double best_score = LITTLE;			/* best score in row */
       char best_letter = 'X';				/* best letter in row */
-      double *row = NULL; Resize(row, alen, double);	/* temporary row */	
+      double *row = NULL; Resize(row, alen, double);	/* temporary row */
       lo->logodds[i] = NULL; Resize(lo->logodds[i], lo->alen, double); /* row */
       for (j=0; j < lo->alen; j++) {			/* pos in old alph */
 	if ( fscanf(fptr, "%lf", &tmp) != 1) {		/* read score */
 	  if (i!=0 || j!=0) {
-	    fprintf(stderr, "Error reading log-odds matrix file `%s'.\n", 
+	    fprintf(stderr, "Error reading log-odds matrix file `%s'.\n",
               filename);
 	    exit(1);
 	  }
@@ -123,8 +123,8 @@ extern int read_log_odds(
 	lo->logodds[i][j] = tmp;
       }
 
-      /* 
-        permute the columns of the row so they are in alphabetical order 
+      /*
+        permute the columns of the row so they are in alphabetical order
         and calculate the scores for any missing, ambiguous letters;
         determine best matching letter for row
       */
@@ -166,7 +166,7 @@ extern int read_log_odds(
     /* create reverse complement of best sequence if DNA motif */
     Resize(lo->best_icseq, lo->w+1, char);
     if (lo->dna) {				/* DNA motif: reverse comp. */
-      strcpy(lo->best_icseq, lo->best_seq);  
+      strcpy(lo->best_icseq, lo->best_seq);
       invcomp_dna(lo->best_icseq, lo->w);
     } else {					/* protein motif: reverse */
       for (i=0; i<lo->w; i++) lo->best_icseq[i] = lo->best_seq[lo->w-1-i];
@@ -179,12 +179,12 @@ extern int read_log_odds(
   */
   if (range>0) scale_lo(los, nmotifs, range);
 
-  /* 
-    Create a double-letter log-odds matrix for efficiency. 
+  /*
+    Create a double-letter log-odds matrix for efficiency.
   */
   make_double_lo(los, nmotifs);
 
-  return nmotifs; 
+  return nmotifs;
 } /* read_log_odds */
 
 /**********************************************************************/
@@ -227,12 +227,12 @@ EXTERN void min_max(
 	motif_corr
 
 	Compute correlations between pairs of motifs.
-	The correlation between two motifs is the maximum sum of 
-	Pearson's correlation coefficients for aligned columns divided 
-	by the width of the shorter motif.  The maximum is found by 
-	trying all alignments of the two motifs. 
+	The correlation between two motifs is the maximum sum of
+	Pearson's correlation coefficients for aligned columns divided
+	by the width of the shorter motif.  The maximum is found by
+	trying all alignments of the two motifs.
 
-	The correlations are saved in lower-diagonal form in the 
+	The correlations are saved in lower-diagonal form in the
 	logodds array; each motif records correlations between it
 	and lower-numbered motifs.
 */
@@ -257,12 +257,12 @@ extern void motif_corr(
     }
   }
 
-  /* compute the maximum sum of Pearson's correlation coefficient for 
+  /* compute the maximum sum of Pearson's correlation coefficient for
      motif pairs
   */
   for (i=0; i<nmotifs; i++) {			/* "from" motif */
     int alen = los[i]->alen;		 	/* alphabet length */
-    los[i]->corr = NULL; 
+    los[i]->corr = NULL;
     Resize(los[i]->corr, nmotifs, double);	/* create correlation array */
     for (j=0; j<i; j++) {			/* "to" motif */
       double rsum_max = LITTLE;			/* max. sum of r */
@@ -319,9 +319,9 @@ extern void motif_corr(
 extern void make_double_lo(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs 		/* number of log-odds matrices in los */
-) 
+)
 {
-  int i, j, k, imotif; 
+  int i, j, k, imotif;
 
   for (imotif=0; imotif<nmotifs; imotif++) {	/* each motif */
     LO *lo = los[imotif];		/* motif */
@@ -333,7 +333,7 @@ extern void make_double_lo(
     LOGODDS logodds = lo->logodds;	/* single-letter matrix */
     LOGODDS2 logodds2;			/* double-letter matrix */
 
-    /* 
+    /*
       Create the double-letter logodds matrix that gives scores for
       each possible pair of letters.  Alphabet length is extended
       by one for the "blank" character necessary when the sequence length
@@ -407,7 +407,7 @@ extern void scale_lo(
         }
       }
     }
-	
+
     /* skip this motif if it has no information */
     if (large==small || (lo->pair && largen==smalln)) {
       lo->scale = 0;
@@ -450,7 +450,7 @@ extern void scale_lo(
   } /* imotif */
 
 } /* scale_lo */
-  
+
 /**********************************************************************/
 /*
 	shuffle_cols
@@ -475,15 +475,15 @@ extern void shuffle_cols(
     int a = lo->alen;			/* length of alphabet */
 
     /* set up permute list */
-    for (i=0; i < w; i++) {		
+    for (i=0; i < w; i++) {
       permute[i] = i;
     }
 
     /* do 50 random swaps to permute list */
-    for (i=0; i < 50; i++) {		
+    for (i=0; i < 50; i++) {
       int c1 = (int) (w * drand48());
       int c2 = (int) (w * drand48());
-      swap(permute[c1], permute[c2], int);
+      SWAP(int, permute[c1], permute[c2]);
     }
 
     /* announce */

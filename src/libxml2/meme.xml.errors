@@ -1,0 +1,484 @@
+../meme.xml:177: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+      <alphabet-array id="letter-frequencies">
+                                             ^
+../meme.xml:231: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+      <alphabet-array id="background-frequencies">
+                                                 ^
+../meme.xml:254: element model: validity error : Element model content does not follow the DTD, expecting (command-line , host , type , nmotifs , evalue-threshold , object-function , min-width , max-width , minic , wg , ws , endgaps , minsites , maxsites , wnsites , prob , spmap , spfuzz , prior , beta , maxiter , distance , num-sequences , num-positions , seed , seqfrac , strands , priors-file , reason-for-stopping , background-frequencies), got (command-line host type nmotifs evalue-threshold object-function min-width max-width minic wg ws endgaps minsites maxsites wnsites prob spmap spfuzz prior beta maxiter distance num-sequences num-positions seed seqfrac priors-file reason-for-stopping background-frequencies )
+  </model>
+          ^
+../meme.xml:264: element motif: validity error : No declaration for attribute cpu-time of element motif
+    >
+    ^
+../meme.xml:266: element alphabet-matrix: validity error : No declaration for attribute id of element alphabet-matrix
+        <alphabet-matrix id="motif_1.probabilities">
+                                                   ^
+../meme.xml:267: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_1">
+                                                               ^
+../meme.xml:289: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_2">
+                                                               ^
+../meme.xml:311: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_3">
+                                                               ^
+../meme.xml:333: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_4">
+                                                               ^
+../meme.xml:355: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_5">
+                                                               ^
+../meme.xml:377: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_6">
+                                                               ^
+../meme.xml:399: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_7">
+                                                               ^
+../meme.xml:421: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_8">
+                                                               ^
+../meme.xml:443: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_9">
+                                                               ^
+../meme.xml:465: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_10">
+                                                                ^
+../meme.xml:487: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_11">
+                                                                ^
+../meme.xml:509: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_12">
+                                                                ^
+../meme.xml:531: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_13">
+                                                                ^
+../meme.xml:553: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_14">
+                                                                ^
+../meme.xml:575: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_15">
+                                                                ^
+../meme.xml:597: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_16">
+                                                                ^
+../meme.xml:619: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_17">
+                                                                ^
+../meme.xml:641: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_18">
+                                                                ^
+../meme.xml:663: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_19">
+                                                                ^
+../meme.xml:685: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_20">
+                                                                ^
+../meme.xml:707: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_21">
+                                                                ^
+../meme.xml:729: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_22">
+                                                                ^
+../meme.xml:751: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_23">
+                                                                ^
+../meme.xml:773: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_24">
+                                                                ^
+../meme.xml:795: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_25">
+                                                                ^
+../meme.xml:817: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.probabilities.position_26">
+                                                                ^
+../meme.xml:842: element alphabet-matrix: validity error : No declaration for attribute id of element alphabet-matrix
+        <alphabet-matrix id="motif_1.scores">
+                                            ^
+../meme.xml:843: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_1">
+                                                        ^
+../meme.xml:865: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_2">
+                                                        ^
+../meme.xml:887: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_3">
+                                                        ^
+../meme.xml:909: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_4">
+                                                        ^
+../meme.xml:931: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_5">
+                                                        ^
+../meme.xml:953: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_6">
+                                                        ^
+../meme.xml:975: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_7">
+                                                        ^
+../meme.xml:997: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_8">
+                                                        ^
+../meme.xml:1019: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_9">
+                                                        ^
+../meme.xml:1041: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_10">
+                                                         ^
+../meme.xml:1063: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_11">
+                                                         ^
+../meme.xml:1085: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_12">
+                                                         ^
+../meme.xml:1107: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_13">
+                                                         ^
+../meme.xml:1129: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_14">
+                                                         ^
+../meme.xml:1151: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_15">
+                                                         ^
+../meme.xml:1173: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_16">
+                                                         ^
+../meme.xml:1195: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_17">
+                                                         ^
+../meme.xml:1217: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_18">
+                                                         ^
+../meme.xml:1239: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_19">
+                                                         ^
+../meme.xml:1261: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_20">
+                                                         ^
+../meme.xml:1283: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_21">
+                                                         ^
+../meme.xml:1305: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_22">
+                                                         ^
+../meme.xml:1327: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_23">
+                                                         ^
+../meme.xml:1349: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_24">
+                                                         ^
+../meme.xml:1371: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_25">
+                                                         ^
+../meme.xml:1393: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_1.scores.position_26">
+                                                         ^
+../meme.xml:1579: element motif: validity error : Element motif content does not follow the DTD, expecting (scores , probabilities , regular-expresssion , motif-occurences), got (probabilities scores regular-expression motif-occurences )
+    </motif>
+            ^
+../meme.xml:1579: element motif: validity error : Element motif does not carry attribute elapsed-time
+    </motif>
+            ^
+../meme.xml:1579: element motif: validity error : Element motif does not carry attribute bayes-threshold
+    </motif>
+            ^
+../meme.xml:1588: element motif: validity error : No declaration for attribute cpu-time of element motif
+    >
+    ^
+../meme.xml:1590: element alphabet-matrix: validity error : No declaration for attribute id of element alphabet-matrix
+        <alphabet-matrix id="motif_2.probabilities">
+                                                   ^
+../meme.xml:1591: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_1">
+                                                               ^
+../meme.xml:1613: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_2">
+                                                               ^
+../meme.xml:1635: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_3">
+                                                               ^
+../meme.xml:1657: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_4">
+                                                               ^
+../meme.xml:1679: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_5">
+                                                               ^
+../meme.xml:1701: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_6">
+                                                               ^
+../meme.xml:1723: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_7">
+                                                               ^
+../meme.xml:1745: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_8">
+                                                               ^
+../meme.xml:1767: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_9">
+                                                               ^
+../meme.xml:1789: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_10">
+                                                                ^
+../meme.xml:1811: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_11">
+                                                                ^
+../meme.xml:1833: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_12">
+                                                                ^
+../meme.xml:1855: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_13">
+                                                                ^
+../meme.xml:1877: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_14">
+                                                                ^
+../meme.xml:1899: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_15">
+                                                                ^
+../meme.xml:1921: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_16">
+                                                                ^
+../meme.xml:1943: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_17">
+                                                                ^
+../meme.xml:1965: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_18">
+                                                                ^
+../meme.xml:1987: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_19">
+                                                                ^
+../meme.xml:2009: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_20">
+                                                                ^
+../meme.xml:2031: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.probabilities.position_21">
+                                                                ^
+../meme.xml:2037: element alphabet-matrix: validity error : No declaration for attribute id of element alphabet-matrix
+        <alphabet-matrix id="motif_2.scores">
+                                            ^
+../meme.xml:2038: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_1">
+                                                        ^
+../meme.xml:2060: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_2">
+                                                        ^
+../meme.xml:2082: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_3">
+                                                        ^
+../meme.xml:2104: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_4">
+                                                        ^
+../meme.xml:2126: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_5">
+                                                        ^
+../meme.xml:2148: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_6">
+                                                        ^
+../meme.xml:2170: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_7">
+                                                        ^
+../meme.xml:2192: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_8">
+                                                        ^
+../meme.xml:2214: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_9">
+                                                        ^
+../meme.xml:2236: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_10">
+                                                         ^
+../meme.xml:2258: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_11">
+                                                         ^
+../meme.xml:2280: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_12">
+                                                         ^
+../meme.xml:2302: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_13">
+                                                         ^
+../meme.xml:2324: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_14">
+                                                         ^
+../meme.xml:2346: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_15">
+                                                         ^
+../meme.xml:2368: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_16">
+                                                         ^
+../meme.xml:2390: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_17">
+                                                         ^
+../meme.xml:2412: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_18">
+                                                         ^
+../meme.xml:2434: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_19">
+                                                         ^
+../meme.xml:2456: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_2.scores.position_20">
+                                                         ^
+../meme.xml:2643: element motif: validity error : Element motif content does not follow the DTD, expecting (scores , probabilities , regular-expresssion , motif-occurences), got (probabilities scores motif-occurences )
+    </motif>
+            ^
+../meme.xml:2643: element motif: validity error : Element motif does not carry attribute elapsed-time
+    </motif>
+            ^
+../meme.xml:2643: element motif: validity error : Element motif does not carry attribute bayes-threshold
+    </motif>
+            ^
+../meme.xml:2652: element motif: validity error : No declaration for attribute cpu-time of element motif
+    >
+    ^
+../meme.xml:2654: element alphabet-matrix: validity error : No declaration for attribute id of element alphabet-matrix
+        <alphabet-matrix id="motif_3.probabilities">
+                                                   ^
+../meme.xml:2655: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_1">
+                                                               ^
+../meme.xml:2677: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_2">
+                                                               ^
+../meme.xml:2699: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_3">
+                                                               ^
+../meme.xml:2721: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_4">
+                                                               ^
+../meme.xml:2743: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_5">
+                                                               ^
+../meme.xml:2765: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_6">
+                                                               ^
+../meme.xml:2787: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_7">
+                                                               ^
+../meme.xml:2809: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_8">
+                                                               ^
+../meme.xml:2831: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_9">
+                                                               ^
+../meme.xml:2853: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_10">
+                                                                ^
+../meme.xml:2875: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_11">
+                                                                ^
+../meme.xml:2897: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_12">
+                                                                ^
+../meme.xml:2919: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_13">
+                                                                ^
+../meme.xml:2941: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_14">
+                                                                ^
+../meme.xml:2963: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_15">
+                                                                ^
+../meme.xml:2985: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_16">
+                                                                ^
+../meme.xml:3007: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_17">
+                                                                ^
+../meme.xml:3029: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_18">
+                                                                ^
+../meme.xml:3051: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_19">
+                                                                ^
+../meme.xml:3073: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_20">
+                                                                ^
+../meme.xml:3095: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_21">
+                                                                ^
+../meme.xml:3117: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_22">
+                                                                ^
+../meme.xml:3139: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_23">
+                                                                ^
+../meme.xml:3161: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.probabilities.position_24">
+                                                                ^
+../meme.xml:3167: element alphabet-matrix: validity error : No declaration for attribute id of element alphabet-matrix
+        <alphabet-matrix id="motif_3.scores">
+                                            ^
+../meme.xml:3168: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_1">
+                                                        ^
+../meme.xml:3190: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_2">
+                                                        ^
+../meme.xml:3212: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_3">
+                                                        ^
+../meme.xml:3234: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_4">
+                                                        ^
+../meme.xml:3256: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_5">
+                                                        ^
+../meme.xml:3278: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_6">
+                                                        ^
+../meme.xml:3300: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_7">
+                                                        ^
+../meme.xml:3322: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_8">
+                                                        ^
+../meme.xml:3344: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_9">
+                                                        ^
+../meme.xml:3366: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_10">
+                                                         ^
+../meme.xml:3388: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_11">
+                                                         ^
+../meme.xml:3410: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_12">
+                                                         ^
+../meme.xml:3432: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_13">
+                                                         ^
+../meme.xml:3454: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_14">
+                                                         ^
+../meme.xml:3476: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_15">
+                                                         ^
+../meme.xml:3498: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_16">
+                                                         ^
+../meme.xml:3520: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_17">
+                                                         ^
+../meme.xml:3542: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_18">
+                                                         ^
+../meme.xml:3564: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_19">
+                                                         ^
+../meme.xml:3586: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_20">
+                                                         ^
+../meme.xml:3608: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_21">
+                                                         ^
+../meme.xml:3630: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_22">
+                                                         ^
+../meme.xml:3652: element alphabet-array: validity error : No declaration for attribute id of element alphabet-array
+          <alphabet-array id="motif_3.scores.position_23">
+                                                         ^
+../meme.xml:3839: element motif: validity error : Element motif content does not follow the DTD, expecting (scores , probabilities , regular-expresssion , motif-occurences), got (probabilities scores motif-occurences )
+    </motif>
+            ^
+../meme.xml:3839: element motif: validity error : Element motif does not carry attribute elapsed-time
+    </motif>
+            ^
+../meme.xml:3839: element motif: validity error : Element motif does not carry attribute bayes-threshold
+    </motif>
+            ^
+Failed to validate ../meme.xml

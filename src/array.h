@@ -380,6 +380,16 @@ void add_noise
 void all_positive
   (ARRAY_T* array);
 
+/***********************************************************************
+ * A helper function to normalize a subarray.
+ ***********************************************************************/
+void normalize_subarray(
+  int start_index,
+  int length,
+  double tolerance,
+  ARRAY_T* array
+);
+
 #endif
 #endif
 

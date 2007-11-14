@@ -989,6 +989,36 @@ void add_noise
 }
 
 /***********************************************************************
+ * A helper function to normalize a subarray.
+ ***********************************************************************/
+void normalize_subarray(
+  int start_index,
+  int length,
+  double tolerance,
+  ARRAY_T* array
+) {
+  ATYPE total;
+  int   i;
+
+  /* Compute the total. */
+  total = 0.0;
+  for (i = start_index; i < start_index + length; i++) {
+    total += get_array_item(i, array);
+  }
+  assert(total != 0.0);
+
+  /* Don't bother if we're close enough. */
+  if (almost_equal(1.0, total, tolerance)) {
+    return;
+  }
+
+  /* Divide each element by the total. */
+  for (i = start_index; i < start_index + length; i++) {
+    set_array_item(i, get_array_item(i, array) / total, array);
+  }
+}
+
+/***********************************************************************
  * Make all the elements of an array positive by adding a constant to
  * each.
  ***********************************************************************/

@@ -23,6 +23,8 @@
 #define LLR_RANGE 200		/* range of scaled LLR statistic */
 
 #define MINCONS 0.2		/* Display 'X' as consensus if no letter f > */ 
+#define LOGOHEIGHT 7.5		// height of sequence logo in cm.
+#define MAXLOGOWIDTH 30		// maximum width of sequence logo in cm.
 
 /* minimum allowable motif width before shortening; 
    never make less than 2 or will crash! */

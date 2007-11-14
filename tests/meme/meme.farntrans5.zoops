@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.3 (Release date: 2006-03-08 09:30:25 +1000 (Wed, 08 Mar 2006))
+MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/tbailey/tests/farntrans5.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/tbailey/tests/farntrans5.s -mod zoops -protein -nostatus -nmotifs 2 
+command: meme -text /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/farntrans5.s -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -99,8 +99,8 @@ matrix            E  ::26::::::22::::::::::::::::::2:
                  5.2                      *          
                  4.6          *       **  *          
                  4.0          *  *  * ** **          
-Information      3.5 *   ** ***  *  * ** **          
-content          2.9 *  ******* ***** ******  ** ** *
+Relative         3.5 *   ** ***  *  * ** **          
+Entropy          2.9 *  ******* ***** ******  ** ** *
 (101.7 bits)     2.3 * ******************************
                  1.7 ********************************
                  1.2 ********************************
@@ -236,7 +236,7 @@ letter-probability matrix: alength= 20 w= 32 nsites= 5 E= 2.1e-031
 
 
 
-Time  1.43 secs.
+Time  2.34 secs.
 
 ********************************************************************************
 
@@ -272,8 +272,8 @@ matrix            E  :a:::::::::::::::::3::35::8:::5::::::::5:::::::::8
                  5.2                                                   
                  4.6      *                             * *        *   
                  4.0  * * *  ***                        * *        *   
-Information      3.5 ******  ***       *  *    *    *   **** ****  *  *
-content          2.9 ******* *** *   ******   ** * **   ********* *** *
+Relative         3.5 ******  ***       *  *    *    *   **** ****  *  *
+Entropy          2.9 ******* *** *   ******   ** * **   ********* *** *
 (154.9 bits)     2.3 ***************************** ************** *****
                  1.7 **************************************************
                  1.2 **************************************************
@@ -442,7 +442,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  3.32 secs.
+Time  5.32 secs.
 
 ********************************************************************************
 
@@ -470,6 +470,6 @@ CAL1_YEAST                       1.62e-25  212_[2(4.60e-06)]_8_[1(5.02e-27)]_20_
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: chromo.imb.uq.edu.au
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************
