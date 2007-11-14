@@ -58,46 +58,49 @@ Insert abstract here.
 
 \begin{itemize}
 
-\item Add hardware to support search webservers
 
-\item Continue and improve user support
-
-\item Improve connections to other web resources
-
+\item Increasing the accessibility and usability of the MEME Suite
+\begin{itemize}
+\item Report-based interface: input some sequences or gene identifiers
+  and get back a report.
+\item Browser as a front-end to extract sequence regions based on
+  conservation or epigenetic data.
+\item Browser as a back-end to display results.
 \item Support large-scale searches
-
-\item Allow users to easily assemble sets of sequences based on
-  orthology.
-
+\item Parallelize searches
+\item Add hardware to support search webservers
+\item Add a resource allocation protocol (a la BLAST) to the web
+  servers
 \item Create a service-oriented architecture for allowing other web
   services to call our tools.
-
-\item Algorithmic improvements
-\begin{itemize}
-\item COSMO
-\item Clover
-\item Various types of priors, a la Alex Hartemink
+\item Make a better web interface using AJAX.
 \end{itemize}
 
-\item Epigenetics
+\item Integrate existing tools
+\begin{itemize}
+\item COSMO: improved two-component mixture model
+\item Clover: clusters of over-represented motifs.  Given a set of
+  sequences and a database of motifs, search for overrepresentation of
+  motifs in the set of sequences, relative to a random model of motif
+  occurrence.  It's like motif discovery, but limited to a set of
+  known motifs.
+\item DEME: discriminative motif discovery
+\item Various types of priors, a la Alex Hartemink
+\item Port MEME to an Invidia card or to the Intel multicore interface
+\end{itemize}
+
+\item Expand the model to take into account epigenetic data.
 \begin{itemize}
 \item methylation
 \item histone modifications
 \item DNaseI hypersensitive sites
 \end{itemize}
 
-\item Attach Meta-MEME web server to the UCSC Genome Browser
-
-\item Port MEME to an Invidia card or to the Intel multicore interface
-
-\item Parallelize searches
-
-\item Add a resource allocation protocol (a la BLAST) to the web
-  servers
-
-\item Discriminative motif discovery
-
-\item Integrating DEME and soft eng to replace NR code
+\item Continue and improve user support
+\begin{itemize}
+\item Updated tutorials
+\item Advertisement
+\end{itemize}
 
 \end{itemize}
 
@@ -105,6 +108,14 @@ Insert abstract here.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Background and significance}
+
+Usage scenarios: Linda Breeden (BCK2), Mike Waters---human growth
+factor: a couple of gene IDS, find upstream regions, get orthologs,
+search for known TFs, John Stam
+
+Single gene queries: e.g., find DHSs near this gene, then search for
+DHSs with the same motifs elsewhere
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Progress report}
