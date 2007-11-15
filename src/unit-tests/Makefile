@@ -25,8 +25,9 @@ CHECK_OBJECTS = check.o \
   check_str.o
 
 unittests:  $(CHECK_OBJECTS) $(SRC)
-	$(CC) -I.. -Icheck -o unittests $(CFLAGS) $(SRC) $(CHECK_OBJECTS) -lm -lxml2 \
-  ../.libs/liblogo.al ../.libs/libcommon.al ../.libs/libmetameme.al
+	$(CC) -I.. -Icheck -o unittests $(CFLAGS) $(SRC) $(CHECK_OBJECTS) -lm \
+  ../.libs/liblogo.al ../.libs/libcommon.al ../.libs/libmetameme.al \
+  ../libxml2/.libs/libxml2.al
 
 $(CHECK_OBJECTS): %.o: check/%.c
 	$(CC) -c $(CFLAGS) -Icheck $< -o $@
