@@ -26,29 +26,24 @@ q-values, computed using the method of Benjamini and Hochberg
 
 <blockquote>
 The input file contains one p-value per line.  The p-values do not
-have to be in sorted order.  Optionally, the input file may contain
-additional, tab-delimited columns.  In this case, the column
-containing the p-values is specified using the <code>-column</code>
-option.
+have to be in sorted order.
 </blockquote>
 
 <P><B>Output:</B>
 
 <blockquote>
-The output is two tab-delimited columns: p-value and q-value.  If the
-input contains more than one column, then the q-value is added as an
-additional column at the end.
+The output is two tab-delimited columns, p-value and q-value, sorted
+by p-value.
 </blockquote>
 
 <P><B>Options:</B>
 
 <ul>
 
-<li> <code>--column &lt;int&gt;</code> Specify which tab-delimited
-column contains the p-value.  The default value is 1.</li>
-
 <li> <code>--pi-zero &lt;float&gt;</code> Multiply the computed q-values
 by a specified factor between 0 and 1.  The default value is 1.</li>
+
+<li> <code>--fdr</code> Only compute FDR estimates.</li>
 
 </ul>
 
