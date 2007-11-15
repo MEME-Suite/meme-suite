@@ -24,10 +24,15 @@ CHECK_OBJECTS = check.o \
   check_run.o \
   check_str.o
 
+LIBXML2 := "$(shell xml2-config --libs)"
+ifeq ( $(LIBXML2), "" )
+LIBXML2 = ../libxml2/.libs/libxml2.al
+endif
+
 unittests:  $(CHECK_OBJECTS) $(SRC)
 	$(CC) -I.. -Icheck -o unittests $(CFLAGS) $(SRC) $(CHECK_OBJECTS) -lm \
   ../.libs/liblogo.al ../.libs/libcommon.al ../.libs/libmetameme.al \
-  ../libxml2/.libs/libxml2.al
+  $(LIBXML2)
 
 $(CHECK_OBJECTS): %.o: check/%.c
 	$(CC) -c $(CFLAGS) -Icheck $< -o $@
@@ -38,4 +43,5 @@ check: unittests
 	./unittests
 
 clean:
+	echo $(LIBXML2)
 	rm -f *.o unittests
