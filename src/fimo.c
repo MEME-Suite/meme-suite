@@ -16,6 +16,8 @@
 #include "fasta-io.h"
 #include "meme-io.h"
 #include "motiph-scoring.h"
+#include "scored-sites.h"
+#include "string-list.h"
 #include "simple-getopt.h"
 
 #define MAX_PALINDROMIC_OVERLAP_ALLOWED 0.8
@@ -23,9 +25,6 @@
 
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-
-void compute_qvalues(STRING_LIST_T* printlines);
-static ARRAY_T* get_rank(ARRAY_T* array);
 
 /*************************************************************************
  * Entry point for fimo
@@ -142,15 +141,17 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, usage);
     exit(EXIT_FAILURE);
   } 
+  char* meme_filename = argv[option_index];
+  option_index++;
+  char* fasta_filename = argv[option_index];
+  option_index++;
 
+  // FIXME: Alphabet should come from motif file.  WSN, 15 Nov 2007
   set_alphabet(verbosity, "ACGT");
-
 
   /**********************************************
    * Read the motifs.
    **********************************************/
-  char* meme_filename = argv[option_index];
-  option_index++;
   int num_motifs = 0; 
   int num_motifs_after_rc = 0; 
   MOTIF_T motifs[2 * MAX_MOTIFS];
@@ -158,12 +159,6 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T has_reverse_strand;
   ARRAY_T* bg_freqs = NULL;
   BOOLEAN_T read_file = FALSE;
-
-  /****************************************************
-   * Open the FASTA file for reading.
-   ****************************************************/
-  char* fasta_filename = argv[option_index];
-  option_index++;
 
   /* Asssume MEME XML file. */
   read_file = read_meme_xml_file(
@@ -201,11 +196,8 @@ int main(int argc, char *argv[]) {
   }
 
   /****************************************************
-   * Open the FASTA file for reading.
+   * Print the header.
    ****************************************************/
-  char* filename = argv[option_index];
-  option_index++;
-
   print_cisml_header(argv[0]);
   print_cisml_parameters(
     meme_filename, 
@@ -217,98 +209,83 @@ int main(int argc, char *argv[]) {
   );
 
   /**************************************************************
-   * Score each of the sequences for each of the selected motifs.
+   * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index;
-  for(motif_index = 0; motif_index < num_motifs; motif_index++) {
+  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
-    SEQ_T* sequence = NULL;
     MOTIF_T* motif = &(motifs[motif_index]);
     char* motif_id = get_motif_id(motif);
     char* bare_motif_id = motif_id;
-    FILE* fasta_file = NULL;
-    if (open_file(fasta_filename, "r", TRUE, "FASTA", 
-		  "sequences", &fasta_file) == 0) {
-      die("Couldn't open the file %s.\n", filename);
-    }
-    while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
-      MOTIF_T* motif = &(motifs[motif_index]);
-      char* motif_id = get_motif_id(motif);
-      char* bare_motif_id = motif_id;
-
     // Drop the strand indicator from the motif id
     if (*bare_motif_id == '+' || *bare_motif_id == '-') {
       bare_motif_id++;
     }
 
-    STRING_LIST_T * printlines;
-    printlines = new_string_list();
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+	      stderr, 
+	      "Using motif %s of width %d.\n",
+	      motif_id,
+	      motif->length
+	      );
+    }
 
-    if (selected_motifs == NULL 
-        || have_string(bare_motif_id, selected_motifs) == FALSE) {
+    // Open the FASTA file for reading.
+    FILE* fasta_file = NULL;
+    if (open_file(fasta_filename, "r", FALSE, "FASTA", 
+		  "sequences", &fasta_file) == 0) {
+      die("Couldn't open the file %s.\n", fasta_filename);
+    }
 
+    if ((selected_motifs == NULL)
+	|| (have_string(bare_motif_id, selected_motifs) == FALSE)) {
+
+      SCORED_SITES_T* site_list;
+      site_list = new_scored_sites();
       print_cisml_pattern_start(bare_motif_id, bare_motif_id);
-
       
-      FILE* fasta_file = NULL;
-      if (open_file(fasta_filename, "r", TRUE, "FASTA", 
-        "sequences", &fasta_file) == 0) {
-        die("Couldn't open the file %s.\n", fasta_filename);
-      }
-      
+      // Read the FASTA file one sequence at a time.
+      SEQ_T* sequence = NULL;
       while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
 
-        seq_name = get_seq_name(sequence);
-        print_cisml_scanned_sequence_start("", seq_name);
+	seq_name = get_seq_name(sequence);
+	print_cisml_scanned_sequence_start("", seq_name);
 
-        if (verbosity >= NORMAL_VERBOSE) {
-          fprintf(
-            stderr, 
-            "Using motif %s of width %d.\n",
-            motif_id, motif->length
-          );
-        }
-       
-        score_sequence(
-          sequence,
-          motif, 
-          bg_freqs, 
-          motif_name, 
-          seq_name, 
-          pthresh,
-          report_log_odds,
-          printlines
-        );
-        
-        if (has_reverse_strand) {
-          motif = &(motifs[num_motifs + motif_index]);
-          if (verbosity >= NORMAL_VERBOSE) {
-            fprintf(
-              stderr, 
-              "Using motif %s of width %d.\n",
-              get_motif_id(motif), motif->length
-            );
-          }
-       
-          score_sequence(
-            sequence,
-            motif, 
-            bg_freqs, 
-            motif_name, 
-            seq_name, 
-            pthresh,
-            report_log_odds,
-            printlines
-          );
-        }
+	// Score the forward strand.
+	score_sequence(
+		       sequence,
+		       motif, 
+		       bg_freqs, 
+		       motif_name, 
+		       seq_name, 
+		       pthresh,
+		       report_log_odds,
+		       site_list
+		       );
 
-        free_seq(sequence);
+	// Score the reverse strand.
+	if (has_reverse_strand) {
+	  motif = &(motifs[num_motifs + motif_index]);
+	  score_sequence(
+			 sequence,
+			 motif, 
+			 bg_freqs, 
+			 motif_name, 
+			 seq_name, 
+			 pthresh,
+			 report_log_odds,
+			 site_list
+			 );
+	}
+
+	free_seq(sequence);
        
-        /****************************************
-         * FIXME - develop better algorithm     *
-         * and fix bugs in implementation       *
-         * (doesn't match motif with rc         *
-        // Remove overlapping palindromic motifs
+	/****************************************
+	 * FIXME - develop better algorithm     *
+	 * and fix bugs in implementation       *
+	 * (doesn't match motif with rc         *
+	 // Remove overlapping palindromic motifs
         if (get_num_strings(printlines) > 1){
           remove_overlapping_palindromic_motifs(
             printlines,
@@ -316,35 +293,35 @@ int main(int argc, char *argv[]) {
             report_log_odds
           );
         }
-         ***************************************/
-    }
-  
-
-        print_cisml_scanned_sequence_end();
-
-      } // All sequences parsed
+	***************************************/
+      }  // All sequences parsed
       fclose(fasta_file);
-    
-      // Sort the printlines
-      sort_string_list_by_score(printlines, FALSE);
+      print_cisml_scanned_sequence_end();
+
+      // Sort the sites.
+      sort_sites(site_list);
       
       // If q-value option "on" replace p-values by q-values in printlines
-      if (qvalue){
-        compute_qvalues(printlines);
+      if (qvalue) {
+        convert_scores_to_qvalues(site_list);
       }
-    
-      print_cisml_pattern_end();
-      free_string_list(printlines);
+
+      // Print the sites.
+      print_scored_sites(program_name, site_list, stdout);
+      free_scored_sites(site_list);
+
+    } else {
+      if (verbosity >= NORMAL_VERBOSE) {
+	fprintf(stderr, "Skipping motif %s.\n", motif_id);
+      }
     }
 
   } // All motifs parsed
+  print_cisml_trailer();
 
   /**************************************
    * Clean up.
    **************************************/
-
-  print_cisml_trailer();
-
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_motif(&motifs[motif_index]);
     if (has_reverse_strand) {
@@ -357,152 +334,3 @@ int main(int argc, char *argv[]) {
   return(0);
 }
 
-/*******************************************************************
-  Compute and replace p-values by q-values in printlines
- ********************************************************************/
-void compute_qvalues(STRING_LIST_T* printlines) {
-  fprintf(stderr, "Computing qvalues\n");
-  double pi0 = 1;
-
-  // Sort the printlines
-  sort_string_list_by_score(printlines, FALSE);
-  ARRAY_T* pvalues = allocate_array(get_num_strings(printlines));
-  
-  // Get the pvalue array: Run through all the lines
-  int i_line;
-  int m = get_num_strings(printlines);
-  for(i_line = 0; i_line < m; i_line++){
-
-    // Parse the line
-    // Define variables
-    int c_seq_index_end, c_seq_index;
-    float c_pvalue;
-    char c_seq_name[100], c_program_name[100], 
-      c_feature_type[100], c_dir, arbit, c_motif_sign, c_motif[100];
-
-    // Current line (FIXME: access pvalue using score field)
-    sscanf(get_nth_string(i_line, printlines),
-	   "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s\"",
-	   c_seq_name,
-	   c_program_name,
-	   c_feature_type,
-	   &c_seq_index,
-	   &c_seq_index_end,
-	   &c_pvalue,
-	   &c_dir,
-	   &arbit,
-	   &c_motif_sign,
-	   c_motif
-	   );
-    set_array_item(i_line, c_pvalue, pvalues);
-  }
-    
-  // Get the rank array
-  ARRAY_T* rank_array;
-  rank_array = get_rank(pvalues);
-    
-  //Compute the qvalue'
-  ARRAY_T* fdr = allocate_array(m);
-  for(i_line = 0; i_line < m; i_line++){
-    double pv, qvalue_temp, rank;
-    pv = get_array_item(i_line, pvalues);
-    rank = get_array_item(i_line, rank_array);
-    qvalue_temp = (pi0 * m * pv) / rank;
-    set_array_item(i_line, qvalue_temp, fdr);
-  }
-  
-
-  // Compute the final qvalue
-  set_array_item(m, min(get_array_item(m,fdr), 1), fdr);
-  for(i_line = m-1; i_line >= 1; i_line--){
-    set_array_item(i_line, 
-		   min(get_array_item(i_line,fdr),
-		       get_array_item(i_line,fdr)), 
-		   fdr);
-  }
-  
-  // Replace the pvalues by qvalues in printlines...
-  for(i_line = 0; i_line < m; i_line++){
-    // Parse the line
-    // Define variables
-    int c_seq_index_end, c_seq_index;
-    float c_pvalue;
-    char c_seq_name[100], c_program_name[100], c_seq[1000],
-      c_feature_type[100], c_dir, arbit, c_motif_sign, c_motif[100];
-
-    // Current line (FIXME: access pvalue using score field)
-    sscanf(get_nth_string(i_line, printlines),
-       "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s \"%s\"\n",
-       c_seq_name,
-       c_program_name,
-       c_feature_type,
-       &c_seq_index,
-       &c_seq_index_end,
-       &c_pvalue,
-       &c_dir,
-       &arbit,
-       &c_motif_sign,
-       c_motif,
-       c_seq
-	   );
-    
-    double qvalue = get_array_item(i_line, fdr);
-    char pline[1000];
-    sprintf(pline,
-	    "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s \"%s\n",
-	    c_seq_name,
-	    c_program_name,
-	    c_feature_type,
-	    c_seq_index,
-	    c_seq_index_end,
-	    qvalue,
-	    c_dir,
-	    arbit,
-	    c_motif_sign,
-	    c_motif,
-	    c_seq
-	    );
-    set_nth_string(pline, i_line, printlines);
-  }
-
-  free_array(pvalues);
-  free_array(rank_array);
-  free_array(fdr);
-}
-
-/*******************************************************************
-  Computes rank array of a given sorted array
- ********************************************************************/
-ARRAY_T* get_rank(ARRAY_T* sorted_array){
-  int i_item = 0;
-  int num_items;
-  num_items = get_array_length(sorted_array);
-  ARRAY_T* rank_array = allocate_array(num_items);
-  
-  int curr_rank = 1;
-  int total_count = 1;
-  
-  // Set rank 1 (Note that array is sorted, we just need to 
-  // take care of the fact that there could be equal values ...)
-  
-  set_array_item(i_item, curr_rank, rank_array);
-  
-  // Get the current value
-  double value, prev_value;
-  value = get_array_item(i_item, sorted_array);
-  prev_value = value;
-  
-  for (i_item = 1; i_item < num_items; i_item++) {
-    value = get_array_item(i_item, sorted_array);
-    if (value == prev_value){
-      set_array_item(i_item, curr_rank, rank_array);
-      total_count ++;
-    } else{
-      total_count ++;
-      curr_rank = total_count;
-      set_array_item(i_item, curr_rank, rank_array);
-    }
-    prev_value = value;
-  }
-  return(rank_array);
-}

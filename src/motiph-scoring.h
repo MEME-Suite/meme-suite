@@ -28,6 +28,7 @@
 #include "seq.h"
 #include "substmatrix-table.h"
 #include "tree.h"
+#include "scored-sites.h"
 
 /****************************************************************************
  *  Calculate the likelihood of a phylogenetic tree at one column 
@@ -59,14 +60,14 @@ void remove_overlapping_palindromic_motifs(
  * frequencies.
  *************************************************************************/
 void score_sequence(
-  SEQ_T* seq,
-  MOTIF_T* motif,
-  ARRAY_T* bg_freqs,
-  char* feature_type,
-  char* seq_name,
-  double pthresh,
-  BOOLEAN_T report_log_odds,
-  STRING_LIST_T* printlines
+  SEQ_T*          seq,
+  MOTIF_T*        motif,
+  ARRAY_T*        bg_freqs,
+  char*           feature_type,
+  char*           seq_name,
+  double          pthresh,
+  BOOLEAN_T       report_log_odds,
+  SCORED_SITES_T* scored_sites
 );
 
 /*************************************************************************

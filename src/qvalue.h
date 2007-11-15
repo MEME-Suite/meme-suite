@@ -12,10 +12,13 @@
 #include "array.h"
 
 /*************************************************************************
- * Convert a set of p-values to a set of q-values.
- * This function allocates memory which must be freed by the caller.
+ * Convert a set of p-values to a set of q-values.  The p-values must
+ * be in sorted (ascending) order.  This function replaces them with
+ * the corresponding q-values.
  *************************************************************************/
-ARRAY_T* compute_qvalue
-  (ARRAY_T* pvalues);
+void compute_qvalues
+  (BOOLEAN_T compute_fdr,  // If true, only compute FDR, not q-value.
+   ATYPE     pi_zero,      // Percentage of incorrect targets.
+   ARRAY_T* pvalues);
 
 #endif

@@ -13,41 +13,33 @@
 #include "../qvalue.h"
 
 /*******************************************************************
- * This functions tests reading an alignment into memory from a
- * clustalw file.
+ * This functions tests the q-value calculation routine.
  ********************************************************************/
+#define SLOP 1e-12
 START_TEST(test_qvalue) {
 
+  ARRAY_T* pvalues = allocate_array(3);
+
   // Test a simple case with three values.
-  pvalues = allocate_array(3);
   set_array_item(0, 0.01, pvalues);
   set_array_item(1, 0.10, pvalues);
   set_array_item(2, 0.50, pvalues);
-  qvalues = compute_qvalues(pvalues);
-  fail_if(get_array_item(0) != 0.01);  // 0.01 * 3 / 1 = 0.03
-  fail_if(get_array_item(1) != 0.15);  // 0.10 * 3 / 2 = 0.15
-  fail_if(get_array_item(2) != 0.50);  // 0.50 * 3 / 3 = 0.50
-  free_array(qvalues);
-
-  // Make sure it works with unsorted values as well.
-  set_array_item(0, 0.01, pvalues);
-  set_array_item(1, 0.50, pvalues);
-  set_array_item(2, 0.10, pvalues);
-  qvalues = compute_qvalues(pvalues);
-  fail_if(get_array_item(0) != 0.01);
-  fail_if(get_array_item(1) != 0.50);
-  fail_if(get_array_item(2) != 0.15);
-  free_array(qvalues);
+  compute_qvalues(FALSE, 1.0, pvalues);
+  // 0.01 * 3 / 1 = 0.03
+  fail_if(!(almost_equal(get_array_item(0, pvalues), 0.03, SLOP)));
+  // 0.10 * 3 / 2 = 0.15
+  fail_if(!(almost_equal(get_array_item(1, pvalues), 0.15, SLOP)));  
+  // 0.50 * 3 / 3 = 0.50
+  fail_if(!(almost_equal(get_array_item(2, pvalues), 0.50, SLOP)));  
 
   // Test the case where you get decreasing FDR with increasing score.
-  set_array_item(0, 0.01, pvalues);
-  set_array_item(1, 0.02, pvalues);
-  set_array_item(2, 0.03, pvalues);
-  qvalues = compute_qvalues(pvalues);
-  fail_if(get_array_item(0) != 0.015);
-  fail_if(get_array_item(1) != 0.015);
-  fail_if(get_array_item(2) != 0.03);
-  free_array(qvalues);
+  set_array_item(0, 0.02, pvalues);
+  set_array_item(1, 0.03, pvalues);
+  set_array_item(2, 0.04, pvalues);
+  compute_qvalues(FALSE, 1.0, pvalues);
+  fail_if(get_array_item(0, pvalues) != 0.04); // 0.02 * 3 / 1 = 0.06  -> 0.04
+  fail_if(get_array_item(1, pvalues) != 0.04); // 0.03 * 3 / 2 = 0.045 -> 0.04
+  fail_if(get_array_item(2, pvalues) != 0.04); // 0.04 * 3 / 3 = 0.04  -> 0.04
 
   free_array(pvalues);
 }

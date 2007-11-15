@@ -20,7 +20,6 @@
 
 extern char* program_name;
 
-
 /*************************************************************************
  *  Build a Position Specific Scoring Matrix (PSSM) for alignment columns
  *  given a phylogenetic tree and an array of evolutionary models. 
@@ -564,14 +563,14 @@ static void print_cisml_matched_element(
  * site in the sequence using the given nucleotide frequencies.
  *************************************************************************/
 void score_sequence(
-  SEQ_T* seq,
-  MOTIF_T* motif,
-  ARRAY_T* bg_freqs,
-  char* feature_type,
-  char* seq_name,
-  double pthresh,
-  BOOLEAN_T report_log_odds,
-  STRING_LIST_T* printlines
+  SEQ_T*          seq,
+  MOTIF_T*        motif,
+  ARRAY_T*        bg_freqs,
+  char*           feature_type,
+  char*           seq_name,
+  double          pthresh,
+  BOOLEAN_T       report_log_odds,
+  SCORED_SITES_T* scored_sites
 )
 {
   assert(seq != NULL);
@@ -609,7 +608,7 @@ void score_sequence(
   char strand = 0;
   if (motif->id!= NULL) {
     strand = *motif->id; /* FIXME: This will not work when we generalize
-          the motif naming convention. */
+                            the motif naming convention. */
   }
   else {
     strand = '.';
@@ -618,17 +617,19 @@ void score_sequence(
   int max_index = seq_length - motif->length + 1;
   char* alphabet = get_alphabet(FALSE);
   int alph_size = get_alph_size(ALPH_SIZE);
+
   // For each site in the sequence
   int seq_index;
-
   for (seq_index = 0; seq_index < max_index; seq_index++) {
     BOOLEAN_T skip_window = FALSE;
     BOOLEAN_T found_gap = FALSE;
     BOOLEAN_T found_ambiguity = FALSE;
     double log_odds = 0.0;
+
     // For each site in the motif window
     int motif_position;
-    for (motif_position = 0; motif_position < motif->length; motif_position++) {
+    for (motif_position = 0; motif_position < motif->length; 
+	 motif_position++) {
       char c = raw_seq[seq_index + motif_position];
       window_seq[motif_position] = c;
 
@@ -663,23 +664,20 @@ void score_sequence(
         window_seq
       );
       // Reporting log-odds changes the sense of the significance filter.
-      BOOLEAN_T print_line = 
+      BOOLEAN_T store_site = 
         report_log_odds ?  score >= pthresh : score <= pthresh;
-      if (print_line) {
-        char pline[1000];
-        sprintf(pline,
-          "%s\t%s\t%s\t%d\t%d\t%6.4g\t%c\t.\tmotif \"%s\";Sequence \"%s\"\n",
-          seq_name,
-          program_name,
-          feature_type,
-          seq_index + 1,
-          seq_index + motif->length,
-          score,
-          strand,
-          motif->id,
-          window_seq
-        );
-        add_string_with_score(pline, printlines, score);
+      if (store_site) {
+	add_scored_site(
+			seq_name,
+			feature_type,
+			seq_index + 1,
+			seq_index + motif->length,
+			score,
+			strand,
+			motif->id,
+			window_seq,
+			scored_sites
+			);
       }
     }
   }

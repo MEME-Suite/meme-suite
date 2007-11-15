@@ -108,8 +108,8 @@ int main
   strcat(usage, "USAGE: qvalue [options] <pvalues>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
-  strcat(usage, "     --pi-zero <float>  (default = 1)\n");
-  strcat(usage, "     --fdr");
+  strcat(usage, "     --pi-zero <float>   (default = 1.0)\n");
+  strcat(usage, "     --fdr\n");
   strcat(usage, "     --verbosity 1|2|3|4 (default = 2)\n");
   strcat(usage, "\n");
 
