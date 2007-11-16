@@ -593,16 +593,14 @@ void score_sequence(
   MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
   
   ARRAY_T* pv_lookup = NULL;
-  if (report_log_odds == FALSE) {
-    // Build tables to translate log-odds scores to p-values
-    scale_pssm(pssm, 100);
-    pv_lookup = get_pv_lookup(
-      pssm, 
-      100,
-      get_num_cols(pssm), 
-      bg_freqs
-    );
-  }
+  // Build tables to translate log-odds scores to p-values
+  scale_pssm(pssm, 100);
+  pv_lookup = get_pv_lookup(
+    pssm, 
+    100,
+    get_num_cols(pssm), 
+    bg_freqs
+  );
 
   // Get a character for the strand.
   char strand = 0;
@@ -655,6 +653,7 @@ void score_sequence(
       double pvalue = 0.0;
       score = log_odds;
       pvalue = get_array_item((int) log_odds, pv_lookup);
+      /*
       print_cisml_matched_element(
         seq_index, 
         seq_index + motif->length,
@@ -663,6 +662,7 @@ void score_sequence(
         NULL, // clusterid
         window_seq
       );
+      */
       // Reporting log-odds changes the sense of the significance filter.
       BOOLEAN_T store_site = 
         report_log_odds ?  score >= pthresh : score <= pthresh;
