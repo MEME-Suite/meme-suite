@@ -24,7 +24,7 @@ CHECK_OBJECTS = check.o \
   check_run.o \
   check_str.o
 
-LIBXML2 := "$(shell xml2-config --libs)"
+LIBXML2 := $(shell xml2-config --libs)
 ifeq ( $(LIBXML2), "" )
 LIBXML2 = ../libxml2/.libs/libxml2.al
 endif
@@ -43,5 +43,4 @@ check: unittests
 	./unittests
 
 clean:
-	echo $(LIBXML2)
 	rm -f *.o unittests
