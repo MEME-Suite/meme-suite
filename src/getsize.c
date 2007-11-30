@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.3.2.1  2006/01/13 02:34:43  twhitington
+ * Replace hash.(c,h) with new and improved hash_table.(c,h).
+ *
  * Revision 1.3  2005/12/15 05:32:10  tbailey
  * getsize.c: Change getsize behavior: unless -nd given, duplicate sequences are flagged
  *   and NOT counted.
@@ -148,12 +151,13 @@ extern int main(
   for (i=0; i<6; i++) total_res[i] = 0;	/* total residues (per frame) */
 
   while (read_sequence(data_file, &sample_name, &id, &seq, &length)) {
+    int hash_value;			// dummy variable
 
     /* Skip weights */
     if (strcmp(sample_name, "WEIGHTS")==0) continue;
 
     if (print_duplicates) { /* ignore duplicate (same sample name) sequences */
-      if (hash_lookup(sample_name, 0, ht_seq_names)) {
+      if (hash_lookup_str(sample_name, ht_seq_names, &hash_value) != NULL) {
 	fprintf(stderr, "Duplicate sequence: %s.\n", 
           sample_name);
 	/* free up unneeded space */
@@ -162,7 +166,7 @@ extern int main(
 	myfree(seq);
 	continue;
       }
-      hash_insert(sample_name, 0, ht_seq_names);	/* put name in table */
+      hash_insert_str(sample_name, ht_seq_names);	/* put name in table */
     } else {
       myfree(sample_name);
     }

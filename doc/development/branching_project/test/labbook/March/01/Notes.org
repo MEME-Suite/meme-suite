@@ -1,0 +1,53 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Working on the SVN merge.
+** Email Andrew/Michael and Bernie.
+** Lab meeting.
+* OTHER TASKS:
+** Migrate lab-book system prior to finishing merge.
+** Introduce a copy of Makefile.am, with history, into the working copy on tlb-ohayo, once the command-line svn client has been updated.
+** I'm not very happy with "utility.c" -> Perhaps I should modify it berfore merging to the trunk?
+** Info needed from Tim:
+*** He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??
+*** How should we resolve the branch and trunk conflicts in "usage-reports"?
+** Need to test implementation of e_cons (as done on 20-2-07).
+** Fix parallel MEME before completing merge into trunk.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Next conflict: init.c:
+*** Edit conflicts GUI is only useful for visualisation this time.
+*** The only made two small changes -> Introducing.
+** mast-util.c:
+*** LOTS AND LOTS OF SUCCESSFUL PATCHES + CONFLICTS. Strange since I don't remember editing mast.c very much. What changes DID I make to mast.c?:
+**** I must have run the emacs "untabify" tool.
+**** I changed the interface to "init_mast_background", adding a background frequency file option.
+***** This was done on 23-Aug-2006, when I was developing the "calc_site_id_err" program.
+***** The change was required in order to allow the caller of the function to use a uniform bfile by default.
+***** It's quite a small change.
+**** mast.c was affected (very slightly) by this change.
+***** mast.c also had to deal with a change to the "read_log_odds" interface. This was also done in order for calc_site_id_err.c to work.
+**** If I keep the changes that I have made in the branch, then calc_site_id_err will be able to work. If I (instead) only keep the changes made in the trunk, then calc_site_id_err won't work.
+**** Replacing mast-util.c with the "merge-right" contents.
+** mast.c:
+*** The only change (made in my branch) I should consider keeping is the one that changed the use of the hash_table (I think from hash.c to hash_table.c). I don't know which hash table implementation we should be keeping in the final version. Probably the one Tim introduced.
+*** Replacing the contents of "mast.c" (in my working copy) with the contents from the most recent trunk version, and then introducing "hash" changes manually.
+** Helpdesk people won't install svn for us, so I have to do it myself, on my home directory, if I want to use a fresh version of it!
+** Making labmeeting slides.
+** Resolving "read_seq_file.c":
+*** They seem to have removed this "MSN" variable. I have no idea about this and I have not modified it. Introducing their changes on it.
+*** Resolved, commit next.
+
+
+
+
+
+
+
+

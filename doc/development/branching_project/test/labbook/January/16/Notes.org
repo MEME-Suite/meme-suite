@@ -1,0 +1,219 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** 
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Processing "answers.txt", to produce a single sites file for each set of sites:
+*** List of dataset codes:
+grep -E "[[:alpha:]]+[[:digit:]]+" answer.txt > ! dataset_names.txt
+*** We want a single file for each dataset code, with the following appearance:
+seq_0 403 17
+seq_1 0 17
+seq_2 2 17
+seq_3 461 17
+seq_4 135 17
+seq_5 548 17
+seq_6 506 17
+seq_7 153 17
+seq_8 187 17
+seq_9 88 17
+seq_10 22 17
+seq_11 307 17
+seq_12 144 17
+seq_13 298 17
+seq_14 483 17
+seq_15 174 17
+seq_16 385 17
+seq_17 330 17
+seq_18 454 17
+seq_19 306 17
+seq_20 488 17
+seq_21 177 17
+*** What do I need to do in order to make THEIR site coordinates compatible with our site coordinate system??
+**** THEIR SYSTEM:
+"position" is the position of the first nucleotide in "substring", measured from the 3' end of the input string. For the example given above, the T occurs at position -649, where the last character of the input sequence is numbered -1.
+***** Are sites in the "answer.txt" file ever located on the minus strand (ie is the sequence given actually the inverse complement of the motif instance)?:
+Yes - eg here:
+0,-1566,GTTAATCCG,9
+0,-1545,GAGATTATT,9
+0,-1394,TATAATCGC,9
+0,-1301,GGGATTAGC,9
+0,-1183,GAAGGGATTAGGG,13
+****** The motif, "GGGATTA", is flipped in two cases, to produce "TAATCCC".
+****** In actual fact, the sites in this example (dm02) are instances of the bicoid protein binding site motif, for the gene "eve".
+**** OUR SYSTEM:
+The script "gen_from_pwm.py" has a "-revcomp" flag, which plants sites at negative positions in the sequence. Currently, calc_pc.py only considers a pair of sites to overlap if they occur ON THE SAME STRAND AND THE SAME POSITION. According to their system this is incorrect, as they say that sites overlap if they occur in the same sequence of DNA, regardless of which strand they occur on in that sequence. In a sense they are correct, since the only thing that really matters is WHERE the protein binds, and which regions the experimentalist should consider deleting. Hence I need to update my system to conform to their requirements. This can be done temporarily just for this case, or it can be done permanently. Note that it is OK to make a permament change - it will not affect the results of previous experiments because almost all previous experiments were conducted considering only a single strand.
+**** ONE OPTION:
+- Update "calc_pc.py": Whenever a site is found with a MINUS in its coordinate, the script should convert the coordinates to POSITIVE STRAND COORDINATES.
+- PROBLEM: In order to do this, calc_pc.py would need to know the LENGTH of each of the sequences in which sites occur.
+**** ANOTHER OPTION:
+- Process all sites files prior to passing them to calc_pc.py: Use a script to convert any MINUS strand site coordinates to the corresponding POSITIVE strand coordinates. The script will take (as input) the sites file and the length of the sequence, and will return a new sites file.
+**** I like the second option: Implementing using gawk.
+*** 
+cat << "END" > ! tmp.awk
+{if ($0 == ">data set") {print_sites = 0}}
+{if ((print_sites == 1) && ($1 != ">instances")) {print $1" "$2" "$4}}
+{if ($1 == data_code) {print_sites = 1}}
+"END"
+
+foreach data_code (dm01 dm02 dm03 dm04 dm05 dm06 dm07 dm08 mus01 mus02 mus03 mus04 mus05 mus06 mus07 mus08 mus09 mus10 mus11 mus12 hm01 hm02 hm03 hm04 hm05 hm06 hm07 hm08 hm09 hm10 hm11 hm12 hm13 hm14 hm15 hm16 hm17 hm18 hm19 hm20 hm21 hm22 hm23 hm24 hm25 hm26 yst01 yst02 yst03 yst04 yst05 yst06 yst07 yst08 yst09 yst10)
+  set out_file = $data_code"_sites.txt"
+  gawk -v data_code=$data_code -F ',' -f tmp.awk answer.txt > ! $out_file
+end
+** Writing commands/script to convert negative coordinates (in a sites file) to positive coordinates:
+*** ALGORITHM:
+For each sites file:
+  For each site in the file:
+    - Obtain the length of the sequence corresponding to that site
+    - Write out a line for the current site, with the coordinate converted from negative to positive if necessary
+*** IMPLEMENTATION:
+**** Came across an apparently useful unix command: "paste". It is used for combining the contents of two files in a column-wise manner. However this is not useful in this context.
+**** In order to get the length of a specific SEQUENCE for each SITE, we need to access TWO files at once.
+**** An awk command that does part of the job:
+set seqlen = 10
+set site_infile = some_sites.tmp
+gawk -v seqlen=$seqlen '{if (substr($2, 1, 1) == "-") {print $1" "(seqlen+$2)" "$3} else {print $0}}' $site_infile
+**** I think that python will be the cleanest and fastest way to implement this algorithm:
+cat << "END" > ! tmp.py
+import fileinput
+import sys
+import commands
+
+sites_file = fileinput.input(sys.argv[1])
+seqs_file = sys.argv[2]
+
+def main():
+  for line in sites_file:
+    seq_toks = line.split()
+    seqnum = seq_toks[0]
+    coord = seq_toks[1]
+    site_len = seq_toks[2]
+
+    # Get the length of the current sequence, by parsing the specified second
+    # file (the sequence file)...
+
+    # Use a unix command hack to accomplish this:
+    unix_command = 'grep -A 1 seq_' + seqnum + ' ' + seqs_file + ' | tail -1 | wc -c'
+    seqlen = int(commands.getoutput(unix_command)) - 2
+
+    # Write out the modified line for the current site:
+    if (coord[0] == "-"):
+      new_coord = seqlen + int(coord)
+    else:
+      new_coord = int(coord)
+
+    new_site_line = "seq_" + seqnum + " " + str(new_coord) + " " + site_len
+    print new_site_line
+main()
+"END"
+
+set sites_file = sites/dm01_sites.txt
+set seqs_file = Real/dm01r.fasta
+python tmp.py $sites_file $seqs_file
+**** The above python script seems to work. However, I have noted a PROBLEM: In their answers, SITES ARE ALLOWED TO OVERLAP!! calc_pc.py considers a sites file to be INVALID if it contains overlapping sites. This is clearly a problem... I will almost certainly need to deal with this issue later. It may demand a revision of calc_pc.py.
+** Running the script, and producing converted sites files containing the answers (ie the known sites):
+foreach code (dm01 dm02 dm03 dm04 dm05 dm06 dm07 dm08 mus01 mus02 mus03 mus04 mus05 mus06 mus07 mus08 mus09 mus10 mus11 mus12 hm01 hm02 hm03 hm04 hm05 hm06 hm07 hm08 hm09 hm10 hm11 hm12 hm13 hm14 hm15 hm16 hm17 hm18 hm19 hm20 hm21 hm22 hm23 hm24 hm25 hm26 yst01 yst02 yst03 yst04 yst05 yst06 yst07 yst08 yst09 yst10)
+  set sites_file = sites/$code"_sites.txt"
+  set seqs_file = Real/$code"r.fasta"
+  python tmp.py $sites_file $seqs_file > ! sites/$code"_sites_corrected.txt"
+end
+** NOW: Does the above coordinate conversion process work OK for my MEME output files as well??
+*** No; I need to modify it:
+cat << "END" > ! tmp.py
+import fileinput
+import sys
+import commands
+
+sites_file = fileinput.input(sys.argv[1])
+seqs_file = sys.argv[2]
+
+def main():
+  for line in sites_file:
+    seq_toks = line.split()
+    seqnum = seq_toks[0]
+    coord = seq_toks[1]
+    site_len = seq_toks[2]
+
+    # Get the length of the current sequence, by parsing the specified second
+    # file (the sequence file)...
+
+    # Use a unix command hack to accomplish this:
+    unix_command = 'grep -A 1 ' + seqnum + ' ' + seqs_file + ' | tail -1 | wc -c'
+
+    seqlen = int(commands.getoutput(unix_command)) - 2
+
+    # Write out the modified line for the current site:
+    if (coord[0] == "-"):
+      new_coord = seqlen + int(coord) - int(site_len) + 1
+    else:
+      new_coord = int(coord)
+
+    new_site_line = seqnum + " " + str(new_coord) + " " + site_len
+    print new_site_line
+main()
+"END"
+
+set sites_file = some_sites.tmp
+set seqs_file = some_seqs.tmp
+python tmp.py $sites_file $seqs_file
+*** I now have all of the tools and data I need in order to run the experiment comparing MEME performance with/without branching, on the TOMPA dataset. => Run the experiment.
+** EXPERIMENT:
+*** AIM:
+Determine whether branching search (combined w-acgtx branching; the most comprehensive) gives a statistically significant improvement to MEME performance on the TOMPA data.
+*** METHOD:
+- We will run branching using the most favourable possible parameters: In particular, I will use a large heap (size 100), more than enough branching iterations (I think 5 will be sufficient), and I will specify that ALL possible branching moves should be considered.
+- I will run MEME on each of the datasets (there are 56*3 in total), with and without branching. I will extract the sites predicted by MEME using Tim's "get_meme_sites" script. I will convert the predicted sites file using the temporary script stated above. I will then run "calc_pc.py" on the resulting predicted sites file, and the corresponding known sites file. This will give me a PC value, which I will write to a file.
+- Initially I will use the anr sequence model in each case. Note that I do *not* currently expect to observe a benefit from branching search under this sequence model. If indeed we see no benefit, then I think I should do some kind of study of any performance benefit under zoops and/or oops.
+*** WORKING:
+/home/t.whitington/TOMPA_analysis/Datasets
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/16/Branching_TOMPA/RESULTS/nobranch":
+foreach data_type (Generic Real MChain)
+  if ($data_type == Generic) then
+    set data_abbrev = g
+  else if ($data_type == Real) then
+    set data_abbrev = r
+  else if ($data_type == MChain) then
+    set data_abbrev = m
+  endif
+  cd $data_type
+  foreach data_code (dm01 dm02 dm03 dm04 dm05 dm06 dm07 dm08 mus01 mus02 mus03 mus04 mus05 mus06 mus07 mus08 mus09 mus10 mus11 mus12 hm01 hm02 hm03 hm04 hm05 hm06 hm07 hm08 hm09 hm10 hm11 hm12 hm13 hm14 hm15 hm16 hm17 hm18 hm19 hm20 hm21 hm22 hm23 hm24 hm25 hm26 yst01 yst02 yst03 yst04 yst05 yst06 yst07 yst08 yst09 yst10)
+    if (-e /home/twhitington/TOMPA_analysis/Datasets/$data_type/$data_code$data_abbrev".fasta") then
+      set infile = /home/twhitington/TOMPA_analysis/Datasets/$data_type/$data_code*fasta
+      meme $infile -dna -text -mod anr -point_branch 2 > ! meme_output_$data_code".txt"
+    endif
+  end
+  cd ..
+end
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/16/Branching_TOMPA/RESULTS/branch":
+foreach data_type (Generic Real MChain)
+  if ($data_type == Generic) then
+    set data_abbrev = g
+  else if ($data_type == Real) then
+    set data_abbrev = r
+  else if ($data_type == MChain) then
+    set data_abbrev = m
+  endif
+  cd $data_type
+  foreach data_code (dm01 dm02 dm03 dm04 dm05 dm06 dm07 dm08 mus01 mus02 mus03 mus04 mus05 mus06 mus07 mus08 mus09 mus10 mus11 mus12 hm01 hm02 hm03 hm04 hm05 hm06 hm07 hm08 hm09 hm10 hm11 hm12 hm13 hm14 hm15 hm16 hm17 hm18 hm19 hm20 hm21 hm22 hm23 hm24 hm25 hm26 yst01 yst02 yst03 yst04 yst05 yst06 yst07 yst08 yst09 yst10)
+    if (-e /home/twhitington/TOMPA_analysis/Datasets/$data_type/$data_code$data_abbrev".fasta") then
+      set infile = /home/twhitington/TOMPA_analysis/Datasets/$data_type/$data_code*fasta
+      meme $infile -dna -text -mod anr -point_branch 0 -w_branch > ! meme_output_$data_code".txt"
+    endif
+  end
+  cd ..
+end
+

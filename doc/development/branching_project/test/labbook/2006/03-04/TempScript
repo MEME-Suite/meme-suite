@@ -1,0 +1,10 @@
+#! /bin/csh -v
+# AUTHOR: Tom Whitington
+# CREATE DATE: 3-4-6
+
+set initDir = `pwd`
+foreach probmod (FM VM)
+  foreach fn (class llr llr_pop likelihood)
+    Exp_SeqLen -r 100 -dir $probmod"/"$fn -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -probmod $probmod -obj_fn $fn
+  end
+end

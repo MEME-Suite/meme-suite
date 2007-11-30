@@ -1,0 +1,59 @@
+<html>
+<body>
+
+<H1>
+<P CLASS="centeralign">BRANCHING SEARCH CHANGES - IMPLEMENTATION</P>
+</H1>
+
+<H2>IMPLEMENTATION OF PROPOSED MODIFICATIONS</H2>
+<H3>Modify get_starts()</H3>
+<ul>
+  <li>Generate a matrix of S_POINTS with empty heaps, with (max_w - min_w + 1) rows, each of length (max_n - min_n + 1): Modify the loop over w, to consider EVERY w, and create a matrix (as an array of array pointers), rather than a single growing array. Remove the call to subseq7() from this loop, and move the loop itself into a new function, "create_spoint_matrix()". Modify and use the existing function "get_nsites0" in order to generate this matrix. get_nsites0 will create an array with an s_point for EVERY nsites from min_n to max_n, rather than just a subset produced by a geometric progression in nsites, as is currently done.
+  <li>Call a new function, "global_search()", after the empty S_POINT matrix has been created. This function modifies the S_POINT matrix, placing seeds in the heaps of all the S_POINTS in a subset of the the matrix rows (where rows correspond to different w values).
+  <li>When calling global_search, specify a set of w values on which to perform substring search, and specify a set of nsites values on which to perform branching search (ie substringX or branchW search).
+  <li>Write a new function, "choose_EM_seeds()", to choose a set of EM seeds (represented by S_POINT objects) from the matrix of S_POINTS. This function will take as input the partially-full matrix of S_POINT objects, and will return an array of s_points.
+  <li>global_search() must at least fill in the columns corresponding to the w-values specified in the input parameters, as the ensuing function (choose_em_seeds()) will assume that heaps in these rows contain seeds.
+  <li>Return the resulting array of s_points. Note that the output of "get_starts()" will still be an array of s_points (as it currently is), and so the calling function (main()) will probably not need to be modified.
+</ul>
+
+<H3>Substring search</H3>
+<ul>
+  <li>Move invocation of substring search to be inside the "global_search()" function: Call a new function, "substring_search()" on the matrix, specifying which values of w should be considered.
+  <li>Write substring_search(): For each w specified in the input parameters, run "subseq7()", thus filling in the matrix's heaps at all the S_POINTS with that value of w. The input to subseq7 will hence be the same: an array of s_points all with the same value of w.
+  <li>Remove the call to branching_search from subseq7(). Branching search will now be invoked using a completely separate function.
+</ul>
+
+<H3>SubstringX search</H3>
+<ul>
+  <li>Introduce a new function, "branchX_search()", which will perform substringX search over the matrix of S_POINTS. Call this function from inside "global_search()".
+  <li>Implement the new "branchX_search()" algorithm:<br>
+For each branching iteration:<br>
+  For each w being considered (a parameter):<br>
+    For each n being considered (a parameter):<br>
+      Call "do_branch()", to perform a single iteration of branching search from the heap at the current w,nsites, placing novel seeds evaluations into the appropriate heaps from the S_POINTS matrix.
+</ul>
+
+<H3>BranchW search</H3>
+<ul>
+  <li>Introduce a new function, "branchW_search()", which operates over a matrix of S_POINTS. Invoke this function from within "global_search()".
+  <li>Implement the new branchW search algorithm inside that function:<br>
+For each branching iteration<br>
+  For each w being considered (a parameter)<br>
+    For each n being considered (a parameter)<br>
+      Do a single iteration of branching search from the MOST PERIPERHAL heap(s) at the current w,nsites, placing novel seeds evaluations into the appropriate heaps in each case. The function determining the most peripheral heaps is simple: If branch iter = 1, peripheral heap is at "w". Otherwise, periperhal heaps are at w-(branch_iter-1) and w+(branch_iter-1). Call "do_branch" in order to perform an iteration of branching from a given heap.
+</ul>
+
+<H3>Other implementation issues</H3>
+<ul>
+  <li>Currently, a novel seed is scored in align_top_subsequences by first setting all the S_POINT scores to "LITTLE", to force align_top_subsequences to compute LLR_POP. I don't like this approach, because it's a hack. What is the best way for me to improve on this? Perhaps I could write a wrapper function to "align_top_subsequence()", which at least hides the "fake out" of the align_top_subsequences interface.
+  <li>BRANCHING SEARCH ITERATIONS: A single iteration of branching search will be accomplished by calling "do_branch()", which is already implemented inside branching_search.c. do_branch will have to be modified, however: Instead of using "branch_heap" and "heap", it will use an input heap to branch from, but will add novel seeds (and their scores) to the heaps of ALL the S_POINTS with w=(width of the novel seed). To do this, it will need to be given as a parameter the entire matrix of S_POINTS.
+  <li>Change "do_branch()" so that it is able to perform "w" branching:
+  <ul>
+    <li>Introduce a parameter specifying the "TYPE" of branching to perform, rather than just retrieving this from the "DATASET" object.
+    <li>Change the use of dynamic programming in do_branch() to accomodate lengthening and shortening moves at either end of a seed.
+    <li>See notes on "do_branch()" printout for more detail.
+  </ul>
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish implementing new npyb. DONE.
+** Implement method for destroying seed_diff objects (need to do the same for sp_matrix objects too). DONE.
+** Implement function for doing width-branching. (AFTER TESTING REGULAR BRANCHING).
+** Address recent "FIXME"s.
+** Test and debug regular branching.
+** Test and debug width-branching (tomorrow).
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Continuing next_pY_branching implementation:
+*** Implemented npyb.
+** Implementing function for width-branching:
+*** Discovered problem in create_diff_cols: Some diff_cols are indeed created, but OTHERS are actually columns from LMAP. I need to change this so that ALL columns are created especially for the seed_diffs object and USED IN NO OTHER LOCATION. This is necessary in order to write a clear destructor method for the seed_diffs class.
+*** Will test regular branching first.
+** Testing the new implementation of regular branching:
+*** FIRST, I need to implement the "lmotif" argument to next_pY_branching.
+** Briefly looking for interesting examples in HEP+CAGE data:
+chr6:31,934,901-31,935,300
+chr6:26,705,122-26,705,580
+** Generating slides for this week: DONE.
+** Trying to automatically generate a list of interesting locations for the tissue liver:
+*** Just considering chromosome 6: Generating files for this chromosome:
+gawk 'BEGIN {chr = ""; doprint = "no"}; /chrom/ {if ($2 == "chrom=chr6") {doprint = "yes"} else {doprint = "no"}}; /^[[:digit:]]/ {if (doprint == "yes") {print $0}}' HBY_Jul2003_Final.wig > ! CAGE_chr6.txt
+
+# Getting a merged file of chr 6 lines sorted by position.
+gawk '/^[[:digit:]]/ {print $0" CAGE"}' CAGE_chr6.txt > ! CAGE_6.wig2
+gawk '/^[[:digit:]]/ {print $0" HEP"}' HEP_liver_6.wig > ! HEP_liver_6.wig2
+cat *wig2 | sort -n -k 1 > ! merged_sorted_chr6.txt
+
+# Getting interesting positions:
+gawk 'BEGIN {type = "CAGE"; curr_pos = 0}; {if ((type != $3) && ((curr_pos + 500) > $1)) {print $1}}; {type = $3; curr_pos = $1}' merged_sorted_chr6.txt > ! interesting_pos_chr6.txt
+
+# Testing validity of them:
+foreach pos ( `cat interesting_pos.txt` )
+  grep -A 3 -B 3 $pos interesting_pos_chr6.txt 
+end
+
+
+EXAMPLES OF INTEREST:
+For Hypothesis:
+chr6:26,705,000-26,706,000
+chr6:64,342,000-64,343,000 ??
+Against Hypothesis:
+chr6:7,334,500-7,335,500
+chr6:86,155,000-86,156,000
+chr6:100,061,500-100,062,500
+
+
+

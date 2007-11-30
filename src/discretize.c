@@ -79,6 +79,7 @@ static int get_best_nsites (
   for (i=0, nsites=min_nsites; i<n_nsites; i++, nsites++) {
     s_points[i].nsites0 = nsites;		/* number of sites */
     s_points[i].score = LITTLE;			/* no score yet */
+    s_points[i].evaluate = TRUE;                /* Evaluate at every s_point */
   }
 
   /* 

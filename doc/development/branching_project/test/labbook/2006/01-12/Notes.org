@@ -1,0 +1,96 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** LATER: Make the requested chages to the branching search paper.
+** Implement function for doing width-branching. (AFTER TESTING REGULAR BRANCHING).
+** Address recent "FIXME"s.
+** Test and debug regular branching.
+** Test and debug width-branching (tomorrow).
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Chromo down => Work on HEP/CAGE project.
+** Read stuff on epigenetics. Looked into other cage studies that might be of use. The rna library id HBM appears to correspond to a cell line that is from a human foreskin (lol) fibroblast. This library seems to contain a very large number of tags (the second largest, in fact). This is great because fibroblast is one of the cell-types studied by HEP.
+** Removing other memory leaks:
+*** Included dmalloc.h header in more of the .h files. Hopefully all memory leaks will now be reported with an associated line number and data structure type.
+*** Running meme, to get a list of lines where memory leaks are introduced:
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 100
+meme seqs.s -w 15 -dna -text -mod oops -branch -branch_X -1
+**** It's giving me this "unknown" crap again.
+***** The only thing I think I changed from before, which is also potentially explains this problem, is that I used "ifdef" around each of the dmalloc.h includes. Removed it in "seed.h" -> Now the logfile refers to seeds, but doesn't refer to other data structures... I think I need to include the flag "-DDMALLOC" to the compiler.
+***** This worked. Now there's only a few pesky "unkown"s, and they all seem to be of the same size. I suspect I could elucidate them if I put an include in the right .h file.
+*** A list of culprit memory allocation events:
+ | Total size: | Count: | Source:             | My fault?: | Other notes:                                 |
+ |      804000 |      6 | hash_table.c:66     | No.        |                                              |
+ |      192320 |     60 | read_seq_file.c:349 | No.        | Apparently due to lack of destructor method. |
+ |      144480 |     80 | read_seq_file.c:359 | No.        | Apparently due to lack of destructor method. |
+ |       96160 |     20 | read_seq_file.c:345 | No.        | Apparently due to lack of destructor method. |
+ |       96000 |     20 | read_seq_file.c:343 | No.        | Apparently due to lack of destructor method. |
+ |       96000 |     20 | read_seq_file.c:342 | No.        | Apparently due to lack of destructor method. |
+ |       96000 |     20 | read_seq_file.c:348 | No.        | Apparently due to lack of destructor method. |
+ |       48000 |     20 | read_seq_file.c:344 | No.        | Apparently due to lack of destructor method. |
+ |       29328 |     19 | llr.c:284           | No.        |                                              |
+ |       29176 |     19 | llr.c:359           | No.        |                                              |
+ |       15208 |      1 | read_seq_file.c:162 | Prob not.  |                                              |
+ |       12020 |     20 | read_seq_file.c:539 | Prob not.  |                                              |
+ |       12000 |     20 | read_seq_file.c:341 | Prob not.  |                                              |
+ |       12000 |     20 | read_seq_file.c:339 | Prob not.  |                                              |
+ |       12000 |     20 | read_seq_file.c:340 | Prob not.  |                                              |
+ |        9648 |      3 | meme_util.c:111     | Prob not.  |                                              |
+ |        8832 |    276 | hash_table.c:155    | Prob not.  |                                              |
+ |        6120 |      1 | meme.c:161          | No.        |                                              |
+ |        4226 |    276 | hash_table.c:156    | Prob not.  |                                              |
+ |        3040 |     20 | read_seq_file.c:331 | Prob not.  |                                              |
+ |        2600 |      5 | heap.c:50           | YES.       | FIXED.                                       |
+ |        2304 |     51 | meme_util.c:118     | Prob not.  |                                              |
+ |        2304 |     51 | meme_util.c:117     | Prob not.  |                                              |
+ |        2024 |      1 | init.c:654          | Prob not.  |                                              |
+ |        1920 |     51 | meme_util.c:119     | Prob not.  |                                              |
+ |        1536 |     64 | seed.c:78           | YES.       | Writing free_sp_matrix... FIXED.             |
+ |        1176 |      1 | llr.c:513           | Prob not.  |                                              |
+ |        1024 |     64 | seed.c:87           | YES        | FIXED.                                       |
+ |         980 |     20 | read_seq_file.c:424 | Prob not.  |                                              |
+ |         640 |     20 | read_seq_file.c:362 | Prob not.  |                                              |
+ |         480 |     12 | seq2theta.c:133     | Prob not.  |                                              |
+ |         304 |     19 | llr.c:531           | Prob not.  |                                              |
+ |         304 |     19 | llr.c:530           | Prob not.  |                                              |
+ |         248 |      1 | init.c:990          | Prob not.  |                                              |
+ |         160 |      1 | read_seq_file.c:252 | Prob not.  |                                              |
+ |         152 |     19 | llr.c:532           | Prob not.  |                                              |
+ |         152 |     19 | llr.c:533           | Prob not.  |                                              |
+ |         144 |      2 | heap.c:46           | YES.       | FIXED.                                       |
+ |          96 |      6 | hash_table.c:62     | Prob not.  |                                              |
+ |          81 |      1 | display.c:881       | Prob not.  |                                              |
+ |          72 |      1 | sp_matrix.c:154     | YES.       | FIXED.                                       |
+ |          56 |      1 | init.c:885          | Prob not.  |                                              |
+ |          40 |      1 | background.c:146    | Prob not.  |                                              |
+ |          32 |      1 | sp_matrix.c:73      | YES        | FIXED.                                       |
+ |          32 |      1 | read_seq_file.c:274 | Prob not.  |                                              |
+ |          20 |     20 | read_seq_file.c:478 | Prob not.  |                                              |
+ |          16 |      1 | sp_matrix.c:169     | YES        | FIXED.                                       |
+ |          15 |      1 | seed.c:175          | YES        | FIXED.                                       |
+ |           8 |      1 | sp_matrix.c:43      | YES        | FIXED.                                       |
+ |           6 |      1 | background.c:134    | Prob not.  |                                              |
+*** I will ignore all the events that aren't my fault (ie that were already present in MEME in the first place), because otherwise it's too much work.
+**** Note: The above analysis only exposed memory leaks that occured under that program execution; "hold the bucket at a different angle" and different leaks would be revealed.
+*** .DONE.
+** Running the experiment that I initially attempted on Tuesday:
+*** Running NEW regular branching search on FM challenge problem. We expect it to give a great improvement in performance. If it does, it gives us greater confidence that bs (including seed evaluation) is correct.
+For 100 FM datasets, run meme with the following switches:
+-dna -mod oops -w 15 -branch -branch_X -1
+VS
+-dna -mod oops -w 15
+**** In /home/twhitington/temporary/01-12/test_new_branching/branch:
+challenge_reps -n 20 -l 600 -w 15 -p 0.7333 -r 100 -chall_prob FM -f -pgm meme -F -dna -F -text -S -mod oops -F -branch -S -branch_X -1
+***** No, chromo is chocka-block full. Do it later.

@@ -1,0 +1,88 @@
+<HTML>
+<PRE>
+
+23-02:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Write tests for the 5 indicated functions in branching_search, and use them (one-by-one) to remove more bugs.
+(- Keep in mind that there are already two known bugs that haven't been removed; one difference in results from "next_pY", and one apparent problem during execution of "make test". Hopefully the cause for these will be found during unit testing:
+   * One bug was found. This might account for one of the problems observed.)
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Document the heap and the branching search in greater detail IN THE MEME USAGE MESSAGE. ALSO, document kpos in greater detail in the usage message.
+
+- Investigate concern over prog_fm script and validity of generation of sequence datasets... The use of seeds seems suspect (shouldn't a single seed be used to generate a sequence of pseudo-random numbers, rather than MULTIPLE seeds being used to generate MULTIPLE separate sequences of pseudo-random numbers?)...
+
+--------------------------------------------------------------------------------
+WORKING:
+- Planning tests for next_pY_branching():
+  * Use init_meme() to instantiate the Dataset. Follow the example given in "main()" of meme.c to do this. argv and argc may have to be hard-coded if multiple tests for npyb are to be included in seed_tests.c.
+(- Removing seed-tests.c file from the cvs repository: DONE)
+  * I think I just discovered that the "theta_1" argument to npyb is not used. This makes sense because only the existing pY values plus the difference columns are used are used in the calculations. -> REMOVED FROM THE FUNCTION.
+  * Start out with some REALLY SIMPLE test cases for which we know the answer:
+    + Use a dataset consisting of a SINGLE REALLY SHORT SEQUENCE.
+  * pYindex is presumably NOT an important part of our tests, as it only determines which array of pY values is updated, and which integer-encoded sequence is used.
+  * I should *NOW* decide whether I am going to re-structure npyb to include the "if" statement INSIDE the loop, rather than writing the (loop and associated section) twice as is currently done.
+    + Advangates:
+      - Easier to read and debugg.
+    + Disadvantage:
+      - Longer execution time: According to my calculations (on paper, today), if the "if" statement was moved inside the inner-most loop, it would accountfor one 9th or one 13th of the total number of instructions in that loop, depending on whether col_b_idx <= -1 or not. That is a relatively small proportion of the total time spent in a single iteration of the inner-most loop, and hence the proposed change to npyb seems justified.
+      - MAKING THE PROPOSED CHANGE: DONE.
+
+- Planning the actual tests that I'll run on npyb:
+  * Designed a set of "basic" tests (on paper) in which the correct output pY arrays are known (without using get_pY), because the input pY arrays are SET prior to use in the test. A "fake" Dataset object (with just the "samples" and their appropriate values initialised) will be generated prior to each of the tests, rather than using "init_meme()".
+  * Will plan further tests using (a "real" dataset and getPY) after I've run and passed the "basic" tests.
+
+- Writing "basic" tests:
+  * DO:
+    + branching_search_tests.c.
+    + main() function calls "next_pY_branching_tests()" function.
+    + Each of the planned tests are encoded inside the next_pY_branching_tests() function. The expected pY array is fprintfed for each case, along with the observed pY array.
+  * Writing npybtests fn:
+(- NOTE: I'm only writing tests for the case of DNA at the moment. Should I test Protein in a similar fashion?? Haven't thought about that yet.).
+    + Generating a fake sample and dataset is proving a little tedious (and possibly error-prone).
+    + Changing npyb to extern.
+  * I hate gdb. There's clearly a problem with its behaviour: Upon entry to npyb (with a "break"), the values "print"ed out for the parameters of the fn ARE CLEARLY INCORRECT. This is NOT because of optimisation, because I compiled WITHOUT the "-O" option. It's something else bizarre.
+    + The following behaviour is also completely bizarre:
+(gdb) next
+709       trace("Entered npyb...\n");
+(gdb) next
+709       trace("Entered npyb...\n");
+(gdb) next
+708     {
+(gdb) next
+709       trace("Entered npyb...\n");
+(gdb) next
+708     {
+(gdb) next
+709       trace("Entered npyb...\n");
+(gdb) next
+708     {
+(gdb) next
+709       trace("Entered npyb...\n");
+(gdb) next
+Entered npyb...
+710       fprintf(stderr, "%i\n", w);
+    + Emma says she's had problems with gdb before as well. I might ask Matt if he can re-install it on chromo. Emailed Matt. Continuing debugging with trace writes :-( instead of gdb.
+  * Aha! I have discovered a bug!!
+    + I had "for(j=0; j < (lseq - w); j++) {", whereas it should be "for(j=0; j <= (lseq - w); j++) {".
+  * Completed boundary & error value testing with artificial inputs. All tests passed. Now planning realistic tests using get_pY() to check output correctness.
+
+- * At this stage I'm pretty confident that next_pY_branching is correct (after all its only a small section of code). So I'll just run a few "realistic" cases compared with the output observed under "get_pY":
+  * SETTING UP THESE TESTS:
+    + Ininitialise dataset by calling "read_seq_file()". This does not THOROUGHLY initialise the DATASET, but it SHOULD initialise the bits that npyb will be acting upon. Read from crp0.s.
+    + Use w = 15. (or maybe just 5, if I'm setting up the columns and lmotifs manually).
+    + Run get_pY WITH THE FIRST MOTIF.
+    + Use some realistic-looking col_a_idx, col_b_idx, col_a, and col_b.... Hmmm. No, get_pY expects an actual lmotif input. This means I will have to co-ordinate the generation of the diff cols and the two adjacent motifs. It may be easiest to accomplish this by actually CALLING "create_diff_cols", which still needs to be created as a dedicated function, AND TESTED (currently it is an inbuilt part of "do_branch()"). NOTE that I'll need to set up lmotif and lmap. Follow the example in subseq7() when setting up lmap. Note that this uses "map", which is set up using "init_map()" in seq2theta.c. Alternatively, I can setup the motifs manually, and can figure out what the diff cols are, and set them up manually too. That might be alot easier.
+    + Run get_pY a second time with the SECOND MOTIF and print all the pY results, which are the EXPECTED results.
+    + Run get_pY with the first motif.
+    + Run next_pY with the diff cols, and COMPARE results with the EXPECTED results.
+
+
+
+
+
+</PRE>
+</HTML>
+

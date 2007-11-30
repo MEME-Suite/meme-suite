@@ -1,0 +1,106 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+** Research question: In well-studied promoter sequences where the binding sites have been thoroughly searched for using experimental assays: For a given motif model M and known binding site instance X, is it often the case that there exists a second sequence Y in which Pr(Y|M) > Pr(X|M), where Y is *NOT* found to bind the TF for M?? If our challenge problem sequences were actual experimental sequences, perhaps our "Y" sites (with Pr(Y|M) >= Pr(X|M) despite being random) would in fact bind the TF in question; hence perhaps the reduction in PC (due to the "site identification" problem) is misleading, and is an error of the challenge problem??
+
+* TASKS TODAY:
+** Implement Tim's dynamic programming algorithm for the Pr(Py > Px) calculation. DONE.
+** TOMORROW: Check to ensure that psfm columns sum to within 0.01 (= "epsilon" variable defined in a header file), and report error if they don't. OTHERWISE, normalise so that they do. DONE.
+** Update paper description of algorithm etc.
+* OTHER TASKS:
+** Work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) 
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+
+* WORKING:
+** Testing calculation of P_t and P_b:
+*** It ran without crashing (on the input I used).
+*** Trying on 100 JASPAR_medium challenge problem motifs:
+set i = 1
+rm -f results.tmp; touch results.tmp
+while ($i <= 200)
+  echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm -s $i -strata 5 -cols all > ! motif.tmp
+  calc_site_id_err.c motif.tmp -bfile back1.tmp >> results.tmp
+  @ i = $i + 2
+end
+**** First, I will need to convert the motif into a log-odds_2 * 100 format:
+gawk '{print 144.27*log(4*$1)" "144.27*log(4*$2)" "144.27*log(4*$3)" "144.27*log(4*$4)}' motif.tmp
+**** Also read_log_odds expects the input to have a header line. This is OK, but I need to print an "evalue" in the header line.
+***** The mast code only uses the "ev" field in one place, which I don't think is relevant to us => I think it's OK to pass in a dummy evalue of -1.
+echo "10 4 -1 0" > ! motif1.tmp
+**** The logodds*100 values from the MEME output have been ROUNDED to integers. I'll do the same.
+gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log(4*$1), 144.27*log(4*$2), 144.27*log(4*$3), 144.27*log(4*$4)}' motif.tmp | sed -e 's/inf/1000/g'
+**** So:
+set i = 1
+rm -f results.tmp; touch results.tmp
+while ($i <= 200)
+  echo "10 4 -1 0" > ! motif.tmp
+  echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -s $i -strata 5 -cols all | gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log(4*$1), 144.27*log(4*$2), 144.27*log(4*$3), 144.27*log(4*$4)}' | sed -e 's/inf/1000/g' >> motif.tmp
+  ../TESTING/bin/calc_site_id_err.bin motif.tmp -bfile back1.tmp >> results.tmp
+  @ i = $i + 2
+end
+*** The value looks pretty similar to the previously-calculated value of 1.4E-4.
+** Improving the intake of psfms: Checking that columns sum to within 0.01 of 1, and then normalising so that they sum to exactly 1:
+*** Error message prints as desired when I re-run the motif studies yesterday (which had invalid log-odds).
+** Changing background frequency usage so that it is single-stranded:
+*** FINISHED.
+*** NOW, an error is reported when I run with the default background frequencies for a motif that should have background frequencies
+A 0.257
+C 0.257
+G 0.246
+T 0.240
+*** However, when I run using THOSE background frequencies (by using the -bfile option), it completes without an error and prints out a seemingly sensible result.
+** I would like to do more testing to check the correctness of the output, but I am not sure how to do this, since the inner workings (DP via recursion etc) are quite complex. The fact that a sensible answer is returned SUGGESTS that the program is correct...
+** Removing tracewrites and converting Pt and Pb into error rate and predicted PC:
+*** Need to control the printing of error-rate (per sequence) and resulting PC loss through the use of switches.
+*** Requirements:
+**** If resulting error-rate & PC is requested, then print this information over the specified range of sequence lengths (as error-rate per sequence and hence PC depends on sequence length). Use a default range if non is requested.
+**** Aha! Now it DOES matter whether reverse-complement is considered or not...
+**** A default range of 100 to 1000 (with increments of 100 nucleotides) would be fine.
+**** How should I choose the increment size for sequence length?
+***** Use a set increment size of 100. OR:
+***** Use a set NUMBER of increments (eg 10) and calculate increment size as seqlen/number of increments.
+**** Need to document all of this in the program description message.
+**** I'll use a set number of increments and calculate incement size.
+**** Reverse-complement and sequence length:
+***** I *think* that the assumption of independence over all sites (with respect to log-odds under the motif model) is valid, although perhaps it will be invalid for palindromic motifs.
+***** => I can simply DOUBLE the sequence lengths to be used when double-stranded is requested.
+***** If reverse-complement is requested:
+****** I shall print out this fact in the output file
+****** The default reported sequence lengths will still be the same. HOWEVER, my internal calculations will use DOUBLE those sequence lengths.
+**** If predicted error-rate is requested, output file format will be as follows:
+P_t = <num>
+P_b = <num>
+SeqLen    ErrorRate      PC
+ <num>        <num>   <num>
+...
+**** NEXT: Add consideration of Norc etc...:
+***** Need to clarify requirements regarding ic.
+***** I suspect that it may be somewhat important to use symmetrical background frequencies when calculating Pt and Pb if sites are being considered on both strands. Perhaps it doesn't really make sense (logically) otherwise... Not 100% sure.
+****** If this is true then I should insist on symmetrical background frequencies, or else perform such a conversion, when the user specifies that they want to consider errors on both strands.
+****** In this case, "ic" flag leads to:
+- Double the number of bernouli trials for an error occurance
+- Input background frequencies must be "symmetrical"
+****** The alternative is:
+- Double # of bernouli trials
+- Any background frequencies are OK as long as they match the input PSSM
+****** In the FORMER case, it is impossible to run my program considering inverse complement if the input PSSM was calculated using non-symmetrical background frequencies. I THINK THIS IS OK. Intuitively, I think the first option is correct => Implementing. NOTE that this will require documentation in the program usage message.
+*** Implementing the above system: partly DONE.
+*** Extending documentation: Not sure HOW I'm supposed to include the usage description, using the system of macros.
+**** Mast seems to do this explictly, using printf statements...
+**** HOWEVER, this will result in the SAME description being printed even when MAST completes successfully.
+**** Extending documentation.
+** I suspect that the default background frequencies are not sensible under our application. Instead, the uniform background frequencies should be used.
+*** ALSO: Implement sequence length adjustments from user and implement checking of alphabet validity (and any other "FIXME"s).
+*** It seems to be non-trivial to change "init_mast_background" to use a uniform background instead of the inbuilt default numbers.
+*** Alphabet checking and error reporting is already implemented for me, by "init_mast_background".
+*** 
+
+
+
+

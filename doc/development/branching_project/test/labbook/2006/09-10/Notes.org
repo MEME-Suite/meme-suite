@@ -1,0 +1,18 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Write TomTom_impl.html
+** 
+* OTHER TASKS:
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Writing tomtom_impl document, from req document:
+*** Can't get TomTom to work on the examples Emma gave me (it coredumps). She double checked them and they worked, so something wierd is happening.
+** Writing tomtom_webserver_req.html:
+*** 

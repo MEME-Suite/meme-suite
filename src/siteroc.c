@@ -90,7 +90,7 @@ extern int main (int argc, char *argv[])
   if (argc >= 6) fplot = fopen(plot, "w");
 
   /* read in log-odds matrices */
-  nmotifs = read_log_odds(FALSE, nlogodds, alphabet, range, los, f);
+  nmotifs = read_log_odds(FALSE, nlogodds, alphabet, range, los, f, NULL);
 
   /* calculate ROC for each motif in log-odds file */
   calc_roc(fdata, motif_file, nmotifs, los, fplot, min_roc);

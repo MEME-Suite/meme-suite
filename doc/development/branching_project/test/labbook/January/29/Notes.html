@@ -1,0 +1,194 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/30 09:49:28"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Speak to Andrew. DONE.<br/>
+</li>
+<li>Test and debugg calc_pc.py. DONE.<br/>
+</li>
+<li>Obtain results from the recent experiment, using calc_pc.py.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Testing and debugging calc_pc.py:<br/>
+<ul>
+<li>Testing user interface: Number of args fns correctly.<br/>
+</li>
+<li>I'd like to use the python debugging module, "pdb". However the ability to run a module as a script (using python's "-m" command-line option) seems to be a feature of 2.4. Python on chromo is too old for this. It's too old on tlb-ohayo as well. It is new enough on gerbil =&gt; Will do my script debugging there.<br/>
+</li>
+<li>Debugging "merge_regions":<br/>
+<ul>
+<li><br/>
+cat &lt;&lt; "END" &gt; ! known_sites.tmp
+seq1 5 3
+seq1 14 5
+seq1 10 5
+seq1 17 5
+seq1 22 3
+"END"
+cat &lt;&lt; "END" &gt; ! pred_sites.tmp
+seq0 3 10
+"END"
+calc_pc.py known_sites.tmp pred_sites.tmp
+<ul>
+<li>Trace output is correct.<br/>
+</li>
+</ul></li>
+<li><br/>
+cat &lt;&lt; "END" &gt; ! known_sites.tmp
+seq1 17 5
+seq1 10 3
+seq1 6 5
+seq1 5 3
+seq1 14 5
+seq1 25 3
+"END"
+cat &lt;&lt; "END" &gt; ! pred_sites.tmp
+seq0 3 10
+"END"
+calc_pc.py known_sites.tmp pred_sites.tmp
+<ul>
+<li>Trace output is correct.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Testing correctness of TP, FP, PC etc:<br/>
+<ul>
+<li><br/>
+cat &lt;&lt; "END" &gt; ! known_sites.tmp
+seq1 17 5
+seq1 10 3
+seq1 6 5
+seq1 5 3
+seq1 14 5
+seq2 25 3
+"END"
+cat &lt;&lt; "END" &gt; ! pred_sites.tmp
+seq2 22 10
+seq1 8 4
+seq1 21 3
+seq3 5 10
+"END"
+calc_pc.py --print_others known_sites.tmp pred_sites.tmp
+<ul>
+<li>Trace output is correct.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Testing correctness by seeing whether I can reproduce some of the statistics listed on the Tompa website:<br/>
+cat &lt;&lt; "END" &gt; ! meme_dm01g.tmp
+seq_3 1089 11
+seq_3 345 11
+seq_2 258 11
+seq_2 1487 11
+seq_1 813 11
+seq_0 860 11
+seq_0 924 11
+"END"
+cat &lt;&lt; "END" &gt; ! correct_dm01g.tmp
+seq_0 631 28
+seq_0 647 14
+seq_0 1290 28
+seq_2 257 15
+seq_2 283 25
+seq_2 367 14
+seq_3 344 13
+"END"
+
+<p>
+TLB-GERBIL-73% calc_pc.py correct_dm01g.tmp meme_dm01g.tmp --print_others
+TP = 22
+FP = 55
+FN = 103
+---------
+PC = 0.122222222222
+</p><ul>
+<li>These values are EXACTLY the same as those reported in Tompa's results =&gt; I am confident that my "calc_pc.py" script is calculating PC (and the other calues) in the same way that they do.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>NEXT: Use calc_pc.py to collect the results from the meme executions run as part of the experiment last week.<br/>
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/30 09:49:28</p>
+</body>
+</html>

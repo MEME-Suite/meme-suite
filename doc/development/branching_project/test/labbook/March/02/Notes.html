@@ -1,0 +1,153 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/03/30 09:56:01"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Working on the SVN merge.<br/>
+</li>
+<li>Write Tim an update:<br/>
+<ul>
+<li>Does he know any of the people involved in the nature genetics paper I've been reading??<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Migrate lab-book system prior to finishing merge.<br/>
+</li>
+<li>Introduce a copy of Makefile.am, with history, into the working copy on tlb-ohayo, once the command-line svn client has been updated.<br/>
+</li>
+<li>I'm not very happy with "utility.c" -&gt; Perhaps I should modify it berfore merging to the trunk?<br/>
+</li>
+<li>Info needed from Tim:<br/>
+<ul>
+<li>He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??<br/>
+</li>
+<li>How should we resolve the branch and trunk conflicts in "usage-reports"?<br/>
+</li>
+</ul></li>
+<li>Need to test implementation of e_cons (as done on 20-2-07).<br/>
+</li>
+<li>Fix parallel MEME before completing merge into trunk.<br/>
+</li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Reading papers on genome-wide chromatin modifications -&gt; enhancer prediction.<br/>
+</li>
+<li>Resolving "read_seq_file.c":<br/>
+<ul>
+<li>They seem to have removed this "MSN" variable. I have no idea about this and I have not modified it. Introducing their changes on it.<br/>
+</li>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>Starts.c:<br/>
+<ul>
+<li>They changed the arguments to subseq7(), by removing the "alpha" (sample probability) argument. However I ALSO removed this argument, in our branch, so there is no semantic conflict here. =&gt; Just mark as resolved.<br/>
+<ul>
+<li>Whoops. I accidentally marked subseq7 as resolved, instead of starts.c!! I will have to undo this.<br/>
+</li>
+<li>HOW do I undo the resolve and commit to subseq7?? I think I need to do the "merge" operation, but JUST FOR THIS SINGLE FILE:<br/>
+<ul>
+<li>Used merge again, just for this file, and it seems to have worked.<br/>
+</li>
+<li>But I had already COMMITTED subseq7.c, with all of its conflict markers still present =&gt; I need to get the previous revision of it (revision 1597).<br/>
+<ul>
+<li>Obtained a copy of revision 1597 of subseq7.c.<br/>
+</li>
+<li>Replacing my working copy of it with it (using a text editor).<br/>
+</li>
+<li>Doing the merge AGAIN, this time onto the desired contents in my working copy.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>subseq7.c:<br/>
+<ul>
+<li>They made one minor change, using an extra two variables:<br/>
+double log_f = LOGL(f);
+double log_p = LOGL(p);
+<ul>
+<li>I don't know why they did this, but I will include their change.<br/>
+</li>
+<li>Resolved and committed.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>meme-cs.h: No major conflicts.<br/>
+</li>
+<li>Makefile.am:<br/>
+<ul>
+<li>Minor issues. Resolved and committed.<br/>
+</li>
+</ul></li>
+<li>Only usage-reports remains. Email Tim now.<br/>
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/03/30 09:56:01</p>
+</body>
+</html>

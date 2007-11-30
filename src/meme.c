@@ -77,6 +77,9 @@
 #define DEFINE_GLOBALS
 #include "dir.h"
 #include "meme.h"
+#include "calculate_p_y.h"
+#include "seed_diffs.h"
+#include "sp_matrix.h"
 #include "utils.h"
 #include "display_globals.h"
 
@@ -201,10 +204,16 @@ extern int main(
     char *e_cons = dataset->p_point->e_cons0[imotif-1];	/* consensus sequence */
     int best_w = 0;			/* best width */
     double best_sig;			/* motif significance */
-    double w_factor = sqrt(2.0);	/* factor separating sampled widths */
     int iter = 0;                       /* total number of EM iterations */
 
-    if (!NO_STATUS) fprintf(stderr, "\nmotif=%d\n", imotif);
+    // 29-05-06: Also print motif number if printing of sites is requested:
+    if (!NO_STATUS) {
+      fprintf(stderr, "\nmotif=%d\n", imotif);
+    }
+
+    if (dataset->print_pred) {
+      dataset->imotif = imotif;
+    }
 
     /* known motif has been given */
     if (dataset->nkmotifs > 0) {
@@ -213,7 +222,7 @@ extern int main(
     }
 
     /* set up the array of starting points for EM */
-    s_points = get_starts(dataset, model, e_cons, w_factor, &n_starts);
+    s_points = get_starts(dataset, model, e_cons, &n_starts);
 
     /* leave loop if no starts found */
     if (n_starts == 0) break;
@@ -254,6 +263,20 @@ extern int main(
       /* Keep track of the total number of EM iterations. */
       iter += model->iter;
 
+      // If requested, print the final MEME site predictions (for the "best"
+      // starting point after EM has been completed)...
+      // Retrieve the array of sites predicted by the model:
+      if (dataset->print_pred) {
+        P_PROB pred_sites = model->maxima;
+        int n_psites = model->nsites_dis;
+        fprintf(stdout,
+                "PREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
+                " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
+        print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
+        double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+        fprintf(stdout, "MODEL SIGNIFICANCE = %f\n", sig);
+      } 
+
       /* store model as a candidate for best model;
 	 save model if best so far */
       if (save_candidate(model, dataset, s_point, candidates, best_sig)) {
@@ -261,7 +284,6 @@ extern int main(
         SWAP(MODEL*, model, best_model);	/* save model as best_model */
         best_sig = candidates[best_w].sig;	/* new best significance */
       }
-
     } /* starting point loop */
 
     /* found the best model */
@@ -353,6 +375,12 @@ extern int main(
       }
     } /* check time */
 
+    // The s_points for the current motif are no longer needed => delete them:
+    int sp_idx;
+    for (sp_idx = 0; sp_idx < n_starts; sp_idx++) {
+      free_s_point(&(s_points[sp_idx]));
+    }
+    
 #ifdef DEBUG_PARALLEL
     fprintf(stderr, "%d: past check time\n", mpMyID()); fflush(stderr);
 #endif 
@@ -586,6 +614,8 @@ static BOOLEAN init_model(
   /* initialize prior estimate of number of sites */
   model->psites = s_point->nsites0;
 
+//FIXME:
+//  printf("start_point: score %f cons %s\n", s_point->score, s_point->cons0);
   if (PRINTALL) {
     printf("component %2d: lambda= %8.6f ps= %8.0f\n",
       1, model->lambda, wps(dataset, w0));

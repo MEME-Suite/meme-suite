@@ -1,0 +1,153 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/10/03 09:46:51"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">IDEAS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">IDEAS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Talk to Tim<br/>
+</li>
+<li>Start on TomTom work:<br/>
+<ul>
+<li>Get svn access to TomTom working<br/>
+</li>
+</ul></li>
+<li>Prepare two slides for weekly meeting<br/>
+<ul>
+<li>Look at submit-verify.pl<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Run zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).<br/>
+</li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Format of "targets" database input to TomTom:<br/>
+<ul>
+<li>Essentially just a flat list of motifs.<br/>
+</li>
+</ul></li>
+<li>Getting access to TomTom code:<br/>
+<ul>
+<li>Tim orignally emailed Bill Noble asking for me to be added to the CVS repository autorized list.<br/>
+</li>
+<li>Bill sent me an email with details for accessing the CVS repository. However, he also said that the source code and documentation for TomTom are stored in the MEME svn repository, under the "code-merge" branch.<br/>
+</li>
+<li>"submit-verify.pl" is located in: "/home/twhitington/SVN/SVNROOT/branches/code-merge/website/cgi-bin/submit-verify.pl"<br/>
+</li>
+<li>I'll look at submit-verify.pl, and I will get access to the CVS repository (I don't yet know why I need access to this) later.<br/>
+</li>
+<li>I'll need a reference book on perl, with info on cgi-scripting.<br/>
+</li>
+</ul></li>
+<li>Looking at submit-verify.pl:<br/>
+<ul>
+<li>HOW can I test and edit a perl cgi-bin script? To test it using an html browser, I need to have an html server running on the machine with the .pl script.<br/>
+<ul>
+<li>Is there a way to locally test the behaviour of the cgi script without having to run a full html server?<br/>
+</li>
+</ul></li>
+<li>On the meta-MEME website, the submit-verify cgi web-page, "<a href="http://metameme.sdsc.edu/cgi-bin/submit-verify.cgi"">http://metameme.sdsc.edu/cgi-bin/submit-verify.cgi"</a>, contains 'action="/cgi-bin/submit-verify.cgi"'.<br/>
+</li>
+<li>The appearance of that web-page corresponds to the commands in "submit-verify.pl".<br/>
+</li>
+<li>I can use submit-verify.pl as a template when writing my pearl cgi script for TomTom.<br/>
+<ul>
+<li>I am supposed to be "constructing a website and webserver" for TomTom. We are still in the process of deciding where to locate a nascent web server for TomTom (according to an email ~ 1 month ago). Is any coding required, IN ADDITION to writing "TomTom.pl", in order to construct the website and webserver.<br/>
+</li>
+</ul></li>
+<li>Not efficient to proceed much with creating a perl cgi script for TomTom input until Tim tells me where/how I can run a web server to experiment with cgi scripting.<br/>
+</li>
+</ul></li>
+<li>Looking at "tomtom.c":<br/>
+<ul>
+<li>How are the two motif (target and query) databases parsed, by TomTom?<br/>
+<ul>
+<li>This is achieved using the "read_meme_file()" function in meme-io.c.<br/>
+</li>
+<li>This function effectively does top-down parsing by calling each of the constituent functions, "read_alphabet", "read_freqs", "read_motifs" etc..<br/>
+</li>
+<li>I will be altering the grammar of the database files, introducing species information and source database. I could make the correpsonding alterations to the parsing by introducing new functions such as "read_species_info()".<br/>
+</li>
+<li>WHAT is the exact GRAMMAR of the input database files? I have found EXAMPLES, but I would like to know the RULES dictating what is valid and what is not.<br/>
+
+
+
+
+</li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/10/03 09:46:51</p>
+</body>
+</html>

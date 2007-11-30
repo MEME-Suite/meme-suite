@@ -1,0 +1,88 @@
+17-02:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Get prob_fm script working (ie running meme on nodes and producing output). DONE.
+
+- Determine whether branching search currently yields a higher pc than meme without bs. DONE; IT'S WORKING.
+
+- If it works, then produce some preliminary results (ie practice using plotting scripts). Otherwise, debugg problems with branching search to get it to work to some extent. DONE; IT WORKS WELL ENOUGH TO PRODUCE PRELIMINARY RESULTS.
+
+- THEN: Continue testing and debugging. REMEMBER: npyb was producing an error in the make test tests.
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Document the heap and the branching search in greater detail IN THE MEME USAGE MESSAGE. ALSO, document kpos in greater detail in the usage message.
+
+- Investigate concern over prog_fm script and validity of generation of sequence datasets... The use of seeds seems suspect (shouldn't a single seed be used to generate a sequence of pseudo-random numbers, rather than MULTIPLE seeds being used to generate MULTIPLE separate sequences of pseudo-random numbers?)...
+
+--------------------------------------------------------------------------------
+WORKING:
+(FROM YESTERDAY:
+- Trying prob_fm script:
+  * It seems to be half working, using the command recorded in my "labbook.txt" file. Note that it needs to be run FROM the scripts dir itself, as it assumes that that is its location.
+  * A whole lot of "jobs" are generated in a "tmp" directory. However, they don't seem to get submitted successfully.
+  * I seem to be able to submitt these jobs manually, using the qsub command, however.
+  * Why would it prevent me from running the jobs automatically?
+  * Trying again with fewer replications:
+    + num reps doesn't matter.
+  * There seems there might be something wrong with the call to qsub. The job submits successfully when I change the line to just "qsub $job".
+  * Continuing tomorrow...
+)
+
+- Continuing debugging prob_fm script:
+  * It's not ideal running the prob_fm script from within the "scripts" directory, especially because it places all its output files in that dir. However, prob_fm assumes that the "gen_pevzner" script resides in the same directory that prob_fm is executed in. If I don't (modify prob_fm (and possibly gen_pevzner as well)) or copy the (scripts that I need) into the meme-testing directory (rather than just creating links), then perhaps I MUST execte prob_fm from within the scripts directory... ALTERNATIVE: create a link to gen_pevzner inside the meme-testing directory as well.
+  * Working from inside scripts directory until I get it working.
+  * The script being executed on each individual processor seems to have problems:
+"
+/scratch/twhitington/prob_fm.23992.i.1.p.tmp: No such file or directory.
+Cannot open file `/scratch/twhitington/prob_fm.23992.i.1.p.tmp'.
+rm: No match.
+"
+  * PROBLEM: "ls: /scratch/twhitington: No such file or directory"
+  * Looking in "/scratch", it is clear that indeed I don't have a scratch space, whereas other users apparently do:
+acostin/      cwang/      hschirra/   kbyriel/       mdavis/      ocairncross/   styagi/
+aratnakumar/  dbarry/     htrimars/   khanson/       meme/        oracle/        szhang/
+bcarter/      dbenson/    interpro/   kmorley/       mfrith/      oramon/        tbailey/
+bioshare/     dbradley/   iporebski/  kwiruchsilpa/  mhoehl/      pcochrane/     tharlow/
+bmarsh/       dtang/      jflanagan/  lcroft/        mikejp/      pvanderheide/  tripos/
+btse/         dwoolford/  jhallinan/  lhood/         mlandsberg/  rbeiko/        users
+cchan/        eredhead/   jmulvenna/  markw/         mmaddison/   rmcleay/       xlu/
+cragan/       gfaulkner/  jopitz/     mboden/        mysql/       sbolland/      zyuan/
+cricket/      ghartig/    jzhu/       mbryant/       nickh/       simonwon/
+cshin/        gmorgan/    karifin/    mcrowe/        oapache/     sstephen/
+  * NEXT: Ask Matthew Bryant how I get a "scratch" directory on chromo. Emailing Matthew.
+(- In the meantime, I can edit prob_fm to use the current directory instead of my scratch directory:)
+  * Yay! Got it to work.
+  * Performance with branching search does indeed seem to be much better than performance without, even with hsize of just 10!! However, the pc values are really low sometimes (for both bs and no bs), with some experiments even getting a pc of zero!
+  * Running again with hsize of 250:
+    + Seems to perform generally much bettern than bs with hs of just 10. Not always the case, though...
+  * WELL: Branching search seems to be working to some extent.
+
+- Producing preliminary results:
+  * Plan what output I would like to have, and how I would like to format it.
+  * See what scripts are available to allow me to produce plots: Look in "scripts" directory, and ask emma.
+  * Practice using those scripts, or write my own.
+
+- DOING ABOVE STEPS:
+  * The script "plotgen" looks like it might be useful...
+  * "Ask Emma about SD script": This will calculate SDs or SEs for the PC values. I wonder how/whether I should plot those...
+    + The "sd" script is available. I'll just use it.
+  * Drawing what I'd LIKE to generate: On paper.
+
+- Trying to get means:
+  * sd script doesn't seem to work.
+  * Got a working copy off emma.
+  * Can now calculate means.
+
+- Now:
+  * Plan and execute experiment evaluating the effect of branching search over increasing sequence length: ON PAPER.
+  * Implementing experiment script ("experiment") in meme-testing directory:
+    + The storage of results (as performed by prob_fm) is not ideal... Is there a way to adjust it (eg put it in folders)?
+  * It's all getting pretty messy; I'll need to review my approach when I'm collecting results properly.
+  * The script is roughly working.
+  * It would probably be worth acquiring a better formal understanding of the output from chromo (ie which output goes where, and when), so that I'm not debugging as blindly as I am now.
+  * The call to prob_fm in experiment is causing problems:
+    + The order of parameters seems to be altering whether the thing works or not.
+  * Ran script twice, manually editing to run with no branching. The resulting plot (generated with "plotgen") clearly shows that meme with branching search performs consistently better than without. See "plot.png" in this directory. Therefore, I've demonstrated that branching search is working (to a certain extent), and I've done a practice exercise of generating the required data and visualising it. Taking a backup copy of the "meme-testing" directory. I should clean this dir up and take a more organised approach when it comes to running actual experiments. PLACED COPY IN "CODE_COPIES" DIRECTORY.
+
+- NEXT: Continue working through the check tutorial. When I'm VERY confident that branching search has NO bugs, then I can generate results using an approach similar to that prototyped above. Testing will probably occupy most of next week, and generating GOOD QUALITY and COMPREHENSIVE results will occupy the first part of the following week.

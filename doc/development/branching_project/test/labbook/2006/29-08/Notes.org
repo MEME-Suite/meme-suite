@@ -1,0 +1,116 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Get photo taken: Anne tobin on L5 north is the floor manager, with the camera.
+** Document (in sourcers_of_error.tex) and implement the updated method for calculating Pr(B).
+** Implement the new method for calculating PC.
+** If the above point does not explain PC differences: Find out why the empirically-observed PC is higher than the theoretical maximum PC.
+** Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.
+
+* OTHER TASKS:
+** Ask Tim about read_logodds:
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+
+* WORKING:
+** How to implement the new PC calculation:
+*** On paper.
+
+
+
+
+
+** Presented concerns to Tim regarding Pb independence. We figured out how to calculate Pr(B) correctly (by only considering a SINGLE x_0 (generated from the motif distribution)).
+** Implementing the new PC calculation:
+*** NOTE: In order to calculate pc, we now need to know "n" - the number of sequences in the dataset. Adding a switch to the program to control this parameter.
+*** Making new external functions, "calc_Pr_E" and "calc_PC". These can go inside "calc_site_id_err.c".
+**** The approach to calculating Pr_E may soon change dramatically, when I change to calculating Pr_B and Pr_T CORRECTLY, taking into consideration the fact that all background sites (in a given sequence) share the same true site in the calculation of Pr(S(X_B) > S(x_M)). Therefore calc_Pr_E() will not yet be written.
+**** I'm feeling "snowed-under" by all these required changes. Pause this work and continue writing results section.
+** Generating results section of branching paper:
+*** Inserting figures:
+**** First I need to svn add all of the relevant plots. On chromo, relative to the "final_results" directory, they are located as follows:
+| Plot number | Location                                                    |
+| I           | ./21-07/I_and_IIa/plots/PC_global_vs_BF_FM.png              |
+| IIa         | ./21-07/I_and_IIa/plots/PC_Boxplot_ObjFns.png               |
+| IIb         | ./24-07/IIb_and_III/plots/PC_Boxplot_ObjFns.png             |
+| III         | ./24-07/IIb_and_III/plots/PC_global_vs_BF_JASPAR2.png       |
+| IVa         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_string.png             |
+| IVb         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_stringX.png            |
+| V           | ./24-07/IVa_and_IVb/plots/PC_Boxplot_plotV.png              |
+| VIa         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_plotVIa.png            |
+| VIb         | ./24-07/VIb/plots/Plot_VIb.png                              |
+| VIbii       | ./24-07/VIb/plots/Plot_VIbii.png                            |
+| VIII        | ../experiments/28-07/PlotVIII/PC_final_vs_SeqLen_JASPAR.png |
+**** Trying to svn add on chromo:
+chromo.imb.uq.edu.au-19% svn add "21-07/I_and_IIa/plots/PC_global_vs_BF_FM.png"  
+svn: '21-07/I_and_IIa/plots' is not a working copy
+***** How do I just add a folder, without adding its contents??
+You can add a directory without adding its contents:
+
+$ svn add --non-recursive otherdir
+A         otherdir
+**** Trying again: Getting ready to add the plots:
+svn add --non-recursive "24-07/"
+svn add --non-recursive "24-07/IIb_and_III"
+svn add --non-recursive "24-07/IIb_and_III/plots"
+svn add --non-recursive "24-07/IVa_and_IVb"
+svn add --non-recursive "24-07/IVa_and_IVb/plots/"
+svn add --non-recursive "24-07/VIb"
+svn add --non-recursive "24-07/VIb/plots"
+svn add --non-recursive "../experiments/28-07"
+svn add --non-recursive "../experiments/28-07/PlotVIII"
+svn add --non-recursive "21-07"
+svn add --non-recursive "21-07/I_and_IIa"
+svn add --non-recursive "21-07/I_and_IIa/plots"
+svn add `gawk '{print $4}' tmp.txt`
+****
+svn commit -m "SVN added the branching search paper results plots"
+Adding         final_results/24-07
+Adding         final_results/24-07/IIb_and_III
+Adding         final_results/24-07/IIb_and_III/plots
+Adding  (bin)  final_results/24-07/IIb_and_III/plots/PC_Boxplot_ObjFns.png
+Adding  (bin)  final_results/24-07/IIb_and_III/plots/PC_global_vs_BF_JASPAR2.png
+Adding         final_results/24-07/IVa_and_IVb
+Adding         final_results/24-07/IVa_and_IVb/plots
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_plotV.png
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_plotVIa.png
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_string.png
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_stringX.png
+Adding         final_results/24-07/VIb
+Adding         final_results/24-07/VIb/plots
+Adding  (bin)  final_results/24-07/VIb/plots/Plot_VIb.png
+Adding  (bin)  final_results/24-07/VIb/plots/Plot_VIbii.png
+Transmitting file data ........
+**** Directory 21-07 was not successfully added. This is probably due to the half-completed svn add that I performed a while ago.
+***** Trying an svn cleanup. Didn't work.
+***** Making a copy of the relevant plots from 21-07 (on chromo) and then adding THOSE files:
+****** It's called "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07_copy"
+***** 
+svn add "21-07_copy"
+svn commit -m "SVN added the branching search paper results plots"
+**** The updated list of plots is (relative to the "final_results" directory):
+| Plot number | Location                                                    |
+| I           | ./21-07_copy/I_and_IIa/plots/PC_global_vs_BF_FM.png         |
+| IIa         | ./21-07_copy/I_and_IIa/plots/PC_Boxplot_ObjFns.png          |
+| IIb         | ./24-07/IIb_and_III/plots/PC_Boxplot_ObjFns.png             |
+| III         | ./24-07/IIb_and_III/plots/PC_global_vs_BF_JASPAR2.png       |
+| IVa         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_string.png             |
+| IVb         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_stringX.png            |
+| V           | ./24-07/IVa_and_IVb/plots/PC_Boxplot_plotV.png              |
+| VIa         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_plotVIa.png            |
+| VIb         | ./24-07/VIb/plots/Plot_VIb.png                              |
+| VIbii       | ./24-07/VIb/plots/Plot_VIbii.png                            |
+| VIII        | ../experiments/28-07/PlotVIII/PC_final_vs_SeqLen_JASPAR.png |
+**** This is still not ideal... I have the plots committed inside the svn repository, in the locations in which they were originally generated. This means that we can (relatively) easily re-access the data that were used when generating these plots. However, I cannot systematically access the commands that were used when generating these plots. Instead, to regenerate a plot I would need to refer to my labbook.
+***** In the paper's tex document, I will refer to the labbook day on which the plot was generated (using a latex comment to do so). Hopefully this will suffice, as opposed to explicitly listing all of the commands in the tex document itself.
+**** NOW: Edit the latex document, inserting each of the figures!
+

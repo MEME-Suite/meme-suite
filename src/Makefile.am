@@ -30,8 +30,8 @@ libcommon_la_SOURCES = \
   background.c \
   background.h \
   general.h \
-  hash.c \
-  hash.h \
+  hash_table.c \
+  hash_table.h \
   hash_alph.c \
   hash_alph.h \
   macros.h \
@@ -103,11 +103,14 @@ meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 meme_bin_SOURCES = \
   alphabet.h \
   alphabet.c \
-  motif.h \
   array.h \
   array.c \
   banner.c \
   banner.h \
+  branching_search.c \
+  branching_search.h \
+  calculate_p_y.c \
+  calculate_p_y.h \
   discretize.c \
   display.c  \
   display.h \
@@ -116,6 +119,10 @@ meme_bin_SOURCES = \
   dpalign.h \
   em.c  \
   em.h \
+  hash_table.c \
+  hash_table.h \
+  heap.c \
+  heap.h \
   histogram.h \
   init.c  \
   io.c \
@@ -138,15 +145,18 @@ meme_bin_SOURCES = \
   meme_util.c \
   message.c \
   message.h \
-  matrix.h \
   matrix.c \
+  matrix.h \
   motif.c \
+  motif.h \
   motifs.c \
   motifs.h \
   mp.c \
   mp.h \
   mtype.h \
   oops.c \
+	partition.c \
+	partition.h \
   prior.c \
   prior.h \
   pssm-distr.c \
@@ -154,7 +164,14 @@ meme_bin_SOURCES = \
   read_seq_file.c \
   read_seq_file.h \
   regress.c \
+  regress.h \
+  seed.c \
+  seed.h \
+  seed_diffs.c \
+  seed_diffs.h \
   seq2theta.c \
+  sp_matrix.c \
+  sp_matrix.h \
   star.h \
   starts.c \
   string-list.h \
@@ -177,7 +194,6 @@ meme_xml_html_SOURCES = \
 endif               
 
 if METAMEME
-
 METAMEME_LIBS = libmetameme.la
 
 METAMEME_PROGS = beadstring ceqlogo clustalw-io clustalw2fasta draw-mhmm \
@@ -218,6 +234,7 @@ log_hmm_LDADD = $(METAMEME_LIBS)
 meme_io_SOURCES = meme-io.c
 meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
+meme_server_SOURCES = meme-server.c readwrite.c
 mhmm_SOURCES = mhmm.c
 mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = $(METAMEME_LIBS) 
@@ -239,7 +256,7 @@ shadow_SOURCES = shadow.c
 shadow_LDADD = $(METAMEME_LIBS) 
 qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
 qvalue_SOURCES = qvalue.c 
-qvalue_LDADD = libmetameme.a -lm
+qvalue_LDADD = $(METAMEME_LIBS) -lm
 tomtom_SOURCES = tomtom.c
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
 tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
@@ -253,91 +270,55 @@ libmetameme_la_SOURCES = \
   alignment.c \
   alignment.h \
   alphabet.c \
-  alphabet.h \
+  tomtom.c \
   array.c \
   array.h \
   Boolean.h \
   build-hmm.c \
-  build-hmm.h \
   cisml.h \
   cisml.c \
   cisml-dtd.h \
   clustalw-io.c \
-  clustalw-io.h \
-  Constants.h \
   dp.c \
-  dp.h \
   evomodel.c \
-  evomodel.h \
   fasta-io.c \
-  fasta-io.h \
-  fcodon.h \
   fitevd.c \
-  fitevd.h \
   gendb.c \
-  gendb.h \
   io.c \
   io.h \
   karlin.c \
-  karlin.h \
   log-hmm.c \
-  log-hmm.h \
   match.c \
-  match.h \
   matrix.c \
-  matrix.h \
-  Memory.h \
-  meme-io.h \
   Memory.h \
   metameme.c \
   metameme.h \
   mhmm.c \
   mhmm.h \
   mhmms.c \
-  mhmms.h \
   mhmm-dtd.h \
   mhmm-state.c \
-  mhmm-state.h \
   motif.c \
-  motif.h \
   motiph-scoring.c \
-  motiph-scoring.h \
   object-list.c \
-  object-list.h \
   order.c \
-  order.h \
   params.c \
-  params.h \
   pssm.c \
-  pssm.h \
   qsort.c \
   qvalue.c \
   qvalue.h \
   rdb-matrix.c \
-  rdb-matrix.h \
   read-mhmm.c \
-  read-mhmm.h \
   scored-sites.c \
   scored-sites.h \
   seq.c \
-  seq.h \
   simple-getopt.c \
-  simple-getopt.h \
-  star.h \
   string-list.c \
-  string-list.h \
   subst-matrix.c \
-  subst-matrix.h \
   substmatrix-table.c \
-  substmatrix-table.h \
-  tomtom.c \
-  tomtom.h \
   tree.c \
-  tree.h \
   utils.c \
-  utils.h \
-  write-mhmm.c \
-  write-mhmm.h
+  write-mhmm.c
   
 libmetameme_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS)

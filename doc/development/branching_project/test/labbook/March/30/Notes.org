@@ -1,0 +1,94 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Read and understand comments made my Charles re merge. DONE.
+** Ask Tim about: DONE.
+*** hash.c.h vs hash_table.c.h: Which should be used in the final version of MEME?
+*** Files with conflicts that only he can resolve: "usage-reports".
+** Fix Makefile.am situation:
+*** Looking at the log of committs should help.
+*** The problem is I can't use the command-line client to fix the working copy that I'm editing using eclipse. HOWEVER, perhaps I can temporarily use ANOTHER working copy to fix the problem, and then commit the fix from there??
+** Fix hash situation. Contents of the merge working copy looks incorrect.
+** Look at utility.c and decide on modifications to make. DONE.
+*** Decide whether to keep, rename, or migrate functions into other existing modules.
+** Why is "branching_search_tests.c" still present in the working copy? Shouldn't I delete it??
+*** => Go over MERGE working copy, and find any files such as this, which should be deleted. There may also be functions that were only temporary, which should be deleted.
+** REPLY TO ANDREW'S EMAIL.
+* OTHER TASKS:
+** Migrate lab-book system prior to finishing merge.
+** Introduce a copy of Makefile.am, with history, into the working copy on tlb-ohayo, once the command-line svn client has been updated.
+** I'm not very happy with "utility.c" -> Perhaps I should modify it berfore merging to the trunk?
+** Info needed from Tim:
+*** He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??
+*** How should we resolve the branch and trunk conflicts in "usage-reports"?
+** Need to test implementation of e_cons (as done on 20-2-07).
+** Fix parallel MEME before completing merge into trunk.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Working on tlb-ohayo.
+** Charles' comments on branches & merge:
+*** He had committed some changes to the MEME trunk, to allow the user to "create separate distribution of MEME and Meta-MEME" using options passed to the "configure" script. He claims that the changes were mostly in the Makefile.am files, although he also modified "read_seq_file.c". I will have to incorporate these changes at some point.
+** utility.c: Which parts of this should be retained in the final trunk?
+*** get_n_strdiffs: This must stay because it is used by "get_seed_diffs" in seed_diffs.c.
+*** compute_edit_distance: Delete this, because it is not used anywhere.
+*** print_matrix: Not used anywhere => delete.
+*** print_double_matrix: Not used anywhere => delete.
+*** get_pred_sites:
+**** Only used when "dataset->print_pred" is TRUE. This occurs when the "print_pred" flag is used. This flag has been retained, but converted to an "EXP" flag. Therefore get_pred_sites is only used when the user configures MEME to compile with the experimental flags. => Keep this fn.
+*** print_site_array:
+**** Used when "dataset->print_pred" is TRUE => keep it.
+*** parse_double_matrix:
+**** Not used anymore => delete.
+*** get_first_siteloc:
+**** Only used in calc_pllr, which is only used if "dataset->print_pllr" is TRUE. This is also under the control of an experimental flag => Need to keep it.
+*** vector_subtract:
+**** Used in "create_diff_cols", in seed_diffs.c => Need to keep.
+*** make_geometric_prog:
+**** used in get_starts => Keep.
+*** The remaining functions don't have a common theme. Two are maths functions, one is for string comparison, and the others are functions related to "sites".
+*** Tim says: rename it as "meme-utility.c"
+**** No; There's already a file called "meme_util.c"; move all of the functions into this module, and delete utility.c.
+***** .DONE. Committed meme_util.c too.
+***** Doing the same with utility.h and (meme.h in src): DONE, but there is still a problem:
+****** I have updated include/meme.h many times (in the branch), but the merge from the trunk suggests that they want to move it down one directory.
+****** In the trunk, there are TWO copies of meme.h; one in src, and one in src/include!! Ask Tim about this.
+***** Also need to replace inclusions of "utility.h" with inclusion of meme.h: DONE.
+** Tim says to use the version of "usage-reports" that is present in the trunk.
+*** Tried to do this using the GUI, but it stuffed up. Doing it manually instead.
+*** It didn't seem to work. May have problems with this in the future.
+** Fixing Makefile.am situation:
+*** Checkout a new working copy using the COMMAND-LINE client:
+**** In "/home/t.whitington/temporary/March/30/TempWorkingCopy":
+svn co svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search
+*** Somehow undo the delete that was performed and committed on Makefile.am by accident in the branching_search_MERGE working copy:
+**** The "svn merge" command can apparently be used to undo a change.
+***** I think the command would be:
+svn merge -r HEAD:??? svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search/src/Makefile.am
+****** HERE, ??? is the revision of Makefile.am just before I stupidly removed it.
+******* svn log suggests that this is revision 1599, and svn cat on revisions 1599 and 1598 confirms that this is the case.
+***** => Using the following command:
+svn merge -r HEAD:1598 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search/src/Makefile.am
+****** Didn't work:
+svn: File not found: revision 1661, path '/branches/branching_search/src/Makefile.am'
+**** "A second, more targeted strategy is not to use svn merge at all, but rather the svn copy command.":
+***** Using the following command (from "/home/t.whitington/temporary/March/30/TempWorkingCopy/branching_search/src"):
+svn copy -r 1598 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search/src/Makefile.am ./Makefile.am
+***** This worked and the file has now been added. HOWEVER, it does not cover the changes made in the trunk.
+****** Committing the change, so I can retrieve Makefile.am in the branching_search_MERGE local copy. Then, re-doing the merge (just on this file) from inside branching_search_MERGE:
+******* Will an "update" command (through the GUI) retrieve Makefile.am as desired? I think this is the only change that will occur, as branching_search_MERGE is the only other working copy from which changes have been committed, since I first started the merge.
+******** This worked. The addition of "Makefile.am" was the only action to have occured.
+****** Redoing the merge, but only on this file:
+******* Merging all changes (between 444 and HEAD) that occurred in svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk/src/Makefile.am. Using the GUI to do this:
+******** This seems to have worked.
+***** Now, resolving the conflicts:
+****** 
+
+
+
+

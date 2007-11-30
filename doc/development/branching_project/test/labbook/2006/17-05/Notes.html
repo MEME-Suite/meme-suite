@@ -1,0 +1,168 @@
+<HTML>
+<PRE>
+17-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Find out what's going on with the svn permissions. DONE.
+- Fix up ssh to svn repository on Gerbil. TOMORROW.
+- Find out about revision numbers in svn: Why has it increased dramatically in my project? TOMORROW.
+- Finish running JASPAR chall prob 1 experiments. DONE; Writing up experiments: DONE.
+- Deal with prior: exact effect of -b option has not been fully studied under VM2; "successful" experiments were with b = 2. TOMORROW/LATER.
+- Call the IT helpdesk guy at 12pm and logg off to let him fix my power settings. DONE.
+- Start JASPAR chall prob 2 experiments. DONE. PROCESS THESE RESULTS FIRST THING TOMORROW.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Running glam and llr_pop.
+
+- Looking at svn permissions and gen_from_pwm.py:
+  * When I introduce "test_svn_chmod" with 755 and commit, I can then delete that file and then recover it with those permissions.
+  * HOWEVER, when I then try to edit the permissions of the file locally and commit that file, the new permissions (644) are NOT restored, although the edit is restored.
+  * I suspect that the ORIGINAL permissions remain with a file for the life-time of that file. => One way I can "fix-up" gen_from_pwm.py is to "svn remove" that file and then re-introduce it. This is not ideal as it will delete the svn log for the file. Surely there is a way to change the permissions of an existing svn file.
+  * On the net:
+"I had a file in Subversion which should have been executable but wasn’t. I tried changing the file permissions and checking in the file, but Subversion refused to do anything since the file hadn’t changed. I poked around with Google but didn’t find anything helpful.
+
+Finally the nice folks over in #svn on irc.freenode.net told me the command is svn propset svn:executable “*” filename. Sister commands include propdel and proplist. "
+  * The command:
+svn propset svn:executable ON somescript
+sets "somescript" to be executable.
+  * This worked on gen_jaspar_pwm.py.
+
+- JASPAR replications have finished. Collating results:
+  * 
+foreach dir ( */SeqLen_* )
+  ProcessMemeResults -dir $dir
+end
+  *
+foreach dir (class glam likelihood llr llr_pop)
+  GenPlotData -dir $dir -obj_fn $dir
+end
+
+- Generating plots:
+  *
+cat > ! plotcommands_global
+plot "class/PC_global_class" with errorlines
+replot "glam/PC_global_glam" with errorlines
+replot "likelihood/PC_global_likelihood" with errorlines
+replot "llr/PC_global_llr" with errorlines
+replot "llr_pop/PC_global_llr_pop" with errorlines
+
+plotgen -file plotcommands_global -xlabel "Sequence Length" -ylabel "PC" -title "PC after global search: JASPAR challenge problem 1" -yrange 0 : 1 -f -png "PC_vs_SeqLen_Global_JASPAR"
+
+cat > ! plotcommands_final
+plot "class/PC_final_class" with errorlines
+replot "glam/PC_final_glam" with errorlines
+replot "likelihood/PC_final_likelihood" with errorlines
+replot "llr/PC_final_llr" with errorlines
+replot "llr_pop/PC_final_llr_pop" with errorlines
+
+plotgen -file plotcommands_final -xlabel "Sequence Length" -ylabel "PC" -title "PC after EM: JASPAR challenge problem 1" -yrange 0 : 1 -f -png "PC_vs_SeqLen_EM_JASPAR"
+
+
+foreach dir (class glam likelihood llr llr_pop)
+  echo 'plot "PC_final_'$dir'" with errorlines\nreplot "PC_global_'$dir'" with errorlines' > ! $dir/plotcommands
+end
+
+foreach dir (class glam likelihood llr llr_pop)
+  cd $dir
+  plotgen -file plotcommands -xlabel "Sequence Length" -ylabel "PC" -title "Effect of EM under JASPAR challenge problem 1: $dir" -yrange 0 : 1 -f -png "Effect_of_EM_$dir"
+  plotgen -file plotcommands -xlabel "Sequence Length" -ylabel "PC" -title "Effect of EM under JASPAR challenge problem 1: $dir" -yrange 0 : 1 -f -ps "Effect_of_EM_$dir"
+  cd ..
+end
+
+  * Plots indicate results are indeed "intermediate" between VM1 and VM2.
+
+- NOW: Update my master labbook to include the VM2 results and the first JASPAR results, and then email Tim to tell him my labbook is updated (and he can check it out).
+  * Will need to describe the JASPAR 1 experimental parameters:
+    + What is the IC range of JASPAR columns in the chosen stratum (3/7)?:
+      Not so important; but by modifying gen_jaspar_pwm.py, I see that the mean IC from this stratum is 0.764.
+  * Updated labbook.
+
+- Preparing to start JASPAR challenge problem 2:
+  * Finding the median width: 10.
+  * Median motif IC = 11.00
+  * Trying to determine the distribution of ICs for motifs with a width of 10:
+    + Generate a histogram with 5 classes of the column ICs for those 20 motifs, to find the distribution of column ICs under that width.
+
+- Generating histogram showing disn of column ICs for motifs of width 10:
+  * The motifs of interest are:
+MA0001.pfm MA0015.pfm MA0016.pfm MA0023.pfm MA0028.pfm MA0034.pfm MA0038.pfm MA0039.pfm MA0049.pfm MA0052.pfm MA0057.pfm MA0058.pfm MA0061.pfm MA0062.pfm MA0071.pfm MA0079.pfm MA0092.pfm MA0101.pfm MA0107.pfm MA0123.pfm
+  *
+echo "" > ! Width_10_Col_ICs
+foreach motif (MA0001.pfm MA0015.pfm MA0016.pfm MA0023.pfm MA0028.pfm MA0034.pfm MA0038.pfm MA0039.pfm MA0049.pfm MA0052.pfm MA0057.pfm MA0058.pfm MA0061.pfm MA0062.pfm MA0071.pfm MA0079.pfm MA0092.pfm MA0101.pfm MA0107.pfm MA0123.pfm)
+  cat $motif >> Width_10_Col_ICs
+end
+  * RESULT:
+0.236728618922 39
+0.628566703606 37
+1.02040478829 29
+1.41224287297 31
+1.80408095766 64
+  * Judging from this, it would be sensible to have:
+2 columns from stratum 1
+2 columns from stratum 2
+1 column from stratum 3
+2 columns from stratum 4
+3 columns from stratum 5
+    + This would approximate the average distribution of column ICs for motifs of width 10, and would produce a total mean motif IC of about 11.
+
+- Setting up JASPAR2:
+  * Hang on: The population of columns under width 10 motifs differ compared to the entire population; Therefore the stratification does not yield the same meaning applied to the width-10 columns compared with all columns.
+    + Is it similar enough to persevere anyway??:
+TLB-GERBIL-102% histogram.py -bins 5 < tmp.txt > hist_tmp.input
+
+0.202742193637 270
+0.602132817274 231
+1.00152344091 222
+1.40091406455 183
+1.80030468818 428
+
+TLB-GERBIL-103% cat > ! hist_tmp_plotcommands
+plot "hist_tmp.input" with boxes
+TLB-GERBIL-104% plotgen -file Width_10_plotcommands -xrange 0 : 2 -xlabel "Column IC" -ylabel "Occurances" -title "Column IC distribution for width 10 JASPAR motifs."
+    + The proportions in each class are about the same as for only motifs of width 10. => I think it's valid to proceed.
+      - Adjusting "-w" switch to 10.
+Exp_SeqLen_jaspar -r 100 -dir llr -obj_fn llr -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen_jaspar -r 100 -dir likelihood -obj_fn likelihood -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen_jaspar -r 100 -dir class -obj_fn class -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen_jaspar -r 100 -dir llr_pop -obj_fn llr_pop -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen_jaspar -r 100 -dir glam -obj_fn glam -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

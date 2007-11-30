@@ -8,6 +8,16 @@
  * Revision 1.3.4.1  2006/01/24 20:44:08  nadya
  * update copyright
  *
+ * Revision 1.3.2.3  2006/03/02 03:59:25  twhitington
+ * calc_pc2 changed name to calc_pc now that calculate_pc module is deleted.
+ *
+ * Revision 1.3.2.2  2006/02/22 07:10:46  twhitington
+ * Added calculation and printing for performance coefficient.
+ *
+ * Revision 1.3.2.1  2006/02/16 00:02:06  twhitington
+ * Introduced function calc_pc for calculating the performance coefficient.
+ * Modified function print_results() and object MODEL for call to calc_pc.
+ *
  * Revision 1.3  2005/10/25 19:00:37  nadya
  * change c++ style comment to proper c
  *
@@ -37,7 +47,7 @@
   consensus to be based on observed frequencies */
 /* 4-7-99 tlb; fix bug in get_sites: setting of best site in oops and zoops */
 
-
+#include <assert.h>
 #include "display.h"
 #include "display_globals.h"		// isolate the global variables
 #include "meme-dtd.h"
@@ -51,14 +61,6 @@
 #ifdef UNIX
 #include <unistd.h>
 #endif
-// FIXME: TLB; I commented these out. Are they needed?
-//#include <libxml/xmlmemory.h>
-//#include <libxml/debugXML.h>
-//#include <libxml/HTMLtree.h>
-//#include <libxml/xmlIO.h>
-//#include <libxml/DOCBparser.h>
-//#include <libxml/xinclude.h>
-//#include <libxml/catalog.h>
 
 static char *yesno[] = {"no", "yes"};
 static char *stars = NULL;
@@ -275,11 +277,21 @@ static void print_block_diagrams(
   double *pv[MAXG],     /* p-value tables for each motif */
   FILE *outfile
 );
+static void print_pllr (
+  double pllr,       ///< LLR of the planted site alignment
+  FILE *outfile      ///< The stream for output
+);
+static void calc_pllr(
+  DATASET *data,     ///< The dataset of sequences containing the planted sites
+  MODEL *model       ///< The model resulting from meme. The length of the
+                     ///< planted sites is held here.
+);
 static char *get_regexp(
   MODEL *model,       /* the model */
   DATASET *dataset,   /* the dataset */
   int prosite         /* prosite ==1 [AK]-E-[EG]. ==0 [AK]E[EG] */
 );
+
 
 /**********************************************************************/
 /*
@@ -387,6 +399,25 @@ extern void print_results(
 
   /* get entropy and E-value of motif */
   calc_entropy(model, dataset);
+
+  // Retrieve the array of sites predicted in the model:
+  P_PROB pred_sites = model->maxima;
+  int n_psites = model->nsites_dis;
+
+  // If requested, print the final MEME site predictions (for the "best"
+  // starting point after EM has been completed):
+  if (dataset->print_pred) {
+    fprintf(stdout, "PREDICTED SITES AFTER MEME COMPLETION MOTIF %i\n",
+            model->imotif);
+    print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
+    double sig = dataset->objfun==Pv ? model->logpv : model->logev;
+    fprintf(stdout, "FINAL MODEL SIGNIFICANCE = %f\n", sig);
+  }
+
+  // Calculate the llr of the alignment of the planted sites:
+  if (dataset->print_pllr) {
+    calc_pllr(dataset, model);
+  }
 
   /* get p-value and E-value of motif */
   exp10_logx(model->logpv/log(10.0), m1, e1, 1);
@@ -570,7 +601,12 @@ extern void print_results(
       model->logev, str_space, dataset, outfile
     );
 
-  /*
+  // Print the LLR of the alignment of the planted sites, if required:
+  if (dataset->print_pllr) {
+    print_pllr(dataset->pllr, stdout);
+  }
+
+  /* 
     print a regular expression corresponding to motif
   */
   for (i=0; i<PAGEWIDTH; i++) {
@@ -1417,19 +1453,39 @@ extern void print_command_summary(
       dataset->wg, dataset->ws, yesno[dataset->endgaps]
     );
   }
-  fprintf(
-    outfile,
-    "nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
-    "theta:  prob=     %8g    spmap=    %8s    spfuzz=   %8g\n"
-    "em:     prior=   %9s    b=        %8g    maxiter=  %8d\n"
-    "        distance= %8g\n"
-    "data:   n=        %8d    N=        %8d\n",
+  fprintf(outfile,
+"nsites: minsites= %8g    maxsites= %8g    wnsites=  %8g\n"
+"theta:  prob=     %8g    spmap=    %8s    spfuzz=   %8g\n", 
     model->min_nsites, model->max_nsites, dataset->wnsites,
-    dataset->prob, dataset->mapname, dataset->map_scale,
+    dataset->prob, dataset->mapname, dataset->map_scale);
+
+  // print global search parameters
+  fprintf(outfile,
+"global: substring=%8s    branching=%8s    wbranch=  %8s\n",
+    (dataset->p_point->c > 0) ? "no" : "yes", 
+    (dataset->branch_params->point_branch != NO_POINT_B) ? "yes" : "no",
+    yesno[dataset->branch_params->w_branch]);
+
+  // print branching parameters
+  if (dataset->branch_params->point_branch != NO_POINT_B){
+    fprintf(outfile,
+"        bfactor=  %8i    heapsize= %8i\n",
+    dataset->branch_params->bfactor,
+    dataset->main_hs);
+  }
+
+  // print local search parameters
+  fprintf(outfile,
+"em:     prior=   %9s    b=        %8g    maxiter=  %8d\n"
+"        distance= %8g\n",
     dataset->priorname, dataset->beta, dataset->maxiter,
-    dataset->distance,
-    dataset->total_res, dataset->n_samples
-  );
+    dataset->distance);
+
+  // print properties of the dataset
+  fprintf(outfile,
+"data:   n=        %8d    N=        %8d\n", 
+    dataset->total_res, dataset->n_samples);
+
   if (!strcmp(dataset->alphabet, DNA0)) {
     fprintf(outfile, "strands: +");
     if (model->invcomp) {
@@ -2651,3 +2707,92 @@ static void align_sites(
 
 } /* align_sites */
 
+
+/**
+ * print_pllr
+ *
+ * Prints the specified LLR value for the alignment of the planted sites.
+ */
+static void print_pllr (
+  double pllr,       ///< LLR of the planted site alignment
+  FILE *outfile      ///< The stream for output
+)
+{
+  fprintf(outfile, "\nPLANTED LLR = %0.4f\n", pllr);
+}
+
+
+/**
+ * calc_pllr
+ *
+ * Compute the llr of the alignment of the planted sites. Stores the result
+ * in dataset->pllr.
+ */
+static void calc_pllr (
+  DATASET *dataset,  ///< The dataset of sequences containing the planted sites
+  MODEL *model       ///< The model resulting from meme. The length of the
+                     ///< planted sites is held here.
+)
+{
+  // Generate the "alignment" of planted sites:
+  int n_planted = dataset->n_samples;
+  P_PROB planted_sites = (P_PROB) mymalloc(n_planted * sizeof(p_prob));
+  int seq_idx;
+  for (seq_idx = 0; seq_idx < n_planted; seq_idx++) {
+    planted_sites[seq_idx].x = seq_idx;
+    
+    // Retrieve the expected position of the single site in the current seq:
+    SAMPLE *curr_seq = dataset->samples[seq_idx];
+    char *descript = curr_seq->descript;
+    int kpos = get_first_siteloc(descript);
+
+    planted_sites[seq_idx].y = kpos;
+    planted_sites[seq_idx].ic = 0; // Fn currently only works without ic
+  }
+
+  // Use align_top_subsequences to calculate the LLR of that sequence alignment:
+  int iseq = -1;     // Dummy
+  int ioff = -1;     // Dummy
+  char *eseq = NULL; // Dummy
+  char *name = NULL; // Dummy
+  int n_nsites0 = 1; // The s_points array will be of length 1.
+  double col_scores[MAXSITE]; // Dummy
+  // An array of length 1, used simply to retrieve the desired score.
+  S_POINT s_points[1]; 
+  // Force align_top_subsequences to set the score of the s_point:
+  s_points[0].score = LITTLE;
+  // The number of sequences in the alignment also needs to be specified:
+  s_points[0].nsites0 = n_planted;
+  s_points[0].evaluate = TRUE;
+  /* Use align_top_subsequences (with dummy arguments) to calculate desired
+   * score: */
+  MTYPE mtype = Oops;// There is one planted site in each sequence.
+  /* For the llr of the planted sites to be calculated, the user must have
+   * specified the length w of the planted sites:
+   */
+  assert(model->min_w == model->max_w);
+  int w = model->min_w;
+
+  // Ensure that LLR is used within ats():
+  BOOLEAN orig_use_llr = dataset->use_llr;
+  dataset->use_llr = TRUE;
+
+  align_top_subsequences(
+    mtype,
+    w,
+    dataset,
+    iseq,
+    ioff,
+    eseq,
+    name,
+    n_nsites0,
+    n_planted,
+    planted_sites,
+    col_scores,
+    s_points
+  );
+  dataset->use_llr = orig_use_llr;
+
+  double pllr = s_points[0].score;
+  dataset->pllr = pllr;
+} // calc_pllr

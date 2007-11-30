@@ -1,0 +1,136 @@
+static int score_llr_pop(
+  MTYPE mtype,				/* type of model */
+  int w,				/* width of motif */
+  DATASET *dataset,			/* the dataset */
+  int iseq,				/* sequence number of starting point */
+  int ioff,				/* sequence offset of starting point */
+  char *eseq,				/* integer encoded subsequence */
+  char *name,				/* name of sequence */
+  int n_nsites0,			/* number of nsites0 values to try */
+  int n_maxima,				/* number of local maxima */
+  P_PROB maxima,			/* sorted local maxima indices */
+  double *col_scores,			/* column scores for last start point */
+  S_POINT s_points[]			/* array of starting points */
+)
+{
+  int i, j, k, i_nsites0;
+  int next_seq;				/* index of next subsequence to align */
+  int n_starts = 0;			/* number of nsites0 tried */
+  int nsites0;				/* starting nsites rounded down */
+  int alength = dataset->alength;	/* lenght of alphabet */
+  double *back = dataset->back;		/* background frequencies */
+  SAMPLE **samples = dataset->samples;	/* the sequences */
+  double counts[MAXSITE][MAXALPH];	/* array to hold observed counts */
+  double wN;				/* weighted number of sites */
+  double log_pop;			/* log product of p-values */
+  double min_ic = dataset->min_ic;	/* min. per-column IC */
+
+  /* initialize letter counts to 0 */
+  wN = 0;				/* weighted number of sites */
+  for (i=0; i<w; i++) for (j=0; j<alength; j++) { counts[i][j] = 0; }
+
+  /* calculate the product of p-values of information content
+     of the top nsite0 probability positions 
+  */
+  for (i_nsites0=0, next_seq=0; i_nsites0 < n_nsites0; i_nsites0++) {
+
+    /* don't score this start if not enough maxima found */
+    nsites0 = (int) s_points[i_nsites0].nsites0;	/* round down */
+    if (n_maxima < nsites0) {
+      continue;
+    }
+
+    n_starts++;					/* number of nsites0 tried */
+
+    /* Align the next highest probability sites 
+	1) count the number of occurrences of each letter in each column 
+	   of the motif and, 
+        2) compute the log likelihood of the sites under the background model
+    */
+    for (k=next_seq; k<nsites0; k++) {		/* site */
+      int jj;
+      BOOLEAN ic = maxima[k].ic;		/* on - strand */
+      int y = maxima[k].y;			/* position of site */
+      SAMPLE *s = samples[maxima[k].x];		/* sequence */
+      int off = ic ? s->length-w-y : y;		/* - strand offset from rgt. */
+      char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
+      double sw = s->sw;			/* sequence weight */
+      double esw = sw * s->not_o[off];		/* erased weight */
+
+      /* residue counts */
+      for (j=0; j<w; j++) {			/* position in sequence */
+        int c = res[j];
+        if (c < alength) {			/* normal letter */
+          counts[j][c] += esw;
+	} else {				/* 'X' : esw * back[letter] */
+          for (jj=0; jj<alength; jj++) counts[j][jj] += esw * back[jj];
+	}
+      } /* position */
+
+      wN += esw;				/* total sequence wgt */
+
+    } /* site */
+    next_seq = k;				/* next site to align */
+
+    /* 
+      For DNA palindromes, combine the counts in symmetrically opposing columns
+    */
+    if (dataset->pal) palindrome(counts, counts, w, alength);
+
+    /* 
+      convert COUNTS to FREQUENCIES and calculate log likelihood ratio
+    */
+    log_pop = 0;				/* product of p-values */
+    for (i=0; i<w; i++) {			/* position in site */
+      double llr = 0;				/* log-like-ratio of column */
+      double log_pv;				/* log of column p-value */
+      double ic;
+      /* compute log likelihood for position i */
+      for (j=0; j<alength; j++) {		/* letter */
+	double f = wN ? counts[i][j] / wN : 1; 	/* observed letter frequency */
+        double p = back[j];			/* backgrnd letter frequency */
+	llr += (f&&p) ? f*(LOGL(f)-LOGL(p)) : 0;/* column log likelihood */
+      } /* letter */
+      RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
+      llr *= wN;				/* convert entropy to ll */ 
+      RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
+
+      log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
+
+      if (ic < min_ic) log_pv = 0; 		/* ignore low ic columns */
+
+      // log_pop += col_scores[i] = log_pv;	
+      col_scores[i] = log_pv;
+      log_pop += llr;
+    } /* position in site */
+    RND(log_pop, RNDDIG, log_pop);
+
+    /* print the start sequence and other stuff */
+    if (TRACE) {
+      if (eseq) {
+        char seq[MAXSITE+1];
+        r2seq(seq, eseq, w);
+	fprintf(stdout, 
+	  "( %3d %3d ) ( %*.*s ) %.*s logpop %8.3f nsites0 %6d\n",
+	  iseq+1, ioff+1, MSN, MSN, name, w, seq, -log_pop, nsites0);
+      } else {
+	fprintf(stdout, 
+	  "l_off %3d w %d logpop %8.3f nsites0 %6d\n",
+	  iseq, w, -log_pop, nsites0);
+      }
+    }
+
+    /* save the best start */
+    if (-log_pop > s_points[i_nsites0].score) {
+      /* Save the starting point and offset so we can re-calculate
+	 eseq later. */
+      s_points[i_nsites0].iseq = iseq;
+      s_points[i_nsites0].ioff = ioff;
+      s_points[i_nsites0].e_cons0 = eseq;
+      s_points[i_nsites0].wgt_nsites = wN;
+      s_points[i_nsites0].score = -log_pop;
+    }
+  } /* nsites0 */
+
+  return n_starts;
+} /* score_llr_pop */

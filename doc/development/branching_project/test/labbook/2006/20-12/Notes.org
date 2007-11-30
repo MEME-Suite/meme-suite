@@ -1,0 +1,111 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** POSSIBLY run experiment comparing performance with (-nomatrim -branch_W) against performance with default settings.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Does our "branchW" help in a case where it obviously should??
+*** Temporarily changing the JASPAR large challenge problem to contain 22 columns.
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/branchW":
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/substring":
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large
+*** No, it doesn't. I suspect there is a bug, or something is wrong with our reasoning.
+** The following seems strange (output from when branchW is used):
+PREDICTED SITES AFTER EM FROM STARTING POINT WITH W = 25 AND NSITES = 20.000000:
+###########################
+  seq_7  548 ACTGGCCCTGG
+ seq_18  343 ACTGGCACAGG
+---------------------------
+*** However, this also occurs when just string search is used.
+** Added signifance value to s_point struct. Running experiment again with that output to get more insight.
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/ATTEMPT2/branchW":
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 6 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/ATTEMPT2/substring":
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 6 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+*** I have verified that - for a given partition of the sp_matrix - the S_POINT is NEVER LESS SIGNIFICANT under branchW, compared with substring search alone. This is expected because - for a given S_POINT - the score should never be lower under branchW cf ss, and there are NEVER FEWER s_points per partition for branchW cf ss.
+**** THEREFORE: The starting points are MORE SIGNIFICANT under bW cf SS, and yet the ... 
+** The final motif model should be MORE SIGNIFICANT under bW cf SS. Is this the case? Running 100 replications of each, to find out.
+meme TMP_seqs/challenge_reps_jaspar.323.i.1.p.tmp -print_pred -dna -text -mod oops -w 10
+*** Strange: substring search seems to occur TWICE (according to my trace-writes)!
+gdb meme.bin
+set args TMP_seqs/challenge_reps_jaspar.323.i.1.p.tmp -print_pred -dna -text -mod oops -w 10
+break starts.c:388
+run
+*** There's a bug in "make_width_prog" (and possibly in "make_geom_prog" as well). FIXED.
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/branchW":
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/substring":
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig":
+rm -f W_vals.txt; touch W_vals.txt
+foreach file (branchW/RESULTS/a_20_600_14/*.r.?)
+  set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+  set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+  echo $PC"\t"$obj_fn >> W_vals.txt
+end
+
+rm -f NoW_vals.txt; touch NoW_vals.txt
+foreach file (substring/RESULTS/a_20_600_14/*.r.?)
+  set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+  set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+  echo $PC"\t"$obj_fn >> NoW_vals.txt
+end
+*** RESULTS: In these 10 reps, the approach (BW or SS) that yielded the best PC did not necessarilly have the best obj fn score (ie lowest sig value).
+**** Replication stands out as unusual. Under W, a very very poor E-value is achieved (it's much higher than in other cases), and the PC is very low. Neither is true under SS. Whatever is causing this might be a huge influence on the difference in final mean PC.
+**** Studying replication 7 in more detail:
+***** Under SS, there is only ONE candidate model with a very low significance - IT WAS GENERATED BY EM FROM W = 25, N = 20. Under BW, there is NO candidate model with low sig value: Even the S_POINT with W = 25, N = 20 leads to a high sig value. The sig value of that S_POINT is MUCH LOWER under BW cf SS; it is only after EM that sig is HIGHER under BW cf SS.
+***** For W=25,N=20, the S_POINT should be "better" under BW cf SS. However, the BW S_POINT is clearly inferior, as the final sig of the 25,20 SS model is much lower than the final sig of the 25,20 BW model.
+***** Does the same thing occur in the "opposite direction"? ie: Are there some replications where the final model is much "better" under BW compared with SS (presumably leading to a better PC)?
+****** Running more replications could help answer this question.
+** Running more replications to see if improving the obj fn score of the s_point is somehow detrimental in a systematic way:
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/more_reps/branchW":
+foreach start_r (11 21 31 41 51)
+  while (`myq | wc -l` > 0)
+    sleep 5
+  end
+  challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -first_r $start_r -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+end
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/more_reps/substring":
+foreach start_r (11 21 31 41 51)
+  while (`myq | wc -l` > 0)
+    sleep 5
+  end
+  challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -first_r $start_r -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+end
+*** Down 1 dir:
+rm -f W_vals.txt; touch W_vals.txt
+foreach file (branchW/RESULTS/a_20_600_14/*.r.??)
+  set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+  set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+  echo $PC"\t"$obj_fn >> W_vals.txt
+end
+
+rm -f NoW_vals.txt; touch NoW_vals.txt
+foreach file (substring/RESULTS/a_20_600_14/*.r.??)
+  set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+  set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+  echo $PC"\t"$obj_fn >> NoW_vals.txt
+end
+*** RESULT:
+- In W-vals, 3 more reps have a positive (ie very bad) significance score. A corresponding PC of ~0 is achieved in each case, and in no other cases. In all 3 of these cases, a crap score (both in PC and obj fn) is also observed in the NoW-vals.
+- In NoW-vals, ONE ADDITIONAL positive significance score is observed. In this particular case, a GOOD (ie negative) score, and a good PC was observed in W-vals, indicating that IN THIS PARTICULAR CASE, starting from a "more significant" S_POINT did actually help.
+*** THEREFORE, I don't think that the improvement of partition significance (via W-branching) necessarily reduces PC, and I DON'T THINK that these rare events (of not finding a significant motif at all) are responsible for the observed difference in PC.
+*** PROBLEM: In the 59 replications studied, the mean PC is ABOUT THE SAME under Branch cf NoBranch...
+**** There are TWO important differences cf the experiment where a difference was observed:
+1. BranchX was also used (in both populations) in the previous experiment
+2. The motif was the original JASPAR large - NOT the more recent version
+**** => It might have been a mistake to investigate the PROBLEM under different conditions, since changing the conditions (branchX in particular, I suspect) may have ELIMINATED the problem.

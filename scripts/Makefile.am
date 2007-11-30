@@ -131,6 +131,7 @@ REST = \
     plot-usage \
     plotgen \
     rocket \
+    runtests \
     sd \
     texit \
     usage-reports \

@@ -1,0 +1,363 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/02/07 18:10:52"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Finish analysis using dmalloc.<br/>
+</li>
+<li>Revise time-usage studies.<br/>
+</li>
+<li>Extend time-usage studies if necessary.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>I need to adjust heap size in response to dataset size, but I need to discuss this with Tim.<br/>
+</li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Stuffed up the dmalloc run yesterday. First, I need to transfer the changes (for reporting the number of entries in the hash table) that were made on chromo. To do this, I firstly need to fix up the changes on chromo; it's a bit of a mess!<br/>
+<ul>
+<li>Fixing up code on chromo:<br/>
+<ul>
+<li>I had started to introduce a new seed hash table, to record all seeds that have been branched from. I aborted this task soon after starting. I should now tidy up the code so that it still works.<br/>
+<ul>
+<li>Make sure the name change from "seed ht" to "evaluated seed ht" is ok. DONE.<br/>
+</li>
+<li>Remove the extra hash table (if I had got around to introducing it). DONE.<br/>
+</li>
+<li>Compile: DONE.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Transfering changes to tlb-ohayo and compiling with dmalloc linked: DONE.<br/>
+</li>
+<li>Re-running the MEME execution of interest, in "/home/t.whitington/temporary/February/06":<br/>
+csh
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme hm03g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 &gt; &amp; ! meme_dmalloc_run.tmp
+<ul>
+<li>Started at 2:24pm. Should take a few hours.<br/>
+</li>
+<li>It failed du to dmalloc producing a file that is too large. Running again using a smaller, easier dataset:<br/>
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme hm22g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 &gt; &amp; ! meme_dmalloc_run.tmp
+</li>
+<li>It's still going to run out of space. -&gt; Printing less info in the dmalloc logfile:<br/>
+dmalloc debug1
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme hm22g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 &gt; &amp; ! meme_dmalloc_run.tmp
+</li>
+<li>(CONTINUED FROM YESTERDAY): The dmalloc logfile reports the following facts of interest:<br/>
+<ul>
+<li>The maximum memory in use at one time was 149080177 bytes (~= 150MB), which is accounted for by 3844834 (3.8 million) pointers.<br/>
+</li>
+<li>992856 bytes of dynamically-allocated memory had not been freed when execution finished. This means that memory leaks have resulted in around 1MB of memory being used up. It seems that several of these leaks are my fault. I don't know why I didn't detect these with previous executions of dmalloc with meme. -&gt; FIX THESE UP. HOWEVER, 1MB is a very small faction of the maximum memory in use at any given time.<br/>
+</li>
+<li>Can we account for almost all of the 150MB with the evaluated_seed_ht and it's entries??<br/>
+<ul>
+<li>The ht itself should have consumed 10million*ptrsize bytes. The logfile reports a one-off allocation of 40million bytes, which must be for the hashtable. Therefore the ht itself uses 40MB.<br/>
+</li>
+<li>The final number of entries in the ht was 1901852. Each hash_table_entry contains 3 pointers, and represents a single pointer itself. =&gt; There should have been 1901852*4=7607408 (~=7.6 million) pointers in use at the end of program execution. This seems at odds with the logfile report that only 3.8 million pointers were in use when memory usage was at a maximum.<br/>
+<ul>
+<li>If I have somehow made a mistake and each entry only consists of 2 pointers, AND if maximum memory usage occured when the hash table had the maximum number of entries, then can 2 million ht entries account for 110MB of memory usage?? To do so, each entry would have to account for 55 bytes on average. This is entirely reasonable, as hash_table_entry space usage is equal to (4+4+8+8+w) bytes. w should be around 25 on average, so predicted average hash_table_entry space usage is about 50 bytes.<br/>
+</li>
+<li>=&gt; The hash table can account for total memory usage pretty well by itself, IN THIS MEME EXEUCTION. THEREFORE the only way to reduce memory usage is to rememember less seeds, assuming there are no other executions in which memory errors are present.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>CONCLUSION: It may be necessary to use a "branched_seeds_ht" INSTEAD of an "evaluated_seeds_ht" - *OR* - perhaps I should simply stop adding seeds to the evaluated seeds ht once it has reached a certain amount of memory consumption? The second option is very easy to implement. I will propose this option to Tim as our solution to this problem.<br/>
+</li>
+</ul></li>
+<li>Revising time-usage studies:<br/>
+<ul>
+<li>The key conclusion was that we need to adjust the heap size in response to the dataset size. Otherwise the cost of branching is too great. The time cost of branching seemed to be very reasonable when the dataset was large.<br/>
+</li>
+<li>We studied the time cost of branching under oops, zoops and anr. Tim only asked for further studies under the DEFAULT settings of each of the sequence models. If we only perform branching (by default) under oops (as Tim suggested), then I only need to conduct further studies on oops.<br/>
+</li>
+<li>Any further studies should clearly investigate the reduction of heap size in response to a reduction in the size of the dataset:<br/>
+<ul>
+<li>How should heap size be decided based on dataset size?<br/>
+<ul>
+<li>We want to retain of much of the benefit of branchX as possible. To me, this suggests that there will be a minimum value at which we should stop reducing the heap size.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>To "get a good handle" on the time cost of branching on oops, I should produce a plot of time usage.<br/>
+<ul>
+<li>Plot (time ratio) against sequence length for X-branching and oops.<br/>
+</li>
+<li>Based on this plot, decide how we should vary heap size in response to input dataset size.<br/>
+</li>
+<li>After implementing those changes, reproduce the above plot and check that the time cost is approximately the same over all dataset sizes.<br/>
+</li>
+<li>Check that the performance gain is about the same under both approaches.<br/>
+</li>
+</ul></li>
+<li>Producing the first plot, to better visualise the cost of x-branching under the oops sequence model:<br/>
+<ul>
+<li>Approach: For each sequence length, from 100 up to 3000, run 10 meme executions on the JASPAR medium challenge problem with 20 sequences. Run using branchX and using substring search only.<br/>
+</li>
+<li>Make sure that meme is compiled with optimisations. DONE.<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/February/07/meme_time_usage":<br/>
+foreach global_search (substring x_branch)
+mkdir $global_search
+cd $global_search
+foreach seq_len (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+mkdir seq_len_$seq_len
+cd seq_len_$seq_len
+
+<p>
+@ time_elapsed = 0
+set num_jobs_running = `qstat -u twhitington | wc -l`
+while (($num_jobs_running &gt; 100) || (`echo $num_jobs_running | grep -Exc "<a href="#:digit:">:digit:</a>+"` != 1))
+sleep 5s
+@ time_elapsed = $time_elapsed + 5
+echo "CURRENT BATCH SLEPT FOR: "$time_elapsed" SECONDS."
+set num_jobs_running = `qstat -u twhitington | wc -l`
+end
+</p>
+<p>
+set branch_params = ""
+if ($global_search == "substring") then
+set branch_params = "-S -point_branch 2 "
+else if ($global_search == "x_branch") then
+set branch_params = "-S -point_branch 1 "
+endif
+</p>
+<p>
+pwd
+challenge_reps_jaspar -n 20 -l $seq_len -w 10 -r 10 -f -pgm meme -S -mod oops -F -text -F -dna $branch_params -type medium
+</p>
+<p>
+cd ..
+end
+cd ..
+end
+</p></li>
+<li>Checking that all meme output files have been produced:<br/>
+foreach global_search (substring x_branch wx_branch)
+cd $global_search
+foreach seq_len (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+cd seq_len_$seq_len
+pwd
+grep "Stopped because nmotifs" RESULTS/*/meme* | wc
+cd ..
+end
+cd ..
+end
+</li>
+<li>Obtaining time factor increases under each (global search)/(seq length) combination:<br/>
+foreach global_search (x_branch)
+cd $global_search
+foreach seq_len (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+cd seq_len_$seq_len
+
+<p>
+@ i = 1
+rm -rf Time_Increase_Factors.txt; touch Time_Increase_Factors.txt
+while ($i &lt;= 10)
+set branch_time = `gawk '/Time/ {print $2}' RESULTS/*/meme*.$i`
+set ss_time = `gawk '/Time/ {print $2}' ../../substring/seq_len_$seq_len/RESULTS/*/meme*.$i`
+</p>
+<p>
+set time_increase_factor = `calc $branch_time/$ss_time`
+echo $time_increase_factor &gt;&gt; Time_Increase_Factors.txt
+@ i = $i + 1
+end
+</p>
+<p>
+cd ..
+end
+cd ..
+end
+</p></li>
+<li>Obtaining a list of resulting values, which I can then convert into a table:<br/>
+foreach file ( */*/Time*txt )
+echo $file
+sd2 -se -s 4 &lt; $file
+end
+
+
+<p>
+_branch/seq_len_100/Time_Increase_Factors.txt
+4.1114  0.0225   
+x_branch/seq_len_1100/Time_Increase_Factors.txt
+1.2819  0.0043   
+x_branch/seq_len_1300/Time_Increase_Factors.txt
+1.2403  0.0029   
+x_branch/seq_len_1500/Time_Increase_Factors.txt
+1.2099  0.0032   
+x_branch/seq_len_1700/Time_Increase_Factors.txt
+1.1872  0.0038   
+x_branch/seq_len_1900/Time_Increase_Factors.txt
+1.1662  0.0019   
+x_branch/seq_len_2100/Time_Increase_Factors.txt
+1.1520  0.0023   
+x_branch/seq_len_2300/Time_Increase_Factors.txt
+1.1378  0.0017   
+x_branch/seq_len_2500/Time_Increase_Factors.txt
+1.1226  0.0021   
+x_branch/seq_len_2700/Time_Increase_Factors.txt
+1.1211  0.0023   
+x_branch/seq_len_2900/Time_Increase_Factors.txt
+1.1143  0.0022   
+x_branch/seq_len_300/Time_Increase_Factors.txt
+1.9864  0.0156   
+x_branch/seq_len_500/Time_Increase_Factors.txt
+1.6112  0.0099   
+x_branch/seq_len_700/Time_Increase_Factors.txt
+1.4483  0.0061   
+x_branch/seq_len_900/Time_Increase_Factors.txt
+1.3473  0.0066   
+</p>
+
+
+</li>
+<li>Obtaining raw time usages:<br/>
+foreach global_search (x_branch)
+cd $global_search
+foreach seq_len (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+cd seq_len_$seq_len
+
+<p>
+@ i = 1
+rm -rf Raw_Times.txt; touch Raw_Times.txt
+while ($i &lt;= 10)
+set branch_time = `gawk '/Time/ {print $2}' RESULTS/*/meme*.$i`
+set ss_time = `gawk '/Time/ {print $2}' ../../substring/seq_len_$seq_len/RESULTS/*/meme*.$i`
+</p>
+<p>
+echo "branch: "$branch_time" substring: "$ss_time &gt;&gt; Raw_Times.txt
+@ i = $i + 1
+end
+</p>
+<p>
+cd ..
+end
+cd ..
+end
+</p></li>
+<li>Producing a plot of time usage, plotting mean and stderr for time usage of MEME (under oops) with and without branchX, over increasing sequence length:<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/February/07/meme_time_usage/x_branch":<br/>
+rm -f "../Time_vs_len_substring.txt"; touch "../Time_vs_len_substring.txt"
+foreach seqlen (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+set curr_time = `gawk '{print $4}' seq_len_$seqlen/Raw_Times.txt | sd2 -se -s 4`
+echo $seqlen" "$curr_time &gt;&gt; ../Time_vs_len_substring.txt
+end
+
+<p>
+rm -f "../Time_vs_len_xbranch.txt"; touch "../Time_vs_len_xbranch.txt"
+foreach seqlen (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+set curr_time = `gawk '{print $2}' seq_len_$seqlen/Raw_Times.txt | sd2 -se -s 4`
+echo $seqlen" "$curr_time &gt;&gt; ../Time_vs_len_xbranch.txt
+end
+</p>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/February/07/meme_time_usage":<br/>
+cat &lt;&lt; "END" &gt; ! plot_commands.txt
+plot "Time_vs_len_substring.txt" with errorlines title "substring"
+replot "Time_vs_len_xbranch.txt" with errorlines title "xbranch"
+"END"
+plotgen -file plot_commands.txt -xlabel "Sequence length" -ylabel "Time usage (seconds)" -png "BranchX_Time_Cost_Raw" -f
+</li>
+</ul></li>
+<li>Producing a plot of the "time cost" of branching, defined as (branching time)/(substring time):<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/February/07/meme_time_usage":<br/>
+cd x_branch
+rm -f "../RelativeTime_vs_len.txt"; touch "../RelativeTime_vs_len.txt"
+foreach seqlen (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+set curr_time = `gawk '{print $2/$4}' seq_len_$seqlen/Raw_Times.txt | sd2 -se -s 4`
+echo $seqlen" "$curr_time &gt;&gt; ../RelativeTime_vs_len.txt
+end
+cd ..
+
+<p>
+cat &lt;&lt; "END" &gt; ! plot_commands2.txt
+plot "RelativeTime_vs_len.txt" with errorlines title "(branch time)/(substring time)"
+"END"
+plotgen -file plot_commands2.txt -xlabel "Sequence length" -ylabel "Ratio of time usage" -png "BranchX_Time_Cost_Relative" -f
+</p></li>
+</ul></li>
+</ul></li>
+<li>Adding this plot to the labbook.<br/>
+</li>
+</ul></li>
+<li>Logging on to the thing that Tim asked me to: ...<br/>
+
+
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/02/07 18:10:52</p>
+</body>
+</html>

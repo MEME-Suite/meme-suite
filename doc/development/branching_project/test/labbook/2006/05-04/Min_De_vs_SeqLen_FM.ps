@@ -1,0 +1,925 @@
+%!PS-Adobe-2.0 EPSF-2.0
+%%Title: Min_De_vs_SeqLen_FM.ps
+%%Creator: gnuplot 4.0 patchlevel 0
+%%CreationDate: Wed Apr  5 14:32:18 2006
+%%DocumentFonts: (atend)
+%%BoundingBox: 50 50 410 302
+%%Orientation: Portrait
+%%EndComments
+/gnudict 256 dict def
+gnudict begin
+/Color false def
+/Solid false def
+/gnulinewidth 5.000 def
+/userlinewidth gnulinewidth def
+/vshift -36 def
+/dl {10.0 mul} def
+/hpt_ 31.5 def
+/vpt_ 31.5 def
+/hpt hpt_ def
+/vpt vpt_ def
+/Rounded false def
+/M {moveto} bind def
+/L {lineto} bind def
+/R {rmoveto} bind def
+/V {rlineto} bind def
+/N {newpath moveto} bind def
+/C {setrgbcolor} bind def
+/f {rlineto fill} bind def
+/vpt2 vpt 2 mul def
+/hpt2 hpt 2 mul def
+/Lshow { currentpoint stroke M
+  0 vshift R show } def
+/Rshow { currentpoint stroke M
+  dup stringwidth pop neg vshift R show } def
+/Cshow { currentpoint stroke M
+  dup stringwidth pop -2 div vshift R show } def
+/UP { dup vpt_ mul /vpt exch def hpt_ mul /hpt exch def
+  /hpt2 hpt 2 mul def /vpt2 vpt 2 mul def } def
+/DL { Color {setrgbcolor Solid {pop []} if 0 setdash }
+ {pop pop pop 0 setgray Solid {pop []} if 0 setdash} ifelse } def
+/BL { stroke userlinewidth 2 mul setlinewidth
+      Rounded { 1 setlinejoin 1 setlinecap } if } def
+/AL { stroke userlinewidth 2 div setlinewidth
+      Rounded { 1 setlinejoin 1 setlinecap } if } def
+/UL { dup gnulinewidth mul /userlinewidth exch def
+      dup 1 lt {pop 1} if 10 mul /udl exch def } def
+/PL { stroke userlinewidth setlinewidth
+      Rounded { 1 setlinejoin 1 setlinecap } if } def
+/LTw { PL [] 1 setgray } def
+/LTb { BL [] 0 0 0 DL } def
+/LTa { AL [1 udl mul 2 udl mul] 0 setdash 0 0 0 setrgbcolor } def
+/LT0 { PL [] 1 0 0 DL } def
+/LT1 { PL [4 dl 2 dl] 0 1 0 DL } def
+/LT2 { PL [2 dl 3 dl] 0 0 1 DL } def
+/LT3 { PL [1 dl 1.5 dl] 1 0 1 DL } def
+/LT4 { PL [5 dl 2 dl 1 dl 2 dl] 0 1 1 DL } def
+/LT5 { PL [4 dl 3 dl 1 dl 3 dl] 1 1 0 DL } def
+/LT6 { PL [2 dl 2 dl 2 dl 4 dl] 0 0 0 DL } def
+/LT7 { PL [2 dl 2 dl 2 dl 2 dl 2 dl 4 dl] 1 0.3 0 DL } def
+/LT8 { PL [2 dl 2 dl 2 dl 2 dl 2 dl 2 dl 2 dl 4 dl] 0.5 0.5 0.5 DL } def
+/Pnt { stroke [] 0 setdash
+   gsave 1 setlinecap M 0 0 V stroke grestore } def
+/Dia { stroke [] 0 setdash 2 copy vpt add M
+  hpt neg vpt neg V hpt vpt neg V
+  hpt vpt V hpt neg vpt V closepath stroke
+  Pnt } def
+/Pls { stroke [] 0 setdash vpt sub M 0 vpt2 V
+  currentpoint stroke M
+  hpt neg vpt neg R hpt2 0 V stroke
+  } def
+/Box { stroke [] 0 setdash 2 copy exch hpt sub exch vpt add M
+  0 vpt2 neg V hpt2 0 V 0 vpt2 V
+  hpt2 neg 0 V closepath stroke
+  Pnt } def
+/Crs { stroke [] 0 setdash exch hpt sub exch vpt add M
+  hpt2 vpt2 neg V currentpoint stroke M
+  hpt2 neg 0 R hpt2 vpt2 V stroke } def
+/TriU { stroke [] 0 setdash 2 copy vpt 1.12 mul add M
+  hpt neg vpt -1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt 1.62 mul V closepath stroke
+  Pnt  } def
+/Star { 2 copy Pls Crs } def
+/BoxF { stroke [] 0 setdash exch hpt sub exch vpt add M
+  0 vpt2 neg V  hpt2 0 V  0 vpt2 V
+  hpt2 neg 0 V  closepath fill } def
+/TriUF { stroke [] 0 setdash vpt 1.12 mul add M
+  hpt neg vpt -1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt 1.62 mul V closepath fill } def
+/TriD { stroke [] 0 setdash 2 copy vpt 1.12 mul sub M
+  hpt neg vpt 1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt -1.62 mul V closepath stroke
+  Pnt  } def
+/TriDF { stroke [] 0 setdash vpt 1.12 mul sub M
+  hpt neg vpt 1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt -1.62 mul V closepath fill} def
+/DiaF { stroke [] 0 setdash vpt add M
+  hpt neg vpt neg V hpt vpt neg V
+  hpt vpt V hpt neg vpt V closepath fill } def
+/Pent { stroke [] 0 setdash 2 copy gsave
+  translate 0 hpt M 4 {72 rotate 0 hpt L} repeat
+  closepath stroke grestore Pnt } def
+/PentF { stroke [] 0 setdash gsave
+  translate 0 hpt M 4 {72 rotate 0 hpt L} repeat
+  closepath fill grestore } def
+/Circle { stroke [] 0 setdash 2 copy
+  hpt 0 360 arc stroke Pnt } def
+/CircleF { stroke [] 0 setdash hpt 0 360 arc fill } def
+/C0 { BL [] 0 setdash 2 copy moveto vpt 90 450  arc } bind def
+/C1 { BL [] 0 setdash 2 copy        moveto
+       2 copy  vpt 0 90 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C2 { BL [] 0 setdash 2 copy moveto
+       2 copy  vpt 90 180 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C3 { BL [] 0 setdash 2 copy moveto
+       2 copy  vpt 0 180 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C4 { BL [] 0 setdash 2 copy moveto
+       2 copy  vpt 180 270 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C5 { BL [] 0 setdash 2 copy moveto
+       2 copy  vpt 0 90 arc
+       2 copy moveto
+       2 copy  vpt 180 270 arc closepath fill
+               vpt 0 360 arc } bind def
+/C6 { BL [] 0 setdash 2 copy moveto
+      2 copy  vpt 90 270 arc closepath fill
+              vpt 0 360 arc closepath } bind def
+/C7 { BL [] 0 setdash 2 copy moveto
+      2 copy  vpt 0 270 arc closepath fill
+              vpt 0 360 arc closepath } bind def
+/C8 { BL [] 0 setdash 2 copy moveto
+      2 copy vpt 270 360 arc closepath fill
+              vpt 0 360 arc closepath } bind def
+/C9 { BL [] 0 setdash 2 copy moveto
+      2 copy  vpt 270 450 arc closepath fill
+              vpt 0 360 arc closepath } bind def
+/C10 { BL [] 0 setdash 2 copy 2 copy moveto vpt 270 360 arc closepath fill
+       2 copy moveto
+       2 copy vpt 90 180 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C11 { BL [] 0 setdash 2 copy moveto
+       2 copy  vpt 0 180 arc closepath fill
+       2 copy moveto
+       2 copy  vpt 270 360 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C12 { BL [] 0 setdash 2 copy moveto
+       2 copy  vpt 180 360 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C13 { BL [] 0 setdash  2 copy moveto
+       2 copy  vpt 0 90 arc closepath fill
+       2 copy moveto
+       2 copy  vpt 180 360 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/C14 { BL [] 0 setdash 2 copy moveto
+       2 copy  vpt 90 360 arc closepath fill
+               vpt 0 360 arc } bind def
+/C15 { BL [] 0 setdash 2 copy vpt 0 360 arc closepath fill
+               vpt 0 360 arc closepath } bind def
+/Rec   { newpath 4 2 roll moveto 1 index 0 rlineto 0 exch rlineto
+       neg 0 rlineto closepath } bind def
+/Square { dup Rec } bind def
+/Bsquare { vpt sub exch vpt sub exch vpt2 Square } bind def
+/S0 { BL [] 0 setdash 2 copy moveto 0 vpt rlineto BL Bsquare } bind def
+/S1 { BL [] 0 setdash 2 copy vpt Square fill Bsquare } bind def
+/S2 { BL [] 0 setdash 2 copy exch vpt sub exch vpt Square fill Bsquare } bind def
+/S3 { BL [] 0 setdash 2 copy exch vpt sub exch vpt2 vpt Rec fill Bsquare } bind def
+/S4 { BL [] 0 setdash 2 copy exch vpt sub exch vpt sub vpt Square fill Bsquare } bind def
+/S5 { BL [] 0 setdash 2 copy 2 copy vpt Square fill
+       exch vpt sub exch vpt sub vpt Square fill Bsquare } bind def
+/S6 { BL [] 0 setdash 2 copy exch vpt sub exch vpt sub vpt vpt2 Rec fill Bsquare } bind def
+/S7 { BL [] 0 setdash 2 copy exch vpt sub exch vpt sub vpt vpt2 Rec fill
+       2 copy vpt Square fill
+       Bsquare } bind def
+/S8 { BL [] 0 setdash 2 copy vpt sub vpt Square fill Bsquare } bind def
+/S9 { BL [] 0 setdash 2 copy vpt sub vpt vpt2 Rec fill Bsquare } bind def
+/S10 { BL [] 0 setdash 2 copy vpt sub vpt Square fill 2 copy exch vpt sub exch vpt Square fill
+       Bsquare } bind def
+/S11 { BL [] 0 setdash 2 copy vpt sub vpt Square fill 2 copy exch vpt sub exch vpt2 vpt Rec fill
+       Bsquare } bind def
+/S12 { BL [] 0 setdash 2 copy exch vpt sub exch vpt sub vpt2 vpt Rec fill Bsquare } bind def
+/S13 { BL [] 0 setdash 2 copy exch vpt sub exch vpt sub vpt2 vpt Rec fill
+       2 copy vpt Square fill Bsquare } bind def
+/S14 { BL [] 0 setdash 2 copy exch vpt sub exch vpt sub vpt2 vpt Rec fill
+       2 copy exch vpt sub exch vpt Square fill Bsquare } bind def
+/S15 { BL [] 0 setdash 2 copy Bsquare fill Bsquare } bind def
+/D0 { gsave translate 45 rotate 0 0 S0 stroke grestore } bind def
+/D1 { gsave translate 45 rotate 0 0 S1 stroke grestore } bind def
+/D2 { gsave translate 45 rotate 0 0 S2 stroke grestore } bind def
+/D3 { gsave translate 45 rotate 0 0 S3 stroke grestore } bind def
+/D4 { gsave translate 45 rotate 0 0 S4 stroke grestore } bind def
+/D5 { gsave translate 45 rotate 0 0 S5 stroke grestore } bind def
+/D6 { gsave translate 45 rotate 0 0 S6 stroke grestore } bind def
+/D7 { gsave translate 45 rotate 0 0 S7 stroke grestore } bind def
+/D8 { gsave translate 45 rotate 0 0 S8 stroke grestore } bind def
+/D9 { gsave translate 45 rotate 0 0 S9 stroke grestore } bind def
+/D10 { gsave translate 45 rotate 0 0 S10 stroke grestore } bind def
+/D11 { gsave translate 45 rotate 0 0 S11 stroke grestore } bind def
+/D12 { gsave translate 45 rotate 0 0 S12 stroke grestore } bind def
+/D13 { gsave translate 45 rotate 0 0 S13 stroke grestore } bind def
+/D14 { gsave translate 45 rotate 0 0 S14 stroke grestore } bind def
+/D15 { gsave translate 45 rotate 0 0 S15 stroke grestore } bind def
+/DiaE { stroke [] 0 setdash vpt add M
+  hpt neg vpt neg V hpt vpt neg V
+  hpt vpt V hpt neg vpt V closepath stroke } def
+/BoxE { stroke [] 0 setdash exch hpt sub exch vpt add M
+  0 vpt2 neg V hpt2 0 V 0 vpt2 V
+  hpt2 neg 0 V closepath stroke } def
+/TriUE { stroke [] 0 setdash vpt 1.12 mul add M
+  hpt neg vpt -1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt 1.62 mul V closepath stroke } def
+/TriDE { stroke [] 0 setdash vpt 1.12 mul sub M
+  hpt neg vpt 1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt -1.62 mul V closepath stroke } def
+/PentE { stroke [] 0 setdash gsave
+  translate 0 hpt M 4 {72 rotate 0 hpt L} repeat
+  closepath stroke grestore } def
+/CircE { stroke [] 0 setdash 
+  hpt 0 360 arc stroke } def
+/Opaque { gsave closepath 1 setgray fill grestore 0 setgray closepath } def
+/DiaW { stroke [] 0 setdash vpt add M
+  hpt neg vpt neg V hpt vpt neg V
+  hpt vpt V hpt neg vpt V Opaque stroke } def
+/BoxW { stroke [] 0 setdash exch hpt sub exch vpt add M
+  0 vpt2 neg V hpt2 0 V 0 vpt2 V
+  hpt2 neg 0 V Opaque stroke } def
+/TriUW { stroke [] 0 setdash vpt 1.12 mul add M
+  hpt neg vpt -1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt 1.62 mul V Opaque stroke } def
+/TriDW { stroke [] 0 setdash vpt 1.12 mul sub M
+  hpt neg vpt 1.62 mul V
+  hpt 2 mul 0 V
+  hpt neg vpt -1.62 mul V Opaque stroke } def
+/PentW { stroke [] 0 setdash gsave
+  translate 0 hpt M 4 {72 rotate 0 hpt L} repeat
+  Opaque stroke grestore } def
+/CircW { stroke [] 0 setdash 
+  hpt 0 360 arc Opaque stroke } def
+/BoxFill { gsave Rec 1 setgray fill grestore } def
+/BoxColFill {
+  gsave Rec
+  /Fillden exch def
+  currentrgbcolor
+  /ColB exch def /ColG exch def /ColR exch def
+  /ColR ColR Fillden mul Fillden sub 1 add def
+  /ColG ColG Fillden mul Fillden sub 1 add def
+  /ColB ColB Fillden mul Fillden sub 1 add def
+  ColR ColG ColB setrgbcolor
+  fill grestore } def
+%
+% PostScript Level 1 Pattern Fill routine
+% Usage: x y w h s a XX PatternFill
+%	x,y = lower left corner of box to be filled
+%	w,h = width and height of box
+%	  a = angle in degrees between lines and x-axis
+%	 XX = 0/1 for no/yes cross-hatch
+%
+/PatternFill { gsave /PFa [ 9 2 roll ] def
+    PFa 0 get PFa 2 get 2 div add PFa 1 get PFa 3 get 2 div add translate
+    PFa 2 get -2 div PFa 3 get -2 div PFa 2 get PFa 3 get Rec
+    gsave 1 setgray fill grestore clip
+    currentlinewidth 0.5 mul setlinewidth
+    /PFs PFa 2 get dup mul PFa 3 get dup mul add sqrt def
+    0 0 M PFa 5 get rotate PFs -2 div dup translate
+	0 1 PFs PFa 4 get div 1 add floor cvi
+	{ PFa 4 get mul 0 M 0 PFs V } for
+    0 PFa 6 get ne {
+	0 1 PFs PFa 4 get div 1 add floor cvi
+	{ PFa 4 get mul 0 2 1 roll M PFs 0 V } for
+    } if
+    stroke grestore } def
+%
+/Symbol-Oblique /Symbol findfont [1 0 .167 1 0 0] makefont
+dup length dict begin {1 index /FID eq {pop pop} {def} ifelse} forall
+currentdict end definefont pop
+end
+%%EndProlog
+gnudict begin
+gsave
+50 50 translate
+0.050 0.050 scale
+0 setgray
+newpath
+(Helvetica) findfont 110 scalefont setfont
+1.000 UL
+LTb
+495 330 M
+63 0 V
+6455 0 R
+-63 0 V
+429 330 M
+gsave 0 setgray
+( 0) Rshow
+grestore
+1.000 UL
+LTb
+495 768 M
+63 0 V
+6455 0 R
+-63 0 V
+429 768 M
+gsave 0 setgray
+( 1) Rshow
+grestore
+1.000 UL
+LTb
+495 1206 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 2) Rshow
+grestore
+1.000 UL
+LTb
+495 1644 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 3) Rshow
+grestore
+1.000 UL
+LTb
+495 2082 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 4) Rshow
+grestore
+1.000 UL
+LTb
+495 2520 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 5) Rshow
+grestore
+1.000 UL
+LTb
+495 2958 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 6) Rshow
+grestore
+1.000 UL
+LTb
+495 3396 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 7) Rshow
+grestore
+1.000 UL
+LTb
+495 3834 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 8) Rshow
+grestore
+1.000 UL
+LTb
+495 4272 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 9) Rshow
+grestore
+1.000 UL
+LTb
+495 4710 M
+63 0 V
+6455 0 R
+-63 0 V
+-6521 0 R
+gsave 0 setgray
+( 10) Rshow
+grestore
+1.000 UL
+LTb
+495 330 M
+0 63 V
+0 4317 R
+0 -63 V
+495 220 M
+gsave 0 setgray
+( 200) Cshow
+grestore
+1.000 UL
+LTb
+1219 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 400) Cshow
+grestore
+1.000 UL
+LTb
+1943 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 600) Cshow
+grestore
+1.000 UL
+LTb
+2668 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 800) Cshow
+grestore
+1.000 UL
+LTb
+3392 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 1000) Cshow
+grestore
+1.000 UL
+LTb
+4116 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 1200) Cshow
+grestore
+1.000 UL
+LTb
+4840 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 1400) Cshow
+grestore
+1.000 UL
+LTb
+5565 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 1600) Cshow
+grestore
+1.000 UL
+LTb
+6289 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 1800) Cshow
+grestore
+1.000 UL
+LTb
+7013 330 M
+0 63 V
+0 4317 R
+0 -63 V
+0 -4427 R
+gsave 0 setgray
+( 2000) Cshow
+grestore
+1.000 UL
+LTb
+1.000 UL
+LTb
+495 330 M
+6518 0 V
+0 4380 V
+-6518 0 V
+495 330 L
+LTb
+110 2520 M
+gsave 0 setgray
+currentpoint gsave translate 90 rotate 0 0 M
+(Minimum De) Cshow
+grestore
+grestore
+LTb
+3754 55 M
+gsave 0 setgray
+(Sequence Length) Cshow
+grestore
+LTb
+3754 4875 M
+gsave 0 setgray
+(Seed distance to planted signal under FM challenge problem) Cshow
+grestore
+1.000 UP
+1.000 UP
+1.000 UL
+LT0
+LTb
+6488 4592 M
+gsave 0 setgray
+("Min_De_class") Rshow
+grestore
+LT0
+6554 4592 M
+327 0 V
+-327 31 R
+0 -62 V
+327 62 R
+0 -62 V
+495 330 M
+724 9 V
+724 131 V
+725 367 V
+724 629 V
+724 750 V
+724 1050 V
+725 299 V
+724 252 V
+724 125 V
+495 330 M
+-31 0 R
+62 0 V
+-62 0 R
+62 0 V
+693 3 R
+0 12 V
+-31 -12 R
+62 0 V
+-62 12 R
+62 0 V
+693 64 R
+0 122 V
+1912 409 M
+62 0 V
+-62 122 R
+62 0 V
+694 184 R
+0 245 V
+2637 715 M
+62 0 V
+-62 245 R
+62 0 V
+693 335 R
+0 343 V
+-31 -343 R
+62 0 V
+-62 343 R
+62 0 V
+693 393 R
+0 371 V
+-31 -371 R
+62 0 V
+-62 371 R
+62 0 V
+693 696 R
+0 336 V
+-31 -336 R
+62 0 V
+-62 336 R
+62 0 V
+694 -21 R
+0 304 V
+-31 -304 R
+62 0 V
+-62 304 R
+62 0 V
+693 -32 R
+0 263 V
+-31 -263 R
+62 0 V
+-62 263 R
+62 0 V
+693 -131 R
+0 251 V
+-31 -251 R
+62 0 V
+-62 251 R
+62 0 V
+495 330 Pls
+1219 339 Pls
+1943 470 Pls
+2668 837 Pls
+3392 1466 Pls
+4116 2216 Pls
+4840 3266 Pls
+5565 3565 Pls
+6289 3817 Pls
+7013 3942 Pls
+6717 4592 Pls
+1.000 UP
+1.000 UL
+LT1
+LTb
+6488 4482 M
+gsave 0 setgray
+("Min_De_likelihood") Rshow
+grestore
+LT1
+6554 4482 M
+327 0 V
+-327 31 R
+0 -62 V
+327 62 R
+0 -62 V
+495 365 M
+724 121 V
+724 1050 V
+725 1314 V
+724 997 V
+724 74 V
+724 243 V
+725 78 V
+724 -44 V
+724 -8 V
+495 353 M
+0 24 V
+464 353 M
+62 0 V
+-62 24 R
+62 0 V
+693 56 R
+0 106 V
+1188 433 M
+62 0 V
+-62 106 R
+62 0 V
+693 843 R
+0 307 V
+-31 -307 R
+62 0 V
+-62 307 R
+62 0 V
+694 992 R
+0 337 V
+-31 -337 R
+62 0 V
+-62 337 R
+62 0 V
+693 703 R
+0 252 V
+-31 -252 R
+62 0 V
+-62 252 R
+62 0 V
+693 -170 R
+0 235 V
+-31 -235 R
+62 0 V
+-62 235 R
+62 0 V
+693 43 R
+0 165 V
+-31 -165 R
+62 0 V
+-62 165 R
+62 0 V
+694 -82 R
+0 155 V
+-31 -155 R
+62 0 V
+-62 155 R
+62 0 V
+693 -200 R
+0 158 V
+-31 -158 R
+62 0 V
+-62 158 R
+62 0 V
+693 -173 R
+0 171 V
+-31 -171 R
+62 0 V
+-62 171 R
+62 0 V
+495 365 Crs
+1219 486 Crs
+1943 1536 Crs
+2668 2850 Crs
+3392 3847 Crs
+4116 3921 Crs
+4840 4164 Crs
+5565 4242 Crs
+6289 4198 Crs
+7013 4190 Crs
+6717 4482 Crs
+1.000 UP
+1.000 UL
+LT2
+LTb
+6488 4372 M
+gsave 0 setgray
+("Min_De_llr") Rshow
+grestore
+LT2
+6554 4372 M
+327 0 V
+-327 31 R
+0 -62 V
+327 62 R
+0 -62 V
+495 1306 M
+724 -126 V
+724 74 V
+725 178 V
+724 520 V
+724 872 V
+724 164 V
+725 699 V
+724 112 V
+724 -70 V
+495 1281 M
+0 49 V
+-31 -49 R
+62 0 V
+-62 49 R
+62 0 V
+693 -175 R
+0 50 V
+-31 -50 R
+62 0 V
+-62 50 R
+62 0 V
+693 3 R
+0 91 V
+-31 -91 R
+62 0 V
+-62 91 R
+62 0 V
+694 35 R
+0 195 V
+-31 -195 R
+62 0 V
+-62 195 R
+62 0 V
+693 282 R
+0 282 V
+-31 -282 R
+62 0 V
+-62 282 R
+62 0 V
+693 568 R
+0 325 V
+-31 -325 R
+62 0 V
+-62 325 R
+62 0 V
+693 -154 R
+0 312 V
+-31 -312 R
+62 0 V
+-62 312 R
+62 0 V
+694 397 R
+0 291 V
+-31 -291 R
+62 0 V
+-62 291 R
+62 0 V
+693 -162 R
+0 258 V
+-31 -258 R
+62 0 V
+-62 258 R
+62 0 V
+693 -339 R
+0 280 V
+-31 -280 R
+62 0 V
+-62 280 R
+62 0 V
+495 1306 Star
+1219 1180 Star
+1943 1254 Star
+2668 1432 Star
+3392 1952 Star
+4116 2824 Star
+4840 2988 Star
+5565 3687 Star
+6289 3799 Star
+7013 3729 Star
+6717 4372 Star
+1.000 UP
+1.000 UL
+LT3
+LTb
+6488 4262 M
+gsave 0 setgray
+("Min_De_llr_pop") Rshow
+grestore
+LT3
+6554 4262 M
+327 0 V
+-327 31 R
+0 -62 V
+327 62 R
+0 -62 V
+495 1405 M
+724 -117 V
+724 109 V
+725 208 V
+724 568 V
+724 828 V
+724 143 V
+725 586 V
+724 65 V
+724 -57 V
+495 1376 M
+0 59 V
+-31 -59 R
+62 0 V
+-62 59 R
+62 0 V
+693 -177 R
+0 60 V
+-31 -60 R
+62 0 V
+-62 60 R
+62 0 V
+693 18 R
+0 121 V
+-31 -121 R
+62 0 V
+-62 121 R
+62 0 V
+694 48 R
+0 200 V
+-31 -200 R
+62 0 V
+-62 200 R
+62 0 V
+693 324 R
+0 288 V
+-31 -288 R
+62 0 V
+-62 288 R
+62 0 V
+693 523 R
+0 323 V
+-31 -323 R
+62 0 V
+-62 323 R
+62 0 V
+693 -168 R
+0 299 V
+-31 -299 R
+62 0 V
+-62 299 R
+62 0 V
+694 301 R
+0 270 V
+-31 -270 R
+62 0 V
+-62 270 R
+62 0 V
+693 -197 R
+0 254 V
+-31 -254 R
+62 0 V
+-62 254 R
+62 0 V
+693 -318 R
+0 268 V
+-31 -268 R
+62 0 V
+-62 268 R
+62 0 V
+495 1405 Box
+1219 1288 Box
+1943 1397 Box
+2668 1605 Box
+3392 2173 Box
+4116 3001 Box
+4840 3144 Box
+5565 3730 Box
+6289 3795 Box
+7013 3738 Box
+6717 4262 Box
+1.000 UL
+LTb
+495 330 M
+6518 0 V
+0 4380 V
+-6518 0 V
+495 330 L
+1.000 UP
+stroke
+grestore
+end
+showpage
+%%Trailer
+%%DocumentFonts: Helvetica

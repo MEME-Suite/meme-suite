@@ -1,0 +1,39 @@
+02-02:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Email Calvin re things that need to be installed. DONE.
+
+- Implementing branching search. NOTE: Tim said it is OK for me to edit subseq7.c, moving some of its functions into a "pY" module.
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Practice using doxygen; modify comments such that doxygen output looks good. ALSO possibly adjust function descriptions so that the name of each function appears as the first line in these comment blocks.
+
+--------------------------------------------------------------------------------
+WORKING:
+- I can either work from the local computer "Gerbil", or I can work from Chromo, as I have been doing. Try to get things going from the local machine, and if things don't work out, write down why, and then continue working on Chromo:
+  * It seems that the CVS copies I have are identical on both Gerbil and chromo; CVS update (on the same branch) reveals that both repository copies are up to date. Additionally, the c file that make is complaining about (on Gerbil) is identical to the c file on Chromo. I suspect (instead) that there may be a difference with the header file that it is complaining about, which is stdio.h. Perhaps the configure command was not done properly?...
+  * When I run the series of commands:
+./bootstrap; ./configure --prefix=`pwd`/TEST; make
+on chromo, I get successful compilation. When I run the same set of commands on Gerbil, compilation fails.
+  * A cryptic set of ls/grep commands on the meme "src/include" folders on each computer reveals that all the headers are exactly the same length on each computer (eg seed.h on Gerbil has the same number of characters as seed.h on Chromo). This strongly suggests that all these files are identical. It seems (to me) that therefore it's a difference in the environment which is causing the problem. Perhaps I could verify this by manually tarring and then copying the chromo CVS dir to Gerbil, and seeing if it compiles, or if it gets the same behaviour as the existing copy. If this is the case (ie the difference/problem is in the environment), then I might wait and ask Tim for ideas, working on Chromo in the mean time.
+    + Copying chromo code copy to Gerbil and trying installation:
+      - Problem confirmed; I still get an identical problem when I compile from the CHROMO_COPY code.
+
+- Email Calvin. DONE.
+
+- Tasks in implementing branching search:
+  * Chop code out of dsearch.c and place in branching_search.c
+  * Make required changes to resulting branching_search.c file; mark lines that need to be modified to cater for SEED objects.
+  * Use the MINIMUM amount of info from the SEED objects; it would, for instance, be OK to convert a SEED objects string rep to an integer rep as long as it doesn't occur within the inner loop.
+  * Write "next_pY_branching" and "evaluate_seed", and introduce the "calculate_pY" module.
+
+- Clarifying which heap is which, in the dsearch.c code:
+  * DONE.
+
+
+
+
+
+
+

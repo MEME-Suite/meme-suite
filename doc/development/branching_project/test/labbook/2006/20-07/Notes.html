@@ -1,0 +1,78 @@
+<HTML>
+<PRE>
+20-07:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Decide whether to modify old scripts to do random site placement, or whether I should instead use the new modules that I introduced for the JASPAR challenge problem. -> Possibly make changes and rerun experiments
+
+- Spoke to Tim. Next, generate plots required for the paper. This will require the updated gen_challenge.py script with its random offset choice.
+
+--------------------------------------------------------------------------------
+OTHER TASKS:
+- Profiling and minimise MEME time usage, and then study time performance under key parameter combinations
+
+- Run an experiment to determine the effect of substringX over increasing sequence length
+
+- Discuss PhD scholarship opportunities with Amanda (this week)
+
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+WORKING:
+- Modify old scripts (gen_challenge.py), or modify new scripts (gen_from_pwm.py) in order to introduce random site placement to FM/VM/VM2 challenge problems?
+  * Can't use the new script (gen_from_pwm.py) to create FM challenge problem instances, although I could use it for VM and VM2.
+  * gen_challenge.py already has the ability to generate random offsets when inserting signals. Probably only a small change needed to allow gen_challenge.py to write out the planted site positions when making the fasta file. HOWEVER, perhaps the scripts used to generate the FM/VM/VM2 challenge problems and the JASPAR challenge problem should be unified?
+  * Will modify gen_challenge.py as I don't think it's worth unifying all challenge problems.
+  * In "insertSignal()", add the offset and signal length information to the end of the sequence name info.
+    + insertSignal() is able to generate random offsets, when sp1 is given. However, gen_challenge.py doesn't seem to be set up to use insertSignal() in this manner. gen_challenge.py doesn't consider sequences to be of a particular length, with sites inserted. Instead, it considers sequences to consist of a spacer of length sp1, followed by the site, followed by a second spacer of length sp2. This design choice was present before I first modified gen_pevzner, where gen_challenge comes from.
+    + Re-working gen_challenge.py so it takes a total sequence length ("l") and offset ("o") as parameters, rather than sp1 and sp2.
+      DONE
+    + Reworking challenge_reps so it uses the new arguments to gen_challenge.py, instead of the previous ones.
+      - Testing:
+        * Random offset generation and reporting seems to work correctly.
+  * Were there any other changes (introduced to challenge_reps_jaspar and its python scripts) which I need to introduce here? It's been a while since I used the challenge_reps script.
+
+- Results that I need to reproduce:
+  I. "Effect of branching on PC after global search, on the FM challenge problem": Plot from 13-04 entitled "Effect of branching on performance - FM".
+  II. Effect of EM on performance for the 5 objective functions. 5 points from the same plot with BF 6 (or perhaps 4), compared with 5 corresponding points with BF 6 + EM.
+  IIa. Same boxplots as above, but on the JASPAR2 challenge problem.
+  III. Effect of branching search on JASPAR2 before EM.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

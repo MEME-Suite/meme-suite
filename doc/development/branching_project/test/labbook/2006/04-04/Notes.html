@@ -1,0 +1,108 @@
+<HTML>
+<PRE>
+3-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Run the remaining required experiments SUCCESSFULY.
+TOMORROW:
+- Generate histograms. SCRIPT WRITTEN. CAN GENERATE ONCE RAW OUTPUT HAS BEEN GENERATE FROM EXPERIMENTS.
+- Look at response of PC to increasing branching factor.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+WORKING:
+(- Planning set of experiments for studying global search:
+  * We want to look at:
+    + The distribution of MinDe of seeds under each of the global search fns, with branching search to a bf of SIX.
+    + AT THE END: The increase in PC over number of branches, from 0 to 6. <- Do this under both the FM and the VM models.
+    + Behaviour of the four global search functions under both the FM and the VM:
+      - Change in MinDe, PC after global search, and PC and EM, in response to increasing sequence length.
+  * I will need a prob_vm script.
+  * The MinDe, PC after global, and PC after EM will all be printed in any given output file, => Just run 100 replicates for each sequence length from 300 to 2000 (don't have to use so many data points; around 10 sequence lengths will do).
+  * Run the branching factor 0 to 6 experiment (for FM and VM) separately.
+)
+
+- Generating histograms:
+  * They will display the distribution of Min_De values on the standard challenge problem (seqlen 600) under the four obj functions, with six branches.
+  * Need to run prob_fm under the standard (FM) challenge problem with a sequence length of 600. This is being done already, and I can't run prob_fm without halting the script that is currently executing...
+  * Designing a script/process which will generate a histogram from a file containing a list of integers, one per line (ie the "Min_Des" file):
+    + Goal:
+      - (Will assume integers, => Each integer is a bin.)
+      - Generate a file containing an entry for each integer, where each entry is {Integer Bin, Integer Count}.
+      - This file can then easily be used to produce a histogram describing the distribution of integers in the initial input file.
+
+    + Algorithm:
+
+
+Bin each of the numbers in the file. (Not really needed; the integers are binned implicitly (1 integer = 1 bin). Instead, this process merely involves making a list of required bins).
+Count the contents of each bin, and write an entry to a new file for each bin. Entry is: {Bin #, Bin Count}
+
+FIRST PROCESS:
+1. Sort input file numerically.
+2. Get a list of integers present in the initial input file, using "uniq" on the sorted file.
+
+SECOND PROCESS:
+For each bin:
+  1. Grep for a count of each of the current integer in the initial input file
+  2. Write an entry to the histogram file: CurrBin, BinCount
+
+
+  * Implemented and tested histogram script.
+
+- Can't do alot until the experiments have completed. In the mean time, looking into random number generation in python, and seeing whether we can use a single stream of random numbers for the WHOLE of a prob_fm script:
+  * The python library reference says that the "random" library uses "os.urandom()" to initialise the random number generator, when "seed()" is called. os.urandom seems to use a source of random numbers from the operating system to initialise the stream of random numbers to be used by the current execution of python. This might be the sort of thing we should be doing to ensure that each execution of python is independent and random.
+
+- I think I could improve on my strategy for controlling the submission of consecutive batches of 100 meme executions:
+  * Restrictions:
+     + The jobs will be submitted in batches of 100 (actually, could be another number, but just assume 100).
+  * Goals:
+     + Make sure I haven't submitted to the queue more than 100 jobs at any given time.
+     + Prevent the script from getting "stuck" on any given batch.
+  * Approach:
+
+For each batch required:
+  Submit the batch
+  Wait until the current batch is finished OR until it has become "stuck"
+
+  * How to wait until batch is finished or stuck. Currently:
+    + Count the number of jobs that report they have finished, by making each job write to a file (from within prob_fm). Continue to wait if the number of jobs finished < number of jobs started.
+    + HOWEVER, if the current batch has been executing for more than 20 minutes (1200 seconds), then stop waiting and start running the next batch.
+
+- Whilst waiting for jobs to complete:
+  * Work on documentation of our experiments. Tim also suggests working on the paper itself (thinking about the structure in terms of method and results); he suggests using an existing paper as an example.
+  * 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

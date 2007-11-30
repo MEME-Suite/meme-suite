@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/INO_up800.s
+DATAFILE= /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/INO_up800.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -text /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/INO_up800.s -mod oops -dna -revcomp -bfile /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/yeast.nc.6.freq -nostatus -nmotifs 2 -minw 8 
+command: meme -text /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/INO_up800.s -mod oops -dna -revcomp -bfile /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/yeast.nc.6.freq -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -52,6 +52,7 @@ width:  minw=            8    maxw=           50    minic=        0.00
 width:  wg=             11    ws=              1    endgaps=       yes
 nsites: minsites=        7    maxsites=        7    wnsites=       0.8
 theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+global: substring=     yes    branching=      no    wbranch=        no
 em:     prior=   dirichlet    b=            0.01    maxiter=        50
         distance=    1e-05
 data:   n=            5600    N=               7
@@ -59,7 +60,7 @@ strands: + -
 sample: seed=            0    seqfrac=         1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
-Background letter frequencies (from /home/t.bailey/MEME/SVNROOT/branches/new-io/scripts/../tests/common/yeast.nc.6.freq):
+Background letter frequencies (from /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/yeast.nc.6.freq):
 A 0.324 C 0.176 G 0.176 T 0.324 
 ********************************************************************************
 
@@ -181,7 +182,7 @@ TTCACATG[CG]C[GA]C
 
 
 
-Time  6.73 secs.
+Time  5.11 secs.
 
 ********************************************************************************
 
@@ -299,7 +300,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 7 E= 1.1e+002
 
 
 
-Time 13.31 secs.
+Time 10.14 secs.
 
 ********************************************************************************
 
@@ -329,6 +330,6 @@ OPI3                             3.70e-05  185_[-2(3.24e-07)]_144_[+1(3.32e-06)]
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tlb-sayonara.imb.uq.edu.au
+CPU: tryptophan.gs.washington.edu
 
 ********************************************************************************

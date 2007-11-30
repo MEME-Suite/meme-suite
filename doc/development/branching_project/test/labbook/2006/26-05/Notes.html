@@ -1,0 +1,88 @@
+<HTML>
+<PRE>
+26-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns). WAIT UNTIL CHROMO COMES BACK ONLINE.
+- To satisfy my curiosity, run a JASPAR experiment to look at the effect of branching. HAVE TO WAIT FOR CHROMO.
+(- NOTE: We have neglected thinking about heap size for some time. If time requirements become a major concern when running any future experiments, don't forget that I can reduce the heapsize considerably, possibly without reducing performance much at all.)
+- Update PC code so it works on zoops/tcm:
+  1. Adapt gen_from_pwm.py to accomodate tcm challenge problem. DONE.
+  2. Adjust MEME so that (upon receiving the appropriate flag) it prints out the global search predicted sites for each of the global search steps. DONE.
+  3. Adjust mpant.awk so that it copes with zoops and tcm data.
+  4. Check that the PC calculations from mpant.awk match those under the oops model in MEME, and then (probably) remove the PC calculation functions from MEME.
+- Test updated PC code, and then use it to test branching search with zoops/tcm data:
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Introducing a new switch to ask meme to print the predicted sites and their locations:
+  * Named "print_pred"
+  * Will need to edit "calc_seed_pc".
+  * DESIGN ISSUE:
+    + Printing the sites predicted after subsequence search: I will need to do this for all spoints in the spoint array, and according to the sequence model being used.
+  * QUESTION: Should we print the predicted sites after EM from EACH of the starting points, or just the PC after MEME completes, or both (this wasn't an issue up until now as we were always using oops with a single specified value of w)?? -> Probably want both, but for the time being I'll just print the final preicted sites.
+  * Now, writing a "print_sites" function and a "get_pred_sites" function.
+    + The name "print_sites" has already been used by display.c; changing name to "print_sites2".
+    + DONE.
+  * Testing/Debugging those two functions:
+    + COMPILING:
+      - PROBLEM: Obscure compilation errors when "utility.h" is imported into "meme.h" rather than "meme.c". For time being, just importing into meme.c rather than .h, even though all other modules used in meme.c are imported via meme.h.
+    + Testing on a few cases:
+      - With zoops and tcm, something odd seems to happen to nsites after EM; My function prints out nsites values that seem to be wrong. This is because I am using model->nsites_dis, which is the number of sites in the model after "discretisation". REMOVED THIS PRINOUT for the time being.
+      - With branching and oops, seems to look correct.
+      - Do more testing soon -> Work on mpant.awk now.
+
+- mpant.awk:
+  * Tim's writing a gawk parser for the MEME output.
+  * Writing a parser for the sequence output-> Produce output similar to that of Tim's parser:
+    + Output lists to be ready by the PC calculator:
+      - LIST 1 KNOWN SITES:
+        [<Site>]*
+      - LIST 2:
+        [<Site>]*
+      - Here, <Site> = [<Sequence name> <Offset> <Width>]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,125 @@
+<HTML>
+<PRE>
+04-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish fixing py_seed errors in challenge_reps script (DONE), commit changes (DONE), TEST (!!) (DONE), and start re-running control experiment and VM2 experiments (DONE).
+  * ALSO, change challenge_reps/other scripts so that the experimental scripts used are copied to the specified experimental directory. DONE.
+- Continue implementing python script to generate challenge problem instances given a background model and a motif model (ie generalise gen_challenge):
+  * Finish implementing parser and markov model classes. Test.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Making required changes to challenge_reps script:
+  * Committing.
+
+- Now, test challenge_reps and Exp_SeqLen:
+  * Check that py_seed incrementation occurs as expected for each rep and also for when -first_r is specified.
+  * Check that Exp_SeqLen copies the scripts to the experiment directory correctly.
+  * Check that behaviour of Exp_SeqLen is correct when -dir is NOT specified; I suspect there's a bug.
+
+- Testing challenge_reps:
+  * py_seed correctness:
+    + Trace-writing py_seed and i before reps start, and trace-writing py_seed during replication:
+      - Testing under normal (ie no first_r, no cons_dist conditions, with -f option):
+challenge_reps -n 20 -l 50 -w 15 -p 1 -r 5 -pgm meme -f -chall_prob FM > & ! output_normal.txt
+        CORRECT.
+      - Testing under VM2:
+challenge_reps -n 20 -l 50 -w 15 -p 1 -r 5 -pgm meme -f -chall_prob VM2 > & ! output_VM2.txt
+        CORRECT.
+      - Testing under VM and cons_dist = 1:
+challenge_reps -n 20 -l 50 -w 15 -p 1 -r 5 -pgm meme -f -chall_prob VM -cons 1 > & ! output_VM2.txt
+        CORRECT.
+      - Testing under normal but with first_r of 3:
+challenge_reps -n 20 -l 50 -w 15 -p 1 -r 5 -pgm meme -f -chall_prob VM -first_r 3 > & ! output_first_r.txt
+
+  * Problem with tcsh: If expression is acting in the opposite manner to what is expected:
+chromo.imb.uq.edu.au-68% if (0) then
+if? endif
+chromo.imb.uq.edu.au-69% if ( 1 ) then
+    + Here, 0 seems to be interpreted as "true", and 1 as "false".
+    + HOWEVER: The opposite behaviour is observed when the statement is made on the same line:
+chromo.imb.uq.edu.au-82% if ( 0 ) echo "TRUE"
+chromo.imb.uq.edu.au-83% if ( 1 ) echo "TRUE"
+TRUE
+    + No; I think it's just the way that "if" behaves on the command line; it's not really useful on the command line, and perhaps is only intended for use within scripts.
+  * Continuing testing py_seed correctness:
+    + Testing under normal but with first_r of 3:
+challenge_reps -n 20 -l 50 -w 15 -p 1 -r 5 -pgm meme -f -chall_prob VM -first_r 3 > & ! output_first_r.txt
+      CORRECT.
+    + Testing under normal but with no "-f" flag; checking that correct seed number is produced for subsequent replications:
+challenge_reps -n 20 -l 50 -w 15 -p 1 -r 10 -pgm meme -chall_prob VM > & ! output_-f.txt
+      CORRECT.
+
+- Chromo slow => Working on bfile parser again:
+
+- Continuing on chromo:
+  * Testing Exp_SeqLen:
+    + SCRIPTS directory is created, recording the scripts used for sequence generation. DONE.
+    + Inspecting some sequence input files:
+      - Searching for instances of the planted signal inside the dataset: DONE; they only occur at nucleotide 20 (in most sequences because p was 0.96)
+    + THEN:
+      - Run some controls; check that the new Exp_SeqLen script framework is able to re-produce results from 03-04.
+  * Running VM/likelihood and FM/llr seqlen experiments to try to reproduce results from 03-4:
+Exp_SeqLen -r 100 -dir "./Likelihood_VM" -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -chall_prob VM -obj_fn likelihood -p 0.7333
+Exp_SeqLen -r 100 -dir "./llr_FM" -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -chall_prob FM -obj_fn likelihood -p 0.7333
+
+- If those jobs indicate that the Exp_SeqLen scripts reproduce the previous results, then I will assume that the Exp_SeqLen script generates and runs the required replications correctly under the parameters I am interested in.
+  * PC_Global_Stat and PC_Final_Stat are not significantly different than on 03-04, for likelihood/VM/SeqLen200. => Reasonable to look at re-starting the VM2 experiments.
+
+- The required VM2 experiments are:
+Exp_SeqLen -r 100 -dir class/ -chall_prob VM2 -obj_fn class -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir glam/ -chall_prob VM2 -obj_fn glam -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir likelihood/ -chall_prob VM2 -obj_fn likelihood -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir llr/ -chall_prob VM2 -obj_fn llr -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir llr_pop/ -chall_prob VM2 -obj_fn llr_pop -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+  * Placing in temp_script, and running:
+cat > ! exp_commands
+#! /bin/csh -v
+Exp_SeqLen -r 100 -dir class/ -chall_prob VM2 -obj_fn class -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir glam/ -chall_prob VM2 -obj_fn glam -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir likelihood/ -chall_prob VM2 -obj_fn likelihood -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir llr/ -chall_prob VM2 -obj_fn llr -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir llr_pop/ -chall_prob VM2 -obj_fn llr_pop -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+
+- Work on bfile_parser etc.:
+  * methods for parsing grammatical constructs and tokens are written. NEXT, implement "Composite_markov_model", "markov_model", and "Seq_prob" classes. (~ 2 hours). THEN, test markov model objects and their methods, and test parser and its methods.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

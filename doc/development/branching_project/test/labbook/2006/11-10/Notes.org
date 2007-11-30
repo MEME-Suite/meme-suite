@@ -1,0 +1,52 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+** Tim mentions that MEME to going to XML output. I thought that it did text or html output?? Is MEME being updated to do XML instead?
+* TASKS TODAY:
+** Get web server working on research1t:
+*** Can't get svn working copy going on research => Can't install the program by doing a "make install" with the "bin" directory set in "/var/www".
+*** I could still "play around" with web server capabilities by explicitly placing files in "/var/www"
+* OTHER TASKS:
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** NOTE: research1t has the "nautilus" file browser installed, although it doesn't immediately work with X (emacs, in comparison, does work).
+*** This is fixed by using the "-Y" x forwarding flag rather than "-X".
+*** As it turns out, nautilus also seems to be available on chromo.
+*** Modifying nautilus settings so that the old file browser approach is used:
+Open a terminal and type gconf-editor.
+Click on apps
+Next click on nautilus
+Select preferences and enable always_use_browser
+
+** Found out how to get rid of the flashing items in the "ls" command output:
+*** Copy the /etc/DIR_COLORS to ~/.dir_colors, and then remove entries with "05", which indicate "flashing text".
+** Learning about perl cgi scripts by experimenting in /var/www of research1t:
+*** Write a simple perl cgi script, which takes something the user types in and then displays it on a web-page. Get the script to work by placing it in the correct location.
+*** I don't know how to get the script to EXECUTE, rather than just being displayed by the browser.
+**** Looking at some examples from existing html services with cgi scripts on research1t:
+***** There's an example in the huber lab:
+http://research1t.imb.uq.edu.au/huber/illumina/cgi-bin/search.cgi (and other cgi scripts in this cgi-bin directory) seems to function, although they seem to be used from within other web-pages (eg http://research1t.imb.uq.edu.au/huber/illumina/index.shtml, which incorporates search.cgi, according to the page source).
+Those cgi scripts are executed, rather than simply being displayed. The question is: How does the appache http server know to execute these scripts, rather than displaying them? From the limited reading I have done, it seems this is determined by the server's configuration. I may have to ask Matthew Bryant how the research1t server is configured, with regards to which cgi scripts are executed and which are not.
+**** This topic seems to be covered on page 12 and 13 of the perl/cgi book.
+***** Location of cgi scripts is a security issue. The book says that if cgi scripts are located inside the document root (where a client may browse to), then the use of symbolic links can result in the user having access to the cgi source code, which presents a security risk.
+***** The book specifically says that configuring cgi scripts by extension is insecure. Yet, this SEEMS to be how research1t is configured. Must ask Matthew about this (say that "I read it is insecure, and where should I be placing my cgi scripts for execution?").
+** JSP notes:
+*** "Tomcat implements the servlet and JSP specifications from Sun Microsystems" => Allows java code to run in cooperation with a web server (Apache in particular?).
+*** JSPs are compiled into Java Servlets. It sounds to me like JSP might be complete overkill for our purpose.
+*** 
+public interface Servlet
+
+Defines methods that all servlets must implement.
+
+A servlet is a small Java program that runs within a Web server. Servlets receive and respond to requests from Web clients, usually across HTTP, the HyperText Transfer Protocol. 
+*** I think a small servlet is probably the way to go.
+
+
+
+
+

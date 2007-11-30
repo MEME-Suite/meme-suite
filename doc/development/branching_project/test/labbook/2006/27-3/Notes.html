@@ -1,0 +1,141 @@
+<HTML>
+<PRE>
+27-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Implement and test script for generating DNA sequences with signals planted with "VM" (variable number of mutations). Do this by modifying the gen_pevzner etc scripts. DONE.
+- Put the notes from paper into a text document. TOMORROW.
+- Make other updates to code etc to allow us to generate the plots which present the effects of the different objective functions (assessed over both FM and VM random sequence generation):
+  * "PC" switch for calculating the performance coefficient [using] the best seed following global search.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- Revise limits and simple differentiation
+
+--------------------------------------------------------------------------------
+WORKING:
+(FROM FRIDAY:
+- Planning the new script for randomly generating sequences using the "VM" (variable number of mutations) approach, which will end up generating our sequences according to the oops model:
+  * I think I need to write a replacement "makeSignals" function. The remaining coding infrastructure (for randomly generating a set of sequences) can remain the same.
+  * Here is the existing chunk of code responsible for mutating the signal in the ith sequence (taken from "makeSignal.py"):
+
+
+    motif_positions = range(w)
+    # randomly select the number of mutations
+    num_mutations = random.randint(min_d, max_d)
+    # select the positions to mutate
+    for j in range(num_mutations):
+      posn = random.choice(motif_positions)
+      #print >> sys.stderr, "posn = " + str(posn)
+      motif_positions.remove(posn)
+      cand_letters = list(dna_char)	# copy alphabet to a string
+      cand_letters.remove(signal[posn])	# remove actual letter 
+      signals[i][posn] = random.choice(cand_letters)
+
+
+  * The algorithm which we wish to implement is:
+
+
+For each column in the signal, Mutate the current character in that column with a probability of p (p = d/w, where w = motif length, and d = mean number of mutations in each resulting mutated signal):
+    If rand < p:
+       Choose a new letter from the remaining letters, with equal probability.
+       Replace the current letter with the new letter.
+       (-> NOTE: I CAN GENERATE THE LIST OF CANDIDATE REPLACEMENT LETTERS, AND I CAN ALSO CHOOSE FROM THOSE CANDIDATES, USING A SECTION OF THE CODE FROM ABOVE:
+cand_letters = list(dna_char)	# copy alphabet to a string
+cand_letters.remove(signal[posn])	# remove actual letter 
+signals[i][posn] = random.choice(cand_letters)
+       )
+)
+
+- Implementing new "makeSignals" function: "makeSignalsVM":
+  * PROBLEM: My new makeSignals function will generate signals which apparently don't adhere to the description of what a "signal" is. My signals can potentially be mutated at all w positions, whereas class "Signal" states that "Positions within a signal may contain up to d mutations".
+    + I'll change the Signal class so that signals can be mutated by 0 to w mutations. I think this simply involves updating the description of the class.
+    + getNumMutations() doesn't seem to be used anywhere in genPevzner.py, sequence.py, or makeSignals.py, so I could arguably not bother with recording the number of mutations incurred in the ith signal during makeSignalsVM. I will record it anyway (so I'll have to keep a counter in my new makeSignalsVM function).
+  * Written makeSignalsVM. Testing using a small python main script:
+    + What aspects of the generated signals should I test?:
+      - The number of mutations: Is the mean of n*p mutations in each resulting site?
+      - Is the number of Cs, Gs, and Ts approximately equal?
+
+- gawk: How do I print the number of instances of a particular character in each line, using gawk?:
+  * Don't use gawk. Instead, use "tr" to delete C, G, and T, and then count each line's length.
+
+- Tim introduced a "test" directory within the SVN repository. From now on, he suggests I keep my labbook in a subdirectory of this "test" directory, and that I also keep any scripts which I've been using in that directory. I will perform these transfers now, and will deprecate the use of the old directory structures I have been using.
+  * Moved labbook.html into "labbook" subdir of "test" dir.
+  * Copying my labbook directory heirarchy into the the test/labbook dir. FIRST, perhaps I should clean it up a bit? Nah, don't worry.
+  * Massaging each of the "ToDo.txt" files, converting them into html documents:
+    + Making a copy called "Notes.html" in each case. Prepending the file with "<HTML>\n<PRE>\n" and appending with "\n</PRE>\n</HTML>".
+    + DONE.
+  * Generating a list of files which need to be referenced inside the master document, "labbook.html":
+    + Done.
+  * Generating (section of labbook.html which references each of the day's notes):
+    + Each "notes" file is represented follows:
+<A <HREF = \"$file\">\n $file </A>
+    + DONE.
+  * Placing that section within the labbook.html file. DONE.
+
+- Transferring scripts and other stuff into the new "test" directory:
+  * Choosing NOT to copy my "experiments" dir, as it's too large.
+  * DONE.
+
+- SVN adding all the new stuff:
+  * DONE.
+
+- Updating today's labbook and continuing labbook on chromo instead of locally. DONE.
+
+- Continuing work I was doing this morning...
+
+- Testing the new "makeSignalsVM" function:
+chromo.imb.uq.edu.au-7% sd2 -se -s 4 < n_As.txt
+ 9.9600  0.2059   
+  * => Mean number of residues NOT mutated is ~ 10.
+chromo.imb.uq.edu.au-12% grep -o "G" tmp.txt | wc -l
+329
+chromo.imb.uq.edu.au-13% grep -o "C" tmp.txt | wc -l
+333
+chromo.imb.uq.edu.au-14% grep -o "T" tmp.txt | wc -l
+342
+  * => (Number of times a mutation results in a G, C, or a T) are all approx. equal.
+  * I'm satisfied that makeSignalsMV is indeed mutating each nucleotide with the correct probability, p, and that when a mutation occurs, the letter is chosen randomly with equal probability from the remaining three letters.
+
+- Making a copy of gen_pevzner.py, called "gen_pevznerVM.py", which uses the VM approach to generating the signal instances:
+  * Made changes. It seems to work, generating a set of sequences with the stated signal mutated. I shouldn't have to do much testing, because the change to gen_pevzner was very simple, and the change to makeSignalVM has been tested.
+
+- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

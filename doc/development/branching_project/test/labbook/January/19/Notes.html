@@ -1,0 +1,111 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/22 09:36:22"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Find cause of high memory usage of MEME.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Running MEME on under the parameters of interest (that caused it to fail due to lack of memory) was not helpful. Dmalloc might still be useful - running meme on a smaller dataset:<br/>
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 100
+meme dm02g.fasta -dna -text -revcomp -mod anr -print_pred &gt; &amp; ! meme_dmalloc_run_smaller.tmp
+<ul>
+<li>Segfault occured immediately: !!!?!? I found a bug immediately, in "create_spoint_row". This is surprising!<br/>
+</li>
+<li>Inspecting the logfile from dmalloc:<br/>
+<ul>
+<li>There is a very long list of items that are not freed.<br/>
+<ul>
+<li>Fixed 1 memory leak.<br/>
+</li>
+<li>Found another memory leak: destroy_heap of heap.c does not destroy the hash_table created in "create_heap"!<br/>
+
+
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/22 09:36:22</p>
+</body>
+</html>

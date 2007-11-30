@@ -1,0 +1,95 @@
+27-02:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish testing and debugging create_diff_cols. DONE; Confident that it is correct.
+- Test evaluate_seed using actual execution of meme and examination of trace-write steps (compared between get_pY and next_pY).
+- I probably should do some boundary/error value testing at the command line as well, adjusting parameters "bfactor" and "hsize".
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Document the heap and the branching search in greater detail IN THE MEME USAGE MESSAGE. ALSO, document kpos in greater detail in the usage message.
+
+- Investigate concern over prog_fm script and validity of generation of sequence datasets... The use of seeds seems suspect (shouldn't a single seed be used to generate a sequence of pseudo-random numbers, rather than MULTIPLE seeds being used to generate MULTIPLE separate sequences of pseudo-random numbers?)...
+
+- I need to test with rev_comp as well as protein. At some point perhaps I should extend the tests to do these things.
+
+--------------------------------------------------------------------------------
+WORKING:
+(CONTINUED FROM FRIDAY:
+- cdc:
+  * The parameter list to the new function, "create_diff_cols", is ghastly. This is because the function does not encapsulate a clear concept, but is rather introduced to improve readability in do_branch().
+  * The function has been written and can now be tested.
+  * The various possible values of the params (curr_lmotif, prev_lmot_mut, and orig_lmot_ci) should not reveal errors. The only other two INPUT parameters are n_changed_cols and col_idx. Will do boundary-value testing and error-value testing on these:
+    + In each case, set up the params, call cdc, and then print out the diff idxs and columns.
+    + Set up lmotif and prev/orig cols to simple fake arrays.
+    + The combinations of ncc and col_idx, and associated expected outputs are (for curr_lmotif of length 3):
+INPUTS:                                      EXPECTED OUTPUTS:
+n_changed_cols:        col_idx:            | Diff1_idx:         Diff2_idx:
+0                      0                     -1                 -1
+0                      1                     ERROR (as ncc can only be zero for the first col_idx).
+0                      2                     ERROR
+
+1                      0                     0                  -1
+1                      1                     1                  -1
+1                      2                     2                  -1
+
+2                      0                     ERROR (as there cannot be two diffs until the second col is reached)
+2                      1                     0                  1
+2                      2                     1                  2
+  * First test written, run and almost passed. CONTINUE AT THIS ON MONDAY; RE-RUN "branching_search_tests.bin".
+)
+- Rerunning "branching_search_tests.bin" and checking output for correctness:
+  * The values in diff_cols1 and 2 should be effectively random in the first test as both indeces equal -1 => no diffs.
+  * Getting segfault when trying to access "curr_lmotif":
+    + Only when inside cdc; accessing parameter contents PRIOR to fn call seems to work. Silly mistake??
+    + "  fprintf(stderr, "curr_lmotif[0][0]: %i\n", curr_lmotif[0][0]);" produces a segfault INSIDE cdc, but not IMMEDIATELY BEFORE the fn call...
+    + Perhaps I should eliminate the warnings? I had previously left tese alone because they relate to things such as function accessibility (extern vs static) which is temporarily changed for the purpose of testing.
+    + Perhaps I got the syntax wrong for passing a pointer to the start of the two dimensional array??
+    + No segfault occurs when I use an array of int pointers ("int *curr_lmotif[MAXSITE];") instead of a 2D array... I don't know why.
+  * TESTS PASSED.
+
+- Testing evaluate_seed:
+  * UNIT TESTING:
+    + Input is essentially a MOTIF (or a set of diff cols cf a previous motif) and a dataset over which the motif is to be evaluated.
+    + Output is a (double) score for that motif.
+    + To do module/unit testing, I'd have to input a set of motifs whose scores I know (for the given input dataset), and I'd then have to compare to result to the EXPECTED result.
+      - The process of setting up (motifs and a dataset that would produce an expected score) would be complicated even for simple examples, and only very simple examples could be tested. I don't think it's worth doing this.
+    + INSTEAD, I'll run meme with a variety of inputs (although not boundary value inputs for evaluate_seed), and will debugg evaluate_seed by seeing if trace-writes seem correct at the various points through evaluate_seed. This seems appropriate for this fn since the function itself doesn't do much, instead calling a sequence of other functions (get_pY/npyb, combine_strands, get_max, align_top_subsequences).
+  * Comparing output (after different stages of evalseed) for when JUST get_pY is used cf npyb:
+    + Changing meme.c and Makefile.am so that meme is compiled: DONE.
+
+- Running meme to test evalseed:
+meme ../tests/crp0.s -dna -nmotifs 1 -w 15 -mod oops -text -heap_size 100 -branch > & ! crp0.meme1
+  * Interesting problem:
+    + For about the first 4500 seeds evaluated, the scores resulting from "evaluate_seed" are identical between get_pY and npyb. THEN, the next two seed scores are SUBTELY different, and then LARGE CHUNKS of seeds differ in their score. There is a block of 21 seeds that differ, then there's a block of 21 seeds that are the same, then there's a larger block that differs. It seems CLEAR that the seeds which are getting DIFFERENT EVALUATIONS are occuring in BLOCKS.
+  * NOW: In WHICH SECTION of evalseed are the differences emerging??
+    + The MAXIMA differ.
+    + Printing out the pY arrays to see if they differ will produce too much output (since differences don't occur between get_pY and npyb until the 4521st seed being evaluated). Perhaps I can ISOLATE the set of parameters which cause a problem to eval_seed, and then input them JUST TO THAT FUNCTION, using the branching_search_tests.c framework?
+    + HANG ON:
+      - From my existing trace-writes, I am suspicious about diff_col1. It is entirely zero. This occurs in the FIRST diff_col, and then not until evaluation "13563:#diff2_idx#0#0#0#0#" (from tmp4.txt)... QUESTION: Is it correct for diff_col1 to be all zero in this instance? I THINK I MIGHT HAVE SPOTTED AN ERROR:
+      - There are two columns differing, BUT THEY'RE NOT ADJACENT! Surely they should be adjacent:
+TGTAACTTAGATCAC
+TGTAACATCGATCAC
+      * *
+      - "Warning never continue..." I think this might have something to do with it...
+(- Second monitor arrived. Installed.)
+     + Finding out why a column seems to be skipped during mutation:
+(100.502728)
+       - Maybe it's because ALL the seeds from a given starting seed (acted on in do_branch) have been tried before, which is detected by "hash_lookup". -> SURE ENOUGH, the seeds are skipped because they have already been tried. All three mod seeds (which aren't the same as the seed they're branching from) are rejected, meaning that evaluate_seed IS NOT CALLED for ANY of the mutant seeds in that column. The result is that the next call to "next_pY_branching" is performed using incorrect indexes, as cdc produces incorrect indeces for npyb. This is a deep problem indicating a flaw in the design of the evaluate_seed() function. I *MAY* be able to solve this problem by passing additional info to cdc to cater for these situations. Reviewing the function "evalseed()" and making a decision -> on paper.
+       - Not sure about prev_mut_col initialisation.
+       - Perhaps this approach will not work:
+Exiting evaluate_seed.
+col = 0, and lett = 0
+Skipping letter, as init_str = 0.
+col = 0, and lett = 1
+Skipping CTGCACGGCGTCACA because already tried.
+col = 0, and lett = 2
+Skipping GTGCACGGCGTCACA because already tried.
+col = 0, and lett = 3
+Skipping TTGCACGGCGTCACA because already tried.
+col = 1, and lett = 0
+meme.bin: branching_search.c:808: create_diff_cols: Assertion `prev_mut_col >= 0' failed.
+          * Clearly a problem remains: If the entire first column is skipped because they have been evaluated previously, THEN get_pY is not called for that starting seed. A "solution" to this problem is to make sure that get_pY is always called at the first seed-prime from a given starting seed. I suspect that a better solution is available, however.
+          * The statement "n_changed_cols = (col_idx == 0) ? 0 : 2;" is incorrect:
+            + The number of changed columns could still validly be zero if col_idx > 0, in the case where the entire first column was ignored due to those mut seeds having been previously evaluted. If I ensure that get_pY is called EVERY TIME when prev_mut_col == -1 (ie when no mutation has yet been evaluated), then I will ensure that ncc MUST be non-zero when col_idx > 0.
+            + NOW, a difference in the evaluated scores does not crop up until later on, => *that* problem seems to be gone.

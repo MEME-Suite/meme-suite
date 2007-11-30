@@ -1,0 +1,239 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/02 15:29:17"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>POSSIBLY run experiment comparing performance with (-nomatrim -branch_W) against performance with default settings.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Does our "branchW" help in a case where it obviously should??<br/>
+<ul>
+<li>Temporarily changing the JASPAR large challenge problem to contain 22 columns.<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/branchW":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/substring":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large
+</li>
+<li>No, it doesn't. I suspect there is a bug, or something is wrong with our reasoning.<br/>
+</li>
+</ul></li>
+<li>The following seems strange (output from when branchW is used):<br/>
+PREDICTED SITES AFTER EM FROM STARTING POINT WITH W = 25 AND NSITES = 20.000000:
+seq_7  548 ACTGGCCCTGG
+seq_18  343 ACTGGCACAGG
+---------------------------
+<ul>
+<li>However, this also occurs when just string search is used.<br/>
+</li>
+</ul></li>
+<li>Added signifance value to s_point struct. Running experiment again with that output to get more insight.<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/ATTEMPT2/branchW":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 6 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/favourable_test/ATTEMPT2/substring":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 6 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+</li>
+<li>I have verified that - for a given partition of the sp_matrix - the S_POINT is NEVER LESS SIGNIFICANT under branchW, compared with substring search alone. This is expected because - for a given S_POINT - the score should never be lower under branchW cf ss, and there are NEVER FEWER s_points per partition for branchW cf ss.<br/>
+<ul>
+<li>THEREFORE: The starting points are MORE SIGNIFICANT under bW cf SS, and yet the ... <br/>
+</li>
+</ul></li>
+</ul></li>
+<li>The final motif model should be MORE SIGNIFICANT under bW cf SS. Is this the case? Running 100 replications of each, to find out.<br/>
+meme TMP_seqs/challenge_reps_jaspar.323.i.1.p.tmp -print_pred -dna -text -mod oops -w 10
+<ul>
+<li>Strange: substring search seems to occur TWICE (according to my trace-writes)!<br/>
+gdb meme.bin
+set args TMP_seqs/challenge_reps_jaspar.323.i.1.p.tmp -print_pred -dna -text -mod oops -w 10
+break starts.c:388
+run
+</li>
+<li>There's a bug in "make_width_prog" (and possibly in "make_geom_prog" as well). FIXED.<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/branchW":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/substring":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig":<br/>
+rm -f W_vals.txt; touch W_vals.txt
+foreach file (branchW/RESULTS/a_20_600_14/*.r.?)
+set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+echo $PC"\t"$obj_fn &gt;&gt; W_vals.txt
+end
+
+<p>
+rm -f NoW_vals.txt; touch NoW_vals.txt
+foreach file (substring/RESULTS/a_20_600_14/*.r.?)
+set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+echo $PC"\t"$obj_fn &gt;&gt; NoW_vals.txt
+end
+</p></li>
+<li>RESULTS: In these 10 reps, the approach (BW or SS) that yielded the best PC did not necessarilly have the best obj fn score (ie lowest sig value).<br/>
+<ul>
+<li>Replication stands out as unusual. Under W, a very very poor E-value is achieved (it's much higher than in other cases), and the PC is very low. Neither is true under SS. Whatever is causing this might be a huge influence on the difference in final mean PC.<br/>
+</li>
+<li>Studying replication 7 in more detail:<br/>
+<ul>
+<li>Under SS, there is only ONE candidate model with a very low significance - IT WAS GENERATED BY EM FROM W = 25, N = 20. Under BW, there is NO candidate model with low sig value: Even the S_POINT with W = 25, N = 20 leads to a high sig value. The sig value of that S_POINT is MUCH LOWER under BW cf SS; it is only after EM that sig is HIGHER under BW cf SS.<br/>
+</li>
+<li>For W=25,N=20, the S_POINT should be "better" under BW cf SS. However, the BW S_POINT is clearly inferior, as the final sig of the 25,20 SS model is much lower than the final sig of the 25,20 BW model.<br/>
+</li>
+<li>Does the same thing occur in the "opposite direction"? ie: Are there some replications where the final model is much "better" under BW compared with SS (presumably leading to a better PC)?<br/>
+<ul>
+<li>Running more replications could help answer this question.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Running more replications to see if improving the obj fn score of the s_point is somehow detrimental in a systematic way:<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/more_reps/branchW":<br/>
+foreach start_r (11 21 31 41 51)
+while (`myq | wc -l` &gt; 0)
+sleep 5
+end
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -first_r $start_r -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -branch -S -branch_X 1 -F -branch_W -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+end
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-12/branchW_experiment/testing_final_sig/more_reps/substring":<br/>
+foreach start_r (11 21 31 41 51)
+while (`myq | wc -l` &gt; 0)
+sleep 5
+end
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 10 -first_r $start_r -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -F -nomatrim -S -minw 10 -S -maxw 25 -type large -q special
+end
+</li>
+<li>Down 1 dir:<br/>
+rm -f W_vals.txt; touch W_vals.txt
+foreach file (branchW/RESULTS/a_20_600_14/*.r.??)
+set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+echo $PC"\t"$obj_fn &gt;&gt; W_vals.txt
+end
+
+<p>
+rm -f NoW_vals.txt; touch NoW_vals.txt
+foreach file (substring/RESULTS/a_20_600_14/*.r.??)
+set PC = `gawk '/PC AFTER EM/ {print $4}' $file"_PCs"`
+set obj_fn = `gawk '/MODEL SIGNIFICANCE/ {print $4}' $file | tail -1`
+echo $PC"\t"$obj_fn &gt;&gt; NoW_vals.txt
+end
+</p></li>
+<li>RESULT:<br/>
+<ul>
+<li>
+In W-vals, 3 more reps have a positive (ie very bad) significance score. A corresponding PC of ~0 is achieved in each case, and in no other cases. In all 3 of these cases, a crap score (both in PC and obj fn) is also observed in the NoW-vals.
+</li>
+<li>
+In NoW-vals, ONE ADDITIONAL positive significance score is observed. In this particular case, a GOOD (ie negative) score, and a good PC was observed in W-vals, indicating that IN THIS PARTICULAR CASE, starting from a "more significant" S_POINT did actually help.
+</li>
+</ul></li>
+<li>THEREFORE, I don't think that the improvement of partition significance (via W-branching) necessarily reduces PC, and I DON'T THINK that these rare events (of not finding a significant motif at all) are responsible for the observed difference in PC.<br/>
+</li>
+<li>PROBLEM: In the 59 replications studied, the mean PC is ABOUT THE SAME under Branch cf NoBranch...<br/>
+<ul>
+<li>There are TWO important differences cf the experiment where a difference was observed:<br/>
+<ol>
+<li>
+BranchX was also used (in both populations) in the previous experiment
+</li>
+<li>
+The motif was the original JASPAR large - NOT the more recent version
+</li>
+</ol>
+</li>
+<li>=&gt; It might have been a mistake to investigate the PROBLEM under different conditions, since changing the conditions (branchX in particular, I suspect) may have ELIMINATED the problem.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/02 15:29:17</p>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<HTML>
+<PRE>
+02-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Collect branching factor results, and check negative control on seqlen experiment.
+- Write up VM2 seqlen experiments in the master labbook
+- Implement JASPAR-like challenge problem
+- Implement python script to generate challenge problem instances given a background model and a motif model (ie generalise gen_challenge).
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+
+--------------------------------------------------------------------------------
+WORKING:
+(- Write script to generate challenge problem instances given a background model and a motif model (ie generalise gen_challenge):
+  * Designing on paper.
+  * Seeing how the bfile format is interpreted/used within meme:
+    + Meme uses a function in "background.c" to parse the file that specifies the markov model. This function is called "read_markov_model()".
+    + Mast includes "background.h" (indirectly) and uses this function too. Perhaps I could use that function somehow.
+(Exp_SeqLen -r 100 -dir NegControl_likelihood/attempt2 -chall_prob VM -obj_fn likelihood -min_seqlen 200 -max_seqlen 2000 -seq_inc 200)
+    + Meme uses "read_markov_model" to set a double array, "back", which is stored in the dataset object. There doesn't seem to be any existing general utility for using the information returned by "read_markov_model". => I'll need to write any such low-level tools myself.
+)
+
+- Checking results from chromo:
+  * Chromo still not accessible (network problem).
+
+- What is the format of the files produced by "fasta-get-markov"? Doing a google on "bfile format markov" leads to a link related to meme:
+  * This link describes the format as follows:
+"The file must contain one line for each combination of 1, 2, ..., n-1 letters in the alphabet."
+"Each line must contain the letter combination followed by the letter combination's frequency (probability). All other lines in the file are ignored, including comment lines starting with '#'."
+  * Does it matter if two lines are presented for the same letter combination?
+  * Designing parser, given my interpretation of the bfile format (which I'll run by Tim later):
+    + Writing a lexer might be overkill for this simple format. Python may have some kind of tokenizer which I could use:
+      - Websites suggest the use of the "split" function to break a line into a sequence of tokens.
+    + Doing proper "top-down" parsing may also be overkill.
+  * Designed parser (on paper). It will parse the specified bfile of order n, and will return an array of n arrays. Each array will contain a (letter_comb, prob) pair, and there are alength^^i arrays in the ith array for 1<=i<=n.
+  * Implementing parser in python:
+    + Further design needs to occur: Designing required python classes:
+      - A markov_model class will be used to store the (letter_comb, probability) associations.
+      - A bfile_parser class will be used to parse the file and return a markov_model object.
+      - What will the bfile_parser use in order to get lines from the specified file?:
+        * I should probably use code like:
+"for line in fileinput.input(filename):", where fileinput.input(filename) returns a FileInput object, which is an "iterable" object.
+      - Implementing bfile parser, on Gerbil.
+
+- Pausing implementation of bfile parser: Looking at chromo jobs:
+  * My f***ing chromo shells must have crashed, yet again.
+  * Starting seqlen negative control one more time (now that the chromo queue is empty):
+Changing -p (inside Exp_SeqLen) to 0.733333.
+Exp_SeqLen -r 100 -dir NegControl_likelihood/attempt4 -chall_prob VM -obj_fn likelihood -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+  * Running the remaining yet-again-failed branching factor experiments:
+Exp_Commands_Attempt4
+
+- There is a discrepancy between the results I obtained under my "negative control" (likelihood fn on VM problem) and the results obtained for this fn on that challenge problem on 03-04. Investigating why this is the case:
+  * I can't see what exactly was run on 03-04 in order to produce those results, as I had used Exp_SeqLen.
+  * Instead, checking the input sequences and commands used on this most recent "control" experiment:
+    + Are there the correct number of mutations in each of the columns?:
+      -
+cat > ! tmp.txt
+ATAGTCGATACACAC
+TTCCTGTGATCCTAC
+ATAGTTGGAAGCTGC
+GTTTCCTTAACTTAC
+CGACGCGCCATCTGG
+CCTACCGAAATCTAG
+GTCCGCGCAATCTGC
+AGTCCGGTAACCTAC
+GTTGCCGTAACCCAC
+ATAGCCGTAATCTGC
+ATACCCCTAGTCTAC
+AATACCGCAGTCTCC
+ATTCCAAGTATCTAA
+ATCCCCGTAACCTAC
+AAGCTCCTCAACTAT
+ATTCCCCAAATATAC
+ACTCCCGTACTCTAA
+ATACTGGAGACTTCC
+ATTCCCGCCATCTAC
+CTTGCCGTAATTGAC
+
+(ie sites extracted from a set of input data sequences)
+      -
+chromo.imb.uq.edu.au-49% foreach site (`cat tmp.txt`)
+foreach? a.out $site ATTCCCGTAATCTAC
+foreach? end
+
+      - 
+chromo.imb.uq.edu.au-52% sd2 -s 4 -se < tmp2.txt
+ 4.6316  0.4340   
+    + This seems APPROXIMATELY correct. However, if it is SLIGHTLY bigger than it is supposed to (eg if the true mean edit distance to the planted seed is 5 cf 4), we would not notice it because the se is so large.
+    + Meme command used:
+meme TMP_seqs/challenge_reps.22576.i.1.p.tmp -w 15 -dna -mod oops -text -pc 21 -branch -param_V 100 -branching_factor 6 -global_obj likelihood -b 2   >! NegControl_likelihood/attempt4/SeqLen_200/meme.-dna.-mod.oops.-text.-pc.21.-branch.-param_V.100.-branching_factor.6.-global_obj.likelihood.-b.2.r.1.ATTCCCGTAATCTAC
+    + AHA!: There is a difference: "-b 2" was used. HOWEVER, this should not have affected the results of global search.
+    + TAKING A BREAK FROM THIS: I NEED TO FINISH THIS BEFORE I CONTINUE ANALYSIS OF RECENT RESULTS, HOWEVER.
+
+- Tim's suggestion (on the discrepancy between new and old results):
+  * SVN recover Exp_SeqLen from before (03-04), AND ANY OTHER scripts it used to use, and then re-run the corresponding (likelihood, vm) example. -> Get to the bottom of what was done differently, and hence where the error is.
+
+- Recovering old Exp_SeqLen:
+  * "svn log <file>" is not working: It hangs and then gets a time-out from ssh. Emailing Tim and asking him if he knows about this.
+  * svn commit is also hanging; certainly seems to be something wrong with svn, or my connection with it. This problem is occuring from both Gerbil and Chromo. WILL TRY AGAIN TOMORROW, OTHERWISE WILL DISCUSS THIS PROBLEM WITH TIM.
+
+- Markov_model:
+  * Will have a Markov_model_composite class, which agglomerates a set of i-order Markov_model objects.
+  * Looking at bfile format again:
+    + The probabilities of the order (1+) models sum to one; eg the probability for entry "ACG" should be read as "Pr(A && C && G)", rather than "Pr(G | A && C)".
+    + Pr(A|B) = Pr(A && B) | Pr(B), => 
+Pr(<TerminalLetter>|<AllLettersPriorToTerminalLetter>) =
+  Pr(<TerinalLetter> && <AllPrior>) / Pr(<AllPrior>)
+  * Eg:
+Pr(G|A) = Pr(AG)|Pr(A)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

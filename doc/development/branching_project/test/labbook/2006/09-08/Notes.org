@@ -1,0 +1,83 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+** Research question: In well-studied promoter sequences where the binding sites have been thoroughly searched for using experimental assays: For a given motif model M and known binding site instance X, is it often the case that there exists a second sequence Y in which Pr(Y|M) > Pr(X|M), where Y is *NOT* found to bind the TF for M?? If our challenge problem sequences were actual experimental sequences, perhaps our "Y" sites (with Pr(Y|M) >= Pr(X|M) despite being random) would in fact bind the TF in question; hence perhaps the reduction in PC (due to the "site identification" problem) is misleading, and is an error of the challenge problem??
+** We have attempted to theoretically quantify the effects of the SI problem and the random site high LLR motif estimation problem. However, there is a third theoretical problem which can occur which does not fall into either category, but which we cannot expect to avoid when using LLR as the alignment objective function:
+*** There can exist a substring of length w within a given sequence s such that the TOTAL SITE ALIGNMENT including that substring is HIGHER than the total site alignment including the PLANTED SITE p in that sequence, where Pr(s|M) is still lower than Pr(p|M).
+*** I suspect that this error accounts for the remaining disparity in the observed MEME PC and the PC that we get after only considering SI errors.
+
+* TASKS TODAY:
+** Work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) 
+** Double check our calculations of the effect of the "site identification" problem on PC: Check that we estimate PC of 0.87 using our Pr(Py > Px) calculations; our empirical observations suggest that the PC should be about 0.91
+*** FINISHED; The theoretical prediction of 0.87 is an UNDERESTIMATE, if anything!
+*** The prediction of partially overlapping sites in the empirical observation does not account for the difference.
+
+* OTHER TASKS:
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+
+* WORKING:
+** Double checking calculations of PC effect from site identification problem (using Pr(Py > Px)):
+*** For the medium problem:
+- Pr(Py > Px): estimated at 1.12*10-4
+- Pr(Py = Px): Previously estimated at 1/(4**10) = 1*10-6. I'm not sure if this calculation was correct. I think we may have made an *underestimate*.
+*** Checking the estimation of Pr(Py = Px):
+**** This may involve the modification of calc_E.py (if I want to be certain). Do this later.
+*** Re-calculating effect of Pr(Py > Px) on PC:
+**** The PC obtained when only considering mistakes due to Py > Px, is estimated at 0.876. This is significantly lower than the 0.913 estimated empirically, and we didn't even consider the possibility of Py = Px!!
+*** WHY does the empirical study get a higher PC cf the theoretical prediction?
+**** Revise the code that calculates the generative model PC:
+***** The site model file is read and converted in format as required. The pY arrays are then set using that matrix. "print_seed_info" is then called using those arrays.
+***** Currently, print_seed_info is used for calculating PC. This is different from the new PC calc method. Doesn't matter much, but it means that the predicted sites are not being formally printed out.
+***** I can easily change this by calling get_max() after get_pY for the generative model, and then printing out the obtained maxima:
+****** Implementing this change. However, I will still call "print_seed_info" in addition.
+******* I don't like the name "print_sites2" that I have used previously... Changing this name to "print_site_array".
+***** Testing this change to the code:
+****** Checking that it runs and produces sensible output: YES.
+****** MANUALLY (for a few examples) Checking that the PC obtained by calc_pc.py is the same as that printed out by print_seed_info:
+******* Eg 1 (using 1 and 2 as random number seeds for chall prob seq generation): Same PC reported (1).
+******* Eg 2 (using 3 and 4 as random number seeds): Same PC reported (0.73913).
+**** Running with the updated code (which prints the sites predicted using the generative model), to try to find out why the PC is higher than expected:
+***** In "experiments" dir in todays date.
+***** Extracting the ACTUAL site locations (using get_sites_fasta.py)
+***** Extracting the PREDICTED site locations (manually, using gawk)
+***** Looking at some examples with PC != 1:
+****** Rep 99:
+******* For sequence 8, known starts @ 85, predicted starts @ 90.
+******* IN THIS CASE, the sequence "CTTA" starts half way through planted motif. Judging from the motif model for this rep., this was a bit of a fluke. HOWEVER, fluke or no, this example led to a NON-ZERO TP contribution for that sequence, where we assumed that the TP would be zero.
+****** Trying to use grep to print out, for each predicted/known combination, all sites that differ (in sequence pairwise comparisons between known and predicted sites):
+******* This command does the trick:
+chromo.imb.uq.edu.au-427% grep -v -f known_sorted_99.txt pred_sorted_99.txt
+seq_8 90 10
+******* Running for all files:
+set i = 1
+while ($i <= 100)
+  grep -v -f known_sorted_$i".txt" pred_sorted_$i".txt" > ! mismatches_$i".txt"
+  grep -v -f pred_sorted_$i".txt" known_sorted_$i".txt" >> mismatches_$i".txt"
+  @ i = $i + 1
+end
+******* Listing replications of interest:
+wc -w mismatches_* | grep -v " 0 " | grep -Eo "mismatches_.*\.txt" 
+******** Files that contain known/predicted pairs in close proximity:
+99, 80, 58, 34, 12.
+******** For these files, given the # of mismatching sites we would have predicted PCs of:
+0.9048 in all 5 cases.
+******** In fact, the observed PCs were:
+0.951220
+0.980198
+0.904762
+0.941748
+0.980198
+******** Clearly rep 58 wasn't close enough to overlap.
+******** Printed the PCs of ALL OTHER REPS, and then added these "bad replication" PCs at the end of that file.
+********* Replacing the observed PCs with the PCs we would have expected, I get an average PC of 0.9105. This is STILL TOO HIGH!!
+******** For all other sites, they were either WRONG predictions, leading to zero TP for the given sequence, or CORRECT predictions leading to zero FP for that sequence (all TP instead).
+******** Emailing Tim about this attempt at explaining the difference in PC.
+** Working on program accuracy evaluation (alternatives to PC):
+*** I had previously decided to modularise this code in a way that allowed me to implement Tim's suggestion of comparing consensus sequences, and yet easily replace that measure of success with another when/if we decide to try other measures.
+*** Drawing mind-map to develop ideas on program structure. See paper.

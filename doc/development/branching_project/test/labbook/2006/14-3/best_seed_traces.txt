@@ -1,0 +1,413 @@
+TRACE WRITES FOR SPOINT 0:
+
+ALIGNED MAXIMUM SITES:
+17, 20: 	ATTCGGCTGATCTAC
+16, 373: 	AGTTCGGTGAACCAC
+14, 20: 	ATTTCCGCGATCGAC
+10, 20: 	AGTTGCGTAATTTAC
+9, 20: 	ACTTGCGTAAGCTAC
+5, 20: 	GTTCTGATAATCTAC
+4, 20: 	ATTCTGGTAATTGAC
+1, 310: 	AGTCCTGTATTCTAC
+18, 20: 	AGTGTCGAAATCTAC
+15, 3: 	AGTCAGGTAATCTTT
+13, 20: 	GTCCCAGTAATCCAC
+12, 20: 	CTTCAAGTAATCTCC
+2, 397: 	ATTGCGGTAGGCCCC
+19, 20: 	AGTCCCGAAGGCTAC
+11, 20: 	AGACCCGCACTCTAC
+8, 20: 	ATACCCTTCATCCAC
+7, 20: 	ATGCCCCTTCTCTAC
+6, 20: 	ATCCCCGTGGCCTAC
+3, 20: 	GTTCCCGCTATCTCC
+0, 20: 	ATCCCCGTAGAATAC
+wN = 20.000000
+COUNT MATRIX =
+  16    0    2    0    2    2    1    2   13   13    2    1    0   16    0 
+   1    1    3   14   12   11    2    3    1    2    1   17    4    3   19 
+   3    7    1    2    3    6   16    0    4    4    3    0    2    0    0 
+   0   12   14    4    3    1    1   15    2    1   14    2   14    1    1 
+
+====================POSITION 0 CALCULATIONS...====================
+j = 0, f= 0.800000, p= 0.250167
+llr[ij] = 0.92998767, llr*[ij] = 0.92998767
+sum_llr = 0.92998767, sum_llr* = 0.92998767
+f_alt = 0.773817, llr_alt[ij] = 0.87380153, sum_llr_alt = 0.87380153
+
+j = 1, f= 0.050000, p= 0.253665
+llr[ij] = -0.08119966, llr*[ij] = -0.08119966
+sum_llr = 0.84878801, sum_llr* = 0.84878801
+f_alt = 0.059698, llr_alt[ij] = -0.08636631, sum_llr_alt = 0.78743522
+
+j = 2, f= 0.150000, p= 0.246335
+llr[ij] = -0.07440830, llr*[ij] = -0.07440830
+sum_llr = 0.77437971, sum_llr* = 0.77437971
+f_alt = 0.154587, llr_alt[ij] = -0.07202708, sum_llr_alt = 0.71540814
+
+f && p == FALSE.
+j = 3, f= 0.000000, p= 0.249833
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 0.77437971, sum_llr* = 0.77437971
+f_alt = 0.011897, llr_alt[ij] = -0.03622016, sum_llr_alt = 0.67918798
+
+
+log_pop = -15.48759429
+==================END OF POSITION 0 CALCULATIONS.=================
+
+====================POSITION 1 CALCULATIONS...====================
+f && p == FALSE.
+j = 0, f= 0.000000, p= 0.250167
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 0.00000000, sum_llr* = 0.00000000
+f_alt = 0.011913, llr_alt[ij] = -0.03626847, sum_llr_alt = -0.03626847
+
+j = 1, f= 0.050000, p= 0.253665
+llr[ij] = -0.08119966, llr*[ij] = -0.08119966
+sum_llr = -0.08119966, sum_llr* = -0.08119966
+f_alt = 0.059698, llr_alt[ij] = -0.08636631, sum_llr_alt = -0.12263478
+
+j = 2, f= 0.350000, p= 0.246335
+llr[ij] = 0.12293489, llr*[ij] = 0.12293489
+sum_llr = 0.04173523, sum_llr* = 0.04173523
+f_alt = 0.345064, llr_alt[ij] = 0.11629953, sum_llr_alt = -0.00633526
+
+j = 3, f= 0.600000, p= 0.249833
+llr[ij] = 0.52568124, llr*[ij] = 0.52568124
+sum_llr = 0.56741647, sum_llr* = 0.56741647
+f_alt = 0.583325, llr_alt[ij] = 0.49463131, sum_llr_alt = 0.48829605
+
+
+log_pop = -26.83592366
+==================END OF POSITION 1 CALCULATIONS.=================
+
+====================POSITION 2 CALCULATIONS...====================
+j = 0, f= 0.100000, p= 0.250167
+llr[ij] = -0.09169569, llr*[ij] = -0.09169569
+sum_llr = -0.09169569, sum_llr* = -0.09169569
+f_alt = 0.107151, llr_alt[ij] = -0.09085209, sum_llr_alt = -0.09085209
+
+j = 1, f= 0.150000, p= 0.253665
+llr[ij] = -0.07880714, llr*[ij] = -0.07880714
+sum_llr = -0.17050284, sum_llr* = -0.17050284
+f_alt = 0.154936, llr_alt[ij] = -0.07638386, sum_llr_alt = -0.16723594
+
+j = 2, f= 0.050000, p= 0.246335
+llr[ij] = -0.07973338, llr*[ij] = -0.07973338
+sum_llr = -0.25023622, sum_llr* = -0.25023622
+f_alt = 0.059349, llr_alt[ij] = -0.08446889, sum_llr_alt = -0.25170484
+
+j = 3, f= 0.700000, p= 0.249833
+llr[ij] = 0.72120026, llr*[ij] = 0.72120026
+sum_llr = 0.47096404, sum_llr* = 0.47096404
+f_alt = 0.678563, llr_alt[ij] = 0.67800965, sum_llr_alt = 0.42630481
+
+
+log_pop = -36.25520445
+==================END OF POSITION 2 CALCULATIONS.=================
+
+====================POSITION 3 CALCULATIONS...====================
+f && p == FALSE.
+j = 0, f= 0.000000, p= 0.250167
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 0.00000000, sum_llr* = 0.00000000
+f_alt = 0.011913, llr_alt[ij] = -0.03626847, sum_llr_alt = -0.03626847
+
+j = 1, f= 0.700000, p= 0.253665
+llr[ij] = 0.71054487, llr*[ij] = 0.71054487
+sum_llr = 0.71054487, sum_llr* = 0.71054487
+f_alt = 0.678746, llr_alt[ij] = 0.66804263, sum_llr_alt = 0.63177416
+
+j = 2, f= 0.100000, p= 0.246335
+llr[ij] = -0.09015204, llr*[ij] = -0.09015204
+sum_llr = 0.62039283, sum_llr* = 0.62039283
+f_alt = 0.106968, llr_alt[ij] = -0.08922847, sum_llr_alt = 0.54254569
+
+j = 3, f= 0.200000, p= 0.249833
+llr[ij] = -0.04449538, llr*[ij] = -0.04449538
+sum_llr = 0.57589745, sum_llr* = 0.57589745
+f_alt = 0.202373, llr_alt[ij] = -0.04263628, sum_llr_alt = 0.49990941
+
+
+log_pop = -47.77315347
+==================END OF POSITION 3 CALCULATIONS.=================
+
+====================POSITION 4 CALCULATIONS...====================
+j = 0, f= 0.100000, p= 0.250167
+llr[ij] = -0.09169569, llr*[ij] = -0.09169569
+sum_llr = -0.09169569, sum_llr* = -0.09169569
+f_alt = 0.107151, llr_alt[ij] = -0.09085209, sum_llr_alt = -0.09085209
+
+j = 1, f= 0.600000, p= 0.253665
+llr[ij] = 0.51654805, llr*[ij] = 0.51654805
+sum_llr = 0.42485236, sum_llr* = 0.42485236
+f_alt = 0.583508, llr_alt[ij] = 0.48608641, sum_llr_alt = 0.39523432
+
+j = 2, f= 0.150000, p= 0.246335
+llr[ij] = -0.07440830, llr*[ij] = -0.07440830
+sum_llr = 0.35044406, sum_llr* = 0.35044406
+f_alt = 0.154587, llr_alt[ij] = -0.07202708, sum_llr_alt = 0.32320724
+
+j = 3, f= 0.150000, p= 0.249833
+llr[ij] = -0.07652384, llr*[ij] = -0.07652384
+sum_llr = 0.27392022, sum_llr* = 0.27392022
+f_alt = 0.154754, llr_alt[ij] = -0.07412060, sum_llr_alt = 0.24908663
+
+
+log_pop = -53.25155779
+==================END OF POSITION 4 CALCULATIONS.=================
+
+====================POSITION 5 CALCULATIONS...====================
+j = 0, f= 0.100000, p= 0.250167
+llr[ij] = -0.09169569, llr*[ij] = -0.09169569
+sum_llr = -0.09169569, sum_llr* = -0.09169569
+f_alt = 0.107151, llr_alt[ij] = -0.09085209, sum_llr_alt = -0.09085209
+
+j = 1, f= 0.550000, p= 0.253665
+llr[ij] = 0.42564612, llr*[ij] = 0.42564612
+sum_llr = 0.33395043, sum_llr* = 0.33395043
+f_alt = 0.535889, llr_alt[ij] = 0.40079688, sum_llr_alt = 0.30994480
+
+j = 2, f= 0.300000, p= 0.246335
+llr[ij] = 0.05912756, llr*[ij] = 0.05912756
+sum_llr = 0.39307799, sum_llr* = 0.39307799
+f_alt = 0.297445, llr_alt[ij] = 0.05607931, sum_llr_alt = 0.36602410
+
+j = 3, f= 0.050000, p= 0.249833
+llr[ij] = -0.08043856, llr*[ij] = -0.08043856
+sum_llr = 0.31263943, sum_llr* = 0.31263943
+f_alt = 0.059516, llr_alt[ij] = -0.08537857, sum_llr_alt = 0.28064554
+
+
+log_pop = -59.50434632
+==================END OF POSITION 5 CALCULATIONS.=================
+
+====================POSITION 6 CALCULATIONS...====================
+j = 0, f= 0.050000, p= 0.250167
+llr[ij] = -0.08050521, llr*[ij] = -0.08050521
+sum_llr = -0.08050521, sum_llr* = -0.08050521
+f_alt = 0.059532, llr_alt[ij] = -0.08546481, sum_llr_alt = -0.08546481
+
+j = 1, f= 0.100000, p= 0.253665
+llr[ij] = -0.09308460, llr*[ij] = -0.09308460
+sum_llr = -0.17358981, sum_llr* = -0.17358981
+f_alt = 0.107317, llr_alt[ij] = -0.09231716, sum_llr_alt = -0.17778197
+
+j = 2, f= 0.800000, p= 0.246335
+llr[ij] = 0.94233689, llr*[ij] = 0.94233689
+sum_llr = 0.76874708, sum_llr* = 0.76874708
+f_alt = 0.773635, llr_alt[ij] = 0.88535526, sum_llr_alt = 0.70757329
+
+j = 3, f= 0.050000, p= 0.249833
+llr[ij] = -0.08043856, llr*[ij] = -0.08043856
+sum_llr = 0.68830852, sum_llr* = 0.68830852
+f_alt = 0.059516, llr_alt[ij] = -0.08537857, sum_llr_alt = 0.62219472
+
+
+log_pop = -73.27051670
+==================END OF POSITION 6 CALCULATIONS.=================
+
+====================POSITION 7 CALCULATIONS...====================
+j = 0, f= 0.100000, p= 0.250167
+llr[ij] = -0.09169569, llr*[ij] = -0.09169569
+sum_llr = -0.09169569, sum_llr* = -0.09169569
+f_alt = 0.107151, llr_alt[ij] = -0.09085209, sum_llr_alt = -0.09085209
+
+j = 1, f= 0.150000, p= 0.253665
+llr[ij] = -0.07880714, llr*[ij] = -0.07880714
+sum_llr = -0.17050284, sum_llr* = -0.17050284
+f_alt = 0.154936, llr_alt[ij] = -0.07638386, sum_llr_alt = -0.16723594
+
+f && p == FALSE.
+j = 2, f= 0.000000, p= 0.246335
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = -0.17050284, sum_llr* = -0.17050284
+f_alt = 0.011730, llr_alt[ij] = -0.03571291, sum_llr_alt = -0.20294885
+
+j = 3, f= 0.750000, p= 0.249833
+llr[ij] = 0.82445921, llr*[ij] = 0.82445921
+sum_llr = 0.65395638, sum_llr* = 0.65395638
+f_alt = 0.726183, llr_alt[ij] = 0.77484197, sum_llr_alt = 0.57189312
+
+
+log_pop = -86.34964424
+==================END OF POSITION 7 CALCULATIONS.=================
+
+====================POSITION 8 CALCULATIONS...====================
+j = 0, f= 0.650000, p= 0.250167
+llr[ij] = 0.62064940, llr*[ij] = 0.62064940
+sum_llr = 0.62064940, sum_llr* = 0.62064940
+f_alt = 0.630960, llr_alt[ij] = 0.58371138, sum_llr_alt = 0.58371138
+
+j = 1, f= 0.050000, p= 0.253665
+llr[ij] = -0.08119966, llr*[ij] = -0.08119966
+sum_llr = 0.53944974, sum_llr* = 0.53944974
+f_alt = 0.059698, llr_alt[ij] = -0.08636631, sum_llr_alt = 0.49734506
+
+j = 2, f= 0.200000, p= 0.246335
+llr[ij] = -0.04167465, llr*[ij] = -0.04167465
+sum_llr = 0.49777509, sum_llr* = 0.49777509
+f_alt = 0.202206, llr_alt[ij] = -0.03991587, sum_llr_alt = 0.45742919
+
+j = 3, f= 0.100000, p= 0.249833
+llr[ij] = -0.09156241, llr*[ij] = -0.09156241
+sum_llr = 0.40621268, sum_llr* = 0.40621268
+f_alt = 0.107135, llr_alt[ij] = -0.09071170, sum_llr_alt = 0.36671749
+
+
+log_pop = -94.47389785
+==================END OF POSITION 8 CALCULATIONS.=================
+
+====================POSITION 9 CALCULATIONS...====================
+j = 0, f= 0.650000, p= 0.250167
+llr[ij] = 0.62064940, llr*[ij] = 0.62064940
+sum_llr = 0.62064940, sum_llr* = 0.62064940
+f_alt = 0.630960, llr_alt[ij] = 0.58371138, sum_llr_alt = 0.58371138
+
+j = 1, f= 0.100000, p= 0.253665
+llr[ij] = -0.09308460, llr*[ij] = -0.09308460
+sum_llr = 0.52756479, sum_llr* = 0.52756479
+f_alt = 0.107317, llr_alt[ij] = -0.09231716, sum_llr_alt = 0.49139422
+
+j = 2, f= 0.200000, p= 0.246335
+llr[ij] = -0.04167465, llr*[ij] = -0.04167465
+sum_llr = 0.48589014, sum_llr* = 0.48589014
+f_alt = 0.202206, llr_alt[ij] = -0.03991587, sum_llr_alt = 0.45147835
+
+j = 3, f= 0.050000, p= 0.249833
+llr[ij] = -0.08043856, llr*[ij] = -0.08043856
+sum_llr = 0.40545158, sum_llr* = 0.40545158
+f_alt = 0.059516, llr_alt[ij] = -0.08537857, sum_llr_alt = 0.36609978
+
+
+log_pop = -102.58292948
+==================END OF POSITION 9 CALCULATIONS.=================
+
+====================POSITION 10 CALCULATIONS...====================
+j = 0, f= 0.100000, p= 0.250167
+llr[ij] = -0.09169569, llr*[ij] = -0.09169569
+sum_llr = -0.09169569, sum_llr* = -0.09169569
+f_alt = 0.107151, llr_alt[ij] = -0.09085209, sum_llr_alt = -0.09085209
+
+j = 1, f= 0.050000, p= 0.253665
+llr[ij] = -0.08119966, llr*[ij] = -0.08119966
+sum_llr = -0.17289536, sum_llr* = -0.17289536
+f_alt = 0.059698, llr_alt[ij] = -0.08636631, sum_llr_alt = -0.17721840
+
+j = 2, f= 0.150000, p= 0.246335
+llr[ij] = -0.07440830, llr*[ij] = -0.07440830
+sum_llr = -0.24730365, sum_llr* = -0.24730365
+f_alt = 0.154587, llr_alt[ij] = -0.07202708, sum_llr_alt = -0.24924548
+
+j = 3, f= 0.700000, p= 0.249833
+llr[ij] = 0.72120026, llr*[ij] = 0.72120026
+sum_llr = 0.47389660, sum_llr* = 0.47389660
+f_alt = 0.678563, llr_alt[ij] = 0.67800965, sum_llr_alt = 0.42876417
+
+
+log_pop = -112.06086151
+==================END OF POSITION 10 CALCULATIONS.=================
+
+====================POSITION 11 CALCULATIONS...====================
+j = 0, f= 0.050000, p= 0.250167
+llr[ij] = -0.08050521, llr*[ij] = -0.08050521
+sum_llr = -0.08050521, sum_llr* = -0.08050521
+f_alt = 0.059532, llr_alt[ij] = -0.08546481, sum_llr_alt = -0.08546481
+
+j = 1, f= 0.850000, p= 0.253665
+llr[ij] = 1.02783710, llr*[ij] = 1.02783710
+sum_llr = 0.94733189, sum_llr* = 0.94733189
+f_alt = 0.821603, llr_alt[ij] = 0.96558185, sum_llr_alt = 0.88011704
+
+f && p == FALSE.
+j = 2, f= 0.000000, p= 0.246335
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 0.94733189, sum_llr* = 0.94733189
+f_alt = 0.011730, llr_alt[ij] = -0.03571291, sum_llr_alt = 0.84440413
+
+j = 3, f= 0.100000, p= 0.249833
+llr[ij] = -0.09156241, llr*[ij] = -0.09156241
+sum_llr = 0.85576949, sum_llr* = 0.85576949
+f_alt = 0.107135, llr_alt[ij] = -0.09071170, sum_llr_alt = 0.75369243
+
+
+log_pop = -129.17625122
+==================END OF POSITION 11 CALCULATIONS.=================
+
+====================POSITION 12 CALCULATIONS...====================
+f && p == FALSE.
+j = 0, f= 0.000000, p= 0.250167
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 0.00000000, sum_llr* = 0.00000000
+f_alt = 0.011913, llr_alt[ij] = -0.03626847, sum_llr_alt = -0.03626847
+
+j = 1, f= 0.200000, p= 0.253665
+llr[ij] = -0.04753977, llr*[ij] = -0.04753977
+sum_llr = -0.04753977, sum_llr* = -0.04753977
+f_alt = 0.202555, llr_alt[ij] = -0.04557546, sum_llr_alt = -0.08184393
+
+j = 2, f= 0.100000, p= 0.246335
+llr[ij] = -0.09015204, llr*[ij] = -0.09015204
+sum_llr = -0.13769182, sum_llr* = -0.13769182
+f_alt = 0.106968, llr_alt[ij] = -0.08922847, sum_llr_alt = -0.17107240
+
+j = 3, f= 0.700000, p= 0.249833
+llr[ij] = 0.72120026, llr*[ij] = 0.72120026
+sum_llr = 0.58350844, sum_llr* = 0.58350844
+f_alt = 0.678563, llr_alt[ij] = 0.67800965, sum_llr_alt = 0.50693725
+
+
+log_pop = -140.84642001
+==================END OF POSITION 12 CALCULATIONS.=================
+
+====================POSITION 13 CALCULATIONS...====================
+j = 0, f= 0.800000, p= 0.250167
+llr[ij] = 0.92998767, llr*[ij] = 0.92998767
+sum_llr = 0.92998767, sum_llr* = 0.92998767
+f_alt = 0.773817, llr_alt[ij] = 0.87380153, sum_llr_alt = 0.87380153
+
+j = 1, f= 0.150000, p= 0.253665
+llr[ij] = -0.07880714, llr*[ij] = -0.07880714
+sum_llr = 0.85118053, sum_llr* = 0.85118053
+f_alt = 0.154936, llr_alt[ij] = -0.07638386, sum_llr_alt = 0.79741768
+
+f && p == FALSE.
+j = 2, f= 0.000000, p= 0.246335
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 0.85118053, sum_llr* = 0.85118053
+f_alt = 0.011730, llr_alt[ij] = -0.03571291, sum_llr_alt = 0.76170477
+
+j = 3, f= 0.050000, p= 0.249833
+llr[ij] = -0.08043856, llr*[ij] = -0.08043856
+sum_llr = 0.77074197, sum_llr* = 0.77074197
+f_alt = 0.059516, llr_alt[ij] = -0.08537857, sum_llr_alt = 0.67632620
+
+
+log_pop = -156.26125942
+==================END OF POSITION 13 CALCULATIONS.=================
+
+====================POSITION 14 CALCULATIONS...====================
+f && p == FALSE.
+j = 0, f= 0.000000, p= 0.250167
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 0.00000000, sum_llr* = 0.00000000
+f_alt = 0.011913, llr_alt[ij] = -0.03626847, sum_llr_alt = -0.03626847
+
+j = 1, f= 0.950000, p= 0.253665
+llr[ij] = 1.25442346, llr*[ij] = 1.25442346
+sum_llr = 1.25442346, sum_llr* = 1.25442346
+f_alt = 0.916841, llr_alt[ij] = 1.17806583, sum_llr_alt = 1.14179736
+
+f && p == FALSE.
+j = 2, f= 0.000000, p= 0.246335
+llr[ij] = 0.00000000, llr*[ij] = 0.00000000
+sum_llr = 1.25442346, sum_llr* = 1.25442346
+f_alt = 0.011730, llr_alt[ij] = -0.03571291, sum_llr_alt = 1.10608445
+
+j = 3, f= 0.050000, p= 0.249833
+llr[ij] = -0.08043856, llr*[ij] = -0.08043856
+sum_llr = 1.17398490, sum_llr* = 1.17398490
+f_alt = 0.059516, llr_alt[ij] = -0.08537857, sum_llr_alt = 1.02070589
+
+
+log_pop = -179.74095744
+==================END OF POSITION 14 CALCULATIONS.=================

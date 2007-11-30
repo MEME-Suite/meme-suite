@@ -1,0 +1,139 @@
+<HTML>
+<PRE>
+15-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Rerunning seed enumeration with "X" as and additional possible character.
+
+- Update labbook: recent plots.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+(
+- Adjusing exhaustive search so that it considers a fifth letter, "X":
+  * In meme.c:
+    + OLD:
+    explore_seeds(NULL, 0, 'X', ES_SEED_LEN, "ACGT", 4, dataset->samples,
+                  dataset->n_samples, lmap, dataset->back);
+    + NEW:
+    explore_seeds(NULL, 0, 'X', ES_SEED_LEN, "ACGTX", 5, dataset->samples,
+                  dataset->n_samples, lmap, dataset->back);
+  * In meme.c: Updating lmap creation.
+)
+
+- Checking the plot of the distribution of the number of seeds with IC > IC_true:
+  * Must have made a mistake as there SHOULD be SOME MORE with IC >= IC_true cf just ">" => rerunning:
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir rerunning_greaterorequal -S -pc 21 -F -branch -S -branching_factor 6
+    + Must cancel jobs, as I had made some coding changes yesterday that are not yet complete (but which have been compiled): 
+    + The queue is very full. Even using the special queue, 100 reps will take around 40 minutes to complete -> I won't finish doing this re-run as I don't think it's worth-while. Instead, finishing adaptation of exhaustive search so seeds can include a fifth letter, "X":
+
+- In 15-06/testing_charX:
+  * challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -dir test1 -S -pc 21 -F -branch -S -branching_factor 6
+  * meme ../TMP_seqs/challenge_reps_jaspar_enum.1586.i.1.p.tmp -w 10 -dna -mod oops -text -pc 21 -branch -branching_factor 6 -explore_seeds 4 -bfile tmp/meme.-dna.-mod.oops.-text.-pc.21.-branch.-branching_factor.6.r.1"bfile.tmp"
+  * TESTING char X consideration:
+node54.imb.uq.edu.au-6% time meme ../TMP_seqs/challenge_reps_jaspar_enum.1586.i.1.p.tmp -w 10 -dna -mod oops -text -pc 21 -branch -branching_factor 6 -explore_seeds 10 -bfile tmp/meme.-dna.-mod.oops.-text.-pc.21.-branch.-branching_factor.6.r.1"bfile.tmp" > & ! tmp/OUTPUT.txt
+    + Seems to be working... Starting 100 of them during lunch.
+
+- 
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir testrun -S -pc 21 -F -branch -S -branching_factor 6
+ =>> PBS: job killed: walltime 956sec exceeded limit 900sec -> Re-running with different walltime.
+  * Will take about 70 minutes to complete one batch, and there's a total of 3 batches => about 3.5 hours for all three batches to complete.
+  * Once one batch is complete, look at the results from the batch to check that they are valid. Work on labbook until then.
+
+- Updating labbook:
+  * FIRST: Committing changes on chromo, updating on denim, and then CHECKING that IC calculation is correct for seeds with X contained:
+    + In a TEMP dir for today:
+meme seqs_JASP.s -w 10 -dna -mod oops -text -pc 21 -branch -branching_factor 6 -explore_seeds 4 -bfile bfile.tmp
+    + The frequency columns used for "X" (the "background" character) appear to be correct => I'm satisfied the expansion to explore_seed is correct.
+
+- Damn! Just discovered mistake in challenge_reps_jaspar_enum with character "X" as a possibility:
+  * Fixed (although there may be other bugs).
+  * Re-running:
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir testrun2 -S -pc 21 -F -branch -S -branching_factor 6
+
+- Generating boxplot inputs: (In /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/15-06/testing_charX/testrun2):
+gawk '/HIGHEST IC SEED/ {print $6}' meme.-dna.-mod.oops.-text.-pc.21.-branch.-branching_factor.6.r.*_2 > MAX_IC_seed_pcs.tmp
+gawk '/HIGHEST PC SEED/ {print $6}' meme.-dna.-mod.oops.-text.-pc.21.-branch.-branching_factor.6.r.*_2 > MAX_PC_seed_pcs.tmp
+
+chromo.imb.uq.edu.au-26% more R_boxplot_inputcommands.txt 
+png("PC_Boxplot.png", height = 400, width = 2000)
+l=c("substr", "branch", "branch+EM", "max_PC_seed", "max_IC_seed")
+par(mfcol=c(1,3))
+
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/br
+anching_project/test/experiments/12-06/challenge_reps_enum/tmpdir2/subseq_pcs.tm
+p"), 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/br
+anching_project/test/experiments/12-06/challenge_reps_enum/tmpdir2/branching_pcs
+.tmp"), 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/br
+anching_project/test/experiments/12-06/challenge_reps_enum/tmpdir2/branch_EM_pcs
+.tmp"), 
+scan("MAX_PC_seed_pcs.tmp"), 
+scan("MAX_IC_seed_pcs.tmp"),
+names=l)
+title(main="Accuracy of different searches - JASPAR 2", sub = "Search used")
+
+dev.off()
+
+  *
+R --no-save < R_boxplot_inputcommands.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

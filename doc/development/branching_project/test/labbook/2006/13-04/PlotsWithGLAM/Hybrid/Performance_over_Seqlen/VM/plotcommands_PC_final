@@ -1,0 +1,5 @@
+plot "PC_final_class" with errorlines
+replot "PC_final_likelihood" with errorlines
+replot "PC_final_llr" with errorlines
+replot "PC_final_llr_pop" with errorlines
+replot "PC_final_glam" with errorlines

@@ -37,7 +37,8 @@ $usage = <<USAGE;		# usage message
 
 	<rep_dir>	directory for report
 	<pgm> 		program name
-	<log>		log file name (host:dir/name)
+        <log>           log file name ([host]:dir/name)
+			host may be omitted if log file is on this cpu
 	<types>		string containing one letter plot-usage types (rumc)
 
 	Move the log files to the current directory, appending
@@ -45,6 +46,8 @@ $usage = <<USAGE;		# usage message
 	Run plot-usage to create usage figures.
 	Create usage report combining all figures in file usage-report.ps
 	and copy it to report directory.
+
+        Uses cp and rm if host is omitted otherwise uses scp and ssh.
 
         Copyright
         (2000-2006) The Regents of the University of California.

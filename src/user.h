@@ -35,4 +35,17 @@
 #define MNAME 20		/* names of known motifs */
 #define NMOTIFS MAXG		/* maximum number of known motifs */
 
+
+/* default size of heap for branching search */
+#define HSIZE 64
+#define HS_DECREASE 2
+
+/* default branching factor for branching search */
+#define BFACTOR 3
+
+/* Amount of error tolerated in probability column sums (they should sum to
+   approximately 1): */
+#define ERR_EPSILON 0.01
+
+
 #endif

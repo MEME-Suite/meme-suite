@@ -1,0 +1,178 @@
+<HTML>
+<PRE>
+05-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish fixing py_seed errors in challenge_reps script (DONE), commit changes (DONE), TEST (!!) (DONE), and start re-running control experiment and VM2 experiments (DONE).
+  * ALSO, change challenge_reps/other scripts so that the experimental scripts used are copied to the specified experimental directory. DONE.
+- Continue implementing python script to generate challenge problem instances given a background model and a motif model (ie generalise gen_challenge):
+  * Finish implementing parser and markov model classes. Test.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Jobs on chromo yet again failed to be submitted, because shell connection to chromo broke down.
+  * IDEA: In the future, try running experiments from a raw cygwin shell with ssh to chromo, rather than from a shell within xwindows.
+  * Re-running exp_commands from experiments/04-05:
+cat > exp_commands2
+#! /bin/csh -v
+Exp_SeqLen -r 100 -dir class/ -chall_prob VM2 -obj_fn class -min_seqlen 1000 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir glam/ -chall_prob VM2 -obj_fn glam -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir likelihood/ -chall_prob VM2 -obj_fn likelihood -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir llr/ -chall_prob VM2 -obj_fn llr -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+Exp_SeqLen -r 100 -dir llr_pop/ -chall_prob VM2 -obj_fn llr_pop -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -p 0.96
+    + From a separate cygwin shell:
+
+- Work on bfile_parser etc.:
+  * methods for parsing grammatical constructs and tokens are written. NEXT, implement "Composite_markov_model", "markov_model", and "Seq_prob" classes. (~ 2 hours). THEN, test markov model objects and their methods, and test parser and its methods.
+    + Composite_markov_model:
+      - PAUSED.
+
+- Checking results of "control" experiments from last night:
+  * VM/likelihood:
+    (+ ssh on chromo closed down on me again. Looked on the internet in response to error message, "read from remote host" "connection reset by peer":
+
+Maybe this is due to firewalls closing the connection when no traffic passes for a period of time. As a workaround to the problem, once you login to the host, you might try running:
+
+ping -i 10 localhost
+
+on the ssh server side of the connection (to generate traffic on that channel).
+  * Several sources suggest that toggling a setting (eg. "KeepAlive") in /etc/ssh/sshd_config may help.
+    )
+    + Chromo finally working better -> Generated plot. IT LOOKS DIFFERENT TO THE PREVIOUS COMPARABLE PLOT!!. I'm worried about this. Halting VM2 experiments, and investigating this difference (between old and new results for VM/likelihood):
+      - See experiments/05-05/Resolving_Diff_2:
+OLD:
+./Exp_SeqLen -r 100 -dir "./Likelihood" -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -probmod VM -obj_fn likelihood
+NEW:
+Exp_SeqLen -r 100 -dir "./Likelihood" -min_seqlen 200 -max_seqlen 2000 -seq_inc 200 -chall_prob VM -obj_fn likelihood -p 0.7333
+
+- Bfile parser is written and largely tested. Do a few more tests and then implement background sequence and site sequence generation.
+
+- SATURDAY, 06-05: Comparison of VM/likelihood results under old and new script frameworks:
+  * I want to throroughly examine any differences between the results from 05-05 cf 03-04, and account for these differences.
+  * Producing plot of OLD VM/likelihood results cf new:
+    + ProcessMemeResults, GenPlotData
+    +
+cat > ! plotcommands_PC_final
+plot "PC_final_OLD" with errorlines
+replot "PC_final_NEW" with errorlines
+
+cat > ! plotcommands_PC_global
+plot "PC_global_OLD" with errorlines
+replot "PC_global_NEW" with errorlines
+
+cat > ! plotcommands_Min_De
+plot "Min_De_OLD" with errorlines
+replot "Min_De_NEW" with errorlines
+
+plotgen -file plotcommands_PC_final -xlabel "Sequence Length" -ylabel "PC after EM" -title "Comparison of old and new VM/likelihood results"-yrange 0 : 1 -f
+plotgen -file plotcommands_PC_global -xlabel "Sequence Length" -ylabel "PC after global search" -title "Comparison of old and new VM/likelihood results" -yrange 0 : 1 -f
+plotgen -file plotcommands_Min_De -xlabel "Sequence Length" -ylabel "Minimum De" -title "Comparison of old and new VM/likelihood results" -yrange 0 : 10 -f
+
+  * The plots indicate no significant difference between the results from the OLD framework cf the NEW framework.
+
+- Starting VM2 experiments again, now that I can be confident the new framework is using seeds correctly:
+  * Running the last few experiments that were set up on 04-05: exp_commands4
+  * Running from Emma's computer to avoid problems with chromo shell shutting down.
+
+- Continuing testing bfile parser and markov model objects:
+  * I'm satisfied that existing methods are correct.
+  * NEXT TASK: Background sequence generation, given the composite markov model object:
+
+- VM2 experiments have finished. Collecting results as I had done before:
+  * ProcessMemeResults, GenPlotData
+  *
+cat > ! plotcommands_final
+plot "class/PC_final_class" with errorlines
+replot "glam/PC_final_glam" with errorlines
+replot "likelihood/PC_final_likelihood" with errorlines
+replot "llr/PC_final_llr" with errorlines
+replot "llr_pop/PC_final_llr_pop" with errorlines
+
+cat > ! plotcommands_global
+plot "class/PC_global_class" with errorlines
+replot "glam/PC_global_glam" with errorlines
+replot "likelihood/PC_global_likelihood" with errorlines
+replot "llr/PC_global_llr" with errorlines
+replot "llr_pop/PC_global_llr_pop" with errorlines
+
+cat > ! plotcommands
+plot "PC_final_." with errorlines
+replot "PC_global_." with errorlines"
+
+foreach dir (class glam likelihood llr llr_pop)
+  echo 'plot "PC_final_'$dir'" with errorlines\nreplot "PC_global_'$dir'" with errorlines' > ! $dir/plotcommands
+end
+
+foreach dir (class glam likelihood llr llr_pop)
+  cd $dir
+  plotgen -file plotcommands -xlabel "Sequence Length" -ylabel "PC" -title "Effect of EM under VM2 challenge problem: $dir" -yrange 0 : 1 -f -png "Effect_of_EM_$dir"
+  plotgen -file plotcommands -xlabel "Sequence Length" -ylabel "PC" -title "Effect of EM under VM2 challenge problem: $dir" -yrange 0 : 1 -f -ps "Effect_of_EM_$dir"
+  cd ..
+end
+
+plotgen -file plotcommands_global -xlabel "Sequence Length" -ylabel "PC" -title "PC after global search: VM2 challenge problem" -yrange 0 : 1 -f -ps "PC_after_global_VM2"
+plotgen -file plotcommands_global -xlabel "Sequence Length" -ylabel "PC" -title "PC after global search: VM2 challenge problem" -yrange 0 : 1 -f -png "PC_after_global_VM2"
+
+plotgen -file plotcommands_final -xlabel "Sequence Length" -ylabel "PC" -title "PC after EM: VM2 challenge problem" -yrange 0 : 1 -f -ps "PC_EM_VM2"
+plotgen -file plotcommands_final -xlabel "Sequence Length" -ylabel "PC" -title "PC after EM: VM2 challenge problem" -yrange 0 : 1 -f -png "PC_EM_VM2"
+
+  * Results are almost identical to previous VM2 results. This is unexpected, as the use of random number seeds should have been different in the updated version:
+    + Trying to check that the sequences are identical between the two attempts. Not having much success with it:
+      - 
+foreach dir ( */SeqLen* )
+foreach file ( `grep -Eoh "TMP_seqs/challenge_reps\.[[:digit:]]+\.i\.[[:digit:]]+\.p.tmp" $dir/meme*` )
+echo $dir
+ls $file | & grep -iv "no such"
+end
+end
+      - It seems that, for the attempt on 19-04, none of the input files (that gave rise to the output data) are available anymore, even though thousands of other files are available. Bizzare.
+      - The input data is NOT identical between the two attempts:
+        * The motif sequences are identical for the very first run, but from then on they differ.
+        * NEXT: find out why the overall final results are almost identical even though the input datasets differ significantly.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

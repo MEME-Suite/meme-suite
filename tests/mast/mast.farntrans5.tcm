@@ -1,3 +1,4 @@
+<<<<<<< .working
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
@@ -330,3 +331,346 @@ CPU: rocks-155.sdsc.edu
 Time 0.011998 secs.
 
 mast meme/meme.farntrans5.tcm
+=======
+********************************************************************************
+MAST - Motif Alignment and Search Tool
+********************************************************************************
+	MAST version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+
+	For further information on how to interpret these results or to get
+	a copy of the MAST software please access http://meme.nbcr.net.
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+	If you use this program in your research, please cite:
+
+	Timothy L. Bailey and Michael Gribskov,
+	"Combining evidence using p-values: application to sequence homology
+	searches", Bioinformatics, 14(48-54), 1998.
+********************************************************************************
+
+
+********************************************************************************
+DATABASE AND MOTIFS
+********************************************************************************
+	DATABASE /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/farntrans5.s (peptide)
+	Last updated on Wed Nov 14 14:46:58 2007
+	Database contains 5 sequences, 1900 residues
+
+	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/meme/meme.farntrans5.tcm (peptide)
+	MOTIF WIDTH BEST POSSIBLE MATCH
+	----- ----- -------------------
+	  1    30   GGFQGRPNKEVHTCYTYWALAALAILNKLH
+	  2    14   INREKHIQYIKSCQ
+
+	PAIRWISE MOTIF CORRELATIONS:
+	MOTIF     1
+	----- -----
+	   2   0.27
+	No overly similar pairs (correlation > 0.60) found.
+
+	Random model letter frequencies (from non-redundant database):
+	A 0.073 C 0.018 D 0.052 E 0.062 F 0.040 G 0.069 H 0.022 I 0.056 K 0.058 
+	L 0.092 M 0.023 N 0.046 P 0.051 Q 0.041 R 0.052 S 0.074 T 0.059 V 0.064 
+	W 0.013 Y 0.033 
+********************************************************************************
+
+
+********************************************************************************
+SECTION I: HIGH-SCORING SEQUENCES
+********************************************************************************
+	- Each of the following 5 sequences has E-value less than 10.
+	- The E-value of a sequence is the expected number of sequences
+	  in a random database of the same size that would match the motifs as
+	  well as the sequence does and is equal to the combined p-value of the
+	  sequence times the number of sequences in the database.
+	- The combined p-value of a sequence measures the strength of the
+	  match of the sequence to all the motifs and is calculated by
+	    o finding the score of the single best match of each motif
+	      to the sequence (best matches may overlap),
+	    o calculating the sequence p-value of each score,
+	    o forming the product of the p-values,
+	    o taking the p-value of the product.
+	- The sequence p-value of a score is defined as the
+	  probability of a random sequence of the same length containing
+	  some match with as good or better a score.
+	- The score for the match of a position in a sequence to a motif
+	  is computed by by summing the appropriate entry from each column of
+	  the position-dependent scoring matrix that represents the motif.
+	- Sequences shorter than one or more of the motifs are skipped.
+	- The table is sorted by increasing E-value.
+********************************************************************************
+
+SEQUENCE NAME                      DESCRIPTION                   E-VALUE  LENGTH
+-------------                      -----------                   -------- ------
+BET2_YEAST                         YPT1/SEC4 PROTEINS GERANY...    8.3e-26    325
+RATRABGERB                         Rat rab geranylgeranyl tr...    2.7e-25    331
+CAL1_YEAST                         RAS PROTEINS GERANYLGERAN...    2.1e-22    376
+PFTB_RAT                           PROTEIN FARNESYLTRANSFERA...    2.2e-21    437
+RAM1_YEAST                         PROTEIN FARNESYLTRANSFERA...    4.4e-19    431
+
+********************************************************************************
+
+
+
+********************************************************************************
+SECTION II: MOTIF DIAGRAMS
+********************************************************************************
+	- The ordering and spacing of all non-overlapping motif occurrences
+	  are shown for each high-scoring sequence listed in Section I.
+	- A motif occurrence is defined as a position in the sequence whose
+	  match to the motif has POSITION p-value less than 0.0001.
+	- The POSITION p-value of a match is the probability of
+	  a single random subsequence of the length of the motif
+	  scoring at least as well as the observed match.
+	- For each sequence, all motif occurrences are shown unless there
+	  are overlaps.  In that case, a motif occurrence is shown only if its
+	  p-value is less than the product of the p-values of the other
+	  (lower-numbered) motif occurrences that it overlaps.
+	- The table also shows the E-value of each sequence.
+	- Spacers and motif occurences are indicated by
+	   o -d-    `d' residues separate the end of the preceding motif 
+		    occurrence and the start of the following motif occurrence
+	   o [n]  occurrence of motif `n' with p-value less than 0.0001.
+********************************************************************************
+
+SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
+-------------                      --------  -------------
+BET2_YEAST                          8.3e-26  6_[2]_3_[1]_1_[2]_4_[1]_4_[2]_
+                                             3_[1]_18_[1]_21_[1]_1_[2]_4_[1]_24
+RATRABGERB                          2.7e-25  17_[2]_34_[2]_3_[1]_1_[2]_3_[1]_
+                                             1_[2]_3_[1]_18_[1]_1_[2]_4_[1]_26
+CAL1_YEAST                          2.1e-22  35_[2]_76_[2]_50_[2]_1_[1]_40_
+                                             [1]_22_[1]_20
+PFTB_RAT                            2.2e-21  72_[2]_51_[1]_4_[2]_3_[1]_1_[2]_
+                                             3_[1]_1_[2]_4_[1]_32_[1]_60
+RAM1_YEAST                          4.4e-19  144_[1]_5_[2]_4_[1]_1_[2]_4_[1]_
+                                             1_[2]_4_[1]_4_[2]_5_[1]_35_[2]_4
+
+********************************************************************************
+
+
+
+********************************************************************************
+SECTION III: ANNOTATED SEQUENCES
+********************************************************************************
+	- The positions and p-values of the non-overlapping motif occurrences
+	  are shown above the actual sequence for each of the high-scoring
+	  sequences from Section I.
+	- A motif occurrence is defined as a position in the sequence whose
+	  match to the motif has POSITION p-value less than 0.0001 as 
+	  defined in Section II.
+	- For each sequence, the first line specifies the name of the sequence.
+	- The second (and possibly more) lines give a description of the 
+	  sequence.
+	- Following the description line(s) is a line giving the length, 
+	  combined p-value, and E-value of the sequence as defined in Section I.
+	- The next line reproduces the motif diagram from Section II.
+	- The entire sequence is printed on the following lines.
+	- Motif occurrences are indicated directly above their positions in the
+	  sequence on lines showing
+	   o the motif number of the occurrence,
+	   o the position p-value of the occurrence,
+	   o the best possible match to the motif, and
+	   o columns whose match to the motif has a positive score (indicated 
+	     by a plus sign).
+********************************************************************************
+
+
+BET2_YEAST
+  YPT1/SEC4 PROTEINS GERANYLGERANYLTRANSFERASE BETA SUBUNIT (EC 2.
+  LENGTH = 325  COMBINED P-VALUE = 1.67e-26  E-VALUE =  8.3e-26
+  DIAGRAM: 6_[2]_3_[1]_1_[2]_4_[1]_4_[2]_3_[1]_18_[1]_21_[1]_1_[2]_4_[1]_24
+
+           [2]              [1]                            [2]               [1]
+           3.8e-09          2.4e-10                        1.6e-08           5.4
+           INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ    GGF
+           +++++++++++++     ++  + +++ +++ +++++++++++++ + + ++++++++++++    + +
+1    MSGSLTLLKEKHIRYIESLDTNKHNFEYWLTEHLRLNGIYWGLTALCVLDSPETFVKEEVISFVLSCWDDKYGAF
+
+                                    [2]              [1]
+     e-14                           2.3e-07          1.9e-17
+     QGRPNKEVHTCYTYWALAALAILNKLH    INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILN
+     +  +++++++  + +++++++ +++++    +++ +++++++ ++   + ++++  +++++++ +++++++++++
+76   APFPRHDAHLLTTLSAVQILATYDALDVLGKDRKVRLISFIRGNQLEDGSFQGDRFGEVDTRFVYTALSALSILG
+
+                          [1]                                                [1]
+                          1.7e-18                                            4.3
+     KLH                  GGFQGRPNKEVHTCYTYWALAALAILNKLH                     GGF
+     +++                  ++++  ++++++++++++++++++++++++                     +++
+151  ELTSEVVDPAVDFVLKCYNFDGGFGLCPNAESHAAQAFTCLGALAIANKLDMLSDDQLEEIGWWLCERQLPEGGL
+
+                                 [2]               [1]
+     e-22                        6.5e-12           4.9e-17
+     QGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ    GGFQGRPNKEVHTCYTYWALAALAILNKL
+     ++++ ++++++++++++++++++++++ ++++++++++++++    ++++++++++++++++ ++++++++++ +
+226  NGRPSKLPDVCYSWWVLSSLAIIGRLDWINYEKLTEFILKCQDEKKGGISDRPENEVDVFHTVFGVAGLSLMGYD
+
+     
+     
+     H
+     +
+301  NLVPIDPIYCMPKSVTSKFKKYPYK
+
+
+RATRABGERB
+  Rat rab geranylgeranyl transferase beta-subunit
+  LENGTH = 331  COMBINED P-VALUE = 5.38e-26  E-VALUE =  2.7e-25
+  DIAGRAM: 17_[2]_34_[2]_3_[1]_1_[2]_3_[1]_1_[2]_3_[1]_18_[1]_1_[2]_4_[1]_26
+
+                      [2]                                             [2]
+                      1.4e-07                                         3.1e-12
+                      INREKHIQYIKSCQ                                  INREKHIQYI
+                      ++ ++++++++++                                   +++++++ ++
+1    MGTQQKDVTIKSDAPDTLLLEKHADYIASYGSKKDDYEYCMSEYLRMSGVYWGLTVMDLMGQLHRMNKEEILVFI
+
+            [1]                            [2]              [1]
+            1.6e-14                        1.5e-09          5.7e-19
+     KSCQ   GGFQGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWAL
+     ++++   ++ +  +++++++ ++ +++++++++++++ +++ +++ ++++++   + ++++++++++++++++++
+76   KSCQHECGGVSASIGHDPHLLYTLSAVQILTLYDSIHVINVDKVVAYVQSLQKEDGSFAGDIWGEIDTRFSFCAV
+
+                [2]              [1]
+                3.1e-11          4.2e-19
+     AALAILNKLH INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILNKLH
+     ++++++++++ +++++ ++++++++   ++++++++ ++++++++++++ ++++++++
+151  ATLALLGKLDAINVEKAIEFVLSCMNFDGGFGCRPGSESHAGQIYCCTGFLAITSQLHQVNSDLLGWWLCERQLP
+
+      [1]                            [2]               [1]
+      2.9e-21                        7.4e-12           8.4e-18
+      GGFQGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ    GGFQGRPNKEVHTCYTYWALAALAI
+      +++++++++++++++++++++++ ++++++ ++++++++++++++    ++++++++++++ +++ ++++++++
+226  SGGLNGRPEKLPDVCYSWWVLASLKIIGRLHWIDREKLRSFILACQDEETGGFADRPGDMVDPFHTLFGIAGLSL
+
+     
+     
+     LNKLH
+     +++++
+301  LGEEQIKPVSPVFCMPEEVLQRVNVQPELVS
+
+
+CAL1_YEAST
+  RAS PROTEINS GERANYLGERANYLTRANSFERASE (EC 2.5.1.-) (PROTEIN GER
+  LENGTH = 376  COMBINED P-VALUE = 4.20e-23  E-VALUE =  2.1e-22
+  DIAGRAM: 35_[2]_76_[2]_50_[2]_1_[1]_40_[1]_22_[1]_20
+
+                                        [2]
+                                        6.1e-07
+                                        INREKHIQYIKSCQ
+                                        +++++++ + +++
+1    MCQATNGPSRVVTKKHRKFFERHLQLLPSSHQGHDVNRMAIIFYSISGLSIFDVNVSAKYGDHLGWMRKHYIKTV
+
+                                                       [2]
+                                                       1.3e-08
+                                                       INREKHIQYIKSCQ
+                                                       ++++++++++++++
+76   LDDTENTVISGFVGSLVMNIPHATTINLPNTLFALLSMIMLRDYEYFETILDKRSLARFVSKCQRPDRGSFVSCL
+
+                                            [2]            [1]
+                                            7.4e-11        8.6e-14
+                                            INREKHIQYIKSCQ GGFQGRPNKEVHTCYTYWALA
+                                            +++++++ ++++++  + + + +++++ +++ ++++
+151  DYKTNCGSSVDSDDLRFCYIAVAILYICGCRSKEDFDEYIDTEKLLGYIMSQQCYNGAFGAHNEPHSGYTSCALS
+
+                                                      [1]
+                                                      7.9e-20
+     ALAILNKLH                                        GGFQGRPNKEVHTCYTYWALAALAIL
+     +++++++++                                        +++++++++ +++++++++++++ ++
+226  TLALLSSLEKLSDKFKEDTITWLLHRQVSSHGCMKFESELNASYDQSDDGGFQGRENKFADTCYAFWCLNSLHLL
+
+                               [1]
+                               3.4e-13
+     NKLH                      GGFQGRPNKEVHTCYTYWALAALAILNKLH
+     ++++                      ++++ + ++++++++++ + +++++++
+301  TKDWKMLCQTELVTNYLLDRTQKTLTGGFSKNDEEDADLYHSCLGSAALALIEGKFNGELCIPQEIFNDFSKRCC
+
+
+PFTB_RAT
+  PROTEIN FARNESYLTRANSFERASE BETA SUBUNIT (EC 2.5.1.-) (CAAX FARNES
+  LENGTH = 437  COMBINED P-VALUE = 4.46e-22  E-VALUE =  2.2e-21
+  DIAGRAM: 72_[2]_51_[1]_4_[2]_3_[1]_1_[2]_3_[1]_1_[2]_4_[1]_32_[1]_60
+
+                                                                             [2]
+                                                                             1.8
+                                                                             INR
+                                                                             +++
+1    MASSSSFTYYCPPSSSPVWSEPLYSLRPEHARERLQDDSVETVTSIEQAKVEEKIQEVFSSYKFNHLVPRLVLQR
+
+                                                                   [1]
+     e-07                                                          1.6e-19
+     EKHIQYIKSCQ                                                   GGFQGRPNKEVHT
+     ++++++++++                                                    +++++++++ +++
+76   EKHFHYLKRGLRQLTDAYECLDASRPWLCYWILHSLELLDEPIPQIVATDVCQFLELCQSPDGGFGGGPGQYPHL
+
+                          [2]              [1]                            [2]
+                          4.8e-10          2.4e-14                        1.5e-0
+     CYTYWALAALAILNKLH    INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILNKLH INREKH
+     + +++++++++++++++    ++++++++++ +++   + + ++ +++++++ +++++++++++++++ ++++++
+151  APTYAAVNALCIIGTEEAYNVINREKLLQYLYSLKQPDGSFLMHVGGEVDVRSAYCAASVASLTNIITPDLFEGT
+
+                [1]                            [2]               [1]
+     8          9.9e-20                        7.6e-09           1.8e-16
+     IQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ    GGFQGRPNKEVHTCY
+     ++++++++   +++++ +++++++++++++++++ ++++++ ++ +++++++++++    ++++++ ++++++++
+226  AEWIARCQNWEGGIGGVPGMEAHGGYTFCGLAALVILKKERSLNLKSLLQWVTSRQMRFEGGFQGRCNKLVDGCY
+
+                                                    [1]
+                                                    5.5e-15
+     TYWALAALAILNKLH                                GGFQGRPNKEVHTCYTYWALAALAILNK
+     ++++++ + ++++                                  +++ +++++  +++++++++++++++++
+301  SFWQAGLLPLLHRALHAQGDPALSMSHWMFHQQALQEYILMCCQCPAGGLLDKPGKSRDFYHTCYCLSGLSIAQH
+
+     
+     
+     LH
+     +
+376  FGSGAMLHDVVMGVPENVLQPTHPVYNIGPDKVIQATTHFLQKPVPGFEECEDAVTSDPATD
+
+
+RAM1_YEAST
+  PROTEIN FARNESYLTRANSFERASE BETA SUBUNIT (EC 2.5.1.-) (CAAX FARN
+  LENGTH = 431  COMBINED P-VALUE = 8.75e-20  E-VALUE =  4.4e-19
+  DIAGRAM: 144_[1]_5_[2]_4_[1]_1_[2]_4_[1]_1_[2]_4_[1]_4_[2]_5_[1]_35_[2]_4
+
+
+                                                                          [1]
+                                                                          5.9e-1
+                                                                          GGFQGR
+                                                                          + ++++
+76   PALTKEFHKMYLDVAFEISLPPQMTALDASQPWMLYWIANSLKVMDRDWLSDDTKRKIVVKLFTISPSGGPFGGG
+
+                                  [2]               [1]
+     7                            1.7e-07           1.3e-13
+     PNKEVHTCYTYWALAALAILNKLH     INREKHIQYIKSCQ    GGFQGRPNKEVHTCYTYWALAALAILNK
+     ++++++++ +++++++++++++++     ++++++++++++++    ++ ++ ++++++++ +++++++++++++
+151  PGQLSHLASTYAAINALSLCDNIDGCWDRIDRKGIYQWLISLKEPNGGFKTCLEVGEVDTRGIYCALSIATLLNI
+
+        [2]               [1]                            [2]               [1]
+        2.5e-08           3.3e-17                        3.2e-10           2.0e-
+     LH INREKHIQYIKSCQ    GGFQGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ    GGFQG
+     ++ ++++++++++++++    ++ ++ ++++++++++++++++++++++++ +++++++++ ++++     ++ +
+226  LTEELTEGVLNYLKNCQNYEGGFGSCPHVDEAHGGYTFCATASLAILRSMDQINVEKLLEWSSARQLQEERGFCG
+
+                                  [2]                [1]
+     16                           5.9e-08            3.9e-13
+     RPNKEVHTCYTYWALAALAILNKLH    INREKHIQYIKSCQ     GGFQGRPNKEVHTCYTYWALAALAILN
+     + ++++++++++++ +++++++++     +++++++++++ +       +++++++++++++++ +++ ++++++
+301  RSNKLVDGCYSFWVGGSAAILEAFGYGQCFNKHALRDYILYCCQEKEQPGLRDKPGAHSDFYHTNYCLLGLAVAE
+
+                                           [2]
+                                           8.3e-09
+     KLH                                   INREKHIQYIKSCQ
+     +                                     +++++++++ +++
+376  SSYSCTPNDSPHNIKCTPDRLIGSSKLTDVNPVYGLPIENVRKIIHYFKSNLSSPS
+
+********************************************************************************
+
+
+CPU: tryptophan.gs.washington.edu
+Time 0.010000 secs.
+
+mast meme/meme.farntrans5.tcm
+>>>>>>> .merge-right.r2213

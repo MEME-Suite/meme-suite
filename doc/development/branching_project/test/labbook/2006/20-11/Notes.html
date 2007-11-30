@@ -1,0 +1,132 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/11/21 09:34:13"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Implement wig file scanning program.<br/>
+<ul>
+<li>Problem: If we store a sorted list of all windows and their scores, we would be storing &gt; 1 billion windows. -&gt; However this can easily be dealt with by only storing those windows with a non-zero score (the vast majority of windows will not contain data and hence will be irrelevant).<br/>
+</li>
+</ul></li>
+<li>Implementing new branching search algorithm.<br/>
+</li>
+<li>Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Problem: Individual CAGE tissue experiments actually have two tracks: One for each DNA strand.<br/>
+<ul>
+<li>Therefore, the function for evaluating the degree of difference between two windows (one for each tissue) will have to have a flexible definition of what a "window" is: It can contain two tracks, or just one track. Perhaps this problem could be overcome by just joining the negative strand to the positive strand to make a single strand, which is then compared between each tissue.<br/>
+</li>
+</ul></li>
+<li>"parse_tissue_files()" function:<br/>
+<ul>
+<li>Name "parse_wig_track" function instead. Call it twice, and then pass the two resulting "track-value" objects to "create_track_pair", a constructor for the "track_pair" object.<br/>
+</li>
+</ul></li>
+<li>Implementing program by converting pseudo-code:<br/>
+<ul>
+<li>Need more design first -&gt; Later.<br/>
+</li>
+</ul></li>
+<li>Back to diff_cols work:<br/>
+<ul>
+<li>Wrote create_diff_cols. Now, get_seed_diffs.<br/>
+</li>
+</ul></li>
+<li>Debugging and testing "get_seed_diffs()":<br/>
+<ul>
+<li>Testing by placing a series of calls at the start of meme's main() fn. (see testing comment a few days ago for rationale).<br/>
+</li>
+<li>Compiling: .DONE.<br/>
+</li>
+<li>Inspecting computation using gdb:<br/>
+gdb meme.bin
+set args seqs.s -dna -text
+break seed_diffs.c:351
+run
+</li>
+<li>Finish debugging tomorrow: up to improving "print_seed_diffs" to print out arrays, in order to better visualise whether "get_seed_diffs" is correct.<br/>
+</li>
+</ul></li>
+<li>Other project:<br/>
+<ul>
+<li>Designing top-down parser for the WIG file-format.<br/>
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/11/21 09:34:13</p>
+</body>
+</html>

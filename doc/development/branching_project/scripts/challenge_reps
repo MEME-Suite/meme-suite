@@ -1,0 +1,335 @@
+#! /bin/csh -v 
+# AUTHOR: Tom Whitington, modified from Emma Redhead & Timothy Bailey
+# CREATE DATE: April 2006
+
+# Defaults:
+set offset = None
+set pgm = testdmotif
+set switches = ""
+set maxtime = 0:15:0  
+set queue = "normal"
+set first_r = 1
+set es = 0
+set cons_dist = -1
+set chall_prob = "FM"
+set prop_unmut = 0.733333 # Default value of (1 - 4/15)
+
+# Other required vars (not specified by the user):
+set VM2_args = ""
+
+set pgm = $0; set pgm = $pgm:t
+set args = ($*)
+if ($#argv < 5) then
+  usage:
+  more << USAGE
+  USAGE:
+        $pgm [options]
+
+        [-n <n>]          number of sequences
+        [-l <l>]          length of sequences
+        [-w <w>]          width of motifs
+        [-p <prop_unmut>] proportion of positions in a site which are taken
+                          from the motif, rather than the complementary set of
+                          nucleotides
+        [-r <r>]          number of repeats
+        [-pgm <pgm>]      name of motif finder program
+        [-f]              force overwriting of existing output files
+        [-F <flag>]       flag to motif finder program
+        [-S <sw> <val>]   switch to motif finder program
+        [-first_r <fr>]   start at this repeat; default: $first_r
+        [-dir <dir>]      override default results directory
+        [-q <queue>]      queue to run job in; default: $queue
+        [-es]             ask program to evaluate the best seeds
+                          using edit distance compared with known motif
+        [-cons <dist>]    ask program to use a copy of the planted signal,
+                          mutated to edit dist <dist> as the starting
+                          point when running each replication
+        [-chall_prob FM|VM|VM2] The challenge problem the tool is to be run on
+
+        This script runs the specified motif finding program (currently has
+        only been developed with MEME in mind) on a set of sequences that
+        were generated according to the specified challenge problem. This
+        is performed <r> times, each time using a different randomly
+        generated set of sequences from that challenge problem.
+
+        Output is placed in directory  RESULTS/fm_<n>_<l>_<d>/.
+USAGE
+  exit 1
+endif
+
+unlimit cputime
+onintr cleanup
+
+# get input arguments
+while ("$1" != "")
+  switch ($1)
+  case -n:
+    shift
+    set n = $1
+    breaksw
+  case -l:
+    shift
+    set l = $1
+    breaksw
+  case -w:
+    shift
+    set w = $1
+    breaksw
+  case -p:
+    shift
+    set prop_unmut = $1
+    # A proportion; must be in [0,1]:
+    # Use awk to do a comparison with the floating point value, "$prop_unmut":
+    alias calc 'awk "BEGIN{ print \!* }"'
+    if (`calc(0 > $prop_unmut)` || `calc(1 < $prop_unmut)`) then
+        echo "INPUT ERROR: prop_unmut should be in [0,1]."
+        exit(1)
+    endif
+    breaksw
+  case -pgm:
+    shift
+    set mpgm = $1
+    breaksw
+  case -F:
+    shift
+    set switches = ($switches $1)
+    breaksw
+  case -S:
+    shift
+    set switches = ($switches $1 $2)
+    shift
+    breaksw
+  case -r:
+    shift
+    set r = $1
+    breaksw
+  case -first_r:
+    shift
+    set first_r = $1
+    breaksw
+  case -dir:
+    shift
+    set dir = $1
+    breaksw
+  case -q:
+    shift
+    set queue = $1
+    breaksw
+  case -es:
+    set es = 1
+    breaksw
+  case -cons:
+    shift
+    set cons_dist = $1
+    breaksw
+  case -chall_prob:
+    shift
+    set chall_prob = $1
+    # Check correctness of user argument:
+    if (!(($chall_prob == "VM") || ($chall_prob == "FM") || \
+        ($chall_prob == "VM2"))) then
+      echo "Invalid chall_prob specified: "$chall_prob
+      exit(1)
+    endif
+    breaksw
+  case -f:
+    set force = 1
+    breaksw
+  case -h:
+    goto usage
+  default:
+    goto usage
+  endsw
+  shift
+end
+
+# Check parameter validity...
+
+# Only valid for the user to ask for seed evaluation if the challenge
+# problem is FM or VM:
+if (!(($chall_prob == "FM") || ($chall_prob == "VM"))) then
+    if ($es == 1) then
+        echo "Invalid to specify -es unless FM or VM is used as chall_prob."
+        exit(1)
+    endif
+    if ($cons_dist >= 0) then
+        echo "Invalid to specify -cons_dist unless FM or VM is used as "\
+        "chall_prob."
+        exit(1)
+    endif
+endif
+
+echo $pgm $switches
+set filename = $mpgm
+foreach sw ($switches)
+  set filename = "$filename.$sw"
+end
+
+if (! ($?dir)) then
+  set dir = RESULTS/a_${n}_${l}_${w}
+endif
+if (!(-e $dir)) then
+  mkdir RESULTS
+  mkdir $dir
+endif
+
+echo l = $l w = $w offset = $offset
+
+set i = 1
+# py_seed is the current seed which will next be passed to python to initialise
+# a stream of random numbers inside python.
+# We assume that using sequences of random numbers generated using separate
+# seeds is valid; ie that there is no relationship between the separate streams
+# which would undermine the experimental results.
+# Whenever py_seed is used as a random number initialiser to a python script,
+# it must be incremented, so that the next invocation of python will generate
+# a separate, unrelated stream of random numbers.
+set py_seed = 1
+
+# TRACE:
+echo "i = "$i
+echo "first_r = "$first_r
+
+# Moved from if/continue statements within the loop...
+# Start at $first_r:
+# The python random number initialiser must be set to the value that it
+# would have had if ($first_r - 1) replications had been run already:
+while ($i < $first_r)
+  # In each replication generated and run, two seed incrementations occur,
+  # unless cons_dist is >= 0, in which case three occur. Reproduce this
+  # in order to start the seed at the correct number for the first replication:
+  if ($cons_dist < 0) then
+    @ py_seed += 2
+  else
+    @ py_seed += 3
+  endif
+  # Increment the number labelling this replication, so that it too will
+  # start at the correct value:
+  @ i++
+end
+
+# TRACE:
+echo "Replication index (i) before replications started: "$i
+echo "python random number seed (py_seed) before replications started: "$py_seed
+
+# Generate and submit replications from i = (first_r to r), inclusive:
+while ($i <= $r)
+  # Generate the sequence(s) which describe the motif being planted; A single
+  # consensus sequence in the case of FM and VM, cf two sequences for VM2...
+  if (($chall_prob == "FM") || ($chall_prob == "VM")) then
+    # Generate single consensus sequence to describe motif:
+    set tmp = `gen_motif_seq.py -s $py_seed -n 1 -seq_len $w`
+    @ py_seed++
+    echo "py_seed after gen_motif_seq.py: "$py_seed
+    set signalA = $tmp[2]
+    set output = $filename.r.$i.$signalA
+    set VM2_args = ""
+    echo "$i motif A: $signalA"
+  else
+    # VM2 problem => Generate two sequences to describe the motif:
+    set tmp = `gen_motif_seq.py -s $py_seed -n 2 -seq_len $w`
+    @ py_seed++
+    echo "py_seed after gen_motif_seq.py: "$py_seed
+    set signalA = $tmp[2]
+    set signalA2 = $tmp[4]
+    set output = $filename.r.$i.$signalA.$signalA2
+    echo "$i motif A: $signalA"
+    set VM2_args = "-c1b "$signalA2
+  endif
+
+  # Prepare the eval seed switch, if required, using the known motif:
+  set es_switch = ""
+  if ($es == 1) then
+    set es_switch = "-eval_best_seed "$signalA
+  endif
+
+  # Prepare the cons switch if required. Generate the seed by mutating
+  # the planted signal to the specified edit distance:
+  set cons_switch = ""
+  if ($cons_dist >= 0) then
+    # Generate the mutated signal:
+    set tmp =  `gen_pevzner.py -s $py_seed -n 1 -c1 $signalA -d1 $cons_dist`
+    @ py_seed++
+    echo "py_seed after gen_pevzner.py: "$py_seed
+    set mut_signalA = $tmp[2]
+    set cons_switch = "-cons "$mut_signalA
+  endif
+
+  # TRACE:
+  echo '$?force = '$?force
+  echo '$dir/$output = '$dir/$output
+
+  # skip if file already exists and not -f
+  if (!($?force) && -e $dir/$output) then
+    # py_seed would have been incremented once more in this iteration if
+    # the file had not already existed:
+    @ py_seed ++
+    echo "py_seed after recognising existing file: "$py_seed
+    @ i++
+    echo skipping $output
+    continue
+  else
+    echo output = $output
+  endif
+
+  #
+  # create a job file
+  #
+  set pwd = `pwd`
+  if (! -d tmp) mkdir tmp
+  set job = tmp/job.$pgm.$$.$i
+  # FIXME: Temporary: Retain input sequence files rather than erasing:
+  if (! -d TMP_seqs) mkdir TMP_seqs
+  set tmpdir = TMP_seqs #"/scratch/$USER"
+  set p_file =  $tmpdir/$pgm.$$.i.${i}.p.tmp
+
+  cat << END >! $job
+#!/bin/csh
+cd $pwd
+# create training and test files
+
+# py_seed variable from the generating script is used as the python random seed
+# here:
+gen_challenge.py -chall_prob $chall_prob -s $py_seed -n $n -l $l -c1 $signalA -p $prop_unmut $VM2_args >! $p_file
+
+echo "Running program..."
+$mpgm $p_file -w $w $switches $es_switch $cons_switch -print_pred >! $dir/$output
+
+echo "Program complete. Output file is:"
+echo $dir/$output
+
+echo "Calculating PC..."
+set predicted_EM_file = $dir/$output"_pred_EM"
+set predicted_global_file = $dir/$output"_pred_global"
+set known_file = $dir/$output"_known"
+get_meme_sites -m 1 -b -1 -w 10 -n 20 < $dir/$output > ! \$predicted_EM_file
+get_meme_sites -m 1 -b -2 -w 10 -n 20 < $dir/$output > ! \$predicted_global_file
+get_sites_fasta.py < $p_file > ! \$known_file
+
+echo "PC AFTER GLOBAL SEARCH: "\`calc_pc.py \$predicted_global_file \$known_file\`\
+    > ! $dir/$output"_PCs"
+echo "PC AFTER EM: "\`calc_pc.py \$predicted_EM_file \$known_file\` >> $dir/$output"_PCs"
+
+rm -f \$predicted_global_file \$predicted_EM_file \$known_file
+
+#rm $tmpdir/$pgm.$$.i.$i.*.tmp
+#rm $job 
+
+# For my "experiment" scripts; record when this rep has completed:
+echo "\nprinting to status file."
+END
+
+cat $job
+
+  # submit the job file:   
+  qsub -l ncpus=1 -q $queue -e job.err -o job.out -l walltime=$maxtime -S /bin/csh $job
+
+  # The use of a single seed was specified in the job created above.
+  # This seed should not be use subsequently, and so the current random number
+  # seed should be incremented by one:
+  @ py_seed += 1
+  echo "py_seed after generating pbs job: "$py_seed
+  @ i++
+end
+
+exit 1

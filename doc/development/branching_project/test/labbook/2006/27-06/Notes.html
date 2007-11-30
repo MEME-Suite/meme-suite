@@ -1,0 +1,155 @@
+<HTML>
+<PRE>
+27-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Generate boxplots for GLAM and LLR_POP: DONE
+  * substrX + EM, substr + EM
+
+- Explain scripts to Emma DONE
+
+- Do study on effect of heapsize on performance, for selected search-space/obj-fn combinations DONE
+
+- Profile and minimise MEME time usage, and then study time performance under key parameter combinations
+
+- Do an update of my labbook
+
+- Summarise the main drive of what I'm currently working on
+
+- Produce another LLR_ps vs LLR_ks scatter comparison, to see whether it is the search or the objective function that is to blame for non-optimal performance
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Update labbook: recent plots.
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+(
+- Revising JASPAR challenge problem generation and PC calculation for Emma.
+  * JASPAR challenge problem generation:
+    + Need to explain stratification
+    + PROBLEM WITH SCRIPT: It must be run in the same directory as "IC_Cols_PICKLED", or else "IC_Cols_PICKLED" cannot be found.
+      - Potential solution: Look up an environment variable, "GEN_JASPAR_DIR", to find the location of the IC_Cols_PICKLED file. This would require that environment variable to be manually set by the user, and would also mean I'd have to find out how to access shell environment variables from within python.
+      - Alternative solution: Determine the location of "IC_Cols_PICKLED" by using a python command to find out the directory where the running script (gen_jaspar_pwm.py) resides, which is the required directory.
+        * Processing sys.argv[0] to obtain the location of the script.
+        * DONE.
+    + Explain use of gen_from_pwm.py:
+      - Basic usage
+      - Default offset behaviour
+      - Potential to use bfile (with m_ord > 0)
+      - Explain zoops and tcm switch
+  * General PC calculation (including zoops and tcm):
+    + I had not finished testing this code. I had almost done so, on 01-06.
+    + calc_pc.py is the script that calculates pc given "predicted" and "known" sites files.
+    + I still need to compare the output of calc_pc with the output from MEME's -pc switch. However, I was confident the PC calculation is correct.
+    + get_sites_fasta.py is used to extract the sites from the sequences input file. HOWEVER, it's a very crude script.
+    + Tim wrote "get_meme_sites" (a gawk script). This is also quite crude.
+)
+
+- Emailing Tim boxplot:
+  * State that LLR_POP was the objective function for the previous boxplot: This has been corrected here.
+  * Describe "Generative Model" boxplot.
+
+- Producing GLAM and LLR_POP boxplots for comparison:
+  * Will present substring[X]_[GLAM|LLR_POP|LLR]+EM next to each other for easy comparison
+  * Running experiments:
+    +
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -S -branch_X -1 -S -branching_factor 6 -S -pc 21 -dir LLR_POP/substring_EM -S -global_obj llr_pop
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 6 -S -pc 21 -dir LLR_POP/substringX_EM -S -global_obj llr_pop
+
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -S -branch_X -1 -S -branching_factor 6 -S -pc 21 -dir GLAM/substring_EM -S -global_obj glam
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 6 -S -pc 21 -dir GLAM/substringX_EM -S -global_obj glam
+
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -S -branch_X -1 -S -branching_factor 6 -S -pc 21 -dir LLR/substring_EM -S -global_obj llr
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 6 -S -pc 21 -dir LLR/substringX_EM -S -global_obj llr
+
+R --no-save < R_boxplot_inputcommands.txt
+
+- Planning heapsize study:
+  * We want to know how heap size effects performance of the branching searches of interest. I think that substringX is the only (current) branching strategy which we should consider, so I'll study it's effect on that branching strategy.
+  * Number of branches is another factor in determining the effectiveness of any branching strategy. Therefore, need to consider branching factor in conjunction with heap size. I'll minimise branching factor given the default heap size. I will then minimise heap size effect given that branching factor. Finally, I will study the effect of branching factor using that heap size, to check that the optimal heap branching factor is the same for the two different heap sizes.
+  * In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/27-06/effect_of_heapsize_and_bf".
+  *
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -S -branch_X 1 -S -branching_factor 6 -S -pc 21 -dir bf0 -S -global_obj llr
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 1 -S -pc 21 -dir bf1 -S -global_obj llr
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 2 -S -pc 21 -dir bf2 -S -global_obj llr
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 3 -S -pc 21 -dir bf3 -S -global_obj llr
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir bf4 -S -global_obj llr
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 5 -S -pc 21 -dir bf5 -S -global_obj llr
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 6 -S -pc 21 -dir bf6 -S -global_obj llr
+
+(- BEFORE LEAVING:
+  * Update labbook to include relevant plots from the last few weeks.
+)
+  * It seems that PC does not increase much after bf4.
+  * Studying effect of heap size, under bf4:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_2 -S -global_obj llr -S -heap_size 2
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_4 -S -global_obj llr -S -heap_size 4
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_8 -S -global_obj llr -S -heap_size 8
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_16 -S -global_obj llr -S -heap_size 16
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_32 -S -global_obj llr -S -heap_size 32
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_64 -S -global_obj llr -S -heap_size 64
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_128 -S -global_obj llr -S -heap_size 128
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_256 -S -global_obj llr -S -heap_size 256
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -S -branch_X 1 -S -branching_factor 4 -S -pc 21 -dir hs_512 -S -global_obj llr -S -heap_size 512
+    + It seems that heap size has very little impact on PC. It appears a heap size of 50 would be more than enough to get the maximum benefit from subseqX.
+  * An apparently optimal parameter combination is: heap size = 50, branching factor = 4. Will use this combination when profiling performance.
+
+- Starting on profiling MEME time usage:
+  *
+meme seqs_JASP.s -dna -text -w 10 -heap_size 50 -branch -branch_X 1 -branching_factor 4 -mod oops -global_obj llr
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,131 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/02/22 09:29:27"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Finish implementing new default parameters.<br/>
+</li>
+<li>Deal with fixmes.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Need to test implementation of e_cons (as done on 20-2-07).<br/>
+</li>
+<li>Fix parallele MEME before completing merge into trunk.<br/>
+</li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Fixing fixmes (continued):<br/>
+<ul>
+<li>Finishing implementation of e_cons switch:<br/>
+<ul>
+<li>HOW DID IT WORK IN ORIGINAL MEME?<br/>
+<ul>
+<li>spcons is an array of Consensus strings.<br/>
+</li>
+<li>The array is extended by 1 string (as specified) every time the "cons" switch is used.<br/>
+</li>
+<li>p_point-&gt;c stores the number of specified starts (a p_point is a set of user-input starting points).<br/>
+</li>
+<li>dataset-&gt;p_point stores the p_point once it has been set up in init.c.<br/>
+</li>
+<li>I'm confused by the line "if (!e_cons &amp;&amp; sample_prob != 0) {":<br/>
+<ul>
+<li>Presumably e_cons is non-NULL (equating to "true") if the user specified e_cons for the current "imotif" (ie motif number).<br/>
+</li>
+<li>sample_prob is a copy of "dataset-&gt;prob", which is the "sampling probability for subseq. starts". At the top of get_starts, the documentation states that "subsequences will be sampled from the dataset if (dataset-&gt;prob &gt; 0); otherwise e_cons is specified as the starting point."<br/>
+</li>
+<li>At any rate, the call to subseq7 was originally positioned within this condition, and the input consensus was utilised in the "else" clause.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>In our new implementation, we will simply place the "e_cons" value in EVERY "central" s_point. This is essentially what was done in original meme.<br/>
+<ul>
+<li>This mimicks what MEME originally did. However the original meme behaviour seems strange: The same e_cons is used for every single value of w, even though it only corresponds to a single specific width.<br/>
+</li>
+<li>I will reproduce this in my implementation, even though it doesn't seem to make much sense.<br/>
+</li>
+<li>I need to make sure that the "w, w+1" thing (accommodating for palindromes) still works.<br/>
+<ul>
+<li>I thought I had implemented this (w, w+1) thing, but I can't find explicit reference to it in the current version of starts.c or sp_matrix.c.<br/>
+<ul>
+<li><br/>
+
+
+
+
+
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/02/22 09:29:27</p>
+</body>
+</html>

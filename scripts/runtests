@@ -2,7 +2,7 @@
 
 # runtests - created from runtests.txt by make
 #
-# $Id: runtests.txt 1537 2007-01-12 21:48:56Z cegrant $
+# $Id: runtests.txt 1823 2007-05-31 07:09:02Z tom $
 #
 # $Log$
 # Revision 1.7  2006/03/08 20:50:11  nadya
@@ -47,22 +47,44 @@
 #
 #
 
-# set meme environment variables
-ENV=/home/t.bailey/MEME/SVNROOT/trunk/INSTALLED/etc/meme.sh
-if [ -f $ENV ] ; then
-    . $ENV
-else
-    echo "$ENV does not exist. Meme installation is incomplete"
+# set meme environment
+top=`pwd`/..
+MEME_DIRECTORY="$top"
+export MEME_DIRECTORY
+etcdir=$top/etc
+if [ ! $testdir ] ; then
+  testdir=$top/tests
+fi
+meme=$top/src/meme.bin
+mast=$top/src/mast.bin
+conf=$top/scripts/meme_config
+
+if [ ! -f $make_logodds ] ; then
+    echo "$make_logodds does not exist"
+    echo "Run 'make' before running 'make check'"
     exit 1
 fi
 
-CONF=/home/t.bailey/MEME/SVNROOT/trunk/INSTALLED/etc/meme_config
-if [ -f $CONF ] ; then
-    . $CONF
-else
-    echo "$CONF does not exist. Meme installation is incomplete"
+if [ ! -x $meme ] ; then
+    echo "$meme does not exist or is not executable"
+    echo "Run 'make' before running 'make check'"
     exit 1
 fi
+
+if [ ! -x $mast ] ; then
+    echo "$mast does not exist or is not executable"
+    echo "Run 'make' before running 'make check'"
+    exit 1
+fi
+
+if [ -f $conf ] ; then
+    . $conf
+else
+    echo "$conf does not exist"
+    echo "Run 'make' before running 'make check'"
+    exit 1
+fi
+
 ####################################################################
 #                      define functions 
 ####################################################################
@@ -85,9 +107,9 @@ func_usage () {
 func_set_params () {
     case "$1" in 
     crp0)
-        params="-dna -revcomp" ;;
+        params="-dna -revcomp -pal" ;;
     INO_up800)
-        params="-dna -revcomp -bfile $dir/common/yeast.nc.6.freq" ;;
+        params="-dna -revcomp -bfile $dir/common/yeast.nc.6.freq -x_branch" ;;
     farntrans5)
         params="-protein" ;;
     lipocalin)
@@ -241,10 +263,8 @@ func_diff () {
 func_set () {
     datasets="crp0 INO_up800 farntrans5 lipocalin adh"
     models="oops zoops tcm"
-    #dir=$MEME_DIRECTORY/tests
-    #dirout=$MEME_DIRECTORY/tests/results
-    dir=`pwd`/../tests
-    dirout=`pwd`/../tests/results
+    dir=$top/tests
+    dirout=$top/tests/results
     if [ ! -d $dirout ]; then
         cmd=`mkdir $dirout`
         cmd=`mkdir $dirout/meme`
@@ -259,7 +279,7 @@ func_set () {
 
 # removes temp output files
 func_clean () {
-    /bin/rm -rf $dir/*.sed $dirout/*.sed $dirout/logodds.*
+    /bin/rm -rf $dir/*.sed #$dirout/*.sed $dirout/logodds.*
     if [ ! $err ] ; then
         /bin/rm -rf $dirout
     fi

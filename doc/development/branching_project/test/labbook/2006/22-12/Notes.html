@@ -1,0 +1,296 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/02 14:28:14"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Run experiment to get an upper bound on improvement to be gained by width-branching:<br/>
+<ul>
+<li>Prepare a set of JASPAR challenge problems on which (considering extra widths at global search) might be useful:<br/>
+<ul>
+<li>
+Use a motif width of 17. This is between 15 and 21, so sparse w MEME should only be able to find the correct width by TRIMMING from 21 to 17.
+</li>
+</ul></li>
+<li>Temporarily change substring search to consider ALL possible widths in the specified range. Run with and without this modification (not worth coding a switch for it - just recompile instead).<br/>
+</li>
+<li>When running meme (in either case), use the following options:<br/>
+-mod oops -dna -text -nomatrim -minw 8 -maxw 21
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Setting up and running experiment:<br/>
+<ul>
+<li>AIM:<br/>
+We want to get a rough idea of the MAXIMUM benefit that can be derived by doing a more thorough consideration of different widths at the global search stage of MEME.
+</li>
+<li>METHOD:<br/>
+I assume that, for a given motif-width at global search, producing seeds via width-branching will not produce better results than performing substring search at that width. Hence, performing a full substring search at EVERY width should give us an upper bound on the benefit that could be attained by using width-branching.
+
+<p>
+I will prepare a set of challenge problems under which consideration of addition widths is EXPECTED to improve MEME performance. I will use a motif width of 17, with approximately uniform IC for all columns. I want three difficulty levels for this problem: low (mean PC ~0.7), medium (mean PC ~0.5) and hard (mean PC ~0.2). I will guess the required mean column IC for each difficulty when constructing the three challenge problems.
+</p>
+<p>
+I will run MEME with the following options: -mod oops -dna -text -nomatrim -minw 8 -maxw 21. I will firstly run it on each of the three problems with the default list of motif widths. I will then recompile and run it again (in a separate directory) with ALL motif widths considered.
+</p></li>
+<li>Working:<br/>
+<ul>
+<li>Writing MEME code to generate the required list of widths. DONE.<br/>
+</li>
+<li>Modifying "challenge_reps_jaspar" to introduce the new challenge problems:<br/>
+<ul>
+<li>They are temporary challenge problems =&gt; I will temporarily modify the "small", "medium", and "large" type options to activate "easy", "medium" and "hard", respectively.<br/>
+</li>
+<li>The challenge problems are:<br/>
+</li>
+<li>chromo not working -&gt; work locally on other project instead.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Converting the fibroblast CAGE track to hg16:<br/>
+<ul>
+<li>In "/home/t.whitington/CAGE-Epigenome/data/CAGE/New_data":<br/>
+<ul>
+<li>Converting to BED:<br/>
+gawk '/chrom/ {split($2, arr, "="); chr = arr[2]}; /^<a href="#:digit:">:digit:</a>/ {print chr" "$1" "($1 + 1)" "$2}' HBM.wig &gt; ! HBM.bed
+</li>
+<li>Converting to Jul2003, using liftover on denim mirror.<br/>
+<ul>
+<li>It's placing a single tag for chr22 INBETWEEN chr13 and chr14.<br/>
+chr22	14561537	14561538	1
+</li>
+<li>Moved it to it's rightful place MANUALLY.<br/>
+</li>
+</ul></li>
+<li>Converting back to WIG:<br/>
+gawk 'BEGIN {chrom = ""}; /chr/ {if ($1 != chrom) {chrom = $1; print "variableStep chrom="chrom}; print $2" "$4}' HBM_Jul2003.bed &gt; ! HBM_Jul2003.wig
+</li>
+<li>Sorting lines according to first field, for each chromosome:<br/>
+cat &lt;&lt; END &gt; ! tmp.py
+fileprefix = "HBM_Jul2003"
+import fileinput
+outfile = file(fileprefix + "B.wig", 'w')
+file1 = fileinput.input(fileprefix + ".wig")
+curr_coord_array = []
+for line in file1:
+if (line.split()[0] == "track"):
+print &gt;&gt; outfile, line
+elif (line.split()[0] == "variableStep"):
+if (len(curr_coord_array) &gt; 0):
+# Have processed a chromosome =&gt; print the sorted pairs:
+curr_coord_array.sort()
+for pair in curr_coord_array:
+print &gt;&gt; outfile, pair[0], pair[1]
+curr_coord_array = []
+print &gt;&gt; outfile, line
+else:
+# Add line to array which will then be sorted
+curr_coord = (int)(line.split()[0])
+curr_score = (int)(line.split()[1])
+curr_coord_array.append([curr_coord,curr_score])
+curr_coord_array.sort()
+for pair in curr_coord_array:
+print &gt;&gt; outfile, pair[0], pair[1]
+curr_coord_array = []
+
+<p>
+file1.close()
+END
+</p>
+<p>
+python tmp.py
+</p></li>
+<li>Deleting empty lines:<br/>
+grep -Evx "[ ]*" HBM_Jul2003B.wig &gt; ! HBM_Jul2003C.wig
+</li>
+<li>Adding two track lines to an appropriate place in each file:<br/>
+gawk -v file=HBM 'BEGIN {strand = "+"}; /chrom=chr1$/ {print "track type=wiggle_0 name="file strand" description="file strand" visibility=full"; strand = "-"}; {print $0}' HBM_Jul2003C.wig &gt; ! HBM_Jul2003_Final.wig
+</li>
+<li>I am suspicious: The end of the file looks dodgy. Reviewing the previous commands and correcting if necessary. !!!: IMPORTANT: Discovered error in the tmp.py file created above! Use the corrected version (displayed above) when performing all future conversions!<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Visualising CAGE and HEP data for both liver and fibroblast, simultaneously:<br/>
+</li>
+<li>NOW:<br/>
+<ul>
+<li>Improve the quality of the data I am visualising:<br/>
+<ul>
+<li>Remove -1s indicating errors in determining methylation status<br/>
+</li>
+<li>Consider utilising more information from the epigenome flat file: Eg: which regions they analysed (ie the "amplicons").<br/>
+</li>
+<li>Possibly adjust the CAGE data: Presently the NUMBER of tags is represented. WHAT DO WE WANT INSTEAD?? We want to be able to compare transcription levels between different tissues.<br/>
+<ul>
+<li>I think we should divide each CAGE track value by the TOTAL number of TAGS observed for that sample, and then multiply by 1 million, to get "parts per million".<br/>
+</li>
+<li>I think we should set the viewing range of each CAGE track to "0 to N", where N is the MAXIMUM number of TAGS at ANY base-pair in the visualised region, for ANY track in the region being viewed.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Automatically locate regions of interest:<br/>
+<ul>
+<li>Locate windows of small size, in which there are recorded values for both METHYLATION AND TRANSCRIPTION.<br/>
+</li>
+</ul></li>
+<li>Converting CAGE tracks:<br/>
+<ul>
+<li>Gawk command to count the total number of tags in a file:<br/>
+gawk 'BEGIN {total = 0}; /<a href="#:digit:">:digit:</a>+/ {total += $2}; END {print total}' HBY_Jul2003_Final.wig
+</li>
+</ul></li>
+</ul></li>
+<li>Need to re-make HBY_Jul2003_Final.wig, as it was originally produced using the erroneous "tmp.py" script:<br/>
+<ul>
+<li>In "/home/t.whitington/CAGE-Epigenome/data/CAGE/HBY_Jul2003":<br/>
+cat &lt;&lt; END &gt; ! tmp.py
+fileprefix = "HBY_Jul2003"
+import fileinput
+outfile = file(fileprefix + "B.wig", 'w')
+file1 = fileinput.input(fileprefix + ".wig")
+curr_coord_array = []
+for line in file1:
+if (line.split()[0] == "track"):
+print &gt;&gt; outfile, line
+elif (line.split()[0] == "variableStep"):
+if (len(curr_coord_array) &gt; 0):
+# Have processed a chromosome =&gt; print the sorted pairs:
+curr_coord_array.sort()
+for pair in curr_coord_array:
+print &gt;&gt; outfile, pair[0], pair[1]
+curr_coord_array = []
+print &gt;&gt; outfile, line
+else:
+# Add line to array which will then be sorted
+curr_coord = (int)(line.split()[0])
+curr_score = (int)(line.split()[1])
+curr_coord_array.append([curr_coord,curr_score])
+curr_coord_array.sort()
+for pair in curr_coord_array:
+print &gt;&gt; outfile, pair[0], pair[1]
+curr_coord_array = []
+
+<p>
+file1.close()
+END
+</p>
+<p>
+python tmp.py
+</p>
+<p>
+grep -Evx "[ ]*" HBY_Jul2003B.wig &gt; ! HBY_Jul2003C.wig
+</p>
+<p>
+gawk -v file=HBY 'BEGIN {strand = "+"}; /chrom=chr1$/ {print "track type=wiggle_0 name="file strand" description="file strand" visibility=full"; strand = "-"}; {print $0}' HBY_Jul2003C.wig &gt; ! HBY_Jul2003_Final.wig
+</p></li>
+</ul></li>
+<li>Approximate commands for converting each value to parts per million:<br/>
+set in_file = HBY_Jul2003_Final.wig
+gawk 'BEGIN {total = 0}; /<a href="#:digit:">:digit:</a>+/ {total += $2}; END {print total}' $in_file
+
+<p>
+gawk '/^[^[:digit:]]/; /^<a href="#:digit:">:digit:</a>+/ {print $1" "(($2/995838)*1000000)}' $in_file &gt; ! HBY_ppm.wig
+</p>
+<p>
+gawk '/^[^[:digit:]]/; /^<a href="#:digit:">:digit:</a>+/ {print $1" "(($2/501330)*1000000)}' $in_file &gt; ! HBM_ppm.wig
+</p>
+</li>
+<li>Removing "-1" representations from the HEP data:<br/>
+<ul>
+<li>In "/home/t.whitington/CAGE-Epigenome/data/epigenome":<br/>
+grep -v "\-1" liver.wig &gt; ! no_minus_ones/liver_no_minus.wig
+grep -v "\-1" dermal_fibroblasts.wig &gt; ! no_minus_ones/dermal_fibroblasts_no_minus.wig
+
+</li>
+</ul></li>
+<li>Loading up these NEW tracks:<br/>
+
+<p>
+<a href="http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/dermal_fibroblasts_no_minus.wig">http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/dermal_fibroblasts_no_minus.wig</a>
+<a href="http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/HBM_ppm.wig">http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/HBM_ppm.wig</a>
+<a href="http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/liver_no_minus.wig">http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/liver_no_minus.wig</a>
+<a href="http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/HBY_ppm.wig">http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/HBY_ppm.wig</a>
+</p></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/02 14:28:14</p>
+</body>
+</html>

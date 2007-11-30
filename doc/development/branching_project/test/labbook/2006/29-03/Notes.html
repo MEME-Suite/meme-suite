@@ -1,0 +1,118 @@
+<HTML>
+<PRE>
+29-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Put the notes from paper into a text document.
+- Compile (DONE), test & debugg the new code for printing PC at various stages of global search. DONE.
+- Transfer to Gerbil and continue working there, if necessary. DONE.
+- Run the required set of experiments for generating plots of global search objective functions for the paper.
+- Delete section of labbook which contains results (6th of March??).
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- Revise limits and simple differentiation
+
+--------------------------------------------------------------------------------
+WORKING:
+- Compiling on chromo. Chromo is responding poorly again, so I'll work on switching to Gerbil today as well.    
+  * Compiled.
+  * Testing:
+    + FIRST, doing an SVN commit of my src files & h files:
+      - Message: "Implemented printing of PC during stages of global search."
+    + Actually, will try to get it to compile on cygwin, and will do my testing there.
+  * + Did svn update on gerbil -> compiling
+    + meme-cs.h produces an error. Moving current copy to "meme-cs.h.sav", and compiling.
+    + Aha! It seems to compile. Therefore only TWO of the bugfixes present in the branch "v_3_5_1" had to be transferred to make it compile:
+      1. Replaced getline with getline1 and getline2
+      2. Replaced the version of meme-cs.h with the shortened version of meme-cs.h from 3.5.1.
+  * Compiling on chromo and testing.
+  * NOW, moving to Gerbil: Doing an SVN commit from Gerbil, and an update in the labbook directory:
+   + Hmmm... commit of labbook from chromo did not work, as new folders have been added, for the new days of work. SVN adding them:
+     - Continuing work on GERBIL.
+
+- Scrollwheel is not working in emacs (or xemacs):
+  * Setting... DONE.
+
+- Testing/debugging code for calculating/printing pc during global search:
+  *
+meme seqs.s -dna -mod oops -w 15 -text > & ! tmp.txt
+meme seqs.s -dna -mod oops -w 15 -text -pc 21 > & ! tmp.txt
+
+- The PC is printed at each required stage, and without causing a crash. The values also look reasonable: The PC after EM (with branching) is 0.6, as I remember from before the change, and the PC during global search increases from 0.086957 after subsequence search, to 0.6 after branching round 3 (although PC after branching round 2 is higher, at 0.73913).
+
+- Trying printing PC under different objective functions:
+  * PC also differs (at the various stages) under the alternative global search functions in a manner consistent with expectations.
+  * The fact that (PC after round 2 is higher that after subsequent rounds) is a bit curious, but I doubt whether this means PC is being calculated incorrectly.
+
+- Can either:
+  * Look at the calculation of PC in several examples and ensure it is correct.
+    OR
+  * Run the experiments for producing the required plots (which will include using the PC information printed here).
+
+- I'll look at the calculation of PC and check it's correct:
+  * Looking at why, after 2 branches, a higher PC is arrived at:
+    + The set of sites (which produce the maximum matches to the best seed) are indeed incorrect in TWO MORE CASES after branch 3 (cf branch 2). The best seeds in the heaps are as follows:
+
+PLANTED SEED:        ATTCCCGTAATCTAC
+AFTER 2 BRANCHES:    AGTCCCGTGATCTAC
+                      *      *      
+AFTER 3 BRANCHES:    ATTTCCGTAATCCAC
+                        *        *  
+
+    + There are only two differences in each case; ie after two branches, a seed was found which was only edit distance TWO from the planted signal, and another was found after 3 branches (which acquired a higher score than that which had been identified after two branches). This is all consistent with expectations. It seems the best seed after 3 branches JUST HAPPENS to get a higher score from the function, compared with the seed after 2 branches, even though the motif resulting from the best seed {after 2 branches} is better at finding the planted sites. <- This is more an interesting aside than anything; the important observation is that the printed PC values DO reflect the sites which were identified under the respective seeds.
+  * Checking some extra things:
+    + The seed being evaluated (using PC) does indeed appear to be the best seed in each case.
+    + Therefore, if we ASSUME that get_pY and get_max are working (and note that they are not producing any obvious errors), and that I am using them validly, then we can be confident that the code for calculating the PC of a seed IS INDEED CORRECT.
+
+- NOW: Start the file for recording the overview of observations made, and prepare to run the experiments which will produce the plots examining the behaviour of the various global search functions:
+  * The file will be in TEX format.
+  * I will be modifying the "template" file "branching_search.tex" which Tim has started, and I will be compiling to produce a postscript file by using the command "texit branching_search".
+  * I will edit the ".tex" file using emacs, as it has syntax highlighting for the TEX format.
+(- ASIDE: I wonder if I could use an html editor to produce my "Notes.html" files? That way, I could use an established method of indentation and dot points, and I could insert images etc into the html file... That's something for later.)
+
+- Edititing branching_search.tex:
+  * It's not clear how I should combine {what Tim has asked me to write: a summary of our current observations} with what he has written already.
+  *
+    + Some of what he has written serves as an example (eg the figure from the deme project and the formula for the complicated formula). I will delete those sections.
+    + Some other stuff should remain in the document: Eg the section "Measuring Performance", and "Tests on Synthetic Data".
+  * I'll keep these sections, but I'm not sure why Tim has placed them under "Results". They seem more like Background to me.
+  * Structuring my current observations (on paper).
+  * Editing the tex document in the proposed manner.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

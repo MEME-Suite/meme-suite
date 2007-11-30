@@ -1,0 +1,48 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish analysis using dmalloc.
+** Revise time-usage studies.
+** Extend time-usage studies if necessary.
+* OTHER TASKS:
+** I need to adjust heap size in response to dataset size, but I need to discuss this with Tim.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Perkins Lab-meeting.
+** Stuffed up the dmalloc run yesterday. First, I need to transfer the changes (for reporting the number of entries in the hash table) that were made on chromo. To do this, I firstly need to fix up the changes on chromo; it's a bit of a mess!
+*** Fixing up code on chromo:
+**** I had started to introduce a new seed hash table, to record all seeds that have been branched from. I aborted this task soon after starting. I should now tidy up the code so that it still works.
+***** Make sure the name change from "seed ht" to "evaluated seed ht" is ok. DONE.
+***** Remove the extra hash table (if I had got around to introducing it). DONE.
+***** Compile: DONE.
+*** Transfering changes to tlb-ohayo and compiling with dmalloc linked: DONE.
+*** Re-running the MEME execution of interest, in "/home/t.whitington/temporary/February/06":
+csh
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme hm03g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 > & ! meme_dmalloc_run.tmp
+**** Started at 2:24pm. Should take a few hours.
+**** It failed du to dmalloc producing a file that is too large. Running again using a smaller, easier dataset:
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme hm22g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 > & ! meme_dmalloc_run.tmp
+**** It's still going to run out of space. -> Printing less info in the dmalloc logfile:
+dmalloc debug1
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme hm22g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 > & ! meme_dmalloc_run.tmp
+
+** Revising time-usage studies:
+*** The key conclusion was that we need to adjust the heap size in response to the dataset size. Otherwise the cost of branching is too great.
+
+** Updated Tasks:
+*** Revise the studies on time usage. If necessary, perform more studies on the default parameters of each of the sequence models.
+*** Implement the new default parameter sets (Tim has given me his opinion on these).
+*** Make "new" meme work in "parrallel" mode.
+*** Perform the SVN merge.
+*** Make changes to the branching search paper; eg. a section analysing time usage...

@@ -195,7 +195,7 @@ func_set () {
 
 # removes temp output files
 func_clean () {
-    /bin/rm -rf $dir/*.sed $dirout
+    /bin/rm -rf $dir/*.sed #$dirout
     if [ ! $err ] ; then
         /bin/rm -rf $dirout
     fi

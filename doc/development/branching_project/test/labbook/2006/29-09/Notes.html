@@ -1,0 +1,376 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/10/02 09:56:56"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">IDEAS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">IDEAS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar. HALF-DONE<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Read up on TomTom web server work.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Run zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).<br/>
+</li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Collecting commands used to generate data for plots:<br/>
+<ul>
+<li>/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global:<br/>
+<ul>
+<li>Problem with likelihood, 4, and class, 2.<br/>
+</li>
+<li>Original commands were:<br/>
+Exp_BranchFactor -r 100 -dir likelihood -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn likelihood
+Exp_BranchFactor -r 100 -dir class -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn class
+</li>
+<li>Problem replications are:<br/>
+grep -L "Stopped because" likelihood/bf_4/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.4.-global_obj.likelihood.r.*[ACGT]
+likelihood/bf_4/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.4.-global_obj.likelihood.r.83.ATTAAATGCCTAGTA
+
+<p>
+grep -L "Stopped because" class/bf_2/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.r.*[ACGT]
+class/bf_2/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.r.4.CAGAGCAGACAACTA
+</p></li>
+<li>The directories fortunately contain an automatically-generated copy (hopefully correct) of the scripts used; Exp_BranchFactor and challenge_reps.<br/>
+</li>
+<li>How should I correct the analysis? Should I re-run all 100 replications, or should I just re-run the single failed replication?<br/>
+<ul>
+<li>Re-running all 100 would allow me to check that the output from the successful replications is THE SAME as before.<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/class/ReRun_28-09":<br/>
+Exp_BranchFactor -r 100 -dir class -min_bf 2 -max_bf 2 -bf_inc 1 -chall_prob FM -obj_fn class
+./challenge_reps -n 20 -l 600 -w 15 -p 0.733333 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -param_V 100 -S -branching_factor 2 -S -global_obj class -chall_prob FM
+</li>
+<li>Results seem to differ from before:<br/>
+<ul>
+<li>Input data appear to be the same.<br/>
+</li>
+<li>Inspecting MEME output files for rep. 1 (new and old):<br/>
+<ul>
+<li>Input command is identical in each case:<br/>
+command: meme TMP_seqs/challenge_reps.11733.i.1.p.tmp -w 15 -dna -mod oops -branch -param_V 100 -branching_factor 2 -global_obj class -print_pred 
+</li>
+<li>HOWEVER: The program output differs after the 1st round of branching search onwards.<br/>
+</li>
+<li>Final motif llr is much lower in the new replication -&gt; suggests that I have broken branching search in some recent change to the meme code...<br/>
+</li>
+<li>In the NEW MEME output, branching search appears to have almost no effect on the sites predicted; they are almost the same as after subsequence search, and the sites after 2 branches are THE SAME as the sites after 1 branch.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>The above observation is worrying; perhaps I have "broken" branching search somewhere along the line? If not, why does MEME not reproduce the previous results, when given the same inputs??<br/>
+<ul>
+<li>Inspecting branching search code:<br/>
+<ul>
+<li>Did I change the default value of some parameter, which might explain the different program output given the same program inputs?<br/>
+<ul>
+<li>ANSWER: YES!! I did; The default branching search behaviour was changed such that "stringX" seach is performed. To use normal PATTERN BRANCHING search, the user must specify the switch "-branch_X -1".<br/>
+</li>
+<li>Therefore, to re-run the experiment above, I need to specify this switch to "./challenge_reps".<br/>
+</li>
+<li>-&gt; Re-running in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/class/ReRun_28-09":<br/>
+./challenge_reps -n 20 -l 600 -w 15 -p 0.733333 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -param_V 100 -S -branching_factor 2 -S -global_obj class -chall_prob FM -S -branch_X -1
+
+<p>
+rm -f out.tmp; touch out.tmp
+set i = 1
+while ($i &lt;= 100)
+echo "\n\n\n" &gt;&gt; out.tmp
+echo "------------Rep"$i"-------------" &gt;&gt; out.tmp
+diff meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.-branch_X.-1.-heap_size.250.r.$i.*[ACGT] ../../../bf_2/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.r.$i.*[ACGT] &gt;&gt; out.tmp
+@ i = $i + 1
+end
+</p>
+<ul>
+<li>Reps differing: 4, 7, 9, 20, 26, 29, 30, 39....<br/>
+</li>
+<li>There are evidently still some differences between the programs (probably just MEME, but maybe challenge_reps as well) that were introduced since running the experiments on 21-07. These differences may result from more differences in the default values of MEME: Eg heao size.<br/>
+</li>
+</ul></li>
+<li>-&gt; Re-running with heapsize = 250:<br/>
+./challenge_reps -n 20 -l 600 -w 15 -p 0.733333 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -param_V 100 -S -branching_factor 2 -S -global_obj class -chall_prob FM -S -branch_X -1 -S -heap_size 250 -dir .
+
+<p>
+rm -f out.tmp; touch out.tmp
+set i = 1
+while ($i &lt;= 100)
+echo "\n\n\n" &gt;&gt; out.tmp
+echo "------------Rep"$i"-------------" &gt;&gt; out.tmp
+diff meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.-branch_X.-1.-heap_size.250.r.$i.*[ACGT] ../../../bf_2/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.r.$i.*[ACGT] &gt;&gt; out.tmp
+@ i = $i + 1
+end
+</p><ul>
+<li>Reps differing: 4 =&gt; It appears that I am correctly re-running the experiment using the same input datasets and meme program behaviour. This rep differs as it did not run correctly on the previous attempt (on 21-07).<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>NEXT: For each of the dirs with failed rep(s), re-run the commands previously used, but under the MEME parameters ("-branchX -1" and "-heap_size 250"). Then, for each replication output, compare it against the original replication output (as above). All replication outputs should be the same, except for the failed rep(s). If this is not the case, then find out what is different cf the system used to produce the original results.<br/>
+<ul>
+<li>SOMEHOW incorporate the new results into the old results: Either replace the entire set of old results, or simply copy the new results into the old folder, but only those reps that failed previously.<br/>
+</li>
+<li>I like the idea of leaving the old results folder as-is. Perhaps I could have a second folder containing the new, correct results in each case, and then change all the data processing and plotting to use that new folder?<br/>
+</li>
+<li>Trying this approach with this example:<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/class/bf_2/NEW_RESULTS":<br/>
+<ul>
+<li><br/>
+./challenge_reps -n 20 -l 600 -w 15 -p 0.733333 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -param_V 100 -S -branching_factor 2 -S -global_obj class -chall_prob FM -S -branch_X -1 -S -heap_size 250 -dir .
+
+<p>
+rm -f out.tmp; touch out.tmp
+set i = 1
+while ($i &lt;= 100)
+echo "\n\n\n" &gt;&gt; out.tmp
+echo "------------Rep"$i"-------------" &gt;&gt; out.tmp
+diff meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.-branch_X.-1.-heap_size.250.r.$i.*[ACGT] ../meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.r.$i.*[ACGT] &gt;&gt; out.tmp
+@ i = $i + 1
+end
+</p><ul>
+<li>-&gt; Only rep 4 differs.<br/>
+</li>
+</ul></li>
+<li>Processing results again:<br/>
+<ul>
+<li>I don't know what commands I originally used to produce the collated PC results files. However, I will use:<br/>
+gawk '/PC AFTER EM/ {print $4}' meme*PCs &gt; ! PCs_FinalNEW.txt
+gawk '/PC AFTER GLOBAL/ {print $5}' meme*PCs &gt; ! PCs_GlobalNEW.txt
+
+<p>
+sd2 -s 4 -se &lt; PCs_FinalNEW.txt &gt; ! PCs_FinalNEW_Stats.txt
+sd2 -s 4 -se &lt; PCs_GlobalNEW.txt &gt; ! PCs_GlobalNEW_Stats.txt
+</p></li>
+<li>Manually editing "Plot_Final.txt" and "Plot_Global.txt" to replace bf 2 results: DONE.<br/>
+</li>
+</ul></li>
+<li>Producing plot I again:<br/>
+plotgen -file plotcommands_global2 -yrange 0 : 1 -f -yrange 0 : 1 -f -ps "PlotI_new"
+cp PlotI_new.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+</li>
+<li>The difference this makes is almost imperceptible, even when the plot is magnified greatly =&gt; It's probably not worth the effort required to re-produce the plots.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>tom-tom: summary of what the project is and what the current goals are:<br/>
+<ul>
+<li>tom-tom program searches a database of target motifs for instances of a given motif. It does this by comparing columns of given motif pairs, under different offsets, and calculating a score for each column under a given offset. Seven column similarity functions are available.<br/>
+</li>
+<li>"<a href="http://gs.washington.edu/~shobhitg/proj/meme/branches/code-merge/doc/tomtom.html"">http://gs.washington.edu/~shobhitg/proj/meme/branches/code-merge/doc/tomtom.html"</a> lists a number of "future enhancements":<br/>
+-bg-file &lt;file&gt; - This parameter would allow the user to provide a file containing the background letter frequencies in background model format. Note that this format allows "order-n" Markov models to be specified, but tom-tom  uses only the single-letter frequencies from the file, ignoring any higher-order frequencies present there.
+-bg-weight &lt;b&gt; - Add b times each background frequency to the corresponding letter counts in order to compute the distribution vector fb. This reduces small sample biases.
+Allow additional input formats (JASPAR, TRANSFAC, FASTA alignments, etc.).
+Produce XML/HTML output. 
+<ul>
+<li>These may be things that I will end up implementing.<br/>
+</li>
+<li>The seven column-wise metrics are:<br/>
+<ul>
+<li>ALLR, PCC, ED, SW, KLD, PCST, and FIET. Apparrently the first five are "scores", whilst the last two are "p-values".<br/>
+</li>
+<li>A random motif model is required in order to calculate p-values of random motifs matching better than a given observed matching motif.<br/>
+</li>
+<li>HOWEVER, p-values are calculated using an empirical estimate for the scores. I *THINK* that dynamic programming is used during this process, involving the mentioned "score array".<br/>
+</li>
+</ul></li>
+<li>One of Tim's emails says that I will develop a webserver for TomTom.<br/>
+</li>
+</ul></li>
+<li>In Tim's email:<br/>
+TomTom WebServer Project
+
+<p>
+The project has five main parts:
+X) Enhancements to TomTom
+A) Providing nice HTML (XML?) output form TomTom
+B) Constructing a webserver for TomTom
+D) Creating/maintaining databases of target motifs
+E) Adding a TomTom button to MEME output
+</p><ul>
+<li>X) Enhancements to TomTom:<br/>
+<ul>
+<li>
+Add species information to the target motif database format.
+</li>
+<li>
+Add name of source database to the target motif database format.
+</li>
+<li>
+"Modify seqlogo2 to take probability matrices as input" (rather than taking count matrices)
+</li>
+<li>
+Write a script to extract a target motif from the database, for input to seqlogo2.
+</li>
+</ul></li>
+<li>A) HTML Output for TomTom:<br/>
+<ul>
+<li>
+CHANGE TomToms output to HTML. Possibly via a post-processing script.
+</li>
+<li>
+HTML output will list each motif in the target database, sorted by increasing E-value (TTT: What does the tomtom output currently list?)
+</li>
+<li>
+A pairwise LOGO alignment will be shown. Generate this using seqlogo2.
+</li>
+<li>
+Provide a link to more information about each target motif (similar to the "view" button on the JASPAR database search output). These links should connect to the website of the database from which the target comes; hopefully it is possible to perform such linking!
+</li>
+</ul></li>
+<li>B) Constructing a website and webserver for TomTom:<br/>
+<ul>
+<li>
+The capabilities will be similar to the "compare" function at <a href="http://treg.molgen.mpg.de/cgi-bin/pfm_meme_form.pl">http://treg.molgen.mpg.de/cgi-bin/pfm_meme_form.pl</a> (TTT: Inspect this tool for good ideas)
+</li>
+<li>
+Search results will be returned immediately as an HTML file, as with JASPAR and T_REG (as opposed to emailing the results back to the user)
+</li>
+<li>
+The TomTom webserver will allow users to input a query motif by cutting and pasting or by file upload.
+</li>
+<li>
+The query motif may be in any of the formats supported by TomTom. (TTT: What formats are these??)
+</li>
+<li>
+The user will select which target databases to search.  One or more may be selected. (TTT: The tomtom program takes a database as a parameter, whereas the user simply "selects" an existing target database. I suppose JASPAR etc. are these databases. This leads to the question: Is the tomtom input database format compatible with the format of JASPAR etc., or does some conversion need to occur?)
+</li>
+<li>
+The user will select which species that target motifs may come from.  More than one species may be selected.  Logical groups (eg, vertebrates) may also be selected.
+</li>
+<li>
+An example CGI script for uploading a motif file for searching a database is "mast.cgi" in the MEME SVN repository; this can be used as a starting point for the webserver. (TTT: I think Tim might mean "mast.pl", which is located inside "/home/twhitington/SVN/SVNROOT/branches/branching_search/website/cgi-bin")
+</li>
+</ul></li>
+<li>D) Creating/maintaining databases of target motifs:<br/>
+<ul>
+<li>
+The TomTom website should be able to search JASPAR CORE, JASPAR PHYLO, JASPAR FAMILY,  and ???  (Are there other public databases of TFBS motifs?  And why not allow searching of protein BLOCKS as well?)  I've put the JASPAR databases in the data/ directory.
+</li>
+<li>
+We need to establish a format for target databases that includes the species information and source database information.
+</li>
+<li>
+A script will be written to convert the source databases into a single database for searching by TomTom.  (Switches to TomTom will determine which subsets of species and source databases it extracts from the target database.)
+</li>
+</ul>(TTT: The above two points clarify things and answer my previous question regarding database format conversions).
+(TTT: Are the databases relational databases? If so, I'll need to revise that stuff.)
+</li>
+<li>E) Adding a TomTom button to MEME output<br/>
+<ul>
+<li>
+The "Search Jaspar" button on the MEME output will be replaced with a "Search Motif Databases" button.
+</li>
+<li>
+The button is created by script meme2html.pl, which will need to be modified.  The button should be included for both DNA and protein motifs.
+</li>
+<li>
+The MEME process_request.cgi script will be modified to create a request to the TomTom webserver instead of the JASPAR webserver.  The request will include the type of motifs: DNA or protein.
+</li>
+</ul></li>
+</ul></li>
+<li>In Charle's Email (8/24/2006 9:14 AM):<br/>
+<ul>
+<li>I should use the Mete-MEME web app as a template, rather than the MEME web app. (TTT: Does this contradict Tim's advice to use "mast.pl" as a starting template?)<br/>
+</li>
+<li>There are apparently some perl modules which I should re-use in order to achieve a consistent look.<br/>
+</li>
+<li>Charles suggests where I should locate the TomTom web app files:<br/>
+Within code-merge there is a subdirectory, 'website', containing the files
+used for the web applications. It is further divided into subdirectories:
+
+<p>
+cgi-bin     Scripts using CGI
+examples    files demonstrating various file formats
+html        html files used for the web applications
+images      graphics linked to by the html files and cgi scripts
+scripts     scripts and modules used by the CGI scripts, but not directly
+accessing CGI
+</p></li>
+<li>Tim agrees that I should use "submit-verify.pl" as a starting point rather than the mast cgi script. This answers my previous question.<br/>
+
+
+
+
+
+</li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/10/02 09:56:56</p>
+</body>
+</html>

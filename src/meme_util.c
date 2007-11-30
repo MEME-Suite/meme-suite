@@ -26,7 +26,22 @@
 /* 7-02-99 tlb; add logtheta to model, lambda_obs to copy_model */
 /* 6-28-99 tlb; remove sigma from model, add psites */
 
+#include "calculate_p_y.h"
 #include <meme.h>
+#include <stdio.h>
+#include <assert.h>
+#include <string.h>
+#include "seed.h"
+#include "meme.h"
+
+
+static int get_n_diffs_helper(
+  char *str1,        ///< A string in the aligned pair
+  char *str2,        ///< A string in the aligned pair
+  int offset         ///< Number of characters str1 is shifted to the right of
+                     ///< str2. Must be positive.
+);
+
 
 /**********************************************************************/
 /*
@@ -345,3 +360,269 @@ extern LOGODDS make_log_odds(
   return logodds;
 } /* make_log_odds */
 
+
+/**
+ * get_pred_sites
+ *
+ * Retrieve the sites predicted from the motif derived from the specified
+ * seed. Do this according to the specified sequence model and number of
+ * sites parameter.
+ *
+ * The calling function must pass in an array P_PROB with enough storage space
+ * to store the maximum number of maxima, and the caller must also be
+ * responsible for freeing that memory.
+ *
+ * \return The number of elements in the array of the most probable sites in the
+ * dataset
+ */
+extern int get_pred_sites (
+  P_PROB psites,     ///< An array to contain the predicted sites
+  MTYPE mtype,       ///< Model type
+  int w,             ///< Length of seed being evaluated
+  char *seed,        ///< ASCII version of seed being evaluated
+  int *lmotif[MAXSITE], ///< Storage space for the motif model
+  int lmap[MAXALPH][MAXALPH], ///< The sequence to theta log map
+  DATASET *dataset,  ///< The dataset of sequences
+  BOOLEAN ic         ///< Use inverse complement
+)
+{
+  // Convert the seed into a motif using the specified mapping array:
+  int seed_len; // Redundant, as w is known anyway
+  char *e_seed = to_e_seed(seed, &seed_len); // Integer encoding
+  init_lmotif(w, e_seed, lmotif, lmap);
+
+  /* Evaluate the matches of that motif in the dataset
+   * (ie initialise p(Y_ij | theta)):
+   */
+  if (!ic) {
+    get_pY(dataset, lmotif, w, 0);
+  } else {
+    get_pY(dataset, lmotif, w, 1);
+    get_pY(dataset, lmotif, w, 2);
+  }
+
+  // Put highest pY into first scratch array if using both DNA strands:
+  if (ic) {
+    combine_strands(dataset->samples, dataset->n_samples, w);
+  }
+
+  // The maxima in pY indicate the sites that would be predicted by the seed:
+  int n_maxima = get_max(mtype, dataset, w, psites, ic, TRUE);
+
+  return n_maxima;
+}
+
+
+/**
+ * print_site_array
+ *
+ * Prints the specified array of sites to the specified file handle.
+ */
+extern void print_site_array(
+  P_PROB sites,      ///< An array of sites to be printed
+  int nsites,        ///< Length of the array
+  FILE *outfile,     ///< The stream for output
+  int w,             ///< The size of each of the sites
+  DATASET *dataset   ///< Contains the sequences which contain the sites
+)
+{
+  // Print out the sites predicted by the seed:
+  fprintf(outfile, "###########################\n");
+  int site_idx;
+  for (site_idx = 0; site_idx < nsites; site_idx++) {
+    int seq_num = sites[site_idx].x;
+    int site_loc = sites[site_idx].y;
+    char *e_site = (dataset->samples[seq_num]->res)+site_loc;
+    char *curr_site = to_str_seed(e_site, w);
+    SAMPLE *seq = dataset->samples[seq_num];
+    char *seq_name = seq->sample_name;
+    fprintf(stdout, "%7s %4i %s\n", seq_name, site_loc, curr_site);
+  }
+  fprintf(stdout, "---------------------------\n");
+} // print_site_array
+
+
+/**
+ * get_first_siteloc
+ *
+ * Parse the specified sequence description, to retrieve the integer specifying
+ * the location of the first site in the corresponding sequence.
+ *
+ * /return The location of the first site in the sequence, counting from 0
+ */
+extern int get_first_siteloc (
+  char *descript     ///< The description of the sequence; contains site info
+)
+{
+  /* Ascii string containing position of site within sequence. Will be less
+     than 10**9, so string will be 10 or less characters total:
+  */
+  char pos_tok[10];
+  int descript_idx = 0;
+  /* NOTE: Assuming the correct format; errors in format are not dealt with.
+   * This is OK as "get_first_siteloc" is currently only used when the
+   * experimental option "planted_LLR" is used.
+   * The integer before the first comma indicates the first (and only) site
+   * position => Read the description as such:
+   */
+  while ((descript[descript_idx] != '\0') &&
+         (descript[descript_idx] != ',')){
+    pos_tok[descript_idx] = descript[descript_idx];
+    descript_idx++;
+  }
+  pos_tok[descript_idx] = '\0';
+
+  if (strlen(pos_tok) > 0) {
+    return atoi(pos_tok);
+  } else {
+    return -1;
+  }
+}
+
+
+/**
+ * get_n_strdiffs
+ *
+ * Calculate the number of differences between two strings under an alignment
+ * specified by an "offset" value. The offset indicates the number of
+ * characters by which the first character of str1 is shifted to the right of
+ * str2. These numbers can be negative, indicating str1 is shifted to the left
+ * of str2.
+ *
+ * This is a somewhat obscure function, since it represents the concept of
+ * an ungapped alignment (of the two strings) via an offset value. However,
+ * it may still be of general utility.
+ *
+ * \return Total number of differences between str1 and str2, given the
+ * alignment specified by "offset". Each overhanging character by either string
+ * is counted as a single difference.
+ */ 
+extern int get_n_strdiffs (
+  char *str1,        ///< A string in the aligned pair
+  char *str2,        ///< A string in the aligned pair
+  int offset         ///< Number of characters str1 is shifted to the right of
+                     ///< str2
+) {
+  if (offset < 0) {
+    return get_n_diffs_helper(str2, str1, (-offset));
+  } else {
+    return get_n_diffs_helper(str1, str2, offset);
+  }
+}
+
+
+/**
+ * get_n_diffs_helper
+ *
+ * Does the bulk of the work for the funcion get_n_strdiffs. Used for
+ * simplification.
+ *
+ * \return Total number of diffs between str1 and str2 given the alignment
+ * specified by "offset", which MUST BE POSITIVE.
+ */
+static int get_n_diffs_helper(
+  char *str1,        ///< A string in the aligned pair
+  char *str2,        ///< A string in the aligned pair
+  int offset         ///< Number of characters str1 is shifted to the right of
+                     ///< str2. Must be positive.
+) {
+  assert(offset >= 0);
+
+  int str1_len = strlen(str1);
+  int str2_len = strlen(str2);
+
+  // str1 can only be offset to the right of str2, hence the following
+  // statement regarding the length of the (ungapped) alignment is true:
+  int align_size = MAX(str2_len, (str1_len + offset));
+
+  // Iterate throught the units in the alignment in order to calculate total
+  // number of differences:
+  int n_diffs = 0;
+  int align_idx;
+  for (align_idx = 0; align_idx < align_size; align_idx++) {
+    char str1_char, str2_char;
+
+    int str1_idx = align_idx - offset; // Current index into str1
+    if ((str1_idx < 0) || (str1_idx >= str1_len)) {
+      str1_char = '-'; // Current alignment index isn't inside str1 => "gap"
+    } else {
+      str1_char = str1[str1_idx];
+    }
+
+    int str2_idx = align_idx; // For readability's sake.
+    if (str2_idx >= str2_len) {
+      str2_char = '-'; // Current alignment index isn't inside str2 => "gap"
+    } else {
+      str2_char = str2[str2_idx];
+    }
+
+    if (str1_char != str2_char) {
+      n_diffs++;
+    }
+  } // Indeces in the alignment
+
+  return n_diffs;
+}
+
+
+/**
+ * vector_subtract
+ *
+ * This function instatiates a column of integers with the difference between
+ * two columns of integers.
+ *  ith value of difference column =
+ *  ith value of the first input column - ith value of second input column
+ */
+extern void vector_subtract(
+  int *col_a,        ///< Positive column
+  int *col_b,        ///< Negative column
+  int *diff_col,     ///< Column in which to store the differences
+  int col_len        ///< Length of all columns
+)
+{
+  int col_idx;
+  for(col_idx = 0; col_idx < col_len; col_idx++) {
+    diff_col[col_idx] = col_a[col_idx] - col_b[col_idx];
+  }
+}
+
+
+/**
+ * make_geometric_prog
+ *
+ * Generate a list of INTEGERS in a geometric progression, rounding values
+ * to integer (using a cast to int) when they are not integers. The
+ * last value in the progression is explicitly specified.
+ *
+ * \return the array of integers in the geometric progression
+ */
+extern int *make_geometric_prog (
+  int min_val,       ///< Minimum integer value in the geometric progression
+  int max_val,       ///< Maximum integer value in the geometric progression
+  double factor,     ///< Factor specifying rate of increase in progression
+  int *n_vals        ///< The final number of values in the progression - OUT
+) {
+  int curr_val;
+  int *progression = NULL;
+  *n_vals = 0;
+  for (curr_val = min_val; curr_val < max_val;
+       curr_val = (int)(curr_val*factor)) {
+    (*n_vals)++; // Adding an extra value to the progression.
+    Resize(progression, *n_vals, int);
+    progression[*n_vals - 1] = curr_val;
+  }
+  // Add the terminal value:
+  (*n_vals)++;
+  Resize(progression, *n_vals, int);
+  progression[*n_vals - 1] = max_val;
+
+  return progression;
+}
+
+
+/*
+ * Local Variables:
+ * mode: c
+ * c-basic-offset: 2
+ * End:
+ */

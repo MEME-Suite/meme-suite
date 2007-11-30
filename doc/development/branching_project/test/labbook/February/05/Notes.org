@@ -1,0 +1,77 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Read Tim's email and prepare updated list of tasks first.
+** Email tim. DONE.
+** Look into dmalloc more (for resolving memory use discrepancy). DONE.
+** Run MEME with dmalloc (if it's going to help). -> RUNNING meme with dmalloc again.
+** Revise time-usage studies.
+* OTHER TASKS:
+** I need to adjust heap size in response to dataset size, but I need to discuss this with Tim.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Tim's email:
+*** Before doing SVN merge, Tim wants me to "have a good handle" on how much longer MEME takes to run in the default mode for each model type.
+*** Last Friday, I found out that high memory usage may be an inevitable outcome of branching search. Tim suggested that using 100MB or so does not concern him. However, I should probably investigate this more and email him about it.
+*** Need to get the bibtex references for the paper.
+** Updated Tasks:
+*** Email Tim back.
+*** Investigate memory usage issues more: I still could not resolve the difference between total reported memory usage and the memory used by the "evaluated seeds hash-table".
+**** See if dmalloc can be of further use in resolving the discrepancy.
+*** Revise the studies on time usage. If necessary, perform more studies on the default parameters of each of the sequence models.
+*** Implement the new default parameter sets (Tim has given me his opinion on these).
+*** Make "new" meme work in "parrallel" mode.
+*** Perform the SVN merge.
+*** Make changes to the branching search paper; eg. a section analysing time usage...
+** Prelim reading on SVN merge.
+** Info on dmalloc:
+*** Can dmalloc print the total amount of memory used at a given point during program execution? Can it print the *maximum* such value?
+**** It prints info whenever memory is dynamically allocated or deallocated, so I should (in principle) be able to obtain the total memory usage (at a give point in program execution) by processing the existing dmalloc program. However SURELY there is a way to make dmalloc report this in a convenient format...?
+****
+"logging statistics
+    One of the reasons why the debug malloc library was initially developed was to track programs' memory usage -- specifically to locate memory leaks which are places where allocated memory is never getting freed. See section 3.8.2 Tracking Down Non-Freed Memory.
+
+    The library has a number of logging capabilities that can track un-freed memory pointers as well as runtime memory usage, memory transactions, administrative actions, and final statistics. "
+***** Aha! It can do this. HOW does the user request the printing of runtime memory usage?
+***** Inspecting dmalloc output file, it seems to have the info needed: "max in use at one time". I am pretty sure this is the value of interest. I could verify this by writing a test program.
+** Verifying that dmalloc's "max in use at one time" line gives us the statistic of interest. Writing a simple test program (that uses dmalloc), in which a large block of dynamic memory is allocated. Then, comparing reported maximum memory usage against that value:
+cat << "END" > ! tmp.c
+#include <stdio.h>
+#ifdef DMALLOC
+#include "dmalloc.h"
+#endif
+
+extern int main () {
+  void *test_p = malloc(100000);
+  free(test_p);
+
+  void *test_p_1 = malloc(50000);
+  void *test_p_2 = malloc(80000);
+}
+"END"
+
+gcc -DDMALLOC -ldmalloc tmp.c
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 1
+a.out
+*** Yes, this statistic *is* the one we are interested in.
+*** Emailing bailey group about this finding.
+** Emailing Tim. DONE.
+** Using dmalloc to try to resolve discrepancy (between MEME's claimed max memory usage and the final size of the hash table):
+*** How big is the discrepancy? Which data structures are accounting for it? These questions should be answerable using this approach.
+*** Running a relevant meme example with dmalloc switched on. Doing so on tlb-ohayo, in "/home/t.whitington/temporary/February":
+csh
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme hm03g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 > & ! meme_dmalloc_run.tmp
+** Revising the previous time usage study:
+
+
+
+

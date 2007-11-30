@@ -1,9 +1,28 @@
 /*
- * $Id: meme.h 1048 2006-07-06 20:07:44Z cegrant $
+ * $Id$
  *
  * $Log$
- * Revision 1.2  2006/01/09 08:17:35  tbailey
- * *** empty log message ***
+ * Revision 1.1.1.1.2.7  2006/03/10 06:58:01  twhitington
+ * print_heaps and "eval_best_seed" command line switches added.
+ *
+ * Revision 1.1.1.1.2.6  2006/03/07 00:43:42  twhitington
+ * Added and used switch for computing edit distance.
+ *
+ * Revision 1.1.1.1.2.5  2006/02/22 07:33:36  twhitington
+ * Added parameter fields to "Dataset", for new switches.
+ *
+ * Revision 1.1.1.1.2.4  2006/02/16 00:02:07  twhitington
+ * Introduced function calc_pc for calculating the performance coefficient.
+ * Modified function print_results() and object MODEL for call to calc_pc.
+ *
+ * Revision 1.1.1.1.2.3  2006/01/19 04:59:08  twhitington
+ * Introduced heap objects to S_POINT objects. Changed get_nsites0 and get_starts accordingly, in starts.c. Corresponding changes were required in the seed interface and the Makefile.
+ *
+ * Revision 1.1.1.1.2.2  2006/01/13 02:34:44  twhitington
+ * Replace hash.(c,h) with new and improved hash_table.(c,h).
+ *
+ * Revision 1.1.1.1.2.1  2006/01/13 00:10:46  tbailey
+ * Add branching project documentation files.
  *
  * Revision 1.1.1.1  2005/07/29 18:44:21  nadya
  * Importing from meme-3.0.14, and adding configure/make
@@ -15,12 +34,13 @@
 
 #include "config.h"
 #include <read_sequence.h>
+#include "heap.h"
 #include <user.h>
 #include <macros.h>
 #include <mtype.h>
 #include <logs.h>
 #include <prior.h>
-#include <hash.h>
+#include <hash_table.h>
 #include <logodds.h>
 #include <background.h>
 
@@ -68,6 +88,12 @@ typedef enum {Combine, Separate, Norc, Protein} STYPE;
 /* type of objective function */
 typedef enum {Pv, Ev} OBJTYPE;
 
+/* type of objective function for use during branching search */
+typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
+
+/* type of point-wise branching moves to carry out */
+typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
+
 /* possible sites for a dataset, width combination */
 #define ps(d, w) MAX((d)->n_samples,((d)->total_res-((d)->n_samples * ((w)-1))))
 
@@ -98,6 +124,7 @@ typedef enum {Pv, Ev} OBJTYPE;
 /* dataset sample */
 typedef struct sample {
   char *sample_name;    /* name of sample */
+  char *descript;               /* description of sample */
   long length;      /* length of sequence */
   char *seq;      /* ascii sequence */
   char *res;      /* integer-coded sequence */
@@ -177,6 +204,7 @@ typedef struct Model {
   int ID;       /* processor id */
   int iseq;     /* start sequence */
   int ioff;     /* start sequence offset */
+  double pc;                    // Performance coefficient
 } MODEL;
 
 /* user-input starting points */
@@ -197,6 +225,12 @@ typedef struct s_point {
   double wgt_nsites;    /* effective (weighted) number of sites */
   char *e_cons0;    /* integer encoded starting subsequence */
   char *cons0;      /* character initial consensus */
+  HEAP *seed_heap;    /* This heap will contain the best seeds for this pair
+                         of values, (w0, nsites0). */
+  BOOLEAN evaluate;   /* This indicates whether or not to store the result
+                         at this s_point, when evaluating a seed under an
+                         objective function. */
+  double sig;         /* significance of the LLR_POP "score" value */
 } S_POINT;
 
 /* candidate final model */
@@ -261,6 +295,14 @@ typedef struct motif {
   HASH_TABLE ht;      /* hash table of positives this motif */
 } MOTIF;
 
+/* parameters controlling branching search */
+typedef struct branch_params {
+  int bfactor;                  /* number of branches to perform */
+  POINT_BRANCHES point_branch;  /* Controls what type of point branching
+                                   (eg regular, X-only, none) to perform */
+  BOOLEAN w_branch;             /* Controls whether width-branching occurs */
+} BRANCH_PARAMS;
+
 /* a dataset */
 typedef struct Dataset {
   /* set by read_seq_file */
@@ -317,6 +359,20 @@ typedef struct Dataset {
   double min_ic;    /* min per-column information content */
   char *output_directory;   /* meme output directory */
   double max_time;    /* maximum allowed CPU time */
+  int main_hs;                  /* max size of heaps to be used throughout*/
+  double hs_decrease;           /* the rate at which heap size decreases off
+                                   central s_points */
+  BRANCH_PARAMS *branch_params;  /* The branching params requested by the user */
+  BOOLEAN use_llr;              /* use true LLR fn during meme, cf POP */
+  BOOLEAN print_heaps;          /* print seed heap after each branch round */
+  BOOLEAN print_pllr;           /* print the LLR of the aligned planted sites */
+  double pllr;                  /* the LLR of the aligned planted sites */
+  double param_V;               /* Parameter used by the "deme" objective fn */
+  int kpos;                     /* known position of motif in all sequences*/
+  BOOLEAN print_pred;           /* Print the sites predicted by MEME */
+  char *correct_seed;           /* motif known to be in all sequences */
+  double pseu[MAXALPH];         /* letter pseudo-counts for use in GLAM fn */
+  int imotif;                   /* # of the current motif being elucidated */
 } DATASET;
 
 /* motif occurrence in sequence */
@@ -351,14 +407,16 @@ extern int em_subseq(
   P_POINT *p_point,             /* starting point for previous components */
   S_POINT s_points[]            /* array of starting points: 1 per nsites0 */
 );
-extern int subseq7(
+extern void subseq7(
   MTYPE mtype,      /* type of model */
-  BOOLEAN revcomp,              /* use reverse complement strand of DNA */
+  BOOLEAN ic,			/* use reverse complement strand of DNA, too */
   THETA map,      /* freq x letter map */
   DATASET *dataset,   /* the dataset */
   int w,      /* width of motif */
   int n_nsites0,    /* number of nsites0 values to try */
-  S_POINT s_points[]      /* array of starting points: 1 per nsites0 */
+  S_POINT s_points[],      /* array of starting points: 1 per nsites0 */
+  HASH_TABLE evaluated_seed_ht  /* A hash table used for remembering which seeds
+                                   have been evaluated previously */
 );
 extern int pY_compare(
   const void *v1,
@@ -422,7 +480,6 @@ extern S_POINT *get_starts(
   DATASET *dataset,   /* the dataset */
   MODEL *model,                 /* the model */
   char *e_cons,     /* encoded consensus sequence */
-  double w_factor,    /* factor between sampled widths */
   int *n_starts     /* number of starting points */
 );
 extern THETA init_map(
@@ -437,6 +494,17 @@ extern THETA init_map(
   int alength,      /* length of alphabet */
   double *back,     /* background frequencies */
   BOOLEAN lo      /* create logodds matrix */
+);
+extern void convert_to_lmap (
+  THETA map,
+  int lmap[MAXALPH][MAXALPH],
+  int alength
+);
+extern void convert_to_ltheta (
+  double matrix_ds[MAXSITE][MAXALPH], //< The input matrix of doubles
+  int matrix_il[MAXSITE][MAXALPH], //< The output matrix of int logs
+  int nrows,
+  int ncols
 );
 extern void copy_theta(
   THETA s,      /* source */
@@ -528,6 +596,58 @@ extern double log_qfast(
   double logk     /* product of random variables */
 );
 
+extern void print_site_array(
+  P_PROB sites,      //< An array of sites to be printed
+  int nsites,        //< Length of the array
+  FILE *outfile,     //< The stream for output
+  int w,             //< The size of each of the sites
+  DATASET *dataset   //< Contains the sequences which contain the sites
+);
+
+extern int get_first_siteloc (
+  char *descript     //< The description of the sequence; contains site info
+);
+
+extern int get_n_strdiffs (
+  char *str1,        //< A string in the aligned pair
+  char *str2,        //< A string in the aligned pair
+  int offset         //< Number of characters str1 is shifted to the right of
+                     //< str2
+);
+
+extern void vector_subtract(
+  int *col_a,        //< Positive column
+  int *col_b,        //< Negative column
+  int *diff_col,     //< Column to store the differences
+  int col_len        //< Length of all columns
+);
+
+extern int *make_geometric_prog (
+  int min_val,       //< Minimum integer value in the geometric progression
+  int max_val,       //< Maximum integer value in the geometric progression
+  double factor,     //< Factor specifying rate of increase in progression
+  int *n_vals        //< The final number of values in the progression - OUT
+);
+
+extern int get_pred_sites (
+  P_PROB psites,     //< An array to contain the predicted sites
+  MTYPE mtype,       //< Model type
+  int w,             //< Length of seed being evaluated
+  char *seed,        //< ASCII version of seed being evaluated
+  int *lmotif[MAXSITE], //< Storage space for the motif model
+  int lmap[MAXALPH][MAXALPH], //< The sequence to theta log map
+  DATASET *dataset,  //< The dataset of sequences
+  BOOLEAN ic         //< Use inverse complement
+);
+
+extern void print_site_array(
+  P_PROB sites,      //< An array of sites to be printed
+  int nsites,        //< Length of the array
+  FILE *outfile,     //< The stream for output
+  int w,             //< The size of each of the sites
+  DATASET *dataset   //< Contains the sequences which contain the sites
+);
+
 #include <star.h>
 #include <llr.h>
 #include <em.h>
@@ -537,5 +657,8 @@ extern double log_qfast(
 #include <dpalign.h>
 #include <histogram.h>
 #include <message.h>
+#ifdef DMALLOC
+#include "dmalloc.h"
+#endif
 
 #endif

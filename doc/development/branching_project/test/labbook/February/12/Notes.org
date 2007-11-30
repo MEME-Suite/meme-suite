@@ -1,0 +1,67 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Experiment with SVN merge, specifying "r444" as the revision at which the branching_search branch was created.
+** Try to find out how I retrieve the revision history indicating changes that occurred prior to the svn switch-over.
+** Email Charles Grant about this problem - I think he would have encountered the same problem when merging the "code-merge" branch.
+** If stuck, do more work on HEP-CAGE project.
+* OTHER TASKS:
+** I need to adjust heap size in response to dataset size, but I need to discuss this with Tim.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Did the "code-merge" branch exist back when we were using cvs??
+*** Accessing the old cvs repository could allow me to find out, but I'm not sure if it still exists.
+** Experimenting with svn merge, in a new temporary working copy:
+*** In "/home/twhitington/temporary/February/12/attempt2":
+**** Checking out the trunk:
+svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk
+**** Performing a merge:
+cd trunk
+svn merge -r 444:HEAD svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search > & ! merge_info.tmp
+***** I got some "Skipped missing target" messages. A website suggests that this is due to human error, in comparing the wrong two trees. This agrees with what I expected: I think that revision 444 is not early enough; several files will have been created before the switch-over to svn, and so these files won't exist in the working copy (ie the trunk).
+***** Hmmm... If I perform a merge, then I will be adding all of my labbook notes into the meme trunk! Surely this is undesireable... Need to ask Tim about this. Maybe it's OK because it's all in the "doc/development" directory, which we could delete later.
+***** I also need to do a clean-up on my code, before I can do the svn commit.
+***** Which files do I get a "skipped missing target" message for?:
+Skipped missing target: 'src/include/hash_table.h'
+Skipped missing target: 'src/include/heap.h'
+Skipped missing target: 'src/branching_search.c'
+Skipped missing target: 'src/heap.c'
+Skipped missing target: 'src/hash_table.c'
+Skipped missing target: 'tests/mast.INO_up800.zoops'
+Skipped missing target: 'tests/meme.crp0.oops'
+Skipped missing target: 'tests/mast.crp0.oops'
+Skipped missing target: 'tests/meme.INO_up800.zoops'
+Skipped 'doc/development/branching_project'
+****** I suspect that some of these are files that were created after the branching search branch was made, but before the switch-over to svn. However it seems strange that other files were not skipped - eg. I'm pretty sure I created "src/seed.c" before the svn switch-over, and yet there was no "skipped" message.
+*** What happens when I try specifying an earlier revision (ie less than 444)? In "/home/twhitington/temporary/February/12/attempt3":
+**** Checking out the trunk:
+svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk
+**** Performing a merge to an even earlier version:
+cd trunk
+svn merge -r 400:HEAD svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search > & ! merge_info.tmp
+**** There is nothing particularly unusual listed in "merge_info.tmp".
+** Reading useful web-page on svn and merging:
+*** A "conflict" occurs when two users have modified a single file IN AN OVERLAPPING AREA. A human must resolve any conflicts, but they should be infrequent (according to this online document).
+*** The ".svn" directory is known as the "administrative directory". It records which of the files (in the parent directory) have been modified locally (and it records other info). It is also known as the "text-base".
+*** SVN uses GLOBAL revision numbers (meaning that each commit applies to the entire filesystem), whereas CVS uses PER-FILE revision numbers.
+*** CVS doesn't have branches per se... This will probably affect my attempt to find the history of my branch!
+**** "This is an extremely difficult problem to solve that involves deducing changesets in the absence of atomicity" -> Uh-oh!
+*** (When emailing Charles, CC Tim in).
+*** The "...-base" files - hidden in the ".svn" directory - are "PRISTINE" copies of the corresponding files AS THEY EXISTED IN THE LAST REVISION.
+*** Regarding the ".svn" directory: "Whatever you do, don't delete or change anything in the administrative area! Subversion depends on it to manage your working copy."
+*** BEFORE I attempt the merge into the trunk, make sure that the branch (in the repository) is fully functional and does not require any further modifications. Do this using a FRESH working copy, so that I avoid the situation in which local working copy differences (with respect to the repository) must be present in order for the program to work.
+*** "svn status" has a "--show-updates" flag. This option causes svn to contact the repository and list any cases where a file is out of date.
+*** Subversion only considers certain files to be of a mergable type. SVN uses the "svn:mime-type" property in order to decide whether a file is.
+*** Instructions on what your choices are if you encounter a conflict: ...
+*** "Once you've resolved the conflict, you need to let Subversion know by running svn resolved."
+*** svn list may be useful in clarifying what has changed in the past. Eg. to find out what files existed in "src" at revision 444:
+svn list -r 444 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search/src
+*** FINISH READING USEFUL INFO TOMORROW...
+
+

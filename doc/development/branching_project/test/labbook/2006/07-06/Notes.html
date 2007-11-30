@@ -1,0 +1,90 @@
+<HTML>
+<PRE>
+07-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- We wish to characterise the space of possible global search seeds in the JASPAR 2 challenge problem, where the motifs are 10 nucleotides long:
+  * For each challenge problem dataset instance:
+    + Calculate the PC for each seed
+    + Calculate the IC for each seed
+
+- THEREFORE:
+  * Adapt branching search dynamic programming (next_pY_branching) so we can use it for getting Pr(Xij|M) for Ms resulting from the successive seeds in the exhaustive exploration of all 4^10 possible seeds.
+  * Write functions to calculate the PC and IC of a given site alignment.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Memory allocation for the sequence copies is getting confusing:
+  * I wish to do STATIC memory allocation, as the sequence copying needs to occur over 10^6 times. To do this, I need to declare the sequence copies (in a given call to explore_seeds) with a number of elements determined at compile-time.
+  * Since the memory allocation (and the amount allocated) may be messy and somewhat arbitrary, I'll do the declaration once at the start of "explore_seeds", regardless of whether the function call is at the root, and internal node, or and external node.
+  * Hmmm... I'm not sure if I can do "automatic" memory allocation if I'm using the already-defined "sample" datastructure. No, I think I can do this. HOWEVER, if I don't want to COPY the entire letter sequence of a given sequence (as well as effectively copying its pY array), then all sequence copies will need to point to the original SAMPLE sequence that was passed to explore_seeds in the initial call. If you drew this on paper it would look somewhat messy...
+  * Not sure if the SAMPLE copy definition code (just written) is correct. We'll find out soon...
+  * Actually, I probably didn't need to do automatic memory allocation, as the copying is not occuring inside the inner loop.
+  * F***!: After all this effort avoiding the use of "dataset", it turns out I need to pass dataset as a parameter to get_max, if I am to use "get_max()".
+    + In get_max and subsidiary functions, only the samples and n_samples are used from the dataset. => I'll make a new dataset object which has null values for all attributes except for samples and n_samples.
+  * Adding a "calc_ic" function to "utility.c":
+    + By doing so I am effectively re-writing score_llr_pop... Oh well.
+    + This code is really, really yucky. In retrospect, I perhaps should have used dataset from the start, or else decided to completely re-write get_max to make it more general...
+      - I need "dataset->back" inside calc_IC. Presently, passing as yet another parameter (adding it to a long list of params).
+      - Changing my mind: I'll use score_llr_pop instead.
+  * Finished writing. Test and debugg.
+
+- Testing and debugging:
+  * First, need to introduce switch to call the new function: DONE.
+  * COMPILING:
+    + Getting errors due to the incomplete merging of changes made on denim. Strangely, both repositories claim to be up to date when I run "svn status".
+    + C programming question: Should "curr_letter" (the letter being appended during a call to explore_seeds) be a single character (ie effectively a number), or should it be an ascii string of length 1??
+      - Probably easier to deal with a string of length 1, because then concatenation can be done easily.
+      - No, I'll use a character instead.
+  * The "get_pred_sites" and similar changes are giving me grief due to weirdo differences between chromo and denim:
+    + Something has clearly gone wrong when I tried to merge the source file changes.
+    + commenting out those calls for the time being.
+  * NEXT:
+    + I can either start to run MEME to test the new functionality, or else I could try to find out what is causing the problems between denim and chromo.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

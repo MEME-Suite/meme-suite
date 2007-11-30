@@ -1,0 +1,88 @@
+<HTML>
+<PRE>
+3-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish writing scripts required to run "performance_vs_seqlen" experiments. DONE.
+- SVN add the new scripts. DONE.
+- Run the experiments. RUNNING...
+- Delete section of labbook which contains results: DONE.
+- Fix up figures in overall labbook. DONE.
+TOMORROW:
+- Generate histograms.
+- Look at response of PC to increasing branching factor.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+WORKING:
+(- Planning set of experiments for studying global search:
+  * We want to look at:
+    + The distribution of MinDe of seeds under each of the global search fns, with branching search to a bf of SIX.
+    + AT THE END: The increase in PC over number of branches, from 0 to 6. <- Do this under both the FM and the VM models.
+    + Behaviour of the four global search functions under both the FM and the VM:
+      - Change in MinDe, PC after global search, and PC and EM, in response to increasing sequence length.
+  * I will need a prob_vm script.
+  * The MinDe, PC after global, and PC after EM will all be printed in any given output file, => Just run 100 replicates for each sequence length from 300 to 2000 (don't have to use so many data points; around 10 sequence lengths will do).
+  * Run the branching factor 0 to 6 experiment (for FM and VM) separately.
+)
+
+- Testing and debugging "RunReplicates" script (ON CHROMO):
+  * Seems to be working...
+  * Running full scale example as a trial:
+(NOTE:
+The experiments with Discrim & Likelihood fns will take around:
+10*3 minutes)?
+    +
+
+- Designing second script, for extracting the desired values (PC, Min_De etc.) from the raw data files:
+  * Presently PC is only printed after each round of branching search. I PROBABLY only want the PC after the entire global search (which corresponds to the last round of branching). However, it would be useful to have information on each of the subsections of global search (ie after subsequence search, and after each branching round). I'll keep that in mind, but won't implement it at this stage.
+  * Implemented.
+
+- Ready to run all required experiments (although I haven't written the third script for generating the plot lines). See Experiment file in this dir.
+
+- Writing third script for generating the plot lines:
+  * DONE.
+
+- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

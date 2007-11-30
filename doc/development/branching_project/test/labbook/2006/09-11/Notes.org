@@ -1,0 +1,145 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish implementing new branching search algorithm.
+** Email tracks to Tim and Martin.
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Viewing tracks on genome browser:
+*** Chromosomal locations DO seem to correspond. Now I just need to start interpreting the overlap between methylation and chromosomal start points, also considering the annotation describing where genes/transcripts are.
+*** Perhaps it would AID my analysis if I denoted (on the browser) all the points where a value was recorded but it was ZERO METHYLATION?? I think so!
+** Branching search stuff again:
+*** Design work yesterday -> I *will* need to change the interface to npyb in order for it to cope with width branching moves. This is because the *new* pY value at a given point will be derived from an ADJACENT pY value, if the new lmotif is SHIFTED relative to the previous lmotif.
+**** Does this affect the overall DP design?
+*** Drawing a summary of our design of data structures and functions to facilitate the dynamic programming under both ACGTX-branching and width-branching:
+*** Decided on a design which neatly represents the problem. The essential feature is that next_pY will now be given a "seed_differences" object, which represents the differences between a CURRENT seed and the PREVIOUS seed. This "seed_differences" can have functionality added, and yet have the existing functionality maintained by encapsulation with a set of methods.
+*** To evaluate a given novel seed, the following process will now be carried out:
+1. Compare it against the current "pY" seed in order to get a "seed_differences" object (use the "get_seed_diffs" function to accomplish this).
+2. Update the pY arrays on the basis of those differences (use the "next_pY" function).
+*** I *think* the next_pY function can now conceivably be shared between branching search and substring search; I have abstracted the functions and data structures enough.
+*** Network down => Can't implement changes => Work on other project locally.
+** What are the series of file conversions needed in order to generate epigenome wig tracks and hg16 CAGE wig tracks?
+*** I already have a single "gtf"-style file for each of the tissue types.
+*** To convert each of those into a "wig" file with just the MEDIAN methylation (for each nucleotide) displayed, I need to run the following commands:
+set tissue = placenta
+
+gawk '{if ($5 == "6") {print $6" "$10}}' $tissue > ! chr.tmp
+sort -n -k 1 chr.tmp > ! chr.tmp2
+
+echo "track type=wiggle_0 name=$tissue description=$tissue visibility=full" > ! $tissue.wig
+echo "variableStep chrom=chr6" >> $tissue.wig
+
+cat << END > ! tmp.py
+import fileinput
+outfile = file("$tissue.wig", 'a')
+file1 = fileinput.input("chr.tmp2")
+curr_coord = ""
+curr_coord_array = []
+for line in file1:
+  line_arr = line.split()
+  line_coord = line_arr[0]
+  line_val = line_arr[1]
+  if (line_coord != curr_coord):
+    if (curr_coord != ""):
+      curr_coord_array.sort()
+      #print >> outfile, "ARRAY:", curr_coord_array
+      # Get the median value in the current block of methylation scores:
+      half_len = len(curr_coord_array)/2
+      if (len(curr_coord_array) == 0):
+        median = -1
+      elif (len(curr_coord_array)%2 == 1):
+        median = curr_coord_array[half_len]
+      else:
+        val1 = curr_coord_array[half_len - 1]
+        val2 = curr_coord_array[half_len]
+        median = (float(val1)+float(val2))/2
+      print >> outfile, curr_coord, median # Print previous coord, val pair
+    curr_coord = line_coord
+    if (line_val != "-1"):
+      curr_coord_array = [int(line_val)]
+    else:
+      curr_coord_array = []
+  else:
+    if (line_val != "-1"):
+      curr_coord_array.append(int(line_val))
+
+outfile.close()
+END
+
+python tmp.py
+**** Converting each tissue type:
+foreach tissue (cd4_lymphocytes cd8_lymphocytes dermal_fibroblasts dermal_keratinocytes dermal_melanocytes embryonic_liver embryonic_skeletal_muscle heart_muscle liver negative_control placenta skeletal_muscle sperm)
+
+cat << END > ! tmp.py
+import fileinput
+outfile = file("$tissue.wig", 'a')
+file1 = fileinput.input("chr.tmp2")
+curr_coord = ""
+curr_coord_array = []
+for line in file1:
+  line_arr = line.split()
+  line_coord = line_arr[0]
+  line_val = line_arr[1]
+  if (line_coord != curr_coord):
+    if (curr_coord != ""):
+      curr_coord_array.sort()
+      #print >> outfile, "ARRAY:", curr_coord_array
+      # Get the median value in the current block of methylation scores:
+      half_len = len(curr_coord_array)/2
+      if (len(curr_coord_array) == 0):
+        median = -1
+      elif (len(curr_coord_array)%2 == 1):
+        median = curr_coord_array[half_len]
+      else:
+        val1 = curr_coord_array[half_len - 1]
+        val2 = curr_coord_array[half_len]
+        median = (float(val1)+float(val2))/2
+      print >> outfile, curr_coord, median # Print previous coord, val pair
+    curr_coord = line_coord
+    if (line_val != "-1"):
+      curr_coord_array = [int(line_val)]
+    else:
+      curr_coord_array = []
+  else:
+    if (line_val != "-1"):
+      curr_coord_array.append(int(line_val))
+
+outfile.close()
+END
+
+echo "track type=wiggle_0 name=$tissue description=$tissue visibility=full" > ! $tissue.wig
+
+gawk '{if ($5 == "6") {print $6" "$10}}' $tissue > ! chr.tmp
+sort -n -k 1 chr.tmp > ! chr.tmp2
+echo "variableStep chrom=chr6" >> $tissue.wig
+python tmp.py
+
+gawk '{if ($5 == "20") {print $6" "$10}}' $tissue > ! chr.tmp
+sort -n -k 1 chr.tmp > ! chr.tmp2
+echo "variableStep chrom=chr20" >> $tissue.wig
+python tmp.py
+
+gawk '{if ($5 == "22") {print $6" "$10}}' $tissue > ! chr.tmp
+sort -n -k 1 chr.tmp > ! chr.tmp2
+echo "variableStep chrom=chr22" >> $tissue.wig
+python tmp.py
+
+end
+*** To convert a given cage hg17 wig track into a hg16 wig track:
+
+
+
+
+** Implementing new dynamic programming structure on chromo:
+*** 

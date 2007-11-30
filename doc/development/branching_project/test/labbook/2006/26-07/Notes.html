@@ -1,0 +1,160 @@
+<HTML>
+<PRE>
+26-07:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Collect stringX results and complete relevant plots. DONE.
+- Email Tim plots I -> VIb. DONE.
+- Run EXPERIMENTS (whose results we don't yet know) VIIa and VIIb. -> Choose a suitable heap size and branching factor.
+- Study time performance of new MEME (with those parameters) vs old MEME. -> Decide whether to profile and reduce time.
+- Run EXPERIMENT VIII (comparing old MEME and new MEME performance on JASPAR2).
+
+--------------------------------------------------------------------------------
+OTHER TASKS:
+- Profiling and minimise MEME time usage, and then study time performance under key parameter combinations
+
+- Run an experiment to determine the effect of substringX over increasing sequence length
+
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+WORKING:
+- Checking results:
+  * Replication 85 failed (this shouldn't matter)
+  * Producing High_IC_PCs.txt and High_IC_PCs.txt:
+gawk '/HIGHEST IC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_IC_PCs.txt
+gawk '/HIGHEST PC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_PC_PCs.txt
+    + Manually removing dud value for rep 85.
+  * Generating plots IVb and VIa:
+R --no-save < R_boxplot_commands_X
+R --no-save < R_boxplot_commands_plotVIa
+  * NOTE: I'll need to re-generate all plots later with correct appearance.
+  * I'm suprised that the substringX_LLR looks slightly higher than than branchX_LLR distribution. NOTE that the mean of substringX is lower (0.5924) than branchX (0.6019), although perhaps not with statistical significance.
+
+- Locally collecting all plots I -> VIb:
+  * (In todays working dir)
+  * I apparently forgot to produce plot IIb. Making it now:
+  * In local copies, renaming plots to just their number, so Tim is not confused.
+
+- Running experiments VIIa and VIIb:
+  * In these experiments, we thought we could investigate other JASPAR problems and include the results in the plot.
+  * => Need to study JASPAR again to construct problems 2b and 2c. I recall previously studying median motif width and information content (or was it median COLUMN information content??).
+  * SOON...
+
+- Spoke to Tim, regarding plots:
+  * Accidentally deleted SubstringX, from yesterday. May need to re-generate.
+  * Generating a second plot similar to VIb, but of substringX and substring BEFORE EM:
+    + In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/VIb/substring/substring/":
+    + PROBLEM: LLR of predicted sites AFTER GLOBAL SEARCH is NOT PRINTED. I need to generate this data, either by analysing the predicted sites (which are reported), or by re-running substring and substringX with an alteration to the MEME code such that the LLR of the best alignment is reported, as well as the alignment itself.
+      - First solution: Will not be exact (relative to the existing plot), because different background frequencies will be used in the calculation.
+      - Second solution: Need to edit MEME code; Should be OK since it's a very minor alteration (hopefully), just requiring an extra value to be printed out.
+        * Doing this: Printing the value of the objective function just before printing the global search predicted sites:
+          + DONE.
+    + Re-generating substring and substringX results, but with GLOBAL LLR reported:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -global_obj llr -F -planted_LLR -dir substring
+
+rm -f Substring; touch Substring
+foreach file ( meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.? meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.?? meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.100 )
+  gawk '/OBJECTIVE FUNCTION VALUE AFTER GLOBAL SEARCH/ {pred = $NF}; /PLANTED LLR/ {known = $4}; END {print known" "pred}' $file >> Substring
+end
+
+
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -global_obj llr -F -branch -S -branching_factor 6 -S -branch_X 1 -F -planted_LLR -dir substringX
+
+rm -f SubstringX; touch SubstringX
+foreach file ( meme.-dna.-mod.oops.-text.-global_obj.llr.-branch.-branching_factor.6.-branch_X.1.-planted_LLR.r.? meme.-dna.-mod.oops.-text.-global_obj.llr.-branch.-branching_factor.6.-branch_X.1.-planted_LLR.r.?? meme.-dna.-mod.oops.-text.-global_obj.llr.-branch.-branching_factor.6.-branch_X.1.-planted_LLR.r.100 )
+  gawk '/OBJECTIVE FUNCTION VALUE AFTER GLOBAL SEARCH/ {pred = $NF}; /PLANTED LLR/ {known = $4}; END {print known" "pred}' $file >> SubstringX
+end
+
+    + Generating the plot:
+plotgen -file plotcommands -xrange 140 : 220 -yrange 140 : 220 -xlabel "planted sites LLR" -ylabel "predicted sites LLR" -title "Effect of using substringX - GLOBAL SEARCH ONLY" -png "Plot_VIbii" -f
+
+    + Need to re-generate old plot using same x and y ranges as new plot:
+plotgen -file plotcommands -xrange 140 : 220 -yrange 140 : 220 -xlabel "planted sites LLR" -ylabel "predicted sites LLR" -title "Effect of using substringX" -png "Plot_VIb"
+
+- Designing new JASPAR2 problems:
+  * When designing JASPAR2 we did the following:
+    + Retrieved all motifs with median motif width (20 such motifs)
+    + Determined the distribution of column ICs (given 5 column IC strata) for the columns in these 20 motifs, and used that to choose the IC of each of the 10 columns.
+    + The overall motif IC happened to be quite similar to that of the FM(15,4) challenge problem. This was apparently a coincidence.
+  * We want to design two more JASPAR challenge problems:
+    + Could do the same process (as above) for motifs with width equal to the first and third quartiles (ie just below and above the median)...
+
+- Sorting list of motifs according to width:
+  * In "/home/t.whitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/labbook/11-05/JASPAR_CORE":
+sort -n -k 1 IC_vs_width.input > tmp1.txt
+  * The first quartile is 8. There are 12 such motifs of width 8. Their mean IC is 9.
+  * The second quartile is 12. There are 17 such motifs of width 12. Their mean IC is 13.7.
+
+- Tim suggested an alternative algorithm for generating challenge problems, which I agree with; Width 10 and width 12 is too close to the current width (10) to be of real interest. Instead:
+  * Select all motifs of width <= Q1. Then, use the median width of that group when generating motifs. Also, sample columns only from that width, and do so using the distribution of ICs indicated by the overall column IC distribution for that group of motifs.
+  * For JASPAR2c, repeat the about except for motifs of width >= Q3.
+
+- Processing the JASPAR dataset to produce two new folders containing only motifs of width <= Q1 and >= Q3 respectively:
+  * Finding all files with width <= 8:
+foreach file (MA*.pfm)
+  if (`wc -w $file | gawk '{print $1}'` <= 32) then
+     cp $file width_less_equal_8
+  endif
+end
+  * >= 12:
+foreach file (MA*.pfm)
+  if (`wc -w $file | gawk '{print $1}'` >= 48) then
+     cp $file width_greater_equal_12
+  endif
+end
+
+  * Median width of each of those groups:
+    + <= 8:
+wc -w * | gawk '{print $1/4}' | sort -n
+      - Median = 6
+    + >= 12:
+      - Median = 14
+
+- Processing all columns in those two sets, to produce pickled python files containing the motif columns and their information contents:
+  *
+process_jaspar.py MA0*.pfm
+  * Inspecting all columns in each case, to determine the distribution of IC over all columns (246 columns for width 8 and 679 for width 12):
+    + Using the "histogram.py" script to accomplish this.
+    + >= 12:
+histogram.py -bins 5 < AllColumns.txt > histogram.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

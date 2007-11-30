@@ -1,0 +1,87 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Debugg the new sp_matrix structure generation: Check that the progression of central w and n values is correct, and that the heap sizes are correct. DONE.
+** Observe running time of new MEME (under different parameters) cf old MEME. DONE.
+** POSSIBLY run experiment comparing performance with (-nomatrim -branch_W) against performance with default settings.
+** Run experiment comparing performance of NEW branchX algorithm against performance of previous branchX algorithm.
+*** It may be sensible to install a second working copy of the "branching" svn branch, and update this to a month or so ago, before I started implementing the new branching algorithm.
+*** I will need to modify the experiment scripts to deal with multiple widths and to calculate global search PC correctly. Presently I think the width is explicitly specified to meme.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Implemented new function create_partitions, and associated changes.
+*** Compiling: DONE.
+*** NEXT: Test and debugg the new matrix structure (ie alterations made to create_sp_matrix) and the new "choose_em_starts" function.
+*** Initially just removing obvious bugs:
+**** 1 bug. Removed.
+setenv MEME_DIRECTORY ../TESTING/bin
+
+gdb meme.bin
+set args seqs.s -text -dna
+break sp_matrix.c:681
+run
+**** Another bug removed.
+**** 
+meme seqs.s -text -dna
+***** Bug: The seed heaps have not been successfully created for the s_points that have "evaluate = 0"; They all have max_size = <some wierd number>.
+setenv MEME_DIRECTORY ../TESTING/bin
+
+gdb meme.bin
+set args seqs.s -text -dna
+break sp_matrix.c:781
+run
+***** Bug: It seems seed evaluation has occured at s_points that have "evaluate == 0". I haven't modified "score_llr_pop" in the required manner -> doing this now. Fixed.
+** The behaviour of the new program (in terms of the structure of the sp_matrix, and the list of the final spoints with evaluated seeds in them) looks correct. Comparing "new" MEME results and time usage against those of "old" MEME:
+*** Commands:
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/src":
+meme ../tests/crp0.s -text -dna > & ! tmp.txt
+**** In "/home/twhitington/SVN/SVNROOT/branches/code-merge":
+PROGRAMS/bin/meme tests/crp0.s -text -dna > & ! tmp.txt
+*** Results (in terms of the final motif found) are identical!
+*** Time usage: Studying output with gprof.
+**** It seems that "score_llr_pop" is now using a similar amount of time per call in new MEME cf old MEME. There may be some other time usage issues, but I will investigate those later, if necessary.
+** Reviewing current code to see if branching will work. I think I will need to change the "evaluate" flag of the various s_points.
+*** Current idea: If branch_w is set to "true", then the whole idea is to consider a more continuous range of w and n => Set evaluate to "TRUE" for ALL s_points. NOTE: This will slow down every call to score_llr_pop.
+*** Implemented and compiled.
+** Testing the performance of width branching cf regular MEME:
+*** Run MEME on 100 samples of the JASPAR medium challenge problem. Do so for:
+**** MEME without branching; ie using the meme command "meme <dataset_file> -text -dna -nomatrim".
+**** MEME with branching; ie using the meme command "meme <dataset_file> -text -dna -branch -branch_W -nomatrim".
+**** Do not tell MEME the motif width in either case. This will require a modification to "challenge_reps_jaspar".
+***** Just removed the -w switch explicitly for the time being.
+**** Running replications without branching, in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/13-12-06/branch_w":
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -zoops 1 -f -pgm meme -F -text -F -dna -F -branch -F -branch_W -F -nomatrim -type medium
+***** Problem: parse_double_matrix is being called in meme, and it is not coping with MEME not being told the width of the motif!
+**** Running replications without branching, in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/13-12-06/no_branch":
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -zoops 1 -f -pgm meme -F -text -F -dna -F -nomatrim -type medium
+
+chromo.imb.uq.edu.au-103% gawk '/PC AFTER EM/ {print $4}' branch_w/RESULTS/a_20_600_10/*PCs | sd2 -s 4 -se
+ 0.6743  0.0181   
+chromo.imb.uq.edu.au-104% gawk '/PC AFTER EM/ {print $4}' no_branch/RESULTS/a_20_600_10/*PCs | sd2 -s 4 -se
+ 0.6767  0.0178   
+
+***** This experiment indicates that the branching search did not help whatsoever. I strongly suspect I have made a mistake somewhere.
+** I am not confident that the new branching search structure is working, because no benefit was observed above. In order to increase our confidence, I want to reproduce the performance produced by the previous branching search method. => Running an experiment comparing old and new branching:
+*** In "/home/twhitington/Extra_BS_SVN_Copy/branching_search/src":
+svn update --revision r1122
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/13-12-06/compare_old_branching/new_branching":
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -zoops 1 -f -pgm /home/twhitington/SVN/SVNROOT/branches/branching_search/TESTING/bin/meme -F -text -F -dna -F -branch -type medium -q special
+
+
+
+
+
+

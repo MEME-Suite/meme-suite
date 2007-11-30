@@ -1,0 +1,109 @@
+13-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish reading coding standards DONE
+- Read about CVS
+- Practice with CVS once I've obtained an account:
+  Introduce "$log: $" lines to any remaining .c or .h files without them (on
+  chromo). Compile, and commit these changes to CVS; this will reinforce the
+  tutorial from Tim. DONE.
+- Get copy of MEME code from CVS DONE; learn about relevant sections:
+  * Heap.c and Heap.h
+- Change account password DONE.
+- Ask Tim about use of lab book
+
+--------------------------------------------------------------------------------
+WORKING:
+- NOTES ON CODING STANDARDS:
+  * Trickiest aspects are doxygen documentation (will need to look at example c
+files) and adhering to command line standards.
+
+- CVS notes:
+  * Primary commands I will be using (according to Tim yesterday) are:
+    + CVS [acquire]
+    + CVS add
+    + CVS committ
+
+- Re: Changing account password:
+  * DONE; "LDAP" password. This changed my email password as well.
+
+- Calling Calvin Evans re: Global cygwin ssh installation:
+  * First, checking that ssh is in the "Net" package when setup.exe is run:
+Correct.
+  * Calvin Evans will try installing it system-wide...:
+    + We installed "from internet", for all users, and simply selected openssh
+1.2 from the "Net" package. We downloaded and installed, which took a long time
+because of other packages which were being updated (we did not change from the
+default install options except for ssh).
+    + It almost completed, but then hung on one of the final "postinstall"
+steps.
+    + Upon trying the ssh command from the local machine (lief) within cygwin,
+it appears to have worked.
+
+- Instructions from Tim:
+ Tom,
+
+For practice today, would you please do the following:
+    Add checks that heap size and branching factor are each >= 1 in init.c.
+    Put the tests as much as possible after the validity checks of the
+    input switch that comes before them in the usage message.
+    Have the error messages print to stdout as the other messages do.
+
+    Please make the changes to init.c, make, install and test that
+    they "fire" when you give an illegal value for either of the 2 new switches.
+    Let me know today when it works or if you have problems.
+
+Tim
+
+  * Introduced "Log" line to heap.c file.
+  * "Add checks that heap size and branching factor are each >= 1 in init.c":
+    + Question: Where should these checks go? -> What is their purpose?:
+    + ANSWER:
+    "Put the tests as much as possible after the validity checks of the
+    input switch that comes before them in the usage message."
+    => Need to place these tests after the validity checks for the previous
+input switches (from the usage message). => The tests should go:
+      - For "hsize": After "cons"
+      - For "branching factor": This has not yet been introduced to the init.c
+file... Since the aim of this exercise is practice and not so much introducing
+functionality, I will postpone introducing a "brancing factor" parameter (and
+and associated check) until later.
+      - Couldn't find precise location... Inserted in code at OK place.
+    + DONE.
+  * "..., make, install and test that
+    they "fire" when you give an illegal value for either of the 2 new switches.
+    Let me know today when it works or if you have problems."
+    + Making:
+      - Configure... I shouldn't need to change anything here as this worked
+when Tim tried it last.
+      - Make: I shouldn't need to change the makefile, => trying "make":
+        Seemed to work...
+      - Make install:
+        Seemed to work...
+      - Seeing if the test "fires" with an invalid input of 0:
+        It does.
+      - Commited changes with CVS.
+
+- Understanding relevant sections of meme:
+  * TASK: Understand how the program flow arrives at the sections relevant to
+my project.
+    + They are: 
+      1. Evaluation of potential seeds derived from the dataset.
+
+- I wonder what I should do about assertions... They are not referred to at all
+in the coding standards or in the .c source files.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

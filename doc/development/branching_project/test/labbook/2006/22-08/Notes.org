@@ -1,0 +1,75 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Do further INTERNAL testing of the DP tool. (DONE)
+** Update paper description of algorithm etc. DONE.
+** List tasks involved in writing paper (methods and results sections). Start on these tasks.
+
+* OTHER TASKS:
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+
+** Task suggested by Tim:
+    We need to do something for the paper using this program.  I suggest
+    a study of the JASPAR motifs.  We could compute the PC error for each
+    motif in JASPAR using an appropriate background.  (The background
+    frequencies should depend on the type of organism the motif is from).  We should
+    use the -rc switch, since these motifs may be on either strand.
+    We then need to decide how to display the results.  We could stratify the
+    results by motif width, for example, and plot the average PC as a function of
+    sequence length for each of several motif-width ranges.
+
+* WORKING:
+** Rerunning program on hnf4 and tcf1, but with the correct background frequencies:
+*** Convering matrices to logodds, using the correct background frequencies:
+gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log($1/0.261500), 144.27*log($2/0.239100), 144.27*log($3/0.238400), 144.27*log($4/0.261000)}' hnf4.txt | sed -e 's/inf/1000/g' > ! hnf4_lo2.txt
+gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log($1/0.274527), 144.27*log($2/0.226623), 144.27*log($3/0.225923), 144.27*log($4/0.272927)}' tcf1.txt | sed -e 's/inf/1000/g' > ! tcf1_lo2.txt
+*** Running program using correct background frequencies:
+calc_site_id_err hnf4_lo2.txt -bfile back_hnf4.txt -print_pc
+calc_site_id_err tcf1_lo2.txt -bfile back_tcf1.txt -print_pc
+** Updating latex paper describing algorithm:
+*** Trying to compile "sources_of_error.tex":
+**** Missing "flushend.sty". Also, missing "stfloats.sty" and "chngpage.sty", as I cannot find these styles inside the /usr/share/texmf directory.
+***** Emailing Tim about these files.
+***** Obtained, and installing in a subdirectory of the branching search doc dir.
+*** Compiling and viewing on gerbil:
+**** It's working.
+*** Making required updates:
+**** FINISHED.
+** Doing further internal testing of DP tool:
+*** What calculation steps are there?:
+1. (last): Conversion of P_b and P_t into Pr(Error in sequence) and predicted PC.
+2. (second last) Calculation (approximately) of Pb and Pt via the dot product of the pdf and ccdf for X and Y over all possible values i. (I still don't fully understand this step, and I am taking it as given).
+3. Calculation of the non-sites ccdf, from the corresponding pdf: A simple summation, already implememnted (APPARENTLY) in "pssm-distr.c".
+4. Scaling of the pssm values to integers between 0 and range: Already implemented in logodds.c, inside "read_logodds()".
+5. Recursion in order to get P_M and P_B: Still don't fully understand this. This was almost fully implemented inside pssm-distr.c. 
+*** Can test 5. by doing trace-writes for each value of "k", and then checking if those values concurr with the stated initialisations and recursions:
+**** Added tracewrites.
+**** Running:
+The output is still arcane to me. Not sure if it is right or wrong.
+*** I don't know how to test 3, 4, or 5.
+*** 2. is such a calculation that I am confident that my implementation is correct.
+*** 1. was tested already, yesterday.
+** Working on paper:
+*** Listing tasks involved in writing methods and results sections.
+*** Starting a new tex document for the branching search paper:
+*** Looking at the paper format we'll be submitting:
+**** The format Tim has used for the "sources of error" paper was that of the oxford "bioinformatics" journal, NOT "BMC bioinformatics".
+***** Papers in this journal have the following format:
+1. "Abstract"
+2. "Introduction"
+3. "Methods": eg (from "Searching RNA motifs..." paper): ~ 2500 words (= ~2.25 pages)
+- Introduces "constraint networks" and briefly lists how they have been used previously in biology.
+- "2.1 Constraint networks" - Very brief mathematical definition.
+- "2.2 Structured motifs as constraint networks" - Intro to this section. One paragraph description of each type of constraint. An example of a molecule described by constraints.
+- "2.3 Algorithms and implementation": Intro to this section. Data structures & algorithms used in demonstrating network consistency.
+***** 
+

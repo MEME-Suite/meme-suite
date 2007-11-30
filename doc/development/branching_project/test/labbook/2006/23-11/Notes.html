@@ -1,0 +1,153 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/11/24 09:56:36"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Finish implementing new npyb. DONE.<br/>
+</li>
+<li>Implement method for destroying seed_diff objects (need to do the same for sp_matrix objects too). DONE.<br/>
+</li>
+<li>Implement function for doing width-branching. (AFTER TESTING REGULAR BRANCHING).<br/>
+</li>
+<li>Address recent "FIXME"s.<br/>
+</li>
+<li>Test and debug regular branching.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Continuing next_pY_branching implementation:<br/>
+<ul>
+<li>Implemented npyb.<br/>
+</li>
+</ul></li>
+<li>Implementing function for width-branching:<br/>
+<ul>
+<li>Discovered problem in create_diff_cols: Some diff_cols are indeed created, but OTHERS are actually columns from LMAP. I need to change this so that ALL columns are created especially for the seed_diffs object and USED IN NO OTHER LOCATION. This is necessary in order to write a clear destructor method for the seed_diffs class.<br/>
+</li>
+<li>Will test regular branching first.<br/>
+</li>
+</ul></li>
+<li>Testing the new implementation of regular branching:<br/>
+<ul>
+<li>FIRST, I need to implement the "lmotif" argument to next_pY_branching.<br/>
+</li>
+</ul></li>
+<li>Briefly looking for interesting examples in HEP+CAGE data:<br/>
+chr6:31,934,901-31,935,300
+chr6:26,705,122-26,705,580
+</li>
+<li>Generating slides for this week: DONE.<br/>
+</li>
+<li>Trying to automatically generate a list of interesting locations for the tissue liver:<br/>
+<ul>
+<li>Just considering chromosome 6: Generating files for this chromosome:<br/>
+gawk 'BEGIN {chr = ""; doprint = "no"}; /chrom/ {if ($2 == "chrom=chr6") {doprint = "yes"} else {doprint = "no"}}; /^<a href="#:digit:">:digit:</a>/ {if (doprint == "yes") {print $0}}' HBY_Jul2003_Final.wig &gt; ! CAGE_chr6.txt
+
+<p>
+gawk '/^<a href="#:digit:">:digit:</a>/ {print $0" CAGE"}' CAGE_chr6.txt &gt; ! CAGE_6.wig2
+gawk '/^<a href="#:digit:">:digit:</a>/ {print $0" HEP"}' HEP_liver_6.wig &gt; ! HEP_liver_6.wig2
+cat *wig2 | sort -n -k 1 &gt; ! merged_sorted_chr6.txt
+</p>
+<p>
+gawk 'BEGIN {type = "CAGE"; curr_pos = 0}; {if ((type != $3) &amp;&amp; ((curr_pos + 500) &gt; $1)) {print $1}}; {type = $3; curr_pos = $1}' merged_sorted_chr6.txt &gt; ! interesting_pos_chr6.txt
+</p>
+<p>
+foreach pos ( `cat interesting_pos.txt` )
+grep -A 3 -B 3 $pos interesting_pos_chr6.txt 
+end
+</p>
+
+<p>
+EXAMPLES OF INTEREST:
+For Hypothesis:
+chr6:26,705,000-26,706,000
+chr6:64,342,000-64,343,000 ??
+Against Hypothesis:
+chr6:7,334,500-7,335,500
+chr6:86,155,000-86,156,000
+chr6:100,061,500-100,062,500
+</p>
+
+
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/11/24 09:56:36</p>
+</body>
+</html>

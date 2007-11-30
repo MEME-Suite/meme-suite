@@ -1,0 +1,148 @@
+<HTML>
+<PRE>
+21-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Process (rerun of seedX search) results. DONE.
+
+- Edit explore_seeds() function to consider the "X_MIN" variable; only branch into character "X" (the last character in the alphabet) if X_MIN is >=0. Otherwise X_MIN must be -1, indicating zero Xs in all of the seeds considered. DONE.
+
+- New tasks:
+  * COMMIT RECENT PROGRAM CHANGES MADE.
+  * Add more boxplots:
+    + substring + EM
+    + Combinations of:
+      - Search space (substr, branch, branch_X)
+      - Obj_fn (GLAM, LLR_POP)
+      - EM or no EM
+  * Implement substringX search (probably by just modifying branching search in a simple way), and generate a boxplot for it and it + EM.
+  * Study the effect of heapsize on performance under those different program parameters (or a subset of them).
+  * Profile and minimise MEME time usage, and then study time performance under key parameter combinations.
+  * ANOTHER IDEA: NOW IT MIGHT BE WORTH-WHILE LOOKING AT HOW MUCH BETTER WE COULD MAKE the global search search space, since the best stringXs aren't as good as we initially thought (in terms of their ability to find the best sites).
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Update labbook: recent plots.
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Doing a code review of explore_seeds.c, to only branch into "X" if X_MIN is >=0:
+  * Made changes.
+  * Compiling and testing:
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -dir test1 -S -pc 21 -F -branch -S -branching_factor 6 -S -min_xs 10 -q special
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -dir test2 -S -pc 21 -F -branch -S -branching_factor 6 -S -min_xs 7 -q special
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -dir test3 -S -pc 21 -F -branch -S -branching_factor 6 -S -min_xs 0 -q special
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -dir test4 -S -pc 21 -F -branch -S -branching_factor 6 -S -min_xs -1 -q special
+  * Running with no Xs: NOTE: pc should now be used as a flag, not a switch. Fix soon.
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir results1 -S -pc 21 -F -branch -S -branching_factor 6 -S -min_xs -1 -q special
+  * Running branch_X experiment again:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -F -branch_X -S -branching_factor 6 -S -pc 21 -dir results1
+
+- Collating results from substring, branch, branch+EM, seed_maxPC, seed_maxIC, seedX_maxPC, seedX_maxIC, branchX, and branchX+EM:
+  * seed_maxIC (In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seed_enum/results1"):
+gawk '/HIGHEST IC SEED/ {print $6}' meme*_2 > ! High_IC.txt
+  * seed_maxPC:
+gawk '/HIGHEST PC SEED/ {print $6}' meme*_2 > ! High_PC.txt
+  * subsequence:
+gawk '/PC AFTER SUBSEQUENCE/ {print $6}' meme*_2 > ! Subseq.txt
+  * branch:
+gawk '/PC AFTER BRANCHING SEARCH ROUND 6/ {print $8}' meme*_2 > ! Branching.txt
+  * branch+EM:
+gawk '/PC AFTER EM/ {print $5}' meme*_2 > ! Branch_EM.txt
+  * First two commands from above in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seedX_enum/results3" give seed X results.
+  * ProcessMemeResults in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_branch_X/results1" to get branchX and branchX+EM PCs.
+
+- Generating the boxplot:
+  *
+cat > ! R_boxplot_inputcommands.txt
+png("PC_Boxplot.png", width = 3000)
+l=c("substr", "branch", "branch+EM", "max_PC_seed", "max_IC_seed", "max_PC_seed_WITH_X", "max_IC_seed_WITH_X", "branch_X", "branch_X+EM")
+par(mfcol=c(1,3))
+
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seed_enum/results1/Subseq.txt"), 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seed_enum/results1/Branching.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seed_enum/results1/Branch_EM.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seed_enum/results1/High_PC.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seed_enum/results1/High_IC.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seedX_enum/results3/High_PC.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_seedX_enum/results3/High_IC.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_branch_X/results1/PC_Globals"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/19-06/rerunning_branch_X/results1/PC_Finals"),
+names=l)
+title(main="Accuracy of different searches CORRECTED - JASPAR 2", sub = "Search used")
+
+dev.off()
+
+
+R --no-save < R_boxplot_inputcommands.txt
+
+- Made a mistake when rerunning branchX: didn't update script to generate random site positions.
+  * Editing and running branchX again:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -text -F -dna -S -mod oops -F -branch -F -branch_X -S -branching_factor 6 -S -pc 21 -dir results2
+  * Regenerating boxplot:
+    + Edit boxplot commands to use "results2" dir.
+    +
+R --no-save < R_boxplot_inputcommands.txt
+
+- Doing SVN commit:
+  * Changes are:
+    + Updated lmap creation. (seq2theta.c)
+    + Updated string search to cater for stringX search. (explore_seeds.c)
+    + Updated branching to possibly branch into character "X" (init.c, branching_search.c)
+    + Updated PC calculation to use known locations specified in input file (display.c, utility.c and all others)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -32,7 +32,7 @@
 # but there are two -O switches
 CFLAGS=
 CC = $(MPICC) $(MPIFLAGS)
-INCLUDES = -I .. $(MPIINC)
+INCLUDES = -I.. $(MPIINC)
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES)
 #LINK = $(CCLD) $(AM_CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
 #LINK = $(LIBTOOL) --mode=link --tag=CC $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
@@ -44,21 +44,25 @@ COMMON_LIBS = liblogo.la libcommon.la
 
 # Build the source common to all the binaries into a library
 libcommon_la_SOURCES = \
-  ../background.c \
-  ../background.h \
-  ../general.h \
-  ../hash.c \
-  ../hash.h \
-  ../hash_alph.c \
-  ../hash_alph.h \
-  ../macros.h \
-  ../mp.c \
-  ../mp.h \
-  ../read_sequence.c \
-  ../read_sequence.h \
-  ../user.h \
-  ../xml-util.c \
-  ../xml-util.h
+  background.c \
+  background.h \
+  general.h \
+  hash.c \
+  hash.h \
+  hash_table.c \
+  hash_table.h \
+  hash_alph.c \
+  hash_alph.h \
+  macros.h \
+  meme-io.c \
+  meme-io.h \
+  rdb-matrix.c \
+  rdb-matrix.h \
+  read_sequence.c \
+  read_sequence.h \
+  user.h \
+  xml-util.c \
+  xml-util.h
 
 libcommon_la_CFLAGS = $(LIBXML2_CFLAGS)
 
@@ -72,83 +76,101 @@ meme_p_CFLAGS = $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 
 if MEME
 meme_p_SOURCES = \
-        ../background.c \
-        ../background.h \
-        ../banner.c \
-        ../banner.h \
-        ../discretize.c \
-        ../discretize.h \
-        ../display.c \
-        ../display.h \
-        ../dpalign.c \
-        ../dpalign.h \
-        ../em.c  \
-        ../em.h  \
-        ../hash.c \
-        ../hash.h \
-        ../hash_alph.c \
-        ../hash_alph.h \
-        ../histogram.h \
-        ../init.c  \
-        ../io.c \
-        ../io.h \
-        ../justlike.c \
-        ../likelihood.c \
-        ../llr.c \
-        ../llr.h \
-        ../logodds.c \
-        ../logodds.h \
-        ../logs.c \
-        ../logs.h \
-        ../macros.h \
-        ../mast.h \
-        ../mast-util.c \
-        ../meme.c \
-        ../meme.h \
-        ../meme-print-html.c \
-        ../meme-print-html.h \
-        ../meme_util.c \
-        ../message.c \
-        ../message.h \
-        ../motifs.c \
-        ../motifs.h \
-        ../mtype.h \
-        ../mp.h \
-        ../mtype.h \
-        ../oops.c \
-        ../prior.c  \
-        ../prior.h  \
-        ../pssm-distr.c  \
-        ../pssm-distr.h  \
-	      ../rdb-matrix.c \
-	      ../rdb-matrix.h \
-        ../read_seq_file.c \
-        ../read_seq_file.h \
-        ../read_sequence.c \
-        ../read_sequence.h \
-        ../regress.c \
-        ../seq2theta.c \
-        ../star.h \
-        ../starts.c \
-        ../subseq7.c \
-        ../tcm.c \
-        ../user.h \
-	      ../array.h \
-	      ../array.c \
-	      ../matrix.h \
-	      ../matrix.c \
-	      ../alphabet.h \
-	      ../alphabet.c \
-	      ../motif.h \
-	      ../motif.c \
-	      ../string-list.h \
-	      ../string-list.c \
-	      ../meme-io.h \
-	      ../meme-io.c \
-	      ../utils.h \
-	      ../utils.c \
-	      ../verbosity.c
+  ../alphabet.c \
+  ../alphabet.h \
+  ../array.c \
+  ../array.h \
+  ../background.h \
+  ../banner.c \
+  ../banner.h \
+  ../branching_search.c \
+  ../branching_search.h \
+  ../calculate_p_y.c \
+  ../calculate_p_y.h \
+  ../discretize.c \
+  ../display.c \
+  ../display.h \
+  ../display_globals.h \
+  ../dpalign.c \
+  ../dpalign.h \
+  ../em.c  \
+  ../em.h \
+  ../hash_table.c \
+  ../hash_table.h \
+  ../heap.c \
+  ../heap.h \
+  ../histogram.h \
+  ../hash_alph.h \
+  ../histogram.h \
+  ../init.c  \
+  ../io.c \
+  ../io.h \
+  ../justlike.c \
+  ../likelihood.c \
+  ../llr.c \
+  ../llr.h \
+  ../logodds.c \
+  ../logodds.h \
+  ../logs.c \
+  ../logs.h \
+  ../macros.h \
+  ../mast.h \
+  ../mast-util.c \
+	../matrix.c \
+	../matrix.h \
+  ../meme.c \
+  ../meme.h \
+  ../meme-dtd.h \
+	../meme-io.h \
+	../meme-io.c \
+  ../meme-print-html.c \
+  ../meme-print-html.h \
+  ../meme_util.c \
+  ../message.c \
+  ../message.h \
+  ../matrix.c \
+  ../matrix.h \
+  ../motif.c \
+  ../motif.h \
+  ../motifs.c \
+  ../motifs.h \
+  ../mp.c \
+  ../mp.h \
+  ../mtype.h \
+  ../oops.c \
+	../partition.c \
+	../partition.h \
+  ../prior.c  \
+  ../prior.h  \
+  ../pssm-distr.c  \
+  ../pssm-distr.h  \
+	../rdb-matrix.c \
+	../rdb-matrix.h \
+  ../read_seq_file.c \
+  ../read_seq_file.h \
+  ../read_sequence.c \
+  ../read_sequence.h \
+  ../regress.c \
+  ../regress.h \
+  ../seed.c \
+  ../seed.h \
+  ../seed_diffs.c \
+  ../seed_diffs.h \
+  ../seq2theta.c \
+  ../sp_matrix.c \
+  ../sp_matrix.h \
+  ../star.h \
+  ../starts.c \
+  ../string-list.h \
+  ../string-list.c \
+  ../subseq7.c \
+  ../tcm.c \
+  ../utils.h \
+  ../utils.c \
+  ../user.h \
+  ../verbosity.c
 
+endif
 
 # need this rule for making object files with mpicc
 COMPILE_RULE = $(COMPILE) -c `test -f $? || echo '$(srcdir)/'`$?
@@ -156,7 +178,6 @@ COMPILE_RULE = $(COMPILE) -c `test -f $? || echo '$(srcdir)/'`$?
 %.o: ../%.c
 	$(COMPILE_RULE)
 
-endif
 
 bin_PROGRAMS = meme_p
 noinst_LTLIBRARIES = $(COMMON_LIBS)

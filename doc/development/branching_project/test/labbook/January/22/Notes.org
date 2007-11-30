@@ -1,0 +1,42 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish fixing high memory usage of MEME.
+** Re-run the experiment studying the effect of branching on the TOMPA datasets.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Running MEME on under the parameters of interest (that caused it to fail due to lack of memory) was not helpful. Dmalloc might still be useful - running meme on a smaller dataset:
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 100
+meme dm02g.fasta -dna -text -revcomp -mod anr -print_pred > & ! meme_dmalloc_run_smaller.tmp
+*** Segfault occured immediately: !!!?!? I found a bug immediately, in "create_spoint_row". This is surprising!
+*** Inspecting the logfile from dmalloc:
+**** There is a very long list of items that are not freed.
+***** Fixed 1 memory leak.
+***** Found another memory leak: destroy_heap of heap.c does not destroy the hash_table created in "create_heap"! Fixed.
+** Running MEME on the conditions that caused it to fail:
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 5000
+meme mus10g.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 > & ! meme_dmalloc_run.tmp
+*** The core dump is still occurring. I suspect that I have not done enough testing/debugging of the "revcomp" switch. I may need to focus on this before continuing with experiments on the TOMPA data.
+*** After lunch: fix core dump.
+**** Worrying: There is apparently a bug that means the pY values could be wrong under some conditions. This is very frustrating because I spent considerable time checking that the pY arrays were correct under various conditions.
+***** Fixed bug. Does it eliminate the segfault? If so, I still need to check that the pY array is correct when calculated using the ammended code.
+******
+****** The pY array appears to be WRONG.
+******* This may be due to the fact that ic is being tested for the first time.
+******* My trace-writes for the pY arrays are only informative when ic is FALSE.
+******* Need to update the trace writes printing the pY arrays...

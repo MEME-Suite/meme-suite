@@ -32,6 +32,12 @@
 	Returns the number of matrices read.
 	Updates los and f.  Sets up alphabet hash tables.
 
+  ALTERATION TO INTERFACE, on 11-08-06:
+  If the new psfm is non-null, then the logodds are converted to
+  letter frequencies by taking the exponent and multiplying by
+  the background frequencies. If this is done, then the psfm
+  MUST be of an appropriate size to contain all the frequency data.
+
 	Ambiguous letters are given logodds scores equal to the
 	weighted average of the scores of the possible true letters.
 
@@ -53,7 +59,9 @@ extern int read_log_odds(
   int *p[MAXASCII],	/* alphabet permutation/substitution matrix */
   int range, 		/* scale entries in logodds matrices to [0..range] */
   LO *los[MAXLO+1],	/* log-odds structures */
-  double *f 		/* null letter frequencies for alphabet (pointer) */
+  double *f,            /* null letter frequencies for alphabet (pointer) */
+  double psfms[MAXLO][MAXSITE][MAXALPH]
+                        /* If non-null, store the psfms for the pssms here */
 )
 {
   int i, j, k;
@@ -173,6 +181,17 @@ extern int read_log_odds(
       lo->best_icseq[i] = '\0';
     }
   } /* motif */
+
+  /* 11-08-06: If psfms are required, then convert every pssm to its
+     corresponding psfm by using the background frequencies:
+   */
+  if (psfms != NULL) {
+    // Convert each log-odds matrix (ie pssm) to a psfm:
+    int pssm_idx;
+    for (pssm_idx = 0; pssm_idx < nmotifs; pssm_idx++) {
+      convert_to_psfm(los[pssm_idx], f, psfms[pssm_idx]);
+    }
+  }
 
   /*
     Convert motif matrices to integer so entries are in [0...range].
@@ -507,3 +526,61 @@ extern void shuffle_cols(
   }
 } /* shuffle_cols */
 
+
+/**
+ * convert_to_psfm
+ *
+ * Convert a log odds matrix to a psfm by using the specified background
+ * frequencies. The psfm parameter for storing the output must point to
+ * a matrix that has had memory allocated prior to the call to this function.
+ */
+extern void convert_to_psfm(
+  LO *lo,            ///< Matrix of residue log-odds
+  double *back,      ///< Background frequencies for determining freqs from los
+  double psfm[MAXSITE][MAXALPH]  ///< Matrix in which to store the position
+                     ///< specific freqs
+)
+{
+  /* Exponentiate each log-odds and then multiply by that letter's background
+     frequency in order to get the position-specific frequency...
+  */
+
+  // LOGODDS data type possesses this structure: double[pos][chash(letter)]:
+  LOGODDS lo_mat = lo->logodds;
+
+  int col_idx;
+  for (col_idx = 0; col_idx < lo->w; col_idx++) {
+    int lett_idx;
+    double col_sum = 0;
+    double *curr_col = psfm[col_idx];
+    for (lett_idx = 0; lett_idx < lo->alen; lett_idx++) {
+      // The pssm entries are the logodds (base 2) * 100. Compensate for this:
+      double curr_logodds_base2 = (lo_mat[col_idx][lett_idx])/100;
+      double curr_logodds = curr_logodds_base2 * Log2;
+      double curr_backfreq = back[lett_idx];
+
+      // Calculate position-specific frequency from log-odds:
+      double curr_psf = exp(curr_logodds)*curr_backfreq;
+      col_sum += curr_psf;
+
+      // Store value in appropriate element of output matrix:
+      curr_col[lett_idx] = curr_psf;
+    }
+
+    /* Check that column sums to approximately 1. If not, then report error.
+       Otherwise, normalise: */
+    if ((col_sum < 1 - ERR_EPSILON) || (col_sum > 1 + ERR_EPSILON)) {
+      fprintf(stderr, "INPUT ERROR: probability column does not sum to 1. "
+              "Pr = %f\nThis may be due to background frequencies that don't"
+              " match this PSSM.\n",
+              col_sum);
+      exit(1);
+    }
+    else {
+      for (lett_idx = 0; lett_idx < lo->alen; lett_idx++) {
+        // Normalise current probability:
+        curr_col[lett_idx] = curr_col[lett_idx]/col_sum;
+      }
+    }
+  }
+}

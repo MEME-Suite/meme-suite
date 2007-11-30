@@ -1,0 +1,47 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Talk to Tim
+** Start on TomTom work:
+*** Get svn access to TomTom working
+** Prepare two slides for weekly meeting
+*** Look at submit-verify.pl
+* OTHER TASKS:
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Run zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Format of "targets" database input to TomTom:
+*** Essentially just a flat list of motifs.
+** Getting access to TomTom code:
+*** Tim orignally emailed Bill Noble asking for me to be added to the CVS repository autorized list.
+*** Bill sent me an email with details for accessing the CVS repository. However, he also said that the source code and documentation for TomTom are stored in the MEME svn repository, under the "code-merge" branch.
+*** "submit-verify.pl" is located in: "/home/twhitington/SVN/SVNROOT/branches/code-merge/website/cgi-bin/submit-verify.pl"
+*** I'll look at submit-verify.pl, and I will get access to the CVS repository (I don't yet know why I need access to this) later.
+*** I'll need a reference book on perl, with info on cgi-scripting.
+** Looking at submit-verify.pl:
+*** HOW can I test and edit a perl cgi-bin script? To test it using an html browser, I need to have an html server running on the machine with the .pl script.
+**** Is there a way to locally test the behaviour of the cgi script without having to run a full html server?
+*** On the meta-MEME website, the submit-verify cgi web-page, "http://metameme.sdsc.edu/cgi-bin/submit-verify.cgi", contains 'action="/cgi-bin/submit-verify.cgi"'.
+*** The appearance of that web-page corresponds to the commands in "submit-verify.pl".
+*** I can use submit-verify.pl as a template when writing my pearl cgi script for TomTom.
+**** I am supposed to be "constructing a website and webserver" for TomTom. We are still in the process of deciding where to locate a nascent web server for TomTom (according to an email ~ 1 month ago). Is any coding required, IN ADDITION to writing "TomTom.pl", in order to construct the website and webserver.
+*** Not efficient to proceed much with creating a perl cgi script for TomTom input until Tim tells me where/how I can run a web server to experiment with cgi scripting.
+** Looking at "tomtom.c":
+*** How are the two motif (target and query) databases parsed, by TomTom?
+**** This is achieved using the "read_meme_file()" function in meme-io.c.
+**** This function effectively does top-down parsing by calling each of the constituent functions, "read_alphabet", "read_freqs", "read_motifs" etc..
+**** I will be altering the grammar of the database files, introducing species information and source database. I could make the correpsonding alterations to the parsing by introducing new functions such as "read_species_info()".
+**** WHAT is the exact GRAMMAR of the input database files? I have found EXAMPLES, but I would like to know the RULES dictating what is valid and what is not.
+
+
+
+

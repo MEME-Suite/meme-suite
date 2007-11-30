@@ -1,0 +1,141 @@
+<HTML>
+<PRE>
+
+14-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Move edited changes to SVN repository, and do SVN commit.
+
+- Find out whether or not there's a bug in score_llr_pop:
+  * Introduce any other required trace-writes.
+  * Manually check the correctness of the tracewrites, given the input sequences (=> I need to print out the aligned sequences also)
+
+- Present info to Tim. If bug, then fix. Otherwise, non-trivial task of improving the objective function to make it competitive with deme.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- Revise limits and simple differentiation
+
+--------------------------------------------------------------------------------
+WORKING:
+- SVN:
+  * Changing "src" link to point to src in SVN repository.
+  * Doing SVN update to get the change to "priors.c" which Tim made (when testing SVN out).
+chromo.imb.uq.edu.au-25% svn update
+U  src/prior.c
+Updated to revision 592.
+  * List of files that have been updated in my CVS repository, and hence which need to be put in the SVN repository.
+    + Explicitly determining this, on command line:
+      - Not copying utility_tests.c. I didn't do a CVS add for this because I don't know if this file is necessary yet.
+      - All other files appear to differ in the revision log at the top. This might be because they've been converted to SVN format, from CVS format.
+      - Branching_search.c differs:
+        * Need to retain the SVN log section from the SVN repository.
+        * Need to delete the rest of the SVN file and replace it with the section from CVS.
+        * DONE
+      - Utility.c:
+        DONE
+      - Subseq7.c:
+        DONE
+      - Utility.h:
+        DONE
+  * Doing SVN commit.
+  * It didn't complain. However, the message that I wrote, "Looking for possible bug in score_llr_pop", does not appear to be in any of the files in my SVN repository, according to grep.
+
+- Possibility of bug in score_llr_pop:
+  * Need to do configure etc before I can compile.
+  * Making soft link to meme, in the src directory.
+  * Running meme to inspect score_llr_pop trace-writes.
+meme seqs.s -dna -mod oops -w 15 -text > & ! tmp.txt
+  * There are several other files which need to be copied from my CVS repository to SVN -> copied cp1.s and signalA.txt.
+  * Further trace-writes:
+    + llr after rounding?? Seems excessive. Will print log_pop, however.
+    + Printing out the alignment of sequences.
+
+- Checking count matrix: Columns 0, 1, and 14 of first example are correct.
+
+- Frequence matrix values: Values comprising columns 0, 1, and 14 of first example are all correct.
+
+- pj for j = 0 to 3: I will assume that these background frequencies have all been calculated correctly and are not causing an incorrect score.
+
+- BEFORE I CONTINUE: We were ESPECIALLY interested in whether the calculation of the score for (the BEST seed or the PLANTED SIGNAL seed) is incorrect. Perhaps I should examine the execution of score_llr_pop when THOSE particular seeds are evaluated. PROBLEM: Copious tracewrites are generated. ~350 lines per seed evaluated, and ~(((600 * 20) + (15*3*4*250)) = ~ 50000) seeds are evaluated, => ~ 0.5GB of output. That's bad, but I'll give it a go and cancel if my estimations appear incorrect.
+
+- Interesting use of GNUPLOT which I wasn't aware of:
+gnuplot> f(x) = x*log(x)
+gnuplot> print f(1e-4)
+-0.000921034037197618
+gnuplot> print f(1e-8)
+-1.84206807439524e-07
+gnuplot> print f(1e-15)
+-3.45387763949107e-14
+gnuplot> plot f(x)
+gnuplot> set xrange [1e-100 : 1]
+gnuplot> set logscale x
+gnuplot> replot
+gnuplot> set logscale y
+gnuplot> replot
+
+gnuplot> plot f(x)
+                  ^
+         all points y value undefined!
+
+gnuplot> plot -f(x)
+gnuplot> quit
+
+- Printing the count matrices etc for ONLY the best seed and the planted seed:
+  * For the input dataset in the src directory (cp1.s), and the command
+meme seqs.s -dna -mod oops -w 15 -text -branch -pc 21 -print_heaps -eval_best_seed `cat signalA.txt` > tmp_out 2> tmp_err
+, the "best" seed is "ATTTCGGTAATCTAC" (179.740957) and the planted signal is "ATTCCCGTAATCTAC" (score 174.105689). Edit distance is 2.
+  * Printing out score llr pop tracewrites just in those cases.
+  * PLANTED SIGNAL: planted signal traces.txt file.
+  * "BEST" SEED: best_seed_traces.txt file.
+  * There certainly are alot of zeros in the count matrix of the best seed's evaluation.
+  * Calculating a third LLR ("LLR_C_ij"), and a corresponding sum, using
+  f_ij_2 = (c_ij + ALPHA*pj)/(N + ALPHA)
+  , and printing out LLR and f_ij_2.
+    + It's called f_alt in the code.
+
+- Tim suggested using a different value of f, because our calculation of LLR[ij] when (f == 0) was a cause for concern. I DON'T REALLY UNDERSTAND WHY.
+
+- I have introduced a different value of f ("f_alt"), and I'll now see if using it (ie using LLR_ALT instead of LLR) "fixes" the problem. I may need to play around with ALPHA.
+  * Magnitude of final scores is much less when using f_alt... Wait I think there's a mistake: Didn't round LLR_alt as LLR was being rounded -> Fixed.
+  * NOW, magnitudes of scores (just quickly looking at a selection of seeds from the heaps in each case) are different, but not by a great amount.
+    + USING f_alt:
+Best seed score = 158.735230
+Planted seed    = 155.803896
+    + USING f:
+Best seed score = 179.740957
+Planted seed    = 174.105689
+  * Unfortunatley the seed identified as being the "best" is still exactly the same when using f_alt (when using ALPHA = 1). However, the number of seeds in the final heap that are judged to be better than the planted seed is SMALLER when f_alt is used, IN THIS PARTICULAR EXAMPLE.
+    + Collected the output.
+  * Re-running using LLR_alt, using ALPHA == 0.01:
+    +
+Best seed score = 179.414731
+Planted Seed = 173.863272
+    + Best seed is still "ATTTCGGTAATCTAC"; edit distance 2.
+  * ALPHA = 5:
+    + EDIT DISTANCE = 1!!
+    +
+Best seed = 109.031075
+Planted   = 108.647520
+    + Looking at number of seeds in heap which are judged better than the planted signal:
+      - WOW! Now only 11 seeds are judged better, whereas before, quite alot more were (from memory, although I accidentally erased that file).
+  * Carefully comparing number of seeds in final heap under LLR cf under LLR_alt with (ALPHA = 5):
+    + Alph = 0:
+Best Seed = 179.740957
+Planted   = 174.105689
+    + Alph = 5:
+Best Seed = 109.031075
+Planted   = 108.647520
+    + Generating files with sorted scores of seeds in the final heap in each case:
+    + Alph = 5:
+28 seeds in final heap with equal or better score. NOTE: QUITE A FEW WITH EQUAL SCORE STILL, WHICH MAY BE A CLUE.
+    + Alph = 0:
+
+</PRE>
+</HTML>
+

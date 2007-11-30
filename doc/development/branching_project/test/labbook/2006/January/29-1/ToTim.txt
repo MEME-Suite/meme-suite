@@ -1,0 +1,14 @@
+Hi Tim,
+
+My week has not been as productive as I would have liked, partly because of the public holiday yesterday. I did some design work on the branching search module on Tuesday, and then went back to the task of debugging the changes I made to subseq7. I underestimated the difficulty of this task, and have been trying to remove bugs since Tuesday. As a result, the code currently has many tracewrites throughout, which I will need to remove once I have debugged my changes. I will be coming in on Sunday to tackle the debugging task again.
+
+Cheers and see you on Monday,
+Tom
+
+
+
+
+
+
+
+

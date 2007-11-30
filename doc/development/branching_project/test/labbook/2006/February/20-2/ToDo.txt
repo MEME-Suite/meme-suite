@@ -1,0 +1,84 @@
+20-02:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Work through the "check" tutorial, using the actual "money" example files they provide. (9 -> 12)
+- Generate "check" scaffold for unit testing "branching_search", and practice using on a simple function. (12 ->1, 2 -> 3)
+- Write tests for all functions in branching_search, and use them (one-by-one) to remove more bugs. (3 -> 5, plus tomorrow)
+(- Keep in mind that there are already two known bugs that haven't been removed; one difference in results from "next_pY", and one apparent problem during execution of "make test". Hopefully the cause for these will be found during unit testing).
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Document the heap and the branching search in greater detail IN THE MEME USAGE MESSAGE. ALSO, document kpos in greater detail in the usage message.
+
+- Investigate concern over prog_fm script and validity of generation of sequence datasets... The use of seeds seems suspect (shouldn't a single seed be used to generate a sequence of pseudo-random numbers, rather than MULTIPLE seeds being used to generate MULTIPLE separate sequences of pseudo-random numbers?)...
+
+--------------------------------------------------------------------------------
+WORKING:
+- Working through "check" tutorial:
+  * Making directory for practicising with "check":
+    + Command "check" is not found. I must not have installed it in this way.
+    + I cannot navigate into "My Documents" with cygwin; I get "set: Syntax Error". A few websites suggest that perhaps this is because of whitespace in the directory name.
+    + Making "check" dir in cygwin home dir.
+    + Installing check in my Cygwin home directory, and including that location in my $PATH variable:
+      - Not working; I'm getting a weird message when running "make": "/usr/lib/gcc/i686-pc-cygwin/3.4.4/../../../../i686-pc-cygwin/bin/ld: cannot open output file check_check.exe: Device or resource busy".
+      - This problem seems strange. Maybe there's something wrong with my cygwin installation.
+      - Note: I'll be running "check" on chromo, not cygwin (in the long run), so I'll install and use it there instead.
+ (- Probably should set up the public/private key stuff for my windows-chromo sftp access)
+      - I'm even having trouble installing it on chromo. How/where did I install the bloody thing on Gerbil (previously)??:
+        * Interesting: It seems that cygwin already contained "check", although it musn't have been installed...
+        * I still can't see where I installed it beforehand.
+        * The "installation" on chromo seems to have a problem: ...
+        * Aha! Now I remember! It's not installed to be run using a command "check ..."; instead, it's just a bunch of files that can be used within a c program. Mondayitis.
+  * I'll still do my practice on chromo rather than gerbil. Seeing whether it's been installed OK:
+    + Hmm... It seems that check is (somehow) installed on gerbil but not chromo: gcc is apparently able to find "check.h" on Gerbil but not on Chromo. I possibly just need to edit an env variable on chromo.
+    + Changing the #include in the c file to "#include </home/twhitington/apps/check-0.9.3/prog/include/check.h>" fixes the problem; gcc find check.h OK. How do I tell my environment to look in "/home/twhitington/apps/check-0.9.3/prog/include/" when looking for ".h" files??:
+      - On Gerbil, "check.h" is located in "/usr/include". On chromo, it is not, and I cannot install it there, because permission is denied.
+      - There should be a way to tell my environment to look in /home/twhitington/apps/check-0.9.3/prog/include/, but for the time being, I'll just tell my c programs the complete path the the "check.h" file.
+  * Doing the money tutorial in "/home/twhitington/Working/20-2/check_practice/my_money".
+  * The tutorial is not precise about which files are required and what they should contain. I'll use my best judgement, but if things don't work, I may have to resort to using the example (money.c/Makefile.am etc) files.
+  * This tutorial is referring to Autoconf/Automake and Make alot. I might need to understand these better in order to understand the tutorial well.
+  * "Run this with make -k check, after going through the setups to get autoconf and friends working." -> What the f*** does that mean???
+    + I *suspect* that autoconf[/automake] needs to be used run on configure.in, which will generate a "configure" script, which can then be run so that "make" can be performed. -> Reading up on this process with google... Taking notes in file "NotesOnAutomake.txt".
+(- Perhaps I should be doing this tutorial on Gerbil, where I know that "check" is installed properly... -> Switching to Gerbil).
+    + Aha! It seemed to work! When I ran "automake" followed by "autoconf", no errors were generated (this time), and a "configure" script has now appeared in the curr directory. However, running "./configure" leads to "configure: error: cannot find install-sh or install.sh in . ./.. ./../..".
+    + HOWEVER, when I do "automake --add-missing", it seems to make it an extra step, introducing some extra files ("COPYING" and "install-sh"), and allowing a call to "./configure" to do more stuff. ALTHOUGH, ./configure still generates errors:
+"*** Could not run check test program, checking why...
+*** The test program failed to compile or link. See the file config.log for
+*** the exact error that occured.
+configure: error: check not found"
+    + On gerbil, a similar error is reported:
+"*** The check header file (version 0.9.3) does not match
+*** the check library (version 0.9.1).
+no
+configure: error: check not found
+"
+    + Both errors seem to indicate that "check" could not be found...
+    + More information is available in the "config.log" files:
+      - On Gerbil:
+        'conftest.c:2: error: parse error before "me"'
+      - On chromo:
+        'conftest.c:15:19: check.h: No such file or directory'
+    + The error on chromo is predictable; perhaps I can circumvent the problem (for the time being) by making a link from check.h to .../check.h:
+      - I don't think this will work, but it might... Didn't seem to help.
+      - I need to fix things properly so that check.h is located just like other c header files.
+      - I tried specifying '--includedir="/home/twhitington/apps/check-0.9.3/prog/include/"', but I'm not sure if that was correct.
+      - Maybe I should do a tutorial on using autoconf...
+
+- SO:
+  * There are two problems:
+  1. On chromo, "check" is not installed properly, as c programs which are looking for "check.h" do not know where to look (because the "check.h" file is in a non-standard location). I could not find an equivelant of the "$PATH" variable which would allow me to specify where c compilers are supposed to look when looking for ".h" files. An alternative (to specifying some kind of environment variable) would be to tell the compiler where to look when invoking the compiler. This can be done using the "-I" option under gcc, however I am not using gcc directly; instead, it seems that "./configure" is trying to do *something* with a file called "conftest.c", which tries to use (presumably include) "check.h". Perhaps I should be specifying some option to ./configure, or to one of the steps preceeding its generation...
+  2. Forgotten what second problem was...
+
+- First problem:
+  * The offensive file is "aclocal.m4". It seems to have hard coded into it the concept that "check.h" is located in a standard place. I'll edit aclocal.m4 (making a ".sav" file before doing so) so that the full path to check.h is specified:
+    + That seems to have temporarily removed the problem; NOW, the error reported is the same as Gerbil: 'conftest.c:2: error: syntax error before "me"'. NO; WRONG!!!
+    + The problem WASN'T alleviated; the path to check.h does not seem to have been changed by my maual editing of aclocal.m4.
+  * Note: The error that was COMMON to both Gerbil and Chromo appears to be related to the installation of C++ and C.
+
+- Possibly best to do a tutorial on autoconf (with a simpler example rather than this "check" bullshit), to help me understand why my automake and autoconf are not quite working on my example usage of the "check" package.
+
+- PERHAPS I SHOULD RE-INSTALL CHECK (on gerbil) AND TRY TO GET THE EXAMPLE TO CONFIGURE CORRECTLY, before I go on with the Automake tutorials...
+
+
+
+

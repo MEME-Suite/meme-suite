@@ -1,0 +1,202 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/31 09:44:20"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Obtain results from the recent experiment, using calc_pc.py. DONE.<br/>
+</li>
+<li>Analyse results and draw conclusions.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Using calc_pc.py to collect the results from the meme executions run as part of the experiment last week:<br/>
+<ul>
+<li>Obtaining the predicted sites from each of the meme output files:<br/>
+<ul>
+<li>There's another bug in Tim's script for getting MEME sites. Or perhaps it is in the method used for outputting the predicted sites...<br/>
+</li>
+<li>The problem seems to be due to the "^M" character that has been placed in each of the site location lines.<br/>
+</li>
+<li>WHY is this problem occuring now but not previously??<br/>
+<ul>
+<li>In the output from a previous meme execution (in the directory "~/experiments/2006/19-12/branchW_experiment/branchW/RESULTS/a_20_600_14/"), the "^M" character is NOT present!! I don't know what I have changed to make it occur in the new experiments...<br/>
+</li>
+<li>NEXT: Find out why the "^M" character is present under the NEW experiments, and fix the problem. THEN, fix the output already collected, by getting rid of the problematic "^M" characters -&gt; the unix tool "tr" may be useful here.<br/>
+</li>
+<li>WHY are the "^M" characters being generated in the NEW executions of MEME but not in the old ones??<br/>
+</li>
+<li>Aha! I think it's because the input files use different line breaks - they use the DOS convention, which is "CR+LF" according to wikipedia. Thus the string {representing the name of each sequence} ends up containing a "^M" [carriage feed??] character.<br/>
+</li>
+<li>To fix the problem, we need to either parse the input files differently, to strip away "^M" characters, or else we need to modify the input files, converting them to UNIX format.<br/>
+</li>
+</ul></li>
+<li>Editing each of the MEME output files to remove all "^M" characters, and piping the result to get_meme_sites, in order to get the sites:<br/>
+rm -f */*/*_sites
+foreach file (*/*/meme*.txt)
+tr -d "\r" &lt; $file | get_meme_sites -m 1 -b -1 &gt; &amp; ! $file"_sites"
+end
+</li>
+</ul></li>
+<li>NEXT: Run calc_pc.py on each of the predicted sites (pairing with the corresponding known sites), to produce a PC file for each predicted site file. Then, sum the TP, FN and FP over all datasets, and calculate the OVERALL PC for branching and no branching:<br/>
+<ul>
+<li>For each sites file, get the code of the dataset, and use this to get the "sites_corrected" file, which contains the known sites. Then, run calc_pc on these two files, and place the output in a new file named as an extension to the current predicted sites input file name.<br/>
+foreach pred (*/*/meme*_sites)
+set code = `echo $pred | grep -Eo "<a href="#:alpha:">:alpha:</a>{2,3}<a href="#:digit:">:digit:</a>{2}"`
+set known_sites = "~/TOMPA_analysis/Datasets/sites/"$code"_sites_corrected.txt"
+calc_pc.py --print_others $known_sites $pred &gt; &amp; ! $pred"_PC"
+end
+</li>
+<li>Excluding any PC files for which a result was obtained under branching but not under no_branching, or vice versa:<br/>
+<ul>
+<li>The 4 offending cases are:<br/>
+branch/MChain/meme_output_hm01m.txt
+branch/MChain/meme_output_hm20m.txt
+no_branch/Generic/meme_output_hm13g.txt
+no_branch/Generic/meme_output_yst05g.txt
+</li>
+<li>Deleting:<br/>
+chromo.imb.uq.edu.au-163% rm no_branch/Generic/meme_output_hm13g.txt_sites*
+rm: remove regular empty file `no_branch/Generic/meme_output_hm13g.txt_sites'? y
+rm: remove regular file `no_branch/Generic/meme_output_hm13g.txt_sites_PC'? y
+chromo.imb.uq.edu.au-164% rm no_branch/Generic/meme_output_yst05g.txt_sites*
+rm: No match.
+chromo.imb.uq.edu.au-165% rm branch/MChain/meme_output_hm01m.txt_sites*
+rm: remove regular empty file `branch/MChain/meme_output_hm01m.txt_sites'? y
+rm: remove regular file `branch/MChain/meme_output_hm01m.txt_sites_PC'? y
+chromo.imb.uq.edu.au-166% rm branch/MChain/meme_output_hm20m.txt_sites*
+rm: remove regular empty file `branch/MChain/meme_output_hm20m.txt_sites'? y
+rm: remove regular file `branch/MChain/meme_output_hm20m.txt_sites_PC'? y
+chromo.imb.uq.edu.au-167% 
+chromo.imb.uq.edu.au-167% 
+chromo.imb.uq.edu.au-167% rm branch/Generic/meme_output_hm13g.txt_sites*
+rm: remove regular file `branch/Generic/meme_output_hm13g.txt_sites'? y
+rm: remove regular file `branch/Generic/meme_output_hm13g.txt_sites_PC'? y
+chromo.imb.uq.edu.au-168% rm branch/Generic/meme_output_yst05g.txt_sites*
+rm: remove regular file `branch/Generic/meme_output_yst05g.txt_sites'? y
+rm: remove regular file `branch/Generic/meme_output_yst05g.txt_sites_PC'? y
+chromo.imb.uq.edu.au-169% rm no_branch/MChain/meme_output_hm01m.txt_sites*
+rm: remove regular file `no_branch/MChain/meme_output_hm01m.txt_sites'? y
+rm: remove regular file `no_branch/MChain/meme_output_hm01m.txt_sites_PC'? y
+chromo.imb.uq.edu.au-170% rm no_branch/MChain/meme_output_hm20m.txt_sites*
+rm: remove regular file `no_branch/MChain/meme_output_hm20m.txt_sites'? y
+rm: remove regular file `no_branch/MChain/meme_output_hm20m.txt_sites_PC'? y
+</li>
+<li>Obtaining global TP, FP and FN under both branching and no branching:<br/>
+set branch_TP = `gawk '/TP/ {print $3}' branch/*/*_PC | sd2 -sum`
+set branch_FP = `gawk '/FP/ {print $3}' branch/*/*_PC | sd2 -sum`
+set branch_FN = `gawk '/FN/ {print $3}' branch/*/*_PC | sd2 -sum`
+
+<p>
+set no_branch_TP = `gawk '/TP/ {print $3}' no_branch/*/*_PC | sd2 -sum`
+set no_branch_FP = `gawk '/FP/ {print $3}' no_branch/*/*_PC | sd2 -sum`
+set no_branch_FN = `gawk '/FN/ {print $3}' no_branch/*/*_PC | sd2 -sum`
+</p>
+<p>
+calc $branch_TP/($branch_TP+$branch_FP+$branch_FN)
+calc $no_branch_TP/($no_branch_TP+$no_branch_FP+$no_branch_FN)
+</p></li>
+<li>RESULTS:<br/>
+chromo.imb.uq.edu.au-185% calc $no_branch_TP/($no_branch_TP+$no_branch_FP+$no_branch_FN)
+0.0269826
+chromo.imb.uq.edu.au-181% calc $branch_TP/($branch_TP+$branch_FP+$branch_FN)
+0.0271435
+</li>
+<li>The difference in total PC is about 100th of a percent. :-(<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>SUMMARY OF RESULTS:<br/>
+<ul>
+<li>Total nucleotide-level PC is very low under both cases...<br/>
+</li>
+<li>No significant difference in PC between the two cases...<br/>
+
+
+
+
+
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/31 09:44:20</p>
+</body>
+</html>

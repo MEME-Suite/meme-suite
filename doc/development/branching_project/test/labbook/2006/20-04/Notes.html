@@ -1,0 +1,101 @@
+<HTML>
+<PRE>
+20-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Implement "VM2"; a different method of simulating motif sequences, which allows TWO letters to be more probable in a given column, rather than just one.
+- Run experiments (which have been run on VM and FM) on VM2 challenge problem.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+
+--------------------------------------------------------------------------------
+WORKING:
+- * Written "challenge_reps" (which generalises FM, VM, and VM2). Ready to run and debug.
+  * Problem: Need floating-point number in tcsh. I read on the net that csh doesn't support floating point numbers.
+    + Line 82 of challenge_reps.
+    +
+alias calc 'awk "BEGIN{ print \!* }" ' 
+# Example:    calc (3+5)*4/5
+    + I'll use awk in this manner in my script.
+
+- Testing "challenge_reps":
+  * Are the datasets created correctly?
+  * Looking in "TMP_seqs" directory:
+    + FM Sequences appear to be correct.
+    + VM Sequences appear to be correct (judging from their sites).
+    + VM2 Sequences appear to be correct.
+    => It seems the invocation of gen_challenge is occuring correctly.
+  * Inspecting meme output files to see if arguments used are as expected:
+    + They appear to have run as expected, for this trivial example.
+  * Running an example (similar to that which we will run soon) under VM2:
+    +
+challenge_reps -n 20 -l 600 -w 15 -p 0.733333 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir tmp_test/ -chall_prob VM2 -F -branch -S -branching_factor 6 -S -global_obj glam
+    + It's frozen up.
+    + Repeating this command, it freezes up again after submitting about 10 jobs. I strongly suspect this is just because the queue is under huge demand at the moment.
+    + Trying again, but submitting to the "special" queue:
+    + It seems to have run meme as desired in each of the finished jobs. HOWEVER: Not all jobs finished.
+
+- PROBLEM: I've decided that VM2 sequence generation should be done so as to ENSURE that there are TWO letters in each column with high probability, rather than possibly just having ONE letter with high probability. => Go back and edit make_signals.py so that VM2 site generation does this.
+  * I MAY HAVE TO RE-CONSIDER THE STRUCTURE OF THE PYTHON SCRIPTS DOING THE VM2 SEQUENCE GENERATION -> BAD.
+  * Ultimately, the fn that generates sites ("makeSignalsVM2") needs to be told WHICH 2 LETTERS define the motif, for every column. The interface to makeSignalsVM2 already does this, accepting two sequences of length w. I can update it to have a precondition that each pair of residues (from the two sequences) is different.
+    + I will also need to change "gen_motif_seq" so that, when it's asked to generate TWO sequences, it ensures that the residues at each position are different.
+
+- MAKING THESE CHANGES:
+  * I don't actually have to change "makeSignalsVM2" so that it only accepts two sequences that differ at every position. I can leave it general.
+  * Changing "gen_motif_seq.py". Now, it generates either ONE DNA sequence, or TWO DNA sequences; no more.
+      
+- Finishing testing "challenge_reps":
+  *
+challenge_reps -n 20 -l 600 -w 15 -p 0.73333 -r 10 -pgm meme -f -F -dna -F -text -S -mod oops -dir tmp_test -chall_prob VM2 -F -branch -S -branching_factor 6 -S -global_obj llr_pop
+  * Check that the sequence dataset has been generated correctly (with the change to VM2 sequence generation), and check that meme has been run as intended.
+    +
+gawk '$1 !~ />seq_/ {print substr($0, 21, 15)}' ... > ! VM2_sites.tmp
+    -> The sequence dataset apperas to be correct.
+    + meme seems to have been run as specified.
+
+- I have serious doubts that any objective function or search process will identify the VM2-planted sites.
+
+- I have checked the challenge_rep script on the FM, VM, and VM2 problems.
+
+- Now, run the sequence length and branching factor studies:
+  * Editing Exp_SeqLen:
+CONTINUE HERE TOMORROW.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,97 @@
+<HTML>
+<PRE>
+18-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Implement "VM2"; a different method of simulating motif sequences, which allows TWO letters to be more probable in a given column, rather than just one.
+- Run experiments (which have been run on VM and FM) on VM2 challenge problem.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Had quick meeting with Tim. He says the next tasks are as follows:
+  * Decide which function we will make as the default during global search, based on their performance on the VM2 challenge problem as well as the other challenge problems.
+  * We suspect that "likelihood" will be the best on VM2.
+  * Even if we think likelihood is best on the oops model, we need to show that it is the best on the zoops and tcm models as well.
+  * If we decide that likelihood is the function we should make as the default (note that we expect it to be better than the discrim function because it adapts to the zoops and tcm models as well), then we will need to do "engineering" on this function to make it run much faster than it currently does.
+
+- Writing scripts for generating sequences according to the VM2 challenge problem:
+  * The user of the gen_VM2 python script needs to specify two things:
+    1. A pair of nucleotides for each position of the motif.
+    2. The probability of either the specified nucleotides occuring at a given position, as opposed to the other two possible nucleotides.
+  * + gen_VM2 will take two input sequences which together represent the "signal".
+    + The user will specify p (element of [0,1]) instead of d. This makes gen_VM2 unlike gen_pevzner and gen_pevznerVM, in which a number of mutations is specified instead of a probability of mutation.
+  * Until now, I have simply copied and pasted code from gen_pevzner and prob_fm to create the corresponding VM challenge problem tools. This is a poor way of re-using the code. Now, I will adapt gen_pevzner to make it GENERAL, taking an argument which specifies the type of challenge problem sequences to generate.
+
+- Writing algorithm for generating motif instances given the specified two sequences and "p":
+  * On paper.
+
+- Implementing VM2 sequence generation: Doing this on chromo:
+  * Copying all the gen_pevzner things to MY scripts directory. Development will occur there.
+chromo.imb.uq.edu.au-28% svn commit -m "Added gen_pevzner scripts etc. to my scripts directory."
+svn: Commit failed (details follow):
+svn: Entry '/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/scripts/gen_pevzner.py' has unexpectedly changed special status
+  *
+chromo.imb.uq.edu.au-34% svn commit -m "Added gen_pevzner scripts etc. to my scripts directory."
+Sending        scripts/Exp_BranchFactor
+Sending        scripts/Exp_SeqLen
+Sending        scripts/GenPlotData
+Replacing      scripts/gen_pevzner.py
+Adding         scripts/gen_pevznerVM.py
+Adding         scripts/makeSignal.py
+Adding         scripts/makeSignalVM.py
+Adding         scripts/makeSignalVM_test.py
+Sending        scripts/prob_vm
+Adding         scripts/sequence.py
+Transmitting file data ..........
+Committed revision 661.
+  => Apparently I had made some changes to some other scripts (Exp_BranchFactor etc.) which I had not committed.
+  * Planning how to unify sequence generation for FM, VM, and VM2:
+    + Printing code.
+  * Will introduce a new script, gen_signal, which behaves the same as gen_pevzner invoked as:
+gen_pevzner.py -s $seed -n 1 -sp1 $w
+.
+  * Implementing unified sequence generation scripts:
+    + gen_challenge.py (an adaptation of gen_pevznerVM.py)
+    + gen_motif_seq.py
+    + make_signals.py (an adaptation of makeSignalVM.py) DONE.
+  * gen_motif_seq.py seems to be working.
+  * 
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

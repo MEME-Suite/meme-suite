@@ -1,0 +1,142 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** If the above point does not explain PC differences: Find out why the empirically-observed PC is higher than the theoretical maximum PC.
+** Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.
+*** In results, write captions for figures, and then write a paragraph for each figure.
+
+* OTHER TASKS:
+** Ask Tim about read_logodds:
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+
+* WORKING:
+** Finding out why there's still a difference between empirically observed mean PC and mean theoretical E[PC]:
+*** In "/home/twhitington/temporary/04-09/emp_diff":
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -global_obj llr
+gawk '/^GENERATIVE MODEL/ {print $4}' RESULTS/*/meme.-dna.-mod.oops.-text.-global_obj.llr.r.* > ! ./Gen_Model.txt
+**** I've (ALMOST) got the generative_predicted files and the corresponding known files. Now I just need to estimate the parameter Pr(B). MODIFY challenge_reps_jaspar so that it also produces a generative_predicted file. NOTE: this may involve modifying get_meme_sites.
+**** Alternatively: Process each of the meme output files on the head node, just this once. Sensible if I don't think we'll want to study the generative model again in detail.
+**** Obtaining generative model predicted sites on the head node via command line:
+cat > ! gawk.tmp
+BEGIN {gen = 0}
+/PREDICTED SITES FOR THE GENERATIVE MODEL/ {gen = 1}
+/seq/ {if (gen) {print $1" "$2" "length($3)}}
+/-------/ {gen = 0}
+
+foreach file (meme.-dna.-mod.oops.-text.-global_obj.llr.r.? meme.-dna.-mod.oops.-text.-global_obj.llr.r.?? meme.-dna.-mod.oops.-text.-global_obj.llr.r.???)
+  gawk -f gawk.tmp $file > ! $file"_gen"
+end
+***** Sanity check: Check that the same pc is obtained using the external tool:
+rm -f PCs.txt; touch PCs.txt
+foreach file (meme.-dna.-mod.oops.-text.-global_obj.llr.r.? meme.-dna.-mod.oops.-text.-global_obj.llr.r.?? meme.-dna.-mod.oops.-text.-global_obj.llr.r.???)
+  calc_pc.py $file"_known" $file"_gen" >> PCs.txt
+end
+
+chromo.imb.uq.edu.au-45% sd2 -s 4 -se < PCs.txt 
+ 0.9128  0.0095   
+**** NOW: estimate parameter Pr(B):
+***** What statistic should I use as an estimate?
+**** WRONG! Pr(B) is much more tricky to estimate from the empirical data. I can only estimate Pr(E) from the data I have collected.
+**** Estimating Pr(E):
+***** From our theoretical approach the mean Pr(E) is:
+chromo.imb.uq.edu.au-7% gawk '{print $2}' results_medium.tmp | sd2 -s 4 -se
+ 0.0652  0.0014   
+***** From our empirical approach the mean Pr(E) is:
+****** Estimate Pr(E) for each motif by finding the fraction of sequences (x/20) in which a site identification error occured:
+
+alias calc 'awk "BEGIN{ print \!* }"'
+rm -f PrE_estimate.txt; touch PrE_estimate.txt
+foreach file (meme.-dna.-mod.oops.-text.-global_obj.llr.r.? meme.-dna.-mod.oops.-text.-global_obj.llr.r.?? meme.-dna.-mod.oops.-text.-global_obj.llr.r.???)
+  sort $file"_known" > ! known.tmp
+  sort $file"_gen" > ! gen.tmp
+  set diffs = `diff -y known.tmp gen.tmp | grep "|" | wc -l`
+  set nseqs = `cat $file"_known" | wc -l`
+  set estimate = `calc $diffs/$nseqs`
+  echo $estimate >> PrE_estimate.txt
+end
+
+chromo.imb.uq.edu.au-77% sd2 -s 4 -se < PrE_estimate.txt
+ 0.0470  0.0052   
+**** Are the above two results significantly different? -> I think I need to study a single motif, and use a greater sample size, so that I can use the normal approximation to the binomial distribution:
+echo 5 5 5 4 4 3 2 2 1 1 | gen_jaspar_pwm.py -s 1 -strata 5 -cols all > ! mod.tmp
+gen_from_pwm.py -s 2 -n 200 -dna -oops -l 100 < mod.tmp > ! seqs.tmp
+meme seqs.tmp -w 10 -dna -mod oops -text -global_obj llr -study_model mod.tmp > ! out.tmp
+get_sites_fasta.py < seqs.tmp > ! known.tmp
+gawk -f gawk.tmp out.tmp > ! gen.tmp
+sort known.tmp > ! known_s.tmp
+sort gen.tmp > ! gen_s.tmp
+diff -y known_s.tmp gen_s.tmp | grep "|"
+***** estimated Pr(E) = 2/200 = 0.01
+echo "10 4 0 0" > ! lod.tmp
+gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log(4*$1), 144.27*log(4*$2), 144.27*log(4*$3), 144.27*log(4*$4)}' mod.tmp | sed -e 's/inf/1000/g' >> lod.tmp
+calc_site_id_err lod.tmp -n_seqlens 1 -n_seqs 20 -min_len 100
+***** Calculated Pr(E) = 0.0136
+**** Stop this task (from Tim). Set up pipeline for monte carlo simulation using JASPAR motifs.
+
+
+
+** Generating pipeline for calculating mean(PC) and p hat for a given motif:
+set rep_idx = 1
+set n_reps = 100
+set seq_len = 600
+set n_seqs = 20
+set motif = mod.tmp
+
+set n_errors = 0
+rm -f PCs.txt; touch PCs.txt
+while ($rep_idx <= $n_reps)
+  cat $motif | gen_from_pwm.py -s $rep_idx -n $n_seqs -l $seq_len -dna > ! seqs.tmp
+  meme seqs.tmp -w 10 -dna -mod oops -text -study_model $motif > ! meme_output.tmp
+  get_sites_fasta.py < seqs.tmp | sort > ! known.tmp
+  get_meme_sites -b -3 -w 10 -n 20 < meme_output.tmp | sort > ! gen.tmp
+  calc_pc.py known.tmp gen.tmp >> PCs.txt
+  @ n_errors = $n_errors + `diff -y known.tmp gen.tmp | grep "|" | wc -l`
+  @ rep_idx = $rep_idx + 1
+end
+echo "n_errors = "$n_errors
+sd2 -s 4 -se < PCs.txt
+*** Moved the above commands into a new program "gen_model_mc".
+** Putting all JASPAR motifs through the pipeline:
+*** Firstly need to obtain the JASPAR psfms. Presently they're count matrices:
+**** Modified and used Denis' jaspar2logOdds.py script.
+*** Each motif will take a few minutes (as 100 reps need to be performed). There are 123 motifs. Chromo is too busy for me to get my jobs through, and the special queue is also full (with jobs running for an hour).
+***
+foreach motif (MA000?.pfm.psfm)
+  set pwd = `pwd`
+  set width = `cat $motif | wc -l`
+  echo "#\!/bin/csh\ncd $pwd\ngen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 > ! $motif.results" > ! $motif".job"
+  qsub -l ncpus=1 -q special -e job.err -o job.out -l walltime=00:15:00 -S /bin/csh $motif".job"
+end
+
+*** Submitting in batches of 16:
+ls -1 *.pfm.psfm | split -l 16
+
+foreach motif (`cat xaa`)
+  set pwd = `pwd`
+  set width = `cat $motif | wc -l`
+  echo "#\!/bin/csh\ncd $pwd\ngen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 > ! $motif.results" > ! $motif".job"
+  qsub -l ncpus=1 -q special -e job.err -o job.out -l walltime=00:15:00 -S /bin/csh $motif".job"
+end
+**** Something is seriously wrong. The system is too flaky:
+***** For each input motif file specified (ie a given run of "gen_model_mc", a large number of auxilliary files are generated (.seqs, .meme_output, .known, .gen). These clutter up the directory in which the program is run. HOWEVER, such files MUST be generated because they are required by the components "get_meme_sites calc_pc" etc.. -> Modifying gen_model_mc to delete these files after they're finished.
+*** Fixed problem: Finishing submission of batches of 16:
+foreach motif (`cat xab`)
+  set pwd = `pwd`
+  set width = `cat $motif | wc -l`
+  echo "#\!/bin/csh\ncd $pwd\ngen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 > ! $motif.results" > ! $motif".job"
+  qsub -l ncpus=1 -q special -e job.err -o job.out -l walltime=00:15:00 -S /bin/csh $motif".job"
+end
+
+TOMORROW: CONTINUE: xac onwards.
+
+

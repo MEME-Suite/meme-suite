@@ -1,0 +1,196 @@
+<HTML>
+<PRE>
+21-07:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Generate plots required for the paper
+
+--------------------------------------------------------------------------------
+OTHER TASKS:
+- Profiling and minimise MEME time usage, and then study time performance under key parameter combinations
+
+- Run an experiment to determine the effect of substringX over increasing sequence length
+
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+WORKING:
+- Results that I need to reproduce:
+  I. "Effect of branching on PC after global search, on the FM challenge problem": Plot from 13-04 entitled "Effect of branching on performance - FM".
+  IIa. Effect of EM on performance for the 5 objective functions. 5 points from the same plot with BF 6 (or perhaps 4), compared with 5 corresponding points with BF 6 + EM.
+  IIb. Same boxplots as above, but on the JASPAR2 challenge problem.
+  III. Effect of branching search on JASPAR2 before EM: Repeat second plot from 30-05.
+  IVa. Plots could be extracted from 27/06: But probably should reproduce them anyway.
+  IVb. (As above)
+  V. (As above)
+  VI. (As above) + Scatter-plot showing that LLR generally only increased for those replications with (LLR_predicted < LLR_planted) (actually I'm not sure that's the case).
+  VIIa. With big heap, effect of increasing branching iterations on substringX search.
+  VIIb. With big branching factor, effect of increasing heapsize on substringX search. (HOWEVER: Will VIIa and b go into the paper?)
+  VIII. "Sensitivity study" on MEME cf NEW MEME, over increasing sequence length.
+
+- Introducing a new SVN folder: "final_results". I will use this directory for generating a final copy of any important results.
+
+- In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global":
+  *
+Exp_BranchFactor -r 100 -dir likelihood -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn likelihood
+Exp_BranchFactor -r 100 -dir llr -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn llr
+Exp_BranchFactor -r 100 -dir llr_pop -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn llr_pop
+Exp_BranchFactor -r 100 -dir class -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn class
+Exp_BranchFactor -r 100 -dir glam -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn glam
+(CONCERN: likelihood function is not exactly implemented within MEME; the background sequence factor is not calculated. Does this matter?)
+  * NEED TO UPDATE Exp_BranchFactor first.
+
+- Cleaning up scripts directory...
+
+- Updating Exp_BranchFactor:
+  * Difficult to recall all updates that may be required. Will instead run and re-run if necessary.
+  * Deleting "status_file" crap.
+  * IMPORTANT!!! I have been using "-b 2", which we set for an experiment a long time ago and have since neglected. For these experiments, I should use the default -b value.
+  * DECISION:
+    + I can easily re-produce the desired results (eg Exp_BranchFactor) using the "-pc" switch from MEME. However, perhaps I should switch to using the external PC calculation scripts, and do so before generating these results?? This is related to Tims request that I soon finish updating MEME so it can evaluate PC for ZOOPS [and TCM]. 
+    + I am uncertain how long it will take to use the new PC calculation framework instead of the old. There is still some testing to be done. If it requires only a few hours, then it's probably worth doing now.
+    + calc_pc.py is ready to go, with the caveat that I still need to verify it's output against the MEME -pc switch output.
+    + I'm not happy with the script "get_meme_sites". It seems buggy. -> ~1/2 hour work.
+    + "get_sites_fasta.py" is not perfect but is ready to go.
+    + Required changes to Exp_BranchFactor are minor -> ~1/2 hour work.
+    + At this point, I think it is worth migrating to using "calc_pc.py" etc..
+  * Need to correct "get_meme_sites" to the point where it can be used instead of the "-pc" switch. Then, need to test all three scripts compared with some examples which use the "-pc" switch. Then, I need to change Exp_BranchFactor to parse the meme output and input files to get PC, instead of simply invoking the "-pc" switch in MEME.
+
+- Improving get_meme_sites:
+  * Running on an example.
+  *
+echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -strata 5 -s 1 | gen_from_pwm.py -s 2 -n 20 -dna -oops -l 600 > seqs.tmp
+meme seqs.tmp -dna -text -mod oops -pc 21 -w 10 -print_pred > ! meme.out
+get_meme_sites -m 1 -b -1 -w 10 -n 20 < meme.out
+    + Result looks correct... => Probably don't need to improve the script presently.
+
+- Continuing: Testing PC calculation:
+  *
+get_sites_fasta.py < seqs.tmp > known.tmp
+calc_pc.py pred.tmp known.tmp
+  * RESULT:
+PERFORMANCE COEFFICIENT = 0.470588235294
+  *
+chromo.imb.uq.edu.au-106% grep "PC AFTER EM" meme.out 
+PC AFTER EM = 0.470588
+    + => For this example, the PC calculation is consistent.
+  * Running 20 replications to test PC calculation a bit more thoroughly:
+rm -f output.tmp
+touch output.tmp
+set seed = 1
+while ($seed <= 20)
+  @ seed2 = $seed + 1
+  echo "seed: "$seed", seed2: "$seed2 >> output.tmp
+  echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -strata 5 -s $seed | gen_from_pwm.py -s $seed2 -n 20 -dna -oops -l 600 > ! seqs.tmp
+  meme seqs.tmp -dna -text -mod oops -pc 21 -w 10 -print_pred > ! meme.out
+  get_meme_sites -m 1 -b -1 -w 10 -n 20 < meme.out > ! pred.tmp
+  get_sites_fasta.py < seqs.tmp > ! known.tmp
+  calc_pc.py pred.tmp known.tmp >> output.tmp
+  grep "PC AFTER EM" meme.out >> output.tmp
+
+  @ seed = $seed + 2
+  end
+  
+chromo.imb.uq.edu.au-125% grep -E "P.*C.*=" output.tmp 
+PERFORMANCE COEFFICIENT = 0.470588235294
+PC AFTER EM = 0.470588
+PERFORMANCE COEFFICIENT = 0.538461538462
+PC AFTER EM = 0.538462
+PERFORMANCE COEFFICIENT = 0.904761904762
+PC AFTER EM = 0.904762
+PERFORMANCE COEFFICIENT = 0.818181818182
+PC AFTER EM = 0.818182
+PERFORMANCE COEFFICIENT = 0.904761904762
+PC AFTER EM = 0.904762
+PERFORMANCE COEFFICIENT = 0.5625
+PC AFTER EM = 0.562500
+PERFORMANCE COEFFICIENT = 0.6
+PC AFTER EM = 0.600000
+PERFORMANCE COEFFICIENT = 0.904761904762
+PC AFTER EM = 0.904762
+PERFORMANCE COEFFICIENT = 0.428571428571
+PC AFTER EM = 0.428571
+PERFORMANCE COEFFICIENT = 0.290322580645
+PC AFTER EM = 0.290323
+  * => For these inputs, the new PC calculation tools produce the same output as the existing "-pc" switch. => OK to migrate to using those 3 scripts instead of "-pc".
+
+- Changing Exp_BranchFactor to use the new PC calculation scripts, instead of -pc:
+  * Perhaps this should be a separate script (eg an equivelant of the current "ProcessMemeResults")??:
+    + A good opportunity to get rid of the dodgy "ProcessMemeResults".
+  * Writing a script to replace ProcessMemeResults:
+    + We're not interested in Min_De anymore.
+    + For each of the files in the given meme output file directory, we want (in general) the PC after EM, and the PC after global search.
+  * Will call the script "GetOutputPCs".
+  * GetOutputPCs needs to be have access to the original MEME *input* files. Alternatively, it needs to be told the known sites. If it assumes the existence of the input files, then challenge_reps will not be allowed to delete the input files, as is currently a possibility.
+  * One solution is to move the PC analysis inside challenge_reps. I like this idea, because challenge_reps retains the authority to delete the meme input files.
+  * Will edit challenge_reps. If necessary, I can introduce switches to challenge_reps in order to control what PC analysis occurs.
+  * Edited challenge_reps.
+  * Debugging/testing updates to challenge_reps:
+    + challenge_reps now produces a "PCs.txt" file in the output directory.
+    + Verifying against ProcessMemeResults:
+rm -rf RESULTS
+
+challenge_reps -n 20 -l 600 -w 15 -p 0.73 -r 100 -pgm meme -f -F -dna -F -text -S -mod oops -chall_prob FM -S -pc 21
+gawk '/PC AFTER EM/ {print $4}' RESULTS/a_20_600_15/meme*PCs | sort -n > ! tmp1.txt
+
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*known
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*PCs
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*pred_EM
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*pred_global
+
+ProcessMemeResults -dir RESULTS/a_20_600_15/          
+sort -n RESULTS/a_20_600_15/PC_Finals > ! tmp2.txt
+    + Mistake: It's invalid to try to produce a single "PCs.txt" file from within challenge_reps. => A counterpart for ProcessMemeResults MUST be used, it seems. -> Changed.
+    +
+rm -rf RESULTS
+
+challenge_reps -n 20 -l 600 -w 15 -p 0.73 -r 100 -pgm meme -f -F -dna -F -text -S -mod oops -chall_prob FM -S -pc 21
+gawk '/PC AFTER EM/ {print $4}' RESULTS/a_20_600_15/meme*PCs | sort -n > ! tmp1.txt
+
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*known
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*PCs
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*pred_EM
+rm -f RESULTS/a_20_600_15/meme.-dna.-text.-mod.oops.*pred_global
+
+ProcessMemeResults -dir RESULTS/a_20_600_15/          
+sort -n RESULTS/a_20_600_15/PC_Finals > ! tmp2.txt
+    + diff tmp1.txt tmp2.txt
+      => Results are the same as under ProcessMemeResults => Can use challenge_reps now.
+  * NEXT: Update Exp_BranchFactor...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

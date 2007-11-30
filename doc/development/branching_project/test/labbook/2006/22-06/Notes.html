@@ -1,0 +1,95 @@
+<HTML>
+<PRE>
+22-06:
+NOTE: ACCIDENTALLY DELETED THE NOTES FROM 22-06. THESE NOTES ARE FROM 23-06.
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- New tasks:
+  * Add more boxplots:
+    + substring + EM DONE (for LLR_POP).
+    + Combinations of:
+      - Search space (substr, branch, branch_X)
+      - Obj_fn (GLAM, LLR_POP)
+      - EM or no EM
+  * Implement substringX search (probably by just modifying branching search in a simple way), and generate a boxplot for it and it + EM.
+  * Study the effect of heapsize on performance under those different program parameters (or a subset of them).
+  * Profile and minimise MEME time usage, and then study time performance under key parameter combinations.
+  * ANOTHER IDEA: NOW IT MIGHT BE WORTH-WHILE LOOKING AT HOW MUCH BETTER WE COULD MAKE the global search search space, since the best stringXs aren't as good as we initially thought (in terms of their ability to find the best sites).  DONE.
+
+- Fix problem causing compilation warning. DONE.
+
+- Fix parrallel compilation issues. (DONE)
+
+- TALK TO EMMA ABOUT PC CALCULATION AND JASPAR DATA GENERATION.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Update labbook: recent plots.
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Debugging "study_model" switch:
+  * Model appears to be correct, but the "get_max" function doesn't seem to be finding the correct sites:
+    + This could be because "get_pY" didn't work, or it could be because something in get_max itself is not working.
+    + Printing the pY arrays in order to find out by eye:
+      - Positive values present in pY arrays: seems incorrect. Is this incorrect, and if so, why is it happening? It is happening because the values are to large to be represented as ints. This, in turn, is happening because the input motifs the minimum possible value (since you can't take log(0)), which means that several huge negative numbers are being added together. Perhaps I should alter get_pY (at least for the time-being) so that it sets p to the largest-possible negative number, if (p + theta_1[i][j]) is greater than 1 (indicating an over-flow)?
+  * Done. In the first example, the generative model gets a PC of 1.
+
+- Running experiment set again with the "study_model" switch: Modifying challenge_reps_jaspar script temporarily.
+  +
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -dir test1 -S -pc 21
+  + 
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir results1 -S -pc 21
+
+- Looking at how to implement substringX search:
+  * I think I just have to change "lett_start" in branching_search.c.
+  * Maybe not:
+  assert(prev_mut_col >= 0);
+    + In branching_search.c:952.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

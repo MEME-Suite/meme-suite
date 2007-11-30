@@ -1,0 +1,41 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Working on the SVN merge.
+** Write project proposal
+** Timesheet
+** Later this week: Meet with Andrew/Michael Tallack, and email Bernie Carroll.
+* OTHER TASKS:
+** Info needed from Tim:
+*** He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??
+** Need to test implementation of e_cons (as done on 20-2-07).
+** Fix parallele MEME before completing merge into trunk.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Resolving conflicts occuring during merge:
+*** branching_req_spec.txt:
+**** This file shouldn't even exist in the soon to be updated trunk. => svn removing. HOWEVER I should also deal with my entire "branching_project" directory at this point.
+**** We need to keep "paper_bs" active somewhere, as Tim and I will need to continually modify the contents. Perhaps we should start a new SVN repository for this (eventually)? For the mean time, I'll keep it in the trunk (as we will presumably not be using the branch anymore after it's been merged into the trunk).
+**** Deleting "paper_err", as I don't think we're updating it anymore.
+**** Deleting branching_impl_spec.txt, branching_req_spec.txt, BranchingReq.png, BranchW_*.html, Correlation.png, and sources_of_error.tex
+**** branching_search.tex (in ".../branching_project") seems to be almost identical to the (apparently more recent) file inside "paper_bs" => Deleting it.
+**** test directory:
+***** I should move any useful scripts into the main "scripts" directory, and delete the rest. However for the time being I will move the useful ones into a new "scripts" directory inside "branching_project".
+***** I will retain "labbook" and "notebook*.html" for the time being. When we merge the branch into the trunk, I will exclude these items from the merge.
+**** Useful scripts:
+***** Installing the "PyDev" eclipse plugin on tlb-ohayo:
+****** Hmm... It seems that "pydev extensions" is NOT free software -> Installing "PyDev" instead.
+***** Deleting the following scripts:
+challenge_reps_enum, challenge_reps_jaspar_enum, Exp_*, experiment*, gen_model_mc, gen_pevznerVM.py, gen_site_examples.py, GenPlotData*, get_best_shift_amont.py, histogram, XXX FINISH; UP TO makeSignal.py.
+***** Keeping the following scripts:
+align2counts.py, bfile_parser.py, calc_pc.py, challenge_reps, 
+
+
+
+

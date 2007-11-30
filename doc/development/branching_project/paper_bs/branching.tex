@@ -1,0 +1,917 @@
+\documentclass{bioinfo}
+\usepackage{epsfig,graphicx}
+\usepackage{subfig}
+\copyrightyear{2006}
+\pubyear{2007}
+\usepackage{url}
+\bibliographystyle{named}
+
+\begin{document}
+\firstpage{1}
+
+\title[Branching search]{Scoring functions and search strategies for 
+DNA motif discovery}
+\author[T. Whitington and T. L. Bailey ]
+{Tom Whitington and Timothy L. Bailey}
+\address{
+Institute for Molecular Bioscience, QLD 4072, The
+University of Queensland, Australia.}
+
+\newcommand{\alphabet}{{\mathcal A}}
+\newcommand{\comment}[1]{}
+\newcommand{\CLASS}{{\sc class}}
+\newcommand{\SITELLR}{{\sc site\_llr}}
+\newcommand{\SITELLRPOP}{{\sc site\_llr\_pop}}
+\newcommand{\SITELPR}{{\sc site\_lpr}}
+\newcommand{\Likelihood}{{\sc likelihood}}
+\newcommand{\patternbranchingX}{{\sc pattern branchingX}}
+\newcommand{\meme}{{\sc MEME}}
+\newcommand{\substringX}{{\sc substringX}}
+\newcommand{\substring}{{\sc substring}}
+\newcommand{\patternbranching}{{\sc pattern branching}}
+\newcommand{\String}{{\sc string}}
+\newcommand{\stringX}{{\sc stringX}}
+\newcommand{\EM}{{\sc em}}
+\newcommand{\oops}{{\sc oops}}
+\newcommand{\zoops}{{\sc zoops}}
+\def\argmax{\mathop{\rm argmax}\limits}
+
+\maketitle
+
+
+\begin{abstract}
+
+\section{Motivation:}
+
+\section{Results:}
+We show that whilst pattern branching succeeds spectacularly at solving the 
+SCP, it is unable to solve alternative synthetic problems 
+that contain more realistic motifs. Performance on these more realistic 
+problems can be improved by using a novel form of branching 
+search that extends the global search concept space to include the 
+wild-card character.
+
+\section{Availability:}
+
+\section{Contact:} \href{t.bailey@imb.uq.edu.au}{t.bailey@imb.uq.edu.au}
+\end{abstract}
+
+
+\section{Introduction}
+The study of transcriptional regulation is a major scientific challenge, and it
+is currently hampered by incomplete knowledge of the DNA binding affinities
+of the majority of eukaryotic transcription factors (TFs).  
+Of the estimated 2000 eukaryotic TFs, binding motifs for only about 
+500 are currently known~\cite{Matys2006,Waterston2002}.  Well-documented,
+functional binding sites are known for a relative handful of TFs.
+
+Fortunately, this situation is changing with the advent of 
+genome-wide location technologies such as ChIP-chip, ChIP-pet and ChIP-seq,
+which allow relatively precise mapping of {\em in vivo} DNA binding sites
+for individual transcription 
+factors~\cite{Harbison2004,Zeller2006,Robertson2007}.  However, these 
+technologies do not provide the exact genomic binding locations for TFs. 
+Instead, the predict binding of a TF in a genomic region comprising
+several hundred (or more) base pairs.  In order to predict the exact
+location of binding sites, and to construct binding site models (``motifs''),
+accurate motif discovery algorithms are needed.  These algorithms
+take as input a set of DNA sequences believed to share a common motif,
+and output the predicted instances of the motif.  Unfortunately, current
+motif discovery algorithms have difficulty discovering TF binding site
+motifs (TFBSs) in such data~\cite{Tompa2005}, so there is continuing 
+interest in developing improved algorithms for this task.  Even current
+``second generation" algorithms that use phylogenetic information can only
+discover binding site motifs for fewer than half of the 203 transcription
+factors that have been studied using ChIP-chip experiments in 
+yeast~\cite{MacIsaac2006}, which has a relatively small and simple genome.
+
+Much of the difficulty for motif discovery algorithms is caused by the
+fact that a TF protein can bind to numerous, distinct DNA sequences.
+In eukaryotes, these sequences tend to be short--perhaps 6 to 10 base pairs
+long.  Combined with the large size of eurkaryotic genomes, the search
+for TFBSs and their motifs has often been called a ``needle-in-the-haystack"
+problem.  As we noted above, the motif discovery problem is still difficult
+even when the search is confined to a small set of short genomic regions
+predicted to bind the TF based on ChIP data.
+ 
+In designing a motif discovery algorithm, the primary design questions
+are 1) how to represent motifs, 2) how to score motifs, and 3) how to
+search in the motif-representation space.  
+Numerous approaches to each of these issues have been studied.  
+In the current work, we examine each of these design issues 
+in an attempt to improve the performance of the popular motif discovery
+algorithm \meme~\cite{Bailey1995} while maintaining its speed.
+
+In designing a motif discovery algorithm, the first issue is how to
+represent motifs.  In the case of TF binding sites,
+there is evidence that using a position specific multinomial model for
+the frequency of bases in motif instances captures some of the statistical
+mechanics of the interaction between a TF protein and 
+DNA~\cite{Berg1987,Schneider1986}.  Many popular motif discovery algorithms
+use such a model, often referred to as a ``position specific scoring matrix"
+(PSSM), explicitly~\cite{Bailey1995,Hertz1999,Sinha2004} or 
+implicitly~\cite{Lawrence1993,Thijs2002,Thompson2003,Frith2004a}.
+Other algorithms model motifs using different types of discrete sequence
+patterns (e.g., regular expressions).  Research into algorithms using
+discrete representations was greatly stimulated when Pevzner \textit{et al.} 
+introduced a ``standard challenge problem" (SCP) that described motifs
+as occurrences of fixed DNA strings allowing a maximum number of
+mismatches~\cite{Pevzner2000}.  Numerous algorithms have been designed with
+the SCP~\cite{Pevzner2000, Buhler2002, Eskin2002, Leung2006a} in mind.
+Recently, the \patternbranching\ algorithm~\cite{Price2003} solved the 
+SCP at a high level of accuracy and at high speed.
+They showed that it was as accurate as PROJECTION~\cite{Buhler2002} on the SCP,
+but far faster.
+
+The second design issue for motif discovery is how to score putative motifs.
+When motifs are modelled as PSSMs, an information theoretic score such as
+information content is generally used.  Gibbs sampling algorithms often
+``integrate out" the parameters of the model using a prior over motifs, 
+and score motifs based on the posterior probability of the model.
+Methods that use string-based motif representations usually report all
+motifs that satisfy some criteria based on the number of places in the
+input sequences that match a putative motif.  
+
+The final design question is how to search for optimal motifs.  PSSM-based
+methods generally use Gibbs sampling, simulated annealing or \EM\ (Expectation
+Maximization) for searching in PSSM-space.  Numerous clever techniques for
+searching the (discrete) space of string-based motifs have been 
+introduced, notably the use of suffix trees~\cite{Pavesi2004}. 
+In what is to this point the most comprehensive study of the effectiveness
+of motif discovery algorithms, algorithms searched for string-based 
+motifs and then refined these in PSSM-space performed particularly 
+well~\cite{Tompa2004,Pavesi2004,Sinha2003a}.
+
+Here we address several of the above design issues in the context of
+the popular motif discovery algorithm \meme.
+\meme\ is among the algorithms that searches for motifs first in 
+``string-space" and then refines them in PSSM-space.  Given a set of
+DNA sequences, \meme\ first performs ``substring search", evaluating
+every substring in the input sequences as a potential motif.  We refer
+to this as ``global search".  \meme\ then selects
+the highest-scoring substring, and uses it to initialize a PSSM, which is
+then refined using the \EM\ algorithm.  We call this phase of the \meme\
+algorithm ``local search".
+
+In this work, we study using several alternatives to \substring\ search
+prior to motif refinement using \EM.  
+The idea is that a more thorough search in string-space will produce better 
+starting points for \EM, and lead to better final performance.  
+We also explore the affect of using various scoring functions for
+ranking substring motifs as candidates for \EM.  
+
+Our initial focus for improving the search for seeds for \EM
+is on a beam-search variant of the \patternbranching\ algorithm.
+Our version of \patternbranching\ begins by doing \substring\ search, saving
+the $N$ ``best" candidate seeds.  It then explores the neighborhood
+around each candidate string, again saving the $N$ best seeds.
+A round of branching is complete when every string found in the
+previous round has been expanded and the best $N$ seeds encountered 
+so far have been saved.  Branching can be iterated for multiple rounds.  
+
+As in the original \patternbranching\ algorithm, the neighborhood we explore
+around each string are the strings Hamming-distance one 
+(e.g., strings that differ by exactly one {\em substitution}) from the given 
+string.  In order to further to improve the search for
+string-based motifs, we extend the \patternbranching\ algorithm
+to allow wild-cards, as suggested (but not implemented) in the original
+paper.  We also study a novel variant of \patternbranching\ that involves
+branching {\em only} to the wild-card character, which we call \substringX.
+
+To evaluate the performance of different algorithms, we use the SCP as well
+as a novel type of PSSM-based synthetic problem that better simulates the 
+characteristics of TFBS motif discovery.  
+%FIXME: Tompa problems?
+The results of evaluating the above algorithms are somewhat surprising.
+The string-space global search algorithms perform very well on the
+SCP.  But using local search in PSSM-space (\EM) to refine the string-space
+solution leads to {\em worse} performance on the SCP.  This can be explained by
+considering the fact that the solution to the SCP is a string.
+On the more realistic PSSM-based synthetic problems, 
+following string-based global search with \EM\ {\em does} substantially 
+improve the accuracy of the solution.  Overall, combining \substringX\
+with \EM\ gave the best results on the PSSM-based synthetic problems,
+improving accuracy (as measured by ``performance coefficient", see below)
+by five to ten percent.  
+%FIXME: Tompa results?
+
+
+\section{Methods}
+
+\subsection{Search algorithms}
+
+\input{tables/tab_global_search}
+
+To explore various types of global search followed by \EM\ local search,
+we incorporated each of several global search algorithms as options in 
+the \meme\ software. These are listed in Tab.~\ref{tab:global_search}.
+Each of these algorithms searches for motifs in the space of length-$w$
+strings, for a given motif width $w$.  They use an scoring function
+to guide the search, and return the string-space motif(s) with the
+highest score(s).  Each string-space motif returned is then converted to
+a position specific frequency matrix (PSFM) to by used as the starting point
+for \EM.  Choosing good starting points is important because \EM\ 
+can easily be trapped by local optima in the space in which it searches.  
+To convert a DNA string to a PSFM, \meme\ replaces the nucleotide in the
+string with a frequency vector that describes a probability distribution
+given the most weight to the ``observed" nucleotide, and dividing the rest
+of the probability evenly among the other three letters.  (A more sophisticated
+mapping is used for protein motifs that takes into account the biological
+similarities of different amino acids.) 
+In this section we describe each of the global search
+algorithms in detail.
+%, and briefly describe the local search algorithm \EM. 
+In the following section, we describe various scoring functions we
+use with each of the global search algorithms.
+
+The \substring\ search algorithm was originally introduced as part
+of the \meme\ algorithm~\cite{Bailey1995}.  The idea behind \substring\
+search is that the input sequences contain substrings that
+are instances of the motif we are trying to discover.
+When these motif instances are mapped to PSFMs, 
+they turn out to be good starting points for \EM.
+\substring\ search proceeds by considering each substring (of width $w$)
+in the input sequences as a potential starting point using a scoring
+function.  We modified \meme\ to store these strings in a fixed-size
+heap data structure.  Each candidate string is scored and pushed onto
+the fixed-size heap.  This data structure has the property that it
+efficiently saves only the $H$ strings with the highest scores, and
+discards all others.  It is basically a priority-queue with the lowest
+scoring string stored at the root.  A single comparison suffices, therefore,
+to decide if the current string should be rejected or stored in the heap.
+\substring\ search returns the $H$ substrings in the input
+sequences with the highest scores. 
+The size of the heap, $H$, is a parameter of the algorithm.
+
+The second algorithm we consider is 
+the \patternbranching\ algorithm, an extension to the \substring\ algorithm
+that was introduced by Price \textit{et al.}~\cite{Price2003}.
+After an initial round of \substring\ search, our implementation
+of \patternbranching\ scoring each string that can be reached from
+some string in the heap by exactly one mutation.  Allowed mutations
+are to one of the DNA letters, {\tt A, C, G} or {\tt T}.  With DNA, 
+this means that $3w$ new strings are scored for each string in the original
+heap.  These new strings are pushed onto a copy of the original heap.
+When all strings in the original heap have been branched from, the process
+can be repeated using the new heap as the source of strings from which to
+branch.  \patternbranching\ search returns the $H$ strings with the 
+highest scores encountered.  The size of the heap, $H$, and the 
+number of iterations of branching, $I$, are parameters of the algorithm.
+
+Price \textit{et al.}~\cite{Price2003} suggested, but did not explore,
+the idea of allowing branching moves to wildcard characters.  We consider
+such a version of \patternbranching, which we call \patternbranchingX\.
+It is identical to \patternbranching\ except that the allowed mutations
+include the ``match anything" character {\tt X}.  We have not studied
+branching to the full set of IUPAC DNA ambiguity characters.  We note
+here that this would be computationally expensive, resulting in
+$14w$ new strings (11 wildcards and 3 nucleotides)
+for each original string during branching, rather than
+$4w$ new strings with \patternbranchingX\.
+\patternbranchingX\ search returns the $H$ strings with the 
+highest scores encountered.  When converting strings to starting
+point PSFMs for \EM, the wildcard {\tt X} is mapped to a uniform
+frequency vector.  
+
+We also study a novel variant of \patternbranching\ that branches {\em
+only} to the wildcard {\tt X}.  This string-based search algorithm,
+which we call \substringX, is considerably faster than branching search
+since it tests only (at most) $w$ new strings for each original string
+during the branching phase of the algorithm.
+The size of the heap, $H$, and the 
+number of iterations of branching, $I$, are parameters of the algorithm.
+
+In order to determine an upper bound for the performance of any algorithm
+searching within the string-based concept space, we implemented
+two exhaustive search algorithms.
+\String\ searches by enumerating and scoring all possible length-$w$
+strings over the DNA alphabet.  It returns the complete, scored list
+of strings; no fixed-size heap is used. \stringX\ is similar, except it
+adds the wildcard {\tt X} to the DNA alphabet.  Clearly, these
+algorithms are only practical for relatively short (small $w$) string-based
+motifs.
+
+\comment{
+\EM. Expectation maximisation increases the likelihood of the motif 
+model initialised by global search, resulting in a final alignment of 
+predicted sites with a local maximum in the likelihood function. 
+\meme\ executes \EM\ as a local search after global search. 
+We evaluated \meme\ performance after global search alone, 
+as well as after global search and \EM. 
+[POSSIBLY contrast the concept space considered by EM 
+with the concept space considered by our global searches]
+} % comment
+
+
+\subsection{Scoring functions for string motifs}
+
+\input{tables/tab_scoring_functions}
+
+Our goal is to use global search to find string motifs that map
+to good starting points for \EM.  We therefore focus on scoring
+functions that are likely to achieve this goal.  Since \EM\
+attempts to maximize the likelihood of a probabilistic model
+of motif instances, we consider only probability-based scoring
+functions. We do not, for example, study the scoring function 
+used by the original \patternbranching\ algorithm.  That algorithm 
+used the ``total-distance'' metric, which sums the minimum edit 
+distances between the pattern and each sequence in the dataset. 
+Although ideally suited to solving the SCP, the total-distance metric
+does not involve any probabilistic model of the motif.
+
+The scoring functions we study are listed in Tab.~\ref{tab:scoring_functions}.
+They include the global search objective function, \SITELLRPOP, used by previous
+versions of \meme.
+%\meme\ uses global search in order to obtain an approximate PSFM motif model.
+%We implemented several scoring functions for use during this search process.
+Each of the scoring functions assigns a score to any string, $x$, of length $w$,
+The score depends on the input set of sequences, $D$.
+The string is first converted into a PSFM, $\theta_M$, using a mapping function.
+For DNA, \meme\ uses a mapping function that assigns probability $0.5$ to
+the letter observed in the string, and $0.5/3$ to each of the remaining
+three letters.
+The scoring functions assume that a given 0-order Markov ``background" 
+model, $\theta_B$, describes the probability of any non-site positions 
+in the input sequences.
+Three of the scoring functions--\SITELLR, \SITELLRPOP, and \SITELPR--use the PSFM, $\theta_M$,
+to predict a set of sites, $\sigma$, in the input sequences, and then they compute 
+a function on the set of predicted sites.
+The two other scoring functions studied here--\CLASS\ and \Likelihood--compute
+a function directly on the entire set of sequences using the PSFM.
+
+With the three scoring functions that first predict sites in the input sequences,
+we consider only the case where one site is predicted in each sequence (the 
+so-called \oops\ model), but the scoring functions can be easily extended 
+to allow any number of sites per sequence.
+%FIXME: Tom: is this correct:?
+The predicted site, $s$, in each sequence is the potential site, $s_i$, 
+with the highest probability under the statistical model defined by the PSFM
+\begin{eqnarray}
+  \label{eqn:predicted}
+  s &=& \argmax_{s_i} Pr(s_i | \theta_M),
+\end{eqnarray}
+where $s_i$ is the width-$w$ word starting at position $i$ in the sequence.
+We align the predicted sites and compute the position specific counts, $c_{ai}$,
+the number of times letter $a$ occurs in position $i$ of the alignment.  
+We also compute the position specific frequencies, $f_{ai} = c_{ai}/N$, where
+$N$ is the number of aligned sites (e.g., the number of sequences in the
+input set).  We refer to the $f_{ai}$ collectively as $\theta_S$.
+These quantities are used in computing the values of the scoring functions
+\SITELLR, \SITELLRPOP, and \SITELPR.
+
+% SITELLR
+
+The \SITELLR\ scoring function computes
+the {\em log likelihood ratio} of the predicted sites.
+This scoring function has often been applied to the motif discovery 
+problem~\cite{Hertz1999,Stormo2000}. \SITELLR\ is defined as
+\begin{eqnarray}
+  \label{eqn:sitellr}
+  \nonumber
+  S(x,D) 
+    &=&
+      \frac{Pr(\sigma | \theta_S)}{Pr(\sigma | \theta_B)}
+    \\
+  \nonumber
+    &=&
+    N \sum_{a \in \alphabet} \sum_{i=1}^{w}
+      f_{ai} \log
+          \frac {f_{ai}} {p_a},
+\end{eqnarray}
+where $\alphabet = \{A,C,G,T\}$ is the DNA alphabet and $p_a$ is
+the probability of letter $a$ under the background model, $\theta_B$.
+This score function tends to increase with increasing motif width, $w$.
+
+% SITELPR
+
+The \SITELPR\ scoring function computes the {\em log posterior ratio} of the
+predicted sites. This is the scoring function optimized by Gibbs sampling
+motif discovery algorithms such as GLAM~\cite{Frith2004a}.  This
+function assumes that the sites are samples from an unknown PSFM, $\theta = \{q_a\}$, and
+computes the posterior likelihood ratio assuming a prior
+distribution on each column of $\theta$.  If the distribution
+is Dirichlet with parameters $\{\alpha_a\}$, the \SITELPR\ score function has the
+following form:
+\begin{eqnarray}
+  \label{eqn:glam}
+  \nonumber
+  S(x,D) 
+    &=&
+      \sum_{i=1}^{w}
+       \log \left [
+         \frac
+           { \int_{q_a} prior\{q_a\} \cdot \prod_{a} q_a^{c_{ai}}}
+           { \prod_a p_a^{c_{ai}} }
+	 \right ]
+  \\
+  \nonumber
+    &=& 
+    \sum_{i=1}^{w}
+      \log \left [
+	   \frac {\Gamma(A)}
+		 {\prod_{a}
+		     \Gamma(\alpha_a)}
+	   \frac {\prod_{a}
+		     \Gamma(c_{ai} + \alpha_{a})}
+		 {\Gamma(N + A)}
+	   /
+	   \prod_{a} p_{a}^{c_{ai}}
+	 \right ],
+\end{eqnarray}
+where $A$ is the sum of the $\alpha_a$ and $\Gamma$ is the gamma function. 
+We use an uninformed prior, setting $\alpha_a = 1$ for all nucleotides $a \in \alphabet$. 
+This score function does not always increase with increasing $w$, so it
+can be used to compare string motifs of different widths.
+
+% SITELLRPROP
+
+In order to compare string motifs of different widths and numbers of
+sites, \meme\ uses a score function based on the $p$-value of the \SITELLR\ function.
+The $p$-value of a score function is the probability that 
+a random set of sites would have a score as high (or higher)
+than the predicted sites do.  \meme\ actually uses an
+approximation of this $p$-value because it is far more efficient to compute.
+The function is called \SITELLRPOP\ because it is the $p$-value of the 
+{\em product of $p$-values} of the \SITELLR\ score of each column in the 
+alignment of the predicted sites.  To compute \SITELLRPOP, we first
+compute the $p$-value, $p_i$, for each column $i$ in the alignment of sites
+using the method of \citet{Hertz1999}.  We then compute the product of 
+the $p$-values, $P$, and estimate the $p$-value of that statistic using
+the method of \citet{Bailey1998}. 
+
+The two other scoring functions studied here (\CLASS\ and \Likelihood)
+are based on the complete likelihood of the input data, not just on
+the predicted sites.  For both of these scoring functions we compute
+the mean odds score statistic, $\mu_i$, for each sequence in the input.
+This statistic is given by
+\begin{eqnarray}
+  \label{eqn:mui}
+  \nonumber
+  \mu_i &=&
+    \frac {1} {L_i - w + 1}
+    \sum_{j=1}^{L_i - w + 1}
+    \frac{Pr(s_{ij}|\theta_M)}{Pr(s_{ij}|\theta_B)},
+\end{eqnarray}
+where $L_i$ is the length of the $i^{\mbox{th}}$ sequence in the dataset
+and $s_{ij}$ here refers to the (putative) site beginning at position
+$j$ in sequence $i$.
+
+%LIKELIHOOD
+
+The \Likelihood\ score function is proportional to the
+likelihood of the dataset.  Since we assume that each sequence
+contains exactly one motif site and the position is 
+chosen uniformly at random, the likelihood of a single sequence, $X_i$, is
+\begin{eqnarray}
+   \label{eqn:likelihood}
+   Pr(X | \theta_M)
+     \nonumber
+     &=&
+       \frac
+	 {1}
+	 {L_i-w+1}
+       \sum_{k=1}^{L_i-w+1}
+     \\
+     \nonumber
+     &&
+       \mbox{  }
+       \left (
+	 \prod_{j=1}^{L}
+	   Pr(X_{ij} | \theta_B)
+	   \frac
+	     {Pr(s_{ik} | \theta_M)}
+	     {Pr(s_{ik} | \theta_B)}
+       \right )
+   \\
+     &=&
+       \mu_i
+       \prod_{j=1}^{L}
+         Pr(X_{ij} | \theta_B).
+\end{eqnarray}
+Note that $\theta_M$ depends on the string motif, $x$, that we are scoring,
+but $\theta_B$ does not.  Since we are going to optimize the
+score function with respect to $x$, we can ignore the second term 
+in Eqn.~\ref{eqn:likelihood} in construction our likelihood score
+function.  The \Likelihood\ score function is just the product of the
+$\mu_i$ for each of the $N$ sequences in the dataset,
+\begin{eqnarray*}
+  S(x,D)
+     &=&
+       \prod_{i=1}^{N} \mu_i
+  \\
+    &\propto&
+      Pr(D | \theta_M).
+\end{eqnarray*}
+
+% CLASS
+
+The last function for scoring string motif $x$ is the \CLASS\ function.
+This is inspired by an objective function used in several discriminative motif discovery
+algorithms~\cite{Segal2002,Sharan2005,Redhead2007}.  In that context,
+the sequences in $D$ are assumed to be labeled with a class, $c$, (``positive" or
+``negative").
+Positive sequences are assumed to contain a motif, whereas negative sequences do not.  
+The \CLASS\ score function gives the conditional probability of the classes
+given the set of sequences, $D$, and the PSFM, $\theta_M$.
+Since there are no ``negative" sequences in our dataset, the score function is
+\begin{eqnarray*}
+  S(x, D) 
+    &=&
+      Pr(C|D, \theta_M)
+  \\
+    &=& 
+      \sum_{i=1}^{N}
+	\log
+	  \left (
+	    \frac {1} {1 +
+	      \frac {1} {V \cdot \mu_i}}
+	  \right ),
+\end{eqnarray*}
+where $V$ is the prior ratio of the probability of positive sequences
+to negative sequences.  We arbitrarily set $V=1$ in the \CLASS\ score
+function.  This makes it differ from $Pr(C|D, \theta_M)$, where $V$ would
+be infinite in the case of no negative sequences.  The behavior
+of the resulting function is similar to the total-distance metric
+used in the \patternbranching\ algorithm~\cite{Price2003}.  Like
+the total-distance metric, the \CLASS\ score function essentially
+counts the number of bases that differ between the string motif, $x$,
+and the motif site in sequence $X_i$.  This behavior leads to very
+good performance on the SCP, as we show in the results section.
+
+
+\subsection{Training datasets for performance evaluation}
+
+\subsubsection{Synthetic datasets}
+
+\citet{Pevzner2000} introduced the so-called ``challenge problem",
+or "FM problem", for evaluating motif discovery algorithms.
+In this problem, each sequence in the (synthetic) dataset
+contains a single motif site of width $w$
+that differs from the canonical motif by exactly $d$ substitutions.  
+To generate an instance of the challenge problem, a DNA
+word of length $w$ (the canonical motif) is randomly generated.  
+Then, $n$ sequences are created as follows.  First, a 0-order uniform
+Markov model is used to generate a sequence of length $l-w$.
+Then, a site is created by randomly mutating (substitutions only)
+$d$ randomly selected positions in the canonical motif.  The site is
+then inserted in the sequence at a randomly selected location.
+This process is repeated $n$ times to generate $n$ length-$l$
+sequences.  In this work, we use the parameters 
+$l$ = 600, $n$ = 20, $w$ = 15, $d$ = 4, as 
+defined in the orignal challenge problem paper.
+
+We define an alternative type of synthetic problem for motif discovery
+based on the idea that DNA motifs are well approximated by PSFMs~\cite{Stormo2000}.
+We believe our PSFM test problems are much more realistic, at least
+if the goal is discovering TFBS motifs.
+The problem setup is essentially as for the standard ``challenge problem".
+The only difference is that the canonical motif is a synthetic PSFM 
+generated using randomly selected columns from actual TFBS motifs in the
+JASPAR database~\cite{Sandelin2003}.  The planted sites are created by
+sampling from the probability distribution defined by the PSFM.
+In order to control the information content of the motif, and, hence,
+the difficulty of the test problem, PSFM test problems are 
+parameterized by the relative information content of each of the
+$w$ columns in the canonical motif.  To construct a canonical
+PSFM of width $w$, we proceed as follows:
+\begin{itemize}
+\item All columns from the JASPAR database are converted to multinomial
+  density functions, $\{f_a\}, a \in \alphabet$,
+  and sorted according to their information content (IC)~\cite{Stormo2003}.
+\item This list of density functions is then divided into $s$ strata of equal size.
+\item A PSFM is then constructed by randomly selecting a density function from
+  the strata given in a strata-list of length $w$.
+\end{itemize}
+Unless otherwise noted, we use $s=5$ strata, and $w=10$, with
+strata-list $(5, 5, 5, 4, 4, 3, 2, 2, 1, 1)$,
+where 5 denotes the stratum with the highest IC.. 
+This motif width (10) was chosen because it is the median width of JASPAR
+TFBS motifs.  The contents of the strata-list was chosen as it approximates the distribution 
+of ICs observed among the JASPAR motifs of width 10.
+The order of the strata in the strata-list is arbitrary,
+but having all low-information columns on the right side of the motif
+makes the motif discovery problem more difficult, since
+``left-shifts" of the sites are hard to detect.
+
+\subsubsection{Biological datasets}
+
+We also evaluated performance using a set of real promoter sequences 
+with associated known transcription factor binding sites, 
+as designed by Tompa \textit{et al.} \cite{Tompa2005}. 
+These sequences and associated sites were originally obtained 
+from the TRANSFAC database~\cite{Matys2006}. We only considered 
+those datasets in which individual training sequences usually 
+contain only zero or one binding sites. This was done to 
+facilitate performance evaluation under the \zoops\ sequence model. 
+The sequences and corresponding site annotations are included as 
+supplementary data. 
+%(FIXME: Refer to supplementary item).
+%FIXME: zoops is not defined yet; and we claimed that we are only
+%FIXME: doing oops above...
+
+\subsection{Metrics used in performance evaluation}
+
+We used the Performance Coefficient (PC)~\cite{Pevzner2000} to measure 
+accuracy of the sites predicted under the various search strategies 
+and scoring functions. This is defined as:
+\begin{eqnarray*}
+   PC &=& \frac {|K \bigcap P|} {|K \bigcup P|},
+\end{eqnarray*}
+where $K$ is the set known of motif positions, $P$ is the set of 
+predicted positions. (This corresponds to sensitivity, 
+$|K \bigcap P|/K$ and specificity $|K \bigcap P|/P$.) 
+To determine the predicted sites, the method we use differs
+for the global and local search algorithms.
+When evaluating the various string motif scoring functions,
+we convert the global search solution, $x$, to a PSFM, $\theta_M$,
+using the mapping function described above.
+Then, we determine the predicted sites using Eqn.~\ref{eqn:predicted}.
+When evaluating the complete \meme\ algorithm (including
+local search using \EM), we use as the predicted sites
+the sites output by \meme.  These are the sites with
+the highest values of the ``missing information" variables,
+$Z_{ij}$ (see~\ref{Bailey1995}).
+%FIXME: TOM--is the above statement correct?
+
+
+\section{Results}
+
+\subsection{Performance of search strategies on synthetic datasets}
+
+We examined the accuracy of \substring\ and \patternbranching\ 
+search under different scoring functions. One hundred independent, 
+synthetic datasets were generated in accordance with the 
+standard challenge problem and PSFM test problem descriptions. 
+\meme\ was executed on these synthetic sequence datasets.
+
+The use of branching search vastly improves performance on the 
+standard challenge problem for all scoring
+functions considered (Fig.~\ref{fig:01}). 
+The \CLASS\ scoring function performs best, attaining a mean PC comparable 
+to that of tools targeted at the standard challenge 
+problem~\cite{Pevzner2000}. Extending the number of branching 
+search iterations beyond four does not improve performance for any 
+scoring function studied. This is expected given the nature of 
+the the standard challenge problem, in which the planted sites 
+each have four letters mutated from the consensus sequence.
+
+% FIXME: Rerun the plots with color?
+% FIXME: Rerun the plot below with the new names for functions.
+\comment{
+For plotting commands, see PlotCommands.org
+} % comment
+\begin{figure}[!tpb]%figure1
+  \centerline{\includegraphics[width=3in]{./figures/PlotI_new.ps}}
+  \caption{
+    {\bf Accuracy of global search solution on standard challenge problem.}
+  }
+  \label{fig:01}
+\end{figure}
+
+The mean PC of site predictions after six iterations of branching search and 
+EM is significantly lower than the mean PC attained after branching 
+search alone, for the \CLASS\ scoring function (Fig.~\ref{fig:02a}). 
+This observation holds true for all global search scoring
+functions considered (data not shown). In contrast, EM consistently 
+improves performance when applied to JASPAR challenge problem datasets 
+(Fig.~\ref{fig:02b}) 
+%[FIXME: Tim, should we do a non-parametric test of statistical significance??].
+% No.  I think not.
+
+\comment{
+For plotting commands used, see PlotCommands.org
+} % comment
+\begin{figure}[!tpb]%figure2
+  \subfloat[Effect of EM on standard challenge problem]{\label{fig:02a}\includegraphics[width=2.5in]{./figures/Plot_IIa.ps}}
+  \subfloat[Effect of EM on JASPAR challenge problem]{\label{fig:02b}\includegraphics[width=3.5in]{./figures/Plot_IIb.ps}}
+  \caption[Effect of EM on distribution of PC.]{
+    {\bf Effect of EM on distribution of PC.}
+    Boxplots show PC distributions of all 
+    scoring functions studied, with and without EM, on the 
+    standard and JASPAR challenge problems. Six iterations of 
+    branching were used during global search in all cases. 
+    The scoring function is listed, followed by ``EM'' for 
+    the experiments in which EM was performed. Local search 
+    with EM diminishes performance on the standard challenge 
+    problem \subref{fig:02a}, but improves performance on the 
+    JASPAR challenge problem \subref{fig:02b}.}
+\end{figure}
+
+Relative performance of the scoring functions on the JASPAR challenge 
+problem is very different to that observed on the standard 
+challenge problem. On JASPAR challenge problem datasets, 
+the \CLASS\ scoring function exhibits the worst performance, 
+whilst \SITELLR, \SITELLRPOP\ and \SITELPR\ display 
+equal accuracy (Fig.~\ref{fig:03}). The remainder of 
+this study focuses on \SITELLR\ rather than \CLASS, as the 
+JASPAR challenge problem site model was considered to be 
+more realistic than the $(w,d)$ site model.
+
+\meme\ performance on the JASPAR challenge problem is not greatly 
+improved by the use of branching search (Figure \ref{fig:03}). 
+A small increase in global search PC is observed for the 
+\SITELLR, \SITELLRPOP, and \SITELPR\ scoring
+functions, but this improvement is not observed after 
+\EM\ is applied to the global search solution (data not shown).
+
+\comment{
+For plotting commands used, see PlotCommands.org
+} % comment
+\begin{figure}[!tpb]%figure3
+  \centerline{\includegraphics[width=2.5in]{./figures/Plot_III.ps}}
+  \caption{
+    {\bf Effect of branching search on the JASPAR challenge problem.}
+    Mean PC values for \SITELLR\ and \SITELPR\ are almost identical 
+    to mean PC values of \SITELLRPOP. Mean PC values for \Likelihood\ 
+    are almost identical to those of \CLASS. Therefore only results 
+    for \SITELLRPOP\ and \CLASS\ are shown.
+  }
+  \label{fig:03}
+\end{figure}
+
+\subsection{Extensions to global search concept space}
+
+We analysed the concept space of \meme's global search, 
+to determine why branching search does not improve performance 
+on the JASPAR challenge problem. An exhaustive search was 
+conducted over all $4^w$ ($w$ = motif width) possible global 
+search solutions, using \SITELLR\ and PC as scoring
+functions. This search was repeated for 100 independent pseudo-random 
+JASPAR challenge problem datasets. The solution attained by branching 
+search is almost always as accurate as the optimal solution to 
+the \SITELLR\ scoring function in the existing concept space 
+(Figure \ref{fig:04}). Substring search also attains an accuracy 
+very close to the maximum accuracy under those conditions. Hence, 
+one cannot hope to improve the quality of EM starting points by 
+conducting a more thorough search of the existing global search concept space.
+
+\comment{
+For plotting commands used, see PlotCommands.org
+} % comment
+\begin{figure}[!tpb]%figure4
+  \centerline{\includegraphics[width=2in]{./figures/Plot_IVa.ps}}
+  \caption{
+    {\bf Performance of branching and subsequence search on the JASPAR challenge problem.}
+    In each case, the global search is stated, followed by the scoring
+    function maximised. ``string'' search is exhaustive search over all 
+    $4^w$ concepts in the substring and branching search spaces. 
+    Six iterations of branching were used in branching search.
+  }
+  \label{fig:04}
+\end{figure}
+
+The quality of \EM\ starting points could conceivably be improved by 
+modifying the global search concept space. We extended the concept 
+space with the \patternbranchingX\ and \substringX\ approaches. 
+Both algorithms extend the concept space whilst avoiding an unreasonable 
+increase in computational cost.
+% FIXME: Probably need to justify this statement somewhere]. 
+\substringX\ tends to yield starting points with a higher 
+PC relative to the PC of the substring search starting points (Figure \ref{fig:05a}). 
+This benefit still applies after local search via EM, although the increase 
+is not as noticeable. Both \substringX\ and \patternbranchingX\ produce 
+starting points as accurate as those found by exhaustive search 
+on the new concept space (Figure \ref{fig:05b}). Hence \substringX\ 
+was introduced as a new global search strategy, replacing substring search. 
+The use of \substringX\ results in a gain in PC of 
+approximately 5\% on the JASPAR challenge problem, for sequence 
+lengths 200 up to 2000 (Figure \ref{fig:07}).
+
+%FIXME: Tom? obtained from TRANSFAC??? Not Tompa?
+We evaluated the benefit of \substringX\ on training sequence 
+datasets obtained from TRANSFAC. When performing the evaluation, 
+we used \meme's \zoops\ sequence model. 
+\meme\ was run with and without \substringX\ search. 
+Only one motif was estimated for each dataset and low 
+complexity motifs were not manually filtered following 
+algorithm execution. A global PC value was calculated for 
+\meme\ with and without \substringX\ search, using the $K$ 
+and $P$ values obtained over all datasets.
+
+The PC of \meme\ was 0.022 with \substringX\ search and 0.019 
+without \substringX\ search. This estimated improvement is not 
+of practical significance. This result is consistent with our studies 
+of JASPAR challenge problem derivates in which some sequences do 
+not contain motif instances. In these studies we observed that the 
+benefit conferred by using substringX search is greatly reduced when 
+most of the training sequences contain no signal (unpublished data). 
+Thus, whilst \substringX\ should improve performance on biological 
+datasets, an improvement is not observed on the TRANSFAC-derived 
+datasets due to the low signal-to-noise ratio in these datasets.
+
+%FIXME: [XXX Problem: I have not yet included results looking at how benefit varies on OOPS, ZOOPS and TCM data.]
+
+\comment{
+For plotting commands used, see PlotCommands.org
+} % comment
+\begin{figure}[!tpb]%figure5
+  \centering
+  \hbox{
+    \subfloat[Improvement to \meme\ performance]{\label{fig:05a}\includegraphics[width=1.5in]{./figures/Plot_V.ps}}
+    \subfloat[Comparison of branchingX and subsstringX searches with exhaustive string search]{\label{fig:05b}\includegraphics[width=1.5in]{./figures/Plot_IVb.ps}}
+  }
+  \caption{
+    {\bf \substringX\ search performance on the JASPAR challenge problem.}
+    In each case, search strategy is stated (global with or without EM), 
+    followed by the scoring function used in global search.
+  }
+\end{figure}
+
+\comment{
+For plotting commands used, see PlotCommands.org
+} % comment
+\begin{figure}[!tpb]%figure7
+  \centerline{\includegraphics[width=3in]{./figures/Plot_VIII.ps}}
+  \caption{Performance gain from substringX on the JASPAR challenge problem}
+  \label{fig:07}
+\end{figure}
+
+For almost all simulated JASPAR datasets, the site alignment yielded by 
+substringX+EM has an LLR equal to or greater than that of the 
+true site alignment (Figure \ref{fig:08}). Solutions with an scoring
+function score higher than that of the correct solution 
+cannot be changed to the correct solution by further maximizing that scoring
+function. For this reason, extending upon the stringX concept 
+space appears unlikely to further improve the PC after EM 
+%FIXME [NOTE: Caveat should perhaps be discussed]. 
+Figure \ref{fig:08} also helps visualise the improvement gained by 
+extending the global search concept space. Approximately 8\% of the 
+observed replications have a predicted/planted LLR ratio less than one 
+under substring+EM search, and yet a predicted/planted LLR ratio greater than one 
+under substringX+EM search. The increased LLR for these replications 
+can account for the increase in PC.
+
+\comment{
+For plotting commands used, see PlotCommands.org
+} % comment
+\begin{figure}[!tpb]%figure8
+  \centerline{\includegraphics[width=3in]{./figures/Plot_VIb.ps}}
+  \caption{
+    {\bf Effect of using substringX on the JASPAR challenge problem.}
+    Each circle/cross pair represents a single pseudo-random JASPAR challenge 
+    problem dataset. The global search scoring function was \SITELLR\. 
+    The effect of using substringX global search is made evident 
+    by the upwards shift in predicted \SITELLR\ for any given prelication. 
+    For most datasets where the cross falls below the dashed line, 
+    the use of substringX global search increases the predicted \SITELLR. 
+    This can explain the gain in PC caused by substringX search, as data 
+    points below the diagonal indicate that predicted sites have 
+    worse \SITELLR\ compared with that of the real sites.
+  }
+  \label{fig:08}
+\end{figure}
+
+
+\section{Discussion}
+
+% FIXME: 
+When branching is started from all strings that occur in the input 
+sequences and all seeds are saved (e.g., $N$ is large enough), 
+\patternbranching\ is trivially guaranteed to
+solve the SCP where each input sequence contains a motif site that is
+exactly Hamming distance four from the ``motif" (represented by an exact
+string).  
+
+
+We have shown that the synthetic challenge problem can be solved by \meme's global search, when an additional search algorithm (\patternbranching) and scoring
+function (\CLASS) is applied. However we also showed that applying EM after global search reduces performance considerably. This is due to a difference in the search spaces encompassed by global search (\patternbranching) and local search (\EM).
+
+Each position in the SCP planted motif will have a single over-represented nucleotide, and three equally under-represented nucleotides. The level of over-representation will be the same at each position, on average, because each motif position has equal chance of being mutated, under the SCP description. As a result, the SCP planted motif can be adequately described by a single consensus string. In contrast, a PWM model contains more information than is required to describe this artificial motif. Therefore PWM-based approaches are disadvantaged on this challenge problem, because they consider a much larger search space compared with consensus string approaches, which coincidentally include the solution in their search space.
+
+Gibbs-sampling algorithms~\cite{Frith2004a, Liu1995} optimise scoring
+ functions very similar to EM, and operate within a PWM search space. Hence the SCP also produces misleading results for these MDAs.
+
+Previous studies have shown that the probability of a given site under the PWM model is directly related to the binding affinity of the corresponding TF to that site~\cite{Berg1987, Berg1988a, Schneider1986}. In contrast, a consensus string motif representation does not relate to the TF binding affinity in a quantitative manner.
+
+The additional information that is captured by the PWM model is of practical importance in the discovery of TFBS. The JASPAR challenge problem models motifs using a PWM, and we contend that it is more representative of TFBS biology, compared with the standard challenge problem.
+
+\section{Conclusion}
+
+\section*{Acknowledgement}
+
+\bibliography{bib}
+
+\end{document}
+
+
+
+OMITTED RESULTS POINTS:
+- RE: FIGURE 2a and 2b:
+Performance under the various scoring functions varies alot.
+``Performance after global search is quite similar for all scoring
+functions'' - contrast with the standard challenge problem. NOTE: I don't presently have an explanation for this, but it may be worth noting anyway.
+- When pointing out the positive benefit of EM on the JASPAR cp: This challenge problem generates sites according to a PWM motif model rather than a consensus motif model. THIS is the sort of point that should be made in the discussion instead, I think. Note that this point relates to the point I need to make (again, possibly in the discussion,) about how the good performance of the CLASS function relates to the nature of the standard challenge problem.
+- RE: Figure 5 (ie. ``substring and branching are as good as possible''): Possible mention of ``significance problem'' (but unlikely - a subtle point which we will not be explaining thoroughly in this paper).
+
+
+POINTS FOR THE DISCUSSION:
+-- Hence the SCP has been very influential in the development of recent MDAs. 
+- NOTE: Possibly explain why the class scoring
+function performs well on this particular challenge problem (this was done in ``branching\_search.tex''). Otherwise, do this in the discussion.
+- NOTE: EM maximises likelihood; hence it seems to make most sense to only use EM after global search has been maximising a similar scoring
+function (likelihood, SITE\_LLR, or SITE\_LLR\_POP). This is possibly a point for the discussion.
+
+%\begin{thebibliography}{}
+
+%\end{thebibliography}
+

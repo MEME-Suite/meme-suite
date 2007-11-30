@@ -1,0 +1,99 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Obtain results from the recent experiment, using calc_pc.py. DONE.
+** Analyse results and draw conclusions.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Using calc_pc.py to collect the results from the meme executions run as part of the experiment last week:
+*** Obtaining the predicted sites from each of the meme output files:
+**** There's another bug in Tim's script for getting MEME sites. Or perhaps it is in the method used for outputting the predicted sites...
+**** The problem seems to be due to the "^M" character that has been placed in each of the site location lines.
+**** WHY is this problem occuring now but not previously??
+***** In the output from a previous meme execution (in the directory "~/experiments/2006/19-12/branchW_experiment/branchW/RESULTS/a_20_600_14/"), the "^M" character is NOT present!! I don't know what I have changed to make it occur in the new experiments...
+***** NEXT: Find out why the "^M" character is present under the NEW experiments, and fix the problem. THEN, fix the output already collected, by getting rid of the problematic "^M" characters -> the unix tool "tr" may be useful here.
+***** WHY are the "^M" characters being generated in the NEW executions of MEME but not in the old ones??
+***** Aha! I think it's because the input files use different line breaks - they use the DOS convention, which is "CR+LF" according to wikipedia. Thus the string {representing the name of each sequence} ends up containing a "^M" [carriage feed??] character.
+***** To fix the problem, we need to either parse the input files differently, to strip away "^M" characters, or else we need to modify the input files, converting them to UNIX format.
+**** Editing each of the MEME output files to remove all "^M" characters, and piping the result to get_meme_sites, in order to get the sites:
+rm -f */*/*_sites
+foreach file (*/*/meme*.txt)
+  tr -d "\r" < $file | get_meme_sites -m 1 -b -1 > & ! $file"_sites"
+end
+*** NEXT: Run calc_pc.py on each of the predicted sites (pairing with the corresponding known sites), to produce a PC file for each predicted site file. Then, sum the TP, FN and FP over all datasets, and calculate the OVERALL PC for branching and no branching:
+**** For each sites file, get the code of the dataset, and use this to get the "sites_corrected" file, which contains the known sites. Then, run calc_pc on these two files, and place the output in a new file named as an extension to the current predicted sites input file name.
+foreach pred (*/*/meme*_sites)
+  set code = `echo $pred | grep -Eo "[[:alpha:]]{2,3}[[:digit:]]{2}"`
+  set known_sites = "~/TOMPA_analysis/Datasets/sites/"$code"_sites_corrected.txt"
+  calc_pc.py --print_others $known_sites $pred > & ! $pred"_PC"
+end
+**** Excluding any PC files for which a result was obtained under branching but not under no_branching, or vice versa:
+***** The 4 offending cases are:
+branch/MChain/meme_output_hm01m.txt
+branch/MChain/meme_output_hm20m.txt
+no_branch/Generic/meme_output_hm13g.txt
+no_branch/Generic/meme_output_yst05g.txt
+***** Deleting:
+chromo.imb.uq.edu.au-163% rm no_branch/Generic/meme_output_hm13g.txt_sites*
+rm: remove regular empty file `no_branch/Generic/meme_output_hm13g.txt_sites'? y
+rm: remove regular file `no_branch/Generic/meme_output_hm13g.txt_sites_PC'? y
+chromo.imb.uq.edu.au-164% rm no_branch/Generic/meme_output_yst05g.txt_sites*
+rm: No match.
+chromo.imb.uq.edu.au-165% rm branch/MChain/meme_output_hm01m.txt_sites*
+rm: remove regular empty file `branch/MChain/meme_output_hm01m.txt_sites'? y
+rm: remove regular file `branch/MChain/meme_output_hm01m.txt_sites_PC'? y
+chromo.imb.uq.edu.au-166% rm branch/MChain/meme_output_hm20m.txt_sites*
+rm: remove regular empty file `branch/MChain/meme_output_hm20m.txt_sites'? y
+rm: remove regular file `branch/MChain/meme_output_hm20m.txt_sites_PC'? y
+chromo.imb.uq.edu.au-167% 
+chromo.imb.uq.edu.au-167% 
+chromo.imb.uq.edu.au-167% rm branch/Generic/meme_output_hm13g.txt_sites*
+rm: remove regular file `branch/Generic/meme_output_hm13g.txt_sites'? y
+rm: remove regular file `branch/Generic/meme_output_hm13g.txt_sites_PC'? y
+chromo.imb.uq.edu.au-168% rm branch/Generic/meme_output_yst05g.txt_sites*
+rm: remove regular file `branch/Generic/meme_output_yst05g.txt_sites'? y
+rm: remove regular file `branch/Generic/meme_output_yst05g.txt_sites_PC'? y
+chromo.imb.uq.edu.au-169% rm no_branch/MChain/meme_output_hm01m.txt_sites*
+rm: remove regular file `no_branch/MChain/meme_output_hm01m.txt_sites'? y
+rm: remove regular file `no_branch/MChain/meme_output_hm01m.txt_sites_PC'? y
+chromo.imb.uq.edu.au-170% rm no_branch/MChain/meme_output_hm20m.txt_sites*
+rm: remove regular file `no_branch/MChain/meme_output_hm20m.txt_sites'? y
+rm: remove regular file `no_branch/MChain/meme_output_hm20m.txt_sites_PC'? y
+***** Obtaining global TP, FP and FN under both branching and no branching:
+set branch_TP = `gawk '/TP/ {print $3}' branch/*/*_PC | sd2 -sum`
+set branch_FP = `gawk '/FP/ {print $3}' branch/*/*_PC | sd2 -sum`
+set branch_FN = `gawk '/FN/ {print $3}' branch/*/*_PC | sd2 -sum`
+
+set no_branch_TP = `gawk '/TP/ {print $3}' no_branch/*/*_PC | sd2 -sum`
+set no_branch_FP = `gawk '/FP/ {print $3}' no_branch/*/*_PC | sd2 -sum`
+set no_branch_FN = `gawk '/FN/ {print $3}' no_branch/*/*_PC | sd2 -sum`
+
+calc $branch_TP/($branch_TP+$branch_FP+$branch_FN)
+calc $no_branch_TP/($no_branch_TP+$no_branch_FP+$no_branch_FN)
+***** RESULTS:
+chromo.imb.uq.edu.au-185% calc $no_branch_TP/($no_branch_TP+$no_branch_FP+$no_branch_FN)
+0.0269826
+chromo.imb.uq.edu.au-181% calc $branch_TP/($branch_TP+$branch_FP+$branch_FN)
+0.0271435
+***** The difference in total PC is about 100th of a percent. :-(
+** SUMMARY OF RESULTS:
+*** Total nucleotide-level PC is very low under both cases...
+*** No significant difference in PC between the two cases...
+
+
+
+
+

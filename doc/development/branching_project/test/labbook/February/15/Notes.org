@@ -1,0 +1,57 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Tidy up MEME code, and implement the default branching search parameters.
+** Lab meeting.
+** More reading on HEP-CAGE project.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Implementing the default parameters:
+*** Requirements:
+**** Branching search is only the default under the oops sequence model. It is used with a heap size of 64, a branching factor of 3, and x-branching only.
+**** Under the other two sequence models, MEME should behave exactly the same as before (- this is something that I will need to test!).
+**** I should tidy-up the parameters controlling branching:
+***** Currently branching search is controlled using the following parameters:
+1. main_hs
+2. hs_decrease
+3. point_branch (-1, 0, 1, or 2)
+4. w_branch
+5. branching_factor
+***** I have also introduced the following options, some of which need to be cleaned-up/removed:
+1. study_model
+2. pc
+3. print_pred
+4. print_heaps
+5. planted_LLR
+6. explore_seeds
+7. min_xs
+***** wrt the parameters controlling branching search, the following changes should be made:
+- hs_decrease should be removed; it's too complicated and specific
+- I should devise a better name than "point_branch", and somehow simply it's usage (it's presently a bit obscure)
+**** I AM MOVING TO "Extra_BS_SVN_Copy", because my original svn working copy is busted.
+** Writing lab meeting slides: 
+*** .DONE LAST WEEK:
+- Experimenting with svn merge
+- Reading about svn merge
+- Trying to understand "Skipped missing target" message
+- Relevant reading for HEP/CAGE project.
+*** NEXT WEEK:
+- "Work on paper as main priority."
+- Start svn merge (need to tidy up code first).
+
+
+
+
+
+
+
+
+
+

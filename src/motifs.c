@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.2.2.1  2006/01/13 02:34:43  twhitington
+ * Replace hash.(c,h) with new and improved hash_table.(c,h).
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -68,6 +71,7 @@ extern int read_motifs (
   char *sequence;			/* sample from dataset */
   long length;				/* length of sample from dataset */
   int seq_no = 0;			/* number of sequences in dataset */
+  int hash_value;			// dummy
 
   /* create a hash table of sequence names */
   ht_seq_names = hash_create(DATA_HASH_SIZE);
@@ -79,14 +83,14 @@ extern int read_motifs (
     /* skip sequence if there was an error */
     if (length < 0) continue;
 
-    if (hash_lookup(sample_name, 0, ht_seq_names)) {
+    if (hash_lookup_str(sample_name, ht_seq_names, &hash_value) != NULL) {
       /* printf("Duplicate sequence: %s\n", sample_name); */
       myfree(sample_name);
       myfree(id);
       myfree(sequence);
       continue; 
     }
-    hash_insert(sample_name, 0, ht_seq_names);	/* put name in hash table */
+    hash_insert_str(sample_name, ht_seq_names);	/* put name in hash table */
     if (save_dataset) {
       /* create a sample and put the sample in the array of samples */
       if ((seq_no % RCHUNK) == 0) {
@@ -158,7 +162,8 @@ extern int read_motifs (
       seq_name[i] = '\0';			/* null terminate name */
      
       /* check that name is valid */
-      if (!hash_lookup(seq_name, 0, ht_seq_names)) { 
+      //if (!hash_lookup(seq_name, 0, ht_seq_names, &hash_value) != NULL) { 
+      if (hash_lookup_str(seq_name, ht_seq_names, &hash_value) == NULL) { 
         if (seq != 0) {		/* don't worry about possibles */
           printf("sample `%s' in motif %d not in dataset\n", seq_name, nmotifs);
         }

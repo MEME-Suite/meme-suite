@@ -1,0 +1,70 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** LATER: Make the requested chages to the branching search paper.
+** Implement function for doing width-branching. (AFTER TESTING REGULAR BRANCHING).
+** Address recent "FIXME"s.
+** Test and debug regular branching.
+** Test and debug width-branching (tomorrow).
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Testing the new implementation of regular branching:
+*** 
+**** Running with branching on oops and with w set to 15 via -w switch:
+****** Just after branching_search.c:279, it doesn't seem that lmotif has been created correctly (according to gdb).
+****** 
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break branching_search.c:282
+run
+******
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break calculate_p_y.c:327
+run
+****** create_spoint_matrix SEEMS to have a problem: FIXED.
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break sp_matrix.c:65
+run
+****** pY_str and modified_seed are the same, in branching_search.c:
+******* It seems that hash_lookup_str(modified_seed...) SHOULD be returning non-null, since modified_seed is THE SAME as a previous seed, which in turn implies that previous seed MUST have been evaluated. HOWEVER, this is apparently not the case, since seed_is_novel is 1 (ie TRUE) for this modified_seed.
+******* HAS hash_insert_str been called for this string already (the string is "CXGGGTTACCCGGCA")?? If so, why is hash_lookup_str apparently returning NULL??
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break branching_search.c:392 if ((modified_seed[0] == 'C') && (modified_seed[1] == 'X'))
+run
+******** I don't think hash_insert_str has already been called for this seed. Instead, I think pY_str is the same as modified_seed, where in fact it should be the same as the PREVIOUS SEED (which is what??). BUG FIXED.
+****** Using trace-writes to browse the branching search process (eg printing whether a seed is novel or not):
+******* Seed novelty seems correct under branch_X only.
+******* -> Repeating under branch all...
+****
+meme seqs.s -branch_X 0 -dna -text -branch -mod oops -w 15 > & ! tmp.txt
+***** Seed novelty checks LOOK correct.
+**** Using gdb to see if the s_diffs object looks correct in each case:
+gdb meme.bin
+set args seqs.s -branch_X 0 -dna -text -branch -mod oops -w 15
+break branching_search.c:413
+run
+***** Looks OK to me.
+**** So: The novel seeds are being generated correctly, as are the corresponding "seed_diffs" objects. NOW: Are the pY arrays being filled in correctly, and the correct obj-fn scores being calculated??
+*****
+meme seqs.s -branch_X 0 -dna -text -branch -mod oops -w 3 > & ! tmp.txt
+***** The pY values seem incorrect. What is going wrong? I strongly suspect the problem is inside next_pY_branching. Looking for errors inside that function:
+****** It seems like there is a problem width the diff_columns... -> Investigating:
+gdb meme.bin
+set args seqs.s -branch_X 0 -dna -text -branch -mod oops -w 3
+break seed_diffs.c:469
+run
+****** Fixed bug.

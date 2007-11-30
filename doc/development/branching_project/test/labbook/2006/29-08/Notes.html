@@ -1,0 +1,229 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/08/30 15:43:30"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">IDEAS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">IDEAS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Get photo taken: Anne tobin on L5 north is the floor manager, with the camera.<br/>
+</li>
+<li>Document (in sourcers_of_error.tex) and implement the updated method for calculating Pr(B).<br/>
+</li>
+<li>Implement the new method for calculating PC.<br/>
+</li>
+<li>If the above point does not explain PC differences: Find out why the empirically-observed PC is higher than the theoretical maximum PC.<br/>
+</li>
+<li>Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Ask Tim about read_logodds:<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+</li>
+<li>Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.<br/>
+</li>
+<li>Run on zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).<br/>
+</li>
+<li>Fix "challenge_reps_jaspar" so that the "-first_r" switch works.<br/>
+</li>
+<li>Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -&gt; No; Tim doesn't want me to work on this problem.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>How to implement the new PC calculation:<br/>
+<ul>
+<li>On paper.<br/>
+
+
+
+
+
+</li>
+</ul></li>
+<li>Presented concerns to Tim regarding Pb independence. We figured out how to calculate Pr(B) correctly (by only considering a SINGLE x_0 (generated from the motif distribution)).<br/>
+</li>
+<li>Implementing the new PC calculation:<br/>
+<ul>
+<li>NOTE: In order to calculate pc, we now need to know "n" - the number of sequences in the dataset. Adding a switch to the program to control this parameter.<br/>
+</li>
+<li>Making new external functions, "calc_Pr_E" and "calc_PC". These can go inside "calc_site_id_err.c".<br/>
+<ul>
+<li>The approach to calculating Pr_E may soon change dramatically, when I change to calculating Pr_B and Pr_T CORRECTLY, taking into consideration the fact that all background sites (in a given sequence) share the same true site in the calculation of Pr(S(X_B) &gt; S(x_M)). Therefore calc_Pr_E() will not yet be written.<br/>
+</li>
+<li>I'm feeling "snowed-under" by all these required changes. Pause this work and continue writing results section.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Generating results section of branching paper:<br/>
+<ul>
+<li>Inserting figures:<br/>
+<ul>
+<li>First I need to svn add all of the relevant plots. On chromo, relative to the "final_results" directory, they are located as follows:<br/>
+<table border="1" cellspacing="0" cellpadding="6">
+<tr><td>Plot number</td><td>Location</td></tr>
+<tr><td>I</td><td>./21-07/I_and_IIa/plots/PC_global_vs_BF_FM.png</td></tr>
+<tr><td>IIa</td><td>./21-07/I_and_IIa/plots/PC_Boxplot_ObjFns.png</td></tr>
+<tr><td>IIb</td><td>./24-07/IIb_and_III/plots/PC_Boxplot_ObjFns.png</td></tr>
+<tr><td>III</td><td>./24-07/IIb_and_III/plots/PC_global_vs_BF_JASPAR2.png</td></tr>
+<tr><td>IVa</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_string.png</td></tr>
+<tr><td>IVb</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_stringX.png</td></tr>
+<tr><td>V</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_plotV.png</td></tr>
+<tr><td>VIa</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_plotVIa.png</td></tr>
+<tr><td>VIb</td><td>./24-07/VIb/plots/Plot_VIb.png</td></tr>
+<tr><td>VIbii</td><td>./24-07/VIb/plots/Plot_VIbii.png</td></tr>
+<tr><td>VIII</td><td>../experiments/28-07/PlotVIII/PC_final_vs_SeqLen_JASPAR.png</td></tr>
+</table>
+</li>
+<li>Trying to svn add on chromo:<br/>
+chromo.imb.uq.edu.au-19% svn add "21-07/I_and_IIa/plots/PC_global_vs_BF_FM.png"  
+svn: '21-07/I_and_IIa/plots' is not a working copy
+<ul>
+<li>How do I just add a folder, without adding its contents??<br/>
+You can add a directory without adding its contents:
+
+<p>
+$ svn add --non-recursive otherdir
+A         otherdir
+</p></li>
+</ul></li>
+<li>Trying again: Getting ready to add the plots:<br/>
+svn add --non-recursive "24-07/"
+svn add --non-recursive "24-07/IIb_and_III"
+svn add --non-recursive "24-07/IIb_and_III/plots"
+svn add --non-recursive "24-07/IVa_and_IVb"
+svn add --non-recursive "24-07/IVa_and_IVb/plots/"
+svn add --non-recursive "24-07/VIb"
+svn add --non-recursive "24-07/VIb/plots"
+svn add --non-recursive "../experiments/28-07"
+svn add --non-recursive "../experiments/28-07/PlotVIII"
+svn add --non-recursive "21-07"
+svn add --non-recursive "21-07/I_and_IIa"
+svn add --non-recursive "21-07/I_and_IIa/plots"
+svn add `gawk '{print $4}' tmp.txt`
+</li>
+<li><br/>
+svn commit -m "SVN added the branching search paper results plots"
+Adding         final_results/24-07
+Adding         final_results/24-07/IIb_and_III
+Adding         final_results/24-07/IIb_and_III/plots
+Adding  (bin)  final_results/24-07/IIb_and_III/plots/PC_Boxplot_ObjFns.png
+Adding  (bin)  final_results/24-07/IIb_and_III/plots/PC_global_vs_BF_JASPAR2.png
+Adding         final_results/24-07/IVa_and_IVb
+Adding         final_results/24-07/IVa_and_IVb/plots
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_plotV.png
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_plotVIa.png
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_string.png
+Adding  (bin)  final_results/24-07/IVa_and_IVb/plots/PC_Boxplot_stringX.png
+Adding         final_results/24-07/VIb
+Adding         final_results/24-07/VIb/plots
+Adding  (bin)  final_results/24-07/VIb/plots/Plot_VIb.png
+Adding  (bin)  final_results/24-07/VIb/plots/Plot_VIbii.png
+Transmitting file data ........
+</li>
+<li>Directory 21-07 was not successfully added. This is probably due to the half-completed svn add that I performed a while ago.<br/>
+<ul>
+<li>Trying an svn cleanup. Didn't work.<br/>
+</li>
+<li>Making a copy of the relevant plots from 21-07 (on chromo) and then adding THOSE files:<br/>
+<ul>
+<li>It's called "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07_copy"<br/>
+</li>
+</ul></li>
+<li><br/>
+svn add "21-07_copy"
+svn commit -m "SVN added the branching search paper results plots"
+</li>
+</ul></li>
+<li>The updated list of plots is (relative to the "final_results" directory):<br/>
+<table border="1" cellspacing="0" cellpadding="6">
+<tr><td>Plot number</td><td>Location</td></tr>
+<tr><td>I</td><td>./21-07_copy/I_and_IIa/plots/PC_global_vs_BF_FM.png</td></tr>
+<tr><td>IIa</td><td>./21-07_copy/I_and_IIa/plots/PC_Boxplot_ObjFns.png</td></tr>
+<tr><td>IIb</td><td>./24-07/IIb_and_III/plots/PC_Boxplot_ObjFns.png</td></tr>
+<tr><td>III</td><td>./24-07/IIb_and_III/plots/PC_global_vs_BF_JASPAR2.png</td></tr>
+<tr><td>IVa</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_string.png</td></tr>
+<tr><td>IVb</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_stringX.png</td></tr>
+<tr><td>V</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_plotV.png</td></tr>
+<tr><td>VIa</td><td>./24-07/IVa_and_IVb/plots/PC_Boxplot_plotVIa.png</td></tr>
+<tr><td>VIb</td><td>./24-07/VIb/plots/Plot_VIb.png</td></tr>
+<tr><td>VIbii</td><td>./24-07/VIb/plots/Plot_VIbii.png</td></tr>
+<tr><td>VIII</td><td>../experiments/28-07/PlotVIII/PC_final_vs_SeqLen_JASPAR.png</td></tr>
+</table>
+</li>
+<li>This is still not ideal... I have the plots committed inside the svn repository, in the locations in which they were originally generated. This means that we can (relatively) easily re-access the data that were used when generating these plots. However, I cannot systematically access the commands that were used when generating these plots. Instead, to regenerate a plot I would need to refer to my labbook.<br/>
+<ul>
+<li>In the paper's tex document, I will refer to the labbook day on which the plot was generated (using a latex comment to do so). Hopefully this will suffice, as opposed to explicitly listing all of the commands in the tex document itself.<br/>
+</li>
+</ul></li>
+<li>NOW: Edit the latex document, inserting each of the figures!<br/>
+
+</li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/08/30 15:43:30</p>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<HTML>
+<PRE>
+
+13-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Try to get SVN repository going on chromo: (10 to 2pm)
+  * Checkout the branching search branch onto chromo.
+
+- Reduce tracewrites in meme output so that replications with high branching factor no longer crash, and rerun experiments to collect MINIMUM edit distance of best seed after 0 to 6 iterations of branching search. (2 to 4pm) DONE.
+
+- Investigate possibility of bug in score_llr_pop function: Print the relevant data after each computational step, and compare to manually-calculated correct values. (4pm -> 6pm, + tomorrow).
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+
+--------------------------------------------------------------------------------
+WORKING:
+- SVN:
+  * SVN ("subversion") is supposed to be a better alternative to CVS version control.
+  * Copied the ssh public and private key that Tim gave me into my chromo .ssh directory.
+  * Chromo always knew to log onto the meme CVS repository server whenever I did a CVS update/commit/add/delete/status in my meme-rocks-branching CVS directory on chromo. Presumably this was because I did the CVS commands from that directory... I recall that in checkout commands, we had to specify the full address of the CVS server.
+  * I'll have to "SVN checkout" a copy of my "branching search" branch of the meme project, onto chromo.
+  * Note that SVN uses SSH2 keys.
+  * The tricky thing shouldn't be checking out meme, but rather checking out the branching search branch. In CVS there was some business about "tags".
+  * Tried the checkout command:
+"svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT"
+    + The machine summit.ucsd.edu was apparently reached, but I was asked for a password. This indicates that my public/private key authentication did not work.
+    + SVN on summit.ucsd.edu uses SSH2. What does SVN on chromo use??
+    + "It's easy to use SSH in conjunction with svnserve. The client simply uses the svn+ssh:// URL schema to connect:"
+    + I'll try copying the public and private key to my ssh2 directory on chromo and trying the SVN checkout again:
+      - This didn't work.
+  * Possible problems:
+    1. The ssh2 public key that I am using locally is not present in the ssh2 directory of "summit" for the user who I am claiming to be (ie for "meme@summit.ucsd.edu").
+    2. I need to modify one of my ssh files on chromo (eg "known_hosts" in the .ssh directory): A GOOD CHANCE THIS IS THE PROBLEM.
+    3. I need to modify the format of one or both of the public keys Tim gave me.
+  * One thing hindering my use of SSH public key authentication is my understanding of how SSH1 interacts with SSH2 and vice versa.
+  * There's a line in my known_hosts file on chromo:
+"summit.ucsd.edu,132.239.236.47 ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAIEApGCv3RNif/QiY
+M10L6e2i5SzizcFRbz/UohnelpdFEroDCG/j7Px4VVxWxzhYIvYQLAFxy5cCnxOnNThFDnuZBzi6+F3c
+BBmwEUwU5UdJJl5abP8ruJGIvKNJuVQpKCX1Uw3CKKapWGs5XT0ay0+b4tP1G/vB2UJ65M7RXy7EnM="
+    + I might simply need a line like this to replace the existing one, with the new public key (given to me by Tim on Friday) in place of the old one. I'll make a "known_hosts.sav" copy of the existing file, and will edit the known_hosts file in this manner.
+      - (All this seems to assume that chromo is using SSH1 to connect to summit with SVN).
+      - I got this message:
+chromo.imb.uq.edu.au-54% svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT
+WARNING: DSA key found for host summit.ucsd.edu
+in /home/twhitington/.ssh/known_hosts:2
+DSA key fingerprint 01:33:de:77:8b:c1:eb:ad:d3:be:15:f5:cb:59:7e:9f.
+The authenticity of host 'summit.ucsd.edu (132.239.236.47)' can't be established
+but keys of different type are already known for this host.
+RSA key fingerprint is e8:12:e7:0c:63:2b:31:3a:6d:97:72:c1:44:ac:0e:ad.
+Are you sure you want to continue connecting (yes/no)? yes
+Warning: Permanently added 'summit.ucsd.edu,132.239.236.47' (RSA) to the list of known hosts.
+meme@summit.ucsd.edu's password: 
+svn: Connection closed unexpectedly
+      - Interesting: When I inspect my "known_hosts" file, it has been manually edited, with an RSA key added at the end of the list... The rsa key is the same as the rsa key at the end of the saved file, "known_hosts.sav".
+  * Troubleshooting potential problems:
+    1. Presumably the dsa key file(s) are on summit, and I'll have to email someone / ask Tim to double-check this.
+    2. I tried modifying "known_hosts", rather than just having the public and private key files in the .ssh directory.
+    3. I won't play around with the file formats; not worth it.
+
+  * I'll clean up my .ssh and .ssh2 directories on chromo so it'll be easier for us to troubleshoot when Tim can help me out.
+
+- Working in CVS directory still (until I can get public/private key authentication working with SVN):
+  * Removing maxima tracewrite and rerunning previously failed replications: they complete.
+  * Rerunning all 6 branching_factors (0 to 6):
+    + First, explicitly deleting all previous results files to avoid confusion.
+    + No branching:
+      - One of the replications failed, returning the usage message.
+    + Rerunning:
+      - It failed again twice this time. Perhaps I should troubleshoot this obscure error.
+    + 
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/NoBranch"
+grep -h "EDIT" * | grep -Eo "=.+" | grep -Eo "[[:digit:]]+" > EDs.txt
+    + I got an error when trying to delete one of my chromo jobs. Google on the error message gave:
+"Q: I am unable to kill my job. What does "qdel: Server could not connect to MOM ..." mean?
+
+A: The PBS MOM (machine oriented miniserver) process (pbs_mom) is the process that starts the user's job script and ensures that it completes within it's allotted time. The above error usually indicates a problem with the pbs_mom on the compute node. Please report this error message to the administrators."
+      * So it's perhaps the error is because something is wrong with the "machine oriented miniserver" on chromo. If the job is still there in a few hours, I'll email Matt about this.
+    + BF_1:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 1 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_1"
+grep -h "EDIT" * | grep -Eo "=.+" | grep -Eo "[[:digit:]]+" > EDs.txt
+    + BF_2:
+      - Failed on a replication (14). Just rerunning that replication: Didn't work; problem with prob_fm script.
+
+- Fixing prob_fm script so I can run single replications:
+  * I think the prob_fm script contained a bug:
+"
+while ($i <= $r)
+
+  if ($i < $first_r) then
+    @ seed += 5
+    @ i++
+    continue
+  endif
+"
+    + If the index of the job is less than the first rep, i is incremented. However, if num_reps ("$r") is less than $first_r, then the loop exits without running any replications. Moving the incrementation of i (to bring it up to first_r to start with) into a preceeding loop.
+
+- CONTINUING RUNNING BEST-SEED EDIT DIST EXPERIMENT:
+  * + Running the failed replication:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 1 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 2 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_2" -first_r 14
+
+    + BF_3:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 3 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_3"
+      - Rep. 35 did not go:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 1 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 3 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_3" -first_r 35
+    + BF_4:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 4 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_4"
+      - 41 failed:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 1 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 4 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_4" -first_r 41
+    + BF_5:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 5 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_5"
+    + BF_6:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -F -dna -S -mod oops -f -F -text -S -pc 21 -es -F -branch -S -branching_factor 6 -dir "/home/twhitington/meme-testing/experiments/10-3/bf_vs_ED/BF_6"
+
+- Getting means and standard errors:
+chromo.imb.uq.edu.au-107% ../../../sd2 < NoBranch/EDs.txt
+  6.21   2.46   
+chromo.imb.uq.edu.au-108% ../../../sd2 < BF_1/EDs.txt
+  4.01   2.13   
+chromo.imb.uq.edu.au-109% ../../../sd2 < BF_2/EDs.txt
+  2.40   1.12   
+chromo.imb.uq.edu.au-110% ../../../sd2 < BF_3/EDs.txt
+  2.28   1.26   
+chromo.imb.uq.edu.au-111% ../../../sd2 < BF_4/EDs.txt
+  2.52   1.59   
+chromo.imb.uq.edu.au-112% ../../../sd2 < BF_5/EDs.txt
+  2.46   1.37   
+chromo.imb.uq.edu.au-113% ../../../sd2 < BF_6/EDs.txt
+  2.46   1.37   
+
+- Generating plot. Emailing Tim.
+
+- Looking at distribution of minimum ED values:
+  * Gnuplot histogram. Not immediately obvious how to do this automatically. Could do manually, using "with boxes" option, but it means I need to bin all of the minimum edit distance values -> Tedious and may have to be re-done anyway (eg if I want a different resolution of the distribution).
+  * Trying to generate histogram:
+    + Doing binning quick and dirty using grep:
+chromo.imb.uq.edu.au-163% grep -x 0 EDs.txt | wc -l
+0
+chromo.imb.uq.edu.au-164% grep -x 1 EDs.txt | wc -l
+11
+chromo.imb.uq.edu.au-165% grep -x 2 EDs.txt | wc -l
+59
+chromo.imb.uq.edu.au-166% grep -x 3 EDs.txt | wc -l
+19
+chromo.imb.uq.edu.au-170% grep -x 4 EDs.txt | wc -l
+6
+chromo.imb.uq.edu.au-171% grep -x 5 EDs.txt | wc -l
+1
+chromo.imb.uq.edu.au-172% grep -x 6 EDs.txt | wc -l
+0
+chromo.imb.uq.edu.au-173% grep -x 7 EDs.txt | wc -l
+0
+chromo.imb.uq.edu.au-174% grep -x 8 EDs.txt | wc -l
+1
+chromo.imb.uq.edu.au-175% grep -x 9 EDs.txt | wc -l
+1
+chromo.imb.uq.edu.au-176% grep -x 10 EDs.txt | wc -l
+2
+chromo.imb.uq.edu.au-177% grep -x 11 EDs.txt | wc -l
+0
+chromo.imb.uq.edu.au-178% grep -x 12 EDs.txt | wc -l
+0
+chromo.imb.uq.edu.au-179% grep -x 13 EDs.txt | wc -l
+0
+chromo.imb.uq.edu.au-180% grep -x 14 EDs.txt | wc -l
+0
+chromo.imb.uq.edu.au-181% grep -x 15 EDs.txt | wc -l
+0
+
+- Debugging score_llr_pop:
+  * Remember, "LOGL" was used because this code is in an inner loop, and hence a lookup table is desirable (cf calling the math.h function "log").
+meme seqs.s -dna -mod oops -w 15 -text > & ! tmp.txt
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

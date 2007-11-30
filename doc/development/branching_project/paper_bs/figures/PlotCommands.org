@@ -1,0 +1,177 @@
+** Regenerating all plots as "ps" files. Immediately copying each resulting file to "./figures" in "paper_bs":
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global":
+- Plot I: From 24-07:
+plotgen -file plotcommands_global -xlabel "Branching Factor" -ylabel "PC after global search" -title "Effect of branching on performance - FM" -yrange 0 : 1 -f -ps "Plot_I" -yrange 0 : 1 -f
+cp Plot_I.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+22-09: UPDATED PLOT COMMANDS:
+plotgen -file plotcommands_global2 -yrange 0 : 1 -f -yrange 0 : 1 -f -ps "PlotI_new"
+
+- Plot IIa: From 24-07:
+cat > ! R_boxplot_commands2
+postscript("Plot_IIa.ps", width=7, height=4, horizontal=FALSE)
+l=c("class", "class_EM", "likelihood", "likelihood_EM", "GLAM", "GLAM_EM", "LLR", "LLR_EM", "LLR_POP", "LLR_POP_EM")
+par(mar = c(7, 4, 4, 2) + 0.1, las=2)
+boxplot(
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/class/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/class/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/likelihood/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/likelihood/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/glam/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/glam/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/llr/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/llr/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/llr_pop/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/llr_pop/bf_6/PCs_Final.txt"),
+names=l,
+ylab="PC")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands2
+cp Plot_IIa.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+**** Plot_IIa failed: Not wide enough.
+***** Fixing, and fixing x labels:
+****** How do I make orient the X-labels vertically, rather than horizonatally? A: Use "par(las=2)".
+****** Text of x-labels is getting chopped off and ylabel is vertical rather than horizontal. A: use "mar = c(7, 4, 4, 2) + 0.1".
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global":
+- Plot IIb: From 24-07:
+cat > ! R_boxplot_commands2
+postscript("Plot_IIb.ps", width=7, height=4, horizontal=FALSE)
+l=c("class", "class_EM", "likelihood", "likelihood_EM", "GLAM", "GLAM_EM", "LLR", "LLR_EM", "LLR_POP", "LLR_POP_EM")
+par(mar = c(7, 4, 4, 2) + 0.1, las=2)
+
+boxplot(
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/class/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/class/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/likelihood/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/likelihood/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/glam/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/glam/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/llr/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/llr/bf_6/PCs_Final.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/llr_pop/bf_6/PCs_Global.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/llr_pop/bf_6/PCs_Final.txt"),
+names=l,
+ylab="PC")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands2
+cp Plot_IIb.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+- Plot III: From 24-07:
+plotgen -file plotcommands_global -xlabel "Branching Factor" -ylabel "PC after global search" -title "Effect of branching on performance - FM" -yrange 0 : 1 -f -ps "Plot_III" -yrange 0 : 1 -f
+
+UPDATED ON 25-09:
+plotgen -file plotcommands_global2 -yrange 0 : 1 -f -yrange 0 : 1 -f -ps "Plot_III"
+
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results":
+- Plot IVa: From 25-07:
+cat > ! R_boxplot_commands_IVa_2
+postscript("Plot_IVa.ps", width = 4, height=4, horizontal=FALSE)
+l=c("substring_LLR", "branching_LLR", "string_LLR", "string_PC")
+par(mar = c(7, 4, 4, 4) + 0.1, las=2)
+
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/branch/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/string/High_IC_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/string/High_PC_PCs.txt"),
+names=l,
+ylab="PC")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands_IVa_2
+cp Plot_IVa.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+- Plot IVb: From 25-07:
+cat > ! R_boxplot_commands_IVb_2
+postscript("Plot_IVb.ps", width = 4, height=4, horizontal=FALSE)
+l=c("substringX_LLR", "branchingX_LLR", "stringX_LLR", "stringX_PC")
+par(mar = c(7, 4, 4, 4) + 0.1, las=2)
+
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substringX/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/branchX/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/stringX/High_IC_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/stringX/High_PC_PCs.txt"),
+names=l,
+ylab="PC")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands_IVb_2
+cp Plot_IVb.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+- Plot V: From 25-07:
+cat > ! R_boxplot_commands_V_2
+postscript("Plot_V.ps", width = 4, height=4, horizontal=FALSE)
+l=c("substring_LLR", "substring+EM_LLR", "substringX_LLR", "substringX+EM_LLR")
+par(mar = c(7, 4, 4, 4) + 0.1, las=2)
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring/Final_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substringX/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substringX/Final_PCs.txt"),
+names=l,
+ylab="PC")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands_V_2
+cp Plot_V.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+- Plot VIa: From 26-07:
+cat > ! R_boxplot_commands_VIa_2
+postscript("Plot_VIa.ps", width = 4, height=4, horizontal=FALSE)
+l=c("stringX_PC", "substringX+EM_LLR", "generative model")
+par(mar = c(8, 4, 4, 4) + 0.1, las=2)
+
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/stringX/High_PC_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substringX/Final_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/gen_model/Gen_Model_PCs.txt"),
+names=l,
+ylab="PC")
+title(main="Old MEME and new\nMEME performance - JASPAR")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands_VIa_2
+cp Plot_VIa.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/VIb":
+- Plot VIb: From 26-07:
+cat > ! plotcommands_ps
+set xlabel "Planted sites LLR" font "Times,18"
+set ylabel "Predicted sites LLR" font "Times,18"
+set key 170,210
+set size 0.6,0.6
+set pointsize 2
+plot "Substring_EM" with points pt 1 title "Substring+EM"
+replot "SubstringX_EM" with points pt 6 title "SubstringX+EM"
+f(x) = x
+replot f(x) notitle
+
+plotgen -file plotcommands_ps -xrange 140 : 220 -yrange 140 : 220 -ps "Plot_VIb" -f
+cp Plot_VIb.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/VIb/global_scatterplot":
+- Plot VIbii: From 26-07:
+cat > ! plotcommands_ps
+
+plotgen -file plotcommands_ps -xrange 140 : 220 -yrange 140 : 220 -title "Effect of using substringX - GLOBAL SEARCH ONLY" -ps "Plot_VIbii" -f
+cp Plot_VIbii.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures
+
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/28-07/PlotVIII":
+- Plot VIII: From 28-07:
+plotgen -file plotcommands_final -yrange 0 : 1 -f -ps "Plot_VIII"
+cp Plot_VIII.ps /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/paper_bs/figures

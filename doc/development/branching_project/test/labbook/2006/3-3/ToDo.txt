@@ -1,0 +1,62 @@
+3-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Run final round of experiments, and collect results:
+  * Almostst finished collecting results from branching vs no-branching experiment.
+  * ON SUNDAY:
+    + Get those results ready for presentation.
+    + Run hs and bf variation experiment.
+- Fix up usage message: Tabs in the parameters I've specified don't line up. LATER.
+- Document branching search in the meme usage message:
+  * WRITTEN, but I'll finish off the experiments before I insert the section into the meme.doc file.
+- Document PC switch:
+  * LATER.
+- Test meme with rev comp DNA and with protein; check that it works: FINISH THIS JOB LATER.
+  * Works WITHOUT branching...
+  * Result WITH branching was exactly the same as WITHOUT. Clearly this needs further exploration.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Still getting branching search experiment going: See Experiment doc file in this dir.
+
+- Documenting branching search: See "branch_doc.txt":
+  * Finished writing section.
+  * I can't update meme with this new section until my experiment script has finished running, as it might break the script, wasting several hours of execution. I'll wait for the script to complete before playing with this. That should take about another 5*28 minutes = 2 1/2 hours.
+    + I can TEST meme on DNA and protein in the mean time, but I MUST NOT RECOMPILE THE SOURCE CODE in doing so.
+    + I'm worried that, when I take a break, the power saving options on this computer will make it power down in 15 minutes time (as shown in the display control panel). THIS MIGHT have something to do with cygwin shutting down the chromo shells. However, I am denied access from changing these power settings. :-(
+  * Script is still running despite power-down
+
+- Looking into rev comp and protein tests:
+  * The following input files (found in directory "tests") contain protein sequences:
+    lipocalin.s, noq.s, farntrans5.s, adh.s.
+  * The following relevant output comparison files exist:
+meme.adh.oops   meme.farntrans5.oops   meme.lipocalin.oops
+meme.adh.tcm    meme.farntrans5.tcm    meme.lipocalin.tcm
+meme.adh.zoops  meme.farntrans5.zoops  meme.lipocalin.zoops
+  * The following commands seem to have been used:
+meme /home/nadya/TEST/tests/adh.s -mod oops -protein -nostatus 
+meme /home/nadya/TEST/tests/farntrans5.s -mod oops -protein -nostatus 
+meme /home/nadya/TEST/tests/lipocalin.s -mod oops -protein -nostatus 
+meme /home/nadya/TEST/tests/adh.s -mod tcm -protein -nostatus 
+meme /home/nadya/TEST/tests/farntrans5.s -mod tcm -protein -nostatus 
+meme /home/nadya/TEST/tests/lipocalin.s -mod tcm -protein -nostatus 
+meme /home/nadya/TEST/tests/adh.s -mod zoops -protein -nostatus 
+meme /home/nadya/TEST/tests/farntrans5.s -mod zoops -protein -nostatus 
+meme /home/nadya/TEST/tests/lipocalin.s -mod zoops -protein -nostatus 
+  * I can simply run the specified tests (with arguments modified as necessary). I can check that execution completes without meme crashing, and I can then compare the files produced with the above output comparison filesm using diff. I can then repeat this process with the -branch flag specified.
+
+- Checking the output of meme with protein data:
+  * meme with adh dataset completes without crashing. HOWEVER, diffing against the file meme.adh.oops reveals many differences. CLOSER INSPECTION, however, reveals that the outcome was IDENTICAL with respect to motif1. The differences are due to a SECOND motif listed in the comparison file. (THIS WAS FOR THE OOPS MODEL).
+  * Output is the same under TCM model as well.
+  * Output is also the same under ZOOPS model.
+
+- Inspecting output when protein data is used with branching search. I'll only do this with oops and with the smaller protein example "lipocalin", because branching time with the protein alphabet could be considerable (at a guess, without actually reviewing complexity of branching):
+  * Strange... I'm getting the trace-writes... I thought I'd removed those. No, inspecting the source files, I apparently did not remove them. Shouldn't matter.
+  * DAMIT! Some tracewrites (eg in subseq7.c) HAD been commented out, and yet are being printed.
+  * Motif identified was EXACTLY the same, despite the use of branching search... Something's fishy! Will recompile and install before running next experiments.
+
+- Just saw something worrying:
+  * The meme.bin file in the TEST/bin/ directory is two days old. This shouldn't really matter since the (small) changes I made to the source code since then should not have changed program correctness (I just removed some trace-writes). I strongly suspect I forgot to call "make install" after calling "make test".
+
+- Running out of time:
+  * I'll see that the existing script execution finishes, and then I'll COMPILE, INSTALL, and CHECK that the meme.bin file is up to date. Then I'll try starting the 2000 -> 2600 results that I had wanted for when branching search is used.

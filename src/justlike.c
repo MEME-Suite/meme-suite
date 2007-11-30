@@ -2,6 +2,9 @@
  * $Id$
  * 
  * $Log$
+ * Revision 1.2.2.1  2006/01/13 02:34:43  twhitington
+ * Replace hash.(c,h) with new and improved hash_table.(c,h).
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -52,7 +55,8 @@ extern double like_e_step(
     char *sample_name = s->sample_name;
     int lseq = s->length;
     for (j=0; j <= lseq - w; j++) {		/* offset */
-      if (hash_lookup(sample_name, j+1, motif.ht)) {
+      int hash_value;				// dummy
+      if (hash_lookup(sample_name, j+1, motif.ht, &hash_value) != NULL) {
         s->z[j] = 1;				/* motif start */
         nsites++;
       } else {

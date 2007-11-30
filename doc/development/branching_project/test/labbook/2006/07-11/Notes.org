@@ -1,0 +1,95 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Implement new branching search algorithm.
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Editing HEP data to transform it into UCSC genome tracks: python code (not the prettiest, but OK). Still not 100% sure about format semantics => Can't run these commands yet...
+import fileinput
+cd4_lymphocytes = file("cd4_lymphocytes", 'w')
+cd8_lymphocytes = file("cd8_lymphocytes", 'w')
+dermal_fibroblasts = file("dermal_fibroblasts", 'w')
+dermal_keratinocytes = file("dermal_keratinocytes", 'w')
+dermal_melanocytes = file("dermal_melanocytes", 'w')
+embryonic_liver = file("embryonic_liver", 'w')
+embryonic_skeletal_muscle = file("embryonic_skeletal_muscle", 'w')
+heart_muscle = file("heart_muscle", 'w')
+liver = file("liver", 'w')
+negative_control = file("negative_control", 'w')
+placenta = file("placenta", 'w')
+skeletal_muscle = file("skeletal_muscle", 'w')
+sperm = file("sperm", 'w')
+
+file1 = fileinput.input("HEP1_data.gtf")
+errFile = file("errors.txt", 'w')
+trace_id_hash = {}
+for line in file1:
+  line_split = line.split()
+  if (line_split[3] == "Trace"):
+    tissue_name = line_split[1].split(":")[1]
+    tissue_code = line_split[1].split(".")[0]
+    trace_id_hash[tissue_code] = tissue_name
+  elif (line_split[3] == "Variation"):
+    tissue_code = line_split[1].split(".")[0]
+    tissue_name = ""
+    try:
+      tissue_name = trace_id_hash[tissue_code]
+    except KeyError, e:
+      print >> errFile, "COULDN'T FIND A TISSUE UNDER CODE", tissue_code
+    if (tissue_name == "cd4_lymphocytes"):
+      cd4_lymphocytes.write(line)
+    elif (tissue_name == "cd8_lymphocytes"):
+      cd8_lymphocytes.write(line)
+    elif (tissue_name == "dermal_fibroblasts"):
+      dermal_fibroblasts.write(line)
+    elif (tissue_name == "dermal_keratinocytes"):
+      dermal_keratinocytes.write(line)
+    elif (tissue_name == "dermal_melanocytes"):
+      dermal_melanocytes.write(line)
+    elif (tissue_name == "embryonic_liver"):
+      embryonic_liver.write(line)
+    elif (tissue_name == "embryonic_skeletal_muscle"):
+      embryonic_skeletal_muscle.write(line)
+    elif (tissue_name == "heart_muscle"):
+      heart_muscle.write(line)
+    elif (tissue_name == "liver"):
+      liver.write(line)
+    elif (tissue_name == "negative_control"):
+      negative_control.write(line)
+    elif (tissue_name == "placenta"):
+      placenta.write(line)
+    elif (tissue_name == "skeletal_muscle"):
+      skeletal_muscle.write(line)
+    elif (tissue_name == "sperm"):
+      sperm.write(line)
+    else:
+      print >> errFile, "ERROR.", tissue_code
+
+cd4_lymphocytes.close()
+cd8_lymphocytes.close()
+dermal_fibroblasts.close()
+dermal_keratinocytes.close()
+dermal_melanocytes.close()
+embryonic_liver.close()
+embryonic_skeletal_muscle.close()
+heart_muscle.close()
+liver.close()
+negative_control.close()
+placenta.close()
+skeletal_muscle.close()
+sperm.close()
+*** Attempting conversion:
+gawk '{print "chr"$5" na na "$6" "$7" "$10" + na"}' liver > liver_copy.gff
+** Modifying "do_branch()":
+*** Devised an algorithm for enumerating all mutants and using DP to evaluate their scores.
+*** Implementing.

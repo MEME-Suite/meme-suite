@@ -1,0 +1,52 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish modifying substring search.
+** Test substring search changes.
+** Start implementing new branching search algorithm.
+* OTHER TASKS:
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Testing substring search:
+*** What tests shall I perform?
+**** Just run MEME and check that tracewrites conform with expectations.
+**** With w = 10, and with w = range.
+**** With oops and with zoops (=> single or multiple nsites values).
+**** With and without "pal".
+*** What infrastructure should I use to perform the tests? -> Probably just tracewrites as per usual, but with gdb to help debug.
+**** Print entry to functions and hash table nbins.
+**** Print objective function score and position (wihtin dataset) of each seed evaluated, for each (w,nsites) combination.
+** Debugging:
+gdb meme.bin
+
+set args seqs.s -text -dna
+break starts.c:305
+run
+
+*** The elements in S_POINT array "curr_sp_row" (in starts.c) cannot be accessed. -> Removed bug.
+*** A segmentation fault is occuring when I use the "add_node_heap" function in subseq7 at line 465 (during "update_s_point_heaps"). Am I violating the preconditions of this method, or is there a bug inside the heap.c code?
+**** The seed_heap of "curr_sp" seems to have some problems. Eg its "max_size" attribute appears to be 0. Is it being created incorrectly?
+***** create_spoint_row is receiving a heap_size argument of zero.
+** Writing slides. DONE.
+** Testing:
+*** Is substring search performed on each of the widths that it is supposed to be, and on no others?
+*** Are the heap sizes correct?
+*** Are the S_POINTS updated with their final scores, in the required manner?
+*** Multiple nsites, multiple w:
+meme seqs.s -dna -text > & ! tmp.txt
+**** w_dist = 8 -> Heaps are sized correctly.
+**** ERROR: Subsequence search is apparently not happening for the largest width value. Fixed bug. -> correct widths are searched on.
+**** Substrings appear to be derived from the dataset and given valid scores.
+**** The final scores in the spoints seem to be reasonable (the spoints where substring search occurred have a positive score, and the others have a "-inf" score).
+**** Memory is running out when performing computations for final
+
+
+

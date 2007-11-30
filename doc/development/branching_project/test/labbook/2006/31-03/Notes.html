@@ -1,0 +1,73 @@
+<HTML>
+<PRE>
+31-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- SVN add VM scripts.
+- (Plan the required set of experiments for generating plots of global search objective functions for the paper. Start to run them):
+  * Write a prob_vm script.
+- Delete section of labbook which contains results (6th of March??).
+- Fix up figures in overall labbook.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- Revise limits and simple differentiation
+
+--------------------------------------------------------------------------------
+WORKING:
+- Planning set of experiments for studying global search:
+  * We want to look at:
+    + The distribution of MinDe of seeds under each of the global search fns, with branching search to a bf of SIX.
+    + AT THE END: The increase in PC over number of branches, from 0 to 6. <- Do this under both the FM and the VM models.
+    + Behaviour of the four global search functions under both the FM and the VM:
+      - Change in MinDe, PC after global search, and PC and EM, in response to increasing sequence length.
+  * I will need a prob_vm script.
+  * The MinDe, PC after global, and PC after EM will all be printed in any given output file, => Just run 100 replicates for each sequence length from 300 to 2000 (don't have to use so many data points; around 10 sequence lengths will do).
+  * Run the branching factor 0 to 6 experiment (for FM and VM) separately.
+
+- Writing Prob_VM script:
+  * SVN adding the gen_pevznerVM scripts: Done.
+  * DOING THIS SOFTWARE DEVELOPMENT ON CHROMO, FOR TWO REASONS:
+    1. Python2 is not installed on cygwin -> have to install.
+    2. prob_vm will only run under a machine with pbs.
+  * DONE.
+
+- Running experiments:
+  * See "FM_VM_SeqLen_Experiments.txt".
+  * First I need to write the three scripts for running the experiments, and generating the data that comprise the lines in the desired plots.
+
+- Writing first script:
+  * On chromo: "ExpSeqLen".
+  * Written: Will test and debugg before writing the results extraction scripts.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

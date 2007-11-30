@@ -1,0 +1,151 @@
+17-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Debugg the new function:
+  * Try running and see if it "works" in the full program context.
+  * Probably write some simple, artificial tests using a small dataset, and use "branching_search_tests.c" to run the tests.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- Revise limits and simple differentiation
+
+--------------------------------------------------------------------------------
+WORKING:
+- Seeing whether the calculations seem to have been performed correctly:
+  * GGCCGGAACTGGTCT is exactly present in sequence 15 and sequence 2.
+  * As a result the overall score is HUGE, just for these two sequences.
+  * Tim thinks this is because the new objective function was wrong; he's given me a new function to implement.
+
+- Implementing new function.
+  * It seems to have worked (for this particular set of training sequences): The "best" seed is edit distance zero from the signal.
+
+- Seeing why the running time is massive:
+  * Recompiling with the "-pg" option. Apparently, compiling with this option will mean that a file "gmon.out" will be produced whenever I run meme.bin.
+  * No gmon.out file was produced...
+  * Maybe the sources didn't compile with the "-pg" option as requested (because they were too new). Recompiled, and reran the command
+meme seqs.s -dna -mod oops -w 15 -text -branch -pc 21 -print_heaps -eval_best_seed `cat signalA.txt` > tmp_out 2> tmp_err
+  * Yep; that was apparently it. The file gmon.out is there now.
+  * Inspecting the gprof output:
+    +
+"
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 87.73    200.02   200.02    50485     0.00     0.00  avg_pr_xij
+"
+ => Indeed, avg_pr_xij seems to account for the increased time usage.
+    + The question is, which SECTION(s) of avg_pr_xij are taking so much time?
+    + The in-built C functions such as "exp" and "log" don't seem to be analysed by gprof.
+    + HANG ON! I haven't even THOUGHT about how much time the function SHOULD be taking; it probably SHOULD be taking a bloody long time, because scoring now involves iterating over the entire dataset, whereas for the original "meme" objective function it simply involved analysing a set of 20 sequences where each sequence is length 15 (not 600).
+  *
+    + The inner loop of the OTHER inner function (ie which is called for each seed evaluation during branching search, and which iterates over the entire dataset in each case), "next_pY_branching" is as follows:
+"
+    for(j=0; j <= (lseq - w); j++) {
+      if (col_b_idx <= -1) {
+        /* Only one column differs compared to the previous motif for which pY
+         * was evaluated. Evaluate pY (for all i,j in the dataset)
+         * appropriately. It is found by adjusting the previous
+         * pY value by the amount indicated in the difference column for the
+         * letter at that column in the current subsequence...
+         */
+        int diff_letter = (int)(res[j + col_a_idx]);
+        pY[j] = pY[j] + col_a[diff_letter];
+      } else {
+        /* There are two columns differing between this motif and the previous
+         * motif evaluated. Evaluate each pY taking this into consideration.
+         * It is found by adjusting the previous pY value by the amounts
+         * indicated in the TWO difference columns for the letters at those
+         * columns in the current subsequence...
+         */
+        int diff_a = (int)(res[j + col_a_idx]);
+        int diff_b = (int)(res[j + col_b_idx]);
+        pY[j] = pY[j] + col_a[diff_a] + col_b[diff_b];
+      } // examining col_b_idx
+    } // offset j
+"
+    + The inner loop of the new objective function is:
+    for (site_idx = 0; site_idx < (seqlen - w + 1); site_idx++) {
+      // Calculate likelihood ratio under the current site...
+
+      // Retrieve probability of current site given motif model:
+      int intlog_pr_xij_given_m = pY[site_idx];
+
+      /* Convert log prob given model to double (from int encoding) to allow
+         arithmetic with log probs given background: */
+      double log_pr_xij_given_m = ((double)intlog_pr_xij_given_m)/SCALE_LOGS;
+
+      // Calculate prob of current site under background model:
+      double log_pr_xij_given_b = Log_back(lcb, site_idx, w);
+
+      double llr_ij = log_pr_xij_given_m - log_pr_xij_given_b;
+      log_seq_score = (site_idx == 0) ? llr_ij : LOG_SUM(log_seq_score, llr_ij);
+
+      if(TRACE_OBJ_FN) {
+        fprintf(stderr, "\n-----seq %i, site %i:-----\n", seq_idx, site_idx);
+        fprintf(stderr, "log_pr_xij_given_m = %f. ", log_pr_xij_given_m);
+        fprintf(stderr, "log_pr_xij_given_b = %f. ", log_pr_xij_given_b);
+        fprintf(stderr, "llr_ij = %f. ", llr_ij);
+        fprintf(stderr, "log_seq_score = %f\n", log_seq_score);
+        trace("--------------------------\n");
+      }
+    } // site
+"
+  + Thus the inner loop of npyb entails:
+    1 if statement
+    1 addition
+    1 dereference
+    1 assignment
+    1 addition
+    2 dereferences
+    1 assignment
+    => 8 operations (for the case where ndiff cols = 1)
+  + The inner loop of the new objective function entails:
+    1 dereference         pY[site_idx];
+    1 assignment          int intlog_pr_xij_given_m = 
+    1 division            ((double)intlog_pr_xij_given_m)/SCALE_LOGS;
+    1 assignment          double log_pr_xij_given_m = 
+    1 use of macro "Log_back"
+    1 assignment          double log_pr_xij_given_b = Log_back(lcb, site_idx, w);
+    
+    1 execution of macro LOG_SUM =>
+      1 comparison        (logx) > (logy)
+      (2) comparisons     ((logy)<=LOGZERO) || ((logx)-(logy))>BITS)
+      1 use of "exp"      exp((logy) - (logx) ) )
+      1 addition          1 + 
+      1 use of "log"      log( 1 + exp((logy) - (logx) ) ) )
+      1 addition          (logx) +
+    => 8 "regular" machine operations, and 1 division, 1 use of log and 1 use of exp.
+  + I'm pretty sure that the division, log and exp would account for the much greater time usage of avg_pr_xij relative to npyb.
+  + I might be able to use gprof to check that most of the time usage is inside the imported routines "log" and "exp"...
+  + We may have to use "lookup tables" to reduce time usage.
+
+- Tim dropped by and gave me a new task:
+  * Run meme (on the challenge problem) with 100 replicates under the objective functions LLR and POP. Look at the LLR of the final meme solution, and also calculate the LLR of the alignment of the known true sites. Expect to see that LLR of the result from meme is higher than the LLR of the alignment of 20 planted sites, over the 100 replicates; demonstrate this with a scatter-plot. POSSIBLY do something similar with meme under the "DEME" function...
+
+- He also agrees that I should now run 100 replicates with the new objective function (the "deme" one) and check that it is discovering the planted sites more often; do so by checking how many of the 100 replicates discover the planted signal as the "best" seed:
+  * Updating meme-testing so the shortcuts point to the new repository: DONE.
+  * Running 100 replications of meme with seed eval flag, on standard challenge problem, placing results in dir "experiments/17-3/CheckingDEMEfn":
+    + 
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 1 -pgm meme -f -dir `pwd`/experiments/17-3/CheckingDEMEfn/ -F -dna -S -mod oops -F -text -F -branch -S -pc 21
+    + gen_pevzner doesn't work because it doesn't have the "sequence" python module.
+    + Copied the 2 required scripts.
+    + Reran above probfm command.
+    + Running test again; didn't use right command:
+    + Problem: Error file contains the message:
+"
+ =>> PBS: job killed: per node vmem 658100kb exceeded limit 524288kb
+"
+      - I take "vmem" to possibly be virtual memory; ie my job is requiring an enourmous amount of memory (around half a gig). I probably have acquired a memory leak somewhere... I suspect it's the "to_str_seed" call that I introduced temporarily; the fn states that the calling code must do memory management on the resulting string and I think I've neglected to do that...
+      - Now I'm getting a core dump... Not that surprising given that I haven't really done any testing of the modified function.
+      - chromo not working. pub time.
+
+
+

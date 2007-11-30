@@ -1,0 +1,4 @@
+Hi Tim,
+
+...
+- I've introduced our current observations into the "branching_search.tex" document. However, I didn't know what structure you had in mind for this document (which you said is a kind of precursor to the paper). Therefore I've introduced the various points as subsections of "results" and "discussion" as I thought appropriate, without worrying about it too much. Clearly the sections will have to be reorganised.

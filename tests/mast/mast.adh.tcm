@@ -1,3 +1,4 @@
+<<<<<<< .working
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
@@ -839,3 +840,833 @@ CPU: rocks-155.sdsc.edu
 Time 0.019996 secs.
 
 mast meme/meme.adh.tcm
+=======
+********************************************************************************
+MAST - Motif Alignment and Search Tool
+********************************************************************************
+	MAST version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+
+	For further information on how to interpret these results or to get
+	a copy of the MAST software please access http://meme.nbcr.net.
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+	If you use this program in your research, please cite:
+
+	Timothy L. Bailey and Michael Gribskov,
+	"Combining evidence using p-values: application to sequence homology
+	searches", Bioinformatics, 14(48-54), 1998.
+********************************************************************************
+
+
+********************************************************************************
+DATABASE AND MOTIFS
+********************************************************************************
+	DATABASE /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/adh.s (peptide)
+	Last updated on Wed Nov 14 14:46:58 2007
+	Database contains 33 sequences, 9996 residues
+
+	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/meme/meme.adh.tcm (peptide)
+	MOTIF WIDTH BEST POSSIBLE MATCH
+	----- ----- -------------------
+	  1    21   LITGCSSGIGKAIAKHFHKEG
+	  2    22   YCASKFAVRGFTRSMAMEYAPY
+
+	PAIRWISE MOTIF CORRELATIONS:
+	MOTIF     1
+	----- -----
+	   2   0.35
+	No overly similar pairs (correlation > 0.60) found.
+
+	Random model letter frequencies (from non-redundant database):
+	A 0.073 C 0.018 D 0.052 E 0.062 F 0.040 G 0.069 H 0.022 I 0.056 K 0.058 
+	L 0.092 M 0.023 N 0.046 P 0.051 Q 0.041 R 0.052 S 0.074 T 0.059 V 0.064 
+	W 0.013 Y 0.033 
+********************************************************************************
+
+
+********************************************************************************
+SECTION I: HIGH-SCORING SEQUENCES
+********************************************************************************
+	- Each of the following 33 sequences has E-value less than 10.
+	- The E-value of a sequence is the expected number of sequences
+	  in a random database of the same size that would match the motifs as
+	  well as the sequence does and is equal to the combined p-value of the
+	  sequence times the number of sequences in the database.
+	- The combined p-value of a sequence measures the strength of the
+	  match of the sequence to all the motifs and is calculated by
+	    o finding the score of the single best match of each motif
+	      to the sequence (best matches may overlap),
+	    o calculating the sequence p-value of each score,
+	    o forming the product of the p-values,
+	    o taking the p-value of the product.
+	- The sequence p-value of a score is defined as the
+	  probability of a random sequence of the same length containing
+	  some match with as good or better a score.
+	- The score for the match of a position in a sequence to a motif
+	  is computed by by summing the appropriate entry from each column of
+	  the position-dependent scoring matrix that represents the motif.
+	- Sequences shorter than one or more of the motifs are skipped.
+	- The table is sorted by increasing E-value.
+********************************************************************************
+
+SEQUENCE NAME                      DESCRIPTION                   E-VALUE  LENGTH
+-------------                      -----------                   -------- ------
+YRTP_BACSU                         HYPOTHETICAL 25.3 KD PROT...    4.5e-29    238
+BUDC_KLETE                         ACETOIN(DIACETYL) REDUCTA...    2.5e-26    241
+FVT1_HUMAN                         no comment                     7.1e-25    332
+AP27_MOUSE                         ADIPOCYTE P27 PROTEIN (AP...    4.9e-24    244
+YINL_LISMO                         HYPOTHETICAL 26.8 KD PROT...    1.7e-23    248
+DHII_HUMAN                         CORTICOSTEROID 11-BETA-DE...    2.2e-22    292
+NODG_RHIME                         NODULATION PROTEIN G (HOS...    8.2e-22    245
+FIXR_BRAJA                         FIXR PROTEIN                   9.5e-22    278
+HDE_CANTR                          HYDRATASE-DEHYDROGENASE-E...      5e-21    906
+DHES_HUMAN                         ESTRADIOL 17 BETA-DEHYDRO...    1.6e-20    327
+HMTR_LEIMA                         no comment                     1.8e-20    287
+BPHB_PSEPS                         BIPHENYL-CIS-DIOL DEHYDRO...    1.9e-20    275
+DHB3_HUMAN                         no comment                       2e-20    310
+DHB2_HUMAN                         no comment                     2.2e-20    387
+HDHA_ECOLI                         7-ALPHA-HYDROXYSTEROID DE...    2.6e-20    255
+DHMA_FLAS1                         N-ACYLMANNOSAMINE 1-DEHYD...    7.9e-20    270
+BDH_HUMAN                          D-BETA-HYDROXYBUTYRATE DE...    1.5e-19    343
+3BHD_COMTE                         3-BETA-HYDROXYSTEROID DEH...    1.8e-19    253
+RIDH_KLEAE                         RIBITOL 2-DEHYDROGENASE (...    2.7e-19    249
+ENTA_ECOLI                         2,3-DIHYDRO-2,3-DIHYDROXY...    3.3e-19    248
+DHGB_BACME                         GLUCOSE 1-DEHYDROGENASE B...    5.1e-19    262
+BA72_EUBSP                         7-ALPHA-HYDROXYSTEROID DE...    1.7e-18    249
+GUTD_ECOLI                         SORBITOL-6-PHOSPHATE 2-DE...    1.5e-17    259
+2BHD_STREX                         20-BETA-HYDROXYSTEROID DE...      3e-17    255
+LIGD_PSEPA                         C ALPHA-DEHYDROGENASE (EC...    1.3e-15    305
+RFBB_NEIGO                         no comment                       2e-15    346
+DHCA_HUMAN                         no comment                     5.2e-12    276
+PCR_PEA                            no comment                     1.4e-11    399
+MAS1_AGRRA                         no comment                     2.9e-10    476
+YURA_MYXXA                         no comment                     6.8e-10    258
+CSGA_MYXXA                         no comment                     2.3e-08    166
+ADH_DROME                          ALCOHOL DEHYDROGENASE (EC...    2.6e-08    255
+FABI_ECOLI                         no comment                     1.4e-05    262
+
+********************************************************************************
+
+
+
+********************************************************************************
+SECTION II: MOTIF DIAGRAMS
+********************************************************************************
+	- The ordering and spacing of all non-overlapping motif occurrences
+	  are shown for each high-scoring sequence listed in Section I.
+	- A motif occurrence is defined as a position in the sequence whose
+	  match to the motif has POSITION p-value less than 0.0001.
+	- The POSITION p-value of a match is the probability of
+	  a single random subsequence of the length of the motif
+	  scoring at least as well as the observed match.
+	- For each sequence, all motif occurrences are shown unless there
+	  are overlaps.  In that case, a motif occurrence is shown only if its
+	  p-value is less than the product of the p-values of the other
+	  (lower-numbered) motif occurrences that it overlaps.
+	- The table also shows the E-value of each sequence.
+	- Spacers and motif occurences are indicated by
+	   o -d-    `d' residues separate the end of the preceding motif 
+		    occurrence and the start of the following motif occurrence
+	   o [n]  occurrence of motif `n' with p-value less than 0.0001.
+********************************************************************************
+
+SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
+-------------                      --------  -------------
+YRTP_BACSU                          4.5e-29  9_[1]_124_[2]_62
+BUDC_KLETE                          2.5e-26  5_[1]_125_[2]_68
+FVT1_HUMAN                          7.1e-25  35_[1]_129_[2]_125
+AP27_MOUSE                          4.9e-24  10_[1]_117_[2]_74
+YINL_LISMO                          1.7e-23  8_[1]_124_[2]_73
+DHII_HUMAN                          2.2e-22  37_[1]_124_[2]_88
+NODG_RHIME                          8.2e-22  9_[1]_121_[2]_72
+FIXR_BRAJA                          9.5e-22  39_[1]_128_[2]_68
+HDE_CANTR                             5e-21  11_[1]_130_[2]_141_[1]_120_[2]_418
+DHES_HUMAN                          1.6e-20  5_[1]_128_[2]_151
+HMTR_LEIMA                          1.8e-20  9_[1]_162_[2]_73
+BPHB_PSEPS                          1.9e-20  8_[1]_123_[2]_101
+DHB3_HUMAN                            2e-20  51_[1]_125_[2]_91
+DHB2_HUMAN                          2.2e-20  85_[1]_125_[2]_134
+HDHA_ECOLI                          2.6e-20  14_[1]_123_[2]_75
+DHMA_FLAS1                          7.9e-20  17_[1]_126_[2]_84
+BDH_HUMAN                           1.5e-19  58_[1]_128_[2]_114
+3BHD_COMTE                          1.8e-19  9_[1]_120_[2]_81
+RIDH_KLEAE                          2.7e-19  17_[1]_121_[2]_68
+ENTA_ECOLI                          3.3e-19  8_[1]_114_[2]_83
+DHGB_BACME                          5.1e-19  10_[1]_128_[2]_81
+BA72_EUBSP                          1.7e-18  9_[1]_126_[2]_71
+GUTD_ECOLI                          1.5e-17  5_[1]_127_[2]_84
+2BHD_STREX                            3e-17  9_[1]_121_[2]_82
+LIGD_PSEPA                          1.3e-15  9_[1]_126_[2]_127
+RFBB_NEIGO                            2e-15  9_[1]_134_[2]_160
+DHCA_HUMAN                          5.2e-12  7_[1]_164_[2]_62
+PCR_PEA                             1.4e-11  89_[1]_289
+MAS1_AGRRA                          2.9e-10  248_[1]_122_[2]_63
+YURA_MYXXA                          6.8e-10  159_[2]_77
+CSGA_MYXXA                          2.3e-08  87_[2]_57
+ADH_DROME                           2.6e-08  9_[1]_121_[2]_82
+FABI_ECOLI                          1.4e-05  9_[1]_128_[2]_82
+
+********************************************************************************
+
+
+
+********************************************************************************
+SECTION III: ANNOTATED SEQUENCES
+********************************************************************************
+	- The positions and p-values of the non-overlapping motif occurrences
+	  are shown above the actual sequence for each of the high-scoring
+	  sequences from Section I.
+	- A motif occurrence is defined as a position in the sequence whose
+	  match to the motif has POSITION p-value less than 0.0001 as 
+	  defined in Section II.
+	- For each sequence, the first line specifies the name of the sequence.
+	- The second (and possibly more) lines give a description of the 
+	  sequence.
+	- Following the description line(s) is a line giving the length, 
+	  combined p-value, and E-value of the sequence as defined in Section I.
+	- The next line reproduces the motif diagram from Section II.
+	- The entire sequence is printed on the following lines.
+	- Motif occurrences are indicated directly above their positions in the
+	  sequence on lines showing
+	   o the motif number of the occurrence,
+	   o the position p-value of the occurrence,
+	   o the best possible match to the motif, and
+	   o columns whose match to the motif has a positive score (indicated 
+	     by a plus sign).
+********************************************************************************
+
+
+YRTP_BACSU
+  HYPOTHETICAL 25.3 KD PROTEIN IN RTP 5'REGION (ORF238)
+  LENGTH = 238  COMBINED P-VALUE = 1.37e-30  E-VALUE =  4.5e-29
+  DIAGRAM: 9_[1]_124_[2]_62
+
+              [1]
+              6.3e-19
+              LITGCSSGIGKAIAKHFHKEG
+              +++++++++++++++++++++
+1    MQSLQHKTALITGGGRGIGRATALALAKEGVNIGLIGRTSANVEKVAEEVKALGVKAAFAAADVKDADQVNQAVA
+
+         [2]
+         6.2e-19
+         YCASKFAVRGFTRSMAMEYAPY
+         ++++++++ +++++++++++++
+151  VTSAYSASKFAVLGLTESLMQEVRKHNIRVSALTPSTVASDMSIELNLTDGNPEKVMQPEDLAEYMVAQLKLDPR
+
+
+BUDC_KLETE
+  ACETOIN(DIACETYL) REDUCTASE (EC 1.1.1.5) (ACETOIN DEHYDROGENASE)
+  LENGTH = 241  COMBINED P-VALUE = 7.59e-28  E-VALUE =  2.5e-26
+  DIAGRAM: 5_[1]_125_[2]_68
+
+          [1]
+          4.7e-18
+          LITGCSSGIGKAIAKHFHKEG
+          +++++++++++++++++++++
+1    MQKVALVTGAGQGIGKAIALRLVKDGFAVAIADYNDATATAVAAEINQAGGRAVAIKVDVSRRDQVFAAVEQARK
+
+      [2]
+      4.9e-17
+      YCASKFAVRGFTRSMAMEYAPY
+      +++++++++++++++++++++
+151  VYSSSKFAVRGLTQTAARDLAPLGITVNGFCPGIVKTPMWAEIDRQCRKRRANRWATARLNLPNASPLAACRSLK
+
+
+FVT1_HUMAN
+  no comment
+  LENGTH = 332  COMBINED P-VALUE = 2.14e-26  E-VALUE =  7.1e-25
+  DIAGRAM: 35_[1]_129_[2]_125
+
+                                        [1]
+                                        1.9e-16
+                                        LITGCSSGIGKAIAKHFHKEG
+                                        +++++++++++++++++++++
+1    MLLLAAAFLVAFVLLLYMVSPLISPKPLALPGAHVVVTGGSSGIGKCIAIECYKQGAFITLVARNEDKLLQAKKE
+
+                                        [2]
+                                        1.8e-17
+                                        YCASKFAVRGFTRSMAMEYAPY
+                                        +++++++++++ ++++++++++
+151  YPSRAVITTMKERRVGRIVFVSSQAGQLGLFGFTAYSASKFAIRGLAEALQMEVKPYNVYITVAYPPDTDTPGFA
+
+
+AP27_MOUSE
+  ADIPOCYTE P27 PROTEIN (AP27)
+  LENGTH = 244  COMBINED P-VALUE = 1.50e-25  E-VALUE =  4.9e-24
+  DIAGRAM: 10_[1]_117_[2]_74
+
+               [1]
+               4.9e-16
+               LITGCSSGIGKAIAKHFHKEG
+               +++++++++++ +++++++++
+1    MKLNFSGLRALVTGAGKGIGRDTVKALHASGAKVVAVTRTNSDLVSLAKECPGIEPVCVDLGDWDATEKALGGIG
+
+                                                                              [2
+                                                                              9.
+                                                                              YC
+                                                                              ++
+76   PVDLLVNNAALVIMQPFLEVTKEAFDRSFSVNLRSVFQVSQMVARDMINRGVPGSIVNVSSMVAHVTFPNLITYS
+
+     ]
+     7e-17
+     ASKFAVRGFTRSMAMEYAPY
+     ++++++++++++++++++++
+151  STKGAMTMLTKAMAMELGPHKIRVNSVNPTVVLTDMGKKVSADPEFARKLKERHPLRKFAEVEDVVNSILFLLSD
+
+
+YINL_LISMO
+  HYPOTHETICAL 26.8 KD PROTEIN IN INLA 5'REGION (ORFA)
+  LENGTH = 248  COMBINED P-VALUE = 5.02e-25  E-VALUE =  1.7e-23
+  DIAGRAM: 8_[1]_124_[2]_73
+
+             [1]
+             4.0e-18
+             LITGCSSGIGKAIAKHFHKEG
+             +++++++++++++++ +++++
+1    MTIKNKVIIITGASSGIGKATALLLAEKGAKLVLAARRVEKLEKIVQIIKANSGEAIFAKTDVTKREDNKKLVEL
+
+        [2]
+        3.9e-14
+        YCASKFAVRGFTRSMAMEYAPY
+        +++++++++ +++ ++++ +++
+151  GAVYGATKWAVRDLMEVLRMESAQEGTNIRTATIYPAAINTELLETITDKETEQGMTSLYKQYGITPDRIASIVA
+
+
+DHII_HUMAN
+  CORTICOSTEROID 11-BETA-DEHYDROGENASE (EC 1.1.1.146) (11-DH) (11-BETA- 
+  HYDROXYSTEROID DEHYDROGENASE) (11-BETA-HSD)
+  LENGTH = 292  COMBINED P-VALUE = 6.76e-24  E-VALUE =  2.2e-22
+  DIAGRAM: 37_[1]_124_[2]_88
+
+                                          [1]
+                                          2.4e-17
+                                          LITGCSSGIGKAIAKHFHKEG
+                                          +++++++++++++++++++++
+1    MAFMKKYLLPILGLFMAYYYYSANEEFRPEMLQGKKVIVTGASKGIGREMAYHLAKMGAHVVVTARSKETLQKVV
+
+                                     [2]
+                                     6.5e-14
+                                     YCASKFAVRGFTRSMAMEYAPY
+                                     +++++++++++ ++ +++++ +
+151  TVAALPMLKQSNGSIVVVSSLAGKVAYPMVAAYSASKFALDGFFSSIRKEYSVSRVNVSITLCVLGLIDTETAMK
+
+
+NODG_RHIME
+  NODULATION PROTEIN G (HOST-SPECIFICITY OF NODULATION PROTEIN C)
+  LENGTH = 245  COMBINED P-VALUE = 2.49e-23  E-VALUE =  8.2e-22
+  DIAGRAM: 9_[1]_121_[2]_72
+
+              [1]
+              2.4e-14
+              LITGCSSGIGKAIAKHFHKEG
+              +++++++ ++ ++++ +++++
+1    MFELTGRKALVTGASGAIGGAIARVLHAQGAIVGLHGTQIEKLETLATELGDRVKLFPANLANRDEVKALGQRAE
+
+      [2]
+      3.6e-16
+      YCASKFAVRGFTRSMAMEYAPY
+      +++++++++++++++++++++
+151  NYCASKAGMIGFSKSLAQEIATRNITVNCVAPGFIESAMTDKLNHKQKEKIMVAIPIHRMGTGTEVASAVAYLAS
+
+
+FIXR_BRAJA
+  FIXR PROTEIN
+  LENGTH = 278  COMBINED P-VALUE = 2.87e-23  E-VALUE =  9.5e-22
+  DIAGRAM: 39_[1]_128_[2]_68
+
+                                            [1]
+                                            1.3e-15
+                                            LITGCSSGIGKAIAKHFHKEG
+                                            + +++++++++++++ + +++
+1    MGLDLPNDNLIRGPLPEAHLDRLVDAVNARVDRGEPKVMLLTGASRGIGHATAKLFSEAGWRIISCARQPFDGER
+
+                                           [2]
+                                           5.7e-15
+                                           YCASKFAVRGFTRSMAMEYAPY
+                                           ++ +++++ +++++++++++++
+151  APILLAQGLFDELRAASGSIVNVTSIAGSRVHPFAGSAYATSKAALASLTRELAHDYAPHGIRVNAIAPGEIRTD
+
+
+HDE_CANTR
+  HYDRATASE-DEHYDROGENASE-EPIMERASE (HDE)
+  LENGTH = 906  COMBINED P-VALUE = 1.51e-22  E-VALUE =    5e-21
+  DIAGRAM: 11_[1]_130_[2]_141_[1]_120_[2]_418
+
+                [1]
+                1.8e-14
+                LITGCSSGIGKAIAKHFHKEG
+                +++++++++++ +++++++ +
+1    MSPVDFKDKVVIITGAGGGLGKYYSLEFAKLGAKVVVNDLGGALNGQGGNSKAADVVVDEIVKNGGVAVADYNNV
+
+                 [2]
+                 4.5e-13
+                 YCASKFAVRGFTRSMAMEYAPY
+                 +++++ ++ ++ ++++++ +++
+151  PAGLYGNFGQANYASAKSALLGFAETLAKEGAKYNIKANAIAPLARSRMTESILPPPMLEKLGPEKVAPLVLYLS
+
+                              [1]
+                              8.0e-17
+                              LITGCSSGIGKAIAKHFHKEG
+                              ++++++ ++++++++++++++
+301  TNEARKLPANDASGAPTVSLKDKVVLITGAGAGLGKEYAKWFAKYGAKVVVNDFKDATKTVDEIKAAGGEAWPDQ
+
+                     [2]
+                     4.3e-14
+                     YCASKFAVRGFTRSMAMEYAPY
+                     ++++++++ +++++++ + ++
+451  NITSTSGIYGNFGQANYSSSKAGILGLSKTMAIEGAKNNIKVNIVAPHAETAMTLTIFREQDKNLYHADQVAPLL
+
+
+DHES_HUMAN
+  ESTRADIOL 17 BETA-DEHYDROGENASE (EC 1.1.1.62) (20 ALPHA-HYDROXYSTEROID 
+  DEHYDROGENASE) (E2DH) (17-BETA-HSD) (PLACENTAL 17-BETA-HYDROXYSTEROID 
+  DEHYDROGENASE)
+  LENGTH = 327  COMBINED P-VALUE = 4.94e-22  E-VALUE =  1.6e-20
+  DIAGRAM: 5_[1]_128_[2]_151
+
+          [1]
+          9.9e-14
+          LITGCSSGIGKAIAKHFHKEG
+          ++++++++++++++ +++++
+1    ARTVVLITGCSSGIGLHLAVRLASDPSQSFKVYATLRDLKTQGRLWEAARALACPPGSLETLQLDVRDSKSVAAA
+
+         [2]
+         9.8e-16
+         YCASKFAVRGFTRSMAMEYAPY
+         +++++++++++++++++ + +
+151  FNDVYCASKFALEGLCESLAVLLLPFGVHLSLIECGPVHTAFMEKVLGSPEEVLDRTDIHTFHRFYQYLAHSKQV
+
+
+HMTR_LEIMA
+  no comment
+  LENGTH = 287  COMBINED P-VALUE = 5.38e-22  E-VALUE =  1.8e-20
+  DIAGRAM: 9_[1]_162_[2]_73
+
+              [1]
+              2.0e-14
+              LITGCSSGIGKAIAKHFHKEG
+              +++++++ +++++++ +++++
+1    MTAPTVPVALVTGAAKRLGRSIAEGLHAEGYAVCLHYHRSAAEANALSATLNARRPNSAITVQADLSNVATAPVS
+
+                                               [2]
+                                               7.1e-15
+                                               YCASKFAVRGFTRSMAMEYAPY
+                                               +++++++++++++++++++++
+151  PYFLIKAFAHRSRHPSQASRTNYSIINMVDAMTNQPLLGYTIYTMAKGALEGLTRSAALELAPLQIRVNGVGPGL
+
+
+BPHB_PSEPS
+  BIPHENYL-CIS-DIOL DEHYDROGENASE (EC 1.3.1.-)
+  LENGTH = 275  COMBINED P-VALUE = 5.68e-22  E-VALUE =  1.9e-20
+  DIAGRAM: 8_[1]_123_[2]_101
+
+             [1]
+             9.1e-14
+             LITGCSSGIGKAIAKHFHKEG
+             ++++++++++++++ +++++
+1    MKLKGEAVLITGGASGLGRALVDRFVAEAKVAVLDKSAERLAELETDLGDNVLGIVGDVRSLEDQKQAASRCVAR
+
+       [2]
+       1.8e-15
+       YCASKFAVRGFTRSMAMEYAPY
+       ++++++++++++++++++++++
+151  PLYTAAKQAIVGLVRELAFELAPYVRVNGVGPGGMNSDMRGPSSLGMGSKAISTVPLADMLKSVLPIGRMPEVEE
+
+
+DHB3_HUMAN
+  no comment
+  LENGTH = 310  COMBINED P-VALUE = 6.02e-22  E-VALUE =    2e-20
+  DIAGRAM: 51_[1]_125_[2]_91
+
+                                                        [1]
+                                                        5.2e-15
+                                                        LITGCSSGIGKAIAKHFHKEG
+                                                        ++++++ +++++++ ++++ +
+1    MGDVLEQFFILTGLLVCLACLAKCVRFSRCVLLNYYKVLPKSFLRSMGQWAVITGAGDGIGKAYSFELAKRGLNV
+
+                                                    [2]
+                                                    2.6e-14
+                                                    YCASKFAVRGFTRSMAMEYAPY
+                                                    ++++++++++++++++ +++ +
+151  QSLIHCNITSVVKMTQLILKHMESRQKGLILNISSGIALFPWPLYSMYSASKAFVCAFSKALQEEYKAKEVIIQV
+
+
+DHB2_HUMAN
+  no comment
+  LENGTH = 387  COMBINED P-VALUE = 6.53e-22  E-VALUE =  2.2e-20
+  DIAGRAM: 85_[1]_125_[2]_134
+
+
+               [1]
+               1.0e-14
+               LITGCSSGIGKAIAKHFHKEG
+               +++++++++++++++++ + +
+76   ELLPVDQKAVLVTGGDCGLGHALCKYLDELGFTVFAGVLNENGPGAEELRRTCSPRLSVLQMDITKPVQIKDAYS
+
+           [2]
+           8.8e-15
+           YCASKFAVRGFTRSMAMEYAPY
+           +++++++++++++ ++++++++
+226  MERLASYGSSKAAVTMFSSVMRLELSKWGIKVASIQPGGFLTNIAGTSDKWEKLEKDILDHLPAEVQEDYGQDYI
+
+
+HDHA_ECOLI
+  7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (HSDH)
+  LENGTH = 255  COMBINED P-VALUE = 7.99e-22  E-VALUE =  2.6e-20
+  DIAGRAM: 14_[1]_123_[2]_75
+
+                   [1]
+                   9.7e-16
+                   LITGCSSGIGKAIAKHFHKEG
+                   ++++++ ++++++++++++++
+1    MFNSDNLRLDGKCAIITGAGAGIGKEIAITFATAGASVVVSDINADAANHVVDEIQQLGGQAFACRCDITSEQEL
+
+             [2]
+             2.8e-13
+             YCASKFAVRGFTRSMAMEYAPY
+             +++++++ +++++ ++++++++
+151  NKNINMTSYASSKAAASHLVRNMAFDLGEKNIRVNGIAPGAILTDALKSVITPEIEQKMLQHTPIRRLGQPQDIA
+
+
+DHMA_FLAS1
+  N-ACYLMANNOSAMINE 1-DEHYDROGENASE (EC 1.1.1.233) (NAM-DH) 
+  LENGTH = 270  COMBINED P-VALUE = 2.38e-21  E-VALUE =  7.9e-20
+  DIAGRAM: 17_[1]_126_[2]_84
+
+                      [1]
+                      1.2e-14
+                      LITGCSSGIGKAIAKHFHKEG
+                      +++++++++++++++++++++
+1    TTAGVSRRPGRLAGKAAIVTGAAGGIGRATVEAYLREGASVVAMDLAPRLAATRYEEPGAIPIACDLADRAAIDA
+
+                   [2]
+                   5.9e-14
+                   YCASKFAVRGFTRSMAMEYAPY
+                   + ++++++ +++++++++++++
+151  GSVNSFMAEPEAAAYVAAKGGVAMLTRAMAVDLARHGILVNMIAPGPVDVTGNNTGYSEPRLAEQVLDEVALGRP
+
+
+BDH_HUMAN
+  D-BETA-HYDROXYBUTYRATE DEHYDROGENASE PRECURSOR (EC 1.1.1.30) (BDH) 
+  (3-HYDROXYBUTYRATE DEHYDROGENASE) (FRAGMENT)
+  LENGTH = 343  COMBINED P-VALUE = 4.57e-21  E-VALUE =  1.5e-19
+  DIAGRAM: 58_[1]_128_[2]_114
+
+                                                               [1]
+                                                               1.2e-15
+                                                               LITGCSSGIGKAIAKHF
+                                                               ++++++++ ++++++++
+1    GLRPPPPGRFSRLPGKTLSACDRENGARRPLLLGSTSFIPIGRRTYASAAEPVGSKAVLVTGCDSGFGFSLAKHL
+
+     
+     
+     HKEG
+     ++++
+76   HSKGFLVFAGCLMKDKGHDGVKELDSLNSDRLRTVQLNVFRSEEVEKVVGDCPFEPEGPEKGMWGLVNNAGISTF
+
+                                                              [2]
+                                                              7.0e-13
+                                                              YCASKFAVRGFTRSMAME
+                                                              ++ +++++++++ +++++
+151  GEVEFTSLETYKQVAEVNLWGTVRMTKSFLPLIRRAKGRVVNISSMLGRMANPARSPYCITKFGVEAFSDCLRYE
+
+     
+     
+     YAPY
+     +++
+226  MYPLGVKVSVVEPGNFIAATSLYNPESIQAIAKKMWEELPEVVRKDYGKKYFDEKIAKMETYCSSGSTDTSPVID
+
+
+3BHD_COMTE
+  3-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.51)
+  LENGTH = 253  COMBINED P-VALUE = 5.51e-21  E-VALUE =  1.8e-19
+  DIAGRAM: 9_[1]_120_[2]_81
+
+              [1]
+              1.8e-13
+              LITGCSSGIGKAIAKHFHKEG
+              ++++++++++++ ++ ++ ++
+1    TNRLQGKVALVTGGASGVGLEVVKLLLGEGAKVAFSDINEAAGQQLAAELGERSMFVRHDVSSEADWTLVMAAVQ
+
+     [2]
+     1.1e-14
+     YCASKFAVRGFTRSMAMEYAPY
+     +++++++++++++++++ ++++
+151  YSASKAAVSALTRAAALSCRKQGYAIRVNSIHPDGIYTPMMQASLPKGVSKEMVLHDPKLNRAGRAYMPERIAQL
+
+
+RIDH_KLEAE
+  RIBITOL 2-DEHYDROGENASE (EC 1.1.1.56) (RDH)
+  LENGTH = 249  COMBINED P-VALUE = 8.13e-21  E-VALUE =  2.7e-19
+  DIAGRAM: 17_[1]_121_[2]_68
+
+                      [1]
+                      7.0e-14
+                      LITGCSSGIGKAIAKHFHKEG
+                       +++++++++++++++++ ++
+1    MKHSVSSMNTSLSGKVAAITGAASGIGLECARTLLGAGAKVVLIDREGEKLNKLVAELGENAFALQVDLMQADQV
+
+              [2]
+              4.3e-14
+              YCASKFAVRGFTRSMAMEYAPY
+              ++++++++++++++ +++++++
+151  VVPVIWEPVYTASKFAVQAFVHTTRRQVAQYGVRVGAVLPGPVVTALLDDWPKAKMDEALANGSLMQPIEVAESV
+
+
+ENTA_ECOLI
+  2,3-DIHYDRO-2,3-DIHYDROXYBENZOATE DEHYDROGENASE (EC 1.3.1.28)
+  LENGTH = 248  COMBINED P-VALUE = 9.89e-21  E-VALUE =  3.3e-19
+  DIAGRAM: 8_[1]_114_[2]_83
+
+             [1]
+             3.5e-16
+             LITGCSSGIGKAIAKHFHKEG
+             +++++++++++++++++++++
+1    MDFSGKNVWVTGAGKGIGYATALAFVEAGAKVTGFDQAFTQEQYPFATEVMDVADAAQVAQVCQRLLAETERLDA
+
+                                                                         [2]
+                                                                         1.1e-11
+                                                                         YCASKFA
+                                                                         +++++++
+76   LVNAAGILRMGATDQLSKEDWQQTFAVNVGGAFNLFQQTMNQFRRQRGGAIVTVASDAAHTPRIGMSAYGASKAA
+
+     
+     
+     VRGFTRSMAMEYAPY
+     ++++  +  ++++ +
+151  LKSLALSVGLELAGSGVRCNVVSPGSTDTDMQRTLWVSDDAEEQRIRGFGEQFKLGIPLGKIARPQEIANTILFL
+
+
+DHGB_BACME
+  GLUCOSE 1-DEHYDROGENASE B (EC 1.1.1.47)
+  LENGTH = 262  COMBINED P-VALUE = 1.56e-20  E-VALUE =  5.1e-19
+  DIAGRAM: 10_[1]_128_[2]_81
+
+               [1]
+               4.8e-13
+               LITGCSSGIGKAIAKHFHKEG
+               ++++++ +++++++++++++
+1    MYKDLEGKVVVITGSSTGLGKSMAIRFATEKAKVVVNYRSKEDEANSVLEEEIKKVGGEAIAVKGDVTVESDVIN
+
+              [2]
+              1.1e-14
+              YCASKFAVRGFTRSMAMEYAPY
+              +++++++++ ++++++++++++
+151  KIPWPLFVHYAASKGGMKLMTETLALEYAPKGIRVNNIGPGAINTPINAEKFADPEQRADVESMIPMGYIGEPEE
+
+
+BA72_EUBSP
+  7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (BILE ACID 
+  7-DEHYDROXYLASE) (BILE ACID-INDUCIBLE PROTEIN)
+  LENGTH = 249  COMBINED P-VALUE = 5.10e-20  E-VALUE =  1.7e-18
+  DIAGRAM: 9_[1]_126_[2]_71
+
+              [1]
+              1.6e-14
+              LITGCSSGIGKAIAKHFHKEG
+              +++++ ++++++ ++ ++ ++
+1    MNLVQDKVTIITGGTRGIGFAAAKIFIDNGAKVSIFGETQEEVDTALAQLKELYPEEEVLGFAPDLTSRDAVMAA
+
+           [2]
+           1.2e-12
+           YCASKFAVRGFTRSMAMEYAPY
+           + +++++++++++ + +++ ++
+151  SLSGVGYPASKASVIGLTHGLGREIIRKNIRVVGVAPGVVNTDMTNGNPPEIMEGYLKALPMKRMLEPEEIANVY
+
+
+GUTD_ECOLI
+  SORBITOL-6-PHOSPHATE 2-DEHYDROGENASE (EC 1.1.1.140) (GLUCITOL-6- PHOSPHATE 
+  DEHYDROGENASE) (KETOSEPHOSPHATE REDUCTASE)
+  LENGTH = 259  COMBINED P-VALUE = 4.60e-19  E-VALUE =  1.5e-17
+  DIAGRAM: 5_[1]_127_[2]_84
+
+          [1]
+          9.6e-11
+          LITGCSSGIGKAIAKHFHKEG
+          ++ ++++ ++  +++ +++++
+1    MNQVAVVIGGGQTLGAFLCHGLAAEGYRVAVVDIQSDKAANVAQEINAEYGESMAYGFGADATSEQSCLALSRGV
+
+        [2]
+        1.8e-15
+        YCASKFAVRGFTRSMAMEYAPY
+        +++++++ ++++++++++++++
+151  NSGYSAAKFGGVGLTQSLALDLAEYGITVHSLMLGNLLKSPMFQSLLPQYATKLGIKPDQVEQYYIDKVPLKRGC
+
+
+2BHD_STREX
+  20-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.53)
+  LENGTH = 255  COMBINED P-VALUE = 9.00e-19  E-VALUE =    3e-17
+  DIAGRAM: 9_[1]_121_[2]_82
+
+              [1]
+              1.7e-12
+              LITGCSSGIGKAIAKHFHKEG
+              ++++++++++ + +++ ++++
+1    MNDLSGKTVIITGGARGLGAEAARQAVAAGARVVLADVLDEEGAATARELGDAARYQHLDVTIEEDWQRVVAYAR
+
+      [2]
+      2.1e-13
+      YCASKFAVRGFTRSMAMEYAPY
+      +++++++++++++ +++++++
+151  SYGASKWGVRGLSKLAAVELGTDRIRVNSVHPGMTYTPMTAETGIRQGEGNYPNTPMGRVGNEPGEIAGAVVKLL
+
+
+LIGD_PSEPA
+  C ALPHA-DEHYDROGENASE (EC -.-.-.-)
+  LENGTH = 305  COMBINED P-VALUE = 4.06e-17  E-VALUE =  1.3e-15
+  DIAGRAM: 9_[1]_126_[2]_127
+
+              [1]
+              6.3e-12
+              LITGCSSGIGKAIAKHFHKEG
+               +++++++ ++ +++ + +++
+1    MKDFQDQVAFITGGASGAGFGQAKVFGQAGAKIVVADVRAEAVEKAVAELEGLGITAHGIVLDIMDREAYARAAD
+
+           [2]
+           1.9e-12
+           YCASKFAVRGFTRSMAMEYAPY
+           +++++++ +++++ +++ + ++
+151  SALAGPYSAAKAASINLMEGYRQGLEKYGIGVSVCTPANIKSNIAEASRLRPAKYGTSGYVENEESIASLHSIHQ
+
+
+RFBB_NEIGO
+  no comment
+  LENGTH = 346  COMBINED P-VALUE = 6.11e-17  E-VALUE =    2e-15
+  DIAGRAM: 9_[1]_134_[2]_160
+
+              [1]
+              1.9e-11
+              LITGCSSGIGKAIAKHFHKEG
+              +++++++ ++ + +++ +++
+1    MQTEGKKNILVTGGAGFIGSAVVRHIIQNTRDSVVNLDKLTYAGNLESLTDIADNPRYAFEQVDICDRAELDRVF
+
+                   [2]
+                   7.0e-13
+                   YCASKFAVRGFTRSMAMEYAPY
+                   +++++++ +++++++++ ++
+151  DLFTETTPYAPSSPYSASKAAADHLVRAWQRTYRLPSIVSNCSNNYGPRQFPEKLIPLMILNALSGKPLPVYGDG
+
+
+DHCA_HUMAN
+  no comment
+  LENGTH = 276  COMBINED P-VALUE = 1.58e-13  E-VALUE =  5.2e-12
+  DIAGRAM: 7_[1]_164_[2]_62
+
+            [1]
+            5.9e-14
+            LITGCSSGIGKAIAKHFHKEG
+            +++++++++++++++++++
+1    SSGIHVALVTGGNKGIGLAIVRDLCRLFSGDVVLTARDVTRGQAAVQQLQAEGLSPRFHQLDIDDLQSIRALRDF
+
+                                               [2]
+                                               1.2e-06
+                                               YCASKFAVRGFTRSMAMEYAPY
+                                               ++ ++ +++ +++  ++ ++++
+151  PELQQKFRSETITEEELVGLMNKFVEDTKKGVHQKEGWPSSAYGVTKIGVTVLSRIHARKLSEQRKGDKILLNAC
+
+
+PCR_PEA
+  no comment
+  LENGTH = 399  COMBINED P-VALUE = 4.32e-13  E-VALUE =  1.4e-11
+  DIAGRAM: 89_[1]_289
+
+
+                   [1]
+                   1.2e-16
+                   LITGCSSGIGKAIAKHFHKEG
+                   +++++++++++++++++++++
+76   SSSEGKKTLRKGNVVITGASSGLGLATAKALAESGKWHVIMACRDYLKAARAAKSAGLAKENYTIMHLDLASLDS
+
+
+MAS1_AGRRA
+  no comment
+  LENGTH = 476  COMBINED P-VALUE = 8.78e-12  E-VALUE =  2.9e-10
+  DIAGRAM: 248_[1]_122_[2]_63
+
+
+                            [1]
+                            1.5e-13
+                            LITGCSSGIGKAIAKHFHKEG
+                            ++ ++++++++++++++++++
+226  GRVLHFRRGFSHWTVEIHQSPVILVSGSNRGVGKAIAEDLIAHGYRLSLGARKVKDLEVAFGPQDEWLHYARFDA
+
+                     [2]
+                     9.4e-06
+                     YCASKFAVRGFTRSMAMEYAPY
+                     + +++ ++ +++++ ++
+376  NINSMSGQRVLNPLVGYNMTKHALGGLTKTTQHVGWDRRCAAIDICLGFVATDMSAWTDLIASKDMIQPEDIAKL
+
+
+YURA_MYXXA
+  no comment
+  LENGTH = 258  COMBINED P-VALUE = 2.06e-11  E-VALUE =  6.8e-10
+  DIAGRAM: 159_[2]_77
+
+
+              [2]
+              1.4e-14
+              YCASKFAVRGFTRSMAMEYAPY
+              +++++++++ ++++++++++ +
+151  GFRGLPATRYSASKAFLSTFMESLRVDLRGTGVRVTCIYPGFVKSELTATNNFPMPFLMETHDAVELMGKGIVRG
+
+
+CSGA_MYXXA
+  no comment
+  LENGTH = 166  COMBINED P-VALUE = 6.85e-10  E-VALUE =  2.3e-08
+  DIAGRAM: 87_[2]_57
+
+
+                 [2]
+                 2.0e-12
+                 YCASKFAVRGFTRSMAMEYAPY
+                 + ++++++ + ++++  +++++
+76   SLAANTDGGAYAYRMSKAALNMAVRSMSTDLRPEGFVTVLLHPGWVQTDMGGPDATLPAPDSVRGMLRVIDGLNP
+
+
+ADH_DROME
+  ALCOHOL DEHYDROGENASE (EC 1.1.1.1)
+  LENGTH = 255  COMBINED P-VALUE = 7.89e-10  E-VALUE =  2.6e-08
+  DIAGRAM: 9_[1]_121_[2]_82
+
+              [1]
+              9.0e-06
+              LITGCSSGIGKAIAKHFHKEG
+              +   + +++++ +++++++
+1    SFTLTNKNVIFVAGLGGIGLDTSKELLKRDLKNLVILDRIENPAAIAELKAINPKVTVTFYPYDVTVPIAETTKL
+
+      [2]
+      6.3e-11
+      YCASKFAVRGFTRSMAMEYAPY
+      ++ ++++++++++++++    +
+151  VYSGTKAAVVNFTSSLAKLAPITGVTAYTVNPGITRTTLVHKFNSWLDVEPQVAEKLLAHPTQPSLACAENFVKA
+
+
+FABI_ECOLI
+  no comment
+  LENGTH = 262  COMBINED P-VALUE = 4.13e-07  E-VALUE =  1.4e-05
+  DIAGRAM: 9_[1]_128_[2]_82
+
+              [1]
+              6.3e-05
+              LITGCSSGIGKAIAKHFHKEG
+              ++++ ++ +  ++ ++ + +
+1    MGFLSGKRILVTGVASKLSIAYGIAQAMHREGAELAFTYQNDKLKGRVEEFAAQLGSDIVLQCDVAEDASIDTMF
+
+             [2]
+             6.1e-09
+             YCASKFAVRGFTRSMAMEYAPY
+             ++ +++++++ +++++  ++++
+151  RAIPNYNVMGLAKASLEANVRYMANAMGPEGVRVNAISAGPIRTLAASGIKDFRKMLAHCEAVTPIRRTVTIEDV
+
+********************************************************************************
+
+
+CPU: tryptophan.gs.washington.edu
+Time 0.020000 secs.
+
+mast meme/meme.adh.tcm
+>>>>>>> .merge-right.r2213

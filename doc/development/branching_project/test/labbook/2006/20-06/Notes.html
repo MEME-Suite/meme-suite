@@ -1,0 +1,111 @@
+<HTML>
+<PRE>
+20-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Debugg updated PC calculation. DONE.
+
+- Modify job submission script so it only submitts 30 jobs at a time. DONE.
+
+- Re-run seedX search. STARTED.
+
+- Update labbook: recent plots.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Debugging PC calculation: It gives a PC of 1 for "XXXXXXXXXX".
+  * 
+break explore_seeds.c:299
+run seqs_JASP.s -dna -text -explore_seeds 10 -w 10
+  * I think the problem might be in the sequence input file generation rather than in the MEME code: site locations not written in the correct format.
+  * Trying again:
+meme seqs_JASP.s -dna -text -explore_seeds 10 -w 10 -mod oops
+meme temp_JASP1.s -dna -text -explore_seeds 10 -w 10 -mod oops
+    + PCs are much lower for the second dataset (with randomly placed motifs). -> Suggests that I've fixed the problem.
+
+- Running seedX experiment again but with "ES_SEED_LEN - 5" as the minimum number of Xs:
+  *
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir results2 -S -pc 21 -F -branch -S -branching_factor 6
+    + IC_true calculation is no longer correct, as sites are no longer planted at position 21. Need to get the correct set of sites, rather than the sites at position 21.
+    + => Modifying gawk command:
+gawk '/>/ {print $2}' challenge_reps_jaspar_enum.5724.i.1.p.tmp
+
+- Changed challrepsjasparenum to only submit jobs if I have <= 40 running already:
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -dir results3 -S -pc 21 -F -branch -S -branching_factor 6
+  * Each batch will take about 1 hour, and there are 4 batches => Finished at about 5pm. HOWEVER, check output of first batch at 2pm to ensure it's correct.
+
+- Considering changing that same script to use gawk (O(n) instead of O(log(n)) for sort) to find the seeds with optimal IC and PC:
+  * Not worth it; sort only takes about a minute on 3 million.
+
+- Checking the "*_2" files of first batch to ensure that changes have worked:
+  * PC values of HIGHEST PC seed are much much lower.
+  * I have checked PC calculation and it appears correct for examples I looked at.
+  * IC_true looks about right.
+  * After collecting these results, re-run experiment with no Xs as well.
+
+- Ater peeking at results, it looks like the previous study was completely misleading. Using the "X" character will not help us much, if at all!
+
+- Can't proceed until seedX search has been completed again. => Work on labbook.
+
+- Need to edit MEME in order to re-run seed search (without the "X" character): Currently the "X" character is assumed to be the final character in the alphabet...
+  * MEME should take an additional parameter when doing "explore_seeds": The minimum number of Xs to be considered in a given seed. Should range between 0 and <seed_len> in order to do seedX search, but when no "X" character is to be considered, it is set to "-1".
+
+- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

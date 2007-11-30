@@ -1,0 +1,287 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/03/01 09:51:11"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Working on the SVN merge.<br/>
+</li>
+<li>Emaial Andrew/Michael and Bernie.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Introduce a copy of Makefile.am, with history, into the working copy on tlb-ohayo, once the command-line svn client has been updated.<br/>
+</li>
+<li>I'm not very happy with "utility.c" -&gt; Perhaps I should modify it berfore merging to the trunk?<br/>
+</li>
+<li>Info needed from Tim:<br/>
+<ul>
+<li>He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??<br/>
+</li>
+<li>How should we resolve the branch and trunk conflicts in "usage-reports"?<br/>
+</li>
+</ul></li>
+<li>Need to test implementation of e_cons (as done on 20-2-07).<br/>
+</li>
+<li>Fix parallel MEME before completing merge into trunk.<br/>
+</li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Resolving conflict in src/Makefile.am:<br/>
+<ul>
+<li>In our branch, we:<br/>
+<ul>
+<li>Introduced some CVS log entries.<br/>
+</li>
+<li>Introduced some AM_CFLAGS options.<br/>
+</li>
+<li>Changed "bin_PROGRAMS"<br/>
+</li>
+<li>Introduced a section for "meme_bin_SOURCES" dependencies, and a bunch of other dependencies, which have all been commented out.<br/>
+</li>
+</ul></li>
+<li>In the trunk, they:<br/>
+<ul>
+<li>Got rid of the CVS log comments.<br/>
+</li>
+<li>Introduced a comment regarding compiler options.<br/>
+</li>
+<li>Introduced lines for "METAMEME_LIB" and "METAMEME_PROGS".<br/>
+</li>
+<li>MODIFIED THE SECTION FOR meme_bin_SOURCES DEPENDENCIES (I think this is where the conflict arises).<br/>
+</li>
+<li>Introduced a whole bunch more program dependencies and flags etc..<br/>
+</li>
+<li>Modified "EXTRA_DIST", and got rid of the "INCLUDES" line. -&gt; Strange; the "INCLUDES" line only seems to have been deleted in the trunk, and yet, in the merge to our branch, the INCLUDES line is gone, despite the fact that it WASN'T removed in our branch (up to the present revision). SO, *WHY* did svn merge decide to delete the line in the working copy, and yet not make various other changes (that I don't think incurred a conflict) in Makefile.am?<br/>
+</li>
+</ul></li>
+<li>I need to:<br/>
+<ul>
+<li>Clean up the changes I have made to Makefile.am in my branch.<br/>
+</li>
+<li>Include their comment.<br/>
+</li>
+<li>Include the "METAMEME*" lines.<br/>
+</li>
+<li>Decide what the meme_bin_SOURCES dependencies should be, by keeping all the filenames I have added, and adjusting according to their suggested changes to dependencies.<br/>
+</li>
+<li>Include all (?) of the program dependencies etc. that they introduced.<br/>
+</li>
+<li>-&gt; Actually, I'll keep all THEIR modifications, and just introduce my changes to meme_bin_SOURCES. Decide about other "bin_PROGRAMS" after I have decided whether or not to include them.<br/>
+<ul>
+<li>They got rid of "MOTIF" and "SEQ", and introduced another variable called libcommon_a_SOURCES, which the various programs all seem to link using "LDADD".<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Creating the final file, by editing the "merge-right" file:<br/>
+<ul>
+<li>Adding file names to "meme_bin_SOURCES": DONE.<br/>
+</li>
+<li>Omitting all the "tests" files.<br/>
+</li>
+<li>Originally we intended to include "calc_site_id_err" as a program that we would distribute. However, we are probably not publishing a paper involving it, so I won't include it for now (=&gt; I will remove it and associated files from the repository). We can resurrect it (if necessary) from the "branching_search" branch at a later date.<br/>
+</li>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>"Resolving" (using svn resolved via Eclipse interface) and committing:<br/>
+<ul>
+<li>It seems to have marked it as deleted! This is wierd. When I did the commit, it has now been removed from the repository. I should recover this file so that the history of Makefile.am remains in tact (rather than just svn adding it again).<br/>
+<ul>
+<li>The svnbook indicates that I could use "svn copy", which will add the item "with history", to my working copy. -&gt; Using svn copy at command line:<br/>
+svn copy -r 1598 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search/src/Makefile.am Makefile.am
+<ul>
+<li>Error message:<br/>
+svn: This client is too old to work with working copy '.'; please get a newer Subversion client
+</li>
+<li>Trying again:<br/>
+svn copy -r 1598 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search/src/Makefile.am /home/t.whitington/workspace/branching_search_MERGING/src/Makefile.am
+<ul>
+<li>Didn't work.<br/>
+</li>
+<li>One website forum suggests that the WORKING COPY may have been created using a more recent version of svn (compared against the client that I am using on the command line):<br/>
+"You will get this error message once you have used a Subversion client linked with Subversion 1.4 or higher, and then try to execute a command with a Subversion client linked with an older version."
+<ul>
+<li>This sounds right. What version of svn is subeclipse using? WHERE is the program (ie back-end) located?<br/>
+<ul>
+<li>I can only fine one version of svn, at "/usr/bin/svn"<br/>
+</li>
+<li>Perhaps subclipse is just access libraries, rather than doing everything via a command-line svn client??<br/>
+</li>
+<li>Mistake: I was using the unix "locate" command to find items including the word "svn" -&gt; This will not end up searching my directory!<br/>
+</li>
+<li>Eclipse uses javaSVN, which I think is another name for "SVNKit". -&gt; BUT the preferences window gives the user an option to use "JavaHL" or "SVNKit".<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Probably can't fully use command-line svn on workspaces that are edited by eclipse (at least not without updating the command line tool), because the svn used by eclipse doesn't seem to be accessable via the command-line.<br/>
+</li>
+<li>Trying to do the copy via the GUI: I can't find an obvious way to do this. I will do it by performing a copy by right-clicking on a working copy of Makefile.am.<br/>
+<ul>
+<li>It didn't work very well; The resulting copy has not been scheduled for addition! The command seems to have mapped to an "export" command, according to the subeclipse "console":<br/>
+export /home/t.whitington/workspace/branching_search/src/Makefile.am /home/t.whitington/workspace/branching_search_MERGING/src/Makefile.am
+Export complete.
+<ul>
+<li>INSTEAD, I wanted it to do an "svn copy". I'm not the only one with this problem, as indicated on the log, "<a href="http://svn.haxx.se/subusers/archive-2006-03/0010.shtml".">http://svn.haxx.se/subusers/archive-2006-03/0010.shtml".</a><br/>
+</li>
+</ul></li>
+</ul></li>
+<li>The correct solution is to update the version of svn used on tlb-gerbil.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Investigating having an up-to-date version of svn installed:<br/>
+<ul>
+<li>Current version:<br/>
+[t.whitington@tlb-ohayo ~]$ /usr/bin/svn --version
+svn, version 1.1.4 (r13838)
+compiled Apr 12 2005, 16:01:59
+
+<p>
+Copyright (C) 2000-2004 CollabNet.
+Subversion is open source software, see <a href="http://subversion.tigris.org/">http://subversion.tigris.org/</a>
+This product includes software developed by CollabNet (<a href="http://www.Collab.Net/">http://www.Collab.Net/</a>).
+</p>
+<p>
+The following repository access (RA) modules are available:
+</p>
+<p>
+ra_dav : Module for accessing a repository via WebDAV (DeltaV) protocol.
+</p><ul>
+<li>
+handles 'http' schema
+</li>
+<li>
+handles 'https' schema
+</li>
+</ul>ra_local : Module for accessing a repository on local disk.
+<ul>
+<li>
+handles 'file' schema
+</li>
+</ul>ra_svn : Module for accessing a repository using the svn network protocol.
+<ul>
+<li>
+handles 'svn' schema
+</li>
+</ul></li>
+<li>How do I get a more recent version installed??<br/>
+<ul>
+<li>Can I just install a copy in my home directory? I doubt it, but reading into it:<br/>
+<ul>
+<li>I've downloaded svn-1.4.3, but it appears to include the server - I'm not sure if it includes the client! The installation instruction refer to apache and getting it set up, but I just want to install the client!!<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Moving to next conflict - display.c:<br/>
+<ul>
+<li>Their changes:<br/>
+<ul>
+<li>They added a function, "get_regexp", and make a call to it, in order to print out a regular expression.<br/>
+</li>
+<li>They changed the actual parameters in a call to score_tile_diagram.<br/>
+</li>
+</ul></li>
+<li>Resolving conflicts by editing file manually. DONE.<br/>
+</li>
+<li>Marking as resolved:<br/>
+<ul>
+<li>First, saving a copy incase eclipse behaves unexpectedly again.<br/>
+</li>
+<li>Just noticed an "edit conflicts" tool. This provides the graphical tool that I was looking for previously! Did the same edits using the tool.<br/>
+</li>
+<li>Made some extra edits using the inbuilt text editor, and using emacs. Now the "edit conflicts" tool won't work, as it gives me a message "The user operation is waiting for background work to complete."<br/>
+<ul>
+<li>This persists even after I completely exit from ohayo and re-start my connection.<br/>
+</li>
+<li>It was because the default editor was set as "emacs". When I fixed this, the "edit conflicts" tool was able to start up again.<br/>
+</li>
+<li>Mark resolve seemed to work this time.<br/>
+</li>
+<li>Commit worked this time.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li><br/>
+
+
+
+
+
+
+
+
+
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/03/01 09:51:11</p>
+</body>
+</html>

@@ -503,7 +503,37 @@
  			a motif is known and can be used as the
  			starting point for finding the motif.
  
- EXAMPLES:
+ I) BRANCHING SEARCH ON EM STARTS
+
+ The search for good EM starting points can be improved by using branching
+ search.
+
+ Branching search begins with a fixed-sized heap of best EM starts identified
+ during the search of subsequences from the dataset. These starts are also
+ called "seeds". The fixed-sized heap of seeds is used as the "branch_heap"
+ during the first iteration of branching search.
+
+ For each iteration of branching search, all seeds in the current branch_heap
+ are considered. All seeds in the ball within hamming distance 1 of a given
+ seed are evaluated and added to a new heap. The ball of new seeds is generated
+ by mutating each character of the initial seed to each alternative character
+ in the alphabet.
+
+ After the ball for every branch_heap seed has been evaluated, the seeds in the
+ resulting new heap are added to the heap of best EM starts. The new heap is
+ then used as the branch_heap for the next iteration of branching search.
+
+ By default MEME does not perform x-branching.
+
+        -x_branch	Perform x-branching. 
+
+ 	-bfactor <bf> 	The number of iterations of branching search. The
+			default number of branching iterations is three.
+
+ 	-heapsize <hs> 	The maximum size of the heaps used during branching
+ 			search. The default heap size is 64.
+
+EXAMPLES:
  
  The following examples use data files provided in this release of MEME.  
  MEME writes its output to standard output, so you will want to redirect it 

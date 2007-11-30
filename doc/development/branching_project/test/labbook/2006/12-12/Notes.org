@@ -1,0 +1,38 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Debugg the new sp_matrix structure generation: Check that the progression of central w and n values is correct, and that the heap sizes are correct.
+** Observe running time of new MEME (under different parameters) cf old MEME.
+** POSSIBLY run experiment comparing performance with (-nomatrim -branch_W) against performance with default settings.
+** Run experiment comparing performance of NEW branchX algorithm against performance of previous branchX algorithm.
+*** It may be sensible to install a second working copy of the "branching" svn branch, and update this to a month or so ago, before I started implementing the new branching algorithm.
+*** I will need to modify the experiment scripts to deal with multiple widths and to calculate global search PC correctly. Presently I think the width is explicitly specified to meme.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Implemented new function create_partitions, and associated changes.
+*** Compiling: DONE.
+*** NEXT: Test and debugg the new matrix structure (ie alterations made to create_sp_matrix) and the new "choose_em_starts" function.
+*** Initially just removing obvious bugs:
+**** 1 bug. Removed.
+setenv MEME_DIRECTORY ../TESTING/bin
+
+gdb meme.bin
+set args seqs.s -text -dna
+break sp_matrix.c:681
+run
+**** Another bug removed.
+**** 
+meme seqs.s -text -dna

@@ -1,0 +1,31 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Design methods section (DONE) and implement structure in tex document.
+* OTHER TASKS:
+** Ask Tim about read_logodds:
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+** Make "new" meme work in "parrallel" mode.
+
+* WORKING:
+** Reviewing methods section structure:
+*** There are 5 subsections proposed:
+1. Intro, revising MEME's method of operation.
+2. "Search Algorithms"
+3. "Global Search Objective Functions"
+4. "Training Datasets for Testing Performance"
+5. "Metrics for Testing Performance"
+*** Should I use subtitles within 2->5, or should each of these sections just "flow"?
+**** I think subtitles could really help the reader, since they can then easily find the definitions when they want to.
+**** The disadvantage is that the methods section might start to look too cluttered and structured. This could be aleviated by following the example in the Thebault et al. paper, in which the sub-subsection is denoted with the title at the start of the paragraph in a different font.
+** Transfering structure to tex document.

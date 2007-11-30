@@ -2,14 +2,68 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
  * Revision 1.2.2.1  2006/01/24 20:44:08  nadya
  * update copyright
  *
  * Revision 1.2  2006/01/09 08:17:34  tbailey
+ *
  * *** empty log message ***
+
+ * Revision 1.1.1.1.2.16  2006/03/10 06:58:00  twhitington
+ * print_heaps and "eval_best_seed" command line switches added.
+ * Revision 1.3  2006/03/08 20:50:11  nadya
+ * merge chamges from v3_5_2 branch
+ *
+ * Revision 1.1.1.1.2.15  2006/03/07 00:43:42  twhitington
+ * Added and used switch for computing edit distance.
+ *
+ * Revision 1.1.1.1.2.14  2006/03/02 04:20:37  twhitington
+ * Removed or commented out trace-writes.
+ *
+ * Revision 1.1.1.1.2.13  2006/02/22 07:28:38  twhitington
+ * Added str_seed parameter to update_s_point_heaps().
+ * Obtained hsize and bfactor from input switches rather than hard-coding.
+ * Changed to using ascii string instation of SEED objects.
+ *
+ * Revision 1.1.1.1.2.12  2006/02/13 23:35:41  twhitington
+ * Fixed bugs in branching search process.
+ *
+ * Revision 1.1.1.1.2.11  2006/02/09 23:51:15  twhitington
+ * Removed compile-time errors from branching_search module.
+ *
+ * Revision 1.1.1.1.2.10  2006/02/07 02:00:42  twhitington
+ * Modified subseq7 and branching_search to use a new "calculate_p_y" module.
+ * Finished fleshing out "evaluate_seed()" of branching_search.
+ *
+ * Revision 1.1.1.1.2.9  2006/02/01 01:38:45  twhitington
+ * Modified subseq7 so that Tcm make test is passed;
+ * Catered for rejection of seeds by align_top_subsequences.
+ *
+ * Revision 1.1.1.1.2.8  2006/01/30 06:09:07  twhitington
+ * Made changes to starts.c and subseq7.c for them to be compatible with the
+ * recent changes to SEED objects.
+ *
+ * Revision 1.1.1.1.2.7  2006/01/27 10:58:14  tbailey
+ * FIXME comments during development phase of branching search.
+ *
+ * Revision 1.1.1.1.2.6  2006/01/27 07:32:46  twhitington
+ * Debugging changes made to subseq7.c, and debugging problems with get_key
+ * in seed.c.
+ *
+ * Revision 1.1.1.1.2.5  2006/01/23 07:06:13  twhitington
+ * Ammemded changes to subseq7.c.
+ *
+ * Revision 1.1.1.1.2.4  2006/01/20 06:49:59  twhitington
+ * Added call to heap within align_top_subsequences. Not finished debugging.
+ *
+ * Revision 1.1.1.1.2.3  2006/01/16 08:31:33  tbailey
+ * Add comments to help with branching search implementation.
+ *
+ * Revision 1.1.1.1.2.2  2006/01/16 06:04:36  tbailey
+ * Add seed.c and seed.h for branching project.
+ *
+ * Revision 1.1.1.1.2.1  2006/01/13 00:10:45  tbailey
+ * Add branching project documentation files.
  *
  * Revision 1.1.1.1  2005/07/29 17:27:24  nadya
  * Importing from meme-3.0.14, and adding configure/make
@@ -32,7 +86,16 @@
 /* 7-01-99 tlb; multiply background counts by motif width for Tcm model */
 /* 6-29-99 tlb; add reverse complement DNA strand support */
 
+#include "calculate_p_y.h"
+#include "heap.h"
 #include "meme.h"
+#include "seed.h"
+#include "sp_matrix.h"
+#include "macros.h"
+#include <assert.h>
+#include <math.h> // For the "log" function; temporary.
+
+#define trace(Y)     fprintf(stderr,Y)
 
 /* minimum probability of NOT overlapping a previous site for starting points */
 #define MIN_NOT_O .1
@@ -50,12 +113,6 @@
 }
 
 /* local functions */
-static void get_pY(
-  DATASET *dataset,			/* the dataset */
-  LOG_THETAG_TYPE(theta_1),		/* integer log theta_1 */
-  int w,				/* width of motif */
-  int pYindex				/* which pY array to use */
-);
 static void next_pY(
   DATASET *dataset,			/* the dataset */
   LOG_THETAG_TYPE(theta_1),		/* integer log theta_1 */
@@ -104,22 +161,27 @@ static int local_max(
 	for each value of NSITES0 tried-- finds one \theta for each
 	value of nsites0 specified in the input.
 
-	Uses globals:
+        NOTE: (22/11/06)
+        The approach used to facilitate dynamic programming was left unchanged.
+        HOWEVER, it could be "unified" with the dynamic programming approach
+        used in branching_search, in which "SEED_DIFF" objects are used.
+        This has not yet been done because "if it ain't broke, don't fix it".
 */
 /**********************************************************************/
-
-extern int subseq7(
+extern void subseq7(
   MTYPE mtype,			/* type of model */
   BOOLEAN ic,			/* use reverse complement strand of DNA, too */
   THETA map,			/* freq x letter map */
   DATASET *dataset,		/* the dataset */
   int w,			/* width of motif */
   int n_nsites0,		/* number of nsites0 values to try */
-  S_POINT s_points[]  		/* array of starting points: 1 per nsites0 */
+  S_POINT s_points[],           /* array of starting points: 1 per nsites0 */
+  HASH_TABLE evaluated_seed_ht  /* A hash table used for remembering which seeds
+                                   have been evaluated previously */
 )
 {
   LOG_THETA_TYPE(ltheta);		/* integer encoded log theta */
-  int i, j, k, iseq, ioff;
+  int iseq, ioff;
   int alength = dataset->alength;	/* length of alphabet */
   int n_samples = dataset->n_samples;	/* number of samples in dataset */
   SAMPLE **samples = dataset->samples;	/* samples in dataset */
@@ -132,19 +194,16 @@ extern int subseq7(
 #ifdef PARALLEL
   int start_seq, start_off=0, end_seq, end_off=0;
 #endif
+  char *str_seed;                       // A string representation of a seed.
 
-  /* 
-    Set up the matrix of frequency vectors for each letter in the alphabet.
-    Column for X and matches to X are set to 1.0/alength so that
-    such matches are neither favored nor disfavored, and where they match
-    is irrelevant.
-  */
-  for (i=0; i<alength+1; i++) {
-    for (j=0; j<alength; j++) {
-      lmap[i][j] = (i<alength) ? INT_LOG(map[j][i]) : INT_LOG(1.0/alength);
+  // PRECONDITIONS:
+
+  // 1. If the sequence model is oops, then n_nsites0 is exactly 1:
+  if (mtype == Oops) {
+    assert(n_nsites0 == 1);
     }
-    lmap[i][j] = INT_LOG(1.0/alength);			/* X */
-  }
+
+  convert_to_lmap(map, lmap, alength);
 
   if (TRACE) { printf("w= %d\n", w); }
 
@@ -199,7 +258,6 @@ extern int subseq7(
       each as "starting points" (inital values) for theta
     */
     for (ioff = init_off; ioff <= max_off; ioff++) {/* subsequence */ 
-
       /* warning: always do the next step; don't ever
          "continue" or the value of pY will not be correct since
          it is computed based the previous value 
@@ -239,98 +297,101 @@ extern int subseq7(
 
       /*fprintf(stderr, "subseq: %d %d\r", iseq+1, ioff+1);*/
 
-      /* put highest pY into first scratch array if using both DNA strands */
-      for (i=0; ic && i<n_samples; i++) {	/* sequence */
-	SAMPLE *s = samples[i];
-	int lseq = s->length;
-	int *pY = s->pY[0];			/* p(Y_j | theta_1) both */
-	int *pY1 = s->pY[1];			/* p(Y_j | theta_1) + strand */
-	int *pY2 = s->pY[2];			/* p(Y_j | theta_1) - strand */
-	char *pYic = s->pYic;			/* site on - strand */
-	int last_j = lseq-w;			/* last possible site */
-
-        if (lseq < w) continue;		/* skip if sequence too short */
-
-	for (j=0, k=last_j; j<=last_j; j++, k--) {	/* site start */
-          if (pY2[k] > pY1[j]) {		/* site on - strand */
-            pYic[j] = '\1'; pY[j] = pY2[k];
-          } else {				/* site on + strand */
-            pYic[j] = '\0'; pY[j] = pY1[j]; 
+      // Put highest pY into first scratch array if using both DNA strands:
+      if (ic) {
+        combine_strands(samples, n_samples, w);
           }
-	} /* site start */
-      } /* sequence */
 
       /* get a sorted list of the maxima of pY */
       n_maxima = get_max(mtype, dataset, w, maxima, ic, TRUE);
 
+      /* "fake out" align_top_subsequences by setting each of the scores in
+         the s_points objects to LITTLE, thereby forcing
+         align_top_subsequences to record the attributes for the current seed
+         in the s_points, rather than the seed with the highest respective
+         scores: */
+      int sp_idx;
+      for (sp_idx = 0; sp_idx < n_nsites0; sp_idx++) {
+        s_points[sp_idx].score = LITTLE;
+      }
+
       /* align the top nsites0 subsequences for each value
          of nsites0 and save the alignments with the highest likelihood 
       */
-      n_starts += align_top_subsequences(mtype, w, dataset, iseq, ioff, 
-        res+ioff, name, n_nsites0, n_maxima, maxima, col_scores, s_points);
+      n_starts += align_top_subsequences(
+                                         mtype,
+                                         w,
+                                         dataset,
+                                         iseq,
+                                         ioff, 
+                                         res+ioff,
+                                         name,
+                                         n_nsites0,
+                                         n_maxima,
+                                         maxima,
+                                         col_scores,
+                                         s_points
+                                         );
 
+      /* A string version of the current seed is required for updating the
+         S_POINT heaps: */
+      str_seed = to_str_seed(res+ioff, w);
+
+      /* For each of the S_POINT objects, add the current seed to that
+         S_POINT'S heap.
+         Also, branching search will require a hash_table of all seeds that
+         have been evaluated prior to when branching search is called. Hence
+         also record the current seed (string, nsites0) combination in the
+         hash_table, for all nsites0, unless that seed was already in the
+         hash_table:
+      */
+      hash_insert_str(str_seed, evaluated_seed_ht);
+      update_s_point_heaps(s_points, str_seed, n_nsites0);
+
+      myfree(str_seed);
     } /* subsequence */
   } /* sequence */
 
 #ifdef PARALLEL
-    reduce_across_s_points(s_points, samples, n_nsites0, n_starts);
-#endif /* PARALLEL */
+  reduce_across_heaps(s_points, n_nsites0);
+#endif // PARALLEL 
 
-  /* remove starting points that were not initialized from s_points */
-  for (i=0; i<n_nsites0; i++) {
-    if (s_points[i].score == LITTLE) {
-      for (j=i; j<n_nsites0-1; j++) s_points[j] = s_points[j+1];
-      n_nsites0--;
-      i--;
-      /*fprintf(stderr,"\nremoving starting points: i=%d\n", i);*/
+  // Print the sites predicted using the seed after subsequence search, for
+  // each of the starting points, if requested:
+  if (dataset->print_pred) {
+    int sp_idx;
+    for (sp_idx = 0; sp_idx < n_nsites0; sp_idx++) {
+      // Retrieve the best seed, from the heap:
+      HEAP *heap = s_points[sp_idx].seed_heap;
+      // Only print sites for the s_point if its heap was non-empty:
+      if (get_num_nodes(heap) > 0) {
+        SEED *best_seed = (SEED *)get_node(heap, get_best_node(heap));
+        char *seed = get_str_seed(best_seed);
+
+        /* Print the sites predicted using the motif corresponding to that seed,
+           according to the sequence model being used:
+        */
+        int nsites0 = s_points[sp_idx].nsites0;
+        fprintf(stdout,
+                "PREDICTED SITES AFTER SUBSEQUENCE SEARCH WITH W = %i "
+                "NSITES = %i MOTIF = %i\n", w, nsites0, dataset->imotif);
+        int n_maxima = ps(dataset, w); // upper bound on number of maxima
+        P_PROB psites = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));
+        n_maxima = get_pred_sites(psites, mtype, w, seed, ltheta[1], lmap,
+                                  dataset, ic);
+        print_site_array(psites, nsites0, stdout, w, dataset);
+        myfree(psites);
+      } // get_num_nodes > 0
+    } //sp_idx
+  } // print_pred
+
+  if (TRACE){
+    printf("Tested %d possible starts...\n", n_starts);
     }
-  }
-
-  if (TRACE){ printf("Tested %d possible starts...\n", n_starts); }
 
   myfree(maxima);
+} // subseq7
 
-  return n_nsites0;
-} /* subseq7 */
-
-/**********************************************************************/
-/*
-	get_pY
-
-	Compute log Pr(Y_ij | theta_1) 
-
-*/
-/**********************************************************************/
-static void get_pY(
-  DATASET *dataset,			/* the dataset */
-  LOG_THETAG_TYPE(theta_1),		/* integer log theta_1 */
-  int w,				/* width of motif */
-  int pYindex				/* which pY array to use */
-)
-{
-  int i, j, k;
-  int n_samples = dataset->n_samples;
-  SAMPLE **samples = dataset->samples;
-  
-  for (i=0; i<n_samples; i++) { 	/* sequence */
-    SAMPLE *s = samples[i];
-    int lseq = s->length;
-    char *res = pYindex<2 ? s->res : s->resic;	/* integer sequence */
-    int *pY = s->pY[pYindex];		/* p(Y_j | theta_1) */
-
-    if (lseq < w) continue;		/* skip if sequence too short */
-
-    for (j=0; j<=lseq-w; j++) {		/* site start */
-      char *r = res + j;
-      int p = 0;
-      for (k=0; k<w; k++) {		/* position in site */
-	p += theta_1[k][(int) (*r++)];
-      }
-      pY[j] = p;
-    }
-    for (j=lseq-w+1; j<lseq; j++) pY[j] = 0;	/* impossible positions */
-  }
-}
 
 /**********************************************************************/
 /*
@@ -348,8 +409,7 @@ static void next_pY(
   int w,				/* width of motif */
   int *theta_0,				/* first column of previous theta_1 */
   int pYindex				/* which pY array to use */
-)
-{
+) {
   int i, k;
   int *theta_last = theta_1[w-1];	/* last column of theta_1 */
   int n_samples = dataset->n_samples;
@@ -367,8 +427,9 @@ static void next_pY(
     if (lseq < w) continue;		/* skip if sequence too short */
 
     /* calculate p(Y_ij | theta_1) */
+    int *pY_shifted_1 = pY - 1;
     for (j=lseq-w; j>0; j--) {
-      pY[j] = pY[j-1] + theta_last[(int)(*r--)] - theta_0[(int)(*r0--)];
+      pY[j] = pY_shifted_1[j] + theta_last[(int)(*r--)] - theta_0[(int)(*r0--)];
     }
 
     /* calculate p(Y_i0 | theta_1) */
@@ -636,8 +697,9 @@ static int score_llr_pop(
 
     /* don't score this start if not enough maxima found */
     nsites0 = (int) s_points[i_nsites0].nsites0;	/* round down */
-    if (n_maxima < nsites0) { continue; }
-
+    if (n_maxima < nsites0) {
+      continue;
+    }
     n_starts++;					/* number of nsites0 tried */
 
     /* Align the next highest probability sites 
@@ -663,18 +725,21 @@ static int score_llr_pop(
 	} else {				/* 'X' : esw * back[letter] */
           for (jj=0; jj<alength; jj++) counts[j][jj] += esw * back[jj];
 	}
+        
       } /* position */
 
       wN += esw;				/* total sequence wgt */
-
     } /* site */
     next_seq = k;				/* next site to align */
-
+    
     /* 
       For DNA palindromes, combine the counts in symmetrically opposing columns
     */
     if (dataset->pal) palindrome(counts, counts, w, alength);
 
+    // Updated on 13-12-06: Only calculate objective function score if the
+    // current s_point is supposed to be evaluated:
+    if (s_points[i_nsites0].evaluate) {
     /* 
       convert COUNTS to FREQUENCIES and calculate log likelihood ratio
     */
@@ -683,20 +748,30 @@ static int score_llr_pop(
       double llr = 0;				/* log-like-ratio of column */
       double log_pv;				/* log of column p-value */
       double ic;
+
       /* compute log likelihood for position i */
       for (j=0; j<alength; j++) {		/* letter */
 	double f = wN ? counts[i][j] / wN : 1; 	/* observed letter frequency */
 	double p = back[j];			/* backgrnd letter frequency */
-        double log_f = LOGL(f);
-        double log_p = LOGL(p);
-	llr += (f&&p) ? f*(log_f-log_p) : 0;	/* column log likelihood */
+
+          double log_f = LOGL(f);
+          double log_p = LOGL(p);
+          double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
+          llr += llr_ij;
       } /* letter */
       RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
       llr *= wN;				/* convert entropy to ll */ 
       RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
       log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
       if (ic < min_ic) log_pv = 0; 		/* ignore low ic columns */
-      log_pop += col_scores[i] = log_pv;	
+
+        if (dataset->use_llr) {
+          // Using llr instead of pop:
+          col_scores[i] = log_pv;
+          log_pop -= llr;
+        } else {
+          log_pop += col_scores[i] = log_pv;
+        }
     } /* position in site */
     RND(log_pop, RNDDIG, log_pop);
 
@@ -725,11 +800,12 @@ static int score_llr_pop(
       s_points[i_nsites0].wgt_nsites = wN;
       s_points[i_nsites0].score = -log_pop;
     }
-
+    } // Evaluating only if told to do so.
   } /* nsites0 */
 
   return n_starts;
 } /* score_llr_pop */
+
 
 /**********************************************************************/
 /*
@@ -760,3 +836,11 @@ extern int align_top_subsequences(
   return(score_llr_pop(mtype, w, dataset, iseq, ioff, eseq, name, 
       n_nsites0, n_maxima, maxima, col_scores, s_points));
 } /* align_top_subsequences */
+
+
+/*
+ * Local Variables:
+ * mode: c
+ * c-basic-offset: 2
+ * End:
+ */

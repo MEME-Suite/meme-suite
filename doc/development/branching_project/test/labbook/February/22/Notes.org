@@ -1,0 +1,51 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Labmeeting.
+** Find out if the (w, w+1) thing (for dealing with the "-pal" switch) still needs to be implemented (I hope not!). DONE.
+*** If so implement it.
+*** If not, then finish implementing cons switch.
+** Deal with other remaining fixmes.
+* OTHER TASKS:
+** Need to test implementation of e_cons (as done on 20-2-07).
+** Fix parallele MEME before completing merge into trunk.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Have we already dealt with palindromes in my updated versions of starts.c etc.?
+*** In ORIGINAL meme, a new "chunk" of s_points is created for every w in the geometric progression, AND FOR EVERY w+1, when the "-pal" option is used. (subseq7 is then called on this chunk, or else e_cons is used to fill it in).
+*** In our CURRENT implementation, subseq7 is called on all rows in the sp_matrix THAT CORRESPOND TO A CENTRAL W. The "central widths" in the sp_matrix are determined by the same geometric progression as is used above.
+**** Therefore our CURRENT implementation CANNOT reproduce the behaviour of the ORIGINAL meme when the -pal switch is used.
+***** In order to implement this original behaviour I think I should change "make_width_prog" to consider the "-pal" switch.
+**** My previous notes claim that I have "created a larger matrix if palindromes are being enforced". HAS THIS ACTUALLY BEEN IMPLEMENTED IN THE CURRENT VERSION, OR NOT?!?
+***** No, apparently I have NOT implemented this. It seems I forgot to implement it. Perhaps I was assuming that w-branching would provide the coverage (of adjacent w-values) needed? (But even so we still need to implement the original behaviour to accommodate when w-branching is NOT used).
+** Changing starts.c and/or sp_matrix.c to make "w+1" values "central" ws when the "pal" option is specified:
+*** .DONE. HOWEVER, this needs to be tested!
+** Dealing with other fixmes:
+*** I was passing a "w_dist" argument to get_starts. This was used to describe an ARITHMETIC progression of widths (for which substring search would be performed). It is now irrelevant, and I will remove it. DONE.
+*** I need to update the documentation at the start of "get_starts", to encompass the use of "e_cons" in place of global search. DONE.
+*** Need to decide how MEME will choose the branching factor:
+**** I will just use the same value for width-branching and x-branching. This is because we will not be making width-branching a default anyway.
+** Making lab meeting slides:
+*** .DONE.
+** Dealing with seed-hashtable size fixme:
+*** 
+
+
+
+
+
+
+
+
+
+
+
+
+
+

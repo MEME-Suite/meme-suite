@@ -1,0 +1,66 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Talk to Tim
+** Examine the benefit of using substringX on zoops and tcm JASPAR datasets. DONE.
+** Look at submit-verify.pl
+* OTHER TASKS:
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Setting up experiment to determine whether MEME performs better when using substringX (cf substring) search, on zoops and tcm datasets:
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/04-10/substringX_zoops_tcm/zoops":
+mkdir substring substringX
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -F -text -F -dna -S -mod zoops -dir substring -type medium
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -F -text -F -dna -S -mod zoops -dir substringX -type medium -F -branch -S -branch_X 1
+**** challenge_reps_jaspar bug: The global search sites to report at the "predicted sites" are ambiguous when the model is not oops. Also, get_meme_sites needs a dedicated option for requesting sites predicted after MEME completion (as opposed to after EM). Currently "after EM" results in after MEME completion.
+**** Results:
+***** substring:
+chromo.imb.uq.edu.au-397% gawk '/PC AFTER EM/ {print $4}' *PCs | sd2 -s 4 -se
+ 0.6947  0.0199   
+***** substringX:
+chromo.imb.uq.edu.au-401% gawk '/PC AFTER EM/ {print $4}' *PCs | sd2 -s 4 -se
+ 0.7281  0.0161   
+***** => SubstringX *does* appear to improve performance significantly (rough check, judging by se bars)
+***** WAIT: Mistake: The data themselves are not zoops; only the switch to meme indicated zoops. challenge_reps_jaspar must be updated to include a "seq_model" switch.
+** Updating crj to respond to a seq_model switch:
+*** Minimal testing:
+challenge_reps_jaspar -n 20 -l 50 -w 10 -r 10 -zoops 0.5 -f -pgm meme -F -text -F -dna -S -mod zoops -type medium
+**** Input sequences look correct
+challenge_reps_jaspar -n 20 -l 50 -w 10 -r 10 -tcm 0.02 -f -pgm meme -F -text -F -dna -S -mod anr -type medium
+**** Input sequences look correct
+** Re-running the above experiment:
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/04-10/substringX_zoops_tcm/zoops":
+rm -f substring/* substringX/* tmp/* TMP_seqs/*
+challenge_reps_jaspar -n 30 -l 600 -w 10 -r 100 -zoops 0.66 -f -pgm meme -F -text -F -dna -S -mod zoops -dir substring -type medium
+challenge_reps_jaspar -n 30 -l 600 -w 10 -r 100 -zoops 0.66 -f -pgm meme -F -text -F -dna -S -mod zoops -dir substringX -type medium -F -branch -S -branch_X 1
+**** Results:
+***** Substring:
+gawk '/PC AFTER EM/ {print $4}' substring/*PCs | sd2 -s 4 -se
+0.4614  0.0251
+***** SubstringX:
+gawk '/PC AFTER EM/ {print $4}' substringX/*PCs | sd2 -s 4 -se
+ 0.4702  0.0243   
+***** => No significant improvement in PC gained by using substringX search. :-(
+*** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/04-10/substringX_zoops_tcm/tcm":
+challenge_reps_jaspar -n 30 -l 600 -w 10 -r 100 -tcm 0.0017 -f -pgm meme -F -text -F -dna -S -mod anr -dir substring -type medium
+challenge_reps_jaspar -n 30 -l 600 -w 10 -r 100 -tcm 0.0017 -f -pgm meme -F -text -F -dna -S -mod anr -dir substringX -type medium -F -branch -S -branch_X 1
+**** Results:
+***** Substring:
+gawk '/PC AFTER EM/ {print $4}' substring/*PCs | sd2 -s 4 -se
+ 0.5749  0.0213   
+***** SubstringX:
+gawk '/PC AFTER EM/ {print $4}' substringX/*PCs | sd2 -s 4 -se
+ 0.5824  0.0212   
+***** => No significant improvement gained from substringX. :-(
+***** Note that I have not yet performed the required paired t-test to accept/reject the null hypothesis. However, even if there is a statistically significant difference, the practical benefit seems to be too small.
+** Studying "submit-verify.pl".
+
+
+
+

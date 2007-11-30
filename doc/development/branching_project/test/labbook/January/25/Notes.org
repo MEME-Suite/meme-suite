@@ -1,0 +1,60 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Idea for HEP/CAGE project:
+*** Proof of concept (ie proof that it is worth-while combining these large-scale datasets): Just try to verify that highly methylated genes display lower transcription than genes with low levels of methylation.
+** Finish modifying calc_pc.py.
+** Obtain results from the recent experiment, using calc_pc.py.
+** Write slides for group meeting.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Modifying calc_pc.py:
+*** Impl spec:
+**** Introduce a proper method for parsing the command line arguments, so it can cope with the requests for printing nTP etc instead of just PC.
+**** We are changing the format processed by parse_sites. Note that it will still be compatible with previous formats for all previous cases in which the sites are all on the positive strand.
+***** No longer assign a curr_site_strand to each site in parse_sites.
+**** Introduce a function to MERGE overlapping sites in a set of unmerged sites:
+While there is a site in the unmerged set U:
+  Take any of the sites in U. Let it be S.
+  Consider each of the other sites in U:
+    If the current site overlaps S, then modify S to encompass the current site
+  Move the current site (which can not undergo any more merges) into the set of MERGED sites.
+**** Invoke the above function after parsing the sites files.
+*** Implementing:
+**** Introducing a proper command line parser:
+***** I looked into "optparse" previously. I decided against using it before because it did not support required arguments.
+***** I'll use it in calc_pc.py.
+***** Done.
+**** Modifying parse_sites to disallow negative coordinates: Done.
+**** Writing the function to merge overlapping sites:
+***** Perhaps I should create a "site" object? It will neaten things. -> Do this after lunch.
+** Writing group meeting slides: DONE.
+** Determining how good my time usage predictions were. In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/23/Branching_TOMPA/RESULTS":
+rm -f time_comparison.txt; touch time_comparison.txt
+foreach file (`grep -Eo "/home[^ ]*meme_output_.*.txt" AllCommands.txt`)
+  set actual_time = `gawk '/Time/ {print $2}' $file`
+  set predicted_time = `grep $file AllCommands.txt | gawk '{print $NF}'`
+  echo $actual_time" "$predicted_time" "`calc $actual_time/$predicted_time` >> time_comparison.txt
+end
+** Continuing work on calc_pc.py:
+*** Introducing a "site" object, to replace the dodgy tuple that I am presently using:
+**** I already have a "Site" object inside the module "motif_site.py". However that object contains TOO MUCH information. In calc_pc.py we are just interested in the LOCATION of the site relative to the 5' end of the positive strand. We don't care about the sequence itself or whether it occurs on the positive or negative strand.
+**** One solution is to call the new class "site_location" or something similar. Instances could be generated without being related to the "Site" object. HOWEVER, it *may* be tempting in the future to somehow use "site_location" and "Site" objects in combination. Eg. we could modify "Site" to make "site_location" a component, or we could write a new function (a method of Site??), which returns a site_location for a given Site.
+**** Another approach is to use an existing class for the current purpose. I don't like this approach so I'll take the approach above instead.
+**** I think it makes sense to introduce a very abstract class. I will call it "SequenceRegion". In fact, the "Site" class could inherit from the SequenceRegion class... But I won't implement this yet.
+*** I have introduced the concept of a sequence region. In fact, calc_pc.py can be equally applied to protein data and other sequence data, so I will update it to consider "regions" as opposed to "sites".
+** Finished implementing calc_pc.py. Next, test and debugg.
+

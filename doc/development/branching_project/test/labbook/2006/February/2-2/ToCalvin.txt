@@ -1,0 +1,14 @@
+Hi Calvin,
+
+Here's a few things which we'd like done on the new computer I'm using:
+- Please install the windows SSH client.
+- Install the firefox web browser.
+
+On the next computer could you please install the following software (in addition to the software you installed on this machine):
+- All text editors (such as vim and xemacs) under cygwin
+- The cygwin development package
+
+Also, I don't suppose you know how to create a user account on cygwin? We managed to do so by manually editing the passwd file, but this seemed like a bit of a hack. We'd prefer to add user accounts to the next computer the "correct" way.
+
+Cheers,
+Tom

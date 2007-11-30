@@ -1,0 +1,189 @@
+<HTML>
+<PRE>
+29-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Run a JASPAR experiment to look at the effect of branching. Started at 10:20am; raw results should be available this afternoon. -> Had to re-start jobs: Should be finished by this afternoon. DONE.
+- Finish writing and testing calc_pc.py. DONE.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Merge changes on denim and chromo.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Preparing to run experiment looking at the effect of branching on MEME performance over the JASPAR challenge problem:
+  * Will initially just look at the "realistic" JASPAR problem.
+  * Need to adapt Exp_BranchFactor before I can run this experiment.
+  * Changes made on chromo should not prevent the experiment from working, as I did not remove functionality... However, before running the experiment, re-run one of the recent seqlen experiment sections to check that the exact same results are obtained.
+
+- Re-running one of the seqlen experiment components:
+  * In "30-05/re-testing_with_edits":
+Exp_SeqLen_jaspar -r 100 -dir class -obj_fn class -min_seqlen 200 -max_seqlen 200 -seq_inc 200
+    + Results are the same as in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/17-05/JASPAR_Challenge2/class/SeqLen_200".
+
+- Adapting Exp_BranchFactor, to make it equivelant to Exp_SeqLen_jaspar:
+  * Many changes made to Exp_SeqLen recently => Convert Exp_SeqLen_jaspar, rather than updating Exp_BranchFactor:
+  * DONE.
+  * TESTING:
+    + in "30-05/testing_new_bf_exp":
+Exp_BranchFactor_jaspar -r 10 -dir class -obj_fn class -min_bf 0 -max_bf 4 -bf_inc 1
+    + Looking in TMP_seqs: Motifs appear to be correctly generated.
+    + Looking at meme output files: Correct parameters appear to have been used in generating results.
+    + No errors seem to have occured in the execution of the replications.
+
+- Running full-scale experiments:
+  * In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/30-05/experiment_bf_jaspar":
+cat > ! Exp_Commands
+Exp_BranchFactor_jaspar -r 100 -dir class -obj_fn class -min_bf 0 -max_bf 6 -bf_inc 1
+Exp_BranchFactor_jaspar -r 100 -dir llr -obj_fn llr -min_bf 0 -max_bf 6 -bf_inc 1
+Exp_BranchFactor_jaspar -r 100 -dir likelihood -obj_fn likelihood -min_bf 0 -max_bf 6 -bf_inc 1
+Exp_BranchFactor_jaspar -r 100 -dir llr_pop -obj_fn llr_pop -min_bf 0 -max_bf 6 -bf_inc 1
+Exp_BranchFactor_jaspar -r 100 -dir glam -obj_fn glam -min_bf 0 -max_bf 6 -bf_inc 1
+
+./Exp_Commands
+   + Submitted most of the jobs, but then chromo appears to have stuffed up (during llr_pop).
+
+- Finishing calc_pc.py:
+  * (on denim)
+  * Need to improve documentation of calc_pc.py (and perhaps error-checking), since it's general-purpose and will probably be reused:
+    + In usage message, state that the sites in a given set (either "known" or "predicted") must not overlap
+  * Devise a set of boundary-value tests to give confidence that PC calculations are correct in all cases.
+  * Improved documentation.
+  * Improving error-checking/reporting:
+    + In "parse_sites", raising an exception when an invalid set of values is specified.
+    + DONE.
+  * Testing different overlap scenarios:
+cat > test3a.tmp
+s1 5 3
+s1 10 3
+s1 20 3
+s1 40 3
+
+cat > test3b.tmp
+s1 5 3
+s1 10 1
+s1 30 3
+s1 39 3
+    + Result is correct -> I'm confident it calculates PC correctly. Some extra testing will occur when I compare the PC calculated through this approach to the PC calculated through MEME's -pc switch.
+
+- Dealing with failed jobs on chromo:
+  * Results for class and llr came through. Results also came through for likelihood from bf_0 to 5.
+  * Chromo is still not doing a qstat for me. Apparently it's not yet able to cope with that many jobs...
+  * Checking the validity of the results that DID come through, and then processing the results to produce plots:
+    + Not valid: I had specified bf of 6 for all bf > 0. Edited.
+    + I won't be able to re-submit the corrected jobs until chromo is working again. However, we can already see that the difference in performance between branching factor 0 and 6 is insignificant. Relate this to Rolv. Also, send a helpdesk request about chromo.
+    + WAIT: qstat just worked.
+
+- Re-starting the jobs with (hopefully) correct parameters:
+chromo.imb.uq.edu.au-79% foreach job (`qstat -u twhitington | grep -Eo "[[:digit:]]{6}\.chromo"`)
+foreach? qdel $job
+foreach? end
+  *
+./Exp_Commands
+
+- Processing results:
+  * Inspecting results: It seems MEME has run as desired.
+  * ProcessMemeResults
+  *
+foreach dir (class glam likelihood llr llr_pop)
+  GenPlotData_Branch -dir $dir -obj_fn $dir
+  cp $dir/PC_final_$dir $dir/PC_global_$dir .
+end
+  * Generating plots:
+cat > ! plotcommands_final
+plot "class/PC_final_class" with errorlines
+replot "glam/PC_final_glam" with errorlines
+replot "likelihood/PC_final_likelihood" with errorlines
+replot "llr/PC_final_llr" with errorlines
+replot "llr_pop/PC_final_llr_pop" with errorlines
+
+plotgen -file plotcommands_final -xlabel "Branching Factor" -ylabel "PC" -title "Effect of Branching Search on JASPAR challenge problem 2" -yrange 0 : 1 -f -png "PC_vs_BF_EM_JASPAR2"
+  * Emailing Tim and Rolv with the results. DONE.
+
+cat > ! plotcommands_global
+plot "class/PC_global_class" with errorlines
+replot "glam/PC_global_glam" with errorlines
+replot "likelihood/PC_global_likelihood" with errorlines
+replot "llr/PC_global_llr" with errorlines
+replot "llr_pop/PC_global_llr_pop" with errorlines
+
+plotgen -file plotcommands_global -xlabel "Branching Factor" -ylabel "PC" -title "Effect of Branching Search on JASPAR challenge problem 2 BEFORE EM" -yrange 0 : 1 -f -png "PC_vs_SeqLen_Global_JASPAR"
+
+- Merging changes from denim and chromo, and doing extra work that I wanted to do on chromo last week but couldn't because it was down:
+  * svn status on both denim and chomo, in both src and scripts in each case:
+
+- Adjusting experimental framework so that PC calculation is performed using our new tools:
+  * 
+
+- Generating scatterplot of PC after EM cf PC after subsequence, to find out how often EM helps alot, and how often it just helps a bit.
+  * For each of the files, print the PC after subsequence followed by the PC after EM.
+echo "" > ! scatter_input.txt
+foreach file (meme*)
+  set pc_after_subseq = `grep -h "PC AFTER SUBSEQUENCE" $file | grep -Eo "[[:digit:]]+\.[[:digit:]]+"`
+  set pc_after_em = `grep -h "PC AFTER EM" $file | grep -Eo "[[:digit:]]+\.[[:digit:]]+"`
+  echo $pc_after_subseq" "$pc_after_em >>scatter_input.txt
+end
+
+cat > ! scatterplot_commands
+f(x) = x
+plot f(x)
+set style data points
+replot "scatter_input.txt"
+
+THEN:
+plotgen -file scatterplot_commands -xrange 0 : 1 -yrange 0 : 1 -xlabel "PC after subsequence search - CLASS" -ylabel "PC after EM - CLASS" -title "Variation in effect of EM on PC - CLASS" -png "EM_effect_variation_class"
+plotgen -file scatterplot_commands -xrange 0 : 1 -yrange 0 : 1 -xlabel "PC after subsequence search - GLAM" -ylabel "PC after EM - GLAM" -title "Variation in effect of EM on PC - GLAM" -png "EM_effect_variation_glam"
+plotgen -file scatterplot_commands -xrange 0 : 1 -yrange 0 : 1 -xlabel "PC after subsequence search - LIKELIHOOD" -ylabel "PC after EM - LIKELIHOOD" -title "Variation in effect of EM on PC - LIKELIHOOD" -png "EM_effect_variation_likelihood"
+plotgen -file scatterplot_commands -xrange 0 : 1 -yrange 0 : 1 -xlabel "PC after subsequence search - LLR" -ylabel "PC after EM - LLR" -title "Variation in effect of EM on PC - LLR" -png "EM_effect_variation_llr"
+plotgen -file scatterplot_commands -xrange 0 : 1 -yrange 0 : 1 -xlabel "PC after subsequence search - LLR_POP" -ylabel "PC after EM - LLR_POP" -title "Variation in effect of EM on PC - LLR_POP" -png "EM_effect_variation_llr_pop"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,100 @@
+<HTML>
+<PRE>
+25-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns). WAIT UNTIL CHROMO COMES BACK ONLINE.
+- To satisfy my curiosity, run a JASPAR experiment to look at the effect of branching. HAVE TO WAIT FOR CHROMO.
+(- NOTE: We have neglected thinking about heap size for some time. If time requirements become a major concern when running any future experiments, don't forget that I can reduce the heapsize considerably, possibly without reducing performance much at all.)
+- Update PC code so it works on zoops/tcm:
+  1. Adapt gen_from_pwm.py to accomodate tcm challenge problem. DONE.
+  2. Adjust MEME so that (upon receiving the appropriate flag) it prints out the global search predicted sites for each of the global search steps.
+  3. Adjust mpant.awk so that it copes with zoops and tcm data.
+  4. Check that the PC calculations from mpant.awk match those under the oops model in MEME, and then (probably) remove the PC calculation functions from MEME.
+
+- Test updated PC code, and then use it to test branching search with zoops/tcm data:
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Finishing update of gen_from_pwm.py:
+  * The "offset" is becoming an important concept in my program, and it is closely related to the concept of a "site"; a site being an instance of a motif, rather than a location in a dataset. -> Re-structure my code to encapsulate this concept, rather than continuing and developing unwieldy data structures.
+  * Introducing a new (very small) python module: "site.py".
+  * Argument parsing in gen_from_pwm.py is invalid (when it comes to the zoops/oops/tcm switch) -> Improving. -> No, shouldn't matter. It would only give confusing output if the user specified TWO sequence models SEPARATELY in the same invocation, which is obviously a stupid thing to do.
+  * Made required changes to gen_from_pwm.py. Debugging...
+  * Testing:
+cat > ! motif.tmp
+0.9 0.1 0 0
+0.9 0.1 0 0
+0.9 0.1 0 0
+0.9 0.1 0 0
+0.9 0.1 0 0
+
+cat motif.tmp | ./gen_from_pwm.py -n 10 -dna -oops -l 20 -o 1
+    + Random selection of a position within a given sequence seems to be correct for oops/zoops.
+    + Distribution of sites generated with tcm switch SEEMS about right. Checking quantitatively, but first, taking Rolv and Tim's most recent comments into consideration. Tim suggests including the motif width information.
+    + Checking disn of tcm sites:
+      - The locations chosen include the first and last possible valid positions -> correct.
+      - Some sequences have no sites, some have one, others have more than one -> correct.
+      - If p = 1 is used, then a site occurs once every 5 nucleotides, which is correct since the motif width is 5.
+    + The output sequence names are correct.
+    + I'm quite confident gen_from_pwm.py is correct.
+
+- Changing it so it includes site width information for each site planted:
+  * DONE.
+  * NOW, I can edit MEME so it prints out the predicted sites during global search, when requested to do so. It will need to print out the same information as is stored in the fasta sequence file: Triplets of (sequence_name, nuc_idx, width).
+
+- Editing MEME to print out predicted site information:
+  * Will "take over" the "-pc" switch:
+    + Whenever pc switch is referred to for printing of site information, print out the predicted site information as well. Then, when I'm removing the PC switch, simply rename it to "print_predicted" or something like that, and remove the code where PC is calculated and printed.
+    + NO: Instead, will introduce the new code ALONGSIDE the code looking at the "-pc" switch.
+  * Doing this development on denim:
+    + NOTE: As a consequence I will have to MERGE the changes done on denim and chromo... *Should* be OK as changes are in separate source files.
+  * Damn. Already, I'm going to have to merge files that have been edited on chromo... HOWEVER I don't have other work to do until chromo is back online => Should do this and put up with the effort of merging later.
+
+- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

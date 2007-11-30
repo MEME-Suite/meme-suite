@@ -1,0 +1,46 @@
+AIM:
+To evaluate how branching search affects the accuracy of meme over a range of sequence lengths.
+
+--------------------------------------------------------------------------------
+METHOD:
+- We ran meme with and without branching search (bfactor = 4, hsize = 250) on the standard challenge problem (oops model, 20 seqs of length 600, 1 motif of length 15 starting at the 21st nucleotide of every sequence), but with sequence length ranging from 600 (the standard challenge problem sequence length) up to 2500, at which meme with and without branching search is known to produce a very low PC (close to zero) given those parameters.
+
+- Intervals of 50 nucleotides were sampled from. Therefore 38 sequence lengths were tried both with and without branching search used (=> 76 "populations" being sampled from).
+
+- For each of the 76 parameter combinations (ie populations), 100 random samples were taken. This was done by generating 100 input data sets (consisting of 20 randomised sequences of length 600 with a length-15 motif present) using the "gen_pevzner" script. The process of running the gen_pevzner script 100 times and submitting the meme jobs was automated by the "prob_fm" script. I have assumed that the prob_fm script is correct in terms of random number generation and use of random number generation seeds.
+
+- The running of prob_fm over the 38 sequence lengths was automated using the script "experiment_bs". Mean pc values were also calculated from the results of each sequence length using that script.
+
+- Mean PC vs sequence length was then plotted using the plotgen script.
+
+--------------------------------------------------------------------------------
+NOTES DURING EXECUTION OF THE ABOVE STEPS:
+- Running branching search batch first, because the queue is very full already, so the jobs not start executing until during the night.
+- Running single rep single seq len example first:
+  * Chromo is very slow at the moment. This could be due to the large number of jobs already on the queue.
+  * Unexpected problem encountered: My job is not on the qeueue, even though experiment_bs thinks that prob_fm has submitted it, and is waiting for the job to write to the status file. The PROBLEM is that the job was NEVER SUBMITTED, because the queue is full. This may be a significant problem, especially given that I'm trying to run so many replications at once. I can make a quick-fix to my status-evaluation loop so that it only exits if the number of jobs I've got on the queue is zero. Doing this and testing to see if it works: It does; now, the while loop will wait until the batch of 100 replications has at least left the queue before continuing.
+  * Submitting full experiment:
+    + Submitted at 5:14pm.
+    + Uh-oh... My script has frozen for the last 5 or so minutes without doing anything...
+    + Something really wierd is going on (at 5:48pm, when the first round of 100 replications have finished):
+      - The "ls" command on the meme-testing directory is freezing, just like my script has frozen. I suspect my script will not be coming back to life.
+      - The same problem also occurs inside the meme-testing/tmp directory. I suspect that THIS is where the problem is located, because THAT is also where the 100 various job scripts are located... maybe not...
+      - I've cancelled the job, incase it's stuffing-up my file system somehow.
+      - ls command succeeds and doesn't suggest anything strange, now that job has been cancelled.
+  * Re-submitting full experiment:
+    + Submitted at 5:59pm.
+
+--------------------------------------------------------------------------------
+RESULTS:
+
+
+
+
+
+
+
+
+
+
+
+

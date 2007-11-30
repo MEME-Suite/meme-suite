@@ -1,0 +1,159 @@
+<HTML>
+<PRE>
+13-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish debugging script for analysing all seeds from enumeration.
+
+- Improve explore_seeds:
+  * Print out a line for EVERY seed evaluated by global search. NO; not a priority following talks with Tim.
+  * Write meme output processing commands to produce separate scatterplot input files for the ENTIRE set of seeds and the set of seeds evaluated during GLOBAL SEARCH. NO; will analyse all seeds by comparing each of their ICs against the IC of the correct alignment.
+  * Find out why the IC calculations done by my python script result in a slightly different answer cf the result from align_top_subsequences: DONE.
+    + Start by trace-printing the background sequence frequencies in both programs; these *should* be identical, but I think they're not.
+  * Once the same IC values are obtained either way, check that the predicted sites (ie the "maxima") are "correct":
+    + Are they the same as the sites reported when evaluating the SAME seeds during global search? DONE.
+    + If predicted sites used in "explore_seeds" are correct, then we can assume explore_seeds is correct, as:
+      1. All desired seeds are evaluated
+      2. The correct maxima are returned for those seeds
+      3. IC is calculated correctly from those maxima
+      4. PC is calculated correctly from those maxima
+
+- Use explore_seeds to find out whether we can expect to get much improvement in PC using the existing objective function.
+
+- Update labbook: recent plots.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Debugging "challenge_reps_jaspar_enum":
+  * Queue is still full. Will debugg when queue is free.
+
+- Differences in IC from python script cf MEME:
+  *
+gawk '/^[ACGT]/ {print substr($0, 21, 10)}' seqs_JASP.s > ! sites.tmp
+get_mot_ic.py sites.tmp seqs_JASP.s
+  * MEME:
+BACKGROUND FREQUENCIES:
+0.251749
+0.250500
+0.251916
+0.245835
+  * My python script:
+BACKGROUND FREQUENCIES:  [0.25174999999999997, 0.2505, 0.25191666666666668, 0.24583333333333332]
+    + => Background frequencies are the same. Which of the IC calculations is WRONG, given these background frequencies?
+  * Checked get_mot_ic.py manually: IC calculation on the PLANTED sites seems to be correct.
+
+- Checking calculations on "AAAAAAAAAA":
+  * MEME:
+Exited score_llr_pop.
+AAAAAAAAAA 7.353536 0.030928
+  * 
+7.35619882036
+  * Not much difference -> won't bother locating the cause of this very minor difference; it's probably due to a difference in precision used at some point (eg in the python script, the background frequencies are stored at a higher degree of precision).
+
+- Checking that maxima found are the same during both seed exploration and global search (for a given seed, "GGCGGGACCG"):
+0, 5: 	GGCGGGACCG
+14, 373: 	TGCGGGACGG
+12, 408: 	AACGGGACCG
+17, 395: 	GGAGGTTCCG
+16, 265: 	GTCGGTGCCG
+15, 341: 	GGCGTTACCA
+13, 39: 	CTCGAGACCG
+11, 56: 	GATGGTACCG
+10, 0: 	GGCGGAAACC
+9, 369: 	GCCTGGTCCG
+8, 97: 	GCGGGTACCG
+7, 203: 	AGCTGGACCC
+6, 182: 	TGCGGAAGCG
+5, 24: 	TGCGGGCGCG
+3, 79: 	TGAGCGACCG
+2, 315: 	GTCGGGGCCC
+1, 114: 	GGTGGGAACA
+19, 175: 	GGTGGTGCTG
+18, 10: 	CACCGGACTG
+4, 190: 	TGAGCGACTG
+
+0, 5: 	GGCGGGACCG
+14, 373: 	TGCGGGACGG
+12, 408: 	AACGGGACCG
+17, 395: 	GGAGGTTCCG
+16, 265: 	GTCGGTGCCG
+15, 341: 	GGCGTTACCA
+13, 39: 	CTCGAGACCG
+11, 56: 	GATGGTACCG
+10, 0: 	GGCGGAAACC
+9, 369: 	GCCTGGTCCG
+8, 97: 	GCGGGTACCG
+7, 203: 	AGCTGGACCC
+6, 182: 	TGCGGAAGCG
+5, 24: 	TGCGGGCGCG
+3, 79: 	TGAGCGACCG
+2, 315: 	GTCGGGGCCC
+1, 114: 	GGTGGGAACA
+19, 175: 	GGTGGTGCTG
+18, 10: 	CACCGGACTG
+4, 190: 	TGAGCGACTG
+
+- Debugging "challenge_reps_jaspar_enum":
+  * 
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 1 -pgm meme -f -F -dna -S -mod -oops -F -text -dir results_here
+
+- Updating plots:
+  * The required plots are:
+    + Anything relevant after 19-05.
+    + 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,173 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Make changes required in order for "gen_from_pwm.py" to produce ANR data
+** Run experiments to get the required plots as determined yesterday. Collate results and place them in labbook.
+* OTHER TASKS:
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Tests for changes to gen_from_pwm.py:
+*** Test that invalid input param combinations are recognised
+*** Test that under zoops/(tcm with q == 1), exactly 1 site is planted in the first n*p sequences
+*** Test that under tcm with q == 5, between 1 and 5 sites are planted in the first n*p sequences
+*** Test that sites are always in the POSITIVE orientation by default and are in BOTH orientations each with probability of ~50% when the -revcomp flag is specified.
+*** Test that positions of planted sites are sampled uniformly between the first and last possible sequence indeces.
+** Running tests: Running a command and manually examining output in each case:
+*** Input param combination validity:
+TLB-GERBIL-51% gen_from_pwm.py -tcm 0.5 5 -o 10
+offset cannot be specified for tcm model.
+
+TLB-GERBIL-57% gen_from_pwm.py -tcm 0.5 5 -revcomp < motif.tmp
+
+*** Testing zoops/(tcm q == 1):
+gen_from_pwm.py -zoops 0.5 < motif.tmp
+
+gen_from_pwm.py -tcm 0.5 1 < motif.tmp
+
+*** Testing tcm q==5:
+gen_from_pwm.py -tcm 0.5 5 < motif.tmp
+
+*** Testing positive/negative strand:
+gen_from_pwm.py -tcm 0.8 3 < motif.tmp
+
+gen_from_pwm.py -tcm 0.8 3 -revcomp < motif.tmp
+
+*** Testing position sampling:
+gen_from_pwm.py -oops -l 20 -n 100 < motif.tmp
+
+*** Testing that revcomp sites are planted correctly:
+gen_from_pwm.py -oops -l 11 -revcomp < motif.tmp
+
+** Now: Setting up experiments that will measure the performance of new MEME vs old MEME on the various data types, and which will measure how much it helps to use the zoops and anr MEME switches on those datasets. On chromo in "experiments/24-10/zoops_anr":
+*** I think it is best to use 20 sequences in each case and simply vary the percentage of those sequences that are only noise. Initially we wanted to always have 20 signal-sequences, and vary the amount of noise by adding noise sequences, but I think this approach is messy (eg it's difficult to have exactly 20%, 40%, 60% and 80% noise sequences), and I don't think it resembles user input more than the alternative option suggested.
+*** Need to modify the -tcm switch in challenge_reps_jaspar. DONE.
+**** Testing:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 1 -f -zoops 0.5 -pgm meme -F -dna -S -mod oops -F -text
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 1 -f -tcm 0.5 5 -pgm meme -F -dna -S -mod oops -F -text
+*** Creating directories and running experiments: Prototype run:
+foreach meme_type (Branch NoBranch)
+  mkdir $meme_type
+  cd $meme_type
+  foreach seq_model (oops zoops anr)
+    mkdir "MEME_"$seq_model
+    cd "MEME_"$seq_model
+    foreach data_type (zoops tcm)
+      mkdir "DATA_"$data_type
+      cd "DATA_"$data_type
+      foreach noise_level (0 20 40 60 80)
+        set output_dir = $noise_level"_noise"
+        mkdir $output_dir
+        set p_signal = `calc (100 - $noise_level)/100`
+        if ($data_type == zoops) then
+          set data_type_switch = "-zoops "$p_signal
+        else
+          set data_type_switch = "-tcm "$p_signal" "5
+        endif
+        set branch_flag = ""
+        if ($meme_type == Branch) then
+          set branch_flag = "-F -branch"
+        endif
+        challenge_reps_jaspar -n 20 -l 600 -w 10 -r 1 -f $data_type_switch -pgm meme -F -dna -S -mod $seq_model -F -text -dir $output_dir $branch_flag
+        set num_jobs_running = `qstat -u twhitington | wc -l`
+        while (($num_jobs_running > 100) || (`echo $num_jobs_running | grep -Exc "[[:digit:]]+"` != 1))
+          sleep 5s
+          set num_jobs_running = `qstat -u twhitington | wc -l`
+          echo "Waiting for queue to empty. Current time: "`date +%H:%M:%S`
+        end
+        sleep 5s
+      end
+      cd ..
+    end
+    cd ..
+  end
+  cd ..
+end
+*** Actual run:
+foreach meme_type (Branch NoBranch)
+  mkdir $meme_type
+  cd $meme_type
+  foreach seq_model (oops zoops anr)
+    mkdir "MEME_"$seq_model
+    cd "MEME_"$seq_model
+    foreach data_type (zoops tcm)
+      mkdir "DATA_"$data_type
+      cd "DATA_"$data_type
+      foreach noise_level (0 20 40 60 80)
+        set output_dir = $noise_level"_noise"
+        mkdir $output_dir
+        set p_signal = `calc (100 - $noise_level)/100`
+        if ($data_type == zoops) then
+          set data_type_switch = "-zoops "$p_signal
+        else
+          set data_type_switch = "-tcm "$p_signal" "5
+        endif
+        set branch_flag = ""
+        if ($meme_type == Branch) then
+          set branch_flag = "-F -branch"
+        endif
+        challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f $data_type_switch -pgm meme -F -dna -S -mod $seq_model -F -text -dir $output_dir $branch_flag
+        set num_jobs_running = `qstat -u twhitington | wc -l`
+        while (($num_jobs_running > 100) || (`echo $num_jobs_running | grep -Exc "[[:digit:]]+"` != 1))
+          sleep 5s
+          set num_jobs_running = `qstat -u twhitington | wc -l`
+          echo "Waiting for queue to empty. Current time: "`date +%H:%M:%S`
+        end
+        sleep 5s
+      end
+      cd ..
+    end
+    cd ..
+  end
+  cd ..
+end
+
+
+
+
+
+
+
+** Modifying requirements and implementation docs to incorporate Tim's email suggestions re. combining BrachX and BranchW:
+*** Moving Req.html and Impl.html and associated png files into "doc/development" directory. DONE.
+** Calculated extra number of seed evaluations that would be performed if branchX and branchW are combined rather than separated. Email Tim re this tomorrow.
+** Extracting results for each of the 60 data points:
+*** 
+set pwd = `pwd`
+foreach dir ( */*/*/*noise ) 
+  cd $dir
+  echo $dir
+  gawk '/PC AFTER EM/ {print $4}' *PCs | sd2 -s 4 -se > ! PC_AfterEM.txt
+  cd $pwd
+end
+** Constructing plots:
+*** Six plots evaluating the effect of branching:
+foreach dir ( */*/* )
+  set output_file = `echo $dir | tr "/" "_"`.txt
+  rm -f $output_file; touch $output_file
+  foreach noise_dir ( $dir/*noise )
+    set noise = `echo $noise_dir | grep -Eo "[[:digit:]]+"`
+    echo $noise" "`cat $noise_dir"/PC_AfterEM.txt"` >> $output_file
+  end
+end
+
+chromo.imb.uq.edu.au-170% cat plotcommands.tmp
+plot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+
+
+
+
+
+
+
+
+
+

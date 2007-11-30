@@ -1,0 +1,82 @@
+<HTML>
+<PRE>
+
+15-02:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Check that npyb is indeed producing the same result as when just get_pY is used.
+
+- Plan work on PC calculation.
+
+- Tim recommends that I use PC to do a preliminary assessment of branching search effectiveness first, and work on unit testing (to provide greater confidence of program correctness) after I know that branching search is working.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Checking that prog with npyb produces the same heap tops (after bs) as prog with just get_pY:
+meme ../tests/crp0.s -dna -nmotifs 1 -w 15 -mod oops -text -heap_size 100 >! crp0.meme
+  * No; there's still a difference in the tops of the heaps.
+  * Strangely, though, the pY arrays are identical for the two approaches (I did not look at pY[1] and pY[2], but ic is not used and so these should not be relevant).
+  * What other effect does npyb have apart from setting the pY arrays? ...
+  * Out of the first 108 modified seeds evaluated, only 7 get different scores assigned when npyb is used. ALL THE OTHER (101) SCORES ARE IDENTICAL.
+  * Seeing if the MAXIMA are identical (between nypb and just get_pY (jgpy)) after get_max has been called with the dataset of pY arrays:
+    + The maxima are not identical, but they are not totally different either; there are some subtle differences.
+    + The differences in maxima lists apparently only occur when the score is different also (as expected).
+  * How come get_max is setting the maxima differently if the pY arrays in the dataset are identical for the two cases? -> I'm not 100% sure that the pY arrays ARE identical in these cases, as they're rare; double checking:
+    + They ARE identical...
+  * There seem to be similarities between the x, y, and score attributes of the p_prob objects which differ between the two approaches:
+    + Eg "14 90: -18087489.000000" crops up a few times. ie there seems to be something about sequence 14, position 90.
+  * All the fields of "dataset" that are used by get_max seem to be identical between npyb and jgpy. Strange.
+  * I can leave this for the time being; npyb seems to be ALMOST working. I can move on to assessing performance using PC. I can then come back to this if PC indicates that bs is not working, or else during module testing, which will uncover other bugs anyway.
+
+- Received "sequence_model.c" from Emma:
+  * This should contain the code (from deme) that I need to add to meme in order for meme to compute the performance coefficient.
+  * At my current understanding, the code should do the following:
+    + Collect a set P of PREDICTED "NUCLEOTIDES", after first running the motif prediction and generating a set of predicted motifs.
+    + Retrieve the set K of KNOWN "NUCLEOTIDES".
+    + Compute PC using this formula:
+      PC = |K && P|
+           --------
+           |K OR P|
+  * Printing file and understanding how it does the following steps, or how/why it differs from these:
+    + The code is extremely simple; I'll just need to copy and adapt a single function, called "get_model_performance_coefficient()".
+    + I then need to make a call to this function, in order to PRINT OUT the performance coefficient in the output of meme. It shouldn't really matter HOW I format the performance coefficient output, as long as it is sufficiently labelled.
+    + Looking at where (in the program) the output is produced in the existing meme:
+      - There are a set of functions within "display.c" which are each responsible for the printing of separate pieces of output (such as entropy information, theta etc.).
+      - I could introduce another such function, called "print_performance_coefficient()". It would need to be told the pc value that it's going to print, as I don't think it's a good idea to have this function COMPUTE the pc.
+      - The functions for printing user output are all called within a function "print_results()".
+      - Note that within this function, a function "calc_entropy()" is called. This sets a precedence for performing calculations (in preparation for output) within print_results(), so it would probably be appropriate for me to call "get_model_performance_coefficient" (perhaps assuming that the model is OOPS) in there.
+      - QUESTION: Should I be ASSUMING that we'll only want to compute pc when the model is oops? This would certainly be consistent with the idea of using a challenge problem (where the model is always oops, I think) to determine performance of the program.
+      - It seems that I could store the RESULTS from calling gmpc() in the "MODEL" object which is used to store results from functions such as "calc_entropy()".
+      - SO:
+        * Write the function "calc_pc()" (ie gmpc) somewhere...
+        * Call calc_pc() from within print_results() (in display.c), thus initialising a field (or fields) in the MODEL used during print_results().
+        * Call print_pc() later on during print_results(), retrieving the (values to be printed) from the MODEL object.
+        * Write the function print_pc(), inside the file display.c.
+        * Control the calling of calc_pc and print_pc through the use of the -pc <pos> switch.
+
+- Plan of action:
+  * Complete the steps stated above, placing calc_pc inside a new module, performance_coefficient.c(,.h), for the time being. TODAY -> 5:30pm.
+  * Don't implement the switch just yet; for the time being, generate pc information by default, with <pos> = 21. I'll deal with the switches when I undertake the task of connecting the branching search switches.
+  * Check that I've implemented the printing of pc correctly. TODAY, OR TOMORROW MORNING.
+  * It's difficult to know if I've also implemented the calculation of pc correctly if I only determine this by running the program with and without branching search. I may need to run the program twice with parameters which are KNOWN to improve/reduce performance in order to see if the pc values calculated are correct or not. I could adjust the "-maxiter" switch (eg setting it to a low number such as 5) in order to reduce performance. TOMORROW -> LUNCHTIME.
+  * Complete the implementation of the branching search and PC switches. NOTE that I may need to consider compatibility during switches when retrieving them from the command line arguments. For instance, PC should (presently) only be calculated if the oops model is used and if nmotifs == 1. TOMORROW, 1pm -> 4pm.
+  * THEN, I can move onto checking whether branching search yields a higher PC. Start using prob_fm from 4pm to 6pm tomorrow.
+
+- Implementing calculation and printing of performance coefficient:
+  * Writing calc_pc module:
+    + I'll introduce files "calc_pc.c" and "calc_pc.h" for the time being because I can't yet see how they best fit into the structure of meme. I will probably change this at a later point.
+    + PROBLEM: calc_pc performs a calculation for a single motif, by looking at the inferred sites for that motif. Am I required to include calc_pc in the program structure such that it can perform the calculation for MULTIPLE DIFFERENT motifs?? I don't think I have to worry about this. Remember that a SINGLE PSOTION will be specified when the "-pc" switch is used. This suggests that I only need to implement pc such that it works with A SINGLE MOTIF, at A SINGLE SPECIFIED LOCATION.
+    + DONE.
+  * Including calculate_pc.h in display.c, and introducing call to calc_pc(): DONE.
+  * DESIGN CHOICE: Should I modify calc_pc so that it takes in a model object as a parameter and sets a "pc" field inside that model, or should I have calc_pc return the pc? In a way, this decision has been made for me, because the model object is already being used to store results calculated during "print_results()". => Modify calc_pc.
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

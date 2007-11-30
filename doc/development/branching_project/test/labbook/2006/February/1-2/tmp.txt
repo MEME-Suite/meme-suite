@@ -1,0 +1,135 @@
+    //
+    // BRANCHING SEARCH ALGORITHM
+    //
+
+    // initialise variables used in the branching search
+
+    HEAP *old_heap = copy_heap(heap);		// Heap with H=0 starts
+    int ii, a;
+
+    for (dist = 1; dist <= b; dist++) {	// branching by Hamming distance of 1 to b
+      START *hd = NULL;				// a start
+      double f0;				// start score
+      char *temp_seed;
+      int temp_score, seq, posn;
+      BOOLEAN strand;
+      int nstarts = get_num_nodes(old_heap); 
+
+      //
+      // new heap to contain top scoring sites with Hamming distance 1 
+      // from the sites in old_heap
+      //
+      HEAP *new_heap =
+	create_heap(nsites, compare_starts, copy_start, destroy_start, get_start_key);
+
+      //
+      // Test all starts Hamming distance 1 from starts in old_heap
+      //
+      for (i=1; i<=nstarts; i++) {  		// all the starts in heap; 1 is root
+
+        temp = (START *)get_node(old_heap, i);  // get the start object
+        temp_seed = get_start_seed(temp);	// start seed
+        temp_score = get_start_score(temp);	// start score 
+        strand = get_strand(temp);
+        seq = temp->sps;			// sequence the start is from originally
+        posn = temp->spc;			// position in the sequence
+
+        // Get the gradient if doing max-gradient branching
+        if (max_gradient_branching) (void) oops(db, motif, TRUE, revcomp, df);
+
+	//
+        // copy seed
+        //
+        for (ii=0; ii<ncols; ii++){
+          modified_seed[ii] = temp_seed[ii];  		// string
+          modified_eseed[ii] = hash(temp_seed[ii]);	// encoded
+        }
+        modified_seed[ii] = '\0';
+
+        //
+        // calculate F0 for all seeds Hamming distance 1 from temp_seed
+        //
+        for (ii=0; ii<ncols; ii++) { 	// try mutating each column
+          int a_start=0, a_end=nrows-1;	// first and last letters to try mutating to
+
+          // Set up the start and end mutation letters to be the letter
+	  // with the maximum gradient if doing max-gradient branching
+          if (max_gradient_branching) {		// find letter with maximum gradient
+            int max_grad_a = 0;			// letter with max gradient
+            double max_grad = LITTLE;		// maximum gradient of column
+            for (a=0; a<nrows; a++) {
+              double grad = df[1 + (a*ncols) + ii];
+              if (a == modified_eseed[ii]) continue; 	// don't try same letter as seed
+              if (grad > max_grad) {			// keep track of maximum
+                max_grad_a = a;				// maximum letter
+                max_grad = grad;			// maximum gradient
+              }
+            } // letter
+		// set range of mutations to single letter max_grad_a
+            a_start = a_end = max_grad_a;
+          } // max_gradient_branching
+
+          for (a=a_start; a<=a_end; a++) {		// mutate col ii to letter a
+            int hash_value;				// dummy
+
+            if (a == modified_eseed[ii]) continue;	// no change--skip
+
+            // do mutation 
+            modified_eseed[ii] = a;
+            modified_seed[ii] = unhash(a);
+
+            // only test seeds that haven't been tried before
+            if (hash_lookup(modified_seed, 0, seed_ht, &hash_value) == NULL) {
+
+	      // insert seed into hash table
+	      hash_insert(modified_seed, 0, seed_ht);	
+
+	      // calculate F0
+	      convert_string_to_motif(debug, modified_eseed, theta_b, s_weight, motif);
+	      f0 = -oops(db, motif, FALSE, revcomp, NULL);
+
+	      // print F0
+	      if (trace) {
+		printf("%s_start: Seq %d pos %d F0() %8.3f F+ %8.3f  F- %8.3f\n", "modified", 
+                  seq, posn, f0, motif->fplus, motif->fminus);
+		fflush(stdout);
+	      }
+
+	      // add start to new heap (new_heap)
+	      if (hd == NULL) { 	// if heap not full before last call of add_node_heap
+		hd = create_start(modified_seed, ncols, seq, posn, strand, f0, dist);
+	      } else { 		// heap is full and hd is a pointer to a start object 
+				// that was bumped out of heap by last call of add_node_heap
+		set_start(hd, modified_seed, ncols, seq, posn, strand, f0, dist);
+	      }
+	      hd = add_node_heap(new_heap, hd);
+            } else {
+              //fprintf(stderr, "Skipping %s because already tried.\n", modified_seed);
+            }
+
+	    // change modified letter back
+	    modified_seed[ii] = temp_seed[ii];
+	    modified_eseed[ii] = hash(temp_seed[ii]);    
+
+          } // a (mutations)
+        } // ii (modified starts)
+      } // i (starts in old heap)
+
+      // add seeds in new heap to final heap (heap)
+      nstarts = get_num_nodes(new_heap);
+      for (i=1; i<=nstarts; i++) temp =
+	  add_node_heap(heap, copy_start(get_node(new_heap, i)));
+
+      // swap old heap and new heap
+      swap(old_heap, new_heap, HEAP *);
+
+      // destroy heap h
+      destroy_heap(new_heap);
+
+      // print all starts in the heap
+      if (ph) {
+        print_heap_starts(heap, dist);
+      }
+
+    } // dist
+    dist--;				// final distance

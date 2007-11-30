@@ -1,0 +1,80 @@
+<HTML>
+<PRE>
+
+30-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- change Seed.c:
+  * Serial # to resolve clashes DONE.
+  * Stored ascii representation of the seed, to be used by heap DONE.
+  * Update heap documentation of get_key DONE.
+
+- These changes should allow the program (with the heap) to behave EXACTLY the same as the initial program => can continue troubleshooting. (DONE for today).
+
+- Continue planning of branching search module (finally!).
+
+--------------------------------------------------------------------------------
+TOMORROW:
+- Ask Tim about the addition of "NULL" SEED objects to heaps, and the returning of "NULL" SEEDs from align_top_subseqs when the number of "maxima" is too small...
+
+
+--------------------------------------------------------------------------------
+WORKING:
+- NOTE:
+  * "-trace" option in meme will help debugg.
+
+- Changes to seed.c/.h:
+  * "copy_seed" presents a problem: Should I copy the seed EXACTLY, so that its serial number is also copied, or should I copy the seed such that even its serial number is the same as the initial seed? I suspect that the second option should be taken:
+    + "copy_seed" is used in the context of "copy_heap".
+    + Intuitively, "copy_heap" should return a heap with the same properties as the initial heap; in particular, the heap SURELY should return the exact same seed when "get_best_node" is called.
+    + I will implement copy_seed such that ALL attributes (including the private variable "serial_number") are copied into the new seed. The choice is now how to do this:
+      - Presently, new_seed is called using the attributes of the original seed.
+      - This won't have the desired effect.
+      - A new seed still needs to be generated, but in our case the new seeds serial number needs to be the same as the seed's of whom it is a copy.
+      - This can be achieved by calling new_seed as is currently done, but by then explicitly re-setting the new seed's serial number to be the same as the original seed of whom the new seed is a copy. The only disadvantage of this (that I can see) is that each time copy_seed is called, a serial number will be "wasted" because it will be generated and then not used. This shouldn't matter. <- TELL TIM ABOUT THIS DECISION.
+
+- Implementing changes:
+  * NOTE: When commiting these changes, write a note describing the design decisions -> especially regarding the use of a second representation, "str_seed".
+  * I'm having trouble compiling my testing module after the changes made, because hash_alph.h will not compile directly from gcc... This strikes at a deeper issue of how module testing should be done when the modules being tested are dependent upon the other meme infrastructure. ASK TIM ABOUT THIS, SOON.
+    + I will give up trying to compile and run seed-tests, and will instead debugg any changes by running the whole meme program.
+  * NOTE: I changed the return types of the (seed functions used by heap) from (void *) to (SEED *). The compiler warns me about this, but does not generate an error. I will leave it for the time being. MUST ASK TIM WHAT THE CORRECT THING TO DO IS (IN C).
+  * DONE; compiled changes. PRINTING SOME SEEDS during execution to verify correctness of changes: DONE; the unhash changes seem to have worked... must do more extensive module testing, however.
+
+- Testing whether the problem is resolved through the introduction of serial numbers:
+  * DIFFICULTY: It would be nice to debugg using the oops model, so that s_points is always of length 1 within subseq7. However, the assertions are not violated when I run the program explicitly using oops. They ARE violated during "make test" => Try to interpret the output from make test to see if the problem with clashing scores is still there:
+   + The forced coredump no longer appears to be occurring...
+   + Instead, one of the tests is core dumping at the line:
+     "38        for (i=0, d=1, p=key2; key1[i] != 0; i++, d *= 256) {", in hash_table.c.
+     - This is probably because key1 is NULL in this case. Node_key is being looked up by heap.c:
+"    if (hash_lookup(node_key, 0, heap->ht, &hash_value)) return new;"
+, and yet the str_seed (ie the key) for the given node is NULL for that call to add_node_heap.
+     - This problem appears unrelated to the previous problem. It seems that we have indeed fixed the previous problem, and that the best node in each heap is indeed the same as the best seed for the given S_POINT, following each call to align_top_subseqs.
+
+- I just noticed that I had neglected to update each S_POINT from the values from the best node in the heap -> doing this now:
+  * TEST PASSED!!!! YEEEEHA!
+  * tcm test still fails -> need to fix the newly-discovered problem that's occuring in hash_lookup...
+
+- NEXT:
+  * Debugg problem in TCM test.
+  * Make required documentation changes in heap.c
+  * Once the tcm test is being passed, manually verify correctness of the program; run it on the crp0 data (using the command that tim sent to me) and ask tim if the output is correct.
+  * Remove tracewrites.
+
+- Debugging TCM problem:
+  * The current question is whether, in the line of code
+"add_node_heap(curr_sp.seed_heap, seed_for_heap);"
+(from subseq7.c line 455), it is valid for "seed_for_heap" to have a NULL e_seed; ie is it valid for us to be trying to add a "NULL" seed to a heap?? If it SHOULD be valid, then the heap is not behaving as we would like it to...
+  * If it is valid for align_top_subsequences to set an S_POINT to NULL (which CAN HAPPEN, for example, if there were NOT ENOUGH MAXIMA for the seed), then it is also valid for the new seed_for_heap to be "NULL" (ie have a null e_seed and str_seed) within "update_s_point_heaps".
+  * THEREFORE: I need to ask Tim about this one...
+
+- Commiting changes:
+  * DONE.
+
+- Improving documentation in heap.c: DONE.
+
+- Continuing planning of branching search module:
+  * Reviewing paper notes, and writing complete plan.
+
+</PRE>
+</HTML>
+

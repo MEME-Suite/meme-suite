@@ -1,0 +1,148 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Convert other tissue CAGE track(s) of interest to hg16, and load up to local mirror of ucsc browser to test.
+** Implement wig file scanning program.
+*** Problem: If we store a sorted list of all windows and their scores, we would be storing > 1 billion windows. -> However this can easily be dealt with by only storing those windows with a non-zero score (the vast majority of windows will not contain data and hence will be irrelevant).
+** Implementing new branching search algorithm.
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Implementing evaluate_seed_DP:
+*** DO: ADD A NOTE SOMEWHERE STATING THAT WE COULD UNITE THE DP IN SUBSTRING SEARCH WITHOUT TOO MUCH TROUBLE, BUT I AM NOT YET DOING THAT BECAUSE "IF IT AIN'T BROKE, DON'T FIX IT."
+*** .DONE.
+** Implementing next_pY_branching:
+*** Designing first, on paper...
+** Bit of work on CAGE/HEP project:
+*** In the new data, the available tissue types are:
+UNDEFINED_TISSUE_TYPE
+adipose
+adrenal
+blood
+bone
+brain
+cecum
+cerebellum
+cerebrum
+colon
+embryo
+epididymis
+frontal
+heart
+kidney
+large
+liver
+lung
+mammary
+muscle
+occipital
+pancreas
+parietal
+prostate
+rectum
+renal
+rna_lib_id
+skin
+small
+spleen
+stomach
+testis
+thymus
+ureter
+urinary
+uterus
+*** The available cell types are:
+CRL-2429
+HB-6065
+HS181
+N/A
+RCB-0098
+RCB-0465
+RCB-0702
+RCB-0778
+RCB-0806
+RCB-0989
+RCB-1193
+U-937-1
+UNDEFINED_CELL_LINE
+UNDEFINED_PUBLIC_STAGE
+dev_stage
+preadipocyte
+processed
+*** Converting all heart and muscle .wig files from hg17 into hg16:
+**** Converting to BED format:
+foreach tissue_code (HDI HDJ HDK HEA HEB HEC)
+  gawk '/chrom/ {split($2, arr, "="); chr = arr[2]}; /^[[:digit:]]/ {print chr" "$1" "($1 + 1)" "$2}' $tissue_code".wig" > ! $tissue_code".bed"
+end
+**** Running liftover online (on mirror ucsc site on denim):
+DONE FOR ALL 6.
+**** Converting back to WIG:
+foreach tissue_code (HDI HDJ HDK HEA HEB HEC)
+  gawk 'BEGIN {chrom = ""}; /chr/ {if ($1 != chrom) {chrom = $1; print "variableStep chrom="chrom}; print $2" "$4}' $tissue_code"_Jul2003.bed" > ! $tissue_code"_Jul2003.wig"
+end
+**** Sorting lines according to first field, for each chromosome:
+foreach tissue_code (HDI HDJ HDK HEA HEB HEC)
+
+cat << END > ! tmp.py
+fileprefix = "$tissue_code"+"_Jul2003"
+import fileinput
+outfile = file(fileprefix + "B.wig", 'w')
+file1 = fileinput.input(fileprefix + ".wig")
+curr_coord_array = []
+for line in file1:
+  if (line.split()[0] == "track"):
+    print >> outfile, line
+  elif (line.split()[0] == "variableStep"):
+    if (len(curr_coord_array) > 0):
+      # Have processed a chromosome => print the sorted pairs:
+      curr_coord_array.sort()
+      for pair in curr_coord_array:
+        print >> outfile, pair[0], pair[1]
+      curr_coord_array = []
+    print >> outfile, line
+  else:
+    # Add line to array which will then be sorted
+    curr_coord = (int)(line.split()[0])
+    curr_score = (int)(line.split()[1])
+    curr_coord_array.append([curr_coord,curr_score])
+
+file1.close()
+END
+
+python tmp.py
+
+end
+**** Deleting empty lines:
+foreach file (*2003B.wig)
+  grep -Evx "[ ]*" $file > ! $file"2"
+end
+**** Adding two track lines to an appropriate place in each file:
+foreach file (HDI HDJ HDK HEA HEB HEC)
+  gawk -v file=$file 'BEGIN {strand = "+"}; /chrom=chr1$/ {print "track type=wiggle_0 name="file strand" description="file strand" visibility=full"; strand = "-"}; {print $0}' $file"_Jul2003B.wig2" > ! $file"_Jul2003_Final.wig"
+end
+**** Transferred final files to internet. The following files are now available on my home directory:
+http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/HBY_Jul2003_Final.wig
+http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/HDI_Jul2003_Final.wig
+http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/HEA_Jul2003_Final.wig
+http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/heart_muscle.wig
+http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/liver.wig
+http://research1t.imb.uq.edu.au/bailey/t.whitington/tracks2/skeletal_muscle.wig
+** Continuing next_pY_branching implementation:
+*** 
+
+
+
+
+
+
+

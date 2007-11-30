@@ -1,0 +1,173 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish experiment studying the time cost of substringX and branchW search.
+** Prepare slides for lab meeting.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Running the experiment formally:
+*** AIM:
+To assess the time cost of branching search (consisting of either branchX or branchWX), in order to find out whether it is sensible to use branching search under its current implementation and parameters. I expect that the time cost (relative to total time usage) will be acceptable under some parameters, but unacceptable under others. In particular, I predict that branching will be unappealing under the zoops and tcm sequence models. Note that we may be able to dramatically reduce time cost by reducing the central heap size, whilst only marginally reducing the performance benefit.
+*** METHOD:
+I will run MEME using the three global search options (substring only, x-branching, and wx-branching), under a set of parameters and challenge problems of interest.
+
+The only other MEME parameter we will vary is the sequence model; I want to know under which sequence models the time increase (from branching) is acceptable or unacceptable. Therefore I will run MEME under the three separate sequence models in each case.
+
+The only other variable we will study is the sequence dataset size. We need to study this because it should (in theory) affect the decision of when the time cost of branching search (relative to the total time usage) is acceptable or unacceptable. Therefore I will run MEME with each of the 9 parameter combinations (3 global searches * 3 sequence models) on two dataset sizes: (20 * 100) and (20 * 2000).
+
+I will use "challenge_reps_jaspar" to generate the datasets and to run MEME. I will specify JASPAR medium as the planted motif, although the characteristics of the planted motif should not affect time usage.
+*** WORKING:
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/10/TimeCost_Experiment":
+foreach global_search (substring x_branch wx_branch)
+  mkdir $global_search
+  cd $global_search
+  foreach seq_model (oops zoops anr)
+    mkdir $seq_model
+    cd $seq_model
+    foreach seq_len (100 2000)
+      mkdir seq_len_$seq_len
+      cd seq_len_$seq_len
+
+      @ time_elapsed = 0
+      set num_jobs_running = `qstat -u twhitington | wc -l`
+      while (($num_jobs_running > 100) || (`echo $num_jobs_running | grep -Exc "[[:digit:]]+"` != 1))
+        sleep 5s
+        @ time_elapsed = $time_elapsed + 5
+        echo "CURRENT BATCH SLEPT FOR: "$time_elapsed" SECONDS."
+        set num_jobs_running = `qstat -u twhitington | wc -l`
+      end
+
+      set branch_params = ""
+      if ($global_search == "substring") then
+        set branch_params = "-S -point_branch 2 "
+      else if ($global_search == "x_branch") then
+        set branch_params = "-S -point_branch 1 "
+      else
+        set branch_params = "-S -point_branch 1 -F -w_branch "
+      endif
+
+      echo $branch_params
+
+      challenge_reps_jaspar -n 20 -l $seq_len -w 10 -r 10 -f -pgm meme -S -mod $seq_model -F -text -F -dna $branch_params -type medium
+      cd ..
+    end
+    cd ..
+  end
+  cd ..
+end
+**** Problem: wx_branch/anr/2000 reps did not complete as it ran out of time -> Re-running that experiment:
+***** Another problem: I haven been running MEME with the profiler on. This will greatly affect time usage.
+***** Re-running experiment as above, but first erasing all files with the command:
+chromo.imb.uq.edu.au-533% rm -rf substring/ wx_branch/ x_branch/
+*** RESULTS:
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/10/TimeCost_Experiment":
+foreach global_search (substring x_branch wx_branch)
+  cd $global_search
+  foreach seq_model (oops zoops anr)
+    cd $seq_model
+    foreach seq_len (100 2000)
+      cd seq_len_$seq_len
+        pwd
+        ls RESULTS/*/*PCs | wc
+      cd ..
+    end
+    cd ..
+  end
+  cd ..
+end
+
+**** Obtaining time factor increases under the 12 (global search)/(seq model)/(seq len) combinations:
+foreach global_search (x_branch wx_branch)
+  cd $global_search
+  foreach seq_model (oops zoops anr)
+    cd $seq_model
+    foreach seq_len (100 2000)
+      cd seq_len_$seq_len
+
+      @ i = 1
+      rm -rf Time_Increase_Factors.txt; touch Time_Increase_Factors.txt
+      while ($i <= 10)
+        set branch_time = `gawk '/Time/ {print $2}' RESULTS/*/meme*.$i`
+        set ss_time = `gawk '/Time/ {print $2}' ../../../substring/$seq_model/seq_len_$seq_len/RESULTS/*/meme*.$i`
+
+        set time_increase_factor = `calc $branch_time/$ss_time`
+        echo $time_increase_factor >> Time_Increase_Factors.txt
+        @ i = $i + 1
+      end
+
+      cd ..
+    end
+    cd ..
+  end
+  cd ..
+end
+**** Obtaining a list, which I can then convert into a table of values:
+chromo.imb.uq.edu.au-583% foreach file ( */*/*/Time*txt )
+foreach? echo $file
+foreach? sd2 -se -s 4 < $file
+foreach? end
+wx_branch/anr/seq_len_100/Time_Increase_Factors.txt
+ 23.1477  0.7909   
+wx_branch/anr/seq_len_2000/Time_Increase_Factors.txt
+ 2.2337  0.0408   
+wx_branch/oops/seq_len_100/Time_Increase_Factors.txt
+ 9.5909  0.1776   
+wx_branch/oops/seq_len_2000/Time_Increase_Factors.txt
+ 1.5095  0.0495   
+wx_branch/zoops/seq_len_100/Time_Increase_Factors.txt
+ 27.9437  0.5200   
+wx_branch/zoops/seq_len_2000/Time_Increase_Factors.txt
+ 2.7601  0.0650   
+x_branch/anr/seq_len_100/Time_Increase_Factors.txt
+ 7.7404  0.1411   
+x_branch/anr/seq_len_2000/Time_Increase_Factors.txt
+ 1.4194  0.0299   
+x_branch/oops/seq_len_100/Time_Increase_Factors.txt
+ 4.1212  0.0318   
+x_branch/oops/seq_len_2000/Time_Increase_Factors.txt
+ 1.1624  0.0320   
+x_branch/zoops/seq_len_100/Time_Increase_Factors.txt
+ 11.0026  0.1190   
+x_branch/zoops/seq_len_2000/Time_Increase_Factors.txt
+ 1.5499  0.0052   
+**** Table:
+MEAN AND STD ERR OF ((BRANCHING TIME)/(SUBSTRING TIME)):
+| Seq model: | Seq length: | Branching type: |               |
+|            |             | x-branching     | wx-branching  |
+| oops       |         100 | 4.12 +- 0.03    | 9.58 +- 0.18  |
+| oops       |        2000 | 1.16 +- 0.03    | 1.51 +- 0.05  |
+| zoops      |         100 | 11.00 +- 0.12   | 27.94 +- 0.52 |
+| zoops      |        2000 | 1.55 +- 0.01    | 2.76 +- 0.06  |
+| anr        |         100 | 7.74 +- 0.14    | 23.15 +- 0.79 |
+| anr        |        2000 | 1.42 +- 0.03    | 2.24 +- 0.04  |
+N_seqs = 20
+**** The increase in time (relative to substring search only) is quite small (< 3) whenever the sequence length is 2000. It is NEVER small (it's always > 4) when the sequence length is 100.
+*** CONCLUSIONS:
+**** The results suggest that BOTH types of branching search result in an acceptable increase in time under ALL sequence models, as long as the sequence length is long enough. For sequence lengths of 2000, x-branching alone is certainly acceptable under all sequence models (with the greatest estimated time increase being 1.55), whereas wx-branching may be acceptable depending on the user's goals (greatest estimated time increase is 2.76).
+**** The results also indicate that the time cost of branching search is ALWAYS UNACCEPTABLE when the sequence dataset size is small.
+**** These results suggest to me that we should vary the heap sizes based on the input dataset size, if branching search is to be carried out.
+*** NEXT:
+**** Possibly run an experiment to test that reducing heap size (to a still acceptable size, eg "10") results in a decrease in time usage to an acceptable value, when the dataset size is small.
+**** I believe that the above approach will work, so I don't think it's worth doing an experiment to prove it. However, the exact strategy (for varying heap size in response to dataset size) may not be simple, and will require extensive further thought.
+**** I have demonstrated that branching is NOT TOO EXPENSIVE, when the conditions are right. This is a good thing, since we can clearly incorporate branching search as a default option, assuming that it has a substantial benefit (in terms of increasing PC).
+** Preparing slides for lab meeting:
+*** Summarising my past 2 weeks of work, on paper:
+*** "NEXT:"
+**** Study effect of branching of PC on the TOMPA datasets.
+
+
+
+

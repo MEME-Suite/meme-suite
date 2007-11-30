@@ -1,0 +1,151 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/10/24 09:16:34"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+<ul>
+<li>Tim mentions that MEME to going to XML output. I thought that it did text or html output?? Is MEME being updated to do XML instead?<br/>
+</li>
+</ul>
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Get web server working on research1t:<br/>
+<ul>
+<li>Can't get svn working copy going on research =&gt; Can't install the program by doing a "make install" with the "bin" directory set in "/var/www".<br/>
+</li>
+<li>I could still "play around" with web server capabilities by explicitly placing files in "/var/www"<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>NOTE: research1t has the "nautilus" file browser installed, although it doesn't immediately work with X (emacs, in comparison, does work).<br/>
+<ul>
+<li>This is fixed by using the "-Y" x forwarding flag rather than "-X".<br/>
+</li>
+<li>As it turns out, nautilus also seems to be available on chromo.<br/>
+</li>
+<li>Modifying nautilus settings so that the old file browser approach is used:<br/>
+Open a terminal and type gconf-editor.
+Click on apps
+Next click on nautilus
+Select preferences and enable always_use_browser
+
+</li>
+</ul></li>
+<li>Found out how to get rid of the flashing items in the "ls" command output:<br/>
+<ul>
+<li>Copy the /etc/DIR_COLORS to ~/.dir_colors, and then remove entries with "05", which indicate "flashing text".<br/>
+</li>
+</ul></li>
+<li>Learning about perl cgi scripts by experimenting in /var/www of research1t:<br/>
+<ul>
+<li>Write a simple perl cgi script, which takes something the user types in and then displays it on a web-page. Get the script to work by placing it in the correct location.<br/>
+</li>
+<li>I don't know how to get the script to EXECUTE, rather than just being displayed by the browser.<br/>
+<ul>
+<li>Looking at some examples from existing html services with cgi scripts on research1t:<br/>
+<ul>
+<li>There's an example in the huber lab:<br/>
+<a href="http://research1t.imb.uq.edu.au/huber/illumina/cgi-bin/search.cgi">http://research1t.imb.uq.edu.au/huber/illumina/cgi-bin/search.cgi</a> (and other cgi scripts in this cgi-bin directory) seems to function, although they seem to be used from within other web-pages (eg <a href="http://research1t.imb.uq.edu.au/huber/illumina/index.shtml">http://research1t.imb.uq.edu.au/huber/illumina/index.shtml</a>, which incorporates search.cgi, according to the page source).
+Those cgi scripts are executed, rather than simply being displayed. The question is: How does the appache http server know to execute these scripts, rather than displaying them? From the limited reading I have done, it seems this is determined by the server's configuration. I may have to ask Matthew Bryant how the research1t server is configured, with regards to which cgi scripts are executed and which are not.
+</li>
+</ul></li>
+<li>This topic seems to be covered on page 12 and 13 of the perl/cgi book.<br/>
+<ul>
+<li>Location of cgi scripts is a security issue. The book says that if cgi scripts are located inside the document root (where a client may browse to), then the use of symbolic links can result in the user having access to the cgi source code, which presents a security risk.<br/>
+</li>
+<li>The book specifically says that configuring cgi scripts by extension is insecure. Yet, this SEEMS to be how research1t is configured. Must ask Matthew about this (say that "I read it is insecure, and where should I be placing my cgi scripts for execution?").<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>JSP notes:<br/>
+<ul>
+<li>"Tomcat implements the servlet and JSP specifications from Sun Microsystems" =&gt; Allows java code to run in cooperation with a web server (Apache in particular?).<br/>
+</li>
+<li>JSPs are compiled into Java Servlets. It sounds to me like JSP might be complete overkill for our purpose.<br/>
+</li>
+<li><br/>
+public interface Servlet
+
+<p>
+Defines methods that all servlets must implement.
+</p>
+<p>
+A servlet is a small Java program that runs within a Web server. Servlets receive and respond to requests from Web clients, usually across HTTP, the HyperText Transfer Protocol. 
+</p></li>
+<li>I think a small servlet is probably the way to go.<br/>
+
+
+
+
+
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/10/24 09:16:34</p>
+</body>
+</html>

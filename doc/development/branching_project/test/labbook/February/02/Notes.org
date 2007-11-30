@@ -1,0 +1,57 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Try to resolve difference between estimated hash_table memory usage and memory usage reported by chromo output files. DONE.
+** Regardless, I may need to introduce an extra hash_table for seeds that have been branched from, and doing so may fix the memory usage issue. STOPPED.
+** I need to adjust heap size in response to dataset size, but I need to discuss this with Tim...
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** How does the queueing system determine the memory usage of a job?
+*** It reports the Max physical memory (ie the ram) and the Max virtual memory (ie the ram + the swap space) usages. Is this for the node, or just for the processes that are started by the commands in the script?
+*** I suspect that virtual memory usage is ALWAYS large, regardless of the commands run. Testing this hypothesis by submitting a simple job via the following commands:
+cat << "END" > ! job.tmp
+#!/bin/csh
+echo "Running job..."
+free -m
+echo "Finished job."
+"END"
+qsub job.tmp
+**** Aha! The reported max virtual memory usage is 132MB. The max physical memory is reported at 3MB. To me this means that a maximum of 129MB swap space was used during execution of the job. This seems strange. HOWEVER regardless of the reason, it accounts for part of the discrepancy between theoretical MEME memory usage and the max virtual memory usage reported in the queue output files.
+*** The above analysis suggests that the queueing system looks at memory usage of the node, rather than the processes started in the job; How could "free -m" possibly use 132MB of memory?!
+*** Ask Matthew how it does it.
+** What do I need to do in order to introduce a hash_table for seeds that have been branched from?
+1. Replace the name "seed_ht" with "evaluated_seeds_ht".
+2. Generate an extra seed hash table at the same time, and call it "branched_seed_ht".
+- Choose an appropriate number of bins - how should this be done??
+3. Pass the evaluated_seeds hash table to substring search as is currently done, but pass BOTH hash tables to branching search, which passes them to do_branch.
+4. Inside do_branch(): For each seed in the "branch_heap" (ie heap being branched from), check if the seed is present in "branched_seed_ht". If not, then add it to the hash table and perform the branching using the existing code inside the for loop. If so, then ignore the current seed.
+*** This seems quite simple => Implementing.
+** Running meme and following progression of memory usage with "top", it seems that meme.bin DOES INDEED end up using much more than 200m of memory, according to the "RES" and "VIRT" fields of top. => I suspect there is ANOTHER cause for the large memory usage, as I calculated that the evaluated_seed_ht should only take up around 100MB in that specific case (given the number of entries in the hash table at the end of execution). HOWEVER, I will introduce the "branched_seed_ht" and see what difference that makes.
+** Implementing branched_seed_ht:
+*** Replaced names.
+*** What is the estimated maximum number of novel seeds that are branched from during branching search??
+**** If *every* seed encountered is NOT located in the branched_from hash table, then it is:
+B*H*3*W*N*X, where X = number of times branching search is performed (= 0, 1 or 2).
+**** The maximum value is about 200000.
+**** !?!: Will introducing an extra hash table actually reduce the size of the evaluated_seeds_ht?? Won't the evaled ht record all novel seeds regardless??
+***** Introducing an extra hash table will not reduce the space usage of the existing one; when a seed is branched from FOR THE FIRST TIME, all it's "child" seeds will be added to the evaluated_seeds_ht.
+*** Stopping implementation, as the extra hash table won't solve the problem. Note that REPLACING the "evaluated seeds ht" with a "branched seeds ht" may reduce the problem, but at the expense of greater time usage.
+** Tasks remaining (that don't require feedback from Tim):
+*** Clean up MEME code
+*** Perform SVN merge
+*** Make improvements to the branching search paper
+** More reading on Perkins group projects. 
+

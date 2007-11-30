@@ -1,0 +1,45 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Ask Tim about read_logodds:
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Use updated formula for calculating P_E.
+** Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.
+
+* OTHER TASKS:
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+
+* WORKING:
+** Using new P_E formula:
+*** .DONE.
+** Changing output so it does a single line of output when requested:
+*** Chromo slomo. Work on this later.
+** Trouble-shooting compilation of sources_of_error.tex:
+*** Empty tex file (containing only import of bioinfo.cls) STILL gets "Undefined control sequence" message.
+*** The problem is to do with the retrieval of the sty, cfg, cls, and/or fd files, through the use of environment variables. The file compiles when I copy all of these formatting files into the directory that the tex file is in, when I compile.
+*** Clearly this solution is only temporary.
+** Generating latex section for results:
+*** Pasting figures:
+**** Starting new paper: Naming it "branching.tex".
+***** Naming is a bit confusing because now there are three bs papers: "branching_search.tex", "branching.tex", and "branching_paper.tex". Hopefully I can soon merge these all into one.
+** Output -> single line with switch:
+*** 
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,157 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/02/02 13:09:52"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Draw conclusions on the ZOOPS tompa experiment. DONE.<br/>
+<ul>
+<li>Possibly see whether the objective function score is improved (on average) under branching search.<br/>
+</li>
+</ul></li>
+<li>Write slides for group meeting. DONE.<br/>
+</li>
+<li>Decide on the default MEME parameters?? No; wait until Tim replies.<br/>
+</li>
+<li>Investigate memory usage issue.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>CONCLUSIONS on ZOOPS tompa experiment:<br/>
+<ul>
+<li>We have no evidence that branching search improves performance on the Tompa datasets.<br/>
+</li>
+<li>HOWEVER: Perhaps it *DOES* help on this *type* of data, but the amount of improvement is relative to the level of performance, and so we don't see any significant improvement. ie: Was it realistic to expect to observe an improvement of &gt; 0.01, when the total PC on these datasets is only 0.03?<br/>
+<ul>
+<li>I need Tim's opinion on this before I can decide on the default meme parameters.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Investigating memory usage:<br/>
+<ul>
+<li>On 2 of the &gt; 300 MEME executions (in the FIRST of the 2 Tompa experiments), the amount of memory usage was too great for the memory available on the compute node. Memory usage also appeared to be large for the other jobs. This indicates that memory usage is still a problem (even though I fixed those memory leaks).<br/>
+</li>
+<li>I suspect the seed hash table is the cause of this problem. =<br/>
+</li>
+<li>Verifying that the evaluated-seed hash table is to blame:<br/>
+<ul>
+<li>Edit the meme source code to print out the size of the hash table at the end of global search.<br/>
+</li>
+<li>See if the value printed out accounts (approximately) for the memory usage.<br/>
+</li>
+<li>Editing meme source code to print the size of the hash table at the end of global search:<br/>
+<ul>
+<li>PROBLEM: The hash_table class does not record the number of ELEMENTS currently in the hash table; When "hash_insert" or "hash_remove" is called, no count variable is edited. I think I can easily change this, by maintaining an appropriate variable that is stored in the "hash_table" struct.<br/>
+</li>
+<li>Modifying hash_table.h and hash_table.c, adding an extra attribute to the class: DONE.<br/>
+</li>
+<li>Using "get_num_entries". DONE.<br/>
+</li>
+</ul></li>
+<li>Running MEME on a (reasonably) high memory-usage problem. In "/home/twhitington/temporary/February/1":<br/>
+meme /home/twhitington/TOMPA_analysis/Datasets/Real/hm16r.fasta -dna -text -revcomp -mod anr -print_pred -point_branch 0 -w_branch -branching_factor 5 -main_hs 100 &gt; &amp; ! tmp.txt
+<ul>
+<li>I'd like to know how much memory the command is consuming, but I don't know how to do that. Is there a unix command (similar to "time") that would do this for me?<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Preparing slides: DONE.<br/>
+<ul>
+<li>Asking if anyone knows how to measure program memory usage...<br/>
+</li>
+</ul></li>
+<li>Memory usage: Does the seed hash-table account for the apparently-high memory usage??<br/>
+<ul>
+<li>In the meme execution above, the seed hash-table contains 1842320 entries at the end of global search. I think each of these entries consumes (L+4+4+8+8) bytes, where L is the length of the seed. This can range between 8 and 50, so maybe it's L = 30 on average. =&gt; Each entry can be expected to consume about 54 bytes =&gt; In this example the seed hash-table should have consumed about 100MB in this example. This is quite different to the maximum "virtual" memory usage of ~500MB reported in the chromo job "out" files... This seems odd given that, in each job, only one meme execution should be occurring at a time.<br/>
+<ul>
+<li>To resolve this discrepancy, I would like to know FOR SURE the MAXIMUM amount of memory that this execution uses.<br/>
+</li>
+<li>HOWEVER, even now, may 100MB is too much memory usage??<br/>
+
+
+
+</li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/02/02 13:09:52</p>
+</body>
+</html>

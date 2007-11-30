@@ -1,0 +1,75 @@
+<HTML>
+<PRE>
+
+24-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Fill in last fortnight's timesheet. DONE.
+
+- CVS checkout meme (the centre, not the branch). DONE.
+
+- Start on branching search program design. (DONE).
+
+- Changes made to subseq7.c still need to be debugged. TOMORROW.
+
+- Look at assertion module that Bill Noble has suggested: DONE.
+
+- Email Tim re: Scoring of (seed')s during branching search. LATER, MAYBE.
+
+- Remaining to do:
+  * Documentation
+  * Propagation of parameter values from command line to heap initialisation and
+to branching search.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Filling in timesheet. DONE.
+
+- CVS update, and CVS checkout of the *central* meme code:
+  * I had previously accidentally checked out meme and meme old. I am almost
+certain that I can delete those copies, but since they are only using 11mb, I
+will instead move them into a dir "not_used".
+  * Trying "cvs checkout meme":
+    + This and "cvs checkout meme-rocks" did not work.
+  * Moving my dir, "meme-rocks-branching", to a different name (temporarily),
+and then performing a complete cvs checkout:
+    + "cvs update meme-rocks" worked.
+    + "ls -ralg * | grep -o "Jan.*" | sort" reveals that the development docs
+have not been modified recently (amongst those files edited recently).
+
+- Doing planning for branching search module (on paper):
+  * The trickiest thing is how I should compute the score for each seed' (within
+Hamming distance 1 of a seed from an S_POINTs seed_heap). p(Y_ij | theta) is
+calculated for each i and j, for the given seed', but the subsequent
+interpretation of each of those p(Y_ij | theta) values depends on the n_sites
+value for the given S_POINT.
+  * When scores were calculated in the INITIAL stage (in which the seeds being
+evaluated were taken directly from the data), the p(Y_ij | theta) values were
+the same for all S_POINT objects with a given value of w. Now, when we are
+calculating the scores for (seed')s taken from the heap of each given S_POINT,
+the p(Yij | theta) values will be different for ALL different S_POINTS, as theta
+is different for every seed' in every S_POINT object. Therefore we will need
+to write an alternative to score_llr_pop, which acts on individual (seed')s from
+individual S_POINT heaps, rather than acting on a seed SHARED by multiple
+S_POINTS and setting their corresponding values accordingly. -> I NEED TO
+CONFIRM THIS BY EMAILING TIM; PREPARE EMAIL TODAY.
+  * Drawing representation of bs algorithm. DONE.
+
+- I am now ready to design the branching_search module, in terms of the
+functions comprising it. (ON PAPER).
+
+- I have a fair idea of the module structure. Now I need to figure out how DP
+comes into play and exactly how it works... May need to refer back to the
+paper that described DP in order to understand it. Understanding get_pY and
+next_pY is also helpful/necessary at this stage.
+  * I kind of understand the DP where Pr(Yi(j+1) | theta (k,l+1)) was
+calculated using Pr(Yij | theta(k,l)). Now I should draw how dynamic programming
+is supposed to work in the context of branching search. DONE.
+  * I have a general idea of how DP is to be employed when calculating the
+Pr(Yij | (theta from seed'X)). Next, I should write the algorithm for
+DP, thus expanding my description of the branching search algorithm.
+
+
+</PRE>
+</HTML>
+

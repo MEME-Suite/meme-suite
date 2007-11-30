@@ -1441,9 +1441,10 @@ static SORT_SEQ *get_scores(
 	set flag if sequence is known positive and doing ROC 
       */
       if (kmotifs) {
-	if (hash_lookup(sample_name, 1, motif[0].ht)) {
+        int hash_value;     // dummy
+        if (hash_lookup(sample_name, 1, motif[0].ht, &hash_value) != NULL) {
 	  seq->known_pos = TRUE;
-	} else if (hash_lookup(sample_name, 0, motif[0].ht)) {
+        } else if (hash_lookup(sample_name, 0, motif[0].ht, &hash_value) != NULL) {
 	 /* skip sequences labeled col=0 in .tag file; "?/P" in Prosite */
 	  (*n_hits)--;
 	} else {
@@ -1583,7 +1584,7 @@ static int get_motifs(
     read in log-odds matrices 
   */
   nmotifs = read_log_odds(xlate_dna, nlogodds, alphabet, blast_alphabet,
-    p, range, los, f);
+    p, range, los, f, NULL);
 
   /*
     check that at least one motif was read

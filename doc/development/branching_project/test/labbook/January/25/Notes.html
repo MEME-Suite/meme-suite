@@ -1,0 +1,170 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/29 10:40:13"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Idea for HEP/CAGE project:<br/>
+<ul>
+<li>Proof of concept (ie proof that it is worth-while combining these large-scale datasets): Just try to verify that highly methylated genes display lower transcription than genes with low levels of methylation.<br/>
+</li>
+</ul></li>
+<li>Finish modifying calc_pc.py.<br/>
+</li>
+<li>Obtain results from the recent experiment, using calc_pc.py.<br/>
+</li>
+<li>Write slides for group meeting.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Modifying calc_pc.py:<br/>
+<ul>
+<li>Impl spec:<br/>
+<ul>
+<li>Introduce a proper method for parsing the command line arguments, so it can cope with the requests for printing nTP etc instead of just PC.<br/>
+</li>
+<li>We are changing the format processed by parse_sites. Note that it will still be compatible with previous formats for all previous cases in which the sites are all on the positive strand.<br/>
+<ul>
+<li>No longer assign a curr_site_strand to each site in parse_sites.<br/>
+</li>
+</ul></li>
+<li>Introduce a function to MERGE overlapping sites in a set of unmerged sites:<br/>
+While there is a site in the unmerged set U:
+Take any of the sites in U. Let it be S.
+Consider each of the other sites in U:
+If the current site overlaps S, then modify S to encompass the current site
+Move the current site (which can not undergo any more merges) into the set of MERGED sites.
+</li>
+<li>Invoke the above function after parsing the sites files.<br/>
+</li>
+</ul></li>
+<li>Implementing:<br/>
+<ul>
+<li>Introducing a proper command line parser:<br/>
+<ul>
+<li>I looked into "optparse" previously. I decided against using it before because it did not support required arguments.<br/>
+</li>
+<li>I'll use it in calc_pc.py.<br/>
+</li>
+<li>Done.<br/>
+</li>
+</ul></li>
+<li>Modifying parse_sites to disallow negative coordinates: Done.<br/>
+</li>
+<li>Writing the function to merge overlapping sites:<br/>
+<ul>
+<li>Perhaps I should create a "site" object? It will neaten things. -&gt; Do this after lunch.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Writing group meeting slides: DONE.<br/>
+</li>
+<li>Determining how good my time usage predictions were. In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/23/Branching_TOMPA/RESULTS":<br/>
+rm -f time_comparison.txt; touch time_comparison.txt
+foreach file (`grep -Eo "/home[^ ]*meme_output_.*.txt" AllCommands.txt`)
+set actual_time = `gawk '/Time/ {print $2}' $file`
+set predicted_time = `grep $file AllCommands.txt | gawk '{print $NF}'`
+echo $actual_time" "$predicted_time" "`calc $actual_time/$predicted_time` &gt;&gt; time_comparison.txt
+end
+</li>
+<li>Continuing work on calc_pc.py:<br/>
+<ul>
+<li>Introducing a "site" object, to replace the dodgy tuple that I am presently using:<br/>
+<ul>
+<li>I already have a "Site" object inside the module "motif_site.py". However that object contains TOO MUCH information. In calc_pc.py we are just interested in the LOCATION of the site relative to the 5' end of the positive strand. We don't care about the sequence itself or whether it occurs on the positive or negative strand.<br/>
+</li>
+<li>One solution is to call the new class "site_location" or something similar. Instances could be generated without being related to the "Site" object. HOWEVER, it *may* be tempting in the future to somehow use "site_location" and "Site" objects in combination. Eg. we could modify "Site" to make "site_location" a component, or we could write a new function (a method of Site??), which returns a site_location for a given Site.<br/>
+</li>
+<li>Another approach is to use an existing class for the current purpose. I don't like this approach so I'll take the approach above instead.<br/>
+</li>
+<li>I think it makes sense to introduce a very abstract class. I will call it "SequenceRegion". In fact, the "Site" class could inherit from the SequenceRegion class... But I won't implement this yet.<br/>
+</li>
+</ul></li>
+<li>I have introduced the concept of a sequence region. In fact, calc_pc.py can be equally applied to protein data and other sequence data, so I will update it to consider "regions" as opposed to "sites".<br/>
+</li>
+</ul></li>
+<li>Finished implementing calc_pc.py. Next, test and debugg.<br/>
+
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/29 10:40:13</p>
+</body>
+</html>

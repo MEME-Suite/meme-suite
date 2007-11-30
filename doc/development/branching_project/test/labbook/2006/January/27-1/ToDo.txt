@@ -1,0 +1,47 @@
+27-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Complete debugging of changes to subseq7.c.
+
+- When I've finally gotten rid of this horrible bug, removea all tracewrites introduced.
+
+- Write a more detailed algorithm for branching search, which includes an outline of the dynamic programming:
+  * Will need to understand next_pY at some point so that I can write my own.
+  * Will need to make decisions about how the DP is to be performed; which calculation results are going to be reused?
+
+- Remaining things to do:
+  * Documentation
+  * Propagation of parameter values from command line to heap initialisation and to branching search.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Find out about the apparent problem with the heap:
+  * Get together the tracewrites that suggest there is a problem.
+  * Ask emma if I'm using the object correctly.
+  * The problem is that the SEEDs that I am adding to the heap sometimes have the same key as existing nodes in the heap.
+  * get_seed_key seems to be acting strangely...
+  * Perhaps I need to go back to my seed_tests unit testing to eliminate the problems.
+
+- Debugging get_seed_key, from seed-tests.c:
+  * I THINK I've discovered the error; it's a really obscure one...:
+    The character 0 seems to be the same as '\0' for the purpose of terminating strings.
+  * The problem is to do with my unusual/interchanged use of strings and character arrays. For example, if e_seed, which is an array of small integers (chars) contains the character 0 (not '0'), then it will be interpreted as indicating the end of the string.
+  * I suspect I will have to either store an actual string or convert the array of small integers to some kind of string "on the fly". Will implement the second option in order to see if that fixes the problem -> think about this in more detail later.
+  * The "quick fix" APPEARS to have eliminated the problem... => confirm this, and then come up with a REAL solution.
+  * Lack of confidence with the printf statements is slowing me down.
+
+- * The top of the heap seems to have the same SCORE as the top value (recorded in an array), although the actual e_seed is different. Not sure if this matters. It probably does; it would seem strange if two SEEDs had the same score whilst having different e_seed values...
+  * Another obscure error:
+    + The scoring of a given s_point is not happening reliably... Because the loop is EXITED if not enough maxima are identified!!
+    + I SUSPECT that my ASSERTIONS are WRONG (ie that it is actually valid for an S_POINT to NOT be set during align_top_subsequences), but I don't have the brain power to be sure right now.
+
+- Now gdb is refusing to work, again. 
+  * Directly editing the f***ing makefile, removing optimisation options.
+  * gdb needs to be invoked with "src/meme.bin" when running gdb from the parent directory.
+  * 
+
+
+
+
+
+

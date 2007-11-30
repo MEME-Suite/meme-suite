@@ -1,0 +1,128 @@
+<HTML>
+<PRE>
+
+19-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- CVS update.
+- Email IT guys about monitor base: 62233. (TICKET #: XPP-69929).
+- Plan modifications to S_POINT, implement, (DONE) and test (NA).
+- Plan modifications to get_nsites0, and implement. DONE.
+- Plan modifications to subseq7; may need to do a review of the theory involved
+first.
+
+- Email Melissa, and email what's his name (sax teacher guy).
+--------------------------------------------------------------------------------
+WORKING:
+- Accidentally did a CVS update in a parent directory of meme-rocks-branching.
+This shouldn't matter, though.
+	* CVS update: Tim added comments to files "src/dsearch.c src/heap.c"
+" src/subseq7.c src/include/heap.h" in order to help with the implementation.
+	* Printing section of meme.h.
+
+- Modifications to S_POINT:
+	* Modify definition of S_POINT within meme.h
+	* Are there "methods" associated with S_POINT objects?:
+		+ S_POINT objects were designed with a less OO focus; there are no
+"methods" associated with S_POINT "objects", at least not in meme.c.
+		+ It seems that instead, fields of S_POINT objects are explictly set
+one by one after space has been allocated for the object.
+	* THEREFORE: I will just go ahead and update meme.h. When I start to modify
+get_nsites0, I will discover if/where any such changes should occur.
+
+- Modifying S_POINT definition:
+	* THE ABOVE PLAN FITS IN WITH WHAT TIM WAS SAYING; because we are only
+ADDING things to S_POINT, previous uses of it's interface should still work
+without requiring any changes.
+	* DONE; there are no tests as such to carry out, because there are no
+functions that act in a modular fashion on S_POINT objects (AFAIK).
+
+- Planning modification to get_nsites0:
+	* Perhaps get_nsites0 is close to being a modular function for S_POINT
+objects?? Printing it out... This idea is consistent with the description of
+the functions in starts.c:
+"Routines to set up an array of starting points for EM.".
+	1. Modify seed.h and seed.c, to provide a "get_seed_key" method. (DONE)
+	2. Introduce the (very short) changes to get_nsites0 and get_starts
+		DONE.
+	3. Compile and check that my changes (including introduction of seed.h
+and seed.c, which now interact with meme via the heaps created in get_nsites0,)
+did not break the system; check that meme still works.
+	* get_seed_key:
+		+ This method returns a void pointer. HOWEVER, I *CANNOT* simply
+return a pointer to the char array e_seed, because this is NOT A STRING; the
+problem arises when the hash table tries to process the key with the hash
+function. The function "hash_insert" needs a STRING, rather than just a
+character array, because the function "strlen" is called on the item. The only
+viable alternative would be if the SIZE of the array was passed to hash_insert
+along with the pointer to the start of the array (I remember reading something
+about this in the C reference; this is a difference to java). THEREFORE, I
+DO need to return an actual STRING object in my get_seed_key function. There
+are hence TWO OPTIONS:
+			1. Store a string representation of the object in the SEED
+object type. I may need to resort to this later anyway, if a readable string
+representation of the object needs to be accessed often.
+			2. Perform a conversion to generate a string object. This
+is undesirable if it ends up being an expensive operation. I suspect it will
+be an expensive operation...
+		+ Actually, there seems to be a third option: Just store e_seed,
+but store it as a string, rather than an array of small integers (ie
+characters). In terms of implementation, this simply means that e_seed needs
+to be made one unit longer, with a '\0' character appended to the end. e_seed
+could then be used as a character array (by passing the start of it with the
+length of it, w), or as a string (by simply passing the start of the array,
+with the knowledge that it is a string). YES. I will take this approach, and
+change it if necessary at a later point. Documenting this fact in seed.h.
+
+- Made changes to seed.c and seed.h to allow get_seed_key. Modifying
+get_nsites0 and get_starts:
+	* DONE.
+
+- Compiling system and testing that meme still works... AFTER THAT, do some
+tests using printf statements demonstrating that the heaps exist, as desired:
+	* Compilation: All the files should be in the right place... However, I
+will probably need to edit the Makefile.am file, so that seed.c and seed.h are
+compiled.
+		+ I included the instruction to compile seed.c (in order to compile
+meme-bin) in the Makefile, and it appeared to change compilation behaviour; now
+the compiler is producing errors relating to seed.c, as expected.
+		+ "make" command completed.
+		+ Installed.
+		+ Testing that meme still works:
+			1. Run the tests as specified in the doc/development dir.,
+to ensure that normal output is still obtained:
+				- Had trouble getting the genpezner.py script to run.
+				- Ran the other test, and the output appeared basically
+correct; no errors were reported.
+			2. Introduce some printf statements to describe the heaps
+stored in the S_POINT objects:
+				- The code I wrote has been compiled and included
+correctly. I will not pursue further tests at this point as the developer
+docs say that we should only test the existing framework extensively when
+extensive changes have been made.
+
+- Commiting the changes to the CVS repository:
+	* DONE. Note: Perhaps the notes submitted to the CVS repository should be
+shorter; they may cluster the tops of the edited files.
+
+- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

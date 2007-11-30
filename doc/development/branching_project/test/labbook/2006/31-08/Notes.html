@@ -1,0 +1,162 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/09/01 14:18:18"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">IDEAS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">IDEAS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Get photo taken: Anne tobin on L5 north is the floor manager, with the camera.<br/>
+</li>
+<li>Document (in sourcers_of_error.tex) and implement the updated method for calculating Pr(B).<br/>
+</li>
+<li>Implement the new method for calculating PC.<br/>
+</li>
+<li>Remove trace-writes used during debugging above.<br/>
+</li>
+<li>If the above point does not explain PC differences: Find out why the empirically-observed PC is higher than the theoretical maximum PC.<br/>
+</li>
+<li>Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.<br/>
+<ul>
+<li>Inserted figures.<br/>
+</li>
+<li>In results, write captions for figures, and then write a paragraph for each figure.<br/>
+
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Ask Tim about read_logodds:<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+</li>
+<li>Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.<br/>
+</li>
+<li>Run on zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).<br/>
+</li>
+<li>Fix "challenge_reps_jaspar" so that the "-first_r" switch works.<br/>
+</li>
+<li>Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -&gt; No; Tim doesn't want me to work on this problem.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Continuing implementation of new PC calculations:<br/>
+<ul>
+<li>Testing/debugging:<br/>
+<ul>
+<li>Individual module testing proved very difficult using "check". I won't try to do that now. Instead, will debugg using tracewrites/gdb during normal execution.<br/>
+</li>
+<li>"get_P_ov_1" is correct under inputs "0.011028, 100, 10".<br/>
+</li>
+<li>Should the final pdf (for the number of overlaps in n sequences each containing w sites) SUM TO 1?? Surely it should; it's a pdf! -&gt; Bug fixed; now it sums to 1.<br/>
+</li>
+<li>Overlaps which are a multiple of 10 are MUCH MORE PROBABLE than other overlaps. This makes sense, when you think about it.<br/>
+</li>
+<li>I'm now fairly confident that calc_E_PC returns the correct value -&gt; BUT DO FURTHER TESTING (eg error value testing -&gt; provoke assertion violations).<br/>
+<ul>
+<li>NOW: Quickly running the updated program on JASPAR medium:<br/>
+set i = 1
+rm -f results.tmp; touch results.tmp
+while ($i &lt;= 200)
+echo "10 4 -1 0" &gt; ! motif.tmp
+echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -s $i -strata 5 -cols all | gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log(4*$1), 144.27*log(4*$2), 144.27*log(4*$3), 144.27*log(4*$4)}' | sed -e 's/inf/1000/g' &gt;&gt; motif.tmp
+calc_site_id_err motif.tmp -min_len 600 -n_seqlens 1 -nseqs 20 -print_pc | gawk '/#600/' &gt;&gt; results.tmp
+calc_site_id_err motif.tmp -min_len 600 -n_seqlens 1 -nseqs 20 -print_pc | gawk '/ 600/' &gt;&gt; results.tmp
+@ i = $i + 2
+end
+gawk '/#600/ {print $3}' results.tmp | sd2 -s 8 -se
+</li>
+<li>Result:<br/>
+0.86691000  0.00297403   
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Figuring out how to *correctly* calculate Pr(not_B,T):<br/>
+<ul>
+<li>On paper.<br/>
+</li>
+<li>.DONE.<br/>
+
+
+
+</li>
+</ul></li>
+<li>Writing an updated draft of the documentation describing how to calculate Pr(B) and Pr(not_B,T):<br/>
+<ul>
+<li>Moving Pr_E calculations inside a function, and reprogramming to use the new and correct approach:<br/>
+<ul>
+<li>We are getting rid of "P_t" and "P_b": they are no longer used when calculating P_E. Instead, we are using P_t0 and P_b0. This changes the output from the program. Now, we are only interested in P_B and P_^B,T. Hence the program will ALWAYS need to know which sequence length to use (although use of a default is fine).<br/>
+<ul>
+<li>I'll edit the program, and think about the output later.<br/>
+
+
+
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/09/01 14:18:18</p>
+</body>
+</html>

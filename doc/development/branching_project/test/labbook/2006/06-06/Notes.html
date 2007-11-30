@@ -1,0 +1,99 @@
+<HTML>
+<PRE>
+06-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- We wish to characterise the space of possible global search seeds in the JASPAR 2 challenge problem, where the motifs are 10 nucleotides long:
+  * For each challenge problem dataset instance:
+    + Calculate the PC for each seed
+    + Calculate the IC for each seed
+
+- THEREFORE:
+  * Adapt branching search dynamic programming (next_pY_branching) so we can use it for getting Pr(Xij|M) for Ms resulting from the successive seeds in the exhaustive exploration of all 4^10 possible seeds.
+  * Write functions to calculate the PC and IC of a given site alignment.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Deciding how to record the appropriate pY arrays. I've almost completely decided to record these arrays, rather than suffering the increase in time incurred when using the previously-evaluated letter's py array as the previous array every time:
+  * The "pY-dependencies" can be described relatively easily when the seeds are considered to be related to each other via a tree structure, where an extra seed letter corresponds to an extra level in the tree.
+  * Just talked to Tim about the problem. Agreed to go with the recursive problem description instead.
+  * NOW: Implement the recursive solution to the problem.
+
+- I'll implement the solution in a distinct module, "explore_seeds.c". I will try to minimise dependencies on existing MEME data-structures and functions, so that I can pull the code out of MEME and make it a program in its own right, if that is what we decide to do.
+  * Functions that I will have to write include:
+    + update_pY(char letter, old_pY, new_pY, ...)
+    + explore_seeds(...): Consider all possible seeds in the specified sub-tree; print the desired information for all such seeds.
+    + print_seed_info(...): Print out IC and PC information for the specified seed, given the pY array of that seed. Will probably only print the info if the IC and/or PC value(s) lie(s) in a particular range.
+  * Will probably call this function directly in "main()".
+  * I "may as well" include the infrastructure for ic -> affects how I deal with pY arrays.
+  * In global search, each pY array is contained by a sample (ie a sequence). I could possibly get away with a simpler data structure, but instead I will use the existing sample class (eg I need its "seqlen" attribute to know the length of a given array).
+    + To do its job, a given node in the tree of all seed sequences (ie a given call to explore_seeds) needs to know the actual sequences in the dataset, as well as the pY arrays as were set under the PARENTAL node.
+
+- Looking at how long unix's "sort" facility takes. Presumably the time-order complexity is O(n*logn) (eg merge-sort, quick-sort), but the question is: will it be able to handle a file with a million elements, and do so in only a few seconds?
+  *
+rm -f tmp.txt
+touch tmp.txt
+set i = 1
+while ( $i < = 100000 )
+  echo "i = "$i >> tmp.txt
+  @ i = $i + 1
+end
+time sort -r -k 3 -n tmp.txt > ! tmp2.txt
+  * Note that in the above example, the data are all sorted to begin with... NO GOOD! -> Wrote small c program instead.
+chromo.imb.uq.edu.au-95% a.out 1 1000000 > ! tmp.txt
+chromo.imb.uq.edu.au-96% time sort -r -k 3 -n tmp.txt > ! tmp2.txt
+11.578u 0.196s 0:11.97 98.2%    0+0k 0+0io 0pf+0w
+    + Therefore it takes around 12 seconds to sort one million numbers. Quite impressive -> Will therefore print ALL output, even tough it will produce alot of output (about 10 megabytes per run of "explore_seeds").
+  * ic: Is proving to be a pain in the neck => won't bother implementing.
+  * A concern: Samples are normally set up by dynamicly allocating space for res, resic, pY, seq etc.. This is probably inappropriate for us given that we will need to generate the n samples around 10^6 times.
+    + Overcoming this by imposing a maximum sequence length of 10000, and allocating memory statically.
+    + This is turning into a train-wreck...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

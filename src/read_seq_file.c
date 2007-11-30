@@ -12,6 +12,9 @@
  * add '\r' character to look for when delimiting strings
  * this is a fix for cygwin newline representation
  *
+ * Revision 1.2.2.1  2006/01/13 02:34:43  twhitington
+ * Replace hash.(c,h) with new and improved hash_table.(c,h).
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -98,7 +101,8 @@ static SAMPLE *create_sample(
   char *alpha,		/* the alphabet */
   long length,		/* length of sequence */
   char *name,		/* name of sample */
-  char *sequence  	/* the sequence */
+  char *sequence,  	/* the sequence */
+  char *descript        ///< Description of the sample
 );
 
 /* local variables */
@@ -197,14 +201,15 @@ extern DATASET *read_seq_file(
     }
 
     /* ignore duplicate (same sample name) sequences */ 
-    if (hash_lookup(sample_name, 0, ht_seq_names)) {
+    int hash_value;		// dummy
+    if (hash_lookup_str(sample_name, ht_seq_names, &hash_value) != NULL) {
       fprintf(stderr, "Skipping sequence '%s'.\n", sample_name);
       myfree(sample_name);
       myfree(sample_de);
       myfree(sequence);
       continue;
     }
-    hash_insert(sample_name, 0, ht_seq_names);  /* put name in hash table */
+    hash_insert_str(sample_name, ht_seq_names);  /* put name in hash table */
 
     n_samples++;
 
@@ -212,7 +217,7 @@ extern DATASET *read_seq_file(
     if (drand48() >= 1 - seqfrac) {
 
       /* create the sample */
-      sample = create_sample(alpha, length, sample_name, sequence);
+      sample = create_sample(alpha, length, sample_name, sequence, sample_de);
       if (sample == NULL) {error = TRUE; continue;}
 
       /* record maximum length of actual sequences */
@@ -294,7 +299,8 @@ static SAMPLE *create_sample(
   char *alpha,		/* the alphabet */
   long length,		/* length of sequence */
   char *name,		/* name of sample */
-  char *sequence  	/* the sequence */
+  char *sequence,       /* the sequence */
+  char *descript        ///< Description of the sample
 )
 {
   long i, j; 
@@ -314,6 +320,7 @@ static SAMPLE *create_sample(
   /* assign the name and sequence data */
   new1->sample_name = name;
   new1->seq = strdup(sequence);
+  new1->descript = descript;
 
   /* set up encoded version of sequence and weights */
   new1->res = (char *) mymalloc(length * (int) sizeof(char));

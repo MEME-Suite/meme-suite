@@ -1,0 +1,153 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/16 09:18:33"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Plan how I'm going to analyse performance on the TOMPA data<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>In the Tompa study, what actual statistics did they use to compare the different tools? In particular, how did they get a measure of the spread of (eg) correlation coefficients? Their datasets are clearly very different to each other, which would result in a huge variance in the figure of merit (for a given discovery tool), if they study the distribution of that statistic over their datasets.<br/>
+<ul>
+<li>In their plots, they don't display the stderr of the mean! Nor do they display any other statistic that would otherwise give an indication of the amount of variation in the results statistics. This seems dodgy.<br/>
+</li>
+</ul></li>
+<li>In answer to a previous question: The paper states that each of the data sets was provided to the participants with only the SPECIES OF ORIGIN indicated; the type of background sequence was NOT indicated.<br/>
+<ul>
+<li>I think they simply calculated A SINGLE value for each figure of merit, by COMBINING ALL of the predicted and known sites. This is confirmed by their statment in Box 2: "The results presented here all use the 'Combined' method."<br/>
+</li>
+</ul></li>
+<li>Processing "answers.txt", to produce a single sites file for each set of sites:<br/>
+<ul>
+<li>List of dataset codes:<br/>
+grep -E "<a href="#:alpha:">:alpha:</a>+<a href="#:digit:">:digit:</a>+" answer.txt &gt; ! dataset_names.txt
+</li>
+<li>We want a single file for each dataset code, with the following appearance:<br/>
+seq_0 403 17
+seq_1 0 17
+seq_2 2 17
+seq_3 461 17
+seq_4 135 17
+seq_5 548 17
+seq_6 506 17
+seq_7 153 17
+seq_8 187 17
+seq_9 88 17
+seq_10 22 17
+seq_11 307 17
+seq_12 144 17
+seq_13 298 17
+seq_14 483 17
+seq_15 174 17
+seq_16 385 17
+seq_17 330 17
+seq_18 454 17
+seq_19 306 17
+seq_20 488 17
+seq_21 177 17
+</li>
+<li><br/>
+cat &lt;&lt; "END" &gt; ! tmp.awk
+{if ($0 == "&gt;data set") {print_sites = 0}}
+{if ((print_sites == 1) &amp;&amp; ($1 != "&gt;instances")) {print "seq_"$1" "$2" "$4}}
+{if ($1 == data_code) {print_sites = 1}}
+"END"
+
+<p>
+foreach data_code (`cat dataset_names.txt`)
+set wtf = $data_code
+echo $wtf" "$data_code
+end
+gawk -v data_code=$data_code -F ',' -f tmp.awk answer.txt
+</p>
+<p>
+cat &gt; ! tmp.awk
+BEGIN {newFile = 0}
+$1 ~ /&gt;data/ {newFile = 1} $1 !~ /&gt;data/ {if (newFile == 1) {print $0}; {newFile = 0}}
+</p>
+<p>
+gawk '' answer.txt
+</p></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/16 09:18:33</p>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<HTML>
+<PRE>
+19-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Work on testing/debugging MEME for use under zoops and tcm.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Code review steps for zoops/tcm inclusion:
+  * Code review on "global_fns.c", and then "score_llr_pop", in subseq7.c:
+    + See whether class, likelihood or glam are applicable under zoops/tcm. If so, see what changes need to be made in order to allow these functions to be used. DONE.
+    + Do a "clean-up" of "score_llr_pop", and consider whether it will work when llr is specified rather than llr_pop.
+
+  * Based on that review, make any required changes to the functions, and modify "init.c" so that the user arguments are assessed for validity with respect to combinations of objective function and sequence model.
+
+  * Review branching search in branching_search.c, and any modified sections of global search in subseq7.c:
+    + Note sections which I think might be incompatible with zoops/tcm, and change if possible.
+
+  * Review modifications to the output step, in display.c:
+    + Consider deprecating these changes and instead modifying Rolv's post-MEME processing program to cope with zoops/tcm.
+
+  * Based on these studies, design tests to ensure that any changes made have the desired effect when the corresponding parameters are specified at the command-line.
+
+- Reviewing class, likelihood, and glam:
+  * CLASS:
+    + I already know that the discriminative function cannot be applied to the zoops and tcm models. => In init.c, ensure that the user cannot specify "class" unless the sequence model is "oops".
+  * LIKELIHOOD:
+    + This function will not work even with zoops, and some fairly major changes (which I am not 100% sure about) would be required to make it work. => Will specify (in init.c) that the user cannot use this function unless the model is oops.
+  * GLAM:
+(- Comment from Rolv: Use "getopts" (a standard unix command line utility) to parse the command-line arguments, instead of doing this manually myself)
+    + GLAM operates on an ALIGNMENT of sites. In this sense, it doesn't matter how many sequences are in the *dataset*; it only matters how many sequences are are in the *alignment* (ie nsites sites each of width w).
+    + HOWEVER, for LLR, the score of LLR on one alignment is only comparable to the LLR score for another alignment IF BOTH ALIGNMENTS HAVE THE SAME NUMBER OF SITES CONTAINED IN THEM. LLR_POP addressed this issue through the fact that the P-values of different alignments ARE comparable.
+    + I can ask Tim whether a similar conversion can be made for GLAM, and whether he thinks it is worth-while. HOWEVER, any such conversion would require a significant amount more work. => Will mark as "invalid" (for the meantime) under any sequence model other than oops.
+(- Rolv suggested partitioning the IC ranges evenly instead, rather than making the partitions by sorting the columns according to IC and then dividing them such that each partition contains an equal number of columns)
+
+- NOTE: Out of curiosity, I just ran some quick experiments repeating the JASPAR 2 challenge problem but with the high-IC columns located at either end of the motif rather than at one end. The resulting performance was indeed higher, but only very slightly.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

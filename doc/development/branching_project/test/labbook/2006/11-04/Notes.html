@@ -1,0 +1,79 @@
+<HTML>
+<PRE>
+11-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Synchronise SVN (labbook: SVN add). DONE.
+- Finish adding plots to labbook. DONE.
+- Work on implementing GLAM objective function and including it in our studies of global search objective functions. WHEN TIM GIVES ME DETAILS OF THE GLAM FUNCTION.
+- LATER THIS WEEK: Implement "VM2"; a different method of simulating motif sequences, which allows TWO letters to be more probable in a given column, rather than just one.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- (Brief): Consider tests (scatterplots?) to check what is being maximised in each case; EM maximises likelihood, so we should observe that likelihood (explicitly calculated) after EM is always higher than the likelihood of the mapped best seed.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Finishing update of master labbook. DONE.
+- Synchronising SVN:
+  * DONE.
+- Introduce GLAM objective function to meme:
+  * Update the "global_obj" meme switch to accept the option "glam".
+  * Implement the GLAM objective function -> Will place in a new module/file: "global_fns.c", which will contain all objective functions that are used during global search. Will move "discrim_fn" and "likelihood" into this new module.
+
+- CONCERN:
+  * I'm not doing any regression testing following the changes I'm making. It would be good to check that the changes I'm making are not introducing bugs.
+
+- Paused, to email Tim about further investigation of the problem with EM:
+  * Tim wants to look at the input and output for an example of meme run on the VM challenge problem with likelihood as the global search function, where EM has significantly reduced the PC.
+  * Rerunning the meme execution that led to "meme.-dna.-mod.oops.-text.-pc.21.-branch.-param_V.100.-branching_factor.6.-global_obj.likelihood.r.1.ATTCCCGTAATCTAC", but retaining the input data:
+    +
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -first_r 1 -es
+    + Inspecting the input sequence fasta file, I notice an apparent bug in the gen_pevznerVM.py script: A line "PROBABILITY OF MUTATION" is being printed out in the fasta file. Removing this bug and re-running prob_vm:
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 1 -pgm meme -f -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -first_r 1 -es -dir "rep_1"
+    + DONE.
+
+- Continuing work on introducing GLAM function:
+  * When getting counts of residues from each column of the alignment (of most probable sites), should we use a count of "not_o" (ie the "erased weight") from each of the sequence indeces, or should we use a raw count of 1??
+    + Not certain what is meant by "erased weight" (recorded in "not_o") of position ij. I think it represents the probability that a site starting at that position does not overlap a previously found motif. I'm introducing glam ONLY for the purpose of evaluating its performance on the oops model with only a single planted motif. Therefore the value "not_o" has no real meaning for glam for the time being. I'll implement glam to use "not_o" (instead of 1) for the time being, but I'll record this decision and will email Tim regarding it.
+    + Background probabilities:
+"dataset->back" contains the markov background model rather than a simple array of background probabilities (ie a zero-order markov model). However I suspect that this data structure contains a zero-order model when the user does not specify a background model.
+      - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

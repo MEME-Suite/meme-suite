@@ -1,0 +1,151 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/02/23 10:04:02"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Labmeeting.<br/>
+</li>
+<li>Find out if the (w, w+1) thing (for dealing with the "-pal" switch) still needs to be implemented (I hope not!). DONE.<br/>
+<ul>
+<li>If so implement it.<br/>
+</li>
+<li>If not, then finish implementing cons switch.<br/>
+</li>
+</ul></li>
+<li>Deal with other remaining fixmes.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Need to test implementation of e_cons (as done on 20-2-07).<br/>
+</li>
+<li>Fix parallele MEME before completing merge into trunk.<br/>
+</li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Have we already dealt with palindromes in my updated versions of starts.c etc.?<br/>
+<ul>
+<li>In ORIGINAL meme, a new "chunk" of s_points is created for every w in the geometric progression, AND FOR EVERY w+1, when the "-pal" option is used. (subseq7 is then called on this chunk, or else e_cons is used to fill it in).<br/>
+</li>
+<li>In our CURRENT implementation, subseq7 is called on all rows in the sp_matrix THAT CORRESPOND TO A CENTRAL W. The "central widths" in the sp_matrix are determined by the same geometric progression as is used above.<br/>
+<ul>
+<li>Therefore our CURRENT implementation CANNOT reproduce the behaviour of the ORIGINAL meme when the -pal switch is used.<br/>
+<ul>
+<li>In order to implement this original behaviour I think I should change "make_width_prog" to consider the "-pal" switch.<br/>
+</li>
+</ul></li>
+<li>My previous notes claim that I have "created a larger matrix if palindromes are being enforced". HAS THIS ACTUALLY BEEN IMPLEMENTED IN THE CURRENT VERSION, OR NOT?!?<br/>
+<ul>
+<li>No, apparently I have NOT implemented this. It seems I forgot to implement it. Perhaps I was assuming that w-branching would provide the coverage (of adjacent w-values) needed? (But even so we still need to implement the original behaviour to accommodate when w-branching is NOT used).<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Changing starts.c and/or sp_matrix.c to make "w+1" values "central" ws when the "pal" option is specified:<br/>
+<ul>
+<li>.DONE. HOWEVER, this needs to be tested!<br/>
+</li>
+</ul></li>
+<li>Dealing with other fixmes:<br/>
+<ul>
+<li>I was passing a "w_dist" argument to get_starts. This was used to describe an ARITHMETIC progression of widths (for which substring search would be performed). It is now irrelevant, and I will remove it. DONE.<br/>
+</li>
+<li>I need to update the documentation at the start of "get_starts", to encompass the use of "e_cons" in place of global search. DONE.<br/>
+</li>
+<li>Need to decide how MEME will choose the branching factor:<br/>
+<ul>
+<li>I will just use the same value for width-branching and x-branching. This is because we will not be making width-branching a default anyway.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Making lab meeting slides:<br/>
+<ul>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>Dealing with seed-hashtable size fixme:<br/>
+<ul>
+<li><br/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/02/23 10:04:02</p>
+</body>
+</html>

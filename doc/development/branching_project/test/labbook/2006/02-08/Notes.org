@@ -1,0 +1,31 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* TASKS TODAY:
+** Improve "gen_site_examples.py":
+*** Introduce a switch to intake a MEME-formatted pwm file and to generate motifs according to that pwm, INSTEAD of using the JASPAR challenge problem motifs.
+*** Introduce a switch to read in a bfile. Use those background frequencies when calculating IC.
+** Implement script for calculating Pr(Py > Px): TOMORROW.
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+
+* OTHER TASKS:
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+* WORKING:
+** Editing "gen_site_examples.py":
+*** Introducing pwm input first. May postpone non-uniform background sequence model usage if running out of time (before tomorrow):
+**** There is a divergence in the goals cf the original gen_site_examples.py:
+***** Originally: For a given TYPE of motif, we wanted to GENERATE 100 INSTANCES of that motif, and then generate 49 alignments (progressively) using that motif.
+***** NOW: For a given MOTIF, we want to generate 49 alignments using that motif but to do so 100 times.
+***** I think I can merge both of these approaches into the one script.
+**** It makes sense for the pwm to be read from a file explicitly, rather than going in from standard input.
+**** Problem:
+***** Previously I iterated over each challenge_problem -> used an outer "prob_idx" loop of 0, 1 and 2. NOW, I want to simply do ONE iteration when the "-pwm" switch is used.
+***** Solution: I'll generate the "gen_from_pwm.py" commands before the loops, and will place the resulting strings... No.
+***** If pwm is NOT specified, then motif generation (using gen_jaspar_pwm.py) needs to take place as an extra step.
+***** Solution appears to work.
+**** Implementing non-uniform background file usage:
+***** Edited gen_site_examples.py. Editing get_mot_ic.py.
+

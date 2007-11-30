@@ -1,0 +1,201 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/11/22 09:39:39"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Implement wig file scanning program.<br/>
+<ul>
+<li>Problem: If we store a sorted list of all windows and their scores, we would be storing &gt; 1 billion windows. -&gt; However this can easily be dealt with by only storing those windows with a non-zero score (the vast majority of windows will not contain data and hence will be irrelevant).<br/>
+</li>
+</ul></li>
+<li>Implementing new branching search algorithm.<br/>
+</li>
+<li>Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Debugging and testing "get_seed_diffs()":<br/>
+<ul>
+<li>Testing by placing a series of calls at the start of meme's main() fn. (see testing comment a few days ago for rationale).<br/>
+</li>
+<li>Compiling: .DONE.<br/>
+</li>
+<li>Inspecting computation using gdb:<br/>
+gdb meme.bin
+set args seqs.s -dna -text
+break seed_diffs.c:351
+run
+</li>
+<li>Finish debugging tomorrow: up to improving "print_seed_diffs" to print out arrays, in order to better visualise whether "get_seed_diffs" is correct.<br/>
+gdb meme.bin
+set args seqs.s -dna -text
+break seed_diffs.c:150
+break seed_diffs.c:410
+run
+</li>
+<li>Finicky c pointer crap/pass-by-value again. Very confusing.<br/>
+<ul>
+<li>I *think* I *may* have fixed the bug.<br/>
+</li>
+</ul></li>
+<li>Now I'm getting some wierd behaviour from Resize; It is core dumpint in "to_e_seed" even though the parameters passed to it are perfectly reasonable. -&gt; Perhaps I've used up all of the available memory??<br/>
+</li>
+<li>Can I print out memory usage via gprof??<br/>
+<ul>
+<li>No success when running gprof on the crashed program.<br/>
+</li>
+<li>gprof output seems sensible when I move the exit(0) to before the memory bug, but can gprof output memory usage information??<br/>
+<ul>
+<li>A website says that "ps" is useful for determining program memory usage.<br/>
+</li>
+</ul></li>
+<li>The problem is arising due to a bug stuffing up the data structures used by malloc.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Found the problem: I was not allocating space for the diff_column. Allocating this required space now. NOTE: Must write "destroy" function for the seed_diffs object next, and in this function, make sure that each individual diff column is destroyed, in addition to the diff_cols object itself.<br/>
+</li>
+<li>Testing more seed inputs to "get_seed_diffs":<br/>
+<ul>
+<li>Seems to be working.<br/>
+</li>
+</ul></li>
+<li>Continue implementing new width branching:<br/>
+<ul>
+<li>Implement the code that creates the seed_diffs (in both width branching and "ACGTX" branching), and then test it by inspecting the series of seed_diffs produced by each of the branching approaches.<br/>
+</li>
+<li>Implement the new "next_pY_branching" function.<br/>
+</li>
+</ul></li>
+<li>Implementing "evaluate_ACGTX_mutants":<br/>
+<ul>
+<li>.DONE.<br/>
+</li>
+<li>Wierd linkage errors when trying to compile: For some reason, the include statements don't seem to be working for "sp_matrix.h" and "seed_diffs.h", as some functions defined in these headers result in "undefined reference"s. These are LINKER errors, not compiler errors. Perhaps the error is in the Makefile??<br/>
+<ul>
+<li>Aha! The error IS in the Makefile, and it is exactly what I expected in the first place: the src files were not specified in the "...bin_SOURCES" section of the Makefile. NOTE however that they WERE specified for meme, just not for the "calc_site_id_err" program, which resulted in my confusion!!!<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Implementing "evaluate_seed_DP":<br/>
+<ul>
+<li>NEXT...<br/>
+</li>
+</ul></li>
+<li>Preparing to convert more CAGE tracks into hg16.<br/>
+</li>
+<li>OLD WORK: Converting HBY.wig to use NCBI build 34 coordinates. -&gt; Will have to convert to BED format first, as that is what the tool uses as input:<br/>
+<ul>
+<li>Apparently it is necessary to have each coordinate span at least two nucs.<br/>
+gawk '/chrom/ {split($2, arr, "="); chr = arr[2]}; /^<a href="#:digit:">:digit:</a>/ {print chr" "$1" "($1 + 1)" "HBY" "$2}' HBY.wig &gt; ! HBY.bed gawk '/chrom/ {split($2, arr, "="); chr = arr[2]}; /^<a href="#:digit:">:digit:</a>/ {print chr" "$1" "($1 + 1)}' HBY.wig &gt; ! HBY.coords
+</li>
+<li>Successfully ran liftOver. -&gt; "/home/t.whitington/CAGE-Epigenome/HBY_Jul2003.bed"<br/>
+</li>
+<li>Converting back to wig format:<br/>
+gawk 'BEGIN {chrom = ""}; /chr/ {if ($1 != chrom) {chrom = $1; print "variableStep chrom="chrom}; print $2" "$4}' HBY_Jul2003.bed &gt; ! HBY_Jul2003.wig
+</li>
+<li>Need to sort lines according to first field, for each chromosome (f**k), as the conversion utility seems to have put some records out of order...<br/>
+python
+import fileinput
+outfile = file("HBY_Jul2003B.wig", 'w')
+file1 = fileinput.input("HBY_Jul2003.wig")
+curr_coord_array = []
+for line in file1:
+if (line.split()[0] == "track"):
+print &gt;&gt; outfile, line
+elif (line.split()[0] == "variableStep"):
+if (len(curr_coord_array) &gt; 0):
+# Have processed a chromosome =&gt; print the sorted pairs:
+curr_coord_array.sort()
+for pair in curr_coord_array:
+print &gt;&gt; outfile, pair[0], pair[1]
+curr_coord_array = []
+print &gt;&gt; outfile, line
+else:
+# Add line to array which will then be sorted
+curr_coord = (int)(line.split()[0])
+curr_score = (int)(line.split()[1])
+curr_coord_array.append([curr_coord,curr_score])
+
+<p>
+file1.close()
+</p></li>
+<li>Tracks seem to be loaded up correctly. Next, "test" the tracks by comparing against the sanger browser provided by epigenome.org, to see if chromosome positions are indeed correct.<br/>
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/11/22 09:39:39</p>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<HTML>
+<PRE>
+
+1-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Fix up current problem with experiment_bs script DONE
+- Improve script so that prob_fm takes as an argument the NAME of the status file. Also improve it so it takes a command line arg flag, "-b", which specifies whether branching is to be performed. NOT WORTH IT.
+- Run with reduced parameters (r = 5, 2 seq lengths) using a wrapper script consisting of two lines of code as a practice to ensure it will work. NOT WORTH IT.
+- Run with r = 100 and collect results, and prepare results for presentation using plotting script. RAN EXPERIMENTS MANUALLY.
+- Modify the experiment_bs script to generate an "experiment_hs" and an "experiment_bf" script, which will assess the effect of varying hs and bf on PC of meme with bs. DONE.
+- Put comment regarding "branch" switch in req spec, as Tim asked
+- Get keys sorted out in windows graphical sftp client.
+- Once I've got all experiment scripts ready to run the final experiments, generate list of tasks I can work on until Tim gets back. DONE.
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Document the heap and the branching search in greater detail IN THE MEME USAGE MESSAGE. ALSO, document kpos in greater detail in the usage message.
+
+- Investigate concern over prog_fm script and validity of generation of sequence datasets... The use of seeds seems suspect (shouldn't a single seed be used to generate a sequence of pseudo-random numbers, rather than MULTIPLE seeds being used to generate MULTIPLE separate sequences of pseudo-random numbers?)...
+
+- I need to test with rev_comp as well as protein. At some point perhaps I should extend the tests to do these things.
+
+- Perform a clean up: fix all instances of "TTT".
+
+--------------------------------------------------------------------------------
+WORKING:
+- Trouble-shooting problem with heap-size and completion of execution:
+  * Making copy of prob_fm, into "meme-testing" dir, and editing that copy.
+  * "PBS: job killed: stderr file size 29060KB exceeds limit 20480KB". This is because of my rather profuse use of trace-writes. I can remove some of these tracewrites now that we are confident meme itself (with/without bs) is working. Thant seems to have been the problem.
+  * Determining "x", the seq len at which meme with branching has a mean pc close to zero:
+    + With r = 20, PC is 0.02 at a sequence length of 2000 (with branching). Therefore I'll run the experiment from seq len = 600 to seq len = 2000. The increment to use is the next question. A single increment takes ~ 3 minutes *** to run (with bs), and we would like to run the experiment for < 1 hr. 1hr would allow about 20 sequence-length samples. (2000 - 600)/20 = 70. That seems like enough.
+    ***: with r = 50 (a more reasonable sample size). r = 100 might be used once I've got any problems removed from the experiment process.
+
+- Running experiment WITH bs (I'll modify the experiment scripts while it's running):
+  * Started at 10:10am. Should be finished by about 11:10am.
+
+- I don't think it's necessary to change the naming of the status_file. Only one experiment will be running at a time, because r will be too large to run more than one experiment.
+
+- Experiment execution of meme with bs completed, at 10:55am. Running without bs: Started at 10:58am.
+
+- Execution without bs finished (before 11:20am). The results are available.
+
+- Generating a plot of the results for that experiment:
+  * Using plotgen script:
+"plotgen no_branching experiments/10am_01-03/pc_vs_seqlen branching experiments/10am_01-03/pc_vs_seqlen-branch -png effect_of_branching". Looking at this image clearly shows branching search having a better pc over the range of sequence lengths considered.
+FINAL COMMAND USED:
+plotgen no_branching experiments/10am_01-03/pc_vs_seqlen branching experiments/10am_01-03/pc_vs_seqlen-branch -png effect_of_branching -xlabel "sequence length" -ylabel "PC" -title "meme_performance_with_and_without_branching_search"
+
+- Soon, I can run the same experiment, but ranging from seqlen 600 to 2500, using increments of 50, and with r = 100.
+
+- NOW, adapt experiment_bs script to study the effect of bfactor and hsize:
+  * bfactor one seems to be working. Running experiment from bfactor = 1 to 8, with r = 50:
+    + Completed. Results are ready to plot.
+
+- Writing experiment_hs script:
+  * How does time usage increase in response to increasing heap size? This will determine the limit of the heap size that I can expect to run.
+  * Branching search complexity:
+    + Don't worry about it; it completed OK with hsize == 1000.
+
+- Results obtained from varying heap size experiment. Plotting bfactor and hsize experiments results.
+5 0.58
+10 0.59
+15 0.59
+20 0.58
+25 0.59
+30 0.60
+35 0.61
+40 0.61
+45 0.61
+50 0.61
+   * DONE. It seems that increase in bfactor and hsize don't make a big difference; The PC is almost as good using a hsize of 1 as it is with 
+plotgen no_branching experiments/10am_01-03/pc_vs_seqlen branching experiments/10am_01-03/pc_vs_seqlen-branch -png effect_of_branching -xlabel "sequence length" -ylabel "PC" -title "meme_performance_with_and_without_branching_search" -yrange 0 : 1
+   * Improved the 3 experiment scripts so that precision of PC means is 4 sig figs, cf 2.
+
+- Now: summarising remaining tasks and prioritising (on paper). DONE.
+
+- Setting up keys in windows sftp client:
+  * The help files say the I can use the keygen program to generate a key for chromo.
+  * Notes on public/private keys and ssh:
+    + A PRIVATE and a PUBLIC key are generated by the remote user U of machine M.
+    + The public key can only be used to ENCRYPT information from machine M; when M sends info to U, it ENCRYPTS it using the PUBLIC KEY. Because user U generated both the public key and the private key, only U is able to DECRYPT that information, USING THE PRIVATE KEY held by U which is able to DECRYPT information encrypted by the public key.
+    + THEREFORE: The user U of a remote machine M needs to generate a public and private key, STORING the private key secretly on U, whilst storing the public key on machine M.
+    + STILL, that doesn't seem to explain how information is transmitted from U to M, rather than the other way around:
+      - 
+  * If necessary I can use the keygen wizard to generate keys and then see where they're placed.
+  * Didn't have any luck with the keygen wizard; may try again, but I should be able to get my old keys to work now that I know where they go:
+    + id_rsa and id_rsa.pub are both on the local machine.
+    + They are also BOTH on chromo (strange - I thought only the PUBLIC key was supposed to be on the remote host).
+ 
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

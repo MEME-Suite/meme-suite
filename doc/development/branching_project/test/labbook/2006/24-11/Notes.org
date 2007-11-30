@@ -1,0 +1,84 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** LATER: Make the requested chages to the branching search paper.
+** Implement function for doing width-branching. (AFTER TESTING REGULAR BRANCHING).
+** Address recent "FIXME"s.
+** Test and debug regular branching.
+** Test and debug width-branching (tomorrow).
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Getting lmotif argument to npyb working:
+*** 
+
+** Continuing next_pY_branching implementation:
+*** Implemented npyb.
+** Implementing function for width-branching:
+*** Discovered problem in create_diff_cols: Some diff_cols are indeed created, but OTHERS are actually columns from LMAP. I need to change this so that ALL columns are created especially for the seed_diffs object and USED IN NO OTHER LOCATION. This is necessary in order to write a clear destructor method for the seed_diffs class.
+*** Will test regular branching first.
+** Testing the new implementation of regular branching:
+*** FIRST, I need to implement the "lmotif" argument to next_pY_branching. DONE.
+*** Compiling:
+**** Perhaps I should be using an object-oriented style class to represent lmotifs? Currently the functions for creating lmotifs are in the "calculate_p_y" module. This is OK but not ideal. If I encapsulate lmotifs with an lmotif data structure then perhaps I wouldn't have so much trouble with tricky function arguments and memory allocation.
+*** Running meme with branching search to detect obvious bugs:
+**** Need to check generation and use of seed_ht throughout the program.
+***** The hash_table "class" really should provide a method for inserting just a string into the hash table, rather than a string, int pair. -> Writing such a method.
+***** .DONE.
+**** Running without branching:
+chromo.imb.uq.edu.au-87% meme seqs.s -dna -text
+**** Running with branching on oops and with w set to 15 via -w switch:
+chromo.imb.uq.edu.au-88% meme seqs.s -dna -text -branch -mod oops -w 15
+***** Apparently no branching actually happened...
+***** Introducing trace-writes at function start and exit.
+***** Using gdb to see why branching_search is not operating:
+setenv MEME_DIRECTORY ../TESTING/bin
+
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break meme.c:326
+run
+***** The problem is due to how we are choosing branching factor:
+bfactor = floor(w_dist/2)
+w_dist = (max_w - min_w + 1)/(n_ws);
+****** This might be suitable if branching is primarily being used to facilitate consideration of alternative widths. However, if we want to use regular branching without width branching, then we need a way to set branching factor appropriately. OPTIONS:
+1. Let branch_factor switch over-ride calculated branching factor, and leave it up to the user to use this switch when only regular branching is desired.
+2. Check whether width branching is occuring before doing branching:
+   If width branching IS requested, then use the above formula
+   Otherwise use the specified branching factor
+3. Check whether width branching is occuring before doing branching:
+   If the branch_factor switch was used, then use that specified branching factor
+   Otherwise:
+     If width branching IS requested, then use the above formula
+     Otherwise use the DEFAULT branching factor
+****** Implementing option 2 from above: DONE.
+***** Checking if the problem is now fixed:
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break starts.c:201
+run
+***** Removing more bugs:
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break branching_search.c:228
+run
+****** Just after branching_search.c:279, it doesn't seem that lmotif has been created correctly (according to gdb).
+****** 
+gdb meme.bin
+set args seqs.s -dna -text -branch -mod oops -w 15
+break branching_search.c:373
+run
+
+
+
+

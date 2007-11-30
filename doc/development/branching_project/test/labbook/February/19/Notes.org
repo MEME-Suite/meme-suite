@@ -1,0 +1,93 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Possibly continue to get eclipse working (?). The decision to do so may be based on how many conflicts I encounter.
+** Finish implementing new default parameters.
+** Deal with fixmes.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** I can use eclipse in conjuction with emacs, by associating appropriate file types with emacs (eclipse will open emacs when asked to edit those files). There is apparently no other way to get rid of the blinking cursor using the user interface.
+** I still need to get public-private key authentication working in eclipse in order to use SVN (plus I need to install CDT):
+*** It asks for the name of a key file. I tried specifying a link to the public key, and this failed. I tried specifying a link to the private key, and it seemed to progress a little bit further.
+*** Error: "Folder ... does not exist remotely".
+**** Maybe it's because I need to specify the folder name, "SVNROOT"??
+***** svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT
+***** Aha!!!! It worked!
+*** Checking out a new working copy of the repository, using the eclipse GUI (on ohayo).
+**** This seems to have worked.
+** Installing CDT:
+*** CDT claim that the user must use a very specific version of eclipse.
+*** I installed using the "Help->Software Updates" menu item, and browsing the Callisto Discovery Site updates.
+** Finishing implementing new default parameters:
+*** Requirements:
+**** Branching search is only the default under the oops sequence model. It is used with a heap size of 64, a branching factor of 3, and x-branching only.
+**** Under the other two sequence models, MEME should behave exactly the same as before (- this is something that I will need to test!).
+**** I should tidy-up the parameters controlling branching:
+***** Currently branching search is controlled using the following parameters:
+1. main_hs
+2. hs_decrease
+3. point_branch (-1, 0, 1, or 2)
+4. w_branch
+5. branching_factor
+***** I have also introduced the following options, some of which need to be cleaned-up/removed:
+1. study_model
+2. pc
+3. print_pred
+4. print_heaps
+5. planted_LLR
+6. explore_seeds
+7. min_xs
+***** wrt the parameters controlling branching search, the following changes should be made:
+- hs_decrease should be removed; it's too complicated and specific
+- I should devise a better name than "point_branch", and somehow simply it's usage (it's presently a bit obscure)
+****** What should replace "point_branch"?
+******* Its shape (as a switch, rather than a flag) seems OK.
+******* A better name would be x_branch.
+***** wrt the other parameters, the following changes should be made:
+- The PC flag should be removed. We already stopped using this flag for the purpose of printing pc. The code for calculating PC should also be removed. Also do this for explore_seeds min_xs.
+- print_pred, print_heaps, and planted_LLR shouldn't be present by default (they should only be included if the user specifies that they want experimental flags/switches).
+*** Implementation plan for modifying parameters:
+**** Remove the following items from the DO_STANDARD_COMMAND_LINE macro:
+- hs_decrease
+- pc
+- explore_seeds
+- min_xs
+**** Search for code associated with the above options, and remove it.
+**** Convert the following options to "experimental" options, by using "EXP" in their macros:
+- print_pred
+- print_heaps
+- planted_LLR
+**** I need to test that the above changes have worked.
+**** Rename point_branch to "x_branch" throughout init.c. Improve the documentation of x_branch in the usage message.
+*** Updating requirements: I think that we should not make ACGT branching accessible to the user via the command line options, as we concluded that it was not of much use.
+**** I will leave the code in place for performing ACGT branching, but I will only allow X branching and W branching.
+*** Finishing implementation plan:
+**** Rename point_branch to "x_branch", and convert it to a flag (rather than a switch).
+**** Change the usage message to reflect this, and in the usage message state the default values (on under zoops, off otherwise).
+*** Implementing changes:
+**** Need to remove all references to "kpos". DONE.
+**** Removed items from command line macro.
+**** Need to delete "explore_seeds".
+***** Or do I?? Should I really delete code that I don't think I will be using any more? Yes, I probably should since it's being merged back into the MEME trunk.
+***** explore_seeds is a whole module!
+****** SVN removing explore_seeds.c and .h, and removing all references to it:
+******* (NOTE: I need to modify the "study_model" option, to make it "experimental").
+******* Done easily using eclipse interface.
+**** Deleting code associated with "pc" option:
+***** Need to delete "calc_pc". Need to delete "print_pc". Also need to delete "calc_seed_pc". DONE.
+**** Converting options to experimental:
+***** In the context of the "DO_STANDARD_COMMAND_LINE" macro, "EXP" means "only include this option if 'EXP' was defined.".
+***** .DONE.
+**** Renaming x_branch:
+***** Converting it to a flag.
+***** Need to modify branch_params->point_branch.
+***** If the user specified x_branch, then we should do it. Otherwise we should only do it when the sequence model is zoops. The problem with this is that the user cannot currently turn off x_branch under zoops! I need to address this TOMORROW.
+
+

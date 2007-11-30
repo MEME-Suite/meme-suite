@@ -1,0 +1,239 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/01/11 11:13:41"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Might need to do something about SVN. It's not working (from chromo)!<br/>
+</li>
+<li>Finished implementing new code for branch_wx.<br/>
+</li>
+<li>Optimise substringX and branchW search:<br/>
+<ul>
+<li>Improve commands used in inner loops<br/>
+</li>
+<li>Improve other time-intensive areas where time could be reduced - where there any??<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Compiling and testing new switches for branching search:<br/>
+<ul>
+<li>Slight problem: evaluate_ACGTX_mutants needs to know what sort of point branching is to be conducted, and yet it is not given the "branch_params" object. Currently it refers directly to the user parameters by using its reference to the DATASET struct. This is not ideal.<br/>
+</li>
+<li>Testing:<br/>
+<ul>
+<li>Testing that just branch_X occurs when requested:<br/>
+meme seqs.s -dna -text -point_branch 1 -minw 8 -maxw 21 &gt; ! tmp.txt
+<ul>
+<li>Test passed.<br/>
+</li>
+</ul></li>
+<li>Testing that just branch_W occurs when requested:<br/>
+meme seqs.s -dna -text -point_branch 2 -w_branch -minw 8 -maxw 21 &gt; ! tmp.txt
+<ul>
+<li>Width-branching doesn't seem to be happening. -&gt; Yes, it is.<br/>
+</li>
+<li>Reverting choose_em_starts to original behaviour.<br/>
+</li>
+<li>Test passed.<br/>
+</li>
+</ul></li>
+<li>Testing that no branching occurs when requested:<br/>
+meme seqs.s -dna -text -point_branch 2 -minw 8 -maxw 21 &gt; ! tmp.txt
+<ul>
+<li>Test passed.<br/>
+</li>
+</ul></li>
+<li>Testing that both point branching and width branching occur when requested:<br/>
+meme seqs.s -dna -text -w_branch -minw 8 -maxw 21 &gt; ! tmp.txt
+<ul>
+<li>Test passed.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Testing performance of wx branching and xw branching cf x branching on the JASPAR medium challenge problem under zoops. This will confirm that the above changes have not broken branching search, and it will also confirm that wx branching works as well as xw branching on this challenge problem of interest.<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_xw/x":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -S -point_branch 1 -F -nomatrim -S -minw 8 -S -maxw 21 -S -main_hs 64 -type large
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_xw/wx":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -S -point_branch 1 -F -w_branch -F -nomatrim -S -minw 8 -S -maxw 21 -S -main_hs 64 -type large
+</li>
+<li>Editing and recompiling MEME so it does point branching before width branch. DONE.<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_xw/xw":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -zoops 0.8 -f -pgm meme -S -mod zoops -F -text -F -dna -S -point_branch 1 -F -w_branch -F -nomatrim -S -minw 8 -S -maxw 21 -S -main_hs 64 -type large
+</li>
+<li>Results:<br/>
+chromo.imb.uq.edu.au-27% gawk '/PC AFTER EM/ {print $4}' x/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.6120  0.0234   
+chromo.imb.uq.edu.au-28% gawk '/PC AFTER EM/ {print $4}' wx/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.5922  0.0245   
+chromo.imb.uq.edu.au-29% gawk '/PC AFTER EM/ {print $4}' xw/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.6009  0.0237   
+<ul>
+<li>Mean PC is about the same for wx cf xw. Therefore it seems that the new implementations of wx and xw branching both work, and that wx is about as good as xw on this particular problem of interest. In principle I think it is better, because xs can be introduced AT ANY POINT in a seed under wx, whereas they can only be introduced in the centre under xw.<br/>
+</li>
+<li>Changing the order back to wx: DONE.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>NOW:<br/>
+<ul>
+<li>Optimise the inner loops and reduce time usage in any other available way.<br/>
+</li>
+<li>Study the time cost of performing width-branching.<br/>
+<ul>
+<li>NOTE: The time cost depends on "bfactor". We do not have a way to choose the branching factor anymore since changing from an arithmetic to a geometric progression.<br/>
+</li>
+</ul></li>
+<li>=&gt; Decide on how to choose bfactor, before I study the time cost of branching search.<br/>
+</li>
+</ul></li>
+<li>Is mean wx PC higher than mean x PC for ANY of our original "JASPAR challenge problem"s?<br/>
+<ul>
+<li>Changing challenge_reps_jaspar to revert to the original definition of JASPAR small medium large: DONE.<br/>
+</li>
+<li>NOTE: Should we trying challenge problems with random motif length??<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_on_JASPAR/x/small":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -S -mod oops -F -text -F -dna -S -point_branch 1 -F -nomatrim -type small
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_on_JASPAR/x/medium":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -S -mod oops -F -text -F -dna -S -point_branch 1 -F -nomatrim -type medium
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_on_JASPAR/x/large":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -S -mod oops -F -text -F -dna -S -point_branch 1 -F -nomatrim -type large
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_on_JASPAR/wx/small":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -S -mod oops -F -text -F -dna -S -point_branch 1 -F -w_branch -F -nomatrim -type small
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_on_JASPAR/wx/medium":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -S -mod oops -F -text -F -dna -S -point_branch 1 -F -w_branch -F -nomatrim -type medium
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_on_JASPAR/wx/large":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -S -mod oops -F -text -F -dna -S -point_branch 1 -F -w_branch -F -nomatrim -type large
+</li>
+<li>RESULTS:<br/>
+chromo.imb.uq.edu.au-320% gawk '/PC AFTER EM/ {print $4}' x/small/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.1233  0.0166   
+chromo.imb.uq.edu.au-321% gawk '/PC AFTER EM/ {print $4}' wx/small/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.1084  0.0158   
+chromo.imb.uq.edu.au-322% 
+chromo.imb.uq.edu.au-322% gawk '/PC AFTER EM/ {print $4}' x/medium/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.6816  0.0159   
+chromo.imb.uq.edu.au-323% gawk '/PC AFTER EM/ {print $4}' wx/medium/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.6919  0.0133   
+chromo.imb.uq.edu.au-324% 
+chromo.imb.uq.edu.au-324% gawk '/PC AFTER EM/ {print $4}' x/large/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.7374  0.0132   
+chromo.imb.uq.edu.au-325% gawk '/PC AFTER EM/ {print $4}' wx/large/RESULTS/a_20_600_10/*PCs | sd2 -se -s 4
+0.7545  0.0131   
+<ul>
+<li>There's no great difference in PCs in any of these cases =&gt; w-branching doesn't seem very useful here.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Optimising inner loops in seed evaluations:<br/>
+<ul>
+<li>Modify get_pY (DONE), next_pY (DONE), and next_pY_branching.<br/>
+</li>
+<li>Modifying next_pY_branching will be tricky and error-prone. Is is really worth it??<br/>
+</li>
+<li>Running MEME with the profiler, to see how much time is being consumed inside next_pY_branching:<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/January/09/testing_wx_on_JASPAR/wx/medium":<br/>
+meme TMP_seqs/challenge_reps_jaspar.20037.i.1.p.tmp -mod oops -text -dna -point_branch 1 -w_branch -nomatrim  -study_model RESULTS/a_20_600_10/meme.-mod.oops.-text.-dna.-point_branch.1.-w_branch.-nomatrim.r.1"_site_mod" -print_pred &gt; ! tmp.txt
+</li>
+<li>The output indicates that npyb is the biggest single time consumer =&gt; Optimisation is important.<br/>
+</li>
+</ul></li>
+<li>Written down an initial attempt at optimisation -&gt; Implementing:<br/>
+<ul>
+<li>It seems to help a bit, judging by the gprof output after optimisation (cf before).<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/01/11 11:13:41</p>
+</body>
+</html>

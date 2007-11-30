@@ -1,0 +1,53 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Working on the SVN merge.
+** Write project proposal
+** Timesheet
+** Later this week: Meet with Andrew/Michael Tallack, and email Bernie Carroll.
+* OTHER TASKS:
+** Info needed from Tim:
+*** He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??
+*** How should we resolve the branch and trunk conflicts in "usage-reports"?
+** Need to test implementation of e_cons (as done on 20-2-07).
+** Fix parallele MEME before completing merge into trunk.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Deleting the following scripts:
+challenge_reps_enum, challenge_reps_jaspar_enum, Exp_*, experiment*, gen_model_mc, gen_pevznerVM.py, gen_site_examples.py, GenPlotData*, get_best_shift_amont.py, histogram, makeSignalVM*.py, prob_fm, prob_vm, ProcessMemeResults, sd2
+*** Keeping the rest (for the time being).
+** Moving ".../test/scripts" to ".../scripts": DONE.
+** Deleting final_results and experiments: DONE.
+** Removing unwanted items (that I've introduced) from the "/scripts" directory: gen_pevzner*.py, makeSignalVM*.py, prob_fm. DONE.
+** Resolving "usage-reports" conflict:
+*** In our branch, Tim modified usage-reports by removing "$HOST" from several places in one line (and leaving the original line, commented out).
+*** In the trunk, Tim ALSO modified the same file in the same line, adding "mhp" in the "mast-log" path.
+*** I don't know what the semantic implications of these changes are => Tim should resolve this conflict.
+** Writing updated project proposal. DONE.
+** Resolving conflict in src/Makefile.am:
+*** In our branch, we:
+**** Introduced some CVS log entries.
+**** Introduced some AM_CFLAGS options.
+**** Changed "bin_PROGRAMS"
+**** Introduced a section for "meme_bin_SOURCES" dependencies, and a bunch of other dependencies, which have all been commented out.
+*** In the trunk, they:
+**** Introduced a comment regarding compiler options.
+**** Introduced lines for "METAMEME_LIB" and "METAMEME_PROGS".
+**** MODIFIED THE SECTION FOR meme_bin_SOURCES DEPENDENCIES (I think this is where the conflict arises).
+**** Introduced a whole bunch more program dependencies and flags etc..
+**** Modified "EXTRA_DIST", and got rid of the "INCLUDES" line. -> Strange; the "INCLUDES" line only seems to have been deleted in the trunk, and yet, in the merge to our branch, the INCLUDES line is gone, despite the fact that it WASN'T removed in our branch (up to the present revision). SO, *WHY* did svn merge decide to delete the line in the working copy, and yet not make various other changes (that I don't think incurred a conflict) in Makefile.am?
+
+
+
+
+
+
+
+
+

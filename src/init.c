@@ -2,6 +2,27 @@
  * $Id$
  *
  * $Log$
+ * Revision 1.2.2.7  2006/03/10 06:58:00  twhitington
+ * print_heaps and "eval_best_seed" command line switches added.
+ *
+ * Revision 1.2.2.6  2006/03/07 00:43:42  twhitington
+ * Added and used switch for computing edit distance.
+ *
+ * Revision 1.2.2.5  2006/03/06 00:32:40  twhitington
+ * Fixed up usage message indentation.
+ *
+ * Revision 1.2.2.4  2006/02/22 07:17:20  twhitington
+ * Introduced flag "branch", and edited switches "bfactor" and "hsize".
+ *
+ * Revision 1.2.2.3  2006/01/15 23:59:24  twhitington
+ * Added log line to heap.c. Also added branching factor parameter to init.c.
+ *
+ * Revision 1.2.2.2  2006/01/13 05:48:42  twhitington
+ * "Introduced validity check for heap_size input parameter."
+ *
+ * Revision 1.2.2.1  2006/01/13 00:10:45  tbailey
+ * Add branching project documentation files.
+ *
  * Revision 1.2  2005/10/25 19:06:39  nadya
  * rm old macro for Header, all info is taken care of by Id and Log.
  *
@@ -89,6 +110,20 @@ static double map_scale=-1;   /* scale of sequence to theta mapping:
         */
 static int n_spcons = 0;  /* number of specified start points */
 static char *spcons[MAXG];  /* starting point consensus strings */
+static int main_hs = HSIZE;     /* size of heap at "main" w values */
+static double hs_decrease = HS_DECREASE;   /* Rate of decrease for heap size */
+static BOOLEAN x_branch = FALSE; /* Use x_branch regardless of seq model */
+static BOOLEAN no_x_branch = FALSE; /* Don't use x_branch, regardless of seq
+                                   model */
+static BOOLEAN w_branch = FALSE;/* Controls whether width branching occurs */
+static BOOLEAN print_heaps = FALSE; /* Print heaps after branching rounds*/
+static BOOLEAN print_pred = FALSE; /* Print out the predicted sites after each
+                                   round of MEME search (eg subsequence, EM) */
+static BOOLEAN print_pllr = FALSE;
+                                /* print the LLR of the aligned planted sites*/
+static int bfactor = BFACTOR;   /* branching factor for branching search */
+//static double param_V = 1;      /* Parameter used by the "deme" objective fn */
+//static double pseu = 1;         /* User-specified pseudo-count used in GLAM */
 static int maxsize= 100000;   /* dataset size limit */
 static int seed = 0;    /* random number seed */
 static double seqfrac = 1;  /* fraction of input dataset sequences to use */
@@ -231,6 +266,21 @@ extern void init_meme(
        mapname = _OPTION_);
      DATA_OPTN(1, cons, <cons>, \t\tconsensus sequence to start EM from,
        spcons[n_spcons++] = _OPTION_);
+     DATA_OPTN(1, heapsize, <hs>,
+               \tsize of heaps for widths where substring \n\t\t\t\tsearch occurs, 
+               main_hs = atoi(_OPTION_));
+     FLAG_OPTN(1, x_branch, \t\tperform x-branching, x_branch=TRUE);
+     FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, 
+               no_x_branch=TRUE);
+     FLAG_OPTN(1, w_branch, \t\tperform width branching, w_branch=TRUE);
+     DATA_OPTN(1, bfactor, <bf>,
+       \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
+     FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme,
+       print_pred = TRUE);
+     FLAG_OPTN(EXP, print_heaps, \t\tprint heaps after each branching round,
+       print_heaps = TRUE);
+     FLAG_OPTN(EXP, planted_LLR, \t\tprint the LLR of the aligned planted sites,
+       print_pllr = TRUE);
      FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
        TEXT_ONLY = TRUE);
      DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size in characters,
@@ -257,7 +307,8 @@ extern void init_meme(
        PRINT_Z = TRUE);
      FLAG_OPTN(EXP, print_ll, \t\tprint log-likelihood during EM,
        PRINT_LL = TRUE);
-     FLAG_OPTN(EXP, print_starts, \t\tprint starting points,
+     // TTT: Changed "EXP" to "1":
+     FLAG_OPTN(1, print_starts, \t\tprint starting points, 
        PRINT_STARTS = TRUE);
   )
 #endif
@@ -626,6 +677,7 @@ extern void init_meme(
     p_point->w[i] = max_w;
     p_point->nsites[i] = nsites;
   }
+
   /* setup user-specified start points */
   for (i=0; i<n_spcons; i++) {
     char *e_cons = (char *) mymalloc(MAXSITE);    /* encoded version */
@@ -648,6 +700,91 @@ extern void init_meme(
     /* pad out the consensus sequence with A's */
     for ( ; j < MAXSITE; j++) e_cons[j] = 0;
   }
+
+  // Setup heap size for storage of starting points:
+  if (main_hs < 1) {
+    fprintf(stderr, "Heap size must be >= 1.\n");
+    exit(1);
+  } else {
+    dataset->main_hs = main_hs;
+    dataset->hs_decrease = hs_decrease;
+  }
+
+  // Setup a struct recording the desired parameters for branching search:
+  BRANCH_PARAMS *branch_params = NULL;
+  branch_params = mymalloc(sizeof(BRANCH_PARAMS));
+
+  // Setup branching factor for branching search:
+  if (bfactor < 1) {
+    fprintf(stderr, "bfactor must be >= 1.\n");
+    exit(1);
+  } else {
+    branch_params->bfactor = bfactor;
+  }
+
+  // Record whether the user wants w-branching carried out:
+  branch_params->w_branch = w_branch;
+
+  // Record whether the user wants x-branching carried out:
+  if (x_branch){
+    branch_params->point_branch = X_ONLY;
+  } else { 
+    branch_params->point_branch = NO_POINT_B;
+  }
+
+  if (FALSE) {
+  // FIXME: This code can be used to set branching as the default 
+  // for different alphabets/sequence models using the -x_branch
+  // and -no_x_branch switches. Currently the default is set to
+  // no branching (in previous if statement).
+  /* Record whether the user wants x_branching carried out. The result
+     is recorded in the "point_branch" attribute of branch_params. Note
+     that the user is only able to specify x_branching or no x_branching.
+     This is because we found ACGT (ie regular) branching to be of little
+     benefit. */
+  if (x_branch) {
+    // User has specified they want x-branching... 
+    if (no_x_branch) {
+      // Invalid to specify x_branch and no_branch simultaneously:
+      fprintf(stderr, "x_branch and no_branch cannot be specified"\
+                      "at the same time");
+      exit(1);
+    }
+    else {
+      branch_params->point_branch = X_ONLY;
+    }
+  } else if (no_x_branch) {
+    branch_params->point_branch = NO_POINT_B;
+  } else {
+    // User did not specify x_branching => Decide based on sequence model:
+    // NOTE: branching is the default for oops for DNA only
+    if (mtype == Oops && !strcmp(alph, "DNA")) {
+      branch_params->point_branch = X_ONLY; // Only x_branch under oops by default.
+    } else {
+      branch_params->point_branch = NO_POINT_B; // Only x_branch under oops by default.
+    }
+  } // Deciding branch_params->x_branch
+  } // end if 
+
+  // Store the branching parameters for future reference:
+  dataset->branch_params = branch_params;
+
+  // Print sites predicted by MEME:
+  dataset->print_pred = print_pred;
+
+  // Record whether heaps are to be printed:
+  dataset->print_heaps = print_heaps;
+
+  // Record whether llr is to be printed for the alignment of planted sites:
+  if (print_pllr) {
+    if (w <= 0) {
+      fprintf(stderr,
+              "Not valid to request llr of planted sites unless length of sites"
+              " has been specified.\n");
+      exit(1);
+    }
+  }
+  dataset->print_pllr = print_pllr;
 
   /* make sure nmotifs is as large as the number of starting points */
   if (nmotifs < n_spcons) {

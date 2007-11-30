@@ -1,0 +1,9 @@
+#!/bin/csh
+
+set file = $1
+if ($file:e == "tex") set file = $file:r
+latex $file.tex
+echo $file
+dvipdf $file.dvi
+chmod 644 $file.pdf
+rm $file.dvi $file.log

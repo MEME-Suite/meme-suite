@@ -1,0 +1,318 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/09/07 10:05:09"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">IDEAS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">IDEAS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Produce a file listing empirical Pr(err) and PC results against theoretical results for all JASPAR motifs. ALMOST.<br/>
+</li>
+<li>Check Tim's ammendments to sources_of_error.tex. DONE.<br/>
+</li>
+<li>POSSIBLY: Improve gen_from_pwm.py and other tools so that they work with -rc for the purposes of studying the PC and Pr(err) of the generative model.<br/>
+</li>
+<li>Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.<br/>
+<ul>
+<li>In results, write captions for figures, and then write a paragraph for each figure.<br/>
+
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Ask Tim about read_logodds:<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+</li>
+<li>Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.<br/>
+</li>
+<li>Run on zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).<br/>
+</li>
+<li>Fix "challenge_reps_jaspar" so that the "-first_r" switch works.<br/>
+</li>
+<li>Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -&gt; No; Tim doesn't want me to work on this problem.<br/>
+</li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Finishing submission of batches to the pipeline for calculating mean(PC) and p hat for a given motif:<br/>
+<ul>
+<li>Fixed problem: <br/>
+foreach motif (`cat xab`)
+set pwd = `pwd`
+set width = `cat $motif | wc -l`
+echo "#\!/bin/csh\ncd $pwd\ngen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 &gt; ! $motif.results" &gt; ! $motif".job"
+qsub -l ncpus=1 -q special -e job.err -o job.out -l walltime=00:15:00 -S /bin/csh $motif".job"
+end
+
+<p>
+foreach motif (`cat xac xad xae xaf xag xah`)
+set pwd = `pwd`
+set width = `cat $motif | wc -l`
+echo "#\!/bin/csh\ncd $pwd\ngen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 &gt; ! $motif.results" &gt; ! $motif".job"
+qsub -l ncpus=1 -q normal -e job.err -o job.out -l walltime=00:15:00 -S /bin/csh $motif".job"
+end
+</p></li>
+<li>Checking that the results from the empirical study are correct:<br/>
+<ul>
+<li>Looking at MA0004 example, in "/home/twhitington/temporary/06-09/tmp":<br/>
+set motif = MA0004.pfm.psfm
+set width = `cat $motif | wc -l`
+gen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 &gt; ! results.tmp
+<ul>
+<li>Result is the same when running this command explicitly (cf when it was submitted the the queue, above) =&gt; I have probably called the command correctly for each of the motifs.<br/>
+</li>
+</ul></li>
+<li>Looking at a single replication:<br/>
+n_errors is correct, given known and gen files
+PC is correct, given known and gen files
+known file is correct, given seqs. gen file is correct, given the meme output.
+I will assume that n_errors are summed correctly and PCs are averaged correctly. This is reasonable because the mean PC and total n_errors (for 100 reps) look about right, and the summation/averaging is very simple.
+</li>
+</ul></li>
+<li>Producing summary output of empirical cf theoretical results for sequence length 600:<br/>
+<ul>
+<li>Generating a single file of empirical results, of format:<br/>
+[&lt;Motif #&gt; ...
+<ul>
+<li>WAIT!: I can't compare the empirical and theoretical results, because the theoretical calculations were performed assuming DOUBLE STRANDEDNESS, wheras the empirical results were produced using single strandedness.<br/>
+<ul>
+<li>Can I produce the empirical results on DOUBLE-STRANDED datasets??? To do this, the following tools need to work with rc:<br/>
+<ol>
+<li>
+gen_from_pwm.py -&gt; THIS SCRIPT HASN'T BEEN DESIGNED TO PRODUCE DOUBLE-STRANDED DATASETS. It would need to be modified in order to do this.
+</li>
+<li>
+meme with -study_model -&gt; HASN'T BEEN TESTED UNDER DOUBLE-STRANDED DATASETS.
+</li>
+<li>
+gen_sites_fasta.py -&gt; MAY NOT WORK WITH DS YET, BUT CAN BE EASILY MODIFIED (it's a simple tool).
+</li>
+<li>
+get_meme_sites -&gt; As above.
+</li>
+<li>
+calc_pc.py -&gt; Will require some modification in order to cope with the notation used to indicate double-strandedness.
+</li>
+<li>
+gen_model_mc will need to be modified to take an "rc" flag.
+</li>
+</ol>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Denis will send me the theoretical error and PC with only a single strand considered for sequences. Then I can compare it against the current empirical results.<br/>
+</li>
+<li>Checking Tim's changes to sources_of_error.tex: PAUSED.<br/>
+</li>
+<li>Producing output file comparing theoretical results to empirical results:<br/>
+<ul>
+<li>Will produce two files (one for theoretical one for empirical)<br/>
+<ul>
+<li>Theoretical file format:<br/>
+[&lt;Motif name&gt; &lt;Pr(E)&gt; &lt;PC&gt;]+
+</li>
+<li>Empirical file format:<br/>
+[&lt;Motif name&gt; &lt;Pr(E)&gt; &lt;PC&gt; &lt;PC stderr&gt;]+
+</li>
+<li>Empirical:<br/>
+rm -f EmpiricalResults.txt; touch EmpiricalResults.txt
+foreach file (MA????.pfm.psfm.results)
+set motif = `echo $file | gawk '{print substr($0,1,6)}'`
+set P_Err = `gawk '/n_errors/ {print $3/2000.0}' $file`
+set PC = `gawk '/mean/ {print $4" "$5}' $file`
+echo $motif" "$P_Err" "$PC &gt;&gt; EmpiricalResults.txt
+end
+</li>
+<li>Theoretical:<br/>
+grep -Eo " 600 .{21}" single_stranded.out | gawk '{print $2" "$3}' &gt; PrE_PC.txt
+Using emacs macro acrobatics to copy matrix name and paste it at the start of the corresponding line in the above file.
+</li>
+</ul></li>
+<li>Producing a file comparing empirical and theoretical PCs, with format:<br/>
+[&lt;Motif name&gt; &lt;theoretical PC&gt; &lt;Empirical PC&gt; &lt;Empirical PC std err&gt;]+
+<ul>
+<li>Using emacs macro to combine these two files. -&gt; Produced PC_Comparison.txt.<br/>
+</li>
+</ul></li>
+<li>Produced a file comparing empirical and theoretical Pr(Err):<br/>
+[&lt;Motif name&gt; &lt;Empirical Pr(Err) estimate&gt; &lt;Theoretical Pr(Err)&gt;]+
+</li>
+<li>It doesn't look pretty. Empirical and theoretical PCs frequently differ by more than 10%, even though stderr of empirical mean PC is only around 0.01. The empirical PC is almost always higher than the theoretical PC, and the theoretical PC is NEVER much greater than the empirical mean PC. The difference in PC seems to be accounted for solely by Pr(Err).<br/>
+</li>
+<li>It might be instructive to look at some of the motifs with the greatest difference, and see what is causing such a great difference. MA0075 has an empirical std err 0.38 less than the theoreotical prediction. This is totally unacceptable.<br/>
+</li>
+</ul></li>
+<li>Studying MA0075 to try to find out what is causing the difference between the theoretical prediction and the empirical observation:<br/>
+<ul>
+<li>It's a very short motif: only 5 columns long.<br/>
+</li>
+<li>Despite being incredibly short, our empirical observation is a mean PC of 0.53, and an error rate of only 0.31.<br/>
+<ul>
+<li>The observed PC is approximately equal to the approximate expected PC as computed with (1-Pr(Err))/(1+Pr(Err)). To me, this confirms that calculation of Pr(Err) is likely to be the problem.<br/>
+<ul>
+<li>The motif MA0075 is very strong (4 columns have prob of almost 1 on a single letter, and 1 col has prob of 0.8 on a single letter). The motif consensus would be:<br/>
+AATTA
+<ul>
+<li>This strongly suggests that the discrepancy might be due to the low frequency repeat observed.<br/>
+</li>
+<li>Can I investigate this specific case in greater detail without too much trouble? If not, then simply email these results to Tim (also tell him about the double-strandedness issue), and work on a different task while awaiting reply.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Just detected an error in my method: Denis used non-uniform backgrounds for some of the motifs, whereas I used uniform all the time. Need to re-run my analysis using the correct background files. BUT FIRST: See if using the correct background frequencies "fix" the MA0075 example:<br/>
+<ul>
+<li>Modifying gen_model_mc to have a bfile switch. If bfile is specified, then that filename is specified in the "-bfile" switch to gen_from_pwm.py.<br/>
+</li>
+<li>Running updated script under the specified background freqs:<br/>
+set motif = "MA0075.pfm.psfm"
+set pwd = `pwd`
+set width = `cat $motif | wc -l`
+gen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 -b back1.tmp &gt; ! results.tmp
+gen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 &gt; ! results_uniform.tmp
+<ul>
+<li>The results are:<br/>
+Pr(err) = 0.437
+PC = 0.3823 0.0090
+</li>
+<li>The theoretical predictions are:<br/>
+Pr(err) = 0.69084779
+PC = 0.19064978
+</li>
+<li>The new results are much closer (to the theoretical predictions) compared with the old results. The old results were:<br/>
+Pr(err) = 0.3095
+PC = 0.5267 0.0112
+</li>
+<li>HOWEVER, there is still a huge difference between the estimated probability of error and the observed probability of error. ALSO, the background frequencies used here may not be the correct ones; I used the most extreme freqs available. WHY should a big difference occur??<br/>
+<ul>
+<li>-&gt; It may be due to the invalidity of our independence assumption, but I don't know for sure. Will email Tim my current status, after first re-running the empirical study under the correct background freqs.<br/>
+</li>
+</ul></li>
+<li>FIRST: Re-running the MA0075 example with the correct mouse frequencies:<br/>
+set motif = "MA0075.pfm.psfm"
+set pwd = `pwd`
+set width = `cat $motif | wc -l`
+gen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 -b mus.bfile &gt; ! results.tmp
+<ul>
+<li>Result:<br/>
+n_errors = 776
+mean PC = 0.4333 0.0096
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Re-running my empirical study, but with the appropriate bfile specified in each case:<br/>
+<ul>
+<li>For a given motif, I will need to know which bfile to specify.<br/>
+<ul>
+<li>This information could be retrieved from a file.<br/>
+<ul>
+<li>One solution:<br/>
+<ul>
+<li>Use the file as a set of key/value pairs.<br/>
+</li>
+<li>Retrieve the value (the name of the organism) for a given motif, by grepping for that motif in the file.<br/>
+</li>
+</ul></li>
+<li>Another solution:<br/>
+<ul>
+<li>Modify the names of the motif files themselves, so that they contain the species information.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Using first solution:<br/>
+<ul>
+<li>Generating key/value pairs file: CAN'T DO THIS; chromo is stalled.<br/>
+</li>
+</ul></li>
+<li>Submitting 123 motif gen_model_mc jobs to chromo: DO THIS WHEN CHROMO IS UP AGAIN AND I HAVE GENERATED THE KEY/VALUE PAIRS FILE.<br/>
+foreach motif (MA*psfm)
+set pwd = `pwd`
+set width = `cat $motif | wc -l`
+echo "#\!/bin/csh\ncd $pwd\ngen_model_mc -m $motif -n 20 -l 600 -w $width -r 100 &gt; ! $motif.results" &gt; ! $motif".job"
+qsub -l ncpus=1 -q normal -e job.err -o job.out -l walltime=00:15:00 -S /bin/csh $motif".job"
+end
+
+
+
+
+
+</li>
+</ul></li>
+</ul></li>
+<li>PROBLEM!!!!: I don't think "get_max" finds the maximum log-odds; it only finds the maximum Pr(Xij|Theta_M)! After reading the function descriptions and inspecting the code, I am pretty sure "get_max" maximises the probability given the motif model; NOT the logodds. It is probably invalid for me to edit meme to make get_max work with log-odds scores instead; get_max is an important function within MEME, and should not be over-written. NEED TO THINK OF A SOLUTION. Perhaps I should consider writing a stand-alone python program to do this task.<br/>
+<ul>
+<li>I think such a python program will be very simple, given the infrastructure available. -&gt; Implementing.<br/>
+</li>
+</ul></li>
+<li>TOMORROW: Review program design, write a function to read sequence datasets properly, and then continue to implement the program.<br/>
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/09/07 10:05:09</p>
+</body>
+</html>

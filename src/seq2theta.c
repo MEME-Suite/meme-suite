@@ -226,6 +226,37 @@ extern THETA init_map(
   return map;
 } /* init_map */
 
+
+/**
+ * convert_to_lmap
+ *
+ * Converts a matrix of sequence to theta probability mappings into a
+ * matrix containing the int logs of those probabilities. Also sets up
+ * a vector for mapping an "X" character to a vector of letter probabilities.
+ * Those probabilities are uniform across all letters.
+ */
+extern void convert_to_lmap (
+  THETA map,
+  int lmap[MAXALPH][MAXALPH],
+  int alength
+)
+{  
+  /* 
+    Set up the matrix of frequency vectors for each letter in the alphabet.
+    Column and row for the "match-anything" character X are set to 1.0/alength 
+    so that such matches are neither favored nor disfavored, and where 
+    they match is irrelevant:
+  */
+  int i,j;
+  for (i=0; i<alength+1; i++) {
+    for (j=0; j<alength; j++) {
+      lmap[i][j] = (i<alength) ? INT_LOG(map[j][i]) : INT_LOG(1.0/alength);
+    }
+    lmap[i][j] = INT_LOG(1.0/alength);			/* X */
+  }
+}
+
+
 /**********************************************************************/
 /*
 	  init_theta
@@ -257,4 +288,29 @@ extern void init_theta(
     }
   }
 } /* init_theta */
+
+
+/**
+ * convert_to_ltheta
+ *
+ * Convert the entries in the specified matrix motif model from doubles to INT
+ * LOG values.
+ */
+extern void convert_to_ltheta (
+  double matrix_ds[MAXSITE][MAXALPH], ///< The input matrix of doubles
+  int matrix_il[MAXSITE][MAXALPH], ///< The output matrix of int logs
+  int nrows,
+  int ncols
+)
+{
+  int row_idx;
+  for (row_idx = 0; row_idx < nrows; row_idx++) {
+    int col_idx;
+    for (col_idx = 0; col_idx < ncols; col_idx++) {
+      matrix_il[row_idx][col_idx] = INT_LOG(matrix_ds[row_idx][col_idx]);
+      fprintf(stderr, "%i ", matrix_il[row_idx][col_idx]);
+    }
+    fprintf(stderr, "\n");
+  }
+}
 

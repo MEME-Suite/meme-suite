@@ -1,0 +1,455 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/09/29 14:52:32"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">IDEAS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">IDEAS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Improve figure axes. DONE<br/>
+</li>
+<li>Fix "challenge_reps_jaspar" so that the "-first_r" switch works. DONE<br/>
+</li>
+<li>Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar. HALF-DONE<br/>
+
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Run zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).<br/>
+</li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Improve the figures, using rotated x-axis labels:<br/>
+<ul>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>Fixing the "-first_r" switch in "challenge_reps_jaspar":<br/>
+<ul>
+<li>I need to make sure that crj performs IDENTICALLY when the switch is not used, before and after these changes.<br/>
+<ul>
+<li>Running crj in "/home/twhitington/temporary/28-09/testing_crj/before_debugging":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -F -text -S -mod oops -type medium
+gawk '/PC AFTER EM/ {print $4}' RESULTS/a_20_600_10/*PCs &gt; ! PCs_EM.txt
+</li>
+</ul></li>
+<li>The "first_r" switch DOES work, but it must be used correctly with the "r" switch. The "r" switch presently does NOT specify the number of replications, as is claimed in the usage message.<br/>
+<ul>
+<li><br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 20 -pgm meme -f -F -dna -F -text -S -mod oops -type medium
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -F -text -S -mod oops -type medium -first_r 21
+gawk '/PC AFTER EM/ {print $4}' RESULTS/a_20_600_10/*PCs &gt; ! PCs_EM.txt
+</li>
+<li><br/>
+diff before_debugging/PCs_EM.txt debugging/PCs_EM.txt 
+<ul>
+<li>No differences =&gt; Script can be used as-is. However, it's not obvious how to use it =&gt; Changing behaviour of "r" switch when "first_r" switch is also used.<br/>
+</li>
+</ul></li>
+<li>Made change.<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 20 -pgm meme -f -F -dna -F -text -S -mod oops -type medium
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 80 -pgm meme -f -F -dna -F -text -S -mod oops -type medium -first_r 21
+gawk '/PC AFTER EM/ {print $4}' RESULTS/a_20_600_10/*PCs &gt; ! PCs_EM.txt
+</li>
+</ul></li>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>Generating list of all final results that are slightly inaccurate due to missing replications:<br/>
+<ul>
+<li>Need to inspect data in the following directories:<br/>
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/VIb
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/28-07/PlotVIII
+</li>
+<li>/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global:<br/>
+foreach objfn ( class glam llr llr_pop likelihood )
+foreach bf (0 1 2 3 4 5 6)
+echo $objfn" "$bf
+gawk "/Stopped because nmotifs = 1/" $objfn"/bf_"$bf"/meme"* | wc
+end
+end
+
+<p>
+class 0
+100     600    3700
+class 1
+100     600    3700
+class 2
+99     594    3663
+class 3
+100     600    3700
+class 4
+100     600    3700
+class 5
+100     600    3700
+class 6
+100     600    3700
+glam 0
+100     600    3700
+glam 1
+100     600    3700
+glam 2
+100     600    3700
+glam 3
+100     600    3700
+glam 4
+100     600    3700
+glam 5
+100     600    3700
+glam 6
+100     600    3700
+llr 0
+100     600    3700
+llr 1
+100     600    3700
+llr 2
+100     600    3700
+llr 3
+100     600    3700
+llr 4
+100     600    3700
+llr 5
+100     600    3700
+llr 6
+100     600    3700
+llr_pop 0
+100     600    3700
+llr_pop 1
+100     600    3700
+llr_pop 2
+100     600    3700
+llr_pop 3
+100     600    3700
+llr_pop 4
+100     600    3700
+llr_pop 5
+100     600    3700
+llr_pop 6
+100     600    3700
+likelihood 0
+100     600    3700
+likelihood 1
+100     600    3700
+likelihood 2
+100     600    3700
+likelihood 3
+100     600    3700
+likelihood 4
+99     594    3663
+likelihood 5
+100     600    3700
+likelihood 6
+100     600    3700
+</p><ul>
+<li>=&gt; Problem with likelihood, 4, and class, 2.<br/>
+</li>
+</ul></li>
+<li>/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global:<br/>
+foreach objfn ( class glam llr llr_pop likelihood )
+foreach bf (0 1 2 3 4 5 6)
+echo $objfn" "$bf
+gawk "/Stopped because nmotifs = 1/" $objfn"/bf_"$bf"/meme"* | wc
+end
+end
+
+<p>
+class 0
+100     600    3700
+class 1
+100     600    3700
+class 2
+100     600    3700
+class 3
+100     600    3700
+class 4
+100     600    3700
+class 5
+100     600    3700
+class 6
+100     600    3700
+glam 0
+100     600    3700
+glam 1
+100     600    3700
+glam 2
+100     600    3700
+glam 3
+100     600    3700
+glam 4
+100     600    3700
+glam 5
+100     600    3700
+glam 6
+100     600    3700
+llr 0
+100     600    3700
+llr 1
+100     600    3700
+llr 2
+100     600    3700
+llr 3
+100     600    3700
+llr 4
+100     600    3700
+llr 5
+100     600    3700
+llr 6
+100     600    3700
+llr_pop 0
+100     600    3700
+llr_pop 1
+100     600    3700
+llr_pop 2
+100     600    3700
+llr_pop 3
+100     600    3700
+llr_pop 4
+100     600    3700
+llr_pop 5
+100     600    3700
+llr_pop 6
+100     600    3700
+likelihood 0
+100     600    3700
+likelihood 1
+100     600    3700
+likelihood 2
+100     600    3700
+likelihood 3
+99     594    3663
+likelihood 4
+100     600    3700
+likelihood 5
+100     600    3700
+likelihood 6
+100     600    3700
+</p>
+<ul>
+<li>=&gt; Problem with likelihood, 3<br/>
+</li>
+</ul></li>
+<li>/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results:<br/>
+foreach search ( branch branchX substring substringX )
+echo $search
+gawk "/Stopped because nmotifs = 1/" $search"/RESULTS/a_20_600_10/meme"* | wc
+end
+branch
+99     594    3663
+branchX
+100     600    3700
+substring
+100     600    3700
+substringX
+99     594    3663
+<ul>
+<li>=&gt; Problem with branch and substringX.<br/>
+</li>
+<li>Manual inspection reveals no problem with string or stringX.<br/>
+</li>
+</ul></li>
+<li>/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/VIb: gawk '/Stopped because nmotifs = 1/' substring/meme* | wc<br/>
+99     594    3663
+<ul>
+<li>=&gt; Problem with substring<br/>
+gawk '/Stopped because nmotifs = 1/' substringX/meme* | wc
+100     600    3700
+</li>
+</ul></li>
+<li>/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/28-07/PlotVIII:<br/>
+foreach prog ( NewMeme/SeqLen* OrigMeme/SeqLen* )
+echo $prog
+gawk "/Stopped because nmotifs = 1/" $prog"/meme"* | wc
+end
+NewMeme/SeqLen_1000
+100     600    3700
+NewMeme/SeqLen_1200
+100     600    3700
+NewMeme/SeqLen_1400
+100     600    3700
+NewMeme/SeqLen_1600
+100     600    3700
+NewMeme/SeqLen_1800
+100     600    3700
+NewMeme/SeqLen_200
+100     600    3700
+NewMeme/SeqLen_2000
+98     588    3626
+NewMeme/SeqLen_400
+100     600    3700
+NewMeme/SeqLen_600
+100     600    3700
+NewMeme/SeqLen_800
+100     600    3700
+OrigMeme/SeqLen_1000
+100     600    3700
+OrigMeme/SeqLen_1200
+100     600    3700
+OrigMeme/SeqLen_1400
+99     594    3663
+OrigMeme/SeqLen_1600
+100     600    3700
+OrigMeme/SeqLen_1800
+100     600    3700
+OrigMeme/SeqLen_200
+99     594    3663
+OrigMeme/SeqLen_2000
+100     600    3700
+OrigMeme/SeqLen_400
+99     594    3663
+OrigMeme/SeqLen_600
+99     594    3663
+OrigMeme/SeqLen_800
+100     600    3700
+<ul>
+<li>=&gt; Problem with NewMeme, 2000, and OrigMeme, 1400, 200, 400, and 600.<br/>
+
+</li>
+</ul></li>
+<li>SO: List of directories containing failed replications is:<br/>
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global
+<ul>
+<li>=&gt; Problem with likelihood, 4, and class, 2.<br/>
+
+<p>
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global
+</p></li>
+<li>=&gt; Problem with likelihood, 3<br/>
+
+<p>
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results
+</p></li>
+<li>=&gt; Problem with branch and substringX.<br/>
+
+<p>
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/VIb
+</p></li>
+<li>=&gt; Problem with substring<br/>
+
+<p>
+/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/28-07/PlotVIII
+</p></li>
+<li>=&gt; Problem with NewMeme, 2000, and OrigMeme, 1400, 200, 400, and 600.<br/>
+
+</li>
+</ul></li>
+<li>To fix the problems arising from these failed replications, I need to:<br/>
+<ol>
+<li>
+Find and re-run the failed replications.
+</li>
+<li>
+Re-generate the files that will be plotted (this could be a bit tricky, depending on how well I documented the relevant commands).
+</li>
+<li>
+Re-generate the plots that use those files. This should be quite easy.
+
+</li>
+</ol>
+</li>
+</ul></li>
+<li>Reading up on weeder.<br/>
+</li>
+<li>Collecting commands used to generate data for plots:<br/>
+<ul>
+<li>/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global:<br/>
+<ul>
+<li>Problem with likelihood, 4, and class, 2.<br/>
+</li>
+<li>Original commands were:<br/>
+Exp_BranchFactor -r 100 -dir likelihood -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn likelihood
+Exp_BranchFactor -r 100 -dir class -min_bf 0 -max_bf 6 -bf_inc 1 -chall_prob FM -obj_fn class
+</li>
+<li>Problem replications are:<br/>
+grep -L "Stopped because" likelihood/bf_4/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.4.-global_obj.likelihood.r.*[ACGT]
+likelihood/bf_4/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.4.-global_obj.likelihood.r.83.ATTAAATGCCTAGTA
+
+<p>
+grep -L "Stopped because" class/bf_2/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.r.*[ACGT]
+class/bf_2/meme.-dna.-mod.oops.-text.-branch.-param_V.100.-branching_factor.2.-global_obj.class.r.4.CAGAGCAGACAACTA
+</p></li>
+<li>The directories fortunately contain an automatically-generated copy (hopefully correct) of the scripts used; Exp_BranchFactor and challenge_reps.<br/>
+</li>
+<li>How should I correct the analysis? Should I re-run all 100 replications, or should I just re-run the single failed replication?<br/>
+<ul>
+<li>Re-running all 100 would allow me to check that the output from the successful replications is THE SAME as before.<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/21-07/I_and_IIa/results/branch_effect_global/class/ReRun_28-09":<br/>
+Exp_BranchFactor -r 100 -dir class -min_bf 2 -max_bf 2 -bf_inc 1 -chall_prob FM -obj_fn class
+./challenge_reps -n 20 -l 600 -w 15 -p 0.733333 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -param_V 100 -S -branching_factor 2 -S -global_obj class -chall_prob FM
+</li>
+<li>Results seem to differ from before.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/09/29 14:52:32</p>
+</body>
+</html>

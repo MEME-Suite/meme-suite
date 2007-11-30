@@ -1,0 +1,128 @@
+<HTML>
+<PRE>
+
+20-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Plan the required changes to subseq7: List/summarise the goals, and annotate
+the code with the required changes. DONE, but there's an error in my code...
+- Go to the library with form and get photo taken.
+- REPLY TO CHARLES' EMAIL.
+- Commit changes to the CVS.
+
+- Email Melissa, and email what's his name (sax teacher guy).
+--------------------------------------------------------------------------------
+WORKING:
+- Need to understand and summarise the role of align_top_subsequences:
+	* DONE; I have come up with a plan for the code changes required. They are
+very minimal.
+	* Tim suggested that I CHANGE the purpose of align_top_subsequences, so
+that it records the CURRENT seed in each of the S_POINT objects of s_points,
+rather than maintaining the BEST seed (for the given n_site0 value) in each of
+the S_POINT objects. I would then RETRIEVE the current seed (and its score) from
+the given S_POINT object after the current seed's attributes has been stored in
+that S_POINT object, and I would construct a SEED from those attributes, which
+would then be added to the heap for that S_POINT object.
+	* I suggest an alternative: Within "score_llr_pop" (for which
+"align_top_subsequences" is a wrapper) - after deciding whether the current
+seed's score is better than the current best and if so placing its attributes in
+the given S_POINT object - add the current seed to the heap of the given
+S_POINT object.
+
+Features of my proposed approach:
+1. We don't change the purpose of score_llr_pop/align_top_subsequences; it
+*still* maintains the attributes of the current best seed in the S_POINT object.
+This has advantages: For example, the sequence number and offset of the best
+site will still be held in each of the S_POINT objects, whereas the top SEED
+object in the heap will only contain the encoded subsequence, the length and
+the score, unless the interface to SEED objects is changed.
+2. Functionality is added to score_llr_pop/align_top_subsequences in a way that
+seems perfectly consistent with the purpose of this function.
+The purpose of align_top_subsequences is to use the stored P(Yij | theta1)
+information in order to calculate, for each S_POINT, the score for the different
+seeds, and to keep the best seed in each S_POINT. Under the change I am
+proposing, we make align_top_subsequences not only assess each seed, but also
+store the current seed and its score.
+
+- Introducing the required code change and compiling/testing it. After this, I
+will email Tim to let him know I implemented an alternative approach, but can
+revert to his approach if he would prefer.
+	* Added the relevant code.
+	* Compiling... DONE.
+	* Testing, and observing correctness of the trace-writes I introduced.:
+		+ A segmentation fault was induced.
+		+ The seg fault seems to be occuring after a large number of seeds
+		  are successfully added; perhaps the program is running out of
+		  memory?
+		+ I really need to get gdb working so that I can get more
+information about this segmentation fault...
+
+- Trying to get gdb working:
+	* I'll need to find out WHERE (in makefile.am) I need to include the "-g"
+option specifying the generation of debugger information. THIS information
+depends on automake.
+	* One guy on a message board suggests that "CFLAGS" must be set...
+	* The manual on Automake says something about a "shadow" variable for
+CFLAGS, called AM_CFLAGS; This agrees with the presence of a variable
+"AM_CFLAGS" inside Makefile.in...
+	* TRYING TO EDIT CFLAGS:
+		+ Adding line: "AM_CFLAGS += -g" to Makefile.am
+		+ Moving all object files away so that it's forced to re-compile.
+		+ It appeared to work; for example:
+"gcc -DHAVE_CONFIG_H -I. -I. -I.. -I./include -I./libadd    -g -Wall"
+" -DUNIX -D__USE_FIXED_PROTOTYPES__  -O3 -c meme-client.c".
+		+ This didn't help. The gdb output was still useless. It is safe
+to conclude that the debugging options are being set, and yet the information
+being written to the coredump does not include the symbol information, as
+the -g option should ensure. The -ggdb option didn't work either.
+	* Going back to the clue: "not in executable format: File format not"
+" recognized":
+		+ Mail at
+"http://www.swarm.org/pipermail/support/1999-October/007003.html"
+concurs with the idea that the failure of gdb is due to the fact that "meme.bin"
+is actually run by a wrapper script, rather than being run directly.
+Intuitively, this explanation makes sense anyway...
+		+ IT WORKED; specifying "meme.bin" to the debugger (instead of just
+"meme") yielded useful information.
+
+- The segfault error is still confusing; It occurs in the line:
+"tmp_seed->e_seed[seed_idx] = e_seed[seed_idx];".
+
+- Troubleshooting using breakpoints:
+meme ../tests/crp0.s -dna -nmotifs 3 -w 15 -mod oops -text -heap_size 100 > ! crp0.meme
+	* It might be worth-while making sure that compiler optimisation is off
+and hence is not disturbing the activity of -g.
+	* I am suspicious about the fact that "seed_idx" and "tmp_seed" are not
+being recognised... Maybe it's due to a compiler optimisation! Anyway, I need
+to stop troubleshooting and commit my changes (and then email Charles re
+testing).
+
+- NOTE:
+103         tmp_seed->e_seed[seed_idx] = e_seed[seed_idx];
+(gdb) print tmp_seed
+No symbol "tmp_seed" in current context.
+(gdb) print e_seed
+$1 = 0x0
+(gdb) info scope
+requires an argument (function, line or *addr) to define a scope
+(gdb) info scope 103
+Scope for 103:
+Symbol tmp_seed is a variable in register rdi, length 8.
+Symbol e_seed is a variable in register rsi, length 8.
+Symbol w is a variable in register r9, length 4.
+Symbol score is a variable in register r10, length 8.
+Symbol seed_idx is a variable in register r8, length 4.
+(gdb) 
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

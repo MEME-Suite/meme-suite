@@ -1,0 +1,38 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Implement wig file scanning program.
+*** Problem: If we store a sorted list of all windows and their scores, we would be storing > 1 billion windows. -> However this can easily be dealt with by only storing those windows with a non-zero score (the vast majority of windows will not contain data and hence will be irrelevant).
+** Implementing new branching search algorithm.
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Problem: Individual CAGE tissue experiments actually have two tracks: One for each DNA strand.
+*** Therefore, the function for evaluating the degree of difference between two windows (one for each tissue) will have to have a flexible definition of what a "window" is: It can contain two tracks, or just one track. Perhaps this problem could be overcome by just joining the negative strand to the positive strand to make a single strand, which is then compared between each tissue.
+** "parse_tissue_files()" function:
+*** Name "parse_wig_track" function instead. Call it twice, and then pass the two resulting "track-value" objects to "create_track_pair", a constructor for the "track_pair" object.
+** Implementing program by converting pseudo-code:
+*** Need more design first -> Later.
+** Back to diff_cols work:
+*** Wrote create_diff_cols. Now, get_seed_diffs.
+** Debugging and testing "get_seed_diffs()":
+*** Testing by placing a series of calls at the start of meme's main() fn. (see testing comment a few days ago for rationale).
+*** Compiling: .DONE.
+*** Inspecting computation using gdb:
+gdb meme.bin
+set args seqs.s -dna -text
+break seed_diffs.c:351
+run
+*** Finish debugging tomorrow: up to improving "print_seed_diffs" to print out arrays, in order to better visualise whether "get_seed_diffs" is correct.
+** Other project:
+*** Designing top-down parser for the WIG file-format.

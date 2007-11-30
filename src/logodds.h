@@ -92,7 +92,9 @@ extern int read_log_odds(
   int *p[MAXASCII],	/* alphabet permutation/substitution matrix */
   int range, 		/* scale entries in logodds matrices to [0..range] */
   LO *los[MAXLO+1],	/* log-odds structures */
-  double *f 		/* null letter frequencies for alphabet (pointer) */
+  double *f,		/* null letter frequencies for alphabet (pointer) */
+  double psfms[MAXLO][MAXSITE][MAXALPH]
+                        /* If non-null, store the psfms for the pssms here */
 );
 
 extern void min_max(
@@ -123,6 +125,13 @@ extern void make_double_lo(
   LO *los[],		/* array of pointers to log-odds matrices */
   int nmotifs 		/* number of log-odds matrices in los */
 ); 
+
+extern void convert_to_psfm(
+  LO *lo,            ///< Matrix of residue log-odds
+  double *back,      ///< Background frequencies for determining freqs from los
+  double psfm[MAXSITE][MAXALPH]  ///< Matrix in which to store the position
+                     ///< specific freqs
+);
 
 #endif
 

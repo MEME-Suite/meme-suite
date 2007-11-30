@@ -1,0 +1,96 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Fixing bug Denis identified. DONE.
+** Decide what information is required in the header file, and enforce/relax the constraints as necessary. DONE.
+** Ask Tim about read_logodds:
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Respond to Tim's morning email (re files used with program). DONE.
+** Deal with Matthew's email about research unix box. DONE.
+** Continue structure of paper.
+** Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.
+
+* OTHER TASKS:
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+
+* WORKING:
+** Fixing bug discovered by Denis: The calc_site_id_err program claims to use uniform freqs by default, but does not.
+*** Perhaps I *CAN* use default frequencies by default without too much fuss, by editing "init_mast_background"?
+**** The function is currently only called in two locations => changing its interface is probably OK.
+**** Would need to introduce uniform background frequency vectors into hash_alph.h.
+**** Also need to provide a mechanism for requesting uniform background frequencies.
+**** FINISHED. When the program is run on a uniform-based pssm, but without any bfile specified, the program now completes without error (using the uniform freqs in the process), whereas previously it stopped and reported an error due to inconsisent freqs.
+*** Running program on the inputs she provided:
+**** The program does not crash when FOUR fields are provided in the header line.
+**** However the make_logodds output format claims only to require THREE fields in this line, and I'm not sure it even needs all three, for our usage.
+**** I suspect I'll have to edit "read_logodds()", as it seems that this function does NOT parse the make_logodds format...
+*** Looking into what the make_logodds output format is supposed to represent:
+**** evalue is presumably some indication of the significance of the motif.
+**** "pair": Even inspecting "make_logodds" does not reveal what this value represents. If such a field is not present in the MEME output, then this field is output as "zero" to the resulting logodds file.
+*** The problem:
+**** We have insisted that the input to calc_site_id_err conforms to the output format produced by "make_logodds". We did this because it then allows us to re-use the mast function "read_logodds()". This was an instruction from Tim.
+**** There is no problem IN PRINCIPLE with insisting this, except that the "evalue" and "pair" values are not required by my program.
+**** The problem is that "read_logodds()" does NOT appear to read the output format specified in the usage message of "make_logodds". Instead, it seems to REQUIRE that "pair" is present in the header field.
+*** Should ask Tim about the re-use of "read_logodds". Perhaps I should require a different input format?
+** Tim' email:
+*** FINISHED.
+
+** Continuing paper structure:
+*** Completed rough Methods section structure.
+*** Starting off the results section:
+**** Pasting the relevant plots:
+***** PROBLEM: Plots I -> VI were all generated using BF of 6 and heapsize of 250, when branching was used. In comparison, the new "default" values of 3 and 64 were used when generating plot VIII (and plots VIIa and b, not that they are relevant).
+****** This might confuse the reader.
+****** Asking Tim about this.
+****** Actually it doesn't matter. These plots are a first draft for a number of reasons anyway (formatting, errors due to replication completion). I will insert these plots and worry about their correctness later. The changes in the actual data will be very minor so I don't need to worry now.
+***** svn adding and commiting the plots and other relevant files within the "final_results" directory on chromo:
+****** There are too many files (thousands, and > 0.5GB) to svn add the entire final_results directory.
+****** Noting files which need to be added:
+******* Where is all the space being used up??
+******* It may be worth retaining most of the raw program output files so that the plots can be re-generated from ANY machine.
+******* The raw output files in directory "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IIb_and_III/results/branch_effect_global/likelihood/bf_4" consume 4MB by themselves. => It's unrealistic to expect to svn commit all the raw output files.
+******* HOWEVER, I probably should back-up these results. -> Will copy to a new "Backup" folder on Gerbil, on "MyDocuments". DONE.
+******* Only the PLOTS will be svn added. The plots and their locations (with respect to the "final results" dir) is as follows:
+| Plot number | Location                                                    |
+| I           | ./21-07/I_and_IIa/plots/PC_global_vs_BF_FM.png              |
+| IIa         | ./21-07/I_and_IIa/plots/PC_Boxplot_ObjFns.png               |
+| IIb         | ./24-07/IIb_and_III/plots/PC_Boxplot_ObjFns.png             |
+| III         | ./24-07/IIb_and_III/plots/PC_global_vs_BF_JASPAR2.png       |
+| IVa         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_string.png             |
+| IVb         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_stringX.png            |
+| V           | ./24-07/IVa_and_IVb/plots/PC_Boxplot_plotV.png              |
+| VIa         | ./24-07/IVa_and_IVb/plots/PC_Boxplot_plotVIa.png            |
+| VIb         | ./24-07/VIb/plots/Plot_VIb.png                              |
+| VIbii       | ./24-07/VIb/plots/Plot_VIbii.png                            |
+| VIII        | ../experiments/28-07/PlotVIII/PC_final_vs_SeqLen_JASPAR.png |
+***** Some of the plots are slightly incorrect, due to missing replications, which each erroneously contribute a PC of zero. -> May have to re-produce the plots again later anyway; ignore deficiencies for the time being.
+***** Starting off a new .tex file:
+****** I need to place all the supporting cls, sty, and fd files in a more appropriate place; one that is accessible to ALL tex documents which I create:
+******* Tim mentioned the following variables:
+setenv BIBINPUTS :.:$HOME/tex
+setenv TEXINPUTS :.:$HOME/tex
+******* Making required changes (introducing tex dir, setting vars), on both chromo and Gerbil: DONE.
+***** For some reason, when I try to re-compile "sources_of_error.tex", it fails with an "undefined control sequence" error. I don't remember it having this error before.
+***** It compiles on chromo without problems.
+****** The file itself is identical on both machines. There is some other difference in the machine configuration.
+****** Bizarre error. Try to figure out tomorrow.
+
+
+
+
+
+
+
+
+** Tim recognised a bug in calc_site_id_err:
+*** On motif MA0027 (for example), Pr(Error) values greater than 1 are reported.
+*** I think it's due to my calculation of Pr(Error) from P_t and P_b. I suspect that P_t (ie prob ran site equal) and P_b (prob ran site greater) are correct.

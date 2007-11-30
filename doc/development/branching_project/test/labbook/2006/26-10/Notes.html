@@ -1,0 +1,222 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/10/27 09:57:25"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Respond to Tim's email regarding yesterday's results.<br/>
+</li>
+<li>Obtain plots for "JASPAR large" experiment and place most important plots in labbook.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Plots for JASPAR large:<br/>
+set pwd = `pwd`
+foreach dir ( */*/*/*noise ) 
+cd $dir
+echo $dir
+gawk '/PC AFTER EM/ {print $4}' *PCs | sd2 -s 4 -se &gt; ! PC_AfterEM.txt
+cd $pwd
+end
+
+<p>
+foreach dir ( */*/* )
+set output_file = `echo $dir | tr "/" "_"`.txt
+rm -f $output_file; touch $output_file
+foreach noise_dir ( $dir/*noise )
+set noise = `echo $noise_dir | grep -Eo "<a href="#:digit:">:digit:</a>+"`
+echo $noise" "`cat $noise_dir"/PC_AfterEM.txt"` &gt;&gt; $output_file
+end
+end
+</p>
+<p>
+cat &gt; ! commands_M_anr_D_tcm
+plot "Branch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_anr_D_zoops
+plot "Branch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_tcm
+plot "Branch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_zoops
+plot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_tcm
+plot "Branch_MEME_oops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_zoops
+plot "Branch_MEME_oops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+
+<p>
+plotgen -f -file "commands_M_anr_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:tcm" -png "Jlarge_M_anr_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_anr_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:zoops" -png "Jlarge_M_anr_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:tcm" -png "Jlarge_M_zoops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:zoops" -png "Jlarge_M_zoops_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:tcm" -png "Jlarge_M_oops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:zoops" -png "Jlarge_M_oops_D_zoops" -yrange 0 : 1
+</p>
+
+<p>
+cat &gt; ! commands_Branch_D_tcm
+plot "Branch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "Branch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "Branch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_Branch_D_zoops
+plot "Branch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "Branch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_NoBranch_D_tcm
+plot "NoBranch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_NoBranch_D_zoops
+plot "NoBranch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+
+<p>
+plotgen -f -file "commands_Branch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:tcm" -yrange 0 : 1 -png "Jlarge_Branch_D_tcm"
+plotgen -f -file "commands_Branch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:zoops" -yrange 0 : 1 -png "Jlarge_Branch_D_zoops"
+plotgen -f -file "commands_NoBranch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:tcm" -yrange 0 : 1 -png "Jlarge_NoBranch_D_tcm"
+plotgen -f -file "commands_NoBranch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:zoops" -yrange 0 : 1 -png "Jlarge_NoBranch_D_zoops"
+</p></li>
+<li>Anomaly in 0% noise vs 20% noise for MEME:ANR, DATA&nbsp;&nbsp;&nbsp;<span class="tag">TCM</span><br/>
+<ul>
+<li>Is there a significant difference in MEME's mean PC on tcm data with 20% noise cf 0% noise?<br/>
+<ul>
+<li>A given replication number in the 0% noise sample will have the SAME BACKGROUND SEQUENCES as the corresponding replication in the 20% noise sample, since the same python random number seed was used in each case, and background sequence generation is performed first, before site position selection is performed. Therefore, a paired t-test should be used.<br/>
+</li>
+<li>Obtaining files with PC values:<br/>
+<ul>
+<li>Ommiting replication 65 from the analysis, as pairs are required, and this replication failed in 0noise.<br/>
+</li>
+</ul></li>
+<li>Testing H0: True mean MEME PC is the same when the program is run on data with 0% noise seqs cf data with 20% noise seqs.<br/>
+</li>
+<li>In R:<br/>
+&gt; t.test(noise0, noise20, paired = TRUE, var.equal = TRUE)
+
+<p>
+Paired t-test
+</p>
+<p>
+data:  noise0 and noise20
+t = -1.9948, df = 98, p-value = 0.04884
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+-0.0451467281 -0.0001175789
+sample estimates:
+mean of the differences
+-0.02263215
+</p></li>
+<li>Therefore the difference observed would be expected to occur by chance a bit less than 1 in 20 times, if the true means were equal. Hence it may be unnecessary to search for an alternative explanation for the "anomaly" observed.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Calculating number of seeds evaluated under Tim's suggested algorithm (in his most recent email). Later.<br/>
+</li>
+<li>Drawing slides for presentation.<br/>
+
+
+
+
+
+
+
+
+
+
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/10/27 09:57:25</p>
+</body>
+</html>

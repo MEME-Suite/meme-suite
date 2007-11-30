@@ -1,0 +1,91 @@
+<HTML>
+<PRE>
+
+16-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finish making change to subseq7() that will allow me to use the new objective function.
+- Debugg the new function:
+  * Try running and see if it "works" in the full program context.
+  * Probably write some simple, artificial tests using a small dataset, and use "branching_search_tests.c" to run the tests.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- Revise limits and simple differentiation
+
+--------------------------------------------------------------------------------
+WORKING:
+- Previous code in subseq7() says:
+"        Also, branching search will require a hash_table of all seeds that
+         have been evaluated prior to when branching search is called. Hence
+         also record the current seed (string, nsites0) combination in the
+         hash_table, for all nsites0, unless that seed was already in the
+         hash_table:"
+  * In the case of the new obj function, seeds can be gauranteed to evaluate to the same score irrespective of the value of nsites0 used. Therefore under the EXISTING approach, separate hashtable entries will be generated even though the seeds are known to have the same score. The disadvantage of this is that a seed with a new nsites0 value, but the same string, will be evaluated even though we could have instead (inspected the hashtable ONLY on the basis of seed string), and then realised that the seed did not infact need to be evaluated. For the time being, I'll use the hashtable as-is...
+  * Problem: Now, the new scoring function is being used inside subseq7.c, so it can no longer be private to branching_search.c. I should probably move it to take the same approach as align_top_subsequences().
+    + Moving "avg_pr_xij" into "subseq7.c", making extern, and placing function declaration inside meme.h.
+
+- Running meme with "meme" and "deme" objective function options (ie debugging in context of whole program):
+  * NOTE: I need to change the name of the switch from "branch_obj_fn" to "global_search_obj", because it is used in subsequence search as well as branching search.
+  * Using meme obj fn:
+meme seqs.s -dna -mod oops -w 15 -text -branch -pc 21 -print_heaps -eval_best_seed `cat signalA.txt` > tmp_out 2> tmp_err
+  * The magnitude of log_pr(Xij|B) is tiny relative to log_pr(Xij|M). Is this correct? I suspect not... I suspect that's why seq_score is zero; exp(VERY LARGE NEGATIVE NUMBER) is effectively zero.
+  * Revising the logic behind our log summation etc, and looking at roughly how big Pr(Xij|M) and Pr(Xij|B) (and their logs) should be expected to be: On paper.
+  * log_pr_xij_given_m is way too big. If the theta matrix was initialised with columns like [0.1,0.1,0.7,0.1], then a random sequence of length 15 (which would be expected to match the motif at about 4 letters on avergae) should have a probability (under the model) of around ((0.1^11)*(0.7^4) = 2.401*10^-12), which yields a log value of -26.755. Instead, it is around -2000000. There is obviously something wrong...
+    + I recall seeing values in the pY array of this magnitude before, but thinking nothing of it because I did not think about what sort of values we should expect to see (a mistake in retrospect).
+    + I will go into where the pY values are calculated, and will print out some trace-writes to see how they're being generated. They MUST have been calculated correctly, because otherwise meme wouldn't be working!; We'd be getting junk for the maxima if the pY arrays weren't correct...
+    + Checking pY array calculation (in "get_pY()", "next_pY()", and "next_pY_branching()"):
+      - Will run meme with ORIGINAL objective function and without branching, to avoid confusion.
+      - I think I know what it is (already): The log_theta data structure HOLD INTEGER CONVERSIONS of the doubles, in order to avoid rounding errors; I need to look into how this is done, and probably do a conversion to make Pr(Xij|M) and Pr(Xij|B) comparable...
+        * Looking into calculation of "ltheta[1][0]", which is the matrix of "int log letter probabilities":
+          + init_theta_1: This is for initialising theta_1, which is the motif model for the current seed.
+          + init_theta_1 uses the data structure "lmap".
+          + When "lmap" is set up, it uses a macro called "INT_LOG".
+          + NOW: Print out lmap and map, and compare them to the values in the LogCumBack arrays (eg by just looking at the value for a single letter of the logcumback array for a sequence):
+            -
+"
+#define SCALE_LOGS 1e6			/* don't use larger! */
+#define INT_LOG(X) ((int)(SCALE_LOGS * LOG(X)))
+"
+            - -20*1e6 ~= -20000000, and these are the sort of values we were obtaining! Therefore I need to use "INT_DELOG" (most probably) to "undo" the conversion to int. Yep! I'm almost 100% certain that's what the problem was. NOW, email Tim to tell him, and then try to figure out when/where I need to do a conversion, and if this conversion is going to be too costly computationally. Perhaps I'll need to do re-calculate an int-converted version of logcumback.
+
+- Thinking about how/where I should convert what:
+  * On the face of it, it would be best to convert log_pr_xij_given_b to an integer representation, so that the arithmetic of TAKING THE DIFFERENCE of the two log probs, and SUMMING the differences, is NOT SUBJECT TO ROUNDING ERROR as it (apparently) would be if I were using floating-point arithmetic.
+  * My current idea:
+    + Retrieve the pY array as an array of integers.
+    + Convert each of the logcumback values to an integer, using the "INT_LOG" macro.
+    + Use the macro "INT_DELOG" to convert the resulting int_log_seq_score to a log_seq_score.
+  * Implementing this approach:
+    + No, Tim just emailed saying I should instead divide each pY by SCALE_LOGS. I'll do that instead.
+
+- Running with error "removed":
+meme seqs.s -dna -mod oops -w 15 -text -branch -pc 21 -print_heaps -eval_best_seed `cat signalA.txt` > tmp_out 2> tmp_err
+  * The program is freezing under the command
+meme seqs.s -dna -mod oops -w 15 -text -branch -pc 21 -print_heaps -eval_best_seed `cat signalA.txt` -branch_obj deme
+  * Investigating what the problem is:
+    + There is no problem; it just seems that subsequence search is taking a long time to complete when using this alternative objective function.
+    + Gee, it's taking a f***ing long time to get through branching search. I might be doing something naive within the new objective function which is making it take ages.
+    + Started one run at 3:35pm. Finished at 3:37pm. The meme output says "111.13 secs". Compare that to the use of the "meme" objective fn:
+      - It took 6.97 secs. There is clearly something seriously wrong with the implementation of the new objective function, besides the fact that it is NOT GETTING THE RIGHT ANSWER!
+  * Why is it not getting the right answer (it fails miserably with edit distance == 9 in this case)?:
+    + The best seed after branching is the best seed before branching, with a score of around 136. During branching, the scores in the heap range from around 82 to around 99 (except for the score of ~136). This suggests the problem is that the score evaluation is not producing comparable scores in subsequence search cf branching search.
+    + Actually, a score of magnitude ~136 only crops up once... It occurs when the seed being evaluated is "GGCCGGAACTGGTCT". Looking at seed evaluation for this seed by itself...
+    + I'm starting to suspect it would be more economical to run actual tests of this function from "branching_search_tests.c".
+    + I don't think I understand exactly what LOG_SUM is doing. Draw this out now: on paper.
+
+
+
+
+
+
+</PRE>
+</HTML>
+

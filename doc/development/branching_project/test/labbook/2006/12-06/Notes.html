@@ -1,0 +1,127 @@
+<HTML>
+<PRE>
+09-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Improve explore_seeds:
+  * Print out a line for EVERY seed evaluated by global search.
+  * Write meme output processing commands to produce separate scatterplot input files for the ENTIRE set of seeds and the set of seeds evaluated during GLOBAL SEARCH.
+  * Find out why the IC calculations done by my python script result in a slightly different answer cf the result from align_top_subsequences:
+    + Start by trace-printing the background sequence frequencies in both programs; these *should* be identical, but I think they're not.
+  * Once the same IC values are obtained either way, check that the predicted sites (ie the "maxima") are "correct":
+    + Are they the same as the sites reported when evaluating the SAME seeds during global search?
+    + If predicted sites used in "explore_seeds" are correct, then we can assume explore_seeds is correct, as:
+      1. All desired seeds are evaluated
+      2. The correct maxima are returned for those seeds
+      3. IC is calculated correctly from those maxima
+      4. PC is calculated correctly from those maxima
+
+- Use explore_seeds to find out whether we can expect to get much improvement in PC using the existing objective function.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- We now know that systematic shifting of the majority of predicted sites does NOT account for much (if any) reduction in PC for the JASPAR 2 cp. => Link in the idea of incorrect site insertion with the above concepts of why the global search is failing.
+- -> Come up with a plan for how we can improve the global search outcome, identifying seeds more often which recognise the correct alignment.
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Ran program again and got a segfault:
+time meme challenge_reps_jaspar.4989.i.2.p.tmp -dna -mod oops -explore_seeds 10 -text -w 10 -pc 21 > & ! seed_explore_JASPAR2.2.txt
+  * In print_seed_info, "DATASET *dataset = (DATASET *) mymalloc(sizeof(DATASET));" has returned NULL.
+  * I wasn't freeing the dataset -> fixed.
+
+- Need to print out the seed name of EVERY seed evaluated during global search:
+  * Printing seed prior to calling "evaluate_seed" in branching_search.c, and prior to evaluating seeds in subseq7.c. DONE.
+  * TESTING:
+time meme challenge_reps_jaspar.4989.i.2.p.tmp -dna -mod oops -explore_seeds 10 -text -w 10 -pc 21 -branch > & ! seed_explore_JASPAR2.2.txt
+    + The seeds evaluated during sequence search and branching search appear to be printed out as desired.
+
+- Writing commands to process MEME output so as to produce scatter plot inputs:
+gawk "[ACGT][ACGT][ACGT]" seed_explore_JASPAR2.2.txt > ! All_Seeds_IC_PC.tmp
+grep "EVALUATING" seed_explore_JASPAR2.2.txt | gawk '{print $4}' > ! Evaluated_seeds.tmp
+  * I'm not sure that what I'm doing here is sensible in terms of computational work required.
+  * Pausing this work and discussing plot with Tim.
+
+- Running 100 jobs, but processing the output as part of the job (and then deleting the raw MEME output file). THIS TIME, specify a uniform order-zero background model in a bfile when running MEME. For each replication, we want:
+  * IC(true sites), and number of seeds that result in an alignment with a higher IC.
+  * The String, IC, and PC of OPC (the alignment resulting from the optimal seed with respect to PC) and OIC (dido IC).
+
+- Required process:
+  * To get IC_true:
+    + Run gawk on the input file to pull out the actual sites, and then run "get_mot_ic.py" on the resulting sites file and a uniform background file (containing simply "ACGT").
+  * THEN run MEME, and use gawk or something to report how many seed score lines there are with IC (the second field) greater than IC_true, and how many there are with PC of 1.
+  * To report string, IC, and PC of OPC and OIC:
+    + sort gawked MEME output file according to IC (second field), and print the very last member.
+    + sort gawked MEME output file according to PC (third field), and print the very last member.
+  * There's no way I can do all that in 10 minutes -> do on weekend.
+
+- Step 1 (getting IC_true):
+gawk '/^[ACGT]/ {print substr($0, 21, 10)}' seqs_JASP.s > ! sites.tmp
+echo "ACGT" > ! background.tmp
+set IC_true = `get_mot_ic.py sites.tmp background.tmp `
+
+- Step 2 (Using gawk to retrieve all lines with score greater than IC_true):
+set IC_greaterthan_true = `gawk --assign=IC_t=$IC_true '/^[ACGT]+ / {if ($2 > IC_t) { print $0 }}' tmp.txt | wc -l`
+set PC_of_1 = `gawk '/^[ACGT]+ / {if ($3 == 1) { print $0 }}' tmp.txt | wc -l`
+echo "IC > IC_true: "$IC_greaterthan_true
+echo "PC == 1: "$PC_of_1
+
+- Step 3 (Reporting values of OPC and OIC):
+  * Need to "purify" the output first:
+gawk '/^[ACGT][ACGT][ACGT][ACGT][ACGT][ACGT][ACGT][ACGT][ACGT][ACGT]/' tmp.txt > ! tmp2.txt
+sort -n -k 2 tmp2.txt | tail -1
+sort -n -k 3 tmp2.txt | tail -1
+
+- Ready to place those commands in a new "challenge_reps" script that does the seed enumeration. Making a copy of challenge_reps with these changes, and testing:
+  * Naming as "challenge_reps_jaspar_enum" for the time being.
+  * Can't finish testing because queue is full; finish testing tomorrow.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,126 @@
+<HTML>
+<PRE>
+31-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Did an analysis of why MEME is "failing".
+- 
+
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Merge changes on denim and chromo. !!!!!!
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Emailing Tim the scatter-plots looking at variation of EM's effect on the seed from substring search.
+
+- SOMETHING ELSE:
+  * Under glam, reps 76 and 5 have PC of 0.904762 after both substring search and EM.
+  * Same two reps under likelihood.
+  * The reason: Both objective functions evaluated the exact same substring as the best seed from the dataset. -> Not that surprising, really.
+
+- Doing a "failure-mode analysis" on the raw MEME results:
+  * Focusing on MEME performance under the llr_pop objective function, and not including branching search:
+    + QUESTION: Should I be analysing the MEME predictions DIRECTLY after subsequence search, or after EM instead?
+      - ANSWER: I think we are analysing failure of global search rather than MEME overall => Will analyse subsequence search results.
+    + For each of the meme output files, analyse the 20 sites predicted after subsequence search:
+      - Calculate how far eac site is shifted from the correct position of "20":
+        Shift = <predicted_position> - 20
+    + Generate a histogram line of the shift for each of the files:
+      <-3 -3 -2 -1 0 1 2 3 >3
+
+alias calc 'awk "BEGIN{ print \!* }"'
+rm -f shift_counts.txt
+touch shift_counts.txt
+foreach file (meme*)
+  set hist_line = (0 0 0 0 0 0 0 0 0)
+  grep -B 23 "PC AFTER SUBSEQUENCE SEARCH" $file | grep -Eo "[[:digit:]]+, [[:digit:]]+" > ! sites.tmp
+  set positions = `gawk '{print $2}' < sites.tmp`
+  foreach pos ($positions)
+    set shift = `calc $pos - 20`
+    if (($shift >= -3) && ($shift <= 3)) then
+       set hist_idx = `calc 5 + $shift`
+       @ hist_line[$hist_idx] = $hist_line[$hist_idx] + 1
+    else
+       if ($shift < -3) then
+         @ hist_line[1] = $hist_line[1] + 1
+       else
+        @ hist_line[9] = $hist_line[9] + 1
+       endif
+    endif
+  end
+  echo $hist_line" PC "`grep -h "PC AFTER SUBSEQUENCE" $file | grep -Eo "[[:digit:]]+\.[[:digit:]]+"` >> shift_counts.txt
+end
+
+- Analysing the distribution of shifts in order to find more about about the "modes" in which MEME is failing to full identify the correct sites. Looking at /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/30-05/experiment_bf_jaspar/attempt2/llr_pop/bf_0/shift_counts.txt:
+  * Sorted in reverse by the middle column (ie replications with high number of un-shifted columns are listed first):
+    + The first 66 listed replications have >= 10 sites that are PERFECTLY placed. 14 Of those replications have PC > 0.8, and only 10 have PC < 0.5. "Mode 2" error almost completely accounts for the non-perfect performance on those replications.
+    + In contrast, only one of the remaining 34 replications had PC > 0.8, ... PAUSED.
+  * QUESTION: "Out all replications with PC < 0.7, how many "failed" due to "mode 1" error (ie shifting) and how many failed due to "mode 2" error (ie completely wrong sites)?"
+    + ANSWER:
+      - There seems to be a mix of both cases. Certainly, there are a large number of cases where the low PC is due to shifting. HOWEVER, there are also a large number of cases in which a "mode 2" failure occured (ie some completely wrong sites were predicted). Therefore I don't think either failure mode accounts for poor MEME performance very well by itself. However, there is still a large amount of shifting which we may be able to reduce, eg by using your idea of shifting during branching search.
+
+- Merging changes from denim and chromo:
+  * Need to merge init.c, display.c, branching_search.c, likelihood.c, and subseq7.c
+  * Committed changes made on denim.
+  * Moving those 5 files to "....sav", and manually adding the changes from those 5 ".sav" files:
+    + 
+init.c display.c branching_search.c likelihood.c subseq7.c
+    + WON'T DELETE THE .sav FILES UNTIL I KNOW THE MERGED CHANGES ALL WORK.
+    + Done subseq7 .c and .sav
+    + Done likelihood.c.sav
+    + Done branching_search.c
+    + Done display
+    + Done init
+
+- Adding switch to gen_from_pwm.py, so that it prints out the IC of each of the columns in and around the alignment of planted sites:
+  * I think I have some code (hopefully python) somewhere which calculates IC of a column and of a motif... WHERE IS IT?
+    + ANSWER: It's in "seq_utility.py". This function calculates the IC of a given column, BUT IT ASSUMES A BACKGROUND FREQUENCY OF 1/a_len FOR EACH OF THE LETTERS, which is not really correct... I should extend this function so that it can take an optional array argument of length a_len, which specifies the zero-order background frequencies of each of the alphabet letters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

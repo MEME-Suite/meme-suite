@@ -1,0 +1,126 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** TOMORROW: Do sick leave on ESS.
+** Improve gen_from_pwm.py and other tools so that they work with -rc for the purposes of studying the PC and Pr(err) of the generative model.
+** Compare empirical and theoretical Pr(B) and Pr(^B,T), to see WHERE things are going wrong. Look even deeper if possible.
+** Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.
+*** In results, write captions for figures, and then write a paragraph for each figure.
+
+* OTHER TASKS:
+** Ask Tim about read_logodds:
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+** Make "new" meme work in "parrallel" mode.
+
+* WORKING:
+** Running updated get_max_sites.py for a JASPAR motif with a large difference in theoretical and empirical mean PC:
+*** In "/home/twhitington/temporary/11-09/studying_JASPAR0075":
+set seed = 1
+set Pr_B_sum = 0
+set Pr_notB_T_sum = 0
+set n_errors = 0
+rm -f PCs.tmp; touch PCs.tmp
+while ($seed <= 100)
+  gen_from_pwm.py -s $seed -n 20 -l 600 -dna -b mus.bfile < MA0075.pfm.psfm > ! seqs.tmp
+  get_max_sites.py MA0075.pfm.psfm seqs.tmp -w 5 -b mus.bfile -print_pr_err > ! out.tmp
+  get_max_sites.py MA0075.pfm.psfm seqs.tmp -w 5 -b mus.bfile | sort > ! gen.tmp
+  get_sites_fasta.py < seqs.tmp | sort > ! known.tmp
+  calc_pc.py gen.tmp known.tmp >> PCs.tmp
+  @ n_errors = $n_errors + `diff -y known.tmp gen.tmp | grep "|" | wc -l`
+
+  set curr_Pr_B = `gawk '/Pr\(B\)/ {print $4}' out.tmp`
+  set curr_Pr_notB_T = `gawk '/Pr\(\^B,T\)/ {print $4}' out.tmp`
+  set Pr_B_sum = `calc $Pr_B_sum + $curr_Pr_B`
+  set Pr_notB_T_sum = `calc $Pr_notB_T_sum + $curr_Pr_notB_T`
+  @ seed = $seed + 1
+  echo $Pr_B_sum
+end
+calc $Pr_B_sum / 100
+calc $Pr_notB_T_sum / 100
+echo "n_errors = "$n_errors
+echo "mean PC = "`sd2 -s 4 -se < PCs.tmp`
+**** Results:
+Estimated Pr(B) = 0.1155
+Estimated Pr(^B,T) = 0.2865
+=> Pr(E) = 0.25875
+**** WAIT!: Pr(E) estimated by counting total number of sequence errors (as is determined by comparing "known.tmp" and "gen.tmp" at each replication) is greater than Pr(E) estimated internally by "get_max_sites.py". => Either or both is incorrect:
+***** There is an error in my initial approach (counting n_errors and then reporting Pr(E) by simply dividing my total number of sequences simulated): This approach counted a "(^B,T)" event as an error, when in fact it only has a 50% chance of causing an error.
+***** This means that the analysis I performed in "/home/twhitington/temporary/07-09/running_AllJASPAR" is incorrect, and needs to be re-done. The data that I sent to Tim is also invalid. -> Email.
+*** Comparing against predicted Pr(B) and Pr(^B,T) for this motif:
+**** Converting motif to log-odds:
+echo "5 4 0 0" > ! MA0075.lo
+gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log($1/0.2703), 144.27*log($2/0.2297), 144.27*log($3/0.2297), 144.27*log($4/0.2703)}' < MA0075.pfm.psfm | sed -e 's/inf/1000/g' >> MA0075.lo
+**** Temporarily changing calc_site_id_err so that it prints Pr(B) and Pr(^B,T) too.
+**** Generating theoretical predictions:
+calc_site_id_err MA0075.lo -bfile mus.bfile -min_len 600 -n_seqlens 1 -n_seqs 20
+***** Results:
+Pr_B = 0.622173
+Pr_noB_T = 0.137349
+** For JASPAR motif MA0075, the theoretical Pr(B) is much higher than the estimated Pr(B) (0.62 > 0.12). HOWEVER, the theoretical Pr(^B,T) is much lower than the empirical estimate (0.14 < 0.29).
+*** Why do we observe less B events in practice than predicted in theory?
+*** Trying to estimate Pr(B|S_hat(Xr) = i):
+**** The scaled pssm (which I will need), ignoring characters other than ACGT, is:
+100.000000 95.000000 96.000000 93.000000
+100.000000 0.000000 0.000000 0.000000
+0.000000 0.000000 93.000000 100.000000
+0.000000 0.000000 0.000000 100.000000
+100.000000 0.000000 93.000000 0.000000
+***** I printed this matrix during program execution.
+***** I can now use this matrix to find all sequences that give (S(x) == i), and hence see whether our estimated Pr(B|(Shat(xr) == i)) is correct or incorrect, for some example value of i.
+**** i = 495 => Sequence is CATTA:
+cat > ! i_495.psfm
+0 1 0 0
+1 0 0 0 
+0 0 0 1
+0 0 0 1
+1 0 0 0
+
+gen_from_pwm.py -s 1 -n 100 -l 600 -dna -b mus.bfile < i_495.psfm > ! seqs_i495.tmp
+**** Discovered a bug: I was using PV_B as though the ith entry was Pr(score>i), when in fact the ith entry contained Pr(score>=i).
+***** Behaviour without bug:
+Error under seqlen = 600
+Pr_B = 0.109129
+Pr_noB_T = 0.323368
+***** Behaviour with bug:
+Error under seqlen = 600
+Pr_B = 0.622173
+Pr_noB_T = 0.137349
+** Re-running calc_site_id_err for jaspar medium:
+*** Medium:
+set i = 1
+rm -f results_medium.tmp; touch results_medium.tmp
+while ($i <= 200)
+  echo "10 4 0 0" > ! motif.tmp
+  echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -s $i -strata 5 -cols all | gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log(4*$1), 144.27*log(4*$2), 144.27*log(4*$3), 144.27*log(4*$4)}' | sed -e 's/inf/1000/g' >> motif.tmp
+  calc_site_id_err motif.tmp | gawk '/ 600/' >> results_medium.tmp
+  @ i = $i + 2
+end
+gawk '{print $3}' results_medium.tmp | sd2 -s 8 -se
+**** Result:
+0.89091000  0.00222888
+**** The result from studying the generative model was:
+0.9128  0.0095
+(from "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/gen_model")
+**** From a rough check, I THINK 0.89 lies just outside the 95% confidence interval for true mean PC as estimated via the generative model study. Therefore it is reasonable to expect such a difference to by due to random fluctuation.
+** Re-running csie on all JASPAR motifs: It is probably more efficient to ask Denis to do this. -> Emailing her the updated program.
+** Re-running JASPAR motif examples under uniform background frequencies:
+rm -f results.txt; touch results.txt
+foreach mot (*psfm)
+  set width = `cat $mot | wc -l`
+  echo $width" 4 0 0" > ! $mot".lo"
+  gawk '{printf "%.0f %.0f %.0f %.0f\n", 144.27*log($1/0.25), 144.27*log($2/0.25), 144.27*log($3/0.25), 144.27*log($4/0.25)}' < $mot | sed -e 's/inf/1000/g' >> $mot".lo"
+  set PC = `calc_site_id_err $mot".lo" | gawk '/ 600/ {print $3}'`
+  echo $mot" "$PC >> results.txt
+end
+
+75, 53, 64, 49, 20

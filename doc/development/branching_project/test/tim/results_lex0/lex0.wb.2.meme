@@ -1,0 +1,262 @@
+********************************************************************************
+MEME - Motif discovery tool
+********************************************************************************
+MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+
+For further information on how to interpret these results or to get
+a copy of the MEME software please access http://meme.nbcr.net.
+
+This file may be used as input to the MAST algorithm for searching
+sequence databases for matches to groups of motifs.  MAST is available
+for interactive use and downloading at http://meme.nbcr.net.
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+If you use this program in your research, please cite:
+
+Timothy L. Bailey and Charles Elkan,
+"Fitting a mixture model by expectation maximization to discover
+motifs in biopolymers", Proceedings of the Second International
+Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
+AAAI Press, Menlo Park, California, 1994.
+********************************************************************************
+
+
+********************************************************************************
+TRAINING SET
+********************************************************************************
+DATAFILE= tests/lex0.s
+ALPHABET= ACGT
+Sequence name            Weight Length  Sequence name            Weight Length  
+-------------            ------ ------  -------------            ------ ------  
+cloacin-df13             1.0000    200  colicin-e1               1.0000    200  
+colicin-ia               1.0000    200  colicin-ib               1.0000    200  
+reca                     1.0000    200  recn                     1.0000    200  
+sula                     1.0000    200  umu-operon               1.0000    200  
+uvra                     1.0000    200  uvrb                     1.0000    200  
+uvrd                     1.0000    200  colicin-a                1.0000    136  
+lexA                     1.0000    173  muc-operon               1.0000    158  
+hima                     1.0000    200  uvrc                     1.0000    200  
+********************************************************************************
+
+********************************************************************************
+COMMAND LINE SUMMARY
+********************************************************************************
+This information can also be useful in the event you wish to report a
+problem with the MEME software.
+
+command: meme tests/lex0.s -mod zoops -dna -revcomp -minw 8 -nomatrim -w_branch -bfactor 2 -dir /home/t.bailey/MEME/SVNROOT/branches/branching_search/INSTALLED 
+
+model:  mod=         zoops    nmotifs=         1    evt=           inf
+object function=  E-value of product of p-values
+width:  minw=            8    maxw=           50    minic=        0.00
+nsites: minsites=        2    maxsites=       16    wnsites=       0.8
+theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+global: substring=     yes    branching=      no    wbranch=       yes
+em:     prior=   dirichlet    b=            0.01    maxiter=        50
+        distance=    1e-05
+data:   n=            3067    N=              16
+strands: + -
+sample: seed=            0    seqfrac=         1
+Letter frequencies in dataset:
+A 0.290 C 0.210 G 0.210 T 0.290 
+Background letter frequencies (from dataset with add-one prior applied):
+A 0.290 C 0.210 G 0.210 T 0.290 
+********************************************************************************
+
+
+********************************************************************************
+MOTIF  1	width =   18   sites =  14   llr = 241   E-value = 3.7e-033
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif 1 Description
+--------------------------------------------------------------------------------
+Simplified        A  2::14:418:9:9:a:19
+pos.-specific     C  8::::::2:1::1a::1:
+probability       G  ::a43:31::1::::a::
+matrix            T  :a:54a4629:a::::91
+
+         bits    2.3   *          * *  
+                 2.0   *          * *  
+                 1.8  **  *     * ***  
+                 1.6  **  *     * ***  
+Information      1.4 ***  *   *******  
+content          1.1 ***  *  **********
+(24.8 bits)      0.9 ***  *  **********
+                 0.7 **** *  **********
+                 0.5 ******************
+                 0.2 ******************
+                 0.0 ------------------
+
+Multilevel           CTGTATATATATACAGTA
+consensus            A  GT TCT         
+sequence                 G G           
+                                       
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name            Strand  Start   P-value                   Site     
+-------------            ------  ----- ---------            ------------------
+recn                         -     71  3.40e-10 ACAGTATAAA CTGGTTTTATATACAGTA AAGAGGCTGG
+cloacin-df13                 +     99  5.07e-10 AATAATCATA CTGTGTATATATACAGTA TTTTGGTTTT
+umu-operon                   -     91  7.37e-10 TGAAGTTATA CTGTTTTTATATACAGTA GTCTGTTCTT
+muc-operon                   -     49  2.21e-09 TTCCAAATAA CTGTTTATTTATACAGTA TCGCTGTTAT
+lexA                         -     76  2.75e-09 ATTCCGCCCC CTGGGTGTATATACAGTT ATGCTGTGAG
+colicin-a                    -     34  2.75e-09 ATATATTCAC ATGTGTTTATATACAGTA AAATGATACT
+colicin-e1                   -     97  6.30e-09 CATATAACCA CTGGTTTTATATACAGCA TAAAAGCTAC
+colicin-ib                   -     99  7.22e-09 GCTTACGTAT ATGGATACATATACAGTA CTAATTTATT
+colicin-ia                   -     99  7.22e-09 GCTTACGCAT ATGGATACATATACAGTA TTAATTTATT
+uvrb                         +     73  2.31e-08 TGGTGATGAA CTGTTTTTTTATCCAGTA TAATTTGTTG
+uvra                         -     60  3.37e-08 ACAAATTGAC CTGAATGAATATACAGTA TTGGAATGCA
+sula                         -     85  3.37e-08 CTGTGAGTTA CTGTATGGATGTACAGTA CATCCAGTGA
+uvrd                         -    102  3.68e-08 CGCCAAAAAG CTGGGTATATATACAGAT TTGCTGATTA
+reca                         -     71  3.91e-08 AGCAATTATA CTGTATGCTCATACAGTA TCAAGTGTTT
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+recn                              3.4e-10  70_[-1]_112
+cloacin-df13                      5.1e-10  98_[+1]_84
+umu-operon                        7.4e-10  90_[-1]_92
+muc-operon                        2.2e-09  48_[-1]_92
+lexA                              2.7e-09  75_[-1]_80
+colicin-a                         2.7e-09  33_[-1]_85
+colicin-e1                        6.3e-09  96_[-1]_86
+colicin-ib                        7.2e-09  98_[-1]_84
+colicin-ia                        7.2e-09  98_[-1]_84
+uvrb                              2.3e-08  72_[+1]_110
+uvra                              3.4e-08  59_[-1]_123
+sula                              3.4e-08  84_[-1]_98
+uvrd                              3.7e-08  101_[-1]_81
+reca                              3.9e-08  70_[-1]_112
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF 1 width=18 seqs=14
+recn                     (   71) CTGGTTTTATATACAGTA  1 
+cloacin-df13             (   99) CTGTGTATATATACAGTA  1 
+umu-operon               (   91) CTGTTTTTATATACAGTA  1 
+muc-operon               (   49) CTGTTTATTTATACAGTA  1 
+lexA                     (   76) CTGGGTGTATATACAGTT  1 
+colicin-a                (   34) ATGTGTTTATATACAGTA  1 
+colicin-e1               (   97) CTGGTTTTATATACAGCA  1 
+colicin-ib               (   99) ATGGATACATATACAGTA  1 
+colicin-ia               (   99) ATGGATACATATACAGTA  1 
+uvrb                     (   73) CTGTTTTTTTATCCAGTA  1 
+uvra                     (   60) CTGAATGAATATACAGTA  1 
+sula                     (   85) CTGTATGGATGTACAGTA  1 
+uvrd                     (  102) CTGGGTATATATACAGAT  1 
+reca                     (   71) CTGTATGCTCATACAGTA  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 4 w= 18 n= 2795 bayes= 8.86057 E= 3.7e-033 
+   -44    190  -1045  -1045 
+ -1045  -1045  -1045    179 
+ -1045  -1045    225  -1045 
+  -202  -1045    103     79 
+    30  -1045     44     30 
+ -1045  -1045  -1045    179 
+    30  -1045     44     30 
+  -202      3   -156    115 
+   144  -1045  -1045    -44 
+ -1045   -156  -1045    168 
+   168  -1045   -156  -1045 
+ -1045  -1045  -1045    179 
+   168   -156  -1045  -1045 
+ -1045    225  -1045  -1045 
+   179  -1045  -1045  -1045 
+ -1045  -1045    225  -1045 
+  -202   -156  -1045    156 
+   156  -1045  -1045   -102 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 4 w= 18 nsites= 14 E= 3.7e-033 
+ 0.214286  0.785714  0.000000  0.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  0.000000  1.000000  0.000000 
+ 0.071429  0.000000  0.428571  0.500000 
+ 0.357143  0.000000  0.285714  0.357143 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.357143  0.000000  0.285714  0.357143 
+ 0.071429  0.214286  0.071429  0.642857 
+ 0.785714  0.000000  0.000000  0.214286 
+ 0.000000  0.071429  0.000000  0.928571 
+ 0.928571  0.000000  0.071429  0.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.928571  0.071429  0.000000  0.000000 
+ 0.000000  1.000000  0.000000  0.000000 
+ 1.000000  0.000000  0.000000  0.000000 
+ 0.000000  0.000000  1.000000  0.000000 
+ 0.071429  0.071429  0.000000  0.857143 
+ 0.857143  0.000000  0.000000  0.142857 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+[CA]TG[TG][ATG]T[ATG][TC][AT]TATACAGTA
+--------------------------------------------------------------------------------
+
+
+
+
+Time 10.63 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+SUMMARY OF MOTIFS
+********************************************************************************
+
+--------------------------------------------------------------------------------
+	Combined block diagrams: non-overlapping sites with p-value < 0.0001
+--------------------------------------------------------------------------------
+SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+cloacin-df13                     1.86e-07  98_[+1(5.07e-10)]_84
+colicin-e1                       2.31e-06  96_[-1(6.30e-09)]_86
+colicin-ia                       2.64e-06  98_[-1(7.22e-09)]_84
+colicin-ib                       2.64e-06  98_[-1(7.22e-09)]_84
+reca                             1.43e-05  70_[-1(3.91e-08)]_112
+recn                             1.25e-07  70_[-1(3.40e-10)]_4_[-1(1.43e-05)]_2_[+1(2.20e-06)]_70
+sula                             1.23e-05  84_[-1(3.37e-08)]_98
+umu-operon                       2.70e-07  90_[-1(7.37e-10)]_92
+uvra                             1.23e-05  59_[-1(3.37e-08)]_123
+uvrb                             8.46e-06  72_[+1(2.31e-08)]_110
+uvrd                             1.35e-05  101_[-1(3.68e-08)]_81
+colicin-a                        6.54e-07  33_[-1(2.75e-09)]_85
+lexA                             8.57e-07  15_[+1(5.80e-06)]_21_[-1(5.73e-07)]_3_[-1(2.75e-09)]_80
+muc-operon                       6.22e-07  48_[-1(2.21e-09)]_92
+hima                             8.64e-01  200
+uvrc                             9.52e-01  200
+--------------------------------------------------------------------------------
+
+********************************************************************************
+
+
+********************************************************************************
+Stopped because nmotifs = 1 reached.
+********************************************************************************
+
+CPU: tlb-sayonara.imb.uq.edu.au
+
+********************************************************************************

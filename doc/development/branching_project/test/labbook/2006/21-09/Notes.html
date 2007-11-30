@@ -1,0 +1,123 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/09/27 10:06:51"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">IDEAS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">IDEAS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Convert results points into paragraphs.<br/>
+</li>
+<li>Learn more latex formatting: Having two figures as 1 (eg. "Fig 1a" and "Fig 1b").<br/>
+</li>
+<li>Review methods section and implement structure in tex document.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Ask Tim about read_logodds:<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+</li>
+<li>Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.<br/>
+</li>
+<li>Run on zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).<br/>
+</li>
+<li>Fix "challenge_reps_jaspar" so that the "-first_r" switch works.<br/>
+</li>
+<li>Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -&gt; No; Tim doesn't want me to work on this problem.<br/>
+</li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Writing results paragraphs:<br/>
+<ul>
+<li>What information should I place in the figure captions? This info should not be made redundant by the results section text.<br/>
+<ul>
+<li>An explanation of how the figure should be interpreted. PERHAPS also include brief statements highlighting noteworthy features inside the figures.<br/>
+</li>
+<li>If the figure is being used to illustrate an argument (as opposed to simply presenting results), then the caption can relate this argument to the reader with reference to the figure (eg Price et al figure 1).<br/>
+</li>
+</ul></li>
+<li>I have structured my points according to the figure being referred to. This was done according to Tim's instruction. This is clearly just an initial step, as the final "Results" structure will need to flow from one point to the next.<br/>
+</li>
+<li>Will the Results section have subheadings? If so, then each figure paragraph might roughly fit under a separate sub-heading.<br/>
+</li>
+<li>I will initially write paragraphs grouped according to the figure they reference. Then I will modify this structure to generate the overall results structure.<br/>
+</li>
+</ul></li>
+<li>To have multiple figures combined into 1 (eg Fig 2a, Fig 2b), I need to use the latex package "subfigure". Denis said this is not a default package and must be downloaded and installed.<br/>
+</li>
+<li>Idea for results section sub-headings:<br/>
+<ul>
+<li>Figures 1 -&gt; 3 relate to the effect of branching search, EM, and objective function on performance in the context of the standard and JASPAR challenge problems. The presentation of these results might fit nicely under a title such as "search strategy performance on challenge problems".<br/>
+</li>
+<li>Figures 4 -&gt; 8 relate to the consideration of a different global-search concept space. They might group well under a title such as "Extension to global search concept space".<br/>
+</li>
+<li>These are just ideas and I probably shouldn't consolidate any structure too much as Tim needs to verify it.<br/>
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/09/27 10:06:51</p>
+</body>
+</html>

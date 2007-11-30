@@ -1,0 +1,535 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/10/26 13:41:27"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Produce plots showing branching/seqmodel effect on zoops/anr datasets. DONE<br/>
+</li>
+<li>Email Tim re: Calculated extra number of seed evaluations that would be performed if branchX and branchW are combined rather than separated DONE<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Constructing plots:<br/>
+<ul>
+<li>Six plots evaluating the effect of branching:<br/>
+cat &gt; ! commands_M_anr_D_tcm
+plot "Branch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_tcm.txt" with errorlines
+
+<p>
+cat &gt; ! commands_M_anr_D_zoops
+plot "Branch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_tcm
+plot "Branch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_zoops
+plot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_tcm
+plot "Branch_MEME_oops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_zoops
+plot "Branch_MEME_oops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+
+<p>
+plotgen -f -file "commands_M_anr_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:tcm" -png "M_anr_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_anr_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:zoops" -png "M_anr_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:tcm" -png "M_zoops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:zoops" -png "M_zoops_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:tcm" -png "M_zoops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:zoops" -png "M_oops_D_zoops" -yrange 0 : 1
+</p></li>
+<li>Problem: MEME_oops_Data_zoops:0%noise results are different to the results observed in a previous study, which I thought should be the same. Why do the results differ?:<br/>
+<ul>
+<li>For rep 10: BACKGROUND input sequences are the same, but the POSITION of the planted motif differs. Site model is exactly the same in each case. DIFFERENT INPUT PARAMETER: llr was used as the global search objective function in the old study, whereas llr_pop was used in the new study. Can I produce results similar to those from the old study, if I specify LLR as the global search objective function??<br/>
+</li>
+<li>I probably won't be able to reproduce the EXACT results as in the previous study, as I have recently changed "gen_from_pwm.py", and these changes SEEM to have altered where the random sites are placed.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Reproducing (as close as possible) the results of the old study, which are located in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/28-07/PlotVIII". Doing so in "/home/twhitington/temporary/25-10/reproducing_old_results"<br/>
+<ul>
+<li>In "OLD/NoBranch":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -F -dna -F -text -S -mod oops -S -global_obj llr -type medium
+<ul>
+<li>Result is different to previous study. The estimated mean PC is higher than in the previous study, but is the difference can be explained by random fluctuation according to the standard error of the mean. However, I still suspect there may be a significant difference and perhaps an error.<br/>
+</li>
+</ul></li>
+<li>In "LLR_POP/NoBranch":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -F -dna -F -text -S -mod oops -S -global_obj llr_pop -type medium 
+</li>
+<li>Is there some difference in the positions of the sites?<br/>
+<ul>
+<li>No obvious difference in their distributions. However, interestingly, many of the random positions in the NEW study just seem to be permutations of the random positions in the INTIAL study.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Can I get the same results as before when I SVN revert the recent changes to gen_from_pwm.py?:<br/>
+chromo.imb.uq.edu.au-75% svn update --revision 1326 gen_from_pwm.py
+<ul>
+<li>In "OLD/NoBranch":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -F -dna -F -text -S -mod oops -S -global_obj llr -type medium
+<ul>
+<li>Inputs are now identical. MEME output is also identical.<br/>
+</li>
+<li>I am worried that there might be an error in the most recent version of gen_from_pwm.py<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Made change to gen_from_pwm.py to make it produce the same output as in the previous study, when the sequence model is oops or zoops. Now, running old experiment replications again:<br/>
+<ul>
+<li>In "/home/twhitington/temporary/25-10/reproducing_old_results/OLD/Updated_gen_from_pwm/NoBranch":<br/>
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f -pgm meme -F -dna -F -text -S -mod oops -S -global_obj llr -type medium
+<ul>
+<li>These results are the same as before =&gt; svn commit the update to gen_from_pwm.py, and re-start the experiments conducted yesterday before lunch...<br/>
+</li>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/24-10/zoops_anr/attempt2":<br/>
+foreach meme_type (Branch NoBranch)
+mkdir $meme_type
+cd $meme_type
+foreach seq_model (oops zoops anr)
+mkdir "MEME_"$seq_model
+cd "MEME_"$seq_model
+foreach data_type (zoops tcm)
+mkdir "DATA_"$data_type
+cd "DATA_"$data_type
+foreach noise_level (0 20 40 60 80)
+set output_dir = $noise_level"_noise"
+mkdir $output_dir
+set p_signal = `calc (100 - $noise_level)/100`
+if ($data_type == zoops) then
+set data_type_switch = "-zoops "$p_signal
+else
+set data_type_switch = "-tcm "$p_signal" "5
+endif
+set branch_flag = ""
+if ($meme_type == Branch) then
+set branch_flag = "-F -branch"
+endif
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -f $data_type_switch -pgm meme -F -dna -S -mod $seq_model -F -text -dir $output_dir $branch_flag
+set num_jobs_running = `qstat -u twhitington | wc -l`
+while (($num_jobs_running &gt; 100) || (`echo $num_jobs_running | grep -Exc "<a href="#:digit:">:digit:</a>+"` != 1))
+sleep 5s
+set num_jobs_running = `qstat -u twhitington | wc -l`
+echo "Waiting for queue to empty. Current time: "`date +%H:%M:%S`
+end
+sleep 5s
+end
+cd ..
+end
+cd ..
+end
+cd ..
+end
+</li>
+<li>Generating new plots:<br/>
+set pwd = `pwd`
+foreach dir ( */*/*noise ) 
+cd $dir
+echo $dir
+gawk '/PC AFTER EM/ {print $4}' *PCs | sd2 -s 4 -se &gt; ! PC_AfterEM.txt
+cd $pwd
+end
+
+<p>
+foreach dir ( */* )
+set output_file = `echo $dir | tr "/" "_"`.txt
+rm -f $output_file; touch $output_file
+foreach noise_dir ( $dir/*noise )
+set noise = `echo $noise_dir | grep -Eo "<a href="#:digit:">:digit:</a>+"`
+echo $noise" "`cat $noise_dir"/PC_AfterEM.txt"` &gt;&gt; $output_file
+end
+end
+</p>
+</li>
+</ul></li>
+</ul></li>
+<li>Branching requirements &amp; impl: Should BranchW and BranchX be combined or separated? The calculations I performed yesterday showed that the argument about time usage is not clear-cut.<br/>
+<ul>
+<li>If BranchW and BranchX are combined, then more seeds will be evaluated at each branching iteration, but the extra seed evaluations might not be very useful. If branching is only performed at the OUTER most w value for each core w -value, then only 1 "X" character can be introduced in the seed extensions; the other characters must all be one of "[ACGT]".<br/>
+</li>
+<li>I suspect it will be best to combine BranchW and BranchX. After accumulating the figures (by finishing the above analysis), email Tim with this extra information.<br/>
+
+</li>
+</ul></li>
+<li>In "/home/twhitington/experiments/24-10/zoops_anr/attempt2":<br/>
+set pwd = `pwd`
+foreach dir ( */*/*/*noise ) 
+cd $dir
+echo $dir
+gawk '/PC AFTER EM/ {print $4}' *PCs | sd2 -s 4 -se &gt; ! PC_AfterEM.txt
+cd $pwd
+end
+
+<p>
+foreach dir ( */*/* )
+set output_file = `echo $dir | tr "/" "_"`.txt
+rm -f $output_file; touch $output_file
+foreach noise_dir ( $dir/*noise )
+set noise = `echo $noise_dir | grep -Eo "<a href="#:digit:">:digit:</a>+"`
+echo $noise" "`cat $noise_dir"/PC_AfterEM.txt"` &gt;&gt; $output_file
+end
+end
+</p>
+
+<p>
+cat &gt; ! commands_M_anr_D_tcm
+plot "Branch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_anr_D_zoops
+plot "Branch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_tcm
+plot "Branch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_zoops
+plot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_tcm
+plot "Branch_MEME_oops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_zoops
+plot "Branch_MEME_oops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+
+<p>
+plotgen -f -file "commands_M_anr_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:tcm" -png "M_anr_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_anr_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:zoops" -png "M_anr_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:tcm" -png "M_zoops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:zoops" -png "M_zoops_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:tcm" -png "M_oops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:zoops" -png "M_oops_D_zoops" -yrange 0 : 1
+</p>
+<p>
+plotgen -f -file "commands_M_anr_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:tcm" -ps "M_anr_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_anr_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:zoops" -ps "M_anr_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:tcm" -ps "M_zoops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:zoops" -ps "M_zoops_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:tcm" -ps "M_oops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:zoops" -ps "M_oops_D_zoops" -yrange 0 : 1
+</p>
+<ul>
+<li>FOUR Extra plots illustrating the effect of each of the 3 sequence models:<br/>
+cat &gt; ! commands_Branch_D_tcm
+plot "Branch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "Branch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "Branch_MEME_oops_DATA_tcm.txt" with errorlines
+
+<p>
+cat &gt; ! commands_Branch_D_zoops
+plot "Branch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "Branch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_NoBranch_D_tcm
+plot "NoBranch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_NoBranch_D_zoops
+plot "NoBranch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+
+<p>
+plotgen -f -file "commands_Branch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:tcm" -yrange 0 : 1 -png "Branch_D_tcm"
+plotgen -f -file "commands_Branch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:zoops" -yrange 0 : 1 -png "Branch_D_zoops"
+plotgen -f -file "commands_NoBranch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:tcm" -yrange 0 : 1 -png "NoBranch_D_tcm"
+plotgen -f -file "commands_NoBranch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:zoops" -yrange 0 : 1 -png "NoBranch_D_zoops"
+</p>
+<p>
+plotgen -f -file "commands_Branch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:tcm" -yrange 0 : 1 -ps "Branch_D_tcm"
+plotgen -f -file "commands_Branch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:zoops" -yrange 0 : 1 -ps "Branch_D_zoops"
+plotgen -f -file "commands_NoBranch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:tcm" -yrange 0 : 1 -ps "NoBranch_D_tcm"
+plotgen -f -file "commands_NoBranch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:zoops" -yrange 0 : 1 -ps "NoBranch_D_zoops"
+</p>
+</li>
+</ul></li>
+<li>NOW: Arrange these 10 plots in the master labbook, with a description of the experiment, and a statement of where the plot commands are.<br/>
+</li>
+<li>DAMN! I just realised Tim wanted me to produce results for the JASPAR small and large problems as well. -&gt; Running JASPAR small experiments. In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/24-10/zoops_anr/JASPAR_small":<br/>
+foreach meme_type (Branch NoBranch)
+mkdir $meme_type
+cd $meme_type
+foreach seq_model (oops zoops anr)
+mkdir "MEME_"$seq_model
+cd "MEME_"$seq_model
+foreach data_type (zoops tcm)
+mkdir "DATA_"$data_type
+cd "DATA_"$data_type
+foreach noise_level (0 20 40 60 80)
+set output_dir = $noise_level"_noise"
+mkdir $output_dir
+set p_signal = `calc (100 - $noise_level)/100`
+if ($data_type == zoops) then
+set data_type_switch = "-zoops "$p_signal
+else
+set data_type_switch = "-tcm "$p_signal" "5
+endif
+set branch_flag = ""
+if ($meme_type == Branch) then
+set branch_flag = "-F -branch"
+endif
+challenge_reps_jaspar -n 20 -l 600 -w 6 -r 100 -f $data_type_switch -pgm meme -F -dna -S -mod $seq_model -F -text -dir $output_dir $branch_flag -type small
+set num_jobs_running = `qstat -u twhitington | wc -l`
+while (($num_jobs_running &gt; 100) || (`echo $num_jobs_running | grep -Exc "<a href="#:digit:">:digit:</a>+"` != 1))
+sleep 5s
+set num_jobs_running = `qstat -u twhitington | wc -l`
+echo "Waiting for queue to empty. Current time: "`date +%H:%M:%S`
+end
+sleep 5s
+end
+cd ..
+end
+cd ..
+end
+cd ..
+end
+<ul>
+<li>Collating results:<br/>
+set pwd = `pwd`
+foreach dir ( */*/*/*noise ) 
+cd $dir
+echo $dir
+gawk '/PC AFTER EM/ {print $4}' *PCs | sd2 -s 4 -se &gt; ! PC_AfterEM.txt
+cd $pwd
+end
+
+<p>
+foreach dir ( */*/* )
+set output_file = `echo $dir | tr "/" "_"`.txt
+rm -f $output_file; touch $output_file
+foreach noise_dir ( $dir/*noise )
+set noise = `echo $noise_dir | grep -Eo "<a href="#:digit:">:digit:</a>+"`
+echo $noise" "`cat $noise_dir"/PC_AfterEM.txt"` &gt;&gt; $output_file
+end
+end
+</p></li>
+<li>Producing plots:<br/>
+cat &gt; ! commands_M_anr_D_tcm
+plot "Branch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_tcm.txt" with errorlines
+
+<p>
+cat &gt; ! commands_M_anr_D_zoops
+plot "Branch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_anr_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_tcm
+plot "Branch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_zoops_D_zoops
+plot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_tcm
+plot "Branch_MEME_oops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_M_oops_D_zoops
+plot "Branch_MEME_oops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+
+<p>
+plotgen -f -file "commands_M_anr_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:tcm" -png "Jsmall_M_anr_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_anr_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:zoops" -png "Jsmall_M_anr_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:tcm" -png "Jsmall_M_zoops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:zoops" -png "Jsmall_M_zoops_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:tcm" -png "Jsmall_M_oops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:zoops" -png "Jsmall_M_oops_D_zoops" -yrange 0 : 1
+</p>
+<p>
+plotgen -f -file "commands_M_anr_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:tcm" -ps "M_anr_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_anr_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:anr D:zoops" -ps "M_anr_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:tcm" -ps "M_zoops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_zoops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:zoops D:zoops" -ps "M_zoops_D_zoops" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:tcm" -ps "M_oops_D_tcm" -yrange 0 : 1
+plotgen -f -file "commands_M_oops_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "New meme vs Old MEME - M:oops D:zoops" -ps "M_oops_D_zoops" -yrange 0 : 1
+</p>
+</li>
+<li><br/>
+cat &gt; ! commands_Branch_D_tcm
+plot "Branch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "Branch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "Branch_MEME_oops_DATA_tcm.txt" with errorlines
+
+<p>
+cat &gt; ! commands_Branch_D_zoops
+plot "Branch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "Branch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "Branch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_NoBranch_D_tcm
+plot "NoBranch_MEME_anr_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_tcm.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_tcm.txt" with errorlines
+</p>
+<p>
+cat &gt; ! commands_NoBranch_D_zoops
+plot "NoBranch_MEME_anr_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_zoops_DATA_zoops.txt" with errorlines
+replot "NoBranch_MEME_oops_DATA_zoops.txt" with errorlines
+</p>
+
+<p>
+plotgen -f -file "commands_Branch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:tcm" -yrange 0 : 1 -png "Jsmall_Branch_D_tcm"
+plotgen -f -file "commands_Branch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:zoops" -yrange 0 : 1 -png "Jsmall_Branch_D_zoops"
+plotgen -f -file "commands_NoBranch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:tcm" -yrange 0 : 1 -png "Jsmall_NoBranch_D_tcm"
+plotgen -f -file "commands_NoBranch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:zoops" -yrange 0 : 1 -png "Jsmall_NoBranch_D_zoops"
+</p>
+<p>
+plotgen -f -file "commands_Branch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:tcm" -yrange 0 : 1 -ps "Branch_D_tcm"
+plotgen -f -file "commands_Branch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - Branching, Data:zoops" -yrange 0 : 1 -ps "Branch_D_zoops"
+plotgen -f -file "commands_NoBranch_D_tcm" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:tcm" -yrange 0 : 1 -ps "NoBranch_D_tcm"
+plotgen -f -file "commands_NoBranch_D_zoops" -ylabel "PC" -xlabel "% of sequences with only noise" -title "Effect of sequence model - No Branching, Data:zoops" -yrange 0 : 1 -ps "NoBranch_D_zoops"
+</p>
+</li>
+</ul></li>
+<li>Running JASPAR large study:<br/>
+foreach meme_type (Branch NoBranch)
+mkdir $meme_type
+cd $meme_type
+foreach seq_model (oops zoops anr)
+mkdir "MEME_"$seq_model
+cd "MEME_"$seq_model
+foreach data_type (zoops tcm)
+mkdir "DATA_"$data_type
+cd "DATA_"$data_type
+foreach noise_level (0 20 40 60 80)
+set output_dir = $noise_level"_noise"
+mkdir $output_dir
+set p_signal = `calc (100 - $noise_level)/100`
+if ($data_type == zoops) then
+set data_type_switch = "-zoops "$p_signal
+else
+set data_type_switch = "-tcm "$p_signal" "5
+endif
+set branch_flag = ""
+if ($meme_type == Branch) then
+set branch_flag = "-F -branch"
+endif
+challenge_reps_jaspar -n 20 -l 600 -w 14 -r 100 -f $data_type_switch -pgm meme -F -dna -S -mod $seq_model -F -text -dir $output_dir $branch_flag -type large
+set num_jobs_running = `qstat -u twhitington | wc -l`
+while (($num_jobs_running &gt; 100) || (`echo $num_jobs_running | grep -Exc "<a href="#:digit:">:digit:</a>+"` != 1))
+sleep 5s
+set num_jobs_running = `qstat -u twhitington | wc -l`
+echo "Waiting for queue to empty. Current time: "`date +%H:%M:%S`
+end
+sleep 5s
+end
+cd ..
+end
+cd ..
+end
+cd ..
+end
+
+</li>
+<li>Emailing Tim.<br/>
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/10/26 13:41:27</p>
+</body>
+</html>

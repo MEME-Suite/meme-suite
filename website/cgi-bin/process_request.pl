@@ -97,6 +97,7 @@ if ($action eq "MAST") {
   submit_pspm_to_tomtom($1);
 } elsif ($action =~ /^View motif summary/) {
   hidden_field('motif-summary');
+  hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
   submit_metameme();
 } elsif ($action =~ /MEME Man Page/){

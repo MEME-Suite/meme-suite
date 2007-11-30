@@ -1,0 +1,43 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Propose changes to "do_branch()" for introducing branchW.
+** Prepare to produce plots studying MEME (+- branching) performance on ZOOPS and ANR datasets:
+*** We need to do this before we can thoroughly evaluate the benefit of the new proposed global search strategy (which involves branchW).
+*** Summarise exactly which plots we will be producing (and hence which experiments we will need to run).
+*** Plan changes required in order for "gen_from_pwm.py" to produce ANR data: Tim wants gen_from_pwm.py to be able to produce double-stranded ANR data. I don't think it can yet.
+** Start implementing branchW changes as proposed in impl.html.
+* OTHER TASKS:
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Summary of dataset (ZOOPS/ANR) and MEME (old/branching) plots required:
+*** SIX PLOTS: For each input dataset type (ZOOPS, ANR with 3 sites/seq) and MEME switch (OOPS, ZOOPS, TCM):
+Have 1 plot comparing old and new MEME PC over increasing % of noise sequences
+*** TWO PLOTS: Under new MEME, produce two plots, one for ZOOPS data, one for ANR data:
+Plot the PC over increasing % noise sequences, for each of the three sequence model MEME switches (oops, zoops, tcm)
+** Changes to gen_from_pwm.py:
+*** tcm switch takes TWO params: <p> and <q>. <p> specifies proportion of sequences containing a signal. <q> specifies the possible number of sites in a "signal-containing" sequence: A signal-containing sequence will contain between 1 and <q> sites, with each possible number of sites between 1 and <q> being equally probable. The sites will be located with a uniform distribution across the entire sequence, although they are not allowed to overlap.
+*** tcm site positions are chosen as follows:
+For the first <n>*<p> sequences:
+  Sample a number of sites for this sequence from the uniform random variable {1,2,...,<q>}
+
+  For each of those sites:
+    # Choose a position in this sequence:
+    While position not chosen:
+      Consider a random position in the sequence by using a uniform rv between 1 and seqlen
+      If this position does not overlap a previously-chosen positions for this sequence, then choose this position
+    Add the position of the current site to a list of chosen positions
+
+To determine whether a given position overlaps an existing position in a sequence:
+Return true if |(curr_postion - new_position)| < w.
+** Implementing changes to gen_from_pwm.py:
+*** .DONE. Testing.
+
+
+

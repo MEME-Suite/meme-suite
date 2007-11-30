@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <title>Notes</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+  <meta name="generated" content="2007/01/05 09:39:01" />
+  <meta name="author" content="Thomas Whitington" />
+  <style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }</style>
+</head>
+
+<body>
+<h1 class="title">Notes</h1>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+<h1>TASKS TODAY:</h1>
+<ul>
+  <li>Why is "branching_search_tests.c" still present in the working copy?
+    Shouldn't I delete it??<br />
+
+    <ul>
+      <li>=&gt; Go over MERGE working copy, and find any files such as this,
+        which should be deleted. There may also be functions that were only
+        temporary, which should be deleted.</li>
+    </ul>
+  </li>
+  <li>I recall that there were unresolved issues with memory. Revise what
+    these issues were (from notes files), and decide whether I need to take
+    action.</li>
+</ul>
+
+<h2><a name="sec-31" id="sec-31">OTHER TASKS:</a></h2>
+<ul>
+  <li>Migrate lab-book system prior to finishing merge.<br />
+  </li>
+  <li>Introduce a copy of Makefile.am, with history, into the working copy on
+    tlb-ohayo, once the command-line svn client has been updated.<br />
+  </li>
+  <li>I'm not very happy with "utility.c" -&gt; Perhaps I should modify it
+    berfore merging to the trunk?<br />
+  </li>
+  <li>Info needed from Tim:<br />
+
+    <ul>
+      <li>He removed hash.c.h from our branch when it was first created (he
+        replaced it with hash_table.c.h and I think hash_alph.c.h as well).
+        What should be present in the final (merged) trunk??<br />
+      </li>
+      <li>How should we resolve the branch and trunk conflicts in
+        "usage-reports"?<br />
+      </li>
+    </ul>
+  </li>
+  <li>Need to test implementation of e_cons (as done on 20-2-07).<br />
+  </li>
+  <li>Fix parallel MEME before completing merge into trunk.<br />
+  </li>
+  <li>Address recent "FIXME"s - including function with wierd parameters.<br
+    />
+  </li>
+  <li>MAYBE Re-run or "fix" the required experiments that were affected by
+    the PC calculation bug in challenge_reps_jaspar.<br />
+
+    <ul>
+      <li>I re-ran the class, bf 2 experiment, which contributed an incorrect
+        data point to plot I. The difference this makes is miniscule, and the
+        process was very fiddly and possibly error prone =&gt; May not be
+        worth removing these mistakes. Ask Tim about it.<br />
+      </li>
+    </ul>
+  </li>
+  <li>Ask Tim about read_logodds: (This relates to the calc_site_id_err
+    program)<br />
+
+    <ul>
+      <li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt;
+        fields are irrelevant in our case.<br />
+      </li>
+      <li>The function seems buggy. It does not seem parse the header line
+        according to the make_logodds output format (which I have assumed
+        it's supposed to). Should I try to "fix" it?<br />
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h2><a name="sec-41" id="sec-41">WORKING:</a></h2>
+<ul>
+  <li>Planning how I will merge my changes for each of the ".h" files:
+    <ul>
+      <li>One option is to see what changes were made in each of MY files
+        (since r444), and to MANUALLY introduce THOSE CHANGES into the
+        corresponding files that have been added to "src".</li>
+      <li>Charles' says:
+        <p>The code-merge/src branch has the histories of the corresponding
+        files contained in it. I can see what changes they made to a header
+        file (since r444) by looking at the log of the corresponding file.</p>
+        <ul>
+          <li>With Charle's suggestion, I still cannot use the built-in
+            difference-visualisation tools of eclipse. Either way I must do
+            all the work manually.</li>
+        </ul>
+      </li>
+      <li>The first approach (above) may be good, because many of the changes
+        to the header files (that I have introduced) are trivial and can be
+        easily copied manually. -&gt; Taking this approach.</li>
+    </ul>
+  </li>
+  <li>Transfering <em>my</em> header file changes into the files in "src".
+    After I have done this, I will delete the "include" directory from the
+    working copy.
+    <ul>
+      <li>aa.h: "No changes (from src/include file) needed. =&gt; Committing
+        the introduced trunk file."</li>
+      <li>align.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>calc_site_id_err.h: Will not add this file to "src", thus
+        effectively deleting it.</li>
+      <li>diagram.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>display.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>general.h: USAGE_S was introduced in my branch, but is no longer
+        used. "No changes (from src/include file) needed. =&gt; Committing
+        the introduced trunk file."</li>
+      <li>hash_alph.h: SIGNIFICANT CHANGES MADE. FIX THIS FILE AT THE
+      END.</li>
+      <li>hash_table.h: SIGNIFICANT CHANGES MADE. FIX THIS FILE AT THE
+      END.</li>
+      <li>hashu.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>heap.h: Copied to src.</li>
+      <li>io.h: "No changes (from src/include file) needed. =&gt; Committing
+        the introduced trunk file."</li>
+      <li>llr.h: "No changes (from src/include file) needed. =&gt; Committing
+        the introduced trunk file."</li>
+      <li>logodds.h: "Changes from src/include file: read_log_odds arguments
+        extended + convert_to_psfm introduced."</li>
+      <li>logs.h: SIG CHANGES MADE =&gt; FIX AT END.</li>
+      <li>mast.h: Some changes were made to this, but I think they were made
+        in order to allow calc_site_id_err to work. "No changes (from
+        src/include file) needed. =&gt; Committing the introduced trunk
+      file."</li>
+      <li>meme.h: FIX AT END.</li>
+      <li>meme-cs.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>message.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>motifnormal.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>partition.h: Copied to src.</li>
+      <li>prior.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>ProfileNormal.h: "No changes (from src/include file) needed. =&gt;
+        Committing the introduced trunk file."</li>
+      <li>pssm-distr.h: "Added calc_pssm_pdf, from src/include."</li>
+      <li>seed_diffs.h, seed.h, sp_matrix.h: Copied to src.</li>
+      <li>split.h, ureadseq.h: "No changes (from src/include file) needed.
+        =&gt; Committing the introduced trunk file."</li>
+    </ul>
+  </li>
+  <li>Transferring changes for tricky files: hash_alph.h, hash_table.h,
+    logs.h, and meme.h:
+    <ul>
+      <li></li>
+    </ul>
+  </li>
+</ul>
+
+<p></p>
+
+<p></p>
+<ul>
+  <li>Fixing hash file situation: 
+    <ul>
+      <li>hash-alph is not referenced by any other file. I suspect it should
+        not be included, but I will leave it.</li>
+      <li>I do not have to change the references to hash_alph.</li>
+      <li>hash_table seems to have been deleted in the MERGING working copy
+        of the branching search. I cannot remember doing this explicitly.
+        Perhaps it happened as part of the merge command? 
+        <ul>
+          <li>I can presumably undo it by using an "svn revert".</li>
+          <li>My notes don't mention the explicit deletion of hash_table.c.h
+            =&gt; It was probably removed by the "merge" process. I don't
+            understand why at this point. Another file that I have introduced
+            (partition.c) since the branch <em>is</em> present in the merge
+            working copy. 
+            <ul>
+              <li>I suspect that Tim introduced hash_table BEFORE the branch
+                was created, and then someone DELETED it in the trunk, hence
+                resulting in a deletion when the merge is performed.</li>
+              <li>Will svn revert JUST THIS MODULE.</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>Doing an svn revert of hash_table in the MERGING working copy.
+        Using the eclipse interface. 
+        <ul>
+          <li>Can't see a way to do this. Once again the inability to use a
+            command-line interface is a problem. With a command-line, I would
+            simply type "svn revert &lt;filename&gt;", in order to "undelete"
+            &lt;filename&gt;. With the subclipse GUI I only know how to
+            revert an item that still has a file present in the
+          filesystem.</li>
+          <li>I may be able to do it by right-clicking on the project and
+            going to "team-&gt;revert". However I am worried that this will
+            automatically revert all changes in the directory, which would be
+            terrible. -&gt; Making a backup copy just in case.</li>
+          <li>This worked. I didn't need the backup copy. It seems that
+            heap.c.h was also deleted by the merge process.
+            branching_search.c was also deleted. These are all files that
+            were introduced to the trunk PRIOR to the creation of the branch,
+            which were later DELETED in the trunk, and hence DELETED by the
+            merge command. svn reverting branching_search.c and heap.c.h.</li>
+        </ul>
+      </li>
+      <li>Deleting hash.c.h, and changing all references (to it) so that they
+        now point to hash_table. 
+        <ul>
+          <li>DONE.</li>
+        </ul>
+      </li>
+      <li>I need to move hash_table.h down into "src" (from "src/include"),
+        because charles has deleted the "include" directory in the most
+        recent version of the trunk. 
+        <ul>
+          <li>How do I do this properly?? 
+            <ul>
+              <li>Charles has svn removed the src/include directory from the
+                trunk. This change corresponds to a revision AFTER the
+                revision at which I performed the merge. I will need to MERGE
+                these trunk changes into the branch in an ADDITIONAL merge
+                step. When I merge this change, include and its contents will
+                be deleted. I don't know what will happen to files that I
+                have changed or introduced since the inception of the
+              branch.</li>
+              <li>How many such files are there? Listing files in the MERGING
+                working copy that correspond to a revision AFTER 444: 
+                <p>aa.h align.h calc_site_id_err.h calculate_p_y.h diagram.h
+                display.h general.h hash_alph.h hash_table.h hashu.h heap.h
+                io.h (&lt;- changes present in working copy) llr.h logodds.h
+                logs.h mast.h meme.h meme-cs.h message.h motifnormal.h
+                partition.h prior.h ProfileNormal.h pssm-distr.h seed_diffs.h
+                seed.h seed-tests.h (&lt;- This should be deleted)
+                sp_matrix.h split.h ureadseq.h user.h.</p>
+              </li>
+              <li>I have made changes to each of the above files, and I will
+                want these changes preserved when we have merged my branch
+                into the trunk. However we need to perform another merge from
+                the trunk into the branch.</li>
+              <li>One option is to just transfer all of the above files into
+                "src". Not 100% sure what will happen when I try the
+                ADDITIONAL merge step, in this case. There will be some files
+                that have been ADDED by Charles (when he moved files from the
+                src/include dir), which have the <em>same name</em> as these
+                files I'm moving, but which have a <em>different
+                history.</em> I predict this will confuse SVN. The files
+                (src/*.h) have been added with no history as far as I can
+                tell. This makes it difficult because I don't know how these
+                files have changed since revision 444.</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>Emailed Charles regarding the above dilemma.</li>
+    </ul>
+  </li>
+</ul>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p></p>
+
+<p class="author">Author: Thomas Whitington</p>
+</body>
+</html>

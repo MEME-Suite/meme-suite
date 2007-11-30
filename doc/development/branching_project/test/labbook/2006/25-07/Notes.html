@@ -1,0 +1,226 @@
+<HTML>
+<PRE>
+25-07:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Run string and stringX again. (almost done)
+- Generate plots IVa -> VI. (almost done)
+- Figure out optimal heap size and branching factor for the JASPAR2 problem. (tomorrow)
+
+--------------------------------------------------------------------------------
+OTHER TASKS:
+- Profiling and minimise MEME time usage, and then study time performance under key parameter combinations
+
+- Run an experiment to determine the effect of substringX over increasing sequence length
+
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+WORKING:
+- Decide whether to use a uniform background model when evaluating seeds, and then run string_[IC/PC] and stringX_[IC/PC] searches:
+  * Previously I ran MEME with a specified uniform background model, when explore_seeds was used in "challenge_reps_jaspar_enum".
+  * In "explore_seeds()", the background frequencies are ultimately only used in calling "align_top_subsequences()". In this function, "back" specifies which background frequencies are used when calculating the LLR (which is then converted to IC). I want this to be the same as for branching search and subsequence search. I also want subsequence search to be the same as regular MEME. Therefore, all must use the default background frequencies, which MEME calculates from the input data.
+  * There was a reason for using uniform background frequencies in explore_seeds: Previously I compared all ICs against "IC_true", which was calculated using "get_mot_ic.py". Now, I no longer need to know the number "IC_greaterthan_true"; we just need high_IC_seed and high_PC_seed.
+  * Editing challenge_reps_jaspar_enum to use the default MEME background frequencies when calling MEME:
+    + Edit old "challenge_reps_jaspar_enum", or edit recently-updated "challenge_reps_jaspar"?
+      - In "challenge_reps_jaspar", I had hard-coded the use of the MEME switch "-study_model". Ideally, this "study_model" switch and the "explore_seeds" switch should both be controlled by a switch to "challenge_reps_jaspar". Troublesome to implement -> That's why I introduced challenge_reps_jaspar_enum (which involves code duplication).
+      - challenge_reps_jaspar_enum already has internal job submission restriction.
+      - Not many other differences -> I'll update challenge_reps_jaspar_enum instead of challenge_reps_jaspar.
+  * gawk command to get the line containing the highest number from a file (1 POSITIVE number in each line) in O(n) time (ie rather than using O(nlogn) sort):
+    + gawk 'BEGIN {max = -1}; {if ($1 > max) {max = $2; maxline = $0}}; END {print maxline}' input.txt
+    + Testing on an example:
+gawk 'BEGIN {max = -1}; {if ($3 > max) {max = $3; maxline = $0; print $0}}; END {print "MAXIMUM: "maxline}' tmp.txt
+    + Placing command in challenge_reps_jaspar_enum:
+`gawk 'BEGIN {max = -1}; {if ($2 > max) {max = $2; maxline = $0; print $0}}; END {print "MAXIMUM: "maxline}' $dir/$output".tmp"`
+  * Attempting to change so it places output in scratch space rather than home dir.
+  * Running:
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text 
+    + Accidentally output other seeds too, but it's OK, as maximum is included. -> Manually filtering to produce desired output:
+      -
+chromo.imb.uq.edu.au-355% foreach file ( meme.-dna.-mod.oops.-text.r.* )
+foreach? gawk '/HIGHEST IC SEED/ {print $NF}' $file
+foreach? end
+    + NOTE: It only took a few minutes to run.
+  * Ready to generate plots from the files "High_IC_PCs.txt" and "High_PC_PCs.txt". NOTE: I'm a bit suspicious of these results; check later.
+
+- Generating data "substring_LLR" and "branch_LLR". FIRST: string:
+  *
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -min_xs -1
+gawk '/HIGHEST IC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_IC_PCs.txt
+gawk '/HIGHEST PC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_PC_PCs.txt
+  * substring_LLR:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -global_obj llr
+gawk '/PC AFTER GLOBAL SEARCH/ {print $NF}' RESULTS/*/meme* > ! Global_PCs.txt
+  * branch_LLR:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -branching_factor 6 -S -global_obj llr
+gawk '/PC AFTER GLOBAL SEARCH/ {print $NF}' RESULTS/*/meme*_PCs > ! Global_PCs.txt
+  * substringX:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -branching_factor 6 -S -global_obj llr -S -branch_X 1
+gawk '/PC AFTER GLOBAL SEARCH/ {print $NF}' RESULTS/*/meme*_PCs > ! Global_PCs.txt
+  * branchX:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -F -branch -S -branching_factor 6 -S -global_obj llr -S -branch_X 0
+gawk '/PC AFTER GLOBAL SEARCH/ {print $NF}' RESULTS/*/meme*_PCs > ! Global_PCs.txt
+
+- Generating plots:
+  * IVa:
+chromo.imb.uq.edu.au-540% cat R_boxplot_commands_NoX 
+png("PC_Boxplot_string.png", width = 3000)
+l=c("substring_LLR", "branching_LLR", "string_LLR", "string_PC")
+par(mfcol=c(1,3))
+
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/branch/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/string/High_IC_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/string/High_PC_PCs.txt"),
+names=l,
+ylab="PC")
+title(main="Branching and subsequence search performance - JASPAR2", sub = "Search used")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands_NoX 
+
+
+  * IVb:
+cat > ! R_boxplot_commands_X 
+png("PC_Boxplot_stringX.png", width = 3000)
+l=c("substringX_LLR", "branchingX_LLR", "stringX_LLR", "stringX_PC")
+par(mfcol=c(1,3))
+
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substringX/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/branchX/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/stringX/High_IC_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/stringX/High_PC_PCs.txt"),
+names=l,
+ylab="PC")
+title(main="BranchingX and subsequenceX search performance - JASPAR2", sub = "Search used")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands_X 
+
+
+    + Something has clearly gone wrong. I suspect a mistake was made when generating the stringX_LLR and stringX_PC data.
+
+- Re-generating the stringX results:
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text
+gawk '/HIGHEST IC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_IC_PCs.txt
+gawk '/HIGHEST PC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_PC_PCs.txt
+  * I suspect that only 1 X is being allowed in the sequences explored.
+    + This would also explain why it was so damn fast!
+    + This indicates a bug in explore_seeds() in MEME. Fixing: Fixed (I think).
+  * Rerunning:
+challenge_reps_jaspar_enum -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text
+gawk '/HIGHEST IC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_IC_PCs.txt
+gawk '/HIGHEST PC SEED/ {print $NF}' RESULTS/*/meme*_2 > ! High_PC_PCs.txt
+    + Should take a few hours to run.
+
+- Plot V: Old MEME cf new MEME:
+  * Data is already available; just need to generate plot:
+    + This is in "IVa_and_IVb".
+    + In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring":
+gawk '/PC AFTER EM/ {print $NF}' RESULTS/*/meme* > ! Final_PCs.txt
+
+  * Generating plot:
+chromo.imb.uq.edu.au-1079% cat R_boxplot_commands_plotV
+png("PC_Boxplot_plotV.png", width = 3000)
+l=c("substring_LLR", "substring+EM_LLR", "substringX_LLR", "substringX+EM_LLR")
+par(mfcol=c(1,3))
+boxplot( 
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring/Final_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substringX/Global_PCs.txt"),
+scan("/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substringX/Final_PCs.txt"),
+names=l,
+ylab="PC")
+title(main="Old MEME and new MEME performance - JASPAR2", sub = "Search used")
+
+dev.off()
+
+
+R --no-save < R_boxplot_commands_plotV
+
+  * DONE.
+
+- Plot VIa and VIb:
+  * VIa shows stringX_PC, substringX+EM_LLR, and generative model. It says: "substringX+EM_LLR is about as good as substringX_PC (actually I don't know if that's a worth-while comparison), but is still much much worse than the generative model. Therefore can we improve further by expanding the search space?".
+  * VIb shows a scatterplot of LLR_predicted vs LLR_planted, for both substring+EM and substringX+EM. It says "we can't hope to improve MEME performance very much by expanding the concept space, because the existing concept space already always yields concepts with LLR ~>= LLR_planted".
+  * Need to generate the data for "generative_model":
+    + From "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/IVa_and_IVb/results/substring/RESULTS/a_20_600_10":
+gawk '/GENERATIVE MODEL/ {print $4}' meme.-dna.-mod.oops.-text.-global_obj.llr.r.* > ! ../../../gen_model/Gen_Model_PCs.txt
+  * Generating VIa:
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -global_obj llr -F -planted_LLR
+    + init.c was wrong: It *is* valid to request llr of planted sites without specifying the known positions as a number.
+  * Trying again:
+    +
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -global_obj llr -F -planted_LLR -dir substring
+
+rm -f scatter.txt; touch scatter.txt
+foreach file ( meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.? meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.?? meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.100)
+  gawk '/MOTIF  1/ {pred = $11}; /PLANTED LLR/ {known = $4}; END {print known" "pred}' $file >> scatter.txt
+end
+    +
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -f -F -dna -S -mod oops -F -text -S -global_obj llr -F -branch -S -branching_factor 6 -S -branch_X 1 -F -planted_LLR -dir substringX
+    +
+rm -f scatter.txt; touch scatter.txt
+foreach file ( meme.-dna.-mod.oops.-text.-global_obj.llr.-branch.-branching_factor.6.-branch_X.1.-planted_LLR.r.? meme.-dna.-mod.oops.-text.-global_obj.llr.-branch.-branching_factor.6.-branch_X.1.-planted_LLR.r.?? meme.-dna.-mod.oops.-text.-global_obj.llr.-branch.-branching_factor.6.-branch_X.1.-planted_LLR.r.100)
+  gawk '/MOTIF  1/ {pred = $11}; /PLANTED LLR/ {known = $4}; END {print known" "pred}' $file >> scatter.txt
+end
+
+  * Generating VIa:
+R --no-save < R_boxplot_commands_plotVIa
+    + CAN'T DO THIS YET...
+  *
+chromo.imb.uq.edu.au-777% cat plotcommands
+set pointsize 2
+plot "Substring" with points pt 1
+replot "SubstringX" with points pt 6
+f(x) = x
+replot f(x)
+
+plotgen -file plotcommands -xrange 150 : 220 -yrange 150 : 220 -xlabel "planted sites LLR" -ylabel "predicted sites LLR" -title "Effect of using substringX" -pgn "plot_VIb"
+  * Generate IVb and VI tomorrow, once stringX results are available.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

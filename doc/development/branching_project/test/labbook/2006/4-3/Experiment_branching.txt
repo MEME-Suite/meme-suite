@@ -1,0 +1,227 @@
+AIM:
+To evaluate how branching search affects the accuracy of meme over a range of sequence lengths.
+
+--------------------------------------------------------------------------------
+METHOD:
+- We ran meme with and without branching search (bfactor = 4, hsize = 250) on the standard challenge problem (oops model, 20 seqs of length 600, 1 motif of length 15 starting at the 21st nucleotide of every sequence), but with sequence length ranging from 600 (the standard challenge problem sequence length) up to 2500, at which meme with and without branching search is known to produce a very low PC (close to zero) given those parameters.
+
+- Intervals of 50 nucleotides were sampled from. Therefore 38 sequence lengths were tried both with and without branching search used (=> 76 "populations" being sampled from).
+
+- For each of the 76 parameter combinations (ie populations), 100 random samples were taken. This was done by generating 100 input data sets (consisting of 20 randomised sequences of length 600 with a length-15 motif present) using the "gen_pevzner" script. The process of running the gen_pevzner script 100 times and submitting the meme jobs was automated by the "prob_fm" script. I have assumed that the prob_fm script is correct in terms of random number generation and use of random number generation seeds.
+
+- The running of prob_fm over the 38 sequence lengths was automated using the script "experiment_bs". Mean pc values were also calculated from the results of each sequence length using that script.
+
+- Mean PC vs sequence length was then plotted using the plotgen script.
+
+--------------------------------------------------------------------------------
+NOTES DURING EXECUTION OF THE ABOVE STEPS:
+- Running branching search batch first, because the queue is very full already, so the jobs not start executing until during the night.
+- Running single rep single seq len example first:
+  * Chromo is very slow at the moment. This could be due to the large number of jobs already on the queue.
+  * Unexpected problem encountered: My job is not on the qeueue, even though experiment_bs thinks that prob_fm has submitted it, and is waiting for the job to write to the status file. The PROBLEM is that the job was NEVER SUBMITTED, because the queue is full. This may be a significant problem, especially given that I'm trying to run so many replications at once. I can make a quick-fix to my status-evaluation loop so that it only exits if the number of jobs I've got on the queue is zero. Doing this and testing to see if it works: It does; now, the while loop will wait until the batch of 100 replications has at least left the queue before continuing.
+  * Submitting full experiment:
+    + Submitted at 5:14pm.
+    + Uh-oh... My script has frozen for the last 5 or so minutes without doing anything...
+    + Something really wierd is going on (at 5:48pm, when the first round of 100 replications have finished):
+      - The "ls" command on the meme-testing directory is freezing, just like my script has frozen. I suspect my script will not be coming back to life.
+      - The same problem also occurs inside the meme-testing/tmp directory. I suspect that THIS is where the problem is located, because THAT is also where the 100 various job scripts are located... maybe not...
+      - I've cancelled the job, incase it's stuffing-up my file system somehow.
+      - ls command succeeds and doesn't suggest anything strange, now that job has been cancelled.
+  * Re-submitting full experiment:
+    + Submitted at 5:59pm.
+- ON 03-02-06:
+  * The experiment script did not successfully complete. The first round of results appear to have been collected, as the file "bs_results_600-branch.txt" has 100 results in it. However, no results for subsequent sequence lengths were collected. This may have been because cygwin decided to shut-down the shell on chromo that was running the experiment script. Alternatively, it could be a repeat of the problem observed last night, where my script "froze up". Or, it could be a combination of the two (ie script froze up and then cygwin shut the shell down after a set time, believing it to be inactive). I'll re-run the script (a third time now) and see if it gets further.
+  * Re-submitting the same experiment:
+    + Submitted at 9:17am.
+    + It appears the queue was full even before I submitted my jobs. They may not start executing for some time...
+    + The first round finished executing at 9:48am. The results from that round were successfully printed. The second round started executing at 9:49am.
+(INTERMEDIATE RESULTS:
+600 0.5970
+650 0.6566
+700 0.5777
+750 0.5228
+800 0.5100
+850 0.4843
+900 0.4355
+950 0.4077
+1000 0.3603
+1050 0.3168
+1100 0.2851
+1150 0.2465
+)
+    + NOTE: Sampling is consistently encountering a problem: In many samples (of size 100), only 99 are successful. There must be some bug causing this problem... However, I don't think this will affect the overall validity of my results.
+    + My script appears to have frozen again. It's stuck after completing the results for seqlen = 2000. I'll terminate it. However instead of re-starting from seqlen = 2050 to 2600, I'll run the negative control (ie meme without branching). I might do the extra 12 sequence lengths on Sunday when I come in.
+(INTERMEDIATE RESULTS:
+600 0.5970
+650 0.6566
+700 0.5777
+750 0.5228
+800 0.5100
+850 0.4843
+900 0.4355
+950 0.4077
+1000 0.3603
+1050 0.3168
+1100 0.2851
+1150 0.2465
+1200 0.2029
+1250 0.1991
+1300 0.1903
+1350 0.1861
+1400 0.1715
+1450 0.1146
+1500 0.1204
+1550 0.1233
+1600 0.0987
+1650 0.1131
+1700 0.0716
+1750 0.0601
+1800 0.0598
+1850 0.0722
+1900 0.0520
+1950 0.0433
+2000 0.0857
+)
+
+- Adjusting experiment script to do no_branching from 600 to 2000, and running:
+  * Started running. The 5 minute wait to cancellation is going to really increase running time in this case. Editing the script to reduce that to 50 seconds.
+  * Started modified script at 2:28pm. Should take about an hour, maybe more.
+(INTERMEDIATE RESULTS:
+600 0.2346
+650 0.2579
+700 0.2008
+750 0.2109
+800 0.1415
+850 0.1388
+900 0.0881
+950 0.1059
+1000 0.0865
+1050 0.0803
+1100 0.0443
+1150 0.0630
+1200 0.0328
+1250 0.0282
+1300 0.0450
+1350 0.0383
+1400 0.0356
+1450 0.0276
+1500 0.0392
+1550 0.0178
+1600 0.0269
+1650 0.0274
+1700 0.0168
+1750 0.0140
+1800 0.0206
+1850 0.0164
+1900 0.0071
+1950 0.0150
+2000 0.0173
+)
+
+- Started running with branching (after firstly re-compiling), from sequence lengths 2050 to 2600. AFTER I'VE DONE THIS, verify that recompiling did not affect program correctness, by re-running sequence length 2000 (with branching), and comparing output with output obtained for that sequence length BEFORE recompilation.
+
+SATURDAY:
+- Running sequence lengths 2050 to 2600 for no_branching: DONE.
+
+- Generating graph: 
+
+--------------------------------------------------------------------------------
+RESULTS:
+branching pc_vs_seqlen:
+SEQLENGTH: PC:
+600 0.5970
+650 0.6566
+700 0.5777
+750 0.5228
+800 0.5100
+850 0.4843
+900 0.4355
+950 0.4077
+1000 0.3603
+1050 0.3168
+1100 0.2851
+1150 0.2465
+1200 0.2029
+1250 0.1991
+1300 0.1903
+1350 0.1861
+1400 0.1715
+1450 0.1146
+1500 0.1204
+1550 0.1233
+1600 0.0987
+1650 0.1131
+1700 0.0716
+1750 0.0601
+1800 0.0598
+1850 0.0722
+1900 0.0520
+1950 0.0433
+2000 0.0857
+2050 0.0528
+2100 0.0576
+2150 0.0357
+2200 0.0302
+2250 0.0346
+2300 0.0289
+2350 0.0303
+2400 0.0227
+2450 0.0183
+2500 0.0270
+2550 0.0075
+2600 0.0195
+
+no branching pc_vs_seqlen:
+600 0.2346
+650 0.2579
+700 0.2008
+750 0.2109
+800 0.1415
+850 0.1388
+900 0.0881
+950 0.1059
+1000 0.0865
+1050 0.0803
+1100 0.0443
+1150 0.0630
+1200 0.0328
+1250 0.0282
+1300 0.0450
+1350 0.0383
+1400 0.0356
+1450 0.0276
+1500 0.0392
+1550 0.0178
+1600 0.0269
+1650 0.0274
+1700 0.0168
+1750 0.0140
+1800 0.0206
+1850 0.0164
+1900 0.0071
+1950 0.0150
+2000 0.0173
+2050 0.0118
+2100 0.0164
+2150 0.0098
+2200 0.0080
+2250 0.0111
+2300 0.0068
+2350 0.0061
+2400 0.0088
+2450 0.0112
+2500 0.0088
+2550 0.0081
+2600 0.0050
+
+
+
+
+
+
+
+
+
+
+
+

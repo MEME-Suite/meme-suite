@@ -1,0 +1,299 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/02/09 09:43:04"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Create lab meeting slides.<br/>
+</li>
+<li>?Repeat time usage studies for zoops and possibly anr?<br/>
+</li>
+<li>Email Tim conclusions about memory and time cost of branching.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>I need to adjust heap size in response to dataset size, but I need to discuss this with Tim.<br/>
+</li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Logging on to the thing that Tim asked me to: DONE.<br/>
+</li>
+<li>To put in slides:<br/>
+<ul>
+<li>Work from this week:<br/>
+<ul>
+<li>Investigated (again) branching search memory usage -&gt; Checked that hash table of evaluated seeds accounts for memory usage (by using dmalloc). Apparently it does. -&gt; Perhaps stop adding to hash table after it has exceeded a certain memory usage limit?<br/>
+</li>
+<li>Read papers re Perkins projects + attended Perkins lab meeting.<br/>
+</li>
+<li>Tim asked for more info on time cost of branching under default settings of each of the sequence models:<br/>
+<ul>
+<li>He also suggested that branching should only be the default under oops.<br/>
+</li>
+<li>Studied time cost under oops (in more detail): &lt;PASTE PLOTS&gt;<br/>
+</li>
+<li>CONCLUSIONS:<br/>
+<ul>
+<li>Time cost is acceptable under oops even without adjusting heap size.<br/>
+</li>
+</ul></li>
+<li>Studied time cost under zoops: &lt;MAKE AND PASTE PLOTS&gt;<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Tasks for next week:<br/>
+<ul>
+<li>Start doing SVN merge.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Email to Tim:<br/>
+<ul>
+<li>Memory usage, and my proposed solution.<br/>
+</li>
+<li>Time cost.<br/>
+</li>
+<li>What's his opinion on the benefit of branchW, and when it should be used? Does he think it should be included as a default parameter in combination with any of the sequence models??<br/>
+</li>
+</ul></li>
+<li>Generating plots for better visualising branchX cost on zoops sequence model:<br/>
+<ul>
+<li>Generating data, in "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/February/08/time_cost_zoops":<br/>
+foreach global_search (substring x_branch)
+mkdir $global_search
+cd $global_search
+foreach seq_len (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+mkdir seq_len_$seq_len
+cd seq_len_$seq_len
+
+<p>
+@ time_elapsed = 0
+set num_jobs_running = `qstat -u twhitington | wc -l`
+while (($num_jobs_running &gt; 100) || (`echo $num_jobs_running | grep -Exc "<a href="#:digit:">:digit:</a>+"` != 1))
+sleep 5s
+@ time_elapsed = $time_elapsed + 5
+echo "CURRENT BATCH SLEPT FOR: "$time_elapsed" SECONDS."
+set num_jobs_running = `qstat -u twhitington | wc -l`
+end
+</p>
+<p>
+set branch_params = ""
+if ($global_search == "substring") then
+set branch_params = "-S -point_branch 2 "
+else if ($global_search == "x_branch") then
+set branch_params = "-S -point_branch 1 "
+endif
+</p>
+<p>
+pwd
+challenge_reps_jaspar -n 20 -l $seq_len -w 10 -r 10 -f -pgm meme -S -mod zoops -F -text -F -dna $branch_params -type medium
+</p>
+<p>
+cd ..
+end
+cd ..
+end
+</p><ul>
+<li>Checking that all meme output files have been produced:<br/>
+foreach global_search (substring x_branch)
+cd $global_search
+foreach seq_len (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+cd seq_len_$seq_len
+pwd
+grep "Stopped because nmotifs" RESULTS/*/meme* | wc
+cd ..
+end
+cd ..
+end
+</li>
+<li>Obtaining raw time usages:<br/>
+foreach global_search (x_branch)
+cd $global_search
+foreach seq_len (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+cd seq_len_$seq_len
+
+<p>
+@ i = 1
+rm -rf Raw_Times.txt; touch Raw_Times.txt
+while ($i &lt;= 10)
+set branch_time = `gawk '/Time/ {print $2}' RESULTS/*/meme*.$i`
+set ss_time = `gawk '/Time/ {print $2}' ../../substring/seq_len_$seq_len/RESULTS/*/meme*.$i`
+</p>
+<p>
+echo "branch: "$branch_time" substring: "$ss_time &gt;&gt; Raw_Times.txt
+@ i = $i + 1
+end
+</p>
+<p>
+cd ..
+end
+cd ..
+end
+</p></li>
+<li>Producing a plot of time usage, plotting mean and stderr for time usage of MEME (under zoops) with and without branchX, over increasing sequence length:<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/February/08/time_cost_zoops":<br/>
+cd x_branch
+rm -f "../Time_vs_len_substring.txt"; touch "../Time_vs_len_substring.txt"
+foreach seqlen (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+set curr_time = `gawk '{print $4}' seq_len_$seqlen/Raw_Times.txt | sd2 -se -s 4`
+echo $seqlen" "$curr_time &gt;&gt; ../Time_vs_len_substring.txt
+end
+
+<p>
+rm -f "../Time_vs_len_xbranch.txt"; touch "../Time_vs_len_xbranch.txt"
+foreach seqlen (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+set curr_time = `gawk '{print $2}' seq_len_$seqlen/Raw_Times.txt | sd2 -se -s 4`
+echo $seqlen" "$curr_time &gt;&gt; ../Time_vs_len_xbranch.txt
+end
+</p>
+<p>
+cd ..
+</p>
+<p>
+cat &lt;&lt; "END" &gt; ! plot_commands.txt
+plot "Time_vs_len_substring.txt" with errorlines title "substring"
+replot "Time_vs_len_xbranch.txt" with errorlines title "xbranch"
+"END"
+plotgen -file plot_commands.txt -xlabel "Sequence length" -ylabel "Time usage (seconds)" -png "BranchX_Time_Cost_Raw" -f
+</p></li>
+</ul></li>
+<li>Producing a plot of the "time cost" of branching, defined as (branching time)/(substring time):<br/>
+<ul>
+<li>In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/February/08/time_cost_zoops":<br/>
+cd x_branch
+rm -f "../RelativeTime_vs_len.txt"; touch "../RelativeTime_vs_len.txt"
+foreach seqlen (100 300 500 700 900 1100 1300 1500 1700 1900 2100 2300 2500 2700 2900)
+set curr_time = `gawk '{print $2/$4}' seq_len_$seqlen/Raw_Times.txt | sd2 -se -s 4`
+echo $seqlen" "$curr_time &gt;&gt; ../RelativeTime_vs_len.txt
+end
+cd ..
+
+<p>
+cat &lt;&lt; "END" &gt; ! plot_commands2.txt
+plot "RelativeTime_vs_len.txt" with errorlines title "(branch time)/(substring time)"
+"END"
+plotgen -file plot_commands2.txt -xlabel "Sequence length" -ylabel "Ratio of time usage" -png "BranchX_Time_Cost_Relative" -f
+</p></li>
+</ul></li>
+</ul></li>
+<li>Pasting plots in labbook.<br/>
+</li>
+</ul></li>
+<li>Notes on svn merge:<br/>
+<ul>
+<li>SVN merge compares two sources (these can be BOTH repositories, as specified by URLs + Revision numbers, or else one can be a working copy), and writes the resulting merged source to a specified working copy.<br/>
+</li>
+<li>To merge my private branch into the trunk, I need a working copy of the trunk (according to one website).<br/>
+</li>
+<li>The same site recommends that I *should not* merge directly with the current revision of the trunk, because this process will reveal all the changes that have occurred in the trunk AS WELL AS those that have occurred in my branch (since first creating the branch).<br/>
+<ul>
+<li>INSTEAD, the site says that I should "compare revisions X and HEAD of your branch directory, and apply those differences to a working copy of the trunk.", where "X" is the revision at which the branch was generated.<br/>
+</li>
+<li>I don't understand what it means by "apply those differences"...<br/>
+</li>
+</ul></li>
+<li>The site claims I can find the revision of the base of the branch by using the "--stop-on-copy" option with svn log.<br/>
+svn log --verbose --stop-on-copy svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search
+<ul>
+<li>This returned alot of info, but at the end it said:<br/>
+"r444 ...
+This commit was manufactured by cvs2svn to create branch
+'branching_search'.
+------------------------------------------------------------------------"
+<ul>
+<li>This means The branch was created with revision r444. HOWEVER, it was actually created using cvs2svn. I think this means the branch already existed under the cvs system, when this initial commit was made. Will this present a problem for us?<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Writing lab-meeting slides.<br/>
+</li>
+<li><br/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/02/09 09:43:04</p>
+</body>
+</html>

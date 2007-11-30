@@ -1,0 +1,126 @@
+<HTML>
+<PRE>
+12-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Work on implementing GLAM objective function and including it in our studies of global search objective functions.
+- LATER THIS WEEK: Implement "VM2"; a different method of simulating motif sequences, which allows TWO letters to be more probable in a given column, rather than just one.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Checked the "dataset->back" data structure. It appears to contain the background probability estimates for letters A, C, G, & T.
+
+- Pseudocounts:
+  * Tim suggested that I had used something similar in computing LLR. I can't find this when inspecting the LLR code.
+  * Introducing a variable "dataset->pseu". Tell Tim about this; may need to change it later.
+  * Will currently set ALL of the elements of pseu to the same value specified by the user, or to a default value of 1. This will be done during initialisation (in init.c). We probably won't explore the GLAM obj function much in the context of meme, so we probably won't need to allow the user to specify different pseudocounts for the different letters.
+
+- Counting letters in the aligned sites:
+  * ic was considered in score_llr_pop. I am implementing GLAM to be used under the simplest possible conditions: oops, nmotifs = 1, w = <set>, and (ic = FALSE). I will not be testing it under ic == TRUE. However, I'll still implement GLAM allow for ic == TRUE, so that we can more easily introduce/test ic for this function at a later point if desired.
+
+- Gamma function:
+  * math.h appears to include an implementation of the gamma function.
+  * I'm concerned about the precision of the calculations we're performing. Gamma(24) is over 10^23; 1/(10*23) is a very small number and the machine may not be precise enough to handle it.
+  * Tried figuring out whether the machine precision is great enough to deal with the numbers we will be encountering. Tried calculating some example gamma(X) values, and it appears that the precision is great enough. I'll implement the GLAM calculation using lgamma and exp whenever I need to find gamma(X) (as opposed to doing some kind of mathematical trick using logs which might help us maintain the best precision).
+
+- wN: score_llr_pop uses wN as the WEIGHTED number of sites, instead of just using N. This was 20 for the simple examples we looked at (oops, nmotifs == 1) a few weeks ago.
+  * WHY does score_llr_pop use wN rather than just N, and do we ALSO need to use wN in the GLAM function? Is wN always going to be equal to N for the (relatively simple) subset of meme input parameters that we are currently studying?
+    + From looking at the function "get_not_o()", which is invoked near the start of subseq7, it appears that not_o will be equal to 1 unless a previous iteration of motif discovery has been carried out.
+    + Under what conditions is "sample->sw" equal to 1?:
+      - Tim said that sw is a means for the user to give different sequences different weights, eg to make a group of sequences "behave" like one sequence. We are not concerned with that function for the purpose of testing GLAM.
+    + It looks like wN will be equal to N for the examples we are interested in. I'll use wN, but I will introduce a temporary assertion that (wN == N).
+
+- Finished writing GLAM function. Introducing switch:
+  * DONE.
+
+- Testing/debugging:
+  * Running an example (no branching), terminating early, and inspecting results of GLAM calculations:
+    + Seg fault occured. However, on GERBIL (cygwin), a file "meme.bin.exe.stackdump" was generated, whereas on chromo a "core.****" file is generated. I tried feed the "stackdump" file into gdb (which seems to be installed on cygwin), but its format wasn't recognised.
+    + It'd be nice to be able to debug (using gdb) from GERBIL, as gdb on chromo seems to be stuffed-up. Googling into "stackdump" files vs "core" files:
+FROM A QUESTION BOARD ON THE NET:
+> so it looks like I'm not going to be able to get any data values out of
+> this file, just a stacktrace. The question is, how do I get a stacktrace?
+>
+> I googled around on this topic, and previous people are saying to rerun
+> the program in gdb, and when it traps on the exception, use the bt
+> command to get a stacktrace. That is not what I want, because what I am
+> giving here is a horribly simplified case: there are cases in C++ where
+> if you have an uncaught exception, it dumps a stackdump file (from
+> gdb!!) and exits without trapping, so that won't work. Also, there are
+> situations where it would be really nice to be able to get a proper core
+> dump file that gdb understands to be able to see what happened, say
+> after a crash on a long run, and poke around the data and see what was
+> going on.
+>
+> So it boils down to 2 questions:
+>
+> - On cygwin, is there some way to get a stack trace directly from a
+> *.EXE.stackdump file?
+> - Even better, is there some way to get cygwin to generate proper core
+> files like normal unix has? 
+
+      - Apparently the ".stackdump" file can be analysed using the "addr2line" commandline tool. However, the stackdump files do not contain as much informaiton as the "core" files which are generated on linux.
+      - Having difficulty getting even addr2line to work, and I have a feeling that it won't be possible to generate a proper core dump file under cygwin. ANOTHER REASON TO USE LINUX LOCALLY (eg dual-boot), rather than cygwin.
+      - HANG ON: "To get a core you need to use a the dumper program as described in the manual:"
+      - "dumper" seems to be installed on cygwin.
+      - man dumper -> "One  common way to use  dumper is to plug it into cygwin's Just-In-Time
+       debugging facility by adding
+       error_start=x:\path\to\dumper.exe
+       to   the    CYGWIN   environment    variable."
+      - Trying adding "/usr/bin/dumper.exe" to the CYGWIN environment variable:
+        * WHERE do I set this environment variable? It seems it's a winodows environment variable, not a cygwin (/linux) environment variable?
+          + "You must be an administrator to modify a system environment variable" F***.
+          + Another person says you set this variable inside "cygwin.bat":
+            -
+cd src
+setenv MEME_DIRECTORY ../TEST/bin/
+meme seqs.s -dna -mod oops -text -w 15 -global_obj llr > & ! tmp.txt
+ls -lgt | head
+            - The dumper program doesn't seem to be getting invoked; there's no "core.****" file being generated.
+            - I tried using the line "set CYGWIN=error_start=c:\cygwin\bin\ls.exe" with the expectation that a segfault should result in "ls" being invoked. This did not work.
+            - It generates a core file, BUT ONLY when I run the meme command direct from the cygwin terminal; NOT when I run the meme command from within a "TLB-GERBIL" xterm. Even then, the core file generated does not seem to be of any use. Abandoning the attempt to get core files generated under cygwin.
+  * SVN update on chromo and continuing to debugg from there:
+
+- Introducing "GLAM" option in subseq7.c and branching_search.c:
+  * Just getting it to go during subseq7.c presently:
+    + wN = 300, at line 377 in global_fns.c. Continue from there.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

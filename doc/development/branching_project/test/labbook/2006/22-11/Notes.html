@@ -1,0 +1,242 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/11/23 09:30:03"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Convert other tissue CAGE track(s) of interest to hg16, and load up to local mirror of ucsc browser to test.<br/>
+</li>
+<li>Implement wig file scanning program.<br/>
+<ul>
+<li>Problem: If we store a sorted list of all windows and their scores, we would be storing &gt; 1 billion windows. -&gt; However this can easily be dealt with by only storing those windows with a non-zero score (the vast majority of windows will not contain data and hence will be irrelevant).<br/>
+</li>
+</ul></li>
+<li>Implementing new branching search algorithm.<br/>
+</li>
+<li>Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Implementing evaluate_seed_DP:<br/>
+<ul>
+<li>DO: ADD A NOTE SOMEWHERE STATING THAT WE COULD UNITE THE DP IN SUBSTRING SEARCH WITHOUT TOO MUCH TROUBLE, BUT I AM NOT YET DOING THAT BECAUSE "IF IT AIN'T BROKE, DON'T FIX IT."<br/>
+</li>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>Implementing next_pY_branching:<br/>
+<ul>
+<li>Designing first, on paper...<br/>
+</li>
+</ul></li>
+<li>Bit of work on CAGE/HEP project:<br/>
+<ul>
+<li>In the new data, the available tissue types are:<br/>
+UNDEFINED_TISSUE_TYPE
+adipose
+adrenal
+blood
+bone
+brain
+cecum
+cerebellum
+cerebrum
+colon
+embryo
+epididymis
+frontal
+heart
+kidney
+large
+liver
+lung
+mammary
+muscle
+occipital
+pancreas
+parietal
+prostate
+rectum
+renal
+rna_lib_id
+skin
+small
+spleen
+stomach
+testis
+thymus
+ureter
+urinary
+uterus
+</li>
+<li>The available cell types are:<br/>
+CRL-2429
+HB-6065
+HS181
+N/A
+RCB-0098
+RCB-0465
+RCB-0702
+RCB-0778
+RCB-0806
+RCB-0989
+RCB-1193
+U-937-1
+UNDEFINED_CELL_LINE
+UNDEFINED_PUBLIC_STAGE
+dev_stage
+preadipocyte
+processed
+</li>
+<li>Converting all heart and muscle .wig files from hg17 into hg16:<br/>
+<ul>
+<li>Converting to BED format:<br/>
+foreach tissue_code (HDI HDJ HDK HEA HEB HEC)
+gawk '/chrom/ {split($2, arr, "="); chr = arr[2]}; /^<a href="#:digit:">:digit:</a>/ {print chr" "$1" "($1 + 1)" "$2}' $tissue_code".wig" &gt; ! $tissue_code".bed"
+end
+</li>
+<li>Running liftover online (on mirror ucsc site on denim):<br/>
+DONE FOR ALL 6.
+</li>
+<li>Converting back to WIG:<br/>
+foreach tissue_code (HDI HDJ HDK HEA HEB HEC)
+gawk 'BEGIN {chrom = ""}; /chr/ {if ($1 != chrom) {chrom = $1; print "variableStep chrom="chrom}; print $2" "$4}' $tissue_code"_Jul2003.bed" &gt; ! $tissue_code"_Jul2003.wig"
+end
+</li>
+<li>Sorting lines according to first field, for each chromosome:<br/>
+foreach tissue_code (HDI HDJ HDK HEA HEB HEC)
+
+<p>
+cat &lt;&lt; END &gt; ! tmp.py
+fileprefix = "$tissue_code"+"_Jul2003"
+import fileinput
+outfile = file(fileprefix + "B.wig", 'w')
+file1 = fileinput.input(fileprefix + ".wig")
+curr_coord_array = []
+for line in file1:
+if (line.split()[0] == "track"):
+print &gt;&gt; outfile, line
+elif (line.split()[0] == "variableStep"):
+if (len(curr_coord_array) &gt; 0):
+# Have processed a chromosome =&gt; print the sorted pairs:
+curr_coord_array.sort()
+for pair in curr_coord_array:
+print &gt;&gt; outfile, pair[0], pair[1]
+curr_coord_array = []
+print &gt;&gt; outfile, line
+else:
+# Add line to array which will then be sorted
+curr_coord = (int)(line.split()[0])
+curr_score = (int)(line.split()[1])
+curr_coord_array.append([curr_coord,curr_score])
+</p>
+<p>
+file1.close()
+END
+</p>
+<p>
+python tmp.py
+</p>
+<p>
+end
+</p></li>
+<li>Deleting empty lines:<br/>
+foreach file (*2003B.wig)   grep -Evx "[ ]*" $file &gt; ! $file"2"
+end
+</li>
+<li>Adding two track lines to an appropriate place in each file:<br/>
+foreach file (HDI HDJ HDK HEA HEB HEC)
+gawk -v file=$file 'BEGIN {strand = "+"}; /chrom=chr1$/ {print "track type=wiggle_0 name="file strand" description="file strand" visibility=full"; strand = "-"}; {print $0}' $file"_Jul2003B.wig2" &gt; ! $file"_Jul2003_Final.wig"
+end
+</li>
+<li>Transferred final files to internet. The following files are now available on my home directory:<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Continuing next_pY_branching implementation:<br/>
+<ul>
+<li><br/>
+
+
+
+
+
+
+
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/11/23 09:30:03</p>
+</body>
+</html>

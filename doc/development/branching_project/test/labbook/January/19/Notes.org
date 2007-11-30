@@ -1,0 +1,30 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Find cause of high memory usage of MEME.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Running MEME on under the parameters of interest (that caused it to fail due to lack of memory) was not helpful. Dmalloc might still be useful - running meme on a smaller dataset:
+dmalloc debug3
+dmalloc -l logfile_dmalloc.txt -i 100
+meme dm02g.fasta -dna -text -revcomp -mod anr -print_pred > & ! meme_dmalloc_run_smaller.tmp
+*** Segfault occured immediately: !!!?!? I found a bug immediately, in "create_spoint_row". This is surprising!
+*** Inspecting the logfile from dmalloc:
+**** There is a very long list of items that are not freed.
+***** Fixed 1 memory leak.
+***** Found another memory leak: destroy_heap of heap.c does not destroy the hash_table created in "create_heap"!
+
+

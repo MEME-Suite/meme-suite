@@ -1,0 +1,74 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish debugging substring search changes. DONE.
+** Start implementing new branching search algorithm.
+* OTHER TASKS:
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Testing substring search:
+*** What tests shall I perform?
+**** Just run MEME and check that tracewrites conform with expectations.
+**** With w = 10, and with w = range.
+**** With oops and with zoops (=> single or multiple nsites values).
+**** With and without "pal".
+** Testing:
+*** Is substring search performed on each of the widths that it is supposed to be, and on no others?
+*** Are the heap sizes correct?
+*** Are the S_POINTS updated with their final scores, in the required manner?
+*** Multiple nsites, multiple w:
+meme seqs.s -dna -text > & ! tmp.txt
+**** w_dist = 8 -> Heaps are sized correctly.
+**** ERROR: Subsequence search is apparently not happening for the largest width value. Fixed bug. -> correct widths are searched on.
+**** Substrings appear to be derived from the dataset and given valid scores.
+**** The final scores in the spoints seem to be reasonable (the spoints where substring search occurred have a positive score, and the others have a "-inf" score).
+**** I suspect there is a memory problem. Possibly even a memory leak:
+***** As meme continues to run, the memory usage keeps increasing (up to ~3% of the head node of chromo after just 1 minute).
+***** What data structures are in use during substring search, and how much memory SHOULD they be consuming?
+***** In theory we should only be consuming a few megabytes of memory. Therefore it seems there is probably a memory leak.
+****** NO: There's an infinite loop. Substring search is being performed over and over again on width = 50. I'm still suspicious about a memory problem (in addition) since the S_POINT matrix shouldn't get any bigger, and nor should the hash table, since no novel seeds are being discovered.
+******* The hash table is successfully identifying that the length w_width seeds have all been seen before.
+**** Fixing infinite loop:
+***** .DONE.
+**** Are the final matrix scores correspond to the MAXIMUM scores obtained under the corresponding (w,n) values, for all (w,n) pairs?
+***** No => Bug.
+***** I am clearly making a stupid mistake somewhere in "transfer_final_scores()", but I don't know where!!
+***** Fixed: Modifying the fields of an S_POINT object did not work. Instead, I needed to work with a pointer to the object.
+**** Now, the final scores *appear* to be the correct, highest scores.
+*** Multiple nsites, single w:
+meme seqs.s -dna -text -w 15 > & ! tmp.txt
+**** Floating exception: hash_insert in update_s_point_heaps. FIXED BUG.
+**** Correct heap sizes.
+**** Correct ranges of w considered (ie just w = 15)
+**** Scores look like the correct maximum scores.
+*** Single nsites, multiple w:
+meme seqs.s -mod oops -dna -text > & ! tmp.txt
+**** Correct heap sizes.
+**** Correct ranges of w considered
+**** Scores look like the correct maximum scores.
+*** Single nsites, single w:
+meme seqs.s -mod oops -dna -text -w 15 > & ! tmp.txt
+**** Correct heap sizes.
+**** Correct ranges of w considered
+**** Scores look like the correct maximum scores.
+*** Single nsites, single w, pal:
+meme seqs.s -mod oops -dna -text -w 15 -pal > & ! tmp.txt
+**** Correct heap sizes.
+**** Correct ranges of w considered
+**** Scores look like the correct maximum scores.
+*** Multiple nsites, multiple w, pal:
+meme seqs.s -dna -text -pal > & ! tmp.txt
+**** Bug: Subseq7 widths considered is skipping from 9 to 30, when it should go to 28! Fixed.
+**** Correct heap sizes.
+**** Correct ranges of w considered
+**** Scores look like the correct maximum scores.
+** Substring search seems to be working.
+** 

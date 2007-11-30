@@ -1,0 +1,106 @@
+#Nov 6, 2007
+
+meme tests/common/crp0.s -mod zoops -dna -revcomp -minw 8 -nomatrim \
+ -text >! results_crp0/crp0.wb.0.meme
+foreach b (2 4 8 10)
+  meme tests/common/crp0.s -mod zoops -dna -revcomp -minw 8 -nomatrim \
+   -w_branch -bfactor $b -text >! results_crp0/crp0.wb.$b.meme
+end
+
+grep llr results_crp0/*
+  results_crp0/crp0.wb.0.meme:MOTIF  1    width =   22   sites =  18   llr = 198   E-value = 9.3e-008
+  results_crp0/crp0.wb.2.meme:MOTIF  1    width =   25   sites =  17   llr = 206   E-value = 3.5e-008
+  results_crp0/crp0.wb.4.meme:MOTIF  1    width =   19   sites =  17   llr = 186   E-value = 3.7e-009
+  results_crp0/crp0.wb.8.meme:MOTIF  1    width =   19   sites =  18   llr = 193   E-value = 4.6e-010
+  results_crp0/crp0.wb.10.meme:MOTIF  1   width =   19   sites =  18   llr = 193   E-value = 4.6e-010
+--> Width branching improves the E-value of the CRP0 motif
+
+********************************************************************************
+
+mkdir results_lex0
+meme tests/lex0.s -mod zoops -dna -revcomp -minw 8 -nomatrim \
+ -text >! results_lex0/lex0.wb.0.meme
+foreach b (2 4 8 10)
+  meme tests/lex0.s -mod zoops -dna -revcomp -minw 8 -nomatrim \
+   -w_branch -bfactor $b -text >! results_lex0/lex0.wb.$b.meme
+end
+
+grep llr results_lex0/*
+  results_lex0/lex0.wb.0.meme:MOTIF  1    width =   18   sites =  14   llr = 241   E-value = 3.7e-033
+  results_lex0/lex0.wb.10.meme:MOTIF  1   width =   18   sites =  14   llr = 241   E-value = 3.7e-033
+  results_lex0/lex0.wb.2.meme:MOTIF  1    width =   18   sites =  14   llr = 241   E-value = 3.7e-033
+  results_lex0/lex0.wb.4.meme:MOTIF  1    width =   18   sites =  14   llr = 241   E-value = 3.7e-033
+  results_lex0/lex0.wb.8.meme:MOTIF  1    width =   18   sites =  14   llr = 241   E-value = 3.7e-033
+--> No improvement using width branching with LEX0.
+
+********************************************************************************
+mkdir results_lipocalin
+meme tests/common/lipocalin.s -mod zoops -minw 8 -nomatrim \
+ -text >! results_lipocalin/lipocalin.wb.0.meme
+foreach b (2 4 8 10)
+  meme tests/common/lipocalin.s -mod zoops -minw 8 -nomatrim \
+   -w_branch -bfactor $b -text >! results_lipocalin/lipocalin.wb.$b.meme
+end
+meme tests/common/lipocalin.s -mod zoops -minw 8 \
+ -text >! results_lipocalin/lipocalin.matrim.wb.0.meme
+foreach b (2 4 8 10)
+  meme tests/common/lipocalin.s -mod zoops -minw 8  \
+   -w_branch -bfactor $b -text >! results_lipocalin/lipocalin.matrim.wb.$b.meme
+end
+meme tests/common/lipocalin.s -mod oops -minw 8 -nomatrim \
+ -text >! results_lipocalin/lipocalin.oops.wb.0.meme
+foreach b (2 4 8 10)
+  meme tests/common/lipocalin.s -mod oops -minw 8 -nomatrim \
+   -w_branch -bfactor $b -text >! results_lipocalin/lipocalin.oops.wb.$b.meme
+end
+
+grep llr results_lipocalin/*
+  results_lipocalin/lipocalin.matrim.wb.0.meme:MOTIF  1   width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.matrim.wb.10.meme:MOTIF  1  width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.matrim.wb.2.meme:MOTIF  1   width =   19   sites =   5   llr = 187   E-value = 8.9e-006
+  results_lipocalin/lipocalin.matrim.wb.4.meme:MOTIF  1   width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.matrim.wb.8.meme:MOTIF  1   width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.oops.wb.0.meme:MOTIF  1     width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.oops.wb.10.meme:MOTIF  1    width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.oops.wb.2.meme:MOTIF  1     width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.oops.wb.4.meme:MOTIF  1     width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.oops.wb.8.meme:MOTIF  1     width =   26   sites =   5   llr = 244   E-value = 5.0e-006
+  results_lipocalin/lipocalin.wb.0.meme:MOTIF  1  width =   44   sites =   3   llr = 297   E-value = 1.7e-006
+  results_lipocalin/lipocalin.wb.10.meme:MOTIF  1 width =   44   sites =   3   llr = 297   E-value = 1.7e-006
+  results_lipocalin/lipocalin.wb.2.meme:MOTIF  1  width =   44   sites =   3   llr = 297   E-value = 1.7e-006
+  results_lipocalin/lipocalin.wb.4.meme:MOTIF  1  width =   44   sites =   3   llr = 297   E-value = 1.7e-006
+  results_lipocalin/lipocalin.wb.8.meme:MOTIF  1  width =   44   sites =   3   llr = 297   E-value = 1.7e-006
+
+--> There is NO benefit using width branching on the Lipocalins test set.
+--> Without -matrim, the motif in three sequences is selected, and it has a
+better E-value.
+********************************************************************************
+
+-->Exhaustive test of widths using CRP0:
+
+set w = 8
+while ($w <= 50)
+  meme tests/crp0.s -mod zoops -dna -revcomp -w $w -nomatrim \
+   -text >! results_crp0/crp0.w.$w.meme
+  @ w++
+end
+
+grep llr results_crp0/*w.*
+  results_crp0/crp0.w.14.meme:MOTIF  1    width =   14   sites =  18   llr = 158   E-value = 1.2e-002
+  results_crp0/crp0.w.15.meme:MOTIF  1    width =   15   sites =  18   llr = 169   E-value = 3.4e-006
+  results_crp0/crp0.w.16.meme:MOTIF  1    width =   16   sites =  17   llr = 176   E-value = 4.0e-009
+  results_crp0/crp0.w.17.meme:MOTIF  1    width =   17   sites =  18   llr = 180   E-value = 4.7e-008
+  results_crp0/crp0.w.18.meme:MOTIF  1    width =   18   sites =  18   llr = 187   E-value = 3.3e-009
+  results_crp0/crp0.w.19.meme:MOTIF  1    width =   19   sites =  18   llr = 185   E-value = 3.5e-007
+  results_crp0/crp0.w.20.meme:MOTIF  1    width =   20   sites =  17   llr = 189   E-value = 3.7e-008
+  results_crp0/crp0.w.21.meme:MOTIF  1    width =   21   sites =  18   llr = 190   E-value = 1.0e-006
+  results_crp0/crp0.w.22.meme:MOTIF  1    width =   22   sites =  17   llr = 190   E-value = 1.3e-006
+  results_crp0/crp0.w.23.meme:MOTIF  1    width =   23   sites =  18   llr = 202   E-value = 1.4e-008
+  results_crp0/crp0.w.24.meme:MOTIF  1    width =   24   sites =  17   llr = 195   E-value = 8.0e-006
+  results_crp0/crp0.w.25.meme:MOTIF  1    width =   25   sites =  18   llr = 211   E-value = 7.5e-009
+
+--> Width branching does better than exhaustive runs with CRP0 (3.3e-09 vs. 4.5e-10)!  And takes
+--> same CPU time (43*0.5=21.5 seconds vs. 26.5seconds for wb=8).
+
+********************************************************************************
+

@@ -1,0 +1,260 @@
+<HTML>
+<PRE>
+28-07:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Find and fix bug leading to differences in substring search results (the difference appears to be in the program input). DONE.
+- Re-run EXPERIMENTS (whose results we don't yet know) VIIa and VIIb. -> Choose a suitable heap size and branching factor. DONE.
+- Study time performance of new MEME (with those parameters) vs old MEME. -> Decide whether to profile and reduce time. DONE.
+- Run EXPERIMENT VIII (comparing old MEME and new MEME performance on JASPAR2). DONE.
+
+--------------------------------------------------------------------------------
+OTHER TASKS:
+- Investigate use of the emacs "org" package that rolv recommended.
+- Run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+WORKING:
+- meme.-dna.-mod.oops.-text.-param_V.100.-global_obj.llr.-branch_X.1.r.1_site_mod differs from ../substring/meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.1_site_mod !!
+  *
+diff /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/27-07/JASPAR2abc_SubstringX_BranchFactor/medium/bf_0/meme.-dna.-mod.oops.-text.-param_V.100.-global_obj.llr.-branch_X.1.r.1_site_mod /home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/final_results/24-07/VIb/substring/substring/meme.-dna.-mod.oops.-text.-global_obj.llr.-planted_LLR.r.1_site_mod
+    -> shows a difference in a single column, as I (yesterday) had suspected must be the case.
+  * Aha! In the example run previously, I had been using two stratum 4 columns, rather than two stratum 3 columns!
+    + Which is correct? I thought that "5 5 5 4 3 3 2 2 1 1" was correct, rather than "5 5 5 4 4 3 2 2 1 1"??
+    + At SVN revision 1100, JASPAR2 was defined as "5 5 5 4 4 3 2 2 1 1". In my previous emails to Tim, I seem to have defined the problem like this too. Reanalysing the entire JASPAR database col IC disn, to decide which is "correct":
+
+histogram.py -bins 5 < AllColumns_Total.txt | gawk '{print ($2/1334)*10}'
+2.02399
+1.73163
+1.66417
+1.37181
+3.2084
+     - This seems to indicate that "5 5 5 4 3 3 2 2 1 1" is correct. However, for some reason I previously went with the other option. I can't remember why, and it may have been a mistake. However, since that is the previous definition of JASPAR2 (ie medium), I will have to stick with it unless I am prepared to re-run all JASPAR2 experiments.
+     - Double checking that "5 5 5 4 4 3 2 2 1 1" were the original JASPAR2 problem parameters; looking at some previous experiment inputs:
+Yes, they were the previous JASPAR2 parameters.
+  * "Correcting" challenge_reps_jaspar to use the original JASPAR2 parameters.
+
+- Re-running yesterdays experiments:
+Exp_BranchFactor_jaspar -r 100 -dir small -obj_fn llr -min_bf 0 -max_bf 8 -bf_inc 1 -S -branch_X 1 -jasp_type small
+Exp_BranchFactor_jaspar -r 100 -dir medium -obj_fn llr -min_bf 0 -max_bf 8 -bf_inc 1 -S -branch_X 1 -jasp_type medium
+Exp_BranchFactor_jaspar -r 100 -dir large -obj_fn llr -min_bf 0 -max_bf 8 -bf_inc 1 -S -branch_X 1 -jasp_type large
+  * Actually, I only need to re-run the "medium" experiment:
+Exp_BranchFactor_jaspar -r 100 -dir medium -obj_fn llr -min_bf 0 -max_bf 8 -bf_inc 1 -S -branch_X 1 -jasp_type medium
+    + Now, results are exactly the same as before (under bf0; note that I haven't previously conducted this experiment for bf1 -> 8).
+
+- Processing the experiment output (to produce plot VIIa):
+  *
+foreach dir (small medium large)
+  cd $dir
+  foreach dir (bf_?)
+    cd $dir
+    rm -f PCs_Global.txt; touch PCs_Global.txt
+    rm -f PCs_Final.txt; touch PCs_Final.txt
+    gawk '/PC AFTER GLOBAL SEARCH/ {print $5}' meme*_PCs >> PCs_Global.txt
+    gawk '/PC AFTER EM/ {print $4}' meme*_PCs >> PCs_Final.txt
+    sd2 -s 4 -se < PCs_Global.txt > ! PCs_Global_Stats.txt
+    sd2 -s 4 -se < PCs_Final.txt > ! PCs_Final_Stats.txt
+    cd ..
+  end
+  cd ..
+end
+
+foreach dir (small medium large)
+  cd $dir
+  rm -f Plot_Global.txt Plot_Final.txt
+  touch Plot_Global.txt Plot_Final.txt
+  foreach bf (0 1 2 3 4 5 6 7 8)
+    echo $bf" "`cat "bf_"$bf"/PCs_Global_Stats.txt"` >> Plot_Global.txt
+    echo $bf" "`cat "bf_"$bf"/PCs_Final_Stats.txt"` >> Plot_Final.txt
+  end
+  cd ..
+end
+
+cat > ! plotcommands_final
+plot "JASPAR_large" with errorlines
+replot "JASPAR_medium" with errorlines
+replot "JASPAR_small" with errorlines
+
+plotgen -file plotcommands_final -xlabel "Branching Factor" -ylabel "PC" -title "Effect of substringX branching on performance - JASPAR" -yrange 0 : 1 -png "PC_final_vs_BF_X_JASPAR2" -f
+
+- Modifying "Exp_BranchFactor_jaspar", to generate a new experiment script, "Exp_HeapSize_jaspar":
+  * I know that this code duplication is bad, but I may not use Exp_HeapSize_jaspar ever again.
+  * 
+Exp_HeapSize_jaspar -r 100 -dir small -obj_fn llr -min_hs 1 -max_hs 256 -S -branch_X 1 -jasp_type small
+    + Checking results:
+set hs = 1
+gawk '/PC AFTER EM/ {print $4}' small/hs_$hs/meme*_PCs | sd2 -s 4 -se
+      - Looking good. Running all three experiments over lunch (starting "small" again):
+Exp_HeapSize_jaspar -r 100 -dir small -obj_fn llr -min_hs 1 -max_hs 256 -S -branch_X 1 -jasp_type small
+Exp_HeapSize_jaspar -r 100 -dir medium -obj_fn llr -min_hs 1 -max_hs 256 -S -branch_X 1 -jasp_type medium
+Exp_HeapSize_jaspar -r 100 -dir large -obj_fn llr -min_hs 1 -max_hs 256 -S -branch_X 1 -jasp_type large
+  * Generating plots:
+foreach dir (small medium large)
+  cd $dir
+  foreach dir (hs_*)
+    cd $dir
+    rm -f PCs_Global.txt; touch PCs_Global.txt
+    rm -f PCs_Final.txt; touch PCs_Final.txt
+    gawk '/PC AFTER GLOBAL SEARCH/ {print $5}' meme*_PCs >> PCs_Global.txt
+    gawk '/PC AFTER EM/ {print $4}' meme*_PCs >> PCs_Final.txt
+    sd2 -s 4 -se < PCs_Global.txt > ! PCs_Global_Stats.txt
+    sd2 -s 4 -se < PCs_Final.txt > ! PCs_Final_Stats.txt
+    cd ..
+  end
+  cd ..
+end
+
+foreach dir (small medium large)
+  cd $dir
+  rm -f Plot_Global.txt Plot_Final.txt
+  touch Plot_Global.txt Plot_Final.txt
+  foreach hs (1 2 4 8 16 32 64 128 256)
+    echo $hs" "`cat "hs_"$hs"/PCs_Global_Stats.txt"` >> Plot_Global.txt
+    echo $hs" "`cat "hs_"$hs"/PCs_Final_Stats.txt"` >> Plot_Final.txt
+  end
+  cd ..
+end
+
+cat > ! plotcommands_final
+set logscale x 2
+plot "JASPAR_large" with errorlines
+replot "JASPAR_medium" with errorlines
+replot "JASPAR_small" with errorlines
+
+plotgen -file plotcommands_final -xlabel "Heap Size" -ylabel "PC" -title "Effect of heap size on substringX performance - JASPAR" -xrange 1 : 256 -yrange 0 : 1 -png "PC_final_vs_HS_JASPAR" -f
+  * Running some extra "large" experiment conditions (with yet larger heapsize):
+    + 
+Exp_HeapSize_jaspar -r 100 -dir large_extended -obj_fn llr -min_hs 512 -max_hs 2048 -S -branch_X 1 -jasp_type large
+    + -> No improvement gained.
+  * Based on this study, I think a heap size of 64 would be a sensible choice.
+
+- NEXT (after timesheet): Run an experiment to determine the time usage of NEW MEME (using the NEW DEFAULTS of bf = 3 and hs = 64) compared with the OLD MEME. NOTE: We may also need to update previous plots to use the new default parameters (as "NEW MEME"):
+  * In "experiments/28-07/time_study":
+echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -s 1 -strata 5 -cols all > ! site_mod.tmp
+gen_from_pwm.py -s 2 -n 20 -dna -oops -l 2000 < site_mod.tmp > ! seqs.tmp
+
+time meme seqs.tmp -text -dna -mod oops -w 10 > & ! meme_out1.tmp
+time meme seqs.tmp -text -dna -mod oops -w 10 -branch -branch_X 1 -branching_factor 3 -heap_size 64 > & ! meme_out2.tmp
+  * Studying 10 replications:
+    + Original MEME:
+node31.imb.uq.edu.au-31% gawk '{split($3, tmp, ":"); print tmp[2]}' tmp.txt | sd2 -s 4 -se
+ 11.1280  0.2038   
+    + New MEME:
+node31.imb.uq.edu.au-36% gawk '{split($3, tmp, ":"); print tmp[2]}' tmp2.txt | sd2 -s 4 -se
+ 11.4290  0.1591   
+
+echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -s 1 -strata 5 -cols all > ! site_mod.tmp
+gen_from_pwm.py -s 2 -n 20 -dna -oops -l 600 < site_mod.tmp > ! seqs.tmp
+time meme seqs.tmp -text -dna -mod oops -w 10 -pc 21
+time meme seqs.tmp -text -dna -mod oops -w 10 -branch -branch_X 1 -branching_factor 3 -heap_size 64 -pc 21
+  * => No significant difference in time usage, for old MEME cf new MEME.
+
+- NOW: Produce plot VIII: Benefit of new MEME cf old MEME, over increasing sequence length:
+  * A few minor updates to Exp_SeqLen_jaspar before running...
+  * Started running at 2:46pm:
+Exp_SeqLen_jaspar -r 100 -obj_fn llr -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+  * Checking results:
+set seqlen = 200
+gawk '/PC AFTER EM/ {print $4}' SeqLen_$seqlen/meme*_PCs | sd2 -s 4 -se
+  * Generating plot:
+foreach dir (SeqLen_*)
+  cd $dir
+  rm -f PCs_Global.txt; touch PCs_Global.txt
+  rm -f PCs_Final.txt; touch PCs_Final.txt
+  gawk '/PC AFTER GLOBAL SEARCH/ {print $5}' meme*_PCs >> PCs_Global.txt
+  gawk '/PC AFTER EM/ {print $4}' meme*_PCs >> PCs_Final.txt
+  sd2 -s 4 -se < PCs_Global.txt > ! PCs_Global_Stats.txt
+  sd2 -s 4 -se < PCs_Final.txt > ! PCs_Final_Stats.txt
+ cd ..
+end
+
+rm -f Plot_Global.txt Plot_Final.txt
+touch Plot_Global.txt Plot_Final.txt
+foreach SeqLen (200 400 600 800 1000 1200 1400 1600 1800 2000)
+  echo $SeqLen" "`cat "SeqLen_"$SeqLen"/PCs_Global_Stats.txt"` >> Plot_Global.txt
+  echo $SeqLen" "`cat "SeqLen_"$SeqLen"/PCs_Final_Stats.txt"` >> Plot_Final.txt
+end
+
+(- Tim asked for the mean challenge problem motif ICs:
+chromo.imb.uq.edu.au-66% echo "4 4 4 3 2 1" | gen_jaspar_pwm.py -s 1 -strata 4 -cols small | & gawk '/Mean IC/ {print $7}' | sd2 -sum
+  9.33 
+chromo.imb.uq.edu.au-67% echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -s 1 -strata 5 -cols all | & gawk '/Mean IC/ {print $7}' | sd2 -sum
+ 12.04 
+chromo.imb.uq.edu.au-72% echo "5 5 5 4 4 3 3 3 2 2 2 1 1 1" | gen_jaspar_pwm.py -s 1 -strata 5 -cols large | & gawk '/Mean IC/ {print $7}' | sd2 -sum
+ 14.03 
+)
+
+cat > ! plotcommands_final
+plot "JASPAR_medium" with errorlines
+
+plotgen -file plotcommands_final -xlabel "Sequence length" -ylabel "PC" -title "Performance gain from substringX over sequence length" -yrange 0 : 1 -png "PC_final_vs_HS_JASPAR" -f
+  * BUGGER! I haven't done the DEFAULT MEME replications yet! Running now:
+    + Modifying Exp_SeqLen_jaspar to do this, as some params are hard-coded:
+      - Just removed the "-branch" option.
+Exp_SeqLen_jaspar -r 100 -obj_fn llr -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+  * Completing the plot:
+chromo.imb.uq.edu.au-520% cat plotcommands_final
+plot "Original_MEME" with errorlines
+replot "New_MEME" with errorlines
+
+
+plotgen -file plotcommands_final -xlabel "Sequence length" -ylabel "PC" -title "Performance gain from substringX, over increasing sequence length" -yrange 0 : 1 -png "PC_vs_SeqLen_JASPAR" -f
+
+- NEXT WEEK:
+  Write a script to run x=100 replications of producing a motif and generating sites from it to produce the following information (for each replication):
+motif/replication number:     sites in alignment:   alignment LLR:
+1                             2                     48
+                              3                     78
+                              .
+                              .
+                              .
+                              50                    200
+2                             2                     35
+                              .
+                              .
+                              .
+3                             2                     43
+.
+.
+.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

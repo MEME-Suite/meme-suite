@@ -1,0 +1,24 @@
+http://developers.sun.com/solaris/articles/gnu.html:
+- "The configure script runs a series of tests to determine information about your machine."
+- "autoconf is a tool that creates the configure file from configure.in"
+- "
+The process flow when using GNU build tools is as follows.
+
+   1. Write makefile.am templates.
+   2. Write configure.in.
+
+          * 2.1 Use autoscan to generate a template.
+          * 2.2 Specialize the generated configure.scan to suit your project.
+          * 2.3 Rename configure.scan to configure.in.
+
+   3. Run automake to generate Makefile.in from Makefile.am (automake scans configure.in to find out more about the project).
+   4. Run aclocal to make local copies of all autoconf macros. These macros are then included in the project.
+   5. Run autoconf to generate configure.
+"
+- Running automake did not seem to work...
+- "automake operates on a Makefile.am to generate Makefile.in . Makefile.in is then processed by the configure script to generate Makefile.". Note: Makefile is the file which is accessed by "make" when "make" is used for compilation.
+- Apparently I needed to call "aclocal" (whatever that is) before calling "automake".
+
+
+
+

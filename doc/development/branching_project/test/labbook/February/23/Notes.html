@@ -1,0 +1,188 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2007/02/25 17:21:27"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Finish hashtable size fixme.<br/>
+</li>
+<li>Read Bernie Carroll's papers a bit.<br/>
+</li>
+<li>Preview the SVN merge.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Info needed from Tim:<br/>
+<ul>
+<li>He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??<br/>
+</li>
+</ul></li>
+<li>Need to test implementation of e_cons (as done on 20-2-07).<br/>
+</li>
+<li>Fix parallele MEME before completing merge into trunk.<br/>
+</li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Dealing with seed-hashtable size fixme:<br/>
+<ul>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>Implementing e_cons switch (finally!):<br/>
+<ul>
+<li>.DONE.<br/>
+</li>
+</ul></li>
+<li>No network -&gt; Reading papers.<br/>
+</li>
+<li>Previewing the SVN merge:<br/>
+<ul>
+<li>We want to merge {the changes that have occured in the trunk since I branched from it} into my branch, before merging my branch into the trunk. However we first want to check that all of the changes WE have made should be retained for the final merge into the trunk.<br/>
+</li>
+<li>-&gt; Reviewing all differences between the current revision and revision 444 of our branch (ie the branch when it was first created). A summary of the key differences:<br/>
+<ul>
+<li>In /doc/development, we have put alot of stuff that is not relevant to the user at all, and should not be included. I think it is important that we remove my labbook from the svn repository...<br/>
+<ul>
+<li>The requirements and implementation specs in this directory are outdated. But perhaps they should be deleted now anyway?<br/>
+</li>
+<li>We made a "scripts" directory inside this dir, and I have placed a number of useful tools there. HOWEVER, I'm not sure whether they are relevant to future work on/with MEME. I need to decide which (if any) should be retained for future use (I suspect the "jaspar challenge problem" scripts should be retained", and I should place these scripts in the /scripts directory.<br/>
+</li>
+<li>What is the "scripts" directory currently used for in the trunk? Will it make sense to place our new scripts there?:<br/>
+<ul>
+<li>Not sure. I couldn't get a graphical representation of the differences between the trunk at the HEAD and at revision 444.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>We've added a bunch of scripts to the "/scripts" directory:<br/>
+<ul>
+<li>I THINK that these have all been superceded by scripts hidden away in the "/doc/development" dir =&gt; we should delete these ones.<br/>
+</li>
+</ul></li>
+<li>Our most significant changes have been inside the "/src" directory (obviously):<br/>
+<ul>
+<li>The following files have been svn added since I started working:<br/>
+<ul>
+<li>
+branching_search_tests.c, calc_site_id_err.c, calculate_p_y.c, partition.c, seed_diffs.c, seed_tests.c, seed.c, sp_matrix.c, utility.c.
+</li>
+<li>
+calc_site_id_err.h, calculate_p_y.h, partition.h, seed_diffs.h, seed.h, seed-tests.h, sp_matrix.h, utility.h.
+</li>
+</ul><ul>
+<li>Out of these, we probably should delete branching_search_tests.c. calc_site_id_err.c should probably also go, because it was used for studies in our project but probably won't be used in the future - HOWEVER, it will be retained in the svn repository, so we can always resurrect it if we want.<br/>
+</li>
+</ul></li>
+<li>The following files have been svn removed:<br/>
+hash.c, hash.h
+<ul>
+<li>Tim deleted these before I started working on the project. By performing a search in the most recent revision of the trunk, it looks as though hash_table.c.h has replaced hash.c.h. However this is a bit confusing -&gt; I will NEED TO ASK TIM ABOUT THIS ONE.<br/>
+</li>
+</ul></li>
+<li>The following files have been edited:<br/>
+<ul>
+<li>25 .c files, 24 .h files, and Makefile.am.<br/>
+</li>
+<li>The changes that I choose to incorporate will need to be reconciled one-by-one.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Summarising differences between trunk @ 444 and trunk @ HEAD:<br/>
+<ul>
+<li>Many many files have been added to src, scripts, doc and website. tests has been re-organised.<br/>
+</li>
+<li>MOST IMPORTANTLY: In /src, 13 .c files have been EDITED.<br/>
+<ul>
+<li>These edits are mostly very minor. The only notable exceptions (that include large edits) are mast-util.c and ureadseq.c. Therefore I predict that our edits will not overlap the trunk edits very much at all.<br/>
+</li>
+</ul></li>
+</ul></li>
+<li>Previewing the merge:<br/>
+<ul>
+<li>We will ALL the differences in the trunk (from HEAD to revision 444) into our branch@HEAD.<br/>
+</li>
+<li>I will do the merge into an extra working copy of the branchg_search branch.<br/>
+</li>
+<li>Doing dry run.<br/>
+</li>
+<li>Doing merge itself. Continue on Sunday.<br/>
+
+
+
+
+
+
+
+
+
+
+</li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2007/02/25 17:21:27</p>
+</body>
+</html>

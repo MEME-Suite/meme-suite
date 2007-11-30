@@ -1,0 +1,126 @@
+<HTML>
+<PRE>
+7-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Try playing with -b <strength of prior>.
+(SOON:
+- Add plots etc to SVN (on Gerbil).
+- Add plots to labbook.
+- Write up results in paper precursor.
+)
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Running quick test to see if PC after EM (using likelihood, on the VM problem) is HIGHER when "-b 1" is used:
+  * In dir "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/06-04/QuickTest":
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_0.01/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_1/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -S -b 1
+
+  * Running meme on the VM problem for 100 replications with a "prior" of 1 (instead of 0.01) did not have a great effect (under 6 branches):
+b = 0.01:
+PC GLOBAL = 0.7201  0.0213   
+PC FINAL  = 0.5482  0.0188   
+
+b = 0.1:
+PC GLOBAL = 0.7201  0.0213  
+PC FINAL  = 0.5455  0.0189   
+
+- Running more thorough study of the effect of the prior, b, on PC after EM, when the "correct" starting point is given to EM:
+  * prob_vm commands used (in dir "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/06-04/PC_vs_b"):
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_0.01/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -S -b 0.01 -cons 0
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_0.1/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -S -b 0.1 -cons 0
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_0.5/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -S -b 0.5 -cons 0
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_1/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -S -b 1 -cons 0
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_2/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -S -b 2 -cons 0
+prob_vm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir "b_10/" -es -F -dna -S -mod oops -F -text -S -pc 21 -F -branch -S -branching_factor 6 -S -global_obj likelihood -S -b 10 -cons 0
+<- JUST NOTICED that the -branch and -branching_factor switches are unnecessary since I passed in cons of zero edit distance.
+
+- Extracting statistics:
+ProcessMemeResults -dir b_0.01/
+etc.
+
+- Manually generating plotline of PC_Final vs b:
+chromo.imb.uq.edu.au-294% cat > PC_vs_b
+0.01  0.5669  0.0157   
+0.1  0.5669  0.0156   
+0.5 0.5685  0.0155   
+1  0.5670  0.0156   
+2  0.5703  0.0158   
+10  0.5735  0.0215   
+
+- Generating plot:
+cat > ! plot_commands
+set logscale x
+plot "PC_vs_b" with errorlines
+
+plotgen -file plot_commands -xlabel "Strength of priors (b)" -ylabel "PC after EM" -yrange 0 : 1 -title "Effect of prior strength on EM performance in VM" -f -png "Effect_of_priors"
+
+- Effect is negligible:
+  * I ran meme with 100 replications on the VM challenge problem, with the planted site specified using the -cons switch. I did this with the prior strength (-b) set to 0.01, 0.1, 0.5, 1, 2, and 10.
+  * The priors strength did not affect PC after EM, as revealed in the plot "Effect_of_priors".
+
+- Emailing Tim as above, and then thinking of why else EM reduces PC after global search has been performed using likelihood or class (on the VM challenge problem):
+  * chromo very slow again.
+  * Double-checking something first; Why is the PC (following EM from the "correct" seed) so low (ie ~0.57 cf ~0.8)? When I studied PC following EM previously, it was around 0.8, but that was for the FM challenge problem.
+    + Ran:
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 100 -pgm meme -f -dir ./Seed_Dist_0_FM/ -F -dna -S -mod oops -F -text -S -pc 21 -cons 0
+      - The PC after EM was:
+ 0.7515  0.0164   
+  * 
+
+- Ran b = 100, to check that it "stuffs up" meme:
+::::::::::::::
+b_100/PC_Final_Stat
+::::::::::::::
+ 0.0156  0.0020   
+
+  * => It does.
+
+- Checking where theta from the -cons switch is set up:
+  * It is set up in the exact same fashion as from a seed found during global search; the "e_cons" object of each s_point is set according to the cons sequence passed in via the -cons switch.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

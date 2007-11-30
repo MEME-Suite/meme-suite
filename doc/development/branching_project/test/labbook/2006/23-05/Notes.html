@@ -1,0 +1,169 @@
+<HTML>
+<PRE>
+23-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Debugg the segfault that I got yesterday. I'm surprised that I encountered one, as I thought I had done some testing for zoops/tcm compatibility previously. Perhaps I had, but then I did some more development which "broke" them. DONE; there was no error after re-compilation.
+- Devise a strategy for testing whether meme behaves correctly under zoops/tcm with and without branching.
+- Test meme using that strategy, to get confidence that zoops and tcm operate correctly with the new changes.
+- To satisfy my curiosity, run a JASPAR experiment to look at the effect of branching.
+- NOTE: We have neglected thinking about heap size for some time. If time requirements become a major concern when running any future experiments, don't forget that I can reduce the heapsize considerably, possibly without reducing performance much at all.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+(FROM PREVIOUS DAYS:
+- Code review tasks for zoops/tcm inclusion:
+  * Code review on "global_fns.c", and then "score_llr_pop", in subseq7.c:
+    + See whether class, likelihood or glam are applicable under zoops/tcm. If so, see what changes need to be made in order to allow these functions to be used. DONE.
+    + Do a "clean-up" of "score_llr_pop", and consider whether it will work when llr is specified rather than llr_pop. DONE.
+
+  * Based on that review, make any required changes to the functions, and modify "init.c" so that the user arguments are assessed for validity with respect to combinations of objective function and sequence model. DONE.
+
+  * Review branching search in branching_search.c, and any modified sections of global search in subseq7.c: DONE.
+    + Note sections which I think might be incompatible with zoops/tcm, and change if possible.
+
+  * Review modifications to the output step, in display.c:
+    + Consider deprecating these changes and instead modifying Rolv's post-MEME processing program to cope with zoops/tcm.
+
+  * Based on these studies, design tests to ensure that any changes made have the desired effect when the corresponding parameters are specified at the command-line.
+
+- Running a few haphazard tests to start out and develop ideas. Will devise testing strategy (to ensure that meme still behaves correctly under zoops and tcm WITHOUT branching, and to test whether it behaves correctly WITH branching) tomorrow.
+  * IDEA: I think MEME should still work IDENTICALLY under the default settings, as compared to how it used to work (before I introduced branching search, new obj fns, etc.). Therefore, I perhaps I should use "make test" to check whether the zoops and tcm tests pass.
+  * 
+meme seqs.s -mod zoops -global_obj llr_pop -text
+    + Got a segfault coredump. Also, it took absolutely ages even though I didn't use a time-consuming objective function and no branching was used. Investigate this tomorrow.)
+
+- Debugging coredump (on chromo):
+  * gdb is playing up, again (not giving symbol table information).
+  * Rolv had mentioned that turning of optimisation HAD worked for him.
+  * Turning off -O3 flag in makefile(s) and recompiling. DONE.
+  * Re-running failed command:
+    + I had run it will "protein" (which is the default) by accident. Re-ran with -dna flag, and the core dump did not occur.
+meme seqs.s -dna -mod zoops -global_obj llr_pop -text
+    + HOWEVER, the program crash is still inappropriate. Looking at the cause of this crash:
+meme seqs.s -mod zoops -global_obj llr_pop -text
+      - The coredump did not occur. I assume this is due to some inconsistency that dissappeared when I compiled the program (which I had forgotten to do previously).
+
+- Devising testing strategy:
+  * Running "make test" will almost certainly be useful regardless of other tests I do; if the tests (under zoops/tcm) fail then I can run the actual tests manually and inspect output differences.
+    + Will do this initially before designing tests looking at correctness of zoops/tcm.
+
+- Trying "make test":
+  *
+make test
+    + The are all failing (including oops).
+  * I assume that "make test" works by comparing the program output with the "correct" program output, which is stored in a file somewhere. Therefore, it is only sensible to use "make test" if I expect the program output NOW to be IDENTICAL to what it was before I made any modifications to the program.
+  * Trying to find out what each of the meme tests are, and where the output comparison files reside:
+    + I had looked into these files/tests somewhat on 3-3.
+    + The files in the "tests" directory (in the base directory) are probably the files used by "make test". These files state the command which was used to produce each of them.
+  * I'll run the oops, zoops, and tcm commands manually and inspect the differences to the stored reference output files in the "tests" directory.
+  * Running commands:
+    +
+meme /Users/nadya/meme/tests/crp0.s -mod oops -dna -revcomp -nostatus
+->
+meme ../tests/crp0.s -text -mod oops -dna -revcomp -nostatus > ! TMP_23-05/output_oops.tmp
+      - Differences:
+1. "Printing letter frequencies during calc entropy". -> WHY ON EARTH DID I DO THAT?
+2. In the stored output file, MEME went on to try to find a second motif, whereas the command I used did not lead to this behaviour.
+
+- Removing tracewrite that I had introduced which prints "letter frequencies" during "calc_entropy():
+  * DONE.
+
+- WHY does meme stop after finding a single motif?
+  * It seems that meme chooses "nmotifs = 1" even before commencing on global search / EM. "nmotifs = 2" was apparently chosen in the "correct" output.
+  * Looking at how this is chosen:
+    + Inspecting init.c, I think that nmotifs = 1 was used because that is the default value, and no other command line parameters led to a different nmotifs value.
+    + It's difficult/impossible for me to find out why the reference output file was generated with nmotifs = 2.
+  * When I explicitly specify "nmotifs = 2", both motifs found are identical to those found in the reference output file.
+
+- Trying zoops test manually:
+  * Motifs found are identical.
+
+- Tim helped me out with the "make test" structure, so now I can run the exact same meme commands as were run during "make test", and I know where the output lives:
+  * The only important difference appears to be in the line describing the motifs; in the ORIGINAL output files, the "llr" value is rounded to an integer, whereas in my output, it is not rounded. I THINK I HAD CHANGED THIS IN ORDER TO GENERATE THOSE SCATTERPLOTS OF LLR ON 22-3.
+  * Editing display.c so that an INTEGER is printed, rather than an un-rounded floating point number:
+    + FIRST, checking what this file contained prior to 22-3:
+      - changed to using "%.0f" instead of "%.4f"
+  * Now, all "make test" tests are passed as "OK". This means that the output of meme with (no branching and with llr_pop as the global search function) is exactly the same as it was before we made any changes. This is as expected. Now, I can look at the behaviour WITH our changes: Consider branching search, and also (according to Tim's advice) include LLR and GLAM as valid objective functions to use during global search (making any code changes required in order to facilitate this).
+
+- Running meme with zoops and with branching, with llr_pop:
+  * We expect the score of the seed AFTER branching to be HIGHER than the seed before branching. We will consider the FM challenge problem in order to test whether branching search is working with zoops/tcm. Also, I will initially just consider w = 15, so as to test whether it works across multiple nsites0 values first. Before branching search, the best seed should be edit distance of about 4 from the correct seed. After branching search, it should have an edit distance closer to 0. Note that I probably can't use my "-eval_best_seed" switch to look at edit distance unless I generalise the behaviour of this switch to cope with zoops/tcm.
+    + In sh:
+meme -w 15 seqs.s -text -dna -mod zoops -dna -branch > TMP_23-05/output_zoops_branching.tmp 2> TMP_23-05/err_zoops_branching.tmp
+    + Will print heaps as well and manually browse to see if it looks correct:
+meme seqs.s -text -dna -mod zoops -dna -branch -print_heaps -w 15 > TMP_23-05/output_zoops_branching.tmp 2> TMP_23-05/err_zoops_branching.tmp
+      - For the first few two nsites0 values tried, the score of the best seed in the heap does not improve. For the other 3 nsites0 values tried, there is an improvement in the seed score when branching is carried out. For the final nsites0 value (ie for the final spoint), the seed after branching (in this singular case) seems to be much closer to the true signal cf the seed before branching.
+
+- Running meme with tcm, branching, and llr_pop:
+  * 
+meme seqs.s -text -dna -mod tcm -dna -branch -print_heaps -w 15 > TMP_23-05/out_tcm_branching.tmp 2> TMP_23-05/err_tcm_branching.tmp
+
+- WHAT ARE OUR GOALS HERE?:
+  * In general we are aiming to "test whether branching search behaves correctly when zoops or tcm is the sequence model".
+  * To do this, we can do two things:
+    1. Test whether branching search appears to be working by inspecting the internal datastructures involved in the branching (eg the heap of each given spoint before and after branching):
+       - See whether the contents of each heap is improved with each round of branching.
+       - See whether the best seed after branching has lower ED (edit distance) than the best seed before branching.
+    2. Test whether branching search improves performance of meme in cases where we expect it should. THIS IS NOT ACTUALLY THAT USEFUL, as branching may not help in a given case, and even if it does improve performance, there could conceivably be a slight error in the process such that the full potential for improvement is not reached.
+
+- IDEA: It might be worth looking at a seed evaluation during branching under nsites0 = 15 and 20, to check that the evaluation is still correct:
+  * Looking at seed evaluation under the following conditions:
+GTGGACTGATGCCGG, nsites0 = 2
+ATTTCCGTAAACTAC, nsites0 = 20
+    + inspection reveals that the correct number of sites are being aligned and counted up during these particular seed evaluations. Therefore it is reasonable to assume that seed evaluation (under llr_pop) is occuring correctly, because the use of nsites0 is the only aspect of seed evaluation (in branching search) that differs from when oops is the model used.
+
+- I'm pretty sure branching is working correctly under zoops/tcm and llr_pop. However I'm not focused greatly at this point and it may be worth attacking the testing problem again later to gain greater confidence in branching search correctness
+
+- NOW: Adapting MEME so that GLAM and LLR both work in global search when zoops/tcm is used:
+  * 
+meme seqs.s -text -dna -mod zoops -dna -branch -w 15 -global_obj glam
+meme seqs.s -text -dna -mod zoops -dna -branch -w 15 -global_obj llr
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

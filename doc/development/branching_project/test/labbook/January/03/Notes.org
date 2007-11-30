@@ -1,0 +1,264 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Run experiment to get an upper bound on improvement to be gained by width-branching:
+*** Prepare a set of JASPAR challenge problems on which (considering extra widths at global search) might be useful:
+- Use a motif width of 17. This is between 15 and 21, so sparse w MEME should only be able to find the correct width by TRIMMING from 21 to 17.
+*** Temporarily change substring search to consider ALL possible widths in the specified range. Run with and without this modification (not worth coding a switch for it - just recompile instead).
+*** When running meme (in either case), use the following options:
+-mod oops -dna -text -nomatrim -minw 8 -maxw 21
+** Make plan for the next 2 months.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Setting up and running experiment:
+*** AIM:
+We want to get a rough idea of the MAXIMUM benefit that can be derived by doing a more thorough consideration of different widths at the global search stage of MEME.
+*** METHOD:
+I assume that, for a given motif-width at global search, producing seeds via width-branching will not produce better results than performing substring search at that width. Hence, performing a full substring search at EVERY width should give us an upper bound on the benefit that could be attained by using width-branching.
+
+I will prepare a set of challenge problems under which consideration of addition widths is EXPECTED to improve MEME performance. I will use a motif width of 17, with approximately uniform IC for all columns. I want three difficulty levels for this problem: low (mean PC ~0.7), medium (mean PC ~0.5) and hard (mean PC ~0.2). I will guess the required mean column IC for each difficulty when constructing the three challenge problems.
+
+I will run MEME with the following options: -mod oops -dna -text -nomatrim -minw 8 -maxw 21. I will firstly run it on each of the three problems with the default list of motif widths. I will then recompile and run it again (in a separate directory) with ALL motif widths considered.
+*** Working:
+**** Writing MEME code to generate the required list of widths. DONE.
+**** Modifying "challenge_reps_jaspar" to introduce the new challenge problems:
+***** They are temporary challenge problems => I will temporarily modify the "small", "medium", and "large" type options to activate "easy", "medium" and "hard", respectively.
+***** The challenge problems are defined using the following code:
+if ($prob_type == "small") then
+  #set strata = 4
+  # Small vs Small_B:
+  #set cols = "4 3 2 1 4 4"
+  #set cols = "4 4 4 3 2 1"
+
+  # FIXME TEMPORARY - 22/12/06:
+  set strata = 20
+  set cols = "10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10"
+  set cols_pop = "all"
+else if ($prob_type == "medium") then
+  #set strata = 5
+  #set cols = "5 5 4 2 1 1 2 3 4 5"
+  #set cols = "5 5 5 4 4 3 2 2 1 1"
+  #set cols_pop = "all"
+
+  # FIXME TEMPORARY - 22/12/06:
+  set strata = 20
+  set cols = "8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8"
+  set cols_pop = "all"
+else if ($prob_type == "large") then
+  #set strata = 5
+  #set cols = "5 5 5 4 4 3 3 3 2 2 2 1 1 1"
+  #set cols_pop = "large"
+
+  # FIXME TEMPORARY - 22/12/06:
+  set strata = 20
+  set cols = "7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7"
+  set cols_pop = "all"
+endif
+
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/default_widths/easy":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type small
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/default_widths/medium":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type medium
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/default_widths/hard":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type large
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/default_widths
+":
+chromo.imb.uq.edu.au-30% gawk '/PC AFTER EM/ {print $4}' easy/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.9164  0.0109   
+chromo.imb.uq.edu.au-31% gawk '/PC AFTER EM/ {print $4}' medium/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.4654  0.0302   
+chromo.imb.uq.edu.au-32% gawk '/PC AFTER EM/ {print $4}' hard/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.1152  0.0162   
+***** PCs cover a wide range of difficulties => We are giving the (greater w coverage) the best possible chance of showing that it's worth-while.
+**** Editing "starts.c" to use ALL widths in the specified range, and recompiling: DONE, but need to check that it worked, when I run the second half of the experiment.
+**** Running MEME on the 3 challenge problems (easy medium and hard) with ALL widths considered under substring search:
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/all_widths/easy":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type small
+****** From inspection of MEME output file, it seems that all the widths are indeed used as starting points, as desired.
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/all_widths/medium":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type medium
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/all_widths/hard":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type large
+*** RESULTS:
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit":
+chromo.imb.uq.edu.au-49% gawk '/PC AFTER EM/ {print $4}' default_widths/easy/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.9164  0.0109   
+chromo.imb.uq.edu.au-48% gawk '/PC AFTER EM/ {print $4}' all_widths/easy/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.9677  0.0056   
+***** => Considering all widths helps about 5% on the easy problem, under the specified MEME parameters.
+chromo.imb.uq.edu.au-51% gawk '/PC AFTER EM/ {print $4}' default_widths/medium/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.4654  0.0302   
+chromo.imb.uq.edu.au-52% gawk '/PC AFTER EM/ {print $4}' all_widths/medium/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.6350  0.0261   
+***** => Considering all widths improves PC by about 17% on the medium problem.
+chromo.imb.uq.edu.au-54% gawk '/PC AFTER EM/ {print $4}' default_widths/hard/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.1152  0.0162   
+chromo.imb.uq.edu.au-55% gawk '/PC AFTER EM/ {print $4}' all_widths/hard/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.2019  0.0247   
+***** => Considering all widths helps about 9% on the hard problem.
+*** CONCLUSIONS:
+When MEME is run using the oops sequence model, there DO EXIST challenge problems under which consideration of additional widths (via substring search) DOES HELP SIGNIFICANTLY. Hence it may indeed be worth pursuing "width branching". We didn't observe a benefit from using width-branching previously. There are three factors (changed between the previous experiment and the current experiment) that could account for this:
+1. We used the zoops sequence model (in the data and in the MEME switches) before, but the oops seq model here.
+2. The motifs are different: They have different size, and they are UNIFORM in IC through the entire motif.
+3. There could be a bug in width branching, preventing it from producing a benefit where it should. This is unlikely, according to previous conclusions.
+*** NEXT - DIFFERENT OPTIONS:
+A) Repeat the above experiment, but use the zoops sequence model instead of the oops sequence model. Is the benefit still observed under those conditions? If not, then maybe it is not worth pursusing branchW search, because it could only help significantly when the oops sequence model is used.
+
+- OR -
+
+B) Run MEME with branchW on the above challenge problems, and see whether the same benefit is observed. If not, then branchW is not producing the benefit that - in principle - it should.
+**** I will initially run branchW on the above challenge problems, because it is easy to do so and this will give us useful info.
+** Running new experiment:
+*** AIM:
+Find out whether our current branchW algorithm implementation produces some of the benefit yielded by considering additional widths, as was done in the experiment above.
+*** WORKING:
+**** Re-editing and compiling MEME to perform substring search on the initial set of widths: DONE.
+**** Running MEME on the 3 challenge problems with branchW used:
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/branchW/easy":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -F -branch -F -branch_W -type small
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/branchW/medium":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -F -branch -F -branch_W -type medium
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit/branchW/hard":
+challenge_reps_jaspar -n 20 -l 600 -w 17 -r 100 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -F -branch -F -branch_W -type large
+*** RESULTS:
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/02-01/branchW_max_benefit":
+chromo.imb.uq.edu.au-76% gawk '/PC AFTER EM/ {print $4}' all_widths/easy/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.9677  0.0056   
+chromo.imb.uq.edu.au-77% gawk '/PC AFTER EM/ {print $4}' branchW/easy/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.9577  0.0074   
+chromo.imb.uq.edu.au-78% gawk '/PC AFTER EM/ {print $4}' default_widths/easy/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.9164  0.0109   
+
+chromo.imb.uq.edu.au-82% gawk '/PC AFTER EM/ {print $4}' all_widths/medium/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.6350  0.0261   
+chromo.imb.uq.edu.au-83% gawk '/PC AFTER EM/ {print $4}' branchW/medium/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.6281  0.0262   
+chromo.imb.uq.edu.au-84% gawk '/PC AFTER EM/ {print $4}' default_widths/medium/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.4654  0.0302   
+
+chromo.imb.uq.edu.au-88% gawk '/PC AFTER EM/ {print $4}' all_widths/hard/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.2019  0.0247   
+chromo.imb.uq.edu.au-89% gawk '/PC AFTER EM/ {print $4}' branchW/hard/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.1612  0.0232   
+chromo.imb.uq.edu.au-90% gawk '/PC AFTER EM/ {print $4}' default_widths/hard/RESULTS/a_20_600_17/*PCs | sd2 -se -s 4
+ 0.1152  0.0162   
+
+***** => branchW seems to yield most of the benefit produced by considering ALL widths:
+Relative to MEME with substring search on the default widths only, branchW produces the following (estimated) increase in mean PC:
+4% on the easy problem,
+16% on the medium problem, and 
+5% on the hard problem.
+*** CONCLUSIONS:
+BranchW DOES HELP signicantly on the above challenge problems, under the specified meme parameters (-nomatrim, -mod oops). I suspect that consideration of addtional widths only helps when the oops sequence model is used; perhaps the benefit is too small "relative to the space searched" when the zoops model is used.
+*** NEXT: Repeat the above two experiments (as one big experiment testing the benefit of branchW and consideration of all widths), but run MEME with the ZOOPS sequence model, and generate zoops data as well.
+** Running new experiment to see whether benefits are also observed under the zoops sequence model:
+*** AIM:
+To see whether consideration of additional motif widths (during global search) is helpful when MEME must search for the correct nsites value, as well as the correct width.
+*** METHOD:
+I will run MEME on datasets generated according to 3 separate challenge problems, with branchW, substring_default_widths, and substring_all_widths.
+
+MEME will be run using the "zoops" sequence model, thus forcing MEME to search for the correct nsites value, as well as the correct width.
+
+The challenge problems will be the same as above, except that the data will be zoops. I will try to make each of the problems approximately the same difficulty as before, whilst setting p (= proportion of sequences containing the signal) less than 1.
+*** WORKING:
+**** Finding values n (= number of sequences) and p (= proportion of sequences containing signal) such that PC is approximately the same as in the above experiments:
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/substring/easy":
+****** (n = 30, p = 0.9) is good for all 3 problems, as tested using:
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 10 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type small
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 10 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type medium
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 10 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type large
+**** Running MEME on the 3 challenge problems using just substring search:
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/substring/easy":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type small
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/substring/medium":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type medium
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/substring/hard":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type large
+**** Running using branchW search:
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/branchW/easy":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -F -branch -F -branch_W -type small
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/branchW/medium":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -F -branch -F -branch_W -type medium
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/branchW/hard":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -F -branch -F -branch_W -type large
+**** Editing and re-compiling MEME to make it perform substring search at ALL motif widths: DONE.
+**** Running using substring at all widths:
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/substring_AllWidths/easy":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type small
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/substring_AllWidths/medium":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type medium
+***** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops/substring_AllWidths/hard":
+challenge_reps_jaspar -n 30 -l 600 -w 17 -r 100 -zoops 0.9 -f -pgm meme -S -mod oops -F -dna -F -text -F -nomatrim -S -minw 8 -S -maxw 21 -type large
+*** RESULTS:
+**** In "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/03-01/branchW_MaxBenefit_zoops":
+chromo.imb.uq.edu.au-307% gawk '/PC AFTER EM/ {print $4}' substring/easy/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.8630  0.0046   
+chromo.imb.uq.edu.au-308% gawk '/PC AFTER EM/ {print $4}' substring_AllWidths/easy/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.8789  0.0034   
+chromo.imb.uq.edu.au-309% gawk '/PC AFTER EM/ {print $4}' branchW/easy/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.8777  0.0040   
+
+
+chromo.imb.uq.edu.au-316% gawk '/PC AFTER EM/ {print $4}' substring/medium/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.5797  0.0184   
+chromo.imb.uq.edu.au-317% gawk '/PC AFTER EM/ {print $4}' substring_AllWidths/medium/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.6722  0.0128   
+chromo.imb.uq.edu.au-318% gawk '/PC AFTER EM/ {print $4}' branchW/medium/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.6607  0.0156   
+
+
+chromo.imb.uq.edu.au-322% gawk '/PC AFTER EM/ {print $4}' substring/hard/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.1696  0.0186   
+chromo.imb.uq.edu.au-323% gawk '/PC AFTER EM/ {print $4}' substring_AllWidths/hard/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.2489  0.0244   
+chromo.imb.uq.edu.au-324% gawk '/PC AFTER EM/ {print $4}' branchW/hard/RESULTS/a_30_600_17/*PCs | sd2 -se -s 4
+ 0.2023  0.0222   
+**** ie:
+Approximate estimated increase in PC (relative to substring only):
+|           |            | Problem: |        |      |
+|           |            |     EASY | MEDIUM | HARD |
+| Approach: | all widths |       1% |     9% |   8% |
+|           | branch W   |       1% |     8% |   3% |
+*** CONCLUSIONS:
+Considering additional widths DOES help significantly (ie it raises the PC) on the three challenge problems considered (note that these challenge problems were designed such that considering additional widths should in principle raise PC), even when MEME must search for the correct nsites value. A benefit is observed when branchW is used to facilitate consideration of other widths (as well as under substring_AllWidths).
+
+In a previous study, I concluded that branchW did not improve performance on the challenge problem considered. The motifs used in this previous study were different to those in the study above. I suspect that these differences accounted for our previous observation that branchW does not help.
+*** NEXT:
+We now know that branchW *is* beneficial in some situations. This result warrants further investigation of branchW. I had a number of tasks at the end of last year. Now, generate list of tasks to complete before March + generate timetable.
+** Tasks to complete before March:
+- Investigate branchW further: We know that it helps when used by itself, but why doesn't it help when used in conjunction with branchX search? (3 days)
+- Optimise code in substringX and branchW searches. (2 days)
+- Determine time cost of using substringX and branchW (2 days) -> Make a decision on what the new MEME defaults will be.
+- Find out how much substringX and branchW raise performance on the datasets provided by the Tompa et al. study. (2 weeks)
+- Neaten up recent developments: eg. the switches controlling branching. (1 day)
+- Make my contributions to writing more of the branching search paper. (time here and there)
+- Perform SVN merge - communicate with Charles Grant about this (2 weeks)
+** Time plan:
+1. Review the experiments that showed that branchW hindered performance when branchX was used: perhaps re-run some of the above experiments with branchX included. Decide what else I need to do to study the benefit of using branchW search. Presently it only seems to help when branchX is NOT used - I want to confirm that this is the case (although it may not be necessary to explain why). TOMORROW.
+2. Optimise substringX and branchW search: FRIDAY, NEXT MONDAY.
+- Improve commands used in inner loops
+- Improve other time-intensive areas where time could be reduced - where there any??
+3. Run experiment studying the time cost of substringX and branchW search. NEXT TUESDAY AND WEDNESDAY.
+4. Study benefit of substringX and branchW on the Tompa data. -> Make decision about new MEME default parameters.
+5. Implement new system of default parameters, neaten up switches, and neaten any other new developments that are messy.
+6. Perform the SVN merge.
+
+
+
+
+
+
+

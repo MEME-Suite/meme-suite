@@ -1,0 +1,261 @@
+********************************************************************************
+MEME - Motif discovery tool
+********************************************************************************
+MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+
+For further information on how to interpret these results or to get
+a copy of the MEME software please access http://meme.nbcr.net.
+
+This file may be used as input to the MAST algorithm for searching
+sequence databases for matches to groups of motifs.  MAST is available
+for interactive use and downloading at http://meme.nbcr.net.
+********************************************************************************
+
+
+********************************************************************************
+REFERENCE
+********************************************************************************
+If you use this program in your research, please cite:
+
+Timothy L. Bailey and Charles Elkan,
+"Fitting a mixture model by expectation maximization to discover
+motifs in biopolymers", Proceedings of the Second International
+Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
+AAAI Press, Menlo Park, California, 1994.
+********************************************************************************
+
+
+********************************************************************************
+TRAINING SET
+********************************************************************************
+DATAFILE= tests/crp0.s
+ALPHABET= ACGT
+Sequence name            Weight Length  Sequence name            Weight Length  
+-------------            ------ ------  -------------            ------ ------  
+ce1cg                    1.0000    105  ara                      1.0000    105  
+bglr1                    1.0000    105  crp                      1.0000    105  
+cya                      1.0000    105  deop2                    1.0000    105  
+gale                     1.0000    105  ilv                      1.0000    105  
+lac                      1.0000    105  male                     1.0000    105  
+malk                     1.0000    105  malt                     1.0000    105  
+ompa                     1.0000    105  tnaa                     1.0000    105  
+uxu1                     1.0000    105  pbr322                   1.0000    105  
+trn9cat                  1.0000    105  tdc                      1.0000    105  
+********************************************************************************
+
+********************************************************************************
+COMMAND LINE SUMMARY
+********************************************************************************
+This information can also be useful in the event you wish to report a
+problem with the MEME software.
+
+command: meme tests/crp0.s -mod zoops -dna -revcomp -w 10 -nomatrim -dir /home/t.bailey/MEME/SVNROOT/branches/branching_search/INSTALLED 
+
+model:  mod=         zoops    nmotifs=         1    evt=           inf
+object function=  E-value of product of p-values
+width:  minw=           10    maxw=           10    minic=        0.00
+nsites: minsites=        2    maxsites=       18    wnsites=       0.8
+theta:  prob=            1    spmap=         uni    spfuzz=        0.5
+global: substring=     yes    branching=      no    wbranch=        no
+em:     prior=   dirichlet    b=            0.01    maxiter=        50
+        distance=    1e-05
+data:   n=            1890    N=              18
+strands: + -
+sample: seed=            0    seqfrac=         1
+Letter frequencies in dataset:
+A 0.304 C 0.196 G 0.196 T 0.304 
+Background letter frequencies (from dataset with add-one prior applied):
+A 0.304 C 0.196 G 0.196 T 0.304 
+********************************************************************************
+
+
+********************************************************************************
+MOTIF  1	width =   10   sites =  18   llr = 133   E-value = 1.0e+001
+********************************************************************************
+--------------------------------------------------------------------------------
+	Motif 1 Description
+--------------------------------------------------------------------------------
+Simplified        A  1::::a33:3
+pos.-specific     C  1:::::3322
+probability       G  4:a:8:1324
+matrix            T  4a:a2:3161
+
+         bits    2.4   *       
+                 2.1   *       
+                 1.9   *       
+                 1.6  *****    
+Information      1.4  *****    
+content          1.2  *****    
+(10.7 bits)      0.9  *****    
+                 0.7  *****  * 
+                 0.5 ******  * 
+                 0.2 ****** ***
+                 0.0 ----------
+
+Multilevel           TTGTGATATG
+consensus            G     ACGA
+sequence                   CG C
+                               
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 sites sorted by position p-value
+--------------------------------------------------------------------------------
+Sequence name            Strand  Start   P-value               Site 
+-------------            ------  ----- ---------            ----------
+gale                         -     52  3.22e-06 GATGCGAAAA GTGTGACATG GAATAAATTA
+uxu1                         +     19  1.40e-05 AGTGAAATTG TTGTGATGTG GTTAACCCAA
+deop2                        +     62  1.40e-05 ATTTCCTTAA TTGTGATGTG TATCGAAGTG
+male                         -     24  2.12e-05 CCGTCGCTTT GTGTGATCTC TGTTACAGAA
+ompa                         -     58  3.53e-05 AAACTTACAA GTGTGAACTC CGTCAGGCAT
+pbr322                       +     55  7.23e-05 ACCATATGCG GTGTGAAATA CCGCACAGAT
+ara                          -     65  8.51e-05 GCATAGCAAA GTGTGACGCC GTGCAAATAA
+lac                          +     83  1.35e-04 TTGTGTGGAA TTGTGAGCGG ATAACAATTT
+ce1cg                        +     47  1.46e-04 ATAGCGCGTG GTGTGAAAGA CTGTTTTTTT
+malt                         +     43  1.88e-04 AGATTTGGAA TTGTGACACA GTGCAAATTC
+malk                         +     31  2.24e-04 AACACGGCTT CTGTGAACTA AACCGAGGTC
+trn9cat                      +      1  2.38e-04          . CTGTGACGGA AGATCACTTC
+ilv                          +     17  2.78e-04 GCGGGGTTTT TTGTTATCTG CAATTCAGTA
+tnaa                         +     73  3.51e-04 CCCCGAACGA TTGTGATTCG ATTCACATTT
+crp                          -     73  3.51e-04 CTGCACGGTA ATGTGACGTC CTTTGCATAC
+tdc                          +     80  4.33e-04 GAAAGTTAAT TTGTGAGTGG TCGCACATAT
+bglr1                        +     30  5.77e-04 TTATTGGGAT TTGTTATATA TAACTTTATA
+cya                          +     52  1.16e-03 AATCAGCAAG GTGTTAAATT GATCACGTTT
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 block diagrams
+--------------------------------------------------------------------------------
+SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+gale                              3.2e-06  51_[-1]_44
+uxu1                              1.4e-05  18_[+1]_77
+deop2                             1.4e-05  61_[+1]_34
+male                              2.1e-05  23_[-1]_72
+ompa                              3.5e-05  57_[-1]_38
+pbr322                            7.2e-05  54_[+1]_41
+ara                               8.5e-05  64_[-1]_31
+lac                               0.00014  82_[+1]_13
+ce1cg                             0.00015  46_[+1]_49
+malt                              0.00019  42_[+1]_53
+malk                              0.00022  30_[+1]_65
+trn9cat                           0.00024  [+1]_95
+ilv                               0.00028  16_[+1]_79
+tnaa                              0.00035  72_[+1]_23
+crp                               0.00035  72_[-1]_23
+tdc                               0.00043  79_[+1]_16
+bglr1                             0.00058  29_[+1]_66
+cya                                0.0012  51_[+1]_44
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 in BLOCKS format
+--------------------------------------------------------------------------------
+BL   MOTIF 1 width=10 seqs=18
+gale                     (   52) GTGTGACATG  1 
+uxu1                     (   19) TTGTGATGTG  1 
+deop2                    (   62) TTGTGATGTG  1 
+male                     (   24) GTGTGATCTC  1 
+ompa                     (   58) GTGTGAACTC  1 
+pbr322                   (   55) GTGTGAAATA  1 
+ara                      (   65) GTGTGACGCC  1 
+lac                      (   83) TTGTGAGCGG  1 
+ce1cg                    (   47) GTGTGAAAGA  1 
+malt                     (   43) TTGTGACACA  1 
+malk                     (   31) CTGTGAACTA  1 
+trn9cat                  (    1) CTGTGACGGA  1 
+ilv                      (   17) TTGTTATCTG  1 
+tnaa                     (   73) TTGTGATTCG  1 
+crp                      (   73) ATGTGACGTC  1 
+tdc                      (   80) TTGTGAGTGG  1 
+bglr1                    (   30) TTGTTATATA  1 
+cya                      (   52) GTGTTAAATT  1 
+//
+
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 position-specific scoring matrix
+--------------------------------------------------------------------------------
+log-odds matrix: alength= 4 w= 10 n= 1728 bayes= 7.42459 E= 1.0e+001 
+  -245    -82     99     55 
+ -1081  -1081  -1081    172 
+ -1081  -1081    235  -1081 
+ -1081  -1081  -1081    172 
+ -1081  -1081    209    -87 
+   172  -1081  -1081  -1081 
+   -13     50    -82     13 
+    13     50     50   -145 
+ -1081    -23     18    101 
+    13     18     99   -245 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 position-specific probability matrix
+--------------------------------------------------------------------------------
+letter-probability matrix: alength= 4 w= 10 nsites= 18 E= 1.0e+001 
+ 0.055556  0.111111  0.388889  0.444444 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  0.000000  1.000000  0.000000 
+ 0.000000  0.000000  0.000000  1.000000 
+ 0.000000  0.000000  0.833333  0.166667 
+ 1.000000  0.000000  0.000000  0.000000 
+ 0.277778  0.277778  0.111111  0.333333 
+ 0.333333  0.277778  0.277778  0.111111 
+ 0.000000  0.166667  0.222222  0.611111 
+ 0.333333  0.222222  0.388889  0.055556 
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+	Motif 1 regular expression
+--------------------------------------------------------------------------------
+[TG]TGTGA[TAC][ACG][TG][GAC]
+--------------------------------------------------------------------------------
+
+
+
+
+Time  0.62 secs.
+
+********************************************************************************
+
+
+********************************************************************************
+SUMMARY OF MOTIFS
+********************************************************************************
+
+--------------------------------------------------------------------------------
+	Combined block diagrams: non-overlapping sites with p-value < 0.0001
+--------------------------------------------------------------------------------
+SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
+-------------            ----------------  -------------
+ce1cg                            2.76e-02  105
+ara                              1.62e-02  64_[-1(8.51e-05)]_31
+bglr1                            1.05e-01  105
+crp                              6.51e-02  105
+cya                              1.99e-01  105
+deop2                            2.68e-03  61_[+1(1.40e-05)]_34
+gale                             6.18e-04  51_[-1(3.22e-06)]_44
+ilv                              5.19e-02  105
+lac                              2.57e-02  105
+male                             4.05e-03  23_[-1(2.12e-05)]_72
+malk                             4.21e-02  105
+malt                             3.55e-02  105
+ompa                             6.76e-03  57_[-1(3.53e-05)]_38
+tnaa                             6.51e-02  105
+uxu1                             2.68e-03  18_[+1(1.40e-05)]_77
+pbr322                           1.38e-02  54_[+1(7.23e-05)]_41
+trn9cat                          4.47e-02  105
+tdc                              7.99e-02  105
+--------------------------------------------------------------------------------
+
+********************************************************************************
+
+
+********************************************************************************
+Stopped because nmotifs = 1 reached.
+********************************************************************************
+
+CPU: tlb-sayonara.imb.uq.edu.au
+
+********************************************************************************

@@ -1,0 +1,194 @@
+<HTML>
+<PRE>
+26-4:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Collect results from VM2 experiments on sequence length:
+  * Had made a mistake when running sequence length experiments: Rerunning.
+- Start VM2 branching factor experiments. Need to wait until sequence length experiments have finished; probably not before tomorrow.
+- Write up VM2 seqlen experiments in the master labbook (WAIT UNTIL RECEIVED RESULTS), and place updated results from before easter (ie the FM and VM experiments with GLAM) in labbook too (DONE).
+- Reading branching search paper while I wait for sequence length experiment to complete.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Seeing whether seqlen experiments on VM2 worked:
+  * 
+chromo.imb.uq.edu.au-59% foreach dir ( */SeqLen_* )
+foreach? echo $dir
+foreach? ls $dir | wc -l
+foreach? grep "PC AFTER EM" $dir/* | wc -l
+foreach? end
+-> Result of these commands is in file "SeqLen.txt", in this directory.
+
+    + There were five replication batches which did not produce the full set of 100 results. I will not re-run the failed replications this time, as it won't make a significant difference to the overall outcome of the experiment (as there are only one or two replications missing out of 100 for each of these five cases).
+    + Extracting data for plots, using scripts:
+foreach dir ( */SeqLen_* )
+ProcessMemeResults -dir $dir
+end
+
+foreach dir (class glam likelihood llr llr_pop)
+GenPlotData -dir $dir -obj_fn $dir
+end
+
+cp `ls -1 */PC_*_* | grep -v tmp` .
+
+    + Generating plots:
+cat > ! plotcommands_PC_final
+plot "PC_final_class" with errorlines
+replot "PC_final_llr_pop" with errorlines
+replot "PC_final_glam" with errorlines
+replot "PC_final_llr" with errorlines
+replot "PC_final_likelihood" with errorlines
+
+cat > ! plotcommands_PC_global
+plot "PC_global_class" with errorlines
+replot "PC_global_llr_pop" with errorlines
+replot "PC_global_glam" with errorlines
+replot "PC_global_llr" with errorlines
+replot "PC_global_likelihood" with errorlines
+
+plotgen -file plotcommands_PC_final -xlabel "Sequence Length" -ylabel "PC of MEME solution" -title "PC of meme solution under VM2 challenge problem" -ps "PC_final_vs_SeqLen_VM2" -yrange 0 : 0.3 -f
+plotgen -file plotcommands_PC_global -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC of meme solution under VM2 challenge problem" -ps "PC_global_vs_SeqLen_VM2" -yrange 0 : 0.3 -f
+plotgen -file plotcommands_PC_final -xlabel "Sequence Length" -ylabel "PC of MEME solution" -title "PC of meme solution under VM2 challenge problem" -png "PC_final_vs_SeqLen_VM2" -yrange 0 : 0.3 -f
+plotgen -file plotcommands_PC_global -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC of meme solution under VM2 challenge problem" -png "PC_global_vs_SeqLen_VM2" -yrange 0 : 0.3 -f
+
+  * I think I've made a mistake: The five files representing performance over global search are almost, but not exactly, identical:
+    + Yes, I made a mistake: I just ran the experiment five times under the class objective function:
+chromo.imb.uq.edu.au-96% more Exp_Commands 
+#! /bin/csh -v
+Exp_SeqLen -r 100 -dir class/ -chall_prob VM2 -obj_fn class -min_seqlen 200 -max
+_seqlen 2000 -seq_inc 200
+Exp_SeqLen -r 100 -dir glam/ -chall_prob VM2 -obj_fn class -min_seqlen 200 -max_
+seqlen 2000 -seq_inc 200
+Exp_SeqLen -r 100 -dir likelihood/ -chall_prob VM2 -obj_fn class -min_seqlen 200
+ -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen -r 100 -dir llr/ -chall_prob VM2 -obj_fn class -min_seqlen 200 -max_s
+eqlen 2000 -seq_inc 200
+Exp_SeqLen -r 100 -dir llr_pop/ -chall_prob VM2 -obj_fn class -min_seqlen 200 -m
+ax_seqlen 2000 -seq_inc 200
+
+    + Re-starting the jobs on the four remaining objective functions:
+cat > ! Exp_Commands
+#! /bin/csh -v
+Exp_SeqLen -r 100 -dir glam/ -chall_prob VM2 -obj_fn glam -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen -r 100 -dir likelihood/ -chall_prob VM2 -obj_fn likelihood -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen -r 100 -dir llr/ -chall_prob VM2 -obj_fn llr -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+Exp_SeqLen -r 100 -dir llr_pop/ -chall_prob VM2 -obj_fn llr_pop -min_seqlen 200 -max_seqlen 2000 -seq_inc 200
+
+      - Moved results from running with class (by accident) into dir "Attempt2_class_by_accident".
+      - Running Exp_Commands.
+
+- NEXT:
+  * The results from CLASS suggest that performance is indeed significantly better after EM, but only for sequence length of 200. This is different to what we observed when (p = 0.73) was used.
+    + This fits with our expectations better. Check that these results are correct (ie that I have processed the raw results correctly).
+
+- The results under "class" still show a very low PC. -> Double-check the calculations for finding the required "p" to make the VM2 problem "about as difficult" as the VM problem when p of 0.73 is used.
+  * First, checking that the VM2 sequence data-sets do indeed have sites which show a "mutation" only 0.6 in every 15 positions:
+    + The "mutation" rate in the planted sites looks about right; 12 "mutations" were expected out of 300 nucleotides, and seven were observed.
+  * Double checking calculations re information content: On paper.
+    + I get the same IC for VM with (p = 11/15).
+    + I get the same IC for VM2 with (p = 0.96).
+
+- Checking the results from the use of the CLASS objective function: Is performance really better after EM cf before?:
+chromo.imb.uq.edu.au-303% more SeqLen_200/PC_*Stat
+::::::::::::::
+SeqLen_200/PC_Final_Stat
+::::::::::::::
+ 0.2170  0.0268   
+::::::::::::::
+SeqLen_200/PC_Global_Stat
+::::::::::::::
+ 0.1330  0.0109   
+  * Yes, unless an error in the "ProcessMemeResults" script could account for this difference, which seems unlikely.
+cat > ! plotcommands_tmp
+plot "PC_final_class" with errorlines
+replot "PC_global_class" with errorlines
+  * Looking at those results more closely:
+plotgen -file plotcommands_tmp -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC under VM2 challenge problem" -yrange 0 : 0.3 -f
+    + Interesting... For the class objective function, performance seems to be higher after EM for seqlen 200 and 400, but slightly lower for greater sequence lengths.
+    + NOTE: The larger value of p used for these experiments (p = 0.96 rather than 11/15) MAY account for the observation of higher EM under seqlen 200. HOWEVER, we also edited the parameter "b", so we don't really know which is responsible for the better behaviour of EM.
+    + The PC values are very low: ~0.2 for seqlen 200, cf ~0.7 or 0.8 for the same objective function on VM with seqlen 200. This seems strange, as the information content in the signal should be about the same as for those planted in the VM challenge problem study.
+  * OUTCOME: Yes, I'm fairly sure that the higher PC after EM under seqlen 200 is not from a mistake in the experimental process.
+
+- I won't adjust the value of "p" used; I'll collect the full set of results on the seqlen studey first.
+
+- NOW: Place the plots from a few weeks ago, which include results for FM and VM with glam, into the master labbook:
+  * Noticed that the plotgen commands used previously attached incorrect headings/axis labels; correcting these plots:
+    + IN /home/t.whitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/labbook/13-04/PlotsWithGLAM/Hybrid/Performance_over_Seqlen/FM:
+plotgen -file plotcommands_PC_final -xlabel "Sequence Length" -ylabel "PC after EM" -title "PC after EM, under FM challenge problem" -ps "PC_final_vs_SeqLen_FM" -yrange 0 : 1 -f
+plotgen -file plotcommands_PC_global -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC after global search, under FM challenge problem" -ps "PC_global_vs_SeqLen_FM" -yrange 0 : 1 -f
+plotgen -file plotcommands_Min_De -xlabel "Sequence Length" -ylabel "Minimum De" -title "Minimum De under FM challenge problem" -ps "Min_De_vs_SeqLen_FM" -yrange 0 : 10 -f
+plotgen -file plotcommands_PC_final -xlabel "Sequence Length" -ylabel "PC after EM" -title "PC after EM, under FM challenge problem" -png "PC_final_vs_SeqLen_FM" -yrange 0 : 1 -f
+plotgen -file plotcommands_PC_global -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC after global search, under FM challenge problem" -png "PC_global_vs_SeqLen_FM" -yrange 0 : 1 -f
+plotgen -file plotcommands_Min_De -xlabel "Sequence Length" -ylabel "Minimum De" -title "Minimum De under FM challenge problem" -png "Min_De_vs_SeqLen_FM" -yrange 0 : 10 -f
+      - "plotgen: command not found": The base "scripts" directory no longer seems to exist on Gerbil!!! It seems to have been deleted. Did an SVN update. I must have accidentally deleted the scripts directory on Gerbil at some point; possibly when fixing up the erroneous soft links.
+
+    + IN /home/t.whitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/labbook/13-04/PlotsWithGLAM/Hybrid/Performance_over_Seqlen/VM:
+plotgen -file plotcommands_PC_final -xlabel "Sequence Length" -ylabel "PC after EM" -title "PC after EM, under VM challenge problem" -ps "PC_final_vs_SeqLen_VM" -yrange 0 : 1 -f
+plotgen -file plotcommands_PC_global -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC after global search, under VM challenge problem" -ps "PC_global_vs_SeqLen_VM" -yrange 0 : 1 -f
+plotgen -file plotcommands_Min_De -xlabel "Sequence Length" -ylabel "Minimum De" -title "Minimum De under VM challenge problem" -ps "Min_De_vs_SeqLen_VM" -yrange 0 : 10 -f
+plotgen -file plotcommands_PC_final -xlabel "Sequence Length" -ylabel "PC after EM" -title "PC after EM, under VM challenge problem" -png "PC_final_vs_SeqLen_VM" -yrange 0 : 1 -f
+plotgen -file plotcommands_PC_global -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC after global search, under VM challenge problem" -png "PC_global_vs_SeqLen_VM" -yrange 0 : 1 -f
+plotgen -file plotcommands_Min_De -xlabel "Sequence Length" -ylabel "Minimum De" -title "Minimum De under VM challenge problem" -png "Min_De_vs_SeqLen_VM" -yrange 0 : 10 -f
+
+- Checking progress of Sequence Length experiment: Running glam fn has finished. Running likelihood fn is about 1/3 finished (in terms of time usage). Results should come through before tomorrow.
+
+- Looking at results from GLAM, as I did this morning for CLASS:
+  *
+foreach dir ( glam/SeqLen_* )
+ProcessMemeResults -dir $dir
+end
+
+GenPlotData -dir glam/ -obj_fn glam
+  * 
+cat > ! plotcommands_tmp_glam
+plot "PC_final_glam" with errorlines
+replot "PC_global_glam" with errorlines
+
+plotgen -file plotcommands_tmp_glam -xlabel "Sequence Length" -ylabel "PC after global search" -title "PC under VM2 challenge problem" -yrange 0 : 0.3 -f
+  * The benefit of EM seems to extend to sequence length 400 and possibly 600.
+
+- IDEA: I can check that the information content of the (VM2 motif model with p = 0.96) is approx. equal to the information content of the (VM motif model with p = 11/15), by running gen_challenge, and extracting/analysing the sites. I could 
+
+- Sequence length experiments have finished.
+
+- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

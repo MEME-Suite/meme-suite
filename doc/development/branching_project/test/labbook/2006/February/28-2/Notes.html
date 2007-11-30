@@ -1,0 +1,101 @@
+<HTML>
+<PRE>
+
+28-02:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Test evaluate_seed using actual execution of meme and examination of trace-write steps (compared between get_pY and next_pY). DONE; no difference is observed, over a range of different inputs.
+- I probably should do some boundary/error value testing at the command line as well, adjusting parameters "bfactor" and "hsize".
+- Put comment regarding "branch" switch in req spec, as Tim asked.
+
+--------------------------------------------------------------------------------
+REMAINING TASKS:
+- Document the heap and the branching search in greater detail IN THE MEME USAGE MESSAGE. ALSO, document kpos in greater detail in the usage message.
+
+- Investigate concern over prog_fm script and validity of generation of sequence datasets... The use of seeds seems suspect (shouldn't a single seed be used to generate a sequence of pseudo-random numbers, rather than MULTIPLE seeds being used to generate MULTIPLE separate sequences of pseudo-random numbers?)...
+
+- I need to test with rev_comp as well as protein. At some point perhaps I should extend the tests to do these things.
+
+--------------------------------------------------------------------------------
+WORKING:
+- * Study the first apparent difference between (just getpy) cf (with npyb).
+  * If the cause of the problem is apparent, then debugg as is. Otherwise, set up that scenario AS A UNIT TEST to evaluate_seed (although note that the last error was actually in do_branch, so this may not be possible).
+
+- * twmrc is behaving strangely; a grey background has appeared, instead of blue. I wonder if this is related to the problem where it's been shutting down windows prematurely?
+  * vi was also acting strangely.
+  * lightyellow
+  * slategrey
+  * I'm playing around with the colors in my ".twmrc" file. However, something must be wrong for twm to suddenly decide to turn its background to the horrible gray colour. I won't troubleshoot that problem at this point, but I will try to fix the background colour.
+  * No luck. I'll have to put up with the awful grey background for the moment.
+
+- * First observed difference between gpy and npyb:
+    +
+ATGCACGCCGTCACA
+ATGCACTGCGTCACA
+    + It seems that diff2_idx is wrong. Diff1_idx should be 6, and diff2_idx should be 7.
+      - ATGCACGCCGTCACA was the most-recently evaluated seed. ATGCACTGCGTCACA (with two differences) is the seed being evaluated, with the printed values of diff1_idx, diff2_idx etc.. npyb will attempt to calculate the score using only a single diff col, when in fact there are two differences between the current motif and the motif used to establish the previous pY array values. cdc is probably still incorrect or is used incorrectly.
+    + cdc only leaves diff2_idx as -1 if ncc is 1. Therefore it seems ncc is not being set correctly.
+    + I think ncc is being set back to 1 in the wrong place. It should ONLY be set back to one if a seed in the current column IS EVALUATED.
+  * Trying that:
+meme ../tests/crp0.s -dna -nmotifs 1 -w 15 -mod oops -text -heap_size 100 -branch > & ! crp0.meme1
+     + Yay! There is now NO DIFFERENCE in the resulting meme output for either case (with/without use of npyb), FOR *THIS* set of inputs.
+     + NEXT: Run meme with/without npyb with a range of other input files/parameters, with/without npyb, and compare the resulting score after branching search.
+
+- * Other inputs / parameter cominations to try:
+    + artificially-generated seqs (ie "challenge problem")
+    + PROTEIN (later; AFTER I'VE PRODUCED NICE RESULTS WITH DNA).
+    + nmotifs !!
+    + Don't specify w !!
+    + Different models (ie not oops)
+    + heap-size
+    + branching factor !!
+
+- NOTE: At the moment I'm only testing whether the implementation and use of npyb (and other aspects related to the dynamic programming, such as cdc) are correct. I'm not testing whether the overall program is correct. It seems reasonable to assume that branching search itself is correct when gpy alone is used, because most of the complexity of the code surrounds dynamic programming, and we know that branching search is "working" to some extent. Testing correctness of over-all branching search (with or without npyb) would require further thought.
+
+- Some extra testing scenarios:
+  A. nmotifs = 3
+  B. no w
+  C. bfactor = 1
+  D. bfactor = 6 (ie alot)
+  E. zoops
+  F. tcm (hs = 10 to avoid running too long)
+
+- I'm a bit worried about running these jobs on the head node of chromo; they're taking a long-ish time to run (> 1 min) each. I won't do the really long ones (eg B. no w).
+
+- None of the examples tried produced a difference in the final outcome of branching search (as measured by the node on top of the heap after branching search had completed) with npyb as opposed to without.
+
+- Trying with challenge problem:
+  * "meme cp1.s -dna -nmotifs 1 -w 15 -mod oops -text -heap_size 100 -branch | & grep -A6 "after branching" > ! tmp1.txt" with one set of sequences cp1.s does not produce a difference with/without npyb.
+(- Discovered how to set background in twm: right-click and go to "Services->Background")
+
+- NOW: Summarise the situation. Which components have I tested and shown to be correct? What further testing needs to be done before I can work on collecting results?
+  * Evaluate_seed and do_branch/branching_search have not been "unit" tested. Doing so would be complicated as an artificial dataset and set of initial seeds (in a "branch_heap") would have to be generated, AND THE EXPECTED OUTPUT (for "do_branch", this consists of the resulting heaps) would have to be figured out.
+  * There's not too much scope for a mistake in "evaluate_seed", because its componenets have been debugged (although cdc perhaps should be re-tested now that its arguments were changed), and its code is very simple, doing little else besides calling each of the component functions (pY, combine_strands, get_max, alignTopSubseqs).
+  * There's much more potential for errors in "do_branch", with variables such as n_changed_cols being maintained in a complicated manner. HOWEVER, most of this complexity relates to the dynamic programming aspect, which HAS been tested and debugged by the comparison of trace-writes with npyb cf no npyb.
+  * By not "unit" testing evaluate_seed and branching_search, I have not tested that it is correct. It LOOKS like it's correct (from the behaviour observed last Friday), but I have not given the functions some input that should produce known output and compared the observed vs expected outputs. It may be worth doing this. HOWEVER, I may not have time before Tim gets back, because accumulating and presenting results may take quite a while.
+  * THEREFORE: I will stop testing at this point. I will resume once I have got an automated system able to generate and format the full set of required results.
+
+- Revisiting which experiments we wish to run, and (HOW they will be run on chromo and results collected):
+  * TWO DIFFERENT EXPERIMENTS REQUESTED BY TIM (use the challenge problem in all cases):
+    1. Assess the performance of meme with branching search cf without, over increasing sequence length to a point where the mean pc is zero or close to zero for both cases.
+    2. Examine the effect of heap size and branching factor on the performance of meme with branching search.
+(- NOTE: I don't think I'll have time to assess the validity (with respect to random number sequences) of the generation of random datasets in prob_fm. It's OK to assume this script is valid since Tim's used it before).
+  * To visualise the outcome of these experiments, I will need to process the PC values of the samples from each parameter combination, to obtain the mean. I will then PLOT THE MEAN for each set of parameters that AREN'T varying with increasing VARYING param value (seq-len, hsize, bfactor) on the x axis and mean PC on the Y-axis.
+  * I don't see how sterr could be included in these plots. I think sterr would instead be used for a statistical analysis. I know how to do this for two given populations using a t-test (eg compare meme WITH bs to meme WITHOUT bs, for a set seq length of 1000), but I don't know what sort of hypothesis testing we'd do over (for example) a range of seq lengths for with bs cf without. THEREFORE, I'll leave considering sterr AT ALL until I've got plots of mean PCs generated.
+(- NOTE: tracewrites in subseq7.c: bug, or just remove them???).
+  * Planning how to run the two required experiments:
+    + I can't run them MANUALLY, by invoking prob_fm (with or without branching search specified) ONCE for each seq len value. To do this, I'd have to run prob_fm about 100 times, once for each value of seq len. This is way too laborious.
+    + I need a script to RUN PROB_FM once for each desired seq len value, STORING THE RESULTS IN A SENSIBLE PLACE.
+    + Those results then need to be processed to produce mean PC for each parameter combination. It may be MOST CONVENIENT to do this immediately after each given prob_fm execution has completed. In contrast, it might be NEATER to store the raw results first and process them later as a separate step. Either way, the generation of raw results (by running prob_fm) is a separate task which should be tackled first.
+(- Found bug in prob_fm: I had removed the specification "-lncpus = 1". However, now I realise it should be "-l ncpus = 1".
+  * Reviewing existing script which effectively does the results generation and processing of PC values:
+    + I developed a method for doing this before, by modifying prob_fm so that each job writes a number to a file "status_file", which is then POLLED by the "experiment" script to determine whether all jobs have finished or not. I think this solution will be robust enough for my experiments (although note that in it's current state, with a static name "status_file", the "experiment" script will only work if it's the only one running at a time.
+    + NOW, decide how to run WITH and WITHOUT branching, and how to process the accumulated results. NOTE: I will write a separate "experiment" script for each different experiment being carried out.
+    + The script seems to be working. It also seems fairly easy to use and run, and not too bad to read. Therefore I'll use it to run an actual experiment comaring the performance of meme from len = 600 to len = x, where x is a number at which the PC value WITH branching (with default heap size of 250) is close to zero.
+    + Determining what x is:
+      - Under hsize 250:
+        * Script seems to be having problems when hsize is this big; status_file is not being written to. Will troubleshoot this problem tomorrow. It seems that "echo $i >> status_file" (in the given job script) is not being executed.
+(- I'm apprehensive about running 100 replications at a time on chromo. However, that's the way that the prob_fm script was written, and those are essentially the instructions given to me by Tim.)
+</PRE>
+</HTML>
+

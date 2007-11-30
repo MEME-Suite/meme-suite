@@ -1,0 +1,115 @@
+<HTML>
+<PRE>
+
+17-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+(- IF TIME, get xemacs working inplace of vi)
+- Check the message from CVS from yesterday; Find out if there was a problem
+with any of the files. DONE.
+- Print out implementation specs (and other docs) from Tim, and annotate them
+(ie write which bits apply to which problems). DONE.
+- Things that need summarising:
+  * AT HOME: Summary of the theory (-> Understand ZOOPS and TCM as well)
+  * Requirements and initial design don't need to be summarised as Tim has done
+that for me.
+  * Dynamic programming (from notes from Tim and from paper & code)
+  * Role of "align_top_subsubsequences()"; summarise FIRST.
+- Staple and file current notes.
+- Generate timetable of tasks, from the implementation specs, and start working
+on it.
+- Look for contact person re: computer monitor base (on website), and send
+email; probably Charles Nelson.
+
+--------------------------------------------------------------------------------
+WORKING:
+- CVS messages from yesterday:
+  * Since performing the CVS update, I did not edit any files or perform any
+CVS commands.
+  * Expected messages:
+U doc/development/branching_impl_spec.txt
+U src/dsearch.c
+U src/seed.c
+U src/include/seed.h
+
+  * Dubious messages:
+M src/init.c
+M src/include/user.h
+P src/starts.c
+P src/subseq7.c
+    
+  * Yesterday, I commited changes to init.c (the extra parameters and tests for
+them) and to [heap.c]. They were the only files that I intended to edit.
+=> Will make .sav copies of the four problematic files, and then update just
+those four. Will then diff to see what happened...
+    + "       P file
+
+         Like U, but the cvs server sends a patch instead of an entire  file.
+         This accomplishes the same thing as U using less bandwidth."
+      => Actually starts.c and subseq7.c are fine; they were simply updated.
+    + The init.c difference is when Tim added the "i=0; i /= 0;" line in order
+to try out the debugger -> Deleting.
+    + The user.h difference is when I added the default branching factor, AND
+YET FORGOT TO COMMIT THE CHANGES TO THAT FILE. => Retain the edited file, and
+commit the change.
+
+- Annotating implementation specs:
+  * Saved in "C:\Documents and Settings\t.whitington\My Documents\Meme_Project"
+"\Project_Specifications\FromTim_17-01"
+  * Annotating print-outs:
+    + DONE; The implementation specs regarding the modification of subseq7 and
+branching search are still a little arcane in some places. I will improve my
+understanding of the details when I reach that point.
+  * List of tasks generated.
+
+- Generating timetable of tasks: See "Timetable" paper.
+  * NOTE REGARDING TESTING:
+    When should I test the changes/modules that I introduce? This is an
+important question. Tim has specified that I need to perform "Unit" tests and
+"Regression" tests. I believe I should perform SOME unit testing whilst I am
+implementing the changes (eg I should probably test the "seed" objects) after
+I have implemented them. WHEN I should perform the testing is something I
+should possibly ask Tim about.
+    I remember Tim telling me something about his requirements regarding
+testing; something along the lines of having tests corresponding to each of the
+modules/units being introduced. HENCE, I will introduce a _tests.c file for
+each of the modules I am introducing (but I'll email him about this once I've
+implemented the seed object, and will check whether this is what he wants). Eg.
+the seed.c file will have a corresponding file, "seed_tests.c".
+
+- Making notes on required changes to seed.c.h:
+  * When emailing Tim: Ask him about the following coding standard and its
+interpretation with regards to names for types (eg. the synonym "SEED" for the
+"seed" type, as he has indicated in his implementation specification).
+  * DONE.
+
+- Modifying seed.h and seed.c:
+  * Setting up vi environment (tab spaces = 2). DONE
+  * Is there a way to activate syntax highlighting in vim?? -> It seems to be
+going now...
+  * Switching to using xemacs. Both emacs and vi are shit, but emacs is the
+lesser of two evils because I am more experienced and faster with it.
+  * I was a little bit unsure about create_seed; This type of funcion is new to
+me, as it is a non-oo imitation of a constructor.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,108 @@
+<HTML>
+<PRE>
+
+24-3:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Based on reading of the challenge problem paper, design and implement a script for running the alternative "VM" (Variable number of Mutations) challenge problem. The various global search objective functions will then be re-tested (with respect to the edit distance of the best seed after branching search). If we saw that the discriminative function performed best using this test as well, then we may have to decide to use it during our global search.
+- Look at the examples, under the likelihood function, where the best seed had a large min_De:
+  * Tim's recent suggestion
+  * Fix up likelihood function so we ARE actually calculating the likelihood: Introduce the "background" factor.
+  * Pin-point "why" likelihood is performing poorly in these cases: Tims REPEAT suggestion.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Modify experiment_* scripts (in meme-testing dir) to generate plots as a separate script (possibly calling another script), plotting errorlines when doing so.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+
+--------------------------------------------------------------------------------
+HOMEWORK:
+- Revise limits and simple differentiation
+
+--------------------------------------------------------------------------------
+WORKING:
+- Looking at likelihood's failure in more detail:
+  * Printing the evaluation calculations when the BEST and PLANTED seeds are being evaluated:
+    + ... No; first I'll introduce the "background" factor and recompile.
+
+- Background factor:
+  * ...
+
+- Starting a workbook separate from my lab-book, in which I shall keep a set of observations which will form a precursor to our paper:
+  * Located in "C:\Documents and Settings\t.whitington\My Documents\Meme_Project\Our_Paper\Observations".
+
+- NOW, Tim would like me to:
+  1. Start a workbook of observations for our paper (as stated above).
+  2. Write a script for generating sequences according to the oops model. This is the same as the "VM" model in the challenge problem paper.
+     * This will involve reading a few extra sections of the challenge problem paper in more detail.
+  3. Generate the set of plots as described on paper today "Paper Workbook - From Tim".
+
+- In addition, I should fix up the likelihood function so it's using the background factor (so we know we're using the actual likelihood function when we run our experiments for the paper). I would also like to verify the source of the "problem" with the likelihood function: Do this quickly.
+
+- Background factor:
+  * To get the cumulative background frequency from the start of a sequence (index 0) up to and including the ith index, you apparently need to retrieve the value located at index i+1 of the logcumback array. This is because the 0th index contains zero.
+  * Introduced.
+  * Running with tracewrites with likelihood fn:
+    + Problem: exp(lcb[seqlen]) is zero, because the value from lcb is a large negative number. I don't think problem this can be avoided by "doing stuff with logs"...
+    + As suspected, the score is consistently zero. I'll therefore revert the code back to its original state. I will proceed with designing a "VM" script, and may ask Tim about this problem in the future.
+
+- Looking at behaviour of likelihood fn on rep 29, in terms of the calculations performed when evaluating the "best" seed, and the planted seed:
+  *
+prob_fm -n 20 -l 600 -w 15 -d 4 -r 1 -pgm meme -f -dir `pwd`/experiments/23-3/MoreInfo_Likelihood -F -dna -S -mod oops -F -text -F -branch -es -S -global_obj likelihood -first_r 29 -S -pc 21 -F -print_heaps
+  * We were expecting the high-scoring seed to be given a high score because they were scoring highly at adjacent sites.
+  * In the evaluation of the PLANTED seed, each of the sequences gets a score of 1.6, leading to an overall score of about 12000 (= 1.6^20).
+  * In the evaluation of the "best" seed, the score for each sequence varies much more. Several are up around 8. In an example of such a high-scoring sequence, there is a very good score (indicating a good match according to the motif model) at one site, but *NOT* at the sites adjacent to it, suggesting that the high scores are NOT due to repeats in the seed sequence but are due to something else instead...
+  * I won't spend any more time on this. I'll move onto designing a script to generate sequences according to the oops model.
+
+- There are a variety of new program switches which will be required in order to generate the plots which we want to put in our paper:
+  * PC switch to print performance coefficient of meme after global search (but before local search).
+  * Flag to print the value of the scoring function for the best seed and the planted signal... -> no, don't need this as we can search the heap for this info instead.
+  * WERE THERE ANY OTHERS???
+
+- Planning the new script for randomly generating sequences using the "VM" (variable number of mutations) approach, which will end up generating our sequences according to the oops model:
+  * I think I need to write a replacement "makeSignals" function. The remaining coding infrastructure (for randomly generating a set of sequences) can remain the same.
+  * Here is the existing chunk of code responsible for mutating the signal in the ith sequence (taken from "makeSignal.py"):
+
+
+    motif_positions = range(w)
+    # randomly select the number of mutations
+    num_mutations = random.randint(min_d, max_d)
+    # select the positions to mutate
+    for j in range(num_mutations):
+      posn = random.choice(motif_positions)
+      #print >> sys.stderr, "posn = " + str(posn)
+      motif_positions.remove(posn)
+      cand_letters = list(dna_char)	# copy alphabet to a string
+      cand_letters.remove(signal[posn])	# remove actual letter 
+      signals[i][posn] = random.choice(cand_letters)
+
+
+  * The algorithm which we wish to implement is:
+
+
+For each column in the signal, Mutate the current character in that column with a probability of p (p = d/w, where w = motif length, and d = mean number of mutations in each resulting mutated signal):
+    If rand < p:
+       Choose a new letter from the remaining letters, with equal probability.
+       Replace the current letter with the new letter.
+       (-> NOTE: I CAN GENERATE THE LIST OF CANDIDATE REPLACEMENT LETTERS, AND I CAN ALSO CHOOSE FROM THOSE CANDIDATES, USING A SECTION OF THE CODE FROM ABOVE:
+cand_letters = list(dna_char)	# copy alphabet to a string
+cand_letters.remove(signal[posn])	# remove actual letter 
+signals[i][posn] = random.choice(cand_letters)
+       )
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

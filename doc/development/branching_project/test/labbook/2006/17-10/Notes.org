@@ -1,0 +1,44 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Consider branching in nsites and w.
+* OTHER TASKS:
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Studying correlation between LLR_POP of best seed after global search, and LLR_POP of corresponding model after EM:
+*** If LLR_POP of the best seed after glob. correlates closely with the score of the final result after EM, then perhaps we can look at the LLR_POP after global search in order to decide which SUBSET of n,w combinations to peform EM on? This would give us a way of using the extra n,w combination heaps that are filled up by branching-w moves.
+*** A motif model is saved as the best (after EM) if its "sig" is lower than any previously considered.
+**** sig = model->logpv, if objfn == Pv. OTHERWISE, sig = model->logev.
+**** These are significance values after some kind of TRIMMING has been applied to the motif.
+*** For 100 random JASPAR medium datasets, run MEME with global search + EM, on OOPS, with w specified (=10), and print out:
+1. LLR_POP of the best solution after global search
+2. "p_value" significance score of the final solution, after EM
+*** On chromo, in "temporary/17-10":
+rm -f results.txt; touch results.txt
+set i = 1
+while ($i <= 200)
+  set seed1 = $i
+  @ seed2 = $i + 1
+  echo "5 5 5 4 4 3 2 2 1 1" | gen_jaspar_pwm.py -s $seed1 -strata 5 -cols all | gen_from_pwm.py -l 600 -s $seed2 -n 20 -dna -oops > ! seqs.tmp
+  meme seqs.tmp -dna -mod oops -w 10 -text -branch > & ! out.tmp
+  set llr_pop = `grep -A 4 "after branching" out.tmp | gawk '/score/ {print $2}'`
+  set pvalue = `gawk '/^p-value/ {print $3}' out.tmp`
+  echo $llr_pop" "$pvalue >> results.txt
+  @ i = $i + 2
+end
+*** RESULTS: BEAUTIFUL! BEAUTIFUL BEAUTIFUL BABIES! Nice correlation when y axis is set to log scale. SO, unless I'm mistaken, this is evidence suggesting that it is sensible to consider, for each (nsites,w) combination, the LLR_POP after global search, when deciding which starting points I should perform EM from.
+**** Do I need to do some kind of comparison "across" different w and nsites? No, I think it's valid to assume (given my understanding of LLR_POP) that both LLR_POP and the "p-value" are comparable across different (w,nsites) combinations.
+** We now have a means of choosing which starting points to perform EM on: compare the LLR_POP score of each of the S_POINTS' highest-scoring seeds, and perform EM from the x-best starting points. => Continue to design how we might change branching search to branch into different w values.
+*** 
+
+
+
+
+
+

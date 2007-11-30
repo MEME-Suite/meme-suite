@@ -1,0 +1,227 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/12/07 09:13:32"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">QUESTIONS:</a></li>
+<li><a href="#sec-2">TASKS TODAY:</a></li>
+<li><a href="#sec-3">OTHER TASKS:</a></li>
+<li><a href="#sec-4">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+
+<h2><a name="sec-2">TASKS TODAY:</a></h2>
+
+<ul>
+<li>swig: A tool for integrating python and c.<br/>
+</li>
+<li>Finish designing tests and run them. Also, run an experiment to compare the performance of the new branching scheme against the old branching scheme. Intuitively, performance should be about the same. If it is much worse then I will need to investigate why.<br/>
+<ul>
+<li>This will probably involve updating challenge_reps[_JASPAR] so that it calculates global search PC correctly (not presently done).<br/>
+</li>
+</ul></li>
+<li>Address recent "FIXME"s - including function with wierd parameters.<br/>
+</li>
+<li>Test and debug width-branching (tomorrow).<br/>
+</li>
+<li>Make the requested chages to the branching search paper.<br/>
+</li>
+</ul>
+<h2><a name="sec-3">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Delete tmp_heap in s_point object (maybe).<br/>
+</li>
+<li>Propose changes to "do_branch()" for introducing branchW.<br/>
+</li>
+<li>Start implementing branchW changes as proposed in impl.html.<br/>
+</li>
+<li>MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.<br/>
+<ul>
+<li>I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone =&gt; May not be worth removing these mistakes. Ask Tim about it.<br/>
+</li>
+</ul></li>
+<li>Ask Tim about read_logodds: (This relates to the calc_site_id_err program)<br/>
+<ul>
+<li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt; fields are irrelevant in our case.<br/>
+</li>
+<li>The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?<br/>
+</li>
+</ul></li>
+<li>Make "new" meme work in "parrallel" mode.<br/>
+</li>
+</ul>
+<h2><a name="sec-4">WORKING:</a></h2>
+
+<ul>
+<li>Converting the {list of aspects that need testing} into a testing plan and running tests:<br/>
+<ul>
+<li>Testing substring search correct width selection by simply using tracewrites:<br/>
+<ul>
+<li>Multiple widths, no -pal switch:<br/>
+meme seqs.s -dna -text -mod oops
+<ul>
+<li>There's a bug in my use of the sp_matrix-&gt;max_w field. Sometimes I want to use it as the maximum w (in the arithmetic progression) specified by the user. At other times, I want to use it as the *true* maximum w covered by the sp_matrix.<br/>
+<ul>
+<li>The concept itself is not very clear. What do I mean by "max_w", in the context of the sp_matrix class? I will change the sp_matrix class to store two types of information: 1. The maximum width of any s_point in the matrix (ie the "true" maximum width) 2. The maximum width in the ARITHMETIC PROGRESSION specified by to "create_spoint_matrix".<br/>
+</li>
+<li>FIXED.<br/>
+</li>
+</ul></li>
+<li>Sequence of widths is correct.<br/>
+</li>
+</ul></li>
+<li>Fixing a bug in choose_em_starts:<br/>
+gdb meme.bin
+set args seqs.s -dna -text -mod oops
+break starts.c:466
+run
+<ul>
+<li>Actually, I think the bug is prior to choose_em_starts. I think the sp_matrix passed to choose_em_starts is WRONG. I take that back. The core issue is that the sp_matrix has only been set up at the "central" widths in the arithmetic progression. This is because we have performed substring search; not branching search (although the same issue could arise under branching as well, if the branching factor was low enough); There are some "UNINITIALISED" s_points in the matrix. These s_points should be IGNORED. I think that choose_em_starts needs to deal with such s_points explicitly - it should IGNORE them. From now on, choose_em_starts will assume that: (UNINITIALISED s_point) &lt;==&gt; (the spoint has a NULL cons0 string). If it encounters an UNINITIALISED s_point (as judged from its cons0 string), then it will IGNORE that spoint when searching for the best s_point in a partition.<br/>
+</li>
+<li>FIXED.<br/>
+</li>
+</ul></li>
+<li>Multiple widths, -pal switch, no width branching:<br/>
+meme seqs.s -dna -text -mod oops -pal
+</li>
+<li>Multiple widths, -pal switch, with width branching:<br/>
+<ul>
+<li>NOTE: From now on I will use the "nomatrim" option when testing branch_w.<br/>
+meme seqs.s -dna -text -mod oops -pal -nomatrim -branch -branch_W
+</li>
+</ul></li>
+</ul></li>
+<li>Testing correctness of npyb under the different parameter combinations:<br/>
+<ul>
+<li>Printing tracewrites, and then manually checking the calculations at the ENDS and the MIDDLE of a single example sequence for each of the possible combinations of new_old_shift and n_diffs:<br/>
+meme seqs.s -dna -text -mod oops -pal -nomatrim -branch -branch_W -branch_X 0 &gt; &amp; ! tmp.txt
+<table border="1" cellspacing="0" cellpadding="6">
+<tr><td></td><td></td><td>n_diffs</td><td></td></tr>
+<tr><td></td><td></td><td>1</td><td>2</td></tr>
+<tr><td>new_old_shift</td><td>0</td><td>CORRECT</td><td>CORRECT</td></tr>
+<tr><td></td><td>negative</td><td>?</td><td>CORRECT</td></tr>
+<tr><td></td><td>positive</td><td>?</td><td>CORRECT</td></tr>
+</table>
+<ul>
+<li>Apparent bug when new_old_shift is -1 and n_diffs is 2:<br/>
+gdb meme.bin
+set args seqs.s -dna -text -mod oops -pal -nomatrim -branch -branch_W &gt; &amp; ! tmp.txt
+break calculate_p_y.c:477
+run
+</li>
+<li>Actually, the bug appears to be at the transition between ACGTX-branching and width-branching:<br/>
+gdb meme.bin
+set args seqs.s -dna -text -mod oops -pal -nomatrim -branch -branch_W &gt; &amp; ! tmp.txt
+break branching_search.c:508
+run
+break calculate_p_y.c:461
+continue
+<ul>
+<li>I think I found the bug...<br/>
+</li>
+</ul></li>
+<li>Can't find examples of ((new_old_shift &lt; 0) &amp;&amp; (n_diffs == 1)). This is because it won't happen in a sequence of width branching under medium/large (&gt; 4) widths. HOWEVER, it could happen (conceivably), and hence this demonstrates the weakness of this testing approach. If I could test npyb in isolation, I would not be wasting this much time and testing would be more precise.<br/>
+</li>
+<li>Finding examples where new_old_shift is &gt; 0:<br/>
+qsub -I
+cd src
+meme seqs.s -dna -text -mod oops -pal -nomatrim -branch -branch_W | &amp; grep -iE -B 17 -A 3 "old-new shift = [^-0]"
+</li>
+<li>Finding examples where new_old_shift is &gt; 0 and the n_diffs is 1: Won't happen, for the reason stated above. I will leave the testing of npyb incomplete; I am leaving 4 lines of code (inside the inner loop) "unexplored" as a result. Reviewing this code gives me confidence they are correct anyway.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>NOTE: I still need to choose how to partition the sp_matrix. Also note that how I do this will affect any comparison against the previous version of MEME.<br/>
+<ul>
+<li>choose_em_starts:<br/>
+<ul>
+<li>Checking partitioning using a gdb breakpoint at the start of search_matrix_partition:<br/>
+gdb meme.bin
+set args seqs.s -dna -text -nomatrim -branch -mod oops -minw 10 -maxw 20
+break starts.c:518
+run
+<ul>
+<li>Partitioning looks correct.<br/>
+gdb meme.bin
+set args seqs.s -dna -text -nomatrim -branch -branch_W -minw 10 -maxw 20
+break starts.c:518
+run
+</li>
+<li>Partitioning and selection of best s_point looks correct (assuming that the calculation of significance is correct).<br/>
+</li>
+</ul></li>
+<li>Branching is taking a bloody long time! It's because the time usage scales linearly with the number of nsites values, which is 20 (under zoops) cf 1 (under oops).<br/>
+<ul>
+<li>=&gt; I am going to need to use gprof to identify where the time is going.<br/>
+</li>
+<li>Experiments comparing performance with and without branch_w are going to take a relatively long time to run, unless I speed up execution.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Taking a quick peek at the profiler output:<br/>
+meme seqs.s -dna -text -nomatrim -branch -branch_W -minw 10 -maxw 20
+<ul>
+<li>I'm confused... it seems like "score_llr_pop" is using all the time up! I thought that all the time would have been used up by "next_pY_branching", or "get_max"...? In ORIGINAL meme, get_max seems to consume more time than score_llr_pop. In OUR NEW VERSION, it is the other way around.<br/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/12/07 09:13:32</p>
+</body>
+</html>

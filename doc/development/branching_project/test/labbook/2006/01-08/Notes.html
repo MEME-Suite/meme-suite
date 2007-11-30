@@ -1,0 +1,237 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+               "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+lang="en" xml:lang="en">
+<head>
+<title>Notes</title>
+<meta http-equiv="Content-Type" content="text/html;charset=iso-8859-1"/>
+<meta name="generator" content="Org-mode"/>
+<meta name="generated" content="2006/10/03 10:50:06"/>
+<meta name="author" content="Thomas Whitington"/>
+<style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }
+</style>
+</head><body>
+<h1 class="title">Notes</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#sec-1">TASKS TODAY:</a></li>
+<li><a href="#sec-2">OTHER TASKS:</a></li>
+<li><a href="#sec-3">WORKING:</a></li>
+</ul>
+
+<h2><a name="sec-1">TASKS TODAY:</a></h2>
+
+<ul>
+<li>Convert "Notes" script to copy only the "Notes.org" file from the previous day:<br/>
+<ul>
+<li>svn add/commit both the Notes.org file AND the Notes.html file from the previous day.<br/>
+</li>
+<li>Problem: Can I automate the generation of a Notes.html file from the Notes.org file at the end of the day? Probably not worth it; just do this manually within emacs at the end of the day.<br/>
+</li>
+<li>The master "notebook.html" file will still point to the Notes.html files from each of the days. The difference is that these are generated from ".org" files rather than being generated directly.<br/>
+</li>
+</ul></li>
+<li>Run on zoops/tcm on the FM challenge problem<br/>
+<ul>
+<li>Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.<br/>
+</li>
+</ul></li>
+<li>Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).<br/>
+</li>
+<li>Implement script for calculating Pr(Py &gt; Px).<br/>
+
+</li>
+</ul>
+<h2><a name="sec-2">OTHER TASKS:</a></h2>
+
+<ul>
+<li>Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.<br/>
+
+</li>
+</ul>
+<h2><a name="sec-3">WORKING:</a></h2>
+
+<ul>
+<li>Converting notes system to daily use of "org-mode" instead of manual html editing:<br/>
+</li>
+<li>Converted today's notes file to .org format.<br/>
+</li>
+<li>Problems with org-mode:<br/>
+<ul>
+<li>Html formatting looks ugly mainly because titles are too large.<br/>
+</li>
+<li>Titles of TODO items are excluded from the html output.<br/>
+</li>
+<li>Word-wrapping is not the default behaviour.<br/>
+</li>
+<li>Syntax highlighting may be over the top.<br/>
+</li>
+</ul></li>
+<li>Editing "notes" script.<br/>
+</li>
+<li>Finish testing MEME for correctness under branching with (zoops/tcm) and the five objective functions:<br/>
+<ul>
+<li>Planning these tests:<br/>
+<ul>
+<li>Looking for previous work on this subject:<br/>
+<ul>
+<li>
+This was around 24-05 -&gt; 31-05
+</li>
+</ul></li>
+<li>There are several issues:<br/>
+<ul>
+<li>PC calculation on zoops and tcm:<br/>
+<ul>
+<li>
+We know that calc_pc.py works, given two sets of sites (from ANY sequence model)
+</li>
+<li>
+Do the other two components (get_sites_fasta.py and get_meme_sites) work? -&gt; Need to check.
+</li>
+</ul></li>
+<li>Generation of challenge problems: Have we fully tested the generation of zoops and tcm data?<br/>
+<ul>
+<li>
+I can't find evidence of this.
+</li>
+<li>
+Run some tests from scratch.
+</li>
+</ul></li>
+<li>Correctness of branching and objective functions under zoops and tcm:<br/>
+<ul>
+<li>
+I can't find much previous work on this. -&gt; Design a set of tests from scratch.
+</li>
+</ul></li>
+</ul></li>
+<li>Need to test challenge problem zoops/tcm data generation before I can test PC calculation or branching/obj fn correctness:<br/>
+<ul>
+<li>Generating some zoops jaspar datasets:<br/>
+<ul>
+<li>
+gen_from_pwm.py is the script used to do this.
+</li>
+<li>
+zoops dataset generation seems to work, FOR THE JASPAR CHALLENGE PROBLEM.
+</li>
+</ul></li>
+<li>Generating some tcm jaspar datasets:<br/>
+<ul>
+<li>
+gen_from_pwm.py -s 1 -n 100 -dna -tcm 0.01 -l 100 &lt; motif.tmp &gt; ! seqs.tmp
+</li>
+<li>
+Output looks correct
+</li>
+</ul></li>
+<li>I may need to do some development in order to generate FM zoops/tcm datasets:<br/>
+<ul>
+<li>gen_challenge.py is the script I used to do this.<br/>
+</li>
+<li>Random offsets were recently implemented in that script.<br/>
+</li>
+<li>However, zoops and tcm sequence models DON'T seem to have been implemented.<br/>
+</li>
+<li>Introducing zoops and tcm to the JASPAR sequence generation previously took some effort, as I had to implement a new approach, seen in comments:<br/>
+Now, place sites throughout the dataset. This consists of three steps:
+<ol>
+<li>
+Choose where the sites will go, considering the sequence model
+</li>
+<li>
+Generate the sequences for the sites
+</li>
+<li>
+Edit the background sequences, implanting the sites
+</li>
+</ol>
+</li>
+<li>Currently the algorithm used in gen_challenge.py is:<br/>
+<ul>
+<li>
+Generate a set of "signals" (called "sites" in gen_from_pwm.py). Number of signals is set to n, the number of sequences.
+</li>
+<li>
+Insert each signal into its corresponding sequence, as controlled by "make_signals.insertSignal". gen_from_pwm.py uses "seq_utility.insert_site" instead.
+</li>
+</ul></li>
+<li>To generate ZOOPS/TCM data for FM (and VM and VM2), we need to edit gen_challenge.py. I think this will be required soon anyway, so I will do it now.<br/>
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul></li>
+<li>Editing gen_challenge.py so that it can generate ZOOPS and TCM data:<br/>
+<ul>
+<li>Ideally we want the output from gen_challenge.py to be identical to the original output, when the new switch options "zoops &lt;p&gt;" and "tcm &lt;p&gt;" are not used.<br/>
+</li>
+<li>Currently, the desired set of "signals" is generated using "makeSignals[FM|VM|VM2]", with an argument of "n" to makeSignals. In gen_from_pwm.py, "pw_mat.make_site()" is called n times; once for each "site" being generated.<br/>
+</li>
+<li>I can:<br/>
+<ol>
+<li>
+Change gen_challenge.py to generate len(sites) signals, where sites is an array of sites without the actual site sequences generated (ie only the offsets have been determined).
+</li>
+<li>
+For each site, obtain its sequence from the corresponding signal from the array of signals generated above. HERE, I still use the existing code for generating signals (FM,VM, or VM2), but I transfer the only important information (the site sequence) into the new "site" data structures.
+</li>
+<li>
+CONTINUE LATER
+</li>
+</ol>
+</li>
+</ul></li>
+<li>Writing script to calculate Pr(Py &gt; Px):<br/>
+<ul>
+<li>Calculate Pr(X|theta_M) for all 4**6 different possible Xs.<br/>
+</li>
+<li>We then need to know, for every possible Y (of which there are 4**6), the sum of P_X for all X such that P_X &lt; P_Y. Tim recommends that I create a hashtable in order to make that summation efficient.<br/>
+</li>
+<li>Generating sorted file of Pr_X for all X and for a specific motif generated according to the JASPAR_small problem:<br/>
+<ul>
+<li>In experiments/01-08:<br/>
+echo "4 4 4 3 2 1" | gen_jaspar_pwm.py -strata 4 -s 1 -cols small &gt; ! motif.tmp
+</li>
+<li>Now, "score" every possible string of length 6 using that motif (ie find Pr(X|theta_M) for every possible X):<br/>
+</li>
+<li>Python script is named "calc_E.py".<br/>
+</li>
+<li>Need to do recursion (again) in order to generate the desired set of sequences. Writing a general-purpose function in seq_utility.py, to generate the set of all sequences of length w using alphabet alph. Actually this function already exists and is present in the module "markov_model.py".<br/>
+</li>
+<li>Writing a method in pwm.py, for calculating the probability of a specified sequence (of length w == length of the pwm) being generated under that model:<br/>
+<ul>
+<li>Seems to be working, but double check tomorrow.<br/>
+
+</li>
+</ul></li>
+</ul></li>
+</ul></li>
+</ul><p class="author"> Author: Thomas Whitington
+</p>
+<p class="date"> Date: 2006/10/03 10:50:06</p>
+</body>
+</html>

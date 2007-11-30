@@ -20,9 +20,12 @@ I) Objective: Add an improved search for seeds for EM to MEME.
 
 II) User interface
 
-  Add switch to MEME:
+  Add switches to MEME:
     -heap_size <hsize>; default = 250
     -branching_factor <bfactor>; default = 4 
+  Add flage to MEME, which when used, indicates that branching search should
+  be performed:
+    -branch
 
   Put the #defines for H and bfactor in src/include/user.h.
 

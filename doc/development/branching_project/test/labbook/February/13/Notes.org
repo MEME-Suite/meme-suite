@@ -1,0 +1,95 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish reading on SVN. DONE.
+** Email Charles Grant to find out how he dealt with the problem of a branch existing prior to the switch-over to svn: HE DIDN'T HAVE TO.
+*** Firstly I would like to know exactly what the repository looked like under CVS, but I don't think this is possible. I will just have to assume that branches existed for both branching_search and code-merge.
+** Tidy up MEME code, and implement the default branching search parameters. TOMORROW.
+** Reply to Tim's email. TOMORROW.
+** Whilst waiting for reply, do more work on HEP-CAGE project.
+* OTHER TASKS:
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Reading useful web-page on svn and merging:
+*** A "conflict" occurs when two users have modified a single file IN AN OVERLAPPING AREA. A human must resolve any conflicts, but they should be infrequent (according to this online document).
+*** The ".svn" directory is known as the "administrative directory". It records which of the files (in the parent directory) have been modified locally (and it records other info). It is also known as the "text-base".
+*** SVN uses GLOBAL revision numbers (meaning that each commit applies to the entire filesystem), whereas CVS uses PER-FILE revision numbers.
+*** CVS doesn't have branches per se... This will probably affect my attempt to find the history of my branch!
+**** "This is an extremely difficult problem to solve that involves deducing changesets in the absence of atomicity" -> Uh-oh!
+*** (When emailing Charles, CC Tim in).
+*** The "...-base" files - hidden in the ".svn" directory - are "PRISTINE" copies of the corresponding files AS THEY EXISTED IN THE LAST REVISION.
+*** Regarding the ".svn" directory: "Whatever you do, don't delete or change anything in the administrative area! Subversion depends on it to manage your working copy."
+*** BEFORE I attempt the merge into the trunk, make sure that the branch (in the repository) is fully functional and does not require any further modifications. Do this using a FRESH working copy, so that I avoid the situation in which local working copy differences (with respect to the repository) must be present in order for the program to work.
+*** "svn status" has a "--show-updates" flag. This option causes svn to contact the repository and list any cases where a file is out of date.
+*** Subversion only considers certain files to be of a mergable type. SVN uses the "svn:mime-type" property in order to decide whether a file is.
+*** Instructions on what your choices are if you encounter a conflict: ...
+*** "Once you've resolved the conflict, you need to let Subversion know by running svn resolved."
+*** svn list may be useful in clarifying what has changed in the past. Eg. to find out what files existed in "src" at revision 444:
+svn list -r 444 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search/src
+*** (Is branching_search.c currently present in the trunk/src dir?? I think not! Indeed it is not present.)
+**** The confusion arose because my copy of "branching_search.c" (located in "/branches/branching_search/src/branching_search.c") was originally copied from "/trunk/src", according to the log history of branching_search.c. The explanation is that Tim had accidentally added "branching_search.c", "hash_table.c", "heap.c", "hash_table.h", and "heap.h" to the trunk, rather than just adding them to the "branching_search" branch. He fixed this up in the commit of r446, by svn removing these files from the trunk.
+*** How much of the trunk code has changed since I diverged from it? It may be worth using "svn diff -r 1593:440" or something similar, to get a feeling for this.
+*** Merging:
+**** The command takes three arguments:
+1. An initial repository tree (often called the left side of the comparison),
+2. An final repository tree (often called the right side of the comparison),
+3. A working copy to accept the differences as local changes (often called the target of the merge).
+*** I *already* previously merged some of the changes from code-merge into the branching_search branch - in particular, I introduced the changes that allow MEME to work under cygwin. BUT: Did I do this using "svn merge", or did I do it by hand, instead?? It may not matter either way.
+**** "Like CVS, Subversion does not yet record any information about merge operations. When you commit local modifications, the repository has no idea whether those changes came from running svn merge, or from just hand-editing the files." -> This suggests that it doesn't matter either way, as long as the same changes were made, in the end.
+*** You need to keep track of merge events yourself, in the user log message.
+*** The "--dry-run" option to svn merge is useful for the purpose of getting a "high-level" view of what will happen when the merge is carried out.
+*** An explanation of the differences between svn update and svn merge (in Chapter 4, section 3).
+**** When a conflict occurs:
+"Like CVS, Subversion does not yet record any information about merge operations. When you commit local modifications, the repository has no idea whether those changes came from running svn merge, or from just hand-editing the files."
+**** svn merge is (sensitive to) and (aware about) ancestry, whereas svn diff does not take any notice of it. HOWEVER, you *can* make svn merge ignore the ancestry by using the "--ignore-ancestry" option.
+*** In the email to Charles: Specifically refer to the "Skipped missing target" error messages. Also tell him what my current plan is: 1. Use svn merge specifying -r 444:1593 2. Fix up any remaining problems (should only be a few, re branching_search.c, hash_table.c etc.) manually.
+*** If we had been following good merging policy, then we would have been regularly merging trunk-changes into our branching_search branch. However, I think (and hope) that the trunk has remained relatively stable whilst we have been developing in our branch, so it should be OK.
+*** IDEA: Perhaps I should merge from the trunk to a working copy of my branch (instead of the other way around)??
+*** Notes regarding tags:
+**** "A tag is just a “snapshot” of a project in time."
+**** "In Subversion, there's no difference between a tag and a branch. Both are just ordinary directories that are created by copying. Just as with branches, the only reason a copied directory is a “tag” is because humans have decided to treat it that way: as long as nobody ever commits to the directory, it forever remains a snapshot. If people start committing to it, it becomes a branch."
+*** NOTE!!!: I switched from using cvs to using svn at around 10th of March last year (2006) - according to my labbook notes. HOWEVER: The svn log extends BACK into the past, back to 9th of Jan 2006. I suspect that THIS has been achieved via the "cvs2svn" tool; I think the log messages have been TRANSFERRED from the relevant files into the appropriate location in the repository.
+*** NOTE: Our "Skipped missing target" message may just be a result of Tim's mistake (placing the branching_search-related files in the trunk instead of the cvs branching branch), rather than being a result of the history not having been captured prior to the swith-over to svn.
+** What is the current entire svn repository for the meme project??:
+*** Doing a fresh checkout to find out:
+svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT > & ! svn_checkout_output.txt
+** Do the "Skipped missing target" messages necessarily indicate that the working copy and the sources are incompatible? I suspect such a message will ALWAYS be produced when [either] of the sources contains a file that is NOT present inside the specified working copy.
+*** If the "skipped missing target" messages do *not* necessarilly indicate a user error, then it may indeed be valid for me to perform the merge without worrying about the whole cvs2svn dilemma.
+*** Charles will not have encountered any dilemmas regarding cvs2svn, BECAUSE THE code-merge BRANCH WAS GENERATED IN MAY LAST YEAR (meaning that he generated the branch using svn in the first place!).
+*** I strongly suspect that cvs2svn has recorded all the history information I need. The "Skipped missing target" message probably just results from the fact that some files were DELETED in the {repository corresponding to the working copy}, that STILL EXIST in the source(s) being diffed.
+**** => I can probably go ahead and merge, and then deal with the "skipped missing target" messages by adding those files again (with history??).
+*** (Obtained entire log history of the meme svn repository):
+svn log --verbose --stop-on-copy svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/ > & ! Entire_svn_log.txt
+** What happens when I try to do a merge, using the command that I think is correct (now that I know a little bit more about merging)?:
+*** What exact command will we be using, and what SHOULD happen as a result?:
+We want to collect ALL of the differences between the "HEAD" (ie current) revision of the branching_search branch and revision 444 of the same branch. We then want to apply all of those differences to a working copy of the up-to-date trunk. The command we should use is:
+svn merge svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search@444 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search@HEAD > & ! merge_output.txt
+The expected behaviour is:
+1. Any files that differ will be edited (in the working copy) and  reported as either "C" (conflict) or "G" (merged). I need to sort out any conflicts manually.
+2. Any files ADDED (inbetween 444 and head) will be added to the working copy.
+3. Any files DELETED (inbetween 444 and head) will be ... ??? I don't know what will happen to these! Will they be removed from the working copy? I *think* so.
+*** In "/home/twhitington/temporary/February/13/getting_entire_svn/SVNROOT/trunk:"
+svn merge svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search@444 svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/branches/branching_search@HEAD > & ! merge_output.txt
+**** Resulting behaviour:
+- Most merged files were reported as "U" (not "G"), meaning that the diffs could be cleanly applied since the corresponding file (in the working directory) did not have any commits made to it since the branch was first generated.
+- Several files were reported as "D" (eg src/hash.c). These files are NO LONGER PRESENT in the working copy, meaning that they were DELETED. (So it seems I was correct in thinking that they would be deleted from the working copy).
+- Several files were reported as "A", as I had suspected; these are the ones that were added between 444 and HEAD (in the branching_search branch).
+- Several files were produced a "Skipped missing target" message.
+- Conflicts did indeed occur, infrequently, as indicated by "C".
+- I cannot find any examples of merges (as indicated by "G"). Perhaps this is because co-edited files (ie edited in both the trunk and the branch since the branch was first produced) always resulted in conflicts in our case??
+
+** In email to Tim:
+*** I've been preparing to do the svn merge.
+*** Surely we don't want to include my labbook etc. in the new release of meme. Currently it is nested away inside "doc/development". Will we simply remove the "doc/development" directory from the repository when preparing the trunk for release (via a new svn "tag") - OR - should we just not merge our stuff (from doc/development) into the main trunk?
+*** If you want me to ask Charles these questions instead of you (since he's done some merging), that's fine.
+
+
+
+
+

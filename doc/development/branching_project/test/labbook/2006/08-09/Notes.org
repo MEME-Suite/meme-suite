@@ -1,0 +1,123 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* IDEAS:
+* TASKS TODAY:
+** Collate results: DONE.
+*** See if there's a correlation between sequence length and disparity between theoretical and empirical results. I suspect that large differences only occur for short sequences.
+**** To print all motif names with a negative difference greater than 0.1:
+gawk '{if (($2 - $3) < -0.1) {print $0}}' Pr_Err_Comparison.txt | sort -k 2 -n | wc
+*** Check to see if the worst cases all exhibit repeat sequences or anything unusual like that.
+** POSSIBLY: Improve gen_from_pwm.py and other tools so that they work with -rc for the purposes of studying the PC and Pr(err) of the generative model.
+** Generate latex sections for results (with figures inserted) and methods (with formulae inserted). Start to flesh out.
+*** In results, write captions for figures, and then write a paragraph for each figure.
+
+* OTHER TASKS:
+** Ask Tim about read_logodds:
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+** Write section describing each of the objective functions (LLR, LLR_POP, GLAM, Class, Likelihood), with their formulas in place as well. Do this in Latex.
+** Run on zoops/tcm on the FM challenge problem
+*** Also check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+** Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+** Continue working on FM challenge problem generation changes (for making ZOOPS/TCM datasets).
+** Fix "challenge_reps_jaspar" so that the "-first_r" switch works.
+** Continue work on evaluating program accuracy differently (eg. using a consensus string derived from the predicted and planted motifs, rather than using site prediction accuracy) -> No; Tim doesn't want me to work on this problem.
+** Make "new" meme work in "parrallel" mode.
+
+* WORKING:
+** Collating results from empirical study of JASPAR motifs:
+*** Producing file with estimated Pr(Err) and mean PC for each motif.
+rm -f EmpiricalResults.txt; touch EmpiricalResults.txt
+foreach file (MA????.pfm.psfm.results)
+  set motif = `echo $file | gawk '{print substr($0,1,6)}'`
+  set P_Err = `gawk '/n_errors/ {print $3/2000.0}' $file`
+  set PC = `gawk '/mean/ {print $4" "$5}' $file`
+  echo $motif" "$P_Err" "$PC >> EmpiricalResults.txt
+end
+*** Producing file comparing theoretical and empirical PC:
+**** .DONE (using emacs macro). Making scatterplot, with error bars for each empirical PC value:
+**** In "/home/twhitington/temporary/07-09/running_AllJASPAR":
+cat > ! plotcommands
+f(x) = x
+plot f(x)
+replot "Combined_PC.txt" with errorbars
+
+plotgen -f -file "plotcommands" -xlabel "Theoretical PC" -ylabel "Empirical mean PC with stderr" -title "Similarity between theoretical PC and actual PC observed"
+*** Studying correlation between motif length and difference between theoretical Pr(Err) and empirical estimate. Also seeing whether the worst sequences are particularly repeat-filled:
+**** Producing file:
+[<motif name> <theoretical Pr(Err)> <empirical Pr(Err) estimate>]+
+**** Producing a file, sorted by Pr(Err) difference:
+[<motif name> <Pr(Err) Difference: theoretical - empirical> <consensus sequence>]
+***** I need a tool that converts a psfm into a consensus sequence.
+****** Quick and dirty in gawk:
+for each number in current line:
+  find index with maximum number and save letter corresponding to that index
+print saved letter sequence
+
+BEGIN {
+  consensus = ""
+}
+{
+  curr_max = 0
+  lett_idx = 1
+  curr_best_letter = 1
+  while (lett_idx <= 4) {
+    if ($lett_idx > curr_max) {
+      curr_max = $lett_idx
+      curr_best_letter = lett_idx
+    }
+    lett_idx++
+  }
+  consensus = consensus""curr_best_letter
+}
+END {
+  gsub (/1/, "A", consensus)
+  gsub (/2/, "C", consensus)
+  gsub (/3/, "G", consensus)
+  gsub (/4/, "T", consensus)
+  print consensus
+}
+***** Generating the file:
+rm -f MotifErrDiffs.txt; touch MotifErrDiffs.txt
+foreach file (MA????.pfm.psfm)
+  set motif = `echo $file | gawk '{print substr($0,1,6)}'`
+  set Err_Diff = `gawk -v mot=$motif '{if ($1 == mot) {print ($2 - $3)}}' Combined_PrErr.txt`
+  set consensus = `gawk -f gawk.tmp $file`
+  echo $motif" "$Err_Diff" "$consensus >> MotifErrDiffs.txt
+end
+sort -n -k 2 -r MotifErrDiffs.txt > ! MotifErrDiffs_s.txt
+****** Some manual editing of output file due to sort inadequacy.
+***** .DONE.
+**** It seems that the worst cases involve very short motifs.
+*** Emailing Tim a summary of these results.
+**** WAIT: Results are exactly the same as before! I thought I didn't specify the background frequencies before.
+**** Comparing some results: old approach cf new approach:
+set motif = ../MA0075.pfm.psfm
+set rep_idx = 1
+set n_seqs = 20 
+set seq_len = 600
+set mot_width = `cat $motif | wc -l`
+set bfile_name = ../mus.bfile
+***** NEW commands:
+cat $motif | gen_from_pwm.py -s $rep_idx -n $n_seqs -l $seq_len -dna -b $bfile_name > ! seqs.tmp
+get_max_sites.py $motif seqs.tmp -w $mot_width -b $bfile_name | sort > ! gen.tmp
+get_sites_fasta.py < seqs.tmp | sort > known.tmp
+calc_pc.py known.tmp gen.tmp
+***** OLD commands:
+cat $motif | gen_from_pwm.py -s $rep_idx -n $n_seqs -l $seq_len -dna > ! seqs.tmp
+get_max_sites.py $motif seqs.tmp -w $mot_width | sort > ! gen.tmp
+get_sites_fasta.py < seqs.tmp | sort > known.tmp
+calc_pc.py known.tmp gen.tmp
+**** No, results are different cf before.
+** What's needed to perform empirical estimates on double-stranded sequences??:
+*** gen_from_pwm.py:
+**** -rc switch to be added.
+**** -o switch (for specified offset) needs to be modified to be compatible with -rc, or else should not be used with -rc switch.
+**** The sequence produced by m_model.make_sequence needs to be converted into a double stranded sequence, in some sense.
+**** The "Site" class needs to record whether the given site is on the positive or the negative strand.
+**** The notation indicating where a site is located needs to be updated so that it can indicate which strand the site is on. THIS WILL HAVE AFFECT ALL PROGRAMS USING that information from gen_from_pwm.py.
+**** When inserting a site into a background sequence: If -rc is used, then the opposite strand needs to be updated as well as the strand in which the site is located.
+**** -ic_only switch may need some additional updates.
+** Updating gen_from_pwm.py to generate double-stranded sequences:
+*** NEXT: Write the "invert_seq" function.

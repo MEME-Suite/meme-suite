@@ -1,0 +1,51 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish modifying substring search.
+** Test substring search changes.
+** Start implementing new branching search algorithm.
+* OTHER TASKS:
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** How much space should I allocate for the hash table of previously-evaluated seeds?
+*** ~100MB is required, under typical parameters, when the hash table is EMPTY (ie just has empty bins which are each a pointer to a "HASH_TABLE_ENTRY"). This is already too much. This is due to 96 million bins.
+**** My idea: The formula for number of bins specified is MIN((ceiling on n uniq seeds evaluated), 2E6). That way, the initial hash table size maxes out at 2 million. Note that we are providing only 1 bin for every 50 *potentially* novel seeds.
+** The arguments of the functions in "starts.c" are getting quite complex. In particular, the numbers describing the arithmetic progression of w values in substring search. Perhaps a class should be created to specifically represent the S_POINT matrix? An alternative is to have an "arithmetic progression" class.
+*** May implement this change soon.
+** NEXT: Remove the "global_obj_fn" meme switch, and delete all code pertaining to objective functions other than llr_pop:
+*** Edit subseq7.c, init.c, and branching_search.c.
+**** Remove use of "global_fns.c" module.
+**** I will leave init.c alone, except I will delete the switches controlling obj fn behaviour; we may want to investigate obj fns more later, so it seems rash to delete ALL the code now.
+** Testing substring search:
+*** What tests shall I perform?
+**** Just run MEME and check that tracewrites conform with expectations.
+**** With w = 10, and with w = range.
+**** With oops and with zoops (=> single or multiple nsites values).
+**** With and without "pal".
+*** What infrastructure should I use to perform the tests? -> Probably just tracewrites as per usual.
+**** Print entry to functions and hash table nbins.
+**** Print objective function score and position (wihtin dataset) of each seed evaluated, for each (w,nsites) combination.
+** Compiling...
+*** When setting the final sp_matrix scores according to the best seeds in the respective heaps, the dimensions of the spoint matrix must be known. This information is determined within "create_spoint_matrix", but is currently not stored. I don't want to re-calculate it => create an "SP_MATRIX" object.
+** Creating a new module, "sp_matrix.c.h".
+** Debugging:
+gdb meme.bin
+
+set args seqs.s -text -dna
+break starts.c:305
+run
+
+*** The elements in S_POINT array "curr_sp_row" (in starts.c) cannot be accessed. -> Removed bug.
+*** A segmentation fault is occuring when I use the "add_node_heap" function in subseq7 at line 465 (during "update_s_point_heaps"). Am I violating the preconditions of this method, or is there a bug inside the heap.c code?
+**** The seed_heap of "curr_sp" seems to have some problems. Eg its "max_size" attribute appears to be 0. Is it being created incorrectly?
+***** create_spoint_row is receiving a heap_size argument of zero.
+
+

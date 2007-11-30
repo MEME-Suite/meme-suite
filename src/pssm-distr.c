@@ -11,6 +11,8 @@
 
 #include "macros.h"
 #include "pssm-distr.h"
+#include "user.h"
+#include <assert.h>
 
 static double *calc_pssm_pdf(
   int w,		/* width of PSSM */
@@ -19,7 +21,8 @@ static double *calc_pssm_pdf(
   double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for
 			   j_th letter in i_th column of motif;
 			   entries in PSSM are in range [0..range] */
-  double *prob		/* 0-order Markov background model */
+  double *prob,		/* 0-order Markov background model */
+  double psfm[MAXSITE][MAXALPH] /* psfm corresponding to the pssm */
 );
 
 /**********************************************************************/
@@ -49,7 +52,7 @@ extern double *calc_pssm_cdf(
   int size = w*range+1;			/* size of cdf array */
   double *pdf = NULL;	 		/* probability distribution */
 
-  pdf = calc_pssm_pdf(w, alen, range, pssm, prob);
+  pdf = calc_pssm_pdf(w, alen, range, pssm, prob, NULL);
   if (!pdf) return NULL;
 
   /*for (i=0; i<size; i++) fprintf(stdout, "pdf %d %17.5e\n", i, pdf[i]);*/
@@ -79,6 +82,12 @@ extern double *calc_pssm_cdf(
 	Returns an array of pdf values:
           pvalue[x] = Pr(score == x)
 	for 0 <= x <= range*w.
+
+        ALTERATION TO INTERFACE, on 17-08-06:
+        If "prob" is non-null, then calculate the pdf using that
+        background model. In this case, the psfm must be null. Otherwise,
+        calculate the pdf under the specified psfm instead (in which case
+        the psfm must be non-null).
 */
 /**********************************************************************/
 static double *calc_pssm_pdf(
@@ -88,9 +97,15 @@ static double *calc_pssm_pdf(
   double **pssm,	/* scaled, integer PSSM: pssm[i][j] is score for
 			   j_th letter in i_th column of motif;
 			   entries in PSSM are in range [0..range] */
-  double *prob		/* 0-order Markov background model */
+  double *prob,         /* 0-order Markov background model */
+  double psfm[MAXSITE][MAXALPH]
+                        /* psfm corresponding to the pssm */
 )
 {
+  // Check validity of prob/psfm combination:
+  assert((prob == NULL) || (psfm == NULL));
+  assert(!((prob == NULL) && (psfm == NULL)));
+
   int i, j, k;
   int size = w*range+1;			/* size of pdf array */
   double *pdf_old=NULL, *pdf_new=NULL;
@@ -112,7 +127,19 @@ static double *calc_pssm_pdf(
     for (j=0; j < alen; j++) {		/* loop over letters */
       int score = (int) pssm[i][j];	/* get integer PSSM entry */
       for (k=0; k<=max_score; k++) {
-	if (pdf_old[k] != 0) pdf_new[k + score] += pdf_old[k] * prob[j];
+        /* Calculate the probability under either the background frequency or
+           the motif psfm, as appropriate: */
+        double curr_prob;
+        if (prob != NULL) {
+          curr_prob = prob[j];
+        }
+        else {
+          curr_prob = psfm[i][j];
+        }
+        if (pdf_old[k] != 0) {
+          pdf_new[k + score] += pdf_old[k] * curr_prob;
+        }
+
 	if (k+score >= size) {
 	  fprintf(stderr,
 	    "calc_pssm_pdf error: i=%d j=%d k=%d max_score=%d score=%d size=%d\n",

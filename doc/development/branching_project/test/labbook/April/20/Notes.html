@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <title>Notes</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+  <meta name="generated" content="2007/01/05 09:39:01" />
+  <meta name="author" content="Thomas Whitington" />
+  <style type="text/css">
+  html {
+	font-family: Times, serif;
+	font-size: 12pt;
+  }
+  .title { text-align: center; }
+  .todo  { color: red; }
+  .done { color: green; }
+  .timestamp { color: grey }
+  .timestamp-kwd { color: CadetBlue }
+  .tag { background-color:lightblue; font-weight:normal }
+  .target { background-color: lavender; }
+  pre {
+	border: 1pt solid #AEBDCC;
+	background-color: #F3F5F7;
+	padding: 5pt;
+	font-family: courier, monospace;
+  }
+  table { border-collapse: collapse; }
+  td, th {
+	vertical-align: top;
+	border: 1pt solid #ADB9CC;
+  }</style>
+</head>
+
+<body>
+<h1 class="title">Notes</h1>
+
+<h2><a name="sec-1">QUESTIONS:</a></h2>
+
+<h1>TASKS TODAY:</h1>
+<ul>
+  <li>Transferred to working on macintosh.</li>
+  <li>Have I already fixed Makefile.am? The old notes (march 30th) claim that
+    this was partly completed. However the file Makefile.am itself has
+    obviously (according to inspection) not had its conflicts resolved. This
+    is consistent with the notes from 30/03. =&gt; I need to finish this.
+    DONE.</li>
+  <li>Fix hash situation. Contents of the merge working copy looks
+    incorrect.<br />
+  </li>
+  <li>Why is "branching_search_tests.c" still present in the working copy?
+    Shouldn't I delete it??<br />
+
+    <ul>
+      <li>=&gt; Go over MERGE working copy, and find any files such as this,
+        which should be deleted. There may also be functions that were only
+        temporary, which should be deleted.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2><a name="sec-31" id="sec-31">OTHER TASKS:</a></h2>
+<ul>
+  <li>Migrate lab-book system prior to finishing merge.<br />
+  </li>
+  <li>Introduce a copy of Makefile.am, with history, into the working copy on
+    tlb-ohayo, once the command-line svn client has been updated.<br />
+  </li>
+  <li>I'm not very happy with "utility.c" -&gt; Perhaps I should modify it
+    berfore merging to the trunk?<br />
+  </li>
+  <li>Info needed from Tim:<br />
+
+    <ul>
+      <li>He removed hash.c.h from our branch when it was first created (he
+        replaced it with hash_table.c.h and I think hash_alph.c.h as well).
+        What should be present in the final (merged) trunk??<br />
+      </li>
+      <li>How should we resolve the branch and trunk conflicts in
+        "usage-reports"?<br />
+      </li>
+    </ul>
+  </li>
+  <li>Need to test implementation of e_cons (as done on 20-2-07).<br />
+  </li>
+  <li>Fix parallel MEME before completing merge into trunk.<br />
+  </li>
+  <li>Address recent "FIXME"s - including function with wierd parameters.<br
+    />
+  </li>
+  <li>MAYBE Re-run or "fix" the required experiments that were affected by
+    the PC calculation bug in challenge_reps_jaspar.<br />
+
+    <ul>
+      <li>I re-ran the class, bf 2 experiment, which contributed an incorrect
+        data point to plot I. The difference this makes is miniscule, and the
+        process was very fiddly and possibly error prone =&gt; May not be
+        worth removing these mistakes. Ask Tim about it.<br />
+      </li>
+    </ul>
+  </li>
+  <li>Ask Tim about read_logodds: (This relates to the calc_site_id_err
+    program)<br />
+
+    <ul>
+      <li>Should I really be using it? The &lt;evalue&gt; and &lt;pair&gt;
+        fields are irrelevant in our case.<br />
+      </li>
+      <li>The function seems buggy. It does not seem parse the header line
+        according to the make_logodds output format (which I have assumed
+        it's supposed to). Should I try to "fix" it?<br />
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h2><a name="sec-41" id="sec-41">WORKING:</a></h2>
+<ul>
+  <li>Resolving Makefile.am conflicts:
+    <ul>
+      <li>I *think* I've resolved this conflict, although the GUI made it
+        difficult.</li>
+    </ul>
+  </li>
+  <li>Fixing hash situation:
+    <ul>
+      <li>Emailed charles about .h files (and where they should live). When
+        he emails back, decide how to deal with hash (it needs to be replaced
+        by the modules "hash_table" and "hash_alph") and make these
+      changes.</li>
+    </ul>
+  </li>
+</ul>
+
+<p class="author">Author: Thomas Whitington</p>
+</body>
+</html>

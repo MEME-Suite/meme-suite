@@ -1,0 +1,161 @@
+<HTML>
+<PRE>
+01-06:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Finishing update to gen_from_pwm.py so that it can print the IC of the aligned sites (+ their borders) if the "ic_only" switch is specified:
+  * 
+
+- Adjust experiment framework so PC calculations are performed using the new set of tools.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Finished updating gen_from_pwm.py. Now, test that the IC of the columns is correct, by looking at some very simple examples (ie small n):
+  * Inspecting the results of the commands:
+echo "5 5 5 3 3 3 1 1 1" | ./gen_jaspar_pwm.py -s 1 -strata 5 | ./gen_from_pwm.py -s 2 -dna -ic_only -o 20 -n 4 -l 50
+echo "5 5 5 3 3 3 1 1 1" | ./gen_jaspar_pwm.py -s 1 -strata 5 | ./gen_from_pwm.py -s 2 -dna -o 20 -n 4 -l 50 > seq1.tmp
+    + The reported IC of each of the columns is correct, as seen by inspecting seq1.tmp.
+  * Improving the IC calculations to use background frequencies estimated from the dataset:
+    +
+import seq_utility
+dataset = ["AAAA","CC","GG","T"]
+seq_utility.get_lett_freqs(dataset,"ACGT")
+    + DONE.
+  * Reasonably confident that the -ic_only switch works. Now, run gen_from_pwm with the ic_only switch to estimate how often shifting "wins" (ie gives a higher total ic by including non-motif columns):
+
+- To do this, run gen_from_pwm 100 times, using unique seeds for gen_jaspar_pwm and gen_from_pwm each time. Use the same inputs to gen_jaspar_pwm.py as were used in our JASPAR2 experiments. For each of these gen_from_pwm runs, pipe its output to a script "get_best_shift_amount", which simply returns the shift (from -3 to +3 inclusive) that gives the highest sum of IC values:
+  * 
+alias calc 'awk "BEGIN{ print \!* }"'
+rm -f best_shift_amounts.txt
+touch best_shift_amounts.txt
+set i = 1
+while ($i <= 200)
+  set seed_1 = $i
+  set seed_2 = `calc $i + 1`
+  set col_ics = "5 5 5 4 4 3 2 2 1 1"
+  set actual_ics = `echo $col_ics | ./gen_jaspar_pwm.py -s $seed_1 -strata 5 | ./gen_from_pwm.py -s $seed_2 -dna -ic_only -o 20 -n 20 -l 600`
+  set best_shift_idx = `echo $actual_ics | ./get_best_shift_amount.py`
+  echo `calc $best_shift_idx - 3` >> best_shift_amounts.txt
+  @ i = $i + 2
+  end
+
+
+  * Looking at 10 examples and seeing whether the value printed out is correct: Adding extra line to just print the actual ics.
+    +IN THE LOOP:
+echo $actual_ics >> best_shift_amounts.txt
+0.146506353038 0.0163109832833 0.0754019544174 2.02424754625 1.98993631666 1.98993631666 1.52730830091 1.55172535021 1.10797706099 0.735040328448 1.10606593718 0.190875968211 0.047657842402 0.142121663129 0.093935344013 0.148904176824
+-1
+0.0838392294338 0.160776326145 0.0733486011305 2.00819852305 1.9461935563 2.00819852305 1.71870131759 1.53872009934 0.854027695822 0.224926931187 0.855188027695 0.531379245292 0.118347725088 0.115811139148 0.0131638737519 0.0151925300371
+0
+0.136470090247 0.102498950821 0.228467024949 1.99951918178 1.99089174387 1.99089174387 1.99951918178 1.97615325805 1.3685237262 0.779397283233 0.781861340239 1.2329378557 0.459048340424 0.140154711703 0.0135129115292 0.304265250058
+0
+0.0550003420812 0.0924387549717 0.0694675123692 2.05189757885 2.0086822431 1.96109563887 1.50118023928 1.71990595577 1.39758247772 0.505116129317 1.05880826249 0.145922705039 0.493665664669 0.0668696187337 0.0545996837057 0.260833975329
+0
+0.14652038883 0.0142909039879 0.0413918573978 1.97709959789 1.97709959789 2.01693039595 2.0106187468 1.40390229095 1.37323391288 1.08596990194 0.473748669524 0.994234549129 0.498503871386 0.0149220689028 0.0724009321072 0.250458383106
+0
+0.0615927631444 0.0393032067035 0.0140692622464 2.01158797428 2.00433459026 1.98945884022 1.98945884022 1.72434760808 0.853572848057 1.40065966196 0.850990054774 0.351061392691 0.31546166892 0.139088081694 0.258522318246 0.046095025448
+0
+0.0528181222677 0.0710185820963 0.0282001023534 2.04890960048 1.97994234766 1.97994234766 1.54370938525 2.0086822431 0.959106772769 0.411199581741 0.778101303503 0.331953097378 0.254462534488 0.123072156707 0.25088873149 0.0482104746376
+0
+0.125473213717 0.0658393551289 0.0969961740364 1.95642218146 2.0038523255 1.95642218146 1.41152511159 1.95642218146 1.26429646327 0.605683949175 0.873363094919 0.300964866145 0.755523806239 0.0358730747849 0.0349754725438 0.0577985677719
+0
+0.0126654945201 0.0716233990325 0.239988623055 2.01110327915 1.9851686486 1.9851686486 2.02473667832 2.01110327915 1.70075009297 0.552745247415 0.0549468924729 0.102922749808 0.444960084159 0.144809677615 0.198001428516 0.0393805650879
+0
+0.316962447197 0.167126687308 0.0612789559167 2.04692104739 1.96625398841 1.98231559222 1.98231559222 1.35882292426 1.22225188717 0.625821124401 0.453483891019 0.126978271029 0.247264063239 0.0930339705036 0.0747896196767 0.225787812867
+0
+   + The actual calculated IC values are consistent with the best shift indexes reported in the above output. I am fairly confident that the IC values reported correspond correctly to the aligned sites and their width-3 borders, so the shift idxs reported are probably correct.
+  * Running 100 replications: As above.
+
+- 
+set i = 1
+while ($i <= 200)
+  set seed_1 = $i
+  set seed_2 = `calc $i + 1`
+  set col_ics = "5 5 5 4 4 3 2 2 1 1"
+  echo $col_ics | ./gen_jaspar_pwm.py -s $seed_1 -strata 5 | ./gen_from_pwm.py -s $seed_2 -dna -o 20 -n 20 -l 600 > ! seqs_$i.tmp
+  @ i = $i + 2
+  end
+
+- Looking at amount of spurious shifting that occurs in MEME when high IC columns are located at either side of the planted motif:
+rm -f best_shift_amounts.txt
+touch best_shift_amounts.txt
+set i = 1
+while ($i <= 200)
+  set seed_1 = $i
+  set seed_2 = `calc $i + 1`
+  set col_ics = "5 5 4 2 1 1 2 3 4 5"
+  set actual_ics = `echo $col_ics | ./gen_jaspar_pwm.py -s $seed_1 -strata 5 | ./gen_from_pwm.py -s $seed_2 -dna -ic_only -o 20 -n 20 -l 600`
+  set best_shift_idx = `echo $actual_ics | ./get_best_shift_amount.py`
+  echo `calc $best_shift_idx - 3` >> best_shift_amounts.txt
+  @ i = $i + 2
+  end
+
+chromo.imb.uq.edu.au-50% challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -F -dna -S -mod oops -F -text -S -pc 21 -dir llr_pop -f -S -global_obj llr_pop
+-> Stopped for a while; MAYBE CONTINUE LATER.
+
+- Directly answering the question "how much of the reduction in PC (from maximum possible PC of 1) is due to completely-wrong sites being inserted?":
+  * The TOTAL number of shifts greater than 3 away or less than <-3 away is:
+gawk 'BEGIN {big_shifts = 0}; big_shifts = big_shifts + $1 + $9 ; END {print big_shifts}' shift_counts.txt
+    + => A total of 396 sites were totally miss-placed. That's an average of 4 sites per replication. => 4*10 FP sites on average.
+    + 4*10FP => 4*10FN and 4*10 less TP (maximum TP is 20*10). => The impact on PC would be as follows:
+PC = TP / (TP + FN + FP).
+      - On paper: If PC was otherwise 1 for every case, then an average PC reduction of 0.43 would be expected if 4 out of 20 sites were missed completely.
+
+-
+challenge_reps_jaspar -n 20 -l 600 -w 10 -r 100 -pgm meme -F -dna -S -mod oops -F -text -S -pc 21 -dir llr_pop -f -S -global_obj llr_pop -S -b 2
+
+- VERY INTERESTING AND REVEALING:
+  * When run on the JASPAR2B challenge problem (with high IC columns at either end to prevent shifting) (see dir "/home/twhitington/SVN/SVNROOT/branches/branching_search/doc/development/branching_project/test/experiments/1-6/Testing_On_JASPAR2B/llr_pop"), there are ZERO cases of out 100 where more than 10 sites were predicted shifted 1 or 2 to the left. In fact, in 98 of the 100 cases, 10 or more of the predicted sites were exactly correct. HOWEVER, the mean PC on this new problem was only MARGINALLY higher than on the previous JASPAR 2 problem; 0.6652 cf 0.6355. THEREFORE, it seems RIDICULOUS to focus on site shifting during global search, if we are focusing on improving PC.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

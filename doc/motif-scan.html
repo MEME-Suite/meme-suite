@@ -1,0 +1,179 @@
+<!--
+FILE: motif-scan.html
+AUTHOR: William Stafford Noble, Charles E. Grant
+CREATE DATE: 12/12/04
+PROJECT: EVOMCAST
+$Log: motif-scan.html,v $
+Revision 1.10  2005/12/20 17:32:41  noble
+Add --max-seq-length option.
+
+Revision 1.9  2005/12/19 23:52:23  noble
+Move "--wiggle" option from future to present.
+
+Revision 1.8  2005/12/19 19:15:47  noble
+Add description of --wiggle option.
+
+Revision 1.7  2005/12/14 21:06:16  noble
+Remove one of the "bugs" from the bug list.
+
+Revision 1.6  2005/12/14 01:04:22  noble
+*** empty log message ***
+
+Revision 1.5  2005/12/14 01:01:17  noble
+*** empty log message ***
+
+Revision 1.4  2005/12/13 23:11:30  cegrant
+Fixed CVS Log keyword
+
+-->
+<head>
+<title>motif-scan</title>
+<body bgcolor=white>
+<center><h1>motif-scan</h1></center>
+
+<blockquote>
+
+<p><b>Usage:</B> <code>motif-scan [options] &lt;sequence file&gt; &lt;motif
+file&gt;</code>
+
+<P><B>Description:</B>
+<BLOCKQUOTE>
+
+Scan a sequence for occurrences of given motifs.
+
+<P>
+The algorithm is as follows:
+<PRE>
+S = a DNA sequence
+M = a motif frequency matrix
+B = the background frequencies of the four bases in S
+
+// Build matrix of all possible scores
+for i in nucleotide bases {
+  for j in positions of M {
+    foreground = M[j][i]
+    background = B[j]
+    score_matrix[i][j] = log_2(foreground / background)
+  }    
+}
+// Calculate p-values of all possible scores for motif sized windows
+// windows in the alignment.
+pvalues = get_pv_lookup(score_matrix, B)
+
+// Calculate score for each motif sized window in the alignment.
+for i in columns of A {
+  score = 0
+  for j in positions of M {
+    index = calculate the index of S[i + j] in the nucleotide alphabet
+    score = score + score_matrix[index][j]
+  }    
+  print pvalues[score]
+}
+</PRE>
+
+</blockquote>
+
+<P><B>Input:</B> 
+<UL> 
+
+<li>
+<code>&lt;sequence file&gt;</code> is a sequence in
+<A HREF="fasta-format.html">FASTA</A> format. 
+Only the first sequence in the file is used.
+
+<li>
+<code>&lt;motif file&gt;</code> is a list of motifs, in <A
+HREF="meme-format.html">MEME format</A>.
+
+</UL>
+
+<P><B>Output:</B>
+
+<BLOCKQUOTE>
+The output is in <A
+HREF='http://www.sanger.ac.uk/Software/formats/GFF/'>GFF</A> (version
+2) format.  The output contains two types of lines: one line per
+sequence, and one line per motif occurrence.  Sequences receive no
+score.  For motif occurrences, the score is an unadjusted p-value.  In
+addition, for motif lines, the optional "attribute" field contains two
+attributes: the motif number from the MEME file, and the sequence that
+the motif matches.</BLOCKQUOTE>
+
+<P><B>Options:</B>
+<UL>
+<li>
+<code>--motif &lt;int&gt;</code>
+Use only the specified motif from the motif file.
+The default behavior is to scan using each motif from the file in turn.
+
+<li>
+<code>--motif-name &lt;string&gt;</code> The motif ID to appear in the 
+<A HREF='http://www.sanger.ac.uk/Software/formats/GFF/GFF_Spec.shtml#standard_feature_table'>
+<code>&lt;feature&gt;</code></A>
+field of the output.  The default value is "motif".
+<li>
+<code>--pthresh &lt;float&gt;</code> The P-value threshold for displaying features.
+If the p-value of a feature is greater then this value, the feature will not be printed.
+The default value is 1e-6.
+
+<li>
+<code>--bgfile &lt;background file&gt;</code> The name of a file
+specifying background frequencies for each of the nucleotides.
+
+<li>
+<code>--max-seq-length &lt;int&gt;</code> The maximum length of an
+input sequence.  Default=1e6.
+
+<li>
+<code>--sequence-name &lt;string&gt;</code> The sequence ID to appear in the 
+<A HREF='http://www.sanger.ac.uk/Software/formats/GFF/GFF_Spec.shtml#standard_feature_table'>
+<code>&lt;seqname&gt;</code></A> field of the output.
+The default value is
+is ID of the sequence from the FASTA file.
+
+
+<li>
+<code>--wiggle</code> Produce <a
+href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle</a>,
+rather than GFF, output format.  The wiggle file contains one track
+per motif, sequence and strand.  Note that, because wiggle format does
+not allow overlapping occurrences of motifs, the output assigns each
+motif to the single left-most base in the occurrence.  Also, to allow
+reasonable visualization in the UCSC Genome Browser, scores in the
+wiggle output are reported as negative log (base 10) p-values.
+
+<li>
+<code>--pseudocounts &lt;float&gt;</code> 
+A pseudocount to be added to each count in the motif matrix, 
+weighted by the background frequencies for the nucleotides (Dirichlet prior), 
+before converting the motif to probabilities. 
+The default value is 0.1.
+
+<li>
+<code>--verbosity [1|2|3|4|5|6]</code> Set the verbosity of status
+reports to standard error.  The default value is 2.
+
+</ul>
+<p>
+<b>Warning messages:</b> None
+
+<p><b>Bugs and future enhancements:</b>
+
+<ul>
+
+<li>
+The <code>--motif</code> option should allow multiple motifs
+to be selected from the motif file.
+
+<li>
+Print motif consensus as part of feature properties.
+
+<li>
+Currently, the program prints one sequence line every time it
+encounters a new motif, resulting in multiple lines per sequence.
+
+</ul>
+
+</blockquote>
+</body>
+</html>

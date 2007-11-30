@@ -1,0 +1,92 @@
+<HTML>
+<PRE>
+29-05:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Write tool to parse sequence file to produce a list of known sites. DONE.
+- Write tool to calculate PC (from TP, FP, and FN) given lists of known and predicted sites. ALMOST DONE: TP can be calculated.
+- Compare PC calculations from that tool with PC calculations from -pc switch in MEME. Then, remove PC calculation code from MEME.
+  * Once ready to go, check that the PC calculations on some examples are exactly correct.
+  * THEN, run on zoops/tcm on the FM challenge problem and check that PC increases after branching, as an extra check that branching search operates correctly with zoops and tcm.
+
+- Merge changes on denim and chromo.
+- Finish testing meme for correctness under branching/(zoops/tcm)/(obj fns).
+- Run a JASPAR experiment to look at the effect of branching. RAISE PRIORITY OF THIS TASK.
+
+--------------------------------------------------------------------------------
+OTHER REMAINING TASKS:
+- Install/activate the windows manager that Rolv is using.
+- Manage space usage on chromo. I'm using several gigabytes and probably shouldn't be.
+- Review use of hash_table for determining whether a seed needs to be evaluated.
+- Optimise inner loop, and in doing so, study the effect of branching search on time usage.
+- Revert functions in branching_search.c to static after finished testing with branching_search_tests.c.
+- Clean up score_llr_pop, which we made a mess of about a month ago.
+- Clean up "TTT" tags. Use "FIXME" from now on so other people understand what the tags are.
+- Contact Amanda Carrozi to ask about PhD scholarship applications.
+
+--------------------------------------------------------------------------------
+WORKING:
+- mpant.awk:
+  * Tim's writing a gawk parser for the MEME output.
+  * Writing a parser for the sequence output-> Produce output similar to that of Tim's parser:
+    + Output lists to be ready by the PC calculator:
+      - LIST 1 KNOWN SITES:
+        [<Site>]*
+      - LIST 2:
+        [<Site>]*
+      - Here, <Site> = [<Sequence name> <Offset> <Width>]
+
+- What language should I write the sequence fasta file parser in?
+  * Tim's writing a gawk script to parse the MEME output.
+  * Will use python.
+
+- Changing MEME output so it prints motif being analysed when printing the sites predicted at a given point.
+  * It's not easy to print that information, because that information has not yet been recorded in any of the available datastructures. -> Changed MEME so it records "imotif" in the "Dataset" datastructure, in the highest loop of meme.
+
+- Finished "get_sites_fasta.py"
+  * gawk: Getting the number of words in a line:
+    + DONE.
+
+- Writing calc_pc.py python script:
+  * Checking algorithm for calculating TP: PAPER.
+  * 
+import calc_pc
+calc_pc.calc_overlap([5,9],[2,2])
+  * Formula for computing overlap is wrong...
+    + Wasted about two hours trying to get the god-damn formula: Next time, try drawing several examples (rather than just one or two) before trying to extract an algorithm. Also, don't muck around trying to make solution elegant. Eg in this example, shouldn't have tried to use min/max and reduce everything to a single formula; instead, use if/else...
+    + DONE.
+  * TESTING:
+    + CORRECT.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

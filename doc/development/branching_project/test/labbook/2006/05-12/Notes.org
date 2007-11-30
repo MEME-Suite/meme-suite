@@ -1,0 +1,88 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Implement function for doing width-branching.
+** Run those tests. Also, run an experiment to compare the performance of the new branching scheme against the old branching scheme. Intuitively, performance should be about the same. If it is much worse then I will need to investigate why.
+*** This will probably involve updating challenge_reps[_JASPAR] so that it calculates global search PC correctly (not presently done).
+** Address recent "FIXME"s - including function with wierd parameters.
+** Test and debug width-branching (tomorrow).
+** Make the requested chages to the branching search paper.
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Implementing width-branching:
+*** ALGORITHM:
+**** DO I NEED TO CONSIDER BOUNDARY CASES INSIDE THIS FUNCTION? If a new candidate seed is of length zero, or is of a length greater than the true max length of the sp_matrix, then I think I should IGNORE that seed. This check will probably need to be coded into this function.
+*** .DONE.
+** Compiling:
+*** .DONE.
+** Adding width-branching switch: DONE.
+** Test width-branching function: Is the correct sequence of seeds generated, and is "consider_seed" called correctly?? Check (in particular) that the full alphabet range is correctly used when appending a letter at either end.
+*** Running meme with width-branching and observing tracewrites:
+meme seqs.s -dna -text -mod oops -branch -branch_X 0 -branch_W
+
+gdb meme.bin
+set args seqs.s -dna -text -mod oops -w 15 -branch -branch_X 0 -branch_W
+break init.c:714
+run
+break branching_search.c:321
+continue
+*** We immediately encounter the problem raised above: The candidate seed is of a length less than the minimum length allowed by the sp_matrix. I think the easiest way to deal with this problem is to change the interface to "consider_seed". Instead of evaluating any seed that is novel, consider_seed should ignore a seed if its length places it outside the range encompassed by the sp_matrix.
+*** Another bug:
+**** A problem is occuring when the lowest-scoring seed in the heap has the same score (and indeed is identical) as the seed being added to the heap. Actually, this is not the case... INSTEAD: The node initially at the root of the heap's hash_table has a null str_seed field. This is because the heap is empty, because it has not had any items added to it yet (because neither substring search nor branching search has yet added any elements to the heap of this s_point).
+***** Aha! The problem is that the heap is judged as FULL, and yet has no elements in it. This is because the heap's max size is specified as ZERO. I think my branching search should be able to cope with an sp_matrix containing heaps of size zero. HOWEVER, has the "heap" class been designed such that it is valid for an instance to have a max_size of zero, or does the class have some invariant condition stating that max_size must always be greater than zero (inbetween function calls)??
+***** Currently the method "add_node_heap" IMPLICITLY ASSUMES that the heap has a max_size > 0. This is written into the method documentation: "If the heap is full, the new object is compared to the root object...".
+****** The heap is ALWAY full, since it has a max size of zero. Hence the root object will be inspected; add_node_heap assumes that (full => root node is set).
+****** Therefore it is invalid to call "add_node_heap()" on a heap with max_size of zero. This seems to imply that it is invalid to create a heap with a max_size of zero. => I have two choices:
+1. Modify heap.c and heap.h such that it is valid to have a heap with max_size of zero.
+- OR -
+2. Never create a heap with max_size = 0.
+******* In the second choice: I can either:
+A) ensure that the heap of EVERY s_point has a max_size >= 1,
+- OR -
+B) I can allow some s_points to have NO heap, and then deal with them especially.
+******* I like option 2A. Is it feasible?
+***** I think there MAY BE another bug in the order of the s_points whose heaps are branched from; otherwise I don't think the above error would have cropped up... or maybe not.
+*** Another bug:
+**** diff_2 is invalid inside npyb. This is because lett_idx + diff_idx2 is outside of the boundary of res. It seems strange that this bug has not been "sprung" already.
+**** I *think* I have fixed the bug, but this highlights that I need to go back and test npy calculations under previously-unconsidered parameter combinations.
+*** I am confident that evaluate_width_mutants generates the correct sequence of mutants, and calls consider_seed correctly.
+** Now: 
+*** DESIGN tests to check that global_search and choose_em_starts are working.
+**** Test to see whether choose_em_starts correctly chooses the highest S_POINT in each partition. Also check that the partitioning itself is correct.
+**** Test npyb innards, as I had started to do.
+** Listed set of things I want to test. Investigating an apparent bug in the final sp_matrix (seed strings don't appear to have been stored successfully):
+meme seqs.s -dna -text -mod oops -branch -branch_X 0 -branch_W
+
+gdb meme.bin
+set args seqs.s -dna -text -mod oops -branch -branch_X 0 -branch_W > & ! tmp.txt
+break starts.c:309
+run
+*** Fixed.
+** Now I'm encountering another bug: a wierd error is occuring during free_sp_matrix:
+"*** glibc detected *** double free or corruption (fasttop): 0x000000000124ab70 ***"
+*** I suspect this is related to the "fix" that I just made.
+*** str_seed is garbled in the case of interest. I'm not sure if this is relevant. It seems it may instead be related to the fact that a "free" has just been called.
+gdb meme.bin
+set args seqs.s -dna -text -mod oops -branch -branch_X 0 -branch_W > & ! tmp.txt
+break sp_matrix.c:194
+run
+**** I think it's because I'm trying to deallocate the same block of memory twice! Each s_point was set to point to the "str_seed" field of the best seed in its heap. I free that memory explicitly in "free_s_point", and then I free it again when free_s_point calls "destroy_heap"! The s_point does not "own" the e_cons0 or the cons0, and therefore I suspect that it shouldn't free them, IN THIS INSTANCE. HOWEVER, this may not necessarily be true in general; perhaps there are cases where "free_s_point" SHOULD destroy the e_cons0 and the cons0? If this is the case, then I suspect I will need to INSIST that an S_POINT never points to an e_cons0 or cons0 that "belongs" to another object. NOTE: This problem is yet again due to the fact that s_point was not encapsulated to start with (ie OO practices were not initially used 10 years ago!).
+***** free_s_point is currently only used inside free_sp_matrix. => Change its interface so it no longer frees e_cons0 and cons0.
+****** .DONE. -> fixed.
+** NEXT: Convert the {list of aspects that need testing} into a testing plan.
+
+
+
+
+

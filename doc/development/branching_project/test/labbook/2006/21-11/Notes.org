@@ -1,0 +1,86 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Implement wig file scanning program.
+*** Problem: If we store a sorted list of all windows and their scores, we would be storing > 1 billion windows. -> However this can easily be dealt with by only storing those windows with a non-zero score (the vast majority of windows will not contain data and hence will be irrelevant).
+** Implementing new branching search algorithm.
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Debugging and testing "get_seed_diffs()":
+*** Testing by placing a series of calls at the start of meme's main() fn. (see testing comment a few days ago for rationale).
+*** Compiling: .DONE.
+*** Inspecting computation using gdb:
+gdb meme.bin
+set args seqs.s -dna -text
+break seed_diffs.c:351
+run
+*** Finish debugging tomorrow: up to improving "print_seed_diffs" to print out arrays, in order to better visualise whether "get_seed_diffs" is correct.
+gdb meme.bin
+set args seqs.s -dna -text
+break seed_diffs.c:150
+break seed_diffs.c:410
+run
+*** Finicky c pointer crap/pass-by-value again. Very confusing.
+**** I *think* I *may* have fixed the bug.
+*** Now I'm getting some wierd behaviour from Resize; It is core dumpint in "to_e_seed" even though the parameters passed to it are perfectly reasonable. -> Perhaps I've used up all of the available memory??
+*** Can I print out memory usage via gprof??
+**** No success when running gprof on the crashed program.
+**** gprof output seems sensible when I move the exit(0) to before the memory bug, but can gprof output memory usage information??
+***** A website says that "ps" is useful for determining program memory usage.
+**** The problem is arising due to a bug stuffing up the data structures used by malloc.
+** Found the problem: I was not allocating space for the diff_column. Allocating this required space now. NOTE: Must write "destroy" function for the seed_diffs object next, and in this function, make sure that each individual diff column is destroyed, in addition to the diff_cols object itself.
+** Testing more seed inputs to "get_seed_diffs":
+*** Seems to be working.
+** Continue implementing new width branching:
+*** Implement the code that creates the seed_diffs (in both width branching and "ACGTX" branching), and then test it by inspecting the series of seed_diffs produced by each of the branching approaches.
+*** Implement the new "next_pY_branching" function.
+** Implementing "evaluate_ACGTX_mutants":
+*** .DONE.
+*** Wierd linkage errors when trying to compile: For some reason, the include statements don't seem to be working for "sp_matrix.h" and "seed_diffs.h", as some functions defined in these headers result in "undefined reference"s. These are LINKER errors, not compiler errors. Perhaps the error is in the Makefile??
+**** Aha! The error IS in the Makefile, and it is exactly what I expected in the first place: the src files were not specified in the "...bin_SOURCES" section of the Makefile. NOTE however that they WERE specified for meme, just not for the "calc_site_id_err" program, which resulted in my confusion!!!
+** Implementing "evaluate_seed_DP":
+*** NEXT...
+** Preparing to convert more CAGE tracks into hg16.
+** OLD WORK: Converting HBY.wig to use NCBI build 34 coordinates. -> Will have to convert to BED format first, as that is what the tool uses as input:
+*** Apparently it is necessary to have each coordinate span at least two nucs.
+gawk '/chrom/ {split($2, arr, "="); chr = arr[2]}; /^[[:digit:]]/ {print chr" "$1" "($1 + 1)" "HBY" "$2}' HBY.wig > ! HBY.bed
+gawk '/chrom/ {split($2, arr, "="); chr = arr[2]}; /^[[:digit:]]/ {print chr" "$1" "($1 + 1)}' HBY.wig > ! HBY.coords
+*** Successfully ran liftOver. -> "/home/t.whitington/CAGE-Epigenome/HBY_Jul2003.bed"
+*** Converting back to wig format:
+gawk 'BEGIN {chrom = ""}; /chr/ {if ($1 != chrom) {chrom = $1; print "variableStep chrom="chrom}; print $2" "$4}' HBY_Jul2003.bed > ! HBY_Jul2003.wig
+*** Need to sort lines according to first field, for each chromosome (f**k), as the conversion utility seems to have put some records out of order...
+python
+import fileinput
+outfile = file("HBY_Jul2003B.wig", 'w')
+file1 = fileinput.input("HBY_Jul2003.wig")
+curr_coord_array = []
+for line in file1:
+  if (line.split()[0] == "track"):
+    print >> outfile, line
+  elif (line.split()[0] == "variableStep"):
+    if (len(curr_coord_array) > 0):
+      # Have processed a chromosome => print the sorted pairs:
+      curr_coord_array.sort()
+      for pair in curr_coord_array:
+        print >> outfile, pair[0], pair[1]
+      curr_coord_array = []
+    print >> outfile, line
+  else:
+    # Add line to array which will then be sorted
+    curr_coord = (int)(line.split()[0])
+    curr_score = (int)(line.split()[1])
+    curr_coord_array.append([curr_coord,curr_score])
+
+file1.close()
+*** Tracks seem to be loaded up correctly. Next, "test" the tracks by comparing against the sanger browser provided by epigenome.org, to see if chromosome positions are indeed correct.

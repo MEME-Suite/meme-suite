@@ -1,0 +1,67 @@
+<HTML>
+<PRE>
+
+31-01:
+--------------------------------------------------------------------------------
+TASKS TODAY:
+- Ask Tim about the addition of "NULL" SEED objects to heaps, and the returning of "NULL" SEEDs from align_top_subseqs when the number of "maxima" is too small:
+  * Prepare summary of situation DONE.
+  * Present it to Tim (SOON).
+
+- Finish planning of branching search module
+  * Plan the "nextPy" method. DONE.
+  * Write pseudo-code for next_pY, branching_search, seed_bsearch, and evaluate_seed_prime (TO EVALUATE A SEED: Establish the pY arrays for all the n sequences, and then call align_top_subsequences with a dummy s_points array of length 1 used to store the result).
+
+- Do a round of tidying up (and possibly improving documentation) before implementing branching search.
+
+--------------------------------------------------------------------------------
+WORKING:
+- Summary of "NULL" SEED object problem:
+  * A NULL character string (as revealed by gdb) was passed to "hash_keys", the hashing function of hash_table.c
+  * The calling function was "add_node_heap". ie a SEED object with a NULL str_seed was added to the heap.
+  * The function calling "add_node_heap" was "update_s_point_heaps", in subseq7.c. It attempted to add a NULL node because a NULL node was placed in one of the s_points during "align_top_subsequences". I THINK this occured because there were "not enough maxima" for the seed for that particular s_point. It therefore seems VALID for a null node to be added to the heap; the question is, should the heap accept nodes with a NULL string? Perhaps I should intervene and explicitly reject SEEDs from the heap if their string is NULL.
+
+- OTHER QUESTIONS FOR TIM:
+  * Changes to implementation of "copy_seed"; decided to copy the serial_number into the new SEED.
+
+- Finishing planning of branching search module:
+  * Need to understand the system of pYs/scratch arrays etc.. Do this next, to tie my understanding of (the implementation of the dynamic programming and recording of results) together. DONE.
+
+- pY arrays in sample objects:
+  * Things I find confusing:
+    + ic strand: When, where, and why is this used???
+  * SUMMARY of pY arrays:
+    + Each "sample" object represents a sequence.
+    + Each sample contains an 2 dimesional array, pY. pY[0] holds p(Y_j | theta_1) "for both strands"; I think it holds all the BEST pr values (out of the two strands) when ic != 0.
+    + pY[1] holds the pr values for the + strand.
+    + pY[2] holds the pr values for the - strand.
+    + "p(Y_j | theta_1)" means "The array of Pr(Yij | theta_1) values for all j, for the given sample/sequence i".
+    + pYic is a separate array, used when (ic != 0). It seems to be used to INDICATE which strand has the best score, or something like that...
+  * SUMMARY of ic:
+    + (ic == true) => An inverse complement must be determined.
+    + If ic is false, then (next_pY / get_pY) is only performed once, using the pY[0] array of the samples. OTHERWISE, (next_pY / get_pY) is performed once using pY[1] and once using pY[2]. In the latter case, the function that established the pY values then inspects the pY[1] and pY[2] arrays and uses their values to fill in the pY[0] array (for each sample).
+  * SO: The only thing I need to understand more is (THE PARTICULARS about how pY[0] is instantiated from pY[1] and pY[2] in the case when ic is true). I do NOT need to consider which pY is being used inside my next_pY function; the only thing that the "pYindix" argument does is to (specify which pY array is the one to use).
+
+- Writing pseudo-code for branching search module:
+  * A concern: Tim has recommended that I simply modify dsearch.c, rather than making my own file from scratch... I'd be using around 100 lines of code from that file as a kind of guide. I don't know if that would help me alot.
+  * FIRST: Do cvs update and see if oops model test succeeds.
+
+- Running "make test" with updated version:
+  * Yes; it works now. Now the only one that fails is the "tcm" test.
+
+- Writing pseudo-code for branching search module in file "bs_pseudocode.c", on chromo.
+  * ... I THINK I MIGHT HAVE WASTED A BIT OF TIME WITH THE WHOLE "k%(L-1)" BUSINESS:
+    + Surely I should simply calculate the score of the UNMUTATED SEED right at the start, and then simply use that result when calculating the scores of all seed_primes via "next_pY". This would be neater (as the initial seed would have "get_pY" called on it and all the seed_primes would have next_pY called on them), and would [take the same amount of time]... HANG ON - MAYBE NOT: The problem is that the "previous round" of pY results (which are used in order to perform dynamic programming) are over-written by each call to next_pY...
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</HTML>
+

@@ -1,0 +1,70 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** LATER: Make the requested chages to the branching search paper.
+** Implement function for doing width-branching. (AFTER TESTING REGULAR BRANCHING).
+** Address recent "FIXME"s.
+** Test and debug regular branching.
+** Test and debug width-branching (tomorrow).
+** Issue: I may need to deal explictly with the generation of "length zero" seeds; these seeds would need to be disregarded (perhaps in the exact same way that non-novel seeds are disregarded).
+* OTHER TASKS:
+** Delete tmp_heap in s_point object (maybe).
+** Propose changes to "do_branch()" for introducing branchW.
+** Start implementing branchW changes as proposed in impl.html.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+** Make "new" meme work in "parrallel" mode.
+* WORKING:
+** Still testing/debugging new regular branching:
+*** Problem: I think it is inside npyb this time. -> Using gdb to investigate:
+gdb meme.bin
+set args seqs.s -branch_X 0 -dna -text -branch -mod oops -w 3
+break calculate_p_y.c:239 if ((new_seed[0] == 'C') && (new_seed[1] == 'X'))
+run
+**** No, now I think the problem is that the diff_idxs are incorrect.
+**** Fixed that problem, but I think there's still ANOTHER problem with npyb -> using gdb:
+gdb meme.bin
+set args seqs.s -branch_X 0 -dna -text -branch -mod oops -w 3
+break calculate_p_y.c:239 if ((new_seed[0] == 'C') && (new_seed[1] == 'X'))
+run
+break calculate_p_y.c:554
+continue
+*** Testing with longer sequences:
+meme seqs.s -branch_X 0 -dna -text -branch -mod zoops > & ! tmp_npy.txt
+*** I want to test the npy calculations under each of the following scenarios:
+|               |          | n_diffs  |          |
+|               |          | 1        | 2        |
+| new_old_shift | 0        | DONE     | DONE     |
+|               | negative | DO LATER | DONE     |
+|               | positive | DO LATER | DO LATER |
+*** Checking whether the scores are correct:
+**** Just a rough check; get_max and ats have not changed, so they should work, provided that the pY arrays are correct (which I have verified to some extent).
+**** Sequences obtained by get_max look plausible.
+**** LLR_POP values look reasonable.
+*** Running NEW regular branching search on FM challenge problem. We expect it to give a great improvement in performance. If it does, it gives us greater confidence that bs (including seed evaluation) is correct.
+For 100 FM datasets, run meme with the following switches:
+-dna -mod oops -w 15 -branch -branch_X -1
+VS
+-dna -mod oops -w 15
+**** In /home/twhitington/temporary/28-11/test_new_branching/branch:
+challenge_reps -n 20 -l 600 -w 15 -p 0.7333 -r 100 -chall_prob FM -f -pgm meme -F -dna -F -text -S -mod oops -F -branch -S -branch_X -1
+***** CORE DUMPS OCCURING. -> Debugging.
+meme TMP_seqs/challenge_reps.19457.i.1.p.tmp -dna -text -mod oops -w 15 -branch -branch_X -1
+meme TMP_seqs/challenge_reps.20919.i.1.p.tmp -w 15 -dna -text -mod oops -branch -branch_X -1 -print_pred
+****** Annoying. The core dumping is only occuring when I run the job on compute nodes; NOT when I run it on the head node...
+******* I suspect this bug will take some killin'!!
+******* The only explanation I can currently think of is that the request to malloc (in "P_PROB maxima = (P_PROB) mymalloc(n_maxima * sizeof(p_prob));") cannot be satisfied, hence returning NULL. This might occur because malloc has run out of memory, or ...?
+******** I don't think meme has run out of memory; top does not indicate significant memory usage for the above command.
+******** The net suggests that "trashing" the memory allocation tables can cause malloc to return null. => Trying using efence.
+******** TOMORROW: Try to use efence to track down the bug causing mymalloc to (apparently) return NULL. PROBLEM: It seems that efence doesn't work on the compute nodes, and yet the symptom is currently only triggered on these nodes (not on the head node).
+********* ON HEAD NODE:
+.
+.
+.
+ElectricFence Exiting: mprotect() failed: Cannot allocate memory
+********** Finish tomorrow.
+

@@ -1,0 +1,10 @@
+Hi Tim,
+
+I'm up to the stage of testing branching_search, and I was hoping you could give me some advice on this matter.
+
+I intend to do "unit testing" of my branching_search module in isolation, rather than just calling branching_heap from within subseq7 and debugging from there. The current question is how I should do this. If you recall, Charles Grant from Washington asked if I could have a look at "check" for this purpose. I have installed check and have started to learn it, but I thought I should ask you if this is what you want me to do. It will take me a bit of time to go through the "check" tutorial before I will be able to use it to test "branching_search.c". The alternative is that I write my own test program, as I did when testing the SEED objects.
+
+Which approach would you suggest?
+
+Cheers,
+Tom.

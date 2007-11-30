@@ -1,0 +1,64 @@
+#+OPTIONS: ^:nil num:nil H:1 *:t \n:t
+
+* QUESTIONS:
+* TASKS TODAY:
+** Finish hashtable size fixme.
+** Read Bernie Carroll's papers a bit.
+** Preview the SVN merge.
+* OTHER TASKS:
+** Info needed from Tim:
+*** He removed hash.c.h from our branch when it was first created (he replaced it with hash_table.c.h and I think hash_alph.c.h as well). What should be present in the final (merged) trunk??
+** Need to test implementation of e_cons (as done on 20-2-07).
+** Fix parallele MEME before completing merge into trunk.
+** Address recent "FIXME"s - including function with wierd parameters.
+** MAYBE Re-run or "fix" the required experiments that were affected by the PC calculation bug in challenge_reps_jaspar.
+*** I re-ran the class, bf 2 experiment, which contributed an incorrect data point to plot I. The difference this makes is miniscule, and the process was very fiddly and possibly error prone => May not be worth removing these mistakes. Ask Tim about it.
+** Ask Tim about read_logodds: (This relates to the calc_site_id_err program)
+*** Should I really be using it? The <evalue> and <pair> fields are irrelevant in our case.
+*** The function seems buggy. It does not seem parse the header line according to the make_logodds output format (which I have assumed it's supposed to). Should I try to "fix" it?
+* WORKING:
+** Dealing with seed-hashtable size fixme:
+*** .DONE.
+** Implementing e_cons switch (finally!):
+*** .DONE.
+** No network -> Reading papers.
+** Previewing the SVN merge:
+*** We want to merge {the changes that have occured in the trunk since I branched from it} into my branch, before merging my branch into the trunk. However we first want to check that all of the changes WE have made should be retained for the final merge into the trunk.
+*** -> Reviewing all differences between the current revision and revision 444 of our branch (ie the branch when it was first created). A summary of the key differences:
+**** In /doc/development, we have put alot of stuff that is not relevant to the user at all, and should not be included. I think it is important that we remove my labbook from the svn repository...
+***** The requirements and implementation specs in this directory are outdated. But perhaps they should be deleted now anyway?
+***** We made a "scripts" directory inside this dir, and I have placed a number of useful tools there. HOWEVER, I'm not sure whether they are relevant to future work on/with MEME. I need to decide which (if any) should be retained for future use (I suspect the "jaspar challenge problem" scripts should be retained", and I should place these scripts in the /scripts directory.
+***** What is the "scripts" directory currently used for in the trunk? Will it make sense to place our new scripts there?:
+****** Not sure. I couldn't get a graphical representation of the differences between the trunk at the HEAD and at revision 444.
+**** We've added a bunch of scripts to the "/scripts" directory:
+***** I THINK that these have all been superceded by scripts hidden away in the "/doc/development" dir => we should delete these ones.
+**** Our most significant changes have been inside the "/src" directory (obviously):
+***** The following files have been svn added since I started working:
+- branching_search_tests.c, calc_site_id_err.c, calculate_p_y.c, partition.c, seed_diffs.c, seed_tests.c, seed.c, sp_matrix.c, utility.c.
+- calc_site_id_err.h, calculate_p_y.h, partition.h, seed_diffs.h, seed.h, seed-tests.h, sp_matrix.h, utility.h.
+****** Out of these, we probably should delete branching_search_tests.c. calc_site_id_err.c should probably also go, because it was used for studies in our project but probably won't be used in the future - HOWEVER, it will be retained in the svn repository, so we can always resurrect it if we want.
+***** The following files have been svn removed:
+hash.c, hash.h
+****** Tim deleted these before I started working on the project. By performing a search in the most recent revision of the trunk, it looks as though hash_table.c.h has replaced hash.c.h. However this is a bit confusing -> I will NEED TO ASK TIM ABOUT THIS ONE.
+***** The following files have been edited:
+****** 25 .c files, 24 .h files, and Makefile.am.
+****** The changes that I choose to incorporate will need to be reconciled one-by-one.
+*** Summarising differences between trunk @ 444 and trunk @ HEAD:
+**** Many many files have been added to src, scripts, doc and website. tests has been re-organised.
+**** MOST IMPORTANTLY: In /src, 13 .c files have been EDITED.
+***** These edits are mostly very minor. The only notable exceptions (that include large edits) are mast-util.c and ureadseq.c. Therefore I predict that our edits will not overlap the trunk edits very much at all.
+*** Previewing the merge:
+**** We will ALL the differences in the trunk (from HEAD to revision 444) into our branch@HEAD.
+**** I will do the merge into an extra working copy of the branchg_search branch.
+**** Doing dry run.
+**** Doing merge itself. Continue on Sunday.
+
+
+
+
+
+
+
+
+
+
