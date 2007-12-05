@@ -81,7 +81,8 @@ MEME_FILES = $(JSFILES) \
 	meme-output-example.html \
 	motif-format.html \
 	papers.html \
-	release_notes.html 
+	release_notes.html \
+  search.html
 
 MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
 

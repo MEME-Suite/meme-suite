@@ -19,12 +19,14 @@ var TREE_ITEMS = [
         ['</a><font class=menufont><b>Menu</b></font>', ,
                 ['</a><font class=menufont>Submit A Job</font>', ,
                         ['Discover New Motifs', 'meme.html'],
-                        ['</a><font class=menufont><a href="mast.html">Search Using Motifs</a></font>', , 
-                          ['MAST', 'mast.html'],
+                        ['</a><font class=menufont><a href="search.html">Search Using Motifs</a></font>', , 
                           ['FIMO', 'mast.html'],
+                          ['MAST', 'mast.html'],
                           ['beadstring', 'mast.html'],
+                          ['mcast', 'mcast.html'],
                           ['MIAO', 'mast.html']
-                    ]
+                        ],
+                        ['Compare Sets of Motifs', 'http://meme.nbcr.net/tomtom']
                 ],
                 ['</a><font class=menufont>Documentation</font>', ,
                         ['Introduction', 'intro.html'],
@@ -33,12 +35,14 @@ var TREE_ITEMS = [
                           ['MEME Sample Output', 'meme-output-example.html'],
                         ],
                         ['Motif Search', ,
+                          ['FIMO Documentation', 'doc/fimo.xml'],
                           ['MAST Documentation', 'mast-intro.html'],
                           ['MAST Sample Output', 'mast-output-example.html'],
-                          ['FIMO Documentation', 'doc/fimo.xml'],
                           ['beadstring Documentation', 'doc/beadstring.xml'],
+                          ['mcast Documentation', 'doc/mcast.html'],
                           ['MIAO Documentation', 'doc/miao.xml']
                         ],
+                        ['Motif Comparison', 'doc/tomtom.html'],
                         ['Release Notes', 'release_notes.html'],
                         ['Installation Guide', 'meme-install.html'],
                         ['FAQ', 'general-faq.html'],
