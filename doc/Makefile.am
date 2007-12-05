@@ -12,6 +12,7 @@
 #  This is the Makefile for the documentation directory.
 #####################################################################
 METAMEME_HTML = alphabets.html \
+  beadstring.xml \
   bfile-format.html \
   clustalw2fasta.html \
   clustalw-format.html \
@@ -35,6 +36,7 @@ METAMEME_HTML = alphabets.html \
   mhmm-output.html \
   mhmmscan.html \
   mhmms.html \
+  miao.xml \
   motif-order.html \
   options.xsl \
   release-notes.html \
