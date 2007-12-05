@@ -18,19 +18,31 @@ document.write("<div id=menu>");
 var TREE_ITEMS = [
         ['</a><font class=menufont><b>Menu</b></font>', ,
                 ['</a><font class=menufont>Submit A Job</font>', ,
-                        ['MEME', 'meme.html'],
-                        ['MAST', 'mast.html']
+                        ['Discover New Motifs', 'meme.html'],
+                        ['</a><font class=menufont><a href="mast.html">Search Using Motifs</a></font>', , 
+                          ['MAST', 'mast.html'],
+                          ['FIMO', 'mast.html'],
+                          ['beadstring', 'mast.html'],
+                          ['MIAO', 'mast.html']
+                    ]
                 ],
                 ['</a><font class=menufont>Documentation</font>', ,
                         ['Introduction', 'intro.html'],
-                        ['MEME Documentation', 'meme-intro.html'],
-                        ['MEME Sample Output', 'meme-output-example.html'],
-                        ['MAST Documentation', 'mast-intro.html'],
-                        ['MAST Sample Output', 'mast-output-example.html'],
+                        ['Motif Discovery', ,
+                          ['MEME Documentation', 'meme-intro.html'],
+                          ['MEME Sample Output', 'meme-output-example.html'],
+                        ],
+                        ['Motif Search', ,
+                          ['MAST Documentation', 'mast-intro.html'],
+                          ['MAST Sample Output', 'mast-output-example.html'],
+                          ['FIMO Documentation', 'doc/fimo.xml'],
+                          ['beadstring Documentation', 'doc/beadstring.xml'],
+                          ['MIAO Documentation', 'doc/miao.xml']
+                        ],
                         ['Release Notes', 'release_notes.html'],
                         ['Installation Guide', 'meme-install.html'],
+                        ['FAQ', 'general-faq.html'],
                         ['Publications', 'papers.html'],
-			['Stand-alone Versions (Man Pages)', 'meme-download.html'],
 		],
                 ['</a><font class=menufont>Downloads</font>', ,
                         ['Download MEME/MAST software', 'meme-download.html'],
@@ -41,18 +53,18 @@ var TREE_ITEMS = [
                         ['Citing MEME/MAST software', 'cite.html'],
 		],
                 ['</a><font class=menufont>Resources</font>', ,
-                        ['FAQ', 'general-faq.html'],
                         ['User Forum', 'https://nbcr.net/forum/viewforum.php?f=5'],
                         ['Email Support', 'mailto:meme@nbcr.net'],
                 ],
                 ['</a><font class=menufont>Alternate Servers</font>', ,
                         ['NBCR', 'http://meme.nbcr.net'],
                         ['ABC', 'http://meme.imb.uq.edu.au']
-                ],
+                ] /*,
                 ['</a><font class=menufont>Other Tools</font>', ,
                         ['Block Maker', 'http://blocks.fhcrc.org/blockmkr'],
                         ['Meta-MEME', 'http://metameme.sdsc.edu']
                 ]
+                */
 
 
         ]
