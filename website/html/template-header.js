@@ -18,15 +18,15 @@ document.write("<div id=menu>");
 var TREE_ITEMS = [
         ['</a><font class=menufont><b>Menu</b></font>', ,
                 ['</a><font class=menufont>Submit A Job</font>', ,
-                        ['Discover New Motifs', 'meme.html'],
+                        ['Discover New Motifs Using MEME', 'meme.html'],
                         ['</a><font class=menufont><a href="search.html">Search Using Motifs</a></font>', , 
                           ['FIMO', 'mast.html'],
                           ['MAST', 'mast.html'],
-                          ['beadstring', 'mast.html'],
-                          ['mcast', 'mcast.html'],
+                          ['Beadstring', 'mast.html'],
+                          ['MCAST', 'mcast.html'],
                           ['MIAO', 'mast.html']
                         ],
-                        ['Compare Sets of Motifs', 'http://meme.nbcr.net/tomtom']
+                        ['Compare Sets of Motifs Using Tomtom', 'http://meme.nbcr.net/tomtom']
                 ],
                 ['</a><font class=menufont>Documentation</font>', ,
                         ['Introduction', 'intro.html'],
@@ -38,8 +38,8 @@ var TREE_ITEMS = [
                           ['FIMO Documentation', 'doc/fimo.xml'],
                           ['MAST Documentation', 'mast-intro.html'],
                           ['MAST Sample Output', 'mast-output-example.html'],
-                          ['beadstring Documentation', 'doc/beadstring.xml'],
-                          ['mcast Documentation', 'doc/mcast.html'],
+                          ['Beadstring Documentation', 'doc/beadstring.xml'],
+                          ['MCAST Documentation', 'doc/mcast.html'],
                           ['MIAO Documentation', 'doc/miao.xml']
                         ],
                         ['Motif Comparison', 'doc/tomtom.html'],
@@ -49,12 +49,12 @@ var TREE_ITEMS = [
                         ['Publications', 'papers.html'],
 		],
                 ['</a><font class=menufont>Downloads</font>', ,
-                        ['Download MEME/MAST software', 'meme-download.html'],
+                        ['Download MEME Suite Software', 'meme-download.html'],
                         ['Copyright', 'COPYRIGHT.html'],
                         ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm']
 		],
                 ['</a><font class=menufont>Citing</font>', ,
-                        ['Citing MEME/MAST software', 'cite.html'],
+                        ['Citing MEME Suite Software', 'cite.html'],
 		],
                 ['</a><font class=menufont>Resources</font>', ,
                         ['User Forum', 'https://nbcr.net/forum/viewforum.php?f=5'],
