@@ -62,6 +62,7 @@ JSFILES = \
 	template-header.js \
 	style-default.css
 MEME_FILES = $(JSFILES) \
+  cite.html \
 	general-faq.html \
 	help_alphabet.html \
 	help_distribution.html \
