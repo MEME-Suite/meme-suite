@@ -198,7 +198,7 @@ METAMEME_LIBS = libmetameme.la
 
 METAMEME_PROGS = beadstring ceqlogo clustalw-io clustalw2fasta draw-mhmm \
                  fasta-io fimo fitevd gendb log-hmm meme-io mhmm mhmm-io mhmme \
-                 mhmms mhmmscan motiph shadow tomtom tree qvalue
+                 mhmms mhmmscan motiph pmp_bf shadow tomtom tree qvalue
 
 # Describe the dependencies and build options for each executable
 beadstring_SOURCES = beadstring.c
@@ -251,6 +251,8 @@ mhmmscan_LDADD = $(METAMEME_LIBS) libcommon.la
 motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS)
 motiph_SOURCES = motiph.c
 motiph_LDADD = $(METAMEME_LIBS) 
+pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS)
+pmp_bf_LDADD = $(METAMEME_LIBS) 
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS)
 shadow_SOURCES = shadow.c
 shadow_LDADD = $(METAMEME_LIBS) 
