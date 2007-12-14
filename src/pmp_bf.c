@@ -185,6 +185,12 @@ int main(int argc, char *argv[]) {
   option_index++;
   tree = read_tree_from_file(tree_filename);
 
+  // get the species names
+  STRING_LIST_T* alignment_species = make_leaf_list(tree);
+  char *root_label = get_label(tree);	// in case target in center
+  if (strlen(root_label)>0) add_string(root_label, alignment_species);
+  //write_string_list(" ", alignment_species, stderr);
+
   // TLB; Convert the tree to a uniform star tree with
   // the target sequence at its center.
   if (ustar_label != NULL) {
@@ -193,14 +199,12 @@ int main(int argc, char *argv[]) {
       die("Tree or alignment missing target %s\n", ustar_label);
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, 
-	"Target %s placed at center of uniform star tree:\n", ustar_label
+	"Target %s placed at center of uniform (d=%.3f) star tree:\n", 
+          ustar_label, get_total_length(tree) / get_num_children(tree) 
       );
       write_tree(tree, stderr);
     }
   }
-
-  // get the species names
-  STRING_LIST_T* alignment_species = make_leaf_list(tree);
 
   /**********************************************
    * Read the motifs.
@@ -243,10 +247,11 @@ int main(int argc, char *argv[]) {
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
 
-  // TLB; need to resize bg_freqs array to 4 items
+  // TLB; need to resize bg_freqs array to ALPH_SIZE items
   // or copy array breaks in HB mode.  This throws away
   // the freqs for the ambiguous characters;
-  resize_array(bg_freqs, 4);
+  int alph_size = get_alph_size(ALPH_SIZE);
+  resize_array(bg_freqs, alph_size);
 
   /**************************************************************
   * Compute probability distributions for each of the selected motifs.
@@ -315,14 +320,32 @@ int main(int argc, char *argv[]) {
       // get the evo model corresponding to this column of the motif
       // and store it as the first evolutionary model.
       myfree(models[0]);
-      models[0] = make_model(
-        (model_type == AVERAGE_MODEL) ? JC_MODEL : model_type,
-        fg_rate,
-        transition_transversion,
-        purine_pyrimidine,
-        get_matrix_row(i, motif->freqs), 	// bg_freqs,
-        NULL
-      );
+      // Use motif PSFM for equilibrium freqs. for model.
+      ARRAY_T* site_specific_freqs = allocate_array(alph_size);
+      int j = 0;
+      for(j = 0; j < alph_size; j++) {
+	double value = get_matrix_cell(i, j, motif->freqs);
+	set_array_item(j, value, site_specific_freqs);
+      }
+      if (use_halpern_bruno == FALSE) {
+	models[0] = make_model(
+	  model_type,
+	  fg_rate,
+	  transition_transversion,
+	  purine_pyrimidine,
+	  site_specific_freqs,
+          NULL
+	);
+      } else {
+        models[0] = make_model(
+	  model_type,
+	  fg_rate,
+	  transition_transversion,
+	  purine_pyrimidine,
+	  bg_freqs,
+	  site_specific_freqs
+	);
+      }
       // get the alignment column frequencies using this model
       MATRIX_T* tmp_pssm = build_alignment_pssm(
 	alignment_species,
@@ -368,7 +391,7 @@ int main(int argc, char *argv[]) {
       double pvt = get_array_item(i, pv_lookup_pos_dep);
       double fpr = pvf;
       double fnr = 1 - pvt;
-      if (fpr >= 0.999 || fnr==0) continue;
+      if (fpr >= 0.99999 || fnr == 0) continue;
       printf("%s score %d FPR %.3g FNR %.3g\n", motif_id, i, fpr, fnr);
     }
     free_array(pv_lookup);
