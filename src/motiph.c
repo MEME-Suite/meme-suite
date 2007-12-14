@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
   double bg_rate = 1.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
-  double pseudocount = 1e-6;
+  double pseudocount = 0.1;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
@@ -105,9 +105,8 @@ int main(int argc, char *argv[]) {
   strcat(usage, "   Options:\n");
 
   // Evolutionary model parameters.
-  strcat(usage, "     --hb\n");
-  strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --list\n");
+  strcat(usage, "     --hb\n");
   strcat(usage, "     --model single|average|jc|k2|f81|f84|hky|tn");
   strcat(usage, " (default=f81)\n");
   strcat(usage, "     --column-freqs simulated|empirical (default=simulated)\n");
@@ -132,6 +131,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --print-col-freqs\n");
   strcat(usage, "     --log-odds\n");
   strcat(usage, "     --print-trimmed-tree\n");
+  strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
 
