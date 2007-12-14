@@ -442,10 +442,40 @@ static void read_node
       /* Are we done with this set of children? */
       if (*one_char == ')') {
         last_child = TRUE;
-        do {
-          get_non_blank(tree_file, one_char);
-        } while (*one_char != ':' && *one_char != ',' && *one_char != ')' && 
-                 *one_char != '[' && *one_char != ';');
+        // TLB; allow labels on internal nodes.
+        //do {
+        //  get_non_blank(tree_file, one_char);
+        //} while (*one_char != ':' && *one_char != ',' && *one_char != ')' && 
+        //         *one_char != '[' && *one_char != ';');
+        get_non_blank(tree_file, one_char);
+	i_char = 0;
+	//do {
+        while (*one_char != ':' && *one_char != ',' && *one_char != ')' && 
+                 *one_char != '[' && *one_char != ';') {
+
+	  /* Replace special characters. */
+	  /*if (*one_char == '_')
+	    *one_char = ' ';*/
+	  if ((*one_char & 255) == 255)
+	    *one_char = '\'';
+	  if ((*one_char & 255) > 175)
+	    *one_char -= 48;
+	  if ((*one_char & (~127)) != 0)
+	    *one_char -= 64;
+
+	  /* Only store the first MAX_LABEL characters. */
+	  if (i_char < MAX_LABEL)
+	    (*a_tree)->label[i_char] = *one_char;
+
+	  /* Skip line breaks. */
+	  if (is_eoln(tree_file)) {
+	    fscanf(tree_file, "%*[^\n]");
+	    getc(tree_file);
+	  }
+	  *one_char = getc(tree_file);
+	  i_char++;
+	//} while (*one_char != ':' && *one_char != ',' && *one_char != ')');
+        } 
       }
     }
     (*a_tree)->num_children = i_child;
@@ -705,7 +735,7 @@ int leaf_count
  * Recursive version of 'make_leaf_list', this function does not
  * allocate memory.
  ***************************************************************************/
-static void get_leaf_names
+void get_leaf_names
   (TREE_T * const  the_tree,   /* The array of trees to be searched. */
    STRING_LIST_T * leaf_list)  /* The leaf labels. */
 {
