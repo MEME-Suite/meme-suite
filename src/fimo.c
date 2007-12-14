@@ -224,22 +224,22 @@ int main(int argc, char *argv[]) {
 
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-	      stderr, 
-	      "Using motif %s of width %d.\n",
-	      motif_id,
-	      motif->length
-	      );
+        stderr, 
+        "Using motif %s of width %d.\n",
+        motif_id,
+        motif->length
+        );
     }
 
     // Open the FASTA file for reading.
     FILE* fasta_file = NULL;
     if (open_file(fasta_filename, "r", FALSE, "FASTA", 
-		  "sequences", &fasta_file) == 0) {
+      "sequences", &fasta_file) == 0) {
       die("Couldn't open the file %s.\n", fasta_filename);
     }
 
     if ((selected_motifs == NULL)
-	|| (have_string(bare_motif_id, selected_motifs) == FALSE)) {
+      || (have_string(bare_motif_id, selected_motifs) == FALSE)) {
 
       SCORED_SITES_T* site_list;
       site_list = new_scored_sites();
@@ -249,52 +249,53 @@ int main(int argc, char *argv[]) {
       SEQ_T* sequence = NULL;
       while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
 
-	seq_name = get_seq_name(sequence);
-	print_cisml_scanned_sequence_start("", seq_name);
+        seq_name = get_seq_name(sequence);
+        print_cisml_scanned_sequence_start("", seq_name);
 
-	// Score the forward strand.
-	score_sequence(
-		       sequence,
-		       motif, 
-		       bg_freqs, 
-		       motif_name, 
-		       seq_name, 
-		       pthresh,
-		       report_log_odds,
-		       site_list
-		       );
+        // Score the forward strand.
+        score_sequence(
+                 sequence,
+                 motif, 
+                 bg_freqs, 
+                 motif_name, 
+                 seq_name, 
+                 pthresh,
+                 report_log_odds,
+                 site_list
+                 );
 
-	// Score the reverse strand.
-	if (has_reverse_strand) {
-	  motif = &(motifs[num_motifs + motif_index]);
-	  score_sequence(
-			 sequence,
-			 motif, 
-			 bg_freqs, 
-			 motif_name, 
-			 seq_name, 
-			 pthresh,
-			 report_log_odds,
-			 site_list
-			 );
-	}
-
-	free_seq(sequence);
-       
-	/****************************************
-	 * FIXME - develop better algorithm     *
-	 * and fix bugs in implementation       *
-	 * (doesn't match motif with rc         *
-	 // Remove overlapping palindromic motifs
-        if (get_num_strings(printlines) > 1){
-          remove_overlapping_palindromic_motifs(
-            printlines,
-            MAX_PALINDROMIC_OVERLAP_ALLOWED,
-            report_log_odds
+        // Score the reverse strand.
+        if (has_reverse_strand) {
+          motif = &(motifs[num_motifs + motif_index]);
+          score_sequence(
+             sequence,
+             motif, 
+             bg_freqs, 
+             motif_name, 
+             seq_name, 
+             pthresh,
+             report_log_odds,
+             site_list
           );
         }
-	***************************************/
+
+        free_seq(sequence);
+         
+        /****************************************
+         * FIXME - develop better algorithm     *
+         * and fix bugs in implementation       *
+         * (doesn't match motif with rc         *
+         // Remove overlapping palindromic motifs
+              if (get_num_strings(printlines) > 1){
+                remove_overlapping_palindromic_motifs(
+                  printlines,
+                  MAX_PALINDROMIC_OVERLAP_ALLOWED,
+                  report_log_odds
+                );
+              }
+        ***************************************/
       }  // All sequences parsed
+
       fclose(fasta_file);
       print_cisml_scanned_sequence_end();
 
@@ -310,13 +311,17 @@ int main(int argc, char *argv[]) {
       print_scored_sites(program_name, site_list, stdout);
       free_scored_sites(site_list);
 
-    } else {
+    } 
+    else {
       if (verbosity >= NORMAL_VERBOSE) {
-	fprintf(stderr, "Skipping motif %s.\n", motif_id);
+        fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
     }
 
+    print_cisml_pattern_end();
+
   } // All motifs parsed
+
   print_cisml_trailer();
 
   /**************************************

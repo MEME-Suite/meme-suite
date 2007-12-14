@@ -653,7 +653,7 @@ void score_sequence(
       double pvalue = 0.0;
       score = log_odds;
       pvalue = get_array_item((int) log_odds, pv_lookup);
-      /*
+
       print_cisml_matched_element(
         seq_index, 
         seq_index + motif->length,
@@ -662,22 +662,22 @@ void score_sequence(
         NULL, // clusterid
         window_seq
       );
-      */
+
       // Reporting log-odds changes the sense of the significance filter.
       BOOLEAN_T store_site = 
         report_log_odds ?  score >= pthresh : score <= pthresh;
       if (store_site) {
-	add_scored_site(
-			seq_name,
-			feature_type,
-			seq_index + 1,
-			seq_index + motif->length,
-			score,
-			strand,
-			motif->id,
-			window_seq,
-			scored_sites
-			);
+        add_scored_site(
+          seq_name,
+          feature_type,
+          seq_index + 1,
+          seq_index + motif->length,
+          score,
+          strand,
+          motif->id,
+          window_seq,
+          scored_sites
+        );
       }
     }
   }
