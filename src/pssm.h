@@ -70,6 +70,30 @@ void scale_pssm(
 
 /**************************************************************************
 *
+*       get_pv_lookup_pos_dep
+*
+*       Create a lookup table for motif scores where the background
+*       model is position dependent and has the same width as the
+*       motif.
+*
+*       Returns an array of pdf values:
+*               pv[x] = Pr(score >= x)
+*       for 0<=x<=range*w.
+*
+*       Assumes:
+*               1) motif scores are non-negative, integral
+*               2) background model is 0-order Markov
+*
+**************************************************************************/
+ARRAY_T* get_pv_lookup_pos_dep(
+  MATRIX_T* pssm,               // The PSSM.
+  int range,                    // Maximum score in PSSM.
+  int alen,                     // Alphabet size.
+  MATRIX_T* background_pssm     // The background model PSSM.
+);
+
+/**************************************************************************
+*
 *	get_pv_lookup
 *
 *	Create a lookup table for motif scores.

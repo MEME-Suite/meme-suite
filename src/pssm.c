@@ -260,14 +260,11 @@ void scale_pssm(
   offset = small;
 
   // Scale and round the PSSM entries.
-  //fprintf(stderr, "PSSM:\n");
   for (i=0; i<r; i++) {
     for (j=0; j<c; j++) {
       double x = raw_to_scaled(get_matrix_cell(i, j, pssm), 1, scale, offset);
       set_matrix_cell(i, j, x, pssm);
-      // if (j<4) fprintf(stderr, "%5.2f ", x);
     }
-    //fprintf(stderr, "\n");
   }
 
 } // scale_pssm
@@ -284,7 +281,7 @@ void scale_pssm(
 *
 *	Assumes:
 *		1) motif scores are non-negative, integral
-*		2) background model is 0-order Markov
+*		2) background model is position-dependent, 0-order Markov
 *
 **************************************************************************/
 static ARRAY_T* get_pdf_lookup(
@@ -292,7 +289,7 @@ static ARRAY_T* get_pdf_lookup(
   int w,					// Width of PSSM.
   int alen,					// Length of alphabet.
   int range,					// Range of scores.
-  ARRAY_T* background				// Background model.
+  MATRIX_T* background_pssm			// Background model PSSM.
 )
 {
   int i, j, k;
@@ -306,6 +303,8 @@ static ARRAY_T* get_pdf_lookup(
   // Compute the pdf recursively.
   for (i=0; i<w; i++) {
     int max = i * range;
+    // get position dependent background model
+    ARRAY_T* background = get_matrix_row(i, background_pssm);
     SWAP(ARRAY_T*, pdf_new, pdf_old)
     for (k=0; k<=max+range; k++) set_array_item(k, 0, pdf_new);
     for (j=0; j<alen; j++) {
@@ -352,11 +351,53 @@ ARRAY_T* get_pv_lookup(
 {
   int i;
   int w = get_num_rows(pssm);
+
+  // Create a temporary position-dependent background where all positions
+  // are the same.
+  MATRIX_T* background_pssm = allocate_matrix(0, alen);
+  for (i=0; i<w; i++) grow_matrix(background, background_pssm);
+
+  ARRAY_T* pv = get_pv_lookup_pos_dep(pssm, range, alen, background_pssm);
+
+  free_matrix(background_pssm);
+
+  // Return pvalue lookup table.
+  return(pv);
+
+} // get_pv_lookup
+
+
+/**************************************************************************
+*
+*	get_pv_lookup_pos_dep
+*
+*	Create a lookup table for motif scores where the background
+*	model is position-dependent and has the same width as the
+*	motif.
+*
+*	Returns an array of pdf values:
+*		pv[x] = Pr(score >= x)
+*	for 0<=x<=range*w.
+*
+*	Assumes:
+*		1) motif scores are non-negative, integral
+*		2) background model is 0-order Markov
+*
+**************************************************************************/
+ARRAY_T* get_pv_lookup_pos_dep(
+  MATRIX_T* pssm,		// The PSSM.
+  int range,			// Maximum score in PSSM.
+  int alen,		        // Alphabet size.
+  MATRIX_T* background_pssm 	// The background model PSSM.
+)
+{
+  int i;
+  int w = get_num_rows(pssm);
   int size = w*range+1;
   ARRAY_T* pv;
 
   // Get the pdf.
-  pv = get_pdf_lookup(pssm, w, alen, range, background);
+  pv = get_pdf_lookup(pssm, w, alen, range, background_pssm);
 
   // Get 1-cdf from the pdf.
   for (i=size-2; i>=0; i--) {
@@ -367,7 +408,7 @@ ARRAY_T* get_pv_lookup(
   // Return pvalue lookup table.
   return(pv);
 
-} // get_pv_lookup
+} // get_pv_lookup_pos_dep
 
 /************************************************************************
  * See .h file for set_up_pssms_and_pvalues.
@@ -415,9 +456,6 @@ static void set_up_pssm_and_pvalue(
       get_alph_size(ALPH_SIZE),
       background
     );
-//FIXME: comment out line below
-    //fprintf(stderr, "p-value of zero-score: %g\n",
-    //  get_array_item(raw_to_scaled(0, start_state->w_motif, scale, offset), start_state->pvalues));
     // Check that p_threshold is not too small.
     start_state->min_pvalue = get_min_pvalue(start_state->pssm, start_state->pvalues);
     if (start_state->min_pvalue > p_threshold) {
@@ -572,9 +610,7 @@ static void compute_motif_scores (
     // seq[j] : letter in hashed sequence.
     for (j=k=0; j<w; j+=hash_n, k++, seq+=hash_n) {
       score += get_matrix_cell(k, *seq, pssm);
-      // printf("%.0f ", get_matrix_cell(k, *seq, pssm));
     }
-    // printf("\ni %d score: %f p-value: %.1e\n", i, score, get_array_item((int) score, pv));
     if (use_pvalues) {
       score = (score>min_sig_score) ? off-my_log2(get_array_item((int) score, pv)) : off;
     }
