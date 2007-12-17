@@ -354,7 +354,7 @@ ARRAY_T* get_pv_lookup(
 
   // Create a temporary position-dependent background where all positions
   // are the same.
-  MATRIX_T* background_pssm = allocate_matrix(0, alen);
+  MATRIX_T* background_pssm = allocate_matrix(0, get_array_length(background));
   for (i=0; i<w; i++) grow_matrix(background, background_pssm);
 
   ARRAY_T* pv = get_pv_lookup_pos_dep(pssm, range, alen, background_pssm);
