@@ -1,6 +1,11 @@
 #include <stdio.h>
 static void rqsort();
 
+/* FIXME: This file has no header, no author, no copyright.  I don't
+   understand why it's even here.  I renamed the qsort function to
+   tims_qsort so it wouldn't get used by my code.  Otherwise, it
+   causes my code (scored-sites.c) to run forever.  With the system
+   qsort, my code works fine.  WSN 14 Dec 2007. */
 
 typedef int (*PFI)();	/* pointer to a function returning int */
 static PFI Comp;		/* pointer to comparison routine */
@@ -8,7 +13,7 @@ static int Width;		/* width of an object in bytes */
 
 //	qsort
 
-void qsort(base,nel,width,compare)
+void tims_qsort(base,nel,width,compare)
 char *base;
 int	nel,width;
 int	(*compare)();
