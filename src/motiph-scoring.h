@@ -44,16 +44,6 @@ double site_likelihood(
   GAP_SUPPORT_T gap_support
 );
 
-/****************************************************************************
- * Remove motif-scan output lines containing
- * palindromic hits on opposite strand.
- ****************************************************************************/
-void remove_overlapping_palindromic_motifs(
-  STRING_LIST_T* lines,
-  double allowed_overlap,
-  BOOLEAN_T report_log_odds
-);
-
 /*************************************************************************
  * Calculate the log odds score for each motif-sized window at each 
  * site in the sequence using the given motif and background nucleotide 
@@ -66,7 +56,6 @@ void score_sequence(
   char*           feature_type,
   char*           seq_name,
   double          pthresh,
-  BOOLEAN_T       report_log_odds,
   SCORED_SITES_T* scored_sites
 );
 
@@ -76,23 +65,24 @@ void score_sequence(
  * Returns number of sites scored (not skipped).
  *************************************************************************/
 int score_sequence_in_alignment(
-  int seq_index,
-  ALIGNMENT_T* alignment,
-  char* feature_type,
-  char* motif_id,
-  char* seq_name,
-  int window_size,
-  EVOMODEL_T** models,
-  MATRIX_T* pssm,
-  ARRAY_T* pv_lookup,
-  int* coord_conv_table,
-  GAP_SUPPORT_T gap_support,
-  double gap_cost,
-  double pthresh,
-  BOOLEAN_T report_log_odds
+  int             ref_seq_index,
+  ALIGNMENT_T*    alignment,
+  char*           feature_type,
+  char*           motif_id,
+  char*           seq_name,
+  int             window_size,
+  EVOMODEL_T**    models,
+  MATRIX_T*       pssm,
+  ARRAY_T*        pv_lookup,
+  int*            coord_conv_table,
+  GAP_SUPPORT_T   gap_support,
+  double          gap_cost,
+  double          pthresh,
+  SCORED_SITES_T* scored_sites
 );
+
 /*************************************************************************
- *  Build a Position Specific Scoring Matrix (PSSM) for an alignment
+ *  Build a position specific scoring matrix (PSSM) for an alignment
  *  and an array of evolutionary models. The first model in the array
  *  is assumed to be the background model. The PSSM will have one row
  *  for each model, and one column for each possible alignment column.

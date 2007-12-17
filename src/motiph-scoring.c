@@ -335,125 +335,6 @@ static double pruning_algorithm(
 }
 
 /****************************************************************************
- * Remove motif-scan output lines containing
- * palindromic hits on opposite strand.
- ****************************************************************************/
-void remove_overlapping_palindromic_motifs(
-  STRING_LIST_T* lines,
-  double allowed_overlap,
-  BOOLEAN_T report_log_odds) 
-{
-  // Sort list of motifs by position in the sequence
-  sort_string_list_by_score(lines, FALSE);
-
-  // Compare every line for overlap with previous line
-  int i_line;
-  
-  // Index 0 excluded because we compare current with PREVIOUS lines.
-  for (i_line = 1; i_line < get_num_strings(lines); i_line ++){
-    // Define variables
-    int c_seq_index_end, p_seq_index_end;
-    float c_pvalue, p_pvalue;
-    char c_seq_name[100], p_seq_name[100],
-      c_program_name[100], p_program_name[100],
-      c_feature_type[100], p_feature_type[100];
-    int c_seq_index, p_seq_index;
-    char c_dir, p_dir, arbit, c_motif_sign, p_motif_sign;
-    char p_motif[100], c_motif[100];
-
-    // Current line
-    sscanf(get_nth_string(i_line, lines),
-     "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s\"",
-     c_seq_name,
-     c_program_name,
-     c_feature_type,
-     &c_seq_index,
-     &c_seq_index_end,
-     &c_pvalue,
-     &c_dir,
-     &arbit,
-     &c_motif_sign,
-     c_motif
-     );
-    
-    // Previous line
-    sscanf(get_nth_string(i_line-1, lines),
-     "%s\t%s\t%s\t%d\t%d\t%g\t%c\t%c\tmotif \"%c%s\"",
-     p_seq_name,
-     p_program_name,
-     p_feature_type,
-     &p_seq_index,
-     &p_seq_index_end,
-     &p_pvalue,
-     &p_dir,
-     &arbit,
-     &p_motif_sign,
-     p_motif
-     );  
-    
-    if ((strcmp(c_seq_name, p_seq_name) == 0) 
-      && (strcmp(c_motif, p_motif) == 0) && 
-      (c_dir != p_dir)) {
-
-       // Get the overlap
-      int overlap = 0;
-      
-      if ((p_seq_index >= c_seq_index) 
-         && (p_seq_index <= c_seq_index_end)) {
- 
-         overlap = (c_seq_index_end - p_seq_index + 1); 
-  
-      } 
-      else if ((p_seq_index_end >= c_seq_index) 
-        && (p_seq_index_end <= c_seq_index_end)) {
-  
-        overlap = p_seq_index_end - c_seq_index + 1; 
-  
-      } 
-      else if ((p_seq_index_end <= c_seq_index_end) 
-        && (p_seq_index >= c_seq_index)) {
-  
-        overlap = p_seq_index_end - p_seq_index + 1; 
-  
-      } else if ((c_seq_index_end <= p_seq_index_end) 
-        && (c_seq_index >= p_seq_index)) {
-  
-        overlap = c_seq_index_end - c_seq_index + 1; 
-  
-      }
-            
-      // Compute percentage overlap.
-      double c_overlap;
-      c_overlap = (double) ((float) overlap) / 
-        ((float) (c_seq_index_end - c_seq_index + 1));
-      double p_overlap;
-      p_overlap = (double) ((float) overlap) / 
-        ((float) (p_seq_index_end - p_seq_index + 1));
-      
-      // Delete, if one of the motif overlap is above theshold
-      if ((c_overlap >= allowed_overlap) || (p_overlap >= allowed_overlap)) {
-
-        // We want the line with the larger log-odds or the smaller p-value
-        BOOLEAN_T use_previous_line = 
-          report_log_odds ? (c_pvalue < p_pvalue) : (c_pvalue > p_pvalue);
-  
-        if (use_previous_line) {
-          // Delete current line
-          remove_string(get_nth_string(i_line, lines), 
-            lines);
-        } else {
-          // Delete previous line
-          remove_string(get_nth_string(i_line-1, lines), 
-            lines);
-        }
-  
-      }
-    }
-  }
-}
-
-
-/****************************************************************************
  *  Calculate the log likelihood of a phylogenetic tree
  *  at one site in the alignment.
  ****************************************************************************/
@@ -530,34 +411,6 @@ double site_likelihood(
   return likelihood;
 }
 
-/*********************************************************************
-  print_cisml_matched_element()
-
-  Print the XML for a CisML matched element.
-**********************************************************************/
-static void print_cisml_matched_element(
-    int start, 
-    int stop, 
-    double* score,
-    double* pvalue, 
-    char* clusterid,
-    char* sequence
-) {
-  fprintf(stdout, "<matched-element start=\"%d\" stop=\"%d\"", start, stop);
-  if (score != NULL) {
-    fprintf(stdout, " score=\"%f\"" , *score);
-  }
-  if (pvalue != NULL) {
-    fprintf(stdout, " pvalue=\"%f\"" , *pvalue);
-  }
-  if (clusterid != NULL) {
-    fprintf(stdout, " clusterid=\"%s\"" , clusterid);
-  }
-  fprintf(stdout, ">\n");
-  fprintf(stdout, "<sequence>%s</sequence>\n", sequence);
-  fprintf(stdout, "</matched-element>\n");
-}
-
 /*************************************************************************
  * Calculate the log odds score for each motif-sized window at each 
  * site in the sequence using the given nucleotide frequencies.
@@ -569,7 +422,6 @@ void score_sequence(
   char*           feature_type,
   char*           seq_name,
   double          pthresh,
-  BOOLEAN_T       report_log_odds,
   SCORED_SITES_T* scored_sites
 )
 {
@@ -591,10 +443,10 @@ void score_sequence(
   
   // Build PSSM for motif
   MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
-  
-  ARRAY_T* pv_lookup = NULL;
+
   // Build tables to translate log-odds scores to p-values
   scale_pssm(pssm, 100);
+  ARRAY_T* pv_lookup = NULL;
   pv_lookup = get_pv_lookup(
     pssm, 
     100,
@@ -649,35 +501,27 @@ void score_sequence(
     }
 
     if (skip_window == FALSE) {
-      double score = 0.0;
-      double pvalue = 0.0;
-      score = log_odds;
-      pvalue = get_array_item((int) log_odds, pv_lookup);
+      if ((int)log_odds >= get_array_length(pv_lookup)) {
+	log_odds = (float)(get_array_length(pv_lookup) - 1);
+      }
+      double pvalue = get_array_item((int) log_odds, pv_lookup);
 
-      print_cisml_matched_element(
-        seq_index, 
-        seq_index + motif->length,
-        &score,
-        &pvalue,
-        NULL, // clusterid
-        window_seq
-      );
-
-      // Reporting log-odds changes the sense of the significance filter.
-      BOOLEAN_T store_site = 
-        report_log_odds ?  score >= pthresh : score <= pthresh;
-      if (store_site) {
+      if (pvalue <= pthresh) {
         add_scored_site(
           seq_name,
           feature_type,
           seq_index + 1,
           seq_index + motif->length,
-          score,
+	  seq_length,
+	  log_odds,
+	  pvalue,
           strand,
           motif->id,
           window_seq,
           scored_sites
         );
+      } else {
+	increment_total_sites(scored_sites);
       }
     }
   }
@@ -694,20 +538,20 @@ void score_sequence(
  * Returns number of sites scored (not skipped).
  *************************************************************************/
 int score_sequence_in_alignment(
-  int ref_seq_index,
-  ALIGNMENT_T* alignment,
-  char* feature_type,
-  char* motif_id,
-  char* seq_name,
-  int window_size,
-  EVOMODEL_T** models,
-  MATRIX_T* pssm,
-  ARRAY_T* pv_lookup,
-  int* coord_conv_table,
-  GAP_SUPPORT_T gap_support,
-  double gap_cost,
-  double pthresh,
-  BOOLEAN_T report_log_odds
+  int             ref_seq_index,
+  ALIGNMENT_T*    alignment,
+  char*           feature_type,
+  char*           motif_id,
+  char*           seq_name,
+  int             window_size,
+  EVOMODEL_T**    models,
+  MATRIX_T*       pssm,
+  ARRAY_T*        pv_lookup,
+  int*            coord_conv_table,
+  GAP_SUPPORT_T   gap_support,
+  double          gap_cost,
+  double          pthresh,
+  SCORED_SITES_T* scored_sites
 ) 
 {
   assert(alignment != NULL);
@@ -747,14 +591,6 @@ int score_sequence_in_alignment(
     strcat(full_name, ".");
     strcat(full_name, seq_name);
   }
-
-  // Print a row corresponding to the entire reference sequence.
-  printf(
-    "%s\t%s\tsequence\t1\t%d\t.\t+\t.\t\n", 
-    full_name, 
-    program_name, 
-    coord_conv_table[alignment_length - 1]
-  );
 
   // For each site in the alignment 
   int i;
@@ -839,59 +675,33 @@ int score_sequence_in_alignment(
         );
       }
 
-      double score = 0;
-      if (report_log_odds == TRUE) {
-        score = log_odds;
+      // Retrieve the p-value corresponding to this log-odds.
+      if ((int)log_odds >= get_array_length(pv_lookup)) {
+	log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
-      else {
-        myassert(
-          TRUE,
-           (int)log_odds < get_array_length(pv_lookup),
-           "Log-odds for %s:%d=%s out of range (%g >= %d).\n",
-           full_name,
-           i,
-           window_seq,
-           log_odds, 
-           get_array_length(pv_lookup)
-        );
-        // Retrieve the p-value corresponding to this log-odds.
-        score = get_array_item((int) log_odds, pv_lookup);
+      double pvalue = get_array_item((int) log_odds, pv_lookup);
+
+      if (motif_id != NULL) {
+	if (pvalue <= pthresh) {
+          char strand = *motif_id;
+	  add_scored_site(
+			  full_name,
+			  feature_type,
+			  coord_conv_table[i],
+			  coord_conv_table[i + window_size - 1],
+			  coord_conv_table[alignment_length - 1],
+			  log_odds,
+			  pvalue,
+			  strand,
+			  motif_id,
+			  window_seq,
+			  scored_sites
+			  );
+	} else {
+	  increment_total_sites(scored_sites);
+	}
       }
-      // Reporting log-odds changes the sense of the significance filter.
-      BOOLEAN_T print_line = 
-        report_log_odds ?  score >= pthresh : score <= pthresh;
-      if (print_line) {
-        char strand = 0;
-        if (motif_id != NULL) {
-          strand = *motif_id;
-          printf(
-            "%s\t%s\t%s\t%d\t%d\t%6.4g\t%c\t.\tmotif \"%s\";Sequence \"%s\"\n", 
-            full_name, 
-            program_name,
-            feature_type, 
-            coord_conv_table[i], 
-            coord_conv_table[i + window_size - 1], 
-            score, 
-            strand,
-            motif_id,
-            window_seq
-          );
-        }
-        else {
-          strand = '.';
-          printf(
-            "%s\t%s\t%s\t%d\t%d\t%6.4g\t%c\t.\tSequence \"%s\"\n", 
-            full_name, 
-            program_name,
-            feature_type, 
-            coord_conv_table[i], 
-            coord_conv_table[i + window_size - 1], 
-            score, 
-            strand,
-            window_seq
-          );
-        }
-      }
+
       n_scored++;
     }
   }
