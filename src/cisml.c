@@ -69,18 +69,63 @@ void print_cisml_pattern_start(char* accession, char* name) {
 
   Print the XML for the start of a CisML scanned sequence element.
 **********************************************************************/
-void print_cisml_scanned_sequence_start(char* accession, char* name) {
+static void print_cisml_scanned_sequence_start(char* accession, char* name) {
   fprintf(stdout, "<scanned-sequence accession=\"%s\" name=\"%s\">\n", accession, name);
 }
-
 
 /**********************************************************************
   print_cisml_scanned_sequence_end()
 
   Print the XML for the end of a CisML scanned_sequence element.
 **********************************************************************/
-void print_cisml_scanned_sequence_end() {
+static void print_cisml_scanned_sequence_end() {
   fputs("</scanned-sequence>\n", stdout);
+}
+
+/*********************************************************************
+  print_cisml_matched_element()
+
+  Print the XML for a CisML matched element.
+**********************************************************************/
+#define MAX_ENTRY 100 // Also defined in scored-sites.c
+void print_cisml_matched_element(
+    int start, 
+    int stop, 
+    double* logodds, // QUESTION: Why are these pointers?  WSN 14 Dec 2007
+    double* pvalue, 
+    BOOLEAN_T has_qvalues,
+    double* qvalue,
+    char* clusterid,
+    char* sequence
+)
+{
+  static char previous_sequence[MAX_ENTRY] = "";
+
+  if (strcmp(previous_sequence, sequence) == 0) {
+    // If this is not the first sequence, finish the previous one.
+    if (strcmp(previous_sequence, "") != 0) {
+      print_cisml_scanned_sequence_end();
+    }
+    print_cisml_scanned_sequence_start("", sequence);
+    strcpy(previous_sequence, sequence);
+  }
+
+  fprintf(stdout, "<matched-element start=\"%d\" stop=\"%d\"", start, stop);
+  if (logodds != NULL) {
+    fprintf(stdout, " logodds=\"%g\"" , *logodds);
+  }
+  if (pvalue != NULL) {
+    fprintf(stdout, " pvalue=\"%g\"" , *pvalue);
+  }
+  if (has_qvalues) {
+    fprintf(stdout, " qvalue=\"%g\"" , *qvalue);
+  }
+  if (clusterid != NULL) {
+    fprintf(stdout, " clusterid=\"%s\"" , clusterid);
+  }
+  fprintf(stdout, ">\n");
+  fprintf(stdout, "<sequence>%s</sequence>\n", sequence);
+  fprintf(stdout, "</matched-element>\n");
 }
 
 /**********************************************************************
@@ -89,6 +134,7 @@ void print_cisml_scanned_sequence_end() {
   Print the XML for the start of a CisML pattern element.
 **********************************************************************/
 void print_cisml_pattern_end() {
+  print_cisml_scanned_sequence_end();
   fputs("</pattern>\n", stdout);
 }
 

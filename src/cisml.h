@@ -1,3 +1,42 @@
+/**********************************************************************
+ * FILE: cisml.h
+ * AUTHOR: Charles Grant
+ * PROJECT: MEME
+ * COPYRIGHT: 2007, University of Washington
+ * VERSION: $Revision: 1.1.1.1$
+ * DESCRIPTION: Print routines for the cisml format.
+ *
+ * "CisML: an XML-based format for sequence motif detection software."
+ * Haverty and Weng.  Bioinformatics.  20(11):1815-1817, 2004.
+ *
+ * http://bioinformatics.oxfordjournals.org/cgi/reprint/20/11/1815.pdf
+ * http://zlab.bu.edu/~phaverty/SupplementalData/CisML/
+ *
+ * In CisML, the parent-child relationships go like this:
+ *
+ *  pattern -> scanned-sequence -> matched-element
+ *
+ * Thus, the calling pattern for these routines should be something
+ * like this:
+ *
+ * print_cisml_header()
+ * print_cisml_parameters()
+ * foreach motif
+ *   print_cisml_pattern_start()
+ *   foreach sequence
+ *     print_cisml_scanned_sequence_start()  IMPLICIT
+ *     foreach occurrence
+ *       print_cisml_matched_element()
+ *     print_cisml_scanned_sequence_end()    IMPLICIT
+ *   print_cisml_pattern_end()
+ * print_cisml_trailer()
+ *
+ * However, the two calls marked "IMPLICIT" are not necessary -- they
+ * occur within other subroutines, with calls controlled by a local
+ * static variable.
+ *
+ **********************************************************************/
+#include "utils.h"
 #include "cisml-dtd.h"
 
 /**********************************************************************
@@ -28,19 +67,21 @@ void print_cisml_parameters(
 **********************************************************************/
 void print_cisml_pattern_start(char* accession, char* name);
 
-/**********************************************************************
-  print_cisml_scanned_sequence_start()
+/*********************************************************************
+  print_cisml_matched_element()
 
-  Print the XML for the start of a CisML scanned sequence element.
+  Print the XML for a CisML matched element.
 **********************************************************************/
-void print_cisml_scanned_sequence_start(char* accession, char* name);
-
-/**********************************************************************
-  print_cisml_scanned_sequence_end()
-
-  Print the XML for the end of a CisML scanned_sequence element.
-**********************************************************************/
-void print_cisml_scanned_sequence_end();
+void print_cisml_matched_element(
+    int start, 
+    int stop, 
+    double* logodds, // QUESTION: Why are these pointers?  WSN 14 Dec 2007
+    double* pvalue, 
+    BOOLEAN_T has_qvalues,
+    double* qvalue,
+    char* clusterid,
+    char* sequence
+);
 
 /**********************************************************************
   print_cisml_pattern_end()
