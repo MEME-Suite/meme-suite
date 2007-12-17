@@ -18,6 +18,7 @@
 #include "mhmm-state.h"
 #include "motif.h"
 #include "motiph-scoring.h"
+#include "scored-sites.h"
 #include "pssm.h"
 #include "seq.h"
 #include "simple-getopt.h"
@@ -49,15 +50,14 @@ int main(int argc, char *argv[]) {
   int selected_motif_index = 0;
   double pthresh = 1e-6;
   const double default_pv_pthresh = 1e-6;
-  const double default_log_odds_pthresh = 2.0;
   double gap_cost = 0.0;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
-  BOOLEAN_T report_log_odds = FALSE;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
+  char* gff_filename = NULL;
   program_name = "shadow";
 
   /**********************************************
@@ -79,7 +79,7 @@ int main(int argc, char *argv[]) {
     {"gap-freq", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"sequence-name", REQUIRED_VALUE},
-    {"log-odds", NO_VALUE},
+    {"gff", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -108,7 +108,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from alignment)\n");
   strcat(usage, "     --sequence-name <string> (default first sequence" \
                 " in alignment)\n");
-  strcat(usage, "     --log-odds\n");
+  strcat(usage, "     --gff <filename>\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)]\n");
   strcat(usage, "\n");
 
@@ -188,11 +188,8 @@ int main(int argc, char *argv[]) {
       bg_filename = option_value;
     } else if (strcmp(option_name, "sequence-name") == 0){
         seq_name = option_value;
-    } else if (strcmp(option_name, "log-odds") == 0){
-        report_log_odds = TRUE;
-        if (pthresh == default_pv_pthresh) {
-          pthresh = default_log_odds_pthresh;
-        }
+    } else if (strcmp(option_name, "gff") == 0) {
+      gff_filename = option_value;
     } else if (strcmp(option_name, "verbosity") == 0){
         verbosity = atoi(option_value);
     }
@@ -245,6 +242,19 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  /****************************************************
+   * Open the optional GFF file for output.
+   ****************************************************/
+  FILE* gff_file = NULL;
+  if (gff_filename != NULL) {
+    if (open_file(gff_filename, "w", FALSE, "GFF", "GFF", &gff_file) == 0) {
+      exit(1);
+    }
+  }
+
+  /****************************************************
+   * Do the scoring.
+   ****************************************************/
   int window_size = 1;
   const int num_models = 2;
   EVOMODEL_T* models[num_models];
@@ -254,6 +264,9 @@ int main(int argc, char *argv[]) {
   int num_tree_species = 0;
   STRING_LIST_T* alignment_species = NULL;
   STRING_LIST_T* tree_species = NULL;
+
+  SCORED_SITES_T* site_list;
+  site_list = new_scored_sites();
 
   // Score the reference sequence in the alignment using these models.
   int file_index;
@@ -338,15 +351,13 @@ int main(int argc, char *argv[]) {
 
     // Build tables to translate log-odds scores to p-values
     ARRAY_T* pv_lookup = NULL;
-    if (report_log_odds == FALSE) {
-      scale_pssm(pssm, 100);
-      pv_lookup = get_pv_lookup(
-        pssm, 
-        100,
-        get_num_cols(pssm), 
-        alignment_col_probs 
-      );
-    }
+    scale_pssm(pssm, 100);
+    pv_lookup = get_pv_lookup(
+      pssm, 
+      100,
+      get_num_cols(pssm), 
+      alignment_col_probs 
+    );
 
     // Build a table for converting the index into the alignment 
     // to an index into ungapped reference sequence.
@@ -366,7 +377,7 @@ int main(int argc, char *argv[]) {
       gap_support, 
       gap_cost,
       pthresh,
-      report_log_odds
+      site_list
     );
 
     free_string_list(alignment_species);
@@ -381,8 +392,11 @@ int main(int argc, char *argv[]) {
         free_model(models[model_index]);
       }
     }
-
   }
+
+  // Print the sites.
+  print_scored_sites(program_name, site_list, gff_file, stdout);
+  free_scored_sites(site_list);
 
   free_array(bg_freqs);
   free_tree(TRUE, tree);
