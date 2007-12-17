@@ -37,12 +37,9 @@ int main(int argc, char *argv[]) {
   char* seq_name = NULL;      // Use this sequence name in the output.
   STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
-  const double default_pv_pthresh = 1e-6;
-  //const double default_log_odds_pthresh = 2.0;
-  const double default_log_odds_pthresh = -1e200;
   double pseudocount = 0.1;
-  BOOLEAN_T qvalue = FALSE;
-  BOOLEAN_T report_log_odds = FALSE;
+  BOOLEAN_T compute_qvalues = FALSE;
+  char* gff_filename = NULL;
   program_name = "fimo";
 
   /**********************************************
@@ -52,13 +49,13 @@ int main(int argc, char *argv[]) {
   const int num_options = 9;
   cmdoption const motif_scan_options[] = {
     {"bgfile", REQUIRED_VALUE},
-    {"log-odds", NO_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-name", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
     {"qvalue", NO_VALUE},
+    {"gff", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -70,13 +67,13 @@ int main(int argc, char *argv[]) {
     "\n"
     "   Options:\n"
     "     --bgfile <background> (default from motif file)\n"
-    "     --log-odds\n"
     "     --max-seq-length <int> (default=1e6)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-name <string> (default from motif file)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
     "     --output-pthresh <float> (default 1e-6)\n"
     "     --qvalue\n"
+    "     --gff <filename>\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n";
 
@@ -103,13 +100,6 @@ int main(int argc, char *argv[]) {
     if (strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     }
-    else if (strcmp(option_name, "log-odds") == 0) {
-      report_log_odds = TRUE;
-      // Reporting log-odds changes the sense of the significance filter.
-      if (pthresh == default_pv_pthresh) {
-        pthresh = default_log_odds_pthresh;
-      }
-    } 
     else if (strcmp(option_name, "max-seq-length") == 0) {
       max_seq_length = atoi(option_value);
     } 
@@ -129,7 +119,10 @@ int main(int argc, char *argv[]) {
       pthresh = atof(option_value);
     } 
     else if (strcmp(option_name, "qvalue") == 0) {
-      qvalue = TRUE;
+      compute_qvalues = TRUE;
+    } 
+    else if (strcmp(option_name, "gff") == 0) {
+      gff_filename = option_value;
     } 
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
@@ -160,7 +153,7 @@ int main(int argc, char *argv[]) {
   ARRAY_T* bg_freqs = NULL;
   BOOLEAN_T read_file = FALSE;
 
-  /* Asssume MEME XML file. */
+  // Assume MEME XML file.
   read_file = read_meme_xml_file(
      meme_filename,
      bg_filename,
@@ -196,9 +189,19 @@ int main(int argc, char *argv[]) {
   }
 
   /****************************************************
+   * Open the optional GFF file for output.
+   ****************************************************/
+  FILE* gff_file = NULL;
+  if (gff_filename != NULL) {
+    if (open_file(gff_filename, "w", FALSE, "GFF", "GFF", &gff_file) == 0) {
+      exit(1);
+    }
+  }
+
+  /****************************************************
    * Print the header.
    ****************************************************/
-  print_cisml_header(argv[0]);
+  print_cisml_header(program_name);
   print_cisml_parameters(
     meme_filename, 
     fasta_filename, 
@@ -250,7 +253,6 @@ int main(int argc, char *argv[]) {
       while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
 
         seq_name = get_seq_name(sequence);
-        print_cisml_scanned_sequence_start("", seq_name);
 
         // Score the forward strand.
         score_sequence(
@@ -260,7 +262,6 @@ int main(int argc, char *argv[]) {
                  motif_name, 
                  seq_name, 
                  pthresh,
-                 report_log_odds,
                  site_list
                  );
 
@@ -274,41 +275,23 @@ int main(int argc, char *argv[]) {
              motif_name, 
              seq_name, 
              pthresh,
-             report_log_odds,
              site_list
           );
         }
 
         free_seq(sequence);
          
-        /****************************************
-         * FIXME - develop better algorithm     *
-         * and fix bugs in implementation       *
-         * (doesn't match motif with rc         *
-         // Remove overlapping palindromic motifs
-              if (get_num_strings(printlines) > 1){
-                remove_overlapping_palindromic_motifs(
-                  printlines,
-                  MAX_PALINDROMIC_OVERLAP_ALLOWED,
-                  report_log_odds
-                );
-              }
-        ***************************************/
       }  // All sequences parsed
 
       fclose(fasta_file);
-      print_cisml_scanned_sequence_end();
 
-      // Sort the sites.
-      sort_sites(site_list);
-      
-      // If q-value option "on" replace p-values by q-values in printlines
-      if (qvalue) {
-        convert_scores_to_qvalues(site_list);
+      // If q-value option "on" replace p-values by q-values in site list.
+      if (compute_qvalues) {
+        convert_pvalues_to_qvalues(site_list);
       }
 
       // Print the sites.
-      print_scored_sites(program_name, site_list, stdout);
+      print_scored_sites(program_name, site_list, gff_file, stdout);
       free_scored_sites(site_list);
 
     } 
@@ -317,8 +300,8 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
     }
-
     print_cisml_pattern_end();
+
 
   } // All motifs parsed
 
