@@ -14,10 +14,14 @@
  * Convert a set of p-values to a set of q-values.  The p-values must
  * be in sorted (ascending) order.  This function replaces them with
  * the corresponding q-values.
+ *
+ * The total_values parameter may be larger than the number of values
+ * stored in the array of p-values.
  *************************************************************************/
 void compute_qvalues
-  (BOOLEAN_T compute_fdr,  // If true, only compute FDR, not q-value.
-   ATYPE     pi_zero,      // Percentage of incorrect targets.
+  (BOOLEAN_T compute_fdr,   // If true, only compute FDR, not q-value.
+   ATYPE     pi_zero,       // Percentage of incorrect targets.
+   int       total_values,  // Total number of values.
    ARRAY_T*  pvalues)
 {
   // Make sure we got at least one p-value.
@@ -46,7 +50,7 @@ void compute_qvalues
   // Compute FDRs.
   for (i_pvalue = 0; i_pvalue < num_values; i_pvalue++) {
     ATYPE this_pvalue = get_array_item(i_pvalue, pvalues);
-    ATYPE this_fdr = (pi_zero * this_pvalue * (float)num_values) 
+    ATYPE this_fdr = (pi_zero * this_pvalue * (float)total_values) 
       / (float)(i_pvalue + 1);
     set_array_item(i_pvalue, this_fdr, pvalues);
   }
@@ -187,7 +191,7 @@ int main
   copy_array(pvalues, qvalues);
 
   // Compute q-values.
-  compute_qvalues(compute_fdr, pi_zero, qvalues);
+  compute_qvalues(compute_fdr, pi_zero, get_array_length(qvalues), qvalues);
 
   // Print to stdout.
   for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
