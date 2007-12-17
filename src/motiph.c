@@ -11,17 +11,18 @@
 #include <string.h>
 #include "alignment.h"
 #include "alphabet.h"
-//#include "clustalw-io.h"
 #include "evomodel.h"
 #include "fasta-io.h"
 #include "meme-io.h"
 #include "mhmm-state.h"
 #include "motif.h"
 #include "motiph-scoring.h"
+#include "scored-sites.h"
 #include "pssm.h"
 #include "seq.h"
 #include "simple-getopt.h"
 #include "tree.h"
+#include "cisml.h"
 #include "object-list.h"
 
 char* program_name = NULL;
@@ -44,20 +45,19 @@ int main(int argc, char *argv[]) {
   char* seq_name = NULL;      // Use this sequence name in the output.
   STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
-  const double default_pv_pthresh = 1e-6;
-  const double default_log_odds_pthresh = 2.0;
   double gap_cost = 0.0;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
   double pseudocount = 0.1;
+  BOOLEAN_T compute_qvalues = FALSE;
+  char* gff_filename = NULL;
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
   BOOLEAN_T use_halpern_bruno = FALSE;
   BOOLEAN_T print_col_freqs = FALSE;
-  BOOLEAN_T report_log_odds = FALSE;
   BOOLEAN_T print_trimmed_tree = FALSE;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
   char* ustar_label = NULL;	// TLB; create uniform star tree
@@ -71,7 +71,7 @@ int main(int argc, char *argv[]) {
   // Define command line options. (FIXME: Repeated code)
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 21;
+  int n_options = 22;
   cmdoption const motiph_options[] = {
     {"list", NO_VALUE},
     {"hb", NO_VALUE},
@@ -91,8 +91,9 @@ int main(int argc, char *argv[]) {
     {"sequence-name", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"print-col-freqs", NO_VALUE},
-    {"log-odds", NO_VALUE},
     {"print-trimmed-tree", NO_VALUE},
+    {"qvalue", NO_VALUE},
+    {"gff", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -129,8 +130,9 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --print-col-freqs\n");
-  strcat(usage, "     --log-odds\n");
   strcat(usage, "     --print-trimmed-tree\n");
+  strcat(usage, "     --qvalue\n");
+  strcat(usage, "     --gff <filename>\n");
   strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
@@ -218,26 +220,25 @@ int main(int argc, char *argv[]) {
         }
        add_string(option_value, selected_motifs);
     } else if (strcmp(option_name, "motif-name") == 0){
-        motif_name = option_value;
+      motif_name = option_value;
     } else if (strcmp(option_name, "list") == 0){
       use_file_list = TRUE;
     } else if (strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
     } else if (strcmp(option_name, "sequence-name") == 0){
-        seq_name = option_value;
+      seq_name = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){
-        pseudocount = atof(option_value);
+      pseudocount = atof(option_value);
     } else if (strcmp(option_name, "print-col-freqs") == 0){
-        print_col_freqs = TRUE;
-    } else if (strcmp(option_name, "log-odds") == 0){
-        report_log_odds = TRUE;
-        if (pthresh == default_pv_pthresh) {
-          pthresh = default_log_odds_pthresh;
-        }
+      print_col_freqs = TRUE;
     } else if (strcmp(option_name, "print-trimmed-tree") == 0){
-        print_trimmed_tree = TRUE;
+      print_trimmed_tree = TRUE;
+    } else if (strcmp(option_name, "qvalue") == 0) {
+      compute_qvalues = TRUE;
+    } else if (strcmp(option_name, "gff") == 0) {
+      gff_filename = option_value;
     } else if (strcmp(option_name, "verbosity") == 0){
-        verbosity = atoi(option_value);
+      verbosity = atoi(option_value);
     }
   }
 
@@ -349,6 +350,29 @@ int main(int argc, char *argv[]) {
     alignment_col_freqs_list = new_object_list();
   } // column freqs list
 
+  /****************************************************
+   * Open the optional GFF file for output.
+   ****************************************************/
+  FILE* gff_file = NULL;
+  if (gff_filename != NULL) {
+    if (open_file(gff_filename, "w", FALSE, "GFF", "GFF", &gff_file) == 0) {
+      exit(1);
+    }
+  }
+
+  /****************************************************
+   * Print the header.
+   ****************************************************/
+  print_cisml_header(program_name);
+  print_cisml_parameters(
+    meme_filename, 
+    "", // fasta_filename, FIXME WSN 12/17/07
+    bg_filename, 
+    pthresh, 
+    argc, 
+    argv
+  );
+
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.
   **************************************************************/
@@ -400,6 +424,9 @@ int main(int argc, char *argv[]) {
     OBJECT_LIST_T* pssm_list = new_object_list();
     OBJECT_LIST_T* pv_lookup_list = new_object_list();
     int file_index;
+
+    SCORED_SITES_T* site_list;
+    site_list = new_scored_sites();
 
     // Consider each alignment in turn.
     for(file_index = 0; file_index < num_filenames; file_index++) { 
@@ -501,30 +528,18 @@ int main(int argc, char *argv[]) {
         // Remove first row from the PSSM.  It was saved above if needed.
         remove_matrix_row(0, pssm);
 
-        if (report_log_odds == FALSE) {
-          // Build tables to translate log-odds scores to p-values
-          scale_pssm(pssm, RANGE);
-          pv_lookup = get_pv_lookup(
-            pssm, 
-            RANGE,
-            get_num_cols(pssm), 
-            alignment_col_freqs
-          );
-        }
+	// Build tables to translate log-odds scores to p-values
+	scale_pssm(pssm, RANGE);
+	pv_lookup = get_pv_lookup(
+				  pssm, 
+				  RANGE,
+				  get_num_cols(pssm), 
+				  alignment_col_freqs
+				  );
 
         // Store them for later use.
-        store_object(
-          (void*)pssm,
-          alignment_species,
-          pssm_list
-        );
-        if (report_log_odds == FALSE) {
-          store_object(
-            (void*)pv_lookup,
-            alignment_species,
-            pv_lookup_list
-        );
-        }
+        store_object((void*)pssm, alignment_species, pssm_list);
+	store_object((void*)pv_lookup, alignment_species,pv_lookup_list);
       }
 
       // We got the PSSM, so get the other stuff that goes with it.
@@ -537,12 +552,10 @@ int main(int argc, char *argv[]) {
         alignment_col_freqs 
           = (ARRAY_T*) retrieve_object(alignment_species,
         alignment_col_freqs_list);
-        if (report_log_odds == FALSE) {
-          pv_lookup = (ARRAY_T*) retrieve_object(
-            alignment_species, 
-            pv_lookup_list
-          );
-        }
+	pv_lookup = (ARRAY_T*) retrieve_object(
+					       alignment_species, 
+					       pv_lookup_list
+					       );
       }
 
       // Free list of species
@@ -566,10 +579,19 @@ int main(int argc, char *argv[]) {
         gap_support, 
         gap_cost,
         pthresh,
-        report_log_odds
+	site_list
       );
       free_alignment(alignment);
     } // score current alignment
+
+    // Compute q-values, if requested.
+    if (compute_qvalues) {
+      convert_pvalues_to_qvalues(site_list);
+    }
+
+    // Print the sites.
+    print_scored_sites(program_name, site_list, gff_file, stdout);
+    free_scored_sites(site_list);
 
     if (models != NULL) {
       int model_index;
@@ -586,6 +608,8 @@ int main(int argc, char *argv[]) {
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_matrix(motifs[motif_index].freqs);
   }
+
+  print_cisml_trailer();
 
   /**********************************************
    * Clean up.
