@@ -17,8 +17,9 @@
  * the corresponding q-values.
  *************************************************************************/
 void compute_qvalues
-  (BOOLEAN_T compute_fdr,  // If true, only compute FDR, not q-value.
-   ATYPE     pi_zero,      // Percentage of incorrect targets.
-   ARRAY_T* pvalues);
+  (BOOLEAN_T compute_fdr,   // If true, only compute FDR, not q-value.
+   ATYPE     pi_zero,       // Percentage of incorrect targets.
+   int       total_values,  // Total number of values.
+   ARRAY_T*  pvalues);
 
 #endif
