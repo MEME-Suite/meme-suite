@@ -44,25 +44,23 @@ COMMON_LIBS = liblogo.la libcommon.la
 
 # Build the source common to all the binaries into a library
 libcommon_la_SOURCES = \
-  background.c \
-  background.h \
-  general.h \
-  hash.c \
-  hash.h \
-  hash_table.c \
-  hash_table.h \
-  hash_alph.c \
-  hash_alph.h \
-  macros.h \
-  meme-io.c \
-  meme-io.h \
-  rdb-matrix.c \
-  rdb-matrix.h \
-  read_sequence.c \
-  read_sequence.h \
-  user.h \
-  xml-util.c \
-  xml-util.h
+  ../background.c \
+  ../background.h \
+  ../general.h \
+  ../hash_table.c \
+  ../hash_table.h \
+  ../hash_alph.c \
+  ../hash_alph.h \
+  ../macros.h \
+  ../meme-io.c \
+  ../meme-io.h \
+  ../rdb-matrix.c \
+  ../rdb-matrix.h \
+  ../read_sequence.c \
+  ../read_sequence.h \
+  ../user.h \
+  ../xml-util.c \
+  ../xml-util.h
 
 libcommon_la_CFLAGS = $(LIBXML2_CFLAGS)
 
@@ -80,7 +78,6 @@ meme_p_SOURCES = \
   ../alphabet.h \
   ../array.c \
   ../array.h \
-  ../background.h \
   ../banner.c \
   ../banner.h \
   ../branching_search.c \
@@ -95,12 +92,8 @@ meme_p_SOURCES = \
   ../dpalign.h \
   ../em.c  \
   ../em.h \
-  ../hash_table.c \
-  ../hash_table.h \
   ../heap.c \
   ../heap.h \
-  ../histogram.h \
-  ../hash_alph.h \
   ../histogram.h \
   ../init.c  \
   ../io.c \
@@ -113,7 +106,6 @@ meme_p_SOURCES = \
   ../logodds.h \
   ../logs.c \
   ../logs.h \
-  ../macros.h \
   ../mast.h \
   ../mast-util.c \
 	../matrix.c \
@@ -121,15 +113,11 @@ meme_p_SOURCES = \
   ../meme.c \
   ../meme.h \
   ../meme-dtd.h \
-	../meme-io.h \
-	../meme-io.c \
   ../meme-print-html.c \
   ../meme-print-html.h \
   ../meme_util.c \
   ../message.c \
   ../message.h \
-  ../matrix.c \
-  ../matrix.h \
   ../motif.c \
   ../motif.h \
   ../motifs.c \
@@ -144,12 +132,8 @@ meme_p_SOURCES = \
   ../prior.h  \
   ../pssm-distr.c  \
   ../pssm-distr.h  \
-	../rdb-matrix.c \
-	../rdb-matrix.h \
   ../read_seq_file.c \
   ../read_seq_file.h \
-  ../read_sequence.c \
-  ../read_sequence.h \
   ../regress.c \
   ../regress.h \
   ../seed.c \
@@ -167,7 +151,6 @@ meme_p_SOURCES = \
   ../tcm.c \
   ../utils.h \
   ../utils.c \
-  ../user.h \
   ../verbosity.c
 
 endif
