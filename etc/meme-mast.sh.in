@@ -1,0 +1,57 @@
+#!/bin/csh
+set dir = `pwd`
+set jobid  = `basename $dir`
+cat > index.html << HERE
+<html>
+<head>
+<meta http-equiv="refresh" content="60">
+<title>MEME Output</title>
+</head>
+<body bgcolor="#D5F0FF">
+<h2>MEME Results For Job $jobid</h2>
+<hr/>
+Results not available yet. This page will refresh in 60 seconds.
+<hr/>
+</body>
+</html>
+HERE
+@BINARYDIR@/meme $* 
+@BINARYDIR@/mast ./meme.html $1
+cp @APPCONFIGDIR@/meme.xsl .
+cat > index.html << HERE
+<html>
+<head>
+<title>MEME Output</title>
+</head>
+<body bgcolor="#D5F0FF">
+<h2>MEME Results For Job $jobid</h2>
+<blockquote>
+<ul>
+<li>
+<a href="./meme.xml">MEME output as XML</a>
+</li>
+<li>
+<a href="./meme.html">MEME output as HTML</a>
+</li>
+<li>
+<a href="./meme.text">MEME output as plain text.</a>
+</li>
+<li>
+<a href="./mast.meme.$1.html">MAST output as HTML.</a>
+</li>
+</ul>
+</blockquote>
+<h2>Messages</h3>
+<blockquote>
+<ul>
+<li>
+<a href="./stdout.txt">Processing Messages</a>
+</li>
+<li>
+<a href="./stderr.txt">Error Messages</a>
+</li>
+</blockquote>
+</ul>
+</body>
+</html>
+HERE

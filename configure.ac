@@ -151,7 +151,7 @@ AC_INIT(src/alphtype.c)
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(meme, 3.5.5beta2)
+AM_INIT_AUTOMAKE(meme, 3.5.7)
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
@@ -170,6 +170,7 @@ AC_PATH_PROG(CONVERT, convert)
 AC_PATH_PROG(DOT, dot)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
+AC_PATH_PROG(ANT, ant)
 
 AC_DEFINE_UNQUOTED(HOSTNAME, "`hostname`", [Build host name])
 
@@ -372,9 +373,10 @@ AC_ARG_WITH(
         parallel="yes";
      fi])
 
-if test "$QSTAT" = ""; then
-        parallel="no";
-fi
+# Allow meme to compile when no local schedulers is installed.
+#if test "$QSTAT" = ""; then
+#        parallel="no";
+#fi
 
 # enable meme installation
 AC_ARG_ENABLE(
@@ -430,6 +432,20 @@ AC_ARG_ENABLE(
 #fi
 AM_CONDITIONAL(SERVER, test ["$server" != no])
 
+AC_ARG_ENABLE(webservice,
+		[  --enable-webservice=/path/to/build-opal.xml		Deploy the MEME service on an existing Opal installation],
+		[	if test "x$enableval" = "xyes"; then
+				AC_MSG_ERROR(Path to build-opal.xml not specified with --enable-webservice option!)
+			else
+				if test "" = "$CATALINA_HOME"; then
+					AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base jakarta-tomcat directory.  Something like /opt/jakarta-tomcat-5.0.30)
+				else
+					OPAL_XML=$enableval
+				fi
+			fi
+    ],OPAL_XML=no)
+AM_CONDITIONAL(WEBSERVICE, test ["$OPAL_XML" != no])
+
 # enable client installation
 AC_ARG_ENABLE(
     client,
@@ -440,9 +456,15 @@ AM_CONDITIONAL(CLIENT, test ["$client" != no])
 # enable website installation
 AC_ARG_ENABLE(
     web,
-    [  --enable-web             Build website applications. Default is disabled.],
-    web=$enableval, web=no)
-AM_CONDITIONAL(WEBSITE, test ["$web" != no])
+    [  --enable-web=opal_url          Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
+    [	if test "x$enableval" = "xyes"; then
+				OPAL_URL="http://ws.nbcr.net:8080/axis-1.2.1/services/MEME"
+				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://ws.nbcr.net:8080/axis-1.2.1/services/MEME)
+			else
+				OPAL_URL=$enableval
+			fi
+		],OPAL_URL=no)
+AM_CONDITIONAL(WEBSITE, test ["$OPAL_URL" != no])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(
@@ -580,6 +602,7 @@ AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY="\${prefix}"
+MEME_BINARY="${prefix}/etc/meme-mast.sh"
 
 AC_SUBST(MEME_DIRECTORY)
 AC_SUBST(MACHID)
@@ -606,6 +629,7 @@ AC_SUBST(MAIL)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(SERVER)
+AC_SUBST(WEBSERVICE)
 AC_SUBST(WEBDIR)
 AC_SUBST(METAMEME_WEBDIR)
 AC_SUBST(MEME_DB)
@@ -618,6 +642,10 @@ AC_SUBST(LIBXML2_CFLAGS)
 AC_SUBST(LIBXML2_LIBS)
 AC_SUBST(LIBXSLT_CFLAGS)
 AC_SUBST(LIBXSLT_LIBS)
+AC_SUBST(OPAL_URL)
+AC_SUBST(ANT)
+AC_SUBST(OPAL_XML)
+AC_SUBST(MEME_BINARY)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
@@ -704,6 +732,8 @@ echo \
   BUILD LIBXSLT:              ${build_libxslt}
   LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
   LIBXSLT libs:               ${LIBXSLT_LIBS}
+  OPAL URL:                   ${OPAL_URL}
+  OPAL XML:                   ${OPAL_XML}
 
   Run the following commands to compile, test and install meme:
         make   

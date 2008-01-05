@@ -48,13 +48,21 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+APPCONFIGDIR = $(prefix)/etc
 SEDSPEC = \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@SITE_URL@%$(URL)%'
+	
+SEDOPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
 
-SHELLFILES_IN = meme.sh.in meme.csh.in
+MEME_BINARY_DIR = $(prefix)/bin
+
+SEDBIN = -e 's%@BINARYDIR@%$(MEME_BINARY_DIR)%' \
+         -e 's%@APPCONFIGDIR@%$(APPCONFIGDIR)%'
+
+SHELLFILES_IN = meme.sh.in meme.csh.in meme-mast.sh.in
 STARTUP_IN = \
     meme.linux.in \
     meme.solaris.in \
@@ -76,7 +84,8 @@ ETCFILES = \
     mast.doc \
     meme.xsl \
     hmm-text.xsl \
-    meme-explanation.html
+    meme-explanation.html \
+    meme_config.xml
 
 if WANT_STARTUP
 if WANT_DARWIN
@@ -88,7 +97,12 @@ endif
 endif
 
 etcdir=$(sysconfdir)
-etc_SCRIPTS = meme.sh meme.csh
+install-data-hook:
+if WEBSERVICE
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MemeOpalService -DappConfig=${APPCONFIGDIR}/meme_config.xml
+endif
+
+etc_SCRIPTS = meme.sh meme.csh meme-mast.sh
 etc_DATA = $(ETCFILES)
 
 startupdir = $(sysconfdir)/startup
@@ -105,10 +119,17 @@ meme.$(MACHID): meme.$(MACHID).in
 
 Meme: meme.darwin.in
 	$(SED) $(SEDSPEC) $? > $@
+	
+meme_config.xml: meme_config.xml.in
+	$(SED) $(SEDOPAL) $? > $@
 
 meme.xsl: meme.xsl.in
 	$(SED) $(SEDSPEC) $? > $@
+meme-mast.sh: meme-mast.sh.in
+	$(SED) $(SEDBIN) $? > $@
 
-CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl
+CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
+             meme_config.xml meme-mast.sh
 
-EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN)
+EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
+             meme_config.xml.in

@@ -34,11 +34,14 @@ metamemecgidir = $(METAMEME_WEBDIR)/cgi-bin
 SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
           -e 's%@mail@%$(MAIL)%'\
 	        -e 's%@WHICHPERL@%$(PERL)%'  \
-	        -e 's%@PERLLIBDIR@%$(libdir)/perl%' 
+	        -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
+	        -e 's%@OPAL@%$(OPAL_URL)%'
 
 
 SUFFIXES= .pl .cgi
 .pl.cgi:
+	$(SED) $(SEDSPEC) $< > $@
+%.pm: %.pm.in
 	$(SED) $(SEDSPEC) $< > $@
 
 if MEME
@@ -46,9 +49,13 @@ if MEME
 MEME_FILES = job-status.pl \
              mast.pl \
              meme.pl \
-             process_request.pl
+             meme-opal.pl \
+             process_request.pl \
+             querystatus.pl \
+             OpalServices.pm.in \
+             OpalTypes.pm.in
 
-MEME_CGI = job-status.cgi mast.cgi meme.cgi process_request.cgi
+MEME_CGI = job-status.cgi mast.cgi meme.cgi meme-opal.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm
 
 endif
 

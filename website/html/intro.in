@@ -57,7 +57,7 @@
         <LI> <B>Authors:</B> The MEME/MAST system was developed by <B><A href="mailto:t.bailey@imb.uq.edu.au">Timothy Bailey</A></B>, <B><A HREF="mailto:elkan@cs.ucsd.edu">Charles Elkan</A></B>, and <B><A HREF="mailto:noble@gs.washington.edu">Bill Noble</A></B> at the <A HREF="http://www-cse.ucsd.edu"> UCSD Computer Science and Engineering</A> department with input from <B><A HREF="mailto:gribskov@purdue.edu"> Michael Gribskov</A></B> at <A HREF="http://www.purdue.edu/">Purdue University</A>.
         <LI> <B>Publications:</B> MEME and MAST are described in detail in the <A HREF="papers.html"><B>papers</B></A> available here.
         <LI> <B>FAQ:</B> Answers to Frequently Asked Questions about MEME and MAST are given in the <A HREF="general-faq.html"><B>GENERAL FAQ</B></A>.
-        <LI> <B>User Forum:</B> Visit the <B><A href="http://nbcr.net/forum/viewforum.php?f=5">MEME User Forum</A></B> for online discussions with the MEME support team memebers and other MEME users.
+        <LI> <B>User Forum:</B> Visit the <B><A href="http://www.nbcr.net/forum/viewforum.php?f=5">MEME User Forum</A></B> for online discussions with the MEME support team memebers and other MEME users.
 	<LI> <B>Email support:</B> <B><A HREF="mailto:meme@nbcr.net">Contact us</A></B> if you have questions that are not answered in the FAQ or User Forum.
         <LI> <B>Sample Output:</B> You can see <A HREF="meme-output-example.html"><B>sample MEME output</B></A> or <A HREF="mast-output-example.html"><B>sample MAST output</B></A>.
         <LI> <B>Release Notes:</B> Differences between the current release of the MEME/MAST system and earlier releases are described in the <A HREF="release_notes.html"><B>release notes </B></A>.
@@ -78,6 +78,7 @@
 <img src="images/nbcr_logo.png" border="0" alt="[NBCR logo]" hspace="10"></a>
 </TR>
 </TABLE>
+<B><font>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></font></B>
 <script src="template-footer.js" type="text/javascript"></script>
 </BODY>
 </HTML>

@@ -123,6 +123,7 @@ Optional software:
 </p>
 <ul>
 <li>The CGI.pm perl module is needed if the web site is to be installed.</li>
+<li>The Soap::Lite perl module is needed for the web site as well.</li>
 <li>A Linux cluster running  <b>Rocks </b>
     (see <a href="http://www.rocksclusters.org">http:www.rocksclusters.org </a>) 
     or similar cluster environment.  <b>Rocks</b> provides all the required and 
@@ -144,7 +145,7 @@ implementation and a batch scheduler. For MPI, one of the following:
 
 <hr>
 <h2><a name="getting">Getting the source</a></h2>
-<p>The current version of MEME is 3.5.1 and is available from <a
+<p>The current version of MEME is 3.5.7 and is available from <a
 href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.</p>
 
 <p>
@@ -185,6 +186,12 @@ checksum file. Here is the checksum information for available MEME versions:</p>
 <tr>
   <th class="head">File</th>
   <th class="head">md5sum</th>
+</tr>
+<tr>
+  <td>meme_3.5.7.tar.gz</td>
+  <td>please see
+  <a href="http://meme.nbcr.net/downloads/meme_3.5.7.md5sum">meme_3.5.7.md5sum</a>
+  </td>
 </tr>
 <tr>
   <td>meme_3.5.4.tar.gz</td>
@@ -316,34 +323,26 @@ The parameter <span class="command">prefix</span> is required,
 and specifies the installation directory. 
 <br><span class="command">$ ./configure --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
 
-<p> Without any optional parameters, command-line versions as well
-as servers and clients for MEME and MAST will be installed. 
+<p> Without any optional parameters, command-line versions for MEME and MAST will be installed. 
 <br><span class="command">$ ./configure --prefix=your-install-path</span></p>
 
-<p> The other possible configurations include configurations for installing 
-a web site in addition to the server and client, or installing server and client
-separately.</p>
+<p> Another configuration includes installing a web site.  This site can utilize either a 
+  remote MEME web service (which has been exposed via Opal), or it can use a pre-existing 
+  Opal installation to deploy MEME as a webservice.  In the latter case, all queries will 
+  be sent through this webservice.
+</p>
 
-<p>To install server, client and web site on a host with a PBS or SGE
-batch scheduler:
-<br><span class="command">$ ./configure --enable-web
+<p>To install the website utilizing the NBCR MEME Web Service:
+<br><span class="command">$ ./configure --enable-web --prefix=your-install-path</span></p>
+
+<p>To install the website utilizing a remote MEME Web Wervice (this example points to the NBCR MEME Web Service 
+  explicitly):
+<br><span class="command">$ ./configure --enable-web=http://ws.nbcr.net:8080/axis-1.2.1/services/MEME
 --prefix=your-install-path</span></p>
 
-<p>To install a server, client and web site on a single processor host without 
-a batch scheduler:
-<br><span class="command">$ ./configure --enable-web
---prefix=your-install-path
---with-queue=shell
---with-procs=1
-</span></p>
-
-<p>To configure install only client:
-<br><span class="command">$ ./configure --prefix=your-install-path
---disable-server</span></p>
-
-<p>To install only server:
-<br><span class="command">$ ./configure --prefix=your-install-path
---disable-client</span></p>
+<p>To install the website and automatically deploy MEME as an Opal Web Service:
+<br><span class="command">$ ./configure --enable-web=http://&lt;base url for your Opal installation&gt;/MEMEOpalService
+ --enable-webservice=path-to-your-build-opal.xml --prefix=your-install-path</span></p>
 
 <p>
 <strong>2.  Compiling and installing</strong><br>
@@ -363,89 +362,8 @@ is removed automatically.
 <p>To install the software in the directory specified by <code>prefix</code> do:
 <br><span class="command">$ make install</span></p>
 
-<p><strong>3.  Starting servers</strong>
-<p>The servers should be started as user <strong>meme</strong> (or another designated user
-chosen during configure step). The startup will fail if servers started by 
-the superuser.</p>
-<p>To start servers, execute:
-<br><span class="command">$ your-install-path/bin/memed start</span></p>
-<p>To check server status, execute:
-<br><span class="command">$ your-install-path/bin/memed status</span></p>
-<p>To stop servers, execute:
-<br><span class="command">$ your-install-path/bin/memed stop</span></p>
-
-<p>In order to start servers automatically upon reboot, startup scripts are
-created during <code>make install</code> in
-<code>your-install-path/etc/startup/</code>. Currently, the following scripts are
-available:</p>
-
 <p>
-<center>
-<table class="small" border=1  cellspacing=0>
-<tr>
-  <th class="head">Platform</th>
-  <th class="head">Script name</th>
-</tr>
-<tr>
-  <td>Redhat Linux</td>
-  <td>meme.linux</td>
-</tr>
-<tr>
-  <td>Solaris</td>
-  <td>meme.solaris</td>
-</tr>
-<tr>
-  <td>MacOS X</td>
-  <td>Meme
-  <br>StartupParameters.plist</td>
-</tr>
-</table>
-</center>
-</p>
-
-<p>All commands below must be executed by a superuser.
-<ul>
-<li>For linux:
-  <ol>
-  <li>Copy  meme.linux into /etc/init.d/meme
-  <br><span class="command"># cp your-install-path/etc/startup/meme.linux /etc/init.d/meme</span>
-  <br>
-  <li>Add new services for management:
-  <br><span class="command"># chkconfig --add meme</span>
-  <li>To start new services without reboot:
-  <br><span class="command"># /etc/init.d/meme start</span>
-  </ol>
-<br>
-<li>For Solaris:
-  <ol>
-  <li>Copy  meme.solaris into /etc/init.d/meme
-  <br><span class="command"># cp your-install-path/etc/startup/meme.solaris /etc/init.d/meme</span>
-  <br>
-  <li>Add new services for management, for example:
-  <br><span class="command"># ln -s /etc/init.d/meme /etc/rc2.d/K57meme</span>
-  <br><span class="command"># ln -s /etc/init.d/meme /etc/rc3.d/S99meme</span>
-  <li>To start new services without reboot:
-  <br><span class="command"># /etc/init.d/meme start</span>
-  </ol>
-<br>
-<li>For MacOS X:
-  <ol>
-  <li>Create a new directory for startup items:
-  <br><span class="command"># mkdir /Library/StartupItems/Meme</span>
-  <li>Copy Meme and StartupParameters.plist:
-  <br><span class="command"># cp your-install-path/etc/startup/Meme /Library/StartupItems/Meme</span>
-  <br><span class="command"># cp your-install-path/etc/startup/StartupParameters.plist 
-                              /Library/StartupItems/Meme</span>
-  <br>
-  <li>To start new services without reboot:
-  <br><span class="command"># /sbin/SystemStarter start Meme</span>
-  </ol>
-
-</ul>
-</p>
-
-<p>
-<strong>4. Installing mast databases</strong><br>
+<strong>3. Installing mast databases</strong><br>
 <ul>
 <li>
 <p>To download the databases go to the directory that was specified with
@@ -486,7 +404,7 @@ yourmail@your.address</code>.  If there are errors, they will be noted in the
 email, and the command to install the databases will need to be repeated.</p>
 
 <p>
-<strong>5. Configuring apache web access</strong><br>
+<strong>4. Configuring apache web access</strong><br>
 <p>
 This part requires  root access to create a symbolic link from the document root
 directory to the web directory in MEME installation. For example, if meme
@@ -535,7 +453,7 @@ If you wish to provide distinct directories, URL, or contact information
 for MEME and Meta-MEME, you can do so by providing the --metameme-webdir, 
 --metameme-url, --metameme-contact options to configure.
 
-<br><span class="command">$ ./configure --enable-web --enable-both 
+<br><span class="command">$ ./configure --enable-web=url-to-MEME-service --enable-both 
 --prefix=your-install-path --with-metamame-wedir --with-url=http://&lt;domain&gt;/meme
 </span></p>
 </p>
@@ -654,8 +572,15 @@ are required, the rest are optional:</p>
   <td>enabled</td>
 </tr>
 <tr>
-  <td>--enable-web</td>
-  <td>Build web site applications</td> 
+  <td>--enable-webservice=/path/to/build-opal.xml</td>
+  <td>Deploy MEME as a Web Service utilizing an existing Opal installtion.  Meme will be 
+    deployed at &lt;OPAL_SPECIFIC_URL_STRUCTURE&gt;/MemeOpalService</td>
+  <td>disabled</td>
+</tr>
+<tr>
+  <td>--enable-web[=http://url.to.meme/webservice]</td>
+  <td>Build web site applications.  Must point it to a MEME Web Service exposed via Opal.
+    Defaults to ws.nbcr.net:8080/axis-1.2.1/services/MEME</td> 
   <td>disabled</td>
 </tr>
 <tr>
@@ -758,6 +683,11 @@ are required, the rest are optional:</p>
   <td>--with-qname=NAME</td>
   <td>Set queue name (needed only for PBS scheduler) web server jobs will use</td>
   <td>none</td>
+</tr>
+<tr>
+	<td>--with-opal=URL</td>
+	<td>Set the service url to use with Opal</td>
+	<td>none</td>
 </tr>
 </table>
 </center>
@@ -971,7 +901,7 @@ versions of tools required?
 <li><strong>Look for the answers.</strong><br>
 Check the INSTALL and README files that came with the distribution. 
 Check the 
-<a href="https://nbcr.net/forum/viewforum.php?f=5">MEME user
+<a href="https://www.nbcr.net/forum/viewforum.php?f=5">MEME user
 forum</a> if your problem has been reported and there was a solution.
 Check the <a href="release_notes.html">release notes</a> for possible
 bug fixes and other version-dependent changes.

@@ -57,7 +57,7 @@ var TREE_ITEMS = [
                         ['Citing MEME Suite Software', 'cite.html'],
 		],
                 ['</a><font class=menufont>Resources</font>', ,
-                        ['User Forum', 'https://nbcr.net/forum/viewforum.php?f=5'],
+                        ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
                         ['Email Support', 'mailto:meme@nbcr.net'],
                 ],
                 ['</a><font class=menufont>Alternate Servers</font>', ,
