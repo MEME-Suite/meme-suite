@@ -115,7 +115,7 @@ if ($complete) {
 
 # Test fimo
 &test_program($update, $continue, "fimo", 
-  "--pseudocount 0.01"
+  "--motif-pseudo 0.01"
     . " motiph/MCM1.meme.html"
     . " motiph/spiked.fasta",
     "motiph/fimo.gff");
