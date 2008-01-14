@@ -43,6 +43,9 @@ extern char *getline2(
   if (feof(stream) && i==0) {
     return NULL;
   } else {
+    // Add terminating null
+    if (i % GLBUFSIZ == 0) Resize(s, i+1, char); 
+    s[i] = 0;
     return s;
   }
 } /* getline2 */
