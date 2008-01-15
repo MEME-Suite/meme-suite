@@ -10,9 +10,10 @@
 #####################################################################
 #
 
-SRC = metameme-unit-tests.c check-clustalw-io.c check-evomodels.c \
-      check-motiph-scoring.c check-substmatrix.c check-tomtom.c \
-      check-meme-io.c check-read-mhmm.c check-tree.c check-qvalue.c
+SRC = metameme-unit-tests.c check-cisml.c check-clustalw-io.c \
+      check-evomodels.c check-motiph-scoring.c check-substmatrix.c \
+      check-tomtom.c check-meme-io.c check-read-mhmm.c check-tree.c \
+      check-qvalue.c
 
 CHECK_OBJECTS = check.o \
   check_error.o \

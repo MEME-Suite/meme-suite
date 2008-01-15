@@ -607,6 +607,10 @@ START_TEST(test_hbf81_model) {
   free_array(site_specific_freqs);
   free_model(f81_model);
   free_model(hbf81_model);
+  free_matrix(f81_rate_matrix);
+  free_matrix(hbf81_rate_matrix);
+  free_matrix(f81_prob_matrix);
+  free_matrix(hbf81_prob_matrix);
 }
 END_TEST
 
@@ -654,6 +658,8 @@ START_TEST(test_hbhky_model) {
       prob_sum
     );
   }
+  free_matrix(prob_matrix);
+  free_matrix(rate_matrix);
   free_array(equil_freqs);
   free_array(site_specific_freqs);
   free_model(hky_model);

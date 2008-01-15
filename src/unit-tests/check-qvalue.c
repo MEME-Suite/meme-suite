@@ -24,7 +24,7 @@ START_TEST(test_qvalue) {
   set_array_item(0, 0.01, pvalues);
   set_array_item(1, 0.10, pvalues);
   set_array_item(2, 0.50, pvalues);
-  compute_qvalues(FALSE, 1.0, pvalues);
+  compute_qvalues(FALSE, 1.0, 3, pvalues);
   // 0.01 * 3 / 1 = 0.03
   fail_if(!(almost_equal(get_array_item(0, pvalues), 0.03, SLOP)));
   // 0.10 * 3 / 2 = 0.15
@@ -36,7 +36,7 @@ START_TEST(test_qvalue) {
   set_array_item(0, 0.02, pvalues);
   set_array_item(1, 0.03, pvalues);
   set_array_item(2, 0.04, pvalues);
-  compute_qvalues(FALSE, 1.0, pvalues);
+  compute_qvalues(FALSE, 1.0, 3, pvalues);
   fail_if(get_array_item(0, pvalues) != 0.04); // 0.02 * 3 / 1 = 0.06  -> 0.04
   fail_if(get_array_item(1, pvalues) != 0.04); // 0.03 * 3 / 2 = 0.045 -> 0.04
   fail_if(get_array_item(2, pvalues) != 0.04); // 0.04 * 3 / 3 = 0.04  -> 0.04

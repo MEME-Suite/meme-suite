@@ -63,12 +63,15 @@ int new_motif(MOTIF_T* a_motif, char * id, int length,
   a_motif->alph_size = alph_size;
   a_motif->num_sites = num_sites; 
   a_motif->evalue = evalue;
+  // Free any existing freq. matrix.
+  free_matrix(a_motif->freqs);
   a_motif->freqs = allocate_matrix(1, 4);
 
   set_matrix_cell(0, 0, a_freq, a_motif->freqs);
   set_matrix_cell(0, 1, c_freq, a_motif->freqs);
   set_matrix_cell(0, 2, g_freq, a_motif->freqs);
   set_matrix_cell(0, 3, t_freq, a_motif->freqs);
+
   return 0;
 }
 
@@ -183,7 +186,9 @@ START_TEST(test_scores_distance_measures) {
 		array_fish);
 
   MOTIF_T q_motif;
+  q_motif.freqs = NULL;
   MOTIF_T t_motif;
+  t_motif.freqs = NULL;
 
   /* Initialize the query and target motif */
   MOTIF_T* a_motif;

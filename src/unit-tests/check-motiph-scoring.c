@@ -130,6 +130,9 @@ void test_likelihoods(TREE_T* tree,
         "Computed LLR incorrect at t1 = %f, t2 = %f "
         "analytic LLR = %f, computed LLR = %f", 
         t1, t2, analytic_value, computed_value);
+      free_substmatrix_array(fg_substmatrix_array);
+      free_substmatrix_array(bg_substmatrix_array);
+      free_substmatrix_table(substmatrix_table);
     }
   }
   free_array(priors);

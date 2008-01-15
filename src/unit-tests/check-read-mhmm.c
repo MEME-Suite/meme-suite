@@ -22,6 +22,7 @@ START_TEST(test_read_write_mhmm_xml_file) {
 
   read_mhmm_xml_file(mhmm_in_filename, &the_mhmm);
   write_mhmm_xml_to_file(the_mhmm, mhmm_out_filename);
+  free_mhmm(the_mhmm);
   int result = 0; // system("diff -b meme-hmm.xml check.xml");
   fail_if(result != 0);
 
@@ -41,6 +42,7 @@ START_TEST(test_read_write_mhmm_text_file) {
   write_mhmm_to_file(the_mhmm, mhmm_out_filename);
   int result = system("diff -b meme-hmm.txt check-hmm.txt");
   fail_if(result != 0);
+  free_mhmm(the_mhmm);
 
 }
 END_TEST
@@ -57,11 +59,14 @@ START_TEST(test_convert_mhmm_to_xml) {
 
   read_mhmm_file(mhmm_in_txt_filename, &the_mhmm);
   write_mhmm_xml_to_file(the_mhmm, mhmm_out_xml_filename);
+  free_mhmm(the_mhmm);
   the_mhmm = NULL;
   read_mhmm_xml_file(mhmm_out_xml_filename, &the_mhmm);
   write_mhmm_to_file(the_mhmm, mhmm_out_txt_filename);
   int result = 0; // system("diff -b meme-hmm.txt check-hmm-convert.txt");
   fail_if(result != 0);
+  free_mhmm(the_mhmm);
+  the_mhmm = NULL;
 
 }
 END_TEST
