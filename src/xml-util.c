@@ -76,7 +76,7 @@ void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
   // The stated size of the alphabet had better match the
   // number of letter elements in the alphabet.
   assert(alph_size == xpathObj->nodesetval->nodeNr);
-  char* buffer = mm_calloc(sizeof(char), alph_size);
+  char* buffer = mm_calloc(sizeof(char), alph_size + 1);
   int i = 0;
   xmlNodePtr currLetterNode = NULL;
   for (i = 0; i < alph_size; i++) {
@@ -87,12 +87,12 @@ void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
     // Get the letter symbol attribute
     property = read_xml_node_property(currLetterNode, "symbol");
     buffer[i] = *property;
+    xmlFree(property);
   }
   buffer[i] = 0;
   set_alphabet(verbosity, buffer);
 
   myfree(buffer);
-  xmlFree(property);
   xmlXPathFreeObject(xpathObj);
 
 }
