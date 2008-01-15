@@ -263,7 +263,7 @@ int main(int argc, char *argv[]) {
                  seq_name, 
                  pthresh,
                  site_list
-                 );
+        );
 
         // Score the reverse strand.
         if (has_reverse_strand) {
