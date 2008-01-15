@@ -206,6 +206,7 @@ static int populate_substmatrix_array(
       set_substmatrix_time(array, current_position, t);
       MATRIX_T* prob_matrix = get_model_prob_matrix(t, model);
       set_substmatrix_matrix(array, current_position, prob_matrix);
+      free_matrix(prob_matrix);
       current_position = populate_substmatrix_array(
         model, 
         child, 
