@@ -39,12 +39,201 @@
 #include "utils.h"
 #include "cisml-dtd.h"
 
+
+typedef struct pattern PATTERN_T;
+typedef struct multi_pattern MULTI_PATTERN_T;
+typedef struct scanned_sequence SCANNED_SEQUENCE_T;
+typedef struct matched_elment MATCHED_ELEMENT_T;
+typedef struct cisml CISML_T;
+
+/**********************************************************************
+  allocate_cisml
+
+  Constructor for the cisml data structure. 
+  Sets required fields to point to copies of the provided arguments. 
+  Other fields set to 0 or NULL.
+**********************************************************************/
+CISML_T *allocate_cisml(
+  char *program_name, 
+  char *pattern_file, 
+  char *sequence_file
+);
+
+/**********************************************************************
+  free_cisml
+
+  Destructor for the cisml data structure. 
+**********************************************************************/
+void free_cisml(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_program_name
+
+  Sets the program_name member in a cisml object.
+**********************************************************************/
+void set_cisml_program_name(CISML_T *cisml, char *program_name);
+
+/**********************************************************************
+  get_cisml_program_name
+
+  Gets the program_name member from a cisml object.
+**********************************************************************/
+char *get_cisml_program_name(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_pattern_file
+
+  Sets the pattern_file member in a cisml object.
+**********************************************************************/
+void set_cisml_pattern_file(CISML_T *cisml, char *pattern_file);
+
+/**********************************************************************
+  get_cisml_pattern_file
+
+  Gets the pattern_file member from a cisml object.
+**********************************************************************/
+char *get_cisml_pattern_file(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_sequence_file
+
+  Sets the sequence_file member in a cisml object.
+**********************************************************************/
+void set_cisml_sequence_file(CISML_T *cisml, char *sequence_file);
+
+/**********************************************************************
+  get_cisml_sequence_file
+
+  Gets the sequence_file member from a cisml object.
+**********************************************************************/
+char *get_cisml_sequence_file(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_background_file
+
+  Sets the background_file member in a cisml object.
+**********************************************************************/
+void set_cisml_background_file(CISML_T *cisml, char *background_file);
+
+/**********************************************************************
+  get_cisml_background_file
+
+  Gets the background_file member from a cisml object.
+**********************************************************************/
+char *get_cisml_background_file(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_pattern_pvalue_cutoff
+
+  Sets the pattern_pvalue_cutoff member in a cisml object.
+**********************************************************************/
+void set_cisml_pattern_pvalue_cutoff(
+  CISML_T *cisml, 
+  double pattern_pvalue_cutoff
+);
+
+/**********************************************************************
+  get_cisml_pattern_pvalue_cutoff
+
+  Gets the pattern_pvalue_cutoff member from a cisml object.
+**********************************************************************/
+double *get_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_sequence_pvalue_cutoff
+
+  Sets the sequence_pvalue_cutoff member in a cisml object.
+**********************************************************************/
+void set_cisml_sequence_pvalue_cutoff(
+  CISML_T *cisml, 
+  double sequence_pvalue_cutoff
+);
+
+/**********************************************************************
+  get_cisml_sequence_pvalue_cutoff
+
+  Gets the sequence_pvalue_cutoff member from a cisml object.
+**********************************************************************/
+double *get_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_site_pvalue_cutoff
+
+  Sets the site_pvalue_cutoff member in a cisml object.
+**********************************************************************/
+void set_cisml_site_pvalue_cutoff(CISML_T *cisml, double site_pvalue_cutoff);
+
+/**********************************************************************
+  get_cisml_site_pvalue_cutoff
+
+  Gets the site_pvalue_cutoff member from a cisml object.
+**********************************************************************/
+double *get_cisml_site_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  set_cisml_sequence_filter
+
+  Sets the sequence_filter member in a cisml object.
+**********************************************************************/
+void set_cisml_sequence_filter(CISML_T *cisml, char *sequence_filter);
+
+/**********************************************************************
+  get_cisml_sequence_filter
+
+  Gets the sequence_filter member from a cisml object.
+**********************************************************************/
+char *get_cisml_sequence_filter(CISML_T *cisml);
+
+/**********************************************************************
+  allocate_pattern
+
+  Constructor for the cisml pattern data structure. 
+  Sets required fields to point to copies of the provided arguments. 
+  Other fields set to NULL.
+**********************************************************************/
+PATTERN_T *allocate_pattern(char *accession, char *name);
+
+/**********************************************************************
+  free_pattern
+
+  Destructor for the cisml pattern data structure. 
+**********************************************************************/
+void free_pattern(PATTERN_T *pattern);
+
 /**********************************************************************
   print_cisml_header
 
   Print the DTD and XML header for CisML
 **********************************************************************/
 void print_cisml_header(char* program_name);
+
+/**********************************************************************
+  set_pattern_name
+
+  Sets the program_name member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_name(PATTERN_T *pattern, char *name);
+
+/**********************************************************************
+  get_pattern_name
+
+  Gets the name member from a cisml pattern object.
+**********************************************************************/
+char *get_pattern_name(PATTERN_T* cisml);
+
+/**********************************************************************
+  set_pattern_accession
+
+  Sets the accession member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_accession(PATTERN_T* pattern, char *accession);
+
+/**********************************************************************
+  get_pattern_accession
+
+  Gets the accession member from a cisml pattern object.
+**********************************************************************/
+char *get_pattern_accession(PATTERN_T* pattern);
 
 /**********************************************************************
   print_cisml_parmeters
