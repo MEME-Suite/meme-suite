@@ -462,6 +462,7 @@ static void read_mhmm_trans_from_xml(
       xmlChar* property = 
         read_xml_node_property(transition_node, "to_state_index");
       int to_state_index = atoi(property);
+      xmlFree(property);
       ATYPE value = xmlXPathCastNodeToNumber(transition_node);
       set_matrix_cell(from_state_index, to_state_index, value, trans);
     }
@@ -717,13 +718,15 @@ BOOLEAN_T read_mhmm_xml_file(
 
   // Did it parse?
   if (mhmm_doc == NULL) {
-    fprintf(stderr, "Failed to parse %s as an XML document.\n", model_filename);
     xmlFreeParserCtxt(ctxt);
+    fprintf(stderr, "Failed to parse %s as an XML document.\n", model_filename);
     // It may be an old plain-text file.
     return FALSE;
   } else {
     // Did it validate as a MEME_HMM document?
     if (ctxt->valid == 0 || strcmp(ctxt->intSubName, "MEME_HMM") != 0) {
+      xmlFreeParserCtxt(ctxt);
+      xmlFreeDoc(mhmm_doc);
 	    die("%s is not a valid MEME HMM XML document.\n", model_filename);
     }
   }
