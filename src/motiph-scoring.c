@@ -478,8 +478,7 @@ void score_sequence(
 
     // For each site in the motif window
     int motif_position;
-    for (motif_position = 0; motif_position < motif->length; 
-	 motif_position++) {
+    for (motif_position = 0; motif_position < motif->length; motif_position++) {
       char c = raw_seq[seq_index + motif_position];
       window_seq[motif_position] = c;
 
@@ -502,7 +501,7 @@ void score_sequence(
 
     if (skip_window == FALSE) {
       if ((int)log_odds >= get_array_length(pv_lookup)) {
-	log_odds = (float)(get_array_length(pv_lookup) - 1);
+	      log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
       double pvalue = get_array_item((int) log_odds, pv_lookup);
 
@@ -512,16 +511,16 @@ void score_sequence(
           feature_type,
           seq_index + 1,
           seq_index + motif->length,
-	  seq_length,
-	  log_odds,
-	  pvalue,
+          seq_length,
+          log_odds,
+          pvalue,
           strand,
           motif->id,
           window_seq,
           scored_sites
         );
       } else {
-	increment_total_sites(scored_sites);
+        increment_total_sites(scored_sites);
       }
     }
   }
