@@ -1,0 +1,488 @@
+/****************************************************************************
+ * FILE: check-cisml.c
+ * AUTHOR: William Stafford Noble, Charles E. Grant
+ * CREATE DATE: 01/10/2008
+ * PROJECT: MEME
+ * DESCRIPTION: Test CisML related code.
+ * COPYRIGHT: 2008, UW
+ ****************************************************************************/
+#include <math.h>
+#include <stdio.h>
+#include "check-cisml.h"
+#include "../cisml.h"
+
+/*******************************************************************
+ * This functions tests the functions related to the cisml pattern
+ * data structure.
+ ********************************************************************/
+START_TEST(test_multi_pattern) {
+
+  // Test allocation and default state.
+  MULTI_PATTERN_T *multi_pattern = allocate_multi_pattern();
+  fail_if(multi_pattern == NULL);
+  BOOLEAN_T has_pvalue = has_multi_pattern_pvalue(multi_pattern);
+  fail_if(has_pvalue != FALSE);
+  BOOLEAN_T has_score = has_multi_pattern_score(multi_pattern);
+  fail_if(has_score != FALSE);
+  int num_patterns = get_multi_pattern_num_patterns(multi_pattern);
+  fail_if(num_patterns != 0);
+  PATTERN_T **patterns = get_multi_pattern_patterns(multi_pattern);
+  fail_if(patterns != NULL);
+
+  // Test round trip for multi_pattern.pvalue
+  set_multi_pattern_pvalue(multi_pattern, 0.95);
+  has_pvalue = has_multi_pattern_pvalue(multi_pattern);
+  fail_if(has_pvalue != TRUE);
+  double pvalue = get_multi_pattern_pvalue(multi_pattern);
+  fail_if(pvalue != 0.95);
+  clear_multi_pattern_pvalue(multi_pattern);
+  has_pvalue = has_multi_pattern_pvalue(multi_pattern);
+  fail_if(has_pvalue != FALSE);
+
+  // Test round trip for multi_pattern.score
+  set_multi_pattern_score(multi_pattern, 0.15);
+  has_score = has_multi_pattern_score(multi_pattern);
+  fail_if(has_score != TRUE);
+  double score = get_multi_pattern_score(multi_pattern);
+  fail_if(score != 0.15);
+  clear_multi_pattern_score(multi_pattern);
+  has_score = has_multi_pattern_score(multi_pattern);
+  fail_if(has_score != FALSE);
+
+  // Test adding patterns to multi_pattern
+  PATTERN_T *pattern = 
+    allocate_pattern("1st pattern accession", "1st pattern name");
+  add_multi_pattern_pattern(multi_pattern, pattern);
+  num_patterns = get_multi_pattern_num_patterns(multi_pattern);
+  fail_if(num_patterns != 1);
+  pattern = 
+    allocate_pattern("2nd pattern accession", "2nd pattern name");
+  add_multi_pattern_pattern(multi_pattern, pattern);
+  num_patterns = get_multi_pattern_num_patterns(multi_pattern);
+  fail_if(num_patterns != 2);
+  patterns = get_multi_pattern_patterns(multi_pattern);
+  char *accession = get_pattern_accession(patterns[0]);
+  fail_if(strcmp(accession, "1st pattern accession") != 0);
+  char *name = get_pattern_name(patterns[0]);
+  fail_if(strcmp(name, "1st pattern name") != 0);
+  accession = get_pattern_accession(patterns[1]);
+  fail_if(strcmp(accession, "2nd pattern accession") != 0);
+  name = get_pattern_name(patterns[1]);
+  fail_if(strcmp(name, "2nd pattern name") != 0);
+
+  // Test freeing of multi_pattern structure
+  free_multi_pattern(multi_pattern);
+
+}
+END_TEST
+
+/*******************************************************************
+ * This functions tests the functions related to the cisml pattern
+ * data structure.
+ ********************************************************************/
+START_TEST(test_pattern) {
+
+  // Test allocation and default state.
+  PATTERN_T *pattern = allocate_pattern("pattern accession", "pattern name");
+  fail_if(pattern == NULL);
+  char *accession = get_pattern_accession(pattern);
+  fail_if(strcmp(accession, "pattern accession") != 0);
+  char *name = get_pattern_name(pattern);
+  fail_if(strcmp(name, "pattern name") != 0);
+  BOOLEAN_T has_pvalue = has_pattern_pvalue(pattern);
+  fail_if(has_pvalue != FALSE);
+  BOOLEAN_T has_score = has_pattern_score(pattern);
+  fail_if(has_score != FALSE);
+  char *db = get_pattern_db(pattern);
+  fail_if(db != NULL);
+  char *lsid = get_pattern_lsid(pattern);
+  fail_if(lsid != NULL);
+  int num_sequences = get_pattern_num_scanned_sequences(pattern);
+  fail_if(num_sequences != 0);
+  SCANNED_SEQUENCE_T **sequences = get_pattern_scanned_sequences(pattern);
+  fail_if(sequences != NULL);
+
+  // Test round trip for pattern_pvalue
+  set_pattern_pvalue(pattern, 0.25);
+  has_pvalue = has_pattern_pvalue(pattern);
+  fail_if(has_pvalue != TRUE);
+  double pvalue = get_pattern_pvalue(pattern);
+  fail_if(pvalue != 0.25);
+  clear_pattern_pvalue(pattern);
+  has_pvalue = has_pattern_pvalue(pattern);
+  fail_if(has_pvalue != FALSE);
+
+  // Test round trip for pattern_score
+  set_pattern_score(pattern, 0.5);
+  has_score = has_pattern_score(pattern);
+  fail_if(has_score != TRUE);
+  double score = get_pattern_score(pattern);
+  fail_if(score != 0.5);
+  clear_pattern_score(pattern);
+  has_score = has_pattern_score(pattern);
+  fail_if(has_score != FALSE);
+
+  // Test round trip for db
+  set_pattern_db(pattern, "pattern db");
+  db = get_pattern_db(pattern);
+  fail_if(strcmp(db, "pattern db") != 0);
+  set_pattern_db(pattern, NULL);
+  db = get_pattern_db(pattern);
+  fail_if(db != NULL);
+
+  // Test round trip for lsid
+  set_pattern_lsid(pattern, "pattern lsid");
+  lsid = get_pattern_lsid(pattern);
+  fail_if(strcmp(lsid, "pattern lsid") != 0);
+  set_pattern_lsid(pattern, NULL);
+  lsid = get_pattern_lsid(pattern);
+  fail_if(lsid != NULL);
+
+  // Test adding scanned_sequences to pattern
+  SCANNED_SEQUENCE_T *sequence = 
+    allocate_scanned_sequence(
+      "scanned sequence accession 1", 
+      "scanned sequence name 1"
+    );
+  add_pattern_scanned_sequence(pattern, sequence);
+  num_sequences = get_pattern_num_scanned_sequences(pattern);
+  fail_if(num_sequences != 1);
+  sequence = 
+    allocate_scanned_sequence(
+      "scanned sequence accession 2", 
+      "scanned sequence name 2"
+    );
+  add_pattern_scanned_sequence(pattern, sequence);
+  num_sequences = get_pattern_num_scanned_sequences(pattern);
+  fail_if(num_sequences != 2);
+  sequences = get_pattern_scanned_sequences(pattern);
+  name = get_scanned_sequence_name(sequences[0]);
+  fail_if(strcmp(name, "scanned sequence name 1") != 0);
+  name = get_scanned_sequence_name(sequences[1]);
+  fail_if(strcmp(name, "scanned sequence name 2") != 0);
+
+  // Test freeing of pattern pattern structure
+  free_pattern(pattern);
+
+}
+END_TEST
+
+/*******************************************************************
+ * This functions tests the functions related to the cisml scanned_sequence
+ * data structure.
+ ********************************************************************/
+START_TEST(test_scanned_sequence) {
+
+  // Test allocation and default state.
+  SCANNED_SEQUENCE_T *scanned_sequence = 
+    allocate_scanned_sequence(
+      "scanned sequence accession", 
+      "scanned sequence name"
+    );
+  fail_if(scanned_sequence == NULL);
+  char *name = get_scanned_sequence_name(scanned_sequence);
+  fail_if(strcmp(name, "scanned sequence name") != 0);
+  char *accession = get_scanned_sequence_accession(scanned_sequence);
+  fail_if(strcmp(accession, "scanned sequence accession") != 0);
+  BOOLEAN_T has_pvalue = has_scanned_sequence_pvalue(scanned_sequence);
+  fail_if(has_pvalue != FALSE);
+  BOOLEAN_T has_score = has_scanned_sequence_score(scanned_sequence);
+  fail_if(has_score != FALSE);
+  BOOLEAN_T has_length = has_scanned_sequence_length(scanned_sequence);
+  fail_if(has_length != FALSE);
+  char *db = get_scanned_sequence_db(scanned_sequence);
+  fail_if(db != NULL);
+  char *lsid = get_scanned_sequence_lsid(scanned_sequence);
+  fail_if(lsid != NULL);
+  int num_elements = 
+    get_scanned_sequence_num_matched_elements(scanned_sequence);
+  fail_if(num_elements != 0);
+  MATCHED_ELEMENT_T **elements =
+    get_scanned_sequence_matched_elements(scanned_sequence);
+  fail_if(elements != NULL);
+
+  // Test round trip for scanned_sequence pvalue
+  set_scanned_sequence_pvalue(scanned_sequence, 0.25);
+  has_pvalue = has_scanned_sequence_pvalue(scanned_sequence);
+  fail_if(has_pvalue != TRUE);
+  double pvalue = get_scanned_sequence_pvalue(scanned_sequence);
+  fail_if(pvalue != 0.25);
+  clear_scanned_sequence_pvalue(scanned_sequence);
+  has_pvalue = has_scanned_sequence_pvalue(scanned_sequence);
+  fail_if(has_pvalue != FALSE);
+
+  // Test round trip for scanned_sequence score
+  set_scanned_sequence_score(scanned_sequence, 0.75);
+  has_score = has_scanned_sequence_score(scanned_sequence);
+  fail_if(has_score != TRUE);
+  double score = get_scanned_sequence_score(scanned_sequence);
+  fail_if(score != 0.75);
+  clear_scanned_sequence_score(scanned_sequence);
+  has_score = has_scanned_sequence_score(scanned_sequence);
+  fail_if(has_score != FALSE);
+
+  // Test round trip for scanned_sequence length
+  set_scanned_sequence_length(scanned_sequence, 5);
+  has_length = has_scanned_sequence_length(scanned_sequence);
+  fail_if(has_length != TRUE);
+  double length = get_scanned_sequence_length(scanned_sequence);
+  fail_if(length != 5);
+  clear_scanned_sequence_length(scanned_sequence);
+  has_length = has_scanned_sequence_length(scanned_sequence);
+  fail_if(has_length != FALSE);
+
+  // Test round trip for scanned_sequence db
+  set_scanned_sequence_db(scanned_sequence, "scanned sequence db");
+  db = get_scanned_sequence_db(scanned_sequence);
+  fail_if(strcmp(db, "scanned sequence db") != 0);
+  set_scanned_sequence_db(scanned_sequence, NULL);
+  db = get_scanned_sequence_db(scanned_sequence);
+  fail_if(db != NULL);
+
+  // Test round trip for scanned_sequence lsid
+  set_scanned_sequence_lsid(scanned_sequence, "scanned sequence lsid");
+  lsid = get_scanned_sequence_lsid(scanned_sequence);
+  fail_if(strcmp(lsid, "scanned sequence lsid") != 0);
+  set_scanned_sequence_lsid(scanned_sequence, NULL);
+  lsid = get_scanned_sequence_lsid(scanned_sequence);
+  fail_if(lsid != NULL);
+
+  // Test adding matched_elements to scanned_sequence
+  MATCHED_ELEMENT_T *element = allocate_matched_element(44, 55);
+  add_scanned_sequence_matched_element(scanned_sequence, element);
+  num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
+  fail_if(num_elements != 1);
+  element = allocate_matched_element(66, 77);
+  add_scanned_sequence_matched_element(scanned_sequence, element);
+  num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
+  fail_if(num_elements != 2);
+  elements = get_scanned_sequence_matched_elements(scanned_sequence);
+  int start = get_matched_element_start(elements[0]);
+  fail_if(start != 44);
+  int stop = get_matched_element_stop(elements[0]);
+  fail_if(stop != 55);
+  start = get_matched_element_start(elements[1]);
+  fail_if(start != 66);
+  stop = get_matched_element_stop(elements[1]);
+  fail_if(stop != 77);
+
+  // Test freeing of cisml scanned_sequence structure
+  free_scanned_sequence(scanned_sequence);
+
+}
+END_TEST
+
+/*******************************************************************
+ * This functions tests the functions related to the cisml matched
+ * element data structure.
+ ********************************************************************/
+START_TEST(test_matched_element) {
+
+  // Test allocation and default state.
+  MATCHED_ELEMENT_T *element = allocate_matched_element(1, 2);
+  fail_if(element == NULL);
+  int start = get_matched_element_start(element);
+  fail_if(start != 1);
+  int stop = get_matched_element_stop(element);
+  fail_if(stop != 2);
+  BOOLEAN_T has_score = has_matched_element_score(element);
+  fail_if(has_score != FALSE);
+  BOOLEAN_T has_pvalue = has_matched_element_pvalue(element);
+  fail_if(has_pvalue != FALSE);
+  char *clusterid = get_matched_element_clusterid(element);
+  fail_if(clusterid != NULL);
+  char *sequence = get_matched_element_sequence(element);
+  fail_if(sequence != NULL);
+
+  // Test round trip for matched_element.pvalue
+  set_matched_element_pvalue(element, 0.85);
+  has_pvalue = has_matched_element_pvalue(element);
+  fail_if(has_pvalue != TRUE);
+  double pvalue = get_matched_element_pvalue(element);
+  fail_if(pvalue != 0.85);
+  clear_matched_element_pvalue(element);
+  has_pvalue = has_matched_element_pvalue(element);
+  fail_if(has_pvalue != FALSE);
+
+  // Test round trip for matched_element.score
+  set_matched_element_score(element, 1.85);
+  has_score = has_matched_element_score(element);
+  fail_if(has_score != TRUE);
+  double score = get_matched_element_score(element);
+  fail_if(score != 1.85);
+  clear_matched_element_score(element);
+  has_score = has_matched_element_score(element);
+  fail_if(has_score != FALSE);
+
+  // Test round trip for matched_element.clusterid
+  set_matched_element_clusterid(element, "matched_element clusterid");
+  clusterid = get_matched_element_clusterid(element);
+  fail_if(strcmp(clusterid, "matched_element clusterid") != 0);
+  set_matched_element_clusterid(element, NULL);
+  clusterid = get_matched_element_clusterid(element);
+  fail_if(clusterid != NULL);
+
+  // Test round trip for matched_element.sequence
+  set_matched_element_sequence(element, "matched_element sequence");
+  sequence = get_matched_element_sequence(element);
+  fail_if(strcmp(sequence, "matched_element sequence") != 0);
+  set_matched_element_sequence(element, NULL);
+  sequence = get_matched_element_sequence(element);
+  fail_if(sequence != NULL);
+
+  // Test freeing of matched_element matched_element structure
+  free_matched_element(element);
+
+}
+END_TEST
+
+/*******************************************************************
+ * This functions tests the functions related to the cisml 
+ * data structure.
+ ********************************************************************/
+START_TEST(test_cisml) {
+
+  // Test allocation and default state.
+  CISML_T *cisml = 
+    allocate_cisml("program name", "pattern file", "sequence file");
+  fail_if(cisml == NULL);
+  char *program_name = get_cisml_program_name(cisml);
+  fail_if(strcmp(program_name, "program name") != 0);
+  char *pattern_file = get_cisml_pattern_file(cisml);
+  fail_if(strcmp(pattern_file, "pattern file") != 0);
+  char *sequence_file = get_cisml_sequence_file(cisml);
+  fail_if(strcmp(sequence_file, "sequence file") != 0);
+  char *background_file = get_cisml_background_file(cisml);
+  fail_if(background_file != NULL);
+  BOOLEAN_T has_pattern_pvalue_cutoff = has_cisml_pattern_pvalue_cutoff(cisml);
+  fail_if(has_pattern_pvalue_cutoff != FALSE);
+  BOOLEAN_T has_sequence_pvalue_cutoff = 
+    has_cisml_sequence_pvalue_cutoff(cisml);
+  fail_if(has_sequence_pvalue_cutoff != FALSE);
+  BOOLEAN_T has_site_pvalue_cutoff = has_cisml_site_pvalue_cutoff(cisml);
+  fail_if(has_site_pvalue_cutoff != FALSE);
+  char *sequence_filter = get_cisml_sequence_filter(cisml);
+  fail_if(sequence_filter != NULL);
+  int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
+  fail_if(num_multi_patterns != 0);
+  MULTI_PATTERN_T **multi_patterns = get_cisml_multi_patterns(cisml);
+  fail_if(multi_patterns != NULL);
+  int num_patterns = get_cisml_num_patterns(cisml);
+  fail_if(num_patterns != 0);
+  PATTERN_T **patterns = get_cisml_patterns(cisml);
+  fail_if(patterns != NULL);
+
+  // Test round trip for background_file
+  set_cisml_background_file(cisml, "background file");
+  background_file = get_cisml_background_file(cisml);
+  fail_if(strcmp(background_file, "background file") != 0);
+  set_cisml_background_file(cisml, NULL);
+  background_file = get_cisml_background_file(cisml);
+  fail_if(background_file != NULL);
+
+  // Test round trip for pattern_pvalue_cutoff
+  set_cisml_pattern_pvalue_cutoff(cisml, 0.25);
+  has_pattern_pvalue_cutoff = has_cisml_pattern_pvalue_cutoff(cisml);
+  fail_if(has_pattern_pvalue_cutoff != TRUE);
+  double pattern_pvalue_cutoff = get_cisml_pattern_pvalue_cutoff(cisml);
+  fail_if( (pattern_pvalue_cutoff) != 0.25);
+  clear_cisml_pattern_pvalue_cutoff(cisml);
+  has_pattern_pvalue_cutoff = has_cisml_pattern_pvalue_cutoff(cisml);
+  fail_if(has_pattern_pvalue_cutoff != FALSE);
+
+  // Test round trip for sequence_pvalue_cutoff
+  set_cisml_sequence_pvalue_cutoff(cisml, 0.5);
+  has_sequence_pvalue_cutoff = has_cisml_sequence_pvalue_cutoff(cisml);
+  fail_if(has_sequence_pvalue_cutoff != TRUE);
+  double sequence_pvalue_cutoff = get_cisml_sequence_pvalue_cutoff(cisml);
+  fail_if( (sequence_pvalue_cutoff) != 0.5);
+  clear_cisml_sequence_pvalue_cutoff(cisml);
+  has_sequence_pvalue_cutoff = has_cisml_sequence_pvalue_cutoff(cisml);
+  fail_if(has_sequence_pvalue_cutoff != FALSE);
+
+  // Test round trip for site_pvalue_cutoff
+  set_cisml_site_pvalue_cutoff(cisml, 0.75);
+  has_site_pvalue_cutoff = has_cisml_site_pvalue_cutoff(cisml);
+  fail_if(has_site_pvalue_cutoff != TRUE);
+  double site_pvalue_cutoff = get_cisml_site_pvalue_cutoff(cisml);
+  fail_if( (site_pvalue_cutoff) != 0.75);
+  clear_cisml_site_pvalue_cutoff(cisml);
+  has_site_pvalue_cutoff = has_cisml_site_pvalue_cutoff(cisml);
+  fail_if(has_site_pvalue_cutoff != FALSE);
+
+  // Test round trip for sequence_filter
+  set_cisml_sequence_filter(cisml, "sequence filter");
+  sequence_filter = get_cisml_sequence_filter(cisml);
+  fail_if(strcmp(sequence_filter, "sequence filter") != 0);
+  set_cisml_sequence_filter(cisml, NULL);
+  sequence_filter = get_cisml_sequence_filter(cisml);
+  fail_if(sequence_filter != NULL);
+
+  // Test adding patterns to cisml
+  PATTERN_T *pattern = 
+    allocate_pattern("1st pattern accession", "1st pattern name");
+  add_cisml_pattern(cisml, pattern);
+  num_patterns = get_cisml_num_patterns(cisml);
+  fail_if(num_patterns != 1);
+  pattern = 
+    allocate_pattern("2nd pattern accession", "2nd pattern name");
+  add_cisml_pattern(cisml, pattern);
+  num_patterns = get_cisml_num_patterns(cisml);
+  fail_if(num_patterns != 2);
+  patterns = get_cisml_patterns(cisml);
+  char *accession = get_pattern_accession(patterns[0]);
+  fail_if(strcmp(accession, "1st pattern accession") != 0);
+  char *name = get_pattern_name(patterns[0]);
+  fail_if(strcmp(name, "1st pattern name") != 0);
+  accession = get_pattern_accession(patterns[1]);
+  fail_if(strcmp(accession, "2nd pattern accession") != 0);
+  name = get_pattern_name(patterns[1]);
+  fail_if(strcmp(name, "2nd pattern name") != 0);
+
+  // Test adding multi_patterns to cisml
+  MULTI_PATTERN_T *multi_pattern = allocate_multi_pattern();
+  set_multi_pattern_score(multi_pattern, 10.0);
+  set_multi_pattern_pvalue(multi_pattern, 0.1);
+  add_cisml_multi_pattern(cisml, multi_pattern);
+  num_multi_patterns = get_cisml_num_multi_patterns(cisml);
+  fail_if(num_multi_patterns != 1);
+  multi_pattern = allocate_multi_pattern();
+  set_multi_pattern_score(multi_pattern, 20.0);
+  set_multi_pattern_pvalue(multi_pattern, 0.2);
+  add_cisml_multi_pattern(cisml, multi_pattern);
+  num_multi_patterns = get_cisml_num_multi_patterns(cisml);
+  fail_if(num_multi_patterns != 2);
+  multi_patterns = get_cisml_multi_patterns(cisml);
+  double score = get_multi_pattern_score(multi_patterns[0]);
+  double pvalue = get_multi_pattern_pvalue(multi_patterns[0]);
+  fail_if(score !=  10.0);
+  fail_if(pvalue !=  0.1);
+  score = get_multi_pattern_score(multi_patterns[1]);
+  pvalue = get_multi_pattern_pvalue(multi_patterns[1]);
+  fail_if(score !=  20.0);
+  fail_if(pvalue !=  0.2);
+
+  // Test freeing of cisml structure
+  free_cisml(cisml);
+
+}
+END_TEST
+
+static void setup (void) {
+}
+
+static void teardown (void) {
+}
+
+Suite *make_cisml_suite (void) {
+  Suite *s = suite_create("\nUnit tests for cisml\n");
+  TCase *standard = tcase_create("standard");
+  suite_add_tcase(s, standard);
+  tcase_add_test(standard, test_pattern);
+  tcase_add_test(standard, test_multi_pattern);
+  tcase_add_test(standard, test_scanned_sequence);
+  tcase_add_test(standard, test_matched_element);
+  tcase_add_test(standard, test_cisml);
+  tcase_add_checked_fixture(standard, setup, teardown);
+  return s;
+}
