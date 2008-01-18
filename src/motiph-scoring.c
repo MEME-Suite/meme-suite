@@ -422,7 +422,7 @@ void score_sequence(
   char*           feature_type,
   char*           seq_name,
   double          pthresh,
-  SCORED_SITES_T* scored_sites
+  SCANNED_SEQUENCE_T* scanned_seq
 )
 {
   assert(seq != NULL);
@@ -491,7 +491,7 @@ void score_sequence(
 
       // Check for ambiguity codes at this site
       int alph_index = alphabet_index(c, alphabet);
-      if(alph_index > alph_size) {
+      if (alph_index > alph_size) {
           found_ambiguity = TRUE;
           skip_window = TRUE;
           break;
@@ -506,22 +506,23 @@ void score_sequence(
       double pvalue = get_array_item((int) log_odds, pv_lookup);
 
       if (pvalue <= pthresh) {
-        add_scored_site(
-          seq_name,
-          feature_type,
-          seq_index + 1,
-          seq_index + motif->length,
-          seq_length,
-          log_odds,
-          pvalue,
-          strand,
-          motif->id,
-          window_seq,
-          scored_sites
-        );
-      } else {
-        increment_total_sites(scored_sites);
-      }
+        int start = 0;
+        int stop = 0;
+        if (strand == '-') {
+          // Reverse the sense of start/stop for the reverse strand
+          start = seq_index + motif->length;
+          stop = seq_index + 1;
+        }
+        else {
+          start = seq_index + 1;
+          stop = seq_index + motif->length;
+        }
+        MATCHED_ELEMENT_T *element = 
+          allocate_matched_element(start, stop);
+        set_matched_element_score(element, log_odds);
+        set_matched_element_pvalue(element, pvalue);
+        add_scanned_sequence_matched_element(scanned_seq, element);
+      } 
     }
   }
 

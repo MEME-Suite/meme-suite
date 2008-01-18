@@ -23,6 +23,7 @@
 #endif
 
 #include "alignment.h"
+#include "cisml.h"
 #include "evomodel.h"
 #include "motif.h"
 #include "seq.h"
@@ -56,7 +57,7 @@ void score_sequence(
   char*           feature_type,
   char*           seq_name,
   double          pthresh,
-  SCORED_SITES_T* scored_sites
+  SCANNED_SEQUENCE_T* scanned_seq
 );
 
 /*************************************************************************

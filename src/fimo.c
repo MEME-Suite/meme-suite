@@ -142,6 +142,10 @@ int main(int argc, char *argv[]) {
   // FIXME: Alphabet should come from motif file.  WSN, 15 Nov 2007
   set_alphabet(verbosity, "ACGT");
 
+  // Create cisml data structure for recording results
+  CISML_T *cisml = allocate_cisml("fimo", meme_filename, fasta_filename);
+
+
   /**********************************************
    * Read the motifs.
    **********************************************/
@@ -198,19 +202,6 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  /****************************************************
-   * Print the header.
-   ****************************************************/
-  print_cisml_header(program_name);
-  print_cisml_parameters(
-    meme_filename, 
-    fasta_filename, 
-    bg_filename, 
-    pthresh, 
-    argc, 
-    argv
-  );
-
   /**************************************************************
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
@@ -224,6 +215,10 @@ int main(int argc, char *argv[]) {
     if (*bare_motif_id == '+' || *bare_motif_id == '-') {
       bare_motif_id++;
     }
+
+    // Create cisml pattern and add to cisml record
+    PATTERN_T *pattern = allocate_pattern("", motif_id);
+    add_cisml_pattern(cisml, pattern);
 
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
@@ -244,38 +239,40 @@ int main(int argc, char *argv[]) {
     if ((selected_motifs == NULL)
       || (have_string(bare_motif_id, selected_motifs) == FALSE)) {
 
-      SCORED_SITES_T* site_list;
-      site_list = new_scored_sites();
-      print_cisml_pattern_start(bare_motif_id, bare_motif_id);
-      
       // Read the FASTA file one sequence at a time.
       SEQ_T* sequence = NULL;
       while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
 
         seq_name = get_seq_name(sequence);
 
+        // Create a scanned_sequence record and record it in pattern.
+        SCANNED_SEQUENCE_T *scanned_seq = 
+          allocate_scanned_sequence("", seq_name);
+        set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
+        add_pattern_scanned_sequence(pattern, scanned_seq);
+        
         // Score the forward strand.
         score_sequence(
-                 sequence,
-                 motif, 
-                 bg_freqs, 
-                 motif_name, 
-                 seq_name, 
-                 pthresh,
-                 site_list
+          sequence,
+          motif, 
+          bg_freqs, 
+          motif_name, 
+          seq_name, 
+          pthresh,
+          scanned_seq
         );
 
         // Score the reverse strand.
         if (has_reverse_strand) {
           motif = &(motifs[num_motifs + motif_index]);
           score_sequence(
-             sequence,
-             motif, 
-             bg_freqs, 
-             motif_name, 
-             seq_name, 
-             pthresh,
-             site_list
+            sequence,
+            motif, 
+            bg_freqs, 
+            motif_name, 
+            seq_name, 
+            pthresh,
+            scanned_seq
           );
         }
 
@@ -287,12 +284,8 @@ int main(int argc, char *argv[]) {
 
       // If q-value option "on" replace p-values by q-values in site list.
       if (compute_qvalues) {
-        convert_pvalues_to_qvalues(site_list);
+        // convert_pvalues_to_qvalues(site_list);
       }
-
-      // Print the sites.
-      print_scored_sites(program_name, site_list, gff_file, stdout);
-      free_scored_sites(site_list);
 
     } 
     else {
@@ -300,12 +293,11 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
     }
-    print_cisml_pattern_end();
 
 
   } // All motifs parsed
 
-  print_cisml_trailer();
+  // print_cisml_trailer();
 
   /**************************************
    * Clean up.

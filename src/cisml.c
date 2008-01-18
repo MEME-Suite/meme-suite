@@ -11,60 +11,67 @@
 #include <string.h>
 #include "cisml.h"
 
+#define PATTERN_INCREMENT  5
+#define SEQUENCE_INCREMENT 50
+#define ELEMENT_INCREMENT 500
+
 struct multi_pattern {
-  double *score; // May be NULL
-  double *pvalue; // May be NULL
+  double *score; // May return NULL
+  double *pvalue; // May return NULL
   int num_patterns;
+  int num_allocated_patterns;
   PATTERN_T **patterns;
 };
 
 struct pattern {
   char *accession;
   char *name;
-  double *pvalue; // May be NULL
-  double *score; // May be NULL
-  char *db; // May be NULL
-  char *lsid; // May be NULL
+  double *pvalue; // May return NULL
+  double *score; // May return NULL
+  char *db; // May return NULL
+  char *lsid; // May return NULL
+  int num_sequences;
+  int num_allocated_sequences;
+  SCANNED_SEQUENCE_T **sequences;
 };
 
 struct scanned_sequence {
   char* accession;
   char* name;
-  double *score; // May be NULL
-  double *pvalue; // May be NULL
-  int *length; // May be NULL
-  char* db; // May be NULL
-  char* lsid; // May be NULL
+  double *pvalue; // May return NULL
+  double *score; // May return NULL
+  int *length; // May return NULL
+  char* db; // May return NULL
+  char* lsid; // May return NULL
+  int num_elements;
+  int num_allocated_elements;
+  MATCHED_ELEMENT_T **elements;
 };
 
 struct matched_element {
-  MULTI_PATTERN_T *multi_pattern; // May be NULL
-  PATTERN_T *pattern;
-  SCANNED_SEQUENCE_T *scanned_sequence;
   int start;
   int stop;
-  double *pvalue; // May be NULL
-  char* clusterid; // May be NULL
-  char* sequence; // May be NULL
+  double *score; // May return NULL
+  double *pvalue; // May return NULL
+  char* clusterid; // May return NULL
+  char* sequence; // May return NULL
 };
 
 struct cisml {
   char *program_name;
   char *pattern_file;
   char *sequence_file;
-  char *background_file; // May be NULL
-  double *pattern_pvalue_cutoff; // May be NULL
-  double *sequence_pvalue_cutoff; // May be NULL
-  double *site_pvalue_cutoff; // May be NULL
-  char* sequence_filter; // May be NULL
+  char *background_file; // May return NULL
+  double *pattern_pvalue_cutoff; // May return NULL
+  double *sequence_pvalue_cutoff; // May return NULL
+  double *site_pvalue_cutoff; // May return NULL
+  char* sequence_filter; // May return NULL
   int num_multi_patterns;
+  int num_allocated_multi_patterns;
   MULTI_PATTERN_T **multi_patterns;
   int num_patterns;
+  int num_allocated_patterns;
   PATTERN_T **patterns;
-  int num_scanned_sequences;
-  SCANNED_SEQUENCE_T **scanned_sequences;
-  int num_matched_elements;
-  MATCHED_ELEMENT_T **matched_elements;
 };
 
 /**********************************************************************
@@ -95,17 +102,24 @@ CISML_T *allocate_cisml(
   cisml->site_pvalue_cutoff = NULL;
   cisml->sequence_filter = NULL;
   cisml->num_multi_patterns = 0;
+  cisml->num_allocated_multi_patterns = 0;
   cisml->multi_patterns = NULL;
   cisml->num_patterns = 0;
+  cisml->num_allocated_patterns = 0;
   cisml->patterns = NULL;
-  cisml->num_scanned_sequences = 0;
-  cisml->scanned_sequences = NULL;
-  cisml->num_matched_elements = 0;
-  cisml->matched_elements = NULL;
 
-  set_cisml_program_name(cisml, program_name);
-  set_cisml_pattern_file(cisml, pattern_file);
-  set_cisml_sequence_file(cisml, sequence_file);
+  // Set required fields.
+  int length = strlen(program_name) + 1;
+  cisml->program_name = mm_malloc(length * sizeof(char));
+  strncpy(cisml->program_name, program_name, length);
+
+  length = strlen(pattern_file) + 1;
+  cisml->pattern_file = mm_malloc(length * sizeof(char));
+  strncpy(cisml->pattern_file, pattern_file, length);
+
+  length = strlen(sequence_file) + 1;
+  cisml->sequence_file = mm_malloc(length * sizeof(char));
+  strncpy(cisml->sequence_file, sequence_file, length);
 
   return cisml;
 }
@@ -118,22 +132,15 @@ CISML_T *allocate_cisml(
 void free_cisml(CISML_T *cisml) {
 
   int i = 0;
-  for(i = 0; i < cisml->num_matched_elements; i++) {
-    myfree(cisml->matched_elements[i]);
-  }
-  myfree(cisml->matched_elements);
   
-  for(i = 0; i < cisml->num_scanned_sequences; i++) {
-    myfree(cisml->scanned_sequences[i]);
-  }
-  myfree(cisml->scanned_sequences);
-
-  for(i = 0; i < cisml->num_patterns; i++) {
-    myfree(cisml->patterns[i]);
-  }
   for(i = 0; i < cisml->num_multi_patterns; i++) {
-    myfree(cisml->multi_patterns[i]);
+    free_multi_pattern(cisml->multi_patterns[i]);
   }
+  myfree(cisml->multi_patterns);
+  for(i = 0; i < cisml->num_patterns; i++) {
+    free_pattern(cisml->patterns[i]);
+  }
+  myfree(cisml->patterns);
 
   myfree(cisml->sequence_filter);
   myfree(cisml->site_pvalue_cutoff);
@@ -149,25 +156,6 @@ void free_cisml(CISML_T *cisml) {
 }
 
 /**********************************************************************
-  set_cisml_program_name
-
-  Sets the program_name member in a cisml object.
-**********************************************************************/
-void set_cisml_program_name(CISML_T *cisml, char *program_name) {
-  assert(cisml != NULL);
-  assert(program_name != NULL);
-  int new_length = strlen(program_name) + 1;
-  int old_length = 0;
-  if (cisml->program_name != NULL) {
-    old_length = strlen(cisml->program_name) + 1;
-  }
-  if (old_length < new_length) {
-    cisml->program_name = mm_realloc(cisml->program_name, new_length);
-  }
-  strncpy(cisml->program_name, program_name, new_length);
-}
-
-/**********************************************************************
   get_cisml_program_name
 
   Gets the program_name member from a cisml object.
@@ -178,51 +166,13 @@ char *get_cisml_program_name(CISML_T *cisml) {
 }
 
 /**********************************************************************
-  set_cisml_pattern_file
+  get_cisml_pattern_file
 
-  Sets the pattern_file member in a cisml object.
-**********************************************************************/
-void set_cisml_pattern_file(CISML_T *cisml, char *pattern_file) {
-  assert(cisml != NULL);
-  assert(pattern_file != NULL);
-  int new_length = strlen(pattern_file) + 1;
-  int old_length = 0;
-  if (cisml->pattern_file != NULL) {
-    old_length = strlen(cisml->pattern_file) + 1;
-  }
-  if (old_length < new_length) {
-    cisml->pattern_file = mm_realloc(cisml->pattern_file, new_length);
-  }
-  strncpy(cisml->pattern_file, pattern_file, new_length);
-}
-
-/**********************************************************************
-  set_cisml_pattern_file
-
-  Sets the pattern_file member in a cisml object.
+  Gets the pattern_file member in a cisml object.
 **********************************************************************/
 char *get_cisml_pattern_file(CISML_T *cisml) {
   assert(cisml != NULL);
   return cisml->pattern_file;
-}
-
-/**********************************************************************
-  set_cisml_sequence_file
-
-  Sets the sequence_file member in a cisml object.
-**********************************************************************/
-void set_cisml_sequence_file(CISML_T *cisml, char *sequence_file) {
-  assert(cisml != NULL);
-  assert(sequence_file != NULL);
-  int new_length = strlen(sequence_file) + 1;
-  int old_length = 0;
-  if (cisml->sequence_file != NULL) {
-    old_length = strlen(cisml->sequence_file) + 1;
-  }
-  if (old_length < new_length) {
-    cisml->sequence_file = realloc(cisml->sequence_file, new_length);
-  }
-  strncpy(cisml->sequence_file, sequence_file, new_length);
 }
 
 /**********************************************************************
@@ -231,6 +181,7 @@ void set_cisml_sequence_file(CISML_T *cisml, char *sequence_file) {
   Gets the sequence_file member from a cisml object.
 **********************************************************************/
 char *get_cisml_sequence_file(CISML_T *cisml) {
+  assert(cisml != NULL);
   return cisml->sequence_file;
 }
 
@@ -241,24 +192,33 @@ char *get_cisml_sequence_file(CISML_T *cisml) {
 **********************************************************************/
 void set_cisml_background_file(CISML_T *cisml, char *background_file) {
   assert(cisml != NULL);
-  assert(background_file != NULL);
-  int new_length = strlen(background_file) + 1;
-  int old_length = 0;
-  if (cisml->background_file != NULL) {
-    old_length = strlen(cisml->background_file) + 1;
+  if (background_file == NULL) {
+    if (cisml->background_file != NULL) {
+      myfree(cisml->background_file);
+    }
+    cisml->background_file = NULL;
   }
-  if (old_length < new_length) {
-    cisml->background_file = realloc(cisml->background_file, new_length);
+  else {
+    int new_length = strlen(background_file) + 1;
+    int old_length = 0;
+    if (cisml->background_file != NULL) {
+      old_length = strlen(cisml->background_file) + 1;
+    }
+    if (old_length < new_length) {
+      cisml->background_file = realloc(cisml->background_file, new_length);
+    }
+    strncpy(cisml->background_file, background_file, new_length);
   }
-  strncpy(cisml->background_file, background_file, new_length);
 }
 
 /**********************************************************************
   get_cisml_background_file
 
   Gets the background_file member from a cisml object.
+  Return value may be NULL.
 **********************************************************************/
 char *get_cisml_background_file(CISML_T *cisml) {
+  assert(cisml != NULL);
   return cisml->background_file;
 }
 
@@ -279,12 +239,36 @@ void set_cisml_pattern_pvalue_cutoff(
 }
 
 /**********************************************************************
+  clear_cisml_pattern_pvalue_cutoff
+
+  Sets the pattern_pvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  if (cisml->pattern_pvalue_cutoff != NULL) {
+    myfree(cisml->pattern_pvalue_cutoff);
+  }
+  cisml->pattern_pvalue_cutoff = NULL;
+}
+
+/**********************************************************************
+  has_cisml_pattern_pvalue_cutoff
+
+  Does a cisml object have a pattern_pvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
+  return cisml->pattern_pvalue_cutoff != NULL ? TRUE : FALSE;
+
+}
+
+/**********************************************************************
   get_cisml_pattern_pvalue_cutoff
 
   Gets the pattern_pvalue_cutoff member from a cisml object.
 **********************************************************************/
-double *get_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
-  return cisml->pattern_pvalue_cutoff;
+double get_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return *(cisml->pattern_pvalue_cutoff);
 }
 
 /**********************************************************************
@@ -304,12 +288,35 @@ void set_cisml_sequence_pvalue_cutoff(
 }
 
 /**********************************************************************
+  clear_cisml_sequence_pvalue_cutoff
+
+  Sets the sequence_pvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  if (cisml->sequence_pvalue_cutoff != NULL) {
+    myfree(cisml->sequence_pvalue_cutoff);
+  }
+  cisml->sequence_pvalue_cutoff = NULL;
+}
+
+/**********************************************************************
+  has_cisml_sequence_pvalue_cutoff
+
+  Does a cisml object have a sequence_pvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
+  return cisml->sequence_pvalue_cutoff != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
   get_cisml_sequence_pvalue_cutoff
 
   Gets the sequence_pvalue_cutoff member from a cisml object.
 **********************************************************************/
-double *get_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
-  return cisml->sequence_pvalue_cutoff;
+double get_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return *(cisml->sequence_pvalue_cutoff);
 }
 
 /**********************************************************************
@@ -326,12 +333,35 @@ void set_cisml_site_pvalue_cutoff(CISML_T *cisml, double site_pvalue_cutoff) {
 }
 
 /**********************************************************************
+  clear_cisml_site_pvalue_cutoff
+
+  Sets the site_pvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_site_pvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  if (cisml->site_pvalue_cutoff != NULL) {
+    myfree(cisml->site_pvalue_cutoff);
+  }
+  cisml->site_pvalue_cutoff = NULL;
+}
+
+/**********************************************************************
+  has_cisml_site_pvalue_cutoff
+
+  Does a cisml object have a site_pvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_site_pvalue_cutoff(CISML_T *cisml) {
+  return cisml->site_pvalue_cutoff != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
   get_cisml_site_pvalue_cutoff
 
   Gets the site_pvalue_cutoff member from a cisml object.
 **********************************************************************/
-double *get_cisml_site_pvalue_cutoff(CISML_T *cisml) {
-  return cisml->site_pvalue_cutoff;
+double get_cisml_site_pvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return *(cisml->site_pvalue_cutoff);
 }
 
 /**********************************************************************
@@ -341,25 +371,296 @@ double *get_cisml_site_pvalue_cutoff(CISML_T *cisml) {
 **********************************************************************/
 void set_cisml_sequence_filter(CISML_T *cisml, char *sequence_filter) {
   assert(cisml != NULL);
-  assert(sequence_filter != NULL);
-  int new_length = strlen(sequence_filter) + 1;
-  int old_length = 0;
-  if (cisml->sequence_filter != NULL) {
-    old_length = strlen(cisml->sequence_filter) + 1;
+  if (sequence_filter == NULL) {
+    if (cisml->sequence_filter != NULL) {
+      myfree(cisml->sequence_filter);
+    }
+    cisml->sequence_filter = NULL;
   }
-  if (old_length < new_length) {
-    cisml->sequence_filter = realloc(cisml->sequence_filter, new_length);
+  else {
+    int new_length = strlen(sequence_filter) + 1;
+    int old_length = 0;
+    if (cisml->sequence_filter != NULL) {
+      old_length = strlen(cisml->sequence_filter) + 1;
+    }
+    if (old_length < new_length) {
+      cisml->sequence_filter = realloc(cisml->sequence_filter, new_length);
+    }
+    strncpy(cisml->sequence_filter, sequence_filter, new_length);
   }
-  strncpy(cisml->sequence_filter, sequence_filter, new_length);
 }
 
 /**********************************************************************
   get_cisml_sequence_filter
 
   Gets the sequence_filter member from a cisml object.
+  May return NULL.
 **********************************************************************/
 char *get_cisml_sequence_filter(CISML_T *cisml) {
+  assert(cisml != NULL);
   return cisml->sequence_filter;
+}
+
+/**********************************************************************
+  get_cisml_num_multi_patterns
+
+  Gets the number of multi-patterns from a cisml object.
+**********************************************************************/
+int get_cisml_num_multi_patterns(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return cisml->num_multi_patterns;
+}
+
+/**********************************************************************
+  get_cisml_multi_patterns
+
+  Gets the array of pointers to multi_patterns from a cisml object.
+  May return NULL.
+**********************************************************************/
+MULTI_PATTERN_T **get_cisml_multi_patterns(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return cisml->multi_patterns;
+}
+
+/**********************************************************************
+  get_cisml_num_patterns
+
+  Gets the number of patterns from a cisml object.
+**********************************************************************/
+int get_cisml_num_patterns(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return cisml->num_patterns;
+}
+
+/**********************************************************************
+  get_cisml_patterns
+
+  Gets the array of pointers to patterns from a cisml object.
+  May return NULL.
+**********************************************************************/
+PATTERN_T **get_cisml_patterns(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return cisml->patterns;
+}
+
+/**********************************************************************
+  add_cisml_multi_pattern
+
+  Adds a pattern to the array of pointers to patterns in a cisml object.
+**********************************************************************/
+void add_cisml_multi_pattern(CISML_T *cisml, MULTI_PATTERN_T* multi_pattern) {
+  assert(cisml != NULL);
+  if (multi_pattern == NULL) {
+    return;
+  }
+  assert(cisml->num_multi_patterns <= cisml->num_allocated_multi_patterns);
+  if (cisml->num_multi_patterns == cisml->num_allocated_multi_patterns) {
+    cisml->num_allocated_multi_patterns += PATTERN_INCREMENT;
+    cisml->multi_patterns = mm_realloc(
+      cisml->multi_patterns,  
+      cisml->num_allocated_multi_patterns * sizeof(MULTI_PATTERN_T *)
+    );
+  }
+  cisml->multi_patterns[cisml->num_multi_patterns] = multi_pattern;
+  cisml->num_multi_patterns++;
+}
+
+/**********************************************************************
+  add_cisml_pattern
+
+  Adds a pattern to the array of pointers to patterns in a cisml object.
+**********************************************************************/
+void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern) {
+  assert(cisml != NULL);
+  if (pattern == NULL) {
+    return;
+  }
+  assert(cisml->num_patterns <= cisml->num_allocated_patterns);
+  if (cisml->num_patterns == cisml->num_allocated_patterns) {
+    cisml->num_allocated_patterns += PATTERN_INCREMENT;
+    cisml->patterns = mm_realloc(
+      cisml->patterns,  
+      cisml->num_allocated_patterns * sizeof(PATTERN_T *)
+    );
+  }
+  cisml->patterns[cisml->num_patterns] = pattern;
+  cisml->num_patterns++;
+}
+
+/**********************************************************************
+  allocate_multi_pattern
+
+  Constructor for the cisml multi_pattern data structure. 
+**********************************************************************/
+MULTI_PATTERN_T *allocate_multi_pattern() {
+
+  // Allocate memory and initialze fields
+  MULTI_PATTERN_T *multi_pattern = mm_malloc(sizeof(MULTI_PATTERN_T));
+  multi_pattern->score = NULL;
+  multi_pattern->pvalue = NULL;
+  multi_pattern->num_patterns = 0;
+  multi_pattern->num_allocated_patterns = 0;
+  multi_pattern->patterns = 0;
+
+  return multi_pattern;
+}
+
+/**********************************************************************
+  free_multi_pattern
+
+  Destructor for the cisml multi_pattern data structure. 
+**********************************************************************/
+void free_multi_pattern(MULTI_PATTERN_T *multi_pattern) {
+
+  int i = 0;
+  for(i = 0; i < multi_pattern->num_patterns; i++) {
+    free_pattern(multi_pattern->patterns[i]);
+  }
+  myfree(multi_pattern->patterns);
+
+  myfree(multi_pattern->score);
+  myfree(multi_pattern->pvalue);
+
+  myfree(multi_pattern);
+
+}
+
+/**********************************************************************
+  set_multi_pattern_score
+
+  Sets the score member in a cisml pattern object.
+**********************************************************************/
+void set_multi_pattern_score(MULTI_PATTERN_T *multi_pattern, double score) {
+  assert(multi_pattern != NULL);
+  if (multi_pattern->score == NULL) {
+    multi_pattern->score = mm_malloc(sizeof(double));
+  }
+  *(multi_pattern->score) = score;
+}
+
+/**********************************************************************
+  has_multi_pattern_score
+
+  Does a multi_pattern object have a score?
+**********************************************************************/
+BOOLEAN_T has_multi_pattern_score(MULTI_PATTERN_T *multi_pattern) {
+  assert(multi_pattern != NULL);
+  return multi_pattern->score != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  clear_multi_pattern_score
+
+  Sets the score member in a cisml multi_pattern object to null.
+**********************************************************************/
+void clear_multi_pattern_score(MULTI_PATTERN_T *multi_pattern) {
+  assert(multi_pattern != NULL);
+  if (multi_pattern->score != NULL) {
+    myfree(multi_pattern->score);
+  }
+  multi_pattern->score = NULL;
+}
+
+/**********************************************************************
+  get_multi_pattern_score
+
+  Gets the score member from a cisml multi_pattern object.
+**********************************************************************/
+double get_multi_pattern_score(MULTI_PATTERN_T* multi_pattern) {
+  assert(multi_pattern != NULL);
+  return *(multi_pattern->score);
+}
+
+/**********************************************************************
+  set_multi_pattern_pvalue
+
+  Sets the pvalue member in a cisml pattern object.
+**********************************************************************/
+void set_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern, double pvalue) {
+  assert(multi_pattern != NULL);
+  if (multi_pattern->pvalue == NULL) {
+    multi_pattern->pvalue = mm_malloc(sizeof(double));
+  }
+  *(multi_pattern->pvalue) = pvalue;
+}
+
+/**********************************************************************
+  has_multi_pattern_pvalue
+
+  Does a multi_pattern object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern) {
+  assert(multi_pattern != NULL);
+  return multi_pattern->pvalue != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  clear_multi_pattern_pvalue
+
+  Sets the pvalue member in a cisml multi_pattern object to null.
+**********************************************************************/
+void clear_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern) {
+  assert(multi_pattern != NULL);
+  if (multi_pattern->pvalue != NULL) {
+    myfree(multi_pattern->pvalue);
+  }
+  multi_pattern->pvalue = NULL;
+}
+
+/**********************************************************************
+  get_multi_pattern_pvalue
+
+  Gets the pvalue member from a cisml multi_pattern object.
+**********************************************************************/
+double get_multi_pattern_pvalue(MULTI_PATTERN_T* multi_pattern) {
+  assert(multi_pattern != NULL);
+  return *(multi_pattern->pvalue);
+}
+
+/**********************************************************************
+  get_multi_pattern_num_patterns
+
+  Gets the number of patterns from a cisml multi_pattern object.
+**********************************************************************/
+int get_multi_pattern_num_patterns(MULTI_PATTERN_T *multi_pattern) {
+  assert(multi_pattern != NULL);
+  return multi_pattern->num_patterns;
+}
+
+/**********************************************************************
+  get_multi_pattern_patterns
+
+  Gets the array of pointers to patterns from a cisml object.
+**********************************************************************/
+PATTERN_T **get_multi_pattern_patterns(MULTI_PATTERN_T *multi_pattern) {
+  assert(multi_pattern != NULL);
+  return multi_pattern->patterns;
+}
+
+/**********************************************************************
+  add_multi_pattern_pattern
+
+  Adds a pattern to the array of pointers to patterns in a multi_pattern
+  object.
+**********************************************************************/
+void add_multi_pattern_pattern(
+  MULTI_PATTERN_T *multi_pattern, 
+  PATTERN_T* pattern
+) {
+  assert(multi_pattern != NULL);
+  if (pattern == NULL) {
+    return;
+  }
+  assert(multi_pattern->num_patterns <= multi_pattern->num_allocated_patterns);
+  if (multi_pattern->num_patterns == multi_pattern->num_allocated_patterns) {
+    multi_pattern->num_allocated_patterns += PATTERN_INCREMENT;
+    multi_pattern->patterns = mm_realloc(
+      multi_pattern->patterns,  
+      multi_pattern->num_allocated_patterns * sizeof(PATTERN_T *)
+    );
+  }
+  multi_pattern->patterns[multi_pattern->num_patterns] = pattern;
+  multi_pattern->num_patterns++;
 }
 
 /**********************************************************************
@@ -382,9 +683,17 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->score = NULL;
   pattern->db = NULL;
   pattern->lsid = NULL;
+  pattern->num_sequences = 0;
+  pattern->num_allocated_sequences = 0;
+  pattern->sequences = NULL;
 
-  set_pattern_accession(pattern, accession);
-  set_pattern_name(pattern, name);
+  // Set required fields
+  int length = strlen(accession) + 1;
+  pattern->accession = mm_malloc(length * sizeof(char));
+  strncpy(pattern->accession, accession, length);
+  length = strlen(name) + 1;
+  pattern->name = mm_malloc(length * sizeof(char));
+  strncpy(pattern->name, name, length);
 
   return pattern;
 }
@@ -402,28 +711,14 @@ void free_pattern(PATTERN_T *pattern) {
   myfree(pattern->pvalue);
   myfree(pattern->name);
   myfree(pattern->accession);
+  int i = 0;
+  for(i = 0; i < pattern->num_sequences; i++) {
+    free_scanned_sequence(pattern->sequences[i]);
+  }
+  myfree(pattern->sequences)
 
   myfree(pattern);
 
-}
-
-/**********************************************************************
-  set_pattern_name
-
-  Sets the name member in a cisml pattern object.
-**********************************************************************/
-void set_pattern_name(PATTERN_T *pattern, char *name) {
-  assert(pattern != NULL);
-  assert(name != NULL);
-  int old_length = 0;
-  int new_length = strlen(name) + 1;
-  if (pattern->name != NULL) {
-    old_length = strlen(pattern->name) + 1;
-  }
-  if (old_length < new_length) {
-    pattern->name = realloc(pattern->name, new_length);
-  }
-  strncpy(pattern->name, name, new_length);
 }
 
 /**********************************************************************
@@ -437,25 +732,6 @@ char *get_pattern_name(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
-  set_pattern_accession
-
-  Sets the accession member in a cisml pattern object.
-**********************************************************************/
-void set_pattern_accession(PATTERN_T *pattern, char *accession) {
-  assert(pattern != NULL);
-  assert(accession != NULL);
-  int old_length = 0;
-  int new_length = strlen(accession) + 1;
-  if (pattern->accession != NULL) {
-    old_length = strlen(pattern->accession) + 1;
-  }
-  if (old_length < new_length) {
-    pattern->accession = mm_realloc(pattern->accession, new_length);
-  }
-  strncpy(pattern->accession, accession, new_length);
-}
-
-/**********************************************************************
   get_pattern_accession
 
   Gets the accession member from a cisml pattern object.
@@ -463,6 +739,812 @@ void set_pattern_accession(PATTERN_T *pattern, char *accession) {
 char *get_pattern_accession(PATTERN_T* pattern) {
   assert(pattern != NULL);
   return pattern->accession;
+}
+
+/**********************************************************************
+  set_pattern_pvalue
+
+  Sets the pvalue member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_pvalue(PATTERN_T *pattern, double pvalue) {
+  assert(pattern != NULL);
+  if (pattern->pvalue == NULL) {
+    pattern->pvalue = mm_malloc(sizeof(double));
+  }
+  *(pattern->pvalue) = pvalue;
+}
+
+/**********************************************************************
+  clear_pattern_pvalue
+
+  Sets the pvalue member in a cisml pattern object to null.
+**********************************************************************/
+void clear_pattern_pvalue(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  if (pattern->pvalue != NULL) {
+    myfree(pattern->pvalue);
+  }
+  pattern->pvalue = NULL;
+}
+
+/**********************************************************************
+  has_pattern_pvalue
+
+  Does a pattern object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_pattern_pvalue(PATTERN_T *pattern) {
+  return pattern->pvalue != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_pattern_pvalue
+
+  Gets the pvalue member from a cisml pattern object.
+**********************************************************************/
+double get_pattern_pvalue(PATTERN_T* pattern) {
+  assert(pattern != NULL);
+  return *(pattern->pvalue);
+}
+
+/**********************************************************************
+  set_pattern_score
+
+  Sets the score member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_score(PATTERN_T *pattern, double score) {
+  assert(pattern != NULL);
+  if (pattern->score == NULL) {
+    pattern->score = mm_malloc(sizeof(double));
+  }
+  *(pattern->score) = score;
+}
+
+/**********************************************************************
+  clear_pattern_score
+
+  Sets the score member in a cisml pattern object to null.
+**********************************************************************/
+void clear_pattern_score(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  if (pattern->score != NULL) {
+    myfree(pattern->score);
+  }
+  pattern->score = NULL;
+}
+
+/**********************************************************************
+  has_pattern_score
+
+  Does a pattern object have a score?
+**********************************************************************/
+BOOLEAN_T has_pattern_score(PATTERN_T *pattern) {
+  return pattern->score != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_pattern_score
+
+  Gets the score member from a cisml pattern object.
+**********************************************************************/
+double get_pattern_score(PATTERN_T* pattern) {
+  assert(pattern != NULL);
+  return *(pattern->score);
+}
+
+/**********************************************************************
+  set_pattern_db
+
+  Sets the db member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_db(PATTERN_T *pattern, char *db) {
+  assert(pattern != NULL);
+  if (db == NULL) {
+    if (pattern->db != NULL) {
+      myfree(pattern->db);
+    }
+    pattern->db = NULL;
+  }
+  else {
+    int old_length = 0;
+    int new_length = strlen(db) + 1;
+    if (pattern->db != NULL) {
+      old_length = strlen(pattern->db) + 1;
+    }
+    if (old_length < new_length) {
+      pattern->db = mm_realloc(pattern->db, new_length);
+    }
+    strncpy(pattern->db, db, new_length);
+  }
+}
+
+/**********************************************************************
+  get_pattern_db
+
+  Gets the db member from a cisml pattern object.
+  May return NULL.
+**********************************************************************/
+char *get_pattern_db(PATTERN_T* pattern) {
+  assert(pattern != NULL);
+  return pattern->db;
+}
+
+/**********************************************************************
+  set_pattern_lsid
+
+  Sets the lsid member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_lsid(PATTERN_T *pattern, char *lsid) {
+  assert(pattern != NULL);
+  if (lsid == NULL) {
+    if (pattern->lsid != NULL) {
+      myfree(pattern->lsid);
+    }
+    pattern->lsid = NULL;
+  }
+  else {
+    int old_length = 0;
+    int new_length = strlen(lsid) + 1;
+    if (pattern->lsid != NULL) {
+      old_length = strlen(pattern->lsid) + 1;
+    }
+    if (old_length < new_length) {
+      pattern->lsid = mm_realloc(pattern->lsid, new_length);
+    }
+    strncpy(pattern->lsid, lsid, new_length);
+  }
+}
+
+/**********************************************************************
+  get_pattern_lsid
+
+  Gets the lsid member from a cisml pattern object.
+  May return NULL.
+**********************************************************************/
+char *get_pattern_lsid(PATTERN_T* pattern) {
+  assert(pattern != NULL);
+  return pattern->lsid;
+}
+
+/**********************************************************************
+  get_pattern_num_scanned_sequences
+
+  Gets the number of scanned_sequence objects in a cisml pattern object.
+**********************************************************************/
+int get_pattern_num_scanned_sequences(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->num_sequences;
+}
+
+/**********************************************************************
+  add_pattern_scanned_sequence
+
+  Adds a pointer to a scanned_sequence to the array of pointers to 
+  scanned_sequences in a cisml pattern object.
+**********************************************************************/
+void add_pattern_scanned_sequence(
+  PATTERN_T *pattern, 
+  SCANNED_SEQUENCE_T *sequence
+) {
+  assert(pattern != NULL);
+  if (sequence == NULL) {
+    return;
+  }
+  assert(pattern->num_sequences <= pattern->num_allocated_sequences);
+  if (pattern->num_sequences == pattern->num_allocated_sequences) {
+    pattern->num_allocated_sequences += SEQUENCE_INCREMENT;
+    pattern->sequences = mm_realloc(
+      pattern->sequences,  
+      pattern->num_allocated_sequences * sizeof(SCANNED_SEQUENCE_T *)
+    );
+  }
+  pattern->sequences[pattern->num_sequences] = sequence;
+  pattern->num_sequences++;
+}
+
+/**********************************************************************
+  get_pattern_scanned_sequences
+
+  Gets the array of pointers to scanned_sequence objects in a cisml 
+  pattern object.  May return NULL.
+**********************************************************************/
+SCANNED_SEQUENCE_T **get_pattern_scanned_sequences(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->sequences;
+}
+
+/**********************************************************************
+  allocate_scanned_sequence
+
+  Constructor for the cisml scanned_sequence data structure. 
+  Sets required fields to point to copies of the provided arguments. 
+  Other fields set to NULL.
+**********************************************************************/
+SCANNED_SEQUENCE_T *allocate_scanned_sequence(char *accession, char *name) {
+
+  assert(accession != NULL);
+  assert(name != NULL);
+
+  // Allocate memory and initialze fields
+  SCANNED_SEQUENCE_T *scanned_sequence = mm_malloc(sizeof(SCANNED_SEQUENCE_T));
+  scanned_sequence->accession = NULL;
+  scanned_sequence->name = NULL;
+  scanned_sequence->pvalue = NULL;
+  scanned_sequence->score = NULL;
+  scanned_sequence->length = NULL;
+  scanned_sequence->db = NULL;
+  scanned_sequence->lsid = NULL;
+  scanned_sequence->num_elements = 0;
+  scanned_sequence->num_allocated_elements = 0;
+  scanned_sequence->elements = NULL;
+
+  // Set required fields
+  int length = strlen(accession) + 1;
+  scanned_sequence->accession = mm_malloc(length * sizeof(char));
+  strncpy(scanned_sequence->accession, accession, length);
+  length = strlen(name) + 1;
+  scanned_sequence->name = mm_malloc(length * sizeof(char));
+  strncpy(scanned_sequence->name, name, length);
+
+  return scanned_sequence;
+}
+
+/**********************************************************************
+  free_scanned_sequence
+
+  Destructor for the cisml scanned_sequence data structure. 
+**********************************************************************/
+void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
+
+  int i = 0;
+  for(i = 0; i < scanned_sequence->num_elements; i++) {
+    free_matched_element(scanned_sequence->elements[i]);
+  }
+  myfree(scanned_sequence->elements);
+
+  myfree(scanned_sequence->lsid);
+  myfree(scanned_sequence->db);
+  myfree(scanned_sequence->length);
+  myfree(scanned_sequence->score);
+  myfree(scanned_sequence->pvalue);
+  myfree(scanned_sequence->name);
+  myfree(scanned_sequence->accession);
+
+  myfree(scanned_sequence);
+
+}
+
+/**********************************************************************
+  get_scanned_sequence_name
+
+  Gets the program_name member from a cisml scanned_sequence object.
+**********************************************************************/
+char *get_scanned_sequence_name(SCANNED_SEQUENCE_T *scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return scanned_sequence->name;
+}
+
+/**********************************************************************
+  get_scanned_sequence_accession
+
+  Gets the accession member from a cisml scanned_sequence object.
+**********************************************************************/
+char *get_scanned_sequence_accession(SCANNED_SEQUENCE_T* scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return scanned_sequence->accession;
+}
+
+/**********************************************************************
+  set_scanned_sequence_pvalue
+
+  Sets the pvalue member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_pvalue(
+  SCANNED_SEQUENCE_T *scanned_sequence, 
+  double pvalue
+) {
+  assert(scanned_sequence != NULL);
+  if (scanned_sequence->pvalue == NULL) {
+    scanned_sequence->pvalue = mm_malloc(sizeof(double));
+  }
+  *(scanned_sequence->pvalue) = pvalue;
+}
+
+/**********************************************************************
+  clear_scanned_sequence_pvalue
+
+  Sets the pvalue member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  if (scanned_sequence->pvalue != NULL) {
+    myfree(scanned_sequence->pvalue);
+  }
+  scanned_sequence->pvalue = NULL;
+}
+
+/**********************************************************************
+  has_scanned_sequence_pvalue
+
+  Does a scanned_sequence object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
+  return scanned_sequence->pvalue != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_scanned_sequence_pvalue
+
+  Gets the pvalue member from a cisml scanned_sequence object.
+**********************************************************************/
+double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return *(scanned_sequence->pvalue);
+}
+
+/**********************************************************************
+  set_scanned_sequence_score
+
+  Sets the score member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_score(
+  SCANNED_SEQUENCE_T *scanned_sequence, 
+  double score
+) {
+  assert(scanned_sequence != NULL);
+  if (scanned_sequence->score == NULL) {
+    scanned_sequence->score = mm_malloc(sizeof(double));
+  }
+  *(scanned_sequence->score) = score;
+}
+
+/**********************************************************************
+  clear_scanned_sequence_score
+
+  Sets the score member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  if (scanned_sequence->score != NULL) {
+    myfree(scanned_sequence->score);
+  }
+  scanned_sequence->score = NULL;
+}
+
+/**********************************************************************
+  has_scanned_sequence_score
+
+  Does a scanned_sequence object have a score?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
+  return scanned_sequence->score != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_scanned_sequence_score
+
+  Gets the score member from a cisml scanned_sequence object.
+**********************************************************************/
+double get_scanned_sequence_score(SCANNED_SEQUENCE_T* scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return *(scanned_sequence->score);
+}
+
+/**********************************************************************
+  set_scanned_sequence_length
+
+  Sets the length member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_length(
+  SCANNED_SEQUENCE_T *scanned_sequence, 
+  int length
+) {
+  assert(scanned_sequence != NULL);
+  if (scanned_sequence->length == NULL) {
+    scanned_sequence->length = mm_malloc(sizeof(int));
+  }
+  *(scanned_sequence->length) = length;
+}
+
+/**********************************************************************
+  clear_scanned_sequence_length
+
+  Sets the length member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  if (scanned_sequence->length != NULL) {
+    myfree(scanned_sequence->length);
+  }
+  scanned_sequence->length = NULL;
+}
+
+/**********************************************************************
+  has_scanned_sequence_length
+
+  Does a scanned_sequence object have a length?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence) {
+  return scanned_sequence->length != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_scanned_sequence_length
+
+  Gets the length member from a cisml scanned_sequence object.
+**********************************************************************/
+int get_scanned_sequence_length(SCANNED_SEQUENCE_T* scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return *(scanned_sequence->length);
+}
+
+/**********************************************************************
+  set_scanned_sequence_db
+
+  Sets the db member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_db(SCANNED_SEQUENCE_T *scanned_sequence, char *db) {
+  assert(scanned_sequence != NULL);
+  if (db == NULL) {
+    if (scanned_sequence->db != NULL) {
+      myfree(scanned_sequence->db);
+    }
+    scanned_sequence->db = NULL;
+  }
+  else {
+    int old_length = 0;
+    int new_length = strlen(db) + 1;
+    if (scanned_sequence->db != NULL) {
+      old_length = strlen(scanned_sequence->db) + 1;
+    }
+    if (old_length < new_length) {
+      scanned_sequence->db = mm_realloc(scanned_sequence->db, new_length);
+    }
+    strncpy(scanned_sequence->db, db, new_length);
+  }
+}
+
+/**********************************************************************
+  get_scanned_sequence_db
+
+  Gets the db member from a cisml scanned_sequence object.
+  May return NULL.
+**********************************************************************/
+char *get_scanned_sequence_db(SCANNED_SEQUENCE_T* scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return scanned_sequence->db;
+}
+
+/**********************************************************************
+  set_scanned_sequence_lsid
+
+  Sets the lsid member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_lsid(
+  SCANNED_SEQUENCE_T *scanned_sequence, 
+  char *lsid
+) {
+  assert(scanned_sequence != NULL);
+  if (lsid == NULL) {
+    if (scanned_sequence->lsid != NULL) {
+      myfree(scanned_sequence->lsid);
+    }
+    scanned_sequence->lsid = NULL;
+  }
+  else {
+    int old_length = 0;
+    int new_length = strlen(lsid) + 1;
+    if (scanned_sequence->lsid != NULL) {
+      old_length = strlen(scanned_sequence->lsid) + 1;
+    }
+    if (old_length < new_length) {
+      scanned_sequence->lsid = mm_realloc(scanned_sequence->lsid, new_length);
+    }
+    strncpy(scanned_sequence->lsid, lsid, new_length);
+  }
+}
+
+/**********************************************************************
+  get_scanned_sequence_lsid
+
+  Gets the lsid member from a cisml scanned_sequence object.
+  May return NULL.
+**********************************************************************/
+char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return scanned_sequence->lsid;
+}
+
+/**********************************************************************
+  get_scanned_sequence_num_matched_elements
+
+  Gets the number of matched_element objects in a cisml 
+  scanned_sequence object.
+**********************************************************************/
+int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
+  assert(sequence != NULL);
+  return sequence->num_elements;
+}
+
+/**********************************************************************
+  add_scanned_sequence_matched_element
+
+  Adds a pointer to a matched_element to the array of pointers to 
+  matched_element in a cisml scanned_sequence object.
+**********************************************************************/
+void add_scanned_sequence_matched_element(
+  SCANNED_SEQUENCE_T *sequence,
+  MATCHED_ELEMENT_T *element
+) {
+  assert(sequence != NULL);
+  if (element == NULL) {
+    return;
+  }
+  assert(sequence->num_elements <= sequence->num_allocated_elements);
+  if (sequence->num_elements == sequence->num_allocated_elements) {
+    sequence->num_allocated_elements += ELEMENT_INCREMENT;
+    sequence->elements = mm_realloc(
+      sequence->elements,  
+      sequence->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
+    );
+  }
+  sequence->elements[sequence->num_elements] = element;
+  sequence->num_elements++;
+}
+
+/**********************************************************************
+  get_scanned_sequences_elements
+
+  Gets the array of pointers to matched_element objects in a cisml 
+  scanned_sequence object.  May return NULL.
+**********************************************************************/
+MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
+    SCANNED_SEQUENCE_T *sequence
+) {
+  assert(sequence != NULL);
+  return sequence->elements;
+}
+
+/**********************************************************************
+  allocate_matched_element
+
+  Constructor for the cisml matched_element data structure. 
+  Sets required fields to the provided arguments. 
+  Other fields set to NULL.
+**********************************************************************/
+MATCHED_ELEMENT_T *allocate_matched_element(int start, int stop) {
+
+  // Allocate memory and initialze fields
+  MATCHED_ELEMENT_T *element = mm_malloc(sizeof(MATCHED_ELEMENT_T));
+  element->start = start;
+  element->stop = stop;
+  element->score = NULL;
+  element->pvalue = NULL;
+  element->clusterid = NULL;
+  element->sequence = NULL;
+
+  return element;
+}
+
+/**********************************************************************
+  free_matched_element
+
+  Destructor for the cisml matched_element data structure. 
+**********************************************************************/
+void free_matched_element(MATCHED_ELEMENT_T *element) {
+
+  myfree(element->score);
+  myfree(element->pvalue);
+  myfree(element->clusterid);
+  myfree(element->sequence);
+
+  myfree(element);
+
+}
+
+/**********************************************************************
+  get_matched_element_start
+
+  Gets the start member from a cisml matched_element object.
+**********************************************************************/
+int get_matched_element_start(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return element->start;
+}
+
+/**********************************************************************
+  get_matched_element_stop
+
+  Gets the stop member from a cisml matched_element object.
+**********************************************************************/
+int get_matched_element_stop(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return element->stop;
+}
+
+/**********************************************************************
+  set_matched_element_score
+
+  Sets the score member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_score(
+  MATCHED_ELEMENT_T *element, 
+  double score
+) {
+  assert(element != NULL);
+  if (element->score == NULL) {
+    element->score = mm_malloc(sizeof(double));
+  }
+  *(element->score) = score;
+}
+
+/**********************************************************************
+  clear_matched_element_score
+
+  Sets the score member in a cisml matched_element object to null.
+**********************************************************************/
+void clear_matched_element_score(MATCHED_ELEMENT_T *element) {
+  assert(element != NULL);
+  if (element->score != NULL) {
+    myfree(element->score);
+  }
+  element->score = NULL;
+}
+
+/**********************************************************************
+  has_matched_element_score
+
+  Does a matched_element object have a score?
+**********************************************************************/
+BOOLEAN_T has_matched_element_score(MATCHED_ELEMENT_T *element) {
+  return element->score != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_matched_element_score
+
+  Gets the score member from a cisml matched_element object.
+**********************************************************************/
+double get_matched_element_score(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return *(element->score);
+}
+
+/**********************************************************************
+  set_matched_element_pvalue
+
+  Sets the pvalue member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_pvalue(
+  MATCHED_ELEMENT_T *element, 
+  double pvalue
+) {
+  assert(element != NULL);
+  if (element->pvalue == NULL) {
+    element->pvalue = mm_malloc(sizeof(double));
+  }
+  *(element->pvalue) = pvalue;
+}
+
+/**********************************************************************
+  clear_matched_element_pvalue
+
+  Sets the pvalue member in a cisml matched_element object to null.
+**********************************************************************/
+void clear_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
+  assert(element != NULL);
+  if (element->pvalue != NULL) {
+    myfree(element->pvalue);
+  }
+  element->pvalue = NULL;
+}
+
+/**********************************************************************
+  has_matched_element_pvalue
+
+  Does a matched_element object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
+  return element->pvalue != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_matched_element_pvalue
+
+  Gets the pvalue member from a cisml matched_element object.
+**********************************************************************/
+double get_matched_element_pvalue(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return *(element->pvalue);
+}
+
+/**********************************************************************
+  set_matched_element_clusterid
+
+  Sets the clusterid member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_clusterid(
+  MATCHED_ELEMENT_T *element, 
+  char *clusterid
+) {
+  assert(element != NULL);
+  if (clusterid == NULL) {
+    if (element->clusterid != NULL) {
+      myfree(element->clusterid);
+    }
+    element->clusterid = NULL;
+  }
+  else {
+    int old_length = 0;
+    int new_length = strlen(clusterid) + 1;
+    if (element->clusterid != NULL) {
+      old_length = strlen(element->clusterid) + 1;
+    }
+    if (old_length < new_length) {
+      element->clusterid = 
+        mm_realloc(element->clusterid, new_length);
+    }
+    strncpy(element->clusterid, clusterid, new_length);
+  }
+}
+
+/**********************************************************************
+  get_matched_element_clusterid
+
+  Gets the clusterid member from a cisml matched_element object.
+  May return NULL.
+**********************************************************************/
+char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return element->clusterid;
+}
+
+/**********************************************************************
+  set_matched_element_sequence
+
+  Sets the sequence member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_sequence(
+  MATCHED_ELEMENT_T *element, 
+  char *sequence
+) {
+  assert(element != NULL);
+  if (sequence == NULL) {
+    if (element->sequence != NULL) {
+      myfree(element->sequence);
+    }
+    element->sequence = NULL;
+  }
+  else {
+    int old_length = 0;
+    int new_length = strlen(sequence) + 1;
+    if (element->sequence != NULL) {
+      old_length = strlen(element->sequence) + 1;
+    }
+    if (old_length < new_length) {
+      element->sequence = 
+        mm_realloc(element->sequence, new_length);
+    }
+    strncpy(element->sequence, sequence, new_length);
+  }
+}
+
+/**********************************************************************
+  get_matched_element_sequence
+
+  Gets the sequence member from a cisml matched_element object.
+  May return NULL.
+**********************************************************************/
+char *get_matched_element_sequence(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return element->sequence;
+}
+
+/**********************************************************************
+  print_cisml
+
+  Print the cisml data structure as CisML XML
+**********************************************************************/
+void print_cisml(FILE* output, CISML_T *cisml) {
 }
 
 /**********************************************************************

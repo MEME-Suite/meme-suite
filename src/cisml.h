@@ -36,15 +36,17 @@
  * static variable.
  *
  **********************************************************************/
+#ifndef CISML_H
+#define CISML_H
+
 #include "utils.h"
 #include "cisml-dtd.h"
 
-
-typedef struct pattern PATTERN_T;
-typedef struct multi_pattern MULTI_PATTERN_T;
-typedef struct scanned_sequence SCANNED_SEQUENCE_T;
-typedef struct matched_elment MATCHED_ELEMENT_T;
 typedef struct cisml CISML_T;
+typedef struct multi_pattern MULTI_PATTERN_T;
+typedef struct pattern PATTERN_T;
+typedef struct scanned_sequence SCANNED_SEQUENCE_T;
+typedef struct matched_element MATCHED_ELEMENT_T;
 
 /**********************************************************************
   allocate_cisml
@@ -67,13 +69,6 @@ CISML_T *allocate_cisml(
 void free_cisml(CISML_T *cisml);
 
 /**********************************************************************
-  set_cisml_program_name
-
-  Sets the program_name member in a cisml object.
-**********************************************************************/
-void set_cisml_program_name(CISML_T *cisml, char *program_name);
-
-/**********************************************************************
   get_cisml_program_name
 
   Gets the program_name member from a cisml object.
@@ -81,25 +76,11 @@ void set_cisml_program_name(CISML_T *cisml, char *program_name);
 char *get_cisml_program_name(CISML_T *cisml);
 
 /**********************************************************************
-  set_cisml_pattern_file
-
-  Sets the pattern_file member in a cisml object.
-**********************************************************************/
-void set_cisml_pattern_file(CISML_T *cisml, char *pattern_file);
-
-/**********************************************************************
   get_cisml_pattern_file
 
   Gets the pattern_file member from a cisml object.
 **********************************************************************/
 char *get_cisml_pattern_file(CISML_T *cisml);
-
-/**********************************************************************
-  set_cisml_sequence_file
-
-  Sets the sequence_file member in a cisml object.
-**********************************************************************/
-void set_cisml_sequence_file(CISML_T *cisml, char *sequence_file);
 
 /**********************************************************************
   get_cisml_sequence_file
@@ -119,6 +100,7 @@ void set_cisml_background_file(CISML_T *cisml, char *background_file);
   get_cisml_background_file
 
   Gets the background_file member from a cisml object.
+  Return value may be NULL.
 **********************************************************************/
 char *get_cisml_background_file(CISML_T *cisml);
 
@@ -133,11 +115,25 @@ void set_cisml_pattern_pvalue_cutoff(
 );
 
 /**********************************************************************
+  clear_cisml_pattern_pvalue_cutoff
+
+  Sets the pattern_pvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  has_cisml_pattern_pvalue_cutoff
+
+  Does a cisml object have a pattern_pvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
   get_cisml_pattern_pvalue_cutoff
 
   Gets the pattern_pvalue_cutoff member from a cisml object.
 **********************************************************************/
-double *get_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
+double get_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
   set_cisml_sequence_pvalue_cutoff
@@ -150,11 +146,25 @@ void set_cisml_sequence_pvalue_cutoff(
 );
 
 /**********************************************************************
+  clear_cisml_sequence_pvalue_cutoff
+
+  Sets the sequence_pvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  has_cisml_sequence_pvalue_cutoff
+
+  Does a cisml object have a sequence_pvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
   get_cisml_sequence_pvalue_cutoff
 
   Gets the sequence_pvalue_cutoff member from a cisml object.
 **********************************************************************/
-double *get_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
+double get_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
   set_cisml_site_pvalue_cutoff
@@ -164,11 +174,25 @@ double *get_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
 void set_cisml_site_pvalue_cutoff(CISML_T *cisml, double site_pvalue_cutoff);
 
 /**********************************************************************
+  clear_cisml_site_pvalue_cutoff
+
+  Sets the site_pvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_site_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  has_cisml_site_pvalue_cutoff
+
+  Does a cisml object have a pattern_pvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_site_pvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
   get_cisml_site_pvalue_cutoff
 
   Gets the site_pvalue_cutoff member from a cisml object.
 **********************************************************************/
-double *get_cisml_site_pvalue_cutoff(CISML_T *cisml);
+double get_cisml_site_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
   set_cisml_sequence_filter
@@ -181,8 +205,147 @@ void set_cisml_sequence_filter(CISML_T *cisml, char *sequence_filter);
   get_cisml_sequence_filter
 
   Gets the sequence_filter member from a cisml object.
+  May return NULL.
 **********************************************************************/
 char *get_cisml_sequence_filter(CISML_T *cisml);
+
+/**********************************************************************
+  get_cisml_num_multi_patterns
+
+  Gets the number of multi-patterns from a cisml object.
+**********************************************************************/
+int get_cisml_num_multi_patterns(CISML_T *cisml);
+
+/**********************************************************************
+  get_cisml_multi_patterns
+
+  Gets the array of pointers to multi_patterns from a cisml object.
+  May return NULL.
+**********************************************************************/
+MULTI_PATTERN_T **get_cisml_multi_patterns(CISML_T *cisml);
+
+/**********************************************************************
+  get_cisml_num_patterns
+
+  Gets the number of patterns from a cisml object.
+**********************************************************************/
+int get_cisml_num_patterns(CISML_T *cisml);
+
+/**********************************************************************
+  get_cisml_patterns
+
+  Gets the array of pointers to patterns from a cisml object.
+**********************************************************************/
+PATTERN_T **get_cisml_patterns(CISML_T *cisml);
+
+/**********************************************************************
+  add_cisml_multi_pattern
+
+  Adds a pattern to the array of pointers to patterns in a cisml object.
+**********************************************************************/
+void add_cisml_multi_pattern(CISML_T *cisml, MULTI_PATTERN_T* multi_pattern);
+
+/**********************************************************************
+  add_cisml_pattern
+
+  Adds a pattern to the array of pointers to patterns in a cisml object.
+**********************************************************************/
+void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern);
+
+/**********************************************************************
+  allocate_multi_pattern
+
+  Constructor for the cisml multi_pattern data structure. 
+**********************************************************************/
+MULTI_PATTERN_T *allocate_multi_pattern();
+
+/**********************************************************************
+  free_multi_pattern
+
+  Destructor for the cisml multi_pattern data structure. 
+**********************************************************************/
+void free_multi_pattern(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  set_multi_pattern_score
+
+  Sets the score member in a cisml pattern object.
+**********************************************************************/
+void set_multi_pattern_score(MULTI_PATTERN_T *multi_pattern, double score);
+
+/**********************************************************************
+  has_multi_pattern_score
+
+  Does a multi_pattern object have a score?
+**********************************************************************/
+BOOLEAN_T has_multi_pattern_score(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  clear_multi_pattern_score
+
+  Sets the score member in a cisml multi_pattern object to null.
+**********************************************************************/
+void clear_multi_pattern_score(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  get_multi_pattern_score
+
+  Gets the score member from a cisml multi_pattern object.
+**********************************************************************/
+double get_multi_pattern_score(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  set_multi_pattern_pvalue
+
+  Sets the pvalue member in a cisml pattern object.
+**********************************************************************/
+void set_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern, double pvalue);
+
+/**********************************************************************
+  has_multi_pattern_pvalue
+
+  Does a multi_pattern object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  clear_multi_pattern_pvalue
+
+  Sets the pvalue member in a cisml multi_pattern object to null.
+**********************************************************************/
+void clear_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  get_multi_pattern_pvalue
+
+  Gets the pvalue member from a cisml multi_pattern object.
+**********************************************************************/
+double get_multi_pattern_pvalue(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  get_multi_pattern_num_patterns
+
+  Gets the number of patterns from a cisml multi_pattern object.
+**********************************************************************/
+int get_multi_pattern_num_patterns(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  get_multi_pattern_patterns
+
+  Gets the array of pointers to patterns from a cisml object.
+**********************************************************************/
+PATTERN_T **get_multi_pattern_patterns(MULTI_PATTERN_T *multi_pattern);
+
+/**********************************************************************
+  add_multi_pattern_pattern
+
+  Adds a pattern to the array of pointers to patterns in a multi_pattern
+  object.
+**********************************************************************/
+void add_multi_pattern_pattern(
+  MULTI_PATTERN_T *multi_pattern, 
+  PATTERN_T* pattern
+);
 
 /**********************************************************************
   allocate_pattern
@@ -201,32 +364,11 @@ PATTERN_T *allocate_pattern(char *accession, char *name);
 void free_pattern(PATTERN_T *pattern);
 
 /**********************************************************************
-  print_cisml_header
-
-  Print the DTD and XML header for CisML
-**********************************************************************/
-void print_cisml_header(char* program_name);
-
-/**********************************************************************
-  set_pattern_name
-
-  Sets the program_name member in a cisml pattern object.
-**********************************************************************/
-void set_pattern_name(PATTERN_T *pattern, char *name);
-
-/**********************************************************************
   get_pattern_name
 
   Gets the name member from a cisml pattern object.
 **********************************************************************/
-char *get_pattern_name(PATTERN_T* cisml);
-
-/**********************************************************************
-  set_pattern_accession
-
-  Sets the accession member in a cisml pattern object.
-**********************************************************************/
-void set_pattern_accession(PATTERN_T* pattern, char *accession);
+char *get_pattern_name(PATTERN_T* pattern);
 
 /**********************************************************************
   get_pattern_accession
@@ -234,6 +376,437 @@ void set_pattern_accession(PATTERN_T* pattern, char *accession);
   Gets the accession member from a cisml pattern object.
 **********************************************************************/
 char *get_pattern_accession(PATTERN_T* pattern);
+
+/**********************************************************************
+  set_pattern_pvalue
+
+  Sets the pvalue member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_pvalue(PATTERN_T *pattern, double pvalue);
+
+/**********************************************************************
+  clean_pattern_pvalue
+
+  Sets the pvalue member in a cisml pattern object to null.
+**********************************************************************/
+void clear_pattern_pvalue(PATTERN_T *pattern);
+
+/**********************************************************************
+  has_pattern_pvalue
+
+  Does a pattern object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_pattern_pvalue(PATTERN_T *pattern);
+
+/**********************************************************************
+  get_pattern_pvalue
+
+  Gets the pvalue member from a cisml pattern object.
+**********************************************************************/
+double get_pattern_pvalue(PATTERN_T* pattern);
+
+/**********************************************************************
+  set_pattern_score
+
+  Sets the score member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_score(PATTERN_T *pattern, double score);
+
+/**********************************************************************
+  clear_pattern_score
+
+  Sets the score member in a cisml pattern object to null.
+**********************************************************************/
+void clear_pattern_pvalue(PATTERN_T *pattern);
+
+/**********************************************************************
+  has_pattern_score
+
+  Does a pattern object have a score?
+**********************************************************************/
+BOOLEAN_T has_pattern_score(PATTERN_T *pattern);
+
+/**********************************************************************
+  get_pattern_score
+
+  Gets the score member from a cisml pattern object.
+**********************************************************************/
+double get_pattern_score(PATTERN_T* pattern);
+
+/**********************************************************************
+  set_pattern_db
+
+  Sets the db member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_db(PATTERN_T *pattern, char *db);
+
+/**********************************************************************
+  get_pattern_db
+
+  Gets the db member from a cisml pattern object.
+  May return NULL.
+**********************************************************************/
+char *get_pattern_db(PATTERN_T* pattern);
+
+/**********************************************************************
+  set_pattern_lsid
+
+  Sets the lsid member in a cisml pattern object.
+**********************************************************************/
+void set_pattern_lsid(PATTERN_T *pattern, char *lsid);
+
+/**********************************************************************
+  get_pattern_lsid
+
+  Gets the lsid member from a cisml pattern object.
+  May return NULL.
+**********************************************************************/
+char *get_pattern_lsid(PATTERN_T* pattern);
+
+/**********************************************************************
+  get_pattern_num_scanned_sequences
+
+  Gets the number of scanned_sequence objects in a cisml pattern object.
+**********************************************************************/
+int get_pattern_num_scanned_sequences(PATTERN_T *pattern);
+
+/**********************************************************************
+  add_pattern_scanned_sequence
+
+  Adds a pointer to a scanned_sequence to the array of pointers to 
+  scanned_sequences in a cisml pattern object.
+**********************************************************************/
+void add_pattern_scanned_sequence(
+  PATTERN_T *pattern, 
+  SCANNED_SEQUENCE_T *sequence
+);
+
+/**********************************************************************
+  get_pattern_scanned_sequences
+
+  Gets the array of pointers to scanned_sequence objects in a cisml 
+  pattern object.  May return NULL.
+**********************************************************************/
+SCANNED_SEQUENCE_T **get_pattern_scanned_sequences(PATTERN_T *pattern);
+
+/**********************************************************************
+  allocate_scanned_sequence
+
+  Constructor for the cisml scanned_sequence data structure. 
+  Sets required fields to point to copies of the provided arguments. 
+  Other fields set to NULL.
+**********************************************************************/
+SCANNED_SEQUENCE_T *allocate_scanned_sequence(char *accession, char *name);
+
+/**********************************************************************
+  free_scanned_sequence
+
+  Destructor for the cisml scanned_sequence data structure. 
+**********************************************************************/
+void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_name
+
+  Gets the program_name member from a cisml scanned_sequence object.
+**********************************************************************/
+char *get_scanned_sequence_name(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_accession
+
+  Gets the accession member from a cisml scanned_sequence object.
+**********************************************************************/
+char *get_scanned_sequence_accession(SCANNED_SEQUENCE_T* scanned_sequence);
+
+/**********************************************************************
+  set_scanned_sequence_pvalue
+
+  Sets the pvalue member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_pvalue(
+  SCANNED_SEQUENCE_T *scanned_sequence, 
+  double pvalue
+);
+
+/**********************************************************************
+  clear_scanned_sequence_pvalue
+
+  Sets the pvalue member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  has_scanned_sequence_pvalue
+
+  Does a scanned_sequence object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_pvalue
+
+  Gets the pvalue member from a cisml scanned_sequence object.
+**********************************************************************/
+double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence);
+
+/**********************************************************************
+  set_scanned_sequence_score
+
+  Sets the score member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_score(
+  SCANNED_SEQUENCE_T *scanned_sequence, 
+  double score
+);
+
+/**********************************************************************
+  clear_scanned_sequence_score
+
+  Sets the score member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_score
+
+  Gets the score member from a cisml scanned_sequence object.
+**********************************************************************/
+double get_scanned_sequence_score(SCANNED_SEQUENCE_T* scanned_sequence);
+
+/**********************************************************************
+  set_scanned_sequence_length
+
+  Sets the length member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_length(
+  SCANNED_SEQUENCE_T *scanned_sequence, 
+  int length
+);
+
+/**********************************************************************
+  clear_scanned_sequence_length
+
+  Sets the length member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  has_scanned_sequence_length
+
+  Does a scanned_sequence object have a length?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_length(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_length
+
+  Gets the length member from a cisml scanned_sequence object.
+**********************************************************************/
+int get_scanned_sequence_length(SCANNED_SEQUENCE_T* scanned_sequence);
+
+/**********************************************************************
+  set_scanned_sequence_db
+
+  Sets the db member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_db(SCANNED_SEQUENCE_T *scanned_sequence, char *db);
+
+/**********************************************************************
+  get_scanned_sequence_db
+
+  Gets the db member from a cisml scanned_sequence object.
+  May return NULL.
+**********************************************************************/
+char *get_scanned_sequence_db(SCANNED_SEQUENCE_T* scanned_sequence);
+
+/**********************************************************************
+  set_scanned_sequence_lsid
+
+  Sets the lsid member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_lsid(
+  SCANNED_SEQUENCE_T *scanned_sequence, char *lsid
+);
+
+/**********************************************************************
+  get_scanned_sequence_lsid
+
+  Gets the lsid member from a cisml scanned_sequence object.
+  May return NULL.
+**********************************************************************/
+char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_num_matched_elements
+
+  Gets the number of matched_element objects in a cisml 
+  scanned_sequence object.
+**********************************************************************/
+int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
+
+/**********************************************************************
+  add_scanned_sequence_matched_element
+
+  Adds a pointer to a matched_element to the array of pointers to 
+  matched_element in a cisml scanned_sequence object.
+**********************************************************************/
+void add_scanned_sequence_matched_element(
+  SCANNED_SEQUENCE_T *sequence,
+  MATCHED_ELEMENT_T *element
+);
+
+/**********************************************************************
+  get_scanned_sequences_elements
+
+  Gets the array of pointers to matched_element objects in a cisml 
+  scanned_sequence object.  May return NULL.
+**********************************************************************/
+MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
+    SCANNED_SEQUENCE_T *sequence
+);
+
+/**********************************************************************
+  allocate_matched_element
+
+  Constructor for the cisml matched_element data structure. 
+  Sets required fields to the provided arguments. 
+  Other fields set to NULL.
+**********************************************************************/
+MATCHED_ELEMENT_T *allocate_matched_element(int start, int stop);
+
+/**********************************************************************
+  free_matched_element
+
+  Destructor for the cisml matched_element data structure. 
+**********************************************************************/
+void free_matched_element(MATCHED_ELEMENT_T *element);
+
+/**********************************************************************
+  get_matched_element_start
+
+  Gets the start member from a cisml matched_element object.
+**********************************************************************/
+int get_matched_element_start(MATCHED_ELEMENT_T* matched_element);
+
+/**********************************************************************
+  get_matched_element_stop
+
+  Gets the stop member from a cisml matched_element object.
+**********************************************************************/
+int get_matched_element_stop(MATCHED_ELEMENT_T* matched_element);
+
+/**********************************************************************
+  set_matched_element_score
+
+  Sets the score member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_score(
+  MATCHED_ELEMENT_T *element, 
+  double score
+);
+
+/**********************************************************************
+  clear_matched_element_score
+
+  Sets the score member in a cisml matched_element object to null.
+**********************************************************************/
+void clear_matched_element_score(MATCHED_ELEMENT_T *element);
+
+/**********************************************************************
+  has_matched_element_score
+
+  Does a matched_element object have a score?
+**********************************************************************/
+BOOLEAN_T has_matched_element_score(MATCHED_ELEMENT_T *element);
+
+/**********************************************************************
+  get_matched_element_score
+
+  Gets the score member from a cisml matched_element object.
+**********************************************************************/
+double get_matched_element_score(MATCHED_ELEMENT_T* element);
+
+/**********************************************************************
+  set_matched_element_pvalue
+
+  Sets the pvalue member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_pvalue(
+  MATCHED_ELEMENT_T *element, 
+  double pvalue
+);
+
+/**********************************************************************
+  clear_matched_element_pvalue
+
+  Sets the pvalue member in a cisml matched_element object to null.
+**********************************************************************/
+void clear_matched_element_pvalue(MATCHED_ELEMENT_T *element);
+
+/**********************************************************************
+  has_matched_element_pvalue
+
+  Does a matched_element object have a pvalue?
+**********************************************************************/
+BOOLEAN_T has_matched_element_pvalue(MATCHED_ELEMENT_T *element);
+
+/**********************************************************************
+  get_matched_element_pvalue
+
+  Gets the pvalue member from a cisml matched_element object.
+**********************************************************************/
+double get_matched_element_pvalue(MATCHED_ELEMENT_T* element);
+
+/**********************************************************************
+  set_matched_element_clusterid
+
+  Sets the clusterid member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_clusterid(
+  MATCHED_ELEMENT_T *element, 
+  char *clusterid
+);
+
+/**********************************************************************
+  get_matched_element_clusterid
+
+  Gets the clusterid member from a cisml matched_element object.
+  May return NULL.
+**********************************************************************/
+char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element);
+
+/**********************************************************************
+  set_matched_element_sequence
+
+  Sets the sequence member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_sequence(
+  MATCHED_ELEMENT_T *element, 
+  char *sequence
+);
+
+/**********************************************************************
+  get_matched_element_sequence
+
+  Gets the sequence member from a cisml matched_element object.
+  May return NULL.
+**********************************************************************/
+char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
+
+/**********************************************************************
+  print_cisml
+
+  Print the cisml data structure as CisML XML
+**********************************************************************/
+void print_cisml(FILE* output, CISML_T* cisml);
+
+/**********************************************************************
+  print_cisml_header
+
+  Print the DTD and XML header for CisML
+**********************************************************************/
+void print_cisml_header(char* program_name);
 
 /**********************************************************************
   print_cisml_parmeters
@@ -285,3 +858,5 @@ void print_cisml_pattern_end();
   Print the XML trailer for CisML
 **********************************************************************/
 void print_cisml_trailer();
+
+#endif
