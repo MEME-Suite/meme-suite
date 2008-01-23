@@ -58,8 +58,9 @@ extern char *getline2(
 */
 /**********************************************************************/
 int create_output_directory(
-  char *output_dirname,  /* Name of the output directory to create */
-  BOOLEAN_T clobber         /* Whether or not to overwrite an existing dir */
+  char *output_dirname,	/* Name of the output directory to create */
+  BOOLEAN_T clobber,	/* Whether or not to overwrite an existing dir */
+  BOOLEAN_T warn	/* Print warning/informative messages to stderr? */
 ) 
 {
 
@@ -112,7 +113,7 @@ int create_output_directory(
         result = -1;
       }
       else {
-        fprintf(
+        if (warn) fprintf(
           stderr,
           "The output directory '%s' already exists.\nIts contents will"
           " be overwritten.\n",
@@ -138,7 +139,7 @@ int create_output_directory(
     }
     else {
       result = 0;
-      fprintf(
+      if (warn) fprintf(
         stderr,
         "Writing results to output directory '%s'.\n",
         output_dirname
@@ -147,4 +148,3 @@ int create_output_directory(
   }
   return result;
 } // create_output_directory
-

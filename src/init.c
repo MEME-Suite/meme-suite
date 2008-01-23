@@ -330,7 +330,7 @@ extern void init_meme(
       if (*output_dirname == default_output_dirname) { 
 	clobber = TRUE;
       } 
-      if (create_output_directory(*output_dirname, clobber)) {
+      if (create_output_directory(*output_dirname, clobber, !NO_STATUS)) {
 	// Failed to create output directory.
 	exit(1);
       }
