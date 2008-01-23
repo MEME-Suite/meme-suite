@@ -148,9 +148,6 @@ print SEQS "\n";				# make sure there is a last nl
 close (SEQS);
 chmod 0777, $raw_seqs;
 
-# use datafile_name for printing by MEME
-$datafile_name = "pasted sequences" unless($datafile_name); 
-
 # make sure sequence file isn't empty
 if ($datafile_name) {
   $_ = `wc $raw_seqs`;
@@ -271,6 +268,7 @@ if ($bfile_name) {
 $switches = "-$alphabet -mod $dist -nmotifs $nmotifs $mins $maxs -minw $minw -maxw $maxw -evt $evt $pal $revcomp $bf -time $MAXTIME -maxsize $MAXDATASET";
 
 # remove spaces, non-ASCII and single quotes from $datafile_name
+$datafile_name = "pasted sequences" unless($datafile_name); 
 $datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
 
 #
