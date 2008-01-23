@@ -68,7 +68,7 @@ function check(form) {
 <body class="body">
       <script src="template-header.js" type="text/javascript"></script>	
       <FORM ENCTYPE = "multipart/form-data" METHOD = "POST" 
-   ACTION ="cgi-bin/mast.cgi">
+   ACTION ="cgi-bin/mast-opal.cgi">
       <TABLE>
         <COL WIDTH="20%">
         <THEAD VALIGN="CENTER">
@@ -77,8 +77,7 @@ function check(form) {
               <center>
                 Version @version@
               </center>
-            <TD align="left" valign="bottom"><p align="justify">Use this form to submit motifs to <B>MAST</B> to be used in searching a sequence database. Your data will be processed at the <A HREF="http://www.sdsc.edu/">San Diego Supercomputer Center</A>
- and the results will be sent to you via e-mail. </p> 
+            <TD align="left" valign="bottom"><p align="justify">Use this form to submit motifs to <B>MAST</B> to be used in searching a sequence database. </p> 
           </TR>
       </TABLE>
       <fieldset>
@@ -197,31 +196,6 @@ mal element
 	    <A HREF="mast-input.html#description"><B>Description</B></A> of your motifs:
             <INPUT class="maininput" TYPE = "TEXT" SIZE = 40 NAME = "subject">
             <br>
-            <A HREF="mast-input.html#rank"><B>Rank</B></A> of the first match returned: <B>
-            <SELECT NAME = "rank">
-              <OPTION SELECTED> 1
-              <OPTION> 501
-              <OPTION> 1001
-              <OPTION> 1501
-              <OPTION> 2001
-              <OPTION> 2501
-              <OPTION> 3001
-              <OPTION> 3501
-              <OPTION> 4001
-              <OPTION> 4501
-              <OPTION> 5001
-              <OPTION> 5501
-              <OPTION> 6001
-              <OPTION> 6501
-              <OPTION> 7001
-              <OPTION> 7501
-              <OPTION> 8001
-              <OPTION> 8501
-              <OPTION> 9001
-              <OPTION> 9501
-              <OPTION> 10001
-            </SELECT>
-            </B> <br>
             <A HREF="mast-input.html#ev"><B>Display sequences with <I>E</I>-value below:</B></A>
             <SELECT NAME = "ev">
               <OPTION VALUE = "-ev 0.01"> 0.01
@@ -266,8 +240,6 @@ mal element
             in <I>E</I>- and <I>p</I>-value calculation </td>
           <td valign="top"><INPUT class="mainbutton" TYPE = "CHECKBOX" NAME = "use_seq_p" value="-seqp -mt 0.01">
             <A HREF="mast-input.html#use_seq_p"><B>Scale motif display threshold</B> </A> by sequence length; <B>recommended</B> for <B>nucleotide</B> searches <br>
-            <INPUT class="mainbutton" TYPE = "CHECKBOX" NAME = "text" value="-text">
-            <A HREF="mast-input.html#text"><B>Text</B></A> output format <br>
             <center>
               <B>DNA-ONLY OPTIONS</B>
             </center>

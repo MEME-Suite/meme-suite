@@ -72,7 +72,7 @@ function check(form) {
                   Version @version@
                 </center></td>
               <td valign="bottom"><p align="justify">Use this form to submit DNA or protein sequences to MEME. MEME will analyze your sequences for similarities among them and produce a description (<a href="meme-intro.html"><b>motif</b></a>) for each pat
-tern it discovers. Your results will be sent to you by e-mail. </p></td>
+tern it discovers.</p></td>
             </tr>
           </table>
           <fieldset>
@@ -83,7 +83,7 @@ tern it discovers. Your results will be sent to you by e-mail. </p></td>
           </center>
           <table align="center">
             <tr>
-              <td valign="top"><font> Your <a href=meme-input.html#email><b>e-mail address:</b></A> <br>
+              <td valign="top">Your <a href=meme-input.html#email><b>e-mail address:</b></A> <br>
                 <input class="maininput" type="text" size=30 name="address">
                 <br>
                 Re-enter e-mail address: <br>
@@ -91,14 +91,15 @@ tern it discovers. Your results will be sent to you by e-mail. </p></td>
                 <br>
                 <br>
                 Please enter the <A HREF="meme-input.html#sequences"><B>sequences</B></A> which you believe share one or more motifs. The sequences may contain no more than <B>60,000</B> <A HREF="help_alphabet.html"><B>characters</B></A> total in any of a
- large number of <A HREF="help_format.html"><B>formats</B></A>. <BR>
+ large number of <A HREF="help_format.html"><B>formats</B></A>. 
+                <BR>
                 Enter the <A HREF=meme-input.html#filename><B>name of a file</B></A> containing the sequences here: <BR>
                 <INPUT class="maininput" NAME="datafile" TYPE="file">
                 <BR>
                 <B>or</B><BR>
                 The <A HREF=meme-input.html#actual-sequences><B>actual sequences</B></A> here (<A HREF=examples/At.fa target="_meme">Sample Input Sequences</A>): <BR>
                 <TEXTAREA NAME = "data" ROWS = 5 COLS = 60></TEXTAREA>
-                </font> </td>
+                </td>
               <td valign="top">How do you think the occurrences of a single motif are <A HREF ="meme-input.html#distribution"> <B>distributed</B></A> among the sequences?<BR>
                 <INPUT class="mainbutton" TYPE = "RADIO" NAME = "dist" VALUE = "oops">
                 <B>One</B> per sequence<BR>
@@ -106,8 +107,10 @@ tern it discovers. Your results will be sent to you by e-mail. </p></td>
                 <B>Zero or one</B> per sequence<BR>
                 <INPUT class="mainbutton" TYPE = "RADIO" NAME = "dist" VALUE = "tcm">
                 <B>Any number</B> of repetitions <br>
+                <B>Note:</B> The maximum number of occurrences of a motif is limited to 300.
+                <BR>
                 <br>
-                <font>MEME will find the optimum <A HREF=meme-input.html#width><B>width</B></A> of each motif within the limits you specify here: <BR>
+                MEME will find the optimum <A HREF=meme-input.html#width><B>width</B></A> of each motif within the limits you specify here: <BR>
                 <nobr>
                 <INPUT class="maininput" TYPE="TEXT" SIZE=3 NAME = "minw" VALUE=6>
                 <B>Minimum</B> width (>= 2) <br>
@@ -115,7 +118,7 @@ tern it discovers. Your results will be sent to you by e-mail. </p></td>
                 <B>Maximum</B> width (<= 300) <br>
                 <br>
                 <INPUT class="maininput" TYPE="TEXT" SIZE=2 NAME = "nmotifs" VALUE=3>
-                <font> Maximum <A HREF=meme-input.html#nmotifs><B>number of motifs</B></A> to find </font> </td>
+                Maximum <A HREF=meme-input.html#nmotifs><B>number of motifs</B></A> to find </td>
             </tr>
           </table>
           <br>
@@ -124,26 +127,28 @@ tern it discovers. Your results will be sent to you by e-mail. </p></td>
           </center>
           <table align="center">
             <tr>
-              <td valign="top" width="260"><font><A HREF=meme-input.html#description><B>Description</B></A> of your sequences:<br>
+              <td valign="top" width="260"><A HREF=meme-input.html#description><B>Description</B></A> of your sequences:<br>
                 <INPUT class="maininput" TYPE = "TEXT" SIZE = 40 NAME = "subject">
                 <br>
-                </font> <br>
-                <font>MEME will find the optimum <A HREF=meme-input.html#nsites><B>number of sites</B></A> for each motif within the limits you specify here: </font> <br>
+                <br>
+                MEME will find the optimum <A HREF=meme-input.html#nsites><B>number of sites</B></A> for each motif within the limits you specify here: <br>
                 <INPUT class="maininput" TYPE="TEXT" SIZE=3 NAME = "minsites" VALUE="">
                 <B>Minimum</B> sites(>= 2)<br>
                 <INPUT class="maininput" TYPE="TEXT" SIZE=3 NAME = "maxsites" VALUE="">
                 <B>Maximum</B> sites (<= 300) </td>
-              <td valign="top"><font>
-                <INPUT class="mainbutton" TYPE = "CHECKBOX" NAME = "text" value="-text">
-                <A HREF="meme-input.html#text"><B>Text</B></A> output format <BR>
+              <td valign="top">
+                Enter the <A HREF=meme-input.html#bfile><B>name of a file</B></A> containing a background Markov model: <BR>
+                <INPUT class="maininput" NAME="bfile" TYPE="file">
+                <br>
+
                 <INPUT class="mainbutton" TYPE = "CHECKBOX" NAME = "shuffle" value="1">
-                <A HREF="meme-input.html#shuffle"><B>Shuffle</B></A> sequence letters</font>
+                <A HREF="meme-input.html#shuffle"><B>Shuffle</B></A> sequence letters
                 </p>
-                <p><font><B>For DNA sequences only:</B><BR>
+                <p><B>For DNA sequences only:</B><BR>
                   <INPUT class="mainbutton" TYPE = "CHECKBOX" NAME = "posonly" value="1">
                   Search given <A HREF="meme-input.html#posonly"><B>strand</B></A> only <BR>
                   <INPUT class="mainbutton" TYPE = "CHECKBOX" NAME = "pal" value="-pal">
-                  Look for <A HREF="meme-input.html#pal"><B>palindromes</B></A> only </font> </p></td>
+                  Look for <A HREF="meme-input.html#pal"><B>palindromes</B></A> only </p></td>
             </tr>
           </table>
           <p align="center">
