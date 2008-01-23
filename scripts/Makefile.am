@@ -140,7 +140,12 @@ REST = \
 if MEME
 
 CONFIG = meme_config meme_config.csh
+
+if PARALLEL
+MEME_TESTS = runcheck runcheck_p
+else
 MEME_TESTS = runcheck
+endif
 
 if SERVER
 SCRIPTS_SERVER = \
