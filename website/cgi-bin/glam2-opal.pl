@@ -67,6 +67,7 @@ $niter = param('-n'); $options .=    " -n $niter" if $niter;
 $del_pseu = param('-D'); $options .= " -D $del_pseu" if $del_pseu;
 $no_del_pseu = param('-E'); $options .= " -E $no_del_pseu" if $no_del_pseu;
 $ins_pseu = param('-I'); $options .= " -I $ins_pseu" if $ins_pseu;
+$no_ins_pseu = param('-J'); $options .= " -J $no_ins_pseu" if $no_ins_pseu;
 $both_str = param('-2'); $options .= " -2" if $both_str;
 
 $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
