@@ -107,9 +107,9 @@ extern void init_llr_pv_tables(
   if (pal) { min *= 2; max *= 2; }
 
   if (!NO_STATUS)
-  fprintf(stderr,
-    "Initializing the motif probability tables for %d to %d sites...\n",
-      min, max);
+    fprintf(stderr,
+      "Initializing the motif probability tables for %d to %d sites...\n",
+	min, max);
 
   /* make sure the distr table gets initialized on all nodes */
   (void) get_llr_pv(0, 1, 1, LLR_RANGE, 1.0, alength, back);
