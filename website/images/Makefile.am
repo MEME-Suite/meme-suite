@@ -27,6 +27,7 @@ MEME_IMAGES = acb_logo.png \
 	            memesuite.png \
 	            memesuite.eps \
 	            memesuite.fig \
+		          glam2_logo.png \
 	            nbcr_logo.png \
 	            pasteur_logo.png \
 	            sdsc_logo.png \

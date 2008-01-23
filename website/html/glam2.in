@@ -38,17 +38,17 @@ function check(form) {
 </script>
 </head>
 <body class="body">
-<script src="glam2_web/glam2-template-header.js" type="text/javascript"></script>
+<script src="glam2-template-header.js" type="text/javascript"></script>
         <form enctype="multipart/form-data" method="post" action="cgi-bin/glam2-opal.cgi">
           <input type="hidden" name="evt" value="1e100">
           <table border="0">
             <tr>
-              <td><img src="glam2_web/glam2_logo.png"><br>
+              <td><img src="images/glam2_logo.png"><br>
                 <center>
                   <!-- Version @version@ FIXME: should be GLAM2's version, not MEME's -->
                 </center></td>
               <td valign="bottom"><p align="justify">Use this form to submit DNA or 
-		protein sequences to GLAM2. GLAM2 will analyze your sequences for gapped motifs.
+		protein sequences to GLAM2. GLAM2 will analyze your sequences for <b>gapped</b> motifs.
 	        </p></td>
             </tr>
           </table>

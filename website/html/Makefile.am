@@ -60,6 +60,7 @@ JSFILES = \
 	template-css.js \
 	template-footer.js \
 	template-header.js \
+	glam2-template-header.js \
 	style-default.css
 MEME_FILES = $(JSFILES) \
   cite.html \
