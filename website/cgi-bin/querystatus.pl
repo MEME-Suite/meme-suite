@@ -55,7 +55,7 @@ if (eval {$status->fault}) {
     #print "When your job finishes, the output will be found here: ";
     #print "<a href=\"$out_url\">$out_url</a><br>";
     print "This page will contain your job output when it is done.<br>\n";
-    print "<br>You can bookmark the it for later reference.<br>";
+    print "<br>You can bookmark it for later reference.<br>";
     print "<br>The status of your job will be checked again in $refresh seconds.<br>";
     #print "<p>The following information may help your system administrator ";
     #print "solve any problems that occur:</p>";
