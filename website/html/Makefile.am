@@ -52,7 +52,7 @@ COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 
 memehtmldir = $(WEBDIR)
 if MEME
-INFILES = intro.in meme.in mast.in glam2.in
+INFILES = intro.in meme.in mast.in glam2.in meme-install.in
 IN_FORMATTED = ${INFILES:.in=.html}
 HEAD = head-copyright
 TAIL = tail-copyright
@@ -68,7 +68,7 @@ MEME_FILES = $(JSFILES) \
 	help_alphabet.html \
 	help_distribution.html \
 	help_format.html \
-  intro.html \
+        intro.html \
 	job-status.html \
 	mast-databases.html \
 	mast-faq.html \

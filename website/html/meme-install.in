@@ -1,6 +1,8 @@
 <!---
 ##
-## $Id$
+## meme-install.html created from meme-install.in by make
+##
+## $Id: meme-install.html 2295 2008-01-05 01:13:13Z cegrant $
 ##
 ## $Log$
 ## Revision 1.4  2006/03/07 23:30:20  nadya
@@ -846,7 +848,7 @@ install-path/tests/.  To run the regression tests do:</p>
 <hr>
 <h2><a name="issues">Known issues</a></h2>
 
-<p><span class="head">Version 3.5.0</span></p>
+<p><span class="head">Version @version@</span></p>
 <ol>
 <li>Fully tested on Rocks Linux (Redhat and Cent OS).
 Some users have reported configure issues with Sun and SGI platforms.
