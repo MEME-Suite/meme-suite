@@ -121,6 +121,8 @@ function check(form) {
                 <B>No-deletion</B> pseudocount (>=0)<br>
                 <INPUT class="maininput" TYPE="TEXT" SIZE=6 NAME = "-I" VALUE=0.02>
                 <B>Insertion</B> pseudocount (>=0)<br>
+                <INPUT class="maininput" TYPE="TEXT" SIZE=6 NAME = "-J" VALUE=1.0>
+                <B>No-insertion</B> pseudocount (>=0)<br>
 		<BR>
                 <INPUT class="mainbutton" TYPE = "CHECKBOX" NAME = "shuffle" value="1">
                 <A HREF="meme-input.html#shuffle"><B>Shuffle</B></A> sequence letters</font>
@@ -135,7 +137,7 @@ function check(form) {
             <INPUT class="maininput" TYPE = "SUBMIT" value="Start search" onClick="return check(this.form)">
 &nbsp &nbsp &nbsp
             <INPUT class="maininput" TYPE = "RESET" value="Clear Input">
-          <P align="center">Please send comments and questions to: <A HREF="mailto:glam2@imb.uq.edu.au">glam2@imb.uq.edu.au</A.
+          <P align="center">Please send comments and questions to: <A HREF="mailto:&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;">click here</A.
           </fieldset>
         </form>
 
