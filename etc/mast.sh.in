@@ -1,0 +1,76 @@
+#!/bin/csh
+
+# This file is processed by "make" to create file run by
+# the MAST web service.
+
+set dir = `pwd`
+set jobid  = `basename $dir`
+
+# get the background 
+set bkg = @MEMEDIR@/web/images/bkg.jpg
+if -e $bkg cp $bkg .
+
+#
+# create an empty index file
+#
+cat > index.html << HERE
+<html>
+<head>
+<title>MAST Output</title>
+</head>
+<body background="bkg.jpg">
+
+<hr>
+<h2>MAST Job $jobid</h2>
+<hr>
+HERE
+
+#
+# get the motif file name and DB file name from first two arguments
+#
+set motifs = $1; shift
+set db = $1; shift
+
+#
+# append the local database path unless DB is an uploaded database
+#
+if ($db != "uploaded_db") set db = @MEMEDB@/$db
+
+#
+# set up the background file and number of sequences in 
+# the db file switches if those local files exist
+#
+set bfile = ''; set nseqs = ''
+if (-e $db.bfile) set bfile = "-bfile $db.bfile"
+if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
+
+#
+# run MAST 
+#
+@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt
+# Create html output
+if ($status == 0) @BINARYDIR@/mast2html < mast.txt > mast.html
+
+#
+# finish the index file
+#
+# Results section
+if (-s mast.html || -s mast.txt) then
+  echo "<h2>Results</h2><blockquote><ul>" >> index.html
+  if (-s mast.html) echo "<li><a href='mast.html'>MAST output as HTML</a></li>" >> index.html
+  if (-s mast.txt) echo "<li><a href='mast.txt'>MAST output as plain text</a></li>" >> index.html
+  if (-s motifs) echo "<li><a href='motifs'>input motifs</a></li>" >> index.html
+  #if (-s uploaded_db) echo "<li><a href='uploaded_db'>uploaded database</a></li>" >> index.html
+  echo "</ul></blockquote><hr>" >> index.html
+endif
+
+# Messages section
+if (-s stdout.txt || -s stderr.txt) then
+  echo "<h2>Messages</h2><blockquote><ul>" >> index.html
+  if (-s stdout.txt) echo "<li><a href='stdout.txt'>Processing Messages</a></li>" >> index.html
+  if (-s stderr.txt) echo "<li><a href='stderr.txt'>Error Messages</a></li>" >> index.html
+  echo "</ul></blockquote><hr>" >> index.html
+endif
+
+# End section
+echo "</body></html>" >> index.html

@@ -55,14 +55,19 @@ SEDSPEC = \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@SITE_URL@%$(URL)%'
 	
-SEDOPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
+SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
+SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
+SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
 
 MEME_BINARY_DIR = $(prefix)/bin
 
-SEDBIN = -e 's%@BINARYDIR@%$(MEME_BINARY_DIR)%' \
-         -e 's%@APPCONFIGDIR@%$(APPCONFIGDIR)%'
+SEDBIN = \
+	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@BINARYDIR@%$(MEME_BINARY_DIR)%' \
+	-e 's%@APPCONFIGDIR@%$(APPCONFIGDIR)%' \
+	-e 's%@MEMEDB@%$(MEME_DB)%'
 
-SHELLFILES_IN = meme.sh.in meme.csh.in meme-mast.sh.in
+SHELLFILES_IN = meme.sh.in meme.csh.in meme-mast.sh.in mast.sh.in glam2.sh.in
 STARTUP_IN = \
     meme.linux.in \
     meme.solaris.in \
@@ -85,7 +90,9 @@ ETCFILES = \
     meme.xsl \
     hmm-text.xsl \
     meme-explanation.html \
-    meme_config.xml
+    meme_config.xml \
+    mast_config.xml \
+    glam2_config.xml
 
 if WANT_STARTUP
 if WANT_DARWIN
@@ -99,10 +106,12 @@ endif
 etcdir=$(sysconfdir)
 install-data-hook:
 if WEBSERVICE
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MemeOpalService -DappConfig=${APPCONFIGDIR}/meme_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEME_${VERSION} -DappConfig=${APPCONFIGDIR}/meme_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${APPCONFIGDIR}/mast_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${APPCONFIGDIR}/glam2_config.xml
 endif
 
-etc_SCRIPTS = meme.sh meme.csh meme-mast.sh
+etc_SCRIPTS = meme.sh meme.csh meme-mast.sh mast.sh glam2.sh
 etc_DATA = $(ETCFILES)
 
 startupdir = $(sysconfdir)/startup
@@ -121,15 +130,27 @@ Meme: meme.darwin.in
 	$(SED) $(SEDSPEC) $? > $@
 	
 meme_config.xml: meme_config.xml.in
-	$(SED) $(SEDOPAL) $? > $@
+	$(SED) $(SED_MEME_OPAL) $? > $@
 
 meme.xsl: meme.xsl.in
 	$(SED) $(SEDSPEC) $? > $@
 meme-mast.sh: meme-mast.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
+mast_config.xml: mast_config.xml.in
+	$(SED) $(SED_MAST_OPAL) $? > $@
+
+mast.sh: mast.sh.in
+	$(SED) $(SEDBIN) $? > $@
+
+glam2_config.xml: glam2_config.xml.in
+	$(SED) $(SED_GLAM2_OPAL) $? > $@
+
+glam2.sh: glam2.sh.in
+	$(SED) $(SEDBIN) $? > $@
+
 CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
-             meme_config.xml meme-mast.sh
+             meme_config.xml meme-mast.sh mast.sh glam2.sh
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
              meme_config.xml.in
