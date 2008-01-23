@@ -90,15 +90,15 @@ $MEME_CLIENT = "meme-client";
 $debug = 0;
 
 # maximum allowed sequence characters in upload file
-$MAX_UPLOAD_SIZE = 1000000;	# note: change mast.html if you change this
+$MAX_UPLOAD_SIZE = 1000000;	# note: change mast.in if you change this
 
 # maximum size of training set
-$MAXDATASET = 60000; 		
+$MAXDATASET = 60000; 		# change doc in  meme.in if you change this
 
 # this must be MAXG-1 in src/INCLUDE/user.h
 $MAXMOTIFS = 100;		
 
-$MINW = 2;
-$MAXW = 300;
-$MINSITES = 2;
-$MAXSITES = 300;
+$MINW = 2;			# change doc in  meme.in if you change this
+$MAXW = 300;			# change doc in  meme.in if you change this
+$MINSITES = 2;			# change doc in  meme.in if you change this
+$MAXSITES = 300;		# change doc in  meme.in if you change this
