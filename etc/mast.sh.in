@@ -34,7 +34,7 @@ set db = $1; shift
 #
 # append the local database path unless DB is an uploaded database
 #
-if ($db != "uploaded_db") set db = @MEMEDB@/$db
+if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
 
 #
 # set up the background file and number of sequences in 
