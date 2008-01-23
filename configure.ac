@@ -418,6 +418,9 @@ if test "$parallel" = "yes"; then
       MPI_CMD="$mpidir/bin/mpirun -np";
       MPITYPE="mpich"
    fi
+
+   sed -e "s%@mpirun@%${mpidir}/bin/mpirun -np%" scripts/runcheck_p.in > scripts/runcheck_p
+   chmod +x scripts/runcheck_p
 fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 
@@ -458,8 +461,8 @@ AC_ARG_ENABLE(
     web,
     [  --enable-web=opal_url          Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
     [	if test "x$enableval" = "xyes"; then
-				OPAL_URL="http://ws.nbcr.net:8080/axis-1.2.1/services/MEME"
-				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://ws.nbcr.net:8080/axis-1.2.1/services/MEME)
+				OPAL_URL="http://ws.nbcr.net:8080/opal/services"
+				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://ws.nbcr.net:8080/opal/services)
 			else
 				OPAL_URL=$enableval
 			fi
@@ -603,6 +606,8 @@ CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MPIFLAGS="-DPARALLEL $ac_mpicc_flags"
 MEME_DIRECTORY="\${prefix}"
 MEME_BINARY="${prefix}/etc/meme-mast.sh"
+MAST_BINARY="${prefix}/etc/mast.sh"
+GLAM2_BINARY="${prefix}/etc/glam2.sh"
 
 AC_SUBST(MEME_DIRECTORY)
 AC_SUBST(MACHID)
@@ -646,6 +651,8 @@ AC_SUBST(OPAL_URL)
 AC_SUBST(ANT)
 AC_SUBST(OPAL_XML)
 AC_SUBST(MEME_BINARY)
+AC_SUBST(MAST_BINARY)
+AC_SUBST(GLAM2_BINARY)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
@@ -732,6 +739,8 @@ echo \
   BUILD LIBXSLT:              ${build_libxslt}
   LIBXSLT compiler flags:     ${LIBXSLT_CFLAGS}
   LIBXSLT libs:               ${LIBXSLT_LIBS}
+  MEME_DB:                    ${MEME_DB}
+  MEME_LOGS:                  ${MEME_LOGS}
   OPAL URL:                   ${OPAL_URL}
   OPAL XML:                   ${OPAL_XML}
 
