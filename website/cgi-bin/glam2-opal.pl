@@ -119,16 +119,11 @@ print SEQS "\n";				# make sure there is a last nl
 close (SEQS);
 chmod 0777, $raw_seqs;
 
-# use datafile_name for printing
-$datafile_name = "pasted sequences" unless($datafile_name); 
-
 # make sure sequence file isn't empty
 if ($datafile_name) {
   $_ = `wc $raw_seqs`;
   @tmp = split (' '); 
-  $nseqs = $tmp[0];
-  $minlen = $tmp[1];
-  if ($nseqs == 0) {
+  if ($tmp[0] == 0) {
     &whine("
       GLAM2 could not read your sequence file or it is empty. <BR>
       Make sure the name is correct and that you have read access
@@ -159,6 +154,14 @@ if ($nerrors == 0 && $num == 0 ) {
   ");
 }
 
+# get number of sequences
+$nseqs = 0;
+if ($sequences_given) {
+  $_ = `getsize $raw_seqs`;
+  @tmp = split (' '); 
+  $nseqs = $tmp[0];
+}
+
 # Make sure there isn't too much data.
 if ($total > $MAXDATASET) {
   &whine("
@@ -180,7 +183,7 @@ if (($dna_options =~ /\S/) && !($alphabet eq "dna")) {
 }
 
 # check min_seqs
-if ($min_seqs < $MINSEQS || $min_seqs > $nseqs) {
+if ($nseqs > 0 && ($min_seqs < $MINSEQS || $min_seqs > $nseqs)) {
   &whine("
      You must specify <I>Minimum number of sequences in the alignment</I> between
      $MINSEQS and the number of sequences in your dataset ($nseqs), inclusive.
@@ -256,6 +259,7 @@ if ($ins_pseu < $MINPSEU) {
 }
 
 # remove spaces, non-ASCII and single quotes from $datafile_name
+$datafile_name = "pasted sequences" unless($datafile_name); 
 $datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
 
 # convert alphabet to GLAM2 flag n/p
