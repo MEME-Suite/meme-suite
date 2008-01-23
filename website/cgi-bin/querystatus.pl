@@ -52,18 +52,18 @@ if (eval {$status->fault}) {
   } else {
     &printheaders;
     print "<h2>$resp_msg</h2><br><hr><br>";
-    print "When your job finishes, the output will be found here: ";
-    print "<a href=\"$out_url\">$out_url</a><br>";
-    print "<br>You can bookmark this link for latter reference.<br>";
-    print "<br>The status of your job will be checked again in $refresh seconds.<br>";
-    print "<p>The following information may help your system administrator ";
-    print "solve any problems that occur:</p>";
-    print "Message: $resp_msg<br>";
-    print "Output code: $resp_code<br>";
-    print "Message: $resp_msg<br>";
-    #print "Base Output URL: <a href=\"$out_url\">$out_url</a><br>";
+    #print "When your job finishes, the output will be found here: ";
+    #print "<a href=\"$out_url\">$out_url</a><br>";
     print "This page will contain your job output when it is done.<br>\n";
-    print "Page will refresh in $refresh seconds.<br>";
+    print "<br>You can bookmark the it for later reference.<br>";
+    print "<br>The status of your job will be checked again in $refresh seconds.<br>";
+    #print "<p>The following information may help your system administrator ";
+    #print "solve any problems that occur:</p>";
+    #print "Message: $resp_msg<br>";
+    #print "Output code: $resp_code<br>";
+    #print "Message: $resp_msg<br>";
+    #print "Base Output URL: <a href=\"$out_url\">$out_url</a><br>";
+    #print "Page will refresh in $refresh seconds.<br>";
   }
 }
 
