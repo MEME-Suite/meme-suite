@@ -16,24 +16,13 @@ use OpalServices;
 use OpalTypes;
 
 $service_url = "@OPAL@";
+$service_version = "@S_VERSION@";
 $refresh = 60;
 
-# start the response form
-sub printheaders {
-print <<END; 
-Content-type: text/html
-
-<HTML>
-<HEAD>
-<META HTTP-EQUIV="Refresh" CONTENT="$refresh">
-<TITLE> MEME - Query Job Status </TITLE>
-</HEAD>
-<BODY BACKGROUND=\"../images/bkg.jpg\">
-<HR>
-END
-}
-
 $jobid = param('jobid');
+$service = param('service');
+
+$service_url=$service_url."/".$service."_$service_version";
 
 my $meme = OpalServices->new(service_url => $service_url);
 my $status = $meme->queryStatus($jobid);
@@ -71,6 +60,10 @@ if (eval {$status->fault}) {
     print "solve any problems that occur:</p>";
     print "Message: $resp_msg<br>";
     print "Output code: $resp_code<br>";
+    print "Message: $resp_msg<br>";
+    #print "Base Output URL: <a href=\"$out_url\">$out_url</a><br>";
+    print "This page will contain your job output when it is done.<br>\n";
+    print "Page will refresh in $refresh seconds.<br>";
   }
 }
 
@@ -81,3 +74,20 @@ print "
 ";
 
 exit(0);
+
+#
+# start the response form
+#
+sub printheaders {
+print <<END; 
+Content-type: text/html
+
+<HTML>
+<HEAD>
+<META HTTP-EQUIV="Refresh" CONTENT="$refresh">
+<TITLE> MEME - Query Job Status </TITLE>
+</HEAD>
+<BODY BACKGROUND=\"../images/bkg.jpg\">
+<HR>
+END
+}

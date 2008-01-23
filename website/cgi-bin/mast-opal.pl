@@ -1,37 +1,8 @@
 #!@WHICHPERL@
 ##
-## $Id: mast.pl 583 2006-03-07 23:30:25Z nadya $
-##
+## $Id$
 ## $Log$
-## Revision 1.8  2006/03/07 23:30:19  nadya
-## merge branches v3_5_1 and v3_5_2 back to the trunk
-##
-## Revision 1.7.6.1  2006/02/16 23:22:35  nadya
-## update path to show the background image on the page.
-##
-## Revision 1.7  2005/10/02 01:00:10  nadya
-## move meme-client and mast-client names into Globals and use variables instead.
-##
-## Revision 1.6  2005/09/16 01:44:55  wilfred
-## url fixed
-##
-## Revision 1.5  2005/08/24 05:42:39  nadya
-## move variables to Globals
-##
-## Revision 1.4  2005/08/19 22:59:20  nadya
-## move email validation to Validation module from check_address.cgi
-##
-## Revision 1.3  2005/08/19 01:26:56  nadya
-## change check_address to do email address verification.
-## all functionality is there. update mast.pl and meme.pl for a new call.
-##
-## Revision 1.2  2005/08/07 05:58:26  nadya
-## use vairables in Globals for meme locations,
-## fix locatio of website.
-##
-## Revision 1.1.1.1  2005/07/25 23:26:17  nadya
-## Importing from meme-3.0.14, and adding configure/make
-##
+## $Rev$
 ##
 
 use lib qw(@PERLLIBDIR@);
@@ -40,47 +11,21 @@ use Validation;
 use CGI qw/:standard/;          # use the CGI package
 use SOAP::Lite;
 use MIME::Base64;
+use OpalServices;
+use OpalTypes;
 
-# get the directory for executables relative to working directory 
-$scratch = "$MEME_LOGS";
-$bin = "$MEME_BIN";
-$cgidir = "$MEME_WEB";
-# email address of maintainer; this is set by the install script
-$maint = "$SITE_MAINTAINER";
-$service_url = "@OPAL@";
-
-# start the response form
-
-print <<END; 
-Content-type: text/html
-
-<HTML>
-<TITLE> MAST - Verification </TITLE>
-<BODY BACKGROUND=\"../images/bkg.jpg\">
-<HR>
-END
+# get the directories using the new installation scheme
+$meme_dir = "@MEME_DIR@";		# installed directory
+$logs = "$meme_dir/LOGS";
+$bin = "$meme_dir/bin";
+$service_url = "@OPAL@/MAST_@S_VERSION@";	
+$email_contact = "meme\@nbcr.net";
 
 # no errors yet
 $nerrors = 0;
 
 # set working directory to LOGS directory
-chdir($scratch) || &whine("Can't cd to $scratch");
-#$fred = `groups`;
-#print "$fred\n";
-
-
-if (0) {
-  $debugfile = "debug.$$";
-  open (DEB, ">$debugfile") || whine("Can't open file $debugfile");
-  print "<PRE>\n";
-  while (<stdin>) {
-    print $_;
-    print DEB $_;
-  }
-  print "</PRE><HR>\n";
-  close (DEB);
-  chmod 0777, $debugfile;
-}
+chdir($logs) || &whine("Can't cd to $logs");
 
 # retrieve the fields from the form
 $address = param('address');
@@ -92,11 +37,9 @@ $dna = param('dna');
 $use_seq_p = param('use_seq_p');
 $ev = param('ev');
 $use_seq_comp = param('use_seq_comp');
-$rank = defined param('rank') ? param('rank') : 1;
 $motif_file_name = param('motifs');	# name and file handle of motif file
 $inline_name = param('inline_name');
 $inline_motifs = param('inline_motifs');
-$text = param('text');
 ($strands, $strands_text) = split(/,/, param('strands'));
 $mev = param('mev');
 
@@ -179,11 +122,6 @@ if ($motifs_found) {
 }
 
 #
-# get the motifs
-#
-chop($motifs = `cat $lo_file`);
-
-#
 # get the uploaded sequences if there are any
 #
 if ($upload_db_name eq "") {		# no uploaded sequences
@@ -197,12 +135,17 @@ if ($upload_db_name eq "") {		# no uploaded sequences
 } else {
   $db_type = "uploaded";		# upload sequences
   @seqs = <$upload_db_name>;
-  $seqs = join "", @seqs;
-  # count the characters in the sequences
+  #$seqs = join "", @seqs;
+  # replace OS-dependent EOL stuff; create a single string
+  # and count the characters in the sequences
+  $seqs = "";
   $total = 0;
   $letters = "";
   $nseqs = 0;
   foreach $_ (@seqs) {
+    s/\r\n/\n/g;		# Windows -> UNIX eol
+    s/\r/\n/g;			# MacOS -> UNIX eol
+    $seqs .= $_;		# save seqs in string
     if (/^>/) { $nseqs++; next;}# skip header lines
     s/\s*//g;			# remove all whitespace
     tr/a-z/A-Z/;		# make letters upper case
@@ -226,18 +169,15 @@ if ($upload_db_name eq "") {		# no uploaded sequences
     $database[1] = $upload_db_name;
     $database[2] = "none";
   }
-  $db_descr = "\
-<LI>Database type: <B>$upload_alphabet</B>
-<LI>Database sequences: <B>$nseqs</B>
-<LI>Database size: <B>$total</B>\
-";
+  $db_descr = "  <LI>Database type: <B>$upload_alphabet</B>
+  <LI>Database sequences: <B>$nseqs</B>
+  <LI>Database size: <B>$total</B>";
 }
 
 # Check that the alphabet is known and choose the appropriate database.
 # The actual name of the database file is in positions 1 (peptide)
 # or 2 (nucleotide) of $database.
 # If no such type exists, that name is "none".
-$df = "-df $database[0]";		# common name of database
 if ($alphabet) { 
   chop($_ = `$bin/alphtype $alphabet 2>&1`);
   if ($_ eq "DNA" || ($_ eq "PROTEIN" && $dna)) {	# nucleotide alphabet
@@ -260,141 +200,14 @@ if ($alphabet) {
     }
   }
 }
-
+if ($db_type eq "uploaded") { $db = "uploaded_db"; }
+    
 #
 # create a message file and submit to the client if form is ok
 #
 if ($nerrors == 0) {
-
-  # Opal Integration: Don't use a system call to submit, use opal instead
-  my $mast = SOAP::Lite
-  -> uri('http://nbcr.sdsc.edu/opal')
-  -> on_action(sub{sprintf '%s/%s', @_})
-  -> proxy($service_url)
-  -> readable(0);
-
-  $inputfilename = "msg.$$";
-
-  # put the contents of the motif file in a variable; put it in the list
-  open INFILE, $motif_file
-  my $my_motif_file = do {local $/; <INFILE>};
-  close INFILE;
-  push (@motif_files,$my_motif_file);
-
-  # put the uploaded database file in a variable and set the db file name
-  if (db_type eq "uploaded") {
-    push (@db_files,$seqs);
-    $db_file_name = ./$upload_db_name
-  } else {
-    # MAST needs to know how to find the MAST databases
-    $db_file_name = $db
-  }
-   
-  # set up the additional switches
-  $switches = "$df $ev $text $dna $use_seq_p $evt $use_seq_comp -rank $rank -smax 500 $strands $mev"; 
-
-
-  $args = "$motif_file -mf $motif_file_name -db $db_file_name -remcorr $switches -bfile $bfile_name -nostatus";
-
-ADDRESS $address
-DESCRIPTION $subject $viewer
-DB_TYPE $db_type
-DATABASE $db
-ALPHABET $alphabet
-LOGINFO
-BEGIN_MOTIFS
-$motifs
-END
-if ($db_type eq "uploaded") {
-  print OUTFILE <<END;
-%
-BEGIN_DB
-$seqs
-%
-END
-}
-
-  close (OUTFILE);
-
-  if ($debug) {
-    print "<pre>\n";
-    open (O, $msgfile); while (<O>) {print;} close ($msgfile);
-    print "</pre>\n";
-  }
-
-  # send the data to the mast client
   if (!$debug) {
-    $status = system ("$bin/$MAST_CLIENT $msgfile 1>mast.client.msg.$$ 2>&1");
-  }
-  $status /= 256;
-  if ($status) {
-    open (ERROR, "mast.client.msg.$$");
-    while (<ERROR>) {$error = $_}		# get last line of message 
-    &whine("An error occured while submitting your job: status = $status. <BR>
-      Error message: $error. <BR>
-      Please try again later.");
-    close (ERROR);
-    # warn maintainer
-    $wd = `pwd`; chop $wd;
-    $command =
-      "cat mast.client.msg.$$ | \
-        @mail@ -s \'$MAST_CLIENT error: $status   user: $address   dir: $wd\' $maint"; 
-    system($command);
-  } else {
-    # set up the message
-    if ($strands_text) { 			# strands
-      $strands_text = 
-        "<LI> Treatment of reverse complement strands: <B>$strands_text</B>";
-    }
-    if ($dna) {					# translate dna
-      $translate_dna = 
-        "<LI> Searching <B>nucleotide</B> database with <B>protein</B> motifs";
-    }
-    if ($use_seq_p) { 				# type of motif threshold
-      $pvalue_text = "sequence"; 
-    } else { 
-      $pvalue_text = "motif"; 
-    }
-    if ($mev) {					# ignore motifs with high E-valu
-      ($dummy, $mev_text) = split(/ +/, $mev);
-      $mev_text = 
-        "<LI> Using only motifs with <I>E</I>-value < <B>$mev_text</B>";
-    }
-    if ($ev) {					# E-value threshold
-      ($dummy, $ev_text) = split(/ +/, $ev);
-      $ev_text = 
-        "<LI>Displaying sequences with <I>E</I>-value < <B>$ev_text</B>";
-    }
-    if ($use_seq_comp) {
-      $comp_text = 
-        "<LI>Adjusting p-values and E-values for <B>sequence composition</B>";
-    }
-
-    if ($db_type eq "uploaded") { $db = "uploaded"; }
-    
-    print "
-      Your MAST search results will be sent to: <b> $address </b><br>
-      If you do not receive a confirming email message, there could be an 
-      error in your email address.
-      <HR>
-      <UL>
-      <LI> E-mail address: <B>$address</B>
-      <LI> Description: <B>$subject</B>
-      <LI> Motif file name: <B>$motif_file_name</B>
-      <LI> Number of motifs: <B>$nmatrices</B>
-      <LI> Total motif columns: <B>$total_cols</B>
-      <LI> Motif alphabet: <B>$alphabet</B>
-      <LI> Database to search: <B>$database[0] ($db)</B>
-      $db_descr
-      $strands_text
-      $translate_dna
-      $ev_text
-      $comp_text
-      <LI> Motif display threshold: <B>$pvalue_text</B> <I>p</I>-value < 0.0001
-      $mev_text
-      <LI> Rank of first match to report: <B>$rank</B>
-      </UL>
-    ";
+    &submit;
   }
 }
 
@@ -403,8 +216,6 @@ END
 #
 if ($motif_file) {unlink $motif_file}
 if ($lo_file) {unlink $lo_file}		# delete the logodds file
-if ($msgfile) {unlink $msgfile}		# delete the file sent to the server
-unlink "mast.client.msg.$$";
 
 #
 # finish the form
@@ -419,16 +230,15 @@ if ($nerrors) {
     $booboo = "errors";
     $pronoun = "them";
   }
-  print "</B></OL>\n";
-  print "<B>There $tobe $nerrors $booboo on the form.\n";
-  print "Please correct $pronoun and try again.</B>\n";
+  print "</B></OL>
+  <B>There $tobe $nerrors $booboo on the form.
+  Please correct $pronoun and try again.</B>";
 }
 
-print "
-  <HR>
-  </BODY>
-  </HTML>
-";
+#
+# finish the form
+#
+print "<HR>\n</BODY>\n</HTML>";
 
 exit(0);
 
@@ -442,6 +252,7 @@ exit(0);
 sub whine
 {
   if ($nerrors == 0) {
+    &printheaders;
     print "
       <H1>Error Report:</H1>
       <HR>
@@ -451,6 +262,20 @@ sub whine
   }
   print "<LI><B>@_<B>\n";
   $nerrors++;
+}
+
+#
+# send the headers for a response
+#
+sub printheaders {
+print <<END;
+Content-type: text/html
+
+<HTML>
+  <TITLE> MAST - Verification </TITLE>
+  <BODY BACKGROUND=\"../images/bkg.jpg\">
+  <HR>
+END
 }
 
 #
@@ -474,7 +299,7 @@ sub check_address
         is consequently not found by the nslookup routines.  Consult with
         your systems people to see if you have an nslookup-visible email
         address.  If none is available, please send email to <BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>meme\@nbcr.net</TT> <BR>
+        &nbsp&nbsp&nbsp&nbsp <TT>$email_contact</TT> <BR>
         mentioning this problem.
       ");
     }
@@ -517,3 +342,144 @@ sub get_alph
     }
   }
 } # get_alph
+
+sub make_verification
+{
+  my ($query_url) = @_;
+
+  if ($strands_text) { 			# strands
+    $strands_text = 
+      "<LI> Treatment of reverse complement strands: <B>$strands_text</B>";
+  }
+  if ($dna) {					# translate dna
+    $translate_dna = 
+      "<LI> Searching <B>nucleotide</B> database with <B>protein</B> motifs";
+  }
+  if ($use_seq_p) { 				# type of motif threshold
+    $pvalue_text = "sequence"; 
+  } else { 
+    $pvalue_text = "motif"; 
+  }
+  if ($mev) {					# ignore motifs with high E-valu
+    ($dummy, $mev_text) = split(/ +/, $mev);
+    $mev_text = 
+      "<LI> Using only motifs with <I>E</I>-value < <B>$mev_text</B>";
+  }
+  if ($ev) {					# E-value threshold
+    ($dummy, $ev_text) = split(/ +/, $ev);
+    $ev_text = 
+      "<LI>Displaying sequences with <I>E</I>-value < <B>$ev_text</B>";
+  }
+  if ($use_seq_comp) {
+    $comp_text = 
+      "<LI>Adjusting p-values and E-values for <B>sequence composition</B>";
+  }
+
+  my $message = "Your job id is: <B> $jobid </B> <BR>
+    You can view your job results at: <A HREF=\"$query_url\">$query_url</A> <BR>
+    You will also receive a confirming message at your email address:
+    <B>$address</B>. <BR>
+    <HR>
+    <UL>
+    <LI> Description: <B>$subject</B>
+    <LI> Motif file name: <B>$motif_file_name</B>
+    <LI> Number of motifs: <B>$nmatrices</B>
+    <LI> Total motif columns: <B>$total_cols</B>
+    <LI> Motif alphabet: <B>$alphabet</B>
+    <LI> Database to search: <B>$database[0] ($db)</B>
+    $db_descr
+    $strands_text
+    $translate_dna
+    $ev_text
+    $comp_text
+    <LI> Motif display threshold: <B>$pvalue_text</B> <I>p</I>-value < 0.0001
+    $mev_text
+    </UL>
+  ";
+
+  return($message);
+} # make_verification
+
+sub send_verification
+{
+  my ($verify) = @_;
+
+  my $sendmail = "@sendmail@ -t";
+
+  my $content = "To: " . $address . "\n";
+  $content .= "From: $email_contact\n";
+  $content .= "Reply-to: $email_contact\n";
+  $content .= "Subject: MAST Submission Information (job $jobid)\n";
+  $content .= "Content-type: text/html\n\n";
+  $content .= $verify;
+
+  open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br>");
+  print SENDMAIL $content;
+  close SENDMAIL;
+} # send_verification
+
+sub submit
+{
+  $mast = OpalServices->new(service_url => $service_url);
+
+  #
+  # create the command
+  #
+  my $args = "motifs $db";		# generic names
+  $args .= " -mf '$motif_file_name' -df '$database[0]'"; 	# real names
+  $args .= " $ev $dna $use_seq_p $evt $use_seq_comp $strands $mev"; 
+  $args .= " -remcorr";
+
+  #
+  # start OPAL request
+  #
+  $req = JobInputType->new();
+  $req->setArgs($args);
+
+  #
+  # create list of OPAL file objects
+  #
+  @infilelist = ();
+  # 1) Motif File
+  my $inputfilename = $motif_file;
+  open INFILE, $inputfilename;
+  # perl idiom to slurp an entire file into a scalar
+  my $motifs = do {local $/; <INFILE>};
+  close INFILE;
+  #$inputfile = InputFileType->new($inputfilename, $motifs);
+  $inputfile = InputFileType->new("motifs", $motifs);
+  push(@infilelist, $inputfile);
+  # 2) Uploaded sequence file
+  if ($db_type eq "uploaded") {
+    #$inputfile2 = InputFileType->new($db_file_name, $seqs);
+    $inputfile2 = InputFileType->new($db, $seqs);
+    push(@infilelist, $inputfile2);
+  }
+
+  # Add file objects to request
+  $req->setInputFile(@infilelist);
+  # Submit the request to OPAL
+  $result = $mast->launchJob($req);
+
+  unless (eval {$result->fault}) {
+    $jobid = $result->getJobID();
+    $out_url = $result->getBaseURL();
+
+    # make a link to the querystatus.cgi page
+    my $query_url = url();
+    my $rel_url = url(-relative=>1);
+    $rel_url =~ s/\./\\./;
+    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=MAST/;
+
+    #print redirect(-uri=>$query_url,-status=>302);
+    my $verify = make_verification($query_url);
+    &send_verification($verify);
+    if ($nerrors == 0) {
+      printheaders();
+      print $verify;
+    }
+  } else {
+    $code = $result->faultcode;
+    $errmsg = $result->faultstring;
+    &whine("Your job submission resulted in a fault.<br>  Code: $code<br>  Message: $errmsg<br>");   }
+} # submit
