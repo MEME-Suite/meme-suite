@@ -338,18 +338,6 @@ void print_scored_sites
       fprintf(gff_file, "\n");
     }
 
-    // Always print cisml.
-    print_cisml_matched_element(
-				this_site->start,
-				this_site->end,
-				&(this_site->logodds),
-				&(this_site->pvalue),
-				site_list->has_qvalues,
-				&(this_site->qvalue),
-				NULL, // clusterid
-				this_site->window_seq
-				);
-
     current_sequence = this_site->seq_name;
   }
 }

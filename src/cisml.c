@@ -15,6 +15,8 @@
 #define SEQUENCE_INCREMENT 50
 #define ELEMENT_INCREMENT 500
 
+#define MY_ENCODING "ISO-8859-1"
+
 struct multi_pattern {
   double *score; // May return NULL
   double *pvalue; // May return NULL
@@ -1292,7 +1294,7 @@ void add_scanned_sequence_matched_element(
 }
 
 /**********************************************************************
-  get_scanned_sequences_elements
+  get_scanned_sequences_matched_elements
 
   Gets the array of pointers to matched_element objects in a cisml 
   scanned_sequence object.  May return NULL.
@@ -1311,16 +1313,20 @@ MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
   Sets required fields to the provided arguments. 
   Other fields set to NULL.
 **********************************************************************/
-MATCHED_ELEMENT_T *allocate_matched_element(int start, int stop) {
+MATCHED_ELEMENT_T *allocate_matched_element(int start, int stop, char *seq) {
 
-  // Allocate memory and initialze fields
+  // Allocate memory and set required fields
   MATCHED_ELEMENT_T *element = mm_malloc(sizeof(MATCHED_ELEMENT_T));
   element->start = start;
   element->stop = stop;
+  int length = strlen(seq) + 1;
+  element->sequence = mm_malloc(length * sizeof(char));
+  strncpy(element->sequence, seq, length);
+
+  // Initialze optional fields
   element->score = NULL;
   element->pvalue = NULL;
   element->clusterid = NULL;
-  element->sequence = NULL;
 
   return element;
 }
@@ -1499,66 +1505,190 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element) {
 }
 
 /**********************************************************************
-  set_matched_element_sequence
-
-  Sets the sequence member in a cisml matched_element object.
-**********************************************************************/
-void set_matched_element_sequence(
-  MATCHED_ELEMENT_T *element, 
-  char *sequence
-) {
-  assert(element != NULL);
-  if (sequence == NULL) {
-    if (element->sequence != NULL) {
-      myfree(element->sequence);
-    }
-    element->sequence = NULL;
-  }
-  else {
-    int old_length = 0;
-    int new_length = strlen(sequence) + 1;
-    if (element->sequence != NULL) {
-      old_length = strlen(element->sequence) + 1;
-    }
-    if (old_length < new_length) {
-      element->sequence = 
-        mm_realloc(element->sequence, new_length);
-    }
-    strncpy(element->sequence, sequence, new_length);
-  }
-}
-
-/**********************************************************************
   get_matched_element_sequence
 
   Gets the sequence member from a cisml matched_element object.
-  May return NULL.
 **********************************************************************/
 char *get_matched_element_sequence(MATCHED_ELEMENT_T* element) {
   assert(element != NULL);
   return element->sequence;
 }
 
-/**********************************************************************
-  print_cisml
 
-  Print the cisml data structure as CisML XML
+/*********************************************************************
+  print_cisml_matched_elements()
+
+  Print the XML for a CisML matched element.
 **********************************************************************/
-void print_cisml(FILE* output, CISML_T *cisml) {
+void print_cisml_matched_elements(
+  FILE *out,
+  int num_elements,
+  MATCHED_ELEMENT_T **elements
+) {
+  int i = 0;
+  for(i = 0; i < num_elements; i++) {
+    fprintf(
+      out, 
+      "<matched-element start=\"%d\" stop=\"%d\"",
+      get_matched_element_start(elements[i]),
+      get_matched_element_stop(elements[i])
+    );
+    if (has_matched_element_score(elements[i])) {
+      double score = get_matched_element_score(elements[i]);
+      fprintf(out, " score=\"%g\"", score);
+    }
+    if (has_matched_element_pvalue(elements[i])) {
+      double pvalue = get_matched_element_pvalue(elements[i]);
+      fprintf(out, " pvalue=\"%g\"", pvalue);
+    }
+    char *clusterid = get_matched_element_clusterid(elements[i]);
+    if (clusterid != NULL) {
+      fprintf(out, " clusterid=\"%s\"", clusterid);
+    }
+    fprintf(out, ">\n");
+    char *sequence = get_matched_element_sequence(elements[i]);
+    if (sequence !=  NULL) {
+      fprintf(out, "<sequence>%s</sequence>\n", sequence);
+    }
+    fprintf(out, "</matched-element>\n");
+
+  }
+
 }
 
 /**********************************************************************
-  print_cisml_header
+  print_cisml_scanned_sequences()
 
-  Print the DTD and XML header for CisML
+  Print the XML for of a CisML scanned sequence element.
 **********************************************************************/
-void print_cisml_header(char* program_name) {
-  fputs(cisml_dts, stdout);
-  fputs("<!-- Begin document body -->\n", stdout);
-  fputs("<cis-element-search>\n", stdout);
-  fputs("<program-name>", stdout);
-  fputs(program_name, stdout);
-  fputs("</program-name>\n", stdout);
+void print_cisml_scanned_sequences(
+  FILE *out, 
+  int num_seqs,
+  SCANNED_SEQUENCE_T **sequences
+) {
+  int i = 0;
+  for(i = 0; i < num_seqs; i++) {
+    fprintf(
+      out, 
+      "<scanned-sequence accession=\"%s\" name=\"%s\"",
+      get_scanned_sequence_accession(sequences[i]),
+      get_scanned_sequence_name(sequences[i])
+    );
+    if (has_scanned_sequence_score(sequences[i])) {
+      double score = get_scanned_sequence_score(sequences[i]);
+      fprintf(out, " score=\"%g\"", score);
+    }
+    if (has_scanned_sequence_pvalue(sequences[i])) {
+      double pvalue = get_scanned_sequence_pvalue(sequences[i]);
+      fprintf(out, " pvalue=\"%g\"", pvalue);
+    }
+    if (has_scanned_sequence_length(sequences[i])) {
+      int length = get_scanned_sequence_length(sequences[i]);
+      fprintf(out, " length=\"%d\"", length);
+    }
+    char *db = get_scanned_sequence_db(sequences[i]);
+    if (db != NULL) {
+      fprintf(out, " db=\"%s\"", db);
+    }
+    char *lsid = get_scanned_sequence_lsid(sequences[i]);
+    if (lsid != NULL) {
+      fprintf(out, " lsid=\"%s\"", lsid);
+    }
+    fprintf(out, ">\n");
+
+    int num_elements = 0;
+    num_elements = get_scanned_sequence_num_matched_elements(sequences[i]);
+    if (num_elements > 0) {
+      MATCHED_ELEMENT_T **elements 
+        = get_scanned_sequence_matched_elements(sequences[i]);
+      print_cisml_matched_elements(out, num_elements, elements);
+    }
+    
+    fprintf(out, "</scanned_sequence>\n");
+
+  }
+
+}
+
+/**********************************************************************
+  print_cisml_patterns
+
+  Print patterns element for CisML
+**********************************************************************/
+void print_cisml_patterns(
+  FILE *out, 
+  int num_patterns, 
+  PATTERN_T **patterns
+) {
+
+  int i = 0;
+  for(i = 0; i < num_patterns; i++) {
+    fprintf(
+      out, 
+      "<pattern accession=\"%s\" name=\"%s\"",
+      get_pattern_accession(patterns[i]),
+      get_pattern_name(patterns[i])
+    );
+    if (has_pattern_score(patterns[i])) {
+      double score = get_pattern_score(patterns[i]);
+      fprintf(out, " score=\"%g\"", score);
+    }
+    if (has_pattern_pvalue(patterns[i])) {
+      double pvalue = get_pattern_pvalue(patterns[i]);
+      fprintf(out, " pvalue=\"%g\"", pvalue);
+    }
+    char *db = get_pattern_db(patterns[i]);
+    if (db != NULL) {
+      fprintf(out, " db=\"%s\"", db);
+    }
+    char *lsid = get_pattern_lsid(patterns[i]);
+    if (lsid != NULL) {
+      fprintf(out, " lsid=\"%s\"", lsid);
+    }
+    fprintf(out, ">\n");
+
+    int num_seq = 0;
+    num_seq = get_pattern_num_scanned_sequences(patterns[i]);
+    if (num_seq > 0) {
+      SCANNED_SEQUENCE_T **sequences 
+        = get_pattern_scanned_sequences(patterns[i]);
+      print_cisml_scanned_sequences(out, num_seq, sequences);
+    }
+
+    fprintf(out, "</pattern>\n");
+  }
+}
+
+/**********************************************************************
+  print_cisml_multi_patterns
+
+  Print multi_patterns element for CisML
+**********************************************************************/
+void print_cisml_multi_patterns(
+  FILE *out, 
+  int num_multi_patterns, 
+  MULTI_PATTERN_T **multi_patterns
+) {
+
+  int i = 0;
+  for(i = 0; i < num_multi_patterns; i++) {
+    fprintf(out, "<multi-pattern-scan");
+    if (has_multi_pattern_score(multi_patterns[i])) {
+      double score = get_multi_pattern_score(multi_patterns[i]);
+      fprintf( out, " score=\"%g\"", score);
+    }
+    if (has_multi_pattern_pvalue(multi_patterns[i])) {
+      double pvalue = get_multi_pattern_pvalue(multi_patterns[i]);
+      fprintf( out, " pvalue=\"%g\"", pvalue);
+    }
+    fprintf(out, ">\n");
+    int num_patterns = get_multi_pattern_num_patterns(multi_patterns[i]);
+    if (num_patterns > 0) {
+      PATTERN_T **patterns = get_multi_pattern_patterns(multi_patterns[i]);
+      print_cisml_patterns(out, num_patterns, patterns);
+    }
+    fprintf(out, "</multi-pattern-scan>\n");
+  }
 }
 
 /**********************************************************************
@@ -1566,120 +1696,106 @@ void print_cisml_header(char* program_name) {
 
   Print parameters element for CisML
 **********************************************************************/
-void print_cisml_parameters(
-  char* pattern_file, 
-  char* sequence_file, 
-  char* bg_seq_file,
-  double site_pvalue,
-  int argc,
-  char* argv[]
-) {
-  fputs("<parameters>\n", stdout);
-  fputs("<pattern-file>", stdout);
-  fputs(pattern_file, stdout);
-  fputs("</pattern-file>\n", stdout);
-  fputs("<sequence-file>", stdout);
-  fputs(sequence_file, stdout);
-  fputs("</sequence-file>\n", stdout);
-  if (bg_seq_file != NULL) {
-    fputs("<background-seq-file>", stdout);
-    fputs(bg_seq_file, stdout);
-    fputs("</background-seq-file>\n", stdout);
+void print_cisml_parameters(FILE *out, CISML_T *cisml) {
+  fprintf(out, "<parameters>\n");
+  fprintf(
+    out, 
+    "<pattern-file>%s</pattern-file>\n",
+    get_cisml_pattern_file(cisml)
+  );
+  fprintf(
+    out, 
+    "<sequence-file>%s</sequence-file>\n",
+    get_cisml_sequence_file(cisml)
+  );
+  char *background_file = get_cisml_background_file(cisml);
+  if (background_file != NULL) {
+    fprintf(
+      out, 
+      "<background-seq-file>%s</background-seq-file>\n",
+      background_file
+    );
   }
-  printf("<site-pvalue-cutoff>%g</site-pvalue-cutoff>\n", site_pvalue);
-  fputs("<sequence-filtering on-off=\"off\"/>\n", stdout);
-  fputs("</parameters>\n", stdout);
+  if (has_cisml_pattern_pvalue_cutoff(cisml)) {
+    double pvalue = get_cisml_pattern_pvalue_cutoff(cisml);
+    fprintf(
+      out, 
+      "<pattern-pvalue-cutoff>%g</pattern-pvalue-cutoff>\n",
+      pvalue
+    );
+  }
+  if (has_cisml_sequence_pvalue_cutoff(cisml)) {
+    double pvalue = get_cisml_sequence_pvalue_cutoff(cisml);
+    fprintf(
+      out, 
+      "<sequence-pvalue-cutoff>%g</sequence-pvalue-cutoff>\n",
+      pvalue
+    );
+  }
+  if (has_cisml_site_pvalue_cutoff(cisml)) {
+    double pvalue = get_cisml_site_pvalue_cutoff(cisml);
+    fprintf(
+      out, 
+      "<site-pvalue-cutoff>%g</site-pvalue-cutoff>\n",
+      pvalue
+    );
+  }
+  char *filter = get_cisml_sequence_filter(cisml);
+  if (filter != NULL) {
+    fprintf(
+      out, 
+      "<sequence-filtering on-off=\"on\" type=\"%s\" />\n",
+      filter
+    );
+  }
+  else {
+    fprintf(
+      out, 
+      "<sequence-filtering on-off=\"off\"/>\n"
+    );
+  }
+  fprintf(out, "</parameters>\n" );
 }
 
 /**********************************************************************
-  print_cisml_pattern_start()
+  print_cisml_header
 
-  Print the XML for the start of a CisML pattern element.
+  Print the DTD and XML header for CisML
 **********************************************************************/
-void print_cisml_pattern_start(char* accession, char* name) {
-  fprintf(stdout, "<pattern accession=\"%s\" name=\"%s\">\n", accession, name);
+void print_cisml_header(FILE* out) {
+  fputs(cisml_dts, out);
+  fputs("<!-- Begin document body -->\n", out);
 }
 
 /**********************************************************************
-  print_cisml_scanned_sequence_start()
+  print_cisml
 
-  Print the XML for the start of a CisML scanned sequence element.
+  Print the cisml data structure as CisML XML
 **********************************************************************/
-static void print_cisml_scanned_sequence_start(char* accession, char* name) {
-  fprintf(stdout, "<scanned-sequence accession=\"%s\" name=\"%s\">\n", accession, name);
-}
+void print_cisml(FILE* out, CISML_T *cisml) {
 
-/**********************************************************************
-  print_cisml_scanned_sequence_end()
+  print_cisml_header(out);
+  fprintf(out, "<cis-element-search>\n");
 
-  Print the XML for the end of a CisML scanned_sequence element.
-**********************************************************************/
-static void print_cisml_scanned_sequence_end() {
-  fputs("</scanned-sequence>\n", stdout);
-}
+  fprintf(
+    out, 
+    "<program-name>%s</program-name>\n",
+    get_cisml_program_name(cisml)
+  );
 
-/*********************************************************************
-  print_cisml_matched_element()
+  print_cisml_parameters(out, cisml);
 
-  Print the XML for a CisML matched element.
-**********************************************************************/
-#define MAX_ENTRY 100 // Also defined in scored-sites.c
-void print_cisml_matched_element(
-    int start, 
-    int stop, 
-    double* logodds, // QUESTION: Why are these pointers?  WSN 14 Dec 2007
-    double* pvalue, 
-    BOOLEAN_T has_qvalues,
-    double* qvalue,
-    char* clusterid,
-    char* sequence
-)
-{
-  static char previous_sequence[MAX_ENTRY] = "";
-
-  if (strcmp(previous_sequence, sequence) == 0) {
-    // If this is not the first sequence, finish the previous one.
-    if (strcmp(previous_sequence, "") != 0) {
-      print_cisml_scanned_sequence_end();
-    }
-    print_cisml_scanned_sequence_start("", sequence);
-    strcpy(previous_sequence, sequence);
+  int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
+  if (num_multi_patterns > 0) {
+    MULTI_PATTERN_T **multi_patterns = get_cisml_multi_patterns(cisml);
+    print_cisml_multi_patterns(out, num_multi_patterns, multi_patterns);
   }
 
-  fprintf(stdout, "<matched-element start=\"%d\" stop=\"%d\"", start, stop);
-  if (logodds != NULL) {
-    fprintf(stdout, " logodds=\"%g\"" , *logodds);
+  int num_patterns = get_cisml_num_patterns(cisml);
+  if (num_patterns > 0) {
+    PATTERN_T **patterns = get_cisml_patterns(cisml);
+    print_cisml_patterns(out, num_patterns, patterns);
   }
-  if (pvalue != NULL) {
-    fprintf(stdout, " pvalue=\"%g\"" , *pvalue);
-  }
-  if (has_qvalues) {
-    fprintf(stdout, " qvalue=\"%g\"" , *qvalue);
-  }
-  if (clusterid != NULL) {
-    fprintf(stdout, " clusterid=\"%s\"" , clusterid);
-  }
-  fprintf(stdout, ">\n");
-  fprintf(stdout, "<sequence>%s</sequence>\n", sequence);
-  fprintf(stdout, "</matched-element>\n");
+
+  fprintf(out, "</cis-element-search>\n");
 }
-
-/**********************************************************************
-  print_cisml_pattern_end()
-
-  Print the XML for the start of a CisML pattern element.
-**********************************************************************/
-void print_cisml_pattern_end() {
-  print_cisml_scanned_sequence_end();
-  fputs("</pattern>\n", stdout);
-}
-
-/**********************************************************************
-  print_cisml_trailer
-
-  Print the XML trailer for CisML
-**********************************************************************/
-void print_cisml_trailer() {
-  fputs("</cis-element-search>\n", stdout);
-}
-

@@ -360,19 +360,6 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  /****************************************************
-   * Print the header.
-   ****************************************************/
-  print_cisml_header(program_name);
-  print_cisml_parameters(
-    meme_filename, 
-    "", // fasta_filename, FIXME WSN 12/17/07
-    bg_filename, 
-    pthresh, 
-    argc, 
-    argv
-  );
-
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.
   **************************************************************/
@@ -608,8 +595,6 @@ int main(int argc, char *argv[]) {
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_matrix(motifs[motif_index].freqs);
   }
-
-  print_cisml_trailer();
 
   /**********************************************
    * Clean up.

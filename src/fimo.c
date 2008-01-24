@@ -144,7 +144,7 @@ int main(int argc, char *argv[]) {
 
   // Create cisml data structure for recording results
   CISML_T *cisml = allocate_cisml("fimo", meme_filename, fasta_filename);
-
+  set_cisml_site_pvalue_cutoff(cisml, pthresh);
 
   /**********************************************
    * Read the motifs.
@@ -297,7 +297,7 @@ int main(int argc, char *argv[]) {
 
   } // All motifs parsed
 
-  // print_cisml_trailer();
+  print_cisml(stdout, cisml);
 
   /**************************************
    * Clean up.
@@ -310,6 +310,7 @@ int main(int argc, char *argv[]) {
   }
   free_array(bg_freqs);
   free_string_list(selected_motifs);
+  free_cisml(cisml);
 
   return(0);
 }

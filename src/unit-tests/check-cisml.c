@@ -248,11 +248,11 @@ START_TEST(test_scanned_sequence) {
   fail_if(lsid != NULL);
 
   // Test adding matched_elements to scanned_sequence
-  MATCHED_ELEMENT_T *element = allocate_matched_element(44, 55);
+  MATCHED_ELEMENT_T *element = allocate_matched_element(44, 55, "ACGT");
   add_scanned_sequence_matched_element(scanned_sequence, element);
   num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
   fail_if(num_elements != 1);
-  element = allocate_matched_element(66, 77);
+  element = allocate_matched_element(66, 77, "AGCT");
   add_scanned_sequence_matched_element(scanned_sequence, element);
   num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
   fail_if(num_elements != 2);
@@ -261,10 +261,14 @@ START_TEST(test_scanned_sequence) {
   fail_if(start != 44);
   int stop = get_matched_element_stop(elements[0]);
   fail_if(stop != 55);
+  char *seq = get_matched_element_sequence(elements[0]);
+  fail_if(strcmp(seq, "ACGT") != 0);
   start = get_matched_element_start(elements[1]);
   fail_if(start != 66);
   stop = get_matched_element_stop(elements[1]);
   fail_if(stop != 77);
+  seq = get_matched_element_sequence(elements[1]);
+  fail_if(strcmp(seq, "AGCT") != 0);
 
   // Test freeing of cisml scanned_sequence structure
   free_scanned_sequence(scanned_sequence);
@@ -279,7 +283,7 @@ END_TEST
 START_TEST(test_matched_element) {
 
   // Test allocation and default state.
-  MATCHED_ELEMENT_T *element = allocate_matched_element(1, 2);
+  MATCHED_ELEMENT_T *element = allocate_matched_element(1, 2, "ATGC");
   fail_if(element == NULL);
   int start = get_matched_element_start(element);
   fail_if(start != 1);
@@ -292,7 +296,7 @@ START_TEST(test_matched_element) {
   char *clusterid = get_matched_element_clusterid(element);
   fail_if(clusterid != NULL);
   char *sequence = get_matched_element_sequence(element);
-  fail_if(sequence != NULL);
+  fail_if(strcmp(sequence, "ATGC") != 0);
 
   // Test round trip for matched_element.pvalue
   set_matched_element_pvalue(element, 0.85);
@@ -321,14 +325,6 @@ START_TEST(test_matched_element) {
   set_matched_element_clusterid(element, NULL);
   clusterid = get_matched_element_clusterid(element);
   fail_if(clusterid != NULL);
-
-  // Test round trip for matched_element.sequence
-  set_matched_element_sequence(element, "matched_element sequence");
-  sequence = get_matched_element_sequence(element);
-  fail_if(strcmp(sequence, "matched_element sequence") != 0);
-  set_matched_element_sequence(element, NULL);
-  sequence = get_matched_element_sequence(element);
-  fail_if(sequence != NULL);
 
   // Test freeing of matched_element matched_element structure
   free_matched_element(element);
