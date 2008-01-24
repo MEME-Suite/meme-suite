@@ -135,7 +135,7 @@ extern int main(
   int n_starts = 0;		/* number of starting points */
   int nmotifs;			/* number of to find */
   double stop_time=0, m1time=0;	/* time when stopped, for motif 1 (secs) */
-  char * text_filename = "meme.text";
+  char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
   char * stylesheet_filename = "meme.xsl";
   char * html_filename = "meme.html";

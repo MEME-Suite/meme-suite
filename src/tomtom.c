@@ -87,7 +87,7 @@ void print_tomtom_xml_tailer(
 int main(int argc, char *argv[])
 {
   char *default_output_dirname = "tomtom_out"; // where to write HTML
-  char *text_filename = "tomtom.text";
+  char *text_filename = "tomtom.txt";
   FILE *text_output;			// where to write legacy output
   char *xml_filename = "tomtom.html";	// FIXME: change to .xml and output XML
   FILE *xml_output = NULL;
