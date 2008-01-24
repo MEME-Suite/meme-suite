@@ -1222,6 +1222,7 @@ BOOLEAN_T read_meme_xml_file(
   if (meme_doc == NULL) {
    fprintf(stderr, "Failed to parse %s as MEME XML document.\n", meme_filename);
    xmlFreeParserCtxt(ctxt);
+   xmlCleanupParser();
    return FALSE;
   } else {
     // Did it validate?
@@ -1258,6 +1259,7 @@ BOOLEAN_T read_meme_xml_file(
   xmlXPathFreeContext(xpath_ctxt);
   xmlFreeDoc(meme_doc);
   xmlFreeParserCtxt(ctxt);
+  xmlCleanupParser();
 
   return TRUE;
 

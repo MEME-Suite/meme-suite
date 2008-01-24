@@ -719,14 +719,16 @@ BOOLEAN_T read_mhmm_xml_file(
   // Did it parse?
   if (mhmm_doc == NULL) {
     xmlFreeParserCtxt(ctxt);
+    xmlCleanupParser();
     fprintf(stderr, "Failed to parse %s as an XML document.\n", model_filename);
     // It may be an old plain-text file.
     return FALSE;
   } else {
     // Did it validate as a MEME_HMM document?
     if (ctxt->valid == 0 || strcmp(ctxt->intSubName, "MEME_HMM") != 0) {
-      xmlFreeParserCtxt(ctxt);
       xmlFreeDoc(mhmm_doc);
+      xmlFreeParserCtxt(ctxt);
+      xmlCleanupParser();
 	    die("%s is not a valid MEME HMM XML document.\n", model_filename);
     }
   }
@@ -750,6 +752,7 @@ BOOLEAN_T read_mhmm_xml_file(
   xmlXPathFreeContext(xpath_ctxt);
   xmlFreeDoc(mhmm_doc);
   xmlFreeParserCtxt(ctxt);
+  xmlCleanupParser();
 
   return TRUE;
 
