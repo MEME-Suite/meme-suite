@@ -1907,7 +1907,7 @@ extern void print_summary(
   print_meme_file_xml
 
   Print MEME results in XML format. See DTD embeded in
-  dtd.h for description of MEME document.
+  meme-dtd.h for description of MEME document.
  **********************************************************************/
 extern void print_meme_file_xml(
   MODEL *model,                   /* the model IN */
@@ -1966,7 +1966,6 @@ static void print_meme_training_set_xml(
   int i = 0;
   const char *alphabet_id = NULL;
   const char *alphabet = NULL;
-  int c;
 
   fprintf(
     outfile,
@@ -1988,10 +1987,21 @@ static void print_meme_training_set_xml(
     alphabet_id,
     dataset->alength
   );
-  for (i = 0; (c=alphabet[i]) != 0; i++) {
+  // Print alphabet
+  int c;
+  for (i = 0; i < dataset->alength; i++) {
+    c = dataset->alphabet[i];
     fprintf(outfile, "<letter id=\"letter_%c\" symbol=\"%c\"/>\n", c, c);
   }
   fprintf(outfile, "</alphabet>\n");
+  // Print ambiguous characters
+  fprintf(outfile, "<ambigs>\n");
+  for (i = 0; (c=alphabet[i]) != 0; i++) {
+    if (strchr(dataset->alphabet, c) == 0) {
+      fprintf(outfile, "<letter id=\"letter_%c\" symbol=\"%c\"/>\n", c, c);
+    }
+  }
+  fprintf(outfile, "</ambigs>\n");
   // Print sequences in training set
   for(i = 0; i < dataset->n_samples; i++) {
     SAMPLE *s = dataset->samples[i];
@@ -2285,7 +2295,7 @@ static void print_meme_psfm_xml(
   print_meme_regular_expression
 
   Prints the XML element describing a motif's  regular expression.
-  See DTD embeded in dtd.h for the description of model
+  See DTD embeded in meme-dtd.h for the description of model
   XML syntax.
 */
 /**********************************************************************/
