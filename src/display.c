@@ -1965,6 +1965,8 @@ static void print_meme_training_set_xml(
 ) {
   int i = 0;
   const char *alphabet_id = NULL;
+  const char *alphabet = NULL;
+  int c;
 
   fprintf(
     outfile,
@@ -1975,17 +1977,18 @@ static void print_meme_training_set_xml(
   // Print alphabet
   if (dataset->dna) {
     alphabet_id = "nucleotide";
+    alphabet = DNAB;
   }
   else {
     alphabet_id = "amino-acid";
+    alphabet = PROTEINB;
   }
   fprintf(outfile,
     "<alphabet id=\"%s\" length=\"%d\">\n",
     alphabet_id,
     dataset->alength
   );
-  for (i = 0; i < dataset->alength; i++) {
-    char c = dataset->alphabet[i];
+  for (i = 0; (c=alphabet[i]) != 0; i++) {
     fprintf(outfile, "<letter id=\"letter_%c\" symbol=\"%c\"/>\n", c, c);
   }
   fprintf(outfile, "</alphabet>\n");
