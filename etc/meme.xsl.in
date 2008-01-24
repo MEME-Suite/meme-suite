@@ -601,6 +601,10 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
         <xsl:when test="$residue='G'">orange</xsl:when>
         <xsl:when test="$residue='P'">yellow</xsl:when>
         <xsl:when test="$residue='Y'">turquoise</xsl:when>
+        <xsl:when test="$residue='B'">black</xsl:when>
+        <xsl:when test="$residue='U'">black</xsl:when>
+        <xsl:when test="$residue='X'">black</xsl:when>
+        <xsl:when test="$residue='Z'">black</xsl:when>
         <xsl:otherwise>blue</xsl:otherwise>
       </xsl:choose> 
     </xsl:variable>
@@ -616,6 +620,18 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
         <xsl:when test="$residue='C'">blue</xsl:when>
         <xsl:when test="$residue='G'">orange</xsl:when>
         <xsl:when test="$residue='T'">green</xsl:when>
+        <xsl:when test="$residue='B'">black</xsl:when>
+        <xsl:when test="$residue='D'">black</xsl:when>
+        <xsl:when test="$residue='H'">black</xsl:when>
+        <xsl:when test="$residue='K'">black</xsl:when>
+        <xsl:when test="$residue='M'">black</xsl:when>
+        <xsl:when test="$residue='N'">black</xsl:when>
+        <xsl:when test="$residue='R'">black</xsl:when>
+        <xsl:when test="$residue='S'">black</xsl:when>
+        <xsl:when test="$residue='U'">black</xsl:when>
+        <xsl:when test="$residue='V'">black</xsl:when>
+        <xsl:when test="$residue='W'">black</xsl:when>
+        <xsl:when test="$residue='Y'">black</xsl:when>
         <xsl:otherwise>black</xsl:otherwise>
       </xsl:choose> 
     </xsl:variable>
