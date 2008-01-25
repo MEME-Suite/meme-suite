@@ -95,13 +95,13 @@
     <p>
     If you use this program in your research, please cite:
     </p>
-    <p>
+    <p><h4>
     Timothy L. Bailey and Charles Elkan,
     "Fitting a mixture model by expectation maximization to discover
     motifs in biopolymers", Proceedings of the Second International
     Conference on Intelligent Systems for Molecular Biology, pp. 28-36,
     AAAI Press, Menlo Park, California, 1994.
-    </p>
+    </h4></p>
   </xsl:template>
 
   <xsl:template name="meme-version">
@@ -478,8 +478,12 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <input type="submit" name="action" value ="View PSPM {$motif_index}"/>
       <xsl:text>&#10;</xsl:text>
       <br/>
-      <input type = 'submit' name = 'action' value = 'COMPARE PSPM {$motif_index}'/>
-      <b>to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>
+      <xsl:choose> 
+        <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
+          <input type = 'submit' name = 'action' value = 'Compare PSPM {$motif_index}'/>
+          <b> to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>
+        </xsl:when>
+      </xsl:choose>
       <hr/>
       <center>
         <big><b>
@@ -604,7 +608,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
         <xsl:otherwise>black</xsl:otherwise>
       </xsl:choose> 
     </xsl:variable>
-    <td><b><font color="{$color}"><tt><big><xsl:value-of select="$residue"/></big></tt></font></b></td>
+    <font color="{$color}"><xsl:value-of select="$residue"/></font>
   </xsl:template>
 
   <xsl:template name="nucleotide">
@@ -619,7 +623,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
         <xsl:otherwise>black</xsl:otherwise>
       </xsl:choose> 
     </xsl:variable>
-    <td style="color: {$color}; font-weight: bold; letter-spacing: 2px;"><tt><big><xsl:value-of select="$residue"/></big></tt></td>
+    <font color="{$color}"><xsl:value-of select="$residue"/></font>
   </xsl:template>
 
   <xsl:template name="bg_freq">
@@ -1230,7 +1234,8 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
         </xsl:if>
         <th align="left" style="padding-right: 1cm">START</th>
         <th align="left" style="padding-right: 2cm">P-VALUE</th>
-        <th align="center" colspan="{$motif_width + 2}"><a href="#sites_doc">SITES</a></th>
+        <td></td>
+        <th align="center"><a href="#sites_doc">SITES</a></th>
       </tr>
       <tbody>
         <xsl:for-each select="contributing_sites/contributing_site">
@@ -1245,9 +1250,11 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
             </xsl:if>
             <td align="right" style="padding-right: 1cm"><xsl:value-of select="@position"/></td>
             <td align="right" style="padding-right: 2cm"><xsl:value-of select="@pvalue"/></td>
-            <td align="right"><tt><xsl:value-of select="left_flank"/></tt></td>
+            <td align="right" style="padding-right: 2mm"><tt><big><font color="grey"><xsl:value-of select="left_flank"/></font></big></tt></td>
+            <td><tt><big><b>
               <xsl:apply-templates select="site"/>
-            <td align="left"><tt><xsl:value-of select="right_flank"/></tt></td>
+            </b></big></tt></td>
+            <td align="left" style="padding-left: 2mm"><tt><big><font color="grey"><xsl:value-of select="right_flank"/></font></big></tt></td>
           </tr>
         </xsl:for-each>
       </tbody>
