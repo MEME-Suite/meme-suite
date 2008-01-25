@@ -93,6 +93,8 @@ if ($action eq "MAST") {
   hidden_field($1, $2);
 } elsif ($action =~ /^Submit BLOCK (\d+)/) {
   submit_block($1);
+} elsif ($action =~ /^Compare PSPM (\d+)/) {
+  submit_pspm_to_tomtom($1);
 } elsif ($action =~ /^COMPARE PSPM (\d+)/) {
   submit_pspm_to_tomtom($1);
 } elsif ($action =~ /^View motif summary/) {
