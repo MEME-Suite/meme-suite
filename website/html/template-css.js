@@ -11,3 +11,6 @@
  */
 
 document.write("<link href=style-default.css rel=stylesheet type=text/css>");
+
+var root = './'; 		/* in html directory; override this 
+				with '../' if in cgi-bin */

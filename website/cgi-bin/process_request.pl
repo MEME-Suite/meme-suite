@@ -56,7 +56,7 @@ use Globals;
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
 # You can change this if you wish to use a different TOMTOM server
-$tomtom_url = "http://meme.nbcr.net/tomtom/cgi-bin/tomtom-input.cgi";
+$tomtom_url = "http://meme.nbcr.net/meme2/cgi-bin/tomtom.cgi";
 # You can change this if you wish to use a different JASPAR server
 #$jaspar_root = "http://mordor.cgb.ki.se";
 $jaspar_root = "http://asp.ii.uib.no:8090";
@@ -286,8 +286,12 @@ sub submit_pspm_to_tomtom {
   my($number) = @_;
   my($pspm, @fields, $i, $n, $w, $row, $col);
 
-  print_header("Search databases with motif $number");
+  #print_header("Search databases with motif $number");
+  print <<END; 
+Content-type: text/html
 
+END
+    ;
   # get the motif PSPM 
   $_ = param('pspm'.$number);
   @fields = split;
@@ -315,10 +319,6 @@ sub submit_pspm_to_tomtom {
     Content => [ 'query' => $pspm ];
   my $request = $ua->request($req);
   $content = $request->content;
-
-  # fix bug in JASPAR output; add database field to view buttons
-  # remove fix: JASPAR fixed the bug
-  # $content =~ s/rm=present/rm=present&db=$sub_db/g;
 
   # display the page
   print $content;

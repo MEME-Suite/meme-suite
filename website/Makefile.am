@@ -35,6 +35,9 @@ if METAMEME
 install-data-local:
 	mkdir -p $(METAMEME_WEBDIR)/output
 	chmod a+w $(METAMEME_WEBDIR)/output
+	touch $(METAMEME_WEBDIR)/output/index.html	# prevent dir listing
+	ln -f -s $(METAMEME_WEBDIR)/images $(METAMEME_WEBDIR)/cgi-bin
+	ln -f -s $(METAMEME_WEBDIR)/style-default.css $(METAMEME_WEBDIR)/cgi-bin
 	mkdir -p $(METAMEME_WEBDIR)/logs
 	chmod a+w $(METAMEME_WEBDIR)/logs
 	mkdir -p $(METAMEME_WEBDIR)/queue

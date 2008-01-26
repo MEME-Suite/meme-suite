@@ -27,7 +27,7 @@ MEME_IMAGES = acb_logo.png \
 	            memesuite.png \
 	            memesuite.eps \
 	            memesuite.fig \
-		          glam2_logo.png \
+		    glam2_logo.png \
 	            nbcr_logo.png \
 	            pasteur_logo.png \
 	            sdsc_logo.png \
@@ -37,7 +37,7 @@ MEME_IMAGES = acb_logo.png \
 	            base.gif \
 	            blankpixel.gif \
 	            empty.gif \
-              flowchart.gif \
+                    flowchart.gif \
 	            folder.gif \
 	            folderopen.gif \
 	            join.gif \
@@ -59,6 +59,7 @@ if METAMEME
 METAMEME_IMAGES = mcast-logo.png \
                   meta-meme.gif \
                   mcast-logo.fig \
+                  logo_alignment.png \
                   sdsc.gif
 if WEBSITE
 metamemeimgdir = $(METAMEME_WEBDIR)/images

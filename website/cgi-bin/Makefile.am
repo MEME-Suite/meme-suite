@@ -57,9 +57,10 @@ MEME_FILES = job-status.pl \
              process_request.pl \
              querystatus.pl \
              OpalServices.pm.in \
-             OpalTypes.pm.in
+             OpalTypes.pm.in \
+             ParseParam.pm.in
 
-MEME_CGI = job-status.cgi mast.cgi meme.cgi meme-opal.cgi mast-opal.cgi glam2-opal.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm
+MEME_CGI = job-status.cgi mast.cgi meme.cgi meme-opal.cgi mast-opal.cgi glam2-opal.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm
 
 endif
 
@@ -70,14 +71,16 @@ METAMEME_FILES = metameme.pl \
                  nph-mcast-submit.pl \
                  nph-placeholder.pl \
                  mhmm_process_request.pl \
-                 submit-verify.pl
+                 submit-verify.pl \
+	         tomtom.pl
 
 METAMEME_CGI = metameme.cgi \
   nph-endpointtest.cgi \
   nph-mcast-submit.cgi \
   nph-placeholder.cgi  \
   mhmm_process_request.cgi  \
-  submit-verify.cgi
+  submit-verify.cgi \
+  tomtom.cgi
 
 endif
 

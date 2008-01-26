@@ -124,7 +124,7 @@ endif
 if METAMEME
 install-data-hook:
 	cd $(METAMEME_WEBDIR); \
-	if [ ! -e index.html]; then \
+	if [ ! -e index.html ]; then \
 			ln -s metameme-intro.html index.html; \
 	fi
 endif

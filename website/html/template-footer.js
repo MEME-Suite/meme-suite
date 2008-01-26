@@ -9,6 +9,19 @@
  * initial revision. enabling styling with js and css
  *
  */
+document.write('\
+    <table align="center">\
+      <tr>\
+        <td><a href="intro.html">Introduction</a></td>\
+        <td><a href="general-faq.html">FAQ</a></td>\
+        <td><a href="https://www.nbcr.net/forum/viewforum.php?f=5">Forum</a></td>\
+        <td><a href="release_notes.html">Release Notes</a></td>\
+        <td><a href="papers.html">Papers</a></td>\
+        <td><a href="meme-download.html">Download</a></td>\
+        <td><a href="COPYRIGHT.html">License</a></td>\
+      </tr>\
+    </table>\
+');
 
 document.write("</td>");
 document.write("</tr>");
