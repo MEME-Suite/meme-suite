@@ -15,50 +15,53 @@ document.write("<tr>");
 document.write("<td class=menubase>");
 document.write("<div id=menu>");
 
-/* note: all relative links require "root+" to work in both
-the html/ and cgi-bin/ directories.
+/* 
+   Note: all relative links require "html_path+" to work in both
+   the html/ and cgi-bin/ directories.
+   The global html_path is defined in template-css.js, or by the user
+   prior to calling that script.
 */
 
 var TREE_ITEMS = [
         ['</a><font class=menufont><b>MEME Suite Menu</b></font>', ,
                 ['</a><font class=menufont>Submit A Job</font>', ,
-                        ['Discover New Motifs Using MEME', root+'meme.html'],
+                        ['Discover New Motifs Using MEME', html_path+'meme.html'],
                         ['</a><font class=menufont><a href="search.html">Search Using Motifs</a></font>', , 
-                          ['FIMO', root+'mast.html'],
-                          ['MAST', root+'mast.html'],
-                          ['Beadstring', root+'mast.html'],
-                          ['MCAST', root+'mcast.html'],
-                          ['MIAO', root+'mast.html']
+                          ['FIMO', html_path+'mast.html'],
+                          ['MAST', html_path+'mast.html'],
+                          ['Beadstring', html_path+'mast.html'],
+                          ['MCAST', html_path+'mcast.html'],
+                          ['MIAO', html_path+'mast.html']
                         ],
-                        ['Compare Motifs Using Tomtom', root+'cgi-bin/tomtom.cgi']
+                        ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi']
                 ],
                 ['</a><font class=menufont>Documentation</font>', ,
-                        ['Introduction', root+'intro.html'],
+                        ['Introduction', html_path+'intro.html'],
                         ['Motif Discovery', ,
-                          ['MEME Documentation', root+'meme-intro.html'],
-                          ['MEME Sample Output', root+'meme-output-example.html'],
+                          ['MEME Documentation', html_path+'meme-intro.html'],
+                          ['MEME Sample Output', html_path+'meme-output-example.html'],
                         ],
                         ['Motif Search', ,
-                          ['FIMO Documentation', root+'doc/fimo.xml'],
-                          ['MAST Documentation', root+'mast-intro.html'],
-                          ['MAST Sample Output', root+'mast-output-example.html'],
-                          ['Beadstring Documentation', root+'doc/beadstring.xml'],
-                          ['MCAST Documentation', root+'doc/mcast.html'],
+                          ['FIMO Documentation', html_path+'doc/fimo.xml'],
+                          ['MAST Documentation', html_path+'mast-intro.html'],
+                          ['MAST Sample Output', html_path+'mast-output-example.html'],
+                          ['Beadstring Documentation', html_path+'doc/beadstring.xml'],
+                          ['MCAST Documentation', html_path+'doc/mcast.html'],
                           ['MIAO Documentation', 'doc/miao.xml']
                         ],
-                        ['Motif Comparison', root+'doc/tomtom.html'],
-                        ['Release Notes', root+'release_notes.html'],
-                        ['Installation Guide', root+'meme-install.html'],
-                        ['FAQ', root+'general-faq.html'],
-                        ['Publications', root+'papers.html'],
+                        ['Motif Comparison', html_path+'doc/tomtom.html'],
+                        ['Release Notes', html_path+'release_notes.html'],
+                        ['Installation Guide', html_path+'meme-install.html'],
+                        ['FAQ', html_path+'general-faq.html'],
+                        ['Publications', html_path+'papers.html'],
 		],
                 ['</a><font class=menufont>Downloads</font>', ,
-                        ['Download MEME Suite Software', root+'meme-download.html'],
-                        ['Copyright', root+'COPYRIGHT.html'],
-                        ['Commercial Licenses', root+'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm']
+                        ['Download MEME Suite Software', html_path+'meme-download.html'],
+                        ['Copyright', html_path+'COPYRIGHT.html'],
+                        ['Commercial Licenses', html_path+'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm']
 		],
                 ['</a><font class=menufont>Citing</font>', ,
-                        ['Citing MEME Suite Software', root+'cite.html'],
+                        ['Citing MEME Suite Software', html_path+'cite.html'],
 		],
                 ['</a><font class=menufont>Resources</font>', ,
                         ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
@@ -87,31 +90,31 @@ var TREE_TPL = {
         'target'  : 'frameset', // name of the frame links will be opened in
                                                         // other possible values are: _blank, _parent, _search, _self and _top
 
-        'icon_e'  : 'images/empty.gif', // empty image
-        'icon_l'  : 'images/line.gif',  // vertical line
+        'icon_e'  : html_path+'images/empty.gif', // empty image
+        'icon_l'  : html_path+'images/line.gif',  // vertical line
 
-    'icon_32' : 'images/base.gif',   // root leaf icon normal
-    'icon_36' : 'images/base.gif',   // root leaf icon selected
+    'icon_32' : html_path+'images/base.gif',   // root leaf icon normal
+    'icon_36' : html_path+'images/base.gif',   // root leaf icon selected
 
-        'icon_48' : 'images/blankpixel.gif',   // root icon normal
-        'icon_52' : 'images/blankpixel.gif',   // root icon selected
-        'icon_56' : 'images/blankpixel.gif',   // root icon opened
-        'icon_60' : 'images/blankpixel.gif',   // root icon selected
+        'icon_48' : html_path+'images/blankpixel.gif',   // root icon normal
+        'icon_52' : html_path+'images/blankpixel.gif',   // root icon selected
+        'icon_56' : html_path+'images/blankpixel.gif',   // root icon opened
+        'icon_60' : html_path+'images/blankpixel.gif',   // root icon selected
 
-        'icon_16' : 'images/blankpixel.gif', // node icon normal
-        'icon_20' : 'images/blankpixel.gif', // node icon selected
-        'icon_24' : 'images/blankpixel.gif', // node icon opened
-        'icon_28' : 'images/blankpixel.gif', // node icon selected opened
+        'icon_16' : html_path+'images/blankpixel.gif', // node icon normal
+        'icon_20' : html_path+'images/blankpixel.gif', // node icon selected
+        'icon_24' : html_path+'images/blankpixel.gif', // node icon opened
+        'icon_28' : html_path+'images/blankpixel.gif', // node icon selected opened
 
-        'icon_0'  : 'images/blankpixel.gif', // leaf icon normal
-        'icon_4'  : 'images/blankpixel.gif', // leaf icon selected
+        'icon_0'  : html_path+'images/blankpixel.gif', // leaf icon normal
+        'icon_4'  : html_path+'images/blankpixel.gif', // leaf icon selected
 
-        'icon_2'  : 'images/joinbottom.gif', // junction for leaf
-        'icon_3'  : 'images/join.gif',       // junction for last leaf
-        'icon_18' : 'images/plusbottom.gif', // junction for closed node
-        'icon_19' : 'images/plus.gif',       // junctioin for last closed node
-        'icon_26' : 'images/minusbottom.gif',// junction for opened node
-        'icon_27' : 'images/minus.gif'       // junctioin for last opended node
+        'icon_2'  : html_path+'images/joinbottom.gif', // junction for leaf
+        'icon_3'  : html_path+'images/join.gif',       // junction for last leaf
+        'icon_18' : html_path+'images/plusbottom.gif', // junction for closed node
+        'icon_19' : html_path+'images/plus.gif',       // junctioin for last closed node
+        'icon_26' : html_path+'images/minusbottom.gif',// junction for opened node
+        'icon_27' : html_path+'images/minus.gif'       // junctioin for last opended node
 };
 
 

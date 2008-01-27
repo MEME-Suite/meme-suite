@@ -54,9 +54,9 @@ Content-Type: text/html
 <html>
 <head>
   <title>TOMTOM - Submission Form (Beta version)</title>
+  <!--- provide relative path to html directory (parent of cgi-bin) --->
+  <script language="javascript" type="text/javascript">var html_path = "../"</script>
   <script src="../template-css.js" type="text/javascript"></script>
-  <!--- change root to point to html directory (parent of cgi-bin) --->
-  <script language="javascript" type="text/javascript">root = "../"</script>
   <meta name="author" content="Shobhit Gupta & Timothy Bailey">
   <meta http-equiv="Content-Language" content="en-us">
 </head>
@@ -98,7 +98,7 @@ Content-Type: text/html
 	</td>
       </tr>
       <tr>
-	<td><img src="images/logo_alignment.png" width="250" border="1"></td>
+	<td><img src="../images/logo_alignment.png" width="250" border="1"></td>
       </tr>
     </table>
     <p></p>
