@@ -150,7 +150,8 @@ glam2.sh: glam2.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
 CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
-             meme_config.xml meme-mast.sh mast.sh glam2.sh
+             meme_config.xml mast_config.xml glam2_config.xml \
+	     meme-mast.sh mast.sh glam2.sh
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
              meme_config.xml.in
