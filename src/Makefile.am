@@ -27,6 +27,8 @@ COMMON_LIBS = liblogo.la libcommon.la
 
 # Build the source common to all the binaries into a library
 libcommon_la_SOURCES = \
+  array.h \
+  array.c \
   background.c \
   background.h \
   general.h \
@@ -34,14 +36,22 @@ libcommon_la_SOURCES = \
   hash_table.h \
   hash_alph.c \
   hash_alph.h \
+  io.c \
+  io.h \
   macros.h \
   meme-io.c \
   meme-io.h \
+  matrix.c \
+  matrix.h \
+  motif.c \
+  motif.h \
   rdb-matrix.c \
   rdb-matrix.h \
   read_sequence.c \
   read_sequence.h \
   user.h \
+  utils.c \
+  utils.h \
   xml-util.c \
   xml-util.h
 
@@ -63,7 +73,8 @@ readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
 
 if MEME
 
-MEME_PROGS = meme.bin mast.bin meme-client.bin meme-xml-html
+MEME_PROGS = meme.bin mast.bin meme-client.bin meme-xml-html\
+		glam2 glam2format glam2scan glam2mask
 if SERVER 
 SERVER_PROGS = meme-server mast-server 
 if PARALLEL
@@ -79,8 +90,6 @@ meme_server_SOURCES = meme-server.c meme-cs.h readwrite.c readwrite.h
 
 mast_bin_LDADD = libcommon.la 
 mast_bin_SOURCES = \
-  array.c \
-  array.h \
   diagram.c \
   diagram.h \
   logodds.c \
@@ -94,17 +103,13 @@ mast_bin_SOURCES = \
   pssm-distr.c \
   pssm-distr.h \
   regress.c \
-  regress.h \
-  utils.h \
-  utils.c 
+  regress.h 
 
 meme_bin_LDADD = liblogo.la libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 meme_bin_SOURCES = \
   alphabet.h \
   alphabet.c \
-  array.h \
-  array.c \
   banner.c \
   banner.h \
   branching_search.c \
@@ -125,8 +130,6 @@ meme_bin_SOURCES = \
   heap.h \
   histogram.h \
   init.c  \
-  io.c \
-  io.h \
   justlike.c \
   likelihood.c \
   llr.c \
@@ -145,18 +148,14 @@ meme_bin_SOURCES = \
   meme_util.c \
   message.c \
   message.h \
-  matrix.c \
-  matrix.h \
-  motif.c \
-  motif.h \
   motifs.c \
   motifs.h \
   mp.c \
   mp.h \
   mtype.h \
   oops.c \
-	partition.c \
-	partition.h \
+  partition.c \
+  partition.h \
   prior.c \
   prior.h \
   pssm-distr.c \
@@ -178,8 +177,6 @@ meme_bin_SOURCES = \
   string-list.c \
   subseq7.c \
   tcm.c \
-  utils.h \
-  utils.c \
   verbosity.c
 
 MEME_DATAFILES = diagram.y
@@ -190,6 +187,30 @@ meme_xml_html_SOURCES = \
   meme-xml-html.c \
   meme-print-html.c \
   meme-print-html.h
+
+# Describe glam2 depencies and build options for each executable
+glam2_LDADD = libcommon.la liblogo.la
+glam2_CFLAGS = $(AM_CFLAGS)
+glam2_SOURCES = glam2_alphabet.c glam2_args.c glam2_column_sample.c \
+		glam2_dirichlet.c glam2_dna_prior.c glam2_fasta.c \
+		glam2_glam2.c glam2_glam2_aln.c glam2_init.c glam2_output.c \
+		glam2_recode3_20comp.c glam2_site_sample.c glam2_util.c
+glam2scan_LDADD = libcommon.la
+glam2scan_CFLAGS = $(AM_CFLAGS)
+glam2scan_SOURCES = glam2_alignment.c glam2_alphabet.c glam2_args.c \
+		glam2_dirichlet.c glam2_dna_prior.c glam2_fasta.c \
+		glam2_heap.c glam2_motif.c glam2_scan.c glam2_scan_init.c \
+		glam2_scan_output.c glam2_recode3_20comp.c \
+		glam2_util.c 
+glam2format_LDADD = libcommon.la
+glam2format_CFLAGS = $(AM_CFLAGS)
+glam2format_SOURCES = glam2_glam2format.c glam2_alignment.c glam2_fasta.c \
+		glam2_util.c
+glam2mask_LDADD = libcommon.la
+glam2mask_CLFAGS= $(AM_CFLAGS)
+glam2mask_SOURCES= glam2_glam2mask.c glam2_alignment.c glam2_fasta.c \
+		glam2_util.c
+
 
 endif               
 
@@ -272,9 +293,6 @@ libmetameme_la_SOURCES = \
   alignment.c \
   alignment.h \
   alphabet.c \
-  tomtom.c \
-  array.c \
-  array.h \
   Boolean.h \
   build-hmm.c \
   cisml.h \
@@ -286,12 +304,9 @@ libmetameme_la_SOURCES = \
   fasta-io.c \
   fitevd.c \
   gendb.c \
-  io.c \
-  io.h \
   karlin.c \
   log-hmm.c \
   match.c \
-  matrix.c \
   Memory.h \
   metameme.c \
   metameme.h \
@@ -300,7 +315,6 @@ libmetameme_la_SOURCES = \
   mhmms.c \
   mhmm-dtd.h \
   mhmm-state.c \
-  motif.c \
   motiph-scoring.c \
   object-list.c \
   order.c \
@@ -309,7 +323,6 @@ libmetameme_la_SOURCES = \
   qsort.c \
   qvalue.c \
   qvalue.h \
-  rdb-matrix.c \
   read-mhmm.c \
   scored-sites.c \
   scored-sites.h \
@@ -320,6 +333,7 @@ libmetameme_la_SOURCES = \
   substmatrix-table.c \
   tree.c \
   utils.c \
+  utils.h \
   write-mhmm.c
   
 libmetameme_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)

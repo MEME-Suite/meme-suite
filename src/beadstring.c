@@ -479,7 +479,7 @@ void search_with_model(
     }
   }
 
-  double end_time = myclock();
+  //double end_time = myclock();
 
   /***********************************************
    * Calculate the E-values and store them as the keys.

@@ -1001,7 +1001,6 @@ static void print_logo(
       "MEME (no SSC)"		// program name
     );
 
-
     // create logo with small sample correction and error bars
     sprintf(path, "%s/logo_ssc%d", logodir, model->imotif);
     CL_create2(
@@ -1018,6 +1017,7 @@ static void print_logo(
       path,			// output file path
       "MEME (with SSC)"		// program name
     );
+
     myfree(path);
   }
 } // print_logo

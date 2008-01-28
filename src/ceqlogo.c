@@ -107,41 +107,6 @@ void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, char* alphabet,
 
 /*.......................................................................*/
 
-void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseudocounts) {
-  int            i;
-  int            index;
-  int            num_motifs;
-  BOOLEAN_T      has_reverse_strand;
-  MOTIF_T        motifs[CL_MAX_MOTIFS];
-  STRING_LIST_T* motif_occurrences;
-  ARRAY_T*       background;
-
-  /* read all motifs into an array */
-  read_meme_file(filename, NULL /* bg file name */, pseudocounts, &num_motifs, motifs, 
-    &motif_occurrences, &has_reverse_strand, &background);
-
-  /* global alphabet is set by read_meme_file */
-  char *alphabet = get_alphabet(FALSE);
-
-  /* load all motifs (-1), or load a specific one */
-  index = atoi(mode+2)-1;
-
-  if(index >= num_motifs)                       /* invalid motif index */
-    CL_error("Invalid motif index: %d\n", index+1);
-  else if(index >= 0)                           /* load specified motif */
-     CL_add_motif(params, &motifs[index], alphabet, 0, NULL);
-  else
-    for(i=0; i<num_motifs; i++)                 /* load all motifs */
-      CL_add_motif(params, &motifs[i], alphabet, 0, NULL);
-
-  for(i=0; i<num_motifs; i++)                   /* free all loaded motifs */
-    free_motif(&motifs[i]);
-  free_string_list(motif_occurrences);          /* not used, kill it */
-  free_array(background);                       /* same thing, die */
-}
-
-/*.......................................................................*/
-
 void CL_exit(LP_PARAMS_T* params, const char* outpath) {
   FILE* fout   = outpath == NULL ? stdout : F_open(outpath, "w");
   char* format = LP_get_value(params, "$FORMAT");
@@ -239,38 +204,6 @@ void CL_create2(
     myfree(svgpath);
   }
 
-}
-
-/*.......................................................................*/
-
-void CL_parse(int argc, char* argv[]) {
-  int   i;
-  char* outfile      = LP_get_option_default("-o", NULL, argc,argv);
-  char* format       = LP_get_option_default("-f", "EPS", argc,argv);
-  char* type         = LP_get_option_default("-k", "NA", argc,argv);
-  char* pseudocounts = LP_get_option_default("-p", "0", argc,argv);
-
-  LP_PARAMS_T* params = LP_create();
-    LP_translate_cmdline(params, argc, argv);
-    CL_init(params, type, format);
-      for(i=0; i<argc-1; i++) {
-        if(!strncmp("-i", argv[i], 2))                 /* Load motifs */
-          CL_load_motifs(params, argv[i], argv[i+1], atof(pseudocounts));
-        else if(params->l_num > 0) {                   /* There is a motif loaded */
-          LP_LINE_T* line = LP_get_lastline(params);   /* Logo line spec. params */
-          if(!strcmp("-s", argv[i]))                   /* motif shift */
-            line->shift = atoi(argv[i+1]);
-          else if(!strcmp("-l", argv[i]))              /* motif label */
-            E_error("Sorry, label option -l is not supported yet\n");
-          // line->label = STR_copy(argv[i+1]);
-          else if(!strcmp("-n", argv[i]))              /* sample number for motif */
-            line->snum = atoi(argv[i+1]);
-       }
-      }
-      if(params->l_num == 0)
-        CL_error("Input file is not specified!\n");
-    CL_exit(params, outfile);
-  LP_free(params);
 }
 
 /*.......................................................................*/
@@ -2318,5 +2251,72 @@ int main(int argc, char* argv[])
   return(0);
 }
 
-#endif
 
+/*.......................................................................*/
+
+void CL_parse(int argc, char* argv[]) {
+  int   i;
+  char* outfile      = LP_get_option_default("-o", NULL, argc,argv);
+  char* format       = LP_get_option_default("-f", "EPS", argc,argv);
+  char* type         = LP_get_option_default("-k", "NA", argc,argv);
+  char* pseudocounts = LP_get_option_default("-p", "0", argc,argv);
+
+  LP_PARAMS_T* params = LP_create();
+    LP_translate_cmdline(params, argc, argv);
+    CL_init(params, type, format);
+      for(i=0; i<argc-1; i++) {
+        if(!strncmp("-i", argv[i], 2))                 /* Load motifs */
+          CL_load_motifs(params, argv[i], argv[i+1], atof(pseudocounts));
+        else if(params->l_num > 0) {                   /* There is a motif loaded */
+          LP_LINE_T* line = LP_get_lastline(params);   /* Logo line spec. params */
+          if(!strcmp("-s", argv[i]))                   /* motif shift */
+            line->shift = atoi(argv[i+1]);
+          else if(!strcmp("-l", argv[i]))              /* motif label */
+            E_error("Sorry, label option -l is not supported yet\n");
+          // line->label = STR_copy(argv[i+1]);
+          else if(!strcmp("-n", argv[i]))              /* sample number for motif */
+            line->snum = atoi(argv[i+1]);
+       }
+      }
+      if(params->l_num == 0)
+        CL_error("Input file is not specified!\n");
+    CL_exit(params, outfile);
+  LP_free(params);
+}
+
+/*.......................................................................*/
+
+void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseudocounts) {
+  int            i;
+  int            index;
+  int            num_motifs;
+  BOOLEAN_T      has_reverse_strand;
+  MOTIF_T        motifs[CL_MAX_MOTIFS];
+  STRING_LIST_T* motif_occurrences;
+  ARRAY_T*       background;
+
+  /* read all motifs into an array */
+  read_meme_file(filename, NULL /* bg file name */, pseudocounts, &num_motifs, motifs, 
+    &motif_occurrences, &has_reverse_strand, &background);
+
+  /* global alphabet is set by read_meme_file */
+  char *alphabet = get_alphabet(FALSE);
+
+  /* load all motifs (-1), or load a specific one */
+  index = atoi(mode+2)-1;
+
+  if(index >= num_motifs)                       /* invalid motif index */
+    CL_error("Invalid motif index: %d\n", index+1);
+  else if(index >= 0)                           /* load specified motif */
+     CL_add_motif(params, &motifs[index], alphabet, 0, NULL);
+  else
+    for(i=0; i<num_motifs; i++)                 /* load all motifs */
+      CL_add_motif(params, &motifs[i], alphabet, 0, NULL);
+
+  for(i=0; i<num_motifs; i++)                   /* free all loaded motifs */
+    free_motif(&motifs[i]);
+  free_string_list(motif_occurrences);          /* not used, kill it */
+  free_array(background);                       /* same thing, die */
+}
+
+#endif

@@ -49,7 +49,7 @@ int main(int argc, char *argv[]) {
   char* seq_name = NULL;      // Use this sequence name in the output.
   int selected_motif_index = 0;
   double pthresh = 1e-6;
-  const double default_pv_pthresh = 1e-6;
+  //const double default_pv_pthresh = 1e-6;
   double gap_cost = 0.0;
   double fg_rate = 1.0;
   double bg_rate = 1.0;

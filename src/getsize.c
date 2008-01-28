@@ -39,7 +39,7 @@
 #define DEFINE_GLOBALS 
 #include "read_sequence.h"
 #include "general.h"
-#include "hash.h"
+#include "hash_table.h"
 #include "hash_alph.h"
 
 #define DATA_HASH_SIZE 100000

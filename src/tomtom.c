@@ -250,7 +250,7 @@ int main(int argc, char *argv[])
     }
     if (create_output_directory(output_dirname, clobber, TRUE)) {
       // Failed to create output directory.       
-      exit(1);
+      die("Unable to create output directory %s.\n", output_dirname);
     }
     // Create the name of the output files (text, XML, HTML) and open them
     char *path;

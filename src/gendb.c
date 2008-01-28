@@ -392,7 +392,7 @@ int main(int argc, char **argv) {
     int c = 0;
     char* option_name;
     char* option_value;
-    const char* message;
+    const char* message = "";
 
     // Read the next option, and break if we're done.
     c = simple_getopt(&option_name, &option_value, &option_index);
