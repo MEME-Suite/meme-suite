@@ -244,8 +244,9 @@ meme_config.csh: meme_config.csh.txt
 
 MEME_CLEANFILES = \
 	$(TXT_FORMATTED) \
-	glam2html.py
-	mast2html 
+	glam2html \
+	mast2html \
+	runcheck_p
 
 # These files should be included in the distribution
 MEME_EXTRA_DIST = \
