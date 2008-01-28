@@ -69,6 +69,7 @@ SCRIPTS_COMMON = fasta-get-markov jaspar2meme
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
+	-e 's%@WHICHPYTHON@%$(PYTHON)%' \
 	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \
 	-e 's%@mail@%$(MAIL)%'\
@@ -86,6 +87,7 @@ SEDSPEC = \
 	-e 's%@MAX_TIME@%$(MAXTIME)%' \
 	-e 's%@N_PROCS@%$(NPROCS)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%' \
+	-e 's%@SITE_URL@%$(URL)%' \
 	-e 's%@DOCDIR@%$(DOCDIR)%'
 
 # Needed by both MEME and Meta-MEME
@@ -169,13 +171,13 @@ SCRIPTS_CLIENT = \
     fasta-make-index \
     fasta-shuffle-letters \
     fasta-unique-names \
+    glam2html \
     make_logodds \
     mast \
     mast-client \
     mast2html \
     meme \
     meme-client \
-    meme2html \
     plotgen \
     roc \
     rocket \
@@ -187,10 +189,10 @@ SCRIPTS_CLIENT = \
 etcdir = $(prefix)/etc
 etc_DATA = $(CONFIG)
 
-meme2html: meme2html.pl
+mast2html: mast2html.pl
 	$(SED) $(SEDSPEC) $? > $@
 
-mast2html: mast2html.pl
+glam2html: glam2html.py
 	$(SED) $(SEDSPEC) $? > $@
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
@@ -242,16 +244,16 @@ meme_config.csh: meme_config.csh.txt
 
 MEME_CLEANFILES = \
 	$(TXT_FORMATTED) \
-	meme2html \
+	glam2html.py
 	mast2html 
 
-# This files should be included in the distribution
+# These files should be included in the distribution
 MEME_EXTRA_DIST = \
 	$(TXTFILES) \
 	$(REST) \
 	$(TESTS) \
-  runcheck \
-	meme2html.pl \
+        runcheck \
+        glam2html.py \
 	mast2html.pl 
 
 endif
