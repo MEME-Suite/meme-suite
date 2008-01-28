@@ -26,10 +26,10 @@ cat > index.html << HERE
 HERE
 
 # Run GLAM2
-@BINARYDIR@/glam2_bin/glam2 $* > glam2.txt
+@BINARYDIR@/glam2 -O . $* > glam2.txt
 
 # Convert output to HTML
-if ($status == 0) @BINARYDIR@/glam2_bin/glam2html.py < glam2.txt > glam2.html
+if ($status == 0) @BINARYDIR@/glam2html < glam2.txt > glam2.html
 
 #
 # finish the index file
