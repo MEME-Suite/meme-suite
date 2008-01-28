@@ -138,7 +138,7 @@ def alntable(aln, keypos):
     print '</tbody>'
     print '</table>'
 
-def print_pspm(imotif, pspm, columns, sequences):
+def print_pspm(imotif, pspm, columns, sequences, alphabet):
     print '<input type="hidden" name="pspm' + str(imotif+1) + '" value="'
     print 'letter-probability matrix: alength= ' + str(alen),
     print ' w= ' + str(columns) + ' nsites= ' + str(sequences) + ' E= 1'
@@ -149,7 +149,8 @@ def print_pspm(imotif, pspm, columns, sequences):
         print 
     print '">'
     print '<input type="submit" name="action" value="View PSPM %d">' % (imotif+1)
-    print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>' % (imotif+1)
+    if alphabet == 'n':
+	print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>' % (imotif+1)
 
 def seqlogo(name, score):
     print '<table> <tr> <td> Score: <b>', score, '</b></td>'
@@ -160,7 +161,7 @@ a = alignments[0]
 alntable(a[2], a[1])
 seqlogo("logo1", a[0])
 f = freq_matrices[0]
-print_pspm(0, f[0], f[1], f[2])
+print_pspm(0, f[0], f[1], f[2], alphabet)
 
 print '<h2>Replicates:</h2>'
 print '<p>Check that at least some of these are similar to the best motif found.  If not, there may well be an even better motif: <a href="http://meme.nbcr.net/meme2/glam2.html">re-run GLAM2</a> with more iterations to find it.</p>'
@@ -169,7 +170,7 @@ i = 1
 for a in alignments[1:]:
     seqlogo("logo"+str(i), a[0])
     f = freq_matrices[i]
-    print_pspm(i, f[0], f[1], f[2])
+    print_pspm(i, f[0], f[1], f[2], alphabet)
     i = i + 1
 if len(alignments) < 2:
     print '<strong>No replicates were performed!</strong>'

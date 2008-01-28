@@ -172,6 +172,7 @@ SCRIPTS_CLIENT = \
     fasta-shuffle-letters \
     fasta-unique-names \
     glam2html \
+    glam2scan2html \
     make_logodds \
     mast \
     mast-client \
@@ -193,6 +194,8 @@ mast2html: mast2html.pl
 	$(SED) $(SEDSPEC) $? > $@
 
 glam2html: glam2html.py
+	$(SED) $(SEDSPEC) $? > $@
+glam2scan2html: glam2scan2html.py
 	$(SED) $(SEDSPEC) $? > $@
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
@@ -245,6 +248,7 @@ meme_config.csh: meme_config.csh.txt
 MEME_CLEANFILES = \
 	$(TXT_FORMATTED) \
 	glam2html \
+        glam2scan2html \
 	mast2html \
 	runcheck_p
 
@@ -255,6 +259,7 @@ MEME_EXTRA_DIST = \
 	$(TESTS) \
         runcheck \
         glam2html.py \
+        glam2scan2html.py \
 	mast2html.pl 
 
 endif

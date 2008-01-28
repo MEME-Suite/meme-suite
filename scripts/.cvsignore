@@ -8,6 +8,8 @@ fasta-get-markov
 fasta-make-index
 fasta-shuffle-letters
 fasta-unique-names
+glam2html
+glam2scan2html
 jaspar2meme
 lrun
 mailer
