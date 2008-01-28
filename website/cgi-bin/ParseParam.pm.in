@@ -1,4 +1,4 @@
-##!/usr/bin/perl
+##!@WHICHPERL@
 ##
 ## ParseParam.pm made from ParseParam.pm.in by make
 ##
@@ -7,7 +7,7 @@
 ## $Log$
 ##
 
-sub parseParameters {
+parseParameters {
     my($key, $val, @in);
 
     if ($ENV{'REQUEST_METHOD'} eq "GET") {
