@@ -107,10 +107,8 @@ print '<p style="font-family: monospace">', version, '<br>', commandline, '</p>'
 print '<p>If you use this program in your research, please cite:<b> MC Frith, NFW Saunders, TL Bailey, Discovering Sequence Motifs with Arbitrary Insertions and Deletions (not quite published yet).</b></p>'
 print '<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="@SITE_URL@/cgi-bin/process_request.cgi">'
 print '<ul>'
-#print '<li><a href="">Compare this motif</a> to known motifs using TOMTOM.</li>'
 #print '<li><a href="">Search sequence databases with this motif</a> using GLAM2SCAN.</li>'
 #print '<li><a href="">Mask this motif</a> and do another GLAM2 search.</li>'
-#print '<li><a href="">Get plain-text version</a> of this result.</li>'
 print '</ul>'
 
 def alntable(aln, keypos):
@@ -165,7 +163,7 @@ f = freq_matrices[0]
 print_pspm(0, f[0], f[1], f[2])
 
 print '<h2>Replicates:</h2>'
-print '<p>Check that at least some of these are similar to the best motif found.  If not, there may well be an even better motif: <a href="@SITE_URL@/glam2.html">re-run GLAM2</a> with more iterations to find it.</p>'
+print '<p>Check that at least some of these are similar to the best motif found.  If not, there may well be an even better motif: <a href="http://meme.nbcr.net/meme2/glam2.html">re-run GLAM2</a> with more iterations to find it.</p>'
 print '<p>'
 i = 1
 for a in alignments[1:]:
