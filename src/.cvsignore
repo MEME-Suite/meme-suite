@@ -5,12 +5,16 @@
 .libs
 .gdb_history
 alphtype
+beadstring
 clustalw2fasta
 clustalw-io
+ceqlogo
 draw-mhmm
+dir.h
 fasta-io
 fimo
 fitevd
+gendb
 getsize
 glam2
 glam2format
@@ -23,6 +27,7 @@ meme.bin
 meme-client.bin
 meme-io
 meme-server
+meme-xml-html
 mhmm
 mhmm-io
 mhmme
@@ -30,6 +35,8 @@ mhmms
 mhmmscan
 motif-scan
 motiph
+pmp_bf
+qvalue
 readseq
 shadow
 tags
