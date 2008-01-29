@@ -154,4 +154,4 @@ CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
 	     meme-mast.sh mast.sh glam2.sh
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
-             meme_config.xml.in
+             meme_config.xml.in mast_config.xml.in glam2_config.xml.in
