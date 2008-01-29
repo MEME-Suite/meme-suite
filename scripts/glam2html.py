@@ -149,7 +149,7 @@ def print_pspm(imotif, pspm, columns, sequences, alphabet):
     print '">'
     print '<input type="submit" name="action" value="View PSPM %d">' % (imotif)
     if alphabet == 'n':
-	print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>' % (imotif)
+	print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="@SITE_URL@/tomtom">Tomtom</a>.</b>' % (imotif)
 
 def seqlogo(imotif, score):
     print '<table> <tr> <td> Score: <b>', score, '</b></td>'
@@ -157,21 +157,24 @@ def seqlogo(imotif, score):
     print '<tr><th><a href="logo_ssc' + str(imotif) + '.png">logo with ssc</a></td></tr></table>'
 
 print '<h2>Best Motif Found:</h2>'
+imotif = 0
 a = alignments[0]
 alntable(a[2], a[1])
-seqlogo(1, a[0])
-f = freq_matrices[0]
-print_pspm(1, f[0], f[1], f[2], alphabet)
+seqlogo(imotif+1, a[0])
+f = freq_matrices[imotif]
+print_pspm(imotif+1, f[0], f[1], f[2], alphabet)
+imotif += 1
 
 print '<h2>Replicates:</h2>'
 print '<p>Check that at least some of these are similar to the best motif found.  If not, there may well be an even better motif: <a href="http://meme.nbcr.net/meme2/glam2.html">re-run GLAM2</a> with more iterations to find it.</p>'
 print '<p>'
-i = 2
+
 for a in alignments[1:]:
-    seqlogo(i, a[0])
-    f = freq_matrices[i]
-    print_pspm(i, f[0], f[1], f[2], alphabet)
-    i = i + 1
+    seqlogo(imotif+1, a[0])
+    f = freq_matrices[imotif]
+    print_pspm(imotif+1, f[0], f[1], f[2], alphabet)
+    imotif += 1
+
 if len(alignments) < 2:
     print '<strong>No replicates were performed!</strong>'
 print '</p>'
