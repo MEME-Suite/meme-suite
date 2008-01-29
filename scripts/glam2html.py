@@ -104,7 +104,7 @@ print '</head>'
 print '<body>'
 print '<h1>GLAM2: Gapped Local Alignment of Motifs</h1>'
 print '<p style="font-family: monospace">', version, '<br>', commandline, '</p>'
-print '<p>If you use this program in your research, please cite:<b> MC Frith, NFW Saunders, TL Bailey, Discovering Sequence Motifs with Arbitrary Insertions and Deletions (not quite published yet).</b></p>'
+print '<p>If you use this program in your research, please cite:<b> MC Frith, NFW Saunders, B Kobe, TL Bailey (2008) Discovering sequence motifs with arbitrary insertions and deletions, PLoS Computational Biology (in press)</b></p>'
 print '<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="@SITE_URL@/cgi-bin/process_request.cgi">'
 print '<ul>'
 #print '<li><a href="">Search sequence databases with this motif</a> using GLAM2SCAN.</li>'
@@ -139,36 +139,36 @@ def alntable(aln, keypos):
     print '</table>'
 
 def print_pspm(imotif, pspm, columns, sequences, alphabet):
-    print '<input type="hidden" name="pspm' + str(imotif+1) + '" value="'
+    print '<input type="hidden" name="pspm' + str(imotif) + '" value="'
     print 'letter-probability matrix: alength= ' + str(alen),
     print ' w= ' + str(columns) + ' nsites= ' + str(sequences) + ' E= 1'
     for col in pspm:
         for entry in col:
             print str(float(entry)/sequences) + ' ',
-            #print entry + ' ',
         print 
     print '">'
-    print '<input type="submit" name="action" value="View PSPM %d">' % (imotif+1)
+    print '<input type="submit" name="action" value="View PSPM %d">' % (imotif)
     if alphabet == 'n':
-	print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>' % (imotif+1)
+	print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>' % (imotif)
 
-def seqlogo(name, score):
+def seqlogo(imotif, score):
     print '<table> <tr> <td> Score: <b>', score, '</b></td>'
-    print '<td><img src="' + name + '.png"></td></tr></table>'
+    print '<td rowspan=2><img src="logo' + str(imotif) + '.png"></td></tr>'
+    print '<tr><th><a href="logo_ssc' + str(imotif) + '.png">logo with ssc</a></td></tr></table>'
 
 print '<h2>Best Motif Found:</h2>'
 a = alignments[0]
 alntable(a[2], a[1])
-seqlogo("logo1", a[0])
+seqlogo(1, a[0])
 f = freq_matrices[0]
-print_pspm(0, f[0], f[1], f[2], alphabet)
+print_pspm(1, f[0], f[1], f[2], alphabet)
 
 print '<h2>Replicates:</h2>'
 print '<p>Check that at least some of these are similar to the best motif found.  If not, there may well be an even better motif: <a href="http://meme.nbcr.net/meme2/glam2.html">re-run GLAM2</a> with more iterations to find it.</p>'
 print '<p>'
-i = 1
+i = 2
 for a in alignments[1:]:
-    seqlogo("logo"+str(i), a[0])
+    seqlogo(i, a[0])
     f = freq_matrices[i]
     print_pspm(i, f[0], f[1], f[2], alphabet)
     i = i + 1
