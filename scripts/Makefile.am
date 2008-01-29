@@ -139,12 +139,16 @@ REST = \
     usage-reports \
     update_meme_tests  
 
+
 if MEME
 
 CONFIG = meme_config meme_config.csh
 
 if PARALLEL
 MEME_TESTS = runcheck runcheck_p
+runcheck_p: runcheck_p.in
+	sed -e "s%@mpirun@%${mpidir}/bin/mpirun -np%" runcheck_p.in > runcheck_p; \
+  chmod +x runcheck_p
 else
 MEME_TESTS = runcheck
 endif
@@ -258,6 +262,7 @@ MEME_EXTRA_DIST = \
 	$(REST) \
 	$(TESTS) \
         runcheck \
+        runcheck_p.in \
         glam2html.py \
         glam2scan2html.py \
 	mast2html.pl 
