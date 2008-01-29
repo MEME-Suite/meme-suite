@@ -419,9 +419,6 @@ if test "$parallel" = "yes"; then
       MPI_CMD="$mpidir/bin/mpirun -np";
       MPITYPE="mpich"
    fi
-
-   sed -e "s%@mpirun@%${mpidir}/bin/mpirun -np%" scripts/runcheck_p.in > scripts/runcheck_p
-   chmod +x scripts/runcheck_p
 fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 
@@ -598,8 +595,8 @@ AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 AC_ARG_WITH(
     dot,
     [  --with-dot=NAME     Set path to dot utility. Default is to take from user's PATH.],
-    [CONVERT=$withval],
-    [AC_PATH_PROG(CONVERT, dot)])
+    [DOT=$withval],
+    [AC_PATH_PROG(DOT, dot)])
 AC_DEFINE_UNQUOTED(DOT_PATH, "$dot", [Path to dot utility] )
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
