@@ -14,14 +14,15 @@ var TREE_ITEMS = [
                         ['GLAM2SCAN', 'glam2scan.html']
                 ],
                 ['</a><font class=menufont>Documentation</font>', ,
-                        ['Introduction', glam2_web],
-                        ['GLAM2 Reference', glam2_web.concat('/doc/glam2_ref.html')],
-                        ['GLAM2 Tutorial', glam2_web.concat('/doc/glam2_tut.html')],
-                        ['GLAM2 Gritty Details', glam2_web.concat('/doc/GLAM2_method.pdf')],
-                        ['GLAM2 System Manual', glam2_web.concat('/doc')],
+                        ['Introduction', 'doc/glam2_intro.html'],
+                        ['GLAM2 Reference', 'doc/glam2_ref.html'],
+                        ['GLAM2 Tutorial', 'doc/glam2_tut.html'],
+                        ['GLAM2 Gritty Details', 'doc/GLAM2_method.pdf'],
                         ['GLAM2 Sample Output', 'FIXME'],
-                        ['GLAM2SCAN Manual', glam2_web.concat('/doc/glam2scan.html')],
-                        ['GLAM2SCAN Sample Output', 'FIXME']
+                        ['GLAM2SCAN Manual', 'doc/glam2scan_man.html'],
+                        ['GLAM2SCAN Sample Output', 'FIXME'],
+                        ['GLAM2MASK Manual', 'doc/glam2mask_man.html'],
+                        ['GLAM2FORMAT Manual', 'doc/glam2format_man.html']
 		],
                 ['</a><font class=menufont>Downloads</font>', ,
                         ['Download GLAM2/GLAM2SCAN software', glam2_web.concat('/archive')]
