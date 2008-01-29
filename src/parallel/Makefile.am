@@ -81,7 +81,6 @@ meme_p_SOURCES = \
   ../banner.c \
   ../banner.h \
   ../branching_search.c \
-  ../branching_search.h \
   ../calculate_p_y.c \
   ../calculate_p_y.h \
   ../discretize.c \
