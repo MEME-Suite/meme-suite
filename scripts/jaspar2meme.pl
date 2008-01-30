@@ -15,6 +15,7 @@ my %bg = ( 'A' => .25, 'C' => .25, 'G' => .25, 'T' => .25,);
 my $ext = "sites";
 my $STRANDS = 2;
 my $use_numbers = 0;
+my $descr = "";
 
 my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
 
@@ -30,6 +31,7 @@ my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
            -pseudo <A>      add <A> times background frequency to
                             each count when computing letter frequencies
                             default: $pseudo_total
+	   -descr <descr>   description of motif(s)
 
 
   Convert a directory of JASPAR files into a MEME version 3 formatted 
@@ -74,6 +76,8 @@ while($#ARGV > 0) {
       $bg_file = shift @ARGV;
     } elsif ($arg eq "-pseudo") {
       $pseudo_total = shift @ARGV;
+    } elsif ($arg eq "-descr") {
+      $descr = shift @ARGV;
     } else {
     print(STDERR "Illegal argument ($arg)\n");
     exit(1);
@@ -186,7 +190,7 @@ foreach my $file (@files) {
 	print "MOTIF $id $header\($jaspar_id\)\n\n";
 	print "BL   MOTIF $id width\=$motif_length seqs\=$n_sites\n";
     } else {
-	print "MOTIF $jaspar_id $header\n\n";
+	print "MOTIF $jaspar_id $header $descr\n\n";
 	print "BL   MOTIF $jaspar_id width\=$motif_length seqs\=$n_sites\n";
     }
     my $log_odds = "log\-odds matrix\: alength= $alen w\= $motif_length n\= 0 bayes\= 0 E\= 0\n";
