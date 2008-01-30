@@ -10,7 +10,7 @@
 #ifndef LLR_H
 #define LLR_H
 
-#include <meme.h>
+#include "meme.h"
 
 extern void init_llr_pv_tables(
   int min,				/* minimum number of sites */

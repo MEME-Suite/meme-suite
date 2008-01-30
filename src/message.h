@@ -18,7 +18,7 @@
 #ifndef MESSAGE_H
 #  define MESSAGE_H
 
-#include <meme.h> /* We need the defn of S_POINT. */
+#include "meme.h" /* We need the defn of S_POINT. */
 /***************************************************************************/
 /* Type declarations */
 /***************************************************************************/

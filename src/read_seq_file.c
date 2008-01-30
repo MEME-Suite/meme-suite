@@ -94,7 +94,7 @@ SWISSPROT Format
 
 */
 
-#include <meme.h>
+#include "meme.h"
 
 /* local functions */
 static SAMPLE *create_sample(

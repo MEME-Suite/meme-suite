@@ -52,7 +52,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <err.h>
-#include <io.h>
+#include "io.h"
 
 #ifndef EXP
 #define EXP 0

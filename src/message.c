@@ -20,10 +20,10 @@
 
 #ifdef PARALLEL
  
-#include <macros.h>
+#include "macros.h"
 #include <mpi.h>
-#include <mp.h>
-#include <message.h>
+#include "mp.h"
+#include "message.h"
 
 /**********************************************************************
  *

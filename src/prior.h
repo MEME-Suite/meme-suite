@@ -9,7 +9,7 @@
 
 /* This are the data structures used in the adaptive prior method */
 
-#include <user.h>
+#include "user.h"
 #define	Real		double	
 #define RealPrec	double
 

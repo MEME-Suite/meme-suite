@@ -53,7 +53,7 @@
 *	THE USE OF THE MATERIAL WILL NOT INFRINGE ANY PATENT, 		*
 *	TRADEMARK OR OTHER RIGHTS.  					*
 ************************************************************************/
-#include <mast.h>
+#include "mast.h"
 
 #define BCHUNK 100		/* maximum size of a block diagram entry */
 #define BLIMIT 100		/* min. remainder before adding to block array */

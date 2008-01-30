@@ -10,8 +10,8 @@
 #ifndef LOGODDS_H
 #  define LOGODDS_H
 
-#include <user.h>
-#include <hash_alph.h>
+#include "user.h"
+#include "hash_alph.h"
 
 /*
   LOGODDS matrices

@@ -431,7 +431,7 @@ typedef int BOOLEAN;
 #endif
 
 #ifdef PARALLEL
-#include <mp.h>
+#include "mp.h"
 // #define printf printf("node %d: ", mpMyID()); fflush(stdout); printf
 #define printf if (mpMyID() == 0) printf
 //#define fprintf fprintf(stderr, "node %d: ", mpMyID()); fflush(stderr); fprintf //

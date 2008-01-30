@@ -33,16 +33,16 @@
 #define MEME_H
 
 #include "config.h"
-#include <read_sequence.h>
+#include "read_sequence.h"
 #include "heap.h"
-#include <user.h>
-#include <macros.h>
-#include <mtype.h>
-#include <logs.h>
-#include <prior.h>
-#include <hash_table.h>
-#include <logodds.h>
-#include <background.h>
+#include "user.h"
+#include "macros.h"
+#include "mtype.h"
+#include "logs.h"
+#include "prior.h"
+#include "hash_table.h"
+#include "logodds.h"
+#include "background.h"
 
 /* conventions:
   ALL_CAPS  user defined type
@@ -648,15 +648,15 @@ extern void print_site_array(
   DATASET *dataset   //< Contains the sequences which contain the sites
 );
 
-#include <star.h>
-#include <llr.h>
-#include <em.h>
-#include <hash_alph.h>
-#include <read_seq_file.h>
-#include <display.h>
-#include <dpalign.h>
-#include <histogram.h>
-#include <message.h>
+#include "star.h"
+#include "llr.h"
+#include "em.h"
+#include "hash_alph.h"
+#include "read_seq_file.h"
+#include "display.h"
+#include "dpalign.h"
+#include "histogram.h"
+#include "message.h"
 #ifdef DMALLOC
 #include "dmalloc.h"
 #endif

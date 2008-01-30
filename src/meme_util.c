@@ -27,7 +27,7 @@
 /* 6-28-99 tlb; remove sigma from model, add psites */
 
 #include "calculate_p_y.h"
-#include <meme.h>
+#include "meme.h"
 #include <stdio.h>
 #include <assert.h>
 #include <string.h>

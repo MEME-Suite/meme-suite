@@ -61,13 +61,13 @@
 #ifdef SO
 #define DEFINE_GLOBALS
 #endif
-#include <llr.h>
-#include <macros.h>
-#include <general.h>
-#include <io.h>
+#include "llr.h"
+#include "macros.h"
+#include "general.h"
+#include "io.h"
 #include <stdio.h>
-#include <logs.h>
-#include <message.h>
+#include "logs.h"
+#include "message.h"
 
 /* probability distribution */ 
 typedef struct distr {

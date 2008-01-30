@@ -17,7 +17,7 @@
 #ifndef IO_H
 #define IO_H
 
-#include <utils.h>
+#include "utils.h"
 
 extern char *getline2(
   FILE *stream 						/* input stream */
