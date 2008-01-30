@@ -284,7 +284,7 @@ int main(int argc, char *argv[]) {
 
       // If q-value option "on" replace p-values by q-values in site list.
       if (compute_qvalues) {
-        // convert_pvalues_to_qvalues(site_list);
+        convert_pvalues_to_qvalues(pattern);
       }
 
     } 

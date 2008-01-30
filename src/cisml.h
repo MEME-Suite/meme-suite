@@ -452,6 +452,14 @@ char *get_pattern_lsid(PATTERN_T* pattern);
 int get_pattern_num_scanned_sequences(PATTERN_T *pattern);
 
 /**********************************************************************
+  get_pattern_num_matched_elements
+
+  Gets the total number of matched_element objects contained in a cisml 
+  pattern object.
+**********************************************************************/
+int get_pattern_num_matched_elements(PATTERN_T *pattern);
+
+/**********************************************************************
   add_pattern_scanned_sequence
 
   Adds a pointer to a scanned_sequence to the array of pointers to 
@@ -485,6 +493,15 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(char *accession, char *name);
   Destructor for the cisml scanned_sequence data structure. 
 **********************************************************************/
 void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_parent
+
+  Get a pointer to the pattern pointing to this scanned_sequence object.
+**********************************************************************/
+SCANNED_SEQUENCE_T *get_scanned_sequence_parent(
+  SCANNED_SEQUENCE_T *scanned_sequence
+);
 
 /**********************************************************************
   get_scanned_sequence_name

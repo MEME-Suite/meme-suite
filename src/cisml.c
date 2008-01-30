@@ -18,51 +18,58 @@
 #define MY_ENCODING "ISO-8859-1"
 
 struct multi_pattern {
-  double *score; // May return NULL
-  double *pvalue; // May return NULL
-  int num_patterns;
-  int num_allocated_patterns;
-  PATTERN_T **patterns;
+  double *score; // May be NULL
+  double *pvalue; // May be NULL
+  int num_patterns; // Count of child patterns in this multi-pattern
+  int num_allocated_patterns; // Size of pattern array
+  PATTERN_T **patterns; // Array of child patterns in this multi-pattern
 };
 
 struct pattern {
-  char *accession;
-  char *name;
-  double *pvalue; // May return NULL
-  double *score; // May return NULL
-  char *db; // May return NULL
-  char *lsid; // May return NULL
-  int num_sequences;
-  int num_allocated_sequences;
-  SCANNED_SEQUENCE_T **sequences;
+  char *accession; // Required.
+  char *name; // Required.
+  double *pvalue; // May be NULL.
+  double *score; // May be NULL.
+  char *db; // May be NULL.
+  char *lsid; // May be NULL.
+  int num_sequences; // Count of child scanned-sequences.
+  int num_allocated_sequences; // Size of child scanned-sequence array.
+  SCANNED_SEQUENCE_T **sequences; // Array of child scanned-sequence pointers.
+  int num_elements; // Count of all matched-elements for this pattern.
+  int num_allocated_elements; // Size of matched-element array.
+  MATCHED_ELEMENT_T **elements; // Array of all matched-elements pointers for
+                                 // this pattern.
 };
 
 struct scanned_sequence {
-  char* accession;
-  char* name;
-  double *pvalue; // May return NULL
-  double *score; // May return NULL
-  int *length; // May return NULL
-  char* db; // May return NULL
-  char* lsid; // May return NULL
-  int num_elements;
-  int num_allocated_elements;
-  MATCHED_ELEMENT_T **elements;
+  char* accession; // Required.
+  char* name; // Required.
+  double *pvalue; // May be NULL.
+  double *score; // May be NULL.
+  int *length; // May be NULL.
+  char* db; // May be NULL.
+  char* lsid; // May be NULL.
+  int num_elements; // Count of child matched-elements for this scanned-seq.
+  int num_allocated_elements; // Size of child matched element array
+  MATCHED_ELEMENT_T **elements; // Array of all child elements pointers for 
+                                // this scanned-sequence.
+  PATTERN_T *parent; // Pointer to containing pattern.
 };
 
 struct matched_element {
-  int start;
-  int stop;
-  double *score; // May return NULL
-  double *pvalue; // May return NULL
-  char* clusterid; // May return NULL
-  char* sequence; // May return NULL
+  int start; // Required.
+  int stop; // Required.
+  double *score; // May be NULL.
+  double *pvalue; // May be NULL.
+  char* clusterid; // May be NULL.
+  char* sequence; // May be NULL.
+  SCANNED_SEQUENCE_T *parent; // Pointer to containing scanned-sequence.
 };
 
 struct cisml {
-  char *program_name;
-  char *pattern_file;
-  char *sequence_file;
+  char *program_name; // Required
+  char *pattern_file; // Required
+  char *sequence_file; // Required
   char *background_file; // May return NULL
   double *pattern_pvalue_cutoff; // May return NULL
   double *sequence_pvalue_cutoff; // May return NULL
@@ -688,6 +695,9 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->num_sequences = 0;
   pattern->num_allocated_sequences = 0;
   pattern->sequences = NULL;
+  pattern->num_elements = 0;
+  pattern->num_allocated_elements = 0;
+  pattern->elements = NULL;
 
   // Set required fields
   int length = strlen(accession) + 1;
@@ -718,9 +728,21 @@ void free_pattern(PATTERN_T *pattern) {
     free_scanned_sequence(pattern->sequences[i]);
   }
   myfree(pattern->sequences)
+  myfree(pattern->elements);
 
   myfree(pattern);
 
+}
+
+/**********************************************************************
+  get_scanned_sequence_parent
+
+  Get a pointer to the pattern pointing to this scanned_sequence object.
+**********************************************************************/
+SCANNED_SEQUENCE_T *get_scanned_sequence_parent(
+  SCANNED_SEQUENCE_T *scanned_sequence
+) {
+  return scanned_sequence->parent;
 }
 
 /**********************************************************************
@@ -918,6 +940,46 @@ int get_pattern_num_scanned_sequences(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
+  get_pattern_num_matched_elements
+
+  Gets the total number of matched_element objects contained in a cisml 
+  pattern object.
+**********************************************************************/
+int get_pattern_num_matched_elements(PATTERN_T *pattern) {
+  return pattern->num_elements;
+}
+
+/**********************************************************************
+  add_pattern_matched_element
+
+  Adds a pointer to a scanned_element to the array of pointers to 
+  scanned_elements in a cisml pattern object.
+**********************************************************************/
+static void add_pattern_matched_element(
+  PATTERN_T *pattern, 
+  MATCHED_ELEMENT_T *element
+) {
+
+  assert(pattern != NULL);
+  if (element == NULL) {
+    return;
+  }
+
+  assert(pattern->num_elements <= pattern->num_allocated_elements);
+
+  if (pattern->num_elements == pattern->num_allocated_elements) {
+    pattern->num_allocated_elements += SEQUENCE_INCREMENT;
+    pattern->elements = mm_realloc(
+      pattern->elements,  
+      pattern->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
+    );
+  }
+  pattern->elements[pattern->num_elements] = element;
+  pattern->num_elements++;
+
+}
+
+/**********************************************************************
   add_pattern_scanned_sequence
 
   Adds a pointer to a scanned_sequence to the array of pointers to 
@@ -927,11 +989,14 @@ void add_pattern_scanned_sequence(
   PATTERN_T *pattern, 
   SCANNED_SEQUENCE_T *sequence
 ) {
+
   assert(pattern != NULL);
   if (sequence == NULL) {
     return;
   }
+
   assert(pattern->num_sequences <= pattern->num_allocated_sequences);
+
   if (pattern->num_sequences == pattern->num_allocated_sequences) {
     pattern->num_allocated_sequences += SEQUENCE_INCREMENT;
     pattern->sequences = mm_realloc(
@@ -939,8 +1004,20 @@ void add_pattern_scanned_sequence(
       pattern->num_allocated_sequences * sizeof(SCANNED_SEQUENCE_T *)
     );
   }
+  sequence->parent = pattern;
   pattern->sequences[pattern->num_sequences] = sequence;
   pattern->num_sequences++;
+
+  // Update information about matched-elements contained in the pattern.
+  int num_elements = sequence->num_elements;
+  if (num_elements > 0) {
+    int i_elements = 0;
+    MATCHED_ELEMENT_T **elements 
+      = get_scanned_sequence_matched_elements(sequence);
+    for (i_elements = 0; i_elements < num_elements; i_elements++) {
+      add_pattern_matched_element(pattern, elements[i_elements]);
+    }
+  }
 }
 
 /**********************************************************************
@@ -1291,6 +1368,12 @@ void add_scanned_sequence_matched_element(
   }
   sequence->elements[sequence->num_elements] = element;
   sequence->num_elements++;
+
+  // If the sequence is contained in a pattern we need to
+  // update the pattern with this matched element as well.
+  if (sequence->parent != NULL) {
+    add_pattern_matched_element(sequence->parent, element);
+  }
 }
 
 /**********************************************************************

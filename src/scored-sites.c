@@ -236,20 +236,20 @@ static void sort_sites
  * Assuming that the list is sorted, replace p-values with q-values.
  *************************************************************************/
 void convert_pvalues_to_qvalues
-  (SCORED_SITES_T* site_list)
+  (PATTERN_T *pattern)
 {
 
   // Tell the user what's up.
-  int num_sites = site_list->num_sites;
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
 	    stderr,
 	    "Computing q-values (%d stored p-values, %d total p-values).\n", 
-	    num_sites,
-	    site_list->total_sites
-	    );
+	    get_pattern_num_matched_elements(pattern),
+	    get_pattern_num_matched_elements(pattern)
+	  );
   }
 
+  /*
   // Sort by p-value.
   sort_sites(TRUE, site_list);
 
@@ -271,6 +271,7 @@ void convert_pvalues_to_qvalues
 
   // Sort by sequence ID and position.
   sort_sites(FALSE, site_list);
+  */
 
 }
 

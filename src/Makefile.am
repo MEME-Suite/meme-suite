@@ -113,7 +113,6 @@ meme_bin_SOURCES = \
   banner.c \
   banner.h \
   branching_search.c \
-  branching_search.h \
   calculate_p_y.c \
   calculate_p_y.h \
   discretize.c \
@@ -191,25 +190,83 @@ meme_xml_html_SOURCES = \
 # Describe glam2 depencies and build options for each executable
 glam2_LDADD = libcommon.la liblogo.la
 glam2_CFLAGS = $(AM_CFLAGS)
-glam2_SOURCES = glam2_alphabet.c glam2_args.c glam2_column_sample.c \
-		glam2_dirichlet.c glam2_dna_prior.c glam2_fasta.c \
-		glam2_glam2.c glam2_glam2_aln.c glam2_init.c glam2_output.c \
-		glam2_recode3_20comp.c glam2_site_sample.c glam2_util.c
+glam2_SOURCES = glam2_alphabet.c \
+                glam2_alphabet.h \
+                glam2_args.c \
+                glam2_args.h \
+                glam2_column_sample.c \
+                glam2_column_sample.h \
+                glam2_dirichlet.c \
+                glam2_dirichlet.h \
+                glam2_dna_prior.c \
+                glam2_dna_prior.h \
+                glam2_fasta.c \
+                glam2_fasta.h \
+                glam2_glam2.c \
+                glam2_glam2.h \
+                glam2_glam2_aln.c \
+                glam2_glam2_aln.h \
+                glam2_init.c \
+                glam2_init.h \
+                glam2_output.c \
+                glam2_output.h \
+                glam2_recode3_20comp.c \
+                glam2_recode3_20comp.h \
+                glam2_site_sample.c \
+                glam2_site_sample.h \
+                glam2_util.c \
+                glam2_util.h \
+                glam2_version.h
+
 glam2scan_LDADD = libcommon.la
 glam2scan_CFLAGS = $(AM_CFLAGS)
-glam2scan_SOURCES = glam2_alignment.c glam2_alphabet.c glam2_args.c \
-		glam2_dirichlet.c glam2_dna_prior.c glam2_fasta.c \
-		glam2_heap.c glam2_motif.c glam2_scan.c glam2_scan_init.c \
-		glam2_scan_output.c glam2_recode3_20comp.c \
-		glam2_util.c 
+glam2scan_SOURCES = glam2_alignment.c \
+                    glam2_alignment.h \
+                    glam2_alphabet.c \
+                    glam2_alphabet.h \
+                    glam2_args.c \
+                    glam2_args.h \
+                    glam2_dirichlet.c \
+                    glam2_dirichlet.h \
+                    glam2_dna_prior.c \
+                    glam2_dna_prior.h \
+                    glam2_fasta.c \
+                    glam2_fasta.h \
+                    glam2_heap.c \
+                    glam2_heap.h \
+                    glam2_motif.c \
+                    glam2_motif.h \
+                    glam2_scan.c \
+                    glam2_scan.h \
+                    glam2_scan_args.h \
+                    glam2_scan_init.c \
+                    glam2_scan_init.h \
+                    glam2_scan_output.c \
+                    glam2_scan_output.h \
+                    glam2_recode3_20comp.c \
+                    glam2_recode3_20comp.h \
+                    glam2_util.c \
+                    glam2_util.h 
+
 glam2format_LDADD = libcommon.la
 glam2format_CFLAGS = $(AM_CFLAGS)
-glam2format_SOURCES = glam2_glam2format.c glam2_alignment.c glam2_fasta.c \
-		glam2_util.c
+glam2format_SOURCES = glam2_glam2format.c \
+                      glam2_alignment.c \
+                      glam2_alignment.h \
+                      glam2_fasta.c \
+                      glam2_fasta.h \
+                      glam2_util.c \
+                      glam2_util.h
+
 glam2mask_LDADD = libcommon.la
 glam2mask_CLFAGS= $(AM_CFLAGS)
-glam2mask_SOURCES= glam2_glam2mask.c glam2_alignment.c glam2_fasta.c \
-		glam2_util.c
+glam2mask_SOURCES= glam2_glam2mask.c \
+                   glam2_alignment.c \
+                   glam2_alignment.h \
+                   glam2_fasta.c \
+                   glam2_fasta.h \
+                   glam2_util.c \
+                   glam2_util.h
 
 
 endif               
@@ -280,7 +337,7 @@ shadow_LDADD = $(METAMEME_LIBS)
 qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
 qvalue_SOURCES = qvalue.c 
 qvalue_LDADD = $(METAMEME_LIBS) -lm
-tomtom_SOURCES = tomtom.c
+tomtom_SOURCES = tomtom.c tomtom.h
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
 tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
 tree_SOURCES = tree.c
@@ -293,48 +350,75 @@ libmetameme_la_SOURCES = \
   alignment.c \
   alignment.h \
   alphabet.c \
+  alphabet.h \
   Boolean.h \
   build-hmm.c \
-  cisml.h \
+  build-hmm.h \
   cisml.c \
+  cisml.h \
   cisml-dtd.h \
   clustalw-io.c \
+  clustalw-io.h \
   dp.c \
+  dp.h \
   evomodel.c \
+  evomodel.h \
   fasta-io.c \
+  fasta-io.h \
+  fcodon.h \
   fitevd.c \
+  fitevd.h \
   gendb.c \
+  gendb.h \
   karlin.c \
+  karlin.h \
   log-hmm.c \
+  log-hmm.h \
   match.c \
+  match.h \
   Memory.h \
   metameme.c \
   metameme.h \
   mhmm.c \
   mhmm.h \
   mhmms.c \
+  mhmms.h \
   mhmm-dtd.h \
   mhmm-state.c \
+  mhmm-state.h \
   motiph-scoring.c \
+  motiph-scoring.h \
   object-list.c \
+  object-list.h \
   order.c \
+  order.h \
   params.c \
+  params.h \
   pssm.c \
+  pssm.h \
   qsort.c \
   qvalue.c \
   qvalue.h \
   read-mhmm.c \
+  read-mhmm.h \
   scored-sites.c \
   scored-sites.h \
   seq.c \
+  seq.h \
   simple-getopt.c \
+  simple-getopt.h \
   string-list.c \
+  string-list.h \
   subst-matrix.c \
+  subst-matrix.h \
   substmatrix-table.c \
+  substmatrix-table.h \
   tree.c \
+  tree.h \
   utils.c \
   utils.h \
-  write-mhmm.c
+  write-mhmm.c \
+  write-mhmm.h
   
 libmetameme_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS)

@@ -30,10 +30,10 @@ ifeq ( $(LIBXML2), "" )
 LIBXML2 = ../libxml2/.libs/libxml2.al
 endif
 
-unittests:  $(CHECK_OBJECTS) $(SRC) ../.libs/liblogo.al ../.libs/libcommon.al \
-    ../.libs/libmetameme.al
+unittests:  $(CHECK_OBJECTS) $(SRC) ../.libs/liblogo.a ../.libs/libcommon.a \
+    ../.libs/libmetameme.a
 	$(CC) -I.. -Icheck -o unittests $(CFLAGS) $(SRC) $(CHECK_OBJECTS) -lm \
-  ../.libs/liblogo.al ../.libs/libcommon.al ../.libs/libmetameme.al \
+  ../.libs/liblogo.a ../.libs/libcommon.a ../.libs/libmetameme.a \
   $(LIBXML2)
 
 $(CHECK_OBJECTS): %.o: check/%.c

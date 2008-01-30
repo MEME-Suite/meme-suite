@@ -272,6 +272,7 @@ START_TEST(test_scanned_sequence) {
 
   // Test freeing of cisml scanned_sequence structure
   free_scanned_sequence(scanned_sequence);
+  */
 
 }
 END_TEST
