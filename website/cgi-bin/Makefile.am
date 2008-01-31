@@ -33,11 +33,12 @@ metamemecgidir = $(METAMEME_WEBDIR)/cgi-bin
 
 SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
           -e 's%@mail@%$(MAIL)%' \
-	        -e 's%@WHICHPERL@%$(PERL)%' \
-	        -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
-		      -e 's%@MEME_DIR@%$(MEME_DIRECTORY)%' \
-		      -e 's%@S_VERSION@%$(VERSION)%' \
-	        -e 's%@OPAL@%$(OPAL_URL)%'
+	  -e 's%@WHICHPERL@%$(PERL)%' \
+	  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
+	  -e 's%@MEME_DIR@%$(MEME_DIRECTORY)%' \
+	  -e 's%@S_VERSION@%$(VERSION)%' \
+	  -e 's%@SITE_URL@%$(SITE_URL)%' \
+	  -e 's%@OPAL@%$(OPAL_URL)%'
 
 
 SUFFIXES= .pl .cgi
@@ -53,14 +54,14 @@ MEME_FILES = job-status.pl \
              meme.pl \
              meme-opal.pl \
              mast-opal.pl \
-             glam2-opal.pl \
+             glam2.pl \
              process_request.pl \
              querystatus.pl \
              OpalServices.pm.in \
              OpalTypes.pm.in \
              ParseParam.pm.in
 
-MEME_CGI = job-status.cgi mast.cgi meme.cgi meme-opal.cgi mast-opal.cgi glam2-opal.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm
+MEME_CGI = job-status.cgi mast.cgi meme.cgi meme-opal.cgi mast-opal.cgi glam2.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm
 
 endif
 

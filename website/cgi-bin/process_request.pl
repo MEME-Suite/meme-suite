@@ -56,17 +56,19 @@ use Globals;
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
 # You can change this if you wish to use a different TOMTOM server
-$tomtom_url = "http://meme.nbcr.net/meme2/cgi-bin/tomtom.cgi";
-# You can change this if you wish to use a different JASPAR server
-#$jaspar_root = "http://mordor.cgb.ki.se";
-$jaspar_root = "http://asp.ii.uib.no:8090";
-$jaspar_root = "http://jaspar.genereg.net";
-#$jaspar_url = "$jaspar_root/cgi-bin/jaspar2005/jaspar_db.pl";
-$jaspar_url = "$jaspar_root/cgi-bin/jaspar_db.pl";
+$tomtom_url = "@SITE_URL@";
+#
+# You can change this to use a different GLAM2 server
+$glam2_url = "@SITE_URL@";
 #
 # You can change this if you wish to use a different Meta-MEME server
-#$metameme_url = "http://metameme.sdsc.edu/beta";
+#$metameme_url = "@SITE_URL@";
 $metameme_url = "http://metameme.sdsc.edu";
+#
+# You can change this if you wish to use a different JASPAR server
+$jaspar_root = "http://jaspar.genereg.net";
+$jaspar_url = "$jaspar_root/cgi-bin/jaspar_db.pl";
+#
 ################################################################################
 
 # requires
@@ -101,6 +103,8 @@ if ($action eq "MAST") {
   hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
   submit_metameme();
+} elsif ($action =~ /re-run GLAM2/){
+  submit_glam2();
 } elsif ($action =~ /MEME Man Page/){
   print_man("meme");
 } elsif ($action =~ /MAST Man Page/){
@@ -130,6 +134,23 @@ sub submit_metameme {
   $content = $request->content;
   print $content;
 } # submit_metameme
+
+#
+#
+# submit a GLAM2 query
+#
+sub submit_glam2 {
+  print "Content-type: text/html\n\n";
+  # Get the contents of the GLAM2 form and hash
+  foreach $pname (param()) { $params{$pname} = param($pname); }
+  undef $params{'action'};
+  # post the contents of the GLAM2 form to GLAM2
+  $ua = LWP::UserAgent->new();
+  my $req = POST "$glam2_url/cgi-bin/glam2.cgi", [%params];
+  my $request = $ua->request($req);
+  $content = $request->content;
+  print $content;
+} # submit_glam2
 
 #
 # Submit a MAST query
@@ -314,7 +335,7 @@ END
 
   # create the request
   $ua = LWP::UserAgent->new();
-  my $req = POST $tomtom_url,
+  my $req = POST "$tomtom_url/cgi-bin/tomtom.cgi",
     Content_Type => 'multipart/form-data',
     Content => [ 'query' => $pspm ];
   my $request = $ua->request($req);
