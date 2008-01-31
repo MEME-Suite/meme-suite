@@ -1,7 +1,9 @@
 #!@WHICHPYTHON@
 # Read GLAM2 output: write an HTML version of it
-import fileinput, os, tempfile
+import fileinput, os, tempfile, sys
 
+seq_file = ''
+address = ''
 version = ''
 commandline = ''
 alphabet = '?'
@@ -9,7 +11,37 @@ alignments = []
 freq_matrices = []
 state = 0
 
-for line in fileinput.input():
+usage = """
+USAGE: %s [options]
+\t-embed <seq_file>	embed <seq_file> contents as hidden field
+\t-addr <address>	embed email address <address> as hidden fields
+
+\tConvert glam2 output to HTML.
+
+\tReads standard input.
+\tWrites standard output.
+""" % (sys.argv[0])
+
+
+# parse command line
+i=1
+while i < len(sys.argv):
+  arg = sys.argv[i]
+  if (arg == "-embed"):
+    i += 1
+    try:    seq_file = sys.argv[i]
+    except:
+      print >> sys.stderr, usage; sys.exit(1)
+  elif (arg == "-addr"):
+    i += 1
+    try:    address = sys.argv[i]
+    except:
+      print >> sys.stderr, usage; sys.exit(1)
+  else:
+    print >> sys.stderr, "Unknown command line argument: " + arg; sys.exit(1)
+  i += 1
+
+for line in sys.stdin.readlines():
     fields = line.split()
 
     if state == 0:
@@ -166,7 +198,12 @@ print_pspm(imotif+1, f[0], f[1], f[2], alphabet)
 imotif += 1
 
 print '<h2>Replicates:</h2>'
-print '<p>Check that at least some of these are similar to the best motif found.  If not, there may well be an even better motif: <a href="http://meme.nbcr.net/meme2/glam2.html">re-run GLAM2</a> with more iterations to find it.</p>'
+print '<p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif: '
+if seq_file:
+  print '<input type="submit" name="action" value="re-run GLAM2">' 
+else:
+  print 're-run GLAM2'
+print 'with more iterations to find it.</p>'
 print '<p>'
 
 for a in alignments[1:]:
@@ -178,6 +215,30 @@ for a in alignments[1:]:
 if len(alignments) < 2:
     print '<strong>No replicates were performed!</strong>'
 print '</p>'
+
+# print the command line parameters as hidden fields
+fields = commandline.split()
+# assume first 4 words are to "glam2 -Q -O ." and last 2 are "n/p sequences"
+i = 4
+while i < len(fields)-2:
+    if (fields[i] == '-2'):
+	print '<input type="hidden" name="-2" value="1">'
+	i = i+1
+    else:
+	print '<input type="hidden" name="' + fields[i] + '" value="' + fields[i+1] + '">'
+	i = i+2
+# print the input sequences
+if seq_file:
+    f = open(seq_file, 'r')
+    print '<input type="hidden" name="data" value="' + f.read() + '">'
+    f.close()
+# print the email address
+if address:
+    f = open('address', 'r')
+    addr = f.read()
+    print '<input type="text" name="address" value="' + addr + '">'
+    print '<input type="text" name="address_verify" value="' + addr + '">'
+    f.close()
 
 # close the HTML:
 print '</form></body>'
