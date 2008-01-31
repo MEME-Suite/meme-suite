@@ -172,7 +172,7 @@ ALPHABET= <xsl:value-of select="$alphabet"/>
     </tt>
     <xsl:text>&#10;</xsl:text>
     <!-- Print hidden fields that are used to POST the MEME results to a web server. -->
-    <input type="hidden" name="name" value="{/MEME/training-file/@datafile}"/>
+    <input type="hidden" name="name" value="{/MEME/training_set/@datafile}"/>
     <xsl:text>&#10;</xsl:text>
     <input type="hidden" name="alphabet" value="{$alphabet}"/>
     <xsl:text>&#10;</xsl:text>
