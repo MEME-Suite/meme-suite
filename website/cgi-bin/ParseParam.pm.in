@@ -7,7 +7,7 @@
 ## $Log$
 ##
 
-parseParameters {
+sub parseParameters {
     my($key, $val, @in);
 
     if ($ENV{'REQUEST_METHOD'} eq "GET") {
