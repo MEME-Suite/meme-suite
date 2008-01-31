@@ -37,7 +37,7 @@ SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
 	  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
 	  -e 's%@MEME_DIR@%$(MEME_DIRECTORY)%' \
 	  -e 's%@S_VERSION@%$(VERSION)%' \
-	  -e 's%@SITE_URL@%$(SITE_URL)%' \
+	  -e 's%@SITE_URL@%$(URL)%' \
 	  -e 's%@OPAL@%$(OPAL_URL)%'
 
 

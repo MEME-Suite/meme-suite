@@ -1,4 +1,4 @@
-#!@WHICHPERL@ -Tw
+#!@WHICHPERL@
 # FILE: mhmm_process_request.cgi
 # AUTHOR: Haoyuan Zhu
 # CREATE DATE: 11-3-2001
@@ -10,6 +10,14 @@ use HTTP::Request::Common qw(POST);
 use LWP::UserAgent;
 use lib qw(@PERLLIBDIR@);
 use mhmm_globals;
+
+# get the directory for executables relative to working directory
+$scratch = "$MEME_LOGS";
+$bin = "$MEME_BIN";
+$cgidir = "$MEME_WEB";
+# email address of maintainer; this is set by the install script
+$maint = "$SITE_MAINTAINER";
+
 chdir ("$scratch") || die "Cannot cd to $scratch";
 
 #print_header();

@@ -56,14 +56,14 @@ use Globals;
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
 # You can change this if you wish to use a different TOMTOM server
-$tomtom_url = "@SITE_URL@";
+$tomtom_url = "@SITE_URL@/cgi-bin/tomtom.cgi";
 #
 # You can change this to use a different GLAM2 server
-$glam2_url = "@SITE_URL@";
+$glam2_url = "@SITE_URL@/cgi-bin/glam2.cgi";
 #
 # You can change this if you wish to use a different Meta-MEME server
-#$metameme_url = "@SITE_URL@";
-$metameme_url = "http://metameme.sdsc.edu";
+#$metameme_url = "http://metameme.sdsc.edu/cgi-bin/mhmm_process_request.cgi";
+$metameme_url = "@SITE_URL@/cgi-bin/mhmm_process_request.cgi";
 #
 # You can change this if you wish to use a different JASPAR server
 $jaspar_root = "http://jaspar.genereg.net";
@@ -102,9 +102,9 @@ if ($action eq "MAST") {
 } elsif ($action =~ /^View motif summary/) {
   hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
-  submit_metameme();
+  forward_query("$metameme_url");
 } elsif ($action =~ /re-run GLAM2/){
-  submit_glam2();
+  forward_query("$glam2_url")
 } elsif ($action =~ /MEME Man Page/){
   print_man("meme");
 } elsif ($action =~ /MAST Man Page/){
@@ -120,37 +120,21 @@ if ($action eq "MAST") {
 exit(0);
 
 #
-# submit a MetaMEME query
+# forward a query to another service
 #
-sub submit_metameme {
-  print_header("Submit MetaMEME Query");
-  # Get the contents of the MEME form and hash
-  foreach $pname (param()) { $params{$pname} = param($pname); }
-  # post the contents of the MEME form to MetaMEME
-  $ua = LWP::UserAgent->new();
-  my $req = POST "$metameme_url/cgi-bin/mhmm_process_request.cgi", [%params];
-  my $request = $ua->request($req);
- # $content = $ua->request($req)->as_string;
-  $content = $request->content;
-  print $content;
-} # submit_metameme
-
-#
-#
-# submit a GLAM2 query
-#
-sub submit_glam2 {
+sub forward_query {
+  my($cgi) = @_;
   print "Content-type: text/html\n\n";
-  # Get the contents of the GLAM2 form and hash
+  # Get the contents of the query
   foreach $pname (param()) { $params{$pname} = param($pname); }
   undef $params{'action'};
-  # post the contents of the GLAM2 form to GLAM2
+  # post the query
   $ua = LWP::UserAgent->new();
-  my $req = POST "$glam2_url/cgi-bin/glam2.cgi", [%params];
+  my $req = POST "$cgi", [%params];
   my $request = $ua->request($req);
   $content = $request->content;
   print $content;
-} # submit_glam2
+} # forward_query
 
 #
 # Submit a MAST query
@@ -191,8 +175,8 @@ sub mast_search {
 
   # read the submission form and remove the motifs field and put in inline motifs
   while (<MASTFORM>) {
-	if (/INPUT class=\"maininput\" NAME=\"motifs\"/) {# remove this line
-      print "MEME results on <B>$name</B>\n";
+    if (/INPUT class=\"maininput\" NAME=\"motifs\"/) {# remove this line
+      print "MEME results on: <B>$name</B>\n";
       # put the inline motifs here
       print "<INPUT TYPE = HIDDEN NAME = inline_name VALUE = \"MEME motifs from sequences in $name\">\n";
       print "<INPUT TYPE = HIDDEN NAME = inline_motifs VALUE = \n\"";
@@ -335,7 +319,7 @@ END
 
   # create the request
   $ua = LWP::UserAgent->new();
-  my $req = POST "$tomtom_url/cgi-bin/tomtom.cgi",
+  my $req = POST "$tomtom_url",
     Content_Type => 'multipart/form-data',
     Content => [ 'query' => $pspm ];
   my $request = $ua->request($req);
