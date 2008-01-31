@@ -26,7 +26,7 @@ var TREE_ITEMS = [
         ['</a><font class=menufont><b>MEME Suite Menu</b></font>', ,
                 ['</a><font class=menufont>Submit A Job</font>', ,
                         ['Discover New Motifs Using MEME', html_path+'meme.html'],
-                        ['Discover New Gapped Motifs Using GLAM2', html_path+'glam2.html'],
+                        ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
                         ['</a><font class=menufont><a href="search.html">Search Using Motifs</a></font>', , 
                           ['FIMO', html_path+'mast.html'],
                           ['MAST', html_path+'mast.html'],
