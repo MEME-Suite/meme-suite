@@ -23,6 +23,7 @@ static const double c_def = 1.44;  /* seems to work well, so does 1.21 */
 static const double u_def = 0.1;
 static const double q_def = 1e99;
 static const unsigned s_def = 1;
+static const int Q_def = FALSE;
 
 static void usage(void) {
   die("\
@@ -39,6 +40,7 @@ Main options (default settings):\n\
 -a: minimum number of aligned columns (%d)\n\
 -b: maximum number of aligned columns (%d)\n\
 -w: initial number of aligned columns (%d)\n\
+-Q: run quietly\n\
 ", default_output_dirname, r_def, n_def, z_def, a_def, b_def, w_def);
 }
 
@@ -70,6 +72,7 @@ Options (default settings):\n\
 -m: column-sampling moves per site-sampling move (%.1f)\n\
 -x: site sampling algorithm: 0=FAST 1=SLOW 2=FFT (%d)\n\
 -s: seed for pseudo-random numbers (%u)\n\
+-Q: run quietly\n\
 ",  default_output_dirname,
    r_def, n_def, z_def, a_def, b_def, w_def, D_def, E_def, I_def, J_def, q_def,
    t_def, c_def, u_def, m_def, x_def, s_def);
@@ -100,9 +103,10 @@ void getargs(args *a, int argc, char **argv) {
   a->dirichlet_file = NULL;
   a->bg_pseudo = q_def;
   a->seed = s_def;
+  a->quiet = Q_def;
 
   /* non-ANSI: */
-  while ((c = getopt(argc, argv, "hn:r:o:O:2a:b:z:w:D:E:I:J:pm:x:t:c:u:d:q:s:"))
+  while ((c = getopt(argc, argv, "hn:r:o:O:2a:b:z:w:D:E:I:J:pm:x:t:c:u:d:q:s:Q"))
 	 != -1) {
     switch (c) {
     case 'h':
@@ -210,6 +214,9 @@ void getargs(args *a, int argc, char **argv) {
       break;
     case 's':
       a->seed = xatou(optarg);
+      break;
+    case 'Q':
+      a->quiet = TRUE;
       break;
     case '?':
       usage();
