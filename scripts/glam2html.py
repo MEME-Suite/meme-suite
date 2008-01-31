@@ -181,7 +181,7 @@ def print_pspm(imotif, pspm, columns, sequences, alphabet):
     print '">'
     print '<input type="submit" name="action" value="View PSPM %d">' % (imotif)
     if alphabet == 'n':
-	print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="@SITE_URL@/tomtom">Tomtom</a>.</b>' % (imotif)
+	print '<br><input type="submit" name="action" value="Compare PSPM %d"><b> to known motifs in motif databases using <a href="@SITE_URL@/doc/tomtom.html">Tomtom</a>.</b>' % (imotif)
 
 def seqlogo(imotif, score):
     print '<table> <tr> <td> Score: <b>', score, '</b></td>'
