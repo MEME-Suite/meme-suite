@@ -179,7 +179,7 @@ void init(data *d) {
   init_col_sampler(&d->col_sampler, d);
   init_seq_order(d);
   // Create output directory.       
-  if (create_output_directory(d->a.out_dir, d->a.clobber, TRUE)) {
+  if (create_output_directory(d->a.out_dir, d->a.clobber, !d->a.quiet)) {
     die("Unable to create output directory %s.\n", d->a.out_dir);
   }
   // Open text output file

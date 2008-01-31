@@ -122,7 +122,7 @@ void optimise_aln(glam2_aln *best, data *d) {
 
   if (d->a.profile)
     putc('\n', d->out);
-  fprintf(stderr, "%d iterations\n", i);
+  if (!d->a.quiet) fprintf(stderr, "%d iterations\n", i);
 }
 
 void print_misc_info(FILE *fp, const data *d) {
@@ -162,8 +162,10 @@ int main(int argc, char **argv) {
 
   for (r = 0; r < d.a.runs; ++r) {
     glam2_aln *aln = &alns[r];
-    fprintf(stderr, "Run %d... ", r+1);
-    fflush(stderr);
+    if (!d.a.quiet) {
+      fprintf(stderr, "Run %d... ", r+1);
+      fflush(stderr);
+    }
     aln_init(aln, d.seqs.seqnum, d.a.max_width, d.alph.size);
     d.sm.underflow_flag = 1;  /* do we care about underflow in start_aln? */
     start_aln(aln, &d);
@@ -174,7 +176,8 @@ int main(int argc, char **argv) {
       print_aln_info(d.out, aln, &d);
   }
 
-  putc('\n', stderr);
+  if (!d.a.quiet) putc('\n', stderr);
+
   SORT(alns, d.a.runs, aln_cmp);
   if (!d.a.profile)
     print_alns(d.out, alns, &d);
