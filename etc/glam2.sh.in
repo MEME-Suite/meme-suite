@@ -26,10 +26,16 @@ cat > index.html << HERE
 HERE
 
 # Run GLAM2
-@BINARYDIR@/glam2 -O . $* > glam2.txt
+@BINARYDIR@/glam2 -Q -O . $* > glam2.txt
 
 # Convert output to HTML
-if ($status == 0) @BINARYDIR@/glam2html < glam2.txt > glam2.html
+set addr = ""
+set embed = ""
+if (-e embed_seqs) then
+  set embed = "-embed $argv[$#argv]"
+  set addr = `cat address`
+endif
+if ($status == 0) @BINARYDIR@/glam2html $embed -addr "$addr" < glam2.txt > glam2.html
 
 #
 # finish the index file
