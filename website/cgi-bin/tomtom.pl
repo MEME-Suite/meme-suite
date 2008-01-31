@@ -11,11 +11,9 @@
 # 1) Create the tomtom input form
 # 2) Parse input form and execute query on local host
 
-use CGI;
-use lib qw(/home/tbailey/trunk/INSTALLED/lib/perl);
+use lib qw(@PERLLIBDIR@);
 use Globals;
 use Validation;
-use CGI qw/:standard/;          # use the CGI package
 require "ParseParam.pm";
 
 $BIN_DIR = "$MEME_BIN";         # directory for executables
@@ -34,6 +32,8 @@ if (! $PARAMETERS{ACTION}) {
   print_form();
 } else {
   run_query();
+  system("chmod 0777 $OUT_DIR/$RES_DIR/*"); # make all files deletable
+
 }
 
 ################################################################################
@@ -156,7 +156,7 @@ EOF
 	      <td><input type="submit" name="action" value="Search with Example Motif"></td>
 	    <tr>
 	      <td colspan="2">
-		Paste your DNA motif here:<br>
+		<b>Paste your DNA motif here:</b><br>
 		<textarea name="query" rows="4" cols="100"></textarea>
 	      </td>
 	    </tr>
@@ -168,7 +168,7 @@ EOF
   print <<EOF
 	  <tr>
 	    <td>
-	      Select the DNA Motif Database to search:<br>
+	      <b>Select the DNA Motif Database to search:</b><br>
 	      <!-- <Select> -->
 	      <select name="TARGET_DB">
 	      <option selected value="jaspar">JASPAR CORE
@@ -177,10 +177,14 @@ EOF
 	      </select>
 	      <!-- </Select> -->
 	    </td>
+            <td>
+	      <b>(Optional)</b> Enter a description of your motif here:
+	      <input class="maininput" type="text" name="description" size="40"></input>
+            </td>
 	  </tr>
 	  <tr>
 	    <td>
-	      Select the Motif Column Comparison Function:<br>
+	      <b>Select the Motif Column Comparison Function:</b><br>
 	      <!-- <Select> -->
 	      <select name="DIST">
 	      <option selected value="pearson">Pearson correlation coefficient (pearson)
@@ -275,14 +279,9 @@ TOMTOM - Job Status Report
 <meta name="author" content="Timothy Bailey\">
 </head>
 <body>
-<center><h2>TOMTOM Job Status Report</h2></center>
-<h2> Your results will be <a href="$final_out"> here</a>.<h2>
 EOF
     ;
 
-  #parseParameters();
-
-  # set the file mask
   # create jaspar formatted query
   $jaspar = "$OUT_DIR/$RES_DIR/query.pfm";
   open (OUT, ">$OUT_DIR/$RES_DIR/query.pfm");
@@ -292,6 +291,14 @@ EOF
   } else {
     $query = $PARAMETERS{QUERY};
   }
+
+  # check query
+  unless ($query =~ /\S/) {
+    whine("You must enter a motif.");
+    return(1);
+  }
+
+  # create paramteter string
   $string = join(" ", %PARAMETERS);
   print OUT $query;
   close OUT;
@@ -300,7 +307,9 @@ EOF
   # Make meme formatted query
   $meme = "$OUT_DIR/$RES_DIR/query.meme";
   $err = "$OUT_DIR/$RES_DIR/jaspar2meme.err";
-  $status = system("$BIN_DIR/jaspar2meme -pseudo 1e-6 -pfm $OUT_DIR/$RES_DIR 1> $meme 2> $err");
+  $description = $PARAMETERS{DESCRIPTION};	# user input description
+  $description =~ s/\s+/_/g;
+  $status = system("$BIN_DIR/jaspar2meme -pseudo 1e-6 -pfm -descr \'$description\' $OUT_DIR/$RES_DIR 1> $meme 2> $err");
   chmod 0777, "$meme";
   $error = `cat $err`; unlink "$err";
   if ($status) {
@@ -323,6 +332,8 @@ EOF
   # set up distance measurement type
   $dist = $PARAMETERS{DIST};
 
+  print "<center><h2>TOMTOM Job Status Report</h2></center>\n";
+  print "<h2> Your results will be <a href='$final_out'> here</a>.<h2>\n";
   print "<p><h2>Running...</h2></p>\n";
 
   # run tomtom
@@ -346,9 +357,6 @@ EOF
     }
   }
   print " </body> </html>\n";
-
-  # make all files deletable
-  system("chmod 0777 $OUT_DIR/$RES_DIR/*");
 
 } # run_query
 
