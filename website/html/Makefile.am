@@ -52,7 +52,7 @@ COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 
 memehtmldir = $(WEBDIR)
 if MEME
-INFILES = intro.in meme.in mast.in glam2.in meme-install.in
+INFILES = intro.in meme.in mast.in meme-install.in
 IN_FORMATTED = ${INFILES:.in=.html}
 HEAD = head-copyright
 TAIL = tail-copyright
@@ -63,7 +63,7 @@ JSFILES = \
 	glam2-template-header.js \
 	style-default.css
 MEME_FILES = $(JSFILES) \
-  cite.html \
+        cite.html \
 	general-faq.html \
 	help_alphabet.html \
 	help_distribution.html \
@@ -85,7 +85,7 @@ MEME_FILES = $(JSFILES) \
 	motif-format.html \
 	papers.html \
 	release_notes.html \
-  search.html
+        search.html
 
 MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
 
