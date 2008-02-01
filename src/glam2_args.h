@@ -29,7 +29,7 @@ typedef struct {
   unsigned seed;  /* seed for random number generator */
   const char *alph_name;  /* "n" = nucleotide, "p" = protein */
   const char *seq_file;
-  const int quiet;
+  int quiet;
 } args;
 
 void printargs(FILE *fp, int argc, char **argv);
