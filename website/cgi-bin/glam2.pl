@@ -72,6 +72,34 @@ Content-Type: text/html
 <!--- provide relative path to html directory (parent of cgi-bin) --->   
 <script language="javascript" type="text/javascript">var html_path = "../"</script> 
 <script src="../template-css.js" type="text/javascript"></script>
+<script language="javascript" type="text/javascript">
+<!--
+
+function check(form) {
+        var email = form.address.value;
+        var email_verify = form.address_verify.value;
+
+        if(!email) {
+                alert("Please fill in the 'e-mail address' field.");
+                return false;
+        }
+        if(!email_verify) {
+                alert("Please fill in the 'Re-enter e-mail address' field.");
+                return false;
+        }
+        if(!email.match(email_verify)) {
+                alert("E-mail addresses do not match.");
+                return false;
+        }
+        if(!email_verify.match(email)) {
+                alert("E-mail addresses do not match.");
+                return false;
+        }
+}
+
+
+-->
+</script>
 </head>
 <body class="body">
 <script src="../glam2-template-header.js" type="text/javascript"></script>
@@ -193,7 +221,7 @@ EOF
             </tr>
           </table>
           <p align="center">
-            <INPUT TYPE="SUBMIT" name="action" value="Start search">
+            <INPUT TYPE="SUBMIT" name="action" value="Start search" onClick="return check(this.form)">
 &nbsp &nbsp &nbsp
             <INPUT TYPE="RESET" value="Clear Input">
           <P align="center">Please send comments and questions to: <A HREF="mailto:&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;">click here</A.
