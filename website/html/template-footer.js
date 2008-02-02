@@ -9,16 +9,22 @@
  * initial revision. enabling styling with js and css
  *
  */
+/* 
+   Note: all relative links require "html_path+" to work in both
+   the html/ and cgi-bin/ directories.
+   The global html_path is defined in template-css.js, or by the user
+   prior to calling that script.
+*/
 document.write('\
     <table align="center">\
       <tr>\
-        <td><a href="intro.html">Introduction</a></td>\
-        <td><a href="general-faq.html">FAQ</a></td>\
+        <td><a href="' + html_path + 'intro.html">Introduction</a></td>\
+        <td><a href="' + html_path + 'general-faq.html">FAQ</a></td>\
         <td><a href="https://www.nbcr.net/forum/viewforum.php?f=5">Forum</a></td>\
-        <td><a href="release_notes.html">Release Notes</a></td>\
-        <td><a href="papers.html">Papers</a></td>\
-        <td><a href="meme-download.html">Download</a></td>\
-        <td><a href="COPYRIGHT.html">License</a></td>\
+        <td><a href="' + html_path + 'release_notes.html">Release Notes</a></td>\
+        <td><a href="' + html_path + 'papers.html">Papers</a></td>\
+        <td><a href="' + html_path + 'meme-download.html">Download</a></td>\
+        <td><a href="' + html_path + 'COPYRIGHT.html">License</a></td>\
       </tr>\
     </table>\
 ');
