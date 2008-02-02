@@ -236,8 +236,8 @@ if seq_file:
 if address:
     f = open('address', 'r')
     addr = f.read()
-    print '<input type="text" name="address" value="' + addr + '">'
-    print '<input type="text" name="address_verify" value="' + addr + '">'
+    print '<input type="hidden" name="address" value="' + addr + '">'
+    print '<input type="hidden" name="address_verify" value="' + addr + '">'
     f.close()
 
 # close the HTML:
