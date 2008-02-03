@@ -55,6 +55,9 @@ use Globals;
 # You can change this if you wish to use a different BLOCKS server
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
+# You can change this to use a different GLAM2 server
+$mast_url = "@SITE_URL@/cgi-bin/mast-opal.cgi";
+#
 # You can change this if you wish to use a different TOMTOM server
 $tomtom_url = "@SITE_URL@/cgi-bin/tomtom.cgi";
 #
@@ -65,10 +68,6 @@ $glam2_url = "@SITE_URL@/cgi-bin/glam2.cgi";
 #$metameme_url = "http://metameme.sdsc.edu/cgi-bin/mhmm_process_request.cgi";
 $metameme_url = "@SITE_URL@/cgi-bin/mhmm_process_request.cgi";
 #
-# You can change this if you wish to use a different JASPAR server
-$jaspar_root = "http://jaspar.genereg.net";
-$jaspar_url = "$jaspar_root/cgi-bin/jaspar_db.pl";
-#
 ################################################################################
 
 # requires
@@ -76,9 +75,6 @@ $jaspar_url = "$jaspar_root/cgi-bin/jaspar_db.pl";
 use CGI qw/:standard/;			# use the CGI package
 use HTTP::Request::Common qw(POST);
 use LWP::UserAgent;
-
-# get the directories relative to working directory
-$root = "..";
 
 #
 # get the action (type of submit button pressed) and branch on it
@@ -132,7 +128,7 @@ sub forward_query {
   $ua = LWP::UserAgent->new();
   my $req = POST "$cgi", [%params];
   my $request = $ua->request($req);
-  $content = $request->content;
+  my $content = $request->content;
   print $content;
 } # forward_query
 
@@ -141,58 +137,32 @@ sub forward_query {
 #
 sub mast_search {
   my($nmotifs) = @_;
+  my(%params);
 
   print "Content-type: text/html\n\n";		# start form
 
-  #
-  # get the fields MAST needs
-  #
-  $url = param('url');
-  $name = param('name');
-  $alphabet = param('alphabet');
-  for ($i=1; $i<=$nmotifs; $i++) {		# get the per-motif fields
-    $block[$i] = param('BLOCKS'.$i);		# BLOCKS
-    $pssm[$i] = param('pssm'.$i);		# pssm
-    $pspm[$i] = param('pspm'.$i);		# pspm
-  }
-
-  #
   # check input
-  #
   if ($nmotifs <= 0) {
-    print "<PRE>There are no valid motifs in your MEME file.</PRE>\n";
+    print_header("MAST Search");
+      print "<html><body><PRE>There are no valid motifs in your MEME file.</PRE></body>/html>\n";
     exit(1);
   }
 
-  #
-  # create a mast submission form by replacing the motif-file field
-  # with the in-line motifs
-  #
-
-  # open the mast submission form
-  open(MASTFORM, "< $root/mast.html") || 
-    die("Cannot open MAST submission form mast.html: $!");
-
-  # read the submission form and remove the motifs field and put in inline motifs
-  while (<MASTFORM>) {
-    if (/INPUT class=\"maininput\" NAME=\"motifs\"/) {# remove this line
-      print "MEME results on: <B>$name</B>\n";
-      # put the inline motifs here
-      print "<INPUT TYPE = HIDDEN NAME = inline_name VALUE = \"MEME motifs from sequences in $name\">\n";
-      print "<INPUT TYPE = HIDDEN NAME = inline_motifs VALUE = \n\"";
-      print "ALPHABET= $alphabet\n";
-      for ($i=1; $i<=$nmotifs; $i++) { print(param('pssm'.$i)); }
-      print "\">\n";
-    } elsif (/^\s*ACTION =/) {			# use specified url for MAST
-      print "ACTION = \"$url/cgi-bin/mast.cgi\"\n";
-    } elsif (/\/HEAD/) {
-      print "<BASE HREF=\"$url/\">";	# base url 
-    } else {
-      print;					# copy other lines
-    }
+  # set up the parameters to pass to MAST
+  $params{'inline_name'} = param('name');
+  $params{'inline_motifs'} = "ALPHABET= " . param('alphabet') . "\n";
+  for ($i=1; $i<=$nmotifs; $i++) { 
+    $params{'inline_motifs'} .= param('pssm'.$i); 
   }
-  close(MASTFORM);
-} # mast_search
+  $params{'address'} = $params{'address_verify'} = param('address');
+  
+  # post the query
+  my $ua = LWP::UserAgent->new();
+  my $req = POST "$mast_url", [%params];
+  my $request = $ua->request($req);
+  my $content = $request->content;
+  print $content;
+} # mast_search 
 
 #
 # view a hidden field
@@ -291,12 +261,8 @@ sub submit_pspm_to_tomtom {
   my($number) = @_;
   my($pspm, @fields, $i, $n, $w, $row, $col);
 
-  #print_header("Search databases with motif $number");
-  print <<END; 
-Content-type: text/html
+  print "Content-type: text/html\n\n";
 
-END
-    ;
   # get the motif PSPM 
   $_ = param('pspm'.$number);
   @fields = split;
@@ -354,7 +320,7 @@ sub print_header {
 Content-type: text/html
 
 <HTML>
-<TITLE> MEME - $action</TITLE>
+<TITLE> MEME SUITE - $action</TITLE>
 <BODY BACKGROUND=\"../images/bkg.jpg\">
 END
 } # print_header

@@ -525,7 +525,7 @@ sub get_alph
 sub submit
 {
   $meme = OpalServices->new(service_url => $service_url);
-  $args = "sequences ".$switches." -oc . -nostatus -sf ".$datafile_name;
+  $args = "sequences -sf $datafile_name $switches";
 
   #
   # start OPAL requst

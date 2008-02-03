@@ -82,6 +82,7 @@ ETCFILES = \
     template.eps \
     template.svg \
     mast_db.list \
+    mast_db_names \
     mast_upstream_db.list \
     prior1.plib \
     prior30.plib \

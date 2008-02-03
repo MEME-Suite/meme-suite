@@ -18,19 +18,19 @@ ftp.ncbi.nih.gov/blast/db/FASTA/nr.gz nr.aa
 ftp.ncbi.nih.gov/blast/db/FASTA/nt.gz nr.na 
 ftp.ncbi.nih.gov/blast/db/FASTA/month.aa.gz month.aa 
 ftp.ncbi.nih.gov/blast/db/FASTA/month.nt.gz month.na 
-ftp.ncbi.nih.gov/blast/db/FASTA/swissprot.gz swissprot 
+ftp.ncbi.nih.gov/blast/db/FASTA/swissprot.gz swissprot.aa 
 # ftp.ncbi.nih.gov/blast/db/FASTA/est.Z est 
-ftp.ncbi.nih.gov/blast/db/FASTA/sts.gz sts 
-ftp.ncbi.nih.gov/blast/db/FASTA/vector.gz vector 
+ftp.ncbi.nih.gov/blast/db/FASTA/sts.gz sts.na 
+ftp.ncbi.nih.gov/blast/db/FASTA/vector.gz vector.na
 ftp.ncbi.nih.gov/blast/db/FASTA/mito.aa.gz mito.aa 
 ftp.ncbi.nih.gov/blast/db/FASTA/mito.nt.gz mito.na 
-ftp.ncbi.nih.gov/blast/db/FASTA/htgs.gz htg 
+ftp.ncbi.nih.gov/blast/db/FASTA/htgs.gz htg.na 
 ftp.ncbi.nih.gov/blast/db/FASTA/drosoph.aa.gz drosoph.aa 
 ftp.ncbi.nih.gov/blast/db/FASTA/drosoph.nt.gz drosoph.na 
-ftp.ncbi.nih.gov/blast/db/FASTA/est_human.gz est_human 
-ftp.ncbi.nih.gov/blast/db/FASTA/est_mouse.gz est_mouse 
-ftp.ncbi.nih.gov/blast/db/FASTA/est_others.gz est_others 
-ftp.ncbi.nih.gov/blast/db/FASTA/gss.gz gss 
+ftp.ncbi.nih.gov/blast/db/FASTA/est_human.gz est_human.na 
+ftp.ncbi.nih.gov/blast/db/FASTA/est_mouse.gz est_mouse.na 
+ftp.ncbi.nih.gov/blast/db/FASTA/est_others.gz est_others.na
+ftp.ncbi.nih.gov/blast/db/FASTA/gss.gz gss.na 
 ftp.ncbi.nih.gov/blast/db/FASTA/ecoli.aa.gz ecoli.aa 
 ftp.ncbi.nih.gov/blast/db/FASTA/ecoli.nt.gz ecoli.na 
 ftp.ncbi.nih.gov/blast/db/FASTA/yeast.aa.gz yeast.aa 
@@ -41,13 +41,13 @@ ftp.ncbi.nih.gov/blast/db/FASTA/alu.n.gz alu.na
 # ftp.ncbi.nih.gov/pub/jmc/alu/ALU.327.6trans.UNIQUE_ID alu.aa 
 # ftp.ncbi.nih.gov/pub/jmc/alu/ALU.327.dna.ref alu.na 
 #
-ftp.ncbi.nih.gov/genbank/rel153.fsa_aa.gz genpept 
+ftp.ncbi.nih.gov/genbank/rel153.fsa_aa.gz genpept.aa 
 #
 ftp.sanger.ac.uk/pub/databases/wormpep/wormpep c_elegans.aa 
 ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.dna c_elegans.na 
 ftp.sanger.ac.uk/pub/wormbase/sequences/ALL_COSMIDS/allcmid.gz c_elegans_cosmids.na 
 #
-ftp.ncbi.nih.gov/repository/EPD/views/epd86.seq epd 
+ftp.ncbi.nih.gov/repository/EPD/views/epd86.seq epd.na 
 ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_AMINO.Z kabat.aa
 ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_BASES.Z kabat.na
 #

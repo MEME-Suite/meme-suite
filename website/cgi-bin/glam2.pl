@@ -52,7 +52,8 @@ if (! $action) {
   run_query();
 }
 
-################################################################################# Subroutines
+################################################################################# 
+# Subroutines
 ################################################################################
 
 #
@@ -96,8 +97,6 @@ function check(form) {
                 return false;
         }
 }
-
-
 -->
 </script>
 </head>
@@ -228,7 +227,7 @@ EOF
           </fieldset>
         </form>
 
-<script src="template-footer.js" type="text/javascript"></script>
+<script src="../template-footer.js" type="text/javascript"></script>
 </body>
 </html>
 
@@ -283,7 +282,6 @@ sub check_params
 
   # change working directory to LOGS
   chdir($logs) || &whine("Can't cd to $logs");
-
 
   # check that valid email address was provided
   &check_address;
@@ -499,7 +497,7 @@ sub run_query
   #
   unlink $raw_seqs;
   unlink $fasta_seqs;
-  unlink "$cooked_seqs";
+  unlink $cooked_seqs;
 
   #
   # print error message

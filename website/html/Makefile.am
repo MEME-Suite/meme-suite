@@ -52,7 +52,7 @@ COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 
 memehtmldir = $(WEBDIR)
 if MEME
-INFILES = intro.in meme.in mast.in meme-install.in
+INFILES = intro.in meme.in meme-install.in
 IN_FORMATTED = ${INFILES:.in=.html}
 HEAD = head-copyright
 TAIL = tail-copyright

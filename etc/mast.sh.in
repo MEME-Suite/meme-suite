@@ -22,7 +22,6 @@ cat > index.html << HERE
 
 <hr>
 <h2>MAST Job $jobid</h2>
-<hr>
 HERE
 
 #
@@ -31,7 +30,6 @@ HERE
 set motifs = $1; shift
 set db = $1; shift
 
-#
 # append the local database path unless DB is an uploaded database
 #
 if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
@@ -46,6 +44,8 @@ if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 
 #
 # run MAST 
+#
+echo "<ul><li>@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt</li></ul><hr>" >> index.html
 #
 @BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt
 # Create html output

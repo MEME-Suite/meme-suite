@@ -22,10 +22,11 @@ cat > index.html << HERE
 
 <hr>
 <h2>GLAM2 Job $jobid</h2>
-<hr>
 HERE
 
 # Run GLAM2
+echo "<ul><li>@BINARYDIR@/glam2 -Q -O . $* > glam2.txt</li></ul><hr>" >> index.html
+#
 @BINARYDIR@/glam2 -Q -O . $* > glam2.txt
 
 # Convert output to HTML

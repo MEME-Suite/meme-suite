@@ -28,11 +28,11 @@ var TREE_ITEMS = [
                         ['Discover New Motifs Using MEME', html_path+'meme.html'],
                         ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
                         ['</a><font class=menufont><a href="search.html">Search Using Motifs</a></font>', , 
-                          ['FIMO', html_path+'mast.html'],
-                          ['MAST', html_path+'mast.html'],
-                          ['Beadstring', html_path+'mast.html'],
+                          ['FIMO', html_path+'cgi-bin/mast-opal.cgi'],
+                          ['MAST', html_path+'cgi-bin/mast-opal.cgi'],
+                          ['Beadstring', html_path+'cgi-bin/mast-opal.cgi'],
                           ['MCAST', html_path+'mcast.html'],
-                          ['MIAO', html_path+'mast.html']
+                          ['MIAO', html_path+'cgi-bin/mast-opal.cgi']
                         ],
                         ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi']
                 ],

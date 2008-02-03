@@ -49,7 +49,7 @@
       <H3> The MEME/MAST system allows you to
         <OL>
           <LI> <A HREF="meme.html">discover</A> motifs (highly conserved regions) in groups of related DNA or protein sequences using <A HREF="meme-intro.html">MEME</A> and,
-          <LI> <A HREF="mast.html">search</A> sequence databases using motifs using <A HREF="mast-intro.html">MAST</A>.
+          <LI> <A HREF="cgi-bin/mast-opal.cgi">search</A> sequence databases using motifs using <A HREF="mast-intro.html">MAST</A>.
         </OL>
       </H3>
       <HR>

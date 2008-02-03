@@ -22,11 +22,11 @@ cat > index.html << HERE
 
 <hr>
 <h2>MEME Job $jobid</h2>
-<hr>
 HERE
 
 # Run MEME
-@BINARYDIR@/meme $* > meme.html
+echo "<ul><li>@BINARYDIR@/meme $* > meme.html</li></ul><hr>" >> index.html
+@BINARYDIR@/meme $* -oc . -nostatus > meme.html
 cp @APPCONFIGDIR@/meme.xsl .
 
 # Run MAST on output of MEME and the input sequences
