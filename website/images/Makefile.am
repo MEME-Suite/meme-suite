@@ -20,7 +20,8 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if MEME
-MEME_IMAGES = acb_logo.png \
+MEME_IMAGES = \
+		    acb_logo.png \
 	            bkg.jpg \
 	            mast.png \
 	            meme.png \
@@ -28,6 +29,7 @@ MEME_IMAGES = acb_logo.png \
 	            memesuite.eps \
 	            memesuite.fig \
 		    glam2_logo.png \
+		    glam2scan_logo.png \
 	            nbcr_logo.png \
 	            pasteur_logo.png \
 	            sdsc_logo.png \
