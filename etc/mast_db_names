@@ -1,0 +1,9 @@
+none	none	none	-----Assorted Databases-----
+c_elegans	c_elegans.aa	none	C. elegans (coding)
+drosoph	drosoph.aa	none	Drosophila
+epd 	none 	epd	epd
+none	none	none	-----Genbank Single Organism Databases-----
+Aeropyrum_pernix_K1	Aeropyrum_pernix_K1.aa	none	Aeropyrum pernix K1
+none	none	none	-----Upstream Sequence Databases----- 
+B.subtilis_upstream	none	bsubtilis_-500_50.na	B. subtilis (upstream)
+S.cerevisiae_upstream	none	yeast_-950_50.na	S. cerevisiae (upstream)

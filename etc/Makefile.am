@@ -167,7 +167,7 @@ glam2scan.sh: glam2scan.sh.in
 
 CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
              meme_config.xml mast_config.xml glam2_config.xml \
-	     meme-mast.sh mast.sh glam2.sh glam2scan.sh
+	     meme-mast.sh mast.sh glam2.sh glam2scan.sh glam2scan_config.xml
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
              meme_config.xml.in mast_config.xml.in glam2_config.xml.in \
