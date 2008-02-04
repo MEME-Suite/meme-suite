@@ -246,7 +246,7 @@ int main(int argc, char **argv) {
   getargs(&d.a, argc, argv);
   init(&d);
 
-  fputs("GLAM2scan\nVersion "
+  fputs("GLAM2SCAN\nVersion "
 #include "glam2_version.h"
 	"\n\n", d.out);
   printargs(d.out, argc, argv);

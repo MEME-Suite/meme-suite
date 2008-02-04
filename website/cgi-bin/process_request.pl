@@ -64,6 +64,9 @@ $tomtom_url = "@SITE_URL@/cgi-bin/tomtom.cgi";
 # You can change this to use a different GLAM2 server
 $glam2_url = "@SITE_URL@/cgi-bin/glam2.cgi";
 #
+# You can change this to use a different GLAM2SCAN server
+$glam2scan_url = "@SITE_URL@/cgi-bin/glam2scan.cgi";
+#
 # You can change this if you wish to use a different Meta-MEME server
 #$metameme_url = "http://metameme.sdsc.edu/cgi-bin/mhmm_process_request.cgi";
 $metameme_url = "@SITE_URL@/cgi-bin/mhmm_process_request.cgi";
@@ -101,6 +104,10 @@ if ($action eq "MAST") {
   forward_query("$metameme_url");
 } elsif ($action =~ /re-run GLAM2/){
   forward_query("$glam2_url")
+} elsif ($action =~ /^Scan alignment (\d+)/) {
+  $params{'inline_name'} = "alignment_$1";
+  $params{'inline_aln'} = param('aln'.$1);
+  forward_query("$glam2scan_url")
 } elsif ($action =~ /MEME Man Page/){
   print_man("meme");
 } elsif ($action =~ /MAST Man Page/){

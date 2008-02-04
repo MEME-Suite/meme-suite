@@ -224,20 +224,19 @@ glam2scan_SOURCES = glam2_alignment.c \
                     glam2_alignment.h \
                     glam2_alphabet.c \
                     glam2_alphabet.h \
-                    glam2_args.c \
-                    glam2_args.h \
-                    glam2_dirichlet.c \
-                    glam2_dirichlet.h \
                     glam2_dna_prior.c \
                     glam2_dna_prior.h \
                     glam2_fasta.c \
                     glam2_fasta.h \
+		    glam2_dirichlet.c \
+		    glam2_dirichlet.h \
                     glam2_heap.c \
                     glam2_heap.h \
                     glam2_motif.c \
                     glam2_motif.h \
                     glam2_scan.c \
                     glam2_scan.h \
+                    glam2_scan_args.c \
                     glam2_scan_args.h \
                     glam2_scan_init.c \
                     glam2_scan_init.h \

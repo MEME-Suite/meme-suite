@@ -8,6 +8,7 @@ version = ''
 commandline = ''
 alphabet = '?'
 alignments = []
+text_alignments = []
 freq_matrices = []
 state = 0
 
@@ -70,12 +71,15 @@ for line in sys.stdin.readlines():
             keypos = fields[0]
             aln = []
             alignments.append([score, keypos, aln])
+            text_aln = line
+            text_alignments.append(text_aln)
             state += 1
 
     elif state == 3:
         if len(fields) == 6:
             assert len(fields[2]) == len(keypos)
             aln.append(fields)
+            text_alignments[len(text_alignments)-1] += line
         else:
             state += 1
 
@@ -136,7 +140,9 @@ print '</head>'
 print '<body>'
 print '<h1>GLAM2: Gapped Local Alignment of Motifs</h1>'
 print '<p style="font-family: monospace">', version, '<br>', commandline, '</p>'
-print '<p>If you use this program in your research, please cite:<b> MC Frith, NFW Saunders, B Kobe, TL Bailey (2008) Discovering sequence motifs with arbitrary insertions and deletions, PLoS Computational Biology (in press)</b></p>'
+print '<p>If you use this program in your research, please cite:<b> \
+MC Frith, NFW Saunders, B Kobe, TL Bailey (2008) Discovering sequence motifs with arbitrary insertions and deletions, PLoS Computational Biology (in press). \
+</b></p>'
 print '<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="@SITE_URL@/cgi-bin/process_request.cgi">'
 print '<ul>'
 #print '<li><a href="">Search sequence databases with this motif</a> using GLAM2SCAN.</li>'
@@ -170,6 +176,10 @@ def alntable(aln, keypos):
     print '</tbody>'
     print '</table>'
 
+def print_aln(imotif, text_aln):
+    print '<input type="submit" name="action" value="Scan alignment %d"><b> against sequence databases using <a href="@SITE_URL@/doc/glam2scan_man.html">GLAM2CAN.<a></b>' % (imotif)
+    print '<input type="hidden" name="aln' + str(imotif) + '" value="\n' + text_aln + '"><br>'
+
 def print_pspm(imotif, pspm, columns, sequences, alphabet):
     print '<input type="hidden" name="pspm' + str(imotif) + '" value="'
     print 'letter-probability matrix: alength= ' + str(alen),
@@ -188,29 +198,25 @@ def seqlogo(imotif, score):
     print '<td rowspan=2><img src="logo' + str(imotif) + '.png"></td></tr>'
     print '<tr><th><a href="logo_ssc' + str(imotif) + '.png">logo with ssc</a></td></tr></table>'
 
-print '<h2>Best Motif Found:</h2>'
-imotif = 0
-a = alignments[0]
-alntable(a[2], a[1])
-seqlogo(imotif+1, a[0])
-f = freq_matrices[imotif]
-print_pspm(imotif+1, f[0], f[1], f[2], alphabet)
-imotif += 1
-
-print '<h2>Replicates:</h2>'
-print '<p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif: '
-if seq_file:
-  print '<input type="submit" name="action" value="re-run GLAM2">' 
-else:
-  print 're-run GLAM2'
-print 'with more iterations to find it.</p>'
-print '<p>'
-
-for a in alignments[1:]:
-    seqlogo(imotif+1, a[0])
+for imotif in range(len(alignments)):
+    a = alignments[imotif]
+    t = text_alignments[imotif]
     f = freq_matrices[imotif]
+    if imotif == 0:
+	print '<h2>Best Motif Found:</h2>'
+	alntable(a[2], a[1])
+    elif imotif == 1:
+	print '<h2>Replicates:</h2>'
+	print '<p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif: '
+	if seq_file:
+	  print '<input type="submit" name="action" value="re-run GLAM2">' 
+	else:
+	  print 're-run GLAM2'
+	print 'with more iterations to find it.</p>'
+	print '<p>'
+    seqlogo(imotif+1, a[0])
+    print_aln(imotif+1, t)
     print_pspm(imotif+1, f[0], f[1], f[2], alphabet)
-    imotif += 1
 
 if len(alignments) < 2:
     print '<strong>No replicates were performed!</strong>'
@@ -218,19 +224,23 @@ print '</p>'
 
 # print the command line parameters as hidden fields
 fields = commandline.split()
-# assume first 4 words are to "glam2 -Q -O ." and last 2 are "n/p sequences"
-i = 4
+i = 1
 while i < len(fields)-2:
-    if (fields[i] == '-2'):
-	print '<input type="hidden" name="-2" value="1">'
+    # simple flags
+    if (fields[i] == '-2' or fields[i] == '-Q'):
+	print '<input type="hidden" name="' + fields[i] + '" value="1">'
 	i = i+1
-    else:
+    else:	# switches with values
 	print '<input type="hidden" name="' + fields[i] + '" value="' + fields[i+1] + '">'
 	i = i+2
+print '<input type="hidden" name="alphabet" value="' + fields[i] + '">'
+i = i+1
+print '<input type="hidden" name="seq_file" value="' + fields[i] + '">'
+
 # print the input sequences
 if seq_file:
     f = open(seq_file, 'r')
-    print '<input type="hidden" name="data" value="' + f.read() + '">'
+    print '<input type="hidden" name="data" value="\n' + f.read() + '">'
     f.close()
 # print the email address
 if address:

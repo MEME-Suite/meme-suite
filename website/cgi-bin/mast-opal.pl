@@ -132,21 +132,22 @@ EOF
   if (! $inline_motifs) {
     print <<EOF
             <p>
-            Your <A HREF="../mast-input.html#motif-file"><B>motif</B></A> file:
-            <INPUT class="maininput" NAME="motifs" TYPE="file">
-            <BR>
-            <A HREF="../examples/sample-motif.dna">Sample DNA motif</A>, right click and "save target as" to download </td>
+	      Your <A HREF="../mast-input.html#motif-file"><B>motif</B></A> file:
+	      <INPUT class="maininput" NAME="motifs" TYPE="file">
+	      <BR>
+              <A HREF="../examples/sample-motif.dna">Sample DNA motif</A>, right click and "save target as" to download.
             </p>
-
+          </td>
 EOF
      ;
   } else {
     print <<EOF
-    <p>
-    <h3>MAST will search using your previously provided motifs. (MEME motifs from sequences in file <tt>'$inline_name'</tt>)</h3>
-    <input type="hidden" name="inline_motifs" value="$inline_motifs">
-    <input type="hidden" name="inline_name" value="MEME_motifs_from_sequences_in_file_$inline_name">
-    </p>
+	    <p>
+	      <h3>MAST will search using your previously provided motifs. (MEME motifs from sequences in file <tt>'$inline_name'</tt>)</h3>
+	      <input type="hidden" name="inline_motifs" value="$inline_motifs">
+	      <input type="hidden" name="inline_name" value="MEME_motifs_from_sequences_in_file_$inline_name">
+	    </p>
+          </td>
 EOF
       ;
   }
@@ -154,10 +155,10 @@ EOF
   # print the list of databases
   print <<EOF
           <td valign="top"><A HREF="../mast-input.html#databases">Sequence database</A> to search--select <B>one</B> of the following:
-                <br>
-                A <A HREF="../mast-databases.html"><B>MAST database</B></A>:
-                <SELECT NAME = "database">
-		  <OPTION SELECTED VALUE = 'none none none'>
+	    <p>
+	      A <A HREF="../mast-databases.html"><B>MAST database</B></A>:
+	      <SELECT NAME = "database">
+		<OPTION SELECTED VALUE = 'none none none'>
 EOF
     ;
 
@@ -170,28 +171,27 @@ EOF
 
   # finish form
   print <<EOF
-                </SELECT>
-                <p>
-                <b>or</b>
-		</p>
-		<p>
-              Your <A HREF="../mast-input.html#FASTA"><B>FASTA</B></A> sequence file ($MAX_UPLOAD_SIZE sequence characters maximum):<BR>
-                <A HREF="../examples/sample-kabat.seq">Sample</A> DNA sequence, right click and "save target as" to download. <BR>
-                <B>
-                <INPUT class="maininput" NAME="upload_db" TYPE="file">
-		<p>
-                </B>
-            </UL></td>
+              </SELECT>
+            </p>
+            <p>
+              <b>or</b>
+	    </p>
+	    <p>
+	      Your <A HREF="../mast-input.html#FASTA"><B>FASTA</B></A> sequence file ($MAX_UPLOAD_SIZE sequence characters maximum):<BR>
+	      <INPUT class="maininput" NAME="upload_db" TYPE="file">
+	      <br>
+	      <A HREF="../examples/sample-kabat.seq">Sample</A> DNA database. Right click and "save target as" to download. 
+	    </p>
+          </td>
         </tr>
       </table>
-      <nobr>
+      <p></p>
       <center>
         <label class="mainheadingmedium">Optional</label>
       </center>
       <table>
         <tr>
           <td valign="top">
-            <font>
             <A HREF="../mast-input.html#description"><B>Description</B></A> of your motifs:
             <INPUT class="maininput" TYPE = "TEXT" SIZE = 40 NAME = "subject">
             <p>
@@ -257,7 +257,8 @@ EOF
                 <OPTION VALUE = "-norc,none"> none
               </SELECT>
             </p>
-            </font></td>
+          </td>
+        </tr>
       </table>
       <br>
       <center>

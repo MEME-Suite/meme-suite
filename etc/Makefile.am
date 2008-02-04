@@ -67,7 +67,14 @@ SEDBIN = \
 	-e 's%@APPCONFIGDIR@%$(APPCONFIGDIR)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%'
 
-SHELLFILES_IN = meme.sh.in meme.csh.in meme-mast.sh.in mast.sh.in glam2.sh.in
+SHELLFILES_IN = \
+   meme.sh.in \
+   meme.csh.in \
+   meme-mast.sh.in \
+   mast.sh.in \
+   glam2.sh.in \
+   glam2scan.sh.in
+
 STARTUP_IN = \
     meme.linux.in \
     meme.solaris.in \
@@ -93,7 +100,8 @@ ETCFILES = \
     meme-explanation.html \
     meme_config.xml \
     mast_config.xml \
-    glam2_config.xml
+    glam2_config.xml \
+    glam2scan_config.xml
 
 if WANT_STARTUP
 if WANT_DARWIN
@@ -110,9 +118,10 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEME_${VERSION} -DappConfig=${APPCONFIGDIR}/meme_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${APPCONFIGDIR}/mast_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${APPCONFIGDIR}/glam2_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${APPCONFIGDIR}/glam2scan_config.xml
 endif
 
-etc_SCRIPTS = meme.sh meme.csh meme-mast.sh mast.sh glam2.sh
+etc_SCRIPTS = meme.sh meme.csh meme-mast.sh mast.sh glam2.sh glam2scan.sh
 etc_DATA = $(ETCFILES)
 
 startupdir = $(sysconfdir)/startup
@@ -150,9 +159,16 @@ glam2_config.xml: glam2_config.xml.in
 glam2.sh: glam2.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
+glam2scan_config.xml: glam2scan_config.xml.in
+	$(SED) $(SED_GLAM2_OPAL) $? > $@
+
+glam2scan.sh: glam2scan.sh.in
+	$(SED) $(SEDBIN) $? > $@
+
 CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
              meme_config.xml mast_config.xml glam2_config.xml \
-	     meme-mast.sh mast.sh glam2.sh
+	     meme-mast.sh mast.sh glam2.sh glam2scan.sh
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
-             meme_config.xml.in mast_config.xml.in glam2_config.xml.in
+             meme_config.xml.in mast_config.xml.in glam2_config.xml.in \
+             glam2scan_config.xml.in

@@ -1,5 +1,5 @@
 #!@WHICHPYTHON@
-# Read GLAM2scan output: write an HTML version of it
+# Read GLAM2SCAN output: write an HTML version of it
 import fileinput
 
 version = ''
@@ -30,13 +30,11 @@ print 'th {text-align: left}'
 print '</style>'
 print '</head>'
 print '<body>'
-print '<h1>GLAM2scan</h1>'
-print '<p style="font-family: monospace">', version, '<br>', commandline, '</p>'
-print '<p>If you use this program in your research, please cite: MC Frith, NFW Saunders, TL Bailey, Discovering Sequence Motifs with Arbitrary Insertions and Deletions (not quite published yet).</p>'
-print '<ul>'
-print '<li><a href="">Get plain-text version</a> of this result.</li>'
-print '</ul>'
-
+print '<h1>GLAM2SCAN</h1>'
+print '<p style="font-family: monospace">', version, '<br><pre>', commandline, '</pre></p>'
+print '<p>If you use this program in your research, please cite:<b> \
+MC Frith, NFW Saunders, B Kobe, TL Bailey (2008) Discovering sequence motifs with arbitrary insertions and deletions, PLoS Computational Biology (in press).\
+</b></p>'
 print '<table>'
 print '<tr>'
 print '<th style="padding-right: 1em">NAME</th>'
