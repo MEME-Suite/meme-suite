@@ -1581,7 +1581,7 @@ select="/MEME/training_set/alphabet/@length"/> w= <xsl:value-of select="@width"/
   <big><b><a href="#pssm_doc">Motif <xsl:value-of select="$motif_index"/> position-specific scoring matrix</a> 
   </b></big></center><hr/>
     <xsl:variable name="pssm">
- log-odds matrix: alength= <xsl:value-of select="/MEME/training_set/alphabet/@length"/> w= <xsl:value-of select="@width"/> n= <xsl:value-of select="@sites"/> bayes= <xsl:value-of select="@bayes_threshold"/> E= <xsl:value-of select="@e_value"/>
+log-odds matrix: alength= <xsl:value-of select="/MEME/training_set/alphabet/@length"/> w= <xsl:value-of select="@width"/> n= <xsl:value-of select="@sites"/> bayes= <xsl:value-of select="@bayes_threshold"/> E= <xsl:value-of select="@e_value"/>
       <xsl:text>&#10;</xsl:text>
       <xsl:for-each select="/MEME/motifs/motif[$motif_index]/scores/alphabet_matrix/alphabet_array">
         <xsl:for-each select="value">
