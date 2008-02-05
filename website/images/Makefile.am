@@ -28,6 +28,7 @@ MEME_IMAGES = \
 	            memesuite.png \
 	            memesuite.eps \
 	            memesuite.fig \
+                    cbrc_logo.png \
 		    glam2_logo.png \
 		    glam2scan_logo.png \
 	            nbcr_logo.png \
