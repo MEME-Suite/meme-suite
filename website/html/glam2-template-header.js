@@ -15,10 +15,10 @@ var glam2_web = 'http://bioinformatics.org.au/glam2'
 var glam2_contact = 'glam2@imb.uq.edu.au'
 
 var TREE_ITEMS = [
-        ['</a><font class=menufont><b>Menu</b></font>', ,
+        ['</a><font class=menufont><b>GLAM2 Menu</b></font>', ,
                 ['</a><font class=menufont>Submit A Job</font>', ,
                         ['GLAM2', html_path+'cgi-bin/glam2.cgi'],
-                        ['GLAM2SCAN', html_path+'glam2scan.html']
+                        ['GLAM2SCAN', html_path+'cgi-bin/glam2scan.cgi']
                 ],
                 ['</a><font class=menufont>Documentation</font>', ,
                         ['Introduction', html_path+'doc/glam2_intro.html'],

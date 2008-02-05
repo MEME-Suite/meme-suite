@@ -28,9 +28,10 @@ var TREE_ITEMS = [
                         ['Discover New Motifs Using MEME', html_path+'meme.html'],
                         ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
                         ['</a><font class=menufont><a href="search.html">Search Using Motifs</a></font>', , 
-                          ['FIMO', html_path+'cgi-bin/mast-opal.cgi'],
-                          ['MAST', html_path+'cgi-bin/mast-opal.cgi'],
                           ['Beadstring', html_path+'cgi-bin/mast-opal.cgi'],
+                          ['FIMO', html_path+'cgi-bin/mast-opal.cgi'],
+                          ['GLAM2SCAN', html_path+'cgi-bin/glam2scan.cgi'],
+                          ['MAST', html_path+'cgi-bin/mast-opal.cgi'],
                           ['MCAST', html_path+'mcast.html'],
                           ['MIAO', html_path+'cgi-bin/mast-opal.cgi']
                         ],
@@ -48,7 +49,7 @@ var TREE_ITEMS = [
                           ['MAST Sample Output', html_path+'mast-output-example.html'],
                           ['Beadstring Documentation', html_path+'doc/beadstring.xml'],
                           ['MCAST Documentation', html_path+'doc/mcast.html'],
-                          ['MIAO Documentation', 'doc/miao.xml']
+                          ['MIAO Documentation', 'doc/miao.xml'],
                         ],
                         ['Motif Comparison', html_path+'doc/tomtom.html'],
                         ['Release Notes', html_path+'release_notes.html'],
