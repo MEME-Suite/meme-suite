@@ -58,6 +58,7 @@ SEDSPEC = \
 SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
 SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
 SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
+SED_GLAM2SCAN_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2SCAN_BINARY)%'
 
 MEME_BINARY_DIR = $(prefix)/bin
 
@@ -160,7 +161,7 @@ glam2.sh: glam2.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
 glam2scan_config.xml: glam2scan_config.xml.in
-	$(SED) $(SED_GLAM2_OPAL) $? > $@
+	$(SED) $(SED_GLAM2SCAN_OPAL) $? > $@
 
 glam2scan.sh: glam2scan.sh.in
 	$(SED) $(SEDBIN) $? > $@

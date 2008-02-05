@@ -1,9 +1,11 @@
-none	none	none	-----Assorted Databases-----
-c_elegans	c_elegans.aa	none	C. elegans (coding)
-drosoph	drosoph.aa	none	Drosophila
-epd 	none 	epd	epd
-none	none	none	-----Genbank Single Organism Databases-----
-Aeropyrum_pernix_K1	Aeropyrum_pernix_K1.aa	none	Aeropyrum pernix K1
-none	none	none	-----Upstream Sequence Databases----- 
-B.subtilis_upstream	none	bsubtilis_-500_50.na	B. subtilis (upstream)
-S.cerevisiae_upstream	none	yeast_-950_50.na	S. cerevisiae (upstream)
+# <db_root>	<prot?>	<nuc?>	<short_seqs?>	<db_menu_name>	<db_long_name>
+""	""	""	""	-----Assorted Databases-----	""
+swissprot	yes	no	yes	Swissprot	""
+c_elegans	yes	yes	yes	C. elegans (coding)	Wormpep: predicted proteins from the Caenorhabditis elegans genome sequencing project; <A HREF = "http://www.sanger.ac.uk/Projects/C_elegans/wormpep/"> http://www.SANGER Wormpep</A> for more information.
+drosoph	yes	yes	no	Drosophila	Drosophila genome proteins and nucleotides provided by Celera and Berkeley <A href="http://www.fruitfly.org">Drosophila Genome Project (BDGP)</A>.
+epd 	no 	yes	yes	Eukaryotic Promoter Database	<a href="http://www.genome.ad.jp/dbget-bin/www_bfind?epd">Eucaryotic Promoter Database</a>
+""	""	""	""	-----Genbank Single Organism Databases-----
+Aeropyrum_pernix_K1	yes 	yes	no	Aeropyrum pernix K1	Peptide and nucleotide sequences from Genbank for <I>Aeropyrum pernix K1</I>.
+""	""	""	""	-----Upstream Sequence Databases----- 
+bsubtilis_-500_50	no	yes	yes	B. subtilis (upstream) 	Sequence in the range of -500 to +50 relative to the start codon of each gene.
+yeast_-950_50	no	yes	yes	S. cerevisiae (upstream)	Sequence in the range of -950 to +50 relative to the start codon of each gene.
