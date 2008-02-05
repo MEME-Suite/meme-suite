@@ -60,9 +60,10 @@ MEME_FILES = job-status.pl \
              querystatus.pl \
              OpalServices.pm.in \
              OpalTypes.pm.in \
-             ParseParam.pm.in
+             ParseParam.pm.in \
+	     Utils.pm.in
 
-MEME_CGI = job-status.cgi mast.cgi meme.cgi meme-opal.cgi mast-opal.cgi glam2.cgi glam2scan.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm
+MEME_CGI = job-status.cgi mast.cgi meme.cgi meme-opal.cgi mast-opal.cgi glam2.cgi glam2scan.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm Utils.pm
 
 endif
 

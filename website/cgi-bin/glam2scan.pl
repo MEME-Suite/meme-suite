@@ -13,14 +13,15 @@ use SOAP::Lite;
 use MIME::Base64;
 use OpalServices;
 use OpalTypes;
+require "Utils.pm";
 
 # get the directories using the new installation scheme
 $meme_dir = "@MEME_DIR@";	# installed directory
 $logs = "$meme_dir/LOGS";
 $bin = "$meme_dir/bin";
 $service_url = "@OPAL@/GLAM2SCAN_@S_VERSION@";	
-#$service_url = "@OPAL@/GLAM2_@S_VERSION@";	
-$email_contact = "meme\@nbcr.net";
+$email_contact = "glam2\@imb.uq.edu.au";
+$PROGRAM = "GLAM2SCAN";
 
 # temporary files
 $aln_file = "glam2scan.aln.$$";
@@ -42,8 +43,6 @@ if (! $action) {
   run_query();
 }
 
-#exit(0);
-
 ##############################
 # subroutines		     #
 ##############################
@@ -61,7 +60,7 @@ Content-Type: text/html
 
 <html>
 <head>
-<TITLE>GLAM2SCAN - Submission form</TITLE>
+<TITLE>$PROGRAM - Submission form</TITLE>
 <!--- provide relative path to html directory (parent of cgi-bin) --->
 <script language="javascript" type="text/javascript">var html_path = "../"</script>
 <script src="../template-css.js" type="text/javascript"></script>
@@ -95,17 +94,17 @@ function check(form) {
 </HEAD>
 <script src="../template-css.js" type="text/javascript"></script>
 <body class="body">
-      <script src="../template-header.js" type="text/javascript"></script>
+      <script src="../glam2-template-header.js" type="text/javascript"></script>
       <FORM ENCTYPE = "multipart/form-data" METHOD = "POST" ACTION ="glam2scan.cgi">
       <TABLE>
         <COL WIDTH="20%">
         <THEAD VALIGN="CENTER">
           <TR>
-            <TD width="350"><img src="../images/glam2scan_logo.png" alt="GLAM2SCAN logo"><br>
+            <TD width="350"><img src="../images/glam2scan_logo.png" alt="$PROGRAM logo"><br>
               <center>
                 Version @S_VERSION@ 
               </center>
-            <TD align="left" valign="bottom"><p align="justify">Use this form to submit a GLAM2 alignment to <B>GLAM2SCAN</B> to be used in searching a sequence database. </p>
+            <TD align="left" valign="bottom"><p align="justify">Use this form to submit a GLAM2 alignment to <B>$PROGRAM</B> to be used in searching a sequence database. </p>
           </TR>
       </TABLE>
       <fieldset>
@@ -156,7 +155,7 @@ EOF
   } else {
     print <<EOF
 	    <p>
-	      <h3>GLAM2SCAN will search using your uploaded alignment (<tt>$inline_name</tt>).</h3>
+	      <h3>$PROGRAM will search using your uploaded alignment (<tt>$inline_name</tt>).</h3>
 	      <input type="hidden" name="alphabet" value="$alphabet">
 	      <input type="hidden" name="inline_name" value="$inline_name">
 	      <input type="hidden" name="inline_aln" value="$inline_aln">
@@ -172,14 +171,15 @@ EOF
             <p>
 	      A <A HREF=""><B>database</B></A>:
 	      <SELECT NAME = "database">
-		<OPTION SELECTED VALUE = "none none none">
+		<OPTION SELECTED VALUE = '"" "" "" "" ""'>
 EOF
     ;
 
   while (<DB_NAMES>) {
+    next if (/^#/ || /^\s*$/);          # skip comments, blank lines
     chop;
     @fields = split("\t");
-    print "\t\t  <OPTION VALUE = \"$fields[0] $fields[1] $fields[2]\"> $fields[3]\n";
+    print "\t\t  <OPTION VALUE='$fields[0]\t$fields[1]\t$fields[2]\t$fields[3]\t$fields[4]'> $fields[4]\n";
   }
   close(DB_NAMES);
 
@@ -239,106 +239,11 @@ EOF
 EOF
     ;
 
-} #print_form
-
-
-#
-# print an error message, bump the error count and continue
-#
-sub whine
-{
-  if ($nerrors == 0) {
-    &printheaders;
-    print "
-      <H1>Error Report:</H1>
-      <HR>
-      <OL>
-      <B>
-    ";
-  }
-  print "<LI><B>@_<B>\n";
-  $nerrors++;
-}
+} # print_form
 
 #
-# send the headers for a response
+# Create an HTML verification message
 #
-sub printheaders {
-print <<END;
-Content-type: text/html
-
-<HTML>
-  <TITLE> GLAM2SCAN - Verification </TITLE>
-  <BODY BACKGROUND=\"../images/bkg.jpg\">
-  <HR>
-END
-}
-
-#
-# Check to see whether the email address is valid.
-#
-sub check_address
-{
-  if (!$address) {
-    &whine("
-      You must include a return e-mail address to receive your results.<BR>
-      Please go back and include one.
-    ");
-  } else {
-    $status = valid_address($address);
-    if ($status == 0) {
-      &whine("
-        There is an error in your return email address:<BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
-        It is possible that your email address is correct, in which case
-        the problem may be that your host is behind a firewall and
-        is consequently not found by the nslookup routines.  Consult with
-        your systems people to see if you have an nslookup-visible email
-        address.  If none is available, please send email to <BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$email_contact</TT> <BR>
-        mentioning this problem.
-      ");
-    }
-  }
-}
-
-#
-# get the alphabet: DNA or PROTEIN
-#
-sub get_alph
-{
-  local ($letters) = @_;                # get arguments
-
-  $_ = $letters;
-  $old = length;
-
-  # check against allowed nucleotide letters
-  $x = $_;
-  $x =~ tr/ABCDGHKMNRSTUVWY//cd;
-  $new = length $x;
-  if ($old == $new) {
-    return("DNA");
-  } else {
-    # check against allowed protein letters
-    $x = $_;
-    $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//cd;
-    $new = length $x;
-    if ($old == $new) {
-      return("PROTEIN");
-    } else {
-      # get the unknown letters
-      $x = $_;
-      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//d;
-      &whine("
-        Your sequences contained the following unrecognized letters: $x.
-        <BR>
-        Please convert your sequences to one of the sequence
-        <A HREF=../help_alphabet.html>alphabets</A> which GLAM2SCAN recognizes.
-      ");
-    }
-  }
-} # get_alph
-
 sub make_verification
 {
   my ($query_url) = @_;
@@ -350,14 +255,12 @@ sub make_verification
 
   my $message = "Your job id is: <B> $jobid </B> <BR>
     You can view your job results at: <A HREF=\"$query_url\">$query_url</A> <BR>
-    You will also receive a confirming message at your email address:
-    <B>$address</B>. <BR>
     <HR>
     <UL>
     <LI> Description: <B>$subject</B>
     <LI> Alignment file name: <B>$aln_file_name</B>
-    <LI> Alphabet: <B>$alphabet</B>
-    <LI> Database to search: <B>$database[0] ($db)</B>
+    <LI> Alphabet: <B>$motif_alphabet</B>
+    <LI> Database to search: <B>$db_menu_name ($db)</B>
     $db_descr
     $strands_text
     </UL>
@@ -366,24 +269,9 @@ sub make_verification
   return($message);
 } # make_verification
 
-sub send_verification
-{
-  my ($verify) = @_;
-
-  my $sendmail = "@sendmail@ -t";
-
-  my $content = "To: " . $address . "\n";
-  $content .= "From: $email_contact\n";
-  $content .= "Reply-to: $email_contact\n";
-  $content .= "Subject: GLAM2SCAN Submission Information (job $jobid)\n";
-  $content .= "Content-type: text/html\n\n";
-  $content .= $verify;
-
-  open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br>");
-  print SENDMAIL $content;
-  close SENDMAIL;
-} # send_verification
-
+#
+# Submit the job to OPAL
+#
 sub submit
 {
   $service = OpalServices->new(service_url => $service_url);
@@ -410,7 +298,7 @@ sub submit
   $inputfile = InputFileType->new("aln", $aln);
   push(@infilelist, $inputfile);
   # 2) Uploaded sequence file
-  if ($db_type eq "uploaded") {
+  if ($db_alphabet ne "local") {
     $inputfile = InputFileType->new($db, $seqs);
     push(@infilelist, $inputfile);
   }
@@ -428,19 +316,22 @@ sub submit
     my $query_url = url();
     my $rel_url = url(-relative=>1);
     $rel_url =~ s/\./\\./;
-    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=GLAM2SCAN/;
+    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=$PROGRAM/;
 
     #print redirect(-uri=>$query_url,-status=>302);
     my $verify = make_verification($query_url);
-    &send_verification($verify);
+    send_verification($address, $email_contact, $jobid, $verify);
     if ($nerrors == 0) {
-      printheaders();
+      print_headers($PROGRAM);
       print $verify;
+      print "You will also receive a confirming message at your email address: <B>$address</B>.";
     }
   } else {
     $code = $result->faultcode;
     $errmsg = $result->faultstring;
-    &whine("Your job submission resulted in a fault.<br>  Code: $code<br>  Message: $errmsg<br>");   }
+    &whine("Your job submission resulted in a fault.<br>  Code: $code<br>  Message: $errmsg<br>");   
+  }
+
 } # submit
 
 #
@@ -459,18 +350,18 @@ sub get_params
   $alphabet = param('alphabet'); #$alphabet = "n" unless $alphabet;
   $inline_aln = param('inline_aln');
   $inline_name = param('inline_name'); # $options .= " -mf '$inline_name'" if $inline_name;
-  #$subject =~ s/'/"/g;		# prevent problems with single quotes in subject
   $subject =~ s/[^\w:;-_"()<>%]/ /g;    # remove funny characters
-  @database = split(/ +/, param('database'));
+  @database = split(/\t/, param('database'));
   $upload_db_name = param('upload_db');
 
   $both_str = param('-2'); $options .= " -2" if $both_str;
 
   # uploaded file
-  $aln_file_name = param('aln'); 
+  $aln_file_name = $inline_aln ? $inline_name : param('aln'); 
 
-  # get the list of databases
-  open(DB_NAMES, "<$meme_dir/etc/mast_db_names") || whine("Cannot open list of databases");
+  # get the list of databases; done here so that whine works
+  open(DB_NAMES, "<$meme_dir/etc/mast_db_names") || whine("Cannot open list of databases.");
+
 } # get_params
 
 #
@@ -482,123 +373,24 @@ sub check_params
   chdir($logs) || &whine("Can't cd to $logs");
 
   # check that valid email address was provided
-  &check_address;
+  check_address($address);
 
-  #
   # create file containing alignment 
-  #
-  open(ALN, ">$aln_file") || &whine("Can't open file $aln_file: $!");
-  if ($inline_aln) {				# process inline alignment
-    $_ = $inline_aln;
-    s/\r\n/\n/g;				# Windows -> UNIX eol
-    s/\r/\n/g;					# MacOS -> UNIX eol
-    print ALN $_;
-    $aln_file_name = $inline_name;
-  } else {					# process uploaded alignment
-    while (<$aln_file_name>) {
-      s/\r\n/\n/g;				# Windows -> UNIX eol
-      s/\r/\n/g;				# MacOS -> UNIX eol
-      print ALN $_;
-    }
-  }
-  close (ALN);
-  chmod 0777, $aln_file;
-
-  #
-  # check that alignment file was found and not empty
-  #
-  $_ = `wc $aln_file`;
-  ($lines) = /\s+(\S+).*/;
-  if ($lines == 0) {
-    &whine("Your alignment file $aln_file_name was not found or was empty.  Please check its name and retry.");
-  } else {
-    $aln_found = 1;
-  }
+  $aln_found = 
+    upload_motif_file($aln_file_name, $aln_file, $inline_aln);
 
   # check that alphabet was provided
   if (!$alphabet) {
     whine("You must specify the alphabet of your alignment.  Please enter it on the form and retry.");
   }
 
-  #
-  # get the uploaded sequences if there are any
-  #
-  if ($upload_db_name eq "") {		# no uploaded sequences
-    $db_type = "local";
-    $db_descr = "";
-    $seqs = "";
-    if ($database[0] eq "none") {
-      &whine("You must specify a supported database or upload a database.<BR>
-	  Please go back and specify one.");
-    }
-  } else {
-    $db_type = "uploaded";		# upload sequences
-    @seqs = <$upload_db_name>;
-    #$seqs = join "", @seqs;
-    # replace OS-dependent EOL stuff; create a single string
-    # and count the characters in the sequences
-    $seqs = "";
-    $total = 0;
-    $letters = "";
-    $nseqs = 0;
-    foreach $_ (@seqs) {
-      s/\r\n/\n/g;		# Windows -> UNIX eol
-      s/\r/\n/g;			# MacOS -> UNIX eol
-      $seqs .= $_;		# save seqs in string
-      if (/^>/) { $nseqs++; next;}# skip header lines
-      s/\s*//g;			# remove all whitespace
-      tr/a-z/A-Z/;		# make letters upper case
-      $total += length($_);	# get length
-      $letters .= $_;		# save letters for checking alphabet
-    }
-    if ($total > $MAX_UPLOAD_SIZE) { 
-      &whine("Your uploaded sequence file is too large ($total characters).  Please limit it to $MAX_UPLOAD_SIZE characters.<BR>\n"); 
-    } elsif ($total == 0) {
-      &whine("Your uploaded sequence file ($upload_db_name) appears to be empty.<BR>\n");
-    }
-    # get the database sequence alphabet
-    $upload_alphabet = get_alph($letters);
-    # set up the database names
-    $database[0] = $upload_db_name;
-    if ($upload_alphabet eq "DNA") { 
-      $database[1] = "none";
-      $database[2] = $upload_db_name;
-      $database[3] = "dna_search_ok";		# allow DNA search
-    } else {
-      $database[1] = $upload_db_name;
-      $database[2] = "none";
-    }
-    $db_descr = "  <LI>Database type: <B>$upload_alphabet</B>
-    <LI>Database sequences: <B>$nseqs</B>
-    <LI>Database size: <B>$total</B>";
-  }
-
-  # Check that the sequence alphabet is known and choose 
-  # the appropriate database.
-  # The actual name of the database file is in positions 1 (peptide)
-  # or 2 (nucleotide) of $database.
-  # If no such type exists, that name is "none".
-  if ($alphabet) { 
-    if ($alphabet eq "n") {
-      $alph = "DNA";
-      $db = $database[2];
-    } elsif ($alphabet eq "p") {	# peptide alphabet
-      $db = $database[1];
-      $alph = "PROTEIN";
-      $both_str = 0;			# disallow strands if DB is peptide
-    } else {				# unknown alphabet
-      &whine("Alignment alphabet is not found.");
-    }
-    # make sure right flavor of database exists
-    if ($db eq "none") {
-      if ($db_type eq "uploaded") {
-	&whine("The uploaded database $database[0] seems to be $upload_alphabet but your alignment is $alph.");
-      } elsif ($database[0] ne "none") {
-	&whine("There is no $alph version of $database[0].");
-      }
-    }
-  }
-  if ($db_type eq "uploaded") { $db = "uploaded_db"; }
+  # Choose the appropriate database
+  if ($alphabet) {
+    $motif_alphabet = $alphabet eq "p" ? "PROTEIN" : "DNA"; 
+    my $tranlate_dna = 0;		# GLAM2SCAN can't scan DNA with protein
+    ($db, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
+      get_db_name($motif_alphabet, $upload_db_name, $translate_dna, @database);
+  } 
 
 } # check_params
 
@@ -644,4 +436,5 @@ sub run_query
   # finish the form
   #
   print "<HR>\n</BODY>\n</HTML>";
+
 } # run_query

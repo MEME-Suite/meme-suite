@@ -1,0 +1,360 @@
+##!@WHICHPERL@
+##
+## Utils.pm made from Utils.pm.in by make
+##
+
+#
+# get the alphabet of a string: DNA or PROTEIN
+#
+sub get_alph
+{
+  my ($letters) = @_;                # get arguments 
+  my ($old, $new,  $x);
+
+  $_ = $letters;
+  $old = length;
+
+  # check against allowed nucleotide letters
+  $x = $_;
+  $x =~ tr/ABCDGHKMNRSTUVWY//cd;
+  $new = length $x;
+  if ($old == $new) {
+    return("DNA");
+  } else {
+    # check against allowed protein letters
+    $x = $_;
+    $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//cd;
+    $new = length $x;
+    if ($old == $new) {
+      return("PROTEIN");
+    } else {
+      # get the unknown letters
+      $x = $_;
+      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//d;
+      &whine("
+        Your sequences contained the following unrecognized letters: $x.
+        <BR>
+        Please convert your sequences to one of the recognized sequence
+        <A HREF=../help_alphabet.html>alphabets</A>.
+      ");
+    }
+  }
+} # get_alph
+
+#
+# Check to see whether the email address is valid.
+#
+sub check_address
+{
+  my ($address, $email_contact) = @_;
+  my ($status);
+
+  if (!$address) {
+    &whine("
+      You must include a return e-mail address to receive your results.<BR>
+      Please go back and include one.
+    ");
+  } else {
+    $status = valid_address($address);
+    if ($status == 0) {
+      &whine("
+        There is an error in your return email address:<BR>
+        &nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
+        It is possible that your email address is correct, in which case
+        the problem may be that your host is behind a firewall and
+        is consequently not found by the nslookup routines.  Consult with
+        your systems people to see if you have an nslookup-visible email
+        address.  If none is available, please send email to <BR>
+        &nbsp&nbsp&nbsp&nbsp <TT>$email_contact</TT> <BR>
+        mentioning this problem.
+      ");
+    }
+  }
+} # check_address
+
+#
+# send the headers for a response
+#
+sub print_headers {
+  my ($program) = @_;
+
+  print <<END;
+Content-type: text/html
+
+<HTML>
+  <TITLE> $program - Verification </TITLE>
+  <BODY BACKGROUND=\"../images/bkg.jpg\">
+    <HR>
+END
+} # print_headers
+
+#
+# print an error message, bump the global error count and continue 
+# Uses globals $nerrors and $PROGRAM
+#
+sub whine {
+  my ($msg) = @_;
+
+  if ($nerrors == 0) {     
+    print_headers($PROGRAM);
+    print "
+      <H1>Error Report:</H1>       <HR>       <OL>
+      <B>
+    ";   }
+  print "<LI><B>$msg<B>\n";
+  $nerrors++;
+} # whine
+
+#
+# Upload a FASTA file given an filehandle/filename from CGI.pm
+#
+# Returns the data (in a string), number of sequences,
+# the total size of the sequences
+# and the alphabet (DNA/PROTEIN).
+#
+sub upload_fasta_file {
+  my ($filehandle, $maxsize) = @_;
+  my (@seqs, $data, $total, $letters, $nseqs, $alphabet);
+
+  # read in file
+  @seqs = <$filehandle>;
+
+  # replace OS-dependent EOL stuff; create a single string
+  # and count the characters in the sequences
+  $data = "";
+  $total = 0;
+  $letters = "";
+  $nseqs = 0;
+  foreach $_ (@seqs) {
+    s/\r\n/\n/g;              # Windows -> UNIX eol
+    s/\r/\n/g;                # MacOS -> UNIX eol
+    $data .= $_;              # save seqs in string
+    # skip header lines
+    if (/^>/) { $nseqs++; next;}
+    s/\s*//g;                 # remove all whitespace
+    tr/a-z/A-Z/;              # make letters upper case
+    $total += length($_);     # get length
+    $letters .= $_;           # save letters for checking alphabet
+  }
+
+  # 
+  # check that file not too large
+  #
+  if ($total > $maxsize && $maxsize>0) {
+    &whine("Your uploaded sequence file is too large ($total characters).  \
+Please limit it to $maxsize characters.<BR>\n");
+  } elsif ($total == 0) {
+    &whine("Your uploaded sequence file ($filehandle) appears to be empty.<BR>\n");
+  }
+
+  #
+  # get the sequence alphabet
+  #
+  $alphabet = get_alph($letters);
+
+  return($data, $nseqs, $total, $alphabet); 
+
+} # upload_fasta_file
+
+#
+# Get actual name of the database to search along with
+# other information about it.
+#
+# Uses global $PROGRAM
+#
+sub get_db_name {
+  my(
+    $motif_alphabet,	# motif alphabet
+    $upload_db_name,	# name of uploaded db file
+    $translate_dna,	# scan DNA with protein motifs
+    @database		# record from DB name file
+  ) = @_;
+  my(
+    $db, 		# full name of db file
+    $db_alphabet,	# local/PROTEIN/DNA
+    $target_alphabet,	# alphabet of db
+    $db_root, 		# db file name w/o extension
+    $prot_db, 		# protein version exists
+    $nuc_db, 		# DNA version exists
+    $short_seqs,	# sequences are all "short"
+    $db_menu_name,	# db name for menus
+    $db_long_name,	# db name for documentation
+    $db_descr 		# text for verification message
+  );	# return values
+
+  # get available versions of database
+  if ($upload_db_name eq "") {          # local database
+    $db_alphabet = "local";
+    ($db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name) = @database;
+    if ($db_root eq "") {
+      &whine("You must specify a supported database or a database to upload.<BR>
+          Please go back and specify one.");
+    }
+    $db_descr = "";
+  } else {                              # uploaded database
+    $db_root = $upload_db_name;
+    ($uploaded_data, $nseqs, $total, $db_alphabet) =
+      upload_fasta_file($upload_db_name, $MAX_UPLOAD_SIZE);
+    $prot_db = ($db_alphabet eq "PROTEIN") ? "yes" : "no";
+    $nuc_db = ($db_alphabet eq "DNA") ? "yes" : "no";
+    $short_seqs = "yes";                # allow search 
+    $db_descr = "  <LI>Database type: <B>$db_alphabet</B>
+    <LI>Database sequences: <B>$nseqs</B>
+    <LI>Database size: <B>$total</B>";
+  }
+
+  # get desired sequence alphabet
+  $target_alphabet = ($motif_alphabet eq "PROTEIN" && !$translate_dna) ? "PROTEIN" : "DNA";
+
+  # set actual name of database to search
+  if ($db_alphabet eq "local") {
+    $db = $db_root;
+    if ($target_alphabet eq "DNA" && $nuc_db =~ /yes/) {
+      if (!($short_seqs =~ /yes/)) {
+	whine("The DNA sequences in database '$db_menu_name' are too long for searching by $PROGRAM.");
+      } else {
+	$db .= ".na";
+      }
+    } elsif ($target_alphabet eq "PROTEIN" && $prot_db =~ /yes/) {
+      $db .= ".aa";
+    } else {
+      &whine("There is no $target_alphabet version of database '$db_menu_name'.");
+    }
+  } else {
+    if ($target_alphabet eq $db_alphabet) {
+      $db = "uploaded_db";
+    } else {
+      &whine("The uploaded database '$db_root' seems to be $db_alphabet but should be $target_alphabet.");
+    }
+  }
+ 
+  return($db, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr);
+} # get_db_name
+
+#
+# Upload the file containing motifs and creates
+# a file with UNIX EOL.  Checks that the file is not empty.
+# 
+# Returns $motifs_found
+#
+sub upload_motif_file {
+  my(
+    $motif_file_name,		# (raw) uploaded motif file
+    $motif_file,		# (cooked) uploaded motif file
+    $inline_motifs 		# contains inline motifs if defined
+  ) = @_;
+  my(@lines, $motifs_found);
+
+  open(MOTIFS, ">$motif_file") || &whine("Can't open file $motif_file: $!");
+
+  if ($inline_motifs) {                         # process inline motifs
+    $_ = $inline_motifs;
+    s/\r\n/\n/g;                                # Windows -> UNIX eol
+    s/\r/\n/g;                                  # MacOS -> UNIX eol
+    print MOTIFS $_;
+  } else {                                      # process uploaded motifs
+    while (<$motif_file_name>) {
+      s/\r\n/\n/g;                              # Windows -> UNIX eol
+      s/\r/\n/g;                                # MacOS -> UNIX eol
+      print MOTIFS $_;
+    }
+  }
+  close (MOTIFS);
+  chmod 0777, $motif_file;
+
+  #
+  # check that motif file was found and not empty
+  #
+  $_ = `wc $motif_file`;
+  ($lines) = /\s+(\S+).*/;
+  if ($lines == 0) {
+    &whine("Your motif/alignment file $motif_file_name was not found or was empty.  Please check its name and retry.");
+    $motifs_found = 0;
+  } else {
+    $motifs_found = 1;
+  }
+
+  return($motifs_found);
+} # upload_motif_file
+
+#
+# Check the validity of a MEME file.
+#
+# Returns $motifs_found, $motif_alphabet, $nmatrices and $total_cols
+#
+sub check_meme_motifs {
+  my(
+    $motif_file  		# file containing motifs
+  ) = @_;
+  my($motifs_found, $motif_alphabet, $total_cols, @words, $size, $alphabet, 
+    $nmatrices, $w, @rest, $i);
+  my $motifs_found = 1;
+  my $lo_file = "mast.logodds.$$";
+
+  $_ = `csh $bin/make_logodds $motif_file $lo_file 2>&1`;
+  # check that conversion succeeded
+  @words = split();
+  $size = @words;
+  if ($size >= 1 && $size <= 2) {
+    $alphabet = $words[0];
+    chop($_ = `$bin/alphtype $alphabet 2>&1`);
+    $motif_alphabet = $_;                     # DNA/PROTEIN
+  } else {
+    &whine("@words");
+    $motifs_found = 0;
+  }
+  #
+  # check that there are log-odds matrices
+  #
+  if ($motifs_found) {
+    open (LOGODDS, $lo_file);
+    $nmatrices = 0;
+    $total_cols = 0;
+    # read the logodds matrices one at a time
+    while (<LOGODDS>) {
+      $nmatrices++;
+      ($w, @rest) = $_;
+      $total_cols += $w;
+      for ($i=0; $i<$w; $i++) { <LOGODDS>; }
+    }
+    close (LOGODDS);
+    # make sure at least one motif was found
+    if ($nmatrices == 0) {
+      &whine("Your motif file was not in the correct format.");
+    }
+  }
+
+  unlink $lo_file if ($lo_file);
+
+  return($motifs_found, $motif_alphabet, $nmatrices, $total_cols);
+} # check_meme_motifs 
+
+#
+# send a verification message
+#
+# Uses global $PROGRAM
+#
+sub send_verification
+{
+  my (
+    $address,			# to
+    $from,			# to
+    $jobid,			# from opal
+    $verify 			# message
+  ) = @_;
+
+  my $sendmail = "@sendmail@ -t";
+
+  my $content = "To: " . $address . "\n";
+  $content .= "From: $from\n";
+  $content .= "Reply-to: $from\n";
+  $content .= "Subject: $PROGRAM Submission Information (job $jobid)\n";
+  $content .= "Content-type: text/html\n\n";
+  $content .= $verify;
+
+  open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br>");
+  print SENDMAIL $content;
+  close SENDMAIL;
+} # send_verification
+
+1;

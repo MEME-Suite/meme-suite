@@ -1,9 +1,4 @@
 #!@WHICHPERL@
-##
-## $Id$
-## $Log$
-## $Rev$
-##
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
@@ -13,17 +8,18 @@ use SOAP::Lite;
 use MIME::Base64;
 use OpalServices;
 use OpalTypes;
+require "Utils.pm";
 
 # get the directories using the new installation scheme
 $meme_dir = "@MEME_DIR@";	# installed directory
 $logs = "$meme_dir/LOGS";
 $bin = "$meme_dir/bin";
+$PROGRAM = "MAST";
 $service_url = "@OPAL@/MAST_@S_VERSION@";	
 $email_contact = "meme\@nbcr.net";
 
 # temporary files
 $motif_file = "mast.motifs.$$";
-$lo_file = "mast.logodds.$$";
 
 # defaults
 $MAX_UPLOAD_SIZE = 1000000;
@@ -42,14 +38,12 @@ if (! $action) {
   run_query();
 }
 
-#exit(0);
-
 ##############################
 # subroutines		     #
 ##############################
 
 #
-# print the MAST input form
+# print the input form
 #
 # Note: if query was included when this was called, that part of form
 # is omitted.
@@ -61,7 +55,7 @@ Content-Type: text/html
 
 <html>
 <head>
-<TITLE>MAST - Submission form</TITLE>
+<TITLE>$PROGRAM - Submission form</TITLE>
 <!--- provide relative path to html directory (parent of cgi-bin) --->
 <script language="javascript" type="text/javascript">var html_path = "../"</script>
 <script src="../template-css.js" type="text/javascript"></script>
@@ -102,11 +96,11 @@ function check(form) {
         <COL WIDTH="20%">
         <THEAD VALIGN="CENTER">
           <TR>
-            <TD width="350"><img src="../images/mast.png" alt="MAST logo"><br>
+            <TD width="350"><img src="../images/mast.png" alt="$PROGRAM logo"><br>
               <center>
                 Version @S_VERSION@ 
               </center>
-            <TD align="left" valign="bottom"><p align="justify">Use this form to submit motifs to <B>MAST</B> to be used in searching a sequence database. </p>
+            <TD align="left" valign="bottom"><p align="justify">Use this form to submit motifs to <B>$PROGRAM</B> to be used in searching a sequence database. </p>
           </TR>
       </TABLE>
       <fieldset>
@@ -143,7 +137,7 @@ EOF
   } else {
     print <<EOF
 	    <p>
-	      <h3>MAST will search using your previously provided motifs. (MEME motifs from sequences in file <tt>'$inline_name'</tt>)</h3>
+	      <h3>$PROGRAM will search using your previously provided motifs. (MEME motifs from sequences in file <tt>'$inline_name'</tt>)</h3>
 	      <input type="hidden" name="inline_motifs" value="$inline_motifs">
 	      <input type="hidden" name="inline_name" value="MEME_motifs_from_sequences_in_file_$inline_name">
 	    </p>
@@ -156,16 +150,17 @@ EOF
   print <<EOF
           <td valign="top"><A HREF="../mast-input.html#databases">Sequence database</A> to search--select <B>one</B> of the following:
 	    <p>
-	      A <A HREF="../mast-databases.html"><B>MAST database</B></A>:
+	      A <A HREF="../mast-databases.html"><B>$PROGRAM database</B></A>:
 	      <SELECT NAME = "database">
-		<OPTION SELECTED VALUE = 'none none none'>
+		<OPTION SELECTED VALUE = '"" "" "" "" ""'>
 EOF
     ;
 
   while (<DB_NAMES>) {
+    next if (/^#/ || /^\s*$/);		# skip comments, blank lines
     chop;
     @fields = split("\t");
-    print "\t\t  <OPTION VALUE = '$fields[0] $fields[1] $fields[2]'> $fields[3]\n";
+    print "\t\t  <OPTION VALUE='$fields[0]\t$fields[1]\t$fields[2]\t$fields[3]\t$fields[4]'> $fields[4]\n";
   }
   close(DB_NAMES);
 
@@ -279,114 +274,21 @@ EOF
 
 } #print_form
 
-
 #
-# print an error message, bump the error count and continue
+# Make verification message in HTML
 #
-sub whine
-{
-  if ($nerrors == 0) {
-    &printheaders;
-    print "
-      <H1>Error Report:</H1>
-      <HR>
-      <OL>
-      <B>
-    ";
-  }
-  print "<LI><B>@_<B>\n";
-  $nerrors++;
-}
-
-#
-# send the headers for a response
-#
-sub printheaders {
-print <<END;
-Content-type: text/html
-
-<HTML>
-  <TITLE> MAST - Verification </TITLE>
-  <BODY BACKGROUND=\"../images/bkg.jpg\">
-  <HR>
-END
-}
-
-#
-# Check to see whether the email address is valid.
-#
-sub check_address
-{
-  if (!$address) {
-    &whine("
-      You must include a return e-mail address to receive your results.<BR>
-      Please go back and include one.
-    ");
-  } else {
-    $status = valid_address($address);
-    if ($status == 0) {
-      &whine("
-        There is an error in your return email address:<BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
-        It is possible that your email address is correct, in which case
-        the problem may be that your host is behind a firewall and
-        is consequently not found by the nslookup routines.  Consult with
-        your systems people to see if you have an nslookup-visible email
-        address.  If none is available, please send email to <BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$email_contact</TT> <BR>
-        mentioning this problem.
-      ");
-    }
-  }
-}
-
-#
-# get the alphabet: DNA or PROTEIN
-#
-sub get_alph
-{
-  local ($letters) = @_;                # get arguments
-
-  $_ = $letters;
-  $old = length;
-
-  # check against allowed nucleotide letters
-  $x = $_;
-  $x =~ tr/ABCDGHKMNRSTUVWY//cd;
-  $new = length $x;
-  if ($old == $new) {
-    return("DNA");
-  } else {
-    # check against allowed protein letters
-    $x = $_;
-    $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//cd;
-    $new = length $x;
-    if ($old == $new) {
-      return("PROTEIN");
-    } else {
-      # get the unknown letters
-      $x = $_;
-      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//d;
-      &whine("
-        Your sequences contained the following unrecognized letters: $x.
-        <BR>
-        Please convert your sequences to one of the sequence
-        <A HREF=../help_alphabet.html>alphabets</A> which MAST recognizes.
-      ");
-    }
-  }
-} # get_alph
-
 sub make_verification
 {
   my ($query_url) = @_;
 
-  if ($strands_text) { 			# strands
+  if ($target_alphabet eq "DNA" && $strands_text) { 	# strands
     $strands_text = 
       "<LI> Treatment of reverse complement strands: <B>$strands_text</B>";
+  } else {
+    $strands_text = "";
   }
-  if ($dna) {					# translate dna
-    $translate_dna = 
+  if ($tranlate_dna) {				# translate dna
+    $translate_dna_text = 
       "<LI> Searching <B>nucleotide</B> database with <B>protein</B> motifs";
   }
   if ($use_seq_p) { 				# type of motif threshold
@@ -397,12 +299,12 @@ sub make_verification
   if ($mev) {					# ignore motifs with high E-valu
     ($dummy, $mev_text) = split(/ +/, $mev);
     $mev_text = 
-      "<LI> Using only motifs with <I>E</I>-value < <B>$mev_text</B>";
+      "<LI> Using only motifs with <B><I>E</I>-value < $mev_text</B>";
   }
   if ($ev) {					# E-value threshold
     ($dummy, $ev_text) = split(/ +/, $ev);
     $ev_text = 
-      "<LI>Displaying sequences with <I>E</I>-value < <B>$ev_text</B>";
+      "<LI>Displaying sequences with <B><I>E</I>-value < $ev_text</B>";
   }
   if ($use_seq_comp) {
     $comp_text = 
@@ -411,22 +313,20 @@ sub make_verification
 
   my $message = "Your job id is: <B> $jobid </B> <BR>
     You can view your job results at: <A HREF=\"$query_url\">$query_url</A> <BR>
-    You will also receive a confirming message at your email address:
-    <B>$address</B>. <BR>
     <HR>
     <UL>
     <LI> Description: <B>$subject</B>
     <LI> Motif file name: <B>$motif_file_name</B>
-    <LI> Number of motifs: <B>$nmatrices</B>
+    <LI> Number of motifs: <B>$nmotifs</B>
     <LI> Total motif columns: <B>$total_cols</B>
-    <LI> Motif alphabet: <B>$alphabet</B>
-    <LI> Database to search: <B>$database[0] ($db)</B>
+    <LI> Motif alphabet: <B>$motif_alphabet</B>
+    <LI> Database to search: <B>$db_menu_name ($db)</B>
     $db_descr
     $strands_text
-    $translate_dna
+    $translate_dna_text
     $ev_text
     $comp_text
-    <LI> Motif display threshold: <B>$pvalue_text</B> <I>p</I>-value < 0.0001
+    <LI> Motif display threshold: <B>$pvalue_text <I>p</I>-value < 0.0001 </B>
     $mev_text
     </UL>
   ";
@@ -434,24 +334,9 @@ sub make_verification
   return($message);
 } # make_verification
 
-sub send_verification
-{
-  my ($verify) = @_;
-
-  my $sendmail = "@sendmail@ -t";
-
-  my $content = "To: " . $address . "\n";
-  $content .= "From: $email_contact\n";
-  $content .= "Reply-to: $email_contact\n";
-  $content .= "Subject: MAST Submission Information (job $jobid)\n";
-  $content .= "Content-type: text/html\n\n";
-  $content .= $verify;
-
-  open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br>");
-  print SENDMAIL $content;
-  close SENDMAIL;
-} # send_verification
-
+#
+# Submit job to OPAL
+#
 sub submit
 {
   $mast = OpalServices->new(service_url => $service_url);
@@ -459,7 +344,8 @@ sub submit
   #
   # create the command
   #
-  my $args = "motifs $db -df '$database[0]' $options";
+  my $args = "motifs $db -df '$db_root' $options";
+  #my $args = "motifs $db -df '$db_menu_name' $options";
 
   #
   # start OPAL request
@@ -479,13 +365,14 @@ sub submit
   $inputfile = InputFileType->new("motifs", $motifs);
   push(@infilelist, $inputfile);
   # 2) Uploaded sequence file
-  if ($db_type eq "uploaded") {
-    $inputfile = InputFileType->new($db, $seqs);
+  if ($db_alphabet ne "local") {
+    $inputfile = InputFileType->new($db, $uploaded_data);
     push(@infilelist, $inputfile);
   }
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
+
   # Submit the request to OPAL
   $result = $mast->launchJob($req);
 
@@ -497,14 +384,15 @@ sub submit
     my $query_url = url();
     my $rel_url = url(-relative=>1);
     $rel_url =~ s/\./\\./;
-    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=MAST/;
+    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=$PROGRAM/;
 
     #print redirect(-uri=>$query_url,-status=>302);
     my $verify = make_verification($query_url);
-    &send_verification($verify);
+    send_verification($address, $email_contact, $jobid, $verify);
     if ($nerrors == 0) {
-      printheaders();
+      print_headers($PROGRAM);
       print $verify;
+      print "You will also receive a confirming message at your email address: <B>$address</B>.";
     }
   } else {
     $code = $result->faultcode;
@@ -527,22 +415,23 @@ sub get_params
   $subject = param('subject');
   $inline_motifs = param('inline_motifs');
   $inline_name = param('inline_name'); $options .= " -mf '$inline_name'" if $inline_name;
-  #$subject =~ s/'/"/g;		# prevent problems with single quotes in subject
   $subject =~ s/[^\w:;-_"()<>%]/ /g;    # remove funny characters
-  @database = split(/ +/, param('database'));
+  @database = split(/\t/, param('database'));
   $upload_db_name = param('upload_db');
 
-  $dna = param('dna'); $options .= " $dna" if $dna;
+  $translate_dna = param('dna'); $options .= " $translate_dna" if $translate_dna;
   $use_seq_p = param('use_seq_p'); $options .= " $use_seq_p" if $use_seq_p;
   $ev = param('ev'); $options .= " $ev" if $ev;
   $use_seq_comp = param('use_seq_comp'); $options .= " $use_seq_comp" if $use_seq_comp;
-  # name and file handle of motif file
-  $motif_file_name = param('motifs'); $options .= " -mf '$motif_file_name'" if $motif_file_name;
   ($strands, $strands_text) = split(/,/, param('strands')); $options .= " $strands" if $strands;
   $mev = param('mev'); $options .= " $mev" if $mev;
 
-  # get the list of databases
-  open(DB_NAMES, "<$meme_dir/etc/mast_db_names") || whine("Cannot open list of MAST databases");
+  # name and file handle of motif file
+  $motif_file_name = $inline_motifs ? $inline_name : param('motifs'); 
+  $options .= " -mf '$motif_file_name'" if $motif_file_name;
+
+  # get the list of databases; done here so that whine works
+  open(DB_NAMES, "<$meme_dir/etc/mast_db_names") || whine("Cannot open list of databases.");
 } # get_params
 
 #
@@ -554,156 +443,21 @@ sub check_params
   chdir($logs) || &whine("Can't cd to $logs");
 
   # check that valid email address was provided
-  &check_address;
+  check_address($address);
 
-  #
   # create file containing motifs
-  #
-  open(MOTIFS, ">$motif_file") || &whine("Can't open file $motif_file: $!");
-  if ($inline_motifs) {				# process inline motifs
-    $_ = $inline_motifs;
-    s/\r\n/\n/g;				# Windows -> UNIX eol
-    s/\r/\n/g;					# MacOS -> UNIX eol
-    print MOTIFS $_;
-    $motif_file_name = $inline_name;
-  } else {					# process uploaded motifs
-    while (<$motif_file_name>) {
-      s/\r\n/\n/g;				# Windows -> UNIX eol
-      s/\r/\n/g;				# MacOS -> UNIX eol
-      print MOTIFS $_;
-    }
-  }
-  close (MOTIFS);
-  chmod 0777, $motif_file;
+  $motifs_found = 
+    upload_motif_file($motif_file_name, $motif_file, $inline_motifs);
 
-  #
-  # check that motif file was found and not empty
-  #
-  $_ = `wc $motif_file`;
-  ($lines) = /\s+(\S+).*/;
-  if ($lines == 0) {
-    &whine("Your motif file $motif_file_name was not found or was empty.  Please check its name and retry.");
-  } else {
-    $motifs_found = 1;
-  }
+  # check motifs and get the alphabet
+  ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
+    check_meme_motifs($motif_file) if ($motifs_found);
 
-  #
-  # convert the meme file to log-odds format and get the sequence alphabet
-  #
-  if ($motifs_found) {
-    $_ = `csh $bin/make_logodds $motif_file $lo_file 2>&1`;
-    # check that conversion succeeded
-    @words = split();
-    $size = @words;
-    if ($size >= 1 && $size <= 2) { 
-      $alphabet = $words[0];
-    } else {
-      &whine("@words");
-      $motifs_found = 0;
-    }
+  # Choose the appropriate database
+  if ($motif_alphabet) {
+    ($db, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
+      get_db_name($motif_alphabet, $upload_db_name, $translate_dna, @database);
   }
-
-  #
-  # check that there are log-odds matrices
-  #
-  if ($motifs_found) {
-    open (LOGODDS, $lo_file);
-    $nmatrices = 0;
-    $total_cols = 0;
-    # read the logodds matrices one at a time
-    while (<LOGODDS>) {
-      $nmatrices++;
-      ($w, @rest) = $_;
-      $total_cols += $w;
-      for ($i=0; $i<$w; $i++) { <LOGODDS>; }
-    }
-    close (LOGODDS);
-    # make sure at least one motif was found
-    if ($nmatrices == 0) {
-      &whine("Your motif file was not in the correct format.");
-    }
-  }
-
-  #
-  # get the uploaded sequences if there are any
-  #
-  if ($upload_db_name eq "") {		# no uploaded sequences
-    $db_type = "local";
-    $db_descr = "";
-    $seqs = "";
-    if ($database[0] eq "none") {
-      &whine("You must specify a MAST database or a database to upload.<BR>
-	  Please go back and specify one.");
-    }
-  } else {
-    $db_type = "uploaded";		# upload sequences
-    @seqs = <$upload_db_name>;
-    #$seqs = join "", @seqs;
-    # replace OS-dependent EOL stuff; create a single string
-    # and count the characters in the sequences
-    $seqs = "";
-    $total = 0;
-    $letters = "";
-    $nseqs = 0;
-    foreach $_ (@seqs) {
-      s/\r\n/\n/g;		# Windows -> UNIX eol
-      s/\r/\n/g;			# MacOS -> UNIX eol
-      $seqs .= $_;		# save seqs in string
-      if (/^>/) { $nseqs++; next;}# skip header lines
-      s/\s*//g;			# remove all whitespace
-      tr/a-z/A-Z/;		# make letters upper case
-      $total += length($_);	# get length
-      $letters .= $_;		# save letters for checking alphabet
-    }
-    if ($total > $MAX_UPLOAD_SIZE) { 
-      &whine("Your uploaded sequence file is too large ($total characters).  Please limit it to $MAX_UPLOAD_SIZE characters.<BR>\n"); 
-    } elsif ($total == 0) {
-      &whine("Your uploaded sequence file ($upload_db_name) appears to be empty.<BR>\n");
-    }
-    # get the sequence alphabet
-    $upload_alphabet = get_alph($letters);
-    # set up the database names
-    $database[0] = $upload_db_name;
-    if ($upload_alphabet eq "DNA") { 
-      $database[1] = "none";
-      $database[2] = $upload_db_name;
-      $database[3] = "dna_search_ok";		# allow DNA search
-    } else {
-      $database[1] = $upload_db_name;
-      $database[2] = "none";
-    }
-    $db_descr = "  <LI>Database type: <B>$upload_alphabet</B>
-    <LI>Database sequences: <B>$nseqs</B>
-    <LI>Database size: <B>$total</B>";
-  }
-
-  # Check that the alphabet is known and choose the appropriate database.
-  # The actual name of the database file is in positions 1 (peptide)
-  # or 2 (nucleotide) of $database.
-  # If no such type exists, that name is "none".
-  if ($alphabet) { 
-    chop($_ = `$bin/alphtype $alphabet 2>&1`);
-    if ($_ eq "DNA" || ($_ eq "PROTEIN" && $dna)) {	# nucleotide alphabet
-      if ($_ eq "DNA") { $dna = "";}	# avoid common bug
-      $alph = "DNA";
-      $db = $database[2];
-    } elsif ($_ eq "PROTEIN") {		# peptide alphabet
-      $db = $database[1];
-      $alph = "PROTEIN";
-      $strands = $strands_text = "";	# disallow strands if DB is peptide
-    } else {				# unknown alphabet
-      &whine($_);
-    }
-    # make sure right flavor of database exists
-    if ($db eq "none") {
-      if ($db_type eq "uploaded") {
-	&whine("The uploaded database $database[0] seems to be $upload_alphabet but your motifs are $alph.");
-      } elsif ($database[0] ne "none") {
-	&whine("There is no $alph version of $database[0].");
-      }
-    }
-  }
-  if ($db_type eq "uploaded") { $db = "uploaded_db"; }
 
 } # check_params
 
@@ -712,7 +466,6 @@ sub check_params
 #
 sub run_query
 {
-
   #
   # create a message file and submit to the client if form is ok
   #
@@ -726,7 +479,6 @@ sub run_query
   # delete all scratch files
   #
   if ($motif_file) {unlink $motif_file}
-  if ($lo_file) {unlink $lo_file}		# delete the logodds file
 
   #
   # finish the form
