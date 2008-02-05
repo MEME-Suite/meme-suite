@@ -1591,7 +1591,10 @@ log-odds matrix: alength= <xsl:value-of select="/MEME/training_set/alphabet/@len
       </xsl:for-each>
     </xsl:variable>
     <xsl:text>&#10;</xsl:text>
-    <input type="hidden" name="pssm{$motif_index}" value="{$pssm} "/>
+<!-- don't change the next 3 lines or make_logodds breaks -->
+    <input type="hidden" name="pssm{$motif_index}" value="
+{$pssm}
+"/>
     <xsl:text>&#10;</xsl:text>
 </xsl:template>
 
