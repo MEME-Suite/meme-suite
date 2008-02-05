@@ -606,6 +606,7 @@ MEME_DIRECTORY="\${prefix}"
 MEME_BINARY="${prefix}/etc/meme-mast.sh"
 MAST_BINARY="${prefix}/etc/mast.sh"
 GLAM2_BINARY="${prefix}/etc/glam2.sh"
+GLAM2SCAN_BINARY="${prefix}/etc/glam2scan.sh"
 
 AC_SUBST(MEME_DIRECTORY)
 AC_SUBST(MACHID)
@@ -651,6 +652,7 @@ AC_SUBST(OPAL_XML)
 AC_SUBST(MEME_BINARY)
 AC_SUBST(MAST_BINARY)
 AC_SUBST(GLAM2_BINARY)
+AC_SUBST(GLAM2SCAN_BINARY)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
