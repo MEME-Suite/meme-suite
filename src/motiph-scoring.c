@@ -523,6 +523,8 @@ void score_sequence(
         set_matched_element_pvalue(element, pvalue);
         add_scanned_sequence_matched_element(scanned_seq, element);
       } 
+      else {
+      }
     }
   }
 
@@ -677,29 +679,30 @@ int score_sequence_in_alignment(
 
       // Retrieve the p-value corresponding to this log-odds.
       if ((int)log_odds >= get_array_length(pv_lookup)) {
-	log_odds = (float)(get_array_length(pv_lookup) - 1);
+        log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
       double pvalue = get_array_item((int) log_odds, pv_lookup);
 
       if (motif_id != NULL) {
-	if (pvalue <= pthresh) {
-          char strand = *motif_id;
-	  add_scored_site(
-			  full_name,
-			  feature_type,
-			  coord_conv_table[i],
-			  coord_conv_table[i + window_size - 1],
-			  coord_conv_table[alignment_length - 1],
-			  log_odds,
-			  pvalue,
-			  strand,
-			  motif_id,
-			  window_seq,
-			  scored_sites
-			  );
-	} else {
-	  increment_total_sites(scored_sites);
-	}
+        if (pvalue <= pthresh) { 
+          char strand = *motif_id; 
+          add_scored_site( 
+            full_name,
+            feature_type, 
+            coord_conv_table[i], 
+            coord_conv_table[i + window_size - 1],
+            coord_conv_table[alignment_length - 1], 
+            log_odds, 
+            pvalue, 
+            strand, 
+            motif_id,
+            window_seq, 
+            scored_sites
+          ); 
+        } 
+        else { 
+          increment_total_sites(scored_sites); 
+        } 
       }
 
       n_scored++;

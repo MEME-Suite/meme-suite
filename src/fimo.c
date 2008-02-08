@@ -264,10 +264,10 @@ int main(int argc, char *argv[]) {
 
         // Score the reverse strand.
         if (has_reverse_strand) {
-          motif = &(motifs[num_motifs + motif_index]);
+          MOTIF_T* rev_motif = &(motifs[num_motifs + motif_index]);
           score_sequence(
             sequence,
-            motif, 
+            rev_motif, 
             bg_freqs, 
             motif_name, 
             seq_name, 

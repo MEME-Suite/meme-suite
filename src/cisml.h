@@ -21,7 +21,6 @@
 #define CISML_H
 
 #include "utils.h"
-#include "cisml-dtd.h"
 
 typedef struct cisml CISML_T;
 typedef struct multi_pattern MULTI_PATTERN_T;

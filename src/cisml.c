@@ -15,7 +15,7 @@
 #define SEQUENCE_INCREMENT 50
 #define ELEMENT_INCREMENT 500
 
-#define MY_ENCODING "ISO-8859-1"
+// Define data structures related to CisML format.
 
 struct multi_pattern {
   double *score; // May be NULL
@@ -38,7 +38,7 @@ struct pattern {
   int num_elements; // Count of all matched-elements for this pattern.
   int num_allocated_elements; // Size of matched-element array.
   MATCHED_ELEMENT_T **elements; // Array of all matched-elements pointers for
-                                 // this pattern.
+                                // this pattern.
 };
 
 struct scanned_sequence {
@@ -1612,7 +1612,7 @@ void print_cisml_matched_elements(
   for(i = 0; i < num_elements; i++) {
     fprintf(
       out, 
-      "<matched-element start=\"%d\" stop=\"%d\"",
+      "<cis:matched-element start=\"%d\" stop=\"%d\"",
       get_matched_element_start(elements[i]),
       get_matched_element_stop(elements[i])
     );
@@ -1631,9 +1631,9 @@ void print_cisml_matched_elements(
     fprintf(out, ">\n");
     char *sequence = get_matched_element_sequence(elements[i]);
     if (sequence !=  NULL) {
-      fprintf(out, "<sequence>%s</sequence>\n", sequence);
+      fprintf(out, "<cis:sequence>%s</cis:sequence>\n", sequence);
     }
-    fprintf(out, "</matched-element>\n");
+    fprintf(out, "</cis:matched-element>\n");
 
   }
 
@@ -1653,7 +1653,7 @@ void print_cisml_scanned_sequences(
   for(i = 0; i < num_seqs; i++) {
     fprintf(
       out, 
-      "<scanned-sequence accession=\"%s\" name=\"%s\"",
+      "<cis:scanned-sequence accession=\"%s\" name=\"%s\"",
       get_scanned_sequence_accession(sequences[i]),
       get_scanned_sequence_name(sequences[i])
     );
@@ -1687,7 +1687,7 @@ void print_cisml_scanned_sequences(
       print_cisml_matched_elements(out, num_elements, elements);
     }
     
-    fprintf(out, "</scanned_sequence>\n");
+    fprintf(out, "</cis:scanned-sequence>\n");
 
   }
 
@@ -1708,7 +1708,7 @@ void print_cisml_patterns(
   for(i = 0; i < num_patterns; i++) {
     fprintf(
       out, 
-      "<pattern accession=\"%s\" name=\"%s\"",
+      "<cis:pattern accession=\"%s\" name=\"%s\"",
       get_pattern_accession(patterns[i]),
       get_pattern_name(patterns[i])
     );
@@ -1738,7 +1738,7 @@ void print_cisml_patterns(
       print_cisml_scanned_sequences(out, num_seq, sequences);
     }
 
-    fprintf(out, "</pattern>\n");
+    fprintf(out, "</cis:pattern>\n");
   }
 }
 
@@ -1755,7 +1755,7 @@ void print_cisml_multi_patterns(
 
   int i = 0;
   for(i = 0; i < num_multi_patterns; i++) {
-    fprintf(out, "<multi-pattern-scan");
+    fprintf(out, "<cis:multi-pattern-scan");
     if (has_multi_pattern_score(multi_patterns[i])) {
       double score = get_multi_pattern_score(multi_patterns[i]);
       fprintf( out, " score=\"%g\"", score);
@@ -1770,7 +1770,7 @@ void print_cisml_multi_patterns(
       PATTERN_T **patterns = get_multi_pattern_patterns(multi_patterns[i]);
       print_cisml_patterns(out, num_patterns, patterns);
     }
-    fprintf(out, "</multi-pattern-scan>\n");
+    fprintf(out, "</cis:multi-pattern-scan>\n");
   }
 }
 
@@ -1780,22 +1780,22 @@ void print_cisml_multi_patterns(
   Print parameters element for CisML
 **********************************************************************/
 void print_cisml_parameters(FILE *out, CISML_T *cisml) {
-  fprintf(out, "<parameters>\n");
+  fprintf(out, "<cis:parameters>\n");
   fprintf(
     out, 
-    "<pattern-file>%s</pattern-file>\n",
+    "<cis:pattern-file>%s</cis:pattern-file>\n",
     get_cisml_pattern_file(cisml)
   );
   fprintf(
     out, 
-    "<sequence-file>%s</sequence-file>\n",
+    "<cis:sequence-file>%s</cis:sequence-file>\n",
     get_cisml_sequence_file(cisml)
   );
   char *background_file = get_cisml_background_file(cisml);
   if (background_file != NULL) {
     fprintf(
       out, 
-      "<background-seq-file>%s</background-seq-file>\n",
+      "<cis:background-seq-file>%s</cis:background-seq-file>\n",
       background_file
     );
   }
@@ -1803,7 +1803,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
     double pvalue = get_cisml_pattern_pvalue_cutoff(cisml);
     fprintf(
       out, 
-      "<pattern-pvalue-cutoff>%g</pattern-pvalue-cutoff>\n",
+      "<cis:pattern-pvalue-cutoff>%g</cis:pattern-pvalue-cutoff>\n",
       pvalue
     );
   }
@@ -1811,7 +1811,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
     double pvalue = get_cisml_sequence_pvalue_cutoff(cisml);
     fprintf(
       out, 
-      "<sequence-pvalue-cutoff>%g</sequence-pvalue-cutoff>\n",
+      "<cis:sequence-pvalue-cutoff>%g</cis:sequence-pvalue-cutoff>\n",
       pvalue
     );
   }
@@ -1819,7 +1819,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
     double pvalue = get_cisml_site_pvalue_cutoff(cisml);
     fprintf(
       out, 
-      "<site-pvalue-cutoff>%g</site-pvalue-cutoff>\n",
+      "<cis:site-pvalue-cutoff>%g</cis:site-pvalue-cutoff>\n",
       pvalue
     );
   }
@@ -1827,17 +1827,17 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   if (filter != NULL) {
     fprintf(
       out, 
-      "<sequence-filtering on-off=\"on\" type=\"%s\" />\n",
+      "<cis:sequence-filtering on-off=\"on\" type=\"%s\" />\n",
       filter
     );
   }
   else {
     fprintf(
       out, 
-      "<sequence-filtering on-off=\"off\"/>\n"
+      "<cis:sequence-filtering on-off=\"off\"/>\n"
     );
   }
-  fprintf(out, "</parameters>\n" );
+  fprintf(out, "</cis:parameters>\n" );
 }
 
 /**********************************************************************
@@ -1846,7 +1846,9 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   Print the DTD and XML header for CisML
 **********************************************************************/
 void print_cisml_header(FILE* out) {
-  fputs(cisml_dts, out);
+  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+  fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
+  fputs("href=\"cisml.pattern.html.xsl\"?>\n", out);
   fputs("<!-- Begin document body -->\n", out);
 }
 
@@ -1858,11 +1860,16 @@ void print_cisml_header(FILE* out) {
 void print_cisml(FILE* out, CISML_T *cisml) {
 
   print_cisml_header(out);
-  fprintf(out, "<cis-element-search>\n");
+  fputs("<cis:cis-element-search\n", out);
+  fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
+  fputs("\n", out);
+  fputs("  xsi:schemaLocation=", out);
+  fputs("\"http://zlab.bu.edu/schema/cisml cisml.xsd\"\n", out);
+  fputs("  xmlns:cis=\"http://zlab.bu.edu/schema/cisml\"\n>\n", out);
 
   fprintf(
     out, 
-    "<program-name>%s</program-name>\n",
+    "<cis:program-name>%s</cis:program-name>\n",
     get_cisml_program_name(cisml)
   );
 
@@ -1880,5 +1887,5 @@ void print_cisml(FILE* out, CISML_T *cisml) {
     print_cisml_patterns(out, num_patterns, patterns);
   }
 
-  fprintf(out, "</cis-element-search>\n");
+  fprintf(out, "</cis:cis-element-search>\n");
 }

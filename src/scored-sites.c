@@ -61,8 +61,8 @@ SCORED_SITES_T* new_scored_sites
 /*************************************************************************
  * Allocate and initialize a single site.
  *************************************************************************/
-static SCORED_SITE_T* new_scored_site
-  (char*  seq_name,
+static SCORED_SITE_T* new_scored_site(
+   char*  seq_name,
    char*  feature_type,
    int    start,
    int    end,
@@ -105,8 +105,8 @@ static void check_null_sites
 /*************************************************************************
  * Add a new site to a given list.
  *************************************************************************/
-void add_scored_site
-  (char*  seq_name,
+void add_scored_site(
+   char*  seq_name,
    char*  feature_type,
    int    start,
    int    end,
@@ -133,7 +133,7 @@ void add_scored_site
 					     strand,
 					     motif_id,
 					     window_seq
-					     );
+					   );
 
   // Reallocate space if there isn't any.
   if (site_list->num_sites >= site_list->max_sites) {
