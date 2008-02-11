@@ -142,17 +142,17 @@ START_TEST(test_pattern) {
   SCANNED_SEQUENCE_T *sequence = 
     allocate_scanned_sequence(
       "scanned sequence accession 1", 
-      "scanned sequence name 1"
+      "scanned sequence name 1",
+      pattern
     );
-  add_pattern_scanned_sequence(pattern, sequence);
   num_sequences = get_pattern_num_scanned_sequences(pattern);
   fail_if(num_sequences != 1);
   sequence = 
     allocate_scanned_sequence(
       "scanned sequence accession 2", 
-      "scanned sequence name 2"
+      "scanned sequence name 2",
+      pattern
     );
-  add_pattern_scanned_sequence(pattern, sequence);
   num_sequences = get_pattern_num_scanned_sequences(pattern);
   fail_if(num_sequences != 2);
   sequences = get_pattern_scanned_sequences(pattern);
@@ -174,10 +174,13 @@ END_TEST
 START_TEST(test_scanned_sequence) {
 
   // Test allocation and default state.
+  PATTERN_T *pattern = allocate_pattern("pattern accession", "pattern name");
+  fail_if(pattern == NULL);
   SCANNED_SEQUENCE_T *scanned_sequence = 
     allocate_scanned_sequence(
       "scanned sequence accession", 
-      "scanned sequence name"
+      "scanned sequence name",
+      pattern
     );
   fail_if(scanned_sequence == NULL);
   char *name = get_scanned_sequence_name(scanned_sequence);
@@ -248,12 +251,11 @@ START_TEST(test_scanned_sequence) {
   fail_if(lsid != NULL);
 
   // Test adding matched_elements to scanned_sequence
-  MATCHED_ELEMENT_T *element = allocate_matched_element(44, 55, "ACGT");
-  add_scanned_sequence_matched_element(scanned_sequence, element);
+  MATCHED_ELEMENT_T *element = 
+    allocate_matched_element(44, 55, "ACGT", scanned_sequence);
   num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
   fail_if(num_elements != 1);
-  element = allocate_matched_element(66, 77, "AGCT");
-  add_scanned_sequence_matched_element(scanned_sequence, element);
+  element = allocate_matched_element(66, 77, "AGCT", scanned_sequence);
   num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
   fail_if(num_elements != 2);
   elements = get_scanned_sequence_matched_elements(scanned_sequence);
@@ -272,7 +274,6 @@ START_TEST(test_scanned_sequence) {
 
   // Test freeing of cisml scanned_sequence structure
   free_scanned_sequence(scanned_sequence);
-  */
 
 }
 END_TEST
@@ -284,7 +285,17 @@ END_TEST
 START_TEST(test_matched_element) {
 
   // Test allocation and default state.
-  MATCHED_ELEMENT_T *element = allocate_matched_element(1, 2, "ATGC");
+  PATTERN_T *pattern = allocate_pattern("pattern accession", "pattern name");
+  fail_if(pattern == NULL);
+  SCANNED_SEQUENCE_T *scanned_sequence = 
+    allocate_scanned_sequence(
+      "scanned sequence accession", 
+      "scanned sequence name",
+      pattern
+    );
+  fail_if(scanned_sequence == NULL);
+  MATCHED_ELEMENT_T *element = 
+    allocate_matched_element(1, 2, "ATGC", scanned_sequence);
   fail_if(element == NULL);
   int start = get_matched_element_start(element);
   fail_if(start != 1);

@@ -1,5 +1,7 @@
 #include <stdlib.h>
+
 #include <check.h>
+#include "../utils.h"
 #include "check-clustalw-io.h"
 #include "check-evomodels.h"
 #include "check-meme-io.h"
@@ -10,6 +12,8 @@
 #include "check-read-mhmm.h"
 #include "check-cisml.h"
 #include "check-qvalue.h"
+
+VERBOSE_T verbosity;
 
 int main (void) {
   int nf;

@@ -13,7 +13,7 @@
 SRC = metameme-unit-tests.c check-cisml.c check-clustalw-io.c \
       check-evomodels.c check-motiph-scoring.c check-substmatrix.c \
       check-tomtom.c check-meme-io.c check-read-mhmm.c check-tree.c \
-      check-qvalue.c
+      check-qvalue.c ../tomtom.c
 
 CHECK_OBJECTS = check.o \
   check_error.o \
@@ -30,11 +30,11 @@ ifeq ( $(LIBXML2), "" )
 LIBXML2 = ../libxml2/.libs/libxml2.al
 endif
 
-unittests:  $(CHECK_OBJECTS) $(SRC) ../.libs/liblogo.a ../.libs/libcommon.a \
-    ../.libs/libmetameme.a
-	$(CC) -I.. -Icheck -o unittests $(CFLAGS) $(SRC) $(CHECK_OBJECTS) -lm \
-  ../.libs/liblogo.a ../.libs/libcommon.a ../.libs/libmetameme.a \
-  $(LIBXML2)
+unittests:  $(CHECK_OBJECTS) $(SRC) ../.libs/liblogo.al \
+ ../.libs/libcommon.al ../.libs/libmetameme.al
+	$(CC) -I.. -I../.. -Icheck -o unittests $(CFLAGS) $(SRC) $(CHECK_OBJECTS) \
+    -lm ../.libs/liblogo.al ../.libs/libcommon.al \
+    ../.libs/libmetameme.al $(LIBXML2)
 
 $(CHECK_OBJECTS): %.o: check/%.c
 	$(CC) -c $(CFLAGS) -Icheck $< -o $@
