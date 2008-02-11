@@ -459,17 +459,6 @@ int get_pattern_num_scanned_sequences(PATTERN_T *pattern);
 int get_pattern_num_matched_elements(PATTERN_T *pattern);
 
 /**********************************************************************
-  add_pattern_scanned_sequence
-
-  Adds a pointer to a scanned_sequence to the array of pointers to 
-  scanned_sequences in a cisml pattern object.
-**********************************************************************/
-void add_pattern_scanned_sequence(
-  PATTERN_T *pattern, 
-  SCANNED_SEQUENCE_T *sequence
-);
-
-/**********************************************************************
   get_pattern_scanned_sequences
 
   Gets the array of pointers to scanned_sequence objects in a cisml 
@@ -484,7 +473,11 @@ SCANNED_SEQUENCE_T **get_pattern_scanned_sequences(PATTERN_T *pattern);
   Sets required fields to point to copies of the provided arguments. 
   Other fields set to NULL.
 **********************************************************************/
-SCANNED_SEQUENCE_T *allocate_scanned_sequence(char *accession, char *name);
+SCANNED_SEQUENCE_T *allocate_scanned_sequence(
+  char *accession, 
+  char *name,
+  PATTERN_T *parent
+);
 
 /**********************************************************************
   free_scanned_sequence
@@ -635,23 +628,20 @@ void set_scanned_sequence_lsid(
 char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence);
 
 /**********************************************************************
+  get_scanned_sequence_num_scanned_elements
+
+  Gets the number of positions in the scanned_sequence where we
+  have scanned for a matched_element.
+**********************************************************************/
+int get_scanned_sequence_num_scanned_elements(SCANNED_SEQUENCE_T *sequence);
+
+/**********************************************************************
   get_scanned_sequence_num_matched_elements
 
   Gets the number of matched_element objects in a cisml 
   scanned_sequence object.
 **********************************************************************/
 int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
-
-/**********************************************************************
-  add_scanned_sequence_matched_element
-
-  Adds a pointer to a matched_element to the array of pointers to 
-  matched_element in a cisml scanned_sequence object.
-**********************************************************************/
-void add_scanned_sequence_matched_element(
-  SCANNED_SEQUENCE_T *sequence,
-  MATCHED_ELEMENT_T *element
-);
 
 /**********************************************************************
   get_scanned_sequences_elements
@@ -670,7 +660,12 @@ MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
   Sets required fields to the provided arguments. 
   Other fields set to NULL.
 **********************************************************************/
-MATCHED_ELEMENT_T *allocate_matched_element(int start, int stop, char *seq);
+MATCHED_ELEMENT_T *allocate_matched_element(
+  int start, 
+  int stop, 
+  char *seq,
+  SCANNED_SEQUENCE_T *parent
+);
 
 /**********************************************************************
   free_matched_element

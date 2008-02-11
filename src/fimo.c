@@ -247,9 +247,8 @@ int main(int argc, char *argv[]) {
 
         // Create a scanned_sequence record and record it in pattern.
         SCANNED_SEQUENCE_T *scanned_seq = 
-          allocate_scanned_sequence("", seq_name);
+          allocate_scanned_sequence("", seq_name, pattern);
         set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
-        add_pattern_scanned_sequence(pattern, scanned_seq);
         
         // Score the forward strand.
         score_sequence(

@@ -518,10 +518,9 @@ void score_sequence(
           stop = seq_index + motif->length;
         }
         MATCHED_ELEMENT_T *element = 
-          allocate_matched_element(start, stop, window_seq);
+          allocate_matched_element(start, stop, window_seq, scanned_seq);
         set_matched_element_score(element, log_odds);
         set_matched_element_pvalue(element, pvalue);
-        add_scanned_sequence_matched_element(scanned_seq, element);
       } 
       else {
       }
