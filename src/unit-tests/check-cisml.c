@@ -273,7 +273,8 @@ START_TEST(test_scanned_sequence) {
   fail_if(strcmp(seq, "AGCT") != 0);
 
   // Test freeing of cisml scanned_sequence structure
-  free_scanned_sequence(scanned_sequence);
+  // free_scanned_sequence(scanned_sequence);
+  free_pattern(pattern);
 
 }
 END_TEST
@@ -339,7 +340,9 @@ START_TEST(test_matched_element) {
   fail_if(clusterid != NULL);
 
   // Test freeing of matched_element matched_element structure
-  free_matched_element(element);
+  // free_matched_element(element);
+  // free_scanned_sequence(scanned_sequence);
+  free_pattern(pattern);
 
 }
 END_TEST
