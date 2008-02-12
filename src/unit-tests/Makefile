@@ -10,34 +10,44 @@
 #####################################################################
 #
 
-SRC = metameme-unit-tests.c check-cisml.c check-clustalw-io.c \
-      check-evomodels.c check-motiph-scoring.c check-substmatrix.c \
-      check-tomtom.c check-meme-io.c check-read-mhmm.c check-tree.c \
-      check-qvalue.c ../tomtom.c
+SRC = \
+  metameme-unit-tests.c \
+  check-cisml.c \
+  check-clustalw-io.c \
+  check-evomodels.c \
+  check-motiph-scoring.c \
+  check-substmatrix.c \
+  check-tomtom.c \
+  check-meme-io.c \
+  check-read-mhmm.c \
+  check-tree.c \
+  check-qvalue.c \
+  ../tomtom.c
 
-CHECK_OBJECTS = check.o \
-  check_error.o \
-  check_list.o \
-  check_log.o \
-  check_msg.o \
-  check_pack.o \
-  check_print.o \
-  check_run.o \
-  check_str.o
+CHECK_SRC = \
+  check/check.c \
+  check/check_error.c \
+  check/check_list.c \
+  check/check_log.c \
+  check/check_msg.c \
+  check/check_pack.c \
+  check/check_print.c \
+  check/check_run.c \
+  check/check_str.c
+
+MEME_LIBS = \
+  ../libcommon.la \
+  ../liblogo.la \
+  ../libmetameme.la
 
 LIBXML2 := $(shell xml2-config --libs)
 ifeq ( $(LIBXML2), "" )
-LIBXML2 = ../libxml2/.libs/libxml2.al
+LIBXML2 = ../libxml2/libxml2.la
 endif
 
-unittests:  $(CHECK_OBJECTS) $(SRC) ../.libs/liblogo.al \
- ../.libs/libcommon.al ../.libs/libmetameme.al
-	$(CC) -I.. -I../.. -Icheck -o unittests $(CFLAGS) $(SRC) $(CHECK_OBJECTS) \
-    -lm ../.libs/liblogo.al ../.libs/libcommon.al \
-    ../.libs/libmetameme.al $(LIBXML2)
-
-$(CHECK_OBJECTS): %.o: check/%.c
-	$(CC) -c $(CFLAGS) -Icheck $< -o $@
+unittests:  $(CHECK_OBJECTS) $(SRC) 
+	../../libtool --mode=link  gcc -Icheck -I..  $(SRC) $(CHECK_SRC) $(MEME_LIBS) $(LIBXML2) \
+    -lxslt -o unittests
 
 .PHONY : check clean
 
