@@ -45,7 +45,7 @@ ifeq ( $(LIBXML2), "" )
 LIBXML2 = ../libxml2/libxml2.la
 endif
 
-unittests:  $(CHECK_OBJECTS) $(SRC) 
+unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
 	../../libtool --mode=link  gcc -Icheck -I..  $(SRC) $(CHECK_SRC) $(MEME_LIBS) $(LIBXML2) \
     -lxslt -o unittests
 
