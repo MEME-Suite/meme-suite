@@ -16,7 +16,6 @@
 #include "fasta-io.h"
 #include "meme-io.h"
 #include "motiph-scoring.h"
-#include "scored-sites.h"
 #include "string-list.h"
 #include "simple-getopt.h"
 
@@ -283,7 +282,7 @@ int main(int argc, char *argv[]) {
 
       // If q-value option "on" replace p-values by q-values in site list.
       if (compute_qvalues) {
-        convert_pvalues_to_qvalues(pattern);
+        pattern_calculate_qvalues(pattern);
       }
 
     } 

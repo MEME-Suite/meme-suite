@@ -523,6 +523,7 @@ void score_sequence(
         set_matched_element_pvalue(element, pvalue);
       } 
       else {
+        add_scanned_sequence_scanned_element(scanned_seq);
       }
     }
   }

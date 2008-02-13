@@ -9,7 +9,9 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include "array.h"
 #include "cisml.h"
+#include "qvalue.h"
 
 #define PATTERN_INCREMENT  5
 #define SEQUENCE_INCREMENT 50
@@ -42,6 +44,7 @@ struct pattern {
                             // matched_element.
   int num_matched_elements; // Count of all matched-elements for this pattern.
                             // <= num_scanned_elements because of filtering.
+  BOOLEAN_T has_qvalues; // Have q-values been calcuatled for matched-elements
 
   SCANNED_SEQUENCE_T **sequences; // Array of child scanned-sequence pointers.
   MATCHED_ELEMENT_T **elements; // Array of all matched-elements pointers for
@@ -77,6 +80,7 @@ struct matched_element {
 
   double *score; // May be NULL.
   double *pvalue; // May be NULL.
+  double *qvalue; // May be NULL.
   char* clusterid; // May be NULL.
   char* sequence; // May be NULL.
 
@@ -724,6 +728,7 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->num_sequences = 0;
   pattern->num_scanned_elements = 0;
   pattern->num_matched_elements = 0;
+  pattern->has_qvalues = FALSE;
 
   // Set required fields
   int length = strlen(accession) + 1;
@@ -764,17 +769,6 @@ void free_pattern(PATTERN_T *pattern) {
 
   myfree(pattern);
 
-}
-
-/**********************************************************************
-  get_scanned_sequence_parent
-
-  Get a pointer to the pattern pointing to this scanned_sequence object.
-**********************************************************************/
-SCANNED_SEQUENCE_T *get_scanned_sequence_parent(
-  SCANNED_SEQUENCE_T *scanned_sequence
-) {
-  return scanned_sequence->parent;
 }
 
 /**********************************************************************
@@ -972,12 +966,23 @@ int get_pattern_num_scanned_sequences(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
+  get_pattern_num_scanned_elements
+
+  Gets the number of sites scanned with a cisml pattern object.
+**********************************************************************/
+int get_pattern_num_scanned_elements(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->num_scanned_elements;
+}
+
+/**********************************************************************
   get_pattern_num_matched_elements
 
   Gets the total number of matched_element objects contained in a cisml 
   pattern object.
 **********************************************************************/
 int get_pattern_num_matched_elements(PATTERN_T *pattern) {
+  assert(pattern != NULL);
   return pattern->num_matched_elements;
 }
 
@@ -1115,6 +1120,17 @@ void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   myfree(scanned_sequence);
 
+}
+
+/**********************************************************************
+  get_scanned_sequence_parent
+
+  Get a pointer to the pattern pointing to this scanned_sequence object.
+**********************************************************************/
+PATTERN_T *get_scanned_sequence_parent(
+  SCANNED_SEQUENCE_T *scanned_sequence
+) {
+  return scanned_sequence->parent;
 }
 
 /**********************************************************************
@@ -1359,6 +1375,17 @@ char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence) {
 }
 
 /**********************************************************************
+  add_scanned_sequence_scanned_element
+
+  Increments the count of scanned elements in a scanned_sequence.
+**********************************************************************/
+void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence) {
+  assert(sequence != NULL);
+  sequence->num_scanned_elements++;
+  (sequence->parent)->num_scanned_elements++;
+}
+
+/**********************************************************************
   get_scanned_sequence_num_scanned_elements
 
   Gets the number of positions in the scanned_sequence where we
@@ -1453,6 +1480,7 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   // Initialze optional fields
   element->score = NULL;
   element->pvalue = NULL;
+  element->qvalue = NULL;
   element->clusterid = NULL;
 
   return element;
@@ -1467,6 +1495,7 @@ void free_matched_element(MATCHED_ELEMENT_T *element) {
 
   myfree(element->score);
   myfree(element->pvalue);
+  myfree(element->qvalue);
   myfree(element->clusterid);
   myfree(element->sequence);
 
@@ -1591,6 +1620,54 @@ double get_matched_element_pvalue(MATCHED_ELEMENT_T* element) {
 }
 
 /**********************************************************************
+  set_matched_element_qvalue
+
+  Sets the qvalue member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_qvalue(
+  MATCHED_ELEMENT_T *element, 
+  double qvalue
+) {
+  assert(element != NULL);
+  if (element->qvalue == NULL) {
+    element->qvalue = mm_malloc(sizeof(double));
+  }
+  *(element->qvalue) = qvalue;
+}
+
+/**********************************************************************
+  clear_matched_element_qvalue
+
+  Sets the qvalue member in a cisml matched_element object to null.
+**********************************************************************/
+void clear_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
+  assert(element != NULL);
+  if (element->qvalue != NULL) {
+    myfree(element->qvalue);
+  }
+  element->qvalue = NULL;
+}
+
+/**********************************************************************
+  has_matched_element_qvalue
+
+  Does a matched_element object have a qvalue?
+**********************************************************************/
+BOOLEAN_T has_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
+  return element->qvalue != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_matched_element_qvalue
+
+  Gets the qvalue member from a cisml matched_element object.
+**********************************************************************/
+double get_matched_element_qvalue(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return *(element->qvalue);
+}
+
+/**********************************************************************
   set_matched_element_clusterid
 
   Sets the clusterid member in a cisml matched_element object.
@@ -1677,7 +1754,11 @@ void print_cisml_matched_elements(
     if (sequence !=  NULL) {
       fprintf(out, "<sequence>%s</sequence>\n", sequence);
     }
-    fprintf(out, "</matched-element>\n");
+    if (has_matched_element_qvalue(elements[i])) {
+      double qvalue = get_matched_element_qvalue(elements[i]);
+      fprintf(out, "<mem:qvalue>%g</mem:qvalue>\n", qvalue);
+    }
+    fprintf(out, "</matched-element>\n", sequence);
 
   }
 
@@ -1909,7 +1990,8 @@ void print_cisml(FILE* out, CISML_T *cisml) {
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);
   fputs("\"http://zlab.bu.edu/schema/cisml cisml.xsd\"\n", out);
-  fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n>\n", out);
+  fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n", out);
+  fputs("  xmlns:mem=\"http://noble.gs.washington.edu/meme\"\n>\n", out);
 
   fprintf(
     out, 
@@ -1933,3 +2015,112 @@ void print_cisml(FILE* out, CISML_T *cisml) {
 
   fprintf(out, "</cis-element-search>\n");
 }
+
+/*************************************************************************
+ * Compare two matched-elements by pvalue for 'qsort'.
+ *************************************************************************/
+static int matched_elements_compare_by_pvalue
+  (const void* elem1,
+   const void* elem2)
+{
+  const double *key1 = (*(MATCHED_ELEMENT_T **)elem1)->pvalue;
+  const double *key2 = (*(MATCHED_ELEMENT_T **)elem2)->pvalue;
+
+  if (*key1 < *key2) {
+    return(-1);
+  } else if (*key1 > *key2) {
+    return(1);
+  }
+  return(0);
+}
+
+/*************************************************************************
+ * sort_matched_elements
+ *
+ * Sort a an array of pointers to matched-elements sites by pvalue 
+ * or by sequence name and position.
+ *************************************************************************/
+static void sort_matched_elements(
+  BOOLEAN_T sort_by_pvalue,
+  int num_elements,
+  MATCHED_ELEMENT_T **elements
+) {
+
+  assert(elements != NULL);
+
+  // Tell the user what's up.
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Sorting %d matched elements ", num_elements);
+    if (sort_by_pvalue) {
+      fprintf(stderr, "by p-value.\n");
+    } else {
+      fprintf(stderr, "by sequence name and start position.\n");
+    }
+  }
+
+  if (sort_by_pvalue) {
+    qsort(
+	    (void *) elements,
+	    num_elements, 
+	    sizeof(MATCHED_ELEMENT_T *),
+	    matched_elements_compare_by_pvalue
+	  );
+  } else {
+    /*
+    qsort(
+	    (void *) elements,
+	    num_elements, 
+	    sizeof(MATCHED_ELEMENT_T *),
+	    matched_elements_compare_by_position
+	  );
+    */
+  }
+}
+
+/*************************************************************************
+ * Assuming that the list is sorted, replace p-values with q-values.
+ *************************************************************************/
+void pattern_calculate_qvalues(PATTERN_T *pattern) {
+
+  // Tell the user what's up.
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(
+	    stderr,
+	    "Computing q-values (%d stored p-values, %d total p-values).\n", 
+	    get_pattern_num_matched_elements(pattern),
+	    get_pattern_num_scanned_elements(pattern)
+	  );
+  }
+
+  if (pattern->num_matched_elements) {
+    // Sort by matched-elments by p-value.
+    sort_matched_elements(TRUE, pattern->num_matched_elements, pattern->elements);
+
+    // Extract the p-values into an array.
+    ARRAY_T* pvalues = allocate_array(pattern->num_matched_elements);
+    int num_elements = get_pattern_num_matched_elements(pattern);
+    int i_element = 0;
+    for (i_element = 0; i_element < num_elements; i_element++) {
+      set_array_item(i_element, *(pattern->elements[i_element]->pvalue), pvalues);
+    }
+
+    // Convert them to q-values.
+    compute_qvalues(FALSE, 1.0, pattern->num_scanned_elements, pvalues);
+
+    // Put them back into the list.
+    for (i_element = 0; i_element < num_elements; i_element++) {
+      set_matched_element_qvalue(
+        pattern->elements[i_element], 
+        get_array_item(i_element, pvalues)
+      ); 
+    }
+
+    // Sort by sequence ID and position.
+    // Since we are putting out XML there is no need to sort
+    // matched-elements back into positon order.
+  }
+
+  pattern->has_qvalues = TRUE;
+
+}
+

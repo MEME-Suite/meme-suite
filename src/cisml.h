@@ -451,6 +451,13 @@ char *get_pattern_lsid(PATTERN_T* pattern);
 int get_pattern_num_scanned_sequences(PATTERN_T *pattern);
 
 /**********************************************************************
+  get_pattern_num_scanned_elements
+
+  Gets the number of sites scanned with a cisml pattern object.
+**********************************************************************/
+int get_pattern_num_scanned_elements(PATTERN_T *pattern);
+
+/**********************************************************************
   get_pattern_num_matched_elements
 
   Gets the total number of matched_element objects contained in a cisml 
@@ -491,7 +498,7 @@ void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence);
 
   Get a pointer to the pattern pointing to this scanned_sequence object.
 **********************************************************************/
-SCANNED_SEQUENCE_T *get_scanned_sequence_parent(
+PATTERN_T *get_scanned_sequence_parent(
   SCANNED_SEQUENCE_T *scanned_sequence
 );
 
@@ -626,6 +633,13 @@ void set_scanned_sequence_lsid(
   May return NULL.
 **********************************************************************/
 char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence);
+
+/**********************************************************************
+  add_scanned_sequence_scanned_element
+
+  Increments the count of scanned elements in a scanned_sequence.
+**********************************************************************/
+void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
   get_scanned_sequence_num_scanned_elements
@@ -782,5 +796,11 @@ char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
   Print the cisml data structure as CisML XML
 **********************************************************************/
 void print_cisml(FILE* out, CISML_T* cisml);
+
+/*************************************************************************
+ * Calculate the q-values for each matched-element in this pattern
+ * from the p-value.
+ *************************************************************************/
+void calculate_pattern_qvalues(PATTERN_T *pattern);
 
 #endif
