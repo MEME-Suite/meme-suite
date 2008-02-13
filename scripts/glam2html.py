@@ -16,6 +16,7 @@ usage = """
 USAGE: %s [options]
 \t-embed <seq_file>	embed <seq_file> contents as hidden field
 \t-addr <address>	embed email address <address> as hidden fields
+\t-descr <description>	embed email address <description> as hidden field
 
 \tConvert glam2 output to HTML.
 
@@ -36,6 +37,11 @@ while i < len(sys.argv):
   elif (arg == "-addr"):
     i += 1
     try:    address = sys.argv[i]
+    except:
+      print >> sys.stderr, usage; sys.exit(1)
+  elif (arg == "-descr"):
+    i += 1
+    try:    description = sys.argv[i]
     except:
       print >> sys.stderr, usage; sys.exit(1)
   else:
@@ -145,8 +151,6 @@ MC Frith, NFW Saunders, B Kobe, TL Bailey (2008) Discovering sequence motifs wit
 </b></p>'
 print '<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="@SITE_URL@/cgi-bin/process_request.cgi">'
 print '<ul>'
-#print '<li><a href="">Search sequence databases with this motif</a> using GLAM2SCAN.</li>'
-#print '<li><a href="">Mask this motif</a> and do another GLAM2 search.</li>'
 print '</ul>'
 
 def alntable(aln, keypos):
@@ -177,8 +181,10 @@ def alntable(aln, keypos):
     print '</table>'
 
 def print_aln(imotif, text_aln):
-    print '<input type="submit" name="action" value="Scan alignment %d"><b> against sequence databases using <a href="@SITE_URL@/doc/glam2scan_man.html">GLAM2CAN.<a></b>' % (imotif)
-    print '<input type="hidden" name="aln' + str(imotif) + '" value="\n' + text_aln + '"><br>'
+    print '<input type="submit" name="action" value="Scan alignment %d"><b> against sequence databases using <a href="@SITE_URL@/doc/glam2scan_man.html">GLAM2CAN.</a></b>' % (imotif)
+    # The "dots" in the value field are needed so Firefox doesn't remove whitespace!
+    print '<input type="hidden" name="aln' + str(imotif) + '" value=".\n' + text_aln + '.">'
+    print '<br><input type="submit" name="action" value="View alignment %d">' % (imotif)
 
 def print_pspm(imotif, pspm, columns, sequences, alphabet):
     print '<input type="hidden" name="pspm' + str(imotif) + '" value="'
@@ -249,6 +255,12 @@ if address:
     print '<input type="hidden" name="address" value="' + addr + '">'
     print '<input type="hidden" name="address_verify" value="' + addr + '">'
     f.close()
+if description:
+    f = open('description', 'r')
+    addr = f.read()
+    print '<input type="hidden" name="description" value="' + description + '">'
+    f.close()
+
 
 # close the HTML:
 print '</form></body>'
