@@ -73,20 +73,15 @@ readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
 
 if MEME
 
-MEME_PROGS = meme.bin mast.bin meme-client.bin meme-xml-html\
+MEME_PROGS = meme.bin mast.bin meme-xml-html\
 		glam2 glam2format glam2scan glam2mask
 if SERVER 
-SERVER_PROGS = meme-server mast-server 
 if PARALLEL
 PARALLEL_DIR = parallel
 endif
 endif
 
 SUBDIRS = libxml2 libxslt $(PARALLEL_DIR) .
-
-meme_client_bin_SOURCES = meme-client.c meme-cs.h readwrite.c readwrite.h
-mast_server_SOURCES = mast-server.c meme-cs.h readwrite.c readwrite.h
-meme_server_SOURCES = meme-server.c meme-cs.h readwrite.c readwrite.h
 
 mast_bin_LDADD = libcommon.la 
 mast_bin_SOURCES = \
@@ -311,7 +306,6 @@ log_hmm_LDADD = $(METAMEME_LIBS)
 meme_io_SOURCES = meme-io.c
 meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
-meme_server_SOURCES = meme-server.c readwrite.c
 mhmm_SOURCES = mhmm.c
 mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = $(METAMEME_LIBS) 
@@ -426,7 +420,7 @@ libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS)
 METAMEME_DATAFILES =
 endif
 
-bin_PROGRAMS = $(COMMON_PROGS) $(MEME_PROGS) $(SERVER_PROGS) $(METAMEME_PROGS)
+bin_PROGRAMS = $(COMMON_PROGS) $(MEME_PROGS) $(METAMEME_PROGS)
 noinst_LTLIBRARIES = $(COMMON_LIBS) $(METAMEME_LIBS)
 
 CLEANFILES = dir.h
