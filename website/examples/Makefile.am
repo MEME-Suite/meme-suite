@@ -25,6 +25,7 @@ endif
 EXAMPLES = \
 	At.fa \
         sample-kabat.seq \
+        sample-glam2-aln.dna \
         sample-motif.dna 
 endif
 
