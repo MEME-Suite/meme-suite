@@ -10,7 +10,6 @@
 #define SCORED_SITES_H
 
 #include <stdio.h>
-#include "cisml.h"
 
 /****************************************************************************
  * Structured objects corresponding to one or multiple output lines.
@@ -45,7 +44,7 @@ void add_scored_site
  * are p-values, replace scores with q-values.
  *************************************************************************/
 void convert_pvalues_to_qvalues
-  (PATTERN_T *pattern);
+  (SCORED_SITES_T* site_list);
 
 /*************************************************************************
  * Increment total site count, without storing a new site.

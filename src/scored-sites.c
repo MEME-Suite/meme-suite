@@ -61,8 +61,8 @@ SCORED_SITES_T* new_scored_sites
 /*************************************************************************
  * Allocate and initialize a single site.
  *************************************************************************/
-static SCORED_SITE_T* new_scored_site(
-   char*  seq_name,
+static SCORED_SITE_T* new_scored_site
+  (char*  seq_name,
    char*  feature_type,
    int    start,
    int    end,
@@ -105,8 +105,8 @@ static void check_null_sites
 /*************************************************************************
  * Add a new site to a given list.
  *************************************************************************/
-void add_scored_site(
-   char*  seq_name,
+void add_scored_site
+  (char*  seq_name,
    char*  feature_type,
    int    start,
    int    end,
@@ -133,7 +133,7 @@ void add_scored_site(
 					     strand,
 					     motif_id,
 					     window_seq
-					   );
+					     );
 
   // Reallocate space if there isn't any.
   if (site_list->num_sites >= site_list->max_sites) {
@@ -236,20 +236,20 @@ static void sort_sites
  * Assuming that the list is sorted, replace p-values with q-values.
  *************************************************************************/
 void convert_pvalues_to_qvalues
-  (PATTERN_T *pattern)
+  (SCORED_SITES_T* site_list)
 {
 
   // Tell the user what's up.
+  int num_sites = site_list->num_sites;
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
 	    stderr,
 	    "Computing q-values (%d stored p-values, %d total p-values).\n", 
-	    get_pattern_num_matched_elements(pattern),
-	    get_pattern_num_matched_elements(pattern)
-	  );
+	    num_sites,
+	    site_list->total_sites
+	    );
   }
 
-  /*
   // Sort by p-value.
   sort_sites(TRUE, site_list);
 
@@ -271,7 +271,6 @@ void convert_pvalues_to_qvalues
 
   // Sort by sequence ID and position.
   sort_sites(FALSE, site_list);
-  */
 
 }
 
