@@ -111,7 +111,7 @@ set posonly = ""
 set usemg = ""
 
 while ("$1" != "")
-  switch ($1)
+  switch ("$1")
   case -text:
 	set mast2html = " cat "
 	set html = ""
@@ -198,7 +198,7 @@ while ("$1" != "")
 	set ks = .k$1
 	breaksw
   case -mf:
-	set mf = "$2"
+	set mf = "'$2'"
 	shift
 	breaksw
   case -df:
