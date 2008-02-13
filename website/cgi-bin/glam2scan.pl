@@ -21,7 +21,7 @@ $logs = "$dir/LOGS";		# log file directory
 $bin = "$dir/bin";		# binary directory
 $service_url = "@OPAL@/GLAM2SCAN_@S_VERSION@";	
 #$email_contact = "&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;";
-$email_contact = "glam2@imb.uq.edu.au";
+$email_contact = "glam2\@imb.uq.edu.au";
 
 # defaults
 $PROGRAM = "GLAM2SCAN";
