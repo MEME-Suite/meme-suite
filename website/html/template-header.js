@@ -22,18 +22,22 @@ document.write("<div id=menu>");
    prior to calling that script.
 */
 
+var meme_contact = 'meme@nbcr.net'
+var glam2_web = 'http://bioinformatics.org.au/glam2'
+var glam2_contact = 'glam2@imb.uq.edu.au'
+
 var TREE_ITEMS = [
         ['</a><font class=menufont><b>MEME Suite Menu</b></font>', ,
                 ['</a><font class=menufont>Submit A Job</font>', ,
-                        ['Discover New Motifs Using MEME', html_path+'meme.html'],
+                        ['Discover New Motifs Using MEME', html_path+'cgi-bin/meme.cgi'],
                         ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
                         ['</a><font class=menufont><a href="search.html">Search Using Motifs</a></font>', , 
-                          ['Beadstring', html_path+'cgi-bin/mast-opal.cgi'],
-                          ['FIMO', html_path+'cgi-bin/mast-opal.cgi'],
+                          ['Beadstring', html_path+'cgi-bin/mastl.cgi'],
+                          ['FIMO', html_path+'cgi-bin/mast.cgi'],
                           ['GLAM2SCAN', html_path+'cgi-bin/glam2scan.cgi'],
-                          ['MAST', html_path+'cgi-bin/mast-opal.cgi'],
+                          ['MAST', html_path+'cgi-bin/mast.cgi'],
                           ['MCAST', html_path+'mcast.html'],
-                          ['MIAO', html_path+'cgi-bin/mast-opal.cgi']
+                          ['MIAO', html_path+'cgi-bin/mast.cgi']
                         ],
                         ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi']
                 ],
@@ -42,6 +46,17 @@ var TREE_ITEMS = [
                         ['Motif Discovery', ,
                           ['MEME Documentation', html_path+'meme-intro.html'],
                           ['MEME Sample Output', html_path+'meme-output-example.html'],
+		          ['GLAM2 Documentation</font>', html_path+'doc/glam2_ref.html',
+			    ['Introduction', html_path+'doc/glam2_intro.html'],
+			    ['GLAM2 Reference', html_path+'doc/glam2_ref.html'],
+			    ['GLAM2 Tutorial', html_path+'doc/glam2_tut.html'],
+			    ['GLAM2 Gritty Details', html_path+'doc/GLAM2_method.pdf'],
+			    ['GLAM2 Sample Output', 'FIXME'],
+			    ['GLAM2SCAN Manual', html_path+'doc/glam2scan_man.html'],
+			    ['GLAM2SCAN Sample Output', 'FIXME'],
+			    ['GLAM2MASK Manual', html_path+'doc/glam2mask_man.html'],
+			    ['GLAM2FORMAT Manual', html_path+'doc/glam2format_man.html']
+		          ],
                         ],
                         ['Motif Search', ,
                           ['FIMO Documentation', html_path+'doc/fimo.xml'],
@@ -50,6 +65,17 @@ var TREE_ITEMS = [
                           ['Beadstring Documentation', html_path+'doc/beadstring.xml'],
                           ['MCAST Documentation', html_path+'doc/mcast.html'],
                           ['MIAO Documentation', 'doc/miao.xml'],
+		          ['GLAM2SCAN Documentation</font>', html_path+'doc/glam2scan_man.html',
+			    ['Introduction', html_path+'doc/glam2_intro.html'],
+			    ['GLAM2 Reference', html_path+'doc/glam2_ref.html'],
+			    ['GLAM2 Tutorial', html_path+'doc/glam2_tut.html'],
+			    ['GLAM2 Gritty Details', html_path+'doc/GLAM2_method.pdf'],
+			    ['GLAM2 Sample Output', 'FIXME'],
+			    ['GLAM2SCAN Manual', html_path+'doc/glam2scan_man.html'],
+			    ['GLAM2SCAN Sample Output', 'FIXME'],
+			    ['GLAM2MASK Manual', html_path+'doc/glam2mask_man.html'],
+			    ['GLAM2FORMAT Manual', html_path+'doc/glam2format_man.html']
+		          ],
                         ],
                         ['Motif Comparison', html_path+'doc/tomtom.html'],
                         ['Release Notes', html_path+'release_notes.html'],
@@ -60,14 +86,16 @@ var TREE_ITEMS = [
                 ['</a><font class=menufont>Downloads</font>', ,
                         ['Download MEME Suite Software', html_path+'meme-download.html'],
                         ['Copyright', html_path+'COPYRIGHT.html'],
-                        ['Commercial Licenses', html_path+'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm']
+                        ['Commercial Licenses', html_path+'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm'],
+ 			['Download GLAM2/GLAM2SCAN software separately', glam2_web.concat('/archive')]
 		],
                 ['</a><font class=menufont>Citing</font>', ,
                         ['Citing MEME Suite Software', html_path+'cite.html'],
 		],
                 ['</a><font class=menufont>Resources</font>', ,
                         ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
-                        ['Email Support', 'mailto:meme@nbcr.net'],
+                        ['MEME Suite E-mail Support', 'mailto:'.concat(meme_contact)],
+			['GLAM/GLAM2SCAN E-mail Support', 'mailto:'.concat(glam2_contact)],
                 ],
                 ['</a><font class=menufont>Alternate Servers</font>', ,
                         ['NBCR', 'http://meme.nbcr.net'],

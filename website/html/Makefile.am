@@ -57,10 +57,10 @@ IN_FORMATTED = ${INFILES:.in=.html}
 HEAD = head-copyright
 TAIL = tail-copyright
 JSFILES = \
+	check-submission-form.js \
 	template-css.js \
 	template-footer.js \
 	template-header.js \
-	glam2-template-header.js \
 	style-default.css
 MEME_FILES = $(JSFILES) \
         cite.html \

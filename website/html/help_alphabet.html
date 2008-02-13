@@ -16,21 +16,25 @@
 --->
 <HTML>
 <HEAD>
-<TITLE>MEME - Alphabet</TITLE>
+<TITLE>MEME Suite - Alphabet</TITLE>
 <script src="template-css.js" type="text/javascript"></script>
 </HEAD>
 <body class="body">
 <script src="template-header.js" type="text/javascript"></script>
         <HR>
-        <font> MEME accepts DNA or protein sequences. The sequences must all be of the <B>same type</B>, either protein or DNA. </font>
+        <font> DNA or protein sequences are accepted. 
+The sequences must all be of the <B>same type</B>, either protein or DNA. </font>
         <P>
         <UL>
           <LI> <NOBR><B>Protein sequences</B> should use the standard IUPAC alphabet: <B>ACDEFGHIKLMNPQRSTVWY</B>.</NOBR><BR>
-            They may also contain the ambiguous letters <B>"BUXZ"</B>, which MEME converts to <B>"X"</B> and treats as "unknown".
+            They may also contain the ambiguous letters <B>"BUXZ"</B>, which are converted to <B>"X"</B> and treated as "unknown".
           <LI> <B>DNA sequences</B> should use the standard DNA alphabet: <B>ACGT</B>.<BR>
-            They may also contain the ambiguous letters <B>"BDHKMNRSUVWY"</B>, which MEME converts to <B>"X"</B> and treats as "unknown".
+            They may also contain the ambiguous letters <B>"BDHKMNRSUVWY"</B>, which will
+be converted to <B>"X"</B> and treated as "unknown".
         </UL>
-        <font> <B>Note:</B> If none of the sequences in your dataset contain any of the letters <B>"EFILPQXZ"</B>, MEME will assume your sequences are DNA. You can force MEME to interpret them as protein sequences by adding an <B>"X"</B> to the end (or beginning) of one of the sequences in your dataset. </font>
+        <font> <B>Note:</B> If none of the sequences in your dataset contain any of the letters <B>"EFILPQXZ"</B>, it will be assumed
+that your sequences are DNA. You can force them to be interpreted
+as protein sequences by adding an <B>"X"</B> to the end (or beginning) of one of the sequences in your dataset. </font>
         <HR>
 <script src="template-footer.js" type="text/javascript"></script>
 </body>
