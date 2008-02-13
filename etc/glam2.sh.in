@@ -10,6 +10,18 @@ set jobid  = `basename $dir`
 set bkg = @MEMEDIR@/web/images/bkg.jpg
 if -e $bkg cp $bkg .
 
+# Get the auxiliary files containing address and description
+# for glam2html
+set g2h = ""
+set dtext = ""
+if (-e embed_seqs) set g2h = "$g2h -embed $argv[$#argv]"
+if (-e address) set g2h = "$g2h -addr '`cat address`'"
+if (-e description && ! -z description) set description = "`cat description`"
+if ($?description) then
+  set g2h = "$g2h -descr '$description'"
+  set dtext = "<li><B>Description:</B> $description </li>"
+endif
+
 #
 # Create an empty index file
 #
@@ -22,21 +34,18 @@ cat > index.html << HERE
 
 <hr>
 <h2>GLAM2 Job $jobid</h2>
+<ul>
+<li>@BINARYDIR@/glam2 -Q -O . $* > glam2.txt</li>
+<!-- <li>@BINARYDIR@/glam2html $g2h < glam2.txt > glam2.html</li> -->
+$dtext
+</ul>
+<hr>
 HERE
 
-# Run GLAM2
-echo "<ul><li>@BINARYDIR@/glam2 -Q -O . $* > glam2.txt</li></ul><hr>" >> index.html
-#
-@BINARYDIR@/glam2 -Q -O . $* > glam2.txt
 
-# Convert output to HTML
-set addr = ""
-set embed = ""
-if (-e embed_seqs) then
-  set embed = "-embed $argv[$#argv]"
-  set addr = `cat address`
-endif
-if ($status == 0) @BINARYDIR@/glam2html $embed -addr "$addr" < glam2.txt > glam2.html
+# Run GLAM2 and convert to HTML
+@BINARYDIR@/glam2 -Q -O . $* > glam2.txt
+if ($status == 0) eval "@BINARYDIR@/glam2html $g2h < glam2.txt > glam2.html"
 
 #
 # finish the index file

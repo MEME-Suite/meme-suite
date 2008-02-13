@@ -47,7 +47,7 @@ if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 #
 echo "<ul><li>@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt</li></ul><hr>" >> index.html
 #
-@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt
+eval "@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt"
 # Create html output
 if ($status == 0) @BINARYDIR@/mast2html < mast.txt > mast.html
 
