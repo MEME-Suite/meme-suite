@@ -434,9 +434,9 @@ AC_ARG_ENABLE(
 AM_CONDITIONAL(SERVER, test ["$server" != no])
 
 AC_ARG_ENABLE(webservice,
-		[  --enable-webservice=/path/to/build-opal.xml		Deploy the MEME service on an existing Opal installation],
+		[  --enable-webservice=/path/to/build.xml		Deploy the MEME service on an existing Opal installation],
 		[	if test "x$enableval" = "xyes"; then
-				AC_MSG_ERROR(Path to build-opal.xml not specified with --enable-webservice option!)
+				AC_MSG_ERROR(Path to build.xml not specified with --enable-webservice option!)
 			else
 				if test "" = "$CATALINA_HOME"; then
 					AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_HOME set to the base jakarta-tomcat directory.  Something like /opt/jakarta-tomcat-5.0.30)
