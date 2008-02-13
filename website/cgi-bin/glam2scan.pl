@@ -138,7 +138,7 @@ sub make_verification
     <LI> Database to search: <B>$db_menu_name ($db)</B>
     $db_descr
   ";
-  $content .= "<LI> Searching: " . ($both_str ? "<B>forward and reverse complement strands</B>\n" : "<B>forward strand only<B>\n");
+  $content .= "<LI> Searching: " . ($both_str ? "<B>forward and reverse complement strands</B>\n" : "<B>forward strand only<B>\n") if ($motif_alphabet eq "DNA");
   $content .= "</UL>\n";
 
   return($content);
