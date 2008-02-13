@@ -16,20 +16,19 @@ use SOAP::Lite;
 use MIME::Base64;
 use OpalServices;
 use OpalTypes;
+require "Utils.pm";
 
 # get the directories using the new installation scheme
-$glam2_dir = "@MEME_DIR@";	# installed directory
-$logs = "$glam2_dir/LOGS";	# directory for temp files
-$bin = "$glam2_dir/bin";	# directory for executables 
+$dir = "@MEME_DIR@";		# installed directory
+$logs = "$dir/LOGS";		# directory for temp files
+$bin = "$dir/bin";		# directory for executables 
 $service_url = "@OPAL@/GLAM2_@S_VERSION@";
-$email_contact = "glam2\@imb.uq.edu.au";
+#$email_contact = "&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;";
+$email_contact = "glam2@imb.uq.edu.au";
 
-# temporary files
-$raw_seqs = "glam2_raw_seqs.$$";
-$cooked_seqs = "glam2_cooked_seqs.$$";
-$fasta_seqs = "glam2_fasta.seqs.$$";
-$error_msg = "glam2_error.$$";
-$getsize_res = "glam2_getsize.$$";
+# defaults
+$PROGRAM = "GLAM2";
+$NERRORS = 0; 			# no errors yet
 
 # limits
 $MINSEQS = 2;
@@ -49,7 +48,8 @@ if (! $action) {
   print_form();
 } else {
   check_params();
-  run_query();
+  submit() unless $NERRORS;
+  print_tailers();
 }
 
 ################################################################################# 
@@ -59,180 +59,136 @@ if (! $action) {
 #
 # print the glam2 input form
 #
-# Note: if query was included when this was called, that part of form
-# is omitted.
-#
 sub print_form
 {
-  print <<EOF
-Content-Type: text/html
 
-<html>
-<head>
-<title>GLAM2 - Submission form</title>
-<!--- provide relative path to html directory (parent of cgi-bin) --->   
-<script language="javascript" type="text/javascript">var html_path = "../"</script> 
-<script src="../template-css.js" type="text/javascript"></script>
-<script language="javascript" type="text/javascript">
-<!--
+  my $action = "glam2.cgi";
+  my $logo = "../images/glam2_logo.png";
+  my $alt = "$PROGRAM logo";
+  my $form_description = qq {
+Use this form to submit DNA or protein sequences to $PROGRAM.
+$PROGRAM will analyze your sequences for <B>gapped</B> motifs.
+  }; # end quote
 
-function check(form) {
-        var email = form.address.value;
-        var email_verify = form.address_verify.value;
-
-        if(!email) {
-                alert("Please fill in the 'e-mail address' field.");
-                return false;
-        }
-        if(!email_verify) {
-                alert("Please fill in the 'Re-enter e-mail address' field.");
-                return false;
-        }
-        if(!email.match(email_verify)) {
-                alert("E-mail addresses do not match.");
-                return false;
-        }
-        if(!email_verify.match(email)) {
-                alert("E-mail addresses do not match.");
-                return false;
-        }
-}
--->
-</script>
-</head>
-<body class="body">
-<script src="../glam2-template-header.js" type="text/javascript"></script>
-        <form enctype="multipart/form-data" method="post" action="glam2.cgi">
-          <table border="0">
-            <tr>
-              <td><img src="../images/glam2_logo.png"><br>
-                <center>
-                  <!-- Version @version@ FIXME: should be GLAM2's version, not MEME's -->
-                </center></td>
-              <td valign="bottom"><p align="justify">Use this form to submit DNA or 
-		protein sequences to GLAM2. GLAM2 will analyze your sequences for <b>gapped</b> motifs.
-	        </p></td>
-            </tr>
-          </table>
-          <fieldset>
-          <legend>Data Submission Form</legend>
-          <nobr>
-          <center>
-            <label class="mainheadingmedium">Required</label>
-          </center>
-          <table align="center">
-            <tr>
-              <td valign="top">
-EOF
-    ;
-
+  #
   # print the sequence input fields unless sequences already input
+  #
+  my $req_left;
   if (! $data) {
-    print <<EOF
-                Please enter the <A HREF="../meme-input.html#sequences">
-                <B>sequences</B></A> which you believe share one or more motifs. 
-                The sequences may contain no more than <B>$MAXDATASET</B> 
-	        <A HREF="../help_alphabet.html"><B>characters</B></A> total in any 
-                of a large number of <A HREF="../help_format.html"><B>formats</B></A>.
-		<BR>
-                Enter the <A HREF="../meme-input.html#filename"><B>name of a file</B></A> 
-                containing the sequences here: <BR>
-                <INPUT class="maininput" NAME="datafile" TYPE="file">
-                <BR>
-                <B>or</B><BR>
-                the <A HREF="../meme-input.html#actual-sequences"><B>actual sequences</B>
-                </A> here (<A HREF="../examples/At.fa" target="_meme">Sample Input Sequences</A>): <BR>
-                <TEXTAREA NAME = "data" ROWS="5" COLS="60"></TEXTAREA>
-EOF
-      ;
+    #
+    # required left side: sequences fields
+    #
+    my $seq_doc = "../meme-input.html#sequences";
+    my $alpha_doc = "../help_alphabet.html";
+    my $format_doc = "../help_format.html";
+    my $filename_doc = "../meme-input.html#filename";
+    my $paste_doc = "../meme-input.html#actual-sequences";
+    my $sample_file = "../examples/At.fa";
+    $req_left = make_upload_sequences_field("datafile", "data", $MAXDATASET,
+      $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, $sample_file,
+      $target);
   } else {
-    print <<EOF
-    <h3>GLAM2 will analyze your previously provided sequences.</h3>
-    <input type="hidden" name="data" value="$data">
-EOF
-      ;
-
+    $req_left = qq {
+<H3>$PROGRAM will analyze your previously provided sequences.</H3>
+<INPUT TYPE="hidden" NAME="data" VALUE="$data">
+    }; # end quote
   }
 
-  print <<EOF
-              </td>
-              <td valign="top">Your <a href=../meme-input.html#email><b>e-mail address:</b></A> <br>
-                <input class="maininput" type="text" size="40" name="address" value="$address">
-                <br>
-                Re-enter e-mail address: <br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="40" NAME="address_verify" value="$address_verify">
-		<p>
-                <INPUT class="mainbutton" TYPE="CHECKBOX" checked="yes" NAME="embed_seqs" value="1">
-                <B>Embed</B> the input sequences in the HTML results so 
-		that your query can be easily resubmitted and modified. 
-		This will increase the size of your output HTML file 
-		substantially if your sequence data is large!
-                </p>
-              </td>
-            </tr>
-          </table>
-          <br>
+  #
+  # required right side: email, embed
+  #
 
-          <center>
-            <label class="mainheadingmedium">Optional</label>
-          </center>
+  my $req_right = make_address_field($address, $address_verify);
+  $req_right .= "<BR>\n";
+  my $text = qq {
+<B>Embed</B> the input sequences in the HTML results so 
+that your query can be easily resubmitted and modified. 
+This will increase the size of your output HTML file 
+substantially if your sequence data is large!
+  }; # end quote
+  $req_right .= make_checkbox("embed_seqs", 1, $text, 1);
 
-          <table align="center">
-            <tr>
-              <td valign="top">
-                <A HREF="../meme-input.html#description"><B>Description</B></A> of your sequences:<br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="60' NAME = "subject">
-                <br>
-		<br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-z" VALUE=\"$min_seqs\">
-                <B>Minimum</B> number of sequences in the alignment (>=$MINSEQS) <br>
-		<br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-a" VALUE=\"$min_cols\">
-                <B>Minimum</B> number of aligned columns (>=$MINCOLS) <br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-b" VALUE=\"$max_cols\">
-                <B>Maximum</B> number of aligned columns (<=$MAXCOLS) <br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-w" VALUE=\"$ini_cols\">
-                <B>Initial</B> number of aligned columns <br>
-                <br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-r" VALUE=\"$nruns\">
-                <B>Number</B> of alignment runs (<=$MAXRUNS) <br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-n" VALUE=\"$niter\">
-                <B>Maximum</B> number of iterations without improvement (<=$MAXITER) <br>
-              </td>
+  # finish required fields
+  my $required = make_input_table("Required", $req_left, $req_right);
 
-              <td valign="top">
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-D" VALUE=\"$del_pseu\">
-                <B>Deletion</B> pseudocount (>=$MINPSEU)<br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-E" VALUE=\"$no_del_pseu\">
-                <B>No-deletion</B> pseudocount (>=$MINPSEU)<br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-I" VALUE=\"$ins_pseu\">
-                <B>Insertion</B> pseudocount (>=$MINPSEU)<br>
-                <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-J" VALUE=\"$no_ins_pseu\">
-                <B>No-insertion</B> pseudocount (>=$MINPSEU)<br>
-		<BR>
-                <INPUT class="mainbutton" TYPE="CHECKBOX" NAME="shuffle" value="1">
-                <A HREF="../meme-input.html#shuffle"><B>Shuffle</B></A> sequence letters
-                <p><B>For DNA sequences only:</B><BR>
-                  <INPUT class="mainbutton" TYPE="CHECKBOX" NAME="-2" value="1">
-                  Examine both strands - forward and reverse complement <BR>
-                </p>
-	      </td>
-            </tr>
-          </table>
-          <p align="center">
-            <INPUT TYPE="SUBMIT" name="action" value="Start search" onClick="return check(this.form)">
-&nbsp &nbsp &nbsp
-            <INPUT TYPE="RESET" value="Clear Input">
-          <P align="center">Please send comments and questions to: <A HREF="mailto:&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;">click here</A.
-          </fieldset>
-        </form>
+  #
+  # optional fields
+  #
 
-<script src="../template-footer.js" type="text/javascript"></script>
-</body>
-</html>
+  # optional left: description, limits
+  my $descr = "sequences";
+  my $descr_doc = "../meme-input.html#description";
+  my $opt_left = make_description_field($descr, $descr_doc, $description);
 
-EOF
-    ;
+  # limits fields
+  $opt_left .= qq {
+<BR>
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-z" VALUE="$min_seqs">
+<B>Minimum</B> number of <B>sequences</B> in the alignment (>=$MINSEQS) 
+<BR>
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-a" VALUE="$min_cols">
+<B>Minimum</B> number of aligned <B>columns</B> (>=$MINCOLS) 
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-b" VALUE="$max_cols">
+<B>Maximum</B> number of aligned <B>columns</B> (<=$MAXCOLS) 
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-w" VALUE="$ini_cols">
+<B>Initial</B> number of aligned <B>columns</B> 
+<BR>
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-r" VALUE="$nruns">
+<B>Number</B> of alignment <B>runs</B> (<=$MAXRUNS) 
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-n" VALUE="$niter">
+<B>Maximum</B> number of <B>iterations</B> without improvement (<=$MAXITER) 
+<BR>
+  }; # end quote
+
+  # optional right fields: pseudocounts, shuffle, dna-only
+  my $opt_right = qq {
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-D" VALUE="$del_pseu">
+<B>Deletion</B> pseudocount (>=$MINPSEU)
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-E" VALUE="$no_del_pseu">
+<B>No-deletion</B> pseudocount (>=$MINPSEU)
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-I" VALUE="$ins_pseu">
+<B>Insertion</B> pseudocount (>=$MINPSEU)
+<BR>
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-J" VALUE="$no_ins_pseu">
+<B>No-insertion</B> pseudocount (>=$MINPSEU)
+<BR>
+<BR>
+  }; # end quote
+  my $doc = "../meme-input.html#shuffle";
+  my $text = "<A HREF='$doc'><B>Shuffle</B></A> sequence letters";
+  $opt_right .= make_checkbox("shuffle", 1, $text, 0);
+
+  # DNA-ONLY options
+  if (!defined $alphabet || $alphabet eq "n") {
+    my $text = "<B>Examine both strands</B> - forward and reverse complement";
+    my $options = make_checkbox("-2", 1, $text, 1);
+    $opt_right .= make_dna_only($options);
+  }
+
+  # finish optional part
+  my $optional = make_input_table("Optional", $opt_left, $opt_right);
+
+  #
+  # print final form
+  #
+  my $form = make_submission_form(
+    make_submission_form_header($PROGRAM),
+    make_submission_form_top($action, $logo, $alt, $form_description),
+    $required,
+    $optional,
+    make_submit_button("Start search", $email_contact),
+    make_submission_form_bottom(),
+    make_submission_form_tailer()
+  );
+  print "Content-Type: text/html\n\n$form";
 
 } # print_form
 
@@ -249,8 +205,7 @@ sub get_params
   $action = param('action');
   $address = param('address');
   $address_verify = param('address_verify');
-  $subject = param('subject');
-  $subject =~ s/[^\w:;-_"()<>%]/ /g;	# remove funny characters
+  $description = param('description');
   $datafile_name = param('datafile');
   $data = param('data');
   $min_seqs = param('-z') ? param('-z') : 2; $options .= " -z $min_seqs" if $min_seqs;
@@ -264,132 +219,31 @@ sub get_params
   $ins_pseu = param('-I') ? param('-I') : 0.02; $options .= " -I $ins_pseu" if $ins_pseu;
   $no_ins_pseu = param('-J') ? param('-J') : 1.0; $options .= " -J $no_ins_pseu" if $no_ins_pseu;
 
-  $both_str = param('-2'); $options .= " -2" if $both_str;
+  $both_str = param('-2'); $dna_options .= " -2" if $both_str;
 
   $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
   $embed_seqs = param('embed_seqs');
 
-  # dna switches
-  $dna_options = "$both_str";
-
 } # get_params
 
+#
+# Check the parameters on the form.
+#
 sub check_params
 {
-  # no errors yet
-  $nerrors = 0;
-  $sequences_given = 1;
 
   # change working directory to LOGS
   chdir($logs) || &whine("Can't cd to $logs");
 
   # check that valid email address was provided
-  &check_address;
+  check_address($address, $email_contact);
 
-  # check that sequence data was provided
-  if (!$datafile_name && !$data) {
-    &whine("
-      You haven't entered any sequence data. <BR>
-      If you still wish to submit a query, please go back and enter the
-      name of a sequence file or the actual sequences.
-    ");
-    $sequences_given = 0;
-  }
+  # check description field
+  check_description($description);
 
-  # don't allow both datafile and data
-  if ($datafile_name && $data) {
-    &whine("
-      You may not enter <I>both</I> the name of a sequence file and sequences.<BR>
-      If you still wish to submit a query, please go back and erase either
-      what you have written in the <I>name of a file</I> field or 
-      in the <I>actual sequences</I> field.
-    ");
-    $sequences_given = 0;
-  }
-
-  #
-  # create file containing sequences
-  #
-
-  open(SEQS, ">$raw_seqs") || &whine("Can't open file $raw_seqs: $!");
-  if ($data) {					# process inline data
-    $_ = $data;
-    s/\r\n/\n/g;                                  # Windows -> UNIX eol
-    s/\r/\n/g;                                    # MacOS -> UNIX eol
-    print SEQS $_;
-  } else {					# process uploaded sequences
-    while (<$datafile_name>) {
-      s/\r\n/\n/g;                                # Windows -> UNIX eol
-      s/\r/\n/g;                                  # MacOS -> UNIX eol
-      print SEQS $_;
-    }
-  }
-  print SEQS "\n";				# make sure there is a last nl
-  close (SEQS);
-  chmod 0777, $raw_seqs;
-
-  # make sure sequence file isn't empty
-  if ($datafile_name) {
-    $_ = `wc $raw_seqs`;
-    @tmp = split (' '); 
-    if ($tmp[0] == 0) {
-      &whine("
-	GLAM2 could not read your sequence file or it is empty. <BR>
-	Make sure the name is correct and that you have read access
-	to the file.
-      ");
-      $sequences_given = 0;
-    }
-  }
-
-  # Get information on the sequences
-  if ($sequences_given) {
-    &check_data;
-  }
-
-  # Make sure the data was in FASTA format or got converted correctly. 
-  if ($nerrors == 0 && $num == 0 ) {
-    &whine("
-      GLAM2 was unable to read your data. <BR>
-      Please check to be sure that your data is 
-      <A HREF=../help_format.html> formatted</A> properly.  <BR>
-      If you are still having trouble, you can try to convert
-      your data to 
-      <A 
-	HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html>
-      FASTA format</A> using the
-      <A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html>
-      ReadSeq</A> program and then resubmit it.
-    ");
-  }
-
-  # get number of sequences
-  $nseqs = 0;
-  if ($sequences_given) {
-    $_ = `getsize $raw_seqs`;
-    @tmp = split (' '); 
-    $nseqs = $tmp[0];
-  }
-
-  # Make sure there isn't too much data.
-  if ($total > $MAXDATASET) {
-    &whine("
-      The data you have entered contains more than $MAXDATASET characters.  
-      GLAM2 cannot process it at this time. <BR>
-      Please submit a smaller dataset.
-    ");
-  }
-
-  # check that DNA dataset specified if using DNA switches
-  if (($dna_options =~ /\S/) && !($alphabet eq "dna")) {
-    &whine("
-      You may not use DNA only options with a protein dataset.<BR>
-      Please specify a DNA dataset 
-       or 
-      make sure that the <I>examine both strands</I> box
-      is not checked.
-    "); 
-  }
+  # get FASTA sequences and information about them
+  ($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total)
+    = get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle);
 
   # check min_seqs
   if ($nseqs > 0 && ($min_seqs < $MINSEQS || $min_seqs > $nseqs)) {
@@ -474,55 +328,13 @@ sub check_params
   # convert alphabet to GLAM2 flag n/p
   $alphabet = ($alphabet eq "dna") ? "n" : "p";
 
-  # make the final sequence file, shuffling sequences if requested
-  &make_seq_file;
+  # add dna options if alphabet permits
+  $options .= $dna_options if ($alphabet eq "n");
+
+  # finish GLAM2 argument list
+  $args = "$options $alphabet sequences";
 
 } # check_params
-
-#
-# Submit the query
-#
-sub run_query
-{
-  if ($nerrors == 0) {
-    if (!$debug) {
-      &submit;
-    } else {
-      &copy_stdout ($fasta_seqs);
-    }
-  }
-
-  #
-  # delete the temporary files
-  #
-  unlink $raw_seqs;
-  unlink $fasta_seqs;
-  unlink $cooked_seqs;
-
-  #
-  # print error message
-  #
-  if ($nerrors) {
-    if ($nerrors == 1) {
-      $tobe = "was";
-      $booboo = "error";
-      $pronoun = "it";
-    } else {
-      $tobe = "were";
-      $booboo = "errors";
-      $pronoun = "them";
-    }
-    print "</B></OL>\n";
-    print "<B>There $tobe $nerrors $booboo on the form.\n";
-    print "Please correct $pronoun and try again.</B>\n";
-  }
-
-  #
-  # finish the response form
-  #
-  print "<HR></BODY></HTML>";
-
-} # run_query
 
 ###############################################################################
 ####		SUBROUTINES:
@@ -536,159 +348,18 @@ print <<END;
 Content-type: text/html
 
 <HTML>
-<TITLE> GLAM2 - Verification </TITLE>
+<TITLE> $PROGRAM - Verification </TITLE>
 <BODY BACKGROUND=\"../images/bkg.jpg\">
 <HR>
 END
 }
 
 #
-# Check to see whether the email address is valid.
-#
-sub check_address
-{
-  if (!$address) {
-    &whine("
-      You must include a return e-mail address to receive your results.<BR>
-      Please go back and include one.
-    ");
-  } else {
-    $status = valid_address($address);
-    if ($status == 0) {
-      &whine("
-	There is an error in your return email address:<BR>
-	&nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
-	It is possible that your email address is correct, in which case
-	the problem may be that your host is behind a firewall and
-	is consequently not found by the nslookup routines.  Consult with
-	your systems people to see if you have an nslookup-visible email 
-	address.  
-      ");
-    }
-    if ($address ne $address_verify) {
-      &whine("Email addresses do not match.");
-    }
-  }
-} 
-
-#
-# Check to see whether the data are valid.
-#
-sub check_data
-{
-  # Convert the data to FASTA format.
-  $status = system 
-    ("$bin/readseq -a -f=8 $raw_seqs 1>$cooked_seqs 2>$error_msg");
-  $error = `cat $error_msg`; unlink "$error_msg";
-  if ($status) {
-    &whine("An error occurred when the READSEQ program attempted to convert
-      your dataset to FASTA format.<BR>
-      READSEQ returned: $error
-    ");
-   return(1);
-  }
-
-  # Run the 'getsize' program to get information on the sequence data. 
-  $status = system 
-    ("$bin/getsize $raw_seqs 1>$getsize_res 2>$error_msg");
-  unlink $error_msg;
-  chop($getsize1 = `cat $getsize_res`); unlink $getsize_res;
-  ($num, $min, $max, $ave, $total, $letters) = split (' ', "$getsize1");
-
-  # Run the 'getsize' program to get information on converted data; will
-  # be unchanged if GLAM2 knows the format.
-  $status = system 
-    ("$bin/getsize -nd $cooked_seqs 1>$getsize_res 2>$error_msg");
-  $error = `cat $error_msg`; unlink $error_msg;
-  if ($error || $status) {
-    &whine("After converting to FASTA format using the READSEQ program,
-      the following errors in your dataset were detected:<BR>$error
-      <BR>Make sure all your sequences are in the same format since READSEQ
-      assumes that all sequences are in the same format as the first sequence.
-    ");
-    unlink $getsize_res;
-    return(1);
-  }
-  chop($getsize2 = `cat $getsize_res`); unlink $getsize_res;
-  ($num, $min, $max, $ave, $total, $letters) = split (' ', "$getsize2");
-
-  # Use original dataset if GLAM2 recognizes it
-  if ($getsize1 eq $getsize2) {
-    #print "<P>Using original dataset<P>";
-    $error = `cp $raw_seqs $cooked_seqs`;
-    if ($error ne "") {
-      &whine("An error occurred while trying to copy your data.<BR>
-        cp returned: $error
-      ");
-    }
-  }
-
-  # check for problem reading the dataset
-  if ($num <= 0) {
-    &whine("Your dataset appears to be in a format that GLAM2 does not recognize.
-      <BR> Please check to be sure that your data is 
-      <A HREF=../help_format.html> formatted</A> properly.
-    ");
-    &copy_stdout ("$raw_seqs");
-  }
-
-  # check for bad sequences
-  if ($num > 0 && $min == 0) {
-    &whine("Your dataset appears to contain one or more zero-length sequences.
-      <BR> Please check to be sure that your data is 
-      <A HREF=../help_format.html> formatted</A> properly.
-    ");
-  }
-
-  # get the alphabet used in the sequences
-  $alphabet = get_alph($letters);
-} # check_data
-
-#
-# get the alphabet: DNA or PROTEIN
-#
-sub get_alph 
-{
-  local ($letters) = @_;		# get arguments
-
-  $_ = $letters;
-  $old = length; 
-
-  # check against allowed dna letters
-  $x = $_;
-  $x =~ tr/ABCDGHKMNRSTUVWY*-//cd;
-  $new = length $x;
-  if ($old == $new) {
-    "dna";
-  } else {
-    # check against allowed protein letters
-    $x = $_;
-    $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ*-//cd;
-    $new = length $x;
-    if ($old == $new) {
-      "protein";
-    } else {
-      # get the unknown letters
-      $x = $_;
-      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ*-//d;
-      &whine("
-	Your sequences contained the following unrecognized letters: $x.
-	<BR>
-	Please convert your sequences to one of the sequence
-	<A HREF=../help_alphabet.html>alphabets</A> which GLAM2 recognizes.
-      ");
-    }
-  }
-} # get_alph
-
-#
-# Submit job to webservice
+# Submit job to webservice via OPAL
 #
 sub submit
 {
-  $glam2 = OpalServices->new(service_url => $service_url);
-
-  $args = "$options $alphabet sequences";
+  $service = OpalServices->new(service_url => $service_url);
 
   #
   # start OPAL requst
@@ -701,97 +372,43 @@ sub submit
   #
   @infilelist = ();
   # 1) Sequence file
-  open INFILE, $fasta_seqs;
-  # perl idiom to slurp an entire file into a scalar
-  my $myinfile = do {local $/; <INFILE>};
-  close INFILE;
-  $inputfile = InputFileType->new("sequences",$myinfile);
-  push(@infilelist,$inputfile);
-  $inputfile = InputFileType->new("address",$address);
-  push(@infilelist,$inputfile);
+  $inputfile = InputFileType->new("sequences", $fasta_data);
+  push(@infilelist, $inputfile);
+  $inputfile = InputFileType->new("address", $address);
+  push(@infilelist, $inputfile);
+  $inputfile = InputFileType->new("description", $description);
+  push(@infilelist, $inputfile);
   if ($embed_seqs) {
     $inputfile = InputFileType->new("embed_seqs", "");
-    push(@infilelist,$inputfile);
+    push(@infilelist, $inputfile);
   }
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
   # Submit the request to OPAL
-  $result = $glam2->launchJob($req);
+  $result = $service->launchJob($req);
 
-  unless (eval {$result->fault}) {
-    $jobid = $result->getJobID();
-    #$out_url = $result->getBaseURL();
-
-    # make a link to the querystatus.cgi page
-    my $query_url = url();
-    my $rel_url = url(-relative=>1);
-    $rel_url =~ s/\./\\./;
-    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=GLAM2/;
-
-    #print redirect(-uri=>$query_url,-status=>302);
-    &send_verification($query_url);
-    &print_verification($query_url) if ($nerrors == 0);
-  } else {
-    $code = $result->faultcode;
-    $errmsg = $result->faultstring;
-    &whine("Your job submission resulted in a fault.<br>  Code: $code<br>  Message: $errmsg<br>");
-  }
+  # Give user the verification form and email message
+  $verify = make_verification();
+  verify_opal_job($result, $address, $email_contact, $verify);
 } # submit
 
 #
-# send the verification form by email
+# make the verification message in HTML
 #
-sub send_verification
+sub make_verification
 {
-  my ($query_url) = @_;
+  my $content = "<HR> <UL>\n";
 
-  my $sendmail = "@sendmail@ -t";
-  my $content = "To: " . $address . "\n";
-  $content .= "From: $email_contact\n";
-  $content .= "Reply-to: $email_contact\n";
-  $content .= "Subject: GLAM2 Submission Information (job $jobid)\n";
-  $content .= "Content-type: text/plain\n\n";
-  $content .= "This is an auto-generated response to your job submission.\n\n";
-  $content .= "  Your job id is: $jobid\n";
-  $content .= "  You can view your job results at: $query_url\n\n";
-  #$content .= "  You can find your job output at: $out_url\n";
-  $content .= "Sequence file: $datafile_name\n";
-  $content .= "Description: $subject\n";
-  $content .= "Statistics on your dataset:
-    Type of sequence                    $alphabet
-    Number of sequences                 $num
-    Shortest sequence (residues)        $min
-    Longest sequence (residues)         $max
-    Average sequence length (residues)  $ave
-    Total dataset size (residues)       $total";
-
-  open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br>");
-  print SENDMAIL $content;
-  close SENDMAIL;
-} # send_verification
-
-#
-# print the verification message in HTML
-#
-sub print_verification
-{
-  my ($query_url) = @_;
-  my $content = "Your job id is: <B> $jobid </B> <BR>
-    You can view your job results at: <A HREF=\"$query_url\">$query_url</A> <BR>
-    You will also receive a confirming message at your email address: 
-    <B>$address</B>. <BR> 
-    <HR>
-    <UL>
-    <LI> Sequence file:<B> $datafile_name </B>
-    <LI> Description:<B> $subject </B>
-  ";
+  $content .= "<LI> Description:<B> $description </B>\n" if $description;
+  $content .= "<LI> Sequence file:<B> $datafile_name </B>\n";
+  $content .= "<LI> <B>Shuffling</B> letters in input sequences\n" if $shuffle;
   $content .= "
     <LI> Statistics on your dataset:
       <TABLE BORDER>
 	<TR> <TD> type of sequence <TH ALIGN=RIGHT> $alphabet
-	<TR> <TD> number of sequences <TH ALIGN=RIGHT> $num
+	<TR> <TD> number of sequences <TH ALIGN=RIGHT> $nseqs
 	<TR> <TD> shortest sequence (residues) <TH ALIGN=RIGHT> $min
 	<TR> <TD> longest sequence (residues) <TH ALIGN=RIGHT> $max
 	<TR> <TD> average sequence length (residues) <TH ALIGN=RIGHT> $ave
@@ -799,54 +416,7 @@ sub print_verification
       </TABLE>
     </UL>
   ";
-  &printheaders;
-  print $content;
-} # print_verification
 
-#
-# Make sequence file
-#
-sub make_seq_file
-{
-  # Touch the file
-  open(outfile, "> $fasta_seqs") || whine("Can't open $fasta_seqs"); 
-  close (outfile);
+  return($content);
 
-  # Then append the sequence data to the message file
-  if ($shuffle) {
-    $error = `$bin/fasta-shuffle-letters -tod < $cooked_seqs >> $fasta_seqs`;
-  } else {
-    $error = `cat $cooked_seqs >> $fasta_seqs`;
-  }
-} # make_seq_file
-
-#
-# print an error message, bump the error count and continue
-#
-sub whine
-{
-  if ($nerrors == 0) {
-    &printheaders;
-    print "
-      <H1>Error Report:</H1>
-      <HR>
-      <OL>
-      <B>
-    ";
-  }
-  print "<LI><B>@_<B>\n";
-  $nerrors++;
-} # whine
-
-#
-# copy a file to standard output
-#
-sub copy_stdout
-{
-  open (F, "@_");
-  print "<PRE>";
-  while (<F>) {
-    print $_;
-  }
-  print "</PRE>";
-} #copy_stdout
+} # make_verification

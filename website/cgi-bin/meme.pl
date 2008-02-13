@@ -2,351 +2,290 @@
 ##
 ## $Id$
 ##
-## $Log$
-## Revision 1.12  2006/03/07 23:30:19  nadya
-## merge branches v3_5_1 and v3_5_2 back to the trunk
+## $Log:$
+## $Rev$ $Date$ $Author$
+## new meme form-submission file which integrates with opal
 ##
-## Revision 1.11.6.1  2006/02/16 23:22:35  nadya
-## update path to show the background image on the page.
-##
-## Revision 1.11  2006/01/03 06:42:24  tbailey
-## Fix use of "min()".
-##
-## Revision 1.10  2005/12/15 06:27:42  tbailey
-## Don't allow more than $MAXSITES sequences in OOPS mode.
-## Set maxsites to minimum of number of sequences and $MAXSITES in ZOOPS mode.
-##
-## Revision 1.9  2005/10/02 01:00:10  nadya
-## move meme-client and mast-client names into Globals and use variables instead.
-##
-## Revision 1.8  2005/09/16 01:44:55  wilfred
-## url fixed
-##
-## Revision 1.7  2005/08/24 05:42:39  nadya
-## move variables to Globals
-##
-## Revision 1.6  2005/08/19 22:59:20  nadya
-## move email validation to Validation module from check_address.cgi
-##
-## Revision 1.5  2005/08/19 01:26:56  nadya
-## change check_address to do email address verification.
-## all functionality is there. update mast.pl and meme.pl for a new call.
-##
-## Revision 1.4  2005/08/10 21:02:39  nadya
-## mv MAXTIME to Globals module
-##
-## Revision 1.3  2005/08/10 20:33:24  nadya
-## use variable for MAXTIME, set by configure
-##
-## Revision 1.2  2005/08/07 05:58:26  nadya
-## use vairables in Globals for meme locations,
-## fix locatio of website.
-##
-## Revision 1.1.1.1  2005/07/25 23:26:55  nadya
-## Importing from meme-3.0.14, and adding configure/make
-##
-##
-
-#$debug = 1;                     # uncomment to debug this script
 
 use lib qw(@PERLLIBDIR@);
 use Globals;
 use Validation;
 use CGI qw/:standard/;          # use the CGI package
+use SOAP::Lite;
+use MIME::Base64;
+use OpalServices;
+use OpalTypes;
+require "Utils.pm";
 
-$scratch = "$MEME_LOGS";        # directory for temp files
-$bin = "$MEME_BIN";             # directory for executables 
-$cgidir = "$MEME_WEB";
-$maint = "$SITE_MAINTAINER";    # email address of site maintainer; 
+# get the directories using the new installation scheme
+$dir = "@MEME_DIR@";		# installed directory
+$logs = "$dir/LOGS";		# directory for temp files
+$bin = "$dir/bin";		# directory for executables 
+$service_url = "@OPAL@/MEME_@S_VERSION@";
+$email_contact = "meme\@nbcr.net";
 
-# start the response form
-print <<END; 
-Content-type: text/html
+# defaults
+$PROGRAM = "MEME";
+$NERRORS = 0; 			# no errors yet
 
-<HTML>
-<TITLE> MEME - Verification </TITLE>
-<BODY BACKGROUND=\"../images/bkg.jpg\">
-<HR>
-END
+# get the parameters for the query
+get_params();
 
-# no errors yet
-$nerrors = 0;
-$sequences_given = 1;
-
-# change working directory to LOGS
-chdir($scratch) || &whine("Can't cd to $scratch");
-
-# retrieve the fields from the form
-$address = param('address');
-$subject = param('subject');
-$subject =~ s/[^\w:;-_"()<>%]/ /g;	# remove funny characters
-$datafile_name = param('datafile');
-$dist = param('dist');
-$nmotifs = param('nmotifs');
-$data = param('data');
-$text = param('text');
-$minsites = param('minsites');
-$maxsites = param('maxsites');
-$minw = param('minw');
-$maxw = param('maxw');
-$bfile = param('bfile');
-$evt = param('evt');
-$shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
-$pal = param('pal');
-$posonly = param('posonly');
-
-# dna switches
-$dna_switches = "$pal $posonly";
-
-# add notice to use web browser to description
-if (!$text) {$viewer = "(Use web browser to view results)";}
-
-# check that valid email address was provided
-&check_address;
-
-# check that sequence data was provided
-if (!$datafile_name && !$data) {
-  &whine("
-    You haven't entered any sequence data. <BR>
-    If you still wish to submit a query, please go back and enter the
-    name of a sequence file or the actual sequences.
-  ");
-  $sequences_given = 0;
+# if there is no action specified, print an input form
+if (! $action) {
+  print_form() unless $NERRORS;
+} else {
+  check_params();
+  submit() unless $NERRORS;
+  print_tailers();
 }
-
-# don't allow both datafile and data
-if ($datafile_name && $data) {
-  &whine("
-    You may not enter <I>both</I> the name of a sequence file and sequences.<BR>
-    If you still wish to submit a query, please go back and erase either
-    what you have written in the <I>name of a file</I> field or 
-    in the <I>actual sequences</I> field.
-  ");
-  $sequences_given = 0;
-}
-
-#
-# create file containing sequences
-#
-$datafile = "meme.seqs.$$";
-open(SEQS, ">$datafile") || &whine("Can't open file $datafile: $!");
-if ($data) {					# process inline data
-  $_ = $data;
-  s/\r\n/\n/g;                                  # Windows -> UNIX eol
-  s/\r/\n/g;                                    # MacOS -> UNIX eol
-  print SEQS $_;
-} else {					# process uploaded sequences
-  while (<$datafile_name>) {
-    s/\r\n/\n/g;                                # Windows -> UNIX eol
-    s/\r/\n/g;                                  # MacOS -> UNIX eol
-    print SEQS $_;
-  }
-}
-print SEQS "\n";				# make sure there is a last nl
-close (SEQS);
-chmod 0777, $datafile;
-
-# use datafile_name for printing by MEME
-$datafile_name = "pasted sequences" unless($datafile_name); 
-
-# make sure sequence file isn't empty
-if ($datafile_name) {
-  $_ = `wc $datafile`;
-  @tmp = split (' '); 
-  if ($tmp[0] == 0) {
-    &whine("
-      MEME could not read your sequence file or it is empty. <BR>
-      Make sure the name is correct and that you have read access
-      to the file.
-    ");
-    $sequences_given = 0;
-  }
-}
-
-# Get information on the sequences
-if ($sequences_given) {
-  &check_data;
-}
-
-# Make sure the data was in FASTA format or got converted correctly. 
-if ($nerrors == 0 && $num == 0 ) {
-  &whine("
-    MEME was unable to read your data. <BR>
-    Please check to be sure that your data is 
-    <A HREF=../help_format.html> formatted</A> properly.  <BR>
-    If you are still having trouble, you can try to convert
-    your data to 
-    <A 
-      HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html>
-    FASTA format</A> using the
-    <A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html>
-    ReadSeq</A> program and then resubmit it.
-  ");
-}
-
-# Make sure there isn't too much data.
-if ($total > $MAXDATASET) {
-  &whine("
-    The data you have entered contains more than $MAXDATASET characters.  
-    MEME cannot process it at this time. <BR>
-    Please submit a smaller dataset.
-  ");
-}
-
-# Make sure there aren't too many sequences in OOPS mode 
-if ($dist eq "oops" && $num > $MAXSITES) {
-  &whine("
-    Your dataset must contain no more than $MAXSITES sequences when you specify
-    that the motif is <I>distributed</I> one per sequence.
-    Please input a dataset with no more than $MAXSITES sequences or chose a
-    different motif distribution.
-  ");
-}
-
-# Set the maximum number of sites in ZOOPS mode if not specified
-if ($dist eq "zoops" && !$maxsites) {
-  $maxsites = ($num <= $MAXSITES ? $num : $MAXSITES);
-}
-
-# check that DNA dataset specified if using DNA switches
-if (($dna_switches =~ /\S/) && !($alphabet eq "dna")) {
-  &whine("
-    You may not use DNA only options with a protein dataset.<BR>
-    Please specify a DNA dataset 
-     or 
-    make sure that the <I>strand</I> and <I>palindromes</I> boxes
-    are not checked.
-  "); 
-}
-
-# check that TCM specified if only one sequence
-if (($num == 1) && !($dist eq "tcm")) {
-  &whine("
-    You must specify <I>Any number of repetitions</I> under the 
-    <I>distribution</I> option
-    since your dataset contains only one sequence.  Alternatively, you might 
-    wish to break your sequence into several sequences.
-  ");
-}
-
-# check that number of motifs is OK
-if ($nmotifs < 1 || $nmotifs > $MAXMOTIFS) {
-  &whine("
-     You must specify <I> number of motifs</I> between 1 and $MAXMOTIFS,
-     inclusive.
-  ");
-}
-
-# check that number of sites is OK
-&check_nsites($minsites, $maxsites, $dist, $num);
-
-# check that width is OK
-&check_width;
-
-# set the revcomp switch
-if (!$posonly && $alphabet eq "dna") {
-  $revcomp = "-revcomp";
-}
-
-# set the number of sites switches
-$mins = " -minsites $minsites" if ($minsites);
-$maxs = " -maxsites $maxsites" if ($maxsites);
-
-# set the background model file switch
-if ($bfile) {
-  $bf = "-bfile $bfile";
-}
-
-# combine all switches
-$switches = "-$alphabet -mod $dist -nmotifs $nmotifs $mins $maxs -minw $minw -maxw $maxw -evt $evt $pal $revcomp $bf $text -time $MAXTIME -maxsize $MAXDATASET";
-
-# remove spaces, non-ASCII and single quotes from $datafile_name
-$datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
-
-#
-# Create the file to be sent to the client
-#
-&print_file;
-
-#
-# submit the job
-#
-if ($nerrors == 0) {
-  &submit;
-}
-
-#
-# delete the temporary files
-#
-unlink "meme.msg.$$";
-unlink $datafile;
-unlink "meme.data.$$";
-unlink "meme.client.msg.$$";
-
-#
-# finish the form
-#
-if ($nerrors) {
-  if ($nerrors == 1) {
-    $tobe = "was";
-    $booboo = "error";
-    $pronoun = "it";
-  } else {
-    $tobe = "were";
-    $booboo = "errors";
-    $pronoun = "them";
-  }
-  print "</B></OL>\n";
-  print "<B>There $tobe $nerrors $booboo on the form.\n";
-  print "Please correct $pronoun and try again.</B>\n";
-}
-
-print "
-  <HR>
-  </BODY>
-  </HTML>
-";
-
-exit(0);
-
 
 ###############################################################################
 ####		SUBROUTINES:
 ###############################################################################
 
 #
-# Check to see whether the email address is valid.
+# print the form
 #
-sub check_address
-{
-  if (!$address) {
-    &whine("
-      You must include a return e-mail address to receive your results.<BR>
-      Please go back and include one.
-    ");
-  } else {
-    $status = valid_address($address);
-    if ($status == 0) {
-      &whine("
-	There is an error in your return email address:<BR>
-	&nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
-	It is possible that your email address is correct, in which case
-	the problem may be that your host is behind a firewall and
-	is consequently not found by the nslookup routines.  Consult with
-	your systems people to see if you have an nslookup-visible email 
-	address.  If none is available, please send email to <BR>
-	&nbsp&nbsp&nbsp&nbsp <TT>meme\@nbcr.net</TT> <BR>
-	mentioning this problem. 
-      ");
+sub print_form {
+
+  my $action = "meme.cgi";
+  my $logo = "../images/meme.png";
+  my $alt = "$PROGRAM logo";
+  my $form_description = qq {
+Use this form to submit DNA or protein sequences to $PROGRAM. 
+$PROGRAM will analyze your sequences for similarities among them and 
+produce a description (<A HREF="../meme-intro.html"><B>motif</B></A>) 
+for each pattern it discovers.
+  }; # end quote
+
+  #
+  # required left side: address and sequences fields
+  #
+  my $seq_doc = "../meme-input.html#sequences";
+  my $alpha_doc = "../help_alphabet.html";
+  my $format_doc = "../help_format.html";
+  my $filename_doc = "../meme-input.html#filename";
+  my $paste_doc = "../meme-input.html#actual-sequences";
+  my $sample_file = "../examples/At.fa";
+  my $req_left = make_address_field($address, $address_verify);
+  $req_left .= make_upload_sequences_field("datafile", "data", $MAXDATASET,
+    $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, $sample_file,
+    $target);
+
+  #
+  # required right side
+  #
+
+  # make distribution buttons
+  my $distr_doc = "../meme-input.html#distribution";
+  my $distr = "How do you think the occurrences of a single motif are <A HREF='$distr_doc'><B>distributed</B></A> among the sequences?\n<BR>\n";
+  my $checked = "zoops";
+  my @values = (
+    "<B>One per sequence</B>\n<BR>,oops", 
+    "<B>Zero or one</B> per sequence\n<BR>,zoops",
+    "<B>Any number</B> of repetitions\n<BR>,tcm"
+  );
+  my $req_right = make_radio_field($distr, "dist", $checked, @values);
+  $req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to 300."; 
+
+  # make width fields
+  $req_right .= qq {
+<BR>
+<!-- width fields -->
+<BR>
+$PROGRAM will find the optimum <A HREF="../meme-input.html#width"><B>width</B></A> 
+of each motif within the limits you specify here: 
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minw" VALUE=6>
+<B>Minimum</B> width (>= 2) 
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxw" VALUE=50>
+<B>Maximum</B> width (<= 300) 
+<BR>
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=2 NAME="nmotifs" VALUE=3>
+Maximum <A HREF="../meme-input.html#nmotifs"><B>number of motifs</B></A>
+to find
+  }; # end quote
+
+  # finish required fields
+  my $required = make_input_table("Required", $req_left, $req_right);
+
+  #
+  # optional fields
+  #
+
+  # optional left: description, nsites, shuffle fields 
+  my $descr = "sequences";
+  my $descr_doc = "../meme-input.html#description";
+  my $opt_left = make_description_field($descr, $descr_doc, $description);
+
+  # make nsites fields
+  $opt_left .= qq {
+<BR>
+<!-- nsites fields -->
+<BR>
+$PROGRAM will find the optimum 
+<A HREF="../meme-input.html#nsites"><B>number of sites</B></A>
+for each motif within the limits you specify here: 
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minsites" VALUE="">
+<B>Minimum</B> sites(>= 2)
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxsites" VALUE="">
+<B>Maximum</B> sites (<= 300)
+<BR>
+<BR>
+  }; # end quote
+  # shuffle checkbox
+  my $doc = "../meme-input.html#shuffle";
+  my $text = "<A HREF='$doc'><B>Shuffle</B></A> sequence letters";
+  $opt_left .= make_checkbox("shuffle", 1, $text, 0);
+
+  # optional right fields: bfile, shuffle, dna-only: strand, pal
+
+  my $opt_right = qq {
+Enter the 
+<A HREF="../meme-input.html#bfile"><B>name of a file</B></A>
+containing a background Markov model:
+<BR>
+<INPUT CLASS="maininput" NAME="bfile" TYPE="file">
+  }; # end quote
+
+  # DNA-ONLY options
+  if (!defined $alphabet || $alphabet eq "ACGT") {
+    my $doc = "meme-input.html#posonly";
+    my $text = "Search given <A HREF='$doc' <B>strand</B></A> only";
+    my $options = make_checkbox("posonly", "1", $text, 0); 
+    $options .= "<BR>\n";
+    my $doc = "meme-input.html#pal";
+    my $text = "Look for <A HREF='$doc'><B>palindromes</B></A> only";
+    $options .= make_checkbox("pal", "-pal", $text, 0); 
+    $opt_right .= make_dna_only($options);
+  } # dna options
+
+  my $optional = make_input_table("Optional", $opt_left, $opt_right);
+  
+  #
+  # print final form
+  #
+  my $form = make_submission_form(
+    make_submission_form_header($PROGRAM),
+    make_submission_form_top($action, $logo, $alt, $form_description),
+    $required, 
+    $optional, 
+    make_submit_button("Start search", $email_contact),
+    make_submission_form_bottom(),
+    make_submission_form_tailer()
+  );
+  print "Content-Type: text/html\n\n$form";
+  
+} # print_form
+
+# 
+# get parameters from the input
+# 
+sub get_params {   
+
+  # command options
+  $options = "";   
+  $dna_options = "";
+
+  $action = param('action');
+  $address = param('address');
+  $description = param('description');
+  $datafile_name = param('datafile');
+  $data = param('data');
+  $dist = param('dist'); $options .= " -mod $dist" if $dist;
+  $nmotifs = param('nmotifs'); $options .= " -nmotifs $nmotifs" if $nmotifs;
+  $minsites = param('minsites'); $options .= " -minsites $minsites" if $minsites;
+  $maxsites = param('maxsites'); $options .= " -maxsites $maxsites" if $maxsites;
+  $minw = param('minw'); $options .=" -minw $minw" if $minw;
+  $maxw = param('maxw'); $options .=" -maxw $maxw" if $maxw;
+  $bfile_name = param('bfile'); $options .= " -bfile uploaded_bfile" if $bfile_name; 
+  $evt = param('evt'); $options .= " -evt $evt" if $evt;
+  $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
+  $pal = param('pal'); $dna_options .= " -pal" if $pal;
+  $posonly = param('posonly'); $dna_options .= " -revcomp" if $posonly;
+
+  # extra options
+  $options .= " -time $MAXTIME -maxsize $MAXDATASET";
+
+} # get_params
+
+#
+# Check the parameters on the form.
+#
+sub check_params {
+
+  # change working directory to LOGS
+  chdir($logs) || &whine("Can't cd to $logs");
+
+  # check that valid email address was provided
+  check_address($address, $email_contact);
+
+  # check description field
+  check_description($description);
+
+  # get FASTA sequences and information about them
+  ($fasta_data, $alphabet, $num, $min, $max, $ave, $total)
+    = get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle);
+  $alphabet = lc($alphabet);
+
+  # get the background model file
+  if ($bfile_name) {
+    $bfile_data = "";
+    while (<$bfile_name>) {
+      s/\r\n/\n/g;                                # Windows -> UNIX eol
+      s/\r/\n/g;                                  # MacOS -> UNIX eol
+      $bfile_data .= $_;
+    }
+    if (! $bfile_data) { 
+      whine("The background file '$bfile_name' is empty or non-existent."); 
     }
   }
-} 
+
+  # check that TCM specified if only one sequence
+  if (($num == 1) && !($dist eq "tcm")) {
+    &whine("
+      You must specify <I>Any number of repetitions</I> under the 
+      <I>distribution</I> option
+      since your dataset contains only one sequence.  Alternatively, you might 
+      wish to break your sequence into several sequences.
+    ");
+  }
+
+  # check that number of motifs is OK
+  if ($nmotifs < 1 || $nmotifs > $MAXMOTIFS) {
+    &whine("
+       You must specify <I> number of motifs</I> between 1 and $MAXMOTIFS, inclusive.
+    ");
+  }
+
+  # check that number of sites is OK
+  &check_nsites($minsites, $maxsites, $dist, $num);
+
+  # check that width is OK
+  &check_width;
+
+  # remove spaces, non-ASCII and single quotes from $datafile_name
+  $datafile_name = "pasted sequences" unless($datafile_name); 
+  $datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
+
+  # add dna options if alphabet permits
+  $options .= $dna_options if ($alphabet eq "dna");
+
+  # finish MEME argument list
+  $args = "sequences -sf $datafile_name -$alphabet $options";
+ 
+} # check_params
 
 #
 # check that number of sites is OK
 #
 sub check_nsites {
-  my(
+  my (
     $minsites, 			# minimum nsites
     $maxsites, 			# maximum nsites
     $dist, 			# type of distribution
@@ -363,13 +302,23 @@ sub check_nsites {
     whine(
      "The minimum number of sites is larger than the maximum number of sites");
   }
+  # Make sure there aren't too many sequences in OOPS mode 
+  # Note: MAXSITES and other globals are in lib/perl/Globals.pm
+  if ($dist eq "oops" && $num > $MAXSITES) {
+    &whine("
+      Your dataset must contain no more than $MAXSITES sequences when you specify
+      that the motif is <I>distributed</I> one per sequence.
+      Please input a dataset with no more than $MAXSITES sequences or chose a
+      different motif distribution.
+    ");
+  }
 } # check_nsites
 
 #
 # check that width is OK
 #
-sub check_width
-{
+sub check_width {
+
   if ($minw < $MINW) {
     whine("The minimum width you specified ($minw) is too small.<BR>")
   }
@@ -382,257 +331,86 @@ sub check_width
   }
 } # check_width
 
-#
-# Check to see whether the data are valid.
-#
-sub check_data
-{
-  # Convert the data to FASTA format.
-  $status = system 
-    ("$bin/readseq -a -f=8 $datafile 1>meme.data.$$ 2>meme.error.$$");
-  $error = `cat meme.error.$$`; unlink "meme.error.$$";
-  if ($status) {
-    &whine("An error occurred when the READSEQ program attempted to convert
-      your dataset to FASTA format.<BR>
-      READSEQ returned: $error
-    ");
-   return(1);
-  }
-
-  # Run the 'getsize' program to get information on the sequence data. 
-  $status = system 
-    ("$bin/getsize $datafile 1>getsize.$$ 2>getsize.error.$$");
-  unlink "getsize.error.$$";
-  chop($getsize1 = `cat getsize.$$`); unlink "getsize.$$";
-  ($num, $min, $max, $ave, $total, $letters) = split (' ', "$getsize1");
-
-  # Run the 'getsize' program to get information on converted data; will
-  # be unchanged if MEME knows the format.
-  $status = system 
-    ("$bin/getsize -nd meme.data.$$ 1>getsize.$$ 2>getsize.error.$$");
-  $error = `cat getsize.error.$$`; unlink "getsize.error.$$";
-  if ($error || $status) {
-    &whine("After converting to FASTA format using the READSEQ program,
-      the following errors in your dataset were detected:<BR>$error
-      <BR>Make sure all your sequences are in the same format since READSEQ
-      assumes that all sequences are in the same format as the first sequence.
-    ");
-    unlink "getsize.$$";
-    return(1);
-  }
-  chop($getsize2 = `cat getsize.$$`); unlink "getsize.$$";
-  ($num, $min, $max, $ave, $total, $letters) = split (' ', "$getsize2");
-
-  # Use original dataset if MEME recognizes it
-  if ($getsize1 eq $getsize2) {
-    #print "<P>Using original dataset<P>";
-    $error = `cp $datafile meme.data.$$`;
-    if ($error ne "") {
-      &whine("An error occurred while trying to copy your data.<BR>
-        cp returned: $error
-      ");
-    }
-  }
-
-  # check for problem reading the dataset
-  if ($num <= 0) {
-    &whine("Your dataset appears to be in a format that MEME does not recognize.
-      <BR> Please check to be sure that your data is 
-      <A HREF=../help_format.html> formatted</A> properly.
-    ");
-    &copy_stdout ("$datafile");
-  }
-
-  # check for bad sequences
-  if ($num > 0 && $min == 0) {
-    &whine("Your dataset appears to contain one or more zero-length sequences.
-      <BR> Please check to be sure that your data is 
-      <A HREF=../help_format.html> formatted</A> properly.
-    ");
-  }
-
-  # get the alphabet used in the sequences
-  $alphabet = get_alph($letters);
-} # check_data
 
 #
-# get the alphabet: DNA or PROTEIN
+# make the verification message in HTML
 #
-sub get_alph 
-{
-  local ($letters) = @_;		# get arguments
+sub make_verification {
 
-  $_ = $letters;
-  $old = length; 
+  my $content = "<HR><UL>\n";
 
-  # check against allowed dna letters
-  $x = $_;
-  $x =~ tr/ABCDGHKMNRSTUVWY*-//cd;
-  $new = length $x;
-  if ($old == $new) {
-    "dna";
+  $content .= "<LI> Description:<B> $description </B>\n" if $description;
+  $content .= "<LI> Sequence file:<B> $datafile_name </B>\n";
+
+  $content .= "<LI> Distribution of motif occurrences: <B>";
+  if ($dist eq "oops") {
+    $content .= "One per sequence</B>\n";
+  } elsif ($dist eq "zoops") {
+    $content .= "Zero or one per sequence</B>\n";
   } else {
-    # check against allowed protein letters
-    $x = $_;
-    $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ*-//cd;
-    $new = length $x;
-    if ($old == $new) {
-      "protein";
-    } else {
-      # get the unknown letters
-      $x = $_;
-      $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ*-//d;
-      &whine("
-	Your sequences contained the following unrecognized letters: $x.
-	<BR>
-	Please convert your sequences to one of the sequence
-	<A HREF=../help_alphabet.html>alphabets</A> which MEME recognizes.
-      ");
-    }
+    $content .= "Any number of repetitions</B>\n";
   }
-} # get_alph
+
+  $content .= "<LI> Number of different motifs:<B> $nmotifs </B>\n" if $nmotifs;
+  $content .= "<LI> Minimum number of sites:<B> $minsites </B>\n" if $minsites;
+  $content .= "<LI> Maximum number of sites:<B> $maxsites </B>\n" if $maxsites;
+  $content .= "<LI> Minimum motif width:<B> $minw </B>\n" if $minw;
+  $content .= "<LI> Maximum motif width:<B> $maxw </B>\n" if $maxw;
+  $content .= "<LI> Searching: <B>given strand only</B>\n" if $posonly;
+  $content .= "<LI> Looking for: <B>palindromes only</B>\n" if $pal;
+  $content .= "<LI> <B>Shuffling</B> letters in input sequences\n" if $shuffle;
+  $content .= "<LI> Background model file: <B>$bfile_name</B>\n" if $bfile_name;
+
+  $content .= "
+    <LI> Statistics on your dataset:
+      <TABLE BORDER>
+	<TR> <TD> type of sequence <TH ALIGN=RIGHT> $alphabet
+	<TR> <TD> number of sequences <TH ALIGN=RIGHT> $num
+	<TR> <TD> shortest sequence (residues) <TH ALIGN=RIGHT> $min
+	<TR> <TD> longest sequence (residues) <TH ALIGN=RIGHT> $max
+	<TR> <TD> average sequence length (residues) <TH ALIGN=RIGHT> $ave
+	<TR> <TD> total dataset size (residues) <TH ALIGN=RIGHT> $total
+      </TABLE>
+    </UL>
+  ";
+
+  return($content);
+
+} # make_verification
 
 #
-# Submit job to meme client 
+# Submit job to webservice via OPAL
 #
 sub submit
 {
-  # submit it
-  if (!$debug) {
-    $status = system ("$bin/$MEME_CLIENT meme.msg.$$ 1>meme.client.msg.$$ 2>&1");
-    $status /= 256;
+  $service = OpalServices->new(service_url => $service_url);
+
+  #
+  # start OPAL requst
+  #
+  $req = JobInputType->new();
+  $req->setArgs($args);
+
+  #
+  # create list of OPAL file objects
+  #
+  @infilelist = ();
+  # 1) Sequence file
+  $inputfile = InputFileType->new("sequences", $fasta_data);
+  push(@infilelist,$inputfile);
+  # 2) Background file
+  if ($bfile_name) {
+    $inputfile2 = InputFileType->new("uploaded_bfile", $bfile_data);
+    push(@infilelist,$inputfile2);
   }
+  # Add file objects to request
+  $req->setInputFile(@infilelist);
 
-  # check for errors
-  if ($status) {
+  # Submit the request to OPAL
+  $result = $service->launchJob($req);
 
-    open (ERROR, "meme.client.msg.$$");
-    $_ = <ERROR>;
-    while (<ERROR>) {$error = $_}               # get last line of message
-    if ($status == 12) {$msg = `cat ../meme-downtimes`;}
-    &whine("An error occured while submitting your job: status = $status. <BR>
-      Error message: $error <BR>
-      $msg
-      Please try again later.");
-    close (ERROR);
-    # warn maintainer
-    $wd = `pwd`; chop $wd;
-    $command = 
-      "cat meme.client.msg.$$ | \
-        @mail@ -s \'$MEME_CLIENT error: $status  user: $address  dir: $wd\' $maint";
-    # warn maintainer unless debugging
-    if (!$debug) { system($command); }
+  # Give user the verification form and email message
+  $verify = make_verification();
+  verify_opal_job($result, $address, $email_contact, $verify);
 
-  } else {			# print verification form
-    print "
-      Your MEME search results will be sent to: <b> $address </b><br>
-      If you do not receive a confirming email message, there could be an
-      error in your email address.
-      <HR>
-      <UL>
-      <LI> E-mail address:<B> $address</B>
-      <LI> Sequence file:<B> $datafile_name </B>
-      <LI> Description:<B> $subject</B>
-      <LI> Distribution of motif occurrences:<B>
-    ";
-    if ($dist eq "oops") {
-      print  "One per sequence</B>\n";
-    } elsif ($dist eq "zoops") {
-      print  "Zero or one per sequence</B>\n";
-    } else {
-      print  "Any number of repetitions</B>\n";
-    }
-    print "
-      <LI> Number of different motifs:<B> $nmotifs </B>
-      <LI> Minimum number of sites:<B> $minsites</B>
-      <LI> Maximum number of sites:<B> $maxsites</B>
-      <LI> Minimum motif width:<B> $minw</B>
-      <LI> Maximum motif width:<B> $maxw</B>
-    ";
-    if ($posonly) {
-      print "<LI> Searching given strand only";
-    }
-    if ($pal) {
-      print "<LI> Looking for palindromes only";
-    }
-    if ($text) {
-      print "<LI> Output is text (not HTML)";
-    }
-    if ($shuffle) {
-      print "<LI> Shuffling letters in input sequences.";
-    }
-    if ($bfile) {
-      print "<LI> Background model file: $bfile";
-    }
-    print "
-      <LI> Statistics on your dataset:
-        <TABLE BORDER>
-	  <TR> <TD> type of sequence <TH ALIGN=RIGHT> $alphabet
-	  <TR> <TD> number of sequences <TH ALIGN=RIGHT> $num
-	  <TR> <TD> shortest sequence (residues) <TH ALIGN=RIGHT> $min 
-	  <TR> <TD> longest sequence (residues) <TH ALIGN=RIGHT> $max 
-	  <TR> <TD> average sequence length (residues) <TH ALIGN=RIGHT> $ave 
-	  <TR> <TD> total dataset size (residues) <TH ALIGN=RIGHT> $total 
-        </TABLE>
-      </UL>
-    ";
-  }
-  # print the message if debug
-  if ($debug) {&copy_stdout ("meme.msg.$$");}
 } # submit
-
-#
-# Print the output file to be sent to the meme-client.
-#
-sub print_file
-{
-  # First put a header on the file.
-  open(outfile, "> meme.msg.$$") || whine("Can't open meme.msg.$$"); 
-  print outfile <<END;
-ADDRESS $address
-PROGRAM meme
-REMOTENAME $datafile_name
-DESCRIPTION $subject $viewer
-SWITCHES $switches
-LOGINFO	n=$num N=$total shuffle=$shuffle
-BEGIN
-END
-  close (outfile);
-
-  # Then append the sequence data to the message file
-  if ($shuffle) {
-    $error = `$bin/fasta-shuffle-letters -tod < meme.data.$$ >> meme.msg.$$`;
-  } else {
-    $error = `cat meme.data.$$ >> meme.msg.$$`;
-  }
-} # print_file
-
-#
-# print an error message, bump the error count and continue
-#
-sub whine
-{
-  if ($nerrors == 0) {
-    print "
-      <H1>Error Report:</H1>
-      <HR>
-      <OL>
-      <B>
-    ";
-  }
-  print "<LI><B>@_<B>\n";
-  $nerrors++;
-} # whine
-
-#
-# copy a file to standard output
-#
-sub copy_stdout
-{
-  open (F, "@_");
-  print "<PRE>";
-  while (<F>) {
-    print $_;
-  }
-  print "</PRE>";
-} #copy_stdout

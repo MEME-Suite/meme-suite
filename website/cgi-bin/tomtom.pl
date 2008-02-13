@@ -308,7 +308,7 @@ EOF
   $meme = "$OUT_DIR/$RES_DIR/query.meme";
   $err = "$OUT_DIR/$RES_DIR/jaspar2meme.err";
   $description = $PARAMETERS{DESCRIPTION};	# user input description
-  $description =~ s/\s+/_/g;
+  $description =~ s/\s+/_/g;			# needed due to MEME BL format restrictions
   $status = system("$BIN_DIR/jaspar2meme -pseudo 1e-6 -pfm -descr \'$description\' $OUT_DIR/$RES_DIR 1> $meme 2> $err");
   chmod 0777, "$meme";
   $error = `cat $err`; unlink "$err";

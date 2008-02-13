@@ -56,7 +56,7 @@ use Globals;
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
 # You can change this to use a different GLAM2 server
-$mast_url = "@SITE_URL@/cgi-bin/mast-opal.cgi";
+$mast_url = "@SITE_URL@/cgi-bin/mast.cgi";
 #
 # You can change this if you wish to use a different TOMTOM server
 $tomtom_url = "@SITE_URL@/cgi-bin/tomtom.cgi";
@@ -156,6 +156,7 @@ sub mast_search {
   }
 
   # set up the parameters to pass to MAST
+  $params{'alphabet'} = param('alphabet');
   $params{'inline_name'} = param('name');
   $params{'inline_motifs'} = "ALPHABET= " . param('alphabet') . "\n";
   for ($i=1; $i<=$nmotifs; $i++) { 
@@ -190,6 +191,8 @@ sub hidden_field {
     $field = param('pssm'.$number);		# get PSSM
   } elsif ($name eq "PSPM") {
     $field = param('pspm'.$number);		# get PSPM
+  } elsif ($name eq "alignment") {
+    $field = param('aln'.$number);		# get PSPM
   } elsif ($name eq "motif-summary") {
     $field = param('motif-summary');		# get motif-summary
   } else { 

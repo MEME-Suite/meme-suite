@@ -73,37 +73,239 @@ sub check_address
 } # check_address
 
 #
-# send the headers for a response
+# Check to see whether the description is valid.
 #
-sub print_headers {
-  my ($program) = @_;
+sub check_description
+{
+  my ($description) = @_;
 
-  print <<END;
-Content-type: text/html
-
-<HTML>
-  <TITLE> $program - Verification </TITLE>
-  <BODY BACKGROUND=\"../images/bkg.jpg\">
-    <HR>
-END
-} # print_headers
+  if ($description =~ /[^\w _\-\(\)]/) {
+    whine("
+      You may only use letters, numbers, underlines, dashes, blanks and parentheses
+      in the description field.
+    ");
+  }
+} # check_description
 
 #
-# print an error message, bump the global error count and continue 
-# Uses globals $nerrors and $PROGRAM
+# get sequence data
 #
-sub whine {
-  my ($msg) = @_;
+# Get data from a textbox or uploaded file and convert
+# it to FASTA format.
+#
+# Returns $sequences_given, $fasta_seqs
+# Uses global $PROGRAM.
+#
+sub get_sequence_data {
+  my (
+    $data,			# data from textbox, if defined
+    $datafile_name, 		# open filehandle from CGI.pm, if defined
+    $maxsize,			# maximum total sequence size
+    $shuffle			# shuffle sequences if true
+  ) = @_;
+  my (
+    $fasta_data,		# sequence data in FASTA format
+    $alphabet,			# sequence alphabet DNA/PROTEIN
+    $nseqs,			# number of sequences
+    $min, 			# minimum length
+    $max, 			# maximum length
+    $ave, 			# average length
+    $total, 			# total length
+  );
+  my ($raw_seqs, $cooked_seqs, $status, $letters);
 
-  if ($nerrors == 0) {     
-    print_headers($PROGRAM);
-    print "
-      <H1>Error Report:</H1>       <HR>       <OL>
-      <B>
-    ";   }
-  print "<LI><B>$msg<B>\n";
-  $nerrors++;
-} # whine
+  my $fasta_seqs = $PROGRAM . "_fasta.seqs.$$";
+  my $getsize_res = $PROGRAM . "_getsize_res.$$";
+  my $error_msg = $PROGRAM . "_error.$$";
+
+  my $sequences_given = 1;
+
+  $fasta_data = "";
+
+  # check that sequence data was provided   
+  if (!$datafile_name && !$data) {
+    &whine("
+      You haven't entered any sequence data. <BR>
+      If you still wish to submit a query, please go back and enter the
+      name of a sequence file or the actual sequences.
+    ");
+    $sequences_given = 0;   
+  }
+
+  # don't allow both datafile and data
+  if ($datafile_name && $data) {
+    &whine("
+      You may not enter <I>both</I> the name of a sequence file and sequences.<BR>
+      If you still wish to submit a query, please go back and erase either
+      what you have written in the <I>name of a file</I> field or
+      in the <I>actual sequences</I> field.
+    ");
+    $sequences_given = 0;
+  }
+
+  #
+  # create a file containing the raw sequences
+  #
+  if ($sequences_given) {
+    # slurp the uploaded file into a scalar if there was no textbox data
+    $data = do {local $/; <$datafile_name>} unless ($data);
+
+    # convert to UNIX EOL
+    $data =~ s/\r\n/\n/g;		# Windows -> UNIX eol
+    $data =~ s/\r/\n/g;			# MacOS -> UNIX eol
+
+    # print raw sequences to a file
+    $raw_seqs = $PROGRAM . "_raw_seqs.$$";
+    open(SEQS, ">$raw_seqs") || &whine("Can't open file $raw_seqs: $!");
+    print SEQS "$data\n";
+    close (SEQS);
+    chmod 0777, $raw_seqs;
+
+    # check that sequences were given
+    if ($datafile_name) {
+      $_ = `wc $raw_seqs`;
+      my @tmp = split (' ');
+      if ($tmp[0] == 0) {
+	&whine("
+	  $PROGRAM could not read your sequence file or it is empty. <BR>
+	  Make sure the name is correct and that you have read access
+	  to the file.
+	");
+	$sequences_given = 0;
+      }
+    }
+  } # create raw sequence file
+
+  #
+  # convert raw sequences to FASTA format using READSEQ
+  #
+  if ($sequences_given) {
+    $cooked_seqs = $PROGRAM . "_cooked_seqs.$$";
+    $status = system
+      ("$bin/readseq -a -f=8 $raw_seqs 1>$cooked_seqs 2>$error_msg");
+    $error = `cat $error_msg`; 
+    unlink "$error_msg";
+    if ($status) {
+      &whine("An error occurred when the READSEQ program attempted to convert
+	your dataset to FASTA format.<BR>
+	READSEQ returned: $error
+      ");
+      $sequences_given = 0;
+    }
+  } # convert to FASTA
+
+  #
+  # get information on sequences
+  #
+  if ($sequences_given) {
+    my($getsize1, $getsize2);
+
+    # Run the 'getsize' program to get information on the raw sequence data.
+    $getsize_res = $PROGRAM . "_getsize.$$";
+    $status = system
+      ("$bin/getsize $raw_seqs 1>$getsize_res 2>/dev/null");
+    chop($getsize1 = `cat $getsize_res`); 
+    unlink $getsize_res;
+    ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', "$getsize1");
+
+    # Run the 'getsize' program to get information on converted data; will
+    # be unchanged if it is FASTA
+    $status = system
+      ("$bin/getsize -nd $cooked_seqs 1>$getsize_res 2>$error_msg");
+    $error = `cat $error_msg`; unlink $error_msg;
+    if ($error || $status) {
+      &whine("After converting to FASTA format using the READSEQ program,
+	the following errors in your dataset were detected:<BR>$error
+	<BR>Make sure all your sequences are in the same format since READSEQ
+	assumes that all sequences are in the same format as the first sequence.
+      ");
+      unlink $getsize_res;
+      $sequences_given = 0;
+    } else {
+      # get final information
+      chop($getsize2 = `cat $getsize_res`);
+      unlink $getsize_res;
+      ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', "$getsize2");
+      # Use original dataset if it is FASTA
+      if ($getsize1 eq $getsize2) {
+	#print "<P>Using original dataset<P>";
+	$error = `cp $raw_seqs $cooked_seqs`;
+	if ($error ne "") {
+	  &whine("An error occurred while trying to copy your data.<BR>
+	    cp returned: $error
+	  ");
+          $sequences_given = 0;
+	}
+      }
+    }
+  } # get sequence info
+
+  #
+  # final checks
+  #
+  if ($sequences_given) {
+    # check for problem reading the dataset
+    if ($nseqs <= 0) {
+      &whine("Your dataset appears to be in a format that $PROGRAM does not recognize.
+	<BR> Please check to be sure that your data is
+	<A HREF=../help_format.html> formatted</A> properly.
+      ");
+      &copy_stdout("$raw_seqs");
+      $sequences_given = 0;
+    }
+    # check for bad sequences
+    if ($nseqs > 0 && $min == 0) {
+      &whine("Your dataset appears to contain one or more zero-length sequences.
+	<BR> Please check to be sure that your data is
+	<BR> Please check to be sure that your data is
+	<A HREF=../help_format.html> formatted</A> properly.
+      ");
+      $sequences_given = 0;
+    }
+    # Make sure the data was in FASTA format or got converted correctly.
+    if ($NERRORS == 0 && $nseqs == 0 ) {
+      &whine("
+	$PROGRAM was unable to read your sequence data. <BR>
+	Please check to be sure that your sequence data is
+	<A HREF=../help_format.html> formatted</A> properly.  <BR>
+	If you are still having trouble, you can try to convert
+	your data to
+	<A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html>
+	FASTA format</A> using the
+	<A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html>
+	ReadSeq</A> program and then resubmit it.
+      ");
+      $sequences_given = 0;
+    }
+    # Make sure there isn't too much data.
+    if ($total > $maxsize) {
+      &whine("
+	The data you have entered contains more than $maxsize characters.
+	$PROGRAM cannot process it at this time. <BR>
+	Please submit a smaller dataset.
+      ");
+    }
+  } # final checks
+
+  # 
+  # prepare sequences and alphabet
+  #
+  if ($sequences_given) {
+    # shuffle sequences if requested
+    if ($shuffle) {
+      $fasta_data = `$bin/fasta-shuffle-letters -tod < $cooked_seqs`;
+    } else {
+      $fasta_data = `cat $cooked_seqs`;
+    }
+    $alphabet = get_alph($letters);
+  }
+
+  # clean up
+  unlink $raw_seqs if $raw_seqs;
+  unlink $cooked_seqs if $cooked_seqs;
+  
+  return($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total);
+} # get_sequence_data
 
 #
 # Upload a FASTA file given an filehandle/filename from CGI.pm
@@ -163,13 +365,14 @@ Please limit it to $maxsize characters.<BR>\n");
 # Uses global $PROGRAM
 #
 sub get_db_name {
-  my(
+  my (
     $motif_alphabet,	# motif alphabet
     $upload_db_name,	# name of uploaded db file
     $translate_dna,	# scan DNA with protein motifs
+    $short_dna_only,	# don't allow DNA search of long sequences
     @database		# record from DB name file
   ) = @_;
-  my(
+  my (
     $db, 		# full name of db file
     $db_alphabet,	# local/PROTEIN/DNA
     $target_alphabet,	# alphabet of db
@@ -210,14 +413,14 @@ sub get_db_name {
   if ($db_alphabet eq "local") {
     $db = $db_root;
     if ($target_alphabet eq "DNA" && $nuc_db =~ /yes/) {
-      if (!($short_seqs =~ /yes/)) {
+      if ($short_dna_only && !($short_seqs =~ /yes/)) {
 	whine("The DNA sequences in database '$db_menu_name' are too long for searching by $PROGRAM.");
       } else {
 	$db .= ".na";
       }
     } elsif ($target_alphabet eq "PROTEIN" && $prot_db =~ /yes/) {
       $db .= ".aa";
-    } else {
+    } elsif (defined $db_root) {
       &whine("There is no $target_alphabet version of database '$db_menu_name'.");
     }
   } else {
@@ -232,49 +435,34 @@ sub get_db_name {
 } # get_db_name
 
 #
-# Upload the file containing motifs and creates
-# a file with UNIX EOL.  Checks that the file is not empty.
+# Upload the file containing motifs and return data in a scalar.
+# Converts to UNIX EOL.  Checks that the file is not empty.
 # 
-# Returns $motifs_found
+# Returns $motif_data.
 #
 sub upload_motif_file {
-  my(
+  my (
     $motif_file_name,		# (raw) uploaded motif file
-    $motif_file,		# (cooked) uploaded motif file
-    $inline_motifs 		# contains inline motifs if defined
+    $inline_motifs 		# contains inline motifs if defined (input)
   ) = @_;
-  my(@lines, $motifs_found);
+  my $motif_data = $inline_motifs;
 
-  open(MOTIFS, ">$motif_file") || &whine("Can't open file $motif_file: $!");
+  # slurp the uploaded file into a scalar if there was no inline data
+  $motif_data = do {local $/; <$motif_file_name>} unless ($motif_data);
 
-  if ($inline_motifs) {                         # process inline motifs
-    $_ = $inline_motifs;
-    s/\r\n/\n/g;                                # Windows -> UNIX eol
-    s/\r/\n/g;                                  # MacOS -> UNIX eol
-    print MOTIFS $_;
-  } else {                                      # process uploaded motifs
-    while (<$motif_file_name>) {
-      s/\r\n/\n/g;                              # Windows -> UNIX eol
-      s/\r/\n/g;                                # MacOS -> UNIX eol
-      print MOTIFS $_;
-    }
-  }
-  close (MOTIFS);
-  chmod 0777, $motif_file;
+  # convert to UNIX EOL
+  $motif_data =~ s/\r\n/\n/g;		# Windows -> UNIX eol
+  $motif_data =~ s/\r/\n/g;		# MacOS -> UNIX eol
 
   #
   # check that motif file was found and not empty
   #
-  $_ = `wc $motif_file`;
-  ($lines) = /\s+(\S+).*/;
-  if ($lines == 0) {
-    &whine("Your motif/alignment file $motif_file_name was not found or was empty.  Please check its name and retry.");
-    $motifs_found = 0;
-  } else {
-    $motifs_found = 1;
+  unless ($motif_data =~ /\W+/) {
+    whine("Your motif/alignment file $motif_file_name was not found or was empty.  Please check its name and retry.");
+    $motif_data = "";
   }
 
-  return($motifs_found);
+  return($motif_data);
 } # upload_motif_file
 
 #
@@ -283,16 +471,23 @@ sub upload_motif_file {
 # Returns $motifs_found, $motif_alphabet, $nmatrices and $total_cols
 #
 sub check_meme_motifs {
-  my(
-    $motif_file  		# file containing motifs
+  my (
+    $motif_data  		# string containing motifs
   ) = @_;
-  my($motifs_found, $motif_alphabet, $total_cols, @words, $size, $alphabet, 
-    $nmatrices, $w, @rest, $i);
+  my ($motif_alphabet, $total_cols, @words, $size, $alphabet, $nmatrices, $w, @rest, $i);
   my $motifs_found = 1;
-  my $lo_file = "mast.logodds.$$";
+  my $lo_file = $PROGRAM . ".logodds.$$";
+  my $motif_file = $PROGRAM . ".motifs.$$";
 
+  #
+  # write the motifs to a file and use make_logodds to check them
+  # and get their alphabet
+  #
+  open(MOTIFS, ">$motif_file") or &whine("Can't open file $motif_file.<br>");
+  print MOTIFS $motif_data;
+  close MOTIFS;
   $_ = `csh $bin/make_logodds $motif_file $lo_file 2>&1`;
-  # check that conversion succeeded
+  unlink $motif_file;
   @words = split();
   $size = @words;
   if ($size >= 1 && $size <= 2) {
@@ -303,6 +498,7 @@ sub check_meme_motifs {
     &whine("@words");
     $motifs_found = 0;
   }
+
   #
   # check that there are log-odds matrices
   #
@@ -322,11 +518,11 @@ sub check_meme_motifs {
     if ($nmatrices == 0) {
       &whine("Your motif file was not in the correct format.");
     }
+    unlink $lo_file if ($lo_file);
   }
 
-  unlink $lo_file if ($lo_file);
-
   return($motifs_found, $motif_alphabet, $nmatrices, $total_cols);
+
 } # check_meme_motifs 
 
 #
@@ -340,7 +536,7 @@ sub send_verification
     $address,			# to
     $from,			# to
     $jobid,			# from opal
-    $verify 			# message
+    $message 			# message
   ) = @_;
 
   my $sendmail = "@sendmail@ -t";
@@ -350,11 +546,559 @@ sub send_verification
   $content .= "Reply-to: $from\n";
   $content .= "Subject: $PROGRAM Submission Information (job $jobid)\n";
   $content .= "Content-type: text/html\n\n";
-  $content .= $verify;
+  $content .= "<hr>This is an auto-generated response to your job submission.<br>\n\n";
+  $content .= $message;
 
   open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br>");
   print SENDMAIL $content;
   close SENDMAIL;
 } # send_verification
+
+#
+# make submission form header
+#
+sub make_submission_form_header {
+  my ($program) = @_;
+
+  my $content = qq %
+<HTML>
+<HEAD>
+<TITLE>$program - Submission form</TITLE>
+
+<!--- provide relative path to html directory (parent of cgi-bin) ---> 
+<script language="javascript" type="text/javascript">var html_path = "../"</script>
+
+<script src="../template-css.js" type="text/javascript"></script> 
+
+<script src="../template-header.js" type="text/javascript"></script> 
+
+<script src="../check-submission-form.js" type="text/javascript"></script>
+
+</HEAD>
+  %;		# end of quote
+
+ return($content);
+} # make_input_form_header
+
+#
+# make submission form tailer
+#
+sub make_submission_form_tailer {
+  my $content = qq {
+<SCRIPT SRC="../template-footer.js" TYPE="text/javascript"></SCRIPT>
+</HTML>
+  }; # end quote
+
+  return($content);
+} # make_submission_form_tailer
+
+#
+# make submissiom form top: program name, logo, description
+#
+sub make_submission_form_top {
+  my ($action, $logo, $alt, $description) = @_;
+  my ($content);
+
+  $content = qq {
+<FORM ENCTYPE="multipart/form-data" METHOD="POST" ACTION="$action">
+<TABLE>
+<COL WIDTH="20%">                
+<THEAD VALIGN="CENTER">
+<TR>
+<TD width="350">
+<IMG SRC="$logo" ALT="$alt">
+<BR>
+<CENTER>
+Version @S_VERSION@
+</VERSION>
+</TD>
+<TD ALIGN="left" VALIGN="bottom">
+<P ALIGN="justify">
+$description
+</P>
+</TD>
+</TR>
+</TABLE>
+  }; # end quote 
+
+  return($content);
+} # make_submission_form_top
+
+#
+# make submission form bottom
+#
+sub make_submission_form_bottom {
+  my $content = qq {
+</FORM>
+  }; # end quote
+
+  return($content);
+} # make_submission_form_bottom
+
+# make input table
+#
+sub make_input_table {
+  my ($name, $left, $right) = @_;
+ 
+  my $content = qq {
+<!-- $name args -->
+<CENTER><LABEL CLASS="mainheadingmedium">$name</LABEL></CENTER>
+<TABLE>
+<TR>
+<TD VALIGN="top" ALIGN="left">
+$left
+</TD>
+<TD VALIGN="top" ALIGN="right">
+<TABLE>
+  <TR>
+    <TD ALIGN="left">
+      $right
+    </TD>
+  </TR>
+</TABLE>
+</TD>
+</TR>
+</TABLE>
+  }; # end quote
+} # make_input_table
+
+#
+# make a description field
+#
+sub make_description_field {
+  my ($subject, $doc, $value) = @_;
+
+  my $content = qq {
+<!-- description -->
+<A HREF="$doc"><B>Description</B></A> of your $subject:
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=40 NAME="description", VALUE="$value">
+  }; # end quote
+  return($content);
+} # make_description_field
+
+#
+# make address field
+#
+sub make_address_field {
+  my ($address, $address_verify) = @_;
+
+  my $content = qq {
+<!-- address fields -->
+Your <A HREF="../mast-input.html#e-mail"><B>e-mail address:</B></A>
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=30 NAME="address" VALUE="$address">
+<BR>
+Re-enter <b>e-mail address:</b> 
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=30 NAME="address_verify" VALUE="$address_verify">
+<BR>
+  }; # end quote
+
+  return($content);
+} # make_address_field
+
+#
+# make a motif file field
+#
+sub make_motif_field {
+  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3) = @_;
+
+  my $content;
+
+  # print the input fields for the motif file unless already input
+  if (! $inline_data) {
+
+    $content = qq {
+Your <A HREF="$doc1"><B>motif</B></A> file:
+<INPUT CLASS="maininput" NAME="$name" TYPE="file">
+<BR>
+<A HREF="$doc2"><B>Sample</B></A> DNA motif.
+    }; # end quote
+
+  } else {
+
+    my $hidden_value = $doc3;
+
+    #$hidden_value =~ s/\s+/_/g;		# replace white space with underline
+    $hidden_value =~ s/\'//g;			# remove single quotes
+    $hidden_value =~ s/<TT>//g;			# remove <TT>
+    $hidden_value =~ s/<\/TT>//g;
+
+    $content = qq {
+<P>
+<H3>
+$PROGRAM will search using your previously provided motifs:
+$doc3
+</H3>
+<INPUT TYPE="hidden" NAME="alphabet" VALUE="$alphabet">
+<INPUT TYPE="hidden" NAME="inline_name" VALUE="$hidden_value">
+<INPUT TYPE="hidden" NAME="inline_$name" VALUE="$inline_data">
+    }; # end quote
+
+  } # no inline
+
+  return($content);
+} # make_motif_field
+
+#
+# make a list of supported databases field
+#
+sub make_supported_databases_field {
+  my (
+    $name, 			# name to give field
+    $dbnames,			# path of file with DB names
+    $db_doc,			# documentation on DB fields
+    $avail_db			# documentation on available DBs
+  ) = @_;
+  my (@fields);
+
+  # get list of databases as option fields from dbnames file
+  my $options = "";
+  open(DB_NAMES, "<$dbnames");
+  while (<DB_NAMES>) {
+    next if (/^#/ || /^\s*$/);          # skip comments, blank lines
+    chop;
+    @fields = split("\t");
+    $options .= "<OPTION VALUE='$fields[0]\t$fields[1]\t$fields[2]\t$fields[3]\t$fields[4]'> $fields[4]\n";
+  }
+  close(DB_NAMES);
+
+  my $content = qq {
+<A HREF="$db_doc"><B>Sequence database</B></A> to search--select <B>one</B> of the following:
+<BR>
+<BR>
+<!-- supported databases -->
+A <A HREF="$avail_db"><B>supported database</B></A>:
+<SELECT NAME="$name">
+<OPTION SELECTED VALUE = "">
+$options
+</SELECT>
+  }; # end quote
+
+  return($content);
+} # make_supported_databases_field
+
+#
+# make upload FASTA field
+#
+sub make_upload_fasta_field {
+  my ($name, $maxsize, $fasta_doc) = @_;
+
+  my $content = qq {
+<!-- upload FASTA file -->
+Your <A HREF="$fasta_doc"><B>FASTA</B></A> sequence file 
+($maxsize sequence characters maximum):
+<BR>
+<INPUT class="maininput" NAME="$name" TYPE="file">
+<BR>
+<A HREF="../examples/sample-kabat.seq"><B>Sample</B></A> DNA database.
+  }; # end quote
+
+  return($content);
+} # make_upload_fasta_field
+
+#
+# make upload sequences field
+#
+sub make_upload_sequences_field {
+  my ($name1, $name2, $maxsize, $seq_doc, $alpha_doc, 
+    $format_doc,
+    $filename_doc,
+    $paste_doc,
+    $sample_file,
+    $target
+  ) = @_;
+
+  my $content = qq {
+<BR>
+<!-- sequences fields -->
+Please enter the <A HREF="$seq_doc">
+<B>sequences</B></A> which you believe share one or more
+<BR>
+motifs.  The sequences may contain no more than <B>$maxsize</B>
+<A HREF="$alpha_doc"><B>characters</B></A>
+<BR>
+total in any of a large number of <A HREF="$format_doc"><B>formats</B></A>. 
+<BR>
+<BR>
+Enter the <A HREF="$filename_doc"><B>name of a file</B></A>
+containing the sequences here: 
+<BR>
+<INPUT CLASS="maininput" NAME="$name1" TYPE="file">
+<BR>
+<B>or</B>
+<BR>
+the <A HREF="$paste_doc"><B>actual sequences</B>
+</A> here (<A HREF="$sample_file" target="$target"><B>Sample Input Sequences</B></A>): 
+<BR>
+<TEXTAREA NAME = "$name2" ROWS="5" COLS="60"></TEXTAREA>
+  }; # end quote
+} # make_upload_sequences_field
+
+#
+# make radio buttons
+#
+# Values may be comma-separated "v1,v2"; v1 is printed.
+#
+sub make_radio_field {
+  my ($text, $name, $checked, @values) = @_;
+  my $content = $text;
+
+  foreach $value (@values) {
+    ($v1, $v2) = split(/,/, $value); 
+    if ($v2 eq $checked) {
+      $content .= "<INPUT CLASS='mainbutton' TYPE='RADIO' NAME='$name' VALUE='$v2' CHECKED> $v1\n";
+    } else {
+      $content.= "<INPUT CLASS='mainbutton' TYPE='RADIO' NAME='$name' VALUE='$v2'> $v1\n";
+    }
+  }
+
+  return($content);
+} # make_radio_field
+
+#
+# make option value list 
+#
+# Values may be comma-separated "v1,v2"; v2 is printed,
+# and "v1,v2" is the value of the field selected.
+# If there is no ",v2", then v1 is used as the printed text.
+#
+sub make_select_field {
+  my ($text, $name, $selected, @values) = @_;
+
+  my $options = "";
+  foreach $value (@values) {
+    ($v1, $v2) = split(/,/, $value); 
+    $v2 = $v1 unless $v2;
+    if ($value eq $selected) {
+      $options .= "<OPTION SELECTED VALUE='$value'> $v2\n";
+    } else {
+      $options .= "<OPTION VALUE='$value'> $v2\n";
+    }
+  }
+
+  my $content = qq {
+<!-- $name select field -->
+$text
+<SELECT NAME='$name'>
+$options
+</SELECT>
+  }; # end quote
+
+  return($content);
+} # make_select_field
+
+#
+# print submit button, reset button, email contact
+#
+sub make_submit_button {
+  my ($value, $email_contact) = @_;
+
+  my $content = qq {
+<!-- submit and reset buttons -->
+<CENTER>
+<INPUT TYPE="SUBMIT" NAME='action' VALUE="$value" onClick="return check(this.form)">
+&nbsp &nbsp &nbsp
+<INPUT TYPE="RESET" VALUE="Clear Input">
+<P>
+Please send comments and questions to: 
+<A HREF="mailto:$email_contact"><B>$email_contact</B></A>
+</P>
+</CENTER>
+  }; # end quote
+
+  return($content);
+} # make_submit_button
+
+# 
+# make checkbox
+#
+# Note: $descr should include a </A> tag.
+#
+sub make_checkbox {
+  my ($name, $value, $descr, $checked) = @_;
+  my ($check) = $checked ? " CHECKED" : "";
+
+  my $content = qq {
+<INPUT CLASS="mainbutton" TYPE="CHECKBOX" NAME="$name" VALUE="$value"$check>
+$descr
+  }; # end quote
+
+  return($content);
+} # make_checkbox
+
+#
+# make dna-only options
+#
+sub make_dna_only {
+  my ($options) = @_;
+
+  my $content = qq {
+<P>
+<CENTER>
+<B>DNA-ONLY OPTIONS</B>
+<BR>
+(Ignored for protein searches)
+</CENTER>
+</P>
+$options
+  }; # end quote
+
+  return($content);
+} # make_dna_only
+
+#
+# make the complete input fomr
+#
+sub make_submission_form {
+  my ($header, $form_top, $required, $optional, $submit, $form_bottom, $tailer)  = @_;
+  my $content = qq {
+$header
+<!-- form body -->
+<BODY CLASS="body">
+$form_top
+<FIELDSET>
+<LEGEND>Data Submission Form</LEGEND>
+$required
+<P></P>
+$optional
+<P></P>
+$submit
+</FIELDSET>
+$form_bottom
+</BODY>
+$tailer
+  }; # end quote
+
+  return($content);
+} # make_submission_form
+
+#
+# print the headers for a response form
+#
+sub print_headers {
+  my ($program) = @_;
+
+  print <<END;
+Content-type: text/html
+
+<HTML>
+  <TITLE> $program - Verification </TITLE>
+  <BODY BACKGROUND=\"../images/bkg.jpg\">
+    <HR>
+END
+} # print_headers
+
+#
+# print the tailer for a response form
+#
+# Uses global variable $NERRORS.
+sub print_tailers {
+
+  # print error message summary
+  if ($NERRORS) {
+    my ($tobe, $booboo, $pronoun);
+    if ($NERRORS == 1) {
+      $tobe = "was";
+      $booboo = "error";
+      $pronoun = "it";
+    } else {
+      $tobe = "were";
+      $booboo = "errors";
+      $pronoun = "them";
+    }
+    print "</B></OL>\n";
+    print "<B>There $tobe $NERRORS $booboo on the form.\n";
+    print "Please correct $pronoun and try again.</B>\n";
+  }
+
+  #
+  # finish the response form
+  #
+  print "<HR></BODY></HTML>";
+} # print_tailers
+
+#
+# Verify the job to the user via response page and email.
+#
+# Uses global variables $PROGRAM.
+#
+sub verify_opal_job {
+  my (
+    $result, 			# return from launchJob
+    $address,			# user's address
+    $email_contact,  		# email of support desk
+    $message			# HTML text of message
+  ) = @_;
+
+  unless (eval {$result->fault}) {
+    my $jobid = $result->getJobID();
+    my $out_url = $result->getBaseURL();
+
+    # make a link to the querystatus.cgi page
+    my $query_url = url();
+    my $rel_url = url(-relative=>1);
+    $rel_url =~ s/\./\\./;
+    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=$PROGRAM/;
+
+    # create the verification message
+    my $verify = make_verify_header($jobid, $query_url) . $message;
+
+    # email the verification
+    send_verification($address, $email_contact, $jobid, $verify);
+
+    # print the response form
+    print_headers($PROGRAM);
+    print $verify;
+    print "You will also receive a confirming message at your email address: <B>$address</B>.";
+  } else {
+    my $code = $result->faultcode;
+    my $errmsg = $result->faultstring;
+    &whine("Your job submission resulted in a fault.<br>  Code: $code<br>  Message: $errmsg<br>");   
+  }
+
+} # verify_opal_job
+
+#
+# create the header for verification message
+#
+sub make_verify_header {
+  my ($jobid, $query_url) = @_;
+ 
+  my $verify = "Your job id is: <B> $jobid </B> <BR>\n";
+  $verify .= "You can view your job results at: <A HREF=\"$query_url\">$query_url</A> <BR>";
+  return($verify);
+} # make_verify_header
+
+#
+# print an error message, bump the global error count and continue 
+# Uses globals $NERRORS and $PROGRAM
+#
+sub whine {
+  my ($msg) = @_;
+
+  if ($NERRORS == 0) {     
+    print_headers($PROGRAM);
+    print "
+      <H1>Error Report:</H1>       <HR>       <OL>
+      <B>
+    ";   }
+  print "<LI><B>$msg<B>\n";
+  $NERRORS++;
+} # whine
+
+#
+# copy a file to standard output
+#
+sub copy_stdout
+{
+  open (F, "@_");
+  print "<PRE>";
+  while (<F>) {
+    print $_;
+  }
+  print "</PRE>";
+} # copy_stdout
 
 1;
