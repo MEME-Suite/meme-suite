@@ -81,7 +81,7 @@ PARALLEL_DIR = parallel
 endif
 endif
 
-SUBDIRS = libxml2 libxslt $(PARALLEL_DIR) .
+SUBDIRS = libxml2 libxslt . $(PARALLEL_DIR)
 
 mast_bin_LDADD = libcommon.la 
 mast_bin_SOURCES = \

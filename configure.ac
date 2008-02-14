@@ -203,7 +203,6 @@ AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
 AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 
 # Check for compiler-specific settings
-ac_mpicc_flags="-O"
 if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
   ac_cc_warn="-Wall"

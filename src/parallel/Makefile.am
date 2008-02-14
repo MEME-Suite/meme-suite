@@ -30,49 +30,21 @@
 #CC = $(MPICC)
 # TLB: FIXME This command makes things at least compile with the -DPARALLEL switch,
 # but there are two -O switches
-CFLAGS=
-CC = $(MPICC) $(MPIFLAGS)
-INCLUDES = -I.. $(MPIINC)
-COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES)
+#CFLAGS=
+#INCLUDES = -I.. $(MPIINC)
+#COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES)
 #LINK = $(CCLD) $(AM_CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
 #LINK = $(LIBTOOL) --mode=link --tag=CC $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 #	$(AM_LDFLAGS) $(LDFLAGS) -o $@ 
-LINK = $(LIBTOOL) --mode=link $(CCLD)  \
-	$(AM_LDFLAGS) $(LDFLAGS) -o $@ 
 
-COMMON_LIBS = liblogo.la libcommon.la
-
-# Build the source common to all the binaries into a library
-libcommon_la_SOURCES = \
-  ../background.c \
-  ../background.h \
-  ../general.h \
-  ../hash_table.c \
-  ../hash_table.h \
-  ../hash_alph.c \
-  ../hash_alph.h \
-  ../macros.h \
-  ../meme-io.c \
-  ../meme-io.h \
-  ../rdb-matrix.c \
-  ../rdb-matrix.h \
-  ../read_sequence.c \
-  ../read_sequence.h \
-  ../user.h \
-  ../xml-util.c \
-  ../xml-util.h
-
-libcommon_la_CFLAGS = $(LIBXML2_CFLAGS)
-
-# Build the source for the logo into a library
-liblogo_la_SOURCES = \
-  ../ceqlogo.c \
-  ../ceqlogo.h
-
-meme_p_LDADD = liblogo.la libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-meme_p_CFLAGS = $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+CC = $(MPICC)
 
 if MEME
+
+bin_PROGRAMS = meme_p
+meme_p_LDADD = ../liblogo.la ../libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+meme_p_CFLAGS = $(MPIFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+
 meme_p_SOURCES = \
   ../alphabet.c \
   ../alphabet.h \
@@ -153,13 +125,3 @@ meme_p_SOURCES = \
   ../verbosity.c
 
 endif
-
-# need this rule for making object files with mpicc
-COMPILE_RULE = $(COMPILE) -c `test -f $? || echo '$(srcdir)/'`$?
-
-%.o: ../%.c
-	$(COMPILE_RULE)
-
-
-bin_PROGRAMS = meme_p
-noinst_LTLIBRARIES = $(COMMON_LIBS)
