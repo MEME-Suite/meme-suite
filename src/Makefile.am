@@ -73,7 +73,7 @@ readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
 
 if MEME
 
-MEME_PROGS = meme.bin mast.bin meme-xml-html\
+MEME_PROGS = meme.bin mast.bin meme-xml-html \
 		glam2 glam2format glam2scan glam2mask
 if SERVER 
 if PARALLEL
@@ -175,7 +175,7 @@ meme_bin_SOURCES = \
 
 MEME_DATAFILES = diagram.y
 
-meme_xml_html_LDADD = $(LIBXSLT_LIBS)
+meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
 meme_xml_html_SOURCES = \
   meme-xml-html.c \

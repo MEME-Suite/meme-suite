@@ -956,7 +956,7 @@ void reduce_across_heaps(
   } // initialise MPI
 
   // do a reduction for each s_point in the s_point list
-  int sp_idx, seed_idx;
+  int sp_idx;
   for (sp_idx = 0; sp_idx < n_nsites0; sp_idx++){
     // package the heap for the spoint at sp_idx in the s_points list
     HEAP *seed_heap = s_points[sp_idx].seed_heap;
@@ -1023,7 +1023,8 @@ void reduce_across_heaps(
       double score =  best_packets[i_packet].score;
       char *seed_str = best_packets[i_packet].seed;
       SEED *best_seed = new_seed(seed_str, score);
-      SEED *bumped_seed = (SEED *)(add_node_heap(seed_heap, best_seed));
+      //SEED *bumped_seed = (SEED *)(add_node_heap(seed_heap, best_seed));
+      (void *)(add_node_heap(seed_heap, best_seed));
     }
   } // end n_nsites0
 
@@ -1042,7 +1043,7 @@ void reduce_across_heaps(
 void union_seed_packets(void *f_data, void *f_result, int *f_length,
                    MPI_Datatype *datatype)
 {
-  int i, j;
+  int i;
   int num_seed_packets; 	
   SEED *bumped_seed;
   
@@ -1092,7 +1093,7 @@ void union_seed_packets(void *f_data, void *f_result, int *f_length,
     int heap_idx = i + 1;
     // get the node
     SEED *curr_seed = get_node(heap, heap_idx);
-    double score = get_seed_score(curr_seed);
+    //double score = get_seed_score(curr_seed);
     ((SEED_PACKET *)f_result + i)->score = get_seed_score(curr_seed);
     char *seed_str = get_str_seed(curr_seed);
     strcpy(((SEED_PACKET *)f_result + i)->seed, seed_str);
