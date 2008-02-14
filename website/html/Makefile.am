@@ -114,13 +114,15 @@ METAMEME_INSTALL = $(METAMEME_FILES)
 endif
 
 if WEBSITE
+
 if MEME
 install-data-hook:
 	cd $(WEBDIR); \
 	if [ ! -e index.html ]; then \
 			ln -s intro.html index.html; \
 	fi
-endif
+else
+
 if METAMEME
 install-data-hook:
 	cd $(METAMEME_WEBDIR); \
@@ -128,6 +130,9 @@ install-data-hook:
 			ln -s metameme-intro.html index.html; \
 	fi
 endif
+
+endif
+
 endif
 
 memehtml_DATA = $(MEME_INSTALL)
