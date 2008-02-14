@@ -386,6 +386,13 @@ BOOLEAN_T has_pattern_pvalue(PATTERN_T *pattern);
 double get_pattern_pvalue(PATTERN_T* pattern);
 
 /**********************************************************************
+  has_pattern_qvalues
+
+  Does the matched-elements for the pattern have qvalues available?
+**********************************************************************/
+BOOLEAN_T has_pattern_qvalues(PATTERN_T *pattern);
+
+/**********************************************************************
   set_pattern_score
 
   Sets the score member in a cisml pattern object.

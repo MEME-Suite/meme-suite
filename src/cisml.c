@@ -837,6 +837,15 @@ double get_pattern_pvalue(PATTERN_T* pattern) {
 }
 
 /**********************************************************************
+  has_pattern_qvalues
+
+  Does the matched-elements for the pattern have qvalues available?
+**********************************************************************/
+BOOLEAN_T has_pattern_qvalues(PATTERN_T *pattern) {
+  return pattern->has_qvalues;
+}
+
+/**********************************************************************
   set_pattern_score
 
   Sets the score member in a cisml pattern object.
@@ -1758,7 +1767,7 @@ void print_cisml_matched_elements(
       double qvalue = get_matched_element_qvalue(elements[i]);
       fprintf(out, "<mem:qvalue>%g</mem:qvalue>\n", qvalue);
     }
-    fprintf(out, "</matched-element>\n", sequence);
+    fputs("</matched-element>\n", out);
 
   }
 
@@ -1853,7 +1862,7 @@ void print_cisml_patterns(
     if (lsid != NULL) {
       fprintf(out, " lsid=\"%s\"", lsid);
     }
-    fprintf(out, ">\n");
+    fputs(">\n", out);
 
     int num_seq = 0;
     num_seq = get_pattern_num_scanned_sequences(patterns[i]);
@@ -1863,7 +1872,11 @@ void print_cisml_patterns(
       print_cisml_scanned_sequences(out, num_seq, sequences);
     }
 
-    fprintf(out, "</pattern>\n");
+    if (has_pattern_qvalues(patterns[i]) == TRUE) {
+      fputs("<mem:has-qvalues>yes</mem:has-qvalues>\n", out);
+    }
+
+    fputs("</pattern>\n", out);
   }
 }
 
