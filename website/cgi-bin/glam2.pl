@@ -54,6 +54,7 @@ if (! $action) {
 
 ################################################################################# 
 # Subroutines
+#
 ################################################################################
 
 #
@@ -326,7 +327,7 @@ sub check_params
   $datafile_name =~ s/[ \'\x80-\xFF]/\_/g;
 
   # convert alphabet to GLAM2 flag n/p
-  $alphabet = ($alphabet eq "dna") ? "n" : "p";
+  $alphabet = ($alphabet eq "DNA") ? "n" : "p";
 
   # add dna options if alphabet permits
   $options .= $dna_options if ($alphabet eq "n");
@@ -335,10 +336,6 @@ sub check_params
   $args = "$options $alphabet sequences";
 
 } # check_params
-
-###############################################################################
-####		SUBROUTINES:
-###############################################################################
 
 #
 # send the headers for a response

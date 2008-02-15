@@ -131,7 +131,7 @@ $PROGRAM will find the optimum
 for each motif within the limits you specify here: 
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minsites" VALUE="">
-<B>Minimum</B> sites(>= 2)
+<B>Minimum</B> sites (>= 2)
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxsites" VALUE="">
 <B>Maximum</B> sites (<= 300)

@@ -27,6 +27,7 @@ $email_contact = "glam2\@imb.uq.edu.au";
 $PROGRAM = "GLAM2SCAN";
 $nerrors = 0;		 	# no errors yet
 $MAX_UPLOAD_SIZE = 1000000;
+$MAX_ALIGNMENTS = 200;
 
 # get the parameters for the query
 get_params();
@@ -41,7 +42,7 @@ if (! $action) {
 }
 
 ##############################
-# subroutines		     #
+# SUBROUTINES 		     #
 ##############################
 
 #
@@ -90,10 +91,18 @@ sub print_form
   # optional arguments
   #
 
-  # optional left: description
+  # optional left: description, -n
   my $descr = "motif";
   my $descr_doc = "../mast-input.html#description";
   my $opt_left = make_description_field($descr, $descr_doc, $description);
+
+  $opt_left .= qq {
+<BR>
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="-n" VALUE="25">
+<B>Number of alignments</B> to report (<= $MAX_ALIGNMENTS)
+  }; # end_quote
+
 
   # optional right side: dna-only
 
@@ -159,6 +168,7 @@ sub get_params
   $address = param('address');
   $address_verify = param('address_verify');
   $description = param('description');
+  $naligns = param('-n'); $options .= " -n $naligns" if $naligns; 
   ($alphabet) = split(/,/, param('alphabet'));
   $inline_aln = param('inline_aln');
   $inline_name = param('inline_name'); # $options .= " -mf '$inline_name'" if $inline_name;
@@ -188,6 +198,11 @@ sub check_params
 
   # check description field
   check_description($description);
+
+  # check number of alignments
+  if ($naligns < 1 || $naligns > $MAX_ALIGNMENTS) {
+    whine("You must specify a number of alignments between 1 and $MAX_ALIGNMENTS, inclusive.");
+  }
 
   # create file containing motif 
   $aln_data = upload_motif_file($aln_file_name, $inline_aln);
