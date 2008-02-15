@@ -98,6 +98,10 @@ exit $exe_status
 # Describe MEME and its output format:
 usage:
 cat $MEME_DIRECTORY/etc/meme.doc >> $usage
-more $usage
+tty -s                        # see if stdin is a terminal
+if ($status == 0) then
+  more $usage
+else
+  cat $usage
+endif
 goto cleanup
-

@@ -66,7 +66,12 @@ USAGE
   # made from mast-intro.html, mast-output.html and motif-format.html.  
   # Cut and paste here if any of those files changes.
   cat $MEME_DIRECTORY/etc/mast.doc >> $tmp
-  more $tmp
+  tty -s			# see if stdin is a terminal
+  if ($status == 0) then
+    more $tmp
+  else 
+    cat $tmp
+  endif
   /bin/rm -f $tmp
   exit 1
 endif
