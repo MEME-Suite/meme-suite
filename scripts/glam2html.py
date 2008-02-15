@@ -4,6 +4,7 @@ import fileinput, os, tempfile, sys
 
 seq_file = ''
 address = ''
+description = ''
 version = ''
 commandline = ''
 alphabet = '?'
