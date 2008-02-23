@@ -188,6 +188,7 @@ SCRIPTS_CLIENT = \
     rocket \
     sd \
     transfac2meme \
+    update_db \
     update_mast_databases \
     update_meme_tests 
 
@@ -235,6 +236,8 @@ start-mast: start-mast.txt
 start-meme: start-meme.txt  
 	$(SED) $(SEDSPEC) $? > $@
 transfac2meme: transfac2meme.txt
+	$(SED) $(SEDSPEC) $? > $@
+update_db: update_db.txt 
 	$(SED) $(SEDSPEC) $? > $@
 update-plot-usage: update-plot-usage.txt 
 	$(SED) $(SEDSPEC) $? > $@

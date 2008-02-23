@@ -1,0 +1,97 @@
+#!@WHICHPERL@ -w
+
+# This script reads the MEME database configuration file mast_db_names 
+# and downloads the listed sequence databses into @MEMEDIR/db@.
+# It requires that wget or curl be on the execution PATH.
+
+use warnings;
+use strict;
+use File::Find;
+
+# Pick wget or curl, if both are available use curl.
+my $download = "";
+my $wget_path = file_in_path("wget");
+my $curl_path = file_in_path("curl");
+if ($wget_path eq "" and $curl_path eq "") {
+  die "Either wget or curl must be on the execution path.\n";
+}
+if ($curl_path ne "") {
+ $download = "$curl_path -o "
+}
+if ($wget_path ne "") {
+ $download = "$wget_path -O "
+}
+
+my $input_file = "@MEMEDIR@/etc/mast_db_names";
+my $db_dir = "@MEMEDIR@/db";
+
+# Read each line from the mast_db_names file.
+open(IN, "<$input_file") || die "Can't open file $input_file. \n";
+my $line_number = 0;
+while (<IN>) {
+  $line_number++;
+  if (/^#/ or /^\s/) {
+    next; 		# skip comments, lines with initial blanks
+  }
+  # Parse the line
+  chomp;
+  my @words = split /\t/;
+  my $len = @words;
+  if ($len != 8) {
+    print STDERR "Missing fields in line $line_number of $input_file\n";
+    print STDERR "No action taken.\n";
+    next;
+  }
+  my  $db_root = $words[0];
+  my  $is_protein = $words[1];
+  my  $is_nucleotide = $words[2];
+  my  $has_short_seqs = $words[3];
+  my  $db_menu_name = $words[4];
+  my  $db_long_name = $words[5];
+  my  $protein_file_location = $words[6];
+  my  $nucleotide_file_location = $words[7];
+
+  # Download the file(s)
+  my $result;
+  chdir $db_dir;
+  if (uc $is_protein eq "YES") {
+    print STDERR "Downloading $protein_file_location to $db_dir/$db_root.aa.\n";
+    $result = system "$download $db_root.aa $protein_file_location";
+    if ($result != 0) {
+      print STDERR "\nFailed to download $protein_file_location. Error: $result.\n";
+    }
+    else {
+      print STDERR "Successfully downloaded $protein_file_location.\n";
+    }
+  }
+  if (uc $is_nucleotide eq "YES") {
+    print STDERR "Downloading $nucleotide_file_location to $db_dir/$db_root.na.\n";
+    $result = system "$download $db_root.na $nucleotide_file_location";
+    if ($result != 0) {
+      print STDERR "\nFailed to download $nucleotide_file_location. Error: $result.\n";
+    }
+    else {
+      print STDERR "Successfully downloaded $nucleotide_file_location.\n";
+    }
+  }
+  
+}
+
+# This subroutine searches for the passed file name in the execution  path.
+# Returns the first full path to the file, or an empty string if not found.
+sub file_in_path() {
+  my $file = shift @_;
+  my @dirList = split /:/, $ENV{PATH};
+  my $found_path = "";
+  foreach my $dir (@dirList) {
+    if (-e "$dir/$file") {
+      $found_path = "$dir/$file";
+      last;
+    }
+  }
+  return $found_path;
+}
+
+sub handler() {
+  die "User aborted database update.\n";
+}
