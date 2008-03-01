@@ -1,6 +1,7 @@
-# <db_root>	<prot?>	<nuc?>	<short_seqs?>	<db_menu_name>	<db_long_name>
+# <db_root>	<prot?>	<nuc?>	<short_seqs?>	<db_menu_name>	<db_long_name>	<protein_url>	<nuc_url>
 				-----Protein Only Databases-----	.
-swissprot	yes	no	yes	Swissprot	
+nr	yes	no	yes	Non-redundant protein sequences		blastdb	 
+swissprot	yes	no	yes	swissprot		blastdb	 
 				-----DNA Only Databases-----	.
 epd 	no 	yes	yes	Eukaryotic Promoter Database	<a href="http://www.genome.ad.jp/dbget-bin/www_bfind?epd">Eucaryotic Promoter Database</a>
 				-----Protein and DNA Databases-----	.
