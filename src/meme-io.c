@@ -160,7 +160,7 @@ static char* read_version(FILE* motif_file)
     }
     if ((sscanf(word, "MEME version %s", version) == 1) ||
         (sscanf(word, "Meta-MEME version %s", version) == 1)) {
-      if (version[0] == '3') {
+      if (version[0] >= '3') {
         break;
       }
       else if ((version[0] == '1') || (version[0] == '2')) {
