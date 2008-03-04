@@ -8,6 +8,8 @@
 #include "glam2_scan_init.h"
 #include "glam2_scan_output.h"
 
+VERBOSE_T verbosity;            // needed by meme utilities
+
 /* print vector of doubles: for debugging */
 void print_vec(double *vec, int size) {
   int i;
