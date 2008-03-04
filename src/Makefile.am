@@ -183,7 +183,8 @@ meme_xml_html_SOURCES = \
   meme-print-html.h
 
 # Describe glam2 depencies and build options for each executable
-glam2_LDADD = libcommon.la liblogo.la
+#glam2_LDADD = libcommon.la liblogo.la
+#glam2_LDADD = liblogo.la
 glam2_CFLAGS = $(AM_CFLAGS)
 glam2_SOURCES = glam2_alphabet.c \
                 glam2_alphabet.h \
@@ -211,9 +212,11 @@ glam2_SOURCES = glam2_alphabet.c \
                 glam2_site_sample.h \
                 glam2_util.c \
                 glam2_util.h \
-                glam2_version.h
+                glam2_version.h \
+		utils.c matrix.c array.c io.c ceqlogo.c
 
-glam2scan_LDADD = libcommon.la
+
+#glam2scan_LDADD = libcommon.la
 glam2scan_CFLAGS = $(AM_CFLAGS)
 glam2scan_SOURCES = glam2_alignment.c \
                     glam2_alignment.h \
@@ -240,7 +243,8 @@ glam2scan_SOURCES = glam2_alignment.c \
                     glam2_recode3_20comp.c \
                     glam2_recode3_20comp.h \
                     glam2_util.c \
-                    glam2_util.h 
+                    glam2_util.h \
+		    utils.c array.c 
 
 glam2format_LDADD = libcommon.la
 glam2format_CFLAGS = $(AM_CFLAGS)
