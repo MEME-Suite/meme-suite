@@ -83,8 +83,10 @@ STARTUP_IN = \
     meme.darwin.in \
     StartupParameters.plist
 
+ETCFILES_IN = \
+    meme.xsl.in
+
 ETCFILES = \
-    meme.xsl.in \
     template.eps \
     template.svg \
     mast_db.list \
@@ -97,10 +99,10 @@ ETCFILES = \
     meme.xsl \
     hmm-text.xsl \
     meme-explanation.html \
-    meme_config.xml.in \
-    mast_config.xml.in \
-    glam2_config.xml.in \
-    glam2scan_config.xml.in
+    meme_config.xml \
+    mast_config.xml \
+    glam2_config.xml \
+    glam2scan_config.xml
 
 if WANT_STARTUP
 if WANT_DARWIN
@@ -120,7 +122,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${APPCONFIGDIR}/glam2scan_config.xml
 endif
 
-nodist_etc_SCRIPTS = meme.sh meme.csh meme-mast.sh mast.sh glam2.sh glam2scan.sh
+etc_SCRIPTS = meme.sh meme.csh meme-mast.sh mast.sh glam2.sh glam2scan.sh
 etc_DATA = $(ETCFILES)
 
 startupdir = $(sysconfdir)/startup
@@ -168,4 +170,6 @@ CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
              meme_config.xml mast_config.xml glam2_config.xml \
 	     meme-mast.sh mast.sh glam2.sh glam2scan.sh glam2scan_config.xml
 
-EXTRA_DIST = $(SHELLFILES_IN) $(STARTUP_IN)
+EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
+             meme_config.xml.in mast_config.xml.in glam2_config.xml.in \
+             glam2scan_config.xml.in
