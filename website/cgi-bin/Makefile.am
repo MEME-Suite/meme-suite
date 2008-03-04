@@ -49,8 +49,7 @@ SUFFIXES= .pl .cgi
 
 if MEME
 
-MEME_FILES = job-status.pl \
-             mast.pl \
+MEME_FILES = mast.pl \
              meme.pl \
              glam2.pl \
              glam2scan.pl \
@@ -61,7 +60,7 @@ MEME_FILES = job-status.pl \
              ParseParam.pm.in \
 	     Utils.pm.in
 
-MEME_CGI = job-status.cgi mast.cgi meme.cgi glam2.cgi glam2scan.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm Utils.pm
+MEME_CGI = mast.cgi meme.cgi glam2.cgi glam2scan.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm Utils.pm
 
 endif
 

@@ -1,8 +1,8 @@
 #!@WHICHPERL@
 ##
-## $Id$
-## $Log$
-## $Rev$
+## $Id:$
+## $Log:$
+## $Rev:$
 ##
 
 use lib qw(@PERLLIBDIR@);
@@ -217,7 +217,7 @@ sub check_params
     $motif_alphabet = $alphabet eq "p" ? "PROTEIN" : "DNA"; 
     my $tranlate_dna = 0;		# GLAM2SCAN can't scan DNA with protein
     my $short_dna_only = 0;		# GLAM2SCAN can scan long DNA
-    ($db, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
+    ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
       get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
   }
 
@@ -249,7 +249,7 @@ sub submit
   push(@infilelist, $inputfile);
   # 2) Uploaded sequence file
   if ($db_alphabet ne "local") {
-    $inputfile = InputFileType->new($db, $seqs);
+    $inputfile = InputFileType->new($db, $uploaded_data);
     push(@infilelist, $inputfile);
   }
 
