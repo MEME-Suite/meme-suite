@@ -603,9 +603,8 @@ sub make_submission_form_top {
 <FORM ENCTYPE="multipart/form-data" METHOD="POST" ACTION="$action">
 <TABLE>
 <COL WIDTH="20%">                
-<THEAD VALIGN="CENTER">
 <TR>
-<TD width="350">
+<TD WIDTH="350" VALIGN="top">
 <IMG SRC="$logo" ALT="$alt">
 <BR>
 <CENTER>
@@ -672,7 +671,7 @@ sub make_description_field {
 <!-- description -->
 <A HREF="$doc"><B>Description</B></A> of your $subject:
 <BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=40 NAME="description", VALUE="$value">
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=40 NAME="description" VALUE="$value">
   }; # end quote
   return($content);
 } # make_description_field

@@ -15,6 +15,7 @@ use lib qw(@PERLLIBDIR@);
 use Globals;
 use Validation;
 require "ParseParam.pm";
+require "Utils.pm";
 
 $BIN_DIR = "$MEME_BIN";         # directory for executables
 $OUT_DIR = "../output";         # directory for results
@@ -23,7 +24,8 @@ $jaspar_db = "jaspar_sites_core.meme";
 $transfac_db = "transfac_matrix.meme";
 $scpd_db = "scpd_matrix.meme";
 $REFRESH = 20;
-$SERVICE = "TOMTOM";
+$PROGRAM = "TOMTOM";
+$email_contact = "meme\@nbcr.net";
 
 parseParameters();
 
@@ -48,185 +50,166 @@ if (! $PARAMETERS{ACTION}) {
 #
 sub print_form 
 {
-  print <<EOF
-Content-Type: text/html 
+  my $action = "tomtom.cgi";
+  my $logo = "../images/tomtom_logo.png";
+  my $alt = "$PROGRAM logo";
+  my $form_description = qq {  
+<B>
+Use this form to use <A HREF="../doc/tomtom.html"><CODE>TOMTOM</CODE></A>
+to compare your DNA motif against a database of known motifs
+(e.g., JASPAR or Transfac).
+</B>
+<BR>
+<CODE>TOMTOM</CODE> will rank the motifs in the target
+database by the <I>E</I>-value of the similarity score.
+<CODE>TOMTOM</CODE> outputs the <I>E</I>-value of
+each match, and an alignment of LOGOs representing your query
+and the target motif it matches.  For JASPAR and Transfac
+searches, you can click on the motif ID to get more information.
+(A Transfac license is required for viewing Transfac details.)
+  }; # end quote
 
-<html>
-<head>
-  <title>TOMTOM - Submission Form (Beta version)</title>
-  <!--- provide relative path to html directory (parent of cgi-bin) --->
-  <script language="javascript" type="text/javascript">var html_path = "../"</script>
-  <script src="../template-css.js" type="text/javascript"></script>
-  <meta name="author" content="Shobhit Gupta & Timothy Bailey">
-  <meta http-equiv="Content-Language" content="en-us">
-</head>
-
-<style type="text/css">
-  hr { color: 02656A; background-color: 02656A; height: 2px; border: 0;}
-</style>
-
-<body class="body">
-  <script src="../template-header.js" type="text/javascript"></script>
-
-  <form enctype="multipart/form-data" method="post" action="tomtom.cgi">
-
-    <table border="0">
-      <tr>
-	<td colspan="2" align="center">
-	  <span style="font-size: 30pt; color: #02656A;">TOMTOM</font></span>
-	  <br>
-	  <span style="font-size: 12pt">Motif Comparison Tool</span>
-	  <hr>
-	  Version 4.0.0 (Beta)
-	</td>
-	<td valign="bottom" rowspan="2">
-	  <p align="justify">
-	    <b>
-	      Use this form to use <a href="../doc/tomtom.html"><code>TOMTOM</code></a>
-	      to compare your DNA motif against a database of known motifs 
-	      (e.g., JASPAR or Transfac).
-	    </b>
-	    <br>
-	    <code>TOMTOM</code> will rank the motifs in the target
-	    database by the <i>E</i>-value of the similarity score.
-	    <code>TOMTOM</code> outputs the <i>E</i>-value of
-	    each match, and an alignment of LOGOs representing your query
-	    and the target motif it matches.  For JASPAR and Transfac
-	    searches, you can click on the motif ID to get more information.
-	    (A Transfac license is required for viewing Transfac details.)
-	  </p>
-	</td>
-      </tr>
-      <tr>
-	<td><img src="../images/logo_alignment.png" width="250" border="1"></td>
-      </tr>
-    </table>
-    <p></p>
-
-    <fieldset>
-      <legend>Data Submission Form</legend>
-	  <table border="0">
-EOF
-  ;
+  #
+  # required section
+  #
 
   # See if the query has been input already
   # Put it in a hidden field if it has.
+  my $req_left, $req_right;
   $query = $PARAMETERS{QUERY};
   if ($query) {
-    print <<EOF
-            <tr><h3>
-	      TOMTOM will compare your uploaded motif 
-	      with each motif in a DNA <b>motif database</b>.
-              </h3>
-              <input type="hidden" name="query" value="
+    $req_left = qq {
+<H3>
+TOMTOM will compare your uploaded motif 
+with each motif in a DNA <B>motif database</B>.
+</H3>
+<INPUT="hidden" NAME="query" VALUE="
 $query
 ">
-            </tr>
-EOF
-    ;
+    }; # end quote
+
   } else {
-    print <<EOF
-	    <tr>
-	      <td>
-		You can search a <b>single DNA motif</b> against
-		a DNA motif database.  The format for your motif should be as shown
-		on the right, with each column showing the counts of bases A, C, G and T
-		in that position of the motif.
-	      </td>
-	      <td>
-		<table border="1">
-		  <caption>Example Motif</caption>
-		  <tr><td><b>
-                    <pre>
+
+    $req_left = qq {
+You can search a <B>single DNA motif</B> against
+a DNA motif database.  The format for your motif should be as shown
+on the right, with each column showing the counts of bases A, C, G and T
+in that position of the motif.
+<BR>
+<BR>
+<B>Paste your DNA motif here:</B>
+<BR>
+<TEXTAREA NAME="query" ROWS="4" COLS="50"></TEXTAREA>
+    }; # end quote
+
+    $req_right = qq {
+<table border="1">
+<B>
+<caption>Example Motif</caption>
+<tr>
+<td>
+<pre>
  3  3 19  0  1  0  2 26  5
  8  0  0  1  0  1 23  1 15
 14  0  9 27 26  4  3  0  4
  3 25  0  0  1 23  0  1  4
-                   </pre>
-		   <input type="hidden" name="example_query" value="
+</pre>
+<input type="hidden" name="example_query" value="
  3  3 19  0  1  0  2 26  5
  8  0  0  1  0  1 23  1 15
 14  0  9 27 26  4  3  0  4
  3 25  0  0  1 23  0  1  4
 ">
-		</b></td></tr></table>
-	      </td>
-	    <tr>  
-	      <td></td>
-	      <td><input type="submit" name="action" value="Search with Example Motif"></td>
-	    <tr>
-	      <td colspan="2">
-		<b>Paste your DNA motif here:</b><br>
-		<textarea name="query" rows="4" cols="100"></textarea>
-	      </td>
-	    </tr>
-EOF
-   ;
+</B>
+</td>
+</tr>
+</table>
+<BR>
+<input type="submit" name="action" value="Search with Example Motif">
+    }; # end quote
+
   }
 
-  # print rest of form
-  print <<EOF
-	  <tr>
-	    <td>
-	      <b>Select the DNA Motif Database to search:</b><br>
-	      <!-- <Select> -->
-	      <select name="TARGET_DB">
-	      <option selected value="jaspar">JASPAR CORE
-	      <option value="transfac">TRANSFAC (COMMERCIAL)
-	      <option value="scpd">SCPD
-	      </select>
-	      <!-- </Select> -->
-	    </td>
-            <td>
-	      <b>(Optional)</b> Enter a description of your motif here:
-	      <input class="maininput" type="text" name="description" size="40"></input>
-            </td>
-	  </tr>
-	  <tr>
-	    <td>
-	      <b>Select the Motif Column Comparison Function:</b><br>
-	      <!-- <Select> -->
-	      <select name="DIST">
-	      <option selected value="pearson">Pearson correlation coefficient (pearson)
-	      <option value="rms">Euclidean distance (rms)
-	      <option value="sandelin">Sandelin-Wasserman similarity function (sandelin)
-	      <!-- 
-	      <option value="allr">Average log-likelihood ratio (allr)
-	      <option value="chi">Pearson chi square test (chi)
-	      <option value="fish">Fisher-Irwin exact test (fisher)
-	      <option value="kullback">Kullback-Leibler divergence (kullback)
-	      -->
-	      </select>
-	      <!-- </Select> -->
-	    </td>
-	  </tr>
-	  <tr>
-	    <td>
-	      <table border="0" align="left">
-		<tr>
-		  <td><input type="submit" name="action" value="Search"></td>
-		  <td><input type="reset" value="Clear entries"></td>
-		</tr>
-	      </table>
-	    </td>
-	  </tr>
-	  <tr>
-	  </tr>
-	</table>
+  $req_left .= qq {
+<BR>
+<BR>
+<b>Select the DNA Motif Database to search:</b>
+<br>
+<!-- <Select> -->
+<select name="TARGET_DB">
+<option selected value="jaspar">JASPAR CORE
+<option value="transfac">TRANSFAC (COMMERCIAL)
+<option value="scpd">SCPD
+</select>
+<BR>
+<BR>
+<b>Select the Motif Column Comparison Function:</b>
+<BR>
+<!-- <Select> -->
+<select name="DIST">
+<option selected value="pearson">Pearson correlation coefficient (pearson)
+<option value="rms">Euclidean distance (rms)
+<option value="sandelin">Sandelin-Wasserman similarity function (sandelin)
+<!-- 
+<option value="allr">Average log-likelihood ratio (allr)
+<option value="chi">Pearson chi square test (chi)
+<option value="fish">Fisher-Irwin exact test (fisher)
+<option value="kullback">Kullback-Leibler divergence (kullback)
+-->
+</select>
+  }; # end quote
 
-      </fieldset> 
+  $req_right .= qq {
+<BR>
+<BR>
+<TABLE>
+<B>
+<CAPTION>Example Alignment</CAPTION>
+</B>
+<TR>
+<TD>
+<IMG SRC="../images/logo_alignment.png" WIDTH="200" BORDER="1">
+</TD>
+</TR>
+</TABLE>
+  }; # end quote
 
-      <p align="center">
-	Please send comments and questions to: <A HREF="mailto:meme\@nbcr.net">meme\@nbcr.net</A>.
-      </p>
+  my $required = make_input_table("Required", $req_left, $req_right);
 
-    </form>
+  # add the required fields that are not used here but checked for
+  # by the javascript
+  $required .= qq {
+<INPUT TYPE="hidden" name="address" value="none">
+<INPUT TYPE="hidden" name="address_verify" value="none">
+  }; # end quote
 
-    <script src="../template-footer.js" type="text/javascript"></script> 
-  </body>
-</html>
-EOF
-  ;
+
+  #
+  # optional arguments
+  #
+
+  my $descr = "motif";
+  my $descr_doc = "";
+  my $opt_left = make_description_field($descr, $descr_doc, $description);
+
+  my $opt_right = "";
+
+  my $optional = make_input_table("Optional", $opt_left, $opt_right);
+
+  #
+  # print final form
+  #
+  my $form = make_submission_form(
+    make_submission_form_header($PROGRAM),
+    make_submission_form_top($action, $logo, $alt, $form_description),
+    $required,
+    $optional,
+    make_submit_button("Start search", $email_contact),
+    make_submission_form_bottom(),
+    make_submission_form_tailer()
+  );
+  print "Content-Type: text/html\n\n$form";
+
 } # print_form
 
 #
@@ -249,7 +232,7 @@ sub run_query {
   open OUT, ">$final_out";
   print OUT <<EOF
 <HTML>
-<HEAD><TITLE>$SERVICE Job Status Report</TITLE>
+<HEAD><TITLE>$PROGRAM Job Status Report</TITLE>
 <META HTTP-EQUIV="expires" CONTENT="Sun 1 Jan 1997 00:00:00 GMT">
 <META HTTP-EQUIV="Refresh" CONTENT="$REFRESH">
 </HEAD>
@@ -265,22 +248,6 @@ EOF
     ;
   close OUT;
 
-
-  # print the redirection
-  print <<EOF
-Content-Type: text/html
-
-
-<html>
-<head>
-<title>
-TOMTOM - Job Status Report
-</title>
-<meta name="author" content="Timothy Bailey\">
-</head>
-<body>
-EOF
-    ;
 
   # create jaspar formatted query
   $jaspar = "$OUT_DIR/$RES_DIR/query.pfm";
@@ -332,6 +299,21 @@ EOF
   # set up distance measurement type
   $dist = $PARAMETERS{DIST};
 
+  # print the redirection
+  print <<EOF
+Content-Type: text/html
+
+<html>
+<head>
+<title>
+TOMTOM - Job Status Report
+</title>
+<meta name="author" content="Timothy Bailey">
+</head>
+<body>
+EOF
+    ;
+
   print "<center><h2>TOMTOM Job Status Report</h2></center>\n";
   print "<h2> Your results will be <a href='$final_out'> here</a>.<h2>\n";
   print "<p><h2>Running...</h2></p>\n";
@@ -343,34 +325,16 @@ EOF
   print "<h2>Done.</h2>\n";
   $error = `cat $err`; unlink "$err";
   if ($status) {
-    &whine("An error occurred running TOMTOM.<BR>
+    print "<BR>An error occurred running TOMTOM.<BR>
       TOMTOM returned: $error"
-    );
-    print " </body> </html>\n";
   } else {
     $status = system("mv -f $results $final_out >& $err");
     $error = `cat $err`; unlink "$err";
     if ($status) {
-      &whine("An error occurred in mv.<BR>
+      print "<BR>An error occurred in mv.<BR>
 	mv returned: $error"
-      );
     }
   }
   print " </body> </html>\n";
 
 } # run_query
-
-#
-# print an error message, bump the error count and continue
-#
-sub whine
-{
-  if ($nerrors == 0) {
-    print "
-      <H1>Error Report:</H1>
-      <HR>
-    ";
-  }   
-  print "<B><pre>@_</pre></B>\n";
-  $nerrors++;
-} # whine
