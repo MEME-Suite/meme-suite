@@ -87,6 +87,7 @@ ETCFILES_IN = \
     meme.xsl.in
 
 ETCFILES = \
+    bkg.jpg \
     template.eps \
     template.svg \
     mast_db.list \
