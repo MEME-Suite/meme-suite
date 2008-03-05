@@ -63,8 +63,9 @@ METAMEME_IMAGES = mcast-logo.png \
                   meta-meme.gif \
                   mcast-logo.fig \
                   logo_alignment.png \
+                  sdsc.gif  \
 		  tomtom_logo.png
-                  sdsc.gif
+
 if WEBSITE
 metamemeimgdir = $(METAMEME_WEBDIR)/images
 metamemeimg_DATA = $(METAMEME_IMAGES)
