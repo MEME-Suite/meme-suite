@@ -83,7 +83,7 @@ searches, you can click on the motif ID to get more information.
 TOMTOM will compare your uploaded motif 
 with each motif in a DNA <B>motif database</B>.
 </H3>
-<INPUT="hidden" NAME="query" VALUE="
+<INPUT TYPE="hidden" NAME="query" VALUE="
 $query
 ">
     }; # end quote
