@@ -21,36 +21,38 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 if MEME
 MEME_IMAGES = \
-		    acb_logo.png \
-		    bkg.jpg \
-	            mast.png \
-	            meme.png \
-	            memesuite.png \
-	            memesuite.eps \
-	            memesuite.fig \
-                    cbrc_logo.png \
-		    glam2_logo.png \
-		    glam2scan_logo.png \
-	            nbcr_logo.png \
-	            pasteur_logo.png \
-	            sdsc_logo.png \
-	            ucsd_logo.png \
-	            host_logo.png \
-	            uq_logo.png \
-	            base.gif \
-	            blankpixel.gif \
-	            empty.gif \
-                    flowchart.gif \
-	            folder.gif \
-	            folderopen.gif \
-	            join.gif \
-	            joinbottom.gif \
-	            line.gif \
-	            minus.gif \
-	            minusbottom.gif \
-	            page.gif \
-	            plus.gif \
-	            plusbottom.gif
+  acb_logo.png \
+  base.gif \
+  bkg.jpg \
+  blankpixel.gif \
+  cbrc_logo.png \
+  empty.gif \
+  flowchart.gif \
+  folder.gif \
+  folderopen.gif \
+  glam2_logo.png \
+  glam2scan_logo.png \
+  host_logo.png \
+  join.gif \
+  joinbottom.gif \
+  line.gif \
+  mast.png \
+  meme.png \
+  memesuite.png \
+  memesuite.eps \
+  memesuite.fig \
+  minus.gif \
+  minusbottom.gif \
+  nbcr_logo.png \
+  ncrr_logo.gif \
+  page.gif \
+  pasteur_logo.png \
+  plus.gif \
+  plusbottom.gif \
+  sdsc_logo.png \
+  ucsd_logo.png \
+  uq_logo.png \
+  UWlogo150p.gif
 
 if WEBSITE
 memeimgdir = $(WEBDIR)/images
@@ -59,12 +61,14 @@ endif
 endif
 
 if METAMEME
-METAMEME_IMAGES = mcast-logo.png \
-                  meta-meme.gif \
-                  mcast-logo.fig \
-                  logo_alignment.png \
-                  sdsc.gif  \
-		  tomtom_logo.png
+METAMEME_IMAGES = \
+  fimo_logo.png \
+  logo_alignment.png \
+  mcast-logo.fig \
+  mcast-logo.png \
+  meta-meme.gif \
+  sdsc.gif  \
+	tomtom_logo.png
 
 if WEBSITE
 metamemeimgdir = $(METAMEME_WEBDIR)/images
