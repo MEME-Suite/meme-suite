@@ -146,7 +146,7 @@ ARRAY_T* get_background(char* bg_filename) {
 
 /***********************************************************************
  * Read the version information from a MEME file.
- * Accept only version 3.
+ * Accept only version 3 or 4.
  ***********************************************************************/
 static char* read_version(FILE* motif_file)
 {
@@ -160,7 +160,7 @@ static char* read_version(FILE* motif_file)
     }
     if ((sscanf(word, "MEME version %s", version) == 1) ||
         (sscanf(word, "Meta-MEME version %s", version) == 1)) {
-      if (version[0] >= '3') {
+      if (version[0] == '3' || version[0] == '4') {
         break;
       }
       else if ((version[0] == '1') || (version[0] == '2')) {
