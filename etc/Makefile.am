@@ -76,13 +76,6 @@ SHELLFILES_IN = \
    glam2.sh.in \
    glam2scan.sh.in
 
-STARTUP_IN = \
-    meme.linux.in \
-    meme.solaris.in \
-    meme.irix.in \
-    meme.darwin.in \
-    StartupParameters.plist
-
 ETCFILES_IN = \
     meme.xsl.in
 
@@ -105,15 +98,6 @@ ETCFILES = \
     glam2_config.xml \
     glam2scan_config.xml
 
-if WANT_STARTUP
-if WANT_DARWIN
-STARTUP = Meme 
-PLIST = StartupParameters.plist
-else
-STARTUP = meme.$(MACHID)
-endif
-endif
-
 etcdir=$(sysconfdir)
 install-data-hook:
 if WEBSERVICE
@@ -126,21 +110,12 @@ endif
 etc_SCRIPTS = meme.sh meme.csh meme-mast.sh mast.sh glam2.sh glam2scan.sh
 etc_DATA = $(ETCFILES)
 
-startupdir = $(sysconfdir)/startup
-startup_SCRIPTS = $(STARTUP) $(PLIST)
-
 meme.sh: meme.sh.in
 	$(SED) $(SEDSPEC) $? > $@
 
 meme.csh: meme.csh.in
 	$(SED) $(SEDSPEC) $? > $@
 
-meme.$(MACHID): meme.$(MACHID).in
-	$(SED) $(SEDSPEC) $? > $@
-
-Meme: meme.darwin.in
-	$(SED) $(SEDSPEC) $? > $@
-	
 meme_config.xml: meme_config.xml.in
 	$(SED) $(SED_MEME_OPAL) $? > $@
 
@@ -167,10 +142,10 @@ glam2scan_config.xml: glam2scan_config.xml.in
 glam2scan.sh: glam2scan.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
-CLEANFILES = meme.sh meme.csh meme.$(MACHID) Meme meme.xsl \
+CLEANFILES = meme.sh meme.csh meme.xsl \
              meme_config.xml mast_config.xml glam2_config.xml \
 	     meme-mast.sh mast.sh glam2.sh glam2scan.sh glam2scan_config.xml
 
-EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(STARTUP_IN) $(ETCFILES_IN) \
+EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(ETCFILES_IN) \
              meme_config.xml.in mast_config.xml.in glam2_config.xml.in \
              glam2scan_config.xml.in
