@@ -1,4 +1,0 @@
-{
-  Description     = "Meme services";
-  Provides        = ("Meme");
-} 
