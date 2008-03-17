@@ -69,7 +69,6 @@ MEME_FILES = $(JSFILES) \
 	help_distribution.html \
 	help_format.html \
         intro.html \
-	job-status.html \
 	mast-databases.html \
 	mast-faq.html \
 	mast-input.html \
