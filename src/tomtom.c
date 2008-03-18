@@ -624,7 +624,7 @@ int main(int argc, char *argv[])
       double motif_pvalue = EV(optimal_pvalue, total_configurations * 2);
 
       /* Correct for multiple testing (evalue) */
-      double evalue = motif_pvalue * num_motifs_target / 2;
+      double evalue = motif_pvalue * num_motifs_target / 2.0;
 
       /* Check for pvalue and evalue cutoffs (if specified) */
       /* -1 means that the threshold was not defined */
@@ -652,7 +652,8 @@ int main(int argc, char *argv[])
 	  offset_by_length, evalue,
 	  overlapping_bases, query_cons,
 	  get_nth_string(motif_index_target, motif_cons_target),
-	  optimal_pvalue);
+	  //optimal_pvalue);
+	  motif_pvalue);
 	add_string_with_score(pline, printlines_list, evalue);
 
 	// ensures that create_logo works
@@ -973,10 +974,11 @@ for (i_line = 0; i_line < get_num_strings(lines); i_line++){
     if (!have_string(new_target_id, completed_ids)) {
       char curr_line[MAX_LINE_LENGTH+MAX_MOTIF_ID_LENGTH+1];
 
-      sprintf(curr_line, "%s\t%s\t%d\t%g\t%d\t%s\t%s\t%c",
+      sprintf(curr_line, "%s\t%s\t%d\t%g\t%g\t%d\t%s\t%s\t%c",
         query_id, 
         new_target_id, 
         offset,
+	uncorrected_pvalue,
         evalue, 
         overlap, 
         query_consensus,
@@ -1601,18 +1603,19 @@ void print_tomtom_xml_line(
 {
   int query, target, offset, overlap;
   char query_id[MAX_MOTIF_ID_LENGTH+1], target_id[MAX_MOTIF_ID_LENGTH+1];
-  double evalue;
+  double evalue, uncorrected_pvalue;
   char orientation;
 
   // Parse the stored results line; 
   // must match sprintf in select_strand()
-  sscanf(line, "%d,%d,%d|%s\t%s\t%*d\t%lg\t%d\t%*s\t%*s\t%c",
+  sscanf(line, "%d,%d,%d|%s\t%s\t%*d\t%lg\t%lg\t%d\t%*s\t%*s\t%c",
     &query,
     &target,
     &offset,
     query_id, 
     target_id, 
     // offset_by_length,  // suppressed
+    &uncorrected_pvalue,
     &evalue,
     &overlap, 
     // query_cons,	// suppressed
@@ -1647,6 +1650,7 @@ void print_tomtom_xml_line(
     "        <tr><th align=left nowrap>Target Description:</th><td align=right>%s</td></tr>\n"	// target description
     "        <tr><th align=left nowrap>Query Motif:</th><td align=right>%s</td></tr>\n"		// query id
     "        <tr><th align=left nowrap>Query Description:</th><td align=right>%s</td></tr>\n"	// query description
+    "        <tr><th align=left nowrap><i>p</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// p-value
     "        <tr><th align=left nowrap><i>E</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// E-value
     "        <tr><th align=left nowrap>Overlap:</th><td align=right>%d</td></tr>\n"		// overlap
     "        <tr><th align=left nowrap>Query Offset:</th><td align=right>%d</td></tr>\n"	// offset
@@ -1661,6 +1665,7 @@ void print_tomtom_xml_line(
     motifs_target[target].id2,			// target description
     query_href, 
     motifs_query[query].id2,			// query description
+    uncorrected_pvalue,
     evalue,
     overlap,
     offset,
