@@ -26,8 +26,8 @@
 </p>
 <blockquote>
 <code>mast</code>
-Searches a sequence database for occurences of known motifs.
-This program assumes exactly one occurrence of a motif per sequence,
+searches a sequence database for occurences of known motifs.
+This program assumes exactly one occurrence of each motif per sequence,
 and each sequence in the database is assigned
 a p-value, which is based on the product of the p-values of the
 individual motif occurrences in that sequence.  This algorithm is
@@ -68,7 +68,6 @@ schema.
 <li><command-option name="max-seqs"/></li>
 <li><command-option name="motif"/></li>
 <li><command-option name="norc"/></li>
-<li><command-option name="order"/></li>
 <li><command-option name="progress"/></li>
 <li><command-option name="sep"/></li>
 <li><command-option name="seqp"/></li>
