@@ -25,12 +25,18 @@
 <b>Description:</b>
 </p>
 <blockquote>
-The name <code>fimo</code> stands for "Find Individual Motif
-Occurences."  The program searches a sequence database for occurrences
+
+The name <code>fimo</code> stands for "find individual motif
+occurences."  The program searches a sequence database for occurrences
 of known motifs, treating each motif independently.  The program uses
 a dynamic programming algorithm to convert log-odds scores into
-p-values, assuming a zero-order background model.  The program reports
-all motif occurrences that receive p-values smaller than a specified
+p-values, assuming a zero-order background model.  The p-values for
+each motif are then converted to q-values following the method of
+Benjamini and Hochberg (where "q-value" is defined as the minimal
+false discovery rate at which a given motif occurrence is deemed significant).
+then converted to q-values on a
+The program reports
+all motif occurrences that receive q-values smaller than a specified
 threshold.  If a given motif has the <code>strand</code> feature set
 to <code>+/-</code> (rather than <code>+</code>), then
 <code>fimo</code> will search both strands for occurrences.

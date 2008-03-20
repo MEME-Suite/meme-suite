@@ -123,7 +123,7 @@ completely contained in the longer motif.
 These values correspond to Pearson correlation coefficient (<code>pearson</code>),
 Average log-likelihood ratio
 (<code>allr</code>), Kullback-Leibler divergence (<code>kullback</code>), 
-Eucleidian distance (<code>ed</code>)
+Euclidian distance (<code>ed</code>)
 and Sandelin-Wasserman function (<code>sandelin</code>). Detailed descriptions
 of these functions can be found in the <a href="tomtom-impl.html">implementation
 specifications</a> for <code>Tomtom</code>. 
@@ -148,7 +148,7 @@ be hot-links to the entry for the motif in the given, on-line database.
 
 <li>
 <code>-text</code> 
-This option causes <tt>Tomtom</tt> to print just a
+This option causes <tt>Tomtom</tt> to print just
 a tab-delimited text file to standard output.
 The output begins with a header, indicated by leading "#"
 characters.  This is followed by a single title line, and then the
@@ -163,6 +163,8 @@ actual values.  The columns are:
   <li> Target consensus sequence.
   <li> Orientation: Orientation of target motif with respect to query motif.
 </ul>
+
+<li>
 <code>-dist &lt;allr|ed|kullback|pearson|sandelin&gt;</code>
 These values correspond to Pearson correlation coefficient (<code>PCC</code>),
 Average log-likelihood ratio (<code>ALLR</code>), 
@@ -183,41 +185,13 @@ given motifs already contain pseudocounts, then use
 <p>
 <b>Bugs:</b> none known.</p>
 
-<p>
-<b>Future enhancements:</b>
-
-<ul>
-
-<li>
--bg-file &lt;<i>file</i>&gt; - This parameter would allow the user to
-provide a file containing the background letter frequencies in
-<a href="bfile-format.html">background model</a> format.  Note that this
-format allows "order-n" Markov models to be specified, but <code>Tomtom
-</code> uses only the single-letter frequencies from the file, ignoring
-any higher-order frequencies present there.
-
-<li>
--bg-weight &lt;<i>b</i>&gt; - Add <i>b</i> times each background
-frequency to the corresponding letter counts in order to compute the
-distribution vector f<sub>b</sub>. This reduces small sample
-biases.
-
-<li>
-Allow additional input formats (JASPAR, TRANSFAC, FASTA alignments,
-etc.).
-
-<li>
-Produce XML output.
-
-</ul>
-
 <hr>
 
 <p>Authors: 
 Shobhit Gupta (shobhitg@u.washington.edu), 
 Timothy Bailey (tbailey@imb.uq.edu.au),
-Charles E. Grant (cegrant@gs.washington.edu), 
-William Noble(noble@gs.washington.edu)
+Charles E. Grant (cegrant@gs.washington.edu) and
+William Noble (noble@gs.washington.edu).
 </p>
 
 <p>
