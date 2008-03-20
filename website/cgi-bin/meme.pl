@@ -207,7 +207,7 @@ sub get_params {
   $evt = param('evt'); $options .= " -evt $evt" if $evt;
   $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
   $pal = param('pal'); $dna_options .= " -pal" if $pal;
-  $posonly = param('posonly'); $dna_options .= " -revcomp" if $posonly;
+  $posonly = param('posonly'); $dna_options .= " -revcomp" unless $posonly;
 
   # extra options
   $options .= " -time $MAXTIME -maxsize $MAXDATASET";
