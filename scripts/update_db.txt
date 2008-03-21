@@ -11,7 +11,7 @@ use strict;
 use File::Find;
 use File::Temp qw/ tempdir /;
 
-# Pick wget or curl, if both are available use curl.
+# Pick wget or curl, if both are available, use curl.
 my $input_file = "@MEMEDIR@/etc/mast_db_names";
 my $db_dir = "@MEMEDIR@/db";
 
@@ -60,7 +60,7 @@ while (<IN>) {
       download_blastdb($db_dir, $db_root, "na");
     }
     else {
-      download_db($db_dir, $db_root, "na", $protein_url);
+      download_db($db_dir, $db_root, "na", $nucleotide_url);
     }
   }
   

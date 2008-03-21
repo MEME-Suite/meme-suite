@@ -126,7 +126,8 @@ TXTFILES = \
 	update-plot-usage.txt \
 	update_mast_databases.txt \
 	memed.txt \
-	roc.txt
+	roc.txt \
+  update_db.txt
 
 REST = \
     download \
