@@ -48,93 +48,98 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-APPCONFIGDIR = $(prefix)/etc
+MEME_BINARY_DIR = $(prefix)/bin
+FIMO_BINARY = $(sysconfdir)/fimo.sh
+GLAM2_BINARY = $(sysconfdir)/glam2.sh
+GLAM2SCAN_BINARY = $(sysconfdir)/glam2scan.sh
+MAST_BINARY = $(sysconfdir)/mast.sh
+MEME_BINARY = $(sysconfdir)/meme-mast.sh
+
 SEDSPEC = \
-	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@MEMEDIR@%$(prefix)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@SITE_URL@%$(URL)%'
 	
-SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
-SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
+SEDBIN = \
+	-e 's%@MEMEDIR@%$(prefix)%' \
+	-e 's%@MEMEDB@%$(MEME_DB)%' \
+	-e 's%@BINARYDIR@%$(bindir)%' \
+	-e 's%@APPCONFIGDIR@%$(sysconfdir)%'
+
+SED_FIMO_OPAL = -e 's%@BINARYLOCATION@%$(FIMO_BINARY)%'
 SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
 SED_GLAM2SCAN_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2SCAN_BINARY)%'
+SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
+SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
 
-MEME_BINARY_DIR = $(prefix)/bin
-
-SEDBIN = \
-	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-	-e 's%@BINARYDIR@%$(MEME_BINARY_DIR)%' \
-	-e 's%@APPCONFIGDIR@%$(APPCONFIGDIR)%' \
-	-e 's%@MEMEDB@%$(MEME_DB)%'
 
 SHELLFILES_IN = \
-   meme.sh.in \
-   meme.csh.in \
-   meme-mast.sh.in \
-   mast.sh.in \
-   glam2.sh.in \
-   glam2scan.sh.in
+  fimo.sh.in \
+  glam2.sh.in \
+  glam2scan.sh.in \
+  mast.sh.in \
+  meme.sh.in \
+  meme-mast.sh.in
 
 ETCFILES_IN = \
     meme.xsl.in
 
 ETCFILES = \
     bkg.jpg \
-    template.eps \
-    template.svg \
+    hmm-text.xsl \
+    mast.doc \
     mast_db.list \
     mast_db_names \
     mast_upstream_db.list \
+    meme.doc \
+    meme.xsl \
+    meme-explanation.html \
     prior1.plib \
     prior30.plib \
-    meme.doc \
-    mast.doc \
-    meme.xsl \
-    hmm-text.xsl \
-    meme-explanation.html \
-    meme_config.xml \
-    mast_config.xml \
-    glam2_config.xml \
-    glam2scan_config.xml
+    template.eps \
+    template.svg
 
 etcdir=$(sysconfdir)
 install-data-hook:
 if WEBSERVICE
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEME_${VERSION} -DappConfig=${APPCONFIGDIR}/meme_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${APPCONFIGDIR}/mast_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${APPCONFIGDIR}/glam2_config.xml
-	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${APPCONFIGDIR}/glam2scan_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
 endif
 
-etc_SCRIPTS = meme.sh meme.csh meme-mast.sh mast.sh glam2.sh glam2scan.sh
-etc_DATA = $(ETCFILES)
+uninstall-hook:
+if WEBSERVICE
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=FIMO_${VERSION} -DappConfig=${sysconfdir}/fimo_config.xml
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
+endif
 
-meme.sh: meme.sh.in
-	$(SED) $(SEDSPEC) $? > $@
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh mast.sh meme.sh meme-mast.sh 
 
-meme.csh: meme.csh.in
-	$(SED) $(SEDSPEC) $? > $@
+etc_DATA = \
+  $(ETCFILES) \
+  fimo_config.xml \
+  glam2_config.xml \
+  glam2scan_config.xml \
+  mast_config.xml \
+  meme_config.xml
 
-meme_config.xml: meme_config.xml.in
-	$(SED) $(SED_MEME_OPAL) $? > $@
-
-meme.xsl: meme.xsl.in
-	$(SED) $(SEDSPEC) $? > $@
-meme-mast.sh: meme-mast.sh.in
+fimo.sh: fimo.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
-mast_config.xml: mast_config.xml.in
-	$(SED) $(SED_MAST_OPAL) $? > $@
+fimo_config.xml: fimo_config.xml.in
+	$(SED) $(SED_FIMO_OPAL) $? > $@
 
-mast.sh: mast.sh.in
+glam2.sh: glam2.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
 glam2_config.xml: glam2_config.xml.in
 	$(SED) $(SED_GLAM2_OPAL) $? > $@
-
-glam2.sh: glam2.sh.in
-	$(SED) $(SEDBIN) $? > $@
 
 glam2scan_config.xml: glam2scan_config.xml.in
 	$(SED) $(SED_GLAM2SCAN_OPAL) $? > $@
@@ -142,10 +147,28 @@ glam2scan_config.xml: glam2scan_config.xml.in
 glam2scan.sh: glam2scan.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
-CLEANFILES = meme.sh meme.csh meme.xsl \
-             meme_config.xml mast_config.xml glam2_config.xml \
-	     meme-mast.sh mast.sh glam2.sh glam2scan.sh glam2scan_config.xml
+mast.sh: mast.sh.in
+	$(SED) $(SEDBIN) $? > $@
+
+mast_config.xml: mast_config.xml.in
+	$(SED) $(SED_MAST_OPAL) $? > $@
+
+meme.sh: meme.sh.in
+	$(SED) $(SEDSPEC) $? > $@
+
+meme.xsl: meme.xsl.in
+	$(SED) $(SEDSPEC) $? > $@
+
+meme_config.xml: meme_config.xml.in
+	$(SED) $(SED_MEME_OPAL) $? > $@
+
+meme-mast.sh: meme-mast.sh.in
+	$(SED) $(SEDBIN) $? > $@
+
+CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
+             glam2scan.sh glam2scan_config.xml mast.sh mast_config.xml \
+             meme.sh meme.xsl meme_config.xml meme-mast.sh 
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(ETCFILES_IN) \
-             meme_config.xml.in mast_config.xml.in glam2_config.xml.in \
-             glam2scan_config.xml.in
+             fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
+             mast_config.xml.in meme_config.xml.in

@@ -1,14 +1,14 @@
 # <db_root>	<prot?>	<nuc?>	<short_seqs?>	<db_menu_name>	<db_long_name>	<protein_url>	<nuc_url>
-				-----Protein Only Databases-----	.
+	-----Protein Only Databases-----	.
 nr	yes	no	yes	Non-redundant protein sequences		blastdb	 
 swissprot	yes	no	yes	swissprot		blastdb	 
-				-----DNA Only Databases-----	.
-epd 	no 	yes	yes	Eukaryotic Promoter Database	<a href="http://www.genome.ad.jp/dbget-bin/www_bfind?epd">Eucaryotic Promoter Database</a>
-				-----Protein and DNA Databases-----	.
-c_elegans	yes	yes	yes	C. elegans (coding)	Wormpep: predicted proteins from the Caenorhabditis elegans genome sequencing project; <A HREF = "http://www.sanger.ac.uk/Projects/C_elegans/wormpep/"> http://www.SANGER Wormpep</A> for more information.	ftp://ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.fasta	ftp://ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.dna
-drosoph	yes	yes	no	Drosophila	Drosophila genome proteins and nucleotides provided by Celera and Berkeley <A href="http://www.fruitfly.org">Drosophila Genome Project (BDGP)</A>.
-				-----Genbank Single Organism Databases (Protein and DNA)-----	.
+	-----DNA Only Databases-----	.
+epd	no	yes	yes	Eukaryotic Promoter Database	<a href="http://www.genome.ad.jp/dbget-bin/www_bfind?epd">Eucaryotic Promoter Database</a>	 	ftp://ftp.epd.unil.ch/pub/databases/epd/views/epd93.seq
+	-----Protein and DNA Databases-----	.
+c_elegans	yes	yes	yes	C. elegans (coding)	Wormpep: predicted proteins from the Caenorhabditis elegans genome sequencing project; <a href="http://www.sanger.ac.uk/Projects/C_elegans/wormpep/">SANGER Wormpep</a>	ftp://ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.fasta	ftp://ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.dna
+drosoph	yes	yes	no	Drosophila	Drosophila genome proteins and nucleotides provided by Celera and Berkeley <a href="http://www.fruitfly.org">Drosophila Genome Project (BDGP)</a>. 		
+-----Genbank Single Organism Databases (Protein and DNA)-----	.
 Aeropyrum_pernix_K1	yes 	yes	no	Aeropyrum pernix K1	Peptide and nucleotide sequences from Genbank for <I>Aeropyrum pernix K1</I>.
-				-----Upstream Sequence Databases (DNA Only)----- 	.
+	-----Upstream Sequence Databases (DNA Only)----- 	.
 bsubtilis_-500_50	no	yes	yes	B. subtilis (upstream) 	Sequence in the range of -500 to +50 relative to the start codon of each gene.
 yeast_-950_50	no	yes	yes	S. cerevisiae (upstream)	Sequence in the range of -950 to +50 relative to the start codon of each gene.
