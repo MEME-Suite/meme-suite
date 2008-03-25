@@ -1,0 +1,50 @@
+\documentclass[12pt,titlepage]{article}
+
+% Enhanced bibliography entries.
+\usepackage{natbib}
+
+% The default behavior should be to use parentheses around the cite.
+\renewcommand{\cite}{\citep}
+
+% Package for including graphics.
+\usepackage{graphicx}
+
+% Handle URLs.
+\usepackage{url}
+
+% Use Helvetica font for NIH.
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% Use 1/2-inch margins.
+\usepackage[margin=0.5in]{geometry}
+
+% No page numbers.
+\pagestyle{empty}
+
+\begin{document}
+
+\section*{A. Specific aims}
+
+The specific aims have not been modified from those stated in the
+original competing application.
+
+\section*{B. Studies and Results}
+
+\subsection*{Specific aim 1: Improved software engineering}
+
+\subsection*{Specific aim 2: Ongoing user support and database
+  maintenance}
+
+\subsection*{Specific aim 3: Algorithm development}
+
+
+\section*{C. Significance}
+
+\section*{D. Plans}
+
+\nocite{gupta:quantifying}
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
