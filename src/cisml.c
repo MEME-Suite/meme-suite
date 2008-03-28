@@ -1986,7 +1986,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
 void print_cisml_header(FILE* out) {
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
   fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
-  fputs("href=\"cisml.pattern.html.xsl\"?>\n", out);
+  fprintf(out, "href=\"%s/cisml.pattern.html.xsl\"?>\n", METAMEME_URL);
   fputs("<!-- Begin document body -->\n", out);
 }
 

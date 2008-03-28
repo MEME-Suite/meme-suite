@@ -216,7 +216,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Create cisml pattern and add to cisml record
-    PATTERN_T *pattern = allocate_pattern("", motif_id);
+    PATTERN_T *pattern = allocate_pattern(motif_id, motif_id);
     add_cisml_pattern(cisml, pattern);
 
     if (verbosity >= NORMAL_VERBOSE) {
@@ -246,7 +246,7 @@ int main(int argc, char *argv[]) {
 
         // Create a scanned_sequence record and record it in pattern.
         SCANNED_SEQUENCE_T *scanned_seq = 
-          allocate_scanned_sequence("", seq_name, pattern);
+          allocate_scanned_sequence(seq_name, seq_name, pattern);
         set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
         
         // Score the forward strand.

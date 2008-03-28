@@ -417,7 +417,7 @@ libmetameme_la_SOURCES = \
   write-mhmm.c \
   write-mhmm.h
   
-libmetameme_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+libmetameme_la_CFLAGS = -DMETAMEME_URL=\"$(METAMEME_URL)\" $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS)
 
 
