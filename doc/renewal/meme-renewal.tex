@@ -235,7 +235,7 @@ Suite.  In the second phase of the project, we will leverage the
 software engineering improvements accomplished in phase one.  This
 proposal focuses on the following five specific aims:
 
-\begin{itemize}
+\begin{enumerate}
 
 \item {\bf Further improving the accessibility, usability and
   interoperability of the MEME Suite.}  We will improve the look and
@@ -283,13 +283,14 @@ proposal focuses on the following five specific aims:
   improve the MEME Suite documentation, and we will produce a series
   of tutorials aimed at wet lab biologists.
 
-\end{itemize}
+\end{enumerate}
 
-The proposed improvements to the MEME Suite will significantly improve
-the functionality of the software while improving its accessibility
-and usability.  With the improved tools, biologists will be able to
-continue to use the MEME Suite to discover and describe the basic
-functional units of cellular function and disease processes.
+The proposed improvements to the MEME Suite will significantly enhance
+the functionality of the software while improving its accessibility,
+usability and interoperability.  With the improved tools, biologists
+will be able to continue to use the MEME Suite to discover and
+describe the basic functional units of cellular function and disease
+processes.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -350,11 +351,11 @@ identifying novel motifs from a set of unaligned DNA or protein
 sequences.  The \meme\ algorithm addresses this task.  Motif
 comparison involves comparing a newly discovered motif to entries in a
 database of known motifs.  Tomtom performs motif comparison.  Finally,
-the goal of the motif-search task is to identify occurrences of known
+the goal of the motif search task is to identify occurrences of known
 motifs (perhaps discovered using a motif-discovery algorithm) in a
 database of DNA or protein sequences.  A variety of MEME Suite
-tools---fimo, MAST, beadstring, miao and MCAST---address the
-motif-search task.
+tools---fimo, MAST, beadstring, MCAST and miao---address the motif
+search task.
 
 \begin{figure}[b]
 \centering
@@ -468,10 +469,11 @@ five search tools that support a wide variety of search modes.
 \item The simplest search tool is {\bf fimo}, which finds individual
   motif occurrences and ranks them by a statistical significance
   criterion.
-\item The {\bf MAST} algorithm \cite{} scores each sequence using the single
-  best match to each motif in the query.
-\item {\bf Beadstring} also requires that each motif occur once, but
-  also requires that the motifs occur in a specified order.
+\item The {\bf MAST} algorithm \cite{bailey:methods} scores each
+  sequence using the single best match to each motif in the query.
+\item {\bf Beadstring} \cite{grundy:metameme} also requires that each
+  motif occur once, but also requires that the motifs occur in a
+  specified order.
 \item {\bf MCAST} \cite{bailey:searching} searches for clusters of
   motifs within a sequence, and can report multiple clusters.  It is
   especially appropriate for detecting {\em cis}-regulatory modules in
