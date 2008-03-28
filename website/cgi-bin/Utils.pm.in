@@ -374,6 +374,7 @@ sub get_db_name {
   ) = @_;
   my (
     $db, 		# full name of db file
+    $uploaded_data,	# contents of uploaded file
     $db_alphabet,	# local/PROTEIN/DNA
     $target_alphabet,	# alphabet of db
     $db_root, 		# db file name w/o extension
@@ -431,7 +432,7 @@ sub get_db_name {
     }
   }
  
-  return($db, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr);
+  return($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr);
 } # get_db_name
 
 #
