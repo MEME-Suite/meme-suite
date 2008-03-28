@@ -114,8 +114,6 @@ TXTFILES = \
 	make_logodds.txt \
 	lrun.txt \
 	mailer.txt \
-	mast-client.txt \
-	meme-client.txt \
 	meme.txt \
 	mast.txt \
 	meme_config.txt \
@@ -180,10 +178,8 @@ SCRIPTS_CLIENT = \
     glam2scan2html \
     make_logodds \
     mast \
-    mast-client \
     mast2html \
     meme \
-    meme-client \
     plotgen \
     roc \
     rocket \
@@ -223,10 +219,6 @@ lrun: lrun.txt
 make_logodds: make_logodds.txt 
 	$(SED) $(SEDSPEC) $? > $@
 mailer: mailer.txt 
-	$(SED) $(SEDSPEC) $? > $@
-mast-client: mast-client.txt 
-	$(SED) $(SEDSPEC) $? > $@
-meme-client: meme-client.txt 
 	$(SED) $(SEDSPEC) $? > $@
 mast: mast.txt 
 	$(SED) $(SEDSPEC) $? > $@
