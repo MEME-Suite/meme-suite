@@ -1,0 +1,236 @@
+#!@WHICHPERL@
+
+use lib qw(@PERLLIBDIR@);
+use Globals;
+use Validation;
+use CGI qw/:standard/;          # use the CGI package
+use SOAP::Lite;
+use MIME::Base64;
+use OpalServices;
+use OpalTypes;
+require "Utils.pm";
+
+# get the directories using the new installation scheme
+$dir = "@MEME_DIR@";	# installed directory
+$logs = "$dir/LOGS";	# directory for logs
+$bin = "$dir/bin";	# binary directory
+$service_url = "@OPAL@/FIMO_@S_VERSION@";	
+$email_contact = "meme\@nbcr.net";
+
+# defaults
+$PROGRAM = "FIMO";
+$NERRORS = 0;				 # no errors yet
+$MAX_UPLOAD_SIZE = 1000000;
+
+# get the parameters for the query
+get_params();
+
+# if there is no action specified, print an input form
+if (! $action) {
+  print_form() unless $NERRORS;
+} else {
+  check_params();
+  submit() unless $NERRORS;
+  print_tailers();
+}
+
+##############################
+# SUBROUTINES 		     #
+##############################
+
+#
+# print the input form
+#
+sub print_form {
+  my $action = "fimo.cgi";
+  my $logo = "../images/fimo_logo.png";
+  my $alt = "$PROGRAM logo";
+  my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B> to be used in searching a sequence database.";
+
+  #
+  # required section
+  #
+
+  # required left side: address, motifs
+  my $motif_doc = "../mast-input.html#motif-file";
+  my $motif_example = "../examples/sample-motif.dna";
+  my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
+  my $req_left = make_address_field($address, $address_verify);
+  $req_left .= "<BR>\n";
+  $req_left .= make_motif_field($PROGRAM, "inline_motifs", $inline_motifs, $alphabet, 
+    $motif_doc, $motif_example, $inline_descr);
+
+  # required right side: database
+  my $dbnames = "$dir/etc/mast_db_names";
+  my $db_doc = "../mast-input.html#databases";
+  my $avail_db = "../mast-databases.html";
+  my $fasta_doc = "../mast-input.html#FASTA";
+  my $sample_db = "../examples/sample-kabat.seq";
+  my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
+  $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
+  $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $fasta_doc, $sample_db);
+
+  my $required = make_input_table("Required", $req_left, $req_right);
+
+  # 
+  # optional arguments
+  #
+
+  # optional left: description
+  my $descr = "motifs";
+  my $descr_doc = "../mast-input.html#description";
+  my $opt_left = make_description_field($descr, $descr_doc, $description);
+
+
+  # optional right side:
+  my $opt_right = "";
+
+  my $optional = make_input_table("Optional", $opt_left, $opt_right);
+
+  #
+  # print final form
+  #
+  my $form = make_submission_form(
+    make_submission_form_header($PROGRAM),
+    make_submission_form_top($action, $logo, $alt, $form_description),
+    $required,
+    $optional, 
+    make_submit_button("Start search", $email_contact),
+    make_submission_form_bottom(),
+    make_submission_form_tailer()
+  );
+  print "Content-Type: text/html \n\n$form";
+
+
+} # print_form
+
+#
+# Make verification message in HTML
+#
+sub make_verification {
+
+  my $content = "<HR>\n<UL>\n";
+
+  $content .= "<LI> Description: <B>$description</B>\n" if $description;
+  $content .= "<LI> Motif file name: <B>$motif_file_name</B>\n" if $motif_file_name;
+  $content .= "<LI> Number of motifs: <B>$nmotifs</B>\n" if $nmotifs;
+  $content .= "<LI> Total motif columns: <B>$total_cols</B>\n" if $total_cols;
+  $content .= "<LI> Motif alphabet: <B>$motif_alphabet</B>\n" if $motif_alphabet;
+  $content .= "<LI> Database to search: <B>$db_menu_name ($db)</B>\n" if $db_menu_name;
+  $content .= "$db_descr\n" if $db_descr;
+  $content .= "<LI> Treatment of reverse complement strands: <B>$strands_text</B>\n" if $strands_text && $target_alphabet eq "DNA";
+  $content .= "<LI> Searching <B>nucleotide</B> database with <B>protein</B> motifs\n" if $translate_dna;
+  $content .= "<LI> Displaying sequences with <B><I>E</I>-value < $ev </B>\n" if $ev;
+  $content .= "<LI> Adjusting p-values and E-values for <B>sequence composition</B>\n" if $use_seq_comp;
+  $pvalue_text = $use_seq_p ? "sequence" : "motif";
+  $content .= "<LI> Motif display threshold: <B>$pvalue_text <I>p</I>-value < 0.0001 </B>\n"; 
+  $content .= "<LI> Using only motifs with <B><I>E</I>-value < $mev</B>\n" if $mev;
+
+  $content .= "</UL>\n";
+
+  return($content);
+
+} # make_verification
+
+#
+# get parameters from the input
+#
+sub get_params {
+
+  # command options
+  $options = "";
+  $dna_options = "";
+
+  # retrieve the fields from the form
+  $action = param('search_action');
+  $address = param('address');
+  $address_verify = param('address_verify');
+  $description = param('description');
+  @database = split(/,/, param('database'));
+  $upload_db_name = param('upload_db');
+
+  # name and file handle of motif file
+  $motif_file_name = param('motifs'); 
+
+  # check list of DBs
+  open(DB_NAMES, "<$dir/etc/mast_db_names") || whine("Cannot open list of databases.");
+  close(DB_NAMES);
+
+} # get_params
+
+#
+# check the user input
+#
+sub check_params {
+
+  # set working directory to LOGS directory
+  chdir($logs) || &whine("Can't cd to $logs");
+
+  # check that valid email address was provided
+  check_address($address);
+
+  # check description field
+  check_description($description);
+
+  # create file containing motifs
+  $motif_data = upload_motif_file($motif_file_name, "");
+
+  # check motifs and get the alphabet
+  ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
+    check_meme_motifs($motif_data) if ($motif_data);
+
+  # choose the appropriate database
+  if ($motif_alphabet) {
+    my $short_dna_only = 1;	# mast can't scan long DNA
+    ($db, $uploaded_db, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
+      get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
+  }
+
+
+} # check_params
+
+#
+# Submit job to OPAL
+#
+sub submit
+{
+  $fimo = OpalServices->new(service_url => $service_url);
+
+  #
+  # create the command
+  #
+  $options =  "";
+
+  my $args = "motifs $db";
+
+  #
+  # start OPAL request
+  #
+  $req = JobInputType->new();
+  $req->setArgs($args);
+
+  #
+  # create list of OPAL file objects
+  #
+  @infilelist = ();
+  # 1) Motif File
+  $inputfile = InputFileType->new("motifs", $motif_data);
+  push(@infilelist, $inputfile);
+  # 2) Uploaded sequence file
+  if ($db_alphabet ne "local") {
+    $inputfile = InputFileType->new($db, $uploaded_data);
+    push(@infilelist, $inputfile);
+  }
+
+  # Add file objects to request
+  $req->setInputFile(@infilelist);
+
+  # Submit the request to OPAL
+  $result = $fimo->launchJob($req);
+
+  # Give user the verification form and email message
+  my $verify = make_verification();
+  verify_opal_job($result, $address, $email_contact, $verify);
+
+} # submit
+

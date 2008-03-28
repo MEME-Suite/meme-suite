@@ -47,7 +47,7 @@
 	color: #000000;
 }
 #main li {
-	font-size: 12px; 
+	font-size: 20px; 
 	font-family: Arial; 
 	color: #000000;
 }
@@ -149,4 +149,9 @@ textcopyright {
     color: 220044; 
     font-family: Helvetica; 
     font-size: 11pt;
+}
+
+hr.progress {
+  height: 8px; 
+  background: gray;
 }

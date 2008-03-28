@@ -49,32 +49,47 @@ SUFFIXES= .pl .cgi
 
 if MEME
 
-MEME_FILES = mast.pl \
-             meme.pl \
-             glam2.pl \
-             glam2scan.pl \
-             process_request.pl \
-             querystatus.pl \
-             OpalServices.pm.in \
-             OpalTypes.pm.in \
-             ParseParam.pm.in \
-	     Utils.pm.in
+MEME_FILES = \
+  mast.pl \
+  meme.pl \
+  glam2.pl \
+  glam2scan.pl \
+  process_request.pl \
+  querystatus.pl \
+  OpalServices.pm.in \
+  OpalTypes.pm.in \
+  ParseParam.pm.in \
+  Utils.pm.in
 
-MEME_CGI = mast.cgi meme.cgi glam2.cgi glam2scan.cgi process_request.cgi querystatus.cgi OpalServices.pm OpalTypes.pm ParseParam.pm Utils.pm
+MEME_CGI = \
+  mast.cgi \
+  meme.cgi \
+  glam2.cgi\
+  glam2scan.cgi \
+  process_request.cgi \
+  querystatus.cgi \
+  OpalServices.pm \
+  OpalTypes.pm \
+  ParseParam.pm \
+  Utils.pm
 
 endif
 
 if METAMEME
 
-METAMEME_FILES = metameme.pl \
-                 nph-endpointtest.pl \
-                 nph-mcast-submit.pl \
-                 nph-placeholder.pl \
-                 mhmm_process_request.pl \
-                 submit-verify.pl \
-	         tomtom.pl
+METAMEME_FILES = \
+  fimo.pl \
+  metameme.pl \
+  nph-endpointtest.pl \
+  nph-mcast-submit.pl \
+  nph-placeholder.pl \
+  mhmm_process_request.pl \
+  submit-verify.pl \
+	tomtom.pl
 
-METAMEME_CGI = metameme.cgi \
+METAMEME_CGI = \
+  fimo.cgi \
+  metameme.cgi \
   nph-endpointtest.cgi \
   nph-mcast-submit.cgi \
   nph-placeholder.cgi  \

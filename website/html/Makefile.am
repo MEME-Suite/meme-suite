@@ -40,20 +40,34 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-SEDSPEC = -e 's%@version@%$(VERSION)%'
+SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
+          -e 's%\@CONTACT\@%$(CONTACT)%g' \
+          -e 's%\@URL\@%$(MEME_URL)%g'
 
 
 SUFFIXES = .in .html
 .in.html:
-	$(SED) $(SEDSPEC) $< > $@
+	xsltproc web-template.xsl $< | $(SED) $(SEDSPEC) - > $@
 
 COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
 memehtmldir = $(WEBDIR)
 if MEME
-INFILES = intro.in meme-install.in
+INFILES = \
+  alternates.in \
+  authors.in \
+  cite.in \
+  documentation.in \
+  downloads.in \
+  intro.in \
+  meme-install.in \
+  resources.in \
+  search.in \
+  submit.in
+
 IN_FORMATTED = ${INFILES:.in=.html}
+
 HEAD = head-copyright
 TAIL = tail-copyright
 JSFILES = \
@@ -62,13 +76,18 @@ JSFILES = \
 	template-footer.js \
 	template-header.js \
 	style-default.css
+
 MEME_FILES = $(JSFILES) \
-        cite.html \
+  alternates.html \
+  authors.html \
+  cite.html \
+  documentation.html \
+  downloads.html \
 	general-faq.html \
 	help_alphabet.html \
 	help_distribution.html \
 	help_format.html \
-        intro.html \
+  intro.html \
 	mast-databases.html \
 	mast-faq.html \
 	mast-input.html \
@@ -82,9 +101,12 @@ MEME_FILES = $(JSFILES) \
 	meme-install.html \
 	meme-output-example.html \
 	motif-format.html \
+  new_meme_intro.html \
 	papers.html \
 	release_notes.html \
-        search.html
+  resources.html \
+  search.html \
+  submit.html
 
 MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
 
@@ -92,7 +114,10 @@ endif
 
 metamemehtmldir = $(METAMEME_WEBDIR)
 if METAMEME
-METAMEME_FILES = metameme-help-format.html \
+METAMEME_FILES = \
+  cisml.css \
+  cisml.pattern.html.xsl \
+  metameme-help-format.html \
   mcast-intro.html \
   mcast-server.html \
   metameme.css \
@@ -107,6 +132,9 @@ METAMEME_FILES = metameme-help-format.html \
   sample.query \
   submit-verify.html \
   validate.js
+
+cisml.pattern.html.xsl: cisml.pattern.html.xsl.txt
+	$(SED) $(SEDSPEC) $< > $@
 
 METAMEME_INSTALL = $(METAMEME_FILES)
 
@@ -135,9 +163,12 @@ endif
 endif
 
 memehtml_DATA = $(MEME_INSTALL)
-metamemehtml_DATA = $(METAMEME_INSTALL)
+metamemehtml_DATA = $(METAMEME_INSTALL) web-template.xsl
 
-CLEANFILES = $(IN_FORMATTED) COPYRIGHT.html index.html
+CLEANFILES = \
+  $(IN_FORMATTED) \
+  index.html \
+  cisml.pattern.html.xsl
 
 EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) $(INFILES) \
-             $(HEAD) $(TAIL) $(JSFILES)
+             $(HEAD) $(TAIL) $(JSFILES) cisml.pattern.html.xsl.txt web-template.xsl

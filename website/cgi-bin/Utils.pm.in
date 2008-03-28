@@ -397,8 +397,11 @@ sub get_db_name {
     $db_descr = "";
   } else {                              # uploaded database
     $db_root = $upload_db_name;
-    ($uploaded_data, $nseqs, $total, $db_alphabet) =
-      upload_fasta_file($upload_db_name, $MAX_UPLOAD_SIZE);
+    #($uploaded_data, $nseqs, $total, $db_alphabet) =
+    # upload_fasta_file($upload_db_name, $MAX_UPLOAD_SIZE);
+    my ($min, $max, $ave);
+    ($uploaded_data, $db_alphabet, $nseqs, $min, $max, $ave, $total) =
+      get_sequence_data("", $upload_db_name, $MAX_UPLOAD_SIZE, false);
     $prot_db = ($db_alphabet eq "PROTEIN") ? "yes" : "no";
     $nuc_db = ($db_alphabet eq "DNA") ? "yes" : "no";
     $short_seqs = "yes";                # allow search 
@@ -415,9 +418,9 @@ sub get_db_name {
     $db = $db_root;
     if ($target_alphabet eq "DNA" && $nuc_db =~ /yes/) {
       if ($short_dna_only && !($short_seqs =~ /yes/)) {
-	whine("The DNA sequences in database '$db_menu_name' are too long for searching by $PROGRAM.");
+        whine("The DNA sequences in database '$db_menu_name' are too long for searching by $PROGRAM.");
       } else {
-	$db .= ".na";
+        $db .= ".na";
       }
     } elsif ($target_alphabet eq "PROTEIN" && $prot_db =~ /yes/) {
       $db .= ".aa";
@@ -444,12 +447,10 @@ sub get_db_name {
 sub upload_motif_file {
   my (
     $motif_file_name,		# (raw) uploaded motif file
-    $inline_motifs 		# contains inline motifs if defined (input)
   ) = @_;
-  my $motif_data = $inline_motifs;
 
-  # slurp the uploaded file into a scalar if there was no inline data
-  $motif_data = do {local $/; <$motif_file_name>} unless ($motif_data);
+  # slurp the uploaded file into a scalar
+  $motif_data = do {local $/; <$motif_file_name>};
 
   # convert to UNIX EOL
   $motif_data =~ s/\r\n/\n/g;		# Windows -> UNIX eol
@@ -1042,10 +1043,8 @@ sub verify_opal_job {
     my $out_url = $result->getBaseURL();
 
     # make a link to the querystatus.cgi page
-    my $query_url = url();
-    my $rel_url = url(-relative=>1);
-    $rel_url =~ s/\./\\./;
-    $query_url =~ s/$rel_url/querystatus.cgi?jobid=$jobid&service=$PROGRAM/;
+    my $query_url = "@SITE_URL@cgi-bin/querystatus.cgi";
+    $query_url .= "?jobid=$jobid&service=$PROGRAM";
 
     # create the verification message
     my $verify = make_verify_header($jobid, $query_url) . $message;

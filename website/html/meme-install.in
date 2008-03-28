@@ -1,4 +1,4 @@
-<!---
+<!--
 ##
 ## meme-install.html created from meme-install.in by make
 ##
@@ -47,15 +47,13 @@
 ## This file should go on the web download site.
 ##
 ##
---->
-
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transtional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html>
 
 <head>
-<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Language" content="en-us" />
 <title>Installing the MEME System</title>
-<script src="template-css.js" type="text/javascript"></script>
-</head>
 
 <!--
 <style type="text/css">
@@ -80,8 +78,8 @@ th.head { color: 004F66; text-align: center; font-weight: bold}
 </style>
 -->
 
+</head>
 <body>
-<script src="template-header.js" type="text/javascript"></script>
 <center>
 <h1><a name="top">Installing MEME</a></h1>
 <h1>(version 3.5.0 or later)</h1>
@@ -89,22 +87,22 @@ th.head { color: 004F66; text-align: center; font-weight: bold}
 
 <h3>Table of Contents:</h3>
 <ul>
-<li><a href="#prerequisite">Prerequisite software</a>
-<li><a href="#getting">Getting the source</a>
-<li><a href="#patch">Getting and installing the patches</a>
-<li><a href="#sysrequirements">System Requirements</a>
-<li><a href="#installingtar">Installing from a tarball</a>
-<li><a href="#installingsvn">Installing from an SVN repository</a>
-<li><a href="#parallel">Parallel MEME</a>
-<li><a href="#customconfig">Customizing configuration</a>
-<li><a href="#installexample">Installation Examples</a>
-<li><a href="#using">Using MEME/MAST</a>
-<li><a href="#regresstest">Running regression tests</a>
-<li><a href="#issues">Known issues</a>
-<li><a href="#report">Reporting problems</a>
+<li><a href="#prerequisite">Prerequisite software</a></li>
+<li><a href="#getting">Getting the source</a></li>
+<li><a href="#patch">Getting and installing the patches</a></li>
+<li><a href="#sysrequirements">System Requirements</a></li>
+<li><a href="#installingtar">Installing from a tarball</a></li>
+<li><a href="#installingsvn">Installing from an SVN repository</a></li>
+<li><a href="#parallel">Parallel MEME</a></li>
+<li><a href="#customconfig">Customizing configuration</a></li>
+<li><a href="#installexample">Installation Examples</a></li>
+<li><a href="#using">Using MEME/MAST</a></li>
+<li><a href="#regresstest">Running regression tests</a></li>
+<li><a href="#issues">Known issues</a></li>
+<li><a href="#report">Reporting problems</a></li>
 </ul>
 
-<hr>
+<hr />
 <h2><a name="prerequisite">Prerequisite software </a></h2>
 <p>Most of the software mentioned here is standard on many UNIX systems.
 To build MEME/MAST you will need:</p>
@@ -133,19 +131,19 @@ Optional software:
 <li>If you want to run parallel version of MEME you will need an MPI
 implementation and a batch scheduler. For MPI, one of the following: 
     <ul>
-    <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a>
-    <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a>
+    <li>LAM from <a href="http://www.lam-mpi.org">http://www.lam-mpi.org</a></li>
+    <li>MPICH from <a href="http://www-unix.mcs.anl.gov/mpi/mpich">http://www-unix.mcs.anl.gov/mpi/mpich</a></li>
     </ul>
     For batch scheduler, one of the following:        
     <ul>
-     <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a>
-     <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a>
+     <li>SGE from <a href="http://gridengine.sunsource.net">http://gridengine.sunsource.net</a></li>
+     <li>PBS from <a href="http://www.openpbs.org">http://www.openpbs.org</a></li>
     </ul>
 </li>
 </ul>
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="getting">Getting the source</a></h2>
 <p>The current version of MEME is 3.5.7 and is available from <a
 href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.</p>
@@ -171,20 +169,20 @@ available software, the verification command can be different. Here there are 3
 possible ways to do verification:
 <ol class="withnum">
 <li>Using md5sum command, usually available on Linux.
-<br><span class="command">$ md5sum meme_VERSION.tar.gz</span></li>
-<br>
+<br /><span class="command">$ md5sum meme_VERSION.tar.gz</span>
+<br /></li>
 <li>Using md5 command, usually available on Solaris.
-<br><span class="command">$ md5 meme_VERSION.tar.gz</span></li>
-<br>
+<br /><span class="command">$ md5 meme_VERSION.tar.gz</span>
+<br /></li>
 <li>Using openssl command, usually available on any UNIX.
-<br><span class="command">$ openssl dgst -md5 meme_VERSION.tar.gz</span></li>
+<br /><span class="command">$ openssl dgst -md5 meme_VERSION.tar.gz</span></li>
 </ol>
 <p>
 The output of the command (numerical part) should be exactly the same as one provided in the
 checksum file. Here is the checksum information for available MEME versions:</p>
 </p>
 <center>
-<table class="small" border=1  cellspacing=0>
+<table class="small" border="1"  cellspacing="0">
 <tr>
   <th class="head">File</th>
   <th class="head">md5sum</th>
@@ -220,7 +218,7 @@ checksum file. Here is the checksum information for available MEME versions:</p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="patch">Getting and installing the patches</a></h2>
 <p>The distribution may have patches associated with it. 
 They are available from <a href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.
@@ -234,20 +232,20 @@ for example, <span class="command">meme_3.5.4.patch_3</span>.
 <p>
 To install a patch, download the patch file from the URL given above.  
 Then perform the following commands to install it:
-	<br><span class="command">$ cp PATCH_FILE VERSION </span>
-	<br><span class="command">$ cd VERSION </span>
-	<br><span class="command">$ patch -p1 < PATCH_FILE </span>
-	<br><span class="command">$ make install </span>
-	<br><span class="command">$ make test </span>
+	<br /><span class="command">$ cp PATCH_FILE VERSION </span>
+	<br /><span class="command">$ cd VERSION </span>
+	<br /><span class="command">$ patch -p1 &lt; PATCH_FILE </span>
+	<br /><span class="command">$ make install </span>
+	<br /><span class="command">$ make test </span>
 </p>
 <p>
 For example, to install the first patch to version meme_3.5.4, you
 would perform the following commands:
-	<br><span class="command">$ cp meme_3.5.4.patch_1 meme_3.5.4 </span>
-	<br><span class="command">$ cd meme_3.5.4 </span>
-	<br><span class="command">$ patch -p1 < meme_3.5.4.patch_1 </span>
-	<br><span class="command">$ make install </span>
-	<br><span class="command">$ make test </span>
+	<br /><span class="command">$ cp meme_3.5.4.patch_1 meme_3.5.4 </span>
+	<br /><span class="command">$ cd meme_3.5.4 </span>
+	<br /><span class="command">$ patch -p1 &lt; meme_3.5.4.patch_1 </span>
+	<br /><span class="command">$ make install </span>
+	<br /><span class="command">$ make test </span>
 </p>
 <p>
 You must install all of the patches for a specific version in serial 
@@ -259,12 +257,12 @@ install them in order by repeating the <span class="command">patch</span>,
 command above, with each patch file.  You only need to run the 
 <span class="command">install</span> and 
 <span class="command">make test</span> commands once, after 
-the last <span class="command">patch</patch> command.
+the last <span class="command">patch</span> command.
 </p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="sysrequirements">System Requirements</a></h2>
 <p>
 MEME has been used successfully on the following platforms
@@ -293,40 +291,40 @@ MEME has been used successfully on the following platforms
 </ul>
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="installingtar">Installing from a tarball</a></h2>
 <p>
 It is recommended to create a <strong>meme</strong> user prior to installation.
 Put the tarball you obtained from the web site in a directory where you
 want to build the software. If the software distribution was obtained
 via SVN access please see section 
-<a href="#installingsvn">Installing from an SVN repository</a>
+<a href="#installingsvn">Installing from an SVN repository</a></p>
 
 <p>
-<strong>0.  On UNIX systems unzip and untar the distribution:</strong><br>
-<br><span class="command">$ gunzip  -c meme_VERSION.tar.gz | tar xvf - </span>
-<br><span class="command">$ cd meme_VERSION</span>
+<strong>0.  On UNIX systems unzip and untar the distribution:</strong><br />
+<br /><span class="command">$ gunzip  -c meme_VERSION.tar.gz | tar xvf - </span>
+<br /><span class="command">$ cd meme_VERSION</span>
 </p>
-<P>If there are patches associated with the VERSION please see section 
+<p>If there are patches associated with the VERSION please see section 
 <a href="#patch">Getting and installing the patches</a> that explains how to
-download and install the patches.
+download and install the patches.</p>
 
 <p>
-<strong>1.  Configuring</strong><br>
+<strong>1.  Configuring</strong><br />
 <p>Run configure with specific parameters, see section 
 <a href="#custom">Customizing configuration</a> below.
-<br><span class="command">$ ./configure [parameters here]</span>
-</p>
+<br /><span class="command">$ ./configure [parameters here]</span>
+</p></p>
 
 <p>The most common configure command creates only command-line
 versions of MEME and MAST (no web servers or clients) and connects
 the hyperlinks on the MEME HTML output to the web server at NBCR.
 The parameter <span class="command">prefix</span> is required,
 and specifies the installation directory. 
-<br><span class="command">$ ./configure --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
+<br /><span class="command">$ ./configure --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
 
 <p> Without any optional parameters, command-line versions for MEME and MAST will be installed. 
-<br><span class="command">$ ./configure --prefix=your-install-path</span></p>
+<br /><span class="command">$ ./configure --prefix=your-install-path</span></p>
 
 <p> Another configuration includes installing a web site.  This site can utilize either a 
   remote MEME web service (which has been exposed via Opal), or it can use a pre-existing 
@@ -335,25 +333,25 @@ and specifies the installation directory.
 </p>
 
 <p>To install the website utilizing the NBCR MEME Web Service:
-<br><span class="command">$ ./configure --enable-web --prefix=your-install-path</span></p>
+<br /><span class="command">$ ./configure --enable-web --prefix=your-install-path</span></p>
 
 <p>To install the website utilizing a remote MEME Web Wervice (this example points to the NBCR MEME Web Service 
   explicitly):
-<br><span class="command">$ ./configure --enable-web=http://ws.nbcr.net:8080/axis-1.2.1/services/MEME
+<br /><span class="command">$ ./configure --enable-web=http://ws.nbcr.net:8080/axis-1.2.1/services/MEME
 --prefix=your-install-path</span></p>
 
 <p>To install the website and automatically deploy MEME as an Opal Web Service:
-<br><span class="command">$ ./configure --enable-web=http://&lt;base url for your Opal installation&gt;/MEMEOpalService
+<br /><span class="command">$ ./configure --enable-web=http://&lt;base url for your Opal installation&gt;/MEMEOpalService
  --enable-webservice=path-to-your-build-opal.xml --prefix=your-install-path</span></p>
 
 <p>
-<strong>2.  Compiling and installing</strong><br>
+<strong>2.  Compiling and installing</strong><br />
 <p>To compile simply type while at the top directory:
-<br><span class="command">$ make</span>
+<br /><span class="command">$ make</span></p></p>
 
 <p>If there are no errors make a test. The test will check MEME and MAST 
 output against known output
-<br><span class="command">$ make test</span>
+<br /><span class="command">$ make test</span></p>
 
 <p>If there are errors, the output files from each test will be kept in
 <code>tests/results/</code> and can be compared to files in <code>tests/</code>.  
@@ -362,24 +360,23 @@ is removed automatically.
 </p>
 
 <p>To install the software in the directory specified by <code>prefix</code> do:
-<br><span class="command">$ make install</span></p>
+<br /><span class="command">$ make install</span></p>
 
 <p>
-<strong>3. Installing mast databases</strong><br>
+<strong>3. Installing mast databases</strong><br />
 <ul>
 <li>
 <p>To download the databases go to the directory that was specified with
 the <code>--with-db=DBDIR</code> argument during configure step (1). If none was
 given, then the default path to the database will be <code>your-install-path/db</code>. This
 directory is created during <code>make install</code> step (2). For example:
-<br><span class="command">$ cd install-path/db</span>
+<br /><span class="command">$ cd install-path/db</span></p></li>
 
 <li><p>Set the environment to get path to newly installed meme/mast executables:
 
 <table width="70%">
 <tr>
-  <td width="70%"><span class="command">&nbsp;&nbsp;&nbsp;source
-  your-install-path/etc/meme.csh</span></td>
+  <td width="70%"><span class="command">&nbsp;&nbsp;&nbsp;source your-install-path/etc/meme.csh</span></td>
   <td># for csh, tcsh</td>
 </tr>
 <tr >
@@ -392,10 +389,13 @@ directory is created during <code>make install</code> step (2). For example:
 </tr>
 </table>
 </p>
+</li>
 
 <li><p>Execute command to download the databases:
-<br><span class="command">$ update_mast_databases yourmail@your.address `pwd` &lt;
+<br /><span class="command">$ update_mast_databases yourmail@your.address `pwd` &lt;
 your-install-path/etc/mast_db.list</span>
+</p>
+</li>
 </ul>
 
 <p>The resulting files in the databases directory will be around 26Gb.
@@ -406,14 +406,14 @@ yourmail@your.address</code>.  If there are errors, they will be noted in the
 email, and the command to install the databases will need to be repeated.</p>
 
 <p>
-<strong>4. Configuring apache web access</strong><br>
+<strong>4. Configuring apache web access</strong><br />
 <p>
 This part requires  root access to create a symbolic link from the document root
 directory to the web directory in MEME installation. For example, if meme
 software is installed in <code>/home/meme</code>, and the HTTP
 <code>DocumentRoot</code> is <code>/var/www/html</code>, then create
 a link:
-<br><span class="command">$ ln -s /var/www/html/meme
+<br /><span class="command">$ ln -s /var/www/html/meme
 &lt;install.path.here&gt;/web</span>
 </p>
 <p>The URL for web access is typically <code>http://your.host.name/meme/</code>. 
@@ -421,19 +421,19 @@ Virtual hosts may be configured accordingly.
 </p>
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="installingsvn">Installing from a SVN repository</a></h2>
 <p>The read-write access to the SVN is granted at this point only to the
 MEME developers. We provide the tarball distribution of the latest version 
 on the ftp site.</p>
 <p>If you have the SVN access, you can check out the source code by:
-<br><span class="command">$ svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk </span>
+<br /><span class="command">$ svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk </span>
 </p>
 <p>
 To start working with the distribution one needs to create a
 <code>configure</code> script:
-<br><span class="command">$ cd trunk</span>
-<br><span class="command">$ ./bootstrap</span>
+<br /><span class="command">$ cd trunk</span>
+<br /><span class="command">$ ./bootstrap</span>
 </p>
 <p>
 The MEME SVN repository contains the source code for both MEME and Meta-MEME.
@@ -441,13 +441,13 @@ If you are only interested in working with MEME
 you may proceed with the installation as outlined in section 
 <a href="#installingtar">Installing from a tarball</a> step 1. 
 If you only wish to work with Meta-MEME the configure command is:
-<br><span class="command">$ ./configure --enable-metameme 
+<br /><span class="command">$ ./configure --enable-metameme 
 --prefix=your-install-path
 --with-url=http://metameme.nbcr.net</span>
 </p>
 <p>
 If you wish to work with both MEME and Meta-MEME, the configure command is:
-<br><span class="command">$ ./configure --enable-both --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
+<br /><span class="command">$ ./configure --enable-both --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
 <p>
 If you are installing the web site MEME and Meta-MEME will share the 
 same web directory, URL, and contact information by default.
@@ -455,14 +455,14 @@ If you wish to provide distinct directories, URL, or contact information
 for MEME and Meta-MEME, you can do so by providing the --metameme-webdir, 
 --metameme-url, --metameme-contact options to configure.
 
-<br><span class="command">$ ./configure --enable-web=url-to-MEME-service --enable-both 
+<br /><span class="command">$ ./configure --enable-web=url-to-MEME-service --enable-both 
 --prefix=your-install-path --with-metamame-wedir --with-url=http://&lt;domain&gt;/meme
 </span></p>
 </p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="parallel">Parallel MEME</a></h2>
 <p>By default, <code>configure</code> will establish if your system has the right 
 software to produce parallel version of MEME. Parallel compilation is disabled if 
@@ -473,7 +473,7 @@ Both must be present on the system.  Please see section
 the software.  Currently, parallel version of MEME is known to work with:</p>
 
 <center>
-<table class="small" border=1  cellspacing=0>
+<table class="small" border="1"  cellspacing="0">
 <tr>
   <th class="head">MPI distributions</th>
   <th class="head">Batch Schedulers</th>
@@ -493,11 +493,11 @@ the software.  Currently, parallel version of MEME is known to work with:</p>
 <ul>
 <li>If your mpicc is installed in non-standard place, use 
 <code>--with-mpidir=MPIDIR</code> option when
-running 'configure' to specify the MPI installation directory.  
+running 'configure' to specify the MPI installation directory.  </li>
 <li>If you have a custom version of mpicc (for example, one from 
 Sun HPC ClusterTools) that provides wrappers use 
 <code>--with-mpicc=MPICC</code> option to specify mpicc or its wrapper by full path. 
-The configure looks by default only for names 'mpicc' and 'mpcc'.
+The configure looks by default only for names 'mpicc' and 'mpcc'.</li>
 </ul>
 </p>
 
@@ -507,7 +507,7 @@ automatically via commands <code>make</code> and <code>make install</code>.
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="customconfig">Customizing configuration</a></h2>
 <p>Customization is done via the command line arguments to configure.
 To find out a list and the syntax of the configurable arguments, execute:</p>
@@ -516,15 +516,15 @@ To find out a list and the syntax of the configurable arguments, execute:</p>
 <p>The general syntax for all the options is one of the following:</p>
 <ul>
 <li>Include a <b>feature</b>:
-<br>--enable-<b>feature</b>
-<br>or
-<br>--enable-<b>feature</b>=yes
+<br />--enable-<b>feature</b>
+<br />or
+<br />--enable-<b>feature</b>=yes</li>
 <li>Do not include a <b>feature</b>:
-<br>--disable-<b>feature</b>
-<br>or
-<br>--enable-<b>feature</b>=no
+<br />--disable-<b>feature</b>
+<br />or
+<br />--enable-<b>feature</b>=no</li>
 <li>Set a specific <b>feature</b> to a <b>value</b>: 
-<br>--with-<b>feature</b>=<b>value</b>
+<br />--with-<b>feature</b>=<b>value</b></li>
 </ul>
 
 <p>The following table provides a list of required an optional parameters
@@ -702,18 +702,18 @@ hostname.</p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="installexample">Installation Examples</a></h2>
 <ol>
 <li><b>Example 1</b>: installing MEME servers and clients, including the web services in
 /home/meme.
 <span class="command">
-<br>$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
-<br>$ cd meme_3.5.1
-<br>$ ./configure --prefix=/home/meme --enable-web
-<br>$ make
-<br>$ make test
-<br>$ make install
+<br />$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
+<br />$ cd meme_3.5.1
+<br />$ ./configure --prefix=/home/meme --enable-web
+<br />$ make
+<br />$ make test
+<br />$ make install
 </span>
 
 <p>After execution of these commands, provided none resulted in error,
@@ -726,12 +726,12 @@ the following directory structure will be created in /home/meme:</p>
 <li><b>Example 2</b>: installing MEME servers and clients without the web services in
 /opt/meme.
 <span class="command">
-<br>$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
-<br>$ cd meme_3.5.1
-<br>$ ./configure --prefix=/opt/meme
-<br>$ make
-<br>$ make check
-<br>$ make install
+<br />$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
+<br />$ cd meme_3.5.1
+<br />$ ./configure --prefix=/opt/meme
+<br />$ make
+<br />$ make check
+<br />$ make install
 </span>
 
 <p>After execution of these commands, provided none resulted in error,
@@ -739,6 +739,7 @@ the following structure will be created in /opt/meme:</p>
 <pre>
     bin/    db/    etc/    lib/    LOGS/    tests/
 </pre>
+</li>
 
 <li><b>Example 3</b>: When installing MEME servers and clients without the web services
 it is still possible to use web access to a remote server in order to submit meme output. 
@@ -750,9 +751,9 @@ the MEME results for additional processing if desired. We specify a
 remote server during configuration step, and
 the rest of the installation is as in <b>Example 2</b> above.
 <span class="command">
-<br>$ ./configure --prefix=/opt/meme --with-url=http://meme.nbcr.net/meme
+<br />$ ./configure --prefix=/opt/meme --with-url=http://meme.nbcr.net/meme
 </span>
-
+</li>
 </ol>
 </p>
 
@@ -768,14 +769,14 @@ the rest of the installation is as in <b>Example 2</b> above.
 <dt><b>etc/</b></dt>
 <dd>contains the following files
     <ul>
-    <li>mast_db.list - databases list, for running update_mast_databases command
+    <li>mast_db.list - databases list, for running update_mast_databases command</li>
     <li>mast.doc, meme.doc - text files used by a few commands to provide
-        usage info
+        usage info</li>
     <li>meme_config - localization file, holds the variables needed for
-        running scripts
-    <li>prior1.plib, prior30.plib - these files are used by MEME
-    <li>meme.csh - for setting user environment for tcsh or csh
-    <li>meme.sh - for setting user environment for sh or bash
+        running scripts</li>
+    <li>prior1.plib, prior30.plib - these files are used by MEME</li>
+    <li>meme.csh - for setting user environment for tcsh or csh</li>
+    <li>meme.sh - for setting user environment for sh or bash</li>
     </ul></dd>
 
 <dt><b>lib/</b></dt>
@@ -796,7 +797,7 @@ the rest of the installation is as in <b>Example 2</b> above.
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="using">Using MEME/MAST</a></h2>
 <p>Before using MEME and MAST, users must add a few environment variables.
 All needed variables are defined in <code>meme.csh</code> and
@@ -805,25 +806,27 @@ All needed variables are defined in <code>meme.csh</code> and
 
 <ol class="withnum">
 <li>If using <b>csh</b> or <b>tcsh</b>, execute the following command:
-<br><span class="command">$ source install-path/etc/meme.csh   </span>
+<br /><span class="command">$ source install-path/etc/meme.csh   </span>
 
 <p>To make the addition of these variables automatic upon login, add a line to your 
 <code>.cshrc</code> or <code>.tcshrc</code> file:
-<br><span class="command">$ source install-path/etc/meme.csh</span>   
+<br /><span class="command">$ source install-path/etc/meme.csh</span>   
 </p>
-
+</li>
 <li>If using <b>sh</b> or <b>bash</b>, execute the following command:
-<br><span class="command">$ . install-path/etc/meme.sh</span>
+<br /><span class="command">$ . install-path/etc/meme.sh</span>
 
 <p>To make the addition of these variables automatic add a line to your .profile 
 or .bash_profile file:
-<br><span class="command">$ . install-path/etc/meme.sh</span>
+<br /><span class="command">$ . install-path/etc/meme.sh</span>
+</p>
+</li>
 </ol>
 
 <p>The <code>install-path</code> should be a full path to the installation directory.
 To find out how to use MEME or MAST execute respectively:
-<br><span class="command">$ meme </span>
-<br><span class="command">$ mast </span>
+<br /><span class="command">$ meme </span>
+<br /><span class="command">$ mast </span>
 </p>
 
 <p>Both commands print usage on stdout.</p>
@@ -831,7 +834,7 @@ To find out how to use MEME or MAST execute respectively:
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="regresstest">Running regression tests</a></h2>
 <p>There is a suit of tests that can be run to test MEME and MAST output
 against known output. These tests can be run at any time after the installation
@@ -845,10 +848,10 @@ install-path/tests/.  To run the regression tests do:</p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="issues">Known issues</a></h2>
 
-<p><span class="head">Version @version@</span></p>
+<p><span class="head">Version @VERSION@</span></p>
 <ol>
 <li>Fully tested on Rocks Linux (Redhat and Cent OS).
 Some users have reported configure issues with Sun and SGI platforms.
@@ -892,55 +895,56 @@ version 3.5.1.</p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <h2><a name="#report">Reporting problems</a></h2>
 <p>Make sure first that you really have a problem:
 <ul>
-<li><strong>1.  Check your environment</strong><br>
+<li><strong>1.  Check your environment</strong><br />
 Did you change it recently? Did you upgrade to a new version? 
 Is your operating system supported?  Are you using latest
-versions of tools required?
-<li><strong>Look for the answers.</strong><br>
+versions of tools required?</li>
+<li><strong>Look for the answers.</strong><br />
 Check the INSTALL and README files that came with the distribution. 
 Check the 
 <a href="https://www.nbcr.net/forum/viewforum.php?f=5">MEME user
 forum</a> if your problem has been reported and there was a solution.
 Check the <a href="release_notes.html">release notes</a> for possible
 bug fixes and other version-dependent changes.
-
-<li><strong>Are you asking in the right place? </strong><br>
+</li>
+<li><strong>Are you asking in the right place? </strong><br />
 If your problems are related to the prerequisite software installation, 
 your OS, or compiler, check relevant mailing lists, do Google search, talk
 to your sysadmin. 
-
-<li><strong>Verify what you did.</strong><br>
+</li>
+<li><strong>Verify what you did.</strong><br />
 Often, the problem is a result of the wrong execution of the commands or
 typos in the commands. Check if you executed the commands in the right order
 and if they were typed properly. 
-
-<li><strong>Report the problem.</strong><br>
+</li>
+<li><strong>Report the problem.</strong><br />
 If all fails and you still have the problem, go ahead and email to
 <a href="mailto:meme@nbcr.net">meme@nbcr.net</a>.  
 Here is a guiding list of what to put in your email:
 <ul>
-<li>Use meaningful and specific email headers
+<li>Use meaningful and specific email headers</li>
 <li>Write clearly and be precise about your problem. Give as much information
-as possible, yet avoid dumping large volumes of data. 
+as possible, yet avoid dumping large volumes of data.</li> 
 <li>Essential information to include: your OS version, the software version you are
-trying to install, your compiler version,  autoconf version ...
+trying to install, your compiler version,  autoconf version ...</li>
 <li>Describe the exact problem symptoms, and whether they are reproducible. 
 Provide the relevant output from running <code>configure</code> or
-<code>make</code> that indicates what the error was. 
+<code>make</code> that indicates what the error was. </li>
 </ul>
+</li>
 </ul>
+</p>
 
 <p>[<a href="#top"> Top </a>]</p>
 
-<hr>
+<hr />
 <p align="center"><b>Copyright &copy; 1994-2006 The Regents of the University of
 California. All rights Reserved.</b></p>
-<br><br><br>
+<br /><br /><br />
 
-</table>
 </body>
 </html>

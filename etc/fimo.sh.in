@@ -47,7 +47,7 @@ if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 #
 echo "<ul><li>@BINARYDIR@/fimo --qvalue $motifs $db &gt; fimo.xml</li></ul><hr>" >> index.html
 #
-eval "@BINARYDIR@/fimo --qvaulue $motifs $db > fimo.xml"
+eval "@BINARYDIR@/fimo --qvalue $motifs $db > fimo.xml"
 
 #
 # finish the index file
