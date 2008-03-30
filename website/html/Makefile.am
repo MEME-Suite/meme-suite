@@ -46,8 +46,13 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 
 
 SUFFIXES = .in .html
+if WANT_DARWIN
+.in.html:
+	xsltproc web-template.xsl $< | $(SED) $(SEDSPEC) > $@
+else
 .in.html:
 	xsltproc web-template.xsl $< | $(SED) $(SEDSPEC) - > $@
+endif
 
 COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
