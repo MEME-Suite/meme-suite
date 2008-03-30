@@ -1,0 +1,11 @@
+<html>
+<head foo="bar" name="value" result="good">
+<title>Citing MEME and MAST</title>
+</head>
+<body class="body">
+<h3> Citing MEME </h3>
+<font> Timothy L. Bailey and Charles Elkan, "Fitting a mixture model by expectation maximization to discover motifs in biopolymers", <EM>Proceedings of the Second International Conference on Intelligent Systems for Molecular Biology</EM>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. <A href="http://www.sdsc.edu/~tbailey/papers/ismb94.ps">[postscript]</A> <A href="http://www.sdsc.edu/~tbailey/papers/ismb94.pdf">[pdf]</A>
+<h3> Citing MAST </h3>
+Timothy L. Bailey and Michael Gribskov, "Combining evidence using p-values: application to sequence homology searches", <I>Bioinformatics</I>, Vol. 14, pp. 48-54, 1998. <A href="http://www.sdsc.edu/~tbailey/papers/qfast.ps">[postscript]</A> <A href="http://www.sdsc.edu/~tbailey/papers/qfast.pdf">[pdf]</A> </font>
+</body>
+</html>
