@@ -182,7 +182,7 @@ sub check_params {
   # choose the appropriate database
   if ($motif_alphabet) {
     my $short_dna_only = 1;	# mast can't scan long DNA
-    ($db, $uploaded_db, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
+    ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
       get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
   }
 
