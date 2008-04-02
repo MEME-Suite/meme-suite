@@ -77,6 +77,7 @@ HEAD = head-copyright
 TAIL = tail-copyright
 JSFILES = \
 	check-submission-form.js \
+	search.js \
 	template-css.js \
 	template-footer.js \
 	template-header.js \

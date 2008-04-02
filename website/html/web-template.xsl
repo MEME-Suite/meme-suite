@@ -1,7 +1,14 @@
 <?xml version="1.0"?>
 <!-- This stylesheet inserts common scripts, CSS styleseets, opening titles
      and footers into HTML documents -->
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                
+>
+  <xsl:output method="xml"
+              doctype-public="-//W3C//DTD XHTML 1.0 Strict//EN"
+              doctype-system="http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd" 
+              encoding="UTF-8" 
+  />
 
   <xsl:template match="/">
     <xsl:apply-templates />
@@ -22,11 +29,8 @@
         <!-- Copy all existing elements in head to output. -->
         <xsl:apply-templates />
         <!-- Append standard scripts and stylesheets to end of head. -->
-        <script src="template-css.js" type="text/javascript"></script>
-        <script src="template-header.js" type="text/javascript"></script>
-        <noscript>
-          <link href="style-default.css" rel="stylesheet" type="text/css" />
-        </noscript>
+        <script src="template-css.js" type="text/javascript"/>
+        <script src="template-header.js" type="text/javascript"/>
       </xsl:element>
   </xsl:template>
 
@@ -47,12 +51,12 @@
         <!-- Append standard footer -->
         <table style="text-align: center;" width="100%">
           <tr>
-            <td align="left"><b>Version @VERSION@</b></td>
-            <td align="right"><b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b></td>
+            <td style="text-align: left;"><b>Version @VERSION@</b></td>
+            <td style="text-align: right;"><b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b></td>
           </tr>
         </table>
         <hr/>
-        <table align="center">
+        <table style="text-align: center;">
           <tr>
             <td><a href="intro.html">Home</a></td>
             <td><a href="submit.html">Submit a Job</a></td>
