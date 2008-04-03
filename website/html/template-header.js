@@ -118,34 +118,34 @@ var TREE_ITEMS = [
 */
 
 var TREE_TPL = {
-        'target'  : 'frameset', // name of the frame links will be opened in
-                                                        // other possible values are: _blank, _parent, _search, _self and _top
+  'target'  : 'frameset', // name of the frame links will be opened in
+                                                  // other possible values are: _blank, _parent, _search, _self and _top
 
-        'icon_e'  : html_path+'images/empty.gif', // empty image
-        'icon_l'  : html_path+'images/line.gif',  // vertical line
+  'icon_e'  : html_path+'images/empty.gif', // empty image
+  'icon_l'  : html_path+'images/line.gif',  // vertical line
 
-    'icon_32' : html_path+'images/base.gif',   // root leaf icon normal
-    'icon_36' : html_path+'images/base.gif',   // root leaf icon selected
+  'icon_32' : html_path+'images/base.gif',   // root leaf icon normal
+  'icon_36' : html_path+'images/base.gif',   // root leaf icon selected
 
-        'icon_48' : html_path+'images/blankpixel.gif',   // root icon normal
-        'icon_52' : html_path+'images/blankpixel.gif',   // root icon selected
-        'icon_56' : html_path+'images/blankpixel.gif',   // root icon opened
-        'icon_60' : html_path+'images/blankpixel.gif',   // root icon selected
+  'icon_48' : html_path+'images/blankpixel.gif',   // root icon normal
+  'icon_52' : html_path+'images/blankpixel.gif',   // root icon selected
+  'icon_56' : html_path+'images/blankpixel.gif',   // root icon opened
+  'icon_60' : html_path+'images/blankpixel.gif',   // root icon selected
 
-        'icon_16' : html_path+'images/blankpixel.gif', // node icon normal
-        'icon_20' : html_path+'images/blankpixel.gif', // node icon selected
-        'icon_24' : html_path+'images/blankpixel.gif', // node icon opened
-        'icon_28' : html_path+'images/blankpixel.gif', // node icon selected opened
+  'icon_16' : html_path+'images/blankpixel.gif', // node icon normal
+  'icon_20' : html_path+'images/blankpixel.gif', // node icon selected
+  'icon_24' : html_path+'images/blankpixel.gif', // node icon opened
+  'icon_28' : html_path+'images/blankpixel.gif', // node icon selected opened
 
-        'icon_0'  : html_path+'images/blankpixel.gif', // leaf icon normal
-        'icon_4'  : html_path+'images/blankpixel.gif', // leaf icon selected
+  'icon_0'  : html_path+'images/blankpixel.gif', // leaf icon normal
+  'icon_4'  : html_path+'images/blankpixel.gif', // leaf icon selected
 
-        'icon_2'  : html_path+'images/joinbottom.gif', // junction for leaf
-        'icon_3'  : html_path+'images/join.gif',       // junction for last leaf
-        'icon_18' : html_path+'images/plusbottom.gif', // junction for closed node
-        'icon_19' : html_path+'images/plus.gif',       // junctioin for last closed node
-        'icon_26' : html_path+'images/minusbottom.gif',// junction for opened node
-        'icon_27' : html_path+'images/minus.gif'       // junctioin for last opended node
+  'icon_2'  : html_path+'images/joinbottom.gif', // junction for leaf
+  'icon_3'  : html_path+'images/join.gif',       // junction for last leaf
+  'icon_18' : html_path+'images/plusbottom.gif', // junction for closed node
+  'icon_19' : html_path+'images/plus.gif',       // junctioin for last closed node
+  'icon_26' : html_path+'images/minusbottom.gif',// junction for opened node
+  'icon_27' : html_path+'images/minus.gif'       // junctioin for last opended node
 };
 
 

@@ -2,9 +2,8 @@
   <head>
     <title>Motif Search</title>
     <script src="search.js" type="text/javascript" />
-</head>
+  </head>
   <body class="body" onload="OnLoad();">
-    <p></p>
     <form id="search_form" enctype="multipart/form-data" method="post" action="">
       <fieldset>
         <legend>
