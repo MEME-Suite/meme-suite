@@ -54,8 +54,8 @@ else
 	xsltproc web-template.xsl $< | $(SED) $(SEDSPEC) - > $@
 endif
 
-COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
-	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
+COPYRIGHT.in: $(HEAD) $(top_srcdir)/COPYING
+	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.in
 
 memehtmldir = $(WEBDIR)
 if MEME
@@ -66,7 +66,9 @@ INFILES = \
   documentation.in \
   downloads.in \
   intro.in \
+  meme-download.in \
   meme-install.in \
+	release_notes.in \
   resources.in \
   search.in \
   submit.in
@@ -78,6 +80,8 @@ TAIL = tail-copyright
 JSFILES = \
 	check-submission-form.js \
 	search.js \
+  meme-suite.css \
+  meme-suite.js \
 	template-css.js \
 	template-footer.js \
 	template-header.js \
@@ -173,8 +177,9 @@ metamemehtml_DATA = $(METAMEME_INSTALL) web-template.xsl
 
 CLEANFILES = \
   $(IN_FORMATTED) \
-  index.html \
-  cisml.pattern.html.xsl
+  cisml.pattern.html.xsl \
+  COPYRIGHT.html \
+  index.html 
 
 EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) $(INFILES) \
              $(HEAD) $(TAIL) $(JSFILES) cisml.pattern.html.xsl.txt web-template.xsl

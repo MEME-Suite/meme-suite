@@ -48,13 +48,9 @@
 ##
 ##
 -->
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transtional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html>
-
 <head>
-<meta http-equiv="Content-Language" content="en-us" />
 <title>Installing the MEME System</title>
-
 <!--
 <style type="text/css">
 ol.withroman { list-style-type: lower-roman }
@@ -80,10 +76,8 @@ th.head { color: 004F66; text-align: center; font-weight: bold}
 
 </head>
 <body>
-<center>
 <h1><a name="top">Installing MEME</a></h1>
 <h1>(version 3.5.0 or later)</h1>
-</center>
 
 <h3>Table of Contents:</h3>
 <ul>
@@ -376,14 +370,14 @@ directory is created during <code>make install</code> step (2). For example:
 
 <table width="70%">
 <tr>
-  <td width="70%"><span class="command">&nbsp;&nbsp;&nbsp;source your-install-path/etc/meme.csh</span></td>
+  <td width="70%"><span class="command">&#160;&#160;&#160;source your-install-path/etc/meme.csh</span></td>
   <td># for csh, tcsh</td>
 </tr>
 <tr >
   <td colspan="2">or</td>
 </tr>
 <tr>
-  <td><span class="command">&nbsp;&nbsp;&nbsp;.
+  <td><span class="command">&#160;&#160;&#160;.
   your-install-path/etc/meme.sh</span></td>
   <td># for bash, sh</td>
 </tr>
@@ -942,7 +936,7 @@ Provide the relevant output from running <code>configure</code> or
 <p>[<a href="#top"> Top </a>]</p>
 
 <hr />
-<p align="center"><b>Copyright &copy; 1994-2006 The Regents of the University of
+<p align="center"><b>Copyright &#169; 1994-2006 The Regents of the University of
 California. All rights Reserved.</b></p>
 <br /><br /><br />
 

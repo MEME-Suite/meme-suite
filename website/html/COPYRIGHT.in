@@ -1,0 +1,74 @@
+<!--
+##
+## $Id: head-copyright 587 2006-03-08 20:50:14Z nadya $
+##
+## $Log$
+## Revision 1.2  2006/03/08 20:50:14  nadya
+## merge chamges from v3_5_2 branch
+##
+## Revision 1.1.2.1.2.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
+## Revision 1.1.2.1  2006/01/24 21:15:35  nadya
+## add header file for COPYRIGHT.html creation
+##
+##
+-->
+<html>
+<head>
+  <title>MEME Suite - COPYRIGHT NOTICE</title>
+</head>
+<body class="body">
+<pre>
+    MEME Suite
+    Authors: Timothy L. Bailey, William Noble
+
+    Copyright  (c)  1994-2007  The  Regents  of the  University of 
+    California.  All  Rights  Reserved.                        
+                                    
+    Permission  to use,  copy,  modify,  and  distribute  any part
+    of this  software for  educational,  research  and  non-profit 
+    purposes,  without  fee,  and  without a written  agreement is 
+    hereby  granted,  provided  that the  above  copyright notice, 
+    this paragraph  and the following  three  paragraphs appear in 
+    all copies.        
+                                    
+    Those  desiring to  incorporate this  software into commercial
+    products  or use for  commercial  purposes  should contact the     
+    Technology  Transfer  Office,  University of California,   San 
+    Diego,  9500 Gilman Drive,  La Jolla,  California, 92093-0910,         
+    Phone: (858) 534-5815.
+                                    
+    IN  NO  EVENT  SHALL THE  UNIVERSITY  OF CALIFORNIA  BE LIABLE 
+    TO  ANY  PARTY FOR  DIRECT,  INDIRECT, SPECIAL, INCIDENTAL, OR     
+    CONSEQUENTIAL  DAMAGES,  INCLUDING  LOST PROFITS, ARISING  OUT 
+    OF  THE  USE  OF  THIS  SOFTWARE,  EVEN  IF THE UNIVERSITY  OF 
+    CALIFORNIA  HAS  BEEN  ADVISED  OF  THE  POSSIBILITY  OF  SUCH 
+    DAMAGE.
+                                    
+    THE SOFTWARE  PROVIDED HEREUNDER IS ON AN  "AS IS" BASIS,  AND 
+    THE  UNIVERSITY OF CALIFORNIA  HAS  NO OBLIGATIONS  TO PROVIDE         
+    MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.  
+    THE UNIVERSITY  OF CALIFORNIA  MAKES  NO  REPRESENTATIONS  AND     
+    EXTENDS  NO  WARRANTIES  OF  ANY  KIND,  EITHER  EXPRESSED  OR 
+    IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+    OF  MERCHANTABILITY  OR  FITNESS FOR A  PARTICULAR PURPOSE, OR 
+    THAT  THE USE  OF THE MATERIAL  WILL NOT  INFRINGE ANY PATENT,         
+    TRADEMARK OR OTHER RIGHTS.
+<!--
+##
+## $Id: tail-copyright 583 2006-03-07 23:30:25Z nadya $
+##
+## $Log$
+## Revision 1.2  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.1.2.2  2006/02/22 20:40:33  nadya
+## Add keyword
+##
+##
+-->
+
+</pre>
+</body>
+</html>

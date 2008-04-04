@@ -41,9 +41,6 @@
   <table>
   <tr>
   <td>
-  <h3><a href="doc/beadstring.xml">Beadstring</a></h3>
-  </td>
-  <td>
   <h3><a href="doc/fimo.xml">FIMO</a></h3>
   </td>
   <td>
@@ -51,12 +48,6 @@
   </td>
   <td>
   <h3><a href="mast-intro.html">MAST</a></h3>
-  </td>
-  <td>
-  <h3><a href="doc/mcast.html">MCAST</a></h3>
-  </td>
-  <td>
-  <h3><a href="doc/MIAO.xml">MIAO</a></h3>
   </td>
   <td>
   <h2><a href="mast-output-example.html">MAST Sample Output</a></h2>
