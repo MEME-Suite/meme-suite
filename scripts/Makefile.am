@@ -145,9 +145,15 @@ CONFIG = meme_config meme_config.csh
 
 if PARALLEL
 MEME_TESTS = runcheck runcheck_p
+if PARALLEL_IS_LAM
 runcheck_p: runcheck_p.in
-	sed -e "s%@mpirun@%${mpidir}/bin/mpirun -np%" runcheck_p.in > runcheck_p; \
+	sed -e "s%@mpirun@%$(top_srcdir)/scripts/lrun -n %" runcheck_p.in > runcheck_p; \
+  chmod +x runcheck_p; \
+else
+runcheck_p: runcheck_p.in
+	sed -e "s%@mpirun@%$(MPI_CMD) %" runcheck_p.in > runcheck_p; \
   chmod +x runcheck_p
+endif
 else
 MEME_TESTS = runcheck
 endif
@@ -215,7 +221,8 @@ fasta-shuffle-letters: fasta-shuffle-letters.txt
 fasta-unique-names: fasta-unique-names.txt 
 	$(SED) $(SEDSPEC) $? > $@
 lrun: lrun.txt 
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) $? > $@; \
+  chmod +x $@
 make_logodds: make_logodds.txt 
 	$(SED) $(SEDSPEC) $? > $@
 mailer: mailer.txt 

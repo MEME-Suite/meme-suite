@@ -40,14 +40,12 @@
 top=`pwd`/.. 
 MEME_DIRECTORY="$top"
 export MEME_DIRECTORY
-etcdir=$top/etc
 if [ ! $testdir ] ; then
   testdir=$top/tests
 fi
 make_logodds=$top/scripts/make_logodds
 meme=$top/src/meme.bin
 mast=$top/src/mast.bin
-conf=$top/scripts/meme_config
 
 if [ ! -f $make_logodds ] ; then
     echo "$make_logodds does not exist"
@@ -63,14 +61,6 @@ fi
 
 if [ ! -x $mast ] ; then
     echo "$mast does not exist or is not executable"
-    echo "Run 'make' before running 'make check'"
-    exit 1
-fi
-
-if [ -f $conf ] ; then
-    . $conf
-else
-    echo "$conf does not exist"
     echo "Run 'make' before running 'make check'"
     exit 1
 fi

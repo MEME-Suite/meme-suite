@@ -420,6 +420,7 @@ if test "$parallel" = "yes"; then
    fi
 fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
+AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
 # enable server installation
 AC_ARG_ENABLE(

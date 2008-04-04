@@ -40,14 +40,12 @@
 top=`pwd`/.. 
 MEME_DIRECTORY="$top"
 export MEME_DIRECTORY
-etcdir=$top/etc
 if [ ! $testdir ] ; then
   testdir=$top/tests
 fi
 make_logodds=$top/scripts/make_logodds
 meme=$top/src/parallel/meme_p
 mast=$top/src/mast.bin
-conf=$top/scripts/meme_config
 
 echo "****************************************"
 echo "Now Running Test for Parallel Version..."
@@ -71,15 +69,6 @@ if [ ! -x $mast ] ; then
     echo "Run 'make' before running 'make check'"
     exit 1
 fi
-
-if [ -f $conf ] ; then
-    . $conf
-else
-    echo "$conf does not exist"
-    echo "Run 'make' before running 'make check'"
-    exit 1
-fi
-
 
 ####################################################################
 #                      define functions 
@@ -139,8 +128,10 @@ func_sed () {
     e8="/command: /d"
     e9="/Background letter frequencies/d"
     e10="/Last updated/d"
-    sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
-        -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" $1 > $1.sed
+    e11="/MPI/d"
+    e12="/^$/d"
+    sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" -e "$e6"  -e "$e7" \
+        -e "$e8" -e "$e9" -e "$e10" -e "$e11" -e "$e12" $1 > $1.sed
 }
 
 # checks two files for differences.  Arguments - a filename
@@ -179,7 +170,7 @@ func_diff () {
 func_set () {
     dset="crp0"
     models="oops zoops tcm"
-    params="-dna -revcomp -nostatus -nmotifs 2 -minw 8"
+    params="-text -dna -revcomp -nostatus -nmotifs 2 -minw 8"
     dir=$top/tests
     dirout=$top/tests/results
     if [ ! -d $dirout/mast ]; then
