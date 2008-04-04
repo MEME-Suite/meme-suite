@@ -16,19 +16,28 @@
    prior to calling that script.
 */
 document.write('\
-    <table align="center">\
-      <tr>\
-        <td><a href="' + html_path + 'intro.html">Introduction</a></td>\
-        <td><a href="' + html_path + 'general-faq.html">FAQ</a></td>\
-        <td><a href="https://www.nbcr.net/forum/viewforum.php?f=5">Forum</a></td>\
-        <td><a href="' + html_path + 'release_notes.html">Release Notes</a></td>\
-        <td><a href="' + html_path + 'papers.html">Papers</a></td>\
-        <td><a href="' + html_path + 'meme-download.html">Download</a></td>\
-        <td><a href="' + html_path + 'COPYRIGHT.html">License</a></td>\
-      </tr>\
-    </table>\
+  <table style="text-align: center;" width="100%"> \
+    <tr> \
+      <td style="text-align: left;"><b>Version @VERSION@</b></td> \
+      <td style="text-align: right;"><b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b></td> \
+    </tr> \
+   </table> \
+   <hr/> \
+   <table align="center"> \
+     <tr style="text-align: center;"> \
+       <td><a href="' + html_path + 'intro.html">Home</a></td> \
+       <td><a href="' + html_path + 'submit.html">Submit a Job</a></td> \
+       <td><a href="' + html_path + 'documentation.html">Documentation</a></td> \
+       <td><a href="' + html_path + 'downloads.html">Downloads</a></td> \
+       <td><a href="' + html_path + 'resources.html">Resources</a></td> \
+       <td><a href="' + html_path + 'alternates.html">Alternate Servers</a></td> \
+       <td><a href="' + html_path + 'authors.html">Authors</a></td> \
+       <td><a href="' + html_path + 'cite.html">Citing</a></td> \
+      </tr> \
+    </table> \
 ');
 
+document.write("</div>");
 document.write("</td>");
 document.write("</tr>");
 document.write("</table>");
