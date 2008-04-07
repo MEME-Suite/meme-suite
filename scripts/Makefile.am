@@ -148,7 +148,7 @@ MEME_TESTS = runcheck runcheck_p
 if PARALLEL_IS_LAM
 runcheck_p: runcheck_p.in
 	sed -e "s%@mpirun@%$(top_srcdir)/scripts/lrun -n %" runcheck_p.in > runcheck_p; \
-  chmod +x runcheck_p; \
+  chmod +x runcheck_p;
 else
 runcheck_p: runcheck_p.in
 	sed -e "s%@mpirun@%$(MPI_CMD) %" runcheck_p.in > runcheck_p; \

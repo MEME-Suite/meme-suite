@@ -51,13 +51,12 @@
 top=`pwd`/..
 MEME_DIRECTORY="$top"
 export MEME_DIRECTORY
-etcdir=$top/etc
 if [ ! $testdir ] ; then
   testdir=$top/tests
 fi
 meme=$top/src/meme.bin
 mast=$top/src/mast.bin
-conf=$top/scripts/meme_config
+make_logodds=$top/scripts/make_logodds
 
 if [ ! -f $make_logodds ] ; then
     echo "$make_logodds does not exist"
@@ -73,14 +72,6 @@ fi
 
 if [ ! -x $mast ] ; then
     echo "$mast does not exist or is not executable"
-    echo "Run 'make' before running 'make check'"
-    exit 1
-fi
-
-if [ -f $conf ] ; then
-    . $conf
-else
-    echo "$conf does not exist"
     echo "Run 'make' before running 'make check'"
     exit 1
 fi
@@ -107,7 +98,7 @@ func_usage () {
 func_set_params () {
     case "$1" in 
     crp0)
-        params="-dna -revcomp -pal" ;;
+        params="-dna -revcomp" ;;
     INO_up800)
         params="-dna -revcomp -bfile $dir/common/yeast.nc.6.freq -x_branch" ;;
     farntrans5)
@@ -125,7 +116,7 @@ func_set_params () {
 # takes a meme filename as an argument
 func_logodds () {
     logodds=$dirout/logodds.$$
-    info=`perl $MEME_BIN/make_logodds $1 $logodds`
+    info=`perl $make_logodds $1 $logodds`
     alphabet=`echo $info | awk '{print $1}'`
     vardb=`echo $info | awk '{print $2}'`
     database=$dir/`basename $vardb`
@@ -154,7 +145,7 @@ func_run_mast () {
                -mf $dir/$memefile"
             mastfile=mast/mast.$dset.$mod
             params="$params -database $database -df $database"
-            $MEME_BIN/$MAST_EXEC "mast $memefile" $params > $dirout/$mastfile
+            $mast "mast $memefile" $params > $dirout/$mastfile
              line=`echo $dset $mod | \
                awk '{printf("    %-16s%-8s%-14s  ", $1,$2, "")}'`
             func_diff $mastfile 
@@ -172,10 +163,10 @@ func_run_mast_adn () {
     seq=mini-drosoph.s
     params="-nostatus -logodds $logodds -alphabet $alphabet \
       -mf $dir/meme/$memefile"
-    mastfile=mast.$dset.$mod.$seq
+    mastfile="mast/mast.$dset.$mod.$seq"
     args="$memefile -stdin -dna -seqp"
     params="$params -stdin -df -stdin -dna -seqp"
-    cat $dir/common/$seq | $MEME_BIN/$MAST_EXEC \
+    cat $dir/common/$seq | $mast \
       "mast $args" $params > $dirout/$mastfile
     func_diff $mastfile 
     func_save $dirout/$mastfile
@@ -198,8 +189,7 @@ func_run_meme () {
         for mod in $models
         do
             memefile=meme/meme.$dset.$mod
-            echo memefile  $memefile
-            $MEME_BIN/$MEME_SH $pargs -text $dir/common/$dset.s -mod \
+            $meme $pargs $testdir/common/$dset.s -text -mod \
               $mod $params > $dirout/$memefile
             func_diff $memefile 
             func_save $dirout/$memefile
@@ -221,7 +211,7 @@ func_sed () {
     e9="/Background letter frequencies/d"
     e10="/Last updated/d"
     e11="/^LAM/d"
-    e12="/^\$/d"
+    e12="/^$/d"
     sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
         -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" \
         -e "$e11" -e "$e12" $1 > $1.sed
@@ -306,6 +296,7 @@ while test $# -gt 0; do
         shift
         procs=$1
         pargs="-p $1"
+        meme=$top/src/parallel/meme_p
         ;;
     -nomeme)
         nomeme=1 ;;

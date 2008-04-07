@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+	MAST version 4.0.0 (Release date: 2008-01-04 17:13:13 -0800 (Fri, 04 Jan 2008))
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -27,16 +27,16 @@ DATABASE AND MOTIFS
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/e.redhead/meme_merge/branching_search/scripts/../tests/meme/meme/meme.adh.tcm (peptide)
+	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-trunk/tests/../tests/meme/meme/meme.adh.tcm (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
-	  1    22   YCASKFAVRGFTRSMAMEYAPY
-	  2    25   QGKVVLITGCSSGIGKATAKHFHKE
+	  1    21   LITGCSSGIGKAIAKHFHKEG
+	  2    22   YCASKFAVRGFTRSMAMEYAPY
 
 	PAIRWISE MOTIF CORRELATIONS:
 	MOTIF     1
 	----- -----
-	   2   0.34
+	   2   0.35
 	No overly similar pairs (correlation > 0.60) found.
 
 	Random model letter frequencies (from non-redundant database):
@@ -75,9 +75,9 @@ SECTION I: HIGH-SCORING SEQUENCES
 
 SEQUENCE NAME                      DESCRIPTION           FRAME   E-VALUE  LENGTH
 -------------                      -----------           -----   -------- ------
-gi|7296683|gb|AE003602.1|AE003602  Drosophila melanogaster... b    4.7e-18 297266
-gi|7295475|gb|AE003567.1|AE003567  Drosophila melanogaster... c    4.3e-06 104808
-gi|7289065|gb|AE002569.1|AE002569  Drosophila melanogaster... a       0.37  12850
+gi|7296683|gb|AE003602.1|AE003602  Drosophila melanogaster... b    7.6e-16 297266
+gi|7295475|gb|AE003567.1|AE003567  Drosophila melanogaster... c    1.5e-06 104808
+gi|7289065|gb|AE002569.1|AE002569  Drosophila melanogaster... a       0.57  12850
 gi|7289301|gb|AE002567.1|AE002567  Drosophila melanogaster... a          2  84373
 
 ********************************************************************************
@@ -111,11 +111,11 @@ SECTION II: MOTIF DIAGRAMS
 
 SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
 -------------                      --------  -------------
-gi|7296683|gb|AE003602.1|AE003602   4.7e-18  101659_[+2b]_1192_[+2c]_375_[+1c]_
-                                             794_[-1b]_375_[-2b]_780_[-1b]_
-                                             375_[-2b]_191218
-gi|7295475|gb|AE003567.1|AE003567   4.3e-06  87179_[-1c]_17563
-gi|7289065|gb|AE002569.1|AE002569      0.37  12850
+gi|7296683|gb|AE003602.1|AE003602   7.6e-16  101674_[+1b]_1204_[+1c]_372_[+2c]_
+                                             794_[-2b]_372_[-1b]_795_[-2b]_
+                                             372_[-1b]_191233
+gi|7295475|gb|AE003567.1|AE003567   1.5e-06  87179_[-2c]_17563
+gi|7289065|gb|AE002569.1|AE002569      0.57  12850
 gi|7289301|gb|AE002567.1|AE002567         2  84373
 
 ********************************************************************************
@@ -153,41 +153,41 @@ SECTION III: ANNOTATED SEQUENCES
 gi|7296683|gb|AE003602.1|AE003602
   Drosophila melanogaster genomic scaffold 142000013386043 section 3 of 8, 
   complete sequence
-  LENGTH = 297266  COMBINED P-VALUE = 1.17e-18  E-VALUE =  4.7e-18
-  DIAGRAM: 101659_[+2b]_1192_[+2c]_375_[+1c]_794_[-1b]_375_[-2b]_780_[-1b]_
-           375_[-2b]_191218
+  LENGTH = 297266  COMBINED P-VALUE = 1.90e-16  E-VALUE =  7.6e-16
+  DIAGRAM: 101674_[+1b]_1204_[+1c]_372_[+2c]_794_[-2b]_372_[-1b]_795_[-2b]_
+           372_[-1b]_191233
 
 
-                                                  [+2b]
-                                                  3.4e-13
-                                                  Q..G..K..V..V..L..I..T..G..C..
-                                                     +  +  +  +  +  +  +  +  +
-                                                  A..G..K..V..V..L..I..T..G..A..
+                                                                 [+1b]
+                                                                 7.1e-11
+                                                                 L..I..T..G..C..
+                                                                 +  +  +  +  +
+                                                                 L..I..T..G..A..
 101617 CTTGAGATCCCCTTACATAATTCTGGATCGGATCATGAATTTCGCGGGCAAAGTGGTCCTTATTACGGGAGCA
 
        
        
-       S..S..G..I..G..K..A..T..A..K..H..F..H..K..E..
-       +  +  +  +  +     +  +  +  +     +  +  +  +
-       S..S..G..I..G..A..A..T..A..I..K..F..A..K..Y..
+       S..S..G..I..G..K..A..I..A..K..H..F..H..K..E..G..
+       +  +  +  +  +     +  +  +  +     +  +  +  +  +
+       S..S..G..I..G..A..A..T..A..I..K..F..A..K..Y..G..
 101690 AGCTCCGGAATCGGAGCTGCAACCGCCATTAAGTTTGCCAAGTACGGCGCCTGTCTGGCTCTCAATGGACGCA
 
-                                                                            [+2c
-                                                                            9.8e
-                                                                            Q..G
-                                                                            +  +
-                                                                            S..G
-102858 AATGTAGTTTGGATTTTCATTTGAAATTTCGATTCGATGGGCAGCAAGGGCAAGGCTGGTCTGGACTTCTCCG
-
-       ]
-       -11
-       ..K..V..V..L..I..T..G..C..S..S..G..I..G..K..A..T..A..K..H..F..H..K..E..
-         +  +  +  +  +  +  +  +  +  +  +  +  +     +     +  +     +     +
-       ..K..V..V..L..I..T..G..A..A..S..G..I..G..A..A..A..A..E..M..F..S..K..L..
+                  [+1c]
+                  4.0e-08
+                  L..I..T..G..C..S..S..G..I..G..K..A..I..A..K..H..F..H..K..E..G.
+                  +  +  +  +  +  +  +  +  +  +     +     +  +     +     +     +
+                  L..I..T..G..A..A..S..G..I..G..A..A..A..A..E..M..F..S..K..L..G.
 102931 GCAAAGTGGTGCTTATCACGGGCGCAGCCTCCGGGATCGGGGCCGCCGCGGCGGAGATGTTCTCGAAGCTGGG
 
-               [+1c]
-               7.4e-08
+       
+       
+       .
+       
+       .
+103004 TGCCTGCCTGGCCCTGGTGGATCGGGAGGAGGAGGGCCTCATATGTGTGATGAAACGCTGCATGAAGATGGGC
+
+               [+2c]
+               6.5e-08
                Y..C..A..S..K..F..A..V..R..G..F..T..R..S..M..A..M..E..Y..A..P..Y.
                +     +  +  +  +  +  +  +     +  +  +  +  +  +  +  +  +  +  +  +
                Y..N..M..S..K..A..A..V..D..Q..F..T..R..S..L..A..L..D..L..G..P..Q.
@@ -200,8 +200,8 @@ gi|7296683|gb|AE003602.1|AE003602
        .
 103442 GGGTGTTCGGGTGAATGCGGTCAATCCGGGTGTGATTCGCACCAATCTGCAAAAGGCGGGGGGCATGGACGAG
 
-                                                                        [-1b]
-                                                                        7.4e-07
+                                                                        [-2b]
+                                                                        6.5e-07
                                                                         ..Y..P..
                                                                           +  +
                                                                         ..K..P..
@@ -214,22 +214,22 @@ gi|7296683|gb|AE003602.1|AE003602
        A..L..E..L..A..V..C..R..T..F..Q..D..V..A..A..K..S..V..N..Y
 104245 CTAGCTCCAGAGCCACGCACCTGGTGAACTGATCCACGGCAGCCTTGGAAACATTGTATGCTAAGACTCCGGG
 
-                                                                           [-2b]
-                                                                           5.7e-
-                                                                           ..E..
-       
-                                                                           ..L..
+                                                                        [-1b]
+                                                                        1.0e-07
+                                                                        ..G..E..
+                                                                          +
+                                                                        ..G..L..
 104610 GCCACTATCTGCTCCGCGGTCTCGTTGAGCTTATCCAAATTCCTGCCCACGATGGTGAGCAGGCCTCCCAGTT
 
        
-       10
-       K..H..F..H..K..A..T..A..K..G..I..G..S..S..C..G..T..I..L..V..V..K..G..Q
-       +  +  +        +  +        +  +  +  +  +  +  +  +  +  +  +  +  +  +  +
-       K..A..L..L..V..S..T..G..A..G..I..G..S..S..A..G..T..V..I..I..V..K..D..K
+       
+       K..H..F..H..K..A..I..A..K..G..I..G..S..S..C..G..T..I..L
+       +  +  +        +  +        +  +  +  +  +  +  +  +  +  +
+       K..A..L..L..V..S..T..G..A..G..I..G..S..S..A..G..T..V..I
 104683 TAGCCAAGAGCACCGAAGTACCCGCTCCAATTCCCGAACTGGCTCCGGTCACGATTATAACTTTATCCTTGAA
 
-                                                      [-1b]
-                                                      1.7e-05
+                                                      [-2b]
+                                                      1.6e-05
                                                       ..Y..P..A..Y..E..M..A..M..
                                                         +  +  +  +  +  +  +
                                                       ..K..P..A..L..E..L..A..I..
@@ -242,30 +242,30 @@ gi|7296683|gb|AE003602.1|AE003602
        C..A..T..F..Q..D..V..A..A..K..S..V..N..Y
 105559 AGGCCGTGAACTGGTCCACCGCTGCCTTAGACACATTGTAGGCCAGGACACCAGGAAAGGCACGCAGTCCACA
 
-                                                         [-2b]
-                                                         2.8e-11
-                                                         ..E..K..H..F..H..K..A..
-                                                              +  +  +  +     +
-                                                         ..L..K..A..L..H..V..A..
+                                                      [-1b]
+                                                      4.0e-09
+                                                      ..G..E..K..H..F..H..K..A..
+                                                        +     +  +  +  +     +
+                                                      ..G..L..K..A..L..H..V..A..
 105924 GTCTCCTTCAGCTTCTCCTCGTTGCGACCCACGATGACCAGGAGCCCTCCGAGTTTCGCCAAATGGACGGCGG
 
        
        
-       T..A..K..G..I..G..S..S..C..G..T..I..L..V..V..K..G..Q
-          +     +  +  +  +  +  +  +  +  +  +  +  +  +  +  +
-       A..S..A..G..I..G..S..S..A..G..T..V..I..I..V..K..D..K
+       I..A..K..G..I..G..S..S..C..G..T..I..L
+          +     +  +  +  +  +  +  +  +  +  +
+       A..S..A..G..I..G..S..S..A..G..T..V..I
 105997 CACTTGCTCCGATGCCGGAGCTGGCGCCGGTAACAATAATCACTTTGTCCTTGAAGGATGACATCGTGGGGTG
 
 
 gi|7295475|gb|AE003567.1|AE003567
   Drosophila melanogaster genomic scaffold 142000013386050 section 54 of 54, 
   complete sequence
-  LENGTH = 104808  COMBINED P-VALUE = 1.08e-06  E-VALUE =  4.3e-06
-  DIAGRAM: 87179_[-1c]_17563
+  LENGTH = 104808  COMBINED P-VALUE = 3.66e-07  E-VALUE =  1.5e-06
+  DIAGRAM: 87179_[-2c]_17563
 
 
-                        [-1c]
-                        6.2e-08
+                        [-2c]
+                        7.1e-08
                         ..Y..P..A..Y..E..M..A..M..S..R..T..F..G..R..V..A..F..K..
                           +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +     +
                         ..E..P..A..L..D..K..A..A..A..K..T..L..G..I..L..A..T..K..
@@ -281,21 +281,21 @@ gi|7295475|gb|AE003567.1|AE003567
 
 gi|7289065|gb|AE002569.1|AE002569
   Drosophila melanogaster genomic scaffold 142000013385354, complete sequence
-  LENGTH = 12850  COMBINED P-VALUE = 9.28e-02  E-VALUE =     0.37
+  LENGTH = 12850  COMBINED P-VALUE = 1.42e-01  E-VALUE =     0.57
   DIAGRAM: 12850
 
 
 
 gi|7289301|gb|AE002567.1|AE002567
   Drosophila melanogaster genomic scaffold 142000013385554, complete sequence
-  LENGTH = 84373  COMBINED P-VALUE = 4.99e-01  E-VALUE =        2
+  LENGTH = 84373  COMBINED P-VALUE = 4.98e-01  E-VALUE =        2
   DIAGRAM: 84373
 
 
 ********************************************************************************
 
 
-CPU: tlb-sayonara.imb.uq.edu.au
-Time 1.778729 secs.
+CPU: tryptophan.gs.washington.edu
+Time 0.970000 secs.
 
 mast meme/meme.adh.tcm -stdin -dna -seqp
