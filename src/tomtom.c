@@ -600,7 +600,7 @@ int main(int argc, char *argv[])
           bg_freqs_mod
           );
 
-      /* Override min-ovrelap if query is smaller than min-overlap */
+      /* Override min-overlap if query is smaller than min-overlap */
       int mo;
       mo = min_overlap;
       if (pairwise_subset->num_rows < mo) {
@@ -1058,28 +1058,27 @@ void get_cons(MATRIX_T* freqs, char** cons){
 
 /**************************************************************************
  * Computes the optimal offset and score corresponding to the smallest
- + pvalue.
+ * pvalue.
  **************************************************************************/
 double compare_motifs (
-           MATRIX_T* pairwise_column_scores,
-           int *optimal_offset,
-           MATRIX_T* reference_matrix,
-           MATRIX_T* pv_lookup_matrix,
-           double *optimal_pvalue,
-           char* mode,
-           int *overlapping_bases,
-           char* distance_measure,
-           BOOLEAN_T internal,
-           int min_overlap,
-           int * address_index,
-           MATRIX_T* all_columnwise_scores,
-           int target_database_length,
-           ARRAY_T* bg_freqs_mod
-           ){
+   MATRIX_T* pairwise_column_scores,
+   int*      optimal_offset,
+   MATRIX_T* reference_matrix,
+   MATRIX_T* pv_lookup_matrix,
+   double*   optimal_pvalue,
+   char*     mode,
+   int *     overlapping_bases,
+   char*     distance_measure,
+   BOOLEAN_T internal, // Is shorter motif contained in longer motif?
+   int       min_overlap,
+   int*      address_index,
+   MATRIX_T* all_columnwise_scores,
+   int       target_database_length,
+   ARRAY_T*  bg_freqs_mod
+   ){
 
   double SCORE = 0;
-  int $first_pass;
-  $first_pass = 1;
+  int first_pass = 1;
 
   /*  Slide one profile over another */
   int total_configurations = pairwise_column_scores->num_rows
@@ -1090,27 +1089,25 @@ double compare_motifs (
       current_configuration <= total_configurations;
       current_configuration++){
 
-    /* Check if this configuration should be processed (internal)*/
+    /* If requested, check whether one motif is contained within the other. */
     BOOLEAN_T process = TRUE;
     if (internal) {
       int max, min;
       max = pairwise_column_scores->num_rows;
       min = pairwise_column_scores->num_cols;
       if (max < min) {
-  int temp;
-  temp = min;
-  min = max;
-  max = temp;
+	int temp;
+	temp = min;
+	min = max;
+	max = temp;
       }
       if (!((current_configuration <= max)
-      && (current_configuration >= min))) {
-  process = FALSE;
+	    && (current_configuration >= min))) {
+	process = FALSE;
       }
     }
 
-    /* Check if this configuration should be processed (min_overlap)*/
     /* Override min-overlap if query/target is smaller than min-overlap */
-
     int mo;
     mo = min_overlap;
     if (pairwise_column_scores->num_rows < mo) {
@@ -1120,16 +1117,27 @@ double compare_motifs (
       mo = pairwise_column_scores->num_cols;
     }
 
+    /* Check if this configuration should be processed (min_overlap). */
     if (mo > 1) {
       int max, min;
       min = mo;
       max = pairwise_column_scores->num_rows
-  + pairwise_column_scores->num_cols - mo;
+	+ pairwise_column_scores->num_cols - mo;
       if (!((current_configuration <= max)
-      && (current_configuration >= min))) {
-  process = FALSE;
+	    && (current_configuration >= min))) {
+	process = FALSE;
       }
     }
+
+    /* Check whether the requested percentage of information content is 
+       contained within the matching portion of each motif. */
+    /* FIXME: Stub to be filled in.  WSN 4 Apr 2008
+    info_content = MIN(compute_info_content(start1, stop1, motif1),
+		       compute_info_content(start2, stop2, motif2));
+    if (info_content < target_info_content) {
+      process = FALSE;
+    }
+    */
 
     if (process) {
       double pvalue = 1;
@@ -1138,49 +1146,50 @@ double compare_motifs (
 
       /* Compute the score and pvalue for the current configuration */
       TEMP_SCORE = compute_overlap_score(
-           pairwise_column_scores,
-           current_configuration,
-           reference_matrix,
-           pv_lookup_matrix,
-           &pvalue,
-           &current_overlap,
-           mode,
-           distance_measure,
-           &(*address_index),
-           all_columnwise_scores,
-           target_database_length,
-           bg_freqs_mod
-           );
+					 pairwise_column_scores,
+					 current_configuration,
+					 reference_matrix,
+					 pv_lookup_matrix,
+					 &pvalue,
+					 &current_overlap,
+					 mode,
+					 distance_measure,
+					 &(*address_index),
+					 all_columnwise_scores,
+					 target_database_length,
+					 bg_freqs_mod
+					 );
 
       if (current_overlap > 0) {
-  /* Keep the configuration with the lowest pvalue.
-     If pvalue is the same, keep the largest overlap */
-  if ($first_pass == 1){
-    SCORE = TEMP_SCORE;
-    *optimal_offset = current_configuration;
-    *optimal_pvalue = pvalue;
-    overlap = current_overlap;
-    $first_pass = 0;
-  }
-  else{
-    if (pvalue == *optimal_pvalue){
-      if (overlap < current_overlap){
-        SCORE = TEMP_SCORE;
-        *optimal_offset = current_configuration;
-        *optimal_pvalue = pvalue;
-        overlap = current_overlap;
-      }
-    }
-    else{
-      if(pvalue < *optimal_pvalue){
-        SCORE = TEMP_SCORE;
-        *optimal_offset = current_configuration;
-        *optimal_pvalue = pvalue;
-        overlap = current_overlap;
-      }
-    }
-  }/* For the pvalue minimization condition */
-      } /* Overlap > 0 (happens sometimes if min-overlap is overridden by target motif length)*/
+	/* Keep the configuration with the lowest pvalue.
+	   If pvalue is the same, keep the largest overlap */
+	if (first_pass == 1){
+	  SCORE = TEMP_SCORE;
+	  *optimal_offset = current_configuration;
+	  *optimal_pvalue = pvalue;
+	  overlap = current_overlap;
+	  first_pass = 0;
+	}
+	else{
+	  if (pvalue == *optimal_pvalue){
+	    if (overlap < current_overlap){
+	      SCORE = TEMP_SCORE;
+	      *optimal_offset = current_configuration;
+	      *optimal_pvalue = pvalue;
+	      overlap = current_overlap;
+	    }
+	  }
+	  else{
+	    if(pvalue < *optimal_pvalue){
+	      SCORE = TEMP_SCORE;
+	      *optimal_offset = current_configuration;
+	      *optimal_pvalue = pvalue;
+	      overlap = current_overlap;
+	    }
+	  }
+	}/* For the pvalue minimization condition */
+      } /* Overlap > 0 (happens sometimes if min-overlap is overridden by
+	   target motif length). */
     } /* Process */
   } /* Loop over configurations. */
   *overlapping_bases = overlap;
