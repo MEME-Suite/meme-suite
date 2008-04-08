@@ -97,7 +97,7 @@ if ($complete) {
 
 # Test motiph
 &test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01"
+  "--bg 2.0 --pseudocount 0.01 --gff - "
     . " motiph/spiked.aln"
     . " motiph/yeast.tree"
     . " motiph/MCM1.meme.html",
@@ -105,7 +105,7 @@ if ($complete) {
 
 # Test motiph with --motif option
 &test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01"
+  "--bg 2.0 --pseudocount 0.01 --gff - "
     . " --pthresh 1.0"
     . " --motif 2 --motif 3"
     . " motiph/spiked.aln"
@@ -118,31 +118,31 @@ if ($complete) {
   "--motif-pseudo 0.01"
     . " motiph/MCM1.meme.html"
     . " motiph/spiked.fasta",
-    "motiph/fimo.gff");
+    "motiph/fimo.xml");
 
 # Test fimo with --motif option
 &test_program($update, $continue, "fimo", 
   "--motif 2 --motif 3"
-    . " --pthresh 1.0"
+    . " --output-pthresh 0.01"
     . " common/crp0.meme.html"
     . " motiph/spiked.fasta",
-    "motiph/fimo-motif23.gff");
+    "motiph/fimo-motif23.xml");
 
 # Test shadow 
-&test_program($update, $continue, "shadow", 
-  "--pthresh 1.0 --bg 2.0"
-    . " motiph/spiked.aln"
-    . " motiph/yeast.tree",
-    "motiph/shadow.gff");
+#  &test_program($update, $continue, "shadow", 
+#  "--pthresh 0.01 --bg 2.0"
+#    . " motiph/spiked.aln"
+#    . " motiph/yeast.tree",
+#    "motiph/shadow.gff");
 
 # Test tomtom (2 distance measures)
 &test_program($update, $continue, "tomtom", 
   " -query common/sample.meme -target common/sample.meme"
-    . " -dist allr  ",
+    . " -dist allr  -text ",
     "tomtom/tomtom.out.allr");
 &test_program($update, $continue, "tomtom", 
   " -query common/sample.meme -target common/sample.meme"
-    . " -dist pearson  ",
+    . " -dist pearson  -text ",
     "tomtom/tomtom.out.pearson");
 
 exit(0);

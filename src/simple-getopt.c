@@ -191,7 +191,12 @@ int simple_getopt(char ** name, char ** value, int * optindex) {
               // This may be the next option rather then the value for the
               // current option. Drop the leading '-' from the argument to 
               // get the option identifier.
-              if ('-' == arguments[arg_index][1]) {
+              if (0 == arguments[arg_index][1]) {
+                // A '-' by itself may be a legitimate option value
+                // indicating to use stdin/stdout for a file, for example.
+                next_name = &(arguments[arg_index][0]);
+              }
+              else if ('-' == arguments[arg_index][1]) {
                 next_name = &(arguments[arg_index][2]);
               } 
               else {

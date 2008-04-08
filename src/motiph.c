@@ -355,7 +355,7 @@ int main(int argc, char *argv[]) {
    ****************************************************/
   FILE* gff_file = NULL;
   if (gff_filename != NULL) {
-    if (open_file(gff_filename, "w", FALSE, "GFF", "GFF", &gff_file) == 0) {
+    if (open_file(gff_filename, "w", TRUE, "GFF", "GFF", &gff_file) == 0) {
       exit(1);
     }
   }
