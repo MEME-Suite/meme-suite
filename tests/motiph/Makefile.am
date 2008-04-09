@@ -23,7 +23,7 @@ profile:
 CLEANFILES = 
 
 # These files should be included with the distribution.
-DATAFILES = MCM1.meme.html fimo.gff motiph.gff shadow.gff \
+DATAFILES = MCM1.meme.html fimo.xml motiph.gff motiph-motif23.gff shadow.gff \
              spiked.aln spiked.fasta yeast.tree
 
 endif

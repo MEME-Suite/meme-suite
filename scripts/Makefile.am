@@ -73,6 +73,7 @@ SEDSPEC = \
 	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \
 	-e 's%@mail@%$(MAIL)%'\
+	-e 's%@CONTACT@%$(CONTACT)%'\
 	-e 's%@LAM_BIN@%$(LAMBIN)%'\
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \

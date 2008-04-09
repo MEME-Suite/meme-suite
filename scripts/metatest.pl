@@ -264,7 +264,7 @@ sub test_core {
 
 ############################################################################
 sub test_program {
-  local($update, $continue, $program, $arguments, $out_file) = @_;
+  local($update, $continue, $program, $arguments, $good_file) = @_;
   $output = "/var/tmp/$program.$$.tmp";
   
   # Tell the user what's happening.
@@ -276,8 +276,11 @@ sub test_program {
   system("$testbindir/$program $arguments > $output");
   $result = $? >> 8;
 
+  # Eliminate any lines that might differ, but are irrelevant
+  system("sed -e '/xml-stylesheet/d' $output > $output.sed");
+
   # Diff the results with the desired results.
-  $diff = `diff $out_file $output`;
+  $diff = `diff $good_file $output.sed`;
 
   # Check for problems and die if any happened.
   if (($diff ne "") || ($result != 0) || ($? >> 8 != 0)) {
@@ -285,11 +288,11 @@ sub test_program {
     if ($result != 0) {
       printf("$program had a non-zero exit status ($result)\n");
     } else {
-      print("$out_file\n");
+      print("$good_file\n");
       print($diff);
       if ($update) {
-				print(STDERR "Updating $out_file.\n");
-				`cp $output $out_file`;
+				print(STDERR "Updating $good_file.\n");
+				`cp $output.sed $good_file`;
       }
     }
     if (!$continue) {
@@ -303,4 +306,5 @@ sub test_program {
 
   # Delete the temporary file.
   unlink($output);
+  unlink($output.sed);
 }

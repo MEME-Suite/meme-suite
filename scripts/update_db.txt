@@ -4,33 +4,32 @@
 # and downloads the listed sequence databses into @MEMEDIR/db@.
 # If BlastDB db are used it requires that update_blastdb.pl, and fastacmd
 # be on the execution PATH. If non-BlastDB db are used 
-# wget or curl be on the execution PATH.
+# wget must be on the execution PATH.
 
 use warnings;
 use strict;
+use File::Basename;
 use File::Find;
-use File::Temp qw/ tempdir /;
+use Net::FTP;
 
-# Pick wget or curl, if both are available, use curl.
-my $input_file = "@MEMEDIR@/etc/mast_db_names";
+# Name of file listing files to download
+my $input_file = "@MEMEDIR@/etc/mast_db_names.csv";
+
+# Move to db directory
 my $db_dir = "@MEMEDIR@/db";
-
-# Create temp directory
-my $tempdir = tempdir();
-# Change to temp directory
-chdir $tempdir;
+chdir $db_dir;
 
 # Read each line from the mast_db_names file.
 open(IN, "<$input_file") || die "Can't open file $input_file. \n";
 my $line_number = 0;
 while (<IN>) {
   $line_number++;
-  if (/^#/ or /^\s/) {
+  if (/^#/ or /^\s/ or /^-/) {
     next; 		# skip comments, lines with initial blanks
   }
   # Parse the line
   chomp;
-  my @words = split /\t/;
+  my @words = split /,/;
   my $len = @words;
   if ($len != 8) {
     print STDERR "Missing fields in line $line_number of $input_file\n";
@@ -49,32 +48,28 @@ while (<IN>) {
   # Download the file(s)
   if (uc $is_protein eq "YES") {
     if (uc $protein_url eq "BLASTDB") {
-      download_blastdb($db_dir, $db_root, "aa");
+      download_blastdb($db_root, "aa");
     }
     else {
-      download_db($db_dir, $db_root, "aa", $protein_url);
+      download_db($db_root, "aa", $protein_url);
     }
   }
   if (uc $is_nucleotide eq "YES") {
     if (uc $nucleotide_url eq "BLASTDB") {
-      download_blastdb($db_dir, $db_root, "na");
+      download_blastdb($db_root, "na");
     }
     else {
-      download_db($db_dir, $db_root, "na", $nucleotide_url);
+      download_db($db_root, "na", $nucleotide_url);
     }
   }
   
 }
-
-# Cleanup: remove temp directory and all contents
-system "rm -rf $tempdir";
 
 # This subroutine downloads a BlastDb database from NCBI using
 # update_blastdb.pl, converts it to a FASTA file using fastacmd,
 # and installs it in the db directory.
 sub download_blastdb {
 
-  my $db_dir = shift @_;    # Destination directory for db
   my $db_root = shift @_;   # Root of db name
   my $db_suffix = shift @_; # Suffix of db name: 
                             #   aa = amino acid 
@@ -82,15 +77,11 @@ sub download_blastdb {
 
   my $update_blastdb_path = file_in_path("update_blastdb.pl");
   if ($update_blastdb_path eq "") {
-    print STDERR "\nFailed to download $db_root. ";
-    print STDERR "update_blastdb.pl could not be found\n";
-    exit;
+    die "Failed to download $db_root, update_blastdb.pl could not be found\n";
   }
   my $fastacmd_path = file_in_path("fastacmd");
   if ($fastacmd_path eq "") {
-    print STDERR "\nFailed to download $db_root. ";
-    print STDERR "fastacmd could not be found\n";
-    exit;
+    die "Failed to convert $db_root to FASTA, fastacmd could not be found\n";
   }
 
   system "$update_blastdb_path $db_root";
@@ -101,8 +92,6 @@ sub download_blastdb {
   }
   #  Create FASTA file from BlastDb format files.
   system "$fastacmd_path -D 1 -d $db_root -o $db_root.$db_suffix";
-  # Copy fasta file to $db_dir.
-  system "cp $db_root.$db_suffix $db_dir";
 
 }
 
@@ -110,40 +99,46 @@ sub download_blastdb {
 # the provided URL and installs it in the db directory.
 sub download_db {
 
-  my $db_dir = shift @_;  # Destination directory for db
   my $db_root = shift @_; # Root of db name
   my $db_suffix = shift @_; # Suffix of db name: 
                             #   aa = amino acid 
                             #   na = nucleotide
   my $url = shift @_; # URL of source database
 
-  my $download = "";
-  my $wget_path = file_in_path("wget");
-  my $curl_path = file_in_path("curl");
-  if ($curl_path ne "") {
-   $download = "$curl_path -o "
-  }
-  if ($wget_path ne "") {
-   $download = "$wget_path -O "
+  my $path, $base, $type;
+  ($name, $path, $suffix) = fileparse $url_string, ("\.gz", "\.Z");
+  my $host = (split '/', $path)[0];
+  # Check existance of local file
+  my $local_filename = "$db_root.$db_suffix";
+  my $local_filename_exists = "";
+  my $local_mtime;
+  if (-e $local_filename) {
+    $local_filename_exists = "yes";
+    if (! -W $local_filename || ! -f $local_filename) {
+      die "Unable to write to $local_filename\n";
+    }
+    # Get time stamp of local file
+    my @file_params = stat $local_filename; 
+    $local_mtime = $file_params[9];
   }
 
-  if ($download eq "") {
-    print STDERR "\nFailed to download $url. ";
-    print STDERR "Neither wget or curl could be found\n";
-    exit;
+
+  # Get time stamp of remote file
+  # If no local file, or local file is older then remote file, download.
+  my $ftp = Net::FTP->new($host, Debug=>1);
+  $ftp->login('anonymous',"@CONTACT@");
+  $ftp->quit();
+
+  # Expand if necessary
+  if ($url =~ /\.gz$/) {
+    zcat 
   }
 
-  print STDERR "Downloading $url to $db_dir/$db_root.$db_suffix.\n";
-  my $result = system "$download $db_dir/$db_root.$db_suffix $url";
-  if ($result != 0) {
-    print STDERR "\nFailed to download $url. Error code: $result.\n";
-  }
-  else {
-    print STDERR "Successfully downloaded $url.\n";
-  }
+ # Set time stamp of local file to time stamp of remote file
 
 }
 
+# This subroutine gets the time stamp
 # This subroutine searches for the passed file name in the execution path.
 # Returns the first full path to the file, or an empty string if not found.
 sub file_in_path {
