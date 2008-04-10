@@ -1998,7 +1998,14 @@ static void print_meme_training_set_xml(
   fprintf(outfile, "<ambigs>\n");
   for (i = 0; (c=alphabet[i]) != 0; i++) {
     if (strchr(dataset->alphabet, c) == 0) {
-      fprintf(outfile, "<letter id=\"letter_%c\" symbol=\"%c\"/>\n", c, c);
+      if (c == '*') {
+        // '*' is not a valid character in an XML ID attribute
+        // so we have to spell it out.
+        fprintf(outfile, "<letter id=\"letter_star\" symbol=\"%c\"/>\n", c);
+      }
+      else {
+        fprintf(outfile, "<letter id=\"letter_%c\" symbol=\"%c\"/>\n", c, c);
+      }
     }
   }
   fprintf(outfile, "</ambigs>\n");
