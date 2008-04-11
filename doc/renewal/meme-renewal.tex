@@ -249,7 +249,7 @@ proposal focuses on the following five specific aims:
   algorithms, parallelization, a resource allocation protocol and new
   hardware.
 
-\item {\bf Incorporating existing algorithm advances into the MEME
+\item {\bf Incorporating existing algorithmic advances into the MEME
   Suite.}  Because of the software engineering improvements made
   during the first phase of this project, the MEME Suite code is now
   easy to modify and extend.  We will capitalize on this feature by
@@ -316,6 +316,12 @@ field. Two to three pages are recommended.}
 %% John Stam.  Single gene queries: e.g., find DHSs near this gene, then
 %% search for DHSs with the same motifs elsewhere
 
+%% FROM TIM: The data for the epigenetic study is mouse ES cell
+%% methylation data from Mikkelsen et al
+%% (http://dx.doi.org/10.1038/nature06008) and ChIP data in the same
+%% cell type for various transcription factors from two other
+%% sources.
+
 To a large extent, the availability of ever increasing amounts of DNA
 and protein sequence data has driven the development of
 bioinformatics.  A vast assortment of computer algorithms has been
@@ -377,6 +383,7 @@ in the corresponding position of the motif.  }
 \end{figure}
 
 \subsection{Motif discovery}
+\label{section:discovery}
 
 The tools in the MEME Suite use probabilistic models to represent
 motifs and sequences containing motifs.  For example, a DNA motif is
@@ -464,11 +471,16 @@ web interface.
 
 Motif search algorithms scan a database of sequences and report which
 sequences contain the query motifs.  The MEME Suite currently includes
-five search tools that support a wide variety of search modes.
+six search tools that support a wide variety of search modes.
 \begin{itemize}
 \item The simplest search tool is {\bf fimo}, which finds individual
   motif occurrences and ranks them by a statistical significance
   criterion.
+\item The program {\bf motiph} is similar to fimo, but takes as input
+  a database of multiple alignments and an evolutionary tree relating
+  the species in the alignments.  Motiph searches for evolutionarily
+  conserved matches to the given motif, using an algorithm similar to
+  that in Monkey \cite{moses:monkey}.
 \item The {\bf MAST} algorithm \cite{bailey:methods} scores each
   sequence using the single best match to each motif in the query.
 \item {\bf Beadstring} \cite{grundy:metameme} also requires that each
@@ -490,57 +502,53 @@ Suite and now share a common code base.
 
 {\em FIXME: Update this related work stuff.}
 
-The \mcast\ algorithm is a member of a relatively large group of
-recently developed algorithms for recognizing regulatory
-modules. These algorithms fall into three classes. Algorithms in the
-first class use a sliding window approach, scoring each subsequence
-that appears in the window with respect to a given collection of
-motifs. Examples include PromoterScan~\cite{prestridge:predicting},
-FunSiteP~\cite{kondrakhin:eukaryotic},
-ModelInspector~\cite{frech:novel},
-CIS-ANALYST~\cite{berman:exploiting}, FLY
-ENHANCER~\cite{markstein:genome}, and several other
-methods~\cite{levy:identification}.  The sliding window approach has
-intuitive appeal, and has recently yielded good results in analyses of
-motif clusters in
-Drosophila~\cite{berman:exploiting,markstein:genome}. MCAST belongs to
-the second class of search algorithms, which use
-HMMs~\cite{crowley:statistical, frith:detection, frith:statistical,
-bailey:searching}.  The HMM approach is more theoretically rigorous
-and offers more accurate statistics than the relatively {\em ad hoc}
-sliding window approach. However, both the sliding window and the HMM
-approaches to the regulatory module search problem are generative:
-both rely upon a model (implicit or explicit) of a regulatory module.
-The third group of algorithms uses a discriminative technique. These
-methods model the difference between the regulatory module and
-non-regulatory sequence.  Logistic regression analysis (LRA) is a
-discriminative technique based upon a sliding window, which has been
-used successfully to build predictors for
-muscle-specific~\cite{wasserman:identification} and
-liver-specific~\cite{krivan:predictive} regulatory modules. The Fisher
+The MCAST algorithm is a member of a relatively large group of methods
+designed to recognize regulatory modules. These algorithms fall into
+three classes. Algorithms in the first class use a sliding window
+approach, scoring each subsequence that appears in the window with
+respect to a given collection of motifs. Examples include PromoterScan
+\cite{prestridge:predicting}, FunSiteP \cite{kondrakhin:eukaryotic},
+ModelInspector \cite{frech:novel}, CIS-ANALYST
+\cite{berman:exploiting}, FLY ENHANCER \cite{markstein:genome}, and
+several other methods \cite{levy:identification}.  The sliding window
+approach has intuitive appeal, and has yielded good results in
+analyses of motif clusters in Drosophila
+\cite{berman:exploiting,markstein:genome}. MCAST belongs to the second
+class of search algorithms, which use HMMs \cite{crowley:statistical,
+frith:detection, frith:statistical, bailey:searching}.  The HMM
+approach is more theoretically rigorous and offers more accurate
+statistics than the relatively {\em ad hoc} sliding window
+approach. However, both the sliding window and the HMM approaches to
+the regulatory module search problem are generative: both rely upon a
+model (implicit or explicit) of a regulatory module.  The third group
+of algorithms uses a discriminative technique. These methods model the
+difference between the regulatory module and non-regulatory sequence.
+Logistic regression analysis (LRA) is a discriminative technique based
+upon a sliding window, which has been used successfully to build
+predictors for muscle-specific \cite{wasserman:identification} and
+liver-specific \cite{krivan:predictive} regulatory modules. The Fisher
 kernel support vector machine (SVM) motif search method (developed by
-William Noble)~\cite{pavlidis:promoter} uses a discriminative
+William Noble) \cite{pavlidis:promoter} uses a discriminative
 algorithm based upon an HMM. However, the discriminative approach
 necessarily requires as input a collection of sequences that are known
 not to contain regulatory modules, and an accurate such collection is
 often difficult to obtain.
 
-As a tool for modeling protein families, \meta\ is unique.  The most
-closely related tools are HMMER \cite{eddy:hmmer} and SAM
-\cite{hughey:sam}, both of which implement profile HMMs.  However, the
-profile HMM framework constrains the models to a linear topology, thus
-limiting the implicit evolutionary model to point mutations and
-relatively small insertions and deletions.  Large-scale copying and
-shuffling events can only be efficiently modeled by \meta.
+As a tool for modeling protein families, beadstring and miao are
+unique.  The most closely related tools are HMMER \cite{eddy:hmmer}
+and SAM \cite{hughey:sam}, both of which implement profile HMMs.
+However, the profile HMM framework constrains the models to a linear
+topology, thus limiting the implicit evolutionary model to point
+mutations and relatively small insertions and deletions.  Large-scale
+copying and shuffling events can only be efficiently modeled by miao.
 Furthermore, by focusing only upon highly conserved regions of the
-protein family, \meta\ models have fewer parameters and are capable of
-modeling extremely divergent families containing remotely related
-sequences.
+protein family, beadstring and mioa models have fewer parameters and
+are capable of modeling extremely divergent families containing
+remotely related sequences.
 
-Numerous successful applications \meta\ have been reported.  The ISI
-Web of Science (\url{www.isiknowledge.com}) lists 44 articles that
-cite the original paper, including 15 in 2003--2004.  \meta\ has been
-used, for example to assign a new functional role to an A-kinase
+Numerous successful applications of Meta-MEME have been reported.
+Google Scholar lists 137 citations of the original paper.  \meta\ has
+been used, for example to assign a new functional role to an A-kinase
 anchoring protein in {\em C. elegans} \cite{herrgard:domain}, to
 identify in {\em Drosophila} a gene (HAC-1) involved in developmental
 and radiation-induced apoptosis \cite{zhou:hac1}, and to identify
@@ -659,6 +667,16 @@ be hazardous to personnel and the precautions to be exercised.}
 \subsection{Specific aim 1: Improving accessiblity, usability and
   interoperability}
 
+\subsubsection{New report-based interface}
+
+\subsubsection{Web server look and feel}
+
+\subsubsection{Web server interoperability}
+
+\subsubsection{Connections to the UCSC Genome Browser}
+
+\subsubsection{Supporting large-scale searches}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 2
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -674,10 +692,51 @@ be hazardous to personnel and the precautions to be exercised.}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Specific aim 4: Accounting for epigenetic data}
 
-Use h3k4 trimethylation data which is a good marker for active
-regulatory regions.  Use as a gold standard chip data in the same
-tissue.  Mikelson paper.  All the different types of histone
-methylation.  Cite Bing Ren.
+\begin{table}
+\centering
+\begin{tabular}{ll}
+Phenomenon & Citation \\
+\hline
+Promoters & \cite{barrera:genome} \\
+Methylation & \\
+Histone modifications & \cite{mikkelson:genome} \\
+DNaseI hypersenstivity & \cite{sabo:genome-scale, crawford:dnase-chip,
+xi:identification}  \\
+TF binding & \cite{kim:analysis} \\
+Nucleosome positioning & \cite{yuan:genome, ozsolak:high} \\
+\end{tabular}
+\caption{{\bf Recently described high throughput genomic and
+  epigenomic data sets relevant to DNA-protein interaction.}
+  FIXME: Add many more cites to this table.
+  \label{table:high}}
+\end{table}
+
+For the analysis of DNA sequences, the MEME Suite is most useful in
+the characterization of transcription factor binding sites.  Although
+the PSPM described in Section~\ref{section:discovery} approximates the
+thermodynamic properties of the binding system {\em in vitro}
+\cite{stormo:DNA}, it is well understood that, particularly in
+eukaryotes, protein-DNA interactions are complicated by DNA secondary
+structure, chromatin remodeling complexes, histone modifications,
+methylation and competitive binding of multiple transcription factors
+and nucleosomes.  Recently, multiple genomic and epigenomic
+high-throughput data sets have become available that shed light on
+these phenomena (Table~\ref{table:high}).  In particular, catalogs of
+DNaseI hypersensitive sites (DHSs) will allow us to catalog
+systematically essentially all regulatory regions in the human genome.
+The next stage of analysi will involve characterizing the complex and
+dynamic molecular interactions that occur at these regions.  Our goal,
+in Aim 4, is to extend the MEME Suite to allow researchers to take
+these new parallel data sources into account when analyzing DNA
+sequence data.
+
+\subsection{Visualization}
+
+\subsection{Filters}
+
+\subsection{Generalized priors}
+
+[Along the lines of Alex Hartemink's stuff.]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 5
