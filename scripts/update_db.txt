@@ -6,11 +6,227 @@
 # be on the execution PATH. If non-BlastDB db are used 
 # wget must be on the execution PATH.
 
-use warnings;
 use strict;
+use warnings;
 use File::Basename;
 use File::Find;
+use File::Temp qw/ :POSIX /;
 use Net::FTP;
+
+# This subroutine downloads a BlastDb database from NCBI using
+# update_blastdb.pl, converts it to a FASTA file using fastacmd,
+# and installs it in the db directory.
+sub download_blastdb ($$) {
+
+  my $db_root = shift @_;   # Root of db name
+  my $db_suffix = shift @_; # Suffix of db name: 
+                            #   aa = amino acid 
+                            #   na = nucleotide.
+
+  my $update_blastdb_path = file_in_path("update_blastdb.pl");
+  if ($update_blastdb_path eq "") {
+    die "Failed to download $db_root, update_blastdb.pl could not be found\n";
+  }
+  my $fastacmd_path = file_in_path("fastacmd");
+  if ($fastacmd_path eq "") {
+    die "Failed to convert $db_root to FASTA, fastacmd could not be found\n";
+  }
+
+  system "$update_blastdb_path $db_root";
+  # Expand tar balls
+  my @tarballs = glob "$db_root.*tar.gz";
+  foreach my $tarball (@tarballs) {
+    system "tar zxf $tarball";
+  }
+  #  Create FASTA file from BlastDb format files.
+  system "$fastacmd_path -D 1 -d $db_root -o $db_root.$db_suffix";
+
+}
+
+# This subroutine searches for the passed file name in the execution path.
+# Returns the first full path to the file, or an empty string if not found.
+sub file_in_path($) {
+  my $file = shift @_;
+  my @dirList = split /:/, $ENV{PATH};
+  my $found_path = "";
+  foreach my $dir (@dirList) {
+    if (-e "$dir/$file") {
+      $found_path = "$dir/$file";
+      last;
+    }
+  }
+  return $found_path;
+}
+
+# This subroutine uses regular expressions to break a string in the form of 
+# host/path/base_name.suffix into it's component parts.
+# It takes a single argument which is the input string,
+# and returns an array containing (host, path, base_name, suffix).
+sub parse_source($) {
+
+  my $source = shift @_;
+
+  (my $base_name, my $path, my $suffix) = fileparse($source, ("\.gz", "\.Z"));
+  # Split host and directory from full path.
+  my $host = $path;
+  $host =~ s?(^[^\/]*)(\/.*)?$1?;
+  $path =~ s?(^[^\/]*)(\/.*)?$2?;
+  
+  return ($host, $path, $base_name, $suffix);
+
+}
+
+# This subroutine updates a local file with a remote file from an FTP server.
+# If the local file already exists, and is writeable, it compares the 
+# modification timestamp of the local file with that of the remote file,
+# and only performs the update if the two timestamps are unequal. 
+# If the remote file is compressed it will be expanded when updating
+# the local file. If updated, the modification timestamp will be set
+# equal to that of the remote file.
+# The subroutine takes two arguments: the name of the remote source file,
+# and the name of the local destionation file. The name of the remote source
+# file is expected to be in the form: host/path/base_name.suffix, for example,
+# ftp.ncbi.nih.gov/genbank/rel153.fsa_aa.gz. It returns an array of two
+# values, ($error_status, $message). $error status should be 1 if an error
+# occurred and 0 otherwise. $messaage will be a string which may contain an
+# explanatory message. If the remote file was not downloaded because its 
+# modification timestamp matches that of the local destination file,
+# $error_status will be 0, and $message will contain:
+# "Skipped update of $dest from $source. Local file is up to date."
+sub update_file($$) {
+
+  my $source = shift @_;
+  my $dest = shift @_;
+
+  my $result;
+  my $message = "";
+  my $error_status = 0;
+  my $downloaded_update = 0;
+  my $mtime_for_remote_file = 0;
+
+  # Break up the source string into its component pieces.
+  (my $host, my $path, my $base_name, my $suffix)  = parse_source($source);
+
+  # Check if local file already exists. 
+  # If so, we require that it must be an ordinary file
+  # and writable in case we need to update it. 
+  # We also get its last modified time, so we can compare it 
+  # to that for the source file.
+  my $local_filename_exists = "";
+  my $mtime_for_local_file;
+  if (-e $dest) {
+    $local_filename_exists = "yes";
+    if (! -W $dest || ! -f $dest) {
+      $error_status = 1;
+      $message = "Unable to write to $dest.";
+    }
+    else {
+      # Get time stamp of local file
+      my @stat_params = stat $dest; 
+      $mtime_for_local_file = $stat_params[9];
+    }
+  }
+ 
+  if (! $error_status) {
+
+    # Connnect to source FTP server
+    my $ftp = Net::FTP->new($host, Timeout=>6000, Debug=>0, Passive=>1);
+
+    if (! $ftp) {
+      $error_status = 1;
+      $message = "Unable to connect to $host.";
+    }
+    else {
+      # Login to FTP server and set binary tranfer mode.
+      $result = $ftp->login('anonymous','cegrant@u.washington.edu');
+      if (! $result) {
+        $error_status = 1;
+        $message = "Unable to login as anonymous on $host.";
+      }
+      if (! $error_status) {
+        $result = $ftp->binary();
+        if (! $result) {
+          $error_status = 1;
+          $message = "Unable to set binary transfer mode on $host.";
+        }
+      }
+
+      #Move to the appropriate directory.
+      if (! $error_status) {
+        $result = $ftp->cwd($path);
+        if (! $result) {
+          $error_status = 1;
+          $message = "Unable to cd to $path on $host.";
+        }
+      }
+
+      # If the local destination file doesn't exist, or if it does exist
+      # but is older then the server source file, download the source file
+      # from the server.
+      if (! $error_status) {
+        $mtime_for_remote_file = $ftp->mdtm("$base_name$suffix");
+        if (! $local_filename_exists or ($mtime_for_remote_file != $mtime_for_local_file)) {
+          $result = $ftp->get("$base_name$suffix");
+          if (! $result) {
+            $error_status = 1;
+            $message = "Unable to get $base_name$suffix from $path on $host.";
+          }
+          else {
+            $downloaded_update = 1;
+          }
+        }
+        else {
+          $error_status = 0;
+          $message = "Skipped update of $dest from $source. Local file is up to date.";
+        }
+      }
+
+      $ftp->quit();
+
+    }
+  }
+
+  # If we downloaded an update we may need to do some post processing.
+  if ($downloaded_update) {
+    # Expand source file if necessary
+    if ($suffix eq '.Z' or $suffix eq ".gz") {
+      # We want to avoid clobbering the existing file if the expansion fails.
+      # Therefore we expand to a temp file, and rename only if the expansion succeeds.
+      my $temp_filename = tmpnam();
+      $result = system "zcat $base_name$suffix > $temp_filename";
+      if ($result) {
+        unlink $temp_filename;
+        $error_status = 1;
+        $message = "Unable to expand compressed file $base_name$suffix into $dest.";
+      }
+      else {
+        # Rename the temp file to the destination file.
+        rename "$temp_filename", $dest;
+        $error_status = 0;
+        $message = "Updated $dest from $source.";
+      }
+      # Remove mhe compressed version.
+      unlink "$base_name$suffix";
+    }
+    else {
+      if ("$base_name$suffix" ne $dest) {
+        # Rename the source file to the destination file.
+        rename "$base_name$suffix", $dest;
+      }
+      $error_status = 0;
+      $message = "Updated $dest from $source.";
+    }
+
+    # Mark the local file with the time stamp of the remote file.
+    if (! $error_status) {
+      utime time, $mtime_for_remote_file, $dest;
+    }
+
+  }
+
+  return ($error_status, $message);
+
+}
 
 # Name of file listing files to download
 my $input_file = "@MEMEDIR@/etc/mast_db_names.csv";
@@ -46,110 +262,25 @@ while (<IN>) {
   my  $nucleotide_url = $words[7];
 
   # Download the file(s)
+  my $error_status; 
+  my $message;
   if (uc $is_protein eq "YES") {
-    if (uc $protein_url eq "BLASTDB") {
-      download_blastdb($db_root, "aa");
+    ($error_status, $message) = update_file $protein_url, "$db_root.aa";
+    if ($error_status) {
+      print STDERR "Failed to update $db_root.aa. $message\n"
     }
     else {
-      download_db($db_root, "aa", $protein_url);
+      print STDERR "Updated $db_root.aa. $message\n"
     }
   }
   if (uc $is_nucleotide eq "YES") {
-    if (uc $nucleotide_url eq "BLASTDB") {
-      download_blastdb($db_root, "na");
+    ($error_status, $message) = update_file $nucleotide_url, "$db_root.na";
+    if ($error_status) {
+      print STDERR "Failed to update $db_root.na. $message\n"
     }
     else {
-      download_db($db_root, "na", $nucleotide_url);
+      print STDERR "Updated $db_root.na. $message\n"
     }
   }
   
-}
-
-# This subroutine downloads a BlastDb database from NCBI using
-# update_blastdb.pl, converts it to a FASTA file using fastacmd,
-# and installs it in the db directory.
-sub download_blastdb {
-
-  my $db_root = shift @_;   # Root of db name
-  my $db_suffix = shift @_; # Suffix of db name: 
-                            #   aa = amino acid 
-                            #   na = nucleotide.
-
-  my $update_blastdb_path = file_in_path("update_blastdb.pl");
-  if ($update_blastdb_path eq "") {
-    die "Failed to download $db_root, update_blastdb.pl could not be found\n";
-  }
-  my $fastacmd_path = file_in_path("fastacmd");
-  if ($fastacmd_path eq "") {
-    die "Failed to convert $db_root to FASTA, fastacmd could not be found\n";
-  }
-
-  system "$update_blastdb_path $db_root";
-  # Expand tar balls
-  my @tarballs = glob "$db_root.*tar.gz";
-  foreach my $tarball (@tarballs) {
-    system "tar zxf $tarball";
-  }
-  #  Create FASTA file from BlastDb format files.
-  system "$fastacmd_path -D 1 -d $db_root -o $db_root.$db_suffix";
-
-}
-
-# This subroutine downloads a non-BlastDb database from 
-# the provided URL and installs it in the db directory.
-sub download_db {
-
-  my $db_root = shift @_; # Root of db name
-  my $db_suffix = shift @_; # Suffix of db name: 
-                            #   aa = amino acid 
-                            #   na = nucleotide
-  my $url = shift @_; # URL of source database
-
-  my $path, $base, $type;
-  ($name, $path, $suffix) = fileparse $url_string, ("\.gz", "\.Z");
-  my $host = (split '/', $path)[0];
-  # Check existance of local file
-  my $local_filename = "$db_root.$db_suffix";
-  my $local_filename_exists = "";
-  my $local_mtime;
-  if (-e $local_filename) {
-    $local_filename_exists = "yes";
-    if (! -W $local_filename || ! -f $local_filename) {
-      die "Unable to write to $local_filename\n";
-    }
-    # Get time stamp of local file
-    my @file_params = stat $local_filename; 
-    $local_mtime = $file_params[9];
-  }
-
-
-  # Get time stamp of remote file
-  # If no local file, or local file is older then remote file, download.
-  my $ftp = Net::FTP->new($host, Debug=>1);
-  $ftp->login('anonymous',"@CONTACT@");
-  $ftp->quit();
-
-  # Expand if necessary
-  if ($url =~ /\.gz$/) {
-    zcat 
-  }
-
- # Set time stamp of local file to time stamp of remote file
-
-}
-
-# This subroutine gets the time stamp
-# This subroutine searches for the passed file name in the execution path.
-# Returns the first full path to the file, or an empty string if not found.
-sub file_in_path {
-  my $file = shift @_;
-  my @dirList = split /:/, $ENV{PATH};
-  my $found_path = "";
-  foreach my $dir (@dirList) {
-    if (-e "$dir/$file") {
-      $found_path = "$dir/$file";
-      last;
-    }
-  }
-  return $found_path;
 }
