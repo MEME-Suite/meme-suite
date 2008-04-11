@@ -1,0 +1,37 @@
+# <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
+-----NCBI BLAST Protein and DNA Databases-----
+alu,yes,yes,yes,Alu,,ftp.ncbi.nih.gov/blast/db/FASTA/alu.a.gz,ftp.ncbi.nih.gov/blast/db/FASTA/alu.n.gz
+drosoph,yes,yes,yes,Drosophila,,ftp.ncbi.nih.gov/blast/db/FASTA/drosoph.aa.gz,ftp.ncbi.nih.gov/blast/db/FASTA/drosoph.nt.gz
+#ecoli,yes,yes,yes,E.  coli,,ftp.ncbi.nih.gov/blast/db/FASTA/mito.aa.gz,ftp.ncbi.nih.gov/blast/db/FASTA/mito.nt.gz
+mitio,yes,yes,yes,Mitochondrial sequences,,ftp.ncbi.nih.gov/blast/db/FASTA/mito.aa.gz,ftp.ncbi.nih.gov/blast/db/FASTA/mito.nt.gz
+#month,yes,yes,yes,Month,All new or revised GenBank CDS translation+PDB+SwissProt+PIR released in the last 30 days.,ftp.ncbi.nih.gov/blast/db/FASTA,ftp.ncbi.nih.gov/blast/db/FASTA
+nr,yes,yes,yes,Non-redundant protein sequences,All non-redundant GenBank CDS translations+PDB+SwissProt+PIR,ftp.ncbi.nih.gov/blast/db/FASTA/nr.gz,ftp.ncbi.nih.gov/blast/db/FASTA/nt.gz
+pdb,yes,yes,yes,Protein Data Bank,,ftp.ncbi.nih.gov/blast/db/FASTA/pdb.aa.gz,ftp.ncbi.nih.gov/blast/db/FASTA/pdb.nt.gz
+yeast,yes,yes,yes,Yeast  (S. cerevisiae),,ftp.ncbi.nih.gov/blast/db/FASTA/yeast.aa.gz,ftp.ncbi.nih.gov/blast/db/FASTA/yeast.nt.gz
+-----NCBI BLAST Protein Only Databases-----,,,,,,,
+swissprot,yes,no,yes,Swissprot,,ftp.ncbi.nih.gov/blast/db/FASTA/swissprot.gz, 
+-----NCBI BLAST DNA Only Databases-----,,,,,,,
+est_human,no,yes,yes,Human EST,,ftp.ncbi.nih.gov/blast/db/FASTA,ftp.ncbi.nih.gov/blast/db/FASTA
+est_mouse,no,yes,yes,Mouse EST,,ftp.ncbi.nih.gov/blast/db/FASTA,ftp.ncbi.nih.gov/blast/db/FASTA
+est_other,no,yes,yes,Other EST,,ftp.ncbi.nih.gov/blast/db/FASTA,ftp.ncbi.nih.gov/blast/db/FASTA
+est_human,no,yes,yes,Human EST,,ftp.ncbi.nih.gov/blast/db/FASTA,ftp.ncbi.nih.gov/blast/db/FASTA
+gss,no,yes,yes,Genome Survey Sequence,,, 
+htgs,no,yes,yes,High Throughput Genomic Sequences,,, 
+sts,no,yes,no,Sequence  Tagged Sites,,,
+vector,no,yes,yes,Vector,,, 
+-----Protein and DNA Databases-----,,,,,,,
+c_elegans,yes,yes,yes,C. elegans (coding),Wormpep: predicted proteins from the Caenorhabditis elegans genome sequencing project; <a href=http://www.sanger.ac.uk/Projects/C_elegans/wormpep/>SANGER Wormpep</a>,ftp://ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.fasta,ftp://ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.dna
+kabat,yes,yes,yes,Kabat's Sequences of Proteins of Immunological Interest,<a href='ftp://ftp.ncbi.nih.gov/repository/kabat/Rel5.0/README'>Kabat's Sequences of Proteins of Immunological Interest</a>,ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_AMINO.Z,ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_AMINO.Z
+-----Protein Only Databases-----,,,,,,,
+genpept,yes,no,yes,Genpept,,ftp.ncbi.nih.gov/genbank/rel153.fsa_aa.gz,
+-----DNA Only Databases-----,,,,,,,
+c_elegans_cosmids,no,yes,yes,C. elegans (cosmids),,,ftp.sanger.ac.uk/pub/wormbase/sequences/ALL_COSMIDS/allcmid.gz
+epd,no,yes,yes,Eukaryotic Promoter Database,<a href=http://www.genome.ad.jp/dbget-bin/www_bfind?epd>Eucaryotic Promoter Database</a>, ,ftp://ftp.epd.unil.ch/pub/databases/epd/views/epd93.seq
+-----Genbank Single Organism Databases (Protein and DNA)-----,,,,,,,
+Aeropyrum_pernix_K1,yes ,yes,no,Aeropyrum pernix K1,Peptide and nucleotide sequences from Genbank for <I>Aeropyrum pernix K1</I>.,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Aeropyrum_pernix/BA000002.faa,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Aeropyrum_pernix/BA000002.fna
+Aquifex_aeolicus,yes,yes,no,Aquifex_aeolicus,Peptide and nucleotide sequences from Genbank for <I>Aquifex aeolicus</I>.,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Aquifex_aeolicus/AE000657.faa,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Aquifex_aeolicus/AE000657.fna
+Archaeoglobus_fulgidus,yes,yes,no,Archaeoglobus fulgidus,Peptide and nucleotide sequences from Genbank for <I>Archaeoglobus fulgidus</I>.,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Archaeoglobus_fulgidus/AE000782.faa,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Archaeoglobus_fulgidus/AE000782.fna
+Bacillus_subtilis,,,,Bacillus subtilis,Peptide and nucleotide sequences from Genbank for <I>Bacillus subtilis</I>.,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Bacillus_subtilis/AL009126.faa,ftp.ncbi.nih.gov/genbank/genomes/Bacteria/Bacillus_subtilis/AL009126.fna
+-----Upstream Sequence Databases (DNA Only)-----,,,,,,,
+bsubtilis_-500_50,no,yes,yes,B. subtilis (upstream) ,Sequence in the range of -500 to +50 relative to the start codon of each gene.,,
+yeast_-950_50,no,yes,yes,S. cerevisiae (upstream),Sequence in the range of -950 to +50 relative to the start codon of each gene.,,
