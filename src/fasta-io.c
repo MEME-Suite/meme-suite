@@ -4,7 +4,7 @@
  * CREATE DATE: 9/14/98
  * PROJECT: MHMM
  * DESCRIPTION: Read sequences from a FASTA file into memory.
- * COPYRIGHT: 1998-2002, UCSD, UCSC, Columbia, UW
+ * COPYRIGHT: 1998-2008, UCSD, UCSC, UW
  ****************************************************************************/
 #include <stdio.h>
 #include <ctype.h>

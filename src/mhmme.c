@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 10/03/01
  * PROJECT: MHMM
- * COPYRIGHT: 2001, Columbia University
+ * COPYRIGHT: 2001-2008, WSN
  * DESCRIPTION: Given Meta-MEME model, randomly emit sequences.
  ********************************************************************/
 #include "utils.h"

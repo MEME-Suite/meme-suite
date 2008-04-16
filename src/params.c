@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 8/23/01
  * PROJECT: MHMM
- * COPYRIGHT: 2001, Columbia University
+ * COPYRIGHT: 2001-2008, WSN
  * DESCRIPTION: Type for keeping track of different kinds of model parameters.
  ***************************************************************************/
 #include "params.h"

@@ -2,7 +2,7 @@
  * FILE: mhmm-state.h
  * AUTHOR: William Stafford Noble
  * PROJECT: MHMMM
- * COPYRIGHT: 1997-2001, Columbia University
+ * COPYRIGHT: 1997-2008, WSN
  * VERSION: $Revision: 1.2 $
  * DESCRIPTION: Data structure for representing an HMM.
  ***********************************************************************/

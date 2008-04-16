@@ -2,7 +2,7 @@
  * FILE: array.c
  * AUTHOR: William Stafford Noble
  * PROJECT: shared
- * COPYRIGHT: 1999-2001, Columbia University
+ * COPYRIGHT: 1999-2008, WSN
  * VERSION: $Revision: 1.1.1.1 $
  * DESCRIPTION: Some simple array-handling routines.
  ********************************************************************/

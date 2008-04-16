@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 12-22-98
  * PROJECT: shared
- * COPYRIGHT: 1999-2001, Columbia University
+ * COPYRIGHT: 1999-2008, WSN 
  * VERSION: $Revision: 1.5 $
  * DESCRIPTION: Data structure for manipulating a list of strings. 
  **************************************************************************/

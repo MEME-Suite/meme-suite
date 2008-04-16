@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 05-19-98
  * PROJECT: MHMM
- * COPYRIGHT: 2001, Columbia University
+ * COPYRIGHT: 2001-2008, WSN
  * DESCRIPTION: Global functions for the Meta-MEME toolkit.
  ********************************************************************/
 #ifndef METAMEME_H

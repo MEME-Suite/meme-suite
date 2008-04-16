@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 3/20/99
  * PROJECT: MHMM
- * COPYRIGHT: 1997-2001, Columbia University
+ * COPYRIGHT: 1997-2008, WSN
  * DESCRIPTION: Produce a graphviz version of a Meta-MEME HMM.
  * 
  * For more information about graphviz, see

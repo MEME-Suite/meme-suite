@@ -4,7 +4,7 @@
  * CREATE DATE: 10/27/2004
  * PROJECT: EVOMCAST
  * DESCRIPTION: Read an alignment from a CLUSTAL file (.aln) into memory.
- * COPYRIGHT: 1998-2004, UCSD, UCSC, Columbia, UW
+ * COPYRIGHT: 1998-2004, UCSD, UCSC, UW
  ****************************************************************************/
 #include <assert.h>
 #include <ctype.h>

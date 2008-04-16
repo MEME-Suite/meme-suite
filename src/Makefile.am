@@ -66,7 +66,7 @@ liblogo_la_CFLAGS = $(AM_CFLAGS)
 
 alphtype_SOURCES = alphtype.c
 alphtype_LDADD = libcommon.la
-getsize_SOURCES = getsize.c meme-cs.h
+getsize_SOURCES = getsize.c
 getsize_LDADD = libcommon.la 
 readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
 

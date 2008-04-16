@@ -2,7 +2,7 @@
  * FILE: order.h
  * AUTHOR: William Stafford Noble
  * PROJECT: MHMM
- * COPYRIGHT: 2001, Columbia University
+ * COPYRIGHT: 2001-2008, WSN
  * DESCRIPTION: Data structure for representing the order and spacing
  *              of motifs in a linear model.
  ***********************************************************************/

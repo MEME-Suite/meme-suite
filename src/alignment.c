@@ -4,7 +4,7 @@
  * CREATE DATE: 10/28/2004
  * PROJECT: EVOMCAST
  * DESCRIPTION: Multiple alignment of biological sequences.
- * COPYRIGHT: 1998-2004, UCSD, UCSC, Columbia, UW
+ * COPYRIGHT: 1998-2008, UCSD, UCSC, UW
  ****************************************************************************/
 #include <assert.h>
 #include <string.h>

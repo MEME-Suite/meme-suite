@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 9-8-97
  * PROJECT: shared
- * COPYRIGHT: 1997-2001, Columbia University
+ * COPYRIGHT: 1997-2008, WSN
  * DESCRIPTION: Various useful generic utilities.
  ********************************************************************/
 #ifndef UTILS_H

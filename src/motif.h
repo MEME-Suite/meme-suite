@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 7-13-97
  * PROJECT: MHMM
- * COPYRIGHT: 1997-2001, Columbia University
+ * COPYRIGHT: 1997-2008, WSN
  * DESCRIPTION: Data structure for representing one motif.
  ***********************************************************************/
 #ifndef MOTIF_H

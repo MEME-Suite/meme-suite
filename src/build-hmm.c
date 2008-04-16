@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 7-14-97
  * PROJECT: MHMM
- * COPYRIGHT: 1997-2001, Columbia University
+ * COPYRIGHT: 1997-2008, WSN
  * DESCRIPTION: Build an HMM in memory.
  ********************************************************************/
 #include <stdlib.h>

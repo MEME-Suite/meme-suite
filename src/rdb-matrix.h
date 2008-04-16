@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 4/19/99
  * PROJECT: shared
- * COPYRIGHT: 1999-2001, Columbia University
+ * COPYRIGHT: 1999-2008, WSN
  * VERSION: $Revision: 1.1.1.1 $
  * DESCRIPTION: A matrix data structure with labels on rows and columns.
  *****************************************************************************/

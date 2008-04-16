@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 06/01/2002
  * PROJECT: MHMM
- * COPYRIGHT: 2002, Columbia University
+ * COPYRIGHT: 2002-2008, WSN
  * DESCRIPTION: Functions for extracting a sequence-to-model match
  *              from a traceback matrix.
  **************************************************************************/

@@ -4,7 +4,7 @@
  * CREATE DATE: 06/25/2002
  * PROJECT: MHMM
  * DESCRIPTION: Biological sequences.
- * COPYRIGHT: 1998-2002, UCSD, UCSC, Columbia, UW
+ * COPYRIGHT: 1998-2008, UCSD, UCSC, UW
  ****************************************************************************/
 #ifndef SEQ_H
 #define SEQ_H

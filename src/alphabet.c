@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 4-17-97
  * PROJECT: MHMM
- * COPYRIGHT: 1997-2001, Columbia University
+ * COPYRIGHT: 1997-2008, WSN
  * DESCRIPTION: Define the amino acid and nucleotide alphabets.
  ********************************************************************/
 #include <stdio.h>
