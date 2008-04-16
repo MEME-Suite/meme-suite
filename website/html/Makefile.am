@@ -45,35 +45,16 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@URL\@%$(MEME_URL)%g'
 
 
-SUFFIXES = .in .html
-if WANT_DARWIN
-.in.html:
-	xsltproc web-template.xsl $< | $(SED) $(SEDSPEC) > $@
-else
-.in.html:
-	xsltproc web-template.xsl $< | $(SED) $(SEDSPEC) - > $@
-endif
+SUFFIXES = html
 
 COPYRIGHT.in: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.in
 
 memehtmldir = $(WEBDIR)
 if MEME
-INFILES = \
-  alternates.in \
-  authors.in \
-  cite.in \
-  documentation.in \
-  downloads.in \
-  intro.in \
-  meme-download.in \
-  meme-install.in \
-	release_notes.in \
-  resources.in \
-  search.in \
-  submit.in
 
-IN_FORMATTED = ${INFILES:.in=.html}
+template-footer.js: template-footer.in
+	$(SED)  $(SEDSPEC) template-footer.in > template-footer.js
 
 HEAD = head-copyright
 TAIL = tail-copyright
@@ -81,8 +62,10 @@ JSFILES = \
 	check-submission-form.js \
 	search.js \
   meme-suite.css \
-  meme-suite.js \
+  meme-suite-menu.js \
+  meme-suite-logo.js \
 	template-css.js \
+	template-footer.in \
 	template-footer.js \
 	template-header.js \
 	style-default.css
@@ -118,7 +101,7 @@ MEME_FILES = $(JSFILES) \
   search.html \
   submit.html
 
-MEME_INSTALL = $(MEME_FILES) $(IN_FORMATTED) COPYRIGHT.html
+MEME_INSTALL = $(MEME_FILES) COPYRIGHT.html
 
 endif
 
@@ -176,10 +159,10 @@ memehtml_DATA = $(MEME_INSTALL)
 metamemehtml_DATA = $(METAMEME_INSTALL) web-template.xsl
 
 CLEANFILES = \
-  $(IN_FORMATTED) \
   cisml.pattern.html.xsl \
   COPYRIGHT.html \
-  index.html 
+  index.html \
+  template-footer.js
 
-EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) $(INFILES) \
+EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) \
              $(HEAD) $(TAIL) $(JSFILES) cisml.pattern.html.xsl.txt web-template.xsl

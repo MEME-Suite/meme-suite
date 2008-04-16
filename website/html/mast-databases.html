@@ -1,4 +1,4 @@
-<!---
+<!--
 ##
 ## $Id$
 ##
@@ -20,391 +20,360 @@
 ## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
---->
-
-<HTML>
-<HEAD>
-<TITLE>Databases available for MAST search</TITLE>
-<script src="template-css.js" type="text/javascript"></script>
-</HEAD>
-<body class="body">
-<script src="template-header.js" type="text/javascript"></script>	
-<font>
-<H1>MAST -- Motif Alignment and Search Tool</H1>
-<H2><I>Motif search tool</I></H2>
-<HR>
-
-<H1 ALIGN = center>Sequence databases available for MAST search</H1>
-<HR>
-
-<H3>
-The sequence databases that MAST can search are grouped into three categories:
-<UL>
-  <LI> <A HREF=#assorted>Assorted Databases</A>
-    <BR> Various peptide and nucleotide databases, including those searchable
-	by NCBI BLAST.
-  <LI> <A HREF=#genbank>Genbank Single Organism Databases</A>
-    <BR> Single organism peptide and nucleotide databases from Genbank.
-  <LI> <A HREF=#upstream>Upstream Sequence Databases</A>
-
-    <BR>Nucleotide sequences located upstream from known genes.
-</UL>
-</H3>
-
-<A NAME=assorted></A>
-<HR>
-<H3> Assorted Databases</H3>
-&nbsp&nbsp&nbsp&nbsp
-<B>Various peptide and nucleotide databases, including those 
-searchable by NCBI BLAST.</B>
-<HR>
-<DL>
-
-<P>
-
-<dt><b>alu</b>
-<dd>Select Alu repeats from REPBASE, suitable for masking Alu repeats from quer
-y sequences.  It is available by anonymous FTP from ncbi.nih.gov (under the
- /pub/jmc/alu directory).  See "Alu alert" by Claverie and Makalowski, Nature v
-ol. 371, page 752 (1994).
-
-<P>
-<DT><B>C. elegans (coding)</B>
-<dd>Wormpep: predicted proteins from the Caenorhabditis elegans genome 
-sequencing project; 
-<A HREF = "http://www.sanger.ac.uk/Projects/C_elegans/wormpep/">
-http://www.sanger.ac.uk/Projects/C_elegans/wormpep</A>
-for more information
-
-<P>
-<DT><B>C. elegans - coding</B>
-<dd>the DNA sequences from which the Wormpep protein sequences are derived
-(effectively the cDNA sequence BUT with no UTRs); see
-<A HREF = "http://www.sanger.ac.uk/Projects/C_elegans/wormpep/">
-http://www.sanger.ac.uk/Projects/C_elegans/wormpep</A>
-
-for more information
-<P>
-
-
-<P>
-<dt><b>Drosophila</b>
-<dd>Drosophila genome proteins and nucleotides provided by Celera and Berkeley 
-<A href="http://www.fruitfly.org">Drosophila Genome Project (BDGP)</A>.
-
-<P>
-<DT><B>E. coli</B>
-<dd>Complete E. coli genome proteins and nucleotides 
-from <A HREF=ftp://ftp.ncbi.nih.gov/blast/db/> NCBI BLAST databases</A>.
-
-
-<P>
-<DT><B>epd</B>
-<dd>Eucaryotic Promoter Database found on the web at
-<a href="http://www.genome.ad.jp/dbget-bin/www_bfind?epd">http://www.genome.ad.jp/dbget-bin/www_bfind?epd</a>
-
-<P>
-<DT><B>est</B>
-<dd> Non-redundant Database of GenBank+EMBL+DDBJ EST Divisions
-
-<P>
-<DT><B>mouse ESTs</B>
-
-<P>
-
-<DT><B>human ESTs</B>
-
-<P>
-<DT><B>other ESTs</B>
-
-<P>
-<DT><B>genpept</B>
-<DD>GENPEPT peptide database
-
-<P>
-<DT><B>gss</B>
-<dd>Genome Survey Sequence, includes single-pass genomic data, exon-trapped
-sequences, and Alu PCR sequences.
-
-<P>
-<dt><b>htgs</b>
-
-<dd> High Throughput Genomic Sequences
-
-<P>
-<dt><b>kabat</b>
-<dd>Kabat's database of peptide and nucleotide
-sequences of immunological interest.
-
-<P>
-<dt><b>mito</b>
-<dd>Database of mitochondrial sequences
-
-<P>
-<DT><B>month</B>
-<DD>Peptide: All new or revised GenBank CDS translation+PDB+SwissProt+PIR released in 
-the last 30 days.
-<DD>Nucleotide: All new or revised GenBank+EMBL+DDBJ+PDB sequences released in the last
-30 days.
-
-<P>
-<DT><B>nr</B>
-
-<dd>Peptide: All non-redundant GenBank CDS translations+PDB+SwissProt+PIR
-<DD>Nucleotide: All Non-redundant GenBank+EMBL+DDBJ+PDB sequences (but
-no EST's or STS's)
-
-<P>
-<DT><B>pdb</B>
-<dd>Sequences (peptide and nucleotide) derived from the 3-dimensional structure
-<A HREF=http://www.rcsb.org/pdb>Protein Data Bank</A>.
-
-<P>
-<DT><B>sts</B>
-<dd>Non-redundant Database of GenBank+EMBL+DDBJ STS Divisions
-
-<P>
-<DT><B>S. cerevisiae (yeast)</B>
-<dd>Yeast (Saccharomyces cerevisiae) peptide and nucleotide sequences.
-
-<P>
-
-<DT><B>swissprot</B> 
-<dd>The last major release of the SWISS-PROT peptide sequence 
-database (no updates).
-
-<P>
-<dt><b>vector</b>
-<dd>Vector subset of GenBank(R), NCBI, in 
-<A HREF=ftp://ftp.ncbi.nih.gov/blast/db/> ftp://ftp.ncbi.nih.gov/blast/db/</A>.
-
-
-</DL>
-
-<A NAME=genbank></A>
-<HR>
-<H3> Single Organism Databases</H3>
-
-&nbsp&nbsp&nbsp&nbsp
-<P>
-<DT><B>Arabadopis thaliana</B>
-<DD>Peptide and nucleotide sequences from "ftp://ftp.arabidopsis.org/home/tair/Sequences/blast_datasets" for <I>Arabadopis thaliana</I>.
-
-
-
-<A NAME=genbank></A>
-<HR>
-<H3> Genbank Single Organism Databases</H3>
-
-&nbsp&nbsp&nbsp&nbsp
-<B>Single organism peptide (*.faa files) and nucleotide (*.fna files) from 
-<A HREF=ftp://ftp.ncbi.nih.gov/genbank/genomes/README> Genbank.</A></B>
-<HR>
-
-<P>
-<DT><B>Aeropyrum pernix K1</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Aeropyrum pernix K1</I>.
-
-<P>
-<DT><B>Archaeoglobus fulgidus</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Archaeoglobus fulgidus</I>.
-
-
-<P>
-<DT><B>Aquifex aeolicus</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Aquifex aeolicus</I>.
-
-<P>
-<DT><B>Aquifex aeolicus ece1</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Aquifex aeolicus ece1</I>.
-
-<P>
-<DT><B>Borrelia burgdorferi</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Borrelia burgdorferi</I>.
-
-
-<P>
-<DT><B>Borrelia burgdorferi 11 plasmids</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Borrelia burgdorferi 11 plasmids</I>.
-
-<P>
-<DT><B>Bacillus subtilis</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Bacillus subtilis</I>.
-
-<P>
-<DT><B>Chlamydia trachomatis</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydia trachomatis</I>.
-
-
-<P>
-<DT><B>Chlamydia muridarum</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydia muridarum</I>.
-
-<P>
-<DT><B>Chlamydia pneumoniae</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydia pneumoniae</I>.
-
-<P>
-<DT><B>Chlamydophila pneumoniae AR39</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydophila pneumoniae AR39</I>.
-
-
-<P>
-<DT><B>Chlamydophila pneumoniae J138</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Chlamydophila pneumoniae J138</I>.
-
-<P>
-<DT><B>Deinococcus radiodurans R1 chromosome 1</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Deinococcus radiodurans R1 chromosome 1</I>.
-
-<P>
-<DT><B>Escherichia coli</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Escherichia coli</I>.
-
-
-<P>
-<DT><B>Haemophilus influenzae </B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Haemophilus influenzae </I>.
-
-<P>
-<DT><B>Helicobacter pylori 26695</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Helicobacter pylori 26695</I>.
-
-<P>
-<DT><B>Helicobacter pylori strain J99</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Helicobacter pylori strain J99</I>.
-
-
-<P>
-<DT><B>Mycoplasma genitalium</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Mycoplasma genitalium</I>.
-
-<P>
-<DT><B>Methanococcus jannaschii</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Methanococcus jannaschii</I>.
-
-<P>
-<DT><B>Methanococcus jannaschii large extrachromosomal element</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Methanococcus jannaschii large extrachromosomal element</I>.
-
-
-<P>
-<DT><B>Methanococcus jannaschii small extrachromosomal element</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Methanococcus jannaschii small extrachromosomal element</I>.
-
-<P>
-<DT><B>Mycoplasma pneumoniae</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Mycoplasma pneumoniae</I>.
-
-<P>
-<DT><B>Methanobacterium thermoautotrophicum</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Methanobacterium thermoautotrophicum</I>.
-
-
-<P>
-<DT><B>Mycobacterium tuberculosis H37Rv</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Mycobacterium tuberculosis H37Rv</I>.
-
-<P>
-<DT><B>Neisseria meningitidis serogroup B strain MC58</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Neisseria meningitidis serogroup B strain MC58</I>.
-
-<P>
-<DT><B>Neisseria meningitidis serogroup A strain Z2491</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Neisseria meningitidis serogroup A strain Z2491</I>.
-
-
-<P>
-<DT><B>Pyrococcus abyssi</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Pyrococcus abyssi</I>.
-
-<P>
-<DT><B>Pyrococcus horikoshii</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Pyrococcus horikoshii</I>.
-
-<P>
-<DT><B>Rhizobium sp. NGR234 complete plasmid sequence</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Rhizobium sp. NGR234 complete plasmid sequence</I>.
-
-
-<P>
-<DT><B>Rickettsia prowazekii strain Madrid E</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Rickettsia prowazekii strain Madrid E</I>.
-
-<P>
-<DT><B>Synechocystis PCC6803</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Synechocystis PCC6803</I>.
-
-<P>
-<DT><B>Thermotoga maritima</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Thermotoga maritima</I>.
-
-
-<P>
-<DT><B>Treponema pallidum</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Treponema pallidum</I>.
-
-<P>
-<DT><B>Ureaplasma urealyticum</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Ureaplasma urealyticum</I>.
-
-<P>
-<DT><B>Xylella fastidiosa</B>
-<DD>Peptide and nucleotide sequences from Genbank for <I>Xylella fastidiosa</I>.
-
-
-
-<A NAME=upstream></A>
-<HR>
-<H3> Upstream Sequence Databases </H3> 
-&nbsp&nbsp&nbsp&nbsp
-<B>Nucleotide sequences located upstream from the coding region of a gene. 
-Each database contains one sequence for each known gene in a particular organism.  
-The origin is at the start codon.  The given range of sequence was extracted using
-the <A HREF=http://rsat.scmbb.ulb.ac.be/rsat/>
-"retrieve sequence"</A> tool (except for Mouse and Human which are from
-<A HREF="http://arep.med.harvard.edu/labgc/adnan/hsmmupstream/"> George Church Lab
-</A> at Harvard Medical School.)
-Negative numbers refer to base pairs upstream of the origin, positive numbers to
-base pairs downstream from the origin. </B>
-<HR>
-
-<P>
-<DT><B> B. subtilis (upstream) </B>
-<DD> Sequence in the range of -500 to +50 relative to the start codon of each gene.
-
-<P>
-<DT><B> E. coli K12 (upstream) </B>
-<DD>Sequence in the range of -500 to +50 relative to the start codon of each gene.
-
-<P>
-<DT><B> S. cerevisiae (upstream) </B>
-<DD> Sequence in the range of -950 to +50 relative to the start codon of each gene.
-
-
-<P>
-<DT><B> S. cerevisiae (upstream) </B>
-<DD> Sequence in the range of -950 to +50 relative to the start codon of each gene.
-
-<P>
-<DT><B> Human (upstream) </B>
-<DD> 5-kb upstream sequences (promoter regions)
-
-<P>
-<DT><B> Mouse (upstream) </B>
-<DD> 5-kb upstream sequences (promoter regions)
-
-
-
-<HR>
-
-<A HREF="cgi-bin/mast.cgi"><B>Search using MAST</B></A>
-<BR>
-<A href="mast-intro.html"><B>MAST introduction</B></A>
-<BR>
-<A HREF="intro.html"><B>MEME SYSTEM introduction</B></A>
-
-<script src="template-footer.js" type="text/javascript"></script>
-</BODY>
-</HTML>
-
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Databases available for MAST search</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="body">
+    <table class="maintable">
+      <tr>
+        <td class="menubase">
+          <div id="menu">
+            <script src="meme-suite-menu.js" type="text/javascript"></script>
+          </div>
+        </td>
+        <td class="maintablewidth">
+          <div id="main">
+            <script src="meme-suite-logo.js" type="text/javascript"></script>
+            <h1>MAST -- Motif Alignment and Search Tool</h1>
+            <h2><i>Motif search tool</i></h2>
+            <hr />
+            <h1 align="center">Sequence databases available for MAST
+            search</h1>
+            <hr />
+            <h3>The sequence databases that MAST can search are grouped into
+            three categories:</h3>
+            <ul>
+            <li><a href="#assorted">Assorted Databases</a><br />
+            Various peptide and nucleotide databases, including those
+            searchable by NCBI BLAST.</li>
+            <li><a href="#genbank">Genbank Single Organism Databases</a><br />
+            Single organism peptide and nucleotide databases from Genbank.</li>
+            <li><a href="#upstream">Upstream Sequence Databases</a><br />
+            Nucleotide sequences located upstream from known genes.</li>
+            </ul>
+            <a name="assorted"></a>
+            <hr />
+            <h3>Assorted Databases</h3>
+            &nbsp;&nbsp;&nbsp;&nbsp; <b>Various peptide and nucleotide
+            databases, including those searchable by NCBI BLAST.</b>
+            <hr />
+            <dl>
+            <dt><b>alu</b></dt>
+            <dd>Select Alu repeats from REPBASE, suitable for masking Alu
+            repeats from quer y sequences. It is available by anonymous FTP
+            from ncbi.nih.gov (under the /pub/jmc/alu directory). See "Alu
+            alert" by Claverie and Makalowski, Nature v ol. 371, page 752
+            (1994).</dd>
+            <dt><b>C. elegans (coding)</b></dt>
+            <dd>Wormpep: predicted proteins from the Caenorhabditis elegans
+            genome sequencing project; <a href=
+            "http://www.sanger.ac.uk/Projects/C_elegans/wormpep/">http://www.sanger.ac.uk/Projects/C_elegans/wormpep</a>
+            for more information</dd>
+            <dt><b>C. elegans - coding</b></dt>
+            <dd>the DNA sequences from which the Wormpep protein sequences are
+            derived (effectively the cDNA sequence BUT with no UTRs); see
+            <a href=
+            "http://www.sanger.ac.uk/Projects/C_elegans/wormpep/">http://www.sanger.ac.uk/Projects/C_elegans/wormpep</a>
+            for more information</dd>
+            <dt><b>Drosophila</b></dt>
+            <dd>Drosophila genome proteins and nucleotides provided by Celera
+            and Berkeley <a href="http://www.fruitfly.org">Drosophila Genome
+            Project (BDGP)</a>.</dd>
+            <dt><b>E. coli</b></dt>
+            <dd>Complete E. coli genome proteins and nucleotides from <a href=
+            "ftp://ftp.ncbi.nih.gov/blast/db/">NCBI BLAST databases</a>.</dd>
+            <dt><b>epd</b></dt>
+            <dd>Eucaryotic Promoter Database found on the web at <a href=
+            "http://www.genome.ad.jp/dbget-bin/www_bfind?epd">http://www.genome.ad.jp/dbget-bin/www_bfind?epd</a></dd>
+            <dt><b>est</b></dt>
+            <dd>Non-redundant Database of GenBank+EMBL+DDBJ EST Divisions</dd>
+            <dt><b>mouse ESTs</b><br /></dt>
+            <dt><b>human ESTs</b><br /></dt>
+            <dt><b>other ESTs</b><br /></dt>
+            <dt><b>genpept</b></dt>
+            <dd>GENPEPT peptide database</dd>
+            <dt><b>gss</b></dt>
+            <dd>Genome Survey Sequence, includes single-pass genomic data,
+            exon-trapped sequences, and Alu PCR sequences.</dd>
+            <dt><b>htgs</b></dt>
+            <dd>High Throughput Genomic Sequences</dd>
+            <dt><b>kabat</b></dt>
+            <dd>Kabat's database of peptide and nucleotide sequences of
+            immunological interest.</dd>
+            <dt><b>mito</b></dt>
+            <dd>Database of mitochondrial sequences</dd>
+            <dt><b>month</b></dt>
+            <dd>Peptide: All new or revised GenBank CDS
+            translation+PDB+SwissProt+PIR released in the last 30 days.</dd>
+            <dd>Nucleotide: All new or revised GenBank+EMBL+DDBJ+PDB sequences
+            released in the last 30 days.</dd>
+            <dt><b>nr</b></dt>
+            <dd>Peptide: All non-redundant GenBank CDS
+            translations+PDB+SwissProt+PIR</dd>
+            <dd>Nucleotide: All Non-redundant GenBank+EMBL+DDBJ+PDB sequences
+            (but no EST's or STS's)</dd>
+            <dt><b>pdb</b></dt>
+            <dd>Sequences (peptide and nucleotide) derived from the
+            3-dimensional structure <a href="http://www.rcsb.org/pdb">Protein
+            Data Bank</a>.</dd>
+            <dt><b>sts</b></dt>
+            <dd>Non-redundant Database of GenBank+EMBL+DDBJ STS Divisions</dd>
+            <dt><b>S. cerevisiae (yeast)</b></dt>
+            <dd>Yeast (Saccharomyces cerevisiae) peptide and nucleotide
+            sequences.</dd>
+            <dt><b>swissprot</b></dt>
+            <dd>The last major release of the SWISS-PROT peptide sequence
+            database (no updates).</dd>
+            <dt><b>vector</b></dt>
+            <dd>Vector subset of GenBank(R), NCBI, in <a href=
+            "ftp://ftp.ncbi.nih.gov/blast/db/">ftp://ftp.ncbi.nih.gov/blast/db/</a>.</dd>
+            </dl>
+            <a name="genbank"></a>
+            <hr />
+            <h3>Single Organism Databases</h3>
+            &nbsp;&nbsp;&nbsp;&nbsp;
+            <dl>
+            <dt><b>Arabadopis thaliana</b></dt>
+            <dd>Peptide and nucleotide sequences from
+            "ftp://ftp.arabidopsis.org/home/tair/Sequences/blast_datasets" for
+            <i>Arabadopis thaliana</i>. <a name="genbank"></a></dd>
+            </dl>
+            <hr />
+            <h3>Genbank Single Organism Databases</h3>
+            &nbsp;&nbsp;&nbsp;&nbsp; <b>Single organism peptide (*.faa files)
+            and nucleotide (*.fna files) from <a href=
+            "ftp://ftp.ncbi.nih.gov/genbank/genomes/README">Genbank.</a></b>
+            <hr />
+            <dl>
+            <dt><b>Aeropyrum pernix K1</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Aeropyrum
+            pernix K1</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Archaeoglobus fulgidus</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Archaeoglobus fulgidus</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Aquifex aeolicus</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Aquifex
+            aeolicus</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Aquifex aeolicus ece1</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Aquifex
+            aeolicus ece1</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Borrelia burgdorferi</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Borrelia
+            burgdorferi</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Borrelia burgdorferi 11 plasmids</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Borrelia
+            burgdorferi 11 plasmids</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Bacillus subtilis</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Bacillus
+            subtilis</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Chlamydia trachomatis</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Chlamydia
+            trachomatis</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Chlamydia muridarum</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Chlamydia
+            muridarum</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Chlamydia pneumoniae</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Chlamydia
+            pneumoniae</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Chlamydophila pneumoniae AR39</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Chlamydophila pneumoniae AR39</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Chlamydophila pneumoniae J138</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Chlamydophila pneumoniae J138</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Deinococcus radiodurans R1 chromosome 1</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Deinococcus radiodurans R1 chromosome 1</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Escherichia coli</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Escherichia coli</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Haemophilus influenzae</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Haemophilus influenzae</i> .</dd>
+            </dl>
+            <dl>
+            <dt><b>Helicobacter pylori 26695</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Helicobacter pylori 26695</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Helicobacter pylori strain J99</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Helicobacter pylori strain J99</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Mycoplasma genitalium</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Mycoplasma
+            genitalium</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Methanococcus jannaschii</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Methanococcus jannaschii</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Methanococcus jannaschii large extrachromosomal
+            element</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Methanococcus jannaschii large extrachromosomal
+            element</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Methanococcus jannaschii small extrachromosomal
+            element</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Methanococcus jannaschii small extrachromosomal
+            element</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Mycoplasma pneumoniae</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Mycoplasma
+            pneumoniae</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Methanobacterium thermoautotrophicum</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Methanobacterium thermoautotrophicum</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Mycobacterium tuberculosis H37Rv</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Mycobacterium tuberculosis H37Rv</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Neisseria meningitidis serogroup B strain MC58</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Neisseria
+            meningitidis serogroup B strain MC58</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Neisseria meningitidis serogroup A strain Z2491</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Neisseria
+            meningitidis serogroup A strain Z2491</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Pyrococcus abyssi</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Pyrococcus
+            abyssi</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Pyrococcus horikoshii</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Pyrococcus
+            horikoshii</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Rhizobium sp. NGR234 complete plasmid sequence</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Rhizobium
+            sp. NGR234 complete plasmid sequence</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Rickettsia prowazekii strain Madrid E</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Rickettsia
+            prowazekii strain Madrid E</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Synechocystis PCC6803</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for
+            <i>Synechocystis PCC6803</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Thermotoga maritima</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Thermotoga
+            maritima</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Treponema pallidum</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Treponema
+            pallidum</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Ureaplasma urealyticum</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Ureaplasma
+            urealyticum</i>.</dd>
+            </dl>
+            <dl>
+            <dt><b>Xylella fastidiosa</b></dt>
+            <dd>Peptide and nucleotide sequences from Genbank for <i>Xylella
+            fastidiosa</i>. <a name="upstream"></a></dd>
+            </dl>
+            <hr />
+            <h3>Upstream Sequence Databases</h3>
+            &nbsp;&nbsp;&nbsp;&nbsp; <b>Nucleotide sequences located upstream
+            from the coding region of a gene. Each database contains one
+            sequence for each known gene in a particular organism. The origin
+            is at the start codon. The given range of sequence was extracted
+            using the <a href="http://rsat.scmbb.ulb.ac.be/rsat/">"retrieve
+            sequence"</a> tool (except for Mouse and Human which are from
+            <a href=
+            "http://arep.med.harvard.edu/labgc/adnan/hsmmupstream/">George
+            Church Lab</a> at Harvard Medical School.) Negative numbers refer
+            to base pairs upstream of the origin, positive numbers to base
+            pairs downstream from the origin.</b>
+            <hr />
+            <dl>
+            <dt><b>B. subtilis (upstream)</b></dt>
+            <dd>Sequence in the range of -500 to +50 relative to the start
+            codon of each gene.</dd>
+            </dl>
+            <dl>
+            <dt><b>E. coli K12 (upstream)</b></dt>
+            <dd>Sequence in the range of -500 to +50 relative to the start
+            codon of each gene.</dd>
+            </dl>
+            <dl>
+            <dt><b>S. cerevisiae (upstream)</b></dt>
+            <dd>Sequence in the range of -950 to +50 relative to the start
+            codon of each gene.</dd>
+            </dl>
+            <dl>
+            <dt><b>S. cerevisiae (upstream)</b></dt>
+            <dd>Sequence in the range of -950 to +50 relative to the start
+            codon of each gene.</dd>
+            </dl>
+            <dl>
+            <dt><b>Human (upstream)</b></dt>
+            <dd>5-kb upstream sequences (promoter regions)</dd>
+            </dl>
+            <dl>
+            <dt><b>Mouse (upstream)</b></dt>
+            <dd>5-kb upstream sequences (promoter regions)</dd>
+            </dl>
+            <script src="template-footer.js" type="text/javascript"></script>
+          </div>
+        </td>
+      </tr>
+    </table>
+   </body>
+</html>

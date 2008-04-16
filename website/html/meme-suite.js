@@ -10,8 +10,8 @@
  *
  */
 
-document.write("<td class=menubase>");
-document.write("<div id=menu>");
+//document.write("<td class='menubase'>");
+//document.write("<div id='menu'>");
 
 /* 
    Note: all relative links require "html_path+" to work in both
@@ -265,5 +265,5 @@ get_element = document.all ?
 
 new tree (TREE_ITEMS, TREE_TPL);
 
-document.write("</div>");
-document.write("</td>");
+//document.write("</div>");
+//document.write("</td>");

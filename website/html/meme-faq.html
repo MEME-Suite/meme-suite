@@ -1,4 +1,4 @@
-<!---
+<!--
 ##
 ## $Id$
 ##
@@ -10,95 +10,72 @@
 ## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
---->
-
-<HTML>
-
-<HEAD>
-<TITLE> MEME - FAQ</TITLE>
-</HEAD>
-
-<BODY>
-
-<HR>
-
-<H3>Frequently Asked Questions</H3>
-
-<!-- 
-Developers: When you add a new question, 
-1) Update next available tag section by adding 1.
-2) Add the question first to the table of contents. 
-3) Add the question and answer to the answers section.
 -->
-
-<!--
-Next available tag: Q002
--->
-
-<HR>
-
-<!-- Table of Contents -->
-<UL>
-  <LI> <A HREF="#Q001"> 
-    <B>Q.</B> Why don't the motif  occurrences in the "Summary of Motifs" block
-    diagrams match the occurrences shown in the individual motif block diagrams?
-</UL>
-
-<HR>
-
-<!-- Answers -->
-
-<UL>
-
-<A NAME="#Q001"></A>
-  <LI> 
-    <B>Q.</B> Why don't the motif  occurrences in the "Summary of Motifs" block
-    diagrams match the occurrences shown in the individual motif block diagrams?
-    <P>
-    <B>A.</B> This is a feature, not a bug.  The motif occurrences shown for a motif
-    in its section of the output are the ones discovered by the MEME algorithm.  These
-    occurrences are then used to create a position specific scoring matrix (PSSM) for the motif.
-    The PSSMs for all of the motifs discovered by MEME are then used to search for
-    non-overlapping sets of occurrences of motifs with p-values under 0.0001 using the MAST
-    algorithm.  These are displayed in the "Summary of Motifs" block diagram.   Individual
-    motif occurrences will sometimes be missing from the "Summary of Motifs" block diagram
-    because of the non-overlapping or minimum p-value requirements.  Conversely, there may
-    be motif occurrences in the summary diagram that were not discovered by the MEME 
-    algorithm.
-
-</UL>
-
-</TABLE>
-<HR>
-Click here for 
-<A HREF="mast-intro.html"><B>more information</B></A> 
-on <B>MAST</B>.
-
-<BR>
-Return to 
-<A HREF="intro.html"><B>MEME SYSTEM introduction</B></A>.
-
-<HR>
-<TABLE>
-<B>Developed and maintained by: </B>
-<TR>
-<TD><a href="http://infopath.ucsd.edu">
-<img src="images/ucsd_logo.png" border="0" alt="[UCSD logo]" hspace="10"></a>
-<TD><a href="http://www.sdsc.edu">
-<img src="images/sdsc_logo.png" border="0" alt="[SDSC logo]" hspace="10"></a>
-<TD><a href="http://www.uq.edu.au">
-<img src="images/uq_logo.png" border="0" alt="[UQ logo]" hspace="10"></a>
-<TD><a href="http://nbcr.net">
-<img src="images/host_logo.png" border="0" alt="[HOST logo]" hspace="10"></a>
-</TR>
-</TABLE>
-
-<P>
-<I>Please send comments and questions to:
-<A HREF="mailto:meme@nbcr.net">MEME support</A>.</B>
-
-<HR>
-
-</FORM>
-</BODY>
-</HTML>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>MEME - FAQ</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="body">
+    <table class="maintable">
+      <tr>
+        <td class="menubase">
+          <div id="menu">
+            <script src="meme-suite-menu.js" type="text/javascript"></script>
+          </div>
+        </td>
+        <td class="maintablewidth">
+          <div id="main">
+            <script src="meme-suite-logo.js" type="text/javascript"></script>
+            <h1>Frequently Asked Questions</h1>
+            <!-- 
+            Developers: When you add a new question, 
+            1) Update next available tag section by adding 1.
+            2) Add the question first to the table of contents. 
+            3) Add the question and answer to the answers section.
+            -->
+            <!--
+            Next available tag: Q002
+            -->
+            <hr />
+            <!-- Table of Contents -->
+            <ul>
+            <li><a href="#Q001"><b>Q.</b> Why don't the motif occurrences in
+            the "Summary of Motifs" block diagrams match the occurrences shown
+            in the individual motif block diagrams?</a></li>
+            </ul>
+            <hr />
+            <!-- Answers -->
+            <ul>
+            <li style="list-style: none"><a name="Q001"></a></li>
+            <li><b>Q.</b> Why don't the motif occurrences in the "Summary of
+            Motifs" block diagrams match the occurrences shown in the
+            individual motif block diagrams?
+            <p><b>A.</b> This is a feature, not a bug. The motif occurrences
+            shown for a motif in its section of the output are the ones
+            discovered by the MEME algorithm. These occurrences are then used
+            to create a position specific scoring matrix (PSSM) for the motif.
+            The PSSMs for all of the motifs discovered by MEME are then used to
+            search for non-overlapping sets of occurrences of motifs with
+            p-values under 0.0001 using the MAST algorithm. These are displayed
+            in the "Summary of Motifs" block diagram. Individual motif
+            occurrences will sometimes be missing from the "Summary of Motifs"
+            block diagram because of the non-overlapping or minimum p-value
+            requirements. Conversely, there may be motif occurrences in the
+            summary diagram that were not discovered by the MEME algorithm.</p>
+            </li>
+            </ul>
+            <hr />
+            Click here for <a href="mast-intro.html"><b>more
+            information</b></a> on <b>MAST</b>.<br />
+            Return to <a href="intro.html"><b>MEME SYSTEM introduction</b></a>.
+            <script src="template-footer.js" type="text/javascript"></script>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

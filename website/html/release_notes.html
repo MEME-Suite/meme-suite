@@ -1,0 +1,665 @@
+<!--
+##
+## $Id: release_notes.html 2366 2008-01-23 01:34:56Z cegrant $
+##
+## $Log$
+## Revision 1.15  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.14.6.2  2006/03/01 19:35:21  nadya
+## add changes and fixes for v 3.5.2
+##
+## Revision 1.14.6.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
+## Revision 1.14  2005/12/16 23:44:10  nadya
+## add note about mac support. Rm bad entries form previously committed version
+##
+## Revision 1.13  2005/12/16 05:14:02  tbailey
+## Added CYGWIN support.
+##
+## Revision 1.12  2005/12/15 21:13:53  nadya
+## initial revision.
+## This file should go on the web download site.
+##
+## Revision 1.11  2005/12/01 03:54:53  tbailey
+## Add JASPAR search button to New Features section for next release.
+##
+## Revision 1.10  2005/10/13 21:14:53  nadya
+## add bug fixes for Globals.pm and meme-explanation.html
+##
+## Revision 1.9  2005/10/08 00:35:24  nadya
+## add notes for v.3.5.1
+## restore desription of bug in v3.5.0 (binary and scripts names)
+##
+## Revision 1.8  2005/09/28 21:00:23  nadya
+## rm usage changes section from v 3.5.0. Update layout throughout.
+##
+## Revision 1.6  2005/09/27 00:51:04  nadya
+## add usage changes (meme vs. meme.csh)
+##
+## Revision 1.5  2005/09/21 21:34:50  nadya
+## add comments on improvements/changes
+##
+## Revision 1.4  2005/09/19 06:08:03  wilfred
+## fixed typos and other grammar issues
+##
+## Revision 1.3  2005/09/16 04:54:51  wilfred
+## updated release notes
+##
+## Revision 1.2  2005/09/16 01:23:42  wilfred
+## updated release note for version 3.5
+##
+## Revision 1.1.1.1  2005/07/31 20:19:18  nadya
+## Importing from meme-3.0.14, and adding configure/make
+##
+##
+-->
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>MEME Suite - Release Notes</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="body">
+    <table class="maintable">
+      <tr>
+        <td class='menubase'>
+          <div id='menu'>
+            <script src="meme-suite-menu.js" type="text/javascript">></script>
+          </div>
+        </td>
+        <td class="maintablewidth">
+          <div id="main">
+            <script src="meme-suite-logo.js" type="text/javascript">></script>
+            <h2>MEME Suite System Release Notes </h2>
+            <hr />
+            <p>
+            <b>MEME version 3.5.7 -- December 14, 2007</b>
+            </p>
+            <ul>
+              <li><b> New Features and Enhancements </b>
+                <ul>
+                  <li>Parallel MEME is compiled when no scheduler is found but MPICH is detected.</li>
+                  <li>Opal integration with meme.</li>
+                  <li>Added --enable-webservice=&lt;path_to_build-opal.xml&gt; configure flag.  
+                  Used to automate deployment of MEME inside an Opal installation as a web service.</li>
+                  <li>Added --enable-web=&lt;opal_url&gt; configure flag.  
+                  Used to enable building of the MEME web portal.  
+                  A URL for an Opal-exposed MEME web service must be entered.</li>
+                </ul>
+              </li>
+            </ul>
+            <hr/>
+            <p>
+            <b>MEME version 3.5.5 -- May 31, 2007</b>
+            </p>
+            <ul>
+              <li><b> New Features and Enhancements </b>
+                <ul>
+                  <li>MAST -hit_list can now handle very long sequences
+              and prints ALL hits regardless of the sequence E-value cutoff.
+              It splits them into "swaths".  The -hit_list switch now
+              overrides the -seqp switch, and hits are NOT sorted
+              by the E-value of the sequence.</li>
+                </ul></li>
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 3.5.4 -- September 21, 2006 </b>
+            </p>
+            <ul>
+              <li><b> New Features and Enhancements </b>
+                <ul>
+                  <li>Changed the MAST -hit_list behavior to print ONLY a list
+              of the non-overlapping significant motif matches in each
+              sequence in a machine-readable format.  
+              (More complete documentation is given in the MAST "usage"
+              message.  Type "mast" on the UNIX command line to see the usage message.)
+              An example of the (complete) output of MAST using the -hit_list switch is:
+                  <pre>
+              # All non-overlapping hits in all sequences.
+              # sequence_name motif hit_start hit_end score hit_p-value
+              ce1cg -2 8 22  1459.90 1.67e-06
+              ara +2 2 16  1661.18 5.04e-08
+              bglr1 +2 1 15  1274.97 1.42e-05
+              cya -2 19 33  1101.37 6.64e-05
+              gale +2 5 19  1076.21 8.11e-05
+              ilv -2 6 20  1098.85 6.78e-05
+              malk +2 37 51  1085.02 7.56e-05
+              ompa +2 5 19  1583.18 2.43e-07
+              # mast tests/meme.crp0.oops tests/crp0.s -stdout -hit_list -m 2
+                  </pre></li>
+                  <li>New "regular expression" section added to each MEME motif.</li>
+                </ul></li>
+              <li><b>Bug fixes </b>
+                <ul>
+                  <li>Fixed printing of command name in MAST results.</li>
+                  <li>Fixed the handling of the "View FASTA", "View RAW" and "View motif summary"
+                  buttons on the MEME form.</li>
+                  <li>Improved documentation of the "Motif Summary" section of MEME output.</li>
+                  <li>Fixed bug that prevented having multiple MEME and MAST servers running on a
+                  single host by different users.  Each server is distinguished by the socket number
+                  it listens on.</li>
+                </ul></li>
+             <li><b>Known Issues </b>
+              <ul>
+                <li>The "MetaMEME" button on the top of MEME results page is still not functional.
+                Users are advised to go to the MetaMEME web site and submit manually at this time.
+                </li>
+                <li>MAST: Uploaded file names containg quotation marks may cause the search to
+                fail.</li>
+                <li>MAST: Uploaded sequences in DOS/Windows format may cause the search to fail.</li>
+              </ul></li>
+            </ul>
+
+            <hr/>
+
+            <p>
+            <b>MEME version 3.5.3 -- April 20, 2006</b>
+            </p>
+            <ul>
+              <li><b> New Features and Enhancements </b>
+              <ul>
+                <li>The capability to search three JASPAR databases of DNA motifs
+                    for matches to a MEME-discovered motif has been added to the MEME
+                    output form.  Pressing the 'COMPARE PSPM' button on the results
+                    form of a MEME search of DNA sequences will submit the selected
+                    motif PSPM to the JASPAR 'Compare' server.  This will allow you
+                    to determine if your motif is similar to any known motifs contained
+                    in one of the three JASPAR motif databases.</li>
+              </ul></li>
+
+             <li><b>Bug fixes </b>
+              <ul>
+                <li>The "MAST" button on the top of MEME results page now automatically loads the
+                motifs from the MEME results for MAST search. A user only needs to choose the database
+                (uploaded or server side) to search against.</li>
+              </ul></li>
+             <li><b>Known Issues </b></li>
+
+            </ul>
+
+            <hr/>
+
+            <p>
+            <b>MEME version 3.5.2 -- March 1, 2006</b>
+            </p>
+            <ul>
+              <li><b> New Features and Enhancements </b>
+              <ul>
+                <li>Newly designed web insterface using javascript and css styling.</li>
+                <li>Add support for Macos X server startup.</li>
+                <li>Add meme-install.html with detailed explanation of installation
+                  procedures.</li>
+              </ul></li>
+
+              <li><b>Bug fixes </b> 
+              <ul>
+                <li>In "configure" remove check dependency on parallele condition when 
+                  creating server executables.</li>
+                <li>Path to images/ in cgi scripts.</li>
+                <li>Description syntax in linux startup script meme.linux.</li>
+                <li>Provide fix for a cygwin's new line representation when searching strings.</li>
+                <li>Bug in e_step (oops.c)</li>
+              <li>Bug caused by typo "MEME_BINbin"</li>
+              <li>Remove use of min() in meme.pl</li>
+              <li>Remove obsolete argument sample_prob from subseq7()</li>
+              <li>Remove OS-dependent declarations of accept(), bind(), connect(), 
+                  socket(), listen(), htons(). They are defined in system header files.</li>
+
+
+              </ul></li>
+
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 3.5.1 -- December 15, 2005 </b>
+            </p>
+            <ul>
+              <li>
+              <b>Bug fixes </b> 
+                <ul>
+                  <li>Revert binary and scripts names to what they used to be in version prior to 3.5.0.
+                      The binary executables have an extension ".bin", and the shell scripts have
+                      their extension ".csh" removed. This allows to keep compatibility with
+                      earlier versions.</li>
+                  <li>Change startup scripts to start servers as a user specified during configuration.
+                      If none were specified, then the uid of the user who runs configure will be
+                      used.</li>
+                  <li>Always install files in etc/. </li>
+                  <li>Always install Globals.pm in lib/perl/.</li>
+                  <li>Move meme-explanation.html from web/html/ to etc/. This allows to run scripts that do
+                      conversion to html when web site is not installed.</li>
+                </ul>
+              </li>
+
+              <li>
+              <b>Enhancements</b> 
+                <ul>
+                  <li> Added support for Macos X (serial verison only, without server)</li>
+                  <li> Users can now compare DNA motifs to the motifs in the JASPAR database of transcription
+                factor binding site motifs.  A button is provided in the PSPM section of each DNA motif
+                on the MEME output form for this purpose.  Clicking on the "Compare PSPM x to known motifs
+                in JASPAR database" sends the motif to the JASPAR website, which returns any similar motifs
+                that are found.</li>
+                  <li>Add meme_config.csh file that is used automatically by csh scripts to set
+                      needed environment variables.</li>
+                  <li>Move job.out file (created when SGE scheduler is used) to LOGS/</li>
+                  <li>Add '--with-serial' option to 'configure.ac' for compiling only serial
+                  version</li>
+                  <li>Disable installlation of web by default. To install use --with-web configure
+                  option.</li>
+                  <li>Lower prerequisite verison for autoconf to 2.53, and add missing functions in m4/.
+                      Add check for autoconf verison in bootstrap, and use m4 functions when
+                      needed.</li>
+                  <li>Change option '--with-mpi' to '--with-mpidir'</li>
+                </ul>
+              </li>
+
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 3.5.0 -- September 15, 2005 </b>
+            </p>
+            <p>This is the <b>12th year of MEME development</b>. The current anniversary maintenance release 
+               for MEME contains a number of improvements to the installation and configuration of MEME/MAST 
+               servers and clients. Thanks to Nadya Williams of SDSC/NBCR for this work.
+            </p>
+            <ul>
+              <li>
+                <b>Refactoring of installation and configuration</b> 
+                <ul>
+                  <li>Restructure source directory tree to ease configuration.</li>
+                  <li>Highly simplified and optimized installation and configuration for MEME and MAST servers 
+                      and clients using GNU autoconf/automake tools. </li>
+                  <li>Multiple configuration options available via arguments to "configure".</li>
+                  <li>Default installation of MEME, MAST server and clients, as well as the web
+                  site.</li>
+                  <li>Separate installatiion of server, client or web site if desired.</li>
+                  <li>Create a small test suite for 'make test'.</li>
+                  <li>Implement procedures for standard 'configure', 'make', 'make test', and 'make
+                  install'.</li>
+                  <li>Create scripts to run MEME/MAST servers as services, and automatically restarted them 
+                      when physical host server reboots. Currenly, Linux and SunOS are supported.</li>
+                  <li>Simplified start of the servers with 'start-mast' and 'start-meme' scripts.</li>
+                  <li>Encapsulate site-specific variables in Globals.pm for perl scripts 
+                      and in meme_config for sh scripts.</li>
+                  <li>Add csh and sh configuration scripts to set working environment.</li>
+                  <li>Availability as a Rocks Roll for integration with 
+                      <a href="http://www.rocksclusters.org">Rocks based cluster system</a>.</li>
+                </ul>
+              </li>
+              <li>
+                <b>Enhancements</b> 
+                <ul>
+                  <li>Sent MEME/MAST search results via an email as attachments, rather than inlined in the 
+                      message body. This allows the MEME output to be saved properly for subsequent 
+                      use with MetaMEME. It also reduces the chance of the output being modified by email 
+                      filters.</li>
+                  <li>Check email addresses for entry accuracy using javascript. Thanks to Chris 
+                      Misleh of NBCR for this feature.</li>
+                  <li>Check email addresses for valid domain names.</li>
+                  <li>Create new 'runtests' script to run all test suites. Simplify parsing of the
+                  output.</li>
+                  <li>Update FAQ(s) for MEME and MAST.</li>
+                  <li>Separate web-related files by type (html, cgi or image) and create a dir structure 
+                      to support it. This simplifies web maintenace.</li>
+                  <li>Add examples of database and motif sequences files.</li> 
+                </ul>
+              </li>
+              <li>
+                <b>Known Issues</b> 
+              <ul>
+
+                <li>The new meme and mast are binary executables, not shell scripts as they used to be. 
+                    When run with the appropriate arguments, they produce text (non-html) output. To get 
+                    the "old" behavior of meme and mast with the html output, use meme.csh and mast.csh 
+                    (without -text option). The following table gives new vs. old usage comparison. 
+            <pre>
+                           old                                      new
+                  meme myfile -dna -text &gt; meme.res       meme myfile -dna &gt; meme.res         # output will be a text file
+                  meme myfile -dna &gt; meme.res             meme.csh myfile -dna &gt; meme.res     # output will be an html file
+                  mast meme.res                           mast.csh meme.res                   # output will be an html file
+            </pre>
+              </li>
+              </ul>
+              </li>
+
+              <li>
+                <b>Support Team Members</b>
+                Wilfred W. Li, Ph.D., Nadya Williams, M.S., Chris Misleh, and Tim Bailey, Ph.D.
+              </li>
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 3.0.14 -- July, 2005 </b>
+            </p>
+            <ul>
+              <li>
+                <b>Bug Fixes</b> 
+                <ul>
+
+                  <li>an array out of bound error when MEME is run in parallel mode using certain DNA 
+                     sequences with the "look for palindromes only" option enabled. Thanks to Tim Kaiser of 
+                     SDSC/NBCR for the bug fix.</li>
+                </ul>
+              </li>
+              <li>
+                <b>User Support</b> 
+                <ul>
+                  <li>all user questions are directed to our support team meme@nbcr.net.</li>
+                </ul>
+              </li>
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 3.0 -- December, 2000 </b>
+            </p>
+
+            <ul>
+              <li> 
+                <b>MEME enhancements</b>
+                <ul>
+                  <li><b>Hypertext output:</b> MEME now reports its output in hypertext (HTML)
+                      format with appropriate internal hot links among the results and the
+                self-contained documentation on how to interpret them.  The
+                alignments are color-coded by nucleic acid or amino acid category.</li>
+                  <li><b>Direct MAST search:</b>  MEME motifs can now be used to search 
+                sequence databases using MAST simply by clicking on a button on the
+                MEME HTML output document in an HTML-capable email reader or browser.</li>
+                  <li><b>Direct BLOCKS search:</b>  MEME motifs can now be submitted to the
+                BLOCKS multiple alignment processor by clicking on a button on
+                the MEME HTML output document in an HTML-capable email reader or 
+                browser.  This allows MEME motifs to be converted to LOGOS or trees,
+                and to be used to search other databases of motifs.</li>
+                  <li><b>New objective function:</b>  MEME searches for motifs that optimize
+                the statistical significance of the log likelihood ratio of the
+                occurrences of the motif.</li>
+                  <li><b>E-values:</b>  MEME computes and reports the statistical significance
+                of motifs as the E-value of the log likelihood ratio.  This provides
+                an objective measure of how likely the motif is to be biologically
+                significant.</li>
+                  <li><b>E-value stopping criterion:</b>  MEME will now stop when a motif
+                whose E-value is above a user-given threshold is found.  This guarantees
+                that only motifs with a given E-value or better will be present in the
+                output.</li>
+                  <li><b>Handling reverse complement DNA strands:</b>  MEME now handles
+                reverse complement DNA strands correctly with all model types:
+                OOPS, ZOOPS and TCM.</li>
+                  <li><b>Handling of ambiguous characters:</b>  MEME now handles ambiguous
+                DNA and protein letters by converting them to the character "X". 
+                MEME treats the "X" character as "unknown", and correctly computes
+                the probabilities of motif occurrences containing it.</li>
+                  <li><b>Higher-order background models:</b> MEME now allows the user to
+                specify a Markov model of arbitrary order via a file of tuple 
+                frequencies.  This appears to improve the ability to discriminate 
+                between biologically interesting DNA motifs and motifs that are 
+                artifacts of the higher order statistics of DNA sequence.</li>
+                  <li><b>Multiple-alignment-based motif trimming:</b>  
+                MEME defines a motif as
+                a set of subsequences that can be correctly aligned without gaps.
+                      MEME can now trim
+                the edges of motifs based on a local multiple alignment with gaps.  MEME
+                first determines the occurrences of the motif, then aligns each
+                occurrence to the highest-scoring occurrence.  These are combined
+                into a multiple alignment, and MEME looks for a set of columns with
+                no gaps.  If a set of gapless columns at least &lt;minw&gt; wide is not
+                found, MEME searches for a set with at most 1, 2, ... etc gaps until
+                a set is found.</li>
+                  <li><b>Prior distribution on the number of occurrences:</b>  MEME now
+                places a prior on the number of occurrences that controls how
+                strong the bias towards motifs with a given number of sites is.
+                Using a prior improves the performance of MEME with DNA, where the
+                megaprior heuristic (used by default with protein sequences),
+                is not applicable.</li>
+                </ul>
+              </li>
+
+              <li>
+                <b>MAST enhancements</b>
+                <ul>
+                  <li><b>Combining DNA strands:</b>  MAST now combines the score of a 
+                site in a DNA sequence with the score of the corresponding site
+                on the reverse complement strand.  (The final score for the site
+                is the maximum of the two scores.)</li>
+                  <li><b>Scoring DNA strands separately:</b>  MAST still allows each strand
+                of a DNA sequence to be treated as a separate sequence at the
+                user's request.</li>
+                  <li><b>Ignoring reverse complement DNA:</b>  MAST also allows the user to
+                score only the given DNA strand, not scoring the reverse complement
+                strand at all.</li>
+                  <li><b>Background model:</b>  MAST now allows the user to specify the
+                background residue frequencies used for computing E-values of scores.</li>
+                  <li><b>Composition-adjusted statistics:</b>  MAST can now use a different
+                random model for each target sequence, based on the letter composition
+                of that sequence.  This can greatly reduce erroneous matches due
+                to biased sequence compostion.</li>
+                  <li><b>New databases:</b>
+
+                The MAST website includes several new databases including "upstream"
+                      sequences for E. coli, B. subtilis and S. cerevesiae, and many complete
+                genomes from GenBank.</li>
+                </ul>
+              </li>
+
+              <li><b>MEME and MAST enhancements</b>
+                <ul>
+                  <li>
+                    <b>MEME and MAST can be installed under the following operating systems:</b>
+                    <ul>
+
+                      <li> Mac OS X</li>
+                      <li> Linux (various manufacturers)</li>
+                      <li> SunSparc workstations (SunOS and Solaris operating systems)</li>
+                      <li> Decalpha workstations (OSF/1 operating system)</li>
+                      <li> Silicon Graphics workstations (IRIX version 5.3 operating system)</li>
+                      <li> Intel Paragon parallel computers</li>
+                      <li> Cray T3D parallel computers</li>
+                      <li> IBM SP (AIX operating system)</li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+
+            <hr/> 
+            <p>
+            <b>MEME version 2.2 -- February 25, 1998 </b>
+            </p>
+            <ul>
+              <li>
+                <b>MEME enhancements</b>
+                <ul>
+                  <li>Sequence weights can be given in the input sequence file.</li>
+                  <li>The sites composing each motif are output in BLOCKS or FASTA format.
+                  BLOCKS format motifs can be converted to LOGOS, PSSMS and phylogeny trees
+                  using the <a href="http://blocks.fhcrc.org/blocks/process_blocks.html">
+
+                  Blocks Multiple Alignment Processor</a>.</li>
+                  <li>A "negative" dataset may be specified causing the motifs to be optimized 
+                      to discriminate between the training set family and the negative family.
+                      (This option is only available when you install MEME on your own computer.)</li>
+                  <li>An advanced version of the MEME data submission form allows 
+                    <ul>
+                      <li> discovering palindromic DNA motifs,</li>
+                      <li> discovering motifs occurring on both DNA strands, and</li>
+                      <li> discovering more than ten motifs.</li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+              <li>
+                <b>MAST enhancements</b>
+                <ul>
+                  <li>DNA sequences (translated in six reading frames) can be searched
+                using protein motifs.</li>
+                  <li><a href="mast-output-example.html">Hypertext (HTML) output</a>
+                including links to the ENTREZ database and
+                improved motif diagrams are now output.</li>
+                  <li>Additional searchable databases added to the MAST website.</li>
+                  <li>The annotation section of output is smaller now since only
+                      regions in sequences where the motifs are present are printed.</li>
+                  <li>The ambiguous characters "*" and "-" are now permitted in motifs
+                and sequence databases.  They are treated as a single, unknown
+                character in databases, and replaced by a weighted average of
+                scores in motifs.</li>
+                </ul>
+              </li>
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 2.1 -- March 25, 1997 </b>
+            </p>
+
+            <ul>
+              <li>
+                <b>Enhancements</b>
+                <ul>
+                  <li>MAST output now includes measurements of similarities between
+                      all pairs of motifs in the query and a warning if any motifs
+                      are too similar.  (Too similar motifs in a query can cause
+                      some p-values and e-values to be underestimated.  These motifs
+                      can be removed from the query and MAST re-run to avoid the problem.)</li>
+                  <li>Cray T3E parallel computer now supported for MEME and MAST.</li>
+                </ul>
+              </li>
+            </ul>
+
+            <hr/> 
+            <p>
+            <b>MEME version 2.0 -- October 17, 1996 </b>
+            </p>
+            <ul>
+              <li>
+                <b>Enhancements</b>
+                <ul>
+                  <li> The output format of MEME has been 
+                       improved to aid readability and user-friendliness.</li>
+                  <li> MEME and MAST  have been compiled and tested on:
+                    <ul>
+                      <li> SunSparc workstations (SunOS and Solaris operating systems)</li>
+                      <li> Decalpha workstations (OSF/1 operating system)</li>
+                      <li> Silicon Graphics workstations (IRIX version 5.3 operating system)</li>
+                      <li> Intel Paragon parallel computers</li>
+                      <li> Cray T3D parallel computers </li>
+                    </ul>
+                  </li>
+
+                  <li>MAST has been completely rewritten to provide more accurate 
+                      p-values and to run significantly faster.</li>
+                  <li>A MAST server has been added to the MEME system website.</li>
+                  <li>The MAST server lets you use the motifs found by MEME in your sequences
+                      to search a wide variety of sequence databases including:
+                    <ul>
+                      <li> nr (non-redundant protein and nucleotide databases)</li>
+                      <li> month (new or revised sequences in the last 30 days)</li>
+                      <li> swissprot (the last major release of the SWISS-PROT protein sequence 
+                           database)</li>
+                      <li> genpept (protein translations from the GenBank feature table)</li>
+                      <li> dbest (expressed sequence tag database)</li>
+                      <li> dbsts (sequence tag site database)</li>
+                    </ul>
+                  </li>
+
+                  <li> Several improvements have been made to the MEME website: 
+                    <ul>
+                      <li> You can now give the name of a file containing your sequences 
+                           instead of having to cut-and-paste the sequences themselves.</li>
+                      <li> You may ask MEME to favor wide motifs instead of the (default) narrow
+                           motifs;  this is especially useful with small sequence sets (fewer than
+                           10 sequences.)</li>
+                      <li> The on-line documentation of MEME has been expanded and improved.</li>
+                      <li> MEME now determines the type of your sequences
+                           (PROTEIN or DNA) automatically.</li>
+                      <li>The MEME server now runs MAST on your sequences to make it easy for you 
+                          to see the ordering and spacing of the motifs MEME discovered.</li>
+                    </ul>
+                  </li>
+                  <li>NOTE and PROBER have been removed from the MEME system since their 
+                functionality is now superseded by MAST.</li>
+                </ul>
+              </li>
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 1.4 -- February 29, 1996 </b>
+            </p>
+            <ul>
+              <li>Megaprior heuristic added to MEME.
+                <ul>
+                  <li>
+                  MEME now uses the megaprior heuristic with TCM models and the modified
+                  megaprior heuristic with ZOOPS models (by default).  This greatly improves
+                  the sensitivity and selectivity of motifs using these types of models.
+                  </li>
+                </ul>
+              </li>
+              <li>P-value computation added to MAST.
+                <ul> 
+                  <li>
+                  MAST now computes p-values for sequences when searching large databases.
+                  This provides better discrimination between true and false positives than
+                  using z-scores.  MAST is still only available via ftp, not via the web server.
+                  </li>
+                </ul>
+              </li>
+
+              <li> Various bug fixes to MEME. </li>
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 1.3 -- December 18, 1995 </b>
+            </p>
+            <ul>
+              <li>MEME web server introduced!</li>
+              <li> Various bug fixes to MEME.</li>
+            </ul>
+
+            <hr/>
+            <p>
+            <b>MEME version 1.2 -- November 27, 1995 </b>
+            </p>
+            <ul>
+              <li> MAST homology searcher introduced!
+              <ul>
+              <li>
+                  MAST allows accurate homology searches of databases using motifs generated
+                    by MEME.  The scores from all motifs characterizing a family are combined,
+                    normalized for sequence length, and sorted by z-score.  The output of MAST
+                    is similar to that of BLAST, but, used in conjunction with MEME, MAST
+                    allows searching for sequences related to an entire family, not just a
+                    single sequence in the family.  This provides better sensitivity and
+                    selectivity than single-sequence homology searches.
+                    MAST is currently only available in the ftp-able code, not via the web server.
+              </li>
+              </ul>
+              </li>
+              <li> Various bug fixes to MEME.</li>
+            </ul>
+
+            <hr/> 
+
+            <p>
+            <b>MEME version 1.1 -- June 30, 1995 </b>
+            </p>
+            <ul>
+              <li> Initial release of MEME, NOTE and PROBER.</li>
+            </ul>
+            <script src="template-footer.js" type="text/javascript"></script>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

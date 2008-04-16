@@ -13,117 +13,214 @@
 ## Importing from meme-3.0.14, and adding configure/make
 ##
 ##
---->
-<HTML>
-<HEAD>
-<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1">
-<script src="template-css.js" type="text/javascript"></script>
-<TITLE>MEME -Introduction</TITLE>
-</HEAD>
-<BODY CLASS="body">
-<script src="template-header.js" type="text/javascript"></script>
-
-<FORM ENCTYPE = "multipart/form-data" METHOD = "POST"
-  ACTION ="cgi-bin/process_request.cgi">
-
-      <H3>MEME -- Multiple EM for Motif Elicitation </H3>
-      <H3><I>Motif discovery tool</I></H3>
-      <HR>
-      <P> <B>The input to MEME contains the following fields.</B>
-      <UL>
-      <A NAME="email"></A>
-      <LI> <B>e-mail address</B> <BR>
-        This is the address where the confirmation message will be sent. Make sure this is a valid e-mail address. <A NAME="description"></A>
-      <LI> <B>description</B>[optional] <BR>
-        This will be included in the subject line of the confirmation message you will be sent. You may only use the following characters in your description:
-        <UL>
-          <B>a-zA-Z0-9:;-_"()<>%</B>
-        </UL>
-        All other characters will be converted to blanks. This field is optional so you may leave it blank if you wish. <A NAME="sequences"></A>
-      <LI> <B>sequences</B> <BR>
-        This is the group of sequences (the "training set") which you want to analyze for patterns that are shared among the sequences and/or repeat within individual sequences. All of the sequences must be either protein or DNA. You may not mix different types of sequences in the same group. A large number of sequence <A HREF="help_format.html"><B>formats</B></A> are supported.
-To specify the sequences you wish to analyze, you can enter either a file name or the actual sequences. Do not enter both.
-        <UL>
-          <A NAME="filename"></A>
-          <LI> <B>file name</B> This should be the name of a file on your computer containing a group of related sequences in an appropriate sequence <A HREF="help_format.html"><B>format</B></A>. <A NAME="actual-sequences"></A>
-          <LI> <B>actual sequences</B> You may type or cut-and-paste the sequences in an appropriate sequence <A HREF="help_format.html"><B>format</B></A> in the window provided here.
-        </UL>
-        <A NAME="distribution"></A>
-      <LI> <B>motif distribution</B> <BR>
-        This is where you tell MEME how you believe occurrences of the motifs are <A HREF ="help_distribution.html"><B>distributed</B></A> among the sequences. Selecting the correct type of distribution improves the sensitivity and quality of the motif search. <A NAME="nmotifs"></A>
-      <LI> <B>number of motifs</B> <BR>
-        MEME will look for up to this number of distinct motifs in the training set. MEME will stop when this number of motifs has been found, or when none can be found with <I>E</I>-value less than 10000. <A NAME="nsites"></A>
-      <LI> <B>number of sites</B>[optional] <BR>
-        This is the total number of sites in the <I>training set</I> where a single motif occurs. You can choose different limits for the <B>minimum</B> and <B>maximum</B> number of occurrences that MEME will consider. If you have prior knowledge about the number of occurrences that motifs have in your trainig set, limiting MEME's search in this way can can increase the likelihood of MEME finding true motifs. <BR>
-        For example, if you know that each motif is likely to occur at least 5 times but no more than 8 times in the training set, you could specify:
-        <UL>
-          <B>Minimum</B> sites = 5 <BR>
-          <B>Maximum</B> sites</B> = 8
-        </UL>
-        MEME will then only report motifs with between 5 and 8 occurrences, inclusive, in the training set. (The same range [5,...,8] will apply, separately, to each motif MEME finds.) MEME may still find motifs with slightly fewer or more occurrences then those you specify. In the above example, if there is a motif in the training set with only 4 occurrences, MEME may still find it, but it will report 5 occurrences, one of which will be erroneous. Likewise, if a motif in the training set has 9 occurrences, MEME will probably still find it, but it will report only 8 of its occurrences. <BR>
-        MEME chooses the number of occurrences to report for each motif by optimizing a statistical heuristic function, restricting the number of occurrences to the range you give here, or using defaults described below if you leave these fields blank. <BR>
-        <B>Note 1:</B> <BR>
-        Leave these fields blank if you have selected "<B>One</B> per sequence" in the "How you think the occurrences... are <B>distributed</B>" field. In that case, each sequence must have exactly one occurrence of each motif. It also doesn't make any sense to set the maximum number of sites to a number larger than the number of sequences if you have chosen the "<B>Zero or one</B> per sequence distribution. In that case, there can never be more occurrences of a motif than there are sequences. <BR>
-        <B>Note 2:</B> <BR>
-        These fields are optional. If you leave them blank, MEME will choose limits depending on the type of occurrence distribution you have specified and the number of sequences (<I>n</I>) in the training set. MEME will also override your settings if they conflict with the type of distribution you have chosen (see <B>Note 1</B>, above).
-        <TABLE BORDER>
-          <TR>
-            <TH COLSPAN=3> Default Numbers of Sites for each Motif
-          <TR>
-            <TH> type of distribution
-            <TH> minimum sites
-            <TH> maximum sites
-          <TR>
-            <TD><B>one</B> occurrence per sequence
-            <TD><I>n</I>
-            <TD><I>n</I>
-          <TR>
-            <TD><B>zero or one</B> occurrence per sequence
-            <TD> sqrt(<I>n</I>)
-            <TD><I>n</I>
-          <TR>
-            <TD><B>any number</B> of repetitions per sequence
-            <TD> sqrt(<I>n</I>)
-            <TD> min(5*<I>n</I>, 50)
-        </TABLE>
-        <A NAME="width"></A>
-      <LI> <B>motif width</B> <BR>
-        This is the width (number of characters in the sequence pattern) of a single motif. MEME chooses the optimal width of each motif individually using a statistical heuristic function. You can choose different limits for the <B>minimum</B> and <B>maximum</B> motif widths that MEME will consider. The width of each motif that MEME reports will lie within the limits you choose. 
-      <A NAME="bfile"></A>
-      <LI> <B>use a different Markov background model</B> <BR>
-	You can provide a Markov background model for MEME to use as its model of "random"
-	sequences.  The format and effect of the background model file is described 
-	under the topic "BACKGROUND MODEL" on the MEME "man page".  You can view the 
-	man page by clicking here: <INPUT TYPE = SUBMIT NAME = action VALUE = 'View MEME Man Page'><br>
-	The downloadable version of MEME contains a script named "fasta-get-markov" that
-	you can use to create background model files in the correct format from FASTA sequence files.
-      <A NAME="shuffle"></A>
-      <LI> <B>shuffle letters in input sequences</B> <BR>
-        You can ask for the letters in each of your input sequences to be shuffled. 
-This can be useful for determining if the motifs found using your (unshuffled) sequences 
-are not statistically significant. To determine this, compare the E-value (or score) 
-for the best motif/alignment from your original sequences with that using the 
-"Shuffle letters in input sequences" option. 
-(Keep all other parameter settings the same so that the comparison will be valid.) 
-Compare the best E-value (or score) for the first motif in the original run to the 
-best E-value (or score) for the first motif in the shuffled run. 
-If they are similar (or the E-value (score) in the shuffled run tends to be better), 
-then the motif is probably not significant. 
-Repeat this process for each motif bearing in mind that the earlier motifs are most likely to be significant. 
-Concluding that a motif is significant is more problematic. For MEME, low p-value occurrences of the motif in many sequences and in a conserved position relative to other motifs (or the ends of the sequence) is evidence that it is statistically significant. You can use the shuffle option to help determine what "low" is for the particular set of sequences and MEME parameters you are using. 
-      <A NAME="posonly"></A>
-      <LI> <B>search given strand only</B> <BR>
-        MEME searches for motifs on both the given DNA strand <B>and</B> the reverse complement strand by default. Checking this box will cause MEME to search the given DNA strand only. <A NAME="pal"></A>
-      <LI> <B>look for palindromes only</B> <BR>
-        Checking this box causes MEME to search only for DNA palindromes. This causes MEME to average the letter frequencies in corresponding motif columns together. For instance, if the width of the motif is 10, columns 1 and 10, 2 and 9, 3 and 8, etc., are averaged together. The averaging combines the frequency of A in one column with T in the other, and the frequency of C in one column with G in the other. If this box is <B>not</B> checked, the columns are <B>not</B> averaged together.
-        <P> Clicking on the <B>Start search</B> button causes your sequences to be sent to <A HREF="http://www.sdsc.edu/">San Diego Supercomputer Center</A> (SDSC) and analyzed by MEME for repeated patterns.
-        <P>
-        <HR>
-        <A HREF="cgi-bin/meme.cgi"><B>Discover motifs using MEME</B></A> <BR>
-        <A HREF="meme-intro.html"><B>MEME introduction</B></A> <BR>
-        <A HREF="intro.html"><B>MEME SYSTEM introduction</B></A>
-        <HR>
-<script src="template-footer.js" type="text/javascript"></script>
-</BODY>
-</HTML>
-
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-Transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>MEME -Introduction</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="body">
+    <table class="maintable">
+      <tr>
+        <td class="menubase">
+          <div id="menu">
+            <script src="meme-suite-menu.js" type="text/javascript"></script>
+          </div>
+        </td>
+        <td class="maintablewidth">
+          <div id="main">
+            <script src="meme-suite-logo.js" type="text/javascript"></script>
+            <form enctype="multipart/form-data" method="post" 
+                  action= "cgi-bin/process_request.cgi">
+              <h3>MEME -- Multiple EM for Motif Elicitation</h3>
+              <h3><i>Motif discovery tool</i></h3>
+              <hr />
+              <p><b>The input to MEME contains the following fields.</b></p>
+              <ul>
+              <li style="list-style: none"><a name="email"></a></li>
+              <li><b>e-mail address</b><br />
+              This is the address where the confirmation message will be sent.
+              Make sure this is a valid e-mail address. <a name=
+              "description"></a></li>
+              <li><b>description</b>[optional]<br />
+              This will be included in the subject line of the confirmation
+              message you will be sent. You may only use the following characters
+              in your description:
+              <div style="margin-left: 2em">
+              <b>a-zA-Z0-9:;-_"()&lt;&gt;%</b></div>
+              All other characters will be converted to blanks. This field is
+              optional so you may leave it blank if you wish. <a name=
+              "sequences"></a></li>
+              <li><b>sequences</b><br />
+              This is the group of sequences (the "training set") which you want
+              to analyze for patterns that are shared among the sequences and/or
+              repeat within individual sequences. All of the sequences must be
+              either protein or DNA. You may not mix different types of sequences
+              in the same group. A large number of sequence <a href=
+              "help_format.html"><b>formats</b></a> are supported. To specify the
+              sequences you wish to analyze, you can enter either a file name or
+              the actual sequences. Do not enter both.
+              <ul>
+              <li style="list-style: none"><a name="filename"></a></li>
+              <li><b>file name</b> This should be the name of a file on your
+              computer containing a group of related sequences in an appropriate
+              sequence <a href="help_format.html"><b>format</b></a>. <a name=
+              "actual-sequences"></a></li>
+              <li><b>actual sequences</b> You may type or cut-and-paste the
+              sequences in an appropriate sequence <a href=
+              "help_format.html"><b>format</b></a> in the window provided
+              here.</li>
+              </ul>
+              <a name="distribution"></a></li>
+              <li><b>motif distribution</b><br />
+              This is where you tell MEME how you believe occurrences of the
+              motifs are <a href="help_distribution.html"><b>distributed</b></a>
+              among the sequences. Selecting the correct type of distribution
+              improves the sensitivity and quality of the motif search. <a name=
+              "nmotifs"></a></li>
+              <li><b>number of motifs</b><br />
+              MEME will look for up to this number of distinct motifs in the
+              training set. MEME will stop when this number of motifs has been
+              found, or when none can be found with <i>E</i>-value less than
+              10000. <a name="nsites"></a></li>
+              <li><b>number of sites</b>[optional]<br />
+              This is the total number of sites in the <i>training set</i> where
+              a single motif occurs. You can choose different limits for the
+              <b>minimum</b> and <b>maximum</b> number of occurrences that MEME
+              will consider. If you have prior knowledge about the number of
+              occurrences that motifs have in your trainig set, limiting MEME's
+              search in this way can can increase the likelihood of MEME finding
+              true motifs.<br />
+              For example, if you know that each motif is likely to occur at
+              least 5 times but no more than 8 times in the training set, you
+              could specify:
+              <div style="margin-left: 2em"><b>Minimum</b> sites = 5<br />
+              <b>Maximum</b> sites = 8</div>
+              MEME will then only report motifs with between 5 and 8 occurrences,
+              inclusive, in the training set. (The same range [5,...,8] will
+              apply, separately, to each motif MEME finds.) MEME may still find
+              motifs with slightly fewer or more occurrences then those you
+              specify. In the above example, if there is a motif in the training
+              set with only 4 occurrences, MEME may still find it, but it will
+              report 5 occurrences, one of which will be erroneous. Likewise, if
+              a motif in the training set has 9 occurrences, MEME will probably
+              still find it, but it will report only 8 of its occurrences.<br />
+              MEME chooses the number of occurrences to report for each motif by
+              optimizing a statistical heuristic function, restricting the number
+              of occurrences to the range you give here, or using defaults
+              described below if you leave these fields blank.<br />
+              <b>Note 1:</b><br />
+              Leave these fields blank if you have selected "<b>One</b> per
+              sequence" in the "How you think the occurrences... are
+              <b>distributed</b>" field. In that case, each sequence must have
+              exactly one occurrence of each motif. It also doesn't make any
+              sense to set the maximum number of sites to a number larger than
+              the number of sequences if you have chosen the "<b>Zero or one</b>
+              per sequence distribution. In that case, there can never be more
+              occurrences of a motif than there are sequences.<br />
+              <b>Note 2:</b><br />
+              These fields are optional. If you leave them blank, MEME will
+              choose limits depending on the type of occurrence distribution you
+              have specified and the number of sequences (<i>n</i>) in the
+              training set. MEME will also override your settings if they
+              conflict with the type of distribution you have chosen (see <b>Note
+              1</b>, above).
+              <table border="1">
+              <tr>
+              <th colspan="3">Default Numbers of Sites for each Motif</th>
+              </tr>
+              <tr>
+              <th>type of distribution</th>
+              <th>minimum sites</th>
+              <th>maximum sites</th>
+              </tr>
+              <tr>
+              <td><b>one</b> occurrence per sequence</td>
+              <td><i>n</i></td>
+              <td><i>n</i></td>
+              </tr>
+              <tr>
+              <td><b>zero or one</b> occurrence per sequence</td>
+              <td>sqrt(<i>n</i>)</td>
+              <td><i>n</i></td>
+              </tr>
+              <tr>
+              <td><b>any number</b> of repetitions per sequence</td>
+              <td>sqrt(<i>n</i>)</td>
+              <td>min(5*<i>n</i>, 50)</td>
+              </tr>
+              </table>
+              <a name="width"></a></li>
+              <li><b>motif width</b><br />
+              This is the width (number of characters in the sequence pattern) of
+              a single motif. MEME chooses the optimal width of each motif
+              individually using a statistical heuristic function. You can choose
+              different limits for the <b>minimum</b> and <b>maximum</b> motif
+              widths that MEME will consider. The width of each motif that MEME
+              reports will lie within the limits you choose. <a name=
+              "bfile"></a></li>
+              <li><b>use a different Markov background model</b><br />
+              You can provide a Markov background model for MEME to use as its
+              model of "random" sequences. The format and effect of the
+              background model file is described under the topic "BACKGROUND
+              MODEL" on the MEME "man page". You can view the man page by
+              clicking here: 
+              <input type="submit" name="action" value= 'View MEME Man Page' />
+              <br />
+              The downloadable version of MEME contains a script named
+              "fasta-get-markov" that you can use to create background model
+              files in the correct format from FASTA sequence files. <a name=
+              "shuffle"></a></li>
+              <li><b>shuffle letters in input sequences</b><br />
+              You can ask for the letters in each of your input sequences to be
+              shuffled. This can be useful for determining if the motifs found
+              using your (unshuffled) sequences are not statistically
+              significant. To determine this, compare the E-value (or score) for
+              the best motif/alignment from your original sequences with that
+              using the "Shuffle letters in input sequences" option. (Keep all
+              other parameter settings the same so that the comparison will be
+              valid.) Compare the best E-value (or score) for the first motif in
+              the original run to the best E-value (or score) for the first motif
+              in the shuffled run. If they are similar (or the E-value (score) in
+              the shuffled run tends to be better), then the motif is probably
+              not significant. Repeat this process for each motif bearing in mind
+              that the earlier motifs are most likely to be significant.
+              Concluding that a motif is significant is more problematic. For
+              MEME, low p-value occurrences of the motif in many sequences and in
+              a conserved position relative to other motifs (or the ends of the
+              sequence) is evidence that it is statistically significant. You can
+              use the shuffle option to help determine what "low" is for the
+              particular set of sequences and MEME parameters you are using.
+              <a name="posonly"></a></li>
+              <li><b>search given strand only</b><br />
+              MEME searches for motifs on both the given DNA strand <b>and</b>
+              the reverse complement strand by default. Checking this box will
+              cause MEME to search the given DNA strand only. <a name=
+              "pal"></a></li>
+              <li><b>look for palindromes only</b><br />
+              Checking this box causes MEME to search only for DNA palindromes.
+              This causes MEME to average the letter frequencies in corresponding
+              motif columns together. For instance, if the width of the motif is
+              10, columns 1 and 10, 2 and 9, 3 and 8, etc., are averaged
+              together. The averaging combines the frequency of A in one column
+              with T in the other, and the frequency of C in one column with G in
+              the other. If this box is <b>not</b> checked, the columns are
+              <b>not</b> averaged together.
+              (SDSC) and analyzed by MEME for repeated patterns.
+              </li>
+              <li>
+              Clicking on the <b>Start search</b> button causes your sequences
+              to be sent to 
+              <a href="http://www.sdsc.edu/">San Diego Supercomputer Center</a>
+              </li>
+              </ul>
+            </form>
+            <script src="template-footer.js" type="text/javascript"></script>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

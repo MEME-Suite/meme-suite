@@ -18,7 +18,7 @@
 document.write('\
   <table style="text-align: center;" width="100%"> \
     <tr> \
-      <td style="text-align: left;"><b>Version @VERSION@</b></td> \
+      <td style="text-align: left;"><b>Version 4.0.0</b></td> \
       <td style="text-align: right;"><b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b></td> \
     </tr> \
    </table> \
