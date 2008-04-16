@@ -348,7 +348,6 @@ libmetameme_la_SOURCES = \
   alignment.h \
   alphabet.c \
   alphabet.h \
-  Boolean.h \
   build-hmm.c \
   build-hmm.h \
   cisml.c \
