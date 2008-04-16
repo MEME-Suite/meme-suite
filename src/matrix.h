@@ -3,7 +3,7 @@
  * AUTHOR: William Stafford Noble
  * CREATE DATE: 2-4-97
  * PROJECT: shared
- * COPYRIGHT: 1999-2001, Columbia University
+ * COPYRIGHT: 1999-2008, WSN
  * VERSION: $Revision: 1.3 $
  * DESCRIPTION: Some simple matrix manipulation routines.
  **************************************************************************/

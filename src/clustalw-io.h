@@ -4,7 +4,7 @@
  * CREATE DATE: 10/27/2004
  * PROJECT: EVOMCAST
  * DESCRIPTION: Read an alignment from a CLUSTALW file (.aln) into memory.
- * COPYRIGHT: 1998, 2004 WNG
+ * COPYRIGHT: 1998-2008 WSN
  ****************************************************************************/
 #ifndef CLUSTALW_IO_H
 #define CLUSTALW_IO_H

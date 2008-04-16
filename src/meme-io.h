@@ -3,7 +3,7 @@
  * CREATE DATE: 3/5/2001
  * AUTHOR: William Stafford Noble
  * PROJECT: MHMM
- * COPYRIGHT: 2001, Columbia University
+ * COPYRIGHT: 2001-2008, WSN
  * DESCRIPTION: Read a collection of motifs from a MEME output file.
  **************************************************************************/
 #ifndef MEME_IO_H

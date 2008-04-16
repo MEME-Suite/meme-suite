@@ -372,7 +372,6 @@ libmetameme_la_SOURCES = \
   log-hmm.h \
   match.c \
   match.h \
-  Memory.h \
   metameme.c \
   metameme.h \
   mhmm.c \

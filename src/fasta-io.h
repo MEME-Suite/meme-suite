@@ -4,7 +4,7 @@
  * CREATE DATE: 9/14/98
  * PROJECT: MHMM
  * DESCRIPTION: Read sequences from a FASTA file into memory.
- * COPYRIGHT: 1998, WNG
+ * COPYRIGHT: 1998-2008 WSN
  ****************************************************************************/
 #ifndef FASTA_IO_H
 #define FASTA_IO_H

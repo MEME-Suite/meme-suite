@@ -2,7 +2,7 @@
  * FILE: cisml.h
  * AUTHOR: Charles Grant
  * PROJECT: MEME
- * COPYRIGHT: 2007, University of Washington
+ * COPYRIGHT: 2007-2008, WSN
  * VERSION: $Revision: 1.1.1.1$
  * DESCRIPTION: Print routines for the cisml format.
  *
