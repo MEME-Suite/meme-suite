@@ -47,8 +47,8 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 
 SUFFIXES = html
 
-COPYRIGHT.in: $(HEAD) $(top_srcdir)/COPYING
-	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.in
+COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
+	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
 memehtmldir = $(WEBDIR)
 if MEME
