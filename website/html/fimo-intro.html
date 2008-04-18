@@ -1,0 +1,80 @@
+<!---
+##
+## $Id: mast-intro.html 2562 2008-04-17 21:39:56Z cegrant $
+##
+## $Log$
+## Revision 1.2  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.1.1.1.6.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
+## Revision 1.1.1.1  2005/07/31 20:15:15  nadya
+## Importing from meme-3.0.14, and adding configure/make
+##
+##
+=-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>FIMO - Introduction</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="body">
+    <table class="maintable">
+      <tr>
+        <td class="menubase">
+          <div id="menu">
+            <script src="meme-suite-menu.js" type="text/javascript"></script>
+          </div>
+        </td>
+        <td class="maintablewidth">
+          <div id="main">
+            <script src="meme-suite-logo.js" type="text/javascript"></script>
+            <noscript>
+              <h1>MEME Suite</h1>
+              The MEME Suite web application requires the use of JavaScript
+              <br />
+              Javascript doesn't seem to be available on your browser.
+            </noscript>
+            <h1>FIMO -- Motif search tool</h1>
+            <p>
+              The name FIMO stands for "Find Individual Motif Occurrences." 
+            </p>
+            <p>
+              A motif is a sequence pattern that occurs repeatedly in a group
+              of related protein or DNA sequences. Motifs are represented as
+              position-dependent scoring matrices that describe the score of each
+              possible letter at each position in the pattern. Individual motifs
+              may not contain gaps. Patterns with variable-length gaps must be
+              split into two or more separate motifs before being submitted as
+              input to FIMO.
+            </p>
+            <p>
+              FIMO searches a sequence database for occurrences of known motifs, 
+              treating each motif independently. 
+              The program uses a dynamic programming algorithm to convert log-odds scores into p-values, 
+              assuming a zero-order background model. 
+              The p-values for each motif are then converted to q-values following the 
+              method of Benjamini and Hochberg 
+              (where "q-value" is defined as the minimal false discovery rate at which a given motif occurrence 
+              is deemed significant).
+              The program reports all motif occurrences that receive q-values smaller than a specefied threshold. 
+            </p>
+            <p>
+              FIMO takes as input a <a href="meme-intro.html">MEME output file</a>, 
+              containing the descriptions of one or more motifs.
+            </p>
+            <p>
+              FIMO returns a list of matches to the motifs, sorted by p-value.
+            </p>
+            <script src="template-footer.js" type="text/javascript"></script>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
