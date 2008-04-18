@@ -23,6 +23,9 @@
 \newcommand{\mcast}{{\sc MCAST}}
 \newcommand{\mast}{{\sc MAST}}
 
+% comment command
+\newcommand{\comment}[1]{}
+
 \title{The MEME suite of motif-based sequence analysis tools}
 
 \author{William Stafford Noble\\
@@ -216,9 +219,11 @@ mechanisms of human disease.
 MEME \cite{bailey:fitting} finds motifs in unaligned collections of
 DNA and sequence motifs.  Initially described in 1994, MEME has been
 continually maintained and improved in the ensuing 14 years
-\cite{FIXME} and is now probably the most widely used motif discovery
-tool, with a total of 1676 citations in Google Scholar and FIXME users
-of the MEME web page in 2007.  Over the years, MEME has been augmented
+\cite{Bailey1995,Bailey2002a,Bailey2006} 
+and is now probably the most widely used motif discovery
+tool, with a total of 1676 citations in Google Scholar and 800 users per
+month submitting over 200 queries per day to the MEME web service in 2007.  
+Over the years, MEME has been augmented
 with complementary tools for searching for motifs individually and in
 combination \cite{bailey:methods, grundy:metameme, grundy:bayesian,
 bailey:searching}.  During an initial R01 grant funded under this
@@ -249,27 +254,7 @@ proposal focuses on the following five specific aims:
   algorithms, parallelization, a resource allocation protocol and new
   hardware.
 
-\item {\bf Incorporating existing algorithmic advances into the MEME
-  Suite.}  Because of the software engineering improvements made
-  during the first phase of this project, the MEME Suite code is now
-  easy to modify and extend.  We will capitalize on this feature by
-  incorporating into the MEME Suite a variety of algorithmic advances
-  that have already been proven to work.  {\em FIXME: Expand the
-  following sentence.}  Examples include an improved two-component
-  mixture model (COSMO) \cite{}, various types of discriminative
-  positional priors \cite{narklikar:nucleosome, FIXME}, Phyme
-  \cite{sinha:phyme}, DEME \cite{}, OrthoMEME \cite{}, and R-Monkey
-  \cite{}.
-
-% Port MEME to an Invidia card or to the Intel multicore interface
-
-\item {\bf Integrating existing tools into the MEME Suite interface.}
-  Our work in phase one also facilitates the integration of existing
-  motif-based analysis tools.  In phase two, we will incorporate into
-  the MEME Suite a variety of existing tools, {\em FIXME: Possibly
-  expand list.  Include a phrase describing each one} such as
-  ClusterBuster \cite{}, Opossum \cite{}, Glam \cite{} and FIXME.
-
+\comment{
 \item {\bf Expanding the MEME Suite's functionality to take into
   account epigenetic data.}  Recently, large-scale epigenetic data
   sets, including assays for methylation, histone modifications,
@@ -277,11 +262,58 @@ proposal focuses on the following five specific aims:
   described.  These emerging data significantly transform the search
   space for DNA sequence motifs.  We will expand the MEME Suite's
   statistical models to take this new epigenetic data into account.
+} % comment
+% tlb; Reword to emphasize *integration*, since that is what the grant
+% call focuses on (as opposed to *development*);
+% Move up to second aim
+\item {\bf Integrating epigenetic data resources into the MEME Suite.}
+  Currently the MEME Suite provides access to DNA and protein sequence
+  data resources.  The power of the MEME Suite tools would be greatly
+  enhanced if these sequence data resources were integrated with
+  genome-wide epigenetic data.  Such large-scale datasets are becoming
+  available now, including assays for methylation, histone modifications,
+  nucleosome positioning and DNaseI hypersensitive sites.  We will
+  integrate and support such epigenetic datasets that are complementary
+  to the genomic sequence data that the Suite currently supports.
+  We will also expand the MEME Suite's statistical models to take 
+  this new epigenetic data into account.
+
+% Moved up to point 3 since it is more in line with grant call
+\item {\bf Integrating existing tools into the MEME Suite interface.}
+  The software engineering improvements made during the first phase 
+  of this project facilitate the interfacing of external, existing 
+  motif-based analysis tools with the MEME Suite.
+  We will work with the developers of these non-MEME Suite tools 
+  to allow them to be used along with the MEME Suite tools in a
+  straightforward manner.  The goal will be to allow 
+  biologists to easily combine MEME Suite and non-MEME Suite tools
+  in their motif-analysis pipeline.  We intend to implement interfaces
+  for the cis-regulatory module detectors Cluster-Buster \cite{Frith2003} 
+  and Possum \cite{Fu2004}; over-represented binding site detectors
+  CLOVER \cite{Frith2004} and oPOSSUM \cite{Sui2005}; 
+  and for the Gibbs sampler-based motif
+  discovery algorithm Glam \cite{Frith2004a}; and FIXME.
 
 \item {\bf Continuing and improving user support.}  We will continue
   to provide user support via our web servers; we will continue to
   improve the MEME Suite documentation, and we will produce a series
   of tutorials aimed at wet lab biologists.
+
+\item {\bf Incorporating existing algorithmic advances into the MEME
+  Suite.}  Because of the software engineering improvements made
+  during the first phase of this project, the MEME Suite code is now
+  easy to modify and extend.  We will capitalize on this feature by
+  incorporating into the MEME Suite a variety of algorithmic advances
+  that have already been proven to work.  Examples include an improved 
+  two-component mixture model (COSMO) \cite{Bembom2007} for motif
+  discovery; various types of discriminative positional priors 
+  \cite{narklikar:nucleosome, FIXME}; the use phylogenetic data
+  in motif discover (Phyme) \cite{sinha:phyme}{}; the use of
+  ranked lists of genes in motif discovery (DRIM) \cite{Eden2007};
+  incorporating ``loss of binding site" into phylogenetic motif
+  scanning (R-Monkey) \cite{Moses2006}.
+
+% Port MEME to an Invidia card or to the Intel multicore interface
 
 \end{enumerate}
 
