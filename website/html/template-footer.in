@@ -19,7 +19,13 @@ document.write('\
   <table style="text-align: center;" width="100%"> \
     <tr> \
       <td style="text-align: left;"><b>Version @VERSION@</b></td> \
-      <td style="text-align: right;"><b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b></td> \
+      <td style="text-align: center;"> \
+        <b>Please send comments and questions to: \
+        <a href="mailto:meme@nbcr.net">meme@nbcr.net</a></b> \
+      </td> \
+      <td style="text-align: right;"> \
+        <b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b> \
+      </td> \
     </tr> \
    </table> \
    <hr/> \

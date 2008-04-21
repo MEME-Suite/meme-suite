@@ -907,10 +907,6 @@ sub make_submit_button {
 <INPUT TYPE="SUBMIT" NAME='action' VALUE="$value" onClick="return check(this.form)">
 &nbsp &nbsp &nbsp
 <INPUT TYPE="RESET" VALUE="Clear Input">
-<P>
-Please send comments and questions to: 
-<A HREF="mailto:$email_contact"><B>$email_contact</B></A>
-</P>
 </CENTER>
   }; # end quote
 

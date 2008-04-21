@@ -156,7 +156,7 @@ endif
 endif
 
 memehtml_DATA = $(MEME_INSTALL)
-metamemehtml_DATA = $(METAMEME_INSTALL) web-template.xsl
+metamemehtml_DATA = $(METAMEME_INSTALL)
 
 CLEANFILES = \
   cisml.pattern.html.xsl \
@@ -165,4 +165,4 @@ CLEANFILES = \
   template-footer.js
 
 EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) \
-             $(HEAD) $(TAIL) $(JSFILES) cisml.pattern.html.xsl.txt web-template.xsl
+             $(HEAD) $(TAIL) $(JSFILES) cisml.pattern.html.xsl.txt
