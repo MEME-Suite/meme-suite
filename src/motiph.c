@@ -358,6 +358,8 @@ int main(int argc, char *argv[]) {
     if (open_file(gff_filename, "w", TRUE, "GFF", "GFF", &gff_file) == 0) {
       exit(1);
     }
+  } else {
+    gff_file = stdout;
   }
 
   /**************************************************************
