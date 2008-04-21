@@ -321,7 +321,8 @@ void print_scored_sites
 	fprintf(gff_file, "\t%d", this_site->seq_length); // End
 	fprintf(gff_file, "\t."); // Score
 	fprintf(gff_file, "\t."); // Strand
-	fprintf(gff_file, "\t.\n"); // Frame
+	fprintf(gff_file, "\t."); // Frame
+	fprintf(gff_file, "\t.\n"); // Comment
       }
 	
       // Print the motif line.
