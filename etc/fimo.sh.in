@@ -6,8 +6,11 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# get log file
+set logfile = @MEMEDIR@/LOGS/fimo-log
+
 # get the background 
-set bkg = @MEMEDIR@/web/images/bkg.jpg
+set bkg = @MEMEDIR@/etc/bkg.jpg
 if -e $bkg cp $bkg .
 
 #
@@ -42,12 +45,25 @@ set bfile = ''; set nseqs = ''
 if (-e $db.bfile) set bfile = "-bfile $db.bfile"
 if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 
+# Get start time for log
+set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
+
 #
 # run fimo 
 #
 echo "<ul><li>@BINARYDIR@/fimo --qvalue $motifs $db &gt; fimo.xml</li></ul><hr>" >> index.html
 #
 eval "@BINARYDIR@/fimo --qvalue $motifs $db > fimo.xml"
+
+# Get finish time for log
+set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
+
+# Log the job
+touch $logfile
+set host = `hostname`
+set submit = `cat submit_time_file`
+set email = `cat address_file`
+echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 
 #
 # finish the index file
