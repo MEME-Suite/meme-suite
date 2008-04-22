@@ -33,11 +33,59 @@ original competing application.
 
 \subsection*{Specific aim 1: Improved software engineering}
 
+We have taken advantage of the OPAL framework 
+\url{http://nbcr.net/services/opal/} to re-implement the MEME Suite
+web applications as a collection of SOAP services.
+The immediate benefit of using OPAL is better integration
+with the SDSC cluster infra-structure.
+In the long term, supporting SOAP will make it straight-forward
+for users to integerate the MEME Suite web applications from their own 
+programs, particulary those using scripting languages like Perl or Python.
+
+We have added the GLAM2 and GLAM2SCAN applications 
+\url{http://bioinformatics.org.au/glam2/} for motif discovery and searching using gapped motifs.
+
+We have added the FIMO application for finding individual occurrences of motifs.
+The FIMO application uses motif descriptions 
+from the XML or HTML output of MEME, 
+and records the results in CisML 
+(\url{http://zlab.bu.edu/~phaverty/SupplementalData/CisML/}),
+a standard mark-up language for recording sequence features.
+
+We have completed a webserver for {\sc Tomtom}. 
+
+We have completed a static library that implements the functions
+of the \tt seqlogo} application in C. 
+The library enables the creation of sequence alignment logos in
+either PNG or EPS format.
+We use these images in the output of{\sc MEME} and {\sc Tomtom}. 
+
+We have begun the specification of requirements for applications that
+will replace the existinng mhmms program.
+beadstring and miao will both use Hidden Markov Models to search for 
+clusters of motifs, beadstring using a linear toplogy, miao using a complete 
+toplogy.
+
 \subsection*{Specific aim 2: Ongoing user support and database
   maintenance}
 
+We released an updated version of the source for the MEME and Meta-MEME tools,
+now refered to as the MEME suite.
+MEME Suite 4.0 is available from the MEME webserver.
+This version adds the GLAM2 and FIMO applications, 
+provides several bug fixes, 
+and implments a re-design of the MEME web site.
+The new website design takes advantage of AJAX and dynamic HTML
+to clarify the steps in submitting a motif search.
+
+We continue to provide on-going support to users of the MEME web
+server by responding to their email and user-forum queries.  These
+queries often concern how to use the web server, but sometimes report
+bugs that we repair.
+
 \subsection*{Specific aim 3: Algorithm development}
 
+Addition of branching search for EM start points.
 
 \section*{C. Significance}
 
