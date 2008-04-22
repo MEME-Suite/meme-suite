@@ -239,15 +239,15 @@ END {
     }
   }
   printf(")\n") > com;
-  print "set xlabel '", min_year, "-", max_year, "' 0,-1 font '1,40'" > com
+  print "set xlabel '", min_year, "-", max_year, "' 0,-2 font '1,40'" > com
   if (t == 1) {
-    print "set ylabel 'USERS PER MONTH' font '1,40'" > com
+    print "set ylabel 'USERS PER MONTH' 1,0 font '1,40'" > com
   } else if (t == 2) {  
-    print "set ylabel 'MAX RUNS PER MONTH' font '1,40'" > com
+    print "set ylabel 'MAX RUNS PER MONTH' 1,0 font '1,40'" > com
   } else if (t == 3) {  
-    print "set ylabel 'CPU HOURS PER MONTH' font '1,40'" > com
+    print "set ylabel 'CPU HOURS PER MONTH' 1,0 font '1,40'" > com
   } else {
-    print "set ylabel 'RUNS PER MONTH' font '1,40'" > com
+    print "set ylabel 'RUNS PER MONTH' 1,0 font '1,40'" > com
   }
   print "set xrange [0:", x, "]" > com
   print "set yrange [0:", ymax, "]" > com
