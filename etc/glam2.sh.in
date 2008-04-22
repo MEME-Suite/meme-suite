@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# get log file
+set logfile = @MEMEDIR@/LOGS/glam2-log
+
 # get the background
 set bkg = @MEMEDIR@/etc/bkg.jpg
 if -e $bkg cp $bkg .
@@ -42,10 +45,22 @@ $dtext
 <hr>
 HERE
 
-
+# Get start time for log
+set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
+ 
 # Run GLAM2 and convert to HTML
 @BINARYDIR@/glam2 -Q -O . $* > glam2.txt
 if ($status == 0) eval "@BINARYDIR@/glam2html $g2h < glam2.txt > glam2.html"
+
+# Get finish time for log
+set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
+
+# Log the job
+touch $logfile
+set host = `hostname`
+set submit = `cat submit_time_file`
+set email = `cat address_file`
+echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 
 #
 # finish the index file

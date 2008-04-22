@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# get log file
+set logfile = @MEMEDIR@/LOGS/glam2scan-log
+
 # get the background 
 set bkg = @MEMEDIR@/etc/bkg.jpg
 if -e $bkg cp $bkg .
@@ -35,6 +38,9 @@ set alph = $argv[$i]; @ i--
 #
 if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
 
+# Get start time for log
+set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
+
 #
 # run GLAM2SCAN
 #
@@ -43,6 +49,16 @@ echo "<ul><li>@BINARYDIR@/glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt</l
 @BINARYDIR@/glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt
 # Create html output
 if ($status == 0) @BINARYDIR@/glam2scan2html < glam2scan.txt > glam2scan.html
+
+# Get finish time for log
+set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
+
+# Log the job
+touch $logfile
+set host = `hostname`
+set submit = `cat submit_time_file`
+set email = `cat address_file`
+echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 
 #
 # finish the index file
