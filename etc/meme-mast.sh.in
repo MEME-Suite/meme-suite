@@ -48,7 +48,7 @@ touch $logfile
 set host = `hostname`
 set submit = `cat submit_time_file`
 set email = `cat address_file`
-echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >>  $logfile
+echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 
 cp @APPCONFIGDIR@/meme.xsl .
 

@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# get log file
+set logfile = @MEMEDIR@/LOGS/meme-log
+
 # get the background 
 set bkg = @MEMEDIR@/etc/bkg.jpg
 if -e $bkg cp $bkg .
@@ -23,6 +26,9 @@ cat > index.html << HERE
 <hr>
 <h2>MAST Job $jobid</h2>
 HERE
+
+# Get start time for log
+set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 #
 # get the motif file name and DB file name from first two arguments
@@ -50,6 +56,16 @@ echo "<ul><li>@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -std
 eval "@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt"
 # Create html output
 if ($status == 0) @BINARYDIR@/mast2html < mast.txt > mast.html
+
+# Get finish time for log
+set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
+
+# Log the job
+touch $logfile
+set host = `hostname`
+set submit = `cat submit_time_file`
+set email = `cat address_file`
+echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 
 #
 # finish the index file
