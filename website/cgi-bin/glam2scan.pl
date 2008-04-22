@@ -244,14 +244,20 @@ sub submit
   # create list of OPAL file objects
   #
   @infilelist = ();
-  # 1) Alignment File
+  # Alignment File
   $inputfile = InputFileType->new("aln", $aln_data);
   push(@infilelist, $inputfile);
-  # 2) Uploaded sequence file
+  # Uploaded sequence file
   if ($db_alphabet ne "local") {
     $inputfile = InputFileType->new($db, $uploaded_data);
     push(@infilelist, $inputfile);
   }
+  # Email address file (for logging purposes only)
+  $inputfile = InputFileType->new("address_file", $address);
+  push(@infilelist, $inputfile);
+  # Submit time file (for logging purposes only)
+  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
+  push(@infilelist, $inputfile);
 
   # Add file objects to request
   $req->setInputFile(@infilelist);

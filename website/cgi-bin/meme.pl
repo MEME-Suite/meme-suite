@@ -397,18 +397,18 @@ sub submit
   @infilelist = ();
   # 1) Sequence file
   $inputfile = InputFileType->new("sequences", $fasta_data);
-  push(@infilelist,$inputfile);
+  push(@infilelist, $inputfile);
   # 2) Background file
   if ($bfile_name) {
-    $inputfile2 = InputFileType->new("uploaded_bfile", $bfile_data);
-    push(@infilelist,$inputfile2);
+    $inputfile = InputFileType->new("uploaded_bfile", $bfile_data);
+    push(@infilelist, $inputfile);
   }
-  # 3) Email address file (not used by MEME; for logging purposes only)
-  $inputfile3 = InputFileType->new("address_file", $address);
-  push(@infilelist,$inputfile3);
-  # 4) Submit time file (not used by MEME; for logging purposes only)
-  $inputfile4 = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
-  push(@infilelist,$inputfile4);
+  # 3) Email address file (for logging purposes only)
+  $inputfile = InputFileType->new("address_file", $address);
+  push(@infilelist, $inputfile);
+  # 4) Submit time file (for logging purposes only)
+  $inputfile = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
+  push(@infilelist, $inputfile);
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
