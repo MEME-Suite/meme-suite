@@ -157,6 +157,7 @@ sub make_plots {
 
   # make the requested types of plots
   foreach $type (split(//, $types)) {
+    #system("cat @files | plot-usage -$pgm -$type -min_date 1 2005 -max_date 10 2007");
     system("cat @files | plot-usage -$pgm -$type");
   }
 
@@ -251,6 +252,7 @@ EOF
   print "texit $report ;cp $rep_dir\n";
   system("texit $report; cp $report.ps $rep_dir");
   system("ps2pdf $report.ps; cp $report.pdf $rep_dir");
+  system("cp plot-usage.*.ps $rep_dir");
 } # make_report
  
 ################################################################################
