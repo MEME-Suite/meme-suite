@@ -98,6 +98,18 @@ function setStage(i) {
       document.getElementById('progress_step3').style.color = "red";
       document.getElementById('progress_line3').color = "gray";
       document.getElementById('progress_step4').style.color = "gray";
+      if (document.forms[0].sequence_source[0].checked) {
+        document.getElementById('uploaded_database').style.display = "inline";
+        document.getElementById('supported_database').style.display = "None";
+      }
+      else if (document.forms[0].sequence_source[1].checked) {
+        document.getElementById('uploaded_database').style.display = "None";
+        document.getElementById('supported_database').style.display = "inline";
+      }
+      else {
+        document.getElementById('uploaded_database').style.display = "None";
+        document.getElementById('supported_database').style.display = "None";
+      }
       break;
     case 4:
       document.getElementById('submit').style.display = "None";
@@ -115,6 +127,18 @@ function setStage(i) {
       document.getElementById('progress_step4').style.color = "black";
       document.getElementById('progress_line4').style.background = "#02656A";
       document.getElementById('progress_step5').style.color = "red";
+      if (document.forms[0].sequence_source[0].checked) {
+        document.getElementById('uploaded_database').style.display = "inline";
+        document.getElementById('supported_database').style.display = "None";
+      }
+      else if (document.forms[0].sequence_source[1].checked) {
+        document.getElementById('uploaded_database').style.display = "None";
+        document.getElementById('supported_database').style.display = "inline";
+      }
+      else {
+        document.getElementById('uploaded_database').style.display = "inline";
+        document.getElementById('supported_database').style.display = "None";
+      }
       break;
     case 5:
       document.getElementById('submit').style.display = "inline";
@@ -132,6 +156,18 @@ function setStage(i) {
       document.getElementById('progress_step4').style.color = "black";
       document.getElementById('progress_line4').style.background = "#02656A";
       document.getElementById('progress_step5').style.color = "black";
+      if (document.forms[0].sequence_source[0].checked) {
+        document.getElementById('uploaded_database').style.display = "inline";
+        document.getElementById('supported_database').style.display = "None";
+      }
+      else if (document.forms[0].sequence_source[1].checked) {
+        document.getElementById('uploaded_database').style.display = "None";
+        document.getElementById('supported_database').style.display = "inline";
+      }
+      else {
+        document.getElementById('uploaded_database').style.display = "inline";
+        document.getElementById('supported_database').style.display = "None";
+      }
       break;
   }
 }
@@ -165,8 +201,12 @@ function ChooseSearchMethod() {
   for (i = 0; i < document.forms[0].search_methods.length; i++) {
     var search_method = document.forms[0].search_methods[i];
     var search_parameters_div = document.getElementById(search_method.value + '_parameters');
+    var motif_text_div = document.getElementById(search_method.value + '_motif');
+    var motif_sample_div = document.getElementById(search_method.value + '_motif_sample');
     if (search_method.checked) {
       search_parameters_div.style.display = "";
+      motif_text_div.style.display = "";
+      motif_sample_div.style.display = "";
       document.forms[0].action = searchActions[i];
       submit_button.value = searchActions[i];
       if (getStage() < 3) {
@@ -175,6 +215,8 @@ function ChooseSearchMethod() {
     }
     else {
      search_parameters_div.style.display = "None";
+     motif_text_div.style.display = "None";
+     motif_sample_div.style.display = "None";
     }
   }
 }

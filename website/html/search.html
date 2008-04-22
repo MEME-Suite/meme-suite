@@ -73,23 +73,50 @@
                   </li>
                   <li style="display: None; list-style-type: decimal;" id="step2">
                     <!-- Motif selection -->
-                    Upload the motif(s) to search with:
+                    <span id="MAST_motif" style="display: none;">
+                      Specify the name of your motif file-- a MEME output file in HTML format. 
+                      Your <a href="mast-input.html#motif-file">motif</a> file:
+                    </span>
+                    <span id="FIMO_motif" style="display: none;">
+                      Specify the name of your motif file-- a MEME output file in HTML format. 
+                      Your <a href="mast-input.html#motif-file">motif</a> file:
+                    </span>
+                    <span id="GLAM2SCAN_motif" style="display: none;">
+                      Specify the name of your motif file -- a GLAM2 output file (HTML or text format). 
+                      Your <a href="../doc/glam2_ref.html">motif</a> file:
+                    </span>
                     <input class="maininput" name="motifs" id="motifs" type="file" 
                            onchange="ChangeMotifFile();" onblur="ChangeMotifFile();" 
                     />
+                    <span id="FIMO_motif_sample" style="display: none;">
+                      <br >
+                      <a href="examples/sample-motif.dna">Sample</a> MEME DNA motif.
+                    </span>
+                    <span id="GLAM2SCAN_motif_sample" style="display: none;">
+                      <br >
+                      <a href="examples/sample-glam2-aln.dna">Sample</a> GLAM2 DNA motif.
+                    </span>
+                    <span id="MAST_motif_sample" style="display: none;">
+                      <br >
+                      <a href="examples/sample-motif.dna">Sample</a> MEME DNA motif.
+                    </span>
                   </li>
                   <li style="display: None;" id="step3">
                     <!-- Sequence database selection -->
-                    Select the sequence database to search:
+                    Select the <a href="mast-input.html#databases">sequence database</a> to search:
                     <p>
                       <input type="radio" name="sequence_source" value="uploaded_database" 
                              onclick="ChooseSequenceSource(this);" 
                       />
-                      Upload your own sequence database:
+                      Upload your own <a href="mast-input.html#FASTA">FASTA</a> sequence file:
                       <span style="display: None;" id="uploaded_database">
                         <input class="maininput" name="upload_db" id="upload_db" type="file" 
                           onchange="ChangeSequenceDatabase();" onblur="ChangeSequenceDatabase();" 
                         />
+                        <p style="text-indent: 2em;">
+                        (1000000 sequence characters maximum).
+                        <a href="examples/sample-kabat.seq">Sample</a> DNA database.
+                        </p>
                       </span>
                     </p>
                     <p>
@@ -296,6 +323,7 @@
 
                 <!-- submit and reset buttons -->
                 <p style="text-align: center;">
+                  <input type="hidden" name="action" id="action" value="" />
                   <input type="submit" name="submit" id="submit" 
                          value="Start search" style="display: None;" />
                   <input type="reset" name="reset" id="reset" 
