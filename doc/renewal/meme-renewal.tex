@@ -216,14 +216,14 @@ and understanding these motifs is fundamental to building models of
 cellular processes at the molecular scale and to understanding the
 mechanisms of human disease.
 
-MEME \cite{bailey:fitting} finds motifs in unaligned collections of
-DNA and sequence motifs.  Initially described in 1994, MEME has been
+\meme\ \cite{bailey:fitting} finds motifs in unaligned collections of
+DNA and sequence motifs.  Initially described in 1994, \meme\ has been
 continually maintained and improved in the ensuing 14 years
 \cite{Bailey1995,Bailey2002a,Bailey2006} 
 and is now probably the most widely used motif discovery
 tool, with a total of 1676 citations in Google Scholar and 800 users per
-month submitting over 200 queries per day to the MEME web service in 2007.  
-Over the years, MEME has been augmented
+month submitting over 200 queries per day to the \meme\ web service in 2007.  
+Over the years, \meme\ has been augmented
 with complementary tools for searching for motifs individually and in
 combination \cite{bailey:methods, grundy:metameme, grundy:bayesian,
 bailey:searching}.  During an initial R01 grant funded under this
@@ -247,7 +247,10 @@ proposal focuses on the following five specific aims:
   feel of our web interface using AJAX, and we will create a
   service-oriented architecture for allowing other web services to
   call our tools.  We will add front-end and back-end connections to
-  the UCSC Genome Browser.  We will also add a report-based interface
+  the UCSC Genome Browser.  We will add capability of fetching
+  genomic sequences corresponding to typical biological features
+  such as ``promoter regions" or ``conserved promoter regions".  
+  We will also add a report-based interface
   to the MEME Suite web pages, allowing users to input a collection of
   sequences or gene identifiers and receive a single, comprehensive
   report.  Finally, to support large-scale searches, we will add new
@@ -291,8 +294,8 @@ proposal focuses on the following five specific aims:
   for the cis-regulatory module detectors Cluster-Buster \cite{Frith2003} 
   and Possum \cite{Fu2004}; over-represented binding site detectors
   CLOVER \cite{Frith2004} and oPOSSUM \cite{Sui2005}; 
-  and for the Gibbs sampler-based motif
-  discovery algorithm Glam \cite{Frith2004a}; and FIXME.
+  and for discovery algorithms Glam \cite{Frith2004a} and CONVERGE
+  \cite{MacIsaac2006b}; and FIXME.
 
 \item {\bf Continuing and improving user support.}  We will continue
   to provide user support via our web servers; we will continue to
@@ -377,7 +380,7 @@ encode protein-protein interaction sites, enzymatic sites and
 structural domains, among other things.  DNA motifs that encode
 regulatory elements (e.g., promoters and transcription factors) are of
 particular interest.  Understanding where all regulatory molecules
-bind to these DNA signal is a first step toward understanding the
+bind to these DNA signals is a first step toward understanding the
 transcriptional regulation of genes.
 
 The MEME Suite is heavily used by thousands of biologists around the
@@ -392,8 +395,25 @@ database of known motifs.  Tomtom performs motif comparison.  Finally,
 the goal of the motif search task is to identify occurrences of known
 motifs (perhaps discovered using a motif-discovery algorithm) in a
 database of DNA or protein sequences.  A variety of MEME Suite
-tools---fimo, MAST, beadstring, MCAST and miao---address the motif
-search task.
+tools---fimo, MAST, beadstring, \mcast\ and miao---address the motif
+search task [FIXME: should fimo and maio be uppercase?].
+
+% tlb: added following para on biological significance
+Each of the motif-based computational tasks listed above--discovery, comparison
+and search--can yeild significant biological insights.  Motif discovery, can,
+for example, identify the binding specificity of a transcription factor
+from chromatin immunoprecipitation data \cite{Harbison2004} or locate
+peptide regions responsable for thermal stability \cite{La2003}.
+By comparing newly discovered motifs with databases of known transcription
+factor binding motifs, motif comparison can help determine which 
+factors are involved in regulating a set of genes with similar 
+expresson profiles \cite{Sandelin2004}.  Finally, motif comparison
+methods can be used to predict which genes are regulated by a 
+given transcription factor \cite{MacIsaac2006b}, 
+the location of cis-regulatory models (clusters of transcription factor 
+binding sites) \cite{Bailey2003} and the presence of functional 
+motifs in proteins \cite{Snijder2003}.
+
 
 \begin{figure}[b]
 \centering
@@ -437,12 +457,17 @@ under the model given in Fig.~\ref{fig:motif}.
 The PSPM motif representation has the power to model both degenerate
 (allowing mutations) and non-degenerate motifs.  For modelling protein
 or DNA binding sites, this reprentation has a natural connection to
-the thermodynamic properties of the binding system~\cite{stormo:DNA}.
+the thermodynamic properties of the binding system~\cite{Stormo1998}.
 This motif representation cannot {\em directly} model motifs with
-insertions or deletions.  Instead, the \meme\ Suite allows two or more
+% tlb; modified slightly and added GLAM2
+insertions or deletions.  However, the \meme\ Suite allows two or more
 motif models to be combined into a sequence model that models the
-motifs and the ``spacer'' sequence between them.  {\em FIXME: Say
-something about GLAM2?}
+motifs and the ``spacer'' sequence between them.  Additionally,
+the \meme\ Suite contains a motif discovery program (GLAM2 \cite{Frith2008}) 
+and a motif search program (GLAM2SCAN) that model ``gapped motifs'' 
+directly using Hidden Markov models (HMMs) \cite{Rabiner1989},
+an extension of the model in Fig.~\ref{fig:motif}, that allows
+insertions and deletions.
 
 Most motif-discovery algorithms use either a pattern- or model-based
 approach.  Pattern-based algorithms attempt to discover motifs by
@@ -467,7 +492,7 @@ algorithms in that it uses both {\em global} and {\em local} search
 strategies to more thoroughly and efficiently search the space of
 possible motifs.  Most model-based approaches use only {\em global}
 search.  The global and local search portions of \meme\ are decoupled,
-which makes MEME intrinsically more evolvable than other algorithms,
+which makes \meme\ intrinsically more evolvable than other algorithms,
 as we discuss below.  Compared to some competing algorithms, \meme\
 has the added advantage of finding multiple motifs and of choosing the
 width and number of occurrences of each motif automatically. This
@@ -527,14 +552,14 @@ six search tools that support a wide variety of search modes.
   times within a sequence and optionally modeling first-order
   dependencies between motif occurrences.
 \end{itemize}
-Historically, beadstring, MCAST and miao were implemented as part of a
-the motif-based hidden Markov model toolkit Meta-MEME.  During the
+Historically, beadstring, \mcast\ and miao were implemented as part of a
+the motif-based hidden Markov model toolkit \meta.  During the
 first phase of this project, these tools were integrated into the MEME
 Suite and now share a common code base.
 
 {\em FIXME: Update this related work stuff.}
 
-The MCAST algorithm is a member of a relatively large group of methods
+The \mcast\ algorithm is a member of a relatively large group of methods
 designed to recognize regulatory modules. These algorithms fall into
 three classes. Algorithms in the first class use a sliding window
 approach, scoring each subsequence that appears in the window with
@@ -545,14 +570,20 @@ ModelInspector \cite{frech:novel}, CIS-ANALYST
 several other methods \cite{levy:identification}.  The sliding window
 approach has intuitive appeal, and has yielded good results in
 analyses of motif clusters in Drosophila
-\cite{berman:exploiting,markstein:genome}. MCAST belongs to the second
+\cite{berman:exploiting,markstein:genome}. 
+
+% tlb; new para better?
+\mcast\ belongs to the second
 class of search algorithms, which use HMMs \cite{crowley:statistical,
 frith:detection, frith:statistical, bailey:searching}.  The HMM
 approach is more theoretically rigorous and offers more accurate
 statistics than the relatively {\em ad hoc} sliding window
 approach. However, both the sliding window and the HMM approaches to
 the regulatory module search problem are generative: both rely upon a
-model (implicit or explicit) of a regulatory module.  The third group
+model (implicit or explicit) of a regulatory module.  
+
+% tlb; new para better?
+The third group
 of algorithms uses a discriminative technique. These methods model the
 difference between the regulatory module and non-regulatory sequence.
 Logistic regression analysis (LRA) is a discriminative technique based
@@ -578,7 +609,7 @@ protein family, beadstring and mioa models have fewer parameters and
 are capable of modeling extremely divergent families containing
 remotely related sequences.
 
-Numerous successful applications of Meta-MEME have been reported.
+Numerous successful applications of \meta\ have been reported.
 Google Scholar lists 137 citations of the original paper.  \meta\ has
 been used, for example to assign a new functional role to an A-kinase
 anchoring protein in {\em C. elegans} \cite{herrgard:domain}, to
@@ -615,34 +646,42 @@ Suite by improving the power of the tools and by providing more rapid
 and convenient results.  The grant will also support a new (free)
 \meme\ Suite web service at IMB.
 
-\meme\ is available as a free service via the web, running on various
-supercomputers at SDSC ({\tt http://meme.sdsc.edu}) and at the Pasteur
-Institute in Paris.  This service has been extremely popular.  Since
+% tlb; updated this to current levels of use
+\meme\ is available as a free service via the web ({\tt http://meme.nbcr.net}),
+running on a supercomputer at the San Diego Supercomputer Center (SDSC).
+This service has been extremely popular.  Since
 1996, the number of different users running \meme\ jobs on the SDSC
-server has increased steadily from twenty or so to over 600 per month.
+server has increased steadily from twenty or so to over 800 per month.
 The total number of \meme\ jobs on the SDSC web server is now
-approximately 2600 per month.  Fig.~\ref{fig:usage} shows the total
-number of \meme\ users and jobs executed on the SDSC server each month
-since October, 1996.
+approximately 5000 per month.  
+Fig.~\ref{fig:usage} shows the total
+number of different users submitting jobs and the number of \meme\ jobs run on
+the SDSC server each month between January 2003 and September 2007.
+The level of use of the SDSC \meme\ server has increased increased 
+substantially during the period of the original grant 
+(July 2005 to the present), especially in terms of the total number of runs
+submitted by users each month.
 
 \begin{figure}
 \begin{center}
 \begin{tabular}{cc}
 {\bf \meme\ users} & {\bf \meme\ runs} \\
-%\includegraphics[width=3in]{plot-usage.users.meme.eps}
+\includegraphics[width=3in]{plot-usage.users.meme.eps}
  &
-%\includegraphics[width=3in]{plot-usage.runs.meme.eps}
+\includegraphics[width=3in]{plot-usage.runs.meme.eps}
  \\
-{\bf \meta\ runs} & {\bf \mast\ runs} \\
+%{\bf \meta\ runs} & {\bf \mast\ runs} \\
 %\includegraphics[width=3in]{plot-usage.runs.metameme.eps}
 &
 %\includegraphics[width=3in]{plot-usage.runs.mast.eps}
- \\
+% \\
 \end{tabular}
 \end{center}
 \caption{Monthly \meme\ Suite usage on the SDSC web server.}
 \label{fig:usage}
 \end{figure}
+
+FIXME: everything else in the section is out of date.
 
 The \meme\ Suite source code is also available free for downloading
 and installation for academic use.  The unavailability of a version
@@ -730,8 +769,8 @@ be hazardous to personnel and the precautions to be exercised.}
 Phenomenon & Citation \\
 \hline
 Promoters & \cite{barrera:genome} \\
-Methylation & \\
-Histone modifications & \cite{mikkelson:genome} \\
+Methylation & FIXME \\
+Histone modifications & \cite{mikkelson:genome, Schubeler2004} \\
 DNaseI hypersenstivity & \cite{sabo:genome-scale, crawford:dnase-chip,
 xi:identification}  \\
 TF binding & \cite{kim:analysis} \\
@@ -751,12 +790,32 @@ thermodynamic properties of the binding system {\em in vitro}
 eukaryotes, protein-DNA interactions are complicated by DNA secondary
 structure, chromatin remodeling complexes, histone modifications,
 methylation and competitive binding of multiple transcription factors
-and nucleosomes.  Recently, multiple genomic and epigenomic
+and nucleosomes.  
+% tlb; added and modified
+For example, a relatively small number of modifications have been the subject 
+of thorough investigation due to their obvious importance in the 
+function of enhancer and promoter elements. The modifications that 
+are most clearly linked to promoter and/or enhancer function 
+are histone acetylation (on various residues of multiple histones), 
+H3K4me, H3K27me, H3K9me, K3K20me, and replacement of H2A with variant histone, 
+H2A.Z \cite{Barski2007,Kouzarides2007}.
+Recently, multiple genomic and epigenomic
 high-throughput data sets have become available that shed light on
 these phenomena (Table~\ref{table:high}).  In particular, catalogs of
-DNaseI hypersensitive sites (DHSs) will allow us to catalog
+DNaseI hypersensitive sites (DHSs) and 
+histone modifications \cite{Mikkelsen2007}
+will allow us to catalog
 systematically essentially all regulatory regions in the human genome.
-The next stage of analysi will involve characterizing the complex and
+What is more, these datasets are tissue-specific, allowing transcriptional
+regulation to be studied at a much finer level of detail than allowed
+by methods using genomic data alone.
+
+% tlb; added
+Although transcription is exquisitely regulated, motif-based models of 
+regulatory elements lack the specificity needed to account for it.  
+We believe that incorporating epigenetic data in the tools comprising
+the MEME Suite may substantially improve the specificity of the models.
+The next stage of analysis will involve characterizing the complex and
 dynamic molecular interactions that occur at these regions.  Our goal,
 in Aim 4, is to extend the MEME Suite to allow researchers to take
 these new parallel data sources into account when analyzing DNA
@@ -781,7 +840,7 @@ sequence data.
 % Rename the bibliography section.
 \bibliographystyle{plainnat}
 \renewcommand{\refname}{Literature Cited}
-\bibliography{refs}
+\bibliography{refs,bib}
 
 \clearpage
 
