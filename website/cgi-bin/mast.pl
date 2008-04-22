@@ -282,6 +282,12 @@ sub submit
     $inputfile = InputFileType->new($db, $uploaded_data);
     push(@infilelist, $inputfile);
   }
+  # 3) Email address file (not used by MEME; for logging purposes only)
+  $inputfile3 = InputFileType->new("address_file", $address);
+  push(@infilelist,$inputfile3);
+  # 4) Submit time file (not used by MEME; for logging purposes only)
+  $inputfile4 = InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`);
+  push(@infilelist,$inputfile4);
 
   # Add file objects to request
   $req->setInputFile(@infilelist);
