@@ -215,21 +215,21 @@ foreach my $file (@files) {
 	$letter_prob .= " ";
 	foreach my $key (@letters) {
 	    my $val1 = $vals{$key}/$sum_row;
-	    #my $val2 = log($val1/$bg{$key}) / log(2.0);
-	    #if ($val2 >= 0){
-		#$log_odds .= " ";
-	    #}
+	    my $val2 = $val1 > 0 ? log($val1/$bg{$key}) / log(2.0) : -100;
+	    if ($val2 >= 0){
+	      $log_odds .= " ";
+	    }
 	    $val1 = sprintf ("%2.6f", $val1);
-	    #$val2 = sprintf ("%2.6f", $val2); 
-	    #$log_odds .= "$val2\t";
+	    $val2 = sprintf ("%2.6f", $val2); 
+	    $log_odds .= "$val2\t";
 	    $letter_prob .= "$val1\t";
 	}
 	$letter_prob .= "\n";
-	#$log_odds .= "\n";
+	$log_odds .= "\n";
     }
     $letter_prob .= "\n";
 
-    #print $log_odds;
+    print $log_odds;
     print $letter_prob;
 
     close IN;
