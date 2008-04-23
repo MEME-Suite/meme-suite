@@ -257,18 +257,6 @@ proposal focuses on the following five specific aims:
   algorithms, parallelization, a resource allocation protocol and new
   hardware.
 
-\comment{
-\item {\bf Expanding the MEME Suite's functionality to take into
-  account epigenetic data.}  Recently, large-scale epigenetic data
-  sets, including assays for methylation, histone modifications,
-  nucleosome positioning and DNaseI hypersensitive sites, have been
-  described.  These emerging data significantly transform the search
-  space for DNA sequence motifs.  We will expand the MEME Suite's
-  statistical models to take this new epigenetic data into account.
-} % comment
-% tlb; Reword to emphasize *integration*, since that is what the grant
-% call focuses on (as opposed to *development*);
-% Move up to second aim
 \item {\bf Integrating epigenetic data resources into the MEME Suite.}
   Currently the MEME Suite provides access to DNA and protein sequence
   data resources.  The power of the MEME Suite tools would be greatly
@@ -281,7 +269,6 @@ proposal focuses on the following five specific aims:
   We will also expand the MEME Suite's statistical models to take 
   this new epigenetic data into account.
 
-% Moved up to point 3 since it is more in line with grant call
 \item {\bf Integrating existing tools into the MEME Suite interface.}
   The software engineering improvements made during the first phase 
   of this project facilitate the interfacing of external, existing 
@@ -311,9 +298,9 @@ proposal focuses on the following five specific aims:
   two-component mixture model (COSMO) \cite{Bembom2007} for motif
   discovery; various types of discriminative positional priors 
   \cite{narklikar:nucleosome, FIXME}; the use phylogenetic data
-  in motif discover (Phyme) \cite{sinha:phyme}{}; the use of
-  ranked lists of genes in motif discovery (DRIM) \cite{Eden2007};
-  incorporating ``loss of binding site" into phylogenetic motif
+  in motif discovery (Phyme) \cite{sinha:phyme}{}; the use of
+  ranked lists of genes in motif discovery (DRIM) \cite{Eden2007}, and
+  incorporating ``loss of binding site'' into phylogenetic motif
   scanning (R-Monkey) \cite{Moses2006}.
 
 % Port MEME to an Invidia card or to the Intel multicore interface
@@ -460,10 +447,10 @@ or DNA binding sites, this reprentation has a natural connection to
 the thermodynamic properties of the binding system~\cite{Stormo1998}.
 This motif representation cannot {\em directly} model motifs with
 % tlb; modified slightly and added GLAM2
-insertions or deletions.  However, the \meme\ Suite allows two or more
+insertions or deletions.  However, the MEME Suite allows two or more
 motif models to be combined into a sequence model that models the
 motifs and the ``spacer'' sequence between them.  Additionally,
-the \meme\ Suite contains a motif discovery program (GLAM2 \cite{Frith2008}) 
+the MEME Suite contains a motif discovery program (GLAM2 \cite{Frith2008}) 
 and a motif search program (GLAM2SCAN) that model ``gapped motifs'' 
 directly using Hidden Markov models (HMMs) \cite{Rabiner1989},
 an extension of the model in Fig.~\ref{fig:motif}, that allows
@@ -597,6 +584,10 @@ necessarily requires as input a collection of sequences that are known
 not to contain regulatory modules, and an accurate such collection is
 often difficult to obtain.
 
+%ModuleMiner: improved computational detection of cis-regulatory modules. Different modes of gene regulation in embryonic development and adult tissues?
+%Van Loo P, Aerts S, Thienpont B, De Moor B, Moreau Y, Marynen P
+%Genome Biology, 2008 9:R66 ( 7 April 2008 )
+
 As a tool for modeling protein families, beadstring and miao are
 unique.  The most closely related tools are HMMER \cite{eddy:hmmer}
 and SAM \cite{hughey:sam}, both of which implement profile HMMs.
@@ -646,7 +637,6 @@ Suite by improving the power of the tools and by providing more rapid
 and convenient results.  The grant will also support a new (free)
 \meme\ Suite web service at IMB.
 
-% tlb; updated this to current levels of use
 \meme\ is available as a free service via the web ({\tt http://meme.nbcr.net}),
 running on a supercomputer at the San Diego Supercomputer Center (SDSC).
 This service has been extremely popular.  Since
@@ -751,17 +741,7 @@ be hazardous to personnel and the precautions to be exercised.}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 2
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 2: Incorporating existing algorithm advances}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SPECIFIC AIM 3
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 3: Integrating existing tools}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SPECIFIC AIM 4
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 4: Accounting for epigenetic data}
+\subsection{Specific aim 2: Integrating epigenetic resources}
 
 \begin{table}
 \centering
@@ -830,9 +810,19 @@ sequence data.
 [Along the lines of Alex Hartemink's stuff.]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SPECIFIC AIM 3
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Specific aim 3: Integrating existing tools}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SPECIFIC AIM 4
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Specific aim 4: Continuing and improving user support}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 5
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 5: Continuing and improving user support}
+\subsection{Specific aim 5: Incorporating existing algorithm advances}
 
 
 \clearpage
@@ -840,7 +830,7 @@ sequence data.
 % Rename the bibliography section.
 \bibliographystyle{plainnat}
 \renewcommand{\refname}{Literature Cited}
-\bibliography{refs,bib}
+\bibliography{refs}
 
 \clearpage
 
