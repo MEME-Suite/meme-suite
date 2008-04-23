@@ -35,6 +35,7 @@ SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
           -e 's%@mail@%$(MAIL)%' \
 	  -e 's%@WHICHPERL@%$(PERL)%' \
 	  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
+	  -e 's%@contact@%$(CONTACT)%g' \
 	  -e 's%@MEME_DIR@%$(MEME_DIRECTORY)%' \
 	  -e 's%@S_VERSION@%$(VERSION)%' \
 	  -e 's%@SITE_URL@%$(URL)%' \
@@ -52,6 +53,7 @@ if MEME
 MEME_FILES = \
   mast.pl \
   meme.pl \
+  get_db_list.pl \
   glam2.pl \
   glam2scan.pl \
   process_request.pl \
@@ -64,6 +66,7 @@ MEME_FILES = \
 MEME_CGI = \
   mast.cgi \
   meme.cgi \
+  get_db_list.cgi \
   glam2.cgi\
   glam2scan.cgi \
   process_request.cgi \
