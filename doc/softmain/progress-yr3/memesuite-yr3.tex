@@ -36,32 +36,41 @@ original competing application.
 We have taken advantage of the OPAL framework 
 \url{http://nbcr.net/services/opal/} to re-implement the MEME Suite
 web applications as a collection of SOAP services.
-The immediate benefit of using OPAL is better integration
-with the SDSC cluster infra-structure.
-In the long term, supporting SOAP will make it straight-forward
+These applications now submit user queries to the service queue
+of a compute resource (currently a cluster at SDSC), and make their
+results directly available to the user over the web (rather than
+emailing the results files, which lead to numerous problems).
+An additional benefit of converting to OPAL is that applications
+can now produce multiple output files in HTML, XML and image formats,
+allowing for much more expressive query results.
+%The immediate benefit of using OPAL is better integration
+%with the SDSC cluster infra-structure.
+In the long term, supporting SOAP will also make it straight-forward
 for users to integerate the MEME Suite web applications from their own 
 programs, particulary those using scripting languages like Perl or Python.
 
+We taken advantage of the OPAL framework to design better, more
+flexible webservers for several of the MEME Suite applications including
+MEME, MAST, TOMTOM, GLAM2, GLAM2SCAN and FIMO.  These webservers do away with
+hard-coded input forms, generating user-input forms ``on-the-fly" using
+a common set of CGI scripts.  This allows the output of one MEME Suite
+application to include buttons that the user can press that ``pipeline"
+those results to the webserver of another MEME Suite application.
+
 We have added the GLAM2 and GLAM2SCAN applications 
-\url{http://bioinformatics.org.au/glam2/} for motif discovery and searching using gapped motifs.
+\url{http://bioinformatics.org.au/glam2/} for motif discovery and 
+searching using gapped motifs.  
 
-We have added the FIMO application for finding individual occurrences of motifs.
-The FIMO application uses motif descriptions 
-from the XML or HTML output of MEME, 
-and records the results in CisML 
-(\url{http://zlab.bu.edu/~phaverty/SupplementalData/CisML/}),
-a standard mark-up language for recording sequence features.
-
-We have completed a webserver for {\sc Tomtom}. 
+%We have completed a webserver for {\sc Tomtom}. 
 
 We have completed a static library that implements the functions
-of the \tt seqlogo} application in C. 
-The library enables the creation of sequence alignment logos in
-either PNG or EPS format.
+of the {\tt seqlogo} application in C. 
+The library enables the creation of sequence logos, and
+the novel ``alignment logos" in either PNG or EPS format.
 We use these images in the output of{\sc MEME} and {\sc Tomtom}. 
 
 We have begun the specification of requirements for applications that
-will replace the existinng mhmms program.
+will replace the existing mhmms program.
 beadstring and miao will both use Hidden Markov Models to search for 
 clusters of motifs, beadstring using a linear toplogy, miao using a complete 
 toplogy.
@@ -72,11 +81,21 @@ toplogy.
 We released an updated version of the source for the MEME and Meta-MEME tools,
 now refered to as the MEME suite.
 MEME Suite 4.0 is available from the MEME webserver.
-This version adds the GLAM2 and FIMO applications, 
+This version adds the GLAM2, GLAM2SCAN and FIMO applications, 
 provides several bug fixes, 
 and implments a re-design of the MEME web site.
 The new website design takes advantage of AJAX and dynamic HTML
 to clarify the steps in submitting a motif search.
+
+The way sequence databases are supported has been greatly improved.
+A single file now specifies the name, characteristics, description and
+source URL for all DNA and protein databases that can be scanned by MAST.
+This file is accessed dynamically when the MAST webserver is invoked
+to create a pull-down menu listing the available databases.  It is also
+used to generate the documentation for the available databases.  Finally,
+new scripts read this database to automatically download newer versions
+of the databases on a regular basis.  This new design greatly simplifies 
+database maintenance.
 
 We continue to provide on-going support to users of the MEME web
 server by responding to their email and user-forum queries.  These
@@ -85,11 +104,59 @@ bugs that we repair.
 
 \subsection*{Specific aim 3: Algorithm development}
 
-Addition of branching search for EM start points.
+We have added the FIMO application for finding individual occurrences of motifs.
+The FIMO application uses motif descriptions 
+from the XML or HTML output of MEME, 
+and records the results in CisML 
+(\url{http://zlab.bu.edu/~phaverty/SupplementalData/CisML/}),
+a standard mark-up language for recording sequence features.
+
+We published our manuscript on DEME, our discriminative motif
+discovery algorithm~\cite{Redhead2007}.
+
+We converted the output format of MEME to XML to make the results
+machine-readable.  The XML format is automatically converted to HTML
+for display.  We greatly improved the MEME output format, adding sequence
+LOGOS, a superior visualization tool for motifs.  We also added
+a button for each DNA motif that pipes it to the TOMTOM webserver, where 
+it can be compared to databases of known transcription factor motifs.
+The TOMTOM webserver currently allows searching of the 
+JASPAR~\cite{Sandelin2004}, TRANSFAC~\cite{Matys2006},
+SCPD~\cite{Zhu1999} and MacIsaac yeast~\cite{MacIsaac2006b} motif databases.
 
 \section*{C. Significance}
 
+Usage of the MEME Suite continued to increase during the past year.
+Currently, approximately 1000 unique users per month use MEME at the SDSC 
+webserver, performing approximately 5000 motif searches.
+
 \section*{D. Plans}
+
+Last year we published a theoretical analysis of the the limits of
+using phylogenetic motif models for identifying transcription factor
+binding sites[FIXME: Hawkins & Bailey, Recomb2008].  
+We intend to continue with this research thread in order to improve
+the MOTIPH algorithm, part of the MEME Suite.  If this is successful,
+we will continue the work of integrating the use of orthologs into
+the motif discovery and search tools in the MEME suite.
+
+We will implement an application for finding correlations between 
+motifs and Genome Ontology terms, and link this algorithm to MEME 
+via a button after each DNA motif.  We had intended to do this last
+year, but the problem proved more difficult than anticipated.  However, we
+have now finished the prototype and submitted it for publication.
+
+FIXME: We said we would do "better sequence models, explicit state-duration etc.
+
+We will continue to improve the documentation for each of the 
+MEME Suite applications and write a tutorial for their use.
+
+We will develop additional webservers for: FIXME (list of apps)
+
+We will continue to support users via email and the MEME user-group
+Wiki established earlier in this project.
+
+
 
 \nocite{gupta:quantifying}
 \bibliographystyle{plainnat}
