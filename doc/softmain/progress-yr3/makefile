@@ -16,7 +16,9 @@ memesuite-yr3.bbl: memesuite-yr3.tex \
 	latex $*
 
 %.pdf: %.dvi
-	dvipdf $*.dvi
+	dvips -o $*.ps $*.dvi
+	#dvipdf $*.dvi
+	ps2pdf $*.ps $*.pdf
 
 # Clean up.
 clean:
