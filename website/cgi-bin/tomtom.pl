@@ -23,6 +23,7 @@ $DB_DIR = "$MEME_DIR/db/motif_databases";       # directory containing dbs
 $jaspar_db = "jaspar_sites_core.meme";
 $transfac_db = "transfac_matrix.meme";
 $scpd_db = "scpd_matrix.meme";
+$macisaac_db = "macisaac_yeast.v1.meme";
 $REFRESH = 20;
 $PROGRAM = "TOMTOM";
 $email_contact = "meme\@nbcr.net";
@@ -139,7 +140,8 @@ in that position of the motif.
 <select name="TARGET_DB">
 <option selected value="jaspar">JASPAR CORE
 <option value="transfac">TRANSFAC (COMMERCIAL)
-<option value="scpd">SCPD
+<option value="scpd">SCPD (yeast)
+<option value="macisaac">MacIsaac Yeast Motifs
 </select>
 <BR>
 <BR>
@@ -294,6 +296,8 @@ EOF
     $target_db = "-target $DB_DIR/$transfac_db -target-url-type transfac";
   } elsif ($target_db_type eq "scpd") {
     $target_db = "-target $DB_DIR/$scpd_db";
+  } elsif ($target_db_type eq "macisaac") {
+    $target_db = "-target $DB_DIR/$macisaac_db";
   }
 
   # set up distance measurement type
