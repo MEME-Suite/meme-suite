@@ -200,7 +200,7 @@ void reverse_complement_motif
  *
  * Motif complexity is the average K-L distance between the "motif
  * background distribution" and each column of the motif.  The motif
- * background is just average distribution of all the columns.  The
+ * background is just the average distribution of all the columns.  The
  * K-L distance, which measures the difference between two
  * distributions, is the same as the information content:
  *
@@ -242,6 +242,96 @@ double compute_motif_complexity
   free_array(motif_background);
   return(return_value / (double)num_rows);
 }
+
+/***********************************************************************
+ * Compute the number of positions from the start or end of a motif
+ * that contain a given percentage of the information content.
+ *
+ * Information content is the same as relative entropy, and is computed
+ * as
+ *
+ *  \sum_i p_i log(p_i/f_i)
+ *
+ ***********************************************************************/
+int get_info_content_position
+  (BOOLEAN_T from_start, // Count from start?  Otherwise, count from end.
+   float     threshold,  // Information content threshold (in 0-100).
+   ARRAY_T*  background, // Background distribution.
+   MOTIF_T*  a_motif)
+{
+  // Make sure the given threshold is in the right range.
+  if ((threshold < 0.0) || (threshold > 100.0)) {
+    die(
+      "Information threshold (%g) must be a percentage between 0 and 100.\n",
+	    threshold
+    );
+  }
+
+  // Get the dimensions of the motif.
+  int num_cols = get_alph_size(ALPH_SIZE);
+  int num_rows = get_num_rows(a_motif->freqs);
+
+  // Compute and store the information content for each row
+  // and the total information content for the motif.
+  ATYPE total_information_content = 0.0;
+  ARRAY_T* information_content = allocate_array(num_rows);
+  int i_row;
+  int i_col;
+  for (i_row = 0; i_row < num_rows; i_row++) {
+    ATYPE row_content = 0.0;
+    ARRAY_T* this_emission = get_matrix_row(i_row, a_motif->freqs);
+    for (i_col = 0; i_col < num_cols; i_col++) {
+      ATYPE this_item = get_array_item(i_col, this_emission);
+      ATYPE background_item = get_array_item(i_col, background);
+
+      // Use two logs to avoid handling divide-by-zero as a special case.
+      ATYPE partial_row_content = 
+        this_item * (my_log(this_item) - my_log(background_item));
+
+      row_content += partial_row_content;
+      total_information_content += partial_row_content;
+
+    }
+    set_array_item(i_row, row_content, information_content);
+  }
+
+  // Search for the target position.
+  int return_value = -1;
+  ATYPE cumulative_content = 0.0;
+  ATYPE percent = 0.0;
+  if (from_start) {
+    // Search from start for IC exceeding threshold.
+    for (i_row = 0; i_row < num_rows; i_row++) {
+      cumulative_content += get_array_item(i_row, information_content);
+      percent = 100 *  cumulative_content / total_information_content;
+      if (percent >= threshold) {
+        return_value = i_row;
+        break;
+      }
+    }
+  }
+  else {
+    // Search from end for IC exceeding threshold.
+    for (i_row = num_rows - 1; i_row >= 0; i_row--) {
+      cumulative_content += get_array_item(i_row, information_content);
+      percent = 100 *  cumulative_content / total_information_content;
+      if (percent >= threshold) {
+        return_value = i_row;
+        break;
+      }
+    }
+  }
+
+  if (return_value == -1) {
+    die(
+      "Can't find a position that accounts for %g of information content.",
+      threshold
+    );
+  }
+  free_array(information_content);
+  return(return_value);
+}
+
 
 /***********************************************************************
  * Free dynamic memory used by one motif. 

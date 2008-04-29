@@ -102,6 +102,22 @@ double compute_motif_complexity
   (MOTIF_T* a_motif);
 
 /***********************************************************************
+ * Compute the number of positions from the start or end of a motif
+ * that contain a given percentage of the information content.
+ *
+ * Information content is the same as relative entropy, and is computed
+ * as
+ *
+ *  \sum_i p_i log(p_i/f_i)
+ *
+ ***********************************************************************/
+int get_info_content_position
+  (BOOLEAN_T from_start, // Count from start?  Otherwise, count from end.
+   float     threshold,  // Information content threshold (in 0-100).
+   ARRAY_T*  background, // Background distribution.
+   MOTIF_T*  a_motif);
+
+/***********************************************************************
  * Free dynamic memory used by a given motif.
  ***********************************************************************/
 void free_motif
