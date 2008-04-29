@@ -127,8 +127,8 @@ bin_SCRIPTS = $(SCRIPTS_METAMEME)
 install-exec-hook:
 if METAMEME
 if WEBSITE
-	if test ! -e $(bindir)/convert; then ln -s $(CONVERT) $(bindir)/convert; fi
-	if test ! -e $(bindir)/dot; then ln -s $(DOT) $(bindir)/dot; fi
+	if test ! -e $(bindir)/convert; then ln -sf $(CONVERT) $(bindir)/convert; fi
+	if test ! -e $(bindir)/dot; then ln -sf $(DOT) $(bindir)/dot; fi
 endif
 endif
 
