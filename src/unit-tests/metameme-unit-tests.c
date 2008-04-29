@@ -2,6 +2,7 @@
 
 #include <check.h>
 #include "../utils.h"
+#include "check-motif.h"
 #include "check-clustalw-io.h"
 #include "check-evomodels.h"
 #include "check-meme-io.h"
@@ -18,6 +19,7 @@ VERBOSE_T verbosity;
 int main (void) {
   int nf;
   SRunner *sr = srunner_create(NULL);
+  srunner_add_suite(sr, make_motif_suite());
   srunner_add_suite(sr, make_clustalw_io_suite());
   srunner_add_suite(sr, make_evomodel_suite());
   srunner_add_suite(sr, make_motiph_scoring_suite());
@@ -28,7 +30,7 @@ int main (void) {
   srunner_add_suite(sr, make_substmatrix_suite());
   srunner_add_suite(sr, make_tree_suite());
   srunner_add_suite(sr, make_cisml_suite());
-  //srunner_add_suite(sr, make_qvalue_suite());
+  srunner_add_suite(sr, make_qvalue_suite());
   srunner_run_all(sr, CK_NORMAL);
   nf = srunner_ntests_failed(sr);
   srunner_free(sr);

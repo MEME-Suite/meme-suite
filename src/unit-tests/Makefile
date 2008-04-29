@@ -7,9 +7,14 @@
 #
 # This file builds units tests for the C source in the parent directory.
 #
-#####################################################################
+# Do 'make unittests' and then run ./unittests.  To use a debugger
+# such as gdb, first do 'setenv CK_FORK no'; otherwise, the program
+# will fork a new process for each test, and the resulting backtrace
+# will not be visible.
 #
+#####################################################################
 
+# These are the source files containing the MEME Suite unit tests.
 SRC = \
   metameme-unit-tests.c \
   check-cisml.c \
@@ -19,11 +24,13 @@ SRC = \
   check-substmatrix.c \
   check-tomtom.c \
   check-meme-io.c \
+  check-motif.c \
   check-read-mhmm.c \
   check-tree.c \
   check-qvalue.c \
   ../tomtom.c
 
+# This is the source for the actual 'check' library.
 CHECK_SRC = \
   check/check.c \
   check/check_error.c \
@@ -46,8 +53,8 @@ LIBXML2 = ../libxml2/libxml2.la
 endif
 
 unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
-	../../libtool --mode=link  gcc -Icheck -I..  $(SRC) $(CHECK_SRC) $(MEME_LIBS) $(LIBXML2) \
-    -lxslt -o unittests
+	../../libtool --mode=link  gcc -Icheck -I..  $(SRC) $(CHECK_SRC) \
+		$(MEME_LIBS) $(LIBXML2) -o unittests
 
 .PHONY : check clean
 
