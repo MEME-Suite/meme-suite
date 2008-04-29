@@ -1039,7 +1039,7 @@ sub verify_opal_job {
     my $out_url = $result->getBaseURL();
 
     # make a link to the querystatus.cgi page
-    my $query_url = "@SITE_URL@cgi-bin/querystatus.cgi";
+    my $query_url = "@SITE_URL@/cgi-bin/querystatus.cgi";
     $query_url .= "?jobid=$jobid&service=$PROGRAM";
 
     # create the verification message
