@@ -20,13 +20,24 @@ if MEME
 if WEBSITE
 exdir = $(WEBDIR)/examples
 ex_DATA = $(EXAMPLES)
+install-data-hook: ex_file_dirs
+else
+install-data-hook:
 endif
+
+endif
+
+ex_file_dirs:
+	cp -rf glam2_example_output_files $(WEBDIR)/examples
+	cp -rf meme_example_output_files $(WEBDIR)/examples
 
 EXAMPLES = \
 	At.fa \
+	glam2_example_output.html \
+	meme_example_output.html \
         sample-kabat.seq \
         sample-glam2-aln.dna \
+        sample-glam2-aln.protein \
         sample-motif.dna 
-endif
 
 EXTRA_DIST = $(EXAMPLES)
