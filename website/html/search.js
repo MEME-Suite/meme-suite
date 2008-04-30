@@ -194,7 +194,7 @@ function ChangeEmail() {
 function ChooseSearchMethod() {
 
   // List of search methods
-  var searchActions = [ 'cgi-bin/fimo.cgi', 'cgi-bin/glam2scan.cgi', 'cgi-bin/mast.cgi'];
+  var searchActions = [ 'cgi-bin/fimo.cgi', 'cgi-bin/mast.cgi', 'cgi-bin/glam2scan.cgi'];
   var submit_button = document.getElementById('action');
 
   // Only display content relevent to the selected search type 

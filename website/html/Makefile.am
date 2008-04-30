@@ -80,7 +80,7 @@ MEME_FILES = $(JSFILES) \
 	help_alphabet.html \
 	help_distribution.html \
 	help_format.html \
-  intro.html \
+  	intro.html \
 	mast-databases.html \
 	mast-faq.html \
 	mast-input.html \
@@ -92,7 +92,6 @@ MEME_FILES = $(JSFILES) \
 	meme-input.html \
 	meme-intro.html \
 	meme-install.html \
-	meme-output-example.html \
 	motif-format.html \
   new_meme_intro.html \
 	papers.html \
@@ -110,6 +109,7 @@ if METAMEME
 METAMEME_FILES = \
   cisml.css \
   cisml.pattern.html.xsl \
+  fimo-intro.html \
   metameme-help-format.html \
   mcast-intro.html \
   mcast-server.html \

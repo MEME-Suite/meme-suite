@@ -52,53 +52,50 @@
                       <input type="radio" name="search_methods" value="FIMO" 
                              onclick="ChooseSearchMethod();" 
                       />
-                      <a href="fimo-intro.html">FIMO</a> 
-                      searches a sequence database for individual
-                      occurences of known motifs, treating each motif independently.
+                      <a href="fimo-intro.html">FIMO</a>
+                      -- find matches to <b>individual motifs</b>
+                    </p>
+                    <p style="text-indent: -2em;">
+                      <input type="radio" name="search_methods" value="MAST" 
+                             onclick="ChooseSearchMethod();" />
+                      <a href="mast-intro.html">MAST</a> 
+                      -- find sequences that match a <b>set of motifs</b>
                     </p>
                     <p style="text-indent: -2em;">
                       <input type="radio" name="search_methods" value="GLAM2SCAN" 
                         onclick="ChooseSearchMethod();" 
                       />
                       <a href="doc/glam2scan_man.html">GLAM2SCAN</a> 
-                      searches a protein or DNA sequence database using a gapped motif model.
-                    </p>
-                    <p style="text-indent: -2em;">
-                      <input type="radio" name="search_methods" value="MAST" 
-                             onclick="ChooseSearchMethod();" />
-                      <a href="mast-intro.html">MAST</a> 
-                      searches a sequence database for occurences of known motifs, 
-                      assuming that each motif occurs exactly once in each sequence.
+                      -- find matches to a <b>gapped motif model</b>.
                     </p>
                   </li>
                   <li style="display: None; list-style-type: decimal;" id="step2">
                     <!-- Motif selection -->
-                    <span id="MAST_motif" style="display: none;">
-                      Specify the name of your motif file-- a MEME output file in HTML format. 
-                      Your <a href="mast-input.html#motif-file">motif</a> file:
-                    </span>
                     <span id="FIMO_motif" style="display: none;">
                       Specify the name of your motif file-- a MEME output file in HTML format. 
                       Your <a href="mast-input.html#motif-file">motif</a> file:
                     </span>
+                    <span id="MAST_motif" style="display: none;">
+                      Specify the name of your 
+                      <a href="mast-input.html#motif-file">motif</a> file:
+                    </span>
                     <span id="GLAM2SCAN_motif" style="display: none;">
-                      Specify the name of your motif file -- a GLAM2 output file (HTML or text format). 
-                      Your <a href="../doc/glam2_ref.html">motif</a> file:
+                      Specify the name of your GLAM2 output file (text or HTML):
                     </span>
                     <input class="maininput" name="motifs" id="motifs" type="file" 
                            onchange="ChangeMotifFile();" onblur="ChangeMotifFile();" 
                     />
                     <span id="FIMO_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-motif.dna">Sample</a> MEME DNA motif.
-                    </span>
-                    <span id="GLAM2SCAN_motif_sample" style="display: none;">
-                      <br >
-                      <a href="examples/sample-glam2-aln.dna">Sample</a> GLAM2 DNA motif.
+                      <a href="examples/sample-motif.dna">Sample</a> DNA motif.
                     </span>
                     <span id="MAST_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-motif.dna">Sample</a> MEME DNA motif.
+                      <a href="examples/sample-motif.dna">Sample</a> DNA motif.
+                    </span>
+                    <span id="GLAM2SCAN_motif_sample" style="display: none;">
+                      <br >
+                      <a href="examples/sample-glam2-aln.protein">Sample</a> GLAM2 protein motif.
                     </span>
                   </li>
                   <li style="display: None;" id="step3">
@@ -133,7 +130,7 @@
                           <option value="epd,no,yes,yes,Eukaryotic Promoter Database,Eucaryotic Promoter Database, ">
                             Eucaryotic Promoter Database
                           </option>
-                          <option value="c_elegans,yes,yes,yes,C. elegans (protein), ">C. elegans (protein)</option>
+                          <option value="c_elegans,yes,yes,yes,C. elegans (coding), ">C. elegans (coding)</option>
                         </select>
                       </span>
                     </p>
@@ -155,7 +152,7 @@
                         </tr>
                         <tr>
                           <td>
-                          <b><i>p</i>-value threshod</b> for output:
+                          <b><i>p</i>-value threshold</b> for output:
                           </td>
                           <td>
                             <input class="maininput" type="text" size="10" name="output_pthresh" value="1e-6" />

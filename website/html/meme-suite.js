@@ -37,7 +37,7 @@ var TREE_ITEMS = [
             ['Introduction', html_path+'intro.html'],
             ['Motif Discovery', ,
               ['MEME Documentation', html_path+'meme-intro.html'],
-              ['MEME Sample Output', html_path+'meme-output-example.html'],
+              ['MEME Sample Output', html_path+'examples/meme_output_example.html'],
               ['GLAM2 Documentation</font>', html_path+'doc/glam2_ref.html',
                 ['Introduction', html_path+'doc/glam2_intro.html'],
                 ['GLAM2 Reference', html_path+'doc/glam2_ref.html'],
