@@ -1,0 +1,68 @@
+/******************************************************************************
+  This script uses XMLHttpRequest to obtain a list of sequence databases 
+  supported for motif searching. It updates a select element with the elements
+  from the list. The select element is identified by the id string passed as
+  a paramter.
+ ******************************************************************************/
+function update_supported_db_list(select_id) {
+  var request;
+  // Browser compatibility code
+  if (window.XMLHttpRequest) {
+    request = new XMLHttpRequest();
+  }
+  else {
+    request = new ActiveXObject("Microsoft.XMLHTTP");
+    if (! request) {
+      alert("Unable to load ActiveXObject.Msxml2.XMLHTTP");
+    }
+    else {
+      alert("ActiveXObject.Microsoft.XMLHTTP");
+    }
+  }
+  request.open(
+    "GET", 
+    "meme/cgi-bin/get_db_list.cgi",
+    false
+  );
+  request.send();
+  if (request.status != 200) {
+    // Request failed
+    alert('Unable to obtain list of supported databases. Contact MEME web site administrator.');
+  }
+  else {
+    // Request succeded
+
+    var databases = request.responseText.split('\n');
+
+    output = document.getElementById(select_id);
+    // Clear any existing elements in the select element.
+    if (output.hasChildNodes()) {
+      for (i = 0; i < output.childNodes.length; i++) {
+        output.removeChild(output.firstChild);
+      }
+    }
+    
+    // Update the select element with the  supported databases.
+    for (i = 0; i < databases.length; i++) {
+      // Only use lines that aren't comments.
+      if (databases[i].charAt(0) != '#') {
+        option = document.createElement('option');
+        if (databases[i].charAt(0) == '-') {
+          // This is a section divider, identifying the
+          // type of the database.
+          values = databases[i].split(',')
+          text = document.createTextNode(values[0]);
+        }
+        else {
+          // This is a supported database
+          // The description is in the 5th field.
+          values = databases[i].split(',')
+          option.setAttribute('value', databases[i]);
+          text = document.createTextNode(values[4]);
+        }
+        option.appendChild(text);
+        output.appendChild(option);
+      }
+    }
+  }
+}
