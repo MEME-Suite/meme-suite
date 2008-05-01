@@ -10,6 +10,7 @@ use HTTP::Request::Common qw(POST);
 use LWP::UserAgent;
 use lib qw(@PERLLIBDIR@);
 use mhmm_globals;
+use Globals;
 
 # get the directory for executables relative to working directory
 $scratch = "$MEME_LOGS";
@@ -18,10 +19,6 @@ $cgidir = "$MEME_WEB";
 # email address of maintainer; this is set by the install script
 $maint = "$SITE_MAINTAINER";
 
-chdir ("$scratch") || die "Cannot cd to $scratch";
-
-#print_header();
-
 $ori_seqfile = "ori_seqfile.$$";
 $job_log = "oldmeme.log.$$";
 
@@ -29,6 +26,8 @@ $cgi = new CGI;
 
 print header;
 print "<BLOCKQUOTE>";
+
+chdir ("$scratch") || die "Cannot cd to $scratch";
 
 $process_dna = 0;
 $process_protein = 0;
