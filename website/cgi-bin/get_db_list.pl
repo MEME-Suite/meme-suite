@@ -1,4 +1,4 @@
-#!/usr/bin/perl -Tw
+#!/usr/bin/perl -w
 
 # This script copies the list of supported databases to
 # the client. It is intended to support clients using 

@@ -401,7 +401,7 @@ sub get_db_name {
     # upload_fasta_file($upload_db_name, $MAX_UPLOAD_SIZE);
     my ($min, $max, $ave);
     ($uploaded_data, $db_alphabet, $nseqs, $min, $max, $ave, $total) =
-      get_sequence_data("", $upload_db_name, $MAX_UPLOAD_SIZE, false);
+      get_sequence_data("", $upload_db_name, $MAX_UPLOAD_SIZE, 0);
     $prot_db = ($db_alphabet eq "PROTEIN") ? "yes" : "no";
     $nuc_db = ($db_alphabet eq "DNA") ? "yes" : "no";
     $short_seqs = "yes";                # allow search 
@@ -447,10 +447,12 @@ sub get_db_name {
 sub upload_motif_file {
   my (
     $motif_file_name,		# (raw) uploaded motif file
+    $inline_motifs      # contains inline motifs if defined (input)
   ) = @_;
+  my $motif_data = $inline_motifs;
 
-  # slurp the uploaded file into a scalar
-  $motif_data = do {local $/; <$motif_file_name>};
+  # slurp the uploaded file into a scalar if there was no inline data
+  $motif_data = do {local $/; <$motif_file_name>} unless ($motif_data);
 
   # convert to UNIX EOL
   $motif_data =~ s/\r\n/\n/g;		# Windows -> UNIX eol

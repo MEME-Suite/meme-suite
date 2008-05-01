@@ -197,15 +197,20 @@ sub get_params {
   $address = param('address');
   $address_verify = param('address_verify');
   $description = param('description');
+  $alphabet = param('alphabet');
+  $inline_motifs = param('inline_motifs');
+  $inline_name = param('inline_name'); $options .= " -mf '$inline_name'" if $inline_name;
   @database = split(/,/, param('database'));
   $upload_db_name = param('upload_db');
-  $motif_file_name = param('motifs'); 
   $translate_dna = param('dna'); $dna_options .= " $translate_dna" if $translate_dna;
   $use_seq_p = param('use_seq_p'); $options .= " $use_seq_p" if $use_seq_p;
   $ev = param('ev'); $options .= " -ev $ev" if $ev;
   $use_seq_comp = param('use_seq_comp'); $options .= " $use_seq_comp" if $use_seq_comp;
   ($strands, $strands_text) = split(/,/, param('strands')); $dna_options .= " $strands" if $strands;
   $mev = param('mev') + 0; $options .= " -mev $mev" if $mev;
+
+  # name and file handle of motif file
+  $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
 
   # check list of DBs
   open(DB_NAMES, "<$dir/etc/mast_db_names") || whine("Cannot open list of databases.");
@@ -229,7 +234,7 @@ sub check_params {
   check_description($description);
 
   # create file containing motifs
-  $motif_data = upload_motif_file($motif_file_name);
+  $motif_data = upload_motif_file($motif_file_name, $inline_motifs);
 
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
