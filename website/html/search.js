@@ -232,6 +232,7 @@ function ChangeMotifFile() {
 function ChooseSequenceSource(ctrl) {
   if (ctrl) {
     if (ctrl.value == "supported_database") {
+      update_supported_db_list('database');
       document.getElementById('supported_database').style.display = "inline";
       document.getElementById('uploaded_database').style.display = "None";
       document.getElementById('upload_db').value = "";

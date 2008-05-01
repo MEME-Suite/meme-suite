@@ -5,6 +5,7 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>Motif Search</title>
+    <script src="update-supported-db.js" type="text/javascript"></script>
     <script src="search.js" type="text/javascript"></script>
     <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
@@ -81,6 +82,7 @@
                     </span>
                     <span id="GLAM2SCAN_motif" style="display: none;">
                       Specify the name of your GLAM2 output file (text or HTML):
+                      Your <a href="doc/glam2_ref.html">motif</a> file:
                     </span>
                     <input class="maininput" name="motifs" id="motifs" type="file" 
                            onchange="ChangeMotifFile();" onblur="ChangeMotifFile();" 
@@ -122,15 +124,9 @@
                       Select a <a href="mast-databases.html">supported database</a>:
                       <span style="display: None;" id="supported_database">
                         <select name="database" id="database" 
-                                onblur="ChangeSequenceDatabase();" onchange="ChangeSequenceDatabase();"
+                                onblur="ChangeSequenceDatabase();" 
+                                onchange="ChangeSequenceDatabase();"
                         >
-                          <option selected="selected"></option>
-                          <option value="nr,yes,no,yes,Non-redundant protein sequences, ">Non-redundant protein sequences</option>
-                          <option value="swissprot,yes,no,yes,swissprot, ">swissprot</option>
-                          <option value="epd,no,yes,yes,Eukaryotic Promoter Database,Eucaryotic Promoter Database, ">
-                            Eucaryotic Promoter Database
-                          </option>
-                          <option value="c_elegans,yes,yes,yes,C. elegans (coding), ">C. elegans (coding)</option>
                         </select>
                       </span>
                     </p>

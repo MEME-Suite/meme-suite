@@ -42,7 +42,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
-          -e 's%\@URL\@%$(MEME_URL)%g'
+          -e 's%\@URL\@%$(URL)%g'
 
 
 SUFFIXES = html
@@ -53,49 +53,62 @@ COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 memehtmldir = $(WEBDIR)
 if MEME
 
+IN_FILES = \
+	template-footer.in \
+	update-supported-db.in
+
 template-footer.js: template-footer.in
 	$(SED)  $(SEDSPEC) template-footer.in > template-footer.js
 
+update-supported-db.js: update-supported-db.in
+	$(SED)  $(SEDSPEC) update-supported-db.in > update-supported-db.js
+
 HEAD = head-copyright
 TAIL = tail-copyright
-JSFILES = \
-	check-submission-form.js \
-	search.js \
+
+MEME_JSFILES = \
+  check-submission-form.js \
+  search.js \
   meme-suite.css \
   meme-suite-menu.js \
   meme-suite-logo.js \
-	template-css.js \
-	template-footer.in \
-	template-footer.js \
-	template-header.js \
-	style-default.css
+  template-css.js \
+  template-header.js \
+  style-default.css
 
-MEME_FILES = $(JSFILES) \
+# These files must be built from the corresponding .in files
+# and should no be included in the distribution.
+MEME_BUILT_JSFILES = \
+  update-supported-db.js \
+  template-footer.js
+
+MEME_FILES = \
+  $(MEME_JSFILES) \
   alternates.html \
   authors.html \
   cite.html \
   documentation.html \
   downloads.html \
-	general-faq.html \
-	help_alphabet.html \
-	help_distribution.html \
-	help_format.html \
-  	intro.html \
-	mast-databases.html \
-	mast-faq.html \
-	mast-input.html \
-	mast-intro.html \
-	mast-output-example.html \
-	mast-output.html \
-	meme-download.html \
-	meme-faq.html \
-	meme-input.html \
-	meme-intro.html \
-	meme-install.html \
-	motif-format.html \
+  general-faq.html \
+  help_alphabet.html \
+  help_distribution.html \
+  help_format.html \
+  intro.html \
+  mast-databases.html \
+  mast-faq.html \
+  mast-input.html \
+  mast-intro.html \
+  mast-output-example.html \
+  mast-output.html \
+  meme-download.html \
+  meme-faq.html \
+  meme-input.html \
+  meme-intro.html \
+  meme-install.html \
+  motif-format.html \
   new_meme_intro.html \
-	papers.html \
-	release_notes.html \
+  papers.html \
+  release_notes.html \
   resources.html \
   search.html \
   submit.html
@@ -139,7 +152,7 @@ if MEME
 install-data-hook:
 	cd $(WEBDIR); \
 	if [ ! -e index.html ]; then \
-			ln -s intro.html index.html; \
+		ln -s intro.html index.html; \
 	fi
 else
 
@@ -147,7 +160,7 @@ if METAMEME
 install-data-hook:
 	cd $(METAMEME_WEBDIR); \
 	if [ ! -e index.html ]; then \
-			ln -s metameme-intro.html index.html; \
+		ln -s metameme-intro.html index.html; \
 	fi
 endif
 
@@ -155,14 +168,15 @@ endif
 
 endif
 
-memehtml_DATA = $(MEME_INSTALL)
+memehtml_DATA = $(MEME_INSTALL) $(MEME_BUILT_JSFILES)
 metamemehtml_DATA = $(METAMEME_INSTALL)
 
 CLEANFILES = \
   cisml.pattern.html.xsl \
   COPYRIGHT.html \
   index.html \
+  update-supported-db.js \
   template-footer.js
 
-EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) \
-             $(HEAD) $(TAIL) $(JSFILES) cisml.pattern.html.xsl.txt
+EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) $(IN_FILES) \
+             $(HEAD) $(TAIL) $(MEME_JSFILES) cisml.pattern.html.xsl.txt
