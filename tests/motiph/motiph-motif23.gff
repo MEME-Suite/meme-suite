@@ -1,4 +1,4 @@
-spiked.aln.Scer	motiph	sequence	1	2666	.	.	.
+spiked.aln.Scer	motiph	sequence	1	2666	.	.	.	.
 spiked.aln.Scer	motiph	motif	121	128	0.9851	+	.	motif "+2";sequence "TTTCCTAA"
 spiked.aln.Scer	motiph	motif	122	129	0.9851	+	.	motif "+2";sequence "TTCCTAAA"
 spiked.aln.Scer	motiph	motif	123	130	 0.987	+	.	motif "+2";sequence "TCCTAAAT"
@@ -1242,7 +1242,7 @@ spiked.aln.Scer	motiph	motif	2638	2645	0.4917	+	.	motif "+2";sequence "CCCCCTCT"
 spiked.aln.Scer	motiph	motif	2639	2646	0.7972	+	.	motif "+2";sequence "CCCCTCTC"
 spiked.aln.Scer	motiph	motif	2640	2647	0.7668	+	.	motif "+2";sequence "CCCTCTCT"
 spiked.aln.Scer	motiph	motif	2641	2648	0.5062	+	.	motif "+2";sequence "CCTCTCTC"
-spiked.aln.Scer	motiph	sequence	1	2666	.	.	.
+spiked.aln.Scer	motiph	sequence	1	2666	.	.	.	.
 spiked.aln.Scer	motiph	motif	121	130	0.9959	+	.	motif "+3";sequence "TTTCCTAAAT"
 spiked.aln.Scer	motiph	motif	122	131	0.9316	+	.	motif "+3";sequence "TTCCTAAATG"
 spiked.aln.Scer	motiph	motif	123	132	 0.247	+	.	motif "+3";sequence "TCCTAAATGG"
@@ -2331,7 +2331,7 @@ spiked.aln.Scer	motiph	motif	2636	2645	0.8614	+	.	motif "+3";sequence "TACCCCCTC
 spiked.aln.Scer	motiph	motif	2637	2646	0.8614	+	.	motif "+3";sequence "ACCCCCTCTC"
 spiked.aln.Scer	motiph	motif	2638	2647	0.4734	+	.	motif "+3";sequence "CCCCCTCTCT"
 spiked.aln.Scer	motiph	motif	2639	2648	 0.529	+	.	motif "+3";sequence "CCCCTCTCTC"
-spiked.aln.Scer	motiph	sequence	1	2666	.	.	.
+spiked.aln.Scer	motiph	sequence	1	2666	.	.	.	.
 spiked.aln.Scer	motiph	motif	121	128	0.9782	-	.	motif "-2";sequence "TTTCCTAA"
 spiked.aln.Scer	motiph	motif	122	129	0.7364	-	.	motif "-2";sequence "TTCCTAAA"
 spiked.aln.Scer	motiph	motif	123	130	0.3333	-	.	motif "-2";sequence "TCCTAAAT"
@@ -3575,7 +3575,7 @@ spiked.aln.Scer	motiph	motif	2638	2645	0.02821	-	.	motif "-2";sequence "CCCCCTCT
 spiked.aln.Scer	motiph	motif	2639	2646	0.01452	-	.	motif "-2";sequence "CCCCTCTC"
 spiked.aln.Scer	motiph	motif	2640	2647	0.0437	-	.	motif "-2";sequence "CCCTCTCT"
 spiked.aln.Scer	motiph	motif	2641	2648	0.01908	-	.	motif "-2";sequence "CCTCTCTC"
-spiked.aln.Scer	motiph	sequence	1	2666	.	.	.
+spiked.aln.Scer	motiph	sequence	1	2666	.	.	.	.
 spiked.aln.Scer	motiph	motif	121	130	0.6223	-	.	motif "-3";sequence "TTTCCTAAAT"
 spiked.aln.Scer	motiph	motif	122	131	0.2451	-	.	motif "-3";sequence "TTCCTAAATG"
 spiked.aln.Scer	motiph	motif	123	132	0.2169	-	.	motif "-3";sequence "TCCTAAATGG"

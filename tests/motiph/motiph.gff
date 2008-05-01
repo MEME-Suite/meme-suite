@@ -1,7 +1,7 @@
-spiked.aln.Scer	motiph	sequence	1	2666	.	.	.
+spiked.aln.Scer	motiph	sequence	1	2666	.	.	.	.
 spiked.aln.Scer	motiph	motif	121	133	1.51e-17	+	.	motif "+1";sequence "TTTCCTAAATGGG"
 spiked.aln.Scer	motiph	motif	2124	2136	2.322e-08	+	.	motif "+1";sequence "TAACCTCTTTGGG"
-spiked.aln.Scer	motiph	sequence	1	2666	.	.	.
+spiked.aln.Scer	motiph	sequence	1	2666	.	.	.	.
 spiked.aln.Scer	motiph	motif	124	136	4.243e-11	-	.	motif "-1";sequence "CCTAAATGGGTAA"
 spiked.aln.Scer	motiph	motif	1918	1930	1.721e-14	-	.	motif "-1";sequence "CCCGTTTAGGAAA"
 spiked.aln.Scer	motiph	motif	1980	1992	7.186e-09	-	.	motif "-1";sequence "CCGAATCAGGAAA"
