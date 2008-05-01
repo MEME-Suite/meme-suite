@@ -82,18 +82,15 @@ SHELLFILES_IN = \
   meme.sh.in \
   meme-mast.sh.in
 
-ETCFILES_IN = \
-    meme.xsl.in
-
 ETCFILES = \
     bkg.jpg \
     hmm-text.xsl \
     mast.doc \
     mast_db.list \
     mast_db_names \
+    mast_db_names.csv \
     mast_upstream_db.list \
     meme.doc \
-    meme.xsl \
     meme-explanation.html \
     prior1.plib \
     prior30.plib \
@@ -127,7 +124,8 @@ etc_DATA = \
   glam2_config.xml \
   glam2scan_config.xml \
   mast_config.xml \
-  meme_config.xml
+  meme_config.xml \
+  meme.xsl
 
 fimo.sh: fimo.sh.in
 	$(SED) $(SEDBIN) $? > $@
@@ -169,6 +167,6 @@ CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
              glam2scan.sh glam2scan_config.xml mast.sh mast_config.xml \
              meme.sh meme.xsl meme_config.xml meme-mast.sh 
 
-EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(ETCFILES_IN) \
+EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             mast_config.xml.in meme_config.xml.in
+             mast_config.xml.in meme_config.xml.in meme.xsl.in
