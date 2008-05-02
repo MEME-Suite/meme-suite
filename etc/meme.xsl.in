@@ -730,7 +730,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
           <li>
             A <a name="pssm_doc" href="#pssm_doc2">
             position-specific scoring matrix (PSSM)</a> 
-            for use by the <a href="mast-intro.html">MAST</a>
+            for use by the <a href="meme.nbcr.net/meme/mast-intro.html">MAST</a>
             database search program.
           </li>
           <li>
@@ -986,7 +986,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
         The sites are listed in order of increasing statistical significance
         (<i>p</i>-value).  The <i>p</i>-value of a site is computed from the 
         the match score of the site with the 
-        <a href="#pssm">position specific scoring matrix</a> 
+        <a href="#pssm_doc2">position specific scoring matrix</a> 
         for the motif.
         The <i>p</i>-value gives the probability of a random string
         (generated from the background letter frequencies) having the
@@ -1018,7 +1018,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       </li>
       <p></p>
       <li>
-        <a name="BLOCKS_doc2" href="#BLOCKS1">
+        <a name="BLOCKS_doc2" href="#blocks1">
           <h4>Motif in BLOCKS format or FASTA format</h4>
         </a>
         For use with
@@ -1226,8 +1226,10 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
   <xsl:template name="contributing_site_table">
     <!-- This template print out the table of contributing sites for a motif -->
     <xsl:param name="motif_width"/>
+    <xsl:variable name="motif_index" select="position()" />
     <table cellpadding="0.5cm">
       <tr>
+        <a name="sites{$motif_index}"></a>
         <th align="left" style="padding-right: 1cm">NAME</th>
          <xsl:if test="/MEME/model/strands='both'">
           <th align="left" style="padding-right: 1cm">STRAND</th>
