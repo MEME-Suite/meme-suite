@@ -10,7 +10,7 @@ use strict;
 use warnings;
 use File::Basename;
 use File::Find;
-use File::Temp qw/ :POSIX /;
+use File::Temp qw/ tempfile /;
 use Net::FTP;
 
 # This subroutine downloads a BlastDb database from NCBI using
@@ -192,7 +192,8 @@ sub update_file($$) {
     if ($suffix eq '.Z' or $suffix eq ".gz") {
       # We want to avoid clobbering the existing file if the expansion fails.
       # Therefore we expand to a temp file, and rename only if the expansion succeeds.
-      my $temp_filename = tmpnam();
+      my $temp_filename;
+      (undef, $temp_filename) = tempfile('MEME_DB_XXXX');
       $result = system "zcat $base_name$suffix > $temp_filename";
       if ($result) {
         unlink $temp_filename;
@@ -267,19 +268,19 @@ while (<IN>) {
   if (uc $is_protein eq "YES") {
     ($error_status, $message) = update_file $protein_url, "$db_root.aa";
     if ($error_status) {
-      print STDERR "Failed to update $db_root.aa. $message\n"
+      print STDERR "Failed to update $db_root.aa. $message\n";
     }
     else {
-      print STDERR "Updated $db_root.aa. $message\n"
+      print STDERR "$message\n";
     }
   }
   if (uc $is_nucleotide eq "YES") {
     ($error_status, $message) = update_file $nucleotide_url, "$db_root.na";
     if ($error_status) {
-      print STDERR "Failed to update $db_root.na. $message\n"
+      print STDERR "Failed to update $db_root.na. $message\n";
     }
     else {
-      print STDERR "Updated $db_root.na. $message\n"
+      print STDERR "$message\n";
     }
   }
   
