@@ -69,7 +69,7 @@
       <!-- These buttons post the document form to other web sites for further analysis. -->
       <input type="submit" name="action" value="MAST"/>
       Search sequence databases with these motifs using
-      <a href="http://meme.nbcr.net/meme/website/mast-intro.html">MAST.</a>
+      <a href="http://meme.nbcr.net/meme/mast-intro.html">MAST.</a>
       <br/>
       <input type="submit" name="action" value="BLOCKS"/>
       Submit these motifs to 
