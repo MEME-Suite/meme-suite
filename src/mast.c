@@ -1613,9 +1613,15 @@ static int get_motifs(
       motifs[m-1] = TRUE;
     }
   } else {				/* using motifs with E-value < min_ev */
+    BOOLEAN mev_passed = FALSE;
     for (i=0; i<nmotifs; i++) {
+      if (los[i]->ev < min_ev) mev_passed = TRUE;
       motifs[i] = (los[i]->ev < min_ev);
       umotifs++;
+    }
+    if (!mev_passed) {
+      fprintf(stderr, "No input motifs pass the E-value (-mev) threshold %g.\n", min_ev);
+      exit(1); 
     }
   }
 
