@@ -45,7 +45,8 @@ if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
 # the db file switches if those local files exist
 #
 set bfile = ''; set nseqs = ''
-if (-e $db.bfile) set bfile = "-bfile $db.bfile"
+echo "$*" | grep -e '-dna' > /dev/null	# see if -dna given; no bfile if so
+if (-e $db.bfile && $status) set bfile = "-bfile $db.bfile"
 if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 
 #
