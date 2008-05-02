@@ -42,7 +42,7 @@ if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
 # the db file switches if those local files exist
 #
 set bfile = ''; set nseqs = ''
-if (-e $db.bfile) set bfile = "-bfile $db.bfile"
+if (-e $db.bfile) set bfile = "--bgfile $db.bfile"
 if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 
 # Get start time for log
@@ -51,7 +51,7 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 #
 # run fimo 
 #
-echo "<ul><li>@BINARYDIR@/fimo --qvalue $motifs $db &gt; fimo.xml</li></ul><hr>" >> index.html
+echo "<ul><li>@BINARYDIR@/fimo $bfile --qvalue $motifs $db &gt; fimo.xml</li></ul><hr>" >> index.html
 #
 eval "@BINARYDIR@/fimo --qvalue $motifs $db > fimo.xml"
 
