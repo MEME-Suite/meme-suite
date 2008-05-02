@@ -447,7 +447,7 @@ sub get_db_name {
 sub upload_motif_file {
   my (
     $motif_file_name,		# (raw) uploaded motif file
-    $inline_motifs      # contains inline motifs if defined (input)
+    $inline_motifs      	# contains inline motifs if defined (input)
   ) = @_;
   my $motif_data = $inline_motifs;
 
