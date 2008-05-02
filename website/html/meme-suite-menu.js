@@ -44,7 +44,7 @@ var TREE_ITEMS = [
                 ['GLAM2 Reference', html_path+'doc/glam2_ref.html'],
                 ['GLAM2 Tutorial', html_path+'doc/glam2_tut.html'],
                 ['GLAM2 Gritty Details', html_path+'doc/GLAM2_method.pdf'],
-                ['GLAM2 Sample Output', 'FIXME'],
+                ['GLAM2 Sample Output', html_path+'examples/glam2_example_output.html'],
                 ['GLAM2MASK Manual', html_path+'doc/glam2mask_man.html'],
                 ['GLAM2FORMAT Manual', html_path+'doc/glam2format_man.html']
               ],
@@ -56,7 +56,7 @@ var TREE_ITEMS = [
               ['MAST Command Line Version', html_path+'meme-download.html'],
               ['GLAM2SCAN Documentation</font>', html_path+'doc/glam2scan_man.html',
                 ['GLAM2SCAN Manual', html_path+'doc/glam2scan_man.html'],
-                ['GLAM2SCAN Sample Output', 'FIXME'],
+                ['GLAM2SCAN Sample Output', html_path+'glam2scan-output-example.html'],
               ],
            ],
            ['Motif Comparison', html_path+'doc/tomtom.html'],

@@ -90,6 +90,7 @@ MEME_FILES = \
   documentation.html \
   downloads.html \
   general-faq.html \
+  glam2scan-output-example.html \
   help_alphabet.html \
   help_distribution.html \
   help_format.html \
