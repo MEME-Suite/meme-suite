@@ -155,11 +155,11 @@ containing a background Markov model:
 
   # DNA-ONLY options
   if (!defined $alphabet || $alphabet eq "ACGT") {
-    my $doc = "meme-input.html#posonly";
+    my $doc = "../meme-input.html#posonly";
     my $text = "Search given <A HREF='$doc' <B>strand</B></A> only";
     my $options = make_checkbox("posonly", "1", $text, 0); 
     $options .= "<BR>\n";
-    my $doc = "meme-input.html#pal";
+    my $doc = "../meme-input.html#pal";
     my $text = "Look for <A HREF='$doc'><B>palindromes</B></A> only";
     $options .= make_checkbox("pal", "-pal", $text, 0); 
     $opt_right .= make_dna_only($options);

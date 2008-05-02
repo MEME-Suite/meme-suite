@@ -168,6 +168,7 @@ sub make_verification {
   $content .= "<LI> Total motif columns: <B>$total_cols</B>\n" if $total_cols;
   $content .= "<LI> Motif alphabet: <B>$motif_alphabet</B>\n" if $motif_alphabet;
   $content .= "<LI> Database to search: <B>$db_menu_name ($db)</B>\n" if $db_menu_name;
+  $content .= "<LI> Database to search (uploaded): <B>$upload_db_name </B>\n" if $upload_db_name;
   $content .= "$db_descr\n" if $db_descr;
   $content .= "<LI> Treatment of reverse complement strands: <B>$strands_text</B>\n" if $strands_text && $target_alphabet eq "DNA";
   $content .= "<LI> Searching <B>nucleotide</B> database with <B>protein</B> motifs\n" if $translate_dna;
@@ -200,7 +201,7 @@ sub get_params {
   $alphabet = param('alphabet');
   $inline_motifs = param('inline_motifs');
   $inline_name = param('inline_name'); $options .= " -mf '$inline_name'" if $inline_name;
-  @database = split(/,/, param('database'));
+  @database = split(/\t/, param('database'));
   $upload_db_name = param('upload_db');
   $translate_dna = param('dna'); $dna_options .= " $translate_dna" if $translate_dna;
   $use_seq_p = param('use_seq_p'); $options .= " $use_seq_p" if $use_seq_p;
@@ -305,4 +306,3 @@ sub submit
   verify_opal_job($result, $address, $email_contact, $verify);
 
 } # submit
-

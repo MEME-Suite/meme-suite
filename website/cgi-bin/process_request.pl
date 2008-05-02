@@ -211,7 +211,7 @@ sub block2raw {
 
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
-  for ($i = 2; $i<$#lines; $i++) {
+  for ($i = 1; $i<$#lines; $i++) {
     last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get sequence line
@@ -229,7 +229,7 @@ sub block2fasta {
 
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
-  for ($i = 2; $i<$#lines; $i++) {
+  for ($i = 1; $i<$#lines; $i++) {
     last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get id line and sequence line
@@ -261,6 +261,7 @@ sub submit_block {
   $content = $request->content;
   # put in the absolute url's : this is FRAGILE!
   $content =~ s#HREF=\"#HREF=\"http://blocks.fhcrc.org#g;
+  $content =~ s#ACTION=\"/blocks-bin#ACTION=\"http://blocks.fhcrc.org/blocks-bin#g;
   print $content;
 } # submit_block
 
