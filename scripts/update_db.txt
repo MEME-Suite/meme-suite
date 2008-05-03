@@ -233,8 +233,11 @@ sub update_file($$) {
 my $input_file = "@MEMEDIR@/etc/mast_db_names.csv";
 
 # Move to db directory
-my $db_dir = "@MEMEDIR@/db";
-chdir $db_dir;
+my $db_dir = "@MEMEDB@/fasta_databases";
+my $result = chdir $db_dir;
+if (! $result) {
+  die "Couldn't change directory to $db_dir.\n";
+}
 
 # Read each line from the mast_db_names file.
 open(IN, "<$input_file") || die "Can't open file $input_file. \n";
