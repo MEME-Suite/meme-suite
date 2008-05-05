@@ -31,20 +31,17 @@ function isSequenceDatabaseSet() {
 
 function getStage() {
 
-  var stage;
-  if(!isSearchMethodChecked()) {
-    stage = 1;
-  }
-  else if (!document.forms[0].motifs.value) {
+  var stage = 1;
+  if(isSearchMethodChecked()) {
     stage = 2;
   }
-  else if (!isSequenceDatabaseSet()) {
+  if (document.forms[0].motifs.value) {
     stage = 3;
   }
-  else if (!document.forms[0].address.value) {
+  if (isSequenceDatabaseSet()) {
     stage = 4;
   }
-  else {
+  if (document.forms[0].address.value) {
     stage = 5;
   }
 
@@ -177,6 +174,7 @@ function OnLoad() {
   ChooseSearchMethod();
   ChangeMotifFile();
   ChooseSequenceSource();
+  update_supported_db_list('database');
 }
 
 function ChangeEmail() {
@@ -232,7 +230,6 @@ function ChangeMotifFile() {
 function ChooseSequenceSource(ctrl) {
   if (ctrl) {
     if (ctrl.value == "supported_database") {
-      update_supported_db_list('database');
       document.getElementById('supported_database').style.display = "inline";
       document.getElementById('uploaded_database').style.display = "None";
       document.getElementById('upload_db').value = "";

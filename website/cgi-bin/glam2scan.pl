@@ -67,7 +67,7 @@ sub print_form
   my $inline_descr = "GLAM2 motif <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\nSpecify the name of your motif file--a GLAM2 output file (HTML or text format).\n";
-  $req_left .= make_motif_field($PROGRAM, "aln", $inline_aln, $alphabet,
+  $req_left .= make_motif_field($PROGRAM, "motifs", $inline_aln, $alphabet,
     $aln_doc, $aln_example, $inline_descr);
   unless ($alphabet) {
     my $text = "<BR>\n<BR>\nSpecify the <B>alphabet</B> of your motif:";
@@ -76,7 +76,7 @@ sub print_form
   }
 
   # required right side: database
-  my $dbnames = "$dir/etc/mast_db_names";
+  my $dbnames = "$dir/etc/mast_db_names.csv";
   my $db_doc = "../mast-input.html#databases";
   my $avail_db = "../mast-databases.html";
   my $fasta_doc = "../mast-input.html#FASTA";
@@ -172,7 +172,7 @@ sub get_params
   ($alphabet) = split(/,/, param('alphabet'));
   $inline_aln = param('inline_aln');
   $inline_name = param('inline_name'); # $options .= " -mf '$inline_name'" if $inline_name;
-  @database = split(/\t/, param('database'));
+  @database = split(/,/, param('database'));
   $upload_db_name = param('upload_db');
 
   $both_str = param('-2'); $dna_options .= " -2" if $both_str;
@@ -181,7 +181,7 @@ sub get_params
   $aln_file_name = $inline_aln ? $inline_name : param('motifs'); 
 
   # get the list of databases; done here so that whine works
-  open(DB_NAMES, "<$dir/etc/mast_db_names") || whine("Cannot open list of databases.");
+  open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
 
 } # get_params
 

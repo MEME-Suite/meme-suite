@@ -762,13 +762,13 @@ sub make_supported_databases_field {
   while (<DB_NAMES>) {
     next if (/^#/ || /^\s*$/);          # skip comments, blank lines
     chop;
-    @fields = split("\t");
+    @fields = split(",");
     # remove invisible whitespace from name and yes/no fields
     my $i;
     for ($i=0; $i<4; $i++) {
       $fields[$i] =~ s/\s+//g;
     }
-    $options .= "<OPTION VALUE='$fields[0]\t$fields[1]\t$fields[2]\t$fields[3]\t$fields[4]'> $fields[4]\n";
+    $options .= "<OPTION VALUE='$fields[0],$fields[1],$fields[2],$fields[3],$fields[4]'> $fields[4]\n";
   }
   close(DB_NAMES);
 

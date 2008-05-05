@@ -57,11 +57,11 @@ sub print_form {
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
-  $req_left .= make_motif_field($PROGRAM, "inline_motifs", $inline_motifs, $alphabet, 
+  $req_left .= make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
     $motif_doc, $motif_example, $inline_descr);
 
   # required right side: database
-  my $dbnames = "$dir/etc/mast_db_names";
+  my $dbnames = "$dir/etc/mast_db_names.csv";
   my $db_doc = "../mast-input.html#databases";
   my $avail_db = "../mast-databases.html";
   my $fasta_doc = "../mast-input.html#FASTA";
@@ -153,7 +153,7 @@ sub get_params {
   $motif_file_name = param('motifs'); 
 
   # check list of DBs
-  open(DB_NAMES, "<$dir/etc/mast_db_names") || whine("Cannot open list of databases.");
+  open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
   close(DB_NAMES);
 
 } # get_params

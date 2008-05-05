@@ -66,7 +66,7 @@ sub print_form {
     $motif_doc, $motif_example, $inline_descr);
 
   # required right side: database
-  my $dbnames = "$dir/etc/mast_db_names";
+  my $dbnames = "$dir/etc/mast_db_names.csv";
   my $db_doc = "../mast-input.html#databases";
   my $avail_db = "../mast-databases.html";
   my $fasta_doc = "../mast-input.html#FASTA";
@@ -201,7 +201,7 @@ sub get_params {
   $alphabet = param('alphabet');
   $inline_motifs = param('inline_motifs');
   $inline_name = param('inline_name'); $options .= " -mf '$inline_name'" if $inline_name;
-  @database = split(/\t/, param('database'));
+  @database = split(/,/, param('database'));
   $upload_db_name = param('upload_db');
   $translate_dna = param('dna'); $dna_options .= " $translate_dna" if $translate_dna;
   $use_seq_p = param('use_seq_p'); $options .= " $use_seq_p" if $use_seq_p;
@@ -214,7 +214,7 @@ sub get_params {
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
 
   # check list of DBs
-  open(DB_NAMES, "<$dir/etc/mast_db_names") || whine("Cannot open list of databases.");
+  open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
   close(DB_NAMES);
 
   $options .= " -remcorr";

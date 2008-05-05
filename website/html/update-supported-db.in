@@ -24,7 +24,7 @@ function update_supported_db_list(select_id) {
     "@URL@/cgi-bin/get_db_list.cgi",
     false
   );
-  request.send();
+  request.send(null);
   if (request.status != 200) {
     // Request failed
     alert('Unable to obtain list of supported databases. Contact MEME web site administrator.');
@@ -49,19 +49,11 @@ function update_supported_db_list(select_id) {
       // Only use lines that aren't comments.
       if (databases[i].charAt(0) != '#') {
         option = document.createElement('option');
-        if (databases[i].charAt(0) == '-') {
-          // This is a section divider, identifying the
-          // type of the database.
-          values = databases[i].split(',')
-          text = document.createTextNode(values[0]);
-        }
-        else {
-          // This is a supported database
-          // The description is in the 5th field.
-          values = databases[i].split(',')
-          option.setAttribute('value', databases[i]);
-          text = document.createTextNode(values[4]);
-        }
+        // This is a supported database
+        // The description is in the 5th field.
+        values = databases[i].split(',')
+        option.setAttribute('value', databases[i]);
+        text = document.createTextNode(values[4]);
         option.appendChild(text);
         output.appendChild(option);
       }
