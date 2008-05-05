@@ -16,20 +16,16 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
+SUBDIRS = glam2_example_output_files meme_example_output_files
+
 if MEME
 if WEBSITE
 exdir = $(WEBDIR)/examples
 ex_DATA = $(EXAMPLES)
-install-data-hook: ex_file_dirs
 else
-install-data-hook:
 endif
 
 endif
-
-ex_file_dirs:
-	cp -rf glam2_example_output_files $(WEBDIR)/examples
-	cp -rf meme_example_output_files $(WEBDIR)/examples
 
 EXAMPLES = \
 	At.fa \
