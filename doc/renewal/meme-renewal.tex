@@ -298,8 +298,8 @@ proposal focuses on the following five specific aims:
   two-component mixture model (COSMO) \cite{Bembom2007} for motif
   discovery; various types of discriminative positional priors 
   \cite{narklikar:nucleosome, FIXME}; the use phylogenetic data
-  in motif discovery (Phyme) \cite{sinha:phyme}{}; the use of
-  ranked lists of genes in motif discovery (DRIM) \cite{Eden2007}, and
+  in motif discovery (Phyme) \cite{sinha:phyme}; the use of
+  ranked lists of genes in motif discovery (DRIM) \cite{Eden2007}; and
   incorporating ``loss of binding site'' into phylogenetic motif
   scanning (R-Monkey) \cite{Moses2006}.
 
@@ -356,7 +356,7 @@ a few applications.  The ability of sequence similarity to predict
 protein homology and function accounts for the central importance of
 pairwise database search and alignment algorithms such as
 BLAST~\cite{altschul:blast}.  To detect more subtle relationships,
-multiple sequences are aligned and modeled using hidden Markov models
+multiple sequences are aligned and modeled using hidden Markov models (HMMs)
 via tools such as HMMER~\cite{eddy:hmmer}.
 
 In order to better understand many biological functions, it helps to
@@ -385,7 +385,6 @@ database of DNA or protein sequences.  A variety of MEME Suite
 tools---fimo, MAST, beadstring, \mcast\ and miao---address the motif
 search task [FIXME: should fimo and maio be uppercase?].
 
-% tlb: added following para on biological significance
 Each of the motif-based computational tasks listed above--discovery, comparison
 and search--can yeild significant biological insights.  Motif discovery, can,
 for example, identify the binding specificity of a transcription factor
@@ -446,15 +445,12 @@ The PSPM motif representation has the power to model both degenerate
 or DNA binding sites, this reprentation has a natural connection to
 the thermodynamic properties of the binding system~\cite{Stormo1998}.
 This motif representation cannot {\em directly} model motifs with
-% tlb; modified slightly and added GLAM2
 insertions or deletions.  However, the MEME Suite allows two or more
 motif models to be combined into a sequence model that models the
 motifs and the ``spacer'' sequence between them.  Additionally,
 the MEME Suite contains a motif discovery program (GLAM2 \cite{Frith2008}) 
 and a motif search program (GLAM2SCAN) that model ``gapped motifs'' 
-directly using Hidden Markov models (HMMs) \cite{Rabiner1989},
-an extension of the model in Fig.~\ref{fig:motif}, that allows
-insertions and deletions.
+directly using HMMs that allow insertions and deletions.
 
 Most motif-discovery algorithms use either a pattern- or model-based
 approach.  Pattern-based algorithms attempt to discover motifs by
@@ -728,20 +724,29 @@ be hazardous to personnel and the precautions to be exercised.}
 \subsection{Specific aim 1: Improving accessiblity, usability and
   interoperability}
 
-\subsubsection{New report-based interface}
+\subsubsection{A gene ID based facility for assembling input sequence sets}
 
-\subsubsection{Web server look and feel}
+Cross-reference all the different names for genes.
 
-\subsubsection{Web server interoperability}
+Specify that you want regions near genomic landmarks relative to those
+genes.
 
-\subsubsection{Connections to the UCSC Genome Browser}
+At a minimum, +/- TSS.  Possibly, get 3' or 5' UTRs.
 
-\subsubsection{Supporting large-scale searches}
+Do the same thing for multiple genomes -- get orthologous regions.
+
+\subsubsection{Web server look and feel (Charles)}
+
+\subsubsection{Web server interoperability (Charles)}
+
+\subsubsection{Connections to the UCSC Genome Browser (Bill)}
+
+\subsubsection{Supporting large-scale searches (Bill)}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 2
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 2: Integrating epigenetic resources}
+\subsection{Specific aim 2: Integrating epigenetic resources (Tim)}
 
 \begin{table}
 \centering
@@ -801,29 +806,34 @@ in Aim 4, is to extend the MEME Suite to allow researchers to take
 these new parallel data sources into account when analyzing DNA
 sequence data.
 
-\subsection{Visualization}
-
-\subsection{Filters}
-
-\subsection{Generalized priors}
-
-[Along the lines of Alex Hartemink's stuff.]
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 3
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 3: Integrating existing tools}
+\subsection{Specific aim 3: Integrating existing tools (Tim)}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 4
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 4: Continuing and improving user support}
+\subsection{Specific aim 4: Continuing and improving user support (Bill)}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 5
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 5: Incorporating existing algorithm advances}
+\subsection{Specific aim 5: Incorporating existing algorithm advances
+(Bill does first pass, then Tim)}
 
+COSMO  The current algorithm for the TCM is a heuristic, and COSMO is
+an exact method.
+
+Positional priors (Bill) - Get letter of support from Alex
+
+Phyme
+
+DRIM
+
+FIRE - Tavazoie (Bill)
+
+R-Monkey (Bill)
 
 \clearpage
 
