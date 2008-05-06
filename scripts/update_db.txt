@@ -84,7 +84,8 @@ sub parse_source($) {
 # the local file. If updated, the modification timestamp will be set
 # equal to that of the remote file.
 # The subroutine takes two arguments: the name of the remote source file,
-# and the name of the local destionation file. The name of the remote source
+# the name of the local destination file and "p" or "n", the
+# type of file (protein or nucleotide). The name of the remote source
 # file is expected to be in the form: host/path/base_name.suffix, for example,
 # ftp.ncbi.nih.gov/genbank/rel153.fsa_aa.gz. It returns an array of two
 # values, ($error_status, $message). $error status should be 1 if an error
@@ -93,10 +94,11 @@ sub parse_source($) {
 # modification timestamp matches that of the local destination file,
 # $error_status will be 0, and $message will contain:
 # "Skipped update of $dest from $source. Local file is up to date."
-sub update_file($$) {
+sub update_file($$$) {
 
   my $source = shift @_;
   my $dest = shift @_;
+  my $type = shift @_;
 
   my $result;
   my $message = "";
@@ -202,11 +204,16 @@ sub update_file($$) {
       }
       else {
         # Rename the temp file to the destination file.
-        rename "$temp_filename", $dest;
-        $error_status = 0;
-        $message = "Updated $dest from $source.";
+        $result = rename "$temp_filename", $dest;
+        if ($result == 0) {
+          $error_status = 1;
+          $message = "Unable to rename uncompressed file: $!\n";
+        } else {
+	  $error_status = 0;
+	  $message = "Updated $dest from $source.";
+        }
       }
-      # Remove mhe compressed version.
+      # Remove the compressed version.
       unlink "$base_name$suffix";
     }
     else {
@@ -218,9 +225,19 @@ sub update_file($$) {
       $message = "Updated $dest from $source.";
     }
 
-    # Mark the local file with the time stamp of the remote file.
+    # Mark the local file with the time stamp of the remote file;
+    # make it readable by all;
+    # create a background file
+    # create an "nseqs" file
     if (! $error_status) {
       utime time, $mtime_for_remote_file, $dest;
+      chmod 0644, $dest;
+      `grep -c '^>' $dest > $dest.nseqs`;
+      if ($type eq "p") {
+        `fasta-get-markov -p < $dest > $dest.bfile`;
+      } else {
+        `fasta-get-markov < $dest > $dest.bfile`;
+      }
     }
 
   }
@@ -253,6 +270,7 @@ while (<IN>) {
   my $len = @words;
   if ($len != 8) {
     print STDERR "Missing fields in line $line_number of $input_file\n";
+    print STDERR "Line is: $_";
     print STDERR "No action taken.\n";
     next;
   }
@@ -269,7 +287,7 @@ while (<IN>) {
   my $error_status; 
   my $message;
   if (uc $is_protein eq "YES") {
-    ($error_status, $message) = update_file $protein_url, "$db_root.aa";
+    ($error_status, $message) = update_file $protein_url, "$db_root.aa", "p";
     if ($error_status) {
       print STDERR "Failed to update $db_root.aa. $message\n";
     }
@@ -278,7 +296,7 @@ while (<IN>) {
     }
   }
   if (uc $is_nucleotide eq "YES") {
-    ($error_status, $message) = update_file $nucleotide_url, "$db_root.na";
+    ($error_status, $message) = update_file $nucleotide_url, "$db_root.na", "n";
     if ($error_status) {
       print STDERR "Failed to update $db_root.na. $message\n";
     }
