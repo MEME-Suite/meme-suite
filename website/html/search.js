@@ -193,7 +193,7 @@ function ChooseSearchMethod() {
 
   // List of search methods
   var searchActions = [ 'cgi-bin/fimo.cgi', 'cgi-bin/mast.cgi', 'cgi-bin/glam2scan.cgi'];
-  var submit_button = document.getElementById('action');
+  var submit_button = document.getElementById('target_action');
 
   // Only display content relevent to the selected search type 
   for (i = 0; i < document.forms[0].search_methods.length; i++) {

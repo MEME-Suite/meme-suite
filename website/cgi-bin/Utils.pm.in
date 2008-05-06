@@ -906,7 +906,7 @@ sub make_submit_button {
   my $content = qq {
 <!-- submit and reset buttons -->
 <CENTER>
-<INPUT TYPE="SUBMIT" NAME='action' VALUE="$value" onClick="return check(this.form)">
+<INPUT TYPE="SUBMIT" NAME='target_action' VALUE="$value" onClick="return check(this.form)">
 &nbsp &nbsp &nbsp
 <INPUT TYPE="RESET" VALUE="Clear Input">
 </CENTER>

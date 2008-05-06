@@ -164,7 +164,7 @@ sub get_params
   $dna_options = "";
 
   # retrieve the fields from the form
-  $action = param('action');
+  $action = param('target_action');
   $address = param('address');
   $address_verify = param('address_verify');
   $description = param('description');

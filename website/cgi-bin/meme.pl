@@ -192,7 +192,7 @@ sub get_params {
   $options = "";   
   $dna_options = "";
 
-  $action = param('action');
+  $action = param('target_action');
   $address = param('address');
   $description = param('description');
   $datafile_name = param('datafile');
