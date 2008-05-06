@@ -11,9 +11,9 @@ yeast,yes,yes,yes,Yeast  (S. cerevisiae),,ftp.ncbi.nih.gov/blast/db/FASTA/yeast.
 ,,,,-----NCBI BLAST Protein Only Databases-----
 swissprot,yes,no,yes,Swissprot,,ftp.ncbi.nih.gov/blast/db/FASTA/swissprot.gz, 
 ,,,,-----NCBI BLAST DNA Only Databases-----
-est_human,no,yes,yes,Human EST,,,ftp.ncbi.nih.gov/blast/db/FASTA/est_human.gz
-est_mouse,no,yes,yes,Mouse EST,,,ftp.ncbi.nih.gov/blast/db/FASTA/est_mouse.gz
-est_other,no,yes,yes,Other EST,,,ftp.ncbi.nih.gov/blast/db/FASTA/est_others.gz
+#est_human,no,yes,yes,Human EST,,,ftp.ncbi.nih.gov/blast/db/FASTA/est_human.gz
+#est_mouse,no,yes,yes,Mouse EST,,,ftp.ncbi.nih.gov/blast/db/FASTA/est_mouse.gz
+#est_other,no,yes,yes,Other EST,,,ftp.ncbi.nih.gov/blast/db/FASTA/est_others.gz
 ,,,,-----Protein and DNA Databases-----
 c_elegans,yes,yes,yes,C. elegans (coding),Wormpep: predicted proteins from the Caenorhabditis elegans genome sequencing project; <a href=http://www.sanger.ac.uk/Projects/C_elegans/wormpep/>SANGER Wormpep</a>,ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.fasta,ftp.sanger.ac.uk/pub/databases/wormpep/wormpep.dna
 kabat,yes,yes,yes,Kabat's Sequences of Proteins of Immunological Interest,<a href='ftp://ftp.ncbi.nih.gov/repository/kabat/Rel5.0/README'>Kabat's Sequences of Proteins of Immunological Interest</a>,ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_AMINO.Z,ftp.ncbi.nih.gov/repository/kabat/fasta_format/KABAT_FASTA_AMINO.Z
