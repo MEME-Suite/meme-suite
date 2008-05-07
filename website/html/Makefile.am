@@ -107,6 +107,7 @@ MEME_FILES = \
   meme-intro.html \
   meme-install.html \
   motif-format.html \
+  motif_search.html \
   new_meme_intro.html \
   papers.html \
   release_notes.html \

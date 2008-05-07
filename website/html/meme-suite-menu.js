@@ -49,7 +49,7 @@ var TREE_ITEMS = [
                 ['GLAM2FORMAT Manual', html_path+'doc/glam2format_man.html']
               ],
             ],
-            ['Motif Search', ,
+            ['Motif Search', html_path+'motif_search.html',
               ['FIMO Documentation', html_path+'doc/fimo.xml'],
               ['MAST Documentation', html_path+'mast-intro.html'],
               ['MAST Sample Output', html_path+'mast-output-example.html'],
