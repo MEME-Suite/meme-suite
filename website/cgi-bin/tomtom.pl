@@ -19,8 +19,6 @@ require "Utils.pm";
 
 $BIN_DIR = "$MEME_BIN";         # directory for executables
 $OUT_DIR = "../output";         # directory for results
-whine "hi";
-exit(1);
 $DB_DIR = "$MEME_DB/motif_databases";       # directory containing dbs
 $jaspar_db = "jaspar_sites_core.meme";
 $transfac_db = "transfac_matrix.meme";
@@ -33,12 +31,11 @@ $email_contact = "meme\@nbcr.net";
 parseParameters();
 
 # if there is no action specified, print an input form
-if (! $PARAMETERS{ACTION}) {
+if (! $PARAMETERS{TARGET_ACTION}) {
   print_form();
 } else {
   run_query();
   system("chmod 0777 $OUT_DIR/$RES_DIR/*"); # make all files deletable
-
 }
 
 ################################################################################
@@ -128,7 +125,7 @@ in that position of the motif.
 </tr>
 </table>
 <BR>
-<input type="submit" name="action" value="Search with Example Motif">
+<input type="submit" name="target_action" value="Search with Example Motif">
     }; # end quote
 
   }
@@ -252,11 +249,10 @@ EOF
     ;
   close OUT;
 
-
   # create jaspar formatted query
   $jaspar = "$OUT_DIR/$RES_DIR/query.pfm";
   open (OUT, ">$OUT_DIR/$RES_DIR/query.pfm");
-  $action = $PARAMETERS{ACTION};
+  $action = $PARAMETERS{TARGET_ACTION};
   if ($action eq "Search with Example Motif") {
     $query = $PARAMETERS{EXAMPLE_QUERY};
   } else {
