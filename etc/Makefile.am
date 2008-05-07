@@ -88,7 +88,6 @@ ETCFILES = \
     mast_db_names.csv \
     mast_upstream_db.list \
     meme.doc \
-    meme-explanation.html \
     prior1.plib \
     prior30.plib \
     template.eps \
