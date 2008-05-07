@@ -44,6 +44,7 @@ SEDSPEC = \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@METAMEMEDIR@%$(MEME_DIRECTORY)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
+	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@WEB_DIR@%$(WEBDIR)%' \
 	-e 's%@METAMEME_WEB_DIR@%$(METAMEME_WEBDIR)%' \
 	-e 's%@MAX_TIME@%$(MAXTIME)%' \
