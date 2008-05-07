@@ -7,7 +7,7 @@ set dir = `pwd`
 set jobid  = `basename $dir`
 
 # get log file
-set logfile = @MEMEDIR@/LOGS/meme-log
+set logfile = @MEMELOGS@/meme-log
 
 # get the background
 set bkg = @MEMEDIR@/etc/bkg.jpg

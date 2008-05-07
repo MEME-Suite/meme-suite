@@ -64,6 +64,7 @@ SEDSPEC = \
 SEDBIN = \
 	-e 's%@MEMEDIR@%$(prefix)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
+	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@BINARYDIR@%$(bindir)%' \
 	-e 's%@APPCONFIGDIR@%$(sysconfdir)%'
 
