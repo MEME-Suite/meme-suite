@@ -21,7 +21,8 @@
               <br />
               Javascript doesn't seem to be available on your browser.
             </noscript>
-            <h1>fimo</h1>
+            <img src="../images/fimo_logo.png" alt="FIMO logo" />
+            <br />
             <b>Usage:</b> 
             <blockquote>
             <code>fimo [options] &lt;motifs&gt; &lt;database&gt;</code>
