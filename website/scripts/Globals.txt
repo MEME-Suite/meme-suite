@@ -46,9 +46,9 @@
 # SITE_URL        - URL of the server. 
 # MEME_DlIR       - meme installation directory
 # MEME_LOGS       - location of LOGS/
+# MEME_DB	  - location of databases
 # MEME_BIN        - location of bin/
 # MEME_WEB        - directory containing web-related files, default $MEME_DIR/web
-# MEME_DB	  - location of databases
 # MAXTIME         - wall time limit for job to run
 #
 
@@ -62,6 +62,7 @@ require Exporter;
          $SITE_URL
          $MEME_DIR
          $MEME_LOGS
+         $MEME_DB
          $MEME_BIN
          $MEME_WEB
          $MAXTIME
