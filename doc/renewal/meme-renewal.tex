@@ -737,7 +737,84 @@ Do the same thing for multiple genomes -- get orthologous regions.
 
 \subsubsection{Web server look and feel (Charles)}
 
+Traditionally, web based applications have allowed only a very basic 
+user interface.  Web pages depended on a few standard HTML tags with
+a very limited repertoire of behavior: hypertext links, simple buttons, 
+text input fields, and selection lists. The appearance and behavior
+of these controls was determined by the browser and couldn't be altered
+by the web application developer.
+
+During the last five years several technologies have entered 
+common use which allow the construction of web pages with user interfaces
+as flexible and rich as those associated with stand-alone desktop applications.
+The new supporting technologies include Cascading Style Sheets (CSS),
+XML, and JavaScript.  Collectively this family of technologies has come 
+to be referred to as AJAX, for Asynchronous JavaScript and XML.
+AJAX is now in ubiquitous use in the commercial world,
+and is at the heart of applications like Google Maps.
+
+One of the implicit goals of any software application is to help the user
+manage complex information. As the aims of this proposal are implemented, the
+amount and complexity of the data presented to the user will necessarily
+increase. It will therefore be useful to take advantage of the AJAX tools
+to manage the presentation of the data to the user.
+
+AJAX enables useful user interface controls like pull-down menus, pop-up windows,
+tree controls, and interactive graphics. Entire sections of the web page
+can be hidden or displayed in response to the user's choices.
+In addition AJAX allows portions of a web page to be updated with 
+information from a server, but without requiring the entire page to be refreshed.
+This reduces the latency between the user's actions and the application's response.
+
+One example of how AJAX could be used to improve the presentation of
+MEME Suite results is the motif occurrence cartoon. The motif search tools 
+create cartoons illustrating the relative positions of motifs in
+the sequences searched. MAST and Meta-MEME currently implement these 
+cartoons using simple HTML tags. The cartoons are fixed in size to
+accommodate the longest sequences. Large sequences result in images that 
+require inconvenient amounts of scrolling. It would be useful to
+allow the user to interact with the cartoons, allowing zooming and panning
+to focus on the region of interest to the user.
+
+Another application of AJAX in the MEME Suite would be in the creation of 
+a user interface for selecting motifs from the JASPAR database, say
+for analysis using tomtom. The are several component databases in JASPAR,
+so selecting a motif requires naming both the motif and the host database.
+An older style interface might simply provide a link to the JASPAR web site.
+The user would navigate to thee JASPAR site, look up the name of the database
+and the id of the motif, then navigate back to the MEME web site, 
+and enter the database name and motif id into the tomtom text fields.
+
+Using AJAX, a user interface can be constructed that will display
+a pop-up window listing the available JASPAR databases,
+and  which would support browing their contents. When the pop-up window is closed
+the database name and motif id would automatically be entered into the
+appropriate tomtom fields.
+
 \subsubsection{Web server interoperability (Charles)}
+
+Web applications are not only accessed interactively by users 
+using a general purpose web browser, but also in batch mode by custom built 
+programs.  It is an increasingly common task to write a script that will download 
+information from a web server, parse the returned page, extract the relevant 
+information, and conduct some futher computation based on the extracted data. 
+This process has been formalized as a "Service Oriented Architecture" or SOA. 
+A common protocol supporting SOA is SOAP, which is available on all major development
+platforms.  The SOAP protocol makes programmatically extracting data from a web page 
+indistinguishable from a function call.
+
+In the previous phase of this project we added support for XML input and 
+output to several of the MEME Suite components.  Since XML is the data interchange 
+format for SOAP, we can readily create SOAP interfaces for those programs
+and make them available as web services. We will also be able to take
+advantage of OPAL, a generic tool created NBCR by for converting command line 
+utilities into web services. Once published, the MEME web services can be invoked 
+as a simple function call from any language supporting a SOAP library.  
+Perl, Python, Java, C, and C++ all have SOAP libraries available.
+
+Programmatic access to the MEME Suite web services 
+would enable the creation of efficient data processing pipelines, moving data
+efficiently from motif discovery, to motif search, to motif comparison.
 
 \subsubsection{Connections to the UCSC Genome Browser (Bill)}
 
