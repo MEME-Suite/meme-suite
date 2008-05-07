@@ -28,19 +28,10 @@
 
 set args = "$*"
 
-# set the environment 
-setenv CONF @MEMEDIR@/etc/meme_config.csh
-if ( -f $CONF) then
-    source $CONF
-else
-    echo "$CONF does not exist. Meme installation is incomplete" 
-    exit 1
-endif
-
 # check for no arguments
 if ($#argv < 1) then
   usage:
-  set tmp = $MEME_LOGS/mast.usage.$$.tmp
+  set tmp = /tmp/mast.usage.$$.tmp
   cat << USAGE > $tmp
  USAGE:
 	mast <mfile> [optional arguments ...]
@@ -65,7 +56,7 @@ USAGE
   # mast.doc made from running mast without args, and the section
   # made from mast-intro.html, mast-output.html and motif-format.html.  
   # Cut and paste here if any of those files changes.
-  cat $MEME_DIRECTORY/etc/mast.doc >> $tmp
+  cat @MEMEDIR@/etc/mast.doc >> $tmp
   tty -s			# see if stdin is a terminal
   if ($status == 0) then
     more $tmp
@@ -84,7 +75,7 @@ set mfile = $1
 shift
 
 # initialize optional arguments
-set mast2html = " $MEME_BIN/mast2html "
+set mast2html = " @MEMEDIR@/bin/mast2html "
 set html = ".html"
 set mastargs = ""
 set mf = "$mfile"
@@ -301,8 +292,8 @@ endif
 
 # get the log-odds matrix file, training set name and alphabet
 if (!($?alphabet)) then
-  set logodds = $MEME_LOGS/mast.logodds.$$.tmp
-  set tmp = `$MEME_BIN/make_logodds $mfile $logodds $count`
+  set logodds = /tmp/mast.logodds.$$.tmp
+  set tmp = `@MEMEDIR@/bin/make_logodds $mfile $logodds $count`
   if ($status || $#tmp < 1) then
     # print the error message from make_logodds
     echo $tmp | awk '{ \
@@ -382,7 +373,7 @@ if (!("$database" == "-stdin")) set database = "-database $database"
 set alphabet = "-alphabet $alphabet"
 
 # annotate the database using mast executable
-set exe = $MEME_BIN/$MAST_EXEC
+set exe = @MEMEDIR@/bin/mast.bin
 if ($?output) then
   $exe "mast $args" $logodds $database $alphabet \
     $mastargs "$diag" -mf "$mf" -df "$df" | \
@@ -396,7 +387,7 @@ else
 endif
 
 cleanup:
-if (-e $MEME_LOGS/mast.logodds.$$.tmp) /bin/rm -f $MEME_LOGS/mast.logodds.$$.tmp
+if (-e /tmp/mast.logodds.$$.tmp) /bin/rm -f /tmp/mast.logodds.$$.tmp
 if ($exe_status && $?output) then
   if (-e $output) /bin/rm -f $output	# remove output file 
 endif

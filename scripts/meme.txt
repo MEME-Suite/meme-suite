@@ -29,15 +29,6 @@
 #
 #
 
-# set the environment 
-setenv CONF @MEMEDIR@/etc/meme_config.csh
-if ( -f $CONF) then
-    source $CONF
-else
-    echo "$CONF does not exist. Meme installation is incomplete"
-    exit 1
-endif
-
 # set the mpi command
 set mpicmd = '@MPICMD@'
 
@@ -46,12 +37,13 @@ set machid = @MACH_ID@
 
 # handle interrupts
 set exe_status = 0
-set usage = $MEME_LOGS/meme.usage.$$.tmp
+set usage = @MEMELOGS@/meme.usage.$$.tmp
 onintr cleanup
 
 # get input arguments
 set memeargs = ""
-set exe = "$MEME_BIN/$MEME_EXEC"
+set bindir = "@MEMEDIR@/bin"
+set exe = "$bindir/meme.bin"
 set exe_check = $exe
 set exe_args = ""
 while ("$1" != "")
@@ -59,12 +51,12 @@ while ("$1" != "")
     case -p:
       shift
       if ($machid == rs6000) then
-        set exe = "poe $MEME_BIN/meme_p"
-        set exe_check = "poe $MEME_BIN/$MEME_EXEC"
+        set exe = "poe $bindir/meme_p"
+        set exe_check = "poe $bindir/meme.bin
         set exe_args = "-nodes $1 -tasks_per_node 8"
       else 
-        set exe = "$mpicmd $1 $MEME_BIN/meme_p"
-        set exe_check = "$mpicmd 1 $MEME_BIN/meme_p"
+        set exe = "$mpicmd $1 $bindir/meme_p"
+        set exe_check = "$mpicmd 1 $bindir/meme_p"
       endif
       breaksw
     default:
@@ -97,7 +89,7 @@ exit $exe_status
 
 # Describe MEME and its output format:
 usage:
-cat $MEME_DIRECTORY/etc/meme.doc >> $usage
+cat @MEMEDIR@/etc/meme.doc >> $usage
 tty -s                        # see if stdin is a terminal
 if ($status == 0) then
   more $usage

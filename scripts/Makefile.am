@@ -117,16 +117,11 @@ TXTFILES = \
 	mailer.txt \
 	meme.txt \
 	mast.txt \
-	meme_config.txt \
-	meme_config.csh.txt \
-	start-mast.txt  \
-	start-meme.txt  \
 	transfac2meme.txt \
 	update-plot-usage.txt \
 	update_mast_databases.txt \
-	memed.txt \
 	roc.txt \
-  update_db.txt
+  	update_db.txt
 
 REST = \
     download \
@@ -141,8 +136,6 @@ REST = \
 
 
 if MEME
-
-CONFIG = meme_config meme_config.csh
 
 if PARALLEL
 MEME_TESTS = runcheck runcheck_p
@@ -163,10 +156,7 @@ if SERVER
 SCRIPTS_SERVER = \
     lrun \
     mailer \
-    memed \
     plot-usage \
-    start-mast \
-    start-meme \
     texit \
     update-plot-usage \
     usage-reports 
@@ -195,9 +185,6 @@ SCRIPTS_CLIENT = \
     update_db \
     update_mast_databases \
     update_meme_tests 
-
-etcdir = $(prefix)/etc
-etc_DATA = $(CONFIG)
 
 mast2html: mast2html.pl
 	$(SED) $(SEDSPEC) $? > $@
@@ -232,10 +219,6 @@ mast: mast.txt
 	$(SED) $(SEDSPEC) $? > $@
 meme: meme.txt 
 	$(SED) $(SEDSPEC) $? > $@
-start-mast: start-mast.txt  
-	$(SED) $(SEDSPEC) $? > $@
-start-meme: start-meme.txt  
-	$(SED) $(SEDSPEC) $? > $@
 transfac2meme: transfac2meme.txt
 	$(SED) $(SEDSPEC) $? > $@
 update_db: update_db.txt 
@@ -244,13 +227,7 @@ update-plot-usage: update-plot-usage.txt
 	$(SED) $(SEDSPEC) $? > $@
 update_mast_databases: update_mast_databases.txt 
 	$(SED) $(SEDSPEC) $? > $@
-memed: memed.txt
-	$(SED) $(SEDSPEC) $? > $@
 roc: roc.txt
-	$(SED) $(SEDSPEC) $? > $@
-meme_config: meme_config.txt
-	$(SED) $(SEDSPEC) $? > $@
-meme_config.csh: meme_config.csh.txt
 	$(SED) $(SEDSPEC) $? > $@
 
 MEME_CLEANFILES = \
