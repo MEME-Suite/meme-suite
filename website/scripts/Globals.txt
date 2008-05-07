@@ -54,7 +54,6 @@
 
 package Globals;
 
-if (0) {
 require Exporter;
 @ISA = qw(Exporter);
 @EXPORT = qw(
@@ -75,13 +74,12 @@ require Exporter;
          $MINSITES
          $MAXSITES
 	);
-}
 
 $SITE_MAINTAINER = "@SITE_CONTACT@";
 $SITE_URL = "@SITE_URL@";
 $MEME_DIR = "@MEMEDIR@";
 $MEME_LOGS = "@MEMELOGS@";
-$MEME_DB = "@MEMEDB@;
+$MEME_DB = "@MEMEDB@";
 $MEME_BIN = "@MEMEDIR@/bin";
 $MEME_WEB = "@WEB_DIR@";
 $MAXTIME = "@MAX_TIME@";

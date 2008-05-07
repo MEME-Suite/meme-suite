@@ -79,15 +79,12 @@ SHELLFILES_IN = \
   glam2.sh.in \
   glam2scan.sh.in \
   mast.sh.in \
-  meme.sh.in \
   meme-mast.sh.in
 
 ETCFILES = \
     bkg.jpg \
     hmm-text.xsl \
     mast.doc \
-    mast_db.list \
-    mast_db_names \
     mast_db_names.csv \
     mast_upstream_db.list \
     meme.doc \
@@ -116,7 +113,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh mast.sh meme.sh meme-mast.sh 
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh mast.sh meme-mast.sh 
 
 etc_DATA = \
   $(ETCFILES) \
@@ -151,9 +148,6 @@ mast.sh: mast.sh.in
 mast_config.xml: mast_config.xml.in
 	$(SED) $(SED_MAST_OPAL) $? > $@
 
-meme.sh: meme.sh.in
-	$(SED) $(SEDSPEC) $? > $@
-
 meme.xsl: meme.xsl.in
 	$(SED) $(SEDSPEC) $? > $@
 
@@ -165,7 +159,7 @@ meme-mast.sh: meme-mast.sh.in
 
 CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
              glam2scan.sh glam2scan_config.xml mast.sh mast_config.xml \
-             meme.sh meme.xsl meme_config.xml meme-mast.sh 
+             meme.xsl meme_config.xml meme-mast.sh 
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \

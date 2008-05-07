@@ -19,7 +19,9 @@ require "Utils.pm";
 
 $BIN_DIR = "$MEME_BIN";         # directory for executables
 $OUT_DIR = "../output";         # directory for results
-$DB_DIR = "$MEME_DIR/db/motif_databases";       # directory containing dbs
+whine "hi";
+exit(1);
+$DB_DIR = "$MEME_DB/motif_databases";       # directory containing dbs
 $jaspar_db = "jaspar_sites_core.meme";
 $transfac_db = "transfac_matrix.meme";
 $scpd_db = "scpd_matrix.meme";

@@ -45,25 +45,6 @@ will be installed in your <install-path>/web/ directory.
 =============================================================================
                         Using MEME/MAST
 =============================================================================
-Before using MEME and mast, users must add a few environment variables.
-All needed variables are defined in meme.csh and meme.sh files.
-
-(1) if using csh and tcsh, execute the following command:
-    source $prefix/etc/meme.csh   
-
-    To make the addition of these variabls automatic add a line to 
-	your .cshrc or .tcshrc file:
-    source $prefix/etc/meme.csh     
-
-(2) if using sh or bash, execute the following command:
-    . $prefix/etc/meme.sh 
-
-    To make the addition of these variabls automatic add a line to 
-	your .profile or .bash_profile file:
-    . $prefix/etc/meme.sh   
-
-The $prefix in the commands above is a full path to the installation directory.
-
 To find out how to use MEME or MAST execute:
     meme
 or
@@ -75,8 +56,7 @@ The usage will be printed on stdout.
                       Problems and comments 
 =============================================================================
 Please address any problems or comments to: 
-    tbailey@imb.uq.edu.au
-or 
+
     meme@nbcr.net
 
 =============================================================================
