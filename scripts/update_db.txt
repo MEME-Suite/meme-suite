@@ -12,6 +12,23 @@ use File::Basename;
 use File::Find;
 use File::Temp qw/ tempfile /;
 use Net::FTP;
+use LWP::UserAgent;
+use HTTP::Request;
+use HTTP::Response;
+
+# This subroutine fetches the list of databases from the web server URL
+sub fetch_db_list() {
+  my $url = "@SITE_URL@/cgi-bin/get_db_list.cgi";
+  my $ua = LWP::UserAgent->new();
+  my $req = HTTP::Request->new(GET => $url);
+  my $response = $ua->request($req);
+  if ($response->is_error()) {
+    printf " %s\n", $response->status_line;
+    die "Couldn't get URL $url" unless (defined get("$url"));
+  } else {
+    return($response->content());
+  }
+} # fetch_db_list
 
 # This subroutine downloads a BlastDb database from NCBI using
 # update_blastdb.pl, converts it to a FASTA file using fastacmd,
@@ -246,8 +263,6 @@ sub update_file($$$) {
 
 }
 
-# Name of file listing files to download
-my $input_file = "@MEMEDIR@/etc/mast_db_names.csv";
 
 # Move to db directory
 my $db_dir = "@MEMEDB@/fasta_databases";
@@ -257,9 +272,13 @@ if (! $result) {
 }
 
 # Read each line from the mast_db_names file.
-open(IN, "<$input_file") || die "Can't open file $input_file. \n";
+# Name of file listing files to download
+#my $input_file = "@MEMEDIR@/etc/mast_db_names.csv";
+#open(IN, "<$input_file") || die "Can't open file $input_file. \n";
+#while (<IN>) {
+my @lines = split /^/m, fetch_db_list();
 my $line_number = 0;
-while (<IN>) {
+foreach $_ (@lines) {
   $line_number++;
   if (/^#/ or /^\s/ or /^-/) {
     next; 		# skip comments, lines with initial blanks
@@ -269,7 +288,8 @@ while (<IN>) {
   my @words = split /,/;
   my $len = @words;
   if ($len != 8) {
-    print STDERR "Missing fields in line $line_number of $input_file\n";
+    #print STDERR "Missing fields in line $line_number of $input_file\n";
+    print STDERR "Missing fields in line $line_number of db names file\n";
     print STDERR "Line is: $_";
     print STDERR "No action taken.\n";
     next;
@@ -282,6 +302,8 @@ while (<IN>) {
   my  $db_long_name = $words[5];
   my  $protein_url = $words[6];
   my  $nucleotide_url = $words[7];
+
+  print STDERR "DB: $db_root\n";
 
   # Download the file(s)
   my $error_status; 
@@ -304,5 +326,4 @@ while (<IN>) {
       print STDERR "$message\n";
     }
   }
-  
 }
