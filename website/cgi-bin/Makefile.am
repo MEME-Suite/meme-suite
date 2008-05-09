@@ -51,6 +51,7 @@ SUFFIXES= .pl .cgi
 if MEME
 
 MEME_FILES = \
+  db_doc.pl \
   mast.pl \
   meme.pl \
   get_db_list.pl \
@@ -64,6 +65,7 @@ MEME_FILES = \
   Utils.pm.in
 
 MEME_CGI = \
+  db_doc.cgi \
   mast.cgi \
   meme.cgi \
   get_db_list.cgi \

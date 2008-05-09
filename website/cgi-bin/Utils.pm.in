@@ -1103,4 +1103,52 @@ sub copy_stdout
   print "</PRE>";
 } # copy_stdout
 
+#
+# make a HTML documentation page header
+#
+sub make_html_doc_header {
+  my $content = qq {
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Databases available for MAST search</title>
+    <script language="javascript" type="text/javascript">var html_path = "../"</script>
+    <link href="../meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="body">
+    <table class="maintable">
+      <tr>
+        <td class="menubase">
+          <div id="menu">
+            <script src="../meme-suite-menu.js" type="text/javascript"></script>
+          </div>
+        </td>
+        <td class="maintablewidth">
+          <div id="main">
+            <script src="../meme-suite-logo.js" type="text/javascript"></script>
+            <noscript>
+              <h1>MEME Suite</h1>
+              The MEME Suite web application requires the use of JavaScript
+              <br />
+              Javascript doesn't seem to be available on your browser.
+            </noscript>
+  }; # end quote
+  return($content);
+} # make_html_doc_header
+
+#
+# make a HTML documentation page tailer
+#
+sub make_html_doc_tailer {
+  my $content = qq {
+          </div>
+        </td>
+      </tr>
+    </table>
+   </body>
+</html>
+  }; # end quote
+  return($content);
+} # make_html_doc_tailer
+
 1;
