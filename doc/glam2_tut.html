@@ -282,6 +282,14 @@ glam2 -w 100 -a 50 -b 200 n my_nucs.fa
 <p>In this example, we guess that the optimal number is around 100,
 and allow it to vary between 50 and 200.</p>
 
+<h2>Tuning deletion and insertion preferences</h2>
+
+<p>Use -D and -E to tune deletion preferences, and use -I and -J to tune insertion preferences.  The relative values of -D and -E control glam2's aversion to deletions: increasing -E relative to -D makes it more averse.  Likewise, increasing -J relative to -I makes glam2 more averse to insertions.  The absolute values of -D and -E control how much glam2 prefers deletions to occur at the same (fragile) positions: if -D and -E are both low, it strongly prefers deletions to occur at the same positions, otherwise not.  Likewise, if -I and -J are both low, it strongly prefers insertions to occur at the same positions.  To turn off deletions and insertions completely, set -E and -J to huge values:</p>
+
+<pre>
+glam2 -E 1e99 -J 1e99 n my_nucs.fa
+</pre>
+
 <h2>Unusual residue abundances</h2>
 
 <p>If the input sequences have unusual residue abundances, glam2 may
