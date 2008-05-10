@@ -896,7 +896,7 @@ sequence data.
 % SPECIFIC AIM 5
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Specific aim 5: Incorporating existing algorithm advances
-(Bill does first pass, then Tim)}
+(Bill did first pass---now awaiting Tim's expert hand)}
 
 The field of motif-based sequence analysis is broad, and many research
 groups have developed algorithmic approaches that extend or complement
@@ -913,8 +913,8 @@ literature.
 
 \paragraph{COSMO (Tim)}
 
-COSMO  The current algorithm for the TCM is a heuristic, and COSMO is
-an exact method.
+The current algorithm for the TCM is a heuristic, and COSMO is an
+exact method.
 
 \paragraph{Improved positional priors}
 In a series of articles published over the last two years, Alex
@@ -963,11 +963,22 @@ algorithm and make it more useful in practice.
 
 \paragraph{DRIM (Tim)}
 
-\paragraph{R-Monkey (Bill)}
+\paragraph{RMONKEY}
 The MEME Suite includes a tool called Motiph that searches through
 multiple alignments for conserved instances of a given motif.  Motiph
-is very similarly to Monkey, which was developed concurrently in Mike
-Eisen's lab \cite{moses:monkey}. 
+is very similar to Monkey, which was developed concurrently in Mike
+Eisen's lab \cite{moses:monkey}.  Both tools place the given motif at
+the root of a given phylogenetic tree and then use dynamic programming
+algorithm to compute the probability of observing a given fixed-width
+portion of a multiple alignment.  In 2006, Eisen's lab used a modified
+version of MONKEY (called RMONKEY) to study binding site turnover in
+{\em Drosophila} \cite{moses:large-scale}.  The modified algorithm
+uses a recursive approach to search the nearby portion of the multiple
+alignment for strong matches to the motif, with the goal of fixing
+minor errors in sequence alignment that would otherwise mask the
+conserved site.  We will implement this recursive procedure in Motiph,
+thereby allowing the program to be used on alignments of more highly
+divergent sequences.
 
 \clearpage
 
