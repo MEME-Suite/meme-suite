@@ -16,11 +16,12 @@
 /* 
    Note: all relative links require "html_path+" to work in both
    the html/ and cgi-bin/ directories.
-   The global html_path is defined in template-css.js, or by the user
-   prior to calling that script.
+   The may be set by the user prior to calling this script.
 */
 
-var html_path = './'
+if (!window.html_path) {
+  var html_path = './'
+}
 var meme_contact = 'meme@nbcr.net'
 var glam2_web = 'http://bioinformatics.org.au/glam2'
 var glam2_contact = 'glam2@imb.uq.edu.au'
