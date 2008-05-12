@@ -26,7 +26,6 @@ meme-renewal.bbl: meme-renewal.tex \
 
 %.pdf: %.dvi
 	dvipdf $*.dvi
-	dvips -o $*.ps $*.dvi
 
 
 # Clean up.

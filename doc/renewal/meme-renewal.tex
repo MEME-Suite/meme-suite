@@ -4,6 +4,18 @@
 \usepackage{url}
 \usepackage{amsmath,amssymb}
 
+% Items to discuss with Tim.
+%  - Aims 4 and 5 have been switched.
+%  - Letters of support.
+%  - Who is doing the progress report?
+%  - Please add text re: BLAST-style heuristic (aim 1.4).
+%  - Request is for five years of funding.
+%  - Should we increase the number of modules?
+%  - Please name all staff, if possible.
+%  - I am making Charles senior personnel.
+%  - I need the budget justification.
+%  - Time line and responsibilities?
+
 % Use Helvetica font.
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
@@ -24,7 +36,8 @@
 \newcommand{\mast}{{\sc MAST}}
 
 % comment command
-\newcommand{\comment}[1]{}
+\newcommand{\comment}[1]{#1}
+%\newcommand{\comment}[1]{}
 
 \title{The MEME suite of motif-based sequence analysis tools}
 
@@ -128,6 +141,7 @@ the NCI-caGrid; details about caBIG compatibility can be found at
 \clearpage
 \section*{Project Summary/Abstract (done)}
 
+\comment{
 \begin{quotation}
 {\em The Project Summary must contain a summary of the proposed
 activity suitable for dissemination to the public. It should be a
@@ -148,6 +162,7 @@ reader. Avoid describing past accomplishments and the use of the first
 person. Finally, please make every effort to be succinct. This section
 must be no longer than 30 lines of text.}
 \end{quotation}
+}
 
 DNA and protein sequences digitally store information about biological
 function in a complex code that is not yet fully understood.  The
@@ -175,11 +190,13 @@ services.
 \clearpage
 \section*{Project narrative (done)}
 
+\comment{
 \begin{quotation}
 {\em Using no more than two or three sentences, describe the relevance
 of this research to public health. In this section, be succinct and
 use plain language that can be understood by a general, lay audience.}
 \end{quotation}
+}
 
 This project will improve existing, widely used software that enables
 biologists to understand how DNA and protein sequences encode
@@ -198,6 +215,7 @@ particular, for molecular-scale models of disease processes.
 \clearpage
 \section{Specific aims}
 
+\comment{
 \begin{quotation}
 {\em List the broad, long-term objectives and the goal of the specific
 research proposed, for example, to test a stated hypothesis, create a
@@ -205,6 +223,7 @@ novel design, solve a specific problem, challenge an existing paradigm
 or clinical practice, address a critical barrier to progress in the
 field, or develop new technology. One page is recommended.}
 \end{quotation}
+}
 
 A DNA or protein sequence {\em motif} is a short pattern that is
 conserved by purifying selection.  In DNA, a motif may correspond to a
@@ -219,17 +238,16 @@ mechanisms of human disease.
 \meme\ \cite{bailey:fitting} finds motifs in unaligned collections of
 DNA and sequence motifs.  Initially described in 1994, \meme\ has been
 continually maintained and improved in the ensuing 14 years
-\cite{Bailey1995,Bailey2002a,Bailey2006} 
-and is now probably the most widely used motif discovery
-tool, with a total of 1676 citations in Google Scholar and 800 users per
-month submitting over 200 queries per day to the \meme\ web service in 2007.  
-Over the years, \meme\ has been augmented
-with complementary tools for searching for motifs individually and in
-combination \cite{bailey:methods, grundy:metameme, grundy:bayesian,
-bailey:searching}.  During an initial R01 grant funded under this
-program, these tools were integrated into the MEME Suite, and the MEME
-Suite code was engineered to allow for better extensibility and
-interoperability.
+\cite{Bailey1995, Bailey2002a, Bailey2006} and is now probably the
+most widely used motif discovery tool, with a total of 1676 citations
+in Google Scholar and 800 users per month submitting over 200 queries
+per day to the \meme\ web service in 2007.  Over the years, \meme\ has
+been augmented with complementary tools for searching for motifs
+individually and in combination \cite{bailey:methods, grundy:metameme,
+grundy:bayesian, bailey:searching}.  During an initial R01 grant
+funded under this program, these tools were integrated into the MEME
+Suite, and the MEME Suite code was engineered to allow for better
+extensibility and interoperability.
 % 1044 cites for Fitting a mixture model ...
 %  251 cites for Value of prior knowledge ...
 %  352 cites for Unsupervised learning of ...
@@ -247,15 +265,11 @@ proposal focuses on the following five specific aims:
   feel of our web interface using AJAX, and we will create a
   service-oriented architecture for allowing other web services to
   call our tools.  We will add front-end and back-end connections to
-  the UCSC Genome Browser.  We will add capability of fetching
-  genomic sequences corresponding to typical biological features
-  such as ``promoter regions" or ``conserved promoter regions".  
-  We will also add a report-based interface
-  to the MEME Suite web pages, allowing users to input a collection of
-  sequences or gene identifiers and receive a single, comprehensive
-  report.  Finally, to support large-scale searches, we will add new
-  algorithms, parallelization, a resource allocation protocol and new
-  hardware.
+  the UCSC Genome Browser, allowing users to assemble data sets
+  dynamically using gene IDs and to display the results of their
+  analyses with respect to other genomic data sets.  Finally, to
+  support large-scale searches, we will add a resource allocation
+  protocol, parallelization and new algorithms.
 
 \item {\bf Integrating epigenetic data resources into the MEME Suite.}
   Currently the MEME Suite provides access to DNA and protein sequence
@@ -284,26 +298,24 @@ proposal focuses on the following five specific aims:
   and for discovery algorithms Glam \cite{Frith2004a} and CONVERGE
   \cite{MacIsaac2006b}; and FIXME.
 
-\item {\bf Continuing and improving user support.}  We will continue
-  to provide user support via our web servers; we will continue to
-  improve the MEME Suite documentation, and we will produce a series
-  of tutorials aimed at wet lab biologists.
-
 \item {\bf Incorporating existing algorithmic advances into the MEME
   Suite.}  Because of the software engineering improvements made
   during the first phase of this project, the MEME Suite code is now
   easy to modify and extend.  We will capitalize on this feature by
   incorporating into the MEME Suite a variety of algorithmic advances
-  that have already been proven to work.  Examples include an improved 
+  that have already been proven to work.  Examples include an improved
   two-component mixture model (COSMO) \cite{Bembom2007} for motif
-  discovery; various types of discriminative positional priors 
-  \cite{narklikar:nucleosome, FIXME}; the use phylogenetic data
-  in motif discovery (Phyme) \cite{sinha:phyme}; the use of
-  ranked lists of genes in motif discovery (DRIM) \cite{Eden2007}; and
-  incorporating ``loss of binding site'' into phylogenetic motif
-  scanning (R-Monkey) \cite{Moses2006}.
+  discovery; various types of discriminative positional priors
+  \cite{narklikar:nucleosome, FIXME}; the use phylogenetic data in
+  motif discovery (Phyme) \cite{sinha:phyme}; the use of ranked lists
+  of genes in motif discovery (DRIM) \cite{Eden2007}; and
+  incorporating ``loss of binding site'' models into phylogenetic
+  motif scanning (R-Monkey) \cite{Moses2006}.
 
-% Port MEME to an Invidia card or to the Intel multicore interface
+\item {\bf Continuing and improving user support.}  We will continue
+  to provide user support via our web servers; we will continue to
+  improve the MEME Suite documentation, and we will produce a series
+  of tutorials aimed at wet lab biologists.
 
 \end{enumerate}
 
@@ -319,6 +331,7 @@ processes.
 \clearpage
 \section{Background and significance}
 
+\comment{
 \begin{quotation}
 {\em Briefly sketch the background leading to the present application,
 critically evaluate existing knowledge, and specifically identify the
@@ -331,6 +344,7 @@ the effect of these studies on the concepts, methods, technologies,
 treatments, services or preventative interventions that drive this
 field. Two to three pages are recommended.}
 \end{quotation}
+}
 
 %% FIXME: An idea we discussed was to describe usage scenarios. E.g.,
 %% Linda Breeden (BCK2), Mike Waters---human growth factor: a couple of
@@ -360,7 +374,7 @@ multiple sequences are aligned and modeled using hidden Markov models (HMMs)
 via tools such as HMMER~\cite{eddy:hmmer}.
 
 In order to better understand many biological functions, it helps to
-focus on small sequence regions, called {\bf motifs}.  In DNA, for
+focus on small sequence regions, called {\em motifs}.  In DNA, for
 example, sequence motifs encode promoters, transcription factor
 binding sites and splice junctions.  In proteins, sequence motifs
 encode protein-protein interaction sites, enzymatic sites and
@@ -382,8 +396,8 @@ database of known motifs.  Tomtom performs motif comparison.  Finally,
 the goal of the motif search task is to identify occurrences of known
 motifs (perhaps discovered using a motif-discovery algorithm) in a
 database of DNA or protein sequences.  A variety of MEME Suite
-tools---fimo, MAST, beadstring, \mcast\ and miao---address the motif
-search task [FIXME: should fimo and maio be uppercase?].
+tools---FIMO, MAST, beadstring, \mcast\ and MIAO---address the motif
+search task.
 
 Each of the motif-based computational tasks listed above--discovery, comparison
 and search--can yeild significant biological insights.  Motif discovery, can,
@@ -400,7 +414,7 @@ the location of cis-regulatory models (clusters of transcription factor
 binding sites) \cite{Bailey2003} and the presence of functional 
 motifs in proteins \cite{Snijder2003}.
 
-\begin{figure}
+\begin{figure}[b]
 \centering
 \begin{tabular}{c|cccccc|}
 \multicolumn{1}{c}{} & 1 & 2& 3 & 4 & 5 & \multicolumn{1}{c}{6} \\	
@@ -510,12 +524,14 @@ web interface.
 
 Motif search algorithms scan a database of sequences and report which
 sequences contain the query motifs.  The MEME Suite currently includes
-six search tools that support a wide variety of search modes.
-\begin{itemize}
-\item The simplest search tool is {\bf fimo}, which finds individual
+seven search tools that support a wide variety of search modes.
+\begin{enumerate}
+\item The simplest search tool is {\bf FIMO}, which finds individual
   motif occurrences and ranks them by a statistical significance
   criterion.
-\item The program {\bf motiph} is similar to fimo, but takes as input
+\item The {\bf GLAM2SCAN} program searches for individual occurrences
+  of gapped motifs that were discovered using GLAM2.
+\item The program {\bf Motiph} is similar to FIMO, but takes as input
   a database of multiple alignments and an evolutionary tree relating
   the species in the alignments.  Motiph searches for evolutionarily
   conserved matches to the given motif, using an algorithm similar to
@@ -529,17 +545,15 @@ six search tools that support a wide variety of search modes.
   motifs within a sequence, and can report multiple clusters.  It is
   especially appropriate for detecting {\em cis}-regulatory modules in
   DNA sequence.
-\item Finally, {\bf miao} finds motifs in any order
+\item Finally, {\bf MIAO} finds motifs in any order
   \cite{grundy:bayesian}, allowing a given motif to occur multiple
   times within a sequence and optionally modeling first-order
   dependencies between motif occurrences.
-\end{itemize}
-Historically, beadstring, \mcast\ and miao were implemented as part of a
+\end{enumerate}
+Historically, beadstring, \mcast\ and MIAO were implemented as part of a
 the motif-based hidden Markov model toolkit \meta.  During the
 first phase of this project, these tools were integrated into the MEME
 Suite and now share a common code base.
-
-{\em FIXME: Update this related work stuff.}
 
 The \mcast\ algorithm is a member of a relatively large group of methods
 designed to recognize regulatory modules. These algorithms fall into
@@ -554,7 +568,6 @@ approach has intuitive appeal, and has yielded good results in
 analyses of motif clusters in Drosophila
 \cite{berman:exploiting,markstein:genome}. 
 
-% tlb; new para better?
 \mcast\ belongs to the second
 class of search algorithms, which use HMMs \cite{crowley:statistical,
 frith:detection, frith:statistical, bailey:searching}.  The HMM
@@ -564,7 +577,6 @@ approach. However, both the sliding window and the HMM approaches to
 the regulatory module search problem are generative: both rely upon a
 model (implicit or explicit) of a regulatory module.  
 
-% tlb; new para better?
 The third group
 of algorithms uses a discriminative technique. These methods model the
 difference between the regulatory module and non-regulatory sequence.
@@ -583,13 +595,13 @@ often difficult to obtain.
 %Van Loo P, Aerts S, Thienpont B, De Moor B, Moreau Y, Marynen P
 %Genome Biology, 2008 9:R66 ( 7 April 2008 )
 
-As a tool for modeling protein families, beadstring and miao are
+As a tool for modeling protein families, beadstring and MIAO are
 unique.  The most closely related tools are HMMER \cite{eddy:hmmer}
 and SAM \cite{hughey:sam}, both of which implement profile HMMs.
 However, the profile HMM framework constrains the models to a linear
 topology, thus limiting the implicit evolutionary model to point
 mutations and relatively small insertions and deletions.  Large-scale
-copying and shuffling events can only be efficiently modeled by miao.
+copying and shuffling events can only be efficiently modeled by MIAO.
 Furthermore, by focusing only upon highly conserved regions of the
 protein family, beadstring and mioa models have fewer parameters and
 are capable of modeling extremely divergent families containing
@@ -608,6 +620,7 @@ protein-tyrosine phosphatases in Archaea
 \clearpage
 \section{Progress report}
 
+\comment{
 \begin{quotation}
 {\em A Progress Report must be provided for renewal and revision
 applications. Provide the beginning and ending dates for the period
@@ -621,7 +634,7 @@ other printed materials will be included in Section 7; do not include
 that information here.  Six to eight pages are recommended for the
 narrative portion of this section.}
 \end{quotation}
-
+}
 
 \subsection{\meme\ Suite web services}
 
@@ -702,6 +715,7 @@ and increasing availability of the tools.
 \clearpage
 \section{Research design and methods}
 
+\comment{
 \begin{quotation}
 {\em Describe the research design conceptual or clinical framework,
 procedures, and analyses to be used to accomplish the specific aims of
@@ -716,6 +730,7 @@ section, provide a tentative sequence or timetable for the
 project. Point out any procedures, situations, or materials that may
 be hazardous to personnel and the precautions to be exercised.}
 \end{quotation}
+}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 1
@@ -723,101 +738,205 @@ be hazardous to personnel and the precautions to be exercised.}
 \subsection{Specific aim 1: Improving accessiblity, usability and
   interoperability}
 
-\subsubsection{A gene ID based facility for assembling input sequence sets}
+\subsubsection{Web server look and feel}
 
-Cross-reference all the different names for genes.
+Traditionally, web based applications have allowed only a very basic
+user interface.  Web pages depended on a few standard HTML tags with a
+very limited repertoire of behavior: hypertext links, simple buttons,
+text input fields, and selection lists. The appearance and behavior of
+these controls is determined by the browser and cannot be altered by
+the web application developer.
 
-Specify that you want regions near genomic landmarks relative to those
-genes.
+During the last five years several technologies have entered common
+use which allow the construction of web pages with user interfaces as
+flexible and rich as those associated with stand-alone desktop
+applications.  The new supporting technologies include Cascading Style
+Sheets (CSS), XML, and JavaScript.  Collectively, this family of
+technologies has come to be referred to as AJAX, for Asynchronous
+JavaScript and XML.  AJAX enables useful user interface controls like
+pull-down menus, pop-up windows, tree controls, and interactive
+graphics. Entire sections of the web page can be hidden or displayed
+in response to the user's choices.  In addition AJAX, allows portions
+of a web page to be updated with information from a server, but
+without requiring the entire page to be refreshed.  This capability
+reduces the latency between the user's actions and the application's
+response.  AJAX is now in ubiquitous use in the commercial world, and
+is at the heart of applications like Google Maps.
 
-At a minimum, +/- TSS.  Possibly, get 3' or 5' UTRs.
+One of the implicit goals of any software application is to help the
+user manage complex information. As the aims of this proposal are
+implemented, the amount and complexity of the data presented to the
+user will necessarily increase. We will therefore take advantage of
+the AJAX tools to manage the presentation of data to the user.
 
-Do the same thing for multiple genomes -- get orthologous regions.
-
-\subsubsection{Web server look and feel (Charles)}
-
-Traditionally, web based applications have allowed only a very basic 
-user interface.  Web pages depended on a few standard HTML tags with
-a very limited repertoire of behavior: hypertext links, simple buttons, 
-text input fields, and selection lists. The appearance and behavior
-of these controls was determined by the browser and couldn't be altered
-by the web application developer.
-
-During the last five years several technologies have entered 
-common use which allow the construction of web pages with user interfaces
-as flexible and rich as those associated with stand-alone desktop applications.
-The new supporting technologies include Cascading Style Sheets (CSS),
-XML, and JavaScript.  Collectively this family of technologies has come 
-to be referred to as AJAX, for Asynchronous JavaScript and XML.
-AJAX is now in ubiquitous use in the commercial world,
-and is at the heart of applications like Google Maps.
-
-One of the implicit goals of any software application is to help the user
-manage complex information. As the aims of this proposal are implemented, the
-amount and complexity of the data presented to the user will necessarily
-increase. It will therefore be useful to take advantage of the AJAX tools
-to manage the presentation of the data to the user.
-
-AJAX enables useful user interface controls like pull-down menus, pop-up windows,
-tree controls, and interactive graphics. Entire sections of the web page
-can be hidden or displayed in response to the user's choices.
-In addition AJAX allows portions of a web page to be updated with 
-information from a server, but without requiring the entire page to be refreshed.
-This reduces the latency between the user's actions and the application's response.
-
-One example of how AJAX could be used to improve the presentation of
-MEME Suite results is the motif occurrence cartoon. The motif search tools 
-create cartoons illustrating the relative positions of motifs in
-the sequences searched. MAST and Meta-MEME currently implement these 
+One example of how we will use AJAX to improve the presentation of
+MEME Suite results is the motif occurrence cartoon. The motif search
+tools create cartoons illustrating the relative positions of motifs in
+the sequences searched.  MAST and Meta-MEME currently implement these
 cartoons using simple HTML tags. The cartoons are fixed in size to
-accommodate the longest sequences. Large sequences result in images that 
-require inconvenient amounts of scrolling. It would be useful to
-allow the user to interact with the cartoons, allowing zooming and panning
-to focus on the region of interest to the user.
+accommodate the longest sequences. Large sequences result in images
+that require inconvenient amounts of scrolling.  We will redesign this
+portion of the interface to allow the user to interact with the
+cartoons, zooming and panning to focus on the region of interest.
 
-Another application of AJAX in the MEME Suite would be in the creation of 
-a user interface for selecting motifs from the JASPAR database, say
-for analysis using tomtom. The are several component databases in JASPAR,
-so selecting a motif requires naming both the motif and the host database.
-An older style interface might simply provide a link to the JASPAR web site.
-The user would navigate to thee JASPAR site, look up the name of the database
-and the id of the motif, then navigate back to the MEME web site, 
-and enter the database name and motif id into the tomtom text fields.
+Another application of AJAX in the MEME Suite will be in the creation
+of a user interface for selecting motifs from the JASPAR database.
+Such a motif set might be used for analysis with the various MEME
+Suite search tools.  JASPAR contains several component databases, so
+selecting a motif requires naming both the motif and the host
+database.  An older style interface might simply provide a link to the
+JASPAR web site.  The user would navigate to thee JASPAR site, look up
+the name of the database and the id of the motif, then navigate back
+to the MEME web site, and enter the database name and motif id into
+the tomtom text fields.  Using AJAX, a user interface can be
+constructed that will display a pop-up window listing the available
+JASPAR databases, and which would support browing their contents. When
+the pop-up window is closed, the database name and motif ID will
+automatically be entered into the appropriate tomtom fields.
 
-Using AJAX, a user interface can be constructed that will display
-a pop-up window listing the available JASPAR databases,
-and  which would support browing their contents. When the pop-up window is closed
-the database name and motif id would automatically be entered into the
-appropriate tomtom fields.
+\subsubsection{Web server interoperability}
 
-\subsubsection{Web server interoperability (Charles)}
+Web applications are not only accessed interactively by users using a
+general purpose web browser, but also in batch mode by custom built
+programs.  Commonly, a script downloads information from a web server,
+parses the returned page, extracts the relevant information, and
+conducts some futher computation based on the extracted data.  This
+process has been formalized as a ``Service Oriented Architecture'' or
+SOA.  A common protocol supporting SOA is SOAP, which is available on
+all major development platforms.  SOAP makes programmatically
+extracting data from a web page indistinguishable from a function
+call.
 
-Web applications are not only accessed interactively by users 
-using a general purpose web browser, but also in batch mode by custom built 
-programs.  It is an increasingly common task to write a script that will download 
-information from a web server, parse the returned page, extract the relevant 
-information, and conduct some futher computation based on the extracted data. 
-This process has been formalized as a "Service Oriented Architecture" or SOA. 
-A common protocol supporting SOA is SOAP, which is available on all major development
-platforms.  The SOAP protocol makes programmatically extracting data from a web page 
-indistinguishable from a function call.
+In the initial phase of this project we added support for XML input
+and output to the MEME Suite components.  Because XML is the data
+interchange format for SOAP, we can readily create SOAP interfaces for
+those programs and make them available as web services. We will also
+be able to take advantage of OPAL, a generic tool created by NBCR for
+converting command line utilities into web services. Once published,
+the MEME Suite web services can be invoked as a simple function call
+from any language supporting a SOAP library.  Perl, Python, Java, C,
+and C++ all have SOAP libraries available.
 
-In the previous phase of this project we added support for XML input and 
-output to several of the MEME Suite components.  Since XML is the data interchange 
-format for SOAP, we can readily create SOAP interfaces for those programs
-and make them available as web services. We will also be able to take
-advantage of OPAL, a generic tool created NBCR by for converting command line 
-utilities into web services. Once published, the MEME web services can be invoked 
-as a simple function call from any language supporting a SOAP library.  
-Perl, Python, Java, C, and C++ all have SOAP libraries available.
+Programmatic access to the MEME Suite web services will enable the
+creation of remote data processing pipelines, moving data efficiently
+from motif discovery to motif search and motif comparison.
 
-Programmatic access to the MEME Suite web services 
-would enable the creation of efficient data processing pipelines, moving data
-efficiently from motif discovery, to motif search, to motif comparison.
+\subsubsection{Assembling input data sets}
 
-\subsubsection{Connections to the UCSC Genome Browser (Bill)}
+Most users interact with the MEME Suite web pages by providing as
+input a collection of sequences that they believe contains one or more
+motifs.  The process of collecting these sequences is left to the
+user.  In the next phase of this project, we will add functionality to
+the MEME Suite web interface that assists users in collecting the
+input sequence set.
 
-\subsubsection{Supporting large-scale searches (Bill)}
+For motif discovery, we will provide a gene ID based facility for
+assembling input sequence sets.  This functionality will be
+implemented using the UCSC Genome Browser database \cite{kent:human},
+which cross-references a wide variety of gene names and allows rapid
+extraction of corresponding genomic loci.  We will mirror portions of
+the UCSC Genome Browser database locally, allowing the MEME Suite web
+interface to rapidly process requests for data sets.  In addition, we
+will mirror the closely linked UCSC Table Browser
+\cite{karolchik:ucsc}, thereby enabling complex queries involving
+various types of genomic landmarks.  In addition to retrieving coding
+sequences (for protein motif search) or sequences proximal to the
+transcription start sites (for DNA motif search) of the identified
+genes, we will allow the retrieval of, for example, 3' UTRs, 5' UTRs
+or introns while filtering non-conserved, repetitive or low-complexity
+sequences.  Indeed, the Table Browser provides for arbitrarily complex
+queries with respect to any type of data in the Browser Database.
+Initially, we will provide a simple data set assembly interface, but
+will allow for more complex queries via a power user interface.
+
+In addition to assembling data sets for motif search, MEME Suite users
+will be able to use the UCSC Genome and Table Browsers to dynamically
+create a database to be searched using the seven MEME Suite search
+tools.  This would allow a user, for example, to search for
+occurrences of a given motif or set of motifs among all the conserved
+promoter regions of a given organism.
+
+Finally, because the UCSC Genome Brower stores a variety of genomic
+multiple alignments, we will provide functionality to assemble data
+sets that include aligned orthologous regions.  The resulting data set
+will be searchable using the motif search tool Motiph and using the
+motif discovery algorithm Phyme, which is described under Aim 4.
+
+\subsubsection{Displaying results in genomic context}
+
+In addition to enabling the assembly of input data sets for the MEME
+Suite, we will use our mirror of the UCSC Genome and Table Browsers to
+improve the MEME Suite output.  Given the vast and rapidly growing
+number of publicly available genomic data sets, understanding the
+biological significance of a given set of motif occurrences requires 
+visualizing the motif locations relative to a variety of genomic
+landmarks and features.  The most common visualization mode for these
+types of data is the linear, genome-centered plots produced by the
+UCSC Genome Browser.  
+
+\begin{figure}
+\centering
+\includegraphics[width=4in]{p53.eps}
+\caption{{\bf This is a figure.} FIXME
+  \label{figure:ucsc}}
+\end{figure}
+
+We will support a simple extension of our input sequence format that
+allows the resulting motif occurrences to be displayed within their
+genomic context.  If the user adds to the comment line of their
+initial FASTA file an indicator of the organism and genome assembly
+number, chromosome and position (e.g., {\tt db=hg17
+chr1:1234567-1234667}), then the MEME Suite output will provide links
+to the genomic coordinates of the resulting motifs.
+Figure~\ref{figure:ucsc} illustrates FIXME
+
+\subsubsection{Supporting large-scale searches}
+
+During the first phase of this project, the MEME Suite search tools
+were moved to a common code base, and their interface was combined
+into a single web page.  However, in practice, it is relatively easy
+for the user to define a search that takes an unacceptably long time.
+These long searches are frustrating to the user and consume large
+numbers of CPU cycles.  In the second phase of the project, we will
+implement four modifications that aim to improve the user's ability to
+perform large-scale searches.
+
+First, we will implement a simple runtime estimation scheme for each
+search tool.  Prior to submitting a search, the user will be told
+approximately how long the search will take to run.  The user will
+then be given the option to reconfigure their search, selecting a
+different database, a smaller number of motifs, or more stringent
+search parameters in order to reduce the running time.  Searches that
+require too much CPU time will be disallowed.  Thereafter,
+periodically while the search is running, the estimated remaining
+running time will be reported to the user.  Searches that are running
+too slowly will be cancellable by the user, allowing for restarts with
+modified parameter settings.
+
+Second, we will parallelize all of the search tools.  In general, motif
+search algorithms are embarrassingly parallel, because each sequence
+in a given database can be treated independently of the other
+sequences.  By distributing the database across a large number of
+CPUs, a large search can be carried out quickly.  MEME already uses
+MPI to perform motif discovery in parallel.  Because the MEME Suite
+search tools share common code with one another, parallelizing all of
+them will be almost as easy as parallelizing a single search tool.
+
+Third, we will implement a resource allocation protocol that ensures
+that a single user does not consume too many resources.  The protocol
+will select the number of CPUs assigned to a given search, attempting
+to maximize the speed with which a search is completed against the
+continued availability of CPUs for use by new searches.  When all CPUs
+are currently occupied, the protocol will attempt to ensure that short
+searches are performed promptly, while still enabling long searches to
+run.  The IP address from which the search originates will be stored,
+and users who submit large numbers of jobs will receive lower overall
+priority.
+
+Fourth, for some of the more intensively used search tools, we will
+implement BLAST-style heuristic approximation algorithms that allow
+for much faster database search at the expense of an optimality
+guarantee.  {\em FIXME[Tim]: Can you add some text here?}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 2
@@ -890,12 +1009,7 @@ sequence data.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 4
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 4: Continuing and improving user support (Bill)}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% SPECIFIC AIM 5
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 5: Incorporating existing algorithm advances
+\subsection{Specific aim 4: Incorporating existing algorithm advances
 (Bill did first pass---now awaiting Tim's expert hand)}
 
 The field of motif-based sequence analysis is broad, and many research
@@ -908,7 +1022,7 @@ algorithm within the MEME Suite code base.  The object-oriented
 structure of the MEME Suite code, as well as the integration of MEME
 and Meta-MEME accomplished during the initial funding period, will
 make the proposed reimplementations straightforward.  In particular,
-we plan to implement six methods that have been described in the
+we plan to implement five methods that have been described in the
 literature.
 
 \paragraph{COSMO (Tim)}
@@ -980,6 +1094,136 @@ conserved site.  We will implement this recursive procedure in Motiph,
 thereby allowing the program to be used on alignments of more highly
 divergent sequences.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SPECIFIC AIM 5
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Specific aim 5: Continuing and improving user support (Bill)}
+
+The usefulness of any software tools is greatly enhanced when user
+support is provided to answer questions, fix bugs and make
+enhancements in a timely fashion.  The current level of use of the
+\meme\ suite is in part a result of the PIs dedicating an increasing
+fraction of their time to the user support function.
+
+This grant will provide support for two programmers who will provide
+user support for the \meme\ suite in addition to their roles as
+developers of the new algorithms described in the next section.  The
+goal will be rapid response to user requests for assistance.  The
+programmers will also maintain the sequence databases used by \meta,
+\mcast\ and \mast.
+
+\subsubsection{User support}
+
+We will use the RT (Request Tracker) tracking system
+(\url{www.bestpractical.com/rt}) to maintain records of requests and
+their fullfillment.  Questions concerning \meta\ and \mcast\ will be
+routed to the lab of Dr. Noble; \meme\ and \mast\ inquiries will be
+routed to Dr. Bailey's lab.  From past experience, most user requests
+will concern issues of input and output formats, system availability,
+availability of new organism sequence databases, results that have not
+arrived yet and bugs.  The PIs will train the programmers to answer
+these requests, thereby offloading the majority of the support burden
+from the PIs.
+
+Questions that go beyond the level expertise of the programmers funded
+by this grant will be routed to the PIs.  Questions of this sort
+include how to analyze and interpret the results of a particular
+applications of the tools.  These questions can lead to scientific
+collaborations between the users of the suite and the PIs.
+
+The RT system will provide several benefits.  First, the system will
+help to insure that requests are responded to in a timely fashion.
+Second, the system will provide a record of what has been accomplished
+and what needs to be done to maintain the tools.  Third, RT will
+provide a record of enhancements requested by users, thereby providing
+a guide for future development of the tools in the \meme\ suite.
+
+\subsubsection{Documentation}
+
+The \meme\ suite currently has extensive on-line documentation.  In
+addition, a tutorial about the \meme, \mast\ and \mcast\ tools was
+published in {\em Current Protocols in Bioinformatics}
+\cite{bailey:tutorial}, and a tutorial for \meta\ will be written
+during the final year of the initial funding period.  During the
+proposed funding period, both the on-line documentation and the
+tutorials will be continually updated to reflect the availability of
+new features (Aims 1 and 2) and new tools (Aims 3 and 4).
+
+\subsubsection{Database maintenance}
+
+Seven of the tools in the MEME Suite are used for searching databases
+of protein or DNA sequences.  Supporting these tools requires keeping
+sequence databases up-to-date and adding new databases for organisms
+as they become available.  During the initial phase of the award, the
+script that automatically maintains the MEME mirror of relevant NCBI
+databases was revised and extended.  During the proposed funding
+period, we will continue to expand the list of supported databases,
+including sequence and alignment databases at UCSC (as described under
+Aim 1) and various motif databases, including JASPAR
+\cite{sandelin:jaspar}, SCPD \cite{zhu:scpd}, and the public portion
+of TRANSFAC \cite{wingender:towards}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TASK LIST
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task list and time table}
+
+\begin{table}
+\caption{{\bf Task list and time table.}  Each task is numbered
+  according to its specific aim.  Work on each task is indicated in
+  the five-year time-line, with ``B'' and ``N'' indicating primary
+  effort by the Bailey and Noble research groups, respectively, and
+  ``BN'' indicating a joint effort.
+  \label{table:tasks}}
+\begin{center}
+\begin{tabular}{clccccc}
+Aim & Task & \multicolumn{5}{c}{Year}\\
+  &                                         & 1 & 2 & 3 & 4 & 5 \\
+\hline
+1 & Web server look and feel \\
+1 & Web server interoperability \\
+1 & Assembling input data sets \\
+1 & Displaying results in genomic context \\
+1 & Supporting large-scale searches \\
+\hline
+2 & \\
+\hline
+3 & \\
+\hline
+4 & Improved priors \\
+4 & Phyme \\
+4 & DRIM \\
+4 & RMONKEY \\
+\hline
+5 & User support \\
+6 & Documentation \\
+7 & Database maintenance \\
+\end{tabular}
+\end{center}
+\end{table}
+
+{\em FIXME: Update the following text.}
+
+The task list and time table are given in Table~\ref{table:tasks}.
+Specific aim 1 (software engineering) will be the focus of the early
+part of the project.  Specific aim 2 (user support and database
+maintenance) is a continual effort throughout the project.  Work on
+specific aim 3 (algorithm development) will begin early but will
+increase during the latter half of the project, once the software
+itself has been integrated and re-engineered.
+
+Support and maintenance responsibilities---answering user queries and
+maintaining web servers---will be divided such that Bailey's group
+manages \meme\ and \mast\, and Noble maintains \meta\ and \mcast.
+Noble's group will lead the software engineering efforts, and Bailey's
+group will spend more effort on algorithm development, although both
+groups will be involved in both of these aims.
+
+Throughout the project, we aim to provide state-of-the-art,
+user-friendly software to the biomedical research community, allowing
+researchers to easily and more fully discover and understand the motif
+structure of DNA and protein sequences.
+
 \clearpage
 
 % Rename the bibliography section.
@@ -1012,6 +1256,63 @@ project: The entire document should be submitted as a PDF attachment.
 
 \clearpage
 
+\section*{Budget justification}
+
+\paragraph{Personnel}
+
+\begin{itemize}
+
+\item {\bf William Stafford Noble, Principal Investigator (15\%
+  effort).}  Dr.\ Noble is an Associate Professort of Genome Sciences
+  and an Adjunct Associate professor in the Division of Medicine and
+  in the Department of Computer Science and Engineering.  Dr.\ Noble
+  will have overall responsibility for all aspects of the project.  He
+  will directly oversee the work of Charles Grant and Troy Amburg and
+  he will organize biweekly project teleconferences with the
+  Queensland team.  FIXME[Bill]: Need more content here.
+
+\item {\bf Charles Grant, Senior Programmer (100\% effort).}
+FIXME[Bill]
+
+\item {\bf Troy Amburg, Systems Administrator (5\% effort).}  David is
+  a systems administrator in the Department of Genome Sciences.  He
+  provide system management associated with networking, systems
+  software installation and support, operating systems upgrades,
+  printing, establishing and maintaining maintenance contracts, and
+  general computing operations in Dr.\ Noble's lab.
+
+\end{itemize}
+
+\paragraph{Equipment}
+The initial year of the project includes \$3,000 to purchase a 2GB
+dual-CPU desktop workstation for Charles Grant to use in development
+and testing of the MEME Suite.
+
+\paragraph{Publication costs}
+The budget includes \$1,500 per year to pay for the publication costs
+associated with articles describing the MEME Suite.
+
+\paragraph{Supplies}
+The budget includes approximately \$600 per year to pay for software
+and supplies.  Supplies include things like power cables, KVM cables
+and switches, backup tapes and disks, and other miscellaneous item
+that will be needed to maintain the operation of our
+equipment. Computer software includes desktop windows software (e.g.,
+Adobe products) and compilers for the Windows OS.
+
+\paragraph{Consortium/contractual costs}
+A subcontract is included for the University of Queensland.
+{\em FIXME[Tim]: Need one-paragraph justification here.}
+
+\subsection*{Additional module, years 2--5}
+
+More than 95\% of the direct costs for the first year of this award
+are dedicated to salary support.  In Years 2--5, we are requesting one
+additional module of \$25,000.  This module will be used to fund a 3\%
+increase of salaries annually.  In addition, during year 2, we plan to 
+
+\clearpage
+
 \section*{Resource Sharing}
 
 \clearpage
@@ -1022,11 +1323,13 @@ project: The entire document should be submitted as a PDF attachment.
 
 \section*{Letters of support}
 
+\includegraphics[width=8in]{weng.eps}
+
 \begin{enumerate}
 
-\item SDSC
-
 \item UCSC
+
+\item Hartemink
 
 \end{enumerate}
 
