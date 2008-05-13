@@ -25,7 +25,10 @@
 #include <string.h>
 #include <assert.h>
 #include <stdarg.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 #include <math.h>
 #include <ctype.h>
 
@@ -174,10 +177,16 @@ void CL_create2(
 
   // Create PNG format of LOGO if possible
   if (CONVERT_PATH != NULL) {
-    int cmd_len = strlen(CONVERT_PATH) + 1 + 2*strlen(epspath) + 2;
-    char *cmd = (char*)mymalloc(sizeof(char)*cmd_len);
-    sprintf(cmd, "%s %s %s.png", CONVERT_PATH, epspath, path);
-    system(cmd);
+    struct stat file_status;
+    int result = stat(CONVERT_PATH, &file_status);
+    if (result == 0 
+        && S_ISREG (file_status.st_mode) 
+        && access(CONVERT_PATH, X_OK) == 0) {
+      int cmd_len = strlen(CONVERT_PATH) + 1 + 2*strlen(epspath) + 2;
+      char *cmd = (char*)mymalloc(sizeof(char)*cmd_len);
+      sprintf(cmd, "%s %s %s.png", CONVERT_PATH, epspath, path);
+      system(cmd);
+    }
   }
   myfree(epspath);
 
