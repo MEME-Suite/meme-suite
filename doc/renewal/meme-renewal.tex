@@ -307,8 +307,9 @@ proposal focuses on the following five specific aims:
   that have already been proven to work.  Examples include various
   types of discriminative priors \cite{narklikar:informative,
   narklikar:nucleosome, gordan:using}; an improved two-component
-  mixture model (COSMO) for motif discovery \cite{Bembom2007} ; the
-  use of phylogenetic data in motif discovery (Phyme)
+  mixture model (COSMO) for motif discovery \cite{Bembom2007}; 
+  an improved objective function for motif discovery \cite{Keich2005}; 
+  the use of phylogenetic data in motif discovery (Phyme)
   \cite{sinha:phyme}; the use of ranked lists of genes in motif
   discovery (DRIM) \cite{Eden2007}; and incorporating ``loss of
   binding site'' models into phylogenetic motif scanning (RMONKEY)
@@ -1073,15 +1074,33 @@ algorithm within the MEME Suite code base.  The object-oriented
 structure of the MEME Suite code, as well as the integration of MEME
 and Meta-MEME accomplished during the initial funding period, will
 make the proposed reimplementations straightforward.  In particular,
-we plan to implement five methods that have been described in the
+we plan to implement six methods that have been described in the
 literature.
+
+\paragraph{Improved objective functions for motif discovery}
+Keich and colleagues have recently proposed a new objective
+function for motif discovery \cite{Ng2006} and a new method
+for computing the statistical significance ($E$-values) 
+of motifs \cite{Nagarajan2008, Keich2005}.  
+The new objective function, the ``incompleted data likelihood ratio",
+is claimed to be superior to that used by \meme: the $E$-value
+of the motif log-likelihood ratio.  \meme\ currently computes the
+incomplete data likelihood ratio, but converts it to an $E$-value
+to allow motifs of different widths and with differing numbers of
+occurrences to be compared.  The approximation currently used by \meme\ for
+computing $E$-values is very fast, but is known to be inaccurate for 
+DNA motifs.  If the new objective function proposed by Keich and colleagues
+proves robustly superior to \meme's current one, 
+we will modify \meme\ to use it.  If not,
+we will use the new method of computing motif $E$-values, which is
+based on fast Fourier transforms, to improve the
+accuracy of \meme's existing objective function.
 
 \paragraph{COSMO (Tim)}
 
 The current algorithm for the TCM is a heuristic, and COSMO is an
 exact method.
 
-Exact p-value computations: sFFT \cite{Keich2005}
 
 \paragraph{Improved positional priors}
 In a series of articles published over the last two years, Alex
@@ -1093,18 +1112,58 @@ probabilistic priors based on transcription factor structural classes
 working in yeast, these papers demonstrate convincingly that using
 appropriate and informative priors significantly improves the ability
 of their Gibbs sampling algorithm to identify new motifs.
+Whole-genome histone modification data 
+is rapidly becoming available for a number of species 
+including higher eukaryotes like mouse \cite{Mikkelsen2007},
+and we are currently studying its application in motif discovery.
+Our preliminary results indicate that priors based on histone modification
+data will enhance the discovery of transcription factor (TF) motifs.
 
-We will support add each of these priors as an option to MEME.  MEME
+We will support add each of these priors as an option to \meme.  \meme\
 already incorporates a variety of priors, including the Dirichlet
 mixture priors derived at UCSC \cite{brown:dirichlet}.  Alex has
 agreed to share his priors with us, allowing their inclusion as
 options in MEME (see attached letter of support).  The priors based on
-transcription factor stuctural classes and DNA duplex stability will
-be straightforward to incorporate into MEME using our existing code.
-Incorporating positional priors will require a bit more effort;
-however, given the importance and increasing availability of this type
+TF stuctural classes and DNA duplex stability will
+be straightforward to incorporate into \meme\ using our existing code.
+Incorporating positional priors will require a bit more effort.
+However, given the importance and increasing availability of this type
 of data, we believe the effort required to support positional priors
-will be justified.
+will be justified.  In particular, ``discriminative" positional priors 
+seem extremely promising.
+For instance, the (current) best algorithm for predicting 
+TF motifs in yeast ChIP-chip \cite{Qian2003} data, PRIORITY-DN
+\cite{narlikar:nucleosome-guided}, uses
+a prior trained to favor DNA ``words" that are predicted to 
+be less occupied by nucleosomes in sets of sequences bound to the TF
+experiment than in sequences that are not bound \cite{Segal2006}. 
+Although nucleosome positioning
+models are not yet available for other organisms, we believe a similar
+discriminative prior based on histone modification data will be
+equally powerful.
+
+\paragraph{DRIM (Tim)}
+Another recent innovation in motif discovery algorithms is the idea
+of learning motifs from sets of sequences that have been ranked according
+to some score such as that produced by a ChIP-chip \cite{Qian2003}
+experiment or the number of tags in a ChIP-seq \cite{Robertson2007}.
+The DRIM algorithm \cite{Eden2007} searches for regular expression-based
+motifs that preferentially match sequences with high scores.
+In yeast ChIP-chip data, this algorithm is nearly as effective as
+PRIORITY-DN, and significantly better than \meme.  We have conducted
+preliminary tests that show that a similar strategy can be 
+incorporated into the \meme\ algorithm.  We will modify \meme\
+to allow it to independently search for motifs in
+the first $i$ sequences in its input, for each value of $i$ from 1 to 
+the total number of sequences, $n$.  The best motif found in each of the
+$n$ subsets will be reported.  We believe that it should be possible
+to implement this feature without greatly slowing the algorithm since
+much of the computation for each subset will be reused for the next
+subset.  This approach should make \meme\ at least as effective
+for discovering TF motifs as DRIM.  Significantly, this approach
+is complementary to the use of possitional priors discussed above.
+We can therefore anticipate that \meme\ will become more effective than
+either DRIM or PRIORITY-DN.
 
 \paragraph{Phyme}
 The de novo motif discovery algorithm Phyme \cite{sinha:phyme}
@@ -1127,8 +1186,6 @@ finds motifs of a user-specified length and does not include an
 explicit model of the expected number of motifs per sequence.  By
 reimplementing Phyme, we will increase the availability of this
 algorithm and make it more useful in practice.
-
-\paragraph{DRIM (Tim)}
 
 \paragraph{RMONKEY}
 The MEME Suite includes a tool called Motiph that searches through
@@ -1261,7 +1318,7 @@ structure of DNA and protein sequences.
 % Rename the bibliography section.
 \bibliographystyle{plainnat}
 \renewcommand{\refname}{Literature Cited}
-\bibliography{refs}
+\bibliography{refs,bib}
 
 \clearpage
 
