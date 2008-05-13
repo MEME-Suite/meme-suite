@@ -531,7 +531,8 @@ seven search tools that support a wide variety of search modes.
 \item The simplest search tool is {\bf FIMO}, which finds individual
   motif occurrences and ranks them by a statistical significance
   criterion.
-\item The {\bf GLAM2SCAN} program searches for individual occurrences
+\item The {\bf GLAM2SCAN} \cite{Frith2008}
+  program searches for individual occurrences
   of gapped motifs that were discovered using GLAM2.
 \item The program {\bf Motiph} is similar to FIMO, but takes as input
   a database of multiple alignments and an evolutionary tree relating
@@ -938,8 +939,8 @@ the motif search tools in the MEME Suite, including FIMO, MAST and MCAST.
 Phenomenon & Citation \\
 \hline
 Promoters & \cite{barrera:genome} \\
-Methylation & FIXME \\
-Histone modifications & \cite{mikkelson:genome, Schubeler2004} \\
+Methylation & \cite{Zhang2006} \\
+Histone modifications & \cite{Mikkelsen2007, Schubeler2004} \\
 DNaseI hypersenstivity & \cite{sabo:genome-scale, crawford:dnase-chip,
 xi:identification}  \\
 TF binding & \cite{kim:analysis} \\
@@ -1070,7 +1071,7 @@ tools directly on the MEME Suite web server.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 4
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 4: Incorporating existing algorithm advances
+\subsection{Specific aim 4: Incorporating existing algorithm advances}
 
 The field of motif-based sequence analysis is broad, and many research
 groups have developed algorithmic approaches that extend or complement
@@ -1235,15 +1236,15 @@ The usefulness of any software tools is greatly enhanced when user
 support is provided to answer questions, fix bugs and make
 enhancements in a timely fashion.  Users can get answers to questions
 and suggest enhancements by consulting the MEME Suite User Forum 
-(\http{https://www.nbcr.net/forum/viewforum.php) or by sending email
-to \email{meme@nbcr.net}.  The renewed grant will allow us to maintain
+(\url{https://www.nbcr.net/forum/viewforum.php} or by sending email
+to \url{meme@nbcr.net}.  The renewed grant will allow us to maintain
 a high level of user support, enabling us to respond quickly to user
 questions and to fix bugs in a timely fashion.
 
 \paragraph{User support}
 
 We intend to continue the current model of user support.
-User questions and suggestions sent to \email{meme@nbcr.net} will
+User questions and suggestions sent to \url{meme@nbcr.net} will
 be received by the PI's, Charles Grant and by members of Wilfred
 Li's group at the San Diego Supercomputer Center (SDSC), where the primary
 MEME Suite Web Server resides.
@@ -1253,7 +1254,7 @@ organism sequence databases, results that have not arrived yet and
 bugs.  The SDSC team is capable of answering many of these questions.
 When the SDSC team does not feel qualified to answer a particular
 question, they will contact one of the PIs (TLB for \meme\ questions 
-and WSN for \metameme\ questions) or Charles Grant in Seattle
+and WSN for \meta\ questions) or Charles Grant in Seattle
 for questions concerning Tomtom or the various
 search tools.  Questions beyond the scope of the Wilfred Li team at
 SDSC include how to analyze and interpret the results of a 
@@ -1306,27 +1307,32 @@ of TRANSFAC \cite{wingender:towards}.
   \label{table:tasks}}
 \begin{center}
 \begin{tabular}{clccccc}
-Aim & Task & \multicolumn{5}{c}{Year}\\
-  &                                         & 1 & 2 & 3 & 4 & 5 \\
+Aim & Task & \multicolumn{4}{c}{Year}\\
+  &                                         & 1 & 2 & 3 & 4 \\
 \hline
 1 & Web server look and feel \\
 1 & Web server interoperability \\
 1 & Assembling input data sets \\
 1 & Displaying results in genomic context \\
-1 & Supporting large-scale searches \\
+1 & Supporting large-scale searches & X \\
 \hline
-2 & \\
+2 & Create curated epigenetic+sequence databases & X \\
+2 & Develop suitable encodings of epigenetic data & & X \\
+2 & Integrating epigenetic data in motif search & & & X \\
+2 & Integrating epigenetic data in motif discovery & & & & X \\
 \hline
-3 & \\
+3 & Integrating existing tools & & X & & X \\
 \hline
-4 & Improved priors \\
-4 & Phyme \\
-4 & DRIM \\
-4 & RMONKEY \\
+4 & Improved objective functions for motif discovery & X  \\
+4 & Improved motif model & X \\
+4 & Improved priors & X \\
+4 & Discovering motifs in ranked lists & X \\
+4 & Phyme & & X\\
+4 & RMONKEY & & & X\\
 \hline
-5 & User support \\
-6 & Documentation \\
-7 & Database maintenance \\
+5 & User support & X & X & X & X \\
+6 & Documentation & X & X & X & X \\
+7 & Database maintenance & X & X & X & X \\
 \end{tabular}
 \end{center}
 \end{table}
@@ -1392,7 +1398,7 @@ project: The entire document should be submitted as a PDF attachment.
 \begin{itemize}
 
 \item {\bf William Stafford Noble, Principal Investigator (10\%
-  effort).}  Dr.\ Noble is an Associate Professort of Genome Sciences
+  effort).}  Dr.\ Noble is an Associate Professor of Genome Sciences
   and an Adjunct Associate professor in the Division of Medicine and
   in the Department of Computer Science and Engineering.  Dr.\ Noble
   will have overall responsibility for all aspects of the project.  He
@@ -1409,6 +1415,22 @@ project: The entire document should be submitted as a PDF attachment.
   software installation and support, operating systems upgrades,
   printing, establishing and maintaining maintenance contracts, and
   general computing operations in Dr.\ Noble's lab.
+
+\item{\bf Timothy Lawrence Bailey, Principal Investigator (20\%
+effort).} Dr. Bailey is a Senior Research and Senior Lecturer
+at the Institute for Molecular Bioscience at the University of
+Queensland.  Dr. Bailey will be jointly responsable for leading the 
+technical and scientific aspects of the project.  
+He will oversee the work of Fabian Buske and collaborate with Dr. Noble
+on the overall direction of the project.
+
+\item{\bf Fabian Buske, Programmer (100\% effort)}
+Fabian is a programmer with Masters degree in bioinformatics
+and several years of experience in industry.
+He has a  strong background in machine learning programming.
+Fabian will be responsable for user support, documentation,
+incorporating algorithmic advances in motif discovery, and
+some integration of existing tools into the MEME Suite.
 
 \end{itemize}
 
