@@ -6,7 +6,7 @@
 
 % Items to discuss with Tim.
 %  - Aims 4 and 5 have been switched.
-%  - Letters of support.
+%  - Status on letters of support.
 %  - Who is doing the progress report?
 %  - Please add text re: BLAST-style heuristic (aim 1.4).
 %  - Request is for five years of funding.
@@ -15,6 +15,8 @@
 %  - I am making Charles senior personnel.
 %  - I need the budget justification.
 %  - Time line and responsibilities?
+%  - How to cut down on background and significance.
+%  - How to spin user support.
 
 % Use Helvetica font.
 \usepackage{helvet}
@@ -36,8 +38,8 @@
 \newcommand{\mast}{{\sc MAST}}
 
 % comment command
-\newcommand{\comment}[1]{#1}
-%\newcommand{\comment}[1]{}
+%\newcommand{\comment}[1]{#1}
+\newcommand{\comment}[1]{}
 
 \title{The MEME suite of motif-based sequence analysis tools}
 
@@ -139,7 +141,7 @@ the NCI-caGrid; details about caBIG compatibility can be found at
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
-\section*{Project Summary/Abstract (done)}
+\section*{Project Summary/Abstract}
 
 \comment{
 \begin{quotation}
@@ -188,7 +190,7 @@ services.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
-\section*{Project narrative (done)}
+\section*{Project narrative}
 
 \comment{
 \begin{quotation}
@@ -303,14 +305,15 @@ proposal focuses on the following five specific aims:
   during the first phase of this project, the MEME Suite code is now
   easy to modify and extend.  We will capitalize on this feature by
   incorporating into the MEME Suite a variety of algorithmic advances
-  that have already been proven to work.  Examples include an improved
-  two-component mixture model (COSMO) \cite{Bembom2007} for motif
-  discovery; various types of discriminative positional priors
-  \cite{narklikar:nucleosome, FIXME}; the use phylogenetic data in
-  motif discovery (Phyme) \cite{sinha:phyme}; the use of ranked lists
-  of genes in motif discovery (DRIM) \cite{Eden2007}; and
-  incorporating ``loss of binding site'' models into phylogenetic
-  motif scanning (R-Monkey) \cite{Moses2006}.
+  that have already been proven to work.  Examples include various
+  types of discriminative priors \cite{narklikar:informative,
+  narklikar:nucleosome, gordan:using}; an improved two-component
+  mixture model (COSMO) for motif discovery \cite{Bembom2007} ; the
+  use of phylogenetic data in motif discovery (Phyme)
+  \cite{sinha:phyme}; the use of ranked lists of genes in motif
+  discovery (DRIM) \cite{Eden2007}; and incorporating ``loss of
+  binding site'' models into phylogenetic motif scanning (RMONKEY)
+  \cite{moses:large-scale}.
 
 \item {\bf Continuing and improving user support.}  We will continue
   to provide user support via our web servers; we will continue to
@@ -414,7 +417,7 @@ the location of cis-regulatory models (clusters of transcription factor
 binding sites) \cite{Bailey2003} and the presence of functional 
 motifs in proteins \cite{Snijder2003}.
 
-\begin{figure}[b]
+\begin{figure}[h]
 \centering
 \begin{tabular}{c|cccccc|}
 \multicolumn{1}{c}{} & 1 & 2& 3 & 4 & 5 & \multicolumn{1}{c}{6} \\	
@@ -555,66 +558,43 @@ the motif-based hidden Markov model toolkit \meta.  During the
 first phase of this project, these tools were integrated into the MEME
 Suite and now share a common code base.
 
-The \mcast\ algorithm is a member of a relatively large group of methods
-designed to recognize regulatory modules. These algorithms fall into
-three classes. Algorithms in the first class use a sliding window
-approach, scoring each subsequence that appears in the window with
-respect to a given collection of motifs. Examples include PromoterScan
-\cite{prestridge:predicting}, FunSiteP \cite{kondrakhin:eukaryotic},
-ModelInspector \cite{frech:novel}, CIS-ANALYST
-\cite{berman:exploiting}, FLY ENHANCER \cite{markstein:genome}, and
-several other methods \cite{levy:identification}.  The sliding window
-approach has intuitive appeal, and has yielded good results in
-analyses of motif clusters in Drosophila
-\cite{berman:exploiting,markstein:genome}. 
+The \mcast\ algorithm is a member of a relatively large group of
+methods designed to recognize regulatory modules. These algorithms
+fall into three classes: sliding window methods
+\cite{prestridge:predicting, frech:novel, kondrakhin:eukaryotic,
+bermn:exploiting, markstein:genome, levy:identification},
+discriminative methods \cite{wasserman:identification,
+krivan:predictive, pavlidis:promoter}, and HMM methods
+\cite{crowley:statistical, frith:detection, frith:statistical,
+bailey:searching}.  MCAST, as well as Beadstring and MIAO, falls into
+the latter category.  The HMM approach is more theoretically rigorous
+and offers more accurate statistics than the relatively {\em ad hoc}
+sliding window approach.  The discriminative approach, on the other
+hand, can be well justified by necessarily requires as input a
+collection of sequences that are known not to contain regulatory
+modules, and an accurate such collection is often difficult to obtain.
 
-\mcast\ belongs to the second
-class of search algorithms, which use HMMs \cite{crowley:statistical,
-frith:detection, frith:statistical, bailey:searching}.  The HMM
-approach is more theoretically rigorous and offers more accurate
-statistics than the relatively {\em ad hoc} sliding window
-approach. However, both the sliding window and the HMM approaches to
-the regulatory module search problem are generative: both rely upon a
-model (implicit or explicit) of a regulatory module.  
-
-The third group
-of algorithms uses a discriminative technique. These methods model the
-difference between the regulatory module and non-regulatory sequence.
-Logistic regression analysis (LRA) is a discriminative technique based
-upon a sliding window, which has been used successfully to build
-predictors for muscle-specific \cite{wasserman:identification} and
-liver-specific \cite{krivan:predictive} regulatory modules. The Fisher
-kernel support vector machine (SVM) motif search method (developed by
-William Noble) \cite{pavlidis:promoter} uses a discriminative
-algorithm based upon an HMM. However, the discriminative approach
-necessarily requires as input a collection of sequences that are known
-not to contain regulatory modules, and an accurate such collection is
-often difficult to obtain.
-
-%ModuleMiner: improved computational detection of cis-regulatory modules. Different modes of gene regulation in embryonic development and adult tissues?
-%Van Loo P, Aerts S, Thienpont B, De Moor B, Moreau Y, Marynen P
-%Genome Biology, 2008 9:R66 ( 7 April 2008 )
-
-As a tool for modeling protein families, beadstring and MIAO are
-unique.  The most closely related tools are HMMER \cite{eddy:hmmer}
-and SAM \cite{hughey:sam}, both of which implement profile HMMs.
-However, the profile HMM framework constrains the models to a linear
-topology, thus limiting the implicit evolutionary model to point
-mutations and relatively small insertions and deletions.  Large-scale
-copying and shuffling events can only be efficiently modeled by MIAO.
-Furthermore, by focusing only upon highly conserved regions of the
-protein family, beadstring and mioa models have fewer parameters and
-are capable of modeling extremely divergent families containing
+As a tool for modeling protein families, the MEME Suite HMM-based
+search tools are unique.  The most closely related tools are HMMER
+\cite{eddy:hmmer} and SAM \cite{hughey:sam}, both of which implement
+profile HMMs.  However, the profile HMM framework constrains the
+models to a linear topology, thus limiting the implicit evolutionary
+model to point mutations and relatively small insertions and
+deletions.  Large-scale copying and shuffling events can only be
+efficiently modeled by motif-based HMMs like those implemented in the
+MEME Suite.  Furthermore, by focusing only upon highly conserved
+regions of the protein family, motif-based HMMs have fewer parameters
+and are capable of modeling extremely divergent families containing
 remotely related sequences.
 
-Numerous successful applications of \meta\ have been reported.
-Google Scholar lists 137 citations of the original paper.  \meta\ has
-been used, for example to assign a new functional role to an A-kinase
-anchoring protein in {\em C. elegans} \cite{herrgard:domain}, to
-identify in {\em Drosophila} a gene (HAC-1) involved in developmental
-and radiation-induced apoptosis \cite{zhou:hac1}, and to identify
-protein-tyrosine phosphatases in Archaea
-\cite{stravopodis:identification}.
+Numerous successful applications of the MEME Suite search tools have
+been reported.  Google Scholar lists 137 citations of the original
+paper.  The tools have been used, for example to assign a new
+functional role to an A-kinase anchoring protein in {\em C. elegans}
+\cite{herrgard:domain}, to identify in {\em Drosophila} a gene (HAC-1)
+involved in developmental and radiation-induced apoptosis
+\cite{zhou:hac1}, and to identify protein-tyrosine phosphatases in
+Archaea \cite{stravopodis:identification}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -1101,56 +1081,35 @@ divergent sequences.
 
 The usefulness of any software tools is greatly enhanced when user
 support is provided to answer questions, fix bugs and make
-enhancements in a timely fashion.  The current level of use of the
-\meme\ suite is in part a result of the PIs dedicating an increasing
-fraction of their time to the user support function.
+enhancements in a timely fashion.  {\em FIXME: Describe how support is
+currently done, and what the renewal funding will provide.}
 
-This grant will provide support for two programmers who will provide
-user support for the \meme\ suite in addition to their roles as
-developers of the new algorithms described in the next section.  The
-goal will be rapid response to user requests for assistance.  The
-programmers will also maintain the sequence databases used by \meta,
-\mcast\ and \mast.
+\paragraph{User support}
+Our colleagues at SDSC provide basic user support for the MEME Suite.
+Past experience suggests that most user requests will concern issues
+of input and output formats, system availability, availability of new
+organism sequence databases, results that have not arrived yet and
+bugs.  The SDSC team is capable of answering many of these questions.
+Technical questions concerning MEME will be routed to {FIXME[Tim]:
+Insert name here}, whereas questions concerning Tomtom or the various
+search tools will be routed to Charles Grant in Seattle.  Finally,
+questions that go beyond the level of expertise of Charles and
+FIXME[Tim] will be routed to the PIs.  Questions of this sort include
+how to analyze and interpret the results of a particular applications
+of the tools.  These questions can lead to scientific collaborations
+between the users of the suite and the PIs.
 
-\subsubsection{User support}
-
-We will use the RT (Request Tracker) tracking system
-(\url{www.bestpractical.com/rt}) to maintain records of requests and
-their fullfillment.  Questions concerning \meta\ and \mcast\ will be
-routed to the lab of Dr. Noble; \meme\ and \mast\ inquiries will be
-routed to Dr. Bailey's lab.  From past experience, most user requests
-will concern issues of input and output formats, system availability,
-availability of new organism sequence databases, results that have not
-arrived yet and bugs.  The PIs will train the programmers to answer
-these requests, thereby offloading the majority of the support burden
-from the PIs.
-
-Questions that go beyond the level expertise of the programmers funded
-by this grant will be routed to the PIs.  Questions of this sort
-include how to analyze and interpret the results of a particular
-applications of the tools.  These questions can lead to scientific
-collaborations between the users of the suite and the PIs.
-
-The RT system will provide several benefits.  First, the system will
-help to insure that requests are responded to in a timely fashion.
-Second, the system will provide a record of what has been accomplished
-and what needs to be done to maintain the tools.  Third, RT will
-provide a record of enhancements requested by users, thereby providing
-a guide for future development of the tools in the \meme\ suite.
-
-\subsubsection{Documentation}
-
-The \meme\ suite currently has extensive on-line documentation.  In
+\paragraph{Documentation}
+The \meme\ suite currently has extensive online documentation.  In
 addition, a tutorial about the \meme, \mast\ and \mcast\ tools was
 published in {\em Current Protocols in Bioinformatics}
 \cite{bailey:tutorial}, and a tutorial for \meta\ will be written
 during the final year of the initial funding period.  During the
-proposed funding period, both the on-line documentation and the
+proposed funding period, both the online documentation and the
 tutorials will be continually updated to reflect the availability of
 new features (Aims 1 and 2) and new tools (Aims 3 and 4).
 
-\subsubsection{Database maintenance}
-
+\paragraph{Database maintenance}
 Seven of the tools in the MEME Suite are used for searching databases
 of protein or DNA sequences.  Supporting these tools requires keeping
 sequence databases up-to-date and adding new databases for organisms
@@ -1262,7 +1221,7 @@ project: The entire document should be submitted as a PDF attachment.
 
 \begin{itemize}
 
-\item {\bf William Stafford Noble, Principal Investigator (15\%
+\item {\bf William Stafford Noble, Principal Investigator (10\%
   effort).}  Dr.\ Noble is an Associate Professort of Genome Sciences
   and an Adjunct Associate professor in the Division of Medicine and
   in the Department of Computer Science and Engineering.  Dr.\ Noble
@@ -1272,7 +1231,7 @@ project: The entire document should be submitted as a PDF attachment.
   Queensland team.  FIXME[Bill]: Need more content here.
 
 \item {\bf Charles Grant, Senior Programmer (100\% effort).}
-FIXME[Bill]
+  FIXME[Bill]
 
 \item {\bf Troy Amburg, Systems Administrator (5\% effort).}  David is
   a systems administrator in the Department of Genome Sciences.  He
@@ -1304,13 +1263,6 @@ Adobe products) and compilers for the Windows OS.
 A subcontract is included for the University of Queensland.
 {\em FIXME[Tim]: Need one-paragraph justification here.}
 
-\subsection*{Additional module, years 2--5}
-
-More than 95\% of the direct costs for the first year of this award
-are dedicated to salary support.  In Years 2--5, we are requesting one
-additional module of \$25,000.  This module will be used to fund a 3\%
-increase of salaries annually.  In addition, during year 2, we plan to 
-
 \clearpage
 
 \section*{Resource Sharing}
@@ -1325,31 +1277,19 @@ increase of salaries annually.  In addition, during year 2, we plan to
 
 \includegraphics[width=8in]{weng.eps}
 
-\begin{enumerate}
-
-\item UCSC
-
-\item Hartemink
-
-\end{enumerate}
+FIXME: Insert letter from Alex Hartemink here.
 
 \clearpage
 
 \section*{Resources}
 
-\subsection*{Laboratory}
+\paragraph{Laboratory} N/A
 
-N/A
+\paragraph{Clinical} N/A
 
-\subsection*{Clinical}
+\paragraph{Animal} N/A
 
-N/A
-\subsection*{Animal}
-
-N/A
-
-\subsection*{Computer}
-
+\paragraph{Computer}
 Shared departmental computing resources include 12 terabytes (TB) of
 online SAN connected storage and two high performance clusters with an
 aggregate 154 CPU cores.  The department has a dedicated data center
@@ -1372,13 +1312,11 @@ SAN based online storage, a high performance cluster with an aggregate
 and 16GB of RAM.  The Noble lab also shares with one other research
 group a cluster of 10 dual-processor 4 GB nodes.
 
-\subsection*{Office}
-
+\paragraph{Office}
 Dr.\ Noble has 940 square feet of assigned office and computational
 lab space in the Foege Building.
 
-\subsection*{Other}
-
+\paragraph{Other}
 Support services/facilities within the Department of Genome Sciences
 include cold rooms, tissue culture rooms, radioisotope areas, dark
 rooms, microscopy rooms, autoclave and media preparation room, freezer
