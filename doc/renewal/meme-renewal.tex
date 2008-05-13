@@ -8,11 +8,6 @@
 %  - Please send me your references file.
 %  - How about a letter of support from Martin Frith?
 
-% Items to discuss with Lisa
-%  - The budget is four years.
-%  - Make target $125k, with reducing effort by Charles.
-%  - Additional items that are needed.
-
 % Use Helvetica font.
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
@@ -424,7 +419,7 @@ The tools in the MEME Suite use probabilistic models to represent
 motifs and sequences containing motifs.  For example, a DNA motif is
 represented by a ``position-specific probability matrix'' (PSPM) that
 specifies the probability of each of the four DNA nucleotides in each
-position of the motif (see Fig.~\ref{fig:motif}).  Under this model,
+position of the motif (see Figure~\ref{fig:motif}).  Under this model,
 the probability of an occurrence of a motif is the product of the
 probabilities of each of the letters it contains:
 \begin{eqnarray}
@@ -435,7 +430,7 @@ For example, the probability of the sequence {\tt TATATT} would be
 $$
 p(\mbox{\tt TATATT}) = P_{T, 1} P_{A, 2} P_{T, 3} P_{A, 4} P_{T, 5} P_{T, 6}
 $$
-under the model given in Fig.~\ref{fig:motif}.
+under the model given in Figure~\ref{fig:motif}.
 
 The PSPM motif representation has the power to model both degenerate
 (allowing mutations) and non-degenerate motifs.  For modelling protein
@@ -636,12 +631,12 @@ output format, adding sequence logos \cite{schneider:sequence}, which
 are a superior visualization tool for motifs.  We produce our logos on
 the fly a locally developed static C library
 \cite{schneider:sequence}.  The library enables the creation of
-standard sequence logos, as well as novel ``alignment logos" in either
-PNG or EPS format.  We use standard logos in the output of MEME and
-alignment logos in the output of Tomtom.  We also added to the MEME
-output a button for each motif that pipes it to the Tomtom webserver,
-where it can be compared to databases of known transcription factor
-motifs.
+standard sequence logos, as well as novel ``alignment logos" (see
+Figure~\ref{figure:tomtom}A) in either PNG or EPS format.  We use
+standard logos in the output of MEME and alignment logos in the output
+of Tomtom.  We also added to the MEME output a button for each motif
+that pipes it to the Tomtom webserver, where it can be compared to
+databases of known transcription factor motifs.
 
 We have taken advantage of the OPAL framework
 (\url{http://nbcr.net/services/opal}) to design better, more flexible
@@ -704,9 +699,11 @@ MEME Suite applications, but sometimes report bugs that we repair.
 During the first three years of this project, we added five new tools
 to the MEME Suite.
 
-The first tool, FIMO, finds individual
-occurrences of motifs.  The FIMO application uses motif descriptions
-from the XML or HTML output of MEME, and records the results in CisML.
+The first tool, FIMO, finds individual occurrences of motifs,
+assigning a $p$~value to each using a standard dynamic programming
+approach \cite{staden:searching}.  The FIMO application uses motif
+descriptions from the XML or HTML output of MEME, and records the
+results in CisML.
 
 The second tool, Motiph, is similar to FIMO, but searches for
 occurrences of a given set of motifs within one or more multiple
@@ -715,16 +712,39 @@ sequences in the alignment.  We performed extensive validation of this
 algorithm by using a gold standard derived from known transcription
 factor binding site motifs in yeast.
 
+\begin{figure}
+\centering
+\begin{tabular}{ll}
+\includegraphics[width=2in]{align-logo.eps} &
+\includegraphics[width=3in]{qq-plot.eps} \\
+A & B \\
+\end{tabular}
+\caption{{\bf Motif comparison and alignment with Tomtom.}  (A) An
+  aligned pair of similar motifs.  The query and target motifs are
+  both derived from JASPAR motif \emph{NF-Y}, following a bootstrap
+  simulation protocol.  {\sc Tomtom} assigns an $E$-value of
+  $3.81e-10$ to this particular match.  (B) The figure plots the motif
+  $p$-value computed by Tomtom as a function of the empirical
+  (rank-based) $p$-value from searching shuffled query motifs against
+  shuffled target motifs.  The central line corresponds $y=x$, while
+  the two adjacent dotted lines correspond to $y=0.5x$ and $y=2x$.
+  \label{figure:tomtom}}
+\end{figure}
+
 The third tool, Tomtom, compares motifs against each other.  This tool
 is useful in the context of motif discovery.  Currently, when a user
 finds motifs using MEME, their first question is often, ``Is the motif
 that MEME found in my data novel?''  Tomtom answers this question by
 scanning newly discovered motifs against a curated database of known
-motifs.  Figure~\ref{figure:tomtom} FIXME[Bill].  We published a
-description of Tomtom in {\em Genome Biology}
-\cite{gupta:quantifying}, and we created a web server that allows
-users to search with MEME motifs against the JASPAR, TRANSFAC, SCPD
-and MacIsaac yeast motif databases.  MEME output forms currently
+motifs.  We extensively validated Tomtom and published a description
+of these experiments in {\em Genome Biology} \cite{gupta:quantifying}.
+Figure~\ref{figure:tomtom}A shows an example of an aligned pair of
+simulated motifs identified by Tomtom.  In
+Figure~\ref{figure:tomtom}B a search against a shuffled motif
+database shows that Tomtom $p$~values are accurate within a factor of
+2 across five orders of magnitude.  We created a web server that
+allows users to search with MEME motifs against the JASPAR, TRANSFAC,
+SCPD and MacIsaac yeast motif databases.  MEME output forms currently
 include a button so that users can use conveniently Tomtom to compare
 their motifs to curated databases of motifs stored at the MEME web
 server.
@@ -735,6 +755,7 @@ MEME Suite, have their own webservers
 (\url{http://bioinformatics.org.au/glam2}), and were described and
 validated in an article in PLoS Computational Biology
 \cite{frith:discovering}.
+% FIXME[Tim]: Perhaps add a figure for this?
 
 In addition to the tools described above, we have developed a new
 discriminative motif discovery algorithm, DEME
@@ -969,18 +990,33 @@ UCSC Genome Browser.
 \begin{figure}
 \centering
 \includegraphics[width=4in]{p53.eps}
-\caption{{\bf This is a figure.} FIXME
+\caption{{\bf Sample UCSC Genome Browser output.} The figure shows the
+  location of a p53 binding site, identified using the JASPAR matrix
+  and the FIMO search tool.  The genomic context includes the
+  locations of nearby genes, repetitive DNA, evolutionary
+  conservation, and DNaseI hypersensitivity.
   \label{figure:ucsc}}
 \end{figure}
 
 We will support a simple extension of our input sequence format that
 allows the resulting motif occurrences to be displayed within their
-genomic context.  If the user adds to the comment line of their
-initial FASTA file an indicator of the organism and genome assembly
-number, chromosome and position (e.g., {\tt db=hg17
-chr1:1234567-1234667}), then the MEME Suite output will provide links
-to the genomic coordinates of the resulting motifs.
-Figure~\ref{figure:ucsc} illustrates FIXME
+genomic context.  If the user adds to the comment line of their input
+FASTA file an indicator of the organism and genome assembly number,
+chromosome and position (e.g., {\tt db=hg17 chr1:1234567-1234667}),
+then the MEME Suite output will provide links to the genomic
+coordinates of the resulting motifs.  Figure~\ref{figure:ucsc}
+illustrates what such a display might look like.  The figure shows the
+location of a p53 binding site on chromosome 5.  The various tracks
+displayed on the browser show that this site appears in nonrepetitive
+DNA immediately upstream of the Refseq gene UQCRQ. The site is
+adjacent to a conserved noncoding sequence and in the middle of a
+DNaseI hypersensitive site that is active in CaCo2, GM and SKnSH cell
+lines, but inactive in CD4, and HeLa cell lines.
+
+In addition to allowing users to specify genomic coordinates in their
+input files, we will users to apply the various MEME Suite search
+tools to genome sequences, and we will add links from the resulting
+CisML output directly to the UCSC Genome Browser.
 
 \subsubsection{Supporting large-scale searches}
 
@@ -1045,6 +1081,8 @@ the motif search tools in the MEME Suite.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Specific aim 2: Integrating epigenetic resources}
 
+% FIXME[Bill]: Somewhere mention my involvement with ENCODE.
+
 \begin{table}
 \centering
 \begin{tabular}{ll}
@@ -1060,7 +1098,6 @@ Nucleosome positioning & \cite{yuan:genome, ozsolak:high} \\
 \end{tabular}
 \caption{{\bf Recently described high throughput genomic and
   epigenomic data sets relevant to DNA-protein interaction.}
-  FIXME: Add many more cites to this table.
   \label{table:high}}
 \end{table}
 
@@ -1455,20 +1492,11 @@ Aim & Task & \multicolumn{4}{c}{Year}\\
 \end{table}
 
 The task list and time table are given in Table~\ref{table:tasks}.
-Aim 1 involves 
-Specific aim 1 (software engineering) will be the focus of the early
-part of the project.  Specific aim 2 (user support and database
-maintenance) is a continual effort throughout the project.  Work on
-specific aim 3 (algorithm development) will begin early but will
-increase during the latter half of the project, once the software
-itself has been integrated and re-engineered.
-
-Support and maintenance responsibilities---answering user queries and
-maintaining web servers---will be divided such that Bailey's group
-manages \meme\ and \mast\, and Noble maintains \meta\ and \mcast.
-Noble's group will lead the software engineering efforts, and Bailey's
-group will spend more effort on algorithm development, although both
-groups will be involved in both of these aims.
+Noble's group will focus on Aims 1 and 3, whereas Bailey's group will
+spend more effort on Aims 2 and 4, although both groups will be
+involved in all four of these aims.  Support and maintenance
+responsibilities---answering user queries and maintaining web
+servers---will be divided among the two groups.
 
 Throughout the project, we aim to provide state-of-the-art,
 user-friendly software to the biomedical research community, allowing
@@ -1486,6 +1514,7 @@ structure of DNA and protein sequences.
 
 \section*{Progress report publication list}
 
+\comment{
 \begin{quotation}
 {\em List the titles and complete references to all appropriate
 publications, manuscripts accepted for publication, patents, and other
@@ -1504,6 +1533,34 @@ project: The entire document should be submitted as a PDF attachment.
 (Do not include unpublished theses, or abstracts/manuscripts submitted
 (but not yet accepted) for publication.)}
 \end{quotation}
+}
+
+\begin{enumerate}
+
+\item T.~Bailey, N.~Williams, C.~Misleh, and W.~Li.  ``MEME:
+  Discovering and analyzing DNA and protein sequence motifs.''  {\em
+  Nucleic Acids Research}, 34 (Web server issue): W369--W373, 2006.
+
+\item T.~L. Bailey.  ``Discovering sequence motifs.''  {\em Methods in
+  Molecular Biology}, 395: 271--292, 2007.
+
+\item S.~Gupta, J.~A. Stamatoyannopoulos, T.~L. Bailey, and
+  W.~S. Noble.  ``Quantifying similarity between motifs.'' {\em Genome
+  Biology}, 8:R24, 2007.
+
+\item M.~C. Frith, N.~F.~W. Saunders, B.~Kobe, and T.~L. Bailey.
+  ``Discovering sequence motifs with arbitrary insertions and
+  deletions.''  {\em PLoS Computational Biology}, 4(4):e1000071, 2008.
+
+\item E.~Redhead and T.~L. Bailey.  ``Discriminative motif discovery
+  in DNA and protein sequences using the DEME algorithm.''  {\em BMC
+  Bioinformatics}, 15(8):385, 2007.
+
+\item S.~Stanley, T.~Bailey, and J.~Mattick.  ``GONOME: measuring
+  correlations between gene ontology terms and genomic positions.''
+  {\em BMC Bioinformatics}, 7(1):94, 2006.
+
+\end{enumerate}
 
 \clearpage
 
@@ -1577,13 +1634,26 @@ budget items here.}
 
 \section*{Resource Sharing}
 
+All of the software in the MEME Suite has always been and will
+continue to be made available with source code via the web.  The
+software is free for non-commercial users and requires payment of a
+license fee for commercial use.  Results from validation studies
+funded by this award will be published as supplementary data
+accompanying scientific publications and via our own web sites.
+
 \clearpage
 
 \section*{Consortium/Contractual arrangements}
 
-\clearpage
+The appropriate programmatic and administrative personnel of each
+organiziation involved in this grant application are aware of the NIH
+consortium agreement policy.  During the initial funding period, the
+University of Washington and the University of Queensland established
+the necessary inter-organizational agreement consistent with that
+policy.  A separate statement to this effect is on file with the
+University of Washington.
 
-\section*{Letters of support}
+\clearpage
 
 \includegraphics[width=8in]{weng.eps}
 
