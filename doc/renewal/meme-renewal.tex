@@ -41,7 +41,7 @@
 %\newcommand{\comment}[1]{#1}
 \newcommand{\comment}[1]{}
 
-\title{The MEME suite of motif-based sequence analysis tools}
+\title{The MEME Suite of motif-based sequence analysis tools}
 
 \author{William Stafford Noble\\
 Department of Genome Sciences\\
@@ -183,7 +183,7 @@ aims of this work are five-fold: (1) to increase the accessiblity and
 usability of the MEME Suite, (2) to improve the algorithms used by the
 MEME Suite with proven enhancements, (3) to integrate a variety of
 existing motif-based software tools into the MEME Suite, (4) to expand
-the MEME suite to handle epigenetic data regarding histone
+the MEME Suite to handle epigenetic data regarding histone
 modifications, methylation, nucleosome positioning and DNaseI
 hypersensitive sites, and (5) to continue to improve our user support
 services.
@@ -297,8 +297,7 @@ proposal focuses on the following five specific aims:
   for the cis-regulatory module detectors Cluster-Buster \cite{Frith2003} 
   and Possum \cite{Fu2004}; over-represented binding site detectors
   CLOVER \cite{Frith2004} and oPOSSUM \cite{Sui2005}; 
-  and for discovery algorithms Glam \cite{Frith2004a} and CONVERGE
-  \cite{MacIsaac2006b}; and FIXME.
+  and for discovery algorithms WebMOTIFS \cite{Romer2007}.
 
 \item {\bf Incorporating existing algorithmic advances into the MEME
   Suite.}  Because of the software engineering improvements made
@@ -977,14 +976,86 @@ We believe that incorporating epigenetic data in the tools comprising
 the MEME Suite may substantially improve the specificity of the models.
 The next stage of analysis will involve characterizing the complex and
 dynamic molecular interactions that occur at these regions.  Our goal,
-in Aim 4, is to extend the MEME Suite to allow researchers to take
+in Aim 2, is to extend the MEME Suite to allow researchers to take
 these new parallel data sources into account when analyzing DNA
 sequence data.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 3
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 3: Integrating existing tools (Tim)}
+\subsection{Specific aim 3: Integrating existing tools}
+
+%\item {\bf Integrating existing tools into the MEME Suite interface.}
+%  The software engineering improvements made during the first phase 
+%  of this project facilitate the interfacing of external, existing 
+%  motif-based analysis tools with the MEME Suite.
+%  We will work with the developers of these non-MEME Suite tools 
+%  to allow them to be used along with the MEME Suite tools in a
+%  straightforward manner.  The goal will be to allow 
+%  biologists to easily combine MEME Suite and non-MEME Suite tools
+%  in their motif-analysis pipeline.  We intend to implement interfaces
+%  for the cis-regulatory module detectors Cluster-Buster \cite{Frith2003} 
+%  and Possum \cite{Fu2004}; over-represented binding site detectors
+%  CLOVER \cite{Frith2004} and oPOSSUM \cite{Sui2005}; 
+%  and for discovery algorithms Glam \cite{Frith2004a} and CONVERGE
+%  \cite{MacIsaac2006b}; and FIXME.
+
+In the original phase of this grant, we integrated the existing MEME Suite
+tools into a single, unified package.  Part of this integration involved
+the design of web-based interfaces that are amenable to pipelining the
+output of one algorithm into another.  For example, we implemented 
+interfaces for piping the motifs discovered by \meme\ into Tomtom for
+comparison with databases of known motifs.  This kind of ``pipelining"
+is accomplished by providing buttons on the XML (or HTML) output of
+one program (e.g, \meme) that cause the appropriate results fields to be sent to
+a central CGI script, which then forwards them to the destination
+algorithm (e.g., Tomtom).  For simplicity of maintenance, a each MEME
+Suite algorithm has a single CGI script that handles both user input from
+the web as well as this kind of pipelined input.
+
+In the next phase of the grant, we intend to use this pipelining approach
+to integrate the MEME Suite with external tools and resources.  We will 
+target tools that complement the algorithms available in the MEME Suite.
+For example, the CLOVER \cite{Frith2004} and oPOSSUM \cite{Sui2005}
+algorithms allow for looking for overrepresented motifs in a set of
+related sequences.  They search only for motifs described in a database
+of known motifs.  Using this restricted search space can often yield results
+when {\em ab initio} motif discovery using algorithms like \meme\ fails.
+We are co-authors with the creators of CLOVER and oPOSSUM who have offered
+to assist us in integrating their applications with MEME Suite.
+We will provide the ability for users of the MEME Suite to submit sets
+of DNA sequences for simultaneous analysis by \meme\ and CLOVER or oPOSSUM.
+
+The MEME Suite includes an application for detecting clusters of 
+transcription factor binding sites, MCAST~\cite{Bailey2003}.
+Several similar applications have been developed by other workers.
+One in particular, Cluster-Buster~\cite{Frith2003}, uses a significantly
+different approach, and is therefore complementary to MCAST.  We 
+propose, therefore, to provide a common interface for searches using
+both MCAST and Cluster-Buster.
+
+Romer et al.~\cite{Romer2007} recently created a WebMOTIFS, a web-based motif
+discovery tool that integrates \meme\ and three other motif discovery
+algorithms.  WebMOTIFS is specialized for discovery of motifs in yeast,
+mouse and human upstream regions.  We will integrate the output of 
+WebMOTIFS with Tomtom and with the Meta-MEME sequence modeling and
+search algorithms of the MEME Suite.
+
+We will approach integrating the MEME Suite with existing tools primarily
+by providing connections (via the internet) between MEME Suite tools
+and the web servers of external tools.  This approach will reduce the
+computational requirements of the MEME Suite web server since jobs will
+be run on the web servers of the external tools.  We have had great 
+success with this approach in the past.  For example, since 2000, 
+\meme\ output has been integrated with the external 
+BlockMaker service~\cite{Henikoff1995}, which allows motifs discovered
+by \meme\ to be compared with a database of protein motifs.
+A similar approach was taken in the first phase of this grant when
+we integrated the output of the Tomtom algorithm with the 
+JASPAR~\cite{Sandelin2004}, which is hosted in Norway.
+If we identify additional tools whose authors do not wish to directly
+support integration via the web, we will negotiate running the
+tools directly on the MEME Suite web server.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 4
@@ -1009,6 +1080,8 @@ literature.
 
 The current algorithm for the TCM is a heuristic, and COSMO is an
 exact method.
+
+Exact p-value computations: sFFT \cite{Keich2005}
 
 \paragraph{Improved positional priors}
 In a series of articles published over the last two years, Alex
