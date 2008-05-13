@@ -31,7 +31,6 @@
 % No page numbers.
 \pagestyle{empty}
 
-% Tim likes to use \meme\ instead of {\sc MEME}.  Not sure why.
 \newcommand{\meme}{{\sc MEME}}
 \newcommand{\meta}{{\sc Meta-MEME}}
 \newcommand{\mcast}{{\sc MCAST}}
@@ -916,12 +915,22 @@ priority.
 Fourth, for some of the more intensively used search tools, we will
 implement BLAST-style heuristic approximation algorithms that allow
 for much faster database search at the expense of an optimality
-guarantee.  {\em FIXME[Tim]: Can you add some text here?}
+guarantee.  This is especially important for searches of large 
+genomic databases as well as search of non-redundant databases.
+A single motif-based search of such a multi-gigabyte database 
+currently requires hours of CPU time.  This puts a tremendous strain
+on computational resources.  We will add modules to the MEME Suite for 
+computing alignments of motifs with a sequence database using
+the BLAST approach of indexing words in the database and rapidly
+extracting high-scoring words that match (portions of) the input motif.
+The complete motif score of high-scoring locations will then
+be computed.  We will incorporate these modules into each of
+the motif search tools in the MEME Suite, including FIMO, MAST and MCAST.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 2
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 2: Integrating epigenetic resources (Tim)}
+\subsection{Specific aim 2: Integrating epigenetic resources}
 
 \begin{table}
 \centering
@@ -1062,7 +1071,6 @@ tools directly on the MEME Suite web server.
 % SPECIFIC AIM 4
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Specific aim 4: Incorporating existing algorithm advances
-(Bill did first pass---now awaiting Tim's expert hand)}
 
 The field of motif-based sequence analysis is broad, and many research
 groups have developed algorithmic approaches that extend or complement
@@ -1078,6 +1086,7 @@ we plan to implement six methods that have been described in the
 literature.
 
 \paragraph{Improved objective functions for motif discovery}
+
 Keich and colleagues have recently proposed a new objective
 function for motif discovery \cite{Ng2006} and a new method
 for computing the statistical significance ($E$-values) 
@@ -1096,13 +1105,23 @@ we will use the new method of computing motif $E$-values, which is
 based on fast Fourier transforms, to improve the
 accuracy of \meme's existing objective function.
 
-\paragraph{COSMO (Tim)}
+\paragraph{Improved motif model}
 
-The current algorithm for the TCM is a heuristic, and COSMO is an
-exact method.
-
+The \meme\ algorithm incorporates several statistical models for
+motifs.  The most general one, the two-component mixture model (TCM),
+allows for multiple occurrences of the motif in each input sequence.
+To discover TCM motifs, \meme\ uses an approximate algorithm to optimizing
+the model.  Recently a group of statisticians \cite{Bembom2007} 
+developed an exact procedure for optimizing the TCM model.
+They further showed that using the exact procedure greatly improved
+that accuracy of motif discovery.  We will re-implement the TCM
+model in \meme\ using the Bembom approach.  We expect this to 
+substantially improve discovery of motifs such as DNA binding 
+sites where multiple copies of the motif often occur in a single 
+input sequence.
 
 \paragraph{Improved positional priors}
+
 In a series of articles published over the last two years, Alex
 Hartemink's lab has shown how to train and successfully apply
 probabilistic priors based on transcription factor structural classes
@@ -1142,7 +1161,8 @@ models are not yet available for other organisms, we believe a similar
 discriminative prior based on histone modification data will be
 equally powerful.
 
-\paragraph{DRIM (Tim)}
+\paragraph{Discoverying motifs in ranked lists}
+
 Another recent innovation in motif discovery algorithms is the idea
 of learning motifs from sets of sequences that have been ranked according
 to some score such as that produced by a ChIP-chip \cite{Qian2003}
@@ -1166,7 +1186,8 @@ We can therefore anticipate that \meme\ will become more effective than
 either DRIM or PRIORITY-DN.
 
 \paragraph{Phyme}
-The de novo motif discovery algorithm Phyme \cite{sinha:phyme}
+
+The {\em de novo} motif discovery algorithm Phyme \cite{sinha:phyme}
 searches for motifs in sets of orthologous sequences.  As the name
 suggests, Phyme was modeled after the MEME algorithm.  The central
 modification that Phyme makes relative to MEME is incorporating into
@@ -1188,6 +1209,7 @@ reimplementing Phyme, we will increase the availability of this
 algorithm and make it more useful in practice.
 
 \paragraph{RMONKEY}
+
 The MEME Suite includes a tool called Motiph that searches through
 multiple alignments for conserved instances of a given motif.  Motiph
 is very similar to Monkey, which was developed concurrently in Mike
@@ -1211,29 +1233,47 @@ divergent sequences.
 
 The usefulness of any software tools is greatly enhanced when user
 support is provided to answer questions, fix bugs and make
-enhancements in a timely fashion.  {\em FIXME: Describe how support is
-currently done, and what the renewal funding will provide.}
+enhancements in a timely fashion.  Users can get answers to questions
+and suggest enhancements by consulting the MEME Suite User Forum 
+(\http{https://www.nbcr.net/forum/viewforum.php) or by sending email
+to \email{meme@nbcr.net}.  The renewed grant will allow us to maintain
+a high level of user support, enabling us to respond quickly to user
+questions and to fix bugs in a timely fashion.
 
 \paragraph{User support}
-Our colleagues at SDSC provide basic user support for the MEME Suite.
+
+We intend to continue the current model of user support.
+User questions and suggestions sent to \email{meme@nbcr.net} will
+be received by the PI's, Charles Grant and by members of Wilfred
+Li's group at the San Diego Supercomputer Center (SDSC), where the primary
+MEME Suite Web Server resides.
 Past experience suggests that most user requests will concern issues
 of input and output formats, system availability, availability of new
 organism sequence databases, results that have not arrived yet and
 bugs.  The SDSC team is capable of answering many of these questions.
-Technical questions concerning MEME will be routed to {FIXME[Tim]:
-Insert name here}, whereas questions concerning Tomtom or the various
-search tools will be routed to Charles Grant in Seattle.  Finally,
-questions that go beyond the level of expertise of Charles and
-FIXME[Tim] will be routed to the PIs.  Questions of this sort include
-how to analyze and interpret the results of a particular applications
-of the tools.  These questions can lead to scientific collaborations
+When the SDSC team does not feel qualified to answer a particular
+question, they will contact one of the PIs (TLB for \meme\ questions 
+and WSN for \metameme\ questions) or Charles Grant in Seattle
+for questions concerning Tomtom or the various
+search tools.  Questions beyond the scope of the Wilfred Li team at
+SDSC include how to analyze and interpret the results of a 
+particular applications of the tools. 
+These questions can lead to scientific collaborations
 between the users of the suite and the PIs.
 
+The answers to frequently asked questions will be placed on the MEME Suite
+User Forum to minimize the support effort.  We will continue
+to fix reported bugs as soon as possible, assigning them to
+the most appropriate programmer in one of the two PIs' groups.
+
 \paragraph{Documentation}
-The \meme\ suite currently has extensive online documentation.  In
-addition, a tutorial about the \meme, \mast\ and \mcast\ tools was
+The \meme\ suite currently has extensive online documentation,
+including a tutorial for the recently introduced GLAM2 and GLAM2scan
+algorithms.
+In addition, a tutorial about the \meme, \mast\ and \mcast\ tools was
 published in {\em Current Protocols in Bioinformatics}
-\cite{bailey:tutorial}, and a tutorial for \meta\ will be written
+\cite{bailey:tutorial}, 
+and a tutorial for \meta\ will be written
 during the final year of the initial funding period.  During the
 proposed funding period, both the online documentation and the
 tutorials will be continually updated to reflect the availability of
@@ -1390,8 +1430,10 @@ equipment. Computer software includes desktop windows software (e.g.,
 Adobe products) and compilers for the Windows OS.
 
 \paragraph{Consortium/contractual costs}
-A subcontract is included for the University of Queensland.
-{\em FIXME[Tim]: Need one-paragraph justification here.}
+A subcontract is included for the University of Queensland (UQ).
+TLB, who is employed by UQ, is the author of \meme\ and \mast\, 
+and co-author of most of the other elements of the MEME Suite.
+{\em FIXME[Bill]: is that enough?}
 
 \clearpage
 
