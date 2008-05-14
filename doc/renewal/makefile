@@ -1,7 +1,8 @@
 all: meme-renewal.pdf
 
 # The location of the bibliography.
-REFS = $(HOME)/refs/refs.bib
+# tlb; this should be defined in the BIBINPUTS env variable
+#REFS = $(HOME)/refs/refs.bib
 
 # The primary target.
 meme-renewal.bbl: meme-renewal.tex \
