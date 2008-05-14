@@ -75,10 +75,11 @@
               Javascript doesn't seem to be available on your browser.
             </noscript>
             <h1><a name="top">Installing MEME</a></h1>
-            <h1>(version 3.5.0 or later)</h1>
+            <h1>(version 4.0.0 or later)</h1>
 
             <h3>Table of Contents:</h3>
             <ul>
+            <li><a href="#introduction">Introduction</a></li>
             <li><a href="#prerequisite">Prerequisite software</a></li>
             <li><a href="#getting">Getting the source</a></li>
             <li><a href="#patch">Getting and installing the patches</a></li>
@@ -88,34 +89,75 @@
             <li><a href="#parallel">Parallel MEME</a></li>
             <li><a href="#customconfig">Customizing configuration</a></li>
             <li><a href="#installexample">Installation Examples</a></li>
-            <li><a href="#using">Using MEME/MAST</a></li>
+            <li><a href="#using">Using MEME Suite</a></li>
             <li><a href="#regresstest">Running regression tests</a></li>
             <li><a href="#issues">Known issues</a></li>
             <li><a href="#report">Reporting problems</a></li>
             </ul>
 
             <hr />
-            <h2><a name="prerequisite">Prerequisite software </a></h2>
+            <h2><a name="introduction">Introduction</a></h2>
+            <p>
+            The MEME Suite consists of several command line programs and an optional
+            web application. The web site is implemented using static HTML pages,
+            CGI scripts, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
+            The SOAP services are provided through
+            <a href="http://tomcat.apache.org/">Tomcat</a>,
+            <a href="http://ws.apache.org/axis/">Axis</a>,
+            and <a href="http://nbcr.net/services/opal/">Opal</a>.
+            Building and installing the command line programs is very straight-forward.
+            Installing the web site requires more detailed configuration information.
+            </p>
+            <h2><a name="prerequisite">Prerequisite software</a></h2>
             <p>Most of the software mentioned here is standard on many UNIX systems.
-            To build MEME/MAST you will need:</p>
+            To build MEME Suite you will need:</p>
             <ul>
             <li>Perl (v.5.6.1 or higher) is needed to run some scripts. 
                 See <a href="http://www.perl.org">http://www.perl.org </a> for download 
                 and installation instructions.
             </li>
-            <li>The GNU Autoconf (version 2.53 or later)</li>
-            <li>The GNU Automake (version 1.6 or later)</li>
+            <li>Bourne compatible shell</li>
             <li>Make utility</li>
             <li>C compiler</li>
             <li>Gzip/gunzip utilities</li>
             </ul>
-
+            <p>
+              If you are installinng the web site you will also need:
+            </p>
+            <ul>
+            <li>A web server supporting CGI. <a href="http://www.apache.org">Apache</a>
+            is a common choice.</li>
+            <li>
+            Version 5.0.30 or later of the <a href="http://tomcat.apache.org/">Apache Tomcat</a> 
+            servlet container and web server. 
+            Version 5.5.25 is recommended because it supports CGI, and allows Tomcat to
+            host the entire MEME Suite web application. MEME Suite has not been tested
+            with version 6.</li>
+            <li>Version 1.2.1 of the <a href="http://ws.apache.org/axis/">Axis</a> SOAP
+            servlet.</li>
+            <li>Version 1.5.1 of <a href="http://nbcr.net/services/opal/">Opal</a> SOAP
+            wrapper servlet.</li>
+            <li>The CGI perl module.</li>
+            <li>The MIME perl module.</li>
+            <li>The HTTP perl module.</li>
+            <li>The LWP perl module.</li>
+            <li>The Soap::Lite perl module.</li>
+            </ul>
             <p>
             Optional software:
             </p>
             <ul>
-            <li>The CGI.pm perl module is needed if the web site is to be installed.</li>
-            <li>The Soap::Lite perl module is needed for the web site as well.</li>
+            <li>Version 2.6.0 or later of the <a href="http://xmlsoft.org">libxml2</a> library. 
+            If this is not available
+            MEME will build a copy for its own use, but having this library already installed will
+            greatly speed up the build process.</li>
+            <li>Version 1.1 or later of the <a href="http://xmlsoft.org/XSLT/">libxslt</a> library. 
+            If this is not available
+            MEME will build a copy for its own use, but having this library already installed will
+            greatly speed up the build process.</li>
+            <li>The convert program from the <a href="http://www.imagemagick.org">ImageMagick</a> package is needed to convert logograms
+            from EPS to PNG format .</li>
+            <li>
             <li>A Linux cluster running  <b>Rocks </b>
                 (see <a href="http://www.rocksclusters.org">http:www.rocksclusters.org </a>) 
                 or similar cluster environment.  <b>Rocks</b> provides all the required and 
@@ -137,19 +179,19 @@
 
             <hr />
             <h2><a name="getting">Getting the source</a></h2>
-            <p>The current version of MEME is 3.5.7 and is available from <a
+            <p>The current version of MEME is 4.0.0 and is available from <a
             href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.</p>
 
             <p>
             <strong>Note:</strong>
-            Starting with version 3.5.0, MEME has undergone a lot of changes. It is optimized and 
+            MEME has undergone a lot of changes in version 4.0.0. It is optimized and 
             configured for running on Linux servers. It hasn't been fully tested on other platforms, 
             and your feedback is greatly appreciated.  If you'd like to wait until all the kinks to be 
             worked out before trying the current release, please use the previous version
-            (use version 3.0.14) from <a
+            (use version 3.5.7) from <a
             href="http://meme.nbcr.net/downloads/old_versions">http://meme.nbcr.net/downloads/old_versions</a>.
-            Installation instructions for version 3.0.14 are different and are
-            specified in the README file included in the release distribution meme_3.0.14.tar.gz.
+            Installation instructions for version 3.5.7 are different and are
+            specified in the README file included in the release distribution meme_3.5.7.tar.gz.
             </p>
 
             <p>The software is distributed as a source tarball
@@ -179,6 +221,12 @@
             <tr>
               <th class="head">File</th>
               <th class="head">md5sum</th>
+            </tr>
+            <tr>
+              <td>meme_4.0.0.tar.gz</td>
+              <td>please see
+              <a href="http://meme.nbcr.net/downloads/meme_4.0.0.md5sum">meme_4.0.0.md5sum</a>
+              </td>
             </tr>
             <tr>
               <td>meme_3.5.7.tar.gz</td>
@@ -261,6 +309,19 @@
             MEME has been used successfully on the following platforms
             </p>
             <ul>
+              <li><span class="head">v 4.0.0</span>
+                <ul>
+                <li>Redhat Enterprise Linux, release 5</li>
+                <li>Fedora Linux 7</li>
+                <li>MacOS X 10.5  (Leopard)</li>
+                <li>Cygwin (DLL 1.5.19-4.) running under Windows </li>
+                </ul>
+              <li><span class="head">v 3.5.7</span>
+                <ul>
+                <li>Redhat Enterprise Linux, release 4</li>
+                <li>MacOS X 10.4.4 (Tiger)</li>
+                <li>Cygwin (DLL 1.5.19-4.) running under Windows </li>
+                </ul>
               <li><span class="head">v 3.5.1</span>
                 <ul>
                 <li>Redhat Enterprise Linux, release 4</li>
@@ -277,10 +338,10 @@
               </li>
             </ul>
 
-            <p>Disk and memory use: </p>
+            <p>Disk use:</p>
             <ul>
-            <li>Memory     10 Mb</li>
-            <li>Disk      100 Mb</li>
+            <li>Minimal command line: 2.7 MB</li>
+            <li>Full web site (not including sequence databases) 23 MB</li>
             </ul>
             <p>[<a href="#top"> Top </a>]</p>
 
@@ -295,7 +356,7 @@
 
             <p>
             <strong>0.  On UNIX systems unzip and untar the distribution:</strong><br />
-            <br /><span class="command">$ gunzip  -c meme_VERSION.tar.gz | tar xvf - </span>
+            <br /><span class="command">$ tar zxf meme_VERSION.tar.gz</span>
             <br /><span class="command">$ cd meme_VERSION</span>
             </p>
             <p>If there are patches associated with the VERSION please see section 
@@ -310,19 +371,23 @@
             </p>
 
             <p>The most common configure command creates only command-line
-            versions of MEME and MAST (no web servers or clients) and connects
-            the hyperlinks on the MEME HTML output to the web server at NBCR.
-            The parameter <span class="command">prefix</span> is required,
-            and specifies the installation directory. 
-            <br /><span class="command">$ ./configure --prefix=your-install-path --with-url=http://meme.nbcr.net/meme --disable-server --disable-client</span></p>
+            versions of MEME and MAST (no web servers) and connects
+            the hyperlinks in the HTML output to the web server at NBCR.
+            The parameter <span class="command">prefix</span> 
+            specifies the installation directory. 
+            The parameter <span class="with-url">with-url</span> 
+            specifies the location of the web server for the hyperlinks in the MEME ouput. 
+            <br /><span class="command">$ ./configure --prefix=your-install-path --with-url=http://meme.nbcr.net/meme </span></p>
 
-            <p> Without any optional parameters, command-line versions for MEME and MAST will be installed. 
-            <br /><span class="command">$ ./configure --prefix=your-install-path</span></p>
+            <p> Without any optional parameters, command-line versions for MEME and MAST will be installed
+            to <span class="command">/usr</span>, and the hyperlinks in the HTML output
+            connect to the host where the configure command is being run. 
+            <br /><span class="command">$ ./configure</span></p>
 
-            <p> Another configuration includes installing a web site.  This site can utilize either a 
-              remote MEME web service (which has been exposed via Opal), or it can use a pre-existing 
-              Opal installation to deploy MEME as a webservice.  In the latter case, all queries will 
-              be sent through this webservice.
+            <p>Another configuration includes installing a web site.
+            The MEME Suite Web is implmented as a combination of static HTML pages,
+            CGI scripts, and SOAP services. The static HTML and CGI scripts
+            can be installed to a separate web server from the SOAP services.
             </p>
 
             <p>To install the website utilizing the NBCR MEME Web Service:
@@ -357,7 +422,7 @@
             <br /><span class="command">$ make install</span></p>
 
             <p>
-            <strong>3. Installing mast databases</strong><br />
+            <strong>3. Installing sequence databases</strong><br />
             </p>
             <ul>
             <li>
@@ -367,19 +432,20 @@
             directory is created during <code>make install</code> step (2). For example:
             <br /><span class="command">$ cd install-path/db</span></li>
 
-            <li>Set the environment to get path to newly installed meme/mast executables:
+            <li>Set the environment variable PATH to newly installed MEME Suite executables:
 
             <table width="70%">
             <tr>
-              <td width="70%"><span class="command">&#160;&#160;&#160;source your-install-path/etc/meme.csh</span></td>
+              <td width="70%"><span class="command">&#160;&#160;&#160;setenv PATH 
+              your-install-path/bin:${PATH}</span></td>
               <td># for csh, tcsh</td>
             </tr>
             <tr >
               <td colspan="2">or</td>
             </tr>
             <tr>
-              <td><span class="command">&#160;&#160;&#160;.
-              your-install-path/etc/meme.sh</span></td>
+              <td><span class="command">&#160;&#160;&#160;
+              export PATH=your-install-path/bin:$PATH</span></td>
               <td># for bash, sh</td>
             </tr>
             </table>
@@ -387,18 +453,17 @@
 
             <li>
             Execute command to download the databases:
-            <br /><span class="command">$ update_mast_databases yourmail@your.address `pwd` &lt;
-            your-install-path/etc/mast_db.list</span>
+            <br /><span class="command">$ update_db &gt; dblog.txt</span>
             </li>
             </ul>
 
             <p>The resulting files in the databases directory will be around 26Gb.
             It can take time to download all the databases, and the connections to some
-            sites from which files are downloaded may be not always available.  The result
-            of the download will be emailed to the address specified by <code>
-            yourmail@your.address</code>.  If there are errors, they will be noted in the
-            email, and the command to install the databases will need to be repeated.</p>
-
+            sites from which files are downloaded may be not always available. 
+            Check the output of the script for error messages.  
+            If there are errors, 
+            the command to install the databases will need to be repeated.
+            The script will skip downloading databases that are current with the database source.</p>
             <p>
             <strong>4. Configuring apache web access</strong><br />
             </p>
@@ -553,21 +618,6 @@
               <td>compiler and OS dependent</td>
             </tr>
             <tr>
-              <td>--enable-serial</td>
-              <td>Produce only serial executables</td> 
-              <td>parallel and serial</td>
-            </tr>
-            <tr>
-              <td>--enable-server</td>
-              <td>Produce server executables</td> 
-              <td>enabled</td>
-            </tr>
-            <tr>
-              <td>--enable-client</td>
-              <td>Produce client executables</td>
-              <td>enabled</td>
-            </tr>
-            <tr>
               <td>--enable-webservice=/path/to/build-opal.xml</td>
               <td>Deploy MEME as a Web Service utilizing an existing Opal installtion.  Meme will be 
                 deployed at &lt;OPAL_SPECIFIC_URL_STRUCTURE&gt;/MemeOpalService</td>
@@ -580,25 +630,11 @@
               <td>disabled</td>
             </tr>
             <tr>
-              <td>--enable-metameme</td>
-              <td>Produce Meta-MEME and Tomtom executables</td> 
-              <td>disabled</td>
-            </tr>
-            <tr>
               <td>--enable-both</td>
-              <td>Produces MEME, Meta-MEME, and Tomtom executables</td> 
+              <td>Produces MEME, Fimo and Tomtom executables</td> 
               <td>disabled</td>
             </tr>
-
-            <tr>
-              <td>--with-queue=QUEUE</td>
-              <td>QUEUE type ("sge" or "pbs" or "shell"); "shell" runs each submitted
-                MEME job as a background process and should be
-                used if the MEME server is running on a host without a batch scheduler.
-              </td>
-              <td>determined by running qstat</td>
-            </tr>
-            <tr>
+           <tr>
               <td>--with-mpicc=MPICC</td>
               <td>Set MPICC to use</td>
               <td>found mpicc</td>
@@ -614,33 +650,13 @@
               <td>http://<b>fqdn</b>/meme</td>
             </tr>
             <tr>
-              <td>--with-metameme-url=URL</td>
-              <td>Set url for the Meta-MEME web site</td>
-              <td>http://<b>fqdn</b>/meme</td>
-            </tr>
-            <tr>
-              <td>--with-user=USER</td>
-              <td>Set user for starting the servers</td>
-              <td><b>uid</b></td>
-            </tr>
-            <tr>
               <td>--with-contact=EMAIL</td>
               <td>Set email of web site administrator</td>
               <td><b>uid@fqdn</b></td>
             </tr>
             <tr>
-              <td>--with-metameme-contact=EMAIL</td>
-              <td>Set email of web site administrator for Meta-MEME</td>
-              <td><b>uid@fqdn</b></td>
-            </tr>
-            <tr>
               <td>--with-webdir=DIR</td>
               <td>Set path to web site part</td>
-              <td>install-path/web/</td>
-            </tr>
-            <tr>
-              <td>--with-metameme-webdir=DIR</td>
-              <td>Set path to Meta-MEME web site part</td>
               <td>install-path/web/</td>
             </tr>
             <tr>
@@ -654,31 +670,9 @@
               <td>install-path/LOGS/</td>
             </tr>
             <tr>
-              <td>--with-meme-port=PORT</td>
-              <td>Set port to use for MEME web server</td>
-              <td>3012</td>
-            </tr>
-            <tr>
-              <td>--with-mast-port=PORT</td>
-              <td>Set port to use for MAST web server</td>
-              <td>3013</td>
-            </tr>
-            <tr>
-              <td>--with-procs=PROCS</td>
-              <td>Set number of processes that each MEME job started by the web server will use;
-              does not affect jobs started from the command line.  Use "1" if
-              the MEME server is running on a host without a batch scheduler.</td>
-              <td>2</td>
-            </tr>
-            <tr>
               <td>--with-maxtime=TIME</td>
               <td>Set wall time limit (sec) a job started by the web server may use</td>
               <td>7200</td>
-            </tr>
-            <tr>
-              <td>--with-qname=NAME</td>
-              <td>Set queue name (needed only for PBS scheduler) web server jobs will use</td>
-              <td>none</td>
             </tr>
             <tr>
               <td>--with-opal=URL</td>
@@ -694,16 +688,50 @@
             <p><b>Note 3</b>: in the table above <b>fqdn</b> refers to the fully qualified
             hostname.</p>
 
+            <p>A handful of additional options are provided to support building a 
+            seperate Meta-MEME web site that supports only the Fimo, mhmm, mhmms, and 
+            Tomtom programs.</p>
+          
+            <center>
+            <table class="large" border="1"  cellspacing="0">
+            <tr>
+              <th class="head" width="30%">Option</th>
+              <th class="head" width="50%">Needed for</th>
+              <th class="head" >Default value</th>
+            </tr>
+            <tr>
+              <td>--enable-metameme</td>
+              <td>Produce Fimo and Tomtom executables</td> 
+              <td>disabled</td>
+            </tr>
+            <tr>
+              <td>--with-metameme-contact=EMAIL</td>
+              <td>Set email of web site administrator for Meta-MEME</td>
+              <td><b>uid@fqdn</b></td>
+            </tr>
+            <tr>
+              <td>--with-metameme-webdir=DIR</td>
+              <td>Set path to Meta-MEME web site part</td>
+              <td>install-path/web/</td>
+            </tr>
+            <tr>
+              <td>--with-metameme-url=URL</td>
+              <td>Set url for the Meta-MEME web site</td>
+              <td>http://<b>fqdn</b>/meme</td>
+            </tr>
+            </table>
+            </center>
+
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
             <h2><a name="installexample">Installation Examples</a></h2>
             <ol>
-            <li><b>Example 1</b>: installing MEME servers and clients, including the web services in
+            <li><b>Example 1</b>: installing MEME command line programs and the web services in
             /home/meme.
             <span class="command">
-            <br />$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
-            <br />$ cd meme_3.5.1
+            <br />$ tar zxf meme_4.0.0.tar.gz
+            <br />$ cd meme_4.0.0
             <br />$ ./configure --prefix=/home/meme --enable-web
             <br />$ make
             <br />$ make test
@@ -717,11 +745,11 @@
             </pre>
             </li>
 
-            <li><b>Example 2</b>: installing MEME servers and clients without the web services in
+            <li><b>Example 2</b>: installing MEME command line programs without the web services in
             /opt/meme.
             <span class="command">
-            <br />$ gunzip -c meme_3.5.1.tar.gz | tar xvf -
-            <br />$ cd meme_3.5.1
+            <br />$ tar zxf meme_4.0.0.tar.gz
+            <br />$ cd meme_4.0.0
             <br />$ ./configure --prefix=/opt/meme
             <br />$ make
             <br />$ make check
@@ -753,24 +781,24 @@
             <p>Directories contents:</p>
             <dl>
             <dt><b>bin/</b></dt>  
-            <dd>MEME and MAST executables and scripts</dd>
+            <dd>MEME Suite executables and scripts</dd>
 
             <dt><b>db/</b></dt>
             <dd>this directory or DIR specified by --with-db=DIR option is created.
                 Initially, the database directory is empty, and is filled with the
-                databases after running update_mast_databases command.</dd>
+                databases after running update_db command.</dd>
+
+            <dt><b>doc/</b></dt>
+            <dd>Supplementary documentation for some of the MEME Suite tools.</dd>
 
             <dt><b>etc/</b></dt>
             <dd>contains the following files
                 <ul>
-                <li>mast_db.list - databases list, for running update_mast_databases command</li>
+                <li>mast_db_names.csv - database information listed as comma separated
+                values. Used for running update_db command</li>
                 <li>mast.doc, meme.doc - text files used by a few commands to provide
                     usage info</li>
-                <li>meme_config - localization file, holds the variables needed for
-                    running scripts</li>
                 <li>prior1.plib, prior30.plib - these files are used by MEME</li>
-                <li>meme.csh - for setting user environment for tcsh or csh</li>
-                <li>meme.sh - for setting user environment for sh or bash</li>
                 </ul></dd>
 
             <dt><b>lib/</b></dt>
@@ -780,60 +808,46 @@
             <dd>directory for temporary files created by mast or MEME when jobs are
                 submitted via web</dd>
 
-            <dt><b>tests/</b></dt>
-            <dd>known correct output of MEME and MAST for specific sequences and
-                databases.  These files are used when running <code>make test</code> during 
-                installation or <code>bin/runtests</code></dd>
-
             <dt><b>web/</b></dt>
-            <dd>contains files necessary to setup up a web-based access to MEME/MAST servers.</dd>
+            <dd>contains static HTML and CGI scripts needed for a web-based access to 
+            the MEME Suite  programs..</dd>
             </dl>
 
 
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
-            <h2><a name="using">Using MEME/MAST</a></h2>
-            <p>Before using MEME and MAST, users must add a few environment variables.
-            All needed variables are defined in <code>meme.csh</code> and
-            <code>meme.sh</code> files.</p>
+            <h2><a name="using">Using MEME Suite</a></h2>
 
+            Set the environment variable PATH to newly installed MEME Suite executables:
 
-            <ol class="withnum">
-            <li>If using <b>csh</b> or <b>tcsh</b>, execute the following command:
-            <br /><span class="command">$ source install-path/etc/meme.csh   </span>
-
-            <p>To make the addition of these variables automatic upon login, add a line to your 
-            <code>.cshrc</code> or <code>.tcshrc</code> file:
-            <br /><span class="command">$ source install-path/etc/meme.csh</span>   
-            </p>
-            </li>
-            <li>If using <b>sh</b> or <b>bash</b>, execute the following command:
-            <br /><span class="command">$ . install-path/etc/meme.sh</span>
-
-            <p>To make the addition of these variables automatic add a line to your .profile 
-            or .bash_profile file:
-            <br /><span class="command">$ . install-path/etc/meme.sh</span>
-            </p>
-            </li>
-            </ol>
-
-            <p>The <code>install-path</code> should be a full path to the installation directory.
-            To find out how to use MEME or MAST execute respectively:
-            <br /><span class="command">$ meme </span>
-            <br /><span class="command">$ mast </span>
-            </p>
-
-            <p>Both commands print usage on stdout.</p>
-
+            <table width="70%">
+            <tr>
+              <td width="70%"><span class="command">&#160;&#160;&#160;setenv PATH 
+              your-install-path/bin:${PATH}</span></td>
+              <td># for csh, tcsh</td>
+            </tr>
+            <tr >
+              <td colspan="2">or</td>
+            </tr>
+            <tr>
+              <td><span class="command">&#160;&#160;&#160;
+              export PATH=your-install-path/bin:$PATH</span></td>
+              <td># for bash, sh</td>
+            </tr>
+            </table>
 
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
             <h2><a name="regresstest">Running regression tests</a></h2>
-            <p>There is a suit of tests that can be run to test MEME and MAST output
-            against known output. These tests can be run at any time after the installation
-            of newly compiled MEME and MAST binaries (meme.bin and mast.bin). These tests
+            <!-- 
+              FIXME tests are no longer part of installation 
+              but can be run in build directory.
+            -->
+            <p>There is a suit of tests that can be run to test MEME Suite output
+            against known output. These tests can be run during the installation
+            process. MEME and MAST binaries (meme.bin and mast.bin). These tests
             can take a long time. The output files from the tests go into the newly created
             directory <code>install-path/tests/results/</code>. If the tests pass without
             errors this directory with its output files will be deleted. If there are
