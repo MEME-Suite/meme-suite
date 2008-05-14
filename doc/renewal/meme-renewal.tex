@@ -164,7 +164,7 @@ protein motifs, allowing biologists to discover novel motifs, to
 search for new instances of known motifs, and to compare motifs to one
 another.  This proposal continues to develop and maintain the MEME
 Suite, which is in regular use by biologists around the world.  The
-aims of this work are five-fold: (1) to increase the accessiblity,
+aims of this work are five-fold: (1) to increase the accessibility,
 usability and interoperability of the MEME Suite, (2) to expand the
 MEME Suite to handle epigenetic data regarding histone modifications,
 methylation, nucleosome positioning and DNaseI hypersensitive sites,
@@ -351,7 +351,7 @@ bioinformatics.  A vast assortment of computer algorithms has been
 developed over the past two decades to infer biological information
 directly from a DNA or protein sequence.  Sequence analysis algorithms
 are used to predict gene structure, protein secondary structure,
-protein charge and hydrophicity, signal peptides for protein
+protein charge and hydrophobicity, signal peptides for protein
 secretion, coiled-coil regions and membrane spanning regions, to name
 a few applications.  The ability of sequence similarity to predict
 protein homology and function accounts for the central importance of
@@ -390,11 +390,11 @@ Each of the motif-based computational tasks listed above--discovery, comparison
 and search--can yeild significant biological insights.  Motif discovery, can,
 for example, identify the binding specificity of a transcription factor
 from chromatin immunoprecipitation data \cite{harbison:transcriptional} or locate
-peptide regions responsable for thermal stability \cite{la:using}.
+peptide regions responsible for thermal stability \cite{la:using}.
 By comparing newly discovered motifs with databases of known transcription
 factor binding motifs, motif comparison can help determine which 
 factors are involved in regulating a set of genes with similar 
-expresson profiles \cite{sandelin:jaspar}.  Finally, motif comparison
+expression profiles \cite{sandelin:jaspar}.  Finally, motif comparison
 methods can be used to predict which genes are regulated by a 
 given transcription factor \cite{macisaac:improved}, 
 the location of cis-regulatory models (clusters of transcription factor 
@@ -441,8 +441,8 @@ $$
 under the model given in Fig.~\ref{fig:motif}.
 
 The PSPM motif representation has the power to model both degenerate
-(allowing mutations) and non-degenerate motifs.  For modelling protein
-or DNA binding sites, this reprentation has a natural connection to
+(allowing mutations) and non-degenerate motifs.  For modeling protein
+or DNA binding sites, this representation has a natural connection to
 the thermodynamic properties of the binding system \cite{stormo:information}.
 This motif representation cannot {\em directly} model motifs with
 insertions or deletions.  However, the MEME Suite allows two or more
@@ -610,7 +610,7 @@ Below, we outline our progress with respect to each of these aims.
 
 \subsection{Specific aim 1: Improved software engineering}
 
-With respect to sofware engineering, we completely redesigned the
+With respect to software engineering, we completely redesigned the
 release and distribution protocols of the MEME Suite using the
 autonconf and automake utilities.  This change makes it easier for
 users to install the software on many different computer and operating
@@ -874,7 +874,7 @@ be hazardous to personnel and the precautions to be exercised.}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 1
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 1: Improving accessiblity, usability and
+\subsection{Specific aim 1: Improving accessibility, usability and
   interoperability}
 
 \subsubsection{Web server look and feel}
@@ -929,7 +929,7 @@ the name of the database and the id of the motif, then navigate back
 to the MEME web site, and enter the database name and motif id into
 the tomtom text fields.  Using AJAX, a user interface can be
 constructed that will display a pop-up window listing the available
-JASPAR databases, and which would support browing their contents. When
+JASPAR databases, and which would support browsing their contents. When
 the pop-up window is closed, the database name and motif ID will
 automatically be entered into the appropriate tomtom fields.
 
@@ -939,7 +939,7 @@ Web applications are not only accessed interactively by users using a
 general purpose web browser, but also in batch mode by custom built
 programs.  Commonly, a script downloads information from a web server,
 parses the returned page, extracts the relevant information, and
-conducts some futher computation based on the extracted data.  This
+conducts some further computation based on the extracted data.  This
 process has been formalized as a ``Service Oriented Architecture'' or
 SOA.  A common protocol supporting SOA is SOAP, which is available on
 all major development platforms.  SOAP makes programmatically
@@ -1117,7 +1117,7 @@ Phenomenon & Citation \\
 Promoters & \cite{barrera:genome} \\
 Methylation & \cite{zhang:genome} \\
 Histone modifications & \cite{mikkelsen:genome, schubeler:histone} \\
-DNaseI hypersenstivity & \cite{sabo:genome-scale, crawford:dnase-chip,
+DNaseI hypersensitivity & \cite{sabo:genome-scale, crawford:dnase-chip,
 xi:identification}  \\
 TF binding & \cite{kim:analysis} \\
 Nucleosome positioning & \cite{yuan:genome, ozsolak:high} \\
@@ -1287,7 +1287,7 @@ to integrate the MEME Suite with external tools and resources.  We will
 target tools that complement the algorithms available in the MEME
 Suite.
 We will carry out these integrations 
-by providing connections (via the internet) between MEME Suite tools
+by providing connections (via the Internet) between MEME Suite tools
 and the web servers of external tools.  This approach will reduce the
 computational requirements of the MEME Suite web server because jobs will
 be run on the web servers of the external tools.  We have had great 
@@ -1454,7 +1454,7 @@ to implement this feature without greatly slowing the algorithm because
 much of the computation for each subset will be reused for the next
 subset.  This approach should make \meme\ at least as effective
 for discovering TF motifs as DRIM.  Significantly, this approach
-is complementary to the use of possitional priors discussed above.
+is complementary to the use of positional priors discussed above.
 We can therefore anticipate that \meme\ will become more effective than
 either DRIM or PRIORITY-DN.
 
@@ -1792,7 +1792,7 @@ accompanying scientific publications and via our own web sites.
 \section*{Consortium/Contractual arrangements}
 
 The appropriate programmatic and administrative personnel of each
-organiziation involved in this grant application are aware of the NIH
+organization involved in this grant application are aware of the NIH
 consortium agreement policy.  During the initial funding period, the
 University of Washington and the University of Queensland established
 the necessary inter-organizational agreement consistent with that
