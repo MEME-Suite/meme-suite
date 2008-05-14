@@ -1,8 +1,10 @@
-all: meme-renewal.pdf
+all: meme-renewal.pdf \
+	cegrant.pdf
 
 # The location of the bibliography.
 # tlb; this should be defined in the BIBINPUTS env variable
-#REFS = $(HOME)/refs/refs.bib
+# wsn: yes, but BIBINPUTS can be a list of directories.
+REFS = $(HOME)/refs/refs.bib
 
 # The primary target.
 meme-renewal.bbl: meme-renewal.tex \
@@ -10,6 +12,10 @@ meme-renewal.bbl: meme-renewal.tex \
 
 # Get rid of the rule that uses TeX.
 %.dvi: %.tex
+
+# Make Charles' biosketch.
+cegrant.dvi: cegrant.tex
+	latex cegrant
 
 # Define my own rules.
 %.eps: %.fig
@@ -32,4 +38,4 @@ meme-renewal.bbl: meme-renewal.tex \
 
 # Clean up.
 clean:
-	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps
+	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps *.toc
