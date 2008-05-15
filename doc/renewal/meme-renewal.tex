@@ -1150,22 +1150,21 @@ replacement of H2A with variant histone, H2A.Z \cite{barski:high,
 kouzarides:chromatin}.  Recently, multiple genomic and epigenomic
 high-throughput data sets have become available that shed light on
 these phenomena (Table~\ref{table:high}).  In particular, analyses of
-DNaseI hypersensitive sites (DHSs) and histone modifications will
-allow us to catalog systematically essentially all regulatory regions
-in the human genome.  What is more, these datasets are
-tissue-specific, allowing transcriptional regulation to be studied at
-a much finer level of detail than allowed by methods using genomic
-data alone.
+DNaseI hypersensitive sites and histone modifications will allow us to
+catalog systematically essentially all regulatory regions in the human
+genome.  What is more, these datasets are tissue-specific, allowing
+transcriptional regulation to be studied at a much finer level of
+detail than allowed by methods using genomic data alone.
 
-Although transcription is exquisitely regulated, motif-based models of 
-regulatory elements lack the specificity needed to account for it.  
-We believe that incorporating epigenetic data in the tools comprising
-the MEME Suite will substantially improve the specificity of the models.
-The next stage of analysis will involve characterizing the complex and
-dynamic molecular interactions that occur at these regions.  Our goal,
-in Aim 2, is to extend the MEME Suite to allow researchers to take
-these new parallel data sources into account when analyzing DNA
-sequence data.
+Although transcription is exquisitely regulated, motif-based models of
+regulatory elements lack the specificity needed to account accurately
+for this regulation.  We believe that incorporating epigenetic data in
+the tools comprising the MEME Suite will substantially improve the
+specificity of the models.  The next stage of analysis will involve
+characterizing the complex and dynamic molecular interactions that
+occur at these regions.  Our goal, in Aim 2, is to extend the MEME
+Suite to allow researchers to take these new parallel data sources
+into account when analyzing DNA sequence data.
 
 \begin{figure}
 \centering
@@ -1216,54 +1215,96 @@ rapidly accumulating histone modification data for various tissues and
 species will improve motif search predictions of tissue-specific
 binding of TFs.
 
-We intend to incorporate epigenetic data into the motif search and
-motif discovery algorithms of the MEME Suite.  The first step will
-be to study the best way to {\em encode} the myriad types of epigenetic
-modification data into a form usable by motif-based algorithms.  We
-suspect that the best way to do this will be in the form of priors,
-as described under Aim 4.  This approach has been previously used
-with {\em predicted} nucleosome occupancy data to improve
-motif discovery \cite{narlikar:nucleosome-guided}.
-We will also consider various machine-learning approaches such as
-naive Bayes, probabilistic neural nets and support vector machines
-for combining disparate types of epigenetic information into a
-single ``positional prior" for a particular genome and tissue type.
-We have used each of these technologies in previous 
-work \cite{boden:prediction, yuan:prediction}.  
-% FIXME[Bill]: Cites, filters, UCSC.
+We intend to incorporate epigenetic data into the motif discovery and
+search algorithms of the MEME Suite.  Perhaps the simplest means of
+achieving this aim is to use epigenetic data as a filter, as was done
+with H3K4me3 data in Figure~\ref{fig:k4_perform}.  Indeed, filters
+based on evolutionary conservation (e.g., Phastcons scores
+\cite{siepel:phylogenetic}) are commonly used to pre-process sequence
+sets prior to motif analysis \cite{kellis:sequencing}.
+% FIXME: Additional cites here?
+A similar strategy could be used, for example, to focus analysis on
+experimentally validated promoter regions, methylated regions, DNaseI
+hypersensitive sites, or some combination thereof.  Although simple in
+principle, this filtering approach is daunting in practice for most
+researchers, due to the rapidly increasing quantity of relevant data
+and the difficulty of indexing the various data sets with respect to
+the genome.  Leveraging the work described under Aim 1, we will begin
+Aim 2 by enabling filtering on the basis of data sets that are already
+available via the UCSC Genome Browser.  In particular, the Haussler
+lab at UCSC provides data management support for the ENCODE project
+\cite{encode:identification}, which is an NIH-funded consortium whose
+goal is to identify all of the functional elements in the human
+genome.  The first phase of ENCODE provided data across 1\% of the
+human genome regarding transcriptional activity, promoter
+localization, histone modifications, transcription factor binding (via
+ChIP-chip and ChIP-seq), chromatin structure (via DNaseI assays),
+replication timing, comparative sequence analysis and polymorphisms.
+The project recently began its second phase, and Bill Noble's lab has
+been and continues to be deeply involved in this effort: Dr.\ Noble is
+a co-PI on one of the participating awards, and is a co-PI in the
+ENCODE Data Analysis Center.  As such, members of the Noble Lab are
+already intimately familiar with the ENCODE data and with its
+representation and manipulation via the UCSC Genome Browser.  We will
+leverage this local expertise to provide MEME Suite users with the
+ability to select and filter their data sets--both the input sequence
+sets for motif discovery and the sequence databases for motif
+search---on the basis of UCSC data sets.
 
-The second step will be to integrate the encoded epigenetic data into
-each of the motif search and motif discovery algorithms in the MEME Suite.
-If, as we suspect, positional priors can be used to accomplish this,
-this goal will be greatly facilitated by work in the first year
-done under Aim 4.  For motif discovery from data sources
-that rank genes (e.g., microarray or ChIP-chip data), we will create a
-``discriminative" prior for each input set of sequences using
-the priors designed for motif search (above) to detect sequence patterns
-with relatively high prior probability in highly ranked genes.
-This will be complementary to other work done under Aim 4, where we
-will have adapted the \meme\ and GLAM2 motif discovery algorithms
-to use ranked lists of sequences {\em without} the additional use of
-epigenetic data.  It is reasonable to assume that the two additional
-sources of information--ranking of genes and epigenetic data--will
-have a synergistic effect in the discovery of motifs, especially
-transcription factor binding motifs.
+In parallel with this simple filtering approach, we will study the
+best way to {\em encode} the myriad types of epigenetic modification
+data into a form usable by motif-based algorithms.  We suspect that
+encoding the data in the form of priors, as described under Aim 4,
+will provide better specificity than a strict filter.  Probabilistic
+priors have been previously used with {\em predicted} nucleosome
+occupancy data to improve motif discovery \cite{narlikar:nucleosome,
+narlikar:nucleosome-guided}.  We will also consider various
+machine-learning approaches such as naive Bayes, probabilistic neural
+nets and support vector machines for combining disparate types of
+epigenetic information into a single ``positional prior" for a
+particular genome and tissue type.  We have considerable experience
+with each of these machine learning technologies; e.g.,
+\cite{boden:prediction, yuan:prediction, noble:support, noble:what}.
 
-The third and key step to making epigenetic data truly useful will
-be the creation and curation of combined epigenetic/sequence databases
-for use by the MEME Suite tools.  To accomplish this, we will 
-download key epigenetic databases such as whole genome histone modification
-data for important species and synchronize them with the 
-corresponding genomic databases supported by the MEME Suite motif
-search tools.  For use in motif search, we will create
-encoded positional databases (most likely positional priors).  We
-will modify the web forms of each of the MEME Suite motif search
-tools to allow the user to choose the appropriate prior, specifying
-it by the species and tissue type from which it was derived.  
-The motif discovery algorithm web forms will similarly be modified
-to allow selection of one of the supported epigenetic data sources.
-As with sequence databases, the curation and support of epigenetic
-databases will be an ongoing effort.
+The next step will be to integrate the encoded epigenetic data into
+each of the motif search and motif discovery algorithms in the MEME
+Suite.  If, as we suspect, positional priors can be used to accomplish
+this goal, then the integration will be greatly facilitated by work in
+the first year done under Aim 4.  For motif discovery from data
+sources that rank genes (e.g., microarray or ChIP-chip data), we will
+create a ``discriminative" prior for each input set of sequences using
+the priors designed for motif search (above) to detect sequence
+patterns with relatively high prior probability in highly ranked
+genes.  This will be complementary to other work done under Aim 4,
+where we will have adapted the \meme\ and GLAM2 motif discovery
+algorithms to use ranked lists of sequences {\em without} the
+additional use of epigenetic data.  It is reasonable to assume that
+the two additional sources of information--ranking of genes and
+epigenetic data--will have a synergistic effect in the discovery of
+motifs, especially transcription factor binding motifs.
+
+Finally, for data sets not supported by UCSC, we will create and
+curate combined epigenetic and sequence databases for use by the MEME
+Suite tools.  To accomplish this goal, we will download key epigenetic
+databases and synchronize them with the corresponding genomic
+databases supported by the MEME Suite motif search tools.  As with
+sequence databases, the curation and support of epigenetic databases
+will be an ongoing effort.  The curated databases will be used to
+train our priors.  We will then modify the web forms of each of the
+MEME Suite motif search tools to allow the user to choose the
+appropriate prior, specifying it by the species and tissue type from
+which it was derived.
+% FIXME[Tim]: I'm confused -- the prior is not for search, but for
+% discovery, right?
+The motif discovery algorithm web forms will
+similarly be modified to allow selection of one of the supported
+epigenetic data sources.
+% FIXME[Tim]: I'm also confused by this -- how does selecting an
+% epigentic data source help in motif discovery?
+
+% FIXME: We need to end with a whizbang sentence that says
+% what impact this aim will have on the user.
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 3
@@ -1592,10 +1633,11 @@ Aim & Task & \multicolumn{4}{c}{Year}\\
 1 & Displaying results in genomic context   &   &   & N & N \\
 1 & Supporting large-scale searches         & N & BN & BN & BN \\
 \hline
-2 & Create curated epigenetic+sequence databases  & B & B & B & B \\
+2 & Allow filtering on the basis of UCSC data     & N \\
 2 & Develop suitable encodings of epigenetic data & & B \\
 2 & Integrate epigenetic data in motif search     & & & B \\
 2 & Integrate epigenetic data in motif discovery  & & & & B \\
+2 & Create curated epigenetic+sequence databases  & BN & BN & BN & BN \\
 \hline
 3 & CLOVER and oPOSSUM   & N \\
 3 & Cluster-Buster       &   & N \\
