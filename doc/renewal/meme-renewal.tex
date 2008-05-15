@@ -292,8 +292,11 @@ This proposal focuses on the following five specific aims:
   in their motif-analysis pipeline.  We intend to implement interfaces
   for the cis-regulatory module detectors Cluster-Buster \cite{frith:cluster-buster} 
   and Possum \cite{fu:motifviz}; over-represented binding site detectors
-  CLOVER \cite{frith:detection} and oPOSSUM \cite{sui:opossum}; 
+  CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}; 
   and discovery algorithm WebMOTIFS \cite{romer:webmotifs}.
+% FIXME[Tim]: Possum is mentioned here but not in the main text.
+% It needs to be deleted here or added there.  If it's added, please
+% also add it do the task list at the end.
 
 \item {\bf Incorporating existing algorithmic advances into the MEME
   Suite.}  Because of the software engineering improvements made
@@ -455,7 +458,7 @@ directly using HMMs that allow insertions and deletions.
 Most motif-discovery algorithms use either a pattern- or model-based
 approach.  Pattern-based algorithms attempt to discover motifs by
 looking for patterns within some predefined class of patterns that are
-statistically overrepresented \cite{hac98, buhler:finding,
+statistically overrepresented \cite{vanhelden:extracting, buhler:finding,
 keich:finding}.  In contrast, most model-based approaches such as the
 Gibbs-sampler based algorithms \cite{lawrence:detecting}, the
 CONSENSUS algorithm \cite{hertz:identifying} and
@@ -728,13 +731,14 @@ A & B \\
 \end{tabular}
 \caption{{\bf Motif comparison and alignment with Tomtom.}  (A) An
   aligned pair of similar motifs.  The query and target motifs are
-  both derived from JASPAR motif \emph{NF-Y}, following a bootstrap
-  simulation protocol.  {\sc Tomtom} assigns an $E$-value of
-  $3.81e-10$ to this particular match.  (B) The figure plots the motif
-  $p$-value computed by Tomtom as a function of the empirical
-  (rank-based) $p$-value from searching shuffled query motifs against
-  shuffled target motifs.  The central line corresponds $y=x$, while
-  the two adjacent dotted lines correspond to $y=0.5x$ and $y=2x$.
+  both derived from the JASPAR motif \emph{NF-Y}, following a
+  bootstrap simulation protocol.  {\sc Tomtom} assigns an $E$-value of
+  $3.81 \times 10^{-10}$ to this particular match.  (B) The figure
+  plots the motif $p$~value computed by Tomtom as a function of the
+  empirical (rank-based) $p$~value from searching shuffled query
+  motifs against shuffled target motifs.  The central line corresponds
+  to $y=x$, while the two adjacent dotted lines correspond to $y=0.5x$
+  and $y=2x$.
   \label{figure:tomtom}}
 \end{figure}
 
@@ -813,12 +817,13 @@ motifs.
 
 \begin{figure}
 \begin{center}
-\begin{tabular}{cc}
+\begin{tabular}{ll}
 {\bf MEME Suite users} & {\bf MEME Suite runs} \\
 \includegraphics[width=3in]{plot-usage.users.meme.eps}
  &
 \includegraphics[width=3in]{plot-usage.runs.meme.eps}
  \\
+A & B \\
 \end{tabular}
 \end{center}
 \caption{Monthly MEME Suite usage on the SDSC web server.}
@@ -1028,7 +1033,7 @@ We will support a simple extension of our input sequence format that
 allows the resulting motif occurrences to be displayed within their
 genomic context.  If the user adds to the comment line of their input
 FASTA file an indicator of the organism and genome assembly number,
-chromosome and position (e.g., {\tt db=hg17 chr1:1234567-1234667}),
+chromosome and position (e.g., {\tt db=hg18 chr1:1234567-1234667}),
 then the MEME Suite output will provide links to the genomic
 coordinates of the resulting motifs.  Figure~\ref{figure:ucsc}
 illustrates what such a display might look like.  The figure shows the
@@ -1135,29 +1140,27 @@ thermodynamic properties of the binding system {\em in vitro}
 eukaryotes, protein-DNA interactions are complicated by DNA secondary
 structure, chromatin remodeling complexes, histone modifications,
 methylation and competitive binding of multiple transcription factors
-and nucleosomes.  
-For example, a relatively small number of modifications have been the subject 
-of thorough investigation due to their obvious importance in the 
-function of enhancer and promoter elements. The modifications that 
-are most clearly linked to promoter and/or enhancer function 
-are histone acetylation (on various residues of multiple histones), 
-H3K4me, H3K27me, H3K9me, K3K20me, and replacement of H2A with variant histone, 
-H2A.Z \cite{barski:high, kouzarides:chromatin}.
-Recently, multiple genomic and epigenomic
+and nucleosomes.  For example, a relatively small number of histone
+modifications have been the subject of thorough investigation due to
+their obvious importance in the function of enhancer and promoter
+elements. The modifications that are most clearly linked to promoter
+and/or enhancer function are histone acetylation (on various residues
+of multiple histones), H3K4me, H3K27me, H3K9me, K3K20me, and
+replacement of H2A with variant histone, H2A.Z \cite{barski:high,
+kouzarides:chromatin}.  Recently, multiple genomic and epigenomic
 high-throughput data sets have become available that shed light on
 these phenomena (Table~\ref{table:high}).  In particular, analyses of
-DNaseI hypersensitive sites (DHSs) and 
-histone modifications \cite{mikkelsen:genome}
-will allow us to catalog
-systematically essentially all regulatory regions in the human genome.
-What is more, these datasets are tissue-specific, allowing transcriptional
-regulation to be studied at a much finer level of detail than allowed
-by methods using genomic data alone.
+DNaseI hypersensitive sites (DHSs) and histone modifications will
+allow us to catalog systematically essentially all regulatory regions
+in the human genome.  What is more, these datasets are
+tissue-specific, allowing transcriptional regulation to be studied at
+a much finer level of detail than allowed by methods using genomic
+data alone.
 
 Although transcription is exquisitely regulated, motif-based models of 
 regulatory elements lack the specificity needed to account for it.  
 We believe that incorporating epigenetic data in the tools comprising
-the MEME Suite may substantially improve the specificity of the models.
+the MEME Suite will substantially improve the specificity of the models.
 The next stage of analysis will involve characterizing the complex and
 dynamic molecular interactions that occur at these regions.  Our goal,
 in Aim 2, is to extend the MEME Suite to allow researchers to take
@@ -1165,71 +1168,69 @@ these new parallel data sources into account when analyzing DNA
 sequence data.
 
 \begin{figure}
-  \begin{tabular}{cc}
-    \includegraphics[width=3.5in]{K4_Dist_Filtering_Comparison_klf4.eps}
-    & \includegraphics[width=3.5in]{KnownGene_Comparison_Klf4.eps} \\
-    {\bf a} & {\bf b} \\
-  \end{tabular}
-  \caption {
-    \textbf{Improvement in TFBS prediction by H3K4me3 signal filtering.} 
-    Panel {\bf a} shows a ROC-like plot for Klf4 using H3K4me3 filtering. 
-    Panel {\bf b} shows comparable results using TSS proximity filtering;
-    filtering using the best H3K4me3 threshold is shown for comparison. 
-    Actual number of false positives is plotted 
-    instead of false positive rate. Error bars indicate standard error. 
-    Predictions were restricted to the regions that were spanned by 
-    probes on the custom microarrays used by Jiang \emph{et al.} 
-    \cite{jiang:core}. 
-    \label{fig:k4_perform}
-  }
+\centering
+\begin{tabular}{ll}
+\includegraphics[width=3.5in]{K4_Dist_Filtering_Comparison_klf4.eps}
+& \includegraphics[width=3.5in]{KnownGene_Comparison_Klf4.eps} \\
+{\bf A} & {\bf B} \\
+\end{tabular}
+\caption {{\bf Improvement in TFBS prediction by H3K4me3 signal
+  filtering.}  Panel A plots the true positive rate as a function of
+  the number of false positives for Klf4 using H3K4me3 filtering.
+  Panel B shows comparable results using TSS proximity filtering;
+  filtering using the best H3K4me3 threshold is shown for comparison.
+  Error bars indicate standard error.  Predictions were restricted to
+  the regions that were spanned by probes on the custom microarrays
+  used by \citet{jiang:core}.
+  \label{fig:k4_perform}}
 \end{figure}
 
-We recently perform a study that illustrates the usefulness
-of epigenetic data in motif search.  
-We aimed to test whether histone methylation information is more useful than 
-TSS annotation information when applied to the task of 
-\emph{in silico} transcription factor binding site (TFBS) prediction. 
-As an initial comparison of these types of information, 
-we predicted Klf4 TFBSs in the mouse genome using a standard position
-weight matrix approach (as used in MEME Suite tools FIMO and MAST),
-and filtered the results using histone 3 lysine 4 trimethylation
-data (H3K4me3) for mouse embryonic stem (ES) cells \cite{mikkelsen:genome}.
-For each base pair in the genome, we computed the position weight matrix score,
-and used the H3K4me3 methlyation level or the distance
-to the nearest, annotated transcription start site to exclude unlikely 
-binding sites.  As a gold standard, we 
-used high-throughput ChIP data for Klf4 binding
-in mouse ES cells \cite{jiang:core}. 
+We recently performed a study that illustrates the usefulness of
+epigenetic data in motif search.  We aimed to test whether histone
+methylation information is more useful than TSS annotation information
+when applied to the task of \emph{in silico} transcription factor
+binding site (TFBS) prediction.  As an initial comparison of these
+types of information, we predicted Klf4 TFBSs in the mouse genome
+using a standard position weight matrix approach (as used in MEME
+Suite tools FIMO and MAST), and filtered the results using histone 3
+lysine 4 trimethylation data (H3K4me3) for mouse embryonic stem (ES)
+cells \cite{mikkelsen:genome}.  For each base pair in the genome, we
+computed the position weight matrix score, and we used the H3K4me3
+methlyation level or the distance to the nearest, annotated
+transcription start site to exclude unlikely binding sites.  As a gold
+standard, we used high-throughput ChIP data for Klf4 binding in mouse
+ES cells \cite{jiang:core}.
 
-The number of false positives incurred by each filtering strategy 
-at various true positive rates is plotted in Figure~\ref{fig:k4_perform}.
-Both filtering strategies improve improve the TP rate at a given 
-false positive rate, but it is clear from
-Figure~\ref{fig:k4_perform}{\bf b} that removing sites with H3K4me3 level
-less than 4 (units are arbitrary, see \cite{mikkelsen:genome}) is superior
-to a filter based on TSS proximity.  Similar results were observed for
-several other TFs, including Nanog and Oct4 (data not shown).  Furthermore, 
-ES cell histone methylation data gives greater accuracy at predicting
-bound TFs in ES cells than in Murine embryonic fibroblasts (MEF) cells,
-and vice versa (data not shown).  
-Thus, the rapidly accumulating histone
-modification data for various tissues and species will improve 
-motif search predictions of tissue-specific binding of TFs.
+The number of false positives incurred by each filtering strategy at
+various true positive rates is plotted in Figure~\ref{fig:k4_perform}.
+Both filtering strategies improve improve the true positive rate at a
+given false positive rate, but it is clear from
+Figure~\ref{fig:k4_perform}B that removing sites with H3K4me3 level
+less than 4 (units are arbitrary, see \cite{mikkelsen:genome}) is
+superior to a filter based on TSS proximity.  Similar results were
+observed for several other TFs, including Nanog and Oct4 (data not
+shown).  Furthermore, ES cell histone methylation data gives greater
+accuracy at predicting bound TFs in ES cells than in Murine embryonic
+fibroblasts (MEF) cells, and vice versa (data not shown).  Thus, the
+rapidly accumulating histone modification data for various tissues and
+species will improve motif search predictions of tissue-specific
+binding of TFs.
 
 We intend to incorporate epigenetic data into the motif search and
 motif discovery algorithms of the MEME Suite.  The first step will
 be to study the best way to {\em encode} the myriad types of epigenetic
 modification data into a form usable by motif-based algorithms.  We
-suspect that the best way to do this will be in the form of ``priors,''
+suspect that the best way to do this will be in the form of priors,
 as described under Aim 4.  This approach has been previously used
 with {\em predicted} nucleosome occupancy data to improve
 motif discovery \cite{narlikar:nucleosome-guided}.
-We will consider various machine-learning approaches such as
+We will also consider various machine-learning approaches such as
 naive Bayes, probabilistic neural nets and support vector machines
 for combining disparate types of epigenetic information into a
 single ``positional prior" for a particular genome and tissue type.
 We have used each of these technologies in previous 
 work \cite{boden:prediction, yuan:prediction}.  
+% FIXME[Bill]: Cites, filters, UCSC.
 
 The second step will be to integrate the encoded epigenetic data into
 each of the motif search and motif discovery algorithms in the MEME Suite.
@@ -1296,43 +1297,44 @@ success with this approach in the past.  For example, since 2000,
 BlockMaker service \cite{henikoff:automated}, which allows motifs discovered
 by \meme\ to be compared with a database of protein motifs.
 A similar approach was taken in the first phase of this grant when
-we integrated the output of the Tomtom algorithm with the 
+we integrated the output of the Tomtom algorithm with 
 JASPAR \cite{sandelin:jaspar}, which is hosted in Norway.
 If we identify additional tools whose authors do not wish to directly
 support integration via the web, we will negotiate running the
 tools directly on the MEME Suite web server.
 
 \paragraph{CLOVER and oPOSSUM}
-The CLOVER \cite{frith:detection} and oPOSSUM \cite{sui:opossum}
-algorithms search overrepresented motifs in a set of
-related sequences, but they restrict their search to a given database
-of known motifs.  Using this restricted search space can often yield results
-when {\em ab initio} motif discovery using algorithms like \meme\ fail.
-We are co-authors with the creators of CLOVER and oPOSSUM, and they have offered
-to assist us in integrating their applications with MEME Suite (see
-attached letters of support). 
-We will provide the ability for users of the MEME Suite to submit sets
-of DNA sequences for simultaneous analysis by \meme\ and CLOVER or oPOSSUM.
-{\em FIXME[Tim]: I am left wondering what is the difference between
-%FIXME[Bill] I forget, and I'm out of time tonight; I hope you can look it up
-CLOVER and oPOSSUM, and whether we really need both.}
+The CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}
+algorithms search overrepresented motifs in a set of related
+sequences, but they restrict their search to a given database of known
+motifs.  Using this restricted search space can often yield results
+when {\em ab initio} motif discovery using algorithms like \meme\
+fail.  CLOVER employs a straightforward scoring scheme for quantifying
+the number of occurrences of a given motif within a given set of
+sequences, and then assigns a $p$~value to this score using one of
+several possible empirical null models.  The oPOSSUM system augments
+CLOVER by also considering orthologous sequences from from multiple
+species.  We are co-authors with the creators of CLOVER and oPOSSUM,
+and they have offered to assist us in integrating their applications
+with MEME Suite (see attached letters of support).  We will provide
+the ability for users of the MEME Suite to submit sets of DNA
+sequences for simultaneous analysis by \meme, CLOVER and oPOSSUM.
 
 \paragraph{Cluster-Buster}
-The MEME Suite includes an application for detecting clusters of 
+The MEME Suite includes an application for detecting clusters of
 transcription factor binding sites, MCAST \cite{bailey:searching}.
 Several similar applications have been developed by other researchers.
-One in particular, Cluster-Buster \cite{frith:cluster-buster}, uses a significantly
-different approach, and is therefore complementary to MCAST.  We 
-propose, therefore, to provide a common interface for searches using
-both MCAST and Cluster-Buster.
+One in particular, Cluster-Buster \cite{frith:cluster-buster}, uses a
+significantly different approach, and is therefore complementary to
+MCAST.  We propose, therefore, to provide a common interface for
+searches using both MCAST and Cluster-Buster.
 
 \paragraph{WebMOTIFS}
-\citet{romer:webmotifs} recently created WebMOTIFS, 
-a web-based motif
+\citet{romer:webmotifs} recently created WebMOTIFS, a web-based motif
 discovery tool that integrates \meme\ and three other motif discovery
-algorithms.  WebMOTIFS is specialized for discovery of motifs in yeast,
-mouse and human upstream regions.  We will integrate the output of 
-WebMOTIFS with Tomtom and with the Meta-MEME sequence modeling and
+algorithms.  WebMOTIFS is specialized for discovery of motifs in
+yeast, mouse and human upstream regions.  We will integrate the output
+of WebMOTIFS with Tomtom and with the Meta-MEME sequence modeling and
 search algorithms of the MEME Suite.
 
 \vspace*{1ex}
@@ -1403,36 +1405,29 @@ probabilistic priors based on transcription factor structural classes
 working in yeast, these papers demonstrate convincingly that using
 appropriate and informative priors significantly improves the ability
 of their Gibbs sampling algorithm to identify new motifs.
-Whole-genome histone modification data is rapidly becoming available
-for a number of species including higher eukaryotes like mouse
-\cite{mikkelsen:genome}, and we are currently studying its application in
-motif discovery.  As we discussed above under Specific Aim 2,
-our preliminary results indicate that priors based
-on histone modification data will enhance the discovery of
-transcription factor motifs.
 
-We will support add each of these priors as an option to \meme.  \meme\
-already incorporates a variety of priors, including the Dirichlet
-mixture priors derived at UCSC \cite{brown:dirichlet}.  Alex has
-agreed to share his priors with us, allowing their inclusion as
+We will support add each of these priors as an option to \meme.
+\meme\ already incorporates a variety of priors, including the
+Dirichlet mixture priors derived at UCSC \cite{brown:dirichlet}.  Alex
+has agreed to share his priors with us, allowing their inclusion as
 options in MEME (see attached letter of support).  The priors based on
-TF stuctural classes and DNA duplex stability will
-be straightforward to incorporate into \meme\ using our existing code.
-Incorporating positional priors will require a bit more effort.
-However, given the importance and increasing availability of this type
-of data, we believe the effort required to support positional priors
-will be justified.  In particular, ``discriminative" positional priors 
-seem extremely promising.
-For instance, the (current) best algorithm for predicting 
-TF motifs in yeast ChIP-chip data, PRIORITY-DN
-\cite{narlikar:nucleosome-guided}, uses
-a prior trained to favor DNA ``words" that are predicted to 
-be less occupied by nucleosomes in sets of sequences bound to the TF
-experiment than in sequences that are not bound \cite{segal:genomic}. 
-Although nucleosome positioning
-models are not yet available for other organisms, we believe a similar
-discriminative prior based on histone modification data will be
-equally powerful.
+TF stuctural classes and DNA duplex stability will be straightforward
+to incorporate into \meme\ using our existing code.  Incorporating
+positional priors will require a bit more effort.  However, given the
+importance and increasing availability of this type of data, we
+believe the effort required to support positional priors will be
+justified.  In particular, ``discriminative" positional priors seem
+extremely promising.  For instance, the (current) best algorithm for
+predicting TF motifs in yeast ChIP-chip data, PRIORITY-DN
+\cite{narlikar:nucleosome-guided}, uses a prior trained to favor DNA
+``words" that are predicted to be less occupied by nucleosomes in sets
+of sequences bound to the TF experiment than in sequences that are not
+bound \cite{segal:genomic}.  Bill Noble's lab has developed SVM-based
+nucleosome positioning models for yeast \cite{peckham:nucleosome} and
+human \cite{gupta:predicting}, and we are currently experimenting with
+more sophisticated dynamic Bayesian network models.  We believe that a
+discriminative prior based on these models, or on models trained to
+predict histone modifications, will be extremely powerful.
 
 \paragraph{Discovering motifs in ranked lists}
 
@@ -1440,7 +1435,7 @@ Another recent innovation in motif discovery algorithms is the idea
 of learning motifs from sets of sequences that have been ranked according
 to some score such as that produced by a ChIP-chip \cite{qian:prediction}
 experiment or the number of tags in a ChIP-seq \cite{robertson:genome}.
-The DRIM algorithm \cite{eden:discovering} searches for regular expression-based
+The DRIM algorithm \cite{eden:discovering} searches for regular expression
 motifs that preferentially match sequences with high scores.
 In yeast ChIP-chip data, this algorithm is nearly as effective as
 PRIORITY-DN, and significantly better than \meme.  We have conducted
@@ -1607,11 +1602,11 @@ Aim & Task & \multicolumn{4}{c}{Year}\\
 3 & WebMotifs            &   &   & N \\
 \hline
 4 & Improved objective functions for motif discovery & B  \\
-4 & Improved motif model                             & & B \\
+4 & Improved motif model                             &   & B \\
 4 & Improved priors                                  & B \\
-4 & Discovering motifs in ranked lists               & B \\
-4 & Phyme                                            & & & N & N \\
-4 & RMONKEY                                          & & N \\
+4 & Discovering motifs in ranked lists               &   &   & B \\
+4 & Phyme                                            &   &   & N & N \\
+4 & RMONKEY                                          &   & N \\
 \hline
 5 & User support         & BN & BN & BN & BN \\
 6 & Documentation        & BN & BN & BN & BN \\
@@ -1697,14 +1692,12 @@ project: The entire document should be submitted as a PDF attachment.
 
 \clearpage
 
-\section*{Budget justification}
-
-\paragraph{Personnel}
+\section*{Personnel justification}
 
 \begin{itemize}
 
-\item {\bf William Stafford Noble, Principal Investigator (10\%
-  effort).}  Dr.\ Noble is an Associate Professor of Genome Sciences
+\item {\bf Dr.\ William Stafford Noble, Principal Investigator (1.2
+  cal.\ mo.).}  Dr.\ Noble is an Associate Professor of Genome Sciences
   and an Adjunct Associate professor in the Division of Medicine and
   in the Department of Computer Science and Engineering.  Dr.\ Noble
   will have overall responsibility for all aspects of the project.  He
@@ -1712,7 +1705,7 @@ project: The entire document should be submitted as a PDF attachment.
   he will organize biweekly project teleconferences with the
   Queensland team.
 
-\item {\bf Charles Grant, Senior Programmer (100\% effort).}
+\item {\bf Charles Grant, Senior Programmer (12 cal.\ mo.).}
   Charles has a masters degree in Applied Mathematics and 14 years of
   industry experience doing software development at Microsoft and
   elsewhere.  He has been working in the Noble lab since 2003 and has
@@ -1721,60 +1714,58 @@ project: The entire document should be submitted as a PDF attachment.
   code development, with emphasis on the redesign of the web interface
   as well as the front-end and back-end connections to UCSC.
 
-\item {\bf Troy Amburg, Systems Administrator (5\% effort).}  Troy is
+\item {\bf Troy Amburg, Systems Administrator (0.6 cal.\ mo.).}  Troy is
   a systems administrator in the Department of Genome Sciences.  He
   provides system management associated with networking, systems
   software installation and support, operating systems upgrades,
   printing, establishing and maintaining maintenance contracts, and
   general computing operations in Dr.\ Noble's lab.
 
-\item{\bf Timothy Lawrence Bailey, Principal Investigator (20\%
-  effort).} Dr.\ Bailey is a Senior Research and Senior Lecturer at the
-  Institute for Molecular Bioscience at the University of Queensland.
-  Dr.\ Bailey will be jointly responsible for leading the technical and
-  scientific aspects of the project.  His main focus will be on the 
-  integration of epigenetic data into motif search and motif discovery
-  and on the integration of existing technologies into the motif discovery
-  algorithms in the MEME Suite.
-  Dr.\ Bailey will oversee the work of Dr.\ John Hawkins.
-
-\item{\bf Dr.\ John Hawkins, Software Engineer (100\% effort)} John is a
-  software engineer with several years experience in software 
-  design and development of web applications and machine learning 
-  applications.  He holds an undergraduate degree in Information
-  Technology and a Ph.D. in Computer Science.
-  John will be responsible for incorporating algorithmic advances in motif
-  discovery, integration of existing tools into the MEME Suite,
-  documentation and some user support of MEME Suite tools.
-
 \end{itemize}
 
-\paragraph{Travel}
-No travel funds are requested in the UW portion of the budget. The
-subcontract budget to University of Queensland includes funds to pay
-for Dr.\ Bailey to visit Seattle and SDSC for two weeks each fall, for
-the purposes of working on the MEME Suite tools.
+\clearpage
 
-\paragraph{Publication costs}
-The budget includes \$1,000 per year to pay for the publication costs
-associated with articles describing the MEME Suite.
+\section*{Consortium justification}
 
-\paragraph{Supplies}
-The budget includes approximately \$500 per year to pay for software
-and supplies.  Supplies include things like power cables, KVM cables
-and switches, backup tapes and disks, and other miscellaneous item
-that will be needed to maintain the operation of our
-equipment. Computer software includes desktop windows software (e.g.,
-Adobe products) and compilers for the Windows OS.
+The following table summarizes the direct costs, facilities and
+administration costs, and total costs associated with the University
+of Queensland subcontract.
 
-\paragraph{Consortium/contractual costs}
-A subcontract is included for the University of Queensland (UQ).  The
-subcontract includes funds to support Dr. Bailey and John Hawkins, and
-funds for supplies, travel and publication fees.  Also included are
-funds in year 1 to purchase a dual-core workstation to host a mirror
-of the MEME Suite web interface at UQ, and funds in year 2 for a
-computer workstation for use by Dr.\ John Hawkins.  Please see the
-subcontract budget justification for further details.
+\begin{center}
+\begin{tabular}{crrr}
+Year & Direct & F\&A & Total \\
+\hline
+1 & \$116,000 & \$9,000 & \$125,000 \\
+2 & \$112,000 & \$9,000 & \$112,000 \\
+3 & \$111,000 & \$9,000 & \$111,000 \\
+4 & \$113,000 & \$9,000 & \$113,000 \\
+\end{tabular}
+\end{center}
+
+\paragraph{Personnel}
+
+\begin{itemize}
+
+\item {\bf Dr.\ Timothy Lawrence Bailey, Principal Investigator (2.4
+  cal. mo.).}\ Dr. Bailey is a Senior Research Scientist and a Senior
+  Lecturer at the Institute for Molecular Bioscience at the University
+  of Queensland. Dr.\ Bailey will be jointly responsible for leading
+  the technical and scientific aspects of the project. His main focus
+  will be on the integration of epigenetic data into motif search and
+  motif discovery and on the integration of existing technologies into
+  the motif discovery algorithms in the MEME Suite. Dr.\ Bailey will
+  oversee the work of Dr.\ John Hawkins.
+
+\item {\bf Dr.\ John Hawkins, Software Engineer (12 cal. mo.)} John is
+  a software engineer with several years of experience in software
+  design and in development of web applications and machine learning
+  applications. He holds an undergraduate degree in Information
+  Technology and a Ph.D. in Computer Science. John will be responsible
+  for incorporating algorithmic advances in motif discovery,
+  integration of existing tools into the MEME Suite, documentation and
+  some user support of MEME Suite tools.
+
+\end{itemize}
 
 \clearpage
 
@@ -1870,6 +1861,87 @@ facility for in-house antibody production.
 \clearpage
 
 \paragraph{Major Equipment} N/A
+
+\clearpage
+
+% This budget justification page is for the UW only.
+\section*{Budget justification}
+
+\paragraph{Personnel}
+
+\begin{itemize}
+
+\item {\bf Dr.\ William Stafford Noble, Principal Investigator (1.2
+  cal.\ mo.).}  Dr.\ Noble is an Associate Professor of Genome Sciences
+  and an Adjunct Associate professor in the Division of Medicine and
+  in the Department of Computer Science and Engineering.  Dr.\ Noble
+  will have overall responsibility for all aspects of the project.  He
+  will directly oversee the work of Charles Grant and Troy Amburg and
+  he will organize biweekly project teleconferences with the
+  Queensland team.
+
+\item {\bf Charles Grant, Senior Programmer (12 cal.\ mo.).}
+  Charles has a masters degree in Applied Mathematics and 14 years of
+  industry experience doing software development at Microsoft and
+  elsewhere.  He has been working in the Noble lab since 2003 and has
+  been working on the MEME Suite software since the beginning of the
+  initial award in 2005.  Charles will be responsible for much of the
+  code development, with emphasis on the redesign of the web interface
+  as well as the front-end and back-end connections to UCSC.
+
+\item {\bf Troy Amburg, Systems Administrator (0.6 cal.\ mo.).}  Troy is
+  a systems administrator in the Department of Genome Sciences.  He
+  provides system management associated with networking, systems
+  software installation and support, operating systems upgrades,
+  printing, establishing and maintaining maintenance contracts, and
+  general computing operations in Dr.\ Noble's lab.
+
+\end{itemize}
+
+\paragraph{Equipment}
+The budget includes \$6,200 in the first year to purchase a dual-core
+workstation that will host a local mirror of the MEME Suite
+webserver.  This will be used to augment the existing server at SDSC
+and for development and testing of modifications of the server.  In
+year 2, we include \$4,000 to purchase a computer workstation for
+Charles Grant.  Year 3 includes \$4,000 toward the purchase of disk
+space for the local MEME Suite webserver.
+
+\paragraph{Travel}
+Travel funds are requested for the PI to attend one conference
+annually for the purpose of presenting papers funded by this award.
+ 
+\paragraph{Publication costs}
+The budget includes \$1,800 per year to pay for the publication costs
+associated with articles describing the MEME Suite.
+ 
+\paragraph{Supplies}
+The budget includes approximately \$500 per year to pay for software
+and supplies.  Supplies include things like power cables, KVM cables
+and switches, backup tapes and disks, and other miscellaneous item
+that will be needed to maintain the operation of our
+equipment. Computer software includes desktop windows software (e.g.,
+Adobe products) and compilers for the Windows OS.  During year 2, we
+include \$2,500 for the purchase of additional disk space for the
+local MEME Suite webserver.
+ 
+\paragraph{Consortium/contractual costs}
+A subcontract is included for the University of Queensland.  Please
+see the subcontract budget justification for details.
+
+\clearpage
+
+% This scope of work page is for the UW only.
+\section*{Scope of Work---University of Queensland subcontract}
+
+The University of Queensland subcontract supports Dr.\ Bailey and Dr.\
+Hawkins work on maintaining and developing the MEME Suite software.
+Their efforts will focus primarily on Aim 2 (integrating epigenetic
+data resources) and Aim 4 (Incorporating existing algorithmic
+advances), though they will also work on Aims 1 and 3.  Jointly with
+the UW, the UQ team will continually improve the software
+documentation, provide user support, and maintain the web server
+databases.
 
 \end{document}
 
