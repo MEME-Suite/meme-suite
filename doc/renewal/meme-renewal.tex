@@ -559,9 +559,9 @@ bailey:searching}.  MCAST, as well as Beadstring and MIAO, falls into
 the latter category.  The HMM approach is more theoretically rigorous
 and offers more accurate statistics than the relatively {\em ad hoc}
 sliding window approach.  The discriminative approach, on the other
-hand, can be well justified by necessarily requires as input a
-collection of sequences that are known not to contain regulatory
-modules, and an accurate such collection is often difficult to obtain.
+hand, necessarily requires as input a collection of sequences that are
+known not to contain regulatory modules, and such a collection is
+often difficult to obtain.
 
 As a tool for modeling protein families, the MEME Suite HMM-based
 search tools are unique.  The most closely related tools are HMMER
@@ -641,13 +641,13 @@ to XML-ize the output of the remaining MEME Suite tools.
 In the process of converting to XML, we greatly improved the MEME
 output format, adding sequence logos \cite{schneider:sequence}, which
 are a superior visualization tool for motifs.  We produce our logos on
-the fly a locally developed static C library.  The library enables the
-creation of standard sequence logos, as well as novel ``alignment
-logos" (see Fig.~\ref{figure:tomtom}A) in either PNG or EPS format.
-We use standard logos in the output of MEME and alignment logos in the
-output of Tomtom.  We also added to the MEME output a button for each
-motif that pipes it to the Tomtom webserver, where it can be compared
-to databases of known transcription factor motifs.
+the fly using a locally developed static C library.  The library
+enables the creation of standard sequence logos, as well as novel
+``alignment logos" (see Fig.~\ref{figure:tomtom}A) in either PNG or
+EPS format.  We use standard logos in the output of MEME and alignment
+logos in the output of Tomtom.  We also added to the MEME output a
+button for each motif that pipes it to the Tomtom webserver, where it
+can be compared to databases of known transcription factor motifs.
 
 We have taken advantage of the OPAL framework
 (\url{http://nbcr.net/services/opal}) to design better, more flexible
