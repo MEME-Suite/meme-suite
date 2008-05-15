@@ -222,40 +222,94 @@ and understanding these motifs is fundamental to building models of
 cellular processes at the molecular scale and to understanding the
 mechanisms of human disease.
 
+% 1044 cites for Fitting a mixture model ...
+%  251 cites for Value of prior knowledge ...
+%  352 cites for Unsupervised learning of ...
+%   29 cites for MEME: discovering and ...
+
 \meme\ \cite{bailey:fitting} finds motifs in unaligned collections of
 DNA and sequence motifs.  Initially described in 1994, \meme\ has been
 continually maintained and improved in the ensuing 14 years
 \cite{bailey:value, bailey:discovering2, bailey:meme} and is now probably the
 most widely used motif discovery tool, with a total of 1676 citations
 in Google Scholar and 800 users per month submitting over 200 queries
-per day to the \meme\ web service in 2007.  Over the years, \meme\ has
-been augmented with complementary tools for searching for motifs
-individually and in combination \cite{bailey:methods, grundy:metameme,
-grundy:bayesian, bailey:searching}.  During an initial R01 grant
-funded under this program, these tools were integrated into the MEME
-Suite, and the MEME Suite code was engineered to allow for better
-extensibility and interoperability.
-% 1044 cites for Fitting a mixture model ...
-%  251 cites for Value of prior knowledge ...
-%  352 cites for Unsupervised learning of ...
-%   29 cites for MEME: discovering and ...
+per day to the \meme\ web service in 2007.  \meme\ has been used
+to discover novel motifs encoding many types of biological signals 
+including transcription factor binding sites 
+\cite{Johnson2007, Macisaac2006, harbison:transcriptional},
+long/short interspersed nuclear elements (LINES and SINES) 
+\cite{Naik2008}, protein family markers \cite{Davids2006, Yang2006} and
+allergenic protein markers \cite{Saha2006b}, to name a few.
 
-This renewal proposal describes our plans to further improve the MEME
-Suite.  In the second phase of the project, we will leverage the
-software engineering improvements accomplished in phase one to 
-greatly improve the utility of the MEME Suite tools.  In particular,
-the improved software engineering will allow us to incorporate a large
-number of technical improvements in the motif discovery and motif
-search algorithms contained in the package, insuring that they remain
-the best of their kind.  Additionally, we will incorporate the
-use of epigenetic data into the algorithms.  This will increase their
-power to uncover biological signals, as shown by previous research
-by us and others.  We will also add further software engineering
-improvements to expand the usability of the tools and to improve
-their integration with bioinformatics tools external to the MEME
-Suite.
+% tlb rewrote
+An R01 grant funded under this program allowed us to increase the
+value of \meme\ to the biological research community by creating
+the MEME Suite of motif-based sequence analysis tools.  
+As part of that project, we added graphics to the \meme\ output, 
+made the free web server more user-friendly,
+improved the user documentation and user support, standardized the
+design and implementation of the code and made the output readable by other
+algorithms by encoding it in XML.  Equally as important, we
+integrated \meme\ with a large number of new and existing
+motif-based tools.  Some of these tools allow the user to search
+sequence databases using single motifs or groups of motifs discovered
+by \meme\ or taken from curated motif databases
+\cite{bailey:methods, grundy:metameme, grundy:bayesian, bailey:searching}.  
+This kind of motif search has many uses in biology including
+identifing transcription factor binding sites, locating
+cis-regulatory modules and predicting protein family members and their
+interrelationships.  We also integrated a new tool (Tomtom) for comparing
+newly-discovered DNA motifs to known transcription factor binding site motif
+databases.  This allows the biologist to make predictions about the
+identity of transcription factors regulating a set of genes.
 
-This proposal focuses on the following five specific aims:
+Our philosophy in developing the MEME Suite was to insure that
+all of the individual tools can interoperate in an extremely easy-to-use
+fashion.  This was accomplished by providing web-based interfaces and web-based
+output for each of the tools, allowing the output of one tool to
+be sent to another tool by simply clicking a button on a the web-based
+output.  This design allows the biologist to, for example, use motifs
+discovered by \meme\ to search a sequence database or a database known
+motifs without having to install any software or manipulate any data
+files.  To implement this, we engineered all the tools to use
+uniform data formats and created a uniform web server design to
+allow the output of one tool to be sent seamlessly for analysis by
+another tool in the MEME Suite.
+
+The goal of this renewal proposal is the continued development
+and maintenance of the MEME Suite of motif-based sequence analysis
+tools to insure that they remain state-of-the-art.
+The software engineering improvements accomplished under the original 
+grant will greatly facilitate achieving this goal.
+For example, we intend to update the MEME Suite 
+tools to use new high-throughput epigenetic data that is rapidly
+becoming available as a complement to sequence data in sequence motif
+discovery and motif search.  We introduced a high degree of code-sharing 
+among the tools in the original project, and this will make it much easier
+to add the use auxiliary information sources (e.g., histone methylation data)
+to all of the tools simultaneously.  In the realm of motif discovery
+algorithms, several refinements have recently been introduced by other
+authors.  Unfortunately for biologists, in many cases the new
+algorithms are far less available and easy to use than the MEME Suite 
+\meme\ and GLAM2 algorithms, nor are their results as easily used in
+subsequent motif searches.  We have identified numerous enhancements of
+this kind that we will incorporate into the \meme\ suite
+motif discovery algorithms, thus leveraging the recent investment in
+the user-interfaces, web servers and interoperability of the MEME Suite
+tools, making these advances quickly available to biologists.
+We have also identified a number of independently-developed sequence
+analysis tools that are complementary to those of the MEME Suite.
+We will work with their authors to make them interoperable with the MEME
+Suite tools, and add direct connections to them (and from them) to the
+MEME Suite tools.  The web server architecture and standards 
+we implemented in the original project will make this task relatively easy.
+These and further software engineering improvements that we intend to add 
+will greatly expand the usefulness to biologists of the MEME Suite tools as well
+as that of the external tools we will integrate into the suite.
+
+This renewal proposal focuses on the following five specific aims:
+
+% tlb end modifications
 
 \begin{enumerate}
 
@@ -1674,7 +1728,7 @@ structure of DNA and protein sequences.
 % Rename the bibliography section.
 \bibliographystyle{plainnat}
 \renewcommand{\refname}{Literature Cited}
-\bibliography{refs}
+\bibliography{refs,tmp}
 
 \clearpage
 
