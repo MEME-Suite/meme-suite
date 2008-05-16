@@ -283,9 +283,9 @@ grant will greatly facilitate achieving this goal.
 For example, we intend to update the MEME Suite 
 tools to use new high-throughput epigenetic data that is rapidly
 becoming available as a complement to sequence data in sequence motif
-discovery and motif search.  We introduced a high degree of code-sharing 
-among the tools in the original project, and this shared code will make it much easier
-to add the use of auxiliary information sources (e.g., histone methylation data)
+discovery and motif search.   In the original project, we introduced a high degree of code-sharing 
+among the tools, and this shared code will make it much easier
+to add the use of auxiliary information sources (e.g., histone modification data)
 to all of the tools simultaneously.  In addition, in the realm of motif discovery
 algorithms, several refinements have recently been introduced by other
 authors.  Unfortunately for biologists, in many cases the new
@@ -294,7 +294,7 @@ in the MEME Suite, nor are the results of these new algorithms as easily used in
 subsequent motif searches.  We have identified numerous enhancements of
 this kind that we will incorporate into the \meme\ suite
 motif discovery algorithms, thus leveraging the recent investment in
-the user-interfaces, web servers and interoperability of the MEME Suite
+the user interfaces, web servers and interoperability of the MEME Suite
 tools, making these advances quickly available to biologists.
 We have also identified a number of independently-developed sequence
 analysis tools that are complementary to those of the MEME Suite.
@@ -342,8 +342,9 @@ This renewal proposal focuses on the following five specific aims:
   straightforward manner.  The goal will be to allow 
   biologists to easily combine MEME Suite and non-MEME Suite tools
   in their motif-analysis pipeline.  We intend to implement interfaces
-  for the cis-regulatory module detectors Cluster-Buster \cite{frith:cluster-buster} 
-  and Possum \cite{fu:motifviz}; over-represented binding site detectors
+  for the cis-regulatory module detector Cluster-Buster \cite{frith:cluster-buster}; 
+%  and Possum \cite{fu:motifviz};
+  over-represented binding site detectors
   CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}; 
   and discovery algorithm WebMOTIFS \cite{romer:webmotifs}.
 % FIXME[Tim]: Possum is mentioned here but not in the main text.
@@ -438,11 +439,11 @@ database of known motifs.  Tomtom performs motif comparison.  Finally,
 the goal of the motif search task is to identify occurrences of known
 motifs (perhaps discovered using a motif-discovery algorithm) in a
 database of DNA or protein sequences.  A variety of MEME Suite
-tools---FIMO, MAST, Beadstring, \mcast\ and MIAO---address the motif
+tools---FIMO, GLAM2SCAN, Motiph, MAST, Beadstring, \mcast\ and MIAO---address the motif
 search task.
 
-Each of the motif-based computational tasks listed above--discovery, comparison
-and search--can yeild significant biological insights.  Motif discovery, can,
+Each of the motif-based computational tasks listed above---discovery, comparison
+and search---can yield significant biological insights.  Motif discovery can,
 for example, identify the binding specificity of a transcription factor
 from chromatin immunoprecipitation data \cite{harbison:transcriptional} or locate
 peptide regions responsible for thermal stability \cite{la:using}.
@@ -482,7 +483,7 @@ The tools in the MEME Suite use probabilistic models to represent
 motifs and sequences containing motifs.  For example, a DNA motif is
 represented by a ``position-specific probability matrix'' (PSPM) that
 specifies the probability of each of the four DNA nucleotides in each
-position of the motif (see Fig.~\ref{fig:motif}).  Under this model,
+position of the motif (see Figure~\ref{fig:motif}).  Under this model,
 the probability of an occurrence of a motif is the product of the
 probabilities of each of the letters it contains:
 \begin{eqnarray}
@@ -493,7 +494,7 @@ For example, the probability of the sequence {\tt TATATT} would be
 $$
 p(\mbox{\tt TATATT}) = P_{T, 1} P_{A, 2} P_{T, 3} P_{A, 4} P_{T, 5} P_{T, 6}
 $$
-under the model given in Fig.~\ref{fig:motif}.
+under the model given in Figure~\ref{fig:motif}.
 
 The PSPM motif representation has the power to model both degenerate
 (allowing mutations) and non-degenerate motifs.  For modeling protein
@@ -501,7 +502,7 @@ or DNA binding sites, this representation has a natural connection to
 the thermodynamic properties of the binding system \cite{stormo:information}.
 This motif representation cannot {\em directly} model motifs with
 insertions or deletions.  However, the MEME Suite allows two or more
-motif models to be combined into a sequence model that models the
+motif models to be combined into an HMM that models the
 motifs and the ``spacer'' sequence between them.  Additionally,
 the MEME Suite contains a motif discovery program (GLAM2 \cite{frith:discovering}) 
 and a motif search program (GLAM2SCAN) that model ``gapped motifs'' 
@@ -520,8 +521,8 @@ high information content.
 
 \meme\ (\underline{M}ultiple \underline{E}M for \underline{M}otif
 \underline{E}licitation) is a model-based algorithm that uses the
-expectation maximization algorithm (EM) to search for motifs with
-optimal information content.  The \meme\ algorithm was written by
+expectation maximization algorithm to search for motifs with
+maximal information content.  The \meme\ algorithm was written by
 Timothy Bailey with input from Charles Elkan and Michael Gribskov.
 The program was parallelized for use on a supercomputer by William
 Noble\footnote{Formerly William Noble Grundy: see
@@ -531,8 +532,8 @@ algorithms in that it uses both {\em global} and {\em local} search
 strategies to more thoroughly and efficiently search the space of
 possible motifs.  Most model-based approaches use only {\em global}
 search.  The global and local search portions of \meme\ are decoupled,
-which makes \meme\ intrinsically more evolvable than other algorithms,
-as we discuss below.  Compared to some competing algorithms, \meme\
+which makes \meme\ intrinsically more evolvable than other algorithms.
+Compared to some competing algorithms, \meme\
 has the added advantage of finding multiple motifs and of choosing the
 width and number of occurrences of each motif automatically. This
 feature reduces the burden of knowledge on the user of the algorithm.
@@ -540,8 +541,8 @@ feature reduces the burden of knowledge on the user of the algorithm.
 Many successful applications of \meme\ have been reported in the
 literature.  For example, \meme\ has been involved in discovering a
 new extracellular $\beta$-propeller domain \cite{springer:extracellular},
-in characterizing transcription factor binding sites in {\em
-Drosophila} \cite{berman:exploiting}, and a universal protein-protein
+characterizing transcription factor binding sites in {\em
+Drosophila} \cite{berman:exploiting}, and characterizing a universal protein-protein
 interaction motif in eubacterial DNA replication and repair
 systems \cite{dalrymple:universal}.  The papers describing the \meme\
 algorithm have been cited well over 1000 times in the scientific
@@ -583,7 +584,7 @@ seven search tools that support a wide variety of search modes.
 \item The {\bf MAST} algorithm \cite{bailey:methods} scores each
   sequence using the single best match to each motif in the query.
 \item {\bf Beadstring} \cite{grundy:metameme} also requires that each
-  motif occur once, but also requires that the motifs occur in a
+  motif occur once, but additionally requires that the motifs occur in a
   specified order.
 \item {\bf MCAST} \cite{bailey:searching} searches for clusters of
   motifs within a sequence, and can report multiple clusters.  It is
@@ -594,8 +595,8 @@ seven search tools that support a wide variety of search modes.
   times within a sequence and optionally modeling first-order
   dependencies between motif occurrences.
 \end{enumerate}
-Historically, Beadstring, \mcast\ and MIAO were implemented as part of a
-the motif-based hidden Markov model toolkit \meta.  During the
+Historically, Beadstring, \mcast\ and MIAO were implemented as part of
+the motif-based HMM toolkit \meta.  During the
 first phase of this project, these tools were integrated into the MEME
 Suite and now share a common code base.
 
@@ -695,10 +696,10 @@ output format, adding sequence logos \cite{schneider:sequence}, which
 are a superior visualization tool for motifs.  We produce our logos on
 the fly using a locally developed static C library.  The library
 enables the creation of standard sequence logos, as well as novel
-``alignment logos" (see Fig.~\ref{figure:tomtom}A) in either PNG or
+``alignment logos" (see Figure~\ref{figure:tomtom}B) in either PNG or
 EPS format.  We use standard logos in the output of MEME and alignment
 logos in the output of Tomtom.  We also added to the MEME output a
-button for each motif that pipes it to the Tomtom webserver, where it
+button for each motif that pipes the motif to the Tomtom webserver, where it
 can be compared to databases of known transcription factor motifs.
 
 We have taken advantage of the OPAL framework
@@ -708,14 +709,14 @@ MAST, Tomtom, GLAM2, GLAM2SCAN and FIMO.  These applications now
 submit user queries to the service queue of a compute resource, and
 make their results directly available to the user over the web, rather
 than emailing the results files.  The improved webservers do away with
-hard-coded input forms, generating user-input forms on-the-fly using a
+hard-coded input forms, generating user input forms on the fly using a
 common set of CGI scripts.  This strategy allows the output of one
-MEME Suite application to include buttons that the user can press that
+MEME Suite application to include buttons that the user can press to
 pipeline those results to the webserver of another MEME Suite
 application.
 
 During the fourth year of funding, we plan to overhaul the search
-tools Beadstring and MIAO.  These programs build hidden Markov models
+tools Beadstring and MIAO.  These programs build HMMs
 and search with them in a single step, using either a linear topology
 (Beadstring) or a topology that allows for repeated or shuffled motifs
 (MIAO).  The updated tools will have a streamlined user interface,
@@ -739,10 +740,10 @@ disk space in order to accommodate the growing database files.  During
 the third year, we greatly improved the way sequence databases are
 supported.  A single file now specifies the name, characteristics,
 description and source URL for all DNA and protein databases that can
-be scanned by MAST.  This file is accessed dynamically when the MAST
-webserver is invoked to create a pull-down menu listing the available
-databases.  It is also used to generate the documentation for the
-available databases.  Finally, new scripts read this database to
+be scanned by the MEME Suite search tools.  This file is accessed dynamically
+by the webserver to create a pull-down menu listing the available
+databases.  The file is also used to generate the documentation for the
+available databases.  Finally, new scripts read this file to
 automatically download newer versions of the databases on a regular
 basis.  This new design greatly simplifies database maintenance.
 
@@ -808,7 +809,7 @@ database shows that Tomtom $p$~values are accurate within a factor of
 2 across five orders of magnitude.  We created a web server that
 allows users to search with MEME motifs against the JASPAR, TRANSFAC,
 SCPD and MacIsaac yeast motif databases.  MEME output forms currently
-include a button so that users can use conveniently Tomtom to compare
+include a button so that users can conveniently use Tomtom to compare
 their motifs to curated databases of motifs stored at the MEME web
 server.
 
@@ -842,9 +843,9 @@ In addition to the tools described above, we have developed a new
 discriminative motif discovery algorithm, DEME
 \cite{redhead:discriminative}, aimed at improved discovery when
 sequences known not to contain the motif are available, such as with
-ChIP-chip experiments to discover transcription factor binding sites
+ChIP-chip experiments to discover transcription factor binding sites.
 In addition, DEME can find motifs that are present in different
-variants in two sets of sequences.  Such motifs may be key indicators
+variants between two sets of sequences.  Such motifs may be key indicators
 of sequence function in proteins.
 
 In a separate project, Tim Bailey's lab developed the GONOME software
@@ -878,7 +879,7 @@ motifs.
 A & B \\
 \end{tabular}
 \end{center}
-\caption{Monthly MEME Suite usage on the SDSC web server.}
+\caption{{\bf Monthly MEME Suite usage on the SDSC web server.}}
 \label{fig:usage}
 \end{figure}
 
@@ -900,7 +901,7 @@ the period of the original grant (July 2005 to the present),
 especially in terms of the total number of runs submitted by users
 each month.
 
-The initial funding period for this project has increased the
+In summary, the initial funding period for this project has increased the
 productivity of users of the \meme\ Suite by improving the power of
 the tools and by providing more rapid and convenient results.  We are
 requesting a renewal of these funds in order to further improve the
@@ -939,24 +940,24 @@ be hazardous to personnel and the precautions to be exercised.}
 Traditionally, web based applications have allowed only a very basic
 user interface.  Web pages depended on a few standard HTML tags with a
 very limited repertoire of behavior: hypertext links, simple buttons,
-text input fields, and selection lists. The appearance and behavior of
-these controls is determined by the browser and cannot be altered by
+text input fields and selection lists. The appearance and behavior of
+these controls was determined by the browser and could not be altered by
 the web application developer.
 
 During the last five years several technologies have entered common
 use which allow the construction of web pages with user interfaces as
 flexible and rich as those associated with stand-alone desktop
 applications.  The new supporting technologies include Cascading Style
-Sheets (CSS), XML, and JavaScript.  Collectively, this family of
+Sheets, XML, and JavaScript.  Collectively, this family of
 technologies has come to be referred to as AJAX, for Asynchronous
 JavaScript and XML.  AJAX enables useful user interface controls like
 pull-down menus, pop-up windows, tree controls, and interactive
 graphics. Entire sections of the web page can be hidden or displayed
-in response to the user's choices.  In addition AJAX, allows portions
+in response to the user's choices.  In addition, AJAX allows portions
 of a web page to be updated with information from a server, but
 without requiring the entire page to be refreshed.  This capability
 reduces the latency between the user's actions and the application's
-response.  AJAX is now in ubiquitous use in the commercial world, and
+response.  AJAX is now in ubiquitous use in the commercial world and
 is at the heart of applications like Google Maps.
 
 One of the implicit goals of any software application is to help the
@@ -982,12 +983,12 @@ Suite search tools.  JASPAR contains several component databases, so
 selecting a motif requires naming both the motif and the host
 database.  An older style interface might simply provide a link to the
 JASPAR web site.  The user would navigate to the JASPAR site, look up
-the name of the database and the id of the motif, then navigate back
-to the MEME web site, and enter the database name and motif id into
+the name of the database and the identifier of the motif, then navigate back
+to the MEME web site, and enter the database name and motif identifier into
 the Tomtom text fields.  Using AJAX, a user interface can be
 constructed that will display a pop-up window listing the available
 JASPAR databases, and which would support browsing their contents. When
-the pop-up window is closed, the database name and motif ID will
+the pop-up window is closed, the database name and motif identifier will
 automatically be entered into the appropriate Tomtom fields.
 
 \subsubsection{Web server interoperability}
@@ -1020,7 +1021,7 @@ from motif discovery to motif search and motif comparison.
 \subsubsection{Assembling input data sets}
 
 Most users interact with the MEME Suite web pages by providing as
-input a collection of sequences that they believe contains one or more
+input sequence set that they believe contains one or more
 motifs.  The process of collecting these sequences is left to the
 user.  In the next phase of this project, we will add functionality to
 the MEME Suite web interface that assists users in collecting the
@@ -1097,7 +1098,7 @@ DNaseI hypersensitive site that is active in CaCo2, GM and SKnSH cell
 lines, but inactive in CD4, and HeLa cell lines.
 
 In addition to allowing users to specify genomic coordinates in their
-input files, we will users to apply the various MEME Suite search
+input files, we will allow users to apply the various MEME Suite search
 tools to genome sequences, and we will add links from the resulting
 CisML output directly to the UCSC Genome Browser.
 
@@ -1144,7 +1145,7 @@ run.  The IP address from which the search originates will be stored,
 and users who submit large numbers of jobs will receive lower overall
 priority.
 
-Fourth, for some of the more intensively used search tools, we will
+Fourth, we will
 implement BLAST-style heuristic approximation algorithms that allow
 for much faster database search at the expense of an optimality
 guarantee.  This is especially important for searches of large 
@@ -1241,7 +1242,7 @@ when applied to the task of \emph{in silico} transcription factor
 binding site (TFBS) prediction.  As an initial comparison of these
 types of information, we predicted Klf4 TFBSs in the mouse genome
 using a standard position weight matrix approach (as used in MEME
-Suite tools FIMO and MAST), and filtered the results using histone 3
+Suite tools FIMO and MAST) and filtered the results using histone 3
 lysine 4 trimethylation data (H3K4me3) for mouse embryonic stem (ES)
 cells \cite{mikkelsen:genome}.  For each base pair in the genome, we
 computed the position weight matrix score, and we used the H3K4me3
@@ -1259,8 +1260,8 @@ less than 4 (units are arbitrary, see \cite{mikkelsen:genome}) is
 superior to a filter based on TSS proximity.  Similar results were
 observed for several other TFs, including Nanog and Oct4 (data not
 shown).  Furthermore, ES cell histone methylation data gives greater
-accuracy at predicting bound TFs in ES cells than in Murine embryonic
-fibroblasts (MEF) cells, and vice versa (data not shown).  Thus, the
+accuracy at predicting bound TFs in ES cells than in murine embryonic
+fibroblast cells, and vice versa (data not shown).  Thus, the
 rapidly accumulating histone modification data for various tissues and
 species will improve motif search predictions of tissue-specific
 binding of TFs.
@@ -1272,7 +1273,6 @@ with H3K4me3 data in Figure~\ref{fig:k4_perform}.  Indeed, filters
 based on evolutionary conservation (e.g., Phastcons scores
 \cite{siepel:phylogenetic}) are commonly used to pre-process sequence
 sets prior to motif analysis \cite{kellis:sequencing}.
-% FIXME: Additional cites here?
 A similar strategy could be used, for example, to focus analysis on
 experimentally validated promoter regions, methylated regions, DNaseI
 hypersensitive sites, or some combination thereof.  Although simple in
@@ -1297,16 +1297,16 @@ ENCODE Data Analysis Center.  As such, members of the Noble Lab are
 already intimately familiar with the ENCODE data and with its
 representation and manipulation via the UCSC Genome Browser.  We will
 leverage this local expertise to provide MEME Suite users with the
-ability to select and filter their data sets--both the input sequence
+ability to select and filter their data sets---both the input sequence
 sets for motif discovery and the sequence databases for motif
 search---on the basis of UCSC data sets.
 
 In parallel with this simple filtering approach, we will study the
-best way to {\em encode} the myriad types of epigenetic modification
+best way to encode the myriad types of epigenetic
 data into a form usable by motif-based algorithms.  We suspect that
 encoding the data in the form of priors, as described under Aim 4,
 will provide better specificity than a strict filter.  Probabilistic
-priors have been previously used with {\em predicted} nucleosome
+priors have been previously used with predicted nucleosome
 occupancy data to improve motif discovery \cite{narlikar:nucleosome,
 narlikar:nucleosome-guided}.  We will also consider various
 machine-learning approaches such as naive Bayes, probabilistic neural
@@ -1322,12 +1322,12 @@ Suite.  If, as we suspect, positional priors can be used to accomplish
 this goal, then the integration will be greatly facilitated by work in
 the first year done under Aim 4.  For motif discovery from data
 sources that rank genes (e.g., microarray or ChIP-chip data), we will
-create a ``discriminative" prior for each input set of sequences using
+create a discriminative prior for each input set of sequences using
 the priors designed for motif search (above) to detect sequence
 patterns with relatively high prior probability in highly ranked
-genes.  This will be complementary to other work done under Aim 4,
+genes.  This effort will be complementary to other work done under Aim 4,
 where we will have adapted the \meme\ and GLAM2 motif discovery
-algorithms to use ranked lists of sequences {\em without} the
+algorithms to use ranked lists of sequences without the
 additional use of epigenetic data.  It is reasonable to assume that
 the two additional sources of information--ranking of genes and
 epigenetic data--will have a synergistic effect in the discovery of
@@ -1341,19 +1341,9 @@ databases supported by the MEME Suite motif search tools.  As with
 sequence databases, the curation and support of epigenetic databases
 will be an ongoing effort.  The curated databases will be used to
 train our priors.  We will then modify the web forms of each of the
-MEME Suite motif search tools to allow the user to choose the
+MEME Suite motif tools to allow the user to choose the
 appropriate prior, specifying it by the species and tissue type from
 which it was derived.
-% FIXME[Tim]: I'm confused -- the prior is not for search, but for
-% discovery, right?
-The motif discovery algorithm web forms will
-similarly be modified to allow selection of one of the supported
-epigenetic data sources.
-% FIXME[Tim]: I'm also confused by this -- how does selecting an
-% epigentic data source help in motif discovery?
-
-% FIXME: We need to end with a whizbang sentence that says
-% what impact this aim will have on the user.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1379,7 +1369,7 @@ to integrate the MEME Suite with external tools and resources.  We will
 target tools that complement the algorithms available in the MEME
 Suite.
 We will carry out these integrations 
-by providing connections (via the Internet) between MEME Suite tools
+by providing connections (via the internet) between MEME Suite tools
 and the web servers of external tools.  This approach will reduce the
 computational requirements of the MEME Suite web server because jobs will
 be run on the web servers of the external tools.  We have had great 
@@ -1416,7 +1406,7 @@ The MEME Suite includes an application for detecting clusters of
 transcription factor binding sites, MCAST \cite{bailey:searching}.
 Several similar applications have been developed by other researchers.
 One in particular, Cluster-Buster \cite{frith:cluster-buster}, uses a
-significantly different approach, and is therefore complementary to
+significantly different approach and is therefore complementary to
 MCAST.  We propose, therefore, to provide a common interface for
 searches using both MCAST and Cluster-Buster.
 
@@ -1507,8 +1497,8 @@ to incorporate into \meme\ using our existing code.  Incorporating
 positional priors will require a bit more effort.  However, given the
 importance and increasing availability of this type of data, we
 believe the effort required to support positional priors will be
-justified.  In particular, ``discriminative" positional priors seem
-extremely promising.  For instance, the (current) best algorithm for
+justified.  In particular, discriminative positional priors seem
+extremely promising.  For instance, the current best algorithm for
 predicting TF motifs in yeast ChIP-chip data, PRIORITY-DN
 \cite{narlikar:nucleosome-guided}, uses a prior trained to favor DNA
 ``words" that are predicted to be less occupied by nucleosomes in sets
@@ -1529,7 +1519,7 @@ experiment or the number of tags in a ChIP-seq \cite{robertson:genome}.
 The DRIM algorithm \cite{eden:discovering} searches for regular expression
 motifs that preferentially match sequences with high scores.
 In yeast ChIP-chip data, this algorithm is nearly as effective as
-PRIORITY-DN, and significantly better than \meme.  We have conducted
+PRIORITY-DN and significantly better than \meme.  We have conducted
 preliminary tests that show that a similar strategy can be 
 incorporated into the \meme\ algorithm.  We will modify \meme\
 to allow it to independently search for motifs in
@@ -1603,7 +1593,7 @@ questions and to fix bugs in a timely fashion.
 
 We intend to continue the current model of user support.
 User questions and suggestions sent to \url{meme@nbcr.net} will
-be received by the PI's, Charles Grant and by members of Wilfred
+be received by the PIs, Charles Grant and by members of Wilfred
 Li's group at the San Diego Supercomputer Center (SDSC), where the primary
 MEME Suite Web Server resides.
 Past experience suggests that most user requests will concern issues
@@ -1620,8 +1610,8 @@ particular applications of the tools.
 These questions can lead to scientific collaborations
 between the users of the suite and the PIs.
 
-The answers to frequently asked questions will be placed on the MEME Suite
-User Forum to minimize the support effort.  We will continue
+The answers to frequently asked questions will continue to be placed on the MEME Suite
+User Forum, with the goal of minimizing our support effort.  We will continue
 to fix reported bugs as soon as possible, assigning them to
 the most appropriate programmer in one of the two PIs' groups.
 
@@ -1632,7 +1622,7 @@ algorithms.
 In addition, a tutorial about the \meme, \mast\ and \mcast\ tools was
 published in {\em Current Protocols in Bioinformatics}
 \cite{bailey:discovering2}, 
-and a tutorial for \meta\ will be written
+and a tutorial for the MEME Suite search tools will be written
 during the final year of the initial funding period.  During the
 proposed funding period, both the online documentation and the
 tutorials will be continually updated to reflect the availability of
@@ -1641,7 +1631,7 @@ new features (Aims 1 and 2) and new tools (Aims 3 and 4).
 \paragraph{Database maintenance}
 Seven of the tools in the MEME Suite are used for searching databases
 of protein or DNA sequences.  Supporting these tools requires keeping
-sequence databases up-to-date and adding new databases for organisms
+sequence databases up to date and adding new databases for organisms
 as they become available.  During the initial phase of the award, the
 script that automatically maintains the MEME mirror of relevant NCBI
 databases was revised and extended.  During the proposed funding
@@ -1652,7 +1642,7 @@ Aim 1) and various motif databases, including JASPAR
 of TRANSFAC \cite{wingender:towards}.
 
 \paragraph{Additional web server at University of Queensland}
-Currently the MEME Suite is supported by one publicly available web
+Currently, the MEME Suite is supported by one publicly available web
 server hosted at the San Diego Supercomputer Center.  In year one of
 the renewal, we will purchase a high-end, multi-CPU workstation to
 host an additional web server for the suite at the University of
