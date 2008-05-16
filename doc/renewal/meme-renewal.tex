@@ -562,7 +562,10 @@ observed similarity relative to a zero-order Markov background model.
 Our computational experiments demonstrate that the statistical scoring
 procedure improves Tomtom's performance relative to existing motif
 comparison tools.  Tomtom is now available as part of the MEME Suite
-web interface.
+web interface.  The web interface allows users to search several extensive
+collections of transcription factor binding site motifs including
+Transfac, JASPAR, SCPD and the MacIsaac Yeast Regulatory 
+Map~\cite{macisaac:improved}.
 
 \subsection{Motif-based search}
 
@@ -1160,6 +1163,26 @@ The complete motif score of high-scoring locations will then
 be computed.  We will incorporate these modules into each of
 the motif search tools in the MEME Suite.
 
+\subsubsection{Extending motif comparison capabilities}
+
+Tomtom currently can search databases of DNA motifs to answer the question 
+``is my motif similar to anything previously reported?"  
+The Tomtom web service allows the user to query several compiled databases 
+of transcription factor binding site motifs in this way.  We will 
+continue to add new databases of DNA motifs to Tomtom's list of searchable 
+databases as they become available.  In particular, we anticipate 
+that (partial) databases of the binding motifs of transcription factors 
+in several model species such as {\em Drosophila melanogaster} and 
+{\em Mus musculus} will become available over the next few years.
+
+Protein researchers would also like to be able to determine if their motifs are similar to any known motifs.  Several databases of protein motifs currently exist, so we will modify Tomtom to be able to search protein databases.  
+At a minimum, we will enhance the Tomtom web service to allow searching the 
+BLOCKS database~\cite{henikoff:automated}.
+Other protein motif databases exist (e.g., ELM~\cite{puntervoll:elm})
+that represent motifs in formats other that PSPMs, and we
+will attempt to convert these databases to Tomtom's required format 
+and make them available for searching by Tomtom as well.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 2
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1672,6 +1695,7 @@ Aim & Task & \multicolumn{4}{c}{Year}\\
 1 & Assembling input data sets              &   & N & N \\
 1 & Displaying results in genomic context   &   &   & N & N \\
 1 & Supporting large-scale searches         & N & BN & BN & BN \\
+1 & Extending motif comparison capabilities & B & B  & B  & B \\
 \hline
 2 & Allow filtering on the basis of UCSC data     & N \\
 2 & Develop suitable encodings of epigenetic data & & B \\
