@@ -16,7 +16,7 @@ use LWP::UserAgent;
 use HTTP::Request;
 use HTTP::Response;
 
-# This subroutine fetches the list of databases from the web server URL
+# This subroutine fetches the list of desired databases from the web server URL
 sub fetch_db_list() {
   my $url = "@SITE_URL@/cgi-bin/get_db_list.cgi";
   my $ua = LWP::UserAgent->new();
@@ -42,11 +42,11 @@ sub download_blastdb ($$) {
 
   my $update_blastdb_path = file_in_path("update_blastdb.pl");
   if ($update_blastdb_path eq "") {
-    die "Failed to download $db_root, update_blastdb.pl could not be found\n";
+    die "FAILED to download $db_root, update_blastdb.pl could not be found\n";
   }
   my $fastacmd_path = file_in_path("fastacmd");
   if ($fastacmd_path eq "") {
-    die "Failed to convert $db_root to FASTA, fastacmd could not be found\n";
+    die "FAILED to convert $db_root to FASTA, fastacmd could not be found\n";
   }
 
   system "$update_blastdb_path $db_root";
@@ -106,7 +106,7 @@ sub parse_source($) {
 # file is expected to be in the form: host/path/base_name.suffix, for example,
 # ftp.ncbi.nih.gov/genbank/rel153.fsa_aa.gz. It returns an array of two
 # values, ($error_status, $message). $error status should be 1 if an error
-# occurred and 0 otherwise. $messaage will be a string which may contain an
+# occurred and 0 otherwise. $message will be a string which may contain an
 # explanatory message. If the remote file was not downloaded because its 
 # modification timestamp matches that of the local destination file,
 # $error_status will be 0, and $message will contain:
@@ -122,9 +122,10 @@ sub update_file($$$) {
   my $error_status = 0;
   my $downloaded_update = 0;
   my $mtime_for_remote_file = 0;
+  my $tmp_file_name = "update_db.$$.tmp";
 
   # Break up the source string into its component pieces.
-  (my $host, my $path, my $base_name, my $suffix)  = parse_source($source);
+  (my $host, my $path, my $base_name, my $suffix) = parse_source($source);
 
   # Check if local file already exists. 
   # If so, we require that it must be an ordinary file
@@ -170,7 +171,7 @@ sub update_file($$$) {
         }
       }
 
-      #Move to the appropriate directory.
+      # Move to the appropriate directory.
       if (! $error_status) {
         $result = $ftp->cwd($path);
         if (! $result) {
@@ -179,13 +180,55 @@ sub update_file($$$) {
         }
       }
 
+      # See if we are getting a single file or a bunch of files
+      # by checking if the base_name has wildcards * or ?.
+      # If a bunch, files will be concatenated together.
+      # Wild cards are not supported for compressed files.
+      my $multi_file = ($base_name =~ /[\*\?]/) ? 1 : 0;
+      my @multi_file_list;
+      if ($multi_file && $suffix ne "") {
+        $error_status = 1;
+        $message = "Wild cards not supported for compressed files.";
+      }
+
       # If the local destination file doesn't exist, or if it does exist
       # but is older then the server source file, download the source file
       # from the server.
       if (! $error_status) {
-        $mtime_for_remote_file = $ftp->mdtm("$base_name$suffix");
+        # get the time stamp for the remote file
+        if ($multi_file) {
+          # get the list of files and their largest time stamp
+          @multi_file_list = $ftp->ls("$base_name$suffix");
+          my ($file, $mtime);
+          $mtime_for_remote_file = 0;
+          foreach $file (@multi_file_list) { 
+            $mtime = $ftp->mdtm("$file");
+            $mtime_for_remote_file = $mtime if ($mtime > $mtime_for_remote_file);
+            # print "ls: $file $mtime\n";
+          }
+          # print "time $mtime_for_remote_file\n";
+        } 
+        else {
+          $mtime_for_remote_file = $ftp->mdtm("$base_name$suffix");
+        }
+
+        # download the file (or files) to a temporary file
         if (! $local_filename_exists or ($mtime_for_remote_file != $mtime_for_local_file)) {
-          $result = $ftp->get("$base_name$suffix");
+          if ($multi_file) {
+            my $file;
+            foreach $file (@multi_file_list) { 
+              my $app_file_name = $tmp_file_name . ".app";
+              $result = $ftp->get($file, "$app_file_name");
+              system("cat $app_file_name >> $tmp_file_name");
+              # system("ls -l $tmp_file_name $app_file_name");
+              unlink $app_file_name;
+              last unless $result;
+            }
+          }
+          else {
+            $result = $ftp->get("$base_name$suffix", "$tmp_file_name$suffix");
+          }
+          
           if (! $result) {
             $error_status = 1;
             $message = "Unable to get $base_name$suffix from $path on $host.";
@@ -201,7 +244,6 @@ sub update_file($$$) {
       }
 
       $ftp->quit();
-
     }
   }
 
@@ -209,37 +251,25 @@ sub update_file($$$) {
   if ($downloaded_update) {
     # Expand source file if necessary
     if ($suffix eq '.Z' or $suffix eq ".gz") {
-      # We want to avoid clobbering the existing file if the expansion fails.
-      # Therefore we expand to a temp file, and rename only if the expansion succeeds.
-      my $temp_filename;
-      (undef, $temp_filename) = tempfile('MEME_DB_XXXX');
-      $result = system "zcat $base_name$suffix > $temp_filename";
+      $result = system "gunzip $tmp_file_name$suffix";
       if ($result) {
-        unlink $temp_filename;
         $error_status = 1;
         $message = "Unable to expand compressed file $base_name$suffix into $dest.";
+        unlink "$tmp_file_name";	# remove partially uncompressed file
       }
-      else {
-        # Rename the temp file to the destination file.
-        $result = rename "$temp_filename", $dest;
-        if ($result == 0) {
-          $error_status = 1;
-          $message = "Unable to rename uncompressed file: $!\n";
-        } else {
-	  $error_status = 0;
-	  $message = "Updated $dest from $source.";
-        }
-      }
-      # Remove the compressed version.
-      unlink "$base_name$suffix";
     }
-    else {
-      if ("$base_name$suffix" ne $dest) {
-        # Rename the source file to the destination file.
-        rename "$base_name$suffix", $dest;
+
+    # rename the temporary file to destination file
+    if ($error_status == 0) {
+      $result = rename "$tmp_file_name", $dest;
+      if ($result == 0) {
+	$error_status = 1;
+	$message = "Unable to rename temporary file: $!\n";
+      } 
+      else {
+	$error_status = 0;
+	$message = "Updated $dest from $source.";
       }
-      $error_status = 0;
-      $message = "Updated $dest from $source.";
     }
 
     # Mark the local file with the time stamp of the remote file;
@@ -256,11 +286,14 @@ sub update_file($$$) {
         `fasta-get-markov < $dest > $dest.bfile`;
       }
     }
+    else {
+      # remove the temporary file if we failed
+      unlink "$tmp_file_name$suffix";
+    }
 
   }
 
   return ($error_status, $message);
-
 }
 
 
@@ -276,7 +309,11 @@ if (! $result) {
 #my $input_file = "@MEMEDIR@/etc/mast_db_names.csv";
 #open(IN, "<$input_file") || die "Can't open file $input_file. \n";
 #while (<IN>) {
-my @lines = split /^/m, fetch_db_list();
+#FIXME
+#my @lines = split /^/m, fetch_db_list();
+my $file = "/home/t.bailey/MEME/trunk/etc/mast_db_names.csv";
+open(IN, "<$file") || die "Can't open file $file\n";
+my @lines = <IN>;
 my $line_number = 0;
 foreach $_ (@lines) {
   $line_number++;
@@ -284,13 +321,12 @@ foreach $_ (@lines) {
     next; 		# skip comments, lines with initial blanks
   }
   # Parse the line
-  chomp;
+  #chomp;
   my @words = split /,/;
   my $len = @words;
   if ($len != 8) {
-    #print STDERR "Missing fields in line $line_number of $input_file\n";
-    print STDERR "Missing fields in line $line_number of db names file\n";
-    print STDERR "Line is: $_";
+    print STDERR "Missing fields in line $line_number of db names file ($len of 8 found)\n";
+    print STDERR "Line is: $_\n";
     print STDERR "No action taken.\n";
     next;
   }
@@ -302,8 +338,9 @@ foreach $_ (@lines) {
   my  $db_long_name = $words[5];
   my  $protein_url = $words[6];
   my  $nucleotide_url = $words[7];
+  chomp $nucleotide_url;
 
-  print STDERR "DB: $db_root\n";
+  print STDERR "\nDB: $db_root\n";
 
   # Download the file(s)
   my $error_status; 
@@ -311,7 +348,7 @@ foreach $_ (@lines) {
   if (uc $is_protein eq "YES") {
     ($error_status, $message) = update_file $protein_url, "$db_root.aa", "p";
     if ($error_status) {
-      print STDERR "Failed to update $db_root.aa. $message\n";
+      print STDERR "FAILED to update $db_root.aa. $message\n";
     }
     else {
       print STDERR "$message\n";
@@ -320,7 +357,7 @@ foreach $_ (@lines) {
   if (uc $is_nucleotide eq "YES") {
     ($error_status, $message) = update_file $nucleotide_url, "$db_root.na", "n";
     if ($error_status) {
-      print STDERR "Failed to update $db_root.na. $message\n";
+      print STDERR "FAILED to update $db_root.na. $message\n";
     }
     else {
       print STDERR "$message\n";
