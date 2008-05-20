@@ -46,6 +46,16 @@
 	font-family: Arial; 
 	color: #000000;
 }
+#main dt {
+	font-size: 12px; 
+	font-family: Arial; 
+	color: #000000;
+}
+#main dd {
+	font-size: 12px; 
+	font-family: Arial; 
+	color: #000000;
+}
 #main li {
 	font-size: 14px; 
 	font-family: Arial; 
@@ -157,6 +167,11 @@ textcopyright {
     color: 220044; 
     font-family: Helvetica; 
     font-size: 11pt;
+}
+
+.command {
+  font-family: Monospace;
+  font-size: 10pt;
 }
 
 hr.progress {
