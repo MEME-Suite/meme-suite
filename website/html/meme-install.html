@@ -82,7 +82,8 @@
             <li><a href="#prerequisite">Prerequisite software</a></li>
             <li><a href="#getting">Getting the source</a></li>
             <li><a href="#patch">Getting and installing the patches</a></li>
-            <li><a href="#sysrequirements">System Requirements</a></li>
+            <li><a href="#sysrequirements">System requirements</a></li>
+            <li><a href="#directories">MEME Suite directories</a></li>
             <li><a href="#installingtar">Installing from a tarball</a></li>
             <li><a href="#installingsvn">Installing from an SVN repository</a></li>
             <li><a href="#parallel">Parallel MEME</a></li>
@@ -90,6 +91,7 @@
             <li><a href="#installexample">Installation Examples</a></li>
             <li><a href="#using">Using MEME Suite</a></li>
             <li><a href="#regresstest">Running regression tests</a></li>
+            <li><a href="#databases">Installing sequence databases</a></li>
             <li><a href="#issues">Known issues</a></li>
             <li><a href="#report">Reporting problems</a></li>
             </ul>
@@ -98,7 +100,7 @@
             <h2><a name="introduction">Introduction</a></h2>
             <p>
             The MEME Suite consists of several command line programs and an optional
-            web application. The web site is implemented using static HTML pages,
+            web site. The web site is implemented using static HTML pages,
             CGI scripts, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
             The SOAP services are provided through
             <a href="http://tomcat.apache.org/">Tomcat</a>,
@@ -121,7 +123,7 @@
             <li>Gzip/gunzip utilities</li>
             </ul>
             <p>
-              If you are installinng the web site you will also need:
+              If you are installing the web site you will also need:
             </p>
             <ul>
             <li>A web server supporting CGI. <a href="http://www.apache.org">Apache</a>
@@ -136,8 +138,8 @@
             servlet.</li>
             <li>Version 1.5.1 of <a href="http://nbcr.net/services/opal/">Opal</a> SOAP
             wrapper servlet.</li>
-            <li>The following perl modules: (most of these will be part of a
-                typical installation of Perl.)</li>
+            <li>The following perl modules: (these will be typically already
+                be available as part of the Perl installation.)</li>
             <ul>
             <li>CGI</li>
             <li>FILE::Basename</li>
@@ -157,11 +159,11 @@
             <ul>
             <li>Version 2.6.0 or later of the <a href="http://xmlsoft.org">libxml2</a> library. 
             If this library is not available
-            MEME will build a copy for its own use, but having this library already installed will
+            the MEME Suite will build a copy for its own use, but having this library already installed will
             greatly speed up the build process.</li>
             <li>Version 1.1 or later of the <a href="http://xmlsoft.org/XSLT/">libxslt</a> library. 
             If this library is not available
-            MEME will build a copy for its own use, but having this library already installed will
+            the MEME Suite will build a copy for its own use, but having this library already installed will
             greatly speed up the build process.</li>
             <li>The convert program from the <a href="http://www.imagemagick.org">ImageMagick</a> package is needed to convert logograms
             from EPS to PNG format .</li>
@@ -192,7 +194,7 @@
 
             <p>
             <strong>Note:</strong>
-            MEME has undergone a lot of changes in version 4.0.0. It is optimized and 
+            MEME has undergone many changes in version 4.0.0. It is optimized and 
             configured for running on Linux servers. It hasn't been fully tested on other platforms, 
             and your feedback is greatly appreciated.  If you'd like to wait until all the kinks to be 
             worked out before trying the current release, please use the previous version
@@ -348,73 +350,172 @@
 
             <p>Disk use:</p>
             <ul>
-            <li>Minimal command line: 2.7 MB</li>
+            <li>Minimal installation including only command line tools: 2.7 MB</li>
             <li>Full web site (not including sequence databases) 23 MB</li>
             </ul>
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
+
+            <h2><a name="directories">MEME Suite Directories</a></h2>
+            <p>
+            Installation of MEME Suite will create the following directories:
+            </p>
+            <pre>
+                bin/    db/    etc/    lib/    LOGS/    web/
+            </pre>
+            <p>The directories contain:</p>
+            <dl>
+            <dt><b>bin/</b></dt>  
+            <dd>MEME Suite executables and scripts</dd>
+
+            <dt><b>db/</b></dt>
+            <dd>this directory or DIR specified by --with-db=DIR option is created.
+                Initially, the database directory is empty, and is filled with the
+                databases after running update_db command.</dd>
+
+            <dt><b>doc/</b></dt>
+            <dd>Supplementary documentation for some of the MEME Suite tools.</dd>
+
+            <dt><b>etc/</b></dt>
+            <dd>contains the following files
+                <ul>
+                <li>mast_db_names.csv - database information listed as comma separated
+                values. Used for running update_db command</li>
+                <li>mast.doc, meme.doc - text files used by a few commands to provide
+                    usage info</li>
+                <li>prior1.plib, prior30.plib - these files are used by MEME</li>
+                </ul></dd>
+
+            <dt><b>lib/</b></dt>
+            <dd>contains common Perl modules</dd>
+
+            <dt><b>LOGS/</b></dt>
+            <dd>directory for temporary files created by mast or MEME when jobs are
+                submitted via web</dd>
+
+            <dt><b>web/</b></dt>
+            <dd>contains static HTML and CGI scripts needed for a web-based access to 
+            the MEME Suite  programs. This directory is only created if the MEME
+            Suite web site is installed.</dd>
+            </dl>
+
+            <p>[<a href="#top"> Top </a>]</p>
+
+            <hr />
+
             <h2><a name="installingtar">Installing from a tarball</a></h2>
             <p>
             It is recommended to create a <strong>meme</strong> user prior to installation.
             Put the tarball you obtained from the web site in a directory where you
             want to build the software. If the software distribution was obtained
             via SVN access please see section 
-            <a href="#installingsvn">Installing from an SVN repository</a></p>
+            <a href="#installingsvn">Installing from an SVN repository</a>.</p>
+            <p>
+            Four steps are required to install the MEME Suite from a distribution tarball:
+            </p>
+            <ol>
+            <li>
+            Unzip and untar the distribution
+            </li>
+            <li>
+            Configure the installation using the <span class="command">configure</span> command.
+            </li>
+            <li>
+            Build MEME Suite using the <span class="command">make</span> command
+            </li>
+            <li>
+            Install MEME Suite using the <span class="command">make install</span> command
+            </li>
+            </ol>
+
+            <h3>1.  Unzip and untar the distribution:</h3>
+            
+            <p>Use the commmands:</p>
 
             <p>
-            <h3>0.  On UNIX systems unzip and untar the distribution:</h3></p>
-            <p>
-            <br /><span class="command">$ tar zxf meme_VERSION.tar.gz</span>
-            <br /><span class="command">$ cd meme_VERSION</span>
+            <span class="command">$ tar zxf meme_VERSION.tar.gz</span>
+            <br />
+            <span class="command">$ cd meme_VERSION</span>
             </p>
+
+            <p>
+            to expand the tarball and move to the root directory of the distribution.
+            </p>
+
             <p>If there are patches associated with the VERSION please see section 
             <a href="#patch">Getting and installing the patches</a> that explains how to
             download and install the patches.</p>
 
+            <h3>2. Configuring the installation</h3>
+
             <p>
-            <h3>1.  Configuring installation</h3></p>
-            <p><strong>Basic configuration parameters</strong></p>
-            <p>
-            Use configure to set installation specific parameters, see section 
-            <a href="#custom">Customizing configuration</a> below. The general
-            form of the command is:
-            <br /><span class="command">$ ./configure [parameters here]</span>
+            The <span class="command">configure</span> script is found
+            in the root directory of the distrubtion and used 
+            to set installation parameters. For a list of all available
+            configuration parameters see section 
+            <a href="#customconfig">Customizing configuration</a> below. 
+            Here we will discuss the most common configuration settings. 
+            The general form of the <span class="command">configure</span> command is:
             </p>
 
-            <p>Without any parameters, 
+            <p>
+            <span class="command">$ ./configure [parameters here]</span>
+            </p>
+
+            <p><strong>Basic configuration parameters</strong></p>
+
+            <p>The simplest use of <span class="command">configure</span> is</p>
+
+            <p>
+            <span class="command">$ ./configure</span>
+            </p>
+
+            <p>
+            When invoked without any parameters, 
             only the command-line versions of the MEME Suite tools will be installed
             and none of the web components.
-            The installation directory will default to <span class="command">/usr</span>.
+            The <a href="#directories">MEME Suite directories</a> 
+            will be created  under <span class="command">$HOME</span>.
             The buttons and hyperlinks in the HTML output of the tools
             will link to the MEME Suite web server at 
             <a href="http://meme.nbcr.net/meme">NBCR</a>.
             </p>
 
-            <p>The installation directory can be specified using
+            <p>The installation root directory can be specified using
             the parameter <span class="command">prefix</span>.
             For example,
-            <br /><span class="command">$ ./configure --prefix=your-install-path </span></p>
             <p>
-            This will install only the command-line versions of the MEME Suite tools and none of the web components.
-            The installation directory will be set to the value specified by the prefix option.
+            <span class="command">$ ./configure --prefix=your-install-path </span>
+            </p>
+            <p>
+            This will install only the command-line versions of the MEME Suite tools 
+            and none of the web components.
+            The <a href="#directories">MEME Suite directories</a> will be 
+            created under the directory specified by the <span class="command">prefix</span> option.
             The buttons and hyperlinks in the HTML output of the tools
             will link to the MEME Suite web server at 
             <a href="http://meme.nbcr.net/meme">NBCR</a>.
-            This is probably the most common use of configure.
+            This is probably the most common use of <span class="command">configure</span>.
             </p>
 
             <p>
             The parameter <span class="command">with-url</span> 
-            specifies the location of the web server for the hyperlinks in the MEME ouput. 
+            specifies the URL of the web server connected to the hyperlinks in the MEME ouput. 
             For example:
-            <br />
-            <span class="command">$ ./configure --prefix=your-install-path --with-url="http://`hostname`/meme"</span></p>
+            </p>
             <p>
-            will install only the command-line versions of the MEME Suite tools and none of the web components.
-            The installation directory will be set to the value specified by the prefix option.
+            <span class="command">
+              $ ./configure --prefix=your-install-path --with-url="http://`hostname`/meme"</span>
+            </p>
+            <p>
+            This will install only the command-line versions of the MEME Suite tools and 
+            none of the web components.
+            The <a href="#directories">MEME Suite directories</a> will be 
+            created under the directory specified by the <span class="command">prefix</span> option.
             The buttons and hyperlinks in the HTML output of the tools
-            will link to the directory meme on the web server on the host where configure is being run.
+            will link to the directory <span class="command">meme</span> 
+            on the web server on the host where configure is being run.
             </p>
 
             <hr />
@@ -433,17 +534,52 @@
             <hr />
 
             <p>
-            The MEME Suite tar ball contains the source for two sets
-            of programs. The MEME programs include MEME, MAST, GLAM2, and GLAM2SCAN.
+            The MEME Suite tarball contains the source for two sets
+            of programs: MEME and Meta-MEME. 
+            The MEME programs include MEME, MAST, GLAM2, and GLAM2SCAN.
             The Meta-MEME programs are FIMO, Mhmm, Mhmms, Motiph, and Tomtom.
             By default only the MEME programs will be built. If you want to build
             all the MEME and Meta-MEME programs you must use the 
             <span class="command">enable-both</span> parameter.
             For example,
-            <br />
+            <p>
             <span class="command">$ ./configure --prefix=your-install-path --enable-both</span>
+            </p>
+            <p>
+            This will enable building and installing all of the MEME and Meta-MEME programs.
+            </p>
+
+            <p>
+            The MEME Suite depends on the libraries 
+            <span class="command"><a href="http://xmlsoft.org">libxml2</a></span>
+            and 
+            <span class="command"><a href="http://xmlsoft.org/XSLT/">libxslt</a></span>.
+            If these libraries are already installed,
+            MEME will use try to use the installed versions.
+            Otherwise, MEME will build its own copies of these librariies.
+            If for some reason you want to force MEME Suite to build its own
+            copies of <span class="command"><a href="http://xmlsoft.org">libxml2</a></span> 
+            and <span class="command"><a href="http://xmlsoft.org/XSLT/">libxslt</a></span>,
+            you can do so by using the 
+            <span class="command">enable-build-libxml2</span>
+            and 
+            <span class="command">enable-build-libxslt</span>
+            paramters.
+            For example,
+            <p>
+            <span class="command">$ ./configure \
+            <br/>
+            --prefix=your-install-path \
+            <br/>
+            --enable-build-libxml2 \
             <br />
-            will enable building and installing all of the MEME and Meta-MEME programs.
+            --enable-build-libxslt</span>
+            </p>
+            <p>
+            This will cause the MEME Suite to build its own copies of
+            <span class="command"><a href="http://xmlsoft.org">libxml2</a></span>
+            and 
+            <span class="command"><a href="http://xmlsoft.org/XSLT/">xslt</a></span>.
             </p>
 
             <p><strong>Configuring installation of the MEME Suite Web Application</strong></p>
@@ -451,9 +587,10 @@
             <p>
             Four parameters are needed to completely configure the MEME Suite web application:
             <ul>
-            <li>the URL for the MEME Suite SOAP services</li>
-            <li>the URL for the web site hosting the static HTML and CGI</li>
-            <li>the name of the directory where the static HTML and CGI files should be installed</li>
+            <li>the URL for the web site hosting the static HTML pages and CGI scripts</li>
+            <li>the URL for the web site hosting the MEME Suite SOAP services</li>
+            <li>the name of the directory where the static HTML pages and CGI scripts 
+            should be installed</li>
             <li>the name of the directory containing the Opal build file for configuring
             the MEME Suite SOAP service</li>
             </ul>
@@ -466,61 +603,70 @@
             <p>
             The parameter <span class="command">with-url</span> 
             was introduced in the previous section.
-            It is used to set the destination URL for all of the hypertext links and buttons.
+            It sets the URL for the web site hosting the static HTML pages and CGI scripts.
             If you are installing your own MEME Suite web application you will almost
             certainly want to set this parameter.
             </p>
 
             <p>The parameter <span class='command'>enable-web</span> 
-            is required for installation of the MEME Suite web site.
+            turns on installation of the MEME Suite web site.
             It can also be used to specify the URL for the MEME Suite SOAP services.
             The default URL for the MEME Suite SOAP services is
-            <a href="http://ws.nbcr.net:8080/opal/services">NBCR Opal services</a>.
+            <a href="http://ws.nbcr.net:8080/opal/services">http://ws.nbcr.net:8080/opal/services</a>.
             For example, 
-            <br />
+            <p>
             <span class="command">$ ./configure \
-            <br/>
-            --prefix=your-install-path \
-            <br \>
-            --with-url=url-for-meme-on-your-web-server \
-            <br \>
-             --enable-web
-            </span>
             <br />
+            --prefix=your-install-path \
+            <br />
+            --with-url=url-for-meme-on-your-web-server \
+            <br />
+            --enable-web
+            </span>
+            </p>
+            <p>
             would install the MEME Suite command line tools and the web application under 
             <span class="command">your-install-path</span>. The web application would use
             the MEME Suite SOAP services at
-            <a href="http://ws.nbcr.net:8080/opal/services">NBCR Opal services/</a>.
+            <a href="http://ws.nbcr.net:8080/opal/services">http://ws.nbcr.net:8080/opal/services</a>.
             to process requests.
-
+            </p>
 
             <p>An explicit value can also be passed for the 
             <span class='command'>enable-web</span> parameter.
             For example, to explictly specify the value for the MEME Suite SOAP services on the NBCR server:
-            <br />
+            </p>
+            <p>
             <span class="command">$ ./configure  \
-            --prefix=your-install-path \
             <br \>
-            --with-url=&lt;url-for-meme-on-your-web-server&gt;
-            <br \>
-             --enable-web=http://ws.nbcr.net:8080/opal/services/ 
-            </span></p>
-
-            <p>The parameter <span class='command'>with-webdir</span> 
-            configures the installation step so that the static HTML and CGI files
-            will be copied to a particular directory.
-            It defaults to <span class='command'>&lt;your-install-path&gt;/web</span>.
-            For example, to force the static HTML and CGI files to /var/www/meme
-            you would type:
-            <span class="command">$ ./configure  \
             --prefix=your-install-path \
             <br \>
             --with-url=&lt;url-for-meme-on-your-web-server&gt; \
             <br \>
-            --with-webdir=/var/www/meme
-            </span></p>
+            --enable-web=http://ws.nbcr.net:8080/opal/services/ 
+            </span>
+            </p>
+
+            <p>The parameter <span class='command'>with-webdir</span> 
+            configures the installation step so that the static HTML pages and CGI scripts
+            will be copied to a particular directory.
+            It defaults to <span class='command'>&lt;your-install-path&gt;/web</span>.
+            For example, to force the static HTML and CGI files to be
+            installed in <span class="command">/var/www/meme</span>
+            you would use the command:
+            </p>
             <p>
-            Alternatively you can use a symbolic link to mount the appropriate directory
+            <span class="command">$ ./configure  \
+            <br />
+            --prefix=your-install-path \
+            <br />
+            --with-url=&lt;url-for-meme-on-your-web-server&gt; \
+            <br \>
+            --with-webdir=/var/www/meme
+            </span>
+            </p>
+            <p>
+            Alternatively you can use a symbolic link to mount the web directory
             in the web servers directory tree (see <a href="#step4">step 4</a> below).
             </p>
 
@@ -540,8 +686,9 @@
             <p>
             For example, to install the website and build and provide using your own 
             MEME Suite SOAP services:
-            <br />
-            <span class="command">$ ./configure 
+            </p>
+            <p>
+            <span class="command">$ ./configure \
             <br />
             --prefix=your-install-path  \
             <br \>
@@ -550,13 +697,18 @@
             --enable-webservice=path-to-your-build-opal.xml </span>
             </p>
 
-            <h3>3.  Compiling and installing</h3>
-            <p>To compile simply type while at the top directory:
-            <br /><span class="command">$ make</span></p>
+            <h3>3. Building</h3>
+            <p>To build simply type while at the top directory:</p>
+            <p><span class="command">$ make</span></p>
 
-            <p>If there are no errors make a test. The test will check MEME and MAST 
-            output against known output
-            <br /><span class="command">$ make test</span></p>
+            <p>
+            You can run tests to make sure the MEME Suite programs are working correctly. 
+            The test will check MEME Suite 
+            output against known valid output:
+            </p>
+            <p>
+            <span class="command">$ make test</span>
+            </p>
 
             <p>If there are errors, the output files from each test will be kept in
             <code>tests/results/</code> and can be compared to files in <code>tests/</code>.  
@@ -564,53 +716,14 @@
             is removed automatically.
             </p>
 
-            <p>To install the software in the directory specified by <code>prefix</code> do:
-            <br /><span class="command">$ make install</span></p>
-
-            <h3>4. Installing sequence databases</h3>
-            <ul>
-            <li>
-            To download the databases go to the directory that was specified with
-            the <code>--with-db=DBDIR</code> argument during configure step (1). If none was
-            given, then the default path to the database will be <code>your-install-path/db</code>. This
-            directory is created during <code>make install</code> step (2). For example:
-            <br /><span class="command">$ cd install-path/db</span></li>
-
-            <li>Set the environment variable PATH to newly installed MEME Suite executables:
-
-            <table width="70%">
-            <tr>
-              <td width="70%"><span class="command">&#160;&#160;&#160;setenv PATH 
-              your-install-path/bin:${PATH}</span></td>
-              <td># for csh, tcsh</td>
-            </tr>
-            <tr >
-              <td colspan="2">or</td>
-            </tr>
-            <tr>
-              <td><span class="command">&#160;&#160;&#160;
-              export PATH=your-install-path/bin:$PATH</span></td>
-              <td># for bash, sh</td>
-            </tr>
-            </table>
-            </li>
-
-            <li>
-            Execute command to download the databases:
-            <br /><span class="command">$ update_db &gt; dblog.txt</span>
-            </li>
-            </ul>
-
-            <p>The resulting files in the databases directory will be around 26Gb.
-            It can take time to download all the databases, and the connections to some
-            sites from which files are downloaded may be not always available. 
-            Check the output of the script for error messages.  
-            If there are errors, 
-            the command to install the databases will need to be repeated.
-            The script will skip downloading databases that are current with the database source.</p>
-            <p>
-            <strong><a name="step4">4</a>. Configuring apache web access</strong><br />
+            <h3>4. Installing</h3>
+            <p>To install the software in the directory tree specified by <code>prefix</code> 
+            run the command:
             </p>
+            <p><span class="command">$ make install</span></p>
+
+            <p><strong><a name="step4">Configuring apache web access</a></strong><br /></p>
+
             <p>
             This part requires  root access to create a symbolic link from the document root
             directory to the web directory in MEME installation. For example, if meme
@@ -626,42 +739,29 @@
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
+
             <h2><a name="installingsvn">Installing from a SVN repository</a></h2>
-            <p>The read-write access to the SVN is granted at this point only to the
+            <p>The process of configuring, building, and installing MEME Suite from an SVN
+            repository is the same as 
+            <a href="#installingtar">installing from a tarball</a>, but with
+            two extra, initial steps: you must check out the repository, and 
+            you must build the <span class="command">configure</span> script.</p>
+            <p>Access to the SVN repository is granted at this point only to the
             MEME developers. We provide the tarball distribution of the latest version 
-            on the ftp site.</p>
-            <p>If you have the SVN access, you can check out the source code by:
-            <br /><span class="command">$ svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk </span>
+            on the ftp site. </p>
+            <p>If you have SVN access, you can check out the source code with the command:</p>
+            <span class="command">$ svn checkout svn+ssh://meme@summit.ucsd.edu/meme/SVNROOT/trunk </span>
             </p>
             <p>
-            To start working with the distribution one needs to create a
-            <code>configure</code> script:
-            <br /><span class="command">$ cd trunk</span>
+            Once you've checked out the source code you need to build the
+            <span class="command">configure</span> script:
+            </p>
+            <p><span class="command">$ cd trunk</span>
             <br /><span class="command">$ ./bootstrap</span>
             </p>
             <p>
-            The MEME SVN repository contains the source code for both MEME and Meta-MEME.
-            If you are only interested in working with MEME 
-            you may proceed with the installation as outlined in section 
-            <a href="#installingtar">Installing from a tarball</a> step 1. 
-            If you only wish to work with Meta-MEME the configure command is:
-            <br /><span class="command">$ ./configure --enable-metameme 
-            --prefix=your-install-path
-            --with-url=http://metameme.nbcr.net</span>
-            </p>
-            <p>
-            If you wish to work with both MEME and Meta-MEME, the configure command is:
-            <br /><span class="command">$ ./configure --enable-both --prefix=your-install-path --with-url=http://meme.nbcr.net/meme</span></p>
-            <p>
-            If you are installing the web site MEME and Meta-MEME will share the 
-            same web directory, URL, and contact information by default.
-            If you wish to provide distinct directories, URL, or contact information
-            for MEME and Meta-MEME, you can do so by providing the --metameme-webdir, 
-            --metameme-url, --metameme-contact options to configure.
-
-            <br /><span class="command">$ ./configure --enable-web=url-to-MEME-service --enable-both 
-            --prefix=your-install-path --with-metamame-wedir --with-url=http://&lt;domain&gt;/meme
-            </span>
+            You can now follow the configuation, building and install steps
+            from <a href="#installingtar">installing from a tarball</a>.
             </p>
 
             <p>[<a href="#top"> Top </a>]</p>
@@ -730,10 +830,9 @@
             <br />--with-<b>feature</b>=<b>value</b></li>
             </ul>
 
-            <p>The following table provides a list of required an optional parameters
-            available for <code>configure</code>. Options <span class="required">in
-            color</span> 
-            are required, the rest are optional:</p>
+            <p>The following table provides a list of parameters
+            available for <code>configure</code>:
+            </p>
 
             <!--
             <table border="1" cellpadding="2" cellspacing="0" width="90%">
@@ -747,9 +846,14 @@
               <th class="head" >Default value</th>
             </tr>
             <tr>
-              <td width="30%"><span class="required">--prefix</span></td>
+              <td width="30%">--prefix</td>
               <td>Provide the installation location path</td>
               <td>$HOME</td>
+            </tr>
+            <tr>
+              <td>--enable-both</td>
+              <td>Produces MEME, Fimo and Tomtom executables</td> 
+              <td>disabled</td>
             </tr>
             <tr>
               <td>--enable-debug</td>     
@@ -762,21 +866,52 @@
               <td>compiler and OS dependent</td>
             </tr>
             <tr>
-              <td>--enable-webservice=/path/to/build-opal.xml</td>
-              <td>Deploy MEME as a Web Service utilizing an existing Opal installtion.  Meme will be 
-                deployed at &lt;OPAL_SPECIFIC_URL_STRUCTURE&gt;/MemeOpalService</td>
+              <td>--enable-serial</td>
+              <td>Produce only serial version of MEME, do not build parallel version.</td>
               <td>disabled</td>
             </tr>
             <tr>
               <td>--enable-web[=http://url.to.meme/webservice]</td>
-              <td>Build web site applications.  Must point it to a MEME Web Service exposed via Opal.
-                Defaults to ws.nbcr.net:8080/axis-1.2.1/services/MEME</td> 
+              <td>Build web site applications.  
+              Must point it to MEME Suite web services exposed via Opal.
+                Defaults to http://ws.nbcr.net:8080/opal/services/</td> 
               <td>disabled</td>
             </tr>
             <tr>
-              <td>--enable-both</td>
-              <td>Produces MEME, Fimo and Tomtom executables</td> 
+              <td>--enable-webservice=/path/to/build-opal.xml</td>
+              <td>Deploy MEME Suite web services utilizing an existing Opal installtion.
+              Must point to the build file for the Opal installation.</td>
               <td>disabled</td>
+            </tr>
+            <tr>
+              <td>--with-contact=EMAIL</td>
+              <td>Set email of web site administrator</td>
+              <td><b>uid@fqdn</b></td>
+            </tr>
+            <tr>
+              <td>--with-convert=path-to-convert-binary</td>
+              <td>Set location of ImageMagick convert application</td>
+              <td>As found in PATH</td>
+            </tr>
+            <tr>
+              <td>--with-db=DBDIR</td>
+              <td>Set path to databases</td>
+              <td>install-path/db/</td>
+            </tr>
+            <tr>
+              <td>--with-dot=path-to-dot-binary</td>
+              <td>Set location of Graphviz dot application</td>
+              <td>As found in PATH</td>
+            </tr>
+            <tr>
+              <td>--with-logs=LOGDIR</td>
+              <td>Set path to logs</td>
+              <td>install-path/LOGS/</td>
+            </tr>
+            <tr>
+              <td>--with-maxtime=TIME</td>
+              <td>Set wall time limit (sec) a job started by the web server may use</td>
+              <td>7200</td>
             </tr>
            <tr>
               <td>--with-mpicc=MPICC</td>
@@ -789,39 +924,19 @@
               <td>path of found mpicc</td>
             </tr>
             <tr>
+              <td>--with-procs=numproc</td>
+              <td>Set number of processors to use for parallel jobs.</td>
+              <td>2</td>
+            </tr>
+            <tr>
               <td>--with-url=URL</td>
               <td>Set url for the web site</td>
               <td>http://<b>fqdn</b>/meme</td>
             </tr>
             <tr>
-              <td>--with-contact=EMAIL</td>
-              <td>Set email of web site administrator</td>
-              <td><b>uid@fqdn</b></td>
-            </tr>
-            <tr>
               <td>--with-webdir=DIR</td>
-              <td>Set path to web site part</td>
+              <td>Set path to web site directory</td>
               <td>install-path/web/</td>
-            </tr>
-            <tr>
-              <td>--with-db=DBDIR</td>
-              <td>Set path to databases</td>
-              <td>install-path/db/</td>
-            </tr>
-            <tr>
-              <td>--with-logs=LOGDIR</td>
-              <td>Set path to logs</td>
-              <td>install-path/LOGS/</td>
-            </tr>
-            <tr>
-              <td>--with-maxtime=TIME</td>
-              <td>Set wall time limit (sec) a job started by the web server may use</td>
-              <td>7200</td>
-            </tr>
-            <tr>
-              <td>--with-opal=URL</td>
-              <td>Set the service url to use with Opal</td>
-              <td>none</td>
             </tr>
             </table>
             </center>
@@ -881,12 +996,6 @@
             <br />$ make test
             <br />$ make install
             </span>
-
-            <p>After execution of these commands, provided none resulted in error,
-            the following directory structure will be created in /home/meme:</p>
-            <pre>
-                bin/    db/    etc/    lib/    LOGS/    tests/    web/
-            </pre>
             </li>
 
             <li><b>Example 2</b>: installing MEME command line programs without the web services in
@@ -899,13 +1008,6 @@
             <br />$ make check
             <br />$ make install
             </span>
-
-            <p>After execution of these commands, provided none resulted in error,
-            the following structure will be created in /opt/meme:</p>
-            <pre>
-                bin/    db/    etc/    lib/    LOGS/    tests/
-            </pre>
-            </li>
 
             <li><b>Example 3</b>: When installing MEME servers and clients without the web services
             it is still possible to use web access to a remote server in order to submit meme output. 
@@ -922,42 +1024,6 @@
             </li>
             </ol>
 
-            <p>Directories contents:</p>
-            <dl>
-            <dt><b>bin/</b></dt>  
-            <dd>MEME Suite executables and scripts</dd>
-
-            <dt><b>db/</b></dt>
-            <dd>this directory or DIR specified by --with-db=DIR option is created.
-                Initially, the database directory is empty, and is filled with the
-                databases after running update_db command.</dd>
-
-            <dt><b>doc/</b></dt>
-            <dd>Supplementary documentation for some of the MEME Suite tools.</dd>
-
-            <dt><b>etc/</b></dt>
-            <dd>contains the following files
-                <ul>
-                <li>mast_db_names.csv - database information listed as comma separated
-                values. Used for running update_db command</li>
-                <li>mast.doc, meme.doc - text files used by a few commands to provide
-                    usage info</li>
-                <li>prior1.plib, prior30.plib - these files are used by MEME</li>
-                </ul></dd>
-
-            <dt><b>lib/</b></dt>
-            <dd>contains common Perl modules</dd>
-
-            <dt><b>LOGS/</b></dt>
-            <dd>directory for temporary files created by mast or MEME when jobs are
-                submitted via web</dd>
-
-            <dt><b>web/</b></dt>
-            <dd>contains static HTML and CGI scripts needed for a web-based access to 
-            the MEME Suite  programs..</dd>
-            </dl>
-
-
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
@@ -965,7 +1031,7 @@
 
             Set the environment variable PATH to newly installed MEME Suite executables:
 
-            <table width="70%">
+            <table>
             <tr>
               <td><span class="command">setenv PATH your-install-path/bin:${PATH}</span></td>
               <td># for csh, tcsh</td>
@@ -1000,6 +1066,30 @@
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
+
+            <h2><a name="databases">Installing sequence databases</a></h2>
+            <p>
+            You may optionally install a collection of sequences databases.
+            </p>
+            <p>
+            The command to download the databases is:
+            </p>
+            <p>
+            <span class="command">$ update_db &gt; dblog.txt</span>
+            </p>
+
+            <p>The resulting files in the databases directory will be around 26Gb.
+            It can take time to download all the databases, and the connections to some
+            sites from which files are downloaded may be not always available. 
+            Check the output of the script for error messages.  
+            If there are errors, 
+            the command to install the databases will need to be repeated.
+            The script will skip downloading databases that are current with the database source.</p>
+
+            <p>[<a href="#top"> Top </a>]</p>
+
+            <hr />
+
             <h2><a name="issues">Known issues</a></h2>
 
             <p><span class="head">Version @VERSION@</span></p>
