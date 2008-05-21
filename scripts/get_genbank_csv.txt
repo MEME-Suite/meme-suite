@@ -99,7 +99,7 @@ if (! $ftp) {
   }
   my @name_list = $ftp->ls();
   print ",,,,-----Genbank $class Genomes-----,,,,\n";
-  foreach $_ (@name_list) {
+  foreach $_ (sort @name_list) {
     my $name = $_;
     $name =~ s/_/ /g;
     print "$_,yes,yes,no,$name,Peptide and nucleotide sequences from Genbank for <I>$name</I>.,$host/$path/$_/*.faa,$host/$path/$_/*.fna\n";
