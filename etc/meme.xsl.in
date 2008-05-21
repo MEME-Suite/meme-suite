@@ -1002,7 +1002,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
         The occurrences of the motif in the training set sequences are 
         shown with MAST-style block diagrams.  One diagram is printed for each
         sequence showing all the occurrences of the motif in that sequence.
-        The sequences are sorted by the <b>lowest</b> <i>p</i>-value among
+        The sequences are sorted by the <b>lowest</b> <xsl:text> </xsl:text> <i>p</i>-value among
         all occurrences of the motif in a given sequence.
         (The <i>p</i>-value of an occurrence is the probability of a single
         random subsequence the length of the motif,
