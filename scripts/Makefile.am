@@ -112,7 +112,7 @@ TXTFILES = \
 	fasta-make-index.txt \
 	fasta-shuffle-letters.txt \
 	fasta-unique-names.txt \
-  	get_genbank_csv.txt \
+  	get_db_csv.txt \
 	make_logodds.txt \
 	lrun.txt \
 	mailer.txt \
@@ -174,7 +174,7 @@ SCRIPTS_CLIENT = \
     fasta-unique-names \
     glam2html \
     glam2scan2html \
-    get_genbank_csv \
+    get_db_csv \
     make_logodds \
     mast \
     mast2html \
@@ -210,7 +210,7 @@ fasta-shuffle-letters: fasta-shuffle-letters.txt
 	$(SED) $(SEDSPEC) $? > $@
 fasta-unique-names: fasta-unique-names.txt 
 	$(SED) $(SEDSPEC) $? > $@
-get_genbank_csv: get_genbank_csv.txt 
+get_db_csv: get_db_csv.txt 
 	$(SED) $(SEDSPEC) $? > $@
 lrun: lrun.txt 
 	$(SED) $(SEDSPEC) $? > $@; \
