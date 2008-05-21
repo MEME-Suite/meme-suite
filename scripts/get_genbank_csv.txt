@@ -1,0 +1,135 @@
+#!@WHICHPERL@ -w
+
+# AUTHOR: Timothy L. Bailey
+# CREATE DATE: May 21, 2008
+use strict;
+use File::Find;
+use File::Temp qw/ tempfile /;
+use Net::FTP;
+use File::Basename;
+use Net::FTP;
+
+my $PGM = $0;			# name of program
+$PGM =~ s#.*/##;                # remove part up to last slash
+#@args = @ARGV;			# arguments to program
+$| = 1;				# flush after all prints
+$SIG{'INT'} = \&cleanup;	# interrupt handler
+# Note: so that interrupts work, always use for system calls:
+# 	if ($status = system("$command")) {&cleanup($status)}
+
+# requires
+#push(@INC, split(":", $ENV{'PATH'}));	# look in entire path
+
+# defaults
+my $host = "ftp.ncbi.nih.gov";
+my $class = "Bacteria";
+my $path = "genbank/genomes";
+
+my $usage = <<USAGE;		# usage message
+  USAGE:
+	$PGM [options]
+
+	-class <class>		name of subdirectory of genbank to get
+				default: $class
+	-host <host>		address of genbank/genomes ftp site;
+				default: $host
+	-path <path>		path to subdirectory; default: $path
+
+	Get a list of genomes in a subdivision of genbank using FTP.
+	Create a CSV file containing all of the genomes in the subdirectory
+	of genbank.  This file can be used as a mast_db_names.csv file.
+
+	Writes standard output.
+
+        Copyright
+        (2008) The University of Queensland
+        All Rights Reserved.
+        Author: Timothy L. Bailey
+USAGE
+
+my $nargs = 0;			# number of required args
+if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
+
+# get input arguments
+while ($#ARGV >= 0) {
+  $_ = shift;
+  if ($_ eq "-h") {				# help
+    &print_usage("$usage", 0);
+  } elsif ($_ eq "-class") {
+    $class = shift;
+  } elsif ($_ eq "-host") {
+    $host = shift;
+  } elsif ($_ eq "-path") {
+    $path = shift;
+  } else {
+    &print_usage("$usage", 1);
+  }
+}
+
+my ($message, $result);
+
+# Connnect to source FTP server
+my $error_status = 0;
+my $ftp = Net::FTP->new($host, Timeout=>6000, Debug=>0, Passive=>1);
+if (! $ftp) {
+  $error_status = 1;
+  $message = "Unable to connect to $host.";
+} else {
+  # Login to FTP server and set binary tranfer mode.
+  $result = $ftp->login('anonymous','cegrant@u.washington.edu');
+  if (! $result) {
+    $error_status = 1;
+    $message = "Unable to login as anonymous on $host.";
+  }
+  if (! $error_status) {
+    $result = $ftp->binary();
+    if (! $result) {
+      $error_status = 1;
+      $message = "Unable to set binary transfer mode on $host.";
+    }
+  }
+  # Move to the appropriate directory.
+  $path .= "/$class";
+  if (! $error_status) {
+    $result = $ftp->cwd($path);
+    if (! $result) {
+      $error_status = 1;
+      $message = "Unable to cd to $path on $host.";
+    }
+  }
+  my @name_list = $ftp->ls();
+  print ",,,,-----Genbank $class Genomes-----,,,,\n";
+  foreach $_ (@name_list) {
+    my $name = $_;
+    $name =~ s/_/ /g;
+    print "$_,yes,yes,no,$name,Peptide and nucleotide sequences from Genbank for <I>$name</I>.,$host/$path/$_/*.faa,$host/$path/$_/*.fna\n";
+  }
+}
+
+print STDERR "Error: $message\n" if ($error_status);
+exit($error_status);
+  
+################################################################################
+#                       Subroutines                                            #
+################################################################################
+ 
+################################################################################
+#
+#       print_usage
+#
+#	Print the usage message and exit.
+#
+################################################################################
+sub print_usage {
+  my($usage, $status) = @_;
+ 
+  if (-c STDOUT) {			# standard output is a terminal
+    open(C, "| more");
+    print C $usage;
+    close C;
+  } else {				# standard output not a terminal
+    print STDERR $usage;
+  }
+
+  exit $status;
+}
