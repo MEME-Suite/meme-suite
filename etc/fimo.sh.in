@@ -51,9 +51,9 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 #
 # run fimo 
 #
-echo "<ul><li>@BINARYDIR@/fimo $bfile --qvalue $motifs $db &gt; fimo.xml</li></ul><hr>" >> index.html
+echo "<ul><li>@BINARYDIR@/fimo $bfile $* --qvalue $motifs $db &gt; fimo.xml</li></ul><hr>" >> index.html
 #
-eval "@BINARYDIR@/fimo --qvalue $motifs $db > fimo.xml"
+eval "@BINARYDIR@/fimo $bfile $* --qvalue $motifs $db > fimo.xml"
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

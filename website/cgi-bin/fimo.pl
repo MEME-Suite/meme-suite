@@ -83,9 +83,13 @@ sub print_form {
 
 
   # optional right side:
-  my $opt_right = "";
+  my @pv_list = ("1", "0.1", "0.01", "0.001", "1e-4", "1e-5", "1e-6", "1e-7", "1e-8", "1e-9");
+  my $pv_selected = "1e-6";
+  my $opt_right = make_select_field('<i>p</i>-value output theshold<br/>', 'output_pthresh', 
+      $pv_selected, @pv_list);
 
-  my $optional = make_input_table("Optional", $opt_left, $opt_right);
+  my $optional = make_input_table("Optional", $opt_left, '<td style="width: 60%;">' .
+      $opt_right . '</br></td>');
 
   #
   # print final form
@@ -118,14 +122,7 @@ sub make_verification {
   $content .= "<LI> Motif alphabet: <B>$motif_alphabet</B>\n" if $motif_alphabet;
   $content .= "<LI> Database to search: <B>$db_menu_name ($db)</B>\n" if $db_menu_name;
   $content .= "$db_descr\n" if $db_descr;
-  $content .= "<LI> Treatment of reverse complement strands: <B>$strands_text</B>\n" if $strands_text && $target_alphabet eq "DNA";
-  $content .= "<LI> Searching <B>nucleotide</B> database with <B>protein</B> motifs\n" if $translate_dna;
-  $content .= "<LI> Displaying sequences with <B><I>E</I>-value < $ev </B>\n" if $ev;
-  $content .= "<LI> Adjusting p-values and E-values for <B>sequence composition</B>\n" if $use_seq_comp;
-  $pvalue_text = $use_seq_p ? "sequence" : "motif";
-  $content .= "<LI> Motif display threshold: <B>$pvalue_text <I>p</I>-value < 0.0001 </B>\n"; 
-  $content .= "<LI> Using only motifs with <B><I>E</I>-value < $mev</B>\n" if $mev;
-
+  $content .= "<LI> Motif match display threshold: <B><I>p</I>-value $output_pthresh</B>\n"; 
   $content .= "</UL>\n";
 
   return($content);
@@ -137,24 +134,22 @@ sub make_verification {
 #
 sub get_params {
 
-  # command options
-  $options = "";
-  $dna_options = "";
-
   # retrieve the fields from the form
   $action = param('target_action');
   $address = param('address');
   $address_verify = param('address_verify');
   $description = param('description');
+  $output_pthresh = param('output_pthresh');
   @database = split(/,/, param('database'));
   $upload_db_name = param('upload_db');
-
-  # name and file handle of motif file
   $motif_file_name = param('motifs'); 
-
+  
   # check list of DBs
   open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
   close(DB_NAMES);
+
+  # command options
+  $options = " --output-pthresh $output_pthresh ";
 
 } # get_params
 
@@ -181,7 +176,7 @@ sub check_params {
 
   # choose the appropriate database
   if ($motif_alphabet) {
-    my $short_dna_only = 1;	# mast can't scan long DNA
+    my $short_dna_only = 0;	# FIMO scan long DNA
     ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
       get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
   }
@@ -199,9 +194,7 @@ sub submit
   #
   # create the command
   #
-  $options =  "";
-
-  my $args = "motifs $db";
+  my $args = "motifs $db $options";
 
   #
   # start OPAL request
