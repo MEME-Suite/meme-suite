@@ -10,7 +10,7 @@
 #define FASTA_IO_H
 #include "seq.h"
 
-#define MAX_SEQ 1000000   // Default maximum sequence length
+#define MAX_SEQ 250000000   // Default maximum sequence length
 
 /****************************************************************************
  * Read one sequence from a file in Fasta format.
