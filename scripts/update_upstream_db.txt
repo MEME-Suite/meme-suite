@@ -70,10 +70,9 @@ foreach $_ (@organisms) {
     my $results = $som->get_response();
     my $command = $results -> get_command();
     print STDERR "Command used on the server: ".$command, "\n";
-    my $outfile = "$organism" . "_-1000_+200.na";
+    my $outfile = "$organism" . "_upstream.na";
     $outfile =~ s/ /_/g;			# remove any spaces in name
     open OUT, ">$outfile";
     print OUT $results -> get_client();
-    exit(1);
   }
 }
