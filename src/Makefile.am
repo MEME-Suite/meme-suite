@@ -22,7 +22,7 @@ dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@; \
   echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
 
-COMMON_PROGS = alphtype getsize readseq 
+COMMON_PROGS = alphtype getsize readseq xsltproc_lite
 COMMON_LIBS = liblogo.la libcommon.la
 
 # Build the source common to all the binaries into a library
@@ -69,7 +69,9 @@ alphtype_LDADD = libcommon.la
 getsize_SOURCES = getsize.c
 getsize_LDADD = libcommon.la 
 readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
-
+xsltproc_lite_SOURCES = xsltproc_lite.c
+xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 
 if MEME
 
