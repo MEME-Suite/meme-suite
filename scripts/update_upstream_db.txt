@@ -1,0 +1,79 @@
+#!@WHICHPERL@ -w
+
+################################################################
+##
+## This script gets the upstream regions of all the genomes
+## supported by the RSAT tool retrieve-seq. 
+## It requires that the environment variable point to the RSATWS
+## perl library provided by http://rsat.ulb.ac.be/rsat/.
+##
+################################################################
+
+use strict;
+use SOAP::WSDL;
+use lib $ENV{'RSATWS'};
+use MyInterfaces::RSATWebServices::RSATWSPortType;
+
+## WSDL location
+my $server = 'http://rsat.scmbb.ulb.ac.be/rsat/web_services';
+
+## Service call
+my $soap=MyInterfaces::RSATWebServices::RSATWSPortType->new();
+
+# get supported organisms
+my @organisms;
+my %args = (
+  'format' => "",
+  'taxon' => "" 
+);
+my $som = $soap->supported_organisms({'request' => \%args});
+unless ($som) {
+  printf STDERR "A fault (%s) occured: %s\n", 
+    $som->get_faultcode(), $som->get_faultstring();
+} else {
+  my $results = $som->get_response();
+  my $command = $results -> get_command();
+  print STDERR "Command used on the server: ".$command, "\n";
+  $_ = $results -> get_client();
+  @organisms = split;
+}
+
+my $from = -1000;
+my $to = +200;
+undef %args; 
+%args = (
+  'output' => 'client',
+  'all' => 1,
+  'noorf' => 1,
+  'from' => $from,
+  'to' => $to,
+  'feattype' => '',
+  'type' => 'upstream',
+  'format' => 'fasta',
+  'lw' => 50,
+  'label' => 'id,name',
+  'label_sep' => '',
+  'nocom' => 0,
+  'repeat' => 0,
+  'imp_pos' => 0
+);
+foreach $_ (@organisms) {
+  next if (/^#/ || /^\s*$/);			# skip comment, blank lines
+  my $organism = $_;
+  $args{'organism'} = $organism;
+  my $som = $soap->retrieve_seq({'request' => \%args});
+  unless ($som) {
+    printf STDERR "A fault (%s) occured: %s\n", 
+      $som->get_faultcode(), $som->get_faultstring();
+  } else {
+    print STDERR "download organism: $organism\n";
+    my $results = $som->get_response();
+    my $command = $results -> get_command();
+    print STDERR "Command used on the server: ".$command, "\n";
+    my $outfile = "$organism" . "_-1000_+200.na";
+    $outfile =~ s/ /_/g;			# remove any spaces in name
+    open OUT, ">$outfile";
+    print OUT $results -> get_client();
+    exit(1);
+  }
+}
