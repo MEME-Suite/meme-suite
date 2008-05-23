@@ -169,7 +169,7 @@ if ($db ne "UPSTREAM") {		# use ftp
       $name =~ s/_/ /g;
       my $start = '-1000';
       my $end = '+200';
-      print "$base,no,yes,yes,$name (upstream),Upstream sequences for <I>$name</I>.,$start,$end\n";
+      print "$base,no,yes,yes,$name (upstream),Upstream sequences ($start to $end) for <I>$name</I>.,$start,$end\n";
     }
   }
 } 
