@@ -109,7 +109,6 @@ MEME_FILES = \
   motif_discovery.html \
   motif-format.html \
   motif_search.html \
-  new_meme_intro.html \
   papers.html \
   release_notes.html \
   resources.html \
