@@ -72,9 +72,6 @@ fimo.html: options.xsl fimo.xml
 beadstring.html: options.xsl beadstring.xml
 	../src/xsltproc_lite options.xsl beadstring.xml beadstring.html 
 
-mcast.html: options.xsl mcast.xml
-	../src/xsltproc_lite options.xsl mcast.xml mcast.html 
-
 miao.html: options.xsl miao.xml
 	../src/xsltproc_lite options.xsl miao.xml miao.html 
 
@@ -86,7 +83,8 @@ else
 htmldir = $(prefix)/doc
 endif
 # The following files should be included in the distribution
-dist_html_DATA = $(MEME_HTML) $(METAMEME_HTML) $(METAMEME_GENERATED_HTML)
+html_DATA = $(MEME_HTML) $(METAMEME_HTML)
 #endif
 
+CLEANFILES = fimo.html beadstring.html miao.html
 EXTRA_DIST = $(MEME_HTML) $(METAMEME_HTML) $(METAMEME_XML)
