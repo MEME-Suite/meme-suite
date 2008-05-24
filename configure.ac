@@ -166,7 +166,6 @@ AC_PATH_PROG(MAIL, mail)
 AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin])
 AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(PYTHON, python)
-AC_PATH_PROG(QSTAT, qstat)
 AC_PATH_PROG(CONVERT, convert)
 AC_PATH_PROG(DOT, dot)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
@@ -260,12 +259,10 @@ case $host in
    *darwin*)
       AC_DEFINE(MACOSX, [], [Using MacOS X])
       MACHID="darwin"
-	  have_startup="yes"
       ;;
    *linux*)
       AC_DEFINE(Linux, [], [Using Linux])
       MACHID="linux"
-	  have_startup="yes"
       ;;
    *aix*)
       ac_mpicc_flags="-O3 -qstrict -qarch=pwr3 -qtune=pwr3"
@@ -284,12 +281,10 @@ case $host in
       ac_mpicc_flags="-O3"
       AC_DEFINE(IRIX64, [], [Using IRIX64])
       MACHID="irix"
-	  have_startup="yes"
       ;;
    *irix*)
       ac_mpicc_flags="-O3"
       MACHID="irix"
-	  have_startup="yes"
       ;;
    *solaris*|*sunos*)
       if test "${CC}" != "gcc"; then
@@ -300,12 +295,8 @@ case $host in
       AC_CHECK_LIB([socket], [socket], [], [AC_MSG_ERROR([Socket library not found])])
       LIBS="-lsocket -lnsl -lm"
       MACHID="solaris"
-	  have_startup="yes"
       ;;
 esac
-
-AM_CONDITIONAL(WANT_STARTUP, test ["$have_startup" = yes])
-AM_CONDITIONAL(WANT_DARWIN, test ["$MACHID" = darwin])
 
 ####################################
 # Check for configuration switches
@@ -328,22 +319,6 @@ AC_ARG_ENABLE(
        OPT_FLAGS="$ac_cc_opt";
      fi],
     [OPT_FLAGS="$ac_cc_opt"])
-
-# queue type
-AC_ARG_WITH(
-    queue,
-    [  --with-queue=QUEUE      QUEUE type (SGE or PBS). Default is the type of found qstat.],
-    [QTYPE="$withval"],
-    [QTYPE=""])
-
-if test "$QTYPE" = "" -a "$QSTAT" != "" ; then
-   info=`qstat -help | grep SGE`;
-   if test -n "$info" ; then
-      QTYPE="sge";
-   else
-      QTYPE="pbs";
-   fi
-fi
 
 # get mpi info, and check if parallel version can be compiled
 AC_ARG_WITH(
@@ -372,11 +347,6 @@ AC_ARG_WITH(
         AC_CHECK_LIB([mpi], [MPI_Comm_rank])
         parallel="yes";
      fi])
-
-# Allow meme to compile when no local schedulers is installed.
-#if test "$QSTAT" = ""; then
-#        parallel="no";
-#fi
 
 # enable meme installation
 AC_ARG_ENABLE(
@@ -422,17 +392,6 @@ fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
-# enable server installation
-AC_ARG_ENABLE(
-    server,
-    [  --enable-server          Produce server executables. Default is enabled.],
-    server=$enableval, server=yes)
-
-#if test "$parallel" = "no"; then
-#    server="no";
-#fi
-AM_CONDITIONAL(SERVER, test ["$server" != no])
-
 AC_ARG_ENABLE(webservice,
 		[  --enable-webservice=/path/to/build.xml		Deploy the MEME service on an existing Opal installation],
 		[	if test "x$enableval" = "xyes"; then
@@ -446,13 +405,6 @@ AC_ARG_ENABLE(webservice,
 			fi
     ],OPAL_XML=no)
 AM_CONDITIONAL(WEBSERVICE, test ["$OPAL_XML" != no])
-
-# enable client installation
-AC_ARG_ENABLE(
-    client,
-    [  --enable-client          Produce client executables. Default is enabled.],
-    client=$enableval, client=yes)
-AM_CONDITIONAL(CLIENT, test ["$client" != no])
 
 # enable website installation
 AC_ARG_ENABLE(
@@ -548,41 +500,6 @@ AC_ARG_WITH(
     [MEME_LOGS=$withval],
     [MEME_LOGS="\${prefix}/LOGS"])
 
-# set meme port
-AC_ARG_WITH(
-    meme-port,
-    [  --with-meme-port=PORT   Set port to use for meme. Default 3012.],
-    [MEME_PORT=$withval],
-    [MEME_PORT="3012"])
-
-# set mast port
-AC_ARG_WITH(
-    mast-port,
-    [  --with-mast-port=PORT   Set port to use for meme. Default 3013.],
-    [MAST_PORT=$withval],
-    [MAST_PORT="3013"])
-
-# set number of processors
-AC_ARG_WITH(
-    procs,
-    [  --with-procs=PROCS      Set number of processors to use for parallel jobs. Default 2.],
-    [NPROCS=$withval],
-    [NPROCS="2"])
-
-# set wall time limit 
-AC_ARG_WITH(
-    maxtime,
-    [  --with-maxtime=TIME     Set wall time limit (sec) a job may use. Default 7200.],
-    [MAXTIME=$withval],
-    [MAXTIME="7200"])
-
-# set queue name 
-AC_ARG_WITH(
-    qname,
-    [  --with-qname=NAME       Set queue name (needed only for PBS scheduler). Default is empty string.],
-    [QNAME=$withval],
-    [QNAME=""])
-
 # set path to convert utility
 AC_ARG_WITH(
     convert,
@@ -598,6 +515,13 @@ AC_ARG_WITH(
     [DOT=$withval],
     [AC_PATH_PROG(DOT, dot)])
 AC_DEFINE_UNQUOTED(DOT_PATH, "$dot", [Path to dot utility] )
+
+# set wall time limit 
+AC_ARG_WITH(
+    maxtime,
+    [  --with-maxtime=TIME     Set wall time limit (sec) a job may use. Default 7200.],
+    [MAXTIME=$withval],
+    [MAXTIME="7200"])
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
@@ -628,16 +552,12 @@ AC_SUBST(MEME_USER)
 AC_SUBST(MAIL)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
-AC_SUBST(SERVER)
 AC_SUBST(WEBSERVICE)
 AC_SUBST(WEBDIR)
 AC_SUBST(METAMEME_WEBDIR)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
-AC_SUBST(QTYPE)
-AC_SUBST(NPROCS)
 AC_SUBST(MAXTIME)
-AC_SUBST(QNAME)
 AC_SUBST(LIBXML2_CFLAGS)
 AC_SUBST(LIBXML2_LIBS)
 AC_SUBST(LIBXSLT_CFLAGS)
@@ -681,8 +601,7 @@ AC_OUTPUT
 if test -z "$CONVERT" -o ! -e "$CONVERT"
 then
   AC_MSG_WARN( \
-    [The 'convert' utility required for the Meta-MEME web application \
-can't be found.] \
+    [The 'convert' utility can't be found.] \
   )
 fi
 
@@ -692,7 +611,7 @@ if test "$metameme" != "no" -a "$web" != "no"
 then
   if test "$DOT" = ""
   then
-    AC_MSG_ERROR( \
+    AC_MSG_WARN( \
       [The 'dot' utility required for the Meta-MEME web application \
 can't be found.] \
     )

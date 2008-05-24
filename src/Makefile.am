@@ -77,10 +77,9 @@ if MEME
 
 MEME_PROGS = meme.bin mast.bin meme-xml-html \
 		glam2 glam2format glam2scan glam2mask
-if SERVER 
+
 if PARALLEL
 PARALLEL_DIR = parallel
-endif
 endif
 
 SUBDIRS = libxml2 libxslt . $(PARALLEL_DIR)

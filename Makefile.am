@@ -50,11 +50,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SUBDIRS = src scripts tests website doc etc
 
-if SERVER
 install-data-hook: dbdir
-else
-install-data-hook: 
-endif
 
 dbdir:
 	mkdir -p $(MEME_DB)

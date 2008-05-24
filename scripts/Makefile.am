@@ -80,13 +80,7 @@ SEDSPEC = \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
-	-e 's%@MASTPORT@%$(MAST_PORT)%'\
-	-e 's%@MEMEPORT@%$(MEME_PORT)%' \
 	-e 's%@MEMEUSER@%$(MEME_USER)%' \
-	-e 's%@Q_TYPE@%$(QTYPE)%' \
-	-e 's%@Q_NAME@%$(NAME)%' \
-	-e 's%@MAX_TIME@%$(MAXTIME)%' \
-	-e 's%@N_PROCS@%$(NPROCS)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%' \
 	-e 's%@SITE_URL@%$(URL)%' \
 	-e 's%@DOCDIR@%$(DOCDIR)%'
@@ -154,7 +148,7 @@ else
 MEME_TESTS = runcheck
 endif
 
-if SERVER
+if WEBSITE
 SCRIPTS_SERVER = \
     lrun \
     mailer \
