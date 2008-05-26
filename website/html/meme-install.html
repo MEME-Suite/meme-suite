@@ -1069,22 +1069,59 @@
 
             <h2><a name="databases">Installing sequence databases</a></h2>
             <p>
-            You may optionally install a collection of sequences databases.
+	    If you have installed MEME Suite web site
+            (using the <span class="command">--enable-web</span>
+	    option in the <span class="command">./configure</span> command),
+            you may optionally define a collection of sequences databases.
+            This will define what databases the associated MEME Suite web services
+	    will maintain and allow users to search.
+            </p>
+	    <p>
+	    You can create the default list of databases on the <b>web site</b>
+	    using the commands:
+            <br><span class="command">$ cd etc</span>
+            <br><span class="command">$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv </span>
+            <br><span class="command">$ make install </span>
             </p>
             <p>
+            You can also edit the files used above 
+            (<span class="command">db_*.csv</span>)
+            to add or remove databases.  (Place a "#" in the first position
+	    of a line to remove a database.)
+	    Alternatively, you can create your own 
+            <span class="command"> mast_db_names.csv </span> by hand using 
+            a spreadsheet program.  The meaning of each column is given
+	    in the first line of each of the <span class="command">db_*.csv</span>
+            files included in the distribution.
+            </p>
+            <p>
+	    If you create the database names file (above), you must
+            download the databases on the MEME Suite <b>web services</b>
+            host (where you installed the web services using 
+            the <span class="command">--enable-webservice</span>
+	    option in the <span class="command">./configure</span> command).
             The command to download the databases is:
             </p>
             <p>
             <span class="command">$ update_db &gt; dblog.txt</span>
             </p>
 
-            <p>The resulting files in the databases directory will be around 26Gb.
+            <p>
+            The resulting files in the databases directory may be many gigabytes,
+	    depending on the contents of the 
+            <span class="command">mast_db_names.csv</span>
+	    file <b>on the web site host</b> (not the one on the <b>web services host</b>).
             It can take time to download all the databases, and the connections to some
             sites from which files are downloaded may be not always available. 
             Check the output of the script for error messages.  
             If there are errors, 
             the command to install the databases will need to be repeated.
-            The script will skip downloading databases that are current with the database source.</p>
+            The script will skip downloading databases that are current with the database source.
+	    </p>
+	    <p>
+	    In order to keep the databases current, you can place the above command
+	    in a <span class="command">chron</span> job that runs at regular intervals.
+	    </p>
 
             <p>[<a href="#top"> Top </a>]</p>
 
@@ -1092,47 +1129,11 @@
 
             <h2><a name="issues">Known issues</a></h2>
 
-            <p><span class="head">Version @VERSION@</span></p>
             <ol>
             <li>Fully tested on Rocks Linux (Redhat and Cent OS).
             Some users have reported configure issues with Sun and SGI platforms.
             </li>
-
-            <li><p>Some users have reported confusion over the difference between</p>
-            <pre>
-                    bin/meme          and           bin/meme.csh 
-            </pre>
-            and the difference between 
-            <pre>
-                    etc/meme.csh      and           bin/meme.csh
-            </pre>
-            <p>When refactoring was taking place, a decision has been made to keep a
-            distinction between binary program and the shell script. In the previous
-            versions  they had the same name <code>meme</code>.  In 3.5.0, the binary
-            is <code>meme</code>, and the shell script that parses the arguments and calls
-            the binary is <code>meme.csh</code>. This requires a change in the command
-            line execution, namely typing <code>meem.csh</code> in place of <code>meme</code>.
-            This was deemed undesirable by some users, others pointed out that their
-            parsing scripts would have to change. In order to maintain compatibility with
-            the previous versions of MEME, the old behavior will be restored in the next
-            release.</p>
-            <p>The files <code>etc/meme.csh</code> and <code>etc/meme.sh</code> are newly introduced. 
-            They are created for setting user environment in a simple and uniform way.  
-            Please see section <a href="#using">Using MEME/MAST</a> for a reference.
-            </p>
-            </li>
-
-            <li>Option <code>--enable-web</code> is currently required to install perl
-            modules properly and to create <code>LOGS/</code> directory. 
-            </li>
-            <li>The file <code>bin/mast-client</code> contains a typo. Patch and installation 
-            instructions are available. See section 
-            <a href="#patch">Getting and installing the patches</a>
-            </li>
-            </ol>
-
-            <p>Fixes to these bugs and problems will be available in the next release, 
-            version 3.5.1.</p>
+	    </ol>
 
             <p>[<a href="#top"> Top </a>]</p>
 
