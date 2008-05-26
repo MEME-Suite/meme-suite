@@ -54,6 +54,7 @@ MEME_FILES = \
   db_doc.pl \
   mast.pl \
   meme.pl \
+  get_db_doc.pl \
   get_db_list.pl \
   glam2.pl \
   glam2scan.pl \
@@ -66,8 +67,10 @@ MEME_FILES = \
 
 MEME_CGI = \
   db_doc.cgi \
+  get_db_doc.cgi \
   mast.cgi \
   meme.cgi \
+  get_db_doc.cgi \
   get_db_list.cgi \
   glam2.cgi\
   glam2scan.cgi \

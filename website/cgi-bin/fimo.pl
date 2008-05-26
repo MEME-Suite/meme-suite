@@ -63,7 +63,8 @@ sub print_form {
   # required right side: database
   my $dbnames = "$dir/etc/mast_db_names.csv";
   my $db_doc = "../mast-input.html#databases";
-  my $avail_db = "../mast-databases.html";
+  #my $avail_db = "../mast-databases.html";
+  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi";
   my $fasta_doc = "../mast-input.html#FASTA";
   my $sample_db = "../examples/sample-kabat.seq";
   my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
