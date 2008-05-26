@@ -47,6 +47,7 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 
 SUFFIXES = html
 
+
 COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
@@ -95,7 +96,6 @@ MEME_FILES = \
   help_distribution.html \
   help_format.html \
   intro.html \
-  mast-databases.html \
   mast-faq.html \
   mast-input.html \
   mast-intro.html \
@@ -142,6 +142,10 @@ METAMEME_FILES = \
   validate.js
 
 cisml.pattern.html.xsl: cisml.pattern.html.xsl.txt
+	$(SED) $(SEDSPEC) $< > $@
+search.html: search.txt
+	$(SED) $(SEDSPEC) $< > $@
+mast-input.html: mast-input.txt
 	$(SED) $(SEDSPEC) $< > $@
 
 METAMEME_INSTALL = $(METAMEME_FILES)

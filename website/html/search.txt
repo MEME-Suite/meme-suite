@@ -121,7 +121,7 @@
                     <p>
                       <input type="radio" name="sequence_source" value="supported_database" 
                              onclick="ChooseSequenceSource(this);" />
-                      Select a <a href="mast-databases.html">supported database</a>:
+                      Select a <a href="@URL@/cgi-bin/get_db_doc.cgi">supported database</a>:
                       <span style="display: None;" id="supported_database">
                         <select name="database" id="database" 
                                 onblur="ChangeSequenceDatabase();" 
