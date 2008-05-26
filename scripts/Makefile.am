@@ -114,7 +114,6 @@ TXTFILES = \
 	mast.txt \
 	transfac2meme.txt \
 	update-plot-usage.txt \
-	update_mast_databases.txt \
 	roc.txt \
   	update_db.txt \
   	update_upstream_db.txt
@@ -180,7 +179,6 @@ SCRIPTS_CLIENT = \
     sd \
     transfac2meme \
     update_db \
-    update_mast_databases \
     update_meme_tests \
     update_upstream_db
 
@@ -226,8 +224,6 @@ update_db: update_db.txt
 update_upstream_db: update_upstream_db.txt 
 	$(SED) $(SEDSPEC) $? > $@
 update-plot-usage: update-plot-usage.txt 
-	$(SED) $(SEDSPEC) $? > $@
-update_mast_databases: update_mast_databases.txt 
 	$(SED) $(SEDSPEC) $? > $@
 roc: roc.txt
 	$(SED) $(SEDSPEC) $? > $@

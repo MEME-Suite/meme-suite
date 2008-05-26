@@ -293,12 +293,6 @@ if (! $result) {
 
 # Read each line from the mast_db_names file.
 # Name of file listing files to download
-#my $input_file = "@MEMEDIR@/etc/mast_db_names.csv";
-#open(IN, "<$input_file") || die "Can't open file $input_file. \n";
-#while (<IN>) {
-#my $file = "/home/t.bailey/MEME/trunk/etc/mast_db_names.csv";
-#open(IN, "<$file") || die "Can't open file $file\n";
-#my @lines = <IN>;
 my @lines = split /^/m, fetch_db_list();
 my $line_number = 0;
 foreach $_ (@lines) {
