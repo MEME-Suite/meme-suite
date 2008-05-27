@@ -283,7 +283,6 @@ sub update_file($$$) {
   return ($error_status, $message);
 }
 
-
 # Move to db directory
 my $db_dir = "@MEMEDB@/fasta_databases";
 my $result = chdir $db_dir;
@@ -326,20 +325,26 @@ foreach $_ (@lines) {
   my $error_status; 
   my $message;
   if (uc $is_protein eq "YES") {
-    ($error_status, $message) = update_file $protein_url, "$db_root.aa", "p";
+    if ($protein_url =~ /^\s*[+-]?\d+/) {
+      $message = "Skipped (protein_url = $protein_url).\n";
+    } else {
+      ($error_status, $message) = update_file $protein_url, "$db_root.aa", "p";
+    }
     if ($error_status) {
       print STDERR "FAILED to update $db_root.aa. $message\n";
-    }
-    else {
+    } else {
       print STDERR "$message\n";
     }
   }
   if (uc $is_nucleotide eq "YES") {
-    ($error_status, $message) = update_file $nucleotide_url, "$db_root.na", "n";
+    if ($nucleotide_url =~ /^\s*[+-]?\d+/) {
+      $message = "Skipped (nucleotide_url = $nucleotide_url).\n";
+    } else {
+      ($error_status, $message) = update_file $nucleotide_url, "$db_root.na", "n";
+    }
     if ($error_status) {
       print STDERR "FAILED to update $db_root.na. $message\n";
-    }
-    else {
+    } else {
       print STDERR "$message\n";
     }
   }

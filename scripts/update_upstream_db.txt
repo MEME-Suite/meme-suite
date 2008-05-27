@@ -1,14 +1,5 @@
 #!@WHICHPERL@ -w
 
-################################################################
-##
-## This script gets the upstream regions of all the genomes
-## supported by the RSAT tool retrieve-seq. 
-## It requires that the environment variable point to the RSATWS
-## perl library provided by http://rsat.ulb.ac.be/rsat/.
-##
-################################################################
-
 use strict;
 use SOAP::WSDL;
 use lib $ENV{'RSATWS'};
@@ -19,6 +10,43 @@ my $server = 'http://rsat.scmbb.ulb.ac.be/rsat/web_services';
 
 ## Service call
 my $soap=MyInterfaces::RSATWebServices::RSATWSPortType->new();
+
+# defaults
+my $PGM = $0;			# name of program
+$PGM =~ s#.*/##;		# remove part up to last slash
+my $noclobber = 0;
+
+my $usage = <<USAGE;            # usage message
+  USAGE:
+        $PGM [options]
+
+	-noclobber		don't clobber existing files, just get new ones	
+
+	Get the upstream regions of all the genomes
+	supported by the RSAT tool "retrieve-seq".
+	Creates ".bfile" and ".nseqs" files using "grep"
+	and "fasta-get-markov".
+
+	It requires that the RSATWS environment variable point to the RSATWS
+	perl library provided by http://rsat.ulb.ac.be/rsat/.
+
+        Copyright
+        (2008) The University of Queensland
+        All Rights Reserved.
+        Author: Timothy L. Bailey
+USAGE
+
+# get input arguments
+while ($#ARGV >= 0) {
+  $_ = shift;
+  if ($_ eq "-h") {                             # help
+    &print_usage("$usage", 0);
+  } elsif ($_ eq "-noclobber") {
+    $noclobber = 1;
+  } else {
+    &print_usage("$usage", 1);
+  }
+}
 
 # get supported organisms
 my @organisms;
@@ -61,17 +89,21 @@ foreach $_ (@organisms) {
   next if (/^#/ || /^\s*$/);			# skip comment, blank lines
   my $organism = $_;
   $args{'organism'} = $organism;
+  my $outfile = "$organism" . "_upstream.na";
+  $outfile =~ s/ /_/g;				# remove any spaces in name
+  print STDERR "download organism: $organism\n";
+  if ($noclobber && -e $outfile) {
+    print STDERR "file $outfile exists; skipping\n"; 
+    next;
+  }
   my $som = $soap->retrieve_seq({'request' => \%args});
   unless ($som) {
     printf STDERR "A fault (%s) occured: %s\n", 
       $som->get_faultcode(), $som->get_faultstring();
   } else {
-    print STDERR "download organism: $organism\n";
     my $results = $som->get_response();
     my $command = $results -> get_command();
     print STDERR "Command used on the server: ".$command, "\n";
-    my $outfile = "$organism" . "_upstream.na";
-    $outfile =~ s/ /_/g;			# remove any spaces in name
     open OUT, ">$outfile";
     print OUT $results -> get_client();
     # make the file readable by all
@@ -82,3 +114,16 @@ foreach $_ (@organisms) {
     `fasta-get-markov < $outfile > $outfile.bfile 2> /dev/null`;
   }
 }
+
+sub print_usage {
+  my($usage, $status) = @_;
+  if (-c STDOUT) {                      # standard output is a terminal
+    open(C, "| more");
+    print C $usage;
+    close C;
+  } else {                              # standard output not a terminal
+    print STDERR $usage;
+  }
+  exit $status;
+}
+
