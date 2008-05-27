@@ -74,5 +74,11 @@ foreach $_ (@organisms) {
     $outfile =~ s/ /_/g;			# remove any spaces in name
     open OUT, ">$outfile";
     print OUT $results -> get_client();
+    # make the file readable by all
+    chmod 0644, $outfile;
+    # create a background file
+    `grep -c '^>' $outfile > $outfile.nseqs`;
+    # create an "nseqs" file
+    `fasta-get-markov < $outfile > $outfile.bfile 2> /dev/null`;
   }
 }
