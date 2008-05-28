@@ -1033,14 +1033,14 @@
 
             <table>
             <tr>
-              <td><span class="command">setenv PATH your-install-path/bin:${PATH}</span></td>
+              <td><span class="command">$ setenv PATH your-install-path/bin:${PATH}</span></td>
               <td># for csh, tcsh</td>
             </tr>
             <tr >
               <td colspan="2">or</td>
             </tr>
             <tr>
-              <td><span class="command"> export PATH=your-install-path/bin:$PATH</span></td>
+              <td><span class="command">$ export PATH=your-install-path/bin:$PATH</span></td>
               <td># for bash, sh</td>
             </tr>
             </table>
@@ -1079,15 +1079,22 @@
 	    <p>
 	    You can create the default list of databases on the <b>web site</b>
 	    using the commands:
-            <br><span class="command">$ cd etc</span>
-            <br><span class="command">$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv </span>
-            <br><span class="command">$ make install </span>
+            <span class="command">
+	    <br>$ cd etc
+            <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv
+            <br>$ make install 
+            </span>
             </p>
             <p>
-	    Before running the above three commands, you can run the command
-            <br><span class="command">$ update_upstream_db &gt; db_updstream.csv </span>
-            to get the current list of upstream databases available from RSAT.
-            This should be done periodically, followed by the above three commands in
+	    Before running the above three commands, you can run the following commands
+	    to get current lists databases available from ENSEMBL, GENBANK and RSAT.
+            <span class="command">
+            <br>$ get_db_csv -db GENBANK -class Bacteria > db_genbank_bacteria.csv
+	    <br>$ get_db_csv -db GENBANK -class Fungi > db_genbank_fungi.csv
+	    <br>$ get_db_csv -db ENSEMBL > db_ensemble.csv
+	    <br>$ get_db_csv -db UPSTREAM > db_upstream.csv
+            </span>
+            <br>This should be done periodically, followed by the above three commands in
 	    order to have the latest list of upstream databases.
 	    </p>
             <p>
@@ -1103,14 +1110,25 @@
             </p>
             <p>
 	    If you create the database names file (above), you must
-            download the databases on the MEME Suite <b>web services</b>
+            update (download) the databases on the MEME Suite <b>web services</b>
             host (where you installed the web services using 
             the <span class="command">--enable-webservice</span>
 	    option in the <span class="command">./configure</span> command).
-            The command to download the databases is:
-            </p>
-            <p>
-            <span class="command">$ update_db &gt; dblog.txt</span>
+            The possible commands to update the databases are:
+            <span class="command">
+	    <br>$ update_db &gt; dblog.txt
+            <br>$ update_db -upstream &gt; dblog.txt
+            <br>$ update_db -upstream -noclobber &gt; dblog.txt
+            </span>
+	    <br>These commands update, respectively,
+	    1) all databases that do not end with the suffix '_upstream'; 
+            or 2) all databases including '_upstream' ones;
+	    or 3) all databases plus '_upstream' ones that have not yet been downloaded.
+            Note that to use '-upstream' you must create the link
+	    'your-install-path/lib/perl/RSATWS'.  This link should point to
+	    the <span class="command">RSATWS</span> perl module library 
+	    available from <a href="http://rsat.scmbb.ulb.ac.be/rsat/web_services/WSDL_2">
+	    http://rsat.scmbb.ulb.ac.be/rsat/web_services/WSDL_2</a>.
             </p>
 
             <p>
@@ -1120,13 +1138,18 @@
 	    file <b>on the web site host</b> (not the one on the <b>web services host</b>).
             It can take time to download all the databases, and the connections to some
             sites from which files are downloaded may be not always available. 
-            Check the output of the script for error messages.  
+            Check the output of the script (dblog.txt) for error messages.  
             If there are errors, 
             the command to install the databases will need to be repeated.
-            The script will skip downloading databases that are current with the database source.
+            The script will skip downloading 'normal' databases that are current with the 
+	    database source, and 'upstream' databases that have already been
+	    downloaded ('-upstream -noclobber') or <b>all</b> upstream databases
+	    if the '-noclobber' switch is omitted.  
+
 	    </p>
 	    <p>
-	    In order to keep the databases current, you can place the above command
+	    In order to keep the databases current, you can place one of
+	    the above 'update_db' commands
 	    in a <span class="command">chron</span> job that runs at regular intervals.
 	    </p>
 
@@ -1137,8 +1160,6 @@
             <h2><a name="issues">Known issues</a></h2>
 
             <ol>
-            <li>Fully tested on Rocks Linux (Redhat and Cent OS).
-            Some users have reported configure issues with Sun and SGI platforms.
             </li>
 	    </ol>
 
