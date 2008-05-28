@@ -1,9 +1,48 @@
 function check(form) {
 
-  var email = form.address.value;
+  var method = form.search_methods
+  var alphabet = form.alphabet;
+  var motif = form.motifs;
+  var sequence_source = form.sequence_source
+  var uploaddb = form.upload_db;
+  var database = form.database;
+  var email = form.address;
 
-  if(!email) {
+  // If GLAM is checked they need to specify the alphabet
+  if (method[2].checked) {
+    if (! alphabet.value || alphabet.value == ',') {
+      alert("Please select a sequence alphabet.");
+      alphabet.focus();
+      return false;
+    }
+  }
+  if (!motif.value) {
+    alert("Please select a motif file to upload.");
+    motif.focus();
+    return false;
+  }
+  // If sequence source is upload
+  if (sequence_source[0].checked) {
+    if (! uploaddb.value) {
+      alert("Please select a sequence database to upload.");
+      uploaddb.focus();
+      return false;
+    }
+  }
+  // If sequence source is supported database
+  else if (sequence_source[1].checked) {
+    if (! database.value) {
+      alert("Please select a sequence database to search.");
+      database.focus();
+      return false;
+    }
+  }
+  else {
+   alert("Please select a sequence database source.");
+  }
+  if(! email.value) {
     alert("Please fill in the \"e-mail address\" field.");
+    email.focus();
     return false;
   }
   return true;
@@ -20,8 +59,8 @@ function isSearchMethodChecked() {
 }
 
 function isSequenceDatabaseSet() {
-  if ((document.forms[0].sequence_source[0] && document.forms[0].upload_db.value) 
-    || (document.forms[0].sequence_source[1] && document.forms[0].database.value)){
+  if ((document.forms[0].sequence_source[0].checked && document.forms[0].upload_db.value) 
+    || (document.forms[0].sequence_source[1].checked && document.forms[0].database.value)){
     return true;
   }
   else {
@@ -51,7 +90,7 @@ function getStage() {
 function setStage(i) {
   switch(i) {
     case 1:
-      document.getElementById('submit').style.display = "None";
+      document.getElementById('submit_button').style.display = "None";
       document.getElementById('step1').style.display = "list-item";
       document.getElementById('step2').style.display = "None";
       document.getElementById('step3').style.display = "None";
@@ -67,7 +106,7 @@ function setStage(i) {
       document.getElementById('progress_line4').style.background= "gray";
       break;
     case 2:
-      document.getElementById('submit').style.display = "None";
+      document.getElementById('submit_button').style.display = "None";
       document.getElementById('step1').style.display = "list-item";
       document.getElementById('step2').style.display = "list-item";
       document.getElementById('step3').style.display = "None";
@@ -82,7 +121,7 @@ function setStage(i) {
       document.getElementById('progress_step4').style.color = "gray";
       break;
     case 3:
-      document.getElementById('submit').style.display = "None";
+      document.getElementById('submit_button').style.display = "None";
       document.getElementById('step1').style.display = "list-item";
       document.getElementById('step2').style.display = "list-item";
       document.getElementById('step3').style.display = "list-item";
@@ -109,7 +148,7 @@ function setStage(i) {
       }
       break;
     case 4:
-      document.getElementById('submit').style.display = "None";
+      document.getElementById('submit_button').style.display = "None";
       document.getElementById('step1').style.display = "list-item";
       document.getElementById('step2').style.display = "list-item";
       document.getElementById('step3').style.display = "list-item";
@@ -138,7 +177,7 @@ function setStage(i) {
       }
       break;
     case 5:
-      document.getElementById('submit').style.display = "inline";
+      document.getElementById('submit_button').style.display = "inline";
       document.getElementById('step1').style.display = "list-item";
       document.getElementById('step2').style.display = "list-item";
       document.getElementById('step3').style.display = "list-item";
@@ -179,13 +218,7 @@ function OnLoad() {
 
 function ChangeEmail() {
 
-  if (!document.forms[0].address.value) {
-    setStage(4);
-  }
-  else {
-    setStage(5);
-  }
-
+  setStage(5);
   return true;
 }
 
@@ -193,7 +226,7 @@ function ChooseSearchMethod() {
 
   // List of search methods
   var searchActions = [ 'cgi-bin/fimo.cgi', 'cgi-bin/mast.cgi', 'cgi-bin/glam2scan.cgi'];
-  var submit_button = document.getElementById('target_action');
+  var action_field = document.getElementById('target_action');
 
   // Only display content relevent to the selected search type 
   for (i = 0; i < document.forms[0].search_methods.length; i++) {
@@ -206,7 +239,7 @@ function ChooseSearchMethod() {
       motif_text_div.style.display = "";
       motif_sample_div.style.display = "";
       document.forms[0].action = searchActions[i];
-      submit_button.value = searchActions[i];
+      action_field.value = searchActions[i];
       if (getStage() < 3) {
         setStage(2);
       }
