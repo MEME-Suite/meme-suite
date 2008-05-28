@@ -69,6 +69,7 @@ SCRIPTS_COMMON = fasta-get-markov jaspar2meme
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
+	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \
 	-e 's%@WHICHPYTHON@%$(PYTHON)%' \
 	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \

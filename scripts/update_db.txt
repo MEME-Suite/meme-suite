@@ -1,11 +1,5 @@
 #!@WHICHPERL@ -w
 
-# This script reads the MEME database configuration file mast_db_names 
-# and downloads the listed sequence databses into @MEMEDIR/db@.
-# If BlastDB db are used it requires that update_blastdb.pl, and fastacmd
-# be on the execution PATH. If non-BlastDB db are used 
-# wget must be on the execution PATH.
-
 use strict;
 use warnings;
 use File::Basename;
@@ -15,6 +9,27 @@ use Net::FTP;
 use LWP::UserAgent;
 use HTTP::Request;
 use HTTP::Response;
+
+my $server = 'http://rsat.scmbb.ulb.ac.be/rsat/web_services';
+my $rsat_lib_url = 'http://rsat.scmbb.ulb.ac.be/rsat/web_services/WSDL_2';
+
+
+################################################################################
+#		Subroutines
+################################################################################
+
+# Print a usage message.
+sub print_usage {
+  my($usage, $status) = @_;
+  if (-c STDOUT) {                      # standard output is a terminal
+    open(C, "| more");
+    print C $usage;
+    close C;
+  } else {                              # standard output not a terminal
+    print STDERR $usage;
+  }
+  exit $status;
+}
 
 # This subroutine fetches the list of desired databases from the web server URL
 sub fetch_db_list() {
@@ -109,8 +124,7 @@ sub parse_source($) {
 # occurred and 0 otherwise. $message will be a string which may contain an
 # explanatory message. If the remote file was not downloaded because its 
 # modification timestamp matches that of the local destination file,
-# $error_status will be 0, and $message will contain:
-# "Skipped update of $dest from $source. Local file is up to date."
+# $error_status will be 0.
 sub update_file($$$) {
 
   my $source = shift @_;
@@ -238,7 +252,7 @@ sub update_file($$$) {
           $downloaded_update = 1 unless $error_status;
         } else {				# already up-to-date
           $error_status = 0;
-          $message = "Skipped update of $dest from $source. Local file is up-to-date.";
+          $message = "Skipped: Local file $dest is up-to-date.";
         } # compare dates
       } # error_status ?
 
@@ -283,9 +297,129 @@ sub update_file($$$) {
   return ($error_status, $message);
 }
 
-# Move to db directory
+#
+# update_file_rsat
+#
+# Download an upstream database from RSAT.
+#
+sub update_file_rsat ($$$$) {
+  my ($organism, $from, $to, $outfile) = @_;
+
+  # Service call
+  require MyInterfaces::RSATWebServices::RSATWSPortType;
+  my $soap=MyInterfaces::RSATWebServices::RSATWSPortType->new();
+
+  my $error_status = 0;
+  my $message = "";
+
+  my %args = (
+    'output' => 'client',
+    'organism' => $organism,
+    'all' => 1,
+    'noorf' => 1,
+    'from' => $from,
+    'to' => $to,
+    'feattype' => '',
+    'type' => 'upstream',
+    'format' => 'fasta',
+    'lw' => 50,
+    'label' => 'id,name',
+    'label_sep' => '',
+    'nocom' => 0,
+    'repeat' => 0,
+    'imp_pos' => 0
+  );
+
+  my $som = $soap->retrieve_seq({'request' => \%args});
+  unless ($som) {
+    $error_status = 1;
+    $message = "A fault (" . $som->get_faultcode() . ") occrred: " . \
+      $som->get_faultstring() . "\n";
+  } else {
+    my $results = $som->get_response();
+    my $command = $results -> get_command();
+    #print STDERR "Command used on the server: ".$command, "\n";
+    open OUT, ">$outfile";
+    print OUT $results -> get_client();
+    close OUT;
+    # make the file readable by all
+    chmod 0644, $outfile;
+    # create a background file
+    `grep -c '^>' $outfile > $outfile.nseqs`;
+    # create an "nseqs" file
+    `fasta-get-markov < $outfile > $outfile.bfile 2> /dev/null`;
+  }
+
+ undef $soap;
+
+  return($error_status, $message);
+} # update_file_rsat
+
+################################################################################
+# 		Main program
+################################################################################
+
+# defaults
+my $PGM = $0;                   # name of program
+$PGM =~ s#.*/##;                # remove part up to last slash
+my $upstream = 0;
+my $noclobber = 0;
+
+my $usage = <<USAGE;            # usage message
+  USAGE:
+        $PGM [options]
+
+	-upstream		get upstream databases; default: ignore 
+				DBs with names ending in "_upstream".
+        -noclobber              don't clobber existing upstream DBs;
+				affects "_upstream" DBs only.
+
+	Reads the MEME database configuration file mast_db_names.csv
+	(over the web) and downloads the listed sequence databases into 
+	@MEMEDIR@/db.  
+        For each file, ".bfile" and ".nseqs" files using "grep"
+        and "fasta-get-markov" are created.
+
+	FTP is used for "normal" databases. 
+
+	If -upstream is given, upstream regions are downloaded from
+        RSAT ($server) 
+        using "retrieve-seq(begin, end)".
+	"Begin" and "end" positions (relative to the TSS) are taken from
+	the URL fields of the CSV record for the DB.
+
+
+        Authors: Charles Grant and Timothy L. Bailey
+USAGE
+
+# get input arguments
+while ($#ARGV >= 0) {
+  $_ = shift;
+  if ($_ eq "-h") {                             # help
+    print_usage("$usage", 0);
+  } elsif ($_ eq "-upstream") {
+    $upstream = 1;
+    my $rsat_lib = "@PERLLIBDIR@/RSATWS";
+    die("You must link '$rsat_lib' \
+to the RSATWS perl library to use -upstream.
+(Available at $rsat_lib_url).\n")
+      unless (-d $rsat_lib);
+    eval "use lib '$rsat_lib'";
+  } elsif ($_ eq "-noclobber") {
+    $noclobber = 1;
+  } else {
+    print_usage("$usage", 1);
+  }
+}
+
+# Move to db directory; create it if it doesn't exist
 my $db_dir = "@MEMEDB@/fasta_databases";
-my $result = chdir $db_dir;
+my $result = 1;
+$result = mkdir($db_dir, 0755) unless (-d $db_dir);
+if (! $result) {
+  die "Couldn't create directory $db_dir.\n";
+}
+$result = chdir $db_dir;
 if (! $result) {
   die "Couldn't change directory to $db_dir.\n";
 }
@@ -322,28 +456,44 @@ foreach $_ (@lines) {
   print STDERR "\nDB: $db_root\n";
 
   # Download the file(s)
-  my $error_status; 
+  my $error_status;
   my $message;
+
+  # protein
   if (uc $is_protein eq "YES") {
-    if ($protein_url =~ /^\s*[+-]?\d+/) {
-      $message = "Skipped (protein_url = $protein_url).\n";
-    } else {
-      ($error_status, $message) = update_file $protein_url, "$db_root.aa", "p";
-    }
+    my $outfile = "$db_root.aa";
+    ($error_status, $message) = update_file($protein_url, $outfile, "p");
     if ($error_status) {
-      print STDERR "FAILED to update $db_root.aa. $message\n";
+      print STDERR "FAILED to update $outfile. $message\n";
     } else {
       print STDERR "$message\n";
     }
   }
+
+  # nucleotide
   if (uc $is_nucleotide eq "YES") {
-    if ($nucleotide_url =~ /^\s*[+-]?\d+/) {
-      $message = "Skipped (nucleotide_url = $nucleotide_url).\n";
-    } else {
-      ($error_status, $message) = update_file $nucleotide_url, "$db_root.na", "n";
+    my $outfile = "$db_root.na";
+    # upstream sequence database?
+    if ($db_root =~ /^\s*(\S+)_upstream\s*$/) {		
+      my $organism = $1;
+      # downloading upstream files as well?
+      if ($upstream) {
+        # skip existing files?
+	if ($noclobber && -e $outfile) {
+	  $message = "Skipped: -noclobber given and '$outfile' exists.";
+	} else {
+	  my $from = $protein_url;
+	  my $to = $nucleotide_url;
+	  ($error_status, $message) = update_file_rsat($organism, $from, $to, $outfile);
+        }
+      } else {
+        $message = "Skipped: -upstream not given.";
+      }
+    } else {					# normal database
+      ($error_status, $message) = update_file($nucleotide_url, "$outfile", "n");
     }
     if ($error_status) {
-      print STDERR "FAILED to update $db_root.na. $message\n";
+      print STDERR "FAILED to update $outfile. $message\n";
     } else {
       print STDERR "$message\n";
     }
