@@ -116,8 +116,7 @@ TXTFILES = \
 	transfac2meme.txt \
 	update-plot-usage.txt \
 	roc.txt \
-  	update_db.txt \
-  	update_upstream_db.txt
+  	update_db.txt
 
 REST = \
     download \
@@ -180,8 +179,7 @@ SCRIPTS_CLIENT = \
     sd \
     transfac2meme \
     update_db \
-    update_meme_tests \
-    update_upstream_db
+    update_meme_tests
 
 mast2html: mast2html.pl
 	$(SED) $(SEDSPEC) $? > $@
@@ -221,8 +219,6 @@ meme: meme.txt
 transfac2meme: transfac2meme.txt
 	$(SED) $(SEDSPEC) $? > $@
 update_db: update_db.txt 
-	$(SED) $(SEDSPEC) $? > $@
-update_upstream_db: update_upstream_db.txt 
 	$(SED) $(SEDSPEC) $? > $@
 update-plot-usage: update-plot-usage.txt 
 	$(SED) $(SEDSPEC) $? > $@
