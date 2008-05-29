@@ -72,7 +72,6 @@ int main(int argc, char *argv[]) {
     "     --motif-pseudo <float> (default=0.1)\n"
     "     --output-pthresh <float> (default 1e-6)\n"
     "     --qvalue\n"
-    "     --gff <filename>\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n";
 
