@@ -181,8 +181,11 @@ CLEANFILES = \
   cisml.pattern.html.xsl \
   COPYRIGHT.html \
   index.html \
+  mast-input.html \
+  search.html \
   update-supported-db.js \
   template-footer.js
 
 EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) $(IN_FILES) \
-             $(HEAD) $(TAIL) $(MEME_JSFILES) cisml.pattern.html.xsl.txt
+             $(HEAD) $(TAIL) $(MEME_JSFILES) cisml.pattern.html.xsl.txt mast-input.txt \
+             search.txt
