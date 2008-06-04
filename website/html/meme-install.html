@@ -303,7 +303,7 @@
             number order.  For example, if you wish to install patch number 3, 
             you must first have installed patches number 1 and 2 for that version.
             This is easy to do.  Just download all the patches for your current 
-            version, copy them to your current versions's directory, and then
+            version, copy them to your current version's directory, and then
             install them in order by repeating the <span class="command">patch</span>,
             command above, with each patch file.  You only need to run the 
             <span class="command">install</span> and 
@@ -431,7 +431,7 @@
 
             <h3>1.  Unzip and untar the distribution:</h3>
             
-            <p>Use the commmands:</p>
+            <p>Use the commands:</p>
 
             <p>
             <span class="command">$ tar zxf meme_VERSION.tar.gz</span>
@@ -451,7 +451,7 @@
 
             <p>
             The <span class="command">configure</span> script is found
-            in the root directory of the distrubtion and used 
+            in the root directory of the distribution and used 
             to set installation parameters. For a list of all available
             configuration parameters see section 
             <a href="#customconfig">Customizing configuration</a> below. 
@@ -501,7 +501,7 @@
 
             <p>
             The parameter <span class="command">with-url</span> 
-            specifies the URL of the web server connected to the hyperlinks in the MEME ouput. 
+            specifies the URL of the web server connected to the hyperlinks in the MEME output. 
             For example:
             </p>
             <p>
@@ -556,7 +556,7 @@
             <span class="command"><a href="http://xmlsoft.org/XSLT/">libxslt</a></span>.
             If these libraries are already installed,
             MEME will use try to use the installed versions.
-            Otherwise, MEME will build its own copies of these librariies.
+            Otherwise, MEME will build its own copies of these libraries.
             If for some reason you want to force MEME Suite to build its own
             copies of <span class="command"><a href="http://xmlsoft.org">libxml2</a></span> 
             and <span class="command"><a href="http://xmlsoft.org/XSLT/">libxslt</a></span>,
@@ -564,7 +564,7 @@
             <span class="command">enable-build-libxml2</span>
             and 
             <span class="command">enable-build-libxslt</span>
-            paramters.
+            parameters.
             For example,
             <p>
             <span class="command">$ ./configure \
@@ -634,7 +634,7 @@
 
             <p>An explicit value can also be passed for the 
             <span class='command'>enable-web</span> parameter.
-            For example, to explictly specify the value for the MEME Suite SOAP services on the NBCR server:
+            For example, to explicitly specify the value for the MEME Suite SOAP services on the NBCR server:
             </p>
             <p>
             <span class="command">$ ./configure  \
@@ -672,10 +672,27 @@
 
             <p>
             If you wish to build and install your own MEME Suite SOAP services you must
-            have succesfully installed and configured
+            have successfully installed and configured
             <a href="http://tomcat.apache.org/">Tomcat</a>,
             <a href="http://ws.apache.org/axis/">Axis</a>,
             and <a href="http://nbcr.net/services/opal/">Opal</a>.
+            </p>
+            <p>
+            You must set the environment variable CATALINA_HOME to the path to the 
+            root directory of <a href="http://tomcat.apache.org/">Tomcat</a>:
+            <table>
+            <tr>
+              <td><span class="command">$ setenv CATALINA_HOME tomcat-path</span></td>
+              <td># for csh, tcsh</td>
+            </tr>
+            <tr >
+              <td colspan="2">or</td>
+            </tr>
+            <tr>
+              <td><span class="command">$ export CATALINA_HOME=tomcat-path</span></td>
+              <td># for bash, sh</td>
+            </tr>
+            </table>
             </p>
             <p>
             The parameter <span class="command">enable-webservice</span> 
@@ -760,7 +777,7 @@
             <br /><span class="command">$ ./bootstrap</span>
             </p>
             <p>
-            You can now follow the configuation, building and install steps
+            You can now follow the configuration, building and install steps
             from <a href="#installingtar">installing from a tarball</a>.
             </p>
 
@@ -879,7 +896,7 @@
             </tr>
             <tr>
               <td>--enable-webservice=/path/to/build-opal.xml</td>
-              <td>Deploy MEME Suite web services utilizing an existing Opal installtion.
+              <td>Deploy MEME Suite web services utilizing an existing Opal installation.
               Must point to the build file for the Opal installation.</td>
               <td>disabled</td>
             </tr>
@@ -948,7 +965,7 @@
             hostname.</p>
 
             <p>A handful of additional options are provided to support building a 
-            seperate Meta-MEME web site that supports only the Fimo, mhmm, mhmms, and 
+            separate Meta-MEME web site that supports only the Fimo, mhmm, mhmms, and 
             Tomtom programs.</p>
           
             <center>
@@ -986,40 +1003,90 @@
             <hr />
             <h2><a name="installexample">Installation Examples</a></h2>
             <ol>
-            <li><b>Example 1</b>: installing MEME command line programs and the web services in
-            /home/meme.
+            <li><b>Example 1</b>: installing MEME command line programs without any web
+            components in /opt/meme. Buttons in the MEME output will submit to the default
+            remote server: <a href="http://meme.nbcr.net/meme">NBCR</a>.
             <span class="command">
             <br />$ tar zxf meme_4.0.0.tar.gz
             <br />$ cd meme_4.0.0
-            <br />$ ./configure --prefix=/home/meme --enable-web
+            <br />$ ./configure --prefix=/opt/meme
+            <br />$ make
+            <br />$ make test
+            <br />$ make install
+            </span>
+
+            <li><b>Example 2</b>: installing MEME command line programs without any web
+            components in /opt/meme. Buttons in the MEME output will submit to the 
+            URL: <code>http://meme.imb.uq.edu.au/</code>.
+            <span class="command">
+            <br />$ tar zxf meme_4.0.0.tar.gz
+            <br />$ cd meme_4.0.0
+            <br />$ ./configure --prefix=/opt/meme --with-url=http://meme.imb.uq.edu.au/
+            <br />$ make
+            <br />$ make test
+            <br />$ make install
+            </span>
+            </li>
+            <li><b>Example 3</b>: installing MEME command line programs and the static
+            HTML and CGI scripts, but not the SOAP services. 
+            The URL for the MEME web site will be <code>http://host/meme</code> and
+            buttons in the MEME output will submit to that URL. 
+            This installation will use the MEME SOAP services on 
+            <a href="http://ws.ncbr.net:8080/opal/services">
+            http://ws.ncbr.net:8080/opal/services</a>.
+            <span class="command">
+            <br />$ tar zxf meme_4.0.0.tar.gz
+            <br />$ cd meme_4.0.0
+            <br />$ ./configure --prefix=/home/meme --enable-web --with-url=http://host/meme
             <br />$ make
             <br />$ make test
             <br />$ make install
             </span>
             </li>
 
-            <li><b>Example 2</b>: installing MEME command line programs without the web services in
-            /opt/meme.
+            <li><b>Example 4</b>: installing the full MEME Suite 
+            including all the command line programs, the static HTML and CGI scripts, 
+            and the SOAP services. The static HTML, CGI scripts, and SOAP services
+            will all be served by an installation of 
+            <a href="http://tomcat.apache.org/">Tomcat</a>.
+            <code>http://host/meme</code>.
             <span class="command">
             <br />$ tar zxf meme_4.0.0.tar.gz
             <br />$ cd meme_4.0.0
-            <br />$ ./configure --prefix=/opt/meme
+            <br />$ export CATALINA_HOME=/home/meme/tomcat
+            <br />$ ./configure \
+            <br />    --prefix=/home/meme \
+            <br />    --enable-both \
+            <br />    --enable-web=http://host:8080/axis/services
+            <br />    --enable-webservice=/home/meme/opal/build-opalxml \
+            <br />    --with-url=http://host:8080/meme \
+            <br />    --with-webdir=/home/meme/tomcat/webapps/meme
             <br />$ make
-            <br />$ make check
+            <br />$ make test
             <br />$ make install
             </span>
+            </li>
 
-            <li><b>Example 3</b>: When installing MEME servers and clients without the web services
-            it is still possible to use web access to a remote server in order to submit meme output. 
-            In this case the users do not install the web services on a local machine.
-            Instead, they can specify a remote known server which will be used in MEME 
-            output form.  Using a remote known server will allow users to use buttons on a
-            MEME output form (once this output is loaded in the web browser) and submit 
-            the MEME results for additional processing if desired. We specify a 
-            remote server during configuration step, and
-            the rest of the installation is as in <b>Example 2</b> above.
+            <li><b>Example 5</b>: installing the full MEME Suite 
+            including all the command line programs, the static HTML and CGI scripts, 
+            and the SOAP services. The static HTML, and CGI scripts will be served by
+            an APACHE web server. The SOAP services will all be provided by a separate 
+            installation of 
+            <a href="http://tomcat.apache.org/">Tomcat</a>.
             <span class="command">
-            <br />$ ./configure --prefix=/opt/meme --with-url=http://meme.nbcr.net/meme
+            <br />$ tar zxf meme_4.0.0.tar.gz
+            <br />$ cd meme_4.0.0
+            <br />$ export CATALINA_HOME=/home/meme/tomcat
+            <br />$ ./configure \
+            <br />    --prefix=/home/meme \
+            <br />    --enable-both \
+            <br />    --enable-web=http://host:8080/axis/services
+            <br />    --enable-webservice=/home/meme/opal/build-opalxml \
+            <br />    --with-url=http://host/meme \
+            <br />    --with-webdir=/home/meme/Sites/meme
+            <br />$ make
+            <br />$ make test
+            <br />$ make install
             </span>
             </li>
             </ol>
@@ -1049,19 +1116,21 @@
 
             <hr />
             <h2><a name="regresstest">Running regression tests</a></h2>
-            <!-- 
-              FIXME tests are no longer part of installation 
-              but can be run in build directory.
-            -->
             <p>There is a suit of tests that can be run to test MEME Suite output
             against known output. These tests can be run during the installation
-            process. MEME and MAST binaries (meme.bin and mast.bin). These tests
-            can take a long time. The output files from the tests go into the newly created
-            directory <code>install-path/tests/results/</code>. If the tests pass without
+            process. A quick "smoke test" can be run using the command:
+            <br /><span class="command">$ make test </span><br />
+            A more complete set of tests can be run from the <code>tests</code> subdirectory of the
+            build directory:
+            <br /><span class="command">$ cd tests
+            <br />$ ../scripts/runtests</span><br />
+            This full set of tests can take a long time to run. 
+            The output files from the tests go into the newly created
+            directory <code>tests/results/</code>. If the tests pass without
             errors this directory with its output files will be deleted. If there are
             errors the output files are kept and can be compared to files in
-            install-path/tests/.  To run the regression tests do:</p>
-            <p><span class="command">$ install-path/bin/runtests</span></p>
+            tests. 
+            </p>
 
             <p>[<a href="#top"> Top </a>]</p>
 
