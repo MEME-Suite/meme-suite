@@ -1,6 +1,0 @@
-Hi Tim,
-
-I've had trouble using emacs (which is my preferred editor) on chromo. It uses the X forwarding because it appears in its own Xwindow with a scrollbar etc.. A few websites recommended trying the "trusted" x forwarding option "-Y" when starting the ssh, rather than using the "untrusted" x forwarding with "-X". I tried this and it seems to solve the problem. However, I thought I'd ask you about this before changing my chromo ssh in the ".twmrc" root menu. Some websites claim that the "-Y" option is less secure, so I am not sure if it's wise to start a chromo ssh with the "-Y" x forwarding option. What do you think is best?
-
-Thanks,
-Tom

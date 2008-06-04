@@ -1,7 +1,0 @@
-- Clearly this section should be placed under the heading "SEARCH".
-- I'll probably introduce a new subheading for branching search, with a new letter "I)", after "H)", "selecting starts for EM". OR MAYBE I'll just extend section "H)", since branching search deals with the generation of starting points.
-- I should write about a paragraph on what branching search is and how it works, straight after the description of cons (but possibly under a new subheading), and I should then describe the -branch flag, and the two switches, -branching_factor and -heap_size.
-
-
-
-

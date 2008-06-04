@@ -1,1 +1,0 @@
-- Some flags/switches in the meme usage message are NOT documented except in the initial list of program parameters. The "-pc <pos>" switch does not fit into one of the doc categories, ALPHABET, DISTRIBUTION, SEARCH, and SYSTEM. Therefore I'll leave it's documentation as the single phrase in the parameter description.

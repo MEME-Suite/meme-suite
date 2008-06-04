@@ -1,4 +1,0 @@
-Hi Tim,
-
-I've been having a bit of trouble with chromo. It's been freezing up for minutes at a time without responding to me. I'm going to try switching to working under redhat linux. I think I probably won't need to access microsoft office TTTWould it be OK if I tried working on the local machine ("LIEF-PORTAL4-LT"), under redhat linux?
-

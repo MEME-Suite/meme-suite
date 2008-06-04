@@ -1,5 +1,0 @@
-plot "PC_global_class" with errorlines
-replot "PC_global_likelihood" with errorlines
-replot "PC_global_llr" with errorlines
-replot "PC_global_llr_pop" with errorlines
-replot "PC_global_glam" with errorlines

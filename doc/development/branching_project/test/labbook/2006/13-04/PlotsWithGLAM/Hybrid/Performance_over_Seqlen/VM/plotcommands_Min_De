@@ -1,5 +1,0 @@
-plot "Min_De_class" with errorlines
-replot "Min_De_likelihood" with errorlines
-replot "Min_De_llr" with errorlines
-replot "Min_De_llr_pop" with errorlines
-replot "Min_De_glam" with errorlines
