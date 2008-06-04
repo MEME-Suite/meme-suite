@@ -812,6 +812,7 @@ static BOOLEAN_T read_motif_occurrences(
   // Look for the beginning of the motif occurrence section.
   while (TRUE) {
     if (fgets(line, MAX_LINE, motif_file) == NULL) {
+      *motif_occurences = NULL;
       return(FALSE);
     }
     // The tag used to mark the begining of the
@@ -843,8 +844,6 @@ static BOOLEAN_T read_motif_occurrences(
       break;
     }
     add_string(line, *motif_occurences);
-
-
   }
 
   return(TRUE);
