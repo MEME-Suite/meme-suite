@@ -99,7 +99,6 @@ MEME_FILES = \
   mast-faq.html \
   mast-input.html \
   mast-intro.html \
-  mast-output-example.html \
   mast-output.html \
   meme-download.html \
   meme-faq.html \

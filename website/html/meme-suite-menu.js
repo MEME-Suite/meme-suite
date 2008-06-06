@@ -53,7 +53,7 @@ var TREE_ITEMS = [
             ['Motif Search', html_path+'motif_search.html',
               ['FIMO Documentation', html_path+'doc/fimo.html'],
               ['MAST Documentation', html_path+'mast-intro.html'],
-              ['MAST Sample Output', html_path+'mast-output-example.html'],
+              ['MAST Sample Output', html_path+'examples/mast_example_output.html'],
               ['MAST Command Line Version', html_path+'meme-download.html'],
               ['GLAM2SCAN Documentation</font>', html_path+'doc/glam2scan_man.html',
                 ['GLAM2SCAN Manual', html_path+'doc/glam2scan_man.html'],
