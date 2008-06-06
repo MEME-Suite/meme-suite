@@ -20,4 +20,4 @@ memesuite-yr1.bbl: memesuite-yr1.tex \
 
 # Clean up.
 clean:
-	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps
+	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps memesuite-yr1.pdf
