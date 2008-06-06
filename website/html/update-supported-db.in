@@ -22,6 +22,7 @@ function update_supported_db_list(select_id) {
     "@URL@/cgi-bin/get_db_list.cgi",
     false
   );
+    alert('Unable to obtain list of supported databases. Contact MEME web site administrator.');
   request.send(null);
   if (request.status != 200) {
     // Request failed
