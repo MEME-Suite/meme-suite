@@ -472,6 +472,11 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       </xsl:call-template>
       <input type="submit" name="action" value ="View PSSM {$motif_index}"/>
       <xsl:text>&#10;</xsl:text>
+      <br/>
+      <input type ="submit" name="action" value="Scan PSSM {$motif_index}"/>
+          <b> against sequence databases using <a href="http://meme.nbcr.net/cgi-bin/mast.cgi">MAST</a>.</b>
+<xsl:text>&#10;</xsl:text>
+      <xsl:text>&#10;</xsl:text>
       <xsl:call-template name="pspm">
         <xsl:with-param name="motif_index" select="$motif_index"/>
       </xsl:call-template>
@@ -481,7 +486,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <xsl:choose> 
         <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
           <input type = 'submit' name = 'action' value = 'Compare PSPM {$motif_index}'/>
-          <b> to known motifs in motif databases using <a href="http://meme.nbcr.net/tomtom">Tomtom</a>.</b>
+          <b> to known motifs in motif databases using <a href="http://meme.nbcr.net/cgi-bin/tomtom.cgi">Tomtom</a>.</b>
         </xsl:when>
       </xsl:choose>
       <hr/>
