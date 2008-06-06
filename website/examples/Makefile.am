@@ -31,6 +31,7 @@ EXAMPLES = \
 	At.fa \
 	glam2_example_output.html \
 	meme_example_output.html \
+	mast_example_output.html \
         sample-kabat.seq \
         sample-glam2-aln.dna \
         sample-glam2-aln.protein \
