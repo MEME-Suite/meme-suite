@@ -141,6 +141,7 @@ sequences will contribute to motifs in proportion
 to their weights.  Here is an example for a file
 of three sequences where the first two sequences are 
 very similar and it is desired to down-weight them:
+</p>
 <pre>
     &gt;WEIGHTS 0.5 .5 1.0 
     &gt;seq1
@@ -259,456 +260,470 @@ single sequence than the other two options.
 </ul>
 <h3>SEARCH</h3>
 <ol style="list-style: upper-latin;">
-<li>
-<p>
-OBJECTIVE FUNCTION
-</p>
-<p>
-MEME uses an objective function on motifs to select the "best" motif.
-The objective function is based on the statistical significance of the 
-log likelihood ratio (LLR) of the occurrences of the motif.  
-The E-value of the motif is an estimate of the number of motifs (with the 
-same width and number of occurrences) that would have equal or higher log 
-likelihood ratio if the training set sequences had been generated randomly 
-according to the (0-order portion of the) background model. 
-</p>
-<p>
-MEME searches for the motif with the smallest E-value.
-It searches over different motif widths, numbers of occurrences, and
-positions in the training set for the motif occurrences.
-The user may limit the range of motif widths and number of occurrences
-that MEME tries using the switches described below.  In addition,
-MEME trims the motif (using a dynamic programming multiple alignment) to 
-eliminate any positions where there is a gap in any of the occurrences.  
-</p>
-<p>
-The log likelihood ratio of a motif is
-<code>llr = log (Pr(sites | motif) / Pr(sites | back))</code>
-and is a measure of how different the sites are from the background model.
-Pr(sites | motif) is the probability of the occurrences given the a model
-consisting of the position-specific probability matrix (PSPM) of the motif.
-(The PSPM is output by MEME).
-Pr(sites | back) is the  probability of the occurrences given the background
-model.  The background model is an n-order Markov model.  By default,
-it is a 0-order model consisting of the frequencies of the letters in
-the training set.  A different 0-order Markov model or higher order Markov 
-models can be specified to MEME using the -bfile option described below.
-</p>
-<p>
-The E-value reported by MEME is actually an approximation of the E-value
-of the log likelihood ratio.  (An approximation is used because it is far
-more efficient to compute.)  The approximation is based on the fact that
-the log likelihood ratio of a motif is the sum of the log 
-likelihood ratios of each column of the motif.  Instead of computing the 
-statistical significance of this sum (its p-value), MEME computes the 
-p-value of each column and then computes the significance of their product.  
-Although not identical to the significance of the log likelihood ratio, this 
-easier to compute objective function works very similarly in practice.
-</p>
-<p>
-The motif significance is reported as the E-value of the motif.  
-The statistical signficance of a motif is computed based on:
-</p>
-<ol>
-<li>
-the log likelihood ratio,
-</li>
-<li>
-the width of the motif,
-</li>
-<li>
-the number of occurrences,
-</li>
-<li>
-the 0-order portion of the background model,
-</li>
-<li>
-the size of the training set, and
-</li>
-<li>
-the type of model (oops, zoops, or anr, which determines the
-number of possible different motifs of the given width and
-number of occurrences).
-</li>
-</ol>
-<p>
-MEME searches for motifs by performing Expectation Maximization (EM) on a 
-motif model of a fixed width and using an initial estimate of the number of 
-sites.  It then sorts the possible sites according to their probability 
-according to EM.  MEME then and calculates the E-values of the first n sites 
-in the sorted list for different values of n.  This procedure (first EM, 
-followed by computing E-values for different numbers of sites) is repeated 
-with different widths and different initial estimates of the number of 
-sites.  MEME outputs the motif with the lowest E-value.
-</p>
-</li>
-<li>
-NUMBER OF MOTIFS
-<ul>
-<li>
-<code>-nmotifs &lt;n&gt;</code> &#8212; The number of *different* motifs to search for.
-MEME will search for and output <code>&lt;n&gt;</code> motifs.  Default: 1
-</li>
-<li>
-<code>-evt &lt;p&gt;</code> &#8212; Quit looking for motifs if E-value exceeds
-<code>&lt;p&gt;</code>.
-Default: infinite (so by default MEME never quits
-before <code>-nmotifs &lt;n&gt;</code> have been found.)
-</li>
-</ul>
-</li>
-<li>
-NUMBER OF MOTIF OCCURENCES
-<ul>
-<li>
-<code>-nsites &lt;n&gt;</code> <br />
-<code>-minsites &lt;n&gt;</code> <br />
-<code>-maxsites &lt;n&gt;</code> <br />
-The (expected) number of occurrences of each motif.
-If <code>-nsites</code> is given, only that number of occurrences
-is tried.  Otherwise, numbers of occurrences between
-<code>-minsites</code> and <code>-maxsites</code> are tried as initial guesses
-for the number of motif occurrences.  These switches are ignored if mod = oops.
-<p>
-Default: 
-</p>
-<code>-minsites sqrt(number sequences)</code><br />
-<div style="text-indent: -2em; padding-left: 2em;">
-<code>-maxsites</code> Default:<br />
-<code>zoops # of sequences</code><br />
-<code>anr MIN(5*#sequences, 50)<code><br />
-</div>
-</li>
-<li>
-<code>-wnsites &lt;n&gt;</code> &#8212; The weight on the prior on nsites.  This controls
-how strong the bias towards motifs with exactly
-nsites sites (or between minsites and maxsites sites)
-is.  It is a number in the range [0..1).  The
-larger it is, the stronger the bias towards 
-motifs with exactly nsites occurrences is.
-<br />
-Default: 0.8
-</li>
-</ul>
-<li>
-MOTIF WIDTH
-<ul>
-<li>
-<code>-w &lt;n&gt;</code><br/>
-<code>-minw &lt;n&gt;</code><br/>
-<code>-maxw &lt;n&gt;</code><br/>
-<p>
-The width of the motif(s) to search for.
-If -w is given, only that width is tried.
-Otherwise, widths between -minw and -maxw are tried.
-<br />
-Default: -minw  8, -maxw 50 (defined in user.h)
-</p>
-<p>
-Note: If &lt;n&gt; is less than the length of the shortest 
-sequence in the dataset, &lt;n&gt; is reset by MEME to that value. 
-</p>
-<li>
-<code>-nomatrim </code><br />
-<code>-wg &lt;a&gt; </code><br />
-<code>-ws &lt;a&gt; </code><br />
-<code>-noendgaps </code><br />
-<p>
-These switches control trimming (shortening) of
-motifs using the multiple alignment method.
-Specifying -nomatrim causes MEME to skip this and
-causes the other switches to be ignored.
-MEME finds the best motif
-found and then trims (shortens) it using the multiple 
-alignment method (described below). The number of 
-occurrences is then adjusted to maximize the motif 
-E-value, and then the motif width is further
-shortened to optimize the E-value.
-</p>
-<p>
-The multiple alignment method performs a separate 
-pairwise alignment of the site with the highest
-probability and each other possible site.
-(The alignment includes width/2 positions on either 
-side of the sites.) The pairwise alignment
-is controlled by the switches:
-<br />
-<code>-wg &lt;a&gt;</code> (gap cost; default: 11), </br >
-<code>-ws &lt;a&gt;</code> (space cost; default 1), and, </br >
-<code>-noendgaps</code> (do not penalize endgaps; default: 
-penalize endgaps).  </br >
-<p>
-The pairwise alignments are then combined and the 
-method determines the widest section of the motif with 
-no insertions or deletions.  
-If this alignment is shorter than <code>&lt;minw&gt;</code>, 
-it tries to find an alignment
-allowing up to one insertion/deletion per motif
-column.  This continues (allowing up to 2, 3 ...
-insertions/deletions per motif column) until an 
-alignment of width at least <code>&lt;minw&gt;</code> is found. 
-</p>
-</li>
-</li>
-</ul>
-<li>
-BACKGROUND MODEL
-<ul>
-<li>
-<code>-bfile &lt;bfile&gt;</code> &#8212; The name of the file containing the background model
-for sequences.  The background model is the model
-of random sequences used by MEME.  The background 
-model is used by MEME 
-<ol>
-<li>
-during EM as the "null model",
-</li>
-<li>
-for calculating the log likelihood ratio of a motif,
-</li>
-<li>
-for calculating the significance (E-value) of a motif, and, 
-</li>
-<li>
-for creating the position-specific scoring matrix (log-odds matrix).
-</li>
-</ol>
-</li>
-</ul>
-<p>
-By default, the background model is a 0-order Markov 
-model based on the letter frequencies in the training set.  
-</p>
-<p>
-Markov models of any order can be specified in &lt;bfile&gt; 
-by listing frequencies of all possible tuples of 
-length up to order+1.  
-</p>
-<p>
-Note that MEME uses only the 0-order portion (single
-letter frequencies) of the background model for
-purposes 3) and 4), but uses the full-order model
-for purposes 1) and 2), above.
-</p>
-<p>
-Example: To specify a 1-order Markov background model
-for DNA, <code>&lt;bfile&gt;</code> might contain the following
-lines.  Note that optional comment lines are
-marked by "#" and are ignored by MEME.
-</p>
-<pre>
-      # tuple   frequency_non_coding
-      a       0.324
-      c       0.176
-      g       0.176
-      t       0.324
-      # tuple   frequency_non_coding
-      aa      0.119
-      ac      0.052
-      ag      0.056
-      at      0.097
-      ca      0.058
-      cc      0.033
-      cg      0.028
-      ct      0.056
-      ga      0.056
-      gc      0.035
-      gg      0.033
-      gt      0.052
-      ta      0.091
-      tc      0.056
-      tg      0.058
-      tt      0.119
-</pre>
-<p>
-Sample -bfile files are given in directory tests: 
-<code>tests/nt.freq</code> (DNA), and 
-<code>tests/na.freq</code> (amino acid).
-</p>
-</li>
-</ul>
-<li>
-DNA PALINDROMES AND STRANDS
-<ul>
-<li>
-<code>-revcomp</code> &#8212; motifs occurrences may be on the given DNA strand
-or on its reverse complement.
-<br />
-Default: look for DNA motifs only on the strand given 
-in the training set.
-</li>
-<li>
-<code>-pal</code> &#8212; Choosing -pal causes MEME to look for palindromes in DNA datasets.  
-</li>
-</ul>
-<p>
-MEME averages the letter frequencies in corresponding 
-columns of the motif (PSPM) together. For instance, 
-if the width of the motif is 10, columns 1 and 10, 2 
-and 9, 3 and 8, etc., are averaged together.  The 
-averaging combines the frequency of A in one column 
-with T in the other, and the frequency of C in one 
-column with G in the other.  
-If neither option is not chosen, MEME does not 
-search for DNA palindromes.
-</p>
-</li>
-<li>
-EM ALGORITHM
-<ul>
-<li>
-<code>-maxiter &lt;n&gt;</code> &#8212; The number of iterations of EM to run from
-any starting point.  EM is run for <code>&lt;n&gt;</code> iterations or until convergence
-(see <code>-distance</code>, below) from each starting point.
-Default: 50
-</li>
-<li>
-<code>-distance &lt;a&gt;</code> &#8212; The convergence criterion.  
-MEME stops iterating EM when the change in the
-motif frequency matrix is less than &lt;a&gt;
-(Change is the euclidean distance between
-two successive frequency matrices.)
-Default: 0.001
-</li>
-<li>
-<code>-prior &lt;string&gt;</code> &#8212; The prior distribution on the model parameters:
-<ul>
-<li>
-<code>dirichlet</code> &#8212; simple Dirichlet prior. 
-This is the default for <code>-dna</code> and <code>-alph</code>.  
-It is based on the non-redundant database letter frequencies.
-</li>
-<li>
-<code>dmix</code> &#8212; mixture of Dirichlets prior. 
-This is the default for <code>-protein</code>. 
-</li>
-<li>
-<code>mega</code> &#8212; extremely low variance dmix; variance is scaled 
-inversely with the size of the dataset.
-</li>
-<li>
-<code>megap</code> &#8212; <code>mega</code> for all but last iteration of EM; <code>dmix</code> 
-on last iteration.
-</li>
-<li>
-<code>addone</code> &#8212; add +1 to each observed count
-</li>
-</ul>
-</li>
-<li>
-<code>-b &lt;a&gt;</code> &#8212; The strength of the prior on model parameters:
-<code>&lt;a&gt; = 0</code> means use intrinsic strength of prior for 
-<code>prior = dmix</code>.
-<br />
-Defaults:
-<br />
-<ul>
-<li>
-0.01 &#8212; if prior = dirichlet
-</li>
-<li>
-0 &#8212; if prior = dmix
-</li>
-</ul>
-</li>
-<li>
-<code>-plib &lt;string&gt;code>  &#8212; The name of the file containing the Dirichlet prior
-in the format of file prior30.plib.
-</li>
-</ul>
-</li>
-<li>
-SELECTING STARTS FOR EM
-<p>
-The default is for MEME to search the dataset for good starts for EM.  How 
-the starting points are derived from the dataset is specified by the 
-following switches.
-</p>
-<p>
-The default type of mapping MEME uses is:
-</p>
-<ul>
-<li>
-<code>-spmap uni</code> &#8212; for <code>-dna</code> and <code>-alph &lt;string&gt;</code>
-</li>
-<li>
-<code>-spmap pam</code> &#8212; for <code>-protein</code>
-</li>
-<li>
-<code>-spfuzz &lt;a&gt;</code> &#8212; The fuzziness of the mapping.
-    Possible values are greater than 0.  Meaning
-    depends on <code>-spmap</code>, see below.
-</li>
-<li>
-<code>-spmap &lt;string&gt;</code> &#8212; The type of mapping function to use.
-<ul>
-<li>
-<code>uni</code> &#8212; Use add-&lt;a&gt; prior when converting a 
-substring to an estimate of theta.
-<br />
-Default <code>-spfuzz &lt;a&gt;</code> 0.5
-</li>
-<li>
-<code>pam</code> &#8212; Use columns of PAM &lt;a&gt; matrix when
-converting a substring to an estimate of theta.
-<br />
-Default <code>-spfuzz &lt;a&gt;</code> 120 (PAM 120)
-</li>
-</ul>
-<p>
-Other types of starting points
-can be specified using the following switches.
-</p>
-<li>
-<code>-cons &lt;string&gt;</code> &#8212;  Override the sampling of starting points
-    and just use a starting point derived from
-    <string>.
-    This is useful when an actual occurrence of
-    a motif is known and can be used as the
-    starting point for finding the motif.
-</li>
-</ul>
-</li>
-<li>
-BRANCHING SEARCH ON EM STARTS
-<p>
-The search for good EM starting points can be improved by using branching
-search.
-</p>
-<p>
-Branching search begins with a fixed-sized heap of best EM starts identified
-during the search of subsequences from the dataset. These starts are also
-called "seeds". The fixed-sized heap of seeds is used as the "branch_heap"
-during the first iteration of branching search.
-</p>
-<p>
-For each iteration of branching search, all seeds in the current branch_heap
-are considered. All seeds in the ball within hamming distance 1 of a given
-seed are evaluated and added to a new heap. The ball of new seeds is generated
-by mutating each character of the initial seed to each alternative character
-in the alphabet.
-</p>
-<p>
-After the ball for every branch_heap seed has been evaluated, the seeds in the
-resulting new heap are added to the heap of best EM starts. The new heap is
-then used as the branch_heap for the next iteration of branching search.
-</p>
-<p>
-By default MEME does not perform x-branching.
-</p>
-<ul>
-<li>
-<code>-x_branch</code> &#8212; Perform x-branching. 
-</li>
-<li>
-<code>-bfactor &lt;bf&gt;</code> &#8212; The number of iterations of branching search. The
-default number of branching iterations is three.
-</li>
-<li>
-<code>-heapsize &lt;hs&gt;</code> &#8212; The maximum size of the heaps used during branching
-    search. The default heap size is 64.
-</li>
-</ul>
+  <li>
+    <p>
+    OBJECTIVE FUNCTION
+    </p>
+    <p>
+    MEME uses an objective function on motifs to select the "best" motif.
+    The objective function is based on the statistical significance of the 
+    log likelihood ratio (LLR) of the occurrences of the motif.  
+    The E-value of the motif is an estimate of the number of motifs (with the 
+    same width and number of occurrences) that would have equal or higher log 
+    likelihood ratio if the training set sequences had been generated randomly 
+    according to the (0-order portion of the) background model. 
+    </p>
+    <p>
+    MEME searches for the motif with the smallest E-value.
+    It searches over different motif widths, numbers of occurrences, and
+    positions in the training set for the motif occurrences.
+    The user may limit the range of motif widths and number of occurrences
+    that MEME tries using the switches described below.  In addition,
+    MEME trims the motif (using a dynamic programming multiple alignment) to 
+    eliminate any positions where there is a gap in any of the occurrences.  
+    </p>
+    <p>
+    The log likelihood ratio of a motif is
+    <code>llr = log (Pr(sites | motif) / Pr(sites | back))</code>
+    and is a measure of how different the sites are from the background model.
+    Pr(sites | motif) is the probability of the occurrences given the a model
+    consisting of the position-specific probability matrix (PSPM) of the motif.
+    (The PSPM is output by MEME).
+    Pr(sites | back) is the  probability of the occurrences given the background
+    model.  The background model is an n-order Markov model.  By default,
+    it is a 0-order model consisting of the frequencies of the letters in
+    the training set.  A different 0-order Markov model or higher order Markov 
+    models can be specified to MEME using the -bfile option described below.
+    </p>
+    <p>
+    The E-value reported by MEME is actually an approximation of the E-value
+    of the log likelihood ratio.  (An approximation is used because it is far
+    more efficient to compute.)  The approximation is based on the fact that
+    the log likelihood ratio of a motif is the sum of the log 
+    likelihood ratios of each column of the motif.  Instead of computing the 
+    statistical significance of this sum (its p-value), MEME computes the 
+    p-value of each column and then computes the significance of their product.  
+    Although not identical to the significance of the log likelihood ratio, this 
+    easier to compute objective function works very similarly in practice.
+    </p>
+    <p>
+    The motif significance is reported as the E-value of the motif.  
+    The statistical signficance of a motif is computed based on:
+    </p>
+    <ol>
+    <li>
+    the log likelihood ratio,
+    </li>
+    <li>
+    the width of the motif,
+    </li>
+    <li>
+    the number of occurrences,
+    </li>
+    <li>
+    the 0-order portion of the background model,
+    </li>
+    <li>
+    the size of the training set, and
+    </li>
+    <li>
+    the type of model (oops, zoops, or anr, which determines the
+    number of possible different motifs of the given width and
+    number of occurrences).
+    </li>
+    </ol>
+    <p>
+    MEME searches for motifs by performing Expectation Maximization (EM) on a 
+    motif model of a fixed width and using an initial estimate of the number of 
+    sites.  It then sorts the possible sites according to their probability 
+    according to EM.  MEME then and calculates the E-values of the first n sites 
+    in the sorted list for different values of n.  This procedure (first EM, 
+    followed by computing E-values for different numbers of sites) is repeated 
+    with different widths and different initial estimates of the number of 
+    sites.  MEME outputs the motif with the lowest E-value.
+    </p>
+  </li>
+  <li>
+    <p>
+    NUMBER OF MOTIFS
+    </p>
+    <ul>
+    <li>
+    <code>-nmotifs &lt;n&gt;</code> &#8212; The number of *different* motifs to search for.
+    MEME will search for and output <code>&lt;n&gt;</code> motifs.  Default: 1
+    </li>
+    <li>
+    <code>-evt &lt;p&gt;</code> &#8212; Quit looking for motifs if E-value exceeds
+    <code>&lt;p&gt;</code>.
+    Default: infinite (so by default MEME never quits
+    before <code>-nmotifs &lt;n&gt;</code> have been found.)
+    </li>
+    </ul>
+  </li>
+  <li>
+    <p>
+    NUMBER OF MOTIF OCCURENCES
+    </p>
+    <ul>
+    <li>
+    <code>-nsites &lt;n&gt;</code> <br />
+    <code>-minsites &lt;n&gt;</code> <br />
+    <code>-maxsites &lt;n&gt;</code> <br />
+    The (expected) number of occurrences of each motif.
+    If <code>-nsites</code> is given, only that number of occurrences
+    is tried.  Otherwise, numbers of occurrences between
+    <code>-minsites</code> and <code>-maxsites</code> are tried as initial guesses
+    for the number of motif occurrences.  These switches are ignored if mod = oops.
+    <p>
+    Default: 
+    </p>
+    <code>-minsites sqrt(number sequences)</code><br />
+    <div style="text-indent: -2em; padding-left: 2em;">
+    <code>-maxsites</code> Default:<br />
+    <code>zoops # of sequences</code><br />
+    <code>anr MIN(5*#sequences, 50)</code><br />
+    </div>
+    </li>
+    <li>
+    <code>-wnsites &lt;n&gt;</code> &#8212; The weight on the prior on nsites.  This controls
+    how strong the bias towards motifs with exactly
+    nsites sites (or between minsites and maxsites sites)
+    is.  It is a number in the range [0..1).  The
+    larger it is, the stronger the bias towards 
+    motifs with exactly nsites occurrences is.
+    <br />
+    Default: 0.8
+    </li>
+    </ul>
+  </li>
+  <li>
+    <p>
+    MOTIF WIDTH
+    </p>
+    <ul>
+    <li>
+    <code>-w &lt;n&gt;</code><br/>
+    <code>-minw &lt;n&gt;</code><br/>
+    <code>-maxw &lt;n&gt;</code><br/>
+    <p>
+    The width of the motif(s) to search for.
+    If -w is given, only that width is tried.
+    Otherwise, widths between -minw and -maxw are tried.
+    <br />
+    Default: -minw  8, -maxw 50 (defined in user.h)
+    </p>
+    <p>
+    Note: If &lt;n&gt; is less than the length of the shortest 
+    sequence in the dataset, &lt;n&gt; is reset by MEME to that value. 
+    </p>
+    </li>
+    <li>
+    <code>-nomatrim </code><br />
+    <code>-wg &lt;a&gt; </code><br />
+    <code>-ws &lt;a&gt; </code><br />
+    <code>-noendgaps </code><br />
+    <p>
+    These switches control trimming (shortening) of
+    motifs using the multiple alignment method.
+    Specifying -nomatrim causes MEME to skip this and
+    causes the other switches to be ignored.
+    MEME finds the best motif
+    found and then trims (shortens) it using the multiple 
+    alignment method (described below). The number of 
+    occurrences is then adjusted to maximize the motif 
+    E-value, and then the motif width is further
+    shortened to optimize the E-value.
+    </p>
+    <p>
+    The multiple alignment method performs a separate 
+    pairwise alignment of the site with the highest
+    probability and each other possible site.
+    (The alignment includes width/2 positions on either 
+    side of the sites.) The pairwise alignment
+    is controlled by the switches:
+    <br />
+    <code>-wg &lt;a&gt;</code> (gap cost; default: 11), <br />
+    <code>-ws &lt;a&gt;</code> (space cost; default 1), and, <br />
+    <code>-noendgaps</code> (do not penalize endgaps; default: 
+    penalize endgaps).  <br />
+    </p>
+    <p>
+    The pairwise alignments are then combined and the 
+    method determines the widest section of the motif with 
+    no insertions or deletions.  
+    If this alignment is shorter than <code>&lt;minw&gt;</code>, 
+    it tries to find an alignment
+    allowing up to one insertion/deletion per motif
+    column.  This continues (allowing up to 2, 3 ...
+    insertions/deletions per motif column) until an 
+    alignment of width at least <code>&lt;minw&gt;</code> is found. 
+    </p>
+    </li>
+    </ul>
+  </li>
+  <li>
+    <p>
+    BACKGROUND MODEL
+    </p>
+    <ul>
+    <li>
+    <code>-bfile &lt;bfile&gt;</code> &#8212; The name of the file containing the background model
+    for sequences.  The background model is the model
+    of random sequences used by MEME.  The background 
+    model is used by MEME 
+    <ol>
+    <li>
+    during EM as the "null model",
+    </li>
+    <li>
+    for calculating the log likelihood ratio of a motif,
+    </li>
+    <li>
+    for calculating the significance (E-value) of a motif, and, 
+    </li>
+    <li>
+    for creating the position-specific scoring matrix (log-odds matrix).
+    </li>
+    </ol>
+    </li>
+    </ul>
+    <p>
+    By default, the background model is a 0-order Markov 
+    model based on the letter frequencies in the training set.  
+    </p>
+    <p>
+    Markov models of any order can be specified in &lt;bfile&gt; 
+    by listing frequencies of all possible tuples of 
+    length up to order+1.  
+    </p>
+    <p>
+    Note that MEME uses only the 0-order portion (single
+    letter frequencies) of the background model for
+    purposes 3) and 4), but uses the full-order model
+    for purposes 1) and 2), above.
+    </p>
+    <p>
+    Example: To specify a 1-order Markov background model
+    for DNA, <code>&lt;bfile&gt;</code> might contain the following
+    lines.  Note that optional comment lines are
+    marked by "#" and are ignored by MEME.
+    </p>
+    <pre>
+          # tuple   frequency_non_coding
+          a       0.324
+          c       0.176
+          g       0.176
+          t       0.324
+          # tuple   frequency_non_coding
+          aa      0.119
+          ac      0.052
+          ag      0.056
+          at      0.097
+          ca      0.058
+          cc      0.033
+          cg      0.028
+          ct      0.056
+          ga      0.056
+          gc      0.035
+          gg      0.033
+          gt      0.052
+          ta      0.091
+          tc      0.056
+          tg      0.058
+          tt      0.119
+    </pre>
+    <p>
+    Sample -bfile files are given in directory tests: 
+    <code>tests/nt.freq</code> (DNA), and 
+    <code>tests/na.freq</code> (amino acid).
+    </p>
+  </li>
+  <li>
+    DNA PALINDROMES AND STRANDS
+    <ul>
+    <li>
+    <code>-revcomp</code> &#8212; motifs occurrences may be on the given DNA strand
+    or on its reverse complement.
+    <br />
+    Default: look for DNA motifs only on the strand given 
+    in the training set.
+    </li>
+    <li>
+    <code>-pal</code> &#8212; Choosing -pal causes MEME to look for palindromes in DNA datasets.  
+    </li>
+    </ul>
+    <p>
+    MEME averages the letter frequencies in corresponding 
+    columns of the motif (PSPM) together. For instance, 
+    if the width of the motif is 10, columns 1 and 10, 2 
+    and 9, 3 and 8, etc., are averaged together.  The 
+    averaging combines the frequency of A in one column 
+    with T in the other, and the frequency of C in one 
+    column with G in the other.  
+    If neither option is not chosen, MEME does not 
+    search for DNA palindromes.
+    </p>
+  </li>
+  <li>
+    EM ALGORITHM
+    <ul>
+    <li>
+    <code>-maxiter &lt;n&gt;</code> &#8212; The number of iterations of EM to run from
+    any starting point.  EM is run for <code>&lt;n&gt;</code> iterations or until convergence
+    (see <code>-distance</code>, below) from each starting point.
+    Default: 50
+    </li>
+    <li>
+    <code>-distance &lt;a&gt;</code> &#8212; The convergence criterion.  
+    MEME stops iterating EM when the change in the
+    motif frequency matrix is less than &lt;a&gt;
+    (Change is the euclidean distance between
+    two successive frequency matrices.)
+    Default: 0.001
+    </li>
+    <li>
+    <code>-prior &lt;string&gt;</code> &#8212; The prior distribution on the model parameters:
+    <ul>
+    <li>
+    <code>dirichlet</code> &#8212; simple Dirichlet prior. 
+    This is the default for <code>-dna</code> and <code>-alph</code>.  
+    It is based on the non-redundant database letter frequencies.
+    </li>
+    <li>
+    <code>dmix</code> &#8212; mixture of Dirichlets prior. 
+    This is the default for <code>-protein</code>. 
+    </li>
+    <li>
+    <code>mega</code> &#8212; extremely low variance dmix; variance is scaled 
+    inversely with the size of the dataset.
+    </li>
+    <li>
+    <code>megap</code> &#8212; <code>mega</code> for all but last iteration of EM; <code>dmix</code> 
+    on last iteration.
+    </li>
+    <li>
+    <code>addone</code> &#8212; add +1 to each observed count
+    </li>
+    </ul>
+    </li>
+    <li>
+    <code>-b &lt;a&gt;</code> &#8212; The strength of the prior on model parameters:
+    <code>&lt;a&gt; = 0</code> means use intrinsic strength of prior for 
+    <code>prior = dmix</code>.
+    <br />
+    Defaults:
+    <br />
+    <ul>
+    <li>
+    0.01 &#8212; if prior = dirichlet
+    </li>
+    <li>
+    0 &#8212; if prior = dmix
+    </li>
+    </ul>
+    </li>
+    <li>
+    <code>-plib &lt;string&gt;</code>  &#8212; The name of the file containing the Dirichlet prior
+    in the format of file prior30.plib.
+    </li>
+    </ul>
+  </li>
+  <li>
+    <p>
+    SELECTING STARTS FOR EM
+    </p>
+    <p>
+    The default is for MEME to search the dataset for good starts for EM.  How 
+    the starting points are derived from the dataset is specified by the 
+    following switches.
+    </p>
+    <p>
+    The default type of mapping MEME uses is:
+    </p>
+    <ul>
+    <li>
+    <code>-spmap uni</code> &#8212; for <code>-dna</code> and <code>-alph &lt;string&gt;</code>
+    </li>
+    <li>
+    <code>-spmap pam</code> &#8212; for <code>-protein</code>
+    </li>
+    <li>
+    <code>-spfuzz &lt;a&gt;</code> &#8212; The fuzziness of the mapping.
+        Possible values are greater than 0.  Meaning
+        depends on <code>-spmap</code>, see below.
+    </li>
+    <li>
+      <code>-spmap &lt;string&gt;</code> &#8212; The type of mapping function to use.
+      <ul>
+        <li>
+        <code>uni</code> &#8212; Use add-&lt;a&gt; prior when converting a 
+        substring to an estimate of theta.
+        <br />
+        Default <code>-spfuzz &lt;a&gt;</code> 0.5
+        </li>
+        <li>
+        <code>pam</code> &#8212; Use columns of PAM &lt;a&gt; matrix when
+        converting a substring to an estimate of theta.
+        <br />
+        Default <code>-spfuzz &lt;a&gt;</code> 120 (PAM 120)
+        </li>
+      </ul>
+      <p>
+      Other types of starting points
+      can be specified using the following switches.
+      </p>
+    </li>
+    <li>
+    <code>-cons &lt;string&gt;</code> &#8212;  Override the sampling of starting points
+        and just use a starting point derived from
+        <code>&lt;string&gt;</code>.
+        This is useful when an actual occurrence of
+        a motif is known and can be used as the
+        starting point for finding the motif.
+    </li>
+    </ul>
+  </li>
+  <li>
+    BRANCHING SEARCH ON EM STARTS
+    <p>
+    The search for good EM starting points can be improved by using branching
+    search.
+    </p>
+    <p>
+    Branching search begins with a fixed-sized heap of best EM starts identified
+    during the search of subsequences from the dataset. These starts are also
+    called "seeds". The fixed-sized heap of seeds is used as the "branch_heap"
+    during the first iteration of branching search.
+    </p>
+    <p>
+    For each iteration of branching search, all seeds in the current branch_heap
+    are considered. All seeds in the ball within hamming distance 1 of a given
+    seed are evaluated and added to a new heap. The ball of new seeds is generated
+    by mutating each character of the initial seed to each alternative character
+    in the alphabet.
+    </p>
+    <p>
+    After the ball for every branch_heap seed has been evaluated, the seeds in the
+    resulting new heap are added to the heap of best EM starts. The new heap is
+    then used as the branch_heap for the next iteration of branching search.
+    </p>
+    <p>
+    By default MEME does not perform x-branching.
+    </p>
+    <ul>
+    <li>
+    <code>-x_branch</code> &#8212; Perform x-branching. 
+    </li>
+    <li>
+    <code>-bfactor &lt;bf&gt;</code> &#8212; The number of iterations of branching search. The
+    default number of branching iterations is three.
+    </li>
+    <li>
+    <code>-heapsize &lt;hs&gt;</code> &#8212; The maximum size of the heaps used during branching
+        search. The default heap size is 64.
+    </li>
+    </ul>
+  </li>
 </ol>
 <h2>EXAMPLES:</h2>
 <p>
@@ -861,6 +876,8 @@ In this example, MEME looks for up to 20 motifs, but stops when a motif is
 found with E-value greater than 0.01.  Motifs with large E-values are likely
 to be statistical artifacts rather than biologically significant.
 </p>
+</li>
+</ol>
 </div>
 </body>
 </html>
