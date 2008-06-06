@@ -731,7 +731,7 @@ Your <A HREF="$doc1"><B>motif</B></A> file:
     $content = qq {
 <P>
 <H3>
-$PROGRAM will search using your previously provided motifs:
+$PROGRAM will search using your previously provided motif(s):
 $doc3
 </H3>
 <INPUT TYPE="hidden" NAME="alphabet" VALUE="$alphabet">

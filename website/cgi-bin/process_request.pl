@@ -87,13 +87,15 @@ $nmotifs = param('nmotifs');			# number of motifs
 #print header;
 
 if ($action eq "MAST") {
-  mast_search($nmotifs);
+  mast_search(1, $nmotifs);
 } elsif ($action =~ /^BLOCKS/) {
   submit_block(1..$nmotifs);
 } elsif ($action =~ /^View (\w+) (\d+)/) {
   hidden_field($1, $2);
 } elsif ($action =~ /^Submit BLOCK (\d+)/) {
   submit_block($1);
+} elsif ($action =~ /^Scan PSSM (\d+)/) {
+  mast_search($1, $1);
 } elsif ($action =~ /^Compare PSPM (\d+)/) {
   submit_pspm_to_tomtom($1);
 } elsif ($action =~ /^COMPARE PSPM (\d+)/) {
@@ -143,15 +145,15 @@ sub forward_query {
 # Submit a MAST query
 #
 sub mast_search {
-  my($nmotifs) = @_;
+  my($start, $stop) = @_;
   my(%params);
 
   print "Content-type: text/html\n\n";		# start form
 
   # check input
-  if ($nmotifs <= 0) {
+  if ($stop - $start < 0) {
     print_header("MAST Search");
-      print "<html><body><PRE>There are no valid motifs in your MEME file.</PRE></body>/html>\n";
+      print "<html><body><PRE>There are no valid motifs in your MEME file.</PRE></body></html>\n";
     exit(1);
   }
 
@@ -159,7 +161,7 @@ sub mast_search {
   $params{'alphabet'} = param('alphabet');
   $params{'inline_name'} = param('name');
   $params{'inline_motifs'} = "ALPHABET= " . param('alphabet') . "\n";
-  for ($i=1; $i<=$nmotifs; $i++) { 
+  for ($i=$start; $i<=$stop; $i++) { 
     $params{'inline_motifs'} .= param('pssm'.$i); 
   }
   $params{'address'} = $params{'address_verify'} = param('address');
