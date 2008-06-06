@@ -70,7 +70,7 @@ var TREE_ITEMS = [
            ['Download MEME Suite Software', html_path+'meme-download.html'],
            ['Copyright', html_path+'COPYRIGHT.html'],
            ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm'],
-           ['Download GLAM2/GLAM2SCAN software separately', glam2_web.concat('/archive')]
+           //['Download GLAM2/GLAM2SCAN software separately', glam2_web.concat('/archive')]
          ],
          ['Resources', html_path+'resources.html',
            ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
