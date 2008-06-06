@@ -204,6 +204,14 @@ extern void init_meme(
        \tfile containing negative example sequences, negfile = _OPTION_);
      DATA_OPTN(0, ntype, pair|blend, \thow to use negative examples,
        ntype = _OPTION_);
+     DATA_OPTN(1, o, <output dir>,
+      \tname of directory for output files\n\t\t\t\twill not replace existing directory,
+       *output_dirname = _OPTION_);
+     DATA_OPTN(1, oc, <output dir>,
+       \tname of directory for output files\n\t\t\t\twill replace existing directory,
+       clobber=TRUE; *output_dirname = _OPTION_);
+     FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
+       TEXT_ONLY = TRUE);
      DATA_OPTN(EXP, objfun, ev|pv, \tobjective function (default: ev),
        obj = _OPTION_);
      FLAG_OPTN(1, dna, \t\t\tsequences use DNA alphabet, alph = "DNA");
@@ -241,12 +249,6 @@ extern void init_meme(
        endgaps = FALSE);
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
        bfile = _OPTION_);
-     DATA_OPTN(1, o, <output dir>,
-      \tname of directory for output files\n\t\t\t\twill not replace existing directory,
-       *output_dirname = _OPTION_);
-     DATA_OPTN(1, oc, <output dir>,
-       \tname of directory for output files\n\t\t\t\twill replace existing directory,
-       clobber=TRUE; *output_dirname = _OPTION_);
      FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
        invcomp = TRUE);
      FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
@@ -281,8 +283,6 @@ extern void init_meme(
        print_heaps = TRUE);
      FLAG_OPTN(EXP, planted_LLR, \t\tprint the LLR of the aligned planted sites,
        print_pllr = TRUE);
-     FLAG_OPTN(1, text, \t\t\toutput in text format (default is HTML),
-       TEXT_ONLY = TRUE);
      DATA_OPTN(1, maxsize, <maxsize>, \tmaximum dataset size in characters,
        maxsize = atoi(_OPTION_));
      FLAG_OPTN(1, nostatus, \t\tdo not print progress reports to terminal,
@@ -307,8 +307,7 @@ extern void init_meme(
        PRINT_Z = TRUE);
      FLAG_OPTN(EXP, print_ll, \t\tprint log-likelihood during EM,
        PRINT_LL = TRUE);
-     // TTT: Changed "EXP" to "1":
-     FLAG_OPTN(1, print_starts, \t\tprint starting points, 
+     FLAG_OPTN(EXP, print_starts, \t\tprint starting points, 
        PRINT_STARTS = TRUE);
   )
 #endif
