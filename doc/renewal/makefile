@@ -38,4 +38,4 @@ cegrant.dvi: cegrant.tex
 
 # Clean up.
 clean:
-	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps *.toc
+	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps *.toc cegrant.pdf meme-renewal.pdf
