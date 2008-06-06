@@ -30,6 +30,7 @@ endif
 EXAMPLES = \
 	At.fa \
 	glam2_example_output.html \
+	glam2scan_example_output.html \
 	meme_example_output.html \
 	mast_example_output.html \
         sample-kabat.seq \
