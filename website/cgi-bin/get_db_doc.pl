@@ -90,7 +90,7 @@ sub start_body {
             <h1 align="center">Sequence databases available for search</h1>
 
             <hr />
-            <h3>The sequence databases that can be search are grouped into
+            <h3>The sequence databases that can be searched are grouped into
             $ncats categories:</h3>
             <ul> 
               $cat_descr
