@@ -1,30 +1,30 @@
-  [-sep]                score reverse complement DNA strand as a separate sequence
-  [-norc]               do not score reverse complement DNA strand
-  [-dna]                translate DNA sequences to protein
-  [-comp]               adjust p-values and E-values for sequence composition
-  [-rank <rank>]        print results starting with <rank> best (default: 1)
-  [-smax <smax>]        print results for no more than <smax>
-                        sequences (default: all)
-  [-ev <ev>]            print results for sequences with E-value < <ev>
-                        (default: 10)
-  [-mt <mt>]            show motif matches with p-value < mt (default: 0.0001)
-  [-w]                  show weak matches (mt<p-value<mt*10) in angle brackets
-  [-bfile <bfile>]      read background frequencies from <bfile>
-  [-seqp]               use SEQUENCE p-values for motif thresholds
-                        (default: use POSITION p-values)
-  [-mf <mf>]            print <mf> as motif file name
-  [-df <df>]            print <df> as database name
-  [-minseqs <minseqs>]  lower bound on number of sequences in db
-  [-mev <mev>]          use only motifs with E-values less than <mev>
-  [-m <m>]+             use only motif(s) number <m> (overrides -mev)
-  [-diag <diag>]        nominal order and spacing of motifs
-  [-best]               include only the best motif in diagrams
-  [-remcorr]            remove highly correlated motifs from query
-  [-brief]              brief output--do not print documentation
-  [-b]                  print only sections I and II
-  [-nostatus]           do not print progress report
-  [-hit_list]           print machine-readable list of all hits only;
-                        implies -text overrides -seqp
+        [-sep]                score reverse complement DNA strand as a separate sequence
+        [-norc]               do not score reverse complement DNA strand
+        [-dna]                translate DNA sequences to protein
+        [-comp]               adjust p-values and E-values for sequence composition
+        [-rank <rank>]        print results starting with <rank> best (default: 1)
+        [-smax <smax>]        print results for no more than <smax>
+                              sequences (default: all)
+        [-ev <ev>]            print results for sequences with E-value < <ev>
+                              (default: 10)
+        [-mt <mt>]            show motif matches with p-value < mt (default: 0.0001)
+        [-w]                  show weak matches (mt<p-value<mt*10) in angle brackets
+        [-bfile <bfile>]      read background frequencies from <bfile>
+        [-seqp]               use SEQUENCE p-values for motif thresholds
+                              (default: use POSITION p-values)
+        [-mf <mf>]            print <mf> as motif file name
+        [-df <df>]            print <df> as database name
+        [-minseqs <minseqs>]  lower bound on number of sequences in db
+        [-mev <mev>]          use only motifs with E-values less than <mev>
+        [-m <m>]+             use only motif(s) number <m> (overrides -mev)
+        [-diag <diag>]        nominal order and spacing of motifs
+        [-best]               include only the best motif in diagrams
+        [-remcorr]            remove highly correlated motifs from query
+        [-brief]              brief output--do not print documentation
+        [-b]                  print only sections I and II
+        [-nostatus]           do not print progress report
+        [-hit_list]           print machine-readable list of all hits only;
+                              implies -text overrides -seqp
 
 MAST is a tool for searching biological sequence databases for sequences
 that contain one or more of a group of known motifs.

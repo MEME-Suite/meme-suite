@@ -1,4 +1,4 @@
-MEME — Multiple EM for Motif Elicitation
+MEME - Multiple EM for Motif Elicitation
 
    MEME is a tool for discovering motifs in a group of related DNA or protein
    sequences.
@@ -121,17 +121,17 @@ OPTIONAL ARGUMENTS:
    behavior. To make these easier to understand they are divided into the
    following categories:
 
-     * OUTPUT DESTINATION — control where MEME places its output
+     * OUTPUT DESTINATION - control where MEME places its output
 
-     * ALPHABET — control the alphabet for the motifs (patterns) that MEME will
+     * ALPHABET - control the alphabet for the motifs (patterns) that MEME will
        search for
 
-     * DISTRIBUTION — control how MEME assumes the occurrences of the motifs
+     * DISTRIBUTION - control how MEME assumes the occurrences of the motifs
        are distributed throughout the training set sequences
 
-     * SEARCH — control how MEME searches for motifs
+     * SEARCH - control how MEME searches for motifs
 
-     * SYSTEM — the -p <np> argument causes a version of MEME compiled for a
+     * SYSTEM - the -p <np> argument causes a version of MEME compiled for a
        parallel CPU architecture to be run. (By placing <np> in quotes you may
        pass installation specific switches to the 'mpirun' command. The number
        of processors to run on must be the first argument following -p).
@@ -146,13 +146,13 @@ OUTPUT DESTINATION
    can specify that a different directory be created or used for results. You
    can also specify that MEME create only a text file.
 
-     * -o <output dir> — Name of directory for output files; will not replace
+     * -o <output dir> - Name of directory for output files; will not replace
        existing directory.
 
-     * -oc <output dir> — Name of directory for output files; will replace
+     * -oc <output dir> - Name of directory for output files; will replace
        existing directory.
 
-     * -text — Output in text format only to standard output.
+     * -text - Output in text format only to standard output.
 
 ALPHABET
 
@@ -166,9 +166,9 @@ ALPHABET
 
    MEME converts all ambiguous letters to "X", which is treated as "unknown".
 
-     * -dna — Assume sequences are DNA; default: protein sequences.
+     * -dna - Assume sequences are DNA; default: protein sequences.
 
-     * -protein — Assume sequences are protein.
+     * -protein - Assume sequences are protein.
 
 DISTRIBUTION
 
@@ -179,14 +179,14 @@ DISTRIBUTION
 
    If you know how occurrences of motifs are distributed in the training set
 
-     * -mod <string> — The type of distribution to assume.
+     * -mod <string> - The type of distribution to assume.
 
-          + oops — One Occurrence Per Sequence MEME assumes that each sequence
+          + oops - One Occurrence Per Sequence MEME assumes that each sequence
             in the dataset contains exactly one occurrence of each motif. This
             option is the fastest and most sensitive but the motifs returned by
             MEME may be "blurry" if any of the sequences is missing them.
             
-          + zoops — Zero or One Occurrence Per Sequence MEME assumes that each
+          + zoops - Zero or One Occurrence Per Sequence MEME assumes that each
             sequence may contain at most one occurrence of each motif. This
             option is useful when you suspect that some motifs may be missing
             from some of the sequences. In that case, the motifs found will be
@@ -195,7 +195,7 @@ DISTRIBUTION
             slightly  less sensitive to weak motifs present in all of the
             sequences.
 
-          + anr — Any Number of Repetitions MEME assumes each sequence may
+          + anr - Any Number of Repetitions MEME assumes each sequence may
             contain any number of non-overlapping occurrences of each motif.
             This option is useful when you suspect that motifs repeat multiple
             times within a single sequence. In that case, the motifs found will
@@ -278,10 +278,10 @@ SEARCH
 
     B. NUMBER OF MOTIFS
 
-          + -nmotifs <n> — The number of *different* motifs to search for. MEME
+          + -nmotifs <n> - The number of *different* motifs to search for. MEME
             will search for and output <n> motifs. Default: 1
 
-          + -evt <p> — Quit looking for motifs if E-value exceeds <p>. Default:
+          + -evt <p> - Quit looking for motifs if E-value exceeds <p>. Default:
             infinite (so by default MEME never quits before -nmotifs <n> have
             been found.)
 
@@ -301,7 +301,7 @@ SEARCH
             zoops : number of sequences
             anr : MIN(5*#sequences, 50)
 
-          + -wnsites <n> — The weight on the prior on nsites. This controls how
+          + -wnsites <n> - The weight on the prior on nsites. This controls how
             strong  the bias towards motifs with exactly nsites sites (or
             between minsites and maxsites sites) is. It is a number in the
             range [0..1). The larger it is, the stronger the bias towards
@@ -353,7 +353,7 @@ SEARCH
 
     E. BACKGROUND MODEL
 
-          + -bfile <bfile> — The name of the file containing the background
+          + -bfile <bfile> - The name of the file containing the background
             model for sequences. The background model is the model of random
             sequences used by MEME. The background model is used by MEME
 
@@ -407,11 +407,11 @@ SEARCH
 
     F. DNA PALINDROMES AND STRANDS
 
-          + -revcomp — motifs occurrences may be on the given DNA strand or on
+          + -revcomp - motifs occurrences may be on the given DNA strand or on
             its reverse complement.  Default:  look for DNA motifs only on the strand 
             given in the training set.
 
-          + -pal — Choosing -pal causes MEME to look for palindromes in DNA
+          + -pal - Choosing -pal causes MEME to look for palindromes in DNA
             datasets.
 
        MEME averages the letter frequencies in corresponding columns of the
@@ -423,41 +423,41 @@ SEARCH
 
     G. EM ALGORITHM
 
-          + -maxiter <n> — The number of iterations of EM to run from any
+          + -maxiter <n> - The number of iterations of EM to run from any
             starting point. EM is run for <n> iterations or until convergence
             (see -distance, below) from each starting point. Default: 50
 
-          + -distance <a> — The convergence criterion. MEME stops iterating EM
+          + -distance <a> - The convergence criterion. MEME stops iterating EM
             when the change in the motif frequency matrix is less than <a>
             (Change is the euclidean distance between two successive frequency
             matrices.) Default: 0.001
 
-          + -prior <string> — The prior distribution on the model parameters:
+          + -prior <string> - The prior distribution on the model parameters:
 
-               o dirichlet — simple Dirichlet prior. This is the default for
+               o dirichlet - simple Dirichlet prior. This is the default for
                  -dna and -alph. It is based on the non-redundant database
                  letter frequencies.
 
-               o dmix — mixture of Dirichlets prior. This is the default for
+               o dmix - mixture of Dirichlets prior. This is the default for
                  -protein.
 
-               o mega  —  extremely low variance dmix; variance is scaled
+               o mega  -  extremely low variance dmix; variance is scaled
                  inversely with the size of the dataset.
 
-               o megap — mega for all but last iteration of EM; dmix on last
+               o megap - mega for all but last iteration of EM; dmix on last
                  iteration.
 
-               o addone — add +1 to each observed count
+               o addone - add +1 to each observed count
 
-          + -b <a> — The strength of the prior on model parameters: <a> = 0
+          + -b <a> - The strength of the prior on model parameters: <a> = 0
             means use intrinsic strength of prior for prior = dmix.
             Defaults:
 
-               o 0.01 — if prior = dirichlet
+               o 0.01 - if prior = dirichlet
 
-               o 0 — if prior = dmix
+               o 0 - if prior = dmix
 
-          + -plib <string> — The name of the file containing the Dirichlet
+          + -plib <string> - The name of the file containing the Dirichlet
             prior in the format of file prior30.plib.
 
     H. SELECTING STARTS FOR EM
@@ -468,27 +468,27 @@ SEARCH
 
        The default type of mapping MEME uses is:
 
-          + -spmap uni — for -dna and -alph <string>
+          + -spmap uni - for -dna and -alph <string>
 
-          + -spmap pam — for -protein
+          + -spmap pam - for -protein
 
-          + -spfuzz <a> — The fuzziness of the mapping. Possible values are
+          + -spfuzz <a> - The fuzziness of the mapping. Possible values are
             greater than 0. Meaning depends on -spmap, see below.
 
-          + -spmap <string> — The type of mapping function to use.
+          + -spmap <string> - The type of mapping function to use.
 
-               o uni — Use add-<a> prior when converting a substring to an
+               o uni - Use add-<a> prior when converting a substring to an
                  estimate of theta.
                  Default -spfuzz <a> 0.5
 
-               o pam  —  Use  columns of PAM <a> matrix when converting a
+               o pam  -  Use  columns of PAM <a> matrix when converting a
                  substring to an estimate of theta.
                  Default -spfuzz <a> 120 (PAM 120)
 
             Other types of starting points can be specified using the following
             switches.
 
-          + -cons <string> — Override the sampling of starting points and just
+          + -cons <string> - Override the sampling of starting points and just
             use a starting point derived from <string>. This is useful when an
             actual  occurrence of a motif is known and can be used as the
             starting point for finding the motif.
@@ -516,12 +516,12 @@ SEARCH
 
        By default MEME does not perform x-branching.
 
-          + -x_branch — Perform x-branching.
+          + -x_branch - Perform x-branching.
 
-          + -bfactor <bf> — The number of iterations of branching search. The
+          + -bfactor <bf> - The number of iterations of branching search. The
             default number of branching iterations is three.
 
-          + -heapsize  <hs>  —  The maximum size of the heaps used during
+          + -heapsize  <hs>  -  The maximum size of the heaps used during
             branching search. The default heap size is 64.
 
 EXAMPLES:

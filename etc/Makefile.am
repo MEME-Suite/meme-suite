@@ -94,6 +94,12 @@ ETCFILES = \
     template.eps \
     template.svg
 
+meme.doc: ../doc/meme.html
+	lynx -dump ../doc/meme.html > meme.doc
+
+mast.doc: ../doc/mast.html
+	lynx -dump ../doc/mast.html > mast.doc
+
 etcdir=$(sysconfdir)
 install-data-hook:
 if WEBSERVICE
