@@ -12,6 +12,8 @@
 #  This is the Makefile for the documentation directory.
 #####################################################################
 MEME_HTML =  \
+  mast.html \
+  meme.html \
   purge.html \
   glam2.css \
   glam2format_man.html \

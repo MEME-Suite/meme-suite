@@ -1,11 +1,63 @@
 <html>
 <head>
 <title>MEME &#8212; Multiple EM for Motif Elicitation</title>
-<link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+<link href="../meme-suite.css" rel="stylesheet" type="text/css" />
 </head>
 <body>
 <div id="main">
 <h1>MEME &#8212; Multiple EM for Motif Elicitation</h1>
+<pre>
+</pre>
+ USAGE:
+	meme	&lt;dataset&gt; [optional arguments]
+
+	&lt;dataset&gt; 		file containing sequences in FASTA format
+	[-h]			print this message
+	[-o &lt;output dir&gt;]	name of directory for output files
+				will not replace existing directory
+	[-oc &lt;output dir&gt;]	name of directory for output files
+				will replace existing directory
+	[-text]			output in text format (default is HTML)
+	[-dna]			sequences use DNA alphabet
+	[-protein]		sequences use protein alphabet
+	[-mod oops|zoops|anr]	distribution of motifs
+	[-nmotifs &lt;nmotifs&gt;]	maximum number of motifs to find
+	[-evt &lt;ev&gt;]		stop if motif E-value greater than &lt;evt&gt;
+	[-nsites &lt;sites&gt;]	number of sites for each motif
+	[-minsites &lt;minsites&gt;]	minimum number of sites for each motif
+	[-maxsites &lt;maxsites&gt;]	maximum number of sites for each motif
+	[-wnsites &lt;wnsites&gt;]	weight on expected number of sites
+	[-w &lt;w&gt;]		motif width
+	[-minw &lt;minw&gt;]		minumum motif width
+	[-maxw &lt;maxw&gt;]		maximum motif width
+	[-nomatrim]		do not adjust motif width using multiple
+				alignment
+	[-wg &lt;wg&gt;]		gap opening cost for multiple alignments
+	[-ws &lt;ws&gt;]		gap extension cost for multiple alignments
+	[-noendgaps]		do not count end gaps in multiple alignments
+	[-bfile &lt;bfile&gt;]	name of background Markov model file
+	[-revcomp]		allow sites on + or - DNA strands
+	[-pal]			force palindromes (requires -dna)
+	[-maxiter &lt;maxiter&gt;]	maximum EM iterations to run
+	[-distance &lt;distance&gt;]	EM convergence criterion
+	[-prior dirichlet|dmix|mega|megap|addone]
+				type of prior to use
+	[-b &lt;b&gt;]		strength of the prior
+	[-plib &lt;plib&gt;]		name of Dirichlet prior file
+	[-spfuzz &lt;spfuzz&gt;]	fuzziness of sequence to theta mapping
+	[-spmap uni|pam]	starting point seq to theta mapping type
+	[-cons &lt;cons&gt;]		consensus sequence to start EM from
+	[-heapsize &lt;hs&gt;]	size of heaps for widths where substring 
+				search occurs
+	[-x_branch]		perform x-branching
+	[-w_branch]		perform width branching
+	[-bfactor &lt;bf&gt;]		branching factor for branching search
+	[-maxsize &lt;maxsize&gt;]	maximum dataset size in characters
+	[-nostatus]		do not print progress reports to terminal
+	[-p &lt;np&gt;]		use parallel version with &lt;np&gt; processors
+	[-time &lt;t&gt;]		quit before &lt;t&gt; CPU seconds consumed
+	[-sf &lt;sf&gt;]		print &lt;sf&gt; as name of sequence file
+	[-V]			verbose mode
 <p id="main">
 MEME is a tool for discovering motifs in a group of related DNA or protein sequences.
 </p>
@@ -52,14 +104,10 @@ ran MEME.
 <li>
 Information on each of the motifs MEME discovered, including: 
 <ol>
-<li>
-A summary line showing the width, number of occurrences, log
-likelihood ratio and statistical significance of the motif. 
-</li>
-<li>
-A sequence "LOGO" illustrating the motif, along with links to 
-publication-ready versions of the LOGO (postscript and PNG formats).
-</li>
+<li>A summary line showing the width, number of occurrences, log
+likelihood ratio and statistical significance of the motif.</li>
+<li>A sequence "LOGO" illustrating the motif, along with links to 
+publication-ready versions of the LOGO (postscript and PNG formats).</li>
 <li>
 The occurrences of the motif sorted by <i>p</i>-value and aligned with each other. 
 </li>
