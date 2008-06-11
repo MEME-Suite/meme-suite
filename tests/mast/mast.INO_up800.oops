@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+	MAST version 4.0.0 (Release date: 2008-01-04 17:13:13 -0800 (Fri, 04 Jan 2008))
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -22,22 +22,22 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/INO_up800.s (nucleotide)
-	Last updated on Wed Nov 14 14:46:58 2007
+	DATABASE /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/INO_up800.s (nucleotide)
+	Last updated on Thu Jan 24 11:09:05 2008
 	Database contains 7 sequences, 5600 residues
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/meme/meme.INO_up800.oops (nucleotide)
+	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/meme/meme.INO_up800.oops (nucleotide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
-	  1    12   TTCACATGCCGC
+	  1    17   GGCGGCATGTGAAAAGT
 	  2    10   TCTGGCACAG
 
 	PAIRWISE MOTIF CORRELATIONS:
 	MOTIF     1
 	----- -----
-	   2   0.32
+	   2   0.25
 	No overly similar pairs (correlation > 0.60) found.
 
 	Random model letter frequencies (from non-redundant database):
@@ -72,13 +72,13 @@ SECTION I: HIGH-SCORING SEQUENCES
 
 SEQUENCE NAME                      DESCRIPTION                   E-VALUE  LENGTH
 -------------                      -----------                   -------- ------
-ACC1                               sequence of the region up...    6.1e-05    800
-CHO1                               sequence of the region up...    0.00016    800
-INO1                               sequence of the region up...    0.00019    800
-FAS1                               sequence of the region up...    0.00022    800
-OPI3                               sequence of the region up...    0.00092    800
-CHO2                               sequence of the region up...     0.0029    800
-FAS2                               sequence of the region up...     0.0093    800
+ACC1                               sequence of the region up...    6.7e-06    800
+CHO1                               sequence of the region up...    6.7e-06    800
+INO1                               sequence of the region up...    6.9e-06    800
+OPI3                               sequence of the region up...    1.9e-05    800
+FAS1                               sequence of the region up...    8.8e-05    800
+CHO2                               sequence of the region up...    0.00012    800
+FAS2                               sequence of the region up...    0.00079    800
 
 ********************************************************************************
 
@@ -109,14 +109,14 @@ SECTION II: MOTIF DIAGRAMS
 
 SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
 -------------                      --------  -------------
-ACC1                                6.1e-05  82_[+1]_137_[+2]_559
-CHO1                                0.00016  152_[+2]_396_[-2]_42_[+1]_17_
-                                             [+1]_149
-INO1                                0.00019  282_[-2]_327_[-1]_55_[+1]_102
-FAS1                                0.00022  43_[+2]_41_[+1]_694
-OPI3                                0.00092  185_[-2]_144_[+1]_449
-CHO2                                 0.0029  353_[+1]_47_[-2]_378
-FAS2                                 0.0093  184_[-2]_372_[+1]_222
+ACC1                                6.7e-06  78_[-1]_136_[+2]_559
+CHO1                                6.7e-06  152_[+2]_396_[-2]_38_[-1]_12_
+                                             [-1]_148
+INO1                                6.9e-06  282_[-2]_277_[+1]_32_[+1]_165
+OPI3                                1.9e-05  185_[-2]_388_[+1]_32_[-1]_151
+FAS1                                8.8e-05  43_[+2]_37_[-1]_693
+CHO2                                0.00012  349_[-1]_46_[-2]_378
+FAS2                                0.00079  184_[-2]_368_[-1]_221
 
 ********************************************************************************
 
@@ -151,14 +151,14 @@ SECTION III: ANNOTATED SEQUENCES
 
 ACC1
   sequence of the region upstream from YNR016C
-  LENGTH = 800  COMBINED P-VALUE = 8.78e-06  E-VALUE =  6.1e-05
-  DIAGRAM: 82_[+1]_137_[+2]_559
+  LENGTH = 800  COMBINED P-VALUE = 9.57e-07  E-VALUE =  6.7e-06
+  DIAGRAM: 78_[-1]_136_[+2]_559
 
 
-            [+1]
-            3.1e-07
-            TTCACATGCCGC
-            ++++++++++ +
+        [-1]
+        3.0e-08
+        ACTTTTCACATGCCGCC
+        + ++++++++++++++
 76   TAAAATCTTCACATGGCCCGGCCGCGCGCGCGTTGTGCCAACAAGTCGCAGTCGAAATTCAACCGCTCATTGCCA
 
            [+2]
@@ -170,8 +170,8 @@ ACC1
 
 CHO1
   sequence of the region upstream from YER026C
-  LENGTH = 800  COMBINED P-VALUE = 2.30e-05  E-VALUE =  0.00016
-  DIAGRAM: 152_[+2]_396_[-2]_42_[+1]_17_[+1]_149
+  LENGTH = 800  COMBINED P-VALUE = 9.57e-07  E-VALUE =  6.7e-06
+  DIAGRAM: 152_[+2]_396_[-2]_38_[-1]_12_[-1]_148
 
 
        [+2]
@@ -186,17 +186,17 @@ CHO1
                                       ++++++++++
 526  CAATCCCCACTCCTTCTCAATGTGTGCAGACTTCTGTGCCAGACACTGAATATATATCAGTAATTGGTCAAAATC
 
-               [+1]                         [+1]
-               8.7e-07                      2.2e-05
-               TTCACATGCCGC                 TTCACATGCCGC
-               ++++++ +++ +                 +++++++++  +
+           [-1]                         [-1]
+           4.2e-05                      3.0e-08
+           ACTTTTCACATGCCGCC            ACTTTTCACATGCCGCC
+           +   ++++++ +++ ++            ++ ++++++++++ +++
 601  ACTTTGAACGTTCACACGGCACCCTCACGCCTTTGAGCTTTCACATGGACCCATCTAAAGATGAAGATCCGTATT
 
 
 INO1
   sequence of the region upstream from YJL153C
-  LENGTH = 800  COMBINED P-VALUE = 2.71e-05  E-VALUE =  0.00019
-  DIAGRAM: 282_[-2]_327_[-1]_55_[+1]_102
+  LENGTH = 800  COMBINED P-VALUE = 9.89e-07  E-VALUE =  6.9e-06
+  DIAGRAM: 282_[-2]_277_[+1]_32_[+1]_165
 
 
                                                               [-2]
@@ -205,41 +205,23 @@ INO1
                                                               +++ +++ ++
 226  ACGTTGTATATGAAACGAGTAGTGAACGTTCGTACGATCTTTCACGCAGACATGCGACTGCGCCCGCCGTAGACC
 
-                        [-1]
-                        4.2e-08
-                        GCGGCATGTGAA
-                        ++++++++++++
+                                                 [+1]
+                                                 9.2e-05
+                                                 GGCGGCATGTGAAAAGT
+                                                  +  + ++++++++  +
+526  TGAAATACGTGCCGGTGTTCCGGGGTTGGATGCGGAATCGAAAGTGTTGAATGTGAAATATGCGGAGGCCAAGTA
+
+                       [+1]
+                       1.2e-09
+                       GGCGGCATGTGAAAAGT
+                        ++++++++++++++++
 601  TGCGCTTCGGCGGCTAAATGCGGCATGTGAAAAGTATTGTCTATTTTATCTTCATCCTTCTTTCCCAGAATATTG
-
-                [+1]
-                1.3e-05
-                TTCACATGCCGC
-                +++++++++ ++
-676  AACTTATTTAATTCACATGGAGCAGAGAAAGCGCACCTCTGCGTTGGCGGCAATGTTAATTTGAGACGTATATAA
-
-
-FAS1
-  sequence of the region upstream from YKL182W
-  LENGTH = 800  COMBINED P-VALUE = 3.19e-05  E-VALUE =  0.00022
-  DIAGRAM: 43_[+2]_41_[+1]_694
-
-                                                [+2]
-                                                2.2e-05
-                                                TCTGGCACAG
-                                                ++ +++++ +
-1    CCGGGTTATAGCAGCGTCTGCTCCGCATCACGATACACGAGGTGCAGGCACGGTTCACTACTCCCCTGGCCTCCA
-
-                        [+1]
-                        4.2e-08
-                        TTCACATGCCGC
-                        ++++++++++++
-76   ACAAACGACGGCCAAAAACTTCACATGCCGCCCAGCCAAGCATAATTACGCAACAGCGATCTTTCCGTCGCACAA
 
 
 OPI3
   sequence of the region upstream from YJR073C
-  LENGTH = 800  COMBINED P-VALUE = 1.32e-04  E-VALUE =  0.00092
-  DIAGRAM: 185_[-2]_144_[+1]_449
+  LENGTH = 800  COMBINED P-VALUE = 2.67e-06  E-VALUE =  1.9e-05
+  DIAGRAM: 185_[-2]_388_[+1]_32_[-1]_151
 
 
                                         [-2]
@@ -248,23 +230,47 @@ OPI3
                                         ++++++++++
 151  GTTAATCTGATCAACGCTACGCCGATGACAACGGTCTGTGCCAGATCTGGTTTTCCCCACTTATTTGCTACTTCC
 
-                                            [+1]
-                                            5.8e-06
-                                            TTCACATGCCGC
-                                            ++++ ++ ++ +
-301  AACTCCGTCAGGTCTTCCACGTGGAACTGCCAAGCCTCCTTCAGATCGCTCTTGTCGACCGTCTCCAAGAGATCC
+                                                               [+1]
+                                                               8.8e-08
+                                                               GGCGGCATGTGAAAAGT
+                                                               + + +++++++ +++++
+526  TATAATTCGACTTCCTTGTTGTTCATGCTTCCTTGATGACCAGGGTAGGTGTCAATGAGAGTGCATGTGGAAAGT
+
+                                     [-1]
+                                     6.3e-05
+                                     ACTTTTCACATGCCGCC
+                                     + ++++++ ++++   +
+601  TGCACCGGTTGTGAAATATGAGAAGCCTTTTCAATCTTCATATGCAAACCCACACATGCATCGTTGGTTTCTGTC
+
+
+FAS1
+  sequence of the region upstream from YKL182W
+  LENGTH = 800  COMBINED P-VALUE = 1.25e-05  E-VALUE =  8.8e-05
+  DIAGRAM: 43_[+2]_37_[-1]_693
+
+                                                [+2]
+                                                2.2e-05
+                                                TCTGGCACAG
+                                                ++ +++++ +
+1    CCGGGTTATAGCAGCGTCTGCTCCGCATCACGATACACGAGGTGCAGGCACGGTTCACTACTCCCCTGGCCTCCA
+
+                    [-1]
+                    1.6e-08
+                    ACTTTTCACATGCCGCC
+                    +  ++++++++++++++
+76   ACAAACGACGGCCAAAAACTTCACATGCCGCCCAGCCAAGCATAATTACGCAACAGCGATCTTTCCGTCGCACAA
 
 
 CHO2
   sequence of the region upstream from YGR157W
-  LENGTH = 800  COMBINED P-VALUE = 4.18e-04  E-VALUE =   0.0029
-  DIAGRAM: 353_[+1]_47_[-2]_378
+  LENGTH = 800  COMBINED P-VALUE = 1.74e-05  E-VALUE =  0.00012
+  DIAGRAM: 349_[-1]_46_[-2]_378
 
 
-                                                          [+1]
-                                                          5.2e-07
-                                                          TTCACATGCCGC
-                                                          +++ ++++++++
+                                                      [-1]
+                                                      1.7e-08
+                                                      ACTTTTCACATGCCGCC
+                                                      +++++++ ++++++++
 301  ATATATATTTTTGCCTTGGTTTAAATTGGTCAAGACAGTCAATTGCCACACTTTTCTCATGCCGCATTCATTATT
 
                                           [-2]
@@ -276,8 +282,8 @@ CHO2
 
 FAS2
   sequence of the region upstream from YPL231W
-  LENGTH = 800  COMBINED P-VALUE = 1.33e-03  E-VALUE =   0.0093
-  DIAGRAM: 184_[-2]_372_[+1]_222
+  LENGTH = 800  COMBINED P-VALUE = 1.12e-04  E-VALUE =  0.00079
+  DIAGRAM: 184_[-2]_368_[-1]_221
 
 
                                        [-2]
@@ -286,16 +292,16 @@ FAS2
                                          ++++++++
 151  AACAGGGTGTCGGTCATACCGATAAAGCCGTCAAGAGTGCCAGAAAAGCAAGAAAGAACAAGATTAGATGTTGGT
 
-                                              [+1]
-                                              1.9e-06
-                                              TTCACATGCCGC
-                                              +++++++++  +
+                                          [-1]
+                                          1.2e-07
+                                          ACTTTTCACATGCCGCC
+                                           ++++++++++++  ++
 526  GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
 
 ********************************************************************************
 
 
 CPU: tryptophan.gs.washington.edu
-Time 0.010000 secs.
+Time 0.006998 secs.
 
 mast meme/meme.INO_up800.oops
