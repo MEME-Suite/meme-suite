@@ -271,7 +271,7 @@ static double pruning_algorithm(
     int c = 0;
     // TLB; Pr(t | r(t) = root_base) = \prod_{children(t)} Pr(child | r(t) = root_base)
     for (c = 0; c < num_children; c++) {
-      min = HUGE;
+      min = HUGE_VAL;
       sum = 0.0;
       TREE_T* child = get_nth_child(c, tree);
       MATRIX_T* prob_matrix = 
@@ -317,7 +317,7 @@ static double pruning_algorithm(
 
       }
 
-      if ((gap_support == MIN_GAPS) && (min != HUGE)) {
+      if ((gap_support == MIN_GAPS) && (min != HUGE_VAL)) {
         result = result * min;
       } 
       else {
