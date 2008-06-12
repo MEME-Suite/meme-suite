@@ -36,8 +36,9 @@ static BOOLEAN_T read_clustalw_header(FILE* clustalw_file)
   if (fgets(line, LONGEST_LINE-1, clustalw_file) != NULL) {
 
     // The first line of a CLUSTALW file should always
-    // start with the words "CLUSTAL W"
-    if (strncmp(line, "CLUSTAL W", 9) == 0) {
+    // start with the words "CLUSTAL W" or "CLUSTALW"
+    if ((strncmp(line, "CLUSTAL W", 9) == 0) ||
+        (strncmp(line, "CLUSTALW", 8) == 0)) {
       result = TRUE;
 
       /***********************************************************
