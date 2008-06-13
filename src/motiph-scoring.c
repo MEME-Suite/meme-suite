@@ -411,6 +411,59 @@ double site_likelihood(
   return likelihood;
 }
 
+/****************************************************************************
+ *  Calculate the log likelihood of a phylogenetic tree
+ *  at one site in the alignment.
+ ****************************************************************************/
+double old_site_likelihood(char* alignment_col,
+  STRING_LIST_T* seq_names,
+  TREE_T* tree,
+  ARRAY_T* priors,
+  EVOMODEL_T* model,
+  GAP_SUPPORT_T gap_support) {
+
+  char* a = NULL;
+  int alpha_size = 0;
+  int i, num_seq;
+  double prob = 0.0;
+  double prior = 0.0;
+  double likelihood = 0.0;
+  MODEL_TYPE_T model_type;
+  SEQ_T* seq = NULL;
+
+  assert(model != NULL);
+
+  a = get_alphabet(FALSE);
+  model_type = get_model_type(model);
+  if (model_type == SINGLE_MODEL) {
+    // Calculate likelihood directly from PSFM
+    i = alphabet_index(*alignment_col, a);
+    likelihood = get_array_item(i, priors);
+  } else if (model_type == AVERAGE_MODEL) {
+    // Calculate likelihood directly from PSFM averaged over 
+    // bases in alignment column.
+    num_seq = 0;
+    while (*alignment_col != '\0') {
+      i = alphabet_index(*alignment_col, a);
+      likelihood += get_array_item(i, priors);
+      alignment_col++;
+      num_seq++;
+    }
+    likelihood = likelihood / num_seq;
+  } else {
+    // Calcluate likelihood using Felsenstein pruning algorithm
+    alpha_size = get_alph_size(ALPH_SIZE);
+    for (i = 0; i < alpha_size; i++) {
+      prob = pruning_algorithm(alignment_col, seq_names, get_alph_char(i), 
+                               tree, model, gap_support);
+      prior = get_array_item(i, priors);
+      likelihood += (prob * prior);
+    }
+  }
+
+  return likelihood;
+}
+
 /*************************************************************************
  * Calculate the log odds score for each motif-sized window at each 
  * site in the sequence using the given nucleotide frequencies.
@@ -718,6 +771,173 @@ int score_sequence_in_alignment(
   myfree(window_seq);
 
   return(n_scored);
+}
+
+/*************************************************************************
+ * Calculate the log odds score for each motif-sized window at each 
+ * site in the specified sequence of the alignment using the given model.
+ *************************************************************************/
+void log_odds_score_sequence_in_alignment(int ref_seq_index,
+                     ALIGNMENT_T* alignment,
+                     TREE_T* tree,
+                     char* motif_name,
+                     char* seq_name,
+                     MOTIF_T* fwd_motif,
+                     MOTIF_T* rev_motif,
+                     EVOMODEL_T** fg_models,
+                     EVOMODEL_T** rev_fg_models,
+                     EVOMODEL_T*  bg_model,
+                     ARRAY_T* bg_freqs,
+                     GAP_SUPPORT_T gap_support,
+                     double gap_cost) {
+
+  const char* align_name = NULL;
+  char* full_name = NULL;
+  int alignment_length = 0;
+  int num_sequences = 0;
+  int i = 0;
+  int j = 0;
+  int window_size = 0;
+  int* coord_conv_table = NULL;
+  double bg_result = 0.0;
+  double fwd_fg_result = 0.0;
+  double rev_fg_result = 0.0;
+  double fwd_log_odds = 0.0;
+  double rev_log_odds = 0.0;
+  char* window_seq = NULL;
+  char* alignment_col = NULL;
+  SEQ_T* ref_seq = NULL;
+  ARRAY_T* priors = NULL;
+  STRING_LIST_T* seq_names = NULL;
+
+  alignment_length = get_alignment_length(alignment);
+  num_sequences = get_num_aligned_sequences(alignment);
+  alignment_col = mymalloc(sizeof(char) * (num_sequences + 1));
+
+  ref_seq = get_alignment_sequence(ref_seq_index, alignment);
+  seq_names = get_species_names(alignment);
+
+  // Make a table for converting alignment index  
+  // to index for ungapped reference sequence.
+  coord_conv_table = make_alignment_to_seq_table(ref_seq_index, alignment);
+
+  // If the user provided a sequence ID, use that.
+  if (seq_name == NULL) {
+    seq_name = get_seq_name(ref_seq);
+    align_name = get_alignment_name(alignment);
+    full_name = (char*)mymalloc(sizeof(char)
+				* (strlen(align_name) + strlen(seq_name) + 2));
+    strcpy(full_name, align_name);
+    strcat(full_name, ".");
+    strcat(full_name, seq_name);
+  } else {
+    full_name = seq_name;
+  }
+
+  // Print a row corresponding to the entire reference sequence.
+  printf("%s\t%s\tsequence\t1\t%d\t.\t+\t.\n", 
+         full_name, program_name, coord_conv_table[alignment_length - 1]);
+
+  // Window is normally the width of the motif
+  if (fwd_motif) {
+    window_size = fwd_motif->length;
+  } else {
+    window_size = 1;
+  }
+  
+  window_seq = (char *) mymalloc(sizeof(char) * (window_size + 1));
+  window_seq[window_size] = '\0';
+
+
+  // For each site in the alignment 
+  for (i = 0; i < alignment_length - window_size + 1; i++) {
+
+    fwd_log_odds = 0.0;
+    rev_log_odds = 0.0;
+
+    // For each site in the window
+    for (j = 0; j < window_size; j++) {
+
+      // Check for gaps at this site
+      if (alignment_site_has_gaps(i + j, alignment) == TRUE) {
+
+         // The default is to skip the entire window without printing a score
+        if (gap_support == SKIP_GAPS) {
+          break;
+        } else if (gap_support == FIXED_GAP_COST) {
+          fwd_log_odds -= gap_cost;
+          rev_log_odds -= gap_cost;
+          continue;
+        } else if ((gap_support == WILDCARD_GAP) ||
+                   (gap_support == MIN_GAPS)) {
+          ;
+        } else {
+          die("Unrecognized level of gap support: %d\n", gap_support);
+        }
+      }
+      
+      window_seq[j] = get_seq_char(i + j, ref_seq);
+      get_alignment_col(i + j, alignment_col, alignment);
+
+      // Compute the foreground and background scores.
+      // Priors for distribution of bases comes from motif if available.
+      if (fwd_motif) {
+        priors = get_matrix_row(j, fwd_motif->freqs);
+      } else {
+        priors = bg_freqs;
+      }
+      fwd_fg_result = old_site_likelihood(alignment_col, seq_names, tree,
+                                      priors, fg_models[j], gap_support);
+      // Priors for distribution of bases comes from motif if available.
+      if (rev_motif) {
+        priors = get_matrix_row(j, rev_motif->freqs);
+      } else {
+        priors = bg_freqs;
+      }
+      rev_fg_result = old_site_likelihood(alignment_col, seq_names, tree,
+                                      priors, rev_fg_models[j], gap_support);
+      bg_result = old_site_likelihood(alignment_col, seq_names, tree,
+                                  bg_freqs, bg_model, gap_support);
+
+      // Compute the two log-odds scores.
+      fwd_log_odds += my_log2(fwd_fg_result / bg_result);
+      rev_log_odds += my_log2(rev_fg_result / bg_result);
+      if (verbosity >= DUMP_VERBOSE) {
+        printf("%s %d\tfg=%6.4g\trev_fg=%6.4g\tbg=%6.4g\t"
+               "fwd_log_odds: %6.4g\trev_log_odds: %6.4g\n",
+	             full_name, coord_conv_table[i + j], 
+               fwd_fg_result, rev_fg_result, bg_result, 
+	             fwd_log_odds, rev_log_odds);
+      }
+    }
+
+    if (j == window_size) {
+      // Either we are not skipping over gaps, or no gaps were encountered
+      printf("%s\t%s\t%s\t%d\t%d\t%6.4g\t+\t%s\n", full_name, program_name,
+	           motif_name, coord_conv_table[i], 
+             coord_conv_table[i + window_size - 1], fwd_log_odds, window_seq);
+      printf("%s\t%s\t%s\t%d\t%d\t%6.4g\t-\t%s\n", full_name, program_name,
+	           motif_name, coord_conv_table[i], 
+             coord_conv_table[i + window_size - 1], rev_log_odds, window_seq);
+    }
+  }
+
+  // Memory clean up
+  if (full_name != seq_name) {
+    myfree(full_name);
+  }
+  if (seq_names != NULL) {
+    free_string_list(seq_names);
+  }
+  if (alignment_col != NULL) {
+    myfree(alignment_col);
+  }
+  if (coord_conv_table != NULL) {
+    myfree(coord_conv_table);
+  }
+  if (window_seq != NULL) {
+    myfree(window_seq);
+  }
 }
 
 /*************************************************************************

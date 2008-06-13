@@ -45,6 +45,18 @@ double site_likelihood(
   GAP_SUPPORT_T gap_support
 );
 
+/****************************************************************************
+ *  Calculate the log likelihood of a phylogenetic tree
+ *  at one site in the alignment.
+ ****************************************************************************/
+double old_site_likelihood(char* alignment_col,
+  STRING_LIST_T* seq_names,
+  TREE_T* tree,
+  ARRAY_T* priors,
+  EVOMODEL_T* model,
+  GAP_SUPPORT_T gap_support
+);
+
 /*************************************************************************
  * Calculate the log odds score for each motif-sized window at each 
  * site in the sequence using the given motif and background nucleotide 
@@ -80,6 +92,26 @@ int score_sequence_in_alignment(
   double          gap_cost,
   double          pthresh,
   SCORED_SITES_T* scored_sites
+);
+
+/*************************************************************************
+ * Calculate the log odds score for each motif-sized window at each 
+ * site in the specified sequence of the alignment using the given model.
+ *************************************************************************/
+void log_odds_score_sequence_in_alignment(
+  int ref_seq_index,
+  ALIGNMENT_T* alignment,
+  TREE_T* tree,
+  char* motif_name,
+  char* seq_name,
+  MOTIF_T* fwd_motif,
+  MOTIF_T* rev_motif,
+  EVOMODEL_T** fg_models,
+  EVOMODEL_T** rev_fg_models,
+  EVOMODEL_T*  bg_model,
+  ARRAY_T* bg_freqs,
+  GAP_SUPPORT_T gap_support,
+  double gap_cost
 );
 
 /*************************************************************************
