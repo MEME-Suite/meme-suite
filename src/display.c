@@ -1936,7 +1936,9 @@ extern void print_meme_file_xml(
   print_meme_training_set_xml(dataset, nmotifs, outfile);
   print_meme_model_xml(model, dataset, stopping_reason, outfile);
   print_meme_motifs_xml(model, dataset, nmotifs, motif_summaries, outfile);
-  print_meme_scanned_sites_xml(model, dataset, los, nmotifs, pv, outfile);
+  if (nmotifs > 0) {
+    print_meme_scanned_sites_xml(model, dataset, los, nmotifs, pv, outfile);
+  }
   fprintf(outfile, "</MEME>\n");
   fclose(outfile);
 } /* print_meme_file_xml */
