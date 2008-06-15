@@ -825,6 +825,33 @@ MATRIX_T* get_model_prob_matrix(double t, const EVOMODEL_T* model) {
   return prob_matrix;
 }
 
+MATRIX_T* old_get_model_prob_matrix(const EVOMODEL_T* model, double t) {
+
+  assert(model != NULL);
+
+  MATRIX_T* prob_matrix = NULL;
+
+  if (model->use_halpern_bruno == TRUE) {
+    prob_matrix = matrix_exponential(t, model->rate_matrix);
+  } else {
+    int alph_size = get_alph_size(ALPH_SIZE);
+    prob_matrix = allocate_matrix(4, 4);
+    int i;
+    for (i = 0; i < alph_size; i++) {
+      char old_base = alphabet[i];
+      int j;
+      for (j = 0; j < alph_size; j++) {
+        char new_base = alphabet[j];
+        // Calculate the probability of the old_base mutating
+        // to the new_base in time t.
+        double value = model->evaluator(old_base, new_base, t, model);
+        set_matrix_cell(i, j, value, prob_matrix);
+      }
+    }
+  }
+  return prob_matrix;
+}
+
 BOOLEAN_T uses_halpern_bruno(const EVOMODEL_T* model) {
 
   assert(model != NULL);

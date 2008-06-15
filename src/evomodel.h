@@ -47,6 +47,7 @@ double get_model_equil_freq(char base, const EVOMODEL_T* model);
 ARRAY_T* get_model_equil_freqs(const EVOMODEL_T* model);
 MODEL_TYPE_T get_model_type(const EVOMODEL_T* model);
 MATRIX_T* get_model_prob_matrix(const double t, const EVOMODEL_T* model);
+MATRIX_T* old_get_model_prob_matrix(const EVOMODEL_T* model, double t);
 MATRIX_T* get_model_rate_matrix(EVOMODEL_T* model);
 MATRIX_T* matrix_exponential(const double t, MATRIX_T *a);
 BOOLEAN_T uses_halpern_bruno(const EVOMODEL_T* model);
