@@ -335,6 +335,113 @@ static double pruning_algorithm(
 }
 
 /****************************************************************************
+ *  This function is our first implementation of tthe Felsentein pruning 
+ *  algorithm for evaluating the log likelihood of a phylogentic tree for a 
+ *  given site in an alignment. 
+ *  It sums over all possible base assignments of the internal nodes 
+ *  using the law of total probability and recursively calls itself until it 
+ *  reaches the tree leaves. At the leaves paths through the tree whose final
+ *  base doesn't match the appropriate sequence site are "pruned" 
+ *  by returning a value of 0.0.
+ ****************************************************************************/
+static double old_pruning_algorithm(char* alignment_col,
+                                STRING_LIST_T* seq_names,
+                                char old_base,
+                                TREE_T* tree,
+                                EVOMODEL_T* model,
+                                GAP_SUPPORT_T gap_support) {
+  char new_base = 0;
+  char* name = NULL;
+  char* seq_name = NULL;
+  int a, b; // Indices for old base and new base 
+  int c; // Index for child nodes
+  int i,j;
+  int alph_size = 0;
+  int num_children = 0;
+  double prior = 0.0;
+  double prob = 0.0;
+  double result = 0.0;
+  double sum = 0.0; // Sum for normal case.
+  double min = 0.0; // Minimum for min_gap strategy.
+  double t = 0.0;
+  TREE_T* child = NULL;
+  MATRIX_T* prob_matrix = NULL;
+
+  if (is_leaf(tree) == TRUE) {
+    // End of recursion, get character at this leaf
+    name = get_label(tree);
+    i = get_index_in_string_list(name, seq_names);
+    if (i == -1) {
+      // No sequence matches the leaf label
+      die("No sequence in the alignment matches the tree "
+          "node labeled %s.\n", name);
+    }
+    new_base = alignment_col[i];
+    if (old_base == new_base || new_base == 'N' || old_base == 'N') {
+      result = 1.0;
+    } else if (gap_support == WILDCARD_GAP && 
+               (new_base == '-' || new_base == '.')) {
+        result = 1.0;
+    } else {
+        result = 0.0;
+    }
+  } else {
+    result = 1.0;
+    num_children = get_num_children(tree);
+    alph_size = get_alph_size(ALPH_SIZE);
+    for (c = 0; c < num_children; c++) {
+      min = HUGE;
+      sum = 0.0;
+      child = get_nth_child(c, tree);
+      t = get_length(child);
+      prob_matrix = old_get_model_prob_matrix(model, t);
+      a = alphabet_index(old_base, get_alphabet(FALSE));
+      // Call recursively for each child
+      for (b = 0; b < alph_size; b++) {
+        new_base = get_alph_char(b);
+        prior = get_matrix_cell(a, b, prob_matrix);
+        prob = old_pruning_algorithm(alignment_col, seq_names, new_base, child,
+                                 model, gap_support);
+
+        // Implement minimum gap-handling strategy: choose
+        // the base that minimizes the score.
+        if (gap_support == MIN_GAPS) {
+
+          if (is_leaf(child)) {
+            char child_char;
+
+            // Get the character at this leaf.
+            i = get_index_in_string_list(get_label(child), seq_names);
+            child_char = alignment_col[i];
+
+            // Is it a gap character?
+            if ((child_char == '-') || (child_char == '.')) {
+              if (prior < min) {
+                // FIXME: Add a user-specified multiplicative factor.
+                min = prior;
+              }
+            }
+          }
+        }
+
+        // Normal case: just sum all the values.
+        sum = sum + (prior * prob);
+      }
+      if ((gap_support == MIN_GAPS) && (min != HUGE)) {
+        result = result * min;
+      } else {
+        result = result * sum;
+      }
+      if (prob_matrix != NULL) {
+        free_matrix(prob_matrix);
+      }
+    }
+  }
+
+  return result;
+}
+
+/****************************************************************************
  *  Calculate the log likelihood of a phylogenetic tree
  *  at one site in the alignment.
  ****************************************************************************/
@@ -454,7 +561,7 @@ double old_site_likelihood(char* alignment_col,
     // Calcluate likelihood using Felsenstein pruning algorithm
     alpha_size = get_alph_size(ALPH_SIZE);
     for (i = 0; i < alpha_size; i++) {
-      prob = pruning_algorithm(alignment_col, seq_names, get_alph_char(i), 
+      prob = old_pruning_algorithm(alignment_col, seq_names, get_alph_char(i), 
                                tree, model, gap_support);
       prior = get_array_item(i, priors);
       likelihood += (prob * prior);
