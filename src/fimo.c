@@ -13,7 +13,9 @@
 #include "matrix.h"
 #include "alphabet.h"
 #include "cisml.h"
+#include "dir.h"
 #include "fasta-io.h"
+#include "io.h"
 #include "meme-io.h"
 #include "motiph-scoring.h"
 #include "string-list.h"
@@ -31,30 +33,34 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 int main(int argc, char *argv[]) {
 
   char* bg_filename = NULL;
+  char *output_dirname = "fimo_out";
+  char *stylesheet_filename = "fimo-to-html.xsl";
+  char *text_filename = "fimo.txt";
+  char *xml_filename = "fimo.xml";
+  char *html_filename = "fimo.html";
+  BOOLEAN_T allow_clobber = TRUE;
   int max_seq_length = MAX_SEQ;
   char* motif_name = "motif"; // Use this motif name in the output.
   char* seq_name = NULL;      // Use this sequence name in the output.
   STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
   double pseudocount = 0.1;
-  BOOLEAN_T compute_qvalues = FALSE;
-  char* gff_filename = NULL;
+  BOOLEAN_T compute_qvalues = TRUE;
   program_name = "fimo";
 
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 9;
+  const int num_options = 8;
   cmdoption const motif_scan_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
-    {"motif-name", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
-    {"qvalue", NO_VALUE},
-    {"gff", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -68,10 +74,10 @@ int main(int argc, char *argv[]) {
     "     --bgfile <background> (default from motif file)\n"
     "     --max-seq-length <int> (default=1e6)\n"
     "     --motif <id> (default=all)\n"
-    "     --motif-name <string> (default from motif file)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
+    "     --o <output dir> (default=fimo_out\n" 
+    "     --oc <output dir> (default=fimo_out\n" 
     "     --output-pthresh <float> (default 1e-6)\n"
-    "     --qvalue\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n";
 
@@ -107,20 +113,21 @@ int main(int argc, char *argv[]) {
       }
       add_string(option_value, selected_motifs);
     } 
-    else if (strcmp(option_name, "motif-name") == 0){
-      motif_name = option_value;
-    } 
     else if (strcmp(option_name, "motif-pseudo") == 0){
       pseudocount = atof(option_value);
     } 
+    else if (strcmp(option_name, "o") == 0){
+      // Set output directory with no clobber
+      output_dirname = option_value;
+      allow_clobber = FALSE;
+    } 
+    else if (strcmp(option_name, "oc") == 0){
+      // Set output directory with clobber
+      output_dirname = option_value;
+      allow_clobber = TRUE;
+    } 
     else if (strcmp(option_name, "output-pthresh") == 0){
       pthresh = atof(option_value);
-    } 
-    else if (strcmp(option_name, "qvalue") == 0) {
-      compute_qvalues = TRUE;
-    } 
-    else if (strcmp(option_name, "gff") == 0) {
-      gff_filename = option_value;
     } 
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
@@ -136,9 +143,6 @@ int main(int argc, char *argv[]) {
   option_index++;
   char* fasta_filename = argv[option_index];
   option_index++;
-
-  // FIXME: Alphabet should come from motif file.  WSN, 15 Nov 2007
-  set_alphabet(verbosity, "ACGT");
 
   // Create cisml data structure for recording results
   CISML_T *cisml = allocate_cisml("fimo", meme_filename, fasta_filename);
@@ -188,16 +192,6 @@ int main(int argc, char *argv[]) {
     num_motifs_after_rc = num_motifs;
     add_reverse_complements(&num_motifs_after_rc, motifs);
     assert(num_motifs_after_rc == (2 * num_motifs));
-  }
-
-  /****************************************************
-   * Open the optional GFF file for output.
-   ****************************************************/
-  FILE* gff_file = NULL;
-  if (gff_filename != NULL) {
-    if (open_file(gff_filename, "w", FALSE, "GFF", "GFF", &gff_file) == 0) {
-      exit(1);
-    }
   }
 
   /**************************************************************
@@ -294,7 +288,35 @@ int main(int argc, char *argv[]) {
 
   } // All motifs parsed
 
-  print_cisml(stdout, cisml);
+  // Create output directory
+  if (create_output_directory(
+       output_dirname, 
+       allow_clobber, 
+       FALSE /* Don't print warning messages */
+      )
+    ) {
+    // Failed to create output directory.
+    die("Couldn't create output directory\n");
+  }
+  // Create the paths to the output files
+  char *stylesheet_path = make_path_to_file(ETC_DIR, stylesheet_filename);
+  char *xml_path = make_path_to_file(output_dirname, xml_filename);
+  char *html_path = make_path_to_file(output_dirname, html_filename);
+  FILE *xml_file = fopen(xml_path, "w");
+  if (!xml_file) {
+    die("Couldn't open file s for output.\n", xml_path);
+  }
+
+  // Output XML 
+  print_cisml(xml_file, cisml);
+  fclose(xml_file);
+
+  // Output HTML
+  print_xml_file_using_stylesheet(stylesheet_path, xml_path, html_path);
+
+  myfree(stylesheet_path);
+  myfree(xml_path);
+  myfree(html_path);
 
   /**************************************
    * Clean up.

@@ -153,3 +153,30 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
 
 }
 
+/**********************************************************************
+print_xml_file_using_stylesheet
+
+Print the contents of an XML file to another file applying an 
+XSLT stylesheet.
+**********************************************************************/
+void print_xml_file_using_stylesheet(
+    char* stylesheet_file_path,   /* path to MEME XSL stylesheet IN */
+    char* input_file_path,        /* path to XML input file IN */
+    char* output_file_path        /* path to HTML output file IN */
+) {
+  xsltStylesheetPtr stylesheet = NULL;
+  xmlDocPtr input_doc = NULL;
+  xmlDocPtr output_doc = NULL;
+  const int PERFORM_ENTITY_SUBST = 1;
+  xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
+  xmlLoadExtDtdDefaultValue = 0;
+  stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
+  input_doc = xmlParseFile((const xmlChar *) input_file_path);
+  output_doc = xsltApplyStylesheet(stylesheet, input_doc, NULL);
+  xsltSaveResultToFilename(output_file_path, output_doc, stylesheet, 0);
+  xmlFreeDoc(output_doc);
+  xmlFreeDoc(input_doc);
+  xsltFreeStylesheet(stylesheet);
+
+} /* print_meme_file_html */
+

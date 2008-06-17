@@ -453,6 +453,7 @@ static void read_letter_freq(
  ***********************************************************************/
 static void read_letter_freq_from_xml(
   xmlXPathContextPtr xpath_ctxt,  // XML document stream IN
+  ARRAY_T* background, // Pointer to array of bg freqs. IN
   double pseudocount,  // Pseudoount to be applied to motif freq. IN
   char* motif_id,      // XML id attribute for motif IN
   MOTIF_T* motif       // Motif structure OUT
@@ -489,8 +490,11 @@ static void read_letter_freq_from_xml(
 
     // Fill in the values of the row from the XPATH result.
     for (alpha_col = 0; alpha_col < motif->alph_size; alpha_col++) {
+      double bg_letter_freq = get_array_item(alpha_col, background);
       xmlNodePtr currValueNode = xpath_obj->nodesetval->nodeTab[alpha_col];
       value = xmlXPathCastNodeToNumber(currValueNode);
+      value = ((motif->num_sites * value) + pseudocount * bg_letter_freq) 
+        / (motif->num_sites  + pseudocount);
       set_array_item(alpha_col, value, these_freqs);
     }
 
@@ -505,7 +509,6 @@ static void read_letter_freq_from_xml(
 
   }
 
-  // FIXME CEG Apply pseudocounts to motif freq matrix.
 
 }
 
@@ -646,6 +649,7 @@ static void read_motifs(
  ***********************************************************************/
 static void read_motifs_from_xml(
   xmlXPathContextPtr xpath_ctxt,    // MEME XPath context.
+  ARRAY_T*  background,             // Pointer to array of bg freqs. IN
   double    pseudocount,            // pseudocount to be applied to motif IN
   int*      num_motifs,             // Number of motifs retrieved. OUT
   MOTIF_T*  motifs,                 // The retrieved motifs.  OUT
@@ -662,7 +666,7 @@ static void read_motifs_from_xml(
   *num_motifs = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
 
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Reading motifs ");
+    fprintf(stderr, "Reading motif ");
   }
 
   xmlNodePtr currMotifNode = NULL;
@@ -703,6 +707,7 @@ static void read_motifs_from_xml(
     // Get the freq. matrix for the motif.
     read_letter_freq_from_xml(
       xpath_ctxt, 
+      background,
       pseudocount, 
       motif_xml_id, 
       &motifs[i_motif]
@@ -714,7 +719,7 @@ static void read_motifs_from_xml(
     motifs[i_motif].complexity = compute_motif_complexity(&motifs[i_motif]);
 
     if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, " %d", i_motif);
+      fprintf(stderr, " %s", get_motif_id(&motifs[i_motif]));
     }
 
   }
@@ -1219,7 +1224,9 @@ BOOLEAN_T read_meme_xml_file(
 
   // Did it parse?
   if (meme_doc == NULL) {
-   fprintf(stderr, "Failed to parse %s as MEME XML document.\n", meme_filename);
+    if (verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Failed to parse %s as MEME XML document.\n", meme_filename);
+   }
    xmlFreeParserCtxt(ctxt);
    xmlCleanupParser();
    return FALSE;
@@ -1229,7 +1236,7 @@ BOOLEAN_T read_meme_xml_file(
 	    die("%s is not a valid MEME XML document.\n", meme_filename);
     }
   }
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity > NORMAL_VERBOSE) {
     fprintf(stderr, "File %s is a valid MEME XML file.\n", meme_filename);
   }
 
@@ -1240,11 +1247,47 @@ BOOLEAN_T read_meme_xml_file(
 
   *has_reverse_strand = read_strand_from_xml(xpath_ctxt);
 
-  *background = read_bg_freqs_from_xml(xpath_ctxt);
+  // Establish the background frequencies.
+  if (bg_filename == NULL) {
+    // Default is to use pre-calculated bg freq. from NR database.
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+        stderr, 
+        "Using background frequencies from NR sequence database.\n"
+      );
+    }
+    *background = allocate_array(get_alph_size(ALL_SIZE));
+    get_nrdb_frequencies(*background);
+  }
+  else {
+    if (strcmp(bg_filename, "motif-file") == 0) {
+      // If bg_filename matches "motif-file" read bg freq. from motif file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr, 
+          "Using background frequencies from file %s.\n", 
+          meme_filename
+        );
+      }
+      *background = read_bg_freqs_from_xml(xpath_ctxt);
+    }
+    else {
+      // Otherwise read bg freqs. from external bg file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr, 
+          "Using background frequencies from file %s.\n", 
+          bg_filename
+        );
+      }
+      *background = read_background_file(bg_filename);;
+    }
+  } 
 
   // Read the motifs
   read_motifs_from_xml(
     xpath_ctxt, 
+    *background,
     pseudocount, 
     num_motifs, 
     motifs, 

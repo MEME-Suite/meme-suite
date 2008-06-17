@@ -571,7 +571,7 @@ static void process_command_line(
   // Define command line options.
   cmdoption const option_list[] = {
     {"allow-weak-motifs", NO_VALUE},
-    {"bg-file", REQUIRED_VALUE},
+    {"bgfile", REQUIRED_VALUE},
     {"e-thresh", REQUIRED_VALUE},
     {"fim", NO_VALUE},
     {"gap-extend", REQUIRED_VALUE},
@@ -607,7 +607,7 @@ static void process_command_line(
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --allow-weak-motifs\n");
-  strcat(usage, "     --bg-file <background file>\n");
+  strcat(usage, "     --bgfile <background file>\n");
   strcat(usage, "     --e-thresh <float>\n");
   strcat(usage, "     --fim\n");
   strcat(usage, "     --gap-extend <float>\n");
@@ -688,7 +688,7 @@ static void process_command_line(
 
     if (strcmp(option_name, "allow-weak-motifs") == 0) {
       options->allow_weak_motifs =  TRUE;
-    } else if (strcmp(option_name, "bg-file") == 0) {
+    } else if (strcmp(option_name, "bgfile") == 0) {
        options->bg_filename = option_value;
     } else if (strcmp(option_name, "e-thresh") == 0) {
       options->e_threshold = atof(option_value);

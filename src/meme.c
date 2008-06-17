@@ -81,6 +81,7 @@
 #include "seed_diffs.h"
 #include "sp_matrix.h"
 #include "utils.h"
+#include "xml-util.h"
 #include "display_globals.h"
 
 /* FIXME ??? */
@@ -485,7 +486,7 @@ extern int main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_html\n", mpMyID()); fflush(stderr);
 #endif
-    print_meme_file_html(
+    print_xml_file_using_stylesheet(
       stylesheet_path, 
       xml_path,
       html_path

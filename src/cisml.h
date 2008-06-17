@@ -808,6 +808,6 @@ void print_cisml(FILE* out, CISML_T* cisml);
  * Calculate the q-values for each matched-element in this pattern
  * from the p-value.
  *************************************************************************/
-void calculate_pattern_qvalues(PATTERN_T *pattern);
+void pattern_calculate_qvalues(PATTERN_T *pattern);
 
 #endif

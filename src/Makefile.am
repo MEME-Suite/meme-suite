@@ -55,7 +55,8 @@ libcommon_la_SOURCES = \
   xml-util.c \
   xml-util.h
 
-libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
   
 # Build the source for the logo into a library
 liblogo_la_SOURCES = \
