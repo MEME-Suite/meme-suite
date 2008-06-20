@@ -35,7 +35,7 @@ extern void print_meme_file_html(
   xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
   xmlLoadExtDtdDefaultValue = 0;
   stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
-  input_doc = xmlParseFile((const xmlChar *) input_file_path);
+  input_doc = xmlParseFile(input_file_path);
   output_doc = xsltApplyStylesheet(stylesheet, input_doc, NULL);
   xsltSaveResultToFilename(output_file_path, output_doc, stylesheet, 0);
   xmlFreeDoc(output_doc);

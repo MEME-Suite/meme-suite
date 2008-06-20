@@ -379,7 +379,7 @@ static void read_state_emission_prob_from_xml(
   );
 
   // Count the number of emission probabilities for the state.
-  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
+  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, BAD_CAST xpath_expression);
   int num_values = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
   xmlXPathFreeObject(xpath_obj);
 
@@ -405,7 +405,7 @@ static void read_state_emission_prob_from_xml(
         get_alph_char(i_alph)
       );
       // Decode from node set to numeric value for emission prob.
-      xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
+      xpath_obj = xpath_query(xpath_ctxt, BAD_CAST xpath_expression);
       currValueNode = xpath_obj->nodesetval->nodeTab[0];
       ATYPE value = xmlXPathCastNodeToNumber(currValueNode);
       set_array_item(i_alph, value, emission_probs);
@@ -448,7 +448,7 @@ static void read_mhmm_trans_from_xml(
   );
 
   // Count the number of transition probabilities for the state.
-  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
+  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, BAD_CAST xpath_expression);
   int num_transitions = 
     (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
 
@@ -461,7 +461,7 @@ static void read_mhmm_trans_from_xml(
       transition_node = xpath_obj->nodesetval->nodeTab[i_transition];
       xmlChar* property = 
         read_xml_node_property(transition_node, "to_state_index");
-      int to_state_index = atoi(property);
+      int to_state_index = atoi((char *) property);
       xmlFree(property);
       ATYPE value = xmlXPathCastNodeToNumber(transition_node);
       set_matrix_cell(from_state_index, to_state_index, value, trans);
@@ -485,7 +485,7 @@ void read_mhmm_states_from_xml(
   xmlChar* property = NULL;
 
   // Select all states
-  xpath_obj = xpath_query(xpath_ctxt, "/MEME_HMM/states/state");
+  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME_HMM/states/state");
 
   xmlNodePtr curr_state = NULL;
   int i_state = 0;
@@ -500,13 +500,13 @@ void read_mhmm_states_from_xml(
     // This will almost certainly be the same as i_state, 
     // but the order of the states in the XML is not guaranteed.
     property = read_xml_node_property(curr_state, "index");
-    int state_index = atoi(property);
+    int state_index = atoi((char *) property);
     xmlFree(property);
 
     // Get the state type attribute
     property = read_xml_node_property(curr_state, "type");
     (the_mhmm->states[state_index]).type = convert_enum_type_str(
-      property, 
+      (char *) property, 
       INVALID_STATE, STATE_STRS,
 			NUM_STATE_T
     );
@@ -514,24 +514,24 @@ void read_mhmm_states_from_xml(
 
     // Get the num_sites attribute
     property = read_xml_node_property(curr_state, "num_sites");
-    (the_mhmm->states[state_index]).num_sites = atof(property);
+    (the_mhmm->states[state_index]).num_sites = atof((char *) property);
     xmlFree(property);
 
     // Get the i_motif attribute
     property = read_xml_node_property(curr_state, "motif_index");
-    (the_mhmm->states[state_index]).i_motif = atoi(property);
+    (the_mhmm->states[state_index]).i_motif = atoi((char *) property);
     xmlFree(property);
 
     // Get the position attribute
     property = read_xml_node_property(curr_state, "position");
-    (the_mhmm->states[state_index]).i_position = atoi(property);
+    (the_mhmm->states[state_index]).i_position = atoi((char *) property);
     xmlFree(property);
 
     // Get the motif_id attribute
     property = read_xml_node_property(curr_state, "motif_id");
     strncpy(
       (the_mhmm->states[state_index]).motif_id, 
-      property, 
+      (char *) property, 
       MAX_MOTIF_ID_LENGTH + 1
     );
     xmlFree(property);
@@ -584,12 +584,12 @@ static void read_mhmm_from_xml(
   xmlXPathObjectPtr xpath_obj = NULL;
   xmlChar* property = NULL;
 
-  xpath_obj = xpath_query(xpath_ctxt, "/MEME_HMM/states");
+  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME_HMM/states");
   property = read_xml_node_property(
     xpath_obj->nodesetval->nodeTab[0], 
     "num_states"
   );
-  int num_states = atoi(property);
+  int num_states = atoi((char *) property);
   xmlFree(property);
 
   // Allocate the HMM.
@@ -607,14 +607,14 @@ static void read_mhmm_from_xml(
     xpath_obj->nodesetval->nodeTab[0], 
     "num_spacers"
   );
-  (*the_hmm)->num_spacers = atoi(property);
+  (*the_hmm)->num_spacers = atoi((char *) property);
   xmlFree(property);
 
   property = read_xml_node_property(
     (xmlNodePtr) xpath_obj->nodesetval->nodeTab[0], 
     "spacer_states"
   );
-  (*the_hmm)->spacer_states = atoi(property);
+  (*the_hmm)->spacer_states = atoi((char *) property);
   xmlFree(property);
   xmlXPathFreeObject(xpath_obj);
 
@@ -624,38 +624,38 @@ static void read_mhmm_from_xml(
   (*the_hmm)->ambigs = get_alph_size(AMBIG_SIZE);
 
   // Read and set the HMM type
-  xpath_obj = xpath_query(xpath_ctxt, "/MEME_HMM");
+  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME_HMM");
   property = read_xml_node_property(xpath_obj->nodesetval->nodeTab[0], "type");
   (*the_hmm)->type = 
-    convert_enum_type_str(property, INVALID_HMM, HMM_STRS, NUM_HMM_T);
+    convert_enum_type_str((char *) property, INVALID_HMM, HMM_STRS, NUM_HMM_T);
   xmlFree(property);
 
   // Read the optional fields
   property = xmlGetProp(
     xpath_obj->nodesetval->nodeTab[0], 
-    "description"
+    BAD_CAST "description"
   );
   if (property != NULL) {
-    (*the_hmm)->description = mm_malloc(sizeof(char) * strlen(property) + 1);
-    strcpy((*the_hmm)->description, property);
+    (*the_hmm)->description = mm_malloc(sizeof(char) * strlen((char *) property) + 1);
+    strcpy((*the_hmm)->description, (char *) property);
     xmlFree(property);
   }
   property = xmlGetProp(
     xpath_obj->nodesetval->nodeTab[0], 
-    "motif_file"
+    BAD_CAST "motif_file"
   );
   if (property != NULL) {
-    (*the_hmm)->motif_file = mm_malloc(sizeof(char) * strlen(property) + 1);
-    strcpy((*the_hmm)->motif_file, property);
+    (*the_hmm)->motif_file = mm_malloc(sizeof(char) * strlen((char *) property) + 1);
+    strcpy((*the_hmm)->motif_file, (char *) property);
     xmlFree(property);
   }
   property = xmlGetProp(
     xpath_obj->nodesetval->nodeTab[0], 
-    "sequence_file"
+    BAD_CAST "sequence_file"
   );
   if (property != NULL) {
-    (*the_hmm)->motif_file = mm_malloc(sizeof(char) * strlen(property) + 1);
-    strcpy((*the_hmm)->sequence_file, property);
+    (*the_hmm)->motif_file = mm_malloc(sizeof(char) * strlen((char *) property) + 1);
+    strcpy((*the_hmm)->sequence_file, (char *) property);
     xmlFree(property);
   }
 
@@ -725,7 +725,7 @@ BOOLEAN_T read_mhmm_xml_file(
     return FALSE;
   } else {
     // Did it validate as a MEME_HMM document?
-    if (ctxt->valid == 0 || strcmp(ctxt->intSubName, "MEME_HMM") != 0) {
+    if (ctxt->valid == 0 || strcmp((char *) ctxt->intSubName, "MEME_HMM") != 0) {
       xmlFreeDoc(mhmm_doc);
       xmlFreeParserCtxt(ctxt);
       xmlCleanupParser();

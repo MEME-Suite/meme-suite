@@ -780,6 +780,64 @@ BOOLEAN_T file_exists(char* file_path) {
   return result;
 }
 
+/******************************************************************
+ * This function copies the contents of the file named by the first
+ * argument into the file named by the second argument.
+ * 
+ * Returns TRUE if successful, FALSE otherwise.
+******************************************************************/
+BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
+
+  FILE *from = NULL;
+  FILE *to = NULL;
+  int c = 0;
+  int result = FALSE;
+
+  // Open the files
+  from = fopen(from_filename, "r");
+  if (!from) {
+    // Couldn't open the input file.
+    fprintf(stderr, "Couldn't open %s for input.\n", from_filename);
+    return FALSE;
+  }
+  to = fopen(to_filename, "w");
+  if (!to) {
+    // Couldn't open the output file.
+    fprintf(stderr, "Couldn't open %s for output.\n", to_filename);
+    fclose(from);
+    return FALSE;
+  }
+  
+  // Copy the bytes
+  while ((c = fgetc(from)) != EOF) {
+    c = fputc(c, to);
+    if (c == EOF) {
+      break; // Error writing byte
+    }
+  }
+
+  // Should be at EOF for input with no errors on output.
+  if (feof(from) && !ferror(to)) {
+    // Success
+    result = TRUE;
+  }
+  else {
+    //  Failure
+    if (ferror(from)) {
+      fprintf(stderr, "Error reading from %s.\n", from_filename);
+    }
+    if (ferror(to)) {
+      fprintf(stderr, "Error writing to %s.\n", to_filename);
+    }
+    result = FALSE;
+  }
+
+  fclose(from);
+  fclose(to);
+  return result;
+
+}
+
 /*
  * Local Variables:
  * mode: c

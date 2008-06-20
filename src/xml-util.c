@@ -19,7 +19,7 @@
  ***********************************************************************/
 xmlXPathObjectPtr xpath_query(
   xmlXPathContextPtr xpath_ctxt,
-  char* path
+  xmlChar* path
 ) {
 
   xmlXPathObjectPtr xpathObj = NULL;
@@ -42,7 +42,7 @@ xmlChar* read_xml_node_property(
   char* property_name
 ) {
 
-  xmlChar* property = xmlGetProp(node, property_name);
+  xmlChar* property = xmlGetProp(node, BAD_CAST property_name);
   if (property == NULL) {
     die(
       "Error: unable to retreive property %s in tag %s.\n",
@@ -63,16 +63,16 @@ void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctxt) {
   xmlXPathObjectPtr xpathObj = NULL;
   xmlChar* property = NULL;
 
-  xpathObj = xpath_query(xpath_ctxt, "//*/alphabet");
+  xpathObj = xpath_query(xpath_ctxt, BAD_CAST "//*/alphabet");
   property = read_xml_node_property(
     xpathObj->nodesetval->nodeTab[0], 
     "length"
   );
-  int alph_size = atoi(property);
+  int alph_size = atoi((char *) property);
   xmlFree(property);
   xmlXPathFreeObject(xpathObj);
 
-  xpathObj = xpath_query(xpath_ctxt, "//*/alphabet/letter");
+  xpathObj = xpath_query(xpath_ctxt, BAD_CAST "//*/alphabet/letter");
   // The stated size of the alphabet had better match the
   // number of letter elements in the alphabet.
   assert(alph_size == xpathObj->nodesetval->nodeNr);
@@ -112,7 +112,7 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
   // Use XPATH to get the background frequencies from XML
   xpathObj = xpath_query(
     xpath_ctxt, 
-    "//*/background_frequencies/alphabet_array/value"
+    BAD_CAST "//*/background_frequencies/alphabet_array/value"
   );
   int num_values = (xpathObj->nodesetval ? xpathObj->nodesetval->nodeNr : 0);
   xmlXPathFreeObject(xpathObj);
@@ -139,7 +139,7 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
       get_alph_char(i_node)
     );
     // Read the selected bg frequency.
-    xpathObj = xpath_query(xpath_ctxt, xpath_expression);
+    xpathObj = xpath_query(xpath_ctxt, BAD_CAST xpath_expression);
     // Should only find one node
     assert(xpathObj->nodesetval->nodeNr == 1);
     // Decode from node set to numeric value for bg freq.
@@ -154,29 +154,112 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
 }
 
 /**********************************************************************
-print_xml_file_using_stylesheet
+print_xml_using_stylesheet
 
-Print the contents of an XML file to another file applying an 
+Print the contents of an XML Doc to a file, applying an 
 XSLT stylesheet.
 **********************************************************************/
-void print_xml_file_using_stylesheet(
-    char* stylesheet_file_path,   /* path to MEME XSL stylesheet IN */
-    char* input_file_path,        /* path to XML input file IN */
-    char* output_file_path        /* path to HTML output file IN */
+BOOLEAN_T print_xml_filename_to_file_using_stylesheet(
+    char* input_file_path,      /* path to XML input file IN */
+    char* stylesheet_file_path, /* path to MEME XSL stylesheet IN */
+    FILE* output_file           /* path to HTML output file IN */
 ) {
+
   xsltStylesheetPtr stylesheet = NULL;
   xmlDocPtr input_doc = NULL;
   xmlDocPtr output_doc = NULL;
   const int PERFORM_ENTITY_SUBST = 1;
+
+  xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
+  input_doc = xmlParseFile(input_file_path);
+  if (!input_doc) {
+    fprintf(stderr, "Unable to parse input file %s.\n", input_file_path);
+    return FALSE;
+  }
+  stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
+  if (!stylesheet) {
+    fprintf(stderr, "Unable to parse stylesheet %s.\n", stylesheet_file_path);
+    return FALSE;
+  }
+  output_doc = xsltApplyStylesheet(stylesheet, input_doc, NULL);
+  if (!output_doc) {
+    fprintf(
+      stderr, 
+      "Unable to apply stylsheet %s to to input.\n", 
+      stylesheet_file_path
+    );
+    return FALSE;
+  }
+  int result = xsltSaveResultToFile(output_file, output_doc, stylesheet);
+  if (result == -1) {
+    fprintf(stderr, "Unable to save result of applying stylesheet %st.\n", stylesheet_file_path);
+    return FALSE;
+  }
+
+  xmlFreeDoc(output_doc);
+  xsltFreeStylesheet(stylesheet);
+
+  return TRUE;
+
+} /* print_xml_to_file_using_stylesheet_html */
+
+/**********************************************************************
+print_xml_filename_to_filename_using_stylesheet
+
+Print the contents of an XML file to another file applying an 
+XSLT stylesheet.
+
+Returns TRUE if successful, FALSE otherwise.
+**********************************************************************/
+BOOLEAN_T print_xml_filename_to_filename_using_stylesheet(
+    char* input_file_path,        /* path to XML input file IN */
+    char* stylesheet_file_path,   /* path to MEME XSL stylesheet IN */
+    char* output_file_path        /* path to HTML output file IN */
+) {
+
+  xsltStylesheetPtr stylesheet = NULL;
+  xmlDocPtr input_doc = NULL;
+  xmlDocPtr output_doc = NULL;
+  const int PERFORM_ENTITY_SUBST = 1;
+
   xmlSubstituteEntitiesDefault(PERFORM_ENTITY_SUBST);
   xmlLoadExtDtdDefaultValue = 0;
+
   stylesheet = xsltParseStylesheetFile((const xmlChar *) stylesheet_file_path);
-  input_doc = xmlParseFile((const xmlChar *) input_file_path);
+  if (!stylesheet) {
+    fprintf(stderr, "Unable to parse stylesheet %s.\n", stylesheet_file_path);
+    return FALSE;
+  }
+  input_doc = xmlParseFile(input_file_path);
+  if (!input_doc) {
+    fprintf(stderr, "Unable to parse input file %s.\n", input_file_path);
+    return FALSE;
+  }
   output_doc = xsltApplyStylesheet(stylesheet, input_doc, NULL);
-  xsltSaveResultToFilename(output_file_path, output_doc, stylesheet, 0);
+  if (!output_doc) {
+    fprintf(
+      stderr, 
+      "Unable to apply stylsheet %s to input from file %s.\n", 
+      stylesheet_file_path,
+      input_file_path
+    );
+    return FALSE;
+  }
+  int result = xsltSaveResultToFilename(output_file_path, output_doc, stylesheet, 0);
+  if (result == -1) {
+    fprintf(
+      stderr, 
+      "Unable to save result of applying stylesheet %s to %s.\n", 
+      stylesheet_file_path, 
+      output_file_path
+    );
+  }
+
   xmlFreeDoc(output_doc);
   xmlFreeDoc(input_doc);
   xsltFreeStylesheet(stylesheet);
 
-} /* print_meme_file_html */
+  return TRUE;
+
+} /* print_xml_file_html */
 

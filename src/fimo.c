@@ -20,12 +20,117 @@
 #include "motiph-scoring.h"
 #include "string-list.h"
 #include "simple-getopt.h"
+#include "utils.h"
+#include "xml-util.h"
 
 #define MAX_PALINDROMIC_OVERLAP_ALLOWED 0.8
 #define min(a,b)      (a<b)?a:b
 
+#define HTML_STYLESHEET "fimo-to-html.xsl"
+#define TEXT_STYLESHEET "fimo-to-text.xsl"
+#define GFF_STYLESHEET "fimo-to-gff.xsl"
+#define XML_FILENAME "fimo.xml"
+#define HTML_FILENAME "fimo.html"
+#define TEXT_FILENAME "fimo.txt"
+#define GFF_FILENAME "fimo.gff"
+
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+/**********************************************************************
+ * This function saves the FIMO results as a set of files in a 
+ * directory. The files include:
+ *   fimo.xml which uses the CisML schema
+ *   fimo.txt which uses plain text with tab-delimited columns
+ *   fimo.gff which uses the gff file format.
+ *********************************************************************/
+static void output_full_results(
+  CISML_T *cisml, 
+  char *output_dirname, 
+  BOOLEAN_T allow_clobber
+) {
+
+  // Create output directory
+  if (create_output_directory(
+       output_dirname, 
+       allow_clobber, 
+       FALSE /* Don't print warning messages */
+      )
+    ) {
+    // Failed to create output directory.
+    die("Couldn't create output directory %s.\n", output_dirname);
+  }
+  // Create the paths to the output files
+  char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
+  char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
+  char *xml_path = make_path_to_file(output_dirname, XML_FILENAME);
+  char *html_path = make_path_to_file(output_dirname, HTML_FILENAME);
+  char *text_path = make_path_to_file(output_dirname, TEXT_FILENAME);
+  char *gff_path = make_path_to_file(output_dirname, GFF_FILENAME);
+  char *html_stylesheet_copy_path = make_path_to_file(output_dirname, HTML_STYLESHEET);
+  FILE *xml_file = fopen(xml_path, "w");
+  if (!xml_file) {
+    die("Couldn't open file %s for output.\n", xml_path);
+  }
+
+  // Output XML 
+  print_cisml(xml_file, cisml);
+  fclose(xml_file);
+
+  // Output HTML
+  print_xml_filename_to_filename_using_stylesheet(xml_path, html_stylesheet_path, html_path);
+
+  // Output text
+  print_xml_filename_to_filename_using_stylesheet(xml_path, text_stylesheet_path, text_path);
+
+  // Output GFF
+  print_xml_filename_to_filename_using_stylesheet(xml_path, gff_stylesheet_path, gff_path);
+
+  // Copy XML to HTML stylesheet to output directory
+  copy_file(html_stylesheet_path, html_stylesheet_copy_path);
+
+  myfree(html_stylesheet_path);
+  myfree(text_stylesheet_path);
+  myfree(gff_stylesheet_path);
+  myfree(xml_path);
+  myfree(html_path);
+  myfree(text_path);
+  myfree(gff_path);
+}
+
+/**********************************************************************
+ * This function saves the FIMO results as a set of files in a 
+ * directory. The files include:
+ *   fimo.xml which uses the CisML schema
+ *   fimo.txt which uses plain text with tab-delimited columns
+ *   fimo.gff which uses the gff file format.
+ *********************************************************************/
+static void output_only_text_results(CISML_T *cisml) {
+
+  // Create the paths to the output files
+  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
+  char tmp_filename[L_tmpnam]; 
+  char *filename = tmpnam(tmp_filename);
+  if (! filename) {
+    die("Couldn't create temporary file for text results\n");
+  }
+  FILE *xml_file = fopen(filename, "w");
+  if (!xml_file) {
+    die("Couldn't open file %s for output.\n", "fimo.xml");
+  }
+
+  // Output XML 
+  print_cisml(xml_file, cisml);
+  fclose(xml_file);
+
+  // Output text
+  print_xml_filename_to_file_using_stylesheet(filename, text_stylesheet_path, stdout);
+
+  myfree(text_stylesheet_path);
+  remove(filename);
+
+}
 
 /*************************************************************************
  * Entry point for fimo
@@ -34,10 +139,6 @@ int main(int argc, char *argv[]) {
 
   char* bg_filename = NULL;
   char *output_dirname = "fimo_out";
-  char *stylesheet_filename = "fimo-to-html.xsl";
-  char *text_filename = "fimo.txt";
-  char *xml_filename = "fimo.xml";
-  char *html_filename = "fimo.html";
   BOOLEAN_T allow_clobber = TRUE;
   int max_seq_length = MAX_SEQ;
   char* motif_name = "motif"; // Use this motif name in the output.
@@ -45,6 +146,7 @@ int main(int argc, char *argv[]) {
   STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
   double pseudocount = 0.1;
+  BOOLEAN_T text_only = FALSE;
   BOOLEAN_T compute_qvalues = TRUE;
   program_name = "fimo";
 
@@ -52,7 +154,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 8;
+  const int num_options = 9;
   cmdoption const motif_scan_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
@@ -61,6 +163,7 @@ int main(int argc, char *argv[]) {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
+    {"text", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -78,6 +181,7 @@ int main(int argc, char *argv[]) {
     "     --o <output dir> (default=fimo_out\n" 
     "     --oc <output dir> (default=fimo_out\n" 
     "     --output-pthresh <float> (default 1e-6)\n"
+    "     --text\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n";
 
@@ -128,6 +232,9 @@ int main(int argc, char *argv[]) {
     } 
     else if (strcmp(option_name, "output-pthresh") == 0){
       pthresh = atof(option_value);
+    } 
+    else if (strcmp(option_name, "text") == 0){
+      text_only = TRUE;
     } 
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
@@ -288,39 +395,15 @@ int main(int argc, char *argv[]) {
 
   } // All motifs parsed
 
-  // Create output directory
-  if (create_output_directory(
-       output_dirname, 
-       allow_clobber, 
-       FALSE /* Don't print warning messages */
-      )
-    ) {
-    // Failed to create output directory.
-    die("Couldn't create output directory\n");
+  // Write out results
+  if (text_only) {
+    output_only_text_results(cisml);
   }
-  // Create the paths to the output files
-  char *stylesheet_path = make_path_to_file(ETC_DIR, stylesheet_filename);
-  char *xml_path = make_path_to_file(output_dirname, xml_filename);
-  char *html_path = make_path_to_file(output_dirname, html_filename);
-  FILE *xml_file = fopen(xml_path, "w");
-  if (!xml_file) {
-    die("Couldn't open file s for output.\n", xml_path);
+  else {
+    output_full_results(cisml, output_dirname, allow_clobber);
   }
 
-  // Output XML 
-  print_cisml(xml_file, cisml);
-  fclose(xml_file);
-
-  // Output HTML
-  print_xml_file_using_stylesheet(stylesheet_path, xml_path, html_path);
-
-  myfree(stylesheet_path);
-  myfree(xml_path);
-  myfree(html_path);
-
-  /**************************************
-   * Clean up.
-   **************************************/
+  // Clean up.
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_motif(&motifs[motif_index]);
     if (has_reverse_strand) {

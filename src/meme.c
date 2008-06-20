@@ -486,9 +486,9 @@ extern int main(
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_html\n", mpMyID()); fflush(stderr);
 #endif
-    print_xml_file_using_stylesheet(
-      stylesheet_path, 
+    print_xml_filename_to_filename_using_stylesheet(
       xml_path,
+      stylesheet_path, 
       html_path
     );
 #ifdef DEBUG_PARALLEL

@@ -192,11 +192,11 @@ static xmlChar* read_version_from_xml(xmlDocPtr meme_doc) {
   if(xpathCtx == NULL) {
     die("Error: unable to create new XPath context while reading version.\n");
   }
-  xpathObj = xmlXPathEvalExpression("/MEME", xpathCtx);
+  xpathObj = xmlXPathEvalExpression(BAD_CAST "/MEME", xpathCtx);
   if(xpathObj == NULL) {
       die("Error: unable to evaluate xpath expression /MEME.\n");
   }
-  version = xmlGetProp(xpathObj->nodesetval->nodeTab[0], "version");
+  version = xmlGetProp(xpathObj->nodesetval->nodeTab[0], BAD_CAST "version");
   if (version == NULL) {
     die("Error: missing version attribute in MEME.\n");
   }
@@ -265,9 +265,9 @@ static BOOLEAN_T read_strand_from_xml(xmlXPathContextPtr xpath_ctxt) {
   xmlChar* strand = NULL;
   BOOLEAN_T result = FALSE;
 
-  xpath_obj = xpath_query(xpath_ctxt, "/MEME/model/strands");
+  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME/model/strands");
   strand = xmlXPathCastNodeToString(xpath_obj->nodesetval->nodeTab[0]);
-  if (strncmp("both", strand, 5) == 0) {
+  if (strncmp("both", (const char *) strand, 5) == 0) {
     result = TRUE;
   }
   xmlFree(strand);
@@ -476,7 +476,7 @@ static void read_letter_freq_from_xml(
 
     // Build the XPATH expression to get one row of the freq matrix.
     snprintf(
-      xpath_expression,
+      (char *) xpath_expression,
       MAX_XPATH_EXPRESSION,
       "/MEME/motifs/motif[@id='%s']/probabilities/alphabet_matrix/"
       "alphabet_array[position()=%d]/value",
@@ -658,7 +658,7 @@ static void read_motifs_from_xml(
 
   xmlXPathObjectPtr xpath_obj = NULL;
   xmlChar* property = NULL;
-  xmlChar* path = "/MEME/motifs/motif"; // This path will select all motifs.
+  xmlChar* path = BAD_CAST "/MEME/motifs/motif"; // This path will select all motifs.
 
   // Use XPATH to get the set of motifs.
   xpath_obj = xpath_query(xpath_ctxt, path);
@@ -680,22 +680,22 @@ static void read_motifs_from_xml(
 
     // Get the motif name attribute
     property = read_xml_node_property(currMotifNode, "name");
-    set_motif_id(property, &motifs[i_motif]);
+    set_motif_id((char *) property, &motifs[i_motif]);
     xmlFree(property);
 
     // Get the motif length attribute
     property = read_xml_node_property(currMotifNode, "width");
-    motifs[i_motif].length = atoi(property);
+    motifs[i_motif].length = atoi((char *) property);
     xmlFree(property);
 
     // Get the motif evalue attribute
     property = read_xml_node_property(currMotifNode, "e_value");
-    motifs[i_motif].evalue = atof(property);
+    motifs[i_motif].evalue = atof((char *) property);
     xmlFree(property);
 
     // Get the motif sites attribute
     property = read_xml_node_property(currMotifNode, "sites");
-    motifs[i_motif].num_sites = atof(property);
+    motifs[i_motif].num_sites = atof((char *) property);
     xmlFree(property);
 
     // Store the alphabet size in the motif.
@@ -709,7 +709,7 @@ static void read_motifs_from_xml(
       xpath_ctxt, 
       background,
       pseudocount, 
-      motif_xml_id, 
+      (char *) motif_xml_id, 
       &motifs[i_motif]
     );
 
@@ -867,7 +867,7 @@ static xmlChar* get_sequence_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) 
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    xpath_expression, 
+    (char *) xpath_expression, 
     MAX_XPATH_EXPRESSION, 
     "/MEME/training_set/sequence[@id='%s']", 
     id
@@ -885,7 +885,7 @@ static xmlChar* get_sequence_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) 
   if (node == NULL) {
     die("Unable to find name for sequence with id %s.", id);
   }
-  xmlChar* sequence_name = xmlGetProp(node, "name");
+  xmlChar* sequence_name = xmlGetProp(node, BAD_CAST "name");
   xmlXPathFreeObject(sequence_obj);
 
   if (sequence_name == NULL) {
@@ -908,7 +908,7 @@ static xmlChar* get_motif_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    xpath_expression, 
+    (char *) xpath_expression, 
     MAX_XPATH_EXPRESSION, 
     "/MEME/motifs/motif[@id='%s']", 
     id
@@ -926,7 +926,7 @@ static xmlChar* get_motif_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
   if (node == NULL) {
     die("Unable to find name for motif with id %s.", id);
   }
-  xmlChar* motif_name = xmlGetProp(node, "name");
+  xmlChar* motif_name = xmlGetProp(node, BAD_CAST "name");
   xmlXPathFreeObject(motif_obj);
 
   if (motif_name == NULL) {
@@ -949,7 +949,7 @@ static xmlChar* get_sequence_length_from_id(xmlXPathContextPtr ctxt, xmlChar* id
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    xpath_expression, 
+    (char *) xpath_expression, 
     MAX_XPATH_EXPRESSION,
     "/MEME/training_set/sequence[@id='%s']", 
     id
@@ -967,7 +967,7 @@ static xmlChar* get_sequence_length_from_id(xmlXPathContextPtr ctxt, xmlChar* id
   if (node == NULL) {
     die("Unable to find length for sequence with id %s.", id);
   }
-  xmlChar* sequence_length = xmlGetProp(node, "length");
+  xmlChar* sequence_length = xmlGetProp(node, BAD_CAST "length");
   xmlXPathFreeObject(sequence_obj);
 
   if (sequence_length == NULL) {
@@ -1002,7 +1002,7 @@ static BOOLEAN_T read_motif_occurrences_from_xml(
 
   // Get all the scanned sites.
   xmlXPathObjectPtr scanned_sites_obj = NULL;
-  scanned_sites_obj = xpath_query(xpath_ctxt, "/MEME/scanned_sites_summary/scanned_sites");
+  scanned_sites_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME/scanned_sites_summary/scanned_sites");
 
   // Get scanned sites for each sequence.
   int num_sequences =
@@ -1012,19 +1012,19 @@ static BOOLEAN_T read_motif_occurrences_from_xml(
   for (i = 0; i < num_sequences; i++) {
 
     currOccurenceNode = scanned_sites_obj->nodesetval->nodeTab[i];
-    xmlChar* sequence_id = xmlGetProp(currOccurenceNode, "sequence_id");
-    xmlChar* pvalue = xmlGetProp(currOccurenceNode, "pvalue");
-    xmlChar* num_sites = xmlGetProp(currOccurenceNode, "num_sites");
+    xmlChar* sequence_id = xmlGetProp(currOccurenceNode, BAD_CAST "sequence_id");
+    xmlChar* pvalue = xmlGetProp(currOccurenceNode, BAD_CAST "pvalue");
+    xmlChar* num_sites = xmlGetProp(currOccurenceNode, BAD_CAST "num_sites");
     xmlChar* sequence_name = get_sequence_name_from_id(xpath_ctxt, sequence_id);
     xmlChar* sequence_length = get_sequence_length_from_id(xpath_ctxt, sequence_id);
     char occurrence_string[255];
-    strcpy(occurrence_string, sequence_name);
+    strcpy(occurrence_string, (char *) sequence_name);
     strcat(occurrence_string, " ");
-    strcat(occurrence_string, pvalue);
+    strcat(occurrence_string, (char *) pvalue);
     strcat(occurrence_string, " ");
-    strcat(occurrence_string, num_sites);
+    strcat(occurrence_string, (char *) num_sites);
     strcat(occurrence_string, " ");
-    strcat(occurrence_string, sequence_length);
+    strcat(occurrence_string, (char *) sequence_length);
     strcat(occurrence_string, " ");
     xmlFree(sequence_id);
     xmlFree(pvalue);
@@ -1036,22 +1036,22 @@ static BOOLEAN_T read_motif_occurrences_from_xml(
     while (currChild != NULL) {
 
       if (currChild->type == XML_ELEMENT_NODE) {
-        xmlChar* motif_id = xmlGetProp(currChild, "motif_id");
+        xmlChar* motif_id = xmlGetProp(currChild, BAD_CAST "motif_id");
         xmlChar* motif_name = get_motif_name_from_id(xpath_ctxt, motif_id);
-        xmlChar* strand = xmlGetProp(currChild, "strand");
-        xmlChar* position = xmlGetProp(currChild, "position");
-        xmlChar* site_pvalue = xmlGetProp(currChild, "pvalue");
-        if (strncmp("plus", strand, 4) == 0) {
+        xmlChar* strand = xmlGetProp(currChild, BAD_CAST "strand");
+        xmlChar* position = xmlGetProp(currChild, BAD_CAST "position");
+        xmlChar* site_pvalue = xmlGetProp(currChild, BAD_CAST "pvalue");
+        if (strncmp("plus", (char *) strand, 4) == 0) {
           strcat(occurrence_string, "+");
         }
-        else if (strncmp("minus", strand, 5) == 0) {
+        else if (strncmp("minus", (char *) strand, 5) == 0) {
           strcat(occurrence_string, "-");
         }
-        strcat(occurrence_string, motif_name);
+        strcat(occurrence_string, (char *) motif_name);
         strcat(occurrence_string, " ");
-        strcat(occurrence_string, position);
+        strcat(occurrence_string, (char *) position);
         strcat(occurrence_string, " ");
-        strcat(occurrence_string, site_pvalue);
+        strcat(occurrence_string, (char *) site_pvalue);
         strcat(occurrence_string, " ");
         xmlFree(motif_id);
         xmlFree(motif_name);
