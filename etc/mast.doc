@@ -1,3 +1,22 @@
+MAST: Motif Alignment and Search Tool
+
+  USAGE:
+        mast <mfile>; [ optional arguments ... ]
+
+        <mfile>		file containing motifs to use; may be a MEME output
+          file or a file with the format given below 
+        [<database>] 	or 
+        [-d <database>] database to search with motifs or
+        [-stdin]	read database from standard input; 
+            Default: reads database specified inside <mfile>
+        [-c <count>]	only use the first <count> motifs
+        [-a <alphabet>]	<mfile> is assumed to contain motifs in the
+            format output by make_logodds
+            and <alphabet> is their alphabet; -d <database>
+            or -stdin must be specified when this option is used
+        [-stdout]	print output to standard output instead of file
+        [-text]		output in text (ASCII) format;
+            (default: hypertext (HTML) format)
         [-sep]                score reverse complement DNA strand as a separate sequence
         [-norc]               do not score reverse complement DNA strand
         [-dna]                translate DNA sequences to protein
