@@ -11,7 +11,9 @@
 #####################################################################
 #  This is the Makefile for the documentation directory.
 #####################################################################
-MEME_HTML =  \
+
+if MEME
+MEME_DOC =  \
   mast.html \
   meme.html \
   purge.html \
@@ -26,19 +28,35 @@ MEME_HTML =  \
   GLAM2_method.pdf \
   glam2_ref.html \
   glam2_tut.html
+if WEBSITE
+MEME_DOC_DIR = $(WEBDIR)/doc
+else
+MEME_DOC_DIR = $(prefix)/doc
+endif
+endif
+
+if METAMEME
+fimo.html: options.xsl fimo.xml
+	../src/xsltproc_lite options.xsl fimo.xml fimo.html 
+
+beadstring.html: options.xsl beadstring.xml
+	../src/xsltproc_lite options.xsl beadstring.xml beadstring.html 
+
+miao.html: options.xsl miao.xml
+	../src/xsltproc_lite options.xsl miao.xml miao.html 
 
 METAMEME_XML = \
   options.xsl \
   beadstring.xml \
   fimo.xml
 
-METAMEME_GENERATED_HTML = \
- beadstring.html \
- fimo.html \
- miao.html
-
-METAMEME_HTML = alphabets.html \
+METAMEME_BUILT_DOC = \
+  beadstring.html \
+  fimo.html
+                       
+METAMEME_DOC = alphabets.html \
   bfile-format.html \
+  ceqlogo.html \
   clustalw2fasta.html \
   clustalw-format.html \
   copyright.html \
@@ -65,28 +83,18 @@ METAMEME_HTML = alphabets.html \
   sdsc.gif \
   standards.html \
   tomtom.html \
-  ceqlogo.html \
   transfac-format.html 
-
-fimo.html: options.xsl fimo.xml
-	../src/xsltproc_lite options.xsl fimo.xml fimo.html 
-
-beadstring.html: options.xsl beadstring.xml
-	../src/xsltproc_lite options.xsl beadstring.xml beadstring.html 
-
-miao.html: options.xsl miao.xml
-	../src/xsltproc_lite options.xsl miao.xml miao.html 
-
-#if METAMEME
 if WEBSITE
-# Define the installation directory for the documentation
-htmldir = $(METAMEME_WEBDIR)/doc
+METAMEME_DOC_DIR = $(METAMEME_WEBDIR)/doc
 else
-htmldir = $(prefix)/doc
+METAMEME_DOC_DIR = $(prefix)/doc
 endif
-# The following files should be included in the distribution
-html_DATA = $(MEME_HTML) $(METAMEME_HTML)
-#endif
+endif
+
+memedocdir = $(MEME_DOC_DIR)
+metamemedocdir = $(METAMEME_DOC_DIR)
+memedoc_DATA = $(MEME_DOC)
+metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC)
 
 CLEANFILES = fimo.html beadstring.html miao.html
-EXTRA_DIST = $(MEME_HTML) $(METAMEME_HTML) $(METAMEME_XML)
+EXTRA_DIST = $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)

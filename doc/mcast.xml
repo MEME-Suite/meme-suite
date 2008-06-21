@@ -62,7 +62,7 @@ schema.
 <b>Options:</b> 
 <blockquote>
 <ul>
-<li><command-option name="bg-file"/></li>
+<li><command-option name="bgfile"/></li>
 <li><command-option name="e-thresh"/></li>
 <li><command-option name="max-gap"/></li>
 <li><command-option name="max-seqs"/></li>

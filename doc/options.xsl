@@ -22,8 +22,8 @@ In that case, the search will proceed,
 but the weak motifs will never appear in any matches.
 <b>Note</b>:This switch only applies to p-value score mode.
 </xsl:template>
-<xsl:template match="command-option[@name='bg-file']">
-<code>--bg-file <i>&lt;bfile&gt;</i></code>
+<xsl:template match="command-option[@name='bgfile']">
+<code>--bgfile <i>&lt;bfile&gt;</i></code>
 - Read background frequencies from <code><i>&lt;bfile&gt;</i></code>. 
 The default is to use frequencies embedded in the applilcation 
 from the non-redundant database.
@@ -110,6 +110,11 @@ computing <i>E</i>-values.
 sequences.  By default, all matches are reported, up to the specified
 p-value threshold (see <code>--output-pthresh</code>).
 </xsl:template>
+<xsl:template match="command-option[@name='max-seq-length']">
+<code>--max-seqlength <code><i>&lt;max&gt;</i></code></code>
+- Set the maximum length allowed for input sequences.
+By default the maximum allowed length is 250000000.
+</xsl:template>
 <xsl:template match="command-option[@name='min-score']">
 <code>--min-score <i>&lt;minscore&gt;</i></code>
 - This switch allows you to
@@ -178,6 +183,16 @@ however, a Gaussian distribution can be
 approximated using multiple insert states to represent a single
 spacer region. The <code>--nspacer</code> option specifies the number of
 insert states used to represent each spacer.
+</xsl:template>
+<xsl:template match="command-option[@name='o']">
+<code>--o <i>&lt;dir name&gt;</i></code>
+Specifies the output directory.
+If the directory alreay exists, the contents will not be overwritten.
+</xsl:template>
+<xsl:template match="command-option[@name='oc']">
+<code>--oc <i>&lt;dir name&gt;</i></code>
+Specifies the output directory.
+If the directory alreay exists, the contents will be overwritten.
 </xsl:template>
 <xsl:template match="command-option[@name='order']">
 <code>--order <i>&lt;string&gt;</i></code>
@@ -281,6 +296,10 @@ self-loop probabilities.
 - Create synthetic sequences for estimating
 <i>E</i>-values. This is useful with small input databases where
 not enough match scores are found to estimate <i>E</i>-values.
+</xsl:template>
+<xsl:template match="command-option[@name='text']">
+<code>--text</code>
+Limits outputs to plain text sent to standard out.
 </xsl:template>
 <xsl:template match="command-option[@name='trans-pseudo']">
 <code>--trans-pseudo <i>&lt;value&gt;</i></code>

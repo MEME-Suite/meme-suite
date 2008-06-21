@@ -1,20 +1,14 @@
-<?xml-stylesheet type='text/xsl' href='options.xsl'?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
 <html>
 <head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <title>beadstring - a motif search tool</title>
-<style>
-  code {
-    font-size: 15px
-  }
-  td {
-    text-align: center
-  }
-  th {
-    text-align: center
-  }
-</style>
+<link href="../meme-suite.css" rel="stylesheet" type="text/css" />
 </head>
 <body>
+<div id="main">
 <h1><img height="81" width="444" src="meta-meme.gif"/></h1>
 <center><h1>beadstring</h1></center>
 <b>Usage:</b> 
@@ -25,6 +19,7 @@
 <b>Description:</b>
 </p>
 <blockquote>
+<p>
 <code>beadstring</code> 
 builds a hidden Markov model (HMM) from the motifs and motif occurences 
 listed in the motif file,
@@ -32,6 +27,7 @@ and uses that HMM to search a sequence database for clusters of of motifs.
 The HMM is built using a linear topology, requiring the motifs to
 appear in a specific order.
 A description of the algorithm is found in:
+</p>
 <blockquote>
 <a
 href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/13/4/397">Grundy,
@@ -63,7 +59,7 @@ schema.
 <blockquote>
 <ul>
 <li><command-option name="allow-weak-motifs"/></li>
-<li><command-option name="bg-file"/></li>
+<li><command-option name="bgfile"/></li>
 <li><command-option name="e-thresh"/></li>
 <li><command-option name="fim"/></li>
 <li><command-option name="gap-extend"/></li>
@@ -91,5 +87,6 @@ schema.
 <li><command-option name="zselo"/></li>
 </ul>
 </blockquote>
+</div>
 </body>
 </html>

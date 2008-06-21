@@ -63,7 +63,7 @@ schema.
 <blockquote>
 <ul>
 <li><command-option name="allow-weak-motifs"/></li>
-<li><command-option name="bg-file"/></li>
+<li><command-option name="bgfile"/></li>
 <li><command-option name="eg-cost"/></li>
 <li><command-option name="e-thresh"/></li>
 <li><command-option name="fim"/></li>

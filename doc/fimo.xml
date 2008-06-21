@@ -8,6 +8,7 @@
     <link href="../meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
   <body>
+  <div id="main">
     <img src="../images/fimo_logo.png" alt="FIMO logo" />
     <br />
     <b>Usage:</b> 
@@ -49,20 +50,40 @@
     <p><b>Output:</b></p>
     <blockquote>
     <p>
-    An XML file using the 
-    <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-    schema.
+    FIMO will create a directory, named <code>fimo_out</code> by default.
+    Any existing output files in the directory will be overwritten.
+    The directory will contain:
     </p>
+    <ul>
+    <li>
+    An XML file named <code>fimo.xml</code> using the 
+    <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a> schema.
+    </li>
+    <li>
+    An HTML file named <code>fimo.html</code>
+    </li>
+    <li>
+    An plain text file named <code>fimo.text</code>
+    </li>
+    </ul>
+    <p>
+    The default can be overridden using the <code>--o</code> or <code>--oc</code>
+    options which are described below.
+    </p>
+    The <code>--text</code> will limit output to plain text sent to the standard output.
     </blockquote>
     <b>Options:</b> 
     <ul>
-    <li><command-option name="bg-file"/></li>
-    <li><command-option name="max-seqs"/></li>
+    <li><command-option name="bgfile"/></li>
+    <li><command-option name="max-seq-length"/></li>
     <li><command-option name="motif"/></li>
     <li><command-option name="motif-pseudo"/></li>
+    <li><command-option name="o"/></li>
+    <li><command-option name="oc"/></li>
     <li><command-option name="output-pthresh"/></li>
-    <li><command-option name="progress"/></li>
+    <li><command-option name="text"/></li>
     <li><command-option name="verbosity"/></li>
     </ul>
+  </div>
   </body>
 </html>
