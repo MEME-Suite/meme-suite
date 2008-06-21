@@ -52,6 +52,7 @@ COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
 memehtmldir = $(WEBDIR)
+
 if MEME
 
 IN_FILES = \
