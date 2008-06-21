@@ -115,18 +115,18 @@ if ($complete) {
 
 # Test fimo
 &test_program($update, $continue, "fimo", 
-  "--motif-pseudo 0.01"
+  "--text --motif-pseudo 0.01"
     . " motiph/MCM1.meme.html"
     . " motiph/spiked.fasta",
-    "motiph/fimo.xml");
+    "motiph/fimo.txt");
 
 # Test fimo with --motif option
 &test_program($update, $continue, "fimo", 
-  "--motif 2 --motif 3"
+  "--text --motif 2 --motif 3"
     . " --output-pthresh 0.01"
     . " common/crp0.meme.html"
     . " motiph/spiked.fasta",
-    "motiph/fimo-motif23.xml");
+    "motiph/fimo-motif23.txt");
 
 # Test shadow 
 #  &test_program($update, $continue, "shadow", 
