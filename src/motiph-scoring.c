@@ -390,7 +390,7 @@ static double old_pruning_algorithm(char* alignment_col,
     num_children = get_num_children(tree);
     alph_size = get_alph_size(ALPH_SIZE);
     for (c = 0; c < num_children; c++) {
-      min = HUGE;
+      min = HUGE_VAL;
       sum = 0.0;
       child = get_nth_child(c, tree);
       t = get_length(child);
