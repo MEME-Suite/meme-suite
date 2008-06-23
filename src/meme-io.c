@@ -1219,22 +1219,17 @@ BOOLEAN_T read_meme_xml_file(
     ctxt, 
     meme_filename, 
     NULL,  // Encoding
-    XML_PARSE_DTDVALID | XML_PARSE_NOERROR | XML_PARSE_NOWARNING
+    XML_PARSE_RECOVER | XML_PARSE_DTDVALID | XML_PARSE_NOERROR | XML_PARSE_NOWARNING
   );
 
   // Did it parse?
-  if (meme_doc == NULL) {
+  if (meme_doc == NULL || ctxt->valid == 0) {
     if (verbosity > NORMAL_VERBOSE) {
       fprintf(stderr, "Failed to parse %s as MEME XML document.\n", meme_filename);
    }
    xmlFreeParserCtxt(ctxt);
    xmlCleanupParser();
    return FALSE;
-  } else {
-    // Did it validate?
-    if (ctxt->valid == 0) {
-	    die("%s is not a valid MEME XML document.\n", meme_filename);
-    }
   }
   if (verbosity > NORMAL_VERBOSE) {
     fprintf(stderr, "File %s is a valid MEME XML file.\n", meme_filename);

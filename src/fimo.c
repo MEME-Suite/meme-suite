@@ -108,8 +108,10 @@ static void output_full_results(
  *********************************************************************/
 static void output_only_text_results(CISML_T *cisml) {
 
+  const char* etc_dir = get_meme_etc_dir();
+
   // Create the paths to the output files
-  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
+  char *text_stylesheet_path = make_path_to_file(etc_dir, TEXT_STYLESHEET);
   char tmp_filename[L_tmpnam]; 
   char *filename = tmpnam(tmp_filename);
   if (! filename) {

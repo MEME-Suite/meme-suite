@@ -377,5 +377,11 @@ BOOLEAN_T file_exists(char* file_path);
 ******************************************************************/
 BOOLEAN_T copy_file(char *from_filename, char *to_filename);
 
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME files are installed.
+ * 
+******************************************************************/
+const char* get_meme_etc_dir();
 #endif
 

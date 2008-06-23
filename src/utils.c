@@ -20,6 +20,7 @@
 #include <err.h>
 #include <errno.h>
 #include <ctype.h>
+#include "dir.h"
 #include "utils.h"
 
 
@@ -836,6 +837,27 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
   fclose(to);
   return result;
 
+}
+
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME files are installed.
+ * 
+******************************************************************/
+const char* get_meme_etc_dir() {
+  extern char **environ;
+  char **var = environ;
+  const char *var_name = "MEME_ETC_DIR="; 
+  const size_t var_name_length = strlen(var_name);
+  while(*var != NULL) {
+    // Look for MEME_DIR variable
+    if (strncmp(*var, var_name, var_name_length) == 0) {
+      return *var + var_name_length;
+    }
+    var++;
+  }
+  return ETC_DIR;
 }
 
 /*
