@@ -114,6 +114,8 @@ if ($complete) {
     "motiph/motiph-motif23.gff");
 
 # Test fimo
+# The MEME_ETC_DIR contains the needed style sheets.
+$ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
 &test_program($update, $continue, "fimo", 
   "--text --motif-pseudo 0.01"
     . " motiph/MCM1.meme.html"
@@ -121,6 +123,8 @@ if ($complete) {
     "motiph/fimo.txt");
 
 # Test fimo with --motif option
+# The MEME_ETC_DIR contains the needed style sheets.
+$ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
 &test_program($update, $continue, "fimo", 
   "--text --motif 2 --motif 3"
     . " --output-pthresh 0.01"

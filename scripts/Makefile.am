@@ -250,7 +250,9 @@ METAMEME_TESTS = metatest
 TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
 # Update the testing script with the local path to Perl.
 metatest: metatest.pl
-	sed -e 's#!/usr/bin/perl#!$(PERL)#' $(srcdir)/metatest.pl > metatest
+	sed -e 's#!/usr/bin/perl#!$(PERL)#'  \
+      -e 's#@MEME_ETC_DIR@#$(top_srcdir)/etc#' \
+      $(srcdir)/metatest.pl > metatest
 	chmod ugo+x metatest
 if WEBSITE
 DOCDIR = $(METAMEME_WEBDIR)/doc
