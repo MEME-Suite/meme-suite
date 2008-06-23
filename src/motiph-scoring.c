@@ -427,7 +427,7 @@ static double old_pruning_algorithm(char* alignment_col,
         // Normal case: just sum all the values.
         sum = sum + (prior * prob);
       }
-      if ((gap_support == MIN_GAPS) && (min != HUGE)) {
+      if ((gap_support == MIN_GAPS) && (min != HUGE_VAL)) {
         result = result * min;
       } else {
         result = result * sum;
