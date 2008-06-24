@@ -23,3 +23,15 @@ SUBDIRS = common clustalw2fasta draw-mhmm mast meme mhmm mhmms motiph \
 else
 SUBDIRS = common mast meme
 endif
+
+DATAFILES = \
+  adh.s \
+  crp0.s \
+  farntrans5.s \
+  INO_up800.s \
+  lex0.s \
+  lipocalin.s \
+  mini-drosoph.s \
+  noq.s
+
+EXTRA_DIST = $(DATAFILES)
