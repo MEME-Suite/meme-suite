@@ -2128,6 +2128,8 @@ void pattern_calculate_qvalues(PATTERN_T *pattern) {
       ); 
     }
 
+    free_array(pvalues);
+
     // Sort by sequence ID and position.
     // Since we are putting out XML there is no need to sort
     // matched-elements back into positon order.
