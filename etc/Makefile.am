@@ -167,11 +167,20 @@ meme_config.xml: meme_config.xml.in
 meme-mast.sh: meme-mast.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
+DATABASE_FILES = \
+  db_ensembl.csv \
+  db_genbank_bacteria.csv \
+  db_genbank_fungi.csv \
+  db_general.csv \
+  db_other_genomes.csv \
+  db_upstream.csv \
+  mast_db_names.csv
+
 CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
              glam2scan.sh glam2scan_config.xml mast.sh mast_config.xml \
              meme.xsl meme_config.xml meme-mast.sh 
 
-EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
+EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(DATABASE_FILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              mast_config.xml.in meme_config.xml.in meme.xsl.in \
              fimo-to-html.xsl fimo-to-text.xsl fimo-to-gff.xsl
