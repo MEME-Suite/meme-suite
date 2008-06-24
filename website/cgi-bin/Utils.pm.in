@@ -6,6 +6,31 @@
 #
 # get the alphabet of a string: DNA or PROTEIN
 #
+
+#
+# Use POSIX strtod to convert a variable to a number.
+#
+sub getnum {
+
+  use POSIX qw(strtod);
+  my $str = shift;
+  $str =~ s/^\s+//;
+  $str =~ s/\s+$//;
+  $! = 0;
+  my($num, $unparsed) = strtod($str);
+  if (($str eq '') || ($unparsed != 0) || $!) {
+      return undef;
+  } else {
+      return $num;
+  } 
+
+} 
+
+#
+# Test whether a variable is a number.
+#
+sub is_numeric { defined &getnum($_[0]) } 
+
 sub get_alph
 {
   my ($letters) = @_;                # get arguments 
@@ -71,6 +96,20 @@ sub check_address
     }
   }
 } # check_address
+
+#
+# Check to see whether the p-value threshold is valid.
+#
+sub check_pvalue
+{
+  my ($pvalue) = @_;
+
+  if (! is_numeric($pvalue) || $pvalue < 0 || $pvalue > 1.0) {
+    whine("
+      You must use a number between 0 and 1 in the output threshold p-value field.
+    ");
+  }
+} # check_pvalue
 
 #
 # Check to see whether the description is valid.
@@ -717,6 +756,49 @@ Your <A HREF="$doc1"><B>motif</B></A> file:
 <INPUT CLASS="maininput" NAME="$name" TYPE="file">
 <BR>
 <A HREF="$doc2"><B>Sample</B></A> DNA motif.
+    }; # end quote
+
+  } else {
+
+    my $hidden_value = $doc3;
+
+    #$hidden_value =~ s/\s+/_/g;		# replace white space with underline
+    $hidden_value =~ s/\'//g;			# remove single quotes
+    $hidden_value =~ s/<TT>//g;			# remove <TT>
+    $hidden_value =~ s/<\/TT>//g;
+
+    $content = qq {
+<P>
+<H3>
+$PROGRAM will search using your previously provided motif(s):
+$doc3
+</H3>
+<INPUT TYPE="hidden" NAME="alphabet" VALUE="$alphabet">
+<INPUT TYPE="hidden" NAME="inline_name" VALUE="$hidden_value">
+<INPUT TYPE="hidden" NAME="inline_$name" VALUE="$inline_data">
+    }; # end quote
+
+  } # no inline
+
+  return($content);
+} # make_motif_field
+
+#
+# make a motif file field for FIMO
+#
+sub make_fimo_motif_field {
+  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3) = @_;
+
+  my $content;
+
+  # print the input fields for the motif file unless already input
+  if (! $inline_data) {
+
+    $content = qq {
+Your <A HREF="$doc1"><B>motif</B></A> file (MEME HTML output):
+<INPUT CLASS="maininput" NAME="$name" TYPE="file">
+<BR>
+<A HREF="$doc2"><B>Sample</B></A> MEME HTML file.
     }; # end quote
 
   } else {

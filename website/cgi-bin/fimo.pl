@@ -53,11 +53,11 @@ sub print_form {
 
   # required left side: address, motifs
   my $motif_doc = "../mast-input.html#motif-file";
-  my $motif_example = "../examples/sample-motif.dna";
+  my $motif_example = "../examples/meme_example_output.html";
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
-  $req_left .= make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
+  $req_left .= make_fimo_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
     $motif_doc, $motif_example, $inline_descr);
 
   # required right side: database
@@ -167,6 +167,9 @@ sub check_params {
 
   # check description field
   check_description($description);
+
+  #check pvalue threshold
+  check_pvalue($output_pthresh);
 
   # create file containing motifs
   $motif_data = upload_motif_file($motif_file_name, "");
