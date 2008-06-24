@@ -1752,7 +1752,7 @@ void print_cisml_matched_elements(
     }
     if (has_matched_element_pvalue(elements[i])) {
       double pvalue = get_matched_element_pvalue(elements[i]);
-      fprintf(out, " pvalue=\"%g\"", pvalue);
+      fprintf(out, " pvalue=\"%.3g\"", pvalue);
     }
     char *clusterid = get_matched_element_clusterid(elements[i]);
     if (clusterid != NULL) {
@@ -1765,7 +1765,7 @@ void print_cisml_matched_elements(
     }
     if (has_matched_element_qvalue(elements[i])) {
       double qvalue = get_matched_element_qvalue(elements[i]);
-      fprintf(out, "<mem:qvalue>%g</mem:qvalue>\n", qvalue);
+      fprintf(out, "<mem:qvalue>%.3g</mem:qvalue>\n", qvalue);
     }
     fputs("</matched-element>\n", out);
 

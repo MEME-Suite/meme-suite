@@ -27,6 +27,7 @@
 #define min(a,b)      (a<b)?a:b
 
 #define HTML_STYLESHEET "fimo-to-html.xsl"
+#define CSS_STYLESHEET "cisml.css"
 #define TEXT_STYLESHEET "fimo-to-text.xsl"
 #define GFF_STYLESHEET "fimo-to-gff.xsl"
 #define XML_FILENAME "fimo.xml"
@@ -62,6 +63,7 @@ static void output_full_results(
   }
   // Create the paths to the output files
   char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+  char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
   char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
   char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
   char *xml_path = make_path_to_file(output_dirname, XML_FILENAME);
@@ -69,6 +71,7 @@ static void output_full_results(
   char *text_path = make_path_to_file(output_dirname, TEXT_FILENAME);
   char *gff_path = make_path_to_file(output_dirname, GFF_FILENAME);
   char *html_stylesheet_copy_path = make_path_to_file(output_dirname, HTML_STYLESHEET);
+  char *css_stylesheet_copy_path = make_path_to_file(output_dirname, CSS_STYLESHEET);
   FILE *xml_file = fopen(xml_path, "w");
   if (!xml_file) {
     die("Couldn't open file %s for output.\n", xml_path);
@@ -87,10 +90,14 @@ static void output_full_results(
   // Output GFF
   print_xml_filename_to_filename_using_stylesheet(xml_path, gff_stylesheet_path, gff_path);
 
-  // Copy XML to HTML stylesheet to output directory
+  // Copy XML to HTML and CSS stylesheets to output directory
   copy_file(html_stylesheet_path, html_stylesheet_copy_path);
+  copy_file(css_stylesheet_path, css_stylesheet_copy_path);
 
   myfree(html_stylesheet_path);
+  myfree(html_stylesheet_copy_path);
+  myfree(css_stylesheet_path);
+  myfree(css_stylesheet_copy_path);
   myfree(text_stylesheet_path);
   myfree(gff_stylesheet_path);
   myfree(xml_path);
