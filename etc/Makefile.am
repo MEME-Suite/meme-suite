@@ -84,6 +84,7 @@ SHELLFILES_IN = \
 
 ETCFILES = \
     bkg.jpg \
+    cisml.css \
     hmm-text.xsl \
     mast.doc \
     mast_db_names.csv \

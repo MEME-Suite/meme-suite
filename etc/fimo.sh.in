@@ -70,11 +70,12 @@ echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 #
 # Results section
 echo "<h2>Results</h2><blockquote><ul>" >> index.html
-  if (-s fimo_out/fimo.xml) echo "<li><a href='fimo_out/fimo.xml'>fimo output as XML</a></li>" >> index.html
-  if (-s fimo_out/fimo.html) echo "<li><a href='fimo_out/fimo.html'>fimo output as HTML</a></li>" >> index.html
-  if (-s fimo_out/fimo.gff) echo "<li><a href='fimo_out/fimo.txt'>fimo output as GFF</a></li>" >> index.html
-  if (-s fimo_out/fimo.txt) echo "<li><a href='fimo_out/fimo.txt'>fimo output as plain text</a></li>" >> index.html
-  if (-s fimo_out/fimo-html.xsl) echo "<li><a href='fimo_out/fimo-html.xsl'>XSLT Stylesheet for converting FIMO XML to HTML</a></li>" >> index.html
+  if (-s fimo_out/fimo.html) echo "<li><a href='fimo_out/fimo.html'>FIMO output as HTML</a></li>" >> index.html
+  if (-s fimo_out/fimo.xml) echo "<li><a href='fimo_out/fimo.xml'>FIMO output as XML</a></li>" >> index.html
+  if (-s fimo_out/fimo.gff) echo "<li><a href='fimo_out/fimo.txt'>FIMO output as GFF</a></li>" >> index.html
+  if (-s fimo_out/fimo.txt) echo "<li><a href='fimo_out/fimo.txt'>FIMO output as plain text</a></li>" >> index.html
+  if (-s fimo_out/fimo-to-html.xsl) echo "<li><a href='fimo_out/fimo-to-html.xsl'>XSLT Stylesheet for converting FIMO XML to HTML</a></li>" >> index.html
+  if (-s fimo_out/cisml.css) echo "<li><a href='fimo_out/cisml.css'>CSS Stylesheet for displaying FIMO HTML</a></li>" >> index.html
   if (-s motifs) echo "<li><a href='motifs'>input motifs</a></li>" >> index.html
   if (-s uploaded_db) echo "<li><a href='uploaded_db'>uploaded database</a></li>" >> index.html
   echo "</ul></blockquote><hr>" >> index.html
