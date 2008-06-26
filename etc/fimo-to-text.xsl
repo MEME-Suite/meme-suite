@@ -6,7 +6,7 @@
 >
   <xsl:output method="text" />
 
-  <!-- A stylesheet to create a GFF formated file from CisML.-->
+  <!-- A stylesheet to create a tab delimited file from CisML.-->
 
   <xsl:template match="/*">
    <xsl:text>#pattern name&#9;sequence name&#9;start&#9;stop&#9;score&#9;p-value&#9;q-value&#9;matched sequence&#10;</xsl:text>
