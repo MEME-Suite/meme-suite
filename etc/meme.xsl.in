@@ -76,10 +76,12 @@
       <a href="http://blocks.fhcrc.org/blocks/process_blocks.html">
       BLOCKS multiple alignment processor.
       </a>
+      <!--
       <br/>
       <input type="submit" name="action" value="MetaMEME"/>
       Build and use a motif-based hidden Markov model (HMM) using 
       <a href="http://metameme.sdsc.edu">Meta-MEME.</a>
+      -->
     </b>
     <br clear="left"/>
   </xsl:template>
