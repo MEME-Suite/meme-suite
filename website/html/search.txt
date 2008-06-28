@@ -74,7 +74,7 @@
                     <!-- Motif selection -->
                     <span id="FIMO_motif" style="display: none;">
                       Specify the name of your 
-                      <a href="mast-input.html#motif-file">motif</a> file:
+                      <a href="mast-input.html#motif-file">motif</a> file (MEME HTML output):
                     </span>
                     <span id="MAST_motif" style="display: none;">
                       Specify the name of your 
@@ -89,7 +89,7 @@
                     />
                     <span id="FIMO_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-motif.dna">Sample</a> DNA motif.
+                      <a href="examples/meme_example_output.html">Sample</a> MEME HTML file.
                     </span>
                     <span id="MAST_motif_sample" style="display: none;">
                       <br >
