@@ -1923,13 +1923,13 @@ extern void print_meme_file_xml(
   print_meme_header_xml(outfile);
 
   // Trim the archive date
-  char *archive_date = ARCHIVE_DATE;
-  int i = strlen(ARCHIVE_DATE) - 9;
-  archive_date += 7;
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *archive_date = ARCHIVE_DATE + head_skip;
+  int i = strlen(archive_date) - tail_skip;
   fprintf(outfile,
-    "<MEME version=\"%s\" release=\"%*.*s\">\n",
+    "<MEME version=\"%s\" release=\"%.*s\">\n",
     VERSION,
-    i,
     i,
     archive_date
   );

@@ -854,15 +854,18 @@ static void print_mast_results(
   /* 
     announce the program 
   */
-  i = strlen(ARCHIVE_DATE) - 9;
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *archive_date = ARCHIVE_DATE + head_skip;
+  i = strlen(archive_date) - tail_skip;
   printf("%s\n", stars);
   printf("MAST - Motif Alignment and Search Tool\n");
   printf("%s\n", stars);
   printf(
-"\tMAST version %s (Release date: %*.*s)\n\n"
+"\tMAST version %s (Release date: %.*s)\n\n"
 "\tFor further information on how to interpret these results or to get\n"
 "\ta copy of the MAST software please access http://meme.nbcr.net.\n",
-    VERSION, i, i, ARCHIVE_DATE+7);
+    VERSION, i, archive_date);
   printf("%s\n", stars);
 
   /* 

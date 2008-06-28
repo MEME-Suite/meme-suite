@@ -29,7 +29,10 @@ extern void banner(
   FILE *outfile  /* destination for output */
 ) 
 {
-  int i = strlen(ARCHIVE_DATE) - 9;
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *archive_date = ARCHIVE_DATE + head_skip;
+  int i = strlen(archive_date) - tail_skip;
 
   /* announce the program */
   PSTARS(outfile); 
@@ -37,14 +40,14 @@ extern void banner(
   PSTARS(outfile);
   fprintf(
     outfile,
-    "MEME version %s (Release date: %*.*s)\n\n"
+    "MEME version %s (Release date: %.*s)\n\n"
     "For further information on how to interpret these results or to get\n"
     "a copy of the MEME software please access http://meme.nbcr.net.\n"
     "\n"
     "This file may be used as input to the MAST algorithm for searching\n"
     "sequence databases for matches to groups of motifs.  MAST is available\n"
     "for interactive use and downloading at http://meme.nbcr.net.\n",
-    VERSION, i, i, ARCHIVE_DATE+7
+    VERSION, i, archive_date
   );
   PSTARS(outfile);
 

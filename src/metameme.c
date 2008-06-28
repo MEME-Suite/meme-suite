@@ -23,11 +23,15 @@ void write_header
    FILE*    outfile)     // Stream to write to.
 {
   time_t current_time;
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *release_date = ARCHIVE_DATE + head_skip;
 
   fprintf(outfile, "# Meta-MEME - Motif-based hidden Markov modeling toolkit.\n");
   fprintf(outfile, "# \n");
-  fprintf(outfile, "# version %s (Release date: %s)\n", VERSION,
-	  RELEASE);
+  int i = strlen(release_date) - tail_skip;
+  fprintf(outfile, "# version %s (Release date: %.*s)\n", VERSION,
+	  i, release_date);
   fprintf(outfile, "# \n");
   switch (program) {
   case MHMM_HEADER :

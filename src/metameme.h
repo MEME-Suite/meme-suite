@@ -10,9 +10,8 @@
 #define METAMEME_H
 
 #include <stdio.h>
-
-#define VERSION "3.3"           /* Software version (no spaces allowed). */
-#define RELEASE "March 23, 2007"   /* Release date. */
+#include "config.h"
+#include "projrel.h"
 
 /* Enumerated type for specifying the current program. */
 typedef enum {INVALID_HEADER, MHMM_HEADER, MHMMS_HEADER, MHMMSCAN_HEADER,
