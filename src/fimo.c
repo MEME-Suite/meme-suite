@@ -183,7 +183,7 @@ int main(int argc, char *argv[]) {
     "USAGE: fimo [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
-    "     --bgfile <background> (default from motif file)\n"
+    "     --bgfile <background> (default from NR sequence database)\n"
     "     --max-seq-length <int> (default=1e6)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
