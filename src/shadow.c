@@ -42,6 +42,7 @@ static ARRAY_T* read_bg_from_alignment(
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
+  BOOLEAN_T do_pvalue = TRUE;
   BOOLEAN_T use_selected_motif_index = FALSE;
   BOOLEAN_T use_file_list = FALSE;
   char* bg_filename = NULL;
@@ -49,13 +50,10 @@ int main(int argc, char *argv[]) {
   char* seq_name = NULL;      // Use this sequence name in the output.
   int selected_motif_index = 0;
   double pthresh = 1e-6;
-  //const double default_pv_pthresh = 1e-6;
-  double gap_cost = 0.0;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
-  GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
   char* gff_filename = NULL;
   program_name = "shadow";
@@ -65,8 +63,9 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options. (FIXME: Repeated code)
-  const int num_options = 14;
+  const int num_options = 12;
   cmdoption const shadow_options[] = {
+    {"no-pvalue", NO_VALUE},
     {"list", NO_VALUE},
     {"model", REQUIRED_VALUE},
     {"pthresh", REQUIRED_VALUE},
@@ -74,9 +73,6 @@ int main(int argc, char *argv[]) {
     {"transition-transversion", REQUIRED_VALUE},
     {"bg", REQUIRED_VALUE},
     {"fg", REQUIRED_VALUE},
-    {"gap", REQUIRED_VALUE},
-    {"gap-cost", REQUIRED_VALUE},
-    {"gap-freq", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"sequence-name", REQUIRED_VALUE},
     {"gff", REQUIRED_VALUE},
@@ -92,6 +88,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "   Options:\n");
 
   // Evolutionary model parameters.
+  strcat(usage, "     --no-pvalue\n");
   strcat(usage, "     --list\n");
   strcat(usage, "     --model [single|average|jc|k2|f81|f84|hky|tn]");
   strcat(usage, " (default=f81)\n");
@@ -99,9 +96,6 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
   strcat(usage, "     --bg <float> (default=1.0)\n");
   strcat(usage, "     --fg <float> (default=1.0)\n");
-  strcat(usage, "     --gap skip | fixed | wildcard | minimum");
-  strcat(usage, " (default=skip)\n");
-  strcat(usage, "     --gap-cost <float> (default=0.0)\n");
 
   // Miscellaneous parameters
   strcat(usage, "     --pthresh <float> (default 1e-6)\n");
@@ -133,7 +127,9 @@ int main(int argc, char *argv[]) {
       die("Error processing command line options (%s)\n", message);
     }
     
-    if (strcmp(option_name, "model") == 0) {
+    if (strcmp(option_name, "no-pvalue") == 0){
+      do_pvalue = FALSE;
+    } else if (strcmp(option_name, "model") == 0) {
       if (strcmp(option_value, "jc") == 0) {
         model_type = JC_MODEL;
       } else if (strcmp(option_value, "k2") == 0) {
@@ -163,20 +159,6 @@ int main(int argc, char *argv[]) {
       fg_rate = atof(option_value);
     } else if (strcmp(option_name, "pthresh") == 0){
       pthresh = atof(option_value);
-    } else if (strcmp(option_name, "gap") == 0){
-      if (strcmp(option_value, "skip") == 0) {
-        gap_support = SKIP_GAPS;
-      } else if (strcmp(option_value, "fixed") == 0) {
-        gap_support = FIXED_GAP_COST;
-      } else if (strcmp(option_value, "wildcard") == 0) {
-        gap_support = WILDCARD_GAP;
-      } else if (strcmp(option_value, "minimum") == 0) {
-        gap_support = MIN_GAPS;
-      } else {
-        die("Unknown gap handling method: %s\n", option_value);
-      }
-    } else if (strcmp(option_name, "gap-cost") == 0) {
-      gap_cost = atof(option_value);
     } else if (strcmp(option_name, "motif") == 0){
         use_selected_motif_index = TRUE;
         selected_motif_index = atoi(option_value) - 1;
@@ -274,20 +256,26 @@ int main(int argc, char *argv[]) {
 
     char* filename = get_nth_string(file_index, filenames);
     alignment = read_alignment_from_clustalw_file(filename);
+
     //TREE_T* trimmed_tree = trim_tree_to_alignment(tree, alignment);
     // For now we require that the species in the alignment 
     // exactly match the species in the full tree.
     // FIXME Eventually we should trim the tree of those species
     // not in the aligment, and cache the PSSM for the trimmed
     // tree and alignment.
+
     num_alignment_species = get_num_aligned_sequences(alignment);
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(stderr, "Read %d-species alignment from %s.\n",
+	      num_alignment_species, filename);
+    }
     alignment_species = get_species_names(alignment);
     sort_string_list(alignment_species);
     num_tree_species = leaf_count(tree);
     tree_species = make_leaf_list(tree);
     sort_string_list(tree_species);
     if (num_tree_species != num_alignment_species) {
-      fprintf(stderr, "Skiping alignment %s, %d species in alignment"
+      fprintf(stderr, "Skipping alignment %s, %d species in alignment"
         " but %d species in tree.", filename, num_alignment_species,
         num_tree_species);
       break;
@@ -298,7 +286,7 @@ int main(int argc, char *argv[]) {
       char* alignment_spec = get_nth_string(species_index, alignment_species);
       char* tree_spec = get_nth_string(species_index, tree_species);
       if (strcmp(alignment_spec, tree_spec) != 0) {
-        fprintf(stderr, "Skiping alignment %s, species %s in alignment"
+        fprintf(stderr, "Skipping alignment %s, species %s in alignment"
           " but not in tree.", filename, alignment_spec);
         break;
       }
@@ -312,79 +300,105 @@ int main(int argc, char *argv[]) {
       } 
     }
 
-    // Build the background model using the equilibrium frequencies
-    // from the alignment and the background mutation rate.
-    models[0] = make_model(
-      model_type,
-      bg_rate,
-      transition_transversion,
-      purine_pyrimidine,
-      bg_freqs,
-      FALSE
-    );
-
-    // Build the foreground model using the equilibrium frequencies
-    // from the alignment and the foreground mutation rate.
-    models[1] = make_model(
-      model_type,
-      fg_rate,
-      transition_transversion,
-      purine_pyrimidine,
-      bg_freqs,
-      FALSE
-    );
-
-    // Build PSSM for motiph
-    MATRIX_T* pssm = build_alignment_pssm(
-      alignment_species,
-      window_size + 1, 
-      models, 
-      tree, 
-      gap_support
-    );
-
-    // The first row of the matrix contains the  probabilities for 
-    // the alignment columns given the background model
-    ARRAY_T* alignment_col_probs = allocate_array(get_num_cols(pssm)); 
-    copy_array(get_matrix_row(0, pssm), alignment_col_probs);
-    remove_matrix_row(0, pssm);
-
-    // Build tables to translate log-odds scores to p-values
-    ARRAY_T* pv_lookup = NULL;
-    scale_pssm(pssm, 100);
-    pv_lookup = get_pv_lookup(
-      pssm, 
-      100,
-      get_num_cols(pssm), 
-      alignment_col_probs 
-    );
-
     // Build a table for converting the index into the alignment 
     // to an index into ungapped reference sequence.
     int* coord_conv_table = make_alignment_to_seq_table( 0, alignment);
 
-    score_sequence_in_alignment(
-      0, 
-      alignment, 
-      "conservation", 
-      NULL, 
-      seq_name, 
-      window_size,
-      models, 
-      pssm,
-      pv_lookup,
-      coord_conv_table,
-      gap_support, 
-      gap_cost,
-      pthresh,
-      site_list
-    );
+    // Build the background model using the equilibrium frequencies
+    // from the alignment and the background mutation rate.
+    models[0] = make_model(
+			   model_type,
+			   bg_rate,
+			   transition_transversion,
+			   purine_pyrimidine,
+			   bg_freqs,
+			   FALSE
+			   );
+
+    // Build the foreground model using the equilibrium frequencies
+    // from the alignment and the foreground mutation rate.
+    models[1] = make_model(
+			   model_type,
+			   fg_rate,
+			   transition_transversion,
+			   purine_pyrimidine,
+			   bg_freqs,
+			   FALSE
+			   );
+    if (verbosity >= HIGH_VERBOSE) {
+      fprintf(stderr, "Created foreground and background model.\n");
+    }
+
+    // If we need p-values, use a lot more memory.
+    if (do_pvalue) {
+      // Build PSSM for motiph
+      MATRIX_T* pssm = build_alignment_pssm(
+					    alignment_species,
+					    window_size + 1, 
+					    models, 
+					    tree, 
+					    SKIP_GAPS
+					    );
+      if (verbosity >= HIGH_VERBOSE) {
+	fprintf(stderr, "Created PSSM.\n");
+      }
+
+      // The first row of the matrix contains the  probabilities for 
+      // the alignment columns given the background model
+      ARRAY_T* alignment_col_probs = allocate_array(get_num_cols(pssm)); 
+      copy_array(get_matrix_row(0, pssm), alignment_col_probs);
+      remove_matrix_row(0, pssm);
+
+      // Build tables to translate log-odds scores to p-values
+      ARRAY_T* pv_lookup = NULL;
+      scale_pssm(pssm, 100);
+      pv_lookup = get_pv_lookup(
+				pssm, 
+				100,
+				get_num_cols(pssm), 
+				alignment_col_probs 
+				);
+      if (verbosity >= HIGH_VERBOSE) {
+	fprintf(stderr, "Created p-value lookup table.\n");
+      }
+
+      score_sequence_in_alignment(
+				  0, // Use 1st seq in alignment.
+				  alignment, 
+				  "conservation", 
+				  NULL, // motif_id
+				  seq_name, 
+				  window_size,
+				  models, 
+				  pssm,
+				  pv_lookup,
+				  coord_conv_table,
+				  SKIP_GAPS,
+				  0.0, // Gap cost (not used)
+				  pthresh,
+				  site_list
+				  );
+      free_array(alignment_col_probs);
+      free_array(pv_lookup);
+      free_matrix(pssm); 
+    }
+
+    // No pvalues; don't precompute and store scores.  Much slower.
+    else {
+      slowly_score_sequence_in_alignment(
+					 0, // Use 1st seq in alignment.
+					 alignment,
+					 tree,
+					 seq_name,
+					 models[1], // foreground
+					 models[0], // background
+					 bg_freqs,
+					 site_list
+					 );
+    }
 
     free_string_list(alignment_species);
     free_string_list(tree_species);
-    free_array(alignment_col_probs);
-    free_array(pv_lookup);
-    free_matrix(pssm); 
     free_alignment(alignment);
     if (models != NULL) {
       int model_index;
