@@ -276,7 +276,8 @@ METAMEME_LIBS = libmetameme.la
 
 METAMEME_PROGS = beadstring ceqlogo clustalw-io clustalw2fasta draw-mhmm \
                  fasta-io fimo fitevd gendb log-hmm meme-io mhmm mhmm-io mhmme \
-                 mhmms mhmmscan motiph pmp_bf shadow tomtom tree qvalue
+                 mhmms mhmmscan motiph pmp_bf shadow tomtom tree qvalue \
+                 reduce-alignment remove-alignment-gaps
 
 # Describe the dependencies and build options for each executable
 beadstring_SOURCES = beadstring.c
@@ -336,6 +337,12 @@ shadow_LDADD = $(METAMEME_LIBS)
 qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
 qvalue_SOURCES = qvalue.c 
 qvalue_LDADD = $(METAMEME_LIBS) -lm
+reduce_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
+reduce_alignment_SOURCES = reduce-alignment.c 
+reduce_alignment_LDADD = $(METAMEME_LIBS) -lm
+remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
+remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
+remove_alignment_gaps_LDADD = $(METAMEME_LIBS) -lm
 tomtom_SOURCES = tomtom.c tomtom.h
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
 tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
@@ -416,7 +423,7 @@ libmetameme_la_SOURCES = \
   utils.h \
   write-mhmm.c \
   write-mhmm.h
-  
+ 
 libmetameme_la_CFLAGS = -DMETAMEME_URL=\"$(METAMEME_URL)\" $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS)
 
