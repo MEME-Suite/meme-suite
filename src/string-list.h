@@ -110,8 +110,8 @@ BOOLEAN_T have_string
    STRING_LIST_T* a_list);
 
 /*************************************************************************
- * Return a index of a string in the given list.
- * Returns 0 if string is not in list.
+ * Return index of a string in the given list.
+ * Returns -1 if string is not in list.
  *************************************************************************/
 int get_index_in_string_list(char* a_string,
                              STRING_LIST_T* a_list);
