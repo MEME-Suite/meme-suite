@@ -4,9 +4,107 @@
 
 <h1>MEME Suite to do list</h1>
 
-<h2>Before the next software release</h2>
+<h2>Still To Do</h2>
+
+<h2>The scan project</h2>
 
 <ul>
+
+<li>
+Assemble the fly gold standard for the scan project. (Charles)</li>
+
+<li>
+Run the scan experiments. (Tim and John)</li>
+
+</ul>
+
+<h2>General</h2>
+
+<ul>
+
+<li>Remove old CVS log sumaries from source files</li>
+
+<li>Upldate MAST to read MEME XML input</li>
+
+<li>Create scripts using WWW::Mechanize package to smoke test Web application</li>
+
+<li>Add IC overlap threshold to TomTom</li>
+
+<li> Make motiph scale to more species.</li>
+
+<li> Make all the search tools create better output (a la MEME)</li>
+
+<li> Speed up the search tools</li>
+
+<li> Put sophisticated q value methods into all search tools.</li>
+
+<li> Make fimo more flexible in its memory usage -- handle arbitrarily many motifs, long
+sequences, many sequences.</li>
+
+<li> Create a trim-tree program that is incorporated into motiph to allow mismatch between
+the tree species and the alignment species.</li>
+
+</ul>
+
+<h2>From the MEME Developer Wiki Task List</h2>
+<ul>
+<li>Investigate problems with mhmms/beadstring scores on short sequences.</li>
+<li>Change output of beadstring to CisML.</li>
+<li>Implement beadstring tool for diagramming motif occurences</li>
+<li>Implement --synth option for beadstring.</li>
+<li>Start work on miao</li>
+<li>implement select-start-species for motiph</li>
+<li>change smoketests to use XML output</li>
+<li>tomtom should eventually report q-values rather than E-values.</li>
+<li>tomtom documentation currently refers to "-target-pseudo" and "-query-pseudo" 
+as well as pseudocount. That last should be eliminated, but some of the text should 
+be retained By default for tomtom, if the distance metric is allr|kullback, 
+then the pseudocount value is 1.0. 
+Otherwise, the default value is 0. 
+If the given motifs already contain pseudocounts, then use pseudocount 0
+</li>
+</ul>
+<h2>From the MEME Developer WIki Wish List</h2>
+
+<ul>
+
+<li>Profiling of beadstring and mhmms on largish data sets reveals that 
+the largest contributors to run time are the repeated initializations of the 
+DP matrix and the traceback matrix. It should be possible to re-factor the 
+viterbi_algorithm function in dp.c to avoid repeatedly initializing these matrices. 
+It should be possible to record the optimal path through the DP matrix without having 
+to infer it after the fact from the traceback matrix.
+</li>
+<li>
+For fimo and motiph develop better algorithm and fix bugs in remove_overlapping_palindromic_motifs.
+</li>
+<li>
+Create tutorial for fimo/beadstring/miao users.
+</li>
+<li>
+Parallelize fimo/beadstring/miao: each sequence/motif combination could be sent to a 
+separate processor.
+</li>
+<li>
+Create vectorized code for MEME that could take advantage of GPU
+</li>
+<li>
+motiph may output a score for both strands of a given position. 
+For any position it should only output the score for the strand with the smaller p-value.
+</li>
+<li>
+Extend OPAL services to let MEME Suite services return results directly to external scripts. 
+As it stands now, external scripts can call MEME Suite services, but results remain on 
+MEME Suite Web Server.
+</li>
+</ul>
+
+<h2>Done</h2>
+<h2>General</h2>
+<ul>
+
+<li>
+Write the renewal. (Bill, Tim, Charles)</li>
 
 <li>
 Merge the branching search and opal branches into the
@@ -41,30 +139,6 @@ Install the MEME/Meta-MEME Opal web server here. (Charles)</li>
 
 <li>
 Fix the MAST server so it doesn't run on the root node. (...)</li>
-
-</ul>
-
-<h2>The scan project</h2>
-
-<ul>
-
-<li>
-Assemble the fly gold standard for the scan project. (Charles)</li>
-
-<li>
-Run the scan experiments. (Tim and John)</li>
-
-</ul>
-
-<h2>General</h2>
-
-<ul>
-
-<li>
-Write the renewal. (Bill, Tim, Charles)</li>
-
-<li>
-Add q-value calculation to fimo and motiph. (Bill)</li>
 
 </ul>
 
