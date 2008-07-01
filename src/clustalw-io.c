@@ -219,25 +219,25 @@ static int read_clustalw_block(
   assert(consensus_string != NULL);
 
   while (fgets(line, LONGEST_LINE - 1, clustalw_file) != NULL) {
-    // Skip empty lines
-    if (is_empty_string(line)) { 
-      continue; 
-    }
     // Remove trailing newline character
     length = strlen(line) - 1;
     if (line[length] == '\n') {
       line[length] = '\0';
     }
+    // Skip empty lines
+    if (length == 0) {
+      continue; 
+    }
     if (isspace(line[0])) {
       if (in_block) {
         // A non-empty line with leading whitespace after we've started
         // a sequence block indicates we've reached the consensus string.
-        // We need to match it the length of the consensus string to the
+        // We need to match the length of the consensus string to the
         // length of the sequence strings.
         offset =  length - num_columns + 1;
         copy_string(consensus_string, line + offset);
         if (*consensus_string != NULL) { 
-          // We've successfuly reached the end of the block
+          // We've successfully reached the end of the block
           got_block = TRUE;
         }
       } else {
@@ -245,9 +245,9 @@ static int read_clustalw_block(
       }
       break;
     } else {
-      // Non-whitespace should indicate a line of sequence data
-      // Each alignment block line will have one or two segments
-      // A sequence name, a sequence string, and optionaly a column count
+      // Non-whitespace should indicate a line of sequence data.
+      // Each alignment block line will have two or three segments:
+      // a sequence name, a sequence string, and optionally a column count.
       if (parse_clustalw_sequence_line(line, length, sequence_names, 
             sequence_strings, &num_columns)) {
         // The line parsed
