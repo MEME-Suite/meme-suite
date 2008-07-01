@@ -240,12 +240,6 @@ int main(int argc, char *argv[]) {
   int window_size = 1;
   const int num_models = 2;
   EVOMODEL_T* models[num_models];
-  ALIGNMENT_T* alignment = NULL;
-
-  int num_alignment_species = 0;
-  int num_tree_species = 0;
-  STRING_LIST_T* alignment_species = NULL;
-  STRING_LIST_T* tree_species = NULL;
 
   SCORED_SITES_T* site_list;
   site_list = new_scored_sites();
@@ -254,46 +248,28 @@ int main(int argc, char *argv[]) {
   int file_index;
   for(file_index = 0; file_index < num_filenames; file_index++) {
 
+    // Get the next alignment.
     char* filename = get_nth_string(file_index, filenames);
-    alignment = read_alignment_from_clustalw_file(filename);
-
-    //TREE_T* trimmed_tree = trim_tree_to_alignment(tree, alignment);
-    // For now we require that the species in the alignment 
-    // exactly match the species in the full tree.
-    // FIXME Eventually we should trim the tree of those species
-    // not in the aligment, and cache the PSSM for the trimmed
-    // tree and alignment.
-
-    num_alignment_species = get_num_aligned_sequences(alignment);
+    ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
     if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(stderr, "Read %d-species alignment from %s.\n",
-	      num_alignment_species, filename);
+      fprintf(stderr, "Read alignment from %s.\n", filename);
     }
-    alignment_species = get_species_names(alignment);
-    sort_string_list(alignment_species);
-    num_tree_species = leaf_count(tree);
-    tree_species = make_leaf_list(tree);
-    sort_string_list(tree_species);
-    if (num_tree_species != num_alignment_species) {
-      fprintf(stderr, "Skipping alignment %s, %d species in alignment"
-        " but %d species in tree.", filename, num_alignment_species,
-        num_tree_species);
-      break;
-    }
-    int species_index = 0;
-    for(species_index = 0; species_index < num_alignment_species; 
-      species_index++) {
-      char* alignment_spec = get_nth_string(species_index, alignment_species);
-      char* tree_spec = get_nth_string(species_index, tree_species);
-      if (strcmp(alignment_spec, tree_spec) != 0) {
-        fprintf(stderr, "Skipping alignment %s, species %s in alignment"
-          " but not in tree.", filename, alignment_spec);
-        break;
-      }
+    STRING_LIST_T* alignment_species = get_species_names(alignment);
+
+    // Trim the tree, eliminating species not in this alignment.
+    TREE_T* trimmed_tree = trim_tree_to_alignment(tree, alignment);
+    STRING_LIST_T* tree_species = make_leaf_list(trimmed_tree);
+
+    // Test that every species in the alignment is also in the tree.
+    if (!equal_string_lists(alignment_species, tree_species)) {
+      fprintf(stderr, 
+	      "Skipping alignment %s due to missing species in tree.\n",
+	      filename);
+      break;      
     }
 
-    if (bg_filename == NULL) {
-      // Take background freq. from alignment if no background file specified.
+    // Take background freq. from alignment if no background file specified.
+    if (bg_freqs == NULL) {
       bg_freqs = read_bg_from_alignment(alignment, model_type);
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(stderr, "Read background frequencies from alignment.\n");
