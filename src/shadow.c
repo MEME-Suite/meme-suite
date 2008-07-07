@@ -52,6 +52,8 @@ int main(int argc, char *argv[]) {
   double pthresh = 1e-6;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
+  GAP_SUPPORT_T gap_support = SKIP_GAPS;
+  double gap_cost = 0.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
   MODEL_TYPE_T model_type = F81_MODEL;
@@ -62,8 +64,8 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  // Define command line options. (FIXME: Repeated code)
-  const int num_options = 12;
+  // Define command line options.
+  const int num_options = 14;
   cmdoption const shadow_options[] = {
     {"no-pvalue", NO_VALUE},
     {"list", NO_VALUE},
@@ -73,6 +75,8 @@ int main(int argc, char *argv[]) {
     {"transition-transversion", REQUIRED_VALUE},
     {"bg", REQUIRED_VALUE},
     {"fg", REQUIRED_VALUE},
+    {"gap", REQUIRED_VALUE},
+    {"gap-cost", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"sequence-name", REQUIRED_VALUE},
     {"gff", REQUIRED_VALUE},
@@ -96,6 +100,9 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
   strcat(usage, "     --bg <float> (default=1.0)\n");
   strcat(usage, "     --fg <float> (default=1.0)\n");
+  strcat(usage, "     --gap skip | fixed | wildcard | minimum");
+  strcat(usage, " (default=skip)\n");
+  strcat(usage, "     --gap-cost <float> (default=0.0)\n");
 
   // Miscellaneous parameters
   strcat(usage, "     --pthresh <float> (default 1e-6)\n");
@@ -157,6 +164,20 @@ int main(int argc, char *argv[]) {
       bg_rate = atof(option_value);
     } else if (strcmp(option_name, "fg") == 0){
       fg_rate = atof(option_value);
+    } else if (strcmp(option_name, "gap") == 0){
+      if (strcmp(option_value, "skip") == 0) {
+        gap_support = SKIP_GAPS;
+      } else if (strcmp(option_value, "fixed") == 0) {
+        gap_support = FIXED_GAP_COST;
+      } else if (strcmp(option_value, "wildcard") == 0) {
+        gap_support = WILDCARD_GAP;
+      } else if (strcmp(option_value, "minimum") == 0) {
+        gap_support = MIN_GAPS;
+      } else {
+        die("Unknown gap handling method: %s\n", option_value);
+      }
+    } else if (strcmp(option_name, "gap-cost") == 0) {
+      gap_cost = atof(option_value);
     } else if (strcmp(option_name, "pthresh") == 0){
       pthresh = atof(option_value);
     } else if (strcmp(option_name, "motif") == 0){
@@ -313,7 +334,7 @@ int main(int argc, char *argv[]) {
 					    window_size + 1, 
 					    models, 
 					    tree, 
-					    SKIP_GAPS
+					    gap_support
 					    );
       if (verbosity >= HIGH_VERBOSE) {
 	fprintf(stderr, "Created PSSM.\n");
@@ -349,8 +370,8 @@ int main(int argc, char *argv[]) {
 				  pssm,
 				  pv_lookup,
 				  coord_conv_table,
-				  SKIP_GAPS,
-				  0.0, // Gap cost (not used)
+				  gap_support,
+				  gap_cost,
 				  pthresh,
 				  site_list
 				  );
