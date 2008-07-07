@@ -168,9 +168,13 @@ BOOLEAN_T parse_clustalw_sequence_line(
       // We parsed the line, search for the
       // sequence name in the list of known names
       num_names = get_num_strings(names);
+      char *query_name = segments[0];
+      int query_name_len = strlen(query_name);
       for (name_index = 0; name_index < num_names; name_index++) {
-        if (strncmp(segments[0], get_nth_string(name_index, names), 
-              strlen(segments[0])) == 0) {
+        char *target_name = get_nth_string(name_index, names);
+        int target_name_len = strlen(target_name);
+        if (query_name_len == target_name_len 
+            && strncmp(query_name, target_name, query_name_len) == 0) {
             break;
         }
       }
