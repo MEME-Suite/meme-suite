@@ -336,6 +336,7 @@ void print_scored_sites
       fprintf(gff_file, "\t.");  // Frame
       fprintf(gff_file, "\tmotif \"%s\"", this_site->motif_id);
       fprintf(gff_file, ";sequence \"%s\"", this_site->window_seq);
+      fprintf(gff_file, ";log-odds \"%g\"", this_site->logodds);
       fprintf(gff_file, "\n");
     }
 
