@@ -46,8 +46,8 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T use_selected_motif_index = FALSE;
   BOOLEAN_T use_file_list = FALSE;
   char* bg_filename = NULL;
-  char* motif_name = "motif"; // Use this motif name in the output.
-  char* seq_name = NULL;      // Use this sequence name in the output.
+  char* motif_name = "residue"; // Use this motif name in the output.
+  char* seq_name = NULL;        // Select this sequence from the alignment/tree.
   int selected_motif_index = 0;
   double pthresh = 1e-6;
   double fg_rate = 1.0;
