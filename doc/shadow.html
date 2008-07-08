@@ -49,6 +49,12 @@ Scores are log-odds base 2.
 
 <P><B>Options:</B>
 <UL>
+<li> <code>--list</code> Treat the second required input as a list of
+alignments, rather than a single alignment.</li>
+<li> <code>--no-pvalue</code>  Skip the p-value calculation.  This 
+switch will be necessary when a large number <i>n</i> of species are
+in the tree, because the memory requirement is
+4<sup><i>n</i></sup>.</li>
 <li> <code>--gap &lt;method&gt;</code> Specifies the gap handling strategy.
 Allowed values for method are:
 <UL>
@@ -70,9 +76,6 @@ model that supports this is <code>f81_gap</code>.
 </UL>
 <li> <code>--gap-cost &lt;float&gt;</code> Specifies the costs for gaps when
 using the <code>fixed</code> gap handling strategy. Default is 0.0.
-</li>
-<li> <code>--gap-freq &lt;float&gt;</code> Specifies the background frequency
-for gaps. Default is derived from the alignment.
 </li>
 <li> <code>--bgfile &lt;background file&gt;</code>
 The name of a file specifying background frequencies for each 
