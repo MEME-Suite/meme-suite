@@ -631,7 +631,6 @@ void score_sequence(
   for (seq_index = 0; seq_index < max_index; seq_index++) {
     BOOLEAN_T skip_window = FALSE;
     BOOLEAN_T found_gap = FALSE;
-    BOOLEAN_T found_ambiguity = FALSE;
     double log_odds = 0.0;
 
     // For each site in the motif window
@@ -650,7 +649,6 @@ void score_sequence(
       // Check for ambiguity codes at this site
       int alph_index = alphabet_index(c, alphabet);
       if (alph_index > alph_size) {
-          found_ambiguity = TRUE;
           skip_window = TRUE;
           break;
       }
@@ -692,6 +690,33 @@ void score_sequence(
 }
 
 /*************************************************************************
+ * Calculate the log odds score score at a single position.
+ *************************************************************************/
+double slowly_compute_logodds(
+  int            i,
+  char*          alignment_col,
+  ALIGNMENT_T*   alignment,
+  STRING_LIST_T* seq_names,
+  TREE_T*        tree,
+  ARRAY_T*       bg_freqs,
+  EVOMODEL_T*    fg_model,
+  EVOMODEL_T*    bg_model
+  )
+{
+  // Compute the foreground and background scores.
+  get_alignment_col(i, alignment_col, alignment);
+  double fg_result = old_site_likelihood(alignment_col, seq_names, tree,
+					   bg_freqs, fg_model, SKIP_GAPS);
+  double bg_result = old_site_likelihood(alignment_col, seq_names, tree,
+					   bg_freqs, bg_model, SKIP_GAPS);
+
+  // Compute the log-odds score.
+  double log_odds = my_log2(fg_result / bg_result);
+  return(log_odds);
+}
+
+
+/*************************************************************************
  * Calculate the log odds score and p-value for each motif-sized window 
  * at each site in the specified sequence of the alignment using 
  * the given evolutionary models.
@@ -731,7 +756,6 @@ int score_sequence_in_alignment(
   // of the reference sequence within the window.
   char* window_seq = (char *) mm_malloc(sizeof(char) * (window_size + 1));
   window_seq[window_size] = '\0';
-
   SEQ_T* ref_seq = get_alignment_sequence(ref_seq_index, alignment);
 
   // Build a descriptive name for the sequence being scored.
@@ -758,8 +782,6 @@ int score_sequence_in_alignment(
 
     double log_odds = 0.0;
     BOOLEAN_T skip_window = FALSE;
-    BOOLEAN_T found_gap = FALSE;
-    BOOLEAN_T found_ambiguity = FALSE;
 
     // For each site in the motif window
     int j;
@@ -767,8 +789,6 @@ int score_sequence_in_alignment(
 
       // Check for gaps at this site
       if (alignment_site_has_gaps(i + j, alignment) == TRUE) {
-
-        found_gap = TRUE;
 
          // The default is to skip the entire window without printing a score
         if (gap_support == SKIP_GAPS) {
@@ -790,7 +810,6 @@ int score_sequence_in_alignment(
       // Check for ambiguity characters at this site
       if (alignment_site_ambiguous(i + j, alignment) == TRUE) {
         skip_window = TRUE;
-        found_ambiguity = TRUE;
         break;
       }
       
@@ -841,6 +860,8 @@ int score_sequence_in_alignment(
       }
       double pvalue = get_array_item((int) log_odds, pv_lookup);
 
+
+      // Store information about this site.
       if (motif_id != NULL) {
         if (pvalue <= pthresh) { 
           char strand = *motif_id; 
@@ -946,19 +967,11 @@ void slowly_score_sequence_in_alignment(
 
     // Compute the foreground and background scores.
     this_char[0] = get_seq_char(i, ref_seq);
-    get_alignment_col(i, alignment_col, alignment);
-    double fg_result = old_site_likelihood(alignment_col, seq_names, tree,
-					   bg_freqs, fg_model, SKIP_GAPS);
-    double bg_result = old_site_likelihood(alignment_col, seq_names, tree,
-					   bg_freqs, bg_model, SKIP_GAPS);
-
-    // Compute the log-odds score.
-    double log_odds = my_log2(fg_result / bg_result);
+    double log_odds = slowly_compute_logodds(i, alignment_col, alignment, seq_names, tree, bg_freqs,
+					     fg_model, bg_model);
     if (verbosity >= DUMP_VERBOSE) {
-      fprintf(stderr,
-	      "%d %s %d\tfg=%6.4g bg=%6.4g log_odds=%6.4g\n",
-	     i, full_name, coord_conv_table[i], 
-	     fg_result, bg_result, log_odds);
+      fprintf(stderr, "%d %s %d %6.4g\n",
+	     i, full_name, coord_conv_table[i], log_odds);
     }
 
     // Store this site in memory.
