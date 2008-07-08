@@ -417,7 +417,8 @@ void sort_string_list
  * Sort a list of strings by score.
  *************************************************************************/
 void sort_string_list_by_score
-  (STRING_LIST_T* a_list, BOOLEAN_T reverse)
+  (STRING_LIST_T* a_list,
+   BOOLEAN_T      reverse) //Descending order
 {
   check_null_list(a_list);
   
@@ -639,9 +640,9 @@ STRING_LIST_T* read_string_list_from_file
  * Write out a list of strings.
  *************************************************************************/
 void write_string_list
-  (char*          separator, /* String to separate strings in list. */
+  (char*           separator, /* String to separate strings in list. */
    STRING_LIST_T*  a_list,    /* The list to be printed. */
-   FILE *                outfile)
+   FILE*           outfile)
 {
   int i_string;
 
@@ -681,24 +682,44 @@ void free_string_list
 
 /*************************************************************************
  * Test two string lists for equality.
+ *
+ * N.B. If order_matters == FALSE, then this is a weak test for
+ * equality, in the sense that it does not handle duplicates
+ * correctly.
  *************************************************************************/
 BOOLEAN_T equal_string_lists
-  (STRING_LIST_T* a_list,
-   STRING_LIST_T* b_list)
+ (BOOLEAN_T      order_matters,
+  STRING_LIST_T* a_list,
+  STRING_LIST_T* b_list)
 {
   int i_string;
 
   check_null_list(a_list);
   check_null_list(b_list);
 
+  // If there are different numbers of strings, then they cannot be equal.
   if (get_num_strings(a_list) != get_num_strings(b_list)) {
     return(FALSE);
   }
 
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
-    if (strcmp(get_nth_string(i_string, a_list),
-	       get_nth_string(i_string, b_list))) {
-      return(FALSE);
+
+    // If we require that the lists be in the same order, just check this pair.
+    if (order_matters) {
+      if (strcmp(get_nth_string(i_string, a_list),
+		 get_nth_string(i_string, b_list))) {
+	return(FALSE);
+      }
+    }
+
+    // Otherwise, just check that each one appears at least once in the other list.
+    else {
+      if (get_index_in_string_list(get_nth_string(i_string, a_list), b_list) == -1) {
+	return(FALSE);
+      }
+      if (get_index_in_string_list(get_nth_string(i_string, b_list), a_list) == -1) {
+	return(FALSE);
+      }
     }
   }
   return(TRUE);

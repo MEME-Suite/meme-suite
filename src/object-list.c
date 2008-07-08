@@ -92,7 +92,7 @@ void store_object
 }
 
 /*************************************************************************
- * Retrieve a object from a list.
+ * Retrieve an object from a list.
  *************************************************************************/
 void* retrieve_object
  (STRING_LIST_T* key,
@@ -101,7 +101,7 @@ void* retrieve_object
   int i_object;
 
   for (i_object = 0; i_object < an_object_list->num_objects; i_object++) {
-    if (equal_string_lists(key, an_object_list->keys[i_object])) {
+    if (equal_string_lists(TRUE, key, an_object_list->keys[i_object])) {
       return(an_object_list->values[i_object]);
     }
   }

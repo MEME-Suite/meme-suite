@@ -131,10 +131,9 @@ void sort_string_list
 /*************************************************************************
  * Sort a list of strings by score.
  *************************************************************************/
-void sort_string_list_by_score( 
-			       STRING_LIST_T*,
-			       BOOLEAN_T reverse //Descending order
-			       );
+void sort_string_list_by_score
+  (STRING_LIST_T* a_list,
+   BOOLEAN_T      reverse); //Descending order
 
 /***************************************************************************
  * Given two sets, A and B, find 
@@ -185,9 +184,14 @@ void free_string_list
 
 /*************************************************************************
  * Test two string lists for equality.
+ *
+ * N.B. If order_matters == FALSE, then this is a weak test for
+ * equality, in the sense that it does not handle duplicates
+ * correctly.
  *************************************************************************/
 BOOLEAN_T equal_string_lists
-  (STRING_LIST_T* a_list,
+  (BOOLEAN_T      order_matters,
+   STRING_LIST_T* a_list,
    STRING_LIST_T* b_list);
 
 #endif
