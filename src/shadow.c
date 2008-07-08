@@ -282,10 +282,14 @@ int main(int argc, char *argv[]) {
     STRING_LIST_T* tree_species = make_leaf_list(trimmed_tree);
 
     // Test that every species in the alignment is also in the tree.
-    if (!equal_string_lists(alignment_species, tree_species)) {
+    if (!equal_string_lists(FALSE, alignment_species, tree_species)) {
       fprintf(stderr, 
-	      "Skipping alignment %s due to missing species in tree.\n",
+	      "Skipping alignment %s due to mismatched species lists.\n",
 	      filename);
+      fprintf(stderr, "Alignment species: ");
+      write_string_list(" ", alignment_species, stderr);
+      fprintf(stderr, "Tree species: ");
+      write_string_list(" ", tree_species, stderr);
       break;      
     }
 
