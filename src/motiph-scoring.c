@@ -852,7 +852,7 @@ int score_sequence_in_alignment(
 		 (gap_support == MIN_GAPS)) {
           ;
         } else {
-          die("Unrecognized level of gap support: %d\n", gap_support);
+          die("Unrecognized type of gap support: %d\n", gap_support);
         }
       }
 
@@ -865,13 +865,10 @@ int score_sequence_in_alignment(
       // Sum the log-odds scores.
       log_odds += window_logodds[j];
       if (verbosity >= DUMP_VERBOSE) {
-        fprintf(
-          stderr,
-          "%s %d\tlog_odds: %6.4g\n",
-          full_name, 
-          coord_conv_table[i + j], 
-          log_odds 
-        );
+        fprintf(stderr,
+		"%s i=%d j=%d %d log_odds=%g\n",
+		full_name, i, j, coord_conv_table[i + j], log_odds 
+		);
       }
     }
 
@@ -879,12 +876,9 @@ int score_sequence_in_alignment(
     if (skip_window == FALSE) {
 
       if (verbosity >= HIGH_VERBOSE) {
-        fprintf(
-          stderr,
-          "%s\tlog_odds: %6.4g\n",
-          full_name, 
-          log_odds 
-        );
+        fprintf(stderr,
+		"%s i=%d %d log_odds=%g\n",
+		full_name, i, coord_conv_table[i], log_odds);
       }
 
       // Retrieve the p-value corresponding to this log-odds.
@@ -897,30 +891,32 @@ int score_sequence_in_alignment(
       }
 
       // Store information about this site.
-      if (motif_id != NULL) {
-        if (pvalue <= pthresh) { 
-          char strand = *motif_id; 
-          add_scored_site( 
-            full_name,
-            feature_type, 
-            coord_conv_table[i], 
-            coord_conv_table[i + window_size - 1],
-            coord_conv_table[alignment_length - 1], 
-            log_odds, 
-            pvalue, 
-            strand, 
-            motif_id,
-            window_seq, 
-            scored_sites
-          ); 
-        } 
-        else { 
-          increment_total_sites(scored_sites); 
-        } 
+      if (pvalue <= pthresh) { 
+	add_scored_site( 
+			full_name,
+			feature_type, 
+			coord_conv_table[i], 
+			coord_conv_table[i + window_size - 1],
+			coord_conv_table[alignment_length - 1], 
+			log_odds, 
+			pvalue, 
+			*motif_id,
+			motif_id,
+			window_seq, 
+			scored_sites
+			); 
+      } else { 
+	increment_total_sites(scored_sites); 
       }
-
       n_scored++;
+    } else {
+      if (verbosity >= HIGH_VERBOSE) {
+        fprintf(stderr,
+		"%s i=%d %d Skipped!\n",
+		full_name, i, coord_conv_table[i]);
+      }
     }
+
   }
 
   // Clean up memory.
