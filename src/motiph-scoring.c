@@ -700,15 +700,16 @@ double slowly_compute_logodds(
   TREE_T*        tree,
   ARRAY_T*       bg_freqs,
   EVOMODEL_T*    fg_model,
-  EVOMODEL_T*    bg_model
+  EVOMODEL_T*    bg_model,
+  GAP_SUPPORT_T  gap_support
   )
 {
   // Compute the foreground and background scores.
   get_alignment_col(i, alignment_col, alignment);
   double fg_result = old_site_likelihood(alignment_col, seq_names, tree,
-					   bg_freqs, fg_model, SKIP_GAPS);
+					 bg_freqs, fg_model, gap_support);
   double bg_result = old_site_likelihood(alignment_col, seq_names, tree,
-					   bg_freqs, bg_model, SKIP_GAPS);
+					 bg_freqs, bg_model, gap_support);
 
   // Compute the log-odds score.
   double log_odds = my_log2(fg_result / bg_result);
@@ -772,11 +773,6 @@ int score_sequence_in_alignment(
   window_seq[window_size] = '\0';
   SEQ_T* ref_seq = get_alignment_sequence(ref_seq_index, alignment);
 
-  // Prepare storage for the logodds scores and Booleans for the current window.
-  double* window_logodds = (double*) mm_malloc(sizeof(double) * window_size);
-  BOOLEAN_T* window_gaps = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T) * window_size);
-  BOOLEAN_T* window_ambiguous = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T) * window_size);
-
   // Build a descriptive name for the sequence being scored.
   // If the user provided a sequence ID, use that.
   char* align_name = NULL;
@@ -798,24 +794,54 @@ int score_sequence_in_alignment(
   // For each site in the alignment 
   int i;
   for (i = 0; i < alignment_length - window_size + 1; i++) {
-
-    // Fill in the log-odds scores and Booleans for each position in this window.
     int j;
+
+    // Fill in the sequence for this window.
+    for (j = 0; j < window_size; j++) {
+      window_seq[j] = get_seq_char(i + j, ref_seq);
+    }
+
+    // Decide whether to skip this window.
+    BOOLEAN_T skip_window = FALSE;
+    for (j = 0; j < window_size; j++) {
+      if ((alignment_site_has_gaps(i + j, alignment) == TRUE) && 
+	  (gap_support == SKIP_GAPS)) {
+	skip_window = TRUE;
+	if (verbosity >= DUMP_VERBOSE) {
+	  fprintf(stderr, "Skipping sequence %s position %d (%s) due to gap at %d.\n",
+		  full_name, i, window_seq, i+j);
+	}
+	break;
+      }
+      if (alignment_site_ambiguous(i + j, alignment) == TRUE) {
+        skip_window = TRUE;
+	if (verbosity >= DUMP_VERBOSE) {
+	  fprintf(stderr, "Skipping sequence %s position %d (%s) due to ambiguity at %d.\n",
+		  full_name, i, window_seq, i+j);
+	}
+	break;
+      }
+    }
+    if (skip_window == TRUE) {
+      if (verbosity >= HIGH_VERBOSE) {
+	fprintf(stderr, "Skipping sequence %s position %d (%s) due to ambiguity or gap.\n",
+		full_name, i, window_seq);
+      }
+      continue;
+    }
+      
+    // Compute the total log-odds score across the window.
+    double log_odds = 0.0;
     for (j = 0; j < window_size; j++) {
 
-      // Get the reference character at this position.
-      window_seq[j] = get_seq_char(i + j, ref_seq);
+      // Check for gaps at this site
+      if ((alignment_site_has_gaps(i + j, alignment) == TRUE) && 
+	  (gap_support == FIXED_GAP_COST)) {
+          log_odds -= gap_cost;
+      }
 
-      // Check for a gap at this position.
-      window_gaps[j] = alignment_site_has_gaps(i + j, alignment);
-
-      // Check for ambiguity character at this position.
-      window_ambiguous[j] = alignment_site_ambiguous(i + j, alignment);
-
-      // Compute log-odds quickly or slowly, depending upon availability of the PSSM.
-      if ((window_ambiguous[j] == TRUE) || (window_gaps[j] == TRUE)) {
-	window_logodds[j] = 0.0;
-      } else if (pssm != NULL) {
+      // Use the lookup table to compute log-odds.
+      else if (pssm != NULL) {
 	int alignment_col_index;
 	if (get_model_type(models[0]) == SINGLE_MODEL) {
 	  alignment_col_index = alphabet_index(window_seq[j], get_alphabet(FALSE));
@@ -823,100 +849,55 @@ int score_sequence_in_alignment(
 	  get_alignment_col(i + j, alignment_col, alignment);
 	  alignment_col_index = hash_alignment_col(alignment_col, num_sequences);
 	}
-	window_logodds[j] = get_matrix_cell(j, alignment_col_index, pssm);
-      } else {
-	window_logodds[j] = slowly_compute_logodds(i, alignment_col, alignment, 
-						   get_species_names(alignment), tree, bg_freqs,
-						   models[1], models[0]);
-      }
-    }
-
-    // Compute the total log-odds score across the window.
-    double log_odds = 0.0;
-    BOOLEAN_T skip_window = FALSE;
-    for (j = 0; j < window_size; j++) {
-
-      // Check for gaps at this site
-      if (window_gaps[j] == TRUE) {
-
-         // The default is to skip the entire window without printing a score
-        if (gap_support == SKIP_GAPS) {
-          skip_window = TRUE;
-          break;
-        } 
-        else if (gap_support == FIXED_GAP_COST) {
-          log_odds -= gap_cost;
-          continue;
-        } 
-        else if ((gap_support == WILDCARD_GAP) ||
-		 (gap_support == MIN_GAPS)) {
-          ;
-        } else {
-          die("Unrecognized type of gap support: %d\n", gap_support);
-        }
+	log_odds += get_matrix_cell(j, alignment_col_index, pssm);
       }
 
-      // Check for ambiguity characters at this site
-      if (window_ambiguous[j] == TRUE) {
-        skip_window = TRUE;
-        break;
+      // If no lookup table is provided, compute log-odds the slow way.
+      else {
+	log_odds += slowly_compute_logodds(i, alignment_col, alignment, 
+					   get_species_names(alignment), tree, bg_freqs,
+					   models[1], models[0], gap_support);
       }
-      
-      // Sum the log-odds scores.
-      log_odds += window_logodds[j];
+	
       if (verbosity >= DUMP_VERBOSE) {
-        fprintf(stderr,
-		"%s i=%d j=%d %d log_odds=%g\n",
-		full_name, i, j, coord_conv_table[i + j], log_odds 
-		);
+        fprintf(stderr, "%s %d+%d %c log_odds=%g\n",
+		full_name, i, j, window_seq[j], log_odds);
       }
     }
 
-    // Either we are not skipping over gaps or no gaps were encountered.
-    if (skip_window == FALSE) {
-
-      if (verbosity >= HIGH_VERBOSE) {
-        fprintf(stderr,
-		"%s i=%d %d log_odds=%g\n",
-		full_name, i, coord_conv_table[i], log_odds);
+    // Retrieve the p-value corresponding to this log-odds.
+    double pvalue = 0.0;
+    if (pssm != NULL) {
+      if ((int)log_odds >= get_array_length(pv_lookup)) {
+	log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
-
-      // Retrieve the p-value corresponding to this log-odds.
-      double pvalue = 0.0;
-      if (pssm != NULL) {
-	if ((int)log_odds >= get_array_length(pv_lookup)) {
-	  log_odds = (float)(get_array_length(pv_lookup) - 1);
-	}
-	pvalue = get_array_item((int) log_odds, pv_lookup);
-      }
-
-      // Store information about this site.
-      if (pvalue <= pthresh) { 
-	add_scored_site( 
-			full_name,
-			feature_type, 
-			coord_conv_table[i], 
-			coord_conv_table[i + window_size - 1],
-			coord_conv_table[alignment_length - 1], 
-			log_odds, 
-			pvalue, 
-			*motif_id,
-			motif_id,
-			window_seq, 
-			scored_sites
-			); 
-      } else { 
-	increment_total_sites(scored_sites); 
-      }
-      n_scored++;
-    } else {
-      if (verbosity >= HIGH_VERBOSE) {
-        fprintf(stderr,
-		"%s i=%d %d Skipped!\n",
-		full_name, i, coord_conv_table[i]);
-      }
+      pvalue = get_array_item((int) log_odds, pv_lookup);
     }
 
+    // Store information about this site.
+    if ((pssm == NULL) || (pvalue <= pthresh)) { 
+      char strand = *motif_id;
+      if ((strand != '-') && (strand != '+')) {
+	strand = '.';
+      }
+      add_scored_site( 
+		      full_name,
+		      feature_type, 
+		      coord_conv_table[i], 
+		      coord_conv_table[i + window_size - 1],
+		      coord_conv_table[alignment_length - 1], 
+		      log_odds, 
+		      pvalue, 
+		      strand,
+		      motif_id,
+		      window_seq, 
+		      scored_sites
+		      ); 
+    } else { 
+      increment_total_sites(scored_sites); 
+    }
+
+    n_scored++;
   }
 
   // Clean up memory.
@@ -925,9 +906,6 @@ int score_sequence_in_alignment(
   }
   myfree(alignment_col);
   myfree(window_seq);
-  myfree(window_logodds);
-  myfree(window_gaps);
-  myfree(window_ambiguous);
   return(n_scored);
 } // score_sequence_in_alignment
 
