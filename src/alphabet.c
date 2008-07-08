@@ -162,50 +162,56 @@ char get_any_char
   return(ANY_BASE);
 }
 
+/* Test whether a given character is one of the ambiguity codes. */
+BOOLEAN_T is_ambiguous
+  (const char my_char)
+{
+  int i;
+  for (i = 0; i < ambigs; i++) {
+    if (my_char == alphabet[alph_size + i]) {
+      return(TRUE);
+    }
+  }
+  return(FALSE);
+}
+
 
 /********************************************************************
  * See .h file for description
  ********************************************************************/
-#ifndef ALPH_DEBUG
-#define ALPH_DEBUG 0
-#endif
 int alphabet_index
   (const char   letter,    /* The letter we want to find an index for. */
    const char * alphabet)  /* Alphabet in which we're looking for an index. */ 
 {
   static BOOLEAN_T first_time = TRUE; /* Is this the first call? */
   static int alph_indices[27];        /* Inverse alphabet array. */
-  int        alph_size;               /* The length of the given alphabet. */
-  int        i_alph;                  /* Alphabet index. */
   int        return_value;
 
-  /* The first time the function is called, compute an inverse array. */
+  // The first time the function is called, compute an inverse array.
   if (first_time) {
     first_time = FALSE;
 
-    /* First fill the array with -1s. */
+    // First fill the array with -1s.
+    int i_alph;
     for (i_alph = 0; i_alph < 26; i_alph++)
       alph_indices[i_alph] = -1;
 
-    /* Compute the position of each letter in the alphabet. */
-    alph_size = strlen(alphabet);
+    // Compute the position of each letter in the alphabet.
+    int alph_size = strlen(alphabet);
     for (i_alph = 0; i_alph < alph_size; i_alph++)
       alph_indices[(int)(alphabet[i_alph] - 'A')] = i_alph;
-
-    DEBUG_CODE
-      (ALPH_DEBUG,
-       fprintf(stderr, "alphabet=%s\n", alphabet);
-       for (i_alph = 0; i_alph < 26; i_alph++)
-       fprintf(stderr, "%d ", alph_indices[i_alph]);
-       fprintf(stderr, "\n");
-       );
   }
 
+  // Make sure we got something in A-Z.
+  int index = (int)(letter - 'A');
+  if ((index < 0) || (index >= 26)) {
+    die("Non-alphabetic character (%c).\n", letter);
+  }
 
-  /* Retrieve the index from the inverse array. */
+  // Retrieve the index from the inverse array.
   return_value = alph_indices[(int)(letter - 'A')];
 
-  //  Die if the character is not a letter.
+  //  Die if the character is not in our alphabet.
   if (return_value == -1) {
     die("Non-alphabetic character (%c).\n", letter);
   }

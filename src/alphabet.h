@@ -82,6 +82,10 @@ char get_alph_char
 char get_any_char
   (void);
 
+/* Test whether a given character is one of the ambiguity codes. */
+BOOLEAN_T is_ambiguous
+  (const char my_char);
+
 /********************************************************************
  * int alphabet_index
  *
