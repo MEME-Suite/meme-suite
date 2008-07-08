@@ -1,24 +1,29 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
 <head>
-<title>Meta-MEME - Clustal W file format</title>
+<title>Clustal W file format</title>
 <link href="metameme.css" rel="styleSheet" type="text/css">
 </head>
 <body bgcolor="white">
 <blockquote>
 <h1><img height="81" width="444" src="meta-meme.gif"></h1>
+
 <center>
 <h1>Clustal W file format</h1>
 </center>
-Various Meta-MEME programs allow as input a file containing
-a multiple alignment of protein or DNA sequences. 
-These input files must be in CLUSTAL W format 
-(usually identified with the suffix ".aln"). 
+
+<p>
+Various programs in the MEME Suite allow as input a file containing a
+multiple alignment of protein or DNA sequences.  These input files
+must be in CLUSTAL W format (usually identified with the suffix
+".aln").</p>
+
+<p>
 The format is very simple:
 <ol>
 <li>
-The first line in the file must start with the words "CLUSTAL W".
-Other information in the first line is discarded.
+The first line in the file must start with the words "CLUSTAL W" or "CLUSTALW".
+Other information in the first line is ignored.
 </li>
 <li>
 One or more empty lines.
@@ -55,16 +60,16 @@ One or more empty lines.
 </ol>
 <p>Some rules about representing sequences:</p>
 <ul>
-<li>Case doesn't matter. Meta-MEME converts everything to
-uppercase.</li>
+<li>Case doesn't matter.</li>
 <li>Sequence symbols should be from a valid
-<A href="./alphabets.html">alphabet</A>
-<li>The characters used to the degree of conservation are 
+<A href="./alphabets.html">alphabet</A>.
+<li>Gaps are represented using hyphens ("-").</li>
+<li>The characters used to represent the degree of conservation are 
 <pre>
    *  -- all residues or nucleotides in that column are identical
    :  -- conserved substitutions have been observed
    .  -- semi-conserved substitutions have been observed
-      -- a blank indicates no match.
+      -- no match.
 </pre>
 </ul>
 <p>Here is an example of a multiple alignment in CLUSTAL W format:</p>
@@ -99,9 +104,6 @@ FOSB_HUMAN      TSSFVLTCPEVSAFAGAQRTSGSDQPSDPLNSPSLLAL 338
 <p>Further information about the CLUSTAL format can be found 
 <a href="http://www.ebi.ac.uk/2can/tutorials/formats.html#aln">here</a></p>
 <hr>
-<p>Author: <a href="http://noble.gs.washington.edu/">Charles E. Grant</a></p>
-<p><a href="index.html">Meta-MEME program documentation</a></p>
-<p><a href="../metameme-intro.html">Meta-MEME home</a></p>
 </blockquote>
 </body>
 </html>
