@@ -727,9 +727,11 @@ int score_sequence_in_alignment(
   ALIGNMENT_T*    alignment,
   char*           feature_type,
   char*           motif_id,
+  TREE_T*         tree,
   char*           seq_name,
   int             window_size,
-  EVOMODEL_T**    models,
+  EVOMODEL_T**    models, 
+  ARRAY_T*        bg_freqs,
   MATRIX_T*       pssm,
   ARRAY_T*        pv_lookup,
   int*            coord_conv_table,
@@ -742,6 +744,18 @@ int score_sequence_in_alignment(
   assert(alignment != NULL);
   assert(feature_type != NULL);
   assert(models != NULL);
+
+  // This function has two modes: fast and memory-intensive, or slow and not memory-intensive.
+  // The function will operate in fast mode, unless the pssm argument is null.
+  if (pssm == NULL) {
+    assert(tree != NULL);
+    assert(bg_freqs != NULL);
+    assert(pv_lookup == NULL);
+  } else {
+    assert(tree == NULL);
+    assert(bg_freqs == NULL);
+    assert(pv_lookup != NULL);
+  }
 
   // keep track of how many positions were scored
   int n_scored = 0;
@@ -757,6 +771,11 @@ int score_sequence_in_alignment(
   char* window_seq = (char *) mm_malloc(sizeof(char) * (window_size + 1));
   window_seq[window_size] = '\0';
   SEQ_T* ref_seq = get_alignment_sequence(ref_seq_index, alignment);
+
+  // Prepare storage for the logodds scores and Booleans for the current window.
+  double* window_logodds = (double*) mm_malloc(sizeof(double) * window_size);
+  BOOLEAN_T* window_gaps = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T) * window_size);
+  BOOLEAN_T* window_ambiguous = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T) * window_size);
 
   // Build a descriptive name for the sequence being scored.
   // If the user provided a sequence ID, use that.
@@ -780,15 +799,45 @@ int score_sequence_in_alignment(
   int i;
   for (i = 0; i < alignment_length - window_size + 1; i++) {
 
-    double log_odds = 0.0;
-    BOOLEAN_T skip_window = FALSE;
-
-    // For each site in the motif window
+    // Fill in the log-odds scores and Booleans for each position in this window.
     int j;
     for (j = 0; j < window_size; j++) {
 
+      // Get the reference character at this position.
+      window_seq[j] = get_seq_char(i + j, ref_seq);
+
+      // Check for a gap at this position.
+      window_gaps[j] = alignment_site_has_gaps(i + j, alignment);
+
+      // Check for ambiguity character at this position.
+      window_ambiguous[j] = alignment_site_ambiguous(i + j, alignment);
+
+      // Compute log-odds quickly or slowly, depending upon availability of the PSSM.
+      if ((window_ambiguous[j] == TRUE) || (window_gaps[j] == TRUE)) {
+	window_logodds[j] = 0.0;
+      } else if (pssm != NULL) {
+	int alignment_col_index;
+	if (get_model_type(models[0]) == SINGLE_MODEL) {
+	  alignment_col_index = alphabet_index(window_seq[j], get_alphabet(FALSE));
+	} else {
+	  get_alignment_col(i + j, alignment_col, alignment);
+	  alignment_col_index = hash_alignment_col(alignment_col, num_sequences);
+	}
+	window_logodds[j] = get_matrix_cell(j, alignment_col_index, pssm);
+      } else {
+	window_logodds[j] = slowly_compute_logodds(i, alignment_col, alignment, 
+						   get_species_names(alignment), tree, bg_freqs,
+						   models[1], models[0]);
+      }
+    }
+
+    // Compute the total log-odds score across the window.
+    double log_odds = 0.0;
+    BOOLEAN_T skip_window = FALSE;
+    for (j = 0; j < window_size; j++) {
+
       // Check for gaps at this site
-      if (alignment_site_has_gaps(i + j, alignment) == TRUE) {
+      if (window_gaps[j] == TRUE) {
 
          // The default is to skip the entire window without printing a score
         if (gap_support == SKIP_GAPS) {
@@ -800,7 +849,7 @@ int score_sequence_in_alignment(
           continue;
         } 
         else if ((gap_support == WILDCARD_GAP) ||
-                   (gap_support == MIN_GAPS)) {
+		 (gap_support == MIN_GAPS)) {
           ;
         } else {
           die("Unrecognized level of gap support: %d\n", gap_support);
@@ -808,29 +857,13 @@ int score_sequence_in_alignment(
       }
 
       // Check for ambiguity characters at this site
-      if (alignment_site_ambiguous(i + j, alignment) == TRUE) {
+      if (window_ambiguous[j] == TRUE) {
         skip_window = TRUE;
         break;
       }
       
-      window_seq[j] = get_seq_char(i + j, ref_seq);
-      int alignment_col_index;
-      if (get_model_type(models[0]) == SINGLE_MODEL) {
-        alignment_col_index = alphabet_index(
-          window_seq[j], 
-          get_alphabet(FALSE)
-        );
-      }
-      else {
-        get_alignment_col(i + j, alignment_col, alignment);
-        alignment_col_index = hash_alignment_col(
-          alignment_col, 
-          num_sequences
-        );
-      }
-
-      // Compute the log-odds scores.
-      log_odds += get_matrix_cell(j, alignment_col_index, pssm);
+      // Sum the log-odds scores.
+      log_odds += window_logodds[j];
       if (verbosity >= DUMP_VERBOSE) {
         fprintf(
           stderr,
@@ -855,11 +888,13 @@ int score_sequence_in_alignment(
       }
 
       // Retrieve the p-value corresponding to this log-odds.
-      if ((int)log_odds >= get_array_length(pv_lookup)) {
-        log_odds = (float)(get_array_length(pv_lookup) - 1);
+      double pvalue = 0.0;
+      if (pssm != NULL) {
+	if ((int)log_odds >= get_array_length(pv_lookup)) {
+	  log_odds = (float)(get_array_length(pv_lookup) - 1);
+	}
+	pvalue = get_array_item((int) log_odds, pv_lookup);
       }
-      double pvalue = get_array_item((int) log_odds, pv_lookup);
-
 
       // Store information about this site.
       if (motif_id != NULL) {
@@ -893,11 +928,12 @@ int score_sequence_in_alignment(
     myfree(full_name);
   }
   myfree(alignment_col);
-  myfree(coord_conv_table);
   myfree(window_seq);
-
+  myfree(window_logodds);
+  myfree(window_gaps);
+  myfree(window_ambiguous);
   return(n_scored);
-}
+} // score_sequence_in_alignment
 
 /*************************************************************************
  * Calculate the log odds score for one position in the given
@@ -910,54 +946,69 @@ int score_sequence_in_alignment(
  * Also, currently, this version scores a single site, whereas
  * the other version of this function scores windows.
  *************************************************************************/
-void slowly_score_sequence_in_alignment(
-					int ref_seq_index,
-					ALIGNMENT_T* alignment,
-					TREE_T* tree,
-					char* seq_name,
-					EVOMODEL_T* fg_model,
-					EVOMODEL_T* bg_model,
-					ARRAY_T* bg_freqs,
-					SCORED_SITES_T* scored_sites
-					) {
+int slowly_score_sequence_in_alignment(
+  int             ref_seq_index,
+  ALIGNMENT_T*    alignment,
+  char*           feature_type,
+  char*           motif_id,
+  TREE_T*         tree,
+  char*           seq_name,
+  int             window_size,
+  EVOMODEL_T**    models,
+  // PSSM
+  // pv_lookup
+  ARRAY_T*        bg_freqs,
+  int*            coord_conv_table,
+  GAP_SUPPORT_T   gap_support,
+  double          gap_cost,
+  // pthresh
+  SCORED_SITES_T* scored_sites
+  )
+{
+  // keep track of how many positions were scored
+  int n_scored = 0;
 
+  // Prepare storage for the string representing 
+  // the current alignment column.
   int alignment_length = get_alignment_length(alignment);
   int num_sequences = get_num_aligned_sequences(alignment);
   char* alignment_col = mymalloc(sizeof(char) * (num_sequences + 1));
 
+  // Prepare storage for the string representing the portion  
+  // of the reference sequence within the window.
+  char* window_seq = (char *) mm_malloc(sizeof(char) * (window_size + 1));
+  window_seq[window_size] = '\0';
   SEQ_T* ref_seq = get_alignment_sequence(ref_seq_index, alignment);
   STRING_LIST_T* seq_names = get_species_names(alignment);
 
-  // Make a table for converting alignment index  
-  // to index for ungapped reference sequence.
-  int* coord_conv_table = make_alignment_to_seq_table(ref_seq_index,
-						      alignment);
+  // Prepare storage for the logodds scores and Booleans for the current window.
+  double* window_logodds = (double*) mm_malloc(sizeof(double) * window_size);
+  BOOLEAN_T* window_gaps = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T) * window_size);
+  BOOLEAN_T* window_ambiguous = (BOOLEAN_T*) mm_malloc(sizeof(BOOLEAN_T) * window_size);
 
+  // Build a descriptive name for the sequence being scored.
   // If the user provided a sequence ID, use that.
+  char* align_name = NULL;
   char* full_name = NULL;
   if (seq_name != NULL) {
     full_name = seq_name;
-  }
-  // Otherwise, construct a name.
+  } 
   else {
     seq_name = get_seq_name(ref_seq);
-    const char* align_name = get_alignment_name(alignment);
-    full_name = (char*)mymalloc(sizeof(char)
-				* (strlen(align_name) + strlen(seq_name) + 2));
+    align_name = get_alignment_name(alignment);
+    full_name = (char*) mm_malloc(
+      sizeof(char) * (strlen(align_name) + strlen(seq_name) + 2)
+    );
     strcpy(full_name, align_name);
     strcat(full_name, ".");
     strcat(full_name, seq_name);
   }
 
-  // Storage for the current character, as a string.
-  char* this_char = mm_malloc(sizeof(char) * 2);
-  this_char[1] = '\0';
-
   // For each site in the alignment 
   int i = 0;
   for (i = 0; i < alignment_length; i++) {
 
-    // The skip gaps without printing a score.
+    // Skip gaps without printing a score.
     if (alignment_site_has_gaps(i, alignment) == TRUE) {
       if (verbosity >= DUMP_VERBOSE) {
 	fprintf(stderr, "Gap at position %d.\n", i);
@@ -965,38 +1016,111 @@ void slowly_score_sequence_in_alignment(
       continue;
     }
 
-    // Compute the foreground and background scores.
-    this_char[0] = get_seq_char(i, ref_seq);
-    double log_odds = slowly_compute_logodds(i, alignment_col, alignment, seq_names, tree, bg_freqs,
-					     fg_model, bg_model);
-    if (verbosity >= DUMP_VERBOSE) {
-      fprintf(stderr, "%d %s %d %6.4g\n",
-	     i, full_name, coord_conv_table[i], log_odds);
+    // Fill in the log-odds scores and Booleans for each position in this window.
+    int j;
+    for (j = 0; j < window_size; j++) {
+
+      // Compute the foreground and background scores.
+      window_seq[j] = get_seq_char(i + j, ref_seq);
+
+      // Check for a gap at this position.
+      window_gaps[j] = alignment_site_has_gaps(i + j, alignment);
+
+      // Check for ambiguity character at this position.
+      window_ambiguous[j] = alignment_site_ambiguous(i + j, alignment);
+
+      window_logodds[j] = slowly_compute_logodds(i, alignment_col, alignment, seq_names, tree, bg_freqs,
+						 models[1], models[0]);
     }
 
-    // Store this site in memory.
-    add_scored_site( 
-		    full_name,
-		    "conservation",
-		    coord_conv_table[i], 
-		    coord_conv_table[i],
-		    coord_conv_table[alignment_length - 1], 
-		    log_odds, 
-		    0,  // pvalue
-		    '.', // strand
-		    "", // motif_id,
-		    this_char,
-		    scored_sites
-		    ); 
+    // Compute the total log-odds score across the window.
+    double log_odds = 0.0;
+    BOOLEAN_T skip_window = FALSE;
+    for (j = 0; j < window_size; j++) {
+
+      // Check for gaps at this site
+      if (window_gaps[j] == TRUE) {
+
+         // The default is to skip the entire window without printing a score
+        if (gap_support == SKIP_GAPS) {
+          skip_window = TRUE;
+          break;
+        } 
+        else if (gap_support == FIXED_GAP_COST) {
+          log_odds -= gap_cost;
+          continue;
+        } 
+        else if ((gap_support == WILDCARD_GAP) ||
+		 (gap_support == MIN_GAPS)) {
+          ;
+        } else {
+          die("Unrecognized level of gap support: %d\n", gap_support);
+        }
+      }
+
+      // Check for ambiguity characters at this site
+      if (window_ambiguous[j] == TRUE) {
+        skip_window = TRUE;
+        break;
+      }
+      
+      // Sum the log-odds scores.
+      log_odds += window_logodds[j];
+      if (verbosity >= DUMP_VERBOSE) {
+        fprintf(
+          stderr,
+          "%s %d\tlog_odds: %6.4g\n",
+          full_name, 
+          coord_conv_table[i + j], 
+          log_odds 
+        );
+      }
+    }
+
+    // Either we are not skipping over gaps or no gaps were encountered.
+    if (skip_window == FALSE) {
+
+      if (verbosity >= HIGH_VERBOSE) {
+        fprintf(
+          stderr,
+          "%s\tlog_odds: %6.4g\n",
+          full_name, 
+          log_odds 
+        );
+      }
+
+      // Store this site in memory.
+      if (motif_id != NULL) {
+	add_scored_site( 
+			full_name,
+			feature_type,
+			coord_conv_table[i], 
+			coord_conv_table[i + window_size - 1],
+			coord_conv_table[alignment_length - 1], 
+			log_odds, 
+			0,  // pvalue
+			'.', // strand
+			"", // motif_id,
+			window_seq,
+			scored_sites
+			); 
+      } else {
+	increment_total_sites(scored_sites);
+      }
+      n_scored++;
+    }
   }
 
-  // Memory clean up
+  // Clean up memory.
   if (full_name != seq_name) {
     myfree(full_name);
   }
-  free_string_list(seq_names);
   myfree(alignment_col);
-  myfree(coord_conv_table);
+  myfree(window_seq);
+  myfree(window_logodds);
+  myfree(window_gaps);
+  myfree(window_ambiguous);
+  return(n_scored);
 } // slowly_score_sequence_in_alignment
 
 /*************************************************************************

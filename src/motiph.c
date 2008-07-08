@@ -559,9 +559,11 @@ int main(int argc, char *argv[]) {
         alignment, 
         motif_name, 
         motif->id,
+	NULL, // tree
         seq_name, 
         window_size,
         models, 
+	NULL, // background frequencies
         pssm,
         pv_lookup,
         coord_conv_table,

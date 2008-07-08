@@ -364,9 +364,11 @@ int main(int argc, char *argv[]) {
 				  alignment, 
 				  "conservation", 
 				  NULL, // motif_id
+				  NULL, // tree
 				  seq_name, 
 				  window_size,
 				  models, 
+				  NULL, // background frequencies
 				  pssm,
 				  pv_lookup,
 				  coord_conv_table,
@@ -385,11 +387,16 @@ int main(int argc, char *argv[]) {
       slowly_score_sequence_in_alignment(
 					 0, // Use 1st seq in alignment.
 					 alignment,
+					 "conservation", // feature type
+					 "shadow", // motif ID (FIXME?)
 					 tree,
 					 seq_name,
-					 models[1], // foreground
-					 models[0], // background
+					 1, // Window size
+					 models, // 0 = background, 1 = foreground
 					 bg_freqs,
+					 coord_conv_table,
+					 gap_support,
+					 gap_cost,
 					 site_list
 					 );
     }

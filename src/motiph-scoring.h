@@ -70,9 +70,11 @@ int score_sequence_in_alignment(
   ALIGNMENT_T*    alignment,
   char*           feature_type,
   char*           motif_id,
+  TREE_T*         tree,
   char*           seq_name,
   int             window_size,
   EVOMODEL_T**    models,
+  ARRAY_T*        bg_freqs,
   MATRIX_T*       pssm,
   ARRAY_T*        pv_lookup,
   int*            coord_conv_table,
@@ -93,16 +95,21 @@ int score_sequence_in_alignment(
  * Also, currently, this version scores a single site, whereas
  * the other version of this function scores windows.
  *************************************************************************/
-void slowly_score_sequence_in_alignment(
-  int ref_seq_index,
-  ALIGNMENT_T* alignment,
-  TREE_T* tree,
-  char* seq_name,
-  EVOMODEL_T* fg_model,
-  EVOMODEL_T* bg_model,
-  ARRAY_T* bg_freqs,
+int slowly_score_sequence_in_alignment(
+  int             ref_seq_index,
+  ALIGNMENT_T*    alignment,
+  char*           feature_type,
+  char*           motif_id,
+  TREE_T*         tree,
+  char*           seq_name,
+  int             window_size,
+  EVOMODEL_T**    models,
+  ARRAY_T*        bg_freqs,
+  int*            coord_conv_table,
+  GAP_SUPPORT_T   gap_support,
+  double          gap_cost,
   SCORED_SITES_T* scored_sites
-);
+  );
 
 /*************************************************************************
  *  Build a position specific scoring matrix (PSSM) for an alignment
