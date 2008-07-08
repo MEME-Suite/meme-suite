@@ -616,7 +616,7 @@ BOOLEAN_T alignment_site_ambiguous(int index, ALIGNMENT_T* alignment) {
   int i = 0;
   for (i = 0; i < alignment->num_sequences; i++) {
     char c = get_seq_char(index, alignment->sequences[i]);
-    if (alphabet_index(c, alphabet) > (get_alph_size(ALPH_SIZE) - 1)) {
+    if (is_ambiguous(c)) {
       return(TRUE);
     }
   }
