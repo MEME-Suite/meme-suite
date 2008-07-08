@@ -297,7 +297,7 @@ void print_scored_sites
   check_null_sites(site_list);
 
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Printing %d sites.\n", site_list->num_sites);
+    fprintf(stderr, "Printing %d out of %d sites.\n", site_list->num_sites, site_list->total_sites);
   }
 
   char* current_sequence = NULL;
