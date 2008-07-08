@@ -32,7 +32,7 @@ cegrant.dvi: cegrant.tex
 	latex $*
 
 %.pdf: %.dvi
-	dvipdf $*.dvi
+	dvipdf -sPAPERSIZE=letter $*.dvi
 	dvips $* -o $*.ps
 
 
