@@ -597,40 +597,30 @@ ARRAY_T* get_alignment_freqs(ALIGNMENT_T* alignment) {
  *  Does a column of an alignment contain gaps?
  ****************************************************************************/
 BOOLEAN_T alignment_site_has_gaps(int index, ALIGNMENT_T* alignment) {
-  char c = 0;
-  int i = 0;
-  BOOLEAN_T result = FALSE;
 
-  // For the given site index check
-  // if any of the sequences contains a gap character
+  int i = 0;
   for (i = 0; i < alignment->num_sequences; i++) {
-    c = get_seq_char(index, alignment->sequences[i]);
+    char c = get_seq_char(index, alignment->sequences[i]);
     if (c == '-' || c == '.') {
-      result = TRUE;
-      break;
+      return(TRUE);
     }
   }
-  return result;
+  return(FALSE);
 }
 
 /****************************************************************************
  *  Does a column of an alignment contain any ambiguity codes?
  ****************************************************************************/
 BOOLEAN_T alignment_site_ambiguous(int index, ALIGNMENT_T* alignment) {
-  char c = 0;
-  int i = 0;
-  BOOLEAN_T result = FALSE;
 
-  // For the given site index check
-  // if any of the sequences contains a gap character
+  int i = 0;
   for (i = 0; i < alignment->num_sequences; i++) {
-    c = get_seq_char(index, alignment->sequences[i]);
+    char c = get_seq_char(index, alignment->sequences[i]);
     if (alphabet_index(c, alphabet) > (get_alph_size(ALPH_SIZE) - 1)) {
-      result = TRUE;
-      break;
+      return(TRUE);
     }
   }
-  return result;
+  return(FALSE);
 }
 
 /****************************************************************************
