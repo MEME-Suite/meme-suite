@@ -85,33 +85,6 @@ int score_sequence_in_alignment(
 );
 
 /*************************************************************************
- * Calculate the log odds score for one position in the given
- * alignment using the given foreground and background model.
- *
- * This version of the function does use a p-value lookup table.
- * Therefore, it is much slower but takes up less memory and hence
- * works for larger trees.
- *
- * Also, currently, this version scores a single site, whereas
- * the other version of this function scores windows.
- *************************************************************************/
-int slowly_score_sequence_in_alignment(
-  int             ref_seq_index,
-  ALIGNMENT_T*    alignment,
-  char*           feature_type,
-  char*           motif_id,
-  TREE_T*         tree,
-  char*           seq_name,
-  int             window_size,
-  EVOMODEL_T**    models,
-  ARRAY_T*        bg_freqs,
-  int*            coord_conv_table,
-  GAP_SUPPORT_T   gap_support,
-  double          gap_cost,
-  SCORED_SITES_T* scored_sites
-  );
-
-/*************************************************************************
  *  Build a position specific scoring matrix (PSSM) for an alignment
  *  and an array of evolutionary models. The first model in the array
  *  is assumed to be the background model. The PSSM will have one row

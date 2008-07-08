@@ -384,21 +384,24 @@ int main(int argc, char *argv[]) {
 
     // No pvalues; don't precompute and store scores.  Much slower.
     else {
-      slowly_score_sequence_in_alignment(
-					 0, // Use 1st seq in alignment.
-					 alignment,
-					 "conservation", // feature type
-					 "shadow", // motif ID (FIXME?)
-					 tree,
-					 seq_name,
-					 1, // Window size
-					 models, // 0 = background, 1 = foreground
-					 bg_freqs,
-					 coord_conv_table,
-					 gap_support,
-					 gap_cost,
-					 site_list
-					 );
+      score_sequence_in_alignment(
+				  0, // Use 1st seq in alignment.
+				  alignment,
+				  "conservation", // feature type
+				  "shadow", // motif ID (FIXME?)
+				  tree,
+				  seq_name,
+				  1, // Window size
+				  models, // 0 = background, 1 = foreground
+				  bg_freqs,
+				  NULL, // pssm
+				  NULL, // pv_lookup
+				  coord_conv_table,
+				  gap_support,
+				  gap_cost,
+				  0, // pthresh
+				  site_list
+				  );
     }
 
     free_string_list(alignment_species);
