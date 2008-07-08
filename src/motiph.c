@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T use_file_list = FALSE;
   char* bg_filename = NULL;
   char* motif_name = "motif"; // Use this motif name in the output.
-  char* seq_name = NULL;      // Use this sequence name in the output.
+  char* seq_name = NULL;      // Specify which sequence to use in the alignment.
   STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-6;
   double gap_cost = 0.0;
