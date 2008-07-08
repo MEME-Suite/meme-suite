@@ -68,7 +68,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  // Define command line options. (FIXME: Repeated code)
+  // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
   int n_options = 22;
@@ -603,8 +603,6 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Clean up.
    **********************************************/
-  // TLB may have encountered a memory corruption bug here
-  // CEG has not been able to reproduce it. valgrind says all is well.
   free_object_list(free_array, alignment_col_freqs_list);
   free_array(bg_freqs);
   free_tree(TRUE, tree);
