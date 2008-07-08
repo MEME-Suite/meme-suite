@@ -250,7 +250,7 @@ int main(int argc, char *argv[]) {
    ****************************************************/
   FILE* gff_file = NULL;
   if (gff_filename != NULL) {
-    if (open_file(gff_filename, "w", FALSE, "GFF", "GFF", &gff_file) == 0) {
+    if (open_file(gff_filename, "w", TRUE, "GFF", "GFF", &gff_file) == 0) {
       exit(1);
     }
   }
@@ -367,7 +367,7 @@ int main(int argc, char *argv[]) {
 				  0, // Use 1st seq in alignment.
 				  alignment, 
 				  "conservation", 
-				  NULL, // motif_id
+				  "shadow", // motif_id
 				  NULL, // tree
 				  seq_name, 
 				  window_size,
