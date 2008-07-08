@@ -133,11 +133,11 @@ $ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
     "motiph/fimo-motif23.txt");
 
 # Test shadow 
-#  &test_program($update, $continue, "shadow", 
-#  "--pthresh 0.01 --bg 2.0"
-#    . " motiph/spiked.aln"
-#    . " motiph/yeast.tree",
-#    "motiph/shadow.gff");
+&test_program($update, $continue, "shadow", 
+  "--pthresh 0.1 --bg 2.0 --gff -"
+    . " motiph/spiked.aln"
+    . " motiph/yeast.tree",
+    "motiph/shadow.gff");
 
 # Test tomtom (2 distance measures)
 &test_program($update, $continue, "tomtom", 
