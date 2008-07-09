@@ -337,7 +337,7 @@ int main(int argc, char *argv[]) {
 					    alignment_species,
 					    window_size + 1, 
 					    models, 
-					    tree, 
+					    trimmed_tree, 
 					    gap_support
 					    );
       if (verbosity >= HIGH_VERBOSE) {
@@ -393,7 +393,7 @@ int main(int argc, char *argv[]) {
 				  alignment,
 				  "conservation", // feature type
 				  "shadow", // motif ID (FIXME?)
-				  tree,
+				  trimmed_tree,
 				  seq_name,
 				  1, // Window size
 				  models, // 0 = background, 1 = foreground
@@ -409,6 +409,7 @@ int main(int argc, char *argv[]) {
     }
 
     free_string_list(alignment_species);
+    free_tree(TRUE, trimmed_tree);
     free_string_list(tree_species);
     free_alignment(alignment);
     if (models != NULL) {
