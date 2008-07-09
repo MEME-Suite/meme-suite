@@ -213,6 +213,12 @@ If the p-value of a match is greater than this value,
 then the match will not be printed.
 The default threshold is 1e-6.
 </xsl:template>
+<xsl:template match="command-option[@name='no-qvalue']">
+<code>--no-qvalue</code>
+- Do not compute a q-value for each p-value.  The q-value 
+calculation is that of Benjamini and Hochberg (1995).
+By default, q-values are computed.
+</xsl:template>
 <xsl:template match="command-option[@name='p-thresh']">
 <code>--p-thresh <i>&lt;float&gt;</i></code>
 - The <code>--p-thresh</code> switch
