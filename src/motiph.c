@@ -58,7 +58,6 @@ int main(int argc, char *argv[]) {
   COLUMN_FREQS_TYPE_T column_freqs_type = SIMULATED_COL_FREQS;
   BOOLEAN_T use_halpern_bruno = FALSE;
   BOOLEAN_T print_col_freqs = FALSE;
-  BOOLEAN_T print_trimmed_tree = FALSE;
   OBJECT_LIST_T* alignment_col_freqs_list = NULL;
   char* ustar_label = NULL;	// TLB; create uniform star tree
 
@@ -71,7 +70,7 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 22;
+  int n_options = 21;
   cmdoption const motiph_options[] = {
     {"list", NO_VALUE},
     {"hb", NO_VALUE},
@@ -91,7 +90,6 @@ int main(int argc, char *argv[]) {
     {"sequence-name", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"print-col-freqs", NO_VALUE},
-    {"print-trimmed-tree", NO_VALUE},
     {"qvalue", NO_VALUE},
     {"gff", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
@@ -130,7 +128,6 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --print-col-freqs\n");
-  strcat(usage, "     --print-trimmed-tree\n");
   strcat(usage, "     --qvalue\n");
   strcat(usage, "     --gff <filename>\n");
   strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
@@ -231,8 +228,6 @@ int main(int argc, char *argv[]) {
       pseudocount = atof(option_value);
     } else if (strcmp(option_name, "print-col-freqs") == 0){
       print_col_freqs = TRUE;
-    } else if (strcmp(option_name, "print-trimmed-tree") == 0){
-      print_trimmed_tree = TRUE;
     } else if (strcmp(option_name, "qvalue") == 0) {
       compute_qvalues = TRUE;
     } else if (strcmp(option_name, "gff") == 0) {
@@ -429,15 +424,6 @@ int main(int argc, char *argv[]) {
         );
       }
       ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
-
-      // Print the tree and then exit?  (Needed for testing Monkey.)
-      if (print_trimmed_tree) {
-        trimmed_tree = trim_tree_to_alignment(tree, alignment);
-        fprintf(stdout, "%s ", filename);
-        write_tree(trimmed_tree, stdout);
-        free_tree(TRUE, trimmed_tree);
-        continue;      // get next alignment
-      }
 
       // Get the names of the species in the alignment.
       alignment_species = get_species_names(alignment);
