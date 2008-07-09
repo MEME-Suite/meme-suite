@@ -1,5 +1,6 @@
 #ifndef PSSM_H
 #define PSSM_H
+#include "mhmm-state.h"
 
 //
 // Range of integral score values for a PSSM column.
