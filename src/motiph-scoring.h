@@ -47,21 +47,6 @@ double site_likelihood(
 
 /*************************************************************************
  * Calculate the log odds score for each motif-sized window at each 
- * site in the sequence using the given motif and background nucleotide 
- * frequencies.
- *************************************************************************/
-void score_sequence(
-  SEQ_T*          seq,
-  MOTIF_T*        motif,
-  ARRAY_T*        bg_freqs,
-  char*           feature_type,
-  char*           seq_name,
-  double          pthresh,
-  SCANNED_SEQUENCE_T* scanned_seq
-);
-
-/*************************************************************************
- * Calculate the log odds score for each motif-sized window at each 
  * site in the specified sequence of the alignment using the given model.
  * Returns number of sites scored (not skipped).
  *************************************************************************/
