@@ -152,6 +152,13 @@ BOOLEAN_T read_one_fasta
   // Allocate the new sequence object.
   *sequence = allocate_seq(name, desc, 0, buffer);
   myfree(buffer);
+
+  // Tell the user what's up.
+  if (verbosity >= DUMP_VERBOSE) {
+    fprintf(stderr, 
+	    "Read sequence %s of length %d.\n",
+	    get_seq_name(*sequence), get_seq_length(*sequence));
+  }
   return(TRUE);
 }
 
