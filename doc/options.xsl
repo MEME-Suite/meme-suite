@@ -25,9 +25,9 @@ but the weak motifs will never appear in any matches.
 <xsl:template match="command-option[@name='bgfile']">
 <code>--bgfile <i>&lt;bfile&gt;</i></code>
 - Read background frequencies from <code><i>&lt;bfile&gt;</i></code>. 
-The default is to use frequencies embedded in the applilcation 
+The default is to use frequencies embedded in the application 
 from the non-redundant database.
-If the argument is the keyword <code>motif-file</code>
+If the argument is the keyword <code>motif-file</code>, then
 the frequencies will be taken from the motif file.
 </xsl:template>
 <xsl:template match="command-option[@name='comp']">
