@@ -30,7 +30,6 @@ extern char alphabet[];
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-static TREE_T* trim_tree_to_alignment(TREE_T* tree, ALIGNMENT_T* alignment);
 static ARRAY_T* read_bg_from_file(char* bg_filename);
 static ARRAY_T* read_bg_from_alignment(
   ALIGNMENT_T* alignment, 
@@ -233,6 +232,13 @@ int main(int argc, char *argv[]) {
     tree = read_tree_from_file(tree_filename);
   }
 
+  // Verify that the tree doesn't have duplicate species.
+  STRING_LIST_T* tree_ids = make_leaf_list(tree);
+  if (has_duplicates("Duplicate IDs in tree:", tree_ids)) {
+    exit(1);
+  }
+  free_string_list(tree_ids);
+
   /**********************************************
    * Determine the background frequencies if 
    * background file provided.
@@ -275,27 +281,30 @@ int main(int argc, char *argv[]) {
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Read alignment from %s.\n", filename);
     }
+
+    // Make sure there are no duplicates.
     STRING_LIST_T* alignment_species = get_species_names(alignment);
+    if (has_duplicates("Duplicate IDs in alignment:", alignment_species)) {
+      exit(1);
+    }
 
     // Trim the tree, eliminating species not in this alignment.
-    TREE_T* trimmed_tree = trim_tree_to_alignment(tree, alignment);
+    TREE_T* trimmed_tree = trim_tree(TRUE, tree, alignment_species);
+    if (verbosity >= HIGH_VERBOSE) {
+      fprintf(stderr, "Trimmed tree: ");
+      write_tree(trimmed_tree, stderr);
+    }
     STRING_LIST_T* tree_species = make_leaf_list(trimmed_tree);
 
-    // Test that every species in the alignment is also in the tree.
-    if (!equal_string_lists(FALSE, alignment_species, tree_species)) {
-      fprintf(stderr, 
-	      "Skipping alignment %s due to mismatched species lists.\n",
-	      filename);
-      fprintf(stderr, "Alignment species: ");
-      write_string_list(" ", alignment_species, stderr);
-      fprintf(stderr, "Tree species: ");
-      write_string_list(" ", tree_species, stderr);
-      break;      
-    }
+    // Trim the alignment, eliminating species not in this tree.
+    ALIGNMENT_T* trimmed_alignment = remove_alignment_seqs(tree_species, alignment);
+    free_alignment(alignment);
+    free_string_list(tree_species);
+    alignment_species = get_species_names(trimmed_alignment);
 
     // Take background freq. from alignment if no background file specified.
     if (bg_freqs == NULL) {
-      bg_freqs = read_bg_from_alignment(alignment, model_type);
+      bg_freqs = read_bg_from_alignment(trimmed_alignment, model_type);
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(stderr, "Read background frequencies from alignment.\n");
       } 
@@ -303,7 +312,7 @@ int main(int argc, char *argv[]) {
 
     // Build a table for converting the index into the alignment 
     // to an index into ungapped reference sequence.
-    int* coord_conv_table = make_alignment_to_seq_table( 0, alignment);
+    int* coord_conv_table = make_alignment_to_seq_table( 0, trimmed_alignment);
 
     // Build the background model using the equilibrium frequencies
     // from the alignment and the background mutation rate.
@@ -365,7 +374,7 @@ int main(int argc, char *argv[]) {
 
       score_sequence_in_alignment(
 				  0, // Use 1st seq in alignment.
-				  alignment, 
+				  trimmed_alignment, 
 				  "conservation", 
 				  "shadow", // motif_id
 				  NULL, // tree
@@ -390,7 +399,7 @@ int main(int argc, char *argv[]) {
     else {
       score_sequence_in_alignment(
 				  0, // Use 1st seq in alignment.
-				  alignment,
+				  trimmed_alignment,
 				  "conservation", // feature type
 				  "shadow", // motif ID (FIXME?)
 				  trimmed_tree,
@@ -410,8 +419,7 @@ int main(int argc, char *argv[]) {
 
     free_string_list(alignment_species);
     free_tree(TRUE, trimmed_tree);
-    free_string_list(tree_species);
-    free_alignment(alignment);
+    free_alignment(trimmed_alignment);
     if (models != NULL) {
       int model_index;
       for (model_index = 0; model_index < (window_size + 1); model_index++) {
@@ -534,17 +542,3 @@ static ARRAY_T* read_bg_from_alignment(
   return bg_freqs;
 }
 
-TREE_T* trim_tree_to_alignment(TREE_T* tree, ALIGNMENT_T* alignment) {
-
-  // Trim species from the tree that aren't in the alignment.
-  STRING_LIST_T* species_names = get_species_names(alignment);
-  TREE_T* trimmed_tree = trim_tree(TRUE, tree, species_names);
-  free_string_list(species_names);
-  if (verbosity >= HIGH_VERBOSE) {
-    fprintf(stderr, "Trimmed tree: ");
-    write_tree(trimmed_tree, stderr);
-  }
-
-  return trimmed_tree;
-
-}

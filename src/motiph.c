@@ -31,7 +31,6 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 // Nucleotide alphabet order as in motif.h
 extern char alphabet[];
 
-static TREE_T* trim_tree_to_alignment(TREE_T* tree, ALIGNMENT_T* alignment);
 static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
 
 /*************************************************************************
@@ -262,12 +261,16 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Read the phylogenetic tree.
    **********************************************/
-  char* tree_filename = NULL;
-  TREE_T* tree = NULL;
-  TREE_T* trimmed_tree = NULL;
-  tree_filename = argv[option_index];
+  char* tree_filename = argv[option_index];
   option_index++;
-  tree = read_tree_from_file(tree_filename);
+  TREE_T* tree = read_tree_from_file(tree_filename);
+
+  // Verify that the tree doesn't have duplicate species.
+  STRING_LIST_T* tree_ids = make_leaf_list(tree);
+  if (has_duplicates("Duplicate IDs in tree:", tree_ids)) {
+    exit(1);
+  }
+  free_string_list(tree_ids);
 
   /**********************************************
    * Read the motifs.
@@ -401,37 +404,45 @@ int main(int argc, char *argv[]) {
       use_halpern_bruno
     );
 
-    STRING_LIST_T* alignment_species = NULL;
     MATRIX_T* pssm = NULL;
     ARRAY_T* alignment_col_freqs = NULL;
     ARRAY_T* pv_lookup = NULL;
     OBJECT_LIST_T* pssm_list = new_object_list();
     OBJECT_LIST_T* pv_lookup_list = new_object_list();
-    int file_index;
 
-    SCORED_SITES_T* site_list;
-    site_list = new_scored_sites();
+    SCORED_SITES_T* site_list = new_scored_sites();
 
     // Consider each alignment in turn.
+    int file_index;
     for(file_index = 0; file_index < num_filenames; file_index++) { 
+
+      // Get the next alignment.
       char* filename = get_nth_string(file_index, filenames);
-
-      if (verbosity >= NORMAL_VERBOSE && !(file_index % 100)) {
-        fprintf(
-          stderr, 
-          "Using alignment file number %d of %d total files.\n",
-          file_index+1, num_filenames
-        );
-      }
       ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
+      if (verbosity >= NORMAL_VERBOSE) {
+	fprintf(stderr, "Read alignment from %s.\n", filename);
+      }
 
-      // Get the names of the species in the alignment.
-      alignment_species = get_species_names(alignment);
+      // Make sure there are no duplicates.
+      STRING_LIST_T* alignment_species = get_species_names(alignment);
+      if (has_duplicates("Duplicate IDs in alignment:", alignment_species)) {
+	exit(1);
+      }
 
-      // FIXME If the alignment contains species that are not
-      // also in the tree memory can be corrupted.
-      // Test that every species in the alignment is also in the tree.
-      // Die with error message if this is not true.
+      // Trim the tree, eliminating species not in this alignment.
+      TREE_T* trimmed_tree = trim_tree(TRUE, tree, alignment_species);
+      if (verbosity >= NORMAL_VERBOSE) {
+	fprintf(stderr, "Trimmed tree: ");
+	write_tree(trimmed_tree, stderr);
+      }
+      STRING_LIST_T* tree_species = make_leaf_list(trimmed_tree);
+
+      // Trim the alignment, eliminating species not in this tree.
+      ALIGNMENT_T* trimmed_alignment = remove_alignment_seqs(tree_species, alignment);
+      free_alignment(alignment);
+      free_string_list(tree_species);
+      free_string_list(alignment_species);
+      alignment_species = get_species_names(trimmed_alignment);
 
       // Try to retrieve the pre-computed PSSM from memory.
       pssm = (MATRIX_T*)retrieve_object(alignment_species, pssm_list);
@@ -442,9 +453,6 @@ int main(int argc, char *argv[]) {
           fprintf(stderr, "Building PSSM for %s.\n",
           combine_string_list(alignment_species, "-"));
         }
-
-        // Trim the tree to match the species in the alignment.
-        trimmed_tree = trim_tree_to_alignment(tree, alignment);
 
         // TLB; Convert the tree to a uniform star tree with
         // the target sequence at its center.
@@ -538,11 +546,11 @@ int main(int argc, char *argv[]) {
 
       // Build a table for converting the index into the alignment 
       // to an index into ungapped reference sequence.
-      int* coord_conv_table = make_alignment_to_seq_table(0, alignment);
+      int* coord_conv_table = make_alignment_to_seq_table(0, trimmed_alignment);
 
       n_scored += score_sequence_in_alignment(
         0, 
-        alignment, 
+        trimmed_alignment, 
         motif_name, 
         motif->id,
 	NULL, // tree
@@ -558,7 +566,7 @@ int main(int argc, char *argv[]) {
         pthresh,
 	site_list
       );
-      free_alignment(alignment);
+      free_alignment(trimmed_alignment);
     } // score current alignment
 
     // Compute q-values, if requested.
@@ -623,19 +631,3 @@ static void print_col_frequencies(
       get_array_item(i, alignment_column_freqs));
   }
 } // print_col_freqs
-
-
-TREE_T* trim_tree_to_alignment(TREE_T* tree, ALIGNMENT_T* alignment) {
-
-  // Trim species from the tree that aren't in the alignment.
-  STRING_LIST_T* species_names = get_species_names(alignment);
-  TREE_T* trimmed_tree = trim_tree(TRUE, tree, species_names);
-  free_string_list(species_names);
-  if (verbosity >= HIGH_VERBOSE) {
-    fprintf(stderr, "Trimmed tree: ");
-    write_tree(trimmed_tree, stderr);
-  }
-
-  return trimmed_tree;
-
-}
