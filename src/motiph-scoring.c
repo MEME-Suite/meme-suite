@@ -655,7 +655,7 @@ int score_sequence_in_alignment(
       }
     }
     if (skip_window == TRUE) {
-      if (verbosity >= HIGH_VERBOSE) {
+      if (verbosity >= DUMP_VERBOSE) {
 	fprintf(stderr, "Skipping sequence %s position %d (%s) due to ambiguity or gap.\n",
 		full_name, i, window_seq);
       }
