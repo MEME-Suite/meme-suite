@@ -277,7 +277,7 @@ METAMEME_LIBS = libmetameme.la
 METAMEME_PROGS = beadstring ceqlogo clustalw-io clustalw2fasta draw-mhmm \
                  fasta-io fimo fitevd gendb log-hmm meme-io mhmm mhmm-io mhmme \
                  mhmms mhmmscan motiph pmp_bf shadow tomtom tree qvalue \
-                 reduce-alignment remove-alignment-gaps
+                 reduce-alignment remove-alignment-gaps reconcile-tree-alignment
 
 # Describe the dependencies and build options for each executable
 beadstring_SOURCES = beadstring.c
@@ -337,6 +337,9 @@ shadow_LDADD = $(METAMEME_LIBS)
 qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
 qvalue_SOURCES = qvalue.c 
 qvalue_LDADD = $(METAMEME_LIBS) -lm
+reconcile_tree_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
+reconcile_tree_alignment_SOURCES = reconcile-tree-alignment.c 
+reconcile_tree_alignment_LDADD = $(METAMEME_LIBS) -lm
 reduce_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
 reduce_alignment_SOURCES = reduce-alignment.c 
 reduce_alignment_LDADD = $(METAMEME_LIBS) -lm
@@ -349,7 +352,6 @@ tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
 tree_SOURCES = tree.c
 tree_CFLAGS = -DMAIN $(AM_CFLAGS)
 tree_LDADD = $(METAMEME_LIBS) 
-
 
 # Build the source common to all the metameme binaries into a library
 libmetameme_la_SOURCES = \
