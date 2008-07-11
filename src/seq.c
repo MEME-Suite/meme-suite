@@ -182,6 +182,39 @@ int* get_gc_sequence
 }
 
 /**************************************************************************
+ * Copy a sequence object.  Memory must be freed by caller.
+ **************************************************************************/
+SEQ_T* copy_sequence
+  (SEQ_T* source_sequence)
+{
+  // Allocate the sequence object.
+  SEQ_T* new_sequence = allocate_seq(source_sequence->name,
+				     source_sequence->desc,
+				     source_sequence->offset,
+				     source_sequence->sequence);
+
+  // Copy additional fields.
+  new_sequence->weight = source_sequence->weight;
+  new_sequence->is_complete = source_sequence->is_complete;
+  if (source_sequence->intseq != NULL) {
+    new_sequence->intseq = (int*)mm_malloc(sizeof(int) * source_sequence->length);
+    int i;
+    for (i = 0; i < source_sequence->length; i++) {
+      new_sequence->intseq[i] = source_sequence->intseq[i];
+    }
+  }
+  if (source_sequence->gc != NULL) {
+    new_sequence->gc = (int*)mm_malloc(sizeof(int) * source_sequence->length);
+    int i;
+    for (i = 0; i < source_sequence->length; i++) {
+      new_sequence->gc[i] = source_sequence->gc[i];
+    }
+  }
+
+  return(new_sequence);
+}
+
+/**************************************************************************
  * Sometimes a sequence object contains only a portion of the actual
  * sequence.  This function tells whether or not the end of this
  * sequence object corresponds to the end of the actual sequence.

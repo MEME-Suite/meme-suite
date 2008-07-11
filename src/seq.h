@@ -61,6 +61,12 @@ int* get_gc_sequence
   (SEQ_T* a_sequence);
 
 /**************************************************************************
+ * Copy a sequence object.  Memory must be freed by caller.
+ **************************************************************************/
+SEQ_T* copy_sequence
+  (SEQ_T* source_sequence);
+
+/**************************************************************************
  * Sometimes a sequence object contains only a portion of the actual
  * sequence.  This function tells whether or not the end of this
  * sequence object corresponds to the end of the actual sequence.
