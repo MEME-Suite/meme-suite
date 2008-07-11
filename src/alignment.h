@@ -143,6 +143,16 @@ ALIGNMENT_T* remove_alignment_gaps
    ALIGNMENT_T* alignment);
 
 /****************************************************************************
+ * Remove from an alignment any sequence whose ID is not in a given list.
+ *
+ * N.B. It is NOT an error for the given list to contain sequence IDs that 
+ * are not in the alignment.
+ ****************************************************************************/
+ALIGNMENT_T* remove_alignment_seqs
+  (STRING_LIST_T* seqs_to_keep,
+   ALIGNMENT_T*   alignment);
+
+/****************************************************************************
  * Read an alignment from a file.  Sort the sequences by sequence name.
  ****************************************************************************/
 ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort);

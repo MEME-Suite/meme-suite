@@ -11,6 +11,7 @@
 #include "alignment.h"
 #include "alphabet.h"
 #include "utils.h"
+#include "string-list.h"
 #include "object-list.h"
 #include "clustalw-io.h"
 
@@ -475,7 +476,6 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
     }
 
     // Read the alignment
-    //ALIGNMENT_T* alignment = read_alignment_from_clustalw_file(filename);
     ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
     STRING_LIST_T* alignment_species = get_species_names(alignment);
 
@@ -810,6 +810,63 @@ ALIGNMENT_T* remove_alignment_gaps
 }
 
 /****************************************************************************
+ * Remove from an alignment any sequence whose ID is not in a given list.
+ *
+ * N.B. It is NOT an error for the given list to contain sequence IDs that 
+ * are not in the alignment.
+ ****************************************************************************/
+ALIGNMENT_T* remove_alignment_seqs
+  (STRING_LIST_T* seqs_to_keep,
+   ALIGNMENT_T*   alignment)
+{
+  // Extract the names of the sequences in the alignment.
+  STRING_LIST_T* alignment_species = get_species_names(alignment);
+  int num_species = get_num_strings(alignment_species);
+
+  // Count how many sequences will be in the new alignment.
+  int i_species;
+  int num_final = 0;
+  for (i_species = 0; i_species < num_species; i_species++) {
+    char* this_species = get_nth_string(i_species, alignment_species);
+
+    if (have_string(this_species, seqs_to_keep)) {
+      num_final++;
+    } else {
+      if (verbosity >= NORMAL_VERBOSE) {
+	fprintf(stderr, "Removing %s from alignment.\n", this_species);
+      }
+    }
+  }
+
+  // Allocate space for the new sequences.
+  SEQ_T** new_sequences = (SEQ_T**)mm_malloc(num_final * sizeof(SEQ_T*));
+
+  // Copy the sequences.
+  int final_index = 0;
+  for (i_species = 0; i_species < num_species; i_species++) {
+    char* this_species = get_nth_string(i_species, alignment_species);
+
+    // If the requested ID is in the alignment, then copy over the sequence.
+    if (have_string(this_species, alignment_species)) {
+      SEQ_T* this_seq 
+	= get_alignment_sequence_by_name(this_species, alignment);
+      new_sequences[final_index] = copy_sequence(this_seq);
+      final_index++;
+    }
+  }
+
+  // Allocate and return the new alignment.
+  ALIGNMENT_T* new_alignment
+    = allocate_alignment(get_alignment_name(alignment),
+			 get_alignment_description(alignment),
+			 num_final,
+			 new_sequences,
+			 get_consensus_string(alignment));
+
+  return(new_alignment);
+}
+
+/****************************************************************************
  * Read an alignment from a file.  Sort the sequences by sequence name if
  * requested.
  ****************************************************************************/
@@ -862,4 +919,3 @@ void free_alignment(ALIGNMENT_T* alignment) {
     myfree(alignment);
   }
 }
-
