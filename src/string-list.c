@@ -725,6 +725,65 @@ BOOLEAN_T equal_string_lists
   return(TRUE);
 }
 
+/*************************************************************************
+ * Test whether a given string list contains duplicates.
+ *
+ * Optionally, print the duplicated strings to stderr.
+ *************************************************************************/
+BOOLEAN_T has_duplicates
+  (char*          message, // If message == "", then don't print the list to stderr.
+   STRING_LIST_T* my_list)
+{
+  BOOLEAN_T return_value = FALSE;
+  BOOLEAN_T printed_message = FALSE;
+
+  check_null_list(my_list);
+
+  // Consider each string in the list.
+  int i_string;
+  int num_strings = get_num_strings(my_list);
+  for (i_string = 0; i_string < num_strings; i_string++) {
+    char* first_string = get_nth_string(i_string, my_list);
+
+    // If a string appears more than twice, just print it the first time.
+    BOOLEAN_T already_printed = FALSE;
+
+    // Look for another occurrence of this string.
+    int j_string;
+    for (j_string = 0; j_string < num_strings; j_string++) {
+      char* second_string = get_nth_string(j_string, my_list);
+
+      // Are the strings the same, but with different indices?
+      if ((i_string != j_string) && 
+	  (strcmp(first_string, second_string) == 0)) {
+	return_value = TRUE;
+
+	// If requested, print the string.
+	if ((strcmp(message, "") != 0)
+	    && (already_printed == FALSE)) {
+
+	  // Print the initial message, if one is given.
+	  if (printed_message == FALSE) {
+	    fprintf(stderr, "%s", message);
+	    printed_message = TRUE;
+	  }
+
+	  fprintf(stderr, " %s", first_string);
+	  already_printed = TRUE;
+	}
+      }
+    }
+  }
+
+  // Print the final EOL.  
+  if (strcmp(message, "") != 0) {
+    fprintf(stderr, "\n");
+  }
+
+  return(return_value);
+}
+
+
 /*
  * Local Variables:
  * mode: c

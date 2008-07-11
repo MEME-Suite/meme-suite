@@ -194,6 +194,15 @@ BOOLEAN_T equal_string_lists
    STRING_LIST_T* a_list,
    STRING_LIST_T* b_list);
 
+/*************************************************************************
+ * Test whether a given string list contains duplicates.
+ *
+ * Optionally, print the duplicated strings to stderr.
+ *************************************************************************/
+BOOLEAN_T has_duplicates
+  (char*          message, // If message == "", then don't print the list to stderr.
+   STRING_LIST_T* my_list);
+
 #endif
 
 
