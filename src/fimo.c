@@ -368,6 +368,7 @@ int main(int argc, char *argv[]) {
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
     "   Use \'-\' for <sequence file> to read the database from standard input.\n"
+    "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
     "\n";
 
   // Parse the command line.
