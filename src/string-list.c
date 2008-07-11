@@ -776,7 +776,7 @@ BOOLEAN_T has_duplicates
   }
 
   // Print the final EOL.  
-  if (strcmp(message, "") != 0) {
+  if (printed_message == TRUE) {
     fprintf(stderr, "\n");
   }
 
