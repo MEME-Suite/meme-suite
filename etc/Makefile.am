@@ -124,9 +124,9 @@ etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh mast.sh meme-mast.sh
 
 etc_DATA = \
   $(ETCFILES) \
-  fimo-to-gff.xsl \
-  fimo-to-html.xsl \
-  fimo-to-text.xsl \
+  cisml-to-gff.xsl \
+  cisml-to-html.xsl \
+  cisml-to-text.xsl \
   fimo_config.xml \
   glam2_config.xml \
   glam2scan_config.xml \
