@@ -578,7 +578,7 @@ static void process_command_line(
     {"gap-open", REQUIRED_VALUE},
     {"global", NO_VALUE},
     {"maxseqs", REQUIRED_VALUE},
-    {"model", REQUIRED_VALUE},
+    {"model-file", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-e-thresh", REQUIRED_VALUE},
     {"motif-p-thresh", REQUIRED_VALUE},
@@ -614,7 +614,7 @@ static void process_command_line(
   strcat(usage, "     --gap-open <float>\n");
   strcat(usage, "     --global\n");
   strcat(usage, "     --maxseqs <int>\n");
-  strcat(usage, "     --model <model file>\n");
+  strcat(usage, "     --model-file <model file>\n");
   strcat(usage, "     --motif <string>\n");
   strcat(usage, "     --motif-e-thresh <float>\n");
   strcat(usage, "     --motif-p-thresh <float>\n");
@@ -702,7 +702,7 @@ static void process_command_line(
       options->local_scoring = FALSE;
     } else if (strcmp(option_name, "maxseqs") == 0) {
       options->max_seq = atoi(option_value);
-    } else if (strcmp(option_name, "model") == 0) {
+    } else if (strcmp(option_name, "model-file") == 0) {
       options->model_filename = option_value;
     } else if (strcmp(option_name, "motif") == 0) {
       add_string(option_value, options->requested_motifs);
