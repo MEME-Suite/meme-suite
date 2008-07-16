@@ -57,7 +57,7 @@ double myclock(void);
  *
  * RETURN: a pointer to the concatenated string.
  ************************************************************************/
-char* make_path_to_file(char *directory, char* filename);
+char* make_path_to_file(const char *directory, const char* filename);
 
 BOOLEAN_T open_file
   (char*     filename,            /* Name of the file to be opened. */

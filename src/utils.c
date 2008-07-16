@@ -81,7 +81,7 @@ double myclock()
  *
  * RETURN: a pointer to the concatenated string.
  ************************************************************************/
-char* make_path_to_file(char *directory, char* filename) {
+char* make_path_to_file(const char *directory, const char* filename) {
     size_t directory_length = strlen(directory);
     size_t filename_length = strlen(filename);
     size_t max_path_length = directory_length + filename_length  + 2;

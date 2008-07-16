@@ -1063,6 +1063,7 @@ EVD get_est (
 
   if (sd == 0) {
     evd.lambda = 0;			// Signal error.
+    evd.K = 0;
     return(evd);
   }
 
@@ -1346,6 +1347,7 @@ DERIV dH(
     d.d2 += 2*t3*t4*t4 - t6*t6 - 2*t5/H;
     d.L += log(lambda*K*N) - lambda*s - N*t2;
   } /* score */
+  d.K = K;
   /*fprintf(stdout, ": L= %f lambda= %f K= %f H= %f\n", d.L, lambda, K, H);*/
   
   return(d);

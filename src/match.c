@@ -459,8 +459,8 @@ BOOLEAN_T traceback_and_scoring
    MATRIX_T* trace_matrix,   // Corresponding traceback matrix.
    MATCH_T*  this_match)     // [Out] Trace for this match.
 {
-  int end_row; // End of match row.
-  int end_col; // End of match column.
+  int end_row = 0; // End of match row.
+  int end_col = 0; // End of match column.
 
   // With repeated match, take the upper right corner.
   switch (search_type) {
