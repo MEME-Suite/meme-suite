@@ -64,6 +64,9 @@ if ($complete) {
 &test_core("crp0", 1);
 &test_core("lipo", 0);
 
+# Set the location of the stylesheets
+$ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
+
 # Test mhmms with --maxseqs option (r1635)
 &test_program($update, $continue, "mhmms", 
   "--maxseqs 3 --quiet"
@@ -115,7 +118,6 @@ if ($complete) {
 
 # Test fimo
 # The MEME_ETC_DIR contains the needed style sheets.
-$ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
 &test_program($update, $continue, "fimo", 
   "--text --motif-pseudo 0.01"
     . " motiph/MCM1.meme.html"
@@ -124,7 +126,6 @@ $ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
 
 # Test fimo with --motif option
 # The MEME_ETC_DIR contains the needed style sheets.
-$ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
 &test_program($update, $continue, "fimo", 
   "--text --motif 2 --motif 3"
     . " --output-pthresh 0.01"
