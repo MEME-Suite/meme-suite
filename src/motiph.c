@@ -38,7 +38,7 @@ static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
 int main(int argc, char *argv[]) {
 
   BOOLEAN_T allow_clobber = TRUE;
-  BOOLEAN_T compute_qvalues = FALSE;
+  BOOLEAN_T compute_qvalues = TRUE;
   BOOLEAN_T print_col_freqs = FALSE;
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T use_file_list = FALSE;
