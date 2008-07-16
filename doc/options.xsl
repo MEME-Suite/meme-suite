@@ -22,6 +22,11 @@ In that case, the search will proceed,
 but the weak motifs will never appear in any matches.
 <b>Note</b>:This switch only applies to p-value score mode.
 </xsl:template>
+<xsl:template match="command-option[@name='bg']">
+<code>--bg <i>&lt;float&gt;</i></code>
+- The mutation rate for sites in the background model.
+  The default value is 1.
+</xsl:template>
 <xsl:template match="command-option[@name='bgfile']">
 <code>--bgfile <i>&lt;bfile&gt;</i></code>
 - Read background frequencies from <code><i>&lt;bfile&gt;</i></code>. 
@@ -29,6 +34,22 @@ The default is to use frequencies embedded in the application
 from the non-redundant database.
 If the argument is the keyword <code>motif-file</code>, then
 the frequencies will be taken from the motif file.
+</xsl:template>
+<xsl:template match="command-option[@name='column-freqs']">
+  <code>--column-freqs [simulated|empirical]</code>
+  - The way to compute the frequencies of all possible columns.
+  <ul>
+    <li><code>simulated</code> - Use the evolutionary model to compute the frequency of each
+    possible column of letters.</li>
+    <li><code>empirical</code> - Count the numbers of each column in the input multiple
+    alignments.  All alignments using the same (sub)set of species are 
+    counted together.  Frequencies are computed by dividing each by the 
+    total counts for that (sub)set of species.</li>
+  </ul>
+  The default is <code>simulated</code>.  These frequencies are used for
+  computing <i>p</i>-values for scores.  If <code>simulated</code> is used, 
+  the accuracy of the <i>p</i>-values depends strongly on the accuracy of the 
+  evolutionary model.
 </xsl:template>
 <xsl:template match="command-option[@name='comp']">
 <code>--comp</code>
@@ -59,6 +80,38 @@ and 1.0 probability of exit transition.
 Thus, traversing such a state has zero transition cost.
 Specifying this option causes all spacers to be represented using FIMs.
 </xsl:template>
+<xsl:template match="command-option[@name='fg']">
+<code>--fg <i>&lt;float&gt;</i></code>
+- The mutation rate for sites in the foreground model(s).
+  The default value is 1.
+</xsl:template>
+<xsl:template match="command-option[@name='gap']">
+<code>--gap <i>&lt;method&gt;</i></code>
+- Specifies the gap handling strategy.
+  Allowed values for method are:
+  <ul>
+    <li> <code>skip</code> Skip those sites where any position in the alignment
+    window contains a gap. This is the default gap handling strategy.
+    </li>
+    <li> <code>fixed</code> Sites containing gaps are assigned a fixed
+    score, specified by <code>--gap-cost</code>.
+    </li>
+    <li> <code>wildcard</code> The gap character matches any base, and the
+    score is the product of the corresponding probabilities.
+    </li>
+    <li> <code>minimum</code> The gap character is assigned the score
+    corresponding to the least likely letter at the given position.
+    </li>
+    <li> <code>model</code> Use model-specific gap handling. Currently, the only
+    model that supports this is <code>f81_gap</code>.
+    </li>
+  </ul>
+</xsl:template>
+<xsl:template match="command-option[@name='gap-cost']">
+<code>--gap-cost <i>&lt;float&gt;</i></code>
+- Specifies the costs for gaps when
+  using the <code>fixed</code> gap handling strategy. Default is 0.0.
+</xsl:template>
 <xsl:template match="command-option[@name='gap-extend']">
 <code>--gap-extend <i>&lt;cost&gt;</i></code>
 - This switch causes
@@ -69,6 +122,11 @@ spacer to be set to zero. Together with the <code>--gap-open</code>
 switch, this allows you to specify an affine gap penalty function,
 overriding the gap penalty implicit in the model (self-loop transition
 probabilities of gap states).
+</xsl:template>
+<xsl:template match="command-option[@name='gap-freq']">
+  <code>--gap-freq &lt;float&gt;</code> 
+  - Specifies the background frequency
+  for gaps. Default is derived from the alignment.
 </xsl:template>
 <xsl:template match="command-option[@name='gap-open']">
 <code>--gap-open <i>&lt;cost&gt;</i></code>
@@ -85,6 +143,10 @@ overriding the gap penalty implicit in the model
 - Scores are computed for the match between the entire sequence 
 and the model (the default is to use the maximal local score).
 </xsl:template>
+<xsl:template match="command-option[@name='hb']">
+  <code>--hb</code> 
+  - Use the Halpern-Bruno modification to the evolutionary model.
+</xsl:template>
 <xsl:template match="command-option[@name='keep-unused']">
 <code>--keep-unused</code>
 - By default all inter-motif transitions that are
@@ -92,6 +154,11 @@ not observed in the data are removed from the transition probability matrix.
 This option allows those transitions to be retained.
 This option is only relevant if the model has a
 completely connected topology.
+</xsl:template>
+<xsl:template match="command-option[@name='list']">
+<code>--list</code>
+- Treat the second required input as a list of
+alignments, rather than a single alignment.
 </xsl:template>
 <xsl:template match="command-option[@name='max-gap']">
 <code>--max-gap <i>&lt;max-gap&gt;</i></code>
@@ -126,7 +193,40 @@ Matches containing internal regions with scores less than minus
 'threshold' will be split and reported as two separate matches.
 </xsl:template>
 <xsl:template match="command-option[@name='model']">
-<code>--model <i>&lt;model file&gt;</i></code>
+  <code>--model [jc|k2|f81|f84|hky|tn]</code> 
+  - The evolutionary model to use.
+  The available models are:
+  <ul>
+  <li>jc - Jukes-Cantor: equilibrium base frequencies are all 1/4;
+  the only free parameter is the mutation rate.</li>
+  <li>k2 - Kimura 2-parameter: equilibrium base frequencies are all 1/4;
+  the free parameters are the mutation rate and the transition/transversion rate ratio.</li>
+  <li>f81 - Felsenstein 1981: equilibrium base frequencies are taken from the alignment;
+  the only free parameter is the mutation rate.</li>
+  <li>f84 - Felsenstein 1984: equilibrium base frequencies are taken
+  from the alignment; the free parameters are the mutation rate and the
+  transition/transversion rate ratio.  The ratio of purine-purine to
+  pyrimidine->pyrimidine transitions is assumed to be 1.</li>
+  <li>hky - Hasegawa-Kishino-Yano: equilibrium base frequencies are
+  taken from the alignment; the free parameters are the mutation rate
+  and the transition/transversion rate ratio.  The ratio of
+  purine-purine to pyrimidine-pyrimidine transitions is assumed to be
+  equal to the  ratio of purines to pyrimidines.</li>
+  <li>tn - Tamura-Nei: equilibrium base frequencies are taken from the
+  alignment;  the free parameters are the mutation rate, the
+  transition/transversion rate ratio, and the ratio of purine-purine
+  transitions to pyrimidine-pyrimidine transitions.</li>
+
+  </ul>
+  <p>
+  The default model is f81.  A description of the f81 model is available
+  in chapter 13 of <i>Statistical Methods in Bioinformatics</i> by Ewens
+  and Grant. The other models are described in chapters 9 and 13 of
+  <i>Inferring Phylogenies</i> by Felsenstein.
+  </p>
+</xsl:template>
+<xsl:template match="command-option[@name='model-file']">
+<code>--model-file <i>&lt;model file&gt;</i></code>
 - If <code><i>&lt;model file&gt;</i></code> exists,
 creation of the HMM will be skipped,
 and the HMM will be read from the file instead.
@@ -162,6 +262,19 @@ This option is automatically invoked when you specify
 You can also set it when you do not want a p-value score
 but want to prevent partial matches to motifs.
 </xsl:template>
+<xsl:template match="command-option[@name='no-pvalue']">
+<code>--no-pvalue</code>
+- Skip the p-value calculation.  This 
+switch will be necessary when a large number <i>n</i> of species are
+in the tree, because the memory requirement is
+4<sup><i>n</i></sup>. This also disables computation of q-values.
+</xsl:template>
+<xsl:template match="command-option[@name='no-qvalue']">
+<code>--no-qvalue</code>
+- Do not compute a q-value for each p-value.  The q-value 
+calculation is that of Benjamini and Hochberg (1995).
+By default, q-values are computed.
+</xsl:template>
 <xsl:template match="command-option[@name='norc']">
 <code>--norc</code>
 Do not score the reverse complement DNA strand
@@ -186,12 +299,12 @@ insert states used to represent each spacer.
 </xsl:template>
 <xsl:template match="command-option[@name='o']">
 <code>--o <i>&lt;dir name&gt;</i></code>
-Specifies the output directory.
+- Specifies the output directory.
 If the directory alreay exists, the contents will not be overwritten.
 </xsl:template>
 <xsl:template match="command-option[@name='oc']">
 <code>--oc <i>&lt;dir name&gt;</i></code>
-Specifies the output directory.
+- Specifies the output directory.
 If the directory alreay exists, the contents will be overwritten.
 </xsl:template>
 <xsl:template match="command-option[@name='order']">
@@ -212,12 +325,6 @@ strandedness of the motif.
 If the p-value of a match is greater than this value,
 then the match will not be printed.
 The default threshold is 1e-6.
-</xsl:template>
-<xsl:template match="command-option[@name='no-qvalue']">
-<code>--no-qvalue</code>
-- Do not compute a q-value for each p-value.  The q-value 
-calculation is that of Benjamini and Hochberg (1995).
-By default, q-values are computed.
 </xsl:template>
 <xsl:template match="command-option[@name='p-thresh']">
 <code>--p-thresh <i>&lt;float&gt;</i></code>
@@ -273,6 +380,19 @@ The default is Viterbi scoring.
 - Print to standard error a progress
 message approximately every <code><i>&lt;value&gt;</i></code> seconds.
 </xsl:template>
+<xsl:template match="command-option[@name='pseudocount']">
+<code>--pseudocounts &lt;float&gt;</code> 
+- A pseudocount to be added to each count in the motif matrix, 
+weighted by the background frequencies for the nucleotides (Dirichlet prior), 
+before converting the motif to probabilities. 
+The default value is 0.1.
+</xsl:template>
+<xsl:template match="command-option[@name='pur-pyr']">
+<code>--pur-pyr &lt;float&gt;</code> 
+- The ratio of the purine transition rate to pyrimidine transition rate.
+This parameter is used by the Tamura-nei model.
+The default value is 1.0.
+</xsl:template>
 <xsl:template match="command-option[@name='score-file']">
 <code>--score-file <i>&lt;score file&gt;</i></code>
 - The <code>--score-file</code> switch
@@ -305,13 +425,20 @@ not enough match scores are found to estimate <i>E</i>-values.
 </xsl:template>
 <xsl:template match="command-option[@name='text']">
 <code>--text</code>
-Limits outputs to plain text sent to standard out.
+Limits output to plain text sent to standard out.
 </xsl:template>
 <xsl:template match="command-option[@name='trans-pseudo']">
 <code>--trans-pseudo <i>&lt;value&gt;</i></code>
 - Specify the value of the
 pseudocount used in converting transition counts to transition
 probabilities.
+</xsl:template>
+<xsl:template match="command-option[@name='transition-transversion']">
+<code>--transition-transversion &lt;float&gt;</code>
+- The ratio of the transition rate to the transversion rate.
+This parameter is used by the Kimura 2-parameter, F84, HKY,
+and Tamura-nei models.
+The default value is 0.5.
 </xsl:template>
 <xsl:template match="command-option[@name='type']">
 <code>--type [complete|star]</code>

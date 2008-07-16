@@ -66,7 +66,7 @@ schema.
 <li><command-option name="gap-open"/></li>
 <li><command-option name="global"/></li>
 <li><command-option name="max-seqs"/></li>
-<li><command-option name="model"/></li>
+<li><command-option name="model-file"/></li>
 <li><command-option name="motif"/></li>
 <li><command-option name="motif-e-thresh"/></li>
 <li><command-option name="motif-p-thresh"/></li>

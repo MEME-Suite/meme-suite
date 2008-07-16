@@ -45,14 +45,24 @@ beadstring.html: options.xsl beadstring.xml
 miao.html: options.xsl miao.xml
 	../src/xsltproc_lite options.xsl miao.xml miao.html 
 
+motiph.html: options.xsl motiph.xml
+	../src/xsltproc_lite options.xsl motiph.xml motiph.html 
+
+shadow.html: options.xsl shadow.xml
+	../src/xsltproc_lite options.xsl shadow.xml shadow.html 
+
 METAMEME_XML = \
   options.xsl \
   beadstring.xml \
-  fimo.xml
+  fimo.xml \
+  motiph.xml \
+  shadow.xml
 
 METAMEME_BUILT_DOC = \
   beadstring.html \
-  fimo.html
+  fimo.html \
+  motiph.html \
+  shadow.html
                        
 METAMEME_DOC = alphabets.html \
   bfile-format.html \
@@ -96,5 +106,5 @@ metamemedocdir = $(METAMEME_DOC_DIR)
 memedoc_DATA = $(MEME_DOC)
 metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC)
 
-CLEANFILES = fimo.html beadstring.html miao.html
+CLEANFILES = fimo.html beadstring.html miao.html motiph.html shadow.html
 EXTRA_DIST = $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
