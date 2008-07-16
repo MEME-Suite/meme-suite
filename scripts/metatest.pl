@@ -97,7 +97,7 @@ if ($complete) {
 
 # Test motiph
 &test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01 --gff - "
+  "--bg 2.0 --pseudocount 0.01 --text "
     . " motiph/spiked.aln"
     . " motiph/yeast.tree"
     . " motiph/MCM1.meme.html",
@@ -105,8 +105,8 @@ if ($complete) {
 
 # Test motiph with --motif option
 &test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01 --gff - "
-    . " --pthresh 1.0"
+  "--bg 2.0 --pseudocount 0.01 --text  "
+    . " --output-pthresh 1.0"
     . " --motif 2 --motif 3"
     . " motiph/spiked.aln"
     . " motiph/yeast.tree"
@@ -134,7 +134,7 @@ $ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
 
 # Test shadow 
 &test_program($update, $continue, "shadow", 
-  "--pthresh 0.1 --bg 2.0 --gff -"
+  "--output-pthresh 0.1 --bg 2.0 --text"
     . " motiph/spiked.aln"
     . " motiph/yeast.tree",
     "motiph/shadow.gff");
