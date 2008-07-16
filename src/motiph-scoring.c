@@ -330,59 +330,44 @@ static double old_pruning_algorithm(char* alignment_col,
     new_base = alignment_col[i];
     if (old_base == new_base || new_base == 'N' || old_base == 'N') {
       result = 1.0;
-    } else if (gap_support == WILDCARD_GAP && 
-               (new_base == '-' || new_base == '.')) {
-        result = 1.0;
     } else {
         result = 0.0;
     }
-  } else {
+
+  } 
+  else {
     result = 1.0;
     num_children = get_num_children(tree);
     alph_size = get_alph_size(ALPH_SIZE);
     for (c = 0; c < num_children; c++) {
+
       min = HUGE_VAL;
       sum = 0.0;
       child = get_nth_child(c, tree);
       t = get_length(child);
       prob_matrix = old_get_model_prob_matrix(model, t);
       a = alphabet_index(old_base, get_alphabet(FALSE));
+
       // Call recursively for each child
       for (b = 0; b < alph_size; b++) {
+
         new_base = get_alph_char(b);
         prior = get_matrix_cell(a, b, prob_matrix);
-        prob = old_pruning_algorithm(alignment_col, seq_names, new_base, child,
-                                 model, gap_support);
-
-        // Implement minimum gap-handling strategy: choose
-        // the base that minimizes the score.
-        if (gap_support == MIN_GAPS) {
-
-          if (is_leaf(child)) {
-            char child_char;
-
-            // Get the character at this leaf.
-            i = get_index_in_string_list(get_label(child), seq_names);
-            child_char = alignment_col[i];
-
-            // Is it a gap character?
-            if ((child_char == '-') || (child_char == '.')) {
-              if (prior < min) {
-                // FIXME: Add a user-specified multiplicative factor.
-                min = prior;
-              }
-            }
-          }
-        }
+        prob = old_pruning_algorithm(
+          alignment_col, 
+          seq_names, 
+          new_base, 
+          child,
+          model, 
+          gap_support
+        );
 
         // Normal case: just sum all the values.
         sum = sum + (prior * prob);
       }
-      if ((gap_support == MIN_GAPS) && (min != HUGE_VAL)) {
-        result = result * min;
-      } else {
-        result = result * sum;
-      }
+
+      result = result * sum;
+
       if (prob_matrix != NULL) {
         free_matrix(prob_matrix);
       }
@@ -558,10 +543,8 @@ double slowly_compute_logodds(
 int score_sequence_in_alignment(
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
-  char*           feature_type,
   char*           motif_id,
   TREE_T*         tree,
-  char*           seq_name,
   int             window_size,
   EVOMODEL_T**    models, 
   ARRAY_T*        bg_freqs,
@@ -571,11 +554,10 @@ int score_sequence_in_alignment(
   GAP_SUPPORT_T   gap_support,
   double          gap_cost,
   double          pthresh,
-  SCORED_SITES_T* scored_sites
+  SCANNED_SEQUENCE_T* scanned_seq
 ) 
 {
   assert(alignment != NULL);
-  assert(feature_type != NULL);
   assert(models != NULL);
 
   // This function has two modes: fast and memory-intensive, or slow and not memory-intensive.
@@ -609,19 +591,16 @@ int score_sequence_in_alignment(
   // If the user provided a sequence ID, use that.
   char* align_name = NULL;
   char* full_name = NULL;
-  if (seq_name != NULL) {
-    full_name = seq_name;
-  } 
-  else {
-    seq_name = get_seq_name(ref_seq);
-    align_name = get_alignment_name(alignment);
-    full_name = (char*) mm_malloc(
-      sizeof(char) * (strlen(align_name) + strlen(seq_name) + 2)
-    );
-    strcpy(full_name, align_name);
-    strcat(full_name, ".");
-    strcat(full_name, seq_name);
-  }
+  char* seq_name = NULL;
+
+  seq_name = get_seq_name(ref_seq);
+  align_name = get_alignment_name(alignment);
+  full_name = (char*) mm_malloc(
+    sizeof(char) * (strlen(align_name) + strlen(seq_name) + 2)
+  );
+  strcpy(full_name, align_name);
+  strcat(full_name, ".");
+  strcat(full_name, seq_name);
 
   // For each site in the alignment 
   int i;
@@ -637,63 +616,72 @@ int score_sequence_in_alignment(
     BOOLEAN_T skip_window = FALSE;
     for (j = 0; j < window_size; j++) {
       if ((alignment_site_has_gaps(i + j, alignment) == TRUE) && 
-	  (gap_support == SKIP_GAPS)) {
-	skip_window = TRUE;
-	if (verbosity >= DUMP_VERBOSE) {
-	  fprintf(stderr, "Skipping sequence %s position %d (%s) due to gap at %d.\n",
-		  full_name, i, window_seq, i+j);
-	}
-	break;
+        (gap_support == SKIP_GAPS)) {
+        skip_window = TRUE;
+        if (verbosity >= DUMP_VERBOSE) {
+         fprintf(stderr, "Skipping sequence %s position %d (%s) due to gap at %d.\n",
+         full_name, i, window_seq, i+j);
+        }
+        break;
       }
       if (alignment_site_ambiguous(i + j, alignment) == TRUE) {
         skip_window = TRUE;
-	if (verbosity >= DUMP_VERBOSE) {
-	  fprintf(stderr, "Skipping sequence %s position %d (%s) due to ambiguity at %d.\n",
-		  full_name, i, window_seq, i+j);
-	}
-	break;
+        if (verbosity >= DUMP_VERBOSE) {
+          fprintf(
+            stderr, 
+            "Skipping sequence %s position %d (%s) due to ambiguity at %d.\n",
+            full_name, i, window_seq, i+j
+          );
+        }
+        break;
       }
     }
     if (skip_window == TRUE) {
       if (verbosity >= DUMP_VERBOSE) {
-	fprintf(stderr, "Skipping sequence %s position %d (%s) due to ambiguity or gap.\n",
-		full_name, i, window_seq);
+        fprintf(
+          stderr, 
+          "Skipping sequence %s position %d (%s) due to ambiguity or gap.\n",
+          full_name, i, window_seq
+        );
       }
       continue;
     }
-      
+
     // Compute the total log-odds score across the window.
     double log_odds = 0.0;
     for (j = 0; j < window_size; j++) {
 
       // Check for gaps at this site
       if ((alignment_site_has_gaps(i + j, alignment) == TRUE) && 
-	  (gap_support == FIXED_GAP_COST)) {
-          log_odds -= gap_cost;
+         (gap_support == FIXED_GAP_COST)) {
+         log_odds -= gap_cost;
       }
 
       // Use the lookup table to compute log-odds.
       else if (pssm != NULL) {
-	int alignment_col_index;
-	if (get_model_type(models[0]) == SINGLE_MODEL) {
-	  alignment_col_index = alphabet_index(window_seq[j], get_alphabet(FALSE));
-	} else {
-	  get_alignment_col(i + j, alignment_col, alignment);
-	  alignment_col_index = hash_alignment_col(alignment_col, num_sequences);
-	}
-	log_odds += get_matrix_cell(j, alignment_col_index, pssm);
+        int alignment_col_index;
+        if (get_model_type(models[0]) == SINGLE_MODEL) {
+          alignment_col_index = alphabet_index(window_seq[j], get_alphabet(FALSE));
+        } else {
+          get_alignment_col(i + j, alignment_col, alignment);
+          alignment_col_index = hash_alignment_col(alignment_col, num_sequences);
+        }
+        log_odds += get_matrix_cell(j, alignment_col_index, pssm);
       }
 
       // If no lookup table is provided, compute log-odds the slow way.
       else {
-	log_odds += slowly_compute_logodds(i, alignment_col, alignment, 
-					   get_species_names(alignment), tree, bg_freqs,
-					   models[1], models[0], gap_support);
+        log_odds += slowly_compute_logodds(
+          i, alignment_col, alignment,
+          get_species_names( alignment), 
+          tree, bg_freqs,
+          models[1], models[0], gap_support
+        );
       }
-	
+
       if (verbosity >= DUMP_VERBOSE) {
         fprintf(stderr, "%s %d+%d %c log_odds=%g\n",
-		full_name, i, j, window_seq[j], log_odds);
+        full_name, i, j, window_seq[j], log_odds);
       }
     }
 
@@ -701,7 +689,7 @@ int score_sequence_in_alignment(
     double pvalue = 0.0;
     if (pssm != NULL) {
       if ((int)log_odds >= get_array_length(pv_lookup)) {
-	log_odds = (float)(get_array_length(pv_lookup) - 1);
+        log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
       pvalue = get_array_item((int) log_odds, pv_lookup);
     }
@@ -710,23 +698,25 @@ int score_sequence_in_alignment(
     if ((pssm == NULL) || (pvalue <= pthresh)) { 
       char strand = *motif_id;
       if ((strand != '-') && (strand != '+')) {
-	strand = '.';
+        strand = '.';
       }
-      add_scored_site( 
-		      full_name,
-		      feature_type, 
-		      coord_conv_table[i], 
-		      coord_conv_table[i + window_size - 1],
-		      coord_conv_table[alignment_length - 1], 
-		      log_odds, 
-		      pvalue, 
-		      strand,
-		      motif_id,
-		      window_seq, 
-		      scored_sites
-		      ); 
+      int start = 0;
+      int stop = 0;
+      if (strand == '-') {
+        // Reverse the sense of start/stop for the reverse strand
+        start = coord_conv_table[i + window_size - 1];
+        stop = coord_conv_table[i];
+      }
+      else {
+        start = coord_conv_table[i];
+        stop = coord_conv_table[i + window_size - 1];
+      }
+      MATCHED_ELEMENT_T *element = 
+        allocate_matched_element(start, stop, window_seq, scanned_seq);
+      set_matched_element_score(element, log_odds);
+      set_matched_element_pvalue(element, pvalue);
     } else { 
-      increment_total_sites(scored_sites); 
+      add_scanned_sequence_scanned_element(scanned_seq);
     }
 
     n_scored++;

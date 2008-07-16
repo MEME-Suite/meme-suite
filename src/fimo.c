@@ -26,120 +26,8 @@
 #define MAX_PALINDROMIC_OVERLAP_ALLOWED 0.8
 #define min(a,b)      (a<b)?a:b
 
-#define HTML_STYLESHEET "fimo-to-html.xsl"
-#define CSS_STYLESHEET "cisml.css"
-#define TEXT_STYLESHEET "fimo-to-text.xsl"
-#define GFF_STYLESHEET "fimo-to-gff.xsl"
-#define XML_FILENAME "fimo.xml"
-#define HTML_FILENAME "fimo.html"
-#define TEXT_FILENAME "fimo.txt"
-#define GFF_FILENAME "fimo.gff"
-
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-
-/**********************************************************************
- * This function saves the FIMO results as a set of files in a 
- * directory. The files include:
- *   fimo.xml which uses the CisML schema
- *   fimo.txt which uses plain text with tab-delimited columns
- *   fimo.gff which uses the gff file format.
- *********************************************************************/
-static void output_full_results(
-  CISML_T *cisml, 
-  char *output_dirname, 
-  BOOLEAN_T allow_clobber
-) {
-
-  // Create output directory
-  if (create_output_directory(
-       output_dirname, 
-       allow_clobber, 
-       FALSE /* Don't print warning messages */
-      )
-    ) {
-    // Failed to create output directory.
-    die("Couldn't create output directory %s.\n", output_dirname);
-  }
-  // Create the paths to the output files
-  char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
-  char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
-  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
-  char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
-  char *xml_path = make_path_to_file(output_dirname, XML_FILENAME);
-  char *html_path = make_path_to_file(output_dirname, HTML_FILENAME);
-  char *text_path = make_path_to_file(output_dirname, TEXT_FILENAME);
-  char *gff_path = make_path_to_file(output_dirname, GFF_FILENAME);
-  char *html_stylesheet_copy_path = make_path_to_file(output_dirname, HTML_STYLESHEET);
-  char *css_stylesheet_copy_path = make_path_to_file(output_dirname, CSS_STYLESHEET);
-  FILE *xml_file = fopen(xml_path, "w");
-  if (!xml_file) {
-    die("Couldn't open file %s for output.\n", xml_path);
-  }
-
-  // Output XML 
-  print_cisml(xml_file, cisml);
-  fclose(xml_file);
-
-  // Output HTML
-  print_xml_filename_to_filename_using_stylesheet(xml_path, html_stylesheet_path, html_path);
-
-  // Output text
-  print_xml_filename_to_filename_using_stylesheet(xml_path, text_stylesheet_path, text_path);
-
-  // Output GFF
-  print_xml_filename_to_filename_using_stylesheet(xml_path, gff_stylesheet_path, gff_path);
-
-  // Copy XML to HTML and CSS stylesheets to output directory
-  copy_file(html_stylesheet_path, html_stylesheet_copy_path);
-  copy_file(css_stylesheet_path, css_stylesheet_copy_path);
-
-  myfree(html_stylesheet_path);
-  myfree(html_stylesheet_copy_path);
-  myfree(css_stylesheet_path);
-  myfree(css_stylesheet_copy_path);
-  myfree(text_stylesheet_path);
-  myfree(gff_stylesheet_path);
-  myfree(xml_path);
-  myfree(html_path);
-  myfree(text_path);
-  myfree(gff_path);
-}
-
-/**********************************************************************
- * This function saves the FIMO results as a set of files in a 
- * directory. The files include:
- *   fimo.xml which uses the CisML schema
- *   fimo.txt which uses plain text with tab-delimited columns
- *   fimo.gff which uses the gff file format.
- *********************************************************************/
-static void output_only_text_results(CISML_T *cisml) {
-
-  const char* etc_dir = get_meme_etc_dir();
-
-  // Create the paths to the output files
-  char *text_stylesheet_path = make_path_to_file((char*)etc_dir, TEXT_STYLESHEET);
-  char tmp_filename[L_tmpnam]; 
-  char *filename = tmpnam(tmp_filename);
-  if (! filename) {
-    die("Couldn't create temporary file for text results\n");
-  }
-  FILE *xml_file = fopen(filename, "w");
-  if (!xml_file) {
-    die("Couldn't open file %s for output.\n", "fimo.xml");
-  }
-
-  // Output XML 
-  print_cisml(xml_file, cisml);
-  fclose(xml_file);
-
-  // Output text
-  print_xml_filename_to_file_using_stylesheet(filename, text_stylesheet_path, stdout);
-
-  myfree(text_stylesheet_path);
-  remove(filename);
-
-}
 
 /*************************************************************************
  *  Build a Position Specific Scoring Matrix (PSSM) for a motif. 
@@ -595,7 +483,15 @@ int main(int argc, char *argv[]) {
     output_only_text_results(cisml);
   }
   else {
-    output_full_results(cisml, output_dirname, allow_clobber);
+    output_full_results(
+      cisml, 
+      output_dirname, 
+      "fimo.xml",
+      "fimo.html",
+      "fimo.txt",
+      "fimo.gff",
+      allow_clobber
+    );
   }
 
   // Clean up.

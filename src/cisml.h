@@ -810,4 +810,35 @@ void print_cisml(FILE* out, CISML_T* cisml);
  *************************************************************************/
 void pattern_calculate_qvalues(PATTERN_T *pattern);
 
+/**********************************************************************
+ * This function saves CisML results as a set of files in a 
+ * directory. The file names are provided by the input parameters:
+ *   cisml is a pointer to the ciml structure to be printed.
+ *   ouput_dirname will be the name of the output directory
+ *   xml_filename will be the CisML output
+ *   html_filename will be the name of the HTML output
+ *   text_filename will be the name of the plain text output
+ *   gff_filename will be the name of the GFF output
+ *   allow_clobber will determine whether or not existing files will
+ *                 be overwritten.
+ *********************************************************************/
+void output_full_results(
+  CISML_T *cisml, 
+  char *output_dirname, 
+  char *xml_filename,
+  char *html_filename,
+  char *text_filename,
+  char *gff_filename,
+  BOOLEAN_T allow_clobber
+);
+
+/**********************************************************************
+ * This function saves the CisML results as a set of files in a 
+ * directory. The files include:
+ *   fimo.xml which uses the CisML schema
+ *   fimo.txt which uses plain text with tab-delimited columns
+ *   fimo.gff which uses the gff file format.
+ *********************************************************************/
+void output_only_text_results(CISML_T *cisml);
+
 #endif

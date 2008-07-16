@@ -53,10 +53,8 @@ double site_likelihood(
 int score_sequence_in_alignment(
   int             ref_seq_index,
   ALIGNMENT_T*    alignment,
-  char*           feature_type,
   char*           motif_id,
   TREE_T*         tree,
-  char*           seq_name,
   int             window_size,
   EVOMODEL_T**    models,
   ARRAY_T*        bg_freqs,
@@ -66,7 +64,7 @@ int score_sequence_in_alignment(
   GAP_SUPPORT_T   gap_support,
   double          gap_cost,
   double          pthresh,
-  SCORED_SITES_T* scored_sites
+  SCANNED_SEQUENCE_T* scanned_seq
 );
 
 /*************************************************************************

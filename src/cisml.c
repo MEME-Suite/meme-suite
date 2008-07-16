@@ -11,7 +11,10 @@
 #include <string.h>
 #include "array.h"
 #include "cisml.h"
+#include "dir.h"
+#include "io.h"
 #include "qvalue.h"
+#include "xml-util.h"
 
 #define PATTERN_INCREMENT  5
 #define SEQUENCE_INCREMENT 50
@@ -2136,6 +2139,123 @@ void pattern_calculate_qvalues(PATTERN_T *pattern) {
   }
 
   pattern->has_qvalues = TRUE;
+
+}
+
+#define HTML_STYLESHEET "cisml-to-html.xsl"
+#define CSS_STYLESHEET "cisml.css"
+#define TEXT_STYLESHEET "cisml-to-text.xsl"
+#define GFF_STYLESHEET "cisml-to-gff.xsl"
+
+/**********************************************************************
+ * This function saves CisML results as a set of files in a 
+ * directory. The file names are provided by the input parameters:
+ *   cisml is a pointer to the ciml structure to be printed.
+ *   ouput_dirname will be the name of the output directory
+ *   xml_filename will be the CisML output
+ *   html_filename will be the name of the HTML output
+ *   text_filename will be the name of the plain text output
+ *   gff_filename will be the name of the GFF output
+ *   allow_clobber will determine whether or not existing files will
+ *                 be overwritten.
+ *********************************************************************/
+void output_full_results(
+  CISML_T *cisml, 
+  char *output_dirname, 
+  char *xml_filename,
+  char *html_filename,
+  char *text_filename,
+  char *gff_filename,
+  BOOLEAN_T allow_clobber
+) {
+
+  // Create output directory
+  if (create_output_directory(
+       output_dirname, 
+       allow_clobber, 
+       FALSE /* Don't print warning messages */
+      )
+    ) {
+    // Failed to create output directory.
+    die("Couldn't create output directory %s.\n", output_dirname);
+  }
+  // Create the paths to the output files
+  char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+  char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
+  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
+  char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
+  char *xml_path = make_path_to_file(output_dirname, xml_filename);
+  char *html_path = make_path_to_file(output_dirname, html_filename);
+  char *text_path = make_path_to_file(output_dirname, text_filename);
+  char *gff_path = make_path_to_file(output_dirname, gff_filename);
+  char *html_stylesheet_copy_path = make_path_to_file(output_dirname, HTML_STYLESHEET);
+  char *css_stylesheet_copy_path = make_path_to_file(output_dirname, CSS_STYLESHEET);
+  FILE *xml_file = fopen(xml_path, "w");
+  if (!xml_file) {
+    die("Couldn't open file %s for output.\n", xml_path);
+  }
+
+  // Output XML 
+  print_cisml(xml_file, cisml);
+  fclose(xml_file);
+
+  // Output HTML
+  print_xml_filename_to_filename_using_stylesheet(xml_path, html_stylesheet_path, html_path);
+
+  // Output text
+  print_xml_filename_to_filename_using_stylesheet(xml_path, text_stylesheet_path, text_path);
+
+  // Output GFF
+  print_xml_filename_to_filename_using_stylesheet(xml_path, gff_stylesheet_path, gff_path);
+
+  // Copy XML to HTML and CSS stylesheets to output directory
+  copy_file(html_stylesheet_path, html_stylesheet_copy_path);
+  copy_file(css_stylesheet_path, css_stylesheet_copy_path);
+
+  myfree(html_stylesheet_path);
+  myfree(html_stylesheet_copy_path);
+  myfree(css_stylesheet_path);
+  myfree(css_stylesheet_copy_path);
+  myfree(text_stylesheet_path);
+  myfree(gff_stylesheet_path);
+  myfree(xml_path);
+  myfree(html_path);
+  myfree(text_path);
+  myfree(gff_path);
+}
+
+/**********************************************************************
+ * This function saves the CisML results as a plain text to stdout.
+ *********************************************************************/
+void output_only_text_results(CISML_T *cisml) {
+
+  const char* etc_dir = get_meme_etc_dir();
+
+  // Create temp file for CisML output.
+  char tmp_filename[] = "CISMLXXXXXX"; 
+  int fd = mkstemp(tmp_filename);
+  if (fd == -1) {
+    die("Couldn't create temporary file for text results\n");
+  }
+  FILE *xml_file = fdopen(fd, "w");
+  if (!xml_file) {
+    die("Couldn't open file %s for output.\n", "fimo.xml");
+  }
+
+  // Output CisML 
+  print_cisml(xml_file, cisml);
+  fclose(xml_file);
+
+  // Output text using stylesheet that converts CisML temp file to text.
+  char *text_stylesheet_path = make_path_to_file(etc_dir, TEXT_STYLESHEET);
+  print_xml_filename_to_file_using_stylesheet(tmp_filename, text_stylesheet_path, stdout);
+
+  myfree(text_stylesheet_path);
+  close(fd);
+  int result = remove(tmp_filename);
+  if (result == -1) {
+    fprintf(stderr, "Couldn't remove temporary file %s.\n", tmp_filename);
+  }
 
 }
 

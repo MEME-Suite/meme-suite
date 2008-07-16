@@ -11,6 +11,7 @@
 #include <string.h>
 #include "alignment.h"
 #include "alphabet.h"
+#include "cisml.h"
 #include "clustalw-io.h"
 #include "evomodel.h"
 #include "fasta-io.h"
@@ -18,7 +19,6 @@
 #include "mhmm-state.h"
 #include "motif.h"
 #include "motiph-scoring.h"
-#include "scored-sites.h"
 #include "pssm.h"
 #include "seq.h"
 #include "simple-getopt.h"
@@ -41,22 +41,22 @@ static ARRAY_T* read_bg_from_alignment(
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  BOOLEAN_T do_pvalue = TRUE;
-  BOOLEAN_T use_selected_motif_index = FALSE;
+  BOOLEAN_T compute_pvalues = TRUE;
+  BOOLEAN_T compute_qvalues = TRUE;
   BOOLEAN_T use_file_list = FALSE;
+  BOOLEAN_T allow_clobber = TRUE;
+  BOOLEAN_T text_only = FALSE;
+  char *output_dirname = "shadow_out";
   char* bg_filename = NULL;
-  char* motif_name = "residue"; // Use this motif name in the output.
-  char* seq_name = NULL;        // Select this sequence from the alignment/tree.
   int selected_motif_index = 0;
-  double pthresh = 1e-6;
+  double output_pthresh = 1e-6;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
-  GAP_SUPPORT_T gap_support = SKIP_GAPS;
   double gap_cost = 0.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
+  GAP_SUPPORT_T gap_support = SKIP_GAPS;
   MODEL_TYPE_T model_type = F81_MODEL;
-  char* gff_filename = NULL;
   program_name = "shadow";
 
   /**********************************************
@@ -64,21 +64,23 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options.
-  const int num_options = 14;
+  const int num_options = 16;
   cmdoption const shadow_options[] = {
-    {"no-pvalue", NO_VALUE},
-    {"list", NO_VALUE},
-    {"model", REQUIRED_VALUE},
-    {"pthresh", REQUIRED_VALUE},
-    {"pur-pyr", REQUIRED_VALUE},
-    {"transition-transversion", REQUIRED_VALUE},
     {"bg", REQUIRED_VALUE},
+    {"bgfile", REQUIRED_VALUE},
     {"fg", REQUIRED_VALUE},
     {"gap", REQUIRED_VALUE},
     {"gap-cost", REQUIRED_VALUE},
-    {"bgfile", REQUIRED_VALUE},
-    {"sequence-name", REQUIRED_VALUE},
-    {"gff", REQUIRED_VALUE},
+    {"list", NO_VALUE},
+    {"model", REQUIRED_VALUE},
+    {"no-pvalue", NO_VALUE},
+    {"no-qvalue", NO_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
+    {"output-pthresh", REQUIRED_VALUE},
+    {"pur-pyr", REQUIRED_VALUE},
+    {"text", NO_VALUE},
+    {"transition-transversion", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
 
@@ -91,24 +93,25 @@ int main(int argc, char *argv[]) {
   strcat(usage, "   Options:\n");
 
   // Evolutionary model parameters.
-  strcat(usage, "     --no-pvalue\n");
-  strcat(usage, "     --list\n");
-  strcat(usage, "     --model [single|average|jc|k2|f81|f84|hky|tn]");
-  strcat(usage, " (default=f81)\n");
-  strcat(usage, "     --pur-pyr <float> (default=1.0)\n");
-  strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
   strcat(usage, "     --bg <float> (default=1.0)\n");
   strcat(usage, "     --fg <float> (default=1.0)\n");
   strcat(usage, "     --gap skip | fixed | wildcard | minimum");
   strcat(usage, " (default=skip)\n");
   strcat(usage, "     --gap-cost <float> (default=0.0)\n");
+  strcat(usage, "     --list\n");
+  strcat(usage, "     --model [single|average|jc|k2|f81|f84|hky|tn]");
+  strcat(usage, " (default=f81)\n");
+  strcat(usage, "     --pur-pyr <float> (default=1.0)\n");
+  strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
 
   // Miscellaneous parameters
-  strcat(usage, "     --pthresh <float> (default 1e-6)\n");
   strcat(usage, "     --bgfile <background> (default from alignment)\n");
-  strcat(usage, "     --sequence-name <string> (default first sequence" \
-                " in alignment)\n");
-  strcat(usage, "     --gff <filename>\n");
+  strcat(usage, "     --no-pvalue (default false)\n");
+  strcat(usage, "     --no-qvalue (default false)\n");
+  strcat(usage, "     --o <output dir> (default=fimo_out\n"); 
+  strcat(usage, "     --oc <output dir> (default=fimo_out\n"); 
+  strcat(usage, "     --output-pthresh <float> (default 1e-6)\n");
+  strcat(usage, "     --text\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)]\n");
   strcat(usage, "\n");
 
@@ -133,9 +136,39 @@ int main(int argc, char *argv[]) {
       die("Error processing command line options (%s)\n", message);
     }
     
-    if (strcmp(option_name, "no-pvalue") == 0){
-      do_pvalue = FALSE;
-    } else if (strcmp(option_name, "model") == 0) {
+    if (strcmp(option_name, "bg") == 0){
+      bg_rate = atof(option_value);
+    } 
+    else if (strcmp(option_name, "bgfile") == 0){
+      bg_filename = option_value;
+    } 
+    else if (strcmp(option_name, "fg") == 0){
+      fg_rate = atof(option_value);
+    } 
+    else if (strcmp(option_name, "gap") == 0){
+      if (strcmp(option_value, "skip") == 0) {
+        gap_support = SKIP_GAPS;
+      } 
+      else if (strcmp(option_value, "fixed") == 0) {
+        gap_support = FIXED_GAP_COST;
+      } 
+      else if (strcmp(option_value, "wildcard") == 0) {
+        gap_support = WILDCARD_GAP;
+      } 
+      else if (strcmp(option_value, "minimum") == 0) {
+        gap_support = MIN_GAPS;
+      } 
+      else {
+        die("Unknown gap handling method: %s\n", option_value);
+      }
+    } 
+    else if (strcmp(option_name, "gap-cost") == 0) {
+      gap_cost = atof(option_value);
+    } 
+    else if (strcmp(option_name, "list") == 0){
+      use_file_list = TRUE;
+    } 
+    else if (strcmp(option_name, "model") == 0) {
       if (strcmp(option_value, "jc") == 0) {
         model_type = JC_MODEL;
       } else if (strcmp(option_value, "k2") == 0) {
@@ -155,44 +188,37 @@ int main(int argc, char *argv[]) {
       } else {
         die("Unknown model: %s\n", option_value);
       }
-    } else if (strcmp(option_name, "pur-pyr") == 0){
+    } 
+    else if (strcmp(option_name, "no-pvalue") == 0){
+      compute_pvalues = FALSE;
+      compute_qvalues = FALSE;
+    } 
+    else if (strcmp(option_name, "no-qvalue") == 0){
+      compute_qvalues = FALSE;
+    } 
+    else if (strcmp(option_name, "o") == 0){
+      // Set output directory with no clobber
+      output_dirname = option_value;
+      allow_clobber = FALSE;
+    } 
+    else if (strcmp(option_name, "oc") == 0){
+      // Set output directory with clobber
+      output_dirname = option_value;
+      allow_clobber = TRUE;
+    } 
+    else if (strcmp(option_name, "output-pthresh") == 0){
+      output_pthresh = atof(option_value);
+    } 
+    else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
-    } else if (strcmp(option_name, "transition-transervsion") == 0){
+    } 
+    else if (strcmp(option_name, "text") == 0){
+      text_only = TRUE;
+    } 
+    else if (strcmp(option_name, "transition-transervsion") == 0){
         transition_transversion = atof(option_value);
-    } else if (strcmp(option_name, "bg") == 0){
-      bg_rate = atof(option_value);
-    } else if (strcmp(option_name, "fg") == 0){
-      fg_rate = atof(option_value);
-    } else if (strcmp(option_name, "gap") == 0){
-      if (strcmp(option_value, "skip") == 0) {
-        gap_support = SKIP_GAPS;
-      } else if (strcmp(option_value, "fixed") == 0) {
-        gap_support = FIXED_GAP_COST;
-      } else if (strcmp(option_value, "wildcard") == 0) {
-        gap_support = WILDCARD_GAP;
-      } else if (strcmp(option_value, "minimum") == 0) {
-        gap_support = MIN_GAPS;
-      } else {
-        die("Unknown gap handling method: %s\n", option_value);
-      }
-    } else if (strcmp(option_name, "gap-cost") == 0) {
-      gap_cost = atof(option_value);
-    } else if (strcmp(option_name, "pthresh") == 0){
-      pthresh = atof(option_value);
-    } else if (strcmp(option_name, "motif") == 0){
-        use_selected_motif_index = TRUE;
-        selected_motif_index = atoi(option_value) - 1;
-    } else if (strcmp(option_name, "motif-name") == 0){
-        motif_name = option_value;
-    } else if (strcmp(option_name, "list") == 0){
-      use_file_list = TRUE;
-    } else if (strcmp(option_name, "bgfile") == 0){
-      bg_filename = option_value;
-    } else if (strcmp(option_name, "sequence-name") == 0){
-        seq_name = option_value;
-    } else if (strcmp(option_name, "gff") == 0) {
-      gff_filename = option_value;
-    } else if (strcmp(option_name, "verbosity") == 0){
+    } 
+    else if (strcmp(option_name, "verbosity") == 0){
         verbosity = atoi(option_value);
     }
   }
@@ -251,15 +277,14 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  /****************************************************
-   * Open the optional GFF file for output.
-   ****************************************************/
-  FILE* gff_file = NULL;
-  if (gff_filename != NULL) {
-    if (open_file(gff_filename, "w", TRUE, "GFF", "GFF", &gff_file) == 0) {
-      exit(1);
-    }
-  }
+  // Create cisml data structure for recording results
+  CISML_T *cisml = allocate_cisml("shadow", "none", "clustal-w alignment");
+  set_cisml_site_pvalue_cutoff(cisml, output_pthresh);
+
+  // Create cisml pattern and add to cisml record
+  PATTERN_T *pattern = allocate_pattern("conservation", "conservation");
+  add_cisml_pattern(cisml, pattern);
+
 
   /****************************************************
    * Do the scoring.
@@ -267,9 +292,6 @@ int main(int argc, char *argv[]) {
   int window_size = 1;
   const int num_models = 2;
   EVOMODEL_T* models[num_models];
-
-  SCORED_SITES_T* site_list;
-  site_list = new_scored_sites();
 
   // Score the reference sequence in the alignment using these models.
   int file_index;
@@ -299,6 +321,7 @@ int main(int argc, char *argv[]) {
     // Trim the alignment, eliminating species not in this tree.
     ALIGNMENT_T* trimmed_alignment = remove_alignment_seqs(tree_species, alignment);
     free_alignment(alignment);
+    alignment = NULL;
     free_string_list(tree_species);
     alignment_species = get_species_names(trimmed_alignment);
 
@@ -317,40 +340,45 @@ int main(int argc, char *argv[]) {
     // Build the background model using the equilibrium frequencies
     // from the alignment and the background mutation rate.
     models[0] = make_model(
-			   model_type,
-			   bg_rate,
-			   transition_transversion,
-			   purine_pyrimidine,
-			   bg_freqs,
-			   FALSE
-			   );
+			model_type,
+			bg_rate,
+			transition_transversion,
+			purine_pyrimidine,
+			bg_freqs,
+			FALSE
+    );
 
     // Build the foreground model using the equilibrium frequencies
     // from the alignment and the foreground mutation rate.
     models[1] = make_model(
-			   model_type,
-			   fg_rate,
-			   transition_transversion,
-			   purine_pyrimidine,
-			   bg_freqs,
-			   FALSE
-			   );
+			model_type,
+			fg_rate,
+			transition_transversion,
+			purine_pyrimidine,
+			bg_freqs,
+			FALSE
+    );
     if (verbosity >= HIGH_VERBOSE) {
       fprintf(stderr, "Created foreground and background model.\n");
     }
 
+    // Create a scanned_sequence record and record it in pattern.
+    SCANNED_SEQUENCE_T *scanned_seq = 
+      allocate_scanned_sequence(filename, filename, pattern);
+    set_scanned_sequence_length(scanned_seq, get_alignment_length(trimmed_alignment));
+
     // If we need p-values, use a lot more memory.
-    if (do_pvalue) {
+    if (compute_pvalues) {
       // Build PSSM for motiph
       MATRIX_T* pssm = build_alignment_pssm(
-					    alignment_species,
-					    window_size + 1, 
-					    models, 
-					    trimmed_tree, 
-					    gap_support
-					    );
+        alignment_species,
+        window_size + 1, 
+        models, 
+        trimmed_tree, 
+        gap_support
+      );
       if (verbosity >= HIGH_VERBOSE) {
-	fprintf(stderr, "Created PSSM.\n");
+        fprintf(stderr, "Created PSSM.\n");
       }
 
       // The first row of the matrix contains the  probabilities for 
@@ -363,33 +391,31 @@ int main(int argc, char *argv[]) {
       ARRAY_T* pv_lookup = NULL;
       scale_pssm(pssm, 100);
       pv_lookup = get_pv_lookup(
-				pssm, 
-				100,
-				get_num_cols(pssm), 
-				alignment_col_probs 
-				);
+        pssm, 
+        100,
+        get_num_cols(pssm), 
+        alignment_col_probs 
+      );
       if (verbosity >= HIGH_VERBOSE) {
-	fprintf(stderr, "Created p-value lookup table.\n");
+        fprintf(stderr, "Created p-value lookup table.\n");
       }
 
       score_sequence_in_alignment(
-				  0, // Use 1st seq in alignment.
-				  trimmed_alignment, 
-				  "conservation", 
-				  "shadow", // motif_id
-				  NULL, // tree
-				  seq_name, 
-				  window_size,
-				  models, 
-				  NULL, // background frequencies
-				  pssm,
-				  pv_lookup,
-				  coord_conv_table,
-				  gap_support,
-				  gap_cost,
-				  pthresh,
-				  site_list
-				  );
+        0, // Use 1st seq in alignment.
+        trimmed_alignment, 
+        "shadow", // motif_id
+        NULL, // tree
+        window_size,
+        models, 
+        NULL, // background frequencies
+        pssm,
+        pv_lookup,
+        coord_conv_table,
+        gap_support,
+        gap_cost,
+        output_pthresh,
+        scanned_seq
+      );
       free_array(alignment_col_probs);
       free_array(pv_lookup);
       free_matrix(pssm); 
@@ -398,23 +424,21 @@ int main(int argc, char *argv[]) {
     // No pvalues; don't precompute and store scores.  Much slower.
     else {
       score_sequence_in_alignment(
-				  0, // Use 1st seq in alignment.
-				  trimmed_alignment,
-				  "conservation", // feature type
-				  "shadow", // motif ID (FIXME?)
-				  trimmed_tree,
-				  seq_name,
-				  1, // Window size
-				  models, // 0 = background, 1 = foreground
-				  bg_freqs,
-				  NULL, // pssm
-				  NULL, // pv_lookup
-				  coord_conv_table,
-				  gap_support,
-				  gap_cost,
-				  0, // pthresh
-				  site_list
-				  );
+				0, // Use 1st seq in alignment.
+				trimmed_alignment,
+				"shadow", // motif ID (FIXME?)
+				trimmed_tree,
+				1, // Window size
+				models, // 0 = background, 1 = foreground
+				bg_freqs,
+				NULL, // pssm
+				NULL, // pv_lookup
+				coord_conv_table,
+				gap_support,
+				gap_cost,
+				0, // output_pthresh
+				scanned_seq
+      );
     }
 
     free_string_list(alignment_species);
@@ -428,13 +452,31 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // Print the sites.
-  print_scored_sites(program_name, site_list, gff_file, stdout);
-  free_scored_sites(site_list);
+  // Compute q-values, if requested.
+  if (compute_pvalues && compute_qvalues) {
+    pattern_calculate_qvalues(pattern);
+  }
+
+  // Write out results
+  if (text_only) {
+    output_only_text_results(cisml);
+  }
+  else {
+    output_full_results(
+      cisml, 
+      output_dirname, 
+      "shadow.xml",
+      "shadow.html",
+      "shadow.txt",
+      "shadow.gff",
+      allow_clobber
+    );
+  }
 
   free_array(bg_freqs);
   free_tree(TRUE, tree);
   free_string_list(filenames);
+  free_cisml(cisml);
 
   return(0);
 }
