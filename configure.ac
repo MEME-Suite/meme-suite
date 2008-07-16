@@ -204,7 +204,7 @@ AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 # Check for compiler-specific settings
 if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
-  ac_cc_warn="-Wall"
+  ac_cc_warn="-Wall -Wno-unused"
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 else
   ac_cc_opt="-O"
