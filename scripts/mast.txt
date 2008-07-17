@@ -35,7 +35,7 @@ if ($#argv < 1) then
   # made from mast-intro.html, mast-output.html and motif-format.html.  
   # Cut and paste here if any of those files changes.
   set tmp = /tmp/mast.usage.$$.tmp
-  cat @MEMEDIR@/etc/mast.doc >> $tmp
+  cat @MEMEDIR@/etc/mast.doc > $tmp
   tty -s			# see if stdin is a terminal
   if ($status == 0) then
     more $tmp
