@@ -32,15 +32,17 @@ $USE_RC = 1;			# combine tuples and their reverse complements
 
 $usage = <<USAGE;		# usage message
   USAGE:
-	$PGM [-m <order>] [-p]
+	$PGM [-m <order>] [-p] [-norc]
 
 	[-m <order>]	order of Markov model to use; default $order
 	[-p]		use protein alphabet; default: use DNA alphabet
+	[-norc]		do not consider reverse complement tuples
+	       		(allows asymmetric corresponding base pair frequencies)
 
 	Estimate a Markov model from a FASTA file of sequences.
 
 	Ignores (removes) ambiguous characters before computing
-	the model.  Combines both strands of DNA.
+	the model.  Combines both strands of DNA unless -norc is set.
 
 	Reads standard input.
 	Writes standard output.
@@ -60,6 +62,8 @@ while ($#ARGV >= 0) {
     $order = shift;
   } elsif ($_ eq "-p") {			# use protein
     $ALPHABET = $PROT_ALPHABET;
+    $USE_RC = 0;				# no reverse complements
+  } elsif ($_ eq "-norc") {		# do not consider the reverse complement
     $USE_RC = 0;				# no reverse complements
   } else {
     print_usage("$usage", 1);
