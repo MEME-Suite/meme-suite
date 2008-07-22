@@ -151,7 +151,7 @@
                           <b><i>p</i>-value threshold</b> for output:
                           </td>
                           <td>
-                            <input class="maininput" type="text" size="10" name="output_pthresh" value="1e-6" />
+                            <input class="maininput" type="text" size="10" name="output_pthresh" value="1e-4" />
                           </td>
                         </tr>
                       </table>
