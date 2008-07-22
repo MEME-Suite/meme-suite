@@ -1,4 +1,4 @@
-,,,,-----GENBANK Fungi Genomes-----,,,,
+,,,,-----GENBANK Fungi Genomes-----,,,
 Aspergillus_fumigatus,yes,yes,no,Aspergillus fumigatus,Peptide and nucleotide sequences from GENBANK for <I>Aspergillus fumigatus</I>.,ftp.ncbi.nih.gov/genbank/genomes/Fungi/Aspergillus_fumigatus/*.faa,ftp.ncbi.nih.gov/genbank/genomes/Fungi/Aspergillus_fumigatus/*.fna
 Aspergillus_nidulans_FGSC_A4,yes,yes,no,Aspergillus nidulans FGSC A4,Peptide and nucleotide sequences from GENBANK for <I>Aspergillus nidulans FGSC A4</I>.,ftp.ncbi.nih.gov/genbank/genomes/Fungi/Aspergillus_nidulans_FGSC_A4/*.faa,ftp.ncbi.nih.gov/genbank/genomes/Fungi/Aspergillus_nidulans_FGSC_A4/*.fna
 Candida_albicans,yes,yes,no,Candida albicans,Peptide and nucleotide sequences from GENBANK for <I>Candida albicans</I>.,ftp.ncbi.nih.gov/genbank/genomes/Fungi/Candida_albicans/*.faa,ftp.ncbi.nih.gov/genbank/genomes/Fungi/Candida_albicans/*.fna
