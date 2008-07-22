@@ -85,7 +85,7 @@ sub print_form {
 
   # optional right side:
   my @pv_list = ("1", "0.1", "0.01", "0.001", "1e-4", "1e-5", "1e-6", "1e-7", "1e-8", "1e-9");
-  my $pv_selected = "1e-6";
+  my $pv_selected = "1e-4";
   my $opt_right = make_select_field('<i>p</i>-value output theshold<br/>', 'output_pthresh', 
       $pv_selected, @pv_list);
 
@@ -150,7 +150,7 @@ sub get_params {
   close(DB_NAMES);
 
   # command options
-  $options = " --output-pthresh $output_pthresh ";
+  $options = " --verbosity 0 --output-pthresh $output_pthresh ";
 
 } # get_params
 
