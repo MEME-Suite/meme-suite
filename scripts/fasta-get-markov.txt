@@ -2,9 +2,6 @@
 #
 # $Id$
 # $Log$
-# Revision 1.1  2005/07/28 23:53:19  nadya
-# Initial revision
-#
 #
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: 7-1-2002
@@ -36,8 +33,7 @@ $usage = <<USAGE;		# usage message
 
 	[-m <order>]	order of Markov model to use; default $order
 	[-p]		use protein alphabet; default: use DNA alphabet
-	[-norc]		do not consider reverse complement tuples
-	       		(allows asymmetric corresponding base pair frequencies)
+	[-norc]		do not combine forward and reverse complement freqs
 
 	Estimate a Markov model from a FASTA file of sequences.
 
@@ -63,7 +59,7 @@ while ($#ARGV >= 0) {
   } elsif ($_ eq "-p") {			# use protein
     $ALPHABET = $PROT_ALPHABET;
     $USE_RC = 0;				# no reverse complements
-  } elsif ($_ eq "-norc") {		# do not consider the reverse complement
+  } elsif ($_ eq "-norc") {			# don't combine for. & rc freqs
     $USE_RC = 0;				# no reverse complements
   } else {
     print_usage("$usage", 1);
