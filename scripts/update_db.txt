@@ -286,7 +286,7 @@ sub update_file($$$) {
       if ($type eq "p") {
         `@MEMEDIR@/bin/fasta-get-markov -p < $dest > $dest.bfile 2> /dev/null`;
       } else {
-        `@MEMEDIR@/bin/fasta-get-markov < $dest > $dest.bfile 2> /dev/null`;
+        `@MEMEDIR@/bin/fasta-get-markov -norc < $dest > $dest.bfile 2> /dev/null`;
       }
     } else {
       # remove the temporary file if we failed
@@ -348,7 +348,7 @@ sub update_file_rsat ($$$$) {
     # create a background file
     `grep -c '^>' $outfile > $outfile.nseqs`;
     # create an "nseqs" file
-    `@MEMEDIR@/bin/fasta-get-markov < $outfile > $outfile.bfile 2> /dev/null`;
+    `@MEMEDIR@/bin/fasta-get-markov -norc < $outfile > $outfile.bfile 2> /dev/null`;
   }
 
  undef $soap;
