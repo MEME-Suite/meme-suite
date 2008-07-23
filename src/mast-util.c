@@ -769,11 +769,13 @@ extern double *init_mast_background(
 )
 {
   int i;
-  int alen;
-  double *back=NULL, *tmp;
+  int alen, alen0;
+  double *back=NULL, *tmp=NULL, *blast_freqs=NULL, *simple_freqs=NULL;
   char *bfile_alpha;				/* alphabet in bfile */
   int order;					/* order of background */
   /* average reverse complement frequencies */
+  // FIXME: tlb (17-jul-2008) Maybe we should use the reverse complement frequencies
+  // for the background in Separate mode and, even, in Combine mode?
   BOOLEAN rc = (stype==Separate || stype==Combine);	
 
   /* 
@@ -807,33 +809,35 @@ extern double *init_mast_background(
     Determine the type of motif alphabet and set it as current
   */
   if (!strcmp(*blast_alphabet, DNAB)) {	/* searching DNA with DNA motifs */
-    tmp =  ntfreq;
+    blast_freqs =  ntfreq;
     bfile_alpha = DNA0;
     setalph(0);				/* DNAB alphabet */
   } else {
     if (translate_dna) {		/* searching DNA with protein motifs */
-      tmp = frame0;
+      blast_freqs = frame0;
     } else {				/* searching protein with protein mtfs*/
-      tmp = nrfreq;
+      blast_freqs = nrfreq;
       rc = FALSE;			/* no reverse complement! */
     }
     bfile_alpha = PROTEIN0;
     setalph(1);				/* PROTEINB alphabet */
   }
 
-  /*
-    Read in the background probabilities from a Markov model file 
-    using the basic alphabet.  Convert to the BLAST alphabet.
-  */
-  Resize(back, alen, double);			/* create results array */
-  if (bfile) {                                  /* use bfile frequencies */
-    int alenb = strlen(bfile_alpha);		/* length of '0' alphabet */
-    tmp = read_markov_model(bfile, NULL, bfile_alpha, FALSE, rc, &order);
-    for (i=0; i<alen; i++) back[i] = 0;
-    for (i=0; i<alenb; i++) back[hash(bfile_alpha[i])] = tmp[i];
-  } else {
-    for (i=0; i<alen; i++) back[i] = tmp[i];
+  // Convert from BLAST to simple alphabet if no bfile given.
+  alen0 = strlen(bfile_alpha);		/* length of '0' alphabet */
+  if (!bfile) {
+    Resize(simple_freqs, alen, double);
+    for (i=0; i<alen0; i++) simple_freqs[i] = blast_freqs[hash(bfile_alpha[i])];
   }
+
+  /*
+    Read in the background probabilities from a Markov model file or the
+    tmp array using the basic alphabet.  Convert to the BLAST alphabet.
+  */
+  tmp = read_markov_model(bfile, simple_freqs, bfile_alpha, FALSE, rc, &order);
+  Resize(back, alen, double);			/* create results array */
+  for (i=0; i<alen; i++) back[i] = 0;
+  for (i=0; i<alen0; i++) back[hash(bfile_alpha[i])] = tmp[i];
 
   return(back);
 } /* init_mast_background */
