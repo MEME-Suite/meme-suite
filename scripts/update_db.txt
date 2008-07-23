@@ -147,7 +147,7 @@ sub update_file($$$) {
   # We also get its last modified time, so we can compare it 
   # to that for the source file.
   my $local_filename_exists = "";
-  my $mtime_for_local_file;
+  my $mtime_for_local_file = 0;		# will be zero unless non-empty
   my $mtime;
   if (-e $dest) {
     $local_filename_exists = "yes";
@@ -155,9 +155,9 @@ sub update_file($$$) {
       $error_status = 1;
       $message = "Unable to write to $dest.";
     }
-    else {
+    elsif (-s $dest) {		# non-zero size
       # Get time stamp of local file
-      my @stat_params = stat $dest; 
+      my @stat_params = stat $dest;
       $mtime_for_local_file = $stat_params[9];
     }
   }
@@ -211,7 +211,8 @@ sub update_file($$$) {
 	foreach $file (@file_list) { 
 	  $mtime = $ftp->mdtm("$file");
 	  $mtime_for_remote_file = $mtime if ($mtime > $mtime_for_remote_file);
-	  #print "ls: $file $mtime\n";
+	  my $size = $ftp->size("$file");
+	  print "$file mtime $mtime remote_size $size\n";
 	}
 	#print "local: $mtime_for_local_file remote: time $mtime_for_remote_file\n";
         # download the file (or files) to a temporary file
@@ -333,7 +334,7 @@ sub update_file_rsat ($$$$) {
   my $som = $soap->retrieve_seq({'request' => \%args});
   unless ($som) {
     $error_status = 1;
-    $message = "A fault (" . $som->get_faultcode() . ") occrred: " . \
+    $message = "A fault (" . $som->get_faultcode() . ") occurred: " . \
       $som->get_faultstring() . "\n";
   } else {
     my $results = $som->get_response();
@@ -478,9 +479,9 @@ foreach $_ (@lines) {
       my $organism = $1;
       # downloading upstream files as well?
       if ($upstream) {
-        # skip existing files?
-	if ($noclobber && -e $outfile) {
-	  $message = "Skipped: -noclobber given and '$outfile' exists.";
+        # skip existing, non-empty files?
+	if ($noclobber && -e $outfile && -s $outfile) {
+	  $message = "Skipped: -noclobber given and non-empty '$outfile' exists.";
 	} else {
 	  my $from = $protein_url;
 	  my $to = $nucleotide_url;
