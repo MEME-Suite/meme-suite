@@ -21,7 +21,7 @@
         <h2 align="center">Sequence Analysis with <xsl:value-of select="cis:program-name"/></h2>
         <table>
           <tr><th>Pattern Name</th><th>Sequence Name</th><th>Start</th><th>Stop</th>
-          <th>p-value</th><th>q-value</th><th>Matched Sequence</th></tr>
+          <th>Score</th><th>p-value</th><th>q-value</th><th>Matched Sequence</th></tr>
           <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
             <xsl:sort order="ascending" data-type="number" select="mem:qvalue"/>
           </xsl:apply-templates>
@@ -36,6 +36,7 @@
       <td><xsl:value-of select="../@name" /></td>
       <td><xsl:value-of select="@start" /></td>
       <td><xsl:value-of select="@stop" /></td>
+      <td><xsl:value-of select="@score" /></td>
       <td><xsl:value-of select="@pvalue" /></td>
       <td><xsl:value-of select="mem:qvalue" /></td>
       <td><xsl:value-of select="cis:sequence" /></td>
