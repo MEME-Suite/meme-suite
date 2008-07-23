@@ -817,8 +817,8 @@ extern double *init_mast_background(
       blast_freqs = frame0;
     } else {				/* searching protein with protein mtfs*/
       blast_freqs = nrfreq;
-      rc = FALSE;			/* no reverse complement! */
     }
+    rc = FALSE;				/* don't average background freqs */
     bfile_alpha = PROTEIN0;
     setalph(1);				/* PROTEINB alphabet */
   }
