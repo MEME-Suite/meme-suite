@@ -1,4 +1,4 @@
-,,,,-----ENSEMBL  Genomes-----,,,,
+,,,,-----ENSEMBL  Genomes-----,,,
 aedes_aegypti,yes,yes,no,aedes aegypti,Peptide and nucleotide sequences from ENSEMBL for <I>aedes aegypti</I>.,ftp.ensembl.org/pub/current_fasta//aedes_aegypti/pep/*.pep.all.fa.gz,ftp.ensembl.org/pub/current_fasta//aedes_aegypti/dna/*.dna.toplevel.fa.gz
 anopheles_gambiae,yes,yes,no,anopheles gambiae,Peptide and nucleotide sequences from ENSEMBL for <I>anopheles gambiae</I>.,ftp.ensembl.org/pub/current_fasta//anopheles_gambiae/pep/*.pep.all.fa.gz,ftp.ensembl.org/pub/current_fasta//anopheles_gambiae/dna/*.dna.toplevel.fa.gz
 bos_taurus,yes,yes,no,bos taurus,Peptide and nucleotide sequences from ENSEMBL for <I>bos taurus</I>.,ftp.ensembl.org/pub/current_fasta//bos_taurus/pep/*.pep.all.fa.gz,ftp.ensembl.org/pub/current_fasta//bos_taurus/dna/*.dna.toplevel.fa.gz
