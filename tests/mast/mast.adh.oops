@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+	MAST version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -22,11 +22,11 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/adh.s (peptide)
-	Last updated on Wed Nov 14 14:46:58 2007
+	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/adh.s (peptide)
+	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 33 sequences, 9996 residues
 
-	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/meme/meme.adh.oops (peptide)
+	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.adh.oops (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    29   YSASKFAVRMLTRSMAHEYAPHGIRVNCI
@@ -78,7 +78,7 @@ AP27_MOUSE                         ADIPOCYTE P27 PROTEIN (AP...    2.4e-33    24
 HDE_CANTR                          HYDRATASE-DEHYDROGENASE-E...    5.1e-32    906
 HDHA_ECOLI                         7-ALPHA-HYDROXYSTEROID DE...    5.9e-31    255
 DHGB_BACME                         GLUCOSE 1-DEHYDROGENASE B...    1.8e-30    262
-FIXR_BRAJA                         FIXR PROTEIN                   8.2e-30    278
+FIXR_BRAJA                         FIXR PROTEIN                   8.1e-30    278
 DHII_HUMAN                         CORTICOSTEROID 11-BETA-DE...    1.2e-29    292
 NODG_RHIME                         NODULATION PROTEIN G (HOS...    1.7e-29    245
 RIDH_KLEAE                         RIBITOL 2-DEHYDROGENASE (...      1e-28    249
@@ -86,25 +86,25 @@ YINL_LISMO                         HYPOTHETICAL 26.8 KD PROT...    1.7e-28    24
 HMTR_LEIMA                         no comment                     2.6e-28    287
 DHMA_FLAS1                         N-ACYLMANNOSAMINE 1-DEHYD...    3.3e-28    270
 2BHD_STREX                         20-BETA-HYDROXYSTEROID DE...    4.4e-28    255
-ENTA_ECOLI                         2,3-DIHYDRO-2,3-DIHYDROXY...    4.8e-27    248
-DHB2_HUMAN                         no comment                     6.9e-27    387
-BDH_HUMAN                          D-BETA-HYDROXYBUTYRATE DE...    2.9e-26    343
-FVT1_HUMAN                         no comment                     6.5e-26    332
-BA72_EUBSP                         7-ALPHA-HYDROXYSTEROID DE...    7.7e-26    249
-DHB3_HUMAN                         no comment                     2.3e-25    310
+ENTA_ECOLI                         2,3-DIHYDRO-2,3-DIHYDROXY...    4.7e-27    248
+DHB2_HUMAN                         no comment                     6.8e-27    387
+BDH_HUMAN                          D-BETA-HYDROXYBUTYRATE DE...    2.8e-26    343
+FVT1_HUMAN                         no comment                     6.4e-26    332
+BA72_EUBSP                         7-ALPHA-HYDROXYSTEROID DE...    7.6e-26    249
+DHB3_HUMAN                         no comment                     2.2e-25    310
 GUTD_ECOLI                         SORBITOL-6-PHOSPHATE 2-DE...    1.1e-24    259
 3BHD_COMTE                         3-BETA-HYDROXYSTEROID DEH...    2.1e-24    253
-LIGD_PSEPA                         C ALPHA-DEHYDROGENASE (EC...      1e-23    305
-DHES_HUMAN                         ESTRADIOL 17 BETA-DEHYDRO...    3.7e-22    327
+LIGD_PSEPA                         C ALPHA-DEHYDROGENASE (EC...    9.8e-24    305
+DHES_HUMAN                         ESTRADIOL 17 BETA-DEHYDRO...    3.6e-22    327
 RFBB_NEIGO                         no comment                     2.2e-19    346
 YURA_MYXXA                         no comment                     2.4e-19    258
-BPHB_PSEPS                         BIPHENYL-CIS-DIOL DEHYDRO...    1.1e-18    275
+BPHB_PSEPS                         BIPHENYL-CIS-DIOL DEHYDRO...      1e-18    275
 PCR_PEA                            no comment                     1.4e-18    399
-DHCA_HUMAN                         no comment                     2.8e-17    276
-MAS1_AGRRA                         no comment                     8.5e-15    476
-ADH_DROME                          ALCOHOL DEHYDROGENASE (EC...      1e-14    255
-FABI_ECOLI                         no comment                     9.1e-14    262
-CSGA_MYXXA                         no comment                     3.9e-12    166
+DHCA_HUMAN                         no comment                     2.7e-17    276
+MAS1_AGRRA                         no comment                     8.3e-15    476
+ADH_DROME                          ALCOHOL DEHYDROGENASE (EC...    9.8e-15    255
+FABI_ECOLI                         no comment                     8.9e-14    262
+CSGA_MYXXA                         no comment                     3.8e-12    166
 
 ********************************************************************************
 
@@ -139,7 +139,7 @@ AP27_MOUSE                          2.4e-33  7_[2]_112_[1]_67
 HDE_CANTR                           5.1e-32  8_[2]_125_[1]_131_[2]_115_[1]_411
 HDHA_ECOLI                          5.9e-31  11_[2]_74_[1]_15_[1]_68
 DHGB_BACME                          1.8e-30  7_[2]_123_[1]_74
-FIXR_BRAJA                          8.2e-30  36_[2]_123_[1]_61
+FIXR_BRAJA                          8.1e-30  36_[2]_123_[1]_61
 DHII_HUMAN                          1.2e-29  34_[2]_119_[1]_81
 NODG_RHIME                          1.7e-29  6_[2]_116_[1]_65
 RIDH_KLEAE                            1e-28  14_[2]_116_[1]_61
@@ -147,25 +147,25 @@ YINL_LISMO                          1.7e-28  5_[2]_119_[1]_66
 HMTR_LEIMA                          2.6e-28  6_[2]_157_[1]_66
 DHMA_FLAS1                          3.3e-28  14_[2]_121_[1]_77
 2BHD_STREX                          4.4e-28  6_[2]_116_[1]_75
-ENTA_ECOLI                          4.8e-27  5_[2]_109_[1]_76
-DHB2_HUMAN                          6.9e-27  82_[2]_120_[1]_127
-BDH_HUMAN                           2.9e-26  55_[2]_123_[1]_107
-FVT1_HUMAN                          6.5e-26  32_[2]_124_[1]_118
-BA72_EUBSP                          7.7e-26  6_[2]_121_[1]_64
-DHB3_HUMAN                          2.3e-25  48_[2]_120_[1]_84
+ENTA_ECOLI                          4.7e-27  5_[2]_109_[1]_76
+DHB2_HUMAN                          6.8e-27  82_[2]_120_[1]_127
+BDH_HUMAN                           2.8e-26  55_[2]_123_[1]_107
+FVT1_HUMAN                          6.4e-26  32_[2]_124_[1]_118
+BA72_EUBSP                          7.6e-26  6_[2]_121_[1]_64
+DHB3_HUMAN                          2.2e-25  48_[2]_120_[1]_84
 GUTD_ECOLI                          1.1e-24  2_[2]_122_[1]_77
 3BHD_COMTE                          2.1e-24  6_[2]_115_[1]_74
-LIGD_PSEPA                            1e-23  6_[2]_121_[1]_120
-DHES_HUMAN                          3.7e-22  2_[2]_50_[2]_44_[1]_144
+LIGD_PSEPA                          9.8e-24  6_[2]_121_[1]_120
+DHES_HUMAN                          3.6e-22  2_[2]_50_[2]_44_[1]_144
 RFBB_NEIGO                          2.2e-19  6_[2]_129_[1]_153
 YURA_MYXXA                          2.4e-19  65_[2]_65_[1]_70
-BPHB_PSEPS                          1.1e-18  5_[2]_118_[1]_94
+BPHB_PSEPS                            1e-18  5_[2]_118_[1]_94
 PCR_PEA                             1.4e-18  25_[1]_32_[2]_284
-DHCA_HUMAN                          2.8e-17  4_[2]_159_[1]_55
-MAS1_AGRRA                          8.5e-15  245_[2]_74_[1]_14_[1]_56
-ADH_DROME                             1e-14  6_[2]_116_[1]_75
-FABI_ECOLI                          9.1e-14  6_[2]_123_[1]_75
-CSGA_MYXXA                          3.9e-12  [2]_58_[1]_50
+DHCA_HUMAN                          2.7e-17  4_[2]_159_[1]_55
+MAS1_AGRRA                          8.3e-15  245_[2]_74_[1]_14_[1]_56
+ADH_DROME                           9.8e-15  6_[2]_116_[1]_75
+FABI_ECOLI                          8.9e-14  6_[2]_123_[1]_75
+CSGA_MYXXA                          3.8e-12  [2]_58_[1]_50
 
 ********************************************************************************
 
@@ -199,7 +199,7 @@ SECTION III: ANNOTATED SEQUENCES
 
 YRTP_BACSU
   HYPOTHETICAL 25.3 KD PROTEIN IN RTP 5'REGION (ORF238)
-  LENGTH = 238  COMBINED P-VALUE = 3.07e-35  E-VALUE =    1e-33
+  LENGTH = 238  COMBINED P-VALUE = 3.05e-35  E-VALUE =    1e-33
   DIAGRAM: 6_[2]_119_[1]_55
 
            [2]
@@ -217,7 +217,7 @@ YRTP_BACSU
 
 BUDC_KLETE
   ACETOIN(DIACETYL) REDUCTASE (EC 1.1.1.5) (ACETOIN DEHYDROGENASE)
-  LENGTH = 241  COMBINED P-VALUE = 5.17e-35  E-VALUE =  1.7e-33
+  LENGTH = 241  COMBINED P-VALUE = 5.13e-35  E-VALUE =  1.7e-33
   DIAGRAM: 2_[2]_120_[1]_61
 
        [2]
@@ -235,7 +235,7 @@ BUDC_KLETE
 
 AP27_MOUSE
   ADIPOCYTE P27 PROTEIN (AP27)
-  LENGTH = 244  COMBINED P-VALUE = 7.17e-35  E-VALUE =  2.4e-33
+  LENGTH = 244  COMBINED P-VALUE = 7.12e-35  E-VALUE =  2.4e-33
   DIAGRAM: 7_[2]_112_[1]_67
 
             [2]
@@ -259,7 +259,7 @@ AP27_MOUSE
 
 HDE_CANTR
   HYDRATASE-DEHYDROGENASE-EPIMERASE (HDE)
-  LENGTH = 906  COMBINED P-VALUE = 1.55e-33  E-VALUE =  5.1e-32
+  LENGTH = 906  COMBINED P-VALUE = 1.54e-33  E-VALUE =  5.1e-32
   DIAGRAM: 8_[2]_125_[1]_131_[2]_115_[1]_411
 
              [2]
@@ -269,7 +269,7 @@ HDE_CANTR
 1    MSPVDFKDKVVIITGAGGGLGKYYSLEFAKLGAKVVVNDLGGALNGQGGNSKAADVVVDEIVKNGGVAVADYNNV
 
                  [1]
-                 2.7e-13
+                 2.6e-13
                  YSASKFAVRMLTRSMAHEYAPHGIRVNCI
                  + +++ ++ ++ ++++++ ++++++ +++
 151  PAGLYGNFGQANYASAKSALLGFAETLAKEGAKYNIKANAIAPLARSRMTESILPPPMLEKLGPEKVAPLVLYLS
@@ -289,7 +289,7 @@ HDE_CANTR
 
 HDHA_ECOLI
   7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (HSDH)
-  LENGTH = 255  COMBINED P-VALUE = 1.79e-32  E-VALUE =  5.9e-31
+  LENGTH = 255  COMBINED P-VALUE = 1.77e-32  E-VALUE =  5.9e-31
   DIAGRAM: 11_[2]_74_[1]_15_[1]_68
 
                 [2]
@@ -313,7 +313,7 @@ HDHA_ECOLI
 
 DHGB_BACME
   GLUCOSE 1-DEHYDROGENASE B (EC 1.1.1.47)
-  LENGTH = 262  COMBINED P-VALUE = 5.48e-32  E-VALUE =  1.8e-30
+  LENGTH = 262  COMBINED P-VALUE = 5.43e-32  E-VALUE =  1.8e-30
   DIAGRAM: 7_[2]_123_[1]_74
 
             [2]
@@ -331,7 +331,7 @@ DHGB_BACME
 
 FIXR_BRAJA
   FIXR PROTEIN
-  LENGTH = 278  COMBINED P-VALUE = 2.47e-31  E-VALUE =  8.2e-30
+  LENGTH = 278  COMBINED P-VALUE = 2.45e-31  E-VALUE =  8.1e-30
   DIAGRAM: 36_[2]_123_[1]_61
 
                                          [2]
@@ -341,7 +341,7 @@ FIXR_BRAJA
 1    MGLDLPNDNLIRGPLPEAHLDRLVDAVNARVDRGEPKVMLLTGASRGIGHATAKLFSEAGWRIISCARQPFDGER
 
                                            [1]
-                                           4.8e-21
+                                           4.7e-21
                                            YSASKFAVRMLTRSMAHEYAPHGIRVNCI
                                            +  +++++ ++++++++++++++++++++
 151  APILLAQGLFDELRAASGSIVNVTSIAGSRVHPFAGSAYATSKAALASLTRELAHDYAPHGIRVNAIAPGEIRTD
@@ -350,7 +350,7 @@ FIXR_BRAJA
 DHII_HUMAN
   CORTICOSTEROID 11-BETA-DEHYDROGENASE (EC 1.1.1.146) (11-DH) (11-BETA- 
   HYDROXYSTEROID DEHYDROGENASE) (11-BETA-HSD)
-  LENGTH = 292  COMBINED P-VALUE = 3.67e-31  E-VALUE =  1.2e-29
+  LENGTH = 292  COMBINED P-VALUE = 3.63e-31  E-VALUE =  1.2e-29
   DIAGRAM: 34_[2]_119_[1]_81
 
                                        [2]
@@ -368,7 +368,7 @@ DHII_HUMAN
 
 NODG_RHIME
   NODULATION PROTEIN G (HOST-SPECIFICITY OF NODULATION PROTEIN C)
-  LENGTH = 245  COMBINED P-VALUE = 5.26e-31  E-VALUE =  1.7e-29
+  LENGTH = 245  COMBINED P-VALUE = 5.20e-31  E-VALUE =  1.7e-29
   DIAGRAM: 6_[2]_116_[1]_65
 
            [2]
@@ -378,7 +378,7 @@ NODG_RHIME
 1    MFELTGRKALVTGASGAIGGAIARVLHAQGAIVGLHGTQIEKLETLATELGDRVKLFPANLANRDEVKALGQRAE
 
       [1]
-      7.9e-22
+      7.8e-22
       YSASKFAVRMLTRSMAHEYAPHGIRVNCI
       +++++++++++++++++++++ +++++++
 151  NYCASKAGMIGFSKSLAQEIATRNITVNCVAPGFIESAMTDKLNHKQKEKIMVAIPIHRMGTGTEVASAVAYLAS
@@ -386,7 +386,7 @@ NODG_RHIME
 
 RIDH_KLEAE
   RIBITOL 2-DEHYDROGENASE (EC 1.1.1.56) (RDH)
-  LENGTH = 249  COMBINED P-VALUE = 3.12e-30  E-VALUE =    1e-28
+  LENGTH = 249  COMBINED P-VALUE = 3.08e-30  E-VALUE =    1e-28
   DIAGRAM: 14_[2]_116_[1]_61
 
                    [2]
@@ -404,7 +404,7 @@ RIDH_KLEAE
 
 YINL_LISMO
   HYPOTHETICAL 26.8 KD PROTEIN IN INLA 5'REGION (ORFA)
-  LENGTH = 248  COMBINED P-VALUE = 5.10e-30  E-VALUE =  1.7e-28
+  LENGTH = 248  COMBINED P-VALUE = 5.04e-30  E-VALUE =  1.7e-28
   DIAGRAM: 5_[2]_119_[1]_66
 
           [2]
@@ -414,7 +414,7 @@ YINL_LISMO
 1    MTIKNKVIIITGASSGIGKATALLLAEKGAKLVLAARRVEKLEKIVQIIKANSGEAIFAKTDVTKREDNKKLVEL
 
         [1]
-        2.2e-14
+        2.1e-14
         YSASKFAVRMLTRSMAHEYAPHGIRVNCI
         +++++++++ +++ ++++ ++++ ++++
 151  GAVYGATKWAVRDLMEVLRMESAQEGTNIRTATIYPAAINTELLETITDKETEQGMTSLYKQYGITPDRIASIVA
@@ -422,11 +422,11 @@ YINL_LISMO
 
 HMTR_LEIMA
   no comment
-  LENGTH = 287  COMBINED P-VALUE = 7.90e-30  E-VALUE =  2.6e-28
+  LENGTH = 287  COMBINED P-VALUE = 7.81e-30  E-VALUE =  2.6e-28
   DIAGRAM: 6_[2]_157_[1]_66
 
            [2]
-           7.5e-18
+           7.4e-18
            KVVLITGCSSGIGKATAKHLHKEGAWVVL
            ++++++++++ +++++++ ++++++ +++
 1    MTAPTVPVALVTGAAKRLGRSIAEGLHAEGYAVCLHYHRSAAEANALSATLNARRPNSAITVQADLSNVATAPVS
@@ -440,11 +440,11 @@ HMTR_LEIMA
 
 DHMA_FLAS1
   N-ACYLMANNOSAMINE 1-DEHYDROGENASE (EC 1.1.1.233) (NAM-DH) 
-  LENGTH = 270  COMBINED P-VALUE = 1.01e-29  E-VALUE =  3.3e-28
+  LENGTH = 270  COMBINED P-VALUE = 9.95e-30  E-VALUE =  3.3e-28
   DIAGRAM: 14_[2]_121_[1]_77
 
                    [2]
-                   6.1e-19
+                   6.0e-19
                    KVVLITGCSSGIGKATAKHLHKEGAWVVL
                    +++++++++++++++++++++++++++++
 1    TTAGVSRRPGRLAGKAAIVTGAAGGIGRATVEAYLREGASVVAMDLAPRLAATRYEEPGAIPIACDLADRAAIDA
@@ -458,7 +458,7 @@ DHMA_FLAS1
 
 2BHD_STREX
   20-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.53)
-  LENGTH = 255  COMBINED P-VALUE = 1.34e-29  E-VALUE =  4.4e-28
+  LENGTH = 255  COMBINED P-VALUE = 1.32e-29  E-VALUE =  4.4e-28
   DIAGRAM: 6_[2]_116_[1]_75
 
            [2]
@@ -468,7 +468,7 @@ DHMA_FLAS1
 1    MNDLSGKTVIITGGARGLGAEAARQAVAAGARVVLADVLDEEGAATARELGDAARYQHLDVTIEEDWQRVVAYAR
 
       [1]
-      7.2e-19
+      7.1e-19
       YSASKFAVRMLTRSMAHEYAPHGIRVNCI
       +++++++++++++ +++++++ +++++++
 151  SYGASKWGVRGLSKLAAVELGTDRIRVNSVHPGMTYTPMTAETGIRQGEGNYPNTPMGRVGNEPGEIAGAVVKLL
@@ -476,7 +476,7 @@ DHMA_FLAS1
 
 ENTA_ECOLI
   2,3-DIHYDRO-2,3-DIHYDROXYBENZOATE DEHYDROGENASE (EC 1.3.1.28)
-  LENGTH = 248  COMBINED P-VALUE = 1.44e-28  E-VALUE =  4.8e-27
+  LENGTH = 248  COMBINED P-VALUE = 1.43e-28  E-VALUE =  4.7e-27
   DIAGRAM: 5_[2]_109_[1]_76
 
           [2]
@@ -500,12 +500,12 @@ ENTA_ECOLI
 
 DHB2_HUMAN
   no comment
-  LENGTH = 387  COMBINED P-VALUE = 2.08e-28  E-VALUE =  6.9e-27
+  LENGTH = 387  COMBINED P-VALUE = 2.05e-28  E-VALUE =  6.8e-27
   DIAGRAM: 82_[2]_120_[1]_127
 
 
             [2]
-            1.5e-17
+            1.4e-17
             KVVLITGCSSGIGKATAKHLHKEGAWVVL
             ++++++++++++++++++++ + ++ +++
 76   ELLPVDQKAVLVTGGDCGLGHALCKYLDELGFTVFAGVLNENGPGAEELRRTCSPRLSVLQMDITKPVQIKDAYS
@@ -520,7 +520,7 @@ DHB2_HUMAN
 BDH_HUMAN
   D-BETA-HYDROXYBUTYRATE DEHYDROGENASE PRECURSOR (EC 1.1.1.30) (BDH) 
   (3-HYDROXYBUTYRATE DEHYDROGENASE) (FRAGMENT)
-  LENGTH = 343  COMBINED P-VALUE = 8.71e-28  E-VALUE =  2.9e-26
+  LENGTH = 343  COMBINED P-VALUE = 8.59e-28  E-VALUE =  2.8e-26
   DIAGRAM: 55_[2]_123_[1]_107
 
                                                             [2]
@@ -536,7 +536,7 @@ BDH_HUMAN
 76   HSKGFLVFAGCLMKDKGHDGVKELDSLNSDRLRTVQLNVFRSEEVEKVVGDCPFEPEGPEKGMWGLVNNAGISTF
 
                                                               [1]
-                                                              5.7e-17
+                                                              5.6e-17
                                                               YSASKFAVRMLTRSMAHE
                                                               ++ +++++++++++++++
 151  GEVEFTSLETYKQVAEVNLWGTVRMTKSFLPLIRRAKGRVVNISSMLGRMANPARSPYCITKFGVEAFSDCLRYE
@@ -550,7 +550,7 @@ BDH_HUMAN
 
 FVT1_HUMAN
   no comment
-  LENGTH = 332  COMBINED P-VALUE = 1.98e-27  E-VALUE =  6.5e-26
+  LENGTH = 332  COMBINED P-VALUE = 1.95e-27  E-VALUE =  6.4e-26
   DIAGRAM: 32_[2]_124_[1]_118
 
                                      [2]
@@ -569,11 +569,11 @@ FVT1_HUMAN
 BA72_EUBSP
   7-ALPHA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.159) (BILE ACID 
   7-DEHYDROXYLASE) (BILE ACID-INDUCIBLE PROTEIN)
-  LENGTH = 249  COMBINED P-VALUE = 2.33e-27  E-VALUE =  7.7e-26
+  LENGTH = 249  COMBINED P-VALUE = 2.30e-27  E-VALUE =  7.6e-26
   DIAGRAM: 6_[2]_121_[1]_64
 
            [2]
-           4.6e-18
+           4.5e-18
            KVVLITGCSSGIGKATAKHLHKEGAWVVL
            ++ +++++ ++++++ ++ ++ +++++ +
 1    MNLVQDKVTIITGGTRGIGFAAAKIFIDNGAKVSIFGETQEEVDTALAQLKELYPEEEVLGFAPDLTSRDAVMAA
@@ -587,7 +587,7 @@ BA72_EUBSP
 
 DHB3_HUMAN
   no comment
-  LENGTH = 310  COMBINED P-VALUE = 6.88e-27  E-VALUE =  2.3e-25
+  LENGTH = 310  COMBINED P-VALUE = 6.78e-27  E-VALUE =  2.2e-25
   DIAGRAM: 48_[2]_120_[1]_84
 
                                                      [2]
@@ -603,7 +603,7 @@ DHB3_HUMAN
 76   VLISRTLEKLEAIATEIERTTGRSVKIIQADFTKDDIYEHIKEKLAGLEIGILVNNVGMLPNLLPSHFLNAPDEI
 
                                                     [1]
-                                                    6.3e-15
+                                                    6.2e-15
                                                     YSASKFAVRMLTRSMAHEYAPHGIRVNC
                                                     ++++++++++++++++ +++ + + +++
 151  QSLIHCNITSVVKMTQLILKHMESRQKGLILNISSGIALFPWPLYSMYSASKAFVCAFSKALQEEYKAKEVIIQV
@@ -618,7 +618,7 @@ DHB3_HUMAN
 GUTD_ECOLI
   SORBITOL-6-PHOSPHATE 2-DEHYDROGENASE (EC 1.1.1.140) (GLUCITOL-6- PHOSPHATE 
   DEHYDROGENASE) (KETOSEPHOSPHATE REDUCTASE)
-  LENGTH = 259  COMBINED P-VALUE = 3.43e-26  E-VALUE =  1.1e-24
+  LENGTH = 259  COMBINED P-VALUE = 3.38e-26  E-VALUE =  1.1e-24
   DIAGRAM: 2_[2]_122_[1]_77
 
        [2]
@@ -636,17 +636,17 @@ GUTD_ECOLI
 
 3BHD_COMTE
   3-BETA-HYDROXYSTEROID DEHYDROGENASE (EC 1.1.1.51)
-  LENGTH = 253  COMBINED P-VALUE = 6.32e-26  E-VALUE =  2.1e-24
+  LENGTH = 253  COMBINED P-VALUE = 6.22e-26  E-VALUE =  2.1e-24
   DIAGRAM: 6_[2]_115_[1]_74
 
            [2]
-           3.8e-18
+           3.7e-18
            KVVLITGCSSGIGKATAKHLHKEGAWVVL
            +++++++++++++++ ++ ++ +++++
 1    TNRLQGKVALVTGGASGVGLEVVKLLLGEGAKVAFSDINEAAGQQLAAELGERSMFVRHDVSSEADWTLVMAAVQ
 
      [1]
-     5.3e-15
+     5.2e-15
      YSASKFAVRMLTRSMAHEYAPHGIRVNCI
      +++++++++++++++++ +++++  +++
 151  YSASKAAVSALTRAAALSCRKQGYAIRVNSIHPDGIYTPMMQASLPKGVSKEMVLHDPKLNRAGRAYMPERIAQL
@@ -654,11 +654,11 @@ GUTD_ECOLI
 
 LIGD_PSEPA
   C ALPHA-DEHYDROGENASE (EC -.-.-.-)
-  LENGTH = 305  COMBINED P-VALUE = 3.02e-25  E-VALUE =    1e-23
+  LENGTH = 305  COMBINED P-VALUE = 2.97e-25  E-VALUE =  9.8e-24
   DIAGRAM: 6_[2]_121_[1]_120
 
            [2]
-           7.1e-17
+           7.0e-17
            KVVLITGCSSGIGKATAKHLHKEGAWVVL
            +++++++++++ ++ +++ + ++++++++
 1    MKDFQDQVAFITGGASGAGFGQAKVFGQAGAKIVVADVRAEAVEKAVAELEGLGITAHGIVLDIMDREAYARAAD
@@ -674,7 +674,7 @@ DHES_HUMAN
   ESTRADIOL 17 BETA-DEHYDROGENASE (EC 1.1.1.62) (20 ALPHA-HYDROXYSTEROID 
   DEHYDROGENASE) (E2DH) (17-BETA-HSD) (PLACENTAL 17-BETA-HYDROXYSTEROID 
   DEHYDROGENASE)
-  LENGTH = 327  COMBINED P-VALUE = 1.12e-23  E-VALUE =  3.7e-22
+  LENGTH = 327  COMBINED P-VALUE = 1.10e-23  E-VALUE =  3.6e-22
   DIAGRAM: 2_[2]_50_[2]_44_[1]_144
 
        [2]
@@ -684,13 +684,13 @@ DHES_HUMAN
 1    ARTVVLITGCSSGIGLHLAVRLASDPSQSFKVYATLRDLKTQGRLWEAARALACPPGSLETLQLDVRDSKSVAAA
 
            [2]
-           2.8e-05
+           2.7e-05
            KVVLITGCSSGIGKATAKHLHKEGAWVVL
             ++ +  ++ ++++   ++ + + +   +
 76   RERVTEGRVDVLVCNAGLGLLGPLEALGEDAVASVLDVNVVGTVRMLQAFLPDMKRRGSGRVLVTGSVGGLMGLP
 
          [1]
-         9.5e-17
+         9.4e-17
          YSASKFAVRMLTRSMAHEYAPHGIRVNCI
          +++++++++++++++++ + + +++ + +
 151  FNDVYCASKFALEGLCESLAVLLLPFGVHLSLIECGPVHTAFMEKVLGSPEEVLDRTDIHTFHRFYQYLAHSKQV
@@ -698,7 +698,7 @@ DHES_HUMAN
 
 RFBB_NEIGO
   no comment
-  LENGTH = 346  COMBINED P-VALUE = 6.74e-21  E-VALUE =  2.2e-19
+  LENGTH = 346  COMBINED P-VALUE = 6.61e-21  E-VALUE =  2.2e-19
   DIAGRAM: 6_[2]_129_[1]_153
 
            [2]
@@ -716,11 +716,11 @@ RFBB_NEIGO
 
 YURA_MYXXA
   no comment
-  LENGTH = 258  COMBINED P-VALUE = 7.42e-21  E-VALUE =  2.4e-19
+  LENGTH = 258  COMBINED P-VALUE = 7.26e-21  E-VALUE =  2.4e-19
   DIAGRAM: 65_[2]_65_[1]_70
 
                                                                       [2]
-                                                                      6.9e-09
+                                                                      6.8e-09
                                                                       KVVLITGCSS
                                                                       + + ++ ++
 1    RQHTGGLHGGDELPDGVGDGCLQRPGTRAGAVARQAGVRVFAAGRRLPQLQAADEAPGGRRHRGARGVDVTKADA
@@ -740,7 +740,7 @@ YURA_MYXXA
 
 BPHB_PSEPS
   BIPHENYL-CIS-DIOL DEHYDROGENASE (EC 1.3.1.-)
-  LENGTH = 275  COMBINED P-VALUE = 3.21e-20  E-VALUE =  1.1e-18
+  LENGTH = 275  COMBINED P-VALUE = 3.15e-20  E-VALUE =    1e-18
   DIAGRAM: 5_[2]_118_[1]_94
 
           [2]
@@ -758,11 +758,11 @@ BPHB_PSEPS
 
 PCR_PEA
   no comment
-  LENGTH = 399  COMBINED P-VALUE = 4.28e-20  E-VALUE =  1.4e-18
+  LENGTH = 399  COMBINED P-VALUE = 4.18e-20  E-VALUE =  1.4e-18
   DIAGRAM: 25_[1]_32_[2]_284
 
                               [1]
-                              1.8e-08
+                              1.7e-08
                               YSASKFAVRMLTRSMAHEYAPHGIRVNCI
                                 ++ ++++++++++  +   +  +++ +
 1    MALQTASMLPASFSIPKEGKIGASLKDSTLFGVSSLSDSLKGDFTSSALRCKELRQKVGAVRAETAAPATPAVNK
@@ -776,7 +776,7 @@ PCR_PEA
 
 DHCA_HUMAN
   no comment
-  LENGTH = 276  COMBINED P-VALUE = 8.49e-19  E-VALUE =  2.8e-17
+  LENGTH = 276  COMBINED P-VALUE = 8.29e-19  E-VALUE =  2.7e-17
   DIAGRAM: 4_[2]_159_[1]_55
 
          [2]
@@ -794,12 +794,12 @@ DHCA_HUMAN
 
 MAS1_AGRRA
   no comment
-  LENGTH = 476  COMBINED P-VALUE = 2.58e-16  E-VALUE =  8.5e-15
+  LENGTH = 476  COMBINED P-VALUE = 2.52e-16  E-VALUE =  8.3e-15
   DIAGRAM: 245_[2]_74_[1]_14_[1]_56
 
 
                          [2]
-                         8.3e-16
+                         8.2e-16
                          KVVLITGCSSGIGKATAKHLHKEGAWVVL
                          +++++ ++++++++++++++++++++  +
 226  GRVLHFRRGFSHWTVEIHQSPVILVSGSNRGVGKAIAEDLIAHGYRLSLGARKVKDLEVAFGPQDEWLHYARFDA
@@ -811,7 +811,7 @@ MAS1_AGRRA
 301  EDHGTMAAWVTAAVEKFGRIDGLVNNAGYGEPVNLDKHVDYQRFHLQWYINCVAPLRMTELCLPHLYETGSGRIV
 
                      [1]
-                     8.4e-05
+                     8.3e-05
      CI              YSASKFAVRMLTRSMAHEYAPHGIRVNCI
      ++              + +++ ++ +++++ ++     +     +
 376  NINSMSGQRVLNPLVGYNMTKHALGGLTKTTQHVGWDRRCAAIDICLGFVATDMSAWTDLIASKDMIQPEDIAKL
@@ -819,11 +819,11 @@ MAS1_AGRRA
 
 ADH_DROME
   ALCOHOL DEHYDROGENASE (EC 1.1.1.1)
-  LENGTH = 255  COMBINED P-VALUE = 3.05e-16  E-VALUE =    1e-14
+  LENGTH = 255  COMBINED P-VALUE = 2.98e-16  E-VALUE =  9.8e-15
   DIAGRAM: 6_[2]_116_[1]_75
 
            [2]
-           4.0e-11
+           3.9e-11
            KVVLITGCSSGIGKATAKHLHKEGAWVVL
            ++++   + +++++ + ++++++ ++  +
 1    SFTLTNKNVIFVAGLGGIGLDTSKELLKRDLKNLVILDRIENPAAIAELKAINPKVTVTFYPYDVTVPIAETTKL
@@ -837,17 +837,17 @@ ADH_DROME
 
 FABI_ECOLI
   no comment
-  LENGTH = 262  COMBINED P-VALUE = 2.76e-15  E-VALUE =  9.1e-14
+  LENGTH = 262  COMBINED P-VALUE = 2.68e-15  E-VALUE =  8.9e-14
   DIAGRAM: 6_[2]_123_[1]_75
 
            [2]
-           4.5e-10
+           4.4e-10
            KVVLITGCSSGIGKATAKHLHKEGAWVVL
            +++++++ ++ +  ++ ++ +++     +
 1    MGFLSGKRILVTGVASKLSIAYGIAQAMHREGAELAFTYQNDKLKGRVEEFAAQLGSDIVLQCDVAEDASIDTMF
 
              [1]
-             3.0e-12
+             2.9e-12
              YSASKFAVRMLTRSMAHEYAPHGIRVNCI
              ++ +++++++ +++++  +++++++++++
 151  RAIPNYNVMGLAKASLEANVRYMANAMGPEGVRVNAISAGPIRTLAASGIKDFRKMLAHCEAVTPIRRTVTIEDV
@@ -855,7 +855,7 @@ FABI_ECOLI
 
 CSGA_MYXXA
   no comment
-  LENGTH = 166  COMBINED P-VALUE = 1.17e-13  E-VALUE =  3.9e-12
+  LENGTH = 166  COMBINED P-VALUE = 1.14e-13  E-VALUE =  3.8e-12
   DIAGRAM: [2]_58_[1]_50
 
      [2]
@@ -873,7 +873,7 @@ CSGA_MYXXA
 ********************************************************************************
 
 
-CPU: tryptophan.gs.washington.edu
-Time 0.020000 secs.
+CPU: tlb-sayonara.imb.uq.edu.au
+Time 0.028996 secs.
 
 mast meme/meme.adh.oops

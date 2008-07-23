@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+	MAST version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -22,11 +22,11 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/farntrans5.s (peptide)
-	Last updated on Wed Nov 14 14:46:58 2007
+	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/farntrans5.s (peptide)
+	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 5 sequences, 1900 residues
 
-	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/meme/meme.farntrans5.tcm (peptide)
+	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.farntrans5.tcm (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    30   GGFQGRPNKEVHTCYTYWALAALAILNKLH
@@ -76,7 +76,7 @@ BET2_YEAST                         YPT1/SEC4 PROTEINS GERANY...    8.3e-26    32
 RATRABGERB                         Rat rab geranylgeranyl tr...    2.7e-25    331
 CAL1_YEAST                         RAS PROTEINS GERANYLGERAN...    2.1e-22    376
 PFTB_RAT                           PROTEIN FARNESYLTRANSFERA...    2.2e-21    437
-RAM1_YEAST                         PROTEIN FARNESYLTRANSFERA...    4.4e-19    431
+RAM1_YEAST                         PROTEIN FARNESYLTRANSFERA...    4.3e-19    431
 
 ********************************************************************************
 
@@ -113,7 +113,7 @@ CAL1_YEAST                          2.1e-22  35_[2]_76_[2]_50_[2]_1_[1]_40_
                                              [1]_22_[1]_20
 PFTB_RAT                            2.2e-21  72_[2]_51_[1]_4_[2]_3_[1]_1_[2]_
                                              3_[1]_1_[2]_4_[1]_32_[1]_60
-RAM1_YEAST                          4.4e-19  144_[1]_5_[2]_4_[1]_1_[2]_4_[1]_
+RAM1_YEAST                          4.3e-19  144_[1]_5_[2]_4_[1]_1_[2]_4_[1]_
                                              1_[2]_4_[1]_4_[2]_5_[1]_35_[2]_4
 
 ********************************************************************************
@@ -148,29 +148,29 @@ SECTION III: ANNOTATED SEQUENCES
 
 BET2_YEAST
   YPT1/SEC4 PROTEINS GERANYLGERANYLTRANSFERASE BETA SUBUNIT (EC 2.
-  LENGTH = 325  COMBINED P-VALUE = 1.67e-26  E-VALUE =  8.3e-26
+  LENGTH = 325  COMBINED P-VALUE = 1.66e-26  E-VALUE =  8.3e-26
   DIAGRAM: 6_[2]_3_[1]_1_[2]_4_[1]_4_[2]_3_[1]_18_[1]_21_[1]_1_[2]_4_[1]_24
 
            [2]              [1]                            [2]               [1]
-           3.8e-09          2.4e-10                        1.6e-08           5.4
+           3.8e-09          2.4e-10                        1.6e-08           5.3
            INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ    GGF
            +++++++++++++     ++  + +++ +++ +++++++++++++ + + ++++++++++++    + +
 1    MSGSLTLLKEKHIRYIESLDTNKHNFEYWLTEHLRLNGIYWGLTALCVLDSPETFVKEEVISFVLSCWDDKYGAF
 
                                     [2]              [1]
-     e-14                           2.3e-07          1.9e-17
+     e-14                           2.3e-07          1.8e-17
      QGRPNKEVHTCYTYWALAALAILNKLH    INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILN
      +  +++++++  + +++++++ +++++    +++ +++++++ ++   + ++++  +++++++ +++++++++++
 76   APFPRHDAHLLTTLSAVQILATYDALDVLGKDRKVRLISFIRGNQLEDGSFQGDRFGEVDTRFVYTALSALSILG
 
                           [1]                                                [1]
-                          1.7e-18                                            4.3
+                          1.6e-18                                            4.3
      KLH                  GGFQGRPNKEVHTCYTYWALAALAILNKLH                     GGF
      +++                  ++++  ++++++++++++++++++++++++                     +++
 151  ELTSEVVDPAVDFVLKCYNFDGGFGLCPNAESHAAQAFTCLGALAIANKLDMLSDDQLEEIGWWLCERQLPEGGL
 
                                  [2]               [1]
-     e-22                        6.5e-12           4.9e-17
+     e-22                        6.5e-12           4.8e-17
      QGRPNKEVHTCYTYWALAALAILNKLH INREKHIQYIKSCQ    GGFQGRPNKEVHTCYTYWALAALAILNKL
      ++++ ++++++++++++++++++++++ ++++++++++++++    ++++++++++++++++ ++++++++++ +
 226  NGRPSKLPDVCYSWWVLSSLAIIGRLDWINYEKLTEFILKCQDEKKGGISDRPENEVDVFHTVFGVAGLSLMGYD
@@ -184,7 +184,7 @@ BET2_YEAST
 
 RATRABGERB
   Rat rab geranylgeranyl transferase beta-subunit
-  LENGTH = 331  COMBINED P-VALUE = 5.38e-26  E-VALUE =  2.7e-25
+  LENGTH = 331  COMBINED P-VALUE = 5.36e-26  E-VALUE =  2.7e-25
   DIAGRAM: 17_[2]_34_[2]_3_[1]_1_[2]_3_[1]_1_[2]_3_[1]_18_[1]_1_[2]_4_[1]_26
 
                       [2]                                             [2]
@@ -200,7 +200,7 @@ RATRABGERB
 76   KSCQHECGGVSASIGHDPHLLYTLSAVQILTLYDSIHVINVDKVVAYVQSLQKEDGSFAGDIWGEIDTRFSFCAV
 
                 [2]              [1]
-                3.1e-11          4.2e-19
+                3.0e-11          4.1e-19
      AALAILNKLH INREKHIQYIKSCQ   GGFQGRPNKEVHTCYTYWALAALAILNKLH
      ++++++++++ +++++ ++++++++   ++++++++ ++++++++++++ ++++++++
 151  ATLALLGKLDAINVEKAIEFVLSCMNFDGGFGCRPGSESHAGQIYCCTGFLAITSQLHQVNSDLLGWWLCERQLP
@@ -220,7 +220,7 @@ RATRABGERB
 
 CAL1_YEAST
   RAS PROTEINS GERANYLGERANYLTRANSFERASE (EC 2.5.1.-) (PROTEIN GER
-  LENGTH = 376  COMBINED P-VALUE = 4.20e-23  E-VALUE =  2.1e-22
+  LENGTH = 376  COMBINED P-VALUE = 4.17e-23  E-VALUE =  2.1e-22
   DIAGRAM: 35_[2]_76_[2]_50_[2]_1_[1]_40_[1]_22_[1]_20
 
                                         [2]
@@ -236,7 +236,7 @@ CAL1_YEAST
 76   LDDTENTVISGFVGSLVMNIPHATTINLPNTLFALLSMIMLRDYEYFETILDKRSLARFVSKCQRPDRGSFVSCL
 
                                             [2]            [1]
-                                            7.4e-11        8.6e-14
+                                            7.4e-11        8.5e-14
                                             INREKHIQYIKSCQ GGFQGRPNKEVHTCYTYWALA
                                             +++++++ ++++++  + + + +++++ +++ ++++
 151  DYKTNCGSSVDSDDLRFCYIAVAILYICGCRSKEDFDEYIDTEKLLGYIMSQQCYNGAFGAHNEPHSGYTSCALS
@@ -256,7 +256,7 @@ CAL1_YEAST
 
 PFTB_RAT
   PROTEIN FARNESYLTRANSFERASE BETA SUBUNIT (EC 2.5.1.-) (CAAX FARNES
-  LENGTH = 437  COMBINED P-VALUE = 4.46e-22  E-VALUE =  2.2e-21
+  LENGTH = 437  COMBINED P-VALUE = 4.43e-22  E-VALUE =  2.2e-21
   DIAGRAM: 72_[2]_51_[1]_4_[2]_3_[1]_1_[2]_3_[1]_1_[2]_4_[1]_32_[1]_60
 
                                                                              [2]
@@ -266,7 +266,7 @@ PFTB_RAT
 1    MASSSSFTYYCPPSSSPVWSEPLYSLRPEHARERLQDDSVETVTSIEQAKVEEKIQEVFSSYKFNHLVPRLVLQR
 
                                                                    [1]
-     e-07                                                          1.6e-19
+     e-07                                                          1.5e-19
      EKHIQYIKSCQ                                                   GGFQGRPNKEVHT
      ++++++++++                                                    +++++++++ +++
 76   EKHFHYLKRGLRQLTDAYECLDASRPWLCYWILHSLELLDEPIPQIVATDVCQFLELCQSPDGGFGGGPGQYPHL
@@ -298,12 +298,12 @@ PFTB_RAT
 
 RAM1_YEAST
   PROTEIN FARNESYLTRANSFERASE BETA SUBUNIT (EC 2.5.1.-) (CAAX FARN
-  LENGTH = 431  COMBINED P-VALUE = 8.75e-20  E-VALUE =  4.4e-19
+  LENGTH = 431  COMBINED P-VALUE = 8.67e-20  E-VALUE =  4.3e-19
   DIAGRAM: 144_[1]_5_[2]_4_[1]_1_[2]_4_[1]_1_[2]_4_[1]_4_[2]_5_[1]_35_[2]_4
 
 
                                                                           [1]
-                                                                          5.9e-1
+                                                                          5.8e-1
                                                                           GGFQGR
                                                                           + ++++
 76   PALTKEFHKMYLDVAFEISLPPQMTALDASQPWMLYWIANSLKVMDRDWLSDDTKRKIVVKLFTISPSGGPFGGG
@@ -335,7 +335,7 @@ RAM1_YEAST
 ********************************************************************************
 
 
-CPU: tryptophan.gs.washington.edu
-Time 0.010000 secs.
+CPU: tlb-sayonara.imb.uq.edu.au
+Time 0.012998 secs.
 
 mast meme/meme.farntrans5.tcm
