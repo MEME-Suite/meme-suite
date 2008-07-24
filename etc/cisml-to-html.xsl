@@ -23,6 +23,7 @@
           <tr><th>Pattern Name</th><th>Sequence Name</th><th>Start</th><th>Stop</th>
           <th>p-value</th><th>q-value</th><th>Matched Sequence</th></tr>
           <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
+            <xsl:sort order="ascending" data-type="number" select="../../@name"/>
             <xsl:sort order="ascending" data-type="number" select="@pvalue"/>
           </xsl:apply-templates>
         </table>
