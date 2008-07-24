@@ -213,7 +213,7 @@ int main(int argc, char *argv[]) {
   char* motif_name = "motif"; // Use this motif name in the output.
   char* seq_name = NULL;      // Use this sequence name in the output.
   STRING_LIST_T* selected_motifs = NULL;
-  double pthresh = 1e-6;
+  double pthresh = 1e-4;
   double pseudocount = 0.1;
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T compute_qvalues = TRUE;
