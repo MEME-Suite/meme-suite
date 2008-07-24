@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+	MAST version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 	For further information on how to interpret these results or to get
 	a copy of the MAST software please access http://meme.nbcr.net.
@@ -22,11 +22,11 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/lipocalin.s (peptide)
-	Last updated on Wed Nov 14 14:46:58 2007
+	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/lipocalin.s (peptide)
+	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 5 sequences, 903 residues
 
-	MOTIFS /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/meme/meme.lipocalin.oops (peptide)
+	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.lipocalin.oops (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    19   PMRNFDIQKFAGTWHEIAK
@@ -161,11 +161,11 @@ ICYA_MANSE
 
 BBP_PIEBR
   
-  LENGTH = 173  COMBINED P-VALUE = 2.03e-30  E-VALUE =    1e-29
+  LENGTH = 173  COMBINED P-VALUE = 2.02e-30  E-VALUE =    1e-29
   DIAGRAM: 12_[1]_64_[2]_58
 
                  [1]
-                 9.3e-18
+                 9.2e-18
                  PMRNFDIQKFAGTWHEIAK
                  +++++++++++++++++++
 1    NVYHDGACPEVKPVDNFDWSNYHGKWWEVAKYPNSVEKYGKCGWAEYTPEGKSVKVSNYHVIHGKEYFIEGTAYP
@@ -179,7 +179,7 @@ BBP_PIEBR
 
 RETB_BOVIN
   
-  LENGTH = 183  COMBINED P-VALUE = 9.69e-27  E-VALUE =  4.8e-26
+  LENGTH = 183  COMBINED P-VALUE = 9.62e-27  E-VALUE =  4.8e-26
   DIAGRAM: 10_[1]_71_[2]_63
 
                [1]
@@ -197,7 +197,7 @@ RETB_BOVIN
 
 MUP2_MOUSE
   
-  LENGTH = 180  COMBINED P-VALUE = 4.89e-22  E-VALUE =  2.4e-21
+  LENGTH = 180  COMBINED P-VALUE = 4.84e-22  E-VALUE =  2.4e-21
   DIAGRAM: 23_[1]_62_[2]_56
 
                             [1]
@@ -215,11 +215,11 @@ MUP2_MOUSE
 
 LACB_BOVIN
   
-  LENGTH = 178  COMBINED P-VALUE = 1.16e-21  E-VALUE =  5.8e-21
+  LENGTH = 178  COMBINED P-VALUE = 1.15e-21  E-VALUE =  5.8e-21
   DIAGRAM: 21_[1]_64_[2]_54
 
                           [1]
-                          6.1e-15
+                          6.0e-15
                           PMRNFDIQKFAGTWHEIAK
                           ++++ ++++++++++++++
 1    MKCLLLALALTCGAQALIVTQTMKGLDIQKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQ
@@ -233,7 +233,7 @@ LACB_BOVIN
 ********************************************************************************
 
 
-CPU: tryptophan.gs.washington.edu
-Time 0.010000 secs.
+CPU: tlb-sayonara.imb.uq.edu.au
+Time 0.007998 secs.
 
 mast meme/meme.lipocalin.oops

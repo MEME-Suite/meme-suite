@@ -1,5 +1,5 @@
 #<db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
-,,,,-----Upstream Sequences-----,,,,
+,,,,-----Upstream Sequences-----,,,
 Acaryochloris_marina_MBIC11017_upstream,no,yes,yes,Acaryochloris marina MBIC11017 (upstream),Upstream sequences (-1000 to +200) for <I>Acaryochloris marina MBIC11017</I>.,-1000,+200
 Acholeplasma_laidlawii_PG_8A_upstream,no,yes,yes,Acholeplasma laidlawii PG 8A (upstream),Upstream sequences (-1000 to +200) for <I>Acholeplasma laidlawii PG 8A</I>.,-1000,+200
 Acholeplasma_phage_L2_upstream,no,yes,yes,Acholeplasma phage L2 (upstream),Upstream sequences (-1000 to +200) for <I>Acholeplasma phage L2</I>.,-1000,+200

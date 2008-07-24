@@ -9,48 +9,55 @@
 <h2>USAGE:</h2>
 <pre>
   mast &lt;mfile&gt; [ optional arguments ... ]
+  or
+  mast &lt;mfile&gt; &lt;database&gt; [ optional arguments ... ]
 
-	<mfile>		file containing motifs to use; may be a MEME output
-		file or a file with the format given below 
-	[<database>] 	or 
-	[-d <database>] database to search with motifs or
-	[-stdin]	read database from standard input; 
-			Default: reads database specified inside <mfile>
-	[-c <count>]	only use the first <count> motifs
-	[-a <alphabet>]	<mfile> is assumed to contain motifs in the
-			format output by make_logodds
-			and <alphabet> is their alphabet; -d <database>
-			or -stdin must be specified when this option is used
+	&lt;mfile&gt;		file containing motifs to use; may be a MEME 
+			output file or a file with the format given below 
+	[-d &lt;database&gt; | -stdin]
+			search sequences in &lt;database&gt; with motifs;
+			-stdin means read database from standard input;
+			(default: reads database specified inside &lt;mfile&gt;)
 	[-stdout]	print output to standard output instead of file
 	[-text]		output in text (ASCII) format;
 			(default: hypertext (HTML) format)
-  [-sep]                score reverse complement DNA strand as a separate sequence
-  [-norc]               do not score reverse complement DNA strand
-  [-dna]                translate DNA sequences to protein
-  [-comp]               adjust p-values and E-values for sequence composition
-  [-rank &lt;rank&gt;]        print results starting with &lt;rank&gt; best (default: 1)
-  [-smax &lt;smax&gt;]        print results for no more than &lt;smax&gt; 
-                        sequences (default: all)
-  [-ev &lt;ev&gt;]            print results for sequences with E-value &lt; &lt;ev&gt;
+	==================WHICH MOTIFS TO USE===================================
+	[-remcorr]	remove highly correlated motifs from query
+	[-m &lt;m&gt;]+	use only motif(s) number &lt;m&gt; (overrides -mev)
+	[-c &lt;count&gt;]	only use the first &lt;count&gt; motifs
+			or -stdin must be specified when this option is used
+	[-mev &lt;mev&gt;]	use only motifs with <i>E</i>-values less than &lt;mev&gt;
+	[-diag &lt;diag&gt;]	nominal order and spacing of motifs
+	==================DNA-ONLY OPTIONS======================================
+	[-norc]		do not score reverse complement DNA strand
+	[-sep]          score reverse complement DNA strand as a 
+                        separate sequence
+	[-dna]		translate DNA sequences to protein
+  	[-comp]		adjust <i>p</i>-values and <i>E</i>-values for sequence composition
+	==================WHICH RESULTS TO PRINT================================
+	[-ev &lt;ev&gt;]	print results for sequences with <i>E</i>-value &lt; &lt;ev&gt;
                         (default: 10)
-  [-mt &lt;mt&gt;]            show motif matches with p-value &lt; mt (default: 0.0001)
-  [-w]                  show weak matches (mt&lt;p-value&lt;mt*10) in angle brackets
-  [-bfile &lt;bfile&gt;]      read background frequencies from &lt;bfile&gt;
-  [-seqp]               use SEQUENCE p-values for motif thresholds
-                        (default: use POSITION p-values)
-  [-mf &lt;mf&gt;]            print &lt;mf&gt; as motif file name
-  [-df &lt;df&gt;]            print &lt;df&gt; as database name
-  [-minseqs &lt;minseqs&gt;]  lower bound on number of sequences in db
-  [-mev &lt;mev&gt;]          use only motifs with E-values less than &lt;mev&gt;
-  [-m &lt;m&gt;]+             use only motif(s) number &lt;m&gt; (overrides -mev)
-  [-diag &lt;diag&gt;]        nominal order and spacing of motifs
-  [-best]               include only the best motif in diagrams
-  [-remcorr]            remove highly correlated motifs from query
-  [-brief]              brief output--do not print documentation
-  [-b]                  print only sections I and II
-  [-nostatus]           do not print progress report
-  [-hit_list]           print machine-readable list of all hits only; 
-                        implies -text overrides -seqp
+  	[-rank &lt;rank&gt;]	print results starting with &lt;rank&gt; best (default: 1)
+	[-smax &lt;smax&gt;]	print results for no more than &lt;smax&gt; 
+                        sequences (default: all)
+	[-brief]	brief output--do not print documentation
+	[-b]		print only sections I and II
+	[-hit_list]	print machine-readable list of all hits only; 
+			implies -text overrides -seqp
+	==================APPEARANCE OF BLOCK DIAGRAMS==========================
+	[-mt &lt;mt&gt;]	show motif matches with <i>p</i>-value &lt; mt (default: 0.0001)
+	[-w]		show weak matches (mt&lt;<i>p</i>-value&lt;mt*10) in angle brackets
+	[-best]		include only the best motif in diagrams
+	[-seqp]		use SEQUENCE <i>p</i>-values for motif thresholds
+                        (default: use POSITION <i>p</i>-values)
+	==================MISCELLANEOUS=========================================
+	[-mf &lt;mf&gt;]	print &lt;mf&gt; as motif file name
+	[-df &lt;df&gt;]	print &lt;df&gt; as database name
+	[-minseqs &lt;minseqs&gt;]  lower bound on number of sequences in db
+	[-a &lt;alphabet&gt;]	&lt;mfile&gt; is assumed to contain motifs in 
+			the format output by make_logodds
+			and &lt;alphabet&gt; is their alphabet; -d &lt;database&gt;
+	[-nostatus]	do not print progress report
 </pre>
 <p>
 MAST is a tool for searching biological sequence databases for sequences
@@ -84,7 +91,7 @@ and the locations and strengths of matches to the motifs.</li>
 <p>
 MAST works by calculating match scores for each sequence in the database
 compared with each of the motifs in the group of motifs you provide. For each
-sequence, the match scores are converted into various types of p-values and
+sequence, the match scores are converted into various types of <i>p</i>-values and
 these are used to determine the overall match of the sequence to the group of
 motifs and the probable order and spacing of occurrences of the motifs in the
 sequence. 
@@ -101,7 +108,7 @@ MAST outputs a file containing:
 above a stated level of statistical significance,</li>
 <li>motif diagrams showing the order and spacing of occurrences of the
 motifs in the high-scoring sequences an,</li>
-<li>annotated sequences showing the positions and p-values of all motif
+<li>annotated sequences showing the positions and <i>p</i>-values of all motif
 occurrences in each of the high-scoring sequences.</li>
 </ul>
 <p>
@@ -162,90 +169,100 @@ same way. Match scores are only calculated if the match completely fits within
 the sequence. Match scores are not calculated if the motif would overhang
 either end of the sequence. 
 </p>
-<h2>P-values</h2>
+<h2><i>P</i>-values</h2>
 <p>
 MAST reports all matches of a sequence to a motif or group of motifs in terms
-of the p-value of the match. MAST considers the p-values of four types of
+of the <i>p</i>-value of the match. MAST considers the <i>p</i>-values of four types of
 events: 
 </p>
 <ul>
-<li>position p-value: the match of a single position within a sequence to
+<li>position <i>p</i>-value: the match of a single position within a sequence to
 a given motif,</li>
-<li>sequence p-value: the best match of any position within a sequence
+<li>sequence <i>p</i>-value: the best match of any position within a sequence
 to a given motif,</li>
-<li>combined p-value: the combined best matches of a sequence to a
+<li>combined <i>p</i>-value: the combined best matches of a sequence to a
 group of motifs, and</li>
-<li>E-value: observing a combined p-value at least as small in a random
+<li>$E$-value: observing a combined <i>p</i>-value at least as small in a random
 database of the same size.</li>
 </ul>
 <p>
-All p-values are based on a random sequence model that assumes each
+All <i>p</i>-values are based on a random sequence model that assumes each
 position in a random sequence is generated according to the average letter
 frequencies of all sequences in the the appropriate (peptide or nucleotide)
 non-redundant database (ftp://ncbi.nlm.nih.gov/blast/db/) on September 22,
-1996.  This can be overridden in two ways:
+1996. This can be overridden by specifying the <code>-bfile</code>
+or <code>-comp</code> options (see below).  For DNA sequences, 
+unless <code>-norc</code> is given, the positive and reverse 
+complement strand frequencies are averaged together.
 </p>
 <ol>
 <li><code>-bfile &lt;bfile&gt;</code>
-The random model uses the letter frequencies given in <code>&lt;bfile&gt;</code> 
-instead of the non-redundant database frequencies.
+The random model uses the letter frequencies given in 
+<code>&lt;bfile&gt;</code> instead of the non-redundant database frequencies.
 The format of <code>&lt;bfile&gt;</code> is the same as that for the MEME 
-<code>-bfile</code> option; 
-see the MEME documentation for details.  Sample files are given in 
-directory tests: <code>tests/nt.freq</code> and <code>tests/na.freq</code>.) </li>
+<code>-bfile</code> option; see the MEME documentation for details.  
+You can create files in the appropriate format based on the base/residue
+composition of your own FASTA sequence files using the 
+command "fasta-get-markov" included in the MEME distribution.  Type
+<code>fasta-get-markov</code> on the command line for documentation.
+(Sample files are also given in 
+directory tests: <code>tests/nt.freq</code> and <code>tests/na.freq</code>.) 
+</li>
 <li><code>-comp</code>
 The random model uses the letter frequencies in the current target
 sequence instead of the non-redundant database frequencies.  This
-causes p-values and E-values to be compensated individually for the 
-actual composition of each sequence in the database.  This option
+causes <i>p</i>-values and <i>E</i>-values to be compensated individually 
+for the actual composition of each sequence in the database.  This option
 can increase search time substantially due to the need to compute
 a different score distribution for each high-scoring sequence.
+With this option and DNA sequences, the positive and reverse complement
+strand frequencies are <i>not</i> averaged together.
 </li>
 </ol>
-<h3>Position p-value</h3>
-<p>The p-value of a match of a given position within a sequence to a
+<h3>Position <i>p</i>-value</h3>
+<p>The <i>p</i>-value of a match of a given position within a sequence to a
 motif is defined as the probability of a randomly selected position in a
 randomly generated sequence having a match score at least as large
 as that of the given position. 
 </p>
-<h3>Sequence p-value</h3>
+<h3>Sequence <i>p</i>-value</h3>
 <p>
-The p-value of a match of a sequence to a motif is defined as the
+The <i>p</i>-value of a match of a sequence to a motif is defined as the
 probability of a randomly generated sequence of the same length
 having a match score at least as large as the largest match score of
 any position in the sequence. 
 </p>
-<h3>Combined p-value</h3>
+<h3>Combined <i>p</i>-value</h3>
 <p>
-The p-value of a match of a sequence to a group of motifs is defined
+The <i>p</i>-value of a match of a sequence to a group of motifs is defined
 as the probability of a randomly generated sequence of the same
-length having sequence p-values whose product is at least as small
-as the product of the sequence p-values of the matches of the motifs
+length having sequence <i>p</i>-values whose product is at least as small
+as the product of the sequence <i>p</i>-values of the matches of the motifs
 to the given sequence. 
 </p>
-<h3>E-value</h3>
+<h3><i>E</i>-value</h3>
 <p>
-The E-value of the match of a sequence in a database to a a group
+The <i>E</i>-value of the match of a sequence in a database to a a group
 of motifs is defined as the expected number of sequences in a random
 database of the same size that would match the motifs as well as the
-sequence does and is equal to the combined p-value of the sequence
+sequence does and is equal to the combined <i>p</i>-value of the sequence
 times the number of sequences in the database. 
 </p>
 <h2>High-scoring Sequences</h2>
 <p>
 MAST lists the names and part of the descriptive text of all sequences
-whose E-value is less than E. Sequences shorter than one or more of the
-motifs are skipped. The sequences are sorted by increasing E-value. The
-value of E is set to 10 for the WEB server but is user-selectable in the
+whose <i>E</i>-value is less than <i>E</i>. Sequences shorter than one or more of the
+motifs are skipped. The sequences are sorted by increasing <i>E</i>-value. The
+value of <i>E</i> is set to 10 for the WEB server but is user-selectable in the
 down-loadable version of MAST. 
 </p>
 <h2>Motif Diagrams</h2>
 <p>
 Motif diagrams show the order and spacing of non-overlapping matches to
 the motifs in each high-scoring sequence. Motif occurrences are determined
-based on the position p-value of matches to the motif. Strong matches
-(p-value &lt; M) are shown in square brackets (`[ ]'), weak matches (M &lt;
-p-value &lt; M x 10) are shown in angle brackets (`&lt; &gt;') and the length of
+based on the position <i>p</i>-value of matches to the motif. Strong matches
+(<i>p</i>-value &lt; <i>M</i>) are shown in square brackets (`[ ]'), weak matches (<i>M</i> &lt;
+<i>p</i>-value &lt; <i>M</i> x 10) are shown in angle brackets (`&lt; &gt;') and the length of
 non-motif sequence ("spacer") is shown between dashes (`-'). For example, 
 </p>
 <pre>
@@ -254,7 +271,7 @@ non-motif sequence ("spacer") is shown between dashes (`-'). For example,
 <p>
 shows an initial spacer of length 27, followed by a strong match to motif 3, a
 spacer of length 44, a weak match to motif 4, a spacer of length 99, a strong
-match to motif 1 and a final non-motif sequence of length 7. The value of M is
+match to motif 1 and a final non-motif sequence of length 7. The value of <i>M</i> is
 0.0001 for the WEB server but is user-selectable in the down-loadable
 version of MAST. 
 </p>
@@ -267,7 +284,7 @@ respectively,
 </p>
 <ul>
 <li>the motif number of the occurrence,</li>
-<li>the position p-value of the occurence,</li>
+<li>the position <i>p</i>-value of the occurence,</li>
 <li>the best possible match to the motif, and</li>
 <li>a plus sign (`+') above each letter in the occurrence that has a positive
 match score to the motif.</li>
@@ -284,7 +301,7 @@ Each line corresponds to one motif occurrence in one sequence.
 The format of the hit lines is
 </p>
 <pre>
-	[&lt;sequence_name&gt; &lt;strand&gt;&lt;motif&gt; &lt;start&gt; &lt;end&gt; &lt;score&gt; &lt;p-value&gt;]+
+	[&lt;sequence_name&gt; &lt;strand&gt;&lt;motif&gt; &lt;start&gt; &lt;end&gt; &lt;score&gt; &lt;<i>p</i>-value&gt;]+
 </pre>
 <p>
  where 
@@ -296,7 +313,7 @@ The format of the hit lines is
   &lt;start&gt;         is the starting position of the hit,
   &lt;end&gt;           is the ending position of the hit, and
   &lt;score&gt;         is the score the hit,
-  &lt;p-value&gt;       is the position p-value of the hit.
+  &lt;<i>p</i>-value&gt;       is the position <i>p</i>-value of the hit.
 </pre>
 <p>
 Two comment lines (starting with "#") is written above the list of hits,
@@ -305,7 +322,7 @@ An example of the output using the <code>-hit_list</code> switch to MAST is:
 </p>
 <pre>
   # All non-overlapping hits in all sequences.
-  # sequence_name motif hit_start hit_end score hit_p-value
+  # sequence_name motif hit_start hit_end score hit_<i>p</i>-value
   ce1cg -2 8 22  1459.90 1.67e-06
   ara +2 2 16  1661.18 5.04e-08
   bglr1 +2 1 15  1274.97 1.42e-05
@@ -473,7 +490,7 @@ the "correct" order and spacing) can be seen:
 </pre> 
 </li>
 <li>Include a nominal order and spacing of the first three motifs
-in the calculation of the sequence p-values to increase the
+in the calculation of the sequence <i>p</i>-values to increase the
 sensitivity of the search for matching sequences:
 <pre>
   mast meme.results -d SwissProt -diag "9-[2]-61-[1]-62-[3]-91"
@@ -489,7 +506,7 @@ mast meme.results -d SwissProt -m 1 -m 3
   mast meme.results -d SwissProt -c 2
 </pre>
 </li>
-<li>Search DNA sequences using protein motifs, adjusting p-values and E-values 
+<li>Search DNA sequences using protein motifs, adjusting <i>p</i>-values and <i>E</i>-values 
 for each sequence by that sequence's composition:
 <pre>
   mast meme.results -d DNA_DB -dna -comp

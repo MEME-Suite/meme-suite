@@ -2,9 +2,6 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.1  2005/07/25 23:49:10  nadya
- * Initial revision
- *
  */
 
 /****************************************************************************
@@ -82,7 +79,7 @@ static double *get_cond_prob (
 		[<tuple> <p>]+
 	and may have comment lines beginning with "#" in column 1.
 
-	If the file is NULL and freq is not, uses the 0-order
+	If the freq is not NULL, uses the 0-order
 	frequencies in freq as the model, after adding X if requested.
 
 	Sets the order of the model.
@@ -142,7 +139,7 @@ extern double *read_markov_model(
     Resize(a_cp, alen, double);
     for (i=0; i<alen-add_x; i++) RND(freq[i], 8, a_cp[i]);
     if (add_x) a_cp[i] = 1.0;			/* Pr(X) */
-    /* averate reverse complement probabilities together if requested */
+    /* average reverse complement probabilities together if requested */
     if (rc) average_rc(add_x, a_cp, 1, "", 0, alpha); 
     return(a_cp);
   }
@@ -203,7 +200,7 @@ extern double *read_markov_model(
     exit(1);
   }
 
-  /* averate reverse complement probabilities together if requested */
+  /* average reverse complement probabilities together if requested */
   if (rc) average_rc(add_x, a_p, maxw, "", 0, alpha); 
 
   *order = maxw - 1;				/* order of Markov model */
