@@ -49,7 +49,7 @@ int main(int argc, char *argv[]) {
   char *output_dirname = "shadow_out";
   char* bg_filename = NULL;
   int selected_motif_index = 0;
-  double output_pthresh = 1e-6;
+  double output_pthresh = 1e-4;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
   double gap_cost = 0.0;
@@ -110,7 +110,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --no-qvalue (default false)\n");
   strcat(usage, "     --o <output dir> (default=fimo_out\n"); 
   strcat(usage, "     --oc <output dir> (default=fimo_out\n"); 
-  strcat(usage, "     --output-pthresh <float> (default 1e-6)\n");
+  strcat(usage, "     --output-pthresh <float> (default 1e-4)\n");
   strcat(usage, "     --text\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)]\n");
   strcat(usage, "\n");

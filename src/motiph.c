@@ -50,7 +50,7 @@ int main(int argc, char *argv[]) {
   double fg_rate = 1.0;
   double gap_cost = 0.0;
   double pseudocount = 0.1;
-  double output_pthresh = 1e-6;
+  double output_pthresh = 1e-4;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
@@ -126,7 +126,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --oc <output dir> (default=motiph_out\n"); 
   strcat(usage, "     --print-col-freqs\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
-  strcat(usage, "     --output-pthresh <float> (default 1e-6)\n");
+  strcat(usage, "     --output-pthresh <float> (default 1e-4)\n");
   strcat(usage, "     --text (default false)\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
