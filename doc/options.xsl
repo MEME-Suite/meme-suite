@@ -211,7 +211,7 @@ strandedness of the motif.
 - The p-value threshold for displaying search results.
 If the p-value of a match is greater than this value,
 then the match will not be printed.
-The default threshold is 1e-6.
+The default threshold is 1e-4.
 </xsl:template>
 <xsl:template match="command-option[@name='p-thresh']">
 <code>--p-thresh <i>&lt;float&gt;</i></code>

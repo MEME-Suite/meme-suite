@@ -52,7 +52,7 @@ void compute_qvalues
     ATYPE this_pvalue = get_array_item(i_pvalue, pvalues);
     ATYPE this_fdr = (pi_zero * this_pvalue * (float)total_values) 
       / (float)(i_pvalue + 1);
-    set_array_item(i_pvalue, this_fdr, pvalues);
+    set_array_item(i_pvalue, MIN(1.0,this_fdr), pvalues);
   }
 
   // No conversion if we only got one value or if only computing FDR.
