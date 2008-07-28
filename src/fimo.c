@@ -187,7 +187,7 @@ static void fimo_score_sequence(
         }
         MATCHED_ELEMENT_T *element = 
           allocate_matched_element(start, stop, window_seq, scanned_seq);
-        set_matched_element_score(element, log_odds);
+        set_matched_element_score(element, get_unscaled_score(log_odds, motif->length));
         set_matched_element_pvalue(element, pvalue);
       } 
       else {
