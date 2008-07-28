@@ -9,8 +9,11 @@
   <!-- A stylesheet to create a tab delimited file from CisML.-->
 
   <xsl:template match="/*">
-   <xsl:text>#pattern name&#9;sequence name&#9;start&#9;stop&#9;score&#9;p-value&#9;q-value&#9;matched sequence&#10;</xsl:text>
-   <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element"/>
+    <xsl:text>#pattern name&#9;sequence name&#9;start&#9;stop&#9;score&#9;p-value&#9;q-value&#9;matched sequence&#10;</xsl:text>
+    <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
+      <xsl:sort order="ascending" data-type="number" select="../../@name"/>
+      <xsl:sort order="ascending" data-type="number" select="@pvalue"/>
+    </xsl:apply-templates>
   </xsl:template>
 
   <xsl:template match="cis:matched-element">

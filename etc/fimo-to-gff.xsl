@@ -9,7 +9,10 @@
   <!-- A stylesheet to create a GFF formated file from CisML.-->
 
   <xsl:template match="/*">
-   <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element"/>
+    <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
+      <xsl:sort order="ascending" data-type="number" select="../../@name"/>
+      <xsl:sort order="ascending" data-type="number" select="@pvalue"/>
+    </xsl:apply-templates>
   </xsl:template>
 
   <xsl:template match="cis:matched-element">
