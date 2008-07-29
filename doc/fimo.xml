@@ -63,7 +63,10 @@
     An HTML file named <code>fimo.html</code>
     </li>
     <li>
-    An plain text file named <code>fimo.text</code>
+    A plain text file named <code>fimo.text</code>
+    </li>
+    <li>
+    A plain text file in GFF format named <code>fimo.gff</code>
     </li>
     </ul>
     <p>
