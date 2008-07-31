@@ -130,20 +130,25 @@ of these functions can be found in the <a href="tomtom-impl.html">implementation
 specifications</a> for <code>Tomtom</code>. 
 
 <li>
-<code>-query-pseudo &lt;float&gt;</code> This option adds a pseudocount
-to each entry in the each query matrix.  The default value is 0.
+<code>-query-pseudo &lt;float&gt;</code> This option adds the
+specified pseudocount to each count in the query matrix.  The
+default value is 0.
 
 <li>
-<code>-target-pseudo &lt;float&gt;</code> This option adds a pseudocount
-to each entry in the each target matrix.  The default value is 0.
+<code>-target-pseudo &lt;float&gt;</code> This option adds a
+pseudocount to each count in each target matrix.  The default value is 0.
 
 <li>
-<code>-query-url-type &lt;jaspar|none&gt;</code> 
+<code>-query-url-type &lt;
+  jaspar|transfac|scpd|macisaac|flyreg|dpinteract|regtransbase|none
+&gt;</code>
 This option causes the names of query motifs in the output to
 be hot-links to the entry for the motif in the given, on-line database.
 
 <li>
-<code>-target-url-type &lt;jaspar|none&gt;</code> 
+<code>-target-url-type &lt;
+  jaspar|transfac|scpd|macisaac|flyreg|dpinteract|regtransbase|none
+&gt;</code>
 This option causes the names of target motifs in the output to
 be hot-links to the entry for the motif in the given, on-line database.
 
@@ -172,16 +177,9 @@ Average log-likelihood ratio (<code>ALLR</code>),
 Kullback-Leiber divergence (<code>KLD</code>), Eucleidian distance (<code>ED</code>) 
 and Sandelin-Wasserman function (<code>SW</code>). Detailed descriptions 
 of these functions can be found in the <a href="tomtom-impl.html">implementation 
-specifications</a> for <code>tom-tom</code>. FIET is not feasible for large 
-tables, therefore it is not allowed for protein motifs.
+specifications</a> for <code>tom-tom</code>.</li>
 
-<li>
-<code>-pseudocount &lt;float&gt;</code> This option adds a pseudocount
-to each entry in the given counts matrix for the motif.  By default,
-if the distance metric is <code>allr|kullback</code>, then the
-pseudocount value is 1.0.  Otherwise, the default value is 0. If the
-given motifs already contain pseudocounts, then use
-<code>-pseudocount 0</code>.</ul>
+</ul>
 
 <p>
 <b>Bugs:</b> none known.</p>

@@ -12,18 +12,21 @@
 # 2) Parse input form and execute query on local host
 
 use lib qw(@PERLLIBDIR@);
-use Globals;
 use Validation;
 require "ParseParam.pm";
 require "Utils.pm";
 
-$BIN_DIR = "$MEME_BIN";         # directory for executables
-$OUT_DIR = "../output";         # directory for results
-$DB_DIR = "$MEME_DB/motif_databases";       # directory containing dbs
+$dir = "@MEME_DIR@";		# installed directory
+$bin_dir = "$dir/bin";		# directory for executables
+$out_dir = "../output";         # directory for results
+$db_dir = "$dir/db/motif_databases";       # directory containing dbs
 $jaspar_db = "jaspar_sites_core.meme";
 $transfac_db = "transfac_matrix.meme";
 $scpd_db = "scpd_matrix.meme";
 $macisaac_db = "macisaac_yeast.v1.meme";
+$flyreg_db = "flyreg.v2.meme";
+$dpinteract_db= "dpinteract.meme";
+$regtransbase_db= "regtransbase.meme";
 $REFRESH = 20;
 $PROGRAM = "TOMTOM";
 $email_contact = "meme\@nbcr.net";
@@ -35,7 +38,7 @@ if (! $PARAMETERS{TARGET_ACTION}) {
   print_form();
 } else {
   run_query();
-  system("chmod 0777 $OUT_DIR/$RES_DIR/*"); # make all files deletable
+  system("chmod 0777 $out_dir/$res_dir/*"); # make all files deletable
 }
 
 ################################################################################
@@ -139,8 +142,14 @@ in that position of the motif.
 <select name="TARGET_DB">
 <option selected value="jaspar">JASPAR CORE
 <option value="transfac">TRANSFAC (COMMERCIAL)
-<option value="scpd">SCPD (yeast)
-<option value="macisaac">MacIsaac Yeast Motifs
+<option value="scpd">Yeast (SCPD)
+<option value="macisaac">Yeast (MacIsaac v1) 
+<option value="flyreg">Drosophila (FLYREG; Bergman & Pollard v2)
+<!-- Need a conversion program for XMS to MEME 
+<option value="bergman_fly">Drosophila (Bergman; v1.1)
+-->
+<option value="dpinteract">E. coli (DPINTERACT)
+<option value="regtransbase">Prokaryotes (RegTransBase v4)
 </select>
 <BR>
 <BR>
@@ -224,11 +233,11 @@ sub run_query {
   srand( time() ^ ($$ + ($$ << 15)) );
   my $random1 = int(rand(1) * 100000000);
   my $random2 = int(rand(1) * 100000000);
-  $RES_DIR = "tomtom_${random1}_${random2}";
-  mkdir "$OUT_DIR/$RES_DIR";
-  chmod 0777, "$OUT_DIR/$RES_DIR";
+  $res_dir = "tomtom_${random1}_${random2}";
+  mkdir "$out_dir/$res_dir";
+  chmod 0777, "$out_dir/$res_dir";
 
-  $final_out = "$OUT_DIR/$RES_DIR/tomtom_web.html";
+  $final_out = "$out_dir/$res_dir/tomtom_web.html";
 
   open OUT, ">$final_out";
   print OUT <<EOF
@@ -250,8 +259,8 @@ EOF
   close OUT;
 
   # create jaspar formatted query
-  $jaspar = "$OUT_DIR/$RES_DIR/query.pfm";
-  open (OUT, ">$OUT_DIR/$RES_DIR/query.pfm");
+  $jaspar = "$out_dir/$res_dir/query.pfm";
+  open (OUT, ">$out_dir/$res_dir/query.pfm");
   $action = $PARAMETERS{TARGET_ACTION};
   if ($action eq "Search with Example Motif") {
     $query = $PARAMETERS{EXAMPLE_QUERY};
@@ -272,11 +281,11 @@ EOF
   chmod 0777, "$jaspar";
 
   # Make meme formatted query
-  $meme = "$OUT_DIR/$RES_DIR/query.meme";
-  $err = "$OUT_DIR/$RES_DIR/jaspar2meme.err";
+  $meme = "$out_dir/$res_dir/query.meme";
+  $err = "$out_dir/$res_dir/jaspar2meme.err";
   $description = $PARAMETERS{DESCRIPTION};	# user input description
   $description =~ s/\s+/_/g;			# needed due to MEME BL format restrictions
-  $status = system("$BIN_DIR/jaspar2meme -pseudo 1e-6 -pfm -descr \'$description\' $OUT_DIR/$RES_DIR 1> $meme 2> $err");
+  $status = system("$bin_dir/jaspar2meme -pseudo 1e-6 -pfm -descr \'$description\' $out_dir/$res_dir 1> $meme 2> $err");
   chmod 0777, "$meme";
   $error = `cat $err`; unlink "$err";
   if ($status) {
@@ -289,13 +298,19 @@ EOF
   # set up the target db parameters
   $target_db_type = $PARAMETERS{TARGET_DB};
   if ($target_db_type eq "jaspar") {
-    $target_db = "-target $DB_DIR/$jaspar_db -target-url-type jaspar";
+    $target_db = "-target $db_dir/$jaspar_db -target-url-type jaspar";
   } elsif ($target_db_type eq "transfac") {
-    $target_db = "-target $DB_DIR/$transfac_db -target-url-type transfac";
+    $target_db = "-target $db_dir/$transfac_db -target-url-type transfac";
   } elsif ($target_db_type eq "scpd") {
-    $target_db = "-target $DB_DIR/$scpd_db";
+    $target_db = "-target $db_dir/$scpd_db -target-url-type scpd";
   } elsif ($target_db_type eq "macisaac") {
-    $target_db = "-target $DB_DIR/$macisaac_db";
+    $target_db = "-target $db_dir/$macisaac_db -target-url-type macisaac";
+  } elsif ($target_db_type eq "flyreg") {
+    $target_db = "-target $db_dir/$flyreg_db -target-url-type flyreg";
+  } elsif ($target_db_type eq "dpinteract") {
+    $target_db = "-target $db_dir/$flyreg_db -target-url-type flyreg";
+  } elsif ($target_db_type eq "regtransbase") {
+    $target_db = "-target $db_dir/$regtransbase_db -target-url-type regtransbase";
   }
 
   # set up distance measurement type
@@ -321,9 +336,9 @@ EOF
   print "<p><h2>Running...</h2></p>\n";
 
   # run tomtom
-  $err = "$OUT_DIR/$RES_DIR/tomtom.err";
-  $results = "$OUT_DIR/$RES_DIR/tomtom.html";
-  $status = system("nice -n +19 $BIN_DIR/tomtom -oc $OUT_DIR/$RES_DIR -query $meme $target_db -dist $dist 2> $err");
+  $err = "$out_dir/$res_dir/tomtom.err";
+  $results = "$out_dir/$res_dir/tomtom.html";
+  $status = system("nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist 2> $err");
   print "<h2>Done.</h2>\n";
   $error = `cat $err`; unlink "$err";
   if ($status) {
