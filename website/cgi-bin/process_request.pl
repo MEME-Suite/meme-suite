@@ -28,7 +28,10 @@
 ##
 
 use lib qw(@PERLLIBDIR@);
-use Globals;
+#use Globals;
+$dir = "@MEME_DIR@";		# installed directory
+$bin_dir = "$dir/bin";		# directory for executables
+$logs_dir = "$dir/logs";	# directory for executables
 
 #
 # Process a request submitted from a MEME results form.
@@ -213,7 +216,7 @@ sub block2raw {
 
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
-  for ($i = 1; $i<$#lines; $i++) {
+  for ($i = 2; $i<$#lines; $i++) {
     last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get sequence line
@@ -231,7 +234,7 @@ sub block2fasta {
 
   $fasta = "";					# return value
   @lines = split(/\n/, $block); 		# split block into lines
-  for ($i = 1; $i<$#lines; $i++) {
+  for ($i = 2; $i<$#lines; $i++) {
     last if $lines[$i] =~ /^\/\//;
     @words = split(/\s+/, $lines[$i]);		# split line into words
     # get id line and sequence line
@@ -318,8 +321,8 @@ sub print_man {
   Content-type: text/plain
 
 END
-  chdir("$MEME_LOGS");
-  $bin = "$MEME_BIN";
+  chdir("$logs_dir");
+  $bin = "$bin_dir";
   @tmp = `$bin/$command`;
   print @tmp[3..$#tmp];
 }
