@@ -7,6 +7,7 @@
 #include "glam2_output.h"
 #include "glam2_site_sample.h"
 #include "glam2_column_sample.h"
+#include "dir.h"		// MEME specific distribution
 
 VERBOSE_T verbosity;		// needed by meme utilities
 
@@ -181,5 +182,21 @@ int main(int argc, char **argv) {
   SORT(alns, d.a.runs, aln_cmp);
   if (!d.a.profile)
     print_alns(d.out, alns, &d);
+
+  xfclose(d.out);			// close text output file
+
+  // Create the HTML output and MEME format output
+  // This depends on variable "MEME_DIR" containing the
+  // path to the installation directory.
+  int command_length = strlen(MEME_DIR) + strlen(d.txt_filename) + 
+    strlen(d.html_filename) + 50;
+  char *command = xmalloc(command_length);
+  sprintf(command, "%s/bin/glam2html < %s > %s", 
+    MEME_DIR, d.txt_filename, d.html_filename);
+  system(command);
+  sprintf(command, "%s/bin/glam2psfm < %s > %s", 
+    MEME_DIR, d.txt_filename, d.psfm_filename);
+  system(command);
+
   return 0;
 }

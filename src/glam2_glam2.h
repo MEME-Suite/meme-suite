@@ -60,6 +60,9 @@ typedef struct {
 typedef struct {
   args a;
   FILE *out;
+  char *txt_filename;
+  char *html_filename;
+  char *psfm_filename;
   alphabet alph;
   mfasta seqs;
   glam2_scorer scorer;

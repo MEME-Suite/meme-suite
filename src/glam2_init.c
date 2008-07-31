@@ -183,5 +183,8 @@ void init(data *d) {
     die("Unable to create output directory %s.\n", d->a.out_dir);
   }
   // Open text output file
-  d->out = xfopen(make_path_to_file(d->a.out_dir, "glam2.txt"), "w");		
+  d->txt_filename = make_path_to_file(d->a.out_dir, "glam2.txt");
+  d->html_filename = make_path_to_file(d->a.out_dir, "glam2.html");
+  d->psfm_filename = make_path_to_file(d->a.out_dir, "glam2.meme");
+  d->out = xfopen(d->txt_filename, "w");
 }
