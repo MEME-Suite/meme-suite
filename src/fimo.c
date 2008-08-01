@@ -370,12 +370,6 @@ int main(int argc, char *argv[]) {
     );
   }
 
-  if (which_alphabet() == DNA_ALPH) {
-    // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);
-    setalph(0);
-  }
-
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
 

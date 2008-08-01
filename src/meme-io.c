@@ -18,10 +18,11 @@
 #include "meme-io.h"
 #include "metameme.h"
 #include "mhmm-state.h"
-#include "alphabet.h"
 #include "rdb-matrix.h"  // For reading background files 
 #include "string-list.h"
 #include "xml-util.h"
+#include "alphabet.h"
+#include "hash_alph.h"
 
 char* END_TRANSITION = "*";
 
@@ -1164,6 +1165,9 @@ void read_meme_file(
   // Read the strandedness.
   if (which_alphabet() == DNA_ALPH) {
     *has_reverse_strand = read_strand(motif_file);
+    // Set up hash tables for computing reverse complement
+    setup_hash_alph(DNAB);
+    setalph(0);
   } else {
     *has_reverse_strand = FALSE;
   }
@@ -1270,6 +1274,12 @@ BOOLEAN_T read_meme_xml_file(
   xpath_ctxt = xmlXPathNewContext(meme_doc);
 
   read_alphabet_from_xml(xpath_ctxt);
+
+  // Set up hash tables for computing reverse complement
+  if (which_alphabet() == DNA_ALPH) {
+    setup_hash_alph(DNAB);
+    setalph(0);
+  }
 
   *has_reverse_strand = read_strand_from_xml(xpath_ctxt);
 
