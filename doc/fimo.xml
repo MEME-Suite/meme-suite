@@ -65,6 +65,9 @@
     <li>
     A plain text file named <code>fimo.text</code>
     </li>
+    <li>
+    A plain text file in GFF format named <code>fimo.gff</code>
+    </li>
     </ul>
     <p>
     The default can be overridden using the <code>--o</code> or <code>--oc</code>
