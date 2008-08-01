@@ -12,6 +12,7 @@
 #include "array.h"
 #include "cisml.h"
 #include "dir.h"
+#include "hash_alph.h"
 #include "io.h"
 #include "qvalue.h"
 #include "xml-util.h"
@@ -1486,6 +1487,9 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   int length = strlen(seq) + 1;
   element->sequence = mm_malloc(length * sizeof(char));
   strncpy(element->sequence, seq, length);
+  if (start > stop) {
+    invcomp_dna(element->sequence, length - 1);
+  }
   element->parent = parent;
   add_scanned_sequence_matched_element(parent, element);
 
