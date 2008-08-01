@@ -19,7 +19,8 @@ def do_letter_counts(line):
     print 'strands: + -'
     print
     print 'Background letter frequencies (from dataset without add-one prior applied):'
-    print ' '.join(string.upper(i) + ' ' + j for i, j in zip(letters, probs))
+    # avoid "generator expression", for stupid old versions of python:
+    print ' '.join([string.upper(i) + ' ' + j for i, j in zip(letters, probs)])
     print
 
 def write_matrix(count_matrix, motif_number, tot_seq_num):
