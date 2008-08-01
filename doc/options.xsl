@@ -262,6 +262,10 @@ This option is automatically invoked when you specify
 You can also set it when you do not want a p-value score
 but want to prevent partial matches to motifs.
 </xsl:template>
+<xsl:template match="command-option[@name='norc']">
+<code>--norc</code>
+- Do not score the reverse complement DNA strand.
+</xsl:template>
 <xsl:template match="command-option[@name='no-pvalue']">
 <code>--no-pvalue</code>
 - Skip the p-value calculation.  This 
@@ -274,10 +278,6 @@ in the tree, because the memory requirement is
 - Do not compute a q-value for each p-value.  The q-value 
 calculation is that of Benjamini and Hochberg (1995).
 By default, q-values are computed.
-</xsl:template>
-<xsl:template match="command-option[@name='norc']">
-<code>--norc</code>
-Do not score the reverse complement DNA strand
 </xsl:template>
 <xsl:template match="command-option[@name='no-search']">
 <code>--no-search</code>
