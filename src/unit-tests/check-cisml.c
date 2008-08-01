@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include "check-cisml.h"
 #include "../cisml.h"
+#include "../hash_alph.h"
 
 /*******************************************************************
  * This functions tests the functions related to the cisml pattern
@@ -256,8 +257,10 @@ START_TEST(test_scanned_sequence) {
   num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
   fail_if(num_elements != 1);
   element = allocate_matched_element(66, 77, "AGCT", scanned_sequence);
+  // Try a matched element from the reverse strand - indicated by start > stop
+  element = allocate_matched_element(33, 22, "TTTAAACCCGGG", scanned_sequence);
   num_elements = get_scanned_sequence_num_matched_elements(scanned_sequence);
-  fail_if(num_elements != 2);
+  fail_if(num_elements != 3);
   elements = get_scanned_sequence_matched_elements(scanned_sequence);
   int start = get_matched_element_start(elements[0]);
   fail_if(start != 44);
@@ -271,6 +274,12 @@ START_TEST(test_scanned_sequence) {
   fail_if(stop != 77);
   seq = get_matched_element_sequence(elements[1]);
   fail_if(strcmp(seq, "AGCT") != 0);
+  start = get_matched_element_start(elements[2]);
+  fail_if(start != 33);
+  stop = get_matched_element_stop(elements[2]);
+  fail_if(stop != 22);
+  seq = get_matched_element_sequence(elements[2]);
+  fail_if(strcmp(seq, "CCCGGGTTTAAA") != 0);
 
   // Test freeing of cisml scanned_sequence structure
   // free_scanned_sequence(scanned_sequence);
@@ -480,6 +489,10 @@ START_TEST(test_cisml) {
 END_TEST
 
 static void setup (void) {
+  // Setup alphabet hash tables from MEME
+  // Needed for invcomp_dna()
+  setup_hash_alph(DNAB);
+  setalph(0);
 }
 
 static void teardown (void) {

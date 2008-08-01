@@ -18,10 +18,11 @@
 #include "meme-io.h"
 #include "metameme.h"
 #include "mhmm-state.h"
-#include "alphabet.h"
 #include "rdb-matrix.h"  // For reading background files 
 #include "string-list.h"
 #include "xml-util.h"
+#include "alphabet.h"
+#include "hash_alph.h"
 
 char* END_TRANSITION = "*";
 
@@ -54,6 +55,30 @@ char* END_OCCURRENCES_2 = " \">\n";
 char* END_OF_MOTIF = "Combined";
 
 #define MAX_XPATH_EXPRESSION 200
+
+/**************************************************************************
+ * Replace the elements an array of frequences with the average
+ * over complementary bases.
+ **************************************************************************/
+static void average_freq_with_complement(ARRAY_T *freqs) {
+
+  assert(which_alphabet() == DNA_ALPH);
+
+  char *alphabet = get_alphabet(FALSE);
+  int a_index = alphabet_index('A', alphabet);
+  int t_index = alphabet_index('T', alphabet);
+  int g_index = alphabet_index('G', alphabet);
+  int c_index = alphabet_index('C', alphabet);
+  double at_freq =  
+    (get_array_item(a_index, freqs) + get_array_item(t_index, freqs)) / 2.0;
+  double gc_freq =  
+    (get_array_item(g_index, freqs) + get_array_item(c_index, freqs)) / 2.0;
+  set_array_item(a_index, at_freq, freqs);
+  set_array_item(t_index, at_freq, freqs);
+  set_array_item(g_index, gc_freq, freqs);
+  set_array_item(c_index, gc_freq, freqs);
+
+}
 
 /**************************************************************************
  * Read an emission distribution from a file in MEME -bfile format.
@@ -1140,6 +1165,9 @@ void read_meme_file(
   // Read the strandedness.
   if (which_alphabet() == DNA_ALPH) {
     *has_reverse_strand = read_strand(motif_file);
+    // Set up hash tables for computing reverse complement
+    setup_hash_alph(DNAB);
+    setalph(0);
   } else {
     *has_reverse_strand = FALSE;
   }
@@ -1180,6 +1208,13 @@ void read_meme_file(
       *background = read_background_file(bg_filename);;
     }
   } 
+
+  if (*has_reverse_strand == TRUE) {
+    average_freq_with_complement(*background);
+    int alph_size = get_alph_size(ALPH_SIZE);
+    normalize_subarray(0, alph_size, 0.0, *background);
+    fill_in_ambiguous_chars(FALSE, *background);
+  }
 
   // Read the specified motifs
   read_motifs(motif_file, *background, pseudocount, num_motifs, motifs);
@@ -1240,6 +1275,12 @@ BOOLEAN_T read_meme_xml_file(
 
   read_alphabet_from_xml(xpath_ctxt);
 
+  // Set up hash tables for computing reverse complement
+  if (which_alphabet() == DNA_ALPH) {
+    setup_hash_alph(DNAB);
+    setalph(0);
+  }
+
   *has_reverse_strand = read_strand_from_xml(xpath_ctxt);
 
   // Establish the background frequencies.
@@ -1278,6 +1319,13 @@ BOOLEAN_T read_meme_xml_file(
       *background = read_background_file(bg_filename);;
     }
   } 
+
+  if (*has_reverse_strand == TRUE) {
+    average_freq_with_complement(*background);
+    int alph_size = get_alph_size(ALPH_SIZE);
+    normalize_subarray(0, alph_size, 0.0, *background);
+    fill_in_ambiguous_chars(FALSE, *background);
+  }
 
   // Read the motifs
   read_motifs_from_xml(

@@ -15,6 +15,7 @@
 #include "cisml.h"
 #include "dir.h"
 #include "fasta-io.h"
+#include "hash_alph.h"
 #include "io.h"
 #include "meme-io.h"
 #include "motiph-scoring.h"
@@ -300,6 +301,7 @@ int main(int argc, char *argv[]) {
        &bg_freqs
     );
   }
+
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
 
