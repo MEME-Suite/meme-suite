@@ -81,11 +81,10 @@
     <li><command-option name="max-seq-length"/></li>
     <li><command-option name="motif"/></li>
     <li><command-option name="motif-pseudo"/></li>
-    <li><command-option name="norc"/></li>
-    <li><command-option name="no-qvalue"/></li>
     <li><command-option name="o"/></li>
     <li><command-option name="oc"/></li>
     <li><command-option name="output-pthresh"/></li>
+    <li><command-option name="no-qvalue"/></li>
     <li><command-option name="text"/></li>
     <li><command-option name="verbosity"/></li>
     </ul>
