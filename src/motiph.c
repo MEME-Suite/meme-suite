@@ -13,6 +13,7 @@
 #include "alphabet.h"
 #include "evomodel.h"
 #include "fasta-io.h"
+#include "hash_alph.h"
 #include "meme-io.h"
 #include "mhmm-state.h"
 #include "motif.h"
@@ -39,6 +40,7 @@ static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
+  BOOLEAN_T scan_both_strands = TRUE;
   BOOLEAN_T use_file_list = FALSE;
   char* bg_filename = NULL;
   char* motif_name = "motif"; // Use this motif name in the output.
@@ -71,7 +73,7 @@ int main(int argc, char *argv[]) {
   // Define command line options. (FIXME: Repeated code)
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 22;
+  int n_options = 23;
   cmdoption const motiph_options[] = {
     {"list", NO_VALUE},
     {"hb", NO_VALUE},
@@ -89,6 +91,7 @@ int main(int argc, char *argv[]) {
     {"motif-name", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"sequence-name", REQUIRED_VALUE},
+    {"norc", NO_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"print-col-freqs", NO_VALUE},
     {"print-trimmed-tree", NO_VALUE},
@@ -128,6 +131,8 @@ int main(int argc, char *argv[]) {
                 " in alignment)\n");
   strcat(usage, "     --pthresh <float> (default 1e-6)\n");
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
+  strcat(usage, "     --list <file name>\n");
+  strcat(usage, "     --norc (default false)\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --print-col-freqs\n");
   strcat(usage, "     --print-trimmed-tree\n");
@@ -229,6 +234,8 @@ int main(int argc, char *argv[]) {
       seq_name = option_value;
     } else if (strcmp(option_name, "pseudocount") == 0){
       pseudocount = atof(option_value);
+    } else if (strcmp(option_name, "norc") == 0) {
+      scan_both_strands = FALSE;
     } else if (strcmp(option_name, "print-col-freqs") == 0){
       print_col_freqs = TRUE;
     } else if (strcmp(option_name, "print-trimmed-tree") == 0){
@@ -312,9 +319,21 @@ int main(int argc, char *argv[]) {
 
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
-  // If both strands, make reverse complements.
-  if (has_reverse_strand) {
-    add_reverse_complements(&num_motifs, motifs);
+
+  if (scan_both_strands == TRUE) {
+    // Set up hash tables for computing reverse complement
+    setup_hash_alph(DNAB);
+    setalph(0);
+    // Correct background by averaging on freq. for both strands.
+    average_freq_with_complement(bg_freqs);
+    int alph_size = get_alph_size(ALPH_SIZE);
+    normalize_subarray(0, alph_size, 0.0, bg_freqs);
+    fill_in_ambiguous_chars(FALSE, bg_freqs);
+    // Make reverse complement motifs.
+    int num_motifs_after_rc = num_motifs;
+    add_reverse_complements(&num_motifs_after_rc, motifs);
+    assert(num_motifs_after_rc == (2 * num_motifs));
+    num_motifs = num_motifs_after_rc;
   }
 
   // TLB; need to resize bg_freqs array to 4 items

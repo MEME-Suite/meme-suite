@@ -60,7 +60,7 @@ char* END_OF_MOTIF = "Combined";
  * Replace the elements an array of frequences with the average
  * over complementary bases.
  **************************************************************************/
-static void average_freq_with_complement(ARRAY_T *freqs) {
+void average_freq_with_complement(ARRAY_T *freqs) {
 
   assert(which_alphabet() == DNA_ALPH);
 
@@ -1162,13 +1162,11 @@ void read_meme_file(
   // Read the alphabet.
   read_alphabet(motif_file);
 
-  // Read the strandedness.
+  // Read the strandedness of the motifs.
   if (which_alphabet() == DNA_ALPH) {
     *has_reverse_strand = read_strand(motif_file);
-    // Set up hash tables for computing reverse complement
-    setup_hash_alph(DNAB);
-    setalph(0);
-  } else {
+  }
+  else {
     *has_reverse_strand = FALSE;
   }
 
@@ -1208,13 +1206,6 @@ void read_meme_file(
       *background = read_background_file(bg_filename);;
     }
   } 
-
-  if (*has_reverse_strand == TRUE) {
-    average_freq_with_complement(*background);
-    int alph_size = get_alph_size(ALPH_SIZE);
-    normalize_subarray(0, alph_size, 0.0, *background);
-    fill_in_ambiguous_chars(FALSE, *background);
-  }
 
   // Read the specified motifs
   read_motifs(motif_file, *background, pseudocount, num_motifs, motifs);
@@ -1273,15 +1264,15 @@ BOOLEAN_T read_meme_xml_file(
   // Set up XPath context from parsed XML
   xpath_ctxt = xmlXPathNewContext(meme_doc);
 
+  // Read the alphabet.
   read_alphabet_from_xml(xpath_ctxt);
 
-  // Set up hash tables for computing reverse complement
+  // Read the strandedness.
   if (which_alphabet() == DNA_ALPH) {
-    setup_hash_alph(DNAB);
-    setalph(0);
+    *has_reverse_strand = read_strand_from_xml(xpath_ctxt);
+  } else {
+    *has_reverse_strand = FALSE;
   }
-
-  *has_reverse_strand = read_strand_from_xml(xpath_ctxt);
 
   // Establish the background frequencies.
   if (bg_filename == NULL) {
@@ -1319,13 +1310,6 @@ BOOLEAN_T read_meme_xml_file(
       *background = read_background_file(bg_filename);;
     }
   } 
-
-  if (*has_reverse_strand == TRUE) {
-    average_freq_with_complement(*background);
-    int alph_size = get_alph_size(ALPH_SIZE);
-    normalize_subarray(0, alph_size, 0.0, *background);
-    fill_in_ambiguous_chars(FALSE, *background);
-  }
 
   // Read the motifs
   read_motifs_from_xml(
