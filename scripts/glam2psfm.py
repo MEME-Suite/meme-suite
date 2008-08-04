@@ -9,7 +9,7 @@ def do_letter_counts(line):
     words = line.split()[2:-1]
     letters = [i.split('=')[0] for i in words]
     counts = [i.split('=')[1] for i in words]
-    counts = map(int, counts)
+    counts = map((lambda x: int(x) + 1e-100), counts)	# avoid divide by zero
     tot = sum(counts)
     probs = [i * 1.0 / tot for i in counts]
     probs = ['%.3f' % i for i in probs]
@@ -35,6 +35,7 @@ def write_matrix(count_matrix, motif_number, tot_seq_num):
     print 'alength=', str(alength), 'w=', str(width), 'nsites=', str(nsites), 'E= 1'
     for counts in count_matrix:
         counts.pop()  # remove the deletion count
+        counts = map((lambda x: x + 1e-1), counts)	# avoid divide by zero
         tot = sum(counts)
         probs = [i * 1.0 / tot for i in counts]
         probs = ['%f' % i for i in probs]
