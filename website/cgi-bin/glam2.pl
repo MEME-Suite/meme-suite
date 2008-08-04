@@ -150,16 +150,16 @@ substantially if your sequence data is large!
   # optional right fields: pseudocounts, shuffle, dna-only
   my $opt_right = qq {
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-D" VALUE="$del_pseu">
-<B>Deletion</B> pseudocount (>=$MINPSEU)
+<B>Deletion</B> pseudocount (>$MINPSEU)
 <BR>
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-E" VALUE="$no_del_pseu">
-<B>No-deletion</B> pseudocount (>=$MINPSEU)
+<B>No-deletion</B> pseudocount (>$MINPSEU)
 <BR>
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-I" VALUE="$ins_pseu">
-<B>Insertion</B> pseudocount (>=$MINPSEU)
+<B>Insertion</B> pseudocount (>$MINPSEU)
 <BR>
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-J" VALUE="$no_ins_pseu">
-<B>No-insertion</B> pseudocount (>=$MINPSEU)
+<B>No-insertion</B> pseudocount (>$MINPSEU)
 <BR>
 <BR>
   }; # end quote
@@ -303,22 +303,22 @@ sub check_params
   }
 
   # check that pseudocounts are OK
-  if ($del_pseu < $MINPSEU) {
+  if ($del_pseu <= $MINPSEU) {
     &whine("
        You must specify <I>Deletion pseudocount</I> ($del_pseu)
-       at least $MINPSEU.
+       greater than $MINPSEU.
     ");
   }
-  if ($no_del_pseu < $MINPSEU) {
+  if ($no_del_pseu <= $MINPSEU) {
     &whine("
        You must specify <I>No-deletion pseudocount</I> ($no_del_pseu)
-       at least $MINPSEU.
+       greater than $MINPSEU.
     ");
   }
-  if ($ins_pseu < $MINPSEU) {
+  if ($ins_pseu <= $MINPSEU) {
     &whine("
        You must specify <I>Insertion pseudocount</I> ($ins_pseu)
-       at least $MINPSEU.
+       greater than $MINPSEU.
     ");
   }
 
