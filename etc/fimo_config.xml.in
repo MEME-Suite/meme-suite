@@ -1,9 +1,9 @@
 <appConfig xmlns="http://nbcr.sdsc.edu/opal/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <metadata>
-    <usage><![CDATA[fimo [optional arguments] <mfile> <sequence file>]]></usage>
+    <usage><![CDATA[fimo <mfile> uploaded_db [optional arguments]]]></usage>
     <info xsd:type="xsd:string">
     <![CDATA[
-        fimo [options] <motif file> <sequence file>
+        fimo <motif file> uploaded_db [options]
 
            Options:
              --bgfile <background> (default from motif file)
