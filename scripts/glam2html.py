@@ -182,7 +182,7 @@ def alntable(aln, keypos):
     print '</table>'
 
 def print_aln(imotif, text_aln):
-    print '<input type="submit" name="action" value="Scan alignment %d"><b> against sequence databases using <a href="@SITE_URL@/doc/glam2scan_man.html">GLAM2CAN.</a></b>' % (imotif)
+    print '<input type="submit" name="action" value="Scan alignment %d"><b> against sequence databases using <a href="@SITE_URL@/doc/glam2scan_man.html">GLAM2SCAN.</a></b>' % (imotif)
     # The "dots" in the value field are needed so Firefox doesn't remove whitespace!
     print '<input type="hidden" name="aln' + str(imotif) + '" value=".\n' + text_aln + '.">'
     print '<br><input type="submit" name="action" value="View alignment %d">' % (imotif)
