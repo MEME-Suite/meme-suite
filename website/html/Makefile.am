@@ -156,7 +156,9 @@ if WEBSITE
 if MEME
 install-data-hook:
 	cd $(WEBDIR); \
-	cp intro.html index.html
+	if [ ! -e index.html ]; then \
+		ln -s intro.html index.html; \
+	fi
 else
 
 if METAMEME
