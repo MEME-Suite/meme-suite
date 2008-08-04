@@ -28,7 +28,6 @@
 ##
 
 use lib qw(@PERLLIBDIR@);
-#use Globals;
 $dir = "@MEME_DIR@";		# installed directory
 $bin_dir = "$dir/bin";		# directory for executables
 $logs_dir = "$dir/logs";	# directory for executables

@@ -209,16 +209,16 @@ sub get_params
   $description = param('description');
   $datafile_name = param('datafile');
   $data = param('data');
-  $min_seqs = param('-z') ? param('-z') : 2; $options .= " -z $min_seqs" if $min_seqs;
-  $min_cols = param('-a') ? param('-a') : 2; $options .= " -a $min_cols" if $min_cols;
-  $max_cols = param('-b') ? param('-b') : 50; $options .= " -b $max_cols" if $max_cols;
-  $ini_cols = param('-w') ? param('-w') : 20; $options .= " -w $ini_cols" if $ini_cols;
-  $nruns = param('-r') ? param('-r') : 10; $options .=    " -r $nruns" if $nruns;
-  $niter = param('-n') ? param('-n') : 1000; $options .=    " -n $niter" if $niter;
-  $del_pseu = param('-D') ? param('-D') : 0.1; $options .= " -D $del_pseu" if $del_pseu;
-  $no_del_pseu = param('-E') ? param('-E') : 2.0; $options .= " -E $no_del_pseu" if $no_del_pseu;
-  $ins_pseu = param('-I') ? param('-I') : 0.02; $options .= " -I $ins_pseu" if $ins_pseu;
-  $no_ins_pseu = param('-J') ? param('-J') : 1.0; $options .= " -J $no_ins_pseu" if $no_ins_pseu;
+  $min_seqs = defined param('-z') ? param('-z') : 2; $options .= " -z $min_seqs" if $min_seqs;
+  $min_cols = defined param('-a') ? param('-a') : 2; $options .= " -a $min_cols" if $min_cols;
+  $max_cols = defined param('-b') ? param('-b') : 50; $options .= " -b $max_cols" if $max_cols;
+  $ini_cols = defined param('-w') ? param('-w') : 20; $options .= " -w $ini_cols" if $ini_cols;
+  $nruns = defined param('-r') ? param('-r') : 10; $options .=    " -r $nruns" if $nruns;
+  $niter = defined param('-n') ? param('-n') : 1000; $options .=    " -n $niter" if $niter;
+  $del_pseu = defined param('-D') ? param('-D') : 0.1; $options .= " -D $del_pseu" if $del_pseu;
+  $no_del_pseu = defined param('-E') ? param('-E') : 2.0; $options .= " -E $no_del_pseu" if $no_del_pseu;
+  $ins_pseu = defined param('-I') ? param('-I') : 0.02; $options .= " -I $ins_pseu" if $ins_pseu;
+  $no_ins_pseu = defined param('-J') ? param('-J') : 1.0; $options .= " -J $no_ins_pseu" if $no_ins_pseu;
 
   $both_str = param('-2'); $dna_options .= " -2" if $both_str;
 
@@ -249,7 +249,7 @@ sub check_params
   # check min_seqs
   if ($nseqs > 0 && ($min_seqs < $MINSEQS || $min_seqs > $nseqs)) {
     &whine("
-       You must specify <I>Minimum number of sequences in the alignment</I> between
+       You must specify <I>Minimum number of sequences in the alignment</I> ($min_seqs) between
        $MINSEQS and the number of sequences in your dataset ($nseqs), inclusive.
     ");
   }
@@ -257,13 +257,13 @@ sub check_params
   # check min/max/intial numbers of columns
   if ($min_cols < $MINCOLS || $min_cols > $MAXCOLS) {
     &whine("
-       You must specify <I>Minimum number of aligned columns</I> 
+       You must specify <I>Minimum number of aligned columns</I> ($min_cols)
        between $MINCOLS and $MAXCOLS, inclusive.
     ");
   }
   if ($max_cols < $MINCOLS || $max_cols > $MAXCOLS) {
     &whine("
-       You must specify <I>Maximum number of aligned columns</I> 
+       You must specify <I>Maximum number of aligned columns</I> ($max_cols)
        between $MINCOLS and $MAXCOLS, inclusive.
     ");
   }
@@ -275,8 +275,8 @@ sub check_params
   }
   if ($max_cols < $min_cols) {
     &whine("
-       You must specify <I>Minimum number of aligned columns</I> 
-       no greater than the <I>Maximum number of aligned columns</I>.
+       You must specify <I>Minimum number of aligned columns</I> ($min_cols)
+       no greater than the <I>Maximum number of aligned columns</I> ($max_cols).
     ");
   }
   if ($ini_cols < $min_cols || $ini_cols > $max_cols) {
