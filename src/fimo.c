@@ -217,6 +217,7 @@ int main(int argc, char *argv[]) {
   double pthresh = 1e-4;
   double pseudocount = 0.1;
   BOOLEAN_T text_only = FALSE;
+  BOOLEAN_T scan_both_strands = TRUE;
   BOOLEAN_T compute_qvalues = TRUE;
   program_name = "fimo";
 
@@ -224,12 +225,13 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 10;
+  const int num_options = 11;
   cmdoption const motif_scan_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
+    {"norc", NO_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
@@ -249,6 +251,7 @@ int main(int argc, char *argv[]) {
     "     --max-seq-length <int> (default=1e6)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
+    "     --norc\n"
     "     --o <output dir> (default=fimo_out)\n" 
     "     --oc <output dir> (default=fimo_out)\n" 
     "     --output-pthresh <float> (default 1e-6)\n"
@@ -294,6 +297,9 @@ int main(int argc, char *argv[]) {
     } 
     else if (strcmp(option_name, "motif-pseudo") == 0){
       pseudocount = atof(option_value);
+    } 
+    else if (strcmp(option_name, "norc") == 0){
+      scan_both_strands = FALSE;
     } 
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -373,8 +379,22 @@ int main(int argc, char *argv[]) {
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
 
-  // If both strands, make reverse complements.
-  if (has_reverse_strand) {
+  // If motifs use protein alphabet we will not scan both  strands
+  ALPH_T alphabet_type = which_alphabet();
+  if (alphabet_type == PROTEIN_ALPH) {
+    scan_both_strands = FALSE;
+  } 
+  
+  if (scan_both_strands == TRUE) {
+    // Set up hash tables for computing reverse complement
+    setup_hash_alph(DNAB);
+    setalph(0);
+    // Correct background by averaging on freq. for both strands.
+    average_freq_with_complement(bg_freqs);
+    int alph_size = get_alph_size(ALPH_SIZE);
+    normalize_subarray(0, alph_size, 0.0, bg_freqs);
+    fill_in_ambiguous_chars(FALSE, bg_freqs);
+    // Make reverse complement motifs.
     num_motifs_after_rc = num_motifs;
     add_reverse_complements(&num_motifs_after_rc, motifs);
     assert(num_motifs_after_rc == (2 * num_motifs));
@@ -427,9 +447,9 @@ int main(int argc, char *argv[]) {
           allocate_scanned_sequence(seq_name, seq_name, pattern);
         set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
         
-	if (verbosity >= HIGH_VERBOSE) {
-	  fprintf(stderr, "Scoring forward strand.\n");
-	}
+        if (verbosity >= HIGH_VERBOSE) {
+          fprintf(stderr, "Scoring forward strand.\n");
+        }
 
         // Score the forward strand.
         fimo_score_sequence(
@@ -443,10 +463,10 @@ int main(int argc, char *argv[]) {
         );
 
         // Score the reverse strand.
-        if (has_reverse_strand) {
-	  if (verbosity >= HIGH_VERBOSE) {
-	    fprintf(stderr, "Scoring reverse strand.\n");
-	  }
+        if (scan_both_strands) {
+          if (verbosity >= HIGH_VERBOSE) {
+            fprintf(stderr, "Scoring reverse strand.\n");
+          }
           MOTIF_T* rev_motif = &(motifs[num_motifs + motif_index]);
           fimo_score_sequence(
             sequence,
@@ -499,7 +519,7 @@ int main(int argc, char *argv[]) {
   // Clean up.
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_motif(&motifs[motif_index]);
-    if (has_reverse_strand) {
+    if (scan_both_strands) {
       free_motif(&motifs[num_motifs + motif_index]);
     }
   }

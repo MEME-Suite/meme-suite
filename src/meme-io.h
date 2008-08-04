@@ -77,6 +77,12 @@ void compute_naive_transitions_and_spacers
    MATRIX_T** transp_freq, // Motif-to-motif occurrence matrix.
    MATRIX_T** spacer_ave);  // Average spacer length matrix.
 
+/**************************************************************************
+ * Replace the elements an array of frequences with the average
+ * over complementary bases.
+ **************************************************************************/
+void average_freq_with_complement(ARRAY_T *freqs);
+
 #endif /* MEME_IO_H */
 
 /*

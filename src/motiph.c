@@ -13,6 +13,7 @@
 #include "alphabet.h"
 #include "evomodel.h"
 #include "fasta-io.h"
+#include "hash_alph.h"
 #include "meme-io.h"
 #include "mhmm-state.h"
 #include "motif.h"
@@ -40,6 +41,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T allow_clobber = TRUE;
   BOOLEAN_T compute_qvalues = TRUE;
   BOOLEAN_T print_col_freqs = FALSE;
+  BOOLEAN_T scan_both_strands = TRUE;
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T use_file_list = FALSE;
   BOOLEAN_T use_halpern_bruno = FALSE;
@@ -68,7 +70,7 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 21;
+  int n_options = 22;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
@@ -81,6 +83,7 @@ int main(int argc, char *argv[]) {
     {"model", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
+    {"norc", NO_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
@@ -122,6 +125,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
   strcat(usage, "     --list <file name>\n");
   strcat(usage, "     --no-qvalue (default false)\n");
+  strcat(usage, "     --norc (default false)\n");
   strcat(usage, "     --o <output dir> (default=motiph_out\n"); 
   strcat(usage, "     --oc <output dir> (default=motiph_out\n"); 
   strcat(usage, "     --print-col-freqs\n");
@@ -221,6 +225,9 @@ int main(int argc, char *argv[]) {
     } 
     else if (strcmp(option_name, "no-qvalue") == 0) {
       compute_qvalues = FALSE;
+    } 
+    else if (strcmp(option_name, "norc") == 0) {
+      scan_both_strands = FALSE;
     } 
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
@@ -332,9 +339,21 @@ int main(int argc, char *argv[]) {
 
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
-  // If both strands, make reverse complements.
-  if (has_reverse_strand) {
-    add_reverse_complements(&num_motifs, motifs);
+
+  if (scan_both_strands == TRUE) {
+    // Set up hash tables for computing reverse complement
+    setup_hash_alph(DNAB);
+    setalph(0);
+    // Correct background by averaging on freq. for both strands.
+    average_freq_with_complement(bg_freqs);
+    int alph_size = get_alph_size(ALPH_SIZE);
+    normalize_subarray(0, alph_size, 0.0, bg_freqs);
+    fill_in_ambiguous_chars(FALSE, bg_freqs);
+    // Make reverse complement motifs.
+    int num_motifs_after_rc = num_motifs;
+    add_reverse_complements(&num_motifs_after_rc, motifs);
+    assert(num_motifs_after_rc == (2 * num_motifs));
+    num_motifs = num_motifs_after_rc;
   }
 
   // TLB; need to resize bg_freqs array to 4 items

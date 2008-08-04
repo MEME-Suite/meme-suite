@@ -109,10 +109,10 @@ START_TEST(test_read_dna_html_meme_file) {
   fail_if(motif_occurrences == NULL);
   fail_if(get_num_strings(motif_occurrences) != 18);
   fail_if(has_reverse_strand != TRUE);
-  fail_if(fabs(get_array_item(0, background) - ((0.281774 + 0.267330) / 2.0)) > epsilon);
-  fail_if(fabs(get_array_item(1, background) - (0.222020 + 0.228876) / 2.0) > epsilon);
-  fail_if(fabs(get_array_item(2, background) - (0.222020 + 0.228876) / 2.0) > epsilon);
-  fail_if(fabs(get_array_item(3, background) - ((0.281774 + 0.267330) / 2.0)) > epsilon);
+  fail_if(fabs(get_array_item(0, background) - 0.281774) > epsilon);
+  fail_if(fabs(get_array_item(1, background) - 0.222020) > epsilon);
+  fail_if(fabs(get_array_item(2, background) - 0.228876) > epsilon);
+  fail_if(fabs(get_array_item(3, background) - 0.267330) > epsilon);
   int i;
   for (i = 0; i < num_motifs; i++) {
     free_motif(&(motifs[i]));
@@ -217,10 +217,10 @@ START_TEST(test_read_dna_html_meme_file_using_external_bg) {
   fail_if(motif_occurrences == NULL);
   fail_if(get_num_strings(motif_occurrences) != 18);
   fail_if(has_reverse_strand != TRUE);
-  fail_if(fabs(get_array_item(0, background) - ((0.3235 + 0.3217) / 2.0)) > epsilon);
-  fail_if(fabs(get_array_item(1, background) - (0.1778 + 0.1770) / 2.0) > epsilon);
-  fail_if(fabs(get_array_item(2, background) - (0.1778 + 0.1770) / 2.0) > epsilon);
-  fail_if(fabs(get_array_item(3, background) - ((0.3235 + 0.3217) / 2.0)) > epsilon);
+  fail_if(fabs(get_array_item(0, background) - 0.3235) > epsilon);
+  fail_if(fabs(get_array_item(1, background) - 0.1778) > epsilon);
+  fail_if(fabs(get_array_item(2, background) - 0.1770) > epsilon);
+  fail_if(fabs(get_array_item(3, background) - 0.3217) > epsilon);
   int i;
   for (i = 0; i < num_motifs; i++) {
     free_motif(&(motifs[i]));
@@ -260,10 +260,10 @@ START_TEST(test_read_text_meme_file) {
   fail_if(motifs[0].num_sites != 14);
   fail_if(motif_occurrences != NULL);
   fail_if(has_reverse_strand != TRUE);
-  fail_if(fabs(get_array_item(0, background) - ((0.281774 + 0.267330) / 2.0)) > epsilon);
-  fail_if(fabs(get_array_item(1, background) - (0.222020 + 0.228876) / 2.0) > epsilon);
-  fail_if(fabs(get_array_item(2, background) - (0.222020 + 0.228876) / 2.0) > epsilon);
-  fail_if(fabs(get_array_item(3, background) - ((0.281774 + 0.267330) / 2.0)) > epsilon);
+  fail_if(fabs(get_array_item(0, background) - 0.281774) > epsilon);
+  fail_if(fabs(get_array_item(1, background) - 0.222020) > epsilon);
+  fail_if(fabs(get_array_item(2, background) - 0.228876) > epsilon);
+  fail_if(fabs(get_array_item(3, background) - 0.267330) > epsilon);
   int i;
   for (i = 0; i < num_motifs; i++) {
     free_motif(&(motifs[i]));

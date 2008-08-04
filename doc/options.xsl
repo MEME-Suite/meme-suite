@@ -277,7 +277,7 @@ By default, q-values are computed.
 </xsl:template>
 <xsl:template match="command-option[@name='norc']">
 <code>--norc</code>
-Do not score the reverse complement DNA strand
+Do not score the reverse complement DNA strand.
 </xsl:template>
 <xsl:template match="command-option[@name='no-search']">
 <code>--no-search</code>
