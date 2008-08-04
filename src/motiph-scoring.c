@@ -634,7 +634,7 @@ void score_sequence(
     BOOLEAN_T skip_window = FALSE;
     BOOLEAN_T found_gap = FALSE;
     BOOLEAN_T found_ambiguity = FALSE;
-    double log_odds = 0.0;
+    double scaled_log_odds = 0.0;
 
     // For each site in the motif window
     int motif_position;
@@ -656,14 +656,14 @@ void score_sequence(
           skip_window = TRUE;
           break;
       }
-      log_odds += get_matrix_cell(motif_position, alph_index, pssm);
+      scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm);
     }
 
     if (skip_window == FALSE) {
-      if ((int)log_odds >= get_array_length(pv_lookup)) {
-	      log_odds = (float)(get_array_length(pv_lookup) - 1);
+      if ((int)scaled_log_odds >= get_array_length(pv_lookup)) {
+	      scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
-      double pvalue = get_array_item((int) log_odds, pv_lookup);
+      double pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
 
       if (pvalue <= pthresh) {
         int start = 0;
@@ -679,7 +679,7 @@ void score_sequence(
         }
         MATCHED_ELEMENT_T *element = 
           allocate_matched_element(start, stop, window_seq, scanned_seq);
-        set_matched_element_score(element, get_unscaled_score(log_odds, motif->length));
+        set_matched_element_score(element, get_unscaled_score(scaled_log_odds, motif->length));
         set_matched_element_pvalue(element, pvalue);
       } 
       else {
