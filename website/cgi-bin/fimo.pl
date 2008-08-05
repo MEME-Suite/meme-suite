@@ -88,6 +88,11 @@ sub print_form {
   my $pv_selected = "1e-4";
   my $opt_right = make_select_field('<i>p</i>-value output theshold<br/>', 'output_pthresh', 
       $pv_selected, @pv_list);
+  $opt_right .= "<BR><BR>\n";
+  #my $text = "Scan given <A HREF='$doc' <B>strand</B></A> only (DNA motifs only)";
+  my $text = "Scan given strand only";
+  $opt_right .= make_checkbox("norc", "1", $text, 0);
+  $opt_right .= "<BR>\n";
 
   my $optional = make_input_table("Optional", $opt_left, '<td style="width: 60%;">' .
       $opt_right . '</br></td>');
@@ -124,6 +129,7 @@ sub make_verification {
   $content .= "<LI> Database to search: <B>$db_menu_name ($db)</B>\n" if $db_menu_name;
   $content .= "$db_descr\n" if $db_descr;
   $content .= "<LI> Motif match display threshold: <B><I>p</I>-value $output_pthresh</B>\n"; 
+  $content .= "<LI> Scan given strand only</B>\n" if $norc; 
   $content .= "</UL>\n";
 
   return($content);
@@ -135,12 +141,18 @@ sub make_verification {
 #
 sub get_params {
 
+  # command options
+  $options = "--verbosity 0";
+
   # retrieve the fields from the form
   $action = param('target_action');
   $address = param('address');
   $address_verify = param('address_verify');
   $description = param('description');
-  $output_pthresh = param('output_pthresh');
+  $output_pthresh = param('output_pthresh'); 
+  $options .= " --output-pthresh $output_pthresh";
+  $norc = param('norc');  
+  $options .= ' --norc ' if $norc;
   @database = split(/,/, param('database'));
   $upload_db_name = param('upload_db');
   $motif_file_name = param('motifs'); 
@@ -148,9 +160,6 @@ sub get_params {
   # check list of DBs
   open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
   close(DB_NAMES);
-
-  # command options
-  $options = " --verbosity 0 --output-pthresh $output_pthresh ";
 
 } # get_params
 
@@ -177,6 +186,9 @@ sub check_params {
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
     check_meme_motifs($motif_data) if ($motif_data);
+
+  # check norc option
+  check_dna_only($motif_alphabet, "Scan given strand only", "with DNA motifs") if ($norc && defined $motif_alphabet);
 
   # choose the appropriate database
   if ($motif_alphabet) {

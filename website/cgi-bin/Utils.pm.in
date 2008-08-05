@@ -569,6 +569,18 @@ sub check_meme_motifs {
 } # check_meme_motifs 
 
 #
+# Check whether a DNA-only option is valid
+#
+sub check_dna_only
+{
+  my ($alphabet, $option, $text) = @_;
+
+  if ($alphabet ne "DNA") {
+    whine("You may only use the '$option' $text.");
+  }
+} # check_dna_only
+
+#
 # send a verification message
 #
 # Uses global $PROGRAM

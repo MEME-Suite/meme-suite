@@ -154,6 +154,14 @@
                             <input class="maininput" type="text" size="10" name="output_pthresh" value="1e-4" />
                           </td>
                         </tr>
+			<tr>
+			  <td>
+			    Scan <b>given strand</b> only (DNA motifs only):
+			  </td>
+			  <td>
+			    <input class="mainbutton" type="checkbox" name="norc" value="--norc" />
+                          </td>
+                        </tr>
                       </table>
                     <!-- GLAM2SCAN parameters -->
                       <table style="display: none;" id="GLAM2SCAN_parameters">
