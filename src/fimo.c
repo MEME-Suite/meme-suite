@@ -193,7 +193,7 @@ int main(int argc, char *argv[]) {
     "     --norc\n"
     "     --o <output dir> (default=fimo_out)\n" 
     "     --oc <output dir> (default=fimo_out)\n" 
-    "     --output-pthresh <float> (default 1e-6)\n"
+    "     --output-pthresh <float> (default 1e-4)\n"
     "     --text\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n";
