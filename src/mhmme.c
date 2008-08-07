@@ -111,95 +111,77 @@ VERBOSE_T verbosity = INVALID_VERBOSE;
  *************************************************************************/
 int main(int argc, char *argv[])
 {
-  // Command line parameters.
-  char*     hmm_filename;       // Input file containg motifs.
-  FILE*     hmm_file;
-  int       num_seqs;           // Number of requested motifs.
-  BOOLEAN_T print_motifs;       // Print motif occurrences.
-  long      seed;               // Seed for random number generation.
-
-  // Data structures.
-  MHMM_T*  the_hmm = NULL;    // The HMM being constructed.
-
-  // Local variables.
-  int  i_seq;
-  char seqname[100];
-
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  // Make sure various options are set to NULL or defaults.
-  hmm_filename = NULL;
-  hmm_file = NULL;
-  num_seqs = 1;
-  print_motifs = FALSE;
-  seed = time(0);
+  // Set default options.
+  int       num_seqs = 1;
+  BOOLEAN_T print_motifs = FALSE;
+  long      seed = time(0);
 
-  {
+  // Define command line options.
+  int option_count = 3;
+  cmdoption const options[] = {
+    {"numseq", REQUIRED_VALUE},
+    {"occurs", NO_VALUE},
+    {"seed", REQUIRED_VALUE}
+  };
 
-		// Define command line options.
-		cmdoption const options[] = {
-			{"numseq", REQUIRED_VALUE},
-			{"occurs", NO_VALUE},
-			{"seed", REQUIRED_VALUE}
-		};
-		int option_count = 3;
-    int option_index = 0;
+  // Define the usage message.
+  char      usage[1000] = "";
+  strcat(usage, "USAGE: mhmme [options] <HMM>\n");
+  strcat(usage, "\n");
+  strcat(usage, "   Options:\n");
+  strcat(usage, "     --numseq <n>\n");
+  strcat(usage, "     --occurs\n");
+  strcat(usage, "     --seed <n>\n");
+  strcat(usage, "\n");
 
-    // Define the usage message.
-    char      usage[1000] = "";
-    strcat(usage, "USAGE: mhmme [options] <HMM>\n");
-    strcat(usage, "\n");
-    strcat(usage, "   Options:\n");
-    strcat(usage, "     --numseq <n>\n");
-    strcat(usage, "     --occurs\n");
-    strcat(usage, "     --seed <n>\n");
-    strcat(usage, "\n");
+  // Parse the command line.
+  simple_setopt(argc, argv, option_count, options);
+  int option_index = 0;
+  while (1) { 
+    int c = 0;
+    char* option_name = NULL;
+    char* option_value = NULL;
+    const char * message = NULL;
 
-		simple_setopt(argc, argv, option_count, options);
-
-    // Parse the command line.
-    while (1) { 
-      int c = 0;
-      char* option_name = NULL;
-      char* option_value = NULL;
-      const char * message = NULL;
-
-      // Read the next option, and break if we're done.
-      c = simple_getopt(&option_name, &option_value, &option_index);
-      if (c == 0) {
-				break;
-      } else if (c < 0) {
-      	simple_getopterror(&message);
-				die("Error processing command line options (%s)\n", message);
-      }
-
-      // Get the option name (we only use long options).
-      if (strcmp(option_name, "numseq") == 0) {
-				num_seqs = atoi(option_value);
-      } else if (strcmp(option_name, "occurs") == 0) {
-				print_motifs = TRUE;
-      } else if (strcmp(option_name, "seed") == 0) {
-				seed = atoi(option_value);
-      }
+    // Read the next option, and break if we're done.
+    c = simple_getopt(&option_name, &option_value, &option_index);
+    if (c == 0) {
+      break;
+    } else if (c < 0) {
+      simple_getopterror(&message);
+      die("Error processing command line options (%s)\n", message);
     }
 
-    // Read the single required argument.
-    if (option_index + 1 != argc) {
-      fprintf(stderr, usage);
-      exit(1);
+    // Get the option name (we only use long options).
+    if (strcmp(option_name, "numseq") == 0) {
+      num_seqs = atoi(option_value);
+    } else if (strcmp(option_name, "occurs") == 0) {
+      print_motifs = TRUE;
+    } else if (strcmp(option_name, "seed") == 0) {
+      seed = atoi(option_value);
     }
-    hmm_filename = argv[option_index];
   }
+
+  // Read the single required argument.
+  if (option_index + 1 != argc) {
+    fprintf(stderr, usage);
+    exit(1);
+  }
+  char* hmm_filename = argv[option_index];
 
   /**********************************************
    * READ THE MODEL.
    **********************************************/
 
-  /* Read the model. */
+  // Read the model.
+  FILE* hmm_file = NULL;
   if (open_file(hmm_filename, "r", FALSE, "HMM", "HMM", &hmm_file) == 0)
     exit(1);
+  MHMM_T* the_hmm = NULL;
   read_mhmm(hmm_file, &the_hmm);
   fclose(hmm_file);
 
@@ -210,7 +192,9 @@ int main(int argc, char *argv[])
   // Initialize the random number generator.
   my_srand(seed);
 
+  int i_seq;
   for (i_seq = 0; i_seq < num_seqs; i_seq++) {
+    char seqname[100];
     sprintf(seqname, "random_sequence%d", i_seq);
     emit_sequence(stdout, print_motifs, seqname, the_hmm);
   }
