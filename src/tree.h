@@ -178,7 +178,6 @@ TREE_T* trim_tree
  STRING_LIST_T* the_leaves);
 
 /*************************************************************************
- * TLB;
  * Convert a tree into a star tree with the given label
  * as the center.  Each leaf (except the given label)
  * becomes a leaf in the new tree, with distance equal
@@ -193,7 +192,6 @@ TREE_T* convert_to_uniform_star_tree(
 );
 
 /*************************************************************************
- * TLB;
  * Re-root a tree at the leaf node with the given label.
  * The old root becomes an internal node.  The new root
  * keeps its label (and associated sequence).

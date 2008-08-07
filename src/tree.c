@@ -361,8 +361,6 @@ void remove_nth_child
 
 /*************************************************************************
  * Read the branch length of a node.
- *
- * This function is based upon code from PHYLIP.
  *************************************************************************/
 static void process_length
   (char *   one_char,
@@ -373,8 +371,8 @@ static void process_length
   long int  ordzero;
   double    value;
   double    divisor;
-  BOOLEAN_T pointread; /* Have we read a decimal point? */
-  BOOLEAN_T minusread; /* Have we read a minus sign? */
+  BOOLEAN_T pointread; // Have we read a decimal point?
+  BOOLEAN_T minusread; // Have we read a minus sign?
 
   ordzero = '0';
   pointread = FALSE;
@@ -409,8 +407,6 @@ static void process_length
 
 /*************************************************************************
  * Recursively read a tree from a file.
- *
- * This function is based upon code from PHYLIP.
  *************************************************************************/
 static void read_node
 (char *    one_char,
@@ -421,41 +417,38 @@ static void read_node
   int i_child;
   int i_char;
 
-  /* Allocate memory for the new node. */
+  // Allocate memory for the new node.
   *a_tree = allocate_tree();
 
-  /* Are we starting a new subtree? */
+  // Are we starting a new subtree?
   if (*one_char == '(') {
 
-    /* Read in the children, one by one. */
+    // Read in the children, one by one.
     last_child = FALSE;
     i_child = 0;
     while (!last_child) {
       get_non_blank(tree_file, one_char);
 
-      /* Read one child. */
+      // Read one child.
       read_node(one_char, tree_file, &(*a_tree)->children[i_child]);
 
-      /* Increment the number of children. */
+      // Increment the number of children.
       i_child++;
 
-      /* Are we done with this set of children? */
+      // Are we done with this set of children?
       if (*one_char == ')') {
         last_child = TRUE;
-        // TLB; allow labels on internal nodes.
-        //do {
-        //  get_non_blank(tree_file, one_char);
-        //} while (*one_char != ':' && *one_char != ',' && *one_char != ')' && 
-        //         *one_char != '[' && *one_char != ';');
+
+        // Allow labels on internal nodes.
         get_non_blank(tree_file, one_char);
 	i_char = 0;
-	//do {
-        while (*one_char != ':' && *one_char != ',' && *one_char != ')' && 
-                 *one_char != '[' && *one_char != ';') {
+        while (*one_char != ':' && 
+	       *one_char != ',' && 
+	       *one_char != ')' && 
+	       *one_char != '[' &&
+	       *one_char != ';') {
 
-	  /* Replace special characters. */
-	  /*if (*one_char == '_')
-	    *one_char = ' ';*/
+	  // Replace special characters.
 	  if ((*one_char & 255) == 255)
 	    *one_char = '\'';
 	  if ((*one_char & 255) > 175)
@@ -463,33 +456,30 @@ static void read_node
 	  if ((*one_char & (~127)) != 0)
 	    *one_char -= 64;
 
-	  /* Only store the first MAX_LABEL characters. */
+	  // Only store the first MAX_LABEL characters.
 	  if (i_char < MAX_LABEL)
 	    (*a_tree)->label[i_char] = *one_char;
 
-	  /* Skip line breaks. */
+	  // Skip line breaks.
 	  if (is_eoln(tree_file)) {
 	    fscanf(tree_file, "%*[^\n]");
 	    getc(tree_file);
 	  }
 	  *one_char = getc(tree_file);
 	  i_char++;
-	//} while (*one_char != ':' && *one_char != ',' && *one_char != ')');
         } 
       }
     }
     (*a_tree)->num_children = i_child;
   }
 
-  /* Otherwise, this is a leaf node. */
+  // Otherwise, this is a leaf node.
   else {
     (*a_tree)->num_children = 0;
     i_char = 0;
     do {
 
-      /* Replace special characters. */
-      /*if (*one_char == '_')
-        *one_char = ' ';*/
+      // Replace special characters.
       if ((*one_char & 255) == 255)
         *one_char = '\'';
       if ((*one_char & 255) > 175)
@@ -497,11 +487,11 @@ static void read_node
       if ((*one_char & (~127)) != 0)
         *one_char -= 64;
 
-      /* Only store the first MAX_LABEL characters. */
+      // Only store the first MAX_LABEL characters.
       if (i_char < MAX_LABEL)
         (*a_tree)->label[i_char] = *one_char;
 
-      /* Skip line breaks. */
+      // Skip line breaks.
       if (is_eoln(tree_file)) {
         fscanf(tree_file, "%*[^\n]");
         getc(tree_file);
@@ -515,7 +505,7 @@ static void read_node
     (*a_tree)->label[i_char] = '\0';
   }
 
-  /* Get the branch length. */
+  // Get the branch length.
   if (*one_char == ':') {
     process_length(one_char, tree_file, *a_tree);
     (*a_tree)->has_length = TRUE;
@@ -525,8 +515,6 @@ static void read_node
 /*************************************************************************
  * Read a tree from New Hampshire parentheses format from an open
  * FILE structure.
-  *
- * This function is based upon code from PHYLIP.
  *************************************************************************/
 void read_tree
   (FILE *    tree_file,
@@ -624,8 +612,8 @@ void write_tree
   } else {
     write_tree_aux(a_tree, outfile);
   }
-  fprintf(outfile, "%s;\n", a_tree->label); // TLB; Print label 
-					    // of root if there is one.
+  // Print label of root if there is one.
+  fprintf(outfile, "%s;\n", a_tree->label); 
 }
 
 /*************************************************************************
