@@ -277,7 +277,8 @@ METAMEME_LIBS = libmetameme.la
 METAMEME_PROGS = beadstring ceqlogo clustalw-io clustalw2fasta draw-mhmm \
                  fasta-io fimo fitevd gendb log-hmm meme-io mhmm mhmm-io mhmme \
                  mhmms mhmmscan motiph pmp_bf shadow tomtom tree qvalue \
-                 reduce-alignment remove-alignment-gaps reconcile-tree-alignment
+                 reduce-alignment remove-alignment-gaps \
+                 reconcile-tree-alignment clustalw2phylip
 
 # Describe the dependencies and build options for each executable
 beadstring_SOURCES = beadstring.c
@@ -289,6 +290,9 @@ ceqlogo_LDADD = $(METAMEME_LIBS) liblogo.la
 clustalw2fasta_SOURCES = clustalw2fasta.c
 clustalw2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw2fasta_LDADD = $(METAMEME_LIBS)
+clustalw2phylip_SOURCES = clustalw2phylip.c
+clustalw2phylip_CFLAGS = -DMAIN $(AM_CFLAGS)
+clustalw2phylip_LDADD = $(METAMEME_LIBS)
 clustalw_io_SOURCES = clustalw-io.c
 clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw_io_LDADD = $(METAMEME_LIBS) 
