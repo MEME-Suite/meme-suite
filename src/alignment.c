@@ -896,6 +896,56 @@ ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort)
   return(alignment);
 } // read_alignment_from_file
 
+/*************************************************************************
+ * Print an alignment in PHYLIP format.
+ *************************************************************************/
+#define OUTPUT_WIDTH 60
+void print_phylip_alignment
+  (ALIGNMENT_T* the_alignment,
+   FILE* outfile)
+{
+  int i_seq;
+  int i_position;
+  char buffer[OUTPUT_WIDTH+1];
+  char* this_sequence;
+
+  fprintf(outfile, "%d %d\n", the_alignment->num_sequences, 
+	  the_alignment->length);
+
+  /* Print the IDs and initial sequences. */
+  for (i_seq = 0; i_seq < the_alignment->num_sequences; i_seq++) {
+    
+    /* Print the ID. */
+    strncpy(buffer, get_seq_name(the_alignment->sequences[i_seq]), 10);
+    buffer[10] = '\0';
+    fprintf(outfile, "%-10s ", buffer);
+
+    /* Print the first block of sequence. */
+    this_sequence = get_raw_sequence(the_alignment->sequences[i_seq]);
+    strncpy(buffer, &(this_sequence[0]), OUTPUT_WIDTH);
+    buffer[OUTPUT_WIDTH] = '\0';
+    fprintf(outfile, "%s\n", buffer);
+  }
+
+  /* Blank line between sequences. */
+  fprintf(outfile, "\n");
+
+  /* Print successive blocks. */
+  for (i_position = OUTPUT_WIDTH; i_position < the_alignment->length;
+       i_position += OUTPUT_WIDTH) {
+
+    for (i_seq = 0; i_seq < the_alignment->num_sequences; i_seq++) {
+      this_sequence = get_raw_sequence(the_alignment->sequences[i_seq]);
+      strncpy(buffer, &(this_sequence[i_position]), OUTPUT_WIDTH);
+      buffer[OUTPUT_WIDTH] = '\0';
+      fprintf(outfile, "           %s\n", buffer);
+    }
+
+    /* Blank line between sequences. */
+    fprintf(outfile, "\n");
+  }
+}
+
 /****************************************************************************
  * Free one alignment object.
  ****************************************************************************/

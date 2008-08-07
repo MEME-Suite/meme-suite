@@ -157,6 +157,13 @@ ALIGNMENT_T* remove_alignment_seqs
  ****************************************************************************/
 ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort);
 
+/*************************************************************************
+ * Print an alignment in PHYLIP format.
+ *************************************************************************/
+void print_phylip_alignment
+  (ALIGNMENT_T* the_alignment,
+   FILE* outfile);
+
 /****************************************************************************
  * Free one alignment object.
  ****************************************************************************/
