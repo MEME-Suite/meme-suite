@@ -188,6 +188,9 @@ void compute_qvalues
     if (total_values != num_values) {
       fprintf(stderr, "Warning: Cannot estimate pi_zero without the complete range of p-values.\n");
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
+    } else if (total_values < MAX_BOOTSTRAP) {
+      fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MAX_BOOTSTRAP);
+      fprintf(stderr, "         Using pi_zero = 1.0.\n");
     } else {
       pi_zero = estimate_pi_zero(NUM_BOOTSTRAPS, pvalues);
     }
