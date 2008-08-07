@@ -149,6 +149,51 @@ void incr_array_item
 }
 
 /***********************************************************************
+ * Get the minimum and maximum values in an array.
+ ***********************************************************************/
+ATYPE get_array_minimum
+  (ARRAY_T* array)
+{
+  check_null_array(array);
+
+  int num_items = get_array_length(array);
+  if (num_items == 0) {
+    die("Attempted to retrieve minimum value from an empty array.\n");
+  }
+
+  ATYPE return_value = get_array_item(0, array);
+  int i_item;
+  for (i_item = 1; i_item < num_items; i_item++) {
+    ATYPE item = get_array_item(i_item, array);
+    if (item < return_value) {
+      return_value = item;
+    }
+  }
+  return(return_value);
+}
+
+ATYPE get_array_maximum
+  (ARRAY_T* array)
+{
+  check_null_array(array);
+
+  int num_items = get_array_length(array);
+  if (num_items == 0) {
+    die("Attempted to retrieve maximum value from an empty array.\n");
+  }
+
+  ATYPE return_value = get_array_item(0, array);
+  int i_item;
+  for (i_item = 1; i_item < num_items; i_item++) {
+    ATYPE item = get_array_item(i_item, array);
+    if (item > return_value) {
+      return_value = item;
+    }
+  }
+  return(return_value);
+}
+
+/***********************************************************************
  * Give out the innards of the array.  This function is included only
  * to allow optimizations.  It should be used sparingly.
  ***********************************************************************/
@@ -619,6 +664,36 @@ void free_array
   myfree(array);
 }
 
+/***********************************************************************
+ * Create a bootstrapped copy of the given array.
+ *
+ * Allocates the bootstrap array; must be freed by caller.
+ * Assumes that the random number generator is initialized. 
+ ***********************************************************************/
+ARRAY_T* bootstrap_array
+  (ARRAY_T* source_array, 
+   int      max_size)
+{
+  ARRAY_T* return_array;
+
+  check_null_array(source_array);
+
+  // Decide how long to make the bootstrap array.
+  int num_items = MIN(get_array_length(source_array), max_size);
+
+  // Allocate the bootstrap array.
+  return_array = allocate_array(num_items);
+
+  // Fill up the bootstrap array.
+  int i_item;
+  int num_inputs = get_array_length(source_array);
+  for (i_item = 0; i_item < num_items; i_item++) {
+    int random_index = (int)(my_drand() * (double)(num_inputs));
+    ATYPE random_item = get_array_item(random_index, source_array);
+    set_array_item(i_item, random_item, return_array);
+  }
+  return(return_array);
+}
 
 /* The following functions require non-integral array values. */
 #ifdef NOT_INT

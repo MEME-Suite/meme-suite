@@ -102,6 +102,15 @@ void incr_array_item
    ARRAY_T* array);
 
 /***********************************************************************
+ * Get the minimum and maximum values in an array.
+ ***********************************************************************/
+ATYPE get_array_minimum
+  (ARRAY_T* array);
+
+ATYPE get_array_maximum
+  (ARRAY_T* array);
+
+/***********************************************************************
  * Give out the innards of the array.  This function is included only
  * to allow optimizations.  It should be used sparingly.
  ***********************************************************************/
@@ -276,6 +285,16 @@ void free_array
 void dot_divide
   (ARRAY_T* array1,
    ARRAY_T* array2);
+
+/***********************************************************************
+ * Create a bootstrapped copy of the given array.
+ *
+ * Both arrays must be pre-allocated to the same size.
+ * Assumes that the random number generator is initialized. 
+ ***********************************************************************/
+ARRAY_T* bootstrap_array
+  (ARRAY_T* source_array, 
+   int      max_size);
 
 /***********************************************************************
  * Compute the average of an array.
