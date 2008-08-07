@@ -2125,7 +2125,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern) {
     }
 
     // Convert them to q-values.
-    compute_qvalues(FALSE, FALSE, pattern->num_scanned_elements, pvalues);
+    compute_qvalues(FALSE, TRUE, pattern->num_scanned_elements, pvalues);
 
     // Put them back into the list.
     for (i_element = 0; i_element < num_elements; i_element++) {

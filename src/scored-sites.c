@@ -261,7 +261,7 @@ void convert_pvalues_to_qvalues
   }
 
   // Convert them to q-values.
-  compute_qvalues(FALSE, FALSE, site_list->total_sites, pvalues);
+  compute_qvalues(FALSE, TRUE, site_list->total_sites, pvalues);
 
   // Put them back into the list.
   for (i_site = 0; i_site < num_sites; i_site++) {
