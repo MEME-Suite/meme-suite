@@ -140,6 +140,7 @@ CISML_T *allocate_cisml(
   cisml->pattern_pvalue_cutoff = NULL;
   cisml->sequence_pvalue_cutoff = NULL;
   cisml->site_pvalue_cutoff = NULL;
+  cisml->site_qvalue_cutoff = NULL;
   cisml->sequence_filter = NULL;
   cisml->num_multi_patterns = 0;
   cisml->num_allocated_multi_patterns = 0;
