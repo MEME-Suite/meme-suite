@@ -155,6 +155,7 @@ int main(int argc, char *argv[]) {
   char* seq_name = NULL;      // Use this sequence name in the output.
   STRING_LIST_T* selected_motifs = NULL;
   double pthresh = 1e-4;
+  double qthresh = 1.0;
   double pseudocount = 0.1;
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T scan_both_strands = TRUE;
@@ -165,7 +166,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 10;
+  const int num_options = 11;
   cmdoption const motif_scan_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
@@ -175,6 +176,7 @@ int main(int argc, char *argv[]) {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
@@ -194,6 +196,7 @@ int main(int argc, char *argv[]) {
     "     --o <output dir> (default=fimo_out)\n" 
     "     --oc <output dir> (default=fimo_out)\n" 
     "     --output-pthresh <float> (default 1e-4)\n"
+    "     --output-qthresh <float> (default 1.0)\n"
     "     --text\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n";
@@ -248,6 +251,11 @@ int main(int argc, char *argv[]) {
     } 
     else if (strcmp(option_name, "output-pthresh") == 0){
       pthresh = atof(option_value);
+      qthresh = 1.0;
+    } 
+    else if (strcmp(option_name, "output-qthresh") == 0){
+      qthresh = atof(option_value);
+      pthresh = 1.0;
     } 
     else if (strcmp(option_name, "text") == 0){
       text_only = TRUE;
@@ -270,6 +278,7 @@ int main(int argc, char *argv[]) {
   // Create cisml data structure for recording results
   CISML_T *cisml = allocate_cisml("fimo", meme_filename, fasta_filename);
   set_cisml_site_pvalue_cutoff(cisml, pthresh);
+  set_cisml_site_qvalue_cutoff(cisml, qthresh);
 
   /**********************************************
    * Read the motifs.

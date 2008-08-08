@@ -175,6 +175,34 @@ BOOLEAN_T has_cisml_site_pvalue_cutoff(CISML_T *cisml);
 double get_cisml_site_pvalue_cutoff(CISML_T *cisml);
 
 /**********************************************************************
+  set_cisml_site_qvalue_cutoff
+
+  Sets the site_qvalue_cutoff member in a cisml object.
+**********************************************************************/
+void set_cisml_site_qvalue_cutoff(CISML_T *cisml, double site_qvalue_cutoff);
+
+/**********************************************************************
+  clear_cisml_site_qvalue_cutoff
+
+  Sets the site_qvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_site_qvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  has_cisml_site_qvalue_cutoff
+
+  Does a cisml object have a pattern_qvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_site_qvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
+  get_cisml_site_qvalue_cutoff
+
+  Gets the site_qvalue_cutoff member from a cisml object.
+**********************************************************************/
+double get_cisml_site_qvalue_cutoff(CISML_T *cisml);
+
+/**********************************************************************
   set_cisml_sequence_filter
 
   Sets the sequence_filter member in a cisml object.

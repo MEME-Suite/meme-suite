@@ -210,8 +210,19 @@ strandedness of the motif.
 <code>--output-pthresh <i>&lt;float&gt;</i></code>
 - The p-value threshold for displaying search results.
 If the p-value of a match is greater than this value,
+then the match will not be printed. 
+Using the <code>--output-pthresh</code> 
+option will set the q-value threshold to 1.0.
+The default p-value threshold is 1e-4.
+</xsl:template>
+<xsl:template match="command-option[@name='output-qthresh']">
+<code>--output-qthresh <i>&lt;float&gt;</i></code>
+- The q-value threshold for displaying search results.
+If the q-value of a match is greater than this value,
 then the match will not be printed.
-The default threshold is 1e-4.
+Using the <code>--output-qthresh</code> 
+option will set the p-value threshold to 1.0.
+The default q-value threshold is 1.0.
 </xsl:template>
 <xsl:template match="command-option[@name='p-thresh']">
 <code>--p-thresh <i>&lt;float&gt;</i></code>
