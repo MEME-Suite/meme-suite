@@ -569,6 +569,52 @@ sub check_meme_motifs {
 } # check_meme_motifs 
 
 #
+# Check the validity of a MEME XML file.
+#
+# Returns $motifs_found, $motif_alphabet, $num_motifs and $total_motif_columns
+#
+sub check_meme_motifs_as_xml {
+
+  my $motif_data = pop @_;
+  my ($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
+  my $ref = eval { XMLin($motif_data, KeepRoot => 1) }; # Try parsing as XML
+
+  if ($@) {
+    # Parsing as XML failed.
+    $motifs_found = 0;
+  }
+  else {
+    # Parsing as XML succeded.
+    # Check that this is a MEME XML file.
+    my $alphabet = $ref->{'MEME'}->{'training_set'}->{'alphabet'}; 
+    if ($alphabet) {
+      # Is a MEME XML file
+      $motifs_found = 1;
+      my $letters = $alphabet->{'letter'};
+      my @letters;
+      while (my ($key, $letter) = each %$letters) {
+        push @letters, "$letter->{'symbol'}";
+      }
+      @letters = sort @letters;
+      my $alphabet_string = join '', @letters;
+      chop($motif_alphabet = `$bin/alphtype $alphabet_string 2>&1`);
+      my $model = $ref->{'MEME'}->{'model'};
+      $num_motifs = $model->{'nmotifs'};
+      my $motifs = $ref->{'MEME'}->{'motifs'}->{'motif'};
+      $total_motif_columns = 0;
+      while (my ($key, $motif) = each %$motifs) {
+        $total_motif_columns += $motif->{'width'};
+      }
+    }
+    else {
+      # Is not a MEME XML file
+      $motifs_found = 0;
+    }
+  }
+  return($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
+} # check_meme_motifs_as_xml
+
+#
 # Check whether a DNA-only option is valid
 #
 sub check_dna_only

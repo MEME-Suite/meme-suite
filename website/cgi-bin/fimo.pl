@@ -8,6 +8,7 @@ use SOAP::Lite;
 use MIME::Base64;
 use OpalServices;
 use OpalTypes;
+use XML::Simple;
 require "Utils.pm";
 
 # get the directories using the new installation scheme
@@ -184,8 +185,15 @@ sub check_params {
   $motif_data = upload_motif_file($motif_file_name, "");
 
   # check motifs and get the alphabet
+  # Try to parse as XML
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    check_meme_motifs($motif_data) if ($motif_data);
+      check_meme_motifs_as_xml($motif_data) if ($motif_data);
+
+  if (!$motifs_found) {
+    # Couldn't parse as XML, try traditional MEME file format. 
+    ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
+      check_meme_motifs($motif_data) if ($motif_data);
+  }
 
   # check norc option
   check_dna_only($motif_alphabet, "Scan given strand only", "with DNA motifs") if ($norc && defined $motif_alphabet);
