@@ -137,6 +137,7 @@
       <li> <command-option name="o"/></li>
       <li> <command-option name="oc"/></li>
       <li> <command-option name="output-pthresh"/></li>
+      <li> <command-option name="output-qthresh"/></li>
       <li> <command-option name="pseudocount"/></li>
       <li> <command-option name="pur-pyr"/></li>
       <li> <command-option name="text"/></li>

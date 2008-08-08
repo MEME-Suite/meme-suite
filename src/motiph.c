@@ -42,6 +42,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T compute_qvalues = TRUE;
   BOOLEAN_T print_col_freqs = FALSE;
   BOOLEAN_T scan_both_strands = TRUE;
+  BOOLEAN_T output_qthresh_set = FALSE;
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T use_file_list = FALSE;
   BOOLEAN_T use_halpern_bruno = FALSE;
@@ -53,6 +54,7 @@ int main(int argc, char *argv[]) {
   double gap_cost = 0.0;
   double pseudocount = 0.1;
   double output_pthresh = 1e-4;
+  double output_qthresh = 1.0;
   double purine_pyrimidine = 1.0; // r
   double transition_transversion = 0.5; // R
   GAP_SUPPORT_T gap_support = SKIP_GAPS;
@@ -70,7 +72,7 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 22;
+  int n_options = 23;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
@@ -87,6 +89,7 @@ int main(int argc, char *argv[]) {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
     {"print-col-freqs", NO_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"pur-pyr", REQUIRED_VALUE},
@@ -131,6 +134,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --print-col-freqs\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --output-pthresh <float> (default 1e-4)\n");
+  strcat(usage, "     --output-qthresh <float> (default 1.0)\n");
   strcat(usage, "     --text (default false)\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
   strcat(usage, "\n");
@@ -241,6 +245,12 @@ int main(int argc, char *argv[]) {
     } 
     else if (strcmp(option_name, "output-pthresh") == 0){
       output_pthresh = atof(option_value);
+      output_qthresh = 1.0;
+    } 
+    else if (strcmp(option_name, "output-qthresh") == 0){
+      output_qthresh = atof(option_value);
+      output_pthresh = 1.0;
+      output_qthresh_set = TRUE;
     } 
     else if (strcmp(option_name, "print-col-freqs") == 0){
       print_col_freqs = TRUE;
@@ -263,6 +273,11 @@ int main(int argc, char *argv[]) {
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
+  }
+
+  // Check that the qvalue options are consistent
+  if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {
+    die("The --no-qvalue option cannot be used with the --output-qthresh options");
   }
 
   // Must have tree and alignment file names
@@ -392,6 +407,7 @@ int main(int argc, char *argv[]) {
   // Create cisml data structure for recording results
   CISML_T *cisml = allocate_cisml("motiph", meme_filename, "clustal-w alignment");
   set_cisml_site_pvalue_cutoff(cisml, output_pthresh);
+  set_cisml_site_qvalue_cutoff(cisml, output_qthresh);
 
   /**************************************************************
   * Score each of the alignments for each of the selected motifs.

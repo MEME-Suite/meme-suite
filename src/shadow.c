@@ -46,10 +46,13 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T use_file_list = FALSE;
   BOOLEAN_T allow_clobber = TRUE;
   BOOLEAN_T text_only = FALSE;
+  BOOLEAN_T output_pthresh_set = FALSE;
+  BOOLEAN_T output_qthresh_set = FALSE;
   char *output_dirname = "shadow_out";
   char* bg_filename = NULL;
   int selected_motif_index = 0;
   double output_pthresh = 1e-4;
+  double output_qthresh = 1.0;
   double fg_rate = 1.0;
   double bg_rate = 1.0;
   double gap_cost = 0.0;
@@ -78,6 +81,7 @@ int main(int argc, char *argv[]) {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
     {"pur-pyr", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"transition-transversion", REQUIRED_VALUE},
@@ -208,6 +212,13 @@ int main(int argc, char *argv[]) {
     } 
     else if (strcmp(option_name, "output-pthresh") == 0){
       output_pthresh = atof(option_value);
+      output_qthresh = 1.0;
+      output_pthresh_set = TRUE;
+    } 
+    else if (strcmp(option_name, "output-qthresh") == 0){
+      output_qthresh = atof(option_value);
+      output_pthresh = 1.0;
+      output_qthresh_set = TRUE;
     } 
     else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
@@ -221,6 +232,18 @@ int main(int argc, char *argv[]) {
     else if (strcmp(option_name, "verbosity") == 0){
         verbosity = atoi(option_value);
     }
+  }
+
+  // Check that pvalue and qvalue options are consistent
+  if (compute_pvalues == FALSE 
+    && (output_pthresh_set == TRUE || output_qthresh_set == TRUE)) {
+    die(
+      "The --no-pvalue option cannot be used with the\n"
+      " --output-pthresh or the --output-qthresh options"
+    );
+  }
+  if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {
+    die("The --no-qvalue option cannot be used with the --output-qthresh options");
   }
 
   // Must have tree and alignment file names
@@ -280,6 +303,7 @@ int main(int argc, char *argv[]) {
   // Create cisml data structure for recording results
   CISML_T *cisml = allocate_cisml("shadow", "none", "clustal-w alignment");
   set_cisml_site_pvalue_cutoff(cisml, output_pthresh);
+  set_cisml_site_qvalue_cutoff(cisml, output_qthresh);
 
   // Create cisml pattern and add to cisml record
   PATTERN_T *pattern = allocate_pattern("conservation", "conservation");

@@ -102,6 +102,7 @@ struct cisml {
   double *pattern_pvalue_cutoff; // May return NULL
   double *sequence_pvalue_cutoff; // May return NULL
   double *site_pvalue_cutoff; // May return NULL
+  double *site_qvalue_cutoff; // May return NULL
   char* sequence_filter; // May return NULL
 
   int num_allocated_multi_patterns; // Size of multi-pattern array.
@@ -406,6 +407,62 @@ double get_cisml_site_pvalue_cutoff(CISML_T *cisml) {
 }
 
 /**********************************************************************
+  set_cisml_site_qvalue_cutoff
+
+  Sets the site_qvalue_cutoff member in a cisml object.
+**********************************************************************/
+void set_cisml_site_qvalue_cutoff(CISML_T *cisml, double site_qvalue_cutoff) {
+  assert(cisml != NULL);
+  if (cisml->site_qvalue_cutoff == NULL) {
+    cisml->site_qvalue_cutoff = mm_malloc(sizeof(double));
+  }
+  *(cisml->site_qvalue_cutoff) = site_qvalue_cutoff;
+}
+
+/**********************************************************************
+  clear_cisml_site_qvalue_cutoff
+
+  Sets the site_qvalue_cutoff member in a cisml object to null.
+**********************************************************************/
+void clear_cisml_site_qvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  if (cisml->site_qvalue_cutoff != NULL) {
+    myfree(cisml->site_qvalue_cutoff);
+  }
+  cisml->site_qvalue_cutoff = NULL;
+}
+
+/**********************************************************************
+  has_cisml_site_qvalue_cutoff
+
+  Does a cisml object have a site_qvalue_cutoff?
+**********************************************************************/
+BOOLEAN_T has_cisml_site_qvalue_cutoff(CISML_T *cisml) {
+  return cisml->site_qvalue_cutoff != NULL ? TRUE : FALSE;
+}
+
+/**********************************************************************
+  get_cisml_site_qvalue_cutoff
+
+  Gets the site_qvalue_cutoff member from a cisml object.
+**********************************************************************/
+double get_cisml_site_qvalue_cutoff(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return *(cisml->site_qvalue_cutoff);
+}
+
+/**********************************************************************
+  get_cisml_sequence_filter
+
+  Gets the sequence_filter member from a cisml object.
+  May return NULL.
+**********************************************************************/
+char *get_cisml_sequence_filter(CISML_T *cisml) {
+  assert(cisml != NULL);
+  return cisml->sequence_filter;
+}
+
+/**********************************************************************
   set_cisml_sequence_filter
 
   Sets the sequence_filter member in a cisml object.
@@ -429,17 +486,6 @@ void set_cisml_sequence_filter(CISML_T *cisml, char *sequence_filter) {
     }
     strncpy(cisml->sequence_filter, sequence_filter, new_length);
   }
-}
-
-/**********************************************************************
-  get_cisml_sequence_filter
-
-  Gets the sequence_filter member from a cisml object.
-  May return NULL.
-**********************************************************************/
-char *get_cisml_sequence_filter(CISML_T *cisml) {
-  assert(cisml != NULL);
-  return cisml->sequence_filter;
 }
 
 /**********************************************************************
@@ -1741,12 +1787,20 @@ char *get_matched_element_sequence(MATCHED_ELEMENT_T* element) {
   Print the XML for a CisML matched element.
 **********************************************************************/
 void print_cisml_matched_elements(
+  CISML_T *cisml,
   FILE *out,
   int num_matched_elements,
   MATCHED_ELEMENT_T **elements
 ) {
   int i = 0;
+  double qthresh = get_cisml_site_qvalue_cutoff(cisml);
   for(i = 0; i < num_matched_elements; i++) {
+    if (has_matched_element_qvalue(elements[i])) {
+      double qvalue = get_matched_element_qvalue(elements[i]);
+      if (qvalue >= qthresh) {
+        continue;
+      }
+    }
     fprintf(
       out, 
       "<matched-element start=\"%d\" stop=\"%d\"",
@@ -1786,6 +1840,7 @@ void print_cisml_matched_elements(
   Print the XML for of a CisML scanned sequence element.
 **********************************************************************/
 void print_cisml_scanned_sequences(
+  CISML_T *cisml,
   FILE *out, 
   int num_seqs,
   SCANNED_SEQUENCE_T **sequences
@@ -1825,7 +1880,7 @@ void print_cisml_scanned_sequences(
     if (num_matched_elements > 0) {
       MATCHED_ELEMENT_T **elements 
         = get_scanned_sequence_matched_elements(sequences[i]);
-      print_cisml_matched_elements(out, num_matched_elements, elements);
+      print_cisml_matched_elements(cisml, out, num_matched_elements, elements);
     }
     
     fprintf(out, "</scanned-sequence>\n");
@@ -1840,6 +1895,7 @@ void print_cisml_scanned_sequences(
   Print patterns element for CisML
 **********************************************************************/
 void print_cisml_patterns(
+  CISML_T *cisml,
   FILE *out, 
   int num_patterns, 
   PATTERN_T **patterns
@@ -1876,7 +1932,7 @@ void print_cisml_patterns(
     if (num_seq > 0) {
       SCANNED_SEQUENCE_T **sequences 
         = get_pattern_scanned_sequences(patterns[i]);
-      print_cisml_scanned_sequences(out, num_seq, sequences);
+      print_cisml_scanned_sequences(cisml, out, num_seq, sequences);
     }
 
     if (has_pattern_qvalues(patterns[i]) == TRUE) {
@@ -1893,6 +1949,7 @@ void print_cisml_patterns(
   Print multi_patterns element for CisML
 **********************************************************************/
 void print_cisml_multi_patterns(
+  CISML_T *cisml,
   FILE *out, 
   int num_multi_patterns, 
   MULTI_PATTERN_T **multi_patterns
@@ -1913,7 +1970,7 @@ void print_cisml_multi_patterns(
     int num_patterns = get_multi_pattern_num_patterns(multi_patterns[i]);
     if (num_patterns > 0) {
       PATTERN_T **patterns = get_multi_pattern_patterns(multi_patterns[i]);
-      print_cisml_patterns(out, num_patterns, patterns);
+      print_cisml_patterns(cisml, out, num_patterns, patterns);
     }
     fprintf(out, "</multi-pattern-scan>\n");
   }
@@ -2024,13 +2081,13 @@ void print_cisml(FILE* out, CISML_T *cisml) {
   int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
   if (num_multi_patterns > 0) {
     MULTI_PATTERN_T **multi_patterns = get_cisml_multi_patterns(cisml);
-    print_cisml_multi_patterns(out, num_multi_patterns, multi_patterns);
+    print_cisml_multi_patterns(cisml, out, num_multi_patterns, multi_patterns);
   }
 
   int num_patterns = get_cisml_num_patterns(cisml);
   if (num_patterns > 0) {
     PATTERN_T **patterns = get_cisml_patterns(cisml);
-    print_cisml_patterns(out, num_patterns, patterns);
+    print_cisml_patterns(cisml, out, num_patterns, patterns);
   }
 
   fprintf(out, "</cis-element-search>\n");
