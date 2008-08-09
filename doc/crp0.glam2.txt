@@ -1,0 +1,679 @@
+GLAM2: Gapped Local Alignment of Motifs
+Version 1056
+
+/www/tomcat/meme/bin/glam2 -Q -O . -z 2 -a 2 -b 50 -w 20 -r 10 -n 1000 -D 0.1 -E 2 -I 0.02 -J 1 -2 n sequences
+Sequences: 18
+Greatest sequence length: 105
+Residue counts: a=1150 c=740 g=740 t=1150 N=0
+
+Score: 162.049  Columns: 20  Sequences: 18
+
+                 ********************
+ce1cg         64 tttgatcgttttcacaaaaa  83 + 13.1
+ara           58 tttgcacggcgtcacacttt  77 + 15.6
+bglr1         79 tgtgagcatggtcatatttt  98 + 12.4
+crp           66 tgcaaaggacgtcacattac  85 + 9.60
+cya           53 tgttaaattgatcacgtttt  72 + 10.6
+deop2         78 ttcgatacacatcacaatta  59 - 16.7
+gale          45 tttattccatgtcacacttt  64 + 12.0
+ilv           42 cgtgatcaacccctcaattt  61 + 8.27
+lac           27 agtgagctaactcacattaa   8 - 13.0
+male          32 tgtgatctctgttacagaat  13 - 11.2
+malk          79 tgcaagcaacatcacgaaat  60 - 12.2
+malt          59 tttgcactgtgtcacaattc  40 - 14.3
+ompa          66 tgtgaactccgtcaggcata  47 - 11.2
+tnaa          74 tgtgattcgattcacattta  93 + 11.8
+uxu1          35 ggttaaccacatcacaacaa  16 - 9.62
+pbr322        56 tgtgaaataccgcacagatg  75 + 8.19
+trn9cat      102 gccgatcaacgtctcatttt  83 - 9.41
+tdc           96 tgtgcgaccactcacaaatt  77 - 12.7
+
+                 tgtgaactacgtcacaattt
+                  tc  tac ta     taaa
+                      g a  c         
+
+ a  c  g  t Del Ins Score
+ 1  1  2 14   0      9.84
+                  0 -0.100
+ 0  1 12  5   0      8.96
+                  0 -0.100
+ 0  4  0 14   0      15.5
+                  0 -0.100
+ 3  0 13  2   0      9.17
+                  0 -0.100
+14  3  0  1   0      12.4
+                  0 -0.100
+ 7  0  4  7   0      1.50
+                  0 -0.100
+ 4 12  1  1   0      5.50
+                  0 -0.100
+ 4  5  3  6   0     -5.86
+                  0 -0.100
+ 9  3  3  3   0     -2.89
+                  0 -0.100
+ 3  9  2  4   0     -2.39
+                  0 -0.100
+ 4  4  8  2   0     -3.70
+                  0 -0.100
+ 0  1  1 16   0      18.5
+                  0 -0.100
+ 0 17  0  1   0      23.8
+                  0 -0.100
+16  0  0  2   0      20.3
+                  0 -0.100
+ 0 16  1  1   0      18.5
+                  0 -0.100
+15  0  3  0   0      17.6
+                  0 -0.100
+ 7  3  2  6   0     -3.78
+                  0 -0.100
+ 6  1  0 11   0      7.88
+                  0 -0.100
+ 6  0  0 12   0      12.7
+                  0 -0.100
+ 6  2  1  9   0      0.430
+
+Score: 160.813  Columns: 21  Sequences: 18
+
+                 *********************
+ce1cg         82 ttttgtgaaaacgatcaaaaa  62 - 14.5
+ara           76 aagtgtgacgccgtgcaaata  56 - 17.0
+bglr1         97 aaatatgaccatgctcacagt  77 - 11.0
+crp           84 taatgtgacgtcctttgcata  64 - 15.2
+cya           50 aggtgttaaattgatcacgtt  70 + 12.5
+deop2         60 aattgtgatgtgtatcgaagt  80 + 15.9
+gale          63 aagtgtgacatggaataaatt  43 - 14.0
+ilv           60 aattgaggggttgatcacgtt  40 - 11.1
+lac            9 taatgtgagttagctcactca  29 + 12.3
+male          35 ttgtgtgatctctgttacaga  15 - 11.6
+malk          61 tttcgtgatgttgcttgcaaa  81 + 9.16
+malt          41 aattgtgacacagtgcaaatt  61 + 15.2
+ompa          69 aagtgtgaactccgtcaggca  49 - 9.92
+tnaa          92 aaatgtgaatcgaatcacaat  72 - 12.2
+uxu1          17 tgttgtgatgtggttaaccca  37 + 8.20
+pbr322        53 cggtgtgaaataccgcacaga  73 + 9.34
+trn9cat       84 aaatgagacgttgatcg.gca 103 + 6.17
+tdc           78 atttgtgagtggtcgcacata  98 + 9.99
+
+                 aattgtgacgtcgatcacata
+                 ttg     aa g cgtgagct
+                   a     t  t t     g 
+
+ a  c  g  t Del Ins Score
+11  1  0  6   0      7.88
+                  0 -0.100
+11  0  3  4   0      5.06
+                  0 -0.100
+ 5  0  6  7   0      0.960
+                  0 -0.100
+ 0  1  0 17   0      23.8
+                  0 -0.100
+ 1  0 17  0   0      23.8
+                  0 -0.100
+ 2  0  0 16   0      20.3
+                  0 -0.100
+ 0  0 17  1   0      23.8
+                  0 -0.100
+17  0  1  0   0      23.8
+                  0 -0.100
+ 5  6  3  4   0     -5.86
+                  0 -0.100
+ 5  3  7  3   0     -4.95
+                  0 -0.100
+ 2  3  1 12   0      4.22
+                  0 -0.100
+ 3  5  5  5   0     -6.16
+                  0 -0.100
+ 1  3 11  3   0      1.97
+                  0 -0.100
+ 7  5  2  4   0     -4.45
+                  0 -0.100
+ 1  0  4 13   0      10.5
+                  0 -0.100
+ 1 13  0  4   0      10.5
+                  0 -0.100
+14  0  4  0   0      15.5
+                  0 -0.100
+ 5 11  1  0   1      0.0917
+                  0 -0.100
+12  1  4  1   0      5.50
+                  0 -0.100
+ 3  4  4  7   0     -5.32
+                  0 -0.100
+11  0  0  7   0      11.9
+
+Score: 154.656  Columns: 20  Sequences: 18
+
+                 ********************
+ce1cg         82 ttttgtgaaaacg.atcaaa  64 - 14.5
+ara           76 aagtgtgacgccg.tgcaaa  58 - 16.2
+bglr1         97 aaatatgaccatg.ctcaca  79 - 10.4
+crp           84 taatgtgacgtcc.tttgca  66 - 13.5
+cya           50 aggtgttaaattg.atcacg  68 + 11.3
+deop2         60 aattgtgatgtgt.atcgaa  78 + 15.9
+gale          63 aagtgtgacatgg.aataaa  45 - 13.9
+ilv           60 aattgaggggttg.atcacg  42 - 7.98
+lac           81 aattgtga.gcgg.ataaca  98 + 14.1
+male          35 ttgtgtgatctct.gttaca  17 - 10.0
+malk          61 tttcgtgatgttg.cttgca  79 + 9.06
+malt          41 aattgtgacacag.tgcaaa  59 + 14.0
+ompa          69 aagtgtgaactcc.gtcagg  51 - 10.3
+tnaa          92 aaatgtga.atcgaatcaca  74 - 15.0
+uxu1          17 tgttgtgatgtgg.ttaacc  35 + 11.5
+pbr322        53 cggtgtgaaatac.cgcaca  71 + 7.20
+trn9cat       84 aaatgagacgttg.atcggc 102 + 10.3
+tdc           78 atttgtga.gtggtcgcaca  96 + 11.9
+
+                 aattgtgacgtcgaatcaca
+                 ttg     aa g tcgtga 
+                   a     t  t  t     
+
+ a  c  g  t Del Ins Score
+12  1  0  5   0      8.96
+                  0 -0.100
+11  0  3  4   0      5.06
+                  0 -0.100
+ 4  0  6  8   0      1.71
+                  0 -0.100
+ 0  1  0 17   0      23.8
+                  0 -0.100
+ 1  0 17  0   0      23.8
+                  0 -0.100
+ 2  0  0 16   0      20.3
+                  0 -0.100
+ 0  0 17  1   0      23.8
+                  0 -0.100
+17  0  1  0   0      23.8
+                  0 -0.100
+ 4  6  1  4   3     -18.0
+                  0 -0.100
+ 6  3  9  0   0      3.01
+                  0 -0.100
+ 2  3  0 13   0      9.17
+                  0 -0.100
+ 2  6  5  5   0     -4.99
+                  0 -0.100
+ 0  3 13  2   0      9.17
+                  0 -0.100
+ 1  0  0  1  16     -17.8
+                  0 -0.100
+ 8  4  2  4   0     -3.70
+                  0 -0.100
+ 1  0  4 13   0      10.5
+                  0 -0.100
+ 2 12  0  4   0      7.30
+                  0 -0.100
+14  0  4  0   0      15.5
+                  0 -0.100
+ 5 11  2  0   0      5.93
+                  0 -0.100
+13  2  3  0   0      9.17
+
+Score: 126.809  Columns: 24  Sequences: 18
+
+                 ************************
+ce1cg         62 tttttgatc.gttttcacaaaaat  84 + 12.1
+ara           75 tttgctatgccatagcatttttat  98 + 7.12
+bglr1         42 ttatatataacaaatcccaataat  19 - 13.5
+crp           71 tttgcatacatgcagtacatcaat  48 - 12.2
+cya          102 ttttttagt.ttcacgacgaaaaa  80 - 4.52
+deop2         80 acttcgata.cacatcacaattaa  58 - 17.5
+gale          94 tgaaataac.catagcataacaaa  72 - 11.1
+ilv           35 actgaattg.cagataacaaaaaa  13 - 11.5
+lac           29 tgagtgagc.taactcacattaat   7 - 15.1
+male          15 tctgtaaca.gagatcacacaaag  37 + 6.36
+malk          81 tttgcaagc.aacatcacgaaatt  59 - 9.42
+malt          35 tctttattaacaactcacctaaaa  12 - 12.2
+ompa          12 agattaaacataccttatacaaga  35 + 6.38
+tnaa          72 attgtgatt.cgattcacatttaa  94 + 11.8
+uxu1          37 tgggttaac.cacatcacaacaat  15 - 15.0
+pbr322        29 tctgctctgatgccgcatagttaa   6 - 6.48
+trn9cat       11 agatcactt.cgcagaataaataa  33 + 8.10
+tdc           24 tcaacaagt.taaagtataaaaat   2 - 12.0
+
+                 tttgtaatcacacatcacaaaaaa
+                 acatct aa tgacg  t ttt t
+                  g   g gt               
+
+ a  c  g  t Del Ins Score
+ 5  0  0 13   0      13.9
+                  0 -0.100
+ 0  6  5  7   0      0.960
+                  0 -0.100
+ 6  0  1 11   0      7.88
+                  0 -0.100
+ 2  0  9  7   0      4.43
+                  0 -0.100
+ 3  7  0  8   0      2.62
+                  0 -0.100
+ 8  0  4  6   0      1.71
+                  0 -0.100
+13  2  0  3   0      9.17
+                  0 -0.100
+ 4  1  4  9   0     -1.11
+                  0 -0.100
+ 4  7  3  4   0     -5.32
+                  0 -0.100
+ 5  1  0  0  12     -18.8
+                  0 -0.100
+ 1  9  2  6   0      0.430
+                  0 -0.100
+12  0  4  2   0      7.30
+                  0 -0.100
+ 5  8  2  3   0     -3.33
+                  0 -0.100
+12  4  0  2   0      7.30
+                  0 -0.100
+ 0  1  6 11   0      7.88
+                  0 -0.100
+ 2 12  1  3   0      4.22
+                  0 -0.100
+17  1  0  0   0      23.8
+                  0 -0.100
+ 0 12  0  6   0      12.7
+                  0 -0.100
+14  1  2  1   0      9.84
+                  0 -0.100
+10  2  1  5   0      1.23
+                  0 -0.100
+ 9  3  0  6   0      3.01
+                  0 -0.100
+13  0  0  5   0      13.9
+                  0 -0.100
+16  0  1  1   0      18.5
+                  0 -0.100
+ 9  0  1  8   0      6.83
+
+Score: 125.185  Columns: 16  Sequences: 18
+
+                 ****************
+ce1cg         87 aagtccacagtcttga 102 + 10.2
+ara           42 aagtccacattgatta  57 + 15.4
+bglr1         59 aattacacaaagttaa  74 + 12.6
+crp           83 aatgtgacgtcctttg  68 - 4.47
+cya           96 agtttcacgacgaaaa  81 - 4.29
+deop2         46 aagtaga.tttcctta  60 + 9.94
+gale          92 aaataaccatagcata  77 - 9.88
+ilv           58 attttccctttgctga  73 + 9.33
+lac           84 aattccacacaacata  69 - 10.1
+male          90 aactagagtccgttta 105 + 3.46
+malk          63 aaattcc.ttacatga  49 - 7.48
+malt          44 aattcca.aatcttta  30 - 12.0
+ompa          13 gattaaacatacctta  28 + 10.3
+tnaa          27 aatttat.aatcttta  41 + 6.62
+uxu1          17 aatttcactctcatgg   2 - 12.0
+pbr322        64 tatttcacaccgcata  49 - 10.3
+trn9cat       10 aagatcacttcgcaga  25 + 8.51
+tdc           81 aaattaactttcaata  66 - 13.3
+
+                 aatttcacattcctta
+                   g aa  taagtag 
+                     c    cc a   
+
+ a  c  g  t Del Ins Score
+16  0  1  1   0      18.5
+                  0 -0.100
+16  0  1  1   0      18.5
+                  0 -0.100
+ 3  1  4 10   0      0.355
+                  0 -0.100
+ 1  0  1 16   0      18.5
+                  0 -0.100
+ 5  4  0  9   0      2.35
+                  0 -0.100
+ 4 11  3  0   0      5.06
+                  0 -0.100
+14  3  0  1   0      12.4
+                  0 -0.100
+ 0 13  1  0   4     -0.358
+                  0 -0.100
+ 9  0  2  7   0      4.43
+                  0 -0.100
+ 4  4  1  9   0     -1.11
+                  0 -0.100
+ 5  5  0  8   0      1.41
+                  0 -0.100
+ 1  9  8  0   0      6.83
+                  0 -0.100
+ 5  7  0  6   0      0.960
+                  0 -0.100
+ 6  0  0 12   0      12.7
+                  0 -0.100
+ 2  0  5 11   0      5.93
+                  0 -0.100
+16  0  2  0   0      20.3
+
+Score: 119.736  Columns: 17  Sequences: 18
+
+                 *****************
+ce1cg         20 aaaaa.c.cagcacaaa   6 - 8.07
+ara            4 aaaaa.cgcgtaacaaa  19 + 14.3
+bglr1         45 aagttatatataacaaa  29 - 8.64
+crp           68 caaag.gacgtcacatt  83 + 8.21
+cya           30 aagat.g.cgctacata  16 - 9.37
+deop2         17 cagat.cgcattacagt  32 + 7.74
+gale          92 aaataac.catagcata  77 - 12.5
+ilv           31 aattg.cagataacaaa  16 - 10.5
+lac           85 caattccacacaacata  69 - 13.6
+male          11 caatt.c.tgtaacaga  25 + 11.6
+malk          63 aaatt.c.ctta.catg  50 - 10.0
+malt          57 aaatt.cagaca.cata  71 + 11.7
+ompa           8 aaaaa.gattaaacata  23 + 9.69
+tnaa          44 aaaag.catttaatatt  59 + 8.07
+uxu1          17 aattt.cactct.catg   3 - 6.66
+pbr322        60 aaata.c.cgca.caga  73 + 9.53
+trn9cat       10 aagat.cacttcgcaga  25 + 10.9
+tdc           39 aaata.c.ctttaaata  25 - 9.57
+
+                 aaattacacataacata
+                 c gaac  ttct   a 
+                          g     g 
+
+ a  c  g  t Del Ins Score
+14  4  0  0   0      15.5
+                  0 -0.100
+18  0  0  0   0      29.3
+                  0 -0.100
+12  0  4  2   0      7.30
+                  0 -0.100
+ 8  0  0 10   0      11.4
+                  0 -0.100
+ 6  0  3  9   0      3.01
+                  0 -0.100
+ 2  1  0  0  15     -19.1
+                  0 -0.100
+ 0 14  3  1   0      12.4
+                  0 -0.100
+ 9  0  2  0   7     -12.8
+                  0 -0.100
+ 0 12  2  4   0      7.30
+                  0 -0.100
+ 7  0  5  6   0      0.960
+                  0 -0.100
+ 1  5  1 11   0      4.12
+                  0 -0.100
+11  3  0  4   0      5.06
+                  0 -0.100
+12  0  2  0   4     -3.50
+                  0 -0.100
+ 1 16  0  1   0      18.5
+                  0 -0.100
+18  0  0  0   0      29.3
+                  0 -0.100
+ 4  0  4 10   0      3.44
+                  0 -0.100
+13  0  2  3   0      9.17
+
+Score: 119.185  Columns: 17  Sequences: 18
+
+                 *****************
+ce1cg         74 aaacg.atcaaaaaaa.  60 - 13.3
+ara            6 aaacgcgtaacaaaag.  21 + 7.90
+bglr1         35 taacaaatcccaataa.  20 - 10.9
+crp           70 aaggacgtcacattac.  85 + 6.17
+cya           90 tgaaa.ctaaaaaaac. 104 + 6.50
+deop2         74 atacacatcacaatta.  59 - 14.9
+gale          30 aaacg.attccactaa.  44 + 9.29
+ilv           29 ttgcagataacaaaaa.  14 - 13.5
+lac           88 tcaca.attccacaca.  74 - 8.11
+male          21 acagagatcacacaaa.  36 + 12.6
+malk          75 agcaacatcacgaaat.  60 - 5.63
+malt          63 agacacataaaaaaac.  78 + 16.0
+ompa           8 aaaaagattaaacata.  23 + 13.0
+tnaa           5 ttaaacattaaaattc.  20 + 11.2
+uxu1          31 aaccacatcacaacaa.  16 - 11.0
+pbr322        83 agaaa.ataccgcatc.  97 + 4.80
+trn9cat       19 tcgcagaataaataaa.  34 + 5.27
+tdc           47 ttaca.attaaatacc.  33 - 8.22
+
+                 aaacacatcacaaaaa 
+                 tg a g  tca cttc 
+                  t      a        
+
+ a  c  g  t Del Ins Score
+11  0  0  7   0      11.9
+                  0 -0.100
+ 7  3  4  4   0     -5.32
+                  0 -0.100
+13  2  3  0   0      9.17
+                  0 -0.100
+ 5 11  2  0   0      5.93
+                  0 -0.100
+15  0  3  0   0      17.6
+                  0 -0.100
+ 1  7  4  0   6     -17.6
+                  0 -0.100
+15  1  2  0   0      15.0
+                  0 -0.100
+ 1  0  0 17   0      23.8
+                  0 -0.100
+ 5  7  0  6   0      0.960
+                  0 -0.100
+14  4  0  0   0      15.5
+                  0 -0.100
+ 7 11  0  0   0      11.9
+                  0 -0.100
+16  0  2  0   0      20.3
+                  0 -0.100
+10  5  0  3   0      3.81
+                  0 -0.100
+12  1  0  5   0      8.96
+                  0 -0.100
+12  2  0  4   0      7.30
+                  0 -0.100
+10  6  1  1   0      3.18
+                  0 -0.100
+ 0  0  0  0  18     -11.6
+
+Score: 116.942  Columns: 20  Sequences: 18
+
+                 ********************
+ce1cg         75 aaaacg.atcaaa.aaaaca  58 - 12.2
+ara            5 aaaacgcgtaacaaaagtgt  24 + 8.26
+bglr1         36 ataacaaatccca.ataatt  18 - 10.7
+crp           65 tacatgcagtacatcaatgt  46 - 6.68
+cya           63 atcacgttttaga.ccattt  81 + 6.82
+deop2         68 atcaca.attaaggaaatct  50 - 13.8
+gale          29 taaacg.attcca.ctaatt  46 + 9.94
+ilv           30 attgcagataacaaaaaacc  11 - 10.6
+lac           89 ctcaca.attccacacaaca  71 - 6.54
+male          20 aacagagatcaca.caaagc  38 + 12.1
+malk          76 aagcaacatcacg.aaattc  58 - 7.78
+malt          62 cagacacataaaa.aaacgt  80 + 10.3
+ompa           7 aaaaaagattaaacatacct  26 + 10.5
+tnaa          84 ttcaca.tttaaa.caattt 101 + 12.7
+uxu1          32 taaccacatcacaacaattt  13 - 15.8
+pbr322        12 atgcggcatcagagcagatt  31 + 4.58
+trn9cat       18 ttcgcagaataaataaatcc  37 + 8.13
+tdc           48 attaca.attaaataccttt  30 - 8.91
+
+                 aacacacattacaaaaattt
+                 tta  gg  c a tc  acc
+                              c    g 
+                              g      
+
+ a  c  g  t Del Ins Score
+11  2  0  5   0      5.93
+                  0 -0.100
+ 9  0  0  9   0      11.2
+                  0 -0.100
+ 6  7  3  2   0     -3.78
+                  0 -0.100
+13  3  2  0   0      9.17
+                  0 -0.100
+ 2 13  2  1   0      6.58
+                  0 -0.100
+12  0  6  0   0      12.7
+                  0 -0.100
+ 1  6  4  1   6     -21.6
+                  0 -0.100
+15  0  1  2   0      15.0
+                  0 -0.100
+ 1  0  1 16   0      18.5
+                  0 -0.100
+ 3  6  0  9   0      3.01
+                  0 -0.100
+15  3  0  0   0      17.6
+                  0 -0.100
+ 7  9  2  0   0      4.43
+                  0 -0.100
+16  0  2  0   0      20.3
+                  0 -0.100
+ 3  2  2  3   8     -27.4
+                  0 -0.100
+11  7  0  0   0      11.9
+                  0 -0.100
+12  3  0  3   0      6.80
+                  0 -0.100
+15  1  2  0   0      15.0
+                  0 -0.100
+ 7  2  0  9   0      4.43
+                  0 -0.100
+ 0  6  4  8   0      1.71
+                  0 -0.100
+ 2  4  0 12   0      7.30
+
+Score: 116.843  Columns: 20  Sequences: 18
+
+                 ********************
+ce1cg         74 aaacgatcaaaaa.aacagt  56 - 14.2
+ara           33 acggcagaaaagtccacatt  52 + 3.81
+bglr1         41 tatatataacaaatcccaat  22 - 9.79
+crp           69 aaaggacgtcacattaccgt  88 + 10.1
+cya           71 aaacgtgatcaatttaacac  52 - 11.0
+deop2         13 gaaccagatcgcattacagt  32 + 11.2
+gale          37 aatcgtttacaca.agaatt  19 - 13.0
+ilv           30 attgcagataaca.aaaaac  12 - 10.8
+lac           81 aattgtgagcggataacaat 100 + 6.72
+male          20 aacagagatcaca.caaagc  38 + 11.9
+malk          42 tttagttcacaga.agccgt  24 - 5.08
+malt          75 aaacgtcatcgct.tgcatt  93 + 10.5
+ompa           9 aaaagattaaaca.tacctt  27 + 12.8
+tnaa          34 aatctttaaaaaa.agcatt  52 + 12.7
+uxu1          32 taaccacatcaca.acaatt  14 - 11.3
+pbr322        78 taaggagaaaataccgcatc  97 + 10.3
+trn9cat       18 ttcgcagaataaa.taaatc  36 + 3.59
+tdc           21 acaagttaaagtataaaaat   2 - 9.98
+
+                 aaacgagaacacataacatt
+                 t tactt taga ctgacac
+                    g          c   g 
+
+ a  c  g  t Del Ins Score
+12  0  1  5   0      8.96
+                  0 -0.100
+13  2  0  3   0      9.17
+                  0 -0.100
+ 9  2  1  6   0      0.430
+                  0 -0.100
+ 5  7  5  1   0     -2.80
+                  0 -0.100
+ 0  5 11  2   0      5.93
+                  0 -0.100
+11  0  0  7   0      11.9
+                  0 -0.100
+ 0  3  8  7   0      2.62
+                  0 -0.100
+13  2  1  2   0      6.58
+                  0 -0.100
+10  0  1  7   0      7.18
+                  0 -0.100
+ 7 10  0  1   0      7.18
+                  0 -0.100
+14  0  4  0   0      15.5
+                  0 -0.100
+ 5  8  3  2   0     -3.33
+                  0 -0.100
+15  0  0  3   0      17.6
+                  0 -0.100
+ 0  2  0  6  10     -18.5
+                  0 -0.100
+ 8  4  0  6   0      1.71
+                  0 -0.100
+11  2  5  0   0      5.93
+                  0 -0.100
+ 7 11  0  0   0      11.9
+                  0 -0.100
+14  4  0  0   0      15.5
+                  0 -0.100
+ 5  0  5  8   0      1.41
+                  0 -0.100
+ 0  5  0 13   0      13.9
+
+Score: 90.0561  Columns: 25  Sequences: 18
+
+                 *********************..****
+ce1cg         49 gtgaaa.gactgtttttttgat.cgtt  73 + 12.0
+ara           30 tt.ata.ga.cacttttgttacgcgtt   7 - 4.52
+bglr1         11 at.aac.tt.aattattgggatttgtt  34 + 13.2
+crp           45 at.tac.tg.tagcatcctgac.tgtt  23 - 4.95
+cya           69 tt.tta.gaccattttttcgt..cgtg  91 + 8.76
+deop2         42 ttgtaa.gtagatttccttaat.tgtg  66 + 14.0
+gale          54 atggaa.ta.aattagtggaat.cgtt  31 - 10.6
+ilv           85 atggaa.aa.tttttcagcaa..aggg  63 - 4.06
+lac           70 atgttg.tg.tggaattgtgag.cgga  93 + 1.40
+male           3 at.taccgccaa.ttctgtaac.agag  26 + 2.46
+malk          51 atgtaa.gg.aa.tttcgtga..tgtt  72 + 18.4
+malt          23 ttgtta.ataaagatttggaat.tgtg  47 + 14.4
+ompa          47 atgaaa.aaaaagtcttgtata.aggt  23 - 10.3
+tnaa          29 at.tac.gt.aagaattttaa..tgtt   8 - 14.1
+uxu1           4 atgagagtgaaattgttgtga..tgtg  28 + 15.2
+pbr322        19 atcaga.gcagattgtactgag.agtg  43 + 2.41
+trn9cat       35 at.tta.tt.ta.ttctgcga..agtg  15 - 11.3
+tdc           68 ttgaaa.gt.ta.atttgtgag.tggt  90 + 14.2
+
+                 atgtaacgaaaatttttgtga  tgtt
+                 t  atcgttct gaac t a   a gg
+                         g              c   
+
+ a  c  g  t Del Ins Score
+12  0  1  5   0      8.96
+                  0 -0.100
+ 0  0  0 18   0      29.3
+                  0 -0.100
+ 0  1 10  0   7     -10.0
+                  0 -0.100
+ 7  0  2  9   0      4.43
+                  0 -0.100
+11  0  2  5   0      5.93
+                  0 -0.100
+13  4  1  0   0      10.5
+                  0 -0.100
+ 0  1  1  0  16     -17.8
+                  0 -0.100
+ 3  0  9  6   0      3.01
+                  0 -0.100
+ 6  2  4  6   0     -4.69
+                  0 -0.100
+ 5  3  0  0  10     -19.7
+                  0 -0.100
+ 8  2  2  6   0     -2.16
+                  0 -0.100
+15  0  2  1   0      15.0
+                  0 -0.100
+ 0  1  5  8   4     -12.9
+                  0 -0.100
+ 4  1  0 13   0      10.5
+                  0 -0.100
+ 5  1  2 10   0      1.23
+                  0 -0.100
+ 0  4  1 13   0      10.5
+                  0 -0.100
+ 2  3  0 13   0      9.17
+                  0 -0.100
+ 0  2 12  4   0      7.30
+                  0 -0.100
+ 0  3  3 12   0      6.80
+                  0 -0.100
+ 7  0 10  1   0      7.18
+                  0 -0.100
+16  0  0  2   0      20.3
+                 14 -38.3
+ 5  5  0  8   0      1.41
+                  0 -0.100
+ 0  0 18  0   0      29.3
+                  0 -0.100
+ 1  0  4 13   0      10.5
+                  0 -0.100
+ 1  0  8  9   0      6.83
+

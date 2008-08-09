@@ -1,0 +1,1778 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<!-- Document definition -->
+<!DOCTYPE MEME[
+<!ELEMENT MEME (
+  training_set,
+  model, 
+  motifs, 
+  scanned_sites_summary?
+)>
+<!ATTLIST MEME 
+  version CDATA #REQUIRED
+  release CDATA #REQUIRED
+>
+<!-- Training-set elements -->
+<!ELEMENT training_set (alphabet, ambigs, sequence+, letter_frequencies)>
+<!ATTLIST training_set datafile CDATA #REQUIRED length CDATA #REQUIRED>
+<!ELEMENT alphabet (letter+)>
+<!ATTLIST alphabet id (amino-acid|nucleotide) #REQUIRED
+                   length CDATA #REQUIRED>
+<!ELEMENT ambigs (letter+)>
+<!ELEMENT letter EMPTY>
+<!ATTLIST letter id ID #REQUIRED>
+<!ATTLIST letter symbol CDATA #REQUIRED>
+<!ELEMENT sequence EMPTY>
+<!ATTLIST sequence id ID #REQUIRED
+                   name CDATA #REQUIRED
+                   length CDATA #REQUIRED
+                   weight CDATA #REQUIRED
+>
+<!ELEMENT letter_frequencies (alphabet_array)>
+
+<!-- Model elements -->
+<!ELEMENT model (
+  command_line,
+  host,
+  type,
+  nmotifs,
+  evalue_threshold,
+  object_function,
+  min_width,
+  max_width,
+  minic,
+  wg,
+  ws,
+  endgaps,
+  minsites,
+  maxsites,
+  wnsites,
+  prob,
+  spmap,
+  spfuzz,
+  prior,
+  beta,
+  maxiter,
+  distance,
+  num_sequences,
+  num_positions,
+  seed,
+  seqfrac,
+  strands,
+  priors_file,
+  reason_for_stopping,
+  background_frequencies
+)>
+<!ELEMENT command_line (#PCDATA)*>
+<!ELEMENT host (#PCDATA)*>
+<!ELEMENT type (#PCDATA)*>
+<!ELEMENT nmotifs (#PCDATA)*>
+<!ELEMENT evalue_threshold (#PCDATA)*>
+<!ELEMENT object_function (#PCDATA)*>
+<!ELEMENT min_width (#PCDATA)*>
+<!ELEMENT max_width (#PCDATA)*>
+<!ELEMENT minic (#PCDATA)*>
+<!ELEMENT wg (#PCDATA)*>
+<!ELEMENT ws (#PCDATA)*>
+<!ELEMENT endgaps (#PCDATA)*>
+<!ELEMENT minsites (#PCDATA)*>
+<!ELEMENT maxsites (#PCDATA)*>
+<!ELEMENT wnsites (#PCDATA)*>
+<!ELEMENT prob (#PCDATA)*>
+<!ELEMENT spmap (#PCDATA)*>
+<!ELEMENT spfuzz (#PCDATA)*>
+<!ELEMENT prior (#PCDATA)*>
+<!ELEMENT beta (#PCDATA)*>
+<!ELEMENT maxiter (#PCDATA)*>
+<!ELEMENT distance (#PCDATA)*>
+<!ELEMENT num_sequences (#PCDATA)*>
+<!ELEMENT num_positions (#PCDATA)*>
+<!ELEMENT seed (#PCDATA)*>
+<!ELEMENT seqfrac (#PCDATA)*>
+<!ELEMENT strands (#PCDATA)*>
+<!ELEMENT priors_file (#PCDATA)*>
+<!ELEMENT reason_for_stopping (#PCDATA)*>
+<!ELEMENT background_frequencies (alphabet_array)>
+<!ATTLIST background_frequencies source CDATA #REQUIRED>
+
+<!-- Motif elements -->
+<!ELEMENT motifs (motif+)>
+<!ELEMENT motif (scores, probabilities, regular_expression?, contributing_sites)>
+<!ATTLIST motif id ID #REQUIRED
+                name CDATA #REQUIRED
+                width CDATA #REQUIRED
+                sites CDATA #REQUIRED
+                llr CDATA #REQUIRED
+                ic CDATA #REQUIRED
+                re CDATA #REQUIRED
+                bayes_threshold CDATA #REQUIRED
+                e_value CDATA #REQUIRED
+                elapsed_time CDATA #REQUIRED
+>
+<!ELEMENT scores (alphabet_matrix)>
+<!ELEMENT probabilities (alphabet_matrix)>
+<!ELEMENT regular_expression (#PCDATA)*>
+
+<!-- Contributing site elements -->
+<!-- Contributing sites are motif occurences found during the motif discovery phase -->
+<!ELEMENT contributing_sites (contributing_site+)>
+<!ELEMENT contributing_site (left_flank, site, right_flank)>
+<!ATTLIST contributing_site sequence_id IDREF #REQUIRED
+                          position CDATA #REQUIRED
+                          strand (plus|minus|none) 'none'
+                          pvalue CDATA #REQUIRED
+>
+<!-- The left_flank contains the sequence for 10 bases to the left of the motif start -->
+<!ELEMENT left_flank (#PCDATA)>
+<!-- The site contains the sequence for the motif instance -->
+<!ELEMENT site (letter_ref+)>
+<!-- The right_flank contains the sequence for 10 bases to the right of the motif end -->
+<!ELEMENT right_flank (#PCDATA)>
+
+<!-- Scanned site elements -->
+<!-- Scanned sites are motif occurences found during the sequence scan phase -->
+<!ELEMENT scanned_sites_summary (scanned_sites+)>
+<!ATTLIST scanned_sites_summary p_thresh CDATA #REQUIRED>
+<!ELEMENT scanned_sites (scanned_site*)>
+<!ATTLIST scanned_sites sequence_id IDREF #REQUIRED
+                        pvalue CDATA #REQUIRED
+                        num_sites CDATA #REQUIRED>
+<!ELEMENT scanned_site EMPTY>
+<!ATTLIST scanned_site  motif_id IDREF #REQUIRED
+                        strand (plus|minus|none) 'none'
+                        position CDATA #REQUIRED
+                        pvalue CDATA #REQUIRED>
+
+<!-- Utility elements -->
+<!-- A reference to a letter in the alphabet -->
+<!ELEMENT letter_ref EMPTY>
+<!ATTLIST letter_ref letter_id IDREF #REQUIRED>
+<!-- A alphabet-array contains one floating point value for each letter in an alphabet -->
+<!ELEMENT alphabet_array (value+)>
+<!ELEMENT value (#PCDATA)>
+<!ATTLIST value letter_id IDREF #REQUIRED>
+
+<!-- A alphabet_matrix contains one alphabet_array for each position in a motif -->
+<!ELEMENT alphabet_matrix (alphabet_array+)>
+
+]>
+<!-- Begin document body -->
+<MEME version="4.0.0" release="2008-07-11 12:23:09 -0700 (Fri, 11 Jul 2008)">
+<training_set datafile="crp0.fasta" length="18">
+<alphabet id="amino-acid" length="20">
+<letter id="letter_A" symbol="A"/>
+<letter id="letter_C" symbol="C"/>
+<letter id="letter_D" symbol="D"/>
+<letter id="letter_E" symbol="E"/>
+<letter id="letter_F" symbol="F"/>
+<letter id="letter_G" symbol="G"/>
+<letter id="letter_H" symbol="H"/>
+<letter id="letter_I" symbol="I"/>
+<letter id="letter_K" symbol="K"/>
+<letter id="letter_L" symbol="L"/>
+<letter id="letter_M" symbol="M"/>
+<letter id="letter_N" symbol="N"/>
+<letter id="letter_P" symbol="P"/>
+<letter id="letter_Q" symbol="Q"/>
+<letter id="letter_R" symbol="R"/>
+<letter id="letter_S" symbol="S"/>
+<letter id="letter_T" symbol="T"/>
+<letter id="letter_V" symbol="V"/>
+<letter id="letter_W" symbol="W"/>
+<letter id="letter_Y" symbol="Y"/>
+</alphabet>
+<ambigs>
+<letter id="letter_B" symbol="B"/>
+<letter id="letter_U" symbol="U"/>
+<letter id="letter_X" symbol="X"/>
+<letter id="letter_Z" symbol="Z"/>
+<letter id="letter_star" symbol="*"/>
+<letter id="letter_-" symbol="-"/>
+</ambigs>
+<sequence id="sequence_ce1cg" name="ce1cg" length="105" weight="1.000000" />
+<sequence id="sequence_ara" name="ara" length="105" weight="1.000000" />
+<sequence id="sequence_bglr1" name="bglr1" length="105" weight="1.000000" />
+<sequence id="sequence_crp" name="crp" length="105" weight="1.000000" />
+<sequence id="sequence_cya" name="cya" length="105" weight="1.000000" />
+<sequence id="sequence_deop2" name="deop2" length="105" weight="1.000000" />
+<sequence id="sequence_gale" name="gale" length="105" weight="1.000000" />
+<sequence id="sequence_ilv" name="ilv" length="105" weight="1.000000" />
+<sequence id="sequence_lac" name="lac" length="105" weight="1.000000" />
+<sequence id="sequence_male" name="male" length="105" weight="1.000000" />
+<sequence id="sequence_malk" name="malk" length="105" weight="1.000000" />
+<sequence id="sequence_malt" name="malt" length="105" weight="1.000000" />
+<sequence id="sequence_ompa" name="ompa" length="105" weight="1.000000" />
+<sequence id="sequence_tnaa" name="tnaa" length="105" weight="1.000000" />
+<sequence id="sequence_uxu1" name="uxu1" length="105" weight="1.000000" />
+<sequence id="sequence_pbr322" name="pbr322" length="105" weight="1.000000" />
+<sequence id="sequence_trn9cat" name="trn9cat" length="105" weight="1.000000" />
+<sequence id="sequence_tdc" name="tdc" length="105" weight="1.000000" />
+<letter_frequencies>
+<alphabet_array>
+<value letter_id="letter_A">0.303</value>
+<value letter_id="letter_C">0.183</value>
+<value letter_id="letter_D">0.000</value>
+<value letter_id="letter_E">0.000</value>
+<value letter_id="letter_F">0.000</value>
+<value letter_id="letter_G">0.209</value>
+<value letter_id="letter_H">0.000</value>
+<value letter_id="letter_I">0.000</value>
+<value letter_id="letter_K">0.000</value>
+<value letter_id="letter_L">0.000</value>
+<value letter_id="letter_M">0.000</value>
+<value letter_id="letter_N">0.000</value>
+<value letter_id="letter_P">0.000</value>
+<value letter_id="letter_Q">0.000</value>
+<value letter_id="letter_R">0.000</value>
+<value letter_id="letter_S">0.000</value>
+<value letter_id="letter_T">0.306</value>
+<value letter_id="letter_V">0.000</value>
+<value letter_id="letter_W">0.000</value>
+<value letter_id="letter_Y">0.000</value>
+</alphabet_array>
+</letter_frequencies>
+</training_set>
+<model>
+<command_line>meme crp0.fasta -nmotifs 3 </command_line>
+<host>tryptophan.gs.washington.edu</host>
+<type>zoops</type>
+<nmotifs>3</nmotifs>
+<evalue_threshold>inf</evalue_threshold>
+<object_function>E-value of product of p-values</object_function>
+<min_width>8</min_width>
+<max_width>50</max_width>
+<minic>    0.00</minic>
+<wg>11</wg>
+<ws>1</ws>
+<endgaps>yes</endgaps>
+<minsites>2</minsites>
+<maxsites>18</maxsites>
+<wnsites>0.8</wnsites>
+<prob>1</prob>
+<spmap>pam</spmap>
+<spfuzz>120</spfuzz>
+<prior>megap</prior>
+<beta>9450</beta>
+<maxiter>50</maxiter>
+<distance>1e-05</distance>
+<num_sequences>18</num_sequences>
+<num_positions>1890</num_positions>
+<seed>0</seed>
+<seqfrac>       1</seqfrac>
+<strands>none</strands>
+<priors_file>prior30.plib</priors_file>
+<reason_for_stopping>Stopped because nmotifs = 3 reached.</reason_for_stopping>
+<background_frequencies source="dataset with add-one prior applied">
+<alphabet_array>
+<value letter_id="letter_A">0.300000</value>
+<value letter_id="letter_C">0.181152</value>
+<value letter_id="letter_D">0.000524</value>
+<value letter_id="letter_E">0.000524</value>
+<value letter_id="letter_F">0.000524</value>
+<value letter_id="letter_G">0.207330</value>
+<value letter_id="letter_H">0.000524</value>
+<value letter_id="letter_I">0.000524</value>
+<value letter_id="letter_K">0.000524</value>
+<value letter_id="letter_L">0.000524</value>
+<value letter_id="letter_M">0.000524</value>
+<value letter_id="letter_N">0.000524</value>
+<value letter_id="letter_P">0.000524</value>
+<value letter_id="letter_Q">0.000524</value>
+<value letter_id="letter_R">0.000524</value>
+<value letter_id="letter_S">0.000524</value>
+<value letter_id="letter_T">0.303141</value>
+<value letter_id="letter_V">0.000524</value>
+<value letter_id="letter_W">0.000524</value>
+<value letter_id="letter_Y">0.000524</value>
+</alphabet_array>
+</background_frequencies>
+</model>
+<motifs>
+<motif id="motif_1" name="1" width="10" sites="2" ic="42.2" re="20.9" llr="29" e_value="3.7e+003" bayes_threshold="9.75322" elapsed_time="1.196818">
+<scores>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">123</value>
+<value letter_id="letter_C">-380</value>
+<value letter_id="letter_D">409</value>
+<value letter_id="letter_E">470</value>
+<value letter_id="letter_F">386</value>
+<value letter_id="letter_G">-273</value>
+<value letter_id="letter_H">310</value>
+<value letter_id="letter_I">481</value>
+<value letter_id="letter_K">451</value>
+<value letter_id="letter_L">522</value>
+<value letter_id="letter_M">396</value>
+<value letter_id="letter_N">417</value>
+<value letter_id="letter_P">403</value>
+<value letter_id="letter_Q">408</value>
+<value letter_id="letter_R">428</value>
+<value letter_id="letter_S">673</value>
+<value letter_id="letter_T">-362</value>
+<value letter_id="letter_V">617</value>
+<value letter_id="letter_W">201</value>
+<value letter_id="letter_Y">330</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-322</value>
+<value letter_id="letter_C">-472</value>
+<value letter_id="letter_D">438</value>
+<value letter_id="letter_E">455</value>
+<value letter_id="letter_F">374</value>
+<value letter_id="letter_G">-408</value>
+<value letter_id="letter_H">346</value>
+<value letter_id="letter_I">515</value>
+<value letter_id="letter_K">492</value>
+<value letter_id="letter_L">501</value>
+<value letter_id="letter_M">412</value>
+<value letter_id="letter_N">530</value>
+<value letter_id="letter_P">404</value>
+<value letter_id="letter_Q">450</value>
+<value letter_id="letter_R">461</value>
+<value letter_id="letter_S">758</value>
+<value letter_id="letter_T">113</value>
+<value letter_id="letter_V">567</value>
+<value letter_id="letter_W">196</value>
+<value letter_id="letter_Y">335</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-8</value>
+<value letter_id="letter_C">-449</value>
+<value letter_id="letter_D">465</value>
+<value letter_id="letter_E">472</value>
+<value letter_id="letter_F">339</value>
+<value letter_id="letter_G">127</value>
+<value letter_id="letter_H">327</value>
+<value letter_id="letter_I">412</value>
+<value letter_id="letter_K">465</value>
+<value letter_id="letter_L">453</value>
+<value letter_id="letter_M">340</value>
+<value letter_id="letter_N">475</value>
+<value letter_id="letter_P">413</value>
+<value letter_id="letter_Q">412</value>
+<value letter_id="letter_R">441</value>
+<value letter_id="letter_S">627</value>
+<value letter_id="letter_T">-397</value>
+<value letter_id="letter_V">536</value>
+<value letter_id="letter_W">193</value>
+<value letter_id="letter_Y">318</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+</alphabet_matrix>
+</scores>
+<probabilities>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">1.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">1.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.500000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.500000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+</alphabet_matrix>
+</probabilities>
+<regular_expression>
+GCATC[AG]GGCG
+</regular_expression>
+<contributing_sites>
+<contributing_site sequence_id="sequence_ce1cg" position="23" strand="none" pvalue="3.60e-07" >
+<left_flank>GGTTTTTGTG</left_flank>
+<site>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_A"/>
+<letter_ref letter_id="letter_T"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+</site>
+<right_flank>AGAATAGCGC</right_flank>
+</contributing_site>
+<contributing_site sequence_id="sequence_pbr322" position="92" strand="none" pvalue="7.95e-07" >
+<left_flank>AGAAAATACC</left_flank>
+<site>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_A"/>
+<letter_ref letter_id="letter_T"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_A"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+</site>
+<right_flank>CTC</right_flank>
+</contributing_site>
+</contributing_sites>
+</motif>
+<motif id="motif_2" name="2" width="12" sites="2" ic="48.9" re="24.0" llr="33" e_value="4.4e+003" bayes_threshold="9.72281" elapsed_time="2.366641">
+<scores>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-234</value>
+<value letter_id="letter_C">-469</value>
+<value letter_id="letter_D">530</value>
+<value letter_id="letter_E">530</value>
+<value letter_id="letter_F">373</value>
+<value letter_id="letter_G">116</value>
+<value letter_id="letter_H">398</value>
+<value letter_id="letter_I">468</value>
+<value letter_id="letter_K">537</value>
+<value letter_id="letter_L">492</value>
+<value letter_id="letter_M">377</value>
+<value letter_id="letter_N">562</value>
+<value letter_id="letter_P">453</value>
+<value letter_id="letter_Q">482</value>
+<value letter_id="letter_R">499</value>
+<value letter_id="letter_S">700</value>
+<value letter_id="letter_T">-68</value>
+<value letter_id="letter_V">542</value>
+<value letter_id="letter_W">232</value>
+<value letter_id="letter_Y">367</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-18</value>
+<value letter_id="letter_C">159</value>
+<value letter_id="letter_D">336</value>
+<value letter_id="letter_E">373</value>
+<value letter_id="letter_F">361</value>
+<value letter_id="letter_G">-352</value>
+<value letter_id="letter_H">262</value>
+<value letter_id="letter_I">453</value>
+<value letter_id="letter_K">380</value>
+<value letter_id="letter_L">476</value>
+<value letter_id="letter_M">349</value>
+<value letter_id="letter_N">358</value>
+<value letter_id="letter_P">353</value>
+<value letter_id="letter_Q">349</value>
+<value letter_id="letter_R">379</value>
+<value letter_id="letter_S">595</value>
+<value letter_id="letter_T">-409</value>
+<value letter_id="letter_V">569</value>
+<value letter_id="letter_W">161</value>
+<value letter_id="letter_Y">300</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-326</value>
+<value letter_id="letter_C">186</value>
+<value letter_id="letter_D">342</value>
+<value letter_id="letter_E">364</value>
+<value letter_id="letter_F">353</value>
+<value letter_id="letter_G">-452</value>
+<value letter_id="letter_H">281</value>
+<value letter_id="letter_I">474</value>
+<value letter_id="letter_K">396</value>
+<value letter_id="letter_L">475</value>
+<value letter_id="letter_M">351</value>
+<value letter_id="letter_N">411</value>
+<value letter_id="letter_P">339</value>
+<value letter_id="letter_Q">360</value>
+<value letter_id="letter_R">388</value>
+<value letter_id="letter_S">649</value>
+<value letter_id="letter_T">-115</value>
+<value letter_id="letter_V">539</value>
+<value letter_id="letter_W">160</value>
+<value letter_id="letter_Y">300</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+</alphabet_matrix>
+</scores>
+<probabilities>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.500000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.500000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.500000</value>
+<value letter_id="letter_C">0.500000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.500000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.500000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+</alphabet_matrix>
+</probabilities>
+<regular_expression>
+GC[GT][AC]CGG[CT]GGGG
+</regular_expression>
+<contributing_sites>
+<contributing_site sequence_id="sequence_ilv" position="0" strand="none" pvalue="3.46e-08" >
+<left_flank></left_flank>
+<site>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_T"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+</site>
+<right_flank>TTTTTTGTTA</right_flank>
+</contributing_site>
+<contributing_site sequence_id="sequence_male" position="36" strand="none" pvalue="1.50e-07" >
+<left_flank>ATCACACAAA</left_flank>
+<site>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_A"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_T"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_G"/>
+</site>
+<right_flank>CGTAGGGGCA</right_flank>
+</contributing_site>
+</contributing_sites>
+</motif>
+<motif id="motif_3" name="3" width="8" sites="2" ic="32.6" re="16.3" llr="23" e_value="6.9e+003" bayes_threshold="9.783" elapsed_time="3.394484">
+<scores>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="letter_A">-364</value>
+<value letter_id="letter_C">-616</value>
+<value letter_id="letter_D">441</value>
+<value letter_id="letter_E">399</value>
+<value letter_id="letter_F">233</value>
+<value letter_id="letter_G">206</value>
+<value letter_id="letter_H">275</value>
+<value letter_id="letter_I">279</value>
+<value letter_id="letter_K">404</value>
+<value letter_id="letter_L">312</value>
+<value letter_id="letter_M">220</value>
+<value letter_id="letter_N">454</value>
+<value letter_id="letter_P">312</value>
+<value letter_id="letter_Q">316</value>
+<value letter_id="letter_R">390</value>
+<value letter_id="letter_S">501</value>
+<value letter_id="letter_T">-539</value>
+<value letter_id="letter_V">349</value>
+<value letter_id="letter_W">140</value>
+<value letter_id="letter_Y">245</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">20</value>
+<value letter_id="letter_C">-389</value>
+<value letter_id="letter_D">486</value>
+<value letter_id="letter_E">536</value>
+<value letter_id="letter_F">425</value>
+<value letter_id="letter_G">-280</value>
+<value letter_id="letter_H">392</value>
+<value letter_id="letter_I">544</value>
+<value letter_id="letter_K">541</value>
+<value letter_id="letter_L">560</value>
+<value letter_id="letter_M">438</value>
+<value letter_id="letter_N">521</value>
+<value letter_id="letter_P">491</value>
+<value letter_id="letter_Q">502</value>
+<value letter_id="letter_R">503</value>
+<value letter_id="letter_S">754</value>
+<value letter_id="letter_T">-28</value>
+<value letter_id="letter_V">654</value>
+<value letter_id="letter_W">242</value>
+<value letter_id="letter_Y">395</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-559</value>
+<value letter_id="letter_C">240</value>
+<value letter_id="letter_D">154</value>
+<value letter_id="letter_E">207</value>
+<value letter_id="letter_F">171</value>
+<value letter_id="letter_G">-674</value>
+<value letter_id="letter_H">99</value>
+<value letter_id="letter_I">275</value>
+<value letter_id="letter_K">161</value>
+<value letter_id="letter_L">284</value>
+<value letter_id="letter_M">175</value>
+<value letter_id="letter_N">169</value>
+<value letter_id="letter_P">134</value>
+<value letter_id="letter_Q">140</value>
+<value letter_id="letter_R">197</value>
+<value letter_id="letter_S">267</value>
+<value letter_id="letter_T">-616</value>
+<value letter_id="letter_V">256</value>
+<value letter_id="letter_W">-55</value>
+<value letter_id="letter_Y">87</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">-8</value>
+<value letter_id="letter_C">-449</value>
+<value letter_id="letter_D">465</value>
+<value letter_id="letter_E">472</value>
+<value letter_id="letter_F">339</value>
+<value letter_id="letter_G">127</value>
+<value letter_id="letter_H">327</value>
+<value letter_id="letter_I">412</value>
+<value letter_id="letter_K">465</value>
+<value letter_id="letter_L">453</value>
+<value letter_id="letter_M">340</value>
+<value letter_id="letter_N">475</value>
+<value letter_id="letter_P">413</value>
+<value letter_id="letter_Q">412</value>
+<value letter_id="letter_R">441</value>
+<value letter_id="letter_S">627</value>
+<value letter_id="letter_T">-397</value>
+<value letter_id="letter_V">536</value>
+<value letter_id="letter_W">193</value>
+<value letter_id="letter_Y">318</value>
+</alphabet_array>
+</alphabet_matrix>
+</scores>
+<probabilities>
+<alphabet_matrix>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">1.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.500000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.500000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.000000</value>
+<value letter_id="letter_C">1.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.000000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+<alphabet_array>
+<value letter_id="letter_A">0.500000</value>
+<value letter_id="letter_C">0.000000</value>
+<value letter_id="letter_D">0.000000</value>
+<value letter_id="letter_E">0.000000</value>
+<value letter_id="letter_F">0.000000</value>
+<value letter_id="letter_G">0.500000</value>
+<value letter_id="letter_H">0.000000</value>
+<value letter_id="letter_I">0.000000</value>
+<value letter_id="letter_K">0.000000</value>
+<value letter_id="letter_L">0.000000</value>
+<value letter_id="letter_M">0.000000</value>
+<value letter_id="letter_N">0.000000</value>
+<value letter_id="letter_P">0.000000</value>
+<value letter_id="letter_Q">0.000000</value>
+<value letter_id="letter_R">0.000000</value>
+<value letter_id="letter_S">0.000000</value>
+<value letter_id="letter_T">0.000000</value>
+<value letter_id="letter_V">0.000000</value>
+<value letter_id="letter_W">0.000000</value>
+<value letter_id="letter_Y">0.000000</value>
+</alphabet_array>
+</alphabet_matrix>
+</probabilities>
+<regular_expression>
+GC[AT]CCCC[AG]
+</regular_expression>
+<contributing_sites>
+<contributing_site sequence_id="sequence_tnaa" position="59" strand="none" pvalue="6.66e-06" >
+<left_flank>ATTTAATATT</left_flank>
+<site>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_T"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_G"/>
+</site>
+<right_flank>AACGATTGTG</right_flank>
+</contributing_site>
+<contributing_site sequence_id="sequence_lac" position="33" strand="none" pvalue="1.14e-05" >
+<left_flank>CACTCATTAG</left_flank>
+<site>
+<letter_ref letter_id="letter_G"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_A"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_C"/>
+<letter_ref letter_id="letter_A"/>
+</site>
+<right_flank>GGCTTTACAC</right_flank>
+</contributing_site>
+</contributing_sites>
+</motif>
+</motifs>
+<scanned_sites_summary p_thresh="0.0001">
+<scanned_sites sequence_id="sequence_ce1cg" pvalue="4.38e-04" num_sites="1"><scanned_site motif_id="motif_1" strand="none" position="23" pvalue="3.60e-07"/>
+</scanned_sites>
+<scanned_sites sequence_id="sequence_ara" pvalue="6.80e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_bglr1" pvalue="9.97e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_crp" pvalue="3.30e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_cya" pvalue="9.01e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_deop2" pvalue="9.38e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_gale" pvalue="1.00e+00" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_ilv" pvalue="2.23e-05" num_sites="1"><scanned_site motif_id="motif_2" strand="none" position="0" pvalue="3.46e-08"/>
+</scanned_sites>
+<scanned_sites sequence_id="sequence_lac" pvalue="3.45e-03" num_sites="1"><scanned_site motif_id="motif_3" strand="none" position="33" pvalue="1.14e-05"/>
+</scanned_sites>
+<scanned_sites sequence_id="sequence_male" pvalue="3.88e-04" num_sites="1"><scanned_site motif_id="motif_2" strand="none" position="36" pvalue="1.50e-07"/>
+</scanned_sites>
+<scanned_sites sequence_id="sequence_malk" pvalue="3.02e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_malt" pvalue="9.47e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_ompa" pvalue="9.00e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_tnaa" pvalue="1.83e-02" num_sites="1"><scanned_site motif_id="motif_3" strand="none" position="59" pvalue="6.66e-06"/>
+</scanned_sites>
+<scanned_sites sequence_id="sequence_uxu1" pvalue="9.48e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_pbr322" pvalue="3.77e-04" num_sites="1"><scanned_site motif_id="motif_1" strand="none" position="92" pvalue="7.95e-07"/>
+</scanned_sites>
+<scanned_sites sequence_id="sequence_trn9cat" pvalue="5.95e-01" num_sites="0"></scanned_sites>
+<scanned_sites sequence_id="sequence_tdc" pvalue="1.00e+00" num_sites="0"></scanned_sites>
+</scanned_sites_summary>
+</MEME>
