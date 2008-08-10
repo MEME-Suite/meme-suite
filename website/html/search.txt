@@ -74,7 +74,7 @@
                     <!-- Motif selection -->
                     <span id="FIMO_motif" style="display: none;">
                       Specify the name of your 
-                      <a href="mast-input.html#motif-file">motif</a> file (MEME output):
+                      <a href="./doc/meme-format.html">motif</a> file (MEME XML, HTML, or text output):
                     </span>
                     <span id="MAST_motif" style="display: none;">
                       Specify the name of your 
