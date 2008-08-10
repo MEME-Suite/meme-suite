@@ -853,7 +853,7 @@ sub make_fimo_motif_field {
   if (! $inline_data) {
 
     $content = qq {
-Your <A HREF="$doc1"><B>motif</B></A> file (MEME HTML output):
+Your <A HREF="$doc1"><B>motif</B></A> file (MEME XML, HTML, or text output):
 <INPUT CLASS="maininput" NAME="$name" TYPE="file">
 <BR>
 <A HREF="$doc2"><B>Sample</B></A> MEME HTML file.

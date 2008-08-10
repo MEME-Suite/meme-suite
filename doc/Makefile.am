@@ -12,6 +12,15 @@
 #  This is the Makefile for the documentation directory.
 #####################################################################
 
+COMMON_DOC = \
+  crp0.glam2.html \
+  crp0.glam2.txt \
+  crp0.meme.txt \
+  crp0.meme.html \
+  crp0.meme.xml \
+  meme.dtd \
+  meme-format.html
+
 if MEME
 MEME_DOC =  \
   mast.html \
@@ -69,7 +78,6 @@ METAMEME_DOC = alphabets.html \
   lipo.meme.html \
   lipo.meme.stripped.txt \
   mcast.html \
-  meme-format.html \
   metameme.css \
   metameme.html \
   meta-meme.gif \
@@ -93,8 +101,8 @@ endif
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
-memedoc_DATA = $(MEME_DOC)
-metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC)
+memedoc_DATA = $(MEME_DOC) $(COMMON_DOC)
+metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC)
 
 CLEANFILES = fimo.html beadstring.html miao.html
-EXTRA_DIST = $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
+EXTRA_DIST = $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
