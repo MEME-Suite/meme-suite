@@ -70,6 +70,7 @@ METAMEME_XML = \
 METAMEME_BUILT_DOC = \
   beadstring.html \
   fimo.html \
+  miao.html \
   motiph.html \
   shadow.html
                        
