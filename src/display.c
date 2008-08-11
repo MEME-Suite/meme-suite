@@ -396,6 +396,8 @@ extern void print_results(
   double *back = dataset->back;
   int imotif = model->imotif-1;     /* index of motif */
   double thresh;        /* Bayes optimal threshold */
+  double *rounded_back = NULL;
+  Resize(rounded_back, alength, double);
 
   /* get entropy and E-value of motif */
   calc_entropy(model, dataset);
@@ -548,14 +550,14 @@ extern void print_results(
   los[imotif] = create_lo(model->imotif, w, alength, logodds, pair, thresh);
 
   /* create a table of p-values and store it in the array */
-  los[imotif]->alen--;      /* ignore X since freq isn't set right*/
   /*pv[imotif] = calc_cdf(los[imotif], RANGE, dataset->back);*/
+  // Round background so that p-values are same as in MAST.
+  for (i=0; i<los[imotif]->alen-1; i++) RND(back[i], 3, rounded_back[i]);
   pv[imotif] = calc_pssm_cdf(
-    los[imotif]->w, los[imotif]->alen, RANGE,
-    los[imotif]->logodds, dataset->back
+    los[imotif]->w, los[imotif]->alen-1, RANGE,
+    los[imotif]->logodds, rounded_back
   );
-
-  los[imotif]->alen++;
+  myfree(rounded_back);
 
   /* score the sites and sort by position p-value */
   score_sites(dataset, model, los[imotif], pv[imotif]);
@@ -587,7 +589,7 @@ extern void print_results(
 
   /* print the logodds matrix */
   print_log_odds(
-    model->imotif, dataset, w, pair, logodds, thresh,model->logev, outfile
+    model->imotif, dataset, w, pair, logodds, thresh, model->logev, outfile
   );
 
   /* print the observed frequency matrix */
@@ -644,12 +646,12 @@ extern void print_results(
 */
 /**********************************************************************/
 static LO *create_lo(
-  int name,       /* name of motif */
-  int w,        /* width of motif */
-  int alen,       /* length of alphabet */
-  LOGODDS logodds,      /* single-letter logodds matrix */
+  int name,			/* name of motif */
+  int w,			/* width of motif */
+  int alen,			/* length of alphabet */
+  LOGODDS logodds,		/* single-letter logodds matrix */
   BOOLEAN pair,
-  double threshold      /* Bayes optimal threshold */
+  double threshold		/* Bayes optimal threshold */
 )
 {
   int i, j;
@@ -668,8 +670,8 @@ static LO *create_lo(
   /* make a copy of the logodds matrix and scale it to [0..range] */
   create_2array(lo->logodds, LOGODDSB, w, lo->alen);
   // make like when we print it out!
-  //for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = NINT(100*logodds(i,j));
-  for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = logodds(i,j);
+  for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = NINT(100*logodds(i,j));
+  //for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = logodds(i,j);
   scale_lo(&lo, 1, RANGE);        /* scale */
   make_double_lo(&lo, 1); /* make a double-letter logodds matrix */
 

@@ -198,7 +198,6 @@ static TILING tile_sequence(
   int imotif;
   int maxws = 0;                     	/* maximum width in seq */
   TILING tiling;		 	/* tiling record */
-  int nstrands = (stype == Combine) ? 2 : 1;	/* number of strands for score*/
   double prod_of_p;			/* product of sequence p-values */
   int smotifs;				/* number of motifs scored */
 
@@ -212,7 +211,7 @@ static TILING tile_sequence(
     double pvalue;			/* position p-value of score */
     double seq_pvalue;			/* sequence p-value of score */
     double best_score = LITTLE;		/* best score for motif */
-    long n = nstrands*(length - ws + 1);	/* possible positions for score */
+    long n = length - ws + 1;		/* possible positions for score */
 
     if (!scores[imotif]) continue;	/* skip motif if too long */
     smotifs++;				/* motif was scored */
@@ -226,11 +225,12 @@ static TILING tile_sequence(
       /* update best score for motif */
       if (score > best_score) best_score = score;
 
-      /* get position p-value of score */
+      /* get position p-value of score; correct if max score of both strands */
       pvalue = pv[imotif][(int) score];
+      if (stype == Combine) EV(pvalue, 2, pvalue);
 
       /* get sequence p-value of score if using instead of position p-value */
-      if (use_seq_p) { EV(pvalue, n, seq_pvalue); pvalue = seq_pvalue; }
+      if (use_seq_p) EV(pvalue, n, pvalue);
 
       /* 
 	create list of non-overlapping motifs for this motif
@@ -294,7 +294,7 @@ static TILING tile_sequence(
 
     /* get sequence p-value of best score and take product of p-values */
     pvalue = pv[imotif][(int) best_score];
-    EV(pvalue, n, seq_pvalue);
+    EV(pvalue, (stype == Combine ? 2*n : n), seq_pvalue);
     prod_of_p *= seq_pvalue;
   } /* imotif */
 

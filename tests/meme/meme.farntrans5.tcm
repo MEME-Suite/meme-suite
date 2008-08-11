@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/farntrans5.s
+DATAFILE= /home/t.bailey/MEME/trunk/scripts/../tests/common/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -text /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/farntrans5.s -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/trunk/scripts/../tests/common/farntrans5.s -text -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -120,30 +120,30 @@ sequence                       P       G
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                         Site           
 -------------             ----- ---------            ------------------------------
-BET2_YEAST                  223  7.53e-22 WWLCERQLPE GGLNGRPSKLPDVCYSWWVLSSLAIIGRLD WINYEKLTEF
-RATRABGERB                  227  5.00e-21 WWLCERQLPS GGLNGRPEKLPDVCYSWWVLASLKIIGRLH WIDREKLRSF
-CAL1_YEAST                  275  1.33e-19 LNASYDQSDD GGFQGRENKFADTCYAFWCLNSLHLLTKDW KMLCQTELVT
-PFTB_RAT                    237  1.48e-19 EWIARCQNWE GGIGGVPGMEAHGGYTFCGLAALVILKKER SLNLKSLLQW
-PFTB_RAT                    138  2.31e-19 QFLELCQSPD GGFGGGPGQYPHLAPTYAAVNALCIIGTEE AYNVINREKL
-RATRABGERB                  179  6.13e-19 EFVLSCMNFD GGFGCRPGSESHAGQIYCCTGFLAITSQLH QVNSDLLGWW
-RATRABGERB                  131  1.04e-18 AYVQSLQKED GSFAGDIWGEIDTRFSFCAVATLALLGKLD AINVEKAIEF
-BET2_YEAST                  172  2.66e-18 DFVLKCYNFD GGFGLCPNAESHAAQAFTCLGALAIANKLD MLSDDQLEEI
-RATRABGERB                  276  1.09e-17 FILACQDEET GGFADRPGDMVDPFHTLFGIAGLSLLGEEQ IKPVSPVFCM
-BET2_YEAST                  124  3.19e-17 SFIRGNQLED GSFQGDRFGEVDTRFVYTALSALSILGELT SEVVDPAVDF
-RAM1_YEAST                  247  5.65e-17 YLKNCQNYEG GFGSCPHVDEAHGGYTFCATASLAILRSMD QINVEKLLEW
-BET2_YEAST                  272  6.82e-17 FILKCQDEKK GGISDRPENEVDVFHTVFGVAGLSLMGYDN LVPIDPIYCM
-RAM1_YEAST                  145  9.03e-17 VKLFTISPSG GPFGGGPGQLSHLASTYAAINALSLCDNID GCWDRIDRKG
-PFTB_RAT                    286  2.72e-16 WVTSRQMRFE GGFQGRCNKLVDGCYSFWQAGLLPLLHRAL HAQGDPALSM
-RAM1_YEAST                  296  2.98e-16 WSSARQLQEE RGFCGRSNKLVDGCYSFWVGGSAAILEAFG YGQCFNKHAL
-PFTB_RAT                    348  6.69e-15 YILMCCQCPA GGLLDKPGKSRDFYHTCYCLSGLSIAQHFG SGAMLHDVVM
-RATRABGERB                   83  2.09e-14 VFIKSCQHEC GGVSASIGHDPHLLYTLSAVQILTLYDSIH VINVDKVVAY
-PFTB_RAT                    189  3.38e-14 QYLYSLKQPD GSFLMHVGGEVDVRSAYCAASVASLTNIIT PDLFEGTAEW
-BET2_YEAST                   73  7.38e-14 FVLSCWDDKY GAFAPFPRHDAHLLTTLSAVQILATYDALD VLGKDRKVRL
-CAL1_YEAST                  205  1.26e-13 LLGYIMSQQC YNGAFGAHNEPHSGYTSCALSTLALLSSLE KLSDKFKEDT
-RAM1_YEAST                  198  1.85e-13 WLISLKEPNG GFKTCLEVGEVDTRGIYCALSIATLLNILT EELTEGVLNY
-CAL1_YEAST                  327  4.19e-13 LLDRTQKTLT GGFSKNDEEDADLYHSCLGSAALALIEGKF NGELCIPQEI
-RAM1_YEAST                  349  4.50e-13 ILYCCQEKEQ PGLRDKPGAHSDFYHTNYCLLGLAVAESSY SCTPNDSPHN
-BET2_YEAST                   24  2.85e-10 RYIESLDTNK HNFEYWLTEHLRLNGIYWGLTALCVLDSPE TFVKEEVISF
+BET2_YEAST                  223  6.98e-22 WWLCERQLPE GGLNGRPSKLPDVCYSWWVLSSLAIIGRLD WINYEKLTEF
+RATRABGERB                  227  4.67e-21 WWLCERQLPS GGLNGRPEKLPDVCYSWWVLASLKIIGRLH WIDREKLRSF
+CAL1_YEAST                  275  1.25e-19 LNASYDQSDD GGFQGRENKFADTCYAFWCLNSLHLLTKDW KMLCQTELVT
+PFTB_RAT                    237  1.56e-19 EWIARCQNWE GGIGGVPGMEAHGGYTFCGLAALVILKKER SLNLKSLLQW
+PFTB_RAT                    138  2.44e-19 QFLELCQSPD GGFGGGPGQYPHLAPTYAAVNALCIIGTEE AYNVINREKL
+RATRABGERB                  179  6.47e-19 EFVLSCMNFD GGFGCRPGSESHAGQIYCCTGFLAITSQLH QVNSDLLGWW
+RATRABGERB                  131  8.90e-19 AYVQSLQKED GSFAGDIWGEIDTRFSFCAVATLALLGKLD AINVEKAIEF
+BET2_YEAST                  172  2.53e-18 DFVLKCYNFD GGFGLCPNAESHAAQAFTCLGALAIANKLD MLSDDQLEEI
+RATRABGERB                  276  1.27e-17 FILACQDEET GGFADRPGDMVDPFHTLFGIAGLSLLGEEQ IKPVSPVFCM
+BET2_YEAST                  124  2.77e-17 SFIRGNQLED GSFQGDRFGEVDTRFVYTALSALSILGELT SEVVDPAVDF
+RAM1_YEAST                  247  4.93e-17 YLKNCQNYEG GFGSCPHVDEAHGGYTFCATASLAILRSMD QINVEKLLEW
+BET2_YEAST                  272  7.19e-17 FILKCQDEKK GGISDRPENEVDVFHTVFGVAGLSLMGYDN LVPIDPIYCM
+RAM1_YEAST                  145  8.68e-17 VKLFTISPSG GPFGGGPGQLSHLASTYAAINALSLCDNID GCWDRIDRKG
+PFTB_RAT                    286  2.62e-16 WVTSRQMRFE GGFQGRCNKLVDGCYSFWQAGLLPLLHRAL HAQGDPALSM
+RAM1_YEAST                  296  2.87e-16 WSSARQLQEE RGFCGRSNKLVDGCYSFWVGGSAAILEAFG YGQCFNKHAL
+PFTB_RAT                    348  7.66e-15 YILMCCQCPA GGLLDKPGKSRDFYHTCYCLSGLSIAQHFG SGAMLHDVVM
+RATRABGERB                   83  2.21e-14 VFIKSCQHEC GGVSASIGHDPHLLYTLSAVQILTLYDSIH VINVDKVVAY
+PFTB_RAT                    189  3.29e-14 QYLYSLKQPD GSFLMHVGGEVDVRSAYCAASVASLTNIIT PDLFEGTAEW
+BET2_YEAST                   73  7.21e-14 FVLSCWDDKY GAFAPFPRHDAHLLTTLSAVQILATYDALD VLGKDRKVRL
+CAL1_YEAST                  205  1.14e-13 LLGYIMSQQC YNGAFGAHNEPHSGYTSCALSTLALLSSLE KLSDKFKEDT
+RAM1_YEAST                  198  1.67e-13 WLISLKEPNG GFKTCLEVGEVDTRGIYCALSIATLLNILT EELTEGVLNY
+CAL1_YEAST                  327  4.42e-13 LLDRTQKTLT GGFSKNDEEDADLYHSCLGSAALALIEGKF NGELCIPQEI
+RAM1_YEAST                  349  5.11e-13 ILYCCQEKEQ PGLRDKPGAHSDFYHTNYCLLGLAVAESSY SCTPNDSPHN
+BET2_YEAST                   24  2.82e-10 RYIESLDTNK HNFEYWLTEHLRLNGIYWGLTALCVLDSPE TFVKEEVISF
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -153,11 +153,11 @@ SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
 BET2_YEAST                        2.8e-10  23_[1]_19_[1]_21_[1]_18_[1]_21_
                                            [1]_19_[1]_24
-RATRABGERB                        2.1e-14  82_[1]_18_[1]_18_[1]_18_[1]_19_[1]_26
-CAL1_YEAST                        1.3e-13  204_[1]_40_[1]_22_[1]_20
-PFTB_RAT                          3.4e-14  137_[1]_21_[1]_18_[1]_19_[1]_32_
+RATRABGERB                        2.2e-14  82_[1]_18_[1]_18_[1]_18_[1]_19_[1]_26
+CAL1_YEAST                        1.1e-13  204_[1]_40_[1]_22_[1]_20
+PFTB_RAT                          3.3e-14  137_[1]_21_[1]_18_[1]_19_[1]_32_
                                            [1]_60
-RAM1_YEAST                        1.8e-13  144_[1]_23_[1]_19_[1]_19_[1]_23_
+RAM1_YEAST                        1.7e-13  144_[1]_23_[1]_19_[1]_19_[1]_23_
                                            [1]_53
 --------------------------------------------------------------------------------
 
@@ -274,7 +274,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  6.92 secs.
+Time  9.44 secs.
 
 ********************************************************************************
 
@@ -330,27 +330,27 @@ sequence
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                 Site   
 -------------             ----- ---------            --------------
-RATRABGERB                   66  2.77e-12 VMDLMGQLHR MNKEEILVFIKSCQ HECGGVSASI
-BET2_YEAST                  254  5.18e-12 SLAIIGRLDW INYEKLTEFILKCQ DEKKGGISDR
-RATRABGERB                  258  6.61e-12 SLKIIGRLHW IDREKLRSFILACQ DEETGGFADR
-RATRABGERB                  162  2.69e-11 TLALLGKLDA INVEKAIEFVLSCM NFDGGFGCRP
-CAL1_YEAST                  190  6.50e-11 CRSKEDFDEY IDTEKLLGYIMSQQ CYNGAFGAHN
-RAM1_YEAST                  278  2.53e-10 SLAILRSMDQ INVEKLLEWSSARQ LQEERGFCGR
-PFTB_RAT                    172  4.59e-10 IIGTEEAYNV INREKLLQYLYSLK QPDGSFLMHV
-RATRABGERB                  114  1.20e-09 ILTLYDSIHV INVDKVVAYVQSLQ KEDGSFAGDI
-BET2_YEAST                    7  3.00e-09     MSGSLT LLKEKHIRYIESLD TNKHNFEYWL
-PFTB_RAT                    268  6.61e-09 ALVILKKERS LNLKSLLQWVTSRQ MRFEGGFQGR
-RAM1_YEAST                  414  7.21e-09 DVNPVYGLPI ENVRKIIHYFKSNL SSPS      
-CAL1_YEAST                  126  1.01e-08 LRDYEYFETI LDKRSLARFVSKCQ RPDRGSFVSC
-PFTB_RAT                    220  1.10e-08 VASLTNIITP DLFEGTAEWIARCQ NWEGGIGGVP
-BET2_YEAST                   55  1.42e-08 ALCVLDSPET FVKEEVISFVLSCW DDKYGAFAPF
-RAM1_YEAST                  229  1.97e-08 IATLLNILTE ELTEGVLNYLKNCQ NYEGGFGSCP
-RAM1_YEAST                  330  5.14e-08 ILEAFGYGQC FNKHALRDYILYCC QEKEQPGLRD
-RATRABGERB                   18  1.11e-07 VTIKSDAPDT LLLEKHADYIASYG SKKDDYEYCM
-RAM1_YEAST                  180  1.49e-07 CDNIDGCWDR IDRKGIYQWLISLK EPNGGFKTCL
-PFTB_RAT                     73  1.60e-07 KFNHLVPRLV LQREKHFHYLKRGL RQLTDAYECL
-BET2_YEAST                  107  2.00e-07 TYDALDVLGK DRKVRLISFIRGNQ LEDGSFQGDR
-CAL1_YEAST                   36  5.39e-07 LLPSSHQGHD VNRMAIIFYSISGL SIFDVNVSAK
+RATRABGERB                   66  2.71e-12 VMDLMGQLHR MNKEEILVFIKSCQ HECGGVSASI
+BET2_YEAST                  254  5.70e-12 SLAIIGRLDW INYEKLTEFILKCQ DEKKGGISDR
+RATRABGERB                  258  6.43e-12 SLKIIGRLHW IDREKLRSFILACQ DEETGGFADR
+RATRABGERB                  162  2.61e-11 TLALLGKLDA INVEKAIEFVLSCM NFDGGFGCRP
+CAL1_YEAST                  190  6.30e-11 CRSKEDFDEY IDTEKLLGYIMSQQ CYNGAFGAHN
+RAM1_YEAST                  278  2.70e-10 SLAILRSMDQ INVEKLLEWSSARQ LQEERGFCGR
+PFTB_RAT                    172  4.03e-10 IIGTEEAYNV INREKLLQYLYSLK QPDGSFLMHV
+RATRABGERB                  114  1.27e-09 ILTLYDSIHV INVDKVVAYVQSLQ KEDGSFAGDI
+BET2_YEAST                    7  3.17e-09     MSGSLT LLKEKHIRYIESLD TNKHNFEYWL
+PFTB_RAT                    268  6.39e-09 ALVILKKERS LNLKSLLQWVTSRQ MRFEGGFQGR
+RAM1_YEAST                  414  6.96e-09 DVNPVYGLPI ENVRKIIHYFKSNL SSPS      
+CAL1_YEAST                  126  1.06e-08 LRDYEYFETI LDKRSLARFVSKCQ RPDRGSFVSC
+PFTB_RAT                    220  1.26e-08 VASLTNIITP DLFEGTAEWIARCQ NWEGGIGGVP
+BET2_YEAST                   55  1.37e-08 ALCVLDSPET FVKEEVISFVLSCW DDKYGAFAPF
+RAM1_YEAST                  229  2.07e-08 IATLLNILTE ELTEGVLNYLKNCQ NYEGGFGSCP
+RAM1_YEAST                  330  4.96e-08 ILEAFGYGQC FNKHALRDYILYCC QEKEQPGLRD
+RATRABGERB                   18  1.15e-07 VTIKSDAPDT LLLEKHADYIASYG SKKDDYEYCM
+RAM1_YEAST                  180  1.44e-07 CDNIDGCWDR IDRKGIYQWLISLK EPNGGFKTCL
+PFTB_RAT                     73  1.55e-07 KFNHLVPRLV LQREKHFHYLKRGL RQLTDAYECL
+BET2_YEAST                  107  1.93e-07 TYDALDVLGK DRKVRLISFIRGNQ LEDGSFQGDR
+CAL1_YEAST                   36  5.20e-07 LLPSSHQGHD VNRMAIIFYSISGL SIFDVNVSAK
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -358,11 +358,11 @@ CAL1_YEAST                   36  5.39e-07 LLPSSHQGHD VNRMAIIFYSISGL SIFDVNVSAK
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-RATRABGERB                        1.1e-07  17_[2]_34_[2]_34_[2]_34_[2]_82_[2]_60
+RATRABGERB                        1.2e-07  17_[2]_34_[2]_34_[2]_34_[2]_82_[2]_60
 BET2_YEAST                        1.4e-08  6_[2]_34_[2]_38_[2]_133_[2]_58
-CAL1_YEAST                          1e-08  35_[2]_76_[2]_50_[2]_173
-RAM1_YEAST                        5.1e-08  179_[2]_35_[2]_35_[2]_38_[2]_70_[2]_4
-PFTB_RAT                          1.1e-08  72_[2]_85_[2]_34_[2]_34_[2]_156
+CAL1_YEAST                        1.1e-08  35_[2]_76_[2]_50_[2]_173
+RAM1_YEAST                          5e-08  179_[2]_35_[2]_35_[2]_38_[2]_70_[2]_4
+PFTB_RAT                          1.3e-08  72_[2]_85_[2]_34_[2]_34_[2]_156
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -443,7 +443,7 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 
 
 
-Time 10.38 secs.
+Time 13.99 secs.
 
 ********************************************************************************
 
@@ -457,11 +457,11 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-RAM1_YEAST                       1.16e-19  144_[1(9.03e-17)]_5_[2(1.49e-07)]_4_[1(1.85e-13)]_1_[2(1.97e-08)]_4_[1(5.65e-17)]_1_[2(2.53e-10)]_4_[1(2.98e-16)]_4_[2(5.14e-08)]_5_[1(4.50e-13)]_35_[2(7.21e-09)]_4
-PFTB_RAT                         6.34e-22  72_[2(1.60e-07)]_51_[1(2.31e-19)]_4_[2(4.59e-10)]_3_[1(3.38e-14)]_1_[2(1.10e-08)]_3_[1(1.48e-19)]_1_[2(6.61e-09)]_4_[1(2.72e-16)]_32_[1(6.69e-15)]_60
-BET2_YEAST                       2.31e-26  6_[2(3.00e-09)]_3_[1(2.85e-10)]_1_[2(1.42e-08)]_4_[1(7.38e-14)]_4_[2(2.00e-07)]_3_[1(3.19e-17)]_18_[1(2.66e-18)]_21_[1(7.53e-22)]_1_[2(5.18e-12)]_4_[1(6.82e-17)]_24
-RATRABGERB                       8.38e-26  17_[2(1.11e-07)]_34_[2(2.77e-12)]_3_[1(2.09e-14)]_1_[2(1.20e-09)]_3_[1(1.04e-18)]_1_[2(2.69e-11)]_3_[1(6.13e-19)]_18_[1(5.00e-21)]_1_[2(6.61e-12)]_4_[1(1.09e-17)]_26
-CAL1_YEAST                       6.10e-23  35_[2(5.39e-07)]_76_[2(1.01e-08)]_50_[2(6.50e-11)]_1_[1(1.26e-13)]_40_[1(1.33e-19)]_22_[1(4.19e-13)]_20
+RAM1_YEAST                       1.09e-19  144_[1(8.68e-17)]_5_[2(1.44e-07)]_4_[1(1.67e-13)]_1_[2(2.07e-08)]_4_[1(4.93e-17)]_1_[2(2.70e-10)]_4_[1(2.87e-16)]_4_[2(4.96e-08)]_5_[1(5.11e-13)]_35_[2(6.96e-09)]_4
+PFTB_RAT                         5.87e-22  72_[2(1.55e-07)]_51_[1(2.44e-19)]_4_[2(4.03e-10)]_3_[1(3.29e-14)]_1_[2(1.26e-08)]_3_[1(1.56e-19)]_1_[2(6.39e-09)]_4_[1(2.62e-16)]_32_[1(7.66e-15)]_60
+BET2_YEAST                       2.36e-26  6_[2(3.17e-09)]_3_[1(2.82e-10)]_1_[2(1.37e-08)]_4_[1(7.21e-14)]_4_[2(1.93e-07)]_3_[1(2.77e-17)]_18_[1(2.53e-18)]_21_[1(6.98e-22)]_1_[2(5.70e-12)]_4_[1(7.19e-17)]_24
+RATRABGERB                       7.64e-26  17_[2(1.15e-07)]_34_[2(2.71e-12)]_3_[1(2.21e-14)]_1_[2(1.27e-09)]_3_[1(8.90e-19)]_1_[2(2.61e-11)]_3_[1(6.47e-19)]_18_[1(4.67e-21)]_1_[2(6.43e-12)]_4_[1(1.27e-17)]_26
+CAL1_YEAST                       5.59e-23  35_[2(5.20e-07)]_76_[2(1.06e-08)]_50_[2(6.30e-11)]_1_[1(1.14e-13)]_40_[1(1.25e-19)]_22_[1(4.42e-13)]_20
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -471,6 +471,6 @@ CAL1_YEAST                       6.10e-23  35_[2(5.39e-07)]_76_[2(1.01e-08)]_50_
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tryptophan.gs.washington.edu
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************

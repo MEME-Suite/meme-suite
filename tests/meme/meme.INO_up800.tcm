@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2008-01-04 17:13:13 -0800 (Fri, 04 Jan 2008))
+MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/INO_up800.s
+DATAFILE= /home/t.bailey/MEME/trunk/scripts/../tests/common/INO_up800.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/INO_up800.s -text -mod tcm -dna -revcomp -bfile /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/trunk/scripts/../tests/common/INO_up800.s -text -mod tcm -dna -revcomp -bfile /home/t.bailey/MEME/trunk/scripts/../tests/common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -61,7 +61,7 @@ strands: + -
 sample: seed=            0    seqfrac=         1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
-Background letter frequencies (from /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/yeast.nc.6.freq):
+Background letter frequencies (from /home/t.bailey/MEME/trunk/scripts/../tests/common/yeast.nc.6.freq):
 A 0.324 C 0.176 G 0.176 T 0.324 
 ********************************************************************************
 
@@ -100,16 +100,16 @@ sequence                       C
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value                Site   
 -------------            ------  ----- ---------            -------------
-FAS1                         +     95  3.25e-09 GGCCAAAAAC TTCACATGCCGCC CAGCCAAGCA
-INO1                         -    619  3.10e-08 GACAATACTT TTCACATGCCGCA TTTAGCCGCC
-CHO1                         +    640  7.29e-08 CCTTTGAGCT TTCACATGGACCC ATCTAAAGAT
-INO1                         +    687  1.71e-07 ACTTATTTAA TTCACATGGAGCA GAGAAAGCGC
-ACC1                         +     83  1.87e-07 CGTTAAAATC TTCACATGGCCCG GCCGCGCGCG
-CHO1                         +    611  3.40e-07 ACTTTGAACG TTCACACGGCACC CTCACGCCTT
-FAS2                         +    567  4.13e-07 CTCCCGCGTT TTCACATGCTACC TCATTCGCCT
-CHO2                         +    354  4.13e-07 TGCCACACTT TTCTCATGCCGCA TTCATTATTC
-INO1                         -    570  2.23e-06 CTCCGCATAT TTCACATTCAACA CTTTCGATTC
-OPI3                         -    584  2.42e-06 GGTGCAACTT TCCACATGCACTC TCATTGACAC
+FAS1                         +     95  3.29e-09 GGCCAAAAAC TTCACATGCCGCC CAGCCAAGCA
+INO1                         -    619  3.13e-08 GACAATACTT TTCACATGCCGCA TTTAGCCGCC
+CHO1                         +    640  7.37e-08 CCTTTGAGCT TTCACATGGACCC ATCTAAAGAT
+INO1                         +    687  1.72e-07 ACTTATTTAA TTCACATGGAGCA GAGAAAGCGC
+ACC1                         +     83  1.88e-07 CGTTAAAATC TTCACATGGCCCG GCCGCGCGCG
+CHO1                         +    611  3.43e-07 ACTTTGAACG TTCACACGGCACC CTCACGCCTT
+FAS2                         +    567  4.16e-07 CTCCCGCGTT TTCACATGCTACC TCATTCGCCT
+CHO2                         +    354  4.16e-07 TGCCACACTT TTCTCATGCCGCA TTCATTATTC
+INO1                         -    570  2.24e-06 CTCCGCATAT TTCACATTCAACA CTTTCGATTC
+OPI3                         -    584  2.44e-06 GGTGCAACTT TCCACATGCACTC TCATTGACAC
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -117,12 +117,12 @@ OPI3                         -    584  2.42e-06 GGTGCAACTT TCCACATGCACTC TCATTGA
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-FAS1                              3.2e-09  94_[+1]_693
+FAS1                              3.3e-09  94_[+1]_693
 INO1                              2.2e-06  569_[-1]_36_[-1]_55_[+1]_101
 CHO1                              3.4e-07  610_[+1]_16_[+1]_148
 ACC1                              1.9e-07  82_[+1]_705
-FAS2                              4.1e-07  566_[+1]_221
-CHO2                              4.1e-07  353_[+1]_434
+FAS2                              4.2e-07  566_[+1]_221
+CHO2                              4.2e-07  353_[+1]_434
 OPI3                              2.4e-06  583_[-1]_204
 --------------------------------------------------------------------------------
 
@@ -191,7 +191,7 @@ TTCACATG[CG][CA][GAC]C[CA]
 
 
 
-Time 62.23 secs.
+Time 92.71 secs.
 
 ********************************************************************************
 
@@ -230,32 +230,32 @@ sequence                   C       G  T  G   CTC
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value                        Site           
 -------------            ------  ----- ---------            -----------------------------
-INO1                         +    490  3.79e-13 ATTATTGCCT TTTTCTTCGTTCCTTTTGTTCTTCACGTC CTTTTTATGA
-FAS2                         -    185  2.63e-08 CAACATCTAA TCTTGTTCTTTCTTGCTTTTCTGGCACTC TTGACGGCTT
-FAS1                         +    353  2.63e-08 CTCCAAACAC TTTTCCTTTTTCCTTCTATTCTGCAGGAC CAACTAAAAC
-ACC1                         +    298  5.49e-08 TGTTCTGCTC TCTTCAATTTTCCTTTCCTTATTCTACTC TTTTTATCCC
-INO1                         +    761  6.18e-08 ATTGGAGCTT TCGTCACCTTTTTTTGGCTTGTTCTGTTG TCGGGTTCCT
-FAS2                         +    244  7.80e-08 TTCGCCATCA TTGTAGTCGTTGTTGTTGTCGTTGTTGTC CCAGCCGTTG
+INO1                         +    490  3.82e-13 ATTATTGCCT TTTTCTTCGTTCCTTTTGTTCTTCACGTC CTTTTTATGA
+FAS2                         -    185  2.64e-08 CAACATCTAA TCTTGTTCTTTCTTGCTTTTCTGGCACTC TTGACGGCTT
+FAS1                         +    353  2.64e-08 CTCCAAACAC TTTTCCTTTTTCCTTCTATTCTGCAGGAC CAACTAAAAC
+ACC1                         +    298  5.51e-08 TGTTCTGCTC TCTTCAATTTTCCTTTCCTTATTCTACTC TTTTTATCCC
+INO1                         +    761  6.20e-08 ATTGGAGCTT TCGTCACCTTTTTTTGGCTTGTTCTGTTG TCGGGTTCCT
+FAS2                         +    244  7.83e-08 TTCGCCATCA TTGTAGTCGTTGTTGTTGTCGTTGTTGTC CCAGCCGTTG
 ACC1                         -    349  1.10e-07 AATTAGGGAA TTGGCTTTGTTGTTTTTTATCTTCAGGTA AACTGTACGA
-ACC1                         +    731  2.35e-07 AATAACCGAT TCGTCTTCTAGCTTAATTTTTTTCCGTTC CCGAAACAGC
-ACC1                         +    269  2.89e-07 ACTGTCACAA TTGTTATCGGTTCTACAATTGTTCTGCTC TCTTCAATTT
-INO1                         +     93  4.79e-07 GGACGACTTG TTGTTAATGGTTTTGGCGGTTTTCATTCC CCCAGTGGCC
-INO1                         +    637  5.83e-07 GTGAAAAGTA TTGTCTATTTTATCTTCATCCTTCTTTCC CAGAATATTG
-CHO2                         -     63  8.53e-07 TAAGAACTTG TTTGATCATATCTTGTTGGTTTTCAGGTA GTAATTGCAG
+ACC1                         +    731  2.36e-07 AATAACCGAT TCGTCTTCTAGCTTAATTTTTTTCCGTTC CCGAAACAGC
+ACC1                         +    269  2.90e-07 ACTGTCACAA TTGTTATCGGTTCTACAATTGTTCTGCTC TCTTCAATTT
+INO1                         +     93  4.81e-07 GGACGACTTG TTGTTAATGGTTTTGGCGGTTTTCATTCC CCCAGTGGCC
+INO1                         +    637  5.85e-07 GTGAAAAGTA TTGTCTATTTTATCTTCATCCTTCTTTCC CAGAATATTG
+CHO2                         -     63  8.56e-07 TAAGAACTTG TTTGATCATATCTTGTTGGTTTTCAGGTA GTAATTGCAG
 FAS1                         -    442  1.03e-06 CAATACCTTT TTTTTTCTTATATTTTTAGTTTTCCCCTA TAACTTTGTT
-OPI3                         +    277  1.23e-06 TTCTTGTAAA GCTTCCCATTTGGTGGTCCCGTTCAACTC CGTCAGGTCT
-INO1                         +    245  1.23e-06 ATGAAACGAG TAGTGAACGTTCGTACGATCTTTCACGCA GACATGCGAC
+OPI3                         +    277  1.24e-06 TTCTTGTAAA GCTTCCCATTTGGTGGTCCCGTTCAACTC CGTCAGGTCT
+INO1                         +    245  1.24e-06 ATGAAACGAG TAGTGAACGTTCGTACGATCTTTCACGCA GACATGCGAC
 INO1                         +    177  1.35e-06 ACTATTGAAC TTACTTCTCTTCCTACTGTTATTCTTCCC AGCAATCATT
 CHO2                         +    624  1.35e-06 TTTGATTAGT TTATCTTCTTTTCTTCATTTTATCCCCTA ATTTTATACG
 FAS2                         +    385  1.76e-06 CTTTACTATA TTTCCTAAATTTTCTCTGGTCTGCAGGCC AAAAACAACA
 CHO2                         +    504  1.76e-06 ATACAGATTC TTTCCACTGTGTTCCCTTTTATTCCCTTC TCATGTGAAG
 OPI3                         -    771  2.09e-06          C GCTTGACTTGCGCTATTCTTGTTGTCTTC AATTGCTGTT
 FAS1                         +    525  2.69e-06 AAAAAGTACA TTGGGCCTTTTCATACTTGTTATCACTTA CATTACAAAG
-FAS2                         -    108  4.37e-06 GTCGAGTTGA GCGTCTTCAACGTTCTTGTCGATGACGTC TACGTTTTCT
-OPI3                         +    399  5.52e-06 CATTGGTGGC TAGTCCATCTTCGAATTCTTCTTCATCGC GACGGGAATT
-OPI3                         +    529  6.43e-06 GCCGCCGTAT AATTCGACTTCCTTGTTGTTCATGCTTCC TTGATGACCA
-CHO1                         +    738  6.93e-06 TTGTGGGTGA TTGTCATTTTTAGTTGTCTATTTGATTCA ATCAAAAAAC
-CHO1                         -     34  6.93e-06 AGGCCATATT TTGGTGATTATTTTGCTGCTGATCAAGTG TCAAATAATA
+FAS2                         -    108  4.38e-06 GTCGAGTTGA GCGTCTTCAACGTTCTTGTCGATGACGTC TACGTTTTCT
+OPI3                         +    399  5.54e-06 CATTGGTGGC TAGTCCATCTTCGAATTCTTCTTCATCGC GACGGGAATT
+OPI3                         +    529  6.45e-06 GCCGCCGTAT AATTCGACTTCCTTGTTGTTCATGCTTCC TTGATGACCA
+CHO1                         +    738  6.95e-06 TTGTGGGTGA TTGTCATTTTTAGTTGTCTATTTGATTCA ATCAAAAAAC
+CHO1                         -     34  6.95e-06 AGGCCATATT TTGGTGATTATTTTGCTGCTGATCAAGTG TCAAATAATA
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -263,14 +263,14 @@ CHO1                         -     34  6.93e-06 AGGCCATATT TTGGTGATTATTTTGCTGCTG
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-INO1                              1.3e-06  92_[+2]_55_[+2]_39_[+2]_216_[+2]_
+INO1                              1.4e-06  92_[+2]_55_[+2]_39_[+2]_216_[+2]_
                                            118_[+2]_95_[+2]_11
 FAS2                              1.8e-06  107_[-2]_48_[-2]_30_[+2]_112_[+2]_387
 FAS1                                1e-06  352_[+2]_60_[-2]_54_[+2]_247
-ACC1                              2.3e-07  268_[+2]_[+2]_22_[-2]_353_[+2]_41
+ACC1                              2.4e-07  268_[+2]_[+2]_22_[-2]_353_[+2]_41
 CHO2                              1.8e-06  62_[-2]_412_[+2]_91_[+2]_148
 OPI3                              6.4e-06  276_[+2]_93_[+2]_101_[+2]_213_[-2]_1
-CHO1                              6.9e-06  33_[-2]_675_[+2]_34
+CHO1                                7e-06  33_[-2]_675_[+2]_34
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -386,7 +386,7 @@ T[TC][GT]TC[TA][TAC][TC][TG]TT[CT][TC]T[TAG][TC]T[GCT]TT[CTG]TT[CG][ATC][CGT][GT
 
 
 
-Time 122.97 secs.
+Time 183.23 secs.
 
 ********************************************************************************
 
@@ -400,13 +400,13 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-CHO1                             1.79e-05  33_[-2(6.93e-06)]_548_[+1(3.40e-07)]_16_[+1(7.29e-08)]_85_[+2(6.93e-06)]_34
-CHO2                             1.28e-05  62_[-2(8.53e-07)]_262_[+1(4.13e-07)]_137_[+2(1.76e-06)]_91_[+2(1.35e-06)]_148
-FAS1                             4.84e-09  94_[+1(3.25e-09)]_245_[+2(2.63e-08)]_60_[-2(1.03e-06)]_54_[+2(2.69e-06)]_247
-FAS2                             4.87e-07  107_[-2(4.37e-06)]_48_[-2(2.63e-08)]_30_[+2(7.80e-08)]_112_[+2(1.76e-06)]_153_[+1(4.13e-07)]_221
-ACC1                             4.62e-07  82_[+1(1.87e-07)]_173_[+2(2.89e-07)]_[+2(5.49e-08)]_22_[-2(1.10e-07)]_353_[+2(2.35e-07)]_41
-INO1                             9.20e-13  92_[+2(4.79e-07)]_55_[+2(1.35e-06)]_39_[+2(1.23e-06)]_216_[+2(3.79e-13)]_51_[-1(2.23e-06)]_36_[-1(3.10e-08)]_5_[+2(5.83e-07)]_21_[+1(1.71e-07)]_61_[+2(6.18e-08)]_11
-OPI3                             9.30e-05  276_[+2(1.23e-06)]_93_[+2(5.52e-06)]_101_[+2(6.43e-06)]_26_[-1(2.42e-06)]_174_[-2(2.09e-06)]_1
+CHO1                             1.81e-05  33_[-2(1.39e-05)]_548_[+1(6.86e-07)]_16_[+1(1.47e-07)]_85_[+2(1.39e-05)]_34
+CHO2                             1.30e-05  62_[-2(1.71e-06)]_262_[+1(8.32e-07)]_137_[+2(3.52e-06)]_91_[+2(2.70e-06)]_148
+FAS1                             4.92e-09  94_[+1(6.57e-09)]_245_[+2(5.28e-08)]_60_[-2(2.06e-06)]_54_[+2(5.39e-06)]_247
+FAS2                             4.93e-07  107_[-2(8.76e-06)]_48_[-2(5.28e-08)]_30_[+2(1.57e-07)]_112_[+2(3.52e-06)]_153_[+1(8.32e-07)]_221
+ACC1                             4.67e-07  82_[+1(3.77e-07)]_173_[+2(5.81e-07)]_[+2(1.10e-07)]_22_[-2(2.20e-07)]_353_[+2(4.71e-07)]_41
+INO1                             9.37e-13  92_[+2(9.62e-07)]_55_[+2(2.70e-06)]_39_[+2(2.47e-06)]_216_[+2(7.64e-13)]_51_[-1(4.48e-06)]_36_[-1(6.26e-08)]_5_[+2(1.17e-06)]_21_[+1(3.44e-07)]_61_[+2(1.24e-07)]_11
+OPI3                             9.38e-05  276_[+2(2.47e-06)]_93_[+2(1.11e-05)]_101_[+2(1.29e-05)]_26_[-1(4.88e-06)]_174_[-2(4.18e-06)]_1
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -416,6 +416,6 @@ OPI3                             9.30e-05  276_[+2(1.23e-06)]_93_[+2(5.52e-06)]_
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tryptophan.gs.washington.edu
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************

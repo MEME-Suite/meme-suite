@@ -29,8 +29,11 @@
    p-value is known and return it in r
 */ 
 #define EV(pvalue, n, r) \
-        (r) = (pvalue) * (n);		/* good approximation if small */ \
-        if (r > .001) (r) = 1.0 - pow((1.0 - (pvalue)), (double)(n));
+  { \
+    double __ev_tmp__ = (pvalue) * (n);	/* good approximation if small */ \
+    (r) = __ev_tmp__ <= 0.001 ? \
+    __ev_tmp__: 1.0 - pow((1.0 - (pvalue)), (double)(n)); \
+  }
 
 /*
 	Data definitions 

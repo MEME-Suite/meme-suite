@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.0.0 (Release date: 2008-01-04 17:13:13 -0800 (Fri, 04 Jan 2008))
+MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/INO_up800.s
+DATAFILE= /home/t.bailey/MEME/trunk/scripts/../tests/common/INO_up800.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -44,7 +44,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/INO_up800.s -text -mod zoops -dna -revcomp -bfile /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/trunk/scripts/../tests/common/INO_up800.s -text -mod zoops -dna -revcomp -bfile /home/t.bailey/MEME/trunk/scripts/../tests/common/yeast.nc.6.freq -x_branch -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -61,7 +61,7 @@ strands: + -
 sample: seed=            0    seqfrac=         1
 Letter frequencies in dataset:
 A 0.304 C 0.196 G 0.196 T 0.304 
-Background letter frequencies (from /net/noble/vol1/home/cegrant/workspace/meme-trunk/scripts/../tests/common/yeast.nc.6.freq):
+Background letter frequencies (from /home/t.bailey/MEME/trunk/scripts/../tests/common/yeast.nc.6.freq):
 A 0.324 C 0.176 G 0.176 T 0.324 
 ********************************************************************************
 
@@ -100,13 +100,13 @@ sequence                            T
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value                  Site     
 -------------            ------  ----- ---------            -----------------
-INO1                         +    619  4.59e-10 GGCGGCTAAA TGCGGCATGTGAAAAGT ATTGTCTATT
-FAS1                         -     91  6.05e-09 TGCTTGGCTG GGCGGCATGTGAAGTTT TTGGCCGTCG
-CHO2                         -    350  6.45e-09 GAATAATGAA TGCGGCATGAGAAAAGT GTGGCAATTG
-ACC1                         -     79  1.18e-08 CGCGCGCGGC CGGGCCATGTGAAGATT TTAACGGGCG
-CHO1                         -    636  1.18e-08 ATCTTTAGAT GGGTCCATGTGAAAGCT CAAAGGCGTG
-OPI3                         +    584  3.80e-08 GTGTCAATGA GAGTGCATGTGGAAAGT TGCACCGGTT
-FAS2                         -    563  5.62e-08 AGGCGAATGA GGTAGCATGTGAAAACG CGGGAGATAA
+INO1                         +    619  4.64e-10 GGCGGCTAAA TGCGGCATGTGAAAAGT ATTGTCTATT
+FAS1                         -     91  6.11e-09 TGCTTGGCTG GGCGGCATGTGAAGTTT TTGGCCGTCG
+CHO2                         -    350  6.52e-09 GAATAATGAA TGCGGCATGAGAAAAGT GTGGCAATTG
+ACC1                         -     79  1.20e-08 CGCGCGCGGC CGGGCCATGTGAAGATT TTAACGGGCG
+CHO1                         -    636  1.20e-08 ATCTTTAGAT GGGTCCATGTGAAAGCT CAAAGGCGTG
+OPI3                         +    584  3.84e-08 GTGTCAATGA GAGTGCATGTGGAAAGT TGCACCGGTT
+FAS2                         -    563  5.67e-08 AGGCGAATGA GGTAGCATGTGAAAACG CGGGAGATAA
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -120,7 +120,7 @@ CHO2                              6.5e-09  349_[-1]_434
 ACC1                              1.2e-08  78_[-1]_705
 CHO1                              1.2e-08  635_[-1]_148
 OPI3                              3.8e-08  583_[+1]_200
-FAS2                              5.6e-08  562_[-1]_221
+FAS2                              5.7e-08  562_[-1]_221
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -193,7 +193,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 7 E= 2.6e-002
 
 
 
-Time 22.90 secs.
+Time 31.40 secs.
 
 ********************************************************************************
 
@@ -232,13 +232,13 @@ sequence
 --------------------------------------------------------------------------------
 Sequence name            Strand  Start   P-value               Site 
 -------------            ------  ----- ---------            ----------
-OPI3                         -    186  3.24e-07 GAAAACCAGA TCTGGCACAG ACCGTTGTCA
-ACC1                         +    232  3.24e-07 CCAGTCGTAT TCTGGCACAG TATAGCCTAG
-CHO1                         -    559  3.24e-07 ATATTCAGTG TCTGGCACAG AAGTCTGCAC
-FAS1                         +     44  5.11e-06 TACACGAGGT GCAGGCACGG TTCACTACTC
-FAS2                         -    185  6.90e-06 TTCTTGCTTT TCTGGCACTC TTGACGGCTT
-CHO2                         -    413  6.90e-06 TTTTGCCGTT TCTGGCATCG CCGTTCATTT
-INO1                         +    332  8.10e-06 CAGAGGAATC TCAAGCACAG CCTCCAGCAT
+OPI3                         -    186  3.28e-07 GAAAACCAGA TCTGGCACAG ACCGTTGTCA
+ACC1                         +    232  3.28e-07 CCAGTCGTAT TCTGGCACAG TATAGCCTAG
+CHO1                         -    559  3.28e-07 ATATTCAGTG TCTGGCACAG AAGTCTGCAC
+FAS1                         +     44  5.16e-06 TACACGAGGT GCAGGCACGG TTCACTACTC
+FAS2                         -    185  6.97e-06 TTCTTGCTTT TCTGGCACTC TTGACGGCTT
+CHO2                         -    413  6.97e-06 TTTTGCCGTT TCTGGCATCG CCGTTCATTT
+INO1                         +    332  8.18e-06 CAGAGGAATC TCAAGCACAG CCTCCAGCAT
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -246,13 +246,13 @@ INO1                         +    332  8.10e-06 CAGAGGAATC TCAAGCACAG CCTCCAGCAT
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-OPI3                              3.2e-07  185_[-2]_605
-ACC1                              3.2e-07  231_[+2]_559
-CHO1                              3.2e-07  558_[-2]_232
-FAS1                              5.1e-06  43_[+2]_747
-FAS2                              6.9e-06  184_[-2]_606
-CHO2                              6.9e-06  412_[-2]_378
-INO1                              8.1e-06  331_[+2]_459
+OPI3                              3.3e-07  185_[-2]_605
+ACC1                              3.3e-07  231_[+2]_559
+CHO1                              3.3e-07  558_[-2]_232
+FAS1                              5.2e-06  43_[+2]_747
+FAS2                                7e-06  184_[-2]_606
+CHO2                                7e-06  412_[-2]_378
+INO1                              8.2e-06  331_[+2]_459
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -311,7 +311,7 @@ TC[TA]GGCACAG
 
 
 
-Time 45.61 secs.
+Time 62.39 secs.
 
 ********************************************************************************
 
@@ -325,13 +325,13 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-CHO1                             1.86e-07  558_[-2(3.24e-07)]_38_[-1(2.42e-05)]_12_[-1(1.18e-08)]_148
-CHO2                             1.87e-06  349_[-1(6.45e-09)]_46_[-2(6.90e-06)]_378
-FAS1                             1.33e-06  43_[+2(5.11e-06)]_37_[-1(6.05e-09)]_693
-FAS2                             1.42e-05  184_[-2(6.90e-06)]_368_[-1(5.62e-08)]_221
-ACC1                             1.86e-07  78_[-1(1.18e-08)]_136_[+2(3.24e-07)]_559
-INO1                             1.79e-07  331_[+2(8.10e-06)]_207_[+1(9.58e-05)]_4_[+1(5.28e-05)]_32_[+1(4.59e-10)]_165
-OPI3                             5.60e-07  185_[-2(3.24e-07)]_388_[+1(3.80e-08)]_32_[-1(3.59e-05)]_151
+CHO1                             1.89e-07  558_[-2(6.55e-07)]_38_[-1(4.86e-05)]_12_[-1(2.39e-08)]_148
+CHO2                             1.91e-06  349_[-1(1.30e-08)]_46_[-2(1.39e-05)]_378
+FAS1                             1.35e-06  43_[+2(1.03e-05)]_37_[-1(1.22e-08)]_693
+FAS2                             1.45e-05  184_[-2(1.39e-05)]_368_[-1(1.13e-07)]_221
+ACC1                             1.89e-07  78_[-1(2.39e-08)]_136_[+2(6.55e-07)]_559
+INO1                             1.82e-07  331_[+2(1.64e-05)]_277_[+1(9.27e-10)]_165
+OPI3                             5.70e-07  185_[-2(6.55e-07)]_388_[+1(7.67e-08)]_32_[-1(7.23e-05)]_151
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -341,6 +341,6 @@ OPI3                             5.60e-07  185_[-2(3.24e-07)]_388_[+1(3.80e-08)]
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tryptophan.gs.washington.edu
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************

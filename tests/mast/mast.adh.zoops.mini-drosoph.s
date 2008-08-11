@@ -303,6 +303,6 @@ gi|7289301|gb|AE002567.1|AE002567
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 1.635751 secs.
+Time 1.711740 secs.
 
 mast meme/meme.adh.zoops -stdin -dna -seqp

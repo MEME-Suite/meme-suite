@@ -109,11 +109,11 @@ SECTION II: MOTIF DIAGRAMS
 
 SEQUENCE NAME                      E-VALUE   MOTIF DIAGRAM
 -------------                      --------  -------------
-INO1                                6.2e-06  282_[-2]_277_[+1]_32_[+1]_165
+INO1                                6.2e-06  282_[-2]_326_[+1]_165
 ACC1                                6.2e-06  78_[-1]_136_[+2]_559
 CHO1                                6.2e-06  152_[+2]_396_[-2]_38_[-1]_12_
                                              [-1]_148
-OPI3                                1.7e-05  185_[-2]_388_[+1]_32_[-1]_151
+OPI3                                1.7e-05  185_[-2]_388_[+1]_200
 FAS1                                  8e-05  43_[+2]_37_[-1]_693
 CHO2                                0.00011  349_[-1]_46_[-2]_378
 FAS2                                0.00072  184_[-2]_368_[-1]_221
@@ -152,23 +152,17 @@ SECTION III: ANNOTATED SEQUENCES
 INO1
   sequence of the region upstream from YJL153C
   LENGTH = 800  COMBINED P-VALUE = 8.79e-07  E-VALUE =  6.2e-06
-  DIAGRAM: 282_[-2]_277_[+1]_32_[+1]_165
+  DIAGRAM: 282_[-2]_326_[+1]_165
 
 
                                                               [-2]
-                                                              1.8e-05
+                                                              3.7e-05
                                                               CTGTGCCAGA
                                                               +++ +++ ++
 226  ACGTTGTATATGAAACGAGTAGTGAACGTTCGTACGATCTTTCACGCAGACATGCGACTGCGCCCGCCGTAGACC
 
-                                                 [+1]
-                                                 8.5e-05
-                                                 GGCGGCATGTGAAAAGT
-                                                  +  + ++++++++  +
-526  TGAAATACGTGCCGGTGTTCCGGGGTTGGATGCGGAATCGAAAGTGTTGAATGTGAAATATGCGGAGGCCAAGTA
-
                        [+1]
-                       1.1e-09
+                       2.2e-09
                        GGCGGCATGTGAAAAGT
                         ++++++++++++++++
 601  TGCGCTTCGGCGGCTAAATGCGGCATGTGAAAAGTATTGTCTATTTTATCTTCATCCTTCTTTCCCAGAATATTG
@@ -181,13 +175,13 @@ ACC1
 
 
         [-1]
-        2.7e-08
+        5.4e-08
         ACTTTTCACATGCCGCC
         + ++++++++++++++
 76   TAAAATCTTCACATGGCCCGGCCGCGCGCGCGTTGTGCCAACAAGTCGCAGTCGAAATTCAACCGCTCATTGCCA
 
            [+2]
-           7.4e-07
+           1.5e-06
            TCTGGCACAG
            ++++++++++
 226  TCGTATTCTGGCACAGTATAGCCTAGCACAATCACTGTCACAATTGTTATCGGTTCTACAATTGTTCTGCTCTCT
@@ -200,19 +194,19 @@ CHO1
 
 
        [+2]
-       3.8e-05
+       7.7e-05
        TCTGGCACAG
        ++++++ +
 151  CGTCTGGCGCCCTTCCCATTCCGAACCATGTTATATTGAACCATCTGGCGACAAGCAGTATTAAGCATAATACAT
 
                                       [-2]
-                                      7.4e-07
+                                      1.5e-06
                                       CTGTGCCAGA
                                       ++++++++++
 526  CAATCCCCACTCCTTCTCAATGTGTGCAGACTTCTGTGCCAGACACTGAATATATATCAGTAATTGGTCAAAATC
 
            [-1]                         [-1]
-           3.9e-05                      2.7e-08
+           7.8e-05                      5.4e-08
            ACTTTTCACATGCCGCC            ACTTTTCACATGCCGCC
            +   ++++++ +++ ++            ++ ++++++++++ +++
 601  ACTTTGAACGTTCACACGGCACCCTCACGCCTTTGAGCTTTCACATGGACCCATCTAAAGATGAAGATCCGTATT
@@ -221,26 +215,20 @@ CHO1
 OPI3
   sequence of the region upstream from YJR073C
   LENGTH = 800  COMBINED P-VALUE = 2.47e-06  E-VALUE =  1.7e-05
-  DIAGRAM: 185_[-2]_388_[+1]_32_[-1]_151
+  DIAGRAM: 185_[-2]_388_[+1]_200
 
 
                                         [-2]
-                                        7.4e-07
+                                        1.5e-06
                                         CTGTGCCAGA
                                         ++++++++++
 151  GTTAATCTGATCAACGCTACGCCGATGACAACGGTCTGTGCCAGATCTGGTTTTCCCCACTTATTTGCTACTTCC
 
                                                                [+1]
-                                                               8.1e-08
+                                                               1.6e-07
                                                                GGCGGCATGTGAAAAGT
                                                                + + +++++++ +++++
 526  TATAATTCGACTTCCTTGTTGTTCATGCTTCCTTGATGACCAGGGTAGGTGTCAATGAGAGTGCATGTGGAAAGT
-
-                                     [-1]
-                                     5.9e-05
-                                     ACTTTTCACATGCCGCC
-                                     + ++++++ ++++   +
-601  TGCACCGGTTGTGAAATATGAGAAGCCTTTTCAATCTTCATATGCAAACCCACACATGCATCGTTGGTTTCTGTC
 
 
 FAS1
@@ -249,13 +237,13 @@ FAS1
   DIAGRAM: 43_[+2]_37_[-1]_693
 
                                                 [+2]
-                                                2.2e-05
+                                                4.3e-05
                                                 TCTGGCACAG
                                                 ++ +++++ +
 1    CCGGGTTATAGCAGCGTCTGCTCCGCATCACGATACACGAGGTGCAGGCACGGTTCACTACTCCCCTGGCCTCCA
 
                     [-1]
-                    1.4e-08
+                    2.9e-08
                     ACTTTTCACATGCCGCC
                     +  ++++++++++++++
 76   ACAAACGACGGCCAAAAACTTCACATGCCGCCCAGCCAAGCATAATTACGCAACAGCGATCTTTCCGTCGCACAA
@@ -268,13 +256,13 @@ CHO2
 
 
                                                       [-1]
-                                                      1.5e-08
+                                                      3.0e-08
                                                       ACTTTTCACATGCCGCC
                                                       +++++++ ++++++++
 301  ATATATATTTTTGCCTTGGTTTAAATTGGTCAAGACAGTCAATTGCCACACTTTTCTCATGCCGCATTCATTATT
 
                                           [-2]
-                                          2.9e-05
+                                          5.8e-05
                                           CTGTGCCAGA
                                           +  +++++++
 376  CGCGAAGTTTTCCACACAAAACTGTGAAAATGAACGGCGATGCCAGAAACGGCAAAACCTCAAATGTTAGATAAC
@@ -287,13 +275,13 @@ FAS2
 
 
                                        [-2]
-                                       2.9e-05
+                                       5.8e-05
                                        CTGTGCCAGA
                                          ++++++++
 151  AACAGGGTGTCGGTCATACCGATAAAGCCGTCAAGAGTGCCAGAAAAGCAAGAAAGAACAAGATTAGATGTTGGT
 
                                           [-1]
-                                          1.1e-07
+                                          2.3e-07
                                           ACTTTTCACATGCCGCC
                                            ++++++++++++  ++
 526  GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
@@ -302,6 +290,6 @@ FAS2
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.009998 secs.
+Time 0.010999 secs.
 
 mast meme/meme.INO_up800.oops
