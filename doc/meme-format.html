@@ -76,12 +76,15 @@
     <li>The motifs.  Motifs are printed with each row
     representing amino acid or nucleotide distribution at a particular position.
     Motifs are labeled by index, as <code>MOTIF X</code>.  
-    The header lines at the beginning of the letter-probability matrix 
+    The header lines at the beginning of the log-odds and letter-probability matrices 
     must be duplicated exactly,
     with the proper values for the alphabet length, number of sites, 
     motif width, and E-value. For example:
     <pre>
-    BL   MOTIF 1 width=19 seqs=5
+    log-odds matrix: alength= 4 w= 6 n= 1800 bayes= 9.81218 E= 1.3e+004 
+    </pre>
+    and
+    <pre>
     letter-probability matrix: alength= 20 w= 18 nsites= 818 E= 1.2e+002 
     </pre>
 
