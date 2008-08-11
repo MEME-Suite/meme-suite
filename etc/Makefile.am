@@ -183,4 +183,4 @@ CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(DATABASE_FILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              mast_config.xml.in meme_config.xml.in meme.xsl.in \
-             fimo-to-html.xsl fimo-to-text.xsl fimo-to-gff.xsl
+             cisml-to-html.xsl cisml-to-text.xsl cisml-to-gff.xsl

@@ -54,13 +54,13 @@ fi
 
 if test "x${autoconf_version}" = "xadd"; then
     echo "using m4"
-    aclocal -I m4
+    aclocal -I aclocal.m4
 else
     aclocal
 fi
 
 cp /usr/share/libtool/ltmain.sh config
 autoheader
-automake -a -c 
+automake -Wno-portability -a -c 
 autoconf
 

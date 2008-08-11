@@ -61,8 +61,6 @@ install-data-local:
 
 distdir = $(PACKAGE)_$(VERSION)
 
-EXTRA_DIST = bootstrap m4/functions.m4 m4/headers.m4
-
 distclean-local: clean-local
 clean-local: clean-ac
 clean-ac:
