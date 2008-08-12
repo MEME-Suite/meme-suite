@@ -593,7 +593,9 @@ AC_CONFIG_FILES([Makefile \
     website/scripts/Makefile \
     website/examples/Makefile \
     website/examples/glam2_example_output_files/Makefile \
+    website/examples/glam2scan_example_output_files/Makefile \
     website/examples/meme_example_output_files/Makefile \
+    website/examples/mast_example_output_files/Makefile \
     website/images/Makefile])
 AC_OUTPUT
 
