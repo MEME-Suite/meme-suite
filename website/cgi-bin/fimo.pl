@@ -53,7 +53,7 @@ sub print_form {
 
   # required left side: address, motifs
   my $motif_doc = "../doc/meme-format.html";
-  my $motif_example = "../examples/meme_example_output.html";
+  my $motif_example = "../examples/meme_example_output_files/meme.html";
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
