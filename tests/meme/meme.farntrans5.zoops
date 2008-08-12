@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/farntrans5.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -text /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/farntrans5.s -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/farntrans5.s -text -mod zoops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -120,11 +120,11 @@ sequence             MRES   C  ES  A T     QGN  K  HK
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                          Site            
 -------------             ----- ---------            --------------------------------
-BET2_YEAST                  219  6.40e-34 EEIGWWLCER QLPEGGLNGRPSKLPDVCYSWWVLSSLAIIGR LDWINYEKLT
-RATRABGERB                  223  1.24e-32 DLLGWWLCER QLPSGGLNGRPEKLPDVCYSWWVLASLKIIGR LHWIDREKLR
-PFTB_RAT                    282  3.57e-29 SLLQWVTSRQ MRFEGGFQGRCNKLVDGCYSFWQAGLLPLLHR ALHAQGDPAL
-RAM1_YEAST                  292  4.80e-27 KLLEWSSARQ LQEERGFCGRSNKLVDGCYSFWVGGSAAILEA FGYGQCFNKH
-CAL1_YEAST                  271  5.25e-27 FESELNASYD QSDDGGFQGRENKFADTCYAFWCLNSLHLLTK DWKMLCQTEL
+BET2_YEAST                  219  6.27e-34 EEIGWWLCER QLPEGGLNGRPSKLPDVCYSWWVLSSLAIIGR LDWINYEKLT
+RATRABGERB                  223  1.37e-32 DLLGWWLCER QLPSGGLNGRPEKLPDVCYSWWVLASLKIIGR LHWIDREKLR
+PFTB_RAT                    282  3.49e-29 SLLQWVTSRQ MRFEGGFQGRCNKLVDGCYSFWQAGLLPLLHR ALHAQGDPAL
+RAM1_YEAST                  292  4.70e-27 KLLEWSSARQ LQEERGFCGRSNKLVDGCYSFWVGGSAAILEA FGYGQCFNKH
+CAL1_YEAST                  271  5.14e-27 FESELNASYD QSDDGGFQGRENKFADTCYAFWCLNSLHLLTK DWKMLCQTEL
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -132,11 +132,11 @@ CAL1_YEAST                  271  5.25e-27 FESELNASYD QSDDGGFQGRENKFADTCYAFWCLNSL
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-BET2_YEAST                        6.4e-34  218_[1]_75
-RATRABGERB                        1.2e-32  222_[1]_77
-PFTB_RAT                          3.6e-29  281_[1]_124
-RAM1_YEAST                        4.8e-27  291_[1]_108
-CAL1_YEAST                        5.2e-27  270_[1]_74
+BET2_YEAST                        6.3e-34  218_[1]_75
+RATRABGERB                        1.4e-32  222_[1]_77
+PFTB_RAT                          3.5e-29  281_[1]_124
+RAM1_YEAST                        4.7e-27  291_[1]_108
+CAL1_YEAST                        5.1e-27  270_[1]_74
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -237,7 +237,7 @@ letter-probability matrix: alength= 20 w= 32 nsites= 5 E= 2.1e-031
 
 
 
-Time  1.99 secs.
+Time  2.91 secs.
 
 ********************************************************************************
 
@@ -293,10 +293,10 @@ sequence                   SS   V T T   K  PIVT PVLNYLKR Y Y     LV NS
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                                   Site                     
 -------------             ----- ---------            --------------------------------------------------
-RAM1_YEAST                  206  7.86e-45 NGGFKTCLEV GEVDTRGIYCALSIATLLNILTEELTEGVLNYLKNCQNYEGGFGSCPHVD EAHGGYTFCA
-BET2_YEAST                  132  2.04e-44 EDGSFQGDRF GEVDTRFVYTALSALSILGELTSEVVDPAVDFVLKCYNFDGGFGLCPNAE SHAAQAFTCL
-PFTB_RAT                    197  9.75e-44 PDGSFLMHVG GEVDVRSAYCAASVASLTNIITPDLFEGTAEWIARCQNWEGGIGGVPGME AHGGYTFCGL
-RATRABGERB                  139  7.41e-43 EDGSFAGDIW GEIDTRFSFCAVATLALLGKLDAINVEKAIEFVLSCMNFDGGFGCRPGSE SHAGQIYCCT
+RAM1_YEAST                  206  7.64e-45 NGGFKTCLEV GEVDTRGIYCALSIATLLNILTEELTEGVLNYLKNCQNYEGGFGSCPHVD EAHGGYTFCA
+BET2_YEAST                  132  2.21e-44 EDGSFQGDRF GEVDTRFVYTALSALSILGELTSEVVDPAVDFVLKCYNFDGGFGLCPNAE SHAAQAFTCL
+PFTB_RAT                    197  9.48e-44 PDGSFLMHVG GEVDVRSAYCAASVASLTNIITPDLFEGTAEWIARCQNWEGGIGGVPGME AHGGYTFCGL
+RATRABGERB                  139  7.21e-43 EDGSFAGDIW GEIDTRFSFCAVATLALLGKLDAINVEKAIEFVLSCMNFDGGFGCRPGSE SHAGQIYCCT
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -304,10 +304,10 @@ RATRABGERB                  139  7.41e-43 EDGSFAGDIW GEIDTRFSFCAVATLALLGKLDAINVE
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-RAM1_YEAST                        7.9e-45  205_[2]_176
-BET2_YEAST                          2e-44  131_[2]_144
-PFTB_RAT                          9.7e-44  196_[2]_191
-RATRABGERB                        7.4e-43  138_[2]_143
+RAM1_YEAST                        7.6e-45  205_[2]_176
+BET2_YEAST                        2.2e-44  131_[2]_144
+PFTB_RAT                          9.5e-44  196_[2]_191
+RATRABGERB                        7.2e-43  138_[2]_143
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -443,7 +443,7 @@ GE[VI]D[TV]R[FGS][AISV][YF][CT]A[LAV][SA][AITV][AL][SAT][LI][LT][GN][IEK][LI][TD
 
 
 
-Time  3.97 secs.
+Time  5.70 secs.
 
 ********************************************************************************
 
@@ -457,11 +457,11 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-RAM1_YEAST                       8.71e-64  205_[2(7.86e-45)]_36_[1(4.80e-27)]_108
-PFTB_RAT                         8.41e-65  133_[1(5.79e-09)]_31_[2(9.75e-44)]_35_[1(3.57e-29)]_30_[1(5.75e-07)]_62
-BET2_YEAST                       1.77e-70  31_[2(1.47e-05)]_50_[2(2.04e-44)]_37_[1(6.40e-34)]_17_[1(8.80e-07)]_26
-RATRABGERB                       1.24e-67  42_[2(3.11e-09)]_46_[2(7.41e-43)]_34_[1(1.24e-32)]_17_[1(1.98e-07)]_28
-CAL1_YEAST                       1.72e-25  212_[2(4.67e-06)]_8_[1(5.25e-27)]_20_[1(5.13e-05)]_22
+RAM1_YEAST                       8.29e-64  205_[2(7.64e-45)]_36_[1(4.70e-27)]_108
+PFTB_RAT                         8.01e-65  133_[1(5.68e-09)]_31_[2(9.48e-44)]_35_[1(3.49e-29)]_30_[1(6.10e-07)]_62
+BET2_YEAST                       1.87e-70  31_[2(1.42e-05)]_50_[2(2.21e-44)]_37_[1(6.27e-34)]_17_[1(9.32e-07)]_26
+RATRABGERB                       1.33e-67  42_[2(3.11e-09)]_46_[2(7.21e-43)]_34_[1(1.37e-32)]_17_[1(2.11e-07)]_28
+CAL1_YEAST                       1.63e-25  212_[2(4.52e-06)]_8_[1(5.14e-27)]_20_[1(5.21e-05)]_22
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -471,6 +471,6 @@ CAL1_YEAST                       1.72e-25  212_[2(4.67e-06)]_8_[1(5.25e-27)]_20_
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tryptophan.gs.washington.edu
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************

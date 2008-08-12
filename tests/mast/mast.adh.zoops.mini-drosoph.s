@@ -27,7 +27,7 @@ DATABASE AND MOTIFS
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme/meme.adh.zoops (peptide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme/meme.adh.zoops (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    21   GKVVLITGCSSGIGKATAKHL
@@ -159,7 +159,7 @@ gi|7296683|gb|AE003602.1|AE003602
 
 
                                                      [+1b]
-                                                     3.0e-12
+                                                     1.5e-12
                                                      G..K..V..V..L..I..T..G..C..
                                                      +  +  +  +  +  +  +  +  +
                                                      G..K..V..V..L..I..T..G..A..
@@ -173,7 +173,7 @@ gi|7296683|gb|AE003602.1|AE003602
 101690 AGCTCCGGAATCGGAGCTGCAACCGCCATTAAGTTTGCCAAGTACGGCGCCTGTCTGGCTCTCAATGGACGCA
 
                                                         [+2b]
-                                                        8.2e-08
+                                                        4.1e-08
                                                         S..V..Y..C..A..S..K..F..
                                                            +  +        +  +
                                                         L..A..Y..N..I..S..K..M..
@@ -187,21 +187,21 @@ gi|7296683|gb|AE003602.1|AE003602
 102128 GGAGTGGATCAGTTCACCCGCTGTGTGGCGTTGGAGCTGGCTGCCAAGGGTGTGCGCGTGAACTGCGTGAATC
 
                                                                                [
-                                                                               5
+                                                                               2
                                                                                G
                                                                                +
                                                                                G
 102858 AATGTAGTTTGGATTTTCATTTGAAATTTCGATTCGATGGGCAGCAAGGGCAAGGCTGGTCTGGACTTCTCCG
 
        +1c]
-       .4e-10
+       .7e-10
        ..K..V..V..L..I..T..G..C..S..S..G..I..G..K..A..T..A..K..H..L..
          +  +  +  +  +  +  +  +  +  +  +  +  +     +     +  +     +
        ..K..V..V..L..I..T..G..A..A..S..G..I..G..A..A..A..A..E..M..F..
 102931 GCAAAGTGGTGCTTATCACGGGCGCAGCCTCCGGGATCGGGGCCGCCGCGGCGGAGATGTTCTCGAAGCTGGG
 
          [+2c]
-         1.3e-12
+         6.5e-13
          S..V..Y..C..A..S..K..F..A..V..R..M..L..T..R..S..M..A..M..E..Y..A..P..H.
             +  +     +  +  +  +  +  +  +     +  +  +  +  +  +  +  +  +  +  +  +
          V..A..Y..N..M..S..K..A..A..V..D..Q..F..T..R..S..L..A..L..D..L..G..P..Q.
@@ -215,7 +215,7 @@ gi|7296683|gb|AE003602.1|AE003602
 103442 GGGTGTTCGGGTGAATGCGGTCAATCCGGGTGTGATTCGCACCAATCTGCAAAAGGCGGGGGGCATGGACGAG
 
                                                          [-2b]
-                                                         8.7e-11
+                                                         4.3e-11
                                                          ..N..V..R..I..G..H..P..
                                                            +  +  +  +  +  +  +
                                                          ..N..V..R..V..G..K..P..
@@ -229,14 +229,14 @@ gi|7296683|gb|AE003602.1|AE003602
 104245 CTAGCTCCAGAGCCACGCACCTGGTGAACTGATCCACGGCAGCCTTGGAAACATTGTATGCTAAGACTCCGGG
 
            [-1b]
-           4.4e-08
+           2.2e-08
            ..L..H..K..A..T..A..K..G..I..G..S..S..C..G..T..I..L..V..V..K..G
              +        +  +        +  +  +  +  +  +  +  +  +  +  +  +  +  +
            ..L..L..V..S..T..G..A..G..I..G..S..S..A..G..T..V..I..I..V..K..D
 104683 TAGCCAAGAGCACCGAAGTACCCGCTCCAATTCCCGAACTGGCTCCGGTCACGATTATAACTTTATCCTTGAA
 
                                        [-2b]
-                                       3.1e-09
+                                       1.5e-09
                                        ..N..V..R..I..G..H..P..A..Y..E..M..A..M..
                                          +  +  +  +  +  +  +  +  +  +  +  +
                                        ..N..V..R..V..G..K..P..A..L..E..L..A..I..
@@ -250,7 +250,7 @@ gi|7296683|gb|AE003602.1|AE003602
 105559 AGGCCGTGAACTGGTCCACCGCTGCCTTAGACACATTGTAGGCCAGGACACCAGGAAAGGCACGCAGTCCACA
 
                                                                   [-1b]
-                                                                  1.7e-09
+                                                                  8.7e-10
                                                                   ..L..H..K..A..
                                                                     +  +     +
                                                                   ..L..H..V..A..
@@ -272,7 +272,7 @@ gi|7295475|gb|AE003567.1|AE003567
 
 
          [-2c]
-         3.7e-13
+         1.8e-13
          ..N..V..R..I..G..H..P..A..Y..E..M..A..M..S..R..T..L..M..R..V..A..F..K..
            +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +  +     +
          ..N..V..R..I..G..E..P..A..L..D..K..A..A..A..K..T..L..G..I..L..A..T..K..
@@ -303,6 +303,6 @@ gi|7289301|gb|AE002567.1|AE002567
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 1.635751 secs.
+Time 1.552764 secs.
 
 mast meme/meme.adh.zoops -stdin -dna -seqp

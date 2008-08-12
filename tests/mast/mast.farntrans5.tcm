@@ -22,11 +22,11 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/farntrans5.s (peptide)
+	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/farntrans5.s (peptide)
 	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 5 sequences, 1900 residues
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.farntrans5.tcm (peptide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.farntrans5.tcm (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    30   GGFQGRPNKEVHTCYTYWALAALAILNKLH
@@ -336,6 +336,6 @@ RAM1_YEAST
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.012998 secs.
+Time 0.011998 secs.
 
 mast meme/meme.farntrans5.tcm

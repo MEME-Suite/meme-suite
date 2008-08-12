@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/lipocalin.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/lipocalin.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -text /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/lipocalin.s -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/lipocalin.s -text -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -120,9 +120,9 @@ sequence             Y  Y  S    N   W R   T Y V
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                        Site          
 -------------             ----- ---------            ----------------------------
-BBP_PIEBR                     4  1.01e-31        NVY HDGACPEVKPVDNFDWSNYHGKWWEVAK YPNSVEKYGK
-ICYA_MANSE                    5  1.03e-28       GDIF YPGYCPDVKPVNDFDLSAFAGAWHEIAK LPLENENQGK
-RETB_BOVIN                    2  2.61e-21          E RDCRVSSFRVKENFDKARFAGTWYAMAK KDPEGLFLQD
+BBP_PIEBR                     4  1.00e-31        NVY HDGACPEVKPVDNFDWSNYHGKWWEVAK YPNSVEKYGK
+ICYA_MANSE                    5  1.12e-28       GDIF YPGYCPDVKPVNDFDLSAFAGAWHEIAK LPLENENQGK
+RETB_BOVIN                    2  2.70e-21          E RDCRVSSFRVKENFDKARFAGTWYAMAK KDPEGLFLQD
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -131,8 +131,8 @@ RETB_BOVIN                    2  2.61e-21          E RDCRVSSFRVKENFDKARFAGTWYAMA
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
 BBP_PIEBR                           1e-31  3_[1]_142
-ICYA_MANSE                          1e-28  4_[1]_157
-RETB_BOVIN                        2.6e-21  1_[1]_154
+ICYA_MANSE                        1.1e-28  4_[1]_157
+RETB_BOVIN                        2.7e-21  1_[1]_154
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -223,7 +223,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  2.49 secs.
+Time  3.34 secs.
 
 ********************************************************************************
 
@@ -279,8 +279,8 @@ sequence
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                               Site                 
 -------------             ----- ---------            ------------------------------------------
-ICYA_MANSE                  102  8.31e-48 FKFGQRVVNL VPWVLATDYKNYAINYNCDYHPDKKAHSIHAWILSKSKVLEG NTKEVVDNVL
-BBP_PIEBR                    98  3.83e-47 LTYGGVTKEN VFNVLSTDNKNYIIGYYCKYDEDKKGHQDFVWVLSRSKVLTG EAKTAVENYL
+ICYA_MANSE                  102  7.93e-48 FKFGQRVVNL VPWVLATDYKNYAINYNCDYHPDKKAHSIHAWILSKSKVLEG NTKEVVDNVL
+BBP_PIEBR                    98  4.24e-47 LTYGGVTKEN VFNVLSTDNKNYIIGYYCKYDEDKKGHQDFVWVLSRSKVLTG EAKTAVENYL
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -288,8 +288,8 @@ BBP_PIEBR                    98  3.83e-47 LTYGGVTKEN VFNVLSTDNKNYIIGYYCKYDEDKKGH
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-ICYA_MANSE                        8.3e-48  101_[2]_46
-BBP_PIEBR                         3.8e-47  97_[2]_34
+ICYA_MANSE                        7.9e-48  101_[2]_46
+BBP_PIEBR                         4.2e-47  97_[2]_34
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -407,7 +407,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  4.80 secs.
+Time  6.43 secs.
 
 ********************************************************************************
 
@@ -421,11 +421,11 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-ICYA_MANSE                       3.37e-69  4_[1(1.03e-28)]_69_[2(8.31e-48)]_46
-LACB_BOVIN                       5.87e-03  12_[1(4.64e-05)]_138
-BBP_PIEBR                        1.27e-71  3_[1(1.01e-31)]_66_[2(3.83e-47)]_34
-RETB_BOVIN                       1.91e-18  1_[1(2.61e-21)]_154
-MUP2_MOUSE                       5.37e-02  180
+ICYA_MANSE                       3.48e-69  4_[1(1.12e-28)]_69_[2(7.93e-48)]_46
+LACB_BOVIN                       6.18e-03  12_[1(4.84e-05)]_138
+BBP_PIEBR                        1.38e-71  3_[1(1.00e-31)]_66_[2(4.24e-47)]_34
+RETB_BOVIN                       1.91e-18  1_[1(2.70e-21)]_154
+MUP2_MOUSE                       5.12e-02  180
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -435,6 +435,6 @@ MUP2_MOUSE                       5.37e-02  180
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tryptophan.gs.washington.edu
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************

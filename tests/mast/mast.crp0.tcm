@@ -22,13 +22,13 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/crp0.s (nucleotide)
+	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/crp0.s (nucleotide)
 	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 18 sequences, 1890 residues
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.crp0.tcm (nucleotide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.crp0.tcm (nucleotide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    19   TGTGAGCGACGTCACACTT
@@ -434,6 +434,6 @@ tdc
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.004999 secs.
+Time 0.005000 secs.
 
 mast meme/meme.crp0.tcm

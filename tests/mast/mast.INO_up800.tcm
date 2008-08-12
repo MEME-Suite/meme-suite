@@ -22,13 +22,13 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/INO_up800.s (nucleotide)
+	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/INO_up800.s (nucleotide)
 	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 7 sequences, 5600 residues
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.INO_up800.tcm (nucleotide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.INO_up800.tcm (nucleotide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    13   TTCACATGCCGCC
@@ -440,6 +440,6 @@ OPI3
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.016997 secs.
+Time 0.014997 secs.
 
 mast meme/meme.INO_up800.tcm

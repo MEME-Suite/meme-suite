@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 3.5.5beta2 (Release date: 2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006))
+MEME version 4.0.0 (Release date: 2008-07-12 05:23:09 +1000 (Sat, 12 Jul 2008))
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/adh.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/adh.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -57,7 +57,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -text /net/noble/vol1/home/cegrant/workspace/meme-root/branches/branching/tests/../tests/common/adh.s -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/adh.s -text -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -134,36 +134,36 @@ sequence                  S
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                    Site       
 -------------             ----- ---------            ---------------------
-YRTP_BACSU                   10  2.73e-18  MQSLQHKTA LITGGGRGIGRATALALAKEG VNIGLIGRTS
-YINL_LISMO                    9  1.88e-17   MTIKNKVI IITGASSGIGKATALLLAEKG AKLVLAARRV
-BUDC_KLETE                    6  3.05e-17      MQKVA LVTGAGQGIGKAIALRLVKDG FAVAIADYND
-DHII_HUMAN                   38  1.36e-16 RPEMLQGKKV IVTGASKGIGREMAYHLAKMG AHVVVTARSK
-HDE_CANTR                   326  4.05e-16 PTVSLKDKVV LITGAGAGLGKEYAKWFAKYG AKVVVNDFKD
-PCR_PEA                      90  5.97e-16 GKKTLRKGNV VITGASSGLGLATAKALAESG KWHVIMACRD
-FVT1_HUMAN                   36  1.11e-15 KPLALPGAHV VVTGGSSGIGKCIAIECYKQG AFITLVARNE
-ENTA_ECOLI                    9  2.02e-15   MDFSGKNV WVTGAGKGIGYATALAFVEAG AKVTGFDQAF
-AP27_MOUSE                   11  2.86e-15 MKLNFSGLRA LVTGAGKGIGRDTVKALHASG AKVVAVTRTN
-HDHA_ECOLI                   15  5.02e-15 DNLRLDGKCA IITGAGAGIGKEIAITFATAG ASVVVSDINA
-FIXR_BRAJA                   40  6.97e-15 RVDRGEPKVM LLTGASRGIGHATAKLFSEAG WRIISCARQP
-BDH_HUMAN                    59  6.97e-15 AAEPVGSKAV LVTGCDSGFGFSLAKHLHSKG FLVFAGCLMK
-DHB3_HUMAN                   52  2.68e-14 SFLRSMGQWA VITGAGDGIGKAYSFELAKRG LNVVLISRTL
-DHB2_HUMAN                   86  5.84e-14 ELLPVDQKAV LVTGGDCGLGHALCKYLDELG FTVFAGVLNE
-DHMA_FLAS1                   18  7.75e-14 RPGRLAGKAA IVTGAAGGIGRATVEAYLREG ASVVAMDLAP
-BA72_EUBSP                   10  9.35e-14  MNLVQDKVT IITGGTRGIGFAAAKIFIDNG AKVSIFGETQ
-HDE_CANTR                    12  1.03e-13 SPVDFKDKVV IITGAGGGLGKYYSLEFAKLG AKVVVNDLGG
-HMTR_LEIMA                   10  1.12e-13  MTAPTVPVA LVTGAAKRLGRSIAEGLHAEG YAVCLHYHRS
-NODG_RHIME                   10  1.48e-13  MFELTGRKA LVTGASGAIGGAIARVLHAQG AIVGLHGTQI
-DHCA_HUMAN                    8  3.28e-13    SSGIHVA LVTGGNKGIGLAIVRDLCRLF SGDVVLTARD
-RIDH_KLEAE                   18  3.58e-13 MNTSLSGKVA AITGAASGIGLECARTLLGAG AKVVLIDREG
-BPHB_PSEPS                    9  5.04e-13   MKLKGEAV LITGGASGLGRALVDRFVAEA KVAVLDKSAE
-DHES_HUMAN                    6  5.49e-13      ARTVV LITGCSSGIGLHLAVRLASDP SQSFKVYATL
-MAS1_AGRRA                  249  8.35e-13 TVEIHQSPVI LVSGSNRGVGKAIAEDLIAHG YRLSLGARKV
-3BHD_COMTE                   10  9.85e-13  TNRLQGKVA LVTGGASGVGLEVVKLLLGEG AKVAFSDINE
-DHGB_BACME                   11  2.58e-12 MYKDLEGKVV VITGSSTGLGKSMAIRFATEK AKVVVNYRSK
-2BHD_STREX                   10  8.14e-12  MNDLSGKTV IITGGARGLGAEAARQAVAAG ARVVLADVLD
-LIGD_PSEPA                   10  3.00e-11  MKDFQDQVA FITGGASGAGFGQAKVFGQAG AKIVVADVRA
-RFBB_NEIGO                   10  1.03e-10  MQTEGKKNI LVTGGAGFIGSAVVRHIIQNT RDSVVNLDKL
-GUTD_ECOLI                    6  4.52e-10      MNQVA VVIGGGQTLGAFLCHGLAAEG YRVAVVDIQS
+YRTP_BACSU                   10  3.13e-18  MQSLQHKTA LITGGGRGIGRATALALAKEG VNIGLIGRTS
+YINL_LISMO                    9  2.12e-17   MTIKNKVI IITGASSGIGKATALLLAEKG AKLVLAARRV
+BUDC_KLETE                    6  2.50e-17      MQKVA LVTGAGQGIGKAIALRLVKDG FAVAIADYND
+DHII_HUMAN                   38  1.32e-16 RPEMLQGKKV IVTGASKGIGREMAYHLAKMG AHVVVTARSK
+HDE_CANTR                   326  4.49e-16 PTVSLKDKVV LITGAGAGLGKEYAKWFAKYG AKVVVNDFKD
+PCR_PEA                      90  6.60e-16 GKKTLRKGNV VITGASSGLGLATAKALAESG KWHVIMACRD
+FVT1_HUMAN                   36  1.09e-15 KPLALPGAHV VVTGGSSGIGKCIAIECYKQG AFITLVARNE
+ENTA_ECOLI                    9  1.98e-15   MDFSGKNV WVTGAGKGIGYATALAFVEAG AKVTGFDQAF
+AP27_MOUSE                   11  2.80e-15 MKLNFSGLRA LVTGAGKGIGRDTVKALHASG AKVVAVTRTN
+HDHA_ECOLI                   15  5.50e-15 DNLRLDGKCA IITGAGAGIGKEIAITFATAG ASVVVSDINA
+BDH_HUMAN                    59  6.84e-15 AAEPVGSKAV LVTGCDSGFGFSLAKHLHSKG FLVFAGCLMK
+FIXR_BRAJA                   40  7.62e-15 RVDRGEPKVM LLTGASRGIGHATAKLFSEAG WRIISCARQP
+DHB3_HUMAN                   52  2.91e-14 SFLRSMGQWA VITGAGDGIGKAYSFELAKRG LNVVLISRTL
+DHB2_HUMAN                   86  5.76e-14 ELLPVDQKAV LVTGGDCGLGHALCKYLDELG FTVFAGVLNE
+DHMA_FLAS1                   18  6.96e-14 RPGRLAGKAA IVTGAAGGIGRATVEAYLREG ASVVAMDLAP
+BA72_EUBSP                   10  9.22e-14  MNLVQDKVT IITGGTRGIGFAAAKIFIDNG AKVSIFGETQ
+HDE_CANTR                    12  1.01e-13 SPVDFKDKVV IITGAGGGLGKYYSLEFAKLG AKVVVNDLGG
+HMTR_LEIMA                   10  1.11e-13  MTAPTVPVA LVTGAAKRLGRSIAEGLHAEG YAVCLHYHRS
+NODG_RHIME                   10  1.33e-13  MFELTGRKA LVTGASGAIGGAIARVLHAQG AIVGLHGTQI
+DHCA_HUMAN                    8  3.24e-13    SSGIHVA LVTGGNKGIGLAIVRDLCRLF SGDVVLTARD
+RIDH_KLEAE                   18  3.86e-13 MNTSLSGKVA AITGAASGIGLECARTLLGAG AKVVLIDREG
+BPHB_PSEPS                    9  4.99e-13   MKLKGEAV LITGGASGLGRALVDRFVAEA KVAVLDKSAE
+DHES_HUMAN                    6  5.43e-13      ARTVV LITGCSSGIGLHLAVRLASDP SQSFKVYATL
+MAS1_AGRRA                  249  8.26e-13 TVEIHQSPVI LVSGSNRGVGKAIAEDLIAHG YRLSLGARKV
+3BHD_COMTE                   10  9.74e-13  TNRLQGKVA LVTGGASGVGLEVVKLLLGEG AKVAFSDINE
+DHGB_BACME                   11  2.56e-12 MYKDLEGKVV VITGSSTGLGKSMAIRFATEK AKVVVNYRSK
+2BHD_STREX                   10  8.69e-12  MNDLSGKTV IITGGARGLGAEAARQAVAAG ARVVLADVLD
+LIGD_PSEPA                   10  3.19e-11  MKDFQDQVA FITGGASGAGFGQAKVFGQAG AKIVVADVRA
+RFBB_NEIGO                   10  9.53e-11  MQTEGKKNI LVTGGAGFIGSAVVRHIIQNT RDSVVNLDKL
+GUTD_ECOLI                    6  4.49e-10      MNQVA VVIGGGQTLGAFLCHGLAAEG YRVAVVDIQS
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -171,34 +171,34 @@ GUTD_ECOLI                    6  4.52e-10      MNQVA VVIGGGQTLGAFLCHGLAAEG YRVAV
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-YRTP_BACSU                        2.7e-18  9_[1]_208
-YINL_LISMO                        1.9e-17  8_[1]_219
-BUDC_KLETE                          3e-17  5_[1]_215
-DHII_HUMAN                        1.4e-16  37_[1]_234
+YRTP_BACSU                        3.1e-18  9_[1]_208
+YINL_LISMO                        2.1e-17  8_[1]_219
+BUDC_KLETE                        2.5e-17  5_[1]_215
+DHII_HUMAN                        1.3e-16  37_[1]_234
 HDE_CANTR                           1e-13  11_[1]_293_[1]_560
-PCR_PEA                             6e-16  89_[1]_289
+PCR_PEA                           6.6e-16  89_[1]_289
 FVT1_HUMAN                        1.1e-15  35_[1]_276
 ENTA_ECOLI                          2e-15  8_[1]_219
-AP27_MOUSE                        2.9e-15  10_[1]_213
-HDHA_ECOLI                          5e-15  14_[1]_220
-FIXR_BRAJA                          7e-15  39_[1]_218
-BDH_HUMAN                           7e-15  58_[1]_264
-DHB3_HUMAN                        2.7e-14  51_[1]_238
+AP27_MOUSE                        2.8e-15  10_[1]_213
+HDHA_ECOLI                        5.5e-15  14_[1]_220
+BDH_HUMAN                         6.8e-15  58_[1]_264
+FIXR_BRAJA                        7.6e-15  39_[1]_218
+DHB3_HUMAN                        2.9e-14  51_[1]_238
 DHB2_HUMAN                        5.8e-14  85_[1]_281
-DHMA_FLAS1                        7.8e-14  17_[1]_232
-BA72_EUBSP                        9.3e-14  9_[1]_219
+DHMA_FLAS1                          7e-14  17_[1]_232
+BA72_EUBSP                        9.2e-14  9_[1]_219
 HMTR_LEIMA                        1.1e-13  9_[1]_257
-NODG_RHIME                        1.5e-13  9_[1]_215
-DHCA_HUMAN                        3.3e-13  7_[1]_248
-RIDH_KLEAE                        3.6e-13  17_[1]_211
+NODG_RHIME                        1.3e-13  9_[1]_215
+DHCA_HUMAN                        3.2e-13  7_[1]_248
+RIDH_KLEAE                        3.9e-13  17_[1]_211
 BPHB_PSEPS                          5e-13  8_[1]_246
-DHES_HUMAN                        5.5e-13  5_[1]_301
+DHES_HUMAN                        5.4e-13  5_[1]_301
 MAS1_AGRRA                        8.3e-13  248_[1]_207
-3BHD_COMTE                        9.8e-13  9_[1]_223
+3BHD_COMTE                        9.7e-13  9_[1]_223
 DHGB_BACME                        2.6e-12  10_[1]_231
-2BHD_STREX                        8.1e-12  9_[1]_225
-LIGD_PSEPA                          3e-11  9_[1]_275
-RFBB_NEIGO                          1e-10  9_[1]_316
+2BHD_STREX                        8.7e-12  9_[1]_225
+LIGD_PSEPA                        3.2e-11  9_[1]_275
+RFBB_NEIGO                        9.5e-11  9_[1]_316
 GUTD_ECOLI                        4.5e-10  5_[1]_233
 --------------------------------------------------------------------------------
 
@@ -216,8 +216,8 @@ FVT1_HUMAN               (   36) VVTGGSSGIGKCIAIECYKQG  1
 ENTA_ECOLI               (    9) WVTGAGKGIGYATALAFVEAG  1 
 AP27_MOUSE               (   11) LVTGAGKGIGRDTVKALHASG  1 
 HDHA_ECOLI               (   15) IITGAGAGIGKEIAITFATAG  1 
-FIXR_BRAJA               (   40) LLTGASRGIGHATAKLFSEAG  1 
 BDH_HUMAN                (   59) LVTGCDSGFGFSLAKHLHSKG  1 
+FIXR_BRAJA               (   40) LLTGASRGIGHATAKLFSEAG  1 
 DHB3_HUMAN               (   52) VITGAGDGIGKAYSFELAKRG  1 
 DHB2_HUMAN               (   86) LVTGGDCGLGHALCKYLDELG  1 
 DHMA_FLAS1               (   18) IVTGAAGGIGRATVEAYLREG  1 
@@ -303,7 +303,7 @@ letter-probability matrix: alength= 20 w= 21 nsites= 30 E= 5.2e-122
 
 
 
-Time 35.45 secs.
+Time 49.60 secs.
 
 ********************************************************************************
 
@@ -359,37 +359,37 @@ sequence
 --------------------------------------------------------------------------------
 Sequence name             Start   P-value                     Site       
 -------------             ----- ---------            ----------------------
-YRTP_BACSU                  155  8.34e-19 GQRGAAVTSA YSASKFAVLGLTESLMQEVRKH NIRVSALTPS
-FVT1_HUMAN                  186  2.45e-17 GQLGLFGFTA YSASKFAIRGLAEALQMEVKPY NVYITVAYPP
-BUDC_KLETE                  152  5.87e-17 GHVGNPELAV YSSSKFAVRGLTQTAARDLAPL GITVNGFCPG
-AP27_MOUSE                  149  1.18e-16 AHVTFPNLIT YSSTKGAMTMLTKAMAMELGPH KIRVNSVNPT
-NODG_RHIME                  152  4.50e-16 GAIGNPGQTN YCASKAGMIGFSKSLAQEIATR NITVNCVAPG
-DHES_HUMAN                  155  1.40e-15 GLMGLPFNDV YCASKFALEGLCESLAVLLLPF GVHLSLIECG
-GUTD_ECOLI                  154  2.27e-15 GKVGSKHNSG YSAAKFGGVGLTQSLALDLAEY GITVHSLMLG
-BPHB_PSEPS                  153  2.27e-15 GFYPNGGGPL YTAAKQAIVGLVRELAFELAPY VRVNGVGPGG
-FIXR_BRAJA                  189  7.32e-15 SRVHPFAGSA YATSKAALASLTRELAHDYAPH GIRVNAIAPG
-HMTR_LEIMA                  193  9.18e-15 TNQPLLGYTI YTMAKGALEGLTRSAALELAPL QIRVNGVGPG
-DHB2_HUMAN                  232  1.15e-14 GGAPMERLAS YGSSKAAVTMFSSVMRLELSKW GIKVASIQPG
-DHGB_BACME                  160  1.60e-14 WKIPWPLFVH YAASKGGMKLMTETLALEYAPK GIRVNNIGPG
-3BHD_COMTE                  151  1.60e-14 SWLPIEQYAG YSASKAAVSALTRAAALSCRKQ GYAIRVNSIH
-YURA_MYXXA                  160  1.99e-14 AGFRGLPATR YSASKAFLSTFMESLRVDLRGT GVRVTCIYPG
-DHB3_HUMAN                  198  3.41e-14 ALFPWPLYSM YSASKAFVCAFSKALQEEYKAK EVIIQVLTPY
-YINL_LISMO                  154  5.75e-14 GLKAYPGGAV YGATKWAVRDLMEVLRMESAQE GTNIRTATIY
-RIDH_KLEAE                  160  5.75e-14 GVVPVIWEPV YTASKFAVQAFVHTTRRQVAQY GVRVGAVLPG
-HDE_CANTR                   467  5.75e-14 GIYGNFGQAN YSSSKAGILGLSKTMAIEGAKN NIKVNIVAPH
-DHMA_FLAS1                  165  7.83e-14 SFMAEPEAAA YVAAKGGVAMLTRAMAVDLARH GILVNMIAPG
-DHII_HUMAN                  183  8.67e-14 GKVAYPMVAA YSASKFALDGFFSSIRKEYSVS RVNVSITLCV
-2BHD_STREX                  152  2.84e-13 GLMGLALTSS YGASKWGVRGLSKLAAVELGTD RIRVNSVHPG
-HDHA_ECOLI                  159  3.78e-13 AENKNINMTS YASSKAAASHLVRNMAFDLGEK NIRVNGIAPG
-HDE_CANTR                   163  6.64e-13 GLYGNFGQAN YASAKSALLGFAETLAKEGAKY NIKANAIAPL
-RFBB_NEIGO                  165  9.59e-13 ETTPYAPSSP YSASKAAADHLVRAWQRTYRLP SIVSNCSNNY
-BDH_HUMAN                   208  9.59e-13 GRMANPARSP YCITKFGVEAFSDCLRYEMYPL GVKVSVVEPG
-BA72_EUBSP                  157  1.65e-12 GIFGSLSGVG YPASKASVIGLTHGLGREIIRK NIRVVGVAPG
-CSGA_MYXXA                   88  2.79e-12 AANTDGGAYA YRMSKAALNMAVRSMSTDLRPE GFVTVLLHPG
-LIGD_PSEPA                  157  2.79e-12 GFMGSALAGP YSAAKAASINLMEGYRQGLEKY GIGVSVCTPA
-ENTA_ECOLI                  144  1.49e-11 AHTPRIGMSA YGASKAALKSLALSVGLELAGS GVRCNVVSPG
-ADH_DROME                   152  8.82e-11 GFNAIYQVPV YSGTKAAVVNFTSSLAKLAPIT GVTAYTVNPG
-FABI_ECOLI                  159  8.58e-09 AERAIPNYNV MGLAKASLEANVRYMANAMGPE GVRVNAISAG
+YRTP_BACSU                  155  7.44e-19 GQRGAAVTSA YSASKFAVLGLTESLMQEVRKH NIRVSALTPS
+FVT1_HUMAN                  186  2.23e-17 GQLGLFGFTA YSASKFAIRGLAEALQMEVKPY NVYITVAYPP
+BUDC_KLETE                  152  6.17e-17 GHVGNPELAV YSSSKFAVRGLTQTAARDLAPL GITVNGFCPG
+AP27_MOUSE                  149  1.24e-16 AHVTFPNLIT YSSTKGAMTMLTKAMAMELGPH KIRVNSVNPT
+NODG_RHIME                  152  4.70e-16 GAIGNPGQTN YCASKAGMIGFSKSLAQEIATR NITVNCVAPG
+DHES_HUMAN                  155  1.29e-15 GLMGLPFNDV YCASKFALEGLCESLAVLLLPF GVHLSLIECG
+GUTD_ECOLI                  154  2.37e-15 GKVGSKHNSG YSAAKFGGVGLTQSLALDLAEY GITVHSLMLG
+BPHB_PSEPS                  153  2.37e-15 GFYPNGGGPL YTAAKQAIVGLVRELAFELAPY VRVNGVGPGG
+FIXR_BRAJA                  189  7.61e-15 SRVHPFAGSA YATSKAALASLTRELAHDYAPH GIRVNAIAPG
+HMTR_LEIMA                  193  9.54e-15 TNQPLLGYTI YTMAKGALEGLTRSAALELAPL QIRVNGVGPG
+DHB2_HUMAN                  232  1.19e-14 GGAPMERLAS YGSSKAAVTMFSSVMRLELSKW GIKVASIQPG
+DHGB_BACME                  160  1.49e-14 WKIPWPLFVH YAASKGGMKLMTETLALEYAPK GIRVNNIGPG
+3BHD_COMTE                  151  1.49e-14 SWLPIEQYAG YSASKAAVSALTRAAALSCRKQ GYAIRVNSIH
+YURA_MYXXA                  160  1.85e-14 AGFRGLPATR YSASKAFLSTFMESLRVDLRGT GVRVTCIYPG
+DHB3_HUMAN                  198  3.53e-14 ALFPWPLYSM YSASKAFVCAFSKALQEEYKAK EVIIQVLTPY
+YINL_LISMO                  154  5.37e-14 GLKAYPGGAV YGATKWAVRDLMEVLRMESAQE GTNIRTATIY
+RIDH_KLEAE                  160  5.95e-14 GVVPVIWEPV YTASKFAVQAFVHTTRRQVAQY GVRVGAVLPG
+HDE_CANTR                   467  5.95e-14 GIYGNFGQAN YSSSKAGILGLSKTMAIEGAKN NIKVNIVAPH
+DHMA_FLAS1                  165  8.10e-14 SFMAEPEAAA YVAAKGGVAMLTRAMAVDLARH GILVNMIAPG
+DHII_HUMAN                  183  8.96e-14 GKVAYPMVAA YSASKFALDGFFSSIRKEYSVS RVNVSITLCV
+2BHD_STREX                  152  2.93e-13 GLMGLALTSS YGASKWGVRGLSKLAAVELGTD RIRVNSVHPG
+HDHA_ECOLI                  159  3.90e-13 AENKNINMTS YASSKAAASHLVRNMAFDLGEK NIRVNGIAPG
+HDE_CANTR                   163  6.24e-13 GLYGNFGQAN YASAKSALLGFAETLAKEGAKY NIKANAIAPL
+RFBB_NEIGO                  165  9.88e-13 ETTPYAPSSP YSASKAAADHLVRAWQRTYRLP SIVSNCSNNY
+BDH_HUMAN                   208  9.88e-13 GRMANPARSP YCITKFGVEAFSDCLRYEMYPL GVKVSVVEPG
+BA72_EUBSP                  157  1.69e-12 GIFGSLSGVG YPASKASVIGLTHGLGREIIRK NIRVVGVAPG
+LIGD_PSEPA                  157  2.63e-12 GFMGSALAGP YSAAKAASINLMEGYRQGLEKY GIGVSVCTPA
+CSGA_MYXXA                   88  2.87e-12 AANTDGGAYA YRMSKAALNMAVRSMSTDLRPE GFVTVLLHPG
+ENTA_ECOLI                  144  1.52e-11 AHTPRIGMSA YGASKAALKSLALSVGLELAGS GVRCNVVSPG
+ADH_DROME                   152  9.02e-11 GFNAIYQVPV YSGTKAAVVNFTSSLAKLAPIT GVTAYTVNPG
+FABI_ECOLI                  159  8.74e-09 AERAIPNYNV MGLAKASLEANVRYMANAMGPE GVRVNAISAG
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -397,36 +397,36 @@ FABI_ECOLI                  159  8.58e-09 AERAIPNYNV MGLAKASLEANVRYMANAMGPE GVRV
 --------------------------------------------------------------------------------
 SEQUENCE NAME            POSITION P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-YRTP_BACSU                        8.3e-19  154_[2]_62
-FVT1_HUMAN                        2.5e-17  185_[2]_125
-BUDC_KLETE                        5.9e-17  151_[2]_68
+YRTP_BACSU                        7.4e-19  154_[2]_62
+FVT1_HUMAN                        2.2e-17  185_[2]_125
+BUDC_KLETE                        6.2e-17  151_[2]_68
 AP27_MOUSE                        1.2e-16  148_[2]_74
-NODG_RHIME                        4.5e-16  151_[2]_72
-DHES_HUMAN                        1.4e-15  154_[2]_151
-GUTD_ECOLI                        2.3e-15  153_[2]_84
-BPHB_PSEPS                        2.3e-15  152_[2]_101
-FIXR_BRAJA                        7.3e-15  188_[2]_68
-HMTR_LEIMA                        9.2e-15  192_[2]_73
-DHB2_HUMAN                        1.1e-14  231_[2]_134
-DHGB_BACME                        1.6e-14  159_[2]_81
-3BHD_COMTE                        1.6e-14  150_[2]_81
-YURA_MYXXA                          2e-14  159_[2]_77
-DHB3_HUMAN                        3.4e-14  197_[2]_91
-YINL_LISMO                        5.8e-14  153_[2]_73
-RIDH_KLEAE                        5.8e-14  159_[2]_68
-HDE_CANTR                         6.6e-13  162_[2]_282_[2]_418
-DHMA_FLAS1                        7.8e-14  164_[2]_84
-DHII_HUMAN                        8.7e-14  182_[2]_88
-2BHD_STREX                        2.8e-13  151_[2]_82
-HDHA_ECOLI                        3.8e-13  158_[2]_75
-RFBB_NEIGO                        9.6e-13  164_[2]_160
-BDH_HUMAN                         9.6e-13  207_[2]_114
-BA72_EUBSP                        1.6e-12  156_[2]_71
-CSGA_MYXXA                        2.8e-12  87_[2]_57
-LIGD_PSEPA                        2.8e-12  156_[2]_127
+NODG_RHIME                        4.7e-16  151_[2]_72
+DHES_HUMAN                        1.3e-15  154_[2]_151
+GUTD_ECOLI                        2.4e-15  153_[2]_84
+BPHB_PSEPS                        2.4e-15  152_[2]_101
+FIXR_BRAJA                        7.6e-15  188_[2]_68
+HMTR_LEIMA                        9.5e-15  192_[2]_73
+DHB2_HUMAN                        1.2e-14  231_[2]_134
+DHGB_BACME                        1.5e-14  159_[2]_81
+3BHD_COMTE                        1.5e-14  150_[2]_81
+YURA_MYXXA                        1.9e-14  159_[2]_77
+DHB3_HUMAN                        3.5e-14  197_[2]_91
+YINL_LISMO                        5.4e-14  153_[2]_73
+RIDH_KLEAE                          6e-14  159_[2]_68
+HDE_CANTR                         6.2e-13  162_[2]_282_[2]_418
+DHMA_FLAS1                        8.1e-14  164_[2]_84
+DHII_HUMAN                          9e-14  182_[2]_88
+2BHD_STREX                        2.9e-13  151_[2]_82
+HDHA_ECOLI                        3.9e-13  158_[2]_75
+RFBB_NEIGO                        9.9e-13  164_[2]_160
+BDH_HUMAN                         9.9e-13  207_[2]_114
+BA72_EUBSP                        1.7e-12  156_[2]_71
+LIGD_PSEPA                        2.6e-12  156_[2]_127
+CSGA_MYXXA                        2.9e-12  87_[2]_57
 ENTA_ECOLI                        1.5e-11  143_[2]_83
-ADH_DROME                         8.8e-11  151_[2]_82
-FABI_ECOLI                        8.6e-09  158_[2]_82
+ADH_DROME                           9e-11  151_[2]_82
+FABI_ECOLI                        8.7e-09  158_[2]_82
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
@@ -459,8 +459,8 @@ HDE_CANTR                (  163) YASAKSALLGFAETLAKEGAKY  1
 RFBB_NEIGO               (  165) YSASKAAADHLVRAWQRTYRLP  1 
 BDH_HUMAN                (  208) YCITKFGVEAFSDCLRYEMYPL  1 
 BA72_EUBSP               (  157) YPASKASVIGLTHGLGREIIRK  1 
-CSGA_MYXXA               (   88) YRMSKAALNMAVRSMSTDLRPE  1 
 LIGD_PSEPA               (  157) YSAAKAASINLMEGYRQGLEKY  1 
+CSGA_MYXXA               (   88) YRMSKAALNMAVRSMSTDLRPE  1 
 ENTA_ECOLI               (  144) YGASKAALKSLALSVGLELAGS  1 
 ADH_DROME                (  152) YSGTKAAVVNFTSSLAKLAPIT  1 
 FABI_ECOLI               (  159) MGLAKASLEANVRYMANAMGPE  1 
@@ -533,7 +533,7 @@ YSA[SA]K[AF][AG][VL]xG[LF]T[RE]S[LM][AR]x[ED]LAPx
 
 
 
-Time 67.35 secs.
+Time 93.45 secs.
 
 ********************************************************************************
 
@@ -547,39 +547,39 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-2BHD_STREX                       5.66e-18  9_[1(8.14e-12)]_121_[2(2.84e-13)]_82
-3BHD_COMTE                       4.22e-20  9_[1(9.85e-13)]_120_[2(1.60e-14)]_81
-ADH_DROME                        3.01e-09  9_[1(2.61e-05)]_121_[2(8.82e-11)]_82
-AP27_MOUSE                       1.02e-24  10_[1(2.86e-15)]_117_[2(1.18e-16)]_74
-BA72_EUBSP                       3.80e-19  9_[1(9.35e-14)]_126_[2(1.65e-12)]_71
-BDH_HUMAN                        3.46e-20  58_[1(6.97e-15)]_128_[2(9.59e-13)]_114
-BPHB_PSEPS                       3.86e-21  8_[1(5.04e-13)]_123_[2(2.27e-15)]_101
-BUDC_KLETE                       5.71e-27  5_[1(3.05e-17)]_125_[2(5.87e-17)]_68
-DHES_HUMAN                       3.75e-21  5_[1(5.49e-13)]_128_[2(1.40e-15)]_151
-DHGB_BACME                       1.17e-19  10_[1(2.58e-12)]_128_[2(1.60e-14)]_81
-DHII_HUMAN                       4.91e-23  37_[1(1.36e-16)]_124_[2(8.67e-14)]_88
-DHMA_FLAS1                       1.90e-20  17_[1(7.75e-14)]_126_[2(7.83e-14)]_84
-ENTA_ECOLI                       7.61e-20  8_[1(2.02e-15)]_114_[2(1.49e-11)]_83
-FIXR_BRAJA                       1.86e-22  39_[1(6.97e-15)]_128_[2(7.32e-15)]_68
-GUTD_ECOLI                       2.65e-18  5_[1(4.52e-10)]_127_[2(2.27e-15)]_84
-HDE_CANTR                        9.74e-22  11_[1(1.03e-13)]_130_[2(6.64e-13)]_141_[1(4.05e-16)]_120_[2(5.75e-14)]_418
-HDHA_ECOLI                       5.39e-21  14_[1(5.02e-15)]_123_[2(3.78e-13)]_75
-LIGD_PSEPA                       2.74e-16  9_[1(3.00e-11)]_126_[2(2.79e-12)]_127
-NODG_RHIME                       1.84e-22  9_[1(1.48e-13)]_121_[2(4.50e-16)]_72
-RIDH_KLEAE                       5.30e-20  17_[1(3.58e-13)]_121_[2(5.75e-14)]_68
-YINL_LISMO                       3.31e-24  8_[1(1.88e-17)]_124_[2(5.75e-14)]_73
-YRTP_BACSU                       7.80e-30  9_[1(2.73e-18)]_124_[2(8.34e-19)]_62
-CSGA_MYXXA                       1.87e-09  87_[2(2.79e-12)]_57
-DHB2_HUMAN                       4.66e-21  85_[1(5.84e-14)]_125_[2(1.15e-14)]_134
-DHB3_HUMAN                       3.97e-21  51_[1(2.68e-14)]_125_[2(3.41e-14)]_91
-DHCA_HUMAN                       1.16e-12  7_[1(3.28e-13)]_164_[2(1.69e-06)]_62
-FABI_ECOLI                       1.42e-06  158_[2(8.58e-09)]_82
-FVT1_HUMAN                       1.65e-25  35_[1(1.11e-15)]_129_[2(2.45e-17)]_125
-HMTR_LEIMA                       3.81e-21  9_[1(1.12e-13)]_162_[2(9.18e-15)]_73
-MAS1_AGRRA                       6.25e-11  248_[1(8.35e-13)]_122_[2(1.30e-05)]_63
-PCR_PEA                          2.64e-12  89_[1(5.97e-16)]_289
-RFBB_NEIGO                       4.18e-16  9_[1(1.03e-10)]_134_[2(9.59e-13)]_160
-YURA_MYXXA                       5.41e-11  159_[2(1.99e-14)]_77
+2BHD_STREX                       6.22e-18  9_[1(8.69e-12)]_121_[2(2.93e-13)]_82
+3BHD_COMTE                       3.89e-20  9_[1(9.74e-13)]_120_[2(1.49e-14)]_81
+ADH_DROME                        3.06e-09  9_[1(2.60e-05)]_121_[2(9.02e-11)]_82
+AP27_MOUSE                       1.05e-24  10_[1(2.80e-15)]_117_[2(1.24e-16)]_74
+BA72_EUBSP                       3.85e-19  9_[1(9.22e-14)]_126_[2(1.69e-12)]_71
+BDH_HUMAN                        3.49e-20  58_[1(6.84e-15)]_128_[2(9.88e-13)]_114
+BPHB_PSEPS                       3.97e-21  8_[1(4.99e-13)]_123_[2(2.37e-15)]_101
+BUDC_KLETE                       4.93e-27  5_[1(2.50e-17)]_125_[2(6.17e-17)]_68
+DHES_HUMAN                       3.43e-21  5_[1(5.43e-13)]_128_[2(1.29e-15)]_151
+DHGB_BACME                       1.08e-19  10_[1(2.56e-12)]_128_[2(1.49e-14)]_81
+DHII_HUMAN                       4.91e-23  37_[1(1.32e-16)]_124_[2(8.96e-14)]_88
+DHMA_FLAS1                       1.77e-20  17_[1(6.96e-14)]_126_[2(8.10e-14)]_84
+ENTA_ECOLI                       7.63e-20  8_[1(1.98e-15)]_114_[2(1.52e-11)]_83
+FIXR_BRAJA                       2.11e-22  39_[1(7.62e-15)]_128_[2(7.61e-15)]_68
+GUTD_ECOLI                       2.74e-18  5_[1(4.49e-10)]_127_[2(2.37e-15)]_84
+HDE_CANTR                        1.12e-21  11_[1(1.01e-13)]_130_[2(6.24e-13)]_141_[1(4.49e-16)]_120_[2(5.95e-14)]_418
+HDHA_ECOLI                       6.08e-21  14_[1(5.50e-15)]_123_[2(3.90e-13)]_75
+LIGD_PSEPA                       2.75e-16  9_[1(3.19e-11)]_126_[2(2.63e-12)]_127
+NODG_RHIME                       1.74e-22  9_[1(1.33e-13)]_121_[2(4.70e-16)]_72
+RIDH_KLEAE                       5.89e-20  17_[1(3.86e-13)]_121_[2(5.95e-14)]_68
+YINL_LISMO                       3.49e-24  8_[1(2.12e-17)]_124_[2(5.37e-14)]_73
+YRTP_BACSU                       7.95e-30  9_[1(3.13e-18)]_124_[2(7.44e-19)]_62
+CSGA_MYXXA                       1.91e-09  87_[2(2.87e-12)]_57
+DHB2_HUMAN                       4.77e-21  85_[1(5.76e-14)]_125_[2(1.19e-14)]_134
+DHB3_HUMAN                       4.47e-21  51_[1(2.91e-14)]_125_[2(3.53e-14)]_91
+DHCA_HUMAN                       1.16e-12  7_[1(3.24e-13)]_164_[2(1.72e-06)]_62
+FABI_ECOLI                       1.39e-06  158_[2(8.74e-09)]_82
+FVT1_HUMAN                       1.46e-25  35_[1(1.09e-15)]_129_[2(2.23e-17)]_125
+HMTR_LEIMA                       3.90e-21  9_[1(1.11e-13)]_162_[2(9.54e-15)]_73
+MAS1_AGRRA                       6.26e-11  248_[1(8.26e-13)]_122_[2(1.32e-05)]_63
+PCR_PEA                          2.93e-12  89_[1(6.60e-16)]_289
+RFBB_NEIGO                       4.00e-16  9_[1(9.53e-11)]_134_[2(9.88e-13)]_160
+YURA_MYXXA                       5.03e-11  159_[2(1.85e-14)]_77
 --------------------------------------------------------------------------------
 
 ********************************************************************************
@@ -589,6 +589,6 @@ YURA_MYXXA                       5.41e-11  159_[2(1.99e-14)]_77
 Stopped because nmotifs = 2 reached.
 ********************************************************************************
 
-CPU: tryptophan.gs.washington.edu
+CPU: tlb-sayonara.imb.uq.edu.au
 
 ********************************************************************************
