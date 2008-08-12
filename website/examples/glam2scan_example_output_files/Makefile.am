@@ -17,6 +17,6 @@ endif
 endif
 
 EXAMPLES = \
-  glam2scan.html 
+  glam2scan.html
 
 EXTRA_DIST = $(EXAMPLES)

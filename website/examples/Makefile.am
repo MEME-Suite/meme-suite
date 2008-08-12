@@ -17,9 +17,9 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 SUBDIRS = glam2_example_output_files \
-	glam2scan_example_output_files \
-	mast_example_output_files \
-	meme_example_output_files
+  meme_example_output_files \
+  glam2scan_example_output_files \
+  mast_example_output_files 
 
 if MEME
 if WEBSITE
