@@ -333,7 +333,6 @@ extern void record_results(
   motif_summaries[imotif].sites = mymalloc(model->nsites_dis * sizeof(p_prob));
   memcpy(motif_summaries[imotif].sites, model->maxima, model->nsites_dis * sizeof(p_prob));
 
-
   /* Negative sample sets are not supported */
   /* make the log-odds matrices */
   logodds = make_log_odds(theta, NULL, back, 0, w, alength);
@@ -382,15 +381,10 @@ extern void print_results(
   int nsites_dis = model->nsites_dis;   /* # of sites after discretiz.*/
   double m1, e1, m2, e2;      /* for printing significance */
   char *str_space = (nstrands == 1) ? "" : "       ";
-  BOOLEAN pair = neg_dataset ? neg_dataset->negtype == Pair : FALSE;
-  BOOLEAN blend = neg_dataset ? neg_dataset->negtype == Blend : FALSE;
   THETA theta = model->theta;
   THETA obs = model->obs;
-  THETA neg_theta = neg_model ? neg_model->theta : NULL;
-  THETA neg_obs = neg_model ? neg_model->obs : NULL;
   double lambda = model->lambda;
-  LOGODDS logodds, logodds1;
-  ACCURACY *acc=NULL;
+  LOGODDS logodds;
   char *cons = model->cons;
   int alength = dataset->alength;
   double *back = dataset->back;
@@ -431,20 +425,12 @@ extern void print_results(
   }
 
   /* print the results for the model as a whole */
-  if (pair || blend) {      /* negative motifs */
-    int n_nsites_dis = neg_model->nsites_dis;
-    fprintf(
-      outfile,
-      "\n\n%s\nMOTIF%3d\twidth = %3d\tsites = %4d\tnegative sites = %4d",
-      stars, model->imotif, w, nsites_dis, n_nsites_dis
-    );
-  } else {
-    fprintf(
-      outfile,
-      "\n\n%s\nMOTIF%3d\twidth = %4d   sites = %3d   ",
-      stars, model->imotif, w, nsites_dis
-    );
-  }
+  fprintf(
+    outfile,
+    "\n\n%s\nMOTIF%3d\twidth = %4d   sites = %3d   ",
+    stars, model->imotif, w, nsites_dis
+  );
+
   fprintf(
     outfile,
     "llr = %.0f   E-value = %3.1fe%+04.0f\n%s\n",
@@ -484,80 +470,32 @@ extern void print_results(
   }
   fputc('\n', outfile);
 
-  /* print the simplified (1-digit) motif */
   /* make the log-odds matrices */
   /* calculate the optimal threshold (min classification error or Bayes' */
-  /* print the RE of the motif as a bar graph */
-  if (blend) {      /* single blended motif */
-    /* get mixing parameter */
-    double q = get_q(NSTEPS, WINDOW, w, theta, neg_theta, back,
-      dataset, neg_dataset, str_space);
-    /* get threshold and performance of combined motif */
-    logodds = make_log_odds(theta, neg_theta, back, q, w, alength);
-    acc = get_thresh(w, logodds, NULL, dataset, neg_dataset, FALSE);
-    thresh = acc->thresh;
-    myfree(acc);
-    fprintf(outfile, "\t\tPOSITIVE MOTIF\n");
-    print_theta(
-      0, 2, model->nsites_dis, obs, w, model->logev,
-      str_space, dataset, outfile
-    );
-    fprintf(outfile, "\t\tNEGATIVE MOTIF\n");
-    print_theta(
-      0, 2, neg_model->nsites_dis, neg_obs, w, model->logev,
-      str_space, dataset, outfile
-    );
-    print_entropy(FALSE, neg_model, dataset, str_space, outfile);
-  } else if (pair) {      /* pair of motifs, pos and neg */
-    logodds = make_log_odds(theta, NULL, back, 0, w, alength);
-    logodds1 = make_log_odds(neg_theta, NULL, back, 0, w, alength);
-    thresh = LOG2((1-lambda)/lambda); /* Bayes' threshold */
-    fprintf(outfile, "\t\tPOSITIVE MOTIF\n");
-    print_theta(
-      0, 2, model->nsites_dis, obs, w, model->logev,
-      str_space, dataset, outfile
-    );
-    print_entropy(FALSE, model, dataset, str_space, outfile);
-    fprintf(outfile, "\t\tNEGATIVE MOTIF\n");
-    print_theta(
-      0, 2, neg_model->nsites_dis, neg_obs, w, model->logev,
-      str_space, dataset, outfile
-    );
-    print_entropy(FALSE, neg_model, dataset, str_space, outfile);
-    myfree(logodds1);
-    /* combine the matrices by appending P/N to P/B */
-    logodds1 = make_log_odds(theta, neg_theta, NULL, 1, w, alength);
-    Resize(logodds, 2*w, double *);
-    for (i=0; i<w; i++) {
-      logodds[w+i] = logodds1[i];
-    }
-    myfree(logodds1);
-  } else {        /* no negative motifs */
-    logodds = make_log_odds(theta, NULL, back, 0, w, alength);
-    thresh = LOG2((1-lambda)/lambda); /* Bayes' threshold */
-    print_theta(
-      0, 2, model->nsites_dis, obs, w, model->logev,
-      str_space, dataset, outfile
-    );
-    print_entropy(TRUE, model, dataset, str_space, outfile);
-  }
+  logodds = make_log_odds(theta, NULL, back, 0, w, alength);
+  thresh = LOG2((1-lambda)/lambda); /* Bayes' threshold */
+  print_theta(
+    0, 2, model->nsites_dis, obs, w, model->logev,
+    str_space, dataset, outfile
+  );
+  print_entropy(TRUE, model, dataset, str_space, outfile);
   for (i=0; i<PAGEWIDTH; i++) {
     fputc('-', outfile);
   }
   fprintf(outfile, "\n\n");
 
   /* create an LO structure and store it in the local array */
-  los[imotif] = create_lo(model->imotif, w, alength, logodds, pair, thresh);
+  los[imotif] = create_lo(model->imotif, w, alength, logodds, FALSE, thresh);
+
+  // round background so p-values are same as for MAST
+  for (i=0; i<alength; i++) RND(back[i], 3, rounded_back[i]);
 
   /* create a table of p-values and store it in the array */
   /*pv[imotif] = calc_cdf(los[imotif], RANGE, dataset->back);*/
-  // Round background so that p-values are same as in MAST.
-  for (i=0; i<los[imotif]->alen-1; i++) RND(back[i], 3, rounded_back[i]);
   pv[imotif] = calc_pssm_cdf(
     los[imotif]->w, los[imotif]->alen-1, RANGE,
     los[imotif]->logodds, rounded_back
   );
-  myfree(rounded_back);
 
   /* score the sites and sort by position p-value */
   score_sites(dataset, model, los[imotif], pv[imotif]);
@@ -574,22 +512,14 @@ extern void print_results(
   fprintf(stderr, "%d: at print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 #endif
-  if (pair || blend) {
-    print_sites(dataset, model, PRINT_FASTA, " (positive motif)", outfile);
-    print_sites(
-      neg_dataset, neg_model, PRINT_FASTA,
-      " (negative motif)", outfile
-    );
-  } else {
-    print_sites(dataset, model, PRINT_FASTA, "", outfile);
-  }
+  print_sites(dataset, model, PRINT_FASTA, "", outfile);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: past print_print_sites\n", mpMyID()); fflush(stderr);
 #endif
 
   /* print the logodds matrix */
   print_log_odds(
-    model->imotif, dataset, w, pair, logodds, thresh, model->logev, outfile
+    model->imotif, dataset, w, FALSE, logodds, thresh, model->logev, outfile
   );
 
   /* print the observed frequency matrix */
@@ -597,11 +527,6 @@ extern void print_results(
     model->imotif, 1, model->nsites_dis, obs, w, model->logev,
     str_space, dataset, outfile
   );
-  if (pair || blend)
-    print_theta(
-      model->imotif, 1, neg_model->nsites_dis, neg_obs, w,
-      model->logev, str_space, dataset, outfile
-    );
 
   // Print the LLR of the alignment of the planted sites, if required:
   if (dataset->print_pllr) {
@@ -635,6 +560,8 @@ extern void print_results(
   /* flush */
   fflush(outfile);
 
+  myfree(rounded_back);
+
 } /* print_results */
 
 /**********************************************************************/
@@ -643,6 +570,8 @@ extern void print_results(
 
   Create an an LO structure from the logodds matrix;
   include 'X' in the alphabet.
+  PSSM is scaled by 100 rounded to the nearest integer,
+  and then rescaled to RANGE.
 */
 /**********************************************************************/
 static LO *create_lo(

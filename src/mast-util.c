@@ -225,9 +225,10 @@ static TILING tile_sequence(
       /* update best score for motif */
       if (score > best_score) best_score = score;
 
-      /* get position p-value of score; correct if max score of both strands */
+      /* get position p-value of score */
       pvalue = pv[imotif][(int) score];
-      if (stype == Combine) EV(pvalue, 2, pvalue);
+      // Don't correct even if min of two pvalues so will match FIMO p-value.
+      // if (stype == Combine) EV(pvalue, 2, pvalue);
 
       /* get sequence p-value of score if using instead of position p-value */
       if (use_seq_p) EV(pvalue, n, pvalue);
