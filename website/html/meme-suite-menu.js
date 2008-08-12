@@ -58,7 +58,7 @@ var TREE_ITEMS = [
               ['MAST Command Line Version', html_path+'doc/mast.html'],
               ['GLAM2SCAN Documentation</font>', html_path+'doc/glam2scan_man.html',
                 ['GLAM2SCAN Manual', html_path+'doc/glam2scan_man.html'],
-                ['GLAM2SCAN Sample Output', html_path+'examples/glam2scan_example_output_files/glam2.html'],
+                ['GLAM2SCAN Sample Output', html_path+'examples/glam2scan_example_output_files/glam2scan.html'],
               ],
            ],
            ['Motif Comparison', html_path+'doc/tomtom.html'],
