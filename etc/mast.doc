@@ -190,7 +190,9 @@ Position p-value
    The p-value of a match of a given position within a sequence to a motif
    is defined as the probability of a randomly selected position in a
    randomly generated sequence having a match score at least as large as
-   that of the given position.
+   that of the given position. Note:If MAST is combining reverse
+   complement DNA strands, the position p-value is not corrected for
+   multiple tests.
 
 Sequence p-value
 
