@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/t.bailey/MEME/trunk/scripts/../tests/common/crp0.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/crp0.s
 ALPHABET= ACGT
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -49,7 +49,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/t.bailey/MEME/trunk/scripts/../tests/common/crp0.s -text -mod zoops -dna -revcomp -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/crp0.s -text -mod zoops -dna -revcomp -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -232,7 +232,7 @@ letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 1.1e-006
 
 
 
-Time  3.78 secs.
+Time  3.66 secs.
 
 ********************************************************************************
 
@@ -331,7 +331,7 @@ CGG[CT]GGGG
 
 
 
-Time  6.79 secs.
+Time  6.04 secs.
 
 ********************************************************************************
 
@@ -345,24 +345,24 @@ SUMMARY OF MOTIFS
 --------------------------------------------------------------------------------
 SEQUENCE NAME            COMBINED P-VALUE  MOTIF DIAGRAM
 -------------            ----------------  -------------
-ce1cg                            6.15e-03  64_[-1(1.51e-05)]_23
-ara                              4.19e-04  58_[-1(5.02e-07)]_29
-bglr1                            7.40e-02  105
-crp                              1.11e-02  66_[-1(1.98e-05)]_21
-cya                              1.86e-02  49_[+1(3.63e-05)]_38
-deop2                            2.60e-03  59_[+1(5.70e-06)]_28
-gale                             1.73e-02  45_[-1(2.81e-05)]_42
-ilv                              2.14e-06  4_[+2(4.36e-06)]_30_[-1(3.37e-06)]_45
-lac                              5.79e-04  8_[+1(1.07e-06)]_79
-male                             3.43e-05  13_[+1(2.58e-05)]_9_[+2(1.11e-05)]_57
-malk                             4.82e-03  60_[+1(3.34e-05)]_27
-malt                             1.28e-03  40_[+1(1.72e-06)]_47
-ompa                             1.02e-02  47_[+1(1.81e-05)]_40
-tnaa                             7.18e-03  74_[-1(2.81e-05)]_13
-uxu1                             4.42e-03  16_[+1(1.03e-05)]_71
-pbr322                           1.75e-03  56_[-1(5.70e-06)]_31
-trn9cat                          6.84e-03  83_[+1(1.14e-05)]_4
-tdc                              1.86e-02  81_[-1(3.06e-05)]_6
+ce1cg                            6.15e-03  64_[-1(7.54e-06)]_23
+ara                              4.19e-04  58_[-1(2.51e-07)]_29
+bglr1                            7.40e-02  75_[+1(8.30e-05)]_12
+crp                              1.11e-02  66_[-1(9.89e-06)]_21
+cya                              1.86e-02  49_[+1(1.81e-05)]_38
+deop2                            2.60e-03  59_[+1(2.85e-06)]_28
+gale                             1.73e-02  45_[-1(1.41e-05)]_42
+ilv                              2.14e-06  4_[+2(2.18e-06)]_30_[-1(1.69e-06)]_45
+lac                              5.79e-04  8_[+1(5.35e-07)]_79
+male                             3.43e-05  13_[+1(1.29e-05)]_9_[+2(5.56e-06)]_57
+malk                             4.82e-03  60_[+1(1.67e-05)]_27
+malt                             1.28e-03  40_[+1(8.61e-07)]_47
+ompa                             1.02e-02  47_[+1(9.04e-06)]_40
+tnaa                             7.18e-03  74_[-1(1.41e-05)]_13
+uxu1                             4.42e-03  16_[+1(5.17e-06)]_71
+pbr322                           1.75e-03  56_[-1(2.85e-06)]_31
+trn9cat                          6.84e-03  83_[+1(5.69e-06)]_4
+tdc                              1.86e-02  81_[-1(1.53e-05)]_6
 --------------------------------------------------------------------------------
 
 ********************************************************************************

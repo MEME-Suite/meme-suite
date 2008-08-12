@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/t.bailey/MEME/trunk/scripts/../tests/common/farntrans5.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/farntrans5.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -43,7 +43,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/t.bailey/MEME/trunk/scripts/../tests/common/farntrans5.s -text -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/farntrans5.s -text -mod tcm -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=           tcm    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -274,7 +274,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  9.44 secs.
+Time  9.37 secs.
 
 ********************************************************************************
 
@@ -443,7 +443,7 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 
 
 
-Time 13.99 secs.
+Time 13.92 secs.
 
 ********************************************************************************
 

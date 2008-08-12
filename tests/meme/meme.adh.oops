@@ -28,7 +28,7 @@ AAAI Press, Menlo Park, California, 1994.
 ********************************************************************************
 TRAINING SET
 ********************************************************************************
-DATAFILE= /home/t.bailey/MEME/trunk/scripts/../tests/common/adh.s
+DATAFILE= /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/adh.s
 ALPHABET= ACDEFGHIKLMNPQRSTVWY
 Sequence name            Weight Length  Sequence name            Weight Length  
 -------------            ------ ------  -------------            ------ ------  
@@ -57,7 +57,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme /home/t.bailey/MEME/trunk/scripts/../tests/common/adh.s -text -mod oops -protein -nostatus -nmotifs 2 -minw 8 
+command: meme /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/common/adh.s -text -mod oops -protein -nostatus -nmotifs 2 -minw 8 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 object function=  E-value of product of p-values
@@ -329,7 +329,7 @@ YSASK[AF][AG][VL]xG[LF][TS][RE]S[LM][AR]x[ED]LAPxG[IV]RVNV[VI]
 
 
 
-Time 10.38 secs.
+Time 10.13 secs.
 
 ********************************************************************************
 
@@ -580,7 +580,7 @@ KV[AV][LI][VI]TG[AG][AGS]SG[IL]G[KR]A[TI]AKx[LF]A[AK]EGAKVV[LV]
 
 
 
-Time 19.04 secs.
+Time 18.80 secs.
 
 ********************************************************************************
 

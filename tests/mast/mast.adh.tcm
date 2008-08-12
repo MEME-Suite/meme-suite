@@ -22,11 +22,11 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/adh.s (peptide)
+	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/adh.s (peptide)
 	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 33 sequences, 9996 residues
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.adh.tcm (peptide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.adh.tcm (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    21   LITGCSSGIGKAIAKHFHKEG
@@ -823,6 +823,6 @@ FABI_ECOLI
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.020996 secs.
+Time 0.019997 secs.
 
 mast meme/meme.adh.tcm

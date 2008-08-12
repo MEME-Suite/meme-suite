@@ -22,13 +22,13 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/INO_up800.s (nucleotide)
+	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/INO_up800.s (nucleotide)
 	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 7 sequences, 5600 residues
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.INO_up800.tcm (nucleotide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.INO_up800.tcm (nucleotide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    13   TTCACATGCCGCC
@@ -163,49 +163,49 @@ INO1
 
 
                       [+2]
-                      1.2e-06
+                      5.8e-07
                       TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                       ++++   ++ + +++  +++ ++++ +++
 76   TCAACAAGGACGACTTGTTGTTAATGGTTTTGGCGGTTTTCATTCCCCCAGTGGCCGTCTGGAAGCGTAAGGGTA
 
                                [+2]
-                               3.2e-06
+                               1.6e-06
                                TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                                ++   +++ +++++ +++++ +++  +++
 151  TGTTCAACAGGGATACACTATTGAACTTACTTCTCTTCCTACTGTTATTCTTCCCAGCAATCATTCACGCTTGCT
 
                         [+2]
-                        2.9e-06
+                        1.5e-06
                         TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                         + ++   +++++ + +  ++ +++++++
 226  ACGTTGTATATGAAACGAGTAGTGAACGTTCGTACGATCTTTCACGCAGACATGCGACTGCGCCCGCCGTAGACC
 
                                             [+2]
-                                            1.3e-12
+                                            6.3e-13
                                             TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                                             +++++++++++++++++++++++++++++
 451  ACCGTAGTTCTAAATAACACATAGAGTAAATTATTGCCTTTTTCTTCGTTCCTTTTGTTCTTCACGTCCTTTTTA
 
                                                  [-1]
-                                                 8.1e-06
+                                                 4.1e-06
                                                  GGCGGCATGTGAA
                                                  ++ ++ +++++++
 526  TGAAATACGTGCCGGTGTTCCGGGGTTGGATGCGGAATCGAAAGTGTTGAATGTGAAATATGCGGAGGCCAAGTA
 
                        [-1]              [+2]
-                       1.6e-07           1.4e-06
+                       7.9e-08           7.0e-07
                        GGCGGCATGTGAA     TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                        +++++++++++++     ++++++ ++++ + ++  ++++++  +++
 601  TGCGCTTCGGCGGCTAAATGCGGCATGTGAAAAGTATTGTCTATTTTATCTTCATCCTTCTTTCCCAGAATATTG
 
                 [+1]
-                7.1e-07
+                3.5e-07
                 TTCACATGCCGCC
                 +++++++++++++
 676  AACTTATTTAATTCACATGGAGCAGAGAAAGCGCACCTCTGCGTTGGCGGCAATGTTAATTTGAGACGTATATAA
 
                [+2]
-               1.5e-07
+               7.7e-08
                TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                +++++ +++++ +++  +++++++ +++
 751  ATTGGAGCTTTCGTCACCTTTTTTTGGCTTGTTCTGTTGTCGGGTTCCTA
@@ -218,31 +218,31 @@ FAS1
 
 
                         [+1]
-                        2.1e-08
+                        1.0e-08
                         TTCACATGCCGCC
                         +++++++++++++
 76   ACAAACGACGGCCAAAAACTTCACATGCCGCCCAGCCAAGCATAATTACGCAACAGCGATCTTTCCGTCGCACAA
 
                                                          [+2]
-                                                         6.6e-08
+                                                         3.3e-08
                                                          TTGTCTCCTTTCTTGCTGTTCTT
                                                          +++++ +++++++++++ ++++
 301  TTTTGGCATTTTTGGCATACTTTTTATCGATTGAACCATCTTCTCCAAACACTTTTCCTTTTTCCTTCTATTCTG
 
                                                                        [-2]
-                                                                       2.5e-06
+                                                                       1.2e-06
      CACGTC                                                            GACGTGAAG
      ++++ +                                                             +++++++
 376  CAGGACCAACTAAAACTGGGTATATATATCATTATCTATATATATAAACGGCTTTCAACAAAGTTATAGGGGAAA
 
                                                                                [
-                                                                               6
+                                                                               3
      AACAGCAAGAAAGGAGACAA                                                      T
      ++ +++++ + ++++ ++++                                                      +
 451  ACTAAAAATATAAGAAAAAAAAAGGTATTGATTGATAAGGAAAAAGAACCAAGGGAAAAATATAAAAAAGTACAT
 
      +2]
-     .3e-06
+     .2e-06
      TGTCTCCTTTCTTGCTGTTCTTCACGTC
      ++   ++++++ + ++ ++  ++++++
 526  TGGGCCTTTTCATACTTGTTATCACTTACATTACAAAGAAGAACAAACAACTTTTTTAAACGAATTTTCTTTCTT
@@ -255,19 +255,19 @@ ACC1
 
 
             [+1]
-            8.1e-07
+            4.0e-07
             TTCACATGCCGCC
             ++++++++++++
 76   TAAAATCTTCACATGGCCCGGCCGCGCGCGCGTTGTGCCAACAAGTCGCAGTCGAAATTCAACCGCTCATTGCCA
 
                                                 [+2]                         [+2
-                                                7.1e-07                      1.4
+                                                3.5e-07                      6.8
                                                 TTGTCTCCTTTCTTGCTGTTCTTCACGTCTTG
                                                 ++++  +++ + ++ +  ++++++ +++++++
 226  TCGTATTCTGGCACAGTATAGCCTAGCACAATCACTGTCACAATTGTTATCGGTTCTACAATTGTTCTGCTCTCT
 
      ]                                               [-2]
-     e-07                                            2.7e-07
+     e-08                                            1.4e-07
      TCTCCTTTCTTGCTGTTCTTCACGTC                      GACGTGAAGAACAGCAAGAAAGGAGAC
      ++  +++++++++ +++ +++  +++                       +++++++++  +++++++++++++ +
 301  TCAATTTTCCTTTCCTTATTCTACTCTTTTTATCCCTTTCGTACAGTTTACCTGAAGATAAAAAACAACAAAGCC
@@ -279,7 +279,7 @@ ACC1
 376  AATTCCCTAATTTGCAATCGCCATTTGCATCTATATATATATATTTGTTGTGCCATTTTTTTATCCTCTGTGAGT
 
                                                             [+2]
-                                                            5.7e-07
+                                                            2.9e-07
                                                             TTGTCTCCTTTCTTGCTGTT
                                                             +++++++++  +++  + ++
 676  CGATACGATACGACACGCTACTATACTATACAAATATAATAGTATAATAACCGATTCGTCTTCTAGCTTAATTTT
@@ -298,31 +298,31 @@ FAS2
 
 
                                      [-2]
-                                     1.0e-05
+                                     5.1e-06
                                      GACGTGAAGAACAGCAAGAAAGGAGACAA
                                      +++++++ ++++++ +++   +++++++
 76   AAGAACTGGTAATAGAACAACAAGAAAACGTAGACGTCATCGACAAGAACGTTGAAGACGCTCAACTCGACGTAG
 
                                        [-2]
-                                       6.6e-08
+                                       3.3e-08
                                        GACGTGAAGAACAGCAAGAAAGGAGACAA
                                        +++ ++ ++++ ++++++++++++ ++++
 151  AACAGGGTGTCGGTCATACCGATAAAGCCGTCAAGAGTGCCAGAAAAGCAAGAAAGAACAAGATTAGATGTTGGT
 
                        [+2]
-                       1.9e-07
+                       9.7e-08
                        TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                        ++++  ++++++++++++++++++  +++
 226  TGATTGTATTCGCCATCATTGTAGTCGTTGTTGTTGTCGTTGTTGTCCCAGCCGTTGTCAAAACGCGTTAATTCC
 
               [+2]
-              4.2e-06
+              2.1e-06
               TTGTCTCCTTTCTTGCTGTTCTTCACGTC
               +++ ++   ++ + ++++++++ ++++++
 376  TTTACTATATTTCCTAAATTTTCTCTGGTCTGCAGGCCAAAAACAACAACTTACTACTGAATCATGGACGTGTAT
 
                                               [+1]
-                                              1.7e-06
+                                              8.7e-07
                                               TTCACATGCCGCC
                                               +++++++++  ++
 526  GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
@@ -334,7 +334,7 @@ CHO2
   DIAGRAM: 62_[-2]_262_[+1]_137_[+2]_91_[+2]_148
 
                                                                    [-2]
-                                                                   2.0e-06
+                                                                   1.0e-06
                                                                    GACGTGAAGAACA
                                                                     +++++++ ++++
 1    ACCCTCTAACGCGAATAAAGCGAATGACAGCGGCACCATTAATATGGCGAAACTGCAATTACTACCTGAAAACCA
@@ -346,13 +346,13 @@ CHO2
 76   ACAAGATATGATCAAACAAGTTCTTACTTTGACACCTGCCCAGATCCAAAGTTTACCAAGTGACCAGCAACTTAT
 
                                                           [+1]
-                                                          1.7e-06
+                                                          8.7e-07
                                                           TTCACATGCCGCC
                                                           +++ +++++++++
 301  ATATATATTTTTGCCTTGGTTTAAATTGGTCAAGACAGTCAATTGCCACACTTTTCTCATGCCGCATTCATTATT
 
                                                           [+2]
-                                                          4.2e-06
+                                                          2.1e-06
                                                           TTGTCTCCTTTCTTGCTGTTCT
                                                           +++ + ++++  +  ++ ++ +
 451  GTGGATCTCCGACACATGTGAATTTATAAGTAGGCATATGAAAATACAGATTCTTTCCACTGTGTTCCCTTTTAT
@@ -364,7 +364,7 @@ CHO2
 526  TCCCTTCTCATGTGAAGAGTTCACACCAAATCTTCAAAATATAACTAATATAGTAGAGTTTGATTCAAAGGACCT
 
                             [+2]
-                            3.2e-06
+                            1.6e-06
                             TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                             ++ ++++++++ ++++  ++  ++++++
 601  TTTTTTTTGCCTCTTTGATTAGTTTATCTTCTTTTCTTCATTTTATCCCCTAATTTTATACGTTAGTTCAACCTA
@@ -376,19 +376,19 @@ CHO1
   DIAGRAM: 33_[-2]_548_[+1]_16_[+1]_85_[+2]_34
 
                                       [-2]
-                                      1.6e-05
+                                      8.1e-06
                                       GACGTGAAGAACAGCAAGAAAGGAGACAA
                                        ++ +++ ++ ++++++ + ++    +++
 1    CCGACCCAAATGTAATGGAACAATATTATTTGACACTTGATCAGCAGCAAAATAATCACCAAAATATGGCCTGGT
 
                [+1]                         [+1]
-               1.5e-06                      3.3e-07
+               7.6e-07                      1.7e-07
                TTCACATGCCGCC                TTCACATGCCGCC
                ++++++ +++ ++                +++++++++++++
 601  ACTTTGAACGTTCACACGGCACCCTCACGCCTTTGAGCTTTCACATGGACCCATCTAAAGATGAAGATCCGTATT
 
                                                                    [+2]
-                                                                   1.6e-05
+                                                                   8.1e-06
                                                                    TTGTCTCCTTTCT
                                                                    +++++ +++++
 676  TTATAGGAAACATTATAAATAAGGAAAGAGAGATACACCTATTTTTTTCATTTTGTGGGTGATTGTCATTTTTAG
@@ -407,7 +407,7 @@ OPI3
 
 
                                                         [+2]
-                                                        2.9e-06
+                                                        1.5e-06
                                                         TTGTCTCCTTTCTTGCTGTTCTTC
                                                          ++++ + ++++ ++ ++ +++++
 226  ATAACGAGTCCGGTGAACTTGGTTCCTTGCTGAACAGTGTCTTCTTGTAAAGCTTCCCATTTGGTGGTCCCGTTC
@@ -419,19 +419,19 @@ OPI3
 301  AACTCCGTCAGGTCTTCCACGTGGAACTGCCAAGCCTCCTTCAGATCGCTCTTGTCGACCGTCTCCAAGAGATCC
 
                             [+2]
-                            1.3e-05
+                            6.4e-06
                             TTGTCTCCTTTCTTGCTGTTCTTCACGTC
                             + +++  + +++   ++++++++++ + +
 376  ACGATAATGCTTTCATTGGTGGCTAGTCCATCTTCGAATTCTTCTTCATCGCGACGGGAATTGACGTACACCTCC
 
         [+2]                                                   [-1]
-        1.5e-05                                                8.9e-06
+        7.5e-06                                                4.5e-06
         TTGTCTCCTTTCTTGCTGTTCTTCACGTC                          GGCGGCATGTGAA
           +++  +++ ++++++++++ +++ +++                          + +++++++++ +
 526  TATAATTCGACTTCCTTGTTGTTCATGCTTCCTTGATGACCAGGGTAGGTGTCAATGAGAGTGCATGTGGAAAGT
 
                          [-2]
-                         4.9e-06
+                         2.5e-06
                          GACGTGAAGAACAGCAAGAAAGGAGACAA
                          ++++ +++++++++ +++  +++  +++
 751  CAGAGCCATAAACAGCAATTGAAGACAACAAGAATAGCGCAAGTCAAGCG
@@ -440,6 +440,6 @@ OPI3
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.017997 secs.
+Time 0.014997 secs.
 
 mast meme/meme.INO_up800.tcm

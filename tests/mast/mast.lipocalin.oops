@@ -22,11 +22,11 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/lipocalin.s (peptide)
+	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/lipocalin.s (peptide)
 	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 5 sequences, 903 residues
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.lipocalin.oops (peptide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.lipocalin.oops (peptide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    19   PMRNFDIQKFAGTWHEIAK
@@ -234,6 +234,6 @@ LACB_BOVIN
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.010999 secs.
+Time 0.008999 secs.
 
 mast meme/meme.lipocalin.oops

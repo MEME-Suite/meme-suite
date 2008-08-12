@@ -22,13 +22,13 @@ REFERENCE
 ********************************************************************************
 DATABASE AND MOTIFS
 ********************************************************************************
-	DATABASE /home/t.bailey/MEME/trunk/scripts/../tests/crp0.s (nucleotide)
+	DATABASE /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/crp0.s (nucleotide)
 	Last updated on Wed Mar  7 12:47:56 2007
 	Database contains 18 sequences, 1890 residues
 
 	Scores for positive and reverse complement strands are combined.
 
-	MOTIFS /home/t.bailey/MEME/trunk/scripts/../tests/meme/meme.crp0.tcm (nucleotide)
+	MOTIFS /home/t.bailey/MEME/SVNROOT/trunk/scripts/../tests/meme/meme.crp0.tcm (nucleotide)
 	MOTIF WIDTH BEST POSSIBLE MATCH
 	----- ----- -------------------
 	  1    19   TGTGAGCGACGTCACACTT
@@ -176,7 +176,7 @@ ilv
   DIAGRAM: 4_[+2]_29_[+1]_45
 
          [+2]                                 [+1]
-         1.3e-05                              1.4e-05
+         6.6e-06                              6.8e-06
          CGGCGGGG                             TGTGAGCGACGTCACACTT
          ++++++++                             +++++++ ++  + +++++
 1    GCTCCGGCGGGGTTTTTTGTTATCTGCAATTCAGTACAAAACGTGATCAACCCCTCAATTTTCCCTTTGCTGAAA
@@ -188,7 +188,7 @@ male
   DIAGRAM: 16_[+1]_5_[+2]_57
 
                      [+1]                    [+2]
-                     7.1e-06                 2.9e-05
+                     3.5e-06                 1.5e-05
                      TGTGAGCGACGTCACACTT     CGGCGGGG
                      +++ +  +++ ++++++++     ++++++++
 1    ACATTACCGCCAATTCTGTAACAGAGATCACACAAAGCGACGGTGGGGCGTAGGGGCAAGGAGGATGGAAAGAGG
@@ -200,7 +200,7 @@ ara
   DIAGRAM: 57_[+1]_29
 
                                                               [+1]
-                                                              6.8e-08
+                                                              3.4e-08
                                                               TGTGAGCGACGTCACACT
                                                               +++++ ++ +++++++++
 1    GACAAAAACGCGTAACAAAAGTGTCTATAATCACGGCAGAAAAGTCCACATTGATTATTTGCACGGCGTCACACT
@@ -218,7 +218,7 @@ deop2
   DIAGRAM: 9_[+1]_31_[-1]_27
 
               [+1]                                              [-1]
-              4.3e-06                                           2.2e-06
+              2.1e-06                                           1.1e-06
               TGTGAGCGACGTCACACTT                               AAGTGTGACGTCGCTC
               +++++ ++++ ++ ++ ++                               ++++++++ +++ +++
 1    AGTGAATTATTTGAACCAGATCGCATTACAGTGATGCAAACTTGTAAGTAGATTTCCTTAATTGTGATGTGTATC
@@ -236,7 +236,7 @@ ce1cg
   DIAGRAM: 16_[-1]_28_[+1]_23
 
                      [-1]                                           [+1]
-                     8.6e-06                                        2.5e-06
+                     4.3e-06                                        1.2e-06
                      AAGTGTGACGTCGCTCACA                            TGTGAGCGACGT
                      +++++++ +++++ +++++                            ++++++++ + +
 1    TAATGTTTGTGCTGGTTTTTGTGGCATCGGGCGAGAATAGCGCGTGGTGTGAAAGACTGTTTTTTTGATCGTTTT
@@ -254,7 +254,7 @@ ompa
   DIAGRAM: 50_[+1]_36
 
                                                        [+1]
-                                                       2.5e-06
+                                                       1.2e-06
                                                        TGTGAGCGACGTCACACTT
                                                        + +++  +++ ++++++++
 1    GCTGACAAAAAAGATTAAACATACCTTATACAAGACTTTTTTTTCATATGCCTGACGGAGTTCACACTTGTAAGT
@@ -266,7 +266,7 @@ malt
   DIAGRAM: 40_[-1]_46
 
                                              [-1]
-                                             2.5e-06
+                                             1.2e-06
                                              AAGTGTGACGTCGCTCACA
                                              ++++++++++  + +++++
 1    GATCAGCGTCGTTTTAGGTGAGTTGTTAATAAAGATTTGGAATTGTGACACAGTGCAAATTCAGACACATAAAAA
@@ -278,7 +278,7 @@ crp
   DIAGRAM: 65_[+1]_21
 
                                                                       [+1]
-                                                                      3.1e-06
+                                                                      1.5e-06
                                                                       TGTGAGCGAC
                                                                       +++ +  +++
 1    CACAAAGCGAAAGCTATGCTAAAACAGTCAGGATGCTACAGTAATACATTGATGTACTGCATGTATGCAAAGGAC
@@ -296,7 +296,7 @@ gale
   DIAGRAM: 44_[+1]_42
 
                                                  [+1]
-                                                 3.1e-06
+                                                 1.5e-06
                                                  TGTGAGCGACGTCACACTT
                                                  +++  ++++++++++++++
 1    GCGCATAAAAAACGGCTAAATTCTTGTGTAAACGATTCCACTAATTTATTCCATGTCACACTTTTCGCATCTTTG
@@ -308,7 +308,7 @@ malk
   DIAGRAM: 60_[-1]_26
 
                                                                  [-1]
-                                                                 3.5e-05
+                                                                 1.7e-05
                                                                  AAGTGTGACGTCGCT
                                                                  +++ ++++ ++ +++
 1    GGAGGAGGCGGGAGGATGAGAACACGGCTTCTGTGAACTAAACCGAGGTCATGTAAGGAATTTCGTGATGTTGCT
@@ -326,7 +326,7 @@ cya
   DIAGRAM: 49_[-1]_37
 
                                                       [-1]
-                                                      1.4e-05
+                                                      6.8e-06
                                                       AAGTGTGACGTCGCTCACA
                                                       + ++++ + ++ +++++++
 1    ACGGTGCTACACTTGTATGTAGCGCATCTTTCTTTACGGTCAATCAGCAAGGTGTTAAATTGATCACGTTTTAGA
@@ -339,7 +339,7 @@ bglr1
 
 
         [+1]
-        1.4e-05
+        6.8e-06
         TGTGAGCGACGTCACACTT
         +++++++  +++++ + ++
 76   AACTGTGAGCATGGTCATATTTTTATCAAT
@@ -351,7 +351,7 @@ pbr322
   DIAGRAM: 52_[-1]_34
 
                                                          [-1]
-                                                         2.5e-05
+                                                         1.3e-05
                                                          AAGTGTGACGTCGCTCACA
                                                            ++++++ ++  ++++++
 1    CTGGCTTAACTATGCGGCATCAGAGCAGATTGTACTGAGAGTGCACCATATGCGGTGTGAAATACCGCACAGATG
@@ -363,7 +363,7 @@ uxu1
   DIAGRAM: 16_[-1]_70
 
                      [-1]
-                     2.7e-05
+                     1.4e-05
                      AAGTGTGACGTCGCTCACA
                      + ++++++ ++++ + ++
 1    CCCATGAGAGTGAAATTGTTGTGATGTGGTTAACCCAATTAGAATTCGGGATTGACATGTCTTACCAAAAGGTAG
@@ -375,13 +375,13 @@ tnaa
   DIAGRAM: 73_[+1]_13
 
                                                                               [+
-                                                                              4.
+                                                                              2.
                                                                               TG
                                                                               ++
 1    TTTTTTAAACATTAAAATTCTTACGTAATTTATAATCTTTAAAAAAAGCATTTAATATTGCTCCCCGAACGATTG
 
      1]
-     4e-05
+     2e-05
      TGAGCGACGTCACACTT
      ++++ +   +++++ ++
 76   TGATTCGATTCACATTTAAACAATTTCAGA
@@ -394,7 +394,7 @@ trn9cat
 
 
              [-1]
-             2.7e-05
+             1.4e-05
              AAGTGTGACGTCGCTCACA
              ++ ++ +++++ +++++
 76   TTTGGCGAAAATGAGACGTTGATCGGCACG
@@ -406,7 +406,7 @@ lac
   DIAGRAM: 11_[+1]_42_[-1]_14
 
                 [+1]                                                         [-1
-                6.3e-05                                                      5.9
+                3.2e-05                                                      2.9
                 TGTGAGCGACGTCACACTT                                          AAG
                 ++++++  ++ ++++ +++                                          +++
 1    AACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTG
@@ -425,7 +425,7 @@ tdc
 
 
         [+1]
-        5.9e-05
+        2.9e-05
         TGTGAGCGACGTCACACTT
         ++++ + + ++++ +++++
 76   TAATTTGTGAGTGGTCGCACATATCCTGTT
@@ -434,6 +434,6 @@ tdc
 
 
 CPU: tlb-sayonara.imb.uq.edu.au
-Time 0.006999 secs.
+Time 0.005000 secs.
 
 mast meme/meme.crp0.tcm
