@@ -204,7 +204,7 @@ AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 # Check for compiler-specific settings
 if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
-  ac_cc_warn="-Wall"
+  ac_cc_warn="-Wall -Wno-unused"
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 else
   ac_cc_opt="-O"
@@ -594,8 +594,8 @@ AC_CONFIG_FILES([Makefile \
     website/examples/Makefile \
     website/examples/glam2_example_output_files/Makefile \
     website/examples/glam2scan_example_output_files/Makefile \
-    website/examples/mast_example_output_files/Makefile \
     website/examples/meme_example_output_files/Makefile \
+    website/examples/mast_example_output_files/Makefile \
     website/images/Makefile])
 AC_OUTPUT
 
