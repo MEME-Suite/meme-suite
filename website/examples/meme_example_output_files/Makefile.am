@@ -26,8 +26,22 @@ endif
 endif
 
 EXAMPLES = \
+  meme.xml \
+  meme.xsl \
+  meme.html \
+  meme.txt \
   logo1.png \
   logo2.png \
-  logo3.png
+  logo3.png \
+  logo1.eps \
+  logo2.eps \
+  logo3.eps \
+  logo_ssc1.png \
+  logo_ssc2.png \
+  logo_ssc3.png \
+  logo_ssc1.eps \
+  logo_ssc2.eps \
+  logo_ssc3.eps 
+
 
 EXTRA_DIST = $(EXAMPLES)

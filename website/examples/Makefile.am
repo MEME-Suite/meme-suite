@@ -16,7 +16,8 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-SUBDIRS = glam2_example_output_files meme_example_output_files
+SUBDIRS = glam2_example_output_files meme_example_output_files \
+	mast_example_output_files glam2scan_example_output_files
 
 if MEME
 if WEBSITE
@@ -29,10 +30,6 @@ endif
 
 EXAMPLES = \
 	At.fa \
-	glam2_example_output.html \
-	glam2scan_example_output.html \
-	meme_example_output.html \
-	mast_example_output.html \
         sample-kabat.seq \
         sample-glam2-aln.dna \
         sample-glam2-aln.protein \
