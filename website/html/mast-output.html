@@ -164,7 +164,10 @@
             sequence to a <b>motif</b> is defined as the probability of a
             randomly selected position in a randomly generated sequence having
             a <a href="#score"><b>match score</b></a> at least as large as that
-            of the given position. <a name="sequence"></a>
+            of the given position. 
+	    <b>Note:</b>If MAST is combining reverse complement DNA strands,
+	    the position p-value is <b>not</b> corrected for multiple tests.
+            <a name="sequence"></a>
             <h4><a name="sequence">Sequence p-value</a></h4>
             The p-value of a match of a <b>sequence</b> to a <b>motif</b>
             is defined as the probability of a randomly generated sequence of
@@ -186,7 +189,7 @@
             equal to the combined p-value of the sequence times the number of
             sequences in the database.</div>
             <p><a name="db_motifs"></a></p>
-            <h3><a href="examples/mast_example_output.html#motifs">Database and
+            <h3><a href="examples/mast_example_output_files/mast.html#motifs">Database and
             Motifs</a></h3>
             This section shows information on the database that was searched
             and the motifs in the search query. The database section gives the
@@ -204,7 +207,7 @@
             are indicated along with the suggestion that one of the motifs be
             removed from the query.
             <p><a name="names"></a></p>
-            <h3><a href="examples/mast_example_output.html#sec_i">High-scoring
+            <h3><a href="examples/mast_example_output_files/mast.html#sec_i">High-scoring
             Sequences</a></h3>
             MAST lists the names and part of the descriptive text of all
             sequences whose <a href="#evalue">e-value</a> is less than
@@ -218,13 +221,13 @@
             also indicated. Matches are not all required to be in the same
             reading frame but must all be on the same strand.</p>
             <p><a name="diagrams"></a></p>
-            <h3><a href="examples/mast_example_output.html#sec_ii">Motif
+            <h3><a href="examples/mast_example_output_files/mast.html#sec_ii">Motif
             Diagrams</a></h3>
             Motif diagrams show the order and spacing of non-overlapping
             matches to the motifs in each high-scoring sequence. Motif
             occurrences are determined based on the <a href=
             "#position">position p-value</a> of matches to the motif. In the
-            <a href="examples/mast_example_output.html#sec_ii">MOTIF DIAGRAMS</a>
+            <a href="examples/mast_example_output_files/mast.html#sec_ii">MOTIF DIAGRAMS</a>
             section of the output, diagrams are shown like this:
             <center><br />
             <table border="0" cellpadding="0">
@@ -249,7 +252,7 @@
             </tr>
             </table>
             </center>
-            <p>In the <a href="examples/mast_example_output.html#sec_iii">ANNOTATED
+            <p>In the <a href="examples/mast_example_output_files/mast.html#sec_iii">ANNOTATED
             SEQUENCES</a> section of the output, diagrams are shown like
             this:</p>
             <center>
@@ -292,7 +295,7 @@
                     &lt;p-value&gt; is the position p-value of the hit.
             </pre>
             <p><a name="annotation"></a></p>
-            <h3><a href="examples/mast_example_output.html#sec_iii">Annotated
+            <h3><a href="examples/mast_example_output_files/mast.html#sec_iii">Annotated
             Sequences</a></h3>
             MAST annotates each high-scoring sequence by printing the sequence
             along with the position and strength of all the non-overlapping
@@ -313,9 +316,9 @@
             number and the peptide translation of the matching sequence is
             shown just above the motif occurrence.</p>
             <p><a name="sample"></a></p>
-            <h3><a href="examples/mast_example_output.html">Sample MAST Search
+            <h3><a href="examples/mast_example_output_files/mast.html">Sample MAST Search
             Results</a></h3>
-            Here is an actual <a href="examples/mast_example_output.html">MAST search
+            Here is an actual <a href="examples/mast_example_output_files/mast.html">MAST search
             results file</a> of a search of a nucleotide database with peptide
             motifs. It has been edited slightly to reduce its size by removing
             most of the 832 sequences which matched the motifs.

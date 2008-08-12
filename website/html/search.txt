@@ -89,7 +89,7 @@
                     />
                     <span id="FIMO_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/meme_example_output.html">Sample</a> MEME HTML file.
+                      <a href="examples/meme_example_output_files/meme.html">Sample</a> MEME HTML file.
                     </span>
                     <span id="MAST_motif_sample" style="display: none;">
                       <br >
