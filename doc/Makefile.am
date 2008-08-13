@@ -12,12 +12,8 @@
 #  This is the Makefile for the documentation directory.
 #####################################################################
 
+SUBDIRS = meme_example_output_files glam2_example_output_files
 COMMON_DOC = \
-  crp0.glam2.html \
-  crp0.glam2.txt \
-  crp0.meme.txt \
-  crp0.meme.html \
-  crp0.meme.xml \
   meme.dtd \
   meme-format.html
 

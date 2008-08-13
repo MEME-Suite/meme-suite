@@ -568,6 +568,8 @@ AC_SUBST(OPAL_XML)
 
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
+    doc/meme_example_output_files/Makefile \
+    doc/glam2_example_output_files/Makefile \
     etc/Makefile \
     scripts/Makefile \
     src/Makefile \
