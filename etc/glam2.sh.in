@@ -14,14 +14,21 @@ set bkg = @MEMEDIR@/etc/bkg.jpg
 if -e $bkg cp $bkg .
 
 # Get the auxiliary files containing address and description
-# for glam2html
-set g2h = ""
+# for glam2html and put their contents on the glam2 command line
+set embed = ""
+set address = ""
+set description = ""
 set dtext = ""
-if (-e embed_seqs) set g2h = "$g2h -embed $argv[$#argv]"
-if (-e address) set g2h = "$g2h -addr '`cat address`'"
-if (-e description && ! -z description) set description = "`cat description`"
-if ($?description) then
-  set g2h = "$g2h -descr '$description'"
+if (-e embed_seqs) then
+  set embed = "-M"
+endif
+if (-e address) then
+  set address = "`cat address`"
+endif
+if (-e description && ! -z description) then
+  set description = "`cat description`"
+endif
+if ("$description" != "") then
   set dtext = "<li><B>Description:</B> $description </li>"
 endif
 
@@ -38,7 +45,7 @@ cat > index.html << HERE
 <hr>
 <h2>GLAM2 Job $jobid</h2>
 <ul>
-<li>@BINARYDIR@/glam2 -Q -O . $*</li>
+<li>@BINARYDIR@/glam2 -Q -O . $embed -A '$address' -X '$description' $*</li>
 $dtext
 </ul>
 <hr>
@@ -48,7 +55,7 @@ HERE
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
  
 # Run GLAM2
-@BINARYDIR@/glam2 -Q -O . $*
+@BINARYDIR@/glam2 -Q -O . $embed -A "'$address'" -X "'$description'" $*
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

@@ -30,6 +30,9 @@ typedef struct {
   const char *alph_name;  /* "n" = nucleotide, "p" = protein */
   const char *seq_file;
   int quiet;
+  const char *embed;
+  const char *address;
+  const char *description;
 } args;
 
 void printargs(FILE *fp, int argc, char **argv);

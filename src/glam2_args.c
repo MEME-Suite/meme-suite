@@ -1,6 +1,7 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <unistd.h>  /* non-ANSI */
+#include <strings.h>
 #include "glam2_util.h"
 #include "glam2_args.h"
 
@@ -73,6 +74,10 @@ Options (default settings):\n\
 -x: site sampling algorithm: 0=FAST 1=SLOW 2=FFT (%d)\n\
 -s: seed for pseudo-random numbers (%u)\n\
 -Q: run quietly\n\
+=== Arguments used only by web the GLAM2 web server ===\n\
+-M:  embed sequence file contents as hidden field in HTML\n\
+-A <address>:  make email address a hidden field in HTML \n\
+-X <description>:  make description a hidden field in HTML\n\
 ",  default_output_dirname,
    r_def, n_def, z_def, a_def, b_def, w_def, D_def, E_def, I_def, J_def, q_def,
    t_def, c_def, u_def, m_def, x_def, s_def);
@@ -104,9 +109,12 @@ void getargs(args *a, int argc, char **argv) {
   a->bg_pseudo = q_def;
   a->seed = s_def;
   a->quiet = Q_def;
+  a->embed = "";		// "-M"
+  a->address = "";		// "-A <email address>"
+  a->description = "";		// "-X <description line>"
 
   /* non-ANSI: */
-  while ((c = getopt(argc, argv, "hn:r:o:O:2a:b:z:w:D:E:I:J:pm:x:t:c:u:d:q:s:Q"))
+  while ((c = getopt(argc, argv, "hn:r:o:O:2a:b:z:w:D:E:I:J:pm:x:t:c:u:d:q:s:QMA:X:"))
 	 != -1) {
     switch (c) {
     case 'h':
@@ -218,6 +226,20 @@ void getargs(args *a, int argc, char **argv) {
     case 'Q':
       a->quiet = TRUE;
       break;
+    case 'M':
+      a->embed = "M";
+      break;
+    case 'A':
+      a->address = optarg;
+      break;
+    case 'X':
+      a->description = optarg;
+      // Replace whitespace in description with '&'
+      char *dptr = a->description;
+      for (; *dptr != NULL; dptr++) { 
+        if (*dptr == ' ' || *dptr == '\t' || *dptr == '\n') *dptr = '&'; 
+      }
+      break;
     case '?':
       usage();
     }
@@ -227,6 +249,8 @@ void getargs(args *a, int argc, char **argv) {
     usage();
   a->alph_name = argv[optind++];
   a->seq_file = argv[optind++];
+
+  if (strlen(a->embed)) a->embed = a->seq_file;
 
   if (a->max_width < a->min_width)
     die("%s: option -a should be >= option -b\n", prog_name);

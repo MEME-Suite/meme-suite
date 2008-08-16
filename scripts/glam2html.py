@@ -1,10 +1,9 @@
 #!@WHICHPYTHON@
 # Read GLAM2 output: write an HTML version of it
 import fileinput, os, tempfile, sys
+from string import replace
 
-seq_file = ''
-address = ''
-description = ''
+embed_seqs = 0
 version = ''
 commandline = ''
 alphabet = '?'
@@ -14,10 +13,7 @@ freq_matrices = []
 state = 0
 
 usage = """
-USAGE: %s [options]
-\t-embed <seq_file>	embed <seq_file> contents as hidden field
-\t-addr <address>	embed email address <address> as hidden fields
-\t-descr <description>	embed email address <description> as hidden field
+USAGE: %s
 
 \tConvert glam2 output to HTML.
 
@@ -30,23 +26,7 @@ USAGE: %s [options]
 i=1
 while i < len(sys.argv):
   arg = sys.argv[i]
-  if (arg == "-embed"):
-    i += 1
-    try:    seq_file = sys.argv[i]
-    except:
-      print >> sys.stderr, usage; sys.exit(1)
-  elif (arg == "-addr"):
-    i += 1
-    try:    address = sys.argv[i]
-    except:
-      print >> sys.stderr, usage; sys.exit(1)
-  elif (arg == "-descr"):
-    i += 1
-    try:    description = sys.argv[i]
-    except:
-      print >> sys.stderr, usage; sys.exit(1)
-  else:
-    print >> sys.stderr, "Unknown command line argument: " + arg; sys.exit(1)
+  print >> sys.stderr, "Unknown command line argument: " + arg; sys.exit(1)
   i += 1
 
 for line in sys.stdin.readlines():
@@ -154,6 +134,37 @@ print '<form enctype="application/x-www-form-urlencoded" method="POST" target="_
 print '<ul>'
 print '</ul>'
 
+# print the command line parameters as hidden fields
+fields = commandline.split()
+i = 1
+while i < len(fields)-2:
+    # simple flags
+    if (fields[i] == '-2' or fields[i] == '-Q'):
+	print '<input type="hidden" name="' + fields[i] + '" value="1">'
+	i = i+1
+    elif (fields[i] == '-M'):	# print the input sequences
+	embed_seqs = 1
+	i = i+1
+    elif (fields[i] == '-A'): 	# print the email address
+	i = i+1
+        address = replace(fields[i], '\'', '');
+	print '<input type="hidden" name="address" value="' + address + '">'
+	print '<input type="hidden" name="address_verify" value="' + address + '">'
+	i = i+1
+    elif (fields[i] == '-X'):	# print description field; replace '&' with ' '
+        i = i+1
+        description = replace(fields[i], '&', ' ');
+        description = replace(description, '\'', '');
+        print '<input type="hidden" name="description" value="' + description + '">'
+        i = i+1
+    else:			# other switches with values
+        print '<input type="hidden" name="' + fields[i] + '" value="' + fields[i+1] + '">'
+	i = i+2
+
+print '<input type="hidden" name="alphabet" value="' + fields[i] + '">'
+i = i+1
+print '<input type="hidden" name="seq_file" value="' + fields[i] + '">'
+
 def alntable(aln, keypos):
     print '<table>'
     print '<tr>'
@@ -215,7 +226,7 @@ for imotif in range(len(alignments)):
     elif imotif == 1:
 	print '<h2>Replicates:</h2>'
 	print '<p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif: '
-	if seq_file:
+	if embed_seqs:
 	  print '<input type="submit" name="action" value="re-run GLAM2">' 
 	else:
 	  print 're-run GLAM2'
@@ -229,39 +240,11 @@ if len(alignments) < 2:
     print '<strong>No replicates were performed!</strong>'
 print '</p>'
 
-# print the command line parameters as hidden fields
-fields = commandline.split()
-i = 1
-while i < len(fields)-2:
-    # simple flags
-    if (fields[i] == '-2' or fields[i] == '-Q'):
-	print '<input type="hidden" name="' + fields[i] + '" value="1">'
-	i = i+1
-    else:	# switches with values
-	print '<input type="hidden" name="' + fields[i] + '" value="' + fields[i+1] + '">'
-	i = i+2
-print '<input type="hidden" name="alphabet" value="' + fields[i] + '">'
-i = i+1
-print '<input type="hidden" name="seq_file" value="' + fields[i] + '">'
-
-# print the input sequences
-if seq_file:
-    f = open(seq_file, 'r')
+# print the embedded sequences
+if (embed_seqs): 
+    f = open(fields[i], 'r')
     print '<input type="hidden" name="data" value="\n' + f.read() + '">'
     f.close()
-# print the email address
-if address:
-    f = open('address', 'r')
-    addr = f.read()
-    print '<input type="hidden" name="address" value="' + addr + '">'
-    print '<input type="hidden" name="address_verify" value="' + addr + '">'
-    f.close()
-if description:
-    f = open('description', 'r')
-    addr = f.read()
-    print '<input type="hidden" name="description" value="' + description + '">'
-    f.close()
-
 
 # close the HTML:
 print '</form></body>'

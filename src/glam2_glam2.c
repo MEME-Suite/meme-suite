@@ -189,7 +189,8 @@ int main(int argc, char **argv) {
   // This depends on variable "MEME_DIR" containing the
   // path to the installation directory.
   int command_length = strlen(MEME_DIR) + strlen(d.txt_filename) + 
-    strlen(d.html_filename) + 50;
+    strlen(d.html_filename) + strlen(d.a.embed) + strlen(d.a.address) +
+    strlen(d.a.description) + 60;
   char *command = xmalloc(command_length);
   sprintf(command, "%s/bin/glam2html < %s > %s", 
     MEME_DIR, d.txt_filename, d.html_filename);
