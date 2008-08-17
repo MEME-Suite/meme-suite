@@ -67,7 +67,7 @@ sub print_form
   my $inline_descr = "GLAM2 motif <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\nSpecify the name of your motif file--a GLAM2 output file (HTML or text format).\n";
-  $req_left .= make_motif_field($PROGRAM, "motifs", $inline_aln, $alphabet,
+  $req_left .= make_motif_field($PROGRAM, "aln", $inline_aln, $alphabet,
     $aln_doc, $aln_example, $inline_descr);
   unless ($alphabet) {
     my $text = "<BR>\n<BR>\nSpecify the <B>alphabet</B> of your motif:";
@@ -179,7 +179,7 @@ sub get_params
   $both_str = param('-2'); $dna_options .= " -2" if $both_str;
 
   # uploaded file
-  $aln_file_name = $inline_aln ? $inline_name : param('motifs'); 
+  $aln_file_name = $inline_aln ? $inline_name : param('aln'); 
 
   # get the list of databases; done here so that whine works
   open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
