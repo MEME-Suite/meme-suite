@@ -199,7 +199,7 @@ in that position of the motif.
   #
 
   my $descr = "motif";
-  my $descr_doc = "";
+  my $descr_doc = "../mast-input.html#description";
   my $opt_left = make_description_field($descr, $descr_doc, $description);
 
   my $opt_right = "";
