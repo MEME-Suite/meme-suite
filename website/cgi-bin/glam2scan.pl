@@ -179,7 +179,16 @@ sub get_params
   $both_str = param('-2'); $dna_options .= " -2" if $both_str;
 
   # uploaded file
-  $aln_file_name = $inline_aln ? $inline_name : param('aln'); 
+  if ($inline_aln) {
+    $aln_file_name = $inline_aln 
+  }
+  elsif (param('motifs')) {
+    #Motif search from names this field 'motifs'.
+    $aln_file_name = param('motifs');
+  }
+  else {
+    $aln_file_name = param('aln');
+  }
 
   # get the list of databases; done here so that whine works
   open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
