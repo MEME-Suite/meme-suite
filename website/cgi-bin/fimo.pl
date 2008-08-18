@@ -65,7 +65,7 @@ sub print_form {
   my $db_doc = "../mast-input.html#databases";
   #my $avail_db = "../mast-databases.html";
   my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi";
-  my $fasta_doc = "../mast-input.html#FASTA";
+  my $fasta_doc = "../doc/fasta-format.html";
   my $sample_db = "../examples/sample-kabat.seq";
   my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";

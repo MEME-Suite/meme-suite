@@ -158,7 +158,7 @@ in that position of the motif.
 <!-- <Select> -->
 <select name="DIST">
 <option selected value="pearson">Pearson correlation coefficient (pearson)
-<option value="rms">Euclidean distance (rms)
+<option value="ed">Euclidean distance (ed)
 <option value="sandelin">Sandelin-Wasserman similarity function (sandelin)
 <!-- 
 <option value="allr">Average log-likelihood ratio (allr)
@@ -199,7 +199,7 @@ in that position of the motif.
   #
 
   my $descr = "motif";
-  my $descr_doc = "";
+  my $descr_doc = "../mast-input.html#description";
   my $opt_left = make_description_field($descr, $descr_doc, $description);
 
   my $opt_right = "";

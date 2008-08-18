@@ -55,7 +55,7 @@ set mfile = $1
 shift
 
 # initialize optional arguments
-set mast2html = " @MEMEDIR@/bin/mast2html "
+set mast2html = " @BINDIR@/mast2html "
 set html = ".html"
 set mastargs = ""
 set mf = "$mfile"
@@ -273,7 +273,7 @@ endif
 # get the log-odds matrix file, training set name and alphabet
 if (!($?alphabet)) then
   set logodds = /tmp/mast.logodds.$$.tmp
-  set tmp = `@MEMEDIR@/bin/make_logodds $mfile $logodds $count`
+  set tmp = `@BINDIR@/make_logodds $mfile $logodds $count`
   if ($status || $#tmp < 1) then
     # print the error message from make_logodds
     echo $tmp | awk '{ \
@@ -353,7 +353,7 @@ if (!("$database" == "-stdin")) set database = "-database $database"
 set alphabet = "-alphabet $alphabet"
 
 # annotate the database using mast executable
-set exe = @MEMEDIR@/bin/mast.bin
+set exe = @BINDIR@/mast.bin
 if ($?output) then
   $exe "mast $args" $logodds $database $alphabet \
     $mastargs "$diag" -mf "$mf" -df "$df" | \

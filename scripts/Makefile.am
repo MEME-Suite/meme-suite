@@ -78,6 +78,7 @@ SEDSPEC = \
 	-e 's%@LAM_BIN@%$(LAMBIN)%'\
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+	-e 's%@BINDIR@%$(bindir)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
