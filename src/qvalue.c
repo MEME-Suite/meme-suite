@@ -94,15 +94,15 @@ double estimate_pi_zero
       double lambda = ((double)(i_lambda + 1) / (double)NUM_LAMBDA) * MAX_LAMBDA;
 
       // Find the index of the first p-value that is greater than lambda.
+      int num_bootstrap = get_array_length(bootstrapped_pvalues);
       int start;
-      for (start = 0; start < MIN(MAX_BOOTSTRAP, num_pvalues) ; start++) {
+      for (start = 0; start < num_bootstrap ; start++) {
         if (get_array_item(start, bootstrapped_pvalues) >= lambda) {
           break;
         }
       }
 
       // Compute pi_zero.
-      int num_bootstrap = get_array_length(bootstrapped_pvalues);
       double pi_zero = ((double)(num_bootstrap - start) / (double)num_bootstrap) 
 	/ (1.0 - lambda);
 
