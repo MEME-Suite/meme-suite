@@ -57,6 +57,13 @@ double get_motif_evalue
   (MOTIF_T* motif);
 
 /***********************************************************************
+ * Return one column of a motif, as a newly allocated array of counts.
+ ***********************************************************************/
+ARRAY_T* get_motif_counts
+  (int      position,
+   MOTIF_T* motif);
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif

@@ -53,6 +53,25 @@ double get_motif_evalue
 }
 
 /***********************************************************************
+ * Return one column of a motif, as a newly allocated array of counts.
+ ***********************************************************************/
+ARRAY_T* get_motif_counts
+  (int      position,
+   MOTIF_T* motif)
+{
+  ARRAY_T* return_value = allocate_array(motif->alph_size);
+
+  int i_alph;
+  for (i_alph = 0; i_alph < motif->alph_size; i_alph++) {
+    set_array_item(i_alph,
+		   motif->num_sites * get_matrix_cell(position, 
+						      i_alph, motif->freqs),
+		   return_value);
+  }
+  return(return_value);
+}
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif
