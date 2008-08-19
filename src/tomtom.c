@@ -988,45 +988,61 @@ static double compute_likelihood
  * Estimate the source distribution from counts, using a 1-component
  * or 5-component Dirichlet prior.
  *
- * Currently only works for DNA.
+ * The 5-component prior only works for DNA.
  **************************************************************************/
 static ARRAY_T* estimate_source
  (int      num_dirichlets,
   ARRAY_T* counts)
 {
-  int hypers[6][4] = {{1, 1, 1, 1}, // Single component
-		      {5, 1, 1, 1}, // Five components ...
-		      {1, 5, 1, 1},
-		      {1, 1, 5, 1},
-		      {1, 1, 1, 5},
-		      {2, 2, 2, 2}};
+  int dna_hypers[6][4] = {{1, 1, 1, 1}, // Single component
+			  {5, 1, 1, 1}, // Five components ...
+			  {1, 5, 1, 1},
+			  {1, 1, 5, 1},
+			  {1, 1, 1, 5},
+			  {2, 2, 2, 2}};
+  int protein_hypers[20] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+			    1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 
   // Single component or 5-component mixture?
+  int alph_size = get_array_length(counts);
   if (num_dirichlets == 1) {
-    return(one_dirichlet_component(hypers[0], counts));
+    if (alph_size == 4) {
+      return(one_dirichlet_component(dna_hypers[0], counts));
+    } else if (alph_size == 20) {
+      return(one_dirichlet_component(protein_hypers, counts));
+    } else {
+      die("Invalid alphabet size (%d) for BLiC score.\n", alph_size);
+    }
   }
 
+  // Die if trying to do proteins.
+  if (alph_size != 4) {
+    die("Sorry, BLiC5 is only implemented for DNA motifs.\n");
+  }
 
   // Compute the denominator.
   double denominator = 0.0;
   int i_hyper;
   for (i_hyper = 1; i_hyper <= 5; i_hyper++) {
-    // N.B. 0.2 is a uniform prior on a 5-component mixture.
-    denominator += 0.2 * compute_likelihood(hypers[i_hyper], counts);
+    denominator 
+      += (1.0 / (float)alph_size)
+      * compute_likelihood(dna_hypers[i_hyper], counts);
   }
 
-  int alph_size = get_array_length(counts);
   ARRAY_T* return_value = allocate_array(alph_size);
   for (i_hyper = 1; i_hyper <= 5; i_hyper++) {
   
     /* Compute the posterior.
      *   \Pr(k|n) = \frac{\Pr(k) \Pr(n|k)}{\sum_j \Pr(j) \Pr(n|j)}
      */
-    double posterior = (0.2 * compute_likelihood(hypers[i_hyper], counts))
+    double posterior 
+      = ((1.0 / (float)alph_size) 
+	 * compute_likelihood(dna_hypers[i_hyper], counts))
       / denominator;
 
     // Compute the Dirichlet component.
-    ARRAY_T* one_component = one_dirichlet_component(hypers[i_hyper], counts);
+    ARRAY_T* one_component
+      = one_dirichlet_component(dna_hypers[i_hyper], counts);
 
     // Multiply them together and add to the return value.
     scalar_mult(posterior, one_component);
