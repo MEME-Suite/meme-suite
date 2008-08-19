@@ -1,3 +1,5 @@
+// THIS FILE IS NO LONGER BEING USED!!  -- WSN 19 Aug 2008.
+
 /****************************************************************************
  * FILE: tomtom.h
  * AUTHOR: Shobhit Gupta
