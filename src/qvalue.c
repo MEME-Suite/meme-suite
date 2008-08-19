@@ -95,10 +95,10 @@ double estimate_pi_zero
 
       // Find the index of the first p-value that is greater than lambda.
       int start;
-      for (start = 0; start < num_pvalues; start++) {
-	if (get_array_item(start, bootstrapped_pvalues) >= lambda) {
-	  break;
-	}
+      for (start = 0; start < MIN(MAX_BOOTSTRAP, num_pvalues) ; start++) {
+        if (get_array_item(start, bootstrapped_pvalues) >= lambda) {
+          break;
+        }
       }
 
       // Compute pi_zero.
