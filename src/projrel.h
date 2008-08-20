@@ -26,4 +26,4 @@
 */
 
 #define ARCHIVE_DATE "$LastChangedDate$" 
-#define REVISION "$Rev $"
+#define REVISION "$LastChangedRevision$"
