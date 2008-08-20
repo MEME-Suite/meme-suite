@@ -274,11 +274,32 @@ endif
 if METAMEME
 METAMEME_LIBS = libmetameme.la
 
-METAMEME_PROGS = beadstring ceqlogo clustalw-io clustalw2fasta draw-mhmm \
-                 fasta-io fimo fitevd gendb log-hmm meme-io mhmm mhmm-io mhmme \
-                 mhmms mhmmscan motiph pmp_bf shadow tomtom tree qvalue \
-                 reduce-alignment remove-alignment-gaps \
-                 reconcile-tree-alignment clustalw2phylip
+METAMEME_PROGS = \
+	beadstring \
+	ceqlogo \
+	clustalw-io \
+	clustalw2fasta \
+	clustalw2phylip \
+	draw-mhmm \
+	fasta-io \
+	fimo \
+	fitevd \
+	gendb \
+	log-hmm \
+	meme-io \
+	mhmm-io \
+	mhmme \
+	mhmms \
+	mhmmscan \
+	motiph \
+	pmp_bf \
+	shadow \
+	tomtom \
+	tree \
+	qvalue \
+	reconcile-tree-alignment \
+	reduce-alignment \
+	remove-alignment-gaps
 
 # Describe the dependencies and build options for each executable
 beadstring_SOURCES = beadstring.c
@@ -287,15 +308,15 @@ beadstring_LDADD = $(METAMEME_LIBS)
 ceqlogo_SOURCES = ceqlogo.c
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS)
 ceqlogo_LDADD = $(METAMEME_LIBS) liblogo.la
+clustalw_io_SOURCES = clustalw-io.c
+clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
+clustalw_io_LDADD = $(METAMEME_LIBS) 
 clustalw2fasta_SOURCES = clustalw2fasta.c
 clustalw2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw2fasta_LDADD = $(METAMEME_LIBS)
 clustalw2phylip_SOURCES = clustalw2phylip.c
 clustalw2phylip_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw2phylip_LDADD = $(METAMEME_LIBS)
-clustalw_io_SOURCES = clustalw-io.c
-clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
-clustalw_io_LDADD = $(METAMEME_LIBS) 
 draw_mhmm_SOURCES = draw-mhmm.c
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 draw_mhmm_LDADD = $(METAMEME_LIBS) 
@@ -317,9 +338,6 @@ log_hmm_LDADD = $(METAMEME_LIBS)
 meme_io_SOURCES = meme-io.c
 meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
-mhmm_SOURCES = mhmm.c
-mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
-mhmm_LDADD = $(METAMEME_LIBS) 
 mhmm_io_SOURCES = mhmm-io.c
 mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_io_LDADD = $(METAMEME_LIBS) 
@@ -338,6 +356,12 @@ pmp_bf_LDADD = $(METAMEME_LIBS)
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS)
 shadow_SOURCES = shadow.c
 shadow_LDADD = $(METAMEME_LIBS) 
+tomtom_SOURCES = tomtom.c tomtom.h
+tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
+tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
+tree_SOURCES = tree.c
+tree_CFLAGS = -DMAIN $(AM_CFLAGS)
+tree_LDADD = $(METAMEME_LIBS) 
 qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
 qvalue_SOURCES = qvalue.c 
 qvalue_LDADD = $(METAMEME_LIBS) -lm
@@ -350,12 +374,6 @@ reduce_alignment_LDADD = $(METAMEME_LIBS) -lm
 remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 remove_alignment_gaps_LDADD = $(METAMEME_LIBS) -lm
-tomtom_SOURCES = tomtom.c tomtom.h
-tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
-tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
-tree_SOURCES = tree.c
-tree_CFLAGS = -DMAIN $(AM_CFLAGS)
-tree_LDADD = $(METAMEME_LIBS) 
 
 # Build the source common to all the metameme binaries into a library
 libmetameme_la_SOURCES = \

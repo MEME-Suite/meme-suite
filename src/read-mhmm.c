@@ -180,178 +180,6 @@ static void read_mhmm_trans(
 }
 
 
-/*************************************************************************
- * void read_mhmm
- *
- * Read an HMM in MHMM format.
- *
- * IN: model_file - 
- * OUT: the_hmm - 
- *************************************************************************/
-void read_mhmm(
-  FILE*    model_file,  /* The file to be read from. */
-  MHMM_T** the_hmm      /* The HMM (not pre-allocated). */
-) {
-  char buffer[BUF_LENGTH];    /* Buffer for reading from file. */
-  char version[BUF_LENGTH];   /* Buffer for reading from file. */
-  int  type;          /* Type of model (MHMM or HMMER). */
-  int  num_states;    /* Number of states in the model. */
-  int  num_spacers;   /* Number of spacers in the model. */
-  int  spacer_states; /* Number of states per spacer. */
-  int  alph_size;     /* Number of characters in the alphabet. */
-  int  i_state;       /* Index of the current state. */
-  int  num_scan;      /* Number of items scanned by fscanf(). */
-  ARRAY_T* motif_widths;	// Array to hold motif widths 
-
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Reading HMM: ");
-  }
-
-  /* Skip the header. */
-  num_scan = 0;
-  while (num_scan != 1) {
-    if (fgets(buffer, BUF_LENGTH, model_file) == NULL) {
-      die("Can't find Meta-MEME version number.\n");
-    }
-    num_scan = sscanf(buffer, "MHMM v%s", version);
-  }
-  assert(strlen(version) < BUF_LENGTH);
-
-  // Read the header information.
-  num_scan = fscanf(model_file, " type: %s", &(buffer[0]));
-  assert(num_scan == 1);
-  type = convert_enum_type_str(buffer, INVALID_HMM, HMM_STRS, NUM_HMM_T);
-  num_scan = fscanf(model_file, " num_states: %d", &num_states);
-  assert(num_scan == 1);
-  num_scan = fscanf(model_file, " num_spacers: %d", &num_spacers);
-  assert(num_scan == 1);
-  num_scan = fscanf(model_file, " spacer_length: %d", &spacer_states);
-  assert(num_scan == 1);
-  num_scan = fscanf(model_file, " alph_size: %d", &alph_size);
-  assert(num_scan == 1);
-
-  // Set up the alphabet.
-  num_scan = fscanf(model_file, " alphabet: %s", buffer);
-  assert(num_scan == 1);
-  set_alphabet(verbosity, buffer);
-
-  // Allocate the HMM.
-  allocate_mhmm(num_states, the_hmm);
-
-  // Store information that we have read so far.
-  (*the_hmm)->type = type;
-  (*the_hmm)->num_states = num_states;
-  (*the_hmm)->num_spacers = num_spacers;
-  (*the_hmm)->spacer_states = spacer_states;
-  (*the_hmm)->alph_size = alph_size;
-  strcpy((*the_hmm)->alphabet, get_alphabet(FALSE));
-  (*the_hmm)->ambigs = get_alph_size(AMBIG_SIZE);
-
-  // Read the background distribution.
-  num_scan = fscanf(model_file, " background: ");
-  assert(num_scan == 0);
-
-  /* N.B. We can't read directly into the model's background because
-     it contains the alphabet plus ambiguous characters.  Hence
-     the following shenanigans.  */
-  {
-    int i;
-    ARRAY_T* background;
-
-    background = allocate_array(get_alph_size(ALPH_SIZE));
-    read_array(model_file, background);
-    for (i = 0; i < get_alph_size(ALPH_SIZE); i++) {
-      set_array_item(i, get_array_item(i, background), (*the_hmm)->background);
-    }
-    free_array(background);
-  }
-
-  // Extend the distribution to account for ambiguous characters.
-  fill_in_ambiguous_chars(FALSE, (*the_hmm)->background);
-
-  // Read the optional fields.
-  if (fscanf(model_file, " description: %[^\n]", buffer) == 1) {
-    copy_string(&((*the_hmm)->description), buffer);
-  }
-  if (fscanf(model_file, " motif_file: %s", buffer) == 1) {
-    copy_string(&((*the_hmm)->motif_file), buffer);
-  }
-  if (fscanf(model_file, " sequence_file: %s", buffer) == 1) {
-    copy_string(&((*the_hmm)->sequence_file), buffer);
-  }
-
-  /* Read in each state. */
-  motif_widths = allocate_array(num_states);  // tlb; need to set widths
-  for (i_state = 0; i_state < num_states; i_state++) {
-    if (verbosity >= NORMAL_VERBOSE)
-      fprintf(stderr, "%d\r", i_state);		// tlb; replace " " with \r
-    read_mhmm_state(model_file, i_state, &((*the_hmm)->states[i_state]));
-    // Save motif width when you know it.
-    if ((*the_hmm)->states[i_state].type == END_MOTIF_STATE) {
-      set_array_item(
-        (*the_hmm)->states[i_state].i_motif,  // Motif index.
-        (*the_hmm)->states[i_state].i_position + 1,	// Width of motif. 
-        motif_widths
-      );
-    }
-  }
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "\n");
-  }
-
-  // Record the motif widths in the states.
-  for (i_state = 0; i_state < num_states; i_state++) {
-    if ((*the_hmm)->states[i_state].type == START_MOTIF_STATE ||
-      (*the_hmm)->states[i_state].type == MID_MOTIF_STATE || 
-      (*the_hmm)->states[i_state].type == END_MOTIF_STATE) {
-      (*the_hmm)->states[i_state].w_motif = 
-        get_array_item((*the_hmm)->states[i_state].i_motif, motif_widths);
-    } else {
-      // All other state types have width 1.
-      (*the_hmm)->states[i_state].w_motif = 1;	// start, end, spacer
-    }
-  }
-  free_array(motif_widths);
-
-  // Record the number of motifs.
-  (*the_hmm)->num_motifs = get_num_motifs(*the_hmm);
-
-  /* Read the transition matrix. */
-  read_mhmm_trans(model_file, num_states, (*the_hmm)->trans);
-  assert(verify_trans_matrix(FALSE, num_states, (*the_hmm)->trans));
-
-  fscanf(model_file, " End of MHMM");
-
-  /* Compute the state-by-state incoming and outgoing transitions. */
-  compute_ins_and_outs(*the_hmm, FALSE);
-
-} // read_mhmm
-
-/***********************************************************************
- * Read an HMM in MHMM format from the named file.
- *
- * IN: model file name
- * OUT: the_hmm - 
- ***********************************************************************/
-void read_mhmm_file(
-  char* filename, 
-  MHMM_T** the_hmm
-) {
-  FILE* hmm_file = NULL;
-  if ((hmm_file = fopen(filename, "r"))) {
-    read_mhmm(hmm_file, the_hmm);
-    fclose(hmm_file);
-    hmm_file = NULL;
-  }
-  else {
-    die(
-      "Unable to open model file %s for reading. Error: %s\n", 
-      filename,
-      strerror(errno)
-    );
-  }
-}
-
 /***********************************************************************
  * Read the emission probabilities for a state from XML.
  * Return value: pointer to ARRAY_T structure containing 
@@ -757,3 +585,165 @@ BOOLEAN_T read_mhmm_xml_file(
   return TRUE;
 
 }
+/*************************************************************************
+ * void read_mhmm
+ *
+ * Read an HMM in MHMM format.
+ *
+ * IN: model_file - 
+ * OUT: the_hmm - 
+ *************************************************************************/
+void read_mhmm(
+  char*    hmm_filename,  /* The file to be read from. */
+  MHMM_T** the_hmm        /* The HMM (not pre-allocated). */
+) {
+
+  char buffer[BUF_LENGTH];    /* Buffer for reading from file. */
+  char version[BUF_LENGTH];   /* Buffer for reading from file. */
+  int  type;          /* Type of model (MHMM or HMMER). */
+  int  num_states;    /* Number of states in the model. */
+  int  num_spacers;   /* Number of spacers in the model. */
+  int  spacer_states; /* Number of states per spacer. */
+  int  alph_size;     /* Number of characters in the alphabet. */
+  int  i_state;       /* Index of the current state. */
+  ARRAY_T* motif_widths;	// Array to hold motif widths 
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Reading HMM: ");
+  }
+
+  // Begin by assuming that it is an MHMM XML file.
+  BOOLEAN_T result = read_mhmm_xml_file(hmm_filename, the_hmm);
+  if (result) {
+    // If that worked, we're done!
+    return;
+  }
+
+  // Open the file for reading.
+  FILE* hmm_file;
+  if (open_file(hmm_filename, "r", TRUE, "HMM", "HMM", &hmm_file) == 0) {
+    exit(1);
+  }
+
+  /* Skip the header. */
+  int num_scan = 0; // Number of items scanned by fscanf().
+  while (num_scan != 1) {
+    if (fgets(buffer, BUF_LENGTH, hmm_file) == NULL) {
+      die("Can't find Meta-MEME version number.\n");
+    }
+    num_scan = sscanf(buffer, "MHMM v%s", version);
+  }
+  assert(strlen(version) < BUF_LENGTH);
+
+  // Read the header information.
+  num_scan = fscanf(hmm_file, " type: %s", &(buffer[0]));
+  assert(num_scan == 1);
+  type = convert_enum_type_str(buffer, INVALID_HMM, HMM_STRS, NUM_HMM_T);
+  num_scan = fscanf(hmm_file, " num_states: %d", &num_states);
+  assert(num_scan == 1);
+  num_scan = fscanf(hmm_file, " num_spacers: %d", &num_spacers);
+  assert(num_scan == 1);
+  num_scan = fscanf(hmm_file, " spacer_length: %d", &spacer_states);
+  assert(num_scan == 1);
+  num_scan = fscanf(hmm_file, " alph_size: %d", &alph_size);
+  assert(num_scan == 1);
+
+  // Set up the alphabet.
+  num_scan = fscanf(hmm_file, " alphabet: %s", buffer);
+  assert(num_scan == 1);
+  set_alphabet(verbosity, buffer);
+
+  // Allocate the HMM.
+  allocate_mhmm(num_states, the_hmm);
+
+  // Store information that we have read so far.
+  (*the_hmm)->type = type;
+  (*the_hmm)->num_states = num_states;
+  (*the_hmm)->num_spacers = num_spacers;
+  (*the_hmm)->spacer_states = spacer_states;
+  (*the_hmm)->alph_size = alph_size;
+  strcpy((*the_hmm)->alphabet, get_alphabet(FALSE));
+  (*the_hmm)->ambigs = get_alph_size(AMBIG_SIZE);
+
+  // Read the background distribution.
+  num_scan = fscanf(hmm_file, " background: ");
+  assert(num_scan == 0);
+
+  /* N.B. We can't read directly into the model's background because
+     it contains the alphabet plus ambiguous characters.  Hence
+     the following shenanigans.  */
+  {
+    int i;
+    ARRAY_T* background;
+
+    background = allocate_array(get_alph_size(ALPH_SIZE));
+    read_array(hmm_file, background);
+    for (i = 0; i < get_alph_size(ALPH_SIZE); i++) {
+      set_array_item(i, get_array_item(i, background), (*the_hmm)->background);
+    }
+    free_array(background);
+  }
+
+  // Extend the distribution to account for ambiguous characters.
+  fill_in_ambiguous_chars(FALSE, (*the_hmm)->background);
+
+  // Read the optional fields.
+  if (fscanf(hmm_file, " description: %[^\n]", buffer) == 1) {
+    copy_string(&((*the_hmm)->description), buffer);
+  }
+  if (fscanf(hmm_file, " motif_file: %s", buffer) == 1) {
+    copy_string(&((*the_hmm)->motif_file), buffer);
+  }
+  if (fscanf(hmm_file, " sequence_file: %s", buffer) == 1) {
+    copy_string(&((*the_hmm)->sequence_file), buffer);
+  }
+
+  /* Read in each state. */
+  motif_widths = allocate_array(num_states);  // tlb; need to set widths
+  for (i_state = 0; i_state < num_states; i_state++) {
+    if (verbosity >= NORMAL_VERBOSE)
+      fprintf(stderr, "%d\r", i_state);		// tlb; replace " " with \r
+    read_mhmm_state(hmm_file, i_state, &((*the_hmm)->states[i_state]));
+    // Save motif width when you know it.
+    if ((*the_hmm)->states[i_state].type == END_MOTIF_STATE) {
+      set_array_item(
+        (*the_hmm)->states[i_state].i_motif,  // Motif index.
+        (*the_hmm)->states[i_state].i_position + 1,	// Width of motif. 
+        motif_widths
+      );
+    }
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "\n");
+  }
+
+  // Record the motif widths in the states.
+  for (i_state = 0; i_state < num_states; i_state++) {
+    if ((*the_hmm)->states[i_state].type == START_MOTIF_STATE ||
+      (*the_hmm)->states[i_state].type == MID_MOTIF_STATE || 
+      (*the_hmm)->states[i_state].type == END_MOTIF_STATE) {
+      (*the_hmm)->states[i_state].w_motif = 
+        get_array_item((*the_hmm)->states[i_state].i_motif, motif_widths);
+    } else {
+      // All other state types have width 1.
+      (*the_hmm)->states[i_state].w_motif = 1;	// start, end, spacer
+    }
+  }
+  free_array(motif_widths);
+
+  // Record the number of motifs.
+  (*the_hmm)->num_motifs = get_num_motifs(*the_hmm);
+
+  /* Read the transition matrix. */
+  read_mhmm_trans(hmm_file, num_states, (*the_hmm)->trans);
+  assert(verify_trans_matrix(FALSE, num_states, (*the_hmm)->trans));
+
+  fscanf(hmm_file, " End of MHMM");
+
+  /* Compute the state-by-state incoming and outgoing transitions. */
+  compute_ins_and_outs(*the_hmm, FALSE);
+
+  fclose(hmm_file);
+
+} // read_mhmm
+

@@ -32,13 +32,6 @@ double estimate_pi_zero
 
   // Sort the p-values in ascending order.
   sort_array(FALSE, p_values);
-  int i;
-  fprintf(stderr, "pvalues:");
-  for (i = 0; i < 10; i++) {
-    fprintf(stderr, " %g", get_array_item(i, p_values));
-  }
-  fprintf(stderr, "\n");
-
 
   // Allocate various arrays.
   ARRAY_T* pi_zeroes = allocate_array(NUM_LAMBDA);
@@ -84,12 +77,6 @@ double estimate_pi_zero
     ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values, MAX_BOOTSTRAP);
     sort_array(FALSE, bootstrapped_pvalues);
 
-    fprintf(stderr, "bootstrapped_pvalues:");
-    for (i = 0; i < 10; i++) {
-      fprintf(stderr, " %g", get_array_item(i, bootstrapped_pvalues));
-    }
-    fprintf(stderr, "\n");
-
     for (i_lambda = 0; i_lambda < NUM_LAMBDA; i_lambda++) {
       double lambda = ((double)(i_lambda + 1) / (double)NUM_LAMBDA) * MAX_LAMBDA;
 
@@ -109,20 +96,10 @@ double estimate_pi_zero
       // Estimated mean-squared error.
       double error = pi_zero - min_pi_zero;
       double squared_error = error * error;
-      //      fprintf(stderr, "Wl=%d lambda[%d]=%g pi_zero=%g min_pi_zero=%g squared_error=%g\n",
-      //	      num_pvalues - start, i_lambda, lambda, pi_zero, min_pi_zero, squared_error);
       incr_array_item(i_lambda, squared_error, mean_squared_errors);
     }
     free_array(bootstrapped_pvalues);
   }
-
-  fprintf(stderr, "MSE: ");
-  print_array(mean_squared_errors, 8, 6, FALSE, stderr);
-  fprintf(stderr, "\n");
-
-  fprintf(stderr, "pi_zeroes: ");
-  print_array(pi_zeroes, 8, 6, FALSE, stderr);
-  fprintf(stderr, "\n");
 
   // Find the pi_zero with the minimal error.
   double minimal_error = get_array_item(0, mean_squared_errors);

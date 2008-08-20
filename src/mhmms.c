@@ -1519,10 +1519,7 @@ int main (int argc, char *argv[])
    ***********************************************/
 
   // Read the model. 
-  if (open_file(hmm_filename, "r", FALSE, "HMM", "HMM", &hmm_file) == 0)
-    exit(1);
-  read_mhmm(hmm_file, &the_hmm);
-  fclose(hmm_file);
+  read_mhmm(hmm_filename, &the_hmm);
 
   // Set the PAM distance.
   if (pam_distance == -1) {
@@ -1719,13 +1716,14 @@ int main (int argc, char *argv[])
    ***********************************************/
   if (print_header) {
     write_header(
-      MHMMS_HEADER,
-      the_hmm->description,
-      the_hmm->motif_file,
-      hmm_filename,
-      seq_filename,
-      stdout
-    );
+		 "MIAO",
+		 "Database search results",
+		 the_hmm->description,
+		 the_hmm->motif_file,
+		 hmm_filename,
+		 seq_filename,
+		 stdout
+		 );
   }
 
   /***********************************************

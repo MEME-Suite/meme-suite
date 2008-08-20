@@ -1136,88 +1136,6 @@ void compute_naive_transitions_and_spacers
 }
 
 /***********************************************************************
- * Read a MEME file.
- ***********************************************************************/
-void read_meme_file(
-   char*      meme_filename,          // Name of MEME file  IN
-   char*      bg_filename,            // Name of background freq. file IN
-   double     pseudocount,            // Value of pseudocount IN
-   int*       num_motifs,             // Number of motifs retrieved  OUT
-   MOTIF_T*   motifs,                 // The retrieved motifs
-   STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
-   BOOLEAN_T* has_reverse_strand,     // Does this file have both strands? OUT
-   ARRAY_T**  background              // Background emission distribution  OUT
-)
-{
-  FILE*      motif_file;         // MEME file containing the motifs.
-  char*      version;            // MEME version number.
-
-  // Open the given MEME file.
-  if (open_file(meme_filename, "r", TRUE, "motif", "motifs", &motif_file) == 0)
-    exit(1);
-
-  // Check to be sure we can read this version.
-  version = read_version(motif_file);
-
-  // Read the alphabet.
-  read_alphabet(motif_file);
-
-  // Read the strandedness of the motifs.
-  if (which_alphabet() == DNA_ALPH) {
-    *has_reverse_strand = read_strand(motif_file);
-  }
-  else {
-    *has_reverse_strand = FALSE;
-  }
-
-  // Establish the background frequencies.
-  if (bg_filename == NULL) {
-    // Default is to use pre-calculated bg freq. from NR database.
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(
-        stderr, 
-        "Using background frequencies from NR sequence database.\n"
-      );
-    }
-    *background = allocate_array(get_alph_size(ALL_SIZE));
-    get_nrdb_frequencies(*background);
-  }
-  else {
-    if (strcmp(bg_filename, "motif-file") == 0) {
-      // If bg_filename matches "motif-file" read bg freq. from motif file.
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(
-          stderr, 
-          "Using background frequencies from file %s.\n", 
-          meme_filename
-        );
-      }
-      *background = read_freqs(motif_file);
-    }
-    else {
-      // Otherwise read bg freqs. from external bg file.
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(
-          stderr, 
-          "Using background frequencies from file %s.\n", 
-          bg_filename
-        );
-      }
-      *background = read_background_file(bg_filename);;
-    }
-  } 
-
-  // Read the specified motifs
-  read_motifs(motif_file, *background, pseudocount, num_motifs, motifs);
-
-  // Read the motif occurences
-  read_motif_occurrences(motif_file, motif_occurrences);
-
-  /* Close the MEME file. */
-  fclose(motif_file);
-}
-
-/***********************************************************************
  * Read a MEME file in XML format using the libxml2 XML parsing tools.
  ***********************************************************************/
 BOOLEAN_T read_meme_xml_file(
@@ -1332,6 +1250,102 @@ BOOLEAN_T read_meme_xml_file(
 
   return TRUE;
 
+}
+
+/***********************************************************************
+ * Read a MEME file.
+ ***********************************************************************/
+void read_meme_file(
+   char*      meme_filename,          // Name of MEME file  IN
+   char*      bg_filename,            // Name of background freq. file IN
+   double     pseudocount,            // Value of pseudocount IN
+   int*       num_motifs,             // Number of motifs retrieved  OUT
+   MOTIF_T*   motifs,                 // The retrieved motifs
+   STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
+   BOOLEAN_T* has_reverse_strand,     // Does this file have both strands? OUT
+   ARRAY_T**  background              // Background emission distribution  OUT
+)
+{
+  // First try to read the MEME file as XML.
+  BOOLEAN_T read_file = FALSE;
+  read_file = read_meme_xml_file(
+     meme_filename,
+     bg_filename,
+     pseudocount,
+     num_motifs,
+     motifs,
+     motif_occurrences,
+     has_reverse_strand,
+     background
+  );
+  if (read_file) {
+    return;
+  }
+
+  // Open the given MEME file.
+  FILE*      motif_file;         // MEME file containing the motifs.
+  if (open_file(meme_filename, "r", TRUE, "motif", "motifs", &motif_file) == 0)
+    exit(1);
+
+  // Check to be sure we can read this version.
+  char* version = read_version(motif_file);
+
+  // Read the alphabet.
+  read_alphabet(motif_file);
+
+  // Read the strandedness of the motifs.
+  if (which_alphabet() == DNA_ALPH) {
+    *has_reverse_strand = read_strand(motif_file);
+  }
+  else {
+    *has_reverse_strand = FALSE;
+  }
+
+  // Establish the background frequencies.
+  if (bg_filename == NULL) {
+    // Default is to use pre-calculated bg freq. from NR database.
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+        stderr, 
+        "Using background frequencies from NR sequence database.\n"
+      );
+    }
+    *background = allocate_array(get_alph_size(ALL_SIZE));
+    get_nrdb_frequencies(*background);
+  }
+  else {
+    if (strcmp(bg_filename, "motif-file") == 0) {
+      // If bg_filename matches "motif-file" read bg freq. from motif file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr, 
+          "Using background frequencies from file %s.\n", 
+          meme_filename
+        );
+      }
+      *background = read_freqs(motif_file);
+    }
+    else {
+      // Otherwise read bg freqs. from external bg file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr, 
+          "Using background frequencies from file %s.\n", 
+          bg_filename
+        );
+      }
+      *background = read_background_file(bg_filename);;
+    }
+  } 
+
+  // Read the specified motifs
+  read_motifs(motif_file, *background, pseudocount, num_motifs, motifs);
+
+  // Read the motif occurences
+  read_motif_occurrences(motif_file, motif_occurrences);
+
+  /* Close the MEME file. */
+  fclose(motif_file);
 }
 
 /***********************************************************************

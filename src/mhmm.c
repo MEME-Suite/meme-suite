@@ -872,31 +872,16 @@ int main(int argc, char *argv[])
   BOOLEAN_T read_file = FALSE;
   double pseudocount = 0;
 
-  /* Asssume MEME XML file. */
-  read_file = read_meme_xml_file(
-     meme_filename,
-     "motif-file", // Take bg freq. from motif file.
-     pseudocount,
+  read_meme_file(
+		 meme_filename,
+		 "motif-file", // Take bg freq. from motif file.
+		 pseudocount,
 		 &num_motifs,
 		 motifs,
-     &motif_occurrences,
-     &has_reverse_strand,
+		 &motif_occurrences,
+		 &has_reverse_strand,
 		 &background
-  );
-
-  if (read_file == FALSE) {
-    // Try old file format.
-    read_meme_file(
-       meme_filename,
-       "motif-file", // Take bg freq. from motif file.
-       pseudocount,
-       &num_motifs,
-       motifs,
-       &motif_occurrences,
-       &has_reverse_strand,
-       &background
-    );
-  }
+		 );
 
   process_raw_motifs_for_model(
        &num_motifs,

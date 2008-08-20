@@ -1484,12 +1484,13 @@ int main(int argc, char *argv[])
    * Read the motifs.
    **********************************************/
 
-  /* General variables for reading the meme file */
+  // General variables for reading the meme file
   int num_motifs_query = 0;
   BOOLEAN_T has_reverse_strand_query = FALSE;
   MOTIF_T motifs_query[MAX_QUERYS];
   STRING_LIST_T* motif_occurrences = NULL;
   ARRAY_T* bg_freqs_query;
+
   read_meme_file(
 		 query_filename,
 		 "motif-file", // background freq. filename

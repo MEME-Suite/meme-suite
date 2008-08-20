@@ -15,7 +15,8 @@
  * Print the program header, including help info, if necessary.
  *************************************************************************/
 void write_header
-  (HEADER_T program,     // Which program called this function? */
+  (char*    program,     // Which program called this function? */
+   char*    contents,    // What is in this file?
    char*    description, // Text description.
    char*    meme_file,   // Motif filename.
    char*    model_file,  // HMM filename.
@@ -33,34 +34,8 @@ void write_header
   fprintf(outfile, "# version %s (Release date: %.*s)\n", VERSION,
 	  i, release_date);
   fprintf(outfile, "# \n");
-  switch (program) {
-  case MHMM_HEADER :
-    fprintf(outfile, "# Program: mhmm\n");
-    fprintf(outfile, "# File contents: Motif-based hidden Markov model\n");
-    break;
-  case MHMMT_HEADER :
-    fprintf(outfile, "# Program: mhmmt\n");
-    fprintf(outfile, "# File contents: Trained hidden Markov model\n");
-    break;
-  case MHMMS_HEADER :
-    fprintf(outfile, "# Program: mhmms\n");
-    fprintf(outfile, "# File contents: Database search results\n");
-    break;
-  case MHMMSCAN_HEADER :
-    fprintf(outfile, "# Program: mhmmscan\n");
-    fprintf(outfile, "# File contents: Database search results\n");
-    break;
-  case MHMMA_HEADER:
-    fprintf(outfile, "# Program: mhmma\n");
-    fprintf(outfile, "# File contents: Motif-based multiple alignment\n");
-    break;
-  case MHMMF_HEADER:
-    fprintf(outfile, "# Program: mhmmf\n");
-    fprintf(outfile, "# File contents: Gradient matrix from a hidden Markov model and a set of sequences\n");
-    break;
-  case INVALID_HEADER:
-    die("Illegal header type.\n");
-  }
+  fprintf(outfile, "# Program: %s\n", program);
+  fprintf(outfile, "# File contents: %s\n", contents);
   if (description != NULL) {
     fprintf(outfile, "# Model description: %s\n", description);
   }
@@ -71,22 +46,7 @@ void write_header
     fprintf(outfile, "# HMM file: %s\n", model_file);
   }
   if (seq_file != NULL) {
-    switch (program) {
-    case MHMMT_HEADER :
-    case MHMMA_HEADER:
-    case MHMMF_HEADER:
-      fprintf(outfile, "# Sequence file: %s\n", seq_file);
-      break;
-    case MHMMS_HEADER :
-    case MHMMSCAN_HEADER :
-      fprintf(outfile, "# Database file: %s\n", seq_file);
-      break;
-    case MHMM_HEADER :
-      die("Sequence file given to mhmm.\n");
-      break;
-    case INVALID_HEADER:
-      die("Illegal header type.\n");
-    }
+    fprintf(outfile, "# Sequence file: %s\n", seq_file);
   }
   current_time = time(0);
   fprintf(outfile, "# Create date: %s", ctime(&current_time));

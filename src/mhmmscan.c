@@ -665,9 +665,6 @@ int main (int argc, char * const argv[])
    * Open files.
    ***********************************************/
 
-  if (open_file(hmm_filename, "r", FALSE, "HMM", "HMM", &hmm_file) == 0)
-    exit(1);
-
   if (open_file(seq_filename, "r", TRUE, "sequence", "sequences", &seq_file) 
       == 0)
     exit(1);
@@ -686,8 +683,7 @@ int main (int argc, char * const argv[])
    ***********************************************/
 
   // Read the model. 
-  read_mhmm(hmm_file, &the_hmm);
-  fclose(hmm_file);
+  read_mhmm(hmm_filename, &the_hmm);
 
   //
   // Check gap switches and set dp_threshold.
@@ -971,14 +967,16 @@ int main (int argc, char * const argv[])
    * Print header information.
    ***********************************************/
   if (print_header) {
-    write_header(MHMMSCAN_HEADER,
+    write_header("mhmmscan",
+		 "Database search results",
 		 the_hmm->description,
 		 the_hmm->motif_file,
 		 hmm_filename,
 		 seq_filename,
 		 out_stream);
     if (gff_file != NULL) {
-      write_header(MHMMSCAN_HEADER,
+      write_header("mhmmscan",
+		   "Database search results",
 		   the_hmm->description,
 		   the_hmm->motif_file,
 		   hmm_filename,

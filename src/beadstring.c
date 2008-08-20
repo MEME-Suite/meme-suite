@@ -118,24 +118,23 @@ void fix_trans_in(MHMM_T* the_hmm) {
  *************************************************************************/
 MHMM_T* build_linear_model(struct options* options) {
 
-  /* Data structures. */
-  int num_motifs = 0;         /* The number of motifs in the model. */
-  MOTIF_T  motifs[2 * MAX_MOTIFS]; /* The motifs. */
-  BOOLEAN_T has_reverse_strand = FALSE; /* MEME file contained both strands */
-  ARRAY_T* background = NULL;     /* Background probs for alphabet. */
-  ORDER_T* order_spacing = NULL;  /* Linear HMM order and spacing. */
-  MATRIX_T* transp_freq = NULL;    /* Matrix of inter-motif transitions freqs. */
-  MATRIX_T* spacer_ave = NULL;     /* Matrix of average spacer lengths. */
-  MHMM_T* the_hmm = NULL;        /* The HMM being constructed. */
+  int num_motifs = 0;              // The number of motifs in the model.
+  MOTIF_T  motifs[2 * MAX_MOTIFS]; // The motifs.
+  BOOLEAN_T has_reverse_strand = FALSE; // MEME file contained both strands
+  ARRAY_T* background = NULL;      // Background probs for alphabet.
+  ORDER_T* order_spacing = NULL;   // Linear HMM order and spacing.
+  MATRIX_T* transp_freq = NULL;    // Matrix of inter-motif transitions freqs.
+  MATRIX_T* spacer_ave = NULL;     // Matrix of average spacer lengths.
+  MHMM_T* the_hmm = NULL;          // The HMM being constructed.
   STRING_LIST_T* motif_occurrences = NULL; /* Strings describing occurrences 
                                              of motifs */
 
-  /* Gotta have positive number of spacer states. */
+  // Gotta have positive number of spacer states.
   if (options->spacer_states <= 0) {
     die("Negative spacer length (%d).\n", options->spacer_states);
   }
 
-  /* Make sure motifs weren't selected redundantly. */
+  // Make sure motifs weren't selected redundantly.
   if ((get_num_strings(options->requested_motifs) != 0) 
       && (options->order_string != NULL)) {
     die("Can't combine --motif and --order options.");
@@ -147,34 +146,16 @@ MHMM_T* build_linear_model(struct options* options) {
   /**********************************************
    * READING THE MOTIFS
    **********************************************/
-
-  BOOLEAN_T read_file = FALSE;
-
-  /* Asssume MEME XML file. */
-  read_file = read_meme_xml_file(
-     options->meme_filename,
-     options->bg_filename,
-     options->motif_pseudo,
-     &num_motifs,
-     motifs,
-     &motif_occurrences,
-     &has_reverse_strand,
-     &background
-  );
-
-  if (read_file == FALSE) {
-    // Wasn't MEME XML, try old file format.
-    read_meme_file(
-       options->meme_filename,
-       options->bg_filename,
-       options->motif_pseudo,
-       &num_motifs,
-       motifs,
-       &motif_occurrences,
-       &has_reverse_strand,
-       &background
-    );
-  }
+  read_meme_file(
+		 options->meme_filename,
+		 options->bg_filename,
+		 options->motif_pseudo,
+		 &num_motifs,
+		 motifs,
+		 &motif_occurrences,
+		 &has_reverse_strand,
+		 &background
+		 );
 
   process_raw_motifs_for_model(
        &num_motifs,
@@ -196,8 +177,6 @@ MHMM_T* build_linear_model(struct options* options) {
   /**********************************************
    * BUILDING THE HMM
    **********************************************/
-
-  /* Build the motif-based HMM. */
 
   if (order_spacing != NULL) {
     reorder_motifs(order_spacing, &num_motifs, motifs);
@@ -528,13 +507,14 @@ void write_search_results(
    * Print header information.
    ***********************************************/
   write_header(
-    MHMMS_HEADER,
-    the_hmm->description,
-    the_hmm->motif_file,
-    NULL,
-    options->seq_filename,
-    output_file
-  );
+	       "beadstring",
+	       "Database search results",
+	       the_hmm->description,
+	       the_hmm->motif_file,
+	       NULL, // HMM
+	       options->seq_filename,
+	       output_file
+	       );
 
   /***********************************************
    * Sort and print the results.
@@ -619,7 +599,6 @@ static void process_command_line(
   strcat(usage, "     --motif-e-thresh <float>\n");
   strcat(usage, "     --motif-p-thresh <float>\n");
   strcat(usage, "     --motif-pseudo <float>\n");
-  strcat(usage, "     --motif-scoring\n");
   strcat(usage, "     --motif-scoring\n");
   strcat(usage, "     --no-search\n");
   strcat(usage, "     --nspacer <int>\n");
@@ -785,19 +764,10 @@ int main(int argc, char *argv[]) {
   process_command_line(argc, argv, &options);
 
   if (options.model_filename != NULL && file_exists(options.model_filename)) {
-    // If a model file was specified and exists, we'll read the HMM from file.
-    // Begin by assuming that it is an MHMM XML file.
-    BOOLEAN_T result = read_mhmm_xml_file(
-      options.model_filename, 
-      &the_hmm
-    );
-    if (result == FALSE) {
-      // It wasn't an MHMM XML file, try the old MHMM text format.
-      read_mhmm_file(
-        options.model_filename, 
-        &the_hmm
-      );
-    }
+
+    // Read the HMM.
+    read_mhmm(options.model_filename, &the_hmm);
+
     // Check that the HMM has linear topology
     if (the_hmm->type != LINEAR_HMM) {
       die(
@@ -819,13 +789,14 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  // Perform the actual search.
   if (options.perform_search) {
     BOOLEAN_T got_evd = FALSE;
     search_with_model(the_hmm, &got_evd, &options);
     write_search_results(stdout, the_hmm, got_evd, &options);
   }
 
-  /* Print the program parameters. */
+  // Print the program parameters.
   printf("Program parameters for beadstring\n");
   printf("  MEME file: %s\n", options.meme_filename);
   printf("  Motifs:");

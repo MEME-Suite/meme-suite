@@ -2304,9 +2304,15 @@ void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseud
   STRING_LIST_T* motif_occurrences;
   ARRAY_T*       background;
 
-  /* read all motifs into an array */
-  read_meme_file(filename, NULL /* bg file name */, pseudocounts, &num_motifs, motifs, 
-    &motif_occurrences, &has_reverse_strand, &background);
+  // Read all motifs into an array.
+  read_meme_file(filename,
+		 NULL, // bg file name
+		 pseudocounts,
+		 &num_motifs,
+		 motifs, 
+		 &motif_occurrences,
+		 &has_reverse_strand,
+		 &background);
 
   /* global alphabet is set by read_meme_file */
   char *alphabet = get_alphabet(FALSE);

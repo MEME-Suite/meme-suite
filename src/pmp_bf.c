@@ -216,33 +216,17 @@ int main(int argc, char *argv[]) {
   STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand = FALSE;
   ARRAY_T* bg_freqs = NULL;
-  BOOLEAN_T read_file = FALSE;
 
-  // Assume MEME file is in XML format.
-  read_file = read_meme_xml_file(
-    meme_filename, 
-    bg_filename,
-    pseudocount,
-    &num_motifs, 
-    motifs, 
-    &motif_occurrences,
-    &has_reverse_strand,
-    &bg_freqs
-  );
-
-  if (!read_file) {
-    // MEME file was not in XML format, try old format
-    read_meme_file(
-      meme_filename, 
-      bg_filename,
-      pseudocount,
-      &num_motifs, 
-      motifs, 
-      &motif_occurrences,
-      &has_reverse_strand, 
-      &bg_freqs
-    );
-  }
+  read_meme_file(
+		 meme_filename, 
+		 bg_filename,
+		 pseudocount,
+		 &num_motifs, 
+		 motifs, 
+		 &motif_occurrences,
+		 &has_reverse_strand, 
+		 &bg_freqs
+		 );
 
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);

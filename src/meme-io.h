@@ -45,20 +45,6 @@ void read_meme_file (
 );
 
 /***********************************************************************
- * Read motifs from a MEME file.
- ***********************************************************************/
-BOOLEAN_T read_meme_xml_file(
-  char*      meme_filename,     // Name of MEME file  IN
-   char*      bg_filename,      // Name of background freq. file IN
-  double     pseudocount,       // Pseudocount to be applied motif freqs. IN
-  int*       num_motifs,        // Number of motifs retrieved  OUT
-  MOTIF_T*   motifs,            // The retrieved motifs OUT
-  STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
-  BOOLEAN_T* has_reverse_strand,   // Does this file have both strands? OUT
-  ARRAY_T**  background            // Background emission distribution  OUT
-);
-
-/***********************************************************************
  * Create two copies of each motif.  The new IDs are preceded by "+"
  * and "-", and the "-" version is the reverse complement of the "+"
  * version.

@@ -366,33 +366,17 @@ int main(int argc, char *argv[]) {
   STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand;
   ARRAY_T* bg_freqs = NULL;
-  BOOLEAN_T read_file = FALSE;
 
-  // Assume MEME XML file.
-  read_file = read_meme_xml_file(
-     meme_filename,
-     bg_filename,
-     pseudocount,
-     &num_motifs,
-     motifs,
-     &motif_occurrences,
-     &has_reverse_strand,
-     &bg_freqs
-  );
-
-  if (read_file == FALSE) {
-    // Wasn't MEME XML, try old file format.
-    read_meme_file(
-       meme_filename,
-       bg_filename,
-       pseudocount,
-       &num_motifs,
-       motifs,
-       &motif_occurrences,
-       &has_reverse_strand,
-       &bg_freqs
-    );
-  }
+  read_meme_file(
+		 meme_filename,
+		 bg_filename,
+		 pseudocount,
+		 &num_motifs,
+		 motifs,
+		 &motif_occurrences,
+		 &has_reverse_strand,
+		 &bg_freqs
+		 );
 
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
@@ -447,7 +431,8 @@ int main(int argc, char *argv[]) {
 
     // Open the FASTA file for reading.
     FILE* fasta_file = NULL;
-    if (open_file(fasta_filename, "r", TRUE, "FASTA", "sequences", &fasta_file) == 0) {
+    if (open_file(fasta_filename, "r", TRUE, "FASTA", "sequences", 
+		  &fasta_file) == 0) {
       die("Couldn't open the file %s.\n", fasta_filename);
     }
 
@@ -465,7 +450,7 @@ int main(int argc, char *argv[]) {
           allocate_scanned_sequence(seq_name, seq_name, pattern);
         set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
         
-        if (verbosity >= HIGH_VERBOSE) {
+        if (verbosity >= DUMP_VERBOSE) {
           fprintf(stderr, "Scoring forward strand.\n");
         }
 
@@ -482,7 +467,7 @@ int main(int argc, char *argv[]) {
 
         // Score the reverse strand.
         if (scan_both_strands) {
-          if (verbosity >= HIGH_VERBOSE) {
+          if (verbosity >= DUMP_VERBOSE) {
             fprintf(stderr, "Scoring reverse strand.\n");
           }
           MOTIF_T* rev_motif = &(motifs[num_motifs + motif_index]);

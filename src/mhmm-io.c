@@ -69,13 +69,10 @@ int main (int argc, char *argv[])
   }
   hmm_filename = argv[option_index];
 
-  /* Read the model. */
-  if (open_file(hmm_filename, "r", FALSE, "HMM", "HMM", &hmm_file) == 0)
-    exit(1);
-  read_mhmm(hmm_file, &the_hmm);
-  fclose(hmm_file);
+  // Read the model.
+  read_mhmm(hmm_filename, &the_hmm);
 
-  /* Print the HMM. */
+  // Print the HMM.
   write_mhmm(verbosity, the_hmm, stdout);
   free_mhmm(the_hmm);
 

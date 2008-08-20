@@ -178,12 +178,8 @@ int main(int argc, char *argv[])
    **********************************************/
 
   // Read the model.
-  FILE* hmm_file = NULL;
-  if (open_file(hmm_filename, "r", FALSE, "HMM", "HMM", &hmm_file) == 0)
-    exit(1);
   MHMM_T* the_hmm = NULL;
-  read_mhmm(hmm_file, &the_hmm);
-  fclose(hmm_file);
+  read_mhmm(hmm_filename, &the_hmm);
 
   /**********************************************
    * EMIT SEQUENCES.

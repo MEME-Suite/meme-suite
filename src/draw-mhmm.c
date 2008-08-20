@@ -452,10 +452,7 @@ int main (int argc, char *argv[])
   hmm_filename = argv[option_index];
 
   /* Read the model. */
-  if (open_file(hmm_filename, "r", TRUE, "HMM", "HMM", &hmm_file) == 0)
-    exit(1);
-  read_mhmm(hmm_file, &the_hmm);
-  fclose(hmm_file);
+  read_mhmm(hmm_filename, &the_hmm);
 
   /* Print the HMM. */
   draw_mhmm(the_hmm, min_trans, print_consensus, stdout);
