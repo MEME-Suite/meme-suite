@@ -2249,8 +2249,9 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
         // we should pull it from its parents and free it.
         release_matched_element(element);
         free_matched_element(element);
-        // Adjust the array index for the element we just released
+        // Adjust the array index and boundsfor the element we just released
         i_element--;
+        num_elements--;
       }
     }
 
