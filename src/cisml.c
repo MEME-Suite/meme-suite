@@ -1550,6 +1550,58 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 }
 
 /**********************************************************************
+  release_matched_element
+
+  Remove references to this matched element from the parent
+  scanned sequence and pattern.
+**********************************************************************/
+void release_matched_element(MATCHED_ELEMENT_T *element) {
+
+  SCANNED_SEQUENCE_T *seq = element->parent;
+  assert(seq != NULL);
+
+  // Find this element in the scanned sequence element array.
+  int i_element = 0;
+  for (i_element = 0; i_element < seq->num_matched_elements; i_element++) {
+    if (seq->elements[i_element] == element) {
+      break;
+    }
+  }
+  // We really should have found the element.
+  assert(i_element < seq->num_matched_elements);
+  if (i_element < seq->num_matched_elements) {
+    // Shift other elements down
+    for (; i_element < seq->num_matched_elements - 1; i_element++) {
+      seq->elements[i_element] = seq->elements[i_element + 1];
+    }
+    seq->elements[i_element] = NULL;
+    (seq->num_matched_elements)--;
+  }
+
+  PATTERN_T *pattern = seq->parent;
+  assert(pattern != NULL);
+  // Find this element in the scanned sequence element array.
+  for (i_element = 0; i_element < pattern->num_matched_elements; i_element++) {
+    if (pattern->elements[i_element] == element) {
+      break;
+    }
+  }
+  // We really should have found the element.
+  assert(i_element < pattern->num_matched_elements);
+  if (i_element < pattern->num_matched_elements) {
+    // Shift other elements down
+    for (; i_element < pattern->num_matched_elements - 1; i_element++) {
+      pattern->elements[i_element] = pattern->elements[i_element + 1];
+    }
+    pattern->elements[i_element] = NULL;
+    (pattern->num_matched_elements)--;
+  }
+
+  element->parent = NULL;
+
+}
+
+/**********************************************************************
   free_matched_element
 
   Destructor for the cisml matched_element data structure. 
@@ -2158,7 +2210,7 @@ static void sort_matched_elements(
 /*************************************************************************
  * Assuming that the list is sorted, replace p-values with q-values.
  *************************************************************************/
-void pattern_calculate_qvalues(PATTERN_T *pattern) {
+void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
 
   // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
@@ -2187,10 +2239,19 @@ void pattern_calculate_qvalues(PATTERN_T *pattern) {
 
     // Put them back into the list.
     for (i_element = 0; i_element < num_elements; i_element++) {
-      set_matched_element_qvalue(
-        pattern->elements[i_element], 
-        get_array_item(i_element, pvalues)
-      ); 
+      double qvalue = get_array_item(i_element, pvalues);
+      MATCHED_ELEMENT_T *element = pattern->elements[i_element];
+      if (qvalue <= qthresh) {
+        set_matched_element_qvalue(element, qvalue); 
+      }
+      else {
+        // The qvalue for this element is above the threshold
+        // we should pull it from its parents and free it.
+        release_matched_element(element);
+        free_matched_element(element);
+        // Adjust the array index for the element we just released
+        i_element--;
+      }
     }
 
     free_array(pvalues);
