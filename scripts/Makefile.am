@@ -2,66 +2,6 @@
 ##
 ## Process this file with automake to produce Makefile.in
 ##
-## # $Log$
-## # Revision 1.16  2006/03/08 20:50:11  nadya
-## # merge chamges from v3_5_2 branch
-## #
-## # Revision 1.15.4.2  2006/01/24 02:24:29  nadya
-## # EXT is obsoleted by using printf()
-## #
-## # Revision 1.15.4.1  2006/01/24 02:13:32  nadya
-## # add handling of EXT variable
-## #
-## # Revision 1.15  2005/12/16 23:34:33  nadya
-## # reorganize scripts separation for serer and client.
-## #
-## # Revision 1.14  2005/10/28 23:48:51  nadya
-## # set MEME_LOGS and MEME_DB to user provided
-## # need both environment settings when starting servers.
-## #
-## # Revision 1.13  2005/10/05 06:17:56  nadya
-## # rm .txt.csh: rule and anything related.
-## # It breaks making meme_config.csh on solaris if non-gnu make is used
-## #
-## # Revision 1.12  2005/10/02 05:56:49  nadya
-## # rm ".csh" extension from scripts. Add ".bin" to the executables names.
-## # add creation of meme_config.csh to source the environment in csh scripts
-## #
-## # Revision 1.11  2005/09/28 22:11:03  nadya
-## # revert roc.csh to roc
-## #
-## # Revision 1.10  2005/09/23 20:07:06  nadya
-## # change $< to $? in target rules. Some make variants on solaris
-## # don't understand former.
-## #
-## # Revision 1.9  2005/09/21 20:37:42  nadya
-## # add variable to specify user to run servers
-## #
-## # Revision 1.8  2005/08/31 04:51:55  nadya
-## # create script and target for "make check"
-## #
-## # Revision 1.7  2005/08/25 20:18:02  nadya
-## # use vavriable for setting mpi-lam direcotry
-## #
-## # Revision 1.6  2005/08/24 04:17:20  nadya
-## # change convert2html from .pm to .pl
-## # add machid handling
-## #
-## # Revision 1.5  2005/08/18 01:40:18  nadya
-## # new runtests, initial revision
-## #
-## # Revision 1.4  2005/08/14 19:55:28  nadya
-## # change $$@ target. Does not work with some versions of make.
-## #
-## # Revision 1.3  2005/08/11 18:53:09  nadya
-## # rename from 2html. Perl does not understand modules if their name start as numeric.
-## #
-## # Revision 1.2  2005/08/09 23:08:30  nadya
-## # simplify rules.
-## #
-## # Revision 1.1.1.1  2005/07/31 19:42:29  nadya
-## # Importing from meme-3.0.14, and adding configure/make
-## #
 ##
 
 SCRIPTS_COMMON = fasta-get-markov jaspar2meme
@@ -108,7 +48,7 @@ TXTFILES = \
 	fasta-make-index.txt \
 	fasta-shuffle-letters.txt \
 	fasta-unique-names.txt \
-  	get_db_csv.txt \
+	get_db_csv.txt \
 	make_logodds.txt \
 	lrun.txt \
 	mailer.txt \
@@ -117,7 +57,7 @@ TXTFILES = \
 	transfac2meme.txt \
 	update-plot-usage.txt \
 	roc.txt \
-  	update_db.txt
+	update_db.txt
 
 REST = \
     download \
