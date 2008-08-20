@@ -1,55 +1,61 @@
-#!/usr/bin/perl
+#!/usr/bin/perl -w
 # FILE: metatest
 # AUTHOR: William Stafford Noble
 # CREATE DATE: 7-13-97
 # PROJECT: MHMM
-# COPYRIGHT: 2001, Columbia University
+# COPYRIGHT: 2008, University of Washington
 # DESCRIPTION: Run a complete set of tests on the Meta-MEME software.
 
-$usage = "
-This script tests each program in the Meta-MEME software distribution.
+my $usage = "
+USAGE: metatest [options] normal|update
 
-USAGE: metatest [-update] [-complete] [-continue] [-notrain]
+  This script tests each program in the MEME software distribution.
+  In normal mode, it simply run the tests.  In update mode, replace
+  the expected output files with the observed output files when a
+  difference occurs.
 
-  -update : Update the files to which the script compares program outputs.
-  -complete : Include in the test the scaffolding programs that are created
-              with 'make tests'.
-  -continue : Allow the tests to continue after a program test fails.";
+  Options:
 
+    -complete : Test additional scaffolding programs.
+    -continue : Allow the tests to continue after a program test fails.
 
-# Parse the command line.
-if (scalar(@ARGV) > 4) {
-  print(STDERR $usage);
-  exit(1);
-}
+";
+
 
 # Set defaults for global variables.
-$update = 0;
-$complete = 0;
-$continue = 0;
-$train = 1;
+my $complete = 0;
+my $continue = 0;
 
-# Read the optional parameters.
-while (scalar(@ARGV) > 0) {
+# Parse the command line.
+while (scalar(@ARGV) > 1) {
   $param = shift(@ARGV);
-  if ($param eq "-update") {
-    $update = 1;
-  } elsif ($param eq "-complete") {
+  if ($param eq "-complete") {
     $complete = 1;
   } elsif ($param eq "-continue") {
     $continue = 1;
-  } elsif ($param eq "-notrain") {
-    $train = 0;
   } else {
     print(STDERR "Unrecognized option ($param).\n");
     print(STDERR $usage);
     exit(1);
   }
 }
+if (scalar(@ARGV) != 1) {
+  print(STDERR $usage);
+  exit(1);
+}
+my $update = 0;
+my $mode = $ARGV[0];
+if ($mode == "update") {
+  $update = 1;
+} elsif ($mode != "normal") {
+  printf(STDERR "Invalid mode (%s).\n", $mode);
+  exit(1);
+}
+
 
 # Check if the env tell us
 # where to run (needed by 'make distcheck' in build process)
-$testbindir = `pwd`;
+my $testbindir = `pwd`;
 chomp $testbindir;
 $testbindir = $testbindir . "/../src";
 if ($ENV{testdir}) {
@@ -65,7 +71,7 @@ if ($complete) {
 &test_core("lipo", 0);
 
 # Set the location of the stylesheets
-$ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
+$ENV{'MEME_ETC_DIR'} = '../etc';
 
 # Test mhmms with --maxseqs option (r1635)
 &test_program($update, $continue, "mhmms", 
@@ -140,36 +146,43 @@ $ENV{'MEME_ETC_DIR'} = '@MEME_ETC_DIR@';
     . " motiph/yeast.tree",
     "motiph/shadow.gff");
 
-# Test tomtom (2 distance measures)
-&test_program($update, $continue, "tomtom", 
-  " -query common/sample.meme -target common/sample.meme"
-    . " -dist allr  -text ",
-    "tomtom/tomtom.out.allr");
-&test_program($update, $continue, "tomtom", 
-  " -query common/sample.meme -target common/sample.meme"
-    . " -dist pearson  -text ",
-    "tomtom/tomtom.out.pearson");
+# Test tomtom (7 distance measures)
+foreach $score (
+		"allr",
+		"ed",
+		"kullback",
+		"pearson", 
+		"sandelin",
+		"blic1",
+		"blic5"
+		) {
+  &test_program($update, $continue, "tomtom", 
+		" -query common/sample.meme -target common/sample.meme"
+		. " -dist " . $score . " -text ",
+		"tomtom/tomtom.out." . $score);
+}
 
 exit(0);
 
 ###########################################################################
 sub test_scaffold {
-  local($fileroot, $is_dna) = @_;
+  my($fileroot, $is_dna) = @_;
 
   # Create input filenames.
-  $train_file = "common/$fileroot.fasta";
-  $meme_file = "common/$fileroot.meme.html";
-  $test_file = "common/$fileroot-test.fasta";
-  $linear_model = "mhmm/$fileroot.linear.mhmm";
-  $complete_model = "mhmm/$fileroot.complete.mhmm";
-  $test_aln = "common/test.aln";
-  $test_aln_out = "clustalw2fasta/test.fasta";
-  $test_aln_nogap_out = "clustalw2fasta/test.nogap.fasta";
-  $test_aln_consensus_out = "clustalw2fasta/test.consensus.fasta";
+  my $train_file = "common/$fileroot.fasta";
+  my $meme_file = "common/$fileroot.meme.html";
+  my $test_file = "common/$fileroot-test.fasta";
+  my $linear_model = "mhmm/$fileroot.linear.mhmm";
+  my $complete_model = "mhmm/$fileroot.complete.mhmm";
+  my $test_aln = "common/test.aln";
+  my $test_aln_out = "clustalw2fasta/test.fasta";
+  my $test_aln_nogap_out = "clustalw2fasta/test.nogap.fasta";
+  my $test_aln_consensus_out = "clustalw2fasta/test.consensus.fasta";
 
   # All files are in the scaffold directory.
-  $scaffold_root = "scaffold/$fileroot";
+  my $scaffold_root = "scaffold/$fileroot";
 
+  my $dna_switch;
   if ($is_dna == 1) {
     $dna_switch = "--dna";
   } else {
@@ -209,12 +222,12 @@ sub test_scaffold {
 
 ###########################################################################
 sub test_core {
-  local($fileroot, $is_dna) = @_;
+  my($fileroot, $is_dna) = @_;
 
   # Create input filenames.
-  $train_file = "common/$fileroot.fasta";
-  $meme_file = "common/$fileroot.meme.html";
-  $test_file = "common/$fileroot-test.fasta";
+  my $train_file = "common/$fileroot.fasta";
+  my $meme_file = "common/$fileroot.meme.html";
+  my $test_file = "common/$fileroot-test.fasta";
 
   # Check different topologies.
   foreach $topology ("linear", "complete", "star") {
@@ -269,8 +282,8 @@ sub test_core {
 
 ############################################################################
 sub test_program {
-  local($update, $continue, $program, $arguments, $good_file) = @_;
-  $output = "/var/tmp/$program.$$.tmp";
+  my($update, $continue, $program, $arguments, $good_file) = @_;
+  my $output = "/var/tmp/$program.$$.tmp";
   
   # Tell the user what's happening.
   printf("************************************************************\n");
@@ -279,13 +292,13 @@ sub test_program {
   # Run the program and collect the error level.
   printf("$testbindir/$program $arguments \n");
   system("$testbindir/$program $arguments > $output");
-  $result = $? >> 8;
+  my $result = $? >> 8;
 
   # Eliminate any lines that might differ, but are irrelevant
   system("sed -e '/xml-stylesheet/d' $output > $output.sed");
 
   # Diff the results with the desired results.
-  $diff = `diff $good_file $output.sed`;
+  my $diff = `diff $good_file $output.sed`;
 
   # Check for problems and die if any happened.
   if (($diff ne "") || ($result != 0) || ($? >> 8 != 0)) {
@@ -296,8 +309,8 @@ sub test_program {
       print("$good_file\n");
       print($diff);
       if ($update) {
-				print(STDERR "Updating $good_file.\n");
-				`cp $output.sed $good_file`;
+	print(STDERR "Updating $good_file.\n");
+	`cp $output.sed $good_file`;
       }
     }
     if (!$continue) {
@@ -311,5 +324,5 @@ sub test_program {
 
   # Delete the temporary file.
   unlink($output);
-  unlink($output.sed);
+  unlink("$output.sed");
 }
