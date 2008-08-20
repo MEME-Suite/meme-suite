@@ -116,6 +116,14 @@ struct cisml {
 };
 
 /**********************************************************************
+  apply_qthresh_to_pattern
+
+  Free all matched elements associated with this pattern that exceed
+  the q-value threshold.
+**********************************************************************/
+void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh);
+
+/**********************************************************************
   allocate_cisml
 
   Constructor for the cisml data structure. 
@@ -187,6 +195,7 @@ void free_cisml(CISML_T *cisml) {
 
   myfree(cisml->sequence_filter);
   myfree(cisml->site_pvalue_cutoff);
+  myfree(cisml->site_qvalue_cutoff);
   myfree(cisml->sequence_pvalue_cutoff);
   myfree(cisml->pattern_pvalue_cutoff);
   myfree(cisml->background_file);
@@ -1115,6 +1124,55 @@ SCANNED_SEQUENCE_T **get_pattern_scanned_sequences(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
+  apply_qthresh_to_pattern
+
+  Free all matched elements associated with this pattern that exceed
+  the q-value threshold.
+**********************************************************************/
+void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
+
+  assert(pattern->has_qvalues);
+
+  int i_element = 0;
+  int num_elements = pattern->num_matched_elements;
+  int num_allocated_elements = 0;
+  int num_retained_elements = 0;
+  MATCHED_ELEMENT_T **retained_elements = NULL;
+  for (i_element = 0; i_element < num_elements; i_element++) {
+    MATCHED_ELEMENT_T* element = pattern->elements[i_element];
+    if (*(element->qvalue) <= qthresh) {
+      // Move elements below the q-value threshold to the new 
+      // retained_elements array.
+      if (num_allocated_elements <= num_retained_elements) {
+        num_allocated_elements += ELEMENT_INCREMENT;
+        retained_elements = mm_realloc(
+          retained_elements,  
+          num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
+        );
+      }
+      assert(num_retained_elements < num_allocated_elements);
+      retained_elements[num_retained_elements] = element;
+      num_retained_elements++;
+    }
+    pattern->elements[i_element] = NULL;
+  }
+  // Replace the patterns array of elements with the array of
+  // retained elements.
+  pattern->num_matched_elements = num_retained_elements;
+  myfree(pattern->elements);
+  pattern->elements = retained_elements;
+
+  // Apply the q-value threshold to the child sequences of this pattern.
+  int num_seq = pattern->num_sequences;
+  int i_seq = 0;
+  for (i_seq = 0; i_seq < num_seq; i_seq++) {
+    apply_qthresh_to_scanned_sequence(pattern->sequences[i_seq], qthresh);
+  }
+
+
+}
+
+/**********************************************************************
   allocate_scanned_sequence
 
   Constructor for the cisml scanned_sequence data structure. 
@@ -1163,10 +1221,10 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
 **********************************************************************/
 void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
 
-  while(scanned_sequence->num_matched_elements > 0) {
-    free_matched_element(
-      scanned_sequence->elements[--scanned_sequence->num_matched_elements]
-    );
+  int i_element = 0;
+  for (i_element = 0; i_element < scanned_sequence->num_matched_elements; i_element++) {
+    free_matched_element(scanned_sequence->elements[i_element]);
+    scanned_sequence->elements[i_element] = NULL;
   }
   myfree(scanned_sequence->elements);
 
@@ -1514,6 +1572,49 @@ MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
 }
 
 /**********************************************************************
+  apply_qthresh_to_scanned_sequence
+
+  Free all matched elements associated with this pattern that exceed
+  the q-value threshold.
+**********************************************************************/
+void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh) {
+
+  int i_element = 0;
+  int num_elements = seq->num_matched_elements;
+  int num_allocated_elements = 0;
+  int num_retained_elements = 0;
+  MATCHED_ELEMENT_T **retained_elements = NULL;
+  for (i_element = 0; i_element < num_elements; i_element++) {
+    MATCHED_ELEMENT_T* element = seq->elements[i_element];
+    if (*(element->qvalue) <= qthresh) {
+      // Move elements below the q-value threshold to the new 
+      // retained_elements array.
+      if (num_allocated_elements <= num_retained_elements) {
+        num_allocated_elements += ELEMENT_INCREMENT;
+        retained_elements = mm_realloc(
+          retained_elements,  
+          num_allocated_elements * sizeof(MATCHED_ELEMENT_T  *)
+        );
+      }
+      assert(num_retained_elements < num_allocated_elements);
+      retained_elements[num_retained_elements] = element;
+      num_retained_elements++;
+    }
+    else {
+      // Forget about elements above the q-value threshold.
+      free_matched_element(element);
+    }
+    seq->elements[i_element] = NULL;
+  }
+  // Replace the patterns array of elements with the array of
+  // retained elements.
+  seq->num_matched_elements = num_retained_elements;
+  myfree(seq->elements);
+  seq->elements = retained_elements;
+
+}
+
+/**********************************************************************
   allocate_matched_element
 
   Constructor for the cisml matched_element data structure. 
@@ -1547,58 +1648,6 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   element->clusterid = NULL;
 
   return element;
-}
-
-/**********************************************************************
-  release_matched_element
-
-  Remove references to this matched element from the parent
-  scanned sequence and pattern.
-**********************************************************************/
-void release_matched_element(MATCHED_ELEMENT_T *element) {
-
-  SCANNED_SEQUENCE_T *seq = element->parent;
-  assert(seq != NULL);
-
-  // Find this element in the scanned sequence element array.
-  int i_element = 0;
-  for (i_element = 0; i_element < seq->num_matched_elements; i_element++) {
-    if (seq->elements[i_element] == element) {
-      break;
-    }
-  }
-  // We really should have found the element.
-  assert(i_element < seq->num_matched_elements);
-  if (i_element < seq->num_matched_elements) {
-    // Shift other elements down
-    for (; i_element < seq->num_matched_elements - 1; i_element++) {
-      seq->elements[i_element] = seq->elements[i_element + 1];
-    }
-    seq->elements[i_element] = NULL;
-    (seq->num_matched_elements)--;
-  }
-
-  PATTERN_T *pattern = seq->parent;
-  assert(pattern != NULL);
-  // Find this element in the scanned sequence element array.
-  for (i_element = 0; i_element < pattern->num_matched_elements; i_element++) {
-    if (pattern->elements[i_element] == element) {
-      break;
-    }
-  }
-  // We really should have found the element.
-  assert(i_element < pattern->num_matched_elements);
-  if (i_element < pattern->num_matched_elements) {
-    // Shift other elements down
-    for (; i_element < pattern->num_matched_elements - 1; i_element++) {
-      pattern->elements[i_element] = pattern->elements[i_element + 1];
-    }
-    pattern->elements[i_element] = NULL;
-    (pattern->num_matched_elements)--;
-  }
-
-  element->parent = NULL;
-
 }
 
 /**********************************************************************
@@ -2239,20 +2288,10 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
 
     // Put them back into the list.
     for (i_element = 0; i_element < num_elements; i_element++) {
-      double qvalue = get_array_item(i_element, pvalues);
-      MATCHED_ELEMENT_T *element = pattern->elements[i_element];
-      if (qvalue <= qthresh) {
-        set_matched_element_qvalue(element, qvalue); 
-      }
-      else {
-        // The qvalue for this element is above the threshold
-        // we should pull it from its parents and free it.
-        release_matched_element(element);
-        free_matched_element(element);
-        // Adjust the array index and boundsfor the element we just released
-        i_element--;
-        num_elements--;
-      }
+      set_matched_element_qvalue(
+        pattern->elements[i_element], 
+        get_array_item(i_element, pvalues)
+      ); 
     }
 
     free_array(pvalues);
@@ -2263,6 +2302,8 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
   }
 
   pattern->has_qvalues = TRUE;
+  // Filter out matched elements exceeding the q-value threshold.
+  apply_qthresh_to_pattern(pattern, qthresh);
 
 }
 

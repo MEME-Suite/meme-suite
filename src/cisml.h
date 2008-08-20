@@ -717,14 +717,6 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 );
 
 /**********************************************************************
-  release_matched_element
-
-  Remove references to this matched element from the parent
-  scanned sequence and pattern.
-**********************************************************************/
-void release_matched_element(MATCHED_ELEMENT_T *element);
-
-/**********************************************************************
   free_matched_element
 
   Destructor for the cisml matched_element data structure. 
