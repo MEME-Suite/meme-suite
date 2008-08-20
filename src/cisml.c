@@ -116,12 +116,12 @@ struct cisml {
 };
 
 /**********************************************************************
-  apply_qthresh_to_pattern
+  apply_qthresh_to_scanned_sequence
 
   Free all matched elements associated with this pattern that exceed
   the q-value threshold.
 **********************************************************************/
-void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh);
+void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh);
 
 /**********************************************************************
   allocate_cisml
