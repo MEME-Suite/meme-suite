@@ -245,7 +245,7 @@ void search_with_model(
 
   // Check p-threshold is in range [0<p<=1].
   if (use_pvalues && (options->p_threshold <= 0 || options->p_threshold > 1)) {
-    die("You must specify p-thresh in the range [0<p<=1]\n");
+    die("You must specify a p-value threshold in the range [0<p<=1]\n");
   }
 
   // Set the PAM distance.
@@ -563,13 +563,12 @@ static void process_command_line(
     {"motif-e-thresh", REQUIRED_VALUE},
     {"motif-p-thresh", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
-    {"motif-scoring", NO_VALUE},
     {"no-search", NO_VALUE},
     {"nspacer", REQUIRED_VALUE},
     {"order", REQUIRED_VALUE},
     {"pam", REQUIRED_VALUE},
     {"paths", REQUIRED_VALUE},
-    {"p-thresh", REQUIRED_VALUE},
+    {"p-score", REQUIRED_VALUE},
     {"progress", REQUIRED_VALUE},
     {"score-file", REQUIRED_VALUE},
     {"spacer-pseudo", REQUIRED_VALUE},
@@ -578,41 +577,45 @@ static void process_command_line(
     {"verbosity", REQUIRED_VALUE},
     {"zselo", NO_VALUE},
   };
-  int option_count = 27;
+  int option_count = 26;
   int option_index = 0;
 
   // Define the usage message.
   char      usage[1000] = "";
   strcat(usage, "USAGE: beadstring [options] <motif file> <sequence file>\n");
   strcat(usage, "\n");
-  strcat(usage, "   Options:\n");
-  strcat(usage, "     --allow-weak-motifs\n");
+  strcat(usage, "   Options related to input and output:\n");
   strcat(usage, "     --bgfile <background file>\n");
   strcat(usage, "     --e-thresh <float>\n");
-  strcat(usage, "     --fim\n");
-  strcat(usage, "     --gap-extend <float>\n");
-  strcat(usage, "     --gap-open <float>\n");
-  strcat(usage, "     --global\n");
   strcat(usage, "     --maxseqs <int>\n");
   strcat(usage, "     --model-file <model file>\n");
+  strcat(usage, "     --no-search\n");
+  strcat(usage, "     --progress <float>\n");
+  strcat(usage, "     --score-file <score file>\n");
+  strcat(usage, "     --verbosity 1|2|3|4|5 (default=2)\n");
+  strcat(usage, "\n");
+  strcat(usage, "   Options related to selecting motifs for the model:\n");
   strcat(usage, "     --motif <string>\n");
   strcat(usage, "     --motif-e-thresh <float>\n");
   strcat(usage, "     --motif-p-thresh <float>\n");
-  strcat(usage, "     --motif-pseudo <float>\n");
-  strcat(usage, "     --motif-scoring\n");
-  strcat(usage, "     --no-search\n");
-  strcat(usage, "     --nspacer <int>\n");
   strcat(usage, "     --order <string>\n");
+  strcat(usage, "\n");
+  strcat(usage, "   Options related to building the model:\n");
+  strcat(usage, "     --fim\n");
+  strcat(usage, "     --gap-extend <float>\n");
+  strcat(usage, "     --gap-open <float>\n");
+  strcat(usage, "     --motif-pseudo <float>\n");
+  strcat(usage, "     --nspacer <int>\n");
+  strcat(usage, "     --spacer-pseudo <float>\n");
+  strcat(usage, "     --trans-pseudo <float>\n");
+  strcat(usage, "     --zselo\n");
+  strcat(usage, "\n");
+  strcat(usage, "   Options related to scoring:\n");
+  strcat(usage, "     --allow-weak-motifs\n");
+  strcat(usage, "     --global\n");
   strcat(usage, "     --pam <int>\n");
   strcat(usage, "     --paths single|all\n");
-  strcat(usage, "     --p-thresh <float>\n");
-  strcat(usage, "     --progress <float>\n");
-  strcat(usage, "     --score-file <score file>\n");
-  strcat(usage, "     --spacer-pseudo <float>\n");
-  strcat(usage, "     --synth\n");
-  strcat(usage, "     --trans-pseudo <float>\n");
-  strcat(usage, "     --verbosity 1|2|3|4|5 (default=2)\n");
-  strcat(usage, "     --zselo\n");
+  strcat(usage, "     --p-score <float>\n");
   strcat(usage, "\n");
 
   /* Make sure various options are set to NULL or defaults. */
@@ -625,7 +628,7 @@ static void process_command_line(
   options->allow_weak_motifs = FALSE;
   options->fim = FALSE;
   options->local_scoring = TRUE;
-  options->motif_scoring = FALSE;
+  options->motif_scoring = TRUE; // Always do this (not really an option).
   options->synth = FALSE;
   options->zselo = FALSE;
   options->max_seq = -1;
@@ -634,7 +637,7 @@ static void process_command_line(
   options->spacer_states = DEFAULT_SPACER_STATES,
   options->gap_extend = -1.0;
   options->gap_open = -1.0;
-  options->e_threshold = 0.0;
+  options->e_threshold = 0.01;
   options->p_threshold = 0.0;
   options->perform_search = TRUE;
   options->progress = 0.0;
@@ -665,40 +668,56 @@ static void process_command_line(
       die("Error processing command line options (%s)\n", message);
     }
 
-    if (strcmp(option_name, "allow-weak-motifs") == 0) {
-      options->allow_weak_motifs =  TRUE;
-    } else if (strcmp(option_name, "bgfile") == 0) {
+    if (strcmp(option_name, "bgfile") == 0) {
        options->bg_filename = option_value;
     } else if (strcmp(option_name, "e-thresh") == 0) {
       options->e_threshold = atof(option_value);
+    } else if (strcmp(option_name, "maxseqs") == 0) {
+      options->max_seq = atoi(option_value);
+    } else if (strcmp(option_name, "model-file") == 0) {
+      options->model_filename = option_value;
+    } else if (strcmp(option_name, "no-search") == 0) {
+      options->perform_search = FALSE;
+    } else if (strcmp(option_name, "progress") == 0) {
+      options->progress = atof(option_value);
+    } else if (strcmp(option_name, "score-file") == 0) {
+      options->score_filename = option_value;
+    } else if (strcmp(option_name, "verbosity") == 0) {
+      verbosity = (VERBOSE_T)atoi(option_value);
+
+    } else if (strcmp(option_name, "motif") == 0) {
+      add_string(option_value, options->requested_motifs);
+    } else if (strcmp(option_name, "moitf-e-thresh") == 0) {
+      options->motif_e_threshold = atof(option_value);
+    } else if (strcmp(option_name, "motif-p-thresh") == 0) {
+      options->motif_p_threshold = atof(option_value);
+    } else if (strcmp(option_name, "order") == 0) {
+      options->order_string = option_value;
+
+
     } else if (strcmp(option_name, "fim") == 0) {
       options->fim = TRUE;
     } else if (strcmp(option_name, "gap-extend") == 0) {
       options->gap_extend = atof(option_value);
     } else if (strcmp(option_name, "gap-open") == 0) {
       options->gap_open = atof(option_value);
-    } else if (strcmp(option_name, "global") == 0) {
-      options->local_scoring = FALSE;
-    } else if (strcmp(option_name, "maxseqs") == 0) {
-      options->max_seq = atoi(option_value);
-    } else if (strcmp(option_name, "model-file") == 0) {
-      options->model_filename = option_value;
-    } else if (strcmp(option_name, "motif") == 0) {
-      add_string(option_value, options->requested_motifs);
-    } else if (strcmp(option_name, "moitf-e-thresh") == 0) {
-      options->motif_e_threshold = atof(option_value);
-    } else if (strcmp(option_name, "moitf-p-thresh") == 0) {
-      options->motif_p_threshold = atof(option_value);
     } else if (strcmp(option_name, "motif-pseudo") == 0) {
       options->motif_pseudo = atof(option_value);
-    } else if (strcmp(option_name, "motif-scoring") == 0) {
-      options->motif_scoring = TRUE;
-    } else if (strcmp(option_name, "no-search") == 0) {
-      options->perform_search = FALSE;
     } else if (strcmp(option_name, "nspacer") == 0) {
       options->spacer_states = atoi(option_value);
-    } else if (strcmp(option_name, "order") == 0) {
-      options->order_string = option_value;
+    } else if (strcmp(option_name, "spacer-pseudo") == 0) {
+      options->spacer_pseudo = atof(option_value);
+    } else if (strcmp(option_name, "trans-pseudo") == 0) {
+      options->trans_pseudo = atof(option_value);
+    } else if (strcmp(option_name, "zselo") == 0) {
+      options->zselo = TRUE;
+
+    } else if (strcmp(option_name, "allow-weak-motifs") == 0) {
+      options->allow_weak_motifs =  TRUE;
+    } else if (strcmp(option_name, "global") == 0) {
+      options->local_scoring = FALSE;
+    } else if (strcmp(option_name, "motif-scoring") == 0) {
+      options->motif_scoring = TRUE;
     } else if (strcmp(option_name, "pam") == 0) {
       options->pam_distance = atoi(option_value);
     } else if (strcmp(option_name, "paths") == 0) {
@@ -713,44 +732,20 @@ static void process_command_line(
         fprintf(stderr, usage);
         exit(1);
       }
-    } else if (strcmp(option_name, "p-thresh") == 0) {
+    } else if (strcmp(option_name, "p-score") == 0) {
       options->p_threshold = atof(option_value);
       options->motif_scoring = TRUE;
-    } else if (strcmp(option_name, "progress") == 0) {
-      options->progress = atof(option_value);
-    } else if (strcmp(option_name, "score-file") == 0) {
-      options->score_filename = option_value;
-    } else if (strcmp(option_name, "spacer-pseudo") == 0) {
-      options->spacer_pseudo = atof(option_value);
-    } else if (strcmp(option_name, "synth") == 0) {
-      options->synth = TRUE;
-    } else if (strcmp(option_name, "trans-pseudo") == 0) {
-      options->trans_pseudo = atof(option_value);
-    } else if (strcmp(option_name, "verbosity") == 0) {
-      verbosity = (VERBOSE_T)atoi(option_value);
-    } else if (strcmp(option_name, "zselo") == 0) {
-      options->zselo = TRUE;
     }
   }
 
-  // Read the required argument.
-  if (option_index + 1 >= argc) {
-    fprintf(stderr, "Missing required argument.\n");
+  // Read the two required arguments.
+  if (option_index + 2 >= argc) {
+    fprintf(stderr, "Missing required arguments.\n");
     fprintf(stderr, usage);
     exit(1);
   }
   options->meme_filename = argv[option_index];
-  option_index++;
-  // If searching is turned on we have a second required argument
-  if (options->perform_search == TRUE) {
-    if (option_index + 1 != argc) {
-      fprintf(stderr, "Missing required argument.\n");
-      fprintf(stderr, usage);
-      exit(1);
-    }
-    options->seq_filename = argv[option_index];
-    option_index++;
-  }
+  options->seq_filename = argv[option_index+1];
 }
 
 /*************************************************************************
