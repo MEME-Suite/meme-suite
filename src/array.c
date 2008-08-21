@@ -672,14 +672,11 @@ void free_array
  ***********************************************************************/
 ARRAY_T* bootstrap_array
   (ARRAY_T* source_array, 
-   int      max_size)
+   int      num_items)
 {
   ARRAY_T* return_array;
 
   check_null_array(source_array);
-
-  // Decide how long to make the bootstrap array.
-  int num_items = MIN(get_array_length(source_array), max_size);
 
   // Allocate the bootstrap array.
   return_array = allocate_array(num_items);
