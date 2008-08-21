@@ -27,6 +27,7 @@
 #include "config.h"
 #include "io.h"
 #include "ceqlogo.h"
+#include "tomtom.h"
 
 // URL formats for XML output; update if these on-line services move
 #define JASPAR_URL_FORMAT \
@@ -628,7 +629,7 @@ static double compare_motifs (
  * Computes ALLR scores for all columns of the query matrix against target
  * motif. This can then be used to by compute_allr.
  **************************************************************************/
-static void allr_scores
+void allr_scores
   (MOTIF_T* query_motif,
    MOTIF_T* target_motif,
    ARRAY_T* background,
@@ -703,7 +704,7 @@ static void allr_scores
  * This score is not normalized on length and cannot be used without a
  * normalization criterion as our DP based p-value approach.
  **************************************************************************/
-static void ed_scores(MOTIF_T* query_motif,
+void ed_scores(MOTIF_T* query_motif,
 	       MOTIF_T* target_motif,
 	       ARRAY_T* background,
 	       MATRIX_T** score,
@@ -751,7 +752,7 @@ static void ed_scores(MOTIF_T* query_motif,
  * This score is not normalized on length and cannot be used without a
  * normalization criterion as our DP based p-value approach.
  **************************************************************************/
-static void sandelin_scores(MOTIF_T* query_motif,
+void sandelin_scores(MOTIF_T* query_motif,
 		     MOTIF_T* target_motif,
 		     ARRAY_T* background,
 		     MATRIX_T** score,
@@ -801,7 +802,7 @@ static void sandelin_scores(MOTIF_T* query_motif,
  * divide the score by the width. This division is replaced by our DP based
  * p-value computation.
  **************************************************************************/
-static void kullback_scores
+void kullback_scores
   (MOTIF_T* query_motif,
    MOTIF_T* target_motif,
    ARRAY_T* background,
