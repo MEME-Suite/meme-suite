@@ -14,6 +14,44 @@
 #include <stdio.h>
 
 /*****************************************************************************
+ * Estimate pi_zero using a fixed lambda.
+ *
+ * This is step (b) in Algorithm 3.1 of Storey (2002).
+ *
+ * The estimated pi_zero is 
+ *
+ *          W(\lambda)
+ *        ---------------
+ *        (1 - \lamdba) m
+ *
+ * where W(\lambda) is the number of p-values > lambda, and m is the
+ * total number of p-values.
+ *****************************************************************************/
+double estimate_pi_zero_fixed_lambda
+  (double   lambda,
+   ARRAY_T* p_values)
+{
+  int num_pvalues = get_array_length(p_values);
+
+  // Find the index of the first p-value that is greater than lambda.
+  int start;
+  for (start = 0; start < num_pvalues; start++) {
+    if (get_array_item(start, p_values) >= lambda) {
+      break;
+    }
+  }
+  int num_greater = num_pvalues - start;
+
+  // Compute and store pi_zero.
+  double pi_zero = (double)num_greater / 
+    ((1.0 - lambda) * (double)num_pvalues);
+  assert(pi_zero > 0.0);
+
+  return(pi_zero);
+}
+
+
+/*****************************************************************************
  * Given a set of p-values, estimate the percentage of the empirical
  * distribution that is drawn according to the null hypothesis.
  *
@@ -21,11 +59,13 @@
  * approach to false discovery rates."  Journal of the Royal
  * Statistical Society B, 2002.
  *****************************************************************************/
-#define NUM_LAMBDA 100
-#define MAX_LAMBDA 0.99
-#define MAX_BOOTSTRAP 1000
+#define MIN_SAMPLES 100             // Minimum number of p-values required.
+#define NUM_BOOTSTRAPS 100          // Number of bootstraps to perform.
+#define NUM_LAMBDA 100              // Number of lambda values to consider.
+#define MAX_LAMBDA 0.99             // Maximum lambda value to consider.
+#define NUM_BOOTSTRAP_SAMPLES 1000  // Number of p-values in each bootstrap.
 double estimate_pi_zero
-  (int      num_bootstraps,
+  (int      num_bootstraps,  // How many bootstraps to perform.
    ARRAY_T* p_values)
 {
   int num_pvalues = get_array_length(p_values);
@@ -42,18 +82,8 @@ double estimate_pi_zero
   for (i_lambda = 0; i_lambda < NUM_LAMBDA; i_lambda++) {
     double lambda = ((double)(i_lambda + 1) / (double)NUM_LAMBDA) * MAX_LAMBDA;
 
-    // Find the index of the first p-value that is greater than lambda.
-    int start;
-    for (start = 0; start < num_pvalues; start++) {
-      if (get_array_item(start, p_values) >= lambda) {
-	break;
-      }
-    }
-
-    // Compute and store pi_zero.
-    double pi_zero = ((double)(num_pvalues - start) / (double)num_pvalues)
-      / (1.0 - lambda);
-    assert(pi_zero > 0.0);
+    // Get a simple estimate of pi_zero with a fixed lambda.
+    double pi_zero = estimate_pi_zero_fixed_lambda(lambda, p_values);
     set_array_item(i_lambda, pi_zero, pi_zeroes);
   }
 
@@ -63,7 +93,7 @@ double estimate_pi_zero
     fprintf(stderr, "Minimal pi_zero = %g\n", min_pi_zero);
   }
 
-  // Examine which lambda level is most stable under the bootstrap.
+  // Choose the lambda which minimizes the mean-squared error of our estimates.
   if (verbosity >= DUMP_VERBOSE) {
     fprintf(stderr, "Performing %d bootstraps.\n", num_bootstraps);
   }
@@ -74,26 +104,19 @@ double estimate_pi_zero
     }
 
     // Create an array of bootstrapped p-values.
-    ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values, MAX_BOOTSTRAP);
+    ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values, 
+						    NUM_BOOTSTRAP_SAMPLES);
     sort_array(FALSE, bootstrapped_pvalues);
 
     for (i_lambda = 0; i_lambda < NUM_LAMBDA; i_lambda++) {
-      double lambda = ((double)(i_lambda + 1) / (double)NUM_LAMBDA) * MAX_LAMBDA;
+      double lambda = ((double)(i_lambda + 1) 
+		       / (double)NUM_LAMBDA) * MAX_LAMBDA;
 
-      // Find the index of the first p-value that is greater than lambda.
-      int num_bootstrap = get_array_length(bootstrapped_pvalues);
-      int start;
-      for (start = 0; start < num_bootstrap ; start++) {
-        if (get_array_item(start, bootstrapped_pvalues) >= lambda) {
-          break;
-        }
-      }
-
-      // Compute pi_zero.
-      double pi_zero = ((double)(num_bootstrap - start) / (double)num_bootstrap) 
-	/ (1.0 - lambda);
+      // Get a simple estimate of pi_zero with a fixed lambda.
+      double pi_zero = estimate_pi_zero_fixed_lambda(lambda, p_values);
 
       // Estimated mean-squared error.
+      // See Equation (28) in Storey (2002). 
       double error = pi_zero - min_pi_zero;
       double squared_error = error * error;
       incr_array_item(i_lambda, squared_error, mean_squared_errors);
@@ -101,21 +124,28 @@ double estimate_pi_zero
     free_array(bootstrapped_pvalues);
   }
 
-  // Find the pi_zero with the minimal error.
+  // Find the lambda with the minimal error.
+  int best_lambda_index = 0;
   double minimal_error = get_array_item(0, mean_squared_errors);
-  double pi_zero = MAX(MIN(get_array_item(0, pi_zeroes), 1.0), 0.0);
   for (i_lambda = 1; i_lambda < NUM_LAMBDA; i_lambda++) {
     double this_error = get_array_item(i_lambda, mean_squared_errors);
     if (this_error < minimal_error) {
-      pi_zero = MAX(MIN(get_array_item(i_lambda, pi_zeroes), 1.0), 0.0);
+      best_lambda_index = i_lambda;
       minimal_error = this_error;
     }
   }
+
+  // Use the corresponding pi_zero.
+  double pi_zero = get_array_item(best_lambda_index, pi_zeroes);
+  
+  // Ensure the pi_zero estimate is in the right range.
+  pi_zero = MAX(MIN(pi_zero, 1.0), 0.0);
 
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Estimated pi_0=%g\n", pi_zero);
   }
 
+  // Free local dynamic memory.
   free_array(pi_zeroes);
   free_array(mean_squared_errors);
   return(pi_zero);
@@ -129,7 +159,6 @@ double estimate_pi_zero
  * The total_values parameter may be larger than the number of values
  * stored in the array of p-values, but then pi_zero cannot be estimated.
  *************************************************************************/
-#define NUM_BOOTSTRAPS 100
 void compute_qvalues
   (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
    BOOLEAN_T use_pi_zero,      // Estimate pi_zero; else just use 1.0.
@@ -165,8 +194,8 @@ void compute_qvalues
     if (total_values != num_values) {
       fprintf(stderr, "Warning: Cannot estimate pi_zero without the complete range of p-values.\n");
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
-    } else if (total_values < MAX_BOOTSTRAP) {
-      fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MAX_BOOTSTRAP);
+    } else if (total_values < MIN_SAMPLES) {
+      fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MIN_SAMPLES);
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
     } else {
       pi_zero = estimate_pi_zero(NUM_BOOTSTRAPS, pvalues);
