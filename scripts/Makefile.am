@@ -192,7 +192,14 @@ MEME_EXTRA_DIST = \
 endif
 
 if METAMEME
-METAMEME_TESTS = metatest
+METAMEME_TESTS = metatest-wrapper.sh
+
+# Create wrapper script to call metatest with argument 'normal'
+metatest-wrapper.sh: metatest
+	echo "#!/bin/sh" > metatest-wrapper.sh	
+	echo "$(top_srcdir)/scripts/metatest normal" >> metatest-wrapper.sh	
+	chmod a+x metatest-wrapper.sh
+
 TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
 # Update the testing script with the local path to Perl.
 metatest: metatest.pl
@@ -245,3 +252,4 @@ EXTRA_DIST =  $(COMMON_EXTRA_DIST) $(MEME_EXTRA_DIST) $(METAMEME_EXTRA_DIST)
 
 dist-hook:
 	rm -f $(distdir)/metatest
+	rm -f $(distdir)/runcheck_p
