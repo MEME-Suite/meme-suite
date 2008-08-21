@@ -147,7 +147,7 @@ START_TEST(test_qvalue) {
   set_array_item(99, 0.624, pvalues);
 
   double pi_zero = estimate_pi_zero(100, pvalues);
-  fail_if(!almost_equal(pi_zero, 0.834904, 0.00001));
+  fail_if(!almost_equal(pi_zero, 0.818388, 0.00001));
   free_array(pvalues);
 
 }
