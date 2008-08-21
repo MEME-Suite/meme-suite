@@ -1624,26 +1624,26 @@ int main (int argc, char *argv[])
     // Perform the appropriate type of dynamic programming.
     if (viterbi) {
       viterbi_algorithm(
-        local_scoring,
-			  get_int_sequence(sequence),
-			  get_seq_length(sequence),
-			  the_log_hmm,
-			  TRUE,  // Save Viterbi path?
-			  motif_score_matrix,
-			  dp_matrix,
-			  trace_matrix,
-			  this_match
-      );
+			local_scoring,
+			get_int_sequence(sequence),
+			get_seq_length(sequence),
+			the_log_hmm,
+			TRUE,  // Save Viterbi path?
+			motif_score_matrix,
+			dp_matrix,
+			trace_matrix,
+			this_match
+			);
     } else {
       forward_algorithm(
-        local_scoring,
-			  get_int_sequence(sequence),
-			  get_seq_length(sequence),
-			  the_log_hmm,
-			  //motif_score_matrix, // FIXME
-			  dp_matrix,
-			  this_match
-      );
+			local_scoring,
+			get_int_sequence(sequence),
+			get_seq_length(sequence),
+			the_log_hmm,
+			//motif_score_matrix, // FIXME
+			dp_matrix,
+			this_match
+			);
     }      
 
     // Store the score, ID, length and comment for later printing. 
