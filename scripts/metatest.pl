@@ -45,9 +45,9 @@ if (scalar(@ARGV) != 1) {
 }
 my $update = 0;
 my $mode = $ARGV[0];
-if ($mode == "update") {
+if ($mode eq "update") {
   $update = 1;
-} elsif ($mode != "normal") {
+} elsif ($mode ne "normal") {
   printf(STDERR "Invalid mode (%s).\n", $mode);
   exit(1);
 }
