@@ -28,7 +28,7 @@ void write_header
   const int tail_skip = 2; // Skip close of SVN keyword
   const char *release_date = ARCHIVE_DATE + head_skip;
 
-  fprintf(outfile, "# Meta-MEME - Motif-based hidden Markov modeling toolkit.\n");
+  fprintf(outfile, "# The MEME Suite of motif-based sequence analysis tools.\n");
   fprintf(outfile, "# \n");
   int i = strlen(release_date) - tail_skip;
   fprintf(outfile, "# version %s (Release date: %.*s)\n", VERSION,
@@ -53,8 +53,8 @@ void write_header
   fprintf(outfile, "# \n");
   fprintf(outfile, "# For further information on how to interpret these ");
   fprintf(outfile, "results or to get a copy\n");
-  fprintf(outfile, "# of the Meta-MEME software, ");
-  fprintf(outfile, "please access http://metameme.sdsc.edu.\n");
+  fprintf(outfile, "# of the MEME Suite software, ");
+  fprintf(outfile, "please access http://meme.sdsc.edu.\n");
   fprintf(outfile, "# \n");
   fprintf(outfile, "# If you use this program in your research, please cite\n");
   fprintf(outfile, "# \n");
