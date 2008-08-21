@@ -304,3 +304,4 @@ EXTRA_DIST =  $(COMMON_EXTRA_DIST) $(MEME_EXTRA_DIST) $(METAMEME_EXTRA_DIST)
 
 dist-hook:
 	rm -f $(distdir)/metatest
+	rm -f $(distdir)/runcheck_p
