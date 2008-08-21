@@ -69,7 +69,7 @@ METAMEME_BUILT_DOC = \
   miao.html \
   motiph.html \
   shadow.html
-                       
+
 METAMEME_DOC = alphabets.html \
   bfile-format.html \
   ceqlogo.html \

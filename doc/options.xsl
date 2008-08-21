@@ -9,32 +9,29 @@ doctype-system="http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd" />
     <xsl:apply-templates select="@*|node()"/>
   </xsl:copy>
 </xsl:template>
+
 <xsl:template match="command-option[@name='allow-weak-motifs']">
-<code>--allow-weak-motifs</code>
-- In p-value score mode, weak motifs
+<code>--allow-weak-motifs</code> - In p-value score mode, weak motifs
 are defined as ones where the best possible hit has a p-value greater
-than the p-value threshold.
-Such motifs cannot contribute to a match
-in p-value score mode. By default, <code>beadstring</code> and
-<code>miao</code> reject any search results containing weak motifs, 
-unless the -allow-weak-motifs switch is given. 
-In that case, the search will proceed,
-but the weak motifs will never appear in any matches.
-<b>Note</b>:This switch only applies to p-value score mode.
+than the p-value threshold.  Such motifs cannot contribute to a match
+in p-value score mode. By default, the program rejects any search
+results containing weak motifs, unless the
+<code>--allow-weak-motifs</code> switch is given.  In that case, the
+search will proceed, but the weak motifs will never appear in any
+matches.  <b>Note</b>:This switch only applies to p-value score mode.
 </xsl:template>
-<xsl:template match="command-option[@name='bg']">
-<code>--bg <i>&lt;float&gt;</i></code>
-- The mutation rate for sites in the background model.
-  The default value is 1.
-</xsl:template>
-<xsl:template match="command-option[@name='bgfile']">
-<code>--bgfile <i>&lt;bfile&gt;</i></code>
-- Read background frequencies from <code><i>&lt;bfile&gt;</i></code>. 
-The default is to use frequencies embedded in the application 
-from the non-redundant database.
-If the argument is the keyword <code>motif-file</code>, then
-the frequencies will be taken from the motif file.
-</xsl:template>
+
+<xsl:template match="command-option[@name='bg']"> <code>--bg
+<i>&lt;float&gt;</i></code> - The mutation rate for sites in the
+background model.  The default value is 1.  </xsl:template>
+
+<xsl:template match="command-option[@name='bgfile']"> <code>--bgfile
+<i>&lt;bfile&gt;</i></code> - Read background frequencies from
+<code><i>&lt;bfile&gt;</i></code>.  The default is to use frequencies
+embedded in the application from the non-redundant database.  If the
+argument is the keyword <code>motif-file</code>, then the frequencies
+will be taken from the motif file.  </xsl:template>
+
 <xsl:template match="command-option[@name='column-freqs']">
   <code>--column-freqs [simulated|empirical]</code>
   - The way to compute the frequencies of all possible columns.
@@ -68,8 +65,8 @@ This may not be used in conjunction with <code>--min-score</code>.
 </xsl:template>
 <xsl:template match="command-option[@name='e-thresh']">
 <code>--e-thresh <i>&lt;ev&gt;</i></code>
-- Print results only for clusters with E-value less then 
-<code><i>&lt;ev&gt;</i></code> (default: 10).
+- Only print results with E-values less than 
+<code><i>&lt;ev&gt;</i></code>.
 </xsl:template>
 <xsl:template match="command-option[@name='fim']">
 <code>--fim</code>
@@ -171,12 +168,14 @@ Large values of <code><i>&lt;max-gap&gt;</i></code> combined with
 large values of <i>pthresh</i> may prevent <code>MCAST</code> from
 computing <i>E</i>-values.
 </xsl:template>
+
 <xsl:template match="command-option[@name='max-seqs']">
 <code>--max-seqs <code><i>&lt;max&gt;</i></code></code>
 - Print results for no more than <code><i>&lt;max&gt;</i></code>
 sequences.  By default, all matches are reported, up to the specified
-p-value threshold (see <code>--output-pthresh</code>).
+E-value threshold (see <code>--e-thresh</code>).
 </xsl:template>
+
 <xsl:template match="command-option[@name='max-seq-length']">
 <code>--max-seqlength <code><i>&lt;max&gt;</i></code></code>
 - Set the maximum length allowed for input sequences.
@@ -228,10 +227,10 @@ Matches containing internal regions with scores less than minus
 <xsl:template match="command-option[@name='model-file']">
 <code>--model-file <i>&lt;model file&gt;</i></code>
 - If <code><i>&lt;model file&gt;</i></code> exists,
-creation of the HMM will be skipped,
+then creation of the HMM will be skipped,
 and the HMM will be read from the file instead.
-If <code><i>&lt;model file&gt;</i></code> doesn't exist
-the HMM will be created, and saved to that file.
+If <code><i>&lt;model file&gt;</i></code> doesn't exist,
+then the HMM will be created and saved to that file.
 </xsl:template>
 <xsl:template match="command-option[@name='motif']">
 <code>--motif <i>&lt;id&gt;</i></code>
@@ -240,27 +239,18 @@ This option may be repeated.
 </xsl:template>
 <xsl:template match="command-option[@name='motif-e-thresh']">
 <code>--motif-e-thresh <i>&lt;ev&gt;</i></code>
-- Only motifs with e-values less then 
+- Only motifs with E-values less than 
 <code><i>&lt;ev&gt;</i></code> will be used to build the HMM.
 </xsl:template>
 <xsl:template match="command-option[@name='motif-p-thresh']">
 <code>--motif-p-thresh <i>&lt;pv&gt;</i></code>
-- Only motif occurences with p-values less then 
+- Only motif occurences with p-values less than 
 <code><i>&lt;pv&gt;</i></code> will be used to build the HMM.
 </xsl:template>
 <xsl:template match="command-option[@name='motif-pseudo']">
 <code>--motif-pseudo <i>&lt;float&gt;</i></code>
 - A pseudocount to be added to each count in the motif matrix,
 after first multiplying by the corresponding background frequency.
-The default value is 0.1.
-</xsl:template>
-<xsl:template match="command-option[@name='motif-scoring']">
-<code>--motif-scoring</code>
-This option prevents alignments from containing a partial motif.
-This option is automatically invoked when you specify
-<code>--p-thresh</code>.
-You can also set it when you do not want a p-value score
-but want to prevent partial matches to motifs.
 </xsl:template>
 <xsl:template match="command-option[@name='no-pvalue']">
 <code>--no-pvalue</code>
@@ -282,8 +272,7 @@ Do not score the reverse complement DNA strand.
 <xsl:template match="command-option[@name='no-search']">
 <code>--no-search</code>
 This option turns off the search phase of <code>beadstring</code>.
-The HMM will be built if the <code>--model</code> option is specified, 
-but no sequence database need be provided.
+The HMM will be stored if the <code>--model</code> option is specified.
 </xsl:template>
 <xsl:template match="command-option[@name='nspacer']">
 <code>--nspacer <i>&lt;value&gt;</i></code>
@@ -337,9 +326,9 @@ Using the <code>--output-qthresh</code>
 option will set the p-value threshold to 1.0.
 The default q-value threshold is 1.0.
 </xsl:template>
-<xsl:template match="command-option[@name='p-thresh']">
-<code>--p-thresh <i>&lt;float&gt;</i></code>
-- The <code>--p-thresh</code> switch
+<xsl:template match="command-option[@name='p-score']">
+<code>--p-score <i>&lt;float&gt;</i></code>
+- The <code>--p-score</code> switch
 activates p-value score mode with the given threshold. (The default
 score mode is called "log-odds score mode".) In p-value score mode,
 motif match scores are converted to their p-values. They are then
@@ -351,8 +340,6 @@ and T is the p-value threshold.
 In this way,
 only hits more significant than the p-value threshold get positive scores.
 The p-value threshold, T, must be in the range 0&lt;T&lt;=1.
-This mode of scoring automatically activates the
-<code>--motif-scoring></code> option.
 </xsl:template>
 <xsl:template match="command-option[@name='pam']">
 <code>--pam <i>&lt;distance&gt;</i></code>
@@ -377,9 +364,9 @@ probability matrix for DNA is given below:
 </xsl:template>
 <xsl:template match="command-option[@name='paths']">
 <code>--paths single|all</code>
-- This option determines how <code>beadstring</code> computes raw scores.
+- This option determines how the program computes raw scores.
 With the <code>single</code> option,
-<code>beadstring</code> computes the Viterbi score,
+the program computes the Viterbi score,
 which is the log-odds score associated with the single
 most likely match between the sequence and the model. The
 <code>all</code> option yields the total log-odds score,
@@ -406,12 +393,11 @@ The default value is 1.0.
 </xsl:template>
 <xsl:template match="command-option[@name='score-file']">
 <code>--score-file <i>&lt;score file&gt;</i></code>
-- The <code>--score-file</code> switch
-causes a score file (in BLAST format) to be read and used instead of
-the built-in PAM (for proteins) or transition/transversion (for DNA)ZZ
+- Cause a score file (in BLAST format) to be read and used instead of
+the built-in PAM (for proteins) or transition/transversion (for DNA)
 score file. Several score files are provided (including BLOSUM62) in the
 directory <code>doc</code>.
-Other, user-provided, score files may be specified as well,
+Other, user-provided score files may be specified as well,
 as long as they are in the proper format.
 </xsl:template>
 <xsl:template match="command-option[@name='sep']">
@@ -470,7 +456,6 @@ The default level is 2.
 </xsl:template>
 <xsl:template match="command-option[@name='zselo']">
 <code>--zselo</code>
-Set the verbosity of status reports to standard error.
 Spacer emission log-odds scores to be set to zero.
 This prevents regions of unusual base/residue composition 
 matching spacers well when
