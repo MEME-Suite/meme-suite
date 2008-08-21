@@ -38,7 +38,7 @@ START_TEST(test_read_write_mhmm_text_file) {
   char* mhmm_out_filename = "check-hmm.txt";
   MHMM_T* the_mhmm = NULL;
 
-  read_mhmm_file(mhmm_in_filename, &the_mhmm);
+  read_mhmm(mhmm_in_filename, &the_mhmm);
   write_mhmm_to_file(the_mhmm, mhmm_out_filename);
   int result = system("diff -b meme-hmm.txt check-hmm.txt");
   fail_if(result != 0);
@@ -57,7 +57,7 @@ START_TEST(test_convert_mhmm_to_xml) {
   char* mhmm_out_txt_filename = "check-hmm-convert.txt";
   MHMM_T* the_mhmm = NULL;
 
-  read_mhmm_file(mhmm_in_txt_filename, &the_mhmm);
+  read_mhmm(mhmm_in_txt_filename, &the_mhmm);
   write_mhmm_xml_to_file(the_mhmm, mhmm_out_xml_filename);
   free_mhmm(the_mhmm);
   the_mhmm = NULL;
