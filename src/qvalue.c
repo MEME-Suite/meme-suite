@@ -42,10 +42,15 @@ double estimate_pi_zero_fixed_lambda
   }
   int num_greater = num_pvalues - start;
 
-  // Compute and store pi_zero.
+  // Compute pi_zero.
   double pi_zero = (double)num_greater / 
     ((1.0 - lambda) * (double)num_pvalues);
-  assert(pi_zero > 0.0);
+
+  // If no p-values exceeded the given lambda, we have no estimate for pi_zero.
+  // In this case, substitute a dummy huge value.
+  if (pi_zero == 0.0) {
+    pi_zero = HUGE_VAL;
+  }
 
   return(pi_zero);
 }
@@ -58,6 +63,26 @@ double estimate_pi_zero_fixed_lambda
  * This code implements the method described in John Storey, "A direct
  * approach to false discovery rates."  Journal of the Royal
  * Statistical Society B, 2002.
+ *
+ * Following is an illuminating excerpt from an email from Tim Bailey
+ * regarding this estimation procedure.
+ *
+ * "The paper shows that the estimate of pi_0 will always be biased high.
+ * 
+ * "A careful reading also will convince one that E[pFDR] in the
+ * algorithm is proportional to pi_0, for a fixed lambda.  (This
+ * explains why your algorithm works only in terms of pi_0, whereas
+ * the one in the paper works in terms of E[pFDR].)
+ *
+ * "So, the algorithm uses the minimum pi_0(lambda) observed for any
+ * of the tested lambda as the "plug-in estimate" for pi_0.  It then
+ * picks the lambda that gives the lowest MSE w/r to the plug-in
+ * estimate under bootstrap sampling.  Since the plug-in estimate will
+ * be biased high, so will the final, bootstrapped estimate of pi_0.
+ *
+ * "The last bit of explanation is a bit of hand-waving--I don't
+ * really understand the rationale behind the plug-in estimate trick
+ * in any depth."
  *****************************************************************************/
 #define MIN_SAMPLES 100             // Minimum number of p-values required.
 #define NUM_BOOTSTRAPS 100          // Number of bootstraps to perform.
