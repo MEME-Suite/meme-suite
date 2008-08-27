@@ -433,7 +433,5 @@ DISTCLEANFILES = dir.h
 EXTRA_DIST = $(MEME_DATAFILES) $(METAMEME_DATAFILES)
 
 dist-hook:
-	svn update
 	echo "#define REVISION \"`svnversion`\"" > projrel.h
 	echo "#define ARCHIVE_DATE \"`date`\"" >> projrel.h
-	svn commit -m "Updated date and revision strings" projrel.h
