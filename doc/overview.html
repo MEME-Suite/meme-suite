@@ -14,14 +14,11 @@ The MEME Suite of motif-based sequence analysis tools allow the
 biologist to discover novel motifs in collections of unaligned DNA or
 protein sequences and to search for motif occurrences in sequence
 databases.  The suite is comprised of a collection of tools that work
-together, as illustrated in the following figure:</p>
+together, as shown below.</p>
 
 <center>
 <img src="schematic.png">
 </center>
-
-<p>
-The suite consists of four types of programs:</p>
 
 <h2>Motif discovery tools</h2>
 
@@ -32,7 +29,7 @@ The suite consists of four types of programs:</p>
 sequences</li>
 
 <li>
-<a href="glam2_ref.html">glam2</a></li>: Find gapped motifs in
+<a href="glam2_ref.html">Glam2</a>: Find gapped motifs in
 unaligned sequences (<a href="glam2_tut.html">tutorial</a>)</li>
 
 </ul>
@@ -42,40 +39,40 @@ unaligned sequences (<a href="glam2_tut.html">tutorial</a>)</li>
 <ul>
 
 <li>
-<a href="fimo.xml">fimo</a>: Searches a sequence database for
+<a href="fimo.xml">FIMO</a>: Searches a sequence database for
 occurrences of known motifs.  This program treats each motif
 independently and reports all putative motif occurrences below a
 specified p-value threshold.  </li>
 
 <li>
-<a href="mast.xml">mast</a>: Searches a sequence database for
+<a href="mast.xml">MAST</a>: Searches a sequence database for
 occurences of known motifs.  This program assumes exactly one
 occurrence of a motif per sequence, and each sequence in the database
 is assigned a p-value, which is based on the product of the p-values
 of the individual motif occurrences in that sequence.  </li>
 
 <li>
-<a href="beadstring.xml">beadstring</a>: Searches a sequence database
+<a href="beadstring.xml">Beadstring</a>: Searches a sequence database
 for a given collection of motifs.  The motifs are represented using a
 hidden Markov model with a linear topology, thus requiring that the
 motifs appear in a specified order.  </li>
 
 <li>
-<a href="miao.xml">miao</a>: Searches a sequence database for clusters
+<a href="miao.xml">MIAO</a>: Searches a sequence database for clusters
 of known motifs.  As in <code>beadstring</code> motifs are represented
 using a hidden Markov model, but <code>miao</code> uses the complete
 or star topologies.  This allows the motifs to appear in any
 order.</li>
 
 <li>
-<a href="mcast.xml">mcast</a>: Searches a sequence database for
+<a href="mcast.xml">MCAST</a>: Searches a sequence database for
 clusters of known motifs.  Like beadstring and miao,
 <code>mcast</code> employs a motif-based hidden Markov model, but uses
 a star topology and a novel scoring algorithm.  The motifs may appear
 in any order.</li>
 
 <li>
-<a href="">glam2scan</a>: Search for occurences of gapped motifs,
+<a href="">Glam2Scan</a>: Search for occurences of gapped motifs,
 discovered by GLAM2.</li>
 
 </ul>
@@ -85,7 +82,8 @@ discovered by GLAM2.</li>
 <ul>
 
 <li>
-Tomtom</li>
+<a href="tomtom.html">Tomtom</a>: Search one or more motifs against a
+database of known motifs.</li>
 
 </ul>
 
@@ -123,7 +121,7 @@ of sequences.</li>
 
 <li>
 <a href="mhmme.html">mhmme</a>: Randomly generate sequences according
-to a given Meta-MEME model.</li>
+to a given hidden Markov model.</li>
 
 <li>
 <a href="qvalue.html">qvalue</a>: Compute q-values from p-values.</li>
@@ -153,19 +151,26 @@ matrix file to MEME output format.</li>
 
 </ul>
 
-<h2>Additional documentation</h2>
+<h2>File formats</h2>
 
 <ul>
 
 <li>
-the format for the <a href="fasta-format.html">FASTA sequence
-files</a> required by mhmms and mhmmscan (with a <a
+<a href="fasta-format.html">FASTA sequence files</a> (with a <a
 href="lipo.fasta">sample</a>),</li>
 
 <li>
-the format for the <a href="clustalw-format.html">clustalw alignment
-files</a></li>
+<a href="clustalw-format.html">clustalw alignment files</a></li>
 
+<li>
+<a href="meme-format.html">motif file</a> (with a <a
+href="lipo.meme.stripped.txt">sample</a>),</li>
+
+<li>
+<a href="bfile-format.html">background file</a>,</li>
+
+<li>
+<a href="transfac-format.html">TRANSFAC file</a>.</li>
 
 <li>
 <a href="glam2_alphabet.html">GLAM2 alphabet files</a>,</li>
@@ -173,24 +178,16 @@ files</a></li>
 <li>
 <a href="glam2_dirichlet.html">GLAM2 Dirichlet mixture files</a>,</li>
 
-<li>
-the format for the <a href="meme-format.html">MEME file</a>
-required by mhmm (with a <a
-href="lipo.meme.stripped.txt">sample</a>),</li>
-
-<li>
-the format for the <a href="bfile-format.html">background
-file</a>,</li>
-
-<li>
-the format for the <a href="transfac-format.html">TRANSFAC
-file</a> used by mcast and transfac2meme, and</li>
-
-<li>
-<a href="motif-order.html">how Meta-MEME determines motif order
-and spacing information from MEME output.</a></li>
-
 </ul>
+
+<p>
+<a href="install.html">Installation instructions</a>.</p>
+
+<p>
+<a href="release-notes.html">Release notes</a>.</p>
+
+<p>
+Visit the <a href="http://meme.sdsc.edu">MEME Suite home page</a>.</p>
 
 <h2>Files to be deleted</h2>
 
@@ -203,16 +200,10 @@ and spacing information from MEME output.</a></li>
 <a href="glam2_intro.html">glam2_intro</a></li>
 
 <li>
-<a href="tomtom-impl.html">Tomtom implementation specification</a></li>
-
-<li>
-<a href="tomtom-website-req.html">Tomtom website requirements</a></li>
-
-<li>
 <a href="metameme.html">metameme</a></li>
 
 <li>
-<a href="metameme-index.html">metameme</a></li>
+<a href="metameme-index.html">metameme index</a></li>
 
 </ul>
 
