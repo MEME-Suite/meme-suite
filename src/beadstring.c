@@ -739,7 +739,7 @@ static void process_command_line(
   }
 
   // Read the two required arguments.
-  if (option_index + 2 >= argc) {
+  if (option_index + 2 > argc) {
     fprintf(stderr, "Missing required arguments.\n");
     fprintf(stderr, usage);
     exit(1);
