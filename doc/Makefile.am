@@ -113,3 +113,6 @@ metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC)
 
 CLEANFILES = fimo.html beadstring.html miao.html motiph.html shadow.html
 EXTRA_DIST = $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
+
+%.png: $*.fig
+	fig2dev -L png $*.fig > $*.png
