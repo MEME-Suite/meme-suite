@@ -12,10 +12,16 @@
 #  This is the Makefile for the documentation directory.
 #####################################################################
 
+%.png: %.fig
+	fig2dev -L png $< > $@
+
 SUBDIRS = meme_example_output_files glam2_example_output_files
 COMMON_DOC = \
   meme.dtd \
-  meme-format.html
+  meme-format.html \
+  schematic.fig
+
+COMMON_BUILT_DOC = schematic.png
 
 if MEME
 MEME_DOC =  \
@@ -86,19 +92,18 @@ METAMEME_DOC = alphabets.html \
   lipo.meme.stripped.txt \
   mcast.html \
   metameme.css \
-  metameme.html \
   meta-meme.gif \
   mhmme.html \
   mhmm.html \
   mhmm-output.html \
   mhmmscan.html \
   mhmms.html \
-  motif-order.html \
   release-notes.html \
   sdsc.gif \
   standards.html \
   tomtom.html \
   transfac-format.html 
+
 if WEBSITE
 METAMEME_DOC_DIR = $(METAMEME_WEBDIR)/doc
 else
@@ -108,11 +113,9 @@ endif
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
-memedoc_DATA = $(MEME_DOC) $(COMMON_DOC)
-metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC)
+memedoc_DATA = $(MEME_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
+metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
 
-CLEANFILES = fimo.html beadstring.html miao.html motiph.html shadow.html
+CLEANFILES = $(COMMON_BUILT_DOC) $(METAMEME_BUILT_DOC)
 EXTRA_DIST = $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
 
-%.png: $*.fig
-	fig2dev -L png $*.fig > $*.png
