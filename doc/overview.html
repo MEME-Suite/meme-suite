@@ -20,136 +20,212 @@ together, as shown below.</p>
 <img src="schematic.png">
 </center>
 
-<h2>Motif discovery tools</h2>
+<table>
 
-<ul>
+<tr>
+<td colspan="4">
+<b>Motif discovery</b></td></tr>
 
-<li>
-<a href="meme.html">MEME</a>: Find ungapped motifs in unaligned
-sequences</li>
+<tr>
+<td>
+<a href="meme.html">MEME</a></td>
+<td>
+Find ungapped motifs in unaligned sequences</td>
+<td>
+Sample output</td>
+</tr>
 
-<li>
-<a href="glam2_ref.html">Glam2</a>: Find gapped motifs in
-unaligned sequences (<a href="glam2_tut.html">tutorial</a>)</li>
+<tr>
+<td>
+<a href="glam2_ref.html">Glam2</a></td>
+<td>
+Find gapped motifs in unaligned sequences</td>
+<td>
+Sample output, <a href="glam2_tut.html">tutorial</a></td>
+</tr>
 
-</ul>
+<tr>
+<td colspan="4">
+<b>Motif search</b></td></tr>
 
-<h2>Motif search tools</h2>
+<tr>
+<td>
+<a href="fimo.xml">FIMO</a></td>
+<td>
+Searches a sequence database for occurrences of known motifs.  This
+program treats each motif independently and reports all putative motif
+occurrences below a specified p-value threshold.</td>
+<td>
+Sample output</td>
+</tr>
 
-<ul>
+<tr>
+<td>
+<a href="mast.xml">MAST</a></td>
+<td>
+Searches a sequence database for occurences of known motifs.  This
+program assumes exactly one occurrence of a motif per sequence, and
+each sequence in the database is assigned a p-value, which is based on
+the product of the p-values of the individual motif occurrences in
+that sequence.</td>
+<td>
+Sample output</td>
+</tr>
 
-<li>
-<a href="fimo.xml">FIMO</a>: Searches a sequence database for
-occurrences of known motifs.  This program treats each motif
-independently and reports all putative motif occurrences below a
-specified p-value threshold.  </li>
+<tr>
+<td>
+<a href="beadstring.xml">Beadstring</a></td>
+<td>
+Searches a sequence database for a given collection of motifs.  The
+motifs are represented using a hidden Markov model with a linear
+topology, thus requiring that the motifs appear in a specified
+order.</td>
+<td>
+Sample output</td>
+</tr>
 
-<li>
-<a href="mast.xml">MAST</a>: Searches a sequence database for
-occurences of known motifs.  This program assumes exactly one
-occurrence of a motif per sequence, and each sequence in the database
-is assigned a p-value, which is based on the product of the p-values
-of the individual motif occurrences in that sequence.  </li>
+<tr>
+<td>
+<a href="miao.xml">MIAO</a></td>
+<td>
+Searches a sequence database for clusters of known motifs.  As in
+<code>beadstring</code> motifs are represented using a hidden Markov
+model, but <code>miao</code> uses the complete or star topologies.
+This allows the motifs to appear in any order.</td>
+<td>
+Sample output</td>
+</tr>
 
-<li>
-<a href="beadstring.xml">Beadstring</a>: Searches a sequence database
-for a given collection of motifs.  The motifs are represented using a
-hidden Markov model with a linear topology, thus requiring that the
-motifs appear in a specified order.  </li>
+<tr>
+<td>
+<a href="mcast.xml">MCAST</a></td>
+<td>
+Searches a sequence database for clusters of known motifs.  Like
+beadstring and miao, <code>mcast</code> employs a motif-based hidden
+Markov model, but uses a star topology and a novel scoring algorithm.
+The motifs may appear in any order.</td>
+<td>
+Sample output</td>
+</tr>
 
-<li>
-<a href="miao.xml">MIAO</a>: Searches a sequence database for clusters
-of known motifs.  As in <code>beadstring</code> motifs are represented
-using a hidden Markov model, but <code>miao</code> uses the complete
-or star topologies.  This allows the motifs to appear in any
-order.</li>
+<tr>
+<td>
+<a href="">Glam2Scan</a></td>
+<td>
+Search for occurences of gapped motifs, discovered by GLAM2.</td>
+<td>
+Sample output</td>
+</tr>
 
-<li>
-<a href="mcast.xml">MCAST</a>: Searches a sequence database for
-clusters of known motifs.  Like beadstring and miao,
-<code>mcast</code> employs a motif-based hidden Markov model, but uses
-a star topology and a novel scoring algorithm.  The motifs may appear
-in any order.</li>
+<tr>
+<td colspan="4">
+<b>Motif comparison</b></td></tr>
 
-<li>
-<a href="">Glam2Scan</a>: Search for occurences of gapped motifs,
-discovered by GLAM2.</li>
+<tr>
+<td>
+<a href="tomtom.html">Tomtom</a></td>
+<td>
+Search one or more motifs against a database of known motifs.</td>
+<td>
+Sample output</td>
+</tr>
 
-</ul>
+<tr>
+<td colspan="4">
+<b>Assorted utilities</b></td></tr>
 
-<h2>Motif comparison tool</h2>
+<tr>
+<td>
+<a href="ceqlogo.html">ceqlogo</a></td>
+<td>
+Create motif logos.</td></tr>
 
-<ul>
+<tr>
+<td>
+<a href="clustalw2fasta.html">clustalw2fasta</a></td>
+<td>
+Convert a Clustalw multiple alignment into FASTA format.</td></tr>
 
-<li>
-<a href="tomtom.html">Tomtom</a>: Search one or more motifs against a
-database of known motifs.</li>
+<tr>
+<td>
+<a href="draw-mhmm.html">draw-mhmm</a></td>
+<td>
+Convert a motif-based HMM into a format suitable for drawing by <a
+href="http://www.research.att.com/sw/tools/graphviz">graphviz</a>.</td></tr>
 
-</ul>
+<tr>
+<td>
+<a href="">fasta-get-markov</a></td>
+<td>
+Estimate a Markov model from a FASTA file of sequences.</td></tr>
 
-<h2>Assorted utilities</h2>
+<tr>
+<td>
+<a href="glam2format_man.html">glam2format</a></td>
+<td>
+Converting glam2 motifs to standard alignment formats.</td></tr>
 
-<ul>
+<tr>
+<td>
+<a href="glam2mask_man.html">glam2mask</a></td>
+<td>
+Mask glam2 motifs out of sequences, so that weaker motifs can be
+found.</td></tr>
 
-<li>
-<a href="ceqlogo.html">ceqlogo</a>: Create motif logos.</li>
+<tr>
+<td>
+<a href="purge.html">purge</a></td>
+<td>
+Remove highly similar members of a set of sequences.</td></tr>
 
-<li>
-<a href="clustalw2fasta.html">clustalw2fasta</a>: Convert a Clustalw
-multiple alignment into FASTA format.</li>
+<tr>
+<td>
+<a href="mhmme.html">mhmme</a></td>
+<td>
+Randomly generate sequences according to a given hidden Markov
+model.</td></tr>
 
-<li>
-<a href="draw-mhmm.html">draw-mhmm</a>: Convert a motif-based HMM into
-a format suitable for drawing by <a
-href="http://www.research.att.com/sw/tools/graphviz">graphviz</a>.</li>
+<tr>
+<td>
+<a href="qvalue.html">qvalue</a></td>
+<td>
+Compute q-values from p-values.</td></tr>
 
-<li>
-<a href="">fasta-get-markov</a>: Estimate a Markov model from a FASTA
-file of sequences.</li>
-
-<li>
-<a href="glam2format_man.html">glam2format</a>: Converting glam2 motifs to
-standard alignment formats.</li>
-
-<li>
-<a href="glam2mask_man.html">glam2mask</a>: Mask glam2 motifs out of
-sequences, so that weaker motifs can be found.</li>
-
-<li>
-<a href="purge.html">purge</a>: Remove highly similar members of a set
-of sequences.</li>
-
-<li>
-<a href="mhmme.html">mhmme</a>: Randomly generate sequences according
-to a given hidden Markov model.</li>
-
-<li>
-<a href="qvalue.html">qvalue</a>: Compute q-values from p-values.</li>
-
-<li>
-<a href="reconcile-tree-alignment.html">reconcile-tree-alignment</a>:
+<tr>
+<td>
+<a href="reconcile-tree-alignment.html">reconcile-tree-alignment</a></td>
+<td>
 Given a tree and an alignment, identify the intersection of the sets
 of sequence IDs and leaf labels.  Trim the extra sequences and leaves
-and print the resulting alignment and tree.</li>
+and print the resulting alignment and tree.</td></tr>
 
-<li>
-<a href="reduce-alignment.html">reduce-alignment</a>: Extract
-specified columns from a multiple alignment.</li>
+<tr>
+<td>
+<a href="reduce-alignment.html">reduce-alignment</a></td>
+<td>
+Extract specified columns from a multiple alignment.</td></tr>
 
-<li>
-<a href="remove-alignment-gaps.html">remove-alignment-gaps</a>: Remove
-from an alignment all columns that correspond to a gap in a specified
-species.</li>
+<tr>
+<td>
+<a href="remove-alignment-gaps.html">remove-alignment-gaps</a></td>
+<td>
+Remove from an alignment all columns that correspond to a gap in a
+specified species.</td></tr>
 
-<li>
-<a href="shadow.html">shadow</a>: Perform phylogenetic shadowing on a
-given DNA alignment, using a given tree.</li>
+<tr>
+<td>
+<a href="shadow.html">shadow</a></td>
+<td>
+Perform phylogenetic shadowing on a given DNA alignment, using a given
+tree.</td></tr>
 
-<li>
-<a href="transfac2meme.html">transfac2meme</a>: Convert a TRANSFAC
-matrix file to MEME output format.</li>
+<tr>
+<td>
+<a href="transfac2meme.html">transfac2meme</a></td>
+<td>
+Convert a TRANSFAC matrix file to MEME output format.</td></tr>
 
-</ul>
+</table>
 
 <h2>File formats</h2>
 
@@ -198,12 +274,6 @@ Visit the <a href="http://meme.sdsc.edu">MEME Suite home page</a>.</p>
 
 <li>
 <a href="glam2_intro.html">glam2_intro</a></li>
-
-<li>
-<a href="metameme.html">metameme</a></li>
-
-<li>
-<a href="metameme-index.html">metameme index</a></li>
 
 </ul>
 
