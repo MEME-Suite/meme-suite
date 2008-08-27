@@ -462,3 +462,7 @@ CLEANFILES = dir.h
 DISTCLEANFILES = dir.h
 
 EXTRA_DIST = $(MEME_DATAFILES) $(METAMEME_DATAFILES)
+
+dist-hook:
+	echo "#define REVISION \"`svnversion`\"" > projrel.h
+	echo "#define ARCHIVE_DATE \"`date`\"" >> projrel.h
