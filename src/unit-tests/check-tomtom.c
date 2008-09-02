@@ -87,8 +87,7 @@ int test_allr(MOTIF_T* a_motif,
 	      a_motif,
 	      b_motif,
 	      bg_freqs,
-	      &scores,
-	      "normal"
+	      &scores
 	      );
 
   double epsilon = 0.001;
@@ -112,8 +111,7 @@ int test_pearson(MOTIF_T* a_motif,
 		 a_motif,
 		 b_motif,
 		 bg_freqs,
-		 &scores,
-		 "normal"
+		 &scores
 		 );
 
   double epsilon = 0.001;
