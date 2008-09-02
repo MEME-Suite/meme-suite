@@ -395,7 +395,6 @@ static double compute_overlap_score
    MATRIX_T* pv_lookup_matrix,
    double *pvalue,
    int *current_overlap,
-   char* mode,
    char* distance_measure,
    int* address_index,
    MATRIX_T* all_columnwise_scores,
@@ -478,10 +477,6 @@ static double compute_overlap_score
             pv_lookup_matrix));
 
 
-  /* Print out pvalues for position qq plot */
-  if (strcmp(mode, "qq") == 0) {
-    printf("%g \n", *pvalue);
-  }
   return(temporary_score);
 } /* Function compute_overlap_score */
 
@@ -495,7 +490,6 @@ static double compare_motifs (
    MATRIX_T* reference_matrix,
    MATRIX_T* pv_lookup_matrix,
    double*   optimal_pvalue,
-   char*     mode,
    int *     overlapping_bases,
    char*     distance_measure,
    BOOLEAN_T internal, // Is shorter motif contained in longer motif?
@@ -581,7 +575,6 @@ static double compare_motifs (
 					 pv_lookup_matrix,
 					 &pvalue,
 					 &current_overlap,
-					 mode,
 					 distance_measure,
 					 &(*address_index),
 					 all_columnwise_scores,
@@ -633,8 +626,7 @@ void allr_scores
   (MOTIF_T* query_motif,
    MOTIF_T* target_motif,
    ARRAY_T* background,
-   MATRIX_T** score,
-   char* mode)
+   MATRIX_T** score)
 {
   /*   Recurse pairwise over the columns */
   int index_query;
@@ -689,12 +681,6 @@ void allr_scores
       SCORE_F = SCORE_NUMERATOR / SCORE_DENOMINATOR;
       set_matrix_cell(index_query, index_target, SCORE_F, *score);
 
-      /* Print out to analyze dependence on number of sites */
-      if (strcmp(mode, "dep") == 0) {
-        printf("%s\t%s\t%d\t%d\t%g\t%f\t%f\n", query_motif->id,
-	       target_motif->id, index_query, index_target, SCORE_F,
-	       query_motif->num_sites, target_motif->num_sites);
-      }
     } /* Target motif */
   } /* Query motif */
 } /* Function ALLR scores */
@@ -707,8 +693,7 @@ void allr_scores
 void ed_scores(MOTIF_T* query_motif,
 	       MOTIF_T* target_motif,
 	       ARRAY_T* background,
-	       MATRIX_T** score,
-	       char* mode){
+	       MATRIX_T** score) {
 
   /*   Recurse pairwise over the columns */
   int index_query;
@@ -737,12 +722,6 @@ void ed_scores(MOTIF_T* query_motif,
       double SCORE_F;
       SCORE_F = - sqrt(SCORE_T);
       set_matrix_cell(index_query, index_target, SCORE_F, *score);
-      /* Print out to analyze dependence on number of sites */
-      if (strcmp(mode, "dep") == 0) {
-        printf("%s\t%s\t%d\t%d\t%g\t%f\t%f\n", query_motif->id,
-	       target_motif->id, index_query, index_target, SCORE_F,
-	       query_motif->num_sites, target_motif->num_sites);
-      }
     } /* Target motif */
   } /* Query motif */
 } /* Function ed_scores */
@@ -755,8 +734,7 @@ void ed_scores(MOTIF_T* query_motif,
 void sandelin_scores(MOTIF_T* query_motif,
 		     MOTIF_T* target_motif,
 		     ARRAY_T* background,
-		     MATRIX_T** score,
-		     char* mode){
+		     MATRIX_T** score){
 
   /*   Recurse pairwise over the columns */
   int index_query;
@@ -785,12 +763,6 @@ void sandelin_scores(MOTIF_T* query_motif,
       double SCORE_F;
       SCORE_F = 2 - SCORE_T;
       set_matrix_cell(index_query, index_target, SCORE_F, *score);
-      /* Print out to analyze dependence on number of sites */
-      if (strcmp(mode, "dep") == 0) {
-        printf("%s\t%s\t%d\t%d\t%g\t%f\t%f\n", query_motif->id,
-	       target_motif->id, index_query, index_target, SCORE_F,
-	       query_motif->num_sites, target_motif->num_sites);
-      }
     } /* Target motif */
   } /* Query motif */
 } /* Function sandelin*/
@@ -806,8 +778,7 @@ void kullback_scores
   (MOTIF_T* query_motif,
    MOTIF_T* target_motif,
    ARRAY_T* background,
-   MATRIX_T** score,
-   char* mode)
+   MATRIX_T** score)
 {
   /*   Recurse pairwise over the columns */
   int index_query;
@@ -833,12 +804,6 @@ void kullback_scores
       }
       SCORE_F = SCORE_F * -1;
       set_matrix_cell(index_query, index_target, SCORE_F, *score);
-      /* Print out to analyze dependence on number of sites */
-      if (strcmp(mode, "dep") == 0) {
-        printf("%s\t%s\t%d\t%d\t%g\t%f\t%f\n", query_motif->id,
-	       target_motif->id, index_query, index_target, SCORE_F,
-	       query_motif->num_sites, target_motif->num_sites);
-      }
     } /* Target motif */
   } /* Query motif */
 } /* Function Kullback*/
@@ -852,8 +817,7 @@ void pearson_scores
   (MOTIF_T* query_motif,
    MOTIF_T* target_motif,
    ARRAY_T* background,
-   MATRIX_T** score,
-   char* mode)
+   MATRIX_T** score)
 {
 
   /*   Define the average values */
@@ -904,12 +868,6 @@ void pearson_scores
 
       SCORE_F = SCORE_NUMERATOR / SCORE_DENOMINATOR;
       set_matrix_cell(index_query, index_target, SCORE_F, *score);
-      /* Print out to analyze dependence on number of sites */
-      if (strcmp(mode, "dep") == 0) {
-        printf("%s\t%s\t%d\t%d\t%g\t%f\t%f\n", query_motif->id,
-	       target_motif->id, index_query, index_target, SCORE_F,
-	       query_motif->num_sites, target_motif->num_sites);
-      }
     } /* Target motif */
   } /* Query motif */
 } /* Function pearson */
@@ -1320,7 +1278,6 @@ int main(int argc, char *argv[])
   BOOLEAN_T text_only = FALSE; 		// default is HTML
   char* distance_measure = "ed";
   float ethresh = 10;
-  char* program_mode = "normal";
   char *target_url_format = "%s"; 	// no URL format
   char *query_url_format = "%s";	// no URL format
   float query_pseudocount = DEFAULT_QUERY_PSEUDO; 
@@ -1330,7 +1287,7 @@ int main(int argc, char *argv[])
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 14;     // Must be updated if list below is
+  int option_count = 13;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"query", REQUIRED_VALUE},
     {"target", REQUIRED_VALUE},
@@ -1339,7 +1296,6 @@ int main(int argc, char *argv[])
     {"text", OPTIONAL_VALUE},
     {"ethresh", OPTIONAL_VALUE},
     {"dist", OPTIONAL_VALUE},
-    {"mode", OPTIONAL_VALUE},
     {"internal", OPTIONAL_VALUE},
     {"min-overlap", OPTIONAL_VALUE},
     {"query-pseudo", OPTIONAL_VALUE},
@@ -1414,8 +1370,6 @@ int main(int argc, char *argv[])
       text_only = TRUE;
     } else if (strcmp(option_name, "dist") == 0) {
       distance_measure = option_value;
-    } else if (strcmp(option_name, "mode") == 0) {
-      program_mode = option_value;
     } else if (strcmp(option_name, "internal") == 0) {
       internal = TRUE;
     } else if (strcmp(option_name, "min-overlap") == 0) {
@@ -1582,15 +1536,9 @@ int main(int argc, char *argv[])
 			    ); 
   }
 
-  /* Decide the number of Runs based on the mode */
+  // Decide the number of runs.
   int query_iterations = num_motifs_query;
   int num_motifs_database = num_motifs_target;
-  if (strcmp(program_mode, "dep") == 0) {
-    num_motifs_database = num_motifs_target - 1;
-  } else if (strcmp(program_mode, "qq") == 0) {
-    query_iterations = ITERATIONS;
-    num_motifs_database = num_motifs_target - 1;
-  }
 
   /* Recurse over the set of queries. */
   for(motif_index_query = 0; motif_index_query < query_iterations;
@@ -1604,18 +1552,7 @@ int main(int argc, char *argv[])
     int target_database_length = total_target_length;
     int num_motifs_database = num_motifs_target;
 
-    /* Take a random query index if NOT in normal mode */
-    if (strcmp(program_mode, "normal") != 0) {
-      curr_query_index = my_drand() * (num_motifs_query-1);
-    }
-
     MOTIF_T* motif_query = &(motifs_query[curr_query_index]);
-
-    if (strcmp(program_mode, "normal") != 0) {
-      target_database_length = total_target_length -
-        motif_query->length;
-      num_motifs_database = num_motifs_target - 1;
-    }
 
     /*  Initialize an array to store the columnwise scores. */
     MATRIX_T* all_columnwise_scores;
@@ -1636,19 +1573,6 @@ int main(int argc, char *argv[])
 	motif_index_target++){
       MOTIF_T* motif_target = &(motifs_target[motif_index_target]);  ;
 
-      /* Allow Query & target to be same only in normal mode */
-      BOOLEAN_T evaluate = TRUE;
-      if (strcmp(program_mode, "normal") != 0) {
-	char q_id[100];
-	strcpy(q_id, "+");
-	strcat(q_id, get_motif_id(motif_query));
-	if (strcmp(get_motif_id(motif_target),
-		   q_id) == 0) {
-	  evaluate = FALSE;
-	}
-      }
-
-      if (evaluate) {
 	add_string(get_motif_id(motif_target), motif_id_target);
 
 	/* Add target Consensus Sequence to string list*/
@@ -1669,40 +1593,35 @@ int main(int argc, char *argv[])
 			 motif_query,
 			 motif_target,
 			 bg_freqs_target,
-			 &pairwise_column_scores,
-			 program_mode
+			 &pairwise_column_scores
 			 );
 	} else if (strcmp(distance_measure, "allr") == 0) {
 	  allr_scores(
 		      motif_query,
 		      motif_target,
 		      bg_freqs_target,
-		      &pairwise_column_scores,
-		      program_mode
+		      &pairwise_column_scores
 		      );
 	} else if (strcmp(distance_measure, "ed") == 0) {
 	  ed_scores(
 		    motif_query,
 		    motif_target,
 		    bg_freqs_target,
-		    &pairwise_column_scores,
-		    program_mode
+		    &pairwise_column_scores
 		    );
 	} else if (strcmp(distance_measure, "kullback") == 0) {
 	  kullback_scores(
 			  motif_query,
 			  motif_target,
 			  bg_freqs_target,
-			  &pairwise_column_scores,
-			  program_mode
+			  &pairwise_column_scores
 			  );
 	} else if (strcmp(distance_measure, "sandelin") == 0) {
 	  sandelin_scores(
 			  motif_query,
 			  motif_target,
 			  bg_freqs_target,
-			  &pairwise_column_scores,
-			  program_mode
+			  &pairwise_column_scores
 			  );
 	} else if (strcmp(distance_measure, "blic1") == 0) {
 	  blic_scores(
@@ -1751,21 +1670,10 @@ int main(int argc, char *argv[])
 	target_lengths_index++;
 	free_matrix(pairwise_column_scores);
 
-      } /* The check for same query target */
     }/* Parsing all targets for the query done. */
 
     /* Scale the pssm */
     scale_pssm(all_columnwise_scores, BINS);
-
-    /* Shuffle database if not in normal mode */
-    if (strcmp(program_mode, "normal") != 0) {
-
-      /* Shuffle the target database columns */
-      shuffle_matrix_cols(all_columnwise_scores, FALSE);
-
-      /* Shuffle the Query */
-      shuffle_matrix_cols(all_columnwise_scores, TRUE);
-    }
 
     /* Compute the pvalue distributions */
     int num_pv_lookup_array;
@@ -1822,7 +1730,6 @@ int main(int argc, char *argv[])
 				  reference_matrix,
 				  pv_lookup_matrix,
 				  &optimal_pvalue,
-				  program_mode,
 				  &overlapping_bases,
 				  distance_measure,
 				  internal,

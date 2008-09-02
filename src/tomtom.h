@@ -21,8 +21,7 @@ void sandelin_scores(
          MOTIF_T*,//query_motif
          MOTIF_T*,//target_motif
          ARRAY_T*,//background_frequencies
-         MATRIX_T**,//output score matrix
-         char* //Program mode for print options :qq/dep
+         MATRIX_T**//output score matrix
          );
 
 /**************************************************************************
@@ -33,8 +32,7 @@ void ed_scores(
     MOTIF_T*,//query_motif
     MOTIF_T*,//target_motif
     ARRAY_T*,//background_frequencies
-    MATRIX_T**,//output score matrix
-    char* //Program mode for print options :qq/dep
+    MATRIX_T**//output score matrix
     );
 
 /**************************************************************************
@@ -45,8 +43,7 @@ void kullback_scores(
          MOTIF_T*,//query_motif
          MOTIF_T*,//target_motif
          ARRAY_T*,//background_frequencies
-         MATRIX_T**,//output score matrix
-         char* //Program mode for print options :qq/dep
+         MATRIX_T**//output score matrix
          );
 
 /**************************************************************************
@@ -57,8 +54,7 @@ void allr_scores(
         MOTIF_T*,//query_motif
         MOTIF_T*,//target_motif
         ARRAY_T*,//background_frequencies
-        MATRIX_T**,//output score matrix
-        char* //Program mode for print options :qq/dep
+        MATRIX_T**//output score matrix
         );
 
 /**************************************************************************
@@ -69,8 +65,7 @@ void pearson_scores(
         MOTIF_T*,//query_motif
         MOTIF_T*,//target_motif
         ARRAY_T*,//background_frequencies
-        MATRIX_T**,//output score matrix
-        char* //Program mode for print options :qq/dep
+        MATRIX_T**//output score matrix
         );
 
 /*

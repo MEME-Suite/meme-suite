@@ -734,7 +734,6 @@ static void process_command_line(
       }
     } else if (strcmp(option_name, "p-score") == 0) {
       options->p_threshold = atof(option_value);
-      options->motif_scoring = TRUE;
     }
   }
 
