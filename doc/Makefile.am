@@ -18,6 +18,7 @@ COMMON_DOC = \
   meme-format.html
 
 if MEME
+MEME_COMMON_DOC=$(COMMON_DOC)
 MEME_DOC =  \
   mast.html \
   meme.html \
@@ -54,6 +55,8 @@ METAMEME_XML = \
   options.xsl \
   beadstring.xml \
   fimo.xml
+
+METAMEME_COMMON_DOC=$(COMMON_DOC)
 
 METAMEME_BUILT_DOC = \
   beadstring.html \
@@ -97,8 +100,8 @@ endif
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
-memedoc_DATA = $(MEME_DOC) $(COMMON_DOC)
-metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC)
+memedoc_DATA = $(MEME_DOC) $(MEME_COMMON_DOC)
+metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(METAMEME_COMMON_DOC)
 
 CLEANFILES = fimo.html beadstring.html miao.html
 EXTRA_DIST = $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
