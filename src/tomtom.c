@@ -484,7 +484,7 @@ static double compute_overlap_score
  * Computes the optimal offset and score corresponding to the smallest
  * pvalue.
  **************************************************************************/
-static double compare_motifs (
+static void compare_motifs (
    MATRIX_T* pairwise_column_scores,
    int*      optimal_offset,
    MATRIX_T* reference_matrix,
@@ -500,7 +500,6 @@ static double compare_motifs (
    ARRAY_T*  bg_freqs_mod
    ){
 
-  double SCORE = 0;
   int first_pass = 1;
 
   /*  Slide one profile over another */
@@ -564,29 +563,27 @@ static double compare_motifs (
 
     if (process) {
       double pvalue = 1;
-      double TEMP_SCORE = 0;
       int current_overlap = -1;
 
       /* Compute the score and pvalue for the current configuration */
-      TEMP_SCORE = compute_overlap_score(
-					 pairwise_column_scores,
-					 current_configuration,
-					 reference_matrix,
-					 pv_lookup_matrix,
-					 &pvalue,
-					 &current_overlap,
-					 distance_measure,
-					 &(*address_index),
-					 all_columnwise_scores,
-					 target_database_length,
-					 bg_freqs_mod
-					 );
+      compute_overlap_score(
+			    pairwise_column_scores,
+			    current_configuration,
+			    reference_matrix,
+			    pv_lookup_matrix,
+			    &pvalue,
+			    &current_overlap,
+			    distance_measure,
+			    &(*address_index),
+			    all_columnwise_scores,
+			    target_database_length,
+			    bg_freqs_mod
+			    );
 
       if (current_overlap > 0) {
 	/* Keep the configuration with the lowest pvalue.
 	   If pvalue is the same, keep the largest overlap */
 	if (first_pass == 1){
-	  SCORE = TEMP_SCORE;
 	  *optimal_offset = current_configuration;
 	  *optimal_pvalue = pvalue;
 	  overlap = current_overlap;
@@ -595,7 +592,6 @@ static double compare_motifs (
 	else{
 	  if (pvalue == *optimal_pvalue){
 	    if (overlap < current_overlap){
-	      SCORE = TEMP_SCORE;
 	      *optimal_offset = current_configuration;
 	      *optimal_pvalue = pvalue;
 	      overlap = current_overlap;
@@ -603,7 +599,6 @@ static double compare_motifs (
 	  }
 	  else{
 	    if(pvalue < *optimal_pvalue){
-	      SCORE = TEMP_SCORE;
 	      *optimal_offset = current_configuration;
 	      *optimal_pvalue = pvalue;
 	      overlap = current_overlap;
@@ -615,7 +610,6 @@ static double compare_motifs (
     } /* Process */
   } /* Loop over configurations. */
   *overlapping_bases = overlap;
-  return SCORE;
 } /* Function compare_motifs */
 
 /**************************************************************************
@@ -1719,26 +1713,25 @@ int main(int argc, char *argv[])
       }
 
       /* Compute the score and offset wrt the minimum pvalue CORRECTED. */
-      double ALLR_SCORE = 0;
       int optimal_offset = -1;
       double optimal_pvalue = 1;
       int overlapping_bases = -1;
 
-      ALLR_SCORE = compare_motifs(
-				  pairwise_subset,
-				  &optimal_offset,
-				  reference_matrix,
-				  pv_lookup_matrix,
-				  &optimal_pvalue,
-				  &overlapping_bases,
-				  distance_measure,
-				  internal,
-				  min_overlap,
-				  &address_index,
-				  all_columnwise_scores,
-				  target_database_length,
-				  bg_freqs_mod
-				  );
+      compare_motifs(
+		     pairwise_subset,
+		     &optimal_offset,
+		     reference_matrix,
+		     pv_lookup_matrix,
+		     &optimal_pvalue,
+		     &overlapping_bases,
+		     distance_measure,
+		     internal,
+		     min_overlap,
+		     &address_index,
+		     all_columnwise_scores,
+		     target_database_length,
+		     bg_freqs_mod
+		     );
 
       /* Override min-overlap if query is smaller than min-overlap */
       int mo;
