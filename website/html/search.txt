@@ -89,15 +89,15 @@
                     />
                     <span id="FIMO_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/meme_example_output_files/meme.html">Sample</a> MEME HTML file.
+                      <a href="doc/examples/meme_example_output_files/meme.html">Sample</a> MEME HTML file.
                     </span>
                     <span id="MAST_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-motif.dna">Sample</a> DNA motif.
+                      <a href="doc/examples/sample-motif.dna">Sample</a> DNA motif.
                     </span>
                     <span id="GLAM2SCAN_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-glam2-aln.protein">Sample</a> GLAM2 protein motif.
+                      <a href="doc/examples/sample-glam2-aln.protein">Sample</a> GLAM2 protein motif.
                     </span>
                   </li>
                   <li style="display: None;" id="step3">
@@ -114,7 +114,7 @@
                         />
                         <p style="text-indent: 2em;">
                         (1000000 sequence characters maximum).
-                        <a href="examples/sample-kabat.seq">Sample</a> DNA database.
+                        <a href="doc/examples/sample-kabat.seq">Sample</a> DNA database.
                         </p>
                       </span>
                     </p>
