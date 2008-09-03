@@ -20,19 +20,21 @@ SUBDIRS = glam2_example_output_files meme_example_output_files \
 	mast_example_output_files glam2scan_example_output_files
 
 if MEME
-if WEBSITE
-exdir = $(WEBDIR)/examples
-ex_DATA = $(EXAMPLES)
-else
-endif
-
-endif
-
 EXAMPLES = \
 	At.fa \
-        sample-kabat.seq \
-        sample-glam2-aln.dna \
-        sample-glam2-aln.protein \
-        sample-motif.dna 
+  sample-kabat.seq \
+  sample-glam2-aln.dna \
+  sample-glam2-aln.protein \
+  sample-motif.dna 
+
+if WEBSITE
+exdir = $(WEBDIR)/examples
+else
+exdir = $(prefix)/doc/examples
+endif
+
+ex_DATA = $(EXAMPLES)
+
+endif
 
 EXTRA_DIST = $(EXAMPLES)

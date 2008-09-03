@@ -27,7 +27,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if WEBSITE
-SUBDIRS = html cgi-bin images scripts examples
+SUBDIRS = html cgi-bin images scripts
 if METAMEME
 ## If we are building the web application, build each
 ## of the child subdirectories.

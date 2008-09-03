@@ -17,14 +17,6 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if MEME
-if WEBSITE
-exdir = $(WEBDIR)/examples/glam2_example_output_files
-ex_DATA = $(EXAMPLES)
-else
-endif
-
-endif
-
 EXAMPLES = \
   glam2.html \
   glam2.meme \
@@ -69,5 +61,14 @@ EXAMPLES = \
   logo_ssc8.png \
   logo_ssc9.eps \
   logo_ssc9.png 
+
+if WEBSITE
+exdir = $(WEBDIR)/examples/glam2_example_output_files
+else
+exdir = $(prefix)/doc/examples/glam2_example_output_files
+endif
+ex_DATA = $(EXAMPLES)
+endif
+
 
 EXTRA_DIST = $(EXAMPLES)

@@ -15,7 +15,7 @@
 %.png: %.fig
 	fig2dev -L png $< > $@
 
-SUBDIRS = meme_example_output_files glam2_example_output_files
+SUBDIRS = examples .
 COMMON_DOC = \
   meme.dtd \
   meme-format.html \

@@ -8,15 +8,16 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if MEME
-if WEBSITE
-exdir = $(WEBDIR)/examples/glam2scan_example_output_files
-ex_DATA = $(EXAMPLES)
-else
-endif
-
-endif
-
 EXAMPLES = \
   glam2scan.html 
+
+if WEBSITE
+exdir = $(WEBDIR)/examples/glam2scan_example_output_files
+else
+exdir = $(prefix)/doc/examples/glam2scan_example_output_files
+endif
+
+ex_DATA = $(EXAMPLES)
+endif
 
 EXTRA_DIST = $(EXAMPLES)

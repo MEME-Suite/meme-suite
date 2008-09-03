@@ -17,14 +17,6 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if MEME
-if WEBSITE
-exdir = $(WEBDIR)/examples/meme_example_output_files
-ex_DATA = $(EXAMPLES)
-else
-endif
-
-endif
-
 EXAMPLES = \
   meme.xml \
   meme.xsl \
@@ -42,6 +34,15 @@ EXAMPLES = \
   logo_ssc1.eps \
   logo_ssc2.eps \
   logo_ssc3.eps 
+
+if WEBSITE
+exdir = $(WEBDIR)/examples/meme_example_output_files
+else
+exdir = $(prefix)/doc/examples/meme_example_output_files
+endif
+
+ex_DATA = $(EXAMPLES)
+endif
 
 
 EXTRA_DIST = $(EXAMPLES)
