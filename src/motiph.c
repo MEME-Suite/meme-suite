@@ -387,7 +387,10 @@ int main(int argc, char *argv[]) {
     die("PRECOMPUTED column frequencies not yet supported.\n");
   } else {
     // Using SIMULATED column frequencies.  Initialize list.
-    alignment_col_freqs_list = new_object_list();
+    alignment_col_freqs_list = new_object_list(equal_string_lists,
+					       (void*)copy_string_list,
+					       free_string_list,
+					       free_array);
   } // column freqs list
 
   // Create cisml data structure for recording results
@@ -446,8 +449,14 @@ int main(int argc, char *argv[]) {
     MATRIX_T* pssm = NULL;
     ARRAY_T* alignment_col_freqs = NULL;
     ARRAY_T* pv_lookup = NULL;
-    OBJECT_LIST_T* pssm_list = new_object_list();
-    OBJECT_LIST_T* pv_lookup_list = new_object_list();
+    OBJECT_LIST_T* pssm_list = new_object_list(equal_string_lists,
+					       (void*)copy_string_list,
+					       free_string_list,
+					       free_matrix);
+    OBJECT_LIST_T* pv_lookup_list = new_object_list(equal_string_lists,
+						    (void*)copy_string_list,
+						    free_string_list,
+						    free_array);
 
     SCORED_SITES_T* site_list = new_scored_sites();
 
@@ -541,7 +550,8 @@ int main(int argc, char *argv[]) {
           // Save the column frequencies for this species list for future use.
           store_object(
             (void*)alignment_col_freqs,
-            alignment_species, 
+            (void*)alignment_species, 
+	    0, // Score
             alignment_col_freqs_list
           );
           if (print_col_freqs && column_freqs_type == SIMULATED_COL_FREQS) {
@@ -566,8 +576,9 @@ int main(int argc, char *argv[]) {
         );
 
         // Store them for later use.
-        store_object((void*)pssm, alignment_species, pssm_list);
-        store_object((void*)pv_lookup, alignment_species,pv_lookup_list);
+        store_object((void*)pssm, (void*)alignment_species, 0, pssm_list);
+        store_object((void*)pv_lookup, (void*)alignment_species, 0, 
+		     pv_lookup_list);
       }
 
       // We got the PSSM, so get the other stuff that goes with it.
@@ -626,8 +637,8 @@ int main(int argc, char *argv[]) {
       myfree(models);
     }
 
-    free_object_list(free_matrix, pssm_list);
-    free_object_list(free_array, pv_lookup_list);
+    free_object_list(pssm_list);
+    free_object_list(pv_lookup_list);
 
   } // score using current motif
 
@@ -653,7 +664,7 @@ int main(int argc, char *argv[]) {
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_matrix(motifs[motif_index].freqs);
   }
-  free_object_list(free_array, alignment_col_freqs_list);
+  free_object_list(alignment_col_freqs_list);
   free_array(bg_freqs);
   free_tree(TRUE, tree);
   free_string_list(filenames);

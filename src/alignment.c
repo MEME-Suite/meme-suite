@@ -461,7 +461,11 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
   int file_index;
   int num_filenames = get_num_strings(filenames);
   ARRAY_T* alignment_column_freqs = NULL;
-  OBJECT_LIST_T* alignment_column_freqs_list = new_object_list();
+  OBJECT_LIST_T* alignment_column_freqs_list
+    = new_object_list(equal_string_lists,
+		      (void*)copy_string_list,
+		      free_string_list,
+		      free_array);
 
   // Consider each alignment in turn.
   for(file_index = 0; file_index < num_filenames; file_index++) { 
@@ -498,7 +502,8 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
       alignment_column_freqs = build_alignment_column_counts(alignment, NULL);
       store_object(
 	(void*)alignment_column_freqs,
-	alignment_species,
+	(void*)alignment_species,
+	0.0, // Score
 	alignment_column_freqs_list
       );
     }
