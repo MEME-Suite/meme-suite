@@ -17,27 +17,29 @@
       <p><b>Description:</b></p>
 
       <p>
-      The <code>Tomtom</code> program searches one or more query motifs
-      against a database of target motifs, and reports for each query a
-      list of target motifs, ranked by <i>E</i>-value.
-      The E-value is the expected number of times that a similarity this
-      strong would be observed by chance in a target database of random
-      motifs.  The output contains results for each query, in the order that
-      the queries appear in the input file.  With respect to each query,
-      targets are ranked by E-value.
+      The <code>Tomtom</code> program searches one or more query
+      motifs against a database of target motifs, and reports for each
+      query a list of target motifs, ranked by q-value.  The q-value
+      is the minimal false discovery rate at which the observed
+      similarity would be deemed significant.  The output contains
+      results for each query, in the order that the queries appear in
+      the input file.  With respect to each query, targets are ranked
+      by q-value.
 
       <p>
-      For a given pair of motifs, the program considers all offsets, while
-      requiring a minimum number of overlapping positions. For a given
-      offset, each overlapping position is scored using one of seven column
-      similarity functions defined below. In order to compute the scores,
-      <code>Tomtom</code> needs to know the frequencies of the letters of
-      the sequence alphabet in the database being searched (the "background"
-      letter frequencies). By default, the background letter frequencies
-      included in the MEME input files are used. The scores of columns that
-      overlap for a given offset are summed. This summed score is then converted
-      to an <i>E</i>-value. The reported <i>E</i>-value is the minimal <i>E</i>-value over all
-      possible offsets.</p>
+      For a given pair of motifs, the program considers all offsets,
+      while requiring a minimum number of overlapping positions. For a
+      given offset, each overlapping position is scored using one of
+      seven column similarity functions defined below. In order to
+      compute the scores, <code>Tomtom</code> needs to know the
+      frequencies of the letters of the sequence alphabet in the
+      database being searched (the "background" letter
+      frequencies). By default, the background letter frequencies
+      included in the MEME input files are used. The scores of columns
+      that overlap for a given offset are summed. This summed score is
+      then converted to a p-value. The reported p-value is the minimal
+      q-value over all possible offsets.  For each query motif, the
+      corresponding p-values are then converted to q-values.</p>
 
 
       </blockquote>
@@ -93,8 +95,8 @@
       directory already exists, it will be replaced ('clobbered').
 
       <li>
-      <code>-ethresh &lt;value&gt;</code> - Only report E-values below the
-      specified threshold (Default = 1).
+      <code>-q-thresh &lt;value&gt;</code> - Only report q-values below the
+      specified threshold (Default = 0.05).
 
       <li>
       <code>-min-overlap &lt;value&gt;</code> - Only report motif matches
@@ -150,7 +152,7 @@
         <li> Query motif name
         <li> Target motif name
         <li> Optimal offset: the offset between the query and the target motif
-        <li> <i>E</i>-value
+        <li> <i>q</i>-value
         <li> Overlap: the number of positions of overlap between the two motifs.
         <li> Query consensus sequence.
         <li> Target consensus sequence.
