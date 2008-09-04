@@ -1168,9 +1168,6 @@ BOOLEAN_T read_meme_xml_file(
 
   // Did it parse?
   if (meme_doc == NULL || ctxt->valid == 0) {
-    if (verbosity > NORMAL_VERBOSE) {
-      fprintf(stderr, "Failed to parse %s as MEME XML document.\n", meme_filename);
-   }
    xmlFreeParserCtxt(ctxt);
    xmlCleanupParser();
    return FALSE;
