@@ -100,42 +100,26 @@ static char *create_logo(
 
 /**************************************************************************
 *
-* get_pdf_lookup_new
+* get_pv_lookup_new
 *
-* Create a lookup table for the pdf.
+* Create a lookup table for the pv.
 *
-* Returns an array of pdf values:
-*   pdf[x] = Pr(score == x)
-* for 0<=x<=range*w.
-*
-* Assumes:
-*   1) motif scores are non-negative, integral
-*   2) background model is 0-order Markov
-*
-* The last four parameters are specific to tomtom (described below).
-* For all other usege, these frour parameters can be passed as
-* NULL, -1,  NULL, NULL.
-*
-* Four additional parameters for tomtom:
-* Four additional parameters are added for tomtom to store the
-* intermediate arrays. For this purpose, a pvalue matrix is passed
-* on together with a reference matrix. One integer pointer is passed
-* that stores the last row number of the p-value matrix. Another integer
-* is passed to report which query column to start with
+* FIXME: document what this really does!
 *
 **************************************************************************/
-static ARRAY_T* get_pdf_lookup_new
+void get_pv_lookup_new
   (
-   MATRIX_T* pssm,   // The PSSM.
-   int w,      // Width of PSSM.
-   int alen,     // Length of alphabet.
-   int range,    // Range of scores.
-   ARRAY_T* background,  // Background model.
-   int index_start,      //Start position of query motif column (tomtom only)
-   int * address_index, // index: last row of pv_lookup_matrix (tomtom only)
-   MATRIX_T* reference_matrix, // reference_matrix (tomtom only)
-   MATRIX_T* pv_lookup_matrix // pv_lookup_matrix (tomtom only)
-   ) {
+   MATRIX_T* pssm,			// The PSSM.
+   int w,				// Width of PSSM.
+   int alen,				// Length of alphabet.
+   int range,				// Range of scores.
+   ARRAY_T* background,			// Background model (uniform).
+   int index_start,			// Start position of query motif column
+   int* address_index,			// index: last row of pv_lookup_matrix
+   MATRIX_T* reference_matrix, 		// reference_matrix
+   MATRIX_T* pv_lookup_matrix 		// pv_lookup_matrix
+   ) 
+{
   int start = index_start;
   int stop = index_start;
 
@@ -164,108 +148,46 @@ static ARRAY_T* get_pdf_lookup_new
       } // k
     } // j
 
-    if (reference_matrix != NULL) {
-      int curr_address_index = 0;
-      curr_address_index = (int) get_matrix_cell(start,
-						 stop,
-						 reference_matrix);
-      if (curr_address_index == -1) {
-	ARRAY_T* transient_array;
-	transient_array = allocate_array(get_array_length(pdf_new));
-	copy_array(pdf_new, transient_array);
+    // Fill in the pv lookup table
+    int curr_address_index = 0;
+    curr_address_index = (int) get_matrix_cell(start,
+					       stop,
+					       reference_matrix);
+    if (curr_address_index == -1) {
+      ARRAY_T* transient_array;
+      transient_array = allocate_array(get_array_length(pdf_new));
+      copy_array(pdf_new, transient_array);
 
-	/* Get 1-cdf from the pdf. */
-	int ii;
-	for (ii=size-2; ii>=0; ii--) {
-	  double p = get_array_item(ii, transient_array) +
-	    get_array_item(ii+1, transient_array);
-	  set_array_item(ii, MIN(1.0, p), transient_array);
-	}
-
-	int temp_index;
-	for(temp_index = 0; temp_index < get_array_length(transient_array);
-	    temp_index++){
-	  set_matrix_cell(*address_index, temp_index,
-			  get_array_item(temp_index, transient_array),
-			  pv_lookup_matrix);
-	}
-
-	set_matrix_cell(start,
-			stop,
-			(double) *address_index,
-			reference_matrix);
-	free_array(transient_array);
-	*address_index = *address_index + 1;
+      /* Get 1-cdf from the pdf. */
+      int ii;
+      for (ii=size-2; ii>=0; ii--) {
+	double p = get_array_item(ii, transient_array) +
+	  get_array_item(ii+1, transient_array);
+	set_array_item(ii, MIN(1.0, p), transient_array);
       }
-      stop = stop + 1;
-    } // reference matrix (for tomtom only)
+
+      int temp_index;
+      for(temp_index = 0; temp_index < get_array_length(transient_array);
+	  temp_index++){
+	set_matrix_cell(*address_index, temp_index,
+			get_array_item(temp_index, transient_array),
+			pv_lookup_matrix);
+      }
+
+      set_matrix_cell(start,
+		      stop,
+		      (double) *address_index,
+		      reference_matrix);
+      free_array(transient_array);
+      *address_index = *address_index + 1;
+    }
+    stop = stop + 1;
   } // i
 
   // Free space.
+  free_array(pdf_new);
   free_array(pdf_old);
-
-  // Return the pdf.
-  return(pdf_new);
 }
-
-
-/**************************************************************************
-*
-* get_pv_lookup_new
-*
-* Create a lookup table for motif scores.
-*
-* Returns an array of pdf values:
-*   pv[x] = Pr(score >= x)
-* for 0<=x<=range*w.
-*
-* Assumes:
-*   1) motif scores are non-negative, integral
-*   2) background model is 0-order Markov
-*
-* The last four parameters are specific to tomtom (described below).
-* For all other usege, these frour parameters can be passed as
-* NULL, -1,  NULL, NULL.
-*
-* Four additional parameters for tomtom:
-* Four additional parameters are added for tomtom to store the
-* intermediate arrays. For this purpose, a pvalue matrix is passed
-* on together with a reference matrix. One integer pointer is passed
-* that stores the last row number of the p-value matrix. Another integer
-* is passed to report which query column to start with
-*
-**************************************************************************/
-static ARRAY_T* get_pv_lookup_new
-  (
-   MATRIX_T* pssm,     // The PSSM.
-   int range,          // Maximum score in PSSM.
-   int alen,           // Alphabet size.
-   ARRAY_T* background,  // The background model.
-   int index_start, //Start position of query motif column (tomtom only)
-   int * address_index,  // index: last row of pv_lookup_matrix (tomtom only)
-   MATRIX_T* reference_matrix, // reference_matrix (tomtom only)
-   MATRIX_T* pv_lookup_matrix // pv_lookup_matrix (tomtom only)
-) {
-  int i;
-  int w = get_num_rows(pssm);
-  int size = w*range+1;
-  ARRAY_T* pv;
-
-  /* Get the pdf. */
-  pv = get_pdf_lookup_new(pssm, w, alen, range, background,
-			  index_start, &(*address_index),
-			  reference_matrix, pv_lookup_matrix);
-
-  /* Get 1-cdf from the pdf. */
-  for (i=size-2; i>=0; i--) {
-    double p = get_array_item(i, pv) + get_array_item(i+1, pv);
-    set_array_item(i, MIN(1.0, p), pv);
-  }
-
-  /* Return pvalue lookup table. */
-  return(pv);
-} // get_pv_lookup
-
 
 /**************************************************************************
 * Processes a block of sorted tomtom output lines (selects strand).
@@ -391,18 +313,12 @@ static void get_cons(MATRIX_T* freqs, char** cons){
 static double compute_overlap_score 
   (MATRIX_T* pairwise_column_scores,
    int current_configuration,
-   MATRIX_T* reference_matrix,
-   MATRIX_T* pv_lookup_matrix,
-   double *pvalue,
-   int *current_overlap,
-   char* distance_measure,
-   int* address_index,
-   MATRIX_T* all_columnwise_scores,
-   int target_database_length,
-   ARRAY_T* bg_freqs_mod)
+   int *index_start,
+   int *index_stop 
+  )
 {
 
-  /* Initialize the columns from where the comparion needs to be started */
+  /* Initialize the columns from where the comparison needs to be started */
   int current_target_column = 0;
   int current_query_column = 0;
   if (current_configuration <= pairwise_column_scores->num_rows){
@@ -416,68 +332,19 @@ static double compute_overlap_score
       - pairwise_column_scores->num_rows;
   }
 
-  int count_overlap = 0;
-  double temporary_score = 0;
-
-  int index_start;
-  int index_stop;
-  index_start = current_query_column;
-
- /*   Recurse over the overlapping columns */
+  // Sum the pairwise column scores.
+  double score = 0;
+  *index_start = current_query_column;
   do {
-    double SC;
-    SC = get_matrix_cell(current_query_column, current_target_column,
-       pairwise_column_scores);
-
-    temporary_score = temporary_score + SC;
-
-    current_query_column++;
-    current_target_column++;
-    count_overlap++;
+    score += get_matrix_cell(
+                         current_query_column++, 
+                         current_target_column++,
+                         pairwise_column_scores);
   } while ((current_query_column < pairwise_column_scores->num_rows)
      &&(current_target_column < pairwise_column_scores->num_cols));
+  *index_stop = current_query_column - 1;/* -1 for the last increment */
 
-  index_stop = current_query_column - 1;/* -1 for the last increment */
-  *current_overlap = count_overlap;
-
-  int curr_address_index = 0;
-  curr_address_index = (int) get_matrix_cell(index_start,
-               index_stop,
-               reference_matrix);
-
-  if (curr_address_index == -1) {
-
-    MATRIX_T* subset = NULL;
-    get_matrix_rows(index_start, index_stop,
-        all_columnwise_scores, &subset);
-
-    ARRAY_T* pv_lookup;
-    pv_lookup = get_pv_lookup_new(
-          subset,
-          BINS,
-          target_database_length,/* alphabet size */
-          bg_freqs_mod,
-          index_start,
-          &(*address_index),
-          reference_matrix,
-          pv_lookup_matrix
-          );
-
-    free_array(pv_lookup);
-    free_matrix(subset);
-    curr_address_index = *address_index - 1;
-  }
-
-  /* Look up the integer score in the corresponding pvlookup array */
-  int integral_score = 0;
-  integral_score = (int) temporary_score;
-
-  *pvalue = get_array_item(integral_score,
-         get_matrix_row(curr_address_index,
-            pv_lookup_matrix));
-
-
-  return(temporary_score);
+  return(score);
 } /* Function compute_overlap_score */
 
 /**************************************************************************
@@ -491,13 +358,9 @@ static void compare_motifs (
    MATRIX_T* pv_lookup_matrix,
    double*   optimal_pvalue,
    int *     overlapping_bases,
-   char*     distance_measure,
    BOOLEAN_T internal, // Is shorter motif contained in longer motif?
    int       min_overlap,
-   int*      address_index,
-   MATRIX_T* all_columnwise_scores,
-   int       target_database_length,
-   ARRAY_T*  bg_freqs_mod
+   int       address_index 
    ){
 
   int first_pass = 1;
@@ -563,23 +426,31 @@ static void compare_motifs (
 
     if (process) {
       double pvalue = 1;
+      double TEMP_SCORE = 0;
       int current_overlap = -1;
+      int index_start, index_stop;
 
-      /* Compute the score and pvalue for the current configuration */
-      compute_overlap_score(
-			    pairwise_column_scores,
-			    current_configuration,
-			    reference_matrix,
-			    pv_lookup_matrix,
-			    &pvalue,
-			    &current_overlap,
-			    distance_measure,
-			    &(*address_index),
-			    all_columnwise_scores,
-			    target_database_length,
-			    bg_freqs_mod
-			    );
+      /* Compute the score for the current configuration */
+      TEMP_SCORE = compute_overlap_score(
+					 pairwise_column_scores,
+					 current_configuration,
+				         &index_start,
+					 &index_stop
+					 );
 
+      /* Compute the pvalue of the score */
+      int curr_address_index = (int) get_matrix_cell(
+                   index_start,
+		   index_stop,
+		   reference_matrix);
+      if (curr_address_index == -1) {
+	curr_address_index = address_index - 1;
+      }
+      pvalue = get_matrix_cell(
+        curr_address_index, (int) TEMP_SCORE, pv_lookup_matrix
+      );
+
+      current_overlap = index_stop - index_start + 1;
       if (current_overlap > 0) {
 	/* Keep the configuration with the lowest pvalue.
 	   If pvalue is the same, keep the largest overlap */
@@ -763,8 +634,8 @@ void sandelin_scores(MOTIF_T* query_motif,
 
 /**************************************************************************
  * Computes Kullback-Leiber for all columns of the query matrix against target
- * motif. This can then be used to by compute_overlap_scores. Note we use
- * a modified Kullback-leiber for computing single column scores. We do not
+ * motif. Note we use
+ * a modified Kullback-leibler for computing single column scores. We do not
  * divide the score by the width. This division is replaced by our DP based
  * p-value computation.
  **************************************************************************/
@@ -805,7 +676,7 @@ void kullback_scores
 
 /**************************************************************************
  * Computes Pearson scores for all columns of the query matrix against target
- * motif. This can then be used to by compute_overlap_scores.
+ * motif. 
  **************************************************************************/
 void pearson_scores
   (MOTIF_T* query_motif,
@@ -1493,7 +1364,7 @@ int main(int argc, char *argv[])
       }
   }
 
-  /*   Remove the ambiguous letter columns for query*/
+  /*   Remove the ambiguous letter columns for query */
   for(motif_index_query = 0; motif_index_query < num_motifs_query;
       motif_index_query++){
     MOTIF_T* motif_query = &(motifs_query[motif_index_query]);
@@ -1509,9 +1380,7 @@ int main(int argc, char *argv[])
   /* Background distribution array for the infinite alphabet*/
   ARRAY_T* bg_freqs_mod;
   bg_freqs_mod = allocate_array(total_target_length);
-  ATYPE bf;
-  bf = 1 / ( (double) total_target_length);
-  init_array(bf, bg_freqs_mod);
+  init_array((ATYPE)(1.0 / total_target_length), bg_freqs_mod);
 
   /*  Recurse over the set of query motifs and target motifs */
   int total_matches = 0;
@@ -1640,6 +1509,12 @@ int main(int argc, char *argv[])
 	}
 
 	/* Update the background frequency array */
+        // tlb added documentation; 
+        // the "frequency array" is [w_q, \sum w_t] and contains
+	// scores of query motif columns (the rows) vs all target columns
+        // with each new target's scores appended as a new set of columns
+        // Each row of the frequency array contains the scores of a single
+        // query column vs. all possible target columns.
 	int index_rows;
 	for(index_rows = 0;index_rows < pairwise_column_scores->num_rows;
 	    index_rows++){
@@ -1670,7 +1545,7 @@ int main(int argc, char *argv[])
     scale_pssm(all_columnwise_scores, BINS);
 
     /* Compute the pvalue distributions */
-    int num_pv_lookup_array;
+    int num_pv_lookup_array;		// w * (w+1) / 2
     num_pv_lookup_array = (pow(all_columnwise_scores->num_rows, 2)
 			   + (all_columnwise_scores->num_rows))/2;
 
@@ -1681,14 +1556,34 @@ int main(int argc, char *argv[])
 				       all_columnwise_scores->num_rows
 				       );
     init_matrix(-1, reference_matrix);
-    MATRIX_T* pv_lookup_matrix;
 
     int num_array_lookups = (BINS * max_motif_length) + 1;
-    pv_lookup_matrix = allocate_matrix(
+    MATRIX_T *pv_lookup_matrix = allocate_matrix(
 				       num_pv_lookup_array,
 				       num_array_lookups
 				       );
     init_matrix(0, pv_lookup_matrix);
+
+    // Get p-value lookup tables
+    int index_start, index_stop;
+    for (index_start=index_stop=motif_query->length-1; index_start>=0; index_start--) {
+      MATRIX_T* subset = NULL;
+      get_matrix_rows(index_start, index_stop, all_columnwise_scores, &subset);
+
+      get_pv_lookup_new(
+	    subset,
+            get_num_rows(subset),
+	    target_database_length,	/* alphabet size */
+	    BINS,			/* maximum score in PSSM */
+	    bg_freqs_mod,
+	    index_start,
+	    &address_index,
+	    reference_matrix,
+	    pv_lookup_matrix
+	    );
+
+      free_matrix(subset);
+    } // get pv lookup tables
 
     /* Compute the motif scores */
     int colid = 0; /* Stores the lengths  of already read columns */
@@ -1724,13 +1619,9 @@ int main(int argc, char *argv[])
 		     pv_lookup_matrix,
 		     &optimal_pvalue,
 		     &overlapping_bases,
-		     distance_measure,
 		     internal,
 		     min_overlap,
-		     &address_index,
-		     all_columnwise_scores,
-		     target_database_length,
-		     bg_freqs_mod
+		     address_index 
 		     );
 
       /* Override min-overlap if query is smaller than min-overlap */
