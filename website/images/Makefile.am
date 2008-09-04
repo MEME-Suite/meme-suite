@@ -64,8 +64,7 @@ METAMEME_IMAGES = \
   mcast-logo.fig \
   mcast-logo.png \
   meta-meme.gif \
-  sdsc.gif  \
-	tomtom_logo.png
+  sdsc.gif  
 
 if WEBSITE
 metamemeimgdir = $(METAMEME_WEBDIR)/images
