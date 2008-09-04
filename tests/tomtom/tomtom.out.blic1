@@ -1,4 +1,4 @@
-#Query ID	Target ID	Optimal offset	p-value	q-value	Overlapping bases	Query consensus	Target consensus	Orientation
+#Query ID	Target ID	Optimal offset	p-value	q-value	Overlap	Query consensus	Target consensus	Orientation
 1	1	0	5.41285e-08	5.41285e-07	12	CAACAGGTGGTG	CAACAGGTGGTG	+
 1	5	2	5.99431e-06	2.44784e-05	12	CAACAGGTGGTG	AGAACCAGCTGCGGTCAG	+
 1	2	1	0.688312	1	12	CAACAGGTGGTG	ACGGCAGGTGTCCCC	+
