@@ -202,15 +202,10 @@ void free_string_list
   (STRING_LIST_T* a_list);
 
 /*************************************************************************
- * Test two string lists for equality.
- *
- * N.B. If order_matters == FALSE, then this is a weak test for
- * equality, in the sense that it does not handle duplicates
- * correctly.
+ * Test two string lists for equality.  Order matters.
  *************************************************************************/
 BOOLEAN_T equal_string_lists
-  (BOOLEAN_T      order_matters,
-   STRING_LIST_T* a_list,
+  (STRING_LIST_T* a_list,
    STRING_LIST_T* b_list);
 
 /*************************************************************************

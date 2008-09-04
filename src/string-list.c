@@ -730,15 +730,10 @@ void free_string_list
 }
 
 /*************************************************************************
- * Test two string lists for equality.
- *
- * N.B. If order_matters == FALSE, then this is a weak test for
- * equality, in the sense that it does not handle duplicates
- * correctly.
+ * Test two string lists for equality.  Order matters.
  *************************************************************************/
 BOOLEAN_T equal_string_lists
- (BOOLEAN_T      order_matters,
-  STRING_LIST_T* a_list,
+ (STRING_LIST_T* a_list,
   STRING_LIST_T* b_list)
 {
   int i_string;
@@ -752,23 +747,9 @@ BOOLEAN_T equal_string_lists
   }
 
   for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
-
-    // If we require that the lists be in the same order, just check this pair.
-    if (order_matters) {
-      if (strcmp(get_nth_string(i_string, a_list),
-		 get_nth_string(i_string, b_list))) {
-	return(FALSE);
-      }
-    }
-
-    // Otherwise, just check that each one appears at least once in the other list.
-    else {
-      if (get_index_in_string_list(get_nth_string(i_string, a_list), b_list) == -1) {
-	return(FALSE);
-      }
-      if (get_index_in_string_list(get_nth_string(i_string, b_list), a_list) == -1) {
-	return(FALSE);
-      }
+    if (strcmp(get_nth_string(i_string, a_list),
+	       get_nth_string(i_string, b_list))) {
+      return(FALSE);
     }
   }
   return(TRUE);
