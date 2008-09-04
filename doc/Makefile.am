@@ -12,16 +12,14 @@
 #  This is the Makefile for the documentation directory.
 #####################################################################
 
-%.png: %.fig
-	fig2dev -L png $< > $@
-
-SUBDIRS = examples .
+SUBDIRS = examples images .
 COMMON_DOC = \
   meme.dtd \
   meme-format.html \
-  schematic.fig
+  meme-suite-logo.js \
+  meme-suite.css \
+  overview.html
 
-COMMON_BUILT_DOC = schematic.png
 
 if MEME
 MEME_DOC =  \
@@ -36,9 +34,12 @@ MEME_DOC =  \
   glam2_dirichlet.html \
   glam2_install.html \
   glam2_intro.html \
+  glam2-template-header.js \
   GLAM2_method.pdf \
   glam2_ref.html \
-  glam2_tut.html
+  glam2_tut.html \
+  transfac2meme.html 
+
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
 else
@@ -113,9 +114,9 @@ endif
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
-memedoc_DATA = $(MEME_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
-metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
+memedoc_DATA = $(MEME_DOC) $(COMMON_DOC)
+metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC)
 
-CLEANFILES = $(COMMON_BUILT_DOC) $(METAMEME_BUILT_DOC)
+CLEANFILES = $(METAMEME_BUILT_DOC)
 EXTRA_DIST = $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
 

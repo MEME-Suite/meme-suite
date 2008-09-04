@@ -30,8 +30,6 @@ MEME_IMAGES = \
   flowchart.gif \
   folder.gif \
   folderopen.gif \
-  glam2_logo.png \
-  glam2scan_logo.png \
   host_logo.png \
   join.gif \
   joinbottom.gif \
@@ -62,7 +60,6 @@ endif
 
 if METAMEME
 METAMEME_IMAGES = \
-  fimo_logo.png \
   logo_alignment.png \
   mcast-logo.fig \
   mcast-logo.png \

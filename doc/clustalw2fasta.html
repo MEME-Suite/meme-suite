@@ -1,71 +1,58 @@
-<!--
-FILE: clustalw2fasta.html
-AUTHOR: William Stafford Noble
-PROJECT: MHMM
-CREATE DATE: 26 Oct 2004
-REVISION: $Revision: 1.1 $ -->
-
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
 <html>
-<head>
-<title>clustalw2fasta</title>
-</head>
+  <head>
+    <title>clustalw2fasta</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <div id="main">
+      <script src="./meme-suite-logo.js" type="text/javascript">></script>
+      <h1>clustalw2fasta</h1>
 
-<body bgcolor="white">
-<blockquote>
+      <p><b>Usage:</b> <code>clustalw2fasta [options] &lt;<i>alignment
+      file</i>&gt;</code></p>
 
-<h1><img height="81" width="444" src="meta-meme.gif"></h1>
+      <p><b>Description:</b></p>
+      <p>This program converts a multiple alignment in clustalw
+      format into a FASTA file.
+      </p>
 
-<center>
-<h1>clustalw2fasta</h1>
-</center>
+      <p><b>Input:</b></p>
 
-<p><b>Usage:</b> <code>clustalw2fasta [options] &lt;<i>alignment
-file</i>&gt;</code></p>
+      <ul>
+      <li>&lt;<i>clustalw file</i>&gt; - a file containing one or more
+      aligned sequences in <a href="clustalw-format.html">Clustalw format</a>.</li>
+      </ul>
 
-<p><b>Description:</b></p>
-<blockquote>This program converts a multiple alignment in clustalw
-format into a FASTA file.
-</blockquote>
+      <p><b>Output:</b></p>
+      <p>
+      The program prints to standard output each of the sequences in the
+      multiple alignment, in <a href="fasta-format.html">FASTA format</a>.
+      </p>
 
-<p><b>Input:</b></p>
+      <p><b>Options:</b></p>
 
-<ul>
-<li>&lt;<i>clustalw file</i>&gt; - a file containing one or more
-aligned sequences in <a href="clustalw-format.html">Clustalw format</a>.</li>
-</ul>
+      <ul>
+      <li>
+      -consensus &lt;<i>threshold</i>&gt; - Rather than printing each of
+      the sequences to the FASTA file, the program prints their consensus,
+      with gaps (hyphens) inserted whenever the consensus character occurs
+      in less than &lt;<i>threshold</i>&gt;% of the sequences.</li>
 
-<p><b>Output:</b></p>
-<blockquote>
-The program prints to standard output each of the sequences in the
-multiple alignment, in <a href="fasta-format.html">FASTA format</a>.
-</blockquote>
+      <li>
+      -nogap - Do not include gap characters in the output.</li>
 
-<p><b>Options:</b></p>
+      <li>
+      -seqorder  &lt;<i>seqorder filename</i>&gt; - Output the sequences in the order
+      given in the &lt;<i>seqorder filename</i>&gt; file.  This file must contain
+      a superset of the sequences in the Clustalw alignment file.
 
-<ul>
-<li>
--consensus &lt;<i>threshold</i>&gt; - Rather than printing each of
-the sequences to the FASTA file, the program prints their consensus,
-with gaps (hyphens) inserted whenever the consensus character occurs
-in less than &lt;<i>threshold</i>&gt;% of the sequences.</li>
+      </ul>
 
-<li>
--nogap - Do not include gap characters in the output.</li>
+      <p><b>Bugs:</b> None known.</p>
 
-<li>
--seqorder  &lt;<i>seqorder filename</i>&gt; - Output the sequences in the order
-given in the &lt;<i>seqorder filename</i>&gt; file.  This file must contain
-a superset of the sequences in the Clustalw alignment file.
-
-</ul>
-
-<p><b>Bugs:</b> None known.</p>
-
-<hr>
-
-<p>Author: Charles Grant</p>
-<p><a href="index.html">Meta-MEME program documentation</a></p>
-<p><a href="../metameme-intro.html">Meta-MEME home</a></p>
-</blockquote>
-</body>
+    </div>
+  </body>
 </html>
