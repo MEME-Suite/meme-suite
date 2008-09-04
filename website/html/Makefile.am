@@ -37,12 +37,9 @@ TAIL = tail-copyright
 MEME_JSFILES = \
   check-submission-form.js \
   search.js \
-  meme-suite.css \
   meme-suite-menu.js \
-  meme-suite-logo.js \
   template-css.js \
-  template-header.js \
-  style-default.css
+  template-header.js
 
 # These files must be built from the corresponding .in files
 # and should not be included in the distribution.
@@ -94,7 +91,6 @@ METAMEME_FILES = \
   mcast-intro.html \
   mcast-server.html \
   metameme.css \
-  metameme-intro.html \
   mhmm-download.html \
   mhmm-faq.html \
   mhmm-links.html \
