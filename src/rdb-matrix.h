@@ -10,9 +10,9 @@
 #ifndef RDB_MATRIX_H
 #define RDB_MATRIX_H
 
-#include "string-list.h"
 #include "matrix.h"
 #include "array.h"
+#include "string-list.h"
 #include "utils.h"
 
 /***************************************************************************

@@ -9,9 +9,9 @@
 #ifndef ALIGNMENT_H
 #define ALIGNMENT_H
 
-#include "string-list.h"
 #include "matrix.h"
 #include "array.h"
+#include "string-list.h"
 #include "seq.h"
 #include "object-list.h"
 
