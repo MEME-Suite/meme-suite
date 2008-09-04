@@ -11,6 +11,7 @@
 #define STRING_LIST_H
 
 #include "utils.h"
+#include "array.h"
 
 /*************************************************************************
  * Primary data structure.
@@ -46,6 +47,24 @@ void set_nth_string
   (char*          new_string,            
    int            n,
    STRING_LIST_T* a_list);
+
+/*************************************************************************
+ * Get or set the nth score in a scored string list.
+ *************************************************************************/
+double get_nth_score
+  (int            n,
+   STRING_LIST_T* a_list);
+
+void set_nth_score
+  (double         new_score,
+   int            n,
+   STRING_LIST_T* a_list);
+
+/*************************************************************************
+ *  Extract an array of scores.  Memory must be freed by the caller.
+ *************************************************************************/
+ARRAY_T* get_string_list_scores
+  (STRING_LIST_T* a_list);
 
 /*************************************************************************
  *  Append a string onto the nth string in the list

@@ -133,6 +133,55 @@ void set_nth_string
   strcpy(a_list->strings[n], new_string);
 }
 
+/*************************************************************************
+ * Get nth score in a scored string list.
+ *************************************************************************/
+double get_nth_score
+  (int            n,
+   STRING_LIST_T* a_list)
+{
+  check_null_list(a_list);
+
+  if (n > a_list->max_strings) {
+    die("Attempted to access string beyond end of list.\n");
+  } else if (n > a_list->num_strings) {
+    die("Attempted to access uninitialized string.\n");
+  }
+
+  return(a_list->scores[n]);
+}
+
+void set_nth_score
+  (double         new_score,
+   int            n,
+   STRING_LIST_T* a_list)
+{
+  // Check bounds.
+  get_nth_string(n, a_list);
+
+  // Copy the score into the list.
+  a_list->scores[n] = new_score;
+}
+
+/*************************************************************************
+ *  Extract an array of scores.  Memory must be freed by the caller.
+ *************************************************************************/
+ARRAY_T* get_string_list_scores
+  (STRING_LIST_T* a_list)
+{
+  ARRAY_T* return_value = allocate_array(get_num_strings(a_list));
+
+  int num_strings = get_num_strings(a_list);
+  int i_string;
+  for (i_string = 0; i_string < num_strings; i_string++) {
+    set_array_item(i_string, a_list->scores[i_string], return_value);
+  }
+  return(return_value);
+}
+
+/*************************************************************************
+ * Append to the nth string.
+ *************************************************************************/
 void append_to_nth_string
   (char*          new_string,            
    int            n,
