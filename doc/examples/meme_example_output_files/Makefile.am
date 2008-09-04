@@ -36,11 +36,10 @@ EXAMPLES = \
   logo_ssc3.eps 
 
 if WEBSITE
-exdir = $(WEBDIR)/examples/meme_example_output_files
+exdir = $(WEBDIR)/doc/examples/meme_example_output_files
 else
 exdir = $(prefix)/doc/examples/meme_example_output_files
 endif
-
 ex_DATA = $(EXAMPLES)
 endif
 

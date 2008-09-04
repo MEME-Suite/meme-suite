@@ -12,7 +12,7 @@ EXAMPLES = \
   glam2scan.html 
 
 if WEBSITE
-exdir = $(WEBDIR)/examples/glam2scan_example_output_files
+exdir = $(WEBDIR)/doc/examples/glam2scan_example_output_files
 else
 exdir = $(prefix)/doc/examples/glam2scan_example_output_files
 endif

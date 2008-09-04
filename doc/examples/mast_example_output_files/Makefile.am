@@ -12,11 +12,11 @@ EXAMPLES = \
   mast.html 
 
 if WEBSITE
-exdir = $(WEBDIR)/examples/mast_example_output_files
+exdir = $(WEBDIR)/doc/examples/mast_example_output_files
 else
 exdir = $(prefix)/doc/examples/mast_example_output_files
-ex_DATA = $(EXAMPLES)
 endif
+ex_DATA = $(EXAMPLES)
 
 endif
 
