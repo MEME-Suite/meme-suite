@@ -51,13 +51,47 @@ int MAX_MOTIF_LENGTH = 100;
 int MAX_LINE_LENGTH = 100;
 
 /**************************************************************************
-*
-* Creates a logo of the aligned target and query motif, writes it to an
-* EPS file and calls convert to convert the EPS file to a PNG image.
-*
-* Returns name of logo file (minus the extension).
-*
-**************************************************************************/
+ * An object for storing information about one query-target alignment.
+ **************************************************************************/
+/*
+typedef struct tomtom_alignment {
+  char  query_id[MAX_MOTIF_ID_LENGTH+1];
+  char  target_id[MAX_MOTIF_ID_LENGTH+1];
+  char  query_consensus[MAX_MOTIF_LENGTH+1];
+  char  target_consensus[MAX_MOTIF_LENGTH+1];
+  char  orientation;
+  int   offset;
+  int   overlap;
+  float pvalue;
+  float qvalue;
+  int   query_index;
+  int   target_index;
+  int   offset_by_length;
+} TOMTOM_ALIGNMENT_T;
+
+TOMTOM_ALIGNMENT_T* new_tomtom_alignment
+  (char*   query_id,
+   char*   target_id,
+   char*   query_consensus,
+   char*   target_consensus,
+   int     offset,
+   int     overlap,
+   float   pvalue,
+   int     query_index,
+   int     target_index,
+   int     offset_by_length)
+{
+}
+*/
+
+/**************************************************************************
+ *
+ * Creates a logo of the aligned target and query motif, writes it to an
+ * EPS file and calls convert to convert the EPS file to a PNG image.
+ *
+ * Returns name of logo file (minus the extension).
+ *
+ **************************************************************************/
 static char *create_logo(
   MOTIF_T* target,             // Target motif
   MOTIF_T* query,              // Query motif
@@ -1744,14 +1778,20 @@ int main(int argc, char *argv[])
       /* Part of the string before | serves as storage for the motif
 	 indices and the offset. Hey, I know it's dirty but what else
 	 can be done elegantly in this setup */
-      sprintf(pline, "%d,%d,%d|%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
-	      curr_query_index, motif_index_target, offset_by_length,
+      sprintf(pline,
+	      "%d,%d,%d|%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
+	      curr_query_index,
+	      motif_index_target,
+	      offset_by_length,
 	      motif_query->id, 
 	      get_nth_string(motif_index_target, motif_id_target),
-	      offset_by_length, motif_pvalue,
-	      overlapping_bases, query_cons,
+	      offset_by_length,
+	      motif_pvalue,
+	      overlapping_bases,
+	      query_cons,
 	      get_nth_string(motif_index_target, motif_cons_target),
-	      motif_pvalue);
+	      motif_pvalue
+	      );
       add_string_with_score(pline, printlines_list, motif_pvalue);
 
       // Ensures that create_logo works
