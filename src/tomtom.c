@@ -27,6 +27,7 @@
 #include "config.h"
 #include "io.h"
 #include "ceqlogo.h"
+#include "qvalue.h"
 #include "tomtom.h"
 
 // URL formats for XML output; update if these on-line services move
@@ -190,8 +191,80 @@ void get_pv_lookup_new
 }
 
 /**************************************************************************
-* Processes a block of sorted tomtom output lines (selects strand).
-**************************************************************************/
+ * Parse a list of Tomtom output strings, converting p-values to q-values.
+ **************************************************************************/
+static void convert_tomtom_strings_p_to_q
+  (STRING_LIST_T* lines)
+{
+  int i_line;
+  STRING_LIST_T* completed_ids;
+
+  // Extract all of the p-values.
+  ARRAY_T* pvalues = get_string_list_scores(lines);
+
+  // Convert p-values to q-values.
+  compute_qvalues(FALSE, TRUE, get_array_length(pvalues), pvalues);
+  ARRAY_T* qvalues = pvalues;
+
+  for (i_line = 0; i_line < get_num_strings(lines); i_line++){
+
+    // Parse this line.
+    char  query_id[MAX_MOTIF_ID_LENGTH+1];
+    char  target_id[MAX_MOTIF_ID_LENGTH+1];
+    int   offset;
+    float pvalue1;
+    int   overlap;
+    char  query_consensus[MAX_MOTIF_LENGTH+1];
+    char  target_consensus[MAX_MOTIF_LENGTH+1];
+    float pvalue2;
+    sscanf(get_nth_string(i_line, lines),
+	   "%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
+	   query_id, 
+	   target_id,
+	   &offset,
+	   &pvalue1,
+	   &overlap,
+	   query_consensus,
+	   target_consensus,
+	   &pvalue2
+	   );
+    myassert(TRUE,
+	     pvalue1 == pvalue2, 
+	     "Error parsing line %d (%g != %g)\n%s\n",
+	     i_line,
+	     pvalue1,
+	     pvalue2,
+	     get_nth_string(i_line, lines));
+
+    // Create a new version of the line, substituting the q-value.
+    char new_line[MAX_LINE_LENGTH+MAX_MOTIF_ID_LENGTH+1];
+    sprintf(new_line,
+	   "%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
+	    query_id, 
+	    target_id,
+	    offset,
+	    get_array_item(i_line, qvalues),
+	    overlap, 
+	    query_consensus,
+	    target_consensus, 
+	    pvalue2
+	    );
+
+    // Store it.
+    set_nth_string(new_line, i_line, lines);
+    set_nth_score(i_line, get_array_item(i_line, qvalues), lines);
+  }
+
+} // Function select_strand
+
+
+/**************************************************************************
+ * Given a sorted list of output lines corresponding to one query
+ * motif, filter the list such that it contains only the best-scoring
+ * hit to each target.
+ *
+ * As a side effect, re-format the lines slightly.
+ **************************************************************************/
 static void select_strand
   (STRING_LIST_T* lines,
    STRING_LIST_T* final_output)
@@ -201,44 +274,54 @@ static void select_strand
   completed_ids = new_string_list();
 
   for (i_line = 0; i_line < get_num_strings(lines); i_line++){
-    int offset, overlap;
-    float evalue, uncorrected_pvalue;
-    char query_id[MAX_MOTIF_ID_LENGTH+1], target_id[MAX_MOTIF_ID_LENGTH+1];
-    char query_consensus[MAX_MOTIF_LENGTH+1];
-    char target_consensus[MAX_MOTIF_LENGTH+1];
 
+    // Parse this line.
+    char  query_id[MAX_MOTIF_ID_LENGTH+1];
+    char  target_id[MAX_MOTIF_ID_LENGTH+1];
+    int   offset;
+    float qvalue;
+    int   overlap;
+    char  query_consensus[MAX_MOTIF_LENGTH+1];
+    char  target_consensus[MAX_MOTIF_LENGTH+1];
+    float pvalue;
     sscanf(get_nth_string(i_line, lines),
 	   "%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
-	   query_id, target_id, &offset, &evalue,
-	   &overlap, query_consensus, target_consensus,
-	   &uncorrected_pvalue);
+	   query_id,
+	   target_id,
+	   &offset,
+	   &qvalue,
+	   &overlap, 
+	   query_consensus, 
+	   target_consensus,
+	   &pvalue
+	   );
 
-    /* Get the orientation */
+    // Get the orientation of the target motif.
     char orientation = '-';
     if (target_id[0] == '+') {
       orientation = '+';
     }
 
+    // Make a new ID that incorporates the orientation.
     char new_target_id[MAX_MOTIF_ID_LENGTH+1];
     sprintf(new_target_id, "%s", target_id+1);
 
+    // Have we already seen a better scoring match?
     if (!have_string(new_target_id, completed_ids)) {
       char curr_line[MAX_LINE_LENGTH+MAX_MOTIF_ID_LENGTH+1];
-
-      sprintf(curr_line, "%s\t%s\t%d\t%g\t%g\t%d\t%s\t%s\t%c",
+      sprintf(curr_line,
+	      "%s\t%s\t%d\t%g\t%g\t%d\t%s\t%s\t%c",
 	      query_id, 
 	      new_target_id, 
 	      offset,
-	      uncorrected_pvalue,
-	      evalue, 
+	      pvalue,
+	      qvalue, 
 	      overlap, 
 	      query_consensus,
 	      target_consensus, 
 	      orientation
 	      );
-
       add_string(curr_line, final_output);
-
       add_string(new_target_id, completed_ids);
     }
   }
@@ -246,7 +329,7 @@ static void select_strand
   /* Free memory */
   free_string_list(completed_ids);
 
-}/* Function select_strand_new */
+} // Function select_strand
 
 /**************************************************************************
  * Gets the consensus DNA sequence from a pssm.
@@ -980,7 +1063,7 @@ void print_tomtom_xml_header(
   char *query_filename,
   char *target_filename,
   char *distance_measure,
-  float ethresh
+  float q_thresh
 ) 
 {
   fprintf(output_path,
@@ -993,11 +1076,11 @@ void print_tomtom_xml_header(
     "  <tr> <td align=left colspan=2><b>Query File:</b> %s</td></tr>\n"
     "  <tr> <td align=left colspan=2><b>Target File:</b> %s</td></tr>\n"
     "  <tr> <td align=left colspan=2><b>Distance Measure:</b> %s</td></tr>\n"
-    "  <tr> <td align=left colspan=2><b>All Motif Matches with <i>E</i>-value at most:</b> %.2g</td></tr>\n",
+    "  <tr> <td align=left colspan=2><b>All Motif Matches with <i>q</i> value at most:</b> %.2g</td></tr>\n",
     query_filename,
     target_filename,
     distance_measure,
-    ethresh
+    q_thresh
   );
 } // print_tomtom_xml_header
 
@@ -1062,7 +1145,7 @@ void print_tomtom_xml_line(
     "        <tr><th align=left nowrap>Query Motif:</th><td align=right>%s</td></tr>\n"		// query id
     "        <tr><th align=left nowrap>Query Description:</th><td align=right>%s</td></tr>\n"	// query description
     "        <tr><th align=left nowrap><i>p</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// p-value
-    "        <tr><th align=left nowrap><i>E</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// E-value
+    "        <tr><th align=left nowrap><i>q</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// q-value
     "        <tr><th align=left nowrap>Overlap:</th><td align=right>%d</td></tr>\n"		// overlap
     "        <tr><th align=left nowrap>Query Offset:</th><td align=right>%d</td></tr>\n"	// offset
     "        <tr><th align=left nowrap>Orientation:</th><td align=right>%c</td></tr>\n"		// orientation
@@ -1103,7 +1186,7 @@ void print_tomtom_xml_tailer(
 
   fprintf(output_path, 
     "  <tr>\n"
-    "    <td> <b>Total matches under <i>E-</i>value threshold:</b> %d\n"
+    "    <td> <b>Total matches under <i>q-</i>value threshold:</b> %d\n"
     "    </td>\n"
     "  </tr>\n", 
     total_matches);
@@ -1119,8 +1202,10 @@ void print_tomtom_xml_tailer(
   );
 } // print_tomtom_xml_tailer
 
+/*****************************************************************************
+ * MAIN
+ *****************************************************************************/
 VERBOSE_T verbosity = NORMAL_VERBOSE;
-
 #ifdef MAIN
 
 int main(int argc, char *argv[])
@@ -1142,7 +1227,7 @@ int main(int argc, char *argv[])
   BOOLEAN_T clobber = FALSE;		// don't clobber existing files
   BOOLEAN_T text_only = FALSE; 		// default is HTML
   char* distance_measure = "ed";
-  float ethresh = 10;
+  float q_thresh = 1.0;
   char *target_url_format = "%s"; 	// no URL format
   char *query_url_format = "%s";	// no URL format
   float query_pseudocount = DEFAULT_QUERY_PSEUDO; 
@@ -1159,7 +1244,7 @@ int main(int argc, char *argv[])
     {"o", OPTIONAL_VALUE},
     {"oc", OPTIONAL_VALUE},
     {"text", OPTIONAL_VALUE},
-    {"ethresh", OPTIONAL_VALUE},
+    {"q-thresh", OPTIONAL_VALUE},
     {"dist", OPTIONAL_VALUE},
     {"internal", OPTIONAL_VALUE},
     {"min-overlap", OPTIONAL_VALUE},
@@ -1180,7 +1265,7 @@ int main(int argc, char *argv[])
   strcat(usage, "   Options:\n");
   strcat(usage, "     -o <output dir>\tname of directory for output files;\n\t\t\t\twill not replace existing directory\n");
   strcat(usage, "     -oc <output dir>\tname of directory for output files;\n\t\t\t\twill replace existing directory\n");
-  strcat(usage, "     -ethresh <float>\t\tE-value cutoff for alignments; default: 10\n");
+  strcat(usage, "     -q-thresh <float>\t\tq-value threshold; default: 1\n");
   strcat(usage, "     -dist allr|ed|kullback|pearson|sandelin|blic1|blic5\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: ed (Euclidean distance)\n");
   strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
   strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
@@ -1216,12 +1301,12 @@ int main(int argc, char *argv[])
       die("Error processing command line options (%s)\n", message);
     }
 
-    if (strcmp(option_name, "ethresh") == 0) {
+    if (strcmp(option_name, "q-thresh") == 0) {
       if (! option_value) {
-        fprintf(stderr, "error: missing value after -ethresh.\n");
+        fprintf(stderr, "error: missing value after -q-thresh.\n");
         exit(EXIT_FAILURE);
       }
-      ethresh = atof(option_value);
+      q_thresh = atof(option_value);
     } else if (strcmp(option_name, "query") == 0) {
       query_filename = option_value;
     } else if (strcmp(option_name, "target") == 0) {
@@ -1387,7 +1472,7 @@ int main(int argc, char *argv[])
 
   // Print output
   fprintf(text_output, "#Query ID\tTarget ID\tOptimal offset");
-  fprintf(text_output, "\tE-value\tOverlapping bases\t");
+  fprintf(text_output, "\tp-value\tq-value\tOverlap\t");
   fprintf(text_output, "Query consensus\tTarget consensus\tOrientation\n");
   if (! text_only) { 
     print_tomtom_xml_header(
@@ -1395,7 +1480,7 @@ int main(int argc, char *argv[])
 			    query_filename, 
 			    target_filename,
 			    distance_measure,
-			    ethresh
+			    q_thresh
 			    ); 
   }
 
@@ -1647,16 +1732,6 @@ int main(int argc, char *argv[])
       }
       double motif_pvalue = EV(optimal_pvalue, total_configurations * 2);
 
-      /* Correct for multiple testing (evalue) */
-      double evalue = motif_pvalue * num_motifs_target / 2.0;
-
-      /* Check for pvalue and evalue cutoffs (if specified) */
-      /* -1 means that the threshold was not defined */
-      int print_comp = 1;
-      if ((ethresh != -1) && (evalue > ethresh)){
-        print_comp = 0;
-      }
-
       /* Consensus Sequence */
       char* query_cons;
       get_cons(motif_query->freqs, &query_cons);
@@ -1665,34 +1740,28 @@ int main(int argc, char *argv[])
       int offset_by_length = optimal_offset - motif_query->length;
 
       /* Print out the optimal overlap of query with target */
-      if (print_comp == 1) {
-        char pline[1000];
-	/* Part of the string before | serves as storage for the motif
-	   indicies and the offset. Hey, I know it's dirty but what else
-	   can be done elegantly in this setup */
-	sprintf(pline, "%d,%d,%d|%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
-		curr_query_index, motif_index_target, offset_by_length,
-		motif_query->id, 
-		get_nth_string(motif_index_target, motif_id_target),
-		offset_by_length, evalue,
-		overlapping_bases, query_cons,
-		get_nth_string(motif_index_target, motif_cons_target),
-		//optimal_pvalue);
-		motif_pvalue);
-	add_string_with_score(pline, printlines_list, evalue);
+      char pline[1000];
+      /* Part of the string before | serves as storage for the motif
+	 indices and the offset. Hey, I know it's dirty but what else
+	 can be done elegantly in this setup */
+      sprintf(pline, "%d,%d,%d|%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
+	      curr_query_index, motif_index_target, offset_by_length,
+	      motif_query->id, 
+	      get_nth_string(motif_index_target, motif_id_target),
+	      offset_by_length, motif_pvalue,
+	      overlapping_bases, query_cons,
+	      get_nth_string(motif_index_target, motif_cons_target),
+	      motif_pvalue);
+      add_string_with_score(pline, printlines_list, motif_pvalue);
 
-	// ensures that create_logo works
-	assert(motif_query == &(motifs_query[curr_query_index]));
-      }
+      // Ensures that create_logo works
+      assert(motif_query == &(motifs_query[curr_query_index]));
 
       colid += target_lengths[motif_index_target];
       free_matrix(pairwise_subset);
-    } /* Scores computed for all targets */
+    } // Scores computed for all targets.
 
-    /* Sort the stringlist */
-    sort_string_list_by_score(printlines_list, FALSE);
-
-    /* Free all the matrices/arrays related to the current query */
+    // Free all the matrices/arrays related to the current query
     free_matrix(reference_matrix);
     free_matrix(pv_lookup_matrix);
     free_matrix(all_columnwise_scores);
@@ -1700,6 +1769,13 @@ int main(int argc, char *argv[])
     free_string_list(motif_cons_target);
     free(target_lengths);
 
+    // Sort the stringlist.
+    sort_string_list_by_score(printlines_list, FALSE);
+
+    // Replace p-values with q-values.
+    convert_tomtom_strings_p_to_q(printlines_list);
+
+    // Do some re-formatting of the output strings.
     STRING_LIST_T* printlines_final;
     printlines_final = new_string_list();
     select_strand(printlines_list, printlines_final);
@@ -1708,24 +1784,26 @@ int main(int argc, char *argv[])
     total_matches += get_num_strings(printlines_final);
     for (i_stored = 0; i_stored < get_num_strings(printlines_final);
 	 i_stored++) {
-      char *line = get_nth_string(i_stored, printlines_final);
+      // Check q-value threshold.
+      if (get_nth_score(i_stored, printlines_final) <= q_thresh) {
+	char *line = get_nth_string(i_stored, printlines_final);
 
-      // Print text output
-      fprintf(text_output, 
-	      "%s\n", strchr(line, '|')+1);  // skip storage part of line
+	// Print text output, skipping storage part of line.
+	fprintf(text_output, "%s\n", strchr(line, '|')+1);  
 
-      // Print XML output
-      if (! text_only) {
-        // print one alignment
-        print_tomtom_xml_line(
-			      xml_output, 
-			      line, 
-			      output_dirname,
-			      motifs_query,
-			      motifs_target,
-			      query_url_format,
-			      target_url_format
-			      );
+	// Print XML output
+	if (! text_only) {
+	  // print one alignment
+	  print_tomtom_xml_line(
+				xml_output, 
+				line, 
+				output_dirname,
+				motifs_query,
+				motifs_target,
+				query_url_format,
+				target_url_format
+				);
+	}
       }
     }
 
