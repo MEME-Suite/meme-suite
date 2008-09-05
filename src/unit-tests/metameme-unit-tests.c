@@ -13,6 +13,7 @@
 #include "check-read-mhmm.h"
 #include "check-cisml.h"
 #include "check-qvalue.h"
+#include "check-object-list.h"
 
 VERBOSE_T verbosity;
 
@@ -31,6 +32,7 @@ int main (void) {
   srunner_add_suite(sr, make_tree_suite());
   srunner_add_suite(sr, make_cisml_suite());
   srunner_add_suite(sr, make_qvalue_suite());
+  srunner_add_suite(sr, make_object_list_suite());
   srunner_run_all(sr, CK_NORMAL);
   nf = srunner_ntests_failed(sr);
   srunner_free(sr);

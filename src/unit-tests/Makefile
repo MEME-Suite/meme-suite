@@ -25,9 +25,10 @@ SRC = \
   check-tomtom.c \
   check-meme-io.c \
   check-motif.c \
+  check-object-list.c \
+  check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
-  check-qvalue.c \
   ../tomtom.c
 
 # This is the source for the actual 'check' library.
