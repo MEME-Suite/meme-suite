@@ -9,7 +9,7 @@
 #ifndef OBJECT_LIST_H
 #define OBJECT_LIST_H
 
-#include "string-list.h"
+#include "array.h"
 
 
 /*************************************************************************
@@ -56,6 +56,12 @@ void* retrieve_object
  *************************************************************************/
 void* retrieve_next_object
  (OBJECT_LIST_T* an_object_list);
+
+/*************************************************************************
+ *  Extract an array of scores.  Memory must be freed by the caller.
+ *************************************************************************/
+ARRAY_T* get_object_list_scores
+  (OBJECT_LIST_T* a_list);
 
 /*************************************************************************
  * Free dynamic memory used by a list of objects.

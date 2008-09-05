@@ -31,6 +31,9 @@ struct object_list_t {
 
 /*************************************************************************
  * Create an empty object list.
+ *
+ * If you will not be retrieving by key, you can give NULL for
+ * compare_keys, copy_key and free_key.
  *************************************************************************/
 #define DEFAULT_MAX_OBJECTS 10
 OBJECT_LIST_T* new_object_list
@@ -60,6 +63,8 @@ OBJECT_LIST_T* new_object_list
 
 /*************************************************************************
  * Store an object in a list.
+ *
+ * It is legal to give a NULL key; just don't try to retrieve by key later.
  *************************************************************************/
 void store_object
  (void*          object,
@@ -76,7 +81,7 @@ void store_object
   }
 
   // If it's already there, don't do anything.
-  if (retrieve_object(key, an_object_list) != NULL) {
+  if ((key != NULL) && (retrieve_object(key, an_object_list) != NULL)) {
     fprintf(stderr, "Adding OBJECT that was already in the list.\n");
     return;
   }
@@ -90,8 +95,12 @@ void store_object
   }
 
   // Add to the list.
-  an_object_list->objects[an_object_list->num_objects].key
-    = an_object_list->copy_key(key);
+  if (key != NULL) {
+    an_object_list->objects[an_object_list->num_objects].key
+      = an_object_list->copy_key(key);
+  } else {
+    an_object_list->objects[an_object_list->num_objects].key = NULL;
+  }
   an_object_list->objects[an_object_list->num_objects].score = score;
   an_object_list->objects[an_object_list->num_objects].value = object;
   (an_object_list->num_objects)++;
@@ -136,8 +145,16 @@ void* retrieve_object
 {
   int i_object;
 
+  if (key == NULL) {
+    die("Tried to retrieve by NULL key.");
+  }
+
   for (i_object = 0; i_object < an_object_list->num_objects; i_object++) {
-    if ((an_object_list->compare_keys)(key, an_object_list->objects[i_object].key)) {
+    void* this_key = an_object_list->objects[i_object].key;
+    if (this_key == NULL) {
+      die("Tried to retrieve by key from a list containing a NULL key.");
+    }
+    if ((an_object_list->compare_keys)(key, this_key)) {
       return(an_object_list->objects[i_object].value);
     }
   }
@@ -159,9 +176,23 @@ void* retrieve_next_object
     return(NULL);
   }
   else {
-    fprintf(stderr, "Returning object %d.\n", an_object_list->next_object);
     return(an_object_list->objects[an_object_list->next_object++].value);
   }
+}
+
+/*************************************************************************
+ *  Extract an array of scores.  Memory must be freed by the caller.
+ *************************************************************************/
+ARRAY_T* get_object_list_scores
+  (OBJECT_LIST_T* a_list)
+{
+  ARRAY_T* return_value = allocate_array(a_list->num_objects);
+
+  int i_object;
+  for (i_object = 0; i_object < a_list->num_objects; i_object++) {
+    set_array_item(i_object, a_list->objects[i_object].score, return_value);
+  }
+  return(return_value);
 }
 
 /*************************************************************************
@@ -177,7 +208,9 @@ void free_object_list
   }
 
   for (i_object = 0; i_object < a_list->num_objects; i_object++) {
-    (a_list->free_key)(a_list->objects[i_object].key);
+    if (a_list->free_key != NULL) {
+      (a_list->free_key)(a_list->objects[i_object].key);
+    }
     (a_list->free_object)(a_list->objects[i_object].value);
   }
   myfree(a_list->objects);
