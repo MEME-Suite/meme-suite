@@ -28,6 +28,8 @@
 #include "io.h"
 #include "ceqlogo.h"
 #include "qvalue.h"
+#include "string-list.h"
+#include "object-list.h"
 #include "tomtom.h"
 
 // URL formats for XML output; update if these on-line services move
@@ -45,20 +47,19 @@
 #define LOGOHEIGHT 10		// height of an alignment of logos in cm.
 #define MIN_TARGET_DATABASE_SIZE 50
 
-/* Define some string limits */
+/* Define some string limits (these include the EOL).*/
 // FIXME: these are brittle and will cause bugs if motifs are too long
-int MAX_MOTIF_LENGTH = 100;
-int MAX_LINE_LENGTH = 100;
+#define MAX_MOTIF_LENGTH 100
+#define MAX_LINE_LENGTH 100
 
 /**************************************************************************
  * An object for storing information about one query-target alignment.
  **************************************************************************/
-/*
-typedef struct tomtom_alignment {
-  char  query_id[MAX_MOTIF_ID_LENGTH+1];
-  char  target_id[MAX_MOTIF_ID_LENGTH+1];
-  char  query_consensus[MAX_MOTIF_LENGTH+1];
-  char  target_consensus[MAX_MOTIF_LENGTH+1];
+typedef struct tomtom_match {
+  char  query_id[MAX_MOTIF_ID_LENGTH];
+  char  target_id[MAX_MOTIF_ID_LENGTH];
+  char  query_consensus[MAX_MOTIF_LENGTH];
+  char  target_consensus[MAX_MOTIF_LENGTH];
   char  orientation;
   int   offset;
   int   overlap;
@@ -67,9 +68,13 @@ typedef struct tomtom_alignment {
   int   query_index;
   int   target_index;
   int   offset_by_length;
-} TOMTOM_ALIGNMENT_T;
+} TOMTOM_MATCH_T;
 
-TOMTOM_ALIGNMENT_T* new_tomtom_alignment
+/**************************************************************************
+ * Create a new query-target alignment object.
+ * Initially, there is no q-value and no orientation.
+ **************************************************************************/
+TOMTOM_MATCH_T* new_tomtom_match
   (char*   query_id,
    char*   target_id,
    char*   query_consensus,
@@ -81,8 +86,20 @@ TOMTOM_ALIGNMENT_T* new_tomtom_alignment
    int     target_index,
    int     offset_by_length)
 {
+  TOMTOM_MATCH_T* return_value = mm_malloc(sizeof(TOMTOM_MATCH_T));
+
+  strcpy(return_value->query_id, query_id);
+  strcpy(return_value->target_id, target_id);
+  strcpy(return_value->query_consensus, query_consensus);
+  strcpy(return_value->target_consensus, target_consensus);
+  return_value->offset = offset;
+  return_value->overlap = overlap;
+  return_value->pvalue = pvalue;
+  return_value->query_index = query_index;
+  return_value->target_index = target_index;
+  return_value->offset_by_length = offset_by_length;
+  return(return_value);
 }
-*/
 
 /**************************************************************************
  *
@@ -227,66 +244,32 @@ void get_pv_lookup_new
 /**************************************************************************
  * Parse a list of Tomtom output strings, converting p-values to q-values.
  **************************************************************************/
-static void convert_tomtom_strings_p_to_q
-  (STRING_LIST_T* lines)
+static void convert_tomtom_p_to_q
+  (OBJECT_LIST_T* output_list)
 {
   int i_line;
   STRING_LIST_T* completed_ids;
 
   // Extract all of the p-values.
-  ARRAY_T* pvalues = get_string_list_scores(lines);
+  ARRAY_T* pvalues = get_object_list_scores(output_list);
 
   // Convert p-values to q-values.
   compute_qvalues(FALSE, TRUE, get_array_length(pvalues), pvalues);
   ARRAY_T* qvalues = pvalues;
 
-  for (i_line = 0; i_line < get_num_strings(lines); i_line++){
+  // Traverse the list of matches.
+  TOMTOM_MATCH_T* my_match
+    = (TOMTOM_MATCH_T*)retrieve_next_object(output_list);
+  int index = 0;
+  while (my_match != NULL) {
 
-    // Parse this line.
-    char  query_id[MAX_MOTIF_ID_LENGTH+1];
-    char  target_id[MAX_MOTIF_ID_LENGTH+1];
-    int   offset;
-    float pvalue1;
-    int   overlap;
-    char  query_consensus[MAX_MOTIF_LENGTH+1];
-    char  target_consensus[MAX_MOTIF_LENGTH+1];
-    float pvalue2;
-    sscanf(get_nth_string(i_line, lines),
-	   "%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
-	   query_id, 
-	   target_id,
-	   &offset,
-	   &pvalue1,
-	   &overlap,
-	   query_consensus,
-	   target_consensus,
-	   &pvalue2
-	   );
-    myassert(TRUE,
-	     pvalue1 == pvalue2, 
-	     "Error parsing line %d (%g != %g)\n%s\n",
-	     i_line,
-	     pvalue1,
-	     pvalue2,
-	     get_nth_string(i_line, lines));
+    // Store the q-value.
+    my_match->qvalue = get_array_item(index, qvalues);
 
-    // Create a new version of the line, substituting the q-value.
-    char new_line[MAX_LINE_LENGTH+MAX_MOTIF_ID_LENGTH+1];
-    sprintf(new_line,
-	   "%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
-	    query_id, 
-	    target_id,
-	    offset,
-	    get_array_item(i_line, qvalues),
-	    overlap, 
-	    query_consensus,
-	    target_consensus, 
-	    pvalue2
-	    );
-
-    // Store it.
-    set_nth_string(new_line, i_line, lines);
-    set_nth_score(i_line, get_array_item(i_line, qvalues), lines);
+    // Get the next match.
+    my_match
+      = (TOMTOM_MATCH_T*)retrieve_next_object(output_list);
+    index++;
   }
 
 } // Function select_strand
@@ -300,64 +283,50 @@ static void convert_tomtom_strings_p_to_q
  * As a side effect, re-format the lines slightly.
  **************************************************************************/
 static void select_strand
-  (STRING_LIST_T* lines,
-   STRING_LIST_T* final_output)
+  (OBJECT_LIST_T* output_list,
+   OBJECT_LIST_T* final_output)
 {
-  int i_line;
   STRING_LIST_T* completed_ids;
   completed_ids = new_string_list();
 
-  for (i_line = 0; i_line < get_num_strings(lines); i_line++){
-
-    // Parse this line.
-    char  query_id[MAX_MOTIF_ID_LENGTH+1];
-    char  target_id[MAX_MOTIF_ID_LENGTH+1];
-    int   offset;
-    float qvalue;
-    int   overlap;
-    char  query_consensus[MAX_MOTIF_LENGTH+1];
-    char  target_consensus[MAX_MOTIF_LENGTH+1];
-    float pvalue;
-    sscanf(get_nth_string(i_line, lines),
-	   "%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
-	   query_id,
-	   target_id,
-	   &offset,
-	   &qvalue,
-	   &overlap, 
-	   query_consensus, 
-	   target_consensus,
-	   &pvalue
-	   );
+  int i_output = 0;
+  
+  // Traverse the list of matches.
+  TOMTOM_MATCH_T* my_match
+    = (TOMTOM_MATCH_T*)retrieve_next_object(output_list);
+  int index = 0;
+  while (my_match != NULL) {
 
     // Get the orientation of the target motif.
-    char orientation = '-';
-    if (target_id[0] == '+') {
-      orientation = '+';
+    my_match->orientation = '-';
+    if (my_match->target_id[0] == '+') {
+      my_match->orientation = '+';
     }
+    // FIXME: Shouldn't I check for '-' explicitly?
 
-    // Make a new ID that incorporates the orientation.
+    // Make a new ID that removes the orientation.
     char new_target_id[MAX_MOTIF_ID_LENGTH+1];
-    sprintf(new_target_id, "%s", target_id+1);
+    sprintf(new_target_id, "%s", my_match->target_id+1);
+    strcpy(my_match->target_id, new_target_id);
 
     // Have we already seen a better scoring match?
     if (!have_string(new_target_id, completed_ids)) {
-      char curr_line[MAX_LINE_LENGTH+MAX_MOTIF_ID_LENGTH+1];
-      sprintf(curr_line,
-	      "%s\t%s\t%d\t%g\t%g\t%d\t%s\t%s\t%c",
-	      query_id, 
-	      new_target_id, 
-	      offset,
-	      pvalue,
-	      qvalue, 
-	      overlap, 
-	      query_consensus,
-	      target_consensus, 
-	      orientation
-	      );
-      add_string(curr_line, final_output);
+
+      // Make a copy on the heap.
+      TOMTOM_MATCH_T* match_copy = mm_malloc(sizeof(TOMTOM_MATCH_T));
+      *match_copy = *my_match;
+
+      // Add this match to the new list.
+      store_object((void*)match_copy, NULL, my_match->pvalue, final_output);
+
+      // Remember that we'vse seen this target already.
       add_string(new_target_id, completed_ids);
     }
+
+    // Get the next match.
+    my_match
+      = (TOMTOM_MATCH_T*)retrieve_next_object(output_list);
+    index++;
   }
 
   /* Free memory */
@@ -1121,7 +1090,7 @@ void print_tomtom_xml_header(
 // FIXME: currently prints HTML
 void print_tomtom_xml_line(
   FILE *output_path,		// path to output XML file
-  char *line,			// stored results line
+  TOMTOM_MATCH_T* my_match,	// stored results line
   char *output_dirname,		// name of output directory
   MOTIF_T *motifs_query,	// query motifs
   MOTIF_T *motifs_target,	// target motifs
@@ -1134,40 +1103,23 @@ void print_tomtom_xml_line(
   double evalue, uncorrected_pvalue;
   char orientation;
 
-  // Parse the stored results line; 
-  // must match sprintf in select_strand()
-  sscanf(line, "%d,%d,%d|%s\t%s\t%*d\t%lg\t%lg\t%d\t%*s\t%*s\t%c",
-    &query,
-    &target,
-    &offset,
-    query_id, 
-    target_id, 
-    // offset_by_length,  // suppressed
-    &uncorrected_pvalue,
-    &evalue,
-    &overlap, 
-    // query_cons,	// suppressed
-    // get_nth_string(motif_index_target, motif_cons_target), // supr.
-    &orientation
-  );
-
   // create alignment logo
   char *logo_filename = create_logo( 
-    &(motifs_target[target]), 
-    &(motifs_query[query]),
-    offset, 
+    &(motifs_target[my_match->target_index]), 
+    &(motifs_query[my_match->query_index]),
+    my_match->offset, 
     output_dirname
   );
 
   // create href for motifs by using the given format
   char *query_href = (char*) malloc(
-    sizeof(char) * (strlen(query_url_format) + 2*strlen(query_id) + 1)
+    sizeof(char) * (strlen(query_url_format) + 2*strlen(my_match->query_id) + 1)
   );
-  sprintf(query_href, query_url_format, query_id, query_id);
+  sprintf(query_href, query_url_format, my_match->query_id, my_match->query_id);
   char *target_href = (char*) malloc(
-    sizeof(char) * (strlen(target_url_format) + 2*strlen(target_id) + 1)
+    sizeof(char) * (strlen(target_url_format) + 2*strlen(my_match->target_id) + 1)
   );
-  sprintf(target_href, target_url_format, target_id, target_id);
+  sprintf(target_href, target_url_format, my_match->target_id, my_match->target_id);
 
   //FIXME: change to XML
   fprintf(output_path,
@@ -1190,14 +1142,14 @@ void print_tomtom_xml_line(
     "    <td><img src='%s.png'></td>\n"							// logo
     "  </tr>\n",
     target_href, 
-    motifs_target[target].id2,			// target description
+    motifs_target[my_match->target_index].id2,	// target description
     query_href, 
-    motifs_query[query].id2,			// query description
-    uncorrected_pvalue,
-    evalue,
-    overlap,
-    offset,
-    orientation,
+    motifs_query[my_match->query_index].id2,	// query description
+    my_match->pvalue,
+    my_match->qvalue,
+    my_match->overlap,
+    my_match->offset,
+    my_match->orientation,
     logo_filename, logo_filename,		// links
     logo_filename 				// image
   );
@@ -1525,8 +1477,7 @@ int main(int argc, char *argv[])
   /* Recurse over the set of queries. */
   for(motif_index_query = 0; motif_index_query < query_iterations;
       motif_index_query++){
-    STRING_LIST_T * printlines_list;
-    printlines_list = new_string_list();
+    OBJECT_LIST_T* output_list = new_object_list(NULL, NULL, NULL, free);
 
     fprintf(stderr, "Processing query %d out of %d \n",
 	    motif_index_query + 1, query_iterations);
@@ -1773,28 +1724,27 @@ int main(int argc, char *argv[])
       /* Offset_by_length */
       int offset_by_length = optimal_offset - motif_query->length;
 
-      /* Print out the optimal overlap of query with target */
-      char pline[1000];
-      /* Part of the string before | serves as storage for the motif
-	 indices and the offset. Hey, I know it's dirty but what else
-	 can be done elegantly in this setup */
-      sprintf(pline,
-	      "%d,%d,%d|%s\t%s\t%d\t%g\t%d\t%s\t%s\t%g",
-	      curr_query_index,
-	      motif_index_target,
-	      offset_by_length,
-	      motif_query->id, 
-	      get_nth_string(motif_index_target, motif_id_target),
-	      offset_by_length,
-	      motif_pvalue,
-	      overlapping_bases,
-	      query_cons,
-	      get_nth_string(motif_index_target, motif_cons_target),
-	      motif_pvalue
-	      );
-      add_string_with_score(pline, printlines_list, motif_pvalue);
+      // Store this match.
+      TOMTOM_MATCH_T* my_match
+	= new_tomtom_match(
+			   motif_query->id, 
+			   get_nth_string(motif_index_target,
+					  motif_id_target),
+			   query_cons,
+			   get_nth_string(motif_index_target,
+					  motif_cons_target),
+			   offset_by_length,
+			   overlapping_bases,
+			   motif_pvalue,
+			   curr_query_index,
+			   motif_index_target,
+			   offset_by_length
+			   );
 
-      // Ensures that create_logo works
+      // Store this match.  Don't bother with the key.
+      store_object((void*)my_match, NULL, motif_pvalue, output_list);
+
+      // Ensure that create_logo works
       assert(motif_query == &(motifs_query[curr_query_index]));
 
       colid += target_lengths[motif_index_target];
@@ -1810,33 +1760,43 @@ int main(int argc, char *argv[])
     free(target_lengths);
 
     // Sort the stringlist.
-    sort_string_list_by_score(printlines_list, FALSE);
+    sort_objects(output_list);
 
     // Replace p-values with q-values.
-    convert_tomtom_strings_p_to_q(printlines_list);
+    convert_tomtom_p_to_q(output_list);
 
     // Do some re-formatting of the output strings.
-    STRING_LIST_T* printlines_final;
-    printlines_final = new_string_list();
-    select_strand(printlines_list, printlines_final);
+    OBJECT_LIST_T* output_final = new_object_list(NULL, NULL, NULL, free);
+    select_strand(output_list, output_final);
 
-    int i_stored;
-    total_matches += get_num_strings(printlines_final);
-    for (i_stored = 0; i_stored < get_num_strings(printlines_final);
-	 i_stored++) {
+    // Traverse the list of matches.
+    TOMTOM_MATCH_T* my_match
+      = (TOMTOM_MATCH_T*)retrieve_next_object(output_final);
+    int index = 0;
+    while (my_match != NULL) {
+
       // Check q-value threshold.
-      if (get_nth_score(i_stored, printlines_final) <= q_thresh) {
-	char *line = get_nth_string(i_stored, printlines_final);
+      if (my_match->qvalue <= q_thresh) {
 
-	// Print text output, skipping storage part of line.
-	fprintf(text_output, "%s\n", strchr(line, '|')+1);  
+	// Print text output.
+	fprintf(text_output,
+		"%s\t%s\t%d\t%g\t%g\t%d\t%s\t%s\t%c\n",
+		my_match->query_id, 
+		my_match->target_id,
+		my_match->offset,
+		my_match->pvalue,
+		my_match->qvalue,
+		my_match->overlap, 
+		my_match->query_consensus,
+		my_match->target_consensus, 
+		my_match->orientation
+		);
 
-	// Print XML output
+	// Print XML output.
 	if (! text_only) {
-	  // print one alignment
 	  print_tomtom_xml_line(
 				xml_output, 
-				line, 
+				my_match,
 				output_dirname,
 				motifs_query,
 				motifs_target,
@@ -1845,10 +1805,15 @@ int main(int argc, char *argv[])
 				);
 	}
       }
+
+      // Get the next match.
+      my_match
+	= (TOMTOM_MATCH_T*)retrieve_next_object(output_final);
+      index++;
     }
 
-    free_string_list(printlines_final);
-    free_string_list(printlines_list);
+    free_object_list(output_final);
+    free_object_list(output_list);
 
   }/*  The loop across the queries. */
 
