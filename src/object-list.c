@@ -11,13 +11,18 @@
 /*************************************************************************
  * Primary data structure.
  *************************************************************************/
+// This second level struct allows easy sorting.
+typedef struct object_t {
+  void*     key;        // Used in retrieval.
+  double    score;      // Used in sorting.
+  void*     value;      // The object itself.
+} OBJECT_T;
+
 struct object_list_t {
   int        num_objects; // Number of objects in the array.
   int        max_objects; // Total amount of memory allocated.
   int        next_object; // Next object to retrieve.
-  void**     keys;        // Used in retrieval.
-  double*    scores;      // Used in sorting.
-  void**     values;      // The objects themselves.
+  OBJECT_T*  objects;     // The list of objects.
   BOOLEAN_T (*compare_keys)();    // Function to compare two keys.
   void*     (*copy_key)();        // Function to copy a key.
   void      (*free_key)();        // Function to free one key.
@@ -41,12 +46,8 @@ OBJECT_LIST_T* new_object_list
   new_object_list->num_objects = 0;
   new_object_list->max_objects = DEFAULT_MAX_OBJECTS;
   new_object_list->next_object = 0;
-  new_object_list->keys = 
-    (void**)mm_calloc(DEFAULT_MAX_OBJECTS, sizeof(void**));
-  new_object_list->scores = 
-    (double*)mm_calloc(DEFAULT_MAX_OBJECTS, sizeof(double));
-  new_object_list->values = 
-    (void**)mm_calloc(DEFAULT_MAX_OBJECTS, sizeof(void**));
+  new_object_list->objects = 
+    (OBJECT_T*)mm_calloc(DEFAULT_MAX_OBJECTS, sizeof(OBJECT_T));
 
   // Store the functions for freeing and comparing.
   new_object_list->compare_keys = compare_keys;
@@ -83,20 +84,47 @@ void store_object
   // Reallocate space if there isn't any.
   if (an_object_list->num_objects >= an_object_list->max_objects) {
     an_object_list->max_objects += DEFAULT_MAX_OBJECTS;
-    an_object_list->keys = (void**)mm_realloc(an_object_list->keys,
-					      an_object_list->max_objects 
-					      * sizeof(void*));
-    an_object_list->values = (void**)mm_realloc(an_object_list->values,
-						an_object_list->max_objects 
-						* sizeof(void*));
+    an_object_list->objects = (OBJECT_T*)mm_realloc(an_object_list->objects,
+						    an_object_list->max_objects 
+						    * sizeof(OBJECT_T));
   }
 
   // Add to the list.
-  an_object_list->keys[an_object_list->num_objects] 
+  an_object_list->objects[an_object_list->num_objects].key
     = an_object_list->copy_key(key);
-  an_object_list->scores[an_object_list->num_objects] = score;
-  an_object_list->values[an_object_list->num_objects] = object;
+  an_object_list->objects[an_object_list->num_objects].score = score;
+  an_object_list->objects[an_object_list->num_objects].value = object;
   (an_object_list->num_objects)++;
+}
+
+/*************************************************************************
+ * Sort the objects in the list.
+ *************************************************************************/
+static int object_compare
+  (const void* elem1,
+   const void* elem2)
+{
+  const double key1 = ((OBJECT_T *)elem1)->score;
+  const double key2 = ((OBJECT_T *)elem2)->score;
+
+  if (key1 <= key2) {
+    return(-1);
+  } else {
+    return(1);
+  }
+  return(0);
+}
+
+void sort_objects
+  (OBJECT_LIST_T* an_object_list)
+{
+  qsort((void *)(an_object_list->objects), 
+	an_object_list->num_objects, 
+	sizeof(OBJECT_T),
+	object_compare);
+
+  // Reset the counter to zero.
+  an_object_list->next_object = 0;
 }
 
 /*************************************************************************
@@ -109,8 +137,8 @@ void* retrieve_object
   int i_object;
 
   for (i_object = 0; i_object < an_object_list->num_objects; i_object++) {
-    if ((an_object_list->compare_keys)(key, an_object_list->keys[i_object])) {
-      return(an_object_list->values[i_object]);
+    if ((an_object_list->compare_keys)(key, an_object_list->objects[i_object].key)) {
+      return(an_object_list->objects[i_object].value);
     }
   }
   // If we didn't find it, return null pointer.
@@ -131,7 +159,8 @@ void* retrieve_next_object
     return(NULL);
   }
   else {
-    return(an_object_list->values[an_object_list->next_object++]);
+    fprintf(stderr, "Returning object %d.\n", an_object_list->next_object);
+    return(an_object_list->objects[an_object_list->next_object++].value);
   }
 }
 
@@ -148,11 +177,11 @@ void free_object_list
   }
 
   for (i_object = 0; i_object < a_list->num_objects; i_object++) {
-    (a_list->free_key)(a_list->keys[i_object]);
-    (a_list->free_object)(a_list->values[i_object]);
+    (a_list->free_key)(a_list->objects[i_object].key);
+    (a_list->free_object)(a_list->objects[i_object].value);
   }
-  myfree(a_list->keys);
-  myfree(a_list->values);
+  myfree(a_list->objects);
+  myfree(a_list->objects);
   myfree(a_list);
 }
 
