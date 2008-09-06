@@ -75,9 +75,28 @@
       </ul>
       <p><b>Output:</b></p>
       <p>
-      An XML file using the 
-      <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-      schema.
+      Beadstring will create a directory, named <code>beadstring_out</code> by default.
+      Any existing output files in the directory will be overwritten.
+      The directory will contain:
+      </p>
+      <ul>
+      <li>
+      An XML file named <code>beadstring.xml</code> using the 
+      <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a> schema.
+      </li>
+      <li>
+      An XML file named <code>model.xml</code> using the MEME_HMM schema.
+      </li>
+      <li>
+      An HTML file named <code>beadstring.html</code>
+      </li>
+      <li>
+      A plain text file named <code>beadstring.text</code>
+      </li>
+      </ul>
+      <p>
+      The default output directory can be overridden using the <code>--o</code> or <code>--oc</code>
+      options which are described below.
       </p>
       <p><b>Options:</b></p>
 
@@ -90,6 +109,8 @@
       <li><command-option name="max-seqs"/></li>
       <li><command-option name="model-file"/></li>
       <li><command-option name="no-search"/></li>
+      <li><command-option name="o"/></li>
+      <li><command-option name="oc"/></li>
       <li><command-option name="progress"/></li>
       <li><command-option name="score-file"/></li>
       <li><command-option name="verbosity"/></li>

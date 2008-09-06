@@ -68,7 +68,7 @@
       </li>
       </ul>
       <p>
-      The default can be overridden using the <code>--o</code> or <code>--oc</code>
+      The default output directory can be overridden using the <code>--o</code> or <code>--oc</code>
       options which are described below.
       </p>
       <p>
