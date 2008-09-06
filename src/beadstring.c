@@ -20,11 +20,12 @@
 #include "dp.h"             // Dynamic programming algorithms
 #include "fasta-io.h"       // Reading and writing FASTA files
 #include "fitevd.h"         // Functions for fitting an extreme value dist
+#include "io.h"             // File and directory utilites
 #include "log-hmm.h"        // Convert an HMM to or from log form. 
 #include "match.h"          // Find sequence to model match from traceback
 #include "metameme.h"       // Global Meta-MEME functions. 
 #include "meme-io.h"        // Read motifs from MEME output. 
-#include "mhmm.h"          // Scan a sequence db with HMM.
+#include "mhmm.h"           // Scan a sequence db with HMM.
 #include "mhmm-state.h"     // Data structure for HMMs. 
 #include "mhmms.h"          // Scan a sequence db with HMM.
 #include "motif.h"          // Data structure for holding motifs. 
@@ -48,6 +49,7 @@ enum path_values { SINGLE, ALL };
 // Structure for tracking beadstring command line parameters.
 typedef struct options {
 
+  char* output_dirname; /* Name of the output directory */
   char* meme_filename;    /* Name of file containg motifs. */
   char* seq_filename;     /* Name of file containg sequences. */
   char* bg_filename;      /* Name of file file containg background freq. */
@@ -56,6 +58,7 @@ typedef struct options {
   char* order_string;     /* Motif order and spacing. */
 
   BOOLEAN_T allow_weak_motifs;
+  BOOLEAN_T allow_clobber;
   BOOLEAN_T fim;              /* Represent spacers as free insertion modules? */
   BOOLEAN_T local_scoring;
   BOOLEAN_T motif_scoring;
@@ -494,48 +497,86 @@ void search_with_model(
 }
   
 /***********************************************************************
-  Write search results to file
+  Write results to files
  ***********************************************************************/
-void write_search_results(
-  FILE* output_file, 
+void write_results(
   MHMM_T* the_hmm, 
   BOOLEAN_T got_evd, 
   OPTIONS_T* options
 ) {
 
-  /***********************************************
-   * Print header information.
-   ***********************************************/
-  write_header(
-	       "beadstring",
-	       "Database search results",
-	       the_hmm->description,
-	       the_hmm->motif_file,
-	       NULL, // HMM
-	       options->seq_filename,
-	       output_file
-	       );
-
-  /***********************************************
-   * Sort and print the results.
-   ***********************************************/
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "\nSorting the E-values.\n");
+  // Setup output directory
+  if (create_output_directory(
+       options->output_dirname, 
+       options->allow_clobber, 
+       FALSE /* Don't print warning messages */
+      )
+    ) {
+    // Failed to create output directory.
+    die("Couldn't create output directory %s.\n", options->output_dirname);
   }
 
-  sort_and_print_scores(
-    FALSE, // print fancy 
-    TRUE,  // print_header, 
-    got_evd,
-    options->motif_scoring,
-    FALSE, // Don't print in mhmmscan format.
-    options->max_seq, // Maximum number of sequences to print
-    DEFAULT_OUTPUT_WIDTH,
-    options->e_threshold,
-    TRUE, // Sort output 
-    NULL, // FIXME: GFF output?
-    output_file
-  );
+  // If requested output model file
+  if (options->model_filename != NULL && !file_exists(options->model_filename)) {
+    // If a model file was specified and does not exit,
+    // we'll write the HMM to the model file.
+    // Create the paths to the output files
+    char *xml_path = make_path_to_file(options->output_dirname, options->model_filename);
+    write_mhmm_xml_to_file(the_hmm, xml_path);
+    myfree(xml_path);
+  }
+
+  // If search peformed output results of search
+  if (options->perform_search) {
+
+    // Create the paths to the output files
+    char *text_filename = "beadstring.txt";
+    char *text_path = make_path_to_file(options->output_dirname, text_filename);
+
+    // Open the XML file.
+    FILE *text_file = fopen(text_path, "w");
+    if (!text_file) {
+      die("Couldn't open file %s for output.\n", text_path);
+    }
+
+    /***********************************************
+     * Print header information.
+     ***********************************************/
+    write_header(
+      "beadstring",
+      "Database search results",
+      the_hmm->description,
+      the_hmm->motif_file,
+      NULL, // HMM
+      options->seq_filename,
+      text_file
+    );
+
+    /***********************************************
+     * Sort and print the results.
+     ***********************************************/
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(stderr, "\nSorting the E-values.\n");
+    }
+
+    sort_and_print_scores(
+      FALSE, // print fancy 
+      TRUE,  // print_header, 
+      got_evd,
+      options->motif_scoring,
+      FALSE, // Don't print in mhmmscan format.
+      options->max_seq, // Maximum number of sequences to print
+      DEFAULT_OUTPUT_WIDTH,
+      options->e_threshold,
+      TRUE, // Sort output 
+      NULL, // FIXME: GFF output?
+      text_file
+    );
+
+    fclose(text_file);
+    myfree(text_path);
+
+  }
 
 }
 
@@ -565,6 +606,8 @@ static void process_command_line(
     {"motif-pseudo", REQUIRED_VALUE},
     {"no-search", NO_VALUE},
     {"nspacer", REQUIRED_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
     {"order", REQUIRED_VALUE},
     {"pam", REQUIRED_VALUE},
     {"paths", REQUIRED_VALUE},
@@ -577,48 +620,51 @@ static void process_command_line(
     {"verbosity", REQUIRED_VALUE},
     {"zselo", NO_VALUE},
   };
-  int option_count = 26;
+  int option_count = 28;
   int option_index = 0;
 
   // Define the usage message.
-  char      usage[1000] = "";
-  strcat(usage, "USAGE: beadstring [options] <motif file> <sequence file>\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options related to input and output:\n");
-  strcat(usage, "     --bgfile <background file>\n");
-  strcat(usage, "     --e-thresh <float>\n");
-  strcat(usage, "     --maxseqs <int>\n");
-  strcat(usage, "     --model-file <model file>\n");
-  strcat(usage, "     --no-search\n");
-  strcat(usage, "     --progress <float>\n");
-  strcat(usage, "     --score-file <score file>\n");
-  strcat(usage, "     --verbosity 1|2|3|4|5 (default=2)\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options related to selecting motifs for the model:\n");
-  strcat(usage, "     --motif <string>\n");
-  strcat(usage, "     --motif-e-thresh <float>\n");
-  strcat(usage, "     --motif-p-thresh <float>\n");
-  strcat(usage, "     --order <string>\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options related to building the model:\n");
-  strcat(usage, "     --fim\n");
-  strcat(usage, "     --gap-extend <float>\n");
-  strcat(usage, "     --gap-open <float>\n");
-  strcat(usage, "     --motif-pseudo <float>\n");
-  strcat(usage, "     --nspacer <int>\n");
-  strcat(usage, "     --spacer-pseudo <float>\n");
-  strcat(usage, "     --trans-pseudo <float>\n");
-  strcat(usage, "     --zselo\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options related to scoring:\n");
-  strcat(usage, "     --allow-weak-motifs\n");
-  strcat(usage, "     --global\n");
-  strcat(usage, "     --pam <int>\n");
-  strcat(usage, "     --paths single|all\n");
-  strcat(usage, "     --p-score <float>\n");
-  strcat(usage, "\n");
+  char usage[] = 
+    "USAGE: beadstring [options] <motif file> <sequence file>\n"
+     "\n" 
+     "   Options related to input and output:\n"
+     "     --bgfile <background file>\n"
+     "     --e-thresh <float>\n"
+     "     --maxseqs <int>\n"
+     "     --model-file <model file>\n"
+     "     --no-search\n"
+     "     --oc <output dir> (default=fimo_out)\n" 
+     "     --output-pthresh <float> (default 1e-4)\n"
+     "     --progress <float>\n"
+     "     --score-file <score file>\n"
+     "     --verbosity 1|2|3|4|5 (default=2)\n"
+     "\n"
+     "   Options related to selecting motifs for the model:\n"
+     "     --motif <string>\n"
+     "     --motif-e-thresh <float>\n"
+     "     --motif-p-thresh <float>\n"
+     "     --order <string>\n"
+     "\n"
+     "   Options related to building the model:\n"
+     "     --fim\n"
+     "     --gap-extend <float>\n"
+     "     --gap-open <float>\n"
+     "     --motif-pseudo <float>\n"
+     "     --nspacer <int>\n"
+     "     --spacer-pseudo <float>\n"
+     "     --trans-pseudo <float>\n"
+     "     --zselo\n"
+     "\n"
+     "   Options related to scoring:\n"
+     "     --allow-weak-motifs\n"
+     "     --global\n"
+     "     --pam <int>\n"
+     "     --paths single|all\n"
+     "     --p-score <float>\n"
+     "\n";
 
   /* Make sure various options are set to NULL or defaults. */
+  options->output_dirname = "beadstring_out";
   options->meme_filename = NULL;
   options->bg_filename = NULL;
   options->score_filename = NULL;
@@ -626,6 +672,7 @@ static void process_command_line(
   options->model_filename = NULL;
   options->order_string = NULL;
   options->allow_weak_motifs = FALSE;
+  options->allow_clobber = TRUE;
   options->fim = FALSE;
   options->local_scoring = TRUE;
   options->motif_scoring = TRUE; // Always do this (not really an option).
@@ -678,6 +725,12 @@ static void process_command_line(
       options->model_filename = option_value;
     } else if (strcmp(option_name, "no-search") == 0) {
       options->perform_search = FALSE;
+    } else if (strcmp(option_name, "o") == 0) {
+      options->output_dirname = option_value;
+      options->allow_clobber = FALSE;
+    } else if (strcmp(option_name, "oc") == 0) {
+      options->output_dirname = option_value;
+      options->allow_clobber = TRUE;
     } else if (strcmp(option_name, "progress") == 0) {
       options->progress = atof(option_value);
     } else if (strcmp(option_name, "score-file") == 0) {
@@ -776,19 +829,15 @@ int main(int argc, char *argv[]) {
     // If a model file was not specifed or does not exist, we'll 
     // build the HMM from motif occurrences.
     the_hmm = build_linear_model(&options);
-    if (options.model_filename != NULL) {
-      // If a model file was specified and does not exit,
-      // we'll write the HMM to the model file.
-      write_mhmm_xml_to_file(the_hmm, options.model_filename);
-    }
   }
 
   // Perform the actual search.
+  BOOLEAN_T got_evd = FALSE;
   if (options.perform_search) {
-    BOOLEAN_T got_evd = FALSE;
     search_with_model(the_hmm, &got_evd, &options);
-    write_search_results(stdout, the_hmm, got_evd, &options);
   }
+
+  write_results(the_hmm, got_evd, &options);
 
   // Print the program parameters.
   printf("Program parameters for beadstring\n");
