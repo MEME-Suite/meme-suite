@@ -548,7 +548,6 @@ BOOLEAN_T read_mhmm_xml_file(
   if (mhmm_doc == NULL) {
     xmlFreeParserCtxt(ctxt);
     xmlCleanupParser();
-    fprintf(stderr, "Failed to parse %s as an XML document.\n", model_filename);
     // It may be an old plain-text file.
     return FALSE;
   } else {
