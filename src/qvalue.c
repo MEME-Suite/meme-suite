@@ -138,7 +138,8 @@ double estimate_pi_zero
 		       / (double)NUM_LAMBDA) * MAX_LAMBDA;
 
       // Get a simple estimate of pi_zero with a fixed lambda.
-      double pi_zero = estimate_pi_zero_fixed_lambda(lambda, p_values);
+      double pi_zero = estimate_pi_zero_fixed_lambda(lambda, 
+						     bootstrapped_pvalues);
 
       // Estimated mean-squared error.
       // See Equation (28) in Storey (2002). 
