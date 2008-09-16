@@ -558,6 +558,7 @@ static EVD_SET fitexp(
   double gc_mid;				// Mean of previous GC range.
   double gc_hi;					// Max of previous GC range.
   EVD_SET evd_set;				// Return.
+  evd_set.evds = NULL; // Initialize evds
 
   // In case of error.
   evd_set.n = 0;
@@ -711,6 +712,7 @@ static EVD_SET ml_evd(
   int max_t = score_set.max_t;		/* maximum target length */
   int *t_hist = NULL;			/* histogram of target lengths */
   EVD_SET evd_set;			/* return value */
+  evd_set.evds = NULL;   /* Initialize evds member */
   EVD *evds = NULL;			/* array of EVDs */
   EVD evd_init;				/* initial EVD */
   int nranges = n/size + 1;		/* maximum number of length ranges */
@@ -1427,6 +1429,7 @@ extern EVD_SET fit_score_distribution(
 ) 
 {
   EVD_SET evd_set;
+  evd_set.evds = NULL; // Initialize evds member
 
   // Fit the appropriate distribution to scores and lengths.
   if (exponential) {

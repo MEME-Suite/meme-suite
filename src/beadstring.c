@@ -193,6 +193,7 @@ void search_with_model(
   BOOLEAN_T use_pvalues = FALSE;
   BOOLEAN_T both_strands = FALSE;
   EVD_SET evd_set;      // EVD data structure 
+  evd_set.evds = NULL;  // Initialize pointer to evds.
 
   /***********************************************
    * Set up the model.
