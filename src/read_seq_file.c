@@ -320,7 +320,7 @@ static SAMPLE *create_sample(
   } else {
     new1->z = (double *) mymalloc((length+1) * (int) sizeof(double));
   }
-  //create_2array(new1->sz, double, 2, length);
+  // FIXME: put log_psp here
   for (i=0; i<length; i++) { 
     int c = (int) sequence[i];
     int e = hash(c);
