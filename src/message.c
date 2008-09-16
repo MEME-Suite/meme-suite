@@ -189,17 +189,20 @@ void save_theta_ptrs(MODEL *model, int save_or_restore)
 {
   static THETA saved_theta;
   static THETA saved_logtheta;
+  static THETA saved_logtheta_rc;
   static THETA saved_obs;
   static P_PROB saved_maxima;
 
   if (save_or_restore == 1) { 		/* Save the theta matrix pointer */
     saved_theta = model->theta;
     saved_logtheta = model->logtheta;
+    saved_logtheta_rc = model->logtheta_rc;
     saved_obs = model->obs;
     saved_maxima = model->maxima;
   } else {
     model->theta = saved_theta;
     model->logtheta = saved_logtheta;
+    model->logtheta_rc = saved_logtheta_rc;
     model->obs = saved_obs;
     model->maxima = saved_maxima;
     Resize(model->maxima, model->nsites_dis, p_prob);

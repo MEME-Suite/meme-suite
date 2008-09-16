@@ -129,8 +129,9 @@ extern MODEL *create_model(
   model->invcomp = invcomp;
 
   /* add one extra column in case model is a palindrome */
-  create_2array(model->theta, double, max_w+1, alength+1);	/* X */
-  create_2array(model->logtheta, double, max_w+1, alength+1);	/* X */
+  create_2array(model->theta, double, max_w+1, alength+1);
+  create_2array(model->logtheta, double, max_w+1, alength+1);
+  create_2array(model->logtheta_rc, double, max_w+1, alength+1);
   create_2array(model->obs, double, max_w+1, alength);
   model->maxima = NULL;
   model->w = 0;
@@ -231,31 +232,33 @@ extern SITE *get_sites(
   if (mtype==Oops || mtype==Zoops) {	/* (Z)OOPS model */
 
     for (i=0; i<n_samples; i++) {	/* sequence */
-      SAMPLE *sample = samples[i];	/* sample */
-      int lseq = sample->length;	/* length of sequence */
+      SAMPLE *s = samples[i];		/* sample */
+      int lseq = s->length;		/* length of sequence */
       double max_zij = -1;		/* flag no z_ij found */
-      int max_j = -1;			/* position of site */
-      double **sz = sample->sz;		/* sz_i */
+      int best_j = 0;			/* position of site (1..m) */
+      double *zi = s->z;		// z_i[j], j in [-lseq...+lseq]
 
       if (lseq < w) continue;		/* sequence to short for motif */
 
       /* find maximum z_ij */
       for (j=0; j<lseq-w+1; j++) {	/* position */
-        double zij = sample->z[j];	/* z_ij */
+        int k = j+1;			// Z_i = k
+        double zij = invcomp ? MIN(1.0,Zi(-k)+Zi(k)) : Zi(k);
         if (zij > max_zij) {		/* bigger found */
           max_zij = zij;
-          max_j = j;
+          best_j = j;
         }
-      } /* position */
+      } // Z_i = j
 
       /* record site */
       if ((max_zij && mtype == Oops) || max_zij > 0.5) {	/* site found */
         if (nsites % 100 == 0) Resize(sites, nsites+101, SITE);
         sites[nsites].seqno = i;
-        sites[nsites].pos = max_j;
+        sites[nsites].pos = best_j;
         sites[nsites].zij = max_zij;
-        /* on reverse complement strand? */
-        sites[nsites].invcomp = (invcomp && sz[1][max_j]>sz[0][max_j]) ? 1 : 0;
+        int best_k = best_j + 1;		// Z_i = best_k
+        // on reverse complement strand?
+        sites[nsites].invcomp = (invcomp & (Zi(-best_k)>Zi(best_k))); 
         if (max_zij > best_z) {
           *best_site = nsites;
           best_z = max_zij;
@@ -268,22 +271,23 @@ extern SITE *get_sites(
   } else {				/* TCM model */
 
     for (i=0; i<n_samples; i++) {	/* sequence */
-      SAMPLE *sample = samples[i];	/* sample */
-      int lseq = sample->length;	/* length of sequence */
-      double **sz = sample->sz;		/* sz_i */
+      SAMPLE *s = samples[i];		/* sample */
+      int lseq = s->length;		/* length of sequence */
+      double *zi = s->z;		// z_i[j], j in [-lseq...+lseq]
 
       if (lseq < w) continue;		/* sequence to short for motif */
 
       /* find all z_ij > 0.5 */
       for (j=0; j<lseq-w+1; j++) {	/* position */
-        double zij = sample->z[j];	/* z_ij */
+        int k = j+1;			// Z_i = k
+        double zij = invcomp ? MIN(1.0,Zi(-k)+Zi(k)) : Zi(k);	/* z_ij */
         if (zij > 0.5) { 		/* record site */
 	  if (nsites % 100 == 0) Resize(sites, nsites+101, SITE);
 	  sites[nsites].seqno = i;
 	  sites[nsites].pos = j;
 	  sites[nsites].zij = zij;
 	  /* on reverse complement strand? */
-	  sites[nsites].invcomp = (invcomp && sz[1][j]>sz[0][j]) ? 1 : 0;
+	  sites[nsites].invcomp = (invcomp && (Zi(-k)>Zi(k)));
 	  if (zij > best_z) {
 	    *best_site = nsites;
 	    best_z = zij;

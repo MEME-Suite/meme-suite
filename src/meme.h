@@ -94,6 +94,10 @@ typedef enum {LLR_POP, LLR, Likelihood, Class, GLAM} GLOB_OBJ_FN;
 /* type of point-wise branching moves to carry out */
 typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 
+// encapsulate how the [-m,...,-1,0,1,...,m] range of Z_i is stored
+// The pointer to zi is offset to point to Z_i=0 
+#define Zi(j) (zi[(j)])
+
 /* possible sites for a dataset, width combination */
 #define ps(d, w) MAX((d)->n_samples,((d)->total_res-((d)->n_samples * ((w)-1))))
 
@@ -136,7 +140,6 @@ typedef struct sample {
   int **pY;     /* p(Y_j | theta_g) scratch spaces */
   char *pYic;     /* pY2 > pY1 (site on ic strand if != 0) */
   double *z;      /* tlb 6-21-99; E[z_ij] */
-  double **sz;      /* tlb 6-21-99; E[sz_ijk] */
   double *counts;   /* counts of each character (X causes frac.) */
   double *logcumback;   /* log cumulative background probabilities:
            logcumback[i] = 0, i=1
@@ -155,6 +158,7 @@ typedef double **THETA;
 #define logtheta(b, c)    theta_ref(logtheta, b, c)
 #define logtheta0(b, c)   theta_ref(logtheta0, b, c)
 #define logtheta1(b, c)   theta_ref(logtheta1, b, c)
+#define logtheta1_rc(b, c) theta_ref(logtheta1_rc, b, c)
 #define obs(b, c)   theta_ref(obs, b, c)
 #define obs1(b, c)    theta_ref(obs1, b, c)
 
@@ -183,6 +187,7 @@ typedef struct Model {
   int w;      /* width of motif */
   THETA theta;      /* motif frequencies */
   THETA logtheta;   /* log of theta */
+  THETA logtheta_rc;   /* log of reverse-complement of theta */
   THETA obs;      /* observed frequencies */
   double lambda;    /* lambda */
   double lambda_obs;    /* observed lambda */

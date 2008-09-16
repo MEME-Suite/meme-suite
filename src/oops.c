@@ -1,29 +1,12 @@
 /*
  * $Id$
  * 
- * $Log$
- * Revision 1.4  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.3.4.1  2006/01/24 20:44:08  nadya
- * update copyright
- *
- * Revision 1.3  2006/01/09 02:47:09  tbailey
- * Fixed bug in e_step: put parentheses around conditional in
- * 	double log_pXijtheta = LOG(not_o[j]) + (conditional)
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:23:52  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
- */
+*/
 
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 1994-2006, The Regents of the University of California    *
+*	Copyright 1994-2008, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -77,7 +60,6 @@ void m_step(
   THETA obs = model->obs;		/* observed frequencies of motif */
   int w = model->w; 			/* width of motif */
   BOOLEAN invcomp = model->invcomp;	/* use reverse complement strand, too */
-  int ndir = invcomp ? 2 : 1;		/* number of strands */
   int alength = dataset->alength;	/* length of alphabet */
   int n_samples = dataset->n_samples;	/* number of sequences in dataset */
   SAMPLE **samples = dataset->samples;	/* samples */
@@ -101,44 +83,54 @@ void m_step(
      site positions 
   */
   /* get the expected COUNTS, $c_k$ */
-  for (i=0; i < n_samples; i++) { 		/* sequence */
-    SAMPLE *s = samples[i];			/* array of samples */
-    int lseq = s->length;			/* length this seq */
-    double sw = s->sw;				/* sequence weight */
-    double *lcb = s->logcumback;		/* cumulative backgnd. prob. */
-    double qi = 0;				/* sum of z_ij */
-    int last_j = lseq-w;			/* last site start */
-
-    if (lseq < w) continue;			/* skip sequence; too short */
+  for (i=0; i<n_samples; i++) { 	/* sequence */
+    SAMPLE *s = samples[i];		/* array of samples */
+    int lseq = s->length;		/* length this seq */
+    double sw = s->sw;			/* sequence weight */
+    double *lcb = s->logcumback;	/* cumulative backgnd. prob. */
+    double qi = 0;			/* sum of z_ij */
+    int m = lseq - w + 1;		// number of positions for site
+    double *zi = s->z;			// zi[j], j in [-lseq...+lseq]
+    if (lseq < w) continue;		/* skip sequence; too short */
 
     /* get the counts on the two strands (DNA) */
-    for (k=0; k<ndir; k++) {			/* strand direction */
-      BOOLEAN ic = (k==1);			/* doing - strand */
-      double *szik = s->sz[k];			/* sz_ik */
-      
-      for (j=0; j<=last_j; j++) {		/* site start */
-        int off = ic ? lseq-w-j : j;		/* - strand offset from rgt. */
-        char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
-	double z = szik[j] * sw;		/* weight for motif */
+    for (k=0, j=1; k<m; k++,j++) {	// k=seq. pos., j: Z_ij = 1 (Z_i = j)
+      char *r;				// for speed
+      double z;				// weighted Pr(Z_ij=1 | X_i, \phi)
 
-	/* calculate: E[theta | X, z] */
-        for (ii=0; ii<w; ii++) {		/* position in sequence */
-	  int r = res[ii];
-          if (r<alength) {			/* normal letter */
-	    obs(ii, r) += z;			/* motif counts */
-          } else { 				/* 'X': spread z over all */
-            for (jj=0; jj<alength; jj++) obs(ii, jj) += z * back[jj];
-          }
+      //
+      // calculate: E[theta | X, z] 
+      //
+
+      // positive strand contribution
+      int off = k;			// + strand offset from left
+      z = Zi(j) * sw;			// weighted Pr(Z_ij=1 | X_i, \phi)
+      for (ii=0,r=s->res+off; ii<w; ii++,r++) {		/* position */
+	if (*r<alength) {		/* normal letter */
+	  obs(ii, (int) *r) += z;	/* motif counts */
+	} else { 			/* 'X': spread z over all */
+	  for (jj=0; jj<alength; jj++) obs(ii, jj) += z * back[jj];
+	}
+      } /* sequence position */
+      loglike0 += z * Log_back(lcb, k, w);	// Pr(sites | \theta0)
+      qi += z;					/* sum of z_ij */
+
+      // negative strand contribution
+      if (invcomp) {
+        int off = lseq-w-k;		// - strand offset from right
+        z = Zi(-j) * sw;		// weighted Pr(Z_ij=1 | X_i, \phi)
+	for (ii=0,r=s->resic+off; ii<w; ii++,r++) {	/* position */
+	  if (*r<alength) {		/* normal letter */
+	    obs(ii, (int) *r) += z;	/* motif counts */
+	  } else { 			/* 'X': spread z over all */
+	    for (jj=0; jj<alength; jj++) obs(ii, jj) += z * back[jj];
+	  }
 	} /* sequence position */
+        loglike0 += z * Log_back(lcb, k, w);	// Pr(sites | \theta0)
+        qi += z;				/* sum of z_ij */
+      } // invcomp
 
-	/* 
-	  calculate log-likelihood of sites under background model
-	*/
-        loglike0 += z * Log_back(lcb, j, w);
-
-	qi += z;				/* sum of z_ij */
-      } /* site start */
-    } /* strand */
+    } /* Z_i = j */
 
     q += qi;					/* $Q$; sum of q_i */
   }
@@ -218,97 +210,104 @@ double e_step(
   int i, j, k, ii;
   MTYPE mtype = model->mtype;		/* type of model */
   THETA logtheta1 = model->logtheta;	/* motif log(theta) */
+  THETA logtheta1_rc = model->logtheta_rc;/* motif log(theta) rev. comp. */
   int w = model->w;			/* width of motif */
   int n_samples = dataset->n_samples;	/* number of sequences */
   BOOLEAN invcomp = model->invcomp;	/* use reverse complement strand, too */
-  int ndir = invcomp ? 2 : 1;		/* number of strands */
-  double log_sigma = log(1.0/ndir);	/* log \sigma */
-  double lambda = (mtype==Zoops) ? model->lambda : 0;	/* lambda */
-  double gamma = (mtype==Zoops) ? MIN(1.0,(lambda*wps(dataset,w))/n_samples) : 0;
-  double log_1mgamma = (mtype==Zoops) ? LOG(1.0 - gamma) : 0;
-  double logpX;				/* log Pr(X | \theta) */
+  double gamma = 1.0;			// Pr(Z_i != 0)
+  double log_1mgamma;			// log (1-\gamma)
+  double logpX;				/* log Pr(X | \phi) */
 
   /* E step */
+
+  // set up values of sequence model parameters
+  if (mtype==Oops) {
+    gamma = 1.0;
+  } else if (mtype==Zoops) {
+    // value of gamma takes into account sequence weighting
+    double weighted_m = wps(dataset,w)/n_samples;
+    gamma = MIN(1.0,(model->lambda*weighted_m));
+  }
+  log_1mgamma = LOG(1.0 - gamma);
 
   convert_theta_to_log(model, dataset);	/* convert theta to log(theta) */
 
   /* calculate all the posterior offset probabilities */
-  logpX = 0.0;				/* prob X given theta */
+  logpX = 0.0;				/* prob X given \phi */
   for (i=0; i < n_samples; i++){	/* sequence */
     SAMPLE *s = dataset->samples[i]; 	/* sequence struct */
     int lseq = s->length;		/* length of the sequence */
     int m = lseq - w + 1;		/* number of possible sites */
-    double *zi = s->z;			/* Pr(z_ij=1 | X_i, \theta) */ 
-    double *not_o = s->not_o;		/* Pr(v_ij = 1) */
-    double *lcb = s->logcumback;	/* cumulative background probability */
-    double log_gamma =  (m && mtype==Oops) ? -LOG((double)m) : 0;/* log (1/m) */
-    double log_lambda = (m && mtype==Zoops) ? LOG(gamma / m) : 0;/* exact */
-    double log_pXitheta;		/* log Pr(X_i | theta) */
+    double *zi = s->z;			/* log Pr(Z_i=j | X_i, \phi) */ 
+    double *not_o = s->not_o;		/* Pr(V_ij = 1) */
+    double *lcb = s->logcumback;	/* log cumulative bkg. probability */
+    double log_Pij = 0;			// log Pr(Z_i=j)
+    double log_gamma = LOG(gamma);	// log Pr(Z_i != 0)
+    double log_pXijtheta1 = 0;		// log Pr(X_i | Z_i > 0, \theta1)
+    double log_pXijtheta1n = 0;		// log Pr(X_i | Z_i < 0, \theta1)
+    double log_pXiphi;			// log Pr(X_i | \phi)
 
     if (lseq < w) continue;		/* skip sequence; too short */
 
-    /* calculate probabilities for each strand direction */
-    for (k=0; k<ndir; k++) {			/* strand */
-      BOOLEAN ic = (k==1);			/* doing - strand */
-      double *szik = s->sz[k];		/* Pr(X_i | z_ij=1, s_ijk=1, \theta) */
-
-      /* calculate P(X_i | z_ij=1, \phi) */
-      for (j=0; j<m; j++) {			/* site start */
-        /* sum_j=1^m sum_k=0^ndir-1 Pr(X_i | z_ij=1, s_ijk=1, \phi) =
-		log Pr(X_i | z_ij=1, s_ijk=1 \phi) */
-	double log_pXijtheta = LOG(not_o[j]) + 
-          ((mtype==Oops) ? log_sigma+log_gamma : log_sigma+log_lambda);
-	int off = ic ? lseq-w-j : j; 	/* - strand offset from rgt. */
-        char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
-
-	/* calculate the probability of positions outside of the site */
-        log_pXijtheta += lcb[lseq] - Log_back(lcb, j, w);
-
-	/* calculate the probability of positions in the site */
-	for (ii=0; ii<w; ii++) log_pXijtheta += logtheta1(ii, (int) res[ii]);
-
-        /* set log szik to: 
-          Pr(X_i | z_ij=1, s_ijk=1, \theta) \sigma (\gamma or \lambda)
-        */
-	szik[j] = log_pXijtheta;
-
-        /* set log z_ij to: 
-          sum_k=0^ndir-1 Pr(X_i|z_ij=1,s_ijk=1,\theta)\sigma(\gamma or \lambda)
-        */
-        zi[j] = !ic ? log_pXijtheta : MEME_LOG_SUM(zi[j], log_pXijtheta);
-      } /* site start */  
-    } /* strand */
-
-    /* compute Pr(X_i | \phi) */
-    log_pXitheta = (mtype==Oops) ? LITTLE : lcb[lseq] + log_1mgamma;
-    for (j=0; j < m; j++) {			/* site start */
-      log_pXitheta = MEME_LOG_SUM(log_pXitheta, zi[j]);
+    // Initialize positional prior
+    if (mtype==Oops || mtype==Zoops) {
+      if (m>0) { 
+        log_Pij = invcomp ? -LOG(2.0*m) : -LOG((double)m);
+      } 
     }
 
+    // initialize log Pr(X_i | \phi)
+    log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + log_1mgamma;
+
+    /* calculate P(X_i | Z_i=j, \phi) */
+    for (k=0, j=1; k<m; k++,j++) {	// k=seq. pos., j: Z_ij = 1 (Z_i = j)
+      
+      // Initialize log Pr(X_i | j>1, \theta1)
+      // with erasing, priors and probability outside of site
+      double init = lcb[lseq] - Log_back(lcb, k, w) + LOG(not_o[k]) + log_gamma;
+      log_pXijtheta1 = init + log_Pij;
+      // Set initial value of log Pr(X_i | j<1, \theta1) to be same as j>1
+      // FIXME: this will change if P_i,j != P_i,-j
+      if (invcomp) log_pXijtheta1n = log_pXijtheta1;
+
+      //
+      // calculate the probability of positions in the site on both strands
+      // and use to compute z_ij and Pr(X_i | \phi)
+      // z_ij = Pr(X_i | j<0, Z_ij=1 (Z_i=j), \theta1) \gamma P_ij
+      //
+      char *res = s->res+k;
+      // positive strand
+      for (ii=0; ii<w; ii++) log_pXijtheta1 += logtheta1(ii, (int) res[ii]);
+      Zi(j) = log_pXijtheta1; 
+      log_pXiphi = MEME_LOG_SUM(log_pXiphi, Zi(j));
+      // negative strand
+      if (invcomp) {
+	for (ii=0; ii<w; ii++) log_pXijtheta1n += logtheta1_rc(ii,(int)res[ii]);
+        Zi(-j) = log_pXijtheta1n;
+        log_pXiphi = MEME_LOG_SUM(log_pXiphi, Zi(-j));
+      }
+
+    } // position in sequence
+
     /* calculate logpX = \sum_{i=1}^n Pr(X_i | \phi) */
-    logpX += log_pXitheta;
+    logpX += log_pXiphi;
 
-    /* sz_ijk and z_ij: normalize, delog and account for erasing
-      1) Pr(z_ij=1, s_ijk=1 | X_i, \phi) \approx
-           P(z_ij=1, s_ijk=1 | X_i, \phi) P(v_ij = 1) 
-      2) P(z_ij=1 | X_i, \phi, V) = sum_k Pr(z_ij=1, s_ijk=1 | X_i, \phi)
-    */
-    for (k=0; k<ndir; k++) {		/* strand */
-      double *szik = s->sz[k];		/* Pr(X_i | z_ij=1, s_ijk=1, \phi) */
+    //  change zi to Pr(Z_i=j | X_i, \phi) (from Pr(X_i | Z_i=j, \phi) )
+    //  by normalizing, de-logging and accounting for erasing
+    for (k=0, j=1; k<m; k++,j++) {	// k=seq. pos., j: Z_ij = 1 (Z_i = j)
+      Zi(j) = exp(Zi(j) - log_pXiphi) * not_o[k];
+      if (invcomp) Zi(-j) = exp(Zi(-j) - log_pXiphi) * not_o[k];
+    } /* position in Z_i */  
 
-      for (j=0; j<m; j++) {		/* site start */
-        szik[j] = exp(szik[j] - log_pXitheta) * not_o[j];
-        zi[j] = (k==0) ? szik[j] : zi[j] + szik[j];
-      } /* site */
-
-    } /* strand */
-
-    for (j=m; j<lseq; j++) {		/* tail of sequence */
-      zi[j] = 0;
+    // Set z_ij for positions motif won't fit to 0
+    for (j=m+1; j<=lseq; j++) {		// j: Z_ij = 1 (Z_i = j)
+      Zi(j) = 0;
+      if (invcomp) Zi(-j) = 0;
     }
 
   } /* sequence */
 
+  // convert to base-2 logarithms
   return logpX/log(2.0);
 } /* e_step */
 
@@ -317,6 +316,7 @@ double e_step(
 	convert_theta_to_log
 
 	Convert theta to log(theta) and include Pr(X).
+	Create a reverse-complement version, too.
 */
 /**********************************************************************/
 extern void convert_theta_to_log(
@@ -327,6 +327,7 @@ extern void convert_theta_to_log(
   int i, j;
   THETA theta = model->theta;			/* theta */
   THETA logtheta = model->logtheta;		/* log(theta) */
+  THETA logtheta1_rc = model->logtheta_rc;	/* log(theta) reverse compl. */
   int w = model->w;				/* width */
   int alength = dataset->alength;		/* length of alphabet */
   double *back = dataset->back;			/* background freqs */
@@ -334,8 +335,16 @@ extern void convert_theta_to_log(
   for (i=0; i<w; i++) {				/* position */
     for (j=0; j<alength; j++) {			/* letter */
       logtheta(i, j) = LOGL(theta(i,j));
+      if (model->invcomp) {
+        int ic = dnahash(comp_dna(unhash(j)));
+        logtheta1_rc(w-i-1, ic) = logtheta(i,j);
+      }
     }
     logtheta(i, j) = LOGL(back[j]);		/* Pr(X) */
+    if (model->invcomp) {
+      int ic = dnahash(comp_dna(unhash(j)));
+      logtheta1_rc(w-i-1, ic) = logtheta(i,j);
+    }
   }
 } /* convert_theta_to_log */
 

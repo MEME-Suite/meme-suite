@@ -134,26 +134,27 @@ extern void set_z (
   P_PROB maxima = model->maxima;		/* the maxima positions */
   int n_samples = dataset->n_samples;		/* number of sequences */
   SAMPLE **samples = dataset->samples;		/* sequences */
+  BOOLEAN invcomp = model->invcomp;
 
-  /* set all z and sz to 0 */
+  /* set all z to 0 */
   for (i=0; i<n_samples; i++) {			/* sequence */
     SAMPLE *s = samples[i];			/* sample i */
     int lseq = s->length;			/* length of sequence */
-    double *zi= s->z;				/* z */
-    double **szi= s->sz;			/* sz */
-    for (j=0; j<lseq; j++) {
-      zi[j] = szi[0][j] = szi[1][j] = 0;
+    int min_j = invcomp ? -lseq : 0;		// minimum Z_i
+    int max_j = lseq;				// maximum Z_i
+    double *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
+    for (j=min_j; j<=max_j; j++) {		// Z_i = j
+      Zi(j) = 0;
     }
   }
 
-  /* set z and sz to 1 for selected sites */
+  /* set z 1 for selected sites */
   for (i=0; i<nsites; i++) {
     SAMPLE *s = samples[maxima[i].x];		/* sample */
     int y = maxima[i].y;			/* position of site */
-    double *zi= s->z;				/* z */
-    double **szi= s->sz;			/* sz */
-    zi[y] = 1.0;
-    if (maxima[i].ic) szi[1][y] = 1.0; else szi[0][y] = 1.0;
+    double *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
+    int j = maxima[i].ic ? -(y+1) : y+1;	// value of Z_i
+    Zi(j) = 1.0;
   }
 
 } /* set_z */
@@ -184,9 +185,7 @@ static void set_pY(
     SAMPLE *s = samples[i];			/* sequence i */
     int lseq = s->length;			/* sequence length */
     int last_j = lseq-w;			/* last start */
-    double *z = s->z;				/* z */
-    double *sz1 = s->sz[0];			/* + strand */
-    double *sz2 = s->sz[1];			/* - strand */
+    double *zi = s->z;				// zi[j], j in [-lseq...+lseq] 
     double sw = s->sw;				/* weight of sequence */
     int *pY = s->pY[0];				/* p(Y_j | theta_1) both */
     char *pYic = s->pYic;			/* site on - strand */
@@ -200,7 +199,7 @@ static void set_pY(
     }
     for (j=0; j<lseq; j++) {			/* site start */
       int jj = j + off;				/* new site start */
-      double zj, sz1j, sz2j;			/* rounded z's */
+      int k = jj+1;				// Z_i = k
 
       if (jj<0 || jj>last_j) continue;
 
@@ -212,26 +211,21 @@ static void set_pY(
       } 
 
       /* not using inverse strand, too? */
-      zj = z[j];
-      if (!invcomp) {				/* use z */
-        pY[jj] = INT_LOG(sw * zj);
+      if (!invcomp) {
+        pY[jj] = INT_LOG(sw * Zi(k));
         pYic[jj] = '\0';			/* site on + strand */
         continue;
       } 
 
       /* using inverse complement strand, too */
-      sz1j = sz1[j];
-      sz2j = sz2[j];
-      if (pal) {				/* use z (sum of sz1 and sz2)*/
-        pY[jj] = INT_LOG(sw * zj);
-        pYic[jj] = (sz2j > sz1j) ? '\1' : '\0';	/* choose strand */
-      } else if (sz2[j] > sz1[j]) {		/* use sz2 */
-        pY[jj] = INT_LOG(sw * sz2j);
-        pYic[jj] = '\1'; 			/* site on - strand */
-      } else {					/* use sz1 */	
-        pY[jj] = INT_LOG(sw * sz1j);
-        pYic[jj] = '\0'; 			/* site on + strand */
+      if (pal) {				// use sum of Zi(-k)+Zi(k)
+        pY[jj] = INT_LOG(sw * MIN(1.0,(Zi(-k)+Zi(k))));	// FIXME??
+      } else if (Zi(-k) > Zi(k)) {		// - strand
+        pY[jj] = INT_LOG(sw * Zi(-k));
+      } else {					// + strand
+        pY[jj] = INT_LOG(sw * Zi(k));
       }
+      pYic[jj] = (Zi(-k) > Zi(k)) ? '\1' : '\0';	/* choose strand */
 
     } /* site start */
 
@@ -308,8 +302,11 @@ extern double discretize(
   for (i=0; i<n_maxima; i++) {
     int x = model->maxima[i].x;
     SAMPLE *s = dataset->samples[x];
+    double *zi = s->z;				// Zi[j], j in [-lseq...+lseq]
     int y = model->maxima[i].y;
-    RND(s->z[y], 11, model->maxima[i].prob);
+    int j = y + 1;				// Z_i = j
+    double z = invcomp ? MIN(1.0,Zi(-j)+Zi(j)) : Zi(j);
+    RND(z, 11, model->maxima[i].prob);
   }
   qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
 #ifdef DEBUG

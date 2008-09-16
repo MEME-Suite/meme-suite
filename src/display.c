@@ -1044,7 +1044,7 @@ extern void print_zij(
   MODEL *model        /* the model */
 )
 {
-  int i, j, k;
+  int i, j;
   int n_samples = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
   FILE *out=stdout;
@@ -1052,25 +1052,33 @@ extern void print_zij(
   fprintf(out, "z_ij: lambda=%f ll=%f\n", model->lambda, model->ll);
   for (i=0; i<n_samples; i++) {     /* sequence */
     int lseq = samples[i]->length;
+    double *zi = samples[i]->z;		// zi[j], j in [-lseq...+lseq]
     int w = model->w;
     fprintf(out, ">%s\nz : ", samples[i]->sample_name);
-    for (j=0; j<lseq-w+1; j++) {    /* position */
-      int zij = NINT(10 * samples[i]->z[j]);  /* round z */
+    for (j=0; j<lseq-w+1; j++) {    	/* position */
+      int k = j+1;			// Z_i = k
+      double z = model->invcomp ? MIN(1.0,Zi(-k)+Zi(k)) : Zi(k);
+      int zij = NINT(10 * z);  /* round z */
       fprintf(out, "%1x", zij);
-      /*fprintf(out, "%11.8g ", samples[i]->z[j]);*/
+    } // position
+    // print s0 and s1 for backwards compatibility
+    if (model->invcomp) {
+      fprintf(out, "\ns0: ");
+      for (j=0; j<lseq-w+1; j++) {    	/* position */
+	int k = j+1;			// Z_i = k
+	double z = Zi(k);
+	int zij = NINT(10 * z);  /* round z */
+	fprintf(out, "%1x", zij);
+      } // position
+      fprintf(out, "\ns1: ");
+      for (j=0; j<lseq-w+1; j++) {    	/* position */
+	int k = j+1;			// Z_i = k
+	double z = Zi(-k);
+	int zij = NINT(10 * z);  /* round z */
+	fprintf(out, "%1x", zij);
+      } // position
     }
     fprintf(out, "\n");
-    /* print sz if more than one strand */
-    if (model->invcomp) {
-      for (k=0; k<2; k++) {
-        printf("s%d: ", k);
-  for (j=0; j<lseq-w+1; j++) {    /* position */
-    int sijk = NINT(10 * samples[i]->sz[k][j]); /* round sz */
-    printf("%1x", sijk);
-  } /* site */
-        printf("\n");
-      } /* strand */
-    }
   } /* sequence */
   printf("\n");
 } /* print_zij */

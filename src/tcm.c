@@ -58,117 +58,108 @@ double tcm_e_step(
 {
   int i, j, k, ii;
   THETA logtheta1 = model->logtheta;	/* motif log(theta) */
+  THETA logtheta1_rc = model->logtheta_rc;// motif log(theta) reverse complement
   int w = model->w;			/* motif width */
   int n_samples = dataset->n_samples;	/* number of sequences */
   BOOLEAN invcomp = model->invcomp;     /* use reverse complement strand, too */
-  int ndir = invcomp ? 2 : 1;           /* number of strands */
-  double log_sigma = log(1.0/ndir);	/* log \sigma */
+  double log_sigma = invcomp ? log(0.5) : 0;	/* log \sigma */
   double lambda = model->lambda;	/* \lambda of tcm model */
   double log_lambda = LOG(lambda);	/* log \lambda */
   double log_1mlambda = LOG(1-lambda);	/* log (1 - \lambda) */
-  double logpX;				/* log likelihood; no erase or smooth */
+  double log_pX;			/* log likelihood; no erase or smooth */
+  double log_Pij = 0;			// position-specific prior
+
+  log_Pij = log_sigma;
 
   /* E step */
 
   convert_theta_to_log(model, dataset);
 
   /* calculate all the posterior offset probabilities */
-  logpX = 0;
+  log_pX = 0;
 
   for (i=0; i < n_samples; i++) {	/* sequence */
     SAMPLE *s = dataset->samples[i];
     int lseq = s->length;
-    int m = lseq - w + 1;		/* number of possible sites */
     double *zi = s->z;			/* Pr(z_ij=1 | X_i, \theta) */
-    double *not_o = s->not_o;		/* Pr(v_ij = 1) */
+    double *not_o = s->not_o;		/* Pr(V_ij = 1) */
     double *lcb = s->logcumback;	/* cumulative background probability */
+    double log_pXij;			// log Pr(X_ij | \phi)
+    double log_pXi = 0;			// log Pr(X_i | \phi)
 
     if (lseq < w) continue;		/* sequence too short for motif */
 
-    for (k=0; k<ndir; k++) {		/* strand */
-      BOOLEAN ic = (k==1);		/* doing - strand */
-      double *szik = s->sz[k];		/* Pr(X_i | z_ij=1, s_ijk=1, \theta) */
+    int m = lseq - w + 1;		/* number of possible sites */
+    for (k=0; k<m; k++) {		// position in sequence
+      int j = k + 1;			// Z_ij = 1
 
-      for (j=0; j<m; j++) {		/* site start */
-        /* log Pr(X_ij | s_ijk=1, \theta0) \sigma (1-\lambda) */
-	double log_pXijtheta0 = log_sigma + log_1mlambda;	
-        /* log Pr(X_ij | s_ijk=1, \theta1) \sigma \lambda */
-	double log_pXijtheta1 = log_sigma + log_lambda;
-        int off = ic ? lseq-w-j : j;	/* - strand offset from rgt. */
-        char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
+      // log ( Pr(X_ij | Z_ij=1, \theta0) \sigma (1-\lambda) )
+      double log_pXijtheta0 = log_sigma + log_1mlambda;
 
-        /* calculate the probability of positions in the site under the
-  	  background and foreground models
-        */
-        log_pXijtheta0 += Log_back(lcb, j, w);
-        for (ii=0; ii<w; ii++) log_pXijtheta1 += logtheta1(ii, (int)res[ii]);
- 
-        /* set log szik to:
-          Pr(X_i | z_ij=1, s_ijk=1, \theta) \sigma \lambda
-        */
-        szik[j] = log_pXijtheta1;
- 
-        /* set z_ij to log Pr(X_ij | \phi): (6-21-99 tlb)
-          log(
-	    \sigma * sum_{k=0}^{ndir-1} ( 
-	      Pr(X_i|z_ij=1, s_ijk=1, \theta) \lambda +
-	      Pr(X_i|z_ij=0, s_ijk=1, \theta) (1-\lambda) 
-	    )
-          )
-        */
-        /* tlb; Modified to avoid 241,000 character expansion!
-	    Thanks to Jorn Amundsen for suggesting this change. 
-		runtests times on TCM models, MEME only--
-		old way: 144 s
-		new way: 129 s
-		LOG_SUM: 139 s
-		new way chromo:                  109 s
-		w/_logl_x on chromo:             108 s
-		w/_logl_x and _expl_x on chromo: 108 s
-	    zi[j] = k==0 ? LOGL_SUM(log_pXijtheta0, log_pXijtheta1) : 
-              LOGL_SUM(zi[j], LOGL_SUM(log_pXijtheta0, log_pXijtheta1));
-        */
-        {
-	  double logsum0 = LOGL_SUM(log_pXijtheta0, log_pXijtheta1);
-	  zi[j] = k==0 ? logsum0 : LOGL_SUM(zi[j], logsum0);
-	}
-      } /* site start */
-    } /* strand */
+      // log ( Pr(X_ij | Z_ij=1, \theta1) \lambda P_ij )
+      double log_pXijtheta1 = log_lambda + log_Pij;
+      double log_pXijtheta1n = 0;
+      // FIXME: this will change if P_i,j != P_i,-j
+      if (invcomp) log_pXijtheta1n = log_pXijtheta1;
 
-    /* compute log Pr(X | \phi) = sum_i,j log(Pr(X_ij)) */
-    for (j=0; j<m; j++) {			/* site start */
-      logpX += zi[j];				/* z_ij = log Pr(X_ij | \phi) */
-    }
+      /* calculate the probability of positions in the site under the
+	background and foreground models
+      */
+      // background: both strands
+      log_pXijtheta0 += Log_back(lcb, k, w);	// Pr(site | \theta_0
 
-    /* sz_ijk : normalize, delog and account for erasing
-      Pr(z_ij=1, s_ijk=1 | X_i, \phi) \approx
-           P(z_ij=1, s_ijk=1 | X_i, \phi) P(v_ij = 1)
-    */
-    for (k=0; k<ndir; k++) {		/* strand */
-      double *szik = s->sz[k];		/* Pr(X_i | z_ij=1, s_ijk=1, \phi) */
-      for (j=0; j<m; j++) {		/* site start */
-        /* note zi[j] holds Pr(X_ij|\phi) */
-        szik[j] = MIN(1.0, exp(szik[j] - zi[j]) * not_o[j]);	/* roundoff */
-      } /* site */
-    } /* strand */
+      //
+      // Z_ij = log Pr(X_ij | Z_ij=1, \theta_1) \sigma \lambda
+      //
+      char *res = s->res+k;
+      if (invcomp) {
+	for (ii=0; ii<w; ii++) {
+          // foreground: positive strand
+          log_pXijtheta1 += logtheta1(ii, (int)res[ii]);
+          // foreground: negative strand
+          log_pXijtheta1n += logtheta1_rc(ii, (int)res[ii]);
+        }
+	Zi(j) = log_pXijtheta1;
+        Zi(-j) = log_pXijtheta1n;
+      } else {
+        // foreground: positive strand
+	for (ii=0; ii<w; ii++) log_pXijtheta1 += logtheta1(ii, (int)res[ii]);
+	Zi(j) = log_pXijtheta1;
+      }
 
-    /* z_ij : sum of sz_ijk */
-    for (j=0; j<m; j++) {		/* site start */
-      for (k=zi[j]=0; k<ndir; k++) {	/* strand */
-        zi[j] += s->sz[k][j];
-      } /* strand */
-      zi[j] = MIN(1.0, zi[j]);		/* avoid roundoff errors */
-    } /* site */
-    for (j=m; j<lseq; j++) {		/* tail of sequence */
-      zi[j] = 0;
-    }
+      // log_pXij = log Pr(X_i | Z_ij=1, \phi) \sigma \lambda
+      log_pXij = LOGL_SUM(log_pXijtheta0, log_pXijtheta1);
+      if (invcomp) { 
+        double log_pXijn = LOGL_SUM(log_pXijtheta0, log_pXijtheta1n);
+        log_pXij = LOGL_SUM(log_pXij, log_pXijn); 
+      }
+
+      /* Z_ij : normalize, delog and account for erasing
+	Pr(Z_ij=1 | X_i, \phi) \approx
+	     P(Z_ij=1, | X_i, \phi) P(V_ij = 1)
+      */
+      Zi(j) = MIN(1.0, exp(Zi(j) - log_pXij) * not_o[k]);	/* roundoff */
+      if (invcomp) Zi(-j) = MIN(1.0, exp(Zi(-j) - log_pXij) * not_o[k]);
+
+      // log_pXi = log Pr(X_i | \phi) \sigma \lamba)
+      log_pXi = (k==0) ? log_pXij : LOGL_SUM(log_pXi, log_pXij);
+
+      // log_pX = log Pr(X | \phi) = sum_i,j log(Pr(X_ij)) */
+      log_pX += log_pXi;
+    } // Z_ij = 1
+
+    // set tail of sequence Zi to 0
+    for (j=m+1; j<=lseq; j++) {      // Z_ij = 1
+      Zi(j) = 0;			// tail of sequence
+      if (invcomp) Zi(-j) = 0;
+    } // Z_ij = 1
 
   } /* sequence */
 
   /* smooth so no window of size w has z_i which sum to greater than 1.0 */
   (void) smooth(w, model, dataset);
 
-  return (logpX/log(2.0));
+  return (log_pX/log(2.0));
 } /* tcm_e_step */
 
 /***********************************************************************/
@@ -187,12 +178,11 @@ static double smooth(
   DATASET *dataset			/* the dataset */
 )
 {
-  int i, j, k, p;
+  int i, j, p;
   int n_samples = dataset->n_samples;
   SAMPLE **samples = dataset->samples;
   double p_sum = 0.0;
   BOOLEAN invcomp = model->invcomp;     /* use reverse complement strand, too */
-  int ndir = invcomp ? 2 : 1;           /* number of strands */
 
   for (i=0; i<n_samples; i++) {		/* sequence */
     int ioff;
@@ -211,7 +201,8 @@ static double smooth(
         int max_p = 0;
         int last_p = MIN(j+w, max_o);
 	for (p=j; p<last_p; p++) {		/* position */
-          double z = zi[p];
+          int pp = p + 1;			// pp in [1,...,m]
+          double z = (invcomp ? MIN(1.0, Zi(-pp)+Zi(pp)) : Zi(pp));
 	  local_z += z;				/* compute local motif z sum */
 	  if (z > max_z) {		
 	    max_z = z;				/* largest z in window */
@@ -221,26 +212,25 @@ static double smooth(
 	/* normalize if necessary; leave largest z in window unchanged */
 	if (local_z > 1.0) {			/* normalize */
 	  double scale = (1 - max_z) / (local_z - max_z);
-	  for (k=0; k<ndir; k++) {		/* strand */
-	    double *szik = sample->sz[k];
-	    for (p=j; p<last_p; p++) {		/* position */
-	      if (p != max_p) {
-		if (k==0) zi[p] *= scale;	/* normalize z */
-		szik[p] *= scale;		/* normalize sz */
-	      }
-	    } /* position */
-	  } /* strand */
+	  for (p=j; p<last_p; p++) {		/* position */
+	    if (p != max_p) {
+              int pp = p + 1;			// pp in [1,...,m]
+              Zi(pp) *= scale;			/* normalize z */
+	      if (invcomp) Zi(-pp) *= scale;/* normalize z on neg. strand */
+	    }
+	  } /* position */
 	} /* normalize */
       } /* adjacent windows */
     } /* window start */
 
     /* calculate p_sum */
     for (j=0; j < max_o; j++) {
-      p_sum += zi[j];
+      int pp = p + 1;				// pp in [1,...,m]
+      p_sum += Zi(pp);
+      if (invcomp) p_sum += Zi(-pp);
     }
 
   } /* n_samples loop */
 
   return p_sum;
 } /* smooth */
-

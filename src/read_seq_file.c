@@ -1,32 +1,12 @@
 /*
  * $Id$
  * 
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2.4.2  2006/01/31 20:30:46  nadya
- * Attemp to fix control-m in description
- *
- * Revision 1.2.4.1  2006/01/31 19:11:54  nadya
- * add '\r' character to look for when delimiting strings
- * this is a fix for cygwin newline representation
- *
- * Revision 1.2.2.1  2006/01/13 02:34:43  twhitington
- * Replace hash.(c,h) with new and improved hash_table.(c,h).
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:24:50  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
  */
 
 /***********************************************************************
 *								       *
 *	MEME++							       *
-*	Copyright 1994, The Regents of the University of California    *
+*	Copyright 1994-2008, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -102,7 +82,8 @@ static SAMPLE *create_sample(
   long length,		/* length of sequence */
   char *name,		/* name of sample */
   char *sequence,  	/* the sequence */
-  char *descript        ///< Description of the sample
+  char *descript,	///< Description of the sample
+  BOOLEAN revcomp	// make space for reverse complement
 );
 
 /* local variables */
@@ -217,7 +198,7 @@ extern DATASET *read_seq_file(
     if (drand48() >= 1 - seqfrac) {
 
       /* create the sample */
-      sample = create_sample(alpha, length, sample_name, sequence, sample_de);
+      sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
       if (sample == NULL) {error = TRUE; continue;}
 
       /* record maximum length of actual sequences */
@@ -300,7 +281,8 @@ static SAMPLE *create_sample(
   long length,		/* length of sequence */
   char *name,		/* name of sample */
   char *sequence,       /* the sequence */
-  char *descript        ///< Description of the sample
+  char *descript,	///< Description of the sample
+  BOOLEAN revcomp	// make space for reverse complement
 )
 {
   long i, j; 
@@ -332,12 +314,18 @@ static SAMPLE *create_sample(
   new1->logcumback = (double *) mymalloc((length+1) * (int) sizeof(double));
   new1->nsites = 0;
   new1->sites = NULL;
-  new1->z = (double *) mymalloc(length * (int) sizeof(double));
-  create_2array(new1->sz, double, 2, length);
+  if (revcomp) {
+    // Offset pointer -lseq so that z[j], j in [-lseq...+lseq]
+    new1->z = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
+  } else {
+    new1->z = (double *) mymalloc((length+1) * (int) sizeof(double));
+  }
+  //create_2array(new1->sz, double, 2, length);
   for (i=0; i<length; i++) { 
     int c = (int) sequence[i];
     int e = hash(c);
     new1->res[i] = e;
+    // FIXME: make resic obsolete
     new1->resic[length-i-1] = hash(comp_dna(c));
     new1->weights[i] = 1.0;
   }

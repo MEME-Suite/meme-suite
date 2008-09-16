@@ -547,13 +547,12 @@ static void erase(
   int n_samples = dataset->n_samples;		/* number of sequences */
   SAMPLE **samples = dataset->samples;		/* the sequences */
   int w = model->w;				/* width of motif */
+  BOOLEAN revcomp = model->invcomp;		// using both strands
 
   /*
     Set z from the maxima stored in the learned model.
   */
-    /*fprintf(stderr, "%d: at set_z\n", mpMyID()); fflush(stderr); */
   set_z(model, dataset);
-    /*fprintf(stderr, "%d: past set_z\n", mpMyID()); fflush(stderr); */
 
   /*
      z_ij is taken as the probability of a site occurring at i,j.
@@ -565,20 +564,17 @@ static void erase(
   for (i=0; i<n_samples; i++) 		{	/* sequence */
     double *weights = samples[i]->weights;	/* w_ij */
     int lseq = samples[i]->length;		/* seq length */
-    double *zi = samples[i]->z;			/* z_ij */
-
-    /*if (mpMyID()==0)fprintf(stderr, "0: i loop %d lseq %d\n", i, lseq); fflush(stderr); */
+    double *zi = samples[i]->z;			// zi[j], j in [-lseq...+lseq]
 
     if (lseq < w) continue;			/* sample too short for motif */
 
     for (j=0; j<lseq; j++) {			/* position */
       double max_z = 0.0;
-      /*if (mpMyID()==0)fprintf(stderr, "0: j loop %d\n", j); fflush(stderr); */
       /* find largest probability that site overlaps this position */
       for (k=MAX(0,j-w+1); k<=j && k<lseq-w+1; k++) {
-        /*if (mpMyID()==0)fprintf(stderr, "0: k loop %d\n", k); fflush(stderr);
-		*/
-	max_z = MAX(max_z, zi[k]);
+        int kk = k+1;				// |Z_i| = kk
+        double z = revcomp ? MIN(1.0,Zi(-kk)+Zi(kk)) : Zi(kk);
+	max_z = MAX(max_z, z);
       }
       max_z = MIN(1.0, max_z);			/* fix roundoff errors */
       /* update the probability that position not in a site */

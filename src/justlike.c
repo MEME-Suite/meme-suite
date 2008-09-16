@@ -52,15 +52,16 @@ extern double like_e_step(
   /* set all z's to 0 except motif starts */
   for (i=0; i < n_samples; i++) {		/* sequence */
     SAMPLE *s = samples[i];
+    double *zi = s->z;                          // zi[j], j in [-lseq...+lseq] 
     char *sample_name = s->sample_name;
     int lseq = s->length;
-    for (j=0; j <= lseq - w; j++) {		/* offset */
+    for (j=0; j<=lseq-w; j++) {			/* offset */
       int hash_value;				// dummy
       if (hash_lookup(sample_name, j+1, motif.ht, &hash_value) != NULL) {
-        s->z[j] = 1;				/* motif start */
+        Zi(j) = 1;				/* motif start */
         nsites++;
       } else {
-        s->z[j] = 0;				/* not motif start */
+        Zi(j) = 0;				/* not motif start */
       }
     }
   }
