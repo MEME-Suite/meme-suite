@@ -1466,48 +1466,6 @@ extern void print_command_summary(
 
 /**********************************************************************/
 /*
-  print_meme_doc
-
-  Print documentation for MEME.
-
-  Note: file meme.doc is taken by cut-and-paste from
-  meme-output.html.
-*/
-/**********************************************************************/
-extern void print_meme_doc(
-  FILE *outfile        /* where to print IN */
-)
-{
-  char *name = NULL;
-  int s1;
-  FILE *doc;
-
-  /* make the name of the meme documentation file */
-  s1 = strlen(ETC_DIR);
-  Resize(name, s1 + 20, char);
-  strcpy(name, ETC_DIR);
-  strcpy(name + s1, "/meme.doc");
-
-  /* open the documentation file */
-  doc = fopen(name, "r");
-  if (doc == NULL) {
-    fprintf(stderr, "Unable to open MEME's documentation file `%s'.\n", name);
-    exit(1);
-  }
-
-  fprintf(outfile, "\n");
-  PSTARS(outfile);
-  fprintf(outfile, "EXPLANATION OF RESULTS\n");
-  PSTARS(outfile);
-
-  /* copy the documentation file to standard output */
-  cpyfile(doc, outfile);
-
-  PSTARS(outfile);
-} /* print_meme_doc */
-
-/**********************************************************************/
-/*
   meme_score_sequence
 
   Compute the sequence score for a motif.

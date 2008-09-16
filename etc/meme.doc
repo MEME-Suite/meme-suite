@@ -1,58 +1,3 @@
-
-MEME — Multiple EM for Motif Elicitation
-
-       USAGE:
-        meme    <dataset> [optional arguments]
-
-        <dataset>               file containing sequences in FASTA format
-        [-h]                    print this message
-        [-o <output dir>]       name of directory for output files
-              will not replace existing directory
-        [-oc <output dir>]      name of directory for output files
-              will replace existing directory
-        [-text]                 output in text format (default is HTML)
-        [-dna]                  sequences use DNA alphabet
-        [-protein]              sequences use protein alphabet
-        [-mod oops|zoops|anr]   distribution of motifs
-        [-nmotifs <nmotifs>]    maximum number of motifs to find
-        [-evt <ev>]             stop if motif E-value greater than <evt>
-        [-nsites <sites>]       number of sites for each motif
-        [-minsites <minsites>]  minimum number of sites for each motif
-        [-maxsites <maxsites>]  maximum number of sites for each motif
-        [-wnsites <wnsites>]    weight on expected number of sites
-        [-w <w>]                motif width
-        [-minw <minw>]          minumum motif width
-        [-maxw <maxw>]          maximum motif width
-        [-nomatrim]             do not adjust motif width using multiple
-              alignment
-        [-wg <wg>]              gap opening cost for multiple alignments
-        [-ws <ws>]              gap extension cost for multiple alignments
-        [-noendgaps]            do not count end gaps in multiple alignments
-        [-bfile <bfile>]        name of background Markov model file
-        [-revcomp]              allow sites on + or - DNA strands
-        [-pal]                  force palindromes (requires -dna)
-        [-maxiter <maxiter>]    maximum EM iterations to run
-        [-distance <distance>]  EM convergence criterion
-        [-prior dirichlet|dmix|mega|megap|addone]
-              type of prior to use
-        [-b <b>]                strength of the prior
-        [-plib <plib>]          name of Dirichlet prior file
-        [-spfuzz <spfuzz>]      fuzziness of sequence to theta mapping
-        [-spmap uni|pam]        starting point seq to theta mapping type
-        [-cons <cons>]          consensus sequence to start EM from
-        [-heapsize <hs>]        size of heaps for widths where substring
-              search occurs
-        [-x_branch]             perform x-branching
-        [-w_branch]             perform width branching
-        [-bfactor <bf>]         branching factor for branching search
-        [-maxsize <maxsize>]    maximum dataset size in characters
-        [-nostatus]             do not print progress reports to terminal
-        [-p <np>]               use parallel version with <np> processors
-        [-time <t>]             quit before <t> CPU seconds consumed
-        [-sf <sf>]              print <sf> as name of sequence file
-        [-V]                    verbose mode
-
-
    MEME is a tool for discovering motifs in a group of related DNA or protein
    sequences.
 
@@ -112,13 +57,12 @@ REQUIRED ARGUMENTS:
        <dataset> is the word stdin, MEME reads from standard input.
        The sequences in the dataset should be in Pearson/FASTA format. For
        example:
-          >ICYA_MANSE INSECTICYANIN A FORM (BLUE BILIPROTEIN)
-          GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAK
-          LPLENENQGKCTIAEYKYDGKKASVYNSFVSNGVKEYMEGDLEIAPDA
-          >LACB_BOVIN BETA-LACTOGLOBULIN PRECURSOR (BETA-LG)
-          MKCLLLALALTCGAQALIVTQTMKGLDI
-          QKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQKW
-
+    >ICYA_MANSE INSECTICYANIN A FORM (BLUE BILIPROTEIN)
+    GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAK
+    LPLENENQGKCTIAEYKYDGKKASVYNSFVSNGVKEYMEGDLEIAPDA
+    >LACB_BOVIN BETA-LACTOGLOBULIN PRECURSOR (BETA-LG)
+    MKCLLLALALTCGAQALIVTQTMKGLDI
+    QKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQKW
        Sequences start with a header line followed by sequence lines. A header
        line has the character ">" in position one, followed by an unique name
        without any spaces, followed by (optional) descriptive text. After the
@@ -140,13 +84,13 @@ REQUIRED ARGUMENTS:
        will contribute to motifs in proportion to their weights. Here is an
        example for a file of three sequences where the first two sequences are
        very similar and it is desired to down-weight them:
-          >WEIGHTS 0.5 .5 1.0
-          >seq1
-          GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAK
-          >seq2
-          GDMFCPGYCPDVKPVGDFDLSAFAGAWHELAK
-          >seq3
-          QKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQKW
+    >WEIGHTS 0.5 .5 1.0
+    >seq1
+    GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAK
+    >seq2
+    GDMFCPGYCPDVKPVGDFDLSAFAGAWHELAK
+    >seq3
+    QKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQKW
 
 OPTIONAL ARGUMENTS:
 
@@ -362,29 +306,28 @@ SEARCH
        Example: To specify a 1-order Markov background model for DNA, <bfile>
        might contain the following lines. Note that optional comment lines are
        marked by "#" and are ignored by MEME.
-                # tuple   frequency_non_coding
-                a       0.324
-                c       0.176
-                g       0.176
-                t       0.324
-                # tuple   frequency_non_coding
-                aa      0.119
-                ac      0.052
-                ag      0.056
-                at      0.097
-                ca      0.058
-                cc      0.033
-                cg      0.028
-                ct      0.056
-                ga      0.056
-                gc      0.035
-                gg      0.033
-                gt      0.052
-                ta      0.091
-                tc      0.056
-                tg      0.058
-                tt      0.119
-
+          # tuple   frequency_non_coding
+          a       0.324
+          c       0.176
+          g       0.176
+          t       0.324
+          # tuple   frequency_non_coding
+          aa      0.119
+          ac      0.052
+          ag      0.056
+          at      0.097
+          ca      0.058
+          cc      0.033
+          cg      0.028
+          ct      0.056
+          ga      0.056
+          gc      0.035
+          gg      0.033
+          gt      0.052
+          ta      0.091
+          tc      0.056
+          tg      0.058
+          tt      0.119
        Sample -bfile files are given in directory tests: tests/nt.freq (DNA),
        and tests/na.freq (amino acid).
     6. DNA PALINDROMES AND STRANDS
@@ -476,8 +419,10 @@ EXAMPLES:
    The following examples use data files provided in this release of MEME. MEME
    writes its output to standard output, so you will want to redirect it to a
    file in order for use with MAST.
+
     1. A simple DNA example:
-      meme crp0.s -dna -mod oops -pal
+
+       meme crp0.s -dna -mod oops -pal
 
        MEME looks for a single motif in the file crp0.s which contains DNA
        sequences in FASTA format. The OOPS model is used so MEME assumes that
@@ -486,8 +431,10 @@ EXAMPLES:
        palindrome  by  combining  corresponding  frequency  columns. MEME
        automatically chooses the best width for the motif in this example since
        no width was specified.
+
     2. Searching for motifs on both DNA strands:
-      meme crp0.s -dna -mod oops -revcomp
+
+       meme crp0.s -dna -mod oops -revcomp
 
        This is like the previous example except that the -revcomp switch tells
        MEME to consider both DNA strands, and the -pal switch is absent so the
@@ -495,15 +442,19 @@ EXAMPLES:
        occurrences on the two strands may not overlap. That is, any position in
        the sequence given in the training set may be contained in an occurrence
        of a motif on the positive strand or the negative strand, but not both.
+
     3. A fast DNA example:
-      meme crp0.s -dna -mod oops -revcomp -w 20
+
+       meme crp0.s -dna -mod oops -revcomp -w 20
 
        This  example differs from example 1) in that MEME is told to only
        consider motifs of width 20. This causes MEME to execute about 10 times
        faster. The -w switch can also be used with protein datasets if the
        width of the motifs are known in advance.
+
     4. Using a higher-order background model:
-      meme INO_up800.s -dna -mod anr -revcomp -bfile yeast.nc.6.freq
+
+       meme INO_up800.s -dna -mod anr -revcomp -bfile yeast.nc.6.freq
 
        In  this  example we use -mod anr and -bfile yeast.nc.6.freq. This
        specifies that
@@ -515,16 +466,20 @@ EXAMPLES:
        detection  of  motifs.  This  is because the background model more
        accurately models non-motif sequence, allowing MEME to discriminate
        against it and find the true motifs.
+
     5. A simple protein example:
-      meme lipocalin.s -mod oops -maxw 20 -nmotifs 2
+
+       meme lipocalin.s -mod oops -maxw 20 -nmotifs 2
 
        The -dna switch is absent, so MEME assumes the file lipocalin.s contains
        protein sequences. MEME searches for two motifs each of width less than
        or equal to 20. (Specifying -maxw 20 makes MEME run faster since it does
        not have to consider motifs longer than 20.) Each motif is assumed to
        occur in each of the sequences because the OOPS model is specified.
+
     6. Another simple protein example:
-      meme farntrans5.s -mod anr -maxw 40 -maxsites 50
+
+       meme farntrans5.s -mod anr -maxw 40 -maxsites 50
 
        MEME searches for a motif of width up to 40 with up to 50 occurrences in
        the entire training set. The ANR sequence model is specified, which
@@ -535,8 +490,10 @@ EXAMPLES:
        <maxw> times <maxsites>. By default, MEME only looks for motifs up to 29
        letters wide with a maximum total of number of occurrences equal to
        twice the number of sequences or 30, whichever is less.
+
     7. A much faster protein example:
-      meme farntrans5.s -mod anr -w 10 -maxsites 30 -nmotifs 3
+
+       meme farntrans5.s -mod anr -w 10 -maxsites 30 -nmotifs 3
 
        This  time MEME is constrained to search for three motifs of width
        exactly ten. The effect is to break up the long motif found in the
@@ -544,13 +501,17 @@ EXAMPLES:
        letters wide. This example is much faster because, since only one width
        is considered, the time to build the motif probability tables is only
        proportional to <maxsites>.
+
     8. Splitting the sites into three:
-      meme farntrans5.s -mod anr -maxw 12 -nsites 24 -nmotifs 3
+
+       meme farntrans5.s -mod anr -maxw 12 -nsites 24 -nmotifs 3
 
        This forces each motif to have 24 occurrences, exactly, and be up to 12
        letters wide.
+
     9. A larger protein example with E-value cutoff:
-      meme adh.s -mod zoops -nmotifs 20 -evt 0.01
+
+       meme adh.s -mod zoops -nmotifs 20 -evt 0.01
 
        In this example, MEME looks for up to 20 motifs, but stops when a motif
        is found with E-value greater than 0.01. Motifs with large E-values are
