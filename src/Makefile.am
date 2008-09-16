@@ -302,7 +302,7 @@ METAMEME_PROGS = \
 	remove-alignment-gaps
 
 # Describe the dependencies and build options for each executable
-beadstring_SOURCES = beadstring.c
+beadstring_SOURCES = beadstring.c beadstring.h
 beadstring_CFLAGS = $(AM_CFLAGS)
 beadstring_LDADD = $(METAMEME_LIBS)
 ceqlogo_SOURCES = ceqlogo.c
