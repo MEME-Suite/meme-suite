@@ -71,10 +71,9 @@ if ("$memeargs" == "") then
 endif
 
 # check the syntax
-$exe_check $memeargs -check_syntax >! /dev/null
+$exe_check $memeargs -check_syntax >& $usage
 set exe_status = $status
 if ($exe_status) then
-  $exe_check $memeargs >& $usage
   goto usage
 endif
 
