@@ -88,6 +88,7 @@ char *get_cisml_background_file(CISML_T *cisml);
   set_cisml_pattern_pvalue_cutoff
 
   Sets the pattern_pvalue_cutoff member in a cisml object.
+  Defaults to 1.0 if not set.
 **********************************************************************/
 void set_cisml_pattern_pvalue_cutoff(
   CISML_T *cisml, 
@@ -112,6 +113,7 @@ BOOLEAN_T has_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
   get_cisml_pattern_pvalue_cutoff
 
   Gets the pattern_pvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the pattern p-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_pattern_pvalue_cutoff(CISML_T *cisml);
 
@@ -143,6 +145,7 @@ BOOLEAN_T has_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
   get_cisml_sequence_pvalue_cutoff
 
   Gets the sequence_pvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the sequence p-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_sequence_pvalue_cutoff(CISML_T *cisml);
 
@@ -171,6 +174,7 @@ BOOLEAN_T has_cisml_site_pvalue_cutoff(CISML_T *cisml);
   get_cisml_site_pvalue_cutoff
 
   Gets the site_pvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the site p-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_site_pvalue_cutoff(CISML_T *cisml);
 
@@ -191,7 +195,7 @@ void clear_cisml_site_qvalue_cutoff(CISML_T *cisml);
 /**********************************************************************
   has_cisml_site_qvalue_cutoff
 
-  Does a cisml object have a pattern_qvalue_cutoff?
+  Does a cisml object have a site_qvalue_cutoff?
 **********************************************************************/
 BOOLEAN_T has_cisml_site_qvalue_cutoff(CISML_T *cisml);
 
@@ -199,6 +203,7 @@ BOOLEAN_T has_cisml_site_qvalue_cutoff(CISML_T *cisml);
   get_cisml_site_qvalue_cutoff
 
   Gets the site_qvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the site q-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_site_qvalue_cutoff(CISML_T *cisml);
 

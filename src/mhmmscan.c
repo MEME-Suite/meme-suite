@@ -260,7 +260,8 @@ static SCORE_SET *read_and_score(
 		     print_fancy,
 		     the_log_hmm,
 		     motif_score_matrix,
-		     store_gff
+		     store_gff,
+         NULL
 		     );
 
       /* Calculate the initial E-value distribution if the required

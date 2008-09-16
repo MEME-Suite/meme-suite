@@ -706,6 +706,7 @@ static void read_motifs_from_xml(
     // Get the motif name attribute
     property = read_xml_node_property(currMotifNode, "name");
     set_motif_id((char *) property, &motifs[i_motif]);
+    set_motif_id2("", &motifs[i_motif]);
     xmlFree(property);
 
     // Get the motif length attribute

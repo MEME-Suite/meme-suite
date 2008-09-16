@@ -226,11 +226,8 @@ Matches containing internal regions with scores less than minus
 </xsl:template>
 <xsl:template match="command-option[@name='model-file']">
 <code>--model-file <i>&lt;model file&gt;</i></code>
-- If <code><i>&lt;model file&gt;</i></code> exists,
-then creation of the HMM will be skipped,
+- Creation of the HMM will be skipped,
 and the HMM will be read from the file instead.
-If <code><i>&lt;model file&gt;</i></code> doesn't exist,
-then the HMM will be created and saved to that file.
 </xsl:template>
 <xsl:template match="command-option[@name='motif']">
 <code>--motif <i>&lt;id&gt;</i></code>

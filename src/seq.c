@@ -167,6 +167,18 @@ char* get_raw_sequence
   return(a_sequence->sequence);
 }
 
+char* get_raw_subsequence
+  (int start, int stop, SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  assert((stop - start) >= 0);
+  char *sequence = get_raw_sequence(a_sequence);
+  char *subsequence = mm_malloc((stop - start + 2) * sizeof(char));
+  strncpy(subsequence, sequence + start, stop - start + 1);
+  subsequence[stop - start + 1] = 0;
+  return(subsequence);
+}
+
 int* get_int_sequence
   (SEQ_T* a_sequence)
 {

@@ -381,6 +381,8 @@ libmetameme_la_SOURCES = \
   alignment.h \
   alphabet.c \
   alphabet.h \
+  beadstring-xml.c \
+  beadstring-xml.h \
   build-hmm.c \
   build-hmm.h \
   cisml.c \

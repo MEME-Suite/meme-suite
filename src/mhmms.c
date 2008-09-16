@@ -718,7 +718,9 @@ void store_sequence
    BOOLEAN_T store_trace,    // Store the Viterbi trace?
    MHMM_T*   the_log_hmm,    // The HMM.
    MATRIX_T* motif_score_matrix, // Motif score matrix.
-   BOOLEAN_T store_gff)      // Store a GFF entry?
+   BOOLEAN_T store_gff,      // Store a GFF entry?
+   SCANNED_SEQUENCE_T *scanned_seq // CISML scanned sequence structure
+)
 {
   int    length;         // Length of this sequence.
   int	 span;		 // Span of match (end - start + 1).
@@ -819,6 +821,16 @@ void store_sequence
   stored_lengths[num_stored] = length;
   stored_gcs[num_stored] = gc;
   
+  // If scaned sequence is provided, add the match to it
+  if (scanned_seq) {
+    int start = MAX(0, get_start_match(this_match)-GC_WIN_SIZE);
+    int end = MIN(get_seq_length(sequence)-1, get_end_match(this_match)+GC_WIN_SIZE);
+    char *matched_sequence = get_raw_subsequence(start, end, sequence);
+    MATCHED_ELEMENT_T *element = 
+      allocate_matched_element(start, end, matched_sequence, scanned_seq);
+    set_matched_element_score(element, viterbi_score);
+  }
+
   //
   // Store the scores and the description.
   //
@@ -1663,7 +1675,8 @@ int main (int argc, char *argv[])
 		   print_fancy,
 		   the_log_hmm,
 		   motif_score_matrix,
-		   FALSE // Store GFF?
+		   FALSE, // Store GFF?
+       NULL
 		   );
 
     /* Calculate the initial E-value distribution if the required

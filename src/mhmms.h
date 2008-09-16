@@ -9,6 +9,7 @@
 #ifndef MHMMS_H
 #define MHMMS_H
 
+#include "cisml.h"
 #include "match.h"
 
 #define DEFAULT_OUTPUT_WIDTH 132  // Number of chars in output lines.
@@ -129,7 +130,9 @@ void store_sequence
    BOOLEAN_T store_trace,    // Store the Viterbi trace?
    MHMM_T*   the_log_hmm,    // The HMM.
    MATRIX_T* motif_score_matrix, // Motif score matrix.
-   BOOLEAN_T store_gff);     // Store a GFF entry?
+   BOOLEAN_T store_gff,     // Store a GFF entry?
+   SCANNED_SEQUENCE_T *scanned_seq // CISML scanned sequence structure
+);
 
 /*************************************************************************
  * Given a sequence, a model, and a match, print the sequence-to-model

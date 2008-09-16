@@ -13,6 +13,8 @@
 #####################################################################
 
 SUBDIRS = examples images .
+
+# Files needed by both MEME and Meta-MEME
 COMMON_DOC = \
   meme.dtd \
   meme-format.html \
@@ -22,6 +24,7 @@ COMMON_DOC = \
 
 
 if MEME
+# Files needed by MEME
 MEME_DOC =  \
   mast.html \
   meme.html \
@@ -70,6 +73,7 @@ METAMEME_XML = \
   motiph.xml \
   shadow.xml
 
+# Files that should be built by the Make process for Meta-MEME
 METAMEME_BUILT_DOC = \
   beadstring.html \
   fimo.html \
@@ -77,6 +81,7 @@ METAMEME_BUILT_DOC = \
   motiph.html \
   shadow.html
 
+# Files needed by Meta-MEME
 METAMEME_DOC = alphabets.html \
   bfile-format.html \
   ceqlogo.html \

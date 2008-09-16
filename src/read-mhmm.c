@@ -546,9 +546,12 @@ BOOLEAN_T read_mhmm_xml_file(
 
   // Did it parse?
   if (mhmm_doc == NULL) {
+    // It may be an old plain-text file.
     xmlFreeParserCtxt(ctxt);
     xmlCleanupParser();
-    // It may be an old plain-text file.
+    if (verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Failed to parse %s as an XML document.\n", model_filename);
+    }
     return FALSE;
   } else {
     // Did it validate as a MEME_HMM document?

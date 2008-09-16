@@ -16,7 +16,10 @@
 #include <time.h>
 #include "matrix.h"         // Matrix functions
 #include "alphabet.h"       // Amino acid and nucleotide alphabets
+#include "beadstring.h"
+#include "beadstring-xml.h" // Functions for printing Beadstring XML output
 #include "build-hmm.h"      // Construct an HMM in memory. 
+#include "cisml.h"          // Structure for recording results
 #include "dp.h"             // Dynamic programming algorithms
 #include "fasta-io.h"       // Reading and writing FASTA files
 #include "fitevd.h"         // Functions for fitting an extreme value dist
@@ -45,46 +48,6 @@ extern char* END_TRANSITION;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 enum path_values { SINGLE, ALL };
-
-// Structure for tracking beadstring command line parameters.
-typedef struct options {
-
-  char* output_dirname; /* Name of the output directory */
-  char* meme_filename;    /* Name of file containg motifs. */
-  char* seq_filename;     /* Name of file containg sequences. */
-  char* bg_filename;      /* Name of file file containg background freq. */
-  char* score_filename;
-  char* model_filename;   /* Name of output file for HMM. */
-  char* order_string;     /* Motif order and spacing. */
-
-  BOOLEAN_T allow_weak_motifs;
-  BOOLEAN_T allow_clobber;
-  BOOLEAN_T fim;              /* Represent spacers as free insertion modules? */
-  BOOLEAN_T local_scoring;
-  BOOLEAN_T motif_scoring;
-  BOOLEAN_T perform_search;
-  BOOLEAN_T synth;
-  BOOLEAN_T zselo;
-
-  int       max_seq;
-  int       pam_distance;
-  int       paths;
-  int       spacer_states;
-
-  PROB_T  motif_e_threshold;   /* e-value threshold for motif inclusion. */
-  PROB_T  motif_p_threshold;   /* p-value threshold for motif occurences. */
-  PROB_T  e_threshold;   /* e-value threshold for reporting cluster. */
-  PROB_T  p_threshold;   /* Turns on p-value scoring and sets zer point. */
-  double  gap_extend;    /* penalty for extending a gap */
-  double  gap_open;      /* penalty for opening a gap */
-  double  motif_pseudo;  /* pseudocount  for motif frequencies */
-  double  spacer_pseudo; /* Spacer (self-loop) pseudocount. */
-  double  trans_pseudo;  /* Transition pseudocount. */
-  double  progress;      /* interval between progress reports */
-
-  STRING_LIST_T* requested_motifs; /* Indices of requested motifs. */
-} OPTIONS_T;
-
 
 /************************************************************************
  * Fix list of transitions in
@@ -222,7 +185,8 @@ MHMM_T* build_linear_model(struct options* options) {
 void search_with_model(
  MHMM_T* the_mhmm, 
  BOOLEAN_T* got_evd,
- OPTIONS_T *options
+ OPTIONS_T *options,
+ PATTERN_T *pattern
 ) {
 
   BOOLEAN_T viterbi = FALSE;
@@ -316,12 +280,12 @@ void search_with_model(
   double old_loop_time = start_time;
   double seconds_since_last_report = 0.0;
 
-  SEQ_T* sequence = NULL;        // Sequence to search against. 
+  SEQ_T* sequence = NULL;               // Sequence to search against. 
   MATRIX_T* motif_score_matrix = NULL;  // Number of motifs x sequence length.
-  MATRIX_T* trace_matrix = NULL; // Traceback for Viterbi.
-  MATCH_T*  this_match = NULL; // This sequence-to-model match.
-  MATRIX_T* dp_matrix = NULL; // Dynamic programming matrix. 
-  int dp_rows = 0;            // Size of the DP matrix. 
+  MATRIX_T* dp_matrix = NULL;           // Dynamic programming matrix. 
+  MATRIX_T* trace_matrix = NULL;        // Traceback for Viterbi.
+  MATCH_T*  this_match = NULL;          // This sequence-to-model match.
+  int dp_rows = 0;                      // Size of the DP matrix. 
   int dp_cols = 0;
   int num_seqs = 0;
 
@@ -330,34 +294,42 @@ void search_with_model(
 
     num_seqs++;
 
+    // Create a scanned_sequence record and record it in pattern.
+    char* seq_name = get_seq_name(sequence);
+    int seq_length = get_seq_length(sequence);
+    SCANNED_SEQUENCE_T *scanned_seq = 
+      allocate_scanned_sequence(seq_name, seq_name, pattern);
+    set_scanned_sequence_length(scanned_seq, seq_length);
     // Keep track of total database size for E-value calculation.
-    score_set->total_length += get_seq_length(sequence);
+    score_set->total_length += seq_length;
 
     // Let the user know what's going on.
     if (verbosity > NORMAL_VERBOSE) {
       fprintf(
         stderr, 
         "Scoring %s (length=%d).\n", 
-        get_seq_name(sequence),
-        get_seq_length(sequence)
+        seq_name,
+        seq_length
       );
     }
 
     // Convert the sequence to alphabet-specific indices. 
     prepare_sequence(sequence);
-    assert(get_seq_char(get_seq_length(sequence), sequence) == '\0');
+    // Sequeence length may have changed
+    seq_length = get_seq_length(sequence);
+    assert(get_seq_char(seq_length, sequence) == '\0');
 
     /* Allocate the dynamic programming matrix. Rows correspond to
        states in the model, columns to positions in the sequence. */
     if ((dp_rows < the_log_hmm->num_states) 
-      || (dp_cols < get_seq_length(sequence))) {
+      || (dp_cols < seq_length)) {
       free_matrix(dp_matrix);
       free_matrix(trace_matrix);
       if (dp_rows < the_log_hmm->num_states) {
         dp_rows = the_log_hmm->num_states;
       }
-      if (dp_cols < get_seq_length(sequence)) {
-        dp_cols = get_seq_length(sequence);
+      if (dp_cols < seq_length) {
+        dp_cols = seq_length;
       }
       // (Add one column for repeated match algorithm.)
       dp_matrix = allocate_matrix(dp_rows, dp_cols + 1);
@@ -368,13 +340,13 @@ void search_with_model(
     if (options->motif_scoring) {
       motif_score_matrix = allocate_matrix(
         the_log_hmm->num_motifs,
-        get_seq_length(sequence)
+        seq_length
       );
       compute_motif_score_matrix(
         use_pvalues,
         options->p_threshold,
         get_int_sequence(sequence),
-        get_seq_length(sequence),
+        seq_length,
         the_log_hmm,
         &motif_score_matrix
       );
@@ -385,7 +357,7 @@ void search_with_model(
       viterbi_algorithm(
         options->local_scoring,
         get_int_sequence(sequence),
-        get_seq_length(sequence),
+        seq_length,
         the_log_hmm,
         TRUE,  // Save Viterbi path?
         motif_score_matrix,
@@ -397,7 +369,7 @@ void search_with_model(
       forward_algorithm(
         options->local_scoring,
         get_int_sequence(sequence),
-        get_seq_length(sequence),
+        seq_length,
         the_log_hmm,
         //motif_score_matrix, // FIXME
         dp_matrix,
@@ -423,7 +395,8 @@ void search_with_model(
       FALSE, // print fancy
       the_log_hmm,
       motif_score_matrix,
-      FALSE // Store GFF?
+      FALSE, // Store GFF?,
+      scanned_seq
     );
 
     /* Calculate the initial E-value distribution if the required
@@ -486,7 +459,7 @@ void search_with_model(
   evd_set.negatives_only = FALSE;  // Used real sequences.
 
   /* Tie up loose ends. */
-  // myfree(evd_set.evds);
+  myfree(evd_set.evds);
   free_mhmm(the_log_hmm);
   free_matrix(dp_matrix);
   free_matrix(trace_matrix);
@@ -502,7 +475,8 @@ void search_with_model(
 void write_results(
   MHMM_T* the_hmm, 
   BOOLEAN_T got_evd, 
-  OPTIONS_T* options
+  OPTIONS_T* options,
+  CISML_T *cisml
 ) {
 
   // Setup output directory
@@ -516,15 +490,24 @@ void write_results(
     die("Couldn't create output directory %s.\n", options->output_dirname);
   }
 
-  // If requested output model file
-  if (options->model_filename != NULL && !file_exists(options->model_filename)) {
-    // If a model file was specified and does not exit,
-    // we'll write the HMM to the model file.
-    // Create the paths to the output files
-    char *xml_path = make_path_to_file(options->output_dirname, options->model_filename);
-    write_mhmm_xml_to_file(the_hmm, xml_path);
-    myfree(xml_path);
+  // Create model file if one isn't specified.
+  char *mhmm_xml_path = NULL;
+  if (!options->model_filename) {
+    mhmm_xml_path = make_path_to_file(options->output_dirname, "mhmm.xml");
+    write_mhmm_xml_to_file(the_hmm, mhmm_xml_path);
   }
+
+  // Generate diagram of HMM
+  char  command[255];
+  char*  mhmm_ps_path = make_path_to_file(options->output_dirname, "mhmm.ps");
+  char*  mhmm_png_path = make_path_to_file(options->output_dirname, "mhmm.png");
+  snprintf(command, 254, "draw-mhmm %s |dot -Tps > %s", mhmm_xml_path, mhmm_ps_path);
+  system(command);
+  snprintf(command, 254, "convert %s %s", mhmm_ps_path, mhmm_png_path);
+  system(command);
+  myfree(mhmm_xml_path);
+  myfree(mhmm_ps_path);
+  myfree(mhmm_png_path);
 
   // If search peformed output results of search
   if (options->perform_search) {
@@ -532,12 +515,25 @@ void write_results(
     // Create the paths to the output files
     char *text_filename = "beadstring.txt";
     char *text_path = make_path_to_file(options->output_dirname, text_filename);
+    char *xml_filename = "beadstring.xml";
+    char *xml_path = make_path_to_file(options->output_dirname, xml_filename);
 
-    // Open the XML file.
+    // Open the xml file.
+    FILE *xml_file = fopen(xml_path, "w");
+    if (!xml_file) {
+      die("Couldn't open file %s for output.\n", xml_path);
+    }
+
+    // Open the text file.
     FILE *text_file = fopen(text_path, "w");
     if (!text_file) {
       die("Couldn't open file %s for output.\n", text_path);
     }
+
+    //print_beadstring_xml_header(xml_file);
+    //print_beadstring_xml_model(xml_file, options, the_hmm);
+    print_cisml(xml_file, cisml);
+    free_cisml(cisml);
 
     /***********************************************
      * Print header information.
@@ -573,8 +569,12 @@ void write_results(
       text_file
     );
 
+    // print_beadstring_xml_trailer(xml_file);
+
     fclose(text_file);
+    fclose(xml_file);
     myfree(text_path);
+    myfree(xml_path);
 
   }
 
@@ -747,7 +747,6 @@ static void process_command_line(
     } else if (strcmp(option_name, "order") == 0) {
       options->order_string = option_value;
 
-
     } else if (strcmp(option_name, "fim") == 0) {
       options->fim = TRUE;
     } else if (strcmp(option_name, "gap-extend") == 0) {
@@ -798,6 +797,25 @@ static void process_command_line(
   }
   options->meme_filename = argv[option_index];
   options->seq_filename = argv[option_index+1];
+
+  //  Record full command line
+  int i; 
+  int arg_length = strlen(argv[0]);
+  int total_arg_length = arg_length;
+  int buffer_length = 2 * arg_length + 1;
+  options->command_line = mm_malloc(buffer_length * sizeof(char));
+  strcpy(options->command_line, argv[0]);
+  for (i = 1; i < argc; i++) {
+    arg_length = strlen(argv[i]) + 2; // +1 for leading space, +1 for trailing null
+    total_arg_length += arg_length;     
+    if (total_arg_length > buffer_length) {
+      buffer_length = 2 * total_arg_length + 1;
+      options->command_line = 
+        mm_realloc(options->command_line, buffer_length * sizeof(char));
+    }
+    strcat(options->command_line, " ");
+    strcat(options->command_line, argv[i]);
+  }
 }
 
 /*************************************************************************
@@ -810,7 +828,11 @@ int main(int argc, char *argv[]) {
 
   process_command_line(argc, argv, &options);
 
-  if (options.model_filename != NULL && file_exists(options.model_filename)) {
+  if (options.model_filename != NULL ) {
+
+    if (!file_exists(options.model_filename)) {
+      die("Couldn't find the model file %s.\n", options.model_filename);
+    }
 
     // Read the HMM.
     read_mhmm(options.model_filename, &the_hmm);
@@ -826,18 +848,27 @@ int main(int argc, char *argv[]) {
     }
   }
   else {
-    // If a model file was not specifed or does not exist, we'll 
+    // If a model file was not specifed, we'll 
     // build the HMM from motif occurrences.
     the_hmm = build_linear_model(&options);
   }
 
+  // Create cisml data structure for recording results
+  CISML_T *cisml = allocate_cisml(
+    "beadstring", 
+    options.meme_filename, 
+    options.seq_filename
+  );
+  PATTERN_T *pattern = allocate_pattern("Beadstring linear HMM","Beadstring linear HMM" );
+  add_cisml_pattern(cisml, pattern);
+
   // Perform the actual search.
   BOOLEAN_T got_evd = FALSE;
   if (options.perform_search) {
-    search_with_model(the_hmm, &got_evd, &options);
+    search_with_model(the_hmm, &got_evd, &options, pattern);
   }
 
-  write_results(the_hmm, got_evd, &options);
+  write_results(the_hmm, got_evd, &options, cisml);
 
   // Print the program parameters.
   printf("Program parameters for beadstring\n");
@@ -855,6 +886,7 @@ int main(int argc, char *argv[]) {
 
   free_mhmm(the_hmm);
   free_string_list(options.requested_motifs);
+  myfree(options.command_line);
 
   return(0);
 }

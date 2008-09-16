@@ -317,10 +317,16 @@ BOOLEAN_T has_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
   get_cisml_pattern_pvalue_cutoff
 
   Gets the pattern_pvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the pattern p-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
   assert(cisml != NULL);
-  return *(cisml->pattern_pvalue_cutoff);
+  if (cisml->pattern_pvalue_cutoff) {
+    return *(cisml->pattern_pvalue_cutoff);
+  }
+  else {
+    return 1.0;
+  }
 }
 
 /**********************************************************************
@@ -365,10 +371,16 @@ BOOLEAN_T has_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
   get_cisml_sequence_pvalue_cutoff
 
   Gets the sequence_pvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the sequence p-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_sequence_pvalue_cutoff(CISML_T *cisml) {
   assert(cisml != NULL);
-  return *(cisml->sequence_pvalue_cutoff);
+  if (cisml->sequence_pvalue_cutoff) {
+    return *(cisml->sequence_pvalue_cutoff);
+  }
+  else {
+    return 1.0;
+  }
 }
 
 /**********************************************************************
@@ -410,10 +422,16 @@ BOOLEAN_T has_cisml_site_pvalue_cutoff(CISML_T *cisml) {
   get_cisml_site_pvalue_cutoff
 
   Gets the site_pvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the site p-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_site_pvalue_cutoff(CISML_T *cisml) {
   assert(cisml != NULL);
-  return *(cisml->site_pvalue_cutoff);
+  if (cisml->site_pvalue_cutoff) {
+    return *(cisml->site_pvalue_cutoff);
+  }
+  else {
+    return 1.0;
+  }
 }
 
 /**********************************************************************
@@ -455,10 +473,16 @@ BOOLEAN_T has_cisml_site_qvalue_cutoff(CISML_T *cisml) {
   get_cisml_site_qvalue_cutoff
 
   Gets the site_qvalue_cutoff member from a cisml object.
+  Defaults to 1.0 if the site q-value cutoff has not been set.
 **********************************************************************/
 double get_cisml_site_qvalue_cutoff(CISML_T *cisml) {
   assert(cisml != NULL);
-  return *(cisml->site_qvalue_cutoff);
+  if (cisml->site_qvalue_cutoff) {
+    return *(cisml->site_qvalue_cutoff);
+  }
+  else {
+    return 1.0;
+  }
 }
 
 /**********************************************************************
@@ -2149,10 +2173,10 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
 
   Print the DTD and XML header for CisML
 **********************************************************************/
-void print_cisml_header(FILE* out) {
+static void print_cisml_header(FILE* out) {
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
   fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
-  fprintf(out, "href=\"fimo-to-html.xsl\"?>\n");
+  fprintf(out, "href=\"%s\"?>\n", "cisml-to-html.xsl");
   fputs("<!-- Begin document body -->\n", out);
 }
 

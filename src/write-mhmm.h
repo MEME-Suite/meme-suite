@@ -61,4 +61,5 @@ void write_mhmm_xml_to_file(
   MHMM_T* the_hmm, /* The HMM. */
   char* filename   /* The name of the file to be written to. */
 );
+
 #endif

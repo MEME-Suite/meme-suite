@@ -348,7 +348,7 @@ void write_mhmm_xml(
   fprintf(
     model_file, 
     " id='%s' length='%d'>\n", 
-    the_hmm->alph_size == 4 ? "nucleotide" : "aminio_acid",
+    the_hmm->alph_size == 4 ? "nucleotide" : "amino_acid",
     the_hmm->alph_size
   );
   for (i_alph = 0; i_alph < the_hmm->alph_size; i_alph++) {
