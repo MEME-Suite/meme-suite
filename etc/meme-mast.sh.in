@@ -31,8 +31,8 @@ HERE
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 # Run MEME
-echo "<ul><li>@BINARYDIR@/meme $* > meme.html</li></ul><hr>" >> index.html
-@BINARYDIR@/meme $* -oc . -nostatus > meme.html
+echo "<ul><li>@BINARYDIR@/meme $* </li></ul><hr>" >> index.html
+@BINARYDIR@/meme $* -oc . -nostatus
 set exe_status = $status
 
 # Run MAST on output of MEME and the input sequences
