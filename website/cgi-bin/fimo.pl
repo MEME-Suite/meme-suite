@@ -1,15 +1,18 @@
 #!@WHICHPERL@
 
+# defaults
+$PROGRAM = "FIMO";
+$NERRORS = 0;				 # no errors yet
+$MAX_UPLOAD_SIZE = 1000000;
+
 use lib qw(@PERLLIBDIR@);
+require "Utils.pm";			# must come before "whines"
+eval { require CGI; import CGI qw/:standard/; }; whine("$@") if $@;
+eval { require XML::Simple; import XML::Simple;}; whine("$@") if $@;
 use Globals;
 use Validation;
-use CGI qw/:standard/;          # use the CGI package
-use SOAP::Lite;
-use MIME::Base64;
 use OpalServices;
 use OpalTypes;
-use XML::Simple;
-require "Utils.pm";
 
 # get the directories using the new installation scheme
 $dir = "@MEME_DIR@";	# installed directory
@@ -17,11 +20,6 @@ $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/FIMO_@S_VERSION@";	
 $email_contact = "meme\@nbcr.net";
-
-# defaults
-$PROGRAM = "FIMO";
-$NERRORS = 0;				 # no errors yet
-$MAX_UPLOAD_SIZE = 1000000;
 
 # get the parameters for the query
 get_params();
@@ -31,7 +29,7 @@ if (! $action) {
   print_form() unless $NERRORS;
 } else {
   check_params();
-  submit() unless $NERRORS;
+  submit_opal() unless $NERRORS;
   print_tailers();
 }
 
@@ -187,7 +185,7 @@ sub check_params {
   # check motifs and get the alphabet
   # Try to parse as XML
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-      check_meme_motifs_as_xml($motif_data) if ($motif_data);
+    check_meme_motifs_as_xml($motif_data) if ($motif_data);
 
   if (!$motifs_found) {
     # Couldn't parse as XML, try traditional MEME file format. 
@@ -205,13 +203,12 @@ sub check_params {
       get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
   }
 
-
 } # check_params
 
 #
 # Submit job to OPAL
 #
-sub submit
+sub submit_opal
 {
   $fimo = OpalServices->new(service_url => $service_url);
 
@@ -225,7 +222,6 @@ sub submit
   #
   $req = JobInputType->new();
   $req->setArgs($args);
-
   #
   # create list of OPAL file objects
   #
