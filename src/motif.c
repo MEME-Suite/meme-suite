@@ -362,6 +362,15 @@ void free_motif
   if (a_motif == NULL) 
     return;
 
+  // Reset all memeber values
+  a_motif->id[0] = 0;
+  a_motif->id2[0] = 0;
+  a_motif->length = 0;
+  a_motif->alph_size = 0;
+  a_motif->ambigs = 0;
+  a_motif->evalue = NaN();
+  a_motif->num_sites = NaN();
+  a_motif->complexity = NaN();
   free_matrix(a_motif->freqs);
 }
     

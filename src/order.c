@@ -276,10 +276,10 @@ void reorder_motifs
   for (i_order = 0; i_order < order->num_occurs; i_order++) {
     for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
       if (strcmp(motifs[i_motif].id, get_nth_string(i_order, order->motif_occurs)) == 0) {
+        copy_motif(&(motifs[i_motif]), &(temp_motifs[i_order]));
         break;
       }
     }
-    copy_motif(&(motifs[i_motif]), &(temp_motifs[i_order]));
   }
   // Free the original motifs since we've copied them 
   // and are about to write over them. (free_motif actually frees

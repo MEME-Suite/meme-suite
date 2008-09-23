@@ -381,6 +381,13 @@ static void throw_out_unused_motifs
       free_motif(&(motifs[j_motif - 1]));
       (*num_motifs)--;
       i_motif--;
+
+      // Recalculate the row and column sums.
+      free_array(row_sums);
+      free_array(col_sums);
+      row_sums = get_matrix_row_sums(transp_freq);
+      col_sums = get_matrix_col_sums(transp_freq);
+
     }
   }
 
