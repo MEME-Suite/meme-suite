@@ -56,13 +56,17 @@ memehtmldir = $(WEBDIR)
 if MEME
 
 IN_FILES = \
+  meme-suite-menu.in \
 	template-footer.in \
 	update-supported-db.in
 
-template-footer.js: template-footer.in
+meme-suite-menu.js: meme-suite-menu.in Makefile
+	$(SED)  $(SEDSPEC) meme-suite-menu.in > meme-suite-menu.js
+
+template-footer.js: template-footer.in Makefile
 	$(SED)  $(SEDSPEC) template-footer.in > template-footer.js
 
-update-supported-db.js: update-supported-db.in
+update-supported-db.js: update-supported-db.in Makefile
 	$(SED)  $(SEDSPEC) update-supported-db.in > update-supported-db.js
 
 HEAD = head-copyright
@@ -72,7 +76,6 @@ MEME_JSFILES = \
   check-submission-form.js \
   search.js \
   meme-suite.css \
-  meme-suite-menu.js \
   meme-suite-logo.js \
   template-css.js \
   template-header.js \
@@ -81,6 +84,7 @@ MEME_JSFILES = \
 # These files must be built from the corresponding .in files
 # and should no be included in the distribution.
 MEME_BUILT_JSFILES = \
+  meme-suite-menu.js \
   update-supported-db.js \
   template-footer.js
 
@@ -140,7 +144,7 @@ METAMEME_FILES = \
   submit-verify.html \
   validate.js
 
-cisml.pattern.html.xsl: cisml.pattern.html.xsl.txt
+cisml.pattern.html.xsl: cisml.pattern.html.xsl.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 search.html: search.txt
 	$(SED) $(SEDSPEC) $< > $@
@@ -181,6 +185,7 @@ CLEANFILES = \
   COPYRIGHT.html \
   index.html \
   mast-input.html \
+  meme-suite-menu.js \
   search.html \
   update-supported-db.js \
   template-footer.js

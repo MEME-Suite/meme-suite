@@ -21,7 +21,7 @@ document.write('\
       <td style="text-align: left;"><b>Version @VERSION@</b></td> \
       <td style="text-align: center;"> \
         <b>Please send comments and questions to: \
-        <a href="mailto:meme@nbcr.net">meme@nbcr.net</a></b> \
+        <a href="mailto:@CONTACT@">@CONTACT@</a></b> \
       </td> \
       <td style="text-align: right;"> \
         <b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b> \
