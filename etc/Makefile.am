@@ -83,6 +83,7 @@ SHELLFILES_IN = \
   meme-mast.sh.in
 
 ETCFILES = \
+    beadstring.xsl \
     bkg.jpg \
     cisml.css \
     hmm-text.xsl \
