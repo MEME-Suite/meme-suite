@@ -24,7 +24,7 @@ if (!window.html_path) {
 }
 var meme_contact = '@CONTACT@'
 var glam2_web = 'http://bioinformatics.org.au/glam2'
-var glam2_contact = 'glam2@imb.uq.edu.au'
+var glam2_contact = '@CONTACT@'
 
 var TREE_ITEMS = [
         ['<b>MEME Suite Menu</b>', html_path+'intro.html',

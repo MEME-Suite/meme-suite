@@ -42,35 +42,37 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@CONTACT\@%$(CONTACT)%g' \
+          -e 's%\@METAMEME_CONTACT\@%$(METAMEME_CONTACT)%g' \
           -e 's%\@URL\@%$(URL)%g'
 
 
 SUFFIXES = html
+HEAD = head-copyright
+TAIL = tail-copyright
 
+COMMON_IN_FILES = \
+  $(HEAD) \
+  $(TAIL)
+
+COMMON_BUILT_FILES = \
+  COPYRIGHT.html
 
 COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
 	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
+
+COMMON_INSTALL = $(COMMON_BUILT_FILES)
 
 memehtmldir = $(WEBDIR)
 
 if MEME
 
-IN_FILES = \
+MEME_IN_FILES = \
+  mast-input.in \
   meme-suite-menu.in \
+  resources.in \
+  search.in \
 	template-footer.in \
 	update-supported-db.in
-
-meme-suite-menu.js: meme-suite-menu.in Makefile
-	$(SED)  $(SEDSPEC) meme-suite-menu.in > meme-suite-menu.js
-
-template-footer.js: template-footer.in Makefile
-	$(SED)  $(SEDSPEC) template-footer.in > template-footer.js
-
-update-supported-db.js: update-supported-db.in Makefile
-	$(SED)  $(SEDSPEC) update-supported-db.in > update-supported-db.js
-
-HEAD = head-copyright
-TAIL = tail-copyright
 
 MEME_JSFILES = \
   check-submission-form.js \
@@ -82,7 +84,7 @@ MEME_JSFILES = \
   style-default.css
 
 # These files must be built from the corresponding .in files
-# and should no be included in the distribution.
+# and should not be included in the distribution.
 MEME_BUILT_JSFILES = \
   meme-suite-menu.js \
   update-supported-db.js \
@@ -101,7 +103,6 @@ MEME_FILES = \
   help_format.html \
   intro.html \
   mast-faq.html \
-  mast-input.html \
   mast-intro.html \
   mast-output.html \
   meme-download.html \
@@ -114,24 +115,66 @@ MEME_FILES = \
   motif_search.html \
   papers.html \
   release_notes.html \
-  resources.html \
-  search.html \
   submit.html
 
-MEME_INSTALL = $(MEME_FILES) COPYRIGHT.html
+# These files must be built from the corresponding .in files
+# and should not be included in the distribution.
+MEME_BUILT_FILES = \
+  mast-input.html \
+  resources.html \
+  search.html \
+  $(MEME_BUILT_JSFILES)
+
+mast-input.html: mast-input.in Makefile
+	$(SED) $(SEDSPEC) mast-input.in > $@
+
+meme-suite-menu.js: meme-suite-menu.in Makefile
+	$(SED)  $(SEDSPEC) meme-suite-menu.in > $@
+
+resources.html: resources.in Makefile
+	$(SED) $(SEDSPEC) resources.in > $@
+
+search.html: search.in Makefile
+	$(SED) $(SEDSPEC) search.in > $@
+
+template-footer.js: template-footer.in Makefile
+	$(SED)  $(SEDSPEC) template-footer.in > $@
+
+update-supported-db.js: update-supported-db.in Makefile
+	$(SED)  $(SEDSPEC) update-supported-db.in > $@
+
+MEME_INSTALL = $(MEME_FILES) $(MEME_BUILT_FILES) COPYRIGHT.html
 
 endif
 
 metamemehtmldir = $(METAMEME_WEBDIR)
 if METAMEME
+
+METAMEME_IN_FILES = \
+  cisml.pattern.html.xsl.in \
+  metameme-help-format.in \
+  metameme-intro.in \
+  mhmm-download.in \
+  mhmm-faq.in \
+  mhmm-links.in \
+  mhmm-options.in \
+  mhmm-overview.in \
+  mhmm-papers.in \
+  submit-verify.in
+
 METAMEME_FILES = \
   cisml.css \
-  cisml.pattern.html.xsl \
   fimo-intro.html \
-  metameme-help-format.html \
   mcast-intro.html \
   mcast-server.html \
   metameme.css \
+  sample.database \
+  sample.query \
+  validate.js
+
+METAMEME_BUILT_FILES = \
+  cisml.pattern.html.xsl \
+  metameme-help-format.html \
   metameme-intro.html \
   mhmm-download.html \
   mhmm-faq.html \
@@ -139,19 +182,40 @@ METAMEME_FILES = \
   mhmm-options.html \
   mhmm-overview.html \
   mhmm-papers.html \
-  sample.database \
-  sample.query \
-  submit-verify.html \
-  validate.js
+  submit-verify.html
 
-cisml.pattern.html.xsl: cisml.pattern.html.xsl.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-search.html: search.txt
-	$(SED) $(SEDSPEC) $< > $@
-mast-input.html: mast-input.txt
-	$(SED) $(SEDSPEC) $< > $@
+cisml.pattern.html.xsl: cisml.pattern.html.xsl.in Makefile
+	$(SED) $(SEDSPEC) cisml.pattern.html.xsl.in > $@
 
-METAMEME_INSTALL = $(METAMEME_FILES)
+metameme-help-format.html: metameme-help-format.in Makefile
+	$(SED) $(SEDSPEC) metameme-help-format.in > $@
+
+metameme-intro.html: metameme-intro.in Makefile
+	$(SED) $(SEDSPEC) metameme-intro.in > $@
+
+mhmm-download.html: mhmm-download.in Makefile
+	$(SED) $(SEDSPEC) mhmm-download.in > $@
+
+mhmm-faq.html: mhmm-faq.in Makefile
+	$(SED) $(SEDSPEC) mhmm-faq.in > $@
+
+mhmm-links.html: mhmm-links.in Makefile
+	$(SED) $(SEDSPEC) mhmm-links.in > $@
+
+mhmm-options.html: mhmm-options.in Makefile
+	$(SED) $(SEDSPEC) mhmm-options.in > $@
+
+mhmm-overview.html: mhmm-overview.in Makefile
+	$(SED) $(SEDSPEC) mhmm-overview.in > $@
+
+mhmm-papers.html: mhmm-papers.in Makefile
+	$(SED) $(SEDSPEC) mhmm-papers.in > $@
+
+submit-verify.html: submit-verify.in Makefile
+	$(SED) $(SEDSPEC) submit-verify.in > $@
+
+
+METAMEME_INSTALL = $(METAMEME_FILES) $(METAMEME_BUILT_FILES)
 
 endif
 
@@ -177,19 +241,16 @@ endif
 
 endif
 
-memehtml_DATA = $(MEME_INSTALL) $(MEME_BUILT_JSFILES)
-metamemehtml_DATA = $(METAMEME_INSTALL)
+memehtml_DATA = $(COMMON_INSTALL) $(MEME_INSTALL)
+metamemehtml_DATA = $(COMMON_INSTALL) $(METAMEME_INSTALL)
 
 CLEANFILES = \
-  cisml.pattern.html.xsl \
-  COPYRIGHT.html \
-  index.html \
-  mast-input.html \
-  meme-suite-menu.js \
-  search.html \
-  update-supported-db.js \
-  template-footer.js
+  $(COMMON_BUILT_FILES) \
+  $(MEME_BUILT_FILES) \
+  $(METAMEME_BUILT_FILES) \
+  index.html
 
-EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES) $(IN_FILES) \
-             $(HEAD) $(TAIL) $(MEME_JSFILES) cisml.pattern.html.xsl.txt \
-	     mast-input.txt search.txt
+EXTRA_DIST = $(COMMON_IN_FILES) \
+             $(MEME_FILES) $(MEME_IN_FILES) \
+             $(METAMEME_FILES) $(METAMEME_IN_FILES) \
+             $(HEAD) $(TAIL)
