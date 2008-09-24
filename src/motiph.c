@@ -126,7 +126,7 @@ int main(int argc, char *argv[]) {
 
   // Miscellaneous parameters
   strcat(usage, "     --bgfile <background> (default from motif file)\n");
-  strcat(usage, "     --list <file name>\n");
+  strcat(usage, "     --list\n");
   strcat(usage, "     --no-qvalue (default false)\n");
   strcat(usage, "     --norc (default false)\n");
   strcat(usage, "     --o <output dir> (default=motiph_out\n"); 
