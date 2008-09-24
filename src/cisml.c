@@ -2173,10 +2173,10 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
 
   Print the DTD and XML header for CisML
 **********************************************************************/
-static void print_cisml_header(FILE* out) {
+static void print_cisml_header(FILE* out, char *stylesheet) {
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
   fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
-  fprintf(out, "href=\"%s\"?>\n", "cisml-to-html.xsl");
+  fprintf(out, "href=\"%s\"?>\n", stylesheet);
   fputs("<!-- Begin document body -->\n", out);
 }
 
@@ -2185,9 +2185,11 @@ static void print_cisml_header(FILE* out) {
 
   Print the cisml data structure as CisML XML
 **********************************************************************/
-void print_cisml(FILE* out, CISML_T *cisml) {
+void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, char *stylesheet) {
 
-  print_cisml_header(out);
+  if (print_header == TRUE) {
+    print_cisml_header(out, stylesheet);
+  }
   fputs("<cis-element-search\n", out);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
@@ -2385,7 +2387,7 @@ void output_full_results(
   }
 
   // Output XML 
-  print_cisml(xml_file, cisml);
+  print_cisml(xml_file, cisml, TRUE, HTML_STYLESHEET);
   fclose(xml_file);
 
   // Output HTML
@@ -2432,7 +2434,7 @@ void output_only_text_results(CISML_T *cisml) {
   }
 
   // Output CisML 
-  print_cisml(xml_file, cisml);
+  print_cisml(xml_file, cisml, FALSE, NULL);
   fclose(xml_file);
 
   // Output text using stylesheet that converts CisML temp file to text.

@@ -33,6 +33,7 @@
 #include "mhmms.h"          // Scan a sequence db with HMM.
 #include "motif.h"          // Data structure for holding motifs. 
 #include "order.h"          // Linear motif order and spacing. 
+#include "projrel.h"
 #include "pssm.h"           // Tools for position specific scoring matrix
 #include "read-mhmm.h"      // Functions for reading HMM from file. 
 #include "simple-getopt.h"  // Command line processing
@@ -471,6 +472,179 @@ void search_with_model(
 }
   
 /***********************************************************************
+ * Print beadstring specific information to an XML file
+ ***********************************************************************/
+static  print_settings_xml(
+  FILE *out, 
+  OPTIONS_T *options 
+) {
+  fputs("<settings>\n",  out);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "output directory", options->output_dirname);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "MEME file name", options->meme_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "background file name", options->bg_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "score file name", options->score_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "sequence file name", options->seq_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "model file name", options->model_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "order string", options->order_string);
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "allow weak motifs", 
+    boolean_to_string(options->allow_weak_motifs)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "allow clobber", 
+    boolean_to_string(options->allow_clobber)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "fim", 
+    boolean_to_string(options->fim)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "local scoring", 
+    boolean_to_string(options->local_scoring)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "motif scoring", 
+    boolean_to_string(options->motif_scoring)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "synth", 
+    boolean_to_string(options->synth)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "zselo", 
+    boolean_to_string(options->zselo)
+  );
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "max_seq", options->max_seq);
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "pam_distance", options->pam_distance);
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "paths", options->paths);
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "spacer_states", options->spacer_states);
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "gap extend", options->gap_extend);
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "gap open", options->gap_open);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "e-threshold", options->e_threshold);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "p-threshold", options->p_threshold);
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "perform search", 
+    boolean_to_string(options->perform_search)
+  );
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "progress", options->progress);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "motif e-threshold", options->motif_e_threshold);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "motif p-threshold", options->motif_p_threshold);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "motif pseudocount", options->motif_pseudo);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "spacer pseudocount", options->spacer_pseudo);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "transition pseudocount", options->trans_pseudo);
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "verbosity", verbosity);
+  int i = 0;
+  int num_strings = get_num_strings(options->requested_motifs);
+  for(i = 0; i < num_strings; i++) {
+    fprintf(
+      out, 
+      "<setting name=\"%s\">%s</setting>\n", "requested motif",
+      get_nth_string(i, options->requested_motifs)
+    );
+  }
+
+  fputs("</settings>\n",  out);
+
+}
+
+/***********************************************************************
+ * Print beadstring specific information to an XML file
+ ***********************************************************************/
+static  print_beadstring_xml_file(
+  FILE *out, 
+  OPTIONS_T *options, 
+  BOOLEAN_T print_header, 
+  char  *stylesheet
+) {
+
+  if (print_header == TRUE) {
+    fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+    if (stylesheet != NULL) {
+      fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
+    }
+    fputs("<!-- Begin document body -->\n", out);
+  }
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *archive_date = ARCHIVE_DATE + head_skip;
+  int i = strlen(archive_date) - tail_skip;
+  fprintf(out,
+    "<beadstring version=\"%s\" release=\"%.*s\">\n",
+    VERSION,
+    i,
+    archive_date
+  );
+  fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
+  fputs("\n", out);
+  fputs("  xsi:schemaLocation=", out);
+  fputs("\"http://noble.gs.washsington.edu/schema/beadstring beadstring.xsd\"\n", out);
+  fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n", out);
+  fputs("  xmlns:bstr=\"http://noble.gs.washington.edu/schema/beadstring\"\n>\n", out);
+  fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
+  print_settings_xml(out, options);
+  fputs("<hmm-file>mhmm.xml</hmm-file>\n", out);
+  fputs("<hmm-ps>mhmm.ps</hmm-ps>\n", out);
+  fputs("<hmm-png>mhmm.png</hmm-png>\n", out);
+  fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
+  fputs("</beadstring>\n", out);
+}
+
+/***********************************************************************
+  Create diagrams of HMM in Postscript and PNG format using
+  'dot'  and  'convert' programs.
+ ***********************************************************************/
+static void create_hmm_diagram_files(char *mhmm_xml_path, char *mhmm_ps_path,  char *mhmm_png_path) {
+
+  int cmd_buff_size = strlen(mhmm_ps_path) + strlen(mhmm_png_path) + 80;
+  char *cmd = mm_malloc(cmd_buff_size * sizeof(char));
+
+  // Create diagram of HMM in Postscript format
+  int num_char_printed = snprintf(
+    cmd, 
+    cmd_buff_size, 
+    "draw-mhmm %s |dot -Tps > %s", 
+    mhmm_xml_path, 
+    mhmm_ps_path
+  );
+  if (num_char_printed > cmd_buff_size) {
+    die("Command buffer too small: %s\n", cmd);
+  }
+  int result = system(cmd);
+  if (result < 0) {
+    die("Command %s failed with status %d.\n", cmd, result);
+  }
+
+  // Convert Postscript to PNG
+  num_char_printed = snprintf(cmd, cmd_buff_size, "convert %s %s", mhmm_ps_path, mhmm_png_path);
+  if (num_char_printed > cmd_buff_size) {
+    die("Command buffer too small: %s\n", cmd);
+  }
+  result = system(cmd);
+  if (result < 0) {
+    die("Command %s failed with status %d.\n", cmd, result);
+  }
+
+  myfree(cmd);
+
+}
+
+/***********************************************************************
   Write results to files
  ***********************************************************************/
 void write_results(
@@ -492,37 +666,39 @@ void write_results(
   }
 
   // Create model file if one isn't specified.
+  char *mhmm_xml_filename = "mhmm.xml";
   char *mhmm_xml_path = NULL;
   if (!options->model_filename) {
-    mhmm_xml_path = make_path_to_file(options->output_dirname, "mhmm.xml");
+    mhmm_xml_path = make_path_to_file(options->output_dirname, mhmm_xml_filename);
     write_mhmm_xml_to_file(the_hmm, mhmm_xml_path);
   }
 
   // Generate diagram of HMM
-  char  command[255];
   char*  mhmm_ps_path = make_path_to_file(options->output_dirname, "mhmm.ps");
   char*  mhmm_png_path = make_path_to_file(options->output_dirname, "mhmm.png");
-  snprintf(command, 254, "draw-mhmm %s |dot -Tps > %s", mhmm_xml_path, mhmm_ps_path);
-  system(command);
-  snprintf(command, 254, "convert %s %s", mhmm_ps_path, mhmm_png_path);
-  system(command);
-  myfree(mhmm_xml_path);
-  myfree(mhmm_ps_path);
-  myfree(mhmm_png_path);
+  create_hmm_diagram_files(mhmm_xml_path, mhmm_ps_path,  mhmm_png_path);
 
   // If search peformed output results of search
   if (options->perform_search) {
 
     // Create the paths to the output files
+    char *beadstring_filename = "beadstring.xml";
+    char *beadstring_path = make_path_to_file(options->output_dirname, beadstring_filename);
+    char *cisml_filename = "cisml.xml";
+    char *cisml_path = make_path_to_file(options->output_dirname, cisml_filename);
     char *text_filename = "beadstring.txt";
     char *text_path = make_path_to_file(options->output_dirname, text_filename);
-    char *xml_filename = "beadstring.xml";
-    char *xml_path = make_path_to_file(options->output_dirname, xml_filename);
 
-    // Open the xml file.
-    FILE *xml_file = fopen(xml_path, "w");
-    if (!xml_file) {
-      die("Couldn't open file %s for output.\n", xml_path);
+    // Open the beadstring XML file.
+    FILE *beadstring_file = fopen(beadstring_path, "w");
+    if (!beadstring_file) {
+      die("Couldn't open file %s for output.\n", beadstring_path);
+    }
+
+    // Open the cisml XML file.
+    FILE *cisml_file = fopen(cisml_path, "w");
+    if (!cisml_file) {
+      die("Couldn't open file %s for output.\n", cisml_path);
     }
 
     // Open the text file.
@@ -531,10 +707,15 @@ void write_results(
       die("Couldn't open file %s for output.\n", text_path);
     }
 
-    //print_beadstring_xml_header(xml_file);
-    //print_beadstring_xml_model(xml_file, options, the_hmm);
-    print_cisml(xml_file, cisml);
+    print_cisml(cisml_file, cisml, TRUE, NULL);
     free_cisml(cisml);
+
+    print_beadstring_xml_file(
+      beadstring_file, 
+      options, 
+      TRUE, 
+      "beadstring.xsl"
+    );
 
     /***********************************************
      * Print header information.
@@ -570,12 +751,15 @@ void write_results(
       text_file
     );
 
-    // print_beadstring_xml_trailer(xml_file);
-
     fclose(text_file);
-    fclose(xml_file);
+    fclose(cisml_file);
+    fclose(beadstring_file);
     myfree(text_path);
-    myfree(xml_path);
+    myfree(cisml_path);
+    myfree(beadstring_path);
+    myfree(mhmm_xml_path);
+    myfree(mhmm_ps_path);
+    myfree(mhmm_png_path);
 
   }
 

@@ -835,7 +835,7 @@ char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
 
   Print the cisml data structure as CisML XML
 **********************************************************************/
-void print_cisml(FILE* out, CISML_T* cisml);
+void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, char *stylesheet);
 
 /*************************************************************************
  * Calculate the q-values for each matched-element in this pattern
