@@ -1,4 +1,4 @@
-#!/usr/bin/perl -w
+#!@WHICHPERL@ -w
 
 # This script copies the list of supported databases to
 # the client. It is intended to support clients using 
@@ -9,7 +9,7 @@ use CGI;
 use CGI::Carp qw(fatalsToBrowser set_message);
 
 # Set standard message for error reporting.
-set_message('Please report this message to <a href="mailto:@contact@">@contact@</mailto>.');
+set_message('Please report this message to <a href="mailto:@CONTACT@">@CONTACT@</mailto>.');
 
 my $dir = "@MEME_DIR@";	# Installation directory
 my $cgi = new CGI;

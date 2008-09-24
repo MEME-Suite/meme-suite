@@ -22,7 +22,7 @@ $dir = "@MEME_DIR@";		# installed directory
 $logs = "$dir/LOGS";		# directory for temp files
 $bin = "$dir/bin";		# directory for executables 
 $service_url = "@OPAL@/MEME_@S_VERSION@";
-$email_contact = "meme\@nbcr.net";
+$email_contact = "@CONTACT@";
 
 # defaults
 $PROGRAM = "MEME";

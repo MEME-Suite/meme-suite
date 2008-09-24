@@ -29,7 +29,7 @@ $dpinteract_db= "dpinteract.meme";
 $regtransbase_db= "regtransbase.meme";
 $REFRESH = 20;
 $PROGRAM = "TOMTOM";
-$email_contact = "meme\@nbcr.net";
+$email_contact = "@CONTACT@";
 
 parseParameters();
 
