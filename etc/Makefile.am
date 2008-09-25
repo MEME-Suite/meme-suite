@@ -135,37 +135,37 @@ etc_DATA = \
   meme.xsl
 
 fimo.sh: fimo.sh.in Makefile
-	$(SED) $(SEDBIN) $? > $@
+	$(SED) $(SEDBIN) fimo.sh.in > $@
 
 fimo_config.xml: fimo_config.xml.in Makefile
-	$(SED) $(SED_FIMO_OPAL) $? > $@
+	$(SED) $(SED_FIMO_OPAL) fimo_config.xml.in > $@
 
 glam2.sh: glam2.sh.in Makefile
-	$(SED) $(SEDBIN) $? > $@
+	$(SED) $(SEDBIN) glam2.sh.in > $@
 
 glam2_config.xml: glam2_config.xml.in Makefile
-	$(SED) $(SED_GLAM2_OPAL) $? > $@
+	$(SED) $(SED_GLAM2_OPAL) glam2_config.xml.in > $@
 
 glam2scan_config.xml: glam2scan_config.xml.in Makefile
-	$(SED) $(SED_GLAM2SCAN_OPAL) $? > $@
+	$(SED) $(SED_GLAM2SCAN_OPAL) glam2scan_config.xml.in > $@
 
 glam2scan.sh: glam2scan.sh.in Makefile
-	$(SED) $(SEDBIN) $? > $@
+	$(SED) $(SEDBIN) glam2scan.sh.in > $@
 
 mast.sh: mast.sh.in Makefile
-	$(SED) $(SEDBIN) $? > $@
+	$(SED) $(SEDBIN) mast.sh.in > $@
 
 mast_config.xml: mast_config.xml.in Makefile
-	$(SED) $(SED_MAST_OPAL) $? > $@
+	$(SED) $(SED_MAST_OPAL) mast_config.xml.in > $@
 
 meme.xsl: meme.xsl.in Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) meme.xsl.in > $@
 
 meme_config.xml: meme_config.xml.in Makefile
-	$(SED) $(SED_MEME_OPAL) $? > $@
+	$(SED) $(SED_MEME_OPAL) meme_config.xml.in > $@
 
 meme-mast.sh: meme-mast.sh.in Makefile
-	$(SED) $(SEDBIN) $? > $@
+	$(SED) $(SEDBIN) meme-mast.sh.in > $@
 
 DATABASE_FILES = \
   db_ensembl.csv \
