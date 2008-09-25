@@ -39,7 +39,11 @@ if (eval {$status->fault}) {
   $resp_msg = $status->getMessage();
   $out_url = $status->getBaseURL();
   if ($resp_code==8) { # GramJob.STATUS_DONE
-    print redirect(-uri=>$out_url,-status=>302);
+    # Versions of tomcat before 5.5 have a bug that
+    # prevents redirection use <meta refresh tag instead.
+    #print redirect(-uri=>$out_url,-status=>302);
+    &printheaders;
+    print "<meta http-equiv=\"refresh\" content=\"0;$out_url\" />";
   } elsif ($resp_code==4) { # GramJob.STATUS_FAILED
     &printheaders;
     print "<h2>Job Failed</h2><br><hr><br>";
