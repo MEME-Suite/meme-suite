@@ -88,16 +88,16 @@ SEDSPEC = \
 
 # Needed by both MEME and Meta-MEME
 fasta-get-markov: fasta-get-markov.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) fasta-get-markov.txt > $@
 
 jaspar2meme: jaspar2meme.pl Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) jaspar2meme.pl > $@
 
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = convert2html.pl
 
 convert2html.pl: convert2html.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) convert2html.txt > $@
 
 TXTFILES = \
 	cat_max.txt \
@@ -183,50 +183,50 @@ SCRIPTS_CLIENT = \
     update_meme_tests
 
 mast2html: mast2html.pl Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) mast2html.pl > $@
 
 glam2html: glam2html.py Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) glam2html.py > $@
 glam2scan2html: glam2scan2html.py Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) glam2scan2html.py > $@
 glam2psfm: glam2psfm.py Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) glam2psfm.py > $@
 
 TXT_FORMATTED = ${TXTFILES:.txt=}
 
 cat_max: cat_max.txt  Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) cat_max.txt > $@
 compare_dates: compare_dates.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) compare_dates.txt > $@
 fasta-fetch: fasta-fetch.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) fasta-fetch.txt > $@
 fasta-make-index: fasta-make-index.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) fasta-make-index.txt > $@
 fasta-shuffle-letters: fasta-shuffle-letters.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) fasta-shuffle-letters.txt > $@
 fasta-unique-names: fasta-unique-names.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) fasta-unique-names.txt > $@
 get_db_csv: get_db_csv.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) get_db_csv.txt > $@
 lrun: lrun.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@; \
+	$(SED) $(SEDSPEC) lrun.txt > $@; \
   chmod +x $@
 make_logodds: make_logodds.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) make_logodds.txt > $@
 mailer: mailer.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) mailer.txt  > $@
 mast: mast.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) mast.txt > $@
 meme: meme.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) meme.txt > $@
 transfac2meme: transfac2meme.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) transfac2meme.txt > $@
 update_db: update_db.txt  Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) update_db.txt > $@
 update-plot-usage: update-plot-usage.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) update-plot-usage.txt > $@
 roc: roc.txt Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) roc.txt > $@
 
 MEME_CLEANFILES = \
 	$(TXT_FORMATTED) \
@@ -272,13 +272,13 @@ SCRIPTS_METAMEME = mcast mhmm2html memehtml2text
 # Descibe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
 mcast: mcast.pl Makefile
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' mcast.pl > $@
 mhmm2html: mhmm2html.pl Makefile
 	$(SED) $(SEDSPEC) $? > $@
 #jaspar2meme: jaspar2meme.pl Makefile
-#	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+#	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' jaspar2meme.pl > $@
 memehtml2text: memehtml2text.pl Makefile
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
+	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' memehtml2text.pl > $@
 
 # Define which files to delete if target is 'make clean'.
 METAMEME_CLEANFILES = $(SCRIPTS_METAMEME) $(METAMEME_TESTS)
