@@ -24,7 +24,7 @@ $logs = "$dir/LOGS";		# directory for temp files
 $bin = "$dir/bin";		# directory for executables 
 $service_url = "@OPAL@/GLAM2_@S_VERSION@";
 #$email_contact = "&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;";
-$email_contact = "glam2\@imb.uq.edu.au";
+$email_contact = '@CONTACT@';
 
 # defaults
 $PROGRAM = "GLAM2";

@@ -18,8 +18,8 @@ use OpalTypes;
 $dir = "@MEME_DIR@";	# installed directory
 $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
-$service_url = "@OPAL@/FIMO_@S_VERSION@";	
-$email_contact = "@CONTACT@";
+$service_url = "@OPAL@/FIMO_@S_VERSION@";
+$email_contact = '@CONTACT@';
 
 # get the parameters for the query
 get_params();
