@@ -52,7 +52,7 @@ SEDSPEC = \
 	-e 's%@METAMEME_SITE_URL@%$(METAMEME_URL)%'
 
 SUFFIXES= .txt .pm
-.txt.pm:
+%.pm: %.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
 if MEME
@@ -72,12 +72,12 @@ if WEBSITE
 if METAMEME_EXTERNAL
 SCRIPTS_METAMEME = changetoweb metameme oldmeme2meme
 
-changetoweb: changetoweb.txt
+changetoweb: changetoweb.txt Makefile
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
-metameme: metameme.txt
+metameme: metameme.txt Makefile
 	sed -e 's%use lib qw(.)%use lib qw($(moduledir))%' \
       -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
-oldmeme2meme: oldmeme2meme.txt
+oldmeme2meme: oldmeme2meme.txt Makefile
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 
 # Build the supporting Perl modules with local configuration information.
