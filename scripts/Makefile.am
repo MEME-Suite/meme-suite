@@ -222,7 +222,7 @@ SCRIPTS_METAMEME = mcast mhmm2html memehtml2text
 mcast: mcast.pl Makefile
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' mcast.pl > $@
 mhmm2html: mhmm2html.pl Makefile
-	$(SED) $(SEDSPEC) $? > $@
+	$(SED) $(SEDSPEC) mhmm2html.pl > $@
 #jaspar2meme: jaspar2meme.pl Makefile
 #	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' jaspar2meme.pl > $@
 memehtml2text: memehtml2text.pl Makefile
