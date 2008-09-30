@@ -66,6 +66,12 @@
 		parameters for tomtom represent, nor how to use them
 		properly.
               </li>
+              <li>
+                <a href="#Q007"> <b>Q.</b>
+                MEME Suite won't compile!
+                I get error messages about libxml2 or libxslt.
+                What should I do?
+              </li>
             </ul>
             <hr />
             <!-- Answers -->
@@ -220,6 +226,42 @@
                 Motifs coming out of MEME already have pseudocounts
                 included in them.  Otherwise, it's a good idea to add
                 a small pseudocount.</p>
+              </li>
+            </ul>
+            <hr/>
+            <ul>
+              <li>
+                <a name="Q007"></a>
+                <b>Q.</b>
+                MEME Suite won't compile!
+                I get error messages about <code>libxml2</code> or <code>libxslt</code>.
+                What should I do?
+                <p>
+                <b>A.</b>
+                <a href="http://xmlsoft.org"><code>libxml2</code></a> 
+                is a library for parsing XML files.
+                <a href="http://xmlsoft.org/XSLT/"><code>libxslt</code></a> 
+                is a library for processsing XML files.
+                using XSLT stylesheets.
+                MEME Suite will try to use the versions of these libraries
+                already installed on your system. 
+                If the libraries can't be found on your system, 
+                MEME Suite will build its own copies from source included in the 
+                MEME Suite distribution.
+                If MEME Suite detects a local copy of <code>libxml2</code>, 
+                but no local copy of <code>libxslt</code>, it will try to build
+                its own copy of <code>libxslt</code>, but it may run into
+                conflicts between the installed versions of <code>libxml2</code>
+                and included version of <code>libxslt</code> that will keep MEME suite 
+                from compiling.
+                If you run into this problem you can force MEME Suite to build 
+                both libraries from the included source.
+                Just add the options <code>--enable-build-libxml2</code> and 
+                <code>--enable-build-libxslt</code> to your <code>configure</code>
+                command line.
+                For further information about <code>configure</code> options see
+                the <a href="meme-install.html#customconfig">installation guide</a>.
+                </p>
               </li>
             </ul>
             <hr/>
