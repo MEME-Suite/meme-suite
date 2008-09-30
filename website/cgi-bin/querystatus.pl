@@ -43,7 +43,7 @@ if (eval {$status->fault}) {
     # prevents redirection use <meta refresh tag instead.
     #print redirect(-uri=>$out_url,-status=>302);
     &printheaders;
-    print "<meta http-equiv=\"refresh\" content=\"0;$out_url\" />";
+    print "<meta http-equiv=\"refresh\" content=\"0;url=$out_url\" />";
   } elsif ($resp_code==4) { # GramJob.STATUS_FAILED
     &printheaders;
     print "<h2>Job Failed</h2><br><hr><br>";
