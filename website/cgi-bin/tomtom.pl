@@ -29,7 +29,7 @@ $dpinteract_db= "dpinteract.meme";
 $regtransbase_db= "regtransbase.meme";
 $REFRESH = 20;
 $PROGRAM = "TOMTOM";
-$email_contact = "meme\@nbcr.net";
+$email_contact = '@CONTACT@';
 
 parseParameters();
 
@@ -308,7 +308,7 @@ EOF
   } elsif ($target_db_type eq "flyreg") {
     $target_db = "-target $db_dir/$flyreg_db -target-url-type flyreg";
   } elsif ($target_db_type eq "dpinteract") {
-    $target_db = "-target $db_dir/$flyreg_db -target-url-type flyreg";
+    $target_db = "-target $db_dir/$dpinteract_db -target-url-type dpinteract";
   } elsif ($target_db_type eq "regtransbase") {
     $target_db = "-target $db_dir/$regtransbase_db -target-url-type regtransbase";
   }
