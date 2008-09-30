@@ -52,7 +52,7 @@ while ("$1" != "")
       shift
       if ($machid == rs6000) then
         set exe = "poe $bindir/meme_p"
-        set exe_check = "poe $bindir/meme.bin
+        set exe_check = "poe $bindir/meme.bin "
         set exe_args = "-nodes $1 -tasks_per_node 8"
       else 
         set exe = "$mpicmd $1 $bindir/meme_p"
