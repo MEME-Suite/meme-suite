@@ -41,6 +41,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T allow_clobber = TRUE;
   BOOLEAN_T compute_qvalues = TRUE;
   BOOLEAN_T print_col_freqs = FALSE;
+  BOOLEAN_T print_trimmed_tree = FALSE;
   BOOLEAN_T scan_both_strands = TRUE;
   BOOLEAN_T output_qthresh_set = FALSE;
   BOOLEAN_T text_only = FALSE;
@@ -72,7 +73,7 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 23;
+  int n_options = 24;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
@@ -91,6 +92,7 @@ int main(int argc, char *argv[]) {
     {"output-pthresh", REQUIRED_VALUE},
     {"output-qthresh", REQUIRED_VALUE},
     {"print-col-freqs", NO_VALUE},
+    {"print-trimmed-tree", NO_VALUE},
     {"pseudocount", REQUIRED_VALUE},
     {"pur-pyr", REQUIRED_VALUE},
     {"text", NO_VALUE},
@@ -132,6 +134,7 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --o <output dir> (default=motiph_out\n"); 
   strcat(usage, "     --oc <output dir> (default=motiph_out\n"); 
   strcat(usage, "     --print-col-freqs\n");
+  strcat(usage, "     --print-trimmed-tree\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --output-pthresh <float> (default 1e-4)\n");
   strcat(usage, "     --output-qthresh <float> (default 1.0)\n");
@@ -254,6 +257,9 @@ int main(int argc, char *argv[]) {
     } 
     else if (strcmp(option_name, "print-col-freqs") == 0){
       print_col_freqs = TRUE;
+    } 
+    else if (strcmp(option_name, "print-trimmed-tree") == 0){
+      print_trimmed_tree = TRUE;
     } 
     else if (strcmp(option_name, "pseudocount") == 0){
       pseudocount = atof(option_value);
@@ -484,6 +490,12 @@ int main(int argc, char *argv[]) {
 
       // Trim the tree, eliminating species not in this alignment.
       TREE_T* trimmed_tree = trim_tree(TRUE, tree, alignment_species);
+      // Just print tree and exit?
+      if (print_trimmed_tree) {
+        printf("%s ", filename);
+        write_tree(trimmed_tree, stdout);
+        continue;
+      }
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(stderr, "Trimmed tree: ");
         write_tree(trimmed_tree, stderr);
