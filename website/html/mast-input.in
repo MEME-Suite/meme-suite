@@ -1,3 +1,22 @@
+<!--
+##
+## $Id: mast-input.html 2562 2008-04-17 21:39:56Z cegrant $
+##
+## $Log$
+## Revision 1.2  2006/03/07 23:30:20  nadya
+## merge branches v3_5_1 and v3_5_2 back to the trunk
+##
+## Revision 1.1.1.1.6.2  2006/02/23 00:23:47  nadya
+## close tags
+##
+## Revision 1.1.1.1.6.1  2006/02/22 20:49:02  nadya
+## enabling styling with js and css
+##
+## Revision 1.1.1.1  2005/07/31 20:14:46  nadya
+## Importing from meme-3.0.14, and adding configure/make
+##
+##
+-->
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
                       "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
 >
@@ -5,7 +24,7 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>MAST - Input</title>
-    <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
   <body class="body">
     <table class="maintable">
@@ -17,7 +36,7 @@
         </td>
         <td class="maintablewidth">
           <div id="main">
-            <script src="doc/meme-suite-logo.js" type="text/javascript"></script>
+            <script src="meme-suite-logo.js" type="text/javascript"></script>
             <noscript>
               <h1>MEME Suite</h1>
               The MEME Suite web application requires the use of JavaScript

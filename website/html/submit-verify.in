@@ -5,7 +5,7 @@
 "HTML Tidy for Linux/x86 (vers 1st January 2004), see www.w3.org">
 <title>Meta-MEME v3.3 - Data submission</title>
 <!--<base href="http://metameme.sdsc.edu" target="_self" />-->
-<link rel="stylesheet" type="text/css" href="doc/metameme.css"><!--
+<link rel="stylesheet" type="text/css" href="metameme.css"><!--
 <script src="validate.js" type="text/javascript" language="JAVASCRIPT"></script>
 -->
 </head>
@@ -104,6 +104,6 @@ value="mult"> <input type="hidden" name=".cgifields" value=
 <a href="metameme-intro.html">Return</a> to the Meta-MEME home page.<br>
 <br>
 <i>Please send comments and questions to <a href=
-"mailto:cegrant@u.washington.edu">cegrant@u.washington.edu</a></i>
+"mailto:@METAMEME_CONTACT@">@METAMEME_CONTACT@</a></i>
 </body>
 </html>
