@@ -604,16 +604,12 @@ void write_tree
 {
   /* If the tree has only one node, print it in legal Newick format */
   if (is_leaf(a_tree)) {
-    fprintf(outfile, "(%s", a_tree->label);
-    if (a_tree->has_length) {
-      fprintf(outfile, ":%7.5f", a_tree->length);
-    }
-    fprintf(outfile, ")");
+    fprintf(outfile, "(%s);\n", a_tree->label);
   } else {
     write_tree_aux(a_tree, outfile);
+    // Print label of root if there is one.
+    fprintf(outfile, "%s;\n", a_tree->label); 
   }
-  // Print label of root if there is one.
-  fprintf(outfile, "%s;\n", a_tree->label); 
 }
 
 /*************************************************************************
@@ -955,7 +951,7 @@ static TREE_T* trim_tree_recursive
       return(the_tree);
     } else {
       if (verbosity > NORMAL_VERBOSE) {
-	      fprintf(stderr, "Removing leaf (%s).\n", label);
+	fprintf(stderr, "Removing leaf (%s).\n", label);
       }
       free_tree(FALSE, the_tree);
       return(NULL);
@@ -1021,6 +1017,9 @@ static TREE_T* trim_tree_recursive
 
     // Check for no remaining children.
     else if (num_remaining_children == 0) {
+      if (verbosity >= HIGHER_VERBOSE) {
+	      fprintf(stderr, "No children.\n");
+      }
       free_tree(TRUE, the_tree);
       return(NULL);
     }
@@ -1049,6 +1048,9 @@ TREE_T* trim_tree
 
   // Do the trimming.
   return_value = trim_tree_recursive(return_value, the_leaves);
+
+  // Remove length from root.
+  return_value->has_length = FALSE;
 
   return(return_value);
 }

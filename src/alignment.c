@@ -848,8 +848,9 @@ ALIGNMENT_T* remove_alignment_seqs
 
   // Copy the sequences.
   int final_index = 0;
+  num_species = get_num_strings(seqs_to_keep);
   for (i_species = 0; i_species < num_species; i_species++) {
-    char* this_species = get_nth_string(i_species, alignment_species);
+    char* this_species = get_nth_string(i_species, seqs_to_keep);
 
     // If the requested ID is in the alignment, then copy over the sequence.
     if (have_string(this_species, alignment_species)) {
@@ -861,12 +862,15 @@ ALIGNMENT_T* remove_alignment_seqs
   }
 
   // Allocate and return the new alignment.
+  
+  char *consensus = NULL;
+  copy_string(&consensus, get_consensus_string(alignment));
   ALIGNMENT_T* new_alignment
     = allocate_alignment(get_alignment_name(alignment),
 			 get_alignment_description(alignment),
 			 num_final,
 			 new_sequences,
-			 get_consensus_string(alignment));
+			 consensus);
 
   return(new_alignment);
 }

@@ -474,13 +474,39 @@ int main(int argc, char *argv[]) {
       char* filename = get_nth_string(file_index, filenames);
       ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
       if (verbosity >= NORMAL_VERBOSE) {
-	      fprintf(stderr, "Read alignment from %s.\n", filename);
+	fprintf(stderr, "Read alignment from %s.\n", filename);
       }
 
       // Make sure there are no duplicates.
       STRING_LIST_T* alignment_species = get_species_names(alignment);
       if (has_duplicates("Duplicate IDs in alignment:", alignment_species)) {
-         exit(1);
+        exit(1);
+      }
+
+      // Remove any sequences that are all gaps from the alignment.
+      int i_aln;
+      int l_aln = get_num_aligned_sequences(alignment);
+      STRING_LIST_T* keeper_seqs = new_string_list();
+      for (i_aln=0; i_aln<l_aln; i_aln++) {
+        SEQ_T* sequence = get_alignment_sequence(i_aln, alignment); 
+        int i_seq;
+        int l_seq = get_seq_length(sequence);
+        // Add sequence to keepers if it contains a non-gap.
+        for (i_seq=0; i_seq<l_seq; i_seq++) {
+          if (get_seq_char(i_seq, sequence) != '-') {		// not gap?
+            add_string(get_seq_name(sequence), keeper_seqs);	// non-gap: keeper
+            break;
+	  }
+        }
+      }
+      // remove any sequences not in keeper list
+      if (get_num_strings(keeper_seqs) < l_aln) {
+	ALIGNMENT_T* new_alignment = remove_alignment_seqs(keeper_seqs, alignment);
+        free_alignment(alignment);
+        alignment = new_alignment;
+	free_string_list(alignment_species);
+        free_string_list(keeper_seqs);
+	alignment_species = get_species_names(alignment);
       }
 
       // Create a scanned_sequence record and record it in pattern.
