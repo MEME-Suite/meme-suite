@@ -98,7 +98,9 @@ ARRAY_T* get_alignment_freqs(ALIGNMENT_T* an_alignment);
  *  Return an list containing the empirical column frequency distributions
  *  for all alignments in the input.
  ****************************************************************************/
-OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames);
+OBJECT_LIST_T* get_alignment_column_freqs_list
+  (STRING_LIST_T* filenames,
+  BOOLEAN_T remove_allgap_seqs);
 
 /****************************************************************************
  *  Does a column of an alignment contain gaps?
@@ -155,7 +157,10 @@ ALIGNMENT_T* remove_alignment_seqs
 /****************************************************************************
  * Read an alignment from a file.  Sort the sequences by sequence name.
  ****************************************************************************/
-ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort);
+ALIGNMENT_T* read_alignment_from_file
+  (char *filename, 
+  BOOLEAN_T sort,
+  BOOLEAN_T remove_allgap_seqs);
 
 /*************************************************************************
  * Print an alignment in PHYLIP format.

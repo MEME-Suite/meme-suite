@@ -33,7 +33,7 @@ int main
 
   // Read the alignment.
   ALIGNMENT_T* big_alignment = read_alignment_from_file(alignment_filename,
-							FALSE);
+							FALSE, FALSE);
   fprintf(stderr, "Read alignment of %d sequences and %d columns.\n",
 	  get_num_aligned_sequences(big_alignment),
 	  get_alignment_length(big_alignment));

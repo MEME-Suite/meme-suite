@@ -323,7 +323,7 @@ int main(int argc, char *argv[]) {
 
     // Get the next alignment.
     char* filename = get_nth_string(file_index, filenames);
-    ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
+    ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE, FALSE);
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Read alignment from %s.\n", filename);
     }

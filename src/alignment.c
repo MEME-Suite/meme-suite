@@ -456,7 +456,9 @@ static ARRAY_T* build_alignment_column_counts(
  *  The returned list contains one distribution per species list that 
  *  occurs in some alignment.
  ****************************************************************************/
-OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames) 
+OBJECT_LIST_T* get_alignment_column_freqs_list
+  (STRING_LIST_T* filenames,
+  BOOLEAN_T remove_allgap_seqs) 
 {
   int file_index;
   int num_filenames = get_num_strings(filenames);
@@ -480,7 +482,8 @@ OBJECT_LIST_T* get_alignment_column_freqs_list(STRING_LIST_T* filenames)
     }
 
     // Read the alignment
-    ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE);
+    ALIGNMENT_T* alignment = 
+      read_alignment_from_file(filename, FALSE, remove_allgap_seqs);
     STRING_LIST_T* alignment_species = get_species_names(alignment);
 
     // Try to retrieve the counts so far for this list of species.
@@ -875,11 +878,54 @@ ALIGNMENT_T* remove_alignment_seqs
   return(new_alignment);
 }
 
+
+/****************************************************************************
+ * Create a new alignment with any sequence that contains nothing but 
+ * gap ('-') characters removed. Returns the new alignment.  Does not 
+ * change the old alignment.
+ * If there are no all-gap sequences, the returned alignment is the
+ * same object as the original alignment.
+ ****************************************************************************/
+static ALIGNMENT_T* remove_allgap_sequences(ALIGNMENT_T* alignment)
+{
+  ALIGNMENT_T* new_alignment;
+  int i_aln;
+  int l_aln = get_num_aligned_sequences(alignment);
+  STRING_LIST_T* keeper_seqs = new_string_list();
+
+  // Identify the all-gap sequences.
+  for (i_aln=0; i_aln<l_aln; i_aln++) {
+    SEQ_T* sequence = get_alignment_sequence(i_aln, alignment);
+    int i_seq;
+    int l_seq = get_seq_length(sequence);
+    // Add sequence to keepers if it contains a non-gap.
+    for (i_seq=0; i_seq<l_seq; i_seq++) {
+      if (get_seq_char(i_seq, sequence) != '-') {           // not gap?
+	add_string(get_seq_name(sequence), keeper_seqs);    // non-gap: keeper
+	break;
+      }
+    }
+  }
+
+  // Remove any sequences not in keeper list.
+  if (get_num_strings(keeper_seqs) < l_aln) {
+    new_alignment = remove_alignment_seqs(keeper_seqs, alignment);
+    free_string_list(keeper_seqs);
+  } else {
+    new_alignment = alignment;
+  }
+
+  return(new_alignment);
+} // remove_allgap_sequences
+
 /****************************************************************************
  * Read an alignment from a file.  Sort the sequences by sequence name if
- * requested.
+ * requested.  Remove all gap sequences if requested.
  ****************************************************************************/
-ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort)
+ALIGNMENT_T* read_alignment_from_file
+  (char *filename, 
+  BOOLEAN_T sort,
+  BOOLEAN_T remove_allgap_seqs)
 {
   int i;
 
@@ -900,6 +946,14 @@ ALIGNMENT_T* read_alignment_from_file(char *filename, BOOLEAN_T sort)
     }
     myfree(alignment->sequences);
     alignment->sequences = sequences;
+  }
+
+  if (remove_allgap_seqs) {
+    ALIGNMENT_T* new_alignment = remove_allgap_sequences(alignment);
+    if (new_alignment != alignment) {
+      free_alignment(alignment);
+      alignment = new_alignment;
+    }
   }
 
   return(alignment);
