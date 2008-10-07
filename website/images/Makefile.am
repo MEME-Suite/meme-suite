@@ -43,7 +43,7 @@ MEME_IMAGES = \
   memesuite.fig \
   minus.gif \
   minusbottom.gif \
-  nbcr_logo.png \
+  nbcr_logo_trans.gif \
   ncrr_logo.gif \
   page.gif \
   pasteur_logo.png \
