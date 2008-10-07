@@ -471,9 +471,10 @@ int main(int argc, char *argv[]) {
     int file_index;
     for(file_index = 0; file_index < num_filenames; file_index++) { 
 
-      // Get the next alignment, removing any all-gap sequences.
+      // Get the next alignment, removing any all-gap sequences and sorting
+      // species alphabetically.
       char* filename = get_nth_string(file_index, filenames);
-      ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE, TRUE);
+      ALIGNMENT_T* alignment = read_alignment_from_file(filename, TRUE, TRUE);
       if (verbosity >= NORMAL_VERBOSE) {
 	fprintf(stderr, "Read alignment from %s.\n", filename);
       }
@@ -508,7 +509,8 @@ int main(int argc, char *argv[]) {
       free_alignment(alignment);
       free_string_list(tree_species);
       free_string_list(alignment_species);
-      alignment_species = get_species_names(trimmed_alignment);
+      alignment_species = (get_species_names(trimmed_alignment));
+      sort_string_list(alignment_species);	// sort species alphabetically
 
       // Try to retrieve the pre-computed PSSM from memory.
       pssm = (MATRIX_T*)retrieve_object(alignment_species, pssm_list);
@@ -601,9 +603,10 @@ int main(int argc, char *argv[]) {
           combine_string_list(alignment_species, "-"));
         }
 
-        alignment_col_freqs 
-          = (ARRAY_T*) retrieve_object(alignment_species,
-        alignment_col_freqs_list);
+        alignment_col_freqs = (ARRAY_T*) retrieve_object(
+          alignment_species,
+          alignment_col_freqs_list
+        );
         pv_lookup = (ARRAY_T*) retrieve_object(
           alignment_species, 
           pv_lookup_list

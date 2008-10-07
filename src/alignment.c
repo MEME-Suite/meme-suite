@@ -476,14 +476,14 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
     if (verbosity >= NORMAL_VERBOSE && !(file_index % 1)) {
       fprintf(
 	stderr, 
-	"Computing column freqs: alignment file number %d of %d total files.\r",
+	"Computing column freqs: alignment file number %d of %d total files.\n",
 	file_index+1, num_filenames
       );
     }
 
     // Read the alignment
     ALIGNMENT_T* alignment = 
-      read_alignment_from_file(filename, FALSE, remove_allgap_seqs);
+      read_alignment_from_file(filename, TRUE, remove_allgap_seqs);
     STRING_LIST_T* alignment_species = get_species_names(alignment);
 
     // Try to retrieve the counts so far for this list of species.
@@ -939,7 +939,7 @@ ALIGNMENT_T* read_alignment_from_file
 
     // Sort the sequences by name.
     STRING_LIST_T* alignment_species = get_species_names(alignment);
-    sort_string_list(alignment_species); 
+    sort_string_list(alignment_species); 	// keep species alphabetical
     for (i=0; i<num_sequences; i++) { 
       char *name = get_nth_string(i, alignment_species);
       sequences[i] = get_alignment_sequence_by_name(name, alignment);
