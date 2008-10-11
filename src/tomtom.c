@@ -45,6 +45,8 @@
   "<a href='http://arep.med.harvard.edu/ecoli_matrices/%s.html'>%s</a>"
 #define REGTRANSBASE_URL_FORMAT \
   "<a href='http://regtransbase.lbl.gov/cgi-bin/regtransbase?page=alignment_browse'>%s</a>"
+#define PRODORIC_URL_FORMAT \
+  "<a href='http://prodoric.tu-bs.de/matrix.php?matrix_acc=%s'>%s</a>"
 
 #define DEFAULT_QUERY_PSEUDO   0.0
 #define DEFAULT_TARGET_PSEUDO   0.0
@@ -248,6 +250,8 @@ int main(int argc, char *argv[])
          query_url_format = DPINTERACT_URL_FORMAT;
        } else if (strcmp(option_value, "regtransbase") == 0) {
          query_url_format = REGTRANSBASE_URL_FORMAT;
+       } else if (strcmp(option_value, "prodoric") == 0) {
+         query_url_format = PRODORIC_URL_FORMAT;
        } else {
          query_url_format = "%s";
        }
@@ -266,6 +270,8 @@ int main(int argc, char *argv[])
          target_url_format = DPINTERACT_URL_FORMAT;
        } else if (strcmp(option_value, "regtransbase") == 0) {
          target_url_format = REGTRANSBASE_URL_FORMAT;
+       } else if (strcmp(option_value, "prodoric") == 0) {
+         target_url_format = PRODORIC_URL_FORMAT;
        } else {
          target_url_format = "%s";
        }
