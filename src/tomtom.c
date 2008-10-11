@@ -37,6 +37,19 @@
   "<a href='http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?rm=present&db=CORE&ID=%s'>%s</a>"
 #define TRANSFAC_URL_FORMAT \
   "<a href='http://www.biobase.de/cgi-bin/biobase/transfac/11.1/bin/getTFProf.cgi?%s'>%s</a>"
+#define SCPD_URL_FORMAT \
+  "<a href='http://rulai.cshl.edu/cgi-bin/SCPD/getfactor?%s'>%s</a>"
+#define MACISAAC_URL_FORMAT \
+  "<a href='http://fraenkel.mit.edu/improved_map/v1.tamo'>%s</a>"
+#define FLYREG_URL_FORMAT \
+  "<a href='http://www.danielpollard.com/bergman2004_matrices.html'>%s</a>"
+//  "<a href='http://www.flyreg.org'>%s</a>"
+#define DPINTERACT_URL_FORMAT \
+  "<a href='http://arep.med.harvard.edu/ecoli_matrices/%s.html'>%s</a>"
+#define REGTRANSBASE_URL_FORMAT \
+  "<a href='http://regtransbase.lbl.gov/cgi-bin/regtransbase?page=alignment_browse'>%s</a>"
+#define PRODORIC_URL_FORMAT \
+  "<a href='http://prodoric.tu-bs.de/matrix.php?matrix_acc=%s'>%s</a>"
 
 #define DEFAULT_QUERY_PSEUDO   0.0
 #define DEFAULT_TARGET_PSEUDO   0.0
@@ -162,84 +175,76 @@ static char *create_logo(
 void get_pv_lookup_new
   (
    MATRIX_T* pssm,			// The PSSM.
-   int w,				// Width of PSSM.
    int alen,				// Length of alphabet.
    int range,				// Range of scores.
    ARRAY_T* background,			// Background model (uniform).
-   int index_start,			// Start position of query motif column
-   int* address_index,			// index: last row of pv_lookup_matrix
    MATRIX_T* reference_matrix, 		// reference_matrix
    MATRIX_T* pv_lookup_matrix 		// pv_lookup_matrix
    ) 
 {
-  int start = index_start;
-  int stop = index_start;
 
   int i, j, k;
+  int w = get_num_rows(pssm);		// Width of PSSM.
   int size = w*range+1;
+  int start;				// Starting query motif column
+  int address_index = 0;		// next free position in matrix
   ARRAY_T* pdf_old = allocate_array(size);
   ARRAY_T* pdf_new = allocate_array(size);
 
-  init_array(0, pdf_new);
-  set_array_item(0, 1, pdf_new);    // Prob(0)
+  // Compute pv tables for groups of motif columns [start...]
+  //for (start=0; start<w; start++) {
+  for (start=w-1; start>=0; start--) {
 
-  // Compute the pdf recursively.
-  for (i=0; i<w; i++) {
-    int max = i * range;
-    SWAP(ARRAY_T*, pdf_new, pdf_old)
+    // Compute the pdf recursively.
+    init_array(0, pdf_new);
+    set_array_item(0, 1, pdf_new);    // Prob(0)
+    for (i=0; start+i<w; i++) {
+      int max = i * range;
+      SWAP(ARRAY_T*, pdf_new, pdf_old)
       for (k=0; k<=max+range; k++) set_array_item(k, 0, pdf_new);
-    for (j=0; j<alen; j++) {
-      int s = (int) get_matrix_cell(i, j, pssm);
-      for(k=0; k<=max; k++) {
-	double old = get_array_item(k, pdf_old);
-	if (old != 0) {
-	  double new = get_array_item(k+s, pdf_new) +
-	    (old * get_array_item(j, background));
-	  set_array_item(k+s, new, pdf_new);
-	} // old
-      } // k
-    } // j
+      for (j=0; j<alen; j++) {
+	int s = (int) get_matrix_cell(start+i, j, pssm);
+	for(k=0; k<=max; k++) {
+	  double old = get_array_item(k, pdf_old);
+	  if (old != 0) {
+	    double new = get_array_item(k+s, pdf_new) +
+	      (old * get_array_item(j, background));
+	    set_array_item(k+s, new, pdf_new);
+	  } // old
+	} // k
+      } // j
 
-    // Fill in the pv lookup table
-    int curr_address_index = 0;
-    curr_address_index = (int) get_matrix_cell(start,
-					       stop,
-					       reference_matrix);
-    if (curr_address_index == -1) {
-      ARRAY_T* transient_array;
-      transient_array = allocate_array(get_array_length(pdf_new));
-      copy_array(pdf_new, transient_array);
-
-      /* Get 1-cdf from the pdf. */
+      // Compute 1-cdf for motif consisting of columns [start, start+i]
+      // This is the p-value lookup table for those columns.
+      ARRAY_T* pv = allocate_array(get_array_length(pdf_new));
+      copy_array(pdf_new, pv);
       int ii;
       for (ii=size-2; ii>=0; ii--) {
-	double p = get_array_item(ii, transient_array) +
-	  get_array_item(ii+1, transient_array);
-	set_array_item(ii, MIN(1.0, p), transient_array);
+	double p = get_array_item(ii, pv) + get_array_item(ii+1, pv);
+	set_array_item(ii, MIN(1.0, p), pv);
       }
 
-      int temp_index;
-      for(temp_index = 0; temp_index < get_array_length(transient_array);
-	  temp_index++){
-	set_matrix_cell(*address_index, temp_index,
-			get_array_item(temp_index, transient_array),
-			pv_lookup_matrix);
-      }
+      // copy the pv lookup table into the lookup matrix
+      set_matrix_row(address_index, pv, pv_lookup_matrix);
+      //for(ii=0; ii<get_array_length(pv); ii++){
+//	set_matrix_cell(address_index, ii,
+//			get_array_item(ii, pv),
+//			pv_lookup_matrix);
+ //     }
+      free_array(pv);
 
+      // Store the location of this pv lookup table in the reference array
       set_matrix_cell(start,
-		      stop,
-		      (double) *address_index,
+		      start+i,
+		      (double) address_index++,
 		      reference_matrix);
-      free_array(transient_array);
-      *address_index = *address_index + 1;
-    }
-    stop = stop + 1;
-  } // i
+    } // i
+  } // start position
 
   // Free space.
   free_array(pdf_new);
   free_array(pdf_old);
-}
+} // get_pv_lookup_new
 
 /**************************************************************************
  * Parse a list of Tomtom output strings, converting p-values to q-values.
@@ -445,8 +450,8 @@ static void compare_motifs (
    double*   optimal_pvalue,
    int *     overlapping_bases,
    BOOLEAN_T internal, // Is shorter motif contained in longer motif?
-   int       min_overlap,
-   int       address_index 
+   int       min_overlap
+   //int       address_index 
    ){
 
   int first_pass = 1;
@@ -529,9 +534,10 @@ static void compare_motifs (
                    index_start,
 		   index_stop,
 		   reference_matrix);
-      if (curr_address_index == -1) {
-	curr_address_index = address_index - 1;
-      }
+// FIXME: what does this code do?
+      //if (curr_address_index == -1) {
+//	curr_address_index = address_index - 1;
+ //     }
       pvalue = get_matrix_cell(
         curr_address_index, (int) TEMP_SCORE, pv_lookup_matrix
       );
@@ -1213,7 +1219,7 @@ int main(int argc, char *argv[])
   BOOLEAN_T clobber = FALSE;		// don't clobber existing files
   BOOLEAN_T text_only = FALSE; 		// default is HTML
   char* distance_measure = "ed";
-  float q_thresh = 1.0;
+  float q_thresh = 0.5;
   char *target_url_format = "%s"; 	// no URL format
   char *query_url_format = "%s";	// no URL format
   float query_pseudocount = DEFAULT_QUERY_PSEUDO; 
@@ -1251,7 +1257,7 @@ int main(int argc, char *argv[])
   strcat(usage, "   Options:\n");
   strcat(usage, "     -o <output dir>\tname of directory for output files;\n\t\t\t\twill not replace existing directory\n");
   strcat(usage, "     -oc <output dir>\tname of directory for output files;\n\t\t\t\twill replace existing directory\n");
-  strcat(usage, "     -q-thresh <float>\t\tq-value threshold; default: 1\n");
+  strcat(usage, "     -q-thresh <float>\t\tq-value threshold; default: 0.5\n");
   strcat(usage, "     -dist allr|ed|kullback|pearson|sandelin|blic1|blic5\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: ed (Euclidean distance)\n");
   strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
   strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
@@ -1333,12 +1339,40 @@ int main(int argc, char *argv[])
 	query_url_format = JASPAR_URL_FORMAT;
       } else if (strcmp(option_value, "transfac") == 0) {
 	query_url_format = TRANSFAC_URL_FORMAT;
+} else if (strcmp(option_value, "scpd") == 0) {
+         query_url_format = SCPD_URL_FORMAT;
+       } else if (strcmp(option_value, "macisaac") == 0) {
+         query_url_format = MACISAAC_URL_FORMAT;
+       } else if (strcmp(option_value, "flyreg") == 0) {
+         query_url_format = FLYREG_URL_FORMAT;
+       } else if (strcmp(option_value, "dpinteract") == 0) {
+         query_url_format = DPINTERACT_URL_FORMAT;
+       } else if (strcmp(option_value, "regtransbase") == 0) {
+         query_url_format = REGTRANSBASE_URL_FORMAT;
+       } else if (strcmp(option_value, "prodoric") == 0) {
+         query_url_format = PRODORIC_URL_FORMAT;
+       } else {
+         query_url_format = "%s";
       }
     } else if (strcmp(option_name, "target-url-type") == 0) {
       if (strcmp(option_value, "jaspar") == 0) {
 	target_url_format = JASPAR_URL_FORMAT;
       } else if (strcmp(option_value, "transfac") == 0) {
 	target_url_format = TRANSFAC_URL_FORMAT;
+       } else if (strcmp(option_value, "scpd") == 0) {
+         target_url_format = SCPD_URL_FORMAT;
+       } else if (strcmp(option_value, "macisaac") == 0) {
+         target_url_format = MACISAAC_URL_FORMAT;
+       } else if (strcmp(option_value, "flyreg") == 0) {
+         target_url_format = FLYREG_URL_FORMAT;
+       } else if (strcmp(option_value, "dpinteract") == 0) {
+         target_url_format = DPINTERACT_URL_FORMAT;
+       } else if (strcmp(option_value, "regtransbase") == 0) {
+         target_url_format = REGTRANSBASE_URL_FORMAT;
+       } else if (strcmp(option_value, "prodoric") == 0) {
+         target_url_format = PRODORIC_URL_FORMAT;
+       } else {
+         target_url_format = "%s";
       }
     }
   }
@@ -1419,15 +1453,11 @@ int main(int argc, char *argv[])
   int motif_index_query;
   int motif_index_target;
   int total_target_length = 0;
-  int max_motif_length = 0;
 
   for(motif_index_target = 0; motif_index_target < num_motifs_target;
       motif_index_target++){
     MOTIF_T* motif_target = &(motifs_target[motif_index_target]);
     total_target_length += motif_target->length;
-    if (max_motif_length < motif_target->length){
-      max_motif_length = motif_target->length;
-    }
     /*   Remove the ambiguous letter columns */
     while(get_num_cols(motif_target->freqs) > motif_target->alph_size)
       {
@@ -1443,14 +1473,10 @@ int main(int argc, char *argv[])
       {
 	remove_matrix_col(motif_query->alph_size, motif_query->freqs);
       }
-    if (max_motif_length < motif_query->length){
-      max_motif_length = motif_query->length;
-    }
   }
 
-  /* Background distribution array for the infinite alphabet*/
-  ARRAY_T* bg_freqs_mod;
-  bg_freqs_mod = allocate_array(total_target_length);
+  /* Uniform background distribution array for the infinite alphabet*/
+  ARRAY_T* bg_freqs_mod = allocate_array(total_target_length);
   init_array((ATYPE)(1.0 / total_target_length), bg_freqs_mod);
 
   /*  Recurse over the set of query motifs and target motifs */
@@ -1619,7 +1645,7 @@ int main(int argc, char *argv[])
     num_pv_lookup_array = (pow(all_columnwise_scores->num_rows, 2)
 			   + (all_columnwise_scores->num_rows))/2;
 
-    int address_index = 0;
+    //int address_index = 0;
     MATRIX_T* reference_matrix;
     reference_matrix = allocate_matrix(
 				       all_columnwise_scores->num_rows,
@@ -1627,33 +1653,21 @@ int main(int argc, char *argv[])
 				       );
     init_matrix(-1, reference_matrix);
 
-    int num_array_lookups = (BINS * max_motif_length) + 1;
+    int num_array_lookups = (BINS * motif_query->length) + 1;
     MATRIX_T *pv_lookup_matrix = allocate_matrix(
 				       num_pv_lookup_array,
 				       num_array_lookups
 				       );
     init_matrix(0, pv_lookup_matrix);
 
-    // Get p-value lookup tables
-    int index_start, index_stop;
-    for (index_start=index_stop=motif_query->length-1; index_start>=0; index_start--) {
-      MATRIX_T* subset = NULL;
-      get_matrix_rows(index_start, index_stop, all_columnwise_scores, &subset);
-
-      get_pv_lookup_new(
-	    subset,
-            get_num_rows(subset),
-	    target_database_length,	/* alphabet size */
-	    BINS,			/* maximum score in PSSM */
-	    bg_freqs_mod,
-	    index_start,
-	    &address_index,
-	    reference_matrix,
-	    pv_lookup_matrix
-	    );
-
-      free_matrix(subset);
-    } // get pv lookup tables
+    get_pv_lookup_new(
+	  all_columnwise_scores,	// scores of each query column
+	  target_database_length,	// number of scores 
+	  BINS,				// maximum score in a column
+	  bg_freqs_mod,			// Uniform
+	  reference_matrix,
+	  pv_lookup_matrix
+	  );
 
     /* Compute the motif scores */
     int colid = 0; /* Stores the lengths  of already read columns */
@@ -1685,13 +1699,13 @@ int main(int argc, char *argv[])
       compare_motifs(
 		     pairwise_subset,
 		     &optimal_offset,
-		     reference_matrix,
-		     pv_lookup_matrix,
-		     &optimal_pvalue,
+		     reference_matrix,		// index into pv_lookup_matrix
+		     pv_lookup_matrix,		// based on start, stop columns
+		     &optimal_pvalue,		// of query motif
 		     &overlapping_bases,
 		     internal,
-		     min_overlap,
-		     address_index 
+		     min_overlap
+		     //address_index 
 		     );
 
       /* Override min-overlap if query is smaller than min-overlap */
