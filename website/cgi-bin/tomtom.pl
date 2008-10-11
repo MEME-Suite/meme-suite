@@ -25,8 +25,9 @@ $transfac_db = "transfac_matrix.meme";
 $scpd_db = "scpd_matrix.meme";
 $macisaac_db = "macisaac_yeast.v1.meme";
 $flyreg_db = "flyreg.v2.meme";
-$dpinteract_db= "dpinteract.meme";
-$regtransbase_db= "regtransbase.meme";
+$dpinteract_db = "dpinteract.meme";
+$regtransbase_db = "regtransbase.meme";
+$prodoric_db = "prodoric.meme";
 $REFRESH = 20;
 $PROGRAM = "TOMTOM";
 $email_contact = '@CONTACT@';
@@ -150,6 +151,7 @@ in that position of the motif.
 -->
 <option value="dpinteract">E. coli (DPINTERACT)
 <option value="regtransbase">Prokaryotes (RegTransBase v4)
+<option value="prodoric">Prokaryotes (Prodoric Release 8.9)
 </select>
 <BR>
 <BR>
@@ -311,6 +313,8 @@ EOF
     $target_db = "-target $db_dir/$dpinteract_db -target-url-type dpinteract";
   } elsif ($target_db_type eq "regtransbase") {
     $target_db = "-target $db_dir/$regtransbase_db -target-url-type regtransbase";
+  } elsif ($target_db_type eq "prodoric") {
+    $target_db = "-target $db_dir/$prodoric_db -target-url-type prodoric";
   }
 
   # set up distance measurement type
