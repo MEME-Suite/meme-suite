@@ -86,6 +86,7 @@ ETCFILES = \
     beadstring.xsl \
     bkg.jpg \
     cisml.css \
+    fimo.xsl \
     hmm-text.xsl \
     mast.doc \
     mast_db_names.csv \
