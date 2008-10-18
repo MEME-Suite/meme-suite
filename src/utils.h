@@ -328,6 +328,12 @@ const char* hostname
 const char* date_and_time
   ();
 
+/****************************************************************************
+ * Get the last modified time for a file.
+ * Date buffer must be at least 26 char long.
+ ****************************************************************************/
+char *get_last_modified_time(char *filename, char *date_buffer);
+
 /**************************************************************************
  * Copy a string, with allocation.
  **************************************************************************/

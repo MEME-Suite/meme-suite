@@ -11,6 +11,8 @@
 #include <string.h>
 #include "alignment.h"
 #include "alphabet.h"
+#include "cisml.h"
+#include "dir.h"
 #include "evomodel.h"
 #include "fasta-io.h"
 #include "hash_alph.h"
@@ -22,7 +24,6 @@
 #include "seq.h"
 #include "simple-getopt.h"
 #include "tree.h"
-#include "cisml.h"
 #include "object-list.h"
 
 char* program_name = NULL;
@@ -31,7 +32,28 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 // Nucleotide alphabet order as in motif.h
 extern char alphabet[];
 
-static void print_col_frequencies(ARRAY_T* alignment_col_freqs);
+/*******************************************************************
+  Print the column frequency distribution.
+ ********************************************************************/
+static void print_col_frequencies(
+  ARRAY_T* alignment_column_freqs
+)
+{
+  int i;
+  int num_freqs = get_array_length(alignment_column_freqs);
+  int alph_size = get_alph_size(ALPH_SIZE);
+  int num_leaves = NINT(log(num_freqs)/log(alph_size));
+  char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
+  for (i=0; i<num_freqs; i++) {
+    unhash_alignment_col(
+      i,                              //col_index
+      alignment_col,
+      num_leaves
+    );
+    printf("%s %d %g\n", alignment_col, i+1, 
+      get_array_item(i, alignment_column_freqs));
+  }
+} // print_col_freqs
 
 /*************************************************************************
  * Entry point for motiph
@@ -660,7 +682,7 @@ int main(int argc, char *argv[]) {
 
   // Write out results
   if (text_only) {
-    output_only_text_results(cisml);
+    output_cisml_as_text(cisml);
   }
   else {
     output_full_results(
@@ -693,25 +715,3 @@ int main(int argc, char *argv[]) {
   return(0);
 } // main
 
-/*******************************************************************
-  Print the column frequency distribution.
- ********************************************************************/
-static void print_col_frequencies(
-  ARRAY_T* alignment_column_freqs
-)
-{
-  int i;
-  int num_freqs = get_array_length(alignment_column_freqs);
-  int alph_size = get_alph_size(ALPH_SIZE);
-  int num_leaves = NINT(log(num_freqs)/log(alph_size));
-  char* alignment_col = mm_malloc((num_leaves + 1) * sizeof(char));
-  for (i=0; i<num_freqs; i++) {
-    unhash_alignment_col(
-      i,                              //col_index
-      alignment_col,
-      num_leaves
-    );
-    printf("%s %d %g\n", alignment_col, i+1, 
-      get_array_item(i, alignment_column_freqs));
-  }
-} // print_col_freqs

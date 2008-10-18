@@ -17,18 +17,235 @@
 #include "fasta-io.h"
 #include "hash_alph.h"
 #include "io.h"
-#include "pssm.h"
 #include "meme-io.h"
-#include "string-list.h"
+#include "projrel.h"
+#include "pssm.h"
 #include "simple-getopt.h"
+#include "string-list.h"
+#include "tomtom.h"
 #include "utils.h"
 #include "xml-util.h"
 
 #define MAX_PALINDROMIC_OVERLAP_ALLOWED 0.8
 #define min(a,b)      (a<b)?a:b
+#define MAX_DATE_BUFFER 30 
 
 char* program_name = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
+
+// Structure for tracking fimo command line parameters.
+typedef struct options {
+
+  BOOLEAN_T allow_clobber;      // Allow overwritting of files in output directory.
+  BOOLEAN_T compute_qvalues;    // Compute q-values
+  BOOLEAN_T output_pthresh_set; // p-value threshold has been set from command line.
+  BOOLEAN_T output_qthresh_set; // q-value threshold has been set from command line.
+  BOOLEAN_T text_only;          // Generate only plain text output
+  BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
+
+  char* bg_filename;                     // Name of file file containg background freq.
+  char* command_line;                    // Full command line
+  char* meme_filename;                   // Name of file containg motifs.
+  char* motif_name;                      // Use this motif name in the output.
+  char* output_dirname;                  // Name of the output directory
+  char* seq_filename;                    // Name of file containg sequences.
+  char* seq_name;                        // Use this sequence name in the output.
+
+  int max_seq_length; // Maximum allowed sequence length.
+
+  double pseudocount; // Pseudocount added to Motif PSFM.
+  double pthresh;     // Maximum p-value to report.
+  double qthresh;     // Maximum q-value to report.
+
+  ALPH_T alphabet;    // Alphabet specified by MEME file.
+  STRING_LIST_T* selected_motifs; // Indices of requested motifs.
+
+  int num_seqs;     // Number of sequences in FASTA file
+  int num_residues; // Number of residues in FASTA file
+
+} FIMO_OPTIONS_T;
+
+/***********************************************************************
+  Process command line options
+ ***********************************************************************/
+static void process_command_line(
+  int argc, 
+  char* argv[], 
+  FIMO_OPTIONS_T *options
+) {
+
+  // Define command line options.
+  const int num_options = 12;
+  cmdoption const fimo_options[] = {
+    {"bgfile", REQUIRED_VALUE},
+    {"max-seq-length", REQUIRED_VALUE},
+    {"motif", REQUIRED_VALUE},
+    {"motif-pseudo", REQUIRED_VALUE},
+    {"norc", NO_VALUE},
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
+    {"output-pthresh", REQUIRED_VALUE},
+    {"output-qthresh", REQUIRED_VALUE},
+    {"no-qvalue", NO_VALUE},
+    {"text", NO_VALUE},
+    {"verbosity", REQUIRED_VALUE}
+  };
+
+  int option_index = 0;
+
+  // Define the usage message.
+  char usage[] = 
+    "USAGE: fimo [options] <motif file> <sequence file>\n"
+    "\n"
+    "   Options:\n"
+    "     --bgfile <background> (default from NR sequence database)\n"
+    "     --max-seq-length <int> (default=1e6)\n"
+    "     --motif <id> (default=all)\n"
+    "     --motif-pseudo <float> (default=0.1)\n"
+    "     --norc\n"
+    "     --o <output dir> (default=fimo_out)\n" 
+    "     --oc <output dir> (default=fimo_out)\n" 
+    "     --output-pthresh <float> (default 1e-4)\n"
+    "     --output-qthresh <float> (default 1.0)\n"
+    "     --no-qvalue\n"
+    "     --text\n"
+    "     --verbosity [1|2|3|4] (default 2)\n"
+    "\n"
+    "   Use \'-\' for <sequence file> to read the database from standard input.\n"
+    "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
+    "\n";
+
+
+  /* Make sure various options are set to NULL or defaults. */
+  options->allow_clobber = TRUE;
+  options->compute_qvalues = TRUE;
+  options->output_pthresh_set = FALSE;
+  options->output_qthresh_set = FALSE;
+  options->text_only = FALSE;
+  options->scan_both_strands = TRUE;
+
+  options->bg_filename = NULL;
+  options->command_line = NULL;
+  options->meme_filename = NULL;
+  options->motif_name = "motif";
+  options->seq_name = NULL;
+  options->output_dirname = "fimo_out";
+  options->seq_filename = NULL;
+
+  options->max_seq_length = MAX_SEQ;
+
+  options->pseudocount = 0.1;
+  options->pthresh = 1e-4;
+  options->qthresh = 1.0;
+
+  options->num_seqs = 0;
+  options->num_residues = 0;
+
+  options->selected_motifs = new_string_list();
+  verbosity = 2;
+
+  simple_setopt(argc, argv, num_options, fimo_options);
+
+  // Parse the command line.
+  while (TRUE) { 
+    int c = 0;
+    char* option_name = NULL;
+    char* option_value = NULL;
+    const char * message = NULL;
+
+    // Read the next option, and break if we're done.
+    c = simple_getopt(&option_name, &option_value, &option_index);
+    if (c == 0) {
+      break;
+    } 
+    else if (c < 0) {
+      (void) simple_getopterror(&message);
+      die("Error processing command line options (%s)\n", message);
+    }
+    if (strcmp(option_name, "bgfile") == 0){
+      options->bg_filename = option_value;
+    }
+    else if (strcmp(option_name, "max-seq-length") == 0) {
+      // Use atof and cast to be able to read things like 1e8.
+      options->max_seq_length = (int)atof(option_value); 
+    } 
+    else if (strcmp(option_name, "motif") == 0){
+      if (options->selected_motifs == NULL) {
+        options->selected_motifs = new_string_list();
+      }
+      add_string(option_value, options->selected_motifs);
+    } 
+    else if (strcmp(option_name, "motif-pseudo") == 0){
+      options->pseudocount = atof(option_value);
+    } 
+    else if (strcmp(option_name, "norc") == 0){
+      options->scan_both_strands = FALSE;
+    } 
+    else if (strcmp(option_name, "o") == 0){
+      // Set output directory with no clobber
+      options->output_dirname = option_value;
+      options->allow_clobber = FALSE;
+    } 
+    else if (strcmp(option_name, "oc") == 0){
+      // Set output directory with clobber
+      options->output_dirname = option_value;
+      options->allow_clobber = TRUE;
+    } 
+    else if (strcmp(option_name, "output-pthresh") == 0){
+      options->pthresh = atof(option_value);
+      options->qthresh = 1.0;
+      options->output_pthresh_set = TRUE;
+    } 
+    else if (strcmp(option_name, "output-qthresh") == 0){
+      options->qthresh = atof(option_value);
+      options->pthresh = 1.0;
+      options->output_qthresh_set = TRUE;
+    } 
+    else if (strcmp(option_name, "no-qvalue") == 0){
+      options->compute_qvalues = FALSE;
+    } 
+    else if (strcmp(option_name, "text") == 0){
+      options->text_only = TRUE;
+    } 
+    else if (strcmp(option_name, "verbosity") == 0){
+      verbosity = atoi(option_value);
+    }
+  }
+
+  // Check that qvalue options are consistent
+  if (options->compute_qvalues == FALSE && options->output_qthresh_set == TRUE) {
+    die("The --no-qvalue option cannot be used with the --output-qthresh options");
+  }
+
+  // Must have sequence and motif file names
+  if (argc != option_index + 2) {
+    fprintf(stderr, usage);
+    exit(EXIT_FAILURE);
+  } 
+  options->meme_filename = argv[option_index];
+  option_index++;
+  options->seq_filename = argv[option_index];
+  option_index++;
+
+  //  Record full command line
+  int i; 
+  int arg_length = strlen(argv[0]);
+  int total_arg_length = arg_length;
+  int buffer_length = 2 * arg_length + 1;
+  options->command_line = mm_malloc(buffer_length * sizeof(char));
+  strcpy(options->command_line, argv[0]);
+  for (i = 1; i < argc; i++) {
+    arg_length = strlen(argv[i]) + 2; // +1 for leading space, +1 for trailing null
+    total_arg_length += arg_length;     
+    if (total_arg_length > buffer_length) {
+      buffer_length = 2 * total_arg_length + 1;
+      options->command_line = 
+        mm_realloc(options->command_line, buffer_length * sizeof(char));
+    }
+    strcat(options->command_line, " ");
+    strcat(options->command_line, argv[i]);
+  }
+}
 
 /*************************************************************************
  *  Build a Position Specific Scoring Matrix (PSSM) for a motif. 
@@ -202,160 +419,267 @@ static void fimo_score_sequence(
   myfree(window_seq);
 }
 
+/***********************************************************************
+ * Print FIMO settings information to an XML file
+ ***********************************************************************/
+static  void print_settings_xml(
+  FILE *out, 
+  FIMO_OPTIONS_T *options 
+) {
+
+  fputs("<settings>\n",  out);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "output directory", options->output_dirname);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "MEME file name", options->meme_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "sequence file name", options->seq_filename);
+  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "background file name", options->bg_filename);
+  if (options->motif_name) {
+    fprintf(out, "<setting name=\"%s\">%s</setting>\n", "motif name", options->motif_name);
+  }
+  if (options->seq_name) {
+    fprintf(out, "<setting name=\"%s\">%s</setting>\n", "sequence name", options->seq_name);
+  }
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "allow clobber", 
+    boolean_to_string(options->allow_clobber)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "compute q-values", 
+    boolean_to_string(options->compute_qvalues)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "output p-threshold set", 
+    boolean_to_string(options->output_pthresh_set)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "output q-threshold set", 
+    boolean_to_string(options->output_qthresh_set)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "text only", 
+    boolean_to_string(options->text_only)
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%s</setting>\n", 
+    "scan both strands", 
+    boolean_to_string(options->scan_both_strands)
+  );
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "max sequence length", options->max_seq_length);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "output q-value threshold", options->qthresh);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "output p=value threshold", options->pthresh);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "pseudocount", options->pseudocount);
+  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "verbosity", verbosity);
+  int i = 0;
+  int num_strings = get_num_strings(options->selected_motifs);
+  for(i = 0; i < num_strings; i++) {
+    fprintf(
+      out, 
+      "<setting name=\"%s\">%s</setting>\n", "selected motif",
+      get_nth_string(i, options->selected_motifs)
+    );
+  }
+
+  fputs("</settings>\n",  out);
+
+}
+/***********************************************************************
+ * Print FIMO specific information to an XML file
+ ***********************************************************************/
+static void print_fimo_xml_file(
+  FILE *out, 
+  FIMO_OPTIONS_T *options, 
+  MOTIF_T *motifs,
+  int num_motifs,
+  ARRAY_T *bgfreq,
+  char  *stylesheet
+) {
+
+  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+  if (stylesheet != NULL) {
+    fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
+  }
+  fputs("<!-- Begin document body -->\n", out);
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *archive_date = ARCHIVE_DATE + head_skip;
+  int i = strlen(archive_date) - tail_skip;
+  fprintf(out,
+    "<fimo version=\"%s\" release=\"%.*s\">\n",
+    VERSION,
+    i,
+    archive_date
+  );
+  fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
+  fputs("\n", out);
+  fputs("  xsi:schemaLocation=", out);
+  fputs("  xmlns:fimo=\"http://noble.gs.washington.edu/schema/fimo\"\n>\n", out);
+  fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
+  print_settings_xml(out, options);
+  fprintf(
+    out,
+    "<sequence-data num-sequences=\"%d\" num-residues=\"%d\"/>\n", 
+    options->num_seqs,
+    options->num_residues
+  );
+  fprintf(
+    out, 
+    "<alphabet>%s</alphabet>\n", 
+    options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
+  );
+  for (i = 0; i < num_motifs; i++) {
+    char *best_possible_match = get_best_possible_match(&(motifs[i]));
+    fprintf(
+      out, 
+      "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n", 
+      motifs[i].id, 
+      motifs[i].length,
+      best_possible_match
+    );
+    myfree(best_possible_match);
+  }
+  fprintf(
+    out, 
+    "<background source=\"%s\">\n", 
+    options->bg_filename ? options->bg_filename : "non-redundant database"
+  );
+  int alph_size = get_alph_size(ALPH_SIZE);
+  for (i = 0; i < alph_size; i++) {
+    fprintf(out, "<value letter=\"%c\">%1.3f</value>\n", get_alph_char(i), get_array_item(i, bgfreq));
+  }
+  fputs("</background>\n", out);
+  fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
+  fputs("</fimo>\n", out);
+}
+
+/**********************************************************************
+ * This function saves CisML results as a set of files in a 
+ * directory. The file names are provided by the input parameters:
+ *   cisml is a pointer to the ciml structure to be printed.
+ *   ouput_dirname will be the name of the output directory
+ *   xml_filename will be the CisML output
+ *   html_filename will be the name of the HTML output
+ *   text_filename will be the name of the plain text output
+ *   gff_filename will be the name of the GFF output
+ *   allow_clobber will determine whether or not existing files will
+ *                 be overwritten.
+ *********************************************************************/
+void output_results(
+  CISML_T *cisml, 
+  FIMO_OPTIONS_T *options,
+  MOTIF_T *motifs,
+  int num_motifs,
+  ARRAY_T *bgfreqs
+) {
+
+  // Create output directory
+  if (create_output_directory(
+       options->output_dirname, 
+       options->allow_clobber, 
+       FALSE /* Don't print warning messages */
+      )
+    ) {
+    // Failed to create output directory.
+    die("Couldn't create output directory %s.\n", options->output_dirname);
+  }
+  // Create the paths to the output files
+  const char* HTML_STYLESHEET = "fimo.xsl";
+  const char* CSS_STYLESHEET = "cisml.css";
+  const char* GFF_STYLESHEET = "cisml-to-gff.xsl";
+  const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
+  const char* CISML_FILENAME = "cisml.xml";
+  const char* HTML_FILENAME = "fimo.html";
+  const char* TEXT_FILENAME = "fimo.txt";
+  const char* GFF_FILENAME = "fimo.gff";
+  char *cisml_path = make_path_to_file(options->output_dirname, CISML_FILENAME);
+  char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+  char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
+  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
+  char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
+  char *html_path = make_path_to_file(options->output_dirname, HTML_FILENAME);
+  char *text_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
+  char *gff_path = make_path_to_file(options->output_dirname, GFF_FILENAME);
+  char *html_stylesheet_copy_path = make_path_to_file(options->output_dirname, HTML_STYLESHEET);
+  char *css_stylesheet_copy_path = make_path_to_file(options->output_dirname, CSS_STYLESHEET);
+
+  // Copy XML to HTML and CSS stylesheets to output directory
+  copy_file(html_stylesheet_path, html_stylesheet_copy_path);
+  copy_file(css_stylesheet_path, css_stylesheet_copy_path);
+
+  // Output FIMO
+  const char *fimo_filename = "fimo.xml";
+  char *fimo_path = make_path_to_file(options->output_dirname, fimo_filename);
+  FILE *fimo_file = fopen(fimo_path, "w");
+  if (!fimo_file) {
+    die("Couldn't open file %s for output.\n", fimo_path);
+  }
+  print_fimo_xml_file(
+    fimo_file,
+    options,
+    motifs,
+    num_motifs,
+    bgfreqs,
+    "fimo.xsl"
+  );
+  fclose(fimo_file);
+
+  // Output CISML 
+  FILE *cisml_file = fopen(cisml_path, "w");
+  if (!cisml_file) {
+    die("Couldn't open file %s for output.\n", cisml_path);
+  }
+  print_cisml(cisml_file, cisml, TRUE, HTML_STYLESHEET);
+  fclose(cisml_file);
+
+  // Output HTML
+  print_xml_filename_to_filename_using_stylesheet(fimo_path, html_stylesheet_copy_path, html_path);
+
+  // Output text
+  print_xml_filename_to_filename_using_stylesheet(cisml_path, text_stylesheet_path, text_path);
+
+  // Output GFF
+  print_xml_filename_to_filename_using_stylesheet(cisml_path, gff_stylesheet_path, gff_path);
+
+  myfree(html_stylesheet_path);
+  myfree(html_stylesheet_copy_path);
+  myfree(css_stylesheet_path);
+  myfree(css_stylesheet_copy_path);
+  myfree(text_stylesheet_path);
+  myfree(gff_stylesheet_path);
+  myfree(cisml_path);
+  myfree(html_path);
+  myfree(text_path);
+  myfree(gff_path);
+  myfree(fimo_path);
+}
+
 /*************************************************************************
  * Entry point for fimo
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  char* bg_filename = NULL;
-  char *output_dirname = "fimo_out";
-  BOOLEAN_T allow_clobber = TRUE;
-  int max_seq_length = MAX_SEQ;
-  char* motif_name = "motif"; // Use this motif name in the output.
-  char* seq_name = NULL;      // Use this sequence name in the output.
-  STRING_LIST_T* selected_motifs = NULL;
-  double pthresh = 1e-4;
-  double qthresh = 1.0;
-  double pseudocount = 0.1;
-  BOOLEAN_T output_pthresh_set = FALSE;
-  BOOLEAN_T output_qthresh_set = FALSE;
-  BOOLEAN_T text_only = FALSE;
-  BOOLEAN_T scan_both_strands = TRUE;
-  BOOLEAN_T compute_qvalues = TRUE;
   program_name = "fimo";
+  FIMO_OPTIONS_T options;
 
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
+  process_command_line(argc, argv, &options);
 
-  const int num_options = 12;
-  cmdoption const motif_scan_options[] = {
-    {"bgfile", REQUIRED_VALUE},
-    {"max-seq-length", REQUIRED_VALUE},
-    {"motif", REQUIRED_VALUE},
-    {"motif-pseudo", REQUIRED_VALUE},
-    {"norc", NO_VALUE},
-    {"o", REQUIRED_VALUE},
-    {"oc", REQUIRED_VALUE},
-    {"output-pthresh", REQUIRED_VALUE},
-    {"output-qthresh", REQUIRED_VALUE},
-    {"no-qvalue", NO_VALUE},
-    {"text", NO_VALUE},
-    {"verbosity", REQUIRED_VALUE}
-  };
-
-  int option_index = 0;
-
-  // Define the usage message.
-  char usage[] = 
-    "USAGE: fimo [options] <motif file> <sequence file>\n"
-    "\n"
-    "   Options:\n"
-    "     --bgfile <background> (default from NR sequence database)\n"
-    "     --max-seq-length <int> (default=1e6)\n"
-    "     --motif <id> (default=all)\n"
-    "     --motif-pseudo <float> (default=0.1)\n"
-    "     --norc\n"
-    "     --o <output dir> (default=fimo_out)\n" 
-    "     --oc <output dir> (default=fimo_out)\n" 
-    "     --output-pthresh <float> (default 1e-4)\n"
-    "     --output-qthresh <float> (default 1.0)\n"
-    "     --no-qvalue\n"
-    "     --text\n"
-    "     --verbosity [1|2|3|4] (default 2)\n"
-    "\n"
-    "   Use \'-\' for <sequence file> to read the database from standard input.\n"
-    "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
-    "\n";
-
-  // Parse the command line.
-  if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
-    die("Error processing command line options: option name too long.\n");
-  }
-
-  while (TRUE) { 
-    int c = 0;
-    char* option_name = NULL;
-    char* option_value = NULL;
-    const char * message = NULL;
-
-    // Read the next option, and break if we're done.
-    c = simple_getopt(&option_name, &option_value, &option_index);
-    if (c == 0) {
-      break;
-    } 
-    else if (c < 0) {
-      (void) simple_getopterror(&message);
-      die("Error processing command line options (%s)\n", message);
-    }
-    if (strcmp(option_name, "bgfile") == 0){
-      bg_filename = option_value;
-    }
-    else if (strcmp(option_name, "max-seq-length") == 0) {
-      max_seq_length = (int)atof(option_value); // Use atof and cast to be able to read things like 1e8.
-    } 
-    else if (strcmp(option_name, "motif") == 0){
-      if (selected_motifs == NULL) {
-        selected_motifs = new_string_list();
-      }
-      add_string(option_value, selected_motifs);
-    } 
-    else if (strcmp(option_name, "motif-pseudo") == 0){
-      pseudocount = atof(option_value);
-    } 
-    else if (strcmp(option_name, "norc") == 0){
-      scan_both_strands = FALSE;
-    } 
-    else if (strcmp(option_name, "o") == 0){
-      // Set output directory with no clobber
-      output_dirname = option_value;
-      allow_clobber = FALSE;
-    } 
-    else if (strcmp(option_name, "oc") == 0){
-      // Set output directory with clobber
-      output_dirname = option_value;
-      allow_clobber = TRUE;
-    } 
-    else if (strcmp(option_name, "output-pthresh") == 0){
-      pthresh = atof(option_value);
-      qthresh = 1.0;
-      output_pthresh_set = TRUE;
-    } 
-    else if (strcmp(option_name, "output-qthresh") == 0){
-      qthresh = atof(option_value);
-      pthresh = 1.0;
-      output_qthresh_set = TRUE;
-    } 
-    else if (strcmp(option_name, "no-qvalue") == 0){
-      compute_qvalues = FALSE;
-    } 
-    else if (strcmp(option_name, "text") == 0){
-      text_only = TRUE;
-    } 
-    else if (strcmp(option_name, "verbosity") == 0){
-      verbosity = atoi(option_value);
-    }
-  }
-
-  // Check that qvalue options are consistent
-  if (compute_qvalues == FALSE && output_qthresh_set == TRUE) {
-    die("The --no-qvalue option cannot be used with the --output-qthresh options");
-  }
-
-  // Must have sequence and motif file names
-  if (argc != option_index + 2) {
-    fprintf(stderr, usage);
-    exit(EXIT_FAILURE);
-  } 
-  char* meme_filename = argv[option_index];
-  option_index++;
-  char* fasta_filename = argv[option_index];
-  option_index++;
 
   // Create cisml data structure for recording results
-  CISML_T *cisml = allocate_cisml("fimo", meme_filename, fasta_filename);
-  set_cisml_site_pvalue_cutoff(cisml, pthresh);
-  set_cisml_site_qvalue_cutoff(cisml, qthresh);
+  CISML_T *cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
+  set_cisml_site_pvalue_cutoff(cisml, options.pthresh);
+  set_cisml_site_qvalue_cutoff(cisml, options.qthresh);
 
   /**********************************************
    * Read the motifs.
@@ -368,26 +692,30 @@ int main(int argc, char *argv[]) {
   ARRAY_T* bg_freqs = NULL;
 
   read_meme_file(
-		 meme_filename,
-		 bg_filename,
-		 pseudocount,
-		 &num_motifs,
-		 motifs,
-		 &motif_occurrences,
-		 &has_reverse_strand,
-		 &bg_freqs
-		 );
+    options.meme_filename,
+    options.bg_filename,
+    options.pseudocount,
+    &num_motifs,
+    motifs,
+    &motif_occurrences,
+    &has_reverse_strand,
+    &bg_freqs
+  );
 
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
 
-  // If motifs use protein alphabet we will not scan both  strands
+  // If motifs use protein alphabet we will not scan both strands
   ALPH_T alphabet_type = which_alphabet();
   if (alphabet_type == PROTEIN_ALPH) {
-    scan_both_strands = FALSE;
+    options.alphabet = PROTEIN_ALPH;
+    options.scan_both_strands = FALSE;
   } 
+  else {
+    options.alphabet = DNA_ALPH;
+  }
   
-  if (scan_both_strands == TRUE) {
+  if (options.scan_both_strands == TRUE) {
     // Set up hash tables for computing reverse complement
     setup_hash_alph(DNAB);
     setalph(0);
@@ -406,6 +734,8 @@ int main(int argc, char *argv[]) {
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index;
+  int num_seqs;
+  int num_residues;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = &(motifs[motif_index]);
@@ -430,20 +760,30 @@ int main(int argc, char *argv[]) {
     }
 
     // Open the FASTA file for reading.
+    num_seqs = 0;
+    num_residues = 0;
     FILE* fasta_file = NULL;
-    if (open_file(fasta_filename, "r", TRUE, "FASTA", "sequences", 
+    if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences", 
 		  &fasta_file) == 0) {
-      die("Couldn't open the file %s.\n", fasta_filename);
+      die("Couldn't open the file %s.\n", options.seq_filename);
     }
 
-    if ((selected_motifs == NULL)
-      || (have_string(bare_motif_id, selected_motifs) == FALSE)) {
+    if ((options.selected_motifs == NULL)
+      || (have_string(bare_motif_id, options.selected_motifs) == FALSE)) {
 
       // Read the FASTA file one sequence at a time.
       SEQ_T* sequence = NULL;
-      while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
+      while (read_one_fasta(fasta_file, options.max_seq_length, &sequence)) {
 
-        seq_name = get_seq_name(sequence);
+        ++num_seqs;
+        num_residues += get_seq_length(sequence);
+        char * seq_name = NULL;
+        if (options.seq_name) {
+         seq_name = options.seq_name;
+        }
+        else {
+          seq_name = get_seq_name(sequence);
+        }
 
         // Create a scanned_sequence record and record it in pattern.
         SCANNED_SEQUENCE_T *scanned_seq = 
@@ -459,14 +799,14 @@ int main(int argc, char *argv[]) {
           sequence,
           motif, 
           bg_freqs, 
-          motif_name, 
+          options.motif_name, 
           seq_name, 
-          pthresh,
+          options.pthresh,
           scanned_seq
         );
 
         // Score the reverse strand.
-        if (scan_both_strands) {
+        if (options.scan_both_strands) {
           if (verbosity >= DUMP_VERBOSE) {
             fprintf(stderr, "Scoring reverse strand.\n");
           }
@@ -475,9 +815,9 @@ int main(int argc, char *argv[]) {
             sequence,
             rev_motif, 
             bg_freqs, 
-            motif_name, 
+            options.motif_name, 
             seq_name, 
-            pthresh,
+            options.pthresh,
             scanned_seq
           );
         }
@@ -489,8 +829,8 @@ int main(int argc, char *argv[]) {
       fclose(fasta_file);
 
       // Compute q-values, if requested.
-      if (compute_qvalues) {
-        pattern_calculate_qvalues(pattern, qthresh);
+      if (options.compute_qvalues) {
+        pattern_calculate_qvalues(pattern, options.qthresh);
       }
 
     } 
@@ -502,32 +842,33 @@ int main(int argc, char *argv[]) {
 
 
   } // All motifs parsed
+  options.num_seqs = num_seqs;
+  options.num_residues = num_residues;
 
   // Write out results
-  if (text_only) {
-    output_only_text_results(cisml);
+  if (options.text_only) {
+    output_cisml_as_text(cisml);
   }
   else {
-    output_full_results(
+    output_results(
       cisml, 
-      output_dirname, 
-      "fimo.xml",
-      "fimo.html",
-      "fimo.txt",
-      "fimo.gff",
-      allow_clobber
+      &options,
+      motifs,
+      num_motifs,
+      bg_freqs
     );
   }
 
   // Clean up.
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_motif(&motifs[motif_index]);
-    if (scan_both_strands) {
+    if (options.scan_both_strands) {
       free_motif(&motifs[num_motifs + motif_index]);
     }
   }
   free_array(bg_freqs);
-  free_string_list(selected_motifs);
+  free_string_list(options.selected_motifs);
+  myfree(options.command_line);
   free_cisml(cisml);
 
   return(0);

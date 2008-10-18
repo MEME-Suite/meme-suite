@@ -353,6 +353,115 @@ int get_info_content_position
 
 
 /***********************************************************************
+ * Returns the string that is the best possible match to the given motif.
+ * Caller is responsible for freeing string.
+ ***********************************************************************/
+char *get_best_possible_match(MOTIF_T *motif) {
+
+  char *match_string = mm_malloc(sizeof(char) * (motif->length + 1));
+
+  // Find the higest scoring character at each position in the motif.
+  int motif_pos = 0;
+  for(motif_pos = 0; motif_pos < motif->length; ++motif_pos) {
+    ARRAY_T *row = motif->freqs->rows[motif_pos];
+    double row_max = get_array_maximum(row);
+    int alph_pos = 0;
+    for(alph_pos = 0; alph_pos < motif->alph_size; ++alph_pos) {
+     if (row->items[alph_pos] >= row_max) {
+       match_string[motif_pos] =  get_alph_char(alph_pos);
+     }
+    }
+  }
+  //  Add null termination
+  match_string[motif->length] = 0;
+
+  return match_string;
+}
+
+/***********************************************************************
+	get_motif_correlation
+
+	Compute correlation between a pair of motifs.
+	The correlation between two motifs is the maximum sum of
+	Pearson's correlation coefficients for aligned columns divided
+	by the width of the shorter motif.  The maximum is found by
+	trying all alignments of the two motifs.
+
+***********************************************************************/
+/***********************************************************************
+double get_motif_correlation(
+  MOTIF_T* motif1,		// motif structure
+  MOTIF_T* motif2,		// motif structure
+)
+{
+  int i, j, k, l, m, n, o;
+  double *means[MAXLO];			// means of motif columns
+
+  // compute the motif column means
+  for (i=0; i<nmotifs; i++) {
+    int w = los[i]->w;			// width of motif i
+    int alen = los[i]->alen;		// alphabet length
+    means[i] = NULL; Resize(means[i], w, double);
+    for (j=0; j<w; j++) {		// motif column
+      means[i][j] = 0;
+      for (k=0; k<alen; k++) means[i][j] += los[i]->logodds(j,k);
+      means[i][j] /= alen;
+    }
+  }
+
+  // compute the maximum sum of Pearson's correlation coefficient for motif pairs
+  for (i=0; i<nmotifs; i++) {			// "from" motif
+    int alen = los[i]->alen;		 	// alphabet length
+    los[i]->corr = NULL;
+    Resize(los[i]->corr, nmotifs, double);	// create correlation array
+    for (j=0; j<i; j++) {			// "to" motif
+      double rsum_max = LITTLE;			// max. sum of r
+      LO *lo1, *lo2;
+      int w1, w2;
+      double *mu1, *mu2;
+      for (o=0; o<2; o++) {		// align i to j, then j to i
+        int m1, m2;
+        if (o==0) {			// align motif i to motif j
+          m1 = i;
+          m2 = j;
+        } else {			// align motif j to motif i
+          m1 = j;
+          m2 = i;
+        }
+	lo1 = los[m1];
+	lo2 = los[m2];
+	w1 = lo1->w;
+	w2 = lo2->w;
+	mu1 = means[m1];
+	mu2 = means[m2];
+	for (k=0; k<w2; k++) {			// alignment
+	  double rsum = 0;			// sum of corr. coeffs
+	  for (l=0, m=k; l<w1 && m<w2; l++, m++) { /* column pair
+	    // correlation of column l in motif 1 and column m in motif 2
+	    double sum1=0, sum2=0, sum3=0;
+	    double r, denom;
+	    for (n=0; n<alen; n++) { 		// letter
+	      double a = lo1->logodds(l,n) - mu1[l];
+	      double b = lo2->logodds(m,n) - mu2[m];
+	      sum1 += a * b;
+	      sum2 += a * a;
+	      sum3 += b * b;
+	    } // letter
+            denom = sqrt(sum2*sum3);
+	    r = denom ? sum1/denom : 1;
+	    rsum += r;
+	  } // column pair
+	  rsum_max = MAX(rsum_max, rsum);
+	} // alignment
+      } // i to j, j to i
+      los[i]->corr[j] = rsum_max/MIN(los[i]->w, los[j]->w);
+    } // to motif
+  } // from motif
+} // motif_corr
+
+***********************************************************************/
+
+/***********************************************************************
  * Free dynamic memory used by one motif. 
  ***********************************************************************/
 void free_motif

@@ -443,6 +443,8 @@ libmetameme_la_SOURCES = \
   subst-matrix.h \
   substmatrix-table.c \
   substmatrix-table.h \
+  tomtom.c \
+  tomtom.h \
   tree.c \
   tree.h \
   utils.c \

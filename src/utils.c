@@ -666,6 +666,27 @@ const char* date_and_time
 }
 
 /****************************************************************************
+ * Get the last modified time for a file.
+ * Date buffer must be at least 26 char long.
+ ****************************************************************************/
+char *get_last_modified_time(char *filename, char *date_buffer) {
+
+  char *date_string = NULL;
+  struct stat stbuf; // buffer for stat call
+  stat(filename, &stbuf);
+  date_string = ctime_r(&stbuf.st_mtime, date_buffer);
+
+  if (date_string) {
+    // Remove newline
+    int len = strlen(date_string);
+    assert(date_string[len - 1] == '\n');
+    date_string[len - 1] = '\0';
+  }
+
+  return date_string;
+}
+
+/****************************************************************************
  * Copy a string, with allocation.
  ****************************************************************************/
 void copy_string

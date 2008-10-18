@@ -3,6 +3,7 @@
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   xmlns:cis="http://zlab.bu.edu/schema/cisml"
   xmlns:bst="http://zlab.bu.edu/schema/cisml"
+  xmlns:mem="http://noble.gs.washington.edu/meme"
 >
 
 <!-- 
@@ -17,18 +18,43 @@
     doctype-system="http://www.w3.org/TR/html4/loose.dtd"
   />
 
+
   <!-- Stylesheet processing starts here -->
   <xsl:template match="/beadstring">
     <html>
       <xsl:call-template name="html-head"/>
-      <body bgcolor='#D5F0FF'>
+      <body bgcolor='#D5F0FF'>  
+        <a name="top_buttons"></a>
+        <hr />
+        <table summary="buttons" align="left" cellspacing="0">
+          <tr>
+            <td bgcolor="#00FFFF">
+              <a href='#motifs'><b>Dataset and Motifs</b></a>
+            </td>
+            <td bgcolor="#DDFFDD">
+              <a href="#sec_i"><b>High-scoring Sequences</b></a>
+            </td>
+            <td bgcolor="#FFDDFF">
+              <a href="#sec_ii"><b>Motif Diagrams</b></a>
+            </td>
+            <td bgcolor="#00FF00">
+              <a href="#sec_iii"><b>Annotated Sequences</b></a>
+            </td>
+            <td bgcolor="#DDDDFF">
+              <a href="#debugging-information"><b>Debugging Information</b></a>
+            </td>
+          </tr>
+        </table>
+        <br />
+        <br />
         <!-- Create the various sub-sections of the document -->
-        <xsl:call-template name="beadstring-version"/>
+        <xsl:call-template name="version"/>
         <xsl:call-template name="reference"/>
-        <xsl:call-template name="program-parameters"/>
+        <xsl:call-template name="database-and-motifs"/>
         <xsl:call-template name="model"/>
-        <xsl:call-template name="sequence-data"/>
-        <xsl:call-template name="database-search-results"/>
+        <xsl:call-template name="high-scoring-sequences"/>
+        <xsl:call-template name="motif-diagrams"/>
+        <xsl:call-template name="debugging-information"/>
       </body>
     </html>
   </xsl:template>
@@ -45,44 +71,51 @@
     </head>
   </xsl:template>
 
+  <xsl:template name="version">
+    <!-- 
+      This template prints the HTML describing the version of Beadstring 
+      that generated this document. 
+    -->
+    <hr />
+    <center>
+      <big><b>Beadstring - Motif search tool</b></big>
+    </center>
+    <hr />
+    <p>
+      Beadstring version <xsl:value-of select="@version"/>, 
+      (Release date: <xsl:value-of select="@release"/>)
+    </p>
+    <p>
+      For further information on how to interpret these results
+      or to get a copy of the Beadstring software please access
+      <a href="http://meme.nbcr.net">http://meme.nbcr.net</a>
+    </p>
+  </xsl:template>
+
   <xsl:template name="reference">
     <!-- This template prints the instructions for citing Beadstring. -->
     <hr/>
     <center>
       <a name="reference"/>
-      <big><b><a href="#reference_doc">REFERENCE</a></b></big>
+      <big><b>REFERENCE</b></big>
     </center>
     <hr/>
     <p>
     If you use this program in your research, please cite:
     </p>
-    <h4>
+    <p>
       William N. Grundy, Timothy L. Bailey, Charles P. Elkan and Michael E. Baker. 
       "Meta-MEME: Motif-based Hidden Markov Models of Protein Families", 
       <em>Computer Applications in the Biological Sciences (CABIOS)</em>, 
       Vol. 13, pp. 397-406, 1997. 
-      <a href="http://www.sdsc.edu/~tbailey/papers/metameme-cabios97.pdf">[pdf]</a>
-    </h4>
-  </xsl:template>
-
-  <xsl:template name="beadstring-version">
-    <!-- This template prints the HTML describing the version of Beadstring that generated this document. -->
-    <hr/>
-    <center>
-      <a name="version"/>
-      <big><b><a href="#version_doc">Beadstring - Motif search tool</a></b></big>
-     </center>
-     <hr/>
-     <p>
-     Version <xsl:value-of select="@version"/>, release date: <xsl:value-of select="@release"/>
-     </p>
+    </p>
   </xsl:template>
 
   <xsl:template name="model">
     <hr/>
     <center>
       <a name="model"/>
-      <big><b><a href="#model_doc">MODEL</a></b></big>
+      <big><b>MODEL</b></big>
     </center>
     <hr/>
     <p>
@@ -90,7 +123,7 @@
     </p>
   </xsl:template>
 
-  <xsl:template name="sequence-data">
+  <xsl:template name="database-and-motifs">
     <!-- 
       This template prints the HTML descibing the input sequences
       that were used to generate this document.
@@ -98,36 +131,48 @@
     <hr/>
     <center>
       <big>
-        <b>SEQUENCE DATA</b>
+        <b><a name="motifs">DATABASE AND MOTIFS</a></b>
       </big>
     </center>
     <hr/>
     <table style="line-height: 1em; font-family: monospace;">
-    <thead>
     <tr>
-      <td>DATAFILE = <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:sequence-file"/></td>
+      <td>
+        DATABASE 
+        <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:sequence-file"/>
+      </td>
     </tr>
     <tr>
-      <td>NUMBER OF SEQUENCES = 
-        <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence)"/></td>
+      <td>
+      Last updated on 
+      <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/mem:sequence-file-date"/>
+      </td>
     </tr>
-    <!-- Print the HTML describing the input sequences in two columns, in document order. -->
     <tr>
-    <td style="padding-right: 2em; border-bottom: dashed thin black;">Sequence name</td>
-    <td align="right" style="border-bottom: dashed thin black;">Length</td>
-    <td style="padding-left: 5em; padding-right: 2em; border-bottom: dashed thin black;">Sequence name</td>
-    <td align="right" style="border-bottom: dashed thin black;">Length</td>
-    <td style="padding-left: 5em; padding-right: 2em; border-bottom: dashed thin black;">Sequence name</td>
-    <td align="right" style="border-bottom: dashed thin black;">Length</td>
+      <td>Database contains 
+        <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence)"/>
+        sequences,
+        <xsl:value-of select="sum(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/@length)"/>
+        residues
+      </td>
     </tr>
-    </thead>
-    <tbody>
-    <!-- 
-      The following template does the sequence in 3 columns, each column  containing
-      the sequence name and length. 
-     -->
-    <xsl:apply-templates select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[position() mod 3 = 1]"/>
-    </tbody>
+    <tr>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>
+        MOTIFS 
+        <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:pattern-file"/>
+        <xsl:text> </xsl:text>
+        (<xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/mem:alphabet"/>)
+      </td>
+    </tr>
+    <tr>
+      <td>
+      Last updated on 
+      <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/mem:pattern-file-date"/>
+      </td>
+    </tr>
     </table>
   </xsl:template>
 
@@ -160,12 +205,12 @@
 
   <xsl:template match="sequence">Sequence data</xsl:template>
 
-  <xsl:template name="program-parameters">
+  <xsl:template name="debugging-information">
     <!-- This template print the HTML describing the Beadstring input parameters. -->
     <hr/>
     <center>
-      <a name="program-parameters"/>
-      <big><b><a href="#parameters_doc">PROGRAM PARAMETERS</a></b></big>
+      <a name="debugging-information"/>
+      <big><b>DEBUGGING INFORMATION</b></big>
     </center>
     <hr/>
     <p>
@@ -210,51 +255,131 @@
     </tr>
   </xsl:template>
 
-  <xsl:template name="database-search-results">
+  <xsl:template name="high-scoring-sequences">
     <!-- This template prints the matches to the pattern. -->
     <hr/>
     <center>
-      <a name="search_results"/>
-      <big><b><a href="#search_resuls_doc">DATABASE SEARCH RESULTS</a></b></big>
+      <big><b>SECTION I: HIGH-SCORING SEQUENCES</b></big>
     </center>
-    <table>
-    <thead>
-    <tr>
-    <td style="padding-right: 2em; border-bottom: dashed thin black;">Sequence name</td>
-    <td style="padding-right: 2em; border-bottom: dashed thin black;">E-value</td>
-    <td align="right" style="border-bottom: dashed thin black;">Score</td>
-    <td align="right" style="border-bottom: dashed thin black;">Hits</td>
-    <td align="right" style="border-bottom: dashed thin black;">Span</td>
-    <td style="padding-left: 5em; padding-right: 2em; border-bottom: dashed thin black;">Start</td>
-    <td style="padding-left: 5em; padding-right: 2em; border-bottom: dashed thin black;">End</td>
-    <td style="padding-left: 5em; padding-right: 2em; border-bottom: dashed thin black;">Length</td>
-    </tr>
-    </thead>
-    <tbody>
-    <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
-      <tr>
-      <td align="left">
-       <xsl:value-of select="../@name"/>
-      </td>
-      <td></td>
-      <td align="right">
-       <xsl:value-of select="@score"/>
-      </td>
-      <td></td>
-      <td></td>
-      <td align="right">
-       <xsl:value-of select="@start"/>
-      </td>
-      <td align="right">
-       <xsl:value-of select="@stop"/>
-      </td>
-      <td></td>
-      </tr>
-    </xsl:for-each>
-    </tbody>
+    <table border="1">
+      <thead>
+        <tr>
+        <td>Links</td>
+        <td>Sequence Name</td>
+        <td>Score</td>
+        <td>Length</td>
+        </tr>
+      </thead>
+      <tbody>
+        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
+          <xsl:sort select="@score" order="descending"/>
+          <tr>
+            <td></td>
+            <td align="left">
+             <xsl:value-of select="../@name"/>
+            </td>
+            <td align="right">
+             <xsl:value-of select="@score"/>
+            </td>
+            <td align="right">
+              <xsl:value-of select="../@length"/>
+            </td>
+          </tr>
+        </xsl:for-each>
+      </tbody>
     </table>
   </xsl:template>
 
+  <xsl:template name="motif-diagrams">
+    <!-- This template prints the motif diagrams. -->
+    <hr/>
+    <center>
+      <big><b>SECTION II: MOTIF DIAGRAMS</b></big>
+    </center>
+    <hr/>
+    <table border="1">
+      <thead>
+      <tr>
+        <th align="left"><br/>Name</th>
+        <th align="left"><br/>Motifs</th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody>
+        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[not (@name = preceding::cis:scanned-sequence/@name)]">
+          <xsl:sort select="@name" order="ascending"/>
+          <xsl:variable name="sequence_width" select="@length"/>
+          <xsl:variable name="sequence_name" select="@name"/>
+          <tr>
+            <td><xsl:value-of select="$sequence_name"/></td>
+            <td>
+              <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name = $sequence_name]/cis:matched-element">
+                <xsl:variable name="starting">
+                  <xsl:choose>
+                    <xsl:when test="number(@start) &lt; number(@stop)">
+                      <xsl:value-of select="@start"/>
+                    </xsl:when>
+                    <xsl:otherwise>
+                      <xsl:value-of select="@stop"/>
+                    </xsl:otherwise>
+                  </xsl:choose>
+                </xsl:variable>
+                <xsl:variable name="ending">
+                  <xsl:choose>
+                    <xsl:when test="number(@start) &lt; number(@stop)">
+                      <xsl:value-of select="@stop"/>
+                    </xsl:when>
+                    <xsl:otherwise>
+                      <xsl:value-of select="@start"/>
+                    </xsl:otherwise>
+                  </xsl:choose>
+                </xsl:variable>
+                motif name 
+                <xsl:value-of select="../../@name"/>
+                starting=
+                <xsl:value-of select="$starting"/>
+                ending=
+                <xsl:value-of select="$ending"/>
+              </xsl:for-each>
+            </td>
+          </tr>
+        </xsl:for-each>
+        <tr>
+          <td rowspan="2" style="color: blue;">SCALE</td>
+          <td>
+            <table>
+              <tr>
+                <td>
+                  <xsl:call-template name="ticks">
+                    <xsl:with-param name="count" select="1"/>
+                    <xsl:with-param name="limit">
+                      <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/@length">
+                        <xsl:sort data-type="number" order="descending"/>
+                        <xsl:if test="position()=1"><xsl:value-of select="."/></xsl:if>
+                      </xsl:for-each>
+                    </xsl:with-param>
+                  </xsl:call-template>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <xsl:call-template name="scale">
+                    <xsl:with-param name="count" select="1"/>
+                    <xsl:with-param name="limit">
+                      <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/@length">
+                        <xsl:sort data-type="number" order="descending"/>
+                        <xsl:if test="position()=1"><xsl:value-of select="."/></xsl:if>
+                      </xsl:for-each>
+                    </xsl:with-param>
+                  </xsl:call-template>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </xsl:template>
   <xsl:template name="cis:matched-element">
   <tr>
   <td>
@@ -399,6 +524,26 @@
           <xsl:with-param name="count" select="$count + 24"/>
           <xsl:with-param name="limit" select="$limit"/>
         </xsl:call-template>
+      </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="scale">
+      <xsl:param name="count" select="1"/>
+      <xsl:param name="limit" select="1"/>
+      <xsl:if test="$count &lt; $limit">
+        <td style="width: 50px;" align="left"><font color="blue"><xsl:value-of select="$count"/></font></td>
+        <xsl:if test="$count = 1">
+          <xsl:call-template name="scale">
+            <xsl:with-param name="limit" select="$limit"/>
+            <xsl:with-param name="count" select="$count + 24"/>
+          </xsl:call-template>
+        </xsl:if>
+        <xsl:if test="$count > 1">
+          <xsl:call-template name="scale">
+            <xsl:with-param name="limit" select="$limit"/>
+            <xsl:with-param name="count" select="$count + 25"/>
+          </xsl:call-template>
+        </xsl:if>
       </xsl:if>
   </xsl:template>
 

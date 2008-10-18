@@ -125,6 +125,11 @@ int get_info_content_position
    MOTIF_T*  a_motif);
 
 /***********************************************************************
+ * Returns the string that is the best possible match to the given motif.
+ ***********************************************************************/
+char *get_best_possible_match(MOTIF_T *motif);
+
+/***********************************************************************
  * Free dynamic memory used by a given motif.
  ***********************************************************************/
 void free_motif

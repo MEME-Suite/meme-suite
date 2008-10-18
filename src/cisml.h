@@ -835,7 +835,7 @@ char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
 
   Print the cisml data structure as CisML XML
 **********************************************************************/
-void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, char *stylesheet);
+void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, const char *stylesheet);
 
 /*************************************************************************
  * Calculate the q-values for each matched-element in this pattern
@@ -872,6 +872,6 @@ void output_full_results(
  *   fimo.txt which uses plain text with tab-delimited columns
  *   fimo.gff which uses the gff file format.
  *********************************************************************/
-void output_only_text_results(CISML_T *cisml);
+void output_cisml_as_text(CISML_T *cisml);
 
 #endif

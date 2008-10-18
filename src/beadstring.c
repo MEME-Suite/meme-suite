@@ -474,7 +474,7 @@ void search_with_model(
 /***********************************************************************
  * Print beadstring specific information to an XML file
  ***********************************************************************/
-static  print_settings_xml(
+static  void print_settings_xml(
   FILE *out, 
   OPTIONS_T *options 
 ) {
@@ -532,8 +532,8 @@ static  print_settings_xml(
   fprintf(out, "<setting name=\"%s\">%d</setting>\n", "pam_distance", options->pam_distance);
   fprintf(out, "<setting name=\"%s\">%d</setting>\n", "paths", options->paths);
   fprintf(out, "<setting name=\"%s\">%d</setting>\n", "spacer_states", options->spacer_states);
-  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "gap extend", options->gap_extend);
-  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "gap open", options->gap_open);
+  fprintf(out, "<setting name=\"%s\">%3.1g</setting>\n", "gap extend", options->gap_extend);
+  fprintf(out, "<setting name=\"%s\">%3.1g</setting>\n", "gap open", options->gap_open);
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "e-threshold", options->e_threshold);
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "p-threshold", options->p_threshold);
   fprintf(
@@ -566,20 +566,19 @@ static  print_settings_xml(
 /***********************************************************************
  * Print beadstring specific information to an XML file
  ***********************************************************************/
-static  print_beadstring_xml_file(
+static void print_beadstring_xml_file(
   FILE *out, 
   OPTIONS_T *options, 
-  BOOLEAN_T print_header, 
+  ARRAY_T *background,
   char  *stylesheet
 ) {
 
-  if (print_header == TRUE) {
-    fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
-    if (stylesheet != NULL) {
-      fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
-    }
-    fputs("<!-- Begin document body -->\n", out);
+  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+  if (stylesheet != NULL) {
+    fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
   }
+  fputs("<!-- Begin document body -->\n", out);
+
   const int head_skip = 18; // Skip SVN keyword
   const int tail_skip = 2; // Skip close of SVN keyword
   const char *archive_date = ARCHIVE_DATE + head_skip;
@@ -598,6 +597,21 @@ static  print_beadstring_xml_file(
   fputs("  xmlns:bstr=\"http://noble.gs.washington.edu/schema/beadstring\"\n>\n", out);
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   print_settings_xml(out, options);
+  fprintf(
+    out, 
+    "<background source=\"%s\">\n", 
+    options->bg_filename ? options->bg_filename : "non-redundant database"
+  );
+  int alph_size = get_alph_size(ALPH_SIZE);
+  for (i = 0; i < alph_size; i++) {
+    fprintf(
+      out, 
+      "<value letter=\"%c\">%1.3f</value>\n", 
+      get_alph_char(i), 
+      get_array_item(i, background)
+    );
+  }
+  fputs("</background>\n", out);
   fputs("<hmm-file>mhmm.xml</hmm-file>\n", out);
   fputs("<hmm-ps>mhmm.ps</hmm-ps>\n", out);
   fputs("<hmm-png>mhmm.png</hmm-png>\n", out);
@@ -618,7 +632,7 @@ static void create_hmm_diagram_files(char *mhmm_xml_path, char *mhmm_ps_path,  c
   int num_char_printed = snprintf(
     cmd, 
     cmd_buff_size, 
-    "draw-mhmm %s |dot -Tps > %s", 
+    "draw-mhmm -consensus %s |dot -Tps > %s", 
     mhmm_xml_path, 
     mhmm_ps_path
   );
@@ -682,12 +696,12 @@ void write_results(
   if (options->perform_search) {
 
     // Create the paths to the output files
-    char *beadstring_filename = "beadstring.xml";
-    char *beadstring_path = make_path_to_file(options->output_dirname, beadstring_filename);
-    char *cisml_filename = "cisml.xml";
-    char *cisml_path = make_path_to_file(options->output_dirname, cisml_filename);
-    char *text_filename = "beadstring.txt";
-    char *text_path = make_path_to_file(options->output_dirname, text_filename);
+    const char *beadstring_filename = "beadstring.xml";
+    const char *beadstring_path = make_path_to_file(options->output_dirname, beadstring_filename);
+    const char *cisml_filename = "cisml.xml";
+    const char *cisml_path = make_path_to_file(options->output_dirname, cisml_filename);
+    const char *text_filename = "beadstring.txt";
+    const char *text_path = make_path_to_file(options->output_dirname, text_filename);
 
     // Open the beadstring XML file.
     FILE *beadstring_file = fopen(beadstring_path, "w");
@@ -713,7 +727,7 @@ void write_results(
     print_beadstring_xml_file(
       beadstring_file, 
       options, 
-      TRUE, 
+      the_hmm->background,
       "beadstring.xsl"
     );
 

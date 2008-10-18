@@ -9,6 +9,10 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
 #include "array.h"
 #include "cisml.h"
 #include "dir.h"
@@ -1973,44 +1977,46 @@ void print_cisml_scanned_sequences(
 ) {
   int i = 0;
   for(i = 0; i < num_seqs; i++) {
-    fprintf(
-      out, 
-      "<scanned-sequence accession=\"%s\" name=\"%s\"",
-      get_scanned_sequence_accession(sequences[i]),
-      get_scanned_sequence_name(sequences[i])
-    );
-    if (has_scanned_sequence_score(sequences[i])) {
-      double score = get_scanned_sequence_score(sequences[i]);
-      fprintf(out, " score=\"%g\"", score);
-    }
-    if (has_scanned_sequence_pvalue(sequences[i])) {
-      double pvalue = get_scanned_sequence_pvalue(sequences[i]);
-      fprintf(out, " pvalue=\"%g\"", pvalue);
-    }
-    if (has_scanned_sequence_length(sequences[i])) {
-      int length = get_scanned_sequence_length(sequences[i]);
-      fprintf(out, " length=\"%d\"", length);
-    }
-    char *db = get_scanned_sequence_db(sequences[i]);
-    if (db != NULL) {
-      fprintf(out, " db=\"%s\"", db);
-    }
-    char *lsid = get_scanned_sequence_lsid(sequences[i]);
-    if (lsid != NULL) {
-      fprintf(out, " lsid=\"%s\"", lsid);
-    }
-    fprintf(out, ">\n");
 
     int num_matched_elements = 0;
     num_matched_elements = get_scanned_sequence_num_matched_elements(sequences[i]);
     if (num_matched_elements > 0) {
+
+      fprintf(
+        out, 
+        "<scanned-sequence accession=\"%s\" name=\"%s\"",
+        get_scanned_sequence_accession(sequences[i]),
+        get_scanned_sequence_name(sequences[i])
+      );
+      if (has_scanned_sequence_score(sequences[i])) {
+        double score = get_scanned_sequence_score(sequences[i]);
+        fprintf(out, " score=\"%g\"", score);
+      }
+      if (has_scanned_sequence_pvalue(sequences[i])) {
+        double pvalue = get_scanned_sequence_pvalue(sequences[i]);
+        fprintf(out, " pvalue=\"%g\"", pvalue);
+      }
+      if (has_scanned_sequence_length(sequences[i])) {
+        int length = get_scanned_sequence_length(sequences[i]);
+        fprintf(out, " length=\"%d\"", length);
+      }
+      char *db = get_scanned_sequence_db(sequences[i]);
+      if (db != NULL) {
+        fprintf(out, " db=\"%s\"", db);
+      }
+      char *lsid = get_scanned_sequence_lsid(sequences[i]);
+      if (lsid != NULL) {
+        fprintf(out, " lsid=\"%s\"", lsid);
+      }
+      fprintf(out, ">\n");
+
       MATCHED_ELEMENT_T **elements 
         = get_scanned_sequence_matched_elements(sequences[i]);
       print_cisml_matched_elements(cisml, out, num_matched_elements, elements);
+
+      fprintf(out, "</scanned-sequence>\n");
     }
     
-    fprintf(out, "</scanned-sequence>\n");
-
   }
 
 }
@@ -2108,6 +2114,10 @@ void print_cisml_multi_patterns(
   Print parameters element for CisML
 **********************************************************************/
 void print_cisml_parameters(FILE *out, CISML_T *cisml) {
+
+  char *sequence_filename = get_cisml_sequence_file(cisml);
+  char *pattern_filename = get_cisml_pattern_file(cisml);
+
   fprintf(out, "<parameters>\n");
   fprintf(
     out, 
@@ -2117,7 +2127,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   fprintf(
     out, 
     "<sequence-file>%s</sequence-file>\n",
-    get_cisml_sequence_file(cisml)
+    sequence_filename
   );
   char *background_file = get_cisml_background_file(cisml);
   if (background_file != NULL) {
@@ -2165,6 +2175,10 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
       "<sequence-filtering on-off=\"off\"/>\n"
     );
   }
+
+  // Print MEME extensions for CisML
+
+
   fprintf(out, "</parameters>\n" );
 }
 
@@ -2185,7 +2199,7 @@ static void print_cisml_header(FILE* out, char *stylesheet) {
 
   Print the cisml data structure as CisML XML
 **********************************************************************/
-void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, char *stylesheet) {
+void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, const char *stylesheet) {
 
   if (print_header == TRUE) {
     print_cisml_header(out, stylesheet);
@@ -2333,11 +2347,6 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
 
 }
 
-#define HTML_STYLESHEET "cisml-to-html.xsl"
-#define CSS_STYLESHEET "cisml.css"
-#define TEXT_STYLESHEET "cisml-to-text.xsl"
-#define GFF_STYLESHEET "cisml-to-gff.xsl"
-
 /**********************************************************************
  * This function saves CisML results as a set of files in a 
  * directory. The file names are provided by the input parameters:
@@ -2371,6 +2380,10 @@ void output_full_results(
     die("Couldn't create output directory %s.\n", output_dirname);
   }
   // Create the paths to the output files
+  const char* HTML_STYLESHEET = "cisml-to-html.xsl";
+  const char* CSS_STYLESHEET = "cisml.css";
+  const char* GFF_STYLESHEET = "cisml-to-gff.xsl";
+  const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
   char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
   char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
   char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
@@ -2418,7 +2431,7 @@ void output_full_results(
 /**********************************************************************
  * This function saves the CisML results as a plain text to stdout.
  *********************************************************************/
-void output_only_text_results(CISML_T *cisml) {
+void output_cisml_as_text(CISML_T *cisml) {
 
   const char* etc_dir = get_meme_etc_dir();
 
@@ -2438,6 +2451,7 @@ void output_only_text_results(CISML_T *cisml) {
   fclose(xml_file);
 
   // Output text using stylesheet that converts CisML temp file to text.
+  const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
   char *text_stylesheet_path = make_path_to_file(etc_dir, TEXT_STYLESHEET);
   print_xml_filename_to_file_using_stylesheet(tmp_filename, text_stylesheet_path, stdout);
 

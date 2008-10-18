@@ -1,5 +1,5 @@
 /********************************************************************
- * FILE: motiph.c
+ * FILE: shadow.c
  * AUTHOR: William Stafford Noble, Charles E. Grant
  * CREATE DATE: 12/17/2004
  * PROJECT: EVOMCAST
@@ -483,7 +483,7 @@ int main(int argc, char *argv[]) {
 
   // Write out results
   if (text_only) {
-    output_only_text_results(cisml);
+    output_cisml_as_text(cisml);
   }
   else {
     output_full_results(
