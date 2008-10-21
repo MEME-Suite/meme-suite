@@ -2,7 +2,8 @@
 <xsl:stylesheet version="1.0" 
   xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   xmlns:cis="http://zlab.bu.edu/schema/cisml"
-  xmlns:fimo="http://zlab.bu.edu/schema/cisml"
+  xmlns:fimo="http://noble.gs.washington.edu/schema/cisml"
+  xmlns:mem="http://noble.gs.washington.edu/meme"
 >
 
   <xsl:output method="html" indent="yes" 
@@ -13,17 +14,17 @@
   <!-- Stylesheet processing starts here -->
   <xsl:template match="/fimo">
     <html>
-      <xsl:call-template name="html-head"/>
+      <xsl:call-template name="html_head"/>
       <body bgcolor='#D5F0FF'>  
         <a name="top_buttons"></a>
         <hr />
         <table summary="buttons" align="left" cellspacing="0">
           <tr>
             <td bgcolor="#00FFFF">
-              <a href='#motifs'><b>Dataset and Motifs</b></a>
+              <a href='#database_and_motifs'><b>Dataset and Motifs</b></a>
             </td>
             <td bgcolor="#DDFFDD">
-              <a href="#sec_i"><b>High-scoring Sequences</b></a>
+              <a href="#sec_i"><b>High-scoring Motif Occurences</b></a>
             </td>
             <td bgcolor="#FFDDFF">
               <a href="#sec_ii"><b>Motif Diagrams</b></a>
@@ -32,7 +33,7 @@
               <a href="#sec_iii"><b>Annotated Sequences</b></a>
             </td>
             <td bgcolor="#DDDDFF">
-              <a href="#debugging-information"><b>Debugging Information</b></a>
+              <a href="#debugging_information"><b>Debugging Information</b></a>
             </td>
           </tr>
         </table>
@@ -40,15 +41,17 @@
         <br />
         <!-- Create the various sub-sections of the document -->
         <xsl:call-template name="version"/>
-        <xsl:call-template name="database-and-motifs"/>
-        <xsl:call-template name="high-scoring-sequences"/>
-        <xsl:call-template name="motif-diagrams"/>
-        <xsl:call-template name="debugging-information"/>
+        <xsl:call-template name="database_and_motifs"/>
+        <xsl:call-template name="high_scoring_motif_occurrences"/>
+        <xsl:call-template name="motif_diagrams"/>
+        <xsl:call-template name="annotations"/>
+        <xsl:call-template name="debugging_information"/>
+        <xsl:call-template name="button_help"/>
       </body>
     </html>
   </xsl:template>
 
-  <xsl:template name="html-head">
+  <xsl:template name="html_head">
     <!-- This template prints the HTML head block, including the document level CSS. -->
     <head>
       <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"/>
@@ -96,7 +99,7 @@
     </p>
   </xsl:template>
 
-  <xsl:template name="database-and-motifs">
+  <xsl:template name="database_and_motifs">
     <!-- 
       This template prints the HTML descibing the input sequences
       and motifs that were used to generate this document.
@@ -104,7 +107,7 @@
     <hr/>
     <center>
       <big>
-        <b><a name="motifs">DATABASE AND MOTIFS</a></b>
+        <b><a name="database_and_motifs">DATABASE AND MOTIFS</a></b>
       </big>
     </center>
     <hr/>
@@ -167,65 +170,136 @@
       <xsl:variable name="letter_index" select="position()" />
       <xsl:if test="$letter_index mod 9 = 0">
         <xsl:text>&#10;</xsl:text>
+        <br/>
+        <xsl:text>&#10;</xsl:text>
       </xsl:if>
     </xsl:for-each>
   </xsl:template>
 
-  <xsl:template name="high-scoring-sequences">
+  <xsl:template name="high_scoring_motif_occurrences">
+    <xsl:variable name="num_qvalues">
+      <xsl:value-of
+      select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element/mem:qvalue)"/>
+    </xsl:variable>
     <!-- This template prints the matches to the pattern. -->
     <hr/>
     <center>
-      <big><b>SECTION I: HIGH-SCORING SEQUENCES</b></big>
+      <big><b><a name="sec_i">SECTION I: HIGH-SCORING MOTIF OCCURENCES</a></b></big>
     </center>
+    <hr/>
+    <ul>
+    <li> Each of the following 
+    <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element)"/>
+    motif occurrences has 
+    <xsl:choose>
+      <xsl:when test="/fimo/settings/setting[@name='output q-threshold set']">
+        q-value less then
+        <xsl:value-of select="/fimo/settings/setting[@name='output q-value threshold']"/>
+      </xsl:when>
+      <xsl:otherwise>
+        p-value less then 
+        <xsl:value-of select="/fimo/settings/setting[@name='output p-value threshold']"/>
+      </xsl:otherwise>
+    </xsl:choose>
+    </li>
+    <li> The p-value of a motif occurrence is defined as the
+    probability of a random sequence of the same length as the motif
+    matching that position of the sequence with as good or better a score.
+    </li>
+    <li> The score for the match of a position in a sequence to a motif
+    is computed by by summing the appropriate entries from each column of
+    the position-dependent scoring matrix that represents the motif.
+    </li>
+    <xsl:if test="$num_qvalues > 0">
+    <li> The q-value of a motif occurrence is defined as the
+    false discovery rate if the occurrence is accepted as significant.
+    </li>
+    </xsl:if>
+    <li>The table is sorted by increasing p-value.</li>
+    <li>If the start position is larger then the end position,
+    the motif occurrence is on the reverse strand.
+    </li>
+    </ul>
     <table border="1">
       <thead>
         <tr>
         <th>Links</th>
+        <th>Motif</th>
         <th>Sequence Name</th>
-        <th>Score</th>
-        <th>Length</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>p-value</th>
+        <xsl:if test="$num_qvalues > 0">
+          <th>q-value</th>
+        </xsl:if>
         </tr>
       </thead>
       <tbody>
-        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
-          <xsl:sort select="@score" order="descending"/>
-          <tr>
-            <td></td>
-            <td align="left">
-             <xsl:value-of select="../@name"/>
-            </td>
-            <td align="right">
-             <xsl:value-of select="@score"/>
-            </td>
-            <td align="right">
-              <xsl:value-of select="../@length"/>
-            </td>
-          </tr>
-        </xsl:for-each>
+        <xsl:choose>
+          <xsl:when test="$num_qvalues > 0">
+            <!-- q-value are available, so display them in the table -->
+            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
+              <xsl:sort select="@score" data-type="number" order="descending"/>
+              <xsl:variable name="seq_name" select="../@name"/>
+              <tr>
+                <td>
+                <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
+                <span style="background-color: #FFDDDD;"><a href="#annotation_{$seq_name}">A</a></span>
+                <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
+                </td>
+                <td align="left">
+                 <a name="occurences_{$seq_name}"><xsl:value-of select="../../@name"/></a>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="../@name"/>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="@start"/>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="@stop"/>
+                </td>
+                <td align="right">
+                 <xsl:value-of select="@pvalue"/>
+                </td>
+                <td align="right">
+                 <xsl:value-of select="./mem:qvalue"/>
+                </td>
+              </tr>
+            </xsl:for-each>
+          </xsl:when>
+          <xsl:otherwise>
+            <!-- No q-values available -->
+            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
+              <xsl:sort select="@score" data-type="number" order="descending"/>
+              <tr>
+                <td>
+                  <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
+                  <span style="background-color: #FFDDDD;"><a href="#annotation_{$seq_name}">A</a></span>
+                  <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="../@name"/>
+                </td>
+                <td align="right">
+                 <xsl:value-of select="@pvalue"/>
+                </td>
+              </tr>
+            </xsl:for-each>
+          </xsl:otherwise>
+        </xsl:choose>
       </tbody>
     </table>
   </xsl:template>
 
-  <xsl:template name="explanation">
-    <!-- This template prints the boilerplate HTML describinb the FIMO output document -->
-    <a name="explanation"/>
-    <center>
-      <hr/>
-      <h3>
-        EXPLANATION OF FIMO RESULTS
-      </h3>
-      <hr/>
-    </center>
-  </xsl:template>
-
-  <xsl:template name="motif-diagrams">
+  <xsl:template name="motif_diagrams">
     <!--
       This template draws the bead-on-string diagram for each
       of the scanned sequence.
     -->
     <hr/>
     <center>
-      <big><b>SECTION II: MOTIF DIAGRAMS</b></big>
+      <big><b><a name="sec_ii">SECTION II: MOTIF DIAGRAMS</a></b></big>
     </center>
     <hr/>
     <table border="1">
@@ -242,7 +316,7 @@
           <xsl:variable name="sequence_width" select="@length"/>
           <xsl:variable name="sequence_name" select="@name"/>
           <tr>
-            <td><xsl:value-of select="$sequence_name"/></td>
+            <td><a name="diagram_{$sequence_name}"><xsl:value-of select="$sequence_name"/></a></td>
             <td>
             <table>
             <tr>
@@ -475,12 +549,36 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template name="debugging-information">
+  <xsl:template name="annotations">
+    <!--
+      This template draws the motif/sequence annotations for each
+      of the scanned sequence lessthen 10kb.
+    -->
+    <hr/>
+    <center>
+      <big><b><a name="sec_iii">SECTION III: SEQUENCE/MOTIF ANNOTATIONS</a></b></big>
+    </center>
+    <hr/>
+    <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[not (@name = preceding::cis:scanned-sequence/@name)]">
+      <xsl:sort select="@name" order="ascending"/>
+      <xsl:variable name="sequence_width" select="@length"/>
+      <xsl:variable name="sequence_name" select="@name"/>
+      <p>
+        <xsl:value-of select="$sequence_name"/>
+        <br />
+        <span style="background-color: ##DDDD88;"><a href="#occurrences_{$sequence_name}">S</a></span>
+        <span style="background-color: #DDFFDD;"><a href="#diagram_{$sequence_name}">D</a></span>
+        <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
+      </p>
+    </xsl:for-each>
+       
+  </xsl:template>
+
+  <xsl:template name="debugging_information">
     <!-- This template print the HTML describing the FIMO input parameters. -->
     <hr/>
     <center>
-      <a name="debugging-information"/>
-      <big><b>DEBUGGING INFORMATION</b></big>
+      <big><b><a name="debugging_information">DEBUGGING INFORMATION</a></b></big>
     </center>
     <hr/>
     <p>
@@ -523,6 +621,29 @@
       </xsl:otherwise>
       </xsl:choose>
     </tr>
+  </xsl:template>
+
+  <xsl:template name="button_help">
+    <hr />
+    <center>
+    <h3><a name="button_help">Button Help</a></h3>
+    </center>
+    <hr />
+    <span style="background-color: #DDDD88">S</span>
+    Links to motif occurences table(<a href="#sec_i">SECTION I</a>)
+    <br/>
+    <span style="background-color: #DDFFDD">D</span>
+    Links to motif occurences diagram (<a href="#sec_ii">SECTION II</a>)
+    <br />
+    <span style="background-color: #FFDDDD">A</span>
+    Links to sequence/motif annotated alignments (<a href="#sec_iii">SECTION III</a>) 
+    <br />
+    <span style="background-color: #FFFFFF">?</span>
+    This information 
+    <br />
+
+    <hr />
+    <span style="background-color: #DDDDFF"><a href="#top_buttons"><b>Go to top</b></a></span>
   </xsl:template>
 
 </xsl:stylesheet>

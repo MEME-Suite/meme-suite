@@ -476,7 +476,7 @@ static  void print_settings_xml(
   );
   fprintf(out, "<setting name=\"%s\">%d</setting>\n", "max sequence length", options->max_seq_length);
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "output q-value threshold", options->qthresh);
-  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "output p=value threshold", options->pthresh);
+  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "output p-value threshold", options->pthresh);
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "pseudocount", options->pseudocount);
   fprintf(out, "<setting name=\"%s\">%d</setting>\n", "verbosity", verbosity);
   int i = 0;
