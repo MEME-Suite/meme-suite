@@ -474,11 +474,35 @@ static  void print_settings_xml(
     "scan both strands", 
     boolean_to_string(options->scan_both_strands)
   );
-  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "max sequence length", options->max_seq_length);
-  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "output q-value threshold", options->qthresh);
-  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "output p-value threshold", options->pthresh);
-  fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "pseudocount", options->pseudocount);
-  fprintf(out, "<setting name=\"%s\">%d</setting>\n", "verbosity", verbosity);
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%d</setting>\n", 
+    "max sequence length", 
+    options->max_seq_length
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%3.2g</setting>\n", 
+    "output q-value threshold", 
+    options->qthresh);
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%3.2g</setting>\n", 
+    "output p-value threshold", 
+    options->pthresh
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%3.2g</setting>\n", 
+    "pseudocount", 
+    options->pseudocount
+  );
+  fprintf(
+    out, 
+    "<setting name=\"%s\">%d</setting>\n", 
+    "verbosity", 
+    verbosity
+  );
   int i = 0;
   int num_strings = get_num_strings(options->selected_motifs);
   for(i = 0; i < num_strings; i++) {
@@ -562,6 +586,58 @@ static void print_fimo_xml_file(
 }
 
 /**********************************************************************
+ * This function saves the sequences containing a hit to a motif
+ * which is greater then the output p/q-value threshold. If the sequence
+ * is less then 10k in length, a copy of the complete sequence will be
+ * saved.
+ *********************************************************************/
+void print_matched_sequences(FILE *out, FIMO_OPTIONS_T *options, CISML_T *cisml) {
+
+  SEQ_T* sequence = NULL;
+  const int max_size_recorded = 10000;
+
+  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+  fputs("<matched-sequences>\n", out);
+
+  // Open the FASTA file for reading.
+  FILE* fasta_file = NULL;
+  if (open_file(options->seq_filename, "r", TRUE, "FASTA", "sequences", &fasta_file) == 0) {
+    die("Couldn't open the file %s.\n", options->seq_filename);
+  }
+
+  // Read the FASTA file one sequence at a time.
+  while (read_one_fasta(fasta_file, options->max_seq_length, &sequence)) {
+    char *seq_name = get_seq_name(sequence);
+    int seq_length = get_seq_length(sequence);
+    // FIXME Only print those sequences that contain a matched element
+    if (seq_length <= max_size_recorded) {
+      // If sequence is less then limit record raw sequence
+      char *raw_sequence = get_raw_sequence(sequence);
+      fprintf(
+        out, 
+        "<sequence name=\"%s\" length=\"%d\">\n%s\n",
+        seq_name,
+        seq_length,
+        raw_sequence
+      );
+      fprintf(out, "</sequence>\n");
+    }
+    else {
+      // Just record name and length
+      fprintf(
+        out, 
+        "<sequence name=\"%s\" length=\"%d\"\\>\n",
+        seq_name,
+        seq_length
+      );
+    }
+  }
+
+  fputs("</matched-sequences>\n", out);
+  fclose(fasta_file);
+}
+
+/**********************************************************************
  * This function saves CisML results as a set of files in a 
  * directory. The file names are provided by the input parameters:
  *   cisml is a pointer to the ciml structure to be printed.
@@ -573,7 +649,7 @@ static void print_fimo_xml_file(
  *   allow_clobber will determine whether or not existing files will
  *                 be overwritten.
  *********************************************************************/
-void output_results(
+void print_fimo_results(
   CISML_T *cisml, 
   FIMO_OPTIONS_T *options,
   MOTIF_T *motifs,
@@ -596,10 +672,12 @@ void output_results(
   const char* CSS_STYLESHEET = "cisml.css";
   const char* GFF_STYLESHEET = "cisml-to-gff.xsl";
   const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
+  const char* SEQUENCE_FILENAME = "matched_sequences.xml";
   const char* CISML_FILENAME = "cisml.xml";
   const char* HTML_FILENAME = "fimo.html";
   const char* TEXT_FILENAME = "fimo.txt";
   const char* GFF_FILENAME = "fimo.gff";
+  char *sequence_path = make_path_to_file(options->output_dirname, SEQUENCE_FILENAME);
   char *cisml_path = make_path_to_file(options->output_dirname, CISML_FILENAME);
   char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
   char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
@@ -631,6 +709,14 @@ void output_results(
     "fimo.xsl"
   );
   fclose(fimo_file);
+
+  // Output matched sequence XML
+  FILE *sequence_file = fopen(sequence_path, "w");
+  if (!sequence_file) {
+    die("Couldn't open file %s for output.\n", cisml_path);
+  }
+  print_matched_sequences(sequence_file, options, cisml);
+  fclose(sequence_file);
 
   // Output CISML 
   FILE *cisml_file = fopen(cisml_path, "w");
@@ -734,8 +820,6 @@ int main(int argc, char *argv[]) {
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index;
-  int num_seqs;
-  int num_residues;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = &(motifs[motif_index]);
@@ -760,8 +844,6 @@ int main(int argc, char *argv[]) {
     }
 
     // Open the FASTA file for reading.
-    num_seqs = 0;
-    num_residues = 0;
     FILE* fasta_file = NULL;
     if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences", 
 		  &fasta_file) == 0) {
@@ -771,12 +853,17 @@ int main(int argc, char *argv[]) {
     if ((options.selected_motifs == NULL)
       || (have_string(bare_motif_id, options.selected_motifs) == FALSE)) {
 
-      // Read the FASTA file one sequence at a time.
+      options.num_seqs = 0;
+      options.num_residues = 0;
       SEQ_T* sequence = NULL;
+
+      // Read the FASTA file one sequence at a time.
       while (read_one_fasta(fasta_file, options.max_seq_length, &sequence)) {
 
-        ++num_seqs;
-        num_residues += get_seq_length(sequence);
+        int seq_length = get_seq_length(sequence);
+
+        ++options.num_seqs;
+        options.num_residues += seq_length;
         char * seq_name = NULL;
         if (options.seq_name) {
          seq_name = options.seq_name;
@@ -788,7 +875,7 @@ int main(int argc, char *argv[]) {
         // Create a scanned_sequence record and record it in pattern.
         SCANNED_SEQUENCE_T *scanned_seq = 
           allocate_scanned_sequence(seq_name, seq_name, pattern);
-        set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
+        set_scanned_sequence_length(scanned_seq, seq_length);
         
         if (verbosity >= DUMP_VERBOSE) {
           fprintf(stderr, "Scoring forward strand.\n");
@@ -842,15 +929,13 @@ int main(int argc, char *argv[]) {
 
 
   } // All motifs parsed
-  options.num_seqs = num_seqs;
-  options.num_residues = num_residues;
 
   // Write out results
   if (options.text_only) {
-    output_cisml_as_text(cisml);
+    print_cisml_as_text(cisml);
   }
   else {
-    output_results(
+    print_fimo_results(
       cisml, 
       &options,
       motifs,

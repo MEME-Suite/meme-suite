@@ -2359,7 +2359,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
  *   allow_clobber will determine whether or not existing files will
  *                 be overwritten.
  *********************************************************************/
-void output_full_results(
+void print_full_results(
   CISML_T *cisml, 
   char *output_dirname, 
   char *xml_filename,
@@ -2431,7 +2431,7 @@ void output_full_results(
 /**********************************************************************
  * This function saves the CisML results as a plain text to stdout.
  *********************************************************************/
-void output_cisml_as_text(CISML_T *cisml) {
+void print_cisml_as_text(CISML_T *cisml) {
 
   const char* etc_dir = get_meme_etc_dir();
 

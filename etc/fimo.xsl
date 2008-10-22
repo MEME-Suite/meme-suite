@@ -561,7 +561,7 @@
     <hr/>
     <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[not (@name = preceding::cis:scanned-sequence/@name)]">
       <xsl:sort select="@name" order="ascending"/>
-      <xsl:variable name="sequence_width" select="@length"/>
+      <xsl:variable name="sequence_length" select="@length"/>
       <xsl:variable name="sequence_name" select="@name"/>
       <p>
         <xsl:value-of select="$sequence_name"/>
@@ -570,6 +570,24 @@
         <span style="background-color: #DDFFDD;"><a href="#diagram_{$sequence_name}">D</a></span>
         <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
       </p>
+      <p>
+      Length = <xsl:value-of select="$sequence_length"/>
+      </p>
+      <p>
+      String Length = <xsl:value-of
+      select="string-length(normalize-space(document('matched_sequences.xml')/matched-sequences/sequence[@name=$sequence_name]))"/>
+      </p>
+      <table style="font-family: monospace;">
+      <tbody>
+      <xsl:call-template name="wrap_sequence">
+        <xsl:with-param name="sequence" 
+           select="normalize-space(document('matched_sequences.xml')/matched-sequences/sequence[@name=$sequence_name])"/>
+        <xsl:with-param name="sequence_index" select="1"/>
+        <xsl:with-param name="sequence_name" select="$sequence_name"/>
+      </xsl:call-template>
+      </tbody>
+      </table>
+      <hr/>
     </xsl:for-each>
        
   </xsl:template>
@@ -644,6 +662,51 @@
 
     <hr />
     <span style="background-color: #DDDDFF"><a href="#top_buttons"><b>Go to top</b></a></span>
+  </xsl:template>
+
+  <xsl:template name="wrap_sequence">
+    <xsl:param name="sequence"/>
+    <xsl:param name="sequence_index"/>
+    <xsl:param name="sequence_name"/>
+    <xsl:if
+    test="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]/cis:matched-element[(@start &gt;= $sequence_index) and (@start &lt; ($sequence_index + 75))]) > 0">
+      <tr>
+        <td></td>
+        <td>
+          <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]/cis:matched-element">
+            [<xsl:value-of select="../../@name"/>]
+          </xsl:for-each>
+        </td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>
+          <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]/cis:matched-element">
+            <xsl:value-of select="@pvalue"/>
+          </xsl:for-each>
+        </td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>
+          <xsl:for-each select="document('fimo.xml')/fimo/motif">
+            <xsl:value-of select="@best-possible-match"/>
+          </xsl:for-each>
+        </td>
+      </tr>
+      <tr>
+      <td style="width: 6em;"><xsl:value-of select ="$sequence_index"/></td>
+      <td><xsl:value-of select="substring($sequence, 1, 75)"/></td>
+      </tr>
+    </xsl:if>
+    <xsl:variable name="new_sequence" select="substring($sequence, 76)"/>
+    <xsl:if test="string-length($new_sequence)">
+      <xsl:call-template name="wrap_sequence">
+        <xsl:with-param name="sequence" select="$new_sequence"/>
+        <xsl:with-param name="sequence_index" select="number($sequence_index) + 75"/>
+        <xsl:with-param name="sequence_name" select="$sequence_name"/>
+      </xsl:call-template>
+    </xsl:if>
   </xsl:template>
 
 </xsl:stylesheet>

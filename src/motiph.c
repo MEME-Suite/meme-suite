@@ -682,10 +682,10 @@ int main(int argc, char *argv[]) {
 
   // Write out results
   if (text_only) {
-    output_cisml_as_text(cisml);
+    print_cisml_as_text(cisml);
   }
   else {
-    output_full_results(
+    print_full_results(
       cisml, 
       output_dirname, 
       "motiph.xml",

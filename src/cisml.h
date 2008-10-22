@@ -855,7 +855,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh);
  *   allow_clobber will determine whether or not existing files will
  *                 be overwritten.
  *********************************************************************/
-void output_full_results(
+void print_full_results(
   CISML_T *cisml, 
   char *output_dirname, 
   char *xml_filename,
@@ -872,6 +872,6 @@ void output_full_results(
  *   fimo.txt which uses plain text with tab-delimited columns
  *   fimo.gff which uses the gff file format.
  *********************************************************************/
-void output_cisml_as_text(CISML_T *cisml);
+void print_cisml_as_text(CISML_T *cisml);
 
 #endif
