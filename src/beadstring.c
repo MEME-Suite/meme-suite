@@ -20,6 +20,7 @@
 #include "beadstring-xml.h" // Functions for printing Beadstring XML output
 #include "build-hmm.h"      // Construct an HMM in memory. 
 #include "cisml.h"          // Structure for recording results
+#include "dir.h"            // PATHS to needed directories
 #include "dp.h"             // Dynamic programming algorithms
 #include "fasta-io.h"       // Reading and writing FASTA files
 #include "fitevd.h"         // Functions for fitting an extreme value dist
@@ -124,6 +125,15 @@ MHMM_T* build_linear_model(struct options* options) {
 		 &background
 		 );
 
+  // If motifs use protein alphabet we will not scan both strands
+  ALPH_T alphabet_type = which_alphabet();
+  if (alphabet_type == PROTEIN_ALPH) {
+    options->alphabet = PROTEIN_ALPH;
+  } 
+  else {
+    options->alphabet = DNA_ALPH;
+  }
+  
   process_raw_motifs_for_model(
        &num_motifs,
        motifs,
@@ -599,6 +609,11 @@ static void print_beadstring_xml_file(
   print_settings_xml(out, options);
   fprintf(
     out, 
+    "<alphabet>%s</alphabet>\n", 
+    options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
+  );
+  fprintf(
+    out, 
     "<background source=\"%s\">\n", 
     options->bg_filename ? options->bg_filename : "non-redundant database"
   );
@@ -617,6 +632,58 @@ static void print_beadstring_xml_file(
   fputs("<hmm-png>mhmm.png</hmm-png>\n", out);
   fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
   fputs("</beadstring>\n", out);
+}
+
+/**********************************************************************
+ * This function saves the sequences containing a hit to a motif
+ * which is greater then the output p/q-value threshold. If the sequence
+ * is less then 10k in length, a copy of the complete sequence will be
+ * saved.
+ *********************************************************************/
+void print_sequences(FILE *out, OPTIONS_T *options, CISML_T *cisml) {
+
+  SEQ_T* sequence = NULL;
+  const int max_size_recorded = 10000;
+
+  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+  fputs("<matched-sequences>\n", out);
+
+  // Open the FASTA file for reading.
+  FILE* fasta_file = NULL;
+  if (open_file(options->seq_filename, "r", TRUE, "FASTA", "sequences", &fasta_file) == 0) {
+    die("Couldn't open the file %s.\n", options->seq_filename);
+  }
+
+  // Read the FASTA file one sequence at a time.
+  while (read_one_fasta(fasta_file, MAX_SEQ, &sequence)) {
+    char *seq_name = get_seq_name(sequence);
+    int seq_length = get_seq_length(sequence);
+    // FIXME Only print those sequences that contain a matched element
+    if (seq_length <= max_size_recorded) {
+      // If sequence is less then limit record raw sequence
+      char *raw_sequence = get_raw_sequence(sequence);
+      fprintf(
+        out, 
+        "<sequence name=\"%s\" length=\"%d\">\n%s\n",
+        seq_name,
+        seq_length,
+        raw_sequence
+      );
+      fprintf(out, "</sequence>\n");
+    }
+    else {
+      // Just record name and length
+      fprintf(
+        out, 
+        "<sequence name=\"%s\" length=\"%d\"\\>\n",
+        seq_name,
+        seq_length
+      );
+    }
+  }
+
+  fputs("</matched-sequences>\n", out);
+  fclose(fasta_file);
 }
 
 /***********************************************************************
@@ -661,7 +728,7 @@ static void create_hmm_diagram_files(char *mhmm_xml_path, char *mhmm_ps_path,  c
 /***********************************************************************
   Write results to files
  ***********************************************************************/
-void write_results(
+void print_beadstring_results(
   MHMM_T* the_hmm, 
   BOOLEAN_T got_evd, 
   OPTIONS_T* options,
@@ -696,44 +763,75 @@ void write_results(
   if (options->perform_search) {
 
     // Create the paths to the output files
-    const char *beadstring_filename = "beadstring.xml";
-    const char *beadstring_path = make_path_to_file(options->output_dirname, beadstring_filename);
-    const char *cisml_filename = "cisml.xml";
-    const char *cisml_path = make_path_to_file(options->output_dirname, cisml_filename);
-    const char *text_filename = "beadstring.txt";
-    const char *text_path = make_path_to_file(options->output_dirname, text_filename);
+    const char *HTML_STYLESHEET = "beadstring.xsl";
+    const char *CSS_STYLESHEET = "cisml.css";
+    const char *GFF_STYLESHEET = "cisml-to-gff.xsl";
+    const char *TEXT_STYLESHEET = "cisml-to-text.xsl";
+    const char *SEQUENCE_FILENAME = "matched_sequences.xml";
+    const char *CISML_FILENAME = "cisml.xml";
+    const char *HTML_FILENAME = "beadstring.html";
+    const char *TEXT_FILENAME = "beadstring.txt";
+    const char *GFF_FILENAME = "beadstring.gff";
+    char *sequence_path = make_path_to_file(options->output_dirname, SEQUENCE_FILENAME);
+    char *cisml_path = make_path_to_file(options->output_dirname, CISML_FILENAME);
+    char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+    char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
+    char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
+    char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
+    char *html_path = make_path_to_file(options->output_dirname, HTML_FILENAME);
+    char *text_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
+    char *gff_path = make_path_to_file(options->output_dirname, GFF_FILENAME);
+    char *html_stylesheet_copy_path = make_path_to_file(options->output_dirname, HTML_STYLESHEET);
+    char *css_stylesheet_copy_path = make_path_to_file(options->output_dirname, CSS_STYLESHEET);
+
+    // Copy XML to HTML and CSS stylesheets to output directory
+    copy_file(html_stylesheet_path, html_stylesheet_copy_path);
+    copy_file(css_stylesheet_path, css_stylesheet_copy_path);
 
     // Open the beadstring XML file.
+    const char *BEADSTRING_FILENAME = "beadstring.xml";
+    const char *beadstring_path = make_path_to_file(options->output_dirname, BEADSTRING_FILENAME);
     FILE *beadstring_file = fopen(beadstring_path, "w");
     if (!beadstring_file) {
       die("Couldn't open file %s for output.\n", beadstring_path);
     }
-
-    // Open the cisml XML file.
-    FILE *cisml_file = fopen(cisml_path, "w");
-    if (!cisml_file) {
-      die("Couldn't open file %s for output.\n", cisml_path);
-    }
-
-    // Open the text file.
-    FILE *text_file = fopen(text_path, "w");
-    if (!text_file) {
-      die("Couldn't open file %s for output.\n", text_path);
-    }
-
-    print_cisml(cisml_file, cisml, TRUE, NULL);
-    free_cisml(cisml);
-
     print_beadstring_xml_file(
       beadstring_file, 
       options, 
       the_hmm->background,
       "beadstring.xsl"
     );
+    fclose(beadstring_file);
+
+    // Output matched sequence XML
+    FILE *sequence_file = fopen(sequence_path, "w");
+    if (!sequence_file) {
+      die("Couldn't open file %s for output.\n", cisml_path);
+    }
+    print_sequences(sequence_file, options, cisml);
+    fclose(sequence_file);
+
+    // Open the cisml XML file.
+    FILE *cisml_file = fopen(cisml_path, "w");
+    if (!cisml_file) {
+      die("Couldn't open file %s for output.\n", cisml_path);
+    }
+    print_cisml(cisml_file, cisml, TRUE, NULL);
+    fclose(cisml_file);
+
+    // Output HTML
+    print_xml_filename_to_filename_using_stylesheet(beadstring_path, html_stylesheet_copy_path, html_path);
+
+    // Output text
+    print_xml_filename_to_filename_using_stylesheet(cisml_path, text_stylesheet_path, text_path);
+
+    // Output GFF
+    print_xml_filename_to_filename_using_stylesheet(cisml_path, gff_stylesheet_path, gff_path);
 
     /***********************************************
      * Print header information.
      ***********************************************/
+    /*
     write_header(
       "beadstring",
       "Database search results",
@@ -743,6 +841,7 @@ void write_results(
       options->seq_filename,
       text_file
     );
+    */
 
     /***********************************************
      * Sort and print the results.
@@ -751,6 +850,7 @@ void write_results(
       fprintf(stderr, "\nSorting the E-values.\n");
     }
 
+    /*
     sort_and_print_scores(
       FALSE, // print fancy 
       TRUE,  // print_header, 
@@ -764,12 +864,18 @@ void write_results(
       NULL, // FIXME: GFF output?
       text_file
     );
+    */
 
-    fclose(text_file);
-    fclose(cisml_file);
-    fclose(beadstring_file);
-    myfree(text_path);
+    myfree(html_stylesheet_path);
+    myfree(html_stylesheet_copy_path);
+    myfree(css_stylesheet_path);
+    myfree(css_stylesheet_copy_path);
+    myfree(text_stylesheet_path);
+    myfree(gff_stylesheet_path);
     myfree(cisml_path);
+    myfree(html_path);
+    myfree(text_path);
+    myfree(gff_path);
     myfree(beadstring_path);
     myfree(mhmm_xml_path);
     myfree(mhmm_ps_path);
@@ -1067,7 +1173,7 @@ int main(int argc, char *argv[]) {
     search_with_model(the_hmm, &got_evd, &options, pattern);
   }
 
-  write_results(the_hmm, got_evd, &options, cisml);
+  print_beadstring_results(the_hmm, got_evd, &options, cisml);
 
   // Print the program parameters.
   printf("Program parameters for beadstring\n");
