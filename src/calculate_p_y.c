@@ -98,7 +98,7 @@ void combine_strands(
       if (pY2[k] > pY1[j]) {            /* site on - strand */
         pYic[j] = '\1'; pY[j] = pY2[k];
       } else {                          /* site on + strand */
-            pYic[j] = '\0'; pY[j] = pY1[j]; 
+        pYic[j] = '\0'; pY[j] = pY1[j]; 
       }
     } /* site start */
   } /* sequence */

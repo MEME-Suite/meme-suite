@@ -30,7 +30,7 @@
 
 	Read in the next log-odds matrices from a file.
 	Returns the number of matrices read.
-	Updates los and f.  Sets up alphabet hash tables.
+	Updates los and ff.  Sets up alphabet hash tables.
 
   ALTERATION TO INTERFACE, on 11-08-06:
   If the new psfm is non-null, then the logodds are converted to
@@ -39,7 +39,8 @@
   MUST be of an appropriate size to contain all the frequency data.
 
 	Ambiguous letters are given logodds scores equal to the
-	weighted average of the scores of the possible true letters.
+	weighted average of the scores of the possible true letters using
+	the background frequencies (ff) as weights.
 
 	If range > 0,
           1) scale and round the log-odds matrices so that all entries are
@@ -59,7 +60,7 @@ extern int read_log_odds(
   int *p[MAXASCII],	/* alphabet permutation/substitution matrix */
   int range, 		/* scale entries in logodds matrices to [0..range] */
   LO *los[MAXLO+1],	/* log-odds structures */
-  double *f,            /* null letter frequencies for alphabet (pointer) */
+  double *ff,            /* null letter frequencies for alphabet (pointer) */
   double psfms[MAXLO][MAXSITE][MAXALPH]
                         /* If non-null, store the psfms for the pssms here */
 )
@@ -147,8 +148,8 @@ extern int read_log_odds(
           /* calculate weighted average of matching letter scores */
 	  for (k=0; (old_p = p[j][k]) >= 0; k++) { /* p list */
 	    new_p = hash(alphabet[old_p]);	/* new position of letter */
-	    score += lo->logodds[i][old_p] * f[new_p];	/* weighted sum */
-	    freq += f[new_p];			/* total frequency */
+	    score += lo->logodds[i][old_p] * ff[new_p];	/* weighted sum */
+	    freq += ff[new_p];			/* total frequency */
 	  } /* p list */
 	  row[j] = score / freq;		/* weighted average */
         }
@@ -189,7 +190,7 @@ extern int read_log_odds(
     // Convert each log-odds matrix (ie pssm) to a psfm:
     int pssm_idx;
     for (pssm_idx = 0; pssm_idx < nmotifs; pssm_idx++) {
-      convert_to_psfm(los[pssm_idx], f, psfms[pssm_idx]);
+      convert_to_psfm(los[pssm_idx], ff, psfms[pssm_idx]);
     }
   }
 

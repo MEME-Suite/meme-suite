@@ -158,7 +158,6 @@ static SORT_SEQ *get_scores(
   BOOLEAN dna,		/* database is DNA */
   STYPE stype,		/* handling of DNA strands */
   BOOLEAN xlate_dna,	/* database is DNA and motifs protein */
-  double f[],		/* null letter probability distribution */
   FILE *fdata,		/* the database */
   FILE *fsave,		/* good sequences if database on stdin */
   LO *los[],		/* array of pointers to log-odds matrices */
@@ -535,7 +534,6 @@ extern int main (int argc, char *argv[])
   */
   Resize(pv, nmotifs, double *);
   for (i=0, error=FALSE; i<nmotifs; i++) {
-    /*pv[i] = calc_cdf(los[i], RANGE, back);*/
     pv[i] = calc_pssm_cdf(los[i]->w, los[i]->alen, RANGE, los[i]->logodds, back);
     if (!pv[i]) {
       fprintf(stderr, "There is something wrong with motif %d\n", los[i]->name);
@@ -556,7 +554,7 @@ extern int main (int argc, char *argv[])
      get the scores and p-values for all sequences in the database and
      sort them by p-value in ascending order 
   */
-  seqs = get_scores(dna, stype, xlate_dna, back, fdata, fsave, los, nmotifs, 
+  seqs = get_scores(dna, stype, xlate_dna, fdata, fsave, los, nmotifs, 
     RANGE, pv, sonly, lump, use_seq_comp, e_max,
     kmotifs, motif, status, min_seqs, &nseqs, &residues, &n_hits
   );
@@ -1309,7 +1307,6 @@ static SORT_SEQ *get_scores(
   BOOLEAN dna,		/* database is DNA */
   STYPE stype,		/* handling of DNA strands */
   BOOLEAN xlate_dna,	/* database is DNA and motifs protein */
-  double f[],		/* null letter probability distribution */
   FILE *fdata,		/* the database */
   FILE *fsave,		/* good sequences if database on stdin */
   LO *los[],		/* array of pointers to log-odds matrices */
@@ -1576,7 +1573,7 @@ static int get_motifs(
   int mlist[MAXLO],		/* list of motifs given in -m option */
   BOOLEAN motifs[MAXLO],	/* list of motifs to output */
   LO *los[MAXLO],		/* array of logodds matrices */
-  double *f,			/* array of null letter probabilities */
+  double *back,			/* array of null letter probabilities */
   int range 			/* set logodds matrices to [0..range] */
 )
 {
@@ -1587,7 +1584,7 @@ static int get_motifs(
     read in log-odds matrices 
   */
   nmotifs = read_log_odds(xlate_dna, nlogodds, alphabet, blast_alphabet,
-    p, range, los, f, NULL);
+    p, range, los, back, NULL);
 
   /*
     check that at least one motif was read

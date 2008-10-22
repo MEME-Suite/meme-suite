@@ -30,7 +30,8 @@ USAGE:
         [-dna]          translate DNA sequences to protein
         [-comp]         adjust p-values and E-values for sequence composition
         [-bfile <bfile>]read background frequencies from <bfile>
-
+			(Default: use frequencies from the appropriate 
+                        NR database)
         ==================WHICH RESULTS TO PRINT================================
         [-ev <ev>]      print results for sequences with E-value < <ev>
                         (default: 10)
@@ -90,8 +91,8 @@ USAGE:
    MAST outputs a file containing:
      * the version of MAST and the date it was built,
      * the reference to cite if you use MAST in your research,
-     * a description of the database and motifs used in the searc,
-     * an explanation of the result,
+     * a description of the database and motifs used in the search,
+     * an explanation of the results,
      * high-scoring sequences--sequences matching the group of motifs above a
        stated level of statistical significance,
      * motif diagrams showing the order and spacing of occurrences of the
@@ -171,6 +172,7 @@ P-values
    1996. This can be overridden by specifying the -bfile or -comp options (see
    below). For DNA sequences, unless -norc is given, the positive and reverse
    complement strand frequencies are averaged together.
+
     1. -bfile <bfile> The random model uses the letter frequencies given in
        <bfile> instead of the non-redundant database frequencies. The format of
        <bfile> is the same as that for the MEME -bfile option; see the MEME
@@ -180,6 +182,10 @@ P-values
        distribution.  Type  fasta-get-markov  on  the  command  line  for
        documentation.  (Sample  files  are also given in directory tests:
        tests/nt.freq and tests/na.freq.)
+       Note: Only simple, 0-order Markov models are supported.  The background
+       letter frequencies do not affect the match scores of letters except
+       for ambiguous letters, as described below under "motif format".
+
     2. -comp The random model uses the letter frequencies in the current target
        sequence instead of the non-redundant database frequencies. This causes
        p-values and E-values to be compensated individually for the actual
@@ -335,11 +341,11 @@ Motif file format
    or  protein (ABCDEFGHIKLMNPQRSTUVWXYZ*-) alphabets. DNA alphabets must
    contain at least the letters ACGT. Protein alphabets must contain at least
    the letters ACDEFGHIKLMNPQRSTVWY. All other letters in the alphabets are
-   optional. If any of the optional letters are missing from alphabet, MAST
-   automatically generates scores for them by taking the weighted average of
-   the  scores for the letters which the missing letter could match. (The
-   weights are the frequencies of the replaced letters in the appropriate
-   non-redundant database.) Replacements for the optional letters are given in
+   optional. If any of the optional (ambiguous) letters are missing from 
+   alphabet, MAST automatically generates scores for them by taking the weighted 
+   average of the  scores for the letters which the missing letter could match. 
+   (The weights are the background frequencies, as described above under 
+   the -bfile switch.) Replacements for the optional letters are given in
    the following table.
                   LETTERS MATCHED BY OPTIONAL LETTERS
            =================================================
