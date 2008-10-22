@@ -66,9 +66,13 @@ motiph.html: options.xsl motiph.xml
 shadow.html: options.xsl shadow.xml
 	../src/xsltproc_lite options.xsl shadow.xml shadow.html 
 
+clustalw2phylip.html: options.xsl clustalw2phylip.xml
+	../src/xsltproc_lite options.xsl clustalw2phylip.xml clustalw2phylip.html 
+
 METAMEME_XML = \
   options.xsl \
   beadstring.xml \
+  clustalw2phylip.xml \
   fimo.xml \
   motiph.xml \
   shadow.xml
@@ -76,6 +80,7 @@ METAMEME_XML = \
 # Files that should be built by the Make process for Meta-MEME
 METAMEME_BUILT_DOC = \
   beadstring.html \
+  clustalw2phylip.html \
   fimo.html \
   miao.html \
   motiph.html \
