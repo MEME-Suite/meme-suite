@@ -50,11 +50,13 @@
         <!-- Create the various sub-sections of the document -->
         <xsl:call-template name="version"/>
         <xsl:call-template name="reference"/>
-        <xsl:call-template name="database-and-motifs"/>
+        <xsl:call-template name="database_and_motifs"/>
         <xsl:call-template name="model"/>
-        <xsl:call-template name="high-scoring-sequences"/>
-        <xsl:call-template name="motif-diagrams"/>
+        <xsl:call-template name="high_scoring_sequences"/>
+        <xsl:call-template name="motif_diagrams"/>
+        <xsl:call-template name="annotations"/>
         <xsl:call-template name="debugging-information"/>
+        <xsl:call-template name="button_help"/>
       </body>
     </html>
   </xsl:template>
@@ -123,87 +125,83 @@
     </p>
   </xsl:template>
 
-  <xsl:template name="database-and-motifs">
+  <xsl:template name="database_and_motifs">
     <!-- 
       This template prints the HTML descibing the input sequences
-      that were used to generate this document.
+      and motifs that were used to generate this document.
      -->
     <hr/>
     <center>
       <big>
-        <b><a name="motifs">DATABASE AND MOTIFS</a></b>
+        <b><a name="database_and_motifs">DATABASE AND MOTIFS</a></b>
       </big>
     </center>
     <hr/>
-    <table style="line-height: 1em; font-family: monospace;">
-    <tr>
-      <td>
+    <div style="padding-left: 0.75in; line-height: 1em; font-family: monospace;">
+      <p>
         DATABASE 
-        <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:sequence-file"/>
-      </td>
-    </tr>
-    <tr>
-      <td>
-      Last updated on 
-      <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/mem:sequence-file-date"/>
-      </td>
-    </tr>
-    <tr>
-      <td>Database contains 
-        <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence)"/>
+        <xsl:value-of select="/beadstring/settings/setting[@name='sequence file name']"/>
+        <br />
+        Database contains 
+        <xsl:value-of select="/beadstring/sequence-data/@num-sequences"/>
         sequences,
-        <xsl:value-of select="sum(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/@length)"/>
+        <xsl:value-of select="/beadstring/sequence-data/@num-residues"/>
         residues
-      </td>
-    </tr>
-    <tr>
-      <td> </td>
-    </tr>
-    <tr>
-      <td>
+      </p>
+      <p>
         MOTIFS 
-        <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/cis:pattern-file"/>
+        <xsl:value-of select="/beadstring/settings/setting[@name='MEME file name']"/>
         <xsl:text> </xsl:text>
-        (<xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/mem:alphabet"/>)
-      </td>
-    </tr>
-    <tr>
-      <td>
-      Last updated on 
-      <xsl:value-of select="document('cisml.xml')/cis:cis-element-search/cis:parameters/mem:pattern-file-date"/>
-      </td>
-    </tr>
-    </table>
+        (<xsl:value-of select="/beadstring/alphabet"/>)
+        <table>
+          <thead>
+          <tr>
+            <th style="border-bottom: 1px dashed;">MOTIF</th>
+            <th style="border-bottom: 1px dashed; padding-left: 1em;">WIDTH</th>
+            <th style="border-bottom: 1px dashed; padding-left: 1em;" align="left">
+              BEST POSSIBLE MATCH
+            </th>
+          </tr>
+          </thead>
+          <tbody>
+          <xsl:for-each select="/beadstring/motif">
+            <tr>
+              <td align="right"><xsl:value-of select="./@name"/></td>
+              <td align="right" style="padding-left: 1em;"><xsl:value-of select="./@width"/></td>
+              <td align="left" style="padding-left: 1em;">
+                <xsl:value-of select="./@best-possible-match"/>
+              </td>
+            </tr>
+          </xsl:for-each>
+          </tbody>
+        </table>
+      </p>
+      <p>
+        Random model letter frequencies 
+        (from <xsl:value-of select="/beadstring/background/@source"/>):
+        <br />
+        <xsl:call-template name="bg_freq"/>
+      </p>
+    </div>
   </xsl:template>
 
-  <xsl:template match="cis:scanned-sequence">
-    <!-- This template prints the individual sequences in 2 columns -->
-    <tr>
-      <td style="padding-right: 2em"><xsl:value-of select="@name"/></td>
-      <td align="right"><xsl:value-of select="@length"/></td>
-      <xsl:choose>
-      <xsl:when test="count(following-sibling::*[name()=name(current())])">
-        <td style="padding-left: 5em; padding-right: 2em">
-          <xsl:value-of select="following-sibling::cis:scanned-sequence[1]/@name"/>
-        </td>
-        <td align="right">
-          <xsl:value-of select="following-sibling::cis:scanned-sequence[1]/@length"/>
-        </td>
-        <td style="padding-left: 5em; padding-right: 2em">
-          <xsl:value-of select="following-sibling::cis:scanned-sequence[2]/@name"/></td>
-        <td align="right">
-          <xsl:value-of select="following-sibling::cis:scanned-sequence[2]/@length"/>
-        </td>
-      </xsl:when>
-      <xsl:otherwise>
-        <td style="padding-left: 5em; padding-right: 2em"></td>
-        <td align="right"></td>
-      </xsl:otherwise>
-      </xsl:choose>
-    </tr>
-  </xsl:template>
 
-  <xsl:template match="sequence">Sequence data</xsl:template>
+  <xsl:template name="bg_freq">
+    <!-- This template prints the HTML listing the background frequencies for each symbol in the alphabet. -->
+    <xsl:for-each select="/beadstring/background/value">
+      <xsl:value-of select="./@letter"/>
+      <xsl:text> </xsl:text>
+      <xsl:value-of select="format-number(., '0.000')"/>
+      <xsl:text> </xsl:text>
+      <!-- For amino acids insert a line break very 9 characters. -->
+      <xsl:variable name="letter_index" select="position()" />
+      <xsl:if test="$letter_index mod 9 = 0">
+        <xsl:text>&#10;</xsl:text>
+        <br/>
+        <xsl:text>&#10;</xsl:text>
+      </xsl:if>
+    </xsl:for-each>
+  </xsl:template>
 
   <xsl:template name="debugging-information">
     <!-- This template print the HTML describing the Beadstring input parameters. -->
@@ -234,6 +232,451 @@
 
   </xsl:template>
 
+  <xsl:template name="high_scoring_sequences">
+    <xsl:variable name="num_qvalues">
+      <xsl:value-of
+      select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element/mem:qvalue)"/>
+    </xsl:variable>
+    <!-- This template prints the matches to the pattern. -->
+    <hr/>
+    <center>
+      <big><b><a name="sec_i">SECTION I: HIGH-SCORING MOTIF OCCURENCES</a></b></big>
+    </center>
+    <hr/>
+    <ul>
+    <li> Each of the following 
+    <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element)"/>
+    motif occurrences has 
+    <xsl:choose>
+      <xsl:when test="/beadstring/settings/setting[@name='output q-threshold set']">
+        q-value less then
+        <xsl:value-of select="/beadstring/settings/setting[@name='output q-value threshold']"/>
+      </xsl:when>
+      <xsl:otherwise>
+        p-value less then 
+        <xsl:value-of select="/beadstring/settings/setting[@name='output p-value threshold']"/>
+      </xsl:otherwise>
+    </xsl:choose>
+    </li>
+    <li> The p-value of a motif occurrence is defined as the
+    probability of a random sequence of the same length as the motif
+    matching that position of the sequence with as good or better a score.
+    </li>
+    <li> The score for the match of a position in a sequence to a motif
+    is computed by by summing the appropriate entries from each column of
+    the position-dependent scoring matrix that represents the motif.
+    </li>
+    <xsl:if test="$num_qvalues > 0">
+    <li> The q-value of a motif occurrence is defined as the
+    false discovery rate if the occurrence is accepted as significant.
+    </li>
+    </xsl:if>
+    <li>The table is sorted by increasing p-value.</li>
+    <li>If the start position is larger then the end position,
+    the motif occurrence is on the reverse strand.
+    </li>
+    </ul>
+    <table border="1">
+      <thead>
+        <tr>
+        <th>Links</th>
+        <th>Motif</th>
+        <th>Sequence Name</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>p-value</th>
+        <xsl:if test="$num_qvalues > 0">
+          <th>q-value</th>
+        </xsl:if>
+        </tr>
+      </thead>
+      <tbody>
+        <xsl:choose>
+          <xsl:when test="$num_qvalues > 0">
+            <!-- q-value are available, so display them in the table -->
+            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
+              <xsl:sort select="@score" data-type="number" order="descending"/>
+              <xsl:variable name="seq_name" select="../@name"/>
+              <tr>
+                <td>
+                <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
+                <span style="background-color: #FFDDDD;"><a href="#annotation_{$seq_name}">A</a></span>
+                <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
+                </td>
+                <td align="left">
+                 <a name="occurences_{$seq_name}"><xsl:value-of select="../../@name"/></a>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="../@name"/>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="@start"/>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="@stop"/>
+                </td>
+                <td align="right">
+                 <xsl:value-of select="@pvalue"/>
+                </td>
+                <td align="right">
+                 <xsl:value-of select="./mem:qvalue"/>
+                </td>
+              </tr>
+            </xsl:for-each>
+          </xsl:when>
+          <xsl:otherwise>
+            <!-- No q-values available -->
+            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
+              <xsl:sort select="@score" data-type="number" order="descending"/>
+              <xsl:variable name="seq_name" select="../@name"/>
+              <tr>
+                <td>
+                  <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
+                  <span style="background-color: #FFDDDD;"><a href="#annotation_{$seq_name}">A</a></span>
+                  <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
+                </td>
+                <td align="left">
+                 <xsl:value-of select="../@name"/>
+                </td>
+                <td align="right">
+                 <xsl:value-of select="@pvalue"/>
+                </td>
+              </tr>
+            </xsl:for-each>
+          </xsl:otherwise>
+        </xsl:choose>
+      </tbody>
+    </table>
+  </xsl:template>
+
+  <xsl:template name="motif_diagrams">
+    <!--
+      This template draws the bead-on-string diagram for each
+      of the scanned sequence.
+    -->
+    <hr/>
+    <center>
+      <big><b><a name="sec_ii">SECTION II: MOTIF DIAGRAMS</a></b></big>
+    </center>
+    <hr/>
+    <table border="1">
+      <thead>
+      <tr>
+        <th align="left"><br/>Name</th>
+        <th align="left"><br/>Motifs</th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody>
+        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[not (@name = preceding::cis:scanned-sequence/@name)]">
+          <xsl:sort select="@name" order="ascending"/>
+          <xsl:variable name="sequence_width" select="@length"/>
+          <xsl:variable name="sequence_name" select="@name"/>
+          <tr>
+            <td><a name="diagram_{$sequence_name}"><xsl:value-of select="$sequence_name"/></a></td>
+            <td>
+            <table>
+            <tr>
+              <xsl:call-template name="draw_diagram_for_sequence">
+                <xsl:with-param name="sequence_name" select="$sequence_name"/>
+                <xsl:with-param name="sequence_width" select="@length"/>
+              </xsl:call-template>
+            </tr>
+            </table>
+            </td>
+          </tr>
+        </xsl:for-each>
+        <tr>
+          <td rowspan="2" style="color: blue;">SCALE</td>
+          <td>
+            <table>
+              <tr>
+                <td>
+                  <xsl:call-template name="ticks">
+                    <xsl:with-param name="count" select="1"/>
+                    <xsl:with-param name="limit">
+                      <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/@length">
+                        <xsl:sort data-type="number" order="descending"/>
+                        <xsl:if test="position()=1"><xsl:value-of select="."/></xsl:if>
+                      </xsl:for-each>
+                    </xsl:with-param>
+                  </xsl:call-template>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <xsl:call-template name="scale">
+                    <xsl:with-param name="count" select="1"/>
+                    <xsl:with-param name="limit">
+                      <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/@length">
+                        <xsl:sort data-type="number" order="descending"/>
+                        <xsl:if test="position()=1"><xsl:value-of select="."/></xsl:if>
+                      </xsl:for-each>
+                    </xsl:with-param>
+                  </xsl:call-template>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </xsl:template>
+
+  <xsl:template name="draw_diagram_for_sequence">
+    <!--
+      This template draws the bead-on-string diagram for
+      a single sequence.
+    -->
+    <xsl:param name="sequence_name"/>
+    <xsl:param name="sequence_width"/>
+    <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name = $sequence_name]/cis:matched-element">
+      <xsl:sort select="number(@start)" data-type="number" order="ascending"/>
+      <xsl:variable name="starting">
+        <xsl:choose>
+          <xsl:when test="number(@start) &lt; number(@stop)">
+            <xsl:value-of select="@start"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="@stop"/>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:variable name="ending">
+        <xsl:choose>
+          <xsl:when test="number(@start) &lt; number(@stop)">
+            <xsl:value-of select="@stop"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="@start"/>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:variable name="current_element" select="position()"/>
+      <xsl:variable name="previous_end">
+        <xsl:choose>
+          <xsl:when test="position() = 1">0</xsl:when>
+          <xsl:otherwise>
+            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name = $sequence_name]/cis:matched-element">
+              <xsl:sort select="number(@start)" data-type="number" order="ascending"/>
+              <xsl:if test="position() = ($current_element - 1)">
+                <xsl:choose>
+                  <xsl:when test="number(@start) &lt; number(@stop)">
+                    <xsl:value-of select="@stop"/>
+                  </xsl:when>
+                  <xsl:otherwise>
+                    <xsl:value-of select="@start"/>
+                  </xsl:otherwise>
+                </xsl:choose>
+              </xsl:if>
+            </xsl:for-each>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:variable name="motif_name">
+        <xsl:value-of select="../../@name"/>
+      </xsl:variable>
+      <xsl:variable name="motif_index">
+        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern">
+          <xsl:if test="@name = $motif_name"><xsl:value-of select="position()"/></xsl:if>
+        </xsl:for-each>
+        <xsl:value-of select="@name"/>
+      </xsl:variable>
+      <xsl:variable name="motif_color">
+        <xsl:call-template name="pick_color">
+          <xsl:with-param name="index" select="$motif_index"/>
+        </xsl:call-template>
+      </xsl:variable>
+      <xsl:variable name="font_color">
+        <xsl:call-template name="pick_font_color">
+          <xsl:with-param name="index" select="$motif_index"/>
+        </xsl:call-template>
+      </xsl:variable>
+      <xsl:variable name="strand">
+        <xsl:choose>
+          <xsl:when test="number(@start) &lt; number(@stop)">
+            <xsl:text>+</xsl:text>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:text>-</xsl:text>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:variable>
+      <xsl:variable name="alphabet" select="document('beadstring.xml')/beadstring/alphabet"/>
+      <td style="width: {2 * ($starting - $previous_end) }px;"><hr size="4" noshade="noshade"/></td>
+       <td style="width: {2 * ($ending - $starting)}px; background: {$motif_color}; color: {$font_color}; text-align: center;">
+         <xsl:if test="$alphabet = 'nucleotide'"><xsl:value-of select="$strand"/></xsl:if>
+         <xsl:value-of select="../../@name"/>
+      </td>
+      <xsl:if test="position() = last()">
+        <td style="width: {2 * ($sequence_width - $ending) }px;"><hr size="4" noshade="noshade"/></td>
+      </xsl:if>
+    </xsl:for-each>
+  </xsl:template>
+
+  <xsl:template name="ticks">
+      <!--
+        This template is used to print the tick marks in the 
+        scale at the bottom of the bead-on-string daigrams.
+      -->
+      <xsl:param name="count" select="1"/>
+      <xsl:param name="limit" select="1"/>
+      <xsl:if test="$count &lt; $limit">
+        <td style="width: 50px;" align="left"><font color="blue">|</font></td>
+        <xsl:call-template name="ticks">
+          <xsl:with-param name="count" select="$count + 24"/>
+          <xsl:with-param name="limit" select="$limit"/>
+        </xsl:call-template>
+      </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="scale">
+      <!--
+        This template is used to print the text in the 
+        scale at the bottom of the bead-on-string daigrams.
+      -->
+      <xsl:param name="count" select="1"/>
+      <xsl:param name="limit" select="1"/>
+      <xsl:if test="$count &lt; $limit">
+        <td style="width: 50px;" align="left"><font color="blue"><xsl:value-of select="$count"/></font></td>
+        <xsl:if test="$count = 1">
+          <xsl:call-template name="scale">
+            <xsl:with-param name="limit" select="$limit"/>
+            <xsl:with-param name="count" select="$count + 24"/>
+          </xsl:call-template>
+        </xsl:if>
+        <xsl:if test="$count > 1">
+          <xsl:call-template name="scale">
+            <xsl:with-param name="limit" select="$limit"/>
+            <xsl:with-param name="count" select="$count + 25"/>
+          </xsl:call-template>
+        </xsl:if>
+      </xsl:if>
+  </xsl:template>
+
+  <xsl:template name="pick_color">
+    <!-- 
+      This template is used to set the color of motif markers
+      in the bead-on-string diagrams.
+    -->
+    <xsl:param name="index" select="1"/>
+    <xsl:choose>
+      <xsl:when test="($index mod 16) = 0">white</xsl:when>
+      <xsl:when test="($index mod 16) = 1">aqua</xsl:when>
+      <xsl:when test="($index mod 16) = 2">blue</xsl:when>
+      <xsl:when test="($index mod 16) = 3">red</xsl:when>
+      <xsl:when test="($index mod 16) = 4">fuchsia</xsl:when>
+      <xsl:when test="($index mod 16) = 5">yellow</xsl:when>
+      <xsl:when test="($index mod 16) = 6">lime</xsl:when>
+      <xsl:when test="($index mod 16) = 7">teal</xsl:when>
+      <xsl:when test="($index mod 16) = 8">#444444</xsl:when>
+      <xsl:when test="($index mod 16) = 9">green</xsl:when>
+      <xsl:when test="($index mod 16) = 10">silver</xsl:when>
+      <xsl:when test="($index mod 16) = 11">purple</xsl:when>
+      <xsl:when test="($index mod 16) = 12">olive</xsl:when>
+      <xsl:when test="($index mod 16) = 13">navy</xsl:when>
+      <xsl:when test="($index mod 16) = 14">maroon</xsl:when>
+      <xsl:when test="($index mod 16) = 15">black</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="pick_font_color">
+    <!-- 
+      This template is used to set the font color in motif markers
+      in the bead-on-string diagrams.
+    -->
+    <xsl:param name="index" select="1"/>
+    <xsl:choose>
+      <xsl:when test="($index mod 16) = 0">black</xsl:when>
+      <xsl:when test="($index mod 16) = 1">black</xsl:when>
+      <xsl:when test="($index mod 16) = 2">white</xsl:when>
+      <xsl:when test="($index mod 16) = 3">black</xsl:when>
+      <xsl:when test="($index mod 16) = 4">black</xsl:when>
+      <xsl:when test="($index mod 16) = 5">black</xsl:when>
+      <xsl:when test="($index mod 16) = 6">black</xsl:when>
+      <xsl:when test="($index mod 16) = 7">white</xsl:when>
+      <xsl:when test="($index mod 16) = 8">white</xsl:when>
+      <xsl:when test="($index mod 16) = 9">black</xsl:when>
+      <xsl:when test="($index mod 16) = 10">black</xsl:when>
+      <xsl:when test="($index mod 16) = 11">white</xsl:when>
+      <xsl:when test="($index mod 16) = 12">white</xsl:when>
+      <xsl:when test="($index mod 16) = 13">white</xsl:when>
+      <xsl:when test="($index mod 16) = 14">white</xsl:when>
+      <xsl:when test="($index mod 16) = 15">white</xsl:when>
+    </xsl:choose>
+  </xsl:template>
+
+  <xsl:template name="annotations">
+    <!--
+      This template draws the motif/sequence annotations for each
+      of the scanned sequence lessthen 10kb.
+    -->
+    <hr/>
+    <center>
+      <big><b><a name="sec_iii">SECTION III: SEQUENCE/MOTIF ANNOTATIONS</a></b></big>
+    </center>
+    <hr/>
+    <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[not (@name = preceding::cis:scanned-sequence/@name)]">
+      <xsl:sort select="@name" order="ascending"/>
+      <xsl:variable name="sequence_length" select="@length"/>
+      <xsl:variable name="sequence_name" select="@name"/>
+      <p>
+        <xsl:value-of select="$sequence_name"/>
+        <br />
+        <span style="background-color: ##DDDD88;"><a href="#occurrences_{$sequence_name}">S</a></span>
+        <span style="background-color: #DDFFDD;"><a href="#diagram_{$sequence_name}">D</a></span>
+        <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
+      </p>
+      <p>
+      Length = <xsl:value-of select="$sequence_length"/>
+      </p>
+      <p>
+      String Length = <xsl:value-of
+      select="string-length(normalize-space(document('matched_sequences.xml')/matched-sequences/sequence[@name=$sequence_name]))"/>
+      </p>
+      <table style="font-family: monospace;">
+      <tbody>
+      <xsl:call-template name="wrap_sequence">
+        <xsl:with-param name="sequence" 
+           select="normalize-space(document('matched_sequences.xml')/matched-sequences/sequence[@name=$sequence_name])"/>
+        <xsl:with-param name="sequence_index" select="1"/>
+        <xsl:with-param name="sequence_name" select="$sequence_name"/>
+      </xsl:call-template>
+      </tbody>
+      </table>
+      <hr/>
+    </xsl:for-each>
+       
+  </xsl:template>
+
+  <xsl:template name="debugging_information">
+    <!-- This template print the HTML describing the FIMO input parameters. -->
+    <hr/>
+    <center>
+      <big><b><a name="debugging_information">DEBUGGING INFORMATION</a></b></big>
+    </center>
+    <hr/>
+    <p>
+    Command line:
+    </p>
+    <pre>
+    <xsl:value-of select="/beadstring/command-line"/>
+    </pre>
+    <p>
+    Settings:
+    </p>
+    <pre>
+    <table>
+    <xsl:apply-templates select="/beadstring/settings/setting[position() mod 3 = 1]"/>
+    </table>
+    </pre>
+    <p>
+      This information can be useful in the event you wish to report a
+      problem with the FIMO software.
+    </p>
+
+  </xsl:template>
+
   <xsl:template match="setting">
     <!-- This template prints the individual settings in 2 columns -->
     <tr>
@@ -253,41 +696,6 @@
       </xsl:otherwise>
       </xsl:choose>
     </tr>
-  </xsl:template>
-
-  <xsl:template name="high-scoring-sequences">
-    <!-- This template prints the matches to the pattern. -->
-    <hr/>
-    <center>
-      <big><b>SECTION I: HIGH-SCORING SEQUENCES</b></big>
-    </center>
-    <table border="1">
-      <thead>
-        <tr>
-        <td>Links</td>
-        <td>Sequence Name</td>
-        <td>Score</td>
-        <td>Length</td>
-        </tr>
-      </thead>
-      <tbody>
-        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
-          <xsl:sort select="@score" order="descending"/>
-          <tr>
-            <td></td>
-            <td align="left">
-             <xsl:value-of select="../@name"/>
-            </td>
-            <td align="right">
-             <xsl:value-of select="@score"/>
-            </td>
-            <td align="right">
-              <xsl:value-of select="../@length"/>
-            </td>
-          </tr>
-        </xsl:for-each>
-      </tbody>
-    </table>
   </xsl:template>
 
   <xsl:template name="motif-diagrams">
@@ -380,258 +788,73 @@
       </tbody>
     </table>
   </xsl:template>
-  <xsl:template name="cis:matched-element">
-  <tr>
-  <td>
-   <xsl:value-of select="@start"/>
-  </td>
-  <td>
-   <xsl:value-of select="@start"/>
-  </td>
-  <td>
-   <xsl:value-of select="@stop"/>
-  </td>
-  <td>
-   <xsl:value-of select="@score"/>
-  </td>
-  </tr>
-  </xsl:template>
 
-  <xsl:template name="alphabet">
-    <!-- This template concatenates the symbols of the alphabet into a single string. -->
-    <xsl:for-each select="/MEME/training_set/alphabet/letter">
-      <xsl:value-of select="@symbol"/>
-    </xsl:for-each>
-  </xsl:template>
-
-  <xsl:template match="site">
-    <!-- This template prints the HTML for color-coded alphabet symbols for a motif site. -->
-    <xsl:for-each select="./letter_ref">
-      <xsl:call-template name="letter_ref"/>
-    </xsl:for-each>
-  </xsl:template>
-
-  <xsl:template name="letter_ref">
-    <!-- This template prints the HTML for a color-coded symbol alphabet symbold. -->
-    <xsl:choose> 
-      <xsl:when test="/MEME/training_set/alphabet/@id='amino-acid'">
-        <!-- Amino Acid Alphabet -->
-        <xsl:call-template name="amino_acid">
-          <xsl:with-param name="residue"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:with-param>
-        </xsl:call-template>
-      </xsl:when>
-      <xsl:otherwise>
-        <!-- DNA Alphabet -->
-        <xsl:call-template name="nucleotide">
-          <xsl:with-param name="residue"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:with-param>
-        </xsl:call-template>
-      </xsl:otherwise>
-    </xsl:choose>
-  </xsl:template>
-
-  <xsl:template name="amino_acid">
-    <!-- This template prints a color coded amino acid symbol. -->
-    <xsl:param name="residue"/>
-    <xsl:variable name="color">
-      <xsl:choose> 
-        <xsl:when test="$residue='A'">blue</xsl:when>
-        <xsl:when test="$residue='C'">blue</xsl:when>
-        <xsl:when test="$residue='F'">blue</xsl:when>
-        <xsl:when test="$residue='I'">blue</xsl:when>
-        <xsl:when test="$residue='L'">blue</xsl:when>
-        <xsl:when test="$residue='V'">blue</xsl:when>
-        <xsl:when test="$residue='W'">blue</xsl:when>
-        <xsl:when test="$residue='M'">blue</xsl:when>
-        <xsl:when test="$residue='N'">green</xsl:when>
-        <xsl:when test="$residue='Q'">green</xsl:when>
-        <xsl:when test="$residue='S'">green</xsl:when>
-        <xsl:when test="$residue='T'">green</xsl:when>
-        <xsl:when test="$residue='D'">magenta</xsl:when>
-        <xsl:when test="$residue='E'">magenta</xsl:when>
-        <xsl:when test="$residue='K'">red</xsl:when>
-        <xsl:when test="$residue='R'">red</xsl:when>
-        <xsl:when test="$residue='H'">pink</xsl:when>
-        <xsl:when test="$residue='G'">orange</xsl:when>
-        <xsl:when test="$residue='P'">yellow</xsl:when>
-        <xsl:when test="$residue='Y'">turquoise</xsl:when>
-        <xsl:otherwise>black</xsl:otherwise>
-      </xsl:choose> 
-    </xsl:variable>
-    <font color="{$color}"><xsl:value-of select="$residue"/></font>
-  </xsl:template>
-
-  <xsl:template name="nucleotide">
-    <!-- This template prints a color coded nucleotide symbol.-->
-    <xsl:param name="residue"/>
-    <xsl:variable name="color">
-      <xsl:choose> 
-        <xsl:when test="$residue='A'">red</xsl:when>
-        <xsl:when test="$residue='C'">blue</xsl:when>
-        <xsl:when test="$residue='G'">orange</xsl:when>
-        <xsl:when test="$residue='T'">green</xsl:when>
-        <xsl:otherwise>black</xsl:otherwise>
-      </xsl:choose> 
-    </xsl:variable>
-    <font color="{$color}"><xsl:value-of select="$residue"/></font>
-  </xsl:template>
-
-  <xsl:template name="bg_freq">
-    <!-- This template prints the HTML listing the background frequencies for each symbol in the alphabet. -->
-    <xsl:text>&#10;</xsl:text>
-    <xsl:for-each select="/MEME/model/background_frequencies/alphabet_array/value">
-      <xsl:value-of select="id(@letter_id)/@symbol"/><xsl:text> </xsl:text><xsl:value-of select="format-number(., '0.000')"/><xsl:text> </xsl:text>
-      <!-- For amino acids insert a line break very 9 characters. -->
-      <xsl:variable name="letter_index" select="position()" />
-      <xsl:if test="$letter_index mod 9 = 0">
-        <xsl:text>&#10;</xsl:text>
-      </xsl:if>
-    </xsl:for-each>
-  </xsl:template>
-
-  <xsl:template name="letter_freq">
-    <!-- This template prints the HTML listing the observed letter frequencies for each symbol in the alphabet. -->
-    <xsl:text>
-    </xsl:text>
-    <xsl:for-each select="/MEME/training_set/letter_frequencies/alphabet_array/value">
-      <xsl:value-of select="id(@letter_id)/@symbol"/><xsl:text> </xsl:text><xsl:value-of select="format-number(., '0.000')"/><xsl:text> </xsl:text>
-      <xsl:variable name="letter_index" select="position()" />
-      <!-- Insert line break for amino acids -->
-      <xsl:if test="$letter_index mod 9 = 0"><br/>
-        <xsl:text>
-        </xsl:text>
-      </xsl:if>
-    </xsl:for-each>
-  </xsl:template>
-
-  <xsl:template name="explanation">
-    <!-- This template prints the boilerplate HTML describinb the MEME output document -->
-    <a name="explanation"/>
+  <xsl:template name="button_help">
+    <hr />
     <center>
-      <hr/>
-      <h3>
-        EXPLANATION OF BEADSTRING RESULTS
-      </h3>
-      <hr/>
+    <h3><a name="button_help">Button Help</a></h3>
     </center>
+    <hr />
+    <span style="background-color: #DDDD88">S</span>
+    Links to motif occurences table(<a href="#sec_i">SECTION I</a>)
+    <br/>
+    <span style="background-color: #DDFFDD">D</span>
+    Links to motif occurences diagram (<a href="#sec_ii">SECTION II</a>)
+    <br />
+    <span style="background-color: #FFDDDD">A</span>
+    Links to sequence/motif annotated alignments (<a href="#sec_iii">SECTION III</a>) 
+    <br />
+    <span style="background-color: #FFFFFF">?</span>
+    This information 
+    <br />
+
+    <hr />
+    <span style="background-color: #DDDDFF"><a href="#top_buttons"><b>Go to top</b></a></span>
   </xsl:template>
 
-  <xsl:template name="ticks">
-      <xsl:param name="count" select="1"/>
-      <xsl:param name="limit" select="1"/>
-      <xsl:if test="$count &lt; $limit">
-        <td style="width: 50px;" align="left"><font color="blue">|</font></td>
-        <xsl:call-template name="ticks">
-          <xsl:with-param name="count" select="$count + 24"/>
-          <xsl:with-param name="limit" select="$limit"/>
-        </xsl:call-template>
-      </xsl:if>
-  </xsl:template>
-
-  <xsl:template name="scale">
-      <xsl:param name="count" select="1"/>
-      <xsl:param name="limit" select="1"/>
-      <xsl:if test="$count &lt; $limit">
-        <td style="width: 50px;" align="left"><font color="blue"><xsl:value-of select="$count"/></font></td>
-        <xsl:if test="$count = 1">
-          <xsl:call-template name="scale">
-            <xsl:with-param name="limit" select="$limit"/>
-            <xsl:with-param name="count" select="$count + 24"/>
-          </xsl:call-template>
-        </xsl:if>
-        <xsl:if test="$count > 1">
-          <xsl:call-template name="scale">
-            <xsl:with-param name="limit" select="$limit"/>
-            <xsl:with-param name="count" select="$count + 25"/>
-          </xsl:call-template>
-        </xsl:if>
-      </xsl:if>
-  </xsl:template>
-
-  <xsl:template name="pick_color">
-    <xsl:param name="index" select="1"/>
-    <xsl:choose>
-      <xsl:when test="($index mod 16) = 1">aqua</xsl:when>
-      <xsl:when test="($index mod 16) = 2">blue</xsl:when>
-      <xsl:when test="($index mod 16) = 3">red</xsl:when>
-      <xsl:when test="($index mod 16) = 4">fuchsia</xsl:when>
-      <xsl:when test="($index mod 16) = 5">yellow</xsl:when>
-      <xsl:when test="($index mod 16) = 6">lime</xsl:when>
-      <xsl:when test="($index mod 16) = 7">teal</xsl:when>
-      <xsl:when test="($index mod 16) = 8">#444444</xsl:when>
-      <xsl:when test="($index mod 16) = 9">green</xsl:when>
-      <xsl:when test="($index mod 16) = 10">silver</xsl:when>
-      <xsl:when test="($index mod 16) = 11">purple</xsl:when>
-      <xsl:when test="($index mod 16) = 12">olive</xsl:when>
-      <xsl:when test="($index mod 16) = 13">navy</xsl:when>
-      <xsl:when test="($index mod 16) = 14">maroon</xsl:when>
-      <xsl:when test="($index mod 16) = 15">black</xsl:when>
-      <xsl:when test="($index mod 16) = 0">white</xsl:when>
-    </xsl:choose>
-  </xsl:template>
-
-  <xsl:template name="pick_font_color">
-    <xsl:param name="index" select="1"/>
-    <xsl:choose>
-      <xsl:when test="($index mod 16) = 1">black</xsl:when>
-      <xsl:when test="($index mod 16) = 2">white</xsl:when>
-      <xsl:when test="($index mod 16) = 3">black</xsl:when>
-      <xsl:when test="($index mod 16) = 4">black</xsl:when>
-      <xsl:when test="($index mod 16) = 5">black</xsl:when>
-      <xsl:when test="($index mod 16) = 6">black</xsl:when>
-      <xsl:when test="($index mod 16) = 7">white</xsl:when>
-      <xsl:when test="($index mod 16) = 8">white</xsl:when>
-      <xsl:when test="($index mod 16) = 9">black</xsl:when>
-      <xsl:when test="($index mod 16) = 10">black</xsl:when>
-      <xsl:when test="($index mod 16) = 11">white</xsl:when>
-      <xsl:when test="($index mod 16) = 12">white</xsl:when>
-      <xsl:when test="($index mod 16) = 13">white</xsl:when>
-      <xsl:when test="($index mod 16) = 14">white</xsl:when>
-      <xsl:when test="($index mod 16) = 15">white</xsl:when>
-      <xsl:when test="($index mod 16) = 0">black</xsl:when>
-    </xsl:choose>
-  </xsl:template>
-
-  <xsl:template name="contributing_site_table">
-    <!-- This template print out the table of contributing sites for a motif -->
-    <xsl:param name="motif_width"/>
-    <xsl:variable name="motif_index" select="position()" />
-    <table cellpadding="0.5cm">
-      <thead>
+  <xsl:template name="wrap_sequence">
+    <xsl:param name="sequence"/>
+    <xsl:param name="sequence_index"/>
+    <xsl:param name="sequence_name"/>
+    <xsl:if
+    test="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]/cis:matched-element[(@start &gt;= $sequence_index) and (@start &lt; ($sequence_index + 75))]) > 0">
       <tr>
-        <th align="left" style="padding-right: 1cm">NAME
-         <a name="sites{$motif_index}"/>
-         </th>
-         <xsl:if test="/MEME/model/strands='both'">
-          <th align="left" style="padding-right: 1cm">STRAND</th>
-        </xsl:if>
-        <th align="left" style="padding-right: 1cm">START</th>
-        <th align="left" style="padding-right: 2cm">P-VALUE</th>
-        <th align="center"><a href="#sites_doc">SITES</a></th>
+        <td></td>
+        <td>
+          <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]/cis:matched-element">
+            [<xsl:value-of select="../../@name"/>]
+          </xsl:for-each>
+        </td>
       </tr>
-      </thead>
-      <tbody>
-        <xsl:for-each select="contributing_sites/contributing_site">
-          <xsl:sort select="@pvalue" data-type="number"/>
-          <xsl:variable name="sequence_id" select="@sequence_id" />
-          <tr>
-            <td>
-              <xsl:value-of select="/MEME/training_set/sequence[@id=$sequence_id]/@name"/>
-            </td>
-            <xsl:if test="/MEME/model/strands='both'">
-              <td align="center" style="padding-right: 1cm"><xsl:if test="@strand='plus'">+</xsl:if><xsl:if test="@strand='minus'">-</xsl:if></td>
-            </xsl:if>
-            <td align="right" style="padding-right: 1cm"><xsl:value-of select="@position"/></td>
-            <td align="right" style="padding-right: 2cm"><xsl:value-of select="@pvalue"/></td>
-            <td align="right" style="padding-right: 2mm"><tt><big><font color="grey"><xsl:value-of select="left_flank"/></font></big></tt></td>
-            <td><tt><big><b>
-              <xsl:apply-templates select="site"/>
-            </b></big></tt></td>
-            <td align="left" style="padding-left: 2mm"><tt><big><font color="grey"><xsl:value-of select="right_flank"/></font></big></tt></td>
-          </tr>
-        </xsl:for-each>
-      </tbody>
-    </table>
+      <tr>
+        <td></td>
+        <td>
+          <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]/cis:matched-element">
+            <xsl:value-of select="@pvalue"/>
+          </xsl:for-each>
+        </td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>
+          <xsl:for-each select="document('fimo.xml')/fimo/motif">
+            <xsl:value-of select="@best-possible-match"/>
+          </xsl:for-each>
+        </td>
+      </tr>
+      <tr>
+      <td style="width: 6em;"><xsl:value-of select ="$sequence_index"/></td>
+      <td><xsl:value-of select="substring($sequence, 1, 75)"/></td>
+      </tr>
+    </xsl:if>
+    <xsl:variable name="new_sequence" select="substring($sequence, 76)"/>
+    <xsl:if test="string-length($new_sequence)">
+      <xsl:call-template name="wrap_sequence">
+        <xsl:with-param name="sequence" select="$new_sequence"/>
+        <xsl:with-param name="sequence_index" select="number($sequence_index) + 75"/>
+        <xsl:with-param name="sequence_name" select="$sequence_name"/>
+      </xsl:call-template>
+    </xsl:if>
   </xsl:template>
-
 
 </xsl:stylesheet>

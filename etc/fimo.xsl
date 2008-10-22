@@ -272,6 +272,7 @@
             <!-- No q-values available -->
             <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
               <xsl:sort select="@score" data-type="number" order="descending"/>
+              <xsl:variable name="seq_name" select="../@name"/>
               <tr>
                 <td>
                   <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
