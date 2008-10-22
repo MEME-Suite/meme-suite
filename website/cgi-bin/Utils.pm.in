@@ -921,6 +921,7 @@ sub make_upload_sequences_field {
     $filename_doc,
     $paste_doc,
     $sample_file,
+    $sample_alphabet,
     $target
   ) = @_;
 
@@ -944,7 +945,7 @@ containing the sequences here:
 <B>or</B>
 <BR>
 the <A HREF="$paste_doc"><B>actual sequences</B>
-</A> here (<A HREF="$sample_file" target="$target"><B>Sample Input Sequences</B></A>): 
+</A> here (<A HREF="$sample_file" target="$target"><B>Sample $sample_alphabet Input Sequences</B></A>): 
 <BR>
 <TEXTAREA NAME = "$name2" ROWS="5" COLS="60"></TEXTAREA>
   }; # end quote

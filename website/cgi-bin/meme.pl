@@ -68,10 +68,11 @@ for each pattern it discovers.
   my $filename_doc = "../meme-input.html#filename";
   my $paste_doc = "../meme-input.html#actual-sequences";
   my $sample_file = "../examples/At.fa";
+  my $sample_alphabet = "Protein";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= make_upload_sequences_field("datafile", "data", $MAXDATASET,
     $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, $sample_file,
-    $target);
+    $sample_alphabet, $target);
 
   #
   # required right side

@@ -85,9 +85,10 @@ $PROGRAM will analyze your sequences for <B>gapped</B> motifs.
     my $filename_doc = "../meme-input.html#filename";
     my $paste_doc = "../meme-input.html#actual-sequences";
     my $sample_file = "../examples/At.fa";
+    my $sample_alphabet = "Protein";
     $req_left = make_upload_sequences_field("datafile", "data", $MAXDATASET,
-      $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, $sample_file,
-      $target);
+      $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, 
+      $sample_file, $sample_alphabet, $target);
   } else {
     $req_left = qq {
 <H3>$PROGRAM will analyze your previously provided sequences.</H3>
