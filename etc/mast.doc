@@ -8,57 +8,52 @@ USAGE:
         mast <mfile> <database> [ optional arguments ... ]
 
         <mfile>         file containing motifs to use; may be a MEME
-            output file or a file with the format given below
+                        output file or a file with the format given below
         [-d <database> | -stdin]
-            search sequences in <database> with motifs;
-            -stdin means read database from standard input;
-            (default: reads database specified inside <mfile>)
+                        search sequences in <database> with motifs;
+                        -stdin means read database from standard input;
+                        (default: reads database specified inside <mfile>)
         [-stdout]       print output to standard output instead of file
         [-text]         output in text (ASCII) format;
-            (default: hypertext (HTML) format)
-        ==================WHICH MOTIFS TO USE==================================
-=
+                        (default: hypertext (HTML) format)
+        ==================WHICH MOTIFS TO USE===================================
         [-remcorr]      remove highly correlated motifs from query
         [-m <m>]+       use only motif(s) number <m> (overrides -mev)
         [-c <count>]    only use the first <count> motifs
-            or -stdin must be specified when this option is used
+                        or -stdin must be specified when this option is used
         [-mev <mev>]    use only motifs with E-values less than <mev>
         [-diag <diag>]  nominal order and spacing of motifs
-        ==================DNA-ONLY OPTIONS=====================================
-=
+        ==================DNA-ONLY OPTIONS======================================
         [-norc]         do not score reverse complement DNA strand
         [-sep]          score reverse complement DNA strand as a
-                              separate sequence
+                        separate sequence
         [-dna]          translate DNA sequences to protein
-          [-comp]               adjust p-values and E-values for sequence compo
-sition
-        ==================WHICH RESULTS TO PRINT===============================
-=
+        [-comp]         adjust p-values and E-values for sequence composition
+        [-bfile <bfile>]read background frequencies from <bfile>
+
+        ==================WHICH RESULTS TO PRINT================================
         [-ev <ev>]      print results for sequences with E-value < <ev>
-                              (default: 10)
-          [-rank <rank>]        print results starting with <rank> best (defaul
-t: 1)
+                        (default: 10)
+        [-rank <rank>]  print results starting with <rank> best (default: 1)
         [-smax <smax>]  print results for no more than <smax>
-                              sequences (default: all)
+                        sequences (default: all)
         [-brief]        brief output--do not print documentation
         [-b]            print only sections I and II
         [-hit_list]     print machine-readable list of all hits only;
-            implies -text overrides -seqp
-        ==================APPEARANCE OF BLOCK DIAGRAMS=========================
-=
+                        implies -text overrides -seqp
+        ==================APPEARANCE OF BLOCK DIAGRAMS==========================
         [-mt <mt>]      show motif matches with p-value < mt (default: 0.0001)
         [-w]            show weak matches (mt<p-value<mt*10) in angle brackets
         [-best]         include only the best motif in diagrams
         [-seqp]         use SEQUENCE p-values for motif thresholds
-                              (default: use POSITION p-values)
-        ==================MISCELLANEOUS========================================
-=
+                        (default: use POSITION p-values)
+        ==================MISCELLANEOUS=========================================
         [-mf <mf>]      print <mf> as motif file name
         [-df <df>]      print <df> as database name
         [-minseqs <minseqs>]  lower bound on number of sequences in db
         [-a <alphabet>] <mfile> is assumed to contain motifs in
-            the format output by make_logodds
-            and <alphabet> is their alphabet; -d <database>
+                        the format output by make_logodds
+                        and <alphabet> is their alphabet; -d <database>
         [-nostatus]     do not print progress report
 
 
