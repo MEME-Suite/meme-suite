@@ -57,6 +57,9 @@ fimo.html: options.xsl fimo.xml
 beadstring.html: options.xsl beadstring.xml
 	../src/xsltproc_lite options.xsl beadstring.xml beadstring.html 
 
+log-hmm.html: options.xsl log-hmm.xml
+	../src/xsltproc_lite options.xsl log-hmm.xml log-hmm.html 
+
 miao.html: options.xsl miao.xml
 	../src/xsltproc_lite options.xsl miao.xml miao.html 
 
@@ -74,6 +77,7 @@ METAMEME_XML = \
   beadstring.xml \
   clustalw2phylip.xml \
   fimo.xml \
+  log-hmm.xml \
   motiph.xml \
   shadow.xml
 
@@ -82,6 +86,7 @@ METAMEME_BUILT_DOC = \
   beadstring.html \
   clustalw2phylip.html \
   fimo.html \
+  log-hmm.html \
   miao.html \
   motiph.html \
   shadow.html
