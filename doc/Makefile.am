@@ -66,6 +66,9 @@ miao.html: options.xsl miao.xml
 motiph.html: options.xsl motiph.xml
 	../src/xsltproc_lite options.xsl motiph.xml motiph.html 
 
+pmp_bf.html: options.xsl pmp_bf.xml
+	../src/xsltproc_lite options.xsl pmp_bf.xml pmp_bf.html 
+
 shadow.html: options.xsl shadow.xml
 	../src/xsltproc_lite options.xsl shadow.xml shadow.html 
 
@@ -79,6 +82,7 @@ METAMEME_XML = \
   fimo.xml \
   log-hmm.xml \
   motiph.xml \
+  pmp_bf.xml \
   shadow.xml
 
 # Files that should be built by the Make process for Meta-MEME
@@ -89,6 +93,7 @@ METAMEME_BUILT_DOC = \
   log-hmm.html \
   miao.html \
   motiph.html \
+  pmp_bf.html \
   shadow.html
 
 # Files needed by Meta-MEME
