@@ -60,6 +60,9 @@ beadstring.html: options.xsl beadstring.xml
 log-hmm.html: options.xsl log-hmm.xml
 	../src/xsltproc_lite options.xsl log-hmm.xml log-hmm.html 
 
+meme-io.html: options.xsl meme-io.xml
+	../src/xsltproc_lite options.xsl meme-io.xml meme-io.html 
+
 miao.html: options.xsl miao.xml
 	../src/xsltproc_lite options.xsl miao.xml miao.html 
 
@@ -81,6 +84,7 @@ METAMEME_XML = \
   clustalw2phylip.xml \
   fimo.xml \
   log-hmm.xml \
+  meme-io.xml \
   motiph.xml \
   pmp_bf.xml \
   shadow.xml
@@ -91,6 +95,7 @@ METAMEME_BUILT_DOC = \
   clustalw2phylip.html \
   fimo.html \
   log-hmm.html \
+  meme-io.html \
   miao.html \
   motiph.html \
   pmp_bf.html \
@@ -111,6 +116,7 @@ METAMEME_DOC = alphabets.html \
   lipo.linear.mhmm \
   lipo.meme.html \
   lipo.meme.stripped.txt \
+  mcast.html \
   mcast.html \
   metameme.css \
   meta-meme.gif \

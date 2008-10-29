@@ -144,6 +144,10 @@ and the model (the default is to use the maximal local score).
   <code>--hb</code> 
   - Use the Halpern-Bruno modification to the evolutionary model.
 </xsl:template>
+<xsl:template match="command-option[@name='indices']">
+<code>--indices</code>
+- Limits output to indices of motifs in the provided motif file.
+</xsl:template>
 <xsl:template match="command-option[@name='keep-unused']">
 <code>--keep-unused</code>
 - By default all inter-motif transitions that are
