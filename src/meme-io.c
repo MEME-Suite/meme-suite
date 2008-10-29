@@ -1416,18 +1416,9 @@ int main(int argc, char *argv[])
   // Define command line options.
   cmdoption const options[] = {
     {"indices", NO_VALUE},
-    {"reorder", NO_VALUE},
-    {"motif", REQUIRED_VALUE},
-    {"nmotifs", REQUIRED_VALUE},
-    {"ethresh", REQUIRED_VALUE},
-    {"lowcomp", REQUIRED_VALUE},
-    {"pthresh", REQUIRED_VALUE},
-    {"keep-unused", NO_VALUE},
-    {"order", REQUIRED_VALUE},
-    {"transpseudo", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
-  int option_count = 11;
+  int option_count = 2;
   int option_index = 0;
 
   // Define the usage message.
@@ -1436,14 +1427,6 @@ int main(int argc, char *argv[])
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --indices\n");
-  strcat(usage, "     --reorder\n");
-  strcat(usage, "     --motif <motif #> (may be repeated)\n");
-  strcat(usage, "     --nmotifs <#>\n");
-  strcat(usage, "     --ethresh <E-value>\n");
-  strcat(usage, "     --lowcomp <value>\n");
-  strcat(usage, "     --pthresh <p-value>\n");
-  strcat(usage, "     --keep-unused\n");
-  strcat(usage, "     --order <string>\n");
   strcat(usage, "     --verbosity 1|2|3|4|5 (default=2)\n");
   strcat(usage, "\n");
 
@@ -1582,7 +1565,7 @@ int main(int argc, char *argv[])
       printf("\n\n");
     }
 
-    // Print the requested motifs.
+    // Print all the motifs.
     for (i_motif = 0; i_motif < num_motifs; i_motif++) {
       write_motif(&(motifs[i_motif]), stdout);
     }
