@@ -67,8 +67,8 @@ if ($complete) {
   &test_scaffold("crp0", 1);
   &test_scaffold("lipo", 0);
 }
-&test_core("crp0", 1);
-&test_core("lipo", 0);
+#&test_core("crp0", 1);
+#&test_core("lipo", 0);
 
 # Set the location of the stylesheets
 $ENV{'MEME_ETC_DIR'} = '../etc';
