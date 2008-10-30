@@ -14,14 +14,23 @@
 
 SUBDIRS = examples images .
 
+# Rule for creating HTML from XML
+%.html: %.xml
+	../src/xsltproc_lite options.xsl $< $@
+
 # Files needed by both MEME and Meta-MEME
+COMMON_XML = \
+  ceqlogo.xml
+
+COMMON_BUILT_DOC = \
+  ceqlogo.html
+
 COMMON_DOC = \
   meme.dtd \
   meme-format.html \
   meme-suite-logo.js \
   meme-suite.css \
   overview.html
-
 
 if MEME
 # Files needed by MEME
@@ -51,35 +60,10 @@ endif
 endif
 
 if METAMEME
-fimo.html: options.xsl fimo.xml
-	../src/xsltproc_lite options.xsl fimo.xml fimo.html 
-
-beadstring.html: options.xsl beadstring.xml
-	../src/xsltproc_lite options.xsl beadstring.xml beadstring.html 
-
-log-hmm.html: options.xsl log-hmm.xml
-	../src/xsltproc_lite options.xsl log-hmm.xml log-hmm.html 
-
-meme-io.html: options.xsl meme-io.xml
-	../src/xsltproc_lite options.xsl meme-io.xml meme-io.html 
-
-miao.html: options.xsl miao.xml
-	../src/xsltproc_lite options.xsl miao.xml miao.html 
-
-motiph.html: options.xsl motiph.xml
-	../src/xsltproc_lite options.xsl motiph.xml motiph.html 
-
-pmp_bf.html: options.xsl pmp_bf.xml
-	../src/xsltproc_lite options.xsl pmp_bf.xml pmp_bf.html 
-
-shadow.html: options.xsl shadow.xml
-	../src/xsltproc_lite options.xsl shadow.xml shadow.html 
-
-clustalw2phylip.html: options.xsl clustalw2phylip.xml
-	../src/xsltproc_lite options.xsl clustalw2phylip.xml clustalw2phylip.html 
 
 METAMEME_XML = \
   options.xsl \
+  alphtype.xml \
   beadstring.xml \
   clustalw2phylip.xml \
   fimo.xml \
@@ -91,6 +75,7 @@ METAMEME_XML = \
 
 # Files that should be built by the Make process for Meta-MEME
 METAMEME_BUILT_DOC = \
+  alphtype.html \
   beadstring.html \
   clustalw2phylip.html \
   fimo.html \
@@ -104,7 +89,6 @@ METAMEME_BUILT_DOC = \
 # Files needed by Meta-MEME
 METAMEME_DOC = alphabets.html \
   bfile-format.html \
-  ceqlogo.html \
   clustalw2fasta.html \
   clustalw-format.html \
   copyright.html \
@@ -140,9 +124,9 @@ endif
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
-memedoc_DATA = $(MEME_DOC) $(COMMON_DOC)
-metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC)
+memedoc_DATA = $(MEME_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
+metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
 
-CLEANFILES = $(METAMEME_BUILT_DOC)
-EXTRA_DIST = $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
+CLEANFILES = $(COMMON_BUILT_DOC) $(METAMEME_BUILT_DOC)
+EXTRA_DIST = $(COMMON_XML) $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
 
