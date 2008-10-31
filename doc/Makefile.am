@@ -20,10 +20,12 @@ SUBDIRS = examples images .
 
 # Files needed by both MEME and Meta-MEME
 COMMON_XML = \
-  ceqlogo.xml
+  ceqlogo.xml \
+  gendb.xml
 
 COMMON_BUILT_DOC = \
-  ceqlogo.html
+  ceqlogo.html \
+  gendb.html
 
 COMMON_DOC = \
   meme.dtd \
