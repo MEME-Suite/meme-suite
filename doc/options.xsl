@@ -20,6 +20,47 @@
     </xsl:copy>
   </xsl:template>
 
+  <xsl:template match="command-option[@name='fitevd d']">
+  <code>-d &lt;smin&gt; &lt;smax&gt;</code> - Print length vs p-value for
+  <code>&lt;smin&gt; &lt;= score &lt;= &lt;smax&gt;</code>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd h']">
+  <code>-h &lt;H&gt;</code> - Initial value  of H. Default value: 1.0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd ilh']">
+  <code>-ilh &lt;ilh&gt;</code> - Maximum iterations in outer L-H loop.
+  Default value: 10.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd inr']">
+  <code>-inr &lt;inr&gt;</code> - Maximum iterations in inner N-R loop.
+  Default value: 20.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd lr']">
+  <code>-lr &lt;lr&gt;</code> - Minimum ration of shortest to longest in  group.
+  Default value: 1.50.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd p']">
+  <code>-p &lt;n&gt;</code> - Print p-values. Default value: off.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd r']">
+  <code>-r &lt;n&gt;</code> - use <code>&lt;n&gt;</code> randomly selected scores.
+  Default value: all.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd s']">
+  <code>-s &lt;s&gt;</code> - Size of length groups. Default value: 10000.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fitevd t']">
+  <code>-t</code> - Turn on debug tracing. Default value: off.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='allow-weak-motifs']">
   <code>--allow-weak-motifs</code> - In p-value score mode, weak motifs
   are defined as ones where the best possible hit has a p-value greater
