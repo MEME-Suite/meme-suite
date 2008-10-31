@@ -15,7 +15,7 @@
 SUBDIRS = examples images .
 
 # Rule for creating HTML from XML
-%.html: %.xml
+%.html: %.xml options.xsl
 	../src/xsltproc_lite options.xsl $< $@
 
 # Files needed by both MEME and Meta-MEME
@@ -34,6 +34,12 @@ COMMON_DOC = \
 
 if MEME
 # Files needed by MEME
+MEME_XML = \
+  fitevd.xml
+
+MEME_BUILT_DOC = \
+  fitevd.html
+
 MEME_DOC =  \
   mast.html \
   meme.html \
@@ -104,7 +110,6 @@ METAMEME_DOC = alphabets.html \
   lipo.meme.html \
   lipo.meme.stripped.txt \
   mcast.html \
-  mcast.html \
   metameme.css \
   meta-meme.gif \
   mhmme.html \
@@ -127,9 +132,8 @@ endif
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
-memedoc_DATA = $(MEME_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
-metamemedoc_DATA = $(METAMEME_DOC) $(METAMEME_BUILT_DOC) $(COMMON_DOC) $(COMMON_BUILT_DOC)
+memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(MEME_DOC) $(MEME_BUILT_DOC)
+metamemedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(METAMEME_DOC) $(METAMEME_BUILT_DOC)
 
-CLEANFILES = $(COMMON_BUILT_DOC) $(METAMEME_BUILT_DOC)
-EXTRA_DIST = $(COMMON_XML) $(COMMON_DOC) $(MEME_DOC) $(METAMEME_DOC) $(METAMEME_XML)
-
+CLEANFILES = $(COMMON_BUILT_DOC) $(MEME_BUILT_DOC) $(METAMEME_BUILT_DOC)
+EXTRA_DIST = $(COMMON_XML) $(COMMON_DOC) $(MEME_XML) $(MEME_DOC) $(METAMEME_XML) $(METAMEME_DOC) 

@@ -1,0 +1,36 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
+<html>
+  <head>
+    <title>fitevd</title>
+    <link href="./meme-suite.css" rel="styleSheet" type="text/css" />
+  </head>
+  <body>
+    <div id="main">
+      <script src="./meme-suite-logo.js" type="text/javascript">></script>
+      <h1>fitevd</h1>
+      <p><b>Usage:</b> fitevd [options] &lt;<i></i>&gt;</p>
+      <p><b>Description:</b></p>
+      <blockquote>
+      <p>
+      <code>fitevd</code> fits an extreme value distribution to a set of score-length paris.
+      </p>
+      </blockquote>
+      <p><b>Input:</b></p>
+      <ul>
+        <li>Reads white-space separated score-length pairs from <code>stdin</code></li>
+      </ul>
+      <p><b>Output:</b></p>
+      <ul>
+        <li>Writes the EVD parameters to <code>stdout</code>.</li>
+      </ul>
+      <p><b>Options:</b></p>
+      <ul>
+      <li></li>
+      </ul>
+      <p><b>Bugs:</b> None known.</p>
+      <p>Author: </p>
+    </div>
+  </body>
+</html>
