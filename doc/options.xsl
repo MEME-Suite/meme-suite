@@ -32,6 +32,13 @@ embedded in the application from the non-redundant database.  If the
 argument is the keyword <code>motif-file</code>, then the frequencies
 will be taken from the motif file.  </xsl:template>
 
+<xsl:template match="command-option[@name='blocksize']"> <code>--blocksize
+<i>&lt;n&gt;</i></code> 
+- read sequences in blocks of size <code><i>n</i></code>. 
+Default behavior is
+to read one full sequence at a time.  
+</xsl:template>
+
 <xsl:template match="command-option[@name='column-freqs']">
   <code>--column-freqs [simulated|empirical]</code>
   - The way to compute the frequencies of all possible columns.
@@ -48,10 +55,17 @@ will be taken from the motif file.  </xsl:template>
   the accuracy of the <i>p</i>-values depends strongly on the accuracy of the 
   evolutionary model.
 </xsl:template>
+
 <xsl:template match="command-option[@name='comp']">
 <code>--comp</code>
 - Adjust p-values and E-values for sequence composition.
 </xsl:template>
+
+<xsl:template match="command-option[@name='dna']">
+<code>-dna</code>
+- Sets alphabet to DNA (default protein).
+</xsl:template>
+
 <xsl:template match="command-option[@name='eg-cost']">
 <code>--eg-cost <i>&lt;cost&gt;</i></code>
 - Scale the expected cost of a
@@ -63,6 +77,7 @@ the more gaps will be penalized.
 This can only be used in conjunction with <code>--max-gap</code>. 
 This may not be used in conjunction with <code>--min-score</code>.
 </xsl:template>
+
 <xsl:template match="command-option[@name='e-thresh']">
 <code>--e-thresh <i>&lt;ev&gt;</i></code>
 - Only print results with E-values less than 
@@ -161,6 +176,12 @@ completely connected topology.
 - Treat the second required input as a list of
 alignments, rather than a single alignment.
 </xsl:template>
+
+<xsl:template match="command-option[@name='many']">
+<code>-many</code>
+- Read all sequences into memory at start up.
+</xsl:template>
+
 <xsl:template match="command-option[@name='max-gap']">
 <code>--max-gap <i>&lt;max-gap&gt;</i></code>
 - The value of <code><i>&lt;max-gap&gt;</i></code> specifies

@@ -66,6 +66,8 @@ METAMEME_XML = \
   alphtype.xml \
   beadstring.xml \
   clustalw2phylip.xml \
+  draw-mhmm.xml \
+  fasta-io.xml \
   fimo.xml \
   log-hmm.xml \
   meme-io.xml \
@@ -78,6 +80,8 @@ METAMEME_BUILT_DOC = \
   alphtype.html \
   beadstring.html \
   clustalw2phylip.html \
+  draw-mhmm.html \
+  fasta-io.html \
   fimo.html \
   log-hmm.html \
   meme-io.html \
@@ -92,7 +96,6 @@ METAMEME_DOC = alphabets.html \
   clustalw2fasta.html \
   clustalw-format.html \
   copyright.html \
-  draw-mhmm.html \
   fasta-format.html \
   install.html \
   lipo.fasta \
