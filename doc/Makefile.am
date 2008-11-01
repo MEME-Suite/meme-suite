@@ -37,10 +37,12 @@ COMMON_DOC = \
 if MEME
 # Files needed by MEME
 MEME_XML = \
-  fitevd.xml
+  fitevd.xml \
+  getsize.xml
 
 MEME_BUILT_DOC = \
-  fitevd.html
+  fitevd.html \
+  getsize.html
 
 MEME_DOC =  \
   mast.html \

@@ -137,11 +137,6 @@
     - Initial value  of H. Default value: 1.0.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='help']">
-    <code>--help</code> 
-    - Print a usage statement.
-  </xsl:template>
-
   <xsl:template match="command-option[@name='fitevd ilh']">
     <code>-ilh &lt;ilh&gt;</code> 
     - Maximum iterations in outer L-H loop.
@@ -241,7 +236,8 @@
 
   <xsl:template match="command-option[@name='gendb bg']"> 
     <code>--bg <i>&lt;file&gt;</i></code>
-    - File containg a background model.
+    - File containg a background model in 
+    <a href="bfile-format.html">background model format</a>.
   </xsl:template>
 
   <xsl:template match="command-option[@name='gendb order']"> 
@@ -264,6 +260,46 @@
     </ul>
   </xsl:template>
 
+  <xsl:template match="command-option[@name='getsize codons']">
+    <code>-codons</code>
+    - Print frame 0 codon usage.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='getsize dna']">
+    <code>-dna</code>
+    - Print DNA frequencies in <a href="bfile-format.html">background file format</a>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='getsize f']">
+    <code>-f</code>
+    - Print letter frequences.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='getsize ft']">
+    <code>-ft</code>
+    - Print letter frequences in a LaTex table.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='getsize l']">
+    <code>-l</code>
+    - Just print the length of each sequence.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='getsize nd']">
+    <code>-f</code>
+    - Do not print warnings about duplicate sequences.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='getsize prot']">
+    <code>-prot</code>
+    - Print protein frequencies in <a href="bfile-format.html">background file format</a>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='getsize x']">
+    <code>-x</code>
+    - Translate DNA in 6 frames.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='global']">
     <code>--global</code>
     - Scores are computed for the match between the entire sequence 
@@ -273,6 +309,11 @@
   <xsl:template match="command-option[@name='hb']">
     <code>--hb</code> 
     - Use the Halpern-Bruno modification to the evolutionary model.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='help']">
+    <code>--help</code> 
+    - Print a usage statement.
   </xsl:template>
 
   <xsl:template match="command-option[@name='indices']">
