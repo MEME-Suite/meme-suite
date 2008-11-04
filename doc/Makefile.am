@@ -24,13 +24,15 @@ SUBDIRS = examples images .
 # Included in distribution, but not installed.
 COMMON_XML = \
   ceqlogo.xml \
-  gendb.xml
+  gendb.xml \
+  readseq.xml
 
 # Files generated from XML source, needed by both MEME and Meta-MEME.
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
   ceqlogo.html \
-  gendb.html
+  gendb.html \
+  readseq.html
 
 # Files needed by both MEME and Meta-MEME.
 # Included in distribution.
