@@ -106,6 +106,8 @@ METAMEME_XML = \
   pmp_bf.xml \
   qvalue.xml \
   reconcile-tree-alignment.xml \
+  reduce-alignment.xml \
+  remove-alignment-gaps.xml \
   shadow.xml
 
 # Files generated from XML source, needed by Meta-MEME.
@@ -127,6 +129,8 @@ METAMEME_BUILT_DOC = \
   pmp_bf.html \
   qvalue.html \
   reconcile-tree-alignment.html \
+  reduce-alignment.html \
+  remove-alignment-gaps.html \
   shadow.html
 
 # Files needed by MEME.
