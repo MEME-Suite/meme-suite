@@ -1,7 +1,10 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
 <html>
   <head>
     <title>mhmms</title>
-    <link href="./meme-suite.css" rel="styleSheet" type="text/css">
+    <link href="./meme-suite.css" rel="styleSheet" type="text/css" />
   </head>
   <body>
     <div id="main">
@@ -10,7 +13,6 @@
       <p><b>Usage:</b> mhmms [options] &lt;<i>HMM file</i>&gt;
       &lt;<i>FASTA file</i>&gt;</p>
       <p><b>Description:</b></p>
-      <p>
       <p><code>mhmms</code> searches a sequence database using a
       Meta-MEME motif-based hidden Markov model (HMM) of the kind
       produced by <a href="mhmm.html">mhmm</a>. Each sequence in the
@@ -39,14 +41,13 @@
       and the gap scores can be set explicitly using the '--gap-open' and
       '--gap-extend' switches, below. This allows you to specify a single
       affine gap cost function for all spacers in the model.</p>
-      </p>
       <p><b>Input:</b></p>
       <ul>
       <li>&lt;<i>HMM file</i>&gt; - An HMM in <a href="mhmm.html">Meta-MEME
       format</a> must be provided. If the filename is given as '-', then
       <code>mhmms</code> will attempt to read the HMM from standard
       input.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>&lt;<i>FASTA file</i>&gt; - <code>mhmms</code> requires a
       sequence database in <a href="fasta-format.html">FASTA format</a>.
       If the filename is given as '-', then <code>mhmms</code> will
@@ -56,6 +57,7 @@
       <p><!-- START OUTPUT -->
       The <code>mhmms</code> output has up to three sections containing
       your search results:
+      </p>
       <ul>
       <li><a href="#search">Database Search Results</a></li>
       <li><a href="#align">Alignments</a></li>
@@ -198,7 +200,7 @@
       <code>all</code> option yields the total log-odds score, which is
       the sum of the log-odds of all sequence-to-model matches. The
       default is Viterbi scoring.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--p-thresh &lt;p-value threshold&gt; - The '--p-thresh' switch
       activates p-value score mode with the given threshold. (The default
       score mode is called "log-odds score mode".) In p-value score mode,
@@ -226,15 +228,15 @@
       value of <em>maxgap</em>.</li>
       </ul>
       </li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--both-strands - This allows matches to occur on either DNA
       strand. By default, motif matches are only on the given strand. The
       -both-strand switch implies the motif-scoring switch.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--e-thresh &lt;<i>threshold</i>&gt; - <code>mhmms</code> lists
       the sequences that have E-values below the given threshold. The
       default threshold is 10.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--fancy - The '--fancy' switch turns on a more detailed output
       format that shows, in addition to the score for each sequence, the
       complete model-to-sequence match. Here is an example of the fancy
@@ -258,14 +260,14 @@
                                  C+  K I                
         170K_TRVPS   150 KGDSVHALCALWKHIKSFTALCTLLPRRKG    179
       </pre></li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--width &lt;<i>int</i>&gt; - Specify the width (in characters)
       of each line in the output. The description of each sequence, which
       is taken from the input FASTA file, will be truncated as necessary.
       By default, the output width is 132 characters.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--nosort - Do not sort the output.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--bg-file &lt;<i>file</i>&gt; - This switch allows you to
       specify a different background letter distribution. The background
       letter distribution is used in converting the emission
@@ -291,7 +293,7 @@
       Type fasta-get-markov &lt; f.fasta &gt; f.bg to make a file named
       "f.bg" containing the letter distribution from FASTA file
       "f.fasta". )</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--allow-weak-motifs - In p-value score mode, weak motifs are
       defined as ones where the best possible hit has a p-value less than
       the p-value threshold. Such motifs cannot contribute to a match in
@@ -300,21 +302,21 @@
       is given. In that case, the search will proceed, but the weak
       motifs will never appear in any matches. <b>Note</b>:This switch
       only applies to p-value score mode.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--progress &lt;value&gt; - Print to standard error a progress
       message after every <i>value</i> sequences.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--verbosity 1|2|3|4|5 - Set the verbosity level of the output
       to stderr. The default level is 2.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--noheader - Do not put a header on the output file.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--noparams - Do not list the parameters at the end of the
       output.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--notime - Do not print the running time and host name at the
       end of the output.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--quiet - Combine the previous three flags and set verbosity to
       1.</li>
       </ul>
@@ -325,14 +327,14 @@
       of unusual base/residue composition matching spacers well when the
       spacer emission frequencies are different than the background
       frequencies. It is particularly useful with DNA models.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--gap-open &lt;<i>cost</i>&gt; - The '--gap-open' switch causes
       <b>all</b> transitions into a spacer state to be assigned a
       log-odds score equal to <em>-cost</em>. Together with the
       '--gap-extend' switch, this allows you to specify an affine gap
       penalty function, overriding the gap penalty implicit in the model
       (transition probabilities into and out of gap states).</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--gap-extend &lt;<i>cost</i>&gt; - The '--gap-extend' switch
       causes <b>all</b> spacer self-loop log-odds scores to be set to
       <em>-cost</em>. In addition, it causes all other transitions out of
@@ -346,7 +348,7 @@
       p-value score but want to prevent partial matches to
       motifs.</i></p>
       <ul>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--motif-scoring - This option prevents alignments from
       containing a partial motif.</li>
       </ul>
@@ -354,7 +356,7 @@
       log-odds score modes to control how the emission probabilities in
       the HMM are converted into log-odds scores.</i></p>
       <ul>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--pseudo-weight &lt;<i>weight on pseudocounts</i>&gt; - By
       default, the pseudocount probabilities are weighted by 10, and
       emission probabilities in the model by 20. The weight on the
@@ -363,7 +365,7 @@
       the weight, the less effect the pseudocount probabilities have, and
       the closer the adjusted probabilities will be to the emission
       probabilities in the model.</li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--pam &lt;distance&gt; - By default, target probabilities are
       derived from the <em>distance-250</em> PAM matrix for proteins, and
       from a <em>distance-1</em> transition/transversion matrix for DNA.
@@ -379,7 +381,7 @@
         G  .006 .002 .990 .002
         T  .002 .006 .002 .990
       </pre></li>
-      <li style="list-style: none"><br></li>
+      <li style="list-style: none"></li>
       <li>--score-file &lt;<i>score file</i>&gt; - The '--score-file'
       switch causes a score file (in BLAST format) to be read and used
       instead of the built-in PAM (for proteins) or

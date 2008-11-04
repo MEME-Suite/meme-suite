@@ -14,19 +14,26 @@
 
 SUBDIRS = examples images .
 
-# Rule for creating HTML from XML
+# Rule for creating HTML output from XML input.
+# Uses XSLT to expand common option descriptions.
+# Can also be used to add other common elements.
 %.html: %.xml options.xsl
 	../src/xsltproc_lite options.xsl $< $@
 
-# Files needed by both MEME and Meta-MEME
+# XML source files needed by both MEME and Meta-MEME.
+# Included in distribution, but not installed.
 COMMON_XML = \
   ceqlogo.xml \
   gendb.xml
 
+# Files generated from XML source, needed by both MEME and Meta-MEME.
+# Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
   ceqlogo.html \
   gendb.html
 
+# Files needed by both MEME and Meta-MEME.
+# Included in distribution.
 COMMON_DOC = \
   meme.dtd \
   meme-format.html \
@@ -35,15 +42,23 @@ COMMON_DOC = \
   overview.html
 
 if MEME
-# Files needed by MEME
+
+# XML source files needed by MEME.
+# Included in distribution, but not installed.
 MEME_XML = \
+  fasta-get-markov.xml \
   fitevd.xml \
   getsize.xml
 
+# Files generated from XML source, needed by MEME.
+# Not included in distribution, but installed.
 MEME_BUILT_DOC = \
+  fasta-get-markov.html \
   fitevd.html \
   getsize.html
 
+# Files needed by MEME.
+# Included in distribution and installed.
 MEME_DOC =  \
   mast.html \
   meme.html \
@@ -62,6 +77,7 @@ MEME_DOC =  \
   glam2_tut.html \
   transfac2meme.html 
 
+# Set installation location for MEME doc files.
 if WEBSITE
 MEME_DOC_DIR = $(WEBDIR)/doc
 else
@@ -71,6 +87,8 @@ endif
 
 if METAMEME
 
+# XML source files needed by Meta-MEME.
+# Included in distribution, but not installed.
 METAMEME_XML = \
   options.xsl \
   alphtype.xml \
@@ -81,11 +99,17 @@ METAMEME_XML = \
   fimo.xml \
   log-hmm.xml \
   meme-io.xml \
+  mhmm.xml \
+  mhmme.xml \
+  mhmms.xml \
   motiph.xml \
   pmp_bf.xml \
+  qvalue.xml \
+  reconcile-tree-alignment.xml \
   shadow.xml
 
-# Files that should be built by the Make process for Meta-MEME
+# Files generated from XML source, needed by Meta-MEME.
+# Not included in distribution, but installed.
 METAMEME_BUILT_DOC = \
   alphtype.html \
   beadstring.html \
@@ -95,12 +119,18 @@ METAMEME_BUILT_DOC = \
   fimo.html \
   log-hmm.html \
   meme-io.html \
+  mhmm.html \
+  mhmme.html \
+  mhmms.html \
   miao.html \
   motiph.html \
   pmp_bf.html \
+  qvalue.html \
+  reconcile-tree-alignment.html \
   shadow.html
 
-# Files needed by Meta-MEME
+# Files needed by MEME.
+# Included in distribution and installed.
 METAMEME_DOC = alphabets.html \
   bfile-format.html \
   clustalw2fasta.html \
@@ -116,17 +146,15 @@ METAMEME_DOC = alphabets.html \
   mcast.html \
   metameme.css \
   meta-meme.gif \
-  mhmme.html \
-  mhmm.html \
   mhmm-output.html \
   mhmmscan.html \
-  mhmms.html \
   release-notes.html \
   sdsc.gif \
   standards.html \
   tomtom.html \
   transfac-format.html 
 
+# Set installation location for Meta-MEME doc files.
 if WEBSITE
 METAMEME_DOC_DIR = $(METAMEME_WEBDIR)/doc
 else

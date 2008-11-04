@@ -4,7 +4,7 @@
 <html>
   <head>
     <title>mhmme</title>
-    <link href="./meme-suite.css" rel="styleSheet" type="text/css">
+    <link href="./meme-suite.css" rel="styleSheet" type="text/css" />
   </head>
   <body>
     <div id="main">
@@ -29,14 +29,14 @@
       <p><b>Options:</b></p>
       <ul>
       <li><code>--numseq &lt;<i>integer</i>&gt;</code> The number of
-      sequences to emit. Default is 1.<br>
-      <br></li>
+      sequences to emit. Default is 1.
+      </li>
       <li><code>--occurs</code> Rather than printing the raw sequence,
       print a pseudo-sequence in which non-motif regions are represented
       as hyphens and motifs are represented like this:
       <code>*____7___*</code>, where <code>7</code> is the motif
-      index.<br>
-      <br></li>
+      index.
+      </li>
       <li><code>--seed &lt;<i>integer</i>&gt;</code> Set the seed for the
       random number generator. By default, the seed is set from the
       clock.</li>

@@ -14,8 +14,8 @@
     the descriptions across the programs, avoiding duplication and inconsitencies.
 
     Some options, particularly once represented by single letters, have different
-    meanings in different applilcats ("type" for example). Use the application name
-    as part of the template name to distinguish them if needed (gendb type for  example).
+    meanings in different applilcats ("type" for example). Use the program 
+    attribute to distinguish them if needed (program='gendb' name='type' for  example).
   -->
 
   <xsl:template match="@*|node()">
@@ -126,56 +126,6 @@
     Specifying this option causes all spacers to be represented using FIMs.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='fitevd d']">
-    <code>-d &lt;smin&gt; &lt;smax&gt;</code> 
-    - Print length vs p-value for
-    <code>&lt;smin&gt; &lt;= score &lt;= &lt;smax&gt;</code>.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd h']">
-    <code>-h &lt;H&gt;</code> 
-    - Initial value  of H. Default value: 1.0.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd ilh']">
-    <code>-ilh &lt;ilh&gt;</code> 
-    - Maximum iterations in outer L-H loop.
-    Default value: 10.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd inr']">
-    <code>-inr &lt;inr&gt;</code> 
-    - Maximum iterations in inner N-R loop.
-    Default value: 20.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd lr']">
-    <code>-lr &lt;lr&gt;</code> 
-    - Minimum ration of shortest to longest in  group.
-    Default value: 1.50.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd p']">
-    <code>-p &lt;n&gt;</code> 
-    - Print p-values. Default value: off.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd r']">
-    <code>-r &lt;n&gt;</code>
-    - use <code>&lt;n&gt;</code> randomly selected scores.
-    Default value: all.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd s']">
-    <code>-s &lt;s&gt;</code>
-    - Size of length groups. Default value: 10000.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='fitevd t']">
-    <code>-t</code>
-    - Turn on debug tracing. Default value: off.
-  </xsl:template>
-
   <xsl:template match="command-option[@name='gap']">
     <code>--gap <i>&lt;method&gt;</i></code>
     - Specifies the gap handling strategy.
@@ -232,72 +182,6 @@
     this allows you to specify an affine gap penalty function,
     overriding the gap penalty implicit in the model
     (transition probabilities into and out of gap states).
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='gendb bg']"> 
-    <code>--bg <i>&lt;file&gt;</i></code>
-    - File containg a background model in 
-    <a href="bfile-format.html">background model format</a>.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='gendb order']"> 
-    <code>--order <i>&lt;n&gt;</i></code>
-    - Use Markov model of order <code>&lt;n&gt;</code>.
-    Default value: the order of the background model if one is provided,
-    otherwise 0.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='gendb type']"> 
-    <code>--type [0|1|2|3|4]</code>
-    - The type of sequence to generate.
-    Allowed types are:
-    <ul>
-      <li>0 = protein (default)</li>
-      <li>1 = DNA</li>
-      <li>2 = codons</li>
-      <li>3 = DNA without ambiguous characters</li>
-      <li>4 = protein without ambigouous characters</li>
-    </ul>
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize codons']">
-    <code>-codons</code>
-    - Print frame 0 codon usage.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize dna']">
-    <code>-dna</code>
-    - Print DNA frequencies in <a href="bfile-format.html">background file format</a>.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize f']">
-    <code>-f</code>
-    - Print letter frequences.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize ft']">
-    <code>-ft</code>
-    - Print letter frequences in a LaTex table.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize l']">
-    <code>-l</code>
-    - Just print the length of each sequence.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize nd']">
-    <code>-f</code>
-    - Do not print warnings about duplicate sequences.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize prot']">
-    <code>-prot</code>
-    - Print protein frequencies in <a href="bfile-format.html">background file format</a>.
-  </xsl:template>
-
-  <xsl:template match="command-option[@name='getsize x']">
-    <code>-x</code>
-    - Translate DNA in 6 frames.
   </xsl:template>
 
   <xsl:template match="command-option[@name='global']">
@@ -696,6 +580,137 @@
     matching spacers well when
     the spacer emission frequencies are different than the background frequencies.
     It is particularly useful with DNA models.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fasta-get-markov' and @name='m']">
+    <code>-m &lt;n&gt;</code> 
+    - Order of Markov model to use. Default value is 0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fasta-get-markov' and @name='norc']">
+    <code>-norc</code> 
+    - Do not combine forward and reverse complement frequencies.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fasta-get-markov' and @name='p']">
+    <code>-p</code> 
+    - Use protein alphabet. Default is to use DNA alphabet.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='d']">
+    <code>-d &lt;smin&gt; &lt;smax&gt;</code> 
+    - Print length vs p-value for
+    <code>&lt;smin&gt; &lt;= score &lt;= &lt;smax&gt;</code>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='h']">
+    <code>-h &lt;H&gt;</code> 
+    - Initial value  of H. Default value: 1.0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='ilh']">
+    <code>-ilh &lt;ilh&gt;</code> 
+    - Maximum iterations in outer L-H loop.
+    Default value: 10.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='inr']">
+    <code>-inr &lt;inr&gt;</code> 
+    - Maximum iterations in inner N-R loop.
+    Default value: 20.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='lr']">
+    <code>-lr &lt;lr&gt;</code> 
+    - Minimum ration of shortest to longest in  group.
+    Default value: 1.50.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='p']">
+    <code>-p &lt;n&gt;</code> 
+    - Print p-values. Default value: off.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='r']">
+    <code>-r &lt;n&gt;</code>
+    - use <code>&lt;n&gt;</code> randomly selected scores.
+    Default value: all.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='s']">
+    <code>-s &lt;s&gt;</code>
+    - Size of length groups. Default value: 10000.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='fitevd' and @name='t']">
+    <code>-t</code>
+    - Turn on debug tracing. Default value: off.
+  </xsl:template>
+
+  <xsl:template match="command-option[program='gendb' and @name='bg']"> 
+    <code>--bg <i>&lt;file&gt;</i></code>
+    - File containg a background model in 
+    <a href="bfile-format.html">background model format</a>.
+  </xsl:template>
+
+  <xsl:template match="command-option[program='gendb' and @name='order']"> 
+    <code>--order <i>&lt;n&gt;</i></code>
+    - Use Markov model of order <code>&lt;n&gt;</code>.
+    Default value: the order of the background model if one is provided,
+    otherwise 0.
+  </xsl:template>
+
+  <xsl:template match="command-option[program='gendb' and @name='type']"> 
+    <code>--type [0|1|2|3|4]</code>
+    - The type of sequence to generate.
+    Allowed types are:
+    <ul>
+      <li>0 = protein (default)</li>
+      <li>1 = DNA</li>
+      <li>2 = codons</li>
+      <li>3 = DNA without ambiguous characters</li>
+      <li>4 = protein without ambigouous characters</li>
+    </ul>
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='codons']">
+    <code>-codons</code>
+    - Print frame 0 codon usage.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='dna']">
+    <code>-dna</code>
+    - Print DNA frequencies in <a href="bfile-format.html">background file format</a>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='f']">
+    <code>-f</code>
+    - Print letter frequences.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='ft']">
+    <code>-ft</code>
+    - Print letter frequences in a LaTex table.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='l']">
+    <code>-l</code>
+    - Just print the length of each sequence.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='nd']">
+    <code>-f</code>
+    - Do not print warnings about duplicate sequences.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='prot']">
+    <code>-prot</code>
+    - Print protein frequencies in <a href="bfile-format.html">background file format</a>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='getsize' and @name='x']">
+    <code>-x</code>
+    - Translate DNA in 6 frames.
   </xsl:template>
 
 </xsl:stylesheet>

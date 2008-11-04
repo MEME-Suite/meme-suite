@@ -26,15 +26,15 @@
       </ul>
       <p><b>Options:</b></p>
       <ul>
-      <li><command-option name="fitevd d"/></li>
-      <li><command-option name="fitevd h"/></li>
-      <li><command-option name="fitevd ilh"/></li>
-      <li><command-option name="fitevd inr"/></li>
-      <li><command-option name="fitevd lr"/></li>
-      <li><command-option name="fitevd p"/></li>
-      <li><command-option name="fitevd r"/></li>
-      <li><command-option name="fitevd s"/></li>
-      <li><command-option name="fitevd t"/></li>
+      <li><command-option program="fitevd" name="d"/></li>
+      <li><command-option program="fitevd" name="h"/></li>
+      <li><command-option program="fitevd" name="ilh"/></li>
+      <li><command-option program="fitevd" name="inr"/></li>
+      <li><command-option program="fitevd" name="lr"/></li>
+      <li><command-option program="fitevd" name="p"/></li>
+      <li><command-option program="fitevd" name="r"/></li>
+      <li><command-option program="fitevd" name="s"/></li>
+      <li><command-option program="fitevd" name="t"/></li>
       </ul>
       <p><b>Bugs:</b> None known.</p>
       <p><b>Author:</b> Tim Bailey</p>

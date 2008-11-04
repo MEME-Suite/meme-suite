@@ -25,15 +25,15 @@
       </ul>
       <p><b>Options:</b></p>
       <ul>
-      <li><command-option name="gendb bg"/></li>
-      <li><command-option name="dummy"/></li>
-      <li><command-option name="help"/></li>
-      <li><command-option name="maxseq"/></li>
-      <li><command-option name="minseq"/></li>
-      <li><command-option name="numseqs"/></li>
-      <li><command-option name="gendb order"/></li>
-      <li><command-option name="seed"/></li>
-      <li><command-option name="gendb type"/></li>
+      <li><command-option program="gendb" name="bg"/></li>
+      <li><command-option program="gendb" name="dummy"/></li>
+      <li><command-option program="gendb" name="help"/></li>
+      <li><command-option program="gendb" name="maxseq"/></li>
+      <li><command-option program="gendb" name="minseq"/></li>
+      <li><command-option program="gendb" name="numseqs"/></li>
+      <li><command-option program="gendb" name="order"/></li>
+      <li><command-option program="gendb" name="seed"/></li>
+      <li><command-option program="gendb" name="type"/></li>
       </ul>
       <p><b>Bugs:</b> None known.</p>
       <p><b>Author:</b> Tim Bailey</p>

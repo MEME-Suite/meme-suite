@@ -26,14 +26,14 @@
       </ul>
       <p><b>Options:</b></p>
       <ul>
-      <li><command-option name="getsize codons"/></li>
-      <li><command-option name="getsize dna"/></li>
-      <li><command-option name="getsize f"/></li>
-      <li><command-option name="getsize ft"/></li>
-      <li><command-option name="getsize l"/></li>
-      <li><command-option name="getsize nd"/></li>
-      <li><command-option name="getsize prot"/></li>
-      <li><command-option name="getsize x"/></li>
+      <li><command-option program="getsize" name="codons"/></li>
+      <li><command-option program="getsize" name="dna"/></li>
+      <li><command-option program="getsize" name="f"/></li>
+      <li><command-option program="getsize" name="ft"/></li>
+      <li><command-option program="getsize" name="l"/></li>
+      <li><command-option program="getsize" name="nd"/></li>
+      <li><command-option program="getsize" name="prot"/></li>
+      <li><command-option program="getsize" name="x"/></li>
       </ul>
       <p><b>Bugs:</b> None known.</p>
       <p><b>Author:</b> Tim Bailey</p>
