@@ -462,6 +462,14 @@ endif
 bin_PROGRAMS = $(COMMON_PROGS) $(MEME_PROGS) $(METAMEME_PROGS)
 noinst_LTLIBRARIES = $(COMMON_LIBS) $(METAMEME_LIBS)
 
+#Update SVN svn:ignore property
+.svnignore.old:.svnignore
+	svn propset svn:ignore -F .svnignore .
+	cp .svnignore .svnignore.old
+
+svndir=$(prefix)
+nodist_svn_DATA = .svnignore.old
+
 CLEANFILES = dir.h
 DISTCLEANFILES = dir.h
 
