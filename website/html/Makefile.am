@@ -207,6 +207,14 @@ endif
 memehtml_DATA = $(COMMON_INSTALL) $(MEME_INSTALL)
 metamemehtml_DATA = $(COMMON_INSTALL) $(METAMEME_INSTALL)
 
+#Update SVN svn:ignore property
+.svnignore.old:.svnignore
+	svn propset svn:ignore -F .svnignore .
+	cp .svnignore .svnignore.old
+
+svndir=$(prefix)
+nodist_svn_DATA = .svnignore.old
+
 CLEANFILES = \
   $(COMMON_BUILT_FILES) \
   $(MEME_BUILT_FILES) \
