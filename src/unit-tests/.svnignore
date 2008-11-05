@@ -1,0 +1,11 @@
+*.swp
+.deps
+.gdb_history
+.libs
+.svnignore.old
+Makefile
+check-hmm-convert.txt
+check-hmm.txt
+check-hmm.xml
+unittests
+
