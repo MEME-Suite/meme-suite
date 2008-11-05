@@ -35,6 +35,9 @@ cegrant.dvi: cegrant.tex
 	dvipdf -sPAPERSIZE=letter $*.dvi
 	dvips $* -o $*.ps
 
+#Update SVN svn:ignore property
+set-svn-ignore:
+	svn propset svn:ignore -F .svnignore .
 
 # Clean up.
 clean:
