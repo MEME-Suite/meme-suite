@@ -72,5 +72,12 @@ metamemeimg_DATA = $(METAMEME_IMAGES)
 endif
 endif
 
+#Update SVN svn:ignore property
+.svnignore.old:.svnignore
+	svn propset svn:ignore -F .svnignore .
+	cp .svnignore .svnignore.old
+
+svndir=$(prefix)
+nodist_svn_DATA = .svnignore.old
 
 EXTRA_DIST = $(MEME_IMAGES) $(METAMEME_IMAGES)

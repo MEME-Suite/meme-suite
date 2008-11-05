@@ -1,0 +1,4 @@
+*.swp
+Makefile
+Makefile.in
+.svnignore.old
