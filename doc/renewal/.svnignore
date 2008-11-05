@@ -1,3 +1,4 @@
+.svnignore.old
 *.aux
 *.bbl
 *.bib
@@ -5,4 +6,6 @@
 *.dvi
 *.log
 *.pdf
+*.ps
+*.swp
 *.toc

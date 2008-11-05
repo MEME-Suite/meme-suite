@@ -1,5 +1,6 @@
 all: meme-renewal.pdf \
-	cegrant.pdf
+	cegrant.pdf \
+  .svnignore.old
 
 # The location of the bibliography.
 # tlb; this should be defined in the BIBINPUTS env variable
@@ -36,8 +37,9 @@ cegrant.dvi: cegrant.tex
 	dvips $* -o $*.ps
 
 #Update SVN svn:ignore property
-set-svn-ignore:
+.svnignore.old:.svnignore
 	svn propset svn:ignore -F .svnignore .
+	cp .svnignore .svnignore.old
 
 # Clean up.
 clean:
