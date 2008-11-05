@@ -1,0 +1,8 @@
+*.pm
+*.swp
+.svnignore.old
+Makefile
+Makefile.in
+changetoweb
+metameme
+oldmeme2meme
