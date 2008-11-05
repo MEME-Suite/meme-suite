@@ -156,6 +156,7 @@ METAMEME_DOC = alphabets.html \
   mhmmscan.html \
   release-notes.html \
   sdsc.gif \
+  select-star-species.html \
   standards.html \
   tomtom.html \
   transfac-format.html 
