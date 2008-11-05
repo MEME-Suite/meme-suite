@@ -34,15 +34,20 @@ extern int main(
   char **argv
 )
 {
-  char *oldalph = argv[1];			/* old alphabet */
-  int *dummy[MAXASCII];
-  char *newalph = get_blast_alphabet(oldalph, dummy);
+  if (argc == 2) {
 
-  if (strcmp(newalph, DNAB) == 0) {
-    printf("DNA\n");
-  } else if (strcmp(newalph, PROTEINB) == 0) {
-    printf("PROTEIN\n");
-  } else {
+    char *oldalph = argv[1];			/* old alphabet */
+    int *dummy[MAXASCII];
+    char *newalph = get_blast_alphabet(oldalph, dummy);
+
+    if (strcmp(newalph, DNAB) == 0) {
+      printf("DNA\n");
+    } else if (oldalph && strcmp(newalph, PROTEINB) == 0) {
+      printf("PROTEIN\n");
+    }
+  }
+  else {
+    fprintf(stderr, "Usage: alphtype <alphabet>\n");
     return 1;
   }
   return 0;

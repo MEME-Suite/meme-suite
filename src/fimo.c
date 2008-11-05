@@ -561,11 +561,16 @@ static void print_fimo_xml_file(
     options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
   );
   for (i = 0; i < num_motifs; i++) {
+    char *bare_motif_id = motifs[i].id;
+    // Drop the strand indicator from the motif id
+    if (*bare_motif_id == '+' || *bare_motif_id == '-') {
+      bare_motif_id++;
+    }
     char *best_possible_match = get_best_possible_match(&(motifs[i]));
     fprintf(
       out, 
       "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n", 
-      motifs[i].id, 
+      bare_motif_id, 
       motifs[i].length,
       best_possible_match
     );
@@ -578,7 +583,12 @@ static void print_fimo_xml_file(
   );
   int alph_size = get_alph_size(ALPH_SIZE);
   for (i = 0; i < alph_size; i++) {
-    fprintf(out, "<value letter=\"%c\">%1.3f</value>\n", get_alph_char(i), get_array_item(i, bgfreq));
+    fprintf(
+      out, 
+      "<value letter=\"%c\">%1.3f</value>\n", 
+      get_alph_char(i), 
+      get_array_item(i, bgfreq)
+    );
   }
   fputs("</background>\n", out);
   fputs("<cisml-file>cisml.xml</cisml-file>\n", out);
