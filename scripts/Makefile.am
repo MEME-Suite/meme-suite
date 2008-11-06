@@ -246,6 +246,23 @@ TESTS = $(MEME_TESTS) $(METAMEME_TESTS)
 bin_SCRIPTS = $(SCRIPTS_COMMON) $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) \
               $(SCRIPTS_METAMEME)
 
+# If .svnignore file doesn't exist
+# create an empty one
+.svnignore:
+	touch .svnignore
+
+# Update SVN svn:ignore property
+# If .svnignore exists and longer then 0 bytes.
+.svnignore.old:.svnignore
+	if [ -s .svnignore ] ; \
+  then \
+    svn propset svn:ignore -F .svnignore .  ; \
+    cp .svnignore .svnignore.old; \
+  fi
+
+svndir=$(prefix)
+nodist_svn_DATA = .svnignore.old
+
 CLEANFILES = $(COMMON_CLEANFILES) $(MEME_CLEANFILES) $(METAMEME_CLEANFILES)
 
 EXTRA_DIST =  $(COMMON_EXTRA_DIST) $(MEME_EXTRA_DIST) $(METAMEME_EXTRA_DIST)
