@@ -1,0 +1,6 @@
+*.sh
+*.xml
+*.xsl
+.svnignore.old
+Makefile
+Makefile.in
