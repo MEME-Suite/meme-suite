@@ -21,28 +21,25 @@ $ethresh = 100;
 $mhmmscan_args = "--fancy --allow-weak-motifs";
 $transfac2meme_args = "";
 $scratch_dir = ".";
-$qformat = "transfac";
+$qformat = "meme";
 
 $usage = "
-  USAGE:
-        mcast [options] <query> <database>
-	
-	[-p-thresh <value>]	p-value threshold for motif hits 
-                                (default=$pthresh).
-	[-max-gap <value>]	Maximum allowed distance between adjacent hits
-				(default=$maxgap).
- 	[-e-thresh <value>]	Print matches with E-values less than E
-				(default=$ethresh).
-	[-bg-weight <b>]	Add b * background frequency to each count
-				in query. default: b = $b 
-	[-bg-file <file>]	File containing n-order Markov background model.
-	[-lowcomp <threshold>]	Remove low complexity motifs from query
-				(default = include all motifs in query).
-	[-synth]		Use synthetic scores for distribution
-	[-text]  		Output plain text rather than HTML.
-        [-scratch <dir>]        Directory for temporary files 
-                                (default=current).
-	[-meme]			<query> is in MEME format (default: TRANSFAC format)
+  USAGE: mcast [options] <query> <database>
+
+    [-p-thresh <value>]      p-value threshold for motif hits 
+                             (default=$pthresh).
+    [-max-gap <value>]       Maximum allowed distance between adjacent hits 
+                             (default=$maxgap).
+    [-e-thresh <value>]      Print matches with E-values less than E 
+                             (default=$ethresh).
+    [-bg-weight <b>]         Add b * background frequency to each count in query. 
+                             (default: b = $b )
+    [-bg-file <file>]        File containing n-order Markov background model.
+    [-lowcomp <threshold>]   Remove low complexity motifs from query (default = include all motifs in query).
+    [-synth]                 Use synthetic scores for distribution
+    [-text]                  Output plain text rather than HTML.
+    [-scratch <dir>]         Directory for temporary files (default=current).
+    [-transfac]              is in TRANSFAC format (default: MEME format)
 ";
 
 if (scalar(@ARGV) < 2) { 
@@ -70,8 +67,8 @@ while (scalar(@ARGV) > 2) {
   } elsif ($next_arg eq "-meme") {
     $qformat = "meme";
   } elsif (($next_arg eq "-text") ||
-	   ($next_arg eq "-lowcomp") ||
-	   ($next_arg eq "-synth")) {
+   ($next_arg eq "-lowcomp") ||
+   ($next_arg eq "-synth")) {
     $mhmmscan_args .= " -$next_arg";
   } else {
     print("Invalid option ($next_arg).\n\n");
@@ -120,8 +117,8 @@ exit(0);
 ##############################################################################
 # Clean up temporary files
 sub clean_up {
-	unlink($memefile) if ($qformat eq "transfac"); 
-	unlink($mhmmfile);
+unlink($memefile) if ($qformat eq "transfac"); 
+unlink($mhmmfile);
 }
 
 ##############################################################################
