@@ -34,4 +34,21 @@ DATAFILES = \
   mini-drosoph.s \
   noq.s
 
+# If .svnignore file doesn't exist
+# create an empty one
+.svnignore:
+	touch .svnignore
+
+# Update SVN svn:ignore property
+# If .svnignore exists and longer then 0 bytes.
+.svnignore.old:.svnignore
+	if [ -s .svnignore ] ; \
+  then \
+    svn propset svn:ignore -F .svnignore .  ; \
+    cp .svnignore .svnignore.old; \
+  fi
+
+svndir=$(prefix)
+nodist_svn_DATA = .svnignore.old
+
 EXTRA_DIST = $(DATAFILES)
