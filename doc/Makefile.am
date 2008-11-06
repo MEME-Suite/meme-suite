@@ -104,6 +104,7 @@ METAMEME_XML = \
   mhmm.xml \
   mhmme.xml \
   mhmms.xml \
+  miao.xml \
   motiph.xml \
   pmp_bf.xml \
   qvalue.xml \
@@ -169,17 +170,27 @@ METAMEME_DOC_DIR = $(prefix)/doc
 endif
 endif
 
-#Update SVN svn:ignore property
+# If .svnignore file doesn't exist
+# create an empty one
+.svnignore:
+	touch .svnignore
+
+# Update SVN svn:ignore property
+# If .svnignore exists and longer then 0 bytes.
 .svnignore.old:.svnignore
-	svn propset svn:ignore -F .svnignore .
-	cp .svnignore .svnignore.old
+	if [ -s .svnignore ] ; \
+  then \
+    svn propset svn:ignore -F .svnignore .  ; \
+    cp .svnignore .svnignore.old; \
+  fi
+
+svndir=$(prefix)
+nodist_svn_DATA = .svnignore.old
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
 memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(MEME_DOC) $(MEME_BUILT_DOC)
 metamemedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(METAMEME_DOC) $(METAMEME_BUILT_DOC)
-nodist_memedoc_DATA = .svnignore.old
-nodist_metamemedoc_DATA = .svnignore.old
 
 CLEANFILES = $(COMMON_BUILT_DOC) $(MEME_BUILT_DOC) $(METAMEME_BUILT_DOC)
 EXTRA_DIST = $(COMMON_XML) $(COMMON_DOC) $(MEME_XML) $(MEME_DOC) $(METAMEME_XML) $(METAMEME_DOC) 
