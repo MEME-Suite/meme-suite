@@ -22,7 +22,7 @@
  *
  *          W(\lambda)
  *        ---------------
- *        (1 - \lamdba) m
+ *        (1 - \lambda) m
  *
  * where W(\lambda) is the number of p-values > lambda, and m is the
  * total number of p-values.
@@ -85,12 +85,11 @@ double estimate_pi_zero_fixed_lambda
  * in any depth."
  *****************************************************************************/
 #define MIN_SAMPLES 100             // Minimum number of p-values required.
-#define NUM_BOOTSTRAPS 100          // Number of bootstraps to perform.
-#define NUM_LAMBDA 100              // Number of lambda values to consider.
-#define MAX_LAMBDA 0.99             // Maximum lambda value to consider.
-#define NUM_BOOTSTRAP_SAMPLES 1000  // Number of p-values in each bootstrap.
 double estimate_pi_zero
   (int      num_bootstraps,  // How many bootstraps to perform.
+   int      num_bootstrap_samples, // Number of p-values in each bootstrap.
+   int      num_lambda,     // Number of lambda values to consider.
+   float    max_lambda,      // Maximum lambda value to consider.
    ARRAY_T* p_values)
 {
   int num_pvalues = get_array_length(p_values);
@@ -99,13 +98,13 @@ double estimate_pi_zero
   sort_array(FALSE, p_values);
 
   // Allocate various arrays.
-  ARRAY_T* pi_zeroes = allocate_array(NUM_LAMBDA);
-  ARRAY_T* mean_squared_errors = allocate_array(NUM_LAMBDA);
+  ARRAY_T* pi_zeroes = allocate_array(num_lambda);
+  ARRAY_T* mean_squared_errors = allocate_array(num_lambda);
 
   // Step through the requested lambdas.
   int i_lambda;
-  for (i_lambda = 0; i_lambda < NUM_LAMBDA; i_lambda++) {
-    double lambda = ((double)(i_lambda + 1) / (double)NUM_LAMBDA) * MAX_LAMBDA;
+  for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
+    double lambda = ((double)(i_lambda + 1) / (double)num_lambda) * MAX_LAMBDA;
 
     // Get a simple estimate of pi_zero with a fixed lambda.
     double pi_zero = estimate_pi_zero_fixed_lambda(lambda, p_values);
@@ -130,12 +129,12 @@ double estimate_pi_zero
 
     // Create an array of bootstrapped p-values.
     ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values, 
-						    NUM_BOOTSTRAP_SAMPLES);
+						    num_bootstrap_samples);
     sort_array(FALSE, bootstrapped_pvalues);
 
-    for (i_lambda = 0; i_lambda < NUM_LAMBDA; i_lambda++) {
+    for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
       double lambda = ((double)(i_lambda + 1) 
-		       / (double)NUM_LAMBDA) * MAX_LAMBDA;
+		       / (double)num_lambda) * MAX_LAMBDA;
 
       // Get a simple estimate of pi_zero with a fixed lambda.
       double pi_zero = estimate_pi_zero_fixed_lambda(lambda, 
@@ -153,12 +152,16 @@ double estimate_pi_zero
   // Find the lambda with the minimal error.
   int best_lambda_index = 0;
   double minimal_error = get_array_item(0, mean_squared_errors);
-  for (i_lambda = 1; i_lambda < NUM_LAMBDA; i_lambda++) {
+  for (i_lambda = 1; i_lambda < num_lambda; i_lambda++) {
     double this_error = get_array_item(i_lambda, mean_squared_errors);
     if (this_error < minimal_error) {
       best_lambda_index = i_lambda;
       minimal_error = this_error;
     }
+  }
+  if (verbosity >= DUMP_VERBOSE) {
+    fprintf(stderr, "Minimal error = %g\n", minimal_error);
+    fprintf(stderr, "Index of best lambda = %d\n", best_lambda_index);
   }
 
   // Use the corresponding pi_zero.
@@ -184,10 +187,18 @@ double estimate_pi_zero
  *
  * The total_values parameter may be larger than the number of values
  * stored in the array of p-values, but then pi_zero cannot be estimated.
+ *
+ * N.B. The max_lambda parameter is currently ignored.  The code uses
+ * the MAX_LAMBDA macro instead.  It turns out that the results change
+ * significantly if this is used as a variable rather than a macro.
  *************************************************************************/
 void compute_qvalues
   (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
    BOOLEAN_T use_pi_zero,      // Estimate pi_zero; else just use 1.0.
+   int       num_bootstraps,   // How many bootstraps to perform.
+   int       num_bootstrap_samples, // Number of p-values in each bootstrap.
+   int       num_lambda,      // Number of lambda values to consider.
+   float     max_lambda,       // Maximum lambda value to consider.
    int       total_values,     // Total number of values.
    ARRAY_T*  pvalues)
 {
@@ -224,7 +235,11 @@ void compute_qvalues
       fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MIN_SAMPLES);
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
     } else {
-      pi_zero = estimate_pi_zero(NUM_BOOTSTRAPS, pvalues);
+      pi_zero = estimate_pi_zero(num_bootstraps,
+				 num_bootstrap_samples,
+				 num_lambda,
+				 max_lambda,
+				 pvalues);
     }
   }
 
@@ -260,8 +275,8 @@ void compute_qvalues
 #include "simple-getopt.h"
 VERBOSE_T verbosity = INVALID_VERBOSE;
 
-#define MAX_LINE 1000
-#define MAX_PVALUES 100000
+#define MAX_LINE 1000               // Longest allowed input line.
+#define MAX_PVALUES 1000000         // Maximum allowed number of input lines.
 
 int main
   (int    argc,
@@ -270,14 +285,16 @@ int main
 
   // Default parameter settings.
   BOOLEAN_T compute_fdr = FALSE;  // By default, compute p-value.
-  BOOLEAN_T estimate_pi_zero = FALSE; // By default, compute q-value, not just FDR.
+  BOOLEAN_T use_pi_zero = FALSE; // By default, compute q-value, not just FDR.
+  int       num_bootstraps = NUM_BOOTSTRAPS;
   long      seed = time(0);
   verbosity = NORMAL_VERBOSE;
 
-  const int num_options = 4;
+  const int num_options = 5;
   cmdoption const options[] = {
     { "pi-zero", NO_VALUE },
     { "fdr", NO_VALUE},
+    { "bootstraps", REQUIRED_VALUE },
     { "seed", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE }
   };
@@ -289,7 +306,8 @@ int main
   strcat(usage, "   Options:\n");
   strcat(usage, "     --pi-zero\n");
   strcat(usage, "     --fdr\n");
-  strcat(usage, "     --seed <int>\n");
+  strcat(usage, "     --bootstraps <int> (default=1000)\n");
+  strcat(usage, "     --seed <int> (default from clock)\n");
   strcat(usage, "     --verbosity 1|2|3|4 (default = 2)\n");
   strcat(usage, "\n");
 
@@ -311,9 +329,11 @@ int main
     }
 
     if (strcmp(option_name, "pi-zero") == 0) {
-      estimate_pi_zero = TRUE;
+      use_pi_zero = TRUE;
     } else if (strcmp(option_name, "fdr") == 0) {
       compute_fdr = TRUE;
+    } else if (strcmp(option_name, "bootstraps") == 0) {
+      num_bootstraps = atoi(option_value);
     } else if (strcmp(option_name, "seed") == 0) {
       seed = atoi(option_value);
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -374,7 +394,14 @@ int main
   copy_array(pvalues, qvalues);
 
   // Compute q-values.
-  compute_qvalues(compute_fdr, estimate_pi_zero, get_array_length(qvalues), qvalues);
+  compute_qvalues(compute_fdr, 
+		  use_pi_zero,
+		  NUM_BOOTSTRAPS, //num_bootstraps,
+		  NUM_BOOTSTRAP_SAMPLES, //get_array_length(qvalues),
+		  NUM_LAMBDA, //MIN(NUM_LAMBDA, get_array_length(qvalues) / 100),
+		  MAX_LAMBDA,
+		  get_array_length(qvalues),
+		  qvalues);
 
   // Print to stdout.
   for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {

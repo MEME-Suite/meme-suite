@@ -259,7 +259,13 @@ static void convert_tomtom_p_to_q
   ARRAY_T* pvalues = get_object_list_scores(output_list);
 
   // Convert p-values to q-values.
-  compute_qvalues(FALSE, TRUE, get_array_length(pvalues), pvalues);
+  compute_qvalues(FALSE,
+		  TRUE,
+		  NUM_BOOTSTRAPS,
+		  NUM_BOOTSTRAP_SAMPLES,
+		  NUM_LAMBDA,
+		  MAX_LAMBDA,
+		  get_array_length(pvalues), pvalues);
   ARRAY_T* qvalues = pvalues;
 
   // Traverse the list of matches.
@@ -277,7 +283,7 @@ static void convert_tomtom_p_to_q
     index++;
   }
 
-} // Function select_strand
+} // Function convert_tomtom_p_to_q
 
 
 /**************************************************************************
@@ -307,7 +313,6 @@ static void select_strand
     if (my_match->target_id[0] == '+') {
       my_match->orientation = '+';
     }
-    // FIXME: Shouldn't I check for '-' explicitly?
 
     // Make a new ID that removes the orientation.
     char new_target_id[MAX_MOTIF_ID_LENGTH+1];
@@ -324,7 +329,7 @@ static void select_strand
       // Add this match to the new list.
       store_object((void*)match_copy, NULL, my_match->pvalue, final_output);
 
-      // Remember that we'vse seen this target already.
+      // Remember that we've seen this target already.
       add_string(new_target_id, completed_ids);
     }
 

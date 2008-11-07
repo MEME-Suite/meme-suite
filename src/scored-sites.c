@@ -261,7 +261,14 @@ void convert_pvalues_to_qvalues
   }
 
   // Convert them to q-values.
-  compute_qvalues(FALSE, TRUE, site_list->total_sites, pvalues);
+  compute_qvalues(FALSE, 
+		  TRUE, 
+		  NUM_BOOTSTRAPS,
+		  NUM_BOOTSTRAP_SAMPLES,
+		  NUM_LAMBDA,
+		  MAX_LAMBDA,
+		  site_list->total_sites,
+		  pvalues);
 
   // Put them back into the list.
   for (i_site = 0; i_site < num_sites; i_site++) {

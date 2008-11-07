@@ -25,7 +25,14 @@ START_TEST(test_qvalue) {
   set_array_item(0, 0.01, pvalues);
   set_array_item(1, 0.10, pvalues);
   set_array_item(2, 0.50, pvalues);
-  compute_qvalues(FALSE, FALSE, 3, pvalues);
+  compute_qvalues(FALSE, // compute_fdr
+		  FALSE, // use_pi_zero
+		  NUM_BOOTSTRAPS,
+		  NUM_BOOTSTRAP_SAMPLES,
+		  NUM_LAMBDA,
+		  MAX_LAMBDA,
+		  3, // total_values
+		  pvalues);
   // 0.01 * 3 / 1 = 0.03
   fail_if(!(almost_equal(get_array_item(0, pvalues), 0.03, SLOP)));
   // 0.10 * 3 / 2 = 0.15
@@ -37,7 +44,14 @@ START_TEST(test_qvalue) {
   set_array_item(0, 0.02, pvalues);
   set_array_item(1, 0.03, pvalues);
   set_array_item(2, 0.04, pvalues);
-  compute_qvalues(FALSE, FALSE, 3, pvalues);
+  compute_qvalues(FALSE, 
+		  FALSE, // use_pi_zero
+		  NUM_BOOTSTRAPS,
+		  NUM_BOOTSTRAP_SAMPLES,
+		  NUM_LAMBDA,
+		  MAX_LAMBDA,
+		  3, // total_values
+		  pvalues);
   fail_if(get_array_item(0, pvalues) != 0.04); // 0.02 * 3 / 1 = 0.06  -> 0.04
   fail_if(get_array_item(1, pvalues) != 0.04); // 0.03 * 3 / 2 = 0.045 -> 0.04
   fail_if(get_array_item(2, pvalues) != 0.04); // 0.04 * 3 / 3 = 0.04  -> 0.04
@@ -146,7 +160,12 @@ START_TEST(test_qvalue) {
   set_array_item(98, 0.0327, pvalues);
   set_array_item(99, 0.624, pvalues);
 
-  double pi_zero = estimate_pi_zero(100, pvalues);
+  double pi_zero = estimate_pi_zero(100,
+				    NUM_BOOTSTRAP_SAMPLES,
+				    NUM_LAMBDA,
+				    MAX_LAMBDA,
+				    pvalues);
+
   fprintf(stderr, "pi_zero=%g\n", pi_zero);
   fail_if(!almost_equal(pi_zero, 0.830105, 0.00001));
   free_array(pvalues);
