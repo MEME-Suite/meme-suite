@@ -482,8 +482,9 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
     }
 
     // Read the alignment
+    int ref_seq_index = 0;
     ALIGNMENT_T* alignment = 
-      read_alignment_from_file(filename, TRUE, remove_allgap_seqs);
+      read_alignment_from_file(filename, TRUE, remove_allgap_seqs, &ref_seq_index);
     STRING_LIST_T* alignment_species = get_species_names(alignment);
 
     // Try to retrieve the counts so far for this list of species.
@@ -924,8 +925,10 @@ static ALIGNMENT_T* remove_allgap_sequences(ALIGNMENT_T* alignment)
  ****************************************************************************/
 ALIGNMENT_T* read_alignment_from_file
   (char *filename, 
-  BOOLEAN_T sort,
-  BOOLEAN_T remove_allgap_seqs)
+   BOOLEAN_T sort,
+   BOOLEAN_T remove_allgap_seqs,
+   int* ref_seq_index
+  )
 {
   int i;
 
@@ -939,6 +942,8 @@ ALIGNMENT_T* read_alignment_from_file
 
     // Sort the sequences by name.
     STRING_LIST_T* alignment_species = get_species_names(alignment);
+    // Store the name of the reference sequence.
+    char *ref_name = get_nth_string(*ref_seq_index, alignment_species);
     sort_string_list(alignment_species); 	// keep species alphabetical
     for (i=0; i<num_sequences; i++) { 
       char *name = get_nth_string(i, alignment_species);
@@ -946,6 +951,9 @@ ALIGNMENT_T* read_alignment_from_file
     }
     myfree(alignment->sequences);
     alignment->sequences = sequences;
+
+    // Find the new index of the reference sequence.
+    *ref_seq_index = get_index_in_string_list(ref_name, alignment_species);
   }
 
   if (remove_allgap_seqs) {

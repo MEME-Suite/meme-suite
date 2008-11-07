@@ -69,6 +69,8 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T use_file_list = FALSE;
   BOOLEAN_T use_halpern_bruno = FALSE;
+  int ref_seq_index = 0;  // Which sequence provides reference coords.
+  //FIXME: Eventually, above should be accessible via a command-line switch.
   char* bg_filename = NULL;
   char *output_dirname = "motiph_out";
   char* ustar_label = NULL;	// TLB; create uniform star tree
@@ -493,10 +495,15 @@ int main(int argc, char *argv[]) {
     int file_index;
     for(file_index = 0; file_index < num_filenames; file_index++) { 
 
+      int current_ref_seq_index = ref_seq_index;
+
       // Get the next alignment, removing any all-gap sequences and sorting
       // species alphabetically.
       char* filename = get_nth_string(file_index, filenames);
-      ALIGNMENT_T* alignment = read_alignment_from_file(filename, TRUE, TRUE);
+      ALIGNMENT_T* alignment = read_alignment_from_file(filename, 
+							TRUE, // Sort?
+							TRUE, // Remove gaps?
+							&current_ref_seq_index);
       if (verbosity >= NORMAL_VERBOSE) {
 	fprintf(stderr, "Read alignment from %s.\n", filename);
       }
@@ -525,6 +532,7 @@ int main(int argc, char *argv[]) {
         write_tree(trimmed_tree, stderr);
       }
       STRING_LIST_T* tree_species = make_leaf_list(trimmed_tree);
+      sort_string_list(tree_species); 	// keep species alphabetical
 
       // Trim the alignment, eliminating species not in this tree.
       ALIGNMENT_T* trimmed_alignment = remove_alignment_seqs(tree_species, alignment);
@@ -640,10 +648,13 @@ int main(int argc, char *argv[]) {
 
       // Build a table for converting the index into the alignment 
       // to an index into ungapped reference sequence.
-      int* coord_conv_table = make_alignment_to_seq_table(0, trimmed_alignment);
+      int* coord_conv_table = make_alignment_to_seq_table(
+          current_ref_seq_index,
+					trimmed_alignment
+        );
 
       n_scored += score_sequence_in_alignment(
-        0, 
+        current_ref_seq_index, 
         trimmed_alignment, 
         motif->id,
         NULL, // tree

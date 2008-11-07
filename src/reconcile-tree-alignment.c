@@ -35,7 +35,12 @@ int main
   char* out_alignment_filename = argv[4];
 
   // Read the alignment.
-  ALIGNMENT_T* in_alignment = read_alignment_from_file(in_alignment_filename, FALSE, FALSE);
+  ALIGNMENT_T* in_alignment = read_alignment_from_file(
+    in_alignment_filename, 
+    FALSE, // sort by species name
+    FALSE, // remove gaps
+    NULL   // pointer to ref_seq_index not used
+  );
   fprintf(stderr, "Read alignment of %d sequences and %d columns.\n",
 	  get_num_aligned_sequences(in_alignment),
 	  get_alignment_length(in_alignment));

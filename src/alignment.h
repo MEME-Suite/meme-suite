@@ -159,8 +159,10 @@ ALIGNMENT_T* remove_alignment_seqs
  ****************************************************************************/
 ALIGNMENT_T* read_alignment_from_file
   (char *filename, 
-  BOOLEAN_T sort,
-  BOOLEAN_T remove_allgap_seqs);
+   BOOLEAN_T sort,
+   BOOLEAN_T remove_allgap_seqs,
+   int* ref_seq_index
+  );
 
 /*************************************************************************
  * Print an alignment in PHYLIP format.

@@ -48,6 +48,8 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T output_pthresh_set = FALSE;
   BOOLEAN_T output_qthresh_set = FALSE;
+  int ref_seq_index = 0;  // Which sequence provides reference coords.
+  //FIXME: Eventually, above should be accessible via a command-line switch.
   char *output_dirname = "shadow_out";
   char* bg_filename = NULL;
   int selected_motif_index = 0;
@@ -323,7 +325,12 @@ int main(int argc, char *argv[]) {
 
     // Get the next alignment.
     char* filename = get_nth_string(file_index, filenames);
-    ALIGNMENT_T* alignment = read_alignment_from_file(filename, FALSE, FALSE);
+    ALIGNMENT_T* alignment = read_alignment_from_file(
+      filename, 
+      FALSE, // Sort by species name
+      FALSE, // Remove gaps
+      NULL // don't update index to reference sequence
+    );
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Read alignment from %s.\n", filename);
     }
@@ -359,7 +366,7 @@ int main(int argc, char *argv[]) {
 
     // Build a table for converting the index into the alignment 
     // to an index into ungapped reference sequence.
-    int* coord_conv_table = make_alignment_to_seq_table( 0, trimmed_alignment);
+    int* coord_conv_table = make_alignment_to_seq_table(ref_seq_index, trimmed_alignment);
 
     // Build the background model using the equilibrium frequencies
     // from the alignment and the background mutation rate.
@@ -425,7 +432,7 @@ int main(int argc, char *argv[]) {
       }
 
       score_sequence_in_alignment(
-        0, // Use 1st seq in alignment.
+        ref_seq_index,
         trimmed_alignment, 
         "shadow", // motif_id
         NULL, // tree
@@ -448,7 +455,7 @@ int main(int argc, char *argv[]) {
     // No pvalues; don't precompute and store scores.  Much slower.
     else {
       score_sequence_in_alignment(
-				0, // Use 1st seq in alignment.
+				ref_seq_index,
 				trimmed_alignment,
 				"shadow", // motif ID (FIXME?)
 				trimmed_tree,
