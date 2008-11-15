@@ -323,13 +323,15 @@ int main(int argc, char *argv[]) {
   int file_index;
   for(file_index = 0; file_index < num_filenames; file_index++) {
 
+    int current_ref_seq_index = ref_seq_index;
+
     // Get the next alignment.
     char* filename = get_nth_string(file_index, filenames);
     ALIGNMENT_T* alignment = read_alignment_from_file(
       filename, 
-      FALSE, // Sort by species name
+      TRUE, // Sort by species name
       FALSE, // Remove gaps
-      NULL // don't update index to reference sequence
+      &current_ref_seq_index // update index to reference sequence
     );
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, "Read alignment from %s.\n", filename);
@@ -348,6 +350,7 @@ int main(int argc, char *argv[]) {
       write_tree(trimmed_tree, stderr);
     }
     STRING_LIST_T* tree_species = make_leaf_list(trimmed_tree);
+    sort_string_list(tree_species); 	// keep species alphabetical
 
     // Trim the alignment, eliminating species not in this tree.
     ALIGNMENT_T* trimmed_alignment = remove_alignment_seqs(tree_species, alignment);
@@ -355,6 +358,7 @@ int main(int argc, char *argv[]) {
     alignment = NULL;
     free_string_list(tree_species);
     alignment_species = get_species_names(trimmed_alignment);
+    sort_string_list(alignment_species);	// sort species alphabetically
 
     // Take background freq. from alignment if no background file specified.
     if (bg_freqs == NULL) {
@@ -366,7 +370,7 @@ int main(int argc, char *argv[]) {
 
     // Build a table for converting the index into the alignment 
     // to an index into ungapped reference sequence.
-    int* coord_conv_table = make_alignment_to_seq_table(ref_seq_index, trimmed_alignment);
+    int* coord_conv_table = make_alignment_to_seq_table(current_ref_seq_index, trimmed_alignment);
 
     // Build the background model using the equilibrium frequencies
     // from the alignment and the background mutation rate.
@@ -432,7 +436,7 @@ int main(int argc, char *argv[]) {
       }
 
       score_sequence_in_alignment(
-        ref_seq_index,
+        current_ref_seq_index,
         trimmed_alignment, 
         "shadow", // motif_id
         NULL, // tree
