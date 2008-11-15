@@ -842,7 +842,7 @@ ALIGNMENT_T* remove_alignment_seqs
       num_final++;
     } else {
       if (verbosity >= NORMAL_VERBOSE) {
-	fprintf(stderr, "Removing %s from alignment.\n", this_species);
+        fprintf(stderr, "Removing %s from alignment.\n", this_species);
       }
     }
   }
