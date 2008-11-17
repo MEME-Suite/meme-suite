@@ -61,6 +61,6 @@ fi
 
 cp /usr/share/libtool/ltmain.sh config
 autoheader
-automake -Wno-portability -a -c 
+automake -a -c 
 autoconf
 
