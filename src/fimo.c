@@ -306,6 +306,8 @@ static void fimo_score_sequence(
   char*           feature_type,
   char*           seq_name,
   double          pthresh,
+  MATRIX_T*       pssm,
+  ARRAY_T*        pv_lookup,
   SCANNED_SEQUENCE_T* scanned_seq
 )
 {
@@ -325,19 +327,6 @@ static void fimo_score_sequence(
   char* window_seq = (char *) mm_malloc(sizeof(char) * (motif->length + 1));
   window_seq[motif->length] = '\0';
   
-  // Build PSSM for motif
-  MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
-
-  // Build tables to translate log-odds scores to p-values
-  scale_pssm(pssm, 100);
-  ARRAY_T* pv_lookup = NULL;
-  pv_lookup = get_pv_lookup(
-    pssm, 
-    100,
-    get_num_cols(pssm), 
-    bg_freqs
-  );
-
   // Get a character for the strand.
   char strand = 0;
   if (motif->id!= NULL) {
@@ -414,8 +403,6 @@ static void fimo_score_sequence(
     }
   }
 
-  free_array(pv_lookup);
-  free_matrix(pssm); 
   myfree(window_seq);
 }
 
@@ -835,6 +822,7 @@ int main(int argc, char *argv[]) {
     MOTIF_T* motif = &(motifs[motif_index]);
     char* motif_id = get_motif_id(motif);
     char* bare_motif_id = motif_id;
+
     // Drop the strand indicator from the motif id
     if (*bare_motif_id == '+' || *bare_motif_id == '-') {
       bare_motif_id++;
@@ -851,6 +839,33 @@ int main(int argc, char *argv[]) {
         motif_id,
         motif->length
         );
+    }
+
+    // Build PSSM for motif and tables to p-value calculation.
+    MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
+    scale_pssm(pssm, 100);
+    ARRAY_T* pv_lookup = NULL;
+    pv_lookup = get_pv_lookup(
+			      pssm, 
+			      100,
+			      get_num_cols(pssm), 
+			      bg_freqs
+			      );
+
+    // If required, do the same for the reverse complement motif.
+    MOTIF_T* rev_motif = NULL;
+    MATRIX_T* rev_pssm = NULL;
+    ARRAY_T* rev_pv_lookup = NULL;
+    if (options.scan_both_strands) {
+      rev_motif = &(motifs[num_motifs + motif_index]);
+      rev_pssm = build_motif_pssm(motif, bg_freqs);
+      scale_pssm(rev_pssm, 100);
+      pv_lookup = get_pv_lookup(
+				rev_pssm, 
+				100,
+				get_num_cols(rev_pssm), 
+				bg_freqs
+				);
     }
 
     // Open the FASTA file for reading.
@@ -899,6 +914,8 @@ int main(int argc, char *argv[]) {
           options.motif_name, 
           seq_name, 
           options.pthresh,
+          pssm,
+          pv_lookup,
           scanned_seq
         );
 
@@ -907,7 +924,6 @@ int main(int argc, char *argv[]) {
           if (verbosity >= DUMP_VERBOSE) {
             fprintf(stderr, "Scoring reverse strand.\n");
           }
-          MOTIF_T* rev_motif = &(motifs[num_motifs + motif_index]);
           fimo_score_sequence(
             sequence,
             rev_motif, 
@@ -915,6 +931,8 @@ int main(int argc, char *argv[]) {
             options.motif_name, 
             seq_name, 
             options.pthresh,
+	    pssm,
+	    pv_lookup,
             scanned_seq
           );
         }
@@ -924,6 +942,12 @@ int main(int argc, char *argv[]) {
       }  // All sequences parsed
 
       fclose(fasta_file);
+
+      // Free memory associated with this motif.
+      free_array(pv_lookup);
+      free_matrix(pssm); 
+      free_array(rev_pv_lookup);
+      free_matrix(rev_pssm);
 
       // Compute q-values, if requested.
       if (options.compute_qvalues) {
