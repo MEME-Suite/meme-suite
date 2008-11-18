@@ -704,7 +704,7 @@
     <xsl:param name="input_sequence"/>
     <xsl:param name="output_sequence"/>
     <xsl:choose>
-      <xsl:when select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]) = 1">
+      <xsl:when test="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]) = 1">
       </xsl:when>
     </xsl:choose>
       <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence[@name=$sequence_name]">
