@@ -128,14 +128,15 @@ extern int main(
   if (datafile == NULL) {
     fprintf(stderr, "You must specify a data file or 'stdin'\n");
     exit(1);
-  } else if (strcmp(datafile, "stdin")) {
+  } else if ((strcmp(datafile, "stdin") == 0) || 
+	     (strcmp(datafile, "-") == 0)) {
+    data_file = stdin;
+  } else {
     data_file = fopen(datafile, "r");
     if (data_file == NULL) {
       fprintf(stderr, "Cannot open file '%s'\n", datafile);
       exit(1);
     }
-  } else {
-    data_file = stdin;
   }
 
   /* initialize counts of letters and codons used */
