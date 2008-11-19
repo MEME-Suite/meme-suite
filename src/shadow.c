@@ -424,10 +424,10 @@ int main(int argc, char *argv[]) {
 
       // Build tables to translate log-odds scores to p-values
       ARRAY_T* pv_lookup = NULL;
-      scale_pssm(pssm, 100);
+      scale_pssm(pssm, PSSM_RANGE);
       pv_lookup = get_pv_lookup(
         pssm, 
-        100,
+        PSSM_RANGE,
         get_num_cols(pssm), 
         alignment_col_probs 
       );
