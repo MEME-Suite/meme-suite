@@ -925,10 +925,10 @@ int main(int argc, char *argv[]) {
     if (options.scan_both_strands) {
       rev_motif = &(motifs[num_motifs + motif_index]);
       rev_pssm = build_motif_pssm(motif, bg_freqs);
-      scale_pssm(rev_pssm, 100);
+      scale_pssm(rev_pssm, PSSM_RANGE);
       pv_lookup = get_pv_lookup(
 				rev_pssm, 
-				100,
+				PSSM_RANGE,
 				get_num_cols(rev_pssm), 
 				bg_freqs
 				);
