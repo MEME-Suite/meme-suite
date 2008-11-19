@@ -342,40 +342,39 @@ extern SEQ_T *gendb(
 #include "simple-getopt.h"
 
 int main(int argc, char **argv) {
-  int nseqs=SEQS, min=LOWEST, max=HIGHEST, seed=0;
-  BOOLEAN_T type = 0;			/* 0=protein, 1=dna, 2=codons */
-					// 3=dna w/0 ambigs 4=protein w/0 ambigs
-  BOOLEAN_T dummy = FALSE;		/* don't print dummy sequence */
-  char *bfile = NULL;      		/* no Markov model file */
-  int use_order = -1;			// Use order defined in bfile.
+
+  // Defaults for command line options.
+  char* bfile     = NULL;               // Background file.
+  int seed        = 0;                  // For random numbers.
+  int min         = LOWEST;             // Minimum sequence length.
+  int max         = HIGHEST;            // Maximum sequence length.
+  int use_order   = -1;			// Use order defined in bfile.
+  BOOLEAN_T type  = 0;			// (See usage statement.)
+  BOOLEAN_T dummy = FALSE;		// Don't print dummy sequence.
 
   // Define command line options.
+  const int num_options = 7;
   cmdoption const options[] = {
-    {"seed", REQUIRED_VALUE},
-    {"numseqs", REQUIRED_VALUE},
+    {"bfile",  REQUIRED_VALUE},
+    {"seed",   REQUIRED_VALUE},
     {"minseq", REQUIRED_VALUE},
     {"maxseq", REQUIRED_VALUE},
-    {"bg", REQUIRED_VALUE},
-    {"order", REQUIRED_VALUE},
-    {"type", REQUIRED_VALUE},
-    {"dummy", NO_VALUE},
-    {"help", NO_VALUE},
+    {"order",  REQUIRED_VALUE},
+    {"type",   REQUIRED_VALUE},
+    {"dummy",  NO_VALUE}
   };
-	int option_count = 9;
-	int option_index = 0;
-
-	simple_setopt(argc, argv, option_count, options);
+  int option_index = 0;
+  simple_setopt(argc, argv, num_options, options);
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcpy(usage, "USAGE: gendb [options]\n");
+  strcpy(usage, "USAGE: gendb [options] <numseqs> <bg file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
-  strcat(usage, "     --seed <int>\n");
-  strcat(usage, "     --numseqs <int> number of sequences\n");
+  strcat(usage, "     --bfile <file>\n");
+  strcat(usage, "     --seed <int> (default=0)\n");
   strcat(usage, "     --minseq <int> (default=50)\n");
   strcat(usage, "     --maxseq <int> (default=2000)\n");
-  strcat(usage, "     --bg <file>\n");
   strcat(usage, "     --order <int> use Markov model of given order\n");
   strcat(usage, "     --type 0|1|2|3|4\n");
   strcat(usage, "            0=protein (default)\n");
@@ -384,14 +383,12 @@ int main(int argc, char **argv) {
   strcat(usage, "            3=dna w/o ambiguous characters\n");
   strcat(usage, "            4=protein w/o ambiguous characters\n");
   strcat(usage, "     --dummy\n");
-  strcat(usage, "     --help\n");
-
 
   // Parse the command line.
   while (1) { 
     int c = 0;
-    char* option_name;
-    char* option_value;
+    char* option_name = NULL;
+    char* option_value = NULL;
     const char* message = "";
 
     // Read the next option, and break if we're done.
@@ -402,26 +399,28 @@ int main(int argc, char **argv) {
       die("Error processing command line options (%s)\n", message);
     }
 
-    if (strcmp(option_name, "seed") == 0) {
+    if (strcmp(option_name, "bfile") == 0) {
+      bfile = option_value;
+    } else if (strcmp(option_name, "seed") == 0) {
       seed = atoi(option_value);
-    } else if (strcmp(option_name, "numseqs") == 0) {
-      nseqs = (int)atof(option_value);
     } else if (strcmp(option_name, "minseq") == 0) {
       min = (int)atof(option_value);
     } else if (strcmp(option_name, "maxseq") == 0) {
       max = (int)atof(option_value);
-    } else if (strcmp(option_name, "bg") == 0) {
-      bfile = option_value;
     } else if (strcmp(option_name, "order") == 0) {
       use_order = atoi(option_value);
     } else if (strcmp(option_name, "type") == 0) {
       type = atoi(option_value);
     } else if (strcmp(option_name, "dummy") == 0) {
       dummy = TRUE;
-    } else if (strcmp(option_name, "help") == 0) {
-      die(usage);
     }
   }
+  if (option_index + 1 != argc) {
+    fprintf(stderr, usage);
+    exit(EXIT_FAILURE);
+  }
+  int nseqs = atoi(argv[option_index]);
+  fprintf(stderr, "Generating %d sequences.\n", nseqs);
 
   // Print dummy sequence if asked to.
   if (dummy) {
