@@ -18,7 +18,9 @@
       </p>
       <p><b>Input:</b></p>
       <ul>
-        <li>A file in <a href="fasta-format.html">FASTA format</a></li>
+        <li>A file in <a href="fasta-format.html">FASTA format</a>.
+        If the filename is given as "-", then the program reads from
+        standard input.</li>
       </ul>
       <p><b>Output:</b></p>
       <ul>
