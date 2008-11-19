@@ -63,6 +63,8 @@ typedef struct options {
   int num_seqs;     // Number of sequences in FASTA file
   int num_residues; // Number of residues in FASTA file
 
+  char* pval_lookup_filename;   // Print p-value lookup table.
+
 } FIMO_OPTIONS_T;
 
 /***********************************************************************
@@ -75,7 +77,7 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 12;
+  const int num_options = 13;
   cmdoption const fimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
@@ -88,7 +90,8 @@ static void process_command_line(
     {"output-qthresh", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
     {"text", NO_VALUE},
-    {"verbosity", REQUIRED_VALUE}
+    {"verbosity", REQUIRED_VALUE},
+    {"pval-lookup", REQUIRED_VALUE} // This option is hidden from users.
   };
 
   int option_index = 0;
@@ -142,6 +145,7 @@ static void process_command_line(
   options->num_residues = 0;
 
   options->selected_motifs = new_string_list();
+  options->pval_lookup_filename = NULL;
   verbosity = 2;
 
   simple_setopt(argc, argv, num_options, fimo_options);
@@ -210,11 +214,20 @@ static void process_command_line(
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
+
+    else if (strcmp(option_name, "pval-lookup") == 0) {
+      options->pval_lookup_filename = option_value;
+    }
   }
 
   // Check that qvalue options are consistent
   if (options->compute_qvalues == FALSE && options->output_qthresh_set == TRUE) {
     die("The --no-qvalue option cannot be used with the --output-qthresh options");
+  }
+
+  // Turn off q-values if text only.
+  if (options->text_only == TRUE) {
+    options->compute_qvalues = FALSE;
   }
 
   // Must have sequence and motif file names
@@ -300,6 +313,7 @@ static MATRIX_T* build_motif_pssm(
  * site in the sequence using the given nucleotide frequencies.
  *************************************************************************/
 static void fimo_score_sequence(
+  BOOLEAN_T       text_only,
   SEQ_T*          seq,
   MOTIF_T*        motif,
   ARRAY_T*        bg_freqs,
@@ -392,13 +406,26 @@ static void fimo_score_sequence(
           start = seq_index + 1;
           stop = seq_index + motif->length;
         }
-        MATCHED_ELEMENT_T *element = 
-          allocate_matched_element(start, stop, window_seq, scanned_seq);
-        set_matched_element_score(element, get_unscaled_score(scaled_log_odds, motif->length));
-        set_matched_element_pvalue(element, pvalue);
+	if (text_only) {
+	  fprintf(stdout, "%s", get_motif_id(motif));
+	  fprintf(stdout, "\t%s", get_seq_name(seq));
+	  fprintf(stdout, "\t%d", start);
+	  fprintf(stdout, "\t%d", stop);
+	  fprintf(stdout, "\t%g",
+		  get_unscaled_score(scaled_log_odds, motif->length));
+	  fprintf(stdout, "\t%g", pvalue);
+	  fprintf(stdout, "\t%s\n", window_seq);
+	} else {
+	  MATCHED_ELEMENT_T *element = 
+	    allocate_matched_element(start, stop, window_seq, scanned_seq);
+	  set_matched_element_score(element, get_unscaled_score(scaled_log_odds, motif->length));
+	  set_matched_element_pvalue(element, pvalue);
+	}
       } 
       else {
-        add_scanned_sequence_scanned_element(scanned_seq);
+	if (!text_only) {
+	  add_scanned_sequence_scanned_element(scanned_seq);
+	}
       }
     }
   }
@@ -758,11 +785,23 @@ int main(int argc, char *argv[]) {
    **********************************************/
   process_command_line(argc, argv, &options);
 
-
   // Create cisml data structure for recording results
-  CISML_T *cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
-  set_cisml_site_pvalue_cutoff(cisml, options.pthresh);
-  set_cisml_site_qvalue_cutoff(cisml, options.qthresh);
+  CISML_T *cisml = NULL;
+  if (!options.text_only) {
+    allocate_cisml("fimo", options.meme_filename, options.seq_filename);
+    set_cisml_site_pvalue_cutoff(cisml, options.pthresh);
+    set_cisml_site_qvalue_cutoff(cisml, options.qthresh);
+  }
+
+  // Open the output file for the p-value lookup table, if requested.
+  FILE* pval_lookup_file = NULL;
+  if (options.pval_lookup_filename != NULL) {
+    if (open_file(options.pval_lookup_filename, "w", FALSE, 
+		  "p-value lookup table",
+		  "p-value lookup table", &pval_lookup_file) == 0) {
+      exit(EXIT_FAILURE);
+    }
+  }
 
   /**********************************************
    * Read the motifs.
@@ -813,6 +852,18 @@ int main(int argc, char *argv[]) {
     assert(num_motifs_after_rc == (2 * num_motifs));
   }
 
+  // Print the text-only header line.
+  if (options.text_only) {
+    fprintf(stdout, "Motif");
+    fprintf(stdout, "\tSeq");
+    fprintf(stdout, "\tStart");
+    fprintf(stdout, "\tStop");
+    fprintf(stdout, "\tLog-odds");
+    fprintf(stdout, "\tp-value");
+    fprintf(stdout, "\tSite\n");
+  }
+
+
   /**************************************************************
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
@@ -829,8 +880,11 @@ int main(int argc, char *argv[]) {
     }
 
     // Create cisml pattern and add to cisml record
-    PATTERN_T *pattern = allocate_pattern(bare_motif_id, bare_motif_id);
-    add_cisml_pattern(cisml, pattern);
+    PATTERN_T* pattern = NULL;
+    if (!options.text_only) {
+      pattern = allocate_pattern(bare_motif_id, bare_motif_id);
+      add_cisml_pattern(cisml, pattern);
+    }
 
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
@@ -851,6 +905,18 @@ int main(int argc, char *argv[]) {
 			      get_num_cols(pssm), 
 			      bg_freqs
 			      );
+    if (options.pval_lookup_filename != NULL) {
+      // Print the cumulative lookup table.
+      print_array(pv_lookup, 8, 6, TRUE, pval_lookup_file);
+
+      // Also print the non-cumulative version.
+      int i;
+      for (i = 1; i < get_array_length(pv_lookup); i++) {
+	fprintf(pval_lookup_file, "%g ", 
+		get_array_item(i-1, pv_lookup) - get_array_item(i, pv_lookup));
+      }
+      fprintf(pval_lookup_file, "\n");
+    }
 
     // If required, do the same for the reverse complement motif.
     MOTIF_T* rev_motif = NULL;
@@ -898,9 +964,12 @@ int main(int argc, char *argv[]) {
         }
 
         // Create a scanned_sequence record and record it in pattern.
-        SCANNED_SEQUENCE_T *scanned_seq = 
-          allocate_scanned_sequence(seq_name, seq_name, pattern);
-        set_scanned_sequence_length(scanned_seq, seq_length);
+        SCANNED_SEQUENCE_T* scanned_seq = NULL;
+	if (!options.text_only) {	
+	  scanned_seq = 
+	    allocate_scanned_sequence(seq_name, seq_name, pattern);
+	  set_scanned_sequence_length(scanned_seq, seq_length);
+	}
         
         if (verbosity >= DUMP_VERBOSE) {
           fprintf(stderr, "Scoring forward strand.\n");
@@ -908,6 +977,7 @@ int main(int argc, char *argv[]) {
 
         // Score the forward strand.
         fimo_score_sequence(
+          options.text_only,		    
           sequence,
           motif, 
           bg_freqs, 
@@ -925,6 +995,7 @@ int main(int argc, char *argv[]) {
             fprintf(stderr, "Scoring reverse strand.\n");
           }
           fimo_score_sequence(
+            options.text_only,		    
             sequence,
             rev_motif, 
             bg_freqs, 
@@ -965,10 +1036,7 @@ int main(int argc, char *argv[]) {
   } // All motifs parsed
 
   // Write out results
-  if (options.text_only) {
-    print_cisml_as_text(cisml);
-  }
-  else {
+  if (!options.text_only) {
     print_fimo_results(
       cisml, 
       &options,
@@ -988,7 +1056,12 @@ int main(int argc, char *argv[]) {
   free_array(bg_freqs);
   free_string_list(options.selected_motifs);
   myfree(options.command_line);
-  free_cisml(cisml);
+  if (!options.text_only) {
+    free_cisml(cisml);
+  }
+  if (options.pval_lookup_filename != NULL) {
+    fclose(pval_lookup_file);
+  }
 
   return(0);
 }
