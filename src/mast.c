@@ -104,7 +104,7 @@ BOOLEAN debug = FALSE;		/* turn on debugging features */
 #define MAXIDLINES 10
 
 /* number of different integral score values */
-#define RANGE 100
+#define MAST_RANGE 100
 
 /* macro to copy one open file to another; noop if file NULL */
 #define copy_file(in_file, out_file) \
@@ -491,7 +491,7 @@ extern int main (int argc, char *argv[])
 
   /* get the motifs and parse the ordering and spacing diagram */
   nmotifs = get_motifs(xlate_dna, nlogodds, alphabet, blast_alphabet, perm,
-    shuffle, min_ev, umotifs, mlist, motifs, los, back, RANGE);
+    shuffle, min_ev, umotifs, mlist, motifs, los, back, MAST_RANGE);
 
   /* get list of motifs that should be removed */
   nbad = get_bad_motifs(MAXCORR, nmotifs, los, bad_list);
@@ -530,11 +530,11 @@ extern int main (int argc, char *argv[])
   if (motif_file) kmotifs = read_motifs(fdata, motif_file, motif, 0, &dummy);
 
   /*
-    calculate p-values of all integer score values in range [0...w*RANGE] 
+    calculate p-values of all integer score values in range [0...w*MAST_RANGE] 
   */
   Resize(pv, nmotifs, double *);
   for (i=0, error=FALSE; i<nmotifs; i++) {
-    pv[i] = calc_pssm_cdf(los[i]->w, los[i]->alen, RANGE, los[i]->logodds, back);
+    pv[i] = calc_pssm_cdf(los[i]->w, los[i]->alen, MAST_RANGE, los[i]->logodds, back);
     if (!pv[i]) {
       fprintf(stderr, "There is something wrong with motif %d\n", los[i]->name);
       error = TRUE;
@@ -555,7 +555,7 @@ extern int main (int argc, char *argv[])
      sort them by p-value in ascending order 
   */
   seqs = get_scores(dna, stype, xlate_dna, fdata, fsave, los, nmotifs, 
-    RANGE, pv, sonly, lump, use_seq_comp, e_max,
+    MAST_RANGE, pv, sonly, lump, use_seq_comp, e_max,
     kmotifs, motif, status, min_seqs, &nseqs, &residues, &n_hits
   );
 
@@ -1491,7 +1491,7 @@ static SORT_SEQ *get_scores(
     if (seq->Pvalue * (*nseqs) > e_max) continue;	
 
     /*
-      calculate p-values of all integer score values in range [0...w*RANGE] 
+      calculate p-values of all integer score values in range [0...w*MAST_RANGE] 
     */
     Resize(pv, nmotifs, double *);
     for (j=0; j<nmotifs; j++) {

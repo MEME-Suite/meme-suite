@@ -612,10 +612,10 @@ int main(int argc, char *argv[]) {
         remove_matrix_row(0, pssm);
 
         // Build tables to translate log-odds scores to p-values
-        scale_pssm(pssm, RANGE);
+        scale_pssm(pssm, PSSM_RANGE);
         pv_lookup = get_pv_lookup(
           pssm, 
-          RANGE,
+          PSSM_RANGE,
           get_num_cols(pssm),
           alignment_col_freqs
         );

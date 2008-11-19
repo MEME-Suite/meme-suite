@@ -449,10 +449,10 @@ static void set_up_pssm_and_pvalue(
     // Convert background to non-log form.
     ARRAY_T *background = allocate_array(get_array_length(the_hmm->background));
     convert_to_from_log_array(FALSE, the_hmm->background, background);
-    scale_pssm(start_state->pssm, RANGE);
+    scale_pssm(start_state->pssm, PSSM_RANGE);
     start_state->pvalues = get_pv_lookup(
       start_state->pssm,
-      RANGE,
+      PSSM_RANGE,
       get_alph_size(ALPH_SIZE),
       background
     );

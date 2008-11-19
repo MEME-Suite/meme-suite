@@ -897,11 +897,11 @@ int main(int argc, char *argv[]) {
 
     // Build PSSM for motif and tables to p-value calculation.
     MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
-    scale_pssm(pssm, 100);
+    scale_pssm(pssm, PSSM_RANGE);
     ARRAY_T* pv_lookup = NULL;
     pv_lookup = get_pv_lookup(
 			      pssm, 
-			      100,
+			      PSSM_RANGE,
 			      get_num_cols(pssm), 
 			      bg_freqs
 			      );

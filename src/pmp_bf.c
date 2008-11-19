@@ -348,7 +348,7 @@ int main(int argc, char *argv[]) {
     // Compute and print the score distribution under the background model
     // and under the (position-dependent) motif model.
     //
-    int range = RANGE;
+    int range = PSSM_RANGE;
     range = 10000;	// 10^4 gives same result as 10^5, but 10^3 differs
     scale_pssm(pssm, range);
 

@@ -5,7 +5,7 @@
 //
 // Range of integral score values for a PSSM column.
 //
-#define RANGE 100
+#define PSSM_RANGE 100
 
 //
 // Macros to convert between scaled score and raw score.

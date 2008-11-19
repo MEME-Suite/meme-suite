@@ -66,7 +66,7 @@ static char *yesno[] = {"no", "yes"};
 static char *stars = NULL;
 
 /* number of different integral score values for computing p-values */
-#define RANGE 100
+#define PVAL_RANGE 100
 
 /* stepsize and size of smoothing window for get_q */
 #define NSTEPS 100
@@ -491,9 +491,9 @@ extern void print_results(
   for (i=0; i<alength; i++) RND(back[i], 3, rounded_back[i]);
 
   /* create a table of p-values and store it in the array */
-  /*pv[imotif] = calc_cdf(los[imotif], RANGE, dataset->back);*/
+  /*pv[imotif] = calc_cdf(los[imotif], PVAL_RANGE, dataset->back);*/
   pv[imotif] = calc_pssm_cdf(
-    los[imotif]->w, los[imotif]->alen-1, RANGE,
+    los[imotif]->w, los[imotif]->alen-1, PVAL_RANGE,
     los[imotif]->logodds, rounded_back
   );
 
@@ -571,7 +571,7 @@ extern void print_results(
   Create an an LO structure from the logodds matrix;
   include 'X' in the alphabet.
   PSSM is scaled by 100 rounded to the nearest integer,
-  and then rescaled to RANGE.
+  and then rescaled to PVAL_RANGE.
 */
 /**********************************************************************/
 static LO *create_lo(
@@ -601,7 +601,7 @@ static LO *create_lo(
   // make like when we print it out!
   for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = NINT(100*logodds(i,j));
   //for (i=0; i<w; i++) for(j=0; j<lo->alen; j++) lo->logodds(i,j) = logodds(i,j);
-  scale_lo(&lo, 1, RANGE);        /* scale */
+  scale_lo(&lo, 1, PVAL_RANGE);        /* scale */
   make_double_lo(&lo, 1); /* make a double-letter logodds matrix */
 
   return(lo);
