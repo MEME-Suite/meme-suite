@@ -39,6 +39,7 @@ COMMON_BUILT_DOC = \
 COMMON_DOC = \
   meme.dtd \
   meme-format.html \
+  meme-install.html \
   meme-suite-logo.js \
   meme-suite.css \
   overview.html \

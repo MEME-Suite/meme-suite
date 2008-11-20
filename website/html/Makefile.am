@@ -72,7 +72,6 @@ MEME_FILES = \
   meme-faq.html \
   meme-input.html \
   meme-intro.html \
-  meme-install.html \
   motif_discovery.html \
   motif-format.html \
   motif_search.html \
