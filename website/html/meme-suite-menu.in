@@ -20,7 +20,7 @@
 */
 
 if (!window.html_path) {
-  var html_path = './'
+  var html_path = '@URL@'
 }
 var meme_contact = '@CONTACT@'
 var glam2_web = 'http://bioinformatics.org.au/glam2'
@@ -62,8 +62,8 @@ var TREE_ITEMS = [
               ],
            ],
            ['Motif Comparison', html_path+'doc/tomtom.html'],
-           ['Release Notes', html_path+'release_notes.html'],
-           ['Installation Guide', html_path+'meme-install.html'],
+           ['Release Notes', html_path+'doc/release-notes.html'],
+           ['Installation Guide', html_path+'doc/meme-install.html'],
            ['FAQ', html_path+'general-faq.html'],
            ['Publications', html_path+'papers.html'],
          ],
