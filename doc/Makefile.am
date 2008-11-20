@@ -41,7 +41,8 @@ COMMON_DOC = \
   meme-format.html \
   meme-suite-logo.js \
   meme-suite.css \
-  overview.html
+  overview.html \
+  release_notes.html
 
 if MEME
 

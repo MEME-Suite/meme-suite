@@ -77,7 +77,6 @@ MEME_FILES = \
   motif-format.html \
   motif_search.html \
   papers.html \
-  release_notes.html \
   submit.html
 
 # These files must be built from the corresponding .in files

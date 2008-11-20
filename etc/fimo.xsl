@@ -43,8 +43,12 @@
         <xsl:call-template name="version"/>
         <xsl:call-template name="database_and_motifs"/>
         <xsl:call-template name="high_scoring_motif_occurrences"/>
+        <!-- Diagrams and annotations break for long sequences 
+        (H. sap. chr21 for example -->
+        <!--
         <xsl:call-template name="motif_diagrams"/>
         <xsl:call-template name="annotations"/>
+        -->
         <xsl:call-template name="debugging_information"/>
         <xsl:call-template name="button_help"/>
       </body>
