@@ -42,7 +42,7 @@ COMMON_DOC = \
   meme-suite-logo.js \
   meme-suite.css \
   overview.html \
-  release_notes.html
+  release-notes.html
 
 if MEME
 
@@ -156,7 +156,6 @@ METAMEME_DOC = alphabets.html \
   meta-meme.gif \
   mhmm-output.html \
   mhmmscan.html \
-  release-notes.html \
   sdsc.gif \
   select-star-species.html \
   standards.html \
