@@ -32,7 +32,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 static ARRAY_T* read_bg_from_file(char* bg_filename);
 static ARRAY_T* read_bg_from_alignment(
-  ALIGNMENT_T* alignment, 
+  ALIGNMENT_T* alignment,
   MODEL_TYPE_T model_type
 );
 
@@ -114,8 +114,8 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from alignment)\n");
   strcat(usage, "     --no-pvalue (default false)\n");
   strcat(usage, "     --no-qvalue (default false)\n");
-  strcat(usage, "     --o <output dir> (default=fimo_out\n"); 
-  strcat(usage, "     --oc <output dir> (default=fimo_out\n"); 
+  strcat(usage, "     --o <output dir> (default=fimo_out\n");
+  strcat(usage, "     --oc <output dir> (default=fimo_out\n");
   strcat(usage, "     --output-pthresh <float> (default 1e-4)\n");
   strcat(usage, "     --text\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)]\n");
@@ -127,7 +127,7 @@ int main(int argc, char *argv[]) {
     die("Error processing command line options: option name too long.\n");
   }
 
-  while (TRUE) { 
+  while (TRUE) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -141,39 +141,39 @@ int main(int argc, char *argv[]) {
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    
+
     if (strcmp(option_name, "bg") == 0){
       bg_rate = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
-    } 
+    }
     else if (strcmp(option_name, "fg") == 0){
       fg_rate = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "gap") == 0){
       if (strcmp(option_value, "skip") == 0) {
         gap_support = SKIP_GAPS;
-      } 
+      }
       else if (strcmp(option_value, "fixed") == 0) {
         gap_support = FIXED_GAP_COST;
-      } 
+      }
       else if (strcmp(option_value, "wildcard") == 0) {
         gap_support = WILDCARD_GAP;
-      } 
+      }
       else if (strcmp(option_value, "minimum") == 0) {
         gap_support = MIN_GAPS;
-      } 
+      }
       else {
         die("Unknown gap handling method: %s\n", option_value);
       }
-    } 
+    }
     else if (strcmp(option_name, "gap-cost") == 0) {
       gap_cost = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "list") == 0){
       use_file_list = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "model") == 0) {
       if (strcmp(option_value, "jc") == 0) {
         model_type = JC_MODEL;
@@ -194,50 +194,50 @@ int main(int argc, char *argv[]) {
       } else {
         die("Unknown model: %s\n", option_value);
       }
-    } 
+    }
     else if (strcmp(option_name, "no-pvalue") == 0){
       compute_pvalues = FALSE;
       compute_qvalues = FALSE;
-    } 
+    }
     else if (strcmp(option_name, "no-qvalue") == 0){
       compute_qvalues = FALSE;
-    } 
+    }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       output_dirname = option_value;
       allow_clobber = FALSE;
-    } 
+    }
     else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       output_dirname = option_value;
       allow_clobber = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "output-pthresh") == 0){
       output_pthresh = atof(option_value);
       output_qthresh = 1.0;
       output_pthresh_set = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "output-qthresh") == 0){
       output_qthresh = atof(option_value);
       output_pthresh = 1.0;
       output_qthresh_set = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "text") == 0){
       text_only = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "transition-transervsion") == 0){
         transition_transversion = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "verbosity") == 0){
         verbosity = atoi(option_value);
     }
   }
 
   // Check that pvalue and qvalue options are consistent
-  if (compute_pvalues == FALSE 
+  if (compute_pvalues == FALSE
     && (output_pthresh_set == TRUE || output_qthresh_set == TRUE)) {
     die(
       "The --no-pvalue option cannot be used with the\n"
@@ -252,7 +252,7 @@ int main(int argc, char *argv[]) {
   if (argc != option_index + 2) {
     fprintf(stderr, usage);
     exit(EXIT_FAILURE);
-  } 
+  }
 
   set_alphabet(verbosity, "ACGT");
 
@@ -291,7 +291,7 @@ int main(int argc, char *argv[]) {
   free_string_list(tree_ids);
 
   /**********************************************
-   * Determine the background frequencies if 
+   * Determine the background frequencies if
    * background file provided.
    **********************************************/
   ARRAY_T* bg_freqs = NULL;
@@ -328,7 +328,7 @@ int main(int argc, char *argv[]) {
     // Get the next alignment.
     char* filename = get_nth_string(file_index, filenames);
     ALIGNMENT_T* alignment = read_alignment_from_file(
-      filename, 
+      filename,
       TRUE, // Sort by species name
       FALSE, // Remove gaps
       &current_ref_seq_index // update index to reference sequence
@@ -365,10 +365,10 @@ int main(int argc, char *argv[]) {
       bg_freqs = read_bg_from_alignment(trimmed_alignment, model_type);
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(stderr, "Read background frequencies from alignment.\n");
-      } 
+      }
     }
 
-    // Build a table for converting the index into the alignment 
+    // Build a table for converting the index into the alignment
     // to an index into ungapped reference sequence.
     int* coord_conv_table = make_alignment_to_seq_table(current_ref_seq_index, trimmed_alignment);
 
@@ -398,7 +398,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Create a scanned_sequence record and record it in pattern.
-    SCANNED_SEQUENCE_T *scanned_seq = 
+    SCANNED_SEQUENCE_T *scanned_seq =
       allocate_scanned_sequence(filename, filename, pattern);
     set_scanned_sequence_length(scanned_seq, get_alignment_length(trimmed_alignment));
 
@@ -407,18 +407,18 @@ int main(int argc, char *argv[]) {
       // Build PSSM for motiph
       MATRIX_T* pssm = build_alignment_pssm(
         alignment_species,
-        window_size + 1, 
-        models, 
-        trimmed_tree, 
+        window_size + 1,
+        models,
+        trimmed_tree,
         gap_support
       );
       if (verbosity >= HIGH_VERBOSE) {
         fprintf(stderr, "Created PSSM.\n");
       }
 
-      // The first row of the matrix contains the  probabilities for 
+      // The first row of the matrix contains the  probabilities for
       // the alignment columns given the background model
-      ARRAY_T* alignment_col_probs = allocate_array(get_num_cols(pssm)); 
+      ARRAY_T* alignment_col_probs = allocate_array(get_num_cols(pssm));
       copy_array(get_matrix_row(0, pssm), alignment_col_probs);
       remove_matrix_row(0, pssm);
 
@@ -426,10 +426,10 @@ int main(int argc, char *argv[]) {
       ARRAY_T* pv_lookup = NULL;
       scale_pssm(pssm, PSSM_RANGE);
       pv_lookup = get_pv_lookup(
-        pssm, 
+        pssm,
         PSSM_RANGE,
-        get_num_cols(pssm), 
-        alignment_col_probs 
+        get_num_cols(pssm),
+        alignment_col_probs
       );
       if (verbosity >= HIGH_VERBOSE) {
         fprintf(stderr, "Created p-value lookup table.\n");
@@ -437,11 +437,11 @@ int main(int argc, char *argv[]) {
 
       score_sequence_in_alignment(
         current_ref_seq_index,
-        trimmed_alignment, 
+        trimmed_alignment,
         "shadow", // motif_id
         NULL, // tree
         window_size,
-        models, 
+        models,
         NULL, // background frequencies
         pssm,
         pv_lookup,
@@ -453,7 +453,7 @@ int main(int argc, char *argv[]) {
       );
       free_array(alignment_col_probs);
       free_array(pv_lookup);
-      free_matrix(pssm); 
+      free_matrix(pssm);
     }
 
     // No pvalues; don't precompute and store scores.  Much slower.
@@ -498,13 +498,14 @@ int main(int argc, char *argv[]) {
   }
   else {
     print_full_results(
-      cisml, 
-      output_dirname, 
+      cisml,
+      output_dirname,
       "shadow.xml",
       "shadow.html",
       "shadow.txt",
       "shadow.gff",
-      allow_clobber
+      allow_clobber,
+      TRUE
     );
   }
 
@@ -522,11 +523,11 @@ int main(int argc, char *argv[]) {
 ARRAY_T* read_bg_from_file(char* bg_filename) {
 
   FILE* bg_file = NULL;
-  if (open_file(bg_filename, "r", TRUE, "background", 
+  if (open_file(bg_filename, "r", TRUE, "background",
                 "background nucleotide frequencies", &bg_file) == 0) {
     die("Couldn't open the file %s.\n", bg_filename);
   }
-  
+
   // Read four nucleotide frequencies from file
   const int bufsize = 80;
   char line[bufsize];
@@ -591,7 +592,7 @@ ARRAY_T* read_bg_from_file(char* bg_filename) {
   Determine the background nucleotide frequenices from an alignment.
  ********************************************************************/
 static ARRAY_T* read_bg_from_alignment(
-  ALIGNMENT_T* alignment, 
+  ALIGNMENT_T* alignment,
   MODEL_TYPE_T model_type
 )
 {

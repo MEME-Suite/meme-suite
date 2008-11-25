@@ -250,6 +250,16 @@ fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
+# OpenMP support
+AC_MSG_CHECKING(whether to enable OpenMP multithreading support)
+AC_ARG_ENABLE(openmp, [  --enable-openmp          Enable on OpenMP multithreading support (default disabled)], enable_openmp=$enableval, enable_openmp=no)
+if test "x$enable_openmp" = "xyes"; then
+	AC_MSG_RESULT(yes)
+	OPENMP_CFLAGS="$CFLAGS -fopenmp"
+else
+	AC_MSG_RESULT(no)
+fi
+
 AC_ARG_ENABLE(webservice,
 		[  --enable-webservice=/path/to/build.xml		Deploy the MEME service on an existing Opal installation],
 		[	if test "x$enableval" = "xyes"; then
@@ -309,6 +319,13 @@ AC_ARG_WITH(
     [METAMEME_URL=$withval],
     [METAMEME_URL="$URL"])
 
+# set go server url
+AC_ARG_WITH(
+    goserver_url,
+    [  --with-url=URL Set url for the Gene Ontology website. Default http://amigo.geneontology.org],
+    [GOSERVER_URL=$withval],
+    [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/"])
+    
 # set meme user 
 AC_ARG_WITH(
     user,
@@ -404,6 +421,7 @@ AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
 AC_SUBST(METAMEME_URL)
+AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
 AC_SUBST(METAMEME_CONTACT)
 AC_SUBST(MEME_USER)
@@ -451,6 +469,7 @@ AC_CONFIG_FILES([Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
     tests/motiph/Makefile \
+    tests/gomo/Makefile \
     tests/tomtom/Makefile \
     tests/scaffold/Makefile \
     website/Makefile \
@@ -499,6 +518,7 @@ echo \
   MPILIBDIR                   ${MPILIBDIR}
   MPIFLAGS                    ${MPIFLAGS}
   MPIRUN                      ${MPI_CMD}
+  OpenMP Support:             ${enable_openmp}
   MEME URL:                   ${URL}
   MEME WEB DIRECTORY:         ${WEBDIR}
   MEME CONTACT:               ${CONTACT}
@@ -506,6 +526,7 @@ echo \
   METAMEME URL:               ${METAMEME_URL}
   METAMEME WEB DIRECTORY:     ${METAMEME_WEBDIR}
   METAMEME CONTACT:           ${METAMEME_CONTACT}
+  GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
   CONVERT:                    ${CONVERT}
   DOT:                        ${DOT}

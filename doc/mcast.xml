@@ -1,25 +1,20 @@
 <?xml-stylesheet type='text/xsl' href='options.xsl'?>
 <html>
-<head>
-<title>mcast - a motif search tool</title>
-<style>
-  code {
-    font-size: 15px
-  }
-  td {
-    text-align: center
-  }
-  th {
-    text-align: center
-  }
-</style>
-</head>
-<body>
-<h1><img height="81" width="444" src="meta-meme.gif"/></h1>
-<center><h1>mcast</h1></center>
-<b>Usage:</b> 
-<blockquote>
-<code>mcast [options] &lt;motifs&gt; &lt;database&gt;</code>
+	<head>
+		<title>mcast - a motif search tool</title>
+		<style> code { font-size: 15px } td { text-align: center } th {
+			text-align: center } </style>
+	</head>
+	<body>
+		<h1>
+			<img height="81" width="444" src="meta-meme.gif" />
+		</h1>
+		<center>
+			<h1>mcast</h1>
+		</center>
+		<b>Usage:</b>
+		<blockquote>
+			<code>mcast [options] &lt;motifs&gt; &lt;database&gt;</code>
 </blockquote>
 <p>
 <b>Description:</b>

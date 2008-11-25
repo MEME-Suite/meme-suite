@@ -6,7 +6,7 @@
  * $Id$
 */
 
-// hash_table.h 
+// hash_table.h
 //
 //
 // HASH TABLE object definitions
@@ -23,11 +23,12 @@
 #define MAX_BINS 10000000 // 10 million
 
 /* hash table entry */
-typedef struct hash_table_entry HASH_TABLE_ENTRY; 
+typedef struct hash_table_entry HASH_TABLE_ENTRY;
 struct hash_table_entry {
-  char *key1;			/* character key */ 
-  int key2;			/* integer key */
+  char *key1;			/* character key */
+  int key2;				/* integer key */
   int hash_value;		// hash value of <keq1, key2>
+  void* value;			/* the value assigned to a key (optional)*/
   HASH_TABLE_ENTRY *next;	/* link to collision list */
   HASH_TABLE_ENTRY *prev;	/* backward link in collision list */
 };
@@ -62,9 +63,31 @@ BOOLEAN hash_insert_str(
   HASH_TABLE ht			/* the hash table */
 );
 
+void* hash_get_entry_value(
+  HASH_TABLE_ENTRY *hte         /* hash table entry of interes */
+);
+
+void hash_set_entry_value(
+  void* value,					/* the value */
+  HASH_TABLE_ENTRY *hte         /* hash table entry to equip with an value */
+);
+
 BOOLEAN hash_insert(
   char *key1,    	/* character key */
   int key2,		/* integer key */
+  HASH_TABLE ht         /* the hash table */
+);
+
+BOOLEAN hash_insert_str_value(
+  char *key1,			/* character key */
+  void *value,			/* the value */
+  HASH_TABLE ht			/* the hash table */
+);
+
+BOOLEAN hash_insert_value(
+  char *key1,    		/* character key */
+  int key2,				/* integer key */
+  void *value,			/* the value */
   HASH_TABLE ht         /* the hash table */
 );
 
@@ -92,4 +115,4 @@ HASH_TABLE_ENTRY *hash_lookup_str(
   int *hash_value		// hash value of key
 );
 
-#endif 
+#endif

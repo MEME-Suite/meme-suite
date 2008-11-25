@@ -32,7 +32,7 @@ struct seq {
 /****************************************************************************
  * Allocate one sequence object.
  ****************************************************************************/
-SEQ_T* allocate_seq 
+SEQ_T* allocate_seq
   (char* name,
    char* description,
    int   offset,
@@ -248,12 +248,12 @@ BOOLEAN_T is_complete
 
 
 /***************************************************************************
- * Add or remove Xs from either side of the sequence. 
+ * Add or remove Xs from either side of the sequence.
  ***************************************************************************/
 static void add_flanking_xs
   (SEQ_T* sequence)
 {
-  char*  new_seq = NULL;         // Pointer to copy of the sequence. 
+  char*  new_seq = NULL;         // Pointer to copy of the sequence.
 
   new_seq = (char*)mm_calloc(sequence->length + 3, sizeof(char));
   strcpy(&(new_seq[1]), sequence->sequence);
@@ -270,7 +270,7 @@ static void add_flanking_xs
 void remove_flanking_xs
   (SEQ_T* sequence)
 {
-  char*  new_seq;         // Copy of the sequence. 
+  char*  new_seq;         // Copy of the sequence.
 
   new_seq = (char*)mm_calloc(sequence->length - 1, sizeof(char));
   strncpy(new_seq, &(sequence->sequence[1]), sequence->length - 2);
@@ -297,26 +297,26 @@ void remove_flanking_xs
 void prepare_sequence
   (SEQ_T* sequence)
 {
-  int    i_seq;           // Index in the sequence. 
-  int    badchar = 0;     // Number of characters converted. 
+  int    i_seq;           // Index in the sequence.
+  int    badchar = 0;     // Number of characters converted.
   char*  alphabet = get_alphabet(TRUE);
 
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
-    // Make sure the sequence is uppercase. 
+    // Make sure the sequence is uppercase.
     if (islower((int)(sequence->sequence)[i_seq])) {
       (sequence->sequence)[i_seq] = toupper((int)(sequence->sequence)[i_seq]);
     }
 
-    // Convert non-alphabetic characters to ambiguous. 
+    // Convert non-alphabetic characters to ambiguous.
     if (strchr(alphabet, (sequence->sequence)[i_seq]) == NULL) {
-      fprintf(stderr, "%c -> %c\n", (sequence->sequence)[i_seq], 
+      fprintf(stderr, "%c -> %c\n", (sequence->sequence)[i_seq],
 	      get_any_char());
       (sequence->sequence)[i_seq] = get_any_char();
       badchar++;
     }
   }
 
-  // Tell the user about the conversions. 
+  // Tell the user about the conversions.
   if (badchar) {
     fprintf(stderr, "Warning: converted %d non-alphabetic ", badchar);
     fprintf(stderr, "characters to %c in sequence %s.\n", get_any_char(),
@@ -326,10 +326,10 @@ void prepare_sequence
   // Add flanking X's.
   add_flanking_xs(sequence);
 
-  // Make the integer sequence. 
+  // Make the integer sequence.
   sequence->intseq = (int *)mm_malloc(sizeof(int) * get_seq_length(sequence));
   for (i_seq = 0; i_seq < get_seq_length(sequence); i_seq++) {
-    (sequence->intseq)[i_seq] 
+    (sequence->intseq)[i_seq]
       = alphabet_index((sequence->sequence)[i_seq], alphabet);
   }
 
@@ -347,7 +347,7 @@ void prepare_sequence
     // set cumulative counts at rest of postitions
     for (i_seq = 1; i_seq < len; i_seq++) {
       c = (sequence->sequence)[i_seq];
-      (sequence->gc)[i_seq] = (c == 'G' || c == 'C') ? 
+      (sequence->gc)[i_seq] = (c == 'G' || c == 'C') ?
         (sequence->gc)[i_seq-1] + 1 : (sequence->gc)[i_seq-1];
     }
   }
@@ -374,7 +374,7 @@ void shift_sequence
   sequence->sequence = smaller_sequence;
   sequence->offset += offset;
   sequence->length -= offset;
-  
+
   // Free the integer version.
   myfree(sequence->intseq);
   sequence->intseq = NULL;
@@ -452,7 +452,7 @@ void set_sequence_weights
 
   /* Read the weights from a file. */
   else {
-    if (open_file(weight_filename, "r", FALSE, "weight", "weights", 
+    if (open_file(weight_filename, "r", FALSE, "weight", "weights",
 		  &weight_file) == 0)
       exit(1);
     read_array(weight_file, weights);
@@ -474,9 +474,9 @@ void set_sequence_weights
 
 
 /****************************************************************************
- *  Return an array containing the frequencies in the sequence for each 
- *  character of the alphabet. Characters not in the alphabet are not 
- *  counted. 
+ *  Return an array containing the frequencies in the sequence for each
+ *  character of the alphabet. Characters not in the alphabet are not
+ *  counted.
  ****************************************************************************/
 ARRAY_T* get_sequence_freqs
   (SEQ_T* seq)
@@ -488,7 +488,7 @@ ARRAY_T* get_sequence_freqs
   int total_bases = 0;
   int* num_bases = NULL;
   ARRAY_T* freqs = NULL;
-  
+
   // Initialize counts for each character in the alphabet
   alph_size = get_alph_size(ALPH_SIZE);
   num_bases = mm_malloc(alph_size * sizeof(int));
@@ -516,10 +516,49 @@ ARRAY_T* get_sequence_freqs
   return freqs;
 }
 
+/**********************************************************************
+  shuffle_sequence()
+
+  shuffle a given sequences based on their content
+**********************************************************************/
+void shuffle_sequence(
+  SEQ_T* seq,		/* original sequence IN */
+  unsigned int seed,	/* seed IN */
+  SEQ_T** target	/* target sequence OUT */
+){
+	srand(seed);
+	assert(*target==NULL);
+	// reset target if not null
+	if (*target != NULL){
+		free_seq(*target);
+	}
+
+	*target = allocate_seq(get_seq_name(seq),"shuffled",get_seq_offset(seq),get_raw_sequence(seq));
+	char *raw = get_raw_sequence(*target);
+
+	/* copy original in temp string */
+	char* tmp = (char*)mm_calloc(get_seq_length(seq)+1,sizeof(char));
+	strcpy(tmp,get_raw_sequence(seq));
+	tmp[get_seq_length(seq)]='\0';
+
+	int i,j;
+	char *ss;
+	char *dd;
+	for(j=0,i=get_seq_length(seq);i>0;i--){
+		// Pick a random number in the range:
+		int pick = rand() % i;
+		raw[j++] = tmp[pick];
+		// "shift" routine here eliminates the "picked" base from the _src string:
+		// dd starts at the picked position: ss is one beyond that:
+		for( dd = tmp+pick , ss = dd + 1 ; *dd ; *dd++=*ss++ );
+	}
+	myfree(tmp);
+}
+
 /****************************************************************************
  * Free one sequence object.
  ****************************************************************************/
-void free_seq 
+void free_seq
   (SEQ_T* a_sequence)
 {
   if (a_sequence == NULL) {

@@ -1,0 +1,7 @@
+# <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
+,,,,-----Upstream Sequences-----,,,
+scer_1000,no,yes,yes,S.cerevisiae (upstream),Upstream sequences (-750 to -1) for <I>S.cerevisiae</I>.,-1000,0
+mus_1000,no,yes,yes,Mus musulus (upstream),Upstream sequences (-1000 to +0) for <I>Mus musulus</I>.,-1000,0
+human_1000,no,yes,yes,Homo sapiens sapiens (upstream),Upstream sequences (-1000 to +0) for <I>Homo sapiens sapiens</I>.,-1000,0
+gallus_1000,no,yes,yes,Gallus Gallus (upstream),Upstream sequences (-1000 to +0) for <I>Gallus Gallus</I>.,-1000,0
+ecoliK12_500,no,yes,yes,E.coli K12 (upstream),Upstream sequence () for <I>E.coli K12</I>,-500,0

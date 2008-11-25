@@ -1,0 +1,73 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>FIMO - Introduction</title>
+    <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="body">
+    <table class="maintable">
+      <tr>
+        <td class="menubase">
+          <div id="menu">
+            <script src="meme-suite-menu.js" type="text/javascript"></script>
+          </div>
+        </td>
+        <td class="maintablewidth">
+          <div id="main">
+            <script src="doc/meme-suite-logo.js" type="text/javascript"></script>
+            <noscript>
+              <h1>MEME Suite</h1>
+              The MEME Suite web application requires the use of JavaScript
+              <br />
+              Javascript doesn't seem to be available on your browser.
+            </noscript>
+            <h1>GOMO -- Gene Ontology for Motifs Tool</h1>
+            <p>
+              The name GOMO stands for "Gene Ontology for Motifs" 
+            </p>
+            <p>
+            
+						<p>
+							Gene Ontology provides a controlled vocabulary to describe gene
+							and gene product attributes in any organism.</p>
+						<p>
+							Given the assumption closely related species share a common 
+							regulatory map and that regulatory regions are subject to evolutionary 
+							pressure, GOMO attempts to find enriched Gene Ontology terms 
+							in the set of target genes that seem to be regulated by a given motif.</p>
+						</p>
+						<p>
+							Gomo takes a set of sequences, all scored by the given motif
+							and a mapping of these sequences to the GO-terminology of a particular
+							species or set of related species and returns a list of 
+							significantly associated terms in the	set of identified 
+							target-sequences of this motif. E-values are reported for each GO-term
+							as well as q-values obtained from the p-values following the method of
+							Benjamini and Hochberg (where "q-value" is defined as the minimal
+							false discovery rate at which a given GO-term occurrence is deemed
+							significant). The program reports all motif occurrences that receive
+							E-values smaller than a specified threshold.</p>
+						</p>
+						<p>
+							The webservice is using Average Motif Affinity (AMA) as a scoring
+							algorithm and takes as input a
+							<a href="./doc/meme-format.html">MEME output file</a>, 
+              containing the descriptions of one or more motifs, and 
+							the species of interest. The results of AMA are passed to GOMO  
+							in order to associate enriched GO-terms with the motif.
+            </p>
+            <p>
+              GOMO returns a list of GO-terms which are significantly
+							associated with target genes of the motif, sorted by E-value.
+            </p>
+            <script src="template-footer.js" type="text/javascript"></script>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+

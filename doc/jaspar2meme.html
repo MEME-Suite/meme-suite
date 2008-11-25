@@ -10,69 +10,46 @@ PROJECT: MEME Suite
 <body bgcolor=white>
 <blockquote>
 <h1><img height="81" width="444" src="meta-meme.gif"></h1>
-<center><h1>jaspar2meme</h1></center>
-<p><b>Usage:</b> <code>jaspar2meme [options] &lt;Jaspar directory&gt;</code></p>
+<center>
+<h1>jaspar2meme</h1>
+</center>
+<p><b>Usage:</b> <code>jaspar2meme [options] &lt;Jaspar
+directory&gt;</code></p>
 <p><b>Description:</b></p>
-Convert a directory of JASPAR files into a MEME version 3 formatted 
-file suitable for use with MAST and other MEME Suite programs.
+Convert a directory of JASPAR files into a MEME version 3 formatted file
+suitable for use with MAST and other MEME Suite programs.
 <p><b>Input:</b></p>
-<p>
-A JASPAR '.sites' file describes a motif in terms of a multiple alignment 
-of sites.  
-It contains a multiple alignment in modified FASTA format.
-Only capitalized sequence letters are part of the alignment.
-</p>
-<p>
-A JASPAR count file ('.pfm') contains a count matrix where the rows
-correspond to A, C, G and T, respectively.  
-</p>
-<p>
-A CM count file ('.cm') prefixes the rows with 'A| ', 'C| ', 'G| ' and 'T| '.
-</p>
-<p>
-A log-odds matrix and a probability matrix are output for each
-motif ('.sites') file.  The probability matrix is computed using
+<p>A JASPAR '.sites' file describes a motif in terms of a multiple
+alignment of sites. It contains a multiple alignment in modified FASTA
+format. Only capitalized sequence letters are part of the alignment.</p>
+<p>A JASPAR count file ('.pfm') contains a count matrix where the
+rows correspond to A, C, G and T, respectively.</p>
+<p>A CM count file ('.cm') prefixes the rows with 'A| ', 'C| ', 'G|
+' and 'T| '.</p>
+<p>A log-odds matrix and a probability matrix are output for each
+motif ('.sites') file. The probability matrix is computed using
 pseudo-counts consisting of the background frequency (see -bg, above)
-multiplied by the total pseudocounts (see -pseudo, above).
-The log-odds matrix uses the background frequencies in the denominator
-and is log base 2.
-</p>
+multiplied by the total pseudocounts (see -pseudo, above). The log-odds
+matrix uses the background frequencies in the denominator and is log
+base 2.</p>
 <p><b>Options:</b></p>
 <ul>
-<li>
-<code>-pfm</code>
-Read JASPAR count files (.pfm); 
-</li>
-<li>
-<code>-cm</code>
-Read count file with line labels 'A|' etc. (.cm); 
-default: site files (.sites)
-</li>
-<li>
-<code>-numbers</code>
-Use numbers instead of strings as motif IDs
-</li>
-<li>
-<code>-strands [1|2]</code>
-print  '+', '+ -'on the MEME strand line;
-default: 2 (prints '+ -')
-</li>
-<li>
-<code>-bg <bfile></code>
-file with background frequencies in
-<a href="bfile-format.html">MEME background file format</a>;
-default: uniform frequencies
-</li>
-<li>
-<code>-pseudo &lt;A&gt;<code>
-add &lt;A&gt; times background frequency to
-each count when computing letter frequencies
-default: 1
-</li>
+	<li><code>-pfm</code> Read JASPAR count files (.pfm);</li>
+	<li><code>-cm</code> Read count file with line labels 'A|' etc.
+	(.cm); default: site files (.sites)</li>
+	<li><code>-numbers</code> Use numbers instead of strings as motif
+	IDs</li>
+	<li><code>-strands [1|2]</code> print '+', '+ -'on the MEME strand
+	line; default: 2 (prints '+ -')</li>
+	<li><code>-bg <bfile></code> file with background
+	frequencies in <a href="bfile-format.html">MEME background file
+	format</a>; default: uniform frequencies</li>
+	<li><code>-pseudo &lt;A&gt;<code> add &lt;A&gt;
+	times background frequency to each count when computing letter
+	frequencies default: 1 </li>
 </ul>
 <p><b>Output:</b></p>
-Writes MEME format to standard output.
-</blockquote>
+Writes MEME format to standard output.</blockquote>
 </blockquote>
 </body>
 </html>

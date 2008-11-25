@@ -18,97 +18,95 @@
 <H1>MEME Suite Integration and System Testing</H1>
 <H2>Current Situation</H2>
 The MEME and Meta-MEME packages both contain Perl scripts that test the
-basic functionality of the core programs. The Perl scripts test the programs
-by calling them multiple times with a fixed assortment of command line
-arguments. The test output is captured in a file and compared to the
-expected output, which is stored in files distributed with the package. The
-comparison is performed using the GNU 'diff' utility. The results of 'diff'
-for meme and mast are ambiguous because the expected output contains text
-that is specific to the installation and even to the particular run of the
-program. The meme test script sets a threshold value for the number of
-differences between the observed output and the expected output. If the
-number of differences exceeds the threshold the test is deemed to have
-failed.
+basic functionality of the core programs. The Perl scripts test the
+programs by calling them multiple times with a fixed assortment of
+command line arguments. The test output is captured in a file and
+compared to the expected output, which is stored in files distributed
+with the package. The comparison is performed using the GNU 'diff'
+utility. The results of 'diff' for meme and mast are ambiguous because
+the expected output contains text that is specific to the installation
+and even to the particular run of the program. The meme test script sets
+a threshold value for the number of differences between the observed
+output and the expected output. If the number of differences exceeds the
+threshold the test is deemed to have failed.
 <H2>Goals</H2>
-We want to have testing tools that will detect changes to the MEME source
-code that break standard functions of MEME. These tests should also be
-available in the distribution package for MEME so that end users can test
-that their installation of MEME is correct. Because the MEME and Meta-MEME
-sources will be merged it would be better if we had a common tool for the
-two packages. The tests discussed here are high-level "smoke" tests.
-Eventually we will want to add low level unit tests as well, but those need
-not be part of the distribution.
+We want to have testing tools that will detect changes to the MEME
+source code that break standard functions of MEME. These tests should
+also be available in the distribution package for MEME so that end users
+can test that their installation of MEME is correct. Because the MEME
+and Meta-MEME sources will be merged it would be better if we had a
+common tool for the two packages. The tests discussed here are
+high-level "smoke" tests. Eventually we will want to add low level unit
+tests as well, but those need not be part of the distribution.
 <H2>Tools</H2>
 When we add unit tests it will be helpful to take advantage of a library
-like check (http://sourceforge.net/projects/check) that provides a scaffold
-for testing C functions and data structures. However, unit tests frameworks
-like check are too low level for the tests discussed here. DejaGnu
-(http://www.gnu.org/software/dejagnu) is a high-level testing framework and
-also offers natural integration with the autoconf and automake tools we use
-for creating the Meta-MEME distribution. Two considerations lead me to
-reject DejaGnu for this task. First, the tests would have to be written in
-the expect scripting language. Since we are trying to unify and simplify the
-MEME and Meta-MEME packages I'm reluctant to introduce yet another scripting
-language. Second, if we want to use the same tests to allow end-users to
-verify their installation we will have to require that they have installed
-tcl, expect, and dejaGnu. This seems too restrictive to me. Instead of
-moving to dejaGnu I recommend that we modify and extend the existing testing
-scripts so that the existing tests can be run for both Meme and Meta-MEME.
-This will be straight-forward for these simple tests and will immediately be
-useful for the the end-users as well.
+like check (http://sourceforge.net/projects/check) that provides a
+scaffold for testing C functions and data structures. However, unit
+tests frameworks like check are too low level for the tests discussed
+here. DejaGnu (http://www.gnu.org/software/dejagnu) is a high-level
+testing framework and also offers natural integration with the autoconf
+and automake tools we use for creating the Meta-MEME distribution. Two
+considerations lead me to reject DejaGnu for this task. First, the tests
+would have to be written in the expect scripting language. Since we are
+trying to unify and simplify the MEME and Meta-MEME packages I'm
+reluctant to introduce yet another scripting language. Second, if we
+want to use the same tests to allow end-users to verify their
+installation we will have to require that they have installed tcl,
+expect, and dejaGnu. This seems too restrictive to me. Instead of moving
+to dejaGnu I recommend that we modify and extend the existing testing
+scripts so that the existing tests can be run for both Meme and
+Meta-MEME. This will be straight-forward for these simple tests and will
+immediately be useful for the the end-users as well.
 <H2>Specification for System Testing Scripts</H2>
 Two testing scripts will be created: meme-test, and meme-test-generator.
 <pre>
 Usage: meme-test [-update] &lt;test list file&gt; &gt; &lt;test report file&gt;
 </pre>
-meme-test will read a tab-delimited list of tests from a text file, execute
-the tests, and send a report of the test results to standard output. The
-test list file will contain one test description per line, and each test
-will be described by 3 tab-delimited fields. The three fields will be:
+meme-test will read a tab-delimited list of tests from a text file,
+execute the tests, and send a report of the test results to standard
+output. The test list file will contain one test description per line,
+and each test will be described by 3 tab-delimited fields. The three
+fields will be:
 <BL>
 <LI>The name of the test
 <LI>The path to the file containing the known correct output
-<LI>The command line for the test.
-</BL>    o   
-For each test the provided command line will be run, and the output from
-that command will be compared to the file named in the 2nd field. The
--update option will be used to overwrite the existing standard files with
-the output from the tests.
-<pre>
+<LI>The command line for the test. </BL> o For each test the provided
+command line will be run, and the output from that command will be
+compared to the file named in the 2nd field. The -update option will be
+used to overwrite the existing standard files with the output from the
+tests. <pre>
 Usage: meme-test-generator [-p program] [-n <num_proc>] 
                            simple|intermediate|extensive > <test_list_file>
-</pre>
-meme-test-generator will generate a text file containing a tab-delimited
-list of tests specified by command line options. The simple, intermediate,
-and extensive keywords will determine the level of detail of the tests. By
-default tests for all the programs will be generated. If the '-p' option is
-given only tests for the program passed as the argument to '-p' will be
-generated. Multiple instances of the '-p' option can be used to select tests
-for multiple programs.
-<P>
-Initially, the scripts will be duplicated in the MEME and Meta-MEME trees,
-and then merged when the MEME and Meta-MEME trees are merged. The initial
-tests generated by meme-test-generator will duplicate the existing tests in
-the meme runtests script. Only the meme-test script and a list of basic
-tests will need to be included in the distribution.
-<P>
-There are a few problems with the existing MEME tests that should be
-addressed by the new script. The first is that there is no easy way to
-update the files containing the expected output. When a change to meme or
-mast legitimately results in a change to the expected output, all of these
-files must be updated by hand. The metatest script solves this problem by
-providing an 'update' command line option. This option should be
-incorporated in the new script. Second, the current MEME tests use the HTML
-output from MEME which is verbose and difficult for a human to read. I think
-the new script should provide separate tests for text only and HTML
-formatted output. This would make it easier to understand changes in the
-underlying content before they are hidden by the HTML formatting. Third,
-parts of the meme and mast output are site and run specific which causes
-spurious mismatches to the standard files. Some elements (such
-as the processing time) should simply be excluded from the test comparison.
-The site-specific elements could be dealt with by updating the standard
-files with site-specific information as part part of the installation
-process. This will be straight-forward once MEME is shifted to
-configure/automake for its distribution.
+</pre> meme-test-generator will generate a text file containing a
+tab-delimited list of tests specified by command line options. The
+simple, intermediate, and extensive keywords will determine the level of
+detail of the tests. By default tests for all the programs will be
+generated. If the '-p' option is given only tests for the program passed
+as the argument to '-p' will be generated. Multiple instances of the
+'-p' option can be used to select tests for multiple programs.
+<P>Initially, the scripts will be duplicated in the MEME and
+Meta-MEME trees, and then merged when the MEME and Meta-MEME trees are
+merged. The initial tests generated by meme-test-generator will
+duplicate the existing tests in the meme runtests script. Only the
+meme-test script and a list of basic tests will need to be included in
+the distribution.
+<P>There are a few problems with the existing MEME tests that should
+be addressed by the new script. The first is that there is no easy way
+to update the files containing the expected output. When a change to
+meme or mast legitimately results in a change to the expected output,
+all of these files must be updated by hand. The metatest script solves
+this problem by providing an 'update' command line option. This option
+should be incorporated in the new script. Second, the current MEME tests
+use the HTML output from MEME which is verbose and difficult for a human
+to read. I think the new script should provide separate tests for text
+only and HTML formatted output. This would make it easier to understand
+changes in the underlying content before they are hidden by the HTML
+formatting. Third, parts of the meme and mast output are site and run
+specific which causes spurious mismatches to the standard files. Some
+elements (such as the processing time) should simply be excluded from
+the test comparison. The site-specific elements could be dealt with by
+updating the standard files with site-specific information as part part
+of the installation process. This will be straight-forward once MEME is
+shifted to configure/automake for its distribution.
 </body>
 </html>

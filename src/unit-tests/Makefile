@@ -18,6 +18,7 @@
 SRC = \
   metameme-unit-tests.c \
   check-cisml.c \
+  check-gomo.c \
   check-clustalw-io.c \
   check-evomodels.c \
   check-motiph-scoring.c \
@@ -56,7 +57,7 @@ endif
 all: unittests .svnignore.old
 
 unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
-	../../libtool --mode=link  gcc -Icheck -I..  $(SRC) $(CHECK_SRC) \
+	../../libtool --mode=link  gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
 		$(MEME_LIBS) $(LIBXML2) -o unittests
 
 #Update SVN svn:ignore property

@@ -49,11 +49,17 @@ libcommon_la_SOURCES = \
   rdb-matrix.h \
   read_sequence.c \
   read_sequence.h \
+  read_csv.c \
+  read_csv.h \
+  read_tamo.c \
+  read_tamo.h \
   user.h \
   utils.c \
   utils.h \
   xml-util.c \
-  xml-util.h
+  xml-util.h \
+  zscore.c \
+  zscore.h
 
 libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -270,11 +276,12 @@ glam2mask_SOURCES= glam2_glam2mask.c \
 
 
 endif               
-
+ 
 if METAMEME
 METAMEME_LIBS = libmetameme.la
 
 METAMEME_PROGS = \
+  ama \
 	beadstring \
 	ceqlogo \
 	clustalw-io \
@@ -285,6 +292,7 @@ METAMEME_PROGS = \
 	fimo \
 	fitevd \
 	gendb \
+	gomo \
 	log-hmm \
 	meme-io \
 	mhmm-io \
@@ -297,13 +305,14 @@ METAMEME_PROGS = \
 	tomtom \
 	tree \
 	qvalue \
+	ranksum_test \
 	reconcile-tree-alignment \
 	reduce-alignment \
 	remove-alignment-gaps
 
 # Describe the dependencies and build options for each executable
 beadstring_SOURCES = beadstring.c beadstring.h
-beadstring_CFLAGS = $(AM_CFLAGS)
+beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = $(METAMEME_LIBS)
 ceqlogo_SOURCES = ceqlogo.c
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS)
@@ -326,6 +335,12 @@ fasta_io_LDADD = $(METAMEME_LIBS)
 fimo_SOURCES = fimo.c 
 fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 fimo_LDADD = $(METAMEME_LIBS) 
+ama_SOURCES = ama.c
+ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+ama_LDADD = $(METAMEME_LIBS)
+gomo_SOURCES = gomo.c
+gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+gomo_LDADD = $(METAMEME_LIBS)
 fitevd_SOURCES = fitevd.c
 fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
 fitevd_LDADD = $(METAMEME_LIBS) 
@@ -339,21 +354,22 @@ meme_io_SOURCES = meme-io.c
 meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
 mhmm_io_SOURCES = mhmm-io.c
-mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS)
+mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mhmm_io_LDADD = $(METAMEME_LIBS) 
 mhmme_SOURCES = mhmme.c
 mhmme_LDADD = $(METAMEME_LIBS) 
-mhmms_CFLAGS = -DMAIN $(AM_CFLAGS)
+mhmms_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mhmms_SOURCES = mhmms.c
 mhmms_LDADD = $(METAMEME_LIBS) 
 mhmmscan_SOURCES = mhmmscan.c
+mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mhmmscan_LDADD = $(METAMEME_LIBS) libcommon.la 
-motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS)
+motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_SOURCES = motiph.c
 motiph_LDADD = $(METAMEME_LIBS) 
-pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS)
+pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = $(METAMEME_LIBS) 
-shadow_CFLAGS = -DSHADOW $(AM_CFLAGS)
+shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_SOURCES = shadow.c
 shadow_LDADD = $(METAMEME_LIBS) 
 tomtom_SOURCES = tomtom.c tomtom.h
@@ -365,6 +381,9 @@ tree_LDADD = $(METAMEME_LIBS)
 qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
 qvalue_SOURCES = qvalue.c 
 qvalue_LDADD = $(METAMEME_LIBS) -lm
+ranksum_test_CFLAGS = -DMAIN $(AM_CFLAGS)
+ranksum_test_SOURCES = ranksum_test.c 
+ranksum_test_LDADD = $(METAMEME_LIBS) -lm
 reconcile_tree_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
 reconcile_tree_alignment_SOURCES = reconcile-tree-alignment.c 
 reconcile_tree_alignment_LDADD = $(METAMEME_LIBS) -lm
@@ -377,6 +396,8 @@ remove_alignment_gaps_LDADD = $(METAMEME_LIBS) -lm
 
 # Build the source common to all the metameme binaries into a library
 libmetameme_la_SOURCES = \
+  ama_scan.c \
+  ama_scan.h \
   alignment.c \
   alignment.h \
   alphabet.c \
@@ -429,6 +450,8 @@ libmetameme_la_SOURCES = \
   qsort.c \
   qvalue.c \
   qvalue.h \
+  ranksum_test.c \
+  ranksum_test.h \
   read-mhmm.c \
   read-mhmm.h \
   scored-sites.c \
@@ -452,8 +475,8 @@ libmetameme_la_SOURCES = \
   write-mhmm.c \
   write-mhmm.h
  
-libmetameme_la_CFLAGS = -DMETAMEME_URL=\"$(METAMEME_URL)\" $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS)
+libmetameme_la_CFLAGS = -DMETAMEME_URL=\"$(METAMEME_URL)\" $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 
 
 METAMEME_DATAFILES =

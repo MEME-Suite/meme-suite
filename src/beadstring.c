@@ -18,29 +18,29 @@
 #include "alphabet.h"       // Amino acid and nucleotide alphabets
 #include "beadstring.h"
 #include "beadstring-xml.h" // Functions for printing Beadstring XML output
-#include "build-hmm.h"      // Construct an HMM in memory. 
+#include "build-hmm.h"      // Construct an HMM in memory.
 #include "cisml.h"          // Structure for recording results
 #include "dir.h"            // PATHS to needed directories
 #include "dp.h"             // Dynamic programming algorithms
 #include "fasta-io.h"       // Reading and writing FASTA files
 #include "fitevd.h"         // Functions for fitting an extreme value dist
 #include "io.h"             // File and directory utilites
-#include "log-hmm.h"        // Convert an HMM to or from log form. 
+#include "log-hmm.h"        // Convert an HMM to or from log form.
 #include "match.h"          // Find sequence to model match from traceback
-#include "metameme.h"       // Global Meta-MEME functions. 
-#include "meme-io.h"        // Read motifs from MEME output. 
+#include "metameme.h"       // Global Meta-MEME functions.
+#include "meme-io.h"        // Read motifs from MEME output.
 #include "mhmm.h"           // Scan a sequence db with HMM.
-#include "mhmm-state.h"     // Data structure for HMMs. 
+#include "mhmm-state.h"     // Data structure for HMMs.
 #include "mhmms.h"          // Scan a sequence db with HMM.
-#include "motif.h"          // Data structure for holding motifs. 
-#include "order.h"          // Linear motif order and spacing. 
+#include "motif.h"          // Data structure for holding motifs.
+#include "order.h"          // Linear motif order and spacing.
 #include "projrel.h"
 #include "pssm.h"           // Tools for position specific scoring matrix
-#include "read-mhmm.h"      // Functions for reading HMM from file. 
+#include "read-mhmm.h"      // Functions for reading HMM from file.
 #include "simple-getopt.h"  // Command line processing
 #include "string-list.h"    // List of strings (for motif IDs).
-#include "utils.h"          // Generic utilities. 
-#include "write-mhmm.h"     // Functions for producing MHMM output. 
+#include "utils.h"          // Generic utilities.
+#include "write-mhmm.h"     // Functions for producing MHMM output.
 
 #define SLOP 1E-5
 
@@ -64,7 +64,7 @@ void fix_trans_in(MHMM_T* the_hmm) {
   //
   // Visit the transition matrix cells just once each
   // to update trans_in arrays.
-  // This is quadratic in n. 
+  // This is quadratic in n.
   //
   for (i_col = 0; i_col < n; i_col++) {
     for (i_row = 0; i_row < n; i_row++) {
@@ -94,7 +94,7 @@ MHMM_T* build_linear_model(struct options* options) {
   MATRIX_T* transp_freq = NULL;    // Matrix of inter-motif transitions freqs.
   MATRIX_T* spacer_ave = NULL;     // Matrix of average spacer lengths.
   MHMM_T* the_hmm = NULL;          // The HMM being constructed.
-  STRING_LIST_T* motif_occurrences = NULL; /* Strings describing occurrences 
+  STRING_LIST_T* motif_occurrences = NULL; /* Strings describing occurrences
                                              of motifs */
 
   // Gotta have positive number of spacer states.
@@ -103,12 +103,12 @@ MHMM_T* build_linear_model(struct options* options) {
   }
 
   // Make sure motifs weren't selected redundantly.
-  if ((get_num_strings(options->requested_motifs) != 0) 
+  if ((get_num_strings(options->requested_motifs) != 0)
       && (options->order_string != NULL)) {
     die("Can't combine --motif and --order options.");
   }
 
-  // Parse the order string. 
+  // Parse the order string.
   order_spacing = create_order(options->order_string);
 
   /**********************************************
@@ -129,11 +129,11 @@ MHMM_T* build_linear_model(struct options* options) {
   ALPH_T alphabet_type = which_alphabet();
   if (alphabet_type == PROTEIN_ALPH) {
     options->alphabet = PROTEIN_ALPH;
-  } 
+  }
   else {
     options->alphabet = DNA_ALPH;
   }
-  
+
   process_raw_motifs_for_model(
        &num_motifs,
        motifs,
@@ -160,7 +160,7 @@ MHMM_T* build_linear_model(struct options* options) {
   }
   else {
     die("No order specified for the motifs.\n"
-        "For the linear model the motif file must contain motif occurence\n" 
+        "For the linear model the motif file must contain motif occurence\n"
         "data or the motif order must be specified using the --order option.");
   }
 
@@ -169,7 +169,7 @@ MHMM_T* build_linear_model(struct options* options) {
     order_spacing,
     options->spacer_states,
     motifs,
-    num_motifs, 
+    num_motifs,
     options->fim,
     &the_hmm
   );
@@ -194,7 +194,7 @@ MHMM_T* build_linear_model(struct options* options) {
 
 
 void search_with_model(
- MHMM_T* the_mhmm, 
+ MHMM_T* the_mhmm,
  BOOLEAN_T* got_evd,
  OPTIONS_T *options,
  PATTERN_T *pattern
@@ -203,7 +203,7 @@ void search_with_model(
   BOOLEAN_T viterbi = FALSE;
   BOOLEAN_T use_pvalues = FALSE;
   BOOLEAN_T both_strands = FALSE;
-  EVD_SET evd_set;      // EVD data structure 
+  EVD_SET evd_set;      // EVD data structure
   evd_set.evds = NULL;  // Initialize pointer to evds.
 
   /***********************************************
@@ -229,13 +229,13 @@ void search_with_model(
 
   // Set the PAM distance.
   if (options->pam_distance == -1) {
-    options->pam_distance = (which_alphabet() == PROTEIN_ALPH) 
+    options->pam_distance = (which_alphabet() == PROTEIN_ALPH)
       ? DEFAULT_PROTEIN_PAM : DEFAULT_DNA_PAM;
   }
   int beta = (which_alphabet() == PROTEIN_ALPH) ? 10 : 1;
 
   // Convert the model to log space.
-  MHMM_T*   the_log_hmm;      // The HMM, with probs converted to logs. 
+  MHMM_T*   the_log_hmm;      // The HMM, with probs converted to logs.
   convert_to_from_log_hmm(
     TRUE, // Convert to logs.
     options->zselo,
@@ -245,7 +245,7 @@ void search_with_model(
     options->score_filename,
     options->pam_distance,
     beta,
-    the_mhmm, 
+    the_mhmm,
     &the_log_hmm
   );
 
@@ -264,8 +264,8 @@ void search_with_model(
   // Set up for computing score distribution.
   //
   SCORE_SET *score_set = set_up_score_set(
-    options->p_threshold,   
-    -1,    // dp_threshold, 
+    options->p_threshold,
+    -1,    // dp_threshold,
     -1,    // max_gap
     FALSE, // negatives_only
     the_log_hmm
@@ -275,14 +275,14 @@ void search_with_model(
    * Search the database one sequence at a time.
   ***********************************************/
 
-  // Open the file for reading. 
+  // Open the file for reading.
   FILE* seq_file = NULL;
   if (open_file(
-        options->seq_filename, 
-        "r", 
-        TRUE, 
-        "sequence", 
-        "sequences", 
+        options->seq_filename,
+        "r",
+        TRUE,
+        "sequence",
+        "sequences",
         &seq_file
       ) == 0) {
     exit(1);
@@ -292,12 +292,12 @@ void search_with_model(
   double old_loop_time = start_time;
   double seconds_since_last_report = 0.0;
 
-  SEQ_T* sequence = NULL;               // Sequence to search against. 
+  SEQ_T* sequence = NULL;               // Sequence to search against.
   MATRIX_T* motif_score_matrix = NULL;  // Number of motifs x sequence length.
-  MATRIX_T* dp_matrix = NULL;           // Dynamic programming matrix. 
+  MATRIX_T* dp_matrix = NULL;           // Dynamic programming matrix.
   MATRIX_T* trace_matrix = NULL;        // Traceback for Viterbi.
   MATCH_T*  this_match = NULL;          // This sequence-to-model match.
-  int dp_rows = 0;                      // Size of the DP matrix. 
+  int dp_rows = 0;                      // Size of the DP matrix.
   int dp_cols = 0;
   int num_seqs = 0;
 
@@ -309,7 +309,7 @@ void search_with_model(
     // Create a scanned_sequence record and record it in pattern.
     char* seq_name = get_seq_name(sequence);
     int seq_length = get_seq_length(sequence);
-    SCANNED_SEQUENCE_T *scanned_seq = 
+    SCANNED_SEQUENCE_T *scanned_seq =
       allocate_scanned_sequence(seq_name, seq_name, pattern);
     set_scanned_sequence_length(scanned_seq, seq_length);
     // Keep track of total database size for E-value calculation.
@@ -318,14 +318,14 @@ void search_with_model(
     // Let the user know what's going on.
     if (verbosity > NORMAL_VERBOSE) {
       fprintf(
-        stderr, 
-        "Scoring %s (length=%d).\n", 
+        stderr,
+        "Scoring %s (length=%d).\n",
         seq_name,
         seq_length
       );
     }
 
-    // Convert the sequence to alphabet-specific indices. 
+    // Convert the sequence to alphabet-specific indices.
     prepare_sequence(sequence);
     // Sequeence length may have changed
     seq_length = get_seq_length(sequence);
@@ -333,7 +333,7 @@ void search_with_model(
 
     /* Allocate the dynamic programming matrix. Rows correspond to
        states in the model, columns to positions in the sequence. */
-    if ((dp_rows < the_log_hmm->num_states) 
+    if ((dp_rows < the_log_hmm->num_states)
       || (dp_cols < seq_length)) {
       free_matrix(dp_matrix);
       free_matrix(trace_matrix);
@@ -387,22 +387,22 @@ void search_with_model(
         dp_matrix,
         this_match
       );
-    }      
+    }
 
-    // Store the score, ID, length and comment for later printing. 
+    // Store the score, ID, length and comment for later printing.
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     //assert(get_match_seq_length(this_match) == get_seq_length(sequence));
     store_sequence(
       options->motif_scoring,
       FALSE, // Don't print in mhmmscan format.
-      DEFAULT_OUTPUT_WIDTH, 
-      sequence, 
-      this_match, 
+      DEFAULT_OUTPUT_WIDTH,
+      sequence,
+      this_match,
       options->e_threshold,
       0,    // no dp_threshold
       options->p_threshold,
       score_set,
-      *got_evd, 
+      *got_evd,
       evd_set,
       FALSE, // print fancy
       the_log_hmm,
@@ -425,7 +425,7 @@ void search_with_model(
       if (evd_set.n > 0) *got_evd = TRUE;
     }
 
-    // Free the memory used by this sequence. 
+    // Free the memory used by this sequence.
     free_matrix(motif_score_matrix);
     free_seq(sequence);
 
@@ -438,7 +438,7 @@ void search_with_model(
         old_loop_time = new_loop_time;
         fprintf(
           stderr,
-          "%d sequences processed in %d seconds.\n", 
+          "%d sequences processed in %d seconds.\n",
           num_seqs,
           (int) elapsed_seconds
         );
@@ -451,7 +451,7 @@ void search_with_model(
   /***********************************************
    * Calculate the E-values and store them as the keys.
    ***********************************************/
-  // Recalculate the EVD using all scores. 
+  // Recalculate the EVD using all scores.
   // If successful, calculate the E-values and
   // store them as keys.
   evd_set = calc_distr(
@@ -480,13 +480,13 @@ void search_with_model(
   myfree(score_set);
   fclose(seq_file);
 }
-  
+
 /***********************************************************************
  * Print beadstring specific information to an XML file
  ***********************************************************************/
 static  void print_settings_xml(
-  FILE *out, 
-  OPTIONS_T *options 
+  FILE *out,
+  OPTIONS_T *options
 ) {
   fputs("<settings>\n",  out);
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "output directory", options->output_dirname);
@@ -497,45 +497,45 @@ static  void print_settings_xml(
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "model file name", options->model_filename);
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "order string", options->order_string);
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "allow weak motifs", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "allow weak motifs",
     boolean_to_string(options->allow_weak_motifs)
   );
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "allow clobber", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "allow clobber",
     boolean_to_string(options->allow_clobber)
   );
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "fim", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "fim",
     boolean_to_string(options->fim)
   );
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "local scoring", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "local scoring",
     boolean_to_string(options->local_scoring)
   );
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "motif scoring", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "motif scoring",
     boolean_to_string(options->motif_scoring)
   );
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "synth", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "synth",
     boolean_to_string(options->synth)
   );
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "zselo", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "zselo",
     boolean_to_string(options->zselo)
   );
   fprintf(out, "<setting name=\"%s\">%d</setting>\n", "max_seq", options->max_seq);
@@ -547,9 +547,9 @@ static  void print_settings_xml(
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "e-threshold", options->e_threshold);
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "p-threshold", options->p_threshold);
   fprintf(
-    out, 
-    "<setting name=\"%s\">%s</setting>\n", 
-    "perform search", 
+    out,
+    "<setting name=\"%s\">%s</setting>\n",
+    "perform search",
     boolean_to_string(options->perform_search)
   );
   fprintf(out, "<setting name=\"%s\">%3.2g</setting>\n", "progress", options->progress);
@@ -563,7 +563,7 @@ static  void print_settings_xml(
   int num_strings = get_num_strings(options->requested_motifs);
   for(i = 0; i < num_strings; i++) {
     fprintf(
-      out, 
+      out,
       "<setting name=\"%s\">%s</setting>\n", "requested motif",
       get_nth_string(i, options->requested_motifs)
     );
@@ -577,8 +577,8 @@ static  void print_settings_xml(
  * Print beadstring specific information to an XML file
  ***********************************************************************/
 static void print_beadstring_xml_file(
-  FILE *out, 
-  OPTIONS_T *options, 
+  FILE *out,
+  OPTIONS_T *options,
   ARRAY_T *background,
   char  *stylesheet
 ) {
@@ -608,21 +608,21 @@ static void print_beadstring_xml_file(
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   print_settings_xml(out, options);
   fprintf(
-    out, 
-    "<alphabet>%s</alphabet>\n", 
+    out,
+    "<alphabet>%s</alphabet>\n",
     options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
   );
   fprintf(
-    out, 
-    "<background source=\"%s\">\n", 
+    out,
+    "<background source=\"%s\">\n",
     options->bg_filename ? options->bg_filename : "non-redundant database"
   );
   int alph_size = get_alph_size(ALPH_SIZE);
   for (i = 0; i < alph_size; i++) {
     fprintf(
-      out, 
-      "<value letter=\"%c\">%1.3f</value>\n", 
-      get_alph_char(i), 
+      out,
+      "<value letter=\"%c\">%1.3f</value>\n",
+      get_alph_char(i),
       get_array_item(i, background)
     );
   }
@@ -663,7 +663,7 @@ void print_sequences(FILE *out, OPTIONS_T *options, CISML_T *cisml) {
       // If sequence is less then limit record raw sequence
       char *raw_sequence = get_raw_sequence(sequence);
       fprintf(
-        out, 
+        out,
         "<sequence name=\"%s\" length=\"%d\">\n%s\n",
         seq_name,
         seq_length,
@@ -674,7 +674,7 @@ void print_sequences(FILE *out, OPTIONS_T *options, CISML_T *cisml) {
     else {
       // Just record name and length
       fprintf(
-        out, 
+        out,
         "<sequence name=\"%s\" length=\"%d\"\\>\n",
         seq_name,
         seq_length
@@ -697,10 +697,10 @@ static void create_hmm_diagram_files(char *mhmm_xml_path, char *mhmm_ps_path,  c
 
   // Create diagram of HMM in Postscript format
   int num_char_printed = snprintf(
-    cmd, 
-    cmd_buff_size, 
-    "draw-mhmm -consensus %s |dot -Tps > %s", 
-    mhmm_xml_path, 
+    cmd,
+    cmd_buff_size,
+    "draw-mhmm -consensus %s |dot -Tps > %s",
+    mhmm_xml_path,
     mhmm_ps_path
   );
   if (num_char_printed > cmd_buff_size) {
@@ -729,16 +729,16 @@ static void create_hmm_diagram_files(char *mhmm_xml_path, char *mhmm_ps_path,  c
   Write results to files
  ***********************************************************************/
 void print_beadstring_results(
-  MHMM_T* the_hmm, 
-  BOOLEAN_T got_evd, 
+  MHMM_T* the_hmm,
+  BOOLEAN_T got_evd,
   OPTIONS_T* options,
   CISML_T *cisml
 ) {
 
   // Setup output directory
   if (create_output_directory(
-       options->output_dirname, 
-       options->allow_clobber, 
+       options->output_dirname,
+       options->allow_clobber,
        FALSE /* Don't print warning messages */
       )
     ) {
@@ -796,8 +796,8 @@ void print_beadstring_results(
       die("Couldn't open file %s for output.\n", beadstring_path);
     }
     print_beadstring_xml_file(
-      beadstring_file, 
-      options, 
+      beadstring_file,
+      options,
       the_hmm->background,
       "beadstring.xsl"
     );
@@ -816,7 +816,7 @@ void print_beadstring_results(
     if (!cisml_file) {
       die("Couldn't open file %s for output.\n", cisml_path);
     }
-    print_cisml(cisml_file, cisml, TRUE, NULL);
+    print_cisml(cisml_file, cisml, TRUE, NULL, TRUE);
     fclose(cisml_file);
 
     // Output HTML
@@ -852,15 +852,15 @@ void print_beadstring_results(
 
     /*
     sort_and_print_scores(
-      FALSE, // print fancy 
-      TRUE,  // print_header, 
+      FALSE, // print fancy
+      TRUE,  // print_header,
       got_evd,
       options->motif_scoring,
       FALSE, // Don't print in mhmmscan format.
       options->max_seq, // Maximum number of sequences to print
       DEFAULT_OUTPUT_WIDTH,
       options->e_threshold,
-      TRUE, // Sort output 
+      TRUE, // Sort output
       NULL, // FIXME: GFF output?
       text_file
     );
@@ -889,8 +889,8 @@ void print_beadstring_results(
   Process command line options
  ***********************************************************************/
 static void process_command_line(
-  int argc, 
-  char* argv[], 
+  int argc,
+  char* argv[],
   OPTIONS_T *options
 ) {
 
@@ -929,16 +929,16 @@ static void process_command_line(
   int option_index = 0;
 
   // Define the usage message.
-  char usage[] = 
+  char usage[] =
     "USAGE: beadstring [options] <motif file> <sequence file>\n"
-     "\n" 
+     "\n"
      "   Options related to input and output:\n"
      "     --bgfile <background file>\n"
      "     --e-thresh <float>\n"
      "     --maxseqs <int>\n"
      "     --model-file <model file>\n"
      "     --no-search\n"
-     "     --oc <output dir> (default=fimo_out)\n" 
+     "     --oc <output dir> (default=fimo_out)\n"
      "     --output-pthresh <float> (default 1e-4)\n"
      "     --progress <float>\n"
      "     --score-file <score file>\n"
@@ -1004,7 +1004,7 @@ static void process_command_line(
   simple_setopt(argc, argv, option_count, option_list);
 
   // Parse the command line.
-  while (1) { 
+  while (1) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -1104,7 +1104,7 @@ static void process_command_line(
   options->seq_filename = argv[option_index+1];
 
   //  Record full command line
-  int i; 
+  int i;
   int arg_length = strlen(argv[0]);
   int total_arg_length = arg_length;
   int buffer_length = 2 * arg_length + 1;
@@ -1112,10 +1112,10 @@ static void process_command_line(
   strcpy(options->command_line, argv[0]);
   for (i = 1; i < argc; i++) {
     arg_length = strlen(argv[i]) + 2; // +1 for leading space, +1 for trailing null
-    total_arg_length += arg_length;     
+    total_arg_length += arg_length;
     if (total_arg_length > buffer_length) {
       buffer_length = 2 * total_arg_length + 1;
-      options->command_line = 
+      options->command_line =
         mm_realloc(options->command_line, buffer_length * sizeof(char));
     }
     strcat(options->command_line, " ");
@@ -1128,7 +1128,7 @@ static void process_command_line(
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  OPTIONS_T options; 
+  OPTIONS_T options;
   MHMM_T *the_hmm = NULL;
 
   process_command_line(argc, argv, &options);
@@ -1153,15 +1153,15 @@ int main(int argc, char *argv[]) {
     }
   }
   else {
-    // If a model file was not specifed, we'll 
+    // If a model file was not specifed, we'll
     // build the HMM from motif occurrences.
     the_hmm = build_linear_model(&options);
   }
 
   // Create cisml data structure for recording results
   CISML_T *cisml = allocate_cisml(
-    "beadstring", 
-    options.meme_filename, 
+    "beadstring",
+    options.meme_filename,
     options.seq_filename
   );
   PATTERN_T *pattern = allocate_pattern("Beadstring linear HMM","Beadstring linear HMM" );
@@ -1184,7 +1184,7 @@ int main(int argc, char *argv[]) {
   printf("  Model topology: linear\n");
   printf("  States per spacer: %d\n", options.spacer_states);
   printf(
-    "  Spacers are free-insertion modules: %s\n", 
+    "  Spacers are free-insertion modules: %s\n",
     options.fim ? "true" : "false"
   );
   printf("\n");

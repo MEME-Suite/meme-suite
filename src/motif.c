@@ -14,6 +14,10 @@
 #include "alphabet.h"
 #include "matrix.h"
 
+
+// Minimum function
+#define min(a,b)      (a<b)?a:b
+
 /***********************************************************************
  * Get or set the index number of a motif.
  ***********************************************************************/
@@ -41,6 +45,48 @@ void set_motif_id2
    MOTIF_T* motif)
 {
   strcpy(motif->id2, id2);
+}
+
+/***********************************************************************
+ * allocate memory for a motif
+ ***********************************************************************/
+MOTIF_T* allocate_motif(char *id, MATRIX_T* freqs){
+	MOTIF_T* motif = mm_malloc(sizeof(MOTIF_T));
+
+	assert(id != NULL);
+	assert(freqs != NULL);
+
+	motif->length = 0;
+	motif->alph_size = 0;
+	motif->ambigs = 0;
+	motif->evalue = 0.0;
+	motif->num_sites = 0.0;
+	motif->complexity = 0.0;
+	motif->freqs = duplicate_matrix(freqs);
+	// Set required fields.
+	int length = strlen(id) + 1;
+	strncpy(motif->id, id, min(length,MAX_MOTIF_ID_LENGTH));
+
+	motif->alph_size = get_num_cols(motif->freqs);
+	motif->length = get_num_rows(motif->freqs);
+	return motif;
+}
+
+/***********************************************************************
+ * Get or set the frequencies
+ ***********************************************************************/
+MATRIX_T* get_motif_freqs(MOTIF_T* motif){
+  return motif->freqs;
+}
+
+void set_motif_freqs
+  (MATRIX_T* freqs,
+   MOTIF_T* motif){
+	// free existing matrix
+	if (motif->freqs != NULL){
+		free_matrix(motif->freqs);
+	}
+	motif->freqs = duplicate_matrix(freqs);
 }
 
 /***********************************************************************
@@ -183,6 +229,24 @@ void complement_dna_freqs
   set_array_item(3, get_array_item(0, source), dest); // T -> A
 
   fill_in_ambiguous_chars(FALSE, dest);
+}
+
+/***********************************************************************
+ * Convert array by compute the average of complementary dna frequencies.
+ *
+ * Assumes DNA alphabet in order ACGT.
+ ***********************************************************************/
+void balance_complementary_dna_freqs
+  (ARRAY_T* source)
+{
+  double at = (get_array_item(0, source)+get_array_item(3, source))/2.0;
+  double cg = (get_array_item(1, source)+get_array_item(2, source))/2.0;
+  set_array_item(0, at, source); // A -> T
+  set_array_item(1, cg, source); // C -> G
+  set_array_item(2, cg, source); // G -> C
+  set_array_item(3, at, source); // T -> A
+
+  fill_in_ambiguous_chars(FALSE, source);
 }
 
 /***********************************************************************

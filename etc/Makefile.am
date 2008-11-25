@@ -9,6 +9,7 @@ MEME_BINARY_DIR = $(prefix)/bin
 FIMO_BINARY = $(sysconfdir)/fimo.sh
 GLAM2_BINARY = $(sysconfdir)/glam2.sh
 GLAM2SCAN_BINARY = $(sysconfdir)/glam2scan.sh
+GOMO_BINARY = $(sysconfdir)/gomo.sh
 MAST_BINARY = $(sysconfdir)/mast.sh
 MEME_BINARY = $(sysconfdir)/meme-mast.sh
 
@@ -16,7 +17,9 @@ SEDSPEC = \
 	-e 's%@MEMEDIR@%$(prefix)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
-	-e 's%@SITE_URL@%$(URL)%'
+	-e 's%@SITE_URL@%$(URL)%' \
+	-e 's%@METAMEME_URL@%$(URL)%' \
+	-e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
 	
 SEDBIN = \
 	-e 's%@MEMEDIR@%$(prefix)%' \
@@ -28,6 +31,7 @@ SEDBIN = \
 SED_FIMO_OPAL = -e 's%@BINARYLOCATION@%$(FIMO_BINARY)%'
 SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
 SED_GLAM2SCAN_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2SCAN_BINARY)%'
+SED_GOMO_OPAL = -e 's%@BINARYLOCATION@%$(GOMO_BINARY)%'
 SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
 SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
 
@@ -36,6 +40,7 @@ SHELLFILES_IN = \
   fimo.sh.in \
   glam2.sh.in \
   glam2scan.sh.in \
+  gomo.sh.in \
   mast.sh.in \
   meme-mast.sh.in
 
@@ -49,6 +54,7 @@ ETCFILES = \
     mast_db_names.csv \
     mast_upstream_db.list \
     meme.doc \
+    gomo_db.csv \
     prior1.plib \
     prior30.plib \
     template.eps \
@@ -68,6 +74,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
 endif
 
 uninstall-hook:
@@ -77,9 +84,10 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GOMO_${VERSION} -DappConfig=${sysconfdir}/gomo_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh mast.sh meme-mast.sh 
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh meme-mast.sh 
 
 etc_DATA = \
   $(ETCFILES) \
@@ -89,6 +97,8 @@ etc_DATA = \
   fimo_config.xml \
   glam2_config.xml \
   glam2scan_config.xml \
+  gomo_config.xml \
+  gomo.xsl \
   mast_config.xml \
   meme_config.xml \
   meme.xsl
@@ -111,6 +121,15 @@ glam2scan_config.xml: glam2scan_config.xml.in
 glam2scan.sh: glam2scan.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
+gomo.sh: gomo.sh.in
+	$(SED) $(SEDBIN) $? > $@
+
+gomo_config.xml: gomo_config.xml.in
+	$(SED) $(SED_GOMO_OPAL) $? > $@
+	
+gomo.xsl: gomo.xsl.in
+	$(SED) $(SEDSPEC) $? > $@
+	
 mast.sh: mast.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
@@ -153,10 +172,11 @@ svndir=$(prefix)
 nodist_svn_DATA = .svnignore.old
 
 CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
-             glam2scan.sh glam2scan_config.xml mast.sh mast_config.xml \
-             meme.xsl meme_config.xml meme-mast.sh 
+             glam2scan.sh glam2scan_config.xml gomo.xsl gomo.sh gomo_config.xml \
+             mast.sh mast_config.xml meme.xsl meme_config.xml meme-mast.sh 
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(DATABASE_FILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             mast_config.xml.in meme_config.xml.in meme.xsl.in \
+             gomo_config.xml.in gomo.xsl.in \
+              mast_config.xml.in meme_config.xml.in meme.xsl.in \
              cisml-to-html.xsl cisml-to-text.xsl cisml-to-gff.xsl

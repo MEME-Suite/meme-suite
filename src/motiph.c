@@ -50,7 +50,7 @@ static void print_col_frequencies(
       alignment_col,
       num_leaves
     );
-    printf("%s %d %g\n", alignment_col, i+1, 
+    printf("%s %d %g\n", alignment_col, i+1,
       get_array_item(i, alignment_column_freqs));
   }
 } // print_col_freqs
@@ -155,8 +155,8 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --list\n");
   strcat(usage, "     --no-qvalue (default false)\n");
   strcat(usage, "     --norc (default false)\n");
-  strcat(usage, "     --o <output dir> (default=motiph_out\n"); 
-  strcat(usage, "     --oc <output dir> (default=motiph_out\n"); 
+  strcat(usage, "     --o <output dir> (default=motiph_out\n");
+  strcat(usage, "     --oc <output dir> (default=motiph_out\n");
   strcat(usage, "     --print-col-freqs\n");
   strcat(usage, "     --print-trimmed-tree\n");
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
@@ -172,7 +172,7 @@ int main(int argc, char *argv[]) {
     die("Error processing command line options: option name too long.\n");
   }
 
-  while (TRUE) { 
+  while (TRUE) {
     int c = 0;
     char* option_name = NULL;
     char* option_value = NULL;
@@ -186,13 +186,13 @@ int main(int argc, char *argv[]) {
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    
+
     if (strcmp(option_name, "bg") == 0){
       bg_rate = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "bgfile") == 0){
       bg_filename = option_value;
-    } 
+    }
     else if (strcmp(option_name, "column-freqs") == 0) {
       if (strcmp(option_value, "simulated") == 0) {
         column_freqs_type = SIMULATED_COL_FREQS;
@@ -201,10 +201,10 @@ int main(int argc, char *argv[]) {
       } else {
         die("Unknown column-freqs type: %s\n", option_value);
       }
-    } 
+    }
     else if (strcmp(option_name, "fg") == 0){
       fg_rate = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "gap") == 0){
       if (strcmp(option_value, "skip") == 0) {
         gap_support = SKIP_GAPS;
@@ -217,16 +217,16 @@ int main(int argc, char *argv[]) {
       } else {
         die("Unknown gap handling method: %s\n", option_value);
       }
-    } 
+    }
     else if (strcmp(option_name, "gap-cost") == 0) {
       gap_cost = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "hb") == 0){
         use_halpern_bruno = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "list") == 0){
       use_file_list = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "model") == 0) {
       if (strcmp(option_value, "jc") == 0) {
         model_type = JC_MODEL;
@@ -247,59 +247,59 @@ int main(int argc, char *argv[]) {
       } else {
         die("Unknown model: %s\n", option_value);
       }
-    } 
+    }
     else if (strcmp(option_name, "motif") == 0){
         if (selected_motifs == NULL) {
           selected_motifs = new_string_list();
         }
        add_string(option_value, selected_motifs);
-    } 
+    }
     else if (strcmp(option_name, "no-qvalue") == 0) {
       compute_qvalues = FALSE;
-    } 
+    }
     else if (strcmp(option_name, "norc") == 0) {
       scan_both_strands = FALSE;
-    } 
+    }
     else if (strcmp(option_name, "o") == 0){
       // Set output directory with no clobber
       output_dirname = option_value;
       allow_clobber = FALSE;
-    } 
+    }
     else if (strcmp(option_name, "oc") == 0){
       // Set output directory with clobber
       output_dirname = option_value;
       allow_clobber = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "output-pthresh") == 0){
       output_pthresh = atof(option_value);
       output_qthresh = 1.0;
-    } 
+    }
     else if (strcmp(option_name, "output-qthresh") == 0){
       output_qthresh = atof(option_value);
       output_pthresh = 1.0;
       output_qthresh_set = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "print-col-freqs") == 0){
       print_col_freqs = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "print-trimmed-tree") == 0){
       print_trimmed_tree = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "pseudocount") == 0){
       pseudocount = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "pur-pyr") == 0){
         purine_pyrimidine = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "text") == 0){
       text_only = TRUE;
-    } 
+    }
     else if (strcmp(option_name, "transition-transversion") == 0){
         transition_transversion = atof(option_value);
-    } 
+    }
     else if (strcmp(option_name, "ustar") == 0){	// TLB; create uniform star tree
         ustar_label = option_value;
-    } 
+    }
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
@@ -314,7 +314,7 @@ int main(int argc, char *argv[]) {
   if (argc != option_index + 3) {
     fprintf(stderr, usage);
     exit(EXIT_FAILURE);
-  } 
+  }
 
   /****************************************************
    * Read the names of the alignments or sequence files
@@ -350,7 +350,7 @@ int main(int argc, char *argv[]) {
    * Read the motifs.
    **********************************************/
   char* meme_filename = argv[option_index];
-  int num_motifs = 0; 
+  int num_motifs = 0;
   MOTIF_T motifs[2 * MAX_MOTIFS];
   STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand = FALSE;
@@ -358,13 +358,13 @@ int main(int argc, char *argv[]) {
   option_index++;
 
   read_meme_file(
-		 meme_filename, 
+		 meme_filename,
 		 bg_filename,
 		 pseudocount,
-		 &num_motifs, 
-		 motifs, 
+		 &num_motifs,
+		 motifs,
 		 &motif_occurrences,
-		 &has_reverse_strand, 
+		 &has_reverse_strand,
 		 &bg_freqs
 		 );
 
@@ -407,7 +407,7 @@ int main(int argc, char *argv[]) {
   if (column_freqs_type == EMPIRICAL_COL_FREQS) {
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-       stderr, 
+       stderr,
        "Computing column frequencies from multiple alignment file(s).\n"
       );
     }
@@ -459,7 +459,7 @@ int main(int argc, char *argv[]) {
     int window_size = motif->length;
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-        stderr, 
+        stderr,
         "Using motif %s of width %d.\n",
         motif_id, motif->length
       );
@@ -467,13 +467,13 @@ int main(int argc, char *argv[]) {
 
     // Build an array of evolutionary models for each position in the motif.
     EVOMODEL_T** models = make_motif_models(
-      motif, 
+      motif,
       bg_freqs,
       model_type,
-      fg_rate, 
-      bg_rate, 
-      purine_pyrimidine, 
-      transition_transversion, 
+      fg_rate,
+      bg_rate,
+      purine_pyrimidine,
+      transition_transversion,
       use_halpern_bruno
     );
 
@@ -493,14 +493,14 @@ int main(int argc, char *argv[]) {
 
     // Consider each alignment in turn.
     int file_index;
-    for(file_index = 0; file_index < num_filenames; file_index++) { 
+    for(file_index = 0; file_index < num_filenames; file_index++) {
 
       int current_ref_seq_index = ref_seq_index;
 
       // Get the next alignment, removing any all-gap sequences and sorting
       // species alphabetically.
       char* filename = get_nth_string(file_index, filenames);
-      ALIGNMENT_T* alignment = read_alignment_from_file(filename, 
+      ALIGNMENT_T* alignment = read_alignment_from_file(filename,
 							TRUE, // Sort?
 							TRUE, // Remove gaps?
 							&current_ref_seq_index);
@@ -515,7 +515,7 @@ int main(int argc, char *argv[]) {
       }
 
       // Create a scanned_sequence record and record it in pattern.
-      SCANNED_SEQUENCE_T *scanned_seq = 
+      SCANNED_SEQUENCE_T *scanned_seq =
         allocate_scanned_sequence(filename, filename, pattern);
       set_scanned_sequence_length(scanned_seq, get_alignment_length(alignment));
 
@@ -555,14 +555,14 @@ int main(int argc, char *argv[]) {
         // TLB; Convert the tree to a uniform star tree with
         // the target sequence at its center.
         if (ustar_label != NULL) {
-          trimmed_tree = 
+          trimmed_tree =
             convert_to_uniform_star_tree(trimmed_tree, ustar_label);
-          if (trimmed_tree == NULL) 
+          if (trimmed_tree == NULL)
             die("Tree or alignment missing target %s\n", ustar_label);
           if (verbosity >= NORMAL_VERBOSE) {
             fprintf(
               stderr,
-              "Target %s placed at center of uniform star tree:\n", 
+              "Target %s placed at center of uniform star tree:\n",
                ustar_label
             );
             write_tree(trimmed_tree, stderr);
@@ -572,15 +572,15 @@ int main(int argc, char *argv[]) {
         // Build PSSM for motiph
         pssm = build_alignment_pssm(
           alignment_species,
-          window_size + 1, 
-          models, 
-          trimmed_tree, 
+          window_size + 1,
+          models,
+          trimmed_tree,
           gap_support
         );
         free_tree(TRUE, trimmed_tree);
 
         // Get the column frequency distribution for computing p-values.
-        alignment_col_freqs = 
+        alignment_col_freqs =
           retrieve_object(alignment_species, alignment_col_freqs_list);
         // Column frequencies not found?
         if (alignment_col_freqs == NULL) {
@@ -590,12 +590,12 @@ int main(int argc, char *argv[]) {
           }
           // Get the simulated column frequencies from first row of PSSM.
           // They are based on the single-letter frequencies and the evo model.
-          alignment_col_freqs = allocate_array(get_num_cols(pssm)); 
+          alignment_col_freqs = allocate_array(get_num_cols(pssm));
           copy_array(get_matrix_row(0, pssm), alignment_col_freqs);
           // Save the column frequencies for this species list for future use.
           store_object(
             (void*)alignment_col_freqs,
-            (void*)alignment_species, 
+            (void*)alignment_species,
 	    0, // Score
             alignment_col_freqs_list
           );
@@ -614,7 +614,7 @@ int main(int argc, char *argv[]) {
         // Build tables to translate log-odds scores to p-values
         scale_pssm(pssm, PSSM_RANGE);
         pv_lookup = get_pv_lookup(
-          pssm, 
+          pssm,
           PSSM_RANGE,
           get_num_cols(pssm),
           alignment_col_freqs
@@ -622,7 +622,7 @@ int main(int argc, char *argv[]) {
 
         // Store them for later use.
         store_object((void*)pssm, (void*)alignment_species, 0, pssm_list);
-        store_object((void*)pv_lookup, (void*)alignment_species, 0, 
+        store_object((void*)pv_lookup, (void*)alignment_species, 0,
 		     pv_lookup_list);
       }
 
@@ -638,7 +638,7 @@ int main(int argc, char *argv[]) {
           alignment_col_freqs_list
         );
         pv_lookup = (ARRAY_T*) retrieve_object(
-          alignment_species, 
+          alignment_species,
           pv_lookup_list
         );
       }
@@ -646,7 +646,7 @@ int main(int argc, char *argv[]) {
       // Free list of species
       free_string_list(alignment_species);
 
-      // Build a table for converting the index into the alignment 
+      // Build a table for converting the index into the alignment
       // to an index into ungapped reference sequence.
       int* coord_conv_table = make_alignment_to_seq_table(
           current_ref_seq_index,
@@ -654,17 +654,17 @@ int main(int argc, char *argv[]) {
         );
 
       n_scored += score_sequence_in_alignment(
-        current_ref_seq_index, 
-        trimmed_alignment, 
+        current_ref_seq_index,
+        trimmed_alignment,
         motif->id,
         NULL, // tree
         window_size,
-        models, 
+        models,
         NULL, // background frequencies
         pssm,
         pv_lookup,
         coord_conv_table,
-        gap_support, 
+        gap_support,
         gap_cost,
         output_pthresh,
         scanned_seq
@@ -697,13 +697,14 @@ int main(int argc, char *argv[]) {
   }
   else {
     print_full_results(
-      cisml, 
-      output_dirname, 
+      cisml,
+      output_dirname,
       "motiph.xml",
       "motiph.html",
       "motiph.txt",
       "motiph.gff",
-      allow_clobber
+      allow_clobber,
+      TRUE
     );
   }
 

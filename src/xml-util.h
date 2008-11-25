@@ -26,6 +26,15 @@ xmlXPathObjectPtr xpath_query(
 );
 
 /***********************************************************************
+ * Check if property from an XML node exists.
+ * Caller is responsible for freeing the xmlChar string.
+ ***********************************************************************/
+BOOLEAN_T check_xml_node_property(
+  xmlNodePtr node, 
+  char* property_name
+);
+
+/***********************************************************************
  * Read a property from an XML node.
  * Caller is responsible for freeing the xmlChar string.
  ***********************************************************************/
@@ -43,7 +52,7 @@ void read_alphabet_from_xml(xmlXPathContextPtr xpath_ctx);
  * Read the background letter frequencies from XML.
  * Caller is responsible for freeing the returned array.
  ***********************************************************************/
-ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctx);
+ARRAY_T *read_bg_freqs_from_xml (xmlXPathContextPtr xpath_ctx);
 
 /**********************************************************************
 print_xml_to_file_using_stylesheet

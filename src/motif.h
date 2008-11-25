@@ -51,6 +51,24 @@ void set_motif_id2
    MOTIF_T* motif);
 
 /***********************************************************************
+ * allocate memmory for a motif
+ ***********************************************************************/
+MOTIF_T* allocate_motif(
+  char *id,
+  MATRIX_T* freqs);
+
+/***********************************************************************
+ * Get or set the frequencies
+ ***********************************************************************/
+
+MATRIX_T* get_motif_freqs
+  (MOTIF_T* motif);
+
+void set_motif_freqs
+  (MATRIX_T* freqs,
+   MOTIF_T* motif);
+
+/***********************************************************************
  * Get the E-value of a motif.
  ***********************************************************************/
 double get_motif_evalue
@@ -95,6 +113,15 @@ char get_motif_id_char
 void complement_dna_freqs
   (ARRAY_T* source,
    ARRAY_T* dest);
+
+
+/***********************************************************************
+ * Convert array by compute the average of complementary dna frequencies.
+ *
+ * Assumes DNA alphabet in order ACGT.
+ ***********************************************************************/
+void balance_complementary_dna_freqs
+  (ARRAY_T* source);
 
 /***********************************************************************
  * Turn a given motif into its own reverse complement.

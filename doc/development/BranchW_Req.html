@@ -6,63 +6,143 @@
 </H1>
 <H2>OVERALL GOALS</H2>
 <ul>
-  <li>Introduce a more thorough consideration of alternative motif widths, by considering alternative widhts during global search, as opposed to just "trimming" the final motif widths as an afterthought, as is currently done. Achieve this by extending the capabilities of branching search.
-  <li>Continue to use the branching search algorithm with "X" branching moves, so as to expand the global search concept space to [ACGTX]{w}, from [ACGT]{w}
-  <li>Achieve as broad as possible extension into diverse global search motif widths, whilst at the same time avoiding an unreasonable increase in the time consumed by global search. It would be nice to keep the increase in global search time complexity under a factor of 2.
-</ul><br>
+	<li>Introduce a more thorough consideration of alternative motif
+	widths, by considering alternative widhts during global search, as
+	opposed to just "trimming" the final motif widths as an afterthought,
+	as is currently done. Achieve this by extending the capabilities of
+	branching search.
+	<li>Continue to use the branching search algorithm with "X"
+	branching moves, so as to expand the global search concept space to
+	[ACGTX]{w}, from [ACGT]{w}
+	<li>Achieve as broad as possible extension into diverse global
+	search motif widths, whilst at the same time avoiding an unreasonable
+	increase in the time consumed by global search. It would be nice to
+	keep the increase in global search time complexity under a factor of 2.
+	
+</ul>
+<br>
 
 <table border="0" width="100%" cellpadding="10">
-<tr>
+	<tr>
 
-<td width="50%" valign="top">
-<P CLASS="centeralign"><IMG SRC= "./BranchingReq.png" /></P><br/>
-<H2>Definitions:</H2>
-<b>
-N<sub>w</sub> = Number of w's considered during substring search<br>
-D = Size of dataset = (number of sequences) * (sequence length)<br>
-H = Size of heap used during branching<br>
-W = maximum motif width considered by program<br>
-N<sub>n</sub> = Number of n's at which branching is considered<br>
-B = Number of iterations of branching search
-</b>
-</td>
+		<td width="50%" valign="top">
+		<P CLASS="centeralign"><IMG SRC="./BranchingReq.png" /></P>
+		<br />
+		<H2>Definitions:</H2>
+		<b> N<sub>w</sub> = Number of w's considered during substring
+		search<br>
+		D = Size of dataset = (number of sequences) * (sequence length)<br>
+		H = Size of heap used during branching<br>
+		W = maximum motif width considered by program<br>
+		N<sub>n</sub> = Number of n's at which branching is considered<br>
+		B = Number of iterations of branching search </b></td>
 
-<td width="50%" valign="top">
-<H2>PROPOSED MODIFICATIONS</H2>
-<H3>Substring search</H3>
-<ul>
-  <li>Leave substring search as-is, except it now outputs a matrix of S_POINTS (each with a heap), not an array.
-  <li>S_POINT matrix (containing heaps) needed rather than just a heap matrix, as S_POINT array is used by "align_top_subsequences" when scoring seeds.
-</ul>
-<h3>SubstringX search</h3>
-<ul>
-  <li>Alter the branching search algorithm: For each w considered in substring search, and for a chosen set of nsites (eg. {2, 4, 8, 16, 20}), perform a single iteration of substringX search. When evaluating a novel seed, pass "align_top_subsequences()" the SPOINT array corresponding to the seed's width, in order to obtain the seed's scores under <i>all</i> possible nsites. Then update the SPOINT heaps with the new seed and the repsective scores.
-  <li>Repeat the above process "B" times. NOTE: The order in which the (n,w) combinations are considered will affect the final outcome since branching from a given heap will affect the contents of other heaps. This may be undesireable.
-  <li>The above alteration is needed because "w" branching will produce novel seeds of disparate widths, so the novel seeds <i>cannot</i> be placed into a single heap for subsequent branching iterations. Instead, the novel seeds must be placed into the heaps corresponding to the novel seed's width. Note that the branching search algorithm <i>could</i> be kept the same just for substringX branching, and just modified for branch W search, but this might over-complicate the implementation.
-  <li>N<sub>n</sub> parameter: Heaps at adjacent Nn will probably be very similar in terms of the seeds they contain. This means there is probably little to gain by branching from adjacent heaps. Therefore, I believe it is sensible to perform branching (for both substringX and branchW searches) from a selected set of nsites, spaced reasonably widely. The current MEME nsite consideration could be used here (start at 2 sites, multiply by 2 each time, up to a maximum value), but this may result in unreasonable running time. Perhaps the N<sub>n</sub> parameter can be "traded-off" with the "B" parameter to ensure reasonable running time in both substringX and branchW search.
-</ul>
-<h3>BranchW search</h3>
-<ul>
-  <li>I propose that branchW search should be de-coupled from substringX search. The main commonality between the two searches is the branching-search infrastructure (eg use of heaps to facilitate branching). However, the two global search algorithms are completely unrelated in terms of their objectives. Substringx search (or possibly branchingX search) aims to expand the concept space to include "X" characters in the EM seeds. In contrast, branchW search aims to consider a greater diversity of motif widths during the global search phase. Decoupling these two global search algorithmic extensions would allow us to vary their parameters, as may be required. For example, it may be desireable to perform only 3 branching iterations during substringX search, but to perform more branching iterations during branchW search (to allow a greater "reach" in terms of w's considered). NOTE: branchW can maintian the "[ACGTX]{w}" concept space if seed extension operations consider "X" characters as well as [ACGT] characters.
-  <li>The branchW algorithm is:<br>
-  Perform "B" iterations of branching over the entire dataset, as descrived for substringX above, but with two modifications:
-  <ol>
-    <li>Only branch from nodes with the "core" w values (considered during substring and substringX search) in the first iteration. IN SUBSEQUENT BRANCHING ITERATIONS, branch from nodes with the two "peripheral" w values corresponding to each "core" w value. For example, if w=7 is considered in substringX search, then it will again be considered in branchW iteration 1. However in iteration 2, w=6 and w=8 are considered. In iteration 3, w=5 and w=9 are considred, etc.. This allows a good extension of the possible w-values considered, whilst avoiding an expansion in the number of nodes to branch from at each branching iteration.
-    <li>The possible branching operations are:<br>
-    Shorten: remove a letter from either end of the seed from the original heap being considered (2 operations)
-    Lengthen: add any of the letters [ACGTX] to either end of the string (5*2 operations)</li>
-  </ol>
-</ul>
-</td>
+		<td width="50%" valign="top">
+		<H2>PROPOSED MODIFICATIONS</H2>
+		<H3>Substring search</H3>
+		<ul>
+			<li>Leave substring search as-is, except it now outputs a matrix
+			of S_POINTS (each with a heap), not an array.
+			<li>S_POINT matrix (containing heaps) needed rather than just a
+			heap matrix, as S_POINT array is used by "align_top_subsequences"
+			when scoring seeds.
+		</ul>
+		<h3>SubstringX search</h3>
+		<ul>
+			<li>Alter the branching search algorithm: For each w considered
+			in substring search, and for a chosen set of nsites (eg. {2, 4, 8,
+			16, 20}), perform a single iteration of substringX search. When
+			evaluating a novel seed, pass "align_top_subsequences()" the SPOINT
+			array corresponding to the seed's width, in order to obtain the
+			seed's scores under <i>all</i> possible nsites. Then update the
+			SPOINT heaps with the new seed and the repsective scores.
+			<li>Repeat the above process "B" times. NOTE: The order in which
+			the (n,w) combinations are considered will affect the final outcome
+			since branching from a given heap will affect the contents of other
+			heaps. This may be undesireable.
+			<li>The above alteration is needed because "w" branching will
+			produce novel seeds of disparate widths, so the novel seeds <i>cannot</i>
+			be placed into a single heap for subsequent branching iterations.
+			Instead, the novel seeds must be placed into the heaps corresponding
+			to the novel seed's width. Note that the branching search algorithm <i>could</i>
+			be kept the same just for substringX branching, and just modified for
+			branch W search, but this might over-complicate the implementation.
+			<li>N<sub>n</sub> parameter: Heaps at adjacent Nn will probably
+			be very similar in terms of the seeds they contain. This means there
+			is probably little to gain by branching from adjacent heaps.
+			Therefore, I believe it is sensible to perform branching (for both
+			substringX and branchW searches) from a selected set of nsites,
+			spaced reasonably widely. The current MEME nsite consideration could
+			be used here (start at 2 sites, multiply by 2 each time, up to a
+			maximum value), but this may result in unreasonable running time.
+			Perhaps the N<sub>n</sub> parameter can be "traded-off" with the "B"
+			parameter to ensure reasonable running time in both substringX and
+			branchW search.
+		</ul>
+		<h3>BranchW search</h3>
+		<ul>
+			<li>I propose that branchW search should be de-coupled from
+			substringX search. The main commonality between the two searches is
+			the branching-search infrastructure (eg use of heaps to facilitate
+			branching). However, the two global search algorithms are completely
+			unrelated in terms of their objectives. Substringx search (or
+			possibly branchingX search) aims to expand the concept space to
+			include "X" characters in the EM seeds. In contrast, branchW search
+			aims to consider a greater diversity of motif widths during the
+			global search phase. Decoupling these two global search algorithmic
+			extensions would allow us to vary their parameters, as may be
+			required. For example, it may be desireable to perform only 3
+			branching iterations during substringX search, but to perform more
+			branching iterations during branchW search (to allow a greater
+			"reach" in terms of w's considered). NOTE: branchW can maintian the
+			"[ACGTX]{w}" concept space if seed extension operations consider "X"
+			characters as well as [ACGT] characters.
+			<li>The branchW algorithm is:<br>
+			Perform "B" iterations of branching over the entire dataset, as
+			descrived for substringX above, but with two modifications:
+			<ol>
+				<li>Only branch from nodes with the "core" w values (considered
+				during substring and substringX search) in the first iteration. IN
+				SUBSEQUENT BRANCHING ITERATIONS, branch from nodes with the two
+				"peripheral" w values corresponding to each "core" w value. For
+				example, if w=7 is considered in substringX search, then it will
+				again be considered in branchW iteration 1. However in iteration 2,
+				w=6 and w=8 are considered. In iteration 3, w=5 and w=9 are
+				considred, etc.. This allows a good extension of the possible
+				w-values considered, whilst avoiding an expansion in the number of
+				nodes to branch from at each branching iteration.
+				<li>The possible branching operations are:<br>
+				Shorten: remove a letter from either end of the seed from the
+				original heap being considered (2 operations) Lengthen: add any of
+				the letters [ACGTX] to either end of the string (5*2 operations)</li>
+			</ol>
+		</ul>
+		</td>
 
-</tr>
+	</tr>
 </table>
 
 <H2>CHOOSING STARTING POINTS TO RUN EM FROM</H2>
-We think we may be able to use the global search predicted site significance (E-value) of a given SPOINTS seed as an indicator of how good the seed is, relative to other seeds with different nsites and motif width. We could avoid over-consideration of any small "patch" of (n,w) combinations by first stratifying the (n,w) matrix, and then using the E-value to select a single EM seed from each of these strata. This approach requires that there is a strong correlation between the significance of the sites predicted by global search, and the significance of the final EM solution. This assumption seems to be justified, from a very brief study of the correlation between global search predicted site LLR_POP and the final E-value obtained by running EM from that solution.<br><br>
+We think we may be able to use the global search predicted site
+significance (E-value) of a given SPOINTS seed as an indicator of how
+good the seed is, relative to other seeds with different nsites and
+motif width. We could avoid over-consideration of any small "patch" of
+(n,w) combinations by first stratifying the (n,w) matrix, and then using
+the E-value to select a single EM seed from each of these strata. This
+approach requires that there is a strong correlation between the
+significance of the sites predicted by global search, and the
+significance of the final EM solution. This assumption seems to be
+justified, from a very brief study of the correlation between global
+search predicted site LLR_POP and the final E-value obtained by running
+EM from that solution.
+<br>
+<br>
 
-100 JASPAR medium datasets were produced and MEME was run with substringX branching, under the OOPS model, with the motif width specified (=10).
-<P CLASS="centeralign"><IMG SRC= "./Correlation.png" /></P><br/>
+100 JASPAR medium datasets were produced and MEME was run with
+substringX branching, under the OOPS model, with the motif width
+specified (=10).
+<P CLASS="centeralign"><IMG SRC="./Correlation.png" /></P>
+<br />
 
 
 </body>

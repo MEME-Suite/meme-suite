@@ -18,7 +18,7 @@ typedef struct seq SEQ_T;
 /****************************************************************************
  * Allocate one sequence object.
  ****************************************************************************/
-SEQ_T* allocate_seq 
+SEQ_T* allocate_seq
   (char* name,
    char* description,
    int   offset,
@@ -78,7 +78,7 @@ BOOLEAN_T is_complete
   (SEQ_T* a_sequence);
 
 /***************************************************************************
- * Remove Xs from either side of the sequence. 
+ * Remove Xs from either side of the sequence.
  ***************************************************************************/
 void remove_flanking_xs
   (SEQ_T* sequence);
@@ -131,17 +131,28 @@ void set_sequence_weights
    SEQ_T**  sequences);      // The sequences.
 
 /****************************************************************************
- *  Return an array containing the frequencies in the sequence for each 
- *  character of the alphabet. Characters not in the alphabet are not 
- *  counted. 
+ *  Return an array containing the frequencies in the sequence for each
+ *  character of the alphabet. Characters not in the alphabet are not
+ *  counted.
  ****************************************************************************/
 ARRAY_T* get_sequence_freqs
   (SEQ_T* seq);
 
+/**********************************************************************
+  shuffle_sequence()
+
+  shuffle a given sequences based on their content
+**********************************************************************/
+void shuffle_sequence(
+  SEQ_T* seq,			/* original sequence IN */
+  unsigned int seed,	/* seed IN */
+  SEQ_T** target		/* target sequence OUT */
+);
+
 /****************************************************************************
  * Free one sequence object.
  ****************************************************************************/
-void free_seq 
+void free_seq
   (SEQ_T* a_sequence);
 
 #endif

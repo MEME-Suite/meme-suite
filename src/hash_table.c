@@ -59,7 +59,7 @@ extern int get_num_entries(
   return ht->n_entries;
 }
 
-  
+
 /**********************************************************************/
 /*
 	hash_create
@@ -115,6 +115,9 @@ void hash_destroy(
 	hash_entry_destroy
 
 	Destroy a hash table entry.
+
+	ATTENTION: If a value was passed to the hash_table the user has to
+	ensure that the memory for this value is/will be freed by himself!
 */
 /**********************************************************************/
 
@@ -144,7 +147,61 @@ BOOLEAN hash_insert_str(
   char *key1,			/* character key */
   HASH_TABLE ht			/* the hash table */
 ) {
-  return hash_insert(key1, DUMMY_INT, ht);
+  return hash_insert_value(key1, DUMMY_INT, NULL, ht);
+}
+
+/**********************************************************************/
+/*
+	hash_set_entry_value
+
+	Adds a value (void*) to the specified entry.
+
+	Attention: former values are not freed by this method but must be
+	freed by the user
+*/
+/**********************************************************************/
+void hash_set_entry_value(
+  void* value,					/* the value */
+  HASH_TABLE_ENTRY *hte         /* hash table entry to equip with an value */
+){
+  assert(hte != NULL);
+  hte->value = value;
+}
+
+/**********************************************************************/
+/*
+	hash_get_entry_value
+
+	Returns the value attached to a given hash entry
+*/
+/**********************************************************************/
+void* hash_get_entry_value(
+  HASH_TABLE_ENTRY *hte         /* hash table entry of interest */
+){
+  assert(hte != NULL);
+  return (hte->value);
+}
+
+/**********************************************************************/
+/*
+	hash_insert_str
+
+	Insert a <string, int> item into a hash table, where the int
+        is equal to DUMMY_INT. This method allows the user to just specify
+        a string, and yet to be sure that future hash table queries with
+        that string will correctly recognise the prior presence of the
+        string.
+
+	Returns TRUE if successful.
+	Returns FALSE if the item already is present.
+*/
+/**********************************************************************/
+BOOLEAN hash_insert_str_value(
+  char *key1,			/* character key */
+  void *value,			/* the value */
+  HASH_TABLE ht			/* the hash table */
+) {
+  return hash_insert_value(key1, DUMMY_INT, value ,ht);
 }
 
 /**********************************************************************/
@@ -159,24 +216,46 @@ BOOLEAN hash_insert_str(
 /**********************************************************************/
 BOOLEAN hash_insert(
   char *key1,			/* character key */
-  int key2,			/* integer key */
+  int key2,				/* integer key */
+  HASH_TABLE ht			/* the hash table */
+)
+{
+	return hash_insert_value(key1, key2, NULL ,ht);
+} // hash_insert
+
+
+/**********************************************************************/
+/*
+	hash_insert
+
+	Insert a <string, int> item into a hash table.
+
+	Returns TRUE if successful.
+	Returns FALSE if the item already is present.
+*/
+/**********************************************************************/
+BOOLEAN hash_insert_value(
+  char *key1,			/* character key */
+  int key2,				/* integer key */
+  void *value,			/* the value */
   HASH_TABLE ht			/* the hash table */
 )
 {
   HASH_TABLE_ENTRY *hte;
   int hash_value;
-  
-  if ((hte = hash_lookup(key1, key2, ht, &hash_value)) == NULL) { 
+
+  if ((hte = hash_lookup(key1, key2, ht, &hash_value)) == NULL) {
     /* make a hash-table entry */
     hte = (HASH_TABLE_ENTRY *) mymalloc(sizeof(HASH_TABLE_ENTRY));
     hte->key1 = (char *) mymalloc (strlen(key1) + 1);
     strcpy(hte->key1, key1);
     hte->key2 = key2;
     hte->hash_value = hash_value;
+    hte->value = value;
 
     // Keep count of the number of entries in the hash table:
     ht->n_entries++;
-    
+
     /* insert the entry into the table at the head of the collision list */
     hte->next = ht->table[hash_value];	// insert at head; next may be NULL
     hte->prev = NULL;			// new head of list; no previous node
@@ -196,6 +275,9 @@ BOOLEAN hash_insert(
 
 	Remove a <string, int> item from a hash table.
 
+	ATTENTION: If a value was passed to the hash_table the user has to
+	ensure that the memory for this value is/will be freed by himself!
+
 	Returns TRUE if successful.
 	Returns FALSE if the item was not present.
 */
@@ -208,10 +290,10 @@ BOOLEAN hash_remove(
 {
   HASH_TABLE_ENTRY *hte;
   int hash_value;
-  
-  if ((hte = hash_lookup(key1, key2, ht, &hash_value)) != NULL) { 
 
-    // delete the entry from the table 
+  if ((hte = hash_lookup(key1, key2, ht, &hash_value)) != NULL) {
+
+    // delete the entry from the table
     if (hte->prev == NULL) {		// at head of list
       ht->table[hash_value] = hte->next;
       if (hte->next != NULL) (hte->next)->prev = NULL;	// not also at tail
@@ -242,6 +324,9 @@ BOOLEAN hash_remove(
         that string will correctly recognise the abscence of the
         string.
 
+	ATTENTION: If a value was passed to the hash_table the user has to
+	ensure that the memory for this value is/will be freed by himself!
+
 	Returns TRUE if successful.
 	Returns FALSE if the item already is present.
 */
@@ -266,7 +351,7 @@ BOOLEAN hash_remove_str(
 /**********************************************************************/
 HASH_TABLE_ENTRY *hash_lookup(
   char *key1,			/* character key */
-  int key2,			/* integer key */ 
+  int key2,			/* integer key */
   HASH_TABLE ht,		/* the hash table */
   int *hash_value		// hash value of key
 )
@@ -277,7 +362,7 @@ HASH_TABLE_ENTRY *hash_lookup(
   HASH_TABLE_ENTRY *hte = ht->table[*hash_value];
   while (hte != NULL) {
     //fprintf(stderr, "looking up %s\n", key1);
-    if ((hte->key2 == key2) && (!strcmp(hte->key1, key1))) return hte; 
+    if ((hte->key2 == key2) && (!strcmp(hte->key1, key1))) return hte;
     hte = hte->next;
   }
   return NULL;

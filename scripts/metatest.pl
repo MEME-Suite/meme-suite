@@ -138,7 +138,37 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " common/crp0.meme.html"
     . " motiph/spiked.fasta",
     "motiph/fimo-motif23.txt");
+    
+# Test ama without --z-scoring
+&test_program($update, $continue, "ama",
+  " --nostatus --verbosity 1" 
+    . " gomo/motif.meme"
+    . " gomo/seqs.fasta",
+    "gomo/ama.nozscoring.xml");
+    
+# Test ama with bg frequencies
+&test_program($update, $continue, "ama",
+  " --nostatus --verbosity 1 --bgfile nt.freq" 
+    . " gomo/motif.meme"
+    . " gomo/seqs.fasta",
+    "gomo/ama.withbgfile.xml");
 
+# Test gomo on single species
+&test_program($update, $continue, "gomo", 
+  " --nostatus --verbosity 1 --text -t 0.01" 
+    . " gomo/ama.nozscoring.xml"
+    . " gomo/GO2Gene.map.csv",
+    "gomo/gomo.smallthreshold.txt");
+
+# Test gomo on multiple species
+&test_program($update, $continue, "gomo", 
+  " --nostatus --verbosity 1 --text -t 0.01" 
+    . " gomo/ama.nozscoring.xml"
+    . " gomo/GO2Gene.map.csv"
+    . " gomo/ama.nozscoring.xml"
+    . " gomo/GO2Gene.map.csv",
+    "gomo/gomo.multipeSpecies.txt");
+    
 # Test shadow 
 &test_program($update, $continue, "shadow", 
   "--output-pthresh 0.1 --bg 2.0 --text"

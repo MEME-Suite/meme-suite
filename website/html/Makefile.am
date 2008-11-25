@@ -126,6 +126,8 @@ METAMEME_IN_FILES = \
 METAMEME_FILES = \
   cisml.css \
   fimo-intro.html \
+  gomo-intro.html \
+  gomo-input.html \
   mcast-intro.html \
   mcast-server.html \
   metameme.css \

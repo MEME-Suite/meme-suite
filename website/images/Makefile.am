@@ -30,6 +30,7 @@ MEME_IMAGES = \
   flowchart.gif \
   folder.gif \
   folderopen.gif \
+  gomo.png \
   host_logo.png \
   join.gif \
   joinbottom.gif \

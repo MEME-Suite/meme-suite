@@ -1,0 +1,90 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
+<html>
+	<head>
+		<title>gomo - a motif search tool</title>
+		<link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+	</head>
+	<body>
+		<div id="main">
+			<script src="./meme-suite-logo.js" type="text/javascript">></script>
+			<img src="images/gomo_logo.png" alt="GOMO logo" />
+		 	<p><b>Usage:</b></p>
+      <p>
+			<code>gomo [options] &lt;scoring file&gt; &lt;go-term database&gt;</code>
+    	</p>
+      <p>
+      <b>Description:</b>
+      </p>
+      <p>
+      <p>
+    	The name <code>GOMO</code> stands for "Gene Ontology for Motifs."  
+    	The program searches in a set of ranked sequences (ranked by their score
+    	obtained by for example a motif scoring algorithm) for GO terms signiﬁcantly 
+    	associated with genes	appearing at the top of the ranked list.
+
+			The E-values for each GO-term are converted to q-values following the 
+			method of Benjamini and Hochberg (where "q-value" is defined as the minimal
+    	false discovery rate at which a given motif occurrence is deemed significant).
+    
+    	The program reports all GO terms that receive E-values smaller than a 
+    	specified threshold.
+    	</p>
+      </p>
+
+      <p><b>Input:</b></p> 
+      <ul> 
+      <li>
+      <code>&lt;scoring file&gt;</code> is a XML file which contains for each 
+      motif the sequences and their score. The XML file uses the 
+    	<a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
+    	schema.
+      </li>
+      <li>
+      <code>&lt;go-term database&gt;</code> is a collection of GO terms mapped to
+      to the sequences in the XML file. Database are provided by the 
+      webservices and are formated using a simple tsv-format:<br />
+      <i>"GO-term" "GO-term description" "Sequence identifiers separated by tabulator"</i> 	
+      </li>
+      </ul>
+      
+    	<p><b>Output:</b></p>
+      <p>
+      GOMO will create a directory, named <code>gomo_out</code> by default.
+      Any existing output files in the directory will be overwritten.
+      The directory will contain:
+      </p>
+      <ul>
+      <li>
+      An XML file named <code>gomo.xml</code> providing the results.
+      </li>
+      <li>
+      An plain text file named <code>gomo.txt</code> providing the results.
+      </li>
+      <li>
+      An HTML file named <code>gomo.html</code> providing the results.
+      </li>
+      </ul>
+      <p>
+      The default output directory can be overridden using the <code>--o</code> or <code>--oc</code>
+      options which are described below.
+      </p>
+      <p>
+      The <code>--text</code> option will limit output to plain text sent to the standard output.
+      </p>
+      <p>
+      <b>Options:</b> 
+      </p>
+      <ul>
+    		<li><command-option name="motif"/></li>
+    		<li><command-option name="go-map"/></li>
+    		<li><command-option name="o"/></li>
+    		<li><command-option name="oc"/></li>
+    		<li><command-option name="text"/></li>
+    		<li><command-option name="nostatus"/></li>
+    		<li><command-option name="verbosity"/></li>
+   		</ul>
+		</div>
+  </body>
+</html>

@@ -140,466 +140,725 @@
 ]>
 <!-- Begin document body -->
 <MEME version="3.5.5beta2" release="2006-07-06 13:07:44 -0700 (Thu, 06 Jul 2006)">
-<training-set datafile="crp0.fasta" length="18">
-<alphabet id="amino-acid" length="20">
-<letter id="A"/>
-<letter id="C"/>
-<letter id="D"/>
-<letter id="E"/>
-<letter id="F"/>
-<letter id="G"/>
-<letter id="H"/>
-<letter id="I"/>
-<letter id="K"/>
-<letter id="L"/>
-<letter id="M"/>
-<letter id="N"/>
-<letter id="P"/>
-<letter id="Q"/>
-<letter id="R"/>
-<letter id="S"/>
-<letter id="T"/>
-<letter id="V"/>
-<letter id="W"/>
-<letter id="Y"/>
-</alphabet>
-<sequence id="sequence_ce1cg" name="ce1cg" length="105" motif-occurences="0" p-value="8.97e-01" weight="1.000000" />
-<sequence id="sequence_ara" name="ara" length="105" motif-occurences="1" p-value="9.41e-06" weight="1.000000" />
-<sequence id="sequence_bglr1" name="bglr1" length="105" motif-occurences="0" p-value="2.91e-01" weight="1.000000" />
-<sequence id="sequence_crp" name="crp" length="105" motif-occurences="0" p-value="4.25e-01" weight="1.000000" />
-<sequence id="sequence_cya" name="cya" length="105" motif-occurences="0" p-value="3.09e-01" weight="1.000000" />
-<sequence id="sequence_deop2" name="deop2" length="105" motif-occurences="0" p-value="9.11e-01" weight="1.000000" />
-<sequence id="sequence_gale" name="gale" length="105" motif-occurences="1" p-value="2.58e-05" weight="1.000000" />
-<sequence id="sequence_ilv" name="ilv" length="105" motif-occurences="0" p-value="2.30e-01" weight="1.000000" />
-<sequence id="sequence_lac" name="lac" length="105" motif-occurences="0" p-value="2.06e-01" weight="1.000000" />
-<sequence id="sequence_male" name="male" length="105" motif-occurences="0" p-value="2.68e-02" weight="1.000000" />
-<sequence id="sequence_malk" name="malk" length="105" motif-occurences="0" p-value="8.97e-01" weight="1.000000" />
-<sequence id="sequence_malt" name="malt" length="105" motif-occurences="0" p-value="2.79e-02" weight="1.000000" />
-<sequence id="sequence_ompa" name="ompa" length="105" motif-occurences="0" p-value="9.07e-02" weight="1.000000" />
-<sequence id="sequence_tnaa" name="tnaa" length="105" motif-occurences="0" p-value="6.65e-01" weight="1.000000" />
-<sequence id="sequence_uxu1" name="uxu1" length="105" motif-occurences="0" p-value="6.30e-01" weight="1.000000" />
-<sequence id="sequence_pbr322" name="pbr322" length="105" motif-occurences="0" p-value="5.19e-01" weight="1.000000" />
-<sequence id="sequence_trn9cat" name="trn9cat" length="105" motif-occurences="0" p-value="4.57e-01" weight="1.000000" />
-<sequence id="sequence_tdc" name="tdc" length="105" motif-occurences="0" p-value="6.75e-03" weight="1.000000" />
-<letter-frequencies>
-<alphabet-array>
-<value letter-id="A">0.303</value>
-<value letter-id="C">0.183</value>
-<value letter-id="D">0.000</value>
-<value letter-id="E">0.000</value>
-<value letter-id="F">0.000</value>
-<value letter-id="G">0.209</value>
-<value letter-id="H">0.000</value>
-<value letter-id="I">0.000</value>
-<value letter-id="K">0.000</value>
-<value letter-id="L">0.000</value>
-<value letter-id="M">0.000</value>
-<value letter-id="N">0.000</value>
-<value letter-id="P">0.000</value>
-<value letter-id="Q">0.000</value>
-<value letter-id="R">0.000</value>
-<value letter-id="S">0.000</value>
-<value letter-id="T">0.306</value>
-<value letter-id="V">0.000</value>
-<value letter-id="W">0.000</value>
-<value letter-id="Y">0.000</value>
-</alphabet-array>
-</letter-frequencies>
-</training-set>
-<model>
-<command-line>meme crp0.fasta -nostatus </command-line>
-<host>CPU: unknown</host>
-<type>zoops</type>
-<nmotifs>1</nmotifs>
-<evalue-threshold>inf</evalue-threshold>
-<object-function>E-value of product of p-values</object-function>
-<min-width>8</min-width>
-<max-width>50</max-width>
-<minic>    0.00</minic>
-<wg>11</wg>
-<ws>1</ws>
-<endgaps>yes</endgaps>
-<minsites>2</minsites>
-<maxsites>18</maxsites>
-<wnsites>0.8</wnsites>
-<prob>1</prob>
-<spmap>pam</spmap>
-<spfuzz>120</spfuzz>
-<prior>megap</prior>
-<beta>9450</beta>
-<maxiter>50</maxiter>
-<distance>1e-05</distance>
-<num-sequences>18</num-sequences>
-<num-positions>1890</num-positions>
-<seed>0</seed>
-<seqfrac>       1</seqfrac>
-<strands>none</strands>
-<priors-file>prior30.plib</priors-file>
-<reason-for-stopping>Stopped because nmotifs = 1 reached.</reason-for-stopping>
-<background-frequencies source="dataset with add-one prior applied">
-<alphabet-array>
-<value letter-id="A">0.300000</value>
-<value letter-id="C">0.181152</value>
-<value letter-id="D">0.000524</value>
-<value letter-id="E">0.000524</value>
-<value letter-id="F">0.000524</value>
-<value letter-id="G">0.207330</value>
-<value letter-id="H">0.000524</value>
-<value letter-id="I">0.000524</value>
-<value letter-id="K">0.000524</value>
-<value letter-id="L">0.000524</value>
-<value letter-id="M">0.000524</value>
-<value letter-id="N">0.000524</value>
-<value letter-id="P">0.000524</value>
-<value letter-id="Q">0.000524</value>
-<value letter-id="R">0.000524</value>
-<value letter-id="S">0.000524</value>
-<value letter-id="T">0.303141</value>
-<value letter-id="V">0.000524</value>
-<value letter-id="W">0.000524</value>
-<value letter-id="Y">0.000524</value>
-</alphabet-array>
-</background-frequencies>
-</model>
-<motifs>
-<motif id="MOTIF_1" name="1" width="12" sites="2" llr="33" e-value="1.0e+004" bayes-threshold="6.99075" elapsed-time="6.520000">
-<scores>
-<alphabet-matrix>
-<alphabet-array>
-<value letter-id="A">-364</value>
-<value letter-id="C">-615</value>
-<value letter-id="D">442</value>
-<value letter-id="E">399</value>
-<value letter-id="F">233</value>
-<value letter-id="G">206</value>
-<value letter-id="H">275</value>
-<value letter-id="I">279</value>
-<value letter-id="K">404</value>
-<value letter-id="L">312</value>
-<value letter-id="M">220</value>
-<value letter-id="N">454</value>
-<value letter-id="P">313</value>
-<value letter-id="Q">316</value>
-<value letter-id="R">390</value>
-<value letter-id="S">501</value>
-<value letter-id="T">-539</value>
-<value letter-id="V">350</value>
-<value letter-id="W">140</value>
-<value letter-id="Y">245</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-320</value>
-<value letter-id="C">-471</value>
-<value letter-id="D">439</value>
-<value letter-id="E">456</value>
-<value letter-id="F">375</value>
-<value letter-id="G">-407</value>
-<value letter-id="H">347</value>
-<value letter-id="I">516</value>
-<value letter-id="K">494</value>
-<value letter-id="L">503</value>
-<value letter-id="M">413</value>
-<value letter-id="N">531</value>
-<value letter-id="P">405</value>
-<value letter-id="Q">451</value>
-<value letter-id="R">462</value>
-<value letter-id="S">759</value>
-<value letter-id="T">113</value>
-<value letter-id="V">568</value>
-<value letter-id="W">197</value>
-<value letter-id="Y">336</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-559</value>
-<value letter-id="C">240</value>
-<value letter-id="D">154</value>
-<value letter-id="E">207</value>
-<value letter-id="F">171</value>
-<value letter-id="G">-673</value>
-<value letter-id="H">100</value>
-<value letter-id="I">275</value>
-<value letter-id="K">161</value>
-<value letter-id="L">283</value>
-<value letter-id="M">175</value>
-<value letter-id="N">169</value>
-<value letter-id="P">134</value>
-<value letter-id="Q">140</value>
-<value letter-id="R">198</value>
-<value letter-id="S">267</value>
-<value letter-id="T">-616</value>
-<value letter-id="V">255</value>
-<value letter-id="W">-54</value>
-<value letter-id="Y">87</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">123</value>
-<value letter-id="C">-380</value>
-<value letter-id="D">409</value>
-<value letter-id="E">470</value>
-<value letter-id="F">386</value>
-<value letter-id="G">-273</value>
-<value letter-id="H">310</value>
-<value letter-id="I">481</value>
-<value letter-id="K">451</value>
-<value letter-id="L">522</value>
-<value letter-id="M">396</value>
-<value letter-id="N">417</value>
-<value letter-id="P">403</value>
-<value letter-id="Q">408</value>
-<value letter-id="R">428</value>
-<value letter-id="S">673</value>
-<value letter-id="T">-362</value>
-<value letter-id="V">617</value>
-<value letter-id="W">201</value>
-<value letter-id="Y">330</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-559</value>
-<value letter-id="C">240</value>
-<value letter-id="D">154</value>
-<value letter-id="E">207</value>
-<value letter-id="F">171</value>
-<value letter-id="G">-673</value>
-<value letter-id="H">100</value>
-<value letter-id="I">275</value>
-<value letter-id="K">161</value>
-<value letter-id="L">283</value>
-<value letter-id="M">175</value>
-<value letter-id="N">169</value>
-<value letter-id="P">134</value>
-<value letter-id="Q">140</value>
-<value letter-id="R">198</value>
-<value letter-id="S">267</value>
-<value letter-id="T">-616</value>
-<value letter-id="V">255</value>
-<value letter-id="W">-54</value>
-<value letter-id="Y">87</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">123</value>
-<value letter-id="C">-380</value>
-<value letter-id="D">409</value>
-<value letter-id="E">470</value>
-<value letter-id="F">386</value>
-<value letter-id="G">-273</value>
-<value letter-id="H">310</value>
-<value letter-id="I">481</value>
-<value letter-id="K">451</value>
-<value letter-id="L">522</value>
-<value letter-id="M">396</value>
-<value letter-id="N">417</value>
-<value letter-id="P">403</value>
-<value letter-id="Q">408</value>
-<value letter-id="R">428</value>
-<value letter-id="S">673</value>
-<value letter-id="T">-362</value>
-<value letter-id="V">617</value>
-<value letter-id="W">201</value>
-<value letter-id="Y">330</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-559</value>
-<value letter-id="C">240</value>
-<value letter-id="D">154</value>
-<value letter-id="E">207</value>
-<value letter-id="F">171</value>
-<value letter-id="G">-673</value>
-<value letter-id="H">100</value>
-<value letter-id="I">275</value>
-<value letter-id="K">161</value>
-<value letter-id="L">283</value>
-<value letter-id="M">175</value>
-<value letter-id="N">169</value>
-<value letter-id="P">134</value>
-<value letter-id="Q">140</value>
-<value letter-id="R">198</value>
-<value letter-id="S">267</value>
-<value letter-id="T">-616</value>
-<value letter-id="V">255</value>
-<value letter-id="W">-54</value>
-<value letter-id="Y">87</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-320</value>
-<value letter-id="C">-471</value>
-<value letter-id="D">439</value>
-<value letter-id="E">456</value>
-<value letter-id="F">375</value>
-<value letter-id="G">-407</value>
-<value letter-id="H">347</value>
-<value letter-id="I">516</value>
-<value letter-id="K">494</value>
-<value letter-id="L">503</value>
-<value letter-id="M">413</value>
-<value letter-id="N">531</value>
-<value letter-id="P">405</value>
-<value letter-id="Q">451</value>
-<value letter-id="R">462</value>
-<value letter-id="S">759</value>
-<value letter-id="T">113</value>
-<value letter-id="V">568</value>
-<value letter-id="W">197</value>
-<value letter-id="Y">336</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-320</value>
-<value letter-id="C">-471</value>
-<value letter-id="D">439</value>
-<value letter-id="E">456</value>
-<value letter-id="F">375</value>
-<value letter-id="G">-407</value>
-<value letter-id="H">347</value>
-<value letter-id="I">516</value>
-<value letter-id="K">494</value>
-<value letter-id="L">503</value>
-<value letter-id="M">413</value>
-<value letter-id="N">531</value>
-<value letter-id="P">405</value>
-<value letter-id="Q">451</value>
-<value letter-id="R">462</value>
-<value letter-id="S">759</value>
-<value letter-id="T">113</value>
-<value letter-id="V">568</value>
-<value letter-id="W">197</value>
-<value letter-id="Y">336</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-320</value>
-<value letter-id="C">-471</value>
-<value letter-id="D">439</value>
-<value letter-id="E">456</value>
-<value letter-id="F">375</value>
-<value letter-id="G">-407</value>
-<value letter-id="H">347</value>
-<value letter-id="I">516</value>
-<value letter-id="K">494</value>
-<value letter-id="L">503</value>
-<value letter-id="M">413</value>
-<value letter-id="N">531</value>
-<value letter-id="P">405</value>
-<value letter-id="Q">451</value>
-<value letter-id="R">462</value>
-<value letter-id="S">759</value>
-<value letter-id="T">113</value>
-<value letter-id="V">568</value>
-<value letter-id="W">197</value>
-<value letter-id="Y">336</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-234</value>
-<value letter-id="C">-468</value>
-<value letter-id="D">531</value>
-<value letter-id="E">531</value>
-<value letter-id="F">373</value>
-<value letter-id="G">116</value>
-<value letter-id="H">398</value>
-<value letter-id="I">468</value>
-<value letter-id="K">537</value>
-<value letter-id="L">493</value>
-<value letter-id="M">377</value>
-<value letter-id="N">562</value>
-<value letter-id="P">454</value>
-<value letter-id="Q">482</value>
-<value letter-id="R">499</value>
-<value letter-id="S">700</value>
-<value letter-id="T">-69</value>
-<value letter-id="V">543</value>
-<value letter-id="W">232</value>
-<value letter-id="Y">367</value>
-</alphabet-array>
-<alphabet-array>
-<value letter-id="A">-559</value>
-<value letter-id="C">240</value>
-<value letter-id="D">154</value>
-<value letter-id="E">207</value>
-<value letter-id="F">171</value>
-<value letter-id="G">-673</value>
-<value letter-id="H">100</value>
-<value letter-id="I">275</value>
-<value letter-id="K">161</value>
-<value letter-id="L">283</value>
-<value letter-id="M">175</value>
-<value letter-id="N">169</value>
-<value letter-id="P">134</value>
-<value letter-id="Q">140</value>
-<value letter-id="R">198</value>
-<value letter-id="S">267</value>
-<value letter-id="T">-616</value>
-<value letter-id="V">255</value>
-<value letter-id="W">-54</value>
-<value letter-id="Y">87</value>
-</alphabet-array>
-</alphabet-matrix>
-</scores>
-<probabilities>
-<alphabet-matrix>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">1.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">1.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">1.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">1.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">1.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">1.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">1.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">1.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">1.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">1.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">0.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.500000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.500000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-<alphabet-array>
-<value letter-id="A">0.000000</value><value letter-id="C">1.000000</value><value letter-id="D">0.000000</value><value letter-id="E">0.000000</value><value letter-id="F">0.000000</value><value letter-id="G">0.000000</value><value letter-id="H">0.000000</value><value letter-id="I">0.000000</value><value letter-id="K">0.000000</value><value letter-id="L">0.000000</value><value letter-id="M">0.000000</value><value letter-id="N">0.000000</value><value letter-id="P">0.000000</value><value letter-id="Q">0.000000</value><value letter-id="R">0.000000</value><value letter-id="S">0.000000</value><value letter-id="T">0.000000</value><value letter-id="V">0.000000</value><value letter-id="W">0.000000</value><value letter-id="Y">0.000000</value></alphabet-array>
-</alphabet-matrix>
-</probabilities>
-<regular-expression>
-GTCACACTTT[GT]C
-</regular-expression>
-<motif-occurences>
-<motif-occurence sequence-id="sequence_ara" position="67" strand="none" pvalue="1.001585e-07" >
-<left-flank>TTTGCACGGC</left-flank>
-<site>
-<letter-ref letter-id="G"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="C"/>
-<letter-ref letter-id="A"/>
-<letter-ref letter-id="C"/>
-<letter-ref letter-id="A"/>
-<letter-ref letter-id="C"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="G"/>
-<letter-ref letter-id="C"/>
-</site>
-<right-flank>TATGCCATAG</right-flank>
-</motif-occurence>
-<motif-occurence sequence-id="sequence_gale" position="54" strand="none" pvalue="2.739496e-07" >
-<left-flank>TTTATTCCAT</left-flank>
-<site>
-<letter-ref letter-id="G"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="C"/>
-<letter-ref letter-id="A"/>
-<letter-ref letter-id="C"/>
-<letter-ref letter-id="A"/>
-<letter-ref letter-id="C"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="T"/>
-<letter-ref letter-id="C"/>
-</site>
-<right-flank>GCATCTTTGT</right-flank>
-</motif-occurence>
-</motif-occurences>
-</motif>
-</motifs>
+	<training-set datafile="crp0.fasta" length="18">
+		<alphabet id="amino-acid" length="20">
+			<letter id="A" />
+			<letter id="C" />
+			<letter id="D" />
+			<letter id="E" />
+			<letter id="F" />
+			<letter id="G" />
+			<letter id="H" />
+			<letter id="I" />
+			<letter id="K" />
+			<letter id="L" />
+			<letter id="M" />
+			<letter id="N" />
+			<letter id="P" />
+			<letter id="Q" />
+			<letter id="R" />
+			<letter id="S" />
+			<letter id="T" />
+			<letter id="V" />
+			<letter id="W" />
+			<letter id="Y" />
+		</alphabet>
+		<sequence id="sequence_ce1cg" name="ce1cg" length="105"
+			motif-occurences="0" p-value="8.97e-01" weight="1.000000" />
+		<sequence id="sequence_ara" name="ara" length="105"
+			motif-occurences="1" p-value="9.41e-06" weight="1.000000" />
+		<sequence id="sequence_bglr1" name="bglr1" length="105"
+			motif-occurences="0" p-value="2.91e-01" weight="1.000000" />
+		<sequence id="sequence_crp" name="crp" length="105"
+			motif-occurences="0" p-value="4.25e-01" weight="1.000000" />
+		<sequence id="sequence_cya" name="cya" length="105"
+			motif-occurences="0" p-value="3.09e-01" weight="1.000000" />
+		<sequence id="sequence_deop2" name="deop2" length="105"
+			motif-occurences="0" p-value="9.11e-01" weight="1.000000" />
+		<sequence id="sequence_gale" name="gale" length="105"
+			motif-occurences="1" p-value="2.58e-05" weight="1.000000" />
+		<sequence id="sequence_ilv" name="ilv" length="105"
+			motif-occurences="0" p-value="2.30e-01" weight="1.000000" />
+		<sequence id="sequence_lac" name="lac" length="105"
+			motif-occurences="0" p-value="2.06e-01" weight="1.000000" />
+		<sequence id="sequence_male" name="male" length="105"
+			motif-occurences="0" p-value="2.68e-02" weight="1.000000" />
+		<sequence id="sequence_malk" name="malk" length="105"
+			motif-occurences="0" p-value="8.97e-01" weight="1.000000" />
+		<sequence id="sequence_malt" name="malt" length="105"
+			motif-occurences="0" p-value="2.79e-02" weight="1.000000" />
+		<sequence id="sequence_ompa" name="ompa" length="105"
+			motif-occurences="0" p-value="9.07e-02" weight="1.000000" />
+		<sequence id="sequence_tnaa" name="tnaa" length="105"
+			motif-occurences="0" p-value="6.65e-01" weight="1.000000" />
+		<sequence id="sequence_uxu1" name="uxu1" length="105"
+			motif-occurences="0" p-value="6.30e-01" weight="1.000000" />
+		<sequence id="sequence_pbr322" name="pbr322" length="105"
+			motif-occurences="0" p-value="5.19e-01" weight="1.000000" />
+		<sequence id="sequence_trn9cat" name="trn9cat" length="105"
+			motif-occurences="0" p-value="4.57e-01" weight="1.000000" />
+		<sequence id="sequence_tdc" name="tdc" length="105"
+			motif-occurences="0" p-value="6.75e-03" weight="1.000000" />
+		<letter-frequencies>
+			<alphabet-array>
+				<value letter-id="A">0.303</value>
+				<value letter-id="C">0.183</value>
+				<value letter-id="D">0.000</value>
+				<value letter-id="E">0.000</value>
+				<value letter-id="F">0.000</value>
+				<value letter-id="G">0.209</value>
+				<value letter-id="H">0.000</value>
+				<value letter-id="I">0.000</value>
+				<value letter-id="K">0.000</value>
+				<value letter-id="L">0.000</value>
+				<value letter-id="M">0.000</value>
+				<value letter-id="N">0.000</value>
+				<value letter-id="P">0.000</value>
+				<value letter-id="Q">0.000</value>
+				<value letter-id="R">0.000</value>
+				<value letter-id="S">0.000</value>
+				<value letter-id="T">0.306</value>
+				<value letter-id="V">0.000</value>
+				<value letter-id="W">0.000</value>
+				<value letter-id="Y">0.000</value>
+			</alphabet-array>
+		</letter-frequencies>
+	</training-set>
+	<model>
+		<command-line>meme crp0.fasta -nostatus </command-line>
+		<host>CPU: unknown</host>
+		<type>zoops</type>
+		<nmotifs>1</nmotifs>
+		<evalue-threshold>inf</evalue-threshold>
+		<object-function>E-value of product of p-values</object-function>
+		<min-width>8</min-width>
+		<max-width>50</max-width>
+		<minic> 0.00</minic>
+		<wg>11</wg>
+		<ws>1</ws>
+		<endgaps>yes</endgaps>
+		<minsites>2</minsites>
+		<maxsites>18</maxsites>
+		<wnsites>0.8</wnsites>
+		<prob>1</prob>
+		<spmap>pam</spmap>
+		<spfuzz>120</spfuzz>
+		<prior>megap</prior>
+		<beta>9450</beta>
+		<maxiter>50</maxiter>
+		<distance>1e-05</distance>
+		<num-sequences>18</num-sequences>
+		<num-positions>1890</num-positions>
+		<seed>0</seed>
+		<seqfrac> 1</seqfrac>
+		<strands>none</strands>
+		<priors-file>prior30.plib</priors-file>
+		<reason-for-stopping>Stopped because nmotifs = 1 reached.</reason-for-stopping>
+		<background-frequencies source="dataset with add-one prior applied">
+			<alphabet-array>
+				<value letter-id="A">0.300000</value>
+				<value letter-id="C">0.181152</value>
+				<value letter-id="D">0.000524</value>
+				<value letter-id="E">0.000524</value>
+				<value letter-id="F">0.000524</value>
+				<value letter-id="G">0.207330</value>
+				<value letter-id="H">0.000524</value>
+				<value letter-id="I">0.000524</value>
+				<value letter-id="K">0.000524</value>
+				<value letter-id="L">0.000524</value>
+				<value letter-id="M">0.000524</value>
+				<value letter-id="N">0.000524</value>
+				<value letter-id="P">0.000524</value>
+				<value letter-id="Q">0.000524</value>
+				<value letter-id="R">0.000524</value>
+				<value letter-id="S">0.000524</value>
+				<value letter-id="T">0.303141</value>
+				<value letter-id="V">0.000524</value>
+				<value letter-id="W">0.000524</value>
+				<value letter-id="Y">0.000524</value>
+			</alphabet-array>
+		</background-frequencies>
+	</model>
+	<motifs>
+		<motif id="MOTIF_1" name="1" width="12" sites="2" llr="33"
+			e-value="1.0e+004" bayes-threshold="6.99075" elapsed-time="6.520000">
+			<scores>
+				<alphabet-matrix>
+					<alphabet-array>
+						<value letter-id="A">-364</value>
+						<value letter-id="C">-615</value>
+						<value letter-id="D">442</value>
+						<value letter-id="E">399</value>
+						<value letter-id="F">233</value>
+						<value letter-id="G">206</value>
+						<value letter-id="H">275</value>
+						<value letter-id="I">279</value>
+						<value letter-id="K">404</value>
+						<value letter-id="L">312</value>
+						<value letter-id="M">220</value>
+						<value letter-id="N">454</value>
+						<value letter-id="P">313</value>
+						<value letter-id="Q">316</value>
+						<value letter-id="R">390</value>
+						<value letter-id="S">501</value>
+						<value letter-id="T">-539</value>
+						<value letter-id="V">350</value>
+						<value letter-id="W">140</value>
+						<value letter-id="Y">245</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-320</value>
+						<value letter-id="C">-471</value>
+						<value letter-id="D">439</value>
+						<value letter-id="E">456</value>
+						<value letter-id="F">375</value>
+						<value letter-id="G">-407</value>
+						<value letter-id="H">347</value>
+						<value letter-id="I">516</value>
+						<value letter-id="K">494</value>
+						<value letter-id="L">503</value>
+						<value letter-id="M">413</value>
+						<value letter-id="N">531</value>
+						<value letter-id="P">405</value>
+						<value letter-id="Q">451</value>
+						<value letter-id="R">462</value>
+						<value letter-id="S">759</value>
+						<value letter-id="T">113</value>
+						<value letter-id="V">568</value>
+						<value letter-id="W">197</value>
+						<value letter-id="Y">336</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-559</value>
+						<value letter-id="C">240</value>
+						<value letter-id="D">154</value>
+						<value letter-id="E">207</value>
+						<value letter-id="F">171</value>
+						<value letter-id="G">-673</value>
+						<value letter-id="H">100</value>
+						<value letter-id="I">275</value>
+						<value letter-id="K">161</value>
+						<value letter-id="L">283</value>
+						<value letter-id="M">175</value>
+						<value letter-id="N">169</value>
+						<value letter-id="P">134</value>
+						<value letter-id="Q">140</value>
+						<value letter-id="R">198</value>
+						<value letter-id="S">267</value>
+						<value letter-id="T">-616</value>
+						<value letter-id="V">255</value>
+						<value letter-id="W">-54</value>
+						<value letter-id="Y">87</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">123</value>
+						<value letter-id="C">-380</value>
+						<value letter-id="D">409</value>
+						<value letter-id="E">470</value>
+						<value letter-id="F">386</value>
+						<value letter-id="G">-273</value>
+						<value letter-id="H">310</value>
+						<value letter-id="I">481</value>
+						<value letter-id="K">451</value>
+						<value letter-id="L">522</value>
+						<value letter-id="M">396</value>
+						<value letter-id="N">417</value>
+						<value letter-id="P">403</value>
+						<value letter-id="Q">408</value>
+						<value letter-id="R">428</value>
+						<value letter-id="S">673</value>
+						<value letter-id="T">-362</value>
+						<value letter-id="V">617</value>
+						<value letter-id="W">201</value>
+						<value letter-id="Y">330</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-559</value>
+						<value letter-id="C">240</value>
+						<value letter-id="D">154</value>
+						<value letter-id="E">207</value>
+						<value letter-id="F">171</value>
+						<value letter-id="G">-673</value>
+						<value letter-id="H">100</value>
+						<value letter-id="I">275</value>
+						<value letter-id="K">161</value>
+						<value letter-id="L">283</value>
+						<value letter-id="M">175</value>
+						<value letter-id="N">169</value>
+						<value letter-id="P">134</value>
+						<value letter-id="Q">140</value>
+						<value letter-id="R">198</value>
+						<value letter-id="S">267</value>
+						<value letter-id="T">-616</value>
+						<value letter-id="V">255</value>
+						<value letter-id="W">-54</value>
+						<value letter-id="Y">87</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">123</value>
+						<value letter-id="C">-380</value>
+						<value letter-id="D">409</value>
+						<value letter-id="E">470</value>
+						<value letter-id="F">386</value>
+						<value letter-id="G">-273</value>
+						<value letter-id="H">310</value>
+						<value letter-id="I">481</value>
+						<value letter-id="K">451</value>
+						<value letter-id="L">522</value>
+						<value letter-id="M">396</value>
+						<value letter-id="N">417</value>
+						<value letter-id="P">403</value>
+						<value letter-id="Q">408</value>
+						<value letter-id="R">428</value>
+						<value letter-id="S">673</value>
+						<value letter-id="T">-362</value>
+						<value letter-id="V">617</value>
+						<value letter-id="W">201</value>
+						<value letter-id="Y">330</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-559</value>
+						<value letter-id="C">240</value>
+						<value letter-id="D">154</value>
+						<value letter-id="E">207</value>
+						<value letter-id="F">171</value>
+						<value letter-id="G">-673</value>
+						<value letter-id="H">100</value>
+						<value letter-id="I">275</value>
+						<value letter-id="K">161</value>
+						<value letter-id="L">283</value>
+						<value letter-id="M">175</value>
+						<value letter-id="N">169</value>
+						<value letter-id="P">134</value>
+						<value letter-id="Q">140</value>
+						<value letter-id="R">198</value>
+						<value letter-id="S">267</value>
+						<value letter-id="T">-616</value>
+						<value letter-id="V">255</value>
+						<value letter-id="W">-54</value>
+						<value letter-id="Y">87</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-320</value>
+						<value letter-id="C">-471</value>
+						<value letter-id="D">439</value>
+						<value letter-id="E">456</value>
+						<value letter-id="F">375</value>
+						<value letter-id="G">-407</value>
+						<value letter-id="H">347</value>
+						<value letter-id="I">516</value>
+						<value letter-id="K">494</value>
+						<value letter-id="L">503</value>
+						<value letter-id="M">413</value>
+						<value letter-id="N">531</value>
+						<value letter-id="P">405</value>
+						<value letter-id="Q">451</value>
+						<value letter-id="R">462</value>
+						<value letter-id="S">759</value>
+						<value letter-id="T">113</value>
+						<value letter-id="V">568</value>
+						<value letter-id="W">197</value>
+						<value letter-id="Y">336</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-320</value>
+						<value letter-id="C">-471</value>
+						<value letter-id="D">439</value>
+						<value letter-id="E">456</value>
+						<value letter-id="F">375</value>
+						<value letter-id="G">-407</value>
+						<value letter-id="H">347</value>
+						<value letter-id="I">516</value>
+						<value letter-id="K">494</value>
+						<value letter-id="L">503</value>
+						<value letter-id="M">413</value>
+						<value letter-id="N">531</value>
+						<value letter-id="P">405</value>
+						<value letter-id="Q">451</value>
+						<value letter-id="R">462</value>
+						<value letter-id="S">759</value>
+						<value letter-id="T">113</value>
+						<value letter-id="V">568</value>
+						<value letter-id="W">197</value>
+						<value letter-id="Y">336</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-320</value>
+						<value letter-id="C">-471</value>
+						<value letter-id="D">439</value>
+						<value letter-id="E">456</value>
+						<value letter-id="F">375</value>
+						<value letter-id="G">-407</value>
+						<value letter-id="H">347</value>
+						<value letter-id="I">516</value>
+						<value letter-id="K">494</value>
+						<value letter-id="L">503</value>
+						<value letter-id="M">413</value>
+						<value letter-id="N">531</value>
+						<value letter-id="P">405</value>
+						<value letter-id="Q">451</value>
+						<value letter-id="R">462</value>
+						<value letter-id="S">759</value>
+						<value letter-id="T">113</value>
+						<value letter-id="V">568</value>
+						<value letter-id="W">197</value>
+						<value letter-id="Y">336</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-234</value>
+						<value letter-id="C">-468</value>
+						<value letter-id="D">531</value>
+						<value letter-id="E">531</value>
+						<value letter-id="F">373</value>
+						<value letter-id="G">116</value>
+						<value letter-id="H">398</value>
+						<value letter-id="I">468</value>
+						<value letter-id="K">537</value>
+						<value letter-id="L">493</value>
+						<value letter-id="M">377</value>
+						<value letter-id="N">562</value>
+						<value letter-id="P">454</value>
+						<value letter-id="Q">482</value>
+						<value letter-id="R">499</value>
+						<value letter-id="S">700</value>
+						<value letter-id="T">-69</value>
+						<value letter-id="V">543</value>
+						<value letter-id="W">232</value>
+						<value letter-id="Y">367</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">-559</value>
+						<value letter-id="C">240</value>
+						<value letter-id="D">154</value>
+						<value letter-id="E">207</value>
+						<value letter-id="F">171</value>
+						<value letter-id="G">-673</value>
+						<value letter-id="H">100</value>
+						<value letter-id="I">275</value>
+						<value letter-id="K">161</value>
+						<value letter-id="L">283</value>
+						<value letter-id="M">175</value>
+						<value letter-id="N">169</value>
+						<value letter-id="P">134</value>
+						<value letter-id="Q">140</value>
+						<value letter-id="R">198</value>
+						<value letter-id="S">267</value>
+						<value letter-id="T">-616</value>
+						<value letter-id="V">255</value>
+						<value letter-id="W">-54</value>
+						<value letter-id="Y">87</value>
+					</alphabet-array>
+				</alphabet-matrix>
+			</scores>
+			<probabilities>
+				<alphabet-matrix>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">1.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">1.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">1.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">1.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">1.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">1.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">1.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">1.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">1.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">1.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">0.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.500000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.500000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+					<alphabet-array>
+						<value letter-id="A">0.000000</value>
+						<value letter-id="C">1.000000</value>
+						<value letter-id="D">0.000000</value>
+						<value letter-id="E">0.000000</value>
+						<value letter-id="F">0.000000</value>
+						<value letter-id="G">0.000000</value>
+						<value letter-id="H">0.000000</value>
+						<value letter-id="I">0.000000</value>
+						<value letter-id="K">0.000000</value>
+						<value letter-id="L">0.000000</value>
+						<value letter-id="M">0.000000</value>
+						<value letter-id="N">0.000000</value>
+						<value letter-id="P">0.000000</value>
+						<value letter-id="Q">0.000000</value>
+						<value letter-id="R">0.000000</value>
+						<value letter-id="S">0.000000</value>
+						<value letter-id="T">0.000000</value>
+						<value letter-id="V">0.000000</value>
+						<value letter-id="W">0.000000</value>
+						<value letter-id="Y">0.000000</value>
+					</alphabet-array>
+				</alphabet-matrix>
+			</probabilities>
+			<regular-expression> GTCACACTTT[GT]C </regular-expression>
+			<motif-occurences>
+				<motif-occurence sequence-id="sequence_ara"
+					position="67" strand="none" pvalue="1.001585e-07">
+					<left-flank>TTTGCACGGC</left-flank>
+					<site>
+						<letter-ref letter-id="G" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="C" />
+						<letter-ref letter-id="A" />
+						<letter-ref letter-id="C" />
+						<letter-ref letter-id="A" />
+						<letter-ref letter-id="C" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="G" />
+						<letter-ref letter-id="C" />
+					</site>
+					<right-flank>TATGCCATAG</right-flank>
+				</motif-occurence>
+				<motif-occurence sequence-id="sequence_gale"
+					position="54" strand="none" pvalue="2.739496e-07">
+					<left-flank>TTTATTCCAT</left-flank>
+					<site>
+						<letter-ref letter-id="G" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="C" />
+						<letter-ref letter-id="A" />
+						<letter-ref letter-id="C" />
+						<letter-ref letter-id="A" />
+						<letter-ref letter-id="C" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="T" />
+						<letter-ref letter-id="C" />
+					</site>
+					<right-flank>GCATCTTTGT</right-flank>
+				</motif-occurence>
+			</motif-occurences>
+		</motif>
+	</motifs>
 </MEME>

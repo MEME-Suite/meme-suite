@@ -20,6 +20,7 @@
 #include "io.h"
 #include "qvalue.h"
 #include "xml-util.h"
+#include "cisml-dtd.h"
 
 #define PATTERN_INCREMENT  5
 #define SEQUENCE_INCREMENT 50
@@ -48,7 +49,7 @@ struct pattern {
   int num_allocated_sequences; // Size of child scanned-sequence array.
   int num_allocated_elements; // Size of matched-element array.
   int num_sequences; // Count of child scanned-sequences.
-  int num_scanned_elements; // Count of all positions scanned for 
+  int num_scanned_elements; // Count of all positions scanned for
                             // matched_element.
   int num_matched_elements; // Count of all matched-elements for this pattern.
                             // <= num_scanned_elements because of filtering.
@@ -75,7 +76,7 @@ struct scanned_sequence {
   int num_matched_elements; // Count of matched-elements found in this seq.
                             // <= num_scanned_elements because of filitering.
 
-  MATCHED_ELEMENT_T **elements; // Array of all child elements pointers for 
+  MATCHED_ELEMENT_T **elements; // Array of all child elements pointers for
                                 // this scanned-sequence.
   PATTERN_T *parent; // Pointer to containing pattern.
 
@@ -130,13 +131,13 @@ void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh);
 /**********************************************************************
   allocate_cisml
 
-  Constructor for the cisml data structure. 
-  Sets required fields to point to copies of the provided arguments. 
+  Constructor for the cisml data structure.
+  Sets required fields to point to copies of the provided arguments.
   Other fields set to 0 or NULL.
 **********************************************************************/
 CISML_T *allocate_cisml(
-  char *program_name, 
-  char *pattern_file, 
+  char *program_name,
+  char *pattern_file,
   char *sequence_file
 ) {
 
@@ -181,7 +182,7 @@ CISML_T *allocate_cisml(
 /**********************************************************************
   free_cisml
 
-  Destructor for the cisml data structure. 
+  Destructor for the cisml data structure.
 **********************************************************************/
 void free_cisml(CISML_T *cisml) {
 
@@ -284,7 +285,7 @@ char *get_cisml_background_file(CISML_T *cisml) {
   Sets the pattern_pvalue_cutoff member in a cisml object.
 **********************************************************************/
 void set_cisml_pattern_pvalue_cutoff(
-  CISML_T *cisml, 
+  CISML_T *cisml,
   double pattern_pvalue_cutoff
 ) {
   assert(cisml != NULL);
@@ -339,7 +340,7 @@ double get_cisml_pattern_pvalue_cutoff(CISML_T *cisml) {
   Sets the sequence_pvalue_cutoff member in a cisml object.
 **********************************************************************/
 void set_cisml_sequence_pvalue_cutoff(
-  CISML_T *cisml, 
+  CISML_T *cisml,
   double sequence_pvalue_cutoff
 ) {
   assert(cisml != NULL);
@@ -582,7 +583,7 @@ void add_cisml_multi_pattern(CISML_T *cisml, MULTI_PATTERN_T* multi_pattern) {
   if (cisml->num_multi_patterns == cisml->num_allocated_multi_patterns) {
     cisml->num_allocated_multi_patterns += PATTERN_INCREMENT;
     cisml->multi_patterns = mm_realloc(
-      cisml->multi_patterns,  
+      cisml->multi_patterns,
       cisml->num_allocated_multi_patterns * sizeof(MULTI_PATTERN_T *)
     );
   }
@@ -604,7 +605,7 @@ void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern) {
   if (cisml->num_patterns == cisml->num_allocated_patterns) {
     cisml->num_allocated_patterns += PATTERN_INCREMENT;
     cisml->patterns = mm_realloc(
-      cisml->patterns,  
+      cisml->patterns,
       cisml->num_allocated_patterns * sizeof(PATTERN_T *)
     );
   }
@@ -615,7 +616,7 @@ void add_cisml_pattern(CISML_T *cisml, PATTERN_T* pattern) {
 /**********************************************************************
   allocate_multi_pattern
 
-  Constructor for the cisml multi_pattern data structure. 
+  Constructor for the cisml multi_pattern data structure.
 **********************************************************************/
 MULTI_PATTERN_T *allocate_multi_pattern() {
 
@@ -633,7 +634,7 @@ MULTI_PATTERN_T *allocate_multi_pattern() {
 /**********************************************************************
   free_multi_pattern
 
-  Destructor for the cisml multi_pattern data structure. 
+  Destructor for the cisml multi_pattern data structure.
 **********************************************************************/
 void free_multi_pattern(MULTI_PATTERN_T *multi_pattern) {
 
@@ -768,7 +769,7 @@ PATTERN_T **get_multi_pattern_patterns(MULTI_PATTERN_T *multi_pattern) {
   object.
 **********************************************************************/
 void add_multi_pattern_pattern(
-  MULTI_PATTERN_T *multi_pattern, 
+  MULTI_PATTERN_T *multi_pattern,
   PATTERN_T* pattern
 ) {
   assert(multi_pattern != NULL);
@@ -779,7 +780,7 @@ void add_multi_pattern_pattern(
   if (multi_pattern->num_patterns == multi_pattern->num_allocated_patterns) {
     multi_pattern->num_allocated_patterns += PATTERN_INCREMENT;
     multi_pattern->patterns = mm_realloc(
-      multi_pattern->patterns,  
+      multi_pattern->patterns,
       multi_pattern->num_allocated_patterns * sizeof(PATTERN_T *)
     );
   }
@@ -790,8 +791,8 @@ void add_multi_pattern_pattern(
 /**********************************************************************
   allocate_pattern
 
-  Constructor for the cisml pattern data structure. 
-  Sets required fields to point to copies of the provided arguments. 
+  Constructor for the cisml pattern data structure.
+  Sets required fields to point to copies of the provided arguments.
   Other fields set to NULL.
 **********************************************************************/
 PATTERN_T *allocate_pattern(char *accession, char *name) {
@@ -832,7 +833,7 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
 /**********************************************************************
   free_pattern
 
-  Destructor for the cisml pattern data structure. 
+  Destructor for the cisml pattern data structure.
 **********************************************************************/
 void free_pattern(PATTERN_T *pattern) {
 
@@ -1075,7 +1076,7 @@ int get_pattern_num_scanned_elements(PATTERN_T *pattern) {
 /**********************************************************************
   get_pattern_num_matched_elements
 
-  Gets the total number of matched_element objects contained in a cisml 
+  Gets the total number of matched_element objects contained in a cisml
   pattern object.
 **********************************************************************/
 int get_pattern_num_matched_elements(PATTERN_T *pattern) {
@@ -1086,11 +1087,11 @@ int get_pattern_num_matched_elements(PATTERN_T *pattern) {
 /**********************************************************************
   add_pattern_matched_element
 
-  Adds a pointer to a matched element to the array of pointers to 
+  Adds a pointer to a matched element to the array of pointers to
   matched_elements in a cisml pattern object.
 **********************************************************************/
 static void add_pattern_matched_element(
-  PATTERN_T *pattern, 
+  PATTERN_T *pattern,
   MATCHED_ELEMENT_T *element
 ) {
 
@@ -1101,7 +1102,7 @@ static void add_pattern_matched_element(
   if (pattern->num_matched_elements == pattern->num_allocated_elements) {
     pattern->num_allocated_elements += SEQUENCE_INCREMENT;
     pattern->elements = mm_realloc(
-      pattern->elements,  
+      pattern->elements,
       pattern->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
     );
   }
@@ -1114,11 +1115,11 @@ static void add_pattern_matched_element(
 /**********************************************************************
   add_pattern_scanned_sequence
 
-  Adds a pointer to a scanned_sequence to the array of pointers to 
+  Adds a pointer to a scanned_sequence to the array of pointers to
   scanned_sequences in a cisml pattern object.
 **********************************************************************/
 static void add_pattern_scanned_sequence(
-  PATTERN_T *pattern, 
+  PATTERN_T *pattern,
   SCANNED_SEQUENCE_T *sequence
 ) {
 
@@ -1131,7 +1132,7 @@ static void add_pattern_scanned_sequence(
   if (pattern->num_sequences == pattern->num_allocated_sequences) {
     pattern->num_allocated_sequences += SEQUENCE_INCREMENT;
     pattern->sequences = mm_realloc(
-      pattern->sequences,  
+      pattern->sequences,
       pattern->num_allocated_sequences * sizeof(SCANNED_SEQUENCE_T *)
     );
   }
@@ -1143,7 +1144,7 @@ static void add_pattern_scanned_sequence(
 /**********************************************************************
   get_pattern_scanned_sequences
 
-  Gets the array of pointers to scanned_sequence objects in a cisml 
+  Gets the array of pointers to scanned_sequence objects in a cisml
   pattern object.  May return NULL.
 **********************************************************************/
 SCANNED_SEQUENCE_T **get_pattern_scanned_sequences(PATTERN_T *pattern) {
@@ -1169,12 +1170,12 @@ void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
   for (i_element = 0; i_element < num_elements; i_element++) {
     MATCHED_ELEMENT_T* element = pattern->elements[i_element];
     if (*(element->qvalue) <= qthresh) {
-      // Move elements below the q-value threshold to the new 
+      // Move elements below the q-value threshold to the new
       // retained_elements array.
       if (num_allocated_elements <= num_retained_elements) {
         num_allocated_elements += ELEMENT_INCREMENT;
         retained_elements = mm_realloc(
-          retained_elements,  
+          retained_elements,
           num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
         );
       }
@@ -1203,12 +1204,12 @@ void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
 /**********************************************************************
   allocate_scanned_sequence
 
-  Constructor for the cisml scanned_sequence data structure. 
-  Sets required fields to point to copies of the provided arguments. 
+  Constructor for the cisml scanned_sequence data structure.
+  Sets required fields to point to copies of the provided arguments.
   Other fields set to NULL.
 **********************************************************************/
 SCANNED_SEQUENCE_T *allocate_scanned_sequence(
-  char *accession, 
+  char *accession,
   char *name,
   PATTERN_T *parent
 ) {
@@ -1245,7 +1246,7 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
 /**********************************************************************
   free_scanned_sequence
 
-  Destructor for the cisml scanned_sequence data structure. 
+  Destructor for the cisml scanned_sequence data structure.
 **********************************************************************/
 void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
 
@@ -1266,6 +1267,21 @@ void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   myfree(scanned_sequence);
 
+}
+
+/**********************************************************************
+  free_scanned_sequence_from_matched_elements
+
+  Removes the matches from a scanned sequences only
+**********************************************************************/
+void free_scanned_sequence_from_matched_elements(
+		SCANNED_SEQUENCE_T *scanned_sequence
+) {
+  while(scanned_sequence->num_matched_elements > 0) {
+    free_matched_element(
+      scanned_sequence->elements[--scanned_sequence->num_matched_elements]
+    );
+  }
 }
 
 /**********************************************************************
@@ -1305,7 +1321,7 @@ char *get_scanned_sequence_accession(SCANNED_SEQUENCE_T* scanned_sequence) {
   Sets the pvalue member in a cisml scanned_sequence object.
 **********************************************************************/
 void set_scanned_sequence_pvalue(
-  SCANNED_SEQUENCE_T *scanned_sequence, 
+  SCANNED_SEQUENCE_T *scanned_sequence,
   double pvalue
 ) {
   assert(scanned_sequence != NULL);
@@ -1353,7 +1369,7 @@ double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence) {
   Sets the score member in a cisml scanned_sequence object.
 **********************************************************************/
 void set_scanned_sequence_score(
-  SCANNED_SEQUENCE_T *scanned_sequence, 
+  SCANNED_SEQUENCE_T *scanned_sequence,
   double score
 ) {
   assert(scanned_sequence != NULL);
@@ -1401,7 +1417,7 @@ double get_scanned_sequence_score(SCANNED_SEQUENCE_T* scanned_sequence) {
   Sets the length member in a cisml scanned_sequence object.
 **********************************************************************/
 void set_scanned_sequence_length(
-  SCANNED_SEQUENCE_T *scanned_sequence, 
+  SCANNED_SEQUENCE_T *scanned_sequence,
   int length
 ) {
   assert(scanned_sequence != NULL);
@@ -1486,7 +1502,7 @@ char *get_scanned_sequence_db(SCANNED_SEQUENCE_T* scanned_sequence) {
   Sets the lsid member in a cisml scanned_sequence object.
 **********************************************************************/
 void set_scanned_sequence_lsid(
-  SCANNED_SEQUENCE_T *scanned_sequence, 
+  SCANNED_SEQUENCE_T *scanned_sequence,
   char *lsid
 ) {
   assert(scanned_sequence != NULL);
@@ -1545,7 +1561,7 @@ int get_scanned_sequence_num_scanned_elements(SCANNED_SEQUENCE_T *sequence) {
 /**********************************************************************
   get_scanned_sequence_num_matched_elements
 
-  Gets the number of matched_element objects in a cisml 
+  Gets the number of matched_element objects in a cisml
   scanned_sequence object.
 **********************************************************************/
 int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
@@ -1556,7 +1572,7 @@ int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
 /**********************************************************************
   add_scanned_sequence_matched_element
 
-  Adds a pointer to a matched_element to the array of pointers to 
+  Adds a pointer to a matched_element to the array of pointers to
   matched_element in a cisml scanned_sequence object.
 **********************************************************************/
 static void add_scanned_sequence_matched_element(
@@ -1573,7 +1589,7 @@ static void add_scanned_sequence_matched_element(
   if (sequence->num_matched_elements == sequence->num_allocated_elements) {
     sequence->num_allocated_elements += ELEMENT_INCREMENT;
     sequence->elements = mm_realloc(
-      sequence->elements,  
+      sequence->elements,
       sequence->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
     );
   }
@@ -1589,7 +1605,7 @@ static void add_scanned_sequence_matched_element(
 /**********************************************************************
   get_scanned_sequences_matched_elements
 
-  Gets the array of pointers to matched_element objects in a cisml 
+  Gets the array of pointers to matched_element objects in a cisml
   scanned_sequence object.  May return NULL.
 **********************************************************************/
 MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
@@ -1615,12 +1631,12 @@ void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh) 
   for (i_element = 0; i_element < num_elements; i_element++) {
     MATCHED_ELEMENT_T* element = seq->elements[i_element];
     if (*(element->qvalue) <= qthresh) {
-      // Move elements below the q-value threshold to the new 
+      // Move elements below the q-value threshold to the new
       // retained_elements array.
       if (num_allocated_elements <= num_retained_elements) {
         num_allocated_elements += ELEMENT_INCREMENT;
         retained_elements = mm_realloc(
-          retained_elements,  
+          retained_elements,
           num_allocated_elements * sizeof(MATCHED_ELEMENT_T  *)
         );
       }
@@ -1645,13 +1661,13 @@ void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh) 
 /**********************************************************************
   allocate_matched_element
 
-  Constructor for the cisml matched_element data structure. 
-  Sets required fields to the provided arguments. 
+  Constructor for the cisml matched_element data structure.
+  Sets required fields to the provided arguments.
   Other fields set to NULL.
 **********************************************************************/
 MATCHED_ELEMENT_T *allocate_matched_element(
-  int start, 
-  int stop, 
+  int start,
+  int stop,
   char *seq,
   SCANNED_SEQUENCE_T *parent
 ) {
@@ -1681,7 +1697,7 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 /**********************************************************************
   free_matched_element
 
-  Destructor for the cisml matched_element data structure. 
+  Destructor for the cisml matched_element data structure.
 **********************************************************************/
 void free_matched_element(MATCHED_ELEMENT_T *element) {
 
@@ -1721,7 +1737,7 @@ int get_matched_element_stop(MATCHED_ELEMENT_T* element) {
   Sets the score member in a cisml matched_element object.
 **********************************************************************/
 void set_matched_element_score(
-  MATCHED_ELEMENT_T *element, 
+  MATCHED_ELEMENT_T *element,
   double score
 ) {
   assert(element != NULL);
@@ -1769,7 +1785,7 @@ double get_matched_element_score(MATCHED_ELEMENT_T* element) {
   Sets the pvalue member in a cisml matched_element object.
 **********************************************************************/
 void set_matched_element_pvalue(
-  MATCHED_ELEMENT_T *element, 
+  MATCHED_ELEMENT_T *element,
   double pvalue
 ) {
   assert(element != NULL);
@@ -1817,7 +1833,7 @@ double get_matched_element_pvalue(MATCHED_ELEMENT_T* element) {
   Sets the qvalue member in a cisml matched_element object.
 **********************************************************************/
 void set_matched_element_qvalue(
-  MATCHED_ELEMENT_T *element, 
+  MATCHED_ELEMENT_T *element,
   double qvalue
 ) {
   assert(element != NULL);
@@ -1865,7 +1881,7 @@ double get_matched_element_qvalue(MATCHED_ELEMENT_T* element) {
   Sets the clusterid member in a cisml matched_element object.
 **********************************************************************/
 void set_matched_element_clusterid(
-  MATCHED_ELEMENT_T *element, 
+  MATCHED_ELEMENT_T *element,
   char *clusterid
 ) {
   assert(element != NULL);
@@ -1882,7 +1898,7 @@ void set_matched_element_clusterid(
       old_length = strlen(element->clusterid) + 1;
     }
     if (old_length < new_length) {
-      element->clusterid = 
+      element->clusterid =
         mm_realloc(element->clusterid, new_length);
     }
     strncpy(element->clusterid, clusterid, new_length);
@@ -1932,7 +1948,7 @@ void print_cisml_matched_elements(
       }
     }
     fprintf(
-      out, 
+      out,
       "<matched-element start=\"%d\" stop=\"%d\"",
       get_matched_element_start(elements[i]),
       get_matched_element_stop(elements[i])
@@ -1971,19 +1987,15 @@ void print_cisml_matched_elements(
 **********************************************************************/
 void print_cisml_scanned_sequences(
   CISML_T *cisml,
-  FILE *out, 
+  FILE *out,
   int num_seqs,
   SCANNED_SEQUENCE_T **sequences
 ) {
   int i = 0;
   for(i = 0; i < num_seqs; i++) {
 
-    int num_matched_elements = 0;
-    num_matched_elements = get_scanned_sequence_num_matched_elements(sequences[i]);
-    if (num_matched_elements > 0) {
-
       fprintf(
-        out, 
+        out,
         "<scanned-sequence accession=\"%s\" name=\"%s\"",
         get_scanned_sequence_accession(sequences[i]),
         get_scanned_sequence_name(sequences[i])
@@ -2010,13 +2022,16 @@ void print_cisml_scanned_sequences(
       }
       fprintf(out, ">\n");
 
-      MATCHED_ELEMENT_T **elements 
-        = get_scanned_sequence_matched_elements(sequences[i]);
-      print_cisml_matched_elements(cisml, out, num_matched_elements, elements);
+      int num_matched_elements = 0;
+          num_matched_elements = get_scanned_sequence_num_matched_elements(sequences[i]);
+      if (num_matched_elements > 0) {
 
+		  MATCHED_ELEMENT_T **elements
+		  = get_scanned_sequence_matched_elements(sequences[i]);
+		  print_cisml_matched_elements(cisml, out, num_matched_elements, elements);
+
+      }
       fprintf(out, "</scanned-sequence>\n");
-    }
-    
   }
 
 }
@@ -2028,15 +2043,15 @@ void print_cisml_scanned_sequences(
 **********************************************************************/
 void print_cisml_patterns(
   CISML_T *cisml,
-  FILE *out, 
-  int num_patterns, 
+  FILE *out,
+  int num_patterns,
   PATTERN_T **patterns
 ) {
 
   int i = 0;
   for(i = 0; i < num_patterns; i++) {
     fprintf(
-      out, 
+      out,
       "<pattern accession=\"%s\" name=\"%s\"",
       get_pattern_accession(patterns[i]),
       get_pattern_name(patterns[i])
@@ -2062,7 +2077,7 @@ void print_cisml_patterns(
     int num_seq = 0;
     num_seq = get_pattern_num_scanned_sequences(patterns[i]);
     if (num_seq > 0) {
-      SCANNED_SEQUENCE_T **sequences 
+      SCANNED_SEQUENCE_T **sequences
         = get_pattern_scanned_sequences(patterns[i]);
       print_cisml_scanned_sequences(cisml, out, num_seq, sequences);
     }
@@ -2082,8 +2097,8 @@ void print_cisml_patterns(
 **********************************************************************/
 void print_cisml_multi_patterns(
   CISML_T *cisml,
-  FILE *out, 
-  int num_multi_patterns, 
+  FILE *out,
+  int num_multi_patterns,
   MULTI_PATTERN_T **multi_patterns
 ) {
 
@@ -2120,19 +2135,19 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
 
   fprintf(out, "<parameters>\n");
   fprintf(
-    out, 
+    out,
     "<pattern-file>%s</pattern-file>\n",
     get_cisml_pattern_file(cisml)
   );
   fprintf(
-    out, 
+    out,
     "<sequence-file>%s</sequence-file>\n",
     sequence_filename
   );
   char *background_file = get_cisml_background_file(cisml);
   if (background_file != NULL) {
     fprintf(
-      out, 
+      out,
       "<background-seq-file>%s</background-seq-file>\n",
       background_file
     );
@@ -2140,7 +2155,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   if (has_cisml_pattern_pvalue_cutoff(cisml)) {
     double pvalue = get_cisml_pattern_pvalue_cutoff(cisml);
     fprintf(
-      out, 
+      out,
       "<pattern-pvalue-cutoff>%g</pattern-pvalue-cutoff>\n",
       pvalue
     );
@@ -2148,7 +2163,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   if (has_cisml_sequence_pvalue_cutoff(cisml)) {
     double pvalue = get_cisml_sequence_pvalue_cutoff(cisml);
     fprintf(
-      out, 
+      out,
       "<sequence-pvalue-cutoff>%g</sequence-pvalue-cutoff>\n",
       pvalue
     );
@@ -2156,7 +2171,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   if (has_cisml_site_pvalue_cutoff(cisml)) {
     double pvalue = get_cisml_site_pvalue_cutoff(cisml);
     fprintf(
-      out, 
+      out,
       "<site-pvalue-cutoff>%g</site-pvalue-cutoff>\n",
       pvalue
     );
@@ -2164,14 +2179,14 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   char *filter = get_cisml_sequence_filter(cisml);
   if (filter != NULL) {
     fprintf(
-      out, 
+      out,
       "<sequence-filtering on-off=\"on\" type=\"%s\" />\n",
       filter
     );
   }
   else {
     fprintf(
-      out, 
+      out,
       "<sequence-filtering on-off=\"off\"/>\n"
     );
   }
@@ -2188,10 +2203,486 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
   Print the DTD and XML header for CisML
 **********************************************************************/
 static void print_cisml_header(FILE* out, char *stylesheet) {
-  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
-  fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
-  fprintf(out, "href=\"%s\"?>\n", stylesheet);
-  fputs("<!-- Begin document body -->\n", out);
+  if (stylesheet == NULL){
+	  fputs(cisml_dts,out);
+  } else {
+	  fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
+	  fputs("<?xml-stylesheet type=\"text/xsl\" ", out);
+	  fprintf(out, "href=\"%s\"?>\n", stylesheet);
+	  fputs("<!-- Begin document body -->\n", out);
+  }
+}
+
+/**
+ * register_namespaces:
+ * @xpathCtx:		the pointer to an XPath context.
+ * @nsList:		the list of known namespaces in
+ *			"<prefix1>=<href1> <prefix2>=href2> ..." format.
+ *
+ * Registers namespaces from @nsList in @xpathCtx.
+ *
+ * Returns 0 on success and a negative value otherwise.
+ */
+int register_namespaces(xmlXPathContextPtr xpathCtx, const xmlChar* nsList) {
+    xmlChar* nsListDup;
+    xmlChar* prefix;
+    xmlChar* href;
+    xmlChar* next;
+
+    assert(xpathCtx);
+    assert(nsList);
+
+    nsListDup = xmlStrdup(nsList);
+    if(nsListDup == NULL) {
+	fprintf(stderr, "Error: unable to strdup namespaces list\n");
+	return(-1);
+    }
+
+    next = nsListDup;
+    while(next != NULL) {
+		/* skip spaces */
+		while((*next) == ' ') next++;
+		if((*next) == '\0') break;
+
+		/* find prefix */
+		prefix = next;
+		next = (xmlChar*)xmlStrchr(next, '=');
+		if(next == NULL) {
+			fprintf(stderr,"Error: invalid namespaces list format\n");
+			xmlFree(nsListDup);
+			return(-1);
+		}
+		*(next++) = '\0';
+
+		/* find href */
+		href = next;
+		next = (xmlChar*)xmlStrchr(next, ' ');
+		if(next != NULL) {
+			*(next++) = '\0';
+		}
+
+		fprintf(stderr,"%s %s\n",prefix,href);
+		if(xmlXPathRegisterNs(xpathCtx, prefix, href) != 0) {
+			fprintf(stderr,"Error: unable to register NS with prefix=\"%s\" and href=\"%s\"\n", prefix, href);
+			xmlFree(nsListDup);
+			return(-1);
+		}
+    }
+
+    xmlFree(nsListDup);
+    return(0);
+}
+
+
+/**********************************************************************
+  read_cisml
+
+  Reads in a CisML XML file and create the cisml_t data structure
+  Attention: only the standard cisml file format is supported so far
+  			 extension as <mem:qvalue> etc are not supported
+  			 thus resulting in an error when a file containing such
+  			 lines is given
+**********************************************************************/
+CISML_T* read_cisml(
+	char* 		cisml_filename // name of the cisml file
+){
+  xmlParserCtxtPtr ctxt = NULL;         // The parser context
+  xmlDocPtr cisml_doc = NULL;            // The resulting document tree
+  xmlXPathContextPtr xpath_ctxt = NULL; // XPath context.
+
+  ctxt = xmlNewParserCtxt();
+  if (ctxt == NULL) {
+	  die("Failed to create XML parser.\n");
+  }
+
+  // Parse and validate the file.
+  cisml_doc = xmlCtxtReadFile(
+		  ctxt,
+		  cisml_filename,
+		  NULL,  // Encoding
+		  XML_PARSE_DTDVALID | XML_PARSE_NOWARNING
+  );
+
+  // Did it parse?
+  if (cisml_doc == NULL) {
+	  fprintf(stderr, "Failed to parse %s as cisml XML document.\n", cisml_filename);
+	  xmlFreeParserCtxt(ctxt);
+	  xmlCleanupParser();
+	  return FALSE;
+  } else {
+	  // Did it validate?
+	  if (ctxt->valid == 0) {
+		  die("%s is not a valid cisml XML document.\n", cisml_filename);
+	  }
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+	  fprintf(stderr, "File %s is a valid cisml XML file.\n", cisml_filename);
+  }
+
+  // Set up XPath context from parsed XML
+  xpath_ctxt = xmlXPathNewContext(cisml_doc);
+
+  const xmlChar* prefix = "mem";
+  const xmlChar* href = "http://noble.gs.washington.edu/meme";
+  xmlXPathRegisterNs(xpath_ctxt, prefix, href);
+
+  // read program name
+  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/program-name");
+  assert(xpath_obj->nodesetval->nodeNr == 1);
+  xmlNodePtr currValueNode = xpath_obj->nodesetval->nodeTab[0];
+  xmlXPathFreeObject(xpath_obj);
+  char* program_name = xmlXPathCastNodeToString(currValueNode);
+
+  // read meme file
+  xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/parameters/pattern-file");
+  assert(xpath_obj->nodesetval->nodeNr == 1);
+  currValueNode = xpath_obj->nodesetval->nodeTab[0];
+  xmlXPathFreeObject(xpath_obj);
+  char* meme_filename = xmlXPathCastNodeToString(currValueNode);
+
+  // read fasta file
+  xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/parameters/sequence-file");
+  assert(xpath_obj->nodesetval->nodeNr == 1);
+  currValueNode = xpath_obj->nodesetval->nodeTab[0];
+  xmlXPathFreeObject(xpath_obj);
+  char* fasta_filename = xmlXPathCastNodeToString(currValueNode);
+
+  // Create cisml data structure for recording results
+  CISML_T* cisml = allocate_cisml(program_name, meme_filename, fasta_filename);
+
+  // read pattern cutoff
+  xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/parameters/pattern-pvalue-cutoff");
+  if (xpath_obj->nodesetval->nodeNr == 1){
+    currValueNode = xpath_obj->nodesetval->nodeTab[0];
+    xmlXPathFreeObject(xpath_obj);
+    double cutoff = xmlXPathCastNodeToNumber(currValueNode);
+    if (!xmlXPathIsNaN(cutoff))
+    	set_cisml_pattern_pvalue_cutoff(cisml, cutoff);
+  }
+
+  // read sequence cutoff
+  xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/parameters/sequence-pvalue-cutoff");
+  if (xpath_obj->nodesetval->nodeNr == 1){
+    currValueNode = xpath_obj->nodesetval->nodeTab[0];
+    xmlXPathFreeObject(xpath_obj);
+    double cutoff = xmlXPathCastNodeToNumber(currValueNode);
+    if (!xmlXPathIsNaN(cutoff))
+    	set_cisml_sequence_pvalue_cutoff(cisml, cutoff);
+  }
+
+  // read site cutoff
+  xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/parameters/site-pvalue-cutoff");
+  if (xpath_obj->nodesetval->nodeNr == 1){
+	  currValueNode = xpath_obj->nodesetval->nodeTab[0];
+	  xmlXPathFreeObject(xpath_obj);
+	  double cutoff = xmlXPathCastNodeToNumber(currValueNode);
+	  if (!xmlXPathIsNaN(cutoff))
+	  	set_cisml_site_pvalue_cutoff(cisml, cutoff);
+  }
+
+  int num_patterns = 0;
+  read_patterns_from_cisml(xpath_ctxt, &num_patterns, cisml);
+
+  // either pattern or multiple-pattern scan is possible
+  if (num_patterns == 0){
+	  read_multiple_patterns_from_cisml(xpath_ctxt, &num_patterns, cisml);
+  }
+
+  /*free the document */
+  xmlFreeDoc(cisml_doc);
+
+  /* Free the global variables that may have been allocated by the parser. */
+  xmlXPathRegisteredNsCleanup(xpath_ctxt);
+  xmlCleanupParser();
+
+  return (cisml);
+}
+
+/**********************************************************************
+  read_multiple_patterns_from_cisml
+
+  reads a multi-pattern-scan from a CisML xml file
+**********************************************************************/
+void read_multiple_patterns_from_cisml(
+		xmlXPathContextPtr 	xpath_ctxt,    	// cisml XPath context.
+		int* 				num_patterns,	// cisml number of pattern in the file
+		CISML_T* 			cisml			// the retrieved cisml struct
+) {
+  xmlXPathObjectPtr xpath_obj = NULL;
+  xmlChar* property = NULL;
+  // Use XPATH to get the set of patterns.
+  xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/multi-pattern-scan");
+  *num_patterns = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
+
+  if (verbosity >= NORMAL_VERBOSE) {
+	  fprintf(stderr, "Reading multi-pattern-scan.");
+  }
+  xmlNodePtr currMultiPatternNode = NULL;
+  int i = 0;
+  for (i = 0; i < *num_patterns; i++) {
+
+	  currMultiPatternNode = xpath_obj->nodesetval->nodeTab[i];
+  	  if (currMultiPatternNode == NULL) {
+  		  die("Error: missing pattern %d\n", i);
+  	  }
+
+  	  MULTI_PATTERN_T* multipattern = allocate_multi_pattern();
+
+  	  // Get the multi pattern pvalue
+  	  if (check_xml_node_property(currMultiPatternNode, "pvalue")){
+		  property = read_xml_node_property(currMultiPatternNode, "pvalue");
+		  set_multi_pattern_pvalue(multipattern, atof(property));
+		  xmlFree(property);
+  	  }
+
+	  // Get the multi pattern score
+  	  if (check_xml_node_property(currMultiPatternNode, "score")){
+		  property = read_xml_node_property(currMultiPatternNode, "score");
+		  set_multi_pattern_score(multipattern, atof(property));
+		  xmlFree(property);
+  	  }
+
+  	  xmlNodePtr currPatternNode = currMultiPatternNode->children;
+  	  while (currPatternNode != NULL){
+  		  if (currPatternNode->type == XML_ELEMENT_NODE){
+	  		  // retrieve the pattern
+	  		  PATTERN_T* pattern =  get_pattern_from_xmlnode(currPatternNode);
+	  		  add_multi_pattern_pattern(multipattern, pattern);
+  		  }
+  		  currPatternNode = currPatternNode->next;
+  	  }
+  	  add_cisml_multi_pattern(cisml, multipattern);
+  }
+
+}
+/**********************************************************************
+  read_patterns_from_cisml
+
+  reads the patterns from a CisML xml file
+**********************************************************************/
+void read_patterns_from_cisml(
+		xmlXPathContextPtr 	xpath_ctxt,    	// cisml XPath context.
+		int* 				num_patterns,	// cisml number of pattern in the file
+		CISML_T* 			cisml			// the retrieved cisml struct
+) {
+  xmlXPathObjectPtr xpath_obj = NULL;
+  // Use XPATH to get the set of patterns.
+  xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/pattern");
+
+  *num_patterns = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Reading patterns ");
+  }
+
+  xmlNodePtr currPatternNode = NULL;
+  int i_pattern = 0;
+  for (i_pattern = 0; i_pattern < *num_patterns; i_pattern++) {
+	  // get the pattern node
+	  currPatternNode = xpath_obj->nodesetval->nodeTab[i_pattern];
+	  // retrieve the pattern
+	  PATTERN_T* pattern = get_pattern_from_xmlnode(currPatternNode);
+	  // add pattern
+	  add_cisml_pattern(cisml, pattern);
+	  // get scanned sequences
+	  read_scanned_sequences_from_cisml(cisml, pattern, currPatternNode->children);
+
+	  // check if at least on sequence has been assigned
+	  int num_seq = 0;
+	  num_seq = get_pattern_num_scanned_sequences(pattern);
+	  if (num_seq == 0){
+		  die("CisML file not valid! At least one sequence needs to be assigned to each pattern.");
+	  }
+  }
+}
+
+/**********************************************************************
+  get_pattern_from_xmlnode
+
+  returns a pattern from a specified xml Node
+**********************************************************************/
+PATTERN_T* get_pattern_from_xmlnode(xmlNodePtr currPatternNode){
+  xmlChar* property = NULL;
+  xmlChar* property2 = NULL;
+
+  if (currPatternNode == NULL || strcmp(currPatternNode->name,"pattern")!=0) {
+	  die("Error: missing pattern or pattern not valid\n");
+  }
+
+  // Get the pattern accession attribute
+  property = read_xml_node_property(currPatternNode, "accession");
+  property2 = read_xml_node_property(currPatternNode, "name");
+  PATTERN_T *pattern = allocate_pattern(property, property2);
+
+  xmlFree(property);
+  xmlFree(property2);
+
+  // Get the pattern pvalue
+  if (check_xml_node_property(currPatternNode, "pvalue")){
+	  property = read_xml_node_property(currPatternNode, "pvalue");
+	  set_pattern_pvalue(pattern, atof(property));
+	  xmlFree(property);
+  }
+
+  // Get the pattern score
+  if (check_xml_node_property(currPatternNode, "score")){
+	  property = read_xml_node_property(currPatternNode, "score");
+	  set_pattern_score(pattern, atof(property));
+	  xmlFree(property);
+  }
+
+  // Get the pattern db
+  if (check_xml_node_property(currPatternNode, "db")){
+	  property = read_xml_node_property(currPatternNode, "db");
+	  set_pattern_db(pattern, property);
+	  xmlFree(property);
+  }
+
+  // Get the pattern lsid
+  if (check_xml_node_property(currPatternNode, "lsid")){
+	  property = read_xml_node_property(currPatternNode, "lsid");
+	  set_pattern_lsid(pattern, property);
+	  xmlFree(property);
+  }
+  return pattern;
+}
+
+/**********************************************************************
+  read_scanned_sequences_from_cisml
+
+  Reads in the sequences for a pattern
+**********************************************************************/
+void read_scanned_sequences_from_cisml(
+  CISML_T* 				cisml,			// the retrieved cisml struct
+  PATTERN_T*			pattern, 		// the pattern of interest
+  xmlNode*				first_sequence	// first child of the pattern node
+) {
+
+  xmlChar* property = NULL;
+  xmlChar* property2 = NULL;
+
+  // add all sequences to the pattern
+  xmlNode *cur_node = NULL;
+  for (cur_node = first_sequence; cur_node; cur_node = cur_node->next) {
+	  if (cur_node->type != XML_ELEMENT_NODE) {
+		  continue;
+	  }
+
+//	  printf("node type: Element, name: %s %s \n", cur_node->name,read_xml_node_property(cur_node, "accession"));
+	  property = read_xml_node_property(cur_node, "accession");
+	  property2 = read_xml_node_property(cur_node, "name");
+	  SCANNED_SEQUENCE_T *scanned_seq =
+		  allocate_scanned_sequence(property, property2, pattern);
+
+	  xmlFree(property);
+	  xmlFree(property2);
+
+	  // Get the pattern length
+	  if (check_xml_node_property(cur_node, "length")){
+		  property = read_xml_node_property(cur_node, "length");
+		  set_scanned_sequence_length(scanned_seq, atoi(property));
+		  xmlFree(property);
+	  }
+
+	  // Get the pattern pvalue
+	  if (check_xml_node_property(cur_node, "pvalue")){
+	  	  property = read_xml_node_property(cur_node, "pvalue");
+	  	  set_scanned_sequence_pvalue(scanned_seq, atof(property));
+	  	  xmlFree(property);
+	  }
+
+  	  // Get the pattern score
+	  if (check_xml_node_property(cur_node, "score")){
+	  	  property = read_xml_node_property(cur_node, "score");
+	  	  set_scanned_sequence_score(scanned_seq, atof(property));
+	  	  xmlFree(property);
+	  }
+
+  	  // Get the pattern db
+  	  if (check_xml_node_property(cur_node, "db")){
+  		  property = read_xml_node_property(cur_node, "db");
+  		  set_scanned_sequence_db(scanned_seq, property);
+  		  xmlFree(property);
+  	  }
+
+  	  // Get the pattern lsid
+  	  if (check_xml_node_property(cur_node, "lsid")){
+  		  property = read_xml_node_property(cur_node, "lsid");
+  		  set_scanned_sequence_lsid(scanned_seq, property);
+  		  xmlFree(property);
+  	  }
+
+  	  // get matches
+  	  read_matched_elements_from_cisml(cisml, scanned_seq, cur_node->children);
+  }
+}
+
+/**********************************************************************
+  read_matched_elements_from_cisml
+
+  Reads in sequences matches from a cisml file
+**********************************************************************/
+void   read_matched_elements_from_cisml(
+  CISML_T* 				cisml,			// the retrieved cisml struct
+  SCANNED_SEQUENCE_T*	scanned_seq,	// the pattern of interest
+  xmlNode*				firstmatch		// first child of the pattern node
+) {
+
+  // add all sequences to the pattern
+  xmlNode *cur_node = NULL;
+  for (cur_node = firstmatch; cur_node; cur_node = cur_node->next) {
+	  if (cur_node->type != XML_ELEMENT_NODE) {
+		  continue;
+	  }
+
+	  xmlChar* property = NULL;
+	  xmlChar* window_seq = NULL;
+	  xmlChar* qvalue = NULL;
+
+	  int start = atoi(read_xml_node_property(cur_node, "start"));
+	  int stop  = atoi(read_xml_node_property(cur_node, "stop"));
+
+	  xmlNode *child_node = cur_node->children;
+	  while (child_node != NULL){
+		  if (strcmp(child_node->name,"sequence")==0){
+			  if (child_node->children->type == XML_TEXT_NODE){
+				  window_seq = child_node->children->content;
+				  child_node = NULL;
+			  } else {
+				  die("CisML document invalid!");
+			  }
+		  } else {
+			  child_node = child_node->next;
+		  }
+	  }
+	  MATCHED_ELEMENT_T *element =
+		  allocate_matched_element(start, stop, window_seq, scanned_seq);
+
+	  // Get the match pvalue
+	  if (check_xml_node_property(cur_node, "pvalue")){
+	  	  property = read_xml_node_property(cur_node, "pvalue");
+	  	  set_matched_element_pvalue(element, atof(property));
+	  	  xmlFree(property);
+	  }
+
+  	  // Get the match score
+	  if (check_xml_node_property(cur_node, "score")){
+	  	  property = read_xml_node_property(cur_node, "score");
+	  	  set_matched_element_score(element, atof(property));
+	  	  xmlFree(property);
+	  }
+
+  	  // Get the match clusterid
+  	  if (check_xml_node_property(cur_node, "clusterid")){
+  		  property = read_xml_node_property(cur_node, "clusterid");
+  		  set_matched_element_clusterid(element, property);
+  		  xmlFree(property);
+  	  }
+
+  	  if (qvalue != NULL){
+  		set_matched_element_qvalue(element, atof(qvalue));
+  	  }
+  }
 }
 
 /**********************************************************************
@@ -2199,7 +2690,8 @@ static void print_cisml_header(FILE* out, char *stylesheet) {
 
   Print the cisml data structure as CisML XML
 **********************************************************************/
-void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, const char *stylesheet) {
+void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
+		const char *stylesheet, BOOLEAN_T print_namespace) {
 
   if (print_header == TRUE) {
     print_cisml_header(out, stylesheet);
@@ -2209,11 +2701,14 @@ void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header, const char *
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);
   fputs("\"http://zlab.bu.edu/schema/cisml cisml.xsd\"\n", out);
-  fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n", out);
+  // FIXME the next line causes problems for the cisml reader
+  if (print_namespace){
+	  fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n", out);
+  }
   fputs("  xmlns:mem=\"http://noble.gs.washington.edu/meme\"\n>\n", out);
 
   fprintf(
-    out, 
+    out,
     "<program-name>%s</program-name>\n",
     get_cisml_program_name(cisml)
   );
@@ -2256,7 +2751,7 @@ static int matched_elements_compare_by_pvalue
 /*************************************************************************
  * sort_matched_elements
  *
- * Sort a an array of pointers to matched-elements sites by pvalue 
+ * Sort a an array of pointers to matched-elements sites by pvalue
  * or by sequence name and position.
  *************************************************************************/
 static void sort_matched_elements(
@@ -2280,7 +2775,7 @@ static void sort_matched_elements(
   if (sort_by_pvalue) {
     qsort(
 	    (void *) elements,
-	    num_elements, 
+	    num_elements,
 	    sizeof(MATCHED_ELEMENT_T *),
 	    matched_elements_compare_by_pvalue
 	  );
@@ -2288,7 +2783,7 @@ static void sort_matched_elements(
     /*
     qsort(
 	    (void *) elements,
-	    num_elements, 
+	    num_elements,
 	    sizeof(MATCHED_ELEMENT_T *),
 	    matched_elements_compare_by_position
 	  );
@@ -2305,7 +2800,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
 	    stderr,
-	    "Computing q-values (%d stored p-values, %d total p-values).\n", 
+	    "Computing q-values (%d stored p-values, %d total p-values).\n",
 	    get_pattern_num_matched_elements(pattern),
 	    get_pattern_num_scanned_elements(pattern)
 	  );
@@ -2330,15 +2825,15 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
 		    NUM_BOOTSTRAP_SAMPLES,
 		    NUM_LAMBDA,
 		    MAX_LAMBDA,
-		    pattern->num_scanned_elements, 
+		    pattern->num_scanned_elements,
 		    pvalues);
 
     // Put them back into the list.
     for (i_element = 0; i_element < num_elements; i_element++) {
       set_matched_element_qvalue(
-        pattern->elements[i_element], 
+        pattern->elements[i_element],
         get_array_item(i_element, pvalues)
-      ); 
+      );
     }
 
     free_array(pvalues);
@@ -2355,7 +2850,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
 }
 
 /**********************************************************************
- * This function saves CisML results as a set of files in a 
+ * This function saves CisML results as a set of files in a
  * directory. The file names are provided by the input parameters:
  *   cisml is a pointer to the ciml structure to be printed.
  *   ouput_dirname will be the name of the output directory
@@ -2365,21 +2860,24 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
  *   gff_filename will be the name of the GFF output
  *   allow_clobber will determine whether or not existing files will
  *                 be overwritten.
+ *   print_namespace will determine whether or not the standard name
+ *   				space will be written
  *********************************************************************/
 void print_full_results(
-  CISML_T *cisml, 
-  char *output_dirname, 
+  CISML_T *cisml,
+  char *output_dirname,
   char *xml_filename,
   char *html_filename,
   char *text_filename,
   char *gff_filename,
-  BOOLEAN_T allow_clobber
+  BOOLEAN_T allow_clobber,
+  BOOLEAN_T print_namespace
 ) {
 
   // Create output directory
   if (create_output_directory(
-       output_dirname, 
-       allow_clobber, 
+       output_dirname,
+       allow_clobber,
        FALSE /* Don't print warning messages */
       )
     ) {
@@ -2406,8 +2904,8 @@ void print_full_results(
     die("Couldn't open file %s for output.\n", xml_path);
   }
 
-  // Output XML 
-  print_cisml(xml_file, cisml, TRUE, HTML_STYLESHEET);
+  // Output XML
+  print_cisml(xml_file, cisml, TRUE, HTML_STYLESHEET,print_namespace);
   fclose(xml_file);
 
   // Output HTML
@@ -2443,7 +2941,7 @@ void print_cisml_as_text(CISML_T *cisml) {
   const char* etc_dir = get_meme_etc_dir();
 
   // Create temp file for CisML output.
-  char tmp_filename[] = "CISMLXXXXXX"; 
+  char tmp_filename[] = "CISMLXXXXXX";
   int fd = mkstemp(tmp_filename);
   if (fd == -1) {
     die("Couldn't create temporary file for text results\n");
@@ -2453,8 +2951,8 @@ void print_cisml_as_text(CISML_T *cisml) {
     die("Couldn't open file %s for output.\n", "fimo.xml");
   }
 
-  // Output CisML 
-  print_cisml(xml_file, cisml, FALSE, NULL);
+  // Output CisML
+  print_cisml(xml_file, cisml, FALSE, NULL, TRUE);
   fclose(xml_file);
 
   // Output text using stylesheet that converts CisML temp file to text.

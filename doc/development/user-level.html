@@ -17,145 +17,112 @@
 
 <h1>User-level specification for the MEME Suite overhaul</h1>
 
-<p>
-This page outlines the requirements for the revised version of the
-MEME Motif Analysis Suite.</p>
+<p>This page outlines the requirements for the revised version of
+the MEME Motif Analysis Suite.</p>
 
 <h2>Organization of the suite</h2>
 
-<p>
-The tools in the suite fall into two categories.  The first "category"
-is actually a single tool, MEME, which performs motif discovery.  The
-tools in the second category each search a given database for
-occurrences of one or more given motifs.  This category contains
+<p>The tools in the suite fall into two categories. The first
+"category" is actually a single tool, MEME, which performs motif
+discovery. The tools in the second category each search a given database
+for occurrences of one or more given motifs. This category contains
 search programs that perform the following functions:</p>
 
 <ol>
 
-<li>
-Search for individual motif occurrences in a given set of
-sequences (<code>motif-scan</code>).</li>
+	<li>Search for individual motif occurrences in a given set of
+	sequences (<code>motif-scan</code>).</li>
 
-<li>
-Search for a global match to multiple motifs, assuming one occurrence
-per sequence (<code>MAST</code>).</li>
+	<li>Search for a global match to multiple motifs, assuming one
+	occurrence per sequence (<code>MAST</code>).</li>
 
-<li>
-Search for a global match to multiple motifs
-(<code>mhmms</code>).</li>
+	<li>Search for a global match to multiple motifs (<code>mhmms</code>).</li>
 
-<li>
-Search for a local match to multiple motifs
-(<code>mhmmscan</code>).</li>
+	<li>Search for a local match to multiple motifs (<code>mhmmscan</code>).</li>
 
 </ol>
 
-<p>
-In addition, the suite includes a program called <code>motiph</code>,
-which is similar to <code>motif-scan</code>, except that
-<code>motiph</code> searches a database of multiple alignments, taking
-into account the phylogenetic tree relating the species in the
-alignment.</p>
+<p>In addition, the suite includes a program called <code>motiph</code>,
+which is similar to <code>motif-scan</code>, except that <code>motiph</code>
+searches a database of multiple alignments, taking into account the
+phylogenetic tree relating the species in the alignment.</p>
 
-<p>
-The last two programs in the list above, <code>mhmms</code> and
-<code>mhmmscan</code>, differ only in whether they identify local or
-global matches; i.e., in whether the program assigns scores to each
-sequence in the database, or to clusters of motifs within sequences.
-For exammple, <code>mhmms</code> might be appropriate for searching a
-database of short upstream regions, whereas <code>mhmmscan</code>
-would be more appropriate for searching for motif clusters within a
-complete genome.</p>
+<p>The last two programs in the list above, <code>mhmms</code> and <code>mhmmscan</code>,
+differ only in whether they identify local or global matches; i.e., in
+whether the program assigns scores to each sequence in the database, or
+to clusters of motifs within sequences. For exammple, <code>mhmms</code>
+might be appropriate for searching a database of short upstream regions,
+whereas <code>mhmmscan</code> would be more appropriate for searching
+for motif clusters within a complete genome.</p>
 
-<p>
-Furthermore, the <code>mhmms</code> and <code>mhmmscan</code> programs
-allow three different models of motif occurrences:</p>
+<p>Furthermore, the <code>mhmms</code> and <code>mhmmscan</code>
+programs allow three different models of motif occurrences:</p>
 
 <ol>
 
-<li>
-In <b>ordered-series</b> mode, each sequence or cluster must contain
-each motif exactly once in a specified order.</li>
+	<li>In <b>ordered-series</b> mode, each sequence or cluster must
+	contain each motif exactly once in a specified order.</li>
 
-<li>
-In <b>unconstrained</b> mode, each sequence or cluster may contain any
-number of occurrences of each of the motifs.</li>
+	<li>In <b>unconstrained</b> mode, each sequence or cluster may
+	contain any number of occurrences of each of the motifs.</li>
 
-<li>
-<b>Pairwise transition</b> mode is similar to unconstrained mode,
-except that the model includes information about how frequently pairs
-of motifs occur next to one another.</li>
+	<li><b>Pairwise transition</b> mode is similar to unconstrained
+	mode, except that the model includes information about how frequently
+	pairs of motifs occur next to one another.</li>
 
 </ol>
 
 <h2>Input and output formats</h2>
 
-<p>
-In the new version of the MEME suite, all programs will output XML.
-From the user's perspective, XML output is good because it can be
+<p>In the new version of the MEME suite, all programs will output
+XML. From the user's perspective, XML output is good because it can be
 directly viewed in a web browser while incorporating sophisticated
-graphics.  In addition to the standard XML output, all of the programs
-will optionally produce simple text outputs.
-</p>
+graphics. In addition to the standard XML output, all of the programs
+will optionally produce simple text outputs.</p>
 
-<p>
-The MEME program takes as input a set of unaligned sequences and,
-optionally, a simple background model.  MEME produces as output an XML
-file containing one or more motifs, motif occurrences, and a
-background model.</p>
+<p>The MEME program takes as input a set of unaligned sequences and,
+optionally, a simple background model. MEME produces as output an XML
+file containing one or more motifs, motif occurrences, and a background
+model.</p>
 
-<p>
-The various searching programs described above will have a common
-interface.  Canonically, these programs take as input a MEME XML file,
-plus a sequence database, and they produce as output an XML file.
-Every such XML file contains locations and scores of individual
-motifs.  In addition, an XML file produced by a global search program
-(<code>MAST</code> or <code>mhmms</code>) contains a list of scores
-for each database sequence, and an XML file produced by
-<code>mhmmscan</code> contains the locations and scores associated
-with motif clusters.  Optionally, the inputs can be provided in simple
-text formats, or in the old MEME format.</p>
+<p>The various searching programs described above will have a common
+interface. Canonically, these programs take as input a MEME XML file,
+plus a sequence database, and they produce as output an XML file. Every
+such XML file contains locations and scores of individual motifs. In
+addition, an XML file produced by a global search program (<code>MAST</code>
+or <code>mhmms</code>) contains a list of scores for each database
+sequence, and an XML file produced by <code>mhmmscan</code> contains the
+locations and scores associated with motif clusters. Optionally, the
+inputs can be provided in simple text formats, or in the old MEME
+format.</p>
 
-<p>
-Following is a list of all of the file formats used in the MEME
+<p>Following is a list of all of the file formats used in the MEME
 suite:</p>
 
 <ul>
 
-<li>
-<b>Motif occurrences</b> in XML, old MEME or <a
-href="http://www.sanger.ac.uk/Software/formats/GFF/">GFF</a>.</li>
+	<li><b>Motif occurrences</b> in XML, old MEME or <a
+		href="http://www.sanger.ac.uk/Software/formats/GFF/">GFF</a>.</li>
 
-<li>
-<b>Motifs</b> in XML, old MEME, TRANSFAC or JASPER.</li>
+	<li><b>Motifs</b> in XML, old MEME, TRANSFAC or JASPER.</li>
 
-<li>
-<b>Background model</b> in XML, old MEME or simple text format.</li>
+	<li><b>Background model</b> in XML, old MEME or simple text
+	format.</li>
 
-<li>
-<b>Sequences</b> in <a
-href="http://en.wikipedia.org/wiki/Fasta_format">FASTA</a> format, or
-any format handled by <a
-href="http://thr.cit.nih.gov/molbio/readseq">Readseq</a>.</li>
+	<li><b>Sequences</b> in <a
+		href="http://en.wikipedia.org/wiki/Fasta_format">FASTA</a> format, or
+	any format handled by <a href="http://thr.cit.nih.gov/molbio/readseq">Readseq</a>.</li>
 
-<li>
-<b>Phylogenetic trees</b> in <a
-href="http://evolution.genetics.washington.edu/phylip/newicktree.html">Newick</a>
-format.</li>
+	<li><b>Phylogenetic trees</b> in <a
+		href="http://evolution.genetics.washington.edu/phylip/newicktree.html">Newick</a>
+	format.</li>
 
-<li>
-<b>Multiple alignments</b> in Clustalw, Phylip or <a
-href="http://eyebrowse.cit.nih.gov/genome/goldenPath/help/maf.html">MAF</a>.</li>
+	<li><b>Multiple alignments</b> in Clustalw, Phylip or <a
+		href="http://eyebrowse.cit.nih.gov/genome/goldenPath/help/maf.html">MAF</a>.</li>
 
-<li>
-<b>Hidden Markov model</b> in XML or Meta-MEME model format.
-Eventually, we may add the ability to read and write Plan 7 HMMER
-models.</li>
-
-
-
-
-
+	<li><b>Hidden Markov model</b> in XML or Meta-MEME model format.
+	Eventually, we may add the ability to read and write Plan 7 HMMER
+	models.</li>
 </blockquote>
 </body>
 </html>

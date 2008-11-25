@@ -1,185 +1,458 @@
 <?xml-stylesheet type='text/xsl' href='options.xsl'?>
 <html>
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-<title>Meta-MEME Options</title>
-<style type="text/css">
-  code {
-    font-size: 15px
-  }
-  td {
-    text-align: center
-  }
-  th {
-    text-align: center
-  }
-</style>
-</head>
-<body bgcolor="white">
-<h1>Program specific options</h1>
-<p>
-The following table lists options that are specific 
-to one or more of the Meta-MEME programs.
-</p>
-<blockquote>
-<table rules="all" border="1">
-<thead>
-<th>option/program</th>
-<th>fimo</th>
-<th>mast</th>
-<th>beadstring</th>
-<th>miao</th>
-<th>mcast</th>
-</thead>
-<tbody>
-<tr>
-<td><a href="#allow-weak-motifs">--allow-weak-motifs</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#comp">--comp</a></td>
-<td>&#160;</td><td>&#x2043;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#eg-cost">--eg-cost</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#e-thresh">--e-thresh</a></td>
-<td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#x2043;</td>
-</tr>
-<tr>
-<td><a href="#fim">--fim</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#gap-extend">--gap-extend</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#gap-open">--gap-open</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#global">--global</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#keep-unused">--keep-unused</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#max-gap">--max-gap</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td>
-</tr>
-<tr>
-<td><a href="#min-score">--min-score</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#motif-pseudo">--motif-pseudo</a></td>
-<td>&#x2043;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#motif-scoring">--motif-scoring</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#norc">--norc</a></td>
-<td>&#160;</td><td>&#x2043;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#nspacer">--nspacer</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#order">--order</a></td>
-<td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#output-pthresh">--output-pthresh</a></td>
-<td>&#x2043;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#pam">--pam</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#paths">--paths</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#p-thresh">---p-thresh</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#x2043;</td>
-</tr>
-<tr>
-<td><a href="#score-file">---score-file</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#sep">--sep</a></td>
-<td>&#160;</td><td>&#x2043;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#seqp">--seqp</a></td>
-<td>&#160;</td><td>&#x2043;</td><td>&#160;</td><td>&#160;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#spacer-pseudo">---spacer-pseudo</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#synth">--synth</a></td>
-<td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#x2043;</td>
-</tr>
-<tr>
-<td><a href="#trans-pseudo">---trans-pseudo</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#type">--type</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-<tr>
-<td><a href="#zselo">--zselo</a></td>
-<td>&#160;</td><td>&#160;</td><td>&#x2043;</td><td>&#x2043;</td><td>&#160;</td>
-</tr>
-</tbody>
-</table>
-</blockquote>
-<h2>Option Descriptions</h2>
-<blockquote>
-<ul>
-<li><a name="allow-weak-motifs"><command-option name="allow-weak-motifs"/></a></li>
-<li><a name="comp"><command-option name="comp"/></a></li>
-<li><a name="eg-cost"><command-option name="eg-cost"/></a></li>
-<li><a name="e-thresh"><command-option name="e-thresh"/></a></li>
-<li><a name="fim"><command-option name="fim"/></a></li>
-<li><a name="gap-extend"><command-option name="gap-extend"/></a></li>
-<li><a name="gap-open"><command-option name="gap-open"/></a></li>
-<li><a name="global"><command-option name="global"/></a></li>
-<li><a name="keep-unused"><command-option name="keep-unused"/></a></li>
-<li><a name="maxgap"><command-option name="max-gap"/></a></li>
-<li><a name="max-seqs"><command-option name="max-seqs"/></a></li>
-<li><a name="min-score"><command-option name="min-score"/></a></li>
-<li><a name="motif-pseudo"><command-option name="motif-pseudo"/></a></li>
-<li><a name="motif-scoring"><command-option name="motif-scoring"/></a></li>
-<li><a name="norc"><command-option name="norc"/></a></li>
-<li><a name="nspacer"><command-option name="nspacer"/></a></li>
-<li><a name="order"><command-option name="order"/></a></li>
-<li><a name="output-pthresh"><command-option name="output-pthresh"/></a></li>
-<li><a name="p-thresh"><command-option name="p-thresh"/></a></li>
-<li><a name="pam"><command-option name="pam"/></a></li>
-<li><a name="paths"><command-option name="paths"/></a></li>
-<li><a name="score-file"><command-option name="score-file"/></a></li>
-<li><a name="sep"><command-option name="sep"/></a></li>
-<li><a name="seqp"><command-option name="seqp"/></a></li>
-<li><a name="spacer-pseudo"><command-option name="spacer-pseudo"/></a></li>
-<li><a name="synth"><command-option name="synth"/></a></li>
-<li><a name="trans-pseudo"><command-option name="trans-pseudo"/></a></li>
-<li><a name="type"><command-option name="type"/></a></li>
-<li><a name="zselo"><command-option name="zselo"/></a></li>
-</ul>
-</blockquote>
-</body>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<title>Meta-MEME Options</title>
+		<style type="text/css"> code { font-size: 15px } td { text-align: center }
+			th { text-align: center } </style>
+	</head>
+	<body bgcolor="white">
+		<h1>Program specific options</h1>
+		<p> The following table lists options that are specific to one or more
+			of the Meta-MEME programs. </p>
+		<blockquote>
+			<table rules="all" border="1">
+				<thead>
+					<th>option/program</th>
+					<th>fimo</th>
+					<th>mast</th>
+					<th>beadstring</th>
+					<th>miao</th>
+					<th>mcast</th>
+				</thead>
+				<tbody>
+					<tr>
+						<td>
+							<a href="#allow-weak-motifs">--allow-weak-motifs</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#comp">--comp</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#eg-cost">--eg-cost</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#e-thresh">--e-thresh</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#fim">--fim</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#gap-extend">--gap-extend</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#gap-open">--gap-open</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#global">--global</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#keep-unused">--keep-unused</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#max-gap">--max-gap</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#min-score">--min-score</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#motif-pseudo">--motif-pseudo</a>
+						</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#motif-scoring">--motif-scoring</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#norc">--norc</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#nspacer">--nspacer</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#order">--order</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#output-pthresh">--output-pthresh</a>
+						</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#pam">--pam</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#paths">--paths</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#p-thresh">---p-thresh</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#score-file">---score-file</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#sep">--sep</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#seqp">--seqp</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#spacer-pseudo">---spacer-pseudo</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#synth">--synth</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#trans-pseudo">---trans-pseudo</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#type">--type</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+					<tr>
+						<td>
+							<a href="#zselo">--zselo</a>
+						</td>
+						<td>&#160;</td>
+						<td>&#160;</td>
+						<td>&#x2043;</td>
+						<td>&#x2043;</td>
+						<td>&#160;</td>
+					</tr>
+				</tbody>
+			</table>
+		</blockquote>
+		<h2>Option Descriptions</h2>
+		<blockquote>
+			<ul>
+				<li>
+					<a name="allow-weak-motifs">
+						<command-option name="allow-weak-motifs" />
+					</a>
+				</li>
+				<li>
+					<a name="comp">
+						<command-option name="comp" />
+					</a>
+				</li>
+				<li>
+					<a name="eg-cost">
+						<command-option name="eg-cost" />
+					</a>
+				</li>
+				<li>
+					<a name="e-thresh">
+						<command-option name="e-thresh" />
+					</a>
+				</li>
+				<li>
+					<a name="fim">
+						<command-option name="fim" />
+					</a>
+				</li>
+				<li>
+					<a name="gap-extend">
+						<command-option name="gap-extend" />
+					</a>
+				</li>
+				<li>
+					<a name="gap-open">
+						<command-option name="gap-open" />
+					</a>
+				</li>
+				<li>
+					<a name="global">
+						<command-option name="global" />
+					</a>
+				</li>
+				<li>
+					<a name="keep-unused">
+						<command-option name="keep-unused" />
+					</a>
+				</li>
+				<li>
+					<a name="maxgap">
+						<command-option name="max-gap" />
+					</a>
+				</li>
+				<li>
+					<a name="max-seqs">
+						<command-option name="max-seqs" />
+					</a>
+				</li>
+				<li>
+					<a name="min-score">
+						<command-option name="min-score" />
+					</a>
+				</li>
+				<li>
+					<a name="motif-pseudo">
+						<command-option name="motif-pseudo" />
+					</a>
+				</li>
+				<li>
+					<a name="motif-scoring">
+						<command-option name="motif-scoring" />
+					</a>
+				</li>
+				<li>
+					<a name="norc">
+						<command-option name="norc" />
+					</a>
+				</li>
+				<li>
+					<a name="nspacer">
+						<command-option name="nspacer" />
+					</a>
+				</li>
+				<li>
+					<a name="order">
+						<command-option name="order" />
+					</a>
+				</li>
+				<li>
+					<a name="output-pthresh">
+						<command-option name="output-pthresh" />
+					</a>
+				</li>
+				<li>
+					<a name="p-thresh">
+						<command-option name="p-thresh" />
+					</a>
+				</li>
+				<li>
+					<a name="pam">
+						<command-option name="pam" />
+					</a>
+				</li>
+				<li>
+					<a name="paths">
+						<command-option name="paths" />
+					</a>
+				</li>
+				<li>
+					<a name="score-file">
+						<command-option name="score-file" />
+					</a>
+				</li>
+				<li>
+					<a name="sep">
+						<command-option name="sep" />
+					</a>
+				</li>
+				<li>
+					<a name="seqp">
+						<command-option name="seqp" />
+					</a>
+				</li>
+				<li>
+					<a name="spacer-pseudo">
+						<command-option name="spacer-pseudo" />
+					</a>
+				</li>
+				<li>
+					<a name="synth">
+						<command-option name="synth" />
+					</a>
+				</li>
+				<li>
+					<a name="trans-pseudo">
+						<command-option name="trans-pseudo" />
+					</a>
+				</li>
+				<li>
+					<a name="type">
+						<command-option name="type" />
+					</a>
+				</li>
+				<li>
+					<a name="zselo">
+						<command-option name="zselo" />
+					</a>
+				</li>
+			</ul>
+		</blockquote>
+	</body>
 </html>

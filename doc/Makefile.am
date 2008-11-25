@@ -101,6 +101,7 @@ METAMEME_XML = \
   draw-mhmm.xml \
   fasta-io.xml \
   fimo.xml \
+  gomo.xml \
   log-hmm.xml \
   meme-io.xml \
   mhmm.xml \
@@ -130,6 +131,7 @@ METAMEME_BUILT_DOC = \
   mhmme.html \
   mhmms.html \
   miao.html \
+  gomo.html \
   motiph.html \
   pmp_bf.html \
   qvalue.html \

@@ -1,0 +1,9 @@
+# GOMO
+# Motif accession number 	GO-term	E-value	q-value
+# organism 0
++HSF1	GO:0006598	-2.70069	0.00199208	biological_process: polyamine catabolic process
+# 1 total go-terms out of 2 satisfying p<0.01 for motif +HSF1 
++RPN4	GO:0000280	-2.70069	0.00199208	biological_process: nuclear division
+# 1 total go-terms out of 2 satisfying p<0.01 for motif +RPN4 
+# 0 total go-terms out of 2 satisfying p<0.01 for motif +THI2 
+# elapsed CPU time:        0.00 seconds

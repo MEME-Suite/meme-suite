@@ -41,6 +41,7 @@ $logs_dir = "$dir/logs";	# directory for executables
 #	Submit to BLOCKS
 #	Submit to Meta-MEME
 #	Submit to Tomtom
+#	Submit to GOMO
 #	Print a man page
 #
 #
@@ -58,7 +59,7 @@ $logs_dir = "$dir/logs";	# directory for executables
 # You can change this if you wish to use a different BLOCKS server
 $blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
 #
-# You can change this to use a different GLAM2 server
+# You can change this to use a different MAST server
 $mast_url = "@SITE_URL@/cgi-bin/mast.cgi";
 #
 # You can change this if you wish to use a different TOMTOM server
@@ -74,6 +75,8 @@ $glam2scan_url = "@SITE_URL@/cgi-bin/glam2scan.cgi";
 #$metameme_url = "http://metameme.sdsc.edu/cgi-bin/mhmm_process_request.cgi";
 $metameme_url = "@SITE_URL@/cgi-bin/mhmm_process_request.cgi";
 #
+# You can change this to use a different GOMO server
+$gomo_url = "@SITE_URL@/cgi-bin/gomo.cgi";
 ################################################################################
 
 # requires
@@ -91,6 +94,8 @@ $nmotifs = param('nmotifs');			# number of motifs
 
 if ($action eq "MAST") {
   mast_search(1, $nmotifs);
+} elsif ($action eq "GOMO") {
+  gomo_search(1, $nmotifs);
 } elsif ($action =~ /^BLOCKS/) {
   submit_block(1..$nmotifs);
 } elsif ($action =~ /^View (\w+) (\d+)/) {
@@ -176,6 +181,44 @@ sub mast_search {
   my $content = $request->content;
   print $content;
 } # mast_search 
+
+#
+# Submit a GOMO query
+#
+sub gomo_search {
+  my($start, $stop) = @_;
+  my(%params);
+
+  print "Content-type: text/html\n\n";		# start form
+
+  # check input
+  if ($stop - $start < 0) {
+    print_header("GOMO Search");
+      print "<html><body><PRE>There are no valid motifs in your MEME file.</PRE></body></html>\n";
+    exit(1);
+  }
+
+  # set up the parameters to pass to MAST
+  $params{'version'} = param('version');
+  $params{'alphabet'} = param('alphabet');
+  $params{'bgfreq'} = param('bgfreq');
+  $params{'inline_name'} = param('name');
+  $params{'inline_motifs'} = param('version') . "\n\nALPHABET= " . param('alphabet') . "\n\nstrands: + - \n\nBackground letter frequencies (from dataset with add-one prior applied):" . param('bgfreq') . "\n";
+  for ($i=$start; $i<=$stop; $i++) { 
+    $params{'inline_motifs'} .= "\nMOTIF ".$i." m" . $i . "\n";
+    $params{'inline_motifs'} .= param('motifblock'.$i);
+    $params{'inline_motifs'} .= param('pssm'.$i); 
+    $params{'inline_motifs'} .= param('pspm'.$i);
+  }
+  $params{'address'} = $params{'address_verify'} = param('address');
+  
+  # post the query
+  my $ua = LWP::UserAgent->new();
+  my $req = POST "$gomo_url", [%params];
+  my $request = $ua->request($req);
+  my $content = $request->content;
+  print $content;
+} # gomo_search 
 
 #
 # view a hidden field
