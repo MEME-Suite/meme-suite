@@ -251,7 +251,7 @@
   </xsl:template>
 
   <xsl:template match="command-option[@name='maxseq']">
-    <code>--minseq &lt;n&gt;</code>
+    <code>--maxseq &lt;n&gt;</code>
     - Maximum sequence length. Default value: 2000.
   </xsl:template>
 
@@ -647,20 +647,20 @@
     - Turn on debug tracing. Default value: off.
   </xsl:template>
 
-  <xsl:template match="command-option[program='gendb' and @name='bg']"> 
+  <xsl:template match="command-option[@program='gendb' and @name='bg']"> 
     <code>--bg <i>&lt;file&gt;</i></code>
     - File containg a background model in 
     <a href="bfile-format.html">background model format</a>.
   </xsl:template>
 
-  <xsl:template match="command-option[program='gendb' and @name='order']"> 
+  <xsl:template match="command-option[@program='gendb' and @name='order']"> 
     <code>--order <i>&lt;n&gt;</i></code>
     - Use Markov model of order <code>&lt;n&gt;</code>.
     Default value: the order of the background model if one is provided,
     otherwise 0.
   </xsl:template>
 
-  <xsl:template match="command-option[program='gendb' and @name='type']"> 
+  <xsl:template match="command-option[@program='gendb' and @name='type']"> 
     <code>--type [0|1|2|3|4]</code>
     - The type of sequence to generate.
     Allowed types are:
