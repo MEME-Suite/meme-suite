@@ -62,6 +62,11 @@
 #include <unistd.h>
 #endif
 
+/* FIXME ??? */
+#ifndef PARALLEL
+#define mpMyID() 0
+#endif
+
 static char *yesno[] = {"no", "yes"};
 static char *stars = NULL;
 

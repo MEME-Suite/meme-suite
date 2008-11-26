@@ -518,12 +518,12 @@ void set_up_pssms_and_pvalues (
       this_state = &(the_hmm->states[i_state]);
 
       if (this_state->type == START_MOTIF_STATE) {
-	set_up_pssm_and_pvalue(
-	  p_threshold,
-	  use_both_strands,
-	  allow_weak_motifs,
-	  i_state,
-	  the_hmm);
+        set_up_pssm_and_pvalue(
+          p_threshold,
+          use_both_strands,
+          allow_weak_motifs,
+          i_state,
+          the_hmm);
       }
     }
   }

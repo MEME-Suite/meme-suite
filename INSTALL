@@ -7,8 +7,8 @@ GNU autoconf and automake tools. Instructions for the versions
 prior to 3.5.0 are included in the corresponding INSTALL file 
 for that version.
 
-For versions 3.5.0 and above please see website/html/meme-install.html 
+For versions 3.5.0 and above please see doc/meme-install.html 
 file for the installation instructions. This file is also available online 
-at http://meme.nbcr.net/downloads/meme-install.html and it corresponds to 
+at http://meme.nbcr.net/doc/meme-install.html and it corresponds to 
 the latest available version of meme.
 

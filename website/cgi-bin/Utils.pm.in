@@ -634,13 +634,8 @@ sub make_submission_form_header {
 
 <!--- provide relative path to html directory (parent of cgi-bin) ---> 
 <script language="javascript" type="text/javascript">var html_path = "../"</script>
-
-<script src="../template-css.js" type="text/javascript"></script> 
-
-<script src="../template-header.js" type="text/javascript"></script> 
-
 <script src="../check-submission-form.js" type="text/javascript"></script>
-
+ <link href="../doc/meme-suite.css" rel="stylesheet" type="text/css" />
 </HEAD>
   %;		# end of quote
 
@@ -653,6 +648,11 @@ sub make_submission_form_header {
 sub make_submission_form_tailer {
   my $content = qq {
 <SCRIPT SRC="../template-footer.js" TYPE="text/javascript"></SCRIPT>
+</div>
+</td>
+</tr>
+</table>
+</body>
 </HTML>
   }; # end quote
 
@@ -667,6 +667,22 @@ sub make_submission_form_top {
   my ($content);
 
   $content = qq {
+<table class="maintable">
+<tr>
+<td class='menubase'>
+<div id="menu">
+   <script src="../meme-suite-menu.js" type="text/javascript">></script>
+</div>
+</td>
+<td class="maintablewidth">
+  <div id="main">
+  <script src="doc/meme-suite-logo.js" type="text/javascript">></script>
+  <noscript>
+    <h1>MEME Suite</h1>
+    The MEME Suite web application requires the use of JavaScript
+    <br />
+    Javascript doesn't seem to be available on your browser.
+    </noscript>
 <FORM ENCTYPE="multipart/form-data" METHOD="POST" ACTION="$action">
 <TABLE>
 <COL WIDTH="20%">                

@@ -970,6 +970,7 @@ int main(int argc, char *argv[])
   /* Print the header. */
   if (print_header)
     write_header(MHMM_HEADER, 
+     "",
 		 description,
 		 meme_filename,
 		 NULL,
