@@ -628,15 +628,15 @@ sub make_submission_form_header {
   my ($program) = @_;
 
   my $content = qq %
-<HTML>
-<HEAD>
-<TITLE>$program - Submission form</TITLE>
+<html>
+<head>
+<title>$program - Submission form</title>
 
 <!--- provide relative path to html directory (parent of cgi-bin) ---> 
 <script language="javascript" type="text/javascript">var html_path = "../"</script>
 <script src="../check-submission-form.js" type="text/javascript"></script>
  <link href="../doc/meme-suite.css" rel="stylesheet" type="text/css" />
-</HEAD>
+</head>
   %;		# end of quote
 
  return($content);
@@ -647,13 +647,13 @@ sub make_submission_form_header {
 #
 sub make_submission_form_tailer {
   my $content = qq {
-<SCRIPT SRC="../template-footer.js" TYPE="text/javascript"></SCRIPT>
+<script src="../template-footer.js" type="text/javascript"></script>
 </div>
 </td>
 </tr>
 </table>
 </body>
-</HTML>
+</html>
   }; # end quote
 
   return($content);
