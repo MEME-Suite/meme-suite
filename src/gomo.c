@@ -35,6 +35,9 @@
 #include "read_tamo.h"
 #include "dir.h"
 #include "qvalue.h"
+#include "xml-util.h"
+#include "config.h"
+#include "projrel.h"
 
 #include <libxslt/xslt.h>
 #include <libxslt/xsltInternals.h>
@@ -73,19 +76,15 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
 	"<!DOCTYPE gomo[\n"
 	"<!ELEMENT gomo (program-name, model, species )>\n"
 	"<!ATTLIST gomo xmlns:xsi CDATA #IMPLIED\n"
+	"	version CDATA #REQUIRED\n"
+	"	release CDATA #REQUIRED\n"
 	">\n"
 	"<!ELEMENT program-name (#PCDATA)>\n"
-	"<!ATTLIST program-name\n"
-	"	version CDATA #REQUIRED\n"
-	">\n"
 	"<!ELEMENT model (command_line, pvalue)>\n"
 	"<!ELEMENT command_line (#PCDATA)>\n"
-	"<!ELEMENT pvalue (#PCDATA)>\n"
-	"<!ATTLIST pvalue \n"
-	"	threshold CDATA #REQUIRED\n"
-	">\n"
+	"<!ELEMENT pvalue_threshold (#PCDATA)>\n"
 	"<!ELEMENT species (input-files, (pattern+) )>\n"
-	"<!ATTLIST species name CDATA #REQUIRED"
+	"<!ATTLIST species name CDATA #REQUIRED\n"
 	"   id	CDATA #REQUIRED\n"
 	">\n"
 	"<!ELEMENT input-files (scoring-file, godb-file)>\n"
@@ -96,13 +95,12 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
 	"	name CDATA #REQUIRED\n"
 	">\n"
 	"<!ELEMENT goterm (#PCDATA)>\n"
-	"<!ATTLIST goterm id CDATA #REQUIRED"
+	"<!ATTLIST goterm id CDATA #REQUIRED\n"
 	"	description CDATA #REQUIRED\n"
-	"	pvalue CDATA #REQUIRED\n"
+	"	E-value CDATA #REQUIRED\n"
 	"	qvalue CDATA #REQUIRED\n"
 	">\n"
-	"]>\n"
-	"<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n";
+	"]>\n";
 
 /*************************************************************************
  * add_to_hash()
@@ -710,9 +708,20 @@ void start_output(FILE *text_output,
   fprintf(text_output,"# GOMO\n");
   fprintf(text_output,"# Motif accession number \tGO-term\tE-value\tq-value\n");
 
+  const int head_skip = 18; // Skip SVN keyword
+  const int tail_skip = 2; // Skip close of SVN keyword
+  const char *archive_date = ARCHIVE_DATE + head_skip;
+  int a = strlen(archive_date) - tail_skip;
+
   if (!text_only) {
 	  fprintf(xml_output,gomo_dts);
-	  fprintf(xml_output,"<program-name version=\"1.0\">%s</program-name>\n",program_name);
+	  fprintf(xml_output,
+	    "<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"%s\" release=\"%.*s\">\n",
+	    VERSION,
+	    a,
+	    archive_date
+	  );
+	  fprintf(xml_output,"<program-name>%s</program-name>\n",program_name);
 
 	  // create command line
 	  Resize(command, alloc_size, char);
@@ -731,7 +740,7 @@ void start_output(FILE *text_output,
 	  command[lc++] = '\0';
 	  fprintf(xml_output,"<model>\n");
 	  fprintf(xml_output,"<command_line>%s</command_line>\n",command);
-	  fprintf(xml_output,"<pvalue threshold=\"%g\"></pvalue>\n",p_threshold);
+	  fprintf(xml_output,"<pvalue_threshold>%g</pvalue_threshold>\n",p_threshold);
 	  fprintf(xml_output,"</model>\n");
   }
   myfree(command);

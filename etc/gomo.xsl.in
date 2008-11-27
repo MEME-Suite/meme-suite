@@ -7,7 +7,10 @@
   This stylesheet transforms the XML output of GOMO into HTML.
 -->
 
-  <xsl:output method="html"/>
+  <xsl:output method="html" indent="yes" 
+    doctype-public="-//W3C//DTD HTML 4.01 Transitional//EN"
+    doctype-system="http://www.w3.org/TR/html4/loose.dtd"
+  />
   <xsl:strip-space elements="*"/>
 
   <!-- Stylesheet processing starts here -->
@@ -23,7 +26,7 @@
         >
         <!-- Create the various sub-sections of the document -->
         <xsl:call-template name="top-buttons"/>
-				<xsl:call-template name="gomo-version"/>
+		<xsl:call-template name="gomo-version"/>
         <xsl:call-template name="reference"/>
         <xsl:call-template name="input-data"/>
         <xsl:call-template name="model"/>
@@ -38,14 +41,14 @@
     <!-- This template prints the HTML head block, including the document level CSS. -->
     <head>
       <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"/>
-      <title>GOMO</title>
-			<style type="text/css">
+      <title>GOMO Results</title>
+	  <style type="text/css">
         td.left {text-align: left;}
         td.right {text-align: right; padding-right: 1cm;}
-				td {font-size:12px;font-family:verdana,arial,helvetica;}
-				headline {font-size:14px;font-family:verdana,arial,helvetica;text-align: center; font-weight:bold}
-				section {font-size:14px;font-family:verdana,arial,helvetica; font-weight:bold}
-				body {background-color:FFFFFF;font-size:12px;font-family:verdana,arial,helvetica;}
+		td {font-size:12px;font-family:verdana,arial,helvetica;}
+		headline {font-size:14px;font-family:verdana,arial,helvetica;text-align: center; font-weight:bold}
+		section {font-size:14px;font-family:verdana,arial,helvetica; font-weight:bold}
+		body {background-color:FFFFFF;font-size:12px;font-family:verdana,arial,helvetica;}
       </style>
     </head>
   </xsl:template>
@@ -54,7 +57,7 @@
 		<a name="top_buttons" />
 		<table summary="buttons" align="left" cellspacing="0"><tr>
 		<td bgcolor="#00FFFF"><a href="#reference"><b>Reference</b></a></td>
-	  <td bgcolor="#DDDDFF"><a href="#command"><b>Command line</b></a></td>
+	  	<td bgcolor="#DDDDFF"><a href="#command"><b>Command line</b></a></td>
 		<td bgcolor="#DDFFDD"><a href="#sequences"><b>Input data</b></a></td>
 		<td bgcolor="#FFDDFF"><a href="#motif_association"><b>Motif - GO term association</b></a></td>
 		<td bgcolor="#FFFF00"><a href="#explanation"><b>Explanation</b></a></td>
@@ -67,7 +70,7 @@
     <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA"><tr><td bgcolor="#FFFFFF">
       <center>
       <headline><a href="#version_doc"><xsl:value-of select="/gomo/program-name" /> 
-      	(<xsl:value-of select="/gomo/program-name/@version"/>) - Gene Ontology Motif association</a>
+      	(<xsl:value-of select="/gomo/@version"/>) - Gene Ontology for Motifs</a>
       </headline>
       </center>
     </td></tr><tr><td bgcolor="#FFFFFF">
@@ -91,7 +94,7 @@
     <h4>
     Mikael Boden and Timothy L. Bailey,
     "Associating transcription factor binding site motifs with target
-		Go terms and target genes", Nucl. Acids Res (2008).
+	Go terms and target genes", Nucl. Acids Res (2008).
     </h4>
     </td></tr></table><br/>
   </xsl:template>
@@ -108,7 +111,7 @@
   	<xsl:for-each select="/gomo/species">
     	<xsl:variable name="speciesid" select="@id" />
     	<xsl:if test="$speciesid != 0">
-	      <b>species <xsl:value-of select="@id"/> <xsl:value-of select="@name"/></b><br/>
+	      <b>species (<xsl:value-of select="@id"/>) <xsl:value-of select="@name"/></b><br/>
   	    scored sequence file: <xsl:value-of select="input-files/scoring-file"/><br/>
     		go-term-sequence mapping: <xsl:value-of select="input-files/godb-file"/><br/>
       	<br/>
@@ -128,7 +131,7 @@ This information can also be useful in the event you wish to report a
 problem with the GOMO software.
 
 command: <xsl:value-of select="/gomo/model/command_line"/><br/>
-pvalue threshold: <xsl:value-of select="/gomo/model/pvalue/@threshold"/><br/>
+pvalue threshold: <xsl:value-of select="/gomo/model/pvalue_threshold"/><br/>
     </pre>
     </td></tr></table><br/>
   </xsl:template>
@@ -191,7 +194,7 @@ pvalue threshold: <xsl:value-of select="/gomo/model/pvalue/@threshold"/><br/>
   	<xsl:variable name="gotermid" select="@id" />
       <tr valign="top">
       	<td><a href="@AMIGO_URL@/term-details.cgi?term={$gotermid}" target="go_query"><xsl:value-of select="@id"/></a></td>
-      	<td align="right"><xsl:value-of select="@pvalue"/></td>
+      	<td align="right"><xsl:value-of select="@E-value"/></td>
       	<td align="right"><xsl:value-of select="@qvalue"/></td>
       	<td><xsl:value-of select="@description"/></td>
       </tr>
