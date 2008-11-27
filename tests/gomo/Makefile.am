@@ -8,7 +8,7 @@ DATAFILES = \
 	motif.meme \
 	seqs.fasta \
 	ama.nozscoring.xml \
-	ama.withzscoring.xml \
+	ama.withbgfile.xml \
 	GO2Gene.map.csv \
 	gomo.smallthreshold.txt \
 	gomo.multipeSpecies.txt  						
