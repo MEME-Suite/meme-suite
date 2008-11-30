@@ -24,7 +24,9 @@ else {
   print "Content-type: text/plain\n\n";
 
   while (<DB_NAMES>) {
-    print $_;
+  	#check if file realy exists
+  	if (-e "@MEMEDB@/gomo_databases/".$_.".na")
+    	print $_;
   }
   close(DB_NAMES);
 }

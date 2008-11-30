@@ -107,6 +107,7 @@ sub add_dbs {
   foreach $_ (@lines) {
     next if (/^#/ || !/\S/);		# skip comments and blank lines
     my @fields = split(/,/);
+    if (-e "@MEMEDB@/gomo_databases/$fields[0].na"){
     if ($fields[0] !~ /\S/) {
       $fields[4] =~ s/^-+//g; $fields[4] =~ s/-+$//g;
       $content .= qq %
@@ -124,6 +125,7 @@ sub add_dbs {
 	      <dd>(protein: $fields[1] nucleotide: $fields[2] short: $fields[3])</dd>
             </dl>
         % ; 		# end of quote
+    }
     }
   }
   $content .= qq %

@@ -14,6 +14,7 @@ SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
 	  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
 	  -e 's%@contact@%$(CONTACT)%g' \
 	  -e 's%@MEME_DIR@%$(MEME_DIRECTORY)%' \
+	  -e 's%@MEMEDB@%$(MEME_DB)%' \
 	  -e 's%@S_VERSION@%$(VERSION)%' \
 	  -e 's%@SITE_URL@%$(URL)%' \
 	  -e 's%@OPAL@%$(OPAL_URL)%' \
@@ -32,7 +33,9 @@ MEME_FILES = \
   mast.pl \
   meme.pl \
   get_db_doc.pl \
+  get_db_doc_gomo.pl \
   get_db_list.pl \
+  get_db_list_gomo.pl \
   glam2.pl \
   glam2scan.pl \
   process_request.pl \
@@ -48,7 +51,9 @@ MEME_CGI = \
   mast.cgi \
   meme.cgi \
   get_db_doc.cgi \
+  get_db_doc_gomo.cgi \
   get_db_list.cgi \
+  get_db_list_gomo.cgi \
   glam2.cgi\
   glam2scan.cgi \
   process_request.cgi \
