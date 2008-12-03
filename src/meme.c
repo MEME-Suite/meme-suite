@@ -143,8 +143,6 @@ extern int main(
   FILE *text_output = NULL; /* File for text output */
 
 #ifdef PARALLEL
-  int DebugWait = 1;
-  while(DebugWait) {;}
   int start_start, incr;
   /* Initialize MPI. */
   mpInit(&argc, &argv);
