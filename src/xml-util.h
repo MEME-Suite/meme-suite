@@ -6,6 +6,8 @@
  * COPYRIGHT: 2007, University of Washington
  * DESCRIPTION: Utility functions for reading XML files.
  **************************************************************************/
+#ifndef XML_UTIL_H
+#define XML_UTIL_H
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include <libxml/xpath.h>
@@ -79,3 +81,5 @@ BOOLEAN_T print_xml_filename_to_filename_using_stylesheet(
     char* stylesheet_file_path,  /* path to MEME XSL stylesheet IN */
     char* output_file_path       /* path to HTML output file IN */
 );
+
+#endif
