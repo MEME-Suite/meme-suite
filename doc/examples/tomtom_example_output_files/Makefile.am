@@ -37,18 +37,18 @@ endif
 # If .svnignore file doesn't exist
 # create an empty one
 .svnignore:
-	touch .svnignore
+	if [ -e .svn ] ; then touch .svnignore ; fi
 
 # Update SVN svn:ignore property
 # If .svnignore exists and longer then 0 bytes.
 .svnignore.old:.svnignore
-	if [ -s .svnignore ] ; \
+	if [ -e .svn ] ; \
   then \
-    svn propset svn:ignore -F .svnignore .  ; \
-    cp .svnignore .svnignore.old; \
+    if [ -s .svnignore ] ; \
+    then \
+      svn propset svn:ignore -F .svnignore .  ; \
+      cp .svnignore .svnignore.old; \
+    fi \
   fi
-
-svndir=$(prefix)
-nodist_svn_DATA = .svnignore.old
 
 EXTRA_DIST = $(EXAMPLES)

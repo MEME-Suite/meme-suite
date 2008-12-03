@@ -4,8 +4,15 @@ AUTOMAKE_OPTIONS = no-dependencies
 	fig2dev -L png -S 4 $< > $@
 
 COMMON_DOC = \
+  cbrc_logo.png \
+  nbcr_logo_trans.gif \
+  ncrr_logo.gif \
   schematic.fig \
-  schematic.png
+  schematic.png \
+  sdsc_logo.png \
+  uq_logo.png \
+  ucsd_logo.png \
+  UWlogo150p.gif
 
 if MEME
 MEME_IMAGES = \
@@ -32,5 +39,19 @@ metamemeimgdir = $(prefix)/doc/images
 endif
 metamemeimg_DATA = $(METAMEME_IMAGES) $(COMMON_DOC)
 endif
+
+# If .svnignore file doesn't exist
+# create an empty one
+.svnignore:
+	touch .svnignore
+
+# Update SVN svn:ignore property
+# If .svnignore exists and longer then 0 bytes.
+.svnignore.old:.svnignore
+	if [ -s .svnignore ] ; \
+  then \
+    svn propset svn:ignore -F .svnignore .  ; \
+    cp .svnignore .svnignore.old; \
+  fi
 
 EXTRA_DIST = $(MEME_IMAGES) $(METAMEME_IMAGES) $(COMMON_DOC)

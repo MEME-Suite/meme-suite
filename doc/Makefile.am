@@ -14,11 +14,19 @@
 
 SUBDIRS = examples images .
 
+SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
+          -e 's%\@CONTACT\@%$(CONTACT)%g' \
+          -e 's%\@METAMEME_CONTACT\@%$(METAMEME_CONTACT)%g' \
+          -e 's%\@URL\@%$(URL)%g'
+
 # Rule for creating HTML output from XML input.
 # Uses XSLT to expand common option descriptions.
 # Can also be used to add other common elements.
 %.html: %.xml options.xsl
 	../src/xsltproc_lite options.xsl $< $@
+
+modified-template-footer.js: modified-template-footer.in Makefile
+	$(SED) $(SEDSPEC) modified-template-footer.in > $@
 
 # XML source files needed by both MEME and Meta-MEME.
 # Included in distribution, but not installed.
@@ -27,16 +35,23 @@ COMMON_XML = \
   gendb.xml \
   readseq.xml
 
+# Included in distribution, but not installed.
+COMMON_IN_FILES = \
+  modified-template-footer.in
+
 # Files generated from XML source, needed by both MEME and Meta-MEME.
 # Not included in distribution, but installed.
 COMMON_BUILT_DOC = \
   ceqlogo.html \
   gendb.html \
-  readseq.html
+  readseq.html \
+  modified-template-footer.js
 
 # Files needed by both MEME and Meta-MEME.
 # Included in distribution.
 COMMON_DOC = \
+  authors.html \
+  cite.html \
   meme.dtd \
   meme-format.html \
   meme-install.html \
@@ -176,19 +191,20 @@ endif
 # If .svnignore file doesn't exist
 # create an empty one
 .svnignore:
-	touch .svnignore
+	if [ -e .svn ] ; then touch .svnignore ; fi
 
 # Update SVN svn:ignore property
 # If .svnignore exists and longer then 0 bytes.
 .svnignore.old:.svnignore
-	if [ -s .svnignore ] ; \
+	if [ -e .svn ] ; \
   then \
-    svn propset svn:ignore -F .svnignore .  ; \
-    cp .svnignore .svnignore.old; \
+    if [ -s .svnignore ] ; \
+    then \
+      svn propset svn:ignore -F .svnignore .  ; \
+      cp .svnignore .svnignore.old; \
+    fi \
   fi
 
-svndir=$(prefix)
-nodist_svn_DATA = .svnignore.old
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)
@@ -196,4 +212,5 @@ memedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(MEME_DOC) $(MEME_BUILT_DOC)
 metamemedoc_DATA =  $(COMMON_DOC) $(COMMON_BUILT_DOC) $(METAMEME_DOC) $(METAMEME_BUILT_DOC)
 
 CLEANFILES = $(COMMON_BUILT_DOC) $(MEME_BUILT_DOC) $(METAMEME_BUILT_DOC)
-EXTRA_DIST = $(COMMON_XML) $(COMMON_DOC) $(MEME_XML) $(MEME_DOC) $(METAMEME_XML) $(METAMEME_DOC) 
+EXTRA_DIST = $(COMMON_XML) $(COMMON_IN_FILES) $(COMMON_DOC) $(MEME_XML) $(MEME_DOC) \
+             $(METAMEME_XML) $(METAMEME_DOC) 

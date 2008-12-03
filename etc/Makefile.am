@@ -157,19 +157,19 @@ DATABASE_FILES = \
 # If .svnignore file doesn't exist
 # create an empty one
 .svnignore:
-	touch .svnignore
+	if [ -e .svn ] ; then touch .svnignore ; fi
 
 # Update SVN svn:ignore property
 # If .svnignore exists and longer then 0 bytes.
 .svnignore.old:.svnignore
-	if [ -s .svnignore ] ; \
+	if [ -e .svn ] ; \
   then \
-    svn propset svn:ignore -F .svnignore .  ; \
-    cp .svnignore .svnignore.old; \
+    if [ -s .svnignore ] ; \
+    then \
+      svn propset svn:ignore -F .svnignore .  ; \
+      cp .svnignore .svnignore.old; \
+    fi \
   fi
-
-svndir=$(prefix)
-nodist_svn_DATA = .svnignore.old
 
 CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
              glam2scan.sh glam2scan_config.xml gomo.xsl gomo.sh gomo_config.xml \

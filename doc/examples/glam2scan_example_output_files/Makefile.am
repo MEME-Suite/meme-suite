@@ -20,4 +20,18 @@ endif
 ex_DATA = $(EXAMPLES)
 endif
 
+# If .svnignore file doesn't exist
+# create an empty one
+.svnignore:
+	touch .svnignore
+
+# Update SVN svn:ignore property
+# If .svnignore exists and longer then 0 bytes.
+.svnignore.old:.svnignore
+	if [ -s .svnignore ] ; \
+  then \
+    svn propset svn:ignore -F .svnignore .  ; \
+    cp .svnignore .svnignore.old; \
+  fi
+
 EXTRA_DIST = $(EXAMPLES)

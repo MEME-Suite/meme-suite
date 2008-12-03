@@ -25,7 +25,6 @@ MEME_IMAGES = \
   base.gif \
   bkg.jpg \
   blankpixel.gif \
-  cbrc_logo.png \
   empty.gif \
   flowchart.gif \
   folder.gif \
@@ -42,16 +41,10 @@ MEME_IMAGES = \
   memesuite.fig \
   minus.gif \
   minusbottom.gif \
-  nbcr_logo_trans.gif \
-  ncrr_logo.gif \
   page.gif \
   pasteur_logo.png \
   plus.gif \
-  plusbottom.gif \
-  sdsc_logo.png \
-  ucsd_logo.png \
-  uq_logo.png \
-  UWlogo150p.gif
+  plusbottom.gif
 
 if WEBSITE
 memeimgdir = $(WEBDIR)/images
@@ -76,18 +69,18 @@ endif
 # If .svnignore file doesn't exist
 # create an empty one
 .svnignore:
-	touch .svnignore
+	if [ -e .svn ] ; then touch .svnignore ; fi
 
 # Update SVN svn:ignore property
 # If .svnignore exists and longer then 0 bytes.
 .svnignore.old:.svnignore
-	if [ -s .svnignore ] ; \
+	if [ -e .svn ] ; \
   then \
-    svn propset svn:ignore -F .svnignore .  ; \
-    cp .svnignore .svnignore.old; \
+    if [ -s .svnignore ] ; \
+    then \
+      svn propset svn:ignore -F .svnignore .  ; \
+      cp .svnignore .svnignore.old; \
+    fi \
   fi
-
-svndir=$(prefix)
-nodist_svn_DATA = .svnignore.old
 
 EXTRA_DIST = $(MEME_IMAGES) $(METAMEME_IMAGES)
