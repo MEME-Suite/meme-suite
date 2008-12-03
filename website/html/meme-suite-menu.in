@@ -19,9 +19,7 @@
    The may be set by the user prior to calling this script.
 */
 
-if (!window.html_path) {
-  var html_path = '@URL@'
-}
+var html_path = '@URL@'
 var meme_contact = '@CONTACT@'
 var glam2_web = 'http://bioinformatics.org.au/glam2'
 var glam2_contact = '@CONTACT@'
@@ -35,38 +33,7 @@ var TREE_ITEMS = [
              ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi'],
 	     ['Associate Motifs with GO-terms Using GOMO', html_path+'cgi-bin/gomo.cgi']
           ],
-          ['Documentation', html_path+'documentation.html',
-            ['Introduction', html_path+'intro.html'],
-            ['Motif Discovery', html_path+'motif_discovery.html',
-              ['MEME Documentation', html_path+'meme-intro.html'],
-              ['MEME Sample Output', html_path+'examples/meme_example_output_files/meme.html'],
-              ['MEME Command Line Version', html_path+'doc/meme.html'],
-              ['GLAM2 Documentation</font>', html_path+'doc/glam2_intro.html',
-                ['Introduction', html_path+'doc/glam2_intro.html'],
-                ['GLAM2 Reference', html_path+'doc/glam2_ref.html'],
-                ['GLAM2 Tutorial', html_path+'doc/glam2_tut.html'],
-                ['GLAM2 Gritty Details', html_path+'doc/GLAM2_method.pdf'],
-                ['GLAM2 Sample Output', html_path+'examples/glam2_example_output_files/glam2.html'],
-                ['GLAM2MASK Manual', html_path+'doc/glam2mask_man.html'],
-                ['GLAM2FORMAT Manual', html_path+'doc/glam2format_man.html']
-              ],
-            ],
-            ['Motif Search', html_path+'motif_search.html',
-              ['FIMO Documentation', html_path+'fimo-intro.html'],
-              ['FIMO Command Line Version', html_path+'doc/fimo.html'],
-              ['MAST Documentation', html_path+'mast-intro.html'],
-              ['MAST Sample Output', html_path+'examples/mast_example_output_files/mast.html'],
-              ['MAST Command Line Version', html_path+'doc/mast.html'],
-              ['GLAM2SCAN Documentation</font>', html_path+'doc/glam2scan_man.html',
-                ['GLAM2SCAN Manual', html_path+'doc/glam2scan_man.html'],
-                ['GLAM2SCAN Sample Output', html_path+'examples/glam2scan_example_output_files/glam2scan.html'],
-              ],
-           ],
-           ['Motif Comparison', html_path+'doc/tomtom.html'],
-           ['Release Notes', html_path+'doc/release-notes.html'],
-           ['Installation Guide', html_path+'doc/meme-install.html'],
-           ['FAQ', html_path+'general-faq.html'],
-           ['Publications', html_path+'papers.html'],
+          ['Documentation', html_path+'doc/overview.html',
          ],
          ['Downloads', html_path+'downloads.html',
            ['Download MEME Suite Software', html_path+'meme-download.html'],
@@ -83,8 +50,8 @@ var TREE_ITEMS = [
            ['NBCR', 'http://meme.nbcr.net'],
            ['ABC', 'http://meme.imb.uq.edu.au']
          ],
-         ['Authors', html_path+'authors.html',, ],
-         ['Citing', html_path+'cite.html',, ]
+         ['Authors', html_path+'/doc/authors.html',, ],
+         ['Citing', html_path+'/doc/cite.html',, ]
          
          /*,
                 ['</a><font class=menufont>Other Tools</font>', ,
