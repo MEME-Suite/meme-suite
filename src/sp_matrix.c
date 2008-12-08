@@ -952,7 +952,7 @@ void reduce_across_heaps(
     MPI_Type_commit(&seed_packet_type);
 
     // set the MPI reduction operation
-    MPI_Op_create(union_seed_packets, TRUE, &union_seed_packets_op);
+    MPI_Op_create(union_seed_packets, FALSE, &union_seed_packets_op);
   } // initialise MPI
 
   // do a reduction for each s_point in the s_point list
