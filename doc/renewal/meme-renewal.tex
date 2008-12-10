@@ -4,6 +4,12 @@
 \usepackage{url}
 \usepackage{amsmath,amssymb}
 
+% TO DO LIST:
+% - Add algorithmic enhancements to Aim 4, and possibly to Aim 2.
+% - Add detail to Aim 2.
+% - Add discussion of existing motif finders.
+% - Add experimental comparison to existing motif finders.
+
 % Use Helvetica font.
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
@@ -230,16 +236,17 @@ mechanisms of human disease.
 \meme\ \cite{bailey:fitting} finds motifs in unaligned collections of
 DNA and sequence motifs.  Initially described in 1994, \meme\ has been
 continually maintained and improved in the ensuing 14 years
-\cite{bailey:value, bailey:discovering2, bailey:meme} and is now probably the
-most widely used motif discovery tool, with a total of 1676 citations
-in Google Scholar and 800 users per month submitting over 200 queries
-per day to the \meme\ web service in 2007.  \meme\ has been used
-to discover novel motifs encoding many types of biological signals 
-including transcription factor binding sites 
+\cite{bailey:value, bailey:discovering2, bailey:meme} and is now
+probably the most widely used motif discovery tool, with a total of
+1676 citations in Google Scholar and 800 users per month submitting
+over 200 queries per day to the \meme\ web service in 2007.
+\meme\ has been used to discover novel motifs encoding many types of
+biological signals including transcription factor binding sites
 \cite{johnson:genome, macisaac:hypothesis, harbison:transcriptional},
-long/short interspersed nuclear elements (LINES and SINES) 
-\cite{naik:retropred}, protein family markers \cite{davids:new, yang:identification} and
-allergenic protein markers \cite{saha:algpred}, to name a few.
+long/short interspersed nuclear elements (LINES and SINES)
+\cite{naik:retropred}, protein family markers \cite{davids:new,
+  yang:identification} and allergenic protein markers
+\cite{saha:algpred}, to name a few.
 
 An R01 grant funded under this program allowed us to increase the
 value of \meme\ to the biological research community by creating
@@ -262,50 +269,51 @@ newly-discovered DNA motifs to known transcription factor binding site motif
 databases.  Tomtom allows the biologist to make predictions about the
 identity of transcription factors regulating a set of genes.
 
-Our philosophy in developing the MEME Suite was to insure that
-all of the individual tools can interoperate in an extremely easy-to-use
-fashion.  This goal was accomplished by providing web-based interfaces and web-based
-output for each of the tools, allowing the output of one tool to
-be sent to another tool by simply clicking a button on the web-based
-output.  This design allows the biologist to, for example, use motifs
-discovered by \meme\ to search a sequence database or a database of known
-motifs without having to install any software or manipulate any data
-files.  To implement this functionality, we engineered all the tools to use
-uniform data formats, and we created a uniform web server design to
-allow the output of one tool to be sent seamlessly for analysis by
-another tool in the MEME Suite.
+Our philosophy in developing the MEME Suite was to insure that all of
+the individual tools can interoperate in an extremely easy-to-use
+fashion.  This goal was accomplished by providing web-based interfaces
+and web-based output for each of the tools, allowing the output of one
+tool to be sent to another tool by simply clicking a button on the
+web-based output.  This design allows the biologist to, for example,
+use motifs discovered by \meme\ to search a sequence database or a
+database of known motifs without having to install any software or
+manipulate any data files.  To implement this functionality, we
+engineered all the tools to use uniform data formats, and we created a
+uniform web server design to allow the output of one tool to be sent
+seamlessly for analysis by another tool in the MEME Suite.
 
-The goal of this renewal proposal is the continued development
-and maintenance of the MEME Suite of motif-based sequence analysis
-tools to insure that they remain state-of-the-art.
-The software engineering improvements accomplished under the original 
-grant will greatly facilitate achieving this goal.
-For example, we intend to update the MEME Suite 
-tools to use new high-throughput epigenetic data that is rapidly
-becoming available as a complement to sequence data in sequence motif
-discovery and motif search.   In the original project, we introduced a high degree of code-sharing 
-among the tools, and this shared code will make it much easier
-to add the use of auxiliary information sources (e.g., histone modification data)
-to all of the tools simultaneously.  In addition, in the realm of motif discovery
+The goal of this renewal proposal is the continued development and
+maintenance of the MEME Suite of motif-based sequence analysis tools
+to insure that they remain state-of-the-art.  The software engineering
+improvements accomplished under the original grant will greatly
+facilitate achieving this goal.  For example, we intend to update the
+MEME Suite tools to use new high-throughput epigenetic data that is
+rapidly becoming available as a complement to sequence data in
+sequence motif discovery and motif search.  In the original project,
+we introduced a high degree of code-sharing among the tools, and this
+shared code will make it much easier to add the use of auxiliary
+information sources (e.g., histone modification data) to all of the
+tools simultaneously.  In addition, in the realm of motif discovery
 algorithms, several refinements have recently been introduced by other
 authors.  Unfortunately for biologists, in many cases the new
 algorithms are far less available and easy to use than the algorithms
-in the MEME Suite, nor are the results of these new algorithms as easily used in
-subsequent motif searches.  We have identified numerous enhancements of
-this kind that we will incorporate into the \meme\ suite
-motif discovery algorithms, thus leveraging the recent investment in
-the user interfaces, web servers and interoperability of the MEME Suite
-tools, making these advances quickly available to biologists.
-We have also identified a number of independently-developed sequence
-analysis tools that are complementary to those of the MEME Suite.
-We will work with their authors to make them interoperable with the MEME
-Suite tools, and we will add direct connections to and from these
-external tools to the
-MEME Suite web interface.  The web server architecture and standards 
-that we implemented in the original project will make this task relatively easy.
-These and further software engineering improvements that we intend to add 
-will greatly expand the usefulness to biologists of the MEME Suite tools as well
-as that of the external tools that we will integrate into the suite.
+in the MEME Suite, nor are the results of these new algorithms as
+easily used in subsequent motif searches.  We have identified numerous
+enhancements of this kind that we will incorporate into the
+\meme\ suite motif discovery algorithms, thus leveraging the recent
+investment in the user interfaces, web servers and interoperability of
+the MEME Suite tools, making these advances quickly available to
+biologists.  We have also identified a number of
+independently-developed sequence analysis tools that are complementary
+to those of the MEME Suite.  We will work with their authors to make
+them interoperable with the MEME Suite tools, and we will add direct
+connections to and from these external tools to the MEME Suite web
+interface.  The web server architecture and standards that we
+implemented in the original project will make this task relatively
+easy.  These and further software engineering improvements that we
+intend to add will greatly expand the usefulness to biologists of the
+MEME Suite tools as well as that of the external tools that we will
+integrate into the suite.
 
 This renewal proposal focuses on the following five specific aims:
 
@@ -334,15 +342,15 @@ This renewal proposal focuses on the following five specific aims:
   new epigenetic data into account.
 
 \item {\bf Integrating existing tools into the MEME Suite interface.}
-  The software engineering improvements made during the first phase 
-  of this project facilitate the interfacing of external, existing 
-  motif-based analysis tools with the MEME Suite.
-  We will work with the developers of these non-MEME Suite tools 
-  to allow them to be used along with the MEME Suite tools in a
-  straightforward manner.  The goal will be to allow 
-  biologists to easily combine MEME Suite and non-MEME Suite tools
-  in their motif-analysis pipeline.  We intend to implement interfaces
-  for the cis-regulatory module detector Cluster-Buster \cite{frith:cluster-buster}; 
+  The software engineering improvements made during the first phase of
+  this project facilitate the interfacing of external, existing
+  motif-based analysis tools with the MEME Suite.  We will work with
+  the developers of these non-MEME Suite tools to allow them to be
+  used along with the MEME Suite tools in a straightforward manner.
+  The goal will be to allow biologists to easily combine MEME Suite
+  and non-MEME Suite tools in their motif-analysis pipeline.  We
+  intend to implement interfaces for the cis-regulatory module
+  detector Cluster-Buster \cite{frith:cluster-buster};
 %  and Possum \cite{fu:motifviz};
   over-represented binding site detectors
   CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}; 
@@ -381,6 +389,87 @@ will be able to continue to use the MEME Suite to discover and
 describe the basic functional units of cellular function and disease
 processes.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\section{Introduction to revised proposal}
+
+The reviews of our initial submission mentioned several strengths,
+including (1) the ``good productivity during the previous funding
+period,'' (2) the ``well-structured plan to maintain and introduce
+some new features to an already excellent piece of widely used
+software, and (3) ``the investigators, who are highly experienced and
+have been involved with the continued development of the MEME suite
+since its inception.''  The primary weaknesses were three-fold: (1)
+``only modest improvements are to be incorporated,'' (2) ``specifics
+of the approach to incorporate epigenetic aspects are not well
+described,'' and (3) ``there is little comparison to other motif
+detection software.''  In response to these three critiques we have
+made significant changes to the proposal.  First, we have added to the
+``Background and significance'' a description of MEME's relationship
+to existing, state-of-the-art motif analysis software.  {\em
+  FIXME[Tim]: Do you have any recent experimental results comparing
+  MEME to other methods?  If so, we should add these.}  Second, we
+have significantly revised and clarified the description of the
+epigenetic functionality that we plan to add to MEME in Aim 2.  Third,
+we have expanded Aim 4 to incorporate several novel algorithms.
+
+In the body of the revised proposal, differences with respect to the
+initial proposal are indicated by a bar in the left margin.  Responses
+to specific comments from individual critiques follow.
+
+\begin{itemize}
+
+\item {\bf ``The work proposed for the second phase of this project is
+  modest \dots In particular, the addition (and even reimplementation)
+  of methods by other researchers is puzzling.''}  As mentioned above,
+  we have expanded the algorithmic improvements to be implemented
+  during the project.  We agree that the reimplementations of existing
+  methods is likely to be straightforward and perhaps not
+  scientifically exciting.  However, we believe that the resulting
+  functional enhancements will provide significant benefits to our
+  user base, and we believe that reimplementation is, in many cases,
+  likely to be easier and lead to better engineered code than directly
+  incorporating code from other development projects.
+
+\item {\bf ``This project could easily be completed in 3 years, and
+  possibly in 2.''}  We strongly disagree with this assessment.  Most
+  notably, there is a profound difference between producing working
+  code and producing well engineered software.  In addition to writing
+  code, the latter involves developing formal user-level and
+  implementation specifications, setting up smoke tests and regression
+  tests, updating relevant documentation, etc.  Our proposal includes
+  five significant aims, including ongoing support for a large user
+  base, and we are only requesting funds for partial support of two
+  PIs plus support for two programmers.  Furthermore, our revised
+  proposal includes several significant additions, including
+  developing and validating novel algorithms.  Thus, from our
+  perspective, the timeline given at the end of the proposal is quite
+  ambitious.
+
+\item {\bf ``There are essentially no really innovative algorithms
+  proposed.''}  We now propose several algorithmic enhancements under
+  Aim 4.  We had initially refrained from describing any of these
+  ideas in the original proposal because we understood the Funding
+  Opportunity Announcement to restrict us primarily to software
+  engineering enhancements.  In addition to the algorithms described
+  in Aim 4, Tim Bailey has submitted a proposal {\em FIXME[Tim]:
+    describe briefly the exciting new algorithms in your proposal.}
+
+\item {\bf ``But it is not clear how the investigators will encode the
+  epigenetic data and integrate them into motif search and discovery
+  algorithms, which will be the main components of the aim and may
+  need some expertise in quantitative method development.''}  FIXME
+
+\item {\bf ``For Aim 3, existing components to be integrated are
+  described, but it is not clear how to connect and integrate the
+  results with the current tools in MEME.''}  FIXME
+
+\item {\bf ``There is no evaluation procedure and testing strategy in
+  terms of how the tools and enhancement will work.''}  FIXME
+
+\item {\bf ``The software is not unique in this field. Comparison of
+  MEME with others software suites would help one understand the pros
+  and cons of the current project.''}  FIXME
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -439,23 +528,24 @@ database of known motifs.  Tomtom performs motif comparison.  Finally,
 the goal of the motif search task is to identify occurrences of known
 motifs (perhaps discovered using a motif-discovery algorithm) in a
 database of DNA or protein sequences.  A variety of MEME Suite
-tools---FIMO, GLAM2SCAN, Motiph, MAST, Beadstring, \mcast\ and MIAO---address the motif
-search task.
+tools---FIMO, GLAM2SCAN, Motiph, MAST, Beadstring, \mcast\ and
+MIAO---address the motif search task.
 
-Each of the motif-based computational tasks listed above---discovery, comparison
-and search---can yield significant biological insights.  Motif discovery can,
-for example, identify the binding specificity of a transcription factor
-from chromatin immunoprecipitation data \cite{harbison:transcriptional} or locate
-peptide regions responsible for thermal stability \cite{la:using}.
-By comparing newly discovered motifs with databases of known transcription
-factor binding motifs, motif comparison can help determine which 
-factors are involved in regulating a set of genes with similar 
-expression profiles \cite{sandelin:jaspar}.  Finally, motif comparison
-methods can be used to predict which genes are regulated by a 
-given transcription factor \cite{macisaac:improved}, 
-the location of cis-regulatory models (clusters of transcription factor 
-binding sites) \cite{bailey:searching} and the presence of functional 
-motifs in proteins \cite{snijder:unique}.
+Each of the motif-based computational tasks listed above---discovery,
+comparison and search---can yield significant biological insights.
+Motif discovery can, for example, identify the binding specificity of
+a transcription factor from chromatin immunoprecipitation data
+\cite{harbison:transcriptional} or locate peptide regions responsible
+for thermal stability \cite{la:using}.  By comparing newly discovered
+motifs with databases of known transcription factor binding motifs,
+motif comparison can help determine which factors are involved in
+regulating a set of genes with similar expression profiles
+\cite{sandelin:jaspar}.  Finally, motif comparison methods can be used
+to predict which genes are regulated by a given transcription factor
+\cite{macisaac:improved}, the location of cis-regulatory models
+(clusters of transcription factor binding sites)
+\cite{bailey:searching} and the presence of functional motifs in
+proteins \cite{snijder:unique}.
 
 \begin{figure}[h]
 \centering
@@ -499,14 +589,15 @@ under the model given in Figure~\ref{fig:motif}.
 The PSPM motif representation has the power to model both degenerate
 (allowing mutations) and non-degenerate motifs.  For modeling protein
 or DNA binding sites, this representation has a natural connection to
-the thermodynamic properties of the binding system \cite{stormo:information}.
-This motif representation cannot {\em directly} model motifs with
-insertions or deletions.  However, the MEME Suite allows two or more
-motif models to be combined into an HMM that models the
-motifs and the ``spacer'' sequence between them.  Additionally,
-the MEME Suite contains a motif discovery program (GLAM2 \cite{frith:discovering}) 
-and a motif search program (GLAM2SCAN) that model ``gapped motifs'' 
-directly using HMMs that allow insertions and deletions.
+the thermodynamic properties of the binding system
+\cite{stormo:information}.  This motif representation cannot {\em
+  directly} model motifs with insertions or deletions.  However, the
+MEME Suite allows two or more motif models to be combined into an HMM
+that models the motifs and the ``spacer'' sequence between them.
+Additionally, the MEME Suite contains a motif discovery program (GLAM2
+\cite{frith:discovering}) and a motif search program (GLAM2SCAN) that
+model ``gapped motifs'' directly using HMMs that allow insertions and
+deletions.
 
 Most motif-discovery algorithms use either a pattern- or model-based
 approach.  Pattern-based algorithms attempt to discover motifs by
@@ -540,13 +631,14 @@ feature reduces the burden of knowledge on the user of the algorithm.
 
 Many successful applications of \meme\ have been reported in the
 literature.  For example, \meme\ has been involved in discovering a
-new extracellular $\beta$-propeller domain \cite{springer:extracellular},
-characterizing transcription factor binding sites in {\em
-Drosophila} \cite{berman:exploiting}, and characterizing a universal protein-protein
-interaction motif in eubacterial DNA replication and repair
-systems \cite{dalrymple:universal}.  The papers describing the \meme\
-algorithm have been cited well over 1000 times in the scientific
-literature.
+new extracellular $\beta$-propeller domain
+\cite{springer:extracellular}, characterizing transcription factor
+binding sites in {\em Drosophila} \cite{berman:exploiting}, and
+characterizing a universal protein-protein interaction motif in
+eubacterial DNA replication and repair systems
+\cite{dalrymple:universal}.  The papers describing the
+\meme\ algorithm have been cited well over 1000 times in the
+scientific literature.
 
 \subsection{Motif comparison}
 
@@ -599,25 +691,25 @@ seven search tools that support a wide variety of search modes.
   dependencies between motif occurrences.
 \end{enumerate}
 Historically, Beadstring, \mcast\ and MIAO were implemented as part of
-the motif-based HMM toolkit \meta.  During the
-first phase of this project, these tools were integrated into the MEME
-Suite and now share a common code base.
+the motif-based HMM toolkit \meta.  During the first phase of this
+project, these tools were integrated into the MEME Suite and now share
+a common code base.
 
 The \mcast\ algorithm is a member of a relatively large group of
 methods designed to recognize regulatory modules. These algorithms
 fall into three classes: sliding window methods
 \cite{prestridge:predicting, frech:novel, kondrakhin:eukaryotic,
-berman:exploiting, markstein:genome, levy:identification},
+  berman:exploiting, markstein:genome, levy:identification},
 discriminative methods \cite{wasserman:identification,
-krivan:predictive, pavlidis:promoter}, and HMM methods
+  krivan:predictive, pavlidis:promoter}, and HMM methods
 \cite{crowley:statistical, frith:detection, frith:statistical,
-bailey:searching}.  MCAST, as well as Beadstring and MIAO, falls into
-the latter category.  The HMM approach is more theoretically rigorous
-and offers more accurate statistics than the relatively {\em ad hoc}
-sliding window approach.  The discriminative approach, on the other
-hand, necessarily requires as input a collection of sequences that are
-known not to contain regulatory modules, and such a collection is
-often difficult to obtain.
+  bailey:searching}.  MCAST, as well as Beadstring and MIAO, falls
+into the latter category.  The HMM approach is more theoretically
+rigorous and offers more accurate statistics than the relatively {\em
+  ad hoc} sliding window approach.  The discriminative approach, on
+the other hand, necessarily requires as input a collection of
+sequences that are known not to contain regulatory modules, and such a
+collection is often difficult to obtain.
 
 As a tool for modeling protein families, the MEME Suite HMM-based
 search tools are unique.  The most closely related tools are HMMER
@@ -743,12 +835,13 @@ disk space in order to accommodate the growing database files.  During
 the third year, we greatly improved the way sequence databases are
 supported.  A single file now specifies the name, characteristics,
 description and source URL for all DNA and protein databases that can
-be scanned by the MEME Suite search tools.  This file is accessed dynamically
-by the webserver to create a pull-down menu listing the available
-databases.  The file is also used to generate the documentation for the
-available databases.  Finally, new scripts read this file to
-automatically download newer versions of the databases on a regular
-basis.  This new design greatly simplifies database maintenance.
+be scanned by the MEME Suite search tools.  This file is accessed
+dynamically by the webserver to create a pull-down menu listing the
+available databases.  The file is also used to generate the
+documentation for the available databases.  Finally, new scripts read
+this file to automatically download newer versions of the databases on
+a regular basis.  This new design greatly simplifies database
+maintenance.
 
 We wrote an article that provides a tutorial to biologists on how to
 use MEME effectively \citep{bailey:meme} and a book chapter describing
@@ -806,15 +899,14 @@ scanning newly discovered motifs against a curated database of known
 motifs.  We extensively validated Tomtom and published a description
 of these experiments in {\em Genome Biology} \cite{gupta:quantifying}.
 Figure~\ref{figure:tomtom}A shows an example of an aligned pair of
-simulated motifs identified by Tomtom.  In
-Figure~\ref{figure:tomtom}B a search against a shuffled motif
-database shows that Tomtom $p$~values are accurate within a factor of
-2 across five orders of magnitude.  We created a web server that
-allows users to search with MEME motifs against the JASPAR, TRANSFAC,
-SCPD and MacIsaac yeast motif databases.  MEME output forms currently
-include a button so that users can conveniently use Tomtom to compare
-their motifs to curated databases of motifs stored at the MEME web
-server.
+simulated motifs identified by Tomtom.  In Figure~\ref{figure:tomtom}B
+a search against a shuffled motif database shows that Tomtom
+$p$~values are accurate within a factor of 2 across five orders of
+magnitude.  We created a web server that allows users to search with
+MEME motifs against the JASPAR, TRANSFAC, SCPD and MacIsaac yeast
+motif databases.  MEME output forms currently include a button so that
+users can conveniently use Tomtom to compare their motifs to curated
+databases of motifs stored at the MEME web server.
 
 \begin{figure}
 \centering
