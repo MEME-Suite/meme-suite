@@ -788,7 +788,7 @@ int main(int argc, char *argv[]) {
   // Create cisml data structure for recording results
   CISML_T *cisml = NULL;
   if (!options.text_only) {
-    allocate_cisml("fimo", options.meme_filename, options.seq_filename);
+    cisml = allocate_cisml("fimo", options.meme_filename, options.seq_filename);
     set_cisml_site_pvalue_cutoff(cisml, options.pthresh);
     set_cisml_site_qvalue_cutoff(cisml, options.qthresh);
   }
