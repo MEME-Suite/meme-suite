@@ -51,10 +51,16 @@
 			<li><b>sequence database</b><br />
 			This is the name of the sequence database you wish to search for
 			sequences containing your motifs. You may select a <a
-				href="@URL@/cgi-bin/get_db_doc.cgi"><b>Supported database</b></a>
+				href="@URL@/cgi-bin/get_db_doc_gomo.cgi"><b>Supported database</b></a>
 			from a pull-down menu of available databases. <b>Note:</b> Make sure
 			that you specify the right kind of database for your motifs, i.e. to
-			select the correct organism associated with you motif.</li>
+			select the correct organism associated with you motif.<a
+				name="E-value"></a></li>
+			<li><b>significance threshold</b><br />
+			Adjust this threshold (<i>E</i>-value cutoff for GO terms deemed 
+			statistically	significant) in regard to the confidence you require.
+			The <i>E</i>-value is computed using the Bonferroni correction over all
+			GO-terms in the set.
 		</ul>
 		<p>Clicking on the <b>Start search</b> button causes your motifs
 		to be sent to <a href="http://www.sdsc.edu/">San Diego

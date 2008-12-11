@@ -66,11 +66,12 @@ sub print_form {
   my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc_gomo.cgi";
   my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
  
- $req_right .= qq {
+  my $evalue_doc = "../gomo-input.html#E-value";
+  $req_right .= qq {
  	<BR>
         <BR>
-        Significance threshold<BR>
-	p-value <= <INPUT CLASS="maininput" TYPE="TEXT" SIZE="4" NAME="threshold" VALUE="0.05" />
+        <A HREF="$evalue_doc">Significance threshold</A><BR><BR>
+	<i>E</i>-value <= <INPUT CLASS="maininput" TYPE="TEXT" SIZE="4" NAME="threshold" VALUE="0.05" />
   };# end quote
 
 
