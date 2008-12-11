@@ -153,7 +153,7 @@ pvalue threshold: <xsl:value-of select="/gomo/model/pvalue_threshold"/><br/>
 
   <xsl:template name="species">
   	<xsl:variable name="species" select="@id" />
-  	<section><a href="#motif_doc">Motifs:</a></section>
+  	<section><a href="#motif_doc">Motifs</a>: </section>
     <xsl:for-each select="pattern">
     	<xsl:variable name="acc" select="@accession" />
       <a href="#{$species}_{$acc}"><xsl:value-of select="@accession"/></a>&#160;
@@ -175,7 +175,7 @@ pvalue threshold: <xsl:value-of select="/gomo/model/pvalue_threshold"/><br/>
 	    <table cellspacing='2' cellpadding='2'>
 	    <tr>
 	    	<td>Go term</td>
-	    	<td>log10(E-value)</td>
+	    	<td>log10(<i>E</i>-value)</td>
 	    	<td>q-value</td>
 	    	<td>GO definition</td>
 	    </tr>
