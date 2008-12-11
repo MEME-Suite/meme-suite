@@ -88,7 +88,7 @@ void getargs(args *a, int argc, char **argv) {
 
   a->stop_after = n_def;
   a->runs = r_def;
-  a->out_dir = default_output_dirname;
+  a->out_dir = (char *) default_output_dirname;
   a->clobber = 1;		// allow default directory to be clobbered
   a->two_strands = 0;
   a->min_width = a_def;
@@ -236,7 +236,7 @@ void getargs(args *a, int argc, char **argv) {
       a->description = optarg;
       // Replace whitespace in description with '&'
       char *dptr = a->description;
-      for (; *dptr != NULL; dptr++) { 
+      for (; *dptr != '\0'; dptr++) { 
         if (*dptr == ' ' || *dptr == '\t' || *dptr == '\n') *dptr = '&'; 
       }
       break;

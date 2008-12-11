@@ -14,6 +14,7 @@
 #include "zscore.h"
 #include <math.h>
 #include <macros.h>
+#include "utils.h"
 
 /**********************************************************************
   zscore

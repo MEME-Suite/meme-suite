@@ -32,7 +32,7 @@ typedef struct {
   int quiet;
   const char *embed;
   const char *address;
-  const char *description;
+  char *description;
 } args;
 
 void printargs(FILE *fp, int argc, char **argv);

@@ -24,11 +24,12 @@
 #include "mhmm-state.h"  // HMM data structure. 
 #include "read-mhmm.h"   // HMM input/output. 
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
-#include "fitevd.h"	 // Extreme value distribution routines. 
+#include "fitevd.h"	     // Extreme value distribution routines. 
 #include "rdb-matrix.h"  // For reading background files 
 #include "match.h"       // Find sequence-to-model match from traceback matrix.
 #include "dp.h"          // Dynamic programming routines.
-#include "pssm.h"	 // Motif-scoring routines.
+#include "pssm.h"	       // Motif-scoring routines.
+#include "seq.h"         // Sequence manipulation routines
 #include "mhmms.h"
 
 #ifndef DEBUG

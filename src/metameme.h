@@ -13,14 +13,6 @@
 #include "config.h"
 #include "projrel.h"
 
-/* Enumerated type for specifying the current program. */
-typedef enum {INVALID_HEADER, 
-	      MHMM_HEADER,
-	      FIMO_HEADER,
-	      BEADSTRING_HEADER, 
-	      MIAO_HEADER,
-	      MCAST_HEADER} HEADER_T;
-
 /*************************************************************************
  * Print the program header, including help info, if necessary.
  *************************************************************************/

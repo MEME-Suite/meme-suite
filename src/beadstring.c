@@ -790,7 +790,7 @@ void print_beadstring_results(
 
     // Open the beadstring XML file.
     const char *BEADSTRING_FILENAME = "beadstring.xml";
-    const char *beadstring_path = make_path_to_file(options->output_dirname, BEADSTRING_FILENAME);
+    char *beadstring_path = make_path_to_file(options->output_dirname, BEADSTRING_FILENAME);
     FILE *beadstring_file = fopen(beadstring_path, "w");
     if (!beadstring_file) {
       die("Couldn't open file %s for output.\n", beadstring_path);
@@ -820,7 +820,11 @@ void print_beadstring_results(
     fclose(cisml_file);
 
     // Output HTML
-    print_xml_filename_to_filename_using_stylesheet(beadstring_path, html_stylesheet_copy_path, html_path);
+    print_xml_filename_to_filename_using_stylesheet(
+      beadstring_path, 
+      html_stylesheet_copy_path, 
+      html_path
+    );
 
     // Output text
     print_xml_filename_to_filename_using_stylesheet(cisml_path, text_stylesheet_path, text_path);

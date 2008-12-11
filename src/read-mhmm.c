@@ -207,7 +207,7 @@ static void read_state_emission_prob_from_xml(
   );
 
   // Count the number of emission probabilities for the state.
-  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, BAD_CAST xpath_expression);
+  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
   int num_values = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
   xmlXPathFreeObject(xpath_obj);
 
@@ -233,7 +233,7 @@ static void read_state_emission_prob_from_xml(
         get_alph_char(i_alph)
       );
       // Decode from node set to numeric value for emission prob.
-      xpath_obj = xpath_query(xpath_ctxt, BAD_CAST xpath_expression);
+      xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
       currValueNode = xpath_obj->nodesetval->nodeTab[0];
       ATYPE value = xmlXPathCastNodeToNumber(currValueNode);
       set_array_item(i_alph, value, emission_probs);
@@ -276,7 +276,7 @@ static void read_mhmm_trans_from_xml(
   );
 
   // Count the number of transition probabilities for the state.
-  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, BAD_CAST xpath_expression);
+  xmlXPathObjectPtr xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
   int num_transitions = 
     (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
 
@@ -313,7 +313,7 @@ void read_mhmm_states_from_xml(
   xmlChar* property = NULL;
 
   // Select all states
-  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME_HMM/states/state");
+  xpath_obj = xpath_query(xpath_ctxt, "/MEME_HMM/states/state");
 
   xmlNodePtr curr_state = NULL;
   int i_state = 0;
@@ -412,7 +412,7 @@ static void read_mhmm_from_xml(
   xmlXPathObjectPtr xpath_obj = NULL;
   xmlChar* property = NULL;
 
-  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME_HMM/states");
+  xpath_obj = xpath_query(xpath_ctxt, "/MEME_HMM/states");
   property = read_xml_node_property(
     xpath_obj->nodesetval->nodeTab[0], 
     "num_states"
@@ -452,7 +452,7 @@ static void read_mhmm_from_xml(
   (*the_hmm)->ambigs = get_alph_size(AMBIG_SIZE);
 
   // Read and set the HMM type
-  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME_HMM");
+  xpath_obj = xpath_query(xpath_ctxt, "/MEME_HMM");
   property = read_xml_node_property(xpath_obj->nodesetval->nodeTab[0], "type");
   (*the_hmm)->type = 
     convert_enum_type_str((char *) property, INVALID_HMM, HMM_STRS, NUM_HMM_T);

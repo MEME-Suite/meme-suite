@@ -3,6 +3,7 @@
 
 #include "string-list.h"    // List of strings (for motif IDs).
 #include "utils.h"          // Generic utilities. 
+#include "alphabet.h"
 
 // Structure for tracking beadstring command line parameters.
 typedef struct options {

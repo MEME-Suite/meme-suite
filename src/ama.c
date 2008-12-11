@@ -571,7 +571,12 @@ int main(int argc, char *argv[]) {
 			for (counter_sequence = 0; counter_sequence<seq_counter;++counter_sequence){
 				// check if sequence has sufficient length for the motif
 				if (get_seq_length(sequences[counter_sequence])<motif->length){
-					fprintf(stderr,"%s too short for motif %s. Skip entry!\n",sequences[counter_sequence], motif_id);
+					fprintf(
+            stderr,
+            "%s too short for motif %s. Skip entry!\n",
+            get_seq_name(sequences[counter_sequence]), 
+            motif_id
+          );
 					continue;
 				}
 				sequence = copy_sequence(sequences[counter_sequence]);

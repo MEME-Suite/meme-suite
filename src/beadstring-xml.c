@@ -1,4 +1,3 @@
-#include "alphabet.h"
 #include "config.h"
 #include "beadstring-xml.h"
 #include "projrel.h"

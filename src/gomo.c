@@ -446,19 +446,24 @@ void run_gomo_on_organism(
 		FILE* text_output,		// target for txt output IN
 		STRING_LIST_T* motifs 	// motifs processed for this organism OUT
 ){
-  int i,j,k, dummy,s_length, class_a;
+  int i = 0;
+  int j = 0;
+  int k = 0;
+  int dummy = 0;
+  int s_length = 0;
+  int class_a = 0;
   double p_value;
-  HASH_TABLE seqRanks_ht;
-  HASH_TABLE_ENTRY *he;
-  char* go_term;
-  int* selected;
-  double* score_pred;
-  double* scores;
-  BOOLEAN_T* group;
-  RSD_T* ranksum_dataset;
-  RSR_T *ranksum_result;
-  STRING_LIST_T* genelist;
-  char* accession;		// sequence accession
+  HASH_TABLE seqRanks_ht = NULL;
+  HASH_TABLE_ENTRY *he = NULL;
+  char* go_term = NULL;
+  int* selected = NULL;
+  double* score_pred = NULL;
+  double* scores = NULL;
+  BOOLEAN_T* group = NULL;
+  RSD_T* ranksum_dataset = NULL;
+  RSR_T *ranksum_result = NULL;
+  STRING_LIST_T* genelist = NULL;
+  char* accession = NULL;		// sequence accession
   int seqs;				// number of sequences in a pattern
   ARRAY_T* pv = NULL;	// pvalue array
   double* v = NULL;		// p-values
@@ -703,7 +708,8 @@ void start_output(FILE *text_output,
   char* command = NULL;
   int lc = 4;
   int alloc_size = 100;
-  int i,j;
+  int i = 0;
+  int j = 0;
 
   fprintf(text_output,"# GOMO\n");
   fprintf(text_output,"# Motif accession number \tGO-term\tE-value\tq-value\n");
@@ -873,15 +879,15 @@ int main(int argc, char *argv[]) {
   const char *HTML_FILENAME = "gomo.html";
   char *xml_path = NULL;
 
-  char* go_term;
-  FILE *text_output;       	/* destination for text output */
-  FILE *xml_output;       	/* destination for xml output */
+  char* go_term = NULL;
+  FILE *text_output = NULL;       	/* destination for text output */
+  FILE *xml_output = NULL;       	/* destination for xml output */
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T status = TRUE;
   HASH_TABLE_ENTRY *he = NULL;
   float p_threshold = SHOW_PVALUE;
 
-  HASH_TABLE motif_ht; 		// A hash_table recording gomo results for each motif
+  HASH_TABLE motif_ht = NULL;	// A hash_table recording gomo results for each motif
   STRING_LIST_T* motifs = new_string_list(); // all motifs used as keys in motif_ht
 
   clock_t c0, c1; /* measuring cpu_time */
@@ -1043,7 +1049,7 @@ int main(int argc, char *argv[]) {
 	   **********************************************/
 
 	  if (verbosity >= HIGH_VERBOSE){
-		  fprintf(stderr, "Reading in %s \n", scoring_filenames);
+		  fprintf(stderr, "Reading in %s \n", get_nth_string(org_index, scoring_filenames));
 	  }
 	  cisml = read_cisml(get_nth_string(org_index,scoring_filenames));
 	  if (verbosity >= NORMAL_VERBOSE){

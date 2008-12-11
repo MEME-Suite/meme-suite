@@ -4,48 +4,6 @@
  * This module implements the branching search algorithm.
  *
  * $Id: branching_search.c 2070 2007-09-12 01:49:09Z eredhead $
- * $Log$
- * Revision 1.3.2.11  2006/03/10 06:58:00  twhitington
- * print_heaps and "eval_best_seed" command line switches added.
- *
- * Revision 1.3.2.10  2006/03/02 04:14:15  twhitington
- * Removed "TTT" fixme tags, fixing relevant sections. Left tracewrites in.
- *
- * Revision 1.3.2.9  2006/03/02 04:07:13  twhitington
- * Debugged branching_search.c, with use of program branching_search_tests.c.
- *
- * Revision 1.3.2.8  2006/02/22 07:06:28  twhitington
- * Fixed "FIXMES". Changed instatiation of SEED objects to modified_seed,
- * from modified_eseed.
- *
- * Revision 1.3.2.7  2006/02/15 06:42:27  twhitington
- * Debugging next_pY_branching() and associated functions.
- *
- * Revision 1.3.2.6  2006/02/13 23:35:41  twhitington
- * Fixed bugs in branching search process.
- *
- * Revision 1.3.2.5  2006/02/09 23:51:15  twhitington
- * Removed compile-time errors from branching_search module.
- *
- * Revision 1.3.2.4  2006/02/07 02:00:42  twhitington
- * Modified subseq7 and branching_search to use a new "calculate_p_y" module.
- * Finished fleshing out "evaluate_seed()" of branching_search.
- *
- * Revision 1.3.2.3  2006/02/06 07:16:02  twhitington
- * Fleshed out parts of evaluate_seed.
- *
- * Revision 1.3.2.2  2006/02/03 05:38:58  twhitington
- * Implemented branching search - many changes required yet, though.
- *
- * Revision 1.3.2.1  2006/01/10 00:02:01  tbailey
- * Add new files for branching search on new branch "branching_search"
- *
- * Revision 1.3  2006/01/09 08:36:24  tbailey
- * Add new files for branching search algorithm.
- *
- * Revision 1.1  2006/01/09 06:43:36  tbailey
- * Created boiler-plate C file for branching search functions.
- *
  *
  */
 
@@ -53,6 +11,7 @@
 #include "hash_table.h"
 #include "heap.h"
 #include "macros.h"
+#include "matrix.h"
 #include "meme.h"
 #include "seed.h"
 #include "seed_diffs.h"
@@ -196,14 +155,14 @@ extern void branching_search (
     int curr_w;
 
     // get the number of rows in the sp_matrix
-    int num_rows = get_num_rows(sp_mat);
+    int num_rows = sp_get_num_rows(sp_mat);
 
     // get the minimum and maximum widths
     int min_width = get_min_width(sp_mat);
     int max_width = get_max_width(sp_mat);
   
     // get the number of s_points in a row of the sp_matrix
-    int n_nsites = get_num_cols(sp_mat);
+    int n_nsites = sp_get_num_cols(sp_mat);
 
     // do a reduction for each row in the sp_matrix
     for (curr_w = min_width ; curr_w <= max_width; curr_w++){

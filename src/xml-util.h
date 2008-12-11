@@ -24,7 +24,7 @@
  ***********************************************************************/
 xmlXPathObjectPtr xpath_query(
   xmlXPathContextPtr xpath_ctxt, 
-  xmlChar* path
+  char* path
 );
 
 /***********************************************************************

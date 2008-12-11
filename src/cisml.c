@@ -2202,7 +2202,7 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
 
   Print the DTD and XML header for CisML
 **********************************************************************/
-static void print_cisml_header(FILE* out, char *stylesheet) {
+static void print_cisml_header(FILE* out, const char *stylesheet) {
   if (stylesheet == NULL){
 	  fputs(cisml_dts,out);
   } else {
@@ -2322,8 +2322,8 @@ CISML_T* read_cisml(
   // Set up XPath context from parsed XML
   xpath_ctxt = xmlXPathNewContext(cisml_doc);
 
-  const xmlChar* prefix = "mem";
-  const xmlChar* href = "http://noble.gs.washington.edu/meme";
+  xmlChar* prefix = BAD_CAST "mem";
+  xmlChar* href = BAD_CAST "http://noble.gs.washington.edu/meme";
   xmlXPathRegisterNs(xpath_ctxt, prefix, href);
 
   // read program name
@@ -2331,21 +2331,21 @@ CISML_T* read_cisml(
   assert(xpath_obj->nodesetval->nodeNr == 1);
   xmlNodePtr currValueNode = xpath_obj->nodesetval->nodeTab[0];
   xmlXPathFreeObject(xpath_obj);
-  char* program_name = xmlXPathCastNodeToString(currValueNode);
+  char* program_name = (char *) xmlXPathCastNodeToString(currValueNode);
 
   // read meme file
   xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/parameters/pattern-file");
   assert(xpath_obj->nodesetval->nodeNr == 1);
   currValueNode = xpath_obj->nodesetval->nodeTab[0];
   xmlXPathFreeObject(xpath_obj);
-  char* meme_filename = xmlXPathCastNodeToString(currValueNode);
+  char* meme_filename = (char *) xmlXPathCastNodeToString(currValueNode);
 
   // read fasta file
   xpath_obj = xpath_query(xpath_ctxt, "/cis-element-search/parameters/sequence-file");
   assert(xpath_obj->nodesetval->nodeNr == 1);
   currValueNode = xpath_obj->nodesetval->nodeTab[0];
   xmlXPathFreeObject(xpath_obj);
-  char* fasta_filename = xmlXPathCastNodeToString(currValueNode);
+  char* fasta_filename = (char *) xmlXPathCastNodeToString(currValueNode);
 
   // Create cisml data structure for recording results
   CISML_T* cisml = allocate_cisml(program_name, meme_filename, fasta_filename);
@@ -2431,14 +2431,14 @@ void read_multiple_patterns_from_cisml(
   	  // Get the multi pattern pvalue
   	  if (check_xml_node_property(currMultiPatternNode, "pvalue")){
 		  property = read_xml_node_property(currMultiPatternNode, "pvalue");
-		  set_multi_pattern_pvalue(multipattern, atof(property));
+		  set_multi_pattern_pvalue(multipattern, atof((char *) property));
 		  xmlFree(property);
   	  }
 
 	  // Get the multi pattern score
   	  if (check_xml_node_property(currMultiPatternNode, "score")){
 		  property = read_xml_node_property(currMultiPatternNode, "score");
-		  set_multi_pattern_score(multipattern, atof(property));
+		  set_multi_pattern_score(multipattern, atof((char *) property));
 		  xmlFree(property);
   	  }
 
@@ -2505,14 +2505,14 @@ PATTERN_T* get_pattern_from_xmlnode(xmlNodePtr currPatternNode){
   xmlChar* property = NULL;
   xmlChar* property2 = NULL;
 
-  if (currPatternNode == NULL || strcmp(currPatternNode->name,"pattern")!=0) {
+  if (currPatternNode == NULL || strcmp((char *) currPatternNode->name,"pattern")!=0) {
 	  die("Error: missing pattern or pattern not valid\n");
   }
 
   // Get the pattern accession attribute
   property = read_xml_node_property(currPatternNode, "accession");
   property2 = read_xml_node_property(currPatternNode, "name");
-  PATTERN_T *pattern = allocate_pattern(property, property2);
+  PATTERN_T *pattern = allocate_pattern((char *) property, (char *) property2);
 
   xmlFree(property);
   xmlFree(property2);
@@ -2520,28 +2520,28 @@ PATTERN_T* get_pattern_from_xmlnode(xmlNodePtr currPatternNode){
   // Get the pattern pvalue
   if (check_xml_node_property(currPatternNode, "pvalue")){
 	  property = read_xml_node_property(currPatternNode, "pvalue");
-	  set_pattern_pvalue(pattern, atof(property));
+	  set_pattern_pvalue(pattern, atof((char *) property));
 	  xmlFree(property);
   }
 
   // Get the pattern score
   if (check_xml_node_property(currPatternNode, "score")){
 	  property = read_xml_node_property(currPatternNode, "score");
-	  set_pattern_score(pattern, atof(property));
+	  set_pattern_score(pattern, atof((char *) property));
 	  xmlFree(property);
   }
 
   // Get the pattern db
   if (check_xml_node_property(currPatternNode, "db")){
 	  property = read_xml_node_property(currPatternNode, "db");
-	  set_pattern_db(pattern, property);
+	  set_pattern_db(pattern, (char *) property);
 	  xmlFree(property);
   }
 
   // Get the pattern lsid
   if (check_xml_node_property(currPatternNode, "lsid")){
 	  property = read_xml_node_property(currPatternNode, "lsid");
-	  set_pattern_lsid(pattern, property);
+	  set_pattern_lsid(pattern, (char *) property);
 	  xmlFree(property);
   }
   return pattern;
@@ -2572,7 +2572,7 @@ void read_scanned_sequences_from_cisml(
 	  property = read_xml_node_property(cur_node, "accession");
 	  property2 = read_xml_node_property(cur_node, "name");
 	  SCANNED_SEQUENCE_T *scanned_seq =
-		  allocate_scanned_sequence(property, property2, pattern);
+		  allocate_scanned_sequence((char *) property, (char *) property2, pattern);
 
 	  xmlFree(property);
 	  xmlFree(property2);
@@ -2580,35 +2580,35 @@ void read_scanned_sequences_from_cisml(
 	  // Get the pattern length
 	  if (check_xml_node_property(cur_node, "length")){
 		  property = read_xml_node_property(cur_node, "length");
-		  set_scanned_sequence_length(scanned_seq, atoi(property));
+		  set_scanned_sequence_length(scanned_seq, atoi((char *) property));
 		  xmlFree(property);
 	  }
 
 	  // Get the pattern pvalue
 	  if (check_xml_node_property(cur_node, "pvalue")){
 	  	  property = read_xml_node_property(cur_node, "pvalue");
-	  	  set_scanned_sequence_pvalue(scanned_seq, atof(property));
+	  	  set_scanned_sequence_pvalue(scanned_seq, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
   	  // Get the pattern score
 	  if (check_xml_node_property(cur_node, "score")){
 	  	  property = read_xml_node_property(cur_node, "score");
-	  	  set_scanned_sequence_score(scanned_seq, atof(property));
+	  	  set_scanned_sequence_score(scanned_seq, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
   	  // Get the pattern db
   	  if (check_xml_node_property(cur_node, "db")){
   		  property = read_xml_node_property(cur_node, "db");
-  		  set_scanned_sequence_db(scanned_seq, property);
+  		  set_scanned_sequence_db(scanned_seq, (char *) property);
   		  xmlFree(property);
   	  }
 
   	  // Get the pattern lsid
   	  if (check_xml_node_property(cur_node, "lsid")){
   		  property = read_xml_node_property(cur_node, "lsid");
-  		  set_scanned_sequence_lsid(scanned_seq, property);
+  		  set_scanned_sequence_lsid(scanned_seq, (char *) property);
   		  xmlFree(property);
   	  }
 
@@ -2637,14 +2637,13 @@ void   read_matched_elements_from_cisml(
 
 	  xmlChar* property = NULL;
 	  xmlChar* window_seq = NULL;
-	  xmlChar* qvalue = NULL;
 
-	  int start = atoi(read_xml_node_property(cur_node, "start"));
-	  int stop  = atoi(read_xml_node_property(cur_node, "stop"));
+	  int start = atoi((const char *) read_xml_node_property(cur_node, "start"));
+	  int stop  = atoi((const char *) read_xml_node_property(cur_node, "stop"));
 
 	  xmlNode *child_node = cur_node->children;
 	  while (child_node != NULL){
-		  if (strcmp(child_node->name,"sequence")==0){
+		  if (strcmp((const char *) child_node->name, (const char *) "sequence")==0){
 			  if (child_node->children->type == XML_TEXT_NODE){
 				  window_seq = child_node->children->content;
 				  child_node = NULL;
@@ -2656,32 +2655,29 @@ void   read_matched_elements_from_cisml(
 		  }
 	  }
 	  MATCHED_ELEMENT_T *element =
-		  allocate_matched_element(start, stop, window_seq, scanned_seq);
+		  allocate_matched_element(start, stop, (char *) window_seq, scanned_seq);
 
 	  // Get the match pvalue
 	  if (check_xml_node_property(cur_node, "pvalue")){
 	  	  property = read_xml_node_property(cur_node, "pvalue");
-	  	  set_matched_element_pvalue(element, atof(property));
+	  	  set_matched_element_pvalue(element, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
   	  // Get the match score
 	  if (check_xml_node_property(cur_node, "score")){
 	  	  property = read_xml_node_property(cur_node, "score");
-	  	  set_matched_element_score(element, atof(property));
+	  	  set_matched_element_score(element, atof((char *) property));
 	  	  xmlFree(property);
 	  }
 
-  	  // Get the match clusterid
-  	  if (check_xml_node_property(cur_node, "clusterid")){
-  		  property = read_xml_node_property(cur_node, "clusterid");
-  		  set_matched_element_clusterid(element, property);
-  		  xmlFree(property);
-  	  }
+    // Get the match clusterid
+    if (check_xml_node_property(cur_node, "clusterid")){
+      property = read_xml_node_property(cur_node, "clusterid");
+      set_matched_element_clusterid(element, (char *) property);
+      xmlFree(property);
+    }
 
-  	  if (qvalue != NULL){
-  		set_matched_element_qvalue(element, atof(qvalue));
-  	  }
   }
 }
 

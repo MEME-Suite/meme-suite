@@ -290,7 +290,7 @@ static BOOLEAN_T read_strand_from_xml(xmlXPathContextPtr xpath_ctxt) {
   xmlChar* strand = NULL;
   BOOLEAN_T result = FALSE;
 
-  xpath_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME/model/strands");
+  xpath_obj = xpath_query(xpath_ctxt, "/MEME/model/strands");
   strand = xmlXPathCastNodeToString(xpath_obj->nodesetval->nodeTab[0]);
   if (strncmp("both", (const char *) strand, 5) == 0) {
     result = TRUE;
@@ -489,7 +489,7 @@ static void read_letter_freq_from_xml(
   ARRAY_T* these_freqs;
   ATYPE    value;
   xmlXPathObjectPtr xpath_obj;
-  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+  char xpath_expression[MAX_XPATH_EXPRESSION];
 
   motif->freqs = allocate_matrix(motif->length, get_alph_size(ALL_SIZE));
 
@@ -501,7 +501,7 @@ static void read_letter_freq_from_xml(
 
     // Build the XPATH expression to get one row of the freq matrix.
     snprintf(
-      (char *) xpath_expression,
+      xpath_expression,
       MAX_XPATH_EXPRESSION,
       "/MEME/motifs/motif[@id='%s']/probabilities/alphabet_matrix/"
       "alphabet_array[position()=%d]/value",
@@ -683,7 +683,7 @@ static void read_motifs_from_xml(
 
   xmlXPathObjectPtr xpath_obj = NULL;
   xmlChar* property = NULL;
-  xmlChar* path = BAD_CAST "/MEME/motifs/motif"; // This path will select all motifs.
+  char* path = "/MEME/motifs/motif"; // This path will select all motifs.
 
   // Use XPATH to get the set of motifs.
   xpath_obj = xpath_query(xpath_ctxt, path);
@@ -889,11 +889,11 @@ static BOOLEAN_T read_motif_occurrences(
 static xmlChar* get_sequence_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
 
   xmlXPathObjectPtr sequence_obj;
-  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+  char xpath_expression[MAX_XPATH_EXPRESSION];
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    (char *) xpath_expression, 
+    xpath_expression, 
     MAX_XPATH_EXPRESSION, 
     "/MEME/training_set/sequence[@id='%s']", 
     id
@@ -930,11 +930,11 @@ static xmlChar* get_sequence_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) 
 static xmlChar* get_motif_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
 
   xmlXPathObjectPtr motif_obj;
-  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+  char xpath_expression[MAX_XPATH_EXPRESSION];
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    (char *) xpath_expression, 
+    xpath_expression, 
     MAX_XPATH_EXPRESSION, 
     "/MEME/motifs/motif[@id='%s']", 
     id
@@ -971,11 +971,11 @@ static xmlChar* get_motif_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
 static xmlChar* get_sequence_length_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
 
   xmlXPathObjectPtr sequence_obj;
-  xmlChar xpath_expression[MAX_XPATH_EXPRESSION];
+  char xpath_expression[MAX_XPATH_EXPRESSION];
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    (char *) xpath_expression, 
+    xpath_expression, 
     MAX_XPATH_EXPRESSION,
     "/MEME/training_set/sequence[@id='%s']", 
     id
@@ -1028,7 +1028,7 @@ static BOOLEAN_T read_motif_occurrences_from_xml(
 
   // Get all the scanned sites.
   xmlXPathObjectPtr scanned_sites_obj = NULL;
-  scanned_sites_obj = xpath_query(xpath_ctxt, BAD_CAST "/MEME/scanned_sites_summary/scanned_sites");
+  scanned_sites_obj = xpath_query(xpath_ctxt, "/MEME/scanned_sites_summary/scanned_sites");
 
   // Get scanned sites for each sequence.
   int num_sequences =

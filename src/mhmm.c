@@ -23,6 +23,7 @@
 
 #define SLOP 1E-5
 
+char* program = "mhmm";
 extern char* END_TRANSITION; // Marker for end transition.
 
 /***********************************************************************
@@ -969,13 +970,15 @@ int main(int argc, char *argv[])
 
   /* Print the header. */
   if (print_header)
-    write_header(MHMM_HEADER, 
+    write_header(
+     program, 
      "",
 		 description,
 		 meme_filename,
 		 NULL,
 		 NULL, 
-		 stdout);
+		 stdout
+    );
 
   /* Write the HMM. */
   write_mhmm(verbosity, the_hmm, stdout);
