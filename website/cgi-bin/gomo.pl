@@ -70,7 +70,7 @@ sub print_form {
   $req_right .= qq {
  	<BR>
         <BR>
-        <A HREF="$evalue_doc">Significance threshold</A><BR><BR>
+        <A HREF="$evalue_doc"><B>Significance threshold</B></A><BR>
 	<i>E</i>-value <= <INPUT CLASS="maininput" TYPE="TEXT" SIZE="4" NAME="threshold" VALUE="0.05" />
   };# end quote
 

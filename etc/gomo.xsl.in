@@ -131,7 +131,7 @@ This information can also be useful in the event you wish to report a
 problem with the GOMO software.
 
 command: <xsl:value-of select="/gomo/model/command_line"/><br/>
-pvalue threshold: <xsl:value-of select="/gomo/model/pvalue_threshold"/><br/>
+significance threshold: <xsl:value-of select="/gomo/model/pvalue_threshold"/><br/>
     </pre>
     </td></tr></table><br/>
   </xsl:template>
