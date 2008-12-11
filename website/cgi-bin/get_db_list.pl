@@ -9,7 +9,7 @@ use CGI;
 use CGI::Carp qw(fatalsToBrowser set_message);
 
 # Set standard message for error reporting.
-set_message('Please report this message to <a href="mailto:@CONTACT@">@CONTACT@</mailto>.');
+set_message('Please report this message to <a href="mailto:@contact@">@contact@</mailto>.');
 
 my $dir = "@MEME_DIR@";	# Installation directory
 my $cgi = new CGI;

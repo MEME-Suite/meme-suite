@@ -30,7 +30,7 @@ $regtransbase_db = "regtransbase.meme";
 $prodoric_db = "prodoric.meme";
 $REFRESH = 20;
 $PROGRAM = "TOMTOM";
-$email_contact = '@CONTACT@';
+$email_contact = '@contact@';
 
 parseParameters();
 

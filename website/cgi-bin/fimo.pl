@@ -19,7 +19,7 @@ $dir = "@MEME_DIR@";	# installed directory
 $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/FIMO_@S_VERSION@";
-$email_contact = '@CONTACT@';
+$email_contact = '@contact@';
 
 # get the parameters for the query
 get_params();
@@ -148,13 +148,16 @@ sub get_params {
   $address = param('address');
   $address_verify = param('address_verify');
   $description = param('description');
+  $inline_motifs = param('inline_motifs');
+  $inline_name = param('inline_name');
   $output_pthresh = param('output_pthresh'); 
   $options .= " --output-pthresh $output_pthresh";
   $norc = param('norc');  
   $options .= ' --norc ' if $norc;
   @database = split(/,/, param('database'));
   $upload_db_name = param('upload_db');
-  $motif_file_name = param('motifs'); 
+  #$motif_file_name = param('motifs'); 
+  $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
   
   # check list of DBs
   open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
@@ -180,7 +183,7 @@ sub check_params {
   check_pvalue($output_pthresh);
 
   # create file containing motifs
-  $motif_data = upload_motif_file($motif_file_name, "");
+  $motif_data = upload_motif_file($motif_file_name, $inline_motifs);
 
   # check motifs and get the alphabet
   # Try to parse as XML

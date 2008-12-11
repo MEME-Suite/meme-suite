@@ -20,7 +20,7 @@ $dir = "@MEME_DIR@";	# installed directory
 $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/MAST_@S_VERSION@";	
-$email_contact = '@CONTACT@';
+$email_contact = '@contact@';
 
 # defaults
 $PROGRAM = "MAST";

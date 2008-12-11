@@ -15,7 +15,7 @@ $dir = "@MEME_DIR@";	# installed directory
 $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/GOMO_@S_VERSION@";	
-$email_contact = "meme\@nbcr.net";
+$email_contact = '@contact@';
 
 # defaults
 $PROGRAM = "GOMO";

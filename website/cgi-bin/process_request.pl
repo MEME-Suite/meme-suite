@@ -77,6 +77,9 @@ $metameme_url = "@SITE_URL@/cgi-bin/mhmm_process_request.cgi";
 #
 # You can change this to use a different GOMO server
 $gomo_url = "@SITE_URL@/cgi-bin/gomo.cgi";
+#
+# You can change this to use a different GOMO server
+$fimo_url = "@SITE_URL@/cgi-bin/fimo.cgi";
 ################################################################################
 
 # requires
@@ -94,8 +97,10 @@ $nmotifs = param('nmotifs');			# number of motifs
 
 if ($action eq "MAST") {
   mast_search(1, $nmotifs);
+} elsif ($action eq "FIMO") {
+  search('FIMO', 1, $nmotifs);
 } elsif ($action eq "GOMO") {
-  gomo_search(1, $nmotifs);
+  search('GOMO', 1, $nmotifs);
 } elsif ($action =~ /^BLOCKS/) {
   submit_block(1..$nmotifs);
 } elsif ($action =~ /^View (\w+) (\d+)/) {
@@ -104,10 +109,16 @@ if ($action eq "MAST") {
   submit_block($1);
 } elsif ($action =~ /^Scan PSSM (\d+)/) {
   mast_search($1, $1);
-} elsif ($action =~ /^Compare PSPM (\d+)/) {
+} elsif ($action =~ /^TOMTOM PSPM (\d+)/) {
   submit_pspm_to_tomtom($1);
-} elsif ($action =~ /^COMPARE PSPM (\d+)/) {
+} elsif ($action =~ /^Compare PSPM (\d+)/) {	# backwards compatability
   submit_pspm_to_tomtom($1);
+} elsif ($action =~ /^COMPARE PSPM (\d+)/) {	# backwards compatability
+  submit_pspm_to_tomtom($1);
+} elsif ($action =~ /^GOMO PSPM (\d+)/) {
+  search('GOMO', $1, $1);
+} elsif ($action =~ /^FIMO PSPM (\d+)/) {
+  search('FIMO', $1, $1);
 } elsif ($action =~ /^View motif summary/) {
   hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
@@ -183,22 +194,32 @@ sub mast_search {
 } # mast_search 
 
 #
-# Submit a GOMO query
+# Submit a search query
 #
-sub gomo_search {
-  my($start, $stop) = @_;
+sub search {
+  my($program, $start, $stop) = @_;
   my(%params);
 
   print "Content-type: text/html\n\n";		# start form
 
+  # set up url
+  if ($program eq 'FIMO') {
+    $url = $fimo_url;
+  } elsif ($program eq 'GOMO') {
+    $url = $gomo_url;
+  } else {
+    print_header("$program: Search not implemented yet.");
+    exit(1);
+  } 
+
   # check input
   if ($stop - $start < 0) {
-    print_header("GOMO Search");
+    print_header("$program Search");
       print "<html><body><PRE>There are no valid motifs in your MEME file.</PRE></body></html>\n";
     exit(1);
   }
 
-  # set up the parameters to pass to MAST
+  # set up the parameters to pass
   $params{'version'} = param('version');
   $params{'alphabet'} = param('alphabet');
   $params{'bgfreq'} = param('bgfreq');
@@ -214,11 +235,11 @@ sub gomo_search {
   
   # post the query
   my $ua = LWP::UserAgent->new();
-  my $req = POST "$gomo_url", [%params];
+  my $req = POST "$url", [%params];
   my $request = $ua->request($req);
   my $content = $request->content;
   print $content;
-} # gomo_search 
+} # search 
 
 #
 # view a hidden field
