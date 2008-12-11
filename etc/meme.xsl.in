@@ -71,7 +71,7 @@
       <!-- These buttons post the document form to other web sites for further analysis. -->
       <input type="submit" name="action" value="MAST"/>
       Search sequence databases with these motifs using
-      <a href="@URL@/mast-intro.html">MAST.</a>
+      <a href="@SITE_URL@/mast-intro.html">MAST.</a>
       <br/>
       <input type="submit" name="action" value="BLOCKS"/>
       Submit these motifs to 
@@ -87,7 +87,7 @@
       <br />
       <input type="submit" name="action" value="GOMO"/>
       Search for GO-terms using 
-      <a href="@URL@/gomo-intro.html">GOMO</a>.
+      <a href="@SITE_URL@/gomo-intro.html">GOMO</a>.
       <br/>
     </b>
     <br clear="left"/>
@@ -494,7 +494,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <xsl:text>&#10;</xsl:text>
       <br/>
       <input type ="submit" name="action" value="Scan PSSM {$motif_index}"/>
-          <b> against sequence databases using <a href="@URL@/cgi-bin/mast.cgi">MAST</a>.</b>
+          <b> against sequence databases using <a href="@SITE_URL@/cgi-bin/mast.cgi">MAST</a>.</b>
 <xsl:text>&#10;</xsl:text>
       <xsl:text>&#10;</xsl:text>
       <xsl:call-template name="pspm">
@@ -505,8 +505,14 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <br/>
       <xsl:choose> 
         <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
-          <input type = 'submit' name = 'action' value = 'Compare PSPM {$motif_index}'/>
-          <b> to known motifs in motif databases using <a href="@URL@/cgi-bin/tomtom.cgi">Tomtom</a>.</b>
+          <input type = 'submit' name = 'action' value = 'TOMTOM PSPM {$motif_index}'/>
+          <b> Compare to known motifs in motif databases using <a href="@SITE_URL@/cgi-bin/tomtom.cgi">Tomtom</a>.</b>
+	  <br/>
+	  <input type = 'submit' name = 'action' value = 'GOMO PSPM {$motif_index}'/>
+          <b> Find GO terms associated with matching upstream regions using <a href="@SITE_URL@/cgi-bin/gomo.cgi">GOMO</a>.</b>
+	  <br/>
+	  <input type = 'submit' name = 'action' value = 'FIMO PSPM {$motif_index}'/>
+          <b> Scan sequence databases for matches using <a href="@SITE_URL@/cgi-bin/fimo.cgi">FIMO</a>.</b>
         </xsl:when>
       </xsl:choose>
       <hr/>
