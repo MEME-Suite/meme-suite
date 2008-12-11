@@ -71,7 +71,7 @@ struct gomo_result {
  * gomo_dts()
  *************************************************************************/
 static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
-	"<?xml-stylesheet type=\"text/xsl\" href=\"http://meme.nbcr.net/meme/gomo.html.xsl\"?>\n"
+	"<?xml-stylesheet type=\"text/xsl\" href=\"gomo.xsl\"?>\n"
 	"<!-- Document definition -->\n"
 	"<!DOCTYPE gomo[\n"
 	"<!ELEMENT gomo (program-name, model, species )>\n"
