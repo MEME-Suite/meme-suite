@@ -637,7 +637,7 @@ void run_gomo_on_organism(
 	  Resize(res,s_length,GOMO_RESULT_T);
 	  for (j=0;j<s_length;++j){
 		  char* go_term = get_nth_string(selected[j],organism_go_terms);
-		  res[j].score = log10(score_pred[selected[j]]);
+		  res[j].score = score_pred[selected[j]];
 		  res[j].goterm = go_term;
 		  res[j].index = selected[j];
 	  }
@@ -652,11 +652,11 @@ void run_gomo_on_organism(
 		  }
 		  fprintf(text_output,"%s\t%s\t%g\t%g\t%s\n",get_pattern_accession(pattern),
 				  get_nth_string(res[j].index,organism_go_terms),
-				  res[j].score+log10(num_go_terms),get_array_item(j,pv),go_desc);
+				  res[j].score*num_go_terms,get_array_item(j,pv),go_desc);
 
 		  if (!text_only){
 			  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%g\" qvalue=\"%g\" description=\"%s\"/>\n",
-					  res[j].goterm,res[j].score+log10(num_go_terms),get_array_item(j,pv),go_desc);
+					  res[j].goterm,res[j].score*num_go_terms,get_array_item(j,pv),go_desc);
 		  }
 	  }
   }
@@ -775,8 +775,7 @@ void write_combined_organism_output(
   GOMO_RESULT_T* res = NULL;
   float pvalue;
   char *accession;
-  double log10_p_threshold = log10(p_threshold);
-
+  
   fprintf(text_output,"# organism combined\n");
   if (!text_only){
 	  fprintf(xml_output,"<species id=\"0\" name=\"combined\">\n");
@@ -822,7 +821,7 @@ void write_combined_organism_output(
 				  c = 0;
 				  double *pvalues = (double*)hash_get_entry_value(he);
 				  for (k=0;k<num_organisms;++k){
-					  pvalue += log10(pvalues[k]);
+					  pvalue *= pvalues[k];
 				  }
 			  }
 			  res[j].score = pvalue;
@@ -839,11 +838,11 @@ void write_combined_organism_output(
 			  }
 
 			  // multiple hypothesis testing
-			  if (p_threshold<=0.0 || res[j].score+log10(d)<log10_p_threshold) {
+			  if (p_threshold<=0.0 || res[j].score*d<p_threshold) {
 				  fprintf(text_output,"%s\t%s\t%g\t%s\n",accession,res[j].goterm,res[j].score,go_desc);
 				  if (!text_only){
 					  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%g\" qvalue=\"%g\" description=\"%s\"/>\n",
-						  res[j].goterm,res[j].score+log10(d),res[j].score,go_desc);
+						  res[j].goterm,res[j].score*d,res[j].score,go_desc);
 				  }
 			  }
 		  }

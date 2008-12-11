@@ -551,7 +551,7 @@ int main(int argc, char *argv[]) {
 		}
 
 		// Create cisml pattern and add to cisml record
-		PATTERN_T *pattern = allocate_pattern(motif_id, motif_id);
+		PATTERN_T *pattern = allocate_pattern(motif_id, "");
 		add_cisml_pattern(cisml, pattern);
 
 		if (verbosity >= HIGH_VERBOSE) {

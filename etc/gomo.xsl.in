@@ -175,7 +175,7 @@ significance threshold: <xsl:value-of select="/gomo/model/significance_threshold
 	    <table cellspacing='2' cellpadding='2'>
 	    <tr>
 	    	<td>Go term</td>
-	    	<td>log10(<i>E</i>-value)</td>
+	    	<td><i>E</i>-value</td>
 	    	<td>q-value</td>
 	    	<td>GO definition</td>
 	    </tr>
