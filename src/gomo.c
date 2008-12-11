@@ -82,7 +82,7 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
 	"<!ELEMENT program-name (#PCDATA)>\n"
 	"<!ELEMENT model (command_line, pvalue)>\n"
 	"<!ELEMENT command_line (#PCDATA)>\n"
-	"<!ELEMENT pvalue_threshold (#PCDATA)>\n"
+	"<!ELEMENT significance_threshold (#PCDATA)>\n"
 	"<!ELEMENT species (input-files, (pattern+) )>\n"
 	"<!ATTLIST species name CDATA #REQUIRED\n"
 	"   id	CDATA #REQUIRED\n"
@@ -746,7 +746,7 @@ void start_output(FILE *text_output,
 	  command[lc++] = '\0';
 	  fprintf(xml_output,"<model>\n");
 	  fprintf(xml_output,"<command_line>%s</command_line>\n",command);
-	  fprintf(xml_output,"<pvalue_threshold>%g</pvalue_threshold>\n",p_threshold);
+	  fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",p_threshold);
 	  fprintf(xml_output,"</model>\n");
   }
   myfree(command);
