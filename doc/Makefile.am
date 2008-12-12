@@ -170,6 +170,7 @@ METAMEME_DOC = alphabets.html \
   lipo.meme.html \
   lipo.meme.stripped.txt \
   mcast.html \
+  meme-install.html \
   metameme.css \
   meta-meme.gif \
   mhmm-output.html \
