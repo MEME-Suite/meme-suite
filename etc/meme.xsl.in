@@ -70,24 +70,33 @@
       <br/>
       <!-- These buttons post the document form to other web sites for further analysis. -->
       <input type="submit" name="action" value="MAST"/>
-      Search sequence databases with these motifs using
+      Search sequence databases for the best combined matches with these motifs using
       <a href="@SITE_URL@/mast-intro.html">MAST.</a>
-      <br/>
-      <input type="submit" name="action" value="BLOCKS"/>
-      Submit these motifs to 
-      <a href="http://blocks.fhcrc.org/blocks/process_blocks.html">
-      BLOCKS multiple alignment processor.
-      </a>
       <!--
       <br/>
       <input type="submit" name="action" value="MetaMEME"/>
       Build and use a motif-based hidden Markov model (HMM) using 
       <a href="@METAMEME_URL@/">Meta-MEME.</a>
       -->
-      <br />
-      <input type="submit" name="action" value="GOMO"/>
-      Search for GO-terms using 
-      <a href="@SITE_URL@/gomo-intro.html">GOMO</a>.
+      <br/>
+      <input type="submit" name="action" value="FIMO"/>
+      Search sequence databases for all matches with these motifs using
+      <a href="@SITE_URL@/fimo-intro.html">FIMO</a>.
+      <xsl:choose> 
+        <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
+	      <br />
+	      <input type="submit" name="action" value="GOMO"/>
+	      Find Genome Ontology terms associated
+	      with upstream sequences matching these motifs using 
+	      <a href="@SITE_URL@/gomo-intro.html">GOMO</a>.
+	</xsl:when>
+      </xsl:choose> 
+      <br/>
+      <input type="submit" name="action" value="BLOCKS"/>
+      Submit these motifs to 
+      <a href="http://blocks.fhcrc.org/blocks/process_blocks.html">
+        BLOCKS multiple alignment processor.
+      </a>
       <br/>
     </b>
     <br clear="left"/>
@@ -493,8 +502,8 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <input type="submit" name="action" value ="View PSSM {$motif_index}"/>
       <xsl:text>&#10;</xsl:text>
       <br/>
-      <input type ="submit" name="action" value="Scan PSSM {$motif_index}"/>
-          <b> against sequence databases using <a href="@SITE_URL@/cgi-bin/mast.cgi">MAST</a>.</b>
+      <input type ="submit" name="action" value="MAST PSSM {$motif_index}"/>
+          <b> Scan sequence databases for the best match in each sequence using <a href="@SITE_URL@/cgi-bin/mast.cgi">MAST</a>.</b>
 <xsl:text>&#10;</xsl:text>
       <xsl:text>&#10;</xsl:text>
       <xsl:call-template name="pspm">
@@ -503,16 +512,19 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <input type="submit" name="action" value ="View PSPM {$motif_index}"/>
       <xsl:text>&#10;</xsl:text>
       <br/>
+      <input type = 'submit' name = 'action' value = 'FIMO PSPM {$motif_index}'/>
+      <b> Scan sequence databases for all matches with this motif using <a href="@SITE_URL@/cgi-bin/fimo.cgi">FIMO</a>.</b>
       <xsl:choose> 
         <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
+          <br/>
           <input type = 'submit' name = 'action' value = 'TOMTOM PSPM {$motif_index}'/>
-          <b> Compare to known motifs in motif databases using <a href="@SITE_URL@/cgi-bin/tomtom.cgi">Tomtom</a>.</b>
+          <b> Compare to known motifs in motif databases using 
+              <a href="@SITE_URL@/cgi-bin/tomtom.cgi">Tomtom</a>.</b>
 	  <br/>
 	  <input type = 'submit' name = 'action' value = 'GOMO PSPM {$motif_index}'/>
-          <b> Find GO terms associated with matching upstream regions using <a href="@SITE_URL@/cgi-bin/gomo.cgi">GOMO</a>.</b>
-	  <br/>
-	  <input type = 'submit' name = 'action' value = 'FIMO PSPM {$motif_index}'/>
-          <b> Scan sequence databases for matches using <a href="@SITE_URL@/cgi-bin/fimo.cgi">FIMO</a>.</b>
+          <b> Find Genome Ontology terms associated with 
+              upstream regions matching this motif using 
+              <a href="@SITE_URL@/cgi-bin/gomo.cgi">GOMO</a>.</b>
         </xsl:when>
       </xsl:choose>
       <hr/>
