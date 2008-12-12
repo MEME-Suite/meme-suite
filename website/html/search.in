@@ -7,7 +7,7 @@
     <title>Motif Search</title>
     <script src="update-supported-db.js" type="text/javascript"></script>
     <script src="search.js" type="text/javascript"></script>
-    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+    <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
   <body class="body" onload="OnLoad();">
     <table class="maintable">

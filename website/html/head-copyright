@@ -19,7 +19,7 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>MEME Suite - COPYRIGHT NOTICE</title>
-    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+    <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
   <body class="body">
     <table class="maintable">
