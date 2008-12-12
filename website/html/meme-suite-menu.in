@@ -41,7 +41,7 @@ var TREE_ITEMS = [
            ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm'],
            //['Download GLAM2/GLAM2SCAN software separately', glam2_web.concat('/archive')]
          ],
-         ['Resources', html_path+'resources.html',
+         ['User Support', html_path+'resources.html',
            ['User Forum', 'https://www.nbcr.net/forum/viewforum.php?f=5'],
            ['MEME Suite E-mail Support', 'mailto:'.concat(meme_contact)],
            ['GLAM/GLAM2SCAN E-mail Support', 'mailto:'.concat(glam2_contact)],
