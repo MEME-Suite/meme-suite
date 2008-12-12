@@ -8,17 +8,18 @@ AUTOMAKE_OPTIONS = no-dependencies
 memecgidir = $(WEBDIR)/cgi-bin
 metamemecgidir = $(METAMEME_WEBDIR)/cgi-bin
 
-SEDSPEC = -e 's%@sendmail@%$(SENDMAIL)%' \
-          -e 's%@mail@%$(MAIL)%' \
-	  -e 's%@WHICHPERL@%$(PERL)%' \
-	  -e 's%@PERLLIBDIR@%$(libdir)/perl%' \
-	  -e 's%@contact@%$(CONTACT)%g' \
-	  -e 's%@MEME_DIR@%$(MEME_DIRECTORY)%' \
-	  -e 's%@MEMEDB@%$(MEME_DB)%' \
-	  -e 's%@S_VERSION@%$(VERSION)%' \
-	  -e 's%@SITE_URL@%$(URL)%' \
-	  -e 's%@OPAL@%$(OPAL_URL)%' \
-	  -e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
+SEDSPEC = -e 's%\@sendmail\@%$(SENDMAIL)%' \
+          -e 's%\@mail\@%$(MAIL)%' \
+	  -e 's%\@WHICHPERL\@%$(PERL)%' \
+	  -e 's%\@PERLLIBDIR\@%$(libdir)/perl%' \
+	  -e 's%\@contact\@%$(CONTACT)%g' \
+	  -e 's%\@MEME_DIR\@%$(MEME_DIRECTORY)%' \
+	  -e 's%\@MEMEDB\@%$(MEME_DB)%' \
+	  -e 's%\@S_VERSION\@%$(VERSION)%' \
+	  -e 's%\@SITE_URL\@%$(URL)%' \
+	  -e 's%\@OPAL\@%$(OPAL_URL)%' \
+	  -e 's%\@BLOCKS_URL\@%$(BLOCKS_URL)%'
+	  -e 's%\@AMIGO_URL\@%$(GOSERVER_URL)%'
 
 SUFFIXES= .pl .cgi
 %.cgi: %.pl Makefile

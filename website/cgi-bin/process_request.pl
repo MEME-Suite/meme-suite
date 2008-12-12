@@ -3,29 +3,6 @@
 ## $Id$
 ##
 ## $Log: process_request.pl,v $
-## Revision 1.6.6.1  2006/02/16 23:22:35  nadya
-## update path to show the background image on the page.
-##
-## Revision 1.6  2005/12/01 01:18:53  tbailey
-## Add handling of JASPAR searches with MEME motifs.
-##
-## Revision 1.5  2005/10/02 01:00:10  nadya
-## move meme-client and mast-client names into Globals and use variables instead.
-##
-## Revision 1.4  2005/09/16 01:00:40  nadya
-## add csh extention to capture output for the web page in process-request.cgi
-##
-## Revision 1.3  2005/09/13 18:40:01  nadya
-## rm "web" from url string
-##
-## Revision 1.2  2005/08/07 05:58:26  nadya
-## use vairables in Globals for meme locations,
-## fix locatio of website.
-##
-## Revision 1.1.1.1  2005/07/25 23:27:26  nadya
-## Importing from meme-3.0.14, and adding configure/make
-##
-##
 
 use lib qw(@PERLLIBDIR@);
 #use Globals;
@@ -41,52 +18,28 @@ $logs_dir = "$dir/logs";	# directory for executables
 #	Submit to BLOCKS
 #	Submit to Meta-MEME
 #	Submit to Tomtom
+#	Submit to FIMO
 #	Submit to GOMO
+#	Submit to GLAM2 and GLAM2SCAN
 #	Print a man page
 #
 #
-# Changes:
-# print header ( Content-type:  text/html\n\n in the beginning of the script )
-# this fixes the 'Error 500 malformed header from script' error
-# 12/12/2002	JKP
-# 03/24/2003	TLB; fixed problems with all types of submissions
-#		
-#
-# USER SETTABLE LINKS
-#
-################################################################################
-#
-# You can change this if you wish to use a different BLOCKS server
-$blocks_url = "http://blocks.fhcrc.org/blocks-bin/process_blocks.pl";
-#
-# You can change this to use a different MAST server
-$mast_url = "@SITE_URL@/cgi-bin/mast.cgi";
-#
-# You can change this if you wish to use a different TOMTOM server
-$tomtom_url = "@SITE_URL@/cgi-bin/tomtom.cgi";
-#
-# You can change this to use a different GLAM2 server
-$glam2_url = "@SITE_URL@/cgi-bin/glam2.cgi";
-#
-# You can change this to use a different GLAM2SCAN server
-$glam2scan_url = "@SITE_URL@/cgi-bin/glam2scan.cgi";
-#
-# You can change this if you wish to use a different Meta-MEME server
-#$metameme_url = "http://metameme.sdsc.edu/cgi-bin/mhmm_process_request.cgi";
-$metameme_url = "@SITE_URL@/cgi-bin/mhmm_process_request.cgi";
-#
-# You can change this to use a different GOMO server
-$gomo_url = "@SITE_URL@/cgi-bin/gomo.cgi";
-#
-# You can change this to use a different GOMO server
-$fimo_url = "@SITE_URL@/cgi-bin/fimo.cgi";
-################################################################################
 
 # requires
 # use the CGI package
 use CGI qw/:standard/;			# use the CGI package
 use HTTP::Request::Common qw(POST);
 use LWP::UserAgent;
+
+# URLs used
+$mast_url = '@SITE_URL@/cgi-bin/mast.cgi';
+$tomtom_url = '@SITE_URL@/cgi-bin/tomtom.cgi';
+$glam2_url = '@SITE_URL@/cgi-bin/glam2.cgi';
+$glam2scan_url = '@SITE_URL@/cgi-bin/glam2scan.cgi';
+$metameme_url = '@SITE_URL@/cgi-bin/mhmm_process_request.cgi';
+$gomo_url = '@SITE_URL@/cgi-bin/gomo.cgi';
+$fimo_url = '@SITE_URL@/cgi-bin/fimo.cgi';
+$blocks_url = '@BLOCKS_URL@';
 
 #
 # get the action (type of submit button pressed) and branch on it
@@ -96,29 +49,34 @@ $nmotifs = param('nmotifs');			# number of motifs
 #print header;
 
 if ($action eq "MAST") {
-  mast_search(1, $nmotifs);
+  search('MAST', 1, $nmotifs);
+} elsif (
+  $action =~ /^MAST PSSM (\d+)/ ||
+  $action =~ /^Scan PSSM (\d+)/ 	# backwards compatability
+  ) {
+  search('MAST', $1, $1);
 } elsif ($action eq "FIMO") {
   search('FIMO', 1, $nmotifs);
+} elsif ($action =~ /^FIMO PSPM (\d+)/) {
+  search('FIMO', $1, $1);
 } elsif ($action eq "GOMO") {
   search('GOMO', 1, $nmotifs);
+} elsif ($action =~ /^GOMO PSPM (\d+)/) {
+  search('GOMO', $1, $1);
 } elsif ($action =~ /^BLOCKS/) {
   submit_block(1..$nmotifs);
+} elsif ($action =~ /^Submit BLOCK (\d+)/) {
+  submit_block($1);
 } elsif ($action =~ /^View (\w+) (\d+)/) {
   hidden_field($1, $2);
 } elsif ($action =~ /^Submit BLOCK (\d+)/) {
   submit_block($1);
-} elsif ($action =~ /^Scan PSSM (\d+)/) {
-  mast_search($1, $1);
-} elsif ($action =~ /^TOMTOM PSPM (\d+)/) {
+} elsif (
+  $action =~ /^TOMTOM PSPM (\d+)/ ||
+  $action =~ /^Compare PSPM (\d+)/ ||	# backwards compatability
+  $action =~ /^COMPARE PSPM (\d+)/	# backwards compatability
+  ) {
   submit_pspm_to_tomtom($1);
-} elsif ($action =~ /^Compare PSPM (\d+)/) {	# backwards compatability
-  submit_pspm_to_tomtom($1);
-} elsif ($action =~ /^COMPARE PSPM (\d+)/) {	# backwards compatability
-  submit_pspm_to_tomtom($1);
-} elsif ($action =~ /^GOMO PSPM (\d+)/) {
-  search('GOMO', $1, $1);
-} elsif ($action =~ /^FIMO PSPM (\d+)/) {
-  search('FIMO', $1, $1);
 } elsif ($action =~ /^View motif summary/) {
   hidden_field('motif-summary');
 } elsif ($action =~ /MetaMEME/){
@@ -161,39 +119,6 @@ sub forward_query {
 } # forward_query
 
 #
-# Submit a MAST query
-#
-sub mast_search {
-  my($start, $stop) = @_;
-  my(%params);
-
-  print "Content-type: text/html\n\n";		# start form
-
-  # check input
-  if ($stop - $start < 0) {
-    print_header("MAST Search");
-      print "<html><body><PRE>There are no valid motifs in your MEME file.</PRE></body></html>\n";
-    exit(1);
-  }
-
-  # set up the parameters to pass to MAST
-  $params{'alphabet'} = param('alphabet');
-  $params{'inline_name'} = param('name');
-  $params{'inline_motifs'} = "ALPHABET= " . param('alphabet') . "\n";
-  for ($i=$start; $i<=$stop; $i++) { 
-    $params{'inline_motifs'} .= param('pssm'.$i); 
-  }
-  $params{'address'} = $params{'address_verify'} = param('address');
-  
-  # post the query
-  my $ua = LWP::UserAgent->new();
-  my $req = POST "$mast_url", [%params];
-  my $request = $ua->request($req);
-  my $content = $request->content;
-  print $content;
-} # mast_search 
-
-#
 # Submit a search query
 #
 sub search {
@@ -207,6 +132,9 @@ sub search {
     $url = $fimo_url;
   } elsif ($program eq 'GOMO') {
     $url = $gomo_url;
+  } elsif ($program eq 'MAST') {
+    $url = $mast_url;
+  } elsif ($program eq 'MAST') {
   } else {
     print_header("$program: Search not implemented yet.");
     exit(1);
