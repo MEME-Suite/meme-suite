@@ -308,7 +308,7 @@ AM_CONDITIONAL(BUILD_LIBXSLT, test ["$build_libxslt" = yes])
 # set website url
 AC_ARG_WITH(
     url,
-    [  --with-url=URL Set url for the website. Default http://`hostname`/meme.],
+    [  --with-url=URL	  Set url for the website. Default http://`hostname`/meme.],
     [URL=$withval],
     [URL="http://$HOSTNAME/meme"])
 
@@ -319,17 +319,24 @@ AC_ARG_WITH(
     [METAMEME_URL=$withval],
     [METAMEME_URL="$URL"])
 
+# set BLOCKS server url
+AC_ARG_WITH(
+    blocks_url,
+    [  --with-blocks-url=URL	  Set url for the BLOCKMAKER website. Default http://blocks.fhcrc.org/blocks-bin/process_blocks.pl],
+    [BLOCKS_URL=$withval],
+    [BLOCKS_URL="http://blocks.fhcrc.org/blocks-bin/process_blocks.pl"])
+    
 # set go server url
 AC_ARG_WITH(
     goserver_url,
-    [  --with-url=URL Set url for the Gene Ontology website. Default http://amigo.geneontology.org],
+    [  --with-goserver-url=URL Set url for the Gene Ontology website. Default http://amigo.geneontology.org],
     [GOSERVER_URL=$withval],
     [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/"])
     
 # set meme user 
 AC_ARG_WITH(
     user,
-    [  --with-user=USER   Set user for starting the servers. Default `whoami`.],
+    [  --with-user=USER	  Set user for starting the servers. Default `whoami`.],
     [MEME_USER=$withval],
     [MEME_USER="$USER"])
 
@@ -386,7 +393,7 @@ AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 # set path to dot utility
 AC_ARG_WITH(
     dot,
-    [  --with-dot=NAME     Set path to dot utility. Default is to take from user's PATH.],
+    [  --with-dot=NAME	  Set path to dot utility. Default is to take from user's PATH.],
     [DOT=$withval],
     [AC_PATH_PROG(DOT, dot)])
 AC_DEFINE_UNQUOTED(DOT_PATH, "$dot", [Path to dot utility] )
@@ -394,7 +401,7 @@ AC_DEFINE_UNQUOTED(DOT_PATH, "$dot", [Path to dot utility] )
 # set wall time limit 
 AC_ARG_WITH(
     maxtime,
-    [  --with-maxtime=TIME     Set wall time limit (sec) a job may use. Default 7200.],
+    [  --with-maxtime=TIME     Set wall time limit (sec) a web-submitted job may use. Default 7200.],
     [MAXTIME=$withval],
     [MAXTIME="7200"])
 
@@ -421,6 +428,7 @@ AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
 AC_SUBST(METAMEME_URL)
+AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
 AC_SUBST(METAMEME_CONTACT)
@@ -526,6 +534,7 @@ echo \
   METAMEME URL:               ${METAMEME_URL}
   METAMEME WEB DIRECTORY:     ${METAMEME_WEBDIR}
   METAMEME CONTACT:           ${METAMEME_CONTACT}
+  BLOCKMAKER URL:             ${BLOCKS_URL}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
   CONVERT:                    ${CONVERT}
