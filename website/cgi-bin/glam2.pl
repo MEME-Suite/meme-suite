@@ -64,7 +64,7 @@ sub print_form
 {
 
   my $action = "glam2.cgi";
-  my $logo = "../images/glam2_logo.png";
+  my $logo = "../doc/images/glam2_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = qq {
 Use this form to submit DNA or protein sequences to $PROGRAM.

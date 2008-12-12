@@ -42,7 +42,7 @@ if (! $action) {
 #
 sub print_form {
   my $action = "fimo.cgi";
-  my $logo = "../images/fimo_logo.png";
+  my $logo = "../doc/images/fimo_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B> to be used in searching a sequence database.";
 

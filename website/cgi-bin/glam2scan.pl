@@ -54,7 +54,7 @@ if (! $action) {
 sub print_form
 {
   my $action = "glam2scan.cgi";
-  my $logo = "../images/glam2scan_logo.png";
+  my $logo = "../doc/images/glam2scan_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = "Use this form to submit a GLAM2 motif to <B>$PROGRAM</B> to be used in searching a sequence database.";
 
