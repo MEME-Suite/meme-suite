@@ -55,7 +55,7 @@ if (! $PARAMETERS{TARGET_ACTION}) {
 sub print_form 
 {
   my $action = "tomtom.cgi";
-  my $logo = "../images/tomtom_logo.png";
+  my $logo = "../doc/images/tomtom_logo.png";
   my $alt = "$PROGRAM logo";
   my $form_description = qq {  
 <B>
@@ -201,8 +201,7 @@ in that position of the motif.
   #
 
   my $descr = "motif";
-  my $descr_doc = "../mast-input.html#description";
-  my $opt_left = make_description_field($descr, $descr_doc, $description);
+  my $opt_left = make_description_field($descr, $description);
 
   my $opt_right = "";
 
@@ -212,7 +211,7 @@ in that position of the motif.
   # print final form
   #
   my $form = make_submission_form(
-    make_submission_form_header($PROGRAM),
+    make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional,

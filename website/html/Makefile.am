@@ -33,12 +33,11 @@ memehtmldir = $(WEBDIR)
 if MEME
 
 MEME_IN_FILES = \
-  mast-input.in \
   meme-suite-menu.in \
   resources.in \
   search.in \
-	template-footer.in \
-	update-supported-db.in
+  template-footer.in \
+  update-supported-db.in
 
 MEME_JSFILES = \
   check-submission-form.js \
@@ -61,9 +60,11 @@ MEME_FILES = \
   general-faq.html \
   help_alphabet.html \
   help_distribution.html \
+  help_email.html \
   help_format.html \
   intro.html \
   mast-faq.html \
+  mast-input.html \
   mast-intro.html \
   mast-output.html \
   meme-download.html \
@@ -79,13 +80,9 @@ MEME_FILES = \
 # These files must be built from the corresponding .in files
 # and should not be included in the distribution.
 MEME_BUILT_FILES = \
-  mast-input.html \
   resources.html \
   search.html \
   $(MEME_BUILT_JSFILES)
-
-mast-input.html: mast-input.in Makefile
-	$(SED) $(SEDSPEC) mast-input.in > $@
 
 meme-suite-menu.js: meme-suite-menu.in Makefile
 	$(SED)  $(SEDSPEC) meme-suite-menu.in > $@
@@ -125,7 +122,6 @@ METAMEME_FILES = \
   cisml.css \
   fimo-intro.html \
   gomo-intro.html \
-  gomo-input.html \
   mcast-intro.html \
   mcast-server.html \
   metameme.css \

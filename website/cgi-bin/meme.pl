@@ -119,8 +119,7 @@ to find
 
   # optional left: description, nsites, shuffle fields 
   my $descr = "sequences";
-  my $descr_doc = "../meme-input.html#description";
-  my $opt_left = make_description_field($descr, $descr_doc, $description);
+  my $opt_left = make_description_field($descr, $description);
 
   # make nsites fields
   $opt_left .= qq {
@@ -148,8 +147,10 @@ for each motif within the limits you specify here:
 
   my $opt_right = qq {
 Enter the 
-<A HREF="../meme-input.html#bfile"><B>name of a file</B></A>
-containing a background Markov model:
+name of a file containing a 
+<A HREF="../meme-input.html#bfile"><B>
+background Markov model
+</B></A>:
 <BR>
 <INPUT CLASS="maininput" NAME="bfile" TYPE="file">
   }; # end quote
@@ -172,7 +173,7 @@ containing a background Markov model:
   # print final form
   #
   my $form = make_submission_form(
-    make_submission_form_header($PROGRAM),
+    make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required, 
     $optional, 

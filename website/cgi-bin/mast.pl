@@ -59,22 +59,23 @@ sub print_form {
   # required left side: address, motifs
   my $motif_doc = "../mast-input.html#motif-file";
   my $motif_example = "../examples/sample-motif.dna";
+  my $example_type = "DNA motifs";
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
   $req_left .= make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
-    $motif_doc, $motif_example, $inline_descr);
+    $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
+
   my $dbnames = "$dir/etc/mast_db_names.csv";
-  my $db_doc = "../mast-input.html#databases";
-  #my $avail_db = "../mast-databases.html";
-  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi";
-  my $fasta_doc = "../mast-input.html#FASTA";
+  #my $db_doc = "../mast-input.html#databases";
+  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=mast_db_names.csv";
   my $sample_db = "../examples/sample-kabat.seq";
-  my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
+  #my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
+  my $req_right = make_supported_databases_field("database", $dbnames, $avail_db);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
-  $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $fasta_doc, $sample_db);
+  $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $sample_db);
 
   my $required = make_input_table("Required", $req_left, $req_right);
 
@@ -84,8 +85,7 @@ sub print_form {
 
   # optional left: description, ev, mev, use_seq_comp
   my $descr = "motifs";
-  my $descr_doc = "../mast-input.html#description";
-  my $opt_left = make_description_field($descr, $descr_doc, $description);
+  my $opt_left = make_description_field($descr, $description);
 
   # make EV field
   my $doc = "../mast-input.html#ev";
@@ -144,7 +144,7 @@ sub print_form {
   # print final form
   #
   my $form = make_submission_form(
-    make_submission_form_header($PROGRAM),
+    make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional, 

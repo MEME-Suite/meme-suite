@@ -48,14 +48,7 @@
             <hr />
             <h3><b>The input to MAST contains the following fields.</b></h3>
             <ul>
-            <li style="list-style: none"><a name="e-mail"></a></li>
-            <li><b>e-mail address</b><br />
-            Enter the e-mail address where you want the confirmation message to
-            be sent. Be sure that this is a valid e-mail address. <a name=
-            "description"></a></li>
-            <li><b>description</b><br />
-            This will be included in the confirmation message you will be sent.
-            This field is optional so you may leave it blank if you wish.
+            <li style="list-style: none">
             <a name="motif-file"></a></li>
             <li><b>motifs</b><br />
             This is the name of a file on your computer that contains one
@@ -67,44 +60,7 @@
             "motif-format.html"><b>format</b>.</a> A "browse" button is
             provided by MAST to help you locate the motif file you wish to use.
             If you use profiles, the gap opening and extension penalties will
-            be ignored. <a name="databases"></a></li>
-            <li><b>sequence database</b><br />
-            This is the name of the sequence database you wish to search for
-            sequences containing your motifs. You may either
-            <ul>
-            <li>select a <a href="@URL@/cgi-bin/get_db_doc.cgi"><b>Supported
-            database</b></a> from a pull-down menu of available databases,
-            or,</li>
-            <li>specify the name of a <a href="#FASTA">FASTA</a> file of
-            sequences on your computer to <b>upload</b> and search.</li>
-            </ul>
-            <b>Note 1:</b> If you specify a file on your computer, the
-            selection in the pull-down menu will be ignored.<br />
-            <b>Note 2:</b> Make sure that you specify the right kind of
-            database for your motifs. You can only search protein databases
-            with protein motifs. MAST can search DNA databases with DNA motifs
-            or with protein motifs if you so specify in the "DNA-ONLY OPTIONS"
-            section. <a name="FASTA"></a></li>
-            <li><b>FASTA format</b><br />
-            If you specify a sequence file to be uploaded and searched,
-            it must be in FASTA format. The sequence(s) it contains must use
-            either the MEME protein or MEME DNA <a href=
-            "help_alphabet.html">alphabet</a>.<br />
-            FASTA sequences start with a header line followed by sequence
-            lines. A header line has the character ``&gt;'' in position one,
-            followed by an unique name without any spaces, followed by
-            (optional) descriptive text. After the header line come the actual
-            sequence lines. Spaces and blank lines are ignored. Sequences may
-            be in capital or lowercase or both. Here is an example of FASTA
-            format:
-            <div style="margin-left: 2em">&gt;<b>ICYA_MANSE</b>
-            INSECTICYANIN A FORM (BLUE BILIPROTEIN)<br />
-            GDIFYPGYCPDVKPVNDFDLSAFAGAWHEIAK<br />
-            LPLENENQGKCTIAEYKYDGKKASVYNSFVSNGVKEYMEGDLEIAPDA<br />
-            &gt;<b>LACB_BOVIN</b> BETA-LACTOGLOBULIN PRECURSOR (BETA-LG)<br />
-            MKCLLLALALTCGAQALIVTQTMKGLDI<br />
-            QKVAGTWYSLAMAASDISLLDAQSAPLRVYVEELKPTPEGDLEILLQKW<br /></div>
-            <a name="strands"></a></li>
+            be ignored. 
             <li><b>treatment of reverse complement strands</b><br />
             MAST can automatically generate the reverse complement strand for
             each <b>nucleotide</b> sequence in the database and treat it in
@@ -184,10 +140,6 @@
             If your MAST search returns no hits, you may wish to increase the
             <i>E</i>-value display threshold and repeat the search.</li>
             </ul>
-            <p>Clicking on the <b>Start search</b> button causes your motifs to
-            be sent to <a href="http://www.sdsc.edu/">San Diego Supercomputer
-            Center</a> (SDSC) and used to search the database you selected.</p>
-            <hr />
             <a href="cgi-bin/mast.cgi"><b>Search using MAST</b></a><br />
             <a href="mast-intro.html"><b>MAST introduction</b></a><br />
             <a href="intro.html"><b>MEME SUITE introduction</b></a>

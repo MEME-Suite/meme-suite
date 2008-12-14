@@ -20,6 +20,9 @@ $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/FIMO_@S_VERSION@";
 $email_contact = '@contact@';
+$names_file = "mast_db_names.csv";
+$dbnames = "$dir/etc/$names_file";
+$avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=$names_file";
 
 # get the parameters for the query
 get_params();
@@ -52,21 +55,18 @@ sub print_form {
 
   # required left side: address, motifs
   my $motif_doc = "../doc/meme-format.html";
-  my $motif_example = "../examples/meme_example_output_files/meme.html";
+  my $motif_example = "../doc/examples/meme_example_output_files/meme.html";
+  my $example_type = "MEME HTML file";
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
-  $req_left .= make_fimo_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
-    $motif_doc, $motif_example, $inline_descr);
+  $req_left .= make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet,
+    $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
-  my $dbnames = "$dir/etc/mast_db_names.csv";
-  my $db_doc = "../mast-input.html#databases";
-  #my $avail_db = "../mast-databases.html";
-  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi";
   my $fasta_doc = "../doc/fasta-format.html";
   my $sample_db = "../examples/sample-kabat.seq";
-  my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
+  my $req_right = make_supported_databases_field("database", $dbnames, $avail_db);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
   $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $fasta_doc, $sample_db);
 
@@ -78,8 +78,7 @@ sub print_form {
 
   # optional left: description
   my $descr = "motifs";
-  my $descr_doc = "../mast-input.html#description";
-  my $opt_left = make_description_field($descr, $descr_doc, $description);
+  my $opt_left = make_description_field($descr, $description);
 
 
   # optional right side:
@@ -100,7 +99,7 @@ sub print_form {
   # print final form
   #
   my $form = make_submission_form(
-    make_submission_form_header($PROGRAM),
+    make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional, 
@@ -160,7 +159,7 @@ sub get_params {
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
   
   # check list of DBs
-  open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
+  open(DB_NAMES, "<$dbnames") || whine("Cannot open list of databases.");
   close(DB_NAMES);
 
 } # get_params
@@ -255,4 +254,3 @@ sub submit_opal
   verify_opal_job($result, $address, $email_contact, $verify);
 
 } # submit
-

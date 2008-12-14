@@ -668,15 +668,15 @@ sub send_verification
 } # send_verification
 
 #
-# make submission form header
+# make form header
 #
-sub make_submission_form_header {
-  my ($program) = @_;
+sub make_form_header {
+  my ($program, $form_type) = @_;
 
   my $content = qq %
 <html>
 <head>
-<title>$program - Submission form</title>
+<title>$program - $form_type </title>
 
 <!--- provide relative path to html directory (parent of cgi-bin) ---> 
 <script language="javascript" type="text/javascript">var html_path = "../"</script>
@@ -686,7 +686,7 @@ sub make_submission_form_header {
   %;		# end of quote
 
  return($content);
-} # make_input_form_header
+} # make_form_header
 
 #
 # make submission form tailer
@@ -794,11 +794,11 @@ $left
 # make a description field
 #
 sub make_description_field {
-  my ($subject, $doc, $value) = @_;
+  my ($subject, $value) = @_;
 
   my $content = qq {
 <!-- description -->
-<A HREF="$doc"><B>Description</B></A> of your $subject:
+<A HREF="../help_email.html"><B>Description</B></A> of your $subject:
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=40 NAME="description" VALUE="$value">
   }; # end quote
@@ -813,7 +813,7 @@ sub make_address_field {
 
   my $content = qq {
 <!-- address fields -->
-Your <A HREF="../mast-input.html#e-mail"><B>e-mail address:</B></A>
+Your <A HREF="../help_email.html#e-mail"><B>e-mail address:</B></A>
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=30 NAME="address" VALUE="$address">
 <BR>
@@ -830,7 +830,7 @@ Re-enter <b>e-mail address:</b>
 # make a motif file field
 #
 sub make_motif_field {
-  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3) = @_;
+  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4) = @_;
 
   my $content;
 
@@ -841,50 +841,9 @@ sub make_motif_field {
 Your <A HREF="$doc1"><B>motif</B></A> file:
 <INPUT CLASS="maininput" NAME="$name" TYPE="file">
 <BR>
-<A HREF="$doc2"><B>Sample</B></A> DNA motif.
-    }; # end quote
-
-  } else {
-
-    my $hidden_value = $doc3;
-
-    #$hidden_value =~ s/\s+/_/g;		# replace white space with underline
-    $hidden_value =~ s/\'//g;			# remove single quotes
-    $hidden_value =~ s/<TT>//g;			# remove <TT>
-    $hidden_value =~ s/<\/TT>//g;
-
-    $content = qq {
-<P>
-<H3>
-$PROGRAM will search using your previously provided motif(s):
-$doc3
-</H3>
-<INPUT TYPE="hidden" NAME="alphabet" VALUE="$alphabet">
-<INPUT TYPE="hidden" NAME="inline_name" VALUE="$hidden_value">
-<INPUT TYPE="hidden" NAME="inline_$name" VALUE="$inline_data">
-    }; # end quote
-
-  } # no inline
-
-  return($content);
-} # make_motif_field
-
-#
-# make a motif file field for FIMO
-#
-sub make_fimo_motif_field {
-  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3) = @_;
-
-  my $content;
-
-  # print the input fields for the motif file unless already input
-  if (! $inline_data) {
-
-    $content = qq {
-Your <A HREF="$doc1"><B>motif</B></A> file (MEME XML, HTML, or text output):
-<INPUT CLASS="maininput" NAME="$name" TYPE="file">
-<BR>
-<A HREF="$doc2"><B>Sample</B></A> MEME HTML file.
+<A HREF="$doc2"><B>Sample</B></A> $doc4.
+<br/>(Use your browser to save the sample 
+to a file and then use "Browse" to upload it to test $program.)
     }; # end quote
 
   } else {
@@ -919,7 +878,6 @@ sub make_supported_databases_field {
   my (
     $name, 			# name to give field
     $dbnames,			# path of file with DB names
-    $db_doc,			# documentation on DB fields
     $avail_db			# documentation on available DBs
   ) = @_;
   my (@fields);
@@ -941,7 +899,7 @@ sub make_supported_databases_field {
   close(DB_NAMES);
 
   my $content = qq {
-<A HREF="$db_doc"><B>Sequence database</B></A> to search--select <B>one</B> of the following:
+Sequence database to search--select <B>one</B> of the following:
 <BR>
 <BR>
 <!-- supported databases -->
@@ -959,11 +917,11 @@ $options
 # make upload FASTA field
 #
 sub make_upload_fasta_field {
-  my ($name, $maxsize, $fasta_doc) = @_;
+  my ($name, $maxsize) = @_;
 
   my $content = qq {
 <!-- upload FASTA file -->
-Your <A HREF="$fasta_doc"><B>FASTA</B></A> sequence file 
+Your <A HREF="../doc/fasta-format.html"><B>FASTA</B></A> sequence file 
 ($maxsize sequence characters maximum):
 <BR>
 <INPUT class="maininput" NAME="$name" TYPE="file">

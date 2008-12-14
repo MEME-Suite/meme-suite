@@ -45,33 +45,32 @@ sub print_form {
   my $action = "gomo.cgi";
   my $logo = "../images/gomo.png";
   my $alt = "$PROGRAM logo";
-  my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B>. $PROGRAM will use the motifs to find putative target genes and analyze their associated GO terms. A list of significant GO terms that can be linked to the given motifs will be produced.";
+  my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B>. $PROGRAM will use the motifs to find putative target genes and analyze their associated GO terms. A list of significant GO terms that can be linked to the given motifs will be produced. <a href=\"../gomo-intro.html\">Documentation</a>";
 
   #
   # required section
   #
 
   # required left side: address, motifs
-  my $motif_doc = "../gomo-input.html#motif-file";
-  my $motif_example = "../examples/sample-motif.dna";
+  my $motif_doc = "../doc/meme-format.html";
+  my $motif_example = "../doc/examples/meme_example_output_files/meme.html";
+  my $example_type = "MEME HTML file";
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
   $req_left .= make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
-  $motif_doc, $motif_example, $inline_descr);
+    $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
   my $dbnames = "$dir/etc/gomo_db.csv";
-  my $db_doc = "../gomo-input.html#databases";
-  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc_gomo.cgi";
-  my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
+  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=gomo_db.csv";
+  my $req_right = make_supported_databases_field("database", $dbnames, $avail_db);
  
-  my $evalue_doc = "../gomo-input.html#E-value";
   $req_right .= qq {
  	<BR>
         <BR>
-        <A HREF="$evalue_doc"><B>Significance threshold</B></A>:<BR>
-	<i>E</i>-value <= <INPUT CLASS="maininput" TYPE="TEXT" SIZE="4" NAME="threshold" VALUE="10" />
+        <B>Significance threshold</B>:<BR>
+	<i>E</i>-value &le; <INPUT CLASS="maininput" TYPE="TEXT" SIZE="4" NAME="threshold" VALUE="10" />
   };# end quote
 
 
@@ -84,14 +83,13 @@ sub print_form {
 
   # optional left: description
   my $descr = "motifs";
-  my $descr_doc = "../gomo-input.html#description";
-  my $opt_left = make_description_field($descr, $descr_doc, $description);
+  my $opt_left = make_description_field($descr, $description);
 
   #
   # print final form
   #
   my $form = make_submission_form(
-    make_submission_form_header($PROGRAM),
+    make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional, 
@@ -141,7 +139,7 @@ sub get_params {
   $inline_name = param('inline_name'); 
   #  $output_pthresh = param('output_pthresh');
   @database = split(/,/, param('database'));
-#  $upload_db_name = param('upload_db');
+  #  $upload_db_name = param('upload_db');
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs'); 
   $threshold = param('threshold'); $options .=" -t $threshold" if $threshold;
 

@@ -25,10 +25,7 @@ else {
 
   while (<DB_NAMES>) {
   	#check if file realy exists
-  	if (-e "@MEMEDB@/gomo_databases/".$_.".na")
-    	print $_;
+  	if (-e "@MEMEDB@/gomo_databases/".$_.".na"){ print $_;}
   }
   close(DB_NAMES);
 }
-
-

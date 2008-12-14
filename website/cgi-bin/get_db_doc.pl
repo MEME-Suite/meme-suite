@@ -6,16 +6,19 @@
 
 #use strict;
 #use warnings;
-use CGI;
+use lib qw(@PERLLIBDIR@);
+require "Utils.pm";                     # must come before "whines"
+use CGI qw/:standard/;
 use CGI::Carp qw(fatalsToBrowser set_message);
 
 my $dir = "@MEME_DIR@";    # installed directory
-my $dbnames =  "$dir/etc/mast_db_names.csv";
 
 my $cgi = new CGI;
 
+$dbnames = "$dir/etc/" . param('db_names');
+
 # Open list of supported databases.
-my $result = open(DB_NAMES, "<$dir/etc/mast_db_names.csv");
+my $result = open(DB_NAMES, "<$dbnames");
 
 if (not $result) {
   print $cgi->header(-status=>'500 Internal Server Error');
@@ -38,7 +41,7 @@ else {
   } 
 
   my $form = "<html>\n";
-  $form .= make_header();
+  $form .= make_form_header("Sequence Databases", "Documentation");
   $form .= start_body(@categories);
   $form .= add_dbs(@lines);
   $form .= finish_body();
@@ -46,20 +49,6 @@ else {
 
   print "Content-type: text/html\n\n$form";
 }
-
-sub make_header {
-  my $content = qq %
-  <head>
-    <title>Databases available for search </title>
-    <!--- provide relative path to html directory (parent of cgi-bin) --->
-    <script language="javascript" type="text/javascript">var html_path = "../"</script>
-    <script src="../template-css.js" type="text/javascript"></script> 
-    <script src="../template-header.js" type="text/javascript"></script> 
-  </head>
-  %; 	# end of quote
-
-  return($content);
-} # make_header
 
 sub start_body {
   my (@categories) = @_;
@@ -79,7 +68,7 @@ sub start_body {
       <tr>
         <td class="maintablewidth">
           <div id="main">
-            <script src="../meme-suite-logo.js" type="text/javascript"></script>
+            <script src="../doc/meme-suite-logo.js" type="text/javascript"></script>
             <noscript>
               <h1>MEME Suite</h1>
               The MEME Suite web application requires the use of JavaScript
@@ -96,7 +85,7 @@ sub start_body {
               $cat_descr
             </ul>
   %; 	# end of quote
-} # start_menu
+} # start_body
 
 sub add_dbs {
   my (@lines) = @_;

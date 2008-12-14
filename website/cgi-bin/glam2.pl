@@ -119,8 +119,7 @@ substantially if your sequence data is large!
 
   # optional left: description, limits
   my $descr = "sequences";
-  my $descr_doc = "../meme-input.html#description";
-  my $opt_left = make_description_field($descr, $descr_doc, $description);
+  my $opt_left = make_description_field($descr, $description);
 
   # limits fields
   $opt_left .= qq {
@@ -182,7 +181,7 @@ substantially if your sequence data is large!
   # print final form
   #
   my $form = make_submission_form(
-    make_submission_form_header($PROGRAM),
+    make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional,

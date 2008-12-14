@@ -22,6 +22,9 @@ $bin = "$dir/bin";		# binary directory
 $service_url = "@OPAL@/GLAM2SCAN_@S_VERSION@";	
 #$email_contact = "&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;";
 $email_contact = '@contact@';
+$names_file = "mast_db_names.csv";
+$dbnames = "$dir/etc/$names_file";
+$avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=$names_file";
 
 # defaults
 $PROGRAM = "GLAM2SCAN";
@@ -64,11 +67,12 @@ sub print_form
   # required left side: address, motif, alphabet
   my $aln_doc = "../doc/glam2_ref.html";
   my $aln_example = "../examples/sample-glam2-aln.dna";
+  my $example_type = "GLAM2 nucleotide motif";
   my $inline_descr = "GLAM2 motif <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\nSpecify the name of your motif file--a GLAM2 output file (HTML or text format).\n";
   $req_left .= make_motif_field($PROGRAM, "aln", $inline_aln, $alphabet,
-    $aln_doc, $aln_example, $inline_descr);
+    $aln_doc, $aln_example, $inline_descr, $example_type);
   unless ($alphabet) {
     my $text = "<BR>\n<BR>\nSpecify the <B>alphabet</B> of your motif:";
     my @values = (",", "n,nucleotide", "p,protein");
@@ -76,13 +80,9 @@ sub print_form
   }
 
   # required right side: database
-  my $dbnames = "$dir/etc/mast_db_names.csv";
-  my $db_doc = "../mast-input.html#databases";
-  #my $avail_db = "../mast-databases.html";
-  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi";
-  my $fasta_doc = "../mast-input.html#FASTA";
+  my $fasta_doc = "../doc/fasta-format.html";
   my $sample_db = "../examples/sample-kabat.seq";
-  $req_right .= make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
+  $req_right .= make_supported_databases_field("database", $dbnames, $avail_db);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
   $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $fasta_doc, $sample_db);
 
@@ -94,8 +94,7 @@ sub print_form
 
   # optional left: description, -n
   my $descr = "motif";
-  my $descr_doc = "../mast-input.html#description";
-  my $opt_left = make_description_field($descr, $descr_doc, $description);
+  my $opt_left = make_description_field($descr, $description);
 
   $opt_left .= qq {
 <BR>
@@ -122,7 +121,7 @@ sub print_form
   # print final form
   #
   my $form = make_submission_form(
-    make_submission_form_header($PROGRAM),
+    make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional,
@@ -191,7 +190,7 @@ sub get_params
   }
 
   # get the list of databases; done here so that whine works
-  open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
+  open(DB_NAMES, "<$dbnames") || whine("Cannot open list of databases.");
 
 } # get_params
 
