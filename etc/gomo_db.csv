@@ -1,8 +1,8 @@
 # <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
 ,,,,-----Upstream Sequences-----,,,
-ecolik12_operon_500_full,no,yes,yes,E.coli K12 (upstream),Upstream sequence (-500) for <I>E.coli K12</I>,-500,0
-drosophila_default,no,yes,yes,Drosophila Melanogaster (upstream),Upstream sequences (-3000) for <I>Drosophila melanogaster</I>.,-3000,0
-gallus_default_full_rsat,no,yes,yes,Gallus Gallus (upstream),Upstream sequences (-2000) for <I>Gallus Gallus</I>.,-2000,0
-mus_musculus_2000,no,yes,yes,Mus musulus (upstream),Upstream sequences (-2000) for <I>Mus musulus</I>.,-2000,0
-scerevisiae_750_full,no,yes,yes,S.cerevisiae (upstream),Upstream sequences (-750) for <I>S.cerevisiae</I>.,-750,0
-spombe_default_full,no,yes,yes,S.pombe (upstream),Upstream sequences (-800) for <I>S.pombe</I>.,-800,0
+ecolik12_operon_500_full,no,yes,yes,E.coli K12 (500 bps upstream),Upstream sequence (-500) for <I>E.coli K12</I>,-500,0
+drosophila_default,no,yes,yes,Drosophila Melanogaster (3000 bps upstream),Upstream sequences (-3000) for <I>Drosophila melanogaster</I>.,-3000,0
+gallus_default_full_rsat,no,yes,yes,Gallus Gallus (2000 bps upstream),Upstream sequences (-2000) for <I>Gallus Gallus</I>.,-2000,0
+mus_musculus_2000,no,yes,yes,Mus musulus (2000 bps upstream),Upstream sequences (-2000) for <I>Mus musulus</I>.,-2000,0
+scerevisiae_750_full,no,yes,yes,S.cerevisiae (750 bps upstream),Upstream sequences (-750) for <I>S.cerevisiae</I>.,-750,0
+spombe_default_full,no,yes,yes,S.pombe (800 bps upstream),Upstream sequences (-800) for <I>S.pombe</I>.,-800,0

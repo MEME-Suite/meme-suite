@@ -52,8 +52,8 @@ char* program_name = "GOMO";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 const int GFF_FORMAT=0;   // GFF file format
 const int CISML_FORMAT=1; // cisML file format
-#define HASH_BINS 1000 		/* Number of bins used for hashing. */
-#define SHOW_PVALUE 0.05 	/* p_value threshold */
+#define HASH_BINS 1000 	/* Number of bins used for hashing. */
+#define SHOW_EVALUE 10 	/* E-value threshold */
 #define MCHUNK 10 			/* size of memory chunks to allocate for lines */
 
 static BOOLEAN clobber = FALSE; /* default is not to overwrite existing files */
@@ -436,7 +436,7 @@ void run_gomo_on_organism(
 		HASH_TABLE godesc_ht,	// GO-term 2 GO description hashtable IN
 		STRING_LIST_T* organism_go_terms,	// all GO terms specific to this organism IN
 		STRING_LIST_T* all_go_terms, // all unique Go terms across all organisms IN
-		double p_threshold,		// threshold for p-value IN
+		double e_threshold,		// threshold for E-value IN
 		int organism,			// current organism of interest
 		int num_organisms,		// all organisms
   		HASH_TABLE motif_ht,
@@ -611,7 +611,7 @@ void run_gomo_on_organism(
   for (j=0;j<get_num_strings(organism_go_terms);++j){
 	  if (score_pred[j]!= -1){
 		  set_array_item(c++, score_pred[j], pv);
-		  if (p_threshold <= 0.0 || score_pred[j]*num_go_terms<p_threshold){
+		  if (e_threshold <= 0.0 || score_pred[j]*num_go_terms<e_threshold){
 			  /* resize array of pointers if necessary */
 			  if ((s_length % MCHUNK) == 0){
 				  Resize(selected, s_length+MCHUNK, int);
@@ -661,7 +661,7 @@ void run_gomo_on_organism(
 	  }
   }
 
-  fprintf(text_output,"# %d total go-terms out of %d satisfying p<%g for motif %s \n",s_length,num_go_terms,p_threshold,get_pattern_accession(pattern));
+  fprintf(text_output,"# %d total go-terms out of %d satisfying E <= %g for motif %s \n",s_length,num_go_terms,e_threshold,get_pattern_accession(pattern));
 
   /**********
   * clean up
@@ -701,7 +701,7 @@ void start_output(FILE *text_output,
 		FILE *xml_output,
 		BOOLEAN_T text_only,
 		char* program_name,
-		double p_threshold,
+		double e_threshold,
 		int argc,
 		char *argv[]
 ){
@@ -711,8 +711,8 @@ void start_output(FILE *text_output,
   int i = 0;
   int j = 0;
 
-  fprintf(text_output,"# GOMO\n");
-  fprintf(text_output,"# Motif accession number \tGO-term\tE-value\tq-value\n");
+  fprintf(text_output,"# GOMO $s\n",VERSION);
+  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
 
   const int head_skip = 18; // Skip SVN keyword
   const int tail_skip = 2; // Skip close of SVN keyword
@@ -746,7 +746,7 @@ void start_output(FILE *text_output,
 	  command[lc++] = '\0';
 	  fprintf(xml_output,"<model>\n");
 	  fprintf(xml_output,"<command_line>%s</command_line>\n",command);
-	  fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",p_threshold);
+	  fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",e_threshold);
 	  fprintf(xml_output,"</model>\n");
   }
   myfree(command);
@@ -766,7 +766,7 @@ void write_combined_organism_output(
 		STRING_LIST_T* motifs, 		/* the list of motifs */
 		STRING_LIST_T* all_go_terms, /* the list of go terms */
 		int num_organisms,			/* the number of organisms */
-		double p_threshold,			/* the  p_value threshold */
+		double e_threshold,			/* the  E-value threshold */
 		BOOLEAN_T text_only
 ){
   int c,d,i,j,k,dummy;			/* bunch of counter variables */
@@ -838,7 +838,7 @@ void write_combined_organism_output(
 			  }
 
 			  // multiple hypothesis testing
-			  if (p_threshold<=0.0 || res[j].score*d<p_threshold) {
+			  if (e_threshold<=0.0 || res[j].score*d<e_threshold) {
 				  fprintf(text_output,"%s\t%s\t%g\t%s\n",accession,res[j].goterm,res[j].score,go_desc);
 				  if (!text_only){
 					  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%g\" qvalue=\"%g\" description=\"%s\"/>\n",
@@ -884,7 +884,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T status = TRUE;
   HASH_TABLE_ENTRY *he = NULL;
-  float p_threshold = SHOW_PVALUE;
+  float e_threshold = SHOW_EVALUE;
 
   HASH_TABLE motif_ht = NULL;	// A hash_table recording gomo results for each motif
   STRING_LIST_T* motifs = new_string_list(); // all motifs used as keys in motif_ht
@@ -918,7 +918,7 @@ int main(int argc, char *argv[]) {
 	"     --o <output dir> name of the directory for output, will not replacing existing dir\n"
 	"     --oc <output dir> name of the directory for output, will replace existing dir\n"
 	"     --text FLAG output in text format only\n"
-	"     --t <float> p-value threshold considered for significance (default = 0.05, t <= 0.0 shows all)\n"
+	"     --t <float> E-value threshold considered significant (default = 10, t <= 0.0 shows all results)\n"
 	"     --verbosity [1|2|3|4] (default 2)\n"
 	"\n";
 
@@ -956,7 +956,7 @@ int main(int argc, char *argv[]) {
     }
     else if (strcmp(option_name, "t") == 0){
 		float x = atof(option_value);
-		p_threshold = x;
+		e_threshold = x;
     }
     else if (strcmp(option_name, "oc") == 0){
     	output_dirname = option_value;
@@ -1028,7 +1028,7 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Start output
    **********************************************/
-  start_output(text_output, xml_output, text_only, program_name, p_threshold, argc, argv);
+  start_output(text_output, xml_output, text_only, program_name, e_threshold, argc, argv);
 
 
   /**********************************************
@@ -1098,7 +1098,7 @@ int main(int argc, char *argv[]) {
 	  		godesc_ht,
 	  		organism_go_terms,
 	  		all_go_terms,
-	  		p_threshold,
+	  		e_threshold,
 	  		org_index,
 	  		num_organisms,
 	  		motif_ht,
@@ -1136,7 +1136,7 @@ int main(int argc, char *argv[]) {
   // write combined organism results
   if (num_organisms > 1)
 	  write_combined_organism_output(text_output, xml_output, motif_ht, godesc_ht,
-			  motifs, all_go_terms, num_organisms, p_threshold,text_only);
+			  motifs, all_go_terms, num_organisms, e_threshold,text_only);
   fflush(text_output);
 
   // finish output
@@ -1145,13 +1145,13 @@ int main(int argc, char *argv[]) {
 	  fclose(xml_output);
 
 	  /* html files are to */
-	  if (p_threshold>0.0){
+	  if (e_threshold>0.0){
 		  char *stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
 		  char *html_path = make_path_to_file(output_dirname, HTML_FILENAME);
 		  print_xml_filename_to_filename_using_stylesheet(
-				    xml_path,        	/* path to XML input file IN */
-				    stylesheet_path,	/* path to MEME XSL stylesheet IN */
-				    html_path   		/* path to HTML output file IN */
+			    xml_path,        	/* path to XML input file IN */
+			    stylesheet_path,	/* path to MEME XSL stylesheet IN */
+			    html_path   		/* path to HTML output file IN */
 		  );
 
 		  myfree(html_path);
@@ -1163,6 +1163,7 @@ int main(int argc, char *argv[]) {
 	  myfree(xml_path);
   }
 
+  fclose(text_output);
 
   // measure time
   c1 = clock();
@@ -1170,8 +1171,6 @@ int main(int argc, char *argv[]) {
  	  fprintf(stderr,"cycles (CPU);            %ld cycles\n", (long) c1);
  	  fprintf(stderr,"elapsed CPU time:        %f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
   }
-  fprintf (text_output,"# elapsed CPU time:        %.2f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
-  fclose(text_output);
 
   /**************************************
    * Clean up.
