@@ -77,7 +77,7 @@ clusterid CDATA #IMPLIED
 <sequence-file>gomo/seqs.fasta</sequence-file>
 <sequence-filtering on-off="off"/>
 </parameters>
-<pattern accession="+HSF1" name="+HSF1">
+<pattern accession="+HSF1" name="">
 <scanned-sequence accession="S000000001" name="S000000001" score="0.0109872" length="1000">
 </scanned-sequence>
 <scanned-sequence accession="S000000002" name="S000000002" score="0.0280187" length="1000">
@@ -131,7 +131,7 @@ clusterid CDATA #IMPLIED
 <scanned-sequence accession="S000000026" name="S000000026" score="0.527937" length="1000">
 </scanned-sequence>
 </pattern>
-<pattern accession="+RPN4" name="+RPN4">
+<pattern accession="+RPN4" name="">
 <scanned-sequence accession="S000000001" name="S000000001" score="0.00131016" length="1000">
 </scanned-sequence>
 <scanned-sequence accession="S000000002" name="S000000002" score="0.000377474" length="1000">
@@ -185,7 +185,7 @@ clusterid CDATA #IMPLIED
 <scanned-sequence accession="S000000026" name="S000000026" score="0.447502" length="1000">
 </scanned-sequence>
 </pattern>
-<pattern accession="+THI2" name="+THI2">
+<pattern accession="+THI2" name="">
 <scanned-sequence accession="S000000001" name="S000000001" score="0.000134408" length="1000">
 </scanned-sequence>
 <scanned-sequence accession="S000000002" name="S000000002" score="1.20599e-05" length="1000">
