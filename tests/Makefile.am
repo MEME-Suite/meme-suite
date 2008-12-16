@@ -19,7 +19,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 if METAMEME
 ## Call additional Makefiles in child directories
 SUBDIRS = common clustalw2fasta draw-mhmm mast meme mhmm mhmms motiph \
-          scaffold tomtom gomo
+          scaffold tomtom gomo web
 else
 SUBDIRS = common mast meme
 endif
