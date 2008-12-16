@@ -740,66 +740,66 @@ static int score_llr_pop(
     // Updated on 13-12-06: Only calculate objective function score if the
     // current s_point is supposed to be evaluated:
     if (s_points[i_nsites0].evaluate) {
-    /* 
-      convert COUNTS to FREQUENCIES and calculate log likelihood ratio
-    */
-    log_pop = 0;				/* product of p-values */
-    for (i=0; i<w; i++) {			/* position in site */
-      double llr = 0;				/* log-like-ratio of column */
-      double log_pv;				/* log of column p-value */
-      double ic;
+      /* 
+	convert COUNTS to FREQUENCIES and calculate log likelihood ratio
+      */
+      log_pop = 0;				/* product of p-values */
+      for (i=0; i<w; i++) {			/* position in site */
+	double llr = 0;				/* log-like-ratio of column */
+	double log_pv;				/* log of column p-value */
+	double ic;
 
-      /* compute log likelihood for position i */
-      for (j=0; j<alength; j++) {		/* letter */
-	double f = wN ? counts[i][j] / wN : 1; 	/* observed letter frequency */
-	double p = back[j];			/* backgrnd letter frequency */
+	/* compute log likelihood for position i */
+	for (j=0; j<alength; j++) {		/* letter */
+	  double f = wN ? counts[i][j] / wN : 1; 	/* observed letter frequency */
+	  double p = back[j];			/* backgrnd letter frequency */
 
-          double log_f = LOGL(f);
-          double log_p = LOGL(p);
-          double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
-          llr += llr_ij;
-      } /* letter */
-      RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
-      llr *= wN;				/* convert entropy to ll */ 
-      RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
-      log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
-      if (ic < min_ic) log_pv = 0; 		/* ignore low ic columns */
+	    double log_f = LOGL(f);
+	    double log_p = LOGL(p);
+	    double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
+	    llr += llr_ij;
+	} /* letter */
+	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
+	llr *= wN;				/* convert entropy to ll */ 
+	RND(llr, RNDDIG, llr);			/* round to RNDDIG places */
+	log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
+	if (ic < min_ic) log_pv = 0; 		/* ignore low ic columns */
 
-        if (dataset->use_llr) {
-          // Using llr instead of pop:
-          col_scores[i] = log_pv;
-          log_pop -= llr;
-        } else {
-          log_pop += col_scores[i] = log_pv;
-        }
-    } /* position in site */
-    RND(log_pop, RNDDIG, log_pop);
+	  if (dataset->use_llr) {
+	    // Using llr instead of pop:
+	    col_scores[i] = log_pv;
+	    log_pop -= llr;
+	  } else {
+	    log_pop += col_scores[i] = log_pv;
+	  }
+      } /* position in site */
+      RND(log_pop, RNDDIG, log_pop);
 
-    /* print the start sequence and other stuff */
-    if (TRACE) {
-      if (eseq) {
-        char seq[MAXSITE+1];
-        r2seq(seq, eseq, w);
-	fprintf(stdout, 
-	  "( %3d %3d ) ( %*.*s ) %.*s logpop %8.3f nsites0 %6d\n",
-	  iseq+1, ioff+1, MSN, MSN, name, w, seq, -log_pop, nsites0);
-      } else {
-	fprintf(stdout, 
-	  "l_off %3d w %d logpop %8.3f nsites0 %6d\n",
-	  iseq, w, -log_pop, nsites0);
+      /* print the start sequence and other stuff */
+      if (TRACE) {
+	if (eseq) {
+	  char seq[MAXSITE+1];
+	  r2seq(seq, eseq, w);
+	  fprintf(stdout, 
+	    "( %3d %3d ) ( %*.*s ) %.*s logpop %8.3f nsites0 %6d\n",
+	    iseq+1, ioff+1, MSN, MSN, name, w, seq, -log_pop, nsites0);
+	} else {
+	  fprintf(stdout, 
+	    "l_off %3d w %d logpop %8.3f nsites0 %6d\n",
+	    iseq, w, -log_pop, nsites0);
+	}
       }
-    }
 
-    /* save the best start */
-    if (-log_pop > s_points[i_nsites0].score) {
-      /* Save the starting point and offset so we can re-calculate
-	 eseq later. */
-      s_points[i_nsites0].iseq = iseq;
-      s_points[i_nsites0].ioff = ioff;
-      s_points[i_nsites0].e_cons0 = eseq;
-      s_points[i_nsites0].wgt_nsites = wN;
-      s_points[i_nsites0].score = -log_pop;
-    }
+      /* save the best start */
+      if (-log_pop > s_points[i_nsites0].score) {
+	/* Save the starting point and offset so we can re-calculate
+	   eseq later. */
+	s_points[i_nsites0].iseq = iseq;
+	s_points[i_nsites0].ioff = ioff;
+	s_points[i_nsites0].e_cons0 = eseq;
+	s_points[i_nsites0].wgt_nsites = wN;
+	s_points[i_nsites0].score = -log_pop;
+      }
     } // Evaluating only if told to do so.
   } /* nsites0 */
 
