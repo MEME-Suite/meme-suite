@@ -27,30 +27,9 @@
               <h3>MEME -- Multiple EM for Motif Elicitation</h3>
               <h3><i>Motif discovery tool</i></h3>
               <hr />
-              <p><b>The input to MEME contains the following fields.</b></p>
+              <!--<p><b>The input to MEME contains the following fields.</b></p>-->
               <ul>
-              <li style="list-style: none"><a name= "sequences"></a></li>
-              <li><b>sequences</b><br />
-              This is the group of sequences (the "training set") which you want
-              to analyze for patterns that are shared among the sequences and/or
-              repeat within individual sequences. All of the sequences must be
-              either protein or DNA. You may not mix different types of sequences
-              in the same group. A large number of sequence <a href=
-              "help_format.html"><b>formats</b></a> are supported. To specify the
-              sequences you wish to analyze, you can enter either a file name or
-              the actual sequences. Do not enter both.
-              <ul>
-              <li style="list-style: none"><a name="filename"></a></li>
-              <li><b>file name</b> This should be the name of a file on your
-              computer containing a group of related sequences in an appropriate
-              sequence <a href="help_format.html"><b>format</b></a>. <a name=
-              "actual-sequences"></a></li>
-              <li><b>actual sequences</b> You may type or cut-and-paste the
-              sequences in an appropriate sequence <a href=
-              "help_format.html"><b>format</b></a> in the window provided
-              here.</li>
-              </ul>
-              <a name="distribution"></a></li>
+              <li style="list-style: none"><a name="distribution"></a></li>
               <li><b>motif distribution</b><br />
               This is where you tell MEME how you believe occurrences of the
               motifs are <a href="help_distribution.html"><b>distributed</b></a>
@@ -146,28 +125,7 @@
               <br />
               The downloadable version of MEME contains a script named
               "fasta-get-markov" that you can use to create background model
-              files in the correct format from FASTA sequence files. <a name=
-              "shuffle"></a></li>
-              <li><b>shuffle letters in input sequences</b><br />
-              You can ask for the letters in each of your input sequences to be
-              shuffled. This can be useful for determining if the motifs found
-              using your (unshuffled) sequences are not statistically
-              significant. To determine this, compare the E-value (or score) for
-              the best motif/alignment from your original sequences with that
-              using the "Shuffle letters in input sequences" option. (Keep all
-              other parameter settings the same so that the comparison will be
-              valid.) Compare the best E-value (or score) for the first motif in
-              the original run to the best E-value (or score) for the first motif
-              in the shuffled run. If they are similar (or the E-value (score) in
-              the shuffled run tends to be better), then the motif is probably
-              not significant. Repeat this process for each motif bearing in mind
-              that the earlier motifs are most likely to be significant.
-              Concluding that a motif is significant is more problematic. For
-              MEME, low p-value occurrences of the motif in many sequences and in
-              a conserved position relative to other motifs (or the ends of the
-              sequence) is evidence that it is statistically significant. You can
-              use the shuffle option to help determine what "low" is for the
-              particular set of sequences and MEME parameters you are using.
+              files in the correct format from FASTA sequence files. 
               <a name="posonly"></a></li>
               <li><b>search given strand only</b><br />
               MEME searches for motifs on both the given DNA strand <b>and</b>

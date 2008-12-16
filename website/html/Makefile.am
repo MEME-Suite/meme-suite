@@ -62,6 +62,7 @@ MEME_FILES = \
   help_distribution.html \
   help_email.html \
   help_format.html \
+  help_sequences.html \
   intro.html \
   mast-faq.html \
   mast-input.html \
