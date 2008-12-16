@@ -447,29 +447,68 @@ to specific comments from individual critiques follow.
   ambitious.
 
 \item {\bf ``There are essentially no really innovative algorithms
-  proposed.''}  We now propose several algorithmic enhancements under
-  Aim 4.  We had initially refrained from describing any of these
-  ideas in the original proposal because we understood the Funding
-  Opportunity Announcement to restrict us primarily to software
-  engineering enhancements.  In addition to the algorithms described
-  in Aim 4, Tim Bailey has submitted a proposal {\em FIXME[Tim]:
-    describe briefly the exciting new algorithms in your proposal.}
+  proposed.''}  We had initially refrained from describing any of
+  these ideas in the original proposal because we understood the
+  Funding Opportunity Announcement to restrict us primarily to
+  software engineering enhancements.  We now propose several
+  algorithmic enhancements under Aim 4. FIXME[Tim]
+
+  Better conservation priors than Hartemink [Tim].  Using a rank sum
+  statistic.  Generalize to a hypergeometric test.  Could also do this
+  with an epigenetic score.  Argue that we can combine epigenetic plus
+  conservation.
+
+  Talk about integrating expression data and epigenetic data into a
+  regression model [Tim].  Bussemaker looks for motifs by calculating
+  a score for each sequence in his data set.  Add a term for an
+  epigenetic score into the regression.  How do you account
+  simultaneously for activators and repressors?  Epigenetic effect is
+  a multiplier.  Maybe it's not an additive model, or (better) use an
+  epigenetic prior.
+
+  Making MEME work for megabase sized data sets [Bill].
+
+  Perhaps mention in the response other ideas from Tim's recent
+  proposal.
+
+  Maybe take out Phyme and R-Monkey.
+
+  Need some algorithmic ideas about multi-motif search.  Maybe
+  something about exploiting co-occurrence information.
+
+  Talk about STREAM.
+
+  Change title of aim to ``Improved algorithms'' or something like that.
 
 \item {\bf ``But it is not clear how the investigators will encode the
   epigenetic data and integrate them into motif search and discovery
   algorithms, which will be the main components of the aim and may
-  need some expertise in quantitative method development.''}  FIXME
+  need some expertise in quantitative method development.''}  {\em
+  FIXME[Tim]: Give more details.  Say that we have quantitative method
+  development in these areas (ENCODE, NAR paper, nucleosome
+  positioning, etc.)}
 
 \item {\bf ``For Aim 3, existing components to be integrated are
   described, but it is not clear how to connect and integrate the
-  results with the current tools in MEME.''}  FIXME
+  results with the current tools in MEME.''}  {\em FIXME[Bill]: Make a
+  figure showing how the tools will interact.  Add a final paragraph
+  to the aim.}
 
 \item {\bf ``There is no evaluation procedure and testing strategy in
-  terms of how the tools and enhancement will work.''}  FIXME
+  terms of how the tools and enhancement will work.''}  {\em
+  FIXME[Tim]: Describe data sets and validation strategies.  Scanning
+  -- specify what data sets (chromatin data).  For validating that
+  predictions are better, use Keradhpour shuffled motif empirical
+  null.  Tim has some data sets in his recent proposal.}
 
 \item {\bf ``The software is not unique in this field. Comparison of
   MEME with others software suites would help one understand the pros
-  and cons of the current project.''}  FIXME
+  and cons of the current project.''}  {\em FIXME[Bill]: Compare to
+  Van Helden's RSA Tools and other toolkits.  User interface is state
+  of the art.  Very good on searching, not so good on discovery
+  (nothing discriminative, nothing epigenetic).  Zhiping's tools.
+  [Maybe ask her to say in her letter that her tools are no longer
+    under active development.]}
 
 \end{itemize}
 
