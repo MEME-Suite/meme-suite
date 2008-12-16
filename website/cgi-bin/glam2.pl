@@ -79,11 +79,11 @@ $PROGRAM will analyze your sequences for <B>gapped</B> motifs.
     #
     # required left side: sequences fields
     #
-    my $seq_doc = "../meme-input.html#sequences";
+    my $seq_doc = "../help_sequences.html#sequences";
     my $alpha_doc = "../help_alphabet.html";
     my $format_doc = "../help_format.html";
-    my $filename_doc = "../meme-input.html#filename";
-    my $paste_doc = "../meme-input.html#actual-sequences";
+    my $filename_doc = "../help_sequences.html#filename";
+    my $paste_doc = "../help_sequences.html#actual-sequences";
     my $sample_file = "../examples/At.fa";
     my $sample_alphabet = "Protein";
     $req_left = make_upload_sequences_field("datafile", "data", $MAXDATASET,
@@ -163,7 +163,7 @@ substantially if your sequence data is large!
 <BR>
 <BR>
   }; # end quote
-  my $doc = "../meme-input.html#shuffle";
+  my $doc = "../help_sequences.html#shuffle";
   my $text = "<A HREF='$doc'><B>Shuffle</B></A> sequence letters";
   $opt_right .= make_checkbox("shuffle", 1, $text, 0);
 

@@ -62,11 +62,11 @@ for each pattern it discovers.
   #
   # required left side: address and sequences fields
   #
-  my $seq_doc = "../meme-input.html#sequences";
+  my $seq_doc = "../help_sequences.html#sequences";
   my $alpha_doc = "../help_alphabet.html";
   my $format_doc = "../help_format.html";
-  my $filename_doc = "../meme-input.html#filename";
-  my $paste_doc = "../meme-input.html#actual-sequences";
+  my $filename_doc = "../help_sequences.html#filename";
+  my $paste_doc = "../help_sequences.html#actual-sequences";
   my $sample_file = "../examples/At.fa";
   my $sample_alphabet = "Protein";
   my $req_left = make_address_field($address, $address_verify);
@@ -139,7 +139,7 @@ for each motif within the limits you specify here:
 <BR>
   }; # end quote
   # shuffle checkbox
-  my $doc = "../meme-input.html#shuffle";
+  my $doc = "../help_sequences.html#shuffle";
   my $text = "<A HREF='$doc'><B>Shuffle</B></A> sequence letters";
   $opt_left .= make_checkbox("shuffle", 1, $text, 0);
 
