@@ -1,20 +1,9 @@
 /*
  * $Id: template-header.js 2537 2008-04-03 17:45:00Z cegrant $
- *
- * $Log$
- * Revision 1.2  2006/03/07 23:30:20  nadya
- * merge branches v3_5_1 and v3_5_2 back to the trunk
- *
- * Revision 1.1.2.1  2006/02/22 20:47:48  nadya
- * initial revision. enabling styling with js and css
- *
  */
 
-//document.write("<td class='menubase'>");
-//document.write("<div id='menu'>");
-
 /* 
-   Note: all relative links require "html_path+" to work in both
+   Note: all links require "html_path+" to work in both
    the html/ and cgi-bin/ directories.
    The may be set by the user prior to calling this script.
 */
@@ -31,13 +20,17 @@ var TREE_ITEMS = [
              ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
              ['Search Using Motifs', html_path+'search.html'],
              ['Compare Motifs Using Tomtom', html_path+'cgi-bin/tomtom.cgi'],
-	     ['Associate Motifs with GO-terms Using GOMO', html_path+'cgi-bin/gomo.cgi']
+             ['Associate Motifs with GO-terms Using GOMO', html_path+'cgi-bin/gomo.cgi']
           ],
-          ['Documentation', html_path+'doc/overview.html',
-         ],
+          ['Documentation', html_path+'documentation.html',
+             ['Release Notes', html_path+'doc/release-notes.html'],
+             ['Installation Guide', html_path+'doc/meme-install.html'],
+             ['Command Line Documentation', html_path+'doc/overview.html'],
+             ['FAQ', html_path+'general-faq.html'],
+             ['Publications', html_path+'papers.html'],
+          ],
          ['Downloads', html_path+'downloads.html',
            ['Download MEME Suite Software', html_path+'meme-download.html'],
-           ['Installation Guide', html_path+'doc/meme-install.html'],
            ['Copyright', html_path+'COPYRIGHT.html'],
            ['Commercial Licenses', 'http://invent.ucsd.edu/technology/cases/2002/SD2002-802.htm'],
            //['Download GLAM2/GLAM2SCAN software separately', glam2_web.concat('/archive')]
@@ -238,5 +231,3 @@ get_element = document.all ?
 
 new tree (TREE_ITEMS, TREE_TPL);
 
-//document.write("</div>");
-//document.write("</td>");
