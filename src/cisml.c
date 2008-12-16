@@ -1574,6 +1574,14 @@ int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
 
   Adds a pointer to a matched_element to the array of pointers to
   matched_element in a cisml scanned_sequence object.
+
+FIXME: Before reallocating, check MAX_STORED_ELEMENTS, and if we've
+hit the limit, don't reallocate, just discard PERCENT_ELEMENT_DISCARD
+of the scores.  Set to FALSE the Boolean that indicates that this list
+of elements is complete.  There is an O(n) algorithm to identify a
+given percentile, but for starters, just do it by sorting the elements
+by score.
+
 **********************************************************************/
 static void add_scanned_sequence_matched_element(
   SCANNED_SEQUENCE_T *sequence,
@@ -2816,6 +2824,9 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
 
     // Convert them to q-values.
     compute_qvalues(FALSE, // Don't stop with FDR
+		    // FIXME: Store in the scanned_sequence
+		    // whether the list of p-values is complete.
+		    // Use T if the list is complete, F otherwise.
 		    TRUE,  // Use pi_zero in the estimate
 		    NUM_BOOTSTRAPS,
 		    NUM_BOOTSTRAP_SAMPLES,
