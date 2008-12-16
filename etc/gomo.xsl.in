@@ -225,7 +225,7 @@ significance threshold: <xsl:value-of select="/gomo/model/significance_threshold
         detailing the parameters with which you ran GOMO.
       </li>
       <li><a name="motif_doc"/>
-        The result of the <a href="#motif_summary"><b>Motifs</b></a> used to search
+        The result of the <a href="#motif_association"><b>Motifs</b></a> used to search
         for GO terms associated with putative target genes.  
       </li>
      </ul>
