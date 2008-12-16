@@ -157,8 +157,7 @@ sub make_plots {
 
   # make the requested types of plots
   foreach $type (split(//, $types)) {
-    #system("cat @files | plot-usage -$pgm -$type -min_date 1 2005 -max_date 10 2007");
-    system("cat @files | plot-usage -$pgm -$type");
+    system("cat @files | plot-usage -name $pgm -$type");
   }
 
 } # make_plots

@@ -24,28 +24,19 @@ if ($#argv < 0) then
   usage:
   more << USAGE
   USAGE:
-        $pgm [<logfile>] [-meme] [-mast] [-metameme] [-r] [-u] [-m] [-c] [-s]
+        $pgm [<logfile>] [-name <name>] [-r] [-u] [-m] [-c] [-s]
  
 	[<logfile>]	MEME server log file; default: read standard input
-	[-meme]		log file is in MEME format; (default)
-	[-mast]		log file is in MAST format; default: MEME format
-	[-metameme]	log file is in MetaMEME format; default: MEME format
+	[-name]		name of program
 	[-r]		plot number of runs (default)
 	[-u]            plot number of users; default: number of runs
 	[-m]		plot maximum runs by any user; default: number of runs
 	[-c]		plot cpu time for all runs; default: number of runs
-			note: meme only; cpu time not recorded in mast-log
 	[-s]            plot to screen
         [-min_date <mon> <year>]        plot only after this
         [-maxn_date <mon> <year>]       plot only before this
  
-        Plot the number of runs or users of MEME, MAST or MetaMEME
-	month-by-month.
-
-        Number of users is based on the number of distinct email addresses
-        given for MEME and MAST.
-        Number of users is based on the number of distinct IP addresses
-        for MetaMEME.
+        Plot the statistics from a meme-formatted log file.
 
 	Creates files:
 		$pgm.<type>[.<logfile>].[ps tex]
@@ -65,13 +56,8 @@ while ("$1" != "")
   case -h:
     goto usage
     break
-  case -meme:
-    breaksw
-  case -mast:
-    set format = "mast";
-    breaksw
-  case -metameme:
-    set format = "metameme";
+  case -name:
+    shift; set format = $1
     breaksw
   case -r:
     breaksw
@@ -109,6 +95,8 @@ end
 if ($logfile == "") then
   set name = ".$format"
 endif
+# new format: all meme
+set format = "meme"
 
 if ($t == 3 && $format == "mast") then
   echo "CPU time is not recorded in mast-log so -c not available"
