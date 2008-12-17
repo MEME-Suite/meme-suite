@@ -26,6 +26,9 @@
 #define SEQUENCE_INCREMENT 50
 #define ELEMENT_INCREMENT 500
 
+#define MAX_STORED_ELEMENTS 100000
+#define PERCENT_ELEMENT_DISCARD 0.5
+
 // Define data structures related to CisML format.
 
 struct multi_pattern {
@@ -53,8 +56,11 @@ struct pattern {
                             // matched_element.
   int num_matched_elements; // Count of all matched-elements for this pattern.
                             // <= num_scanned_elements because of filtering.
-  BOOLEAN_T has_qvalues; // Have q-values been calcuatled for matched-elements
+  double max_pvalue_retained; // Largest pvalue of retained records.
 
+  BOOLEAN_T has_qvalues; // Have q-values been calcuatled for matched-elements
+  BOOLEAN_T is_complete; // Has retained all matched elements, not just those
+                         // with best p-values.
   SCANNED_SEQUENCE_T **sequences; // Array of child scanned-sequence pointers.
   MATCHED_ELEMENT_T **elements; // Array of all matched-elements pointers for
                                 // this pattern.
@@ -119,6 +125,18 @@ struct cisml {
   PATTERN_T **patterns; // Array of pointers to pattern objects.
 
 };
+
+/*************************************************************************
+ * sort_matched_elements
+ *
+ * Sort a an array of pointers to matched-elements sites by pvalue
+ * or by sequence name and position.
+ *************************************************************************/
+static void sort_matched_elements(
+  BOOLEAN_T sort_by_pvalue,
+  int num_elements,
+  MATCHED_ELEMENT_T **elements
+);
 
 /**********************************************************************
   apply_qthresh_to_scanned_sequence
@@ -817,7 +835,9 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->num_sequences = 0;
   pattern->num_scanned_elements = 0;
   pattern->num_matched_elements = 0;
+  pattern->max_pvalue_retained = 1.0;
   pattern->has_qvalues = FALSE;
+  pattern->is_complete = TRUE;
 
   // Set required fields
   int length = strlen(accession) + 1;
@@ -858,6 +878,39 @@ void free_pattern(PATTERN_T *pattern) {
 
   myfree(pattern);
 
+}
+
+/**********************************************************************
+  get_pattern_is_complete
+
+  Returns the flag indicating whether or not all matched elements have 
+  been retained, or only those with the smallest p-values.
+**********************************************************************/
+BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->is_complete;
+}
+
+/**********************************************************************
+  set_pattern_is_complete
+
+  Sets the flag indicating whether or not all matched elements have 
+  been retained, or only those with the smallest p-values.
+**********************************************************************/
+void set_pattern_is_complete(PATTERN_T *pattern, BOOLEAN_T is_complete) {
+  assert(pattern != NULL);
+  pattern->is_complete = is_complete;
+}
+
+/**********************************************************************
+  get_pattern_max_pvalue_retained
+
+  Returns the maximum p-value of the matched elements retained by
+  the pattern.
+**********************************************************************/
+double get_pattern_max_pvalue_retained(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->max_pvalue_retained;
 }
 
 /**********************************************************************
@@ -1110,6 +1163,37 @@ static void add_pattern_matched_element(
   pattern->num_scanned_elements++;
   pattern->num_matched_elements++;
 
+}
+
+/**********************************************************************
+  reduce_pattern_matched_elements
+
+  Gets the total number of matched_element objects contained in a cisml
+  pattern object.
+  FIXME CEG Finish this function.
+**********************************************************************/
+static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
+  // Sort all matched elements for pattern by pvalue
+  sort_matched_elements(TRUE, pattern->num_matched_elements, pattern->elements);
+  // Remove PERCENT_ELEMENT_DISCARD with highest pvalue
+  int num_elements_to_remove = PERCENT_ELEMENT_DISCARD * pattern->num_matched_elements;
+  if (verbosity >= NORMAL_VERBOSE) {
+	  fprintf(
+      stderr, 
+      "Removing at least %d matched elements from pattern %s.\n", 
+      num_elements_to_remove,
+      pattern->name
+    );
+  }
+  int e_index = 0;
+  for (e_index = 0; e_index < num_elements_to_remove; e_index++) {
+    MATCHED_ELEMENT_T *victim = pattern->elements[pattern->num_matched_elements - e_index - 1];
+    pattern->elements[pattern->num_matched_elements - e_index - 1] = NULL;
+    // Remove matched element from parent sequence
+    free_matched_element(victim);
+  }
+  
+  set_pattern_is_complete(pattern, FALSE);
 }
 
 /**********************************************************************
@@ -1575,13 +1659,14 @@ int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
   Adds a pointer to a matched_element to the array of pointers to
   matched_element in a cisml scanned_sequence object.
 
-FIXME: Before reallocating, check MAX_STORED_ELEMENTS, and if we've
-hit the limit, don't reallocate, just discard PERCENT_ELEMENT_DISCARD
-of the scores.  Set to FALSE the Boolean that indicates that this list
-of elements is complete.  There is an O(n) algorithm to identify a
-given percentile, but for starters, just do it by sorting the elements
-by score.
+  FIXME: Before reallocating, check MAX_STORED_ELEMENTS, and if we've
+  hit the limit, don't reallocate, just discard PERCENT_ELEMENT_DISCARD
+  of the scores.  Set to FALSE the Boolean that indicates that this list
+  of elements is complete.  There is an O(n) algorithm to identify a
+  given percentile, but for starters, just do it by sorting the elements
+  by score.
 
+  FINISH THIS FUNCTION CEG
 **********************************************************************/
 static void add_scanned_sequence_matched_element(
   SCANNED_SEQUENCE_T *sequence,
@@ -1591,6 +1676,14 @@ static void add_scanned_sequence_matched_element(
   assert(sequence != NULL);
   assert(element != NULL);
   assert(sequence->num_matched_elements <= sequence->num_allocated_elements);
+
+  // Do we need to winnow the matched elements for this pattern yet?
+  PATTERN_T *pattern = sequence->parent;
+  assert(pattern != NULL);
+  int num_matched_elements = get_pattern_num_matched_elements(pattern);
+  if (num_matched_elements >= MAX_STORED_ELEMENTS) {
+    reduce_pattern_matched_elements(pattern);
+  }
 
   element->parent = sequence;
 
@@ -1696,6 +1789,56 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   // Initialze optional fields
   element->score = NULL;
   element->pvalue = NULL;
+  element->qvalue = NULL;
+  element->clusterid = NULL;
+
+  return element;
+}
+
+/**********************************************************************
+  allocate_matched_element_with_score
+
+  Constructor for the cisml matched_element data structure.
+  Sets required fields to the provided arguments.
+  Sets score and pvalue.
+  Other fields set to NULL.
+
+  If parent pattern object is_complete is false and pvalue > max_retained_pvalue,
+  allocation will fail, element will not be added to scanned sequece
+  and null will be returned.
+**********************************************************************/
+MATCHED_ELEMENT_T *allocate_matched_element_with_score(
+  int start,
+  int stop,
+  double score,
+  double pvalue,
+  char *seq,
+  SCANNED_SEQUENCE_T *parent
+) {
+
+  PATTERN_T *pattern = parent->parent;
+  BOOLEAN_T is_complete = get_pattern_is_complete(pattern);
+  double max_pvalue_retained = get_pattern_max_pvalue_retained(pattern);
+  if (!is_complete && pvalue > max_pvalue_retained) {
+    return NULL;
+  }
+
+  // Allocate memory and set required fields
+  MATCHED_ELEMENT_T *element = mm_malloc(sizeof(MATCHED_ELEMENT_T));
+  element->start = start;
+  element->stop = stop;
+  int length = strlen(seq) + 1;
+  element->sequence = mm_malloc(length * sizeof(char));
+  strncpy(element->sequence, seq, length);
+  if (start > stop) {
+    invcomp_dna(element->sequence, length - 1);
+  }
+  element->parent = parent;
+  set_matched_element_score(element, score);
+  set_matched_element_pvalue(element, pvalue);
+  add_scanned_sequence_matched_element(parent, element);
+
+  // Initialze optional fields
   element->qvalue = NULL;
   element->clusterid = NULL;
 

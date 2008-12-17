@@ -378,6 +378,30 @@ PATTERN_T *allocate_pattern(char *accession, char *name);
 void free_pattern(PATTERN_T *pattern);
 
 /**********************************************************************
+  get_pattern_is_complete
+
+  Returns the flag indicating whether or not all matched elements have 
+  been retained, or only those with the smallest p-values.
+**********************************************************************/
+BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern);
+
+/**********************************************************************
+  set_pattern_is_complete
+
+  Sets the flag indicating whether or not all matched elements have 
+  been retained, or only those with the smallest p-values.
+**********************************************************************/
+void set_pattern_is_complete(PATTERN_T *pattern, BOOLEAN_T is_complete);
+
+/**********************************************************************
+  get_pattern_max_pvalue_retained
+
+  Returns the maximum p-value of the matched elements retained by
+  the pattern.
+**********************************************************************/
+double get_pattern_max_pvalue_retained(PATTERN_T *pattern);
+
+/**********************************************************************
   get_pattern_name
 
   Gets the name member from a cisml pattern object.
@@ -727,6 +751,23 @@ MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
 MATCHED_ELEMENT_T *allocate_matched_element(
   int start,
   int stop,
+  char *seq,
+  SCANNED_SEQUENCE_T *parent
+);
+
+/**********************************************************************
+  allocate_matched_element_with_score
+
+  Constructor for the cisml matched_element data structure.
+  Sets required fields to the provided arguments.
+  Sets score and pvalue.
+  Other fields set to NULL.
+**********************************************************************/
+MATCHED_ELEMENT_T *allocate_matched_element_with_score(
+  int start,
+  int stop,
+  double score,
+  double pvalue,
   char *seq,
   SCANNED_SEQUENCE_T *parent
 );

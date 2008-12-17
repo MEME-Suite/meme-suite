@@ -416,10 +416,15 @@ static void fimo_score_sequence(
           fprintf(stdout, "\t%g", pvalue);
           fprintf(stdout, "\t%s\n", window_seq);
         } else {
-          MATCHED_ELEMENT_T *element =
-            allocate_matched_element(start, stop, window_seq, scanned_seq);
-          set_matched_element_score(element, get_unscaled_score(scaled_log_odds, motif->length));
-          set_matched_element_pvalue(element, pvalue);
+          double score = get_unscaled_score(scaled_log_odds, motif->length);
+          allocate_matched_element_with_score(
+            start, 
+            stop, 
+            score, 
+            pvalue, 
+            window_seq, 
+            scanned_seq
+          );
         }
       }
       else {
