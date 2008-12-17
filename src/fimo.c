@@ -390,7 +390,7 @@ static void fimo_score_sequence(
 
     if (skip_window == FALSE) {
       if ((int)scaled_log_odds >= get_array_length(pv_lookup)) {
-	      scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
+        scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
       double pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
 
@@ -406,26 +406,26 @@ static void fimo_score_sequence(
           start = seq_index + 1;
           stop = seq_index + motif->length;
         }
-	if (text_only) {
-	  fprintf(stdout, "%s", get_motif_id(motif));
-	  fprintf(stdout, "\t%s", get_seq_name(seq));
-	  fprintf(stdout, "\t%d", start);
-	  fprintf(stdout, "\t%d", stop);
-	  fprintf(stdout, "\t%g",
-		  get_unscaled_score(scaled_log_odds, motif->length));
-	  fprintf(stdout, "\t%g", pvalue);
-	  fprintf(stdout, "\t%s\n", window_seq);
-	} else {
-	  MATCHED_ELEMENT_T *element =
-	    allocate_matched_element(start, stop, window_seq, scanned_seq);
-	  set_matched_element_score(element, get_unscaled_score(scaled_log_odds, motif->length));
-	  set_matched_element_pvalue(element, pvalue);
-	}
+        if (text_only) {
+          fprintf(stdout, "%s", get_motif_id(motif));
+          fprintf(stdout, "\t%s", get_seq_name(seq));
+          fprintf(stdout, "\t%d", start);
+          fprintf(stdout, "\t%d", stop);
+          fprintf(stdout, "\t%g",
+          get_unscaled_score(scaled_log_odds, motif->length));
+          fprintf(stdout, "\t%g", pvalue);
+          fprintf(stdout, "\t%s\n", window_seq);
+        } else {
+          MATCHED_ELEMENT_T *element =
+            allocate_matched_element(start, stop, window_seq, scanned_seq);
+          set_matched_element_score(element, get_unscaled_score(scaled_log_odds, motif->length));
+          set_matched_element_pvalue(element, pvalue);
+        }
       }
       else {
-	if (!text_only) {
-	  add_scanned_sequence_scanned_element(scanned_seq);
-	}
+        if (!text_only) {
+          add_scanned_sequence_scanned_element(scanned_seq);
+        }
       }
     }
   }
@@ -797,8 +797,8 @@ int main(int argc, char *argv[]) {
   FILE* pval_lookup_file = NULL;
   if (options.pval_lookup_filename != NULL) {
     if (open_file(options.pval_lookup_filename, "w", FALSE,
-		  "p-value lookup table",
-		  "p-value lookup table", &pval_lookup_file) == 0) {
+      "p-value lookup table",
+      "p-value lookup table", &pval_lookup_file) == 0) {
       exit(EXIT_FAILURE);
     }
   }
@@ -900,11 +900,11 @@ int main(int argc, char *argv[]) {
     scale_pssm(pssm, PSSM_RANGE);
     ARRAY_T* pv_lookup = NULL;
     pv_lookup = get_pv_lookup(
-			      pssm,
-			      PSSM_RANGE,
-			      get_num_cols(pssm),
-			      bg_freqs
-			      );
+      pssm,
+      PSSM_RANGE,
+      get_num_cols(pssm),
+      bg_freqs
+    );
     if (options.pval_lookup_filename != NULL) {
       // Print the cumulative lookup table.
       print_array(pv_lookup, 8, 6, TRUE, pval_lookup_file);
@@ -912,8 +912,8 @@ int main(int argc, char *argv[]) {
       // Also print the non-cumulative version.
       int i;
       for (i = 1; i < get_array_length(pv_lookup); i++) {
-	fprintf(pval_lookup_file, "%g ",
-		get_array_item(i-1, pv_lookup) - get_array_item(i, pv_lookup));
+        fprintf(pval_lookup_file, "%g ",
+        get_array_item(i-1, pv_lookup) - get_array_item(i, pv_lookup));
       }
       fprintf(pval_lookup_file, "\n");
     }
@@ -927,17 +927,17 @@ int main(int argc, char *argv[]) {
       rev_pssm = build_motif_pssm(motif, bg_freqs);
       scale_pssm(rev_pssm, PSSM_RANGE);
       pv_lookup = get_pv_lookup(
-				rev_pssm,
-				PSSM_RANGE,
-				get_num_cols(rev_pssm),
-				bg_freqs
-				);
+        rev_pssm,
+        PSSM_RANGE,
+        get_num_cols(rev_pssm),
+        bg_freqs
+      );
     }
 
     // Open the FASTA file for reading.
     FILE* fasta_file = NULL;
     if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences",
-		  &fasta_file) == 0) {
+      &fasta_file) == 0) {
       die("Couldn't open the file %s.\n", options.seq_filename);
     }
 
@@ -965,11 +965,11 @@ int main(int argc, char *argv[]) {
 
         // Create a scanned_sequence record and record it in pattern.
         SCANNED_SEQUENCE_T* scanned_seq = NULL;
-	if (!options.text_only) {
-	  scanned_seq =
-	    allocate_scanned_sequence(seq_name, seq_name, pattern);
-	  set_scanned_sequence_length(scanned_seq, seq_length);
-	}
+        if (!options.text_only) {
+          scanned_seq =
+          allocate_scanned_sequence(seq_name, seq_name, pattern);
+          set_scanned_sequence_length(scanned_seq, seq_length);
+        }
 
         if (verbosity >= DUMP_VERBOSE) {
           fprintf(stderr, "Scoring forward strand.\n");
@@ -1002,8 +1002,8 @@ int main(int argc, char *argv[]) {
             options.motif_name,
             seq_name,
             options.pthresh,
-	    pssm,
-	    pv_lookup,
+            pssm,
+            pv_lookup,
             scanned_seq
           );
         }
