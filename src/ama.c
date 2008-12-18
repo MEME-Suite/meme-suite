@@ -171,10 +171,11 @@ int main(int argc, char *argv[]) {
 		"     --nostatus suppresses the process information\n"
 		"     --o-format [gff|cisml] output file format (default cisml)\n"
 		"     --print-bg <destination file> prints the background frequencies \n"
+		"       to the specified file\n"
 		"     --verbosity [1|2|3|4] (default 2)\n"
-		"     --scoring ['avg-odds','max-odds'] (default 'avg-odds')\n"
-		"     --z-scoring <int> z-scoring using the specified number of shuffles, \n"
-		"       set to 0 to disable (default 0)\n"
+		"     --scoring [avg-odds|max-odds] (default avg-odds)\n"
+		"     --z-scoring <int> computes the z-score using the specified number \n"
+		"       of shuffles, 0 disables z-scoring (default)\n"
 		"\n";
 
 	// Parse the command line.
@@ -574,7 +575,7 @@ int main(int argc, char *argv[]) {
 					fprintf(
             stderr,
             "%s too short for motif %s. Skip entry!\n",
-            get_seq_name(sequences[counter_sequence]), 
+            get_seq_name(sequences[counter_sequence]),
             motif_id
           );
 					continue;

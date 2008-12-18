@@ -3,7 +3,7 @@
 >
 <html>
 	<head>
-		<title>gomo - a motif search tool</title>
+		<title>GOMO - a Gene Ontology association tool for motifs</title>
 		<link href="./meme-suite.css" rel="stylesheet" type="text/css" />
 	</head>
 	<body>
@@ -20,13 +20,14 @@
       <p>
       <p>
     	The name <code>GOMO</code> stands for "Gene Ontology for Motifs."  
-    	The program searches in a set of ranked sequences (ranked by their score
-    	obtained by for example a motif scoring algorithm) for GO terms signiﬁcantly 
-    	associated with genes	appearing at the top of the ranked list.
+    	The program searches in a set of ranked genes for enriched GO terms
+    	associated with high ranking genes. The genes can be ranked, for example
+    	by applying a motif scoring algorithms on their upstream sequence.
 
-			The E-values for each GO-term are converted to q-values following the 
-			method of Benjamini and Hochberg (where "q-value" is defined as the minimal
-    	false discovery rate at which a given motif occurrence is deemed significant).
+			The E-values for each GO-term are computed and q-values are provided as well,
+			following the method of Benjamini and Hochberg (where "q-value" is defined 
+			as the minimal false discovery rate at which a given GO-term is 
+			deemed significant).
     
     	The program reports all GO terms that receive E-values smaller than a 
     	specified threshold.

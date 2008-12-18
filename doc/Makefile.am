@@ -111,6 +111,7 @@ if METAMEME
 METAMEME_XML = \
   options.xsl \
   alphtype.xml \
+  ama.xml \
   beadstring.xml \
   clustalw2phylip.xml \
   draw-mhmm.xml \
@@ -135,6 +136,7 @@ METAMEME_XML = \
 # Not included in distribution, but installed.
 METAMEME_BUILT_DOC = \
   alphtype.html \
+  ama.html \
   beadstring.html \
   clustalw2phylip.html \
   draw-mhmm.html \

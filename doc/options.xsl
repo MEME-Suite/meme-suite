@@ -713,4 +713,36 @@
     - Translate DNA in 6 frames.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='nostatus']">
+    <code>--nostatus</code>
+    -  suppresses the process information
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='ama' and @name='nobalance']">
+    <code>--nobalance </code>
+    - disables the averaging of complementary nucleotide 
+       background frequencies (AT and CG)
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='ama' and @name='o-format']">
+    <code>--o-format gff|cisml</code>
+    - output file format (default cisml)
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='ama' and @name='print-bg']">
+    <code>--print-bg <i>&lt;destination&gt;</i> </code>
+    - prints the background frequencies to the destination
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='ama' and @name='scoring']">
+    <code>--scoring avg-odds|max-odds </code>
+    - indicates if average of max odds should be used (default avg-odds)
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='ama' and @name='z-scoring']">
+    <code>--z-scoring <i>&lt;int&gt;</i></code>
+    - z-scoring uses the specified number of shuffles, 
+    0 disables z-scoring (default)
+  </xsl:template>
+  
 </xsl:stylesheet>
