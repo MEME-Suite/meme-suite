@@ -39,7 +39,7 @@
 
       <li> <code>--pi-zero</code> Estimate the percentage of the
       observed p-values that are drawn according to the null
-      hypothesis (known as pi<sub>0</sub> in the statistic
+      hypothesis (known as pi<sub>0</sub> in the statistics
       literature), and include this percentage in the FDR calculation.
       By default, a fixed pi-zero of 1 is used.</li>
 
@@ -48,8 +48,18 @@
       <li> <code>--bootstraps &lt;int&gt;</code> Number of bootstraps to
       perform when estimating pi-zero.  Default=1000.</li>
 
+      <li> <code>--header &lt;int&gt;</code> Skip the specified number
+      of lines at the beginning of the given file.  Default=0.</li>
+
+      <li> <code>--column &lt;int&gt;</code> Read the p-value from the
+      specified tab-delimited column number.  Columns are
+      indexed starting from 1.  Default=1.</li>
+
       <li> <code>--seed &lt;int&gt;</code> Set the seed for the random number
       generator. By default, the seed is set from the clock.</li>
+
+      <li> <code>--verbosity 0|1|2|3|4</code> Set the verbosity of 
+      output to stderr.  Default=2.</li>
 
       </ul>
 
