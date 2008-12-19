@@ -536,7 +536,10 @@
 
   <xsl:template match="command-option[@name='text']">
     <code>--text</code>
-    Limits output to plain text sent to standard out.
+    Limits output to plain text sent to standard out.  For FIMO, the
+    text output is unsorted, and q-values are not reported.  This mode
+    allows the program to search an arbitrarily large database,
+    because results are not stored in memory.
   </xsl:template>
 
   <xsl:template match="command-option[@name='trans-pseudo']">
