@@ -22,24 +22,20 @@
       binding event. The average binding affinity is calculated by 
       averaging the log-odds scores for all feasible binding 
       positions in a sequence, assuming a zero-order background 
-      model.
-      </p>
-      <p>
-      A z-score is reported if the z-scoring option is chosen and the number 
+      model. AMA reports a z-score rather than the average odds 
+      if the z-scoring option was chosen and the number 
       of random sequences used to calculate the z-score has been specified.
       </p>
       <p>  
-    	The program reports a score for each sequence in the sequence database.
-    	If a given motif has the <code>strand</code> feature set
-      to <code>+/-</code> (rather than <code>+</code>), then
-      <code>ama</code> will search both strands for occurrences.
-    	</p>
+    	The program reports a score for each motif and sequence 
+    	in the sequence database.
+      </p>
       </p>
 
       <p><b>Input:</b></p> 
       <ul> 
       <li>
-      <code>&lt;motifs&gt;</code> is a list of motifs, in 
+      <code>&lt;motif file&gt;</code> containing a list of motifs, in 
       <a href="meme-format.html">MEME format</a>.
       </li>
       <li>
@@ -57,9 +53,10 @@
       <b>Options:</b> 
       </p>
       <ul>
-    		<li><code>--bg <i>&lt;float&gt;</i></code>
-    - The mutation rate for sites in the
-    background model.  The default value is 1.
+    		<li><code>--bg 1|2|3</code>
+    - Source used to determine background frequencies
+      (1 = sequence file (default), 2 = motif file (meme),
+       2 = specified background file)
   </li>
     		<li><code>--bgfile <i>&lt;bfile&gt;</i></code> 
     - Read background frequencies from
@@ -86,7 +83,7 @@
     Do not score the reverse complement DNA strand.
   </li>
     		<li><code>--nostatus</code>
-    -  suppresses the process information
+    -  Suppresses the process information.
   </li>
     		<li><code>--o-format gff|cisml</code>
     - output file format (default cisml)
@@ -99,11 +96,11 @@
     The default level is 2.
   </li>
     		<li><code>--scoring avg-odds|max-odds </code>
-    - indicates if average of max odds should be used (default avg-odds)
+    - Indicates whether the average or the maximum odds should be calculated (default avg-odds)
   </li>
     		<li><code>--z-scoring <i>&lt;int&gt;</i></code>
-    - z-scoring uses the specified number of shuffles, 
-    0 disables z-scoring (default)
+    - Computes the z-score using the specified number 
+	  of shuffles, 0 disables z-scoring (default)
   </li>
    		</ul>
 		</div>

@@ -718,7 +718,7 @@
 
   <xsl:template match="command-option[@name='nostatus']">
     <code>--nostatus</code>
-    -  suppresses the process information
+    -  Suppresses the process information.
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='nobalance']">
@@ -730,6 +730,13 @@
   <xsl:template match="command-option[@program='ama' and @name='o-format']">
     <code>--o-format gff|cisml</code>
     - output file format (default cisml)
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='ama' and @name='bg']"> 
+    <code>--bg 1|2|3</code>
+    - Source used to determine background frequencies
+      (1 = sequence file (default), 2 = motif file (meme),
+       2 = specified background file)
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='bgfile']"> 
@@ -746,13 +753,13 @@
   
   <xsl:template match="command-option[@program='ama' and @name='scoring']">
     <code>--scoring avg-odds|max-odds </code>
-    - indicates if average of max odds should be used (default avg-odds)
+    - Indicates whether the average or the maximum odds should be calculated (default avg-odds)
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='z-scoring']">
     <code>--z-scoring <i>&lt;int&gt;</i></code>
-    - z-scoring uses the specified number of shuffles, 
-    0 disables z-scoring (default)
+    - Computes the z-score using the specified number 
+	  of shuffles, 0 disables z-scoring (default)
   </xsl:template>
   
 </xsl:stylesheet>
