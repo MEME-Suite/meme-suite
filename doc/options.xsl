@@ -732,6 +732,13 @@
     - output file format (default cisml)
   </xsl:template>
   
+  <xsl:template match="command-option[@program='ama' and @name='bgfile']"> 
+    <code>--bgfile <i>&lt;bfile&gt;</i></code> 
+    - Read background frequencies from
+    <code><i>&lt;bfile&gt;</i></code>. The default is to obtain frequencies
+    from the specified <i>&lt;sequence file&gt;</i>.
+  </xsl:template>
+  
   <xsl:template match="command-option[@program='ama' and @name='print-bg']">
     <code>--print-bg <i>&lt;destination&gt;</i> </code>
     - prints the background frequencies to the destination

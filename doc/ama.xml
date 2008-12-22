@@ -60,7 +60,7 @@
       </p>
       <ul>
     		<li><command-option name="bg"/></li>
-    		<li><command-option name="bgfile"/></li>
+    		<li><command-option program="ama" name="bgfile"/></li>
     		<li><command-option name="max-seq-length"/></li>
     		<li><command-option name="motif"/></li>
     		<li><command-option name="motif-pseudo"/></li>

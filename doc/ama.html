@@ -6,7 +6,7 @@
 	</head>
 	<body>
 		<div id="main">
-			<script src="./meme-suite-logo.js" type="text/javascript">&gt;</script>
+			<script src="./meme-suite-logo.js" type="text/javascript"><![CDATA[>]]></script>
 			<p><b>Usage:</b></p>
       <p>
 			<code>ama [options] &lt;motif file&gt; &lt;sequence file&gt;</code>
@@ -20,7 +20,7 @@
     	The program searches a set of sequences for occurrences
       of known motifs, treating each position in the sequence as a possible
       binding event. The average binding affinity is calculated by 
-      averaging the log likelihood ratio scores for all feasible binding 
+      averaging the log-odds scores for all feasible binding 
       positions in a sequence, assuming a zero-order background 
       model.
       </p>
@@ -57,18 +57,14 @@
       <b>Options:</b> 
       </p>
       <ul>
-    		<li><code>--bg 1|2|3</i></code>
-       - Source used to determine background frequencies:
-       1=sequence file (default), 2=motif file (meme only),
-       3=specified background file.
+    		<li><code>--bg <i>&lt;float&gt;</i></code>
+    - The mutation rate for sites in the
+    background model.  The default value is 1.
   </li>
     		<li><code>--bgfile <i>&lt;bfile&gt;</i></code> 
     - Read background frequencies from
-    <code><i>&lt;bfile&gt;</i></code>.  The default is to use
-    the frequencies given in the motif file.
-    If the argument is the keyword <code>motif-file</code>, then the frequencies
-    will be taken from the motif file.
-    (only applied when --bg 2 --i-format 1)
+    <code><i>&lt;bfile&gt;</i></code>. The default is to obtain frequencies
+    from the specified <i>&lt;sequence file&gt;</i>.
   </li>
     		<li><code>--max-seqlength <code><i>&lt;max&gt;</i></code></code>
     - Set the maximum length allowed for input sequences.
@@ -96,15 +92,14 @@
     - output file format (default cisml)
   </li>
     		<li><code>--print-bg <i>&lt;destination&gt;</i></code>
-    - Prints the background frequencies to the destination.
+    - prints the background frequencies to the destination
   </li>
     		<li><code>--verbosity 1|2|3|4</code>
     - Set the verbosity of status reports to standard error.
     The default level is 2.
   </li>
     		<li><code>--scoring avg-odds|max-odds </code>
-    - indicates if average- or maximum-odds (likelihood ratio) 
-    should be used (default avg-odds).
+    - indicates if average of max odds should be used (default avg-odds)
   </li>
     		<li><code>--z-scoring <i>&lt;int&gt;</i></code>
     - z-scoring uses the specified number of shuffles, 

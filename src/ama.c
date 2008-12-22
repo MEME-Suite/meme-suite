@@ -43,15 +43,15 @@
 
 #include "ama_scan.h"
 
-const int GFF_FORMAT=0;   	// GFF file format
-const int CISML_FORMAT=1; 	// cisML file format
+const int GFF_FORMAT = 0; // GFF file format
+const int CISML_FORMAT = 1; // cisML file format
 
-const int MEME_FORMAT=1; 	// input format is meme
-const int TAMO_FORMAT=2; 	// input format is tamo
+const int MEME_FORMAT = 1; // input format is meme
+const int TAMO_FORMAT = 2; // input format is tamo
 
-const int SEQUENCE_BG=1; 	// background frequencies taken from sequence file
-const int MOTIF_BG=2; 		// background frequencies taken from motif file
-const int FILE_BG=3; 		// background frequencies taken from specified file
+const int SEQUENCE_BG = 1; // background frequencies taken from sequence file
+const int MOTIF_BG = 2; // background frequencies taken from motif file
+const int FILE_BG = 3; // background frequencies taken from specified file
 char* program_name = NULL;
 
 // Nucleotide alphabet order as in motif.h
@@ -61,39 +61,38 @@ extern char alphabet[];
 // to avoid linking issues
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-
 /**********************************************************************
-  print_score()
+ print_score()
 
-  outputs the scores in a gff format
+ outputs the scores in a gff format
  **********************************************************************/
-void print_score(char* program_name,
-		CISML_T* 	cisml,
-		FILE*   	gff_file)
-{
+void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
 
 	// iterate over all patterns
 	int num_patterns = get_cisml_num_patterns(cisml);
 	if (num_patterns > 0) {
 		PATTERN_T **patterns = get_cisml_patterns(cisml);
 		int i = 0;
-		for(i = 0; i < num_patterns; ++i) {
+		for (i = 0; i < num_patterns; ++i) {
 			// iterate over all sequences
 			int num_seq = 0;
 			num_seq = get_pattern_num_scanned_sequences(patterns[i]);
-			SCANNED_SEQUENCE_T **sequences = get_pattern_scanned_sequences(patterns[i]);
+			SCANNED_SEQUENCE_T **sequences = get_pattern_scanned_sequences(
+					patterns[i]);
 			int j = 0;
-			for(j = 0; j < num_seq; ++j) {
+			for (j = 0; j < num_seq; ++j) {
 				double score = 0.0;
 
 				if (has_scanned_sequence_pvalue(sequences[j])) {
 					score = get_scanned_sequence_score(sequences[j]);
 				}
-				fprintf(gff_file, "%s", get_scanned_sequence_accession(sequences[j]));
+				fprintf(gff_file, "%s", get_scanned_sequence_accession(
+						sequences[j]));
 				fprintf(gff_file, "\t%s", program_name);
 				fprintf(gff_file, "\tsequence");
 				fprintf(gff_file, "\t1"); // Start
-				fprintf(gff_file, "\t%d", get_scanned_sequence_length(sequences[j])); // End
+				fprintf(gff_file, "\t%d", get_scanned_sequence_length(
+						sequences[j])); // End
 				fprintf(gff_file, "\t%g", score); // Score
 				fprintf(gff_file, "\t."); // Strand
 				fprintf(gff_file, "\t."); // Frame
@@ -109,7 +108,7 @@ void print_score(char* program_name,
 int main(int argc, char *argv[]) {
 	char* bg_filename = NULL;
 	int max_seq_length = MAX_SEQ;
-	char* seq_name = NULL;      // Use this sequence name in the output.
+	char* seq_name = NULL; // Use this sequence name in the output.
 	STRING_LIST_T* selected_motifs = NULL;
 	double pseudocount = 0.01;
 	int output_format = CISML_FORMAT;
@@ -122,7 +121,7 @@ int main(int argc, char *argv[]) {
 	char* print_bg = NULL;
 	BOOLEAN_T balance_bf = TRUE;
 	BOOLEAN_T status = TRUE;
-	BOOLEAN_T scan_both_strands  = TRUE;
+	BOOLEAN_T scan_both_strands = TRUE;
 	clock_t c0, c1; /* measuring cpu_time */
 	CISML_T *cisml;
 	int i;
@@ -131,37 +130,27 @@ int main(int argc, char *argv[]) {
 	 **********************************************/
 
 	const int num_options = 15;
-	cmdoption const motif_scan_options[] = {
-		{"bgfile", REQUIRED_VALUE},
-		{"bg", REQUIRED_VALUE},
-		{"i-format",REQUIRED_VALUE},
-		{"max-seq-length", REQUIRED_VALUE},
-		{"motif", REQUIRED_VALUE},
-		{"motif-pseudo", REQUIRED_VALUE},
-		{"qvalue", NO_VALUE},
-		{"nobalance",NO_VALUE},
-		{"nostatus", NO_VALUE},
-		{"norc", NO_VALUE},
-		{"o-format", REQUIRED_VALUE},
-		{"print-bg", REQUIRED_VALUE},
-		{"scoring", REQUIRED_VALUE},
-		{"verbosity", REQUIRED_VALUE},
-		{"z-scoring", REQUIRED_VALUE}
-	};
+	cmdoption const motif_scan_options[] = { { "bgfile", REQUIRED_VALUE }, {
+			"bg", REQUIRED_VALUE }, { "i-format", REQUIRED_VALUE }, {
+			"max-seq-length", REQUIRED_VALUE }, { "motif", REQUIRED_VALUE }, {
+			"motif-pseudo", REQUIRED_VALUE }, { "qvalue", NO_VALUE }, {
+			"nobalance", NO_VALUE }, { "nostatus", NO_VALUE }, { "norc",
+			NO_VALUE }, { "o-format", REQUIRED_VALUE }, { "print-bg",
+			REQUIRED_VALUE }, { "scoring", REQUIRED_VALUE }, { "verbosity",
+			REQUIRED_VALUE }, { "z-scoring", REQUIRED_VALUE } };
 
 	int option_index = 0;
 
 	// Define the usage message.
-	char usage[] =
-		"USAGE: ama [options] <motif file> <sequence file>\n"
+	char usage[] = "USAGE: ama [options] <motif file> <sequence file>\n"
 		"\n"
 		"   Options:\n"
 		"     --bg [1|2|3] source used to determine background frequencies\n"
 		"       (1=sequence file (default), 2 motif file (meme only),\n"
 		"       3 specified background file)\n"
-		"     --bgfile <background> file containing background frequencies\n"
-		"       (only applied when --bg 2 --i-format 1) \n"
-		"     --i-format [meme|tamo] format of input motif file (default meme)\n"
+		"     --bgfile <bfile> Read background frequencies from <bfile>.\n"
+		"       The default is to obtain frequencies from the specified\n"
+		"       <sequence file>.\n"
 		"     --max-seq-length <int> (default=1e6)\n"
 		"     --motif <id> (default=all)\n"
 		"     --motif-pseudo <float> (default=0.01)\n"
@@ -193,75 +182,64 @@ int main(int argc, char *argv[]) {
 		c = simple_getopt(&option_name, &option_value, &option_index);
 		if (c == 0) {
 			break;
-		}
-		else if (c < 0) {
+		} else if (c < 0) {
 			(void) simple_getopterror(&message);
 			die("Error processing command line options (%s)\n", message);
 		}
-		if (strcmp(option_name, "bgfile") == 0){
+		if (strcmp(option_name, "bgfile") == 0) {
 			bg_filename = option_value;
-		}
-		else if (strcmp(option_name, "bg") == 0){
-			if (atoi(option_value)==SEQUENCE_BG)
+		} else if (strcmp(option_name, "bg") == 0) {
+			if (atoi(option_value) == SEQUENCE_BG)
 				background = SEQUENCE_BG;
-			else if (atoi(option_value)==MOTIF_BG)
+			else if (atoi(option_value) == MOTIF_BG)
 				background = MOTIF_BG;
-			else if (atoi(option_value)==FILE_BG)
+			else if (atoi(option_value) == FILE_BG)
 				background = FILE_BG;
-		}
-		else if (strcmp(option_name, "max-seq-length") == 0) {
+		} else if (strcmp(option_name, "max-seq-length") == 0) {
 			max_seq_length = atoi(option_value);
-		}
-		else if (strcmp(option_name, "nobalance") == 0){
+		} else if (strcmp(option_name, "nobalance") == 0) {
 			balance_bf = FALSE;
-		}
-		else if (strcmp(option_name, "nostatus") == 0){
+		} else if (strcmp(option_name, "nostatus") == 0) {
 			status = FALSE;
-		}
-		else if (strcmp(option_name, "norc") == 0){
+		} else if (strcmp(option_name, "norc") == 0) {
 			scan_both_strands = FALSE;
-		}
-		else if (strcmp(option_name, "motif") == 0){
+		} else if (strcmp(option_name, "motif") == 0) {
 			if (selected_motifs == NULL) {
 				selected_motifs = new_string_list();
 			}
 			add_string(option_value, selected_motifs);
-		}
-		else if (strcmp(option_name, "motif-pseudo") == 0){
+		} else if (strcmp(option_name, "motif-pseudo") == 0) {
 			pseudocount = atof(option_value);
-		}
-		else if (strcmp(option_name, "o-format") == 0) {
-			if (strcmp(option_value,"gff")== 0)
+		} else if (strcmp(option_name, "o-format") == 0) {
+			if (strcmp(option_value, "gff") == 0)
 				output_format = GFF_FORMAT;
-			else if (strcmp(option_value,"cisml")== 0)
+			else if (strcmp(option_value, "cisml") == 0)
 				output_format = CISML_FORMAT;
-			else{
+			else {
 				if (verbosity >= NORMAL_VERBOSE)
-					fprintf(stderr, "Output format not known. Use standard instead (cisML)\n");
+					fprintf(stderr,
+							"Output format not known. Use standard instead (cisML)\n");
 				output_format = CISML_FORMAT;
 			}
-		}
-		else if (strcmp(option_name, "verbosity") == 0){
+		} else if (strcmp(option_name, "verbosity") == 0) {
 			verbosity = atoi(option_value);
-		}
-		else if (strcmp(option_name, "scoring") == 0){
-			if (strcmp(option_value,"max-odds"))
+		} else if (strcmp(option_name, "scoring") == 0) {
+			if (strcmp(option_value, "max-odds"))
 				scoring = MAX_ODDS;
-			else if (strcmp(option_value,"avg-odds"))
+			else if (strcmp(option_value, "avg-odds"))
 				scoring = AVG_ODDS;
 			else
 				die("Specified scoring scheme not known \n", message);
-		}
-		else if (strcmp(option_name, "z-scoring") == 0){
+		} else if (strcmp(option_name, "z-scoring") == 0) {
 			zscoring = atoi(option_value);
 		}
-		else if (strcmp(option_name, "i-format") == 0){
-			if (strcmp(option_value,"tamo")==0)
+		// tamo format is not encouraged
+		else if (strcmp(option_name, "i-format") == 0) {
+			if (strcmp(option_value, "tamo") == 0)
 				input_format = TAMO_FORMAT;
-			else if (strcmp(option_value,"meme")==0)
+			else if (strcmp(option_value, "meme") == 0)
 				input_format = MEME_FORMAT;
-		}
-		else if (strcmp(option_name, "print-bg") == 0){
+		} else if (strcmp(option_name, "print-bg") == 0) {
 			print_bg = option_value;
 		}
 	}
@@ -297,43 +275,29 @@ int main(int argc, char *argv[]) {
 	ARRAY_T* rev_bg_freqs = NULL;
 	BOOLEAN_T read_file = FALSE;
 
-	if (input_format == MEME_FORMAT){
+	if (input_format == MEME_FORMAT) {
 		// Assume MEME XML file.
-		read_file = read_meme_xml_file(
-				motif_filename,
-				bg_filename,
-				pseudocount,
-				&num_motifs,
-				motifs,
-				&motif_occurrences,
-				&has_reverse_strand,
-				&bg_freqs
-		);
+		read_file = read_meme_xml_file(motif_filename, bg_filename,
+				pseudocount, &num_motifs, motifs, &motif_occurrences,
+				&has_reverse_strand, &bg_freqs);
 
 		if (read_file == FALSE) {
 			// Wasn't MEME XML, try old file format.
-			read_meme_file(
-					motif_filename,
-					bg_filename,
-					pseudocount,
-					&num_motifs,
-					motifs,
-					&motif_occurrences,
-					&has_reverse_strand,
-					&bg_freqs
-				      );
+			read_meme_file(motif_filename, bg_filename, pseudocount,
+					&num_motifs, motifs, &motif_occurrences,
+					&has_reverse_strand, &bg_freqs);
 		}
-	} else if (input_format == TAMO_FORMAT){
+	} else if (input_format == TAMO_FORMAT) {
 		// read in tamo formatted file
 		MOTIF_T* m = NULL;
 		read_tamo(motif_filename, pseudocount, &num_motifs, &m);
 		int l;
-		int max_motifs = min(num_motifs,MAX_MOTIFS);
-		for (l=0;l < max_motifs;++l){
-			copy_motif(&(m[l]),&(motifs[l]));
+		int max_motifs = min(num_motifs, MAX_MOTIFS);
+		for (l = 0; l < max_motifs; ++l) {
+			copy_motif(&(m[l]), &(motifs[l]));
 		}
-		for (l=num_motifs;l>0;--l){
-			free_motif(&(m[l-1]));
+		for (l = num_motifs; l > 0; --l) {
+			free_motif(&(m[l - 1]));
 		}
 	}
 
@@ -341,7 +305,7 @@ int main(int argc, char *argv[]) {
 	free_string_list(motif_occurrences);
 
 	// make reverse complements.
-	if (scan_both_strands == TRUE){
+	if (scan_both_strands == TRUE) {
 		num_motifs_after_rc = num_motifs;
 		add_reverse_complements(&num_motifs_after_rc, motifs);
 		assert(num_motifs_after_rc == (2 * num_motifs));
@@ -350,69 +314,66 @@ int main(int argc, char *argv[]) {
 	/**************************************************************
 	 * Determine number of sequences to scan if not already determined
 	 **************************************************************/
-	if (num_of_seqs == -1){
+	if (num_of_seqs == -1) {
 		// Open the FASTA file for reading.
 		FILE* fasta_file = NULL;
-		if (open_file(fasta_filename, "r", FALSE, "FASTA",
-					"sequences", &fasta_file) == 0) {
+		if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences",
+				&fasta_file) == 0) {
 			die("Couldn't open the file %s.\n", fasta_filename);
 		}
 
 		// Read the FASTA file one sequence at a time.
 		SEQ_T* sequence = NULL;
 		++num_of_seqs;
-		while (read_one_fasta(fasta_file, max_seq_length, &sequence)){
+		while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
 			++num_of_seqs;
 		}
 	}
 
 	if (verbosity >= NORMAL_VERBOSE) {
-		fprintf(stderr,
-				"Number of sequences in file %d.\n",
-				num_of_seqs
-			   );
+		fprintf(stderr, "Number of sequences in file %d.\n", num_of_seqs);
 	}
 
-	double workalltogether = num_of_seqs*num_motifs;
+	double workalltogether = num_of_seqs * num_motifs;
 
 	/**************************************************************
 	 * Get background frequencies as required
 	 **************************************************************/
-	if (bg_freqs == NULL){
+	if (bg_freqs == NULL) {
 		/* Allocate the background array. */
 		bg_freqs = allocate_array(get_alph_size(ALL_SIZE));
 	}
-	if (background == SEQUENCE_BG){
+	if (background == SEQUENCE_BG) {
 		// take background from sequence file
 		if (verbosity >= NORMAL_VERBOSE) {
-			fprintf(stderr,
+			fprintf(
+					stderr,
 					"Compute background frequencies from sequence file (%d sequences).\n",
-					num_of_seqs
-				   );
+					num_of_seqs);
 		}
 		// Open the FASTA file for reading.
 		FILE* seq_file = NULL;
-		if (open_file(fasta_filename, "r", FALSE, "FASTA",
-					"sequences", &seq_file) == 0) {
+		if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences",
+				&seq_file) == 0) {
 			die("Couldn't open the file %s.\n", fasta_filename);
 		}
 		// Read the FASTA file one sequence at a time.
 		SEQ_T* sequence = NULL;
-		double a_freq=0.0;
-		double c_freq=0.0;
-		double g_freq=0.0;
-		double t_freq=0.0;
-		int j,c = 0;
+		double a_freq = 0.0;
+		double c_freq = 0.0;
+		double g_freq = 0.0;
+		double t_freq = 0.0;
+		int j, c = 0;
 		num_of_seqs = 0;
 		while (read_one_fasta(seq_file, max_seq_length, &sequence)) {
-			for (j=0;j<get_seq_length(sequence);++j){
-				if (toupper(get_seq_char(j,sequence))=='A')
+			for (j = 0; j < get_seq_length(sequence); ++j) {
+				if (toupper(get_seq_char(j, sequence)) == 'A')
 					++a_freq;
-				else if (toupper(get_seq_char(j,sequence))=='C')
+				else if (toupper(get_seq_char(j, sequence)) == 'C')
 					++c_freq;
-				else if (toupper(get_seq_char(j,sequence))=='G')
+				else if (toupper(get_seq_char(j, sequence)) == 'G')
 					++g_freq;
-				else if (toupper(get_seq_char(j,sequence))=='T')
+				else if (toupper(get_seq_char(j, sequence)) == 'T')
 					++t_freq;
 				++c;
 			}
@@ -420,66 +381,67 @@ int main(int argc, char *argv[]) {
 		}
 		int index = 0;
 		index = alphabet_index('A', alphabet);
-		set_array_item(index, a_freq/c, bg_freqs);
+		set_array_item(index, a_freq / c, bg_freqs);
 		index = alphabet_index('C', alphabet);
-		set_array_item(index, c_freq/c, bg_freqs);
+		set_array_item(index, c_freq / c, bg_freqs);
 		index = alphabet_index('G', alphabet);
-		set_array_item(index, g_freq/c, bg_freqs);
+		set_array_item(index, g_freq / c, bg_freqs);
 		index = alphabet_index('T', alphabet);
-		set_array_item(index, t_freq/c, bg_freqs);
+		set_array_item(index, t_freq / c, bg_freqs);
 		fclose(seq_file);
 
 		//	  set_cisml_background_file(cisml, fasta_filename);
 
 		/* Compute values for ambiguous characters. */
 		fill_in_ambiguous_chars(FALSE, bg_freqs);
-	} else if (background == FILE_BG){
+	} else if (background == FILE_BG) {
 		// take background from specified file
-		if (bg_filename != NULL){
+		if (bg_filename != NULL) {
 			bg_freqs = read_background_file(bg_filename);
 			set_cisml_background_file(cisml, bg_filename);
 		} else {
-			fprintf(stderr,"Need to specify a background sequence file!");
+			fprintf(stderr, "Need to specify a background sequence file!");
 			exit(1);
 		}
 		if (verbosity >= NORMAL_VERBOSE) {
 			fprintf(stderr,
 					"Take background frequencies from background file (%s).\n",
-					bg_filename
-				   );
+					bg_filename);
 		}
-	} else if (background == MOTIF_BG){
+	} else if (background == MOTIF_BG) {
 		// take background from motif (already done when meme)
 		if (verbosity >= NORMAL_VERBOSE) {
 			fprintf(stderr,
 					"Take background frequencies from motif file (%s).\n",
-					motif_filename
-				   );
+					motif_filename);
 		}
-		if (input_format == TAMO_FORMAT){
-			fprintf(stderr,"--bg 2 option invalid. The TAMO file format does not contain background frequencies!");
+		if (input_format == TAMO_FORMAT) {
+			fprintf(
+					stderr,
+					"--bg 2 option invalid. The TAMO file format does not contain background frequencies!");
 			exit(1);
 		}
 		//	  set_cisml_background_file(cisml, motif_filename);
 	}
 
 	// balance (average) bg frequencies for complementary nucleotides
-	if (balance_bf){
+	if (balance_bf) {
 		balance_complementary_dna_freqs(bg_freqs);
 	}
 
 	// create reverse complement background frequencies for reverse strand scanning
-	if (scan_both_strands){
+	if (scan_both_strands) {
 		rev_bg_freqs = allocate_array(get_array_length(bg_freqs));
-		complement_dna_freqs(bg_freqs,rev_bg_freqs);
+		complement_dna_freqs(bg_freqs, rev_bg_freqs);
 	}
 
 	// print background frequencies as requested
-	if (print_bg != NULL){
-		FILE *bgFilePtr = fopen(print_bg, "w");  /* Open in write mode */
+	if (print_bg != NULL) {
+		FILE *bgFilePtr = fopen(print_bg, "w"); /* Open in write mode */
 		fprintf(bgFilePtr, "# Using nucleotide alphabet (%s).\n", alphabet);
-		for (i=0;i<strlen(get_alphabet(FALSE));++i){
-			fprintf(bgFilePtr,"%c %g\n",alphabet[i],get_array_item(i,bg_freqs));
+		for (i = 0; i < strlen(get_alphabet(FALSE)); ++i) {
+			fprintf(bgFilePtr, "%c %g\n", alphabet[i], get_array_item(i,
+					bg_freqs));
 		}
 
 		fclose(bgFilePtr);
@@ -490,9 +452,10 @@ int main(int argc, char *argv[]) {
 	 **************************************************************/
 	int motif_index;
 	for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-		convert_to_odds_matrix( &(motifs[motif_index]), bg_freqs);
+		convert_to_odds_matrix(&(motifs[motif_index]), bg_freqs);
 		if (scan_both_strands)
-			convert_to_odds_matrix( &(motifs[num_motifs+motif_index]), rev_bg_freqs);
+			convert_to_odds_matrix(&(motifs[num_motifs + motif_index]),
+					rev_bg_freqs);
 	}
 
 	/**************************************************************
@@ -501,23 +464,19 @@ int main(int argc, char *argv[]) {
 	int counter_motif = 0;
 
 	if (verbosity >= NORMAL_VERBOSE) {
-		fprintf(stderr,
-				"Number of motifs in file %d.\n",
-				num_motifs
-		       );
+		fprintf(stderr, "Number of motifs in file %d.\n", num_motifs);
 	}
 
 	if (status)
-		fprintf(stderr,"Processed: 0.0 %% \r");
-
+		fprintf(stderr, "Processed: 0.0 %% \r");
 
 	/**************************************************************
 	 * Read in all sequences
 	 **************************************************************/
 	// Open the FASTA file for reading.
 	FILE* fasta_file = NULL;
-	if (open_file(fasta_filename, "r", FALSE, "FASTA",
-				"sequences", &fasta_file) == 0) {
+	if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences", &fasta_file)
+			== 0) {
 		die("Couldn't open the file %s.\n", fasta_filename);
 	}
 
@@ -528,7 +487,7 @@ int main(int argc, char *argv[]) {
 	int seqchunk = 100;
 
 	while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
-		if ((seq_counter % seqchunk)==0){
+		if ((seq_counter % seqchunk) == 0) {
 			Resize(sequences, seq_counter+seqchunk, SEQ_T*);
 		}
 		sequences[seq_counter++] = sequence;
@@ -556,37 +515,31 @@ int main(int argc, char *argv[]) {
 		add_cisml_pattern(cisml, pattern);
 
 		if (verbosity >= HIGH_VERBOSE) {
-			fprintf(
-					stderr,
-					"Using motif %s of width %d.\n",
-					motif_id,
-					motif->length
-			       );
+			fprintf(stderr, "Using motif %s of width %d.\n", motif_id,
+					motif->length);
 		}
 
-		if ((selected_motifs == NULL) || (have_string(bare_motif_id, selected_motifs) == TRUE)) {
+		if ((selected_motifs == NULL) || (have_string(bare_motif_id,
+				selected_motifs) == TRUE)) {
 			// Read the FASTA file one sequence at a time.
 			SEQ_T* sequence = NULL;
 
 			int counter_sequence;
-			for (counter_sequence = 0; counter_sequence<seq_counter;++counter_sequence){
+			for (counter_sequence = 0; counter_sequence < seq_counter; ++counter_sequence) {
 				// check if sequence has sufficient length for the motif
-				if (get_seq_length(sequences[counter_sequence])<motif->length){
-					fprintf(
-            stderr,
-            "%s too short for motif %s. Skip entry!\n",
-            get_seq_name(sequences[counter_sequence]),
-            motif_id
-          );
+				if (get_seq_length(sequences[counter_sequence]) < motif->length) {
+					fprintf(stderr, "%s too short for motif %s. Skip entry!\n",
+							get_seq_name(sequences[counter_sequence]), motif_id);
 					continue;
 				}
 				sequence = copy_sequence(sequences[counter_sequence]);
 				char* seq_name = get_seq_name(sequence);
 
 				// Create a scanned_sequence record and save it in the pattern.
-				SCANNED_SEQUENCE_T *scanned_seq =
-					allocate_scanned_sequence(seq_name, seq_name, pattern);
-				set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
+				SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(
+						seq_name, seq_name, pattern);
+				set_scanned_sequence_length(scanned_seq, get_seq_length(
+						sequence));
 
 				MOTIF_T* rev_motif = NULL;
 				if (scan_both_strands) {
@@ -594,22 +547,24 @@ int main(int argc, char *argv[]) {
 				}
 
 				// scan the sequence using average/maximum motif affinity
-				ama_sequence_scan(sequence, motif, rev_motif, scoring, zscoring, scanned_seq, scan_both_strands);
+				ama_sequence_scan(sequence, motif, rev_motif, scoring,
+						zscoring, scanned_seq, scan_both_strands);
 
 				free_seq(sequence);
 				sequence = NULL;
 
-				if (status && (counter_sequence % 50)==0)
-					fprintf(stderr, "Processed: %3.1f %% \r",(num_of_seqs*counter_motif+counter_sequence)*100/(workalltogether));
-			}  // All sequences parsed
+				if (status && (counter_sequence % 50) == 0)
+					fprintf(stderr, "Processed: %3.1f %% \r", (num_of_seqs
+							* counter_motif + counter_sequence) * 100
+							/ (workalltogether));
+			} // All sequences parsed
 
 			//    	// If q-value option "on" replace p-values by q-values in site list.
 			//    	if (compute_qvalues) {
 			//    		pattern_calculate_qvalues(pattern);
 			//		}
 			++counter_motif;
-		}
-		else {
+		} else {
 			if (verbosity >= NORMAL_VERBOSE) {
 				fprintf(stderr, "Skipping motif %s.\n", motif_id);
 			}
@@ -621,7 +576,7 @@ int main(int argc, char *argv[]) {
 
 	// output results
 	if (output_format == GFF_FORMAT)
-		print_score(program_name,cisml,stdout);
+		print_score(program_name, cisml, stdout);
 	else if (output_format == CISML_FORMAT)
 		print_cisml(stdout, cisml, TRUE, NULL, FALSE);
 	else
@@ -640,18 +595,18 @@ int main(int argc, char *argv[]) {
 	free_cisml(cisml);
 	free_string_list(selected_motifs);
 
-	for (i=seq_counter;i>0;--i){
-		free_seq(sequences[i-1]);
+	for (i = seq_counter; i > 0; --i) {
+		free_seq(sequences[i - 1]);
 	}
 	myfree(sequences);
-
 
 	// measure time
 	if (verbosity >= NORMAL_VERBOSE) { // starting time
 		c1 = clock();
-		fprintf (stderr,"cycles (CPU);            %ld cycles\n", (long) c1);
-		fprintf (stderr,"elapsed CPU time:        %f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
+		fprintf(stderr, "cycles (CPU);            %ld cycles\n", (long) c1);
+		fprintf(stderr, "elapsed CPU time:        %f seconds\n", (float) (c1
+				- c0) / CLOCKS_PER_SEC);
 	}
 
-	return(0);
+	return (0);
 }
