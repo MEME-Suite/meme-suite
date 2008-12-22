@@ -130,14 +130,23 @@ int main(int argc, char *argv[]) {
 	 **********************************************/
 
 	const int num_options = 15;
-	cmdoption const motif_scan_options[] = { { "bgfile", REQUIRED_VALUE }, {
-			"bg", REQUIRED_VALUE }, { "i-format", REQUIRED_VALUE }, {
-			"max-seq-length", REQUIRED_VALUE }, { "motif", REQUIRED_VALUE }, {
-			"motif-pseudo", REQUIRED_VALUE }, { "qvalue", NO_VALUE }, {
-			"nobalance", NO_VALUE }, { "nostatus", NO_VALUE }, { "norc",
-			NO_VALUE }, { "o-format", REQUIRED_VALUE }, { "print-bg",
-			REQUIRED_VALUE }, { "scoring", REQUIRED_VALUE }, { "verbosity",
-			REQUIRED_VALUE }, { "z-scoring", REQUIRED_VALUE } };
+	cmdoption const motif_scan_options[] = {
+		{ "bgfile", REQUIRED_VALUE },
+		{"bg", REQUIRED_VALUE },
+		{ "i-format", REQUIRED_VALUE },
+		{ "max-seq-length", REQUIRED_VALUE },
+		{ "motif", REQUIRED_VALUE },
+		{ "motif-pseudo", REQUIRED_VALUE },
+		{ "qvalue", NO_VALUE },
+		{ "nobalance", NO_VALUE },
+		{ "nostatus", NO_VALUE },
+		{ "norc", NO_VALUE },
+		{ "o-format", REQUIRED_VALUE },
+		{ "print-bg", REQUIRED_VALUE },
+		{ "scoring", REQUIRED_VALUE },
+		{ "verbosity", REQUIRED_VALUE },
+		{ "z-scoring", REQUIRED_VALUE }
+	};
 
 	int option_index = 0;
 
@@ -346,8 +355,7 @@ int main(int argc, char *argv[]) {
 	if (background == SEQUENCE_BG) {
 		// take background from sequence file
 		if (verbosity >= NORMAL_VERBOSE) {
-			fprintf(
-					stderr,
+			fprintf(stderr,
 					"Compute background frequencies from sequence file (%d sequences).\n",
 					num_of_seqs);
 		}
