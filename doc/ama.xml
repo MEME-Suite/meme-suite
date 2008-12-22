@@ -32,9 +32,6 @@
       </p>
       <p>  
     	The program reports a score for each sequence in the sequence database.
-    	If a given motif has the <code>strand</code> feature set
-      to <code>+/-</code> (rather than <code>+</code>), then
-      <code>ama</code> will search both strands for occurrences.
     	</p>
       </p>
 
