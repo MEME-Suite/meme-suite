@@ -19,18 +19,19 @@
       <p>
       <p>
     	The name <code>AMA</code> stands for "Average Motif Affinity."  
-    	The program searches a set of sequences for occurrences
-      of known motifs, treating each position in the sequence as a possible
-      binding event. The average binding affinity is calculated by 
-      averaging the log-odds scores for all feasible binding 
-      positions in a sequence, assuming a zero-order background 
-      model. AMA reports a z-score rather than the average odds 
-      if the z-scoring option was chosen and the number 
-      of random sequences used to calculate the z-score has been specified.
+    	The program scores a set of sequences given known motifs, 
+    	treating each position in the sequence as a possible
+        binding event. The score is calculated by averaging the log-odds scores 
+        for all feasible binding events in the given sequence and its reverse strand,
+        assuming a zero-order background model.
+        AMA reports a z-score rather than the average odds 
+        if the z-scoring option was chosen and the number 
+        of random sequences required to calculate the z-score has been specified.
       </p>
       <p>  
-    	The program reports a score for each motif and sequence 
-    	in the sequence database.
+    	The program reports a score for each sequence in the sequence database.
+    	In case the motif file contains more than one motif all motifs will be processed
+    	consecutively.
       </p>
       </p>
 
