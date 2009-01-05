@@ -332,7 +332,7 @@
   <xsl:template match="command-option[@name='motif-pseudo']">
     <code>--motif-pseudo <i>&lt;float&gt;</i></code>
     - A pseudocount to be added to each count in the motif matrix,
-    after first multiplying by the corresponding background frequency.
+    after first multiplying by the corresponding background frequency (default=0.1).
   </xsl:template>
 
   <xsl:template match="command-option[@name='no-pvalue']">
