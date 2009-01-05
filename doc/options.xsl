@@ -736,7 +736,7 @@
     <code>--bg 1|2|3</code>
     - Source used to determine background frequencies
       (1 = sequence file (default), 2 = meme motif file,
-       2 = specified background file)
+       3 = specified background file)
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='bgfile']"> 
