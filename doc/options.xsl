@@ -352,12 +352,12 @@
 
   <xsl:template match="command-option[@name='norc']">
     <code>--norc</code>
-    Do not score the reverse complement DNA strand.
+    - Do not score the reverse complement DNA strand.
   </xsl:template>
 
   <xsl:template match="command-option[@name='no-search']">
     <code>--no-search</code>
-    This option turns off the search phase of <code>beadstring</code>.
+    - This option turns off the search phase of <code>beadstring</code>.
     The HMM will be stored if the <code>--model</code> option is specified.
   </xsl:template>
 
@@ -393,7 +393,7 @@
 
   <xsl:template match="command-option[@name='order']">
     <code>--order <i>&lt;string&gt;</i></code>
-    The given string specifies the order and spacing of the motifs within the
+    - The given string specifies the order and spacing of the motifs within the
     model, and has the format "l=n=l=n=...=l=n=l", where "l" is the
     length of a region between motifs, and "n" is a motif index. Thus,
     for example, the string "34=3=17=2=5" specifies a two-motif linear
@@ -723,7 +723,7 @@
   
   <xsl:template match="command-option[@program='ama' and @name='nobalance']">
     <code>--nobalance </code>
-    - disables the averaging of complementary nucleotide 
+    - Disables the averaging of complementary nucleotide 
        background frequencies (AT and CG)
   </xsl:template>
   
@@ -735,7 +735,7 @@
   <xsl:template match="command-option[@program='ama' and @name='bg']"> 
     <code>--bg 1|2|3</code>
     - Source used to determine background frequencies
-      (1 = sequence file (default), 2 = motif file (meme),
+      (1 = sequence file (default), 2 = meme motif file,
        2 = specified background file)
   </xsl:template>
   
@@ -748,7 +748,7 @@
   
   <xsl:template match="command-option[@program='ama' and @name='print-bg']">
     <code>--print-bg <i>&lt;destination&gt;</i> </code>
-    - prints the background frequencies to the destination
+    - Prints the background frequencies to the destination
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='scoring']">
@@ -759,7 +759,7 @@
   <xsl:template match="command-option[@program='ama' and @name='z-scoring']">
     <code>--z-scoring <i>&lt;int&gt;</i></code>
     - Computes the z-score using the specified number 
-	  of shuffles, 0 disables z-scoring (default)
+	  of shuffles. By default z-scoring is disabled (0).
   </xsl:template>
   
 </xsl:stylesheet>

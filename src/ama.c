@@ -155,8 +155,8 @@ int main(int argc, char *argv[]) {
 		"\n"
 		"   Options:\n"
 		"     --bg [1|2|3] source used to determine background frequencies\n"
-		"       (1=sequence file (default), 2 motif file (meme only),\n"
-		"       3 specified background file)\n"
+		"       (1 = sequence file (default), 2 = meme motif file,\n"
+		"       3 = specified background file)\n"
 		"     --bgfile <bfile> Read background frequencies from <bfile>.\n"
 		"       The default is to obtain frequencies from the specified\n"
 		"       <sequence file>.\n"
@@ -179,7 +179,7 @@ int main(int argc, char *argv[]) {
 		"     --scoring [avg-odds|max-odds] Indicates whether the average or \n"
 		"       the maximum odds should be calculated (default avg-odds)\n"
 		"     --z-scoring <int> Computes the z-score using the specified number \n"
-		"       of shuffles, 0 disables z-scoring (default)\n"
+		"       of shuffles. By default z-scoring is disabled (0).\n"
 		"\n";
 
 	// Parse the command line.
