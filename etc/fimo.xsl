@@ -196,9 +196,9 @@
     <xsl:value-of select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element)"/>
     motif occurrences has 
     <xsl:choose>
-      <xsl:when test="/fimo/settings/setting[@name='output q-threshold set']">
+      <xsl:when test="/fimo/settings/setting[@name='output q-threshold set'] = 'true'">
         q-value less then
-        <xsl:value-of select="/fimo/settings/setting[@name='output q-value threshold']"/>
+        <xsl:value-of select="/fimo/settings/setting[@name='output q-value threshold' = 'true']"/>
       </xsl:when>
       <xsl:otherwise>
         p-value less then 
