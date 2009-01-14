@@ -114,8 +114,8 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --bgfile <background> (default from alignment)\n");
   strcat(usage, "     --no-pvalue (default false)\n");
   strcat(usage, "     --no-qvalue (default false)\n");
-  strcat(usage, "     --o <output dir> (default=fimo_out\n");
-  strcat(usage, "     --oc <output dir> (default=fimo_out\n");
+  strcat(usage, "     --o <output dir> (default=shadow_out)\n");
+  strcat(usage, "     --oc <output dir> (default=shadow_out)\n");
   strcat(usage, "     --output-pthresh <float> (default 1e-4)\n");
   strcat(usage, "     --text\n");
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)]\n");
@@ -345,6 +345,12 @@ int main(int argc, char *argv[]) {
 
     // Trim the tree, eliminating species not in this alignment.
     TREE_T* trimmed_tree = trim_tree(TRUE, tree, alignment_species);
+
+    // Check that at least one species was found.
+    if (trimmed_tree == NULL) {
+       die("Your tree doesn't contain any of the species in your alignment.");
+    }
+
     if (verbosity >= HIGH_VERBOSE) {
       fprintf(stderr, "Trimmed tree: ");
       write_tree(trimmed_tree, stderr);

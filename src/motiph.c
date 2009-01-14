@@ -521,6 +521,11 @@ int main(int argc, char *argv[]) {
 
       // Trim the tree, eliminating species not in this alignment.
       TREE_T* trimmed_tree = trim_tree(TRUE, tree, alignment_species);
+
+      // Check that at least one species was found.
+      if (trimmed_tree == NULL) {
+        die("Your tree doesn't contain any of the species in your alignment.");
+      }
       // Just print tree and exit?
       if (print_trimmed_tree) {
         printf("%s ", filename);

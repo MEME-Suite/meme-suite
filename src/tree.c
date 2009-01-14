@@ -1049,8 +1049,8 @@ TREE_T* trim_tree
   // Do the trimming.
   return_value = trim_tree_recursive(return_value, the_leaves);
 
-  // Remove length from root.
-  return_value->has_length = FALSE;
+  // Remove length from root (unless root is NULL).
+  if (return_value) return_value->has_length = FALSE;
 
   return(return_value);
 }

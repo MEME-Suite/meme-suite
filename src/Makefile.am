@@ -281,7 +281,7 @@ if METAMEME
 METAMEME_LIBS = libmetameme.la
 
 METAMEME_PROGS = \
-  ama \
+  	ama \
 	beadstring \
 	ceqlogo \
 	clustalw-io \
