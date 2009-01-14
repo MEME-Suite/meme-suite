@@ -133,7 +133,7 @@
       <li> <command-option name="gap-cost"/></li>
       <li> <command-option name="hb"/></li>
       <li> <command-option name="list"/></li>
-      <li> <command-option name="model"/></li>
+      <li> <command-option name="model" pgm="motiph"/></li>
       <li> <command-option name="motif"/></li>
       <li> <command-option name="no-qvalue"/></li>
       <li> <command-option name="norc"/></li>

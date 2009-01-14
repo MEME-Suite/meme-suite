@@ -272,10 +272,25 @@
   </xsl:template>
 
   <xsl:template match="command-option[@name='model']">
-    <code>--model [jc|k2|f81|f84|hky|tn]</code> 
+    <xsl:choose>
+      <xsl:when test="@pgm='motiph'">
+        <code>--model [single|average|jc|k2|f81|f84|hky|tn]</code> 
+      </xsl:when>
+      <xsl:otherwise>
+        <code>--model [jc|k2|f81|f84|hky|tn]</code> 
+      </xsl:otherwise>
+    </xsl:choose>
     - The evolutionary model to use.
     The available models are:
     <ul>
+    <xsl:choose>
+      <xsl:when test="@pgm='motiph'">
+        <li>single - score first sequence: compute standard log-odds score of
+	  first sequence in the alignment; ignores tree but does NOT remove gaps.</li>
+        <li>average - compute average of standard log-odds score of aligned sites.</li>
+      </xsl:when>
+    </xsl:choose>
+
     <li>jc - Jukes-Cantor: equilibrium base frequencies are all 1/4;
     the only free parameter is the mutation rate.</li>
     <li>k2 - Kimura 2-parameter: equilibrium base frequencies are all 1/4;
