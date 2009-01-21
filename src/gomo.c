@@ -556,10 +556,6 @@ void run_gomo_on_organism(
 		  // returns p-value of left-tailed tests
 		  p_value = RSR_get_p_left(ranksum_result);
 
-//				  fprintf(stderr,"%s %g %g %g %g\n",go_term, p_value, score_pred[j],
-//					  RSR_get_p_right(ranksum_result),RSR_get_p_left(ranksum_result);
-//				  fprintf(stderr,"%s %d %d\n",accession, motif_ht->n_entries,motif_ht->n);
-
 		  // look up motif in motif-hashtable if more than one organism investigated
 		  if (num_organisms > 1){
 			  he = hash_lookup_str(accession, motif_ht, &dummy);
@@ -650,12 +646,12 @@ void run_gomo_on_organism(
 		  if (he != NULL && hash_get_entry_value(he) != NULL){
 			  go_desc = (char*)(hash_get_entry_value(he));
 		  }
-		  fprintf(text_output,"%s\t%s\t%g\t%g\t%s\n",get_pattern_accession(pattern),
+		  fprintf(text_output,"%s\t%s\t%.3e\t%.3e\t%s\n",get_pattern_accession(pattern),
 				  get_nth_string(res[j].index,organism_go_terms),
 				  res[j].score*num_go_terms,get_array_item(j,pv),go_desc);
 
 		  if (!text_only){
-			  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%g\" qvalue=\"%g\" description=\"%s\"/>\n",
+			  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%.3e\" qvalue=\"%.3e\" description=\"%s\"/>\n",
 					  res[j].goterm,res[j].score*num_go_terms,get_array_item(j,pv),go_desc);
 		  }
 	  }
@@ -839,9 +835,9 @@ void write_combined_organism_output(
 
 			  // multiple hypothesis testing
 			  if (e_threshold<=0.0 || res[j].score*d<e_threshold) {
-				  fprintf(text_output,"%s\t%s\t%g\t%s\n",accession,res[j].goterm,res[j].score,go_desc);
+				  fprintf(text_output,"%s\t%s\t%.3e\t%s\n",accession,res[j].goterm,res[j].score,go_desc);
 				  if (!text_only){
-					  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%g\" qvalue=\"%g\" description=\"%s\"/>\n",
+					  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%.3e\" qvalue=\"%.3e\" description=\"%s\"/>\n",
 						  res[j].goterm,res[j].score*d,res[j].score,go_desc);
 				  }
 			  }
