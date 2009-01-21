@@ -23,6 +23,7 @@ var TREE_ITEMS = [
              ['Associate Motifs with GO-terms Using GOMO', html_path+'cgi-bin/gomo.cgi']
           ],
           ['Documentation', html_path+'documentation.html',
+             ['Detailed Documentation', html_path+'documentation.html'],
              ['Release Notes', html_path+'doc/release-notes.html'],
              ['Installation Guide', html_path+'doc/meme-install.html'],
              ['Command Line Documentation', html_path+'doc/overview.html'],
