@@ -70,20 +70,34 @@
       <br/>
       <!-- These buttons post the document form to other web sites for further analysis. -->
       <input type="submit" name="action" value="MAST"/>
-      Search sequence databases with these motifs using
+      Search sequence databases for the best combined matches with these motifs using
       <a href="http://meme.nbcr.net/meme/mast-intro.html">MAST.</a>
-      <br/>
-      <input type="submit" name="action" value="BLOCKS"/>
-      Submit these motifs to 
-      <a href="http://blocks.fhcrc.org/blocks/process_blocks.html">
-      BLOCKS multiple alignment processor.
-      </a>
       <!--
       <br/>
       <input type="submit" name="action" value="MetaMEME"/>
       Build and use a motif-based hidden Markov model (HMM) using 
-      <a href="http://metameme.sdsc.edu">Meta-MEME.</a>
+      <a href="@METAMEME_URL@/">Meta-MEME.</a>
       -->
+      <br/>
+      <input type="submit" name="action" value="FIMO"/>
+      Search sequence databases for all matches with these motifs using
+      <a href="http://meme.nbcr.net/meme/fimo-intro.html">FIMO</a>.
+      <xsl:choose> 
+        <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
+	      <br />
+	      <input type="submit" name="action" value="GOMO"/>
+	      Find Genome Ontology terms associated
+	      with upstream sequences matching these motifs using 
+	      <a href="http://meme.nbcr.net/meme/gomo-intro.html">GOMO</a>.
+	</xsl:when>
+      </xsl:choose> 
+      <br/>
+      <input type="submit" name="action" value="BLOCKS"/>
+      Submit these motifs to 
+      <a href="http://blocks.fhcrc.org/blocks/process_blocks.html">
+        BLOCKS multiple alignment processor.
+      </a>
+      <br/>
     </b>
     <br clear="left"/>
   </xsl:template>
@@ -179,6 +193,20 @@ ALPHABET= <xsl:value-of select="$alphabet"/>
     <input type="hidden" name="alphabet" value="{$alphabet}"/>
     <xsl:text>&#10;</xsl:text>
     <input type="hidden" name="url" value="http://meme.nbcr.net/meme"/>
+    <xsl:text>&#10;</xsl:text>
+    <input type="hidden" name="version" value="MEME version {/MEME/@version}"/>
+    <xsl:text>&#10;</xsl:text>
+    <xsl:choose>
+        <xsl:when test="/MEME/model/strands='both'">
+          <input type="hidden" name="version" value="strands: + -"/>
+        </xsl:when>
+        <xsl:when test="/MEME/model/strands='forward'">
+          <input type="hidden" name="version" value="strands: +"/>
+        </xsl:when>
+      </xsl:choose>
+      <xsl:variable name="bg_freq"><xsl:call-template name="bg_freq"/></xsl:variable>
+      <xsl:text>&#10;</xsl:text>
+      <input type="hidden" name="bgfreq" value="{$bg_freq}"/>
   </xsl:template>
 
   <xsl:template match="sequence">
@@ -474,8 +502,8 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <input type="submit" name="action" value ="View PSSM {$motif_index}"/>
       <xsl:text>&#10;</xsl:text>
       <br/>
-      <input type ="submit" name="action" value="Scan PSSM {$motif_index}"/>
-          <b> against sequence databases using <a href="http://meme.nbcr.net/cgi-bin/mast.cgi">MAST</a>.</b>
+      <input type ="submit" name="action" value="MAST PSSM {$motif_index}"/>
+          <b> Scan sequence databases for the best match in each sequence using <a href="http://meme.nbcr.net/meme/cgi-bin/mast.cgi">MAST</a>.</b>
 <xsl:text>&#10;</xsl:text>
       <xsl:text>&#10;</xsl:text>
       <xsl:call-template name="pspm">
@@ -484,10 +512,19 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
       <input type="submit" name="action" value ="View PSPM {$motif_index}"/>
       <xsl:text>&#10;</xsl:text>
       <br/>
+      <input type = 'submit' name = 'action' value = 'FIMO PSPM {$motif_index}'/>
+      <b> Scan sequence databases for all matches with this motif using <a href="http://meme.nbcr.net/meme/cgi-bin/fimo.cgi">FIMO</a>.</b>
       <xsl:choose> 
         <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
-          <input type = 'submit' name = 'action' value = 'Compare PSPM {$motif_index}'/>
-          <b> to known motifs in motif databases using <a href="http://meme.nbcr.net/cgi-bin/tomtom.cgi">Tomtom</a>.</b>
+          <br/>
+          <input type = 'submit' name = 'action' value = 'TOMTOM PSPM {$motif_index}'/>
+          <b> Compare to known motifs in motif databases using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/tomtom.cgi">Tomtom</a>.</b>
+	  <br/>
+	  <input type = 'submit' name = 'action' value = 'GOMO PSPM {$motif_index}'/>
+          <b> Find Genome Ontology terms associated with 
+              upstream regions matching this motif using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/gomo.cgi">GOMO</a>.</b>
         </xsl:when>
       </xsl:choose>
       <hr/>
@@ -1597,7 +1634,14 @@ log-odds matrix: alength= <xsl:value-of select="/MEME/training_set/alphabet/@len
         <xsl:text>&#10;</xsl:text>
       </xsl:for-each>
     </xsl:variable>
+    <xsl:variable name="motifblock">
+BL   MOTIF <xsl:value-of select="@name"/> width=<xsl:value-of select="@width"/> seqs=<xsl:value-of select="@sites"/> 
+    </xsl:variable>
     <xsl:text>&#10;</xsl:text>
+<!-- motif Block entry -->    
+    <input type="hidden" name="motifblock{$motif_index}" value="
+{$motifblock}
+"/>
 <!-- don't change the next 3 lines or make_logodds breaks -->
     <input type="hidden" name="pssm{$motif_index}" value="
 {$pssm}

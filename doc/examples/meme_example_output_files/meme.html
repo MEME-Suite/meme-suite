@@ -19,18 +19,25 @@
 <td bgcolor="#FFFF00"><a href="#explanation"><b>Explanation</b></a></td>
 </tr></table>
 <br clear="left"><b><br><input type="submit" name="action" value="MAST">
-      Search sequence databases with these motifs using
-      <a href="http://meme.nbcr.net/meme/mast-intro.html">MAST.</a><br><input type="submit" name="action" value="BLOCKS">
+      Search sequence databases for the best combined matches with these motifs using
+      <a href="http://meme.nbcr.net/meme/mast-intro.html">MAST.</a><br><input type="submit" name="action" value="FIMO">
+      Search sequence databases for all matches with these motifs using
+      <a href="http://meme.nbcr.net/meme/fimo-intro.html">FIMO</a>.
+      <br><input type="submit" name="action" value="GOMO">
+	      Find Genome Ontology terms associated
+	      with upstream sequences matching these motifs using 
+	      <a href="http://meme.nbcr.net/meme/gomo-intro.html">GOMO</a>.
+	<br><input type="submit" name="action" value="BLOCKS">
       Submit these motifs to 
       <a href="http://blocks.fhcrc.org/blocks/process_blocks.html">
-      BLOCKS multiple alignment processor.
-      </a></b><br clear="left"><hr>
+        BLOCKS multiple alignment processor.
+      </a><br></b><br clear="left"><hr>
 <center>
 <a name="version"></a><big><b><a href="#version_doc">MEME - Motif discovery tool</a></b></big>
 </center>
 <hr>
 <p>
-MEME version 4.0.0 (Release date: 2008-06-27 09:26:47 +1000 (Fri, 27 Jun 2008))
+MEME version 4.1.0 (Release date: 0 PST 20)
      </p>
 <p>
      For further information on how to interpret these results or to get
@@ -64,7 +71,7 @@ MEME version 4.0.0 (Release date: 2008-06-27 09:26:47 +1000 (Fri, 27 Jun 2008))
 <hr>
 <table style="line-height: 1em; font-family: monospace;">
 <thead>
-<tr><td>DATAFILE= ../tests/crp0.s</td></tr>
+<tr><td>DATAFILE= tests/crp0.s</td></tr>
 <tr><td>
 ALPHABET= ACGT
 </td></tr>
@@ -152,9 +159,13 @@ ALPHABET= ACGT
 </tr>
 </tbody>
 </table>
-<input type="hidden" name="name" value="../tests/crp0.s">
+<input type="hidden" name="name" value="tests/crp0.s">
 <input type="hidden" name="alphabet" value="ACGT">
-<input type="hidden" name="url" value="http://meme.nbcr.net/meme"><hr>
+<input type="hidden" name="url" value="http://meme.nbcr.net/meme">
+<input type="hidden" name="version" value="MEME version 4.1.0">
+<input type="hidden" name="version" value="strands: + -">
+<input type="hidden" name="bgfreq" value="
+A 0.304 C 0.196 G 0.196 T 0.304 "><hr>
 <center>
 <a name="command"></a><big><b><a href="#command_doc">COMMAND LINE SUMMARY</a></b></big>
 </center>
@@ -163,7 +174,7 @@ ALPHABET= ACGT
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme ../tests/crp0.s -dna -mod zoops -nmotifs 3 -revcomp -oc . </pre>
+command: meme tests/crp0.s -dna -mod zoops -nmotifs 3 -revcomp </pre>
 <table style="line-height: 1em; font-family: monospace;">
 <tr>
 <td class="left">model:</td>
@@ -704,7 +715,8 @@ bglr1  ( 75) AACTGTGAGCATGGTCAT 1
 <a name="pssm1"></a><big><b><a href="#pssm_doc">Motif 1 position-specific scoring matrix</a></b></big>
 </center>
 <hr>
-<input type="hidden" name="pssm1" value=" 
+<input type="hidden" name="motifblock1" value=" 
+BL   MOTIF 1 width=18 seqs=18 "><input type="hidden" name="pssm1" value=" 
 log-odds matrix: alength= 4 w= 18 n= 18 bayes= 6.57872 E= 1.1e-006
 101 -1081 -182 13 
 87 -1081 -82 13 
@@ -726,7 +738,7 @@ log-odds matrix: alength= 4 w= 18 n= 18 bayes= 6.57872 E= 1.1e-006
 -13 164 -182 -245 
  ">
 <input type="submit" name="action" value="View PSSM 1">
-<br><input type="submit" name="action" value="Scan PSSM 1"><b> against sequence databases using <a href="http://meme.nbcr.net/cgi-bin/mast.cgi">MAST</a>.</b>
+<br><input type="submit" name="action" value="MAST PSSM 1"><b> Scan sequence databases for the best match in each sequence using <a href="http://meme.nbcr.net/meme/cgi-bin/mast.cgi">MAST</a>.</b>
 
 
 <hr>
@@ -758,14 +770,17 @@ letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 1.1e-006
 0.277778 0.611111 0.055556 0.055556 
  ">
 <input type="submit" name="action" value="View PSPM 1">
-<br><input type="submit" name="action" value="Compare PSPM 1"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/cgi-bin/tomtom.cgi">Tomtom</a>.</b><hr>
+<br><input type="submit" name="action" value="FIMO PSPM 1"><b> Scan sequence databases for all matches with this motif using <a href="http://meme.nbcr.net/meme/cgi-bin/fimo.cgi">FIMO</a>.</b><br><input type="submit" name="action" value="TOMTOM PSPM 1"><b> Compare to known motifs in motif databases using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/tomtom.cgi">Tomtom</a>.</b><br><input type="submit" name="action" value="GOMO PSPM 1"><b> Find Genome Ontology terms associated with 
+              upstream regions matching this motif using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/gomo.cgi">GOMO</a>.</b><hr>
 <center><big><b><a name="regular_expression1"></a><a href="#regular_expression_doc">Motif 1 regular-expression</a></b></big></center>
 <hr>
 <b>
 [AT][AT][TAG]TGTGA[CGT][GA][TC][ATCGC]G[AT]TC[AG][CA]
 </b><br><hr>
 <tt>
-      Time 3.83 secs.
+      Time 3.02 secs.
       </tt><br><hr>
 <center>
 <a name="summary2"></a><table summary="buttons" align="left" cellspacing="0"><tr>
@@ -905,7 +920,8 @@ male  ( 40) CGGTGGGG 1
 <a name="pssm2"></a><big><b><a href="#pssm_doc">Motif 2 position-specific scoring matrix</a></b></big>
 </center>
 <hr>
-<input type="hidden" name="pssm2" value=" 
+<input type="hidden" name="motifblock2" value=" 
+BL   MOTIF 2 width=8 seqs=2 "><input type="hidden" name="pssm2" value=" 
 log-odds matrix: alength= 4 w= 8 n= 2 bayes= 9.783 E= 1.5e+004
 -765 235 -765 -765 
 -765 -765 235 -765 
@@ -917,7 +933,7 @@ log-odds matrix: alength= 4 w= 8 n= 2 bayes= 9.783 E= 1.5e+004
 -765 -765 235 -765 
  ">
 <input type="submit" name="action" value="View PSSM 2">
-<br><input type="submit" name="action" value="Scan PSSM 2"><b> against sequence databases using <a href="http://meme.nbcr.net/cgi-bin/mast.cgi">MAST</a>.</b>
+<br><input type="submit" name="action" value="MAST PSSM 2"><b> Scan sequence databases for the best match in each sequence using <a href="http://meme.nbcr.net/meme/cgi-bin/mast.cgi">MAST</a>.</b>
 
 
 <hr>
@@ -939,14 +955,17 @@ letter-probability matrix: alength= 4 w= 8 nsites= 2 E= 1.5e+004
 0.000000 0.000000 1.000000 0.000000 
  ">
 <input type="submit" name="action" value="View PSPM 2">
-<br><input type="submit" name="action" value="Compare PSPM 2"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/cgi-bin/tomtom.cgi">Tomtom</a>.</b><hr>
+<br><input type="submit" name="action" value="FIMO PSPM 2"><b> Scan sequence databases for all matches with this motif using <a href="http://meme.nbcr.net/meme/cgi-bin/fimo.cgi">FIMO</a>.</b><br><input type="submit" name="action" value="TOMTOM PSPM 2"><b> Compare to known motifs in motif databases using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/tomtom.cgi">Tomtom</a>.</b><br><input type="submit" name="action" value="GOMO PSPM 2"><b> Find Genome Ontology terms associated with 
+              upstream regions matching this motif using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/gomo.cgi">GOMO</a>.</b><hr>
 <center><big><b><a name="regular_expression2"></a><a href="#regular_expression_doc">Motif 2 regular-expression</a></b></big></center>
 <hr>
 <b>
 CGG[CT]GGGG
 </b><br><hr>
 <tt>
-      Time 6.21 secs.
+      Time 4.91 secs.
       </tt><br><hr>
 <center>
 <a name="summary3"></a><table summary="buttons" align="left" cellspacing="0"><tr>
@@ -1086,7 +1105,8 @@ trn9cat  ( 35) CCTGGTGTCCC 1
 <a name="pssm3"></a><big><b><a href="#pssm_doc">Motif 3 position-specific scoring matrix</a></b></big>
 </center>
 <hr>
-<input type="hidden" name="pssm3" value=" 
+<input type="hidden" name="motifblock3" value=" 
+BL   MOTIF 3 width=11 seqs=2 "><input type="hidden" name="pssm3" value=" 
 log-odds matrix: alength= 4 w= 11 n= 2 bayes= 9.73809 E= 2.0e+004
 -765 235 -765 -765 
 -765 235 -765 -765 
@@ -1101,7 +1121,7 @@ log-odds matrix: alength= 4 w= 11 n= 2 bayes= 9.73809 E= 2.0e+004
 -765 235 -765 -765 
  ">
 <input type="submit" name="action" value="View PSSM 3">
-<br><input type="submit" name="action" value="Scan PSSM 3"><b> against sequence databases using <a href="http://meme.nbcr.net/cgi-bin/mast.cgi">MAST</a>.</b>
+<br><input type="submit" name="action" value="MAST PSSM 3"><b> Scan sequence databases for the best match in each sequence using <a href="http://meme.nbcr.net/meme/cgi-bin/mast.cgi">MAST</a>.</b>
 
 
 <hr>
@@ -1126,14 +1146,17 @@ letter-probability matrix: alength= 4 w= 11 nsites= 2 E= 2.0e+004
 0.000000 1.000000 0.000000 0.000000 
  ">
 <input type="submit" name="action" value="View PSPM 3">
-<br><input type="submit" name="action" value="Compare PSPM 3"><b> to known motifs in motif databases using <a href="http://meme.nbcr.net/cgi-bin/tomtom.cgi">Tomtom</a>.</b><hr>
+<br><input type="submit" name="action" value="FIMO PSPM 3"><b> Scan sequence databases for all matches with this motif using <a href="http://meme.nbcr.net/meme/cgi-bin/fimo.cgi">FIMO</a>.</b><br><input type="submit" name="action" value="TOMTOM PSPM 3"><b> Compare to known motifs in motif databases using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/tomtom.cgi">Tomtom</a>.</b><br><input type="submit" name="action" value="GOMO PSPM 3"><b> Find Genome Ontology terms associated with 
+              upstream regions matching this motif using 
+              <a href="http://meme.nbcr.net/meme/cgi-bin/gomo.cgi">GOMO</a>.</b><hr>
 <center><big><b><a name="regular_expression3"></a><a href="#regular_expression_doc">Motif 3 regular-expression</a></b></big></center>
 <hr>
 <b>
 CCTGG[GT]GT[CG]CC
 </b><br><hr>
 <tt>
-      Time 8.51 secs.
+      Time 6.73 secs.
       </tt><br><hr>
 <table summary="buttons" align="left" cellspacing="0"><tr>
 <td bgcolor="#OOFFFF"><a href="#summary3"><b>P</b></a></td>
@@ -1171,6 +1194,15 @@ CCTGG[GT]GT[CG]CC
 <td style="width: 116px;"><hr size="4" noshade></td>
 <td style="width: 36px; background: aqua; color: black; text-align: center;">-1</td>
 <td style="width: 58px;"><hr size="4" noshade></td>
+</tr></table></td>
+</tr>
+<tr>
+<td>bglr1</td>
+<td>2.01e-01</td>
+<td colspan="4"><table style="border-collapse: collapse;"><tr>
+<td style="width: 150px;"><hr size="4" noshade></td>
+<td style="width: 36px; background: aqua; color: black; text-align: center;">+1</td>
+<td style="width: 24px;"><hr size="4" noshade></td>
 </tr></table></td>
 </tr>
 <tr>
@@ -1338,24 +1370,24 @@ CCTGG[GT]GT[CG]CC
 </tbody>
 </table>
 <input type="hidden" name="motif-summary" value=" 
-ce1cg 7.53e-03 1 105 -1 64 1.51e-05 
-ara 9.02e-04 1 105 -1 58 5.02e-07 
-bglr1 2.01e-01 0 105 
-crp 3.77e-02 1 105 -1 66 1.98e-05 
-cya 6.49e-02 1 105 +1 49 3.63e-05 
-deop2 1.19e-02 1 105 +1 59 5.70e-06 
-gale 6.15e-02 1 105 -1 45 2.81e-05 
-ilv 4.50e-06 2 105 +2 4 4.36e-06 -1 42 3.37e-06 
-lac 1.93e-07 2 105 +1 8 1.07e-06 -3 32 1.58e-07 
-male 1.22e-04 2 105 +1 13 2.58e-05 +2 40 1.11e-05 
-malk 1.39e-02 1 105 +1 60 3.34e-05 
-malt 5.01e-03 1 105 +1 40 1.72e-06 
-ompa 3.94e-02 1 105 +1 47 1.81e-05 
-tnaa 2.80e-02 1 105 -1 74 2.81e-05 
-uxu1 1.70e-02 1 105 +1 16 1.03e-05 
-pbr322 6.62e-03 1 105 -1 56 5.70e-06 
-trn9cat 5.41e-06 2 105 +3 35 4.03e-07 +1 83 1.14e-05 
-tdc 6.53e-02 1 105 -1 81 3.06e-05 
+ce1cg 7.53e-03 1 105 -1 64 7.54e-06 
+ara 9.02e-04 1 105 -1 58 2.51e-07 
+bglr1 2.01e-01 1 105 +1 75 8.30e-05 
+crp 3.77e-02 1 105 -1 66 9.89e-06 
+cya 6.49e-02 1 105 +1 49 1.81e-05 
+deop2 1.19e-02 1 105 +1 59 2.85e-06 
+gale 6.15e-02 1 105 -1 45 1.41e-05 
+ilv 4.50e-06 2 105 +2 4 2.18e-06 -1 42 1.69e-06 
+lac 1.93e-07 2 105 +1 8 5.35e-07 -3 32 7.89e-08 
+male 1.22e-04 2 105 +1 13 1.29e-05 +2 40 5.56e-06 
+malk 1.39e-02 1 105 +1 60 1.67e-05 
+malt 5.01e-03 1 105 +1 40 8.61e-07 
+ompa 3.94e-02 1 105 +1 47 9.04e-06 
+tnaa 2.80e-02 1 105 -1 74 1.41e-05 
+uxu1 1.70e-02 1 105 +1 16 5.17e-06 
+pbr322 6.62e-03 1 105 -1 56 2.85e-06 
+trn9cat 5.41e-06 2 105 +3 35 2.01e-07 +1 83 5.69e-06 
+tdc 6.53e-02 1 105 -1 81 1.53e-05 
  ">
     <input type="hidden" name="nmotifs" value="3"><br><input type="submit" name="action" value="View motif summary"><b>Motif summary in machine readable format.</b><hr>
 <center><big><b><a name="stopped"></a><a href="#stopped_doc">Stopped</a>  
@@ -1363,7 +1395,7 @@ tdc 6.53e-02 1 105 -1 81 3.06e-05
     </b></big></center>
 <hr>
 <tt><br><br>
-    CPU:  tlb-sayonara.imb.uq.edu.au<br><br></tt><a name="explanation"></a><center>
+    CPU:  nbcrdemo.ucsd.edu<br><br></tt><a name="explanation"></a><center>
 <hr>
 <h3>
         EXPLANATION OF MEME RESULTS
