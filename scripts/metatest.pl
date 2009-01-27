@@ -148,7 +148,7 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     
 # Test ama with bg frequencies
 &test_program($update, $continue, "ama",
-  " --nostatus --verbosity 1 --bgfile nt.freq" 
+  " --nostatus --verbosity 1 --bgfile common/nt.freq" 
     . " gomo/motif.meme"
     . " gomo/seqs.fasta",
     "gomo/ama.withbgfile.xml");
