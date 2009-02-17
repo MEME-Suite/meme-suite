@@ -218,6 +218,50 @@ float get_total_length
 } // get_total_length
 
 /*************************************************************************
+  What is the branch length of the sub-tree specified by a list of labels?
+*************************************************************************/
+float get_subtree_length (
+  TREE_T*  const the_tree,
+  STRING_LIST_T* leaf_labels
+) {
+
+	float length = 0.0;
+	float tempLength = 0.0;
+	int i = 0;
+  	int j = 0;
+
+	// For each child, recursively calculate distance to leaves.
+	// But only includes leaves with labels in the list.
+
+	for (i = 0; i < the_tree->num_children; i++) {
+	   tempLength = 0.0;
+	   if (is_leaf(the_tree->children[i])) {
+      		int leaf_index = get_index_in_string_list(the_tree->children[i]->label, leaf_labels);
+      		if (leaf_index <  0) {
+		   // This child is not in the list so we ignore it   
+      		} else {
+      		   length += the_tree->children[i]->length;
+    		}
+	   } else {
+		// The child node is not a leaf so we recurse 
+      		tempLength = get_subtree_length(the_tree->children[i], leaf_labels);
+		// We check to see if anything came back from the recursion
+		// before adding the length of the current child to total
+		if (tempLength > 0.0) {
+			length += tempLength;
+			length += the_tree->children[i]->length;
+		}
+     	   }
+	}
+
+	return length;
+}
+
+
+
+
+
+/*************************************************************************
  * Get the total number of edges under in a tree
  * by recursively summing all of the children.
  *************************************************************************/

@@ -102,6 +102,12 @@ OBJECT_LIST_T* get_alignment_column_freqs_list
   (STRING_LIST_T* filenames,
   BOOLEAN_T remove_allgap_seqs);
 
+
+/****************************************************************************
+ *  Get a cumulative count of gaps within one sequence of the alignment
+ ****************************************************************************/
+int* get_cumulative_gap_count(int seqIndex, ALIGNMENT_T* alignment);
+
 /****************************************************************************
  *  Does a column of an alignment contain gaps?
  ****************************************************************************/

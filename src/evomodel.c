@@ -734,7 +734,7 @@ const char* get_model_name(const EVOMODEL_T* model) {
 MODEL_TYPE_T get_model_type(const EVOMODEL_T* model) {
 
   assert(model != NULL);
-
+  
   return model->type;
 }
 

@@ -171,7 +171,7 @@ double estimate_pi_zero
   pi_zero = MAX(MIN(pi_zero, 1.0), 0.0);
 
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Estimated pi_0=%g\n", pi_zero);
+    //fprintf(stderr, "Estimated pi_0=%g\n", pi_zero);
   }
 
   // Free local dynamic memory.
@@ -227,6 +227,7 @@ void compute_qvalues
 
   // Estimate pi_zero, if requested.
   double pi_zero = 1.0;
+  double pi_one = 1.0;
   if (use_pi_zero) {
     if (total_values != num_values) {
       fprintf(stderr, "Warning: Cannot estimate pi_zero without the complete range of p-values.\n");
@@ -235,11 +236,45 @@ void compute_qvalues
       fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MIN_SAMPLES);
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
     } else {
-      pi_zero = estimate_pi_zero(num_bootstraps,
+      // JCH : OK, I am just going to wack in some iteration here to generate the estimate multiple
+      // times, then calculate the mean and std deviation.
+
+      int est_num = 0;
+      double total = 0.0;
+      ARRAY_T* pi_one_ests = allocate_array(100);
+      for (est_num = 0; est_num < 100; est_num++) {
+	 double pi_zero_est = estimate_pi_zero(num_bootstraps,
 				 num_bootstrap_samples,
 				 num_lambda,
 				 max_lambda,
 				 pvalues);
+         double pi_one_est = 1.0 - pi_zero_est;
+	 total = total + pi_one_est;
+         set_array_item(est_num,
+		   pi_one_est,
+		   pi_one_ests);
+      }
+      double final_pi_one = total / 100;
+
+      double error = 0.0;
+      double sum_squared_error = 0.0;
+      for (est_num = 0; est_num < 100; est_num++) {
+         error = get_array_item(est_num, pi_one_ests) - final_pi_one;
+         //fprintf(stdout, "Error\t%g \n",error);
+         sum_squared_error = sum_squared_error + (error * error);
+      }
+
+      double variance = sum_squared_error / 99;
+
+      fprintf(stdout, "pi_1\t%g \tVar \t%g\n", final_pi_one, variance);
+
+      pi_zero = 1.0 - final_pi_one;
+	/*
+      pi_zero = estimate_pi_zero(num_bootstraps,
+				 num_bootstrap_samples,
+				 num_lambda,
+				 max_lambda,
+				 pvalues); */
     }
   }
 
@@ -286,6 +321,7 @@ int main
   // Default parameter settings.
   BOOLEAN_T compute_fdr = FALSE;  // By default, compute p-value.
   BOOLEAN_T use_pi_zero = FALSE; // By default, compute q-value, not just FDR.
+  BOOLEAN_T out_pi_zero_only = FALSE; // By default pi_zero goes to stderr
   int       num_bootstraps = NUM_BOOTSTRAPS;
   long      seed = time(0);
   verbosity = NORMAL_VERBOSE;
@@ -293,6 +329,7 @@ int main
   const int num_options = 5;
   cmdoption const options[] = {
     { "pi-zero", NO_VALUE },
+    { "pi-zero-only", NO_VALUE },
     { "fdr", NO_VALUE},
     { "bootstraps", REQUIRED_VALUE },
     { "seed", REQUIRED_VALUE },
@@ -305,6 +342,7 @@ int main
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --pi-zero\n");
+  strcat(usage, "     --pi-zero-only (no other ouput)\n");
   strcat(usage, "     --fdr\n");
   strcat(usage, "     --bootstraps <int> (default=1000)\n");
   strcat(usage, "     --seed <int> (default from clock)\n");
@@ -330,6 +368,9 @@ int main
 
     if (strcmp(option_name, "pi-zero") == 0) {
       use_pi_zero = TRUE;
+    } else if (strcmp(option_name, "pi-zero-only") == 0) {
+      use_pi_zero = TRUE;
+      out_pi_zero_only = TRUE;
     } else if (strcmp(option_name, "fdr") == 0) {
       compute_fdr = TRUE;
     } else if (strcmp(option_name, "bootstraps") == 0) {
@@ -404,10 +445,12 @@ int main
 		  qvalues);
 
   // Print to stdout.
-  for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
-    printf("%g\t%g\n", 
+  if(!out_pi_zero_only) {
+     for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
+       printf("%g\t%g\n", 
 	   get_array_item(i_pvalue, pvalues),
 	   get_array_item(i_pvalue, qvalues));
+     }
   }
 
   return(0);

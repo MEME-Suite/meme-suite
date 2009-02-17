@@ -68,6 +68,54 @@ int score_sequence_in_alignment(
 );
 
 /*************************************************************************
+ * Calculate the BLS score for each motif-sized window at each 
+ * site in the specified sequence of the alignment.
+ * Returns number of sites scored (not skipped).
+ *************************************************************************/
+
+int bls_score_sequence_in_alignment(
+  int             ref_seq_index,
+  ALIGNMENT_T*    alignment,
+  char*           motif_id,
+  TREE_T*         tree,
+  int             window_size,
+  ARRAY_T*        bg_freqs,
+  EVOMODEL_T**    models, 
+  MATRIX_T*       pssm,
+  ARRAY_T*        pv_lookup,
+  char*           inverse_motif_id,
+  EVOMODEL_T**    inverse_models, 
+  MATRIX_T*       inverse_pssm,
+  ARRAY_T*        inverse_pv_lookup,
+  int*            coord_conv_table,
+  GAP_SUPPORT_T   gap_support,
+  double          gap_cost,
+  double          pthresh,
+  int          	  distThreshold,
+  SCANNED_SEQUENCE_T* scanned_seq
+);
+
+/* 
+int bls_score_sequence_in_alignment(
+  int             ref_seq_index,
+  ALIGNMENT_T*    alignment,
+  char*           motif_id,
+  TREE_T*         tree,
+  int             window_size,
+  EVOMODEL_T**    models,
+  ARRAY_T*        bg_freqs,
+  MATRIX_T*       pssm,
+  ARRAY_T*        pv_lookup,
+  int*            coord_conv_table,
+  GAP_SUPPORT_T   gap_support,
+  double          gap_cost,
+  double          pthresh,
+  SCANNED_SEQUENCE_T* scanned_seq
+);
+
+*/
+
+/*************************************************************************
  *  Build a position specific scoring matrix (PSSM) for an alignment
  *  and an array of evolutionary models. The first model in the array
  *  is assumed to be the background model. The PSSM will have one row

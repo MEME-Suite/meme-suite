@@ -423,6 +423,8 @@ libmetameme_la_SOURCES = \
   dp.h \
   evomodel.c \
   evomodel.h \
+  evomodel_with_loss.c \
+  evomodel_with_loss.h \
   fasta-io.c \
   fasta-io.h \
   fcodon.h \

@@ -211,6 +211,17 @@ TREE_T* reroot_tree(
 float get_total_length
   (TREE_T * const a_tree);
 
+
+/*************************************************************************
+  What is the branch length of the sub-tree specified by a list of labels?
+*************************************************************************/
+
+
+float get_subtree_length (
+  TREE_T*  const the_tree,
+  STRING_LIST_T* leaf_labels
+);
+
 /*************************************************************************
  * Free dynamic memory used by a tree.
  *************************************************************************/

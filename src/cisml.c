@@ -69,7 +69,7 @@ struct pattern {
 struct scanned_sequence {
 
   char* accession; // Required.
-  char* name; // Required.
+  char* name; // Required.http://www.youtube.com/watch?v=G-JdC04vBik&feature=related
 
   double *pvalue; // May be NULL.
   double *score; // May be NULL.
@@ -126,17 +126,7 @@ struct cisml {
 
 };
 
-/*************************************************************************
- * sort_matched_elements
- *
- * Sort a an array of pointers to matched-elements sites by pvalue
- * or by sequence name and position.
- *************************************************************************/
-static void sort_matched_elements(
-  BOOLEAN_T sort_by_pvalue,
-  int num_elements,
-  MATCHED_ELEMENT_T **elements
-);
+
 
 /**********************************************************************
   apply_qthresh_to_scanned_sequence
@@ -1796,6 +1786,47 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 }
 
 /**********************************************************************
+  allocate_matched_element_without_inversion
+
+  Alternative Constructor for the cisml matched_element data structure. 
+  Sets required fields to the provided arguments. 
+  Other fields set to NULL.
+
+  JH: I had to add this because the existing constructor inverts the
+      DNA sequence if the start site is greater than the stop site. I
+      could not simply copy an existing matched element's content and
+      feed it to the constructor without the content being changed.
+
+**********************************************************************/
+MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
+  int start, 
+  int stop, 
+  char *seq,
+  SCANNED_SEQUENCE_T *parent
+) {
+
+  // Allocate memory and set required fields
+  MATCHED_ELEMENT_T *element = mm_malloc(sizeof(MATCHED_ELEMENT_T));
+  element->start = start;
+  element->stop = stop;
+  int length = strlen(seq) + 1;
+  element->sequence = mm_malloc(length * sizeof(char));
+  strncpy(element->sequence, seq, length);
+
+  element->parent = parent;
+  add_scanned_sequence_matched_element(parent, element);
+
+  // Initialze optional fields
+  element->score = NULL;
+  element->pvalue = NULL;
+  element->qvalue = NULL;
+  element->clusterid = NULL;
+
+  return element;
+}
+
+
+/**********************************************************************
   allocate_matched_element_with_score
 
   Constructor for the cisml matched_element data structure.
@@ -1871,6 +1902,18 @@ int get_matched_element_start(MATCHED_ELEMENT_T* element) {
   assert(element != NULL);
   return element->start;
 }
+/**********************************************************************
+  set_matched_element_start
+
+  Sets the start member from a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_start(MATCHED_ELEMENT_T* matched_element, int newstart) {
+  assert(matched_element != NULL);
+  matched_element->start = newstart;
+}
+
+
+
 
 /**********************************************************************
   get_matched_element_stop
@@ -2901,7 +2944,7 @@ static int matched_elements_compare_by_pvalue
  * Sort a an array of pointers to matched-elements sites by pvalue
  * or by sequence name and position.
  *************************************************************************/
-static void sort_matched_elements(
+void sort_matched_elements(
   BOOLEAN_T sort_by_pvalue,
   int num_elements,
   MATCHED_ELEMENT_T **elements
@@ -2910,7 +2953,7 @@ static void sort_matched_elements(
   assert(elements != NULL);
 
   // Tell the user what's up.
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity > NORMAL_VERBOSE) {
     fprintf(stderr, "Sorting %d matched elements ", num_elements);
     if (sort_by_pvalue) {
       fprintf(stderr, "by p-value.\n");
@@ -3103,12 +3146,15 @@ void print_cisml_as_text(CISML_T *cisml) {
 
   // Output CisML
   print_cisml(xml_file, cisml, FALSE, NULL, TRUE);
+
   fclose(xml_file);
+
 
   // Output text using stylesheet that converts CisML temp file to text.
   const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
   char *text_stylesheet_path = make_path_to_file(etc_dir, TEXT_STYLESHEET);
   print_xml_filename_to_file_using_stylesheet(tmp_filename, text_stylesheet_path, stdout);
+
 
   myfree(text_stylesheet_path);
   close(fd);

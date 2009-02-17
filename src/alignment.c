@@ -603,6 +603,33 @@ ARRAY_T* get_alignment_freqs(ALIGNMENT_T* alignment) {
 }
 
 /****************************************************************************
+ *  Get a cumulative count of gaps within one sequence of the alignment
+ ****************************************************************************/
+int* get_cumulative_gap_count(int seqIndex, ALIGNMENT_T* alignment) {
+
+  int* results = (int *)mm_malloc( sizeof(int) * alignment->length );
+
+  int i = 0;
+  char c = get_seq_char(i, alignment->sequences[seqIndex]);
+  if (c == '-' || c == '.') {
+      results[i] = 1;
+  } else {
+      results[i] = 0;
+  }
+  for (i = 1; i < alignment->length; i++) {
+    c = get_seq_char(i, alignment->sequences[seqIndex]);
+    if (c == '-' || c == '.') {
+      results[i] = results[i-1] + 1;
+    } else {
+      results[i] = results[i-1];
+    }
+  }
+
+  return results;
+}
+
+
+/****************************************************************************
  *  Does a column of an alignment contain gaps?
  ****************************************************************************/
 BOOLEAN_T alignment_site_has_gaps(int index, ALIGNMENT_T* alignment) {
@@ -817,6 +844,7 @@ ALIGNMENT_T* remove_alignment_gaps
 
   return(new_alignment);
 }
+
 
 /****************************************************************************
  * Remove from an alignment any sequence whose ID is not in a given list.

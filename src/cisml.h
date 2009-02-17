@@ -756,6 +756,27 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 );
 
 /**********************************************************************
+  allocate_matched_element_without_inversion
+
+  Alternative Constructor for the cisml matched_element data structure. 
+  Sets required fields to the provided arguments. 
+  Other fields set to NULL.
+
+  JH: I had to add this because the existing constructor inverts the
+      DNA sequence if the start site is greater than the stop site. I
+      could not simply copy an existing matched element's content and
+      feed it to the constructor without the content being changed.
+      For the record I think this is a poor way to design a constructor.
+**********************************************************************/
+MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
+  int start, 
+  int stop, 
+  char *seq,
+  SCANNED_SEQUENCE_T *parent
+);
+
+
+/**********************************************************************
   allocate_matched_element_with_score
 
   Constructor for the cisml matched_element data structure.
@@ -785,6 +806,15 @@ void free_matched_element(MATCHED_ELEMENT_T *element);
   Gets the start member from a cisml matched_element object.
 **********************************************************************/
 int get_matched_element_start(MATCHED_ELEMENT_T* matched_element);
+
+/**********************************************************************
+  set_matched_element_start
+
+  Sets the start member from a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_start(MATCHED_ELEMENT_T* matched_element, int newstart);
+
+
 
 /**********************************************************************
   get_matched_element_stop
@@ -880,6 +910,23 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element);
   May return NULL.
 **********************************************************************/
 char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
+
+
+/*************************************************************************
+ * sort_matched_elements
+ *
+ * Sort an array of pointers to matched-elements sites by pvalue 
+ * or by sequence name and position.
+ *
+ * JH - I opened this up to make it accessible outside of the CISML code
+ * because I needed the matched elements sorted for the BLS implementation
+ *************************************************************************/
+
+void sort_matched_elements(
+  BOOLEAN_T sort_by_pvalue,
+  int num_elements,
+  MATCHED_ELEMENT_T **elements
+);
 
 /**********************************************************************
   print_cisml

@@ -759,11 +759,12 @@ static void read_motifs_from_xml(
 
 }
 
+
 /***********************************************************************
  * Create two copies of each motif.  The new IDs are preceded by "+"
  * and "-", and the "-" version is the reverse complement of the "+"
  * version.
- ***********************************************************************/
+
 void add_reverse_complements
   (int* num_motifs,
    MOTIF_T* motifs)
@@ -816,6 +817,70 @@ void add_reverse_complements
   // Double the motif counter.
   *num_motifs *= 2;
 }
+ ***********************************************************************/
+
+/***********************************************************************
+ * Create two copies of each motif.  The new IDs are preceded by "+"
+ * and "-", and the "-" version is the reverse complement of the "+"
+ * version.
+ *
+ * John Hawkins 2008 - I am changing this function so that the inverse
+ * motifs are placed directly after the original in the array. This 
+ * helps with the implmentation of the BLS scan mode and has no apparent
+ * effect on the other scan modes
+ ***********************************************************************/
+void add_reverse_complements
+  (int* num_motifs,
+   MOTIF_T* motifs)
+{
+  int i_motif;                  // Index of the current motif.
+  char motif_id[MAX_MOTIF_ID_LENGTH + 1]; // Name of the current motif;
+
+  // Copy motifs and change the IDs
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Reverse complementing:");
+  }
+
+  //fprintf(stderr, "num motifs: %d\n", *num_motifs);
+
+  // JH - Changed here so that copies end up directly after each original
+  for (i_motif = (*num_motifs)-1; i_motif > -1; i_motif--) {
+
+	// First copy the original to its new place
+	if(i_motif > 0)
+	   copy_motif( &(motifs[i_motif]), &(motifs[ 2 * i_motif ]));
+	// Now make the second copy
+	copy_motif( &(motifs[i_motif]), &(motifs[ 2 * i_motif + 1 ]));
+
+	// Now add plusses to the original motifs.
+        motif_id[0] = '+';
+	strcpy(&(motif_id[1]), get_motif_id(&(motifs[2 * i_motif])));
+	set_motif_id(motif_id, &(motifs[2 * i_motif]));
+	if (verbosity >= NORMAL_VERBOSE) {
+           fprintf(stderr, " %s", motif_id);
+        }
+
+	// and add minuses to the copy motifs.
+	motif_id[0] = '-';
+	strcpy(&(motif_id[1]), get_motif_id(&(motifs[2 * i_motif + 1])));
+    	set_motif_id(motif_id, &(motifs[2 * i_motif + 1]));
+	if (verbosity >= NORMAL_VERBOSE) {
+      		fprintf(stderr, " %s", motif_id);
+    	}
+
+	// Make the copy a reverse complement.
+    	reverse_complement_motif(&(motifs[2 * i_motif + 1]));
+
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "\n");
+  }
+  // Double the motif counter.
+  *num_motifs *= 2;
+ 
+}
+ /***********************************************************************/
 
 /***********************************************************************
  * Read the motif occurrences info from a MEME file.
@@ -1416,9 +1481,18 @@ int main(int argc, char *argv[])
   // Define command line options.
   cmdoption const options[] = {
     {"indices", NO_VALUE},
+    {"reorder", NO_VALUE},
+    {"motif", REQUIRED_VALUE},
+    {"nmotifs", REQUIRED_VALUE},
+    {"ethresh", REQUIRED_VALUE},
+    {"lowcomp", REQUIRED_VALUE},
+    {"pthresh", REQUIRED_VALUE},
+    {"keep-unused", NO_VALUE},
+    {"order", REQUIRED_VALUE},
+    {"transpseudo", REQUIRED_VALUE},
     {"verbosity", REQUIRED_VALUE}
   };
-  int option_count = 2;
+  int option_count = 11;
   int option_index = 0;
 
   // Define the usage message.
@@ -1427,6 +1501,14 @@ int main(int argc, char *argv[])
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --indices\n");
+  strcat(usage, "     --reorder\n");
+  strcat(usage, "     --motif <motif #> (may be repeated)\n");
+  strcat(usage, "     --nmotifs <#>\n");
+  strcat(usage, "     --ethresh <E-value>\n");
+  strcat(usage, "     --lowcomp <value>\n");
+  strcat(usage, "     --pthresh <p-value>\n");
+  strcat(usage, "     --keep-unused\n");
+  strcat(usage, "     --order <string>\n");
   strcat(usage, "     --verbosity 1|2|3|4|5 (default=2)\n");
   strcat(usage, "\n");
 
@@ -1565,7 +1647,7 @@ int main(int argc, char *argv[])
       printf("\n\n");
     }
 
-    // Print all the motifs.
+    // Print the requested motifs.
     for (i_motif = 0; i_motif < num_motifs; i_motif++) {
       write_motif(&(motifs[i_motif]), stdout);
     }
