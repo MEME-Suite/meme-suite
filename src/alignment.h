@@ -125,6 +125,16 @@ BOOLEAN_T alignment_site_ambiguous(int index, ALIGNMENT_T* alignment);
 int* make_alignment_to_seq_table(int seq_index, ALIGNMENT_T* an_alignment); 
 
 /****************************************************************************
+ * Create a lookup table for converting an index into a sequence to an index
+ * into the alignment. Note that because there are many alignment positions
+ * that correspond to a sequence position we take the first occurence.
+ * JCH: I have added this function for the sake of the BLS scan mode
+ * so that single mode matches in each sequence can be mapped back
+ * to positions in the alignment.
+ ****************************************************************************/
+int* make_seq_to_alignment_table(int ref_seq_index, ALIGNMENT_T* an_alignment);
+
+/****************************************************************************
  * Get a list of the names of the species in the alignment.
  ****************************************************************************/
 STRING_LIST_T* get_species_names(ALIGNMENT_T* an_alignment);

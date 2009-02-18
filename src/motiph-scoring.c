@@ -968,11 +968,24 @@ int bls_score_sequence_in_alignment(
   int* cumulativeGapCounts = get_cumulative_gap_count(ref_seq_index, alignment);
 
 
+  // We need a set of tables that map positions in each sequence back to the
+  // alignment structure so that we can compare the positions.
+  
+  int** seq_to_aln_tables = (int **) mm_malloc((numSeqs) * sizeof(int*));
+  for(i=0;i<numSeqs; i++) {
+     seq_to_aln_tables[i] = make_seq_to_alignment_table(i, alignment);
+  }
+
+
   for( t=0; t<numHits[ref_seq_index]; t++) {
 
-	int targStart = get_matched_element_start(targetElements[t]);
-	int targStop = get_matched_element_stop(targetElements[t]);
-	//fprintf(stderr, "   %d - %d \n",  start, stop);
+	// Get the coordinates of this hit
+	int targStartSeq = get_matched_element_start(targetElements[t]);
+	int targStopSeq = get_matched_element_stop(targetElements[t]);
+
+	// Translate them to positions in the alignment
+	int targStart = seq_to_aln_tables[ref_seq_index][targStartSeq];
+	int targStop = seq_to_aln_tables[ref_seq_index][targStopSeq];
 
 	// We store matching seq labels here
 	list_of_matching_seqs = new_string_list();
@@ -989,11 +1002,15 @@ int bls_score_sequence_in_alignment(
 			for(j=0;j<numHits[i]; j++) {
 
 				// Use the start position as a flag
-				int daStart = get_matched_element_start(elements[j]);
+				int daStartSeq = get_matched_element_start(elements[j]);
 
-				if(daStart > 0) {
+				if(daStartSeq > 0) {
 				   // Now we need to find the shortest distance
-				   int daStop = get_matched_element_stop(elements[j]);
+				   int daStopSeq = get_matched_element_stop(elements[j]);
+
+				   // Translate these into positions in the alignment
+				   int daStart = seq_to_aln_tables[i][daStartSeq];
+				   int daStop = seq_to_aln_tables[i][daStopSeq];
 
 				   int numGaps1 = abs( cumulativeGapCounts[targStart] - cumulativeGapCounts[daStart] );
 				   int diff1 = abs(targStart - daStart) - numGaps1;
@@ -1047,8 +1064,8 @@ int bls_score_sequence_in_alignment(
 	// Store information about this site.
 	
 	MATCHED_ELEMENT_T *element = allocate_matched_element_without_inversion(
-		targStart, 
-		targStop, 
+		targStartSeq, 
+		targStopSeq, 
 		get_matched_element_sequence(targetElements[t]), 
 		scanned_seq);
         set_matched_element_score(element, score);
@@ -1081,8 +1098,10 @@ int bls_score_sequence_in_alignment(
   // Clean up memory.
   for(i=0;i<numSeqs; i++) {
      myfree(single_seq_scans[i]);
+     myfree(seq_to_aln_tables[i]);
   }
   myfree(single_seq_scans);
+  myfree(seq_to_aln_tables);
   free_cisml(cisml);
   myfree(cumulativeGapCounts);
 

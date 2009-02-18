@@ -692,6 +692,48 @@ int* make_alignment_to_seq_table(int ref_seq_index, ALIGNMENT_T* an_alignment) {
 
 }
 
+
+/****************************************************************************
+ * Create a lookup table for converting an index into a sequence to an index
+ * into the alignment. Note that because there are many alignment positions
+ * that correspond to a sequence position we take the first occurence.
+ * JCH: I have added this function for the sake of the BLS scan mode
+ * so that single mode matches in each sequence can be mapped back
+ * to positions in the alignment.
+ ****************************************************************************/
+int* make_seq_to_alignment_table(int ref_seq_index, ALIGNMENT_T* an_alignment) {
+
+  char* raw_seq = NULL;
+  int align_length = 0;
+  int align_index = 0;
+  int seq_index = 0;
+  int *table = NULL;
+  SEQ_T* seq = NULL;
+
+  align_length = get_alignment_length(an_alignment);
+  seq = get_alignment_sequence(ref_seq_index, an_alignment);
+  raw_seq = get_raw_sequence(seq);
+
+  // Table is indexed by position in the sequence
+  // Table values are the first corresponding
+  // position in the alignment.
+  table = (int *) mm_malloc((align_length) * sizeof(int));
+  seq_index = 0;
+  table[seq_index] = 0;
+
+  for (align_index = 0; align_index < align_length; align_index++) {
+    if (raw_seq[align_index] != '-' && raw_seq[align_index] != '.') {
+      seq_index++;
+      table[seq_index] = align_index;
+    }
+  }
+
+  return table;
+
+}
+
+
+
 /****************************************************************************
  * Get a list of the names of the species in the alignment.
  ****************************************************************************/
