@@ -10,12 +10,24 @@
 % - Add discussion of existing motif finders.
 % - Add experimental comparison to existing motif finders.
 
+% In the revised version, we will use changebars to indicate where the
+% text has been modified.  Use ``\cbstart{foo foo foo \cbend}'' to
+% delimit these areas.
+% For documentation, see 
+% http://www.ctan.org/tex-archive/macros/latex/contrib/changebar/changebar.pdf
+\usepackage[rightbars]{changebar}
+
+% Make the changebar close to the text.
+\setlength{\changebarsep}{0.05in}
+\setlength{\changebarsep}{0.05in}
+
 % Use Helvetica font.
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 
 % Use 1/2-inch margins.
-\usepackage[margin=0.5in]{geometry}
+% Include extra space on right for the changebars.
+\usepackage[left=0.5in,top=0.5in,bottom=0.5in,right=0.6in]{geometry}
 
 % The default behavior should be to use parentheses around the cite.
 \renewcommand{\cite}{\citep}
@@ -124,10 +136,11 @@ you are encouraged to consider disseminating your tools via the
 NIH-funded Neuroimaging Tools and Resources Clearinghouse
 (www.nitrc.org). More general neuroscience resources may be registered
 through the Neuroscience Information Framework (nif.nih.gov). Other
-examples include www.physionet.org/physiotools; www.BioWareDB.org ;
-www.mathworks.com/matlabcentral; www.nbirn.net/tools;
-www.gmod.org. caBIG(TM) compatible applications can be registered with
-the NCI-caGrid; details about caBIG compatibility can be found at
+examples include \url{www.physionet.org/physiotools};
+\url{www.BioWareDB.org} ; \url{www.mathworks.com/matlabcentral};
+\url{www.nbirn.net/tools}; \url{www.gmod.org}. caBIG(TM) compatible
+applications can be registered with the NCI-caGrid; details about
+caBIG compatibility can be found at
 \url{https://cabig.nci.nih.gov/guidelines_documentation/}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -157,6 +170,8 @@ must be no longer than 30 lines of text.}
 \end{quotation}
 }
 
+% This is just a sample changebar.
+\cbstart{
 DNA and protein sequences digitally store information about biological
 function in a complex code that is not yet fully understood.  The
 fundamental unit of this code is the sequence {\em motif}, which is
@@ -177,7 +192,7 @@ methylation, nucleosome positioning and DNaseI hypersensitive sites,
 (3) to integrate a variety of existing motif-based software tools into
 the MEME Suite, (4) to augment the algorithms used by the MEME Suite
 with proven enhancements, and (5) to continue to improve our user
-support services.
+support services. \cbend}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -511,6 +526,10 @@ to specific comments from individual critiques follow.
     under active development.]}
 
 \end{itemize}
+
+Modifications in the revised proposal are indicated by grey bars in
+the right margin.  Because of the space required for the response to
+reviewers, some material from FIXME has been removed.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -1871,7 +1890,7 @@ structure of DNA and protein sequences.
 % Rename the bibliography section.
 \bibliographystyle{plainnat}
 \renewcommand{\refname}{Literature Cited}
-\bibliography{refs}
+\bibliography{/net/noble/vol1/home/noble/refs/refs.bib}
 
 \clearpage
 
