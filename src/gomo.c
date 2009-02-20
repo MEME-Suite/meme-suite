@@ -771,7 +771,7 @@ void write_combined_organism_output(
   GOMO_RESULT_T* res = NULL;
   float pvalue;
   char *accession;
-  
+
   fprintf(text_output,"# organism combined\n");
   if (!text_only){
 	  fprintf(xml_output,"<species id=\"0\" name=\"combined\">\n");
@@ -811,7 +811,7 @@ void write_combined_organism_output(
 
 		  for (j=0;j<d;++j){
 			  char* go_term = get_nth_string(j,combined_set);
-			  pvalue = 0.0;
+			  pvalue = 1.0;
 			  he = hash_lookup_str(get_nth_string(j,combined_set), goterms, &dummy);
 			  if (he != NULL) {
 				  c = 0;

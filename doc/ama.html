@@ -57,7 +57,7 @@
     		<li><code>--bg 1|2|3</code>
     - Source used to determine background frequencies
       (1 = sequence file (default), 2 = meme motif file,
-       2 = specified background file)
+       3 = specified background file)
   </li>
     		<li><code>--bgfile <i>&lt;bfile&gt;</i></code> 
     - Read background frequencies from
@@ -74,7 +74,7 @@
   </li>
     		<li><code>--motif-pseudo <i>&lt;float&gt;</i></code>
     - A pseudocount to be added to each count in the motif matrix,
-    after first multiplying by the corresponding background frequency.
+    after first multiplying by the corresponding background frequency (default=0.1).
   </li>
     		<li><code>--nobalance </code>
     - Disables the averaging of complementary nucleotide 

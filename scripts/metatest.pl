@@ -155,14 +155,14 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
 
 # Test gomo on single species
 &test_program($update, $continue, "gomo", 
-  " --nostatus --verbosity 1 --text -t 0.01" 
+  " --nostatus --verbosity 1 --text" 
     . " gomo/ama.nozscoring.xml"
     . " gomo/GO2Gene.map.csv",
     "gomo/gomo.smallthreshold.txt");
 
 # Test gomo on multiple species
 &test_program($update, $continue, "gomo", 
-  " --nostatus --verbosity 1 --text -t 0.01" 
+  " --nostatus --verbosity 1 --text" 
     . " gomo/ama.nozscoring.xml"
     . " gomo/GO2Gene.map.csv"
     . " gomo/ama.nozscoring.xml"

@@ -81,12 +81,11 @@ void ama_sequence_scan(
  * have been removed in order to speed up the process
  *************************************************************************/
 double score_sequence(
-		SEQ_T*        seq,				// sequence to scan (IN)
-		MOTIF_T*      motif,				// motif already converted to log odds values (IN)
-		char*         feature_type,		// motif name (IN)
-		char*         seq_name,			// sequence name (IN)
-		int 			method,				// method used for scoring (IN)
-		SCANNED_SEQUENCE_T* scanned_seq	// the scanned sequence results (OUT)
-		);
+	SEQ_T*        seq,				// sequence to scan (IN)
+	MOTIF_T*      motif,			// motif already converted to log odds values (IN)
+	char*         feature_type,		// motif name (IN)
+	char*         seq_name,			// sequence name (IN)
+	int 		  method			// method used for scoring (IN)
+);
 
 #endif /* AMA_SCAN_H_ */

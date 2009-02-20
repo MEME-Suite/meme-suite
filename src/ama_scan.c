@@ -38,11 +38,10 @@ void convert_to_odds_matrix(MOTIF_T* motif, ARRAY_T* bg_freqs){
  *************************************************************************/
 double score_sequence(
 		SEQ_T*        seq,				// sequence to scan (IN)
-		MOTIF_T*      motif,				// motif already converted to odds values (IN)
+		MOTIF_T*      motif,			// motif already converted to odds values (IN)
 		char*         feature_type,		// motif name (IN)
 		char*         seq_name,			// sequence name (IN)
-		int 			method,				// method used for scoring (IN)
-		SCANNED_SEQUENCE_T* scanned_seq	// the scanned sequence results (OUT)
+		int 		  method			// method used for scoring (IN)
 		)
 {
 	assert(seq != NULL);
@@ -159,8 +158,7 @@ void ama_sequence_scan(
 			motif,
 			motif_name,
 			seq_name,
-			scoring,
-			scanned_seq
+			scoring
 			);
 
 	// Score the reverse strand.
@@ -171,8 +169,7 @@ void ama_sequence_scan(
 				rev_motif,
 				motif_name,
 				seq_name,
-				scoring,
-				scanned_seq
+				scoring
 				);
 
 		if (scoring == AVG_ODDS){
@@ -211,8 +208,7 @@ void ama_sequence_scan(
 					motif,
 					get_motif_id(motif),
 					suffled_seq_name,
-					scoring,
-					shuffled_random_seq
+					scoring
 					);
 
 			// Score the reverse strand.
@@ -222,8 +218,7 @@ void ama_sequence_scan(
 						rev_motif,
 						get_motif_id(motif),
 						suffled_seq_name,
-						scoring,
-						shuffled_random_seq
+						scoring
 						);
 				if (scoring == AVG_ODDS){
 					z_odds = (z_odds+rev_z_odds)/2.0;

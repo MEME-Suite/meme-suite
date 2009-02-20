@@ -282,7 +282,7 @@ int main(int argc, char *argv[]) {
 	 * Read the motifs.
 	 **********************************************/
 	int num_motifs = 0;
-	int num_motifs_after_rc = 0;
+	int num_motifs_all = 0;
 	MOTIF_T motifs[2 * MAX_MOTIFS];
 	STRING_LIST_T* motif_occurrences = NULL;
 	BOOLEAN_T has_reverse_strand;
@@ -320,10 +320,10 @@ int main(int argc, char *argv[]) {
 	free_string_list(motif_occurrences);
 
 	// make reverse complements.
+	num_motifs_all = num_motifs;
 	if (scan_both_strands == TRUE) {
-		num_motifs_after_rc = num_motifs;
-		add_reverse_complements(&num_motifs_after_rc, motifs);
-		assert(num_motifs_after_rc == (2 * num_motifs));
+		add_reverse_complements(&num_motifs_all, motifs);
+		assert(num_motifs_all == (2 * num_motifs));
 	}
 
 	/**************************************************************
@@ -465,11 +465,13 @@ int main(int argc, char *argv[]) {
 	 * Convert motif matrices into odds matrices
 	 **************************************************************/
 	int motif_index;
-	for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+	for (motif_index = 0; motif_index < num_motifs_all; motif_index++) {
 		convert_to_odds_matrix(&(motifs[motif_index]), bg_freqs);
-		if (scan_both_strands)
-			convert_to_odds_matrix(&(motifs[num_motifs + motif_index]),
+		if (scan_both_strands){
+			convert_to_odds_matrix(&(motifs[++motif_index]),
 					rev_bg_freqs);
+			;
+		}
 	}
 
 	/**************************************************************
@@ -509,11 +511,14 @@ int main(int argc, char *argv[]) {
 	/* finish the last entry and line */
 	Resize(sequences, seq_counter, SEQ_T*);
 	fclose(fasta_file);
+	if (verbosity >= HIGH_VERBOSE) {
+		fprintf(stderr, "(%d) sequences read in.\n", seq_counter);
+	}
 
 	/**************************************************************
 	 * Process all motifs
 	 **************************************************************/
-	for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+	for (motif_index = 0; motif_index < num_motifs_all; motif_index++) {
 
 		MOTIF_T* motif = &(motifs[motif_index]);
 
@@ -538,14 +543,27 @@ int main(int argc, char *argv[]) {
 			// Read the FASTA file one sequence at a time.
 			SEQ_T* sequence = NULL;
 
+			// get reverse motif as required
+			MOTIF_T* rev_motif = NULL;
+			if (scan_both_strands) {
+				rev_motif = &(motifs[++motif_index]);
+			}
+
 			int counter_sequence;
 			for (counter_sequence = 0; counter_sequence < seq_counter; ++counter_sequence) {
 				// check if sequence has sufficient length for the motif
-				if (get_seq_length(sequences[counter_sequence]) < motif->length) {
+
+				if (verbosity >= HIGHER_VERBOSE) {
+					fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n", get_seq_name(sequences[counter_sequence]),
+							get_seq_length(sequences[counter_sequence]),motif_id,motif->length);
+				}
+
+				if (get_seq_length(sequences[counter_sequence]) <= motif->length) {
 					fprintf(stderr, "%s too short for motif %s. Skip entry!\n",
 							get_seq_name(sequences[counter_sequence]), motif_id);
 					continue;
 				}
+
 				sequence = copy_sequence(sequences[counter_sequence]);
 				char* seq_name = get_seq_name(sequence);
 
@@ -554,11 +572,6 @@ int main(int argc, char *argv[]) {
 						seq_name, seq_name, pattern);
 				set_scanned_sequence_length(scanned_seq, get_seq_length(
 						sequence));
-
-				MOTIF_T* rev_motif = NULL;
-				if (scan_both_strands) {
-					rev_motif = &(motifs[num_motifs + motif_index]);
-				}
 
 				// scan the sequence using average/maximum motif affinity
 				ama_sequence_scan(sequence, motif, rev_motif, scoring,
