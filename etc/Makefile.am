@@ -94,6 +94,9 @@ etc_DATA = \
   cisml-to-gff.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
+  fimo-to-gff.xsl \
+  fimo-to-html.xsl \
+  fimo-to-text.xsl \
   fimo_config.xml \
   glam2_config.xml \
   glam2scan_config.xml \
@@ -179,4 +182,5 @@ EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(DATABASE_FILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              gomo_config.xml.in gomo.xsl.in \
               mast_config.xml.in meme_config.xml.in meme.xsl.in \
+             fimo-to-html.xsl fimo-to-text.xsl fimo-to-gff.xsl \
              cisml-to-html.xsl cisml-to-text.xsl cisml-to-gff.xsl

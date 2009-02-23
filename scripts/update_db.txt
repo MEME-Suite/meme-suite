@@ -32,8 +32,10 @@ sub print_usage {
 }
 
 # This subroutine fetches the list of desired databases from the web server URL
-sub fetch_db_list() {
-  my $url = "@SITE_URL@/cgi-bin/get_db_list.cgi";
+sub fetch_db_list {
+  my ($csv_file) = @_;
+
+  my $url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$csv_file";
   my $ua = LWP::UserAgent->new();
   my $req = HTTP::Request->new(GET => $url);
   my $response = $ua->request($req);
@@ -366,6 +368,8 @@ $PGM =~ s#.*/##;                # remove part up to last slash
 my $upstream = 0;
 my $noclobber = 0;
 
+my $csv_file = 'mast_db_names.csv';
+
 my $usage = <<USAGE;            # usage message
   USAGE:
         $PGM [options]
@@ -427,7 +431,7 @@ if (! $result) {
 
 # Read each line from the mast_db_names file.
 # Name of file listing files to download
-my @lines = split /^/m, fetch_db_list();
+my @lines = split /^/m, fetch_db_list($csv_file);
 my $line_number = 0;
 foreach $_ (@lines) {
   $line_number++;

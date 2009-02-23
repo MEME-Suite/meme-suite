@@ -88,15 +88,15 @@ while ($#ARGV >= 0) {
 }
 
 if ($db eq "ENSEMBL") {
-  $host = "ftp.ensembl.org" unless defined $host;
-  $path = "pub/current_fasta" unless defined $path;
+  $host = "ftp.ensembl.org" unless $host;
+  $path = "pub/current_fasta" unless $path;
   ($dna_template, $pep_template) = ("dna/*.dna.toplevel.fa.gz", "pep/*.pep.all.fa.gz");
 } elsif ($db eq "GENBANK") {
-  $host = "ftp.ncbi.nih.gov" unless defined $host;
-  $path = "genbank/genomes" unless defined $path;
+  $host = "ftp.ncbi.nih.gov" unless $host;
+  $path = "genbank/genomes" unless $path;
   ($dna_template, $pep_template) = ("*.fna", "*.faa");
 } elsif ($db eq "UPSTREAM") {
-  $host = "rsat.scmbb.ulb.ac.be/rsat/web_services" unless defined $host;
+  $host = "rsat.scmbb.ulb.ac.be/rsat/web_services" unless $host;
 } elsif ($db ne "") {
   die("Unknown database type given with -db: $db\n");
 }

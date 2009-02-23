@@ -23,8 +23,9 @@ $service_url = "@OPAL@/GLAM2SCAN_@S_VERSION@";
 #$email_contact = "&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;";
 $email_contact = '@contact@';
 $names_file = "mast_db_names.csv";
-$dbnames = "$dir/etc/$names_file";
-$avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=$names_file";
+$short_dna_only = 0;            # GLAM2SCAN can scan long DNA sequences
+$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
+$db_doc_url = $dbnames_url . "&doc=1";
 
 # defaults
 $PROGRAM = "GLAM2SCAN";
@@ -82,7 +83,7 @@ sub print_form
   # required right side: database
   my $fasta_doc = "../doc/fasta-format.html";
   my $sample_db = "../examples/sample-kabat.seq";
-  $req_right .= make_supported_databases_field("database", $dbnames, $avail_db);
+  $req_right .= make_supported_databases_field("database", $dbnames_url, $db_doc_url);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
   $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $fasta_doc, $sample_db);
 
@@ -179,7 +180,7 @@ sub get_params
 
   # uploaded file
   if ($inline_aln) {
-    $aln_file_name = $inline_aln 
+    $aln_file_name = $inline_name;
   }
   elsif (param('motifs')) {
     #Motif search from names this field 'motifs'.
@@ -190,7 +191,7 @@ sub get_params
   }
 
   # get the list of databases; done here so that whine works
-  open(DB_NAMES, "<$dbnames") || whine("Cannot open list of databases.");
+  #open(DB_NAMES, "<$dbnames") || whine("Cannot open list of databases.");
 
 } # get_params
 

@@ -157,6 +157,7 @@ sub search {
     $params{'inline_motifs'} .= "\nMOTIF ".$i." m" . $i . "\n";
     $params{'inline_motifs'} .= param('motifblock'.$i);
     $params{'inline_motifs'} .= param('pssm'.$i); 
+    $params{'inline_motifs'} .= "\n"; 
     $params{'inline_motifs'} .= param('pspm'.$i);
   }
   $params{'address'} = $params{'address_verify'} = param('address');

@@ -30,13 +30,9 @@ SUFFIXES= .pl .cgi
 if MEME
 
 MEME_FILES = \
-  db_doc.pl \
   mast.pl \
   meme.pl \
-  get_db_doc.pl \
-  get_db_doc_gomo.pl \
   get_db_list.pl \
-  get_db_list_gomo.pl \
   glam2.pl \
   glam2scan.pl \
   process_request.pl \
@@ -47,14 +43,9 @@ MEME_FILES = \
   Utils.pm.in
 
 MEME_CGI = \
-  db_doc.cgi \
-  get_db_doc.cgi \
   mast.cgi \
   meme.cgi \
-  get_db_doc.cgi \
-  get_db_doc_gomo.cgi \
   get_db_list.cgi \
-  get_db_list_gomo.cgi \
   glam2.cgi\
   glam2scan.cgi \
   process_request.cgi \
@@ -77,7 +68,7 @@ METAMEME_FILES = \
   nph-placeholder.pl \
   mhmm_process_request.pl \
   submit-verify.pl \
-	tomtom.pl
+  tomtom.pl
 
 METAMEME_CGI = \
   fimo.cgi \

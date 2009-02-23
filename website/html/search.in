@@ -74,7 +74,8 @@
                     <!-- Motif selection -->
                     <span id="FIMO_motif" style="display: none;">
                       Specify the name of your 
-                      <a href="./doc/meme-format.html">motif</a> file (MEME XML, HTML, or text output):
+                      <a href="doc/meme-format.html">motif</a> file 
+		      (MEME XML, HTML, text output or miminal motif format):
                     </span>
                     <span id="MAST_motif" style="display: none;">
                       Specify the name of your 
@@ -89,25 +90,27 @@
                     />
                     <span id="FIMO_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/meme_example_output_files/meme.html">Sample</a> MEME HTML file.
+                      Sample <a href="examples/sample-dna-motif.meme-io">DNA</a> and
+                      <a href="examples/sample-protein-motif.meme-io">protein</a> 
+                      minimal motif format files.
                     </span>
                     <span id="MAST_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-motif.dna">Sample</a> DNA motif.
+                      <a href="examples/sample-motif.dna">Sample</a> DNA motif (minimal MAST input format).
                     </span>
                     <span id="GLAM2SCAN_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-glam2-aln.protein">Sample</a> GLAM2 protein motif.
+                      <a href="examples/sample-glam2-aln.protein">Sample</a> GLAM2 protein motif (minimal GLAM2 input format).
                     </span>
                   </li>
                   <li style="display: None;" id="step3">
                     <!-- Sequence database selection -->
-                    Select the <a href="mast-input.html#databases">sequence database</a> to search:
+                    Select the sequence database to search:
                     <p>
                       <input type="radio" name="sequence_source" value="uploaded_database" 
                              onclick="ChooseSequenceSource(this);" 
                       />
-                      Upload your own <a href="mast-input.html#FASTA">FASTA</a> sequence file:
+                      Upload your own <a href="doc/fasta-format.html">FASTA</a> sequence file:
                       <span style="display: None;" id="uploaded_database">
                         <input class="maininput" name="upload_db" id="upload_db" type="file" 
                           onchange="ChangeSequenceDatabase();" onblur="ChangeSequenceDatabase();" 
@@ -121,7 +124,16 @@
                     <p>
                       <input type="radio" name="sequence_source" value="supported_database" 
                              onclick="ChooseSequenceSource(this);" />
-                      Select a <a href="@URL@/cgi-bin/get_db_doc.cgi">supported database</a>:
+                      Select a 
+		      <span id="MAST_db_doc" style="display: none;">
+                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=mast_db_names.csv&short_only=1&doc=1">supported database</a>:
+		      </span>
+		      <span id="FIMO_db_doc" style="display: none;">
+                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=mast_db_names.csv&short_only=0&doc=1">supported database</a>:
+		      </span>
+		      <span id="GLAM2SCAN_db_doc" style="display: none;">
+                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=mast_db_names.csv&short_only=0&doc=1">supported database</a>:
+		      </span>
                       <span style="display: None;" id="supported_database">
                         <select name="database" id="database" 
                                 onblur="ChangeSequenceDatabase();" 
@@ -139,7 +151,7 @@
                         <tr>
                           <td align="left" valign="top">
                             <!-- description -->
-                            <a href="mast-input.html#description"><b>Description</b></a> of your motif:
+                            <a href="help_email.html"><b>Description</b></a> of your motif:
                           </td>
                           <td align="left" valign="top">
                             <input class="maininput" type="text" size="40" name="description" value="" /> 
@@ -304,7 +316,7 @@
                     <table>
                       <tr>
                         <td style="font-size: 18;">
-                          Your e-mail address:
+                          Your <a href="help_email.html">e-mail address</a>:
                         </td>
                         <td>
                           <input class="maininput" type="text" size="30" name="address" id="address" 

@@ -266,7 +266,7 @@ void compute_qvalues
 
       double variance = sum_squared_error / 99;
 
-      fprintf(stdout, "pi_1\t%g \tVar \t%g\n", final_pi_one, variance);
+      fprintf(stderr, "pi_1\t%g \tVar \t%g\n", final_pi_one, variance);
 
       pi_zero = 1.0 - final_pi_one;
 	/*

@@ -21,6 +21,10 @@ $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/MAST_@S_VERSION@";	
 $email_contact = '@contact@';
+$short_dna_only = 1;            # MAST cannot scan long DNA sequences
+$names_file = 'mast_db_names.csv';
+$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
+$db_doc_url = $dbnames_url . "&doc=1";
 
 # defaults
 $PROGRAM = "MAST";
@@ -68,12 +72,8 @@ sub print_form {
 
   # required right side: database
 
-  my $dbnames = "$dir/etc/mast_db_names.csv";
-  #my $db_doc = "../mast-input.html#databases";
-  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=mast_db_names.csv";
   my $sample_db = "../examples/sample-kabat.seq";
-  #my $req_right = make_supported_databases_field("database", $dbnames, $db_doc, $avail_db);
-  my $req_right = make_supported_databases_field("database", $dbnames, $avail_db);
+  my $req_right = make_supported_databases_field("database", $dbnames_url, $db_doc_url);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
   $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $sample_db);
 
@@ -214,10 +214,6 @@ sub get_params {
   # name and file handle of motif file
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
 
-  # check list of DBs
-  open(DB_NAMES, "<$dir/etc/mast_db_names.csv") || whine("Cannot open list of databases.");
-  close(DB_NAMES);
-
   $options .= " -remcorr";
 } # get_params
 
@@ -240,7 +236,7 @@ sub check_params {
 
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    check_meme_motifs($motif_data) if ($motif_data);
+    check_meme_motifs("mast", $motif_data) if ($motif_data);
 
   # choose the appropriate database
   if ($motif_alphabet) {

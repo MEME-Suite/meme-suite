@@ -16,6 +16,9 @@ $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/GOMO_@S_VERSION@";	
 $email_contact = '@contact@';
+$names_file = "gomo_db.csv";
+$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
+$db_doc_url = $dbnames_url . "&doc=1";
 
 # defaults
 $PROGRAM = "GOMO";
@@ -53,8 +56,8 @@ sub print_form {
 
   # required left side: address, motifs
   my $motif_doc = "../doc/meme-format.html";
-  my $motif_example = "../doc/examples/meme_example_output_files/meme.html";
-  my $example_type = "MEME HTML file";
+  my $motif_example = "../examples/sample-dna-motif.meme-io";
+  my $example_type = "DNA minimal motif format file";
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
@@ -62,9 +65,7 @@ sub print_form {
     $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
-  my $dbnames = "$dir/etc/gomo_db.csv";
-  my $avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=gomo_db.csv";
-  my $req_right = make_supported_databases_field("database", $dbnames, $avail_db);
+  my $req_right = make_supported_databases_field("database", $dbnames_url, $db_doc_url);
  
   $req_right .= qq {
  	<BR>
@@ -143,10 +144,6 @@ sub get_params {
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs'); 
   $threshold = param('threshold'); $options .=" -t $threshold" if $threshold;
 
-  # check list of DBs
-  open(DB_NAMES, "<$dir/etc/gomo_db.csv") || whine("Cannot open list of databases.");
-  close(DB_NAMES);
-
   # command options
 #  $options = " --output-pthresh $output_pthresh ";
 
@@ -174,7 +171,7 @@ sub check_params {
 
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    check_meme_motifs($motif_data) if ($motif_data);
+    check_meme_motifs("meme-io", $motif_data) if ($motif_data);
 
   # choose the appropriate database
   if ($motif_alphabet) {

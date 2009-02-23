@@ -17,7 +17,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 if METAMEME
-EXAMPLES = fimo.html
+EXAMPLES = fimo.html cisml.css
 
 if WEBSITE
 exdir = $(WEBDIR)/doc/examples/fimo_example_output_files

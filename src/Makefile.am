@@ -294,7 +294,6 @@ METAMEME_PROGS = \
 	gendb \
 	gomo \
 	log-hmm \
-  mcast \
 	meme-io \
 	mhmm \
 	mhmm-io \
@@ -352,9 +351,6 @@ gendb_LDADD = $(METAMEME_LIBS)
 log_hmm_SOURCES = log-hmm.c
 log_hmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 log_hmm_LDADD = $(METAMEME_LIBS) 
-mcast_SOURCES = mcast.c
-mcast_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-mcast_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
 meme_io_SOURCES = meme-io.c
 meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)

@@ -589,10 +589,8 @@ static void print_beadstring_xml_file(
   }
   fputs("<!-- Begin document body -->\n", out);
 
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *archive_date = ARCHIVE_DATE + head_skip;
-  int i = strlen(archive_date) - tail_skip;
+  const char *archive_date = ARCHIVE_DATE;
+  int i = strlen(archive_date);
   fprintf(out,
     "<beadstring version=\"%s\" release=\"%.*s\">\n",
     VERSION,

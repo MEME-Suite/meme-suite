@@ -21,8 +21,9 @@ $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/FIMO_@S_VERSION@";
 $email_contact = '@contact@';
 $names_file = "mast_db_names.csv";
-$dbnames = "$dir/etc/$names_file";
-$avail_db = "@SITE_URL@/cgi-bin/get_db_doc.cgi?db_names=$names_file";
+$short_dna_only = 0;		# FIMO can scan long DNA sequences
+$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
+$db_doc_url = $dbnames_url . "&doc=1";
 
 # get the parameters for the query
 get_params();
@@ -55,8 +56,8 @@ sub print_form {
 
   # required left side: address, motifs
   my $motif_doc = "../doc/meme-format.html";
-  my $motif_example = "../doc/examples/meme_example_output_files/meme.html";
-  my $example_type = "MEME HTML file";
+  my $motif_example = "../examples/sample-dna-motif.meme-io";
+  my $example_type = "DNA minimal motif format file";
   my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
   my $req_left = make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
@@ -66,7 +67,7 @@ sub print_form {
   # required right side: database
   my $fasta_doc = "../doc/fasta-format.html";
   my $sample_db = "../examples/sample-kabat.seq";
-  my $req_right = make_supported_databases_field("database", $dbnames, $avail_db);
+  my $req_right = make_supported_databases_field("database", $dbnames_url, $db_doc_url);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
   $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $fasta_doc, $sample_db);
 
@@ -159,8 +160,8 @@ sub get_params {
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
   
   # check list of DBs
-  open(DB_NAMES, "<$dbnames") || whine("Cannot open list of databases.");
-  close(DB_NAMES);
+  #open(DB_NAMES, "<$dbnames") || whine("Cannot open list of databases.");
+  #close(DB_NAMES);
 
 } # get_params
 
@@ -185,22 +186,14 @@ sub check_params {
   $motif_data = upload_motif_file($motif_file_name, $inline_motifs);
 
   # check motifs and get the alphabet
-  # Try to parse as XML
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    check_meme_motifs_as_xml($motif_data) if ($motif_data);
-
-  if (!$motifs_found) {
-    # Couldn't parse as XML, try traditional MEME file format. 
-    ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-      check_meme_motifs($motif_data) if ($motif_data);
-  }
+    check_meme_motifs("meme-io", $motif_data) if ($motif_data);
 
   # check norc option
   check_dna_only($motif_alphabet, "Scan given strand only", "with DNA motifs") if ($norc && defined $motif_alphabet);
 
   # choose the appropriate database
   if ($motif_alphabet) {
-    my $short_dna_only = 0;	# FIMO scan long DNA
     ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
       get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
   }

@@ -2,6 +2,8 @@
 ##
 ## Utils.pm made from Utils.pm.in by make
 ##
+use HTTP::Request::Common qw(GET);
+use LWP::UserAgent;
 
 #
 # get the alphabet of a string: DNA or PROTEIN
@@ -527,53 +529,93 @@ sub upload_motif_file {
 #
 sub check_meme_motifs {
   my (
+    $type,			# "mast" or "meme-io"
     $motif_data  		# string containing motifs
   ) = @_;
-  my ($motif_alphabet, $total_cols, @words, $size, $alphabet, $nmatrices, $w, @rest, $i);
-  my $motifs_found = 1;
-  my $lo_file = $PROGRAM . ".logodds.$$";
-  my $motif_file = $PROGRAM . ".motifs.$$";
+  my ($motifs_found, $motif_alphabet, $total_cols, $nmatrices, $version);
+  my ($alphabet);
+  my $version_hdr_re = 'MEME\s+version\s+(\S+)';
+  my $alph_hdr_re = 'ALPHABET=\s*(\S+)';
+  my $strand_hdr_re = 'strands:';
+  my $motif_hdr_re = 'letter-probability matrix:\s+alength=\s+\d+\s+w=\s+(\d+)';
 
-  #
-  # write the motifs to a file and use make_logodds to check them
-  # and get their alphabet
-  #
-  open(MOTIFS, ">$motif_file") or &whine("Can't open file $motif_file.<br>");
-  print MOTIFS $motif_data;
-  close MOTIFS;
-  $_ = `csh $bin/make_logodds $motif_file $lo_file 2>&1`;
-  unlink $motif_file;
-  @words = split();
-  $size = @words;
-  if ($size >= 1 && $size <= 2) {
-    $alphabet = $words[0];
-    chop($_ = `$bin/alphtype $alphabet 2>&1`);
-    $motif_alphabet = $_;                     # DNA/PROTEIN
-  } else {
-    &whine("@words");
+  # process meme-io type file
+  if ($type eq "meme-io") {
+    # first try parsing as XML
+    ($motifs_found, $motif_alphabet, $nmatrices, $total_cols) =
+      check_meme_motifs_as_xml($motif_data);
+
+    # otherwise, try parsing as HTML or text
+    if (!$motifs_found) {
+      my @widths;
+      # check that MEME version given
+      ($version) = ($motif_data =~ /$version_hdr_re/);
+      &whine("Can't find MEME version in motif file.<br>") unless ($version);
+      # get the alphabet
+      ($alphabet) = ($motif_data =~ /$alph_hdr_re/);
+      chop($_ = `$bin/alphtype $alphabet 2>&1`);
+      $motif_alphabet = $_;                     # DNA/PROTEIN
+      # check if strands given for DNA
+      if ($motif_alphabet eq 'ACGT') {
+        ($strands) = ($motif_data =~ /$strand_hdr_re/);
+        &whine("Can't find 'strands:' in motif file.<br>") unless ($strands);
+      }
+      # get the number of motifs, total columns
+      $nmatrices = @widths = ($motif_data =~ /$motif_hdr_re/g);
+      $total_cols = eval(join "+", @widths);
+      $motifs_found = ($nmatrices > 0);
+    }
+
+  } elsif ($type eq "mast") {
+    #
+    # write the motifs to a file and use make_logodds to check them
+    # and get their alphabet
+    #
+    my (@words, $size, $w, @rest, $i);
+    my $lo_file = $PROGRAM . ".logodds.$$";
+    my $motif_file = $PROGRAM . ".motifs.$$";
+    open(MOTIFS, ">$motif_file") or &whine("Can't open file $motif_file.<br>");
+    print MOTIFS $motif_data;
+    close MOTIFS;
+    $_ = `csh $bin/make_logodds $motif_file $lo_file 2>&1`;
+    unlink $motif_file;
+    @words = split();
+    $size = @words;
+    if ($size >= 1 && $size <= 2) {
+      $alphabet = $words[0];
+      chop($_ = `$bin/alphtype $alphabet 2>&1`);
+      $motif_alphabet = $_;                     # DNA/PROTEIN
+      $motifs_found = 1;
+    } else {
+      &whine("@words");
+      $motifs_found = 0;
+    }
+    #
+    # check that there are log-odds matrices
+    #
+    if ($motifs_found) {
+      open (LOGODDS, $lo_file);
+      $nmatrices = 0;
+      $total_cols = 0;
+      # read the logodds matrices one at a time
+      while (<LOGODDS>) {
+	$nmatrices++;
+	($w, @rest) = $_;
+	$total_cols += $w;
+	for ($i=0; $i<$w; $i++) { <LOGODDS>; }
+      }
+      close (LOGODDS);
+      # make sure at least one motif was found
+      if ($nmatrices == 0) {
+	&whine("Your motif file was not in the correct format.");
+      }
+      unlink $lo_file if ($lo_file);
+    } 
+  } # mast
+
+  if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
+    whine("Illegal alphabet: $motif_alphabet");
     $motifs_found = 0;
-  }
-
-  #
-  # check that there are log-odds matrices
-  #
-  if ($motifs_found) {
-    open (LOGODDS, $lo_file);
-    $nmatrices = 0;
-    $total_cols = 0;
-    # read the logodds matrices one at a time
-    while (<LOGODDS>) {
-      $nmatrices++;
-      ($w, @rest) = $_;
-      $total_cols += $w;
-      for ($i=0; $i<$w; $i++) { <LOGODDS>; }
-    }
-    close (LOGODDS);
-    # make sure at least one motif was found
-    if ($nmatrices == 0) {
-      &whine("Your motif file was not in the correct format.");
-    }
-    unlink $lo_file if ($lo_file);
   }
 
   return($motifs_found, $motif_alphabet, $nmatrices, $total_cols);
@@ -625,18 +667,6 @@ sub check_meme_motifs_as_xml {
   }
   return($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
 } # check_meme_motifs_as_xml
-
-#
-# Check whether a DNA-only option is valid
-#
-sub check_dna_only
-{
-  my ($alphabet, $option, $text) = @_;
-
-  if ($alphabet ne "DNA") {
-    whine("You may only use the '$option' $text.");
-  }
-} # check_dna_only
 
 #
 # send a verification message
@@ -877,33 +907,28 @@ $doc3
 sub make_supported_databases_field {
   my (
     $name, 			# name to give field
-    $dbnames,			# path of file with DB names
-    $avail_db			# documentation on available DBs
+    $dbnames_url,		# DB names URL
+    $db_doc_url			# documentation on available DBs
   ) = @_;
   my (@fields);
 
-  # get list of databases as option fields from dbnames file
+  # get list of databases as option fields from dbnames_url
+  my $ua = LWP::UserAgent->new();
+  my $req = HTTP::Request->new(GET => $dbnames_url);
+  my $response = $ua->request($req);
+  my @db_names = split('\n', $response->content());
   my $options = "";
-  open(DB_NAMES, "<$dbnames");
-  while (<DB_NAMES>) {
-    next if (/^#/ || /^\s*$/);          # skip comments, blank lines
-    chop;
+  foreach $_ (@db_names) {
     @fields = split(",");
-    # remove invisible whitespace from name and yes/no fields
-    my $i;
-    for ($i=0; $i<4; $i++) {
-      $fields[$i] =~ s/\s+//g;
-    }
     $options .= "<OPTION VALUE='$fields[0],$fields[1],$fields[2],$fields[3],$fields[4]'> $fields[4]\n";
   }
-  close(DB_NAMES);
 
   my $content = qq {
 Sequence database to search--select <B>one</B> of the following:
 <BR>
 <BR>
 <!-- supported databases -->
-A <A HREF="$avail_db"><B>supported database</B></A>:
+A <A HREF="$db_doc_url"><B>supported database</B></A>:
 <SELECT NAME="$name">
 <OPTION SELECTED VALUE = "">
 $options

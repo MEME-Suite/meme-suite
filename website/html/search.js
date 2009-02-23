@@ -213,7 +213,7 @@ function OnLoad() {
   ChooseSearchMethod();
   ChangeMotifFile();
   ChooseSequenceSource();
-  update_supported_db_list('database');
+  //update_supported_db_list('database', short_only);
 }
 
 function ChangeEmail() {
@@ -234,12 +234,16 @@ function ChooseSearchMethod() {
     var search_parameters_div = document.getElementById(search_method.value + '_parameters');
     var motif_text_div = document.getElementById(search_method.value + '_motif');
     var motif_sample_div = document.getElementById(search_method.value + '_motif_sample');
+    var db_doc_div = document.getElementById(search_method.value + '_db_doc');
     if (search_method.checked) {
       search_parameters_div.style.display = "";
       motif_text_div.style.display = "";
       motif_sample_div.style.display = "";
+      db_doc_div.style.display = "";
       document.forms[0].action = searchActions[i];
       action_field.value = searchActions[i];
+      // MAST is short seqs only
+      update_supported_db_list('database', i==1?1:0);
       if (getStage() < 3) {
         setStage(2);
       }
@@ -248,6 +252,7 @@ function ChooseSearchMethod() {
      search_parameters_div.style.display = "None";
      motif_text_div.style.display = "None";
      motif_sample_div.style.display = "None";
+     db_doc_div.style.display = "None";
     }
   }
 }

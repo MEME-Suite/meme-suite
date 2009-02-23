@@ -29,10 +29,8 @@ extern void banner(
   FILE *outfile  /* destination for output */
 ) 
 {
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *archive_date = ARCHIVE_DATE + head_skip;
-  int i = strlen(archive_date) - tail_skip;
+  const char *archive_date = ARCHIVE_DATE;
+  int i = strlen(archive_date);
 
   /* announce the program */
   PSTARS(outfile); 

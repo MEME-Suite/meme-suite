@@ -852,10 +852,8 @@ static void print_mast_results(
   /* 
     announce the program 
   */
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *archive_date = ARCHIVE_DATE + head_skip;
-  i = strlen(archive_date) - tail_skip;
+  const char *archive_date = ARCHIVE_DATE;
+  i = strlen(archive_date);
   printf("%s\n", stars);
   printf("MAST - Motif Alignment and Search Tool\n");
   printf("%s\n", stars);

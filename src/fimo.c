@@ -358,8 +358,8 @@ static void fimo_score_sequence(
   // For each site in the sequence
   int seq_index;
   for (seq_index = 0; seq_index < max_index; seq_index++) {
-    BOOLEAN_T skip_window = FALSE;
-    BOOLEAN_T found_gap = FALSE;
+
+    BOOLEAN_T process_window = TRUE;
     double scaled_log_odds = 0.0;
 
     if ((verbosity >= HIGH_VERBOSE) && (((seq_index + 1) % 10000000) == 0)) {
@@ -369,26 +369,22 @@ static void fimo_score_sequence(
     // For each site in the motif window
     int motif_position;
     for (motif_position = 0; motif_position < motif->length; motif_position++) {
+
       char c = raw_seq[seq_index + motif_position];
+      int alph_index = alphabet_index(c, alphabet);
       window_seq[motif_position] = c;
 
-      // Check for gaps at this site
-      if(c == '-' || c == '.') {
-          found_gap = TRUE;
-          skip_window = TRUE;
+      // Check for gaps and ambiguity codes at this site
+      if(c == '-' || c == '.' || alph_index > alph_size) {
+          process_window = FALSE;
           break;
       }
 
-      // Check for ambiguity codes at this site
-      int alph_index = alphabet_index(c, alphabet);
-      if (alph_index > alph_size) {
-          skip_window = TRUE;
-          break;
-      }
       scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm);
+
     }
 
-    if (skip_window == FALSE) {
+    if (process_window == TRUE) {
       if ((int)scaled_log_odds >= get_array_length(pv_lookup)) {
         scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
@@ -427,12 +423,11 @@ static void fimo_score_sequence(
           );
         }
       }
-      else {
-        if (!text_only) {
-          add_scanned_sequence_scanned_element(scanned_seq);
-        }
-      }
     }
+  }
+
+  if (!text_only) {
+    add_scanned_sequence_scanned_element(scanned_seq);
   }
 
   myfree(window_seq);
@@ -852,9 +847,7 @@ int main(int argc, char *argv[]) {
     normalize_subarray(0, alph_size, 0.0, bg_freqs);
     fill_in_ambiguous_chars(FALSE, bg_freqs);
     // Make reverse complement motifs.
-    num_motifs_after_rc = num_motifs;
-    add_reverse_complements(&num_motifs_after_rc, motifs);
-    assert(num_motifs_after_rc == (2 * num_motifs));
+    add_reverse_complements(&num_motifs, motifs);
   }
 
   // Print the text-only header line.
@@ -928,10 +921,11 @@ int main(int argc, char *argv[]) {
     MATRIX_T* rev_pssm = NULL;
     ARRAY_T* rev_pv_lookup = NULL;
     if (options.scan_both_strands) {
-      rev_motif = &(motifs[num_motifs + motif_index]);
-      rev_pssm = build_motif_pssm(motif, bg_freqs);
+      rev_motif = motif + 1;
+      ++motif_index;
+      rev_pssm = build_motif_pssm(rev_motif, bg_freqs);
       scale_pssm(rev_pssm, PSSM_RANGE);
-      pv_lookup = get_pv_lookup(
+      rev_pv_lookup = get_pv_lookup(
         rev_pssm,
         PSSM_RANGE,
         get_num_cols(rev_pssm),
@@ -946,8 +940,8 @@ int main(int argc, char *argv[]) {
       die("Couldn't open the file %s.\n", options.seq_filename);
     }
 
-    if ((options.selected_motifs == NULL)
-      || (have_string(bare_motif_id, options.selected_motifs) == FALSE)) {
+    if ((get_num_strings(options.selected_motifs) == 0)
+      || (have_string(bare_motif_id, options.selected_motifs) == TRUE)) {
 
       options.num_seqs = 0;
       options.num_residues = 0;
@@ -1007,8 +1001,8 @@ int main(int argc, char *argv[]) {
             options.motif_name,
             seq_name,
             options.pthresh,
-            pssm,
-            pv_lookup,
+            rev_pssm,
+            rev_pv_lookup,
             scanned_seq
           );
         }

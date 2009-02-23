@@ -75,8 +75,7 @@ MEME_FILES = \
   motif_discovery.html \
   motif-format.html \
   motif_search.html \
-  papers.html \
-  submit.html
+  papers.html
 
 # These files must be built from the corresponding .in files
 # and should not be included in the distribution.

@@ -1,3 +1,3 @@
 # <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
-,,,,----Other Genomes----,,,
+,,,no,----Other Genomes----,,,
 triboleum_castaneum,yes,no,no,Triboleum castaneum (red flour beetle),Genome of T. castaneum from <a href="http://beetlebase.org">Beetlebase</a>.,bioinformatics.ksu.edu/pub/BeetleBase/latest/Tcas20070904-genome,

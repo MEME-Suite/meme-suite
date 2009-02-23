@@ -15,7 +15,7 @@ var glam2_contact = '@CONTACT@'
 
 var TREE_ITEMS = [
         ['<b>MEME Suite Menu</b>', html_path+'intro.html',
-          ['Submit A Job', html_path+'submit.html',
+          ['Submit A Job', html_path+'intro.html',
              ['Discover New Motifs Using MEME', html_path+'cgi-bin/meme.cgi'],
              ['Discover New Gapped Motifs Using GLAM2', html_path+'cgi-bin/glam2.cgi'],
              ['Search Using Motifs', html_path+'search.html'],

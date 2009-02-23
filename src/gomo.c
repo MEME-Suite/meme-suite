@@ -707,13 +707,11 @@ void start_output(FILE *text_output,
   int i = 0;
   int j = 0;
 
-  fprintf(text_output,"# GOMO $s\n",VERSION);
+  fprintf(text_output,"# GOMO %s\n",VERSION);
   fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
 
-  const int head_skip = 18; // Skip SVN keyword
-  const int tail_skip = 2; // Skip close of SVN keyword
-  const char *archive_date = ARCHIVE_DATE + head_skip;
-  int a = strlen(archive_date) - tail_skip;
+  const char *archive_date = ARCHIVE_DATE;
+  int a = strlen(archive_date);
 
   if (!text_only) {
 	  fprintf(xml_output,gomo_dts);

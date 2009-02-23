@@ -133,45 +133,45 @@ int main(int argc, char *argv[]) {
   int option_index = 0;
 
   // Define the usage message.
-  char      usage[1100] = "";
-  strcat(usage, "USAGE: motiph [options] <alignment> <tree> <motif>\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options:\n");
+  char *usage = 
+   "USAGE: motiph [options] <alignment> <tree> <motif>\n"
+   "\n"
+  "   Options:\n"
 
   // Evolutionary model parameters.
-  strcat(usage, "     --bg <float> (default=1.0)\n");
-  strcat(usage, "     --column-freqs simulated|empirical (default=simulated)\n");
-  strcat(usage, "     --fg <float> (default=1.0)\n");
-  strcat(usage, "     --gap skip | fixed | wildcard | minimum");
-  strcat(usage, " (default=skip)\n");
-  strcat(usage, "     --gap-cost <float> (default=0.0)\n");
-  strcat(usage, "     --hb (defalut false)\n");
-  strcat(usage, "     --model bls|single|average|jc|k2|f81|f84|hky|tn");
-  strcat(usage, " (default=f81)\n");
-  strcat(usage, "     --pur-pyr <float> (default=1.0)\n");
-  strcat(usage, "     --transition-transversion <float> (default=0.5)\n");
-  strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
+  "     --bg <float> (default=1.0)\n"
+  "     --column-freqs simulated|empirical (default=simulated)\n"
+  "     --fg <float> (default=1.0)\n"
+  "     --gap skip | fixed | wildcard | minimum"
+  " (default=skip)\n"
+  "     --gap-cost <float> (default=0.0)\n"
+  "     --hb (defalut false)\n"
+  "     --model bls|single|average|jc|k2|f81|f84|hky|tn"
+  " (default=f81)\n"
+  "     --pur-pyr <float> (default=1.0)\n"
+  "     --transition-transversion <float> (default=0.5)\n"
+  "     --ustar <label>\n"	// TLB; create uniform star tree
 
   // Motif parameters.
-  strcat(usage, "     --motif <id> (default=all)\n");
+  "     --motif <id> (default=all)\n"
 
   // Miscellaneous parameters
-  strcat(usage, "     --bgfile <background> (default from motif file)\n");
-  strcat(usage, "     --list\n");
-  strcat(usage, "     --no-qvalue (default false)\n");
-  strcat(usage, "     --norc (default false)\n");
-  strcat(usage, "     --flip true|false (Allow BLS matches in reverse. Default: true)\n");
-  strcat(usage, "     --bls-dist <int> (Distance threshold for BLS. Default:20)\n");
-  strcat(usage, "     --o <output dir> (default=motiph_out)\n"); 
-  strcat(usage, "     --oc <output dir> (default=motiph_out)\n"); 
-  strcat(usage, "     --print-col-freqs\n");
-  strcat(usage, "     --print-trimmed-tree\n");
-  strcat(usage, "     --pseudocount <float> (default=0.1)\n");
-  strcat(usage, "     --output-pthresh <float> (default 1e-4)\n");
-  strcat(usage, "     --output-qthresh <float> (default 1.0)\n");
-  strcat(usage, "     --text (default false)\n");
-  strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
-  strcat(usage, "\n");
+  "     --bgfile <background> (default from motif file)\n"
+  "     --list\n"
+  "     --no-qvalue (default false)\n"
+  "     --norc (default false)\n"
+  "     --flip true|false (Allow BLS matches in reverse. Default: true)\n"
+  "     --bls-dist <int> (Distance threshold for BLS. Default:20)\n"
+  "     --o <output dir> (default=motiph_out)\n"
+  "     --oc <output dir> (default=motiph_out)\n" 
+  "     --print-col-freqs\n"
+  "     --print-trimmed-tree\n"
+  "     --pseudocount <float> (default=0.1)\n"
+  "     --output-pthresh <float> (default 1e-4)\n"
+  "     --output-qthresh <float> (default 1.0)\n"
+  "     --text (default false)\n"
+  "     --verbosity [1|2|3|4] (default 2)\n"
+  "\n";
 
 
   // Parse the command line.
