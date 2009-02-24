@@ -828,8 +828,9 @@ void store_sequence
     int end = MIN(get_seq_length(sequence)-1, get_end_match(this_match)+GC_WIN_SIZE);
     char *matched_sequence = get_raw_subsequence(start, end, sequence);
     MATCHED_ELEMENT_T *element = 
-      allocate_matched_element(start, end, matched_sequence, scanned_seq);
+      allocate_matched_element(start, end, scanned_seq);
     set_matched_element_score(element, viterbi_score);
+    set_matched_element_sequence(element, matched_sequence);
   }
 
   //

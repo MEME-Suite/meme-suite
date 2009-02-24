@@ -17,17 +17,15 @@
 #include "cisml.h"
 #include "dir.h"
 #include "hash_alph.h"
+#include "fasta-io.h"
 #include "io.h"
 #include "qvalue.h"
 #include "xml-util.h"
 #include "cisml-dtd.h"
 
-#define PATTERN_INCREMENT  5
-#define SEQUENCE_INCREMENT 50
-#define ELEMENT_INCREMENT 500
-
-#define MAX_STORED_ELEMENTS 100000
-#define PERCENT_ELEMENT_DISCARD 0.5
+const int PATTERN_INCREMENT = 5;
+const int SEQUENCE_INCREMENT = 50;
+const int ELEMENT_INCREMENT = 500;
 
 // Define data structures related to CisML format.
 
@@ -56,6 +54,7 @@ struct pattern {
                             // matched_element.
   int num_matched_elements; // Count of all matched-elements for this pattern.
                             // <= num_scanned_elements because of filtering.
+  int max_stored_matches;   // maximum number of matches to store for this pattern.
   double max_pvalue_retained; // Largest pvalue of retained records.
 
   BOOLEAN_T has_qvalues; // Have q-values been calcuatled for matched-elements
@@ -69,22 +68,23 @@ struct pattern {
 struct scanned_sequence {
 
   char* accession; // Required.
-  char* name; // Required.http://www.youtube.com/watch?v=G-JdC04vBik&feature=related
+  char* name; // Required.
 
   double *pvalue; // May be NULL.
   double *score; // May be NULL.
   int *length; // May be NULL.
   char* db; // May be NULL.
   char* lsid; // May be NULL.
+  char* raw_seq; // May be NULL:
 
-  int num_allocated_elements; // Size of child matched element array
-  int num_scanned_elements; // Count of positions scanned for a matched_element.
-  int num_matched_elements; // Count of matched-elements found in this seq.
-                            // <= num_scanned_elements because of filitering.
+  int num_scanned_elements; // Count of all positions scanned for
+                            // matched_elements.
+  int num_matched_elements; // Count of all matched_elements
+                            // <= num_scanned_elements because of filtering.
+  int num_allocated_elements; // Number of elements in elements array.
 
-  MATCHED_ELEMENT_T **elements; // Array of all child elements pointers for
-                                // this scanned-sequence.
-  PATTERN_T *parent; // Pointer to containing pattern.
+  MATCHED_ELEMENT_T **elements; // Array of all matched elements for this sequence
+  PATTERN_T *parent_pattern; // Pointer to containing pattern.
 
 };
 
@@ -99,7 +99,7 @@ struct matched_element {
   char* clusterid; // May be NULL.
   char* sequence; // May be NULL.
 
-  SCANNED_SEQUENCE_T *parent; // Pointer to containing scanned-sequence.
+  SCANNED_SEQUENCE_T *parent_sequence; // Pointer to containing scanned-sequence.
 
 };
 
@@ -126,15 +126,36 @@ struct cisml {
 
 };
 
+/**********************************************************************
+  add_scanned_sequence_matched_element
 
+  Adds a matched element to the array of matched elements in
+  the scanned sequence.
+**********************************************************************/
+static void add_scanned_sequence_matched_element(
+  SCANNED_SEQUENCE_T *sequence, 
+  MATCHED_ELEMENT_T *element
+);
 
 /**********************************************************************
-  apply_qthresh_to_scanned_sequence
-
-  Free all matched elements associated with this pattern that exceed
-  the q-value threshold.
+  reduce_pattern_matched_elements
+  
+  Reduces the number of stored matched elements.
 **********************************************************************/
-void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh);
+static void reduce_pattern_matched_elements(PATTERN_T *pattern);
+
+/*************************************************************************
+ * sort_matched_elements
+ *
+ * Sort a an array of pointers to matched-elements sites by pvalue
+ * or by sequence name and position.
+ *************************************************************************/
+void sort_matched_elements(
+  BOOLEAN_T sort_by_pvalue,
+  int num_elements,
+  MATCHED_ELEMENT_T **elements
+);
+
 
 /**********************************************************************
   allocate_cisml
@@ -193,6 +214,8 @@ CISML_T *allocate_cisml(
   Destructor for the cisml data structure.
 **********************************************************************/
 void free_cisml(CISML_T *cisml) {
+
+  assert(cisml != NULL);
 
   while(cisml->num_multi_patterns > 0) {
     free_multi_pattern(cisml->multi_patterns[--cisml->num_multi_patterns]);
@@ -646,6 +669,8 @@ MULTI_PATTERN_T *allocate_multi_pattern() {
 **********************************************************************/
 void free_multi_pattern(MULTI_PATTERN_T *multi_pattern) {
 
+  assert(multi_pattern != NULL);
+
   while(multi_pattern->num_patterns > 0) {
     free_pattern(multi_pattern->patterns[--multi_pattern->num_patterns]);
   }
@@ -808,6 +833,8 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   assert(accession != NULL);
   assert(name != NULL);
 
+  const int MAX_STORED_MATCHES = MAX_SEQ;
+
   // Allocate memory and initialze fields
   PATTERN_T *pattern = mm_malloc(sizeof(PATTERN_T));
   pattern->accession = NULL;
@@ -824,6 +851,7 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
 
   pattern->num_sequences = 0;
   pattern->num_scanned_elements = 0;
+  pattern->max_stored_matches = MAX_STORED_MATCHES;
   pattern->num_matched_elements = 0;
   pattern->max_pvalue_retained = 1.0;
   pattern->has_qvalues = FALSE;
@@ -847,6 +875,8 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
 **********************************************************************/
 void free_pattern(PATTERN_T *pattern) {
 
+  assert(pattern != NULL);
+
   myfree(pattern->lsid);
   myfree(pattern->db);
   myfree(pattern->score);
@@ -863,7 +893,9 @@ void free_pattern(PATTERN_T *pattern) {
 
   pattern->num_allocated_elements = 0;
   pattern->num_scanned_elements = 0;
-  pattern->num_matched_elements = 0;
+  while (pattern->num_matched_elements) {
+    free_matched_element(pattern->elements[--pattern->num_matched_elements]);
+  }
   myfree(pattern->elements);
 
   myfree(pattern);
@@ -877,8 +909,11 @@ void free_pattern(PATTERN_T *pattern) {
   been retained, or only those with the smallest p-values.
 **********************************************************************/
 BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern) {
+
   assert(pattern != NULL);
+
   return pattern->is_complete;
+
 }
 
 /**********************************************************************
@@ -1117,6 +1152,28 @@ int get_pattern_num_scanned_elements(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
+  get_pattern_max_stored_matches
+
+  Gets the maximum number of matches that will be stored in a cisml
+  pattern object.
+**********************************************************************/
+int get_pattern_max_stored_matches(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->max_stored_matches;
+}
+
+/**********************************************************************
+  set_pattern_max_stored_matches
+
+  Sets the maximum number of matches that will be stored in a cisml
+  pattern object.
+**********************************************************************/
+void set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
+  assert(pattern != NULL);
+  pattern->max_stored_matches = max;
+}
+
+/**********************************************************************
   get_pattern_num_matched_elements
 
   Gets the total number of matched_element objects contained in a cisml
@@ -1132,6 +1189,14 @@ int get_pattern_num_matched_elements(PATTERN_T *pattern) {
 
   Adds a pointer to a matched element to the array of pointers to
   matched_elements in a cisml pattern object.
+
+  Before reallocating, check MAX_STORED_ELEMENTS, and if we've
+  hit the limit, don't reallocate, just discard PERCENT_ELEMENT_DISCARD
+  of the scores.  Set to FALSE the Boolean that indicates that this list
+  of elements is complete.  There is an O(n) algorithm to identify a
+  given percentile, but for starters, just do it by sorting the elements
+  by score.
+
 **********************************************************************/
 static void add_pattern_matched_element(
   PATTERN_T *pattern,
@@ -1142,8 +1207,12 @@ static void add_pattern_matched_element(
   assert(element != NULL);
   assert(pattern->num_matched_elements <= pattern->num_allocated_elements);
 
+  if (pattern->num_matched_elements >= get_pattern_max_stored_matches(pattern)) {
+    reduce_pattern_matched_elements(pattern);
+  }
+
   if (pattern->num_matched_elements == pattern->num_allocated_elements) {
-    pattern->num_allocated_elements += SEQUENCE_INCREMENT;
+    pattern->num_allocated_elements += ELEMENT_INCREMENT;
     pattern->elements = mm_realloc(
       pattern->elements,
       pattern->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
@@ -1156,18 +1225,87 @@ static void add_pattern_matched_element(
 }
 
 /**********************************************************************
+  add_pattern_elements_to_scanned_seq
+
+  Updates each scanned sequence belonging to pattern with the 
+  matched_elements assocaited with that sequence.
+
+**********************************************************************/
+void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern) {
+
+  int element_index = 0;
+  for (element_index = 0; element_index < pattern->num_matched_elements; ++element_index) {
+    MATCHED_ELEMENT_T *element = pattern->elements[element_index];
+    SCANNED_SEQUENCE_T *seq = element->parent_sequence;
+    add_scanned_sequence_matched_element(seq, element);
+  }
+
+}
+
+/**********************************************************************
+  move_raw_seq_to_matched_elements
+
+  We save store the full raw sequence in the scanned_sequences
+  as long as we are keeping all matched elements. The sequence for
+  a matched element is extracted on demand from the full sequence.
+  However, once we start dropping matched elements to save memory
+  we need to move the raw sequence data into the matched_elements themselves
+  and delete the raw sequence data from the scanned sequences.
+**********************************************************************/
+static void move_raw_seq_to_matched_elements(PATTERN_T *pattern) {
+
+  assert(pattern != NULL);
+
+  // Copy the sub-sequences into the elements.
+  int e_index = 0;
+  for (e_index = 0; e_index < pattern->num_matched_elements; e_index++) {
+    MATCHED_ELEMENT_T *element = pattern->elements[e_index];
+    // This call will actually extract the sub-sequence from the
+    // parent scanned_sequence.
+    char *raw_seq = get_matched_element_sequence(element);
+    // Now store the raw sequence in the matched_element.
+    set_matched_element_sequence(element, raw_seq);
+    myfree(raw_seq);
+  }
+
+  // Now free the raw sequences from the scanned_sequences
+  int seq_index = 0;
+  for (seq_index = 0; seq_index < pattern->num_sequences; seq_index++) {
+    SCANNED_SEQUENCE_T *seq = pattern->sequences[seq_index];
+    myfree(seq->raw_seq);
+    seq->raw_seq = NULL;
+  }
+}
+
+/**********************************************************************
   reduce_pattern_matched_elements
 
-  Gets the total number of matched_element objects contained in a cisml
-  pattern object.
-  FIXME CEG Finish this function.
+  To conserve memory, remove the least significant matched_elements.
+  We want to remove at least PERCENT_ELEMENT_DISCARD * num_matched_elements,
+  but we may remove more if there remain matched elments with a
+  p-value equal to the delected elements.
+
 **********************************************************************/
 static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
+
+  assert(pattern != NULL);
+
+  const float PERCENT_ELEMENT_DISCARD = 0.5;
+  static BOOLEAN_T have_moved_sequences = FALSE;
+
+  // If this is the first call we need to move the raw sequences
+  // from the scanned sequence to the matched elements
+  if (!have_moved_sequences) {
+    move_raw_seq_to_matched_elements(pattern);
+    have_moved_sequences = TRUE;
+  }
+
   // Sort all matched elements for pattern by pvalue
   sort_matched_elements(TRUE, pattern->num_matched_elements, pattern->elements);
+
   // Remove PERCENT_ELEMENT_DISCARD with highest pvalue
   int num_elements_to_remove = PERCENT_ELEMENT_DISCARD * pattern->num_matched_elements;
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity > NORMAL_VERBOSE) {
 	  fprintf(
       stderr, 
       "Removing at least %d matched elements from pattern %s.\n", 
@@ -1175,14 +1313,33 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
       pattern->name
     );
   }
+  // Delete least significant items.
+  MATCHED_ELEMENT_T *victim = pattern->elements[pattern->num_matched_elements - 1];
+  double min_pvalue = *(victim->pvalue);
   int e_index = 0;
   for (e_index = 0; e_index < num_elements_to_remove; e_index++) {
-    MATCHED_ELEMENT_T *victim = pattern->elements[pattern->num_matched_elements - e_index - 1];
-    pattern->elements[pattern->num_matched_elements - e_index - 1] = NULL;
-    // Remove matched element from parent sequence
+    victim = pattern->elements[pattern->num_matched_elements - e_index - 1];
     free_matched_element(victim);
+    pattern->elements[pattern->num_matched_elements - e_index - 1] = NULL;
+  }
+  pattern->num_matched_elements -= num_elements_to_remove;
+
+  // Delete further elements with pvalue equal the to the 
+  // minimum pvalue of the removed elements.
+  victim = pattern->elements[pattern->num_matched_elements - 1];
+  while (*(victim->pvalue) >= min_pvalue) {
+    free_matched_element(victim);
+    pattern->elements[pattern->num_matched_elements - 1] = NULL;
+    --(pattern->num_matched_elements);
+    victim = pattern->elements[pattern->num_matched_elements - 1];
   }
   
+  fprintf(
+    stderr, 
+    "Warning: due to memory limitations, matches with p-value\n"
+    "greater then %0.3e have been discarded.\n", 
+    *(victim->pvalue)
+  );
   set_pattern_is_complete(pattern, FALSE);
 }
 
@@ -1201,7 +1358,7 @@ static void add_pattern_scanned_sequence(
   assert(sequence != NULL);
   assert(pattern->num_sequences <= pattern->num_allocated_sequences);
 
-  sequence->parent = pattern;
+  sequence->parent_pattern = pattern;
 
   if (pattern->num_sequences == pattern->num_allocated_sequences) {
     pattern->num_allocated_sequences += SEQUENCE_INCREMENT;
@@ -1236,11 +1393,11 @@ void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
 
   assert(pattern->has_qvalues);
 
-  int i_element = 0;
   int num_elements = pattern->num_matched_elements;
   int num_allocated_elements = 0;
   int num_retained_elements = 0;
   MATCHED_ELEMENT_T **retained_elements = NULL;
+  int i_element = 0;
   for (i_element = 0; i_element < num_elements; i_element++) {
     MATCHED_ELEMENT_T* element = pattern->elements[i_element];
     if (*(element->qvalue) <= qthresh) {
@@ -1257,6 +1414,7 @@ void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
       retained_elements[num_retained_elements] = element;
       num_retained_elements++;
     }
+    free_matched_element(pattern->elements[i_element]);
     pattern->elements[i_element] = NULL;
   }
   // Replace the patterns array of elements with the array of
@@ -1264,14 +1422,6 @@ void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
   pattern->num_matched_elements = num_retained_elements;
   myfree(pattern->elements);
   pattern->elements = retained_elements;
-
-  // Apply the q-value threshold to the child sequences of this pattern.
-  int num_seq = pattern->num_sequences;
-  int i_seq = 0;
-  for (i_seq = 0; i_seq < num_seq; i_seq++) {
-    apply_qthresh_to_scanned_sequence(pattern->sequences[i_seq], qthresh);
-  }
-
 
 }
 
@@ -1285,7 +1435,7 @@ void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
 SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   char *accession,
   char *name,
-  PATTERN_T *parent
+  PATTERN_T *parent_pattern
 ) {
 
   assert(accession != NULL);
@@ -1300,10 +1450,10 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   scanned_sequence->length = NULL;
   scanned_sequence->db = NULL;
   scanned_sequence->lsid = NULL;
+  scanned_sequence->raw_seq = NULL;
   scanned_sequence->num_scanned_elements = 0;
   scanned_sequence->num_matched_elements = 0;
   scanned_sequence->num_allocated_elements = 0;
-  scanned_sequence->elements = NULL;
 
   // Set required fields
   int length = strlen(accession) + 1;
@@ -1312,7 +1462,8 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   length = strlen(name) + 1;
   scanned_sequence->name = mm_malloc(length * sizeof(char));
   strncpy(scanned_sequence->name, name, length);
-  add_pattern_scanned_sequence(parent, scanned_sequence);
+  add_pattern_scanned_sequence(parent_pattern, scanned_sequence);
+  scanned_sequence->elements = NULL;
 
   return scanned_sequence;
 }
@@ -1324,13 +1475,9 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
 **********************************************************************/
 void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
 
-  int i_element = 0;
-  for (i_element = 0; i_element < scanned_sequence->num_matched_elements; i_element++) {
-    free_matched_element(scanned_sequence->elements[i_element]);
-    scanned_sequence->elements[i_element] = NULL;
-  }
-  myfree(scanned_sequence->elements);
+  assert(scanned_sequence != NULL);
 
+  myfree(scanned_sequence->raw_seq);
   myfree(scanned_sequence->lsid);
   myfree(scanned_sequence->db);
   myfree(scanned_sequence->length);
@@ -1338,24 +1485,37 @@ void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
   myfree(scanned_sequence->pvalue);
   myfree(scanned_sequence->name);
   myfree(scanned_sequence->accession);
+  myfree(scanned_sequence->elements); // Don't free individual elements
+                                      // they belong to pattern.
 
   myfree(scanned_sequence);
 
 }
 
 /**********************************************************************
-  free_scanned_sequence_from_matched_elements
+  get_scanned_sequence_accession
 
-  Removes the matches from a scanned sequences only
+  Gets the accession member from a cisml scanned_sequence object.
 **********************************************************************/
-void free_scanned_sequence_from_matched_elements(
-		SCANNED_SEQUENCE_T *scanned_sequence
-) {
-  while(scanned_sequence->num_matched_elements > 0) {
-    free_matched_element(
-      scanned_sequence->elements[--scanned_sequence->num_matched_elements]
-    );
-  }
+char *get_scanned_sequence_accession(SCANNED_SEQUENCE_T* scanned_sequence) {
+
+  assert(scanned_sequence != NULL);
+
+  return scanned_sequence->accession;
+
+}
+
+/**********************************************************************
+  get_scanned_sequence_name
+
+  Gets the program_name member from a cisml scanned_sequence object.
+**********************************************************************/
+char *get_scanned_sequence_name(SCANNED_SEQUENCE_T *scanned_sequence) {
+
+  assert(scanned_sequence != NULL);
+
+  return scanned_sequence->name;
+
 }
 
 /**********************************************************************
@@ -1366,27 +1526,11 @@ void free_scanned_sequence_from_matched_elements(
 PATTERN_T *get_scanned_sequence_parent(
   SCANNED_SEQUENCE_T *scanned_sequence
 ) {
-  return scanned_sequence->parent;
-}
 
-/**********************************************************************
-  get_scanned_sequence_name
-
-  Gets the program_name member from a cisml scanned_sequence object.
-**********************************************************************/
-char *get_scanned_sequence_name(SCANNED_SEQUENCE_T *scanned_sequence) {
   assert(scanned_sequence != NULL);
-  return scanned_sequence->name;
-}
 
-/**********************************************************************
-  get_scanned_sequence_accession
+  return scanned_sequence->parent_pattern;
 
-  Gets the accession member from a cisml scanned_sequence object.
-**********************************************************************/
-char *get_scanned_sequence_accession(SCANNED_SEQUENCE_T* scanned_sequence) {
-  assert(scanned_sequence != NULL);
-  return scanned_sequence->accession;
 }
 
 /**********************************************************************
@@ -1398,11 +1542,14 @@ void set_scanned_sequence_pvalue(
   SCANNED_SEQUENCE_T *scanned_sequence,
   double pvalue
 ) {
+
   assert(scanned_sequence != NULL);
+
   if (scanned_sequence->pvalue == NULL) {
     scanned_sequence->pvalue = mm_malloc(sizeof(double));
   }
   *(scanned_sequence->pvalue) = pvalue;
+
 }
 
 /**********************************************************************
@@ -1411,11 +1558,15 @@ void set_scanned_sequence_pvalue(
   Sets the pvalue member in a cisml scanned_sequence object to null.
 **********************************************************************/
 void clear_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
+
   assert(scanned_sequence != NULL);
+
   if (scanned_sequence->pvalue != NULL) {
     myfree(scanned_sequence->pvalue);
   }
+
   scanned_sequence->pvalue = NULL;
+
 }
 
 /**********************************************************************
@@ -1424,7 +1575,11 @@ void clear_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
   Does a scanned_sequence object have a pvalue?
 **********************************************************************/
 BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
+
+  assert(scanned_sequence != NULL);
+
   return scanned_sequence->pvalue != NULL ? TRUE : FALSE;
+
 }
 
 /**********************************************************************
@@ -1433,8 +1588,74 @@ BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
   Gets the pvalue member from a cisml scanned_sequence object.
 **********************************************************************/
 double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence) {
+
   assert(scanned_sequence != NULL);
+
   return *(scanned_sequence->pvalue);
+
+}
+
+/**********************************************************************
+  clear_scanned_sequence_raw_seq
+
+  Sets the raw_seq member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence) {
+
+  assert(scanned_sequence != NULL);
+
+  if (scanned_sequence->raw_seq != NULL) {
+    myfree(scanned_sequence->raw_seq);
+  }
+  scanned_sequence->raw_seq = NULL;
+
+}
+
+/**********************************************************************
+  has_scanned_sequence_raw_seq
+
+  Does a scanned_sequence object have a raw seq?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence) {
+
+  assert(scanned_sequence != NULL);
+
+  return scanned_sequence->raw_seq != NULL ? TRUE : FALSE;
+
+}
+
+/**********************************************************************
+  get_scanned_sequence_raw_ seq
+
+  Retruns a copy of the raw_seq member in a cisml scanned_sequence object.
+**********************************************************************/
+char* get_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence) {
+
+  assert(scanned_sequence != NULL);
+
+  return scanned_sequence->raw_seq != NULL ? 
+    strdup(scanned_sequence->raw_seq) : NULL;
+
+}
+
+/**********************************************************************
+  set_scanned_sequence_raw_ seq
+
+  Sets the raw_seq member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_raw_seq(
+  SCANNED_SEQUENCE_T *scanned_sequence,
+  char *seq 
+) {
+
+  assert(scanned_sequence != NULL);
+
+  if (scanned_sequence->raw_seq != NULL) {
+    myfree(scanned_sequence->raw_seq);
+  }
+
+  scanned_sequence->raw_seq = strdup(seq);
+
 }
 
 /**********************************************************************
@@ -1611,6 +1832,33 @@ char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence) {
 }
 
 /**********************************************************************
+  add_scanned_sequence_matched_element
+
+  Adds a matched element to the array of matched elements in
+  the scanned sequence.
+**********************************************************************/
+static void add_scanned_sequence_matched_element(
+  SCANNED_SEQUENCE_T *sequence, 
+  MATCHED_ELEMENT_T *element
+) {
+
+  assert(sequence != NULL);
+  assert(element != NULL);
+  assert(sequence->num_matched_elements <= sequence->num_allocated_elements);
+
+  if (sequence->num_matched_elements == sequence->num_allocated_elements) {
+    sequence->num_allocated_elements += ELEMENT_INCREMENT;
+    sequence->elements = mm_realloc(
+      sequence->elements,
+      sequence->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
+    );
+  }
+  sequence->elements[sequence->num_matched_elements] = element;
+  sequence->num_scanned_elements++;
+  sequence->num_matched_elements++;
+}
+
+/**********************************************************************
   add_scanned_sequence_scanned_element
 
   Increments the count of scanned elements in a scanned_sequence.
@@ -1618,7 +1866,18 @@ char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence) {
 void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence) {
   assert(sequence != NULL);
   sequence->num_scanned_elements++;
-  (sequence->parent)->num_scanned_elements++;
+  (sequence->parent_pattern)->num_scanned_elements++;
+}
+
+/**********************************************************************
+  get_scanned_sequence_num_matched_elements
+
+  Gets the number of matched_element objects in a cisml 
+  scanned_sequence object.
+**********************************************************************/
+int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
+  assert(sequence != NULL);
+  return sequence->num_matched_elements;
 }
 
 /**********************************************************************
@@ -1633,70 +1892,9 @@ int get_scanned_sequence_num_scanned_elements(SCANNED_SEQUENCE_T *sequence) {
 }
 
 /**********************************************************************
-  get_scanned_sequence_num_matched_elements
-
-  Gets the number of matched_element objects in a cisml
-  scanned_sequence object.
-**********************************************************************/
-int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
-  assert(sequence != NULL);
-  return sequence->num_matched_elements;
-}
-
-/**********************************************************************
-  add_scanned_sequence_matched_element
-
-  Adds a pointer to a matched_element to the array of pointers to
-  matched_element in a cisml scanned_sequence object.
-
-  FIXME: Before reallocating, check MAX_STORED_ELEMENTS, and if we've
-  hit the limit, don't reallocate, just discard PERCENT_ELEMENT_DISCARD
-  of the scores.  Set to FALSE the Boolean that indicates that this list
-  of elements is complete.  There is an O(n) algorithm to identify a
-  given percentile, but for starters, just do it by sorting the elements
-  by score.
-
-  FINISH THIS FUNCTION CEG
-**********************************************************************/
-static void add_scanned_sequence_matched_element(
-  SCANNED_SEQUENCE_T *sequence,
-  MATCHED_ELEMENT_T *element
-) {
-
-  assert(sequence != NULL);
-  assert(element != NULL);
-  assert(sequence->num_matched_elements <= sequence->num_allocated_elements);
-
-  // Do we need to winnow the matched elements for this pattern yet?
-  PATTERN_T *pattern = sequence->parent;
-  assert(pattern != NULL);
-  int num_matched_elements = get_pattern_num_matched_elements(pattern);
-  if (num_matched_elements >= MAX_STORED_ELEMENTS) {
-    reduce_pattern_matched_elements(pattern);
-  }
-
-  element->parent = sequence;
-
-  if (sequence->num_matched_elements == sequence->num_allocated_elements) {
-    sequence->num_allocated_elements += ELEMENT_INCREMENT;
-    sequence->elements = mm_realloc(
-      sequence->elements,
-      sequence->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
-    );
-  }
-  sequence->elements[sequence->num_matched_elements] = element;
-  sequence->num_scanned_elements++;
-  sequence->num_matched_elements++;
-
-  // we need to update the pattern with this matched element as well.
-  add_pattern_matched_element(sequence->parent, element);
-
-}
-
-/**********************************************************************
   get_scanned_sequences_matched_elements
 
-  Gets the array of pointers to matched_element objects in a cisml
+  Gets the array of pointers to matched_element objects in a cisml 
   scanned_sequence object.  May return NULL.
 **********************************************************************/
 MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
@@ -1704,49 +1902,6 @@ MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
 ) {
   assert(sequence != NULL);
   return sequence->elements;
-}
-
-/**********************************************************************
-  apply_qthresh_to_scanned_sequence
-
-  Free all matched elements associated with this pattern that exceed
-  the q-value threshold.
-**********************************************************************/
-void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh) {
-
-  int i_element = 0;
-  int num_elements = seq->num_matched_elements;
-  int num_allocated_elements = 0;
-  int num_retained_elements = 0;
-  MATCHED_ELEMENT_T **retained_elements = NULL;
-  for (i_element = 0; i_element < num_elements; i_element++) {
-    MATCHED_ELEMENT_T* element = seq->elements[i_element];
-    if (*(element->qvalue) <= qthresh) {
-      // Move elements below the q-value threshold to the new
-      // retained_elements array.
-      if (num_allocated_elements <= num_retained_elements) {
-        num_allocated_elements += ELEMENT_INCREMENT;
-        retained_elements = mm_realloc(
-          retained_elements,
-          num_allocated_elements * sizeof(MATCHED_ELEMENT_T  *)
-        );
-      }
-      assert(num_retained_elements < num_allocated_elements);
-      retained_elements[num_retained_elements] = element;
-      num_retained_elements++;
-    }
-    else {
-      // Forget about elements above the q-value threshold.
-      free_matched_element(element);
-    }
-    seq->elements[i_element] = NULL;
-  }
-  // Replace the patterns array of elements with the array of
-  // retained elements.
-  seq->num_matched_elements = num_retained_elements;
-  myfree(seq->elements);
-  seq->elements = retained_elements;
-
 }
 
 /**********************************************************************
@@ -1759,28 +1914,23 @@ void apply_qthresh_to_scanned_sequence(SCANNED_SEQUENCE_T *seq, double qthresh) 
 MATCHED_ELEMENT_T *allocate_matched_element(
   int start,
   int stop,
-  char *seq,
-  SCANNED_SEQUENCE_T *parent
+  SCANNED_SEQUENCE_T *parent_sequence
 ) {
 
   // Allocate memory and set required fields
   MATCHED_ELEMENT_T *element = mm_malloc(sizeof(MATCHED_ELEMENT_T));
   element->start = start;
   element->stop = stop;
-  int length = strlen(seq) + 1;
-  element->sequence = mm_malloc(length * sizeof(char));
-  strncpy(element->sequence, seq, length);
-  if (start > stop) {
-    invcomp_dna(element->sequence, length - 1);
-  }
-  element->parent = parent;
-  add_scanned_sequence_matched_element(parent, element);
+  element->parent_sequence = parent_sequence;
 
   // Initialze optional fields
   element->score = NULL;
   element->pvalue = NULL;
   element->qvalue = NULL;
   element->clusterid = NULL;
+  element->sequence = NULL;
+
+  add_pattern_matched_element(parent_sequence->parent_pattern, element);
 
   return element;
 }
@@ -1813,7 +1963,7 @@ MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   element->sequence = mm_malloc(length * sizeof(char));
   strncpy(element->sequence, seq, length);
 
-  element->parent = parent;
+  element->parent_sequence = parent;
   add_scanned_sequence_matched_element(parent, element);
 
   // Initialze optional fields
@@ -1843,35 +1993,21 @@ MATCHED_ELEMENT_T *allocate_matched_element_with_score(
   int stop,
   double score,
   double pvalue,
-  char *seq,
-  SCANNED_SEQUENCE_T *parent
+  SCANNED_SEQUENCE_T *parent_sequence
 ) {
 
-  PATTERN_T *pattern = parent->parent;
+  PATTERN_T *pattern = parent_sequence->parent_pattern;
   BOOLEAN_T is_complete = get_pattern_is_complete(pattern);
   double max_pvalue_retained = get_pattern_max_pvalue_retained(pattern);
   if (!is_complete && pvalue > max_pvalue_retained) {
+    // Don't allocate matched element if pvalue is larger
+    // then pvalues we've already thrown away.
     return NULL;
   }
 
-  // Allocate memory and set required fields
-  MATCHED_ELEMENT_T *element = mm_malloc(sizeof(MATCHED_ELEMENT_T));
-  element->start = start;
-  element->stop = stop;
-  int length = strlen(seq) + 1;
-  element->sequence = mm_malloc(length * sizeof(char));
-  strncpy(element->sequence, seq, length);
-  if (start > stop) {
-    invcomp_dna(element->sequence, length - 1);
-  }
-  element->parent = parent;
+  MATCHED_ELEMENT_T *element = allocate_matched_element(start, stop, parent_sequence);
   set_matched_element_score(element, score);
   set_matched_element_pvalue(element, pvalue);
-  add_scanned_sequence_matched_element(parent, element);
-
-  // Initialze optional fields
-  element->qvalue = NULL;
-  element->clusterid = NULL;
 
   return element;
 }
@@ -1882,6 +2018,8 @@ MATCHED_ELEMENT_T *allocate_matched_element_with_score(
   Destructor for the cisml matched_element data structure.
 **********************************************************************/
 void free_matched_element(MATCHED_ELEMENT_T *element) {
+
+  assert(element != NULL);
 
   myfree(element->score);
   myfree(element->pvalue);
@@ -1899,8 +2037,11 @@ void free_matched_element(MATCHED_ELEMENT_T *element) {
   Gets the start member from a cisml matched_element object.
 **********************************************************************/
 int get_matched_element_start(MATCHED_ELEMENT_T* element) {
+
   assert(element != NULL);
+
   return element->start;
+
 }
 /**********************************************************************
   set_matched_element_start
@@ -2078,7 +2219,9 @@ void set_matched_element_clusterid(
   MATCHED_ELEMENT_T *element,
   char *clusterid
 ) {
+
   assert(element != NULL);
+
   if (clusterid == NULL) {
     if (element->clusterid != NULL) {
       myfree(element->clusterid);
@@ -2097,6 +2240,7 @@ void set_matched_element_clusterid(
     }
     strncpy(element->clusterid, clusterid, new_length);
   }
+
 }
 
 /**********************************************************************
@@ -2106,25 +2250,67 @@ void set_matched_element_clusterid(
   May return NULL.
 **********************************************************************/
 char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element) {
+
   assert(element != NULL);
+
   return element->clusterid;
+
 }
 
 /**********************************************************************
   get_matched_element_sequence
 
   Gets the sequence member from a cisml matched_element object.
+  Caller is responsible for freeing the returned string.
 **********************************************************************/
 char *get_matched_element_sequence(MATCHED_ELEMENT_T* element) {
+
   assert(element != NULL);
-  return element->sequence;
+
+  char *raw_seq = NULL;
+  if (element->sequence != NULL) {
+    // The raw sub-sequence has been stored in the matched element.
+    raw_seq = strdup(element->sequence);
+  }
+  else {
+    // The raw sequence remains in the sequence.
+    // Extract the portion corresponging to the matched element.
+    SCANNED_SEQUENCE_T *parent_sequence = element->parent_sequence;
+    assert(parent_sequence != NULL);
+    assert(parent_sequence->raw_seq != NULL);
+    int start = MIN(element->start, element->stop);
+    int stop = MAX(element->start, element->stop);
+    int length = stop - start + 1;
+
+    raw_seq = mm_malloc(sizeof(char) * (length + 1));
+    strncpy(raw_seq, (parent_sequence->raw_seq + start - 1), length);
+    raw_seq[length] = 0; // Add terminating null character.
+  }
+
+  return raw_seq;
+
 }
 
+/**********************************************************************
+  set_matched_element_sequence
+
+  Sets the sequence member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq) {
+
+  assert(element != NULL);
+
+  if (element->sequence != NULL) {
+    myfree(element->sequence);
+  }
+  element->sequence = strdup(seq);
+
+}
 
 /*********************************************************************
   print_cisml_matched_elements()
 
-  Print the XML for a CisML matched element.
+  Print the XML for the CisML matched elements under a scanned sequence.
 **********************************************************************/
 void print_cisml_matched_elements(
   CISML_T *cisml,
@@ -2132,52 +2318,123 @@ void print_cisml_matched_elements(
   int num_matched_elements,
   MATCHED_ELEMENT_T **elements
 ) {
-  int i = 0;
+
   double qthresh = get_cisml_site_qvalue_cutoff(cisml);
-  for(i = 0; i < num_matched_elements; i++) {
-    if (has_matched_element_qvalue(elements[i])) {
-      double qvalue = get_matched_element_qvalue(elements[i]);
-      if (qvalue >= qthresh) {
-        continue;
-      }
+  double pthresh = get_cisml_site_pvalue_cutoff(cisml);
+  BOOLEAN_T have_output_sequence_start = FALSE;
+
+  // We're going to output at least one matched element
+  // for this sequence. Output the scanned sequence
+  // starting XML tag.
+  if (!have_output_sequence_start) {
+    have_output_sequence_start = TRUE;
+    // print_cisml_scanned_sequence_start(cisml, out, element->parent_sequence);
+  }
+
+  int i_element = 0;
+  for(i_element = 0; i_element < num_matched_elements; i_element++) {
+
+    MATCHED_ELEMENT_T *element = elements[i_element];
+
+    if (*(element->pvalue) > pthresh || *(element->qvalue) > qthresh) {
+      continue;
     }
+
     fprintf(
       out,
       "<matched-element start=\"%d\" stop=\"%d\"",
-      get_matched_element_start(elements[i]),
-      get_matched_element_stop(elements[i])
+      get_matched_element_start(element),
+      get_matched_element_stop(element)
     );
-    if (has_matched_element_score(elements[i])) {
-      double score = get_matched_element_score(elements[i]);
+    if (has_matched_element_score(element)) {
+      double score = get_matched_element_score(element);
       fprintf(out, " score=\"%g\"", score);
     }
-    if (has_matched_element_pvalue(elements[i])) {
-      double pvalue = get_matched_element_pvalue(elements[i]);
+    if (has_matched_element_pvalue(element)) {
+      double pvalue = get_matched_element_pvalue(element);
       fprintf(out, " pvalue=\"%.3g\"", pvalue);
     }
-    char *clusterid = get_matched_element_clusterid(elements[i]);
+    char *clusterid = get_matched_element_clusterid(element);
     if (clusterid != NULL) {
       fprintf(out, " clusterid=\"%s\"", clusterid);
     }
     fprintf(out, ">\n");
-    char *sequence = get_matched_element_sequence(elements[i]);
+    char *sequence = get_matched_element_sequence(element);
     if (sequence !=  NULL) {
       fprintf(out, "<sequence>%s</sequence>\n", sequence);
+      myfree(sequence);
     }
-    if (has_matched_element_qvalue(elements[i])) {
-      double qvalue = get_matched_element_qvalue(elements[i]);
+    if (has_matched_element_qvalue(element)) {
+      double qvalue = get_matched_element_qvalue(element);
       fprintf(out, "<mem:qvalue>%.3g</mem:qvalue>\n", qvalue);
     }
     fputs("</matched-element>\n", out);
 
   }
 
+  if (have_output_sequence_start) {
+    // We output the scanned sequence start XML tag.
+    // Output the scanned sequence closing tag.
+    // print_cisml_scanned_sequence_end(out);
+  }
+
+}
+
+/**********************************************************************
+  print_cisml_scanned_sequence_start()
+
+  Print the starting XML tag for a CisML scanned sequence element.
+**********************************************************************/
+void print_cisml_scanned_sequence_start(
+  CISML_T *cisml,
+  FILE *out,
+  SCANNED_SEQUENCE_T *seq
+) {
+    fprintf(
+      out,
+      "<scanned-sequence accession=\"%s\" name=\"%s\"",
+      get_scanned_sequence_accession(seq),
+      get_scanned_sequence_name(seq)
+    );
+    if (has_scanned_sequence_score(seq)) {
+      double score = get_scanned_sequence_score(seq);
+      fprintf(out, " score=\"%g\"", score);
+    }
+    if (has_scanned_sequence_pvalue(seq)) {
+      double pvalue = get_scanned_sequence_pvalue(seq);
+      fprintf(out, " pvalue=\"%g\"", pvalue);
+    }
+    if (has_scanned_sequence_length(seq)) {
+      int length = get_scanned_sequence_length(seq);
+      fprintf(out, " length=\"%d\"", length);
+    }
+    char *db = get_scanned_sequence_db(seq);
+    if (db != NULL) {
+      fprintf(out, " db=\"%s\"", db);
+    }
+    char *lsid = get_scanned_sequence_lsid(seq);
+    if (lsid != NULL) {
+      fprintf(out, " lsid=\"%s\"", lsid);
+    }
+    fprintf(out, ">\n");
+
+}
+
+/**********************************************************************
+  print_cisml_scanned_sequence_end()
+
+  Print the ending XML tag for a CisML scanned sequence element.
+**********************************************************************/
+void print_cisml_scanned_sequence_end(FILE *out) {
+
+    fputs("</scanned-sequence>\n", out);
+
 }
 
 /**********************************************************************
   print_cisml_scanned_sequences()
 
-  Print the XML for of a CisML scanned sequence element.
+  Print the XML for a CisML scanned sequence element.
 **********************************************************************/
 void print_cisml_scanned_sequences(
   CISML_T *cisml,
@@ -2185,55 +2442,87 @@ void print_cisml_scanned_sequences(
   int num_seqs,
   SCANNED_SEQUENCE_T **sequences
 ) {
-  int i = 0;
-  for(i = 0; i < num_seqs; i++) {
 
-      fprintf(
-        out,
-        "<scanned-sequence accession=\"%s\" name=\"%s\"",
-        get_scanned_sequence_accession(sequences[i]),
-        get_scanned_sequence_name(sequences[i])
-      );
-      if (has_scanned_sequence_score(sequences[i])) {
-        double score = get_scanned_sequence_score(sequences[i]);
-        fprintf(out, " score=\"%g\"", score);
-      }
-      if (has_scanned_sequence_pvalue(sequences[i])) {
-        double pvalue = get_scanned_sequence_pvalue(sequences[i]);
-        fprintf(out, " pvalue=\"%g\"", pvalue);
-      }
-      if (has_scanned_sequence_length(sequences[i])) {
-        int length = get_scanned_sequence_length(sequences[i]);
-        fprintf(out, " length=\"%d\"", length);
-      }
-      char *db = get_scanned_sequence_db(sequences[i]);
-      if (db != NULL) {
-        fprintf(out, " db=\"%s\"", db);
-      }
-      char *lsid = get_scanned_sequence_lsid(sequences[i]);
-      if (lsid != NULL) {
-        fprintf(out, " lsid=\"%s\"", lsid);
-      }
-      fprintf(out, ">\n");
+  int i_seq = 0;
+  for(i_seq = 0; i_seq < num_seqs; i_seq++) {
 
-      int num_matched_elements = 0;
-          num_matched_elements = get_scanned_sequence_num_matched_elements(sequences[i]);
-      if (num_matched_elements > 0) {
+    SCANNED_SEQUENCE_T *seq = sequences[i_seq];
 
-		  MATCHED_ELEMENT_T **elements
-		  = get_scanned_sequence_matched_elements(sequences[i]);
-		  print_cisml_matched_elements(cisml, out, num_matched_elements, elements);
+    print_cisml_scanned_sequence_start(cisml, out, seq);
 
-      }
-      fprintf(out, "</scanned-sequence>\n");
+    // Skip sequences with no matched elements
+    if (seq->num_matched_elements == 0) {
+      print_cisml_scanned_sequence_end(out);
+      continue;
+    }
+
+    // We don't know if any matched elements pass the
+    // p-value or q-value  threshold, so the first
+    // matched elemenet printed will trigger the output
+    // for the scanned sequence tags.
+    print_cisml_matched_elements(
+      cisml, 
+      out, 
+      seq->num_matched_elements,
+      seq->elements
+    );
+
+    print_cisml_scanned_sequence_end(out);
+
   }
 
 }
 
 /**********************************************************************
+  print_cisml_start_pattern
+
+  Print the starting tag for a CisML pattern 
+**********************************************************************/
+void print_cisml_start_pattern(
+  CISML_T *cisml,
+  FILE *out,
+  PATTERN_T *pattern
+) {
+
+  fprintf(
+    out,
+    "<pattern accession=\"%s\" name=\"%s\"",
+    get_pattern_accession(pattern),
+    get_pattern_name(pattern)
+  );
+  if (has_pattern_score(pattern)) {
+    double score = get_pattern_score(pattern);
+    fprintf(out, " score=\"%g\"", score);
+  }
+  if (has_pattern_pvalue(pattern)) {
+    double pvalue = get_pattern_pvalue(pattern);
+    fprintf(out, " pvalue=\"%g\"", pvalue);
+  }
+  char *db = get_pattern_db(pattern);
+  if (db != NULL) {
+    fprintf(out, " db=\"%s\"", db);
+  }
+  char *lsid = get_pattern_lsid(pattern);
+  if (lsid != NULL) {
+    fprintf(out, " lsid=\"%s\"", lsid);
+  }
+  fputs(">\n", out);
+
+}
+
+/**********************************************************************
+  print_cisml_end_pattern
+
+  Print the ending tag for a CisML pattern 
+**********************************************************************/
+void print_cisml_end_pattern(FILE *out) {
+  fputs("</pattern>\n", out);
+}
+
+/**********************************************************************
   print_cisml_patterns
 
-  Print patterns element for CisML
+  Print pattern elements for CisML
 **********************************************************************/
 void print_cisml_patterns(
   CISML_T *cisml,
@@ -2244,30 +2533,7 @@ void print_cisml_patterns(
 
   int i = 0;
   for(i = 0; i < num_patterns; i++) {
-    fprintf(
-      out,
-      "<pattern accession=\"%s\" name=\"%s\"",
-      get_pattern_accession(patterns[i]),
-      get_pattern_name(patterns[i])
-    );
-    if (has_pattern_score(patterns[i])) {
-      double score = get_pattern_score(patterns[i]);
-      fprintf(out, " score=\"%g\"", score);
-    }
-    if (has_pattern_pvalue(patterns[i])) {
-      double pvalue = get_pattern_pvalue(patterns[i]);
-      fprintf(out, " pvalue=\"%g\"", pvalue);
-    }
-    char *db = get_pattern_db(patterns[i]);
-    if (db != NULL) {
-      fprintf(out, " db=\"%s\"", db);
-    }
-    char *lsid = get_pattern_lsid(patterns[i]);
-    if (lsid != NULL) {
-      fprintf(out, " lsid=\"%s\"", lsid);
-    }
-    fputs(">\n", out);
-
+    print_cisml_start_pattern(cisml, out, patterns[i]);
     int num_seq = 0;
     num_seq = get_pattern_num_scanned_sequences(patterns[i]);
     if (num_seq > 0) {
@@ -2280,7 +2546,7 @@ void print_cisml_patterns(
       fputs("<mem:has-qvalues>yes</mem:has-qvalues>\n", out);
     }
 
-    fputs("</pattern>\n", out);
+    print_cisml_end_pattern(out);
   }
 }
 
@@ -2392,11 +2658,11 @@ void print_cisml_parameters(FILE *out, CISML_T *cisml) {
 }
 
 /**********************************************************************
-  print_cisml_header
+  print_cisml_xml_header
 
   Print the DTD and XML header for CisML
 **********************************************************************/
-static void print_cisml_header(FILE* out, const char *stylesheet) {
+static void print_cisml_xml_header(FILE* out, const char *stylesheet) {
   if (stylesheet == NULL){
 	  fputs(cisml_dts,out);
   } else {
@@ -2849,7 +3115,8 @@ void   read_matched_elements_from_cisml(
 		  }
 	  }
 	  MATCHED_ELEMENT_T *element =
-		  allocate_matched_element(start, stop, (char *) window_seq, scanned_seq);
+		  allocate_matched_element(start, stop, scanned_seq);
+    set_matched_element_sequence(element, (char *) window_seq);
 
 	  // Get the match pvalue
 	  if (check_xml_node_property(cur_node, "pvalue")){
@@ -2876,15 +3143,15 @@ void   read_matched_elements_from_cisml(
 }
 
 /**********************************************************************
-  print_cisml
+  print_cisml_start
 
-  Print the cisml data structure as CisML XML
+  Print the opening section of the CisML XML
 **********************************************************************/
-void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
+void print_cisml_start(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
 		const char *stylesheet, BOOLEAN_T print_namespace) {
 
   if (print_header == TRUE) {
-    print_cisml_header(out, stylesheet);
+    print_cisml_xml_header(out, stylesheet);
   }
   fputs("<cis-element-search\n", out);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
@@ -2902,7 +3169,26 @@ void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
     "<program-name>%s</program-name>\n",
     get_cisml_program_name(cisml)
   );
+}
 
+/**********************************************************************
+  print_cisml_end
+
+  Print the closing section of the CisML XML
+**********************************************************************/
+void print_cisml_end(FILE* out) {
+  fprintf(out, "</cis-element-search>\n");
+}
+
+/**********************************************************************
+  print_cisml
+
+  Print the cisml data structure as CisML XML
+**********************************************************************/
+void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
+		const char *stylesheet, BOOLEAN_T print_namespace) {
+
+  print_cisml_start(out, cisml, print_header, stylesheet, print_namespace);
   print_cisml_parameters(out, cisml);
 
   int num_multi_patterns = get_cisml_num_multi_patterns(cisml);
@@ -2917,7 +3203,8 @@ void print_cisml(FILE* out, CISML_T *cisml, BOOLEAN_T print_header,
     print_cisml_patterns(cisml, out, num_patterns, patterns);
   }
 
-  fprintf(out, "</cis-element-search>\n");
+  print_cisml_end(out);
+
 }
 
 /*************************************************************************
@@ -2996,30 +3283,33 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
 	  );
   }
 
-  if (pattern->num_matched_elements) {
+  int num_elements = get_pattern_num_matched_elements(pattern);
+
+  if (num_elements) {
+
     // Sort by matched-elments by p-value.
     sort_matched_elements(TRUE, pattern->num_matched_elements, pattern->elements);
 
     // Extract the p-values into an array.
-    ARRAY_T* pvalues = allocate_array(pattern->num_matched_elements);
-    int num_elements = get_pattern_num_matched_elements(pattern);
+    ARRAY_T* pvalues = allocate_array(num_elements);
     int i_element = 0;
     for (i_element = 0; i_element < num_elements; i_element++) {
       set_array_item(i_element, *(pattern->elements[i_element]->pvalue), pvalues);
     }
 
+    //  We can only calculate pi0 if we have all p-values.
+    BOOLEAN_T use_pi0 = get_pattern_is_complete(pattern);
     // Convert them to q-values.
-    compute_qvalues(FALSE, // Don't stop with FDR
-		    // FIXME: Store in the scanned_sequence
-		    // whether the list of p-values is complete.
-		    // Use T if the list is complete, F otherwise.
-		    TRUE,  // Use pi_zero in the estimate
-		    NUM_BOOTSTRAPS,
-		    NUM_BOOTSTRAP_SAMPLES,
-		    NUM_LAMBDA,
-		    MAX_LAMBDA,
-		    pattern->num_scanned_elements,
-		    pvalues);
+    compute_qvalues(
+      FALSE, // Don't stop with FDR
+      use_pi0,
+      NUM_BOOTSTRAPS,
+      NUM_BOOTSTRAP_SAMPLES,
+      NUM_LAMBDA,
+      MAX_LAMBDA,
+      pattern->num_scanned_elements,
+      pvalues
+    );
 
     // Put them back into the list.
     for (i_element = 0; i_element < num_elements; i_element++) {
@@ -3032,13 +3322,15 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
     free_array(pvalues);
 
     // Sort by sequence ID and position.
-    // Since we are putting out XML there is no need to sort
+    // Since we are putting out XML there is no need to sot
     // matched-elements back into positon order.
   }
 
   pattern->has_qvalues = TRUE;
+
   // Filter out matched elements exceeding the q-value threshold.
-  apply_qthresh_to_pattern(pattern, qthresh);
+  // FIXME[CEG] drop this, filter only on actual output
+  // apply_qthresh_to_pattern(pattern, qthresh);
 
 }
 

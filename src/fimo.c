@@ -26,11 +26,7 @@
 #include "utils.h"
 #include "xml-util.h"
 
-#define MAX_PALINDROMIC_OVERLAP_ALLOWED 0.8
-#define min(a,b)      (a<b)?a:b
-#define MAX_DATE_BUFFER 30
-
-char* program_name = NULL;
+char* program_name = "fimo";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // Structure for tracking fimo command line parameters.
@@ -52,6 +48,7 @@ typedef struct options {
   char* seq_name;                        // Use this sequence name in the output.
 
   int max_seq_length; // Maximum allowed sequence length.
+  int max_stored_matches; // Maximum number of matches to store per pattern.
 
   double pseudocount; // Pseudocount added to Motif PSFM.
   double pthresh;     // Maximum p-value to report.
@@ -64,8 +61,49 @@ typedef struct options {
   int num_residues; // Number of residues in FASTA file
 
   char* pval_lookup_filename;   // Print p-value lookup table.
+  char *html_stylesheet_path; // Path to master copy of HTML stlesheet for CisML
+  char *html_stylesheet_local_path; // Path to working copy of HTML stylesheet for CisML
+  char *css_stylesheet_path; // Path to master copy of CSS style sheet for CisML
+  char *css_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
+  char *text_stylesheet_path; // Path to plain-text stylesheet for CisML
+  char *gff_stylesheet_path; // Path to GFF stylesheeet for CisML
+  char *html_path; // Path to FIMO HTML output file
+  char *text_path; // Path to FIMO plain-text output file
+  char *gff_path; // Pathe to FIMO GFF output file
+  char *fimo_path; // Pathe to FIMO XML output file
+  char *cisml_path; // Path to CisML XML output file
+
+  const char* HTML_STYLESHEET;  // Name of HTML XSLT stylesheet.
+  const char* CSS_STYLESHEET;   // Name of CSS stylesheet.
+  const char* GFF_STYLESHEET;   // Name of GFF XSLT stylesheet.
+  const char* TEXT_STYLESHEET;  // Name of plain-text XSLT stylesheet.
+  const char* HTML_FILENAME;    // Name of HTML output file.
+  const char* TEXT_FILENAME;    // Name of plain-text output file.
+  const char* GFF_FILENAME;     // Name of GFF output file.
+  const char* FIMO_FILENAME;    // Name of FIMO XML output file.
+  const char* CISML_FILENAME;   // Name of CisML XML output file.
+
+  const char* usage; // Usage statment
 
 } FIMO_OPTIONS_T;
+
+/***********************************************************************
+  Free memory allocated in options processing
+ ***********************************************************************/
+static void cleanup_options(FIMO_OPTIONS_T *options) {
+  myfree(options->command_line);
+  myfree(options->text_stylesheet_path);
+  myfree(options->gff_stylesheet_path);
+  myfree(options->html_path);
+  myfree(options->text_path);
+  myfree(options->gff_path);
+  myfree(options->html_stylesheet_path);
+  myfree(options->html_stylesheet_local_path);
+  myfree(options->css_stylesheet_path);
+  myfree(options->css_stylesheet_local_path); 
+  myfree(options->fimo_path);
+  myfree(options->cisml_path);
+}
 
 /***********************************************************************
   Process command line options
@@ -77,10 +115,11 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 13;
+  const int num_options = 14;
   cmdoption const fimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
+    {"max-stored-matches", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"norc", NO_VALUE},
@@ -94,15 +133,14 @@ static void process_command_line(
     {"pval-lookup", REQUIRED_VALUE} // This option is hidden from users.
   };
 
-  int option_index = 0;
-
   // Define the usage message.
-  char usage[] =
+  options->usage =
     "USAGE: fimo [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
     "     --bgfile <background> (default from NR sequence database)\n"
-    "     --max-seq-length <int> (default=1e6)\n"
+    "     --max-seq-length <int> (default=2.5e8)\n"
+    "     --max-stored-matches <int> (default=2.5e8)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
     "     --norc\n"
@@ -118,6 +156,7 @@ static void process_command_line(
     "   Use \'--bgfile motif-file\' to read the background from the motif file.\n"
     "\n";
 
+  int option_index = 0;
 
   /* Make sure various options are set to NULL or defaults. */
   options->allow_clobber = TRUE;
@@ -136,6 +175,7 @@ static void process_command_line(
   options->seq_filename = NULL;
 
   options->max_seq_length = MAX_SEQ;
+  options->max_stored_matches = MAX_SEQ;
 
   options->pseudocount = 0.1;
   options->pthresh = 1e-4;
@@ -172,6 +212,10 @@ static void process_command_line(
     else if (strcmp(option_name, "max-seq-length") == 0) {
       // Use atof and cast to be able to read things like 1e8.
       options->max_seq_length = (int)atof(option_value);
+    }
+    else if (strcmp(option_name, "max-stored-matches") == 0) {
+      // Use atof and cast to be able to read things like 1e8.
+      options->max_stored_matches = (int)atof(option_value);
     }
     else if (strcmp(option_name, "motif") == 0){
       if (options->selected_motifs == NULL) {
@@ -214,7 +258,6 @@ static void process_command_line(
     else if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
-
     else if (strcmp(option_name, "pval-lookup") == 0) {
       options->pval_lookup_filename = option_value;
     }
@@ -227,37 +270,50 @@ static void process_command_line(
 
   // Turn off q-values if text only.
   if (options->text_only == TRUE) {
+    if (options->compute_qvalues) {
+      fprintf(stderr, "Warning: text mode turns off computation of q-values\n");
+    }
     options->compute_qvalues = FALSE;
   }
 
   // Must have sequence and motif file names
   if (argc != option_index + 2) {
-    fprintf(stderr, usage);
+    fprintf(stderr, options->usage);
     exit(EXIT_FAILURE);
   }
+  // Record the command line
+  options->command_line = get_command_line(argc, argv);
+
+  // Record the input file names
   options->meme_filename = argv[option_index];
   option_index++;
   options->seq_filename = argv[option_index];
   option_index++;
 
-  //  Record full command line
-  int i;
-  int arg_length = strlen(argv[0]);
-  int total_arg_length = arg_length;
-  int buffer_length = 2 * arg_length + 1;
-  options->command_line = mm_malloc(buffer_length * sizeof(char));
-  strcpy(options->command_line, argv[0]);
-  for (i = 1; i < argc; i++) {
-    arg_length = strlen(argv[i]) + 2; // +1 for leading space, +1 for trailing null
-    total_arg_length += arg_length;
-    if (total_arg_length > buffer_length) {
-      buffer_length = 2 * total_arg_length + 1;
-      options->command_line =
-        mm_realloc(options->command_line, buffer_length * sizeof(char));
-    }
-    strcat(options->command_line, " ");
-    strcat(options->command_line, argv[i]);
-  }
+  // Set up path values for needed stylesheets and output files.
+  options->HTML_STYLESHEET = "fimo.xsl";
+  options->CSS_STYLESHEET = "cisml.css";
+  options->GFF_STYLESHEET = "cisml-to-gff.xsl";
+  options->TEXT_STYLESHEET = "cisml-to-text.xsl";
+  options->HTML_FILENAME = "fimo.html";
+  options->TEXT_FILENAME = "fimo.txt";
+  options->GFF_FILENAME = "fimo.gff";
+  options->FIMO_FILENAME = "fimo.xml";
+  options->CISML_FILENAME = "cisml.xml";
+  options->text_stylesheet_path = make_path_to_file(ETC_DIR, options->TEXT_STYLESHEET);
+  options->gff_stylesheet_path = make_path_to_file(ETC_DIR, options->GFF_STYLESHEET);
+  options->html_path = make_path_to_file(options->output_dirname, options->HTML_FILENAME);
+  options->text_path = make_path_to_file(options->output_dirname, options->TEXT_FILENAME);
+  options->gff_path = make_path_to_file(options->output_dirname, options->GFF_FILENAME);
+  options->html_stylesheet_path = make_path_to_file(ETC_DIR, options->HTML_STYLESHEET);
+  options->html_stylesheet_local_path 
+    = make_path_to_file(options->output_dirname, options->HTML_STYLESHEET);
+  options->css_stylesheet_path = make_path_to_file(ETC_DIR, options->CSS_STYLESHEET);
+  options->css_stylesheet_local_path 
+    = make_path_to_file(options->output_dirname, options->CSS_STYLESHEET);
+  options->fimo_path = make_path_to_file(options->output_dirname, options->FIMO_FILENAME);
+  options->cisml_path = make_path_to_file(options->output_dirname, options->CISML_FILENAME);
+
 }
 
 /*************************************************************************
@@ -390,44 +446,55 @@ static void fimo_score_sequence(
       }
       double pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
 
-      if (pvalue <= pthresh) {
-        int start = 0;
-        int stop = 0;
-        if (strand == '-') {
-          // Reverse the sense of start/stop for the reverse strand
-          start = seq_index + motif->length;
-          stop = seq_index + 1;
-        }
-        else {
-          start = seq_index + 1;
-          stop = seq_index + motif->length;
-        }
-        if (text_only) {
+      // Skip matches with pvalue less then the threshold.
+      int start = 0;
+      int stop = 0;
+      if (strand == '-') {
+        // Reverse the sense of start/stop for the reverse strand
+        start = seq_index + motif->length;
+        stop = seq_index + 1;
+      }
+      else {
+        start = seq_index + 1;
+        stop = seq_index + motif->length;
+      }
+      if (text_only) {
+        if (pvalue <= pthresh) {
           fprintf(stdout, "%s", get_motif_id(motif));
           fprintf(stdout, "\t%s", get_seq_name(seq));
           fprintf(stdout, "\t%d", start);
           fprintf(stdout, "\t%d", stop);
-          fprintf(stdout, "\t%g",
-          get_unscaled_score(scaled_log_odds, motif->length));
+          fprintf(
+            stdout, 
+            "\t%g",
+            get_unscaled_score(scaled_log_odds, motif->length)
+          );
           fprintf(stdout, "\t%g", pvalue);
           fprintf(stdout, "\t%s\n", window_seq);
-        } else {
-          double score = get_unscaled_score(scaled_log_odds, motif->length);
-          allocate_matched_element_with_score(
-            start, 
-            stop, 
-            score, 
-            pvalue, 
-            window_seq, 
-            scanned_seq
-          );
+        }
+      } else {
+        double score = get_unscaled_score(scaled_log_odds, motif->length);
+        MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
+          start, 
+          stop, 
+          score, 
+          pvalue, 
+          scanned_seq
+        );
+        PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
+        if (get_pattern_is_complete(pattern)) {
+          // Raw sequence is left in scanned sequence
+        }
+        else {
+          // Sub-set of raw sequence copied to matched element
+          set_matched_element_sequence(element, window_seq);
         }
       }
-    }
-  }
+      if (!text_only) {
+        add_scanned_sequence_scanned_element(scanned_seq);
+      }
 
-  if (!text_only) {
-    add_scanned_sequence_scanned_element(scanned_seq);
+    }
   }
 
   myfree(window_seq);
@@ -665,15 +732,13 @@ void print_matched_sequences(FILE *out, FIMO_OPTIONS_T *options, CISML_T *cisml)
  * This function saves CisML results as a set of files in a
  * directory. The file names are provided by the input parameters:
  *   cisml is a pointer to the ciml structure to be printed.
- *   ouput_dirname will be the name of the output directory
- *   xml_filename will be the CisML output
  *   html_filename will be the name of the HTML output
  *   text_filename will be the name of the plain text output
  *   gff_filename will be the name of the GFF output
  *   allow_clobber will determine whether or not existing files will
  *                 be overwritten.
  *********************************************************************/
-void print_fimo_results(
+void create_output_files(
   CISML_T *cisml,
   FIMO_OPTIONS_T *options,
   MOTIF_T *motifs,
@@ -681,48 +746,14 @@ void print_fimo_results(
   ARRAY_T *bgfreqs
 ) {
 
-  // Create output directory
-  if (create_output_directory(
-       options->output_dirname,
-       options->allow_clobber,
-       FALSE /* Don't print warning messages */
-      )
-    ) {
-    // Failed to create output directory.
-    die("Couldn't create output directory %s.\n", options->output_dirname);
-  }
-  // Create the paths to the output files
-  const char* HTML_STYLESHEET = "fimo.xsl";
-  const char* CSS_STYLESHEET = "cisml.css";
-  const char* GFF_STYLESHEET = "cisml-to-gff.xsl";
-  const char* TEXT_STYLESHEET = "cisml-to-text.xsl";
-  const char* SEQUENCE_FILENAME = "matched_sequences.xml";
-  const char* CISML_FILENAME = "cisml.xml";
-  const char* HTML_FILENAME = "fimo.html";
-  const char* TEXT_FILENAME = "fimo.txt";
-  const char* GFF_FILENAME = "fimo.gff";
-  char *sequence_path = make_path_to_file(options->output_dirname, SEQUENCE_FILENAME);
-  char *cisml_path = make_path_to_file(options->output_dirname, CISML_FILENAME);
-  char *html_stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
-  char *css_stylesheet_path = make_path_to_file(ETC_DIR, CSS_STYLESHEET);
-  char *text_stylesheet_path = make_path_to_file(ETC_DIR, TEXT_STYLESHEET);
-  char *gff_stylesheet_path = make_path_to_file(ETC_DIR, GFF_STYLESHEET);
-  char *html_path = make_path_to_file(options->output_dirname, HTML_FILENAME);
-  char *text_path = make_path_to_file(options->output_dirname, TEXT_FILENAME);
-  char *gff_path = make_path_to_file(options->output_dirname, GFF_FILENAME);
-  char *html_stylesheet_copy_path = make_path_to_file(options->output_dirname, HTML_STYLESHEET);
-  char *css_stylesheet_copy_path = make_path_to_file(options->output_dirname, CSS_STYLESHEET);
-
   // Copy XML to HTML and CSS stylesheets to output directory
-  copy_file(html_stylesheet_path, html_stylesheet_copy_path);
-  copy_file(css_stylesheet_path, css_stylesheet_copy_path);
+  copy_file(options->html_stylesheet_path, options->html_stylesheet_local_path);
+  copy_file(options->css_stylesheet_path, options->css_stylesheet_local_path);
 
-  // Output FIMO
-  const char *fimo_filename = "fimo.xml";
-  char *fimo_path = make_path_to_file(options->output_dirname, fimo_filename);
-  FILE *fimo_file = fopen(fimo_path, "w");
+
+  FILE *fimo_file = fopen(options->fimo_path, "w");
   if (!fimo_file) {
-    die("Couldn't open file %s for output.\n", fimo_path);
+    die("Couldn't open file %s for output.\n", options->fimo_path);
   }
   print_fimo_xml_file(
     fimo_file,
@@ -734,42 +765,26 @@ void print_fimo_results(
   );
   fclose(fimo_file);
 
-  // Output matched sequence XML
-  FILE *sequence_file = fopen(sequence_path, "w");
-  if (!sequence_file) {
-    die("Couldn't open file %s for output.\n", cisml_path);
-  }
-  print_matched_sequences(sequence_file, options, cisml);
-  fclose(sequence_file);
-
-  // Output CISML
-  FILE *cisml_file = fopen(cisml_path, "w");
-  if (!cisml_file) {
-    die("Couldn't open file %s for output.\n", cisml_path);
-  }
-  print_cisml(cisml_file, cisml, TRUE, HTML_STYLESHEET, TRUE);
-  fclose(cisml_file);
-
   // Output HTML
-  print_xml_filename_to_filename_using_stylesheet(fimo_path, html_stylesheet_copy_path, html_path);
+  print_xml_filename_to_filename_using_stylesheet(
+    options->fimo_path, 
+    options->html_stylesheet_local_path, 
+    options->html_path
+  );
 
   // Output text
-  print_xml_filename_to_filename_using_stylesheet(cisml_path, text_stylesheet_path, text_path);
+  print_xml_filename_to_filename_using_stylesheet(
+    options->cisml_path, 
+    options->text_stylesheet_path, 
+    options->text_path
+  );
 
   // Output GFF
-  print_xml_filename_to_filename_using_stylesheet(cisml_path, gff_stylesheet_path, gff_path);
-
-  myfree(html_stylesheet_path);
-  myfree(html_stylesheet_copy_path);
-  myfree(css_stylesheet_path);
-  myfree(css_stylesheet_copy_path);
-  myfree(text_stylesheet_path);
-  myfree(gff_stylesheet_path);
-  myfree(cisml_path);
-  myfree(html_path);
-  myfree(text_path);
-  myfree(gff_path);
-  myfree(fimo_path);
+  print_xml_filename_to_filename_using_stylesheet(
+    options->cisml_path, 
+    options->gff_stylesheet_path, 
+    options->gff_path
+  );
 }
 
 /*************************************************************************
@@ -777,7 +792,6 @@ void print_fimo_results(
  *************************************************************************/
 int main(int argc, char *argv[]) {
 
-  program_name = "fimo";
   FIMO_OPTIONS_T options;
 
   /**********************************************
@@ -812,6 +826,8 @@ int main(int argc, char *argv[]) {
   STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand;
   ARRAY_T* bg_freqs = NULL;
+  FILE *cisml_file = NULL;
+
 
   read_meme_file(
     options.meme_filename,
@@ -823,6 +839,13 @@ int main(int argc, char *argv[]) {
     &has_reverse_strand,
     &bg_freqs
   );
+
+  // Open the FASTA file for reading.
+  FILE* fasta_file = NULL;
+  if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences",
+    &fasta_file) == 0) {
+    die("Couldn't open the file %s.\n", options.seq_filename);
+  }
 
   // We don't make use of the motif occurence data
   free_string_list(motif_occurrences);
@@ -860,7 +883,36 @@ int main(int argc, char *argv[]) {
     fprintf(stdout, "\tp-value");
     fprintf(stdout, "\tSite\n");
   }
+  else {
+    // Create output directory
+    if (create_output_directory(
+         options.output_dirname,
+         options.allow_clobber,
+         FALSE /* Don't print warning messages */
+        )
+      ) {
+      // Failed to create output directory.
+      die("Couldn't create output directory %s.\n", options.output_dirname);
+    }
+    // Open the CisML XML file for output
+    cisml_file = fopen(options.cisml_path, "w");
+    if (!cisml_file) {
+      die("Couldn't open file %s for output.\n", options.cisml_path);
+    }
 
+    // Print the opening section of the CisML XML
+    print_cisml_start(
+      cisml_file, 
+      cisml, 
+      TRUE, // print header 
+      options.HTML_STYLESHEET, // Name of HTML XSLT stylesheet
+      TRUE // print namespace in XML header
+    );
+
+    // Print the parameters section of the CisML XML
+    print_cisml_parameters(cisml_file, cisml);
+
+  }
 
   /**************************************************************
    * Score each of the sites for each of the selected motifs.
@@ -875,13 +927,6 @@ int main(int argc, char *argv[]) {
     // Drop the strand indicator from the motif id
     if (*bare_motif_id == '+' || *bare_motif_id == '-') {
       bare_motif_id++;
-    }
-
-    // Create cisml pattern and add to cisml record
-    PATTERN_T* pattern = NULL;
-    if (!options.text_only) {
-      pattern = allocate_pattern(bare_motif_id, bare_motif_id);
-      add_cisml_pattern(cisml, pattern);
     }
 
     if (verbosity >= NORMAL_VERBOSE) {
@@ -933,11 +978,11 @@ int main(int argc, char *argv[]) {
       );
     }
 
-    // Open the FASTA file for reading.
-    FILE* fasta_file = NULL;
-    if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences",
-      &fasta_file) == 0) {
-      die("Couldn't open the file %s.\n", options.seq_filename);
+    // Create cisml pattern
+    PATTERN_T* pattern = NULL;
+    if (!options.text_only) {
+      pattern = allocate_pattern(bare_motif_id, bare_motif_id);
+      set_pattern_max_stored_matches(pattern, options.max_stored_matches);
     }
 
     if ((get_num_strings(options.selected_motifs) == 0)
@@ -966,7 +1011,11 @@ int main(int argc, char *argv[]) {
         SCANNED_SEQUENCE_T* scanned_seq = NULL;
         if (!options.text_only) {
           scanned_seq =
-          allocate_scanned_sequence(seq_name, seq_name, pattern);
+            allocate_scanned_sequence(seq_name, seq_name, pattern);
+          if (get_pattern_is_complete(pattern)) {
+            // If we are holding all matches, store sequence in scanned_sequence
+            set_scanned_sequence_raw_seq(scanned_seq, get_raw_sequence(sequence));
+          }
           set_scanned_sequence_length(scanned_seq, seq_length);
         }
 
@@ -1011,18 +1060,34 @@ int main(int argc, char *argv[]) {
 
       }  // All sequences parsed
 
-      fclose(fasta_file);
+      // Compute q-values, if requested.
+      if (options.compute_qvalues) {
+        pattern_calculate_qvalues(pattern, options.qthresh);
+      }
+      if (!options.text_only) {
+        add_pattern_elements_to_scanned_seq(pattern);
+        print_cisml_start_pattern(cisml, cisml_file, pattern);
+        int num_scanned_sequences = get_pattern_num_scanned_sequences(pattern);
+        SCANNED_SEQUENCE_T **scanned_sequences 
+          = get_pattern_scanned_sequences(pattern);
+        print_cisml_scanned_sequences(
+          cisml,
+          cisml_file, 
+          num_scanned_sequences,
+          scanned_sequences
+        );
+        print_cisml_end_pattern(cisml_file);
+        free_pattern(pattern);
+      }
+
+
+      rewind(fasta_file);
 
       // Free memory associated with this motif.
       free_array(pv_lookup);
       free_matrix(pssm);
       free_array(rev_pv_lookup);
       free_matrix(rev_pssm);
-
-      // Compute q-values, if requested.
-      if (options.compute_qvalues) {
-        pattern_calculate_qvalues(pattern, options.qthresh);
-      }
 
     }
     else {
@@ -1034,15 +1099,17 @@ int main(int argc, char *argv[]) {
 
   } // All motifs parsed
 
-  // Write out results
-  if (!options.text_only) {
-    print_fimo_results(
-      cisml,
-      &options,
-      motifs,
-      num_motifs,
-      bg_freqs
-    );
+  if (options.text_only) {
+    // Close text file
+  }
+  else {
+    // print cisml end
+    print_cisml_end(cisml_file);
+    fclose(fasta_file);
+    fclose(cisml_file);
+    // Output other file formats
+    create_output_files(cisml, &options, motifs, num_motifs, bg_freqs);
+    free_cisml(cisml);
   }
 
   // Clean up.
@@ -1054,14 +1121,9 @@ int main(int argc, char *argv[]) {
   }
   free_array(bg_freqs);
   free_string_list(options.selected_motifs);
-  myfree(options.command_line);
-  if (!options.text_only) {
-    free_cisml(cisml);
-  }
-  if (options.pval_lookup_filename != NULL) {
-    fclose(pval_lookup_file);
-  }
+  cleanup_options(&options);
 
-  return(0);
+  return 0;
+
 }
 

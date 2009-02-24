@@ -389,5 +389,14 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename);
  * 
 ******************************************************************/
 const char* get_meme_etc_dir();
+
+/******************************************************************
+ *
+ * This function creates a string from the command-line arguments.
+ * Caller is responsible for freeing the string returned.
+ * 
+******************************************************************/
+char *get_command_line(int argc, char* argv[]);
+
 #endif
 

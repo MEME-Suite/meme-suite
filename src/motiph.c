@@ -902,6 +902,7 @@ int main(int argc, char *argv[]) {
     if (compute_qvalues && !use_BLS) {
       pattern_calculate_qvalues(pattern, output_qthresh);
     }
+    add_pattern_elements_to_scanned_seq(pattern);
 
     if (models != NULL) {
       int model_index;

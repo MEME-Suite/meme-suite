@@ -497,6 +497,7 @@ int main(int argc, char *argv[]) {
   if (compute_pvalues && compute_qvalues) {
     pattern_calculate_qvalues(pattern, output_qthresh);
   }
+  add_pattern_elements_to_scanned_seq(pattern);
 
   // Write out results
   if (text_only) {

@@ -882,6 +882,40 @@ const char* get_meme_etc_dir() {
   return ETC_DIR;
 }
 
+/******************************************************************
+ *
+ * This function creates a string from the command-line arguments.
+ * Caller is responsible for freeing the string returned.
+ * 
+******************************************************************/
+char *get_command_line(int argc, char* argv[]) {
+
+  int buffer_size = 200; // Allocate enough for a typical command line
+  char *command_line = mm_malloc(sizeof(char) * buffer_size);
+  command_line[0] = 0;
+  int total_arg_length = 0;
+  int i = 0;
+  // Work through each of the arguments
+  for (i = 0; i < argc; i++) {
+    int arg_length = strlen(argv[i]) + 2; // +1 for leading space, 
+                                          // +1 for trailing null
+    total_arg_length += arg_length;
+    // Do we have space left in the buffer?
+    if (total_arg_length > buffer_size) {
+      buffer_size = 2 * total_arg_length;
+      command_line =
+        mm_realloc(command_line, buffer_size * sizeof(char));
+    }
+    if (i > 0) {
+      // Add leading space if not in the first arugment.
+      strcat(command_line, " ");
+    }
+    strcat(command_line, argv[i]);
+  }
+
+  return command_line;
+}
+
 /*
  * Local Variables:
  * mode: c

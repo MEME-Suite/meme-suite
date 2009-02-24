@@ -245,9 +245,15 @@
   </xsl:template>
 
   <xsl:template match="command-option[@name='max-seq-length']">
-    <code>--max-seqlength <code><i>&lt;max&gt;</i></code></code>
+    <code>--max-seq-length <code><i>&lt;max&gt;</i></code></code>
     - Set the maximum length allowed for input sequences.
     By default the maximum allowed length is 250000000.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='max-stored-matches']">
+    <code>--max-stored-matches <code><i>&lt;max&gt;</i></code></code>
+    - Set the maximum number of matched elements that will be stored for any motif.
+    By default the maximum number of stored matches is 250000000.
   </xsl:template>
 
   <xsl:template match="command-option[@name='maxseq']">

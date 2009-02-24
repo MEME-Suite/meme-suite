@@ -378,6 +378,15 @@ PATTERN_T *allocate_pattern(char *accession, char *name);
 void free_pattern(PATTERN_T *pattern);
 
 /**********************************************************************
+  add_pattern_elements_to_scanned_seq
+
+  Updates each scanned sequence belonging to pattern with the 
+  matched_elements assocaited with that sequence.
+
+**********************************************************************/
+void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern);
+
+/**********************************************************************
   get_pattern_is_complete
 
   Returns the flag indicating whether or not all matched elements have 
@@ -622,6 +631,37 @@ BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
 double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence);
 
 /**********************************************************************
+  clear_scanned_sequence_raw_seq
+
+  Sets the raw_seq member in a cisml scanned_sequence object to null.
+**********************************************************************/
+void clear_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  has_scanned_sequence_raw_seq
+
+  Does a scanned_sequence object have a raw seq?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  get_scanned_sequence_raw_ seq
+
+  Retruns a copy of the raw_seq member in a cisml scanned_sequence object.
+**********************************************************************/
+char* get_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
+  set_scanned_sequence_raw_ seq
+
+  Sets the raw_seq member in a cisml scanned_sequence object.
+**********************************************************************/
+void set_scanned_sequence_raw_seq(
+  SCANNED_SEQUENCE_T *scanned_sequence,
+  char *seq 
+);
+
+/**********************************************************************
   set_scanned_sequence_score
 
   Sets the score member in a cisml scanned_sequence object.
@@ -716,6 +756,14 @@ char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence);
 void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
+  get_scanned_sequence_num_matched_elements
+
+  Gets the number of matched_element objects in a cisml 
+  scanned_sequence object.
+**********************************************************************/
+int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
+
+/**********************************************************************
   get_scanned_sequence_num_scanned_elements
 
   Gets the number of positions in the scanned_sequence where we
@@ -742,6 +790,16 @@ MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
 );
 
 /**********************************************************************
+  get_scanned_sequences_matched_elements
+
+  Gets the array of pointers to matched_element objects in a cisml 
+  scanned_sequence object.  May return NULL.
+**********************************************************************/
+MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
+    SCANNED_SEQUENCE_T *sequence
+);
+
+/**********************************************************************
   allocate_matched_element
 
   Constructor for the cisml matched_element data structure.
@@ -751,7 +809,6 @@ MATCHED_ELEMENT_T **get_scanned_sequence_matched_elements(
 MATCHED_ELEMENT_T *allocate_matched_element(
   int start,
   int stop,
-  char *seq,
   SCANNED_SEQUENCE_T *parent
 );
 
@@ -789,7 +846,6 @@ MATCHED_ELEMENT_T *allocate_matched_element_with_score(
   int stop,
   double score,
   double pvalue,
-  char *seq,
   SCANNED_SEQUENCE_T *parent
 );
 
@@ -929,6 +985,40 @@ void sort_matched_elements(
 );
 
 /**********************************************************************
+  set_matched_element_sequence
+
+  Sets the sequence member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq);
+
+/**********************************************************************
+  print_cisml_start
+
+  Print the opening section of the CisML XML
+**********************************************************************/
+void print_cisml_start(
+  FILE* out, 
+  CISML_T *cisml, 
+  BOOLEAN_T print_header,
+  const char *stylesheet, 
+  BOOLEAN_T print_namespace
+);
+
+/**********************************************************************
+  print_cisml_end
+
+  Print the closing section of the CisML XML
+**********************************************************************/
+void print_cisml_end(FILE* out);
+
+/**********************************************************************
+  print_cisml_parmeters
+
+  Print parameters element for CisML
+**********************************************************************/
+void print_cisml_parameters(FILE *out, CISML_T *cisml);
+
+/**********************************************************************
   print_cisml
 
   Print the cisml data structure as CisML XML
@@ -946,6 +1036,54 @@ void print_cisml(
  * from the p-value.
  *************************************************************************/
 void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh);
+
+/**********************************************************************
+  print_cisml_start_pattern
+
+  Print the starting tag for a CisML pattern 
+**********************************************************************/
+void print_cisml_start_pattern(
+  CISML_T *cisml,
+  FILE *out,
+  PATTERN_T *pattern
+);
+
+/**********************************************************************
+  print_cisml_end_pattern
+
+  Print the ending tag for a CisML pattern 
+**********************************************************************/
+void print_cisml_end_pattern(FILE *out);
+
+/**********************************************************************
+  print_cisml_scanned_sequences()
+
+  Print the XML for of a CisML scanned sequence element.
+**********************************************************************/
+void print_cisml_scanned_sequences(
+  CISML_T *cisml,
+  FILE *out,
+  int num_seqs,
+  SCANNED_SEQUENCE_T **sequences
+);
+
+/**********************************************************************
+  print_cisml_scanned_sequence_start()
+
+  Print the starting XML tag for a CisML scanned sequence element.
+**********************************************************************/
+void print_cisml_scanned_sequence_start(
+  CISML_T *cisml,
+  FILE *out,
+  SCANNED_SEQUENCE_T *seq
+);
+
+/**********************************************************************
+  print_cisml_scanned_sequence_end()
+
+  Print the ending XML tag for a CisML scanned sequence element.
+**********************************************************************/
+void print_cisml_scanned_sequence_end(FILE *out);
 
 /**********************************************************************
  * This function saves CisML results as a set of files in a

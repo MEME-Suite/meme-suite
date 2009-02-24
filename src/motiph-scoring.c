@@ -737,7 +737,7 @@ int score_sequence_in_alignment(
     }
 
     // Store information about this site.
-    if ((pssm == NULL) || (pvalue <= pthresh)) { 
+    if ((pssm != NULL)) { 
       char strand = *motif_id;
       if ((strand != '-') && (strand != '+')) {
         strand = '.';
@@ -754,11 +754,10 @@ int score_sequence_in_alignment(
         stop = coord_conv_table[i + window_size - 1];
       }
       MATCHED_ELEMENT_T *element = 
-        allocate_matched_element(start, stop, window_seq, scanned_seq);
-      set_matched_element_score(element, log_odds);
-      set_matched_element_pvalue(element, pvalue);
-    } else { 
-      add_scanned_sequence_scanned_element(scanned_seq);
+        allocate_matched_element_with_score(start, stop, log_odds, pvalue, scanned_seq);
+      PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
+      // Sub-set of raw sequence copied to matched element
+      set_matched_element_sequence(element, window_seq);
     }
 
     n_scored++;
