@@ -1,8 +1,14 @@
 \documentclass[12pt]{article}
-\usepackage{natbib}
 \usepackage{graphicx}
 \usepackage{url}
 \usepackage{amsmath,amssymb}
+
+% Rotate 45 degrees.
+\usepackage{rotating}
+\newcommand{\rdg}[1]{\begin{rotate}{45} #1 \end{rotate}}
+
+% Display a checkmark.
+\newcommand{\vv}{\checkmark}
 
 % TO DO LIST:
 % - Add algorithmic enhancements to Aim 4, and possibly to Aim 2.
@@ -28,9 +34,6 @@
 % Use 1/2-inch margins.
 % Include extra space on right for the changebars.
 \usepackage[left=0.5in,top=0.5in,bottom=0.5in,right=0.6in]{geometry}
-
-% The default behavior should be to use parentheses around the cite.
-\renewcommand{\cite}{\citep}
 
 % No page numbers.
 \pagestyle{empty}
@@ -518,12 +521,9 @@ to specific comments from individual critiques follow.
 
 \item {\bf ``The software is not unique in this field. Comparison of
   MEME with others software suites would help one understand the pros
-  and cons of the current project.''}  {\em FIXME[Bill]: Compare to
-  Van Helden's RSA Tools and other toolkits.  User interface is state
-  of the art.  Very good on searching, not so good on discovery
-  (nothing discriminative, nothing epigenetic).  Zhiping's tools.
-  [Maybe ask her to say in her letter that her tools are no longer
-    under active development.]}
+  and cons of the current project.''}  We have added to the end of
+  ``Background and Significance'' several paragraphs and a table that
+  compare and contrast the \meme\ Suite to other software suites.
 
 \end{itemize}
 
@@ -677,7 +677,7 @@ maximal information content.  The \meme\ algorithm was written by
 Timothy Bailey with input from Charles Elkan and Michael Gribskov.
 The program was parallelized for use on a supercomputer by William
 Noble\footnote{Formerly William Noble Grundy: see
-\url{noble.gs.washington.edu/~noble/name-change.html}}
+\url{http://noble.gs.washington.edu/~noble/name-change.html}}
 \cite{grundy:parameme}.  \meme\ differs from other model-based
 algorithms in that it uses both {\em global} and {\em local} search
 strategies to more thoroughly and efficiently search the space of
@@ -699,6 +699,162 @@ eubacterial DNA replication and repair systems
 \cite{dalrymple:universal}.  The papers describing the
 \meme\ algorithm have been cited well over 1000 times in the
 scientific literature.
+
+\cbstart{
+
+Many motif discovery and search tools have been described in the
+scientific literature.  Among these, the \meme\ Suite occupies an
+important niche, defined both by algorithmic and engineering features.
+First, the \meme\ Suite employs probabilistic models.  Compared to a
+discrete motif representation, the probabilistic approach offers
+numerous advantages, including position-specific scoring of mismatches
+to the motif consensus, a thermodynamic interpretation of the model
+parameters \cite{stormo} and the ability to incorporate sophisticated
+probabilistic priors in a principled fashion \cite{bailey:value,
+  bailey:megaprior, hartemink(times3)}.  Compared to other probability
+models based on Gibbs sampling, \meme's EM-based approach is typically
+more efficient, and in one prominent assessment, the two approaches
+performed very similarly \cite{tompa:assessing}.  Furthermore,
+although many algorithms have been described for discovering motifs
+containing a single, variable-length gap ({\em dyadic} motifs)
+\cite{dyadics}, far fewer have been described for discovering
+arbitrarily gapped motifs, as the \meme\ Suite's GLAM2 tool does.
+
+% FIXME[Bill]: Check availability of source code for each package.
+\begin{table}
+\centering
+\begin{tabular}{lccccccccc}
+\\[1in]
+Method & 
+\rdg{Source code available} &
+\rdg{Web server works} &
+\rdg{PWM representation} &
+\rdg{DNA and protein} &
+\rdg{No motif width specified} &
+\rdg{Allows arbitary gaps} &
+\rdg{Interactive} &
+\rdg{Markup language output} &
+\rdg{Sequence search tools} \\
+\hline
+%                     src   web   pwm   d/p width  gaps inter xml  search
+YMF \cite{sinha:statistical}
+                    & (?) & \vv &     & \vv &     & \vv & \vv &     &     \\
+MITRA \cite{eskin:finding}
+                    & (?) &     &     &     & (?) &     & (?) & (?) &     \\
+Weeder \cite{pavesi:weeder}
+                    & (?) & \vv &     &     & \vv &     &     &     & \vv \\
+RSAT \cite{thomas-chollier:rsat}
+                    & (?) & \vv &     & \vv &     &     & \vv &     & \vv \\
+Teiresias \cite{rigoutsos:combinatorial}
+                    & (?) & \vv &     & \vv & \vv &     & \vv &     & \vv \\
+W-AlignACE \cite{chen:improved}
+                    & (?) & \vv & \vv &     &     &     & \vv &     &     \\
+Gibbs Motif Sampler \cite{lawrence:detecting}
+                    & (?) & \vv & \vv & \vv &     &     & \vv &     & \vv \\
+Consensus \cite{hertz:identifying}
+                    & (?) &     & \vv & \vv & \vv &     & \vv & (?) & \vv \\
+MotifSampler \cite{thijs:gibbs} / TOUCAN \cite{aerts:toucan}
+                    & (?) & \vv & \vv &     & \vv &     & \vv & *   & \vv \\
+\meme\ Suite \cite{bailey:fitting}
+                    & \vv & \vv & \vv & \vv & \vv & \vv & \vv & \vv & \vv \\
+\end{tabular}
+\caption{{\bf Comparison of motif toolkit server functionality.}
+  Servers without a check mark under ``Web server works'' either were
+  completely unavailable or failed to return output on a small DNA
+  data set.  For these servers, the corresponding question marks
+  indicate that we were unable to evaluate the form of the output.
+  URLs of the servers are provided in the bibliography.
+  $^*$TOUCAN is a JAVA package with a web start.  It produces
+  graphical output, but not machine readable output and no motif
+  Logos.
+  \label{table:comparison}}
+\end{table}
+
+From a practical perspective, the \meme\ Suite offers many valuable
+features.  Table~\ref{table:comparison} compares the functionality of
+a variety of motif analysis web services.  The table does not include
+motif discovery algorithms that do have associated web servers, nor
+does it include servers that require additional inputs, such as
+aligned orthologs, phylogenetic trees, microarray expression profiles
+or ChIP-chip data.  As the table indicates, we are aware of no
+existing server that provides the breadth of functionality that the
+\meme\ Suite does.  For example, many servers require that the user
+specify the desired motif width; some servers send results by email,
+and most provide results as plain text rather than a markup language.
+Some servers do not have associated sequence database search tools,
+and none of the servers have tools similar to Tomtom or GOMO.
+
+%% YMF: http://wingless.cs.washington.edu/YMF/YMFWeb/YMFInput.pl
+%% Fixed-length motif of size 6-8
+%% Only for DNA
+%% The server causes my most recent version Mozilla to crash
+%% Discrete, gapped motifs with a constrained model
+
+%% W-AlignACE: http://www1.spms.ntu.edu.sg/~chenxin/W-AlignACE/
+%% Must specify motif width
+%% Plain text output
+%% DNA only
+
+%% Gibbs Motif Sampler: http://bayesweb.wadsworth.org/gibbs/gibbs.html
+%% DNA or protein
+%% Must specify motif width
+%% Many parameters
+%% Plain text output
+
+%% Consensus: http://ural.wustl.edu/consensus/html/Html/main.html
+%% Selects motif width
+%% Works for DNA or proteins
+%% Won't actually run ``One of your parameters is awkward and inaccurate!
+%% GoBack and Try Again!''
+
+%% MotifSampler:
+%% http://homes.esat.kuleuven.be/~thijs/BioDemo/MotifSampler.html
+%% Must specify motif width
+%% Sends results by email
+%% DNA only
+%% Won't run -- complains ``Wrong format of email address.''
+
+%% Footprinter:
+%% http://genome.cs.mcgill.ca/cgi-bin/FootPrinter3.0/FootPrinterInput2.pl
+%% Comparative
+
+%% MDScan and MotifRegressor http://ai.stanford.edu/~xsliu/MDscan/
+%% Uses ChIP-chip data.
+%% No server; just code.
+
+%% MatrixREDUCE  http://bussemaker.bio.columbia.edu/software/MatrixREDUCE/
+%% web server  http://bussemaker.bio.columbia.edu:8080/reduce/
+%% Requires some form of registration
+%% Uses microarray data
+
+%% TOUCAN:  http://homes.esat.kuleuven.be/~saerts/software/toucan.php
+%% web server http://homes.esat.kuleuven.be/~dna/BioI/Software.html
+%% Uses JAVA Webstart
+%% Gibbs sampler requires motif width
+%% Only works for DNA
+
+%% MITRA
+%% http://www.ccls.columbia.edu/compbio/mitra/
+%% Web server no longer exists
+
+%% Amadeus
+%% No web server
+
+%% RSAT
+%% http://rsat.ulb.ac.be/rsat/
+
+%% Weeder
+%% http://159.149.109.9/modtools/
+%% Requires email address
+%% Only DNA (though it doesn't actually say that)
+
+%% ECRBrowser
+
+%% VISTA
+
+%% Zlab
+
+\cbend}
 
 \subsection{Motif comparison}
 
@@ -904,9 +1060,9 @@ a regular basis.  This new design greatly simplifies database
 maintenance.
 
 We wrote an article that provides a tutorial to biologists on how to
-use MEME effectively \citep{bailey:meme} and a book chapter describing
+use MEME effectively \cite{bailey:meme} and a book chapter describing
 how to use MEME and other motif discovery algorithms
-\citep{bailey:discovering}.
+\cite{bailey:discovering}.
 
 Throughout the project, we continually provided on-going support to
 users of the MEME web server by responding to their email and
@@ -1406,7 +1562,7 @@ into account when analyzing DNA sequence data.
   filtering using the best H3K4me3 threshold is shown for comparison.
   Error bars indicate standard error.  Predictions were restricted to
   the regions that were spanned by probes on the custom microarrays
-  used by \citet{jiang:core}.
+  used by Jiang {\em et al.} \cite{jiang:core}.
   \label{fig:k4_perform}}
 \end{figure}
 
@@ -1586,12 +1742,12 @@ MCAST.  We propose, therefore, to provide a common interface for
 searches using both MCAST and Cluster-Buster.
 
 \paragraph{WebMOTIFS}
-\citet{romer:webmotifs} recently created WebMOTIFS, a web-based motif
-discovery tool that integrates \meme\ and three other motif discovery
-algorithms.  WebMOTIFS is specialized for discovery of motifs in
-yeast, mouse and human upstream regions.  We will integrate the output
-of WebMOTIFS with Tomtom and with the Meta-MEME sequence modeling and
-search algorithms of the MEME Suite.
+Romer {\em et al.}\ \cite{romer:webmotifs} recently created WebMOTIFS,
+a web-based motif discovery tool that integrates \meme\ and three
+other motif discovery algorithms.  WebMOTIFS is specialized for
+discovery of motifs in yeast, mouse and human upstream regions.  We
+will integrate the output of WebMOTIFS with Tomtom and with the
+Meta-MEME sequence modeling and search algorithms of the MEME Suite.
 
 \vspace*{1ex}
 
@@ -1888,7 +2044,7 @@ structure of DNA and protein sequences.
 \clearpage
 
 % Rename the bibliography section.
-\bibliographystyle{plainnat}
+\bibliographystyle{plain}
 \renewcommand{\refname}{Literature Cited}
 \bibliography{/net/noble/vol1/home/noble/refs/refs.bib}
 
