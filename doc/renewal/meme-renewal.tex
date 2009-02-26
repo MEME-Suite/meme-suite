@@ -1682,42 +1682,41 @@ which it was derived.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Specific aim 3: Integrating existing tools}
 
-In the original phase of this grant, we integrated the existing MEME Suite
-tools into a single, unified package.  Part of this integration involved
-the design of web-based interfaces that are amenable to pipelining the
-output of one algorithm into another.  For example, we implemented 
-interfaces for piping the motifs discovered by \meme\ into Tomtom for
-comparison with databases of known motifs.  This pipelining
-is accomplished by providing buttons on the XML output of
-one program (e.g, \meme) that cause the appropriate results fields to be sent to
-a central CGI script, which then forwards them to the destination
+In the original phase of this grant, we integrated the existing MEME
+Suite tools into a single, unified package.  Part of this integration
+involved the design of web-based interfaces that are amenable to
+pipelining the output of one algorithm into another.  For example, we
+implemented interfaces for piping the motifs discovered by \meme\ into
+Tomtom for comparison with databases of known motifs.  This pipelining
+is accomplished by providing buttons on the XML output of one program
+(e.g, \meme) that cause the appropriate results fields to be sent to a
+central CGI script, which then forwards them to the destination
 algorithm (e.g., Tomtom).  For simplicity of maintenance, each MEME
-Suite algorithm has an associated CGI script that handles both user input from
-the web as well as this kind of pipelined input.
+Suite algorithm has an associated CGI script that handles both user
+input from the web as well as this kind of pipelined input.
 
-In the next phase of the grant, we intend to use this pipelining approach
-to integrate the MEME Suite with external tools and resources.  We will 
-target tools that complement the algorithms available in the MEME
-Suite.
-We will carry out these integrations 
-by providing connections (via the internet) between MEME Suite tools
-and the web servers of external tools.  This approach will reduce the
-computational requirements of the MEME Suite web server because jobs will
-be run on the web servers of the external tools.  We have had great 
-success with this approach in the past.  For example, since 2000, 
-\meme\ output has been integrated with the external 
-BlockMaker service \cite{henikoff:automated}, which allows motifs discovered
-by \meme\ to be compared with a database of protein motifs.
-A similar approach was taken in the first phase of this grant when
-we integrated the output of the Tomtom algorithm with 
-JASPAR \cite{sandelin:jaspar}, which is hosted in Norway.
-If we identify additional tools whose authors do not wish to directly
-support integration via the web, we will negotiate running the
-tools directly on the MEME Suite web server.
+In the next phase of the grant, we intend to use this pipelining
+approach to integrate the MEME Suite with external tools and
+resources.  We will target tools that complement the algorithms
+available in the MEME Suite.  We will carry out these integrations by
+providing connections (via the internet) between MEME Suite tools and
+the web servers of external tools.  This approach will reduce the
+computational requirements of the MEME Suite web server because jobs
+will be run on the web servers of the external tools.  We have had
+great success with this approach in the past.  For example, since
+2000, \meme\ output has been integrated with the external BlockMaker
+service \cite{henikoff:automated}, which allows motifs discovered by
+\meme\ to be compared with a database of protein motifs.  A similar
+approach was taken in the first phase of this grant when we integrated
+the output of the Tomtom algorithm with JASPAR \cite{sandelin:jaspar},
+which is hosted in Norway.  If we identify additional tools whose
+authors do not wish to directly support integration via the web, we
+will negotiate running the tools directly on the MEME Suite web
+server.
 
 \paragraph{CLOVER and oPOSSUM}
 The CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}
-algorithms search overrepresented motifs in a set of related
+algorithms search for overrepresented motifs in a set of related
 sequences, but they restrict their search to a given database of known
 motifs.  Using this restricted search space can often yield results
 when {\em ab initio} motif discovery using algorithms like \meme\
@@ -1749,8 +1748,24 @@ discovery of motifs in yeast, mouse and human upstream regions.  We
 will integrate the output of WebMOTIFS with Tomtom and with the
 Meta-MEME sequence modeling and search algorithms of the MEME Suite.
 
-\vspace*{1ex}
+\cbstart{
 
+\begin{figure}
+\centering
+\includegraphics[width=4in]{schematic.eps}
+\caption{{\bf Overview of the \meme\ Suite tools.}  The figure shows
+  inputs and outputs for each of the tools in the \meme\ Suite,
+  including three external tools (with names in blue) that will be
+  integrated as part of Specific Aim 3.
+  \label{figure:schematic}}
+\end{figure}
+
+Figure~\ref{figure:schematic} illustrates how the tools in the
+\meme\ Suite will interact with one another after the completion of
+Aim 3.  Existing tools within the \meme\ Suite are indicated in red,
+and external tools are indicated in blue.
+
+\cbend}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 4
@@ -1795,16 +1810,15 @@ accuracy of \meme's existing objective function.
 The \meme\ algorithm incorporates several statistical models for
 motifs.  The most general one, the two-component mixture model (TCM),
 allows for multiple occurrences of the motif in each input sequence.
-To discover TCM motifs, \meme\ uses an approximate algorithm to optimize
-the model.  Recently, a group of statisticians \cite{bembom:supervised} 
-developed an exact procedure for optimizing the TCM model.
-They further showed that using the exact procedure greatly improved
-the accuracy of motif discovery.  We will re-implement the TCM
-model in \meme\ using the Bembom approach.  We expect this
-modification to 
-substantially improve discovery of motifs such as DNA binding 
-sites, where multiple copies of the motif often occur in a single 
-input sequence.
+To discover TCM motifs, \meme\ uses an approximate algorithm to
+optimize the model.  Recently, a group of statisticians
+\cite{bembom:supervised} developed an exact procedure for optimizing
+the TCM model.  They further showed that using the exact procedure
+greatly improved the accuracy of motif discovery.  We will
+re-implement the TCM model in \meme\ using the Bembom approach.  We
+expect this modification to substantially improve discovery of motifs
+such as DNA binding sites, where multiple copies of the motif often
+occur in a single input sequence.
 
 \paragraph{Improved priors}
 

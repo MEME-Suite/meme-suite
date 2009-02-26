@@ -7,8 +7,23 @@ all: meme-renewal.pdf \
 # wsn: yes, but BIBINPUTS can be a list of directories.
 REFS = $(HOME)/refs/refs.bib
 
+FIGURES = align-logo.eps \
+	qq-plot.eps \
+	lmo2_pfaat.epsi \
+	glam2.motif.new.eps \
+	plot-usage.users.meme.eps \
+	plot-usage.runs.meme.eps \
+	p53.eps \
+	K4_Dist_Filtering_Comparison_klf4.eps \
+	KnownGene_Comparison_Klf4.eps \
+	schematic.eps \
+	weng.eps \
+	hartemink.eps \
+	frith.eps
+
 # The primary target.
 meme-renewal.bbl: meme-renewal.tex \
+	$(FIGURES) \
 	$(REFS)
 
 # Get rid of the rule that uses TeX.
@@ -32,9 +47,11 @@ cegrant.dvi: cegrant.tex
 	latex $*
 	latex $*
 
-%.pdf: %.dvi
-	dvipdf -sPAPERSIZE=letter $*.dvi
-	dvips $* -o $*.ps
+%.ps: %.dvi
+	dvips -t letter $* -o $*.ps
+
+%.pdf: %.ps
+	ps2pdf -sPAPERSIZE=letter $*.ps
 
 #Update SVN svn:ignore property
 .svnignore.old:.svnignore
@@ -43,4 +60,4 @@ cegrant.dvi: cegrant.tex
 
 # Clean up.
 clean:
-	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps *.toc cegrant.pdf meme-renewal.pdf
+	rm -f *.aux *.log *.blg *.dvi *.bbl *.ps *.toc
