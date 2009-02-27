@@ -10,12 +10,6 @@
 % Display a checkmark.
 \newcommand{\vv}{\checkmark}
 
-% TO DO LIST:
-% - Add algorithmic enhancements to Aim 4, and possibly to Aim 2.
-% - Add detail to Aim 2.
-% - Add discussion of existing motif finders.
-% - Add experimental comparison to existing motif finders.
-
 % In the revised version, we will use changebars to indicate where the
 % text has been modified.  Use ``\cbstart{foo foo foo \cbend}'' to
 % delimit these areas.
@@ -67,6 +61,8 @@ Brisbane, Australia}
 A competing renewal of NIH award R01~RR021692, submitted in response to \\
 {\em PAR-08-010: Continued Development and Maintenance of Software}.
 \end{center}
+
+$Revision: 1.34 $
 
 \clearpage
 \section*{Research objectives}
@@ -173,8 +169,6 @@ must be no longer than 30 lines of text.}
 \end{quotation}
 }
 
-% This is just a sample changebar.
-\cbstart{
 DNA and protein sequences digitally store information about biological
 function in a complex code that is not yet fully understood.  The
 fundamental unit of this code is the sequence {\em motif}, which is
@@ -195,7 +189,7 @@ methylation, nucleosome positioning and DNaseI hypersensitive sites,
 (3) to integrate a variety of existing motif-based software tools into
 the MEME Suite, (4) to augment the algorithms used by the MEME Suite
 with proven enhancements, and (5) to continue to improve our user
-support services. \cbend}
+support services.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -424,16 +418,12 @@ described,'' and (3) ``there is little comparison to other motif
 detection software.''  In response to these three critiques we have
 made significant changes to the proposal.  First, we have added to the
 ``Background and significance'' a description of MEME's relationship
-to existing, state-of-the-art motif analysis software.  {\em
-  FIXME[Tim]: Do you have any recent experimental results comparing
-  MEME to other methods?  If so, we should add these.}  Second, we
+to existing, state-of-the-art motif analysis software.  Second, we
 have significantly revised and clarified the description of the
 epigenetic functionality that we plan to add to MEME in Aim 2.  Third,
 we have expanded Aim 4 to incorporate several novel algorithms.
 
-In the body of the revised proposal, differences with respect to the
-initial proposal are indicated by a bar in the left margin.  Responses
-to specific comments from individual critiques follow.
+Responses to specific comments from individual critiques follow.
 
 \begin{itemize}
 
@@ -471,6 +461,7 @@ to specific comments from individual critiques follow.
   software engineering enhancements.  We now propose several
   algorithmic enhancements under Aim 4. FIXME[Tim]
 
+{\em
   Better conservation priors than Hartemink [Tim].  Using a rank sum
   statistic.  Generalize to a hypergeometric test.  Could also do this
   with an epigenetic score.  Argue that we can combine epigenetic plus
@@ -497,6 +488,7 @@ to specific comments from individual critiques follow.
   Talk about STREAM.
 
   Change title of aim to ``Improved algorithms'' or something like that.
+}
 
 \item {\bf ``But it is not clear how the investigators will encode the
   epigenetic data and integrate them into motif search and discovery
@@ -508,9 +500,14 @@ to specific comments from individual critiques follow.
 
 \item {\bf ``For Aim 3, existing components to be integrated are
   described, but it is not clear how to connect and integrate the
-  results with the current tools in MEME.''}  {\em FIXME[Bill]: Make a
-  figure showing how the tools will interact.  Add a final paragraph
-  to the aim.}
+  results with the current tools in MEME.''}  In Aim 3, we have
+  described in some detail the pipelining methodology that we will use
+  to send the output from one tool to another tool, and we have given
+  examples of existing external tools (BLOCKMAKER, the JASPAR server)
+  for which this approach has been successful.  In the revised
+  proposal, we have added Figure~\ref{figure:schematic} and
+  accompanying text to clarify precisely how the three new tools will
+  be connected with the existing tools in the \meme\ Suite.
 
 \item {\bf ``There is no evaluation procedure and testing strategy in
   terms of how the tools and enhancement will work.''}  {\em
@@ -527,9 +524,10 @@ to specific comments from individual critiques follow.
 
 \end{itemize}
 
-Modifications in the revised proposal are indicated by grey bars in
-the right margin.  Because of the space required for the response to
-reviewers, some material from FIXME has been removed.
+In the body of the revised proposal, differences with respect to the
+initial proposal are indicated by a grey bar in the right margin.
+Because of the space required for the response to reviewers, some
+material from FIXME has been removed.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -1904,7 +1902,7 @@ algorithm and make it more useful in practice.
 
 \paragraph{RMONKEY}
 
-The MEME Suite includes a tool called Motiph that searches through
+The \meme\ Suite includes a tool called Motiph that searches through
 multiple alignments for conserved instances of a given motif.  Motiph
 is very similar to Monkey, which was developed concurrently in Mike
 Eisen's lab \cite{moses:monkey}.  Both tools place the given motif at
@@ -1919,6 +1917,39 @@ minor errors in sequence alignment that would otherwise mask the
 conserved site.  We will implement this recursive procedure in Motiph,
 thereby allowing the program to be used on alignments of more highly
 divergent sequences.
+
+\cbstart{
+
+\paragraph{Scaling \meme\ to large data sets}
+
+Using a new assay called {\em digital genomic footprinting}, developed
+by the Noble lab and colleagues, it is now possible to identify in a
+single experiment all of the protein binding footprints in a
+eukaryotic genome \cite{hesselberth:digital}.  After locating these
+footprints, the next task is to identify which proteins bind to which
+locations.  For the yeast genome, this task involves discovering
+motifs in a data set of FIXME, which can be done FIXME.  We anticipate
+scaling the footprinting assay to the human genome, at which point the
+\meme's quadratic running time will preclude its direct application.
+Furthermore, the ENCODE Consortium is currently producing genome-wide
+data sets of DNaseI hypersensitive sites that comprise a superset of
+protein binding footprints---whereas a canonical DNaseI hypersensitive
+site has a length of 225-250 bp, a footprint is only 8-30 bp.
+Currently, ENCODE has produced 10-15 megabase collections of such
+sites in several cell lines, and plans are to underway to assay
+additional cell lines.
+
+The \meme\ algorithm consists of two primary phases, a
+search for starting points and a full EM optimization of the selected
+starting points.  For large data sets, the heuristic initial search
+dominates the running time.  We will therefore experiment with faster
+methods to identify candidate starting points.  FIXME
+
+\paragraph{Finding highly specific motifs}
+
+\paragraph{Motif discovery using itemsets}
+
+\cbend}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 5
