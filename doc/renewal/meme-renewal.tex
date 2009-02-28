@@ -421,7 +421,8 @@ made significant changes to the proposal.  First, we have added to the
 to existing, state-of-the-art motif analysis software.  Second, we
 have significantly revised and clarified the description of the
 epigenetic functionality that we plan to add to MEME in Aim 2.  Third,
-we have expanded Aim 4 to incorporate several novel algorithms.
+we have expanded Aim 4 to include additional, novel algorithmic
+improvements and retitled the Aim to ``Improved algorithms''.
 
 Responses to specific comments from individual critiques follow.
 
@@ -502,7 +503,7 @@ existing tools is an important goal of the current proposal.
 
   Talk about STREAM.
 
-  Change title of aim to ``Improved algorithms'' or something like that.
+  %Change title of aim to ``Improved algorithms'' or something like that.
 }
 
 \item {\bf ``But it is not clear how the investigators will encode the
@@ -1783,8 +1784,9 @@ and external tools are indicated in blue.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 4
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Specific aim 4: Incorporating existing algorithm advances}
+\subsection{Specific aim 4: Improved algorithms}
 
+\comment{
 The field of motif-based sequence analysis is broad, and many research
 groups have developed algorithmic approaches that extend or complement
 the algorithms implemented in the MEME Suite.  Under Aim 3, we
@@ -1797,29 +1799,73 @@ and Meta-MEME accomplished during the initial funding period, will
 make the proposed reimplementations straightforward.  In particular,
 we plan to implement six methods that have been described in the
 literature.
+} %comment
+
+\cbstart{
+A key, stated goal of the Funding Opportunity Announcement is to insure
+the continued usefulness of existing biomedical informatics/computational
+biology software.  We propose numerous algorithmic improvements to the MEME Suite tools 
+that will increase their accuracy and applicability to new biological
+questions and new types of high-throughput biological data including the
+epigenetic modification data described in Aim 2.
+The improvements we propose include completely novel as well as ideas
+published by other researchers.  Most of the previously reported algorithmic
+ideas we incorporate are not easily available to biologists, and none of them
+are incorporated into a suite of sequence analysis tools.
+These improvements will insure that the algorithms
+utilized in the MEME Suite continue to be state-of-the-art.
+\cbend}
 
 \paragraph{Improved objective functions for motif discovery}
 
-Keich and colleagues have recently proposed a new objective
-function for motif discovery \cite{ng:apples} and a new method
-for computing the statistical significance ($E$-values) 
-of motifs \cite{nagarajan:fasta, keich:sfft}.  
-The new objective function, the ``incomplete data likelihood ratio,''
-is claimed to be superior to that used by \meme, the $E$-value
-of the motif log-likelihood ratio.  \meme\ currently computes the
+\cbstart{
+Although \meme's accuracy is highly competitive with that of other algorithms \cite{tompa:assessing},
+we believe that it can be improved.
+We will test three new objective functions to see if they 
+improve the \meme\ algorithm's ability to discover DNA and protein
+motifs.  The first function is based on an objective function
+that has been used for discovery of DNA motifs in a discriminative setting.
+We will develop a non-discriminative version for use in \meme\ and test it on both DNA
+and protein motif discovery tasks.  The second function we will test
+is a simplification of \meme's current objective function. The third
+function we will evaluate is actually a more accurate version of
+\meme's existing objective function, 
+which is currently only approximated due to computational 
+expense.
+
+The hypergeometric distribution (Fisher Exact Test) has frequently been used
+as an objective function for discriminative motif discovery \cite{Barash2001,eden:discovering,
+Linhart2008}. These algorithms require a negative set of sequences and
+measure the overrepresentation of the motif in the positive set.
+We will extend this approach to a non-discriminative where a higher-order
+Markov model replaces the negative set of sequences.  (\meme\ already
+supports the use of higher order background models.)  We will evaluate
+the performance of this approach for both DNA and protein motif discovery.
+
+For its objective function, \meme\ currently computes the
 incomplete data likelihood ratio, but converts the ratio to an $E$-value
 to allow motifs of different widths and with differing numbers of
-occurrences to be compared.  The approximation currently used by \meme\ for
-computing $E$-values is very fast, but is known to be inaccurate for 
-DNA motifs.  If the new objective function proposed by Keich and colleagues
-proves robustly superior to \meme's current one, 
-then we will modify \meme\ to use it.  If not,
-then we will use the new method of computing motif $E$-values, which is
-based on fast Fourier transforms, to improve the
-accuracy of \meme's existing objective function.
+occurrences to be compared.   
+Keich and colleagues have recently claimed that the imcomplete
+likelihood ratio could be directly used with results superior
+to those using \meme's function \cite{ng:apples}.  We will
+incoporate this function into \meme\ and evaluate it for both DNA
+and protein motifs.
+
+The approximation currently used by \meme\ for
+computing $E$-values (the current objective function)
+is very fast, but is known to be less accurate for DNA motifs.  
+We will test two recently developed methods for computing 
+statistical significance ($E$-values) of motifs 
+\cite{nagarajan:fasta, keich:sfft} to see if the improved
+statistical accuracy results in improved motif discovery.
+\cbend}
 
 \paragraph{Improved motif model}
 
+\cbstart{
+We will also improve \meme\ by rewriting how it optimizes certain
+types of motifs. \cbend}
 The \meme\ algorithm incorporates several statistical models for
 motifs.  The most general one, the two-component mixture model (TCM),
 allows for multiple occurrences of the motif in each input sequence.
@@ -1835,9 +1881,61 @@ occur in a single input sequence.
 
 \paragraph{Improved priors}
 
+\cbstart{
+In addition to using higher-order Markov background models and a hypergeometric
+objective function as described above, we will extend \meme\
+to discriminative motif discovery via informative priors.
+We have recently demonstrated the efficacy of one type of prior
+information--epigenetic modification data, as described under Aim 2--in motif {\em search}.
+We will modify \meme\ to utilize this and other types of prior information
+in motif {\em discovery} using the idea of position-specific priors introduced
+by the Alex Hartemink lab \cite{narlikar:informative,gordan:using,narlikar:nucleosome-guided}.
+  
+Position-specific priors allow various kinds of information to be compiled
+into sequence of numbers representing the prior probability of each
+position in a sequence being the start of a motif.  
+For instance, a discriminative prior can be trained 
+to favor DNA ``words" that are predicted to be less occupied by nucleosomes in sets
+of sequences bound to a TF than in sequences that are not bound.
+The the current best algorithm for predicting TF motifs in yeast ChIP-chip data, 
+PRIORITY-DN \cite{narlikar:nucleosome-guided}, uses such a disriminative,
+position-specific prior.
+Adding position-specific priors to \meme\ is an extremely modular approach,
+since it decouples motif discovery from the process of extracting and combining
+heterogeneous types of data into prior knowledge about (potential) motif locations
+in the input sequences.
+
+Incorporating the ability to use position-specific priors in \meme\ will
+be straight-forward because \meme\ already has an implicit, uniform positional prior.
+We will add the ability to read in prior information in a format compatible
+with that generated by software from the Hartemink lab.  With the cooperation of
+Alex Hartemink (see attached letter of support), we will incorporate versions
+of their software into the MEME Suite for the generation of several
+discriminative, probabilistic priors based on transcription factor structural classes
+\cite{narlikar:informative}, DNA duplex stability information
+\cite{gordan:using} and a model of nucleosome positioning
+\cite{narlikar:nucleosome, narlikar:nucleosome-guided}.
+
+We will also create software for generating position-specific priors from
+epigenetic modification data (e.g., histone methylation data).  We will develop
+algorithms for combining multiple types of modification data (e.g., H3K4me3 and
+H3K27me3 data) into a single prior.  We will also follow an approach
+similar to that of \citpt{narlikar:informative} to create discrimative priors
+from epigenetic data combined with conservation data.
+Bill Noble's lab has developed SVM-based
+nucleosome positioning models for yeast \cite{peckham:nucleosome} and
+human \cite{gupta:predicting}, and we are currently experimenting with
+more sophisticated dynamic Bayesian network models.  We believe that a
+discriminative prior based on these models, or on models trained to
+predict histone modifications, will also be extremely powerful.
+} % comment
+
+\cbend}
+
+\comment{
 In a series of articles published over the last two years, Alex
 Hartemink's lab has shown how to train and successfully apply
-probabilistic priors based on transcription factor structural classes
+discriminative, probabilistic priors based on transcription factor structural classes
 \cite{narlikar:informative}, DNA duplex stability information
 \cite{gordan:using} and a model of nucleosome positioning
 \cite{narlikar:nucleosome, narlikar:nucleosome-guided}.  Primarily
@@ -1847,8 +1945,8 @@ of their Gibbs sampling algorithm to identify new motifs.
 
 We will support add each of these priors as an option to \meme.
 \meme\ already incorporates a variety of priors, including the
-Dirichlet mixture priors derived at UCSC \cite{brown:dirichlet}.  Alex
-has agreed to share his priors with us, allowing their inclusion as
+Dirichlet mixture priors derived at UCSC \cite{brown:dirichlet}.  
+Alex has agreed to share his priors with us, allowing their inclusion as
 options in MEME (see attached letter of support).  The priors based on
 TF stuctural classes and DNA duplex stability will be straightforward
 to incorporate into \meme\ using our existing code.  Incorporating
@@ -1861,12 +1959,14 @@ predicting TF motifs in yeast ChIP-chip data, PRIORITY-DN
 \cite{narlikar:nucleosome-guided}, uses a prior trained to favor DNA
 ``words" that are predicted to be less occupied by nucleosomes in sets
 of sequences bound to the TF experiment than in sequences that are not
-bound \cite{segal:genomic}.  Bill Noble's lab has developed SVM-based
+bound \cite{segal:genomic}.  
+Bill Noble's lab has developed SVM-based
 nucleosome positioning models for yeast \cite{peckham:nucleosome} and
 human \cite{gupta:predicting}, and we are currently experimenting with
 more sophisticated dynamic Bayesian network models.  We believe that a
 discriminative prior based on these models, or on models trained to
 predict histone modifications, will be extremely powerful.
+} % comment
 
 \paragraph{Discovering motifs in ranked lists}
 
@@ -2404,19 +2504,6 @@ local MEME Suite webserver.
 A subcontract is included for the University of Queensland.  Please
 see the subcontract budget justification for details.
 
-\clearpage
-
-% This scope of work page is for the UW only.
-\section*{Scope of Work---University of Queensland subcontract}
-
-The University of Queensland subcontract supports Dr.\ Bailey and Dr.\
-Hawkins work on maintaining and developing the MEME Suite software.
-Their efforts will focus primarily on Aim 2 (integrating epigenetic
-data resources) and Aim 4 (Incorporating existing algorithmic
-advances), though they will also work on Aims 1 and 3.  Jointly with
-the UW, the UQ team will continually improve the software
-documentation, provide user support, and maintain the web server
-databases.
 
 \end{document}
 
