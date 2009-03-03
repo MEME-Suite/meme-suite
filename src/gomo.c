@@ -607,7 +607,7 @@ void run_gomo_on_organism(
   for (j=0;j<get_num_strings(organism_go_terms);++j){
 	  if (score_pred[j]!= -1){
 		  set_array_item(c++, score_pred[j], pv);
-		  if (e_threshold <= 0.0 || score_pred[j]*num_go_terms<e_threshold){
+		  if (e_threshold <= 0.0 || score_pred[j]*num_go_terms <= e_threshold){
 			  /* resize array of pointers if necessary */
 			  if ((s_length % MCHUNK) == 0){
 				  Resize(selected, s_length+MCHUNK, int);
@@ -619,6 +619,7 @@ void run_gomo_on_organism(
 	  }
   }
   sort_array(FALSE,pv);
+
   compute_qvalues(FALSE,
 		  TRUE,
 		  NUM_BOOTSTRAPS,
@@ -628,7 +629,7 @@ void run_gomo_on_organism(
 		  num_go_terms,
 		  pv);
 
-  /* output results with respect to p-value */
+  /* output results with respect to e-value */
   if (s_length > 0){
 	  Resize(res,s_length,GOMO_RESULT_T);
 	  for (j=0;j<s_length;++j){
@@ -763,11 +764,13 @@ void write_combined_organism_output(
 		double e_threshold,			/* the  E-value threshold */
 		BOOLEAN_T text_only
 ){
-  int c,d,i,j,k,dummy;			/* bunch of counter variables */
+  int c,num_comb_goterms,i,j,k,dummy;			/* bunch of counter variables */
   STRING_LIST_T* combined_set; 	/* keeps track of the go terms that exist in all organisms */
   HASH_TABLE_ENTRY* he;
   GOMO_RESULT_T* res = NULL;
   float pvalue;
+  ARRAY_T* pv = NULL;	// pvalue array
+  double* v = NULL;		// p-values
   char *accession;
 
   fprintf(text_output,"# organism combined\n");
@@ -776,9 +779,12 @@ void write_combined_organism_output(
 	  fprintf(xml_output,"<input-files>\n<scoring-file>none</scoring-file>\n");
 	  fprintf(xml_output,"<godb-file>none</godb-file>\n</input-files>\n");
   }
+
   // consider each motif
   for (i=0;i<get_num_strings(motifs);++i){
+	  // get motif accession
 	  accession = get_nth_string(i,motifs);
+	  // lookup motif in hashtable
 	  he = hash_lookup_str(accession, motif_ht, &dummy);
 	  if (he != NULL) {
 
@@ -794,7 +800,7 @@ void write_combined_organism_output(
 				  c = 0;
 				  double *pvalues = (double*)hash_get_entry_value(he);
 				  for (k=0;k<num_organisms;++k){
-					  if (pvalues[k]>0)
+					  if (pvalues[k]>0.0)
 						  ++c;
 				  }
 				  if (c==num_organisms)
@@ -803,28 +809,45 @@ void write_combined_organism_output(
 		  }
 
 		  /* combine p_values of go terms that exist in all organisms */
-		  d = get_num_strings(combined_set); // number of combined go terms
-		  if (d>0)
-			  Resize(res,d,GOMO_RESULT_T);
+		  num_comb_goterms = get_num_strings(combined_set); // number of combined go terms
+		  if (num_comb_goterms>0)
+			  Resize(res,num_comb_goterms,GOMO_RESULT_T);
 
-		  for (j=0;j<d;++j){
+		  /* get list f sorted p-values and compute qvalues */
+		  Resize(pv,1,ARRAY_T);
+		  Resize(v,num_comb_goterms,double);
+		  pv->items = v;
+		  pv->num_items = num_comb_goterms;
+
+		  c=0;
+		  for (j=0;j<num_comb_goterms;++j){
 			  char* go_term = get_nth_string(j,combined_set);
-			  pvalue = 1.0;
 			  he = hash_lookup_str(get_nth_string(j,combined_set), goterms, &dummy);
 			  if (he != NULL) {
-				  c = 0;
+				  pvalue = 1.0;
 				  double *pvalues = (double*)hash_get_entry_value(he);
 				  for (k=0;k<num_organisms;++k){
 					  pvalue *= pvalues[k];
 				  }
+				  res[j].score = pvalue;
+				  res[j].goterm = go_term;
+				  set_array_item(c++, pvalue, pv);
 			  }
-			  res[j].score = pvalue;
-			  res[j].goterm = go_term;
 		  }
-		  qsort(res,d,sizeof(GOMO_RESULT_T),gomo_result_cmp);
+		  qsort(res,num_comb_goterms,sizeof(GOMO_RESULT_T),gomo_result_cmp);
+
+		  sort_array(FALSE,pv);
+		  compute_qvalues(FALSE,
+				  TRUE,
+				  NUM_BOOTSTRAPS,
+				  NUM_BOOTSTRAP_SAMPLES,
+				  NUM_LAMBDA,
+				  MAX_LAMBDA,
+				  num_comb_goterms,
+				  pv);
 
 		  /* output go-terms*/
-		  for (j=0;j<d;++j){
+		  for (j=0;j<num_comb_goterms;++j){
 			  char* go_desc = "";
 			  he = hash_lookup_str(res[j].goterm,godesc_ht,&dummy);
 			  if (he != NULL && hash_get_entry_value(he) != NULL){
@@ -832,11 +855,17 @@ void write_combined_organism_output(
 			  }
 
 			  // multiple hypothesis testing
-			  if (e_threshold<=0.0 || res[j].score*d<e_threshold) {
-				  fprintf(text_output,"%s\t%s\t%.3e\t%s\n",accession,res[j].goterm,res[j].score,go_desc);
+			  if (e_threshold<=0.0 || res[j].score*num_comb_goterms <= e_threshold) {
+				  fprintf(text_output,"%s\t%s\t%1.3e\t%.3e\t%s\n",
+						  accession,
+						  res[j].goterm,
+						  res[j].score*num_comb_goterms,
+						  get_array_item(j,pv),
+						  go_desc
+				  );
 				  if (!text_only){
-					  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%.3e\" qvalue=\"%.3e\" description=\"%s\"/>\n",
-						  res[j].goterm,res[j].score*d,res[j].score,go_desc);
+					  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%1.3e\" qvalue=\"%.3e\" description=\"%s\"/>\n",
+						  res[j].goterm,res[j].score*num_comb_goterms,get_array_item(j,pv),go_desc);
 				  }
 			  }
 		  }
@@ -1138,7 +1167,7 @@ int main(int argc, char *argv[]) {
 	  fprintf(xml_output,"</gomo>\n");
 	  fclose(xml_output);
 
-	  /* html files are to */
+	  /* html files are to big for unconstraints e values*/
 	  if (e_threshold>0.0){
 		  char *stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
 		  char *html_path = make_path_to_file(output_dirname, HTML_FILENAME);
