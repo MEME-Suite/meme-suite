@@ -41,6 +41,13 @@
 %\newcommand{\comment}[1]{#1}
 \newcommand{\comment}[1]{}
 
+% When counting pages, use this version.
+\newcommand{\myclearpage}{}
+
+% When submitting to NIH, use this version.
+%\newcommand{\myclearpage}{\clearpage}
+
+
 \title{The MEME Suite of motif-based sequence analysis tools}
 
 \author{William Stafford Noble\\
@@ -62,6 +69,7 @@ A competing renewal of NIH award R01~RR021692, submitted in response to \\
 {\em PAR-08-010: Continued Development and Maintenance of Software}.
 \end{center}
 
+\vfill
 $Revision: 1.34 $
 
 \clearpage
@@ -363,14 +371,12 @@ This renewal proposal focuses on the following five specific aims:
   and non-MEME Suite tools in their motif-analysis pipeline.  We
   intend to implement interfaces for the cis-regulatory module
   detector Cluster-Buster \cite{frith:cluster-buster};
-%  and Possum \cite{fu:motifviz};
   over-represented binding site detectors
   CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}; 
   and discovery algorithm WebMOTIFS \cite{romer:webmotifs}.
-% FIXME[Tim]: Possum is mentioned here but not in the main text.
-% It needs to be deleted here or added there.  If it's added, please
-% also add it do the task list at the end.
 
+% FIXME: Be sure to update this, as well as the text in the body of
+% the proposal.
 \item {\bf Incorporating existing algorithmic advances into the MEME
   Suite.}  Because of the software engineering improvements made
   during the first phase of this project, the MEME Suite code is now
@@ -402,7 +408,7 @@ describe the basic functional units of cellular function and disease
 processes.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\clearpage
+\myclearpage
 \section{Introduction to revised proposal}
 
 The reviews of our initial submission mentioned several strengths,
@@ -430,36 +436,26 @@ Responses to specific comments from individual critiques follow.
 
 \item {\bf ``The work proposed for the second phase of this project is
   modest \dots In particular, the addition (and even reimplementation)
-  of methods by other researchers is puzzling.''}  
-\comment{
-  As mentioned above,
-  we have expanded the algorithmic improvements to be implemented
-  during the project.  We agree that the reimplementations of existing
-  methods is likely to be straightforward and perhaps not
-  scientifically exciting.  However, we believe that the resulting
-  functional enhancements will provide significant benefits to our
-  user base, and we believe that reimplementation is, in many cases,
-  likely to be easier and lead to better engineered code than directly
-  incorporating code from other development projects.
-} % comment
-% I think the following is stronger
-We have now expanded the algorithmic improvements to be implemented
-during the project, as mentioned above and described under Aim 4.  
-However, we believe that the integration of other developers' tools 
-into the MEME Suite, and the incorporation of recent advances in motif discovery and search into the
-MEME Suite tools, will provide enormous benefit to biologists.  This
-work also addresses two primary research objectives stated in the
-Funding Opportunity Announcement--assuring the availability and continued usefulness of
-existing software and increasing the interoperability among different software
-packages.  We feel, therefore, that incorporating proven algorithmic
-improvements and increasing the interoperability of the MEME suite with
-existing tools is an important goal of the current proposal.
+  of methods by other researchers is puzzling.''}  We have now
+  significantly expanded the algorithmic improvements to be
+  implemented during the project, as mentioned above and described
+  under Aim 4.  However, we believe that the integration of other
+  developers' tools into the \meme\ Suite, and the incorporation of
+  recent advances in motif discovery and search into the \meme\ Suite
+  tools, will provide enormous benefit to biologists.  This work also
+  addresses two primary research objectives stated in the Funding
+  Opportunity Announcement--assuring the availability and continued
+  usefulness of existing software and increasing the interoperability
+  among different software packages.  We feel, therefore, that
+  incorporating proven algorithmic improvements and increasing the
+  interoperability of the MEME suite with existing tools is an
+  important goal of the current proposal.
 
 \item {\bf ``This project could easily be completed in 3 years, and
-  possibly in 2.''}  We strongly disagree with this assessment.  Most
-  notably, there is a profound difference between producing working
-  code and producing well engineered software.  In addition to writing
-  code, the latter involves developing formal user-level and
+  possibly in 2.''}  Our project requires four years for several
+  reasons.  Notably, there is a profound difference between producing
+  working code and producing well engineered software.  In addition to
+  writing code, the latter involves developing formal user-level and
   implementation specifications, setting up smoke tests and regression
   tests, updating relevant documentation, etc.  Our proposal includes
   five significant aims, including ongoing support for a large user
@@ -471,11 +467,13 @@ existing tools is an important goal of the current proposal.
   ambitious.
 
 \item {\bf ``There are essentially no really innovative algorithms
-  proposed.''}  We had initially refrained from describing any of
+  proposed.''}  We were quite pleased to receive this feedback from
+  the reviewers.  We had initially refrained from describing any of
   these ideas in the original proposal because we understood the
   Funding Opportunity Announcement to restrict us primarily to
-  software engineering enhancements.  We now propose several
-  algorithmic enhancements under Aim 4. FIXME[Tim]
+  software engineering enhancements.  However, following the
+  reviewers' advice, we now propose several algorithmic enhancements
+  under Aim 4. FIXME[Tim]
 
 {\em
   Better conservation priors than Hartemink [Tim].  Using a rank sum
@@ -526,16 +524,20 @@ existing tools is an important goal of the current proposal.
   be connected with the existing tools in the \meme\ Suite.
 
 \item {\bf ``There is no evaluation procedure and testing strategy in
-  terms of how the tools and enhancement will work.''}  {\em
-  FIXME[Tim]: Describe data sets and validation strategies.  Scanning
-  -- specify what data sets (chromatin data).  For validating that
-  predictions are better, use Keradhpour shuffled motif empirical
-  null.  Tim has some data sets in his recent proposal.}
+  terms of how the tools and enhancement will work.''}  To address
+  this concern, we have added Section~\ref{section:evaluation}
+  outlining the strategies that we will employ for evaluating the
+  predictive accuracy of the methodological improvements made in Aims
+  2-4.  In addition, we will be expanding our smoke tests and adding
+  automated testing of the web interface to ensure the correctness of
+  the software improvements made during Aim 1.
 
 \item {\bf ``The software is not unique in this field. Comparison of
   MEME with others software suites would help one understand the pros
-  and cons of the current project.''}  We have added to the end of
-  ``Background and Significance'' several paragraphs and a table that
+  and cons of the current project.''}  We believe that the
+  \meme\ Suite is unique in its capabilities, availability and
+  support.  To support this assertion, we have added at the end of
+  ``Background and Significance'' a table and supporting text that
   compare and contrast the \meme\ Suite to other software suites.
 
 \end{itemize}
@@ -543,10 +545,13 @@ existing tools is an important goal of the current proposal.
 In the body of the revised proposal, differences with respect to the
 initial proposal are indicated by a grey bar in the right margin.
 Because of the space required for the response to reviewers, some
-material from FIXME has been removed.
+material from FIXME has been removed.  Finally, please note that since
+the submission of our initial version of this proposal, we have
+submitted FIXME new manuscripts \cite{hawkins:, bailey:(NAR)}
+that were supported by the current award.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\clearpage
+\myclearpage
 \section{Background and significance}
 
 \comment{
@@ -716,9 +721,10 @@ scientific literature.
 
 \cbstart{
 
-Many motif discovery and search tools have been described in the
-scientific literature.  Among these, the \meme\ Suite occupies an
-important niche, defined both by algorithmic and engineering features.
+Although many motif discovery and search tools have been described in the
+scientific literature, we believe that the \meme\ Suite is unique in
+terms of its capabilities, usability and support.
+
 First, the \meme\ Suite employs probabilistic models.  Compared to a
 discrete motif representation, the probabilistic approach offers
 numerous advantages, including position-specific scoring of mismatches
@@ -964,7 +970,7 @@ gene (HAC-1) involved in developmental and radiation-induced apoptosis
 archaea \cite{kyrpides:identification}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\clearpage
+\myclearpage
 \section{Progress report}
 
 \comment{
@@ -1234,7 +1240,7 @@ tools in the MEME Suite and increase their utility for biologists
 worldwide.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\clearpage
+\myclearpage
 \section{Research design and methods}
 
 \comment{
@@ -1769,7 +1775,7 @@ Meta-MEME sequence modeling and search algorithms of the MEME Suite.
 \includegraphics[width=4in]{schematic.eps}
 \caption{{\bf Overview of the \meme\ Suite tools.}  The figure shows
   inputs and outputs for each of the tools in the \meme\ Suite,
-  including three external tools (with names in blue) that will be
+  including four external tools (with names in blue) that will be
   integrated as part of Specific Aim 3.
   \label{figure:schematic}}
 \end{figure}
@@ -1786,21 +1792,6 @@ and external tools are indicated in blue.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Specific aim 4: Improved algorithms}
 
-\comment{
-The field of motif-based sequence analysis is broad, and many research
-groups have developed algorithmic approaches that extend or complement
-the algorithms implemented in the MEME Suite.  Under Aim 3, we
-described how some of these existing tools will be integrated into the
-MEME Suite web interface.  In some cases, however, it makes more sense
-from a software engineering perspective simply to reimplement a given
-algorithm within the MEME Suite code base.  The object-oriented
-structure of the MEME Suite code, as well as the integration of MEME
-and Meta-MEME accomplished during the initial funding period, will
-make the proposed reimplementations straightforward.  In particular,
-we plan to implement six methods that have been described in the
-literature.
-} %comment
-
 \cbstart{
 A key, stated goal of the Funding Opportunity Announcement is to insure
 the continued usefulness of existing biomedical informatics/computational
@@ -1808,12 +1799,12 @@ biology software.  We propose numerous algorithmic improvements to the MEME Suit
 that will increase their accuracy and applicability to new biological
 questions and new types of high-throughput biological data including the
 epigenetic modification data described in Aim 2.
-The improvements we propose include completely novel as well as ideas
+The improvements we propose include completely novel ideas as well as ideas
 published by other researchers.  Most of the previously reported algorithmic
-ideas we incorporate are not easily available to biologists, and none of them
-are incorporated into a suite of sequence analysis tools.
+ideas we incorporate are not easily available to biologists, and none
+have been incorporated into a suite of sequence analysis tools.
 These improvements will insure that the algorithms
-utilized in the MEME Suite continue to be state-of-the-art.
+used in the \meme\ Suite continue to be state-of-the-art.
 \cbend}
 
 \paragraph{Improved objective functions for motif discovery}
@@ -1826,14 +1817,14 @@ improve the \meme\ algorithm's ability to discover DNA and protein
 motifs.  The first function is based on an objective function
 that has been used for discovery of DNA motifs in a discriminative setting.
 We will develop a non-discriminative version for use in \meme\ and test it on both DNA
-and protein motif discovery tasks.  The second function we will test
+and protein motif discovery tasks.  The second function
 is a simplification of \meme's current objective function. The third
 function we will evaluate is actually a more accurate version of
 \meme's existing objective function, 
 which is currently only approximated due to computational 
 expense.
 
-The hypergeometric distribution (Fisher Exact Test) has frequently been used
+The hypergeometric distribution (Fisher exact test) has frequently been used
 as an objective function for discriminative motif discovery \cite{Barash2001,eden:discovering,
 Linhart2008}. These algorithms require a negative set of sequences and
 measure the overrepresentation of the motif in the positive set.
@@ -1846,7 +1837,7 @@ For its objective function, \meme\ currently computes the
 incomplete data likelihood ratio, but converts the ratio to an $E$-value
 to allow motifs of different widths and with differing numbers of
 occurrences to be compared.   
-Keich and colleagues have recently claimed that the imcomplete
+Keich and colleagues have recently claimed that the incomplete
 likelihood ratio could be directly used with results superior
 to those using \meme's function \cite{ng:apples}.  We will
 incoporate this function into \meme\ and evaluate it for both DNA
@@ -1887,17 +1878,18 @@ objective function as described above, we will extend \meme\
 to discriminative motif discovery via informative priors.
 We have recently demonstrated the efficacy of one type of prior
 information--epigenetic modification data, as described under Aim 2--in motif {\em search}.
-We will modify \meme\ to utilize this and other types of prior information
+We will modify \meme\ to use this and other types of prior information
 in motif {\em discovery} using the idea of position-specific priors introduced
-by the Alex Hartemink lab \cite{narlikar:informative,gordan:using,narlikar:nucleosome-guided}.
+by the Alex Hartemink lab \cite{narlikar:informative, gordan:using,
+  narlikar:nucleosome-guided}.
   
 Position-specific priors allow various kinds of information to be compiled
-into sequence of numbers representing the prior probability of each
+into a sequence of numbers representing the prior probability of each
 position in a sequence being the start of a motif.  
 For instance, a discriminative prior can be trained 
 to favor DNA ``words" that are predicted to be less occupied by nucleosomes in sets
 of sequences bound to a TF than in sequences that are not bound.
-The the current best algorithm for predicting TF motifs in yeast ChIP-chip data, 
+The current best algorithm for predicting TF motifs in yeast ChIP-chip data, 
 PRIORITY-DN \cite{narlikar:nucleosome-guided}, uses such a disriminative,
 position-specific prior.
 Adding position-specific priors to \meme\ is an extremely modular approach,
@@ -1906,7 +1898,7 @@ heterogeneous types of data into prior knowledge about (potential) motif locatio
 in the input sequences.
 
 Incorporating the ability to use position-specific priors in \meme\ will
-be straight-forward because \meme\ already has an implicit, uniform positional prior.
+be straightforward because \meme\ already has an implicit, uniform positional prior.
 We will add the ability to read in prior information in a format compatible
 with that generated by software from the Hartemink lab.  With the cooperation of
 Alex Hartemink (see attached letter of support), we will incorporate versions
@@ -1920,7 +1912,7 @@ We will also create software for generating position-specific priors from
 epigenetic modification data (e.g., histone methylation data).  We will develop
 algorithms for combining multiple types of modification data (e.g., H3K4me3 and
 H3K27me3 data) into a single prior.  We will also follow an approach
-similar to that of \citpt{narlikar:informative} to create discrimative priors
+similar to that of \cite{narlikar:informative} to create discrimative priors
 from epigenetic data combined with conservation data.
 Bill Noble's lab has developed SVM-based
 nucleosome positioning models for yeast \cite{peckham:nucleosome} and
@@ -1928,45 +1920,8 @@ human \cite{gupta:predicting}, and we are currently experimenting with
 more sophisticated dynamic Bayesian network models.  We believe that a
 discriminative prior based on these models, or on models trained to
 predict histone modifications, will also be extremely powerful.
-} % comment
 
 \cbend}
-
-\comment{
-In a series of articles published over the last two years, Alex
-Hartemink's lab has shown how to train and successfully apply
-discriminative, probabilistic priors based on transcription factor structural classes
-\cite{narlikar:informative}, DNA duplex stability information
-\cite{gordan:using} and a model of nucleosome positioning
-\cite{narlikar:nucleosome, narlikar:nucleosome-guided}.  Primarily
-working in yeast, these papers demonstrate convincingly that using
-appropriate and informative priors significantly improves the ability
-of their Gibbs sampling algorithm to identify new motifs.
-
-We will support add each of these priors as an option to \meme.
-\meme\ already incorporates a variety of priors, including the
-Dirichlet mixture priors derived at UCSC \cite{brown:dirichlet}.  
-Alex has agreed to share his priors with us, allowing their inclusion as
-options in MEME (see attached letter of support).  The priors based on
-TF stuctural classes and DNA duplex stability will be straightforward
-to incorporate into \meme\ using our existing code.  Incorporating
-positional priors will require a bit more effort.  However, given the
-importance and increasing availability of this type of data, we
-believe the effort required to support positional priors will be
-justified.  In particular, discriminative positional priors seem
-extremely promising.  For instance, the current best algorithm for
-predicting TF motifs in yeast ChIP-chip data, PRIORITY-DN
-\cite{narlikar:nucleosome-guided}, uses a prior trained to favor DNA
-``words" that are predicted to be less occupied by nucleosomes in sets
-of sequences bound to the TF experiment than in sequences that are not
-bound \cite{segal:genomic}.  
-Bill Noble's lab has developed SVM-based
-nucleosome positioning models for yeast \cite{peckham:nucleosome} and
-human \cite{gupta:predicting}, and we are currently experimenting with
-more sophisticated dynamic Bayesian network models.  We believe that a
-discriminative prior based on these models, or on models trained to
-predict histone modifications, will be extremely powerful.
-} % comment
 
 \paragraph{Discovering motifs in ranked lists}
 
@@ -2036,6 +1991,7 @@ divergent sequences.
 \cbstart{
 
 \paragraph{Scaling \meme\ to large data sets}
+FIXME[Bill]
 
 Using a new assay called {\em digital genomic footprinting}, developed
 by the Noble lab and colleagues, it is now possible to identify in a
@@ -2061,8 +2017,10 @@ dominates the running time.  We will therefore experiment with faster
 methods to identify candidate starting points.  FIXME
 
 \paragraph{Finding highly specific motifs}
+FIXME[Bill]
 
 \paragraph{Motif discovery using itemsets}
+FIXME[Bill]
 
 \cbend}
 
@@ -2140,6 +2098,14 @@ host an additional web server for the suite at the University of
 Queensland.  This server will offload some of the work currently done
 by the SDSC server, and will also facilitate local development and
 testing of new tools and services by the UQ team.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% EVALUATION PROCEDURES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Evaluation procedures}
+\label{section:evaluation}
+
+FIXME
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % TASK LIST
