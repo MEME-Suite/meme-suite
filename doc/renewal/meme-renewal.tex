@@ -722,7 +722,6 @@ variable-length gap ({\em dyadic} motifs) \cite{FIXME[Bill]}, far
 fewer have been described for discovering arbitrarily gapped motifs,
 as the \meme\ Suite's GLAM2 tool does.
 
-% FIXME[Bill]: Check availability of source code for each package.
 \begin{table}
 \centering
 \begin{tabular}{lcccccccccp{1.0in}}
@@ -741,23 +740,23 @@ Method &
 \hline
 %                     src   web   pwm   d/p width  gaps inter xml  search
 YMF \cite{sinha:statistical}
-                    & (?) & \vv &     & \vv &     & \vv & \vv &     &     \\
+                    & \vv & \vv &     & \vv &     & \vv & \vv &     &     \\
 MITRA \cite{eskin:finding}
-                    & (?) &     &     &     & (?) &     & (?) & (?) &     \\
+                    &     &     &     &     & (?) &     & (?) & (?) &     \\
 Weeder \cite{pavesi:weeder}
-                    & (?) & \vv &     &     & \vv &     &     &     & \vv \\
+                    & \vv & \vv &     &     & \vv &     &     &     & \vv \\
 RSAT \cite{thomas-chollier:rsat}
-                    & (?) & \vv &     & \vv &     &     & \vv &     & \vv \\
+                    & \vv & \vv &     & \vv &     &     & \vv &     & \vv \\
 Teiresias \cite{rigoutsos:combinatorial}
-                    & (?) & \vv &     & \vv & \vv &     & \vv &     & \vv \\
+                    & \vv & \vv &     & \vv & \vv &     & \vv &     & \vv \\
 W-AlignACE \cite{chen:improved}
-                    & (?) & \vv & \vv &     &     &     & \vv &     &     \\
+                    &     & \vv & \vv &     &     &     & \vv &     &     \\
 Gibbs Motif Sampler \cite{lawrence:detecting}
-                    & (?) & \vv & \vv & \vv &     &     & \vv &     & \vv \\
+                    & \vv & \vv & \vv & \vv &     &     & \vv &     & \vv \\
 Consensus \cite{hertz:identifying}
-                    & (?) &     & \vv & \vv & \vv &     & \vv & (?) & \vv \\
+                    & \vv &     & \vv & \vv & \vv &     & \vv & (?) & \vv \\
 MotifSampler \cite{thijs:gibbs} / TOUCAN \cite{aerts:toucan}
-                    & (?) & \vv & \vv &     & \vv &     & \vv & *   & \vv \\
+                    & \vv & \vv & \vv &     & \vv &     & \vv & *   & \vv \\
 \meme\ Suite \cite{bailey:fitting}
                     & \vv & \vv & \vv & \vv & \vv & \vv & \vv & \vv & \vv \\
 \end{tabular}
@@ -817,6 +816,24 @@ and none of the servers have tools similar to Tomtom or GOMO.
 %% DNA only
 %% Won't run -- complains ``Wrong format of email address.''
 
+%% TOUCAN:  http://homes.esat.kuleuven.be/~saerts/software/toucan.php
+%% web server http://homes.esat.kuleuven.be/~dna/BioI/Software.html
+%% Uses JAVA Webstart
+%% Gibbs sampler requires motif width
+%% Only works for DNA
+
+%% MITRA
+%% http://www.ccls.columbia.edu/compbio/mitra/
+%% Web server no longer exists
+
+%% RSAT
+%% http://rsat.ulb.ac.be/rsat/
+
+%% Weeder
+%% http://159.149.109.9/modtools/
+%% Requires email address
+%% Only DNA (though it doesn't actually say that)
+
 %% Footprinter:
 %% http://genome.cs.mcgill.ca/cgi-bin/FootPrinter3.0/FootPrinterInput2.pl
 %% Comparative
@@ -830,26 +847,8 @@ and none of the servers have tools similar to Tomtom or GOMO.
 %% Requires some form of registration
 %% Uses microarray data
 
-%% TOUCAN:  http://homes.esat.kuleuven.be/~saerts/software/toucan.php
-%% web server http://homes.esat.kuleuven.be/~dna/BioI/Software.html
-%% Uses JAVA Webstart
-%% Gibbs sampler requires motif width
-%% Only works for DNA
-
-%% MITRA
-%% http://www.ccls.columbia.edu/compbio/mitra/
-%% Web server no longer exists
-
 %% Amadeus
 %% No web server
-
-%% RSAT
-%% http://rsat.ulb.ac.be/rsat/
-
-%% Weeder
-%% http://159.149.109.9/modtools/
-%% Requires email address
-%% Only DNA (though it doesn't actually say that)
 
 %% ECRBrowser
 
@@ -2138,6 +2137,16 @@ testing of new tools and services by the UQ team.
 \cbstart{
 \subsection{Evaluation procedures}
 \label{section:evaluation}
+
+{\em N.B. For validation, we can use TRANSFAC, JASPAR, MacIsaac,
+  ``ABS: a database of Annotated regulatory Binding Sites from
+  orthologous promoters''
+  (\url{http://genome.crg.cat/datasets/abs2005/index.html}, or the
+  nonredundant set of TRANSFAC motifs that are over-represented in
+  promoters and UTRs, which are in Supplementary Table 1 of Xie et
+  al. Systematic discovery of regulatory motifs in human promoters and
+  3' UTRs by comparison of several mammals., Nature 434, 338-345
+  (2005)
 
 FIXME[Tim]
 \cbend}
