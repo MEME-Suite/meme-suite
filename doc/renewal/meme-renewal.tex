@@ -3,6 +3,8 @@
 \usepackage{url}
 \usepackage{amsmath,amssymb}
 
+% FIXME[Bill]: After all the text is in, cut stuff as needed.
+
 % Rotate 45 degrees.
 \usepackage{rotating}
 \newcommand{\rdg}[1]{\begin{rotate}{45} #1 \end{rotate}}
@@ -70,8 +72,13 @@ A competing renewal of NIH award R01~RR021692, submitted in response to \\
 \end{center}
 
 \vfill
-$Revision: 1.34 $
+$Revision$
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+FIXME[Bill]: Insert cover letter here.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
 \section*{Research objectives}
 
@@ -375,7 +382,7 @@ This renewal proposal focuses on the following five specific aims:
   CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}; 
   and discovery algorithm WebMOTIFS \cite{romer:webmotifs}.
 
-% FIXME: Be sure to update this, as well as the text in the body of
+% FIXME[Bill/Tim]: Be sure to update this, as well as the text in the body of
 % the proposal.
 \item {\bf Incorporating existing algorithmic advances into the MEME
   Suite.}  Because of the software engineering improvements made
@@ -428,7 +435,7 @@ to existing, state-of-the-art motif analysis software.  Second, we
 have significantly revised and clarified the description of the
 epigenetic functionality that we plan to add to MEME in Aim 2.  Third,
 we have expanded Aim 4 to include additional, novel algorithmic
-improvements and retitled the Aim to ``Improved algorithms''.
+improvements and retitled the Aim to ``Improved algorithms.''
 
 Responses to specific comments from individual critiques follow.
 
@@ -472,37 +479,8 @@ Responses to specific comments from individual critiques follow.
   these ideas in the original proposal because we understood the
   Funding Opportunity Announcement to restrict us primarily to
   software engineering enhancements.  However, following the
-  reviewers' advice, we now propose several algorithmic enhancements
-  under Aim 4. FIXME[Tim]
-
-{\em
-  Better conservation priors than Hartemink [Tim].  Using a rank sum
-  statistic.  Generalize to a hypergeometric test.  Could also do this
-  with an epigenetic score.  Argue that we can combine epigenetic plus
-  conservation.
-
-  Talk about integrating expression data and epigenetic data into a
-  regression model [Tim].  Bussemaker looks for motifs by calculating
-  a score for each sequence in his data set.  Add a term for an
-  epigenetic score into the regression.  How do you account
-  simultaneously for activators and repressors?  Epigenetic effect is
-  a multiplier.  Maybe it's not an additive model, or (better) use an
-  epigenetic prior.
-
-  Making MEME work for megabase sized data sets [Bill].
-
-  Perhaps mention in the response other ideas from Tim's recent
-  proposal.
-
-  Maybe take out Phyme and R-Monkey.
-
-  Need some algorithmic ideas about multi-motif search.  Maybe
-  something about exploiting co-occurrence information.
-
-  Talk about STREAM.
-
-  %Change title of aim to ``Improved algorithms'' or something like that.
-}
+  reviewers' advice, we now propose a variety of algorithmic
+  enhancements under Aim 4.
 
 \item {\bf ``But it is not clear how the investigators will encode the
   epigenetic data and integrate them into motif search and discovery
@@ -545,9 +523,9 @@ Responses to specific comments from individual critiques follow.
 In the body of the revised proposal, differences with respect to the
 initial proposal are indicated by a grey bar in the right margin.
 Because of the space required for the response to reviewers, some
-material from FIXME has been removed.  Finally, please note that since
+material from FIXME[Bill] has been removed.  Finally, please note that since
 the submission of our initial version of this proposal, we have
-submitted FIXME new manuscripts \cite{hawkins:, bailey:(NAR)}
+submitted FIXME[Tim] new manuscripts \cite{hawkins:, bailey:(NAR)}
 that were supported by the current award.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -721,6 +699,8 @@ scientific literature.
 
 \cbstart{
 
+% FIXME[Tim]: You had some ideas for how to make this section stronger
+% and more structured.
 Although many motif discovery and search tools have been described in the
 scientific literature, we believe that the \meme\ Suite is unique in
 terms of its capabilities, usability and support.
@@ -729,21 +709,23 @@ First, the \meme\ Suite employs probabilistic models.  Compared to a
 discrete motif representation, the probabilistic approach offers
 numerous advantages, including position-specific scoring of mismatches
 to the motif consensus, a thermodynamic interpretation of the model
-parameters \cite{stormo} and the ability to incorporate sophisticated
-probabilistic priors in a principled fashion \cite{bailey:value,
-  bailey:megaprior, hartemink(times3)}.  Compared to other probability
-models based on Gibbs sampling, \meme's EM-based approach is typically
-more efficient, and in one prominent assessment, the two approaches
-performed very similarly \cite{tompa:assessing}.  Furthermore,
-although many algorithms have been described for discovering motifs
-containing a single, variable-length gap ({\em dyadic} motifs)
-\cite{dyadics}, far fewer have been described for discovering
-arbitrarily gapped motifs, as the \meme\ Suite's GLAM2 tool does.
+parameters \cite{stormo:information} and the ability to incorporate
+sophisticated probabilistic priors in a principled fashion
+\cite{bailey:value, bailey:megaprior, narlikar:informative,
+  gordan:using, narlikar:nucleosome, narlikar:nucleosome-guided}.
+Compared to other probability models based on Gibbs sampling, \meme's
+EM-based approach is typically more efficient, and in one prominent
+assessment, the two approaches performed very similarly
+\cite{tompa:assessing}.  Furthermore, although many algorithms have
+been described for discovering motifs containing a single,
+variable-length gap ({\em dyadic} motifs) \cite{FIXME[Bill]}, far
+fewer have been described for discovering arbitrarily gapped motifs,
+as the \meme\ Suite's GLAM2 tool does.
 
 % FIXME[Bill]: Check availability of source code for each package.
 \begin{table}
 \centering
-\begin{tabular}{lccccccccc}
+\begin{tabular}{lcccccccccp{1.0in}}
 \\[1in]
 Method & 
 \rdg{Source code available} &
@@ -754,7 +736,8 @@ Method &
 \rdg{Allows arbitary gaps} &
 \rdg{Interactive} &
 \rdg{Markup language output} &
-\rdg{Sequence search tools} \\
+\rdg{Sequence search tools} &
+\\ % Extra space to allow for angled column headers.
 \hline
 %                     src   web   pwm   d/p width  gaps inter xml  search
 YMF \cite{sinha:statistical}
@@ -1200,6 +1183,7 @@ motifs.
 \subsection{MEME Suite web services}
 
 \begin{figure}
+% FIXME[Tim]: Update these figures with new data.
 \begin{center}
 \begin{tabular}{ll}
 {\bf MEME Suite users} & {\bf MEME Suite runs} \\
@@ -2000,7 +1984,7 @@ eukaryotic genome \cite{hesselberth:digital}.  After locating these
 footprints, the next task is to identify which proteins bind to which
 locations.  For the yeast genome, this task involves discovering
 motifs in a data set of FIXME, which can be done FIXME.  We anticipate
-scaling the footprinting assay to the human genome, at which point the
+scaling the footprinting assay to the human genome, at which point
 \meme's quadratic running time will preclude its direct application.
 Furthermore, the ENCODE Consortium is currently producing genome-wide
 data sets of DNaseI hypersensitive sites that comprise a superset of
@@ -2015,12 +1999,6 @@ search for starting points and a full EM optimization of the selected
 starting points.  For large data sets, the heuristic initial search
 dominates the running time.  We will therefore experiment with faster
 methods to identify candidate starting points.  FIXME
-
-\paragraph{Finding highly specific motifs}
-FIXME[Bill]
-
-\paragraph{Motif discovery using itemsets}
-FIXME[Bill]
 
 \cbend}
 
@@ -2105,7 +2083,7 @@ testing of new tools and services by the UQ team.
 \subsection{Evaluation procedures}
 \label{section:evaluation}
 
-FIXME
+FIXME[Tim]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % TASK LIST
@@ -2113,6 +2091,7 @@ FIXME
 \subsection{Task list and time table}
 
 \begin{table}
+% FIXME[Tim|Bill]: Add more bullets for Aim 4.
 \caption{{\bf Task list and time table.}  Each task is numbered
   according to its specific aim.  Work on each task is indicated in
   the four-year time-line, with ``B'' and ``N'' indicating primary
@@ -2172,7 +2151,6 @@ structure of DNA and protein sequences.
 % Rename the bibliography section.
 \bibliographystyle{plain}
 \renewcommand{\refname}{Literature Cited}
-%\bibliography{/net/noble/vol1/home/noble/refs/refs.bib}
 \bibliography{refs.bib}
 
 \clearpage
@@ -2199,6 +2177,8 @@ project: The entire document should be submitted as a PDF attachment.
 (but not yet accepted) for publication.)}
 \end{quotation}
 }
+
+FIXME[Tim]: Add new cites.
 
 \begin{enumerate}
 
