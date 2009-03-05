@@ -22,6 +22,8 @@
 % Make the changebar close to the text.
 \setlength{\changebarsep}{0.05in}
 \setlength{\changebarsep}{0.05in}
+%\renewcommand{\cbstart}[1]{#1}
+%\renewcommand{\cbend}{}
 
 % Use Helvetica font.
 \usepackage{helvet}
@@ -35,6 +37,10 @@
 \pagestyle{empty}
 
 \newcommand{\meme}{{\sc MEME}}
+\newcommand{\gomo}{{\sc GOMO}}
+\newcommand{\fimo}{{\sc FIMO}}
+\newcommand{\motiph}{{\sc MOTIPH}}
+\newcommand{\clover}{{\sc CLOVER}}
 \newcommand{\meta}{{\sc Meta-MEME}}
 \newcommand{\mcast}{{\sc MCAST}}
 \newcommand{\mast}{{\sc MAST}}
@@ -327,7 +333,7 @@ algorithms are far less available and easy to use than the algorithms
 in the MEME Suite, nor are the results of these new algorithms as
 easily used in subsequent motif searches.  We have identified numerous
 enhancements of this kind that we will incorporate into the
-\meme\ suite motif discovery algorithms, thus leveraging the recent
+\meme\ Suite motif discovery algorithms, thus leveraging the recent
 investment in the user interfaces, web servers and interoperability of
 the MEME Suite tools, making these advances quickly available to
 biologists.  We have also identified a number of
@@ -383,7 +389,8 @@ This renewal proposal focuses on the following five specific aims:
   and discovery algorithm WebMOTIFS \cite{romer:webmotifs}.
 
 % FIXME[Bill/Tim]: Be sure to update this, as well as the text in the body of
-% the proposal.
+% the proposal. The bits about cosmo, drim and especially rmonkey should
+% be changed--don't even mention rmonkey anymore.
 \item {\bf Incorporating existing algorithmic advances into the MEME
   Suite.}  Because of the software engineering improvements made
   during the first phase of this project, the MEME Suite code is now
@@ -423,7 +430,7 @@ including (1) the ``good productivity during the previous funding
 period,'' (2) the ``well-structured plan to maintain and introduce
 some new features to an already excellent piece of widely used
 software, and (3) ``the investigators, who are highly experienced and
-have been involved with the continued development of the MEME suite
+have been involved with the continued development of the MEME Suite
 since its inception.''  The primary weaknesses were three-fold: (1)
 ``only modest improvements are to be incorporated,'' (2) ``specifics
 of the approach to incorporate epigenetic aspects are not well
@@ -435,7 +442,7 @@ to existing, state-of-the-art motif analysis software.  Second, we
 have significantly revised and clarified the description of the
 epigenetic functionality that we plan to add to MEME in Aim 2.  Third,
 we have expanded Aim 4 to include additional, novel algorithmic
-improvements and retitled the Aim to ``Improved algorithms.''
+improvements and retitled the Aim to ``Improved algorithms''.
 
 Responses to specific comments from individual critiques follow.
 
@@ -478,9 +485,52 @@ Responses to specific comments from individual critiques follow.
   the reviewers.  We had initially refrained from describing any novel
   algorithms in the original proposal because we understood the
   Funding Opportunity Announcement to restrict us primarily to
-  software engineering enhancements.  However, following the
-  reviewers' advice, we now propose a variety of algorithmic
-  enhancements under Aim 4.
+  software engineering enhancements. However, following the
+  reviewers' advice, we now propose several
+  novel algorithms and algorithmic enhancements under Aims 2 and 4. 
+  Under Aim 2, we propose
+  the development of methods for creating position-specific
+  priors from multiple sources of epigenetic information.
+  Under Aim 4,
+  the proposed innovations 
+  include the use of improved statistical objective functions for discovering
+  DNA {\em and} protein motifs; the use of new statistical tests (e.g., rank-sum test)
+  for motif discovery in ranked lists; the incorporation of general
+  background knowledge (including epigenetic modification data) into
+  motif {\em search} (database scanning) via position-specific priors and
+  a novel score function; developing a new, conservation-based 
+  motif search algorithm that allows loss and drift of DNA signals;
+  an extension of \gomo, our motif role identification tool, to utilize
+  comparative genomics.
+
+\comment{
+  Better conservation priors than Hartemink.  Using a rank sum
+  statistic.  Generalize to a hypergeometric test.  Could also do this
+  with an epigenetic score.  Argue that we can combine epigenetic plus
+  conservation.
+
+  Talk about integrating expression data and epigenetic data into a
+  regression model.  Bussemaker looks for motifs by calculating
+  a score for each sequence in his data set.  Add a term for an
+  epigenetic score into the regression.  How do you account
+  simultaneously for activators and repressors?  Epigenetic effect is
+  a multiplier.  Maybe it's not an additive model, or (better) use an
+  epigenetic prior.
+
+  Making MEME work for megabase sized data sets [Bill].
+
+  Perhaps mention in the response other ideas from Tim's recent
+  proposal.
+
+  Maybe take out Phyme and R-Monkey.
+
+  Need some algorithmic ideas about multi-motif search.  Maybe
+  something about exploiting co-occurrence information.
+
+  Talk about STREAM.
+
+  %Change title of aim to ``Improved algorithms'' or something like that.
+} % comment
 
 \item {\bf ``But it is not clear how the investigators will encode the
   epigenetic data and integrate them into motif search and discovery
@@ -525,7 +575,7 @@ initial proposal are indicated by a grey bar in the right margin.
 Because of the space required for the response to reviewers, some
 material from FIXME[Bill] has been removed.  Finally, please note that since
 the submission of our initial version of this proposal, we have
-submitted FIXME[Tim] new manuscripts \cite{hawkins:, bailey:(NAR)}
+submitted three new manuscripts \cite{Hawkins2009, Bailey2009}
 that were supported by the current award.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -997,7 +1047,7 @@ MEME can now generate XML output conforming to that definition.  FIMO
 outputs XML conforming to the CisML standard \cite{haverty:cisml}.
 Code from the popular {\tt libxml2} library (\url{http://xmlsoft.org})
 has been integrated into the MEME source.  This allows the components
-of the MEME suite to parse, validate, and manipulate XMLwithout
+of the MEME Suite to parse, validate, and manipulate XMLwithout
 depending on the {\tt libxml2} library having been installed on the
 user's computer.  We have also written an XSL stylesheet that allows
 the popular browsers to convert the MEME XML into HTML for
@@ -1151,7 +1201,7 @@ In addition, DEME can find motifs that are present in different
 variants between two sets of sequences.  Such motifs may be key indicators
 of sequence function in proteins.
 
-In a separate project, Tim Bailey's lab developed the GONOME software
+In a separate project, Timothy Bailey's lab developed the GONOME software
 for analysing the correlation of the genomic positions of motifs with
 biological function, process and component categories, as defined in
 the Genome Ontology (GO) database.  They showed that GONOME can be
@@ -1780,6 +1830,21 @@ These improvements will insure that the algorithms
 used in the \meme\ Suite continue to be state-of-the-art.
 \cbend}
 
+\cbstart{
+A key, stated goal of the Funding Opportunity Announcement is to insure
+the continued usefulness of existing biomedical informatics/computational
+biology software.  We propose numerous algorithmic improvements to the MEME Suite tools 
+that will increase their accuracy and applicability to new biological
+questions and new types of high-throughput biological data including the
+epigenetic modification data described in Aim 2.
+The improvements we propose include completely novel as well as ideas
+published by other researchers.  Most of the previously reported algorithmic
+ideas we incorporate are not easily available to biologists, and none of them
+are incorporated into a suite of sequence analysis tools.
+These improvements will insure that the algorithms
+utilized in the MEME Suite continue to be state-of-the-art.
+\cbend}
+
 \paragraph{Improved objective functions for motif discovery}
 
 \cbstart{
@@ -1846,6 +1911,7 @@ occur in a single input sequence.
 \paragraph{Improved priors}
 
 \cbstart{
+
 In addition to using higher-order Markov background models and a hypergeometric
 objective function as described above, we will extend \meme\
 to discriminative motif discovery via informative priors.
@@ -1893,11 +1959,56 @@ human \cite{gupta:predicting}, and we are currently experimenting with
 more sophisticated dynamic Bayesian network models.  We believe that a
 discriminative prior based on these models, or on models trained to
 predict histone modifications, will also be extremely powerful.
-
 \cbend}
 
 \paragraph{Discovering motifs in ranked lists}
 
+\cbstart{
+Most motif discovery algorithms, including \meme, treat the sequences
+in their input equally.  The exceptions are regression-based algorithms
+\cite{FIXME} that require the additional input of a score (typically
+a measure of gene expression) to be given with each input sequence.
+Recently an algorithm (DRIM) has been proposed for discovering regular
+expression motifs that uses this additional
+input only to rank the input sequences \cite{eden:discovering}.
+Although the reported results are extremely promising,
+initial tests by us indicate that this approach, based on the hypergeometric
+distribution, is not optimimum and may not generalize well.  We propose
+to explore its limitations and applicability in DNA and protein motif
+discovery by incorporating it into both \meme\ and \clover\ \cite{FIXME}.
+We will also explore more powerful statistical tests (such as using the rank-sum
+statistic) in place of the hypergeometric distribution.
+
+We will modify \meme\
+to allow it to independently search for motifs in
+the first $i$ sequences in its input, for each value of $i$ from 1 to 
+the total number of sequences, $n$.  The best motif found in each of the
+$n$ subsets will be reported.  We believe that it should be possible
+to implement this feature without greatly slowing the algorithm because
+much of the computation for each subset will be reused for the next
+subset.  
+
+\clover\ currently uses a random sampling approach to determine the probability that
+each motif in an input library is overrepresented in the set of
+input sequences.  \clover\ can thus be thought of as a more
+informed type of motif discovery, and is very useful for identifying
+what known TFs may regulate a given set of genes.
+We will investigate the benefit of using a hypergeometric or rank-sum
+test in place of the current \clover\ objective function.
+If successful, we will add the modified \clover\ algorithm to the \meme\ Suite.
+
+This work is novel, as it is the first use of a ranked-list approach
+for discovery of probabilistic (rather than discrete) motifs.
+If successful, this will increase the sensitivity of \meme\ for
+discovery of motifs in data such as that produced by ChIP-chip \cite{qian:prediction}
+or ChIP-seq \cite{robertson:genome} experiments.
+Significantly, this approach
+is complementary to the use of positional priors discussed above.
+We can therefore anticipate that \meme\ will become more effective than
+either DRIM or PRIORITY-DN.
+\cbend}
+
+\comment{
 Another recent innovation in motif discovery algorithms is the idea
 of learning motifs from sets of sequences that have been ranked according
 to some score such as that produced by a ChIP-chip \cite{qian:prediction}
@@ -1907,18 +2018,21 @@ motifs that preferentially match sequences with high scores.
 In yeast ChIP-chip data, this algorithm is nearly as effective as
 PRIORITY-DN and significantly better than \meme.  We have conducted
 preliminary tests that show that a similar strategy can be 
-incorporated into the \meme\ algorithm.  We will modify \meme\
+incorporated into the \meme\ algorithm.  
+We will modify \meme\
 to allow it to independently search for motifs in
 the first $i$ sequences in its input, for each value of $i$ from 1 to 
 the total number of sequences, $n$.  The best motif found in each of the
 $n$ subsets will be reported.  We believe that it should be possible
 to implement this feature without greatly slowing the algorithm because
 much of the computation for each subset will be reused for the next
-subset.  This approach should make \meme\ at least as effective
+subset.  
+This approach should make \meme\ at least as effective
 for discovering TF motifs as DRIM.  Significantly, this approach
 is complementary to the use of positional priors discussed above.
 We can therefore anticipate that \meme\ will become more effective than
 either DRIM or PRIORITY-DN.
+} % comment
 
 \paragraph{Phyme}
 
@@ -1943,8 +2057,67 @@ explicit model of the expected number of motifs per sequence.  By
 reimplementing Phyme, we will increase the availability of this
 algorithm and make it more useful in practice.
 
-\paragraph{RMONKEY}
+\cbstart{
+\paragraph{Motif search}
 
+Motif search refers to scanning sequences (or sequence databases)
+for matches to a given motif.  Ideally, this allows biologists
+to predict {\em in silico}, for example, where TFs bind in a genome.
+We will introduce two innovations into the MEME Suite to improve
+motif search.  Firstly, we will add the ability to incorporate
+a position-specific prior to the \fimo\ program.  This will provide a 
+generalized mechanism for improving motif searching using such
+background information as epigenetic modification data. 
+Secondly, we will extend the existing MEME Suite tool \motiph\
+to allow for loss and ``drift" of DNA motif occurrences such
+as TF binding sites.
+
+In Aim 2 we discussed the tremendous value of using epigenetic
+data in conjunction with sequence data for the accurate
+prediction of tissue-specific TF binding sites.  One way
+we will achieve this is by modifying \fimo,
+one of the MEME Suite's motif search tools, to accept
+a position-specific prior.  Using this prior, \fimo\ will
+score each position in the sequence database using
+the posterior likelihood ratio (instead of the likelihood ratio as
+it currently does).  This novel score will provide a principled and consistent
+mechanism for incorporating all sorts of background knowledge
+into motif search.  The position-specific prior will be generated
+as described above (``Improved priors'').
+ 
+Our second innovation in motif search will be to provide the first
+practical implementation of a motif search approach that utilizes
+conservation information called ``BLS'' (branch-length-sum) \cite{FIXME}.
+This approach searches multiple alignments of orthologous DNA
+sequences for conserved occurrences of a motif (typically a TF binding site motif).
+The approach has been reported to provide marked improvements in
+accuracy, and to scale extremely well to large numbers of genomes,
+in marked contrast to other approaches (e.g., \cite{moses:large-scale})
+Although the method has been previously described, no software 
+implementing it is available.  We will explore and validate 
+variations on the BLS idea as additions to the \motiph\ tool.
+In addition, we will compile alignments of orthologous
+promoter regions and make them available for search with \motiph\
+via the MEME Suite web site.  This will make an extremely powerful
+form of {\em in silico} TF binding site prediction available
+to biologists for the first time.
+
+\paragraph{Identifying the role of DNA motifs}
+The MEME suite tool \gomo\ allows biologists to predict the functional
+role of a DNA motif in terms of the Genome Ontology (GO) lists of
+biological functions, processes and components.  Currently,
+\gomo\ scans a single genome with the input motif and looks for
+genes with high affinity for the motif that share GO terms.
+We will increase the sensitivity of this search by combining 
+searches of multiple, related genomes at the GO term level.
+We will also explore using the other motif search algorithms
+in the MEME Suite in \gomo, including the improved \fimo\ algorithm
+that uses position-specific priors to incorporate conservation
+information.  We will thus explore two novel approaches
+to incorporating conservation information in the prediction
+of the functional roles of DNA motifs.
+
+\comment{
 The \meme\ Suite includes a tool called Motiph that searches through
 multiple alignments for conserved instances of a given motif.  Motiph
 is very similar to Monkey, which was developed concurrently in Mike
@@ -1960,6 +2133,41 @@ minor errors in sequence alignment that would otherwise mask the
 conserved site.  We will implement this recursive procedure in Motiph,
 thereby allowing the program to be used on alignments of more highly
 divergent sequences.
+} % comment
+
+\cbend}
+
+\cbstart{
+\paragraph{Scaling \meme\ to large data sets}
+
+Using a new assay called {\em digital genomic footprinting}, developed
+by the Noble lab and colleagues, it is now possible to identify in a
+single experiment all of the protein binding footprints in a
+eukaryotic genome \cite{hesselberth:digital}.  After locating these
+footprints, the next task is to identify which proteins bind to which
+locations.  For the yeast genome, this task involves discovering
+motifs in a data set of FIXME, which can be done FIXME.  We anticipate
+scaling the footprinting assay to the human genome, at which point the
+\meme's quadratic running time will preclude its direct application.
+Furthermore, the ENCODE Consortium is currently producing genome-wide
+data sets of DNaseI hypersensitive sites that comprise a superset of
+protein binding footprints---whereas a canonical DNaseI hypersensitive
+site has a length of 225-250 bp, a footprint is only 8-30 bp.
+Currently, ENCODE has produced 10-15 megabase collections of such
+sites in several cell lines, and plans are to underway to assay
+additional cell lines.
+
+The \meme\ algorithm consists of two primary phases, a
+search for starting points and a full EM optimization of the selected
+starting points.  For large data sets, the heuristic initial search
+dominates the running time.  We will therefore experiment with faster
+methods to identify candidate starting points.  FIXME
+
+\paragraph{Finding highly specific motifs}
+
+\paragraph{Motif discovery using itemsets}
+
+\cbend}
 
 \cbstart{
 
@@ -2097,7 +2305,7 @@ to fix reported bugs as soon as possible, assigning them to
 the most appropriate programmer in one of the two PIs' groups.
 
 \paragraph{Documentation}
-The \meme\ suite currently has extensive online documentation,
+The \meme\ Suite currently has extensive online documentation,
 including a tutorial for the recently introduced GLAM2 and GLAM2scan
 algorithms.
 In addition, a tutorial about the \meme, \mast\ and \mcast\ tools was
@@ -2147,6 +2355,7 @@ testing of new tools and services by the UQ team.
   al. Systematic discovery of regulatory motifs in human promoters and
   3' UTRs by comparison of several mammals., Nature 434, 338-345
   (2005)
+}
 
 FIXME[Tim]
 \cbend}
@@ -2218,6 +2427,7 @@ structure of DNA and protein sequences.
 % Rename the bibliography section.
 \bibliographystyle{plain}
 \renewcommand{\refname}{Literature Cited}
+%\bibliography{/net/noble/vol1/home/noble/refs/refs.bib}
 \bibliography{refs.bib}
 
 \clearpage
