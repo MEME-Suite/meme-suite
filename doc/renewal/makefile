@@ -2,11 +2,6 @@ all: meme-renewal.pdf \
 	cegrant.pdf \
   .svnignore.old
 
-# The location of the bibliography.
-# tlb; this should be defined in the BIBINPUTS env variable
-# wsn: yes, but BIBINPUTS can be a list of directories.
-REFS = $(HOME)/refs/refs.bib
-
 FIGURES = align-logo.eps \
 	qq-plot.eps \
 	lmo2_pfaat.epsi \
@@ -23,8 +18,7 @@ FIGURES = align-logo.eps \
 
 # The primary target.
 meme-renewal.bbl: meme-renewal.tex \
-	$(FIGURES) \
-	$(REFS)
+	$(FIGURES)
 
 # Get rid of the rule that uses TeX.
 %.dvi: %.tex
@@ -37,8 +31,7 @@ cegrant.dvi: cegrant.tex
 %.eps: %.fig
 	fig2dev -L eps $*.fig $*.eps
 
-%.bbl: %.tex \
-	$(REFS)
+%.bbl: %.tex
 	latex $*
 	latex $*
 	bibtex $*
