@@ -2008,32 +2008,6 @@ We can therefore anticipate that \meme\ will become more effective than
 either DRIM or PRIORITY-DN.
 \cbend}
 
-\comment{
-Another recent innovation in motif discovery algorithms is the idea
-of learning motifs from sets of sequences that have been ranked according
-to some score such as that produced by a ChIP-chip \cite{qian:prediction}
-experiment or the number of tags in a ChIP-seq \cite{robertson:genome}.
-The DRIM algorithm \cite{eden:discovering} searches for regular expression
-motifs that preferentially match sequences with high scores.
-In yeast ChIP-chip data, this algorithm is nearly as effective as
-PRIORITY-DN and significantly better than \meme.  We have conducted
-preliminary tests that show that a similar strategy can be 
-incorporated into the \meme\ algorithm.  
-We will modify \meme\
-to allow it to independently search for motifs in
-the first $i$ sequences in its input, for each value of $i$ from 1 to 
-the total number of sequences, $n$.  The best motif found in each of the
-$n$ subsets will be reported.  We believe that it should be possible
-to implement this feature without greatly slowing the algorithm because
-much of the computation for each subset will be reused for the next
-subset.  
-This approach should make \meme\ at least as effective
-for discovering TF motifs as DRIM.  Significantly, this approach
-is complementary to the use of positional priors discussed above.
-We can therefore anticipate that \meme\ will become more effective than
-either DRIM or PRIORITY-DN.
-} % comment
-
 \paragraph{Phyme}
 
 The {\em de novo} motif discovery algorithm Phyme \cite{sinha:phyme}
@@ -2116,60 +2090,6 @@ that uses position-specific priors to incorporate conservation
 information.  We will thus explore two novel approaches
 to incorporating conservation information in the prediction
 of the functional roles of DNA motifs.
-
-\comment{
-The \meme\ Suite includes a tool called Motiph that searches through
-multiple alignments for conserved instances of a given motif.  Motiph
-is very similar to Monkey, which was developed concurrently in Mike
-Eisen's lab \cite{moses:monkey}.  Both tools place the given motif at
-the root of a given phylogenetic tree and then use dynamic programming
-algorithm to compute the probability of observing a given fixed-width
-portion of a multiple alignment.  In 2006, Eisen's lab used a modified
-version of MONKEY (called RMONKEY) to study binding site turnover in
-{\em Drosophila} \cite{moses:large-scale}.  The modified algorithm
-uses a recursive approach to search the nearby portion of the multiple
-alignment for strong matches to the motif, with the goal of fixing
-minor errors in sequence alignment that would otherwise mask the
-conserved site.  We will implement this recursive procedure in Motiph,
-thereby allowing the program to be used on alignments of more highly
-divergent sequences.
-} % comment
-
-\cbend}
-
-\cbstart{
-\paragraph{Scaling \meme\ to large data sets}
-
-Using a new assay called {\em digital genomic footprinting}, developed
-by the Noble lab and colleagues, it is now possible to identify in a
-single experiment all of the protein binding footprints in a
-eukaryotic genome \cite{hesselberth:digital}.  After locating these
-footprints, the next task is to identify which proteins bind to which
-locations.  For the yeast genome, this task involves discovering
-motifs in a data set of FIXME, which can be done FIXME.  We anticipate
-scaling the footprinting assay to the human genome, at which point the
-\meme's quadratic running time will preclude its direct application.
-Furthermore, the ENCODE Consortium is currently producing genome-wide
-data sets of DNaseI hypersensitive sites that comprise a superset of
-protein binding footprints---whereas a canonical DNaseI hypersensitive
-site has a length of 225-250 bp, a footprint is only 8-30 bp.
-Currently, ENCODE has produced 10-15 megabase collections of such
-sites in several cell lines, and plans are to underway to assay
-additional cell lines.
-
-The \meme\ algorithm consists of two primary phases, a
-search for starting points and a full EM optimization of the selected
-starting points.  For large data sets, the heuristic initial search
-dominates the running time.  We will therefore experiment with faster
-methods to identify candidate starting points.  FIXME
-
-\paragraph{Finding highly specific motifs}
-
-\paragraph{Motif discovery using itemsets}
-
-\cbend}
-
-\cbstart{
 
 \paragraph{Scaling \meme\ to large data sets}
 
