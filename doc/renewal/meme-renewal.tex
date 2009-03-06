@@ -39,7 +39,7 @@
 \newcommand{\meme}{{\sc MEME}}
 \newcommand{\gomo}{{\sc GOMO}}
 \newcommand{\fimo}{{\sc FIMO}}
-\newcommand{\motiph}{{\sc MOTIPH}}
+\newcommand{\motiph}{{\sc Motiph}}
 \newcommand{\clover}{{\sc CLOVER}}
 \newcommand{\meta}{{\sc Meta-MEME}}
 \newcommand{\mcast}{{\sc MCAST}}
@@ -82,7 +82,33 @@ $Revision$
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
-FIXME[Bill]: Insert cover letter here.
+
+\noindent
+March FIXME[Bill], 2009\\[2ex]
+
+\noindent
+Dear NIH:\\[1ex]
+
+I am submitting for evaluation a grant proposal entitled ``The MEME
+Suite of motif-based sequence analysis tools.''  This is a revised
+version of a competing renewal of NIH award R01~RR021692.
+
+I had intended to submit for the March 7, 2009, deadline; however, my
+submission was delayed due to my participation in an NIH review panel
+(BDMA on February 12, 2009, in San Francisco).  I hope that you will
+grant an extension in this case.
+
+Thank you very much.\\[1ex]
+ 
+\noindent
+Sincerely,\\[2ex]
+
+\noindent
+William Stafford Noble\\
+Associate Professor\\
+Department of Genome Sciences\\
+Department of Computer Science \& Engineering\\
+University of Washington
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -573,10 +599,10 @@ Responses to specific comments from individual critiques follow.
 In the body of the revised proposal, differences with respect to the
 initial proposal are indicated by a grey bar in the right margin.
 Because of the space required for the response to reviewers, some
-material from FIXME[Bill] has been removed.  Finally, please note that since
-the submission of our initial version of this proposal, we have
-submitted three new manuscripts \cite{Hawkins2009, Bailey2009}
-that were supported by the current award.
+material from FIXME[Bill] has been removed.  Finally, please note that
+since the submission of our initial version of this proposal, we have
+submitted two new manuscripts \cite{hawkins:assessing,
+  bailey:meme-suite} that were supported by the current award.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \myclearpage
@@ -768,9 +794,9 @@ EM-based approach is typically more efficient, and in one prominent
 assessment, the two approaches performed very similarly
 \cite{tompa:assessing}.  Furthermore, although many algorithms have
 been described for discovering motifs containing a single,
-variable-length gap ({\em dyadic} motifs) \cite{FIXME[Bill]}, far
-fewer have been described for discovering arbitrarily gapped motifs,
-as the \meme\ Suite's GLAM2 tool does.
+variable-length gap ({\em dyadic} motifs), far fewer have been
+described for discovering arbitrarily gapped motifs, as the
+\meme\ Suite's GLAM2 tool does.
 
 \begin{table}
 \centering
@@ -1813,14 +1839,14 @@ and external tools are indicated in blue.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % SPECIFIC AIM 4
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\cbstart{
 \subsection{Specific aim 4: Improved algorithms}
 
-\cbstart{
 A key, stated goal of the Funding Opportunity Announcement is to insure
 the continued usefulness of existing biomedical informatics/computational
 biology software.  We propose numerous algorithmic improvements to the MEME Suite tools 
 that will increase their accuracy and applicability to new biological
-questions and new types of high-throughput biological data including the
+questions and new types of high-throughput biological data, including the
 epigenetic modification data described in Aim 2.
 The improvements we propose include completely novel ideas as well as ideas
 published by other researchers.  Most of the previously reported algorithmic
@@ -1828,26 +1854,9 @@ ideas we incorporate are not easily available to biologists, and none
 have been incorporated into a suite of sequence analysis tools.
 These improvements will insure that the algorithms
 used in the \meme\ Suite continue to be state-of-the-art.
-\cbend}
-
-\cbstart{
-A key, stated goal of the Funding Opportunity Announcement is to insure
-the continued usefulness of existing biomedical informatics/computational
-biology software.  We propose numerous algorithmic improvements to the MEME Suite tools 
-that will increase their accuracy and applicability to new biological
-questions and new types of high-throughput biological data including the
-epigenetic modification data described in Aim 2.
-The improvements we propose include completely novel as well as ideas
-published by other researchers.  Most of the previously reported algorithmic
-ideas we incorporate are not easily available to biologists, and none of them
-are incorporated into a suite of sequence analysis tools.
-These improvements will insure that the algorithms
-utilized in the MEME Suite continue to be state-of-the-art.
-\cbend}
 
 \paragraph{Improved objective functions for motif discovery}
 
-\cbstart{
 Although \meme's accuracy is highly competitive with that of other algorithms \cite{tompa:assessing},
 we believe that it can be improved.
 We will test three new objective functions to see if they 
@@ -1862,14 +1871,16 @@ function we will evaluate is actually a more accurate version of
 which is currently only approximated due to computational 
 expense.
 
-The hypergeometric distribution (Fisher exact test) has frequently been used
-as an objective function for discriminative motif discovery \cite{Barash2001,eden:discovering,
-Linhart2008}. These algorithms require a negative set of sequences and
-measure the overrepresentation of the motif in the positive set.
-We will extend this approach to a non-discriminative where a higher-order
-Markov model replaces the negative set of sequences.  (\meme\ already
+The hypergeometric distribution (Fisher exact test) has frequently
+been used as an objective function for discriminative motif discovery
+\cite{barash:simple, eden:discovering, linhart:transcription}. These
+algorithms require a negative set of sequences and measure the
+over-representation of the motif in the positive set.  We will extend
+this approach to a non-discriminative setting where a higher-order Markov
+model replaces the negative set of sequences.  (\meme\ already
 supports the use of higher order background models.)  We will evaluate
-the performance of this approach for both DNA and protein motif discovery.
+the performance of this approach for both DNA and protein motif
+discovery.
 
 For its objective function, \meme\ currently computes the
 incomplete data likelihood ratio, but converts the ratio to an $E$-value
@@ -1888,13 +1899,11 @@ We will test two recently developed methods for computing
 statistical significance ($E$-values) of motifs 
 \cite{nagarajan:fasta, keich:sfft} to see if the improved
 statistical accuracy results in improved motif discovery.
-\cbend}
 
 \paragraph{Improved motif model}
 
-\cbstart{
 We will also improve \meme\ by rewriting how it optimizes certain
-types of motifs. \cbend}
+types of motifs.
 The \meme\ algorithm incorporates several statistical models for
 motifs.  The most general one, the two-component mixture model (TCM),
 allows for multiple occurrences of the motif in each input sequence.
@@ -1903,20 +1912,18 @@ optimize the model.  Recently, a group of statisticians
 \cite{bembom:supervised} developed an exact procedure for optimizing
 the TCM model.  They further showed that using the exact procedure
 greatly improved the accuracy of motif discovery.  We will
-re-implement the TCM model in \meme\ using the Bembom approach.  We
+re-implement the TCM model in \meme\ using this new approach.  We
 expect this modification to substantially improve discovery of motifs
 such as DNA binding sites, where multiple copies of the motif often
 occur in a single input sequence.
 
 \paragraph{Improved priors}
 
-\cbstart{
-
 In addition to using higher-order Markov background models and a hypergeometric
 objective function as described above, we will extend \meme\
 to discriminative motif discovery via informative priors.
 We have recently demonstrated the efficacy of one type of prior
-information--epigenetic modification data, as described under Aim 2--in motif {\em search}.
+information---epigenetic modification data, as described under Aim 2---in motif {\em search}.
 We will modify \meme\ to use this and other types of prior information
 in motif {\em discovery} using the idea of position-specific priors introduced
 by the Alex Hartemink lab \cite{narlikar:informative, gordan:using,
@@ -1959,27 +1966,27 @@ human \cite{gupta:predicting}, and we are currently experimenting with
 more sophisticated dynamic Bayesian network models.  We believe that a
 discriminative prior based on these models, or on models trained to
 predict histone modifications, will also be extremely powerful.
-\cbend}
 
 \paragraph{Discovering motifs in ranked lists}
 
-\cbstart{
 Most motif discovery algorithms, including \meme, treat the sequences
 in their input equally.  The exceptions are regression-based algorithms
-\cite{FIXME} that require the additional input of a score (typically
-a measure of gene expression) to be given with each input sequence.
-Recently an algorithm (DRIM) has been proposed for discovering regular
+\cite{FIXME[Tim]} that require the additional input of a score (such as 
+a measure of gene expression or peak height in a ChIP-chip or ChIP-seq
+experiment)
+to be given with each input sequence.
+Recently, an algorithm (DRIM) has been proposed for discovering regular
 expression motifs that uses this additional
 input only to rank the input sequences \cite{eden:discovering}.
 Although the reported results are extremely promising,
-initial tests by us indicate that this approach, based on the hypergeometric
-distribution, is not optimimum and may not generalize well.  We propose
-to explore its limitations and applicability in DNA and protein motif
-discovery by incorporating it into both \meme\ and \clover\ \cite{FIXME}.
+our initial tests indicate that this approach, based on the hypergeometric
+distribution, is not optimimal and may not generalize well.  We propose
+to further explore this approach and its applicability in DNA and protein motif
+discovery by incorporating it into both \meme\ and \clover\ \cite{frith:detection}.
 We will also explore more powerful statistical tests (such as using the rank-sum
 statistic) in place of the hypergeometric distribution.
 
-We will modify \meme\
+In particular, We will modify \meme\
 to allow it to independently search for motifs in
 the first $i$ sequences in its input, for each value of $i$ from 1 to 
 the total number of sequences, $n$.  The best motif found in each of the
@@ -1997,9 +2004,12 @@ We will investigate the benefit of using a hypergeometric or rank-sum
 test in place of the current \clover\ objective function.
 If successful, we will add the modified \clover\ algorithm to the \meme\ Suite.
 
-This work is novel, as it is the first use of a ranked-list approach
-for discovery of probabilistic (rather than discrete) motifs.
-If successful, this will increase the sensitivity of \meme\ for
+%This work is novel, as it is the first use of a ranked-list approach
+%for discovery of probabilistic (rather than discrete) motifs.
+%N.B. I commented this out because I think it's unlikely that no one
+%has actually done this.  At the very least, we should say it's the
+%first use *that we are aware of*.  
+If successful, these modifications will increase the sensitivity of \meme\ for
 discovery of motifs in data such as that produced by ChIP-chip \cite{qian:prediction}
 or ChIP-seq \cite{robertson:genome} experiments.
 Significantly, this approach
@@ -2049,7 +2059,7 @@ as TF binding sites.
 In Aim 2 we discussed the tremendous value of using epigenetic
 data in conjunction with sequence data for the accurate
 prediction of tissue-specific TF binding sites.  One way
-we will achieve this is by modifying \fimo,
+we will exploit this data is by modifying \fimo,
 one of the MEME Suite's motif search tools, to accept
 a position-specific prior.  Using this prior, \fimo\ will
 score each position in the sequence database using
@@ -2061,12 +2071,12 @@ as described above (``Improved priors'').
  
 Our second innovation in motif search will be to provide the first
 practical implementation of a motif search approach that utilizes
-conservation information called ``BLS'' (branch-length-sum) \cite{FIXME}.
+conservation information called ``BLS'' (branch-length-sum) \cite{FIXME[Tim]}.
 This approach searches multiple alignments of orthologous DNA
 sequences for conserved occurrences of a motif (typically a TF binding site motif).
 The approach has been reported to provide marked improvements in
 accuracy, and to scale extremely well to large numbers of genomes,
-in marked contrast to other approaches (e.g., \cite{moses:large-scale})
+in contrast to other approaches (e.g., \cite{moses:large-scale}).
 Although the method has been previously described, no software 
 implementing it is available.  We will explore and validate 
 variations on the BLS idea as additions to the \motiph\ tool.
@@ -2078,7 +2088,7 @@ to biologists for the first time.
 
 \paragraph{Identifying the role of DNA motifs}
 The MEME suite tool \gomo\ allows biologists to predict the functional
-role of a DNA motif in terms of the Genome Ontology (GO) lists of
+role of a DNA motif in terms of the Gene Ontology (GO) lists of
 biological functions, processes and components.  Currently,
 \gomo\ scans a single genome with the input motif and looks for
 genes with high affinity for the motif that share GO terms.
@@ -2099,23 +2109,22 @@ its application to large collections of sequences computationally
 expensive.  However, the demand for motif discovery in large data sets
 is growing.  In particular, several new assays are capable of
 identifying regulatory regions on a genome-wide scale.  For example,
-in the context of ENCODE, several groups are identifying all DNase I
-hypersensitive sites in a variety of human cell lines.  Each site is
-$\sim$ 250 bp in length, and the complete set of sites for a single
-cell line comprises 10-15 Mbp of DNA.  Running \meme, even in parallel
-on a cluster, is not feasible for such a large data set.  A second,
-related assay is called {\em digital genomic footprinting}, and was
-developed by the Noble lab and colleagues \cite{hesselberth:digital}.
-This assay uses DNase I cleavage coupled with next generation
-sequencing technology to identify in a single experiment all of the
-protein binding footprints in a eukaryotic genome.  In our initial
-experiments, we used \meme\ to discover motifs in a set of
-FIXME[Xiaoyu] yeast footprints with average length FIXME[Xiaoyu] bp.
-Running \meme\ to discover 100 motifs in this FIXME[Xiaoyu] kbp data
-set required approximately FIXME[Xiaoyu] on FIXME[Xiaoyu] compute
-nodes.  As we improve our footprint detection algorithms and as we
-scale up to larger eukaryotic genomes, speeding up \meme\ will become
-more important.
+in the context of ENCODE, two research groups are identifying
+comprehensive sets of DNase I hypersensitive sites in a variety of
+human cell lines.  Each site is $\sim$ 250 bp in length, and the
+complete set of sites for a single cell line comprises 10-15 Mbp of
+DNA.  Running \meme, even in parallel on a cluster, is not feasible
+for such a large data set.  A second, related assay is called {\em
+  digital genomic footprinting}, and was developed by the Noble lab
+and colleagues \cite{hesselberth:global}.  This assay uses DNase I
+cleavage coupled with next generation sequencing technology to
+identify in a single experiment all of the protein binding footprints
+in a eukaryotic genome.  In our initial experiments, we used \meme\ to
+discover motifs in a set of 4069 yeast footprints with average length
+44~bp.  Running \meme\ to discover 100 motifs in this 181~kbp data set
+required more than 120 hours of compute time.  As we improve our
+footprint detection algorithms and as we scale up to larger eukaryotic
+genomes, speeding up \meme\ will become more important.
 
 The \meme\ algorithm consists of two phases, a search for starting
 points and a full EM optimization of the selected starting points.
@@ -2131,38 +2140,37 @@ We will implement and test search techniques that scale in $O(n \log
 n)$ in the size of the data set.  In particular, we will use a hash
 table or suffix tree representation to store counts of all $w$-mers.
 We will then rank $w$-mer candidates by either a Z-score computed with
-respect to a Markov background model \cite{FIXME[Bill]} or by a
+respect to a Markov background model \cite{sinha:discovery} or by a
 hypergeometric function, as described above.  We will also consider
 data structures that allow for degeneracy either via IUPAC codes
-\cite{FIXME[Bill]} or via simple mismatching, with \cite{FIXME[Bill]}
-or without substitution matrices \cite{FIXME[Bill]}.  Bill Noble's lab
-has considerable experience with such methods \cite{FIXME[Bill]}.
+\cite{eskin:from} or via simple mismatching, with \cite{leslie:fast}
+or without substitution matrices \cite{leslie:mismatch}.
 
 As an alternative strategy, we will evaluate the use of algorithms for
 discovering {\em closed itemsets}.  The notion of a closed itemset
-comes from the field of information retrieval \cite{FIXME}FIXME[Xiaoyu].
-Canonically, we are given a set of {\em transactions}, each of which
-consists of a set of items.  An itemset with $X$\% {\em support} is a
-set of items that occur together in at least $X$\% of the given
-transactions.  An itemset is said to be {\em closed} at a given level
-of support if no superset of items also achieves the specified level
-of support.  In motif discovery, each transaction corresponds to a
-sequence, and each item in the transaction corresponds to a $k$-mer in
-the sequence.  The sequence-to-item mapping may optionally include
-degeneracy.  In this formulation, a closed itemset corresponds to a
-collection of $k$-mers that co-occur in a specified percentage of the
-given sequences.  If $k$ is smaller than the target width of the
-motif, then a motif can be represented as a collection of overlapping
-$k$-mers.
+comes from the field of information retrieval
+\cite{pasquier:discovering}.  Canonically, we are given a set of {\em
+  transactions}, each of which consists of a set of items.  An itemset
+with $X$\% {\em support} is a set of items that occur together in at
+least $X$\% of the given transactions.  An itemset is said to be {\em
+  closed} at a given level of support if no superset of items also
+achieves the specified level of support.  In motif discovery, each
+transaction corresponds to a sequence, and each item in the
+transaction corresponds to a $k$-mer in the sequence.  The
+sequence-to-item mapping may optionally include degeneracy.  In this
+formulation, a closed itemset corresponds to a collection of $k$-mers
+that co-occur in a specified percentage of the given sequences.  If
+$k$ is smaller than the target width of the motif, then a motif can be
+represented as a collection of overlapping $k$-mers.
 
 A variety of fast algorithms exist for finding closed itemsets
-\cite{FIXME}FIXME[Xiaoyu].  We evaluated one such algorithm, CLOSET
-\cite{pei:closet} and found that, for data sets of size
-FIXME--FIXME[Xiaoyu] bp, CLOSET's running time is consistently $\sim$
-FIXME[Xiaoyu] times faster than \meme's search for starting points
-procedure.  The next step is to evaluate various methods for
-identifying good EM starting points from a collection of itemsets.
-{\em FIXME[Bill]: Need some ideas here!}
+\cite{pasquier:discovering, pei:closet, burdick:mafia, zaki:charm}.
+We evaluated one such algorithm, CLOSET \cite{pei:closet} and found
+that, for data sets of size 21--424~kbp, CLOSET's running time is
+50--80 times faster than \meme's search for starting points procedure.
+We will therefore use CLOSET as a filter, evaluating in \meme's search
+for starting points only the subset of candidate starting points that
+overlap a $k$-mer that appears in one of the identified itemsets.
 
 In addition to improving the search for starting points, we will
 explore several other ways of speeding up \meme.  One such method is
@@ -2374,17 +2382,18 @@ project: The entire document should be submitted as a PDF attachment.
 \end{quotation}
 }
 
-FIXME[Tim]: Add new cites.
-
 \begin{enumerate}
 
 \item T.~L.~Bailey, N.~Williams, C.~Misleh, and W.~Li.  ``MEME:
   Discovering and analyzing DNA and protein sequence motifs.''  {\em
   Nucleic Acids Research}, 34 (Web server issue): W369--W373, 2006.
+  PMCID: PMC1538909.
 
 \item T.~L.~Bailey.  ``Discovering sequence motifs.''  {\em Methods in
-  Molecular Biology}, 395: 271--292, 2007.
+  Molecular Biology}, 452:321--261, 2008.
 
+%FIXME[Tim]: Why is the following cite included?  The year is 2002,
+%before this award started.  Is there a more recent version?
 \item T.~L.~Bailey.  {\em Current Protocols in Bioinformatics},
   chapter ``Discovering novel sequence motifs with MEME,'' pages
   2.4.1--2.4.32.  John Wiley and Sons, 2002.
@@ -2392,18 +2401,22 @@ FIXME[Tim]: Add new cites.
 \item S.~Gupta, J.~A.~Stamatoyannopoulos, T.~L.~Bailey, and
   W.~S.~Noble.  ``Quantifying similarity between motifs.'' {\em Genome
   Biology}, 8:R24, 2007.
+  PMCID: PMC2515632.
 
 \item M.~C.~Frith, N.~F.~W.~Saunders, B.~Kobe, and T.~L.~Bailey.
   ``Discovering sequence motifs with arbitrary insertions and
   deletions.''  {\em PLoS Computational Biology}, 4(4):e1000071, 2008.
+  PMCID: PMC2323616.
 
 \item E.~Redhead and T.~L.~Bailey.  ``Discriminative motif discovery
   in DNA and protein sequences using the DEME algorithm.''  {\em BMC
   Bioinformatics}, 15(8):385, 2007.
+  PMCID: PMB2194741.
 
 \item S.~Stanley, T.~Bailey, and J.~Mattick.  ``GONOME: measuring
   correlations between gene ontology terms and genomic positions.''
   {\em BMC Bioinformatics}, 7(1):94, 2006.
+  PMCID: PMC1413564.
 
 \end{enumerate}
 
@@ -2418,18 +2431,20 @@ FIXME[Tim]: Add new cites.
   and an Adjunct Associate professor in the Division of Medicine and
   in the Department of Computer Science and Engineering.  Dr.\ Noble
   will have overall responsibility for all aspects of the project.  He
-  will directly oversee the work of Charles Grant and Troy Amburg and
+  will directly oversee the work of Charles Grant and Troy Amburg, and
   he will organize biweekly project teleconferences with the
   Queensland team.
 
-\item {\bf Charles Grant, Senior Programmer (12 cal.\ mo.).}
+\item {\bf Charles Grant, Senior Programmer (11.64 cal.\ mo.).}
   Charles has a masters degree in Applied Mathematics and 14 years of
   industry experience doing software development at Microsoft and
   elsewhere.  He has been working in the Noble lab since 2003 and has
   been working on the MEME Suite software since the beginning of the
   initial award in 2005.  Charles will be responsible for much of the
   code development, with emphasis on the redesign of the web interface
-  as well as the front-end and back-end connections to UCSC.
+  as well as the front-end and back-end connections to UCSC.  (Effort
+  to be reduced to 11.4 cal. mo in year 3 and 10.68 cal. mo. in year
+  4.)
 
 \item {\bf Troy Amburg, Systems Administrator (0.6 cal.\ mo.).}  Troy is
   a systems administrator in the Department of Genome Sciences.  He
