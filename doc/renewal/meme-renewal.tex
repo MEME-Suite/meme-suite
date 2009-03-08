@@ -417,22 +417,42 @@ This renewal proposal focuses on the following five specific aims:
 % FIXME[Bill/Tim]: Be sure to update this, as well as the text in the body of
 % the proposal. The bits about cosmo, drim and especially rmonkey should
 % be changed--don't even mention rmonkey anymore.
-\item {\bf Incorporating existing algorithmic advances into the MEME
-  Suite.}  Because of the software engineering improvements made
-  during the first phase of this project, the MEME Suite code is now
-  easy to modify and extend.  We will capitalize on this feature by
-  incorporating into the MEME Suite a variety of algorithmic advances
-  that have already been proven to work.  Examples include various
-  types of discriminative priors \cite{narlikar:informative,
-  narlikar:nucleosome, gordan:using}; an improved two-component
-  mixture model (COSMO) for motif discovery \cite{bembom:supervised}; 
-  an improved objective function for motif discovery \cite{keich:sfft}; 
-  the use of aligned orthologous sequences in motif discovery (Phyme)
-  \cite{sinha:phyme}; the use of ranked lists of genes in motif
-  discovery (DRIM) \cite{eden:discovering}; and incorporating ``loss of
-  binding site'' models into phylogenetic motif scanning (RMONKEY)
-  \cite{moses:large-scale}.
-
+\item {\bf Improved algorithms.}  Because of the software 
+  engineering improvements made during the first phase of this project, 
+  the MEME Suite code is now easy to modify and extend.  We will capitalize 
+  on this feature by incorporating into the MEME Suite a variety of 
+  algorithmic advances and novel sequence analysis algorithms.
+  This work will focus on improved motif {\em discovery}, improved
+  motif {\em search} (sequence scanning for known motifs) and
+  improved identification methods for assigning functional roles to sequence
+  motifs.  To improve motif {\em discovery}, we will enhance the \meme\
+  algorithm in numerous ways to improve its sensitivity, accuracy, speed and 
+  usability.  
+  To improve \meme's sensitivity and accuracy, we will
+  improve the objective function, 
+  improve the motif model,
+  enable the use of non-sequence data (via position-specific priors), 
+  and enable the use of ranked lists (rather than just sets) of sequences
+  in the input.
+  To improve \meme's speed and usability, we will
+  use new search techniques to allow it to scale to very large sequence datasets.
+  We will improve the motif {\em search} capabilities of the MEME Suite
+  by allowing the incorporation of non-sequence (e.g., epigenetic modification)
+  data and improved use of conservation information.  Firstly,
+  we will extend the \fimo\ algorithm to utilize non-sequence data via
+  position-specific priors in a way analogous to \meme.
+  Secondly, we will extend the \motiph\ algorithm to utilize a new
+  scoring function that allows the loss and ``drift'' of motif instances
+  (e.g., transcription factor binding sites) and that scales well to any number
+  of comparative genomes.
+  To increase the usability of the MEME Suite for both motif discovery and 
+  motif search, we will add software for creating postion-specific priors
+  that encode various types of non-sequence data including epigenetic information
+  and discriminative signals (e.g., highly conserved regions that are
+  over-represented in one set of sequences compared to another set).
+  To improve prediction of the functional roles of motifs, we will 
+  incorporate the use of sequence conservation into the \gomo\ algorithm.
+  
 \item {\bf Continuing and improving user support.}  We will continue
   to provide user support via our web servers; we will continue to
   improve the MEME Suite documentation, and we will produce a series

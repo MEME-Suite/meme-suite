@@ -1,4 +1,5 @@
 all: meme-renewal.pdf \
+     meme-renewal.ps \
 	cegrant.pdf \
   .svnignore.old
 
