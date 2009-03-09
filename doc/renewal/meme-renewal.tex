@@ -414,9 +414,6 @@ This renewal proposal focuses on the following five specific aims:
   CLOVER \cite{frith:detection} and oPOSSUM \cite{hosui:opossum}; 
   and discovery algorithm WebMOTIFS \cite{romer:webmotifs}.
 
-% FIXME[Bill/Tim]: Be sure to update this, as well as the text in the body of
-% the proposal. The bits about cosmo, drim and especially rmonkey should
-% be changed--don't even mention rmonkey anymore.
 \item {\bf Improved algorithms.}  Because of the software 
   engineering improvements made during the first phase of this project, 
   the MEME Suite code is now easy to modify and extend.  We will capitalize 
@@ -551,40 +548,54 @@ Responses to specific comments from individual critiques follow.
 
 \comment{
   Better conservation priors than Hartemink.  Using a rank sum
-  statistic.  Generalize to a hypergeometric test.  Could also do this
-  with an epigenetic score.  Argue that we can combine epigenetic plus
-  conservation.
+  statistic.  Generalize to a hypergeometric test.  
+  Could also do this with an epigenetic score.  
+  Argue that we can combine epigenetic plus conservation.
 
-  Talk about integrating expression data and epigenetic data into a
-  regression model.  Bussemaker looks for motifs by calculating
-  a score for each sequence in his data set.  Add a term for an
-  epigenetic score into the regression.  How do you account
-  simultaneously for activators and repressors?  Epigenetic effect is
-  a multiplier.  Maybe it's not an additive model, or (better) use an
-  epigenetic prior.
+  % Skipped: Talk about integrating expression data and epigenetic data into a
+  % regression model.  Bussemaker looks for motifs by calculating
+  % a score for each sequence in his data set.  Add a term for an
+  % epigenetic score into the regression.  How do you account
+  % simultaneously for activators and repressors?  Epigenetic effect is
+  % a multiplier.  Maybe it's not an additive model, or (better) use an
+  % epigenetic prior.
 
   Making MEME work for megabase sized data sets [Bill].
 
-  Perhaps mention in the response other ideas from Tim's recent
-  proposal.
+  % Skipped: Perhaps mention in the response other ideas from Tim's recent proposal.
 
-  Maybe take out Phyme and R-Monkey.
+  % Done: Maybe take out Phyme and R-Monkey.
 
   Need some algorithmic ideas about multi-motif search.  Maybe
   something about exploiting co-occurrence information.
 
-  Talk about STREAM.
+  % Skipeed: Talk about STREAM.
 
-  %Change title of aim to ``Improved algorithms'' or something like that.
+  %Done: Change title of aim to ``Improved algorithms'' or something like that.
 } % comment
 
 \item {\bf ``But it is not clear how the investigators will encode the
   epigenetic data and integrate them into motif search and discovery
   algorithms, which will be the main components of the aim and may
-  need some expertise in quantitative method development.''}  {\em
-  FIXME[Tim]: Give more details.  Say that we have quantitative method
-  development in these areas (ENCODE, NAR paper, nucleosome
-  positioning, etc.)}
+  need some expertise in quantitative method development.''}  In Aim 2
+  we have added a detailed account of how we intend to encode epigenetic
+  modification data and utilize it in the MEME suite motif discovery and search algorithms.
+  We will encode epigenetic data as position-specific priors.  We will utilize
+  it in motif discovery by replacing the existing uniform prior in \meme\
+  and GLAM2.  For motif search, we will use position-specific priors to
+  compute {\em positerior} ratio scores in place of the current {\em likelihood}
+  ratio scores used by the motif search algorithms in the MEME Suite.
+  To convert epigenetic modification data into position-specific priors,
+  we will use machine learning methods to train predictors of 
+  position-specific priors.  The training data will consist of combined
+  TF occupancy data from a given tissue (the prediction target) and
+  epigenetic modification data for the same tissue (the input to the predictor).
+  We expect hidden Markov models to be most appropriate type of predictor, 
+  but we will test other predictors such as support vector machines.  
+  We have extensive experience with each of these quantitative
+  methods as well as with using the TF occupancy
+  data derived from ChIP-seq experiments, as evidenced by our recent
+  paper in Nucleic Acids Research \cite{Whitington2008}.
 
 \item {\bf ``For Aim 3, existing components to be integrated are
   described, but it is not clear how to connect and integrate the
@@ -1656,7 +1667,8 @@ into account when analyzing DNA sequence data.
 \end{figure}
 
 We recently performed a study that illustrates the usefulness of
-epigenetic data in motif search.  We aimed to test whether histone
+epigenetic data in motif search \cite{Whitington2008}.  
+We aimed to test whether histone
 methylation information is more useful than TSS annotation information
 when applied to the task of \emph{in silico} transcription factor
 binding site (TFBS) prediction.  As an initial comparison of these
@@ -1721,21 +1733,71 @@ ability to select and filter their data sets---both the input sequence
 sets for motif discovery and the sequence databases for motif
 search---on the basis of UCSC data sets.
 
+\cbstart{
 In parallel with this simple filtering approach, we will study the
 best way to encode the myriad types of epigenetic
 data into a form usable by motif-based algorithms.  We suspect that
-encoding the data in the form of priors, as described under Aim 4,
-will provide better specificity than a strict filter.  Probabilistic
-priors have been previously used with predicted nucleosome
-occupancy data to improve motif discovery \cite{narlikar:nucleosome,
-narlikar:nucleosome-guided}.  We will also consider various
-machine-learning approaches such as naive Bayes, probabilistic neural
+encoding the data in the form of position-specific priors, as described under Aim 4,
+will provide better specificity than a strict filter.  
+A position-specific prior specifies, for each position in
+each input sequence, the prior probability that the position is the start of
+a motif.  This information is easily incorporated into the \meme\
+motif discovery algorithm since it uses sequence models that incorporate 
+an implicit (uniform) position-specific prior.  We will simply replace this uniform prior
+with the position-specific prior specified in an input file in the \meme\
+sequence models.  Similarly, we will incorporate position-specific priors
+into motif search algorithms in the MEME suite (e.g., \fimo) by replacing
+the current likelihood ratio scoring function with a posterior ratio
+scoring function.  This new scoring function is well-justified mathematically,
+and will cause sequence positions with higher position-specific prior values
+to be assigned (relatively) higher scores than would be the case using standard
+likelihood ratio (often called ``log-odds'') scoring.
+
+We will explore various ways to create position-specific priors from
+epigenetic data.  The simplest will be to simply scale a single type
+of epigenetic data (e.g., H3K4me3 data) to have the {\em appearance}
+of a prior.  That, is, we scale the data to be between 0 and 1 and
+sum to 1.  A more sophisticated approach we will explore is to 
+{\em learn} a position-specific prior for TF binding sites by
+training an HMM to predict the prior from H3K4me3 data.  Such an
+HMM would have two states--''binding'' and ''non-binding''--that
+would ''emit'' epigenetic modification data.  Standard training
+methods (e.g., Baum-Welch) would be used to learn the transition
+and emission probabilities.  The training data would consist of
+pairs of sequences--state labels and epigenetic modification--
+derived from all available TF ChIP-seq data for a given tissue
+(state labels) and the H3K4me3 data for the same tissue.
+This approach can be extended to utilize multiple types
+of epigenetic information (e.g., H3K4me3 {\em and} H3K27me)
+by making the HMM states have multiple emissions.
+We will also explore
+related machine-learning approaches such as naive Bayes, probabilistic neural
 nets and support vector machines for combining disparate types of
-epigenetic information into a single ``positional prior" for a
-particular genome and tissue type.  We have considerable experience
+epigenetic information into a single position-specific prior.
+We have considerable experience
 with each of these machine learning technologies; e.g.,
 \cite{boden:prediction, yuan:prediction, noble:support, noble:what}.
 
+We will also explore generating {\em discrimative} position-specific
+priors from epigenetic modification data.  To do this, we will first generate
+a simple, epigenetic position-specific prior using one of the methods
+described in the previous paragraph.  Then, we will use this
+prior in conjunction with a partitioning of the sequences into
+two sets, ``positive'' and ``negative''.  Then, following
+a similar approach to one previously used for creating such
+discriminative priors from nucleosome positioning data
+\cite{narlikar:nucleosome, narlikar:nucleosome-guided}, 
+we will create a prior that measures the relative over-abundance
+of $k$-mers in {\em positive} sequence regions with high epigenetic prior score.
+Typically, the sequences will correspond to regulatory regions of genes,
+and the partitioning of the sequences will typically be done
+using microarray or ChIP-chip data.  It is reasonable to assume that
+these two additional sources of information--partitioning of genes and
+epigenetic data--will have a synergistic effect in the discovery of
+motifs, especially transcription factor binding motifs.
+\cbend}
+
+\comment{
 The next step will be to integrate the encoded epigenetic data into
 each of the motif search and motif discovery algorithms in the MEME
 Suite.  If, as we suspect, positional priors can be used to accomplish
@@ -1748,10 +1810,8 @@ patterns with relatively high prior probability in highly ranked
 genes.  This effort will be complementary to other work done under Aim 4,
 where we will have adapted the \meme\ and GLAM2 motif discovery
 algorithms to use ranked lists of sequences without the
-additional use of epigenetic data.  It is reasonable to assume that
-the two additional sources of information--ranking of genes and
-epigenetic data--will have a synergistic effect in the discovery of
-motifs, especially transcription factor binding motifs.
+additional use of epigenetic data.  
+} %comment
 
 Finally, for data sets not supported by UCSC, we will create and
 curate combined epigenetic and sequence databases for use by the MEME
@@ -2000,7 +2060,7 @@ expression motifs that uses this additional
 input only to rank the input sequences \cite{eden:discovering}.
 Although the reported results are extremely promising,
 our initial tests indicate that this approach, based on the hypergeometric
-distribution, is not optimimal and may not generalize well.  We propose
+distribution, is not optimal and may not generalize well.  We propose
 to further explore this approach and its applicability in DNA and protein motif
 discovery by incorporating it into both \meme\ and \clover\ \cite{frith:detection}.
 We will also explore more powerful statistical tests (such as using the rank-sum
@@ -2293,6 +2353,7 @@ testing of new tools and services by the UQ team.
 \cbstart{
 \subsection{Evaluation procedures}
 \label{section:evaluation}
+FIXME[Tim]
 
 {\em N.B. For validation, we can use TRANSFAC, JASPAR, MacIsaac,
   ``ABS: a database of Annotated regulatory Binding Sites from
@@ -2305,7 +2366,21 @@ testing of new tools and services by the UQ team.
   (2005)
 }
 
-FIXME[Tim]
+\paragraph{Automated testing of web applications}
+MEME Suite has included automated testing of its command-line tools for 
+several years now. However, the MEME Suite web applications provide the 
+most user-friendly access to the MEME Suite tools, and we have continued 
+to rely on manual testing. Manual testing is time-consuming and error prone, 
+and while testing frameworks for web applications have lagged, it is now 
+accepted best practice \cite{Morris2003} to automate testing of web forms using frameworks 
+like WWW::Mechanize (http://search.cpan.org/~petdance/WWW-Mechanize-1.54/) 
+and Test-WWW::Mechanize (http://search.cpan.org/dist/Test-WWW-Mechanize/). 
+We will use these frameworks to automate submission of test data to our web 
+applications, and the vetting of the results returned. Automated testing 
+of the MEME Suite web applications will speed up our release process, 
+and provide a simple means for users to verify that their installation 
+of the MEME Suite web applications is working correctly.
+
 \cbend}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -2314,7 +2389,7 @@ FIXME[Tim]
 \subsection{Task list and time table}
 
 \begin{table}
-% FIXME[Tim|Bill]: Add more bullets for Aim 4.
+% FIXME[Bill]: Add more bullets for Aim 4.
 \caption{{\bf Task list and time table.}  Each task is numbered
   according to its specific aim.  Work on each task is indicated in
   the four-year time-line, with ``B'' and ``N'' indicating primary
@@ -2348,8 +2423,11 @@ Aim & Task & \multicolumn{4}{c}{Year}\\
 4 & Improved motif model                             &   & B \\
 4 & Improved priors                                  & B \\
 4 & Discovering motifs in ranked lists               &   &   & B \\
+4 & Scaling \meme\ to large data sets		     & FIXME[Bill] \\
 4 & Phyme                                            &   &   & N & N \\
-4 & RMONKEY                                          &   & N \\
+4 & Identifying the role of DNA motifs		     &   &   & B \\
+4 & Improved motif search--position-specific priors  & B \\ 
+4 & Improved motif search--BLS  		     &   & B \\ 
 \hline
 5 & User support         & BN & BN & BN & BN \\
 6 & Documentation        & BN & BN & BN & BN \\
