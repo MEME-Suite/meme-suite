@@ -528,74 +528,46 @@ Responses to specific comments from individual critiques follow.
   the reviewers.  We had initially refrained from describing any novel
   algorithms in the original proposal because we understood the
   Funding Opportunity Announcement to restrict us primarily to
-  software engineering enhancements. However, following the
-  reviewers' advice, we now propose several
-  novel algorithms and algorithmic enhancements under Aims 2 and 4. 
-  Under Aim 2, we propose
-  the development of methods for creating position-specific
-  priors from multiple sources of epigenetic information.
-  Under Aim 4,
-  the proposed innovations 
-  include the use of improved statistical objective functions for discovering
-  DNA {\em and} protein motifs; the use of new statistical tests (e.g., rank-sum test)
-  for motif discovery in ranked lists; the incorporation of general
-  background knowledge (including epigenetic modification data) into
-  motif {\em search} (database scanning) via position-specific priors and
-  a novel score function; developing a new, conservation-based 
-  motif search algorithm that allows loss and drift of DNA signals;
-  an extension of \gomo, our motif role identification tool, to utilize
+  software engineering enhancements. However, following the reviewers'
+  advice, we now propose several novel algorithms and algorithmic
+  enhancements under Aims 2 and 4.  Under Aim 2, we propose the
+  development of methods for creating position-specific priors from
+  multiple sources of epigenetic information.  Under Aim 4, the
+  proposed innovations include the use of improved statistical
+  objective functions for discovering DNA {\em and} protein motifs;
+  the use of new statistical tests (e.g., rank-sum test) for motif
+  discovery in ranked lists; the incorporation of general background
+  knowledge (including epigenetic modification data) into motif {\em
+    search} (database scanning) via position-specific priors and a
+  novel score function; developing a new, conservation-based motif
+  search algorithm that allows loss and drift of DNA signals, and an
+  extension of \gomo, our motif role identification tool, to utilize
   comparative genomics.
-
-\comment{
-  Better conservation priors than Hartemink.  Using a rank sum
-  statistic.  Generalize to a hypergeometric test.  
-  Could also do this with an epigenetic score.  
-  Argue that we can combine epigenetic plus conservation.
-
-  % Skipped: Talk about integrating expression data and epigenetic data into a
-  % regression model.  Bussemaker looks for motifs by calculating
-  % a score for each sequence in his data set.  Add a term for an
-  % epigenetic score into the regression.  How do you account
-  % simultaneously for activators and repressors?  Epigenetic effect is
-  % a multiplier.  Maybe it's not an additive model, or (better) use an
-  % epigenetic prior.
-
-  Making MEME work for megabase sized data sets [Bill].
-
-  % Skipped: Perhaps mention in the response other ideas from Tim's recent proposal.
-
-  % Done: Maybe take out Phyme and R-Monkey.
-
-  Need some algorithmic ideas about multi-motif search.  Maybe
-  something about exploiting co-occurrence information.
-
-  % Skipeed: Talk about STREAM.
-
-  %Done: Change title of aim to ``Improved algorithms'' or something like that.
-} % comment
 
 \item {\bf ``But it is not clear how the investigators will encode the
   epigenetic data and integrate them into motif search and discovery
   algorithms, which will be the main components of the aim and may
   need some expertise in quantitative method development.''}  In Aim 2
-  we have added a detailed account of how we intend to encode epigenetic
-  modification data and utilize it in the MEME suite motif discovery and search algorithms.
-  We will encode epigenetic data as position-specific priors.  We will utilize
-  it in motif discovery by replacing the existing uniform prior in \meme\
-  and GLAM2.  For motif search, we will use position-specific priors to
-  compute {\em positerior} ratio scores in place of the current {\em likelihood}
+  we have added a detailed account of how we intend to encode
+  epigenetic modification data and use it in the MEME suite motif
+  discovery and search algorithms.  We will encode epigenetic data as
+  position-specific priors.  We will use it in motif discovery by
+  replacing the existing uniform prior in \meme\ and GLAM2.  For motif
+  search, we will use position-specific priors to compute {\em
+    positerior} ratio scores in place of the current {\em likelihood}
   ratio scores used by the motif search algorithms in the MEME Suite.
-  To convert epigenetic modification data into position-specific priors,
-  we will use machine learning methods to train predictors of 
-  position-specific priors.  The training data will consist of combined
-  TF occupancy data from a given tissue (the prediction target) and
-  epigenetic modification data for the same tissue (the input to the predictor).
-  We expect hidden Markov models to be most appropriate type of predictor, 
-  but we will test other predictors such as support vector machines.  
-  We have extensive experience with each of these quantitative
-  methods as well as with using the TF occupancy
-  data derived from ChIP-seq experiments, as evidenced by our recent
-  paper in Nucleic Acids Research \cite{Whitington2008}.
+  To convert epigenetic modification data into position-specific
+  priors, we will use machine learning methods to train predictors of
+  position-specific priors.  The training data will consist of
+  combined TF occupancy data from a given tissue (the prediction
+  target) and epigenetic modification data for the same tissue (the
+  input to the predictor).  We expect hidden Markov models to be most
+  appropriate type of predictor, but we will test other predictors
+  such as support vector machines.  We have extensive experience with
+  each of these quantitative methods as well as with using the TF
+  occupancy data derived from ChIP-seq experiments, as evidenced by
+  our recent paper in {\em Nucleic Acids Research}
+  \cite{whitington:high-throughput}.
 
 \item {\bf ``For Aim 3, existing components to be integrated are
   described, but it is not clear how to connect and integrate the
@@ -711,25 +683,6 @@ to predict which genes are regulated by a given transcription factor
 \cite{bailey:searching} and the presence of functional motifs in
 proteins \cite{snijder:unique}.
 
-\begin{figure}[h]
-\centering
-\begin{tabular}{c|cccccc|}
-\multicolumn{1}{c}{} & 1 & 2& 3 & 4 & 5 & \multicolumn{1}{c}{6} \\	
-\cline{2-7}
-{\tt A} & $P_{A,1}$ & $P_{A,2}$ & $P_{A,3}$ & $P_{A,4}$ & $P_{A,5}$ & $P_{A,6}$ \\
-{\tt C} & $P_{C,1}$ & $P_{C,2}$ & $P_{C,3}$ & $P_{C,4}$ & $P_{C,5}$ & $P_{C,6}$ \\
-{\tt G} & $P_{G,1}$ & $P_{G,2}$ & $P_{G,3}$ & $P_{G,4}$ & $P_{G,5}$ & $P_{G,6}$ \\
-{\tt T} & $P_{T,1}$ & $P_{T,2}$ & $P_{T,3}$ & $P_{T,4}$ & $P_{T,5}$ & $P_{T,6}$ \\
-\cline{2-7}
-\end{tabular}
-\centering
-\caption{{\bf Representation of a motif as a position-specific
-probability matrix.}  The example models motifs of length 6.  Each
-column gives the probability distribution over letters A, C, G and T
-in the corresponding position of the motif.  }
-\label{fig:motif}
-\end{figure}
-
 \subsection{Motif discovery}
 \label{section:discovery}
 
@@ -737,19 +690,13 @@ The tools in the MEME Suite use probabilistic models to represent
 motifs and sequences containing motifs.  For example, a DNA motif is
 represented by a ``position-specific probability matrix'' (PSPM) that
 specifies the probability of each of the four DNA nucleotides in each
-position of the motif (see Figure~\ref{fig:motif}).  Under this model,
-the probability of an occurrence of a motif is the product of the
-probabilities of each of the letters it contains:
+position of the motif.  Under this model, the probability of an
+occurrence of a motif is the product of the probabilities of each of
+the letters it contains:
 \begin{eqnarray}
 \label{eqn:motif_prob}
 p(x_1 x_2 \dots x_w) = \prod_{i=1}^w P_{x_i, i}.
 \end{eqnarray}
-For example, the probability of the sequence {\tt TATATT} would be
-$$
-p(\mbox{\tt TATATT}) = P_{T, 1} P_{A, 2} P_{T, 3} P_{A, 4} P_{T, 5} P_{T, 6}
-$$
-under the model given in Figure~\ref{fig:motif}.
-
 The PSPM motif representation has the power to model both degenerate
 (allowing mutations) and non-degenerate motifs.  For modeling protein
 or DNA binding sites, this representation has a natural connection to
@@ -831,6 +778,7 @@ described for discovering arbitrarily gapped motifs, as the
 
 \begin{table}
 \centering
+\scriptsize
 \begin{tabular}{lcccccccccp{1.0in}}
 \\[1in]
 Method & 
@@ -1283,9 +1231,9 @@ motifs.
 \begin{center}
 \begin{tabular}{ll}
 {\bf MEME Suite users} & {\bf MEME Suite runs} \\
-\includegraphics[width=3in]{plot-usage.users.meme.eps}
+\includegraphics[width=2in]{plot-usage.users.meme.eps}
  &
-\includegraphics[width=3in]{plot-usage.runs.meme.eps}
+\includegraphics[width=2in]{plot-usage.runs.meme.eps}
  \\
 A & B \\
 \end{tabular}
@@ -1296,8 +1244,7 @@ A & B \\
 
 The tools in the \meme\ Suite are already familiar to thousands of
 biologists due partly to their availability as free web services.
-\meme\ is available as a free service via the web ({\tt
-http://meme.nbcr.net}), running on a supercomputer at the San Diego
+\meme\ is available as a free service via the web (\url{http://meme.nbcr.net}), running on a supercomputer at the San Diego
 Supercomputer Center (SDSC).  
 The SDSC server has been extremely popular.
 Since 1996, the number of different users running \meme\ jobs on the
@@ -1484,7 +1431,7 @@ UCSC Genome Browser.
 
 \begin{figure}
 \centering
-\includegraphics[width=4in]{p53.eps}
+\includegraphics[width=3in]{p53.eps}
 \caption{{\bf Sample UCSC Genome Browser output.} The figure shows the
   location of a p53 binding site, identified using the JASPAR matrix
   and the FIMO search tool.  The genomic context includes the
@@ -1596,24 +1543,6 @@ and make them available for searching by Tomtom as well.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Specific aim 2: Integrating epigenetic resources}
 
-\begin{table}
-\centering
-\begin{tabular}{ll}
-Phenomenon & Citation \\
-\hline
-Promoters & \cite{barrera:genome} \\
-Methylation & \cite{zhang:genome} \\
-Histone modifications & \cite{mikkelsen:genome, schubeler:histone} \\
-DNaseI hypersensitivity & \cite{sabo:genome-scale, crawford:dnase-chip,
-xi:identification}  \\
-TF binding & \cite{kim:analysis} \\
-Nucleosome positioning & \cite{yuan:genome, ozsolak:high} \\
-\end{tabular}
-\caption{{\bf Recently described high throughput genomic and
-  epigenomic data sets relevant to DNA-protein interaction.}
-  \label{table:high}}
-\end{table}
-
 For the analysis of DNA sequences, the MEME Suite is most useful in
 the characterization of transcription factor binding sites.  Although
 the PSPM described in Section~\ref{section:discovery} approximates the
@@ -1629,10 +1558,15 @@ elements. The modifications that are most clearly linked to promoter
 and/or enhancer function are histone acetylation (on various residues
 of multiple histones), H3K4me, H3K27me, H3K9me, K3K20me, and
 replacement of H2A with variant histone, H2A.Z \cite{barski:high,
-kouzarides:chromatin}.  Recently, multiple genomic and epigenomic
+  kouzarides:chromatin}.  Recently, multiple genomic and epigenomic
 high-throughput data sets have become available that shed light on
-these phenomena (Table~\ref{table:high}).  In particular, analyses of
-DNaseI hypersensitive sites and histone modifications will allow us to
+these phenomena, including assays for promoters \cite{barrera:genome},
+methylation \cite{zhang:genome}, histone modifications
+\cite{mikkelsen:genome, schubeler:histone}, DNaseI hypersensitivity
+\cite{sabo:genome-scale, crawford:dnase-chip, xi:identification}, TF
+binding \cite{kim:analysis} and nucleosome positioning
+\cite{yuan:genome, ozsolak:high}.  In particular, analyses of DNaseI
+hypersensitive sites and histone modifications will allow us to
 catalog systematically essentially all regulatory regions in the human
 genome.  What is more, these datasets are tissue-specific, allowing
 transcriptional regulation to be studied at a much finer level of
@@ -1651,8 +1585,8 @@ into account when analyzing DNA sequence data.
 \begin{figure}
 \centering
 \begin{tabular}{ll}
-\includegraphics[width=3.5in]{K4_Dist_Filtering_Comparison_klf4.eps}
-& \includegraphics[width=3.5in]{KnownGene_Comparison_Klf4.eps} \\
+\includegraphics[width=2.5in]{K4_Dist_Filtering_Comparison_klf4.eps}
+& \includegraphics[width=2.5in]{KnownGene_Comparison_Klf4.eps} \\
 {\bf A} & {\bf B} \\
 \end{tabular}
 \caption {{\bf Improvement in TFBS prediction by H3K4me3 signal
@@ -1667,7 +1601,7 @@ into account when analyzing DNA sequence data.
 \end{figure}
 
 We recently performed a study that illustrates the usefulness of
-epigenetic data in motif search \cite{Whitington2008}.  
+epigenetic data in motif search \cite{whitington:high-throughput}.  
 We aimed to test whether histone
 methylation information is more useful than TSS annotation information
 when applied to the task of \emph{in silico} transcription factor
@@ -1783,35 +1717,19 @@ priors from epigenetic modification data.  To do this, we will first generate
 a simple, epigenetic position-specific prior using one of the methods
 described in the previous paragraph.  Then, we will use this
 prior in conjunction with a partitioning of the sequences into
-two sets, ``positive'' and ``negative''.  Then, following
+two sets, ``positive'' and ``negative''.  Following
 a similar approach to one previously used for creating such
 discriminative priors from nucleosome positioning data
 \cite{narlikar:nucleosome, narlikar:nucleosome-guided}, 
 we will create a prior that measures the relative over-abundance
 of $k$-mers in {\em positive} sequence regions with high epigenetic prior score.
 Typically, the sequences will correspond to regulatory regions of genes,
-and the partitioning of the sequences will typically be done
+and the partitioning of the sequences will be done
 using microarray or ChIP-chip data.  It is reasonable to assume that
 these two additional sources of information--partitioning of genes and
 epigenetic data--will have a synergistic effect in the discovery of
 motifs, especially transcription factor binding motifs.
 \cbend}
-
-\comment{
-The next step will be to integrate the encoded epigenetic data into
-each of the motif search and motif discovery algorithms in the MEME
-Suite.  If, as we suspect, positional priors can be used to accomplish
-this goal, then the integration will be greatly facilitated by work in
-the first year done under Aim 4.  For motif discovery from data
-sources that rank genes (e.g., microarray or ChIP-chip data), we will
-create a discriminative prior for each input set of sequences using
-the priors designed for motif search (above) to detect sequence
-patterns with relatively high prior probability in highly ranked
-genes.  This effort will be complementary to other work done under Aim 4,
-where we will have adapted the \meme\ and GLAM2 motif discovery
-algorithms to use ranked lists of sequences without the
-additional use of epigenetic data.  
-} %comment
 
 Finally, for data sets not supported by UCSC, we will create and
 curate combined epigenetic and sequence databases for use by the MEME
@@ -2051,7 +1969,7 @@ predict histone modifications, will also be extremely powerful.
 
 Most motif discovery algorithms, including \meme, treat the sequences
 in their input equally.  The exceptions are regression-based algorithms
-\cite{Bussemaker2001,Liu2002,Conlon2003} that require the additional input of a score (such as 
+\cite{bussemaker:regulatory, liu:algorithm, conlon:integrating} that require the additional input of a score (such as 
 a measure of gene expression or peak height in a ChIP-chip or ChIP-seq
 experiment)
 to be given with each input sequence.
@@ -2151,7 +2069,7 @@ as described above (``Improved priors'').
  
 Our second innovation in motif search will be to provide the first
 practical implementation of a motif search approach that utilizes
-conservation information called ``BLS'' (branch-length-sum) \cite{Kheradpour}.
+conservation information called ``BLS'' (branch-length-sum) \cite{kheradpour:reliable}.
 This approach searches multiple alignments of orthologous DNA
 sequences for conserved occurrences of a motif (typically a TF binding site motif).
 The approach has been reported to provide marked improvements in
@@ -2366,20 +2284,21 @@ FIXME[Tim]
   (2005)
 }
 
+\sloppypar{
 \paragraph{Automated testing of web applications}
-MEME Suite has included automated testing of its command-line tools for 
+The MEME Suite has included automated testing of its command-line tools for 
 several years now. However, the MEME Suite web applications provide the 
 most user-friendly access to the MEME Suite tools, and we have continued 
-to rely on manual testing. Manual testing is time-consuming and error prone, 
+to rely on manual testing for thes tools. Manual testing is time-consuming and error prone, 
 and while testing frameworks for web applications have lagged, it is now 
-accepted best practice \cite{Morris2003} to automate testing of web forms using frameworks 
-like WWW::Mechanize (http://search.cpan.org/~petdance/WWW-Mechanize-1.54/) 
-and Test-WWW::Mechanize (http://search.cpan.org/dist/Test-WWW-Mechanize/). 
+accepted best practice \cite{morris:letter} to automate testing of web forms using frameworks 
+like WWW::Mechanize (\url{http://search.cpan.org/~petdance/WWW-Mechanize-1.54/}) 
+and Test-WWW::Mechanize (\url{http://search.cpan.org/dist/Test-WWW-Mechanize/}). 
 We will use these frameworks to automate submission of test data to our web 
 applications, and the vetting of the results returned. Automated testing 
-of the MEME Suite web applications will speed up our release process, 
-and provide a simple means for users to verify that their installation 
-of the MEME Suite web applications is working correctly.
+of the MEME Suite web applications will speed up our release process 
+and provide a simple means for users to verify that the installation 
+of the MEME Suite web applications is working correctly.}
 
 \cbend}
 
@@ -2421,13 +2340,13 @@ Aim & Task & \multicolumn{4}{c}{Year}\\
 \hline
 4 & Improved objective functions for motif discovery & B  \\
 4 & Improved motif model                             &   & B \\
-4 & Improved priors                                  & B \\
+4 & Improved priors                                  & BN & BN \\
 4 & Discovering motifs in ranked lists               &   &   & B \\
-4 & Scaling \meme\ to large data sets		     & FIXME[Bill] \\
 4 & Phyme                                            &   &   & N & N \\
-4 & Identifying the role of DNA motifs		     &   &   & B \\
-4 & Improved motif search--position-specific priors  & B \\ 
+4 & Improved motif search--position-specific priors  & BN \\ 
 4 & Improved motif search--BLS  		     &   & B \\ 
+4 & Identifying the role of DNA motifs		     &   &   & B \\
+4 & Scaling \meme\ to large data sets		     & N & N & N & N \\
 \hline
 5 & User support         & BN & BN & BN & BN \\
 6 & Documentation        & BN & BN & BN & BN \\
