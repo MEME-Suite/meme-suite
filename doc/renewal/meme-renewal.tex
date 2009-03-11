@@ -560,7 +560,7 @@ Responses to specific comments from individual critiques follow.
   We will encode epigenetic data as position-specific priors.  We will utilize
   it in motif discovery by replacing the existing uniform prior in \meme\
   and \glam.  For motif search, we will use position-specific priors to
-  compute {\em positerior} ratio scores in place of the current {\em likelihood}
+  compute {\em posterior} ratio scores in place of the current {\em likelihood}
   ratio scores used by the motif search algorithms in the MEME Suite.
   To convert epigenetic modification data into position-specific
   priors, we will use machine learning methods to train predictors of
@@ -874,7 +874,7 @@ Method &
 \rdg{PWM representation} &
 \rdg{DNA and protein} &
 \rdg{No motif width specified} &
-\rdg{Allows arbitary gaps} &
+\rdg{Allows arbitrary gaps} &
 \rdg{Interactive} &
 \rdg{Markup language output} &
 \rdg{Sequence search tools} &
@@ -1444,7 +1444,7 @@ then the MEME Suite output will provide links to the genomic
 coordinates of the resulting motifs.  Figure~\ref{figure:ucsc}
 illustrates what such a display might look like.  The figure shows the
 location of a p53 binding site on chromosome 5.  The various tracks
-displayed on the browser show that this site appears in nonrepetitive
+displayed on the browser show that this site appears in non-repetitive
 DNA immediately upstream of the Refseq gene UQCRQ. The site is
 adjacent to a conserved noncoding sequence and in the middle of a
 DNaseI hypersensitive site that is active in CaCo2, GM and SKnSH cell
@@ -1606,7 +1606,7 @@ Suite tools \fimo\ and \mast) and filtered the results using histone 3
 lysine 4 trimethylation data (H3K4me3) for mouse embryonic stem (ES)
 cells \cite{mikkelsen:genome}.  For each base pair in the genome, we
 computed the PWM score, and we used the H3K4me3
-methlyation level or the distance to the nearest, annotated
+methylation level or the distance to the nearest, annotated
 transcription start site to exclude unlikely binding sites.  As a gold
 standard, we used high-throughput ChIP data for Klf4 binding in mouse
 ES cells \cite{jiang:core}.
@@ -1706,7 +1706,7 @@ We have considerable experience
 with each of these machine learning technologies; e.g.,
 \cite{boden:prediction, yuan:prediction, noble:support, noble:what}.
 
-We will also explore generating {\em discrimative} position-specific
+We will also explore generating {\em discriminative} position-specific
 priors from epigenetic modification data.  To do this, we will first generate
 a simple, epigenetic position-specific prior using one of the methods
 described in the previous paragraph.  Then, we will use this
@@ -1880,7 +1880,7 @@ occurrences to be compared.
 Keich and colleagues have recently claimed that the incomplete
 likelihood ratio could be directly used with results superior
 to those using \meme's function \cite{ng:apples}.  We will
-incoporate this function into \meme\ and evaluate it for both DNA
+incorporate this function into \meme\ and evaluate it for both DNA
 and protein motifs.
 
 The approximation currently used by \meme\ for
@@ -1925,7 +1925,7 @@ For instance, a discriminative prior can be trained
 to favor DNA ``words" that are predicted to be less occupied by nucleosomes in sets
 of sequences bound to a TF than in sequences that are not bound.
 The current best algorithm for predicting TF motifs in yeast ChIP-chip data, 
-PRIORITY-DN \cite{narlikar:nucleosome-guided}, uses such a disriminative,
+PRIORITY-DN \cite{narlikar:nucleosome-guided}, uses such a discriminative,
 position-specific prior.
 Adding position-specific priors to \meme\ is an extremely modular approach,
 since it decouples motif discovery from the process of extracting and combining
@@ -1947,7 +1947,7 @@ We will also create software for generating position-specific priors from
 epigenetic modification data (e.g., histone methylation data).  We will develop
 algorithms for combining multiple types of modification data (e.g., H3K4me3 and
 H3K27me3 data) into a single prior.  We will also follow an approach
-similar to that of \cite{narlikar:informative} to create discrimative priors
+similar to that of \cite{narlikar:informative} to create discriminative priors
 from epigenetic data combined with conservation data.
 Bill Noble's lab has developed SVM-based
 nucleosome positioning models for yeast \cite{peckham:nucleosome} and
