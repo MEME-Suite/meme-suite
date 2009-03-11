@@ -239,9 +239,8 @@ usability and interoperability of the MEME Suite, (2) to expand the
 MEME Suite to handle epigenetic data regarding histone modifications,
 methylation, nucleosome positioning and DNaseI hypersensitive sites,
 (3) to integrate a variety of existing motif-based software tools into
-the MEME Suite, (4) to augment the algorithms used by the MEME Suite
-with proven enhancements, and (5) to continue to improve our user
-support services.
+the MEME Suite, (4) to improve the algorithms used by the MEME Suite,
+and (5) to continue to improve our user support services.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
@@ -299,11 +298,11 @@ mechanisms of human disease.
 
 \meme\ \cite{bailey:fitting} finds motifs in unaligned collections of
 DNA and sequence motifs.  Initially described in 1994, \meme\ has been
-continually maintained and improved in the ensuing 14 years
+continually maintained and improved in the ensuing 15 years
 \cite{bailey:value, bailey:discovering2, bailey:meme} and is now
 probably the most widely used motif discovery tool, with a total of
 1676 citations in Google Scholar and 800 users per month submitting
-over 200 queries per day to the \meme\ web service in 2007.
+over 200 queries per day to the \meme\ web service.
 \meme\ has been used to discover novel motifs encoding many types of
 biological signals including transcription factor binding sites
 \cite{johnson:genome, macisaac:hypothesis, harbison:transcriptional},
@@ -354,7 +353,7 @@ facilitate achieving this goal.  For example, we intend to update the
 MEME Suite tools to use new high-throughput epigenetic data that is
 rapidly becoming available as a complement to sequence data in
 sequence motif discovery and motif search.  In the original project,
-we introduced a high degree of code-sharing among the tools, and this
+we introduced a high degree of code sharing among the tools, and this
 shared code will make it much easier to add the use of auxiliary
 information sources (e.g., histone modification data) to all of the
 tools simultaneously.  In addition, in the realm of motif discovery
@@ -363,21 +362,20 @@ authors.  Unfortunately for biologists, in many cases the new
 algorithms are far less available and easy to use than the algorithms
 in the MEME Suite, nor are the results of these new algorithms as
 easily used in subsequent motif searches.  We have identified numerous
-enhancements of this kind that we will incorporate into the
-\meme\ Suite motif discovery algorithms, thus leveraging the recent
-investment in the user interfaces, web servers and interoperability of
-the MEME Suite tools, making these advances quickly available to
-biologists.  We have also identified a number of
+enhancements of this kind, and we propose a variety of novel
+algorithmic enhancements as well.  We will incorporate these
+algorithms into the \meme\ Suite motif discovery algorithms, thus
+leveraging the recent investment in the user interfaces, web servers
+and interoperability of the MEME Suite tools, making these advances
+quickly available to biologists.  We have also identified a number of
 independently-developed sequence analysis tools that are complementary
 to those of the MEME Suite.  We will work with their authors to make
 them interoperable with the MEME Suite tools, and we will add direct
 connections to and from these external tools to the MEME Suite web
-interface.  The web server architecture and standards that we
-implemented in the original project will make this task relatively
-easy.  These and further software engineering improvements that we
-intend to add will greatly expand the usefulness to biologists of the
-MEME Suite tools as well as that of the external tools that we will
-integrate into the suite.
+interface.  These and further software engineering improvements that
+we intend to add will greatly expand the usefulness to biologists of
+the MEME Suite tools as well as that of the external tools that we
+will integrate into the suite.
 
 This renewal proposal focuses on the following five specific aims:
 
@@ -442,7 +440,7 @@ This renewal proposal focuses on the following five specific aims:
   We will improve the motif {\em search} capabilities of the MEME Suite
   by allowing the incorporation of non-sequence (e.g., epigenetic modification)
   data and improved use of conservation information.  Firstly,
-  we will extend the \fimo\ algorithm to utilize non-sequence data via
+  we will extend the \fimo\ algorithm to use non-sequence data via
   position-specific priors in a way analogous to \meme.
   Secondly, we will extend the \motiph\ algorithm to utilize a new
   scoring function that allows the loss and ``drift'' of motif instances
@@ -508,7 +506,7 @@ Responses to specific comments from individual critiques follow.
   recent advances in motif discovery and search into the \meme\ Suite
   tools, will provide enormous benefit to biologists.  This work also
   addresses two primary research objectives stated in the Funding
-  Opportunity Announcement--assuring the availability and continued
+  Opportunity Announcement: assuring the availability and continued
   usefulness of existing software and increasing the interoperability
   among different software packages.  We feel, therefore, that
   incorporating proven algorithmic improvements and increasing the
@@ -548,7 +546,7 @@ Responses to specific comments from individual critiques follow.
     search} (database scanning) via position-specific priors and a
   novel score function; developing a new, conservation-based motif
   search algorithm that allows loss and drift of DNA signals, and an
-  extension of \gomo, our motif role identification tool, to utilize
+  extension of \gomo, our motif role identification tool, to use
   comparative genomics.
 
 \item {\bf ``But it is not clear how the investigators will encode the
@@ -556,8 +554,8 @@ Responses to specific comments from individual critiques follow.
   algorithms, which will be the main components of the aim and may
   need some expertise in quantitative method development.''}  In Aim 2
   we have added a detailed account of how we intend to encode epigenetic
-  modification data and utilize it in the MEME Suite motif discovery and search algorithms.
-  We will encode epigenetic data as position-specific priors.  We will utilize
+  modification data and use it in the MEME Suite motif discovery and search algorithms.
+  We will encode epigenetic data as position-specific priors.  We will use
   it in motif discovery by replacing the existing uniform prior in \meme\
   and \glam.  For motif search, we will use position-specific priors to
   compute {\em posterior} ratio scores in place of the current {\em likelihood}
@@ -1670,7 +1668,7 @@ will provide better specificity than a strict filter.
 A position-specific prior specifies, for each position in
 each input sequence, the prior probability that the position is the start of
 a motif.  This information is easily incorporated into the \meme\
-motif discovery algorithm since it uses sequence models that incorporate 
+motif discovery algorithm since \meme\ uses sequence models that incorporate 
 an implicit (uniform) position-specific prior.  We will simply replace this uniform prior
 with the position-specific prior specified in an input file in the \meme\
 sequence models.  Similarly, we will incorporate position-specific priors
@@ -1688,14 +1686,15 @@ of a prior.  That, is, we scale the data to be between 0 and 1 and
 sum to 1.  A more sophisticated approach we will explore is to 
 {\em learn} a position-specific prior for TF binding sites by
 training an HMM to predict the prior from H3K4me3 data.  Such an
-HMM would have two states--''binding'' and ''non-binding''--that
+HMM would have two states---''binding'' and ''non-binding''---that
 would ''emit'' epigenetic modification data.  Standard training
 methods (e.g., Baum-Welch) would be used to learn the transition
 and emission probabilities.  The training data would consist of
-pairs of sequences--state labels and epigenetic modification--
-derived from all available TF ChIP-seq data for a given tissue
+pairs of sequences---state labels and epigenetic
+modification---derived from all available TF ChIP-seq data for a given
+tissue
 (state labels) and the H3K4me3 data for the same tissue.
-This approach can be extended to utilize multiple types
+This approach can be extended to use multiple types
 of epigenetic information (e.g., H3K4me3 {\em and} H3K27me)
 by making the HMM states have multiple emissions.
 We will also explore
