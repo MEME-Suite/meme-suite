@@ -8,7 +8,7 @@ FIGURES = align-logo.eps \
 	lmo2_pfaat.epsi \
 	glam2.motif.new.eps \
 	plot-usage.users.meme.eps \
-	plot-usage.runs.meme.eps \
+	plot-usage.users.glam2.eps \
 	p53.eps \
 	K4_Dist_Filtering_Comparison_klf4.eps \
 	KnownGene_Comparison_Klf4.eps \
