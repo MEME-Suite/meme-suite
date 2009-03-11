@@ -588,7 +588,7 @@ Responses to specific comments from individual critiques follow.
   this concern, we have added Section~\ref{section:evaluation}
   outlining the strategies that we will employ for evaluating the
   predictive accuracy of the methodological improvements made in Aims
-  2-4.  In addition, we will be expanding our smoke tests and adding
+  2 and 4.  In addition, we will be expanding our ``smoke'' tests and adding
   automated testing of the web interface to ensure the correctness of
   the software improvements made during Aim 1.
 
@@ -1618,11 +1618,11 @@ methylation information is more useful than TSS annotation information
 when applied to the task of \emph{in silico} transcription factor
 binding site (TFBS) prediction.  As an initial comparison of these
 types of information, we predicted Klf4 TFBSs in the mouse genome
-using a standard position weight matrix approach (as used in MEME
+using a standard position weight matrix (PWM) approach (as used in MEME
 Suite tools \fimo\ and \mast) and filtered the results using histone 3
 lysine 4 trimethylation data (H3K4me3) for mouse embryonic stem (ES)
 cells \cite{mikkelsen:genome}.  For each base pair in the genome, we
-computed the position weight matrix score, and we used the H3K4me3
+computed the PWM score, and we used the H3K4me3
 methlyation level or the distance to the nearest, annotated
 transcription start site to exclude unlikely binding sites.  As a gold
 standard, we used high-throughput ChIP data for Klf4 binding in mouse
@@ -2282,18 +2282,58 @@ testing of new tools and services by the UQ team.
 \cbstart{
 \subsection{Evaluation procedures}
 \label{section:evaluation}
-FIXME[Tim]
 
-{\em N.B. For validation, we can use TRANSFAC, JASPAR, MacIsaac,
-  ``ABS: a database of Annotated regulatory Binding Sites from
-  orthologous promoters''
-  (\url{http://genome.crg.cat/datasets/abs2005/index.html}, or the
-  nonredundant set of TRANSFAC motifs that are over-represented in
-  promoters and UTRs, which are in Supplementary Table 1 of Xie et
-  al. Systematic discovery of regulatory motifs in human promoters and
-  3' UTRs by comparison of several mammals., Nature 434, 338-345
-  (2005)
-}
+In Aims 2 and 4 we describe numerous improvements in motif discovery and search
+that we will implement in the MEME Suite tools.
+We will measure the accuracy of the MEME Suite tools before and after
+each of the modifications to insure that they indeed improve
+their accuracy and applicability.  We will also compare the modified
+tools with existing methods to insure that they are state-of-the-art.
+
+To evaluate motif discovery and search tools, we will use two basic
+approaches.  Where possible, we will use ``gold standards''---large sets of
+known motifs or known TF binding sites---and measure the ability of
+the tools to correctly discover motifs in sets of sequences or to accurately
+predict binding sites when scanning genomic sequences.  Where such sets do not
+exist or where their use would cause misleading results, we will use
+alternative approaches based on cross-validation (motif discovery)
+or based on estimating null score distributions (motif search).
+
+We will use motif sets from TRANSFAC \cite{wingender:towards}, 
+JASPAR \cite{sandelin:jaspar} and the 
+MacIsaac Yeast Regulatory Map \cite{macisaac:improved} 
+to evaluate improvements in motif discovery.
+We will measure the accuracy with which different algorithms
+discover TFBS motifs in sets of sequences ChIP-chip 
+experiments (e.g., \cite{harbison:transcriptional}) by verifying that the
+discovered motifs match the correct motifs in the gold standard motif sets.
+Well established protocols \cite{narlikar:informative} exist for doing this.
+
+We will also develop a new protocol to allow 
+ChIP-seq data (e.g. \cite{Chen2008}) to be used for evaluating 
+motif discovery algorithms.  In a cross-validation setting, we will
+measure the correlation between the ChIP-seq fold-enrichment scores
+of genomic loci and the PWM scores assigned 
+to the loci by the discovered motif.  A large Pearson correlation coefficient 
+(or Spearman rank correlation coefficient) indicates that the motif 
+correctly corresponds to the loci bound in the ChIP experiment.  The
+correlation coefficient will be used as the figure of merit for
+comparing different motif discovery algorithms.
+
+For evaluating motif search algorithms, we will create gold standards
+of TF binding sites using an approach we recently developed
+\cite{whitington:high-throughput} that uses ChIP-seq data.  As in 
+that work, we will evaluate search algorithms by measuring their
+true positive prediction rate as a function of the number of false
+positive predictions (as in the ROC-like curves shown above in 
+Figure~\ref{fig:k4_perform}).  For transcription factor
+motifs where ChIP-seq data is not available, we will estimate
+the null score distribution and plot the (expected) number of 
+true positive predictions as a function of the (expected)
+false discovery rate.  To create the null score distribution,
+we will use filtered sets of column-shuffled versions of the
+actual TF binding site motif, generated as described in
+Kheradpour {\em et al.} \cite{kheradpour:reliable}.
 
 \sloppypar{
 \paragraph{Automated testing of web applications}
