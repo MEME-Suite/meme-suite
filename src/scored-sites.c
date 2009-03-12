@@ -261,8 +261,9 @@ void convert_pvalues_to_qvalues
   }
 
   // Convert them to q-values.
-  compute_qvalues(FALSE, 
-		  TRUE, 
+  compute_qvalues(FALSE, // Don't stop with FDR.
+		  TRUE, // Don't estimate pi-zero.
+		  NULL, // Don't store pi-zero in a file.
 		  NUM_BOOTSTRAPS,
 		  NUM_BOOTSTRAP_SAMPLES,
 		  NUM_LAMBDA,
