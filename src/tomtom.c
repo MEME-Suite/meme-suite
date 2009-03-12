@@ -259,8 +259,9 @@ static void convert_tomtom_p_to_q
   ARRAY_T* pvalues = get_object_list_scores(output_list);
 
   // Convert p-values to q-values.
-  compute_qvalues(FALSE,
-		  TRUE,
+  compute_qvalues(FALSE, // Don't stop with FDR.
+		  TRUE,  // Estimate pi-zero.
+		  NULL, // Don't store pi-zero in a file.
 		  NUM_BOOTSTRAPS,
 		  NUM_BOOTSTRAP_SAMPLES,
 		  NUM_LAMBDA,
