@@ -826,9 +826,9 @@ int bls_score_sequence_in_alignment(
   set_cisml_site_pvalue_cutoff(cisml, pthresh);
 
   // Duplicate the above if we need to do inverse scans as well
-  SCANNED_SEQUENCE_T **inverse_single_seq_scans;
-  PATTERN_T *inverse_pat;
-  CISML_T *inverse_cisml;
+  SCANNED_SEQUENCE_T **inverse_single_seq_scans = NULL;
+  PATTERN_T *inverse_pat = NULL;
+  CISML_T *inverse_cisml = NULL;
   if(inverse_models != NULL) { 
   	inverse_single_seq_scans = (SCANNED_SEQUENCE_T **) mm_malloc(numSeqs * sizeof(SCANNED_SEQUENCE_T *));
   	inverse_pat = allocate_pattern(inverse_motif_id, inverse_motif_id);
@@ -1071,7 +1071,7 @@ int bls_score_sequence_in_alignment(
         
 	
 	set_matched_element_pvalue(element, 1-score);
-/*
+
 	/*
 	float p_val_sub = get_matched_element_pvalue(targetElements[t]);
 	
