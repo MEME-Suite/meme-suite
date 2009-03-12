@@ -9,9 +9,124 @@
 #include "utils.h"
 #include "qvalue.h"
 #include "array.h"
+#include "string-list.h"
 #include <time.h>
 #include <assert.h>
 #include <stdio.h>
+
+/*************************************************************************
+ * Read a set of floats from the specified column of a tab-delimited
+ * file, skipping a specified number of header lines.
+ *************************************************************************/
+#define MAX_SCORES 1000000         // Maximum allowed number of input lines.
+#define MAX_LINE 1000              // Longest allowed input line.
+ARRAY_T* read_scores_from_column
+  (char*          score_filename,    // Input filename
+   int            num_header_lines,  // Number of lines to skip at start.
+   BOOLEAN_T      print_header,      // Print the header to stdout?
+   int            score_column,      // Column index (indexed from 0)
+   STRING_LIST_T* input_lines        // Store file contents, if not NULL.
+   )
+{
+
+  // Read the p-values into a very large array.
+  FILE* score_file = NULL;
+  if (open_file(score_filename, "r", TRUE, "scores", "scores",
+		&score_file) == 0) {
+    exit(1);
+  }
+
+  // Skip the header lines.
+  int i_header = 0;
+  char line[MAX_LINE];    // Buffer for reading.
+  while (i_header < num_header_lines) {
+    if (fgets(line, MAX_LINE, score_file) == NULL) {
+      die("End of file found while reading line %d of the header.\n",
+	  i_header);
+    }
+
+    // Replace the EOL.
+    int length = strlen(line);
+    if (length > 0) {
+      line[length - 1] = '\0';
+    }
+
+    // Print the line, if requested.
+    if (print_header) {
+      printf("%s\tq-value\n", line);
+    }
+
+    i_header++;
+  }
+
+  // Read the p-values.
+  ARRAY_T* initial_scores = allocate_array(MAX_SCORES);
+  int i_score = 0;
+  while (fgets(line, MAX_LINE, score_file) != NULL) {
+
+    // Replace the EOL.
+    int length = strlen(line);
+    if (length > 0) {
+      line[length - 1] = '\0';
+    }
+
+    // Skip over the first columns.
+    char* start_of_column = &(line[0]);
+    int i_column = 0;
+    while (i_column < score_column) {
+
+      // Check for the start of a new column.
+      if (*start_of_column == '\t') {
+	i_column++;
+      }
+
+      // Move to the next letter in the string.
+      start_of_column++;
+
+      // Check for the end of the line.
+      if (*start_of_column == '\0') {
+	die("Couldn't find column %d in line %d of %s.\nline=%s\n",
+	    score_column + 1, i_score, score_filename, line);
+      }
+
+    }
+
+    // At the p-value column, read the value.
+    ATYPE score;
+    if (sscanf(start_of_column, "%lf", &score) != 1) {
+      die("Can't parse line %d in %s.\n(column=%s)\n(line=%s)\n",
+	  i_score, score_filename, start_of_column, line);
+    }
+    if (i_score >= MAX_SCORES) {
+      die("Can't read more than %d p-values.\n", MAX_SCORES);
+    }
+    set_array_item(i_score, score, initial_scores);
+
+    // If requested, store the line.
+    if (input_lines != NULL) {
+      add_string_with_score(line, input_lines, score);
+    }
+
+    i_score++;
+  }
+  fclose(score_file);
+  int num_scores = i_score;
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Read %d p-values from %s.\n", num_scores, 
+	    score_filename);
+  }
+
+  // Make a smaller array to contain just the scores.
+  ARRAY_T* scores = allocate_array(num_scores);
+  for (i_score = 0; i_score < num_scores; i_score++) {
+    set_array_item(i_score,
+		   get_array_item(i_score, initial_scores),
+		   scores);
+  }
+  free_array(initial_scores);
+
+  return(scores);
+}
 
 /*****************************************************************************
  * Estimate pi_zero using a fixed lambda.
@@ -84,12 +199,12 @@ double estimate_pi_zero_fixed_lambda
  * really understand the rationale behind the plug-in estimate trick
  * in any depth."
  *****************************************************************************/
-#define MIN_SAMPLES 100             // Minimum number of p-values required.
+#define MIN_SAMPLES 100            // Minimum number of p-values required.
 double estimate_pi_zero
-  (int      num_bootstraps,  // How many bootstraps to perform.
+  (int      num_bootstraps,        // How many bootstraps to perform.
    int      num_bootstrap_samples, // Number of p-values in each bootstrap.
-   int      num_lambda,     // Number of lambda values to consider.
-   float    max_lambda,      // Maximum lambda value to consider.
+   int      num_lambda,            // Number of lambda values to consider.
+   float    max_lambda,            // Maximum lambda value to consider.
    ARRAY_T* p_values)
 {
   int num_pvalues = get_array_length(p_values);
@@ -171,7 +286,7 @@ double estimate_pi_zero
   pi_zero = MAX(MIN(pi_zero, 1.0), 0.0);
 
   if (verbosity >= NORMAL_VERBOSE) {
-    //fprintf(stderr, "Estimated pi_0=%g\n", pi_zero);
+    fprintf(stderr, "Estimated pi_0=%g\n", pi_zero);
   }
 
   // Free local dynamic memory.
@@ -195,6 +310,7 @@ double estimate_pi_zero
 void compute_qvalues
   (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
    BOOLEAN_T use_pi_zero,      // Estimate pi_zero; else just use 1.0.
+   char*     pi_zero_filename, // Filename to store pi-zero estimate in.
    int       num_bootstraps,   // How many bootstraps to perform.
    int       num_bootstrap_samples, // Number of p-values in each bootstrap.
    int       num_lambda,      // Number of lambda values to consider.
@@ -227,55 +343,34 @@ void compute_qvalues
 
   // Estimate pi_zero, if requested.
   double pi_zero = 1.0;
-  double pi_one = 1.0;
   if (use_pi_zero) {
+
     if (total_values != num_values) {
       fprintf(stderr, "Warning: Cannot estimate pi_zero without the complete range of p-values.\n");
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
+
     } else if (total_values < MIN_SAMPLES) {
       fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MIN_SAMPLES);
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
+
     } else {
-      // JCH : OK, I am just going to wack in some iteration here to generate the estimate multiple
-      // times, then calculate the mean and std deviation.
-
-      int est_num = 0;
-      double total = 0.0;
-      ARRAY_T* pi_one_ests = allocate_array(100);
-      for (est_num = 0; est_num < 100; est_num++) {
-	 double pi_zero_est = estimate_pi_zero(num_bootstraps,
-				 num_bootstrap_samples,
-				 num_lambda,
-				 max_lambda,
-				 pvalues);
-         double pi_one_est = 1.0 - pi_zero_est;
-	 total = total + pi_one_est;
-         set_array_item(est_num,
-		   pi_one_est,
-		   pi_one_ests);
-      }
-      double final_pi_one = total / 100;
-
-      double error = 0.0;
-      double sum_squared_error = 0.0;
-      for (est_num = 0; est_num < 100; est_num++) {
-         error = get_array_item(est_num, pi_one_ests) - final_pi_one;
-         //fprintf(stdout, "Error\t%g \n",error);
-         sum_squared_error = sum_squared_error + (error * error);
-      }
-
-      double variance = sum_squared_error / 99;
-
-      fprintf(stderr, "pi_1\t%g \tVar \t%g\n", final_pi_one, variance);
-
-      pi_zero = 1.0 - final_pi_one;
-	/*
       pi_zero = estimate_pi_zero(num_bootstraps,
 				 num_bootstrap_samples,
 				 num_lambda,
 				 max_lambda,
-				 pvalues); */
+				 pvalues);
     }
+  }
+
+  // If requested, store the estimated pi-zero.
+  if (pi_zero_filename != NULL) {
+    FILE* pi_zero_file = NULL;
+    if (open_file(pi_zero_filename, "w", TRUE, "pi-zero", "pi-zero",
+		&pi_zero_file) == 0) {
+      exit(1);
+    }
+    fprintf(pi_zero_file, "%g\n", pi_zero);
+    fclose(pi_zero_file);
   }
 
   // Compute FDRs.
@@ -310,28 +405,33 @@ void compute_qvalues
 #include "simple-getopt.h"
 VERBOSE_T verbosity = INVALID_VERBOSE;
 
-#define MAX_LINE 1000               // Longest allowed input line.
-#define MAX_PVALUES 1000000         // Maximum allowed number of input lines.
-
 int main
   (int    argc,
    char * argv[])
 {
 
   // Default parameter settings.
+  char*     null_filename = NULL; // By default, assume p-value input.
   BOOLEAN_T compute_fdr = FALSE;  // By default, compute p-value.
   BOOLEAN_T use_pi_zero = FALSE; // By default, compute q-value, not just FDR.
-  BOOLEAN_T out_pi_zero_only = FALSE; // By default pi_zero goes to stderr
+  char*     pi_zero_filename = NULL; //  Store pi-zero in the given file.
   int       num_bootstraps = NUM_BOOTSTRAPS;
+  int       num_header_lines = 0;
+  int       pvalue_column = 0; // Indexed from 0.
+  BOOLEAN_T append_output = FALSE; // Append q-values to end of input line?
   long      seed = time(0);
   verbosity = NORMAL_VERBOSE;
 
-  const int num_options = 5;
+  const int num_options = 9;
   cmdoption const options[] = {
+    { "null", REQUIRED_VALUE },
     { "pi-zero", NO_VALUE },
-    { "pi-zero-only", NO_VALUE },
+    { "pi-zero-file", REQUIRED_VALUE },
     { "fdr", NO_VALUE},
     { "bootstraps", REQUIRED_VALUE },
+    { "header", REQUIRED_VALUE },
+    { "column", REQUIRED_VALUE },
+    { "append", NO_VALUE },
     { "seed", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE }
   };
@@ -341,10 +441,14 @@ int main
   strcat(usage, "USAGE: qvalue [options] <pvalues>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
+  strcat(usage, "     --null <file>\n");
   strcat(usage, "     --pi-zero\n");
-  strcat(usage, "     --pi-zero-only (no other ouput)\n");
+  strcat(usage, "     --pi-zero-file <file>\n");
   strcat(usage, "     --fdr\n");
   strcat(usage, "     --bootstraps <int> (default=1000)\n");
+  strcat(usage, "     --header <int> (default=0)\n");
+  strcat(usage, "     --column <int> (default=1)\n");
+  strcat(usage, "     --append\n");
   strcat(usage, "     --seed <int> (default from clock)\n");
   strcat(usage, "     --verbosity 1|2|3|4 (default = 2)\n");
   strcat(usage, "\n");
@@ -354,7 +458,6 @@ int main
   char* option_name = NULL;
   char* option_value = NULL;
   const char *  message = NULL;
-  char line[MAX_LINE];    // Buffer for reading.
   simple_setopt(argc, argv, num_options, options);
   while(1) {
     // Read the next option, and break if we're done.
@@ -366,15 +469,23 @@ int main
       die("Error processing command line options (%s)\n", message);
     }
 
-    if (strcmp(option_name, "pi-zero") == 0) {
+    if (strcmp(option_name, "null") == 0) {
+      null_filename = option_value;
+    } else if (strcmp(option_name, "pi-zero") == 0) {
       use_pi_zero = TRUE;
-    } else if (strcmp(option_name, "pi-zero-only") == 0) {
+    } else if (strcmp(option_name, "pi-zero-file") == 0) {
       use_pi_zero = TRUE;
-      out_pi_zero_only = TRUE;
+      pi_zero_filename = option_value;
     } else if (strcmp(option_name, "fdr") == 0) {
       compute_fdr = TRUE;
     } else if (strcmp(option_name, "bootstraps") == 0) {
       num_bootstraps = atoi(option_value);
+    } else if (strcmp(option_name, "header") == 0) {
+      num_header_lines = atoi(option_value);
+    } else if (strcmp(option_name, "column") == 0) {
+      pvalue_column = atoi(option_value) - 1; // User inputs indexed from 1.
+    } else if (strcmp(option_name, "append") == 0) {
+      append_output = TRUE;
     } else if (strcmp(option_name, "seed") == 0) {
       seed = atoi(option_value);
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -392,43 +503,25 @@ int main
   // Initialize the random number generator.
   my_srand(seed);
 
-  // Read the p-values into a very large array.
-  FILE* pvalue_file = NULL;
-  if (open_file(pvalue_filename, "r", TRUE, "p-values", "p-values",
-		&pvalue_file) == 0) {
-    exit(1);
-  }
-  ARRAY_T* initial_pvalues = allocate_array(MAX_PVALUES);
-  int i_pvalue = 0;
-  while (fgets(line, MAX_LINE, pvalue_file) != NULL) {
-    ATYPE pvalue;
-    if (sscanf(line, "%lf", &pvalue) != 1) {
-      die("Can't parse line %d in %s (%s).\n", i_pvalue, pvalue_filename, 
-	  line);
-    }
-    if (i_pvalue >= MAX_PVALUES) {
-      die("Can't read more than %d p-values.\n", MAX_PVALUES);
-    }
-    set_array_item(i_pvalue, pvalue, initial_pvalues);
-    i_pvalue++;
-  }
-  fclose(pvalue_file);
-  int num_pvalues = i_pvalue;
-  if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Read %d p-values from %s.\n", num_pvalues, 
-	    pvalue_filename);
+  // Make a string list to store the file contents.
+  STRING_LIST_T* input_lines = NULL;
+  if (append_output) {
+    input_lines = new_string_list();
   }
 
-  // Make a smaller array to contain just the pvalues.
-  ARRAY_T* pvalues = allocate_array(num_pvalues);
-  for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
-    set_array_item(i_pvalue,
-		   get_array_item(i_pvalue, initial_pvalues),
-		   pvalues);
-  }
+  // Read the p-values from the specified column.
+  ARRAY_T* pvalues = read_scores_from_column(pvalue_filename,
+					     num_header_lines,
+					     TRUE, // Print header
+					     pvalue_column,
+					     input_lines);
+  int num_pvalues = get_array_length(pvalues);
 
   // Sort it.
   sort_array(FALSE, pvalues);
+  if (append_output == TRUE) {
+    sort_string_list_by_score(input_lines, FALSE);
+  }
 
   // Make a copy of it.
   ARRAY_T* qvalues = allocate_array(num_pvalues);
@@ -437,21 +530,30 @@ int main
   // Compute q-values.
   compute_qvalues(compute_fdr, 
 		  use_pi_zero,
-		  NUM_BOOTSTRAPS, //num_bootstraps,
+		  pi_zero_filename,
+		  num_bootstraps,
 		  NUM_BOOTSTRAP_SAMPLES, //get_array_length(qvalues),
-		  NUM_LAMBDA, //MIN(NUM_LAMBDA, get_array_length(qvalues) / 100),
+		  NUM_LAMBDA,
 		  MAX_LAMBDA,
 		  get_array_length(qvalues),
 		  qvalues);
 
   // Print to stdout.
-  if(!out_pi_zero_only) {
-     for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
-       printf("%g\t%g\n", 
-	   get_array_item(i_pvalue, pvalues),
-	   get_array_item(i_pvalue, qvalues));
-     }
+  int i_pvalue;
+  for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
+    if (append_output) {
+      printf("%s\t%g\n", 
+	     get_nth_string(i_pvalue, input_lines),
+	     get_array_item(i_pvalue, qvalues));
+    } else {
+      printf("%g\t%g\n", 
+	     get_array_item(i_pvalue, pvalues),
+	     get_array_item(i_pvalue, qvalues));
+    }
   }
+  free_array(pvalues);
+  free_array(qvalues);
+  free_string_list(input_lines);
 
   return(0);
 }
