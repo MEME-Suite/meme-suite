@@ -21,9 +21,9 @@
 +THI2	GO:0006598	4.996e-01	2.498e-01	biological_process: polyamine catabolic process
 # 2 total go-terms out of 2 satisfying E <= 10 for motif +THI2 
 # organism combined
-+HSF1	GO:0006598	9.921e-07	biological_process: polyamine catabolic process
-+HSF1	GO:0000280	8.822e-02	biological_process: nuclear division
-+RPN4	GO:0000280	9.921e-07	biological_process: nuclear division
-+RPN4	GO:0006598	3.387e-05	biological_process: polyamine catabolic process
-+THI2	GO:0000280	1.667e-03	biological_process: nuclear division
-+THI2	GO:0006598	6.240e-02	biological_process: polyamine catabolic process
++HSF1	GO:0006598	1.984e-06	1.984e-06	biological_process: polyamine catabolic process
++HSF1	GO:0000280	1.764e-01	8.822e-02	biological_process: nuclear division
++RPN4	GO:0000280	1.984e-06	1.984e-06	biological_process: nuclear division
++RPN4	GO:0006598	6.774e-05	3.387e-05	biological_process: polyamine catabolic process
++THI2	GO:0000280	3.334e-03	3.334e-03	biological_process: nuclear division
++THI2	GO:0006598	1.248e-01	6.240e-02	biological_process: polyamine catabolic process
