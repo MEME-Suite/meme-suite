@@ -196,6 +196,10 @@ foreach $score (
 	      "--header 1 --append --column 2 --seed 7718 qvalue/uniform.txt", 
 	      "qvalue/uniform.out");
 
+&test_program($update, $continue, "qvalue",
+	      "--null qvalue/null.txt qvalue/observed.txt", 
+	      "qvalue/observed.out");
+
 exit(0);
 
 ###########################################################################
