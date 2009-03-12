@@ -44,6 +44,7 @@ double estimate_pi_zero
 void compute_qvalues
   (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
    BOOLEAN_T use_pi_zero,      // Estimate pi_zero; else just use 1.0.
+   char*     pi_zero_filename, // File to store pi_zero estimate in.
    int       num_bootstraps,   // How many bootstraps to perform.
    int       num_bootstrap_samples, // Number of p-values in each bootstrap.
    int       num_lambda,       // Number of lambda values to consider.
