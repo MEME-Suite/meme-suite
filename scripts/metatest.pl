@@ -192,6 +192,10 @@ foreach $score (
 		"tomtom/tomtom.out." . $score);
 }
 
+&test_program($update, $continue, "qvalue",
+	      "--header 1 --append --column 2 --seed 7718 qvalue/uniform.txt", 
+	      "qvalue/uniform.out");
+
 exit(0);
 
 ###########################################################################
