@@ -1,4 +1,4 @@
-MHMM v4.0.0
+MHMM v4.1.0
 type: linear
 num_states: 34
 num_spacers: 3
