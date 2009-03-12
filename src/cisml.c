@@ -3303,6 +3303,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
     compute_qvalues(
       FALSE, // Don't stop with FDR
       use_pi0,
+      NULL, // Don't store pi-zero in a file.
       NUM_BOOTSTRAPS,
       NUM_BOOTSTRAP_SAMPLES,
       NUM_LAMBDA,
