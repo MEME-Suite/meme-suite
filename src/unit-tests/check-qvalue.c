@@ -27,6 +27,7 @@ START_TEST(test_qvalue) {
   set_array_item(2, 0.50, pvalues);
   compute_qvalues(FALSE, // compute_fdr
 		  FALSE, // use_pi_zero
+		  FALSE, // don't store pi-zero in a file
 		  NUM_BOOTSTRAPS,
 		  NUM_BOOTSTRAP_SAMPLES,
 		  NUM_LAMBDA,
@@ -44,8 +45,9 @@ START_TEST(test_qvalue) {
   set_array_item(0, 0.02, pvalues);
   set_array_item(1, 0.03, pvalues);
   set_array_item(2, 0.04, pvalues);
-  compute_qvalues(FALSE, 
+  compute_qvalues(FALSE, // Don't stop after FDR.
 		  FALSE, // use_pi_zero
+		  FALSE, // Don't store pi-zero in a file.
 		  NUM_BOOTSTRAPS,
 		  NUM_BOOTSTRAP_SAMPLES,
 		  NUM_LAMBDA,
@@ -170,6 +172,47 @@ START_TEST(test_qvalue) {
   fail_if(!almost_equal(pi_zero, 0.830105, 0.00001));
   free_array(pvalues);
 
+  ARRAY_T* observed_scores = allocate_array(5);
+  set_array_item(0,  0.01, observed_scores);
+  set_array_item(1,  0.72, observed_scores);
+  set_array_item(2,  0.45, observed_scores);
+  set_array_item(3,  0.48, observed_scores);
+  set_array_item(4,  1.09, observed_scores);
+
+  ARRAY_T* null_scores = allocate_array(10);
+  set_array_item(0,  0.0, null_scores);
+  set_array_item(1,  0.1, null_scores);
+  set_array_item(2,  0.2, null_scores);
+  set_array_item(3,  0.3, null_scores);
+  set_array_item(4,  0.4, null_scores);
+  set_array_item(5,  0.5, null_scores);
+  set_array_item(6,  0.6, null_scores);
+  set_array_item(7,  0.7, null_scores);
+  set_array_item(8,  0.8, null_scores);
+  set_array_item(9,  0.9, null_scores);
+
+  convert_scores_to_pvalues(observed_scores, null_scores);
+  fprintf(stderr, "p-values: ");
+  print_array(observed_scores, 6, 3, TRUE, stderr);
+
+  fail_if(!almost_equal(get_array_item(0, observed_scores),
+			10.0 / 11.0,
+			0.000001));
+  fail_if(!almost_equal(get_array_item(1, observed_scores),
+			6.0 / 11.0,
+			0.000001));
+  fail_if(!almost_equal(get_array_item(2, observed_scores),
+			6.0 / 11.0,
+			0.000001));
+  fail_if(!almost_equal(get_array_item(3, observed_scores),
+			3.0 / 11.0,
+			0.000001));
+  fail_if(!almost_equal(get_array_item(4, observed_scores),
+			1.0 / 11.0,
+			0.000001));
+
+  free_array(observed_scores);
+  free_array(null_scores);
 }
 END_TEST
 
