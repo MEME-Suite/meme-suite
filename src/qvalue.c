@@ -20,7 +20,7 @@
  *************************************************************************/
 #define MAX_SCORES 1000000         // Maximum allowed number of input lines.
 #define MAX_LINE 1000              // Longest allowed input line.
-ARRAY_T* read_scores_from_column
+static ARRAY_T* read_scores_from_column
   (char*          score_filename,    // Input filename
    int            num_header_lines,  // Number of lines to skip at start.
    BOOLEAN_T      print_header,      // Print the header to stdout?
@@ -142,7 +142,7 @@ ARRAY_T* read_scores_from_column
  * where W(\lambda) is the number of p-values > lambda, and m is the
  * total number of p-values.
  *****************************************************************************/
-double estimate_pi_zero_fixed_lambda
+static double estimate_pi_zero_fixed_lambda
   (double   lambda,
    ARRAY_T* p_values)
 {
@@ -398,6 +398,48 @@ void compute_qvalues
 }
 
 /*****************************************************************************
+ * Convert scores to p-values using an empirical null.
+ *
+ * The p-value associated with an observed score x is simply (a+1)/(b+1),
+ * where a is the number of null scores > x, and b is the total number
+ * of null scores.
+ *
+ * The +1 correction is recommended in the article, "A Note on the
+ * Calculation of Empirical P Values from Monte Carlo Procedures."
+ * http://www.pubmedcentral.nih.gov/articlerender.fcgi?artid=379178
+ *****************************************************************************/
+void convert_scores_to_pvalues
+(ARRAY_T* observed_scores, 
+ ARRAY_T* null_scores)
+{
+  // Sort both arrays in ascending order.
+  sort_array(FALSE, observed_scores);
+  sort_array(FALSE, null_scores);
+
+  int num_observed = get_array_length(observed_scores);
+  int num_null = get_array_length(null_scores);
+
+  // Get the first null score.
+  int i_null = 0;
+  ATYPE null_score = get_array_item(i_null, null_scores);
+
+  // Traverse the observed scores, computing a p-value for each.
+  int i_observed;
+  for (i_observed = 0; i_observed < num_observed; i_observed++) {
+    ATYPE observed_score = get_array_item(i_observed, observed_scores);
+
+    while ((observed_score > null_score) && (i_null < num_null)) {
+      i_null++;
+      if (i_null < num_null) {
+	null_score = get_array_item(i_null, null_scores);
+      }
+    }
+    ATYPE pvalue = (ATYPE)((num_null - i_null) + 1) / (ATYPE)(num_null + 1);
+    set_array_item(i_observed, pvalue, observed_scores);
+  }
+}
+
+/*****************************************************************************
  * MAIN
  *****************************************************************************/
 #ifdef MAIN
@@ -517,13 +559,33 @@ int main
 					     input_lines);
   int num_pvalues = get_array_length(pvalues);
 
-  // Sort it.
+  // If an empirical null was given, use it.
+  ARRAY_T* raw_scores = NULL;
+  if (null_filename != NULL) {
+
+    // Store a copy of the raw scores for later reference.
+    raw_scores = allocate_array(num_pvalues);
+    copy_array(pvalues, raw_scores);
+    sort_array(TRUE, raw_scores);
+
+    // Read the null scores.
+    ARRAY_T* null_scores = read_scores_from_column(null_filename,
+						   num_header_lines,
+						   FALSE, // Do not print header
+						   pvalue_column,
+						   NULL); // Do not store
+
+    // Compute p-values.
+    convert_scores_to_pvalues(pvalues, null_scores);
+  }
+
+  // Sort the p-values.
   sort_array(FALSE, pvalues);
   if (append_output == TRUE) {
     sort_string_list_by_score(input_lines, FALSE);
   }
 
-  // Make a copy of it.
+  // Make a copy of the p-values.
   ARRAY_T* qvalues = allocate_array(num_pvalues);
   copy_array(pvalues, qvalues);
 
@@ -544,6 +606,11 @@ int main
     if (append_output) {
       printf("%s\t%g\n", 
 	     get_nth_string(i_pvalue, input_lines),
+	     get_array_item(i_pvalue, qvalues));
+    } else if (raw_scores != NULL) {
+      printf("%g\t%g\t%g\n", 
+	     get_array_item(i_pvalue, raw_scores),
+	     get_array_item(i_pvalue, pvalues),
 	     get_array_item(i_pvalue, qvalues));
     } else {
       printf("%g\t%g\n", 

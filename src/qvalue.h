@@ -52,4 +52,17 @@ void compute_qvalues
    int       total_values,     // Total number of values.
    ARRAY_T*  pvalues);
 
+/*****************************************************************************
+ * Convert scores to p-values using an empirical null.
+ *
+ * The p-value associated with an observed score x is simply a/b,
+ * where a is the number of null scores > x, and b is the total number
+ * of null scores.
+ *
+ * NOTE: This function is only exported for use by the unit testing procedures.
+ *****************************************************************************/
+void convert_scores_to_pvalues
+  (ARRAY_T* observed_scores, 
+   ARRAY_T* null_scores);
+
 #endif
