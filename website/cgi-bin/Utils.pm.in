@@ -452,6 +452,10 @@ sub get_db_name {
     $db_root = $upload_db_name;
     #($uploaded_data, $nseqs, $total, $db_alphabet) =
     # upload_fasta_file($upload_db_name, $MAX_UPLOAD_SIZE);
+    # check that name doesn't contain quotes
+    if ($db_root =~ /['`"]/) {
+      whine("Uploaded database file name may not contain quote characters.");
+    }
     my ($min, $max, $ave);
     ($uploaded_data, $db_alphabet, $nseqs, $min, $max, $ave, $total) =
       get_sequence_data("", $upload_db_name, $MAX_UPLOAD_SIZE, 0);
@@ -503,6 +507,11 @@ sub upload_motif_file {
     $inline_motifs      	# contains inline motifs if defined (input)
   ) = @_;
   my $motif_data = $inline_motifs;
+
+  # check that name doesn't contain quotes
+  if ($motif_file_name =~ /['`"]/) {
+    whine("Uploaded motif file name may not contain quote characters.");
+  }
 
   # slurp the uploaded file into a scalar if there was no inline data
   $motif_data = do {local $/; <$motif_file_name>} unless ($motif_data);
