@@ -17,6 +17,7 @@ $csv_file = param('db_names');
 $short_only = param('short_only');	# only include databases with "short_seqs"
 					# field set to "yes"
 $doc = param('doc');			# print documentation only if true
+$is_motif_db = param('is_motif_db');
 
 my $dir = "@MEME_DIR@";	# Installation directory
 my $cgi = new CGI;
@@ -76,8 +77,15 @@ sub doc_print {
     }
   } 
 
+  if ($is_motif_db) {
+    $db_type1 = "Motif";
+    $db_type2 = "motif";
+  } else {
+    $db_type1 = "Sequence";
+    $db_type2 = "sequence";
+  }
   my $form = "<html>\n";
-  $form .= make_form_header("Sequence Databases", "Documentation");
+  $form .= make_form_header("$db_type1 Databases", "Documentation");
   $form .= doc_start_body(\@categories, \@descriptions);
   $form .= doc_add_dbs(@lines);
   $form .= doc_finish_body();
@@ -113,10 +121,10 @@ sub doc_start_body {
               Javascript doesn't seem to be available on your browser.
             </noscript>
             <hr />
-            <h1 align="center">Sequence databases available for search</h1>
+            <h1 align="center">$db_type1 databases available for search</h1>
 
             <hr />
-            <h3>The sequence databases that can be searched are grouped into
+            <h3>The $db_type2 databases that can be searched are grouped into
             $ncats categories:</h3>
             <ul> 
               $cat_descr
@@ -148,9 +156,18 @@ sub doc_add_dbs {
 	    <dl>
 	      <dt><b>$fields[4]</b></dt>
 	      <dd>$fields[5]</dd>
+        % ; 		# end of quote
+      if ($is_motif_db) {
+        $content .= qq %
+              <dd></dd> 
+            </dl>
+        % ; 		# end of quote
+      } else {
+	$content .= qq %
 	      <dd>(protein: $fields[1] nucleotide: $fields[2] short: $fields[3])</dd>
             </dl>
         % ; 		# end of quote
+      }
     }
   }
   $content .= qq %

@@ -1,50 +1,60 @@
 #!@WHICHPERL@
 ##
 ## tomtom.cgi made from tomtom.pl by make
-##
-## $Id:$
-##
-## $Log$
-##
 
 # Combination CGI to:
 # 1) Create the tomtom input form
 # 2) Parse input form and execute query on local host
 
+# defaults
+$PROGRAM = "TOMTOM";
+$NERRORS = 0;                            # no errors yet
+
 use lib qw(@PERLLIBDIR@);
 use Validation;
 require "ParseParam.pm";
 require "Utils.pm";
+eval { require CGI; import CGI qw/:standard/; }; whine("$@") if $@;
 
 $dir = "@MEME_DIR@";		# installed directory
+$db_dir = "$dir/db/motif_databases";       # directory containing dbs
 $bin_dir = "$dir/bin";		# directory for executables
 $out_dir = "../output";         # directory for results
-$db_dir = "$dir/db/motif_databases";       # directory containing dbs
-$jaspar_db = "jaspar_sites_core.meme";
-$transfac_db = "transfac_matrix.meme";
-$scpd_db = "scpd_matrix.meme";
-$macisaac_db = "macisaac_yeast.v1.meme";
-$flyreg_db = "flyreg.v2.meme";
-$dpinteract_db = "dpinteract.meme";
-$regtransbase_db = "regtransbase.meme";
-$prodoric_db = "prodoric.meme";
+$names_file = "tomtom_db_names.csv";
+$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file";
+$db_doc_url = $dbnames_url . "&doc=1";
 $REFRESH = 20;
-$PROGRAM = "TOMTOM";
 $email_contact = '@contact@';
 
-parseParameters();
+# get the parameters for the query
+get_params();
 
 # if there is no action specified, print an input form
-if (! $PARAMETERS{TARGET_ACTION}) {
-  print_form();
+if (! $action) {
+  print_form() unless $NERRORS;
 } else {
-  run_query();
+  run_query() unless $NERRORS;
   system("chmod 0777 $out_dir/$res_dir/*"); # make all files deletable
 }
 
 ################################################################################
 # Subroutines
 ################################################################################
+
+#
+# get parameters from the input
+#
+sub get_params {
+  # retrieve the fields from the form
+  $action = param('target_action');
+  $address = param('address');
+  $address_verify = param('address_verify');
+  $query = param('query');
+  $example_query = param('example_query');
+  $description = param('description');
+  @database = split(/,/, param('target_db'));
+  $dist = param('dist');
+} # get_params
 
 #
 # print the tomtom input form
@@ -80,7 +90,6 @@ searches, you can click on the motif ID to get more information.
   # See if the query has been input already
   # Put it in a hidden field if it has.
   my $req_left, $req_right;
-  $query = $PARAMETERS{QUERY};
   if ($query) {
     $req_left = qq {
 <H3>
@@ -134,31 +143,15 @@ in that position of the motif.
 
   }
 
+  $req_left .= make_supported_databases_field("target_db", $dbnames_url, $db_doc_url, 1);
+
   $req_left .= qq {
-<BR>
-<BR>
-<b>Select the DNA Motif Database to search:</b>
-<br>
-<!-- <Select> -->
-<select name="TARGET_DB">
-<option selected value="jaspar">JASPAR CORE
-<option value="transfac">TRANSFAC (COMMERCIAL)
-<option value="scpd">Yeast (SCPD)
-<option value="macisaac">Yeast (MacIsaac v1) 
-<option value="flyreg">Drosophila (FLYREG; Bergman & Pollard v2)
-<!-- Need a conversion program for XMS to MEME 
-<option value="bergman_fly">Drosophila (Bergman; v1.1)
--->
-<option value="dpinteract">E. coli (DPINTERACT)
-<option value="regtransbase">Prokaryotes (RegTransBase v4)
-<option value="prodoric">Prokaryotes (Prodoric Release 8.9)
-</select>
 <BR>
 <BR>
 <b>Select the Motif Column Comparison Function:</b>
 <BR>
 <!-- <Select> -->
-<select name="DIST">
+<select name="dist">
 <option selected value="pearson">Pearson correlation coefficient (pearson)
 <option value="ed">Euclidean distance (ed)
 <option value="sandelin">Sandelin-Wasserman similarity function (sandelin)
@@ -262,11 +255,8 @@ EOF
   # create jaspar formatted query
   $jaspar = "$out_dir/$res_dir/query.pfm";
   open (OUT, ">$out_dir/$res_dir/query.pfm");
-  $action = $PARAMETERS{TARGET_ACTION};
   if ($action eq "Search with Example Motif") {
-    $query = $PARAMETERS{EXAMPLE_QUERY};
-  } else {
-    $query = $PARAMETERS{QUERY};
+    $query = $example_query;
   }
 
   # check query
@@ -275,8 +265,6 @@ EOF
     return(1);
   }
 
-  # create paramteter string
-  $string = join(" ", %PARAMETERS);
   print OUT $query;
   close OUT;
   chmod 0777, "$jaspar";
@@ -284,7 +272,6 @@ EOF
   # Make meme formatted query
   $meme = "$out_dir/$res_dir/query.meme";
   $err = "$out_dir/$res_dir/jaspar2meme.err";
-  $description = $PARAMETERS{DESCRIPTION};	# user input description
   $description =~ s/\s+/_/g;			# needed due to MEME BL format restrictions
   $status = system("$bin_dir/jaspar2meme -pseudo 1e-6 -pfm -descr \'$description\' $out_dir/$res_dir 1> $meme 2> $err");
   chmod 0777, "$meme";
@@ -297,27 +284,12 @@ EOF
   }
 
   # set up the target db parameters
-  $target_db_type = $PARAMETERS{TARGET_DB};
-  if ($target_db_type eq "jaspar") {
-    $target_db = "-target $db_dir/$jaspar_db -target-url-type jaspar";
-  } elsif ($target_db_type eq "transfac") {
-    $target_db = "-target $db_dir/$transfac_db -target-url-type transfac";
-  } elsif ($target_db_type eq "scpd") {
-    $target_db = "-target $db_dir/$scpd_db -target-url-type scpd";
-  } elsif ($target_db_type eq "macisaac") {
-    $target_db = "-target $db_dir/$macisaac_db -target-url-type macisaac";
-  } elsif ($target_db_type eq "flyreg") {
-    $target_db = "-target $db_dir/$flyreg_db -target-url-type flyreg";
-  } elsif ($target_db_type eq "dpinteract") {
-    $target_db = "-target $db_dir/$dpinteract_db -target-url-type dpinteract";
-  } elsif ($target_db_type eq "regtransbase") {
-    $target_db = "-target $db_dir/$regtransbase_db -target-url-type regtransbase";
-  } elsif ($target_db_type eq "prodoric") {
-    $target_db = "-target $db_dir/$prodoric_db -target-url-type prodoric";
+  $target_db_type = $database[0];
+  unless ($target_db_type) {
+    whine("You must choose a motif database to search."); 
+    return(1);
   }
-
-  # set up distance measurement type
-  $dist = $PARAMETERS{DIST};
+  $target_db = "-target $db_dir/$database[1] -target-url-type $target_db_type";
 
   # print the redirection
   print <<EOF

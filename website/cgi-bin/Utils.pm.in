@@ -917,9 +917,18 @@ sub make_supported_databases_field {
   my (
     $name, 			# name to give field
     $dbnames_url,		# DB names URL
-    $db_doc_url			# documentation on available DBs
+    $db_doc_url,		# documentation on available DBs
+    $is_motif_db		# defined if motif; sequence otherwise
   ) = @_;
-  my (@fields);
+  my (@fields, $db_type);
+
+  if (defined $is_motif_db) {
+    $db_type = "Motif";
+    $db_doc_url .= "&is_motif_db=1";
+  } else {
+    $db_type = "Sequence";
+    $db_doc_url .= "&is_motif_db=0";
+  }
 
   # get list of databases as option fields from dbnames_url
   my $ua = LWP::UserAgent->new();
@@ -933,7 +942,7 @@ sub make_supported_databases_field {
   }
 
   my $content = qq {
-Sequence database to search--select <B>one</B> of the following:
+<BR>$db_type database to search--select <B>one</B> of the following:
 <BR>
 <BR>
 <!-- supported databases -->
