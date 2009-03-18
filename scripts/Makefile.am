@@ -4,7 +4,8 @@
 ##
 ##
 
-SCRIPTS_COMMON = fasta-get-markov jaspar2meme
+SCRIPTS_COMMON = fasta-get-markov \
+	jaspar2meme berger2meme scpd2meme tamo2meme
 
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%' \
@@ -33,6 +34,15 @@ fasta-get-markov: fasta-get-markov.txt Makefile
 
 jaspar2meme: jaspar2meme.pl Makefile
 	$(SED) $(SEDSPEC) jaspar2meme.pl > $@
+
+scpd2meme: scpd2meme.pl Makefile
+	$(SED) $(SEDSPEC) scpd2meme.pl > $@
+
+tamo2meme: tamo2meme.pl Makefile
+	$(SED) $(SEDSPEC) tamo2meme.pl > $@
+
+berger2meme: berger2meme.pl Makefile
+	$(SED) $(SEDSPEC) berger2meme.pl > $@
 
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = convert2html.pl
@@ -223,8 +233,6 @@ mcast: mcast.pl Makefile
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' mcast.pl > $@
 mhmm2html: mhmm2html.pl Makefile
 	$(SED) $(SEDSPEC) mhmm2html.pl > $@
-#jaspar2meme: jaspar2meme.pl Makefile
-#	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' jaspar2meme.pl > $@
 memehtml2text: memehtml2text.pl Makefile
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' memehtml2text.pl > $@
 
@@ -239,8 +247,10 @@ METAMEME_EXTRA_DIST = mcast.pl \
 
 endif
 
-COMMON_EXTRA_DIST = convert2html.txt fasta-get-markov.txt jaspar2meme.pl
-COMMON_CLEANFILES = fasta-get-markov jaspar2meme convert2html.pl
+COMMON_EXTRA_DIST = convert2html.txt fasta-get-markov.txt \
+	jaspar2meme.pl  berger2meme.pl scpd2meme.pl tamo2meme.pl
+COMMON_CLEANFILES = fasta-get-markov convert2html.pl \
+	jaspar2meme berger2meme scpd2meme tamo2meme
 
 TESTS = $(MEME_TESTS) $(METAMEME_TESTS)
 bin_SCRIPTS = $(SCRIPTS_COMMON) $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) \
