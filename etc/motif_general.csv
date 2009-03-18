@@ -1,0 +1,14 @@
+# <db_root>,<db_file_name>,<NA>,<NA>,<db_menu_name>,<db_long_name>,<NA>,<NA>
+,,,,-----Motif Databases-----,,,
+jaspar,jaspar_sites_core.meme,,,JASPAR,The JASPAR motifs,,
+transfac,transfac_matrix.meme,,,TRANSFAC (COMMERCIAL),The TRANSFAC motifs,,
+homeodomain,homeodomain.meme,,,Homeodomains (Berger et al.),,,
+scpd,scpd_matrix.meme,,,Yeast (SCPD),Sacharomyces Cerevisiae Promoter Database,,
+macisaac,macisaac_yeast.v1.meme,,,Yeast (MacIsaac v1),,,
+flyreg,flyreg.v2.meme,,,Drosophila (FLYREG; Bergman & Pollard v2),,,
+# Need a conversion program for XMS to MEME 
+#bergman_fly,,Drosophila (Bergman; v1.1),,,
+dpinteract,dpinteract.meme,,,E. coli (DPINTERACT),,,
+regtransbase,regtransbase.meme,,,Prokaryotes (RegTransBase v4),,,
+prodoric,prodoric.meme,,,Prokaryotes (Prodoric Release 8.9),,,
+

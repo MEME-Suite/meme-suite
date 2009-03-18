@@ -58,7 +58,8 @@ ETCFILES = \
     prior1.plib \
     prior30.plib \
     template.eps \
-    template.svg
+    template.svg \
+    tomtom_db_names.csv
 
 meme.doc: ../doc/meme.html
 	lynx -dump ../doc/meme.html > meme.doc
@@ -155,7 +156,9 @@ DATABASE_FILES = \
   db_general.csv \
   db_other_genomes.csv \
   db_upstream.csv \
-  mast_db_names.csv
+  mast_db_names.csv \
+  motif_general.csv \
+  tomtom_db_names.csv
 
 # If .svnignore file doesn't exist
 # create an empty one
