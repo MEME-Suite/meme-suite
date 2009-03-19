@@ -57,7 +57,7 @@ endif
 all: unittests .svnignore.old
 
 unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
-	../../libtool --mode=link  gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
+	../../libtool --mode=link --tag CXX gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
 		$(MEME_LIBS) $(LIBXML2) -o unittests
 
 #Update SVN svn:ignore property
