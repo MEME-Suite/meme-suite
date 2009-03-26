@@ -39,7 +39,6 @@ MEME_FILES = \
   querystatus.pl \
   OpalServices.pm.in \
   OpalTypes.pm.in \
-  ParseParam.pm.in \
   Utils.pm.in
 
 MEME_CGI = \
@@ -52,7 +51,6 @@ MEME_CGI = \
   querystatus.cgi \
   OpalServices.pm \
   OpalTypes.pm \
-  ParseParam.pm \
   Utils.pm
 
 endif
