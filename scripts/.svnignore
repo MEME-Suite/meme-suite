@@ -2,6 +2,7 @@
 .svnignore.old
 Makefile
 Makefile.in
+berger2meme
 cat_max
 compare_dates
 convert2html.pl
@@ -19,11 +20,9 @@ lrun
 mailer
 make_logodds
 mast
-mast-client
 mast2html
 mcast
 meme
-meme-client
 meme2html
 memehtml2text
 meme_config
@@ -36,10 +35,10 @@ mhmm2html
 roc
 runcheck_p
 runtests
-start-mast
-start-meme
+scpd2meme
 tags
 transfac2meme
+tamo2meme
 update_db
 update-plot-usage
 update_mast_databases
