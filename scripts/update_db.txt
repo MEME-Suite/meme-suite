@@ -288,7 +288,7 @@ sub update_file($$$) {
       if ($type eq "p") {
         `@MEMEDIR@/bin/fasta-get-markov -p < $dest > $dest.bfile 2> /dev/null`;
       } else {
-        `@MEMEDIR@/bin/fasta-get-markov -norc < $dest > $dest.bfile 2> /dev/null`;
+        `@MEMEDIR@/bin/fasta-get-markov -norc -m 5< $dest > $dest.bfile 2> /dev/null`;
       }
     } else {
       # remove the temporary file if we failed
