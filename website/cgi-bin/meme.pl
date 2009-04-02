@@ -23,6 +23,10 @@ $logs = "$dir/LOGS";		# directory for temp files
 $bin = "$dir/bin";		# directory for executables 
 $service_url = "@OPAL@/MEME_@S_VERSION@";
 $email_contact = '@contact@';
+$short_dna_only = 1;            # only short sequence bfiles
+$names_file = 'mast_db_names.csv';
+$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
+$db_doc_url = $dbnames_url . "&doc=1";
 
 # defaults
 $PROGRAM = "MEME";
@@ -95,14 +99,14 @@ for each pattern it discovers.
 <BR>
 <!-- width fields -->
 <BR>
-$PROGRAM will find the optimum <A HREF="../meme-input.html#width"><B>width</B></A> 
+$PROGRAM will find the optimum <A HREF="../help_width.html#motif_width"><B>width</B></A> 
 of each motif within the limits you specify here: 
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minw" VALUE=6>
 <B>Minimum</B> width (>= 2) 
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxw" VALUE=50>
-<B>Maximum</B> width (<= 300) 
+<B><A HREF="../help_width.html#max_width">Maximum</B></A> width (<= 300) 
 <BR>
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=2 NAME="nmotifs" VALUE=3>
@@ -145,14 +149,16 @@ for each motif within the limits you specify here:
 
   # optional right fields: bfile, shuffle, dna-only: strand, pal
 
-  my $opt_right = qq {
-Enter the 
-name of a file containing a 
-<A HREF="../meme-input.html#bfile"><B>
-background Markov model
-</B></A>:
+  my $opt_right = "Background model for sequences--select <B>one</B> of the following:<BR>\n";
+  my $opt_right .= make_supported_databases_field("bfile", $dbnames_url, $db_doc_url);
+  $opt_right .= qq {
 <BR>
-<INPUT CLASS="maininput" NAME="bfile" TYPE="file">
+<B>or</B>
+<BR>
+Enter the name of a file containing a 
+<A HREF="../meme-input.html#bfile"><B>background Markov model</B></A>:
+<BR>
+<INPUT CLASS="maininput" NAME="upload_bfile" TYPE="file">
   }; # end quote
 
   # DNA-ONLY options
@@ -194,6 +200,7 @@ sub get_params {
   $options = "";   
   $dna_options = "";
 
+  # retrieve the fields from the form
   $action = param('target_action');
   $address = param('address');
   $description = param('description');
@@ -205,7 +212,9 @@ sub get_params {
   $maxsites = param('maxsites'); $options .= " -maxsites $maxsites" if $maxsites;
   $minw = param('minw'); $options .=" -minw $minw" if $minw;
   $maxw = param('maxw'); $options .=" -maxw $maxw" if $maxw;
-  $bfile_name = param('bfile'); $options .= " -bfile uploaded_bfile" if $bfile_name; 
+  @bfile = split(/,/, param('bfile'));
+  $upload_bfile_name = param('upload_bfile'); 
+$options .= " -bfile uploaded_bfile" if $upload_bfile_name; 
   $evt = param('evt'); $options .= " -evt $evt" if $evt;
   $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
   $pal = param('pal'); $dna_options .= " -pal" if $pal;
@@ -236,17 +245,22 @@ sub check_params {
   $alphabet = lc($alphabet);
 
   # get the background model file
-  if ($bfile_name) {
+  if ($upload_bfile_name) {
     $bfile_data = "";
-    while (<$bfile_name>) {
+    while (<$upload_bfile_name>) {
       s/\r\n/\n/g;                                # Windows -> UNIX eol
       s/\r/\n/g;                                  # MacOS -> UNIX eol
       $bfile_data .= $_;
     }
     if (! $bfile_data) { 
-      whine("The background file '$bfile_name' is empty or non-existent."); 
+      whine("The background file '$upload_bfile_name' is empty or non-existent."); 
     }
   }
+
+  # get the chosen background model name (from menu)
+    my $short_dna_only = 1;     #  short sequence dbs only
+    ($db, $bfile_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $bfile_menu_name, $bfile_long_name, $bfile_descr) =
+      get_db_name($alphabet, $upload_bfile_name, 0, $short_dna_only, @bfile);
 
   # check that TCM specified if only one sequence
   if (($num == 1) && !($dist eq "tcm")) {
@@ -361,7 +375,8 @@ sub make_verification {
   $content .= "<LI> Searching: <B>given strand only</B>\n" if $posonly;
   $content .= "<LI> Looking for: <B>palindromes only</B>\n" if $pal;
   $content .= "<LI> <B>Shuffling</B> letters in input sequences\n" if $shuffle;
-  $content .= "<LI> Background model file: <B>$bfile_name</B>\n" if $bfile_name;
+  $content .= "<LI> Background model file: <B>$bfile_menu_name</B>\n" if $bfile_menu_name;
+  $content .= "<LI> Background model file: <B>$upload_bfile_name</B>\n" if $upload_bfile_name;
 
   $content .= "
     <LI> Statistics on your dataset:
@@ -401,7 +416,7 @@ sub submit
   $inputfile = InputFileType->new("sequences", $fasta_data);
   push(@infilelist, $inputfile);
   # 2) Background file
-  if ($bfile_name) {
+  if ($upload_bfile_name) {
     $inputfile = InputFileType->new("uploaded_bfile", $bfile_data);
     push(@infilelist, $inputfile);
   }

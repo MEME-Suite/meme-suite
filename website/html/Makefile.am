@@ -63,6 +63,7 @@ MEME_FILES = \
   help_email.html \
   help_format.html \
   help_sequences.html \
+  help_width.html \
   intro.html \
   mast-faq.html \
   mast-input.html \

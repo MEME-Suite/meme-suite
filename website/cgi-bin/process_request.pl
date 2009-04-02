@@ -82,6 +82,7 @@ if ($action eq "MAST") {
 } elsif ($action =~ /MetaMEME/){
   forward_query("$metameme_url");
 } elsif ($action =~ /re-run GLAM2/){
+  $params{'-n'} = 2 * param('-n'); 	# double number of iterations
   forward_query("$glam2_url")
 } elsif ($action =~ /^Scan alignment (\d+)/) {
   $params{'inline_name'} = "alignment_$1";
@@ -108,7 +109,7 @@ sub forward_query {
   my($cgi) = @_;
   print "Content-type: text/html\n\n";
   # Get the contents of the query
-  foreach $pname (param()) { $params{$pname} = param($pname); }
+  foreach $pname (param()) { $params{$pname} = param($pname) unless $params{$pname};}
   undef $params{'action'};
   # post the query
   $ua = LWP::UserAgent->new();

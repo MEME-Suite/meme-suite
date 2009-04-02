@@ -115,8 +115,15 @@
               individually using a statistical heuristic function. You can choose
               different limits for the <b>minimum</b> and <b>maximum</b> motif
               widths that MEME will consider. The width of each motif that MEME
-              reports will lie within the limits you choose. <a name=
-              "bfile"></a></li>
+              reports will lie within the limits you choose.  
+              <a name="max_width"></a>
+	      <br><b>Note on maximum width:</b> <br>
+  	      Both protein and DNA motifs are often
+              shorter than the default "maximum width" (50).
+	      It is often advisable for you to reduce that parameter 
+	      to a much smaller value (e.g., in the range 10--20) by 
+              entering a new value in the box.
+	      <a name= "bfile"></a></li>
               <li><b>use a different Markov background model</b><br />
               You can provide a Markov background model for MEME to use as its
               model of "random" sequences. The format and effect of the

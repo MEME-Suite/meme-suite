@@ -130,13 +130,13 @@ substantially if your sequence data is large!
 <BR>
 <BR>
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-a" VALUE="$min_cols">
-<B>Minimum</B> number of aligned <B>columns</B> (>=$MINCOLS) 
+<A HREF="../help_width.html#aligned_cols"><B>Minimum</B></A> number of aligned <B>columns</B> (>=$MINCOLS) 
 <BR>
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-b" VALUE="$max_cols">
-<B>Maximum</B> number of aligned <B>columns</B> (<=$MAXCOLS) 
+<A HREF="../help_width.html#aligned_cols"><B>Maximum</B></A> number of aligned <B>columns</B> (<=$MAXCOLS) 
 <BR>
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-w" VALUE="$ini_cols">
-<B>Initial</B> number of aligned <B>columns</B> 
+<A HREF="../help_width.html#aligned_cols"><B>Initial</B></A> number of aligned <B>columns</B> 
 <BR>
 <BR>
 <INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-r" VALUE="$nruns">

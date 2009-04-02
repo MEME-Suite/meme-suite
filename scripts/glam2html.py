@@ -225,12 +225,12 @@ for imotif in range(len(alignments)):
 	alntable(a[2], a[1])
     elif imotif == 1:
 	print '<h2>Replicates:</h2>'
-	print '<p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif: '
+	print '<p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif.<BR>Click here to '
 	if embed_seqs:
 	  print '<input type="submit" name="action" value="re-run GLAM2">' 
 	else:
 	  print 're-run GLAM2'
-	print 'with more iterations to find it.</p>'
+	print 'with double the "maximum number of iterations without improvement" to find it.</p>'
 	print '<p>'
     seqlogo(imotif+1, a[0])
     print_aln(imotif+1, t)

@@ -2200,7 +2200,7 @@ static void print_meme_psfm_xml(
 
 /**********************************************************************/
 /*
-  print_meme_regular_expression
+  print_meme_regular_expression_xml
 
   Prints the XML element describing a motif's  regular expression.
   See DTD embeded in meme-dtd.h for the description of model
