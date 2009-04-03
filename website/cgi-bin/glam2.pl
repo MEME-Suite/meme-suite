@@ -214,7 +214,7 @@ sub get_params
   $max_cols = param('-b') ? param('-b') : 50; $options .= " -b $max_cols" if $max_cols;
   $ini_cols = param('-w') ? param('-w') : 20; $options .= " -w $ini_cols" if $ini_cols;
   $nruns = param('-r') ? param('-r') : 10; $options .=    " -r $nruns" if $nruns;
-  $niter = param('-n') ? param('-n') : 1000; $options .=    " -n $niter" if $niter;
+  $niter = param('-n') ? param('-n') : 2000; $options .=    " -n $niter" if $niter;
   $del_pseu = param('-D') ? param('-D') : 0.1; $options .= " -D $del_pseu" if $del_pseu;
   $no_del_pseu = param('-E') ? param('-E') : 2.0; $options .= " -E $no_del_pseu" if $no_del_pseu;
   $ins_pseu = param('-I') ? param('-I') : 0.02; $options .= " -I $ins_pseu" if $ins_pseu;
