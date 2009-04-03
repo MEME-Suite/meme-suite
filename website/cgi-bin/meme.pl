@@ -149,11 +149,10 @@ for each motif within the limits you specify here:
 
   # optional right fields: bfile, shuffle, dna-only: strand, pal
 
-  my $opt_right = "Background model for sequences--select <B>one</B> of the following:<BR>\n";
-  my $opt_right .= make_supported_databases_field("bfile", $dbnames_url, $db_doc_url);
+# FIXME: started to implement background model list
+  #my $opt_right = "Background model for sequences--select <B>one</B> of the following:<BR>\n";
+  #%my $opt_right .= make_supported_databases_field("bfile", $dbnames_url, $db_doc_url);
   $opt_right .= qq {
-<BR>
-<B>or</B>
 <BR>
 Enter the name of a file containing a 
 <A HREF="../meme-input.html#bfile"><B>background Markov model</B></A>:
@@ -257,10 +256,11 @@ sub check_params {
     }
   }
 
+#FIXME tlb; started to implement bfile menu
   # get the chosen background model name (from menu)
-    my $short_dna_only = 1;     #  short sequence dbs only
-    ($db, $bfile_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $bfile_menu_name, $bfile_long_name, $bfile_descr) =
-      get_db_name($alphabet, $upload_bfile_name, 0, $short_dna_only, @bfile);
+    #my $short_dna_only = 1;     #  short sequence dbs only
+    #($db, $bfile_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $bfile_menu_name, $bfile_long_name, $bfile_descr) =
+   #   get_db_name($alphabet, $upload_bfile_name, 0, $short_dna_only, @bfile);
 
   # check that TCM specified if only one sequence
   if (($num == 1) && !($dist eq "tcm")) {
