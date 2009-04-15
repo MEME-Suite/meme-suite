@@ -53,16 +53,16 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 # Run AMA
 echo "Scoring database sequences with given motifs using AMA <br>" >> index.html
-echo "<ul><li>@BINARYDIR@/ama --nostatus --z-scoring 0 $bfile $motifs $db > ama.cisml</li></ul>" >> index.html
-@BINARYDIR@/ama --nostatus --z-scoring 0 $bfile $motifs $db > ama.cisml
+echo "<ul><li>@BINARYDIR@/ama --nostatus $bfile $motifs $db > ama.cisml</li></ul>" >> index.html
+@BINARYDIR@/ama --nostatus $bfile $motifs $db > ama.cisml
 set exe_status = $status
 
 if ($exe_status == 0)  gzip -c9 ama.cisml > ama.cisml.gz
 
 echo "Associating GO-terms using GOMO <br>" >> index.html
-echo "<ul><li>@BINARYDIR@/gomo $* --nostatus --oc ./ ama.cisml $gomap > gomo.html</li></ul></blockquote><hr>" >> index.html
+echo "<ul><li>@BINARYDIR@/gomo $* --nostatus --oc ./ ama.cisml $gomap</li></ul></blockquote><hr>" >> index.html
 # Run GOMO on output of AMA and the go terms for the corresponding organism
-if ($exe_status == 0) @BINARYDIR@/gomo $* --verbosity 0 --nostatus --oc ./ ama.cisml $gomap > gomo.html
+if ($exe_status == 0) @BINARYDIR@/gomo $* --verbosity 0 --nostatus --oc ./ ama.cisml $gomap
 
 if ($exe_status == 0) rm ama.cisml
 
