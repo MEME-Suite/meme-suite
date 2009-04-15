@@ -368,7 +368,7 @@ int main(int argc, char **argv) {
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcpy(usage, "USAGE: gendb [options] <numseqs> <bg file>\n");
+  strcpy(usage, "USAGE: gendb [options] <numseqs>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --bfile <file>\n");
