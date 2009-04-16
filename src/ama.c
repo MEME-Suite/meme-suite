@@ -272,9 +272,6 @@ int main(int argc, char *argv[]) {
 	// measure time
 	c0 = clock();
 
-	// FIXME: Alphabet should come from motif file.  WSN, 15 Nov 2007
-	set_alphabet(verbosity, "ACGT");
-
 	// Create cisml data structure for recording results
 	cisml = allocate_cisml(program_name, motif_filename, fasta_filename);
 
@@ -303,6 +300,9 @@ int main(int argc, char *argv[]) {
 					&has_reverse_strand, &bg_freqs);
 		}
 	} else if (input_format == TAMO_FORMAT) {
+
+	       set_alphabet(verbosity, "ACGT");
+
 		// read in tamo formatted file
 		MOTIF_T* m = NULL;
 		read_tamo(motif_filename, pseudocount, &num_motifs, &m);
