@@ -18,7 +18,7 @@
 #include "meme-io.h"
 #include "metameme.h"
 #include "mhmm-state.h"
-#include "rdb-matrix.h"  // For reading background files 
+#include "rdb-matrix.h"  // For reading background files
 #include "string-list.h"
 #include "xml-util.h"
 #include "alphabet.h"
@@ -69,9 +69,9 @@ void average_freq_with_complement(ARRAY_T *freqs) {
   int t_index = alphabet_index('T', alphabet);
   int g_index = alphabet_index('G', alphabet);
   int c_index = alphabet_index('C', alphabet);
-  double at_freq =  
+  double at_freq =
     (get_array_item(a_index, freqs) + get_array_item(t_index, freqs)) / 2.0;
-  double gc_freq =  
+  double gc_freq =
     (get_array_item(g_index, freqs) + get_array_item(c_index, freqs)) / 2.0;
   set_array_item(a_index, at_freq, freqs);
   set_array_item(t_index, at_freq, freqs);
@@ -84,7 +84,7 @@ void average_freq_with_complement(ARRAY_T *freqs) {
  * Read an emission distribution from a file in MEME -bfile format.
  **************************************************************************/
 ARRAY_T *read_background_file(
-  char*      bg_filename      // Name of the file to read from. 
+  char*      bg_filename      // Name of the file to read from.
 )
 {
   int i, j, alen1, alen2;
@@ -107,14 +107,14 @@ ARRAY_T *read_background_file(
   alpha1 = (char *)mm_malloc(sizeof(char) * (alen1 + 1));
   for (i=j=0; i<alen1; i++) {
     char *wa = get_nth_string(i, rdb_matrix->row_names);
-    if (strlen(wa) > 1) continue;  // ignore tuples 
+    if (strlen(wa) > 1) continue;  // ignore tuples
     alpha1[j++] = islower((int)wa[0]) ? toupper(wa[0]) : wa[0];
   }
   alpha1[j] = '\0';
   alen1 = strlen(alpha1);    // length of alphabet in file
 
   // Get the target alphabet without ambigs.
-  alpha2 = get_alphabet(FALSE); 
+  alpha2 = get_alphabet(FALSE);
   alen2 = get_alph_size(ALPH_SIZE);  // length of target alphabet
 
   // Check that alphabets are the same length.
@@ -127,7 +127,7 @@ ARRAY_T *read_background_file(
   // Reorder the probabilities in target alphabet order.
   for (i=0; i<alen2; i++) {
     int ii = strchr(alpha1, alpha2[i]) - alpha1;
-    if (ii < 0 || ii >= alen1) 
+    if (ii < 0 || ii >= alen1)
       die("The -bg alphabet %s ought to be %s.\n", alpha1, alpha2);
     set_array_item(i, get_matrix_cell(ii, 0, rdb_matrix->matrix), background);
   }
@@ -145,7 +145,7 @@ ARRAY_T *read_background_file(
 }
 
 /***************************************************************************
- * Set a background distribution 
+ * Set a background distribution
  *  - by reading values from a file if filename is given, or
  *  - equal to the NRDB frequencies if filename is NULL.
  *
@@ -456,8 +456,8 @@ static void read_letter_freq(
         die("Error reading frequency at [%d][%d].\n", i, j);
       }
       // Adjust freq using pseudocount
-      letter_freq = 
-        ((a_motif->num_sites * letter_freq) + pseudocount * bg_letter_freq) 
+      letter_freq =
+        ((a_motif->num_sites * letter_freq) + pseudocount * bg_letter_freq)
         / (a_motif->num_sites  + pseudocount);
       row_sum += letter_freq;
       set_array_item(j, letter_freq, these_freqs);
@@ -518,7 +518,7 @@ static void read_letter_freq_from_xml(
       double bg_letter_freq = get_array_item(alpha_col, background);
       xmlNodePtr currValueNode = xpath_obj->nodesetval->nodeTab[alpha_col];
       value = xmlXPathCastNodeToNumber(currValueNode);
-      value = ((motif->num_sites * value) + pseudocount * bg_letter_freq) 
+      value = ((motif->num_sites * value) + pseudocount * bg_letter_freq)
         / (motif->num_sites  + pseudocount);
       set_array_item(alpha_col, value, these_freqs);
     }
@@ -551,8 +551,8 @@ static BOOLEAN_T read_motif(
   char word[MAX_LINE];          // Buffer for reading.
   int  num_scanned;             // How many elements were read by fscanf?
   char *  motif_id_end;          // Use to mark end of MOTIF marker
-  char motif_id[MAX_MOTIF_ID_LENGTH + 5]; 
-  char motif_id2[MAX_MOTIF_ID_LENGTH + 5]; 
+  char motif_id[MAX_MOTIF_ID_LENGTH + 5];
+  char motif_id2[MAX_MOTIF_ID_LENGTH + 5];
                                 // ID number of the current motif. Allow enough
                                 // space for trailing </A> in input string
 
@@ -583,7 +583,7 @@ static BOOLEAN_T read_motif(
       // copy the ID
       for (i=0; i<n_read-1 && isspace(line_ptr[i]); i++); // skip whitespace
       // read ID
-      for (j=0; 
+      for (j=0;
         i<n_read-1 && !isspace(line_ptr[i]) && j<MAX_MOTIF_ID_LENGTH;
         i++, j++) {
         motif_id[j] = line_ptr[i];
@@ -648,7 +648,7 @@ static BOOLEAN_T read_motif(
  ***********************************************************************/
 static void read_motifs(
   FILE*    motif_file,       // MEME file. IN
-  ARRAY_T* background,       // Pointer to array of bg freqs. IN 
+  ARRAY_T* background,       // Pointer to array of bg freqs. IN
   double   pseudocount,      // Pseudocount IN
   int*     num_motifs,       // Number of motifs retrieved.  OUT
   MOTIF_T* motifs            // The retrieved motifs.  OUT
@@ -732,10 +732,10 @@ static void read_motifs_from_xml(
     xmlChar* motif_xml_id = read_xml_node_property(currMotifNode, "id");
     // Get the freq. matrix for the motif.
     read_letter_freq_from_xml(
-      xpath_ctxt, 
+      xpath_ctxt,
       background,
-      pseudocount, 
-      (char *) motif_xml_id, 
+      pseudocount,
+      (char *) motif_xml_id,
       &motifs[i_motif]
     );
 
@@ -825,7 +825,7 @@ void add_reverse_complements
  * version.
  *
  * John Hawkins 2008 - I am changing this function so that the inverse
- * motifs are placed directly after the original in the array. This 
+ * motifs are placed directly after the original in the array. This
  * helps with the implmentation of the BLS scan mode and has no apparent
  * effect on the other scan modes
  ***********************************************************************/
@@ -878,7 +878,7 @@ void add_reverse_complements
   }
   // Double the motif counter.
   *num_motifs *= 2;
- 
+
 }
  /***********************************************************************/
 
@@ -946,7 +946,7 @@ static BOOLEAN_T read_motif_occurrences(
 }
 
 /***********************************************************************
- * Look up the sequence name corresponding to a sequence id in 
+ * Look up the sequence name corresponding to a sequence id in
  * the XML file.
  *
  * Returns the squence name. Caller is responsible for freeing the name.
@@ -958,9 +958,9 @@ static xmlChar* get_sequence_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) 
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    xpath_expression, 
-    MAX_XPATH_EXPRESSION, 
-    "/MEME/training_set/sequence[@id='%s']", 
+    xpath_expression,
+    MAX_XPATH_EXPRESSION,
+    "/MEME/training_set/sequence[@id='%s']",
     id
   );
 
@@ -987,7 +987,7 @@ static xmlChar* get_sequence_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) 
 }
 
 /***********************************************************************
- * Look up the motif name corresponding to a motif id in 
+ * Look up the motif name corresponding to a motif id in
  * the XML file.
  *
  * Returns the squence name. Caller is responsible for freeing the name.
@@ -999,9 +999,9 @@ static xmlChar* get_motif_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    xpath_expression, 
-    MAX_XPATH_EXPRESSION, 
-    "/MEME/motifs/motif[@id='%s']", 
+    xpath_expression,
+    MAX_XPATH_EXPRESSION,
+    "/MEME/motifs/motif[@id='%s']",
     id
   );
 
@@ -1027,10 +1027,10 @@ static xmlChar* get_motif_name_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
   return motif_name;
 }
 /***********************************************************************
- * Look up the sequence length corresponding to a sequence id 
+ * Look up the sequence length corresponding to a sequence id
  * in the XML file.
  *
- * Returns the squence length as a string. Caller is responsible 
+ * Returns the squence length as a string. Caller is responsible
  * for freeing the string.
  ***********************************************************************/
 static xmlChar* get_sequence_length_from_id(xmlXPathContextPtr ctxt, xmlChar* id) {
@@ -1040,9 +1040,9 @@ static xmlChar* get_sequence_length_from_id(xmlXPathContextPtr ctxt, xmlChar* id
   xmlNodePtr node = NULL;
 
   int char_written = snprintf(
-    xpath_expression, 
+    xpath_expression,
     MAX_XPATH_EXPRESSION,
-    "/MEME/training_set/sequence[@id='%s']", 
+    "/MEME/training_set/sequence[@id='%s']",
     id
   );
 
@@ -1226,8 +1226,8 @@ BOOLEAN_T read_meme_xml_file(
 
   // Parse and validate the file.
   meme_doc = xmlCtxtReadFile(
-    ctxt, 
-    meme_filename, 
+    ctxt,
+    meme_filename,
     NULL,  // Encoding
     XML_PARSE_RECOVER | XML_PARSE_DTDVALID | XML_PARSE_NOERROR | XML_PARSE_NOWARNING
   );
@@ -1258,9 +1258,9 @@ BOOLEAN_T read_meme_xml_file(
   // Establish the background frequencies.
   if (bg_filename == NULL) {
     // Default is to use pre-calculated bg freq. from NR database.
-    if (verbosity >= NORMAL_VERBOSE) {
+    if (verbosity >= HIGH_VERBOSE) {
       fprintf(
-        stderr, 
+        stderr,
         "Using background frequencies from NR sequence database.\n"
       );
     }
@@ -1272,8 +1272,8 @@ BOOLEAN_T read_meme_xml_file(
       // If bg_filename matches "motif-file" read bg freq. from motif file.
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(
-          stderr, 
-          "Using background frequencies from file %s.\n", 
+          stderr,
+          "Using background frequencies from file %s.\n",
           meme_filename
         );
       }
@@ -1283,22 +1283,22 @@ BOOLEAN_T read_meme_xml_file(
       // Otherwise read bg freqs. from external bg file.
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(
-          stderr, 
-          "Using background frequencies from file %s.\n", 
+          stderr,
+          "Using background frequencies from file %s.\n",
           bg_filename
         );
       }
       *background = read_background_file(bg_filename);;
     }
-  } 
+  }
 
   // Read the motifs
   read_motifs_from_xml(
-    xpath_ctxt, 
+    xpath_ctxt,
     *background,
-    pseudocount, 
-    num_motifs, 
-    motifs, 
+    pseudocount,
+    num_motifs,
+    motifs,
     motif_occurrences
   );
 
@@ -1369,7 +1369,7 @@ void read_meme_file(
     // Default is to use pre-calculated bg freq. from NR database.
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-        stderr, 
+        stderr,
         "Using background frequencies from NR sequence database.\n"
       );
     }
@@ -1381,8 +1381,8 @@ void read_meme_file(
       // If bg_filename matches "motif-file" read bg freq. from motif file.
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(
-          stderr, 
-          "Using background frequencies from file %s.\n", 
+          stderr,
+          "Using background frequencies from file %s.\n",
           meme_filename
         );
       }
@@ -1392,14 +1392,14 @@ void read_meme_file(
       // Otherwise read bg freqs. from external bg file.
       if (verbosity >= NORMAL_VERBOSE) {
         fprintf(
-          stderr, 
-          "Using background frequencies from file %s.\n", 
+          stderr,
+          "Using background frequencies from file %s.\n",
           bg_filename
         );
       }
       *background = read_background_file(bg_filename);;
     }
-  } 
+  }
 
   // Read the specified motifs
   read_motifs(motif_file, *background, pseudocount, num_motifs, motifs);
