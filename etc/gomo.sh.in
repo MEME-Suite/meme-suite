@@ -42,8 +42,7 @@ set db = @MEMEDB@/gomo_databases/$db
 # set up the background file and number of sequences in 
 # the db file switches if those local files exist
 #
-set bfile = '';
-if (-e $db.bfile) set bfile = "--bgfile $db.bfile"
+set bfile = "$db.bfile";
 
 # set up go term to sequence mapping
 set gomap = $db".csv"
@@ -53,8 +52,8 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 # Run AMA
 echo "Scoring database sequences with given motifs using AMA <br>" >> index.html
-echo "<ul><li>@BINARYDIR@/ama --nostatus $bfile $motifs $db > ama.cisml</li></ul>" >> index.html
-@BINARYDIR@/ama --nostatus $bfile $motifs $db > ama.cisml
+echo "<ul><li>@BINARYDIR@/ama --nostatus $motifs $db $bfile > ama.cisml</li></ul>" >> index.html
+@BINARYDIR@/ama $motifs $db $bfile > ama.cisml
 set exe_status = $status
 
 if ($exe_status == 0)  gzip -c9 ama.cisml > ama.cisml.gz
@@ -90,7 +89,6 @@ if (-s gomo.xml || -s gomo.html || -s gomo.txt || -s ama.cisml) then
   if (-s gomo.xsl) echo "<li> <a href='gomo.xsl'>XSLT Stylsheet for converting GOMO XML to HTML.</a> </li>" >> index.html
   if (-s ama.cisml.gz) echo "<li> <a href='ama.cisml.gz'>AMA output as XML (gzip compressed)</a> </li>" >> index.html
   if (-s sequences) echo "<li> <a href='sequences'>input sequences</a> </li>" >> index.html
-  if (-s uploaded_bfile) echo "<li> <a href='uploaded_bfile'>background Markov model</a> </li>" >> index.html
   echo "</ul></blockquote><hr>" >> index.html
 endif 
 

@@ -49,9 +49,6 @@ const int CISML_FORMAT = 1; // cisML file format
 const int MEME_FORMAT = 1; // input format is meme
 const int TAMO_FORMAT = 2; // input format is tamo
 
-const int SEQUENCE_BG = 1; // background frequencies taken from sequence file
-const int MOTIF_BG = 2; // background frequencies taken from motif file
-const int FILE_BG = 3; // background frequencies taken from specified file
 char* program_name = NULL;
 
 // Nucleotide alphabet order as in motif.h
@@ -106,7 +103,6 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
  * Entry point for ama
  *************************************************************************/
 int main(int argc, char *argv[]) {
-	char* bg_filename = NULL;
 	int max_seq_length = MAX_SEQ;
 	char* seq_name = NULL; // Use this sequence name in the output.
 	STRING_LIST_T* selected_motifs = NULL;
@@ -116,7 +112,6 @@ int main(int argc, char *argv[]) {
 	int scoring = AVG_ODDS;
 	int zscoring = 0;
 	int input_format = MEME_FORMAT;
-	int background = SEQUENCE_BG;
 	int num_of_seqs = -1;
 	char* print_bg = NULL;
 	BOOLEAN_T balance_bf = TRUE;
@@ -129,10 +124,8 @@ int main(int argc, char *argv[]) {
 	 * COMMAND LINE PROCESSING
 	 **********************************************/
 
-	const int num_options = 15;
+	const int num_options = 13;
 	cmdoption const motif_scan_options[] = {
-		{ "bgfile", REQUIRED_VALUE },
-		{"bg", REQUIRED_VALUE },
 		{ "i-format", REQUIRED_VALUE },
 		{ "max-seq-length", REQUIRED_VALUE },
 		{ "motif", REQUIRED_VALUE },
@@ -151,15 +144,9 @@ int main(int argc, char *argv[]) {
 	int option_index = 0;
 
 	// Define the usage message.
-	char usage[] = "USAGE: ama [options] <motif file> <sequence file>\n"
+	char usage[] = "USAGE: ama [options] <motif file> <sequence file> <background file>\n"
 		"\n"
 		"   Options:\n"
-		"     --bg [1|2|3] source used to determine background frequencies\n"
-		"       (1 = sequence file (default), 2 = meme motif file,\n"
-		"       3 = specified background file)\n"
-		"     --bgfile <bfile> Read background frequencies from <bfile>.\n"
-		"       The default is to obtain frequencies from the specified\n"
-		"       <sequence file>.\n"
 		"     --max-seq-length <int> Set the maximum length allowed for \n"
 		"       input sequences. By default the maximum allowed length \n"
 		"       is 250000000\n"
@@ -200,16 +187,6 @@ int main(int argc, char *argv[]) {
 		} else if (c < 0) {
 			(void) simple_getopterror(&message);
 			die("Error processing command line options (%s)\n", message);
-		}
-		if (strcmp(option_name, "bgfile") == 0) {
-			bg_filename = option_value;
-		} else if (strcmp(option_name, "bg") == 0) {
-			if (atoi(option_value) == SEQUENCE_BG)
-				background = SEQUENCE_BG;
-			else if (atoi(option_value) == MOTIF_BG)
-				background = MOTIF_BG;
-			else if (atoi(option_value) == FILE_BG)
-				background = FILE_BG;
 		} else if (strcmp(option_name, "max-seq-length") == 0) {
 			max_seq_length = atoi(option_value);
 		} else if (strcmp(option_name, "nobalance") == 0) {
@@ -260,13 +237,15 @@ int main(int argc, char *argv[]) {
 	}
 
 	// Must have sequence and motif
-	if (argc != option_index + 2) {
+	if (argc != option_index + 3) {
 		fprintf(stderr, usage);
 		exit(EXIT_FAILURE);
 	}
 	char* motif_filename = argv[option_index];
 	option_index++;
 	char* fasta_filename = argv[option_index];
+	option_index++;
+	char* bg_filename = argv[option_index];
 	option_index++;
 
 	// measure time
@@ -358,84 +337,13 @@ int main(int argc, char *argv[]) {
 		/* Allocate the background array. */
 		bg_freqs = allocate_array(get_alph_size(ALL_SIZE));
 	}
-	if (background == SEQUENCE_BG) {
-		// take background from sequence file
-		if (verbosity >= NORMAL_VERBOSE) {
-			fprintf(stderr,
-					"Compute background frequencies from sequence file (%d sequences).\n",
-					num_of_seqs);
-		}
-		// Open the FASTA file for reading.
-		FILE* seq_file = NULL;
-		if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences",
-				&seq_file) == 0) {
-			die("Couldn't open the file %s.\n", fasta_filename);
-		}
-		// Read the FASTA file one sequence at a time.
-		SEQ_T* sequence = NULL;
-		double a_freq = 0.0;
-		double c_freq = 0.0;
-		double g_freq = 0.0;
-		double t_freq = 0.0;
-		int j, c = 0;
-		num_of_seqs = 0;
-		while (read_one_fasta(seq_file, max_seq_length, &sequence)) {
-			for (j = 0; j < get_seq_length(sequence); ++j) {
-				if (toupper(get_seq_char(j, sequence)) == 'A')
-					++a_freq;
-				else if (toupper(get_seq_char(j, sequence)) == 'C')
-					++c_freq;
-				else if (toupper(get_seq_char(j, sequence)) == 'G')
-					++g_freq;
-				else if (toupper(get_seq_char(j, sequence)) == 'T')
-					++t_freq;
-				++c;
-			}
-			++num_of_seqs;
-		}
-		int index = 0;
-		index = alphabet_index('A', alphabet);
-		set_array_item(index, a_freq / c, bg_freqs);
-		index = alphabet_index('C', alphabet);
-		set_array_item(index, c_freq / c, bg_freqs);
-		index = alphabet_index('G', alphabet);
-		set_array_item(index, g_freq / c, bg_freqs);
-		index = alphabet_index('T', alphabet);
-		set_array_item(index, t_freq / c, bg_freqs);
-		fclose(seq_file);
-
-		//	  set_cisml_background_file(cisml, fasta_filename);
-
-		/* Compute values for ambiguous characters. */
-		fill_in_ambiguous_chars(FALSE, bg_freqs);
-	} else if (background == FILE_BG) {
-		// take background from specified file
-		if (bg_filename != NULL) {
-			bg_freqs = read_background_file(bg_filename);
-			set_cisml_background_file(cisml, bg_filename);
-		} else {
-			fprintf(stderr, "Need to specify a background sequence file!");
-			exit(1);
-		}
-		if (verbosity >= NORMAL_VERBOSE) {
-			fprintf(stderr,
-					"Take background frequencies from background file (%s).\n",
-					bg_filename);
-		}
-	} else if (background == MOTIF_BG) {
-		// take background from motif (already done when meme)
-		if (verbosity >= NORMAL_VERBOSE) {
-			fprintf(stderr,
-					"Take background frequencies from motif file (%s).\n",
-					motif_filename);
-		}
-		if (input_format == TAMO_FORMAT) {
-			fprintf(
-					stderr,
-					"--bg 2 option invalid. The TAMO file format does not contain background frequencies!");
-			exit(1);
-		}
-		//	  set_cisml_background_file(cisml, motif_filename);
+	// take background from specified file
+	if (bg_filename != NULL) {
+		bg_freqs = read_background_file(bg_filename);
+		set_cisml_background_file(cisml, bg_filename);
+	} else {
+		fprintf(stderr, "Need to specify a background sequence file!");
+		exit(1);
 	}
 
 	// balance (average) bg frequencies for complementary nucleotides

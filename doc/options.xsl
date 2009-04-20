@@ -745,12 +745,12 @@
   <xsl:template match="command-option[@program='ama' and @name='nobalance']">
     <code>--nobalance </code>
     - Disables the averaging of complementary nucleotide 
-       background frequencies (AT and CG)
+       background frequencies (AT and CG).
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='o-format']">
     <code>--o-format gff|cisml</code>
-    - output file format (default cisml)
+    - Output file format (default cisml).
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='bg']"> 
@@ -769,12 +769,12 @@
   
   <xsl:template match="command-option[@program='ama' and @name='print-bg']">
     <code>--print-bg <i>&lt;destination&gt;</i> </code>
-    - Prints the background frequencies to the destination
+    - Prints the background frequencies to the destination.
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='scoring']">
     <code>--scoring avg-odds|max-odds </code>
-    - Indicates whether the average or the maximum odds should be calculated (default avg-odds)
+    - Indicates whether the average or the maximum odds should be calculated (default avg-odds).
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='z-scoring']">
