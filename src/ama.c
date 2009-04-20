@@ -114,9 +114,10 @@ int main(int argc, char *argv[]) {
 	int input_format = MEME_FORMAT;
 	int num_of_seqs = -1;
 	char* print_bg = NULL;
-	BOOLEAN_T balance_bf = TRUE;
 	BOOLEAN_T status = TRUE;
 	BOOLEAN_T scan_both_strands = TRUE;
+	ARRAY_T* bg_freqs = NULL;
+	ARRAY_T* rev_bg_freqs = NULL;
 	clock_t c0, c1; /* measuring cpu_time */
 	CISML_T *cisml;
 	int i;
@@ -124,14 +125,13 @@ int main(int argc, char *argv[]) {
 	 * COMMAND LINE PROCESSING
 	 **********************************************/
 
-	const int num_options = 13;
+	const int num_options = 12;
 	cmdoption const motif_scan_options[] = {
 		{ "i-format", REQUIRED_VALUE },
 		{ "max-seq-length", REQUIRED_VALUE },
 		{ "motif", REQUIRED_VALUE },
 		{ "motif-pseudo", REQUIRED_VALUE },
 		{ "qvalue", NO_VALUE },
-		{ "nobalance", NO_VALUE },
 		{ "nostatus", NO_VALUE },
 		{ "norc", NO_VALUE },
 		{ "o-format", REQUIRED_VALUE },
@@ -155,8 +155,6 @@ int main(int argc, char *argv[]) {
 		"     --motif-pseudo <float> A pseudocount to be added to each count \n"
 		"       in the motif matrix, after first multiplying by the \n"
 		"       corresponding background frequency. (default=0.01)\n"
-		"     --nobalance Disables the averaging of complementary nucleotide \n"
-		"       background frequencies (AT and CG).\n"
 		"     --norc Disables the scanning of the reverse complement strand.\n"
 		"     --nostatus Suppresses the process information.\n"
 		"     --o-format [gff|cisml] output file format (default cisml)\n"
@@ -189,8 +187,6 @@ int main(int argc, char *argv[]) {
 			die("Error processing command line options (%s)\n", message);
 		} else if (strcmp(option_name, "max-seq-length") == 0) {
 			max_seq_length = atoi(option_value);
-		} else if (strcmp(option_name, "nobalance") == 0) {
-			balance_bf = FALSE;
 		} else if (strcmp(option_name, "nostatus") == 0) {
 			status = FALSE;
 		} else if (strcmp(option_name, "norc") == 0) {
@@ -262,21 +258,21 @@ int main(int argc, char *argv[]) {
 	MOTIF_T motifs[2 * MAX_MOTIFS];
 	STRING_LIST_T* motif_occurrences = NULL;
 	BOOLEAN_T has_reverse_strand;
-	ARRAY_T* bg_freqs = NULL;
-	ARRAY_T* rev_bg_freqs = NULL;
 	BOOLEAN_T read_file = FALSE;
 
 	if (input_format == MEME_FORMAT) {
 		// Assume MEME XML file.
 		read_file = read_meme_xml_file(motif_filename, bg_filename,
 				pseudocount, &num_motifs, motifs, &motif_occurrences,
-				&has_reverse_strand, &bg_freqs);
+				&has_reverse_strand, NULL);
+				//&has_reverse_strand, &bg_freqs);
 
 		if (read_file == FALSE) {
 			// Wasn't MEME XML, try old file format.
 			read_meme_file(motif_filename, bg_filename, pseudocount,
 					&num_motifs, motifs, &motif_occurrences,
-					&has_reverse_strand, &bg_freqs);
+					&has_reverse_strand, NULL);
+					//&has_reverse_strand, &bg_freqs);
 		}
 	} else if (input_format == TAMO_FORMAT) {
 
@@ -306,6 +302,31 @@ int main(int argc, char *argv[]) {
 	}
 
 	/**************************************************************
+	 * Get background frequencies from file.
+	 **************************************************************/
+	// take background from specified file
+	bg_freqs = read_background_file(bg_filename);
+	set_cisml_background_file(cisml, bg_filename);
+
+	// create reverse complement background frequencies for reverse strand scanning
+	if (scan_both_strands) {
+		rev_bg_freqs = allocate_array(get_array_length(bg_freqs));
+		complement_dna_freqs(bg_freqs, rev_bg_freqs);
+	}
+
+	// print background frequencies as requested
+	if (print_bg != NULL) {
+		FILE *bgFilePtr = fopen(print_bg, "w"); /* Open in write mode */
+		fprintf(bgFilePtr, "# Using nucleotide alphabet (%s).\n", alphabet);
+		for (i = 0; i < strlen(get_alphabet(FALSE)); ++i) {
+			fprintf(bgFilePtr, "%c %g\n", alphabet[i], get_array_item(i,
+					bg_freqs));
+		}
+
+		fclose(bgFilePtr);
+	}
+
+	/**************************************************************
 	 * Determine number of sequences to scan if not already determined
 	 **************************************************************/
 	if (num_of_seqs == -1) {
@@ -329,45 +350,6 @@ int main(int argc, char *argv[]) {
 	}
 
 	double workalltogether = num_of_seqs * num_motifs;
-
-	/**************************************************************
-	 * Get background frequencies as required
-	 **************************************************************/
-	if (bg_freqs == NULL) {
-		/* Allocate the background array. */
-		bg_freqs = allocate_array(get_alph_size(ALL_SIZE));
-	}
-	// take background from specified file
-	if (bg_filename != NULL) {
-		bg_freqs = read_background_file(bg_filename);
-		set_cisml_background_file(cisml, bg_filename);
-	} else {
-		fprintf(stderr, "Need to specify a background sequence file!");
-		exit(1);
-	}
-
-	// balance (average) bg frequencies for complementary nucleotides
-	if (balance_bf) {
-		balance_complementary_dna_freqs(bg_freqs);
-	}
-
-	// create reverse complement background frequencies for reverse strand scanning
-	if (scan_both_strands) {
-		rev_bg_freqs = allocate_array(get_array_length(bg_freqs));
-		complement_dna_freqs(bg_freqs, rev_bg_freqs);
-	}
-
-	// print background frequencies as requested
-	if (print_bg != NULL) {
-		FILE *bgFilePtr = fopen(print_bg, "w"); /* Open in write mode */
-		fprintf(bgFilePtr, "# Using nucleotide alphabet (%s).\n", alphabet);
-		for (i = 0; i < strlen(get_alphabet(FALSE)); ++i) {
-			fprintf(bgFilePtr, "%c %g\n", alphabet[i], get_array_item(i,
-					bg_freqs));
-		}
-
-		fclose(bgFilePtr);
-	}
 
 	/**************************************************************
 	 * Convert motif matrices into odds matrices
@@ -527,6 +509,7 @@ int main(int argc, char *argv[]) {
 		}
 	}
 	free_array(bg_freqs);
+	if (scan_both_strands) free_array(rev_bg_freqs);
 	free_cisml(cisml);
 	free_string_list(selected_motifs);
 
