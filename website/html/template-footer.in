@@ -24,7 +24,7 @@ document.write('\
         <a href="mailto:@CONTACT@">@CONTACT@</a></b> \
       </td> \
       <td style="text-align: right;"> \
-        <b>Powered by <a href="http://nbcr.net/services/opal/">Opal</a></b> \
+        <b>Powered by <a href="http://nbcr.net/software/opal/">Opal</a></b> \
       </td> \
     </tr> \
    </table> \
