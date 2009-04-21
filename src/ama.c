@@ -112,7 +112,6 @@ int main(int argc, char *argv[]) {
 	int scoring = AVG_ODDS;
 	int zscoring = 0;
 	int input_format = MEME_FORMAT;
-	int num_of_seqs = -1;
 	BOOLEAN_T status = TRUE;
 	BOOLEAN_T scan_both_strands = TRUE;
 	ARRAY_T* bg_freqs = NULL;
@@ -120,6 +119,7 @@ int main(int argc, char *argv[]) {
 	clock_t c0, c1; /* measuring cpu_time */
 	CISML_T *cisml;
 	int i;
+
 	/**********************************************
 	 * COMMAND LINE PROCESSING
 	 **********************************************/
@@ -208,9 +208,9 @@ int main(int argc, char *argv[]) {
 		} else if (strcmp(option_name, "verbosity") == 0) {
 			verbosity = atoi(option_value);
 		} else if (strcmp(option_name, "scoring") == 0) {
-			if (strcmp(option_value, "max-odds"))
+			if (strcmp(option_value, "max-odds") == 0)
 				scoring = MAX_ODDS;
-			else if (strcmp(option_value, "avg-odds"))
+			else if (strcmp(option_value, "avg-odds") == 0)
 				scoring = AVG_ODDS;
 			else
 				die("Specified scoring scheme not known \n", message);
@@ -228,8 +228,8 @@ int main(int argc, char *argv[]) {
 
 	// Must have sequence and motif
 	if (argc != option_index + 3) {
-		fprintf(stderr, usage);
-		exit(EXIT_FAILURE);
+	  fprintf(stderr, usage);
+	  exit(EXIT_FAILURE);
 	}
 	char* motif_filename = argv[option_index];
 	option_index++;
@@ -246,7 +246,7 @@ int main(int argc, char *argv[]) {
 	set_cisml_background_file(cisml, bg_filename);
 
 	/**********************************************
-	 * Read the motifs.
+	 * Read the motifs and background model.
 	 **********************************************/
 	int num_motifs = 0;
 	int num_motifs_all = 0;
@@ -256,250 +256,152 @@ int main(int argc, char *argv[]) {
 	BOOLEAN_T read_file = FALSE;
 
 	if (input_format == MEME_FORMAT) {
-		// Assume MEME XML file.
-		read_file = read_meme_xml_file(motif_filename, bg_filename,
-				pseudocount, &num_motifs, motifs, &motif_occurrences,
-				&has_reverse_strand, &bg_freqs);
-
-		if (read_file == FALSE) {
-			// Wasn't MEME XML, try old file format.
-			read_meme_file(motif_filename, bg_filename, pseudocount,
-					&num_motifs, motifs, &motif_occurrences,
-					&has_reverse_strand, &bg_freqs);
-		}
+	  // Assume MEME XML file.
+	  read_file = read_meme_xml_file(motif_filename, bg_filename,
+			  pseudocount, &num_motifs, motifs, &motif_occurrences,
+			  &has_reverse_strand, &bg_freqs);
+	  if (read_file == FALSE) {
+	    // Wasn't MEME XML, try old file format.
+	    read_meme_file(motif_filename, bg_filename, pseudocount,
+				  &num_motifs, motifs, &motif_occurrences,
+				  &has_reverse_strand, &bg_freqs);
+	  }
+	  // We don't make use of the motif occurrence data
+	  free_string_list(motif_occurrences);
 	} else if (input_format == TAMO_FORMAT) {
-
-	       set_alphabet(verbosity, "ACGT");
-
-		// read in tamo formatted file
-		MOTIF_T* m = NULL;
-		read_tamo(motif_filename, pseudocount, &num_motifs, &m);
-		int l;
-		int max_motifs = min(num_motifs, MAX_MOTIFS);
-		for (l = 0; l < max_motifs; ++l) {
-			copy_motif(&(m[l]), &(motifs[l]));
-		}
-		for (l = num_motifs; l > 0; --l) {
-			free_motif(&(m[l - 1]));
-		}
-		bg_freqs = read_background_file(bg_filename);
+	 set_alphabet(verbosity, "ACGT");
+	  // read in tamo formatted file
+	  MOTIF_T* m = NULL;
+	  read_tamo(motif_filename, pseudocount, &num_motifs, &m);
+	  int l;
+	  int max_motifs = min(num_motifs, MAX_MOTIFS);
+	  for (l = 0; l < max_motifs; ++l) {
+		  copy_motif(&(m[l]), &(motifs[l]));
+	  }
+	  for (l = num_motifs; l > 0; --l) {
+		  free_motif(&(m[l - 1]));
+	  }
+	  bg_freqs = read_background_file(bg_filename);
 	}
 
-	// We don't make use of the motif occurrence data
-	free_string_list(motif_occurrences);
+	if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "Number of motifs in file %d.\n", num_motifs);
+
+	// make a CISML pattern to hold scores for each motif
+        PATTERN_T** patterns = NULL;
+        Resize(patterns, num_motifs, PATTERN_T*);
+	int motif_index;
+	for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+	  MOTIF_T* motif = &(motifs[motif_index]);
+          char* motif_id = get_motif_id(motif);
+	  // Drop the strand indicator from the motif id if doing both strands
+	  if (scan_both_strands && (*motif_id == '+' || *motif_id == '-')) motif_id++;
+	  patterns[motif_index] = allocate_pattern(motif_id, "");
+	  add_cisml_pattern(cisml, patterns[motif_index]);
+	}
 
 	// make reverse complements.
 	num_motifs_all = num_motifs;
 	if (scan_both_strands == TRUE) {
-		add_reverse_complements(&num_motifs_all, motifs);
-		assert(num_motifs_all == (2 * num_motifs));
+	  add_reverse_complements(&num_motifs_all, motifs);
+	  assert(num_motifs_all == (2 * num_motifs));
 	}
 
 	// create reverse complement background frequencies for reverse strand scanning
 	if (scan_both_strands) {
-		rev_bg_freqs = allocate_array(get_array_length(bg_freqs));
-		complement_dna_freqs(bg_freqs, rev_bg_freqs);
+	  rev_bg_freqs = allocate_array(get_array_length(bg_freqs));
+	  complement_dna_freqs(bg_freqs, rev_bg_freqs);
 	}
 
 	/**************************************************************
-	 * Determine number of sequences to scan if not already determined
+	 * Convert motif matrices into odds matrices.
 	 **************************************************************/
-	if (num_of_seqs == -1) {
-		// Open the FASTA file for reading.
-		FILE* fasta_file = NULL;
-		if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences",
-				&fasta_file) == 0) {
-			die("Couldn't open the file %s.\n", fasta_filename);
-		}
-
-		// Read the FASTA file one sequence at a time.
-		SEQ_T* sequence = NULL;
-		++num_of_seqs;
-		while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
-			++num_of_seqs;
-		}
-	}
-
-	if (verbosity >= NORMAL_VERBOSE) {
-		fprintf(stderr, "Number of sequences in file %d.\n", num_of_seqs);
-	}
-
-	double workalltogether = num_of_seqs * num_motifs;
-
-	/**************************************************************
-	 * Convert motif matrices into odds matrices
-	 **************************************************************/
-	int motif_index;
 	for (motif_index = 0; motif_index < num_motifs_all; motif_index++) {
-		convert_to_odds_matrix(&(motifs[motif_index]), bg_freqs);
-		if (scan_both_strands){
-			convert_to_odds_matrix(&(motifs[++motif_index]),
-					rev_bg_freqs);
-			;
-		}
+	  MOTIF_T* motif = &(motifs[motif_index]);
+	  convert_to_odds_matrix(&motifs[motif_index], bg_freqs);
+	  if (scan_both_strands) convert_to_odds_matrix(&motifs[++motif_index], rev_bg_freqs);
 	}
 
-	/**************************************************************
-	 * Score each of the sites for each of the selected motifs.
-	 **************************************************************/
-	int counter_motif = 0;
-
-	if (verbosity >= NORMAL_VERBOSE) {
-		fprintf(stderr, "Number of motifs in file %d.\n", num_motifs);
-	}
-
-	if (status)
-		fprintf(stderr, "Processed: 0.0 %% \r");
-
-	/**************************************************************
-	 * Read in all sequences
-	 **************************************************************/
 	// Open the FASTA file for reading.
 	FILE* fasta_file = NULL;
-	if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences", &fasta_file)
-			== 0) {
-		die("Couldn't open the file %s.\n", fasta_filename);
-	}
-
-	SEQ_T* sequence = NULL;
-	SEQ_T** sequences = NULL;
-
-	int seq_counter = 0;
-	int seqchunk = 100;
-
-	while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
-		if ((seq_counter % seqchunk) == 0) {
-			Resize(sequences, seq_counter+seqchunk, SEQ_T*);
-		}
-		sequences[seq_counter++] = sequence;
-	}
-	/* finish the last entry and line */
-	Resize(sequences, seq_counter, SEQ_T*);
-	fclose(fasta_file);
-	if (verbosity >= HIGH_VERBOSE) {
-		fprintf(stderr, "(%d) sequences read in.\n", seq_counter);
+	if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences", &fasta_file) == 0) {
+	  die("Couldn't open the file %s.\n", fasta_filename);
 	}
 
 	/**************************************************************
-	 * Process all motifs
+	 * Read in all sequences and score with all motifs
 	 **************************************************************/
-	for (motif_index = 0; motif_index < num_motifs_all; motif_index++) {
+	int seq_counter = 0;
+	SEQ_T* sequence = NULL;
+	while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
+          seq_counter++;
 
-		MOTIF_T* motif = &(motifs[motif_index]);
+	  /**************************************************************
+	   * Process all motifs
+	   **************************************************************/
+          int twice = scan_both_strands ? 2 : 1;
+	  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+	    PATTERN_T *pattern = patterns[motif_index];
+	    MOTIF_T* motif = &(motifs[twice*motif_index]);
+	    MOTIF_T* rev_motif = (scan_both_strands ? &(motifs[twice*motif_index+1]): NULL);
+	    char* motif_id = get_motif_id(motif);
+	    char* bare_motif_id = motif_id;
+	    // Drop the strand indicator from the motif id
+	    if (*bare_motif_id == '+' || *bare_motif_id == '-') bare_motif_id++;
 
-		char* motif_id = get_motif_id(motif);
-		char* bare_motif_id = motif_id;
-		// Drop the strand indicator from the motif id
-		if (*bare_motif_id == '+' || *bare_motif_id == '-') {
-			bare_motif_id++;
-		}
+	    if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Using motif %s of width %d.\n", motif_id, motif->length);
+	    if ((selected_motifs == NULL) || (have_string(bare_motif_id, selected_motifs) == TRUE)) {
+	      // check if sequence has sufficient length for the motif
+	      if (verbosity >= HIGHER_VERBOSE) {
+		fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n", get_seq_name(sequence),
+		  get_seq_length(sequence), motif_id, motif->length);
+	      }
+	      if (get_seq_length(sequence) <= motif->length) {
+		fprintf(stderr, "%s too short for motif %s. Skip entry!\n", get_seq_name(sequence), motif_id);
+		continue;
+	      }
+	      char* seq_name = get_seq_name(sequence);
+	      // Create a scanned_sequence record and save it in the pattern.
+	      SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
+	      set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
+	      // scan the sequence using average/maximum motif affinity
+	      ama_sequence_scan(sequence, motif, rev_motif, scoring, zscoring, scanned_seq, scan_both_strands);
+	    } else {
+	      if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
+	    }
+  	  } // All motifs parsed
 
-		// Create cisml pattern and add to cisml record
-		PATTERN_T *pattern = allocate_pattern(motif_id, "");
-		add_cisml_pattern(cisml, pattern);
+	  free_seq(sequence);
+	} // read sequences
 
-		if (verbosity >= HIGH_VERBOSE) {
-			fprintf(stderr, "Using motif %s of width %d.\n", motif_id,
-					motif->length);
-		}
-
-		if ((selected_motifs == NULL) || (have_string(bare_motif_id,
-				selected_motifs) == TRUE)) {
-			// Read the FASTA file one sequence at a time.
-			SEQ_T* sequence = NULL;
-
-			// get reverse motif as required
-			MOTIF_T* rev_motif = NULL;
-			if (scan_both_strands) {
-				rev_motif = &(motifs[++motif_index]);
-			}
-
-			int counter_sequence;
-			for (counter_sequence = 0; counter_sequence < seq_counter; ++counter_sequence) {
-				// check if sequence has sufficient length for the motif
-
-				if (verbosity >= HIGHER_VERBOSE) {
-					fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n", get_seq_name(sequences[counter_sequence]),
-							get_seq_length(sequences[counter_sequence]),motif_id,motif->length);
-				}
-
-				if (get_seq_length(sequences[counter_sequence]) <= motif->length) {
-					fprintf(stderr, "%s too short for motif %s. Skip entry!\n",
-							get_seq_name(sequences[counter_sequence]), motif_id);
-					continue;
-				}
-
-				sequence = copy_sequence(sequences[counter_sequence]);
-				char* seq_name = get_seq_name(sequence);
-
-				// Create a scanned_sequence record and save it in the pattern.
-				SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(
-						seq_name, seq_name, pattern);
-				set_scanned_sequence_length(scanned_seq, get_seq_length(
-						sequence));
-
-				// scan the sequence using average/maximum motif affinity
-				ama_sequence_scan(sequence, motif, rev_motif, scoring,
-						zscoring, scanned_seq, scan_both_strands);
-
-				free_seq(sequence);
-				sequence = NULL;
-
-				if (status && (counter_sequence % 50) == 0)
-					fprintf(stderr, "Processed: %3.1f %% \r", (num_of_seqs
-							* counter_motif + counter_sequence) * 100
-							/ (workalltogether));
-			} // All sequences parsed
-
-			//    	// If q-value option "on" replace p-values by q-values in site list.
-			//    	if (compute_qvalues) {
-			//    		pattern_calculate_qvalues(pattern);
-			//		}
-			++counter_motif;
-		} else {
-			if (verbosity >= NORMAL_VERBOSE) {
-				fprintf(stderr, "Skipping motif %s.\n", motif_id);
-			}
-		}
-	} // All motifs parsed
-
-	if (status)
-		fprintf(stderr, "Finished          \n");
+	fclose(fasta_file);
+	if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "(%d) sequences read in.\n", seq_counter);
+	if (status) fprintf(stderr, "Finished          \n");
 
 	// output results
 	if (output_format == GFF_FORMAT)
-		print_score(program_name, cisml, stdout);
+	  print_score(program_name, cisml, stdout);
 	else if (output_format == CISML_FORMAT)
-		print_cisml(stdout, cisml, TRUE, NULL, FALSE);
+	  print_cisml(stdout, cisml, TRUE, NULL, FALSE);
 	else
-		die("Output format invalid!\n");
+	  die("Output format invalid!\n");
 
 	/**************************************
 	 * Clean up.
 	 **************************************/
 	for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-		free_motif(&motifs[motif_index]);
-		if (scan_both_strands) {
-			free_motif(&motifs[num_motifs + motif_index]);
-		}
+	  free_motif(&motifs[motif_index]);
+	  if (scan_both_strands) free_motif(&motifs[num_motifs + motif_index]);
 	}
 	free_array(bg_freqs);
 	if (scan_both_strands) free_array(rev_bg_freqs);
 	free_cisml(cisml);
 	free_string_list(selected_motifs);
 
-	for (i = seq_counter; i > 0; --i) {
-		free_seq(sequences[i - 1]);
-	}
-	myfree(sequences);
-
 	// measure time
 	if (verbosity >= NORMAL_VERBOSE) { // starting time
-		c1 = clock();
-		fprintf(stderr, "cycles (CPU);            %ld cycles\n", (long) c1);
-		fprintf(stderr, "elapsed CPU time:        %f seconds\n", (float) (c1
-				- c0) / CLOCKS_PER_SEC);
+	  c1 = clock();
+	  fprintf(stderr, "cycles (CPU);            %ld cycles\n", (long) c1);
+	  fprintf(stderr, "elapsed CPU time:        %f seconds\n", (float) (c1-c0) / CLOCKS_PER_SEC);
 	}
-
 	return (0);
 }

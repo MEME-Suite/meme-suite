@@ -48,7 +48,7 @@ sub print_form {
   my $action = "gomo.cgi";
   my $logo = "../images/gomo.png";
   my $alt = "$PROGRAM logo";
-  my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B>. $PROGRAM will use the motifs to find putative target genes and analyze their associated GO terms. A list of significant GO terms that can be linked to the given motifs will be produced. <a href=\"../gomo-intro.html\">Documentation</a>";
+  my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B>. $PROGRAM will use the DNA binding motifs to find putative target genes and analyze their associated GO terms. A list of significant GO terms that can be linked to the given motifs will be produced. <a href=\"../gomo-intro.html\">Click here for more documentation.</a>";
 
   #
   # required section
@@ -72,11 +72,19 @@ sub print_form {
         <BR>
         <B>Significance threshold</B>:<BR>
 	<i>E</i>-value &le; <INPUT CLASS="maininput" TYPE="TEXT" SIZE="4" NAME="threshold" VALUE="10" />
+	<BR>
+	<BR>
   };# end quote
+  my $score_function = "<A HREF='../gomo-intro.html'><B>Binding score function:</B></A><BR>";
+  my $checked = "ama";
+  my @values = (
+    "<B>Average</B> binding affinity\n<BR>,avg-odds",
+    "<B>Maximum</B> binding affinity\n<BR>,max-odds"
+  );
+  $req_right .= make_radio_field($score_function, "score_function", $checked, @values);
 
-
-
-  my $required = make_input_table("Required", $req_left, $req_right);
+  #my $required = make_input_table("Required", $req_left, $req_right);
+  my $required = make_input_table("", $req_left, $req_right);
 
   # 
   # optional arguments
@@ -116,9 +124,9 @@ sub make_verification {
   $content .= "<LI> Total motif columns: <B>$total_cols</B>\n" if $total_cols;
   $content .= "<LI> Motif alphabet: <B>$motif_alphabet</B>\n" if $motif_alphabet;
   $content .= "<LI> Significance threshold:<B> $threshold </B>\n" if $threshold;
+  $content .= "<LI> TF score function:<B> $score_function </B>\n" if $score_function;
   $content .= "<LI> Database to search: <B>$db_menu_name ($db)</B>\n" if $db_menu_name;
   $content .= "$db_descr\n" if $db_descr;
-  # $content .= "<LI> Motif match display threshold: <B><I>p</I>-value $output_pthresh</B>\n"; 
   $content .= "</UL>\n";
 
   return($content);
@@ -129,7 +137,7 @@ sub make_verification {
 # get parameters from the input
 #
 sub get_params {
-  $options = '';
+  $options = '';		# global
   
   # retrieve the fields from the form
   $action = param('target_action');
@@ -142,10 +150,8 @@ sub get_params {
   @database = split(/,/, param('database'));
   #  $upload_db_name = param('upload_db');
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs'); 
-  $threshold = param('threshold'); $options .=" -t $threshold" if $threshold;
-
-  # command options
-#  $options = " --output-pthresh $output_pthresh ";
+  $threshold = param('threshold'); $options .=" --t $threshold" if $threshold;
+  $score_function = param('score_function');
 
 } # get_params
 
@@ -206,7 +212,7 @@ sub submit
   #
   # create the command
   #
-  my $args = "motifs $db $options";
+  my $args = "motifs $db $score_function $options";
 
   #
   # start OPAL request

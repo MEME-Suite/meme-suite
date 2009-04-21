@@ -49,7 +49,7 @@
 						--->
 						</p>
 						<p>
-							Gomo takes a motif and scores each upstream region from 
+							GOMO takes a motif and scores each upstream region from 
 							the selected organism according to its binding affinity for
 							the motif.  Using these scores and a mapping of the upstream
 							regions to the GO terms for the organism, GOMO
@@ -63,9 +63,14 @@
 							<i>E</i>-values smaller than a specified threshold.</p>
 						</p>
 						<p>
-							The GOMO web service uses Average Motif Affinity (AMA) as the score
-							function, which computes the average log-odds score of all positions
-							in a sequence.  
+						<a name="scoring_function"></a>
+							To score upstream regions,
+							the GOMO web service can use either the average binding affinity
+						   	score, which computes the average likelihood ratio of all positions
+							in a sequence, or the maximum binding affinity score, which computes
+							the maximum likelihood ratio score of all positions in the sequence.
+							Both of these scores are computed using the 
+							<a href="doc/ama.html">AMA</a> MEME Suite tool.
             </p>
             <script src="template-footer.js" type="text/javascript"></script>
           </div>

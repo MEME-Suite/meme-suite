@@ -62,17 +62,15 @@
       <b>Options:</b> 
       </p>
       <ul>
-    		<li><command-option name="max-seq-length"/></li>
-    		<li><command-option name="motif"/></li>
-    		<li><command-option name="motif-pseudo"/></li>
-    		<li><command-option program="ama" name="nobalance"/></li>
-    		<li><command-option name="norc"/></li>
-    		<li><command-option name="nostatus"/></li>
     		<li><command-option program="ama" name="o-format"/></li>
-    		<li><command-option program="ama" name="print-bg"/></li>
-    		<li><command-option name="verbosity"/></li>
     		<li><command-option program="ama" name="scoring"/></li>
     		<li><command-option program="ama" name="z-scoring"/></li>
+    		<li><command-option name="motif"/></li>
+    		<li><command-option name="motif-pseudo"/></li>
+    		<li><command-option name="norc"/></li>
+    		<li><command-option name="max-seq-length"/></li>
+    		<li><command-option name="nostatus"/></li>
+    		<li><command-option name="verbosity"/></li>
    		</ul>
 		</div>
   </body>

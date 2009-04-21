@@ -29,6 +29,7 @@ HERE
 
 set motifs = $1; shift
 set db = $1; shift
+set score_function = $1; shift
 
 echo "<h2>Input</h2><blockquote><ul>" >> index.html
 echo "<li> <a href='motifs'>Motifs</a> (input file)</li>" >> index.html
@@ -42,18 +43,18 @@ set db = @MEMEDB@/gomo_databases/$db
 # set up the background file and number of sequences in 
 # the db file switches if those local files exist
 #
-set bfile = "$db.bfile";
+set bfile = $db.bfile
 
 # set up go term to sequence mapping
-set gomap = $db".csv"
+set gomap = $db.csv
 
 # Get start time for log
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 # Run AMA
 echo "Scoring database sequences with given motifs using AMA <br>" >> index.html
-echo "<ul><li>@BINARYDIR@/ama --nostatus $motifs $db $bfile > ama.cisml</li></ul>" >> index.html
-@BINARYDIR@/ama $motifs $db $bfile > ama.cisml
+echo "<ul><li>@BINARYDIR@/ama --nostatus --verbosity 0 --scoring $score_function $motifs $db $bfile > ama.cisml</li></ul>" >> index.html
+@BINARYDIR@/ama --nostatus --verbosity 0 --scoring $score_function $motifs $db $bfile > ama.cisml
 set exe_status = $status
 
 if ($exe_status == 0)  gzip -c9 ama.cisml > ama.cisml.gz
@@ -82,7 +83,6 @@ cp @APPCONFIGDIR@/gomo.xsl .
 # Results section
 if (-s gomo.xml || -s gomo.html || -s gomo.txt || -s ama.cisml) then
   echo "<h2>Results</h2><blockquote><ul>" >> index.html
-  if (-s motifs) echo "<li> <a href='motifs'>Input motif(s)</a> </li>" >> index.html
   if (-s gomo.html) echo "<li> <a href='gomo.html'>GOMO output as HTML</a> </li>" >> index.html
   if (-s gomo.txt) echo "<li> <a href='gomo.txt'>GOMO output as plain text</a> </li>" >> index.html
   if (-s gomo.xml) echo "<li> <a href='gomo.xml'>GOMO output as XML</a> </li>" >> index.html
