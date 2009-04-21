@@ -113,7 +113,6 @@ int main(int argc, char *argv[]) {
 	int zscoring = 0;
 	int input_format = MEME_FORMAT;
 	int num_of_seqs = -1;
-	char* print_bg = NULL;
 	BOOLEAN_T status = TRUE;
 	BOOLEAN_T scan_both_strands = TRUE;
 	ARRAY_T* bg_freqs = NULL;
@@ -125,7 +124,7 @@ int main(int argc, char *argv[]) {
 	 * COMMAND LINE PROCESSING
 	 **********************************************/
 
-	const int num_options = 12;
+	const int num_options = 11;
 	cmdoption const motif_scan_options[] = {
 		{ "i-format", REQUIRED_VALUE },
 		{ "max-seq-length", REQUIRED_VALUE },
@@ -135,7 +134,6 @@ int main(int argc, char *argv[]) {
 		{ "nostatus", NO_VALUE },
 		{ "norc", NO_VALUE },
 		{ "o-format", REQUIRED_VALUE },
-		{ "print-bg", REQUIRED_VALUE },
 		{ "scoring", REQUIRED_VALUE },
 		{ "verbosity", REQUIRED_VALUE },
 		{ "z-scoring", REQUIRED_VALUE }
@@ -158,8 +156,6 @@ int main(int argc, char *argv[]) {
 		"     --norc Disables the scanning of the reverse complement strand.\n"
 		"     --nostatus Suppresses the process information.\n"
 		"     --o-format [gff|cisml] output file format (default cisml)\n"
-		"     --print-bg <destination file> Prints the background frequencies \n"
-		"       to the specified file\n"
 		"     --verbosity [1|2|3|4] (default 2)\n"
 		"     --scoring [avg-odds|max-odds] Indicates whether the average or \n"
 		"       the maximum odds should be calculated (default avg-odds)\n"
@@ -227,8 +223,6 @@ int main(int argc, char *argv[]) {
 				input_format = TAMO_FORMAT;
 			else if (strcmp(option_value, "meme") == 0)
 				input_format = MEME_FORMAT;
-		} else if (strcmp(option_name, "print-bg") == 0) {
-			print_bg = option_value;
 		}
 	}
 
@@ -249,6 +243,7 @@ int main(int argc, char *argv[]) {
 
 	// Create cisml data structure for recording results
 	cisml = allocate_cisml(program_name, motif_filename, fasta_filename);
+	set_cisml_background_file(cisml, bg_filename);
 
 	/**********************************************
 	 * Read the motifs.
@@ -264,15 +259,13 @@ int main(int argc, char *argv[]) {
 		// Assume MEME XML file.
 		read_file = read_meme_xml_file(motif_filename, bg_filename,
 				pseudocount, &num_motifs, motifs, &motif_occurrences,
-				&has_reverse_strand, NULL);
-				//&has_reverse_strand, &bg_freqs);
+				&has_reverse_strand, &bg_freqs);
 
 		if (read_file == FALSE) {
 			// Wasn't MEME XML, try old file format.
 			read_meme_file(motif_filename, bg_filename, pseudocount,
 					&num_motifs, motifs, &motif_occurrences,
-					&has_reverse_strand, NULL);
-					//&has_reverse_strand, &bg_freqs);
+					&has_reverse_strand, &bg_freqs);
 		}
 	} else if (input_format == TAMO_FORMAT) {
 
@@ -289,6 +282,7 @@ int main(int argc, char *argv[]) {
 		for (l = num_motifs; l > 0; --l) {
 			free_motif(&(m[l - 1]));
 		}
+		bg_freqs = read_background_file(bg_filename);
 	}
 
 	// We don't make use of the motif occurrence data
@@ -301,29 +295,10 @@ int main(int argc, char *argv[]) {
 		assert(num_motifs_all == (2 * num_motifs));
 	}
 
-	/**************************************************************
-	 * Get background frequencies from file.
-	 **************************************************************/
-	// take background from specified file
-	bg_freqs = read_background_file(bg_filename);
-	set_cisml_background_file(cisml, bg_filename);
-
 	// create reverse complement background frequencies for reverse strand scanning
 	if (scan_both_strands) {
 		rev_bg_freqs = allocate_array(get_array_length(bg_freqs));
 		complement_dna_freqs(bg_freqs, rev_bg_freqs);
-	}
-
-	// print background frequencies as requested
-	if (print_bg != NULL) {
-		FILE *bgFilePtr = fopen(print_bg, "w"); /* Open in write mode */
-		fprintf(bgFilePtr, "# Using nucleotide alphabet (%s).\n", alphabet);
-		for (i = 0; i < strlen(get_alphabet(FALSE)); ++i) {
-			fprintf(bgFilePtr, "%c %g\n", alphabet[i], get_array_item(i,
-					bg_freqs));
-		}
-
-		fclose(bgFilePtr);
 	}
 
 	/**************************************************************
