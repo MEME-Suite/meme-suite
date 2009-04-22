@@ -143,15 +143,25 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
 &test_program($update, $continue, "ama",
   " --nostatus --verbosity 1" 
     . " gomo/motif.meme"
-    . " gomo/seqs.fasta",
+    . " gomo/seqs.fasta"
+    . " gomo/seqs.bg",
     "gomo/ama.nozscoring.xml");
     
-# Test ama with bg frequencies
+# Test ama with --z-scoring
 &test_program($update, $continue, "ama",
-  " --nostatus --verbosity 1 --bgfile common/nt.freq" 
+  " --nostatus --verbosity 1 --z-scoring 10" 
     . " gomo/motif.meme"
-    . " gomo/seqs.fasta",
-    "gomo/ama.withbgfile.xml");
+    . " gomo/seqs.fasta"
+    . " gomo/seqs.bg",
+    "gomo/ama.zscoring.xml");
+    
+# Test ama with maxodds scoring
+&test_program($update, $continue, "ama",
+  " --nostatus --verbosity 1 --scoring max-odds"
+    . " gomo/motif.meme"
+    . " gomo/seqs.fasta"
+    . " gomo/seqs.bg",
+    "gomo/ama.withMaxodds.xml");
 
 # Test gomo on single species
 &test_program($update, $continue, "gomo", 

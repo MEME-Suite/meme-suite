@@ -75,168 +75,169 @@ clusterid CDATA #IMPLIED
 <parameters>
 <pattern-file>gomo/motif.meme</pattern-file>
 <sequence-file>gomo/seqs.fasta</sequence-file>
+<background-seq-file>gomo/seqs.bg</background-seq-file>
 <sequence-filtering on-off="off"/>
 </parameters>
-<pattern accession="+HSF1" name="">
-<scanned-sequence accession="S000000001" name="S000000001" score="0.0109883" length="1000">
+<pattern accession="HSF1" name="">
+<scanned-sequence accession="S000000001" name="S000000001" score="0.0110498" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000002" name="S000000002" score="0.0280192" length="1000">
+<scanned-sequence accession="S000000002" name="S000000002" score="0.0280367" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000003" name="S000000003" score="1616.05" length="1000">
+<scanned-sequence accession="S000000003" name="S000000003" score="1615.62" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000004" name="S000000004" score="1616.05" length="1000">
+<scanned-sequence accession="S000000004" name="S000000004" score="1615.62" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000005" name="S000000005" score="0.0468308" length="1000">
+<scanned-sequence accession="S000000005" name="S000000005" score="0.0468734" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000006" name="S000000006" score="108.502" length="1000">
+<scanned-sequence accession="S000000006" name="S000000006" score="108.415" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000007" name="S000000007" score="0.0141028" length="1000">
+<scanned-sequence accession="S000000007" name="S000000007" score="0.0141559" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000008" name="S000000008" score="108.511" length="1000">
+<scanned-sequence accession="S000000008" name="S000000008" score="108.423" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000009" name="S000000009" score="0.0453196" length="1000">
+<scanned-sequence accession="S000000009" name="S000000009" score="0.0452782" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000010" name="S000000010" score="3.15782" length="1000">
+<scanned-sequence accession="S000000010" name="S000000010" score="3.15645" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000011" name="S000000011" score="0.0469777" length="1000">
+<scanned-sequence accession="S000000011" name="S000000011" score="0.046988" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000012" name="S000000012" score="1.55455" length="1000">
+<scanned-sequence accession="S000000012" name="S000000012" score="1.55485" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000013" name="S000000013" score="0.00011964" length="1000">
+<scanned-sequence accession="S000000013" name="S000000013" score="0.000120485" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000014" name="S000000014" score="0.0636574" length="1000">
+<scanned-sequence accession="S000000014" name="S000000014" score="0.0644833" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000015" name="S000000015" score="0.000159708" length="1000">
+<scanned-sequence accession="S000000015" name="S000000015" score="0.000170782" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000016" name="S000000016" score="0.0496314" length="1000">
+<scanned-sequence accession="S000000016" name="S000000016" score="0.0496378" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000017" name="S000000017" score="3.95331" length="1000">
+<scanned-sequence accession="S000000017" name="S000000017" score="3.95146" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000018" name="S000000018" score="0.763757" length="1000">
+<scanned-sequence accession="S000000018" name="S000000018" score="0.762845" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000019" name="S000000019" score="3.17393" length="1000">
+<scanned-sequence accession="S000000019" name="S000000019" score="3.17457" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000020" name="S000000020" score="0.000166395" length="1000">
+<scanned-sequence accession="S000000020" name="S000000020" score="0.000176106" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000021" name="S000000021" score="0.0878395" length="1000">
+<scanned-sequence accession="S000000021" name="S000000021" score="0.0878224" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000022" name="S000000022" score="0.501224" length="1000">
+<scanned-sequence accession="S000000022" name="S000000022" score="0.501419" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000023" name="S000000023" score="0.0328768" length="1000">
+<scanned-sequence accession="S000000023" name="S000000023" score="0.0328852" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000024" name="S000000024" score="1.43537" length="1000">
+<scanned-sequence accession="S000000024" name="S000000024" score="1.43514" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000025" name="S000000025" score="0.0858851" length="1000">
+<scanned-sequence accession="S000000025" name="S000000025" score="0.096318" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000026" name="S000000026" score="0.527942" length="1000">
-</scanned-sequence>
-</pattern>
-<pattern accession="+RPN4" name="">
-<scanned-sequence accession="S000000001" name="S000000001" score="0.00131155" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000002" name="S000000002" score="0.00037788" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000003" name="S000000003" score="22.1122" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000004" name="S000000004" score="22.1105" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000005" name="S000000005" score="0.000919439" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000006" name="S000000006" score="0.20588" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000007" name="S000000007" score="2.21446" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000008" name="S000000008" score="0.205356" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000009" name="S000000009" score="0.0143535" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000010" name="S000000010" score="0.0263831" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000011" name="S000000011" score="11.281" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000012" name="S000000012" score="0.0254529" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000013" name="S000000013" score="11.281" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000014" name="S000000014" score="0.00011629" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000015" name="S000000015" score="0.00349536" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000016" name="S000000016" score="0.000263046" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000017" name="S000000017" score="0.00725057" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000018" name="S000000018" score="0.00705737" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000019" name="S000000019" score="0.00623239" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000020" name="S000000020" score="0.000463557" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000021" name="S000000021" score="0.0132521" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000022" name="S000000022" score="0.0104529" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000023" name="S000000023" score="0.00092335" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000024" name="S000000024" score="0.000968777" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000025" name="S000000025" score="0.00827975" length="1000">
-</scanned-sequence>
-<scanned-sequence accession="S000000026" name="S000000026" score="0.447506" length="1000">
+<scanned-sequence accession="S000000026" name="S000000026" score="0.5282" length="1000">
 </scanned-sequence>
 </pattern>
-<pattern accession="+THI2" name="">
-<scanned-sequence accession="S000000001" name="S000000001" score="0.000134584" length="1000">
+<pattern accession="RPN4" name="">
+<scanned-sequence accession="S000000001" name="S000000001" score="0.00118022" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000002" name="S000000002" score="1.208e-05" length="1000">
+<scanned-sequence accession="S000000002" name="S000000002" score="0.000408723" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000003" name="S000000003" score="0.000279059" length="1000">
+<scanned-sequence accession="S000000003" name="S000000003" score="22.0881" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000004" name="S000000004" score="0.0158922" length="1000">
+<scanned-sequence accession="S000000004" name="S000000004" score="22.0862" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000005" name="S000000005" score="0.00145236" length="1000">
+<scanned-sequence accession="S000000005" name="S000000005" score="0.00102931" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000006" name="S000000006" score="0.00202399" length="1000">
+<scanned-sequence accession="S000000006" name="S000000006" score="0.205957" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000007" name="S000000007" score="0.000114381" length="1000">
+<scanned-sequence accession="S000000007" name="S000000007" score="2.21309" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000008" name="S000000008" score="0.000123886" length="1000">
+<scanned-sequence accession="S000000008" name="S000000008" score="0.2055" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000009" name="S000000009" score="0.00195494" length="1000">
+<scanned-sequence accession="S000000009" name="S000000009" score="0.0134482" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000010" name="S000000010" score="3.82359e-05" length="1000">
+<scanned-sequence accession="S000000010" name="S000000010" score="0.0294299" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000011" name="S000000011" score="0.00335615" length="1000">
+<scanned-sequence accession="S000000011" name="S000000011" score="11.2741" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000012" name="S000000012" score="0.000189813" length="1000">
+<scanned-sequence accession="S000000012" name="S000000012" score="0.0285892" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000013" name="S000000013" score="0.00333901" length="1000">
+<scanned-sequence accession="S000000013" name="S000000013" score="11.2741" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000014" name="S000000014" score="0.00189826" length="1000">
+<scanned-sequence accession="S000000014" name="S000000014" score="0.000125648" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000015" name="S000000015" score="0.000172752" length="1000">
+<scanned-sequence accession="S000000015" name="S000000015" score="0.00373244" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000016" name="S000000016" score="0.000118141" length="1000">
+<scanned-sequence accession="S000000016" name="S000000016" score="0.0002952" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000017" name="S000000017" score="0.00545983" length="1000">
+<scanned-sequence accession="S000000017" name="S000000017" score="0.00654764" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000018" name="S000000018" score="0.000112992" length="1000">
+<scanned-sequence accession="S000000018" name="S000000018" score="0.00652922" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000019" name="S000000019" score="0.0053826" length="1000">
+<scanned-sequence accession="S000000019" name="S000000019" score="0.0069055" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000020" name="S000000020" score="0.000579349" length="1000">
+<scanned-sequence accession="S000000020" name="S000000020" score="0.000514803" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000021" name="S000000021" score="8.87737" length="1000">
+<scanned-sequence accession="S000000021" name="S000000021" score="0.0118676" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000022" name="S000000022" score="4.57197e-05" length="1000">
+<scanned-sequence accession="S000000022" name="S000000022" score="0.0111699" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000023" name="S000000023" score="4.41923e-06" length="1000">
+<scanned-sequence accession="S000000023" name="S000000023" score="0.000868937" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000024" name="S000000024" score="0.00204099" length="1000">
+<scanned-sequence accession="S000000024" name="S000000024" score="0.000926525" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000025" name="S000000025" score="0.00665183" length="1000">
+<scanned-sequence accession="S000000025" name="S000000025" score="0.00768299" length="1000">
 </scanned-sequence>
-<scanned-sequence accession="S000000026" name="S000000026" score="0.000164699" length="1000">
+<scanned-sequence accession="S000000026" name="S000000026" score="0.446739" length="1000">
+</scanned-sequence>
+</pattern>
+<pattern accession="THI2" name="">
+<scanned-sequence accession="S000000001" name="S000000001" score="0.000133464" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000002" name="S000000002" score="1.20936e-05" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000003" name="S000000003" score="0.000262276" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000004" name="S000000004" score="0.0158841" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000005" name="S000000005" score="0.00146356" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000006" name="S000000006" score="0.00200979" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000007" name="S000000007" score="0.000128119" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000008" name="S000000008" score="0.000108775" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000009" name="S000000009" score="0.00197687" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000010" name="S000000010" score="4.0696e-05" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000011" name="S000000011" score="0.00293105" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000012" name="S000000012" score="0.000170278" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000013" name="S000000013" score="0.00291206" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000014" name="S000000014" score="0.00198548" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000015" name="S000000015" score="0.000172766" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000016" name="S000000016" score="0.000106335" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000017" name="S000000017" score="0.00611448" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000018" name="S000000018" score="0.000107861" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000019" name="S000000019" score="0.00603856" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000020" name="S000000020" score="0.000528099" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000021" name="S000000021" score="8.88556" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000022" name="S000000022" score="5.18579e-05" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000023" name="S000000023" score="4.38445e-06" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000024" name="S000000024" score="0.00177826" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000025" name="S000000025" score="0.00664629" length="1000">
+</scanned-sequence>
+<scanned-sequence accession="S000000026" name="S000000026" score="0.000172084" length="1000">
 </scanned-sequence>
 </pattern>
 </cis-element-search>
