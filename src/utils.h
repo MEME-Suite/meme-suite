@@ -59,11 +59,20 @@ double myclock(void);
  ************************************************************************/
 char* make_path_to_file(const char *directory, const char* filename);
 
+/************************************************************************
+ * char* concat
+ *
+ * Returns the concatenated string of two given strings
+ *
+ * RETURN: a pointer to the concatenated string.
+ ************************************************************************/
+char* concat_string( const char *string1, const char* string2);
+
 BOOLEAN_T open_file
   (char*     filename,            /* Name of the file to be opened. */
    char*     file_mode,           /* Mode to be passed to fopen. */
    BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
-   char*     file_description,   
+   char*     file_description,
    char*     content_description,
    FILE **         afile);              /* Pointer to the open file. */
 
@@ -78,7 +87,7 @@ BOOLEAN_T open_file
   (char*     filename,            /* Name of the file to be opened. */
    char*     file_mode,           /* Mode to be passed to fopen. */
    BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
-   char*     file_description,   
+   char*     file_description,
    char*     content_description,
    FILE **         afile);              /* Pointer to the open file. */
 
@@ -125,14 +134,14 @@ FILE* open_command_pipe
 
 /********************************************************************
  * void die()
- * 
+ *
  * Print an error message and die. The arguments are formatted exactly
  * like arguments to printf().
  *
  * (Taken from Sean Eddy's HMMER package.)
  ********************************************************************/
 void die
-  (char* format, 
+  (char* format,
    ...);
 
 /**************************************************************************
@@ -140,7 +149,7 @@ void die
  *
  * If the first parameter is set to TRUE, then die if the assertion
  * doesn't go through.  Otherwise, just issue the warning.
- * 
+ *
  * On exit, dump core if DEBUG is defined.
  **************************************************************************/
 void myassert
@@ -162,8 +171,8 @@ void * mm_realloc
    size_t size);
 
 /***************************************************************************
- * Dynamically create or grow an array; 
- * P = pointer, N = new size, T = type 
+ * Dynamically create or grow an array;
+ * P = pointer, N = new size, T = type
  **************************************************************************/
 #define mm_resize(P,N,T) { \
   void *new_P; \
@@ -234,7 +243,7 @@ PROB_T my_log
 ( ( (x) < LOG_SMALL) ?                   \
   0.0 :                                  \
   (exp((x) * 0.69314718 ))               \
-) 
+)
 
 /**************************************************************************
  * Given the logs (in base 2) of two numbers, return the log of their
@@ -378,7 +387,7 @@ BOOLEAN_T file_exists(char* file_path);
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.
- * 
+ *
  * Returns TRUE if successful, FALSE otherwise.
 ******************************************************************/
 BOOLEAN_T copy_file(char *from_filename, char *to_filename);
@@ -386,7 +395,7 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename);
 /******************************************************************
  * This function checks the environment for a variable pointing
  * to where the MEME files are installed.
- * 
+ *
 ******************************************************************/
 const char* get_meme_etc_dir();
 
@@ -394,7 +403,7 @@ const char* get_meme_etc_dir();
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.
- * 
+ *
 ******************************************************************/
 char *get_command_line(int argc, char* argv[]);
 

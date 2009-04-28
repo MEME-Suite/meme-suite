@@ -97,6 +97,24 @@ char* make_path_to_file(const char *directory, const char* filename) {
     return path;
 }
 
+
+/************************************************************************
+ * char* concat
+ *
+ * Returns the concatenated string of two given strings
+ *
+ * RETURN: a pointer to the concatenated string.
+ ************************************************************************/
+char* concat_string(const char *string1, const char* string2) {
+    size_t string1_len = strlen(string1);
+    size_t string2_len = strlen(string2);
+    size_t max_length = string1_len + string2_len  + 1;
+    char *c = mymalloc(max_length);
+    strncpy(c, string1, max_length);
+    strncat(c, string2, max_length - string1_len);
+    return c;
+}
+
 /************************************************************************
  * See .h file for description.
  ************************************************************************/
@@ -104,7 +122,7 @@ BOOLEAN_T open_file
   (char *    filename,            /* Name of the file to be opened. */
    char *    file_mode,           /* Mode to be passed to fopen. */
    BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
-   char *    file_description,   
+   char *    file_description,
    char *    content_description,
    FILE **         afile)               /* Pointer to the open file. */
 {
@@ -145,7 +163,7 @@ static FILE* run_program
 
   // Allocate space for the command.
   command = (char*)mm_malloc(sizeof(char) * (strlen(directory)
-					    + strlen(program) 
+					    + strlen(program)
 					    + strlen(arguments) + 2));
 
   // Formulate the command.  Deal with directories possibly ending
@@ -250,7 +268,7 @@ FILE* open_command_pipe
  * See .h file for description.
  ********************************************************************/
 void die
-  (char *format, 
+  (char *format,
    ...)
 {
   va_list  argp;
@@ -295,7 +313,7 @@ void myassert
     va_end(argp);
     fprintf(stderr, "\n");
     fflush(stderr);
-    
+
     if (die_on_error) {
 #ifdef DEBUG
       abort();
@@ -303,7 +321,7 @@ void myassert
       exit(1);
 #endif
     }
-  }      
+  }
 }
 
 
@@ -311,7 +329,7 @@ void myassert
 
 /********************************************************************
  * void mm_malloc, mm_calloc, mm_realloc
- * 
+ *
  * See .h file for descriptions.
  ********************************************************************/
 void *mm_malloc
@@ -380,7 +398,7 @@ void * mm_realloc
 #define MY_RAND_MAX 4096
 
 /********************************************************************
- * Primary function for the built-in random number generator. 
+ * Primary function for the built-in random number generator.
  ********************************************************************/
 static double my_rand
   (long seed)
@@ -597,7 +615,7 @@ char * convert_enum_type
 
   return(enum_strs[enum_type]);
 }
-    
+
 int convert_enum_type_str
   (char *  enum_type_str, /* String to be converted. */
    int     default_value, /* Value to return if first arg is null. */
@@ -806,7 +824,7 @@ BOOLEAN_T file_exists(char* file_path) {
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.
- * 
+ *
  * Returns TRUE if successful, FALSE otherwise.
 ******************************************************************/
 BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
@@ -830,7 +848,7 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
     fclose(from);
     return FALSE;
   }
-  
+
   // Copy the bytes
   while ((c = fgetc(from)) != EOF) {
     c = fputc(c, to);
@@ -865,12 +883,12 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
 /******************************************************************
  * This function checks the environment for a variable pointing
  * to where the MEME files are installed.
- * 
+ *
 ******************************************************************/
 const char* get_meme_etc_dir() {
   extern char **environ;
   char **var = environ;
-  const char *var_name = "MEME_ETC_DIR="; 
+  const char *var_name = "MEME_ETC_DIR=";
   const size_t var_name_length = strlen(var_name);
   while(*var != NULL) {
     // Look for MEME_DIR variable
@@ -886,7 +904,7 @@ const char* get_meme_etc_dir() {
  *
  * This function creates a string from the command-line arguments.
  * Caller is responsible for freeing the string returned.
- * 
+ *
 ******************************************************************/
 char *get_command_line(int argc, char* argv[]) {
 
@@ -897,7 +915,7 @@ char *get_command_line(int argc, char* argv[]) {
   int i = 0;
   // Work through each of the arguments
   for (i = 0; i < argc; i++) {
-    int arg_length = strlen(argv[i]) + 2; // +1 for leading space, 
+    int arg_length = strlen(argv[i]) + 2; // +1 for leading space,
                                           // +1 for trailing null
     total_arg_length += arg_length;
     // Do we have space left in the buffer?

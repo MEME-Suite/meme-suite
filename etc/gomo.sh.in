@@ -81,10 +81,10 @@ cp @APPCONFIGDIR@/gomo.xsl .
 # finish the index file
 #
 # Results section
-if (-s gomo.xml || -s gomo.html || -s gomo.txt || -s ama.cisml) then
+if (-s gomo.xml || -s gomo.html || -s gomo_species0.txt || -s ama.cisml) then
   echo "<h2>Results</h2><blockquote><ul>" >> index.html
   if (-s gomo.html) echo "<li> <a href='gomo.html'>GOMO output as HTML</a> </li>" >> index.html
-  if (-s gomo.txt) echo "<li> <a href='gomo.txt'>GOMO output as plain text</a> </li>" >> index.html
+  if (-s gomo_species0.txt) echo "<li> <a href='gomo_species0.txt'>GOMO output as plain text</a> </li>" >> index.html
   if (-s gomo.xml) echo "<li> <a href='gomo.xml'>GOMO output as XML</a> </li>" >> index.html
   if (-s gomo.xsl) echo "<li> <a href='gomo.xsl'>XSLT Stylsheet for converting GOMO XML to HTML.</a> </li>" >> index.html
   if (-s ama.cisml.gz) echo "<li> <a href='ama.cisml.gz'>AMA output as XML (gzip compressed)</a> </li>" >> index.html

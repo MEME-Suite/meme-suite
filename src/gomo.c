@@ -46,7 +46,7 @@
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a<b)?b:a
-#define concat(a, b)  a ## b
+//#define concat(a, b)  a ## b
 
 char* program_name = "GOMO";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
@@ -158,8 +158,8 @@ inline void add_to_description_hash(char* go_term, HASH_TABLE* godesc_ht,
 /*************************************************************************
  * get_unique_go_terms()
  *
- * Reads all go files for a gomo run and returns a unique list of all the
- * go_terms contained in the files
+ * Reads all go files for a gomo run and returns a unique list of the union
+ * of all the go_terms contained in the files
  *************************************************************************/
 void get_unique_go_terms(
 		STRING_LIST_T* gofiles,	// all go files to scan IN
@@ -173,11 +173,20 @@ void get_unique_go_terms(
 		fprintf(stderr,"Read in %d go files in total.\n", get_num_strings(gofiles));
 	}
 
+	STRING_LIST_T* processedFiles = new_string_list();
+
 	int c,i,j;
 	for (c=0; c<get_num_strings(gofiles);++c){
 		int length = 0;
 		FILE *inputFilePtr;            	/* Pointer to input file */
 		STRING_LIST_T **content = NULL;	/* content of input file */
+
+		// if file already processed than skip it
+		if (have_string(get_nth_string(c,gofiles),processedFiles)){
+			if (verbosity >= HIGH_VERBOSE)
+				fprintf(stderr,"Skip file %s... (already processed)\n",get_nth_string(c,gofiles));
+			continue;
+		}
 
 		if (verbosity >= HIGH_VERBOSE){
 			fprintf(stderr,"Read file %s...\n",get_nth_string(c,gofiles));
@@ -197,8 +206,11 @@ void get_unique_go_terms(
 			// free content
 			free_string_list(content[i]);
 		}
+		add_string(get_nth_string(c,gofiles), processedFiles);
 		myfree(content);
 	}
+
+	free_string_list(processedFiles);
 
 	if (verbosity >= NORMAL_VERBOSE){
 		fprintf(stderr, "Total number of unique go terms %d\n", get_num_strings(go_terms));
@@ -434,17 +446,17 @@ void run_gomo_on_organism(
 		PATTERN_T *pattern,		// pattern of interest IN
 		HASH_TABLE go_ht,		// GO-term 2 seq id hashtable IN
 		HASH_TABLE godesc_ht,	// GO-term 2 GO description hashtable IN
-		STRING_LIST_T* organism_go_terms,	// all GO terms specific to this organism IN
-		STRING_LIST_T* all_go_terms, // all unique Go terms across all organisms IN
+		STRING_LIST_T* organism_go_terms,	// all GO terms specific to this species IN
+		STRING_LIST_T* all_go_terms, // all unique Go terms across all species IN
 		double e_threshold,		// threshold for E-value IN
-		int organism,			// current organism of interest
+		int organism,			// current species of interest
 		int num_organisms,		// all organisms
   		HASH_TABLE motif_ht,
 		BOOLEAN_T status,		// FLAG whether to output the program status IN
 		BOOLEAN_T text_only,	// FLAG whether to output text only IN
 		FILE* xml_output,		// target for xml output IN
 		FILE* text_output,		// target for txt output IN
-		STRING_LIST_T* motifs 	// motifs processed for this organism OUT
+		STRING_LIST_T* motifs 	// motifs processed for this species OUT
 ){
   int i = 0;
   int j = 0;
@@ -586,7 +598,8 @@ void run_gomo_on_organism(
   }
 
   if (verbosity >= HIGH_VERBOSE){
-	  fprintf(stderr,"%d GO terms have assigned genes which lack any sequence only or for other reasons have no information to work with. These are skipped!\n",orphants);
+	  if (orphants>0)
+		  fprintf(stderr,"%d GO terms have assigned genes which lack any sequence only or for other reasons have no information to work with. These are skipped!\n",orphants);
   }
   int num_go_terms = get_num_strings(organism_go_terms)-orphants;
 
@@ -620,6 +633,7 @@ void run_gomo_on_organism(
   }
   sort_array(FALSE,pv);
 
+/*
   compute_qvalues(FALSE, // Don't stop with FDR.
 		  TRUE,  // Do estimate pi-zero.
 		  NULL,  // Don't store pi-zero in a file.
@@ -629,6 +643,7 @@ void run_gomo_on_organism(
 		  MAX_LAMBDA,
 		  num_go_terms,
 		  pv);
+*/
 
   /* output results with respect to e-value */
   if (s_length > 0){
@@ -691,13 +706,11 @@ void run_gomo_on_organism(
 }
 
 /*************************************************************************
- * start_output()
+ * start_xml_output()
  *
  * initiate the output
  *************************************************************************/
-void start_output(FILE *text_output,
-		FILE *xml_output,
-		BOOLEAN_T text_only,
+void start_xml_output(FILE *xml_output,
 		char* program_name,
 		double e_threshold,
 		int argc,
@@ -705,46 +718,41 @@ void start_output(FILE *text_output,
 ){
   char* command = NULL;
   int lc = 4;
-  int alloc_size = 100;
+  int alloc_size = 0;
   int i = 0;
   int j = 0;
-
-  fprintf(text_output,"# GOMO %s\n",VERSION);
-  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
 
   const char *archive_date = ARCHIVE_DATE;
   int a = strlen(archive_date);
 
-  if (!text_only) {
-	  fprintf(xml_output,gomo_dts);
-	  fprintf(xml_output,
-	    "<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"%s\" release=\"%.*s\">\n",
-	    VERSION,
-	    a,
-	    archive_date
-	  );
-	  fprintf(xml_output,"<program-name>%s</program-name>\n",program_name);
+  fprintf(xml_output,gomo_dts);
+  fprintf(xml_output,
+	"<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"%s\" release=\"%.*s\">\n",
+	VERSION,
+	a,
+	archive_date
+  );
+  fprintf(xml_output,"<program-name>%s</program-name>\n",program_name);
 
-	  // create command line
-	  Resize(command, alloc_size, char);
-	  strcpy(command,"gomo");
-	  if (argc>0){
-		  for (i=1;i<argc;++i){
-			  if (lc+strlen(argv[i]+2)>=alloc_size){
-				  alloc_size += strlen(argv[i])+2;
-				  Resize(command, alloc_size, char);
-			  }
-			  command[lc++] = ' ';
-			  for (j=0;j<strlen(argv[i]);++j)
-				  command[lc++] = argv[i][j];
-		  }
-	  }
-	  command[lc++] = '\0';
-	  fprintf(xml_output,"<model>\n");
-	  fprintf(xml_output,"<command_line>%s</command_line>\n",command);
-	  fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",e_threshold);
-	  fprintf(xml_output,"</model>\n");
+  for (i=1;i<argc;++i){
+	  alloc_size += strlen(argv[i])+2;
   }
+  // create command line
+  Resize(command, alloc_size, char);
+  strcpy(command,"gomo");
+  if (argc>0){
+	  for (i=1;i<argc;++i){
+		  command[lc++] = ' ';
+		  for (j=0;j<strlen(argv[i]);++j)
+			  command[lc++] = argv[i][j];
+	  }
+  }
+  command[lc++] = '\0';
+  fprintf(xml_output,"<model>\n");
+  fprintf(xml_output,"<command_line>%s</command_line>\n",command);
+  fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",e_threshold);
+  fprintf(xml_output,"</model>\n");
+
   myfree(command);
 }
 
@@ -774,8 +782,9 @@ void write_combined_organism_output(
   double* v = NULL;		// p-values
   char *accession;
 
-  fprintf(text_output,"# organism combined\n");
-  if (!text_only){
+  if (text_only) {
+	  fprintf(text_output,"# species combined\n");
+  } else {
 	  fprintf(xml_output,"<species id=\"0\" name=\"combined\">\n");
 	  fprintf(xml_output,"<input-files>\n<scoring-file>none</scoring-file>\n");
 	  fprintf(xml_output,"<godb-file>none</godb-file>\n</input-files>\n");
@@ -838,6 +847,8 @@ void write_combined_organism_output(
 		  qsort(res,num_comb_goterms,sizeof(GOMO_RESULT_T),gomo_result_cmp);
 
 		  sort_array(FALSE,pv);
+
+		  /*
 		  compute_qvalues(FALSE, // Don't stop with FDR.
 				  TRUE,  // Do estimate pi-zero.
 				  NULL,  // Don't store pi-zero in a file.
@@ -847,6 +858,7 @@ void write_combined_organism_output(
 				  MAX_LAMBDA,
 				  num_comb_goterms,
 				  pv);
+*/
 
 		  /* output go-terms*/
 		  for (j=0;j<num_comb_goterms;++j){
@@ -897,7 +909,8 @@ int main(int argc, char *argv[]) {
   STRING_LIST_T* selected_motifs = NULL;
 
   char *output_dirname = default_output_dirname;
-  const char *TEXT_FILENAME = "gomo.txt";
+  const char *TEXT_FILENAME = "gomo_species";
+  const char *TEXT_FILESUFFIX = ".txt";
   const char *XML_FILENAME = "gomo.xml";
   const char *HTML_STYLESHEET = "gomo.xsl";
   const char *HTML_FILENAME = "gomo.html";
@@ -1043,18 +1056,22 @@ int main(int argc, char *argv[]) {
 	   }
 	   // Create the name of the text output file
 	   // "<dir>/text_filename/" and open it for writing
-	   char *txt_path = make_path_to_file(output_dirname, TEXT_FILENAME);
-	   text_output = fopen(txt_path, "w"); //FIXME CEG check for errors
+//	   char *txt_path = make_path_to_file(output_dirname, TEXT_FILENAME);
+//	   text_output = fopen(txt_path, "w"); //FIXME CEG check for errors
 	   xml_path = make_path_to_file(output_dirname, XML_FILENAME);
 	   xml_output = fopen(xml_path, "w");
-	   myfree(txt_path);
   }
 
   /**********************************************
    * Start output
    **********************************************/
-  start_output(text_output, xml_output, text_only, program_name, e_threshold, argc, argv);
 
+  if (text_only){
+	  fprintf(text_output,"# GOMO %s\n",VERSION);
+	  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
+  } else {
+	  start_xml_output(xml_output, program_name, e_threshold, argc, argv);
+  }
 
   /**********************************************
    * Run gomo on each dataset
@@ -1062,10 +1079,24 @@ int main(int argc, char *argv[]) {
   int org_index,i,j,k,dummy;
   CISML_T *cisml;
 
-  // process each organism
+  // process each species
   int num_organisms = get_num_strings(scoring_filenames);
   for (org_index=0; org_index<num_organisms;++org_index){
-	  // a key list for the hash containing all the go-terms for one organism
+	  // prepare text output for individual species
+	  if (!text_only) {
+		  char *chIntVal = mymalloc(3);
+		  sprintf(chIntVal, "%d", org_index );
+		  char *fname = concat_string(concat_string(TEXT_FILENAME,chIntVal),TEXT_FILESUFFIX);
+		  char *txt_path = make_path_to_file(output_dirname, fname);
+		  text_output = fopen(txt_path, "w"); //FIXME CEG check for errors
+		  myfree(txt_path);
+		  myfree(fname);
+		  myfree(chIntVal);
+		  fprintf(text_output,"# GOMO %s\n",VERSION);
+		  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
+	  }
+
+	  // a key list for the hash containing all the go-terms for one species
 	  STRING_LIST_T* organism_go_terms = new_string_list();
 
 	  /**********************************************
@@ -1100,9 +1131,9 @@ int main(int argc, char *argv[]) {
 	   * Perform gomo calculations
 	   **********************************************/
 
-	  fprintf(text_output,"# organism %d\n",org_index);
-	  // add organism to output
-	  if (!text_only) {
+	  if (text_only) {
+		  fprintf(text_output,"# species %d\n",org_index);
+	  } else {
 		  fprintf(xml_output,"<species id=\"%d\" name=\"%d\">\n",org_index+1, org_index+1);
 		  fprintf(xml_output,"<input-files>\n<scoring-file>%s</scoring-file>\n",get_nth_string(org_index,scoring_filenames));
 		  fprintf(xml_output,"<godb-file>%s</godb-file>\n</input-files>\n",get_nth_string(org_index,goterm_filenames));
@@ -1156,13 +1187,32 @@ int main(int argc, char *argv[]) {
 	  	hash_destroy(go_ht);
 	  	free_cisml(cisml);
 	  	free_string_list(organism_go_terms);
+
+	  	if (!text_only) {
+	  		fflush(text_output);
+	  		fclose(text_output);
+	  	}
   }
 
   // write combined organism results
-  if (num_organisms > 1)
+  if (num_organisms > 1){
+	  // prepare text output for individual species
+	  if (!text_only) {
+		  char *fname = concat_string(concat_string(TEXT_FILENAME,"_combined"),TEXT_FILESUFFIX);
+		  char *txt_path = make_path_to_file(output_dirname, fname);
+		  text_output = fopen(txt_path, "w"); //FIXME CEG check for errors
+		  myfree(txt_path);
+		  myfree(fname);
+	  }
+	  fprintf(text_output,"# GOMO %s\n",VERSION);
+	  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
 	  write_combined_organism_output(text_output, xml_output, motif_ht, godesc_ht,
 			  motifs, all_go_terms, num_organisms, e_threshold,text_only);
-  fflush(text_output);
+	  if (!text_only) {
+		  fflush(text_output);
+		  fclose(text_output);
+	  }
+  }
 
   // finish output
   if (!text_only){
@@ -1188,7 +1238,7 @@ int main(int argc, char *argv[]) {
 	  myfree(xml_path);
   }
 
-  fclose(text_output);
+
 
   // measure time
   c1 = clock();
