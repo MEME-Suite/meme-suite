@@ -1,7 +1,8 @@
 all: meme-renewal.pdf \
      meme-renewal.ps \
 	cegrant.pdf \
-  .svnignore.old
+  .svnignore.old \
+	supplement.pdf
 
 FIGURES = align-logo.eps \
 	qq-plot.eps \
@@ -32,13 +33,13 @@ cegrant.dvi: cegrant.tex
 %.eps: %.fig
 	fig2dev -L eps $*.fig $*.eps
 
-%.bbl: %.tex
-	latex $*
-	latex $*
-	bibtex $*
 
-%.dvi: %.bbl
+%.dvi: %.tex
 	latex $*
+	if ( grep -q citation $*.aux ) ; then \
+		bibtex $* ; \
+		latex $*.tex ; \
+	fi
 	latex $*
 
 %.ps: %.dvi
