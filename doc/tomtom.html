@@ -128,18 +128,19 @@
 
       <li>
       <code>-target-pseudo &lt;float&gt;</code> This option adds a
-      pseudocount to each count in each target matrix.  The default value is
-      0.</li>
+      pseudocount to each count in each target matrix.  The default value is 0.</li>
 
       <li>
-      <code>-query-url-type &lt;jaspar|none&gt;</code> 
+      <code>-query-url &lt;string&gt;</code> 
       This option causes the names of query motifs in the output to
-      be hot-links to the entry for the motif in the given, on-line database.
+      be inserted into the given C format string in the first two %s elements.
+      It is used to create hot-links to the entry for the motif in the given, on-line database.
 
       <li>
-      <code>-target-url-type &lt;jaspar|none&gt;</code> 
-      This option causes the names of target motifs in the output to
-      be hot-links to the entry for the motif in the given, on-line database.
+      <code>-target-url &lt;string&gt;</code> 
+      This option causes the names of query motifs in the output to
+      be inserted into the given C format string in the first two %s elements.
+      It is used to create hot-links to the entry for the motif in the given, on-line database.
 
       <li>
       <code>-text</code> 
@@ -159,6 +160,28 @@
         <li> Orientation: Orientation of target motif with respect to query motif.
       </ul>
 
+      </ul>
+
+      <p> 
+      <b>Example format strings for <code>target-url</code> and <code>query-url</code>.</b>
+      </p>
+      <ul>
+	 <li>For JASPAR: 
+<pre>"&lt;a href='http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?rm=present&db=CORE&ID=%s'&gt;%s&lt;/a&gt;"</pre>
+	 <li>For TRANSFAC: 
+	   <pre>"&lt;a href='http://www.biobase.de/cgi-bin/biobase/transfac/11.1/bin/getTFProf.cgi?%s'>%s&lt;/a>"</pre>
+	 <li>For SCPD:
+           <pre>&lt;a href='http://rulai.cshl.edu/cgi-bin/SCPD/getfactor?%s'>%s&lt;/a>"</pre>
+         <li> For MACISAAC:
+           <pre>"&lt;a href='http://fraenkel.mit.edu/improved_map/v1.tamo'>%s&lt;/a>"</pre>
+         <li> For FLYREG:
+           <pre>"&lt;a href='http://www.danielpollard.com/bergman2004_matrices.html'>%s&lt;/a>"</pre>
+         <li> For DPINTERACT:
+           <pre>"&lt;a href='http://arep.med.harvard.edu/ecoli_matrices/%s.html'>%s&lt;/a>"</pre>
+         <li> For REGTRANSBASE:
+           <pre>"&lt;a href='http://regtransbase.lbl.gov/cgi-bin/regtransbase?page=alignment_browse'>%s&lt;/a>"</pre>
+         <li> For PRODORIC:
+           <pre>"&lt;a href='http://prodoric.tu-bs.de/matrix.php?matrix_acc=%s'>%s&lt;/a>"</pre>
       </ul>
 
       <p>
