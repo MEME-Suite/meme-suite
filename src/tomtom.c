@@ -32,25 +32,6 @@
 #include "object-list.h"
 #include "tomtom.h"
 
-// URL formats for XML output; update if these on-line services move
-#define JASPAR_URL_FORMAT \
-  "<a href='http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?rm=present&db=CORE&ID=%s'>%s</a>"
-#define TRANSFAC_URL_FORMAT \
-  "<a href='http://www.biobase.de/cgi-bin/biobase/transfac/11.1/bin/getTFProf.cgi?%s'>%s</a>"
-#define SCPD_URL_FORMAT \
-  "<a href='http://rulai.cshl.edu/cgi-bin/SCPD/getfactor?%s'>%s</a>"
-#define MACISAAC_URL_FORMAT \
-  "<a href='http://fraenkel.mit.edu/improved_map/v1.tamo'>%s</a>"
-#define FLYREG_URL_FORMAT \
-  "<a href='http://www.danielpollard.com/bergman2004_matrices.html'>%s</a>"
-//  "<a href='http://www.flyreg.org'>%s</a>"
-#define DPINTERACT_URL_FORMAT \
-  "<a href='http://arep.med.harvard.edu/ecoli_matrices/%s.html'>%s</a>"
-#define REGTRANSBASE_URL_FORMAT \
-  "<a href='http://regtransbase.lbl.gov/cgi-bin/regtransbase?page=alignment_browse'>%s</a>"
-#define PRODORIC_URL_FORMAT \
-  "<a href='http://prodoric.tu-bs.de/matrix.php?matrix_acc=%s'>%s</a>"
-
 #define DEFAULT_QUERY_PSEUDO   0.0
 #define DEFAULT_TARGET_PSEUDO   0.0
 #define MAX_TARGETS 5000
@@ -1248,8 +1229,8 @@ int main(int argc, char *argv[])
     {"min-overlap", OPTIONAL_VALUE},
     {"query-pseudo", OPTIONAL_VALUE},
     {"target-pseudo", OPTIONAL_VALUE},
-    {"query-url-type", OPTIONAL_VALUE},
-    {"target-url-type", OPTIONAL_VALUE}
+    {"query-url", OPTIONAL_VALUE},
+    {"target-url", OPTIONAL_VALUE}
   };
 
   int option_index = 0;
@@ -1270,9 +1251,8 @@ int main(int argc, char *argv[])
   strcat(usage, "     -query-pseudo <float>\tdefault: %.1f\n");
   strcat(usage, "     -target-pseudo <float>\tdefault: %.1f\n");
   strcat(usage, "     -text\t\t\toutput in text format (default is HTML)\n");
-  strcat(usage, "     -query-url-type jaspar|transfac|none\n\t\t\t\tlink query motifs to this on-line DB;\n\t\t\t\tdefault: none\n");
-  strcat(usage, "     -target-url-type jaspar|transfac|none\n\t\t\t\tlink target motifs to this on-line DB;\n\t\t\t\tdefault: none\n");
-
+  strcat(usage, "     -query-url <string>\tformat string for links to query motifs\n\t\t\t\tdefault: none\n");
+  strcat(usage, "     -target-url <string>\tformat string for links to target motifs\n\t\t\t\tdefault: none\n");
   strcat(usage, "\n");
 
   /**********************************************
@@ -1340,46 +1320,10 @@ int main(int argc, char *argv[])
         exit(EXIT_FAILURE);
       }
       target_pseudocount = atof(option_value);
-    } else if (strcmp(option_name, "query-url-type") == 0) {
-      if (strcmp(option_value, "jaspar") == 0) {
-	query_url_format = JASPAR_URL_FORMAT;
-      } else if (strcmp(option_value, "transfac") == 0) {
-	query_url_format = TRANSFAC_URL_FORMAT;
-} else if (strcmp(option_value, "scpd") == 0) {
-         query_url_format = SCPD_URL_FORMAT;
-       } else if (strcmp(option_value, "macisaac") == 0) {
-         query_url_format = MACISAAC_URL_FORMAT;
-       } else if (strcmp(option_value, "flyreg") == 0) {
-         query_url_format = FLYREG_URL_FORMAT;
-       } else if (strcmp(option_value, "dpinteract") == 0) {
-         query_url_format = DPINTERACT_URL_FORMAT;
-       } else if (strcmp(option_value, "regtransbase") == 0) {
-         query_url_format = REGTRANSBASE_URL_FORMAT;
-       } else if (strcmp(option_value, "prodoric") == 0) {
-         query_url_format = PRODORIC_URL_FORMAT;
-       } else {
-         query_url_format = "%s";
-      }
-    } else if (strcmp(option_name, "target-url-type") == 0) {
-      if (strcmp(option_value, "jaspar") == 0) {
-	target_url_format = JASPAR_URL_FORMAT;
-      } else if (strcmp(option_value, "transfac") == 0) {
-	target_url_format = TRANSFAC_URL_FORMAT;
-       } else if (strcmp(option_value, "scpd") == 0) {
-         target_url_format = SCPD_URL_FORMAT;
-       } else if (strcmp(option_value, "macisaac") == 0) {
-         target_url_format = MACISAAC_URL_FORMAT;
-       } else if (strcmp(option_value, "flyreg") == 0) {
-         target_url_format = FLYREG_URL_FORMAT;
-       } else if (strcmp(option_value, "dpinteract") == 0) {
-         target_url_format = DPINTERACT_URL_FORMAT;
-       } else if (strcmp(option_value, "regtransbase") == 0) {
-         target_url_format = REGTRANSBASE_URL_FORMAT;
-       } else if (strcmp(option_value, "prodoric") == 0) {
-         target_url_format = PRODORIC_URL_FORMAT;
-       } else {
-         target_url_format = "%s";
-      }
+    } else if (strcmp(option_name, "query-url") == 0) {
+      query_url_format = option_value;
+    } else if (strcmp(option_name, "target-url") == 0) {
+      target_url_format = option_value;
     }
   }
   if ((query_filename == NULL)||(target_filename == NULL)) {
