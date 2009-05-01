@@ -33,7 +33,7 @@ document.write('\
      <tr style="text-align: center;"> \
        <td><a href="' + html_path + 'intro.html">Home</a></td> \
        <td><a href="' + html_path + 'intro.html">Submit a Job</a></td> \
-       <td><a href="' + html_path + 'doc/overview.html">Documentation</a></td> \
+       <td><a href="' + html_path + 'documentation.html">Documentation</a></td> \
        <td><a href="' + html_path + 'downloads.html">Downloads</a></td> \
        <td><a href="' + html_path + 'resources.html">User Support</a></td> \
        <td><a href="' + html_path + 'alternates.html">Alternate Servers</a></td> \

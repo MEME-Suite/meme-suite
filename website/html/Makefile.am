@@ -58,6 +58,8 @@ MEME_FILES = \
   documentation.html \
   downloads.html \
   general-faq.html \
+  glam2-intro.html \
+  glam2scan-intro.html \
   help_alphabet.html \
   help_distribution.html \
   help_email.html \
