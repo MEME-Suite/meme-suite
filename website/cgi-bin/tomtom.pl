@@ -12,7 +12,6 @@ $NERRORS = 0;                            # no errors yet
 
 use lib qw(@PERLLIBDIR@);
 use Validation;
-require "ParseParam.pm";
 require "Utils.pm";
 eval { require CGI; import CGI qw/:standard/; }; whine("$@") if $@;
 
@@ -54,6 +53,7 @@ sub get_params {
   $description = param('description');
   @database = split(/,/, param('target_db'));
   $dist = param('dist');
+  $qthresh = param('-q-thresh');
 } # get_params
 
 #
@@ -75,8 +75,8 @@ to compare your DNA motif against a database of known motifs
 </B>
 <BR>
 <CODE>TOMTOM</CODE> will rank the motifs in the target
-database by the <I>E</I>-value of the similarity score.
-<CODE>TOMTOM</CODE> outputs the <I>E</I>-value of
+database by the <I>q</I>-value of the similarity score.
+<CODE>TOMTOM</CODE> outputs the <I>q</I>-value of
 each match, and an alignment of LOGOs representing your query
 and the target motif it matches.  For JASPAR and Transfac
 searches, you can click on the motif ID to get more information.
@@ -113,6 +113,7 @@ in that position of the motif.
 <B>Paste your DNA motif here:</B>
 <BR>
 <TEXTAREA NAME="query" ROWS="4" COLS="50"></TEXTAREA>
+<BR>
     }; # end quote
 
     $req_right = qq {
@@ -162,6 +163,11 @@ in that position of the motif.
 <option value="kullback">Kullback-Leibler divergence (kullback)
 -->
 </select>
+<BR>
+<BR>
+<!-- q-value -->
+<b>Significance threshold:</b> <i>q</i>-value &le
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=2 NAME="-q-thresh" VALUE=0.5>
   }; # end quote
 
   $req_right .= qq {
@@ -289,7 +295,20 @@ EOF
     whine("You must choose a motif database to search."); 
     return(1);
   }
-  $target_db = "-target $db_dir/$database[1] -target-url-type $target_db_type";
+  $target_db = "-target $db_dir/$database[1]";
+  if ($database[6]) {
+    $target_db .= " -target-url $database[6]";
+  }
+
+  # check that q-value threshold is legal
+  if ($qthresh <= 0) {
+    whine("You must choose a <i>q</i>-value threshold greater than 0.");
+    return(1);
+  }
+  if ($qthresh > 1) {
+    whine("You must choose a <i>q</i>-value threshold no greater than 1.");
+    return(1);
+  }
 
   # print the redirection
   print <<EOF
@@ -308,12 +327,13 @@ EOF
 
   print "<center><h2>TOMTOM Job Status Report</h2></center>\n";
   print "<h2> Your results will be <a href='$final_out'> here</a>.<h2>\n";
+  #print "<pre>nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist -q-thresh $qthresh 2> $err\n</pre>";
   print "<p><h2>Running...</h2></p>\n";
 
   # run tomtom
   $err = "$out_dir/$res_dir/tomtom.err";
   $results = "$out_dir/$res_dir/tomtom.html";
-  $status = system("nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist 2> $err");
+  $status = system("nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist -q-thresh $qthresh 2> $err");
   print "<h2>Done.</h2>\n";
   $error = `cat $err`; unlink "$err";
   if ($status) {

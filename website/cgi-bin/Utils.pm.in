@@ -920,7 +920,7 @@ sub make_supported_databases_field {
     $db_doc_url,		# documentation on available DBs
     $is_motif_db		# defined if motif; sequence otherwise
   ) = @_;
-  my (@fields, $db_type);
+  my (@fields, $db_type, $select_doc);
 
   if (defined $is_motif_db) {
     $db_type = "Motif";
@@ -938,7 +938,7 @@ sub make_supported_databases_field {
   my $options = "";
   foreach $_ (@db_names) {
     @fields = split(",");
-    $options .= "<OPTION VALUE='$fields[0],$fields[1],$fields[2],$fields[3],$fields[4]'> $fields[4]\n";
+    $options .= "<OPTION VALUE='$fields[0],$fields[1],$fields[2],$fields[3],$fields[4],$fields[5],$fields[6]'> $fields[4]\n";
   }
 
   my $content = qq {
