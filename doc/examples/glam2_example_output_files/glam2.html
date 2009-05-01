@@ -1,5 +1,6 @@
-<html>
-<head>
+<html><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+
 <title>GLAM2</title>
 <style type="text/css">
 body {background: #D5F0FF}
@@ -27,582 +28,618 @@ td.M {color: blue}
 td.V {color: blue}
 td.W {color: blue}
 </style>
-</head>
-<body>
+</head><body>
 <h1>GLAM2: Gapped Local Alignment of Motifs</h1>
-<p style="font-family: monospace"> Version 1056
-<br> ../../../INSTALLED/bin/glam2 -Q -O . -z 2 -a 2 -b 50 -w 20 -r 10 -n 1000 -D 0.1 -E 2 -I 0.02 -J 1 p ../../../tests/lipocalin.s
+<p style="font-family: monospace;"> Version 1056
+<br> /home/install/usr/apps/meme_4.1.0/bin/glam2 -Q -O . -M -A
+'fred@gmail.com' -X '' -z 2 -a 2 -b 50 -w 20 -r 10 -n 10000 -D 0.1 -E 2
+-I 0.02 -J 1 p sequences
 </p>
-<p>If you use this program in your research, please cite:<b> MC Frith, NFW Saunders, B Kobe, TL Bailey, &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;, PLoS Computational Biology, <b>4</b>(5):e1000071, 2008.</b></p>
-<form enctype="application/x-www-form-urlencoded" method="POST" target="_new" action="http://meme.nbcr.net/meme/cgi-bin/process_request.cgi">
+<p>If you use this program in your research, please cite:<b> MC Frith,
+NFW Saunders, B Kobe, TL Bailey, "Discovering sequence motifs with
+arbitrary insertions and deletions", PLoS Computational Biology, <b>4</b>(5):e1000071, 2008.</b></p>
+<form enctype="application/x-www-form-urlencoded" method="post" target="_new" action="http://meme.nbcr.net/meme/cgi-bin/process_request.cgi">
 <ul>
 </ul>
+<input name="-Q" value="1" type="hidden">
+<input name="-O" value="." type="hidden">
+<input name="address" value="fred@gmail.com" type="hidden">
+<input name="address_verify" value="fred@gmail.com" type="hidden">
+<input name="description" value="" type="hidden">
+<input name="-z" value="2" type="hidden">
+<input name="-a" value="2" type="hidden">
+<input name="-b" value="50" type="hidden">
+<input name="-w" value="20" type="hidden">
+<input name="-r" value="10" type="hidden">
+<input name="-n" value="10000" type="hidden">
+<input name="-D" value="0.1" type="hidden">
+<input name="-E" value="2" type="hidden">
+<input name="-I" value="0.02" type="hidden">
+<input name="-J" value="1" type="hidden">
+<input name="alphabet" value="p" type="hidden">
+<input name="seq_file" value="sequences" type="hidden">
 <h2>Best Motif Found:</h2>
 <table>
-<tr>
-<th style="padding-right: 1em">NAME</th>
-<th style="padding-right: 1em">START</th>
-<th style="text-align: center" colspan=" 20 ">SITES</th>
-<th style="padding-left: 1em">END</th>
-<th style="padding-left: 1em">STRAND</th>
-<th style="padding-left: 1em">MARGINAL SCORE</th>
+<tbody><tr>
+<th style="padding-right: 1em;">NAME</th>
+<th style="padding-right: 1em;">START</th>
+<th style="text-align: center;" colspan="23">SITES</th>
+<th style="padding-left: 1em;">END</th>
+<th style="padding-left: 1em;">STRAND</th>
+<th style="padding-left: 1em;">MARGINAL SCORE</th>
 </tr>
-<tbody>
+</tbody><tbody>
 <tr>
-<td style="padding-right: 1em"> ICYA_MANSE </td>
-<td style="padding-right: 1em;text-align: right"> 13 </td>
-<td class="kk K "> K </td>
-<td class="kk P "> P </td>
-<td class="kk V "> V </td>
-<td class="kk N "> N </td>
-<td class="kk D "> D </td>
-<td class="kk F "> F </td>
-<td class="kk D "> D </td>
-<td class="kk L "> L </td>
-<td class="kk S "> S </td>
-<td class="kk A "> A </td>
-<td class="kk F "> F </td>
-<td class="kk A "> A </td>
-<td class="kk G "> G </td>
-<td class="kk A "> A </td>
-<td class="kk W "> W </td>
-<td class="kk H "> H </td>
-<td class="kk E "> E </td>
-<td class="kk I "> I </td>
-<td class="kk A "> A </td>
-<td class="kk K "> K </td>
-<td style="padding-left: 1em;text-align: right"> 32 </td>
-<td style="padding-left: 1em;text-align: center"> + </td>
-<td style="padding-left: 1em"> 33.3 </td>
-</tr>
-<tr>
-<td style="padding-right: 1em"> LACB_BOVIN </td>
-<td style="padding-right: 1em;text-align: right"> 21 </td>
-<td class="kk Q "> Q </td>
-<td class="kk T "> T </td>
-<td class="kk M "> M </td>
-<td class="kk K "> K </td>
-<td class="kk G "> G </td>
-<td class="kk L "> L </td>
-<td class="kk D "> D </td>
-<td class="kk I "> I </td>
-<td class="kk Q "> Q </td>
-<td class="kk K "> K </td>
-<td class="kk V "> V </td>
-<td class="kk A "> A </td>
-<td class="kk G "> G </td>
-<td class="kk T "> T </td>
-<td class="kk W "> W </td>
-<td class="kk Y "> Y </td>
-<td class="kk S "> S </td>
-<td class="kk L "> L </td>
-<td class="kk A "> A </td>
-<td class="kk M "> M </td>
-<td style="padding-left: 1em;text-align: right"> 40 </td>
-<td style="padding-left: 1em;text-align: center"> + </td>
-<td style="padding-left: 1em"> 18.8 </td>
+<td style="padding-right: 1em;"> CD3G_HUMAN_1 </td>
+<td style="padding-right: 1em; text-align: right;"> 11 </td>
+<td class="kk D"> D </td>
+<td class="kk Q"> Q </td>
+<td class="kk L"> L </td>
+<td class="kk Y"> Y </td>
+<td class="kk Q"> Q </td>
+<td class="kk P"> P </td>
+<td class="kk L"> L </td>
+<td class="kk K"> K </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk D"> D </td>
+<td class="kk R"> R </td>
+<td class="kk E"> E </td>
+<td class="kk D"> D </td>
+<td class="kk D"> D </td>
+<td class="kk Q"> Q </td>
+<td class="kk Y"> Y </td>
+<td class="kk S"> S </td>
+<td class="kk H"> H </td>
+<td class="kk L"> L </td>
+<td style="padding-left: 1em; text-align: right;"> 28 </td>
+<td style="padding-left: 1em; text-align: center;"> + </td>
+<td style="padding-left: 1em;"> 19.0 </td>
 </tr>
 <tr>
-<td style="padding-right: 1em"> BBP_PIEBR </td>
-<td style="padding-right: 1em;text-align: right"> 12 </td>
-<td class="kk K "> K </td>
-<td class="kk P "> P </td>
-<td class="kk V "> V </td>
-<td class="kk D "> D </td>
-<td class="kk N "> N </td>
-<td class="kk F "> F </td>
-<td class="kk D "> D </td>
-<td class="kk W "> W </td>
-<td class="kk S "> S </td>
-<td class="kk N "> N </td>
-<td class="kk Y "> Y </td>
-<td class="kk H "> H </td>
-<td class="kk G "> G </td>
-<td class="kk K "> K </td>
-<td class="kk W "> W </td>
-<td class="kk W "> W </td>
-<td class="kk E "> E </td>
-<td class="kk V "> V </td>
-<td class="kk A "> A </td>
-<td class="kk K "> K </td>
-<td style="padding-left: 1em;text-align: right"> 31 </td>
-<td style="padding-left: 1em;text-align: center"> + </td>
-<td style="padding-left: 1em"> 27.9 </td>
+<td style="padding-right: 1em;"> CD3Z_HUMAN_1 </td>
+<td style="padding-right: 1em; text-align: right;"> 11 </td>
+<td class="kk E"> E </td>
+<td class="kk G"> G </td>
+<td class="kk L"> L </td>
+<td class="kk Y"> Y </td>
+<td class="kk N"> N </td>
+<td class="kk E"> E </td>
+<td class="kk L"> L </td>
+<td class="kk Q"> Q </td>
+<td class="jj"> K </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk D"> D </td>
+<td class="kk K"> K </td>
+<td class="kk M"> M </td>
+<td class="kk A"> A </td>
+<td class="kk E"> E </td>
+<td class="kk A"> A </td>
+<td class="kk Y"> Y </td>
+<td class="kk S"> S </td>
+<td class="kk E"> E </td>
+<td class="kk I"> I </td>
+<td style="padding-left: 1em; text-align: right;"> 29 </td>
+<td style="padding-left: 1em; text-align: center;"> + </td>
+<td style="padding-left: 1em;"> 17.7 </td>
 </tr>
 <tr>
-<td style="padding-right: 1em"> RETB_BOVIN </td>
-<td style="padding-right: 1em;text-align: right"> 10 </td>
-<td class="kk R "> R </td>
-<td class="kk V "> V </td>
-<td class="kk K "> K </td>
-<td class="kk E "> E </td>
-<td class="kk N "> N </td>
-<td class="kk F "> F </td>
-<td class="kk D "> D </td>
-<td class="kk K "> K </td>
-<td class="kk A "> A </td>
-<td class="kk R "> R </td>
-<td class="kk F "> F </td>
-<td class="kk A "> A </td>
-<td class="kk G "> G </td>
-<td class="kk T "> T </td>
-<td class="kk W "> W </td>
-<td class="kk Y "> Y </td>
-<td class="kk A "> A </td>
-<td class="kk M "> M </td>
-<td class="kk A "> A </td>
-<td class="kk K "> K </td>
-<td style="padding-left: 1em;text-align: right"> 29 </td>
-<td style="padding-left: 1em;text-align: center"> + </td>
-<td style="padding-left: 1em"> 25.5 </td>
+<td style="padding-right: 1em;"> CD3Z_HUMAN_1 </td>
+<td style="padding-right: 1em; text-align: right;"> 7 </td>
+<td class="kk D"> D </td>
+<td class="kk G"> G </td>
+<td class="kk L"> L </td>
+<td class="kk Y"> Y </td>
+<td class="kk Q"> Q </td>
+<td class="kk G"> G </td>
+<td class="kk L"> L </td>
+<td class="kk S"> S </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk T"> T </td>
+<td class="kk A"> A </td>
+<td class="kk T"> T </td>
+<td class="kk K"> K </td>
+<td class="kk D"> D </td>
+<td class="kk T"> T </td>
+<td class="kk Y"> Y </td>
+<td class="kk D"> D </td>
+<td class="kk A"> A </td>
+<td class="kk L"> L </td>
+<td style="padding-left: 1em; text-align: right;"> 24 </td>
+<td style="padding-left: 1em; text-align: center;"> + </td>
+<td style="padding-left: 1em;"> 21.0 </td>
 </tr>
 <tr>
-<td style="padding-right: 1em"> MUP2_MOUSE </td>
-<td style="padding-right: 1em;text-align: right"> 23 </td>
-<td class="kk S "> S </td>
-<td class="kk T "> T </td>
-<td class="kk G "> G </td>
-<td class="kk R "> R </td>
-<td class="kk N "> N </td>
-<td class="kk F "> F </td>
-<td class="kk N "> N </td>
-<td class="kk V "> V </td>
-<td class="kk E "> E </td>
-<td class="kk K "> K </td>
-<td class="kk I "> I </td>
-<td class="kk N "> N </td>
-<td class="kk G "> G </td>
-<td class="kk E "> E </td>
-<td class="kk W "> W </td>
-<td class="kk H "> H </td>
-<td class="kk T "> T </td>
-<td class="kk I "> I </td>
-<td class="kk I "> I </td>
-<td class="kk L "> L </td>
-<td style="padding-left: 1em;text-align: right"> 42 </td>
-<td style="padding-left: 1em;text-align: center"> + </td>
-<td style="padding-left: 1em"> 13.4 </td>
+<td style="padding-right: 1em;"> CD79A_HUMAN_ </td>
+<td style="padding-right: 1em; text-align: right;"> 11 </td>
+<td class="kk E"> E </td>
+<td class="kk N"> N </td>
+<td class="kk L"> L </td>
+<td class="kk Y"> Y </td>
+<td class="kk E"> E </td>
+<td class="kk G"> G </td>
+<td class="kk L"> L </td>
+<td class="kk N"> N </td>
+<td class="jj"> L </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk D"> D </td>
+<td class="kk D"> D </td>
+<td class="kk C"> C </td>
+<td class="kk S"> S </td>
+<td class="kk ."> . </td>
+<td class="kk M"> M </td>
+<td class="kk Y"> Y </td>
+<td class="kk E"> E </td>
+<td class="kk D"> D </td>
+<td class="kk I"> I </td>
+<td style="padding-left: 1em; text-align: right;"> 28 </td>
+<td style="padding-left: 1em; text-align: center;"> + </td>
+<td style="padding-left: 1em;"> 22.3 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em;"> CD79B_HUMAN_ </td>
+<td style="padding-right: 1em; text-align: right;"> 11 </td>
+<td class="kk D"> D </td>
+<td class="kk H"> H </td>
+<td class="kk T"> T </td>
+<td class="kk Y"> Y </td>
+<td class="kk E"> E </td>
+<td class="kk G"> G </td>
+<td class="kk L"> L </td>
+<td class="kk D"> D </td>
+<td class="jj"> I </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="jj"> . </td>
+<td class="kk D"> D </td>
+<td class="kk Q"> Q </td>
+<td class="kk T"> T </td>
+<td class="kk A"> A </td>
+<td class="kk ."> . </td>
+<td class="kk T"> T </td>
+<td class="kk Y"> Y </td>
+<td class="kk E"> E </td>
+<td class="kk D"> D </td>
+<td class="kk I"> I </td>
+<td style="padding-left: 1em; text-align: right;"> 28 </td>
+<td style="padding-left: 1em; text-align: center;"> + </td>
+<td style="padding-left: 1em;"> 22.1 </td>
+</tr>
+<tr>
+<td style="padding-right: 1em;"> FCG2A_HUMAN_ </td>
+<td style="padding-right: 1em; text-align: right;"> 11 </td>
+<td class="kk D"> D </td>
+<td class="kk G"> G </td>
+<td class="kk G"> G </td>
+<td class="kk Y"> Y </td>
+<td class="kk M"> M </td>
+<td class="kk T"> T </td>
+<td class="kk L"> L </td>
+<td class="kk N"> N </td>
+<td class="jj"> P </td>
+<td class="jj"> R </td>
+<td class="jj"> A </td>
+<td class="jj"> P </td>
+<td class="jj"> T </td>
+<td class="kk D"> D </td>
+<td class="kk D"> D </td>
+<td class="kk D"> D </td>
+<td class="kk K"> K </td>
+<td class="kk N"> N </td>
+<td class="kk I"> I </td>
+<td class="kk Y"> Y </td>
+<td class="kk L"> L </td>
+<td class="kk T"> T </td>
+<td class="kk L"> L </td>
+<td style="padding-left: 1em; text-align: right;"> 33 </td>
+<td style="padding-left: 1em; text-align: center;"> + </td>
+<td style="padding-left: 1em;"> 6.73 </td>
 </tr>
 </tbody>
 </table>
-<table> <tr> <td> Score: <b> 80.3660 </b></td>
-<td rowspan=2><img src="logo1.png"></td></tr>
-<tr><th><a href="logo_ssc1.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 1"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln1" value=".
-                 ********************
-ICYA_MANSE    13 KPVNDFDLSAFAGAWHEIAK  32 + 33.3
-LACB_BOVIN    21 QTMKGLDIQKVAGTWYSLAM  40 + 18.8
-BBP_PIEBR     12 KPVDNFDWSNYHGKWWEVAK  31 + 27.9
-RETB_BOVIN    10 RVKENFDKARFAGTWYAMAK  29 + 25.5
-MUP2_MOUSE    23 STGRNFNVEKINGEWHTIIL  42 + 13.4
-.">
-<br><input type="submit" name="action" value="View alignment 1">
-<input type="hidden" name="pspm1" value="
-letter-probability matrix: alength= 20  w= 20 nsites= 5 E= 1
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.4  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2 
-0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4 
-0.2  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 1">
+<table> <tbody><tr> <td> Score: <b> 62.2155 </b></td>
+<td rowspan="2"><img src="logo1.png"></td></tr>
+<tr><th><a href="logo_ssc1.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 1" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln1" value=".
+                ********.....**********
+CD3G_HUMAN_1 11 DQLYQPLK.....DREDDQYSHL 28 + 19.0
+CD3Z_HUMAN_1 11 EGLYNELQK....DKMAEAYSEI 29 + 17.7
+CD3Z_HUMAN_1  7 DGLYQGLS.....TATKDTYDAL 24 + 21.0
+CD79A_HUMAN_ 11 ENLYEGLNL....DDCS.MYEDI 28 + 22.3
+CD79B_HUMAN_ 11 DHTYEGLDI....DQTA.TYEDI 28 + 22.1
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNIYLTL 33 + 6.73
+." type="hidden">
+<br><input name="action" value="View alignment 1" type="submit">
+<input name="pspm1" value="
+letter-probability matrix: alength= 20  w= 18 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.833333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0 
+0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.333333333333  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.333333333333  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.5  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 1" type="submit">
 <h2>Replicates:</h2>
 <p>Check that at least some of these are similar to the best motif found.<br>If not, there may well be an even better motif: 
-re-run GLAM2
+<input name="action" value="re-run GLAM2" type="submit">
 with more iterations to find it.</p>
 <p>
-<table> <tr> <td> Score: <b> 80.3660 </b></td>
-<td rowspan=2><img src="logo2.png"></td></tr>
-<tr><th><a href="logo_ssc2.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 2"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln2" value=".
-                 ********************
-ICYA_MANSE    13 KPVNDFDLSAFAGAWHEIAK  32 + 33.3
-LACB_BOVIN    21 QTMKGLDIQKVAGTWYSLAM  40 + 18.8
-BBP_PIEBR     12 KPVDNFDWSNYHGKWWEVAK  31 + 27.9
-RETB_BOVIN    10 RVKENFDKARFAGTWYAMAK  29 + 25.5
-MUP2_MOUSE    23 STGRNFNVEKINGEWHTIIL  42 + 13.4
-.">
-<br><input type="submit" name="action" value="View alignment 2">
-<input type="hidden" name="pspm2" value="
-letter-probability matrix: alength= 20  w= 20 nsites= 5 E= 1
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.4  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2 
-0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4 
-0.2  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 2">
-<table> <tr> <td> Score: <b> 79.9988 </b></td>
-<td rowspan=2><img src="logo3.png"></td></tr>
-<tr><th><a href="logo_ssc3.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 3"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln3" value=".
-                 *****************
-ICYA_MANSE    16 NDFDLSAFAGAWHEIAK  32 + 29.3
-LACB_BOVIN    24 KGLDIQKVAGTWYSLAM  40 + 18.0
-BBP_PIEBR     15 DNFDWSNYHGKWWEVAK  31 + 23.9
-RETB_BOVIN    13 ENFDKARFAGTWYAMAK  29 + 28.0
-MUP2_MOUSE    26 RNFNVEKINGEWHTIIL  42 + 15.5
-.">
-<br><input type="submit" name="action" value="View alignment 3">
-<input type="hidden" name="pspm3" value="
-letter-probability matrix: alength= 20  w= 17 nsites= 5 E= 1
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2 
-0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4 
-0.2  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 3">
-<table> <tr> <td> Score: <b> 77.7514 </b></td>
-<td rowspan=2><img src="logo4.png"></td></tr>
-<tr><th><a href="logo_ssc4.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 4"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln4" value=".
-                 ************************
-ICYA_MANSE    13 KPVNDFDLSAFAGAWHEIAKLPLE  36 + 35.4
-LACB_BOVIN    21 QTMKGLDIQKVAGTWYSLAMAASD  44 + 22.1
-BBP_PIEBR     12 KPVDNFDWSNYHGKWWEVAKYPNS  35 + 27.6
-RETB_BOVIN    10 RVKENFDKARFAGTWYAMAKKDPE  33 + 23.6
-MUP2_MOUSE    23 STGRNFNVEKINGEWHTI.ILASD  45 + 14.0
-.">
-<br><input type="submit" name="action" value="View alignment 4">
-<input type="hidden" name="pspm4" value="
-letter-probability matrix: alength= 20  w= 24 nsites= 5 E= 1
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.4  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2 
-0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4 
-0.2  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.6  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2 
-0.4  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.2  0.0  0.0  0.4  0.0  0.0  0.0  0.0 
-0.0  0.0  0.4  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 4">
-<table> <tr> <td> Score: <b> 77.2641 </b></td>
-<td rowspan=2><img src="logo5.png"></td></tr>
-<tr><th><a href="logo_ssc5.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 5"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln5" value=".
-                 ********....*****************
-ICYA_MANSE     9 C.PDVKPV....NDFDLSAFAGAWHEIAK  32 + 39.7
-LACB_BOVIN    12 CGAQALIVTQTMKGLDIQKVAGTWYSLAM  40 + 17.0
-BBP_PIEBR      8 C.PEVKPV....DNFDWSNYHGKWWEVAK  31 + 34.2
-RETB_BOVIN     4 CRVSSFRVK...ENFDKARFAGTWYAMAK  29 + 28.8
-MUP2_MOUSE    15 C.VHAEEASSTGRNFNVEKINGEWHTIIL  42 + 13.8
-.">
-<br><input type="submit" name="action" value="View alignment 5">
-<input type="hidden" name="pspm5" value="
-letter-probability matrix: alength= 20  w= 25 nsites= 5 E= 1
-0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.2  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0 
-0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0 
-0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.4  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.8  0.0  0.0 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2 
-0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4 
-0.2  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 5">
-<table> <tr> <td> Score: <b> 74.8248 </b></td>
-<td rowspan=2><img src="logo6.png"></td></tr>
-<tr><th><a href="logo_ssc6.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 6"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln6" value=".
-                 ****************************
-ICYA_MANSE    16 NDFDLSAFAGAWHEIAKLPLENENQGKC  43 + 30.8
-LACB_BOVIN    24 KGLDIQKVAGTWYSLAMAASDISLLDAQ  51 + 13.0
-BBP_PIEBR     15 DNFDWSNYHGKWWEVAKYPNSVEKYGKC  42 + 29.8
-RETB_BOVIN    13 ENFDKARFAGTWYAMAKKDPEGLFLQDN  40 + 24.3
-MUP2_MOUSE    26 RNFNVEKINGEWHTIILASDKREKIEDN  53 + 20.1
-.">
-<br><input type="submit" name="action" value="View alignment 6">
-<input type="hidden" name="pspm6" value="
-letter-probability matrix: alength= 20  w= 28 nsites= 5 E= 1
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2 
-0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4 
-0.2  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2 
-0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.4  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0 
-0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.4  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2 
-0.0  0.0  0.2  0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 6">
-<table> <tr> <td> Score: <b> 71.6171 </b></td>
-<td rowspan=2><img src="logo7.png"></td></tr>
-<tr><th><a href="logo_ssc7.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 7"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln7" value=".
-                 *.***************************
-ICYA_MANSE   100 NLVPWVLATDYKNYAINYNCDYHPDKKAH 128 + 41.6
-LACB_BOVIN   106 N.KVLVLDTDYKKYLL.F.C.MENSAEPE 130 + 19.2
-BBP_PIEBR     97 N.VFNVLSTDNKNYIIGYYCKYDEDKKGH 124 + 39.1
-RETB_BOVIN   101 NDDHWIIDTDYETFAVQYSCRLLN.LDGT 128 + 25.1
-MUP2_MOUSE   106 N.TFTIPKTDYDNFLMAH...LINEKDGE 130 + 17.4
-.">
-<br><input type="submit" name="action" value="View alignment 7">
-<input type="hidden" name="pspm7" value="
-letter-probability matrix: alength= 20  w= 28 nsites= 5 E= 1
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.6  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0 
-0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.8 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6 
-0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.2 
-0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4 
-0.0  0.0  0.2  0.2  0.0  0.0  0.2  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.4  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.4  0.2  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.4  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 7">
-<table> <tr> <td> Score: <b> 70.9453 </b></td>
-<td rowspan=2><img src="logo8.png"></td></tr>
-<tr><th><a href="logo_ssc8.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 8"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln8" value=".
-                 **.******************
-ICYA_MANSE    99 VNLVPWVLATDYKNYAINYNC 119 + 34.2
-LACB_BOVIN   105 EN.KVLVLDTDYKKYLL.F.C 122 + 20.0
-BBP_PIEBR     96 EN.VFNVLSTDNKNYIIGYYC 115 + 30.9
-RETB_BOVIN   100 GNDDHWIIDTDYETFAVQYSC 120 + 25.8
-MUP2_MOUSE   105 FN.TFTIPKTDYDNFLMAHLI 124 + 12.0
-.">
-<br><input type="submit" name="action" value="View alignment 8">
-<input type="hidden" name="pspm8" value="
-letter-probability matrix: alength= 20  w= 20 nsites= 5 E= 1
-0.0  0.0  0.0  0.4  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.4  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.6  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0 
-0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.8 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6 
-0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.2 
-0.0  0.8  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 8">
-<table> <tr> <td> Score: <b> 69.1736 </b></td>
-<td rowspan=2><img src="logo9.png"></td></tr>
-<tr><th><a href="logo_ssc9.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 9"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln9" value=".
-                 **********.......******************
-ICYA_MANSE    86 GKYVMTFK.FGQRVV..NLVPWVLATDYKNYAINY 117 + 38.7
-LACB_BOVIN    94 IPAVFKIDALNE.....NKVL.VLDTDYKKYLLFC 122 + 17.2
-BBP_PIEBR     84 IYHKLTYGGVTKE....NVFN.VLSTDNKNYIIGY 113 + 31.0
-RETB_BOVIN    84 AKFKMKYWGVASFLQKGNDDHWIIDTDYETFAVQY 118 + 31.6
-MUP2_MOUSE    96 GEYSVTYDGF.......NTFT.IPKTDYDNFLMAH 122 + 29.9
-.">
-<br><input type="submit" name="action" value="View alignment 9">
-<input type="hidden" name="pspm9" value="
-letter-probability matrix: alength= 20  w= 28 nsites= 5 E= 1
-0.2  0.0  0.0  0.0  0.0  0.4  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2 
-0.2  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0 
-0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6 
-0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0 
-0.2  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0 
-0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.2  0.2  0.0  0.0  0.0  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.6  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0 
-0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.8 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6 
-0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0 
-0.2  0.0  0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6 
-">
-<input type="submit" name="action" value="View PSPM 9">
-<table> <tr> <td> Score: <b> 37.0388 </b></td>
-<td rowspan=2><img src="logo10.png"></td></tr>
-<tr><th><a href="logo_ssc10.png">logo with ssc</a></td></tr></table>
-<input type="submit" name="action" value="Scan alignment 10"><b> against sequence databases using <a href="http://meme.nbcr.net/meme/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
-<input type="hidden" name="aln10" value=".
-                 *******************
-ICYA_MANSE   135 LSKSKVLEGNTKEVVDNVL 153 + 17.1
-LACB_BOVIN   138 LVRTPEVDDEALEKFDKAL 156 + 15.8
-BBP_PIEBR    131 LSRSKVLTGEAKTAVENYL 149 + 18.9
-RETB_BOVIN   142 SGFSPEVQKIVRQRQEELC 160 + 5.31
-MUP2_MOUSE   138 YGREPDLSSDIKERFAKLC 156 + 16.5
-.">
-<br><input type="submit" name="action" value="View alignment 10">
-<input type="hidden" name="pspm10" value="
-letter-probability matrix: alength= 20  w= 19 nsites= 5 E= 1
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.2 
-0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.0  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0 
-0.0  0.0  0.2  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2  0.2  0.0  0.0  0.0 
-0.0  0.0  0.2  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0 
-0.0  0.0  0.2  0.4  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.2  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.2  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.2  0.0  0.0 
-0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.4  0.0  0.0 
-0.2  0.0  0.4  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.0  0.0  0.0  0.2  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-0.2  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.2  0.0  0.2 
-0.0  0.4  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.6  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
-">
-<input type="submit" name="action" value="View PSPM 10">
+<table> <tbody><tr> <td> Score: <b> 62.2155 </b></td>
+<td rowspan="2"><img src="logo2.png"></td></tr>
+<tr><th><a href="logo_ssc2.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 2" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln2" value=".
+                ********.....**********
+CD3G_HUMAN_1 11 DQLYQPLK.....DREDDQYSHL 28 + 19.0
+CD3Z_HUMAN_1 11 EGLYNELQK....DKMAEAYSEI 29 + 17.7
+CD3Z_HUMAN_1  7 DGLYQGLS.....TATKDTYDAL 24 + 21.0
+CD79A_HUMAN_ 11 ENLYEGLNL....DDCS.MYEDI 28 + 22.3
+CD79B_HUMAN_ 11 DHTYEGLDI....DQTA.TYEDI 28 + 22.1
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNIYLTL 33 + 6.73
+." type="hidden">
+<br><input name="action" value="View alignment 2" type="submit">
+<input name="pspm2" value="
+letter-probability matrix: alength= 20  w= 18 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.833333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0 
+0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.333333333333  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.333333333333  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.5  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 2" type="submit">
+<table> <tbody><tr> <td> Score: <b> 62.0590 </b></td>
+<td rowspan="2"><img src="logo3.png"></td></tr>
+<tr><th><a href="logo_ssc3.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 3" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln3" value=".
+                ***********.*******
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.8
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 15.2
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 20.4
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 20.7
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 22.3
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.06
+." type="hidden">
+<br><input name="action" value="View alignment 3" type="submit">
+<input name="pspm3" value="
+letter-probability matrix: alength= 20  w= 18 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 3" type="submit">
+<table> <tbody><tr> <td> Score: <b> 62.0590 </b></td>
+<td rowspan="2"><img src="logo4.png"></td></tr>
+<tr><th><a href="logo_ssc4.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 4" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln4" value=".
+                ***********.*******
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.8
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 15.2
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 20.4
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 20.7
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 22.3
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.06
+." type="hidden">
+<br><input name="action" value="View alignment 4" type="submit">
+<input name="pspm4" value="
+letter-probability matrix: alength= 20  w= 18 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 4" type="submit">
+<table> <tbody><tr> <td> Score: <b> 61.6880 </b></td>
+<td rowspan="2"><img src="logo5.png"></td></tr>
+<tr><th><a href="logo_ssc5.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 5" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln5" value=".
+                *******************
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.0
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 16.0
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 19.6
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 19.9
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 21.5
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.72
+." type="hidden">
+<br><input name="action" value="View alignment 5" type="submit">
+<input name="pspm5" value="
+letter-probability matrix: alength= 20  w= 19 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 5" type="submit">
+<table> <tbody><tr> <td> Score: <b> 61.6880 </b></td>
+<td rowspan="2"><img src="logo6.png"></td></tr>
+<tr><th><a href="logo_ssc6.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 6" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln6" value=".
+                *******************
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.0
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 16.0
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 19.6
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 19.9
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 21.5
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.72
+." type="hidden">
+<br><input name="action" value="View alignment 6" type="submit">
+<input name="pspm6" value="
+letter-probability matrix: alength= 20  w= 19 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 6" type="submit">
+<table> <tbody><tr> <td> Score: <b> 61.6880 </b></td>
+<td rowspan="2"><img src="logo7.png"></td></tr>
+<tr><th><a href="logo_ssc7.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 7" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln7" value=".
+                *******************
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.0
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 16.0
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 19.6
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 19.9
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 21.5
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.72
+." type="hidden">
+<br><input name="action" value="View alignment 7" type="submit">
+<input name="pspm7" value="
+letter-probability matrix: alength= 20  w= 19 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 7" type="submit">
+<table> <tbody><tr> <td> Score: <b> 61.6880 </b></td>
+<td rowspan="2"><img src="logo8.png"></td></tr>
+<tr><th><a href="logo_ssc8.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 8" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln8" value=".
+                *******************
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.0
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 16.0
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 19.6
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 19.9
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 21.5
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.72
+." type="hidden">
+<br><input name="action" value="View alignment 8" type="submit">
+<input name="pspm8" value="
+letter-probability matrix: alength= 20  w= 19 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 8" type="submit">
+<table> <tbody><tr> <td> Score: <b> 61.6880 </b></td>
+<td rowspan="2"><img src="logo9.png"></td></tr>
+<tr><th><a href="logo_ssc9.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 9" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln9" value=".
+                *******************
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.0
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 16.0
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 19.6
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 19.9
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 21.5
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.72
+." type="hidden">
+<br><input name="action" value="View alignment 9" type="submit">
+<input name="pspm9" value="
+letter-probability matrix: alength= 20  w= 19 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 9" type="submit">
+<table> <tbody><tr> <td> Score: <b> 61.6880 </b></td>
+<td rowspan="2"><img src="logo10.png"></td></tr>
+<tr><th><a href="logo_ssc10.png">logo with ssc</a></th></tr></tbody></table>
+<input name="action" value="Scan alignment 10" type="submit"><b> against sequence databases using <a href="http://meme.nbcr.net/meme4_1/doc/glam2scan_man.html">GLAM2SCAN.</a></b>
+<input name="aln10" value=".
+                *******************
+CD3G_HUMAN_1 11 DQLYQPLKDRE.DDQYSHL 28 + 17.0
+CD3Z_HUMAN_1 11 EGLYNELQKDKMAEAYSEI 29 + 16.0
+CD3Z_HUMAN_1  7 DGLYQGLSTAT.KDTYDAL 24 + 19.6
+CD79A_HUMAN_ 11 ENLYEGLNLDD.CSMYEDI 28 + 19.9
+CD79B_HUMAN_ 11 DHTYEGLDIDQ.TATYEDI 28 + 21.5
+FCG2A_HUMAN_ 11 DGGYMTLNPRAPTDDDKNI 29 + 4.72
+." type="hidden">
+<br><input name="action" value="View alignment 10" type="submit">
+<input name="pspm10" value="
+letter-probability matrix: alength= 20  w= 19 nsites= 6 E= 1
+0.0  0.0  0.666666666667  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.666666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0 
+0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.166666666667  0.166666666667  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.166666666667  0.0  0.5  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.333333333333  0.0  0.0  0.0 
+0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.833333333333 
+0.0  0.0  0.166666666667  0.333333333333  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.333333333333  0.0  0.0  0.0  0.0 
+0.166666666667  0.0  0.333333333333  0.166666666667  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.166666666667  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.666666666667  0.0  0.333333333333  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0  0.0 
+" type="hidden">
+<input name="action" value="View PSPM 10" type="submit">
 </p>
-<input type="hidden" name="-Q" value="1">
-<input type="hidden" name="-O" value=".">
-<input type="hidden" name="-z" value="2">
-<input type="hidden" name="-a" value="2">
-<input type="hidden" name="-b" value="50">
-<input type="hidden" name="-w" value="20">
-<input type="hidden" name="-r" value="10">
-<input type="hidden" name="-n" value="1000">
-<input type="hidden" name="-D" value="0.1">
-<input type="hidden" name="-E" value="2">
-<input type="hidden" name="-I" value="0.02">
-<input type="hidden" name="-J" value="1">
-<input type="hidden" name="alphabet" value="p">
-<input type="hidden" name="seq_file" value="../../../tests/lipocalin.s">
-</form></body>
-</html>
+<input name="data" value="
+
+
+&gt;CD3G_HUMAN_157_174 147 182
+ASDKQTLLPNDQLYQPLKDREDDQYSHLQGNQLRRN
+&gt;CD3Z_HUMAN_108_126 98 132
+GKPQRRKNPQEGLYNELQKDKMAEAYSEIGMKGER
+&gt;CD3Z_HUMAN_139_156 133 164
+RRGKGHDGLYQGLSTATKDTYDALHMQALPPR
+&gt;CD79A_HUMAN_185_202 175 212
+GLDAGDEYEDENLYEGLNLDDCSMYEDISRGLQGTYQD
+&gt;CD79B_HUMAN_193_210 183 220
+KDDSKAGMEEDHTYEGLDIDQTATYEDIVTLRTGEVKW
+&gt;FCG2A_HUMAN_285_307 275 317
+EETNNDYETADGGYMTLNPRAPTDDDKNIYLTLPPNDHVNSNN
+
+
+
+" type="hidden">
+</form></body></html>

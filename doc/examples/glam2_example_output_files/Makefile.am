@@ -19,47 +19,23 @@ AUTOMAKE_OPTIONS = no-dependencies
 if MEME
 EXAMPLES = \
   glam2.html \
-  glam2.meme \
-  glam2.txt \
-  logo10.eps \
-  logo10.png \
-  logo1.eps \
   logo1.png \
-  logo2.eps \
-  logo2.png \
-  logo3.eps \
-  logo3.png \
-  logo4.eps \
-  logo4.png \
-  logo5.eps \
-  logo5.png \
-  logo6.eps \
-  logo6.png \
-  logo7.eps \
-  logo7.png \
-  logo8.eps \
-  logo8.png \
-  logo9.eps \
-  logo9.png \
-  logo_ssc10.eps \
-  logo_ssc10.png \
-  logo_ssc1.eps \
   logo_ssc1.png \
-  logo_ssc2.eps \
+  logo2.png \
   logo_ssc2.png \
-  logo_ssc3.eps \
+  logo3.png \
   logo_ssc3.png \
-  logo_ssc4.eps \
+  logo4.png \
   logo_ssc4.png \
-  logo_ssc5.eps \
+  logo5.png \
   logo_ssc5.png \
-  logo_ssc6.eps \
+  logo6.png \
   logo_ssc6.png \
-  logo_ssc7.eps \
+  logo7.png \
   logo_ssc7.png \
-  logo_ssc8.eps \
+  logo8.png \
   logo_ssc8.png \
-  logo_ssc9.eps \
+  logo9.png \
   logo_ssc9.png 
 
 if WEBSITE
