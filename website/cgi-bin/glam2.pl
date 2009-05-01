@@ -34,8 +34,8 @@ $NERRORS = 0; 			# no errors yet
 $MINSEQS = 2;
 $MINCOLS = 2;
 $MAXCOLS = 300;
-$MINRUNS = 1;
-$MAXRUNS = 100;
+$MINREPS = 1;
+$MAXREPS = 100;
 $MINITER = 1;
 $MAXITER = 1000000;
 $MINPSEU = 0;
@@ -139,11 +139,11 @@ substantially if your sequence data is large!
 <A HREF="../help_width.html#aligned_cols"><B>Initial</B></A> number of aligned <B>columns</B> 
 <BR>
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-r" VALUE="$nruns">
-<B>Number</B> of alignment <B>runs</B> (<=$MAXRUNS) 
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-r" VALUE="$nreps">
+<B>Number</B> of alignment <B>replicates</B> (<=$MAXREPS) 
 <BR>
-<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-n" VALUE="$niter">
-<B>Maximum</B> number of <B>iterations</B> without improvement (<=$MAXITER) 
+<INPUT class="maininput" TYPE="TEXT" SIZE="6" NAME="-n" VALUE="$niter" $niter_attr>
+<B>Maximum</B> number of <B>iterations</B> without improvement (<=$MAXITER)
 <BR>
   }; # end quote
 
@@ -213,8 +213,9 @@ sub get_params
   $min_cols = param('-a') ? param('-a') : 2; $options .= " -a $min_cols" if $min_cols;
   $max_cols = param('-b') ? param('-b') : 50; $options .= " -b $max_cols" if $max_cols;
   $ini_cols = param('-w') ? param('-w') : 20; $options .= " -w $ini_cols" if $ini_cols;
-  $nruns = param('-r') ? param('-r') : 10; $options .=    " -r $nruns" if $nruns;
+  $nreps = param('-r') ? param('-r') : 10; $options .=    " -r $nreps" if $nreps;
   $niter = param('-n') ? param('-n') : 2000; $options .=    " -n $niter" if $niter;
+  $niter_attr = param('-n_attributes') ? param('-n_attributes') : "";
   $del_pseu = param('-D') ? param('-D') : 0.1; $options .= " -D $del_pseu" if $del_pseu;
   $no_del_pseu = param('-E') ? param('-E') : 2.0; $options .= " -E $no_del_pseu" if $no_del_pseu;
   $ins_pseu = param('-I') ? param('-I') : 0.02; $options .= " -I $ins_pseu" if $ins_pseu;
@@ -288,11 +289,11 @@ sub check_params
     ");
   }
 
-  # check number of runs and iterations
-  if ($nruns < $MINRUNS || $nruns > $MAXRUNS) {
+  # check number of replicates and iterations
+  if ($nreps < $MINREPS || $nreps > $MAXREPS) {
     &whine("
-       You must specify <I>Number of alignment runs</I> ($nruns)
-       between $MINRUNS and $MAXRUNS, inclusive.
+       You must specify <I>Number of alignment replicates</I> ($nreps)
+       between $MINREPS and $MAXREPS, inclusive.
     ");
   }
   if ($niter < $MINITER || $niter > $MAXITER) {

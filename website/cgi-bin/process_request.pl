@@ -83,6 +83,7 @@ if ($action eq "MAST") {
   forward_query("$metameme_url");
 } elsif ($action =~ /re-run GLAM2/){
   $params{'-n'} = 2 * param('-n'); 	# double number of iterations
+  $params{'-n_attributes'} = "READONLY";	# don't allow -n to be changed by user
   forward_query("$glam2_url")
 } elsif ($action =~ /^Scan alignment (\d+)/) {
   $params{'inline_name'} = "alignment_$1";
