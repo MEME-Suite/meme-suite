@@ -24,11 +24,13 @@
               <br />
               Javascript doesn't seem to be available on your browser.
             </noscript>
-            <h1>FIMO -- Motif search tool</h1>
-            <p>
+	          <img src="images/fimo.png" alt="FIMO logo">
+            <h3>Introduction</h3>
+            <h4>FIMO is a tool for searching biological sequence databases for
+            sequences that contain one or more known motifs.</h4>
+            <p/>
               The name FIMO stands for "Find Individual Motif Occurrences." 
-            </p>
-            <p>
+            <p/>
               A motif is a sequence pattern that occurs repeatedly in a group
               of related protein or DNA sequences. Motifs are represented as
               position-dependent scoring matrices that describe the score of each
@@ -36,8 +38,7 @@
               may not contain gaps. Patterns with variable-length gaps must be
               split into two or more separate motifs before being submitted as
               input to FIMO.
-            </p>
-            <p>
+            <p/>
               FIMO searches a sequence database for occurrences of known motifs, 
               treating each motif independently. 
               The program uses a dynamic programming algorithm to convert log-odds scores into p-values, 
@@ -46,15 +47,65 @@
               method of Benjamini and Hochberg 
               (where "q-value" is defined as the minimal false discovery rate at which a given motif occurrence 
               is deemed significant).
-              The program reports all motif occurrences that receive q-values smaller than a specefied threshold. 
-            </p>
-            <p>
-              FIMO takes as input a <a href="./doc/meme-format.html">MEME output file</a>, 
+              The program reports all motif occurrences that receive p-values smaller than a specified threshold. 
+            <h4>Required FIMO Inputs</h4>
+            <p/>
+              Three inputs must be provided on the FIMO web page:
+              <ol>
+              <li>
+              An e-mail address where the notification of job completion can be sent.
+              You specify the e-mail address in the two text boxes labeled "e-mail address". 
+              The e-mail address must be entered twice to reduce the amount of
+              undeliverable mail caused by typographic errors.
+              </li>
+              <li>
+              A <a href="./doc/meme-format.html">MEME output file</a>, 
               containing the descriptions of one or more motifs.
-            </p>
-            <p>
-              FIMO returns a list of matches to the motifs, sorted by p-value.
-            </p>
+              You can select a file to be uploaded from your computer by clicking on the 
+              "Browse ..." button under the "Your motif file" label.
+              If you used the FIMO button on the MEME results page to get the FIMO web
+              page.
+              The motif file will automatically be filled in for you.
+              </li>
+              <li>
+              A sequence database to be searched. You can choose a sequence file to be
+              uploaded from your computer bu clicking on the "Browse ..." button under the "Your
+              FASTA sequence file" label.
+              Alternatively, you can select one of the sequences databases listed in the
+              drop-down list box labeled "A supported database" .
+              </li>
+              </ol>
+            <h4>Optional FIMO inputs</h4>
+            The FIMO web page accepts two optional inputs:
+            <ol>
+            <li>A threshold p-value. Motif occurrences with p-values below the threshold
+            will not be reported (defaults to <code>1e-4</code>).</li>
+            <li>A check-box directing that only the forward strand of the sequence 
+            database will be scanned (defaults to unchecked).</li>
+            </ol>
+            The contents of the required and optional fields can be cleared by clicking on
+            the "Clear Input" button.
+            <h4>Submitting a FIMO job</h4>
+            After filling in the required and optional inputs on the FIMO web page,
+            the job can be submitted for processing by clicking on the "Start Search"
+            button.
+            <h4>FIMO output</h4>
+            The result of submitting your job will be a summary page that briefly describes 
+            your job's input, or reports any critical errors.
+            If there are no errors, it will also contains a link to your job's results.
+            The results page will report the full command that was run, and include links 
+            to the FIMO output, or any error messages that were generated.
+            <p/>
+            The FIMO output will be a list of matches to the input motifs, sorted by p-value.
+            This will be provided in several formats:
+            <ul>
+            <li>HTML (<a href="doc/examples/fimo_example_output_files/fimo.html">example</a>)</li>
+            <li>XML using the <a href="http://cagt.bu.edu/page/CisML_about">CisML</a> schema
+            (<a href="doc/examples/fimo_example_output_files/fimo.xml">example</a>)</li>
+            <li><a href="http://www.sanger.ac.uk/Software/formats/GFF/GFF_Spec.shtml">GFF</a>
+            (<a href="doc/examples/fimo_example_output_files/fimo.gff">example</a>)</li>
+            <li>Plain text (<a href="doc/examples/fimo_example_output_files/fimo.gff">example</a>)</li>
+            </ul>
             <script src="template-footer.js" type="text/javascript"></script>
           </div>
         </td>
