@@ -1,4 +1,4 @@
-# GOMO 4.1.0
+# GOMO 4.1.1
 # Motif accession number 	GO-ID	E-value	q-value	GO description
 # species 0
 HSF1	GO:0006598	1.992e-03	9.960e-04	biological_process: polyamine catabolic process

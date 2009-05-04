@@ -57,8 +57,7 @@
             CGI scripts, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
             The SOAP services are provided through
             <a href="http://tomcat.apache.org/">Tomcat</a>,
-            <a href="http://ws.apache.org/axis/">Axis</a>,
-            and <a href="http://nbcr.net/services/opal/">Opal</a>.
+            and <a href="http://nbcr.net/software/opal/">Opal</a>.
             Building and installing the command line programs is very straight-forward.
             Installing the web site requires more detailed configuration information.
             </p>
@@ -87,9 +86,7 @@
             Version 5.5.25 is recommended because it supports CGI, and allows Tomcat to
             host the entire MEME Suite web application. MEME Suite has not been tested
             with version 6.</li>
-            <li>Version 1.2.1 of the <a href="http://ws.apache.org/axis/">Axis</a> SOAP
-            servlet.</li>
-            <li>Version 1.5.1 of <a href="http://nbcr.net/services/opal/">Opal</a> SOAP
+            <li>Version 2 of <a href="http://nbcr.net/software/opal/">Opal</a> SOAP
             wrapper servlet.</li>
             <li>The following perl modules: (these will be typically already
                 be available as part of the Perl installation.)</li>
@@ -143,7 +140,7 @@
 
             <hr />
             <h2><a name="getting">Getting the source</a></h2>
-            <p>The current version of MEME is 4.0.0 and is available from <a
+            <p>The current version of MEME is 4.1.1 and is available from <a
             href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.</p>
 
             <p>
@@ -185,6 +182,18 @@
             <tr>
               <th class="head">File</th>
               <th class="head">md5sum</th>
+            </tr>
+            <tr>
+              <td>meme_4.1.1.tar.gz</td>
+              <td>please see
+              <a href="http://meme.nbcr.net/downloads/meme_4.1.1.md5sum">meme_4.1.1.md5sum</a>
+              </td>
+            </tr>
+            <tr>
+              <td>meme_4.1.0.tar.gz</td>
+              <td>please see
+              <a href="http://meme.nbcr.net/downloads/meme_4.1.0.md5sum">meme_4.1.0.md5sum</a>
+              </td>
             </tr>
             <tr>
               <td>meme_4.0.0.tar.gz</td>
@@ -566,7 +575,7 @@
             turns on installation of the MEME Suite web site.
             It can also be used to specify the URL for the MEME Suite SOAP services.
             The default URL for the MEME Suite SOAP services is
-            <a href="http://ws.nbcr.net:8080/opal/services">http://ws.nbcr.net:8080/opal/services</a>.
+            <a href="http://ws.nbcr.net:8080/opal2/services">http://ws.nbcr.net:8080/opal2/services</a>.
             For example, 
             <p>
             <span class="command">$ ./configure \
@@ -582,7 +591,7 @@
             would install the MEME Suite command line tools and the web application under 
             <span class="command">your-install-path</span>. The web application would use
             the MEME Suite SOAP services at
-            <a href="http://ws.nbcr.net:8080/opal/services">http://ws.nbcr.net:8080/opal/services</a>.
+            <a href="http://ws.nbcr.net:8080/opal2/services">http://ws.nbcr.net:8080/opal2/services</a>.
             to process requests.
             </p>
 
@@ -597,7 +606,7 @@
             <br \>
             --with-url=&lt;url-for-meme-on-your-web-server&gt; \
             <br \>
-            --enable-web=http://ws.nbcr.net:8080/opal/services/ 
+            --enable-web=http://ws.nbcr.net:8080/opal2/services/ 
             </span>
             </p>
 
@@ -628,8 +637,7 @@
             If you wish to build and install your own MEME Suite SOAP services you must
             have successfully installed and configured
             <a href="http://tomcat.apache.org/">Tomcat</a>,
-            <a href="http://ws.apache.org/axis/">Axis</a>,
-            and <a href="http://nbcr.net/services/opal/">Opal</a>.
+            and <a href="http://nbcr.net/software/opal/">Opal</a>.
             </p>
             <p>
             You must set the environment variable CATALINA_HOME to the path to the 
@@ -651,7 +659,7 @@
             <p>
             The parameter <span class="command">enable-webservice</span> 
             is used to specify the location of the ANT build file for 
-            <a href="http://nbcr.net/services/opal/">Opal</a>.
+            <a href="http://nbcr.net/software/opal/">Opal</a>.
             </p>
 
             <p>
@@ -859,11 +867,11 @@
               <td>--enable-web[=http://url.to.meme/webservice]</td>
               <td>Build web site applications.  
               Must point it to MEME Suite web services exposed via Opal.
-                Defaults to http://ws.nbcr.net:8080/opal/services/</td> 
+                Defaults to http://ws.nbcr.net:8080/opal2/services/</td> 
               <td>disabled</td>
             </tr>
             <tr>
-              <td>--enable-webservice=/path/to/build-opal.xml</td>
+              <td>--enable-webservice=/path/to/build.xml</td>
               <td>Deploy MEME Suite web services utilizing an existing Opal installation.
               Must point to the build file for the Opal installation.</td>
               <td>disabled</td>
@@ -985,8 +993,8 @@
             components in /opt/meme. Buttons in the MEME output will submit to the default
             remote server: <a href="http://meme.nbcr.net/meme">NBCR</a>.
             <span class="command">
-            <br />$ tar zxf meme_4.0.0.tar.gz
-            <br />$ cd meme_4.0.0
+            <br />$ tar zxf meme_4.1.1.tar.gz
+            <br />$ cd meme_4.1.1
             <br />$ ./configure --prefix=/opt/meme
             <br />$ make
             <br />$ make test
@@ -997,8 +1005,8 @@
             components in /opt/meme. Buttons in the MEME output will submit to the 
             URL: <code>http://meme.imb.uq.edu.au/</code>.
             <span class="command">
-            <br />$ tar zxf meme_4.0.0.tar.gz
-            <br />$ cd meme_4.0.0
+            <br />$ tar zxf meme_4.1.1.tar.gz
+            <br />$ cd meme_4.1.1
             <br />$ ./configure --prefix=/opt/meme --with-url=http://meme.imb.uq.edu.au/
             <br />$ make
             <br />$ make test
@@ -1010,11 +1018,11 @@
             The URL for the MEME web site will be <code>http://host/meme</code> and
             buttons in the MEME output will submit to that URL. 
             This installation will use the MEME SOAP services on 
-            <a href="http://ws.ncbr.net:8080/opal/services">
-            http://ws.ncbr.net:8080/opal/services</a>.
+            <a href="http://ws.ncbr.net:8080/opal2/services">
+            http://ws.ncbr.net:8080/opal2/services</a>.
             <span class="command">
-            <br />$ tar zxf meme_4.0.0.tar.gz
-            <br />$ cd meme_4.0.0
+            <br />$ tar zxf meme_4.1.1.tar.gz
+            <br />$ cd meme_4.1.0
             <br />$ ./configure --prefix=/home/meme --enable-web --with-url=http://host/meme
             <br />$ make
             <br />$ make test
@@ -1029,14 +1037,14 @@
             <a href="http://tomcat.apache.org/">Tomcat</a>.
             <code>http://host/meme</code>.
             <span class="command">
-            <br />$ tar zxf meme_4.0.0.tar.gz
-            <br />$ cd meme_4.0.0
+            <br />$ tar zxf meme_4.1.1.tar.gz
+            <br />$ cd meme_4.1.1
             <br />$ export CATALINA_HOME=/home/meme/tomcat
             <br />$ ./configure \
             <br />    --prefix=/home/meme \
             <br />    --enable-both \
             <br />    --enable-web=http://host:8080/axis/services
-            <br />    --enable-webservice=/home/meme/opal/build-opalxml \
+            <br />    --enable-webservice=/home/meme/opal/build.xml \
             <br />    --with-url=http://host:8080/meme \
             <br />    --with-webdir=/home/meme/tomcat/webapps/meme
             <br />$ make
@@ -1052,14 +1060,14 @@
             installation of 
             <a href="http://tomcat.apache.org/">Tomcat</a>.
             <span class="command">
-            <br />$ tar zxf meme_4.0.0.tar.gz
-            <br />$ cd meme_4.0.0
+            <br />$ tar zxf meme_4.1.1.tar.gz
+            <br />$ cd meme_4.1.1
             <br />$ export CATALINA_HOME=/home/meme/tomcat
             <br />$ ./configure \
             <br />    --prefix=/home/meme \
             <br />    --enable-both \
             <br />    --enable-web=http://host:8080/axis/services
-            <br />    --enable-webservice=/home/meme/opal/build-opalxml \
+            <br />    --enable-webservice=/home/meme/opal/build.xml \
             <br />    --with-url=http://host/meme \
             <br />    --with-webdir=/home/meme/Sites/meme
             <br />$ make

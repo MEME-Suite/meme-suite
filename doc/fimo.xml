@@ -86,6 +86,34 @@
       <p>
       The <code>--text</code> option will limit output to plain text sent to the standard output.
       </p>
+      <p>The HTML and plain text output contain the following columns:</p>
+      <ul>
+        <li>The motif identifier</li>
+        <li>The sequence identiifer</li>
+        <li>The start position of the motif occurence</li>
+        <li>The end position of the motif occurence. 
+        If the start position is larger then the end position,
+        the motif occurrence is on the reverse strand.
+        </li>
+        <li>The score for the motif occurence.
+        The score is computed by by summing the appropriate entries from each column of
+        the position-dependent scoring matrix that represents the motif.</li>
+        <li>The p-value of the motif occurence. 
+        The p-value is the
+        probability of a random sequence of the same length as the motif
+        matching that position of the sequence with a score at least as good.
+        </li>
+        <li>The q-vlavlue of the motif occurence.
+        The q-value is the estimated
+        false discovery rate if the occurrence is accepted as significant.
+        See Storey JD, Tibshirani R. Statistical significance for genome-wide studies. 
+        <i>Proc. Natl Acad. Sci. USA (2003) 100:9440–9445</i>
+        </li>
+        <li>
+        The sequence matched to the motif.
+        </li>
+      </ul>
+      <p>The HTML and plain text output is sorted by increasing p-value.</p>
       <p>
       <b>Options:</b> 
       </p>

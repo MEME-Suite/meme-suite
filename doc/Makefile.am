@@ -96,12 +96,6 @@ MEME_DOC =  \
   glam2_tut.html \
   transfac2meme.html 
 
-# Set installation location for MEME doc files.
-if WEBSITE
-MEME_DOC_DIR = $(WEBDIR)/doc
-else
-MEME_DOC_DIR = $(prefix)/doc
-endif
 endif
 
 if METAMEME
@@ -183,13 +177,8 @@ METAMEME_DOC = alphabets.html \
   tomtom.html \
   transfac-format.html 
 
-# Set installation location for Meta-MEME doc files.
-if WEBSITE
-METAMEME_DOC_DIR = $(METAMEME_WEBDIR)/doc
-else
-METAMEME_DOC_DIR = $(prefix)/doc
 endif
-endif
+
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -208,6 +197,15 @@ endif
     fi \
   fi
 
+
+# Set installation location for doc files.
+if WEBSITE
+MEME_DOC_DIR = $(WEBDIR)/doc
+METAMEME_DOC_DIR = $(METAMEME_WEBDIR)/doc
+else
+MEME_DOC_DIR = $(prefix)/doc
+METAMEME_DOC_DIR = $(prefix)/doc
+endif
 
 memedocdir = $(MEME_DOC_DIR)
 metamemedocdir = $(METAMEME_DOC_DIR)

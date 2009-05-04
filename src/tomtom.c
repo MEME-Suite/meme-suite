@@ -1072,7 +1072,12 @@ void print_tomtom_xml_header(
     "  <tr> <td align=left colspan=2><b>Query File:</b> %s</td></tr>\n"
     "  <tr> <td align=left colspan=2><b>Target File:</b> %s</td></tr>\n"
     "  <tr> <td align=left colspan=2><b>Distance Measure:</b> %s</td></tr>\n"
-    "  <tr> <td align=left colspan=2><b>All Motif Matches with <i>q</i> value at most:</b> %.2g</td></tr>\n",
+    "  <tr> <td align=left colspan=2><b>All Motif Matches with <i>q</i> value at most:</b> %.2g."
+      " The q-value is the estimated false discovery rate if the occurrence"
+      " is accepted as significant."
+      " See Storey JD, Tibshirani R. Statistical significance for genome-wide studies."
+      " <i>Proc. Natl Acad. Sci. USA (2003) 100:9440–9445</i>"
+      "</td></tr>\n",
     query_filename,
     target_filename,
     distance_measure,

@@ -36,7 +36,7 @@ sub is_numeric { defined &getnum($_[0]) }
 sub get_alph
 {
   my ($letters) = @_;                # get arguments 
-  my ($old, $new,  $x);
+  my ($old, $new, $x);
 
   $_ = $letters;
   $old = length;
@@ -46,24 +46,19 @@ sub get_alph
   $x =~ tr/ABCDGHKMNRSTUVWY//cd;
   $new = length $x;
   if ($old == $new) {
-    return("DNA");
+    return("DNA", "");
   } else {
     # check against allowed protein letters
     $x = $_;
     $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//cd;
     $new = length $x;
     if ($old == $new) {
-      return("PROTEIN");
+      return("PROTEIN", "");
     } else {
       # get the unknown letters
       $x = $_;
       $x =~ tr/ABCDEFGHIKLMNPQRSTUVWXYZ//d;
-      &whine("
-        Your sequences contained the following unrecognized letters: $x.
-        <BR>
-        Please convert your sequences to one of the recognized sequence
-        <A HREF=../help_alphabet.html>alphabets</A>.
-      ");
+      return("UNRECOGNIZED", $x);
     }
   }
 } # get_alph
@@ -350,7 +345,20 @@ sub get_sequence_data {
     } else {
       $fasta_data = `cat $cooked_seqs`;
     }
-    $alphabet = get_alph($letters);
+    my $bad_symbols;
+    ($alphabet, $bad_symbols) = get_alph($letters);
+    if ($bad_symbols) {
+      my @bad_lines = find_bad_sequence_data($bad_symbols, $fasta_data);
+      &whine("
+        Your sequences contained the following unrecognized letters: $bad_symbols.
+        <br/>
+        The unrecognized letters occurred in the following locations:
+        @bad_lines
+        <br/>
+        Please convert your sequences to one of the recognized sequence
+        <A HREF=../help_alphabet.html>alphabets</A>.
+      ");
+    }
   }
 
   # clean up
@@ -360,56 +368,6 @@ sub get_sequence_data {
   return($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total);
 } # get_sequence_data
 
-#
-# Upload a FASTA file given an filehandle/filename from CGI.pm
-#
-# Returns the data (in a string), number of sequences,
-# the total size of the sequences
-# and the alphabet (DNA/PROTEIN).
-#
-sub upload_fasta_file {
-  my ($filehandle, $maxsize) = @_;
-  my (@seqs, $data, $total, $letters, $nseqs, $alphabet);
-
-  # read in file
-  @seqs = <$filehandle>;
-
-  # replace OS-dependent EOL stuff; create a single string
-  # and count the characters in the sequences
-  $data = "";
-  $total = 0;
-  $letters = "";
-  $nseqs = 0;
-  foreach $_ (@seqs) {
-    s/\r\n/\n/g;              # Windows -> UNIX eol
-    s/\r/\n/g;                # MacOS -> UNIX eol
-    $data .= $_;              # save seqs in string
-    # skip header lines
-    if (/^>/) { $nseqs++; next;}
-    s/\s*//g;                 # remove all whitespace
-    tr/a-z/A-Z/;              # make letters upper case
-    $total += length($_);     # get length
-    $letters .= $_;           # save letters for checking alphabet
-  }
-
-  # 
-  # check that file not too large
-  #
-  if ($total > $maxsize && $maxsize>0) {
-    &whine("Your uploaded sequence file is too large ($total characters).  \
-Please limit it to $maxsize characters.<BR>\n");
-  } elsif ($total == 0) {
-    &whine("Your uploaded sequence file ($filehandle) appears to be empty.<BR>\n");
-  }
-
-  #
-  # get the sequence alphabet
-  #
-  $alphabet = get_alph($letters);
-
-  return($data, $nseqs, $total, $alphabet); 
-
-} # upload_fasta_file
 
 #
 # Get actual name of the database to search along with
@@ -450,8 +408,6 @@ sub get_db_name {
     $db_descr = "";
   } else {                              # uploaded database
     $db_root = $upload_db_name;
-    #($uploaded_data, $nseqs, $total, $db_alphabet) =
-    # upload_fasta_file($upload_db_name, $MAX_UPLOAD_SIZE);
     # check that name doesn't contain quotes
     if ($db_root =~ /['`"]/) {
       whine("Uploaded database file name may not contain quote characters.");
@@ -1237,9 +1193,17 @@ sub verify_opal_job {
 #
 sub make_verify_header {
   my ($jobid, $query_url) = @_;
- 
+  my $service_url = "@OPAL@";
+  my $activity_url;
+  if (substr $service_url, -1, 1 eq '/') {
+    $activity_url = "$service_url../dashboard?command=statistics";
+  }
+  else {
+    $activity_url = "$service_url/../dashboard?command=statistics";
+  }
   my $verify = "Your job id is: <B> $jobid </B> <BR>\n";
   $verify .= "You can view your job results at: <A HREF=\"$query_url\">$query_url</A> <BR>";
+  $verify .= "You can view server activity <A HREF=\"$activity_url\">here</A>.<BR>";
   return($verify);
 } # make_verify_header
 
@@ -1320,5 +1284,28 @@ sub make_html_doc_tailer {
   }; # end quote
   return($content);
 } # make_html_doc_tailer
+
+# find_bad_sequence_data
+# Find occurences of unknown symbols in sequence data.
+#
+# Returns an array of strings describing occurences of unknown symbols.
+#
+sub find_bad_sequence_data {
+  my ($bad_symbols, $fasta_data) = @_;
+  my @lines = split "\n", $fasta_data;
+  my $num_lines = scalar @lines;
+  my (@bad_lines, $seq_name);
+  for (my $i = 1; $i <= $num_lines; ++$i) {
+    my $line = $lines[$i - 1];
+    if ($line =~ m/>/) {
+        $seq_name = $line;
+        next;
+    }
+    if ($line =~ m/[$bad_symbols]/i) {
+        push @bad_lines, "<br/>line number: $i<br/> sequence name: $seq_name<br/>sequence: $`<font color='red'>$&</font>$'\n";
+    }
+  }
+  return @bad_lines;
+} # find_bad_sequence_data
 
 1;

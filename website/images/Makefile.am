@@ -44,7 +44,7 @@ MEME_IMAGES = \
   page.gif \
   pasteur_logo.png \
   plus.gif \
-  plusbottom.gif
+  plusbottom.gif 
 
 if WEBSITE
 memeimgdir = $(WEBDIR)/images

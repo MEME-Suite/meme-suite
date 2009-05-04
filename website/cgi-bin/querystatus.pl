@@ -18,7 +18,12 @@ use OpalTypes;
 $service_url = "@OPAL@";
 $service_version = "@S_VERSION@";
 $refresh = 60;
-
+if (substr $service_url, -1, 1 eq '/') {
+  $activity_url = "$service_url../dashboard?command=statistics";
+}
+else {
+  $activity_url = "$service_url/../dashboard?command=statistics";
+}
 $jobid = param('jobid');
 $service = param('service');
 
@@ -61,6 +66,7 @@ if (eval {$status->fault}) {
     print "This page will contain your job output when it is done.<br>\n";
     print "<br>You can bookmark it for later reference.<br>";
     print "<br>The status of your job will be checked again in $refresh seconds.<br>";
+    print "<br><a href=\"$activity_url\">View server activity</a>.<br>";
     #print "<p>The following information may help your system administrator ";
     #print "solve any problems that occur:</p>";
     #print "Message: $resp_msg<br>";

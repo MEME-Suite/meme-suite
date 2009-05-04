@@ -12,7 +12,8 @@ COMMON_DOC = \
   sdsc_logo.png \
   uq_logo.png \
   ucsd_logo.png \
-  UWlogo150p.gif
+  UWlogo150p.gif \
+  webserver_schema.png
 
 if MEME
 MEME_IMAGES = \
