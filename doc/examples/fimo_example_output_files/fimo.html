@@ -6,6 +6,22 @@
 </head>
 <body>
 <h2 align="center">Sequence Analysis with fimo</h2>
+<p>The score for the match of a position in a sequence to a motif
+        is computed by by summing the appropriate entries from each column of
+        the position-dependent scoring matrix that represents the motif.
+        </p>
+<p>The p-value of a motif occurrence is defined as the
+        probability of a random sequence of the same length as the motif
+        matching that position of the sequence with as good or better a score.
+        </p>
+<p> The q-value of a motif occurrence is defined as the
+        false discovery rate if the occurrence is accepted as significant.
+        See Storey JD, Tibshirani R. Statistical significance for genome-wide studies. 
+        <i>Proc. Natl Acad. Sci. USA (2003) 100:9440–9445</i></p>
+<p>The table is sorted by increasing p-value.</p>
+<p>If the start position is larger then the end position,
+        the motif occurrence is on the reverse strand.
+        </p>
 <table>
 <tr>
 <th>Pattern Name</th>
