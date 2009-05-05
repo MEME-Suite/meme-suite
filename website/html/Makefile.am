@@ -78,7 +78,8 @@ MEME_FILES = \
   motif_discovery.html \
   motif-format.html \
   motif_search.html \
-  papers.html
+  papers.html \
+  tomtom-intro.html
 
 # These files must be built from the corresponding .in files
 # and should not be included in the distribution.
