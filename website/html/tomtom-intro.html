@@ -23,9 +23,10 @@
               <br />
               Javascript doesn't seem to be available on your browser.
             </noscript>
-            <img src="images/tomtom_logo.png" alt="TOMTOM logo">
+            <img src="doc/images/tomtom_logo.png" alt="TOMTOM logo">
             <h3>Introduction</h3>
             <h4>Tomtom is a tool for comparing a motif to a database of known motifs.</h4>
+            <p/>
             The Tomtom web application compares an input motif to the elements of a 
             database of known motifs. 
             A list of matching motifs is reported, ranked by q-value.  
@@ -34,7 +35,7 @@
             results for each query, in the order that the queries appear in
             the input file.  With respect to each query, targets are ranked
             by q-value.
-            <p>
+            <p/>
             For a given pair of motifs, the program considers all offsets,
             while requiring a minimum number of overlapping positions. For a
             given offset, each overlapping position is scored using one of
@@ -49,6 +50,7 @@
             q-value over all possible offsets.  For each query motif, the
             corresponding p-values are then converted to q-values.</p>
             <h4>Required Tomtom Inputs</h4>
+            <p/>
             Three inputs must be provided on the Tomtom web page:
             <ol>
               <li>
@@ -67,19 +69,24 @@
               Comparison Function".
               </li>
             </ol>
+            <p/>
             The contents of the required fields can be cleared by clicking 
             on the "Clear Input" button.
             <h4>Submitting a Tomtom job</h4>
+            <p/>
             After filling in the required inputs on the Tomtom web page
             the job can be submitted for processing by clicking on the "Start Search" button.
             Alternatively, if you have no motif, and would just like to see sample Tomtom output,
             you can just select the DNA motif databse, and motif column comparison function,
             and then click on the "Search with Example Motif" button.
             <h4>Totom output</h4>
+            <p/>
             The result of submitting your job will be a status page that displays the
             status of your job on the Tomtom server, and contains a link to your Tomtom
             results.  The output of Tomtom is a web page displaying a table of motifs
-            in the database similar to the motif you submitted. Each entry in the table 
+            in the database similar to the motif you submitted (<a
+            href="doc/examples/tomtom_example_output_files/tomtom.html">sample Tomtom
+            output</a>). Each entry in the table 
             includes the database identifier for matching motif, its description, the
             p-value, and q-value of the match, the overlap and offset between your motif
             and the matching  motif,  the strand of the matching motif, and a logograms
