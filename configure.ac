@@ -5,11 +5,11 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT(src/alphtype.c)
+AC_INIT([meme], [4.2.0])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
-AM_INIT_AUTOMAKE(meme, 4.1.1)
+AM_INIT_AUTOMAKE()
 AC_PREFIX_DEFAULT(${HOME})
 
 # Checks for programs.
