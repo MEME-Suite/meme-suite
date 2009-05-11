@@ -279,8 +279,8 @@ AC_ARG_ENABLE(
     web,
     [  --enable-web=opal_url          Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.],
     [	if test "x$enableval" = "xyes"; then
-				OPAL_URL="http://ws.nbcr.net:8080/opal2/services"
-				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://ws.nbcr.net:8080/opal2/services)
+				OPAL_URL="http://ws.nbcr.net/opal2/services"
+				AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to http://ws.nbcr.net/opal2/services)
 			else
 				OPAL_URL=$enableval
 			fi
