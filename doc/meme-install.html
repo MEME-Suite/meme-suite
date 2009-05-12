@@ -862,7 +862,7 @@
             <tr>
               <td>--with-contact=EMAIL</td>
               <td>Set email of web site administrator.</td>
-              <td><b>uid@fqdn</b></td>
+              <td>$USER@$HOSTNAME</td>
             </tr>
             <tr>
               <td>--with-convert=path-to-convert-binary</td>
@@ -906,18 +906,18 @@
             </tr>
             <tr>
               <td>--with-url=URL</td>
-              <td>Set url for the MEME Suite web site.</td>
-              <td>http://<b>fqdn</b>/meme</td>
+              <td>Set url for the MEME Suite web site used by buttons on the output of MEME Suite tools.</td>
+              <td>http://$HOSTNAME/meme</td>
             </tr>
             <tr>
               <td>--with-blocks-url=URL</td>
               <td>Set url for the BLOCKMAKER web site.</td>
-              <td>http://<b>fqdn</b>/blocks-bin/process_blocks.pl</td>
+              <td>http://blocks.fhcrc.org/blocks-bin/process_blocks.pl</td>
             </tr>
             <tr>
               <td>--with-goserver-url=URL</td>
               <td>Set url for the AMIGO web site.</td>
-              <td>http://<b>fqdn</b>/amigo</td>
+              <td>http://amigo.geneontology.org/amigo</td>
             </tr>
             <tr>
               <td>--with-webdir=DIR</td>
@@ -928,10 +928,6 @@
             </center>
 
             <p><b>Note 1</b>: see <a href="#parallel"> Parallel MEME</a> section for details.</p>
-            <p><b>Note 2</b>: in the table above <b>uid</b> refers to the UID of the user
-            doing installation.</p>
-            <p><b>Note 3</b>: in the table above <b>fqdn</b> refers to the fully qualified
-            hostname.</p>
 
             <p>A handful of additional options are provided to support building a 
             separate Meta-MEME web site that supports only the Fimo, mhmm, mhmms, and 
@@ -952,7 +948,7 @@
             <tr>
               <td>--with-metameme-contact=EMAIL</td>
               <td>Set email of web site administrator for Meta-MEME</td>
-              <td><b>uid@fqdn</b></td>
+              <td>$USER@$HOSTNAME</td>
             </tr>
             <tr>
               <td>--with-metameme-webdir=DIR</td>
@@ -962,7 +958,7 @@
             <tr>
               <td>--with-metameme-url=URL</td>
               <td>Set url for the Meta-MEME web site</td>
-              <td>http://<b>fqdn</b>/meme</td>
+              <td>http://$HOSTNAME/meme</td>
             </tr>
             </table>
             </center>
