@@ -157,7 +157,6 @@ DATABASE_FILES = \
   db_other_genomes.csv \
   db_upstream.csv \
   mast_db_names.csv \
-  motif_general.csv \
   tomtom_db_names.csv
 
 # if mast_db_names.csv does not exist, create an empty one.
