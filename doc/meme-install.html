@@ -428,12 +428,6 @@
 
             <p><strong>Basic configuration parameters</strong></p>
 
-            <p>The simplest use of <span class="command">configure</span> is</p>
-
-            <p>
-            <span class="command">$ ./configure</span>
-            </p>
-
             <p>
             When invoked without any parameters, 
             only the command-line versions of the MEME Suite tools will be installed
@@ -441,15 +435,38 @@
             The <a href="#directories">MEME Suite directories</a> 
             will be created  under <span class="command">$HOME</span>.
             The buttons and hyperlinks in the HTML output of the tools
-            will link to the MEME Suite web server at 
-            <a href="http://meme.nbcr.net/meme">NBCR</a>.
+	    will not work if you use this command (unless you also install
+	    a MEME Suite web server on the same host).  This is safe (you
+	    won't be able to send your data over the internet accidentally),
+	    but not very useful.  However, if this is what you want the
+	    simplest command is:
+            </p>
+
+            <p>
+            <span class="command">$ ./configure</span>
+            </p>
+
+	    <p>
+	    MEME Suite tool output files contain buttons that will send your results
+	    over the Internet when clicked. This is a very useful and powerful feature
+	    of the MEME Suite tools. 
+            If you want the buttons and hyperlinks in the HTML output of the tools
+            to access the MEME Suite web server at <a href="http://meme.nbcr.net/meme">NBCR</a>,
+	    the simplest configuration command is</p>
+
+            <p>
+	    <b>
+            <span class="command">$ ./configure --with-url="http://meme.nbcr.net/meme"</span>
+	    </b>
             </p>
 
             <p>The installation root directory can be specified using
             the parameter <span class="command">prefix</span>.
             For example,
             <p>
-            <span class="command">$ ./configure --prefix=your-install-path </span>
+	    <b>
+            <span class="command">$ ./configure --prefix=your-install-path --with-url="http://meme.nbcr.net/meme"</span>
+	    </b>
             </p>
             <p>
             This will install only the command-line versions of the MEME Suite tools 
@@ -459,42 +476,8 @@
             The buttons and hyperlinks in the HTML output of the tools
             will link to the MEME Suite web server at 
             <a href="http://meme.nbcr.net/meme">NBCR</a>.
-            This is probably the most common use of <span class="command">configure</span>.
+            <b>This is probably the most common use of <span class="command">configure</span>.</b>
             </p>
-
-            <p>
-            The parameter <span class="command">with-url</span> 
-            specifies the URL of the web server connected to the hyperlinks in the MEME output. 
-            For example:
-            </p>
-            <p>
-            <span class="command">
-              $ ./configure --prefix=your-install-path --with-url="http://`hostname`/meme"</span>
-            </p>
-            <p>
-            This will install only the command-line versions of the MEME Suite tools and 
-            none of the web components.
-            The <a href="#directories">MEME Suite directories</a> will be 
-            created under the directory specified by the <span class="command">prefix</span> option.
-            The buttons and hyperlinks in the HTML output of the tools
-            will link to the directory <span class="command">meme</span> 
-            on the web server on the host where configure is being run.
-            </p>
-
-            <hr />
-            <dl>
-              <dt>Note:</dt>
-              <dd>
-              MEME Suite tool output files contain buttons that will send your results
-              over the Internet when clicked. This is a very useful and powerful feature
-              of the MEME Suite tools. If you do not want your results transmitted to the
-              default server at <a href="http://meme.nbcr.net/meme">NBCR</a> you 
-              <strong>MUST</strong>
-              specify an alternate URL using, for example,
-              <span class="command">--with-url="http://`hostname`/meme"</span>.
-              </dd>
-            </dl>
-            <hr />
 
             <p>
             The MEME Suite tarball contains the source for two sets
@@ -1186,34 +1169,29 @@
 	    option in the <span class="command">./configure</span> command),
             you may optionally define a collection of sequences databases.
             This will define what databases the associated MEME Suite web services
-	    will maintain and allow users to search.
+	    will maintain and allow users to search.  <b>If you do not do this,
+	    you will not be able to use the sequence search tools on your website.</b>
             </p>
-	    <p>
-	    You can create the default list of databases on the <b>web site</b>
+	    <ol>
+	    <li>
+	    Firstly, you must create the list of databases on the <b>web site</b>
 	    using the commands:
+	    <p>
             <span class="command">
 	    <br>$ cd etc
-            <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_ensembl_abinitio.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv
-            <br>$ make install 
-            </span>
-            </p>
-            <p>
-	    Before running the above three commands, you can run the following commands
-	    to get current lists databases available from ENSEMBL, GENBANK and RSAT.
-            <span class="command">
             <br>$ get_db_csv -db GENBANK -class Bacteria > db_genbank_bacteria.csv
 	    <br>$ get_db_csv -db GENBANK -class Fungi > db_genbank_fungi.csv
 	    <br>$ get_db_csv -db ENSEMBL > db_ensemble.csv
 	    <br>$ get_db_csv -db ENSEMBL_ABINITIO > db_ensemble_abinitio.csv
 	    <br>$ get_db_csv -db UPSTREAM > db_upstream.csv
+            <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_ensembl_abinitio.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv
+            <br>$ make install 
             </span>
-            <br>This should be done periodically, followed by the above three commands in
-	    order to have the latest list of upstream databases.
-	    </p>
-            <p>
-            You can also edit the files used above 
-            (<span class="command">db_*.csv</span>)
-            to add or remove databases.  (Place a "#" in the first position
+            <br><br><b>You should rerun the above commands periodically in order to have the latest
+		list of available databases.</b>
+            <br><br>You can also edit the 
+            <span class="command">mast_db_names.csv</span>
+            file to add or remove databases.  (Place a "#" in the first position
 	    of a line to remove a database.)
 	    Alternatively, you can create your own 
             <span class="command"> mast_db_names.csv </span> by hand using 
@@ -1221,12 +1199,16 @@
 	    in the first line of each of the <span class="command">db_*.csv</span>
             files included in the distribution.
             </p>
-            <p>
-	    If you create the database names file (above), you must
+	    </li>
+
+	    <li>
+	    Next you must
             update (download) the databases on the MEME Suite <b>web services</b>
             host (where you installed the web services using 
             the <span class="command">--enable-webservice</span>
 	    option in the <span class="command">./configure</span> command).
+
+            <p>
             The possible commands to update the databases are:
             <span class="command">
 	    <br>$ update_db &gt; dblog.txt
@@ -1258,13 +1240,16 @@
 	    database source, and 'upstream' databases that have already been
 	    downloaded ('-upstream -noclobber') or <b>all</b> upstream databases
 	    if the '-noclobber' switch is omitted.  
-
 	    </p>
+	   
 	    <p>
 	    In order to keep the databases current, you can place one of
 	    the above 'update_db' commands
 	    in a <span class="command">chron</span> job that runs at regular intervals.
 	    </p>
+
+	    </li>
+            </ol>
 
             <p>[<a href="#top"> Top </a>]</p>
 
