@@ -160,6 +160,10 @@ DATABASE_FILES = \
   motif_general.csv \
   tomtom_db_names.csv
 
+# if mast_db_names.csv does not exist, create an empty one.
+mast_db_names.csv:
+	echo '#<db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>' > mast_db_names.csv
+
 # If .svnignore file doesn't exist
 # create an empty one
 .svnignore:
