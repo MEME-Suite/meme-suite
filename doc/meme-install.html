@@ -1193,7 +1193,7 @@
 	    using the commands:
             <span class="command">
 	    <br>$ cd etc
-            <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv
+            <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_ensembl_abinitio.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv
             <br>$ make install 
             </span>
             </p>
@@ -1204,6 +1204,7 @@
             <br>$ get_db_csv -db GENBANK -class Bacteria > db_genbank_bacteria.csv
 	    <br>$ get_db_csv -db GENBANK -class Fungi > db_genbank_fungi.csv
 	    <br>$ get_db_csv -db ENSEMBL > db_ensemble.csv
+	    <br>$ get_db_csv -db ENSEMBL_ABINITIO > db_ensemble_abinitio.csv
 	    <br>$ get_db_csv -db UPSTREAM > db_upstream.csv
             </span>
             <br>This should be done periodically, followed by the above three commands in

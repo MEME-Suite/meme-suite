@@ -35,13 +35,12 @@ my $usage = <<USAGE;		# usage message
 	$PGM [options]
 
 	-class <class>		name of subdirectory to get
-	-db ENSEMBL|GENBANK|UPSTREAM
+	-db ENSEMBL|ENSEMBL_ABINITIO|GENBANK|UPSTREAM
  				set following options for this type of DB
 	-host <host>		address of ftp site (or RSAT web services for
 				UPSTREAM)
 	-path <path>		path to subdirectory
-	-pep <pep_template>	rest of path to protein files; ignored for
-UPSTREAM
+	-pep <pep_template>	rest of path to protein files; ignored for UPSTREAM
 	-dna <dna_template>	rest of path to DNA files; ignored for UPSTREAM
 
 	Get a list of genomes using FTP (or RSAT web services).
@@ -87,10 +86,29 @@ while ($#ARGV >= 0) {
   }
 }
 
+my $suffix = "";
+my $title1 = "Genomes";
+my $title2 = "Peptide and nucleotide sequences";
+my $extra = "";
+my $prot = "yes";
+my $nuc = "yes";
+my $short_only = "no";
+my $no_dna = 0;
 if ($db eq "ENSEMBL") {
   $host = "ftp.ensembl.org" unless $host;
   $path = "pub/current_fasta" unless $path;
   ($dna_template, $pep_template) = ("dna/*.dna.toplevel.fa.gz", "pep/*.pep.all.fa.gz");
+} elsif ($db eq "ENSEMBL_ABINITIO") {
+  $host = "ftp.ensembl.org" unless $host;
+  $path = "pub/current_fasta" unless $path;
+  ($dna_template, $pep_template) = ("", "pep/*.pep.abinitio.fa.gz");
+  $suffix = "_abinitio";
+  $title1 = "Ab Initio Predicted Proteins";
+  $title2 = "Ab initio predicted protein sequences";
+  $extra = " (ab initio)";
+  $nuc = "no";
+  $short_only = "yes";
+  $db = "ENSEMBL";
 } elsif ($db eq "GENBANK") {
   $host = "ftp.ncbi.nih.gov" unless $host;
   $path = "genbank/genomes" unless $path;
@@ -135,11 +153,22 @@ if ($db ne "UPSTREAM") {		# use ftp
     }
     my @name_list = $ftp->ls();
     print "$header\n";
-    print ",,,,-----$db $class Genomes-----,,,,\n";
+    print ",$prot,$nuc,$short_only,-----$db $class $title1-----,,,,\n";
     foreach $_ (sort @name_list) {
-      my $name = $_;
+      my $id = $_;
+      my $name = $id;
       $name =~ s/_/ /g;
-      print "$_,yes,yes,no,$name,Peptide and nucleotide sequences from $db for <I>$name</I>.,$host/$path/$_/$pep_template,$host/$path/$_/$dna_template\n";
+      $id .= $suffix;
+      if ($nuc eq "no") {
+        # check that file exists
+        my @result = $ftp->ls("$_/$pep_template");
+        my $found = @result;
+	if ($found) {
+          print "$id,$prot,$nuc,$short_only,$name$extra,$title2 from $db for <I>$name</I>.,$host/$path/$_/$pep_template,\n";
+	}
+      } else {
+        print "$id,$prot,$nuc,$short_only,$name$extra,$title2 from $db for <I>$name</I>.,$host/$path/$_/$pep_template,$host/$path/$_/$dna_template\n";
+      }
     }
   }
 } else {			# use RSAT web services
@@ -161,7 +190,7 @@ if ($db ne "UPSTREAM") {		# use ftp
     $_ = $results -> get_client();
     my @name_list = split;
     print "$header\n";
-    print ",,,,-----Upstream Sequences-----,,,,\n";
+    print ",$prot,$nuc,$short_only,-----Upstream Sequences-----,,,,\n";
     foreach $_ (sort @name_list) {
       next if (/^#/ || /^\s*$/);		# skip comment, blank lines
       my $base = $_ . "_upstream";
@@ -169,7 +198,7 @@ if ($db ne "UPSTREAM") {		# use ftp
       $name =~ s/_/ /g;
       my $start = '-1000';
       my $end = '+200';
-      print "$base,no,yes,yes,$name (upstream),Upstream sequences ($start to $end) for <I>$name</I>.,$start,$end\n";
+      print "$base,$prot,$nuc,$short_only,$name (upstream),Upstream sequences ($start to $end) for <I>$name</I>.,$start,$end\n";
     }
   }
 } 
