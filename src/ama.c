@@ -108,7 +108,7 @@ int main(int argc, char *argv[]) {
 	STRING_LIST_T* selected_motifs = NULL;
 	double pseudocount = 0.01;
 	int output_format = CISML_FORMAT;
-	program_name = "ama";
+	program_name = "AMA";
 	int scoring = AVG_ODDS;
 	int zscoring = 0;
 	int input_format = MEME_FORMAT;

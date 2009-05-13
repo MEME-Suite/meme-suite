@@ -67,6 +67,10 @@ void* hash_get_entry_value(
   HASH_TABLE_ENTRY *hte         /* hash table entry of interes */
 );
 
+char* hash_get_entry_key(
+  HASH_TABLE_ENTRY *hte         /* hash table entry of interes */
+);
+
 void hash_set_entry_value(
   void* value,					/* the value */
   HASH_TABLE_ENTRY *hte         /* hash table entry to equip with an value */

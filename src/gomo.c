@@ -5,7 +5,7 @@
  * PROJECT: MEME suite
  * COPYRIGHT: 2008, UQ
  *
- * gomo is an implementation of the algorithm described in
+ * GOMO is an implementation of the algorithm described in
  * "Associating transcription factor binding site motifs with target
  * Go terms and target genes"
  * authors: Mikael Boden and Timothy L. Bailey
@@ -55,7 +55,7 @@ const int CISML_FORMAT=1; // cisML file format
 #define HASH_BINS 1000 	/* Number of bins used for hashing. */
 #define SHOW_EVALUE 10 	/* E-value threshold */
 #define MCHUNK 10 			/* size of memory chunks to allocate for lines */
-
+const int DEFAULT_MAX_ENTRIES = 10; /* maximum number of entries added to the list */
 static BOOLEAN clobber = FALSE; /* default is not to overwrite existing files */
 static char *default_output_dirname = "gomo_out";  /* default name of output */
 
@@ -66,6 +66,94 @@ struct gomo_result {
   double score;	/* score for go term */
   int index;
 };
+
+/*************************************************************************
+ * indexing data structure
+ *************************************************************************/
+typedef struct entry_list_t ENTRY_LIST_T;
+
+struct entry_list_t {
+  int  size;    /* current size of the array. */
+  int  max_size; /* the maximum size */
+  HASH_TABLE_ENTRY** index_list;/* The array itself */
+};
+/**
+ * Init new entry list structure
+ * @return new list structure
+ */
+ENTRY_LIST_T* new_entry_list () {
+  ENTRY_LIST_T* new_list;  /* The list being created. */
+  new_list = (ENTRY_LIST_T*)mm_calloc(1, sizeof(ENTRY_LIST_T));
+  new_list->size = 0;
+  new_list->max_size = 0;
+  new_list->index_list = NULL;
+  return(new_list);
+}
+/**
+ * Check list for validity
+ * @param a_list
+ */
+static void check_null_list (ENTRY_LIST_T*  a_list){
+  if (a_list == NULL) {
+    die("Attempted to access null index list.\n");
+  }
+}
+/**
+ * Add an entry to the list
+ * @param entry to add
+ * @param a_list list to add entry to
+ */
+void add_entry (HASH_TABLE_ENTRY* entry, ENTRY_LIST_T* a_list){
+  check_null_list(a_list);
+  int i;
+  for (i=0;i<a_list->size;++i){
+	  if (a_list->index_list[i] == entry)
+		die("try to put entry twice in entrylist");
+  }
+
+  /* Reallocate space if there isn't any. */
+  if (a_list->size >= a_list->max_size) {
+	Resize(a_list->index_list, a_list->max_size+DEFAULT_MAX_ENTRIES, HASH_TABLE_ENTRY*);
+    a_list->max_size += DEFAULT_MAX_ENTRIES;
+  }
+  a_list->index_list[a_list->size] = entry;
+  (a_list->size)++;
+}
+/**
+ * Returns number of currently saved entries in the list
+ * @param a_list list of interest
+ * @return number of entries
+ */
+int get_amount_entries (ENTRY_LIST_T*  a_list){
+  check_null_list(a_list);
+  return(a_list->size);
+}
+/**
+ * return an entry at the specified position in the list
+ * @param n position
+ * @param a_list list of interest
+ * @return entry at position n
+ */
+HASH_TABLE_ENTRY* get_nth_entry (int n, ENTRY_LIST_T*  a_list){
+  check_null_list(a_list);
+  if (n > a_list->max_size) {
+    die("Attempted to access string beyond end of list.\n");
+  } else if (n > a_list->size) {
+    die("Attempted to access uninitialized string.\n");
+  }
+
+  return(a_list->index_list[n]);
+}
+/**
+ * free the entry list structure
+ * @param a_list list to free
+ */
+void free_entry_list (ENTRY_LIST_T* a_list){
+  if (a_list == NULL)
+	  return;
+  myfree(a_list->index_list);
+  myfree(a_list);
+}
 
 /*************************************************************************
  * gomo_dts()
@@ -107,10 +195,10 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
  *
  * Add one sequence go-term pair to the hash
  *************************************************************************/
-inline void add_to_hash(char* go_term, HASH_TABLE* go_ht, char* seq_id){
+inline void add_to_hash(char* go_term, HASH_TABLE* go_ht, HASH_TABLE_ENTRY* seq_entry){
 	assert(go_term != NULL);
 	assert(go_ht != NULL);
-	assert(seq_id != NULL);
+	assert(seq_entry != NULL);
 
 	int dummy; // dummy: required by hash_lookup interface.
 	HASH_TABLE_ENTRY* he = NULL;
@@ -124,9 +212,10 @@ inline void add_to_hash(char* go_term, HASH_TABLE* go_ht, char* seq_id){
 			he = hash_lookup_str(go_term, *go_ht, &dummy);
 	}
 	if (hash_get_entry_value(he) == NULL){
-		hash_set_entry_value(new_string_list(),he);
+		hash_set_entry_value(new_entry_list(),he);
 	}
-	add_string(seq_id, (STRING_LIST_T*)(hash_get_entry_value(he)));
+	// add sequence (hash entry) to list of sequences assigned to this go term
+	add_entry(seq_entry, (ENTRY_LIST_T*)(hash_get_entry_value(he)));
 }
 
 /*************************************************************************
@@ -135,10 +224,10 @@ inline void add_to_hash(char* go_term, HASH_TABLE* go_ht, char* seq_id){
  * Adds one go term - description pair to the hash
  *************************************************************************/
 inline void add_to_description_hash(char* go_term, HASH_TABLE* godesc_ht,
-		char* go_desc){
+		char* go_description){
 
 	assert(go_term != NULL);
-	assert(go_desc != NULL);
+	assert(go_description != NULL);
 	assert(godesc_ht != NULL);
 
 	int dummy; // dummy: required by hash_lookup interface.
@@ -148,8 +237,11 @@ inline void add_to_description_hash(char* go_term, HASH_TABLE* godesc_ht,
 		// add go term to go-description hash
 		if (hash_insert_str(go_term, *godesc_ht)){
 			he = hash_lookup_str(go_term, *godesc_ht, &dummy);
-			// add description as the value
-			hash_set_entry_value(go_desc,he);
+			// add description copy as the value
+			char* go_desc_copy = NULL;
+			Resize(go_desc_copy, strlen(go_description)+1, char);
+			strcpy(go_desc_copy,go_description);
+			hash_set_entry_value(go_desc_copy,he);
 		} else
 			die("ERROR: Hashing of go description failed.");
 	}
@@ -169,17 +261,19 @@ void get_unique_go_terms(
 	assert(get_num_strings(go_terms) == 0);
 	assert(gofiles != NULL);
 
+	FILE *inputFilePtr;            	/* Pointer to input file */
+	STRING_LIST_T **content = NULL;	/* content of input file */
+
 	if (verbosity >= HIGH_VERBOSE){
 		fprintf(stderr,"Read in %d go files in total.\n", get_num_strings(gofiles));
 	}
 
 	STRING_LIST_T* processedFiles = new_string_list();
+	int c,i,j,length;
 
-	int c,i,j;
 	for (c=0; c<get_num_strings(gofiles);++c){
-		int length = 0;
-		FILE *inputFilePtr;            	/* Pointer to input file */
-		STRING_LIST_T **content = NULL;	/* content of input file */
+		length = 0;
+		content = NULL;	/* content of input file */
 
 		// if file already processed than skip it
 		if (have_string(get_nth_string(c,gofiles),processedFiles)){
@@ -222,7 +316,8 @@ void get_unique_go_terms(
  *
  * Reads in go term to sequence file
  *************************************************************************/
-void read_go_file(char* filename, STRING_LIST_T* go_terms, HASH_TABLE* go_ht, HASH_TABLE* godesc_ht){
+void read_go_file(char* filename, STRING_LIST_T* go_terms, HASH_TABLE* go_ht,
+		HASH_TABLE* godesc_ht, HASH_TABLE* sequence_list){
 	FILE *inputFilePtr;            	/* Pointer to input file */
 	STRING_LIST_T **content = NULL;
 
@@ -230,6 +325,7 @@ void read_go_file(char* filename, STRING_LIST_T* go_terms, HASH_TABLE* go_ht, HA
 	assert(go_terms != NULL);
 	assert(go_ht != NULL);
 	assert(godesc_ht != NULL);
+	assert(sequence_list != NULL);
 
 	int i,j,hash_value,length = 0;
 	inputFilePtr = fopen(filename, "r");  	/* Open in TEXT mode */
@@ -250,17 +346,28 @@ void read_go_file(char* filename, STRING_LIST_T* go_terms, HASH_TABLE* go_ht, HA
 			// link sequence ids to go term via hash
 			for (j=2;j<get_num_strings(content[i]);++j){
 				char* seq_id = get_nth_string(j,content[i]);
-				add_to_hash(go_term, go_ht, seq_id);
+				// get the sequence hash entry from the sequence_list or put in
+				// there if not in yet
+				HASH_TABLE_ENTRY* he = NULL;
+				int dummy;
+				he = hash_lookup_str(seq_id, *sequence_list, &dummy);
+				if (he == NULL) {
+					// Record current sequence id
+					BOOLEAN b = hash_insert_str(seq_id, *sequence_list);
+					if (b==FALSE)
+						die("Hashing of sequence id failed!");
+					else
+						he = hash_lookup_str(seq_id, *sequence_list, &dummy);
+				}
+				// fprintf(stderr,"%s add %s\n",go_term,hash_get_entry_key(he));
+				add_to_hash(go_term, go_ht, he);
 			}
 			/* add go-term to key list if not included yet */
 			if (!have_string(go_term,go_terms)){
 				add_string(go_term, go_terms);
 			}
-			/* add description - since content will be freed copy description first */
-			char* go_desc = NULL;
-			Resize(go_desc, strlen(get_nth_string(1,content[i]))+1, char);
-			go_desc = strcpy(go_desc,get_nth_string(1,content[i]));
-			add_to_description_hash(go_term, godesc_ht, go_desc);
+			/* add description */
+			add_to_description_hash(go_term, godesc_ht, get_nth_string(1,content[i]));
 		}
 	}
 	// free content
@@ -386,7 +493,8 @@ void hash_sequence_ranks(HASH_TABLE* seqRanks_ht, PATTERN_T* pattern){
 			  hash_set_entry_value(value,he);
 		  }
 	  } else {
-		  die("Error! Key already exists in the hash table: %s\n",seqName);
+		  die("Error! Key already exists in the hash table: %s (%s hash_sequence_ranks pattern %s)\n",
+				  seqName,hash_get_entry_key(he),get_pattern_accession(pattern));
 	  }
   }
 }
@@ -446,6 +554,7 @@ void run_gomo_on_organism(
 		PATTERN_T *pattern,		// pattern of interest IN
 		HASH_TABLE go_ht,		// GO-term 2 seq id hashtable IN
 		HASH_TABLE godesc_ht,	// GO-term 2 GO description hashtable IN
+		STRING_LIST_T* sequence_list, // list of all sequences IN
 		STRING_LIST_T* organism_go_terms,	// all GO terms specific to this species IN
 		STRING_LIST_T* all_go_terms, // all unique Go terms across all species IN
 		double e_threshold,		// threshold for E-value IN
@@ -474,7 +583,7 @@ void run_gomo_on_organism(
   BOOLEAN_T* group = NULL;
   RSD_T* ranksum_dataset = NULL;
   RSR_T *ranksum_result = NULL;
-  STRING_LIST_T* genelist = NULL;
+  ENTRY_LIST_T* gene_entry_list = NULL;
   char* accession = NULL;		// sequence accession
   int seqs;				// number of sequences in a pattern
   ARRAY_T* pv = NULL;	// pvalue array
@@ -545,13 +654,13 @@ void run_gomo_on_organism(
 
 	  // look up go-term associated gene ids
 	  he = hash_lookup_str(go_term,go_ht,&dummy);
-	  genelist = (STRING_LIST_T*)(hash_get_entry_value(he));
+	  gene_entry_list = (ENTRY_LIST_T*)(hash_get_entry_value(he));
 
 	  // for each gene id look up its rank
-	  for (k=0;k<get_num_strings(genelist);++k){
-		  // Get the geneid from the list and use it as a key
+	  for (k=0;k<get_amount_entries(gene_entry_list);++k){
+		  // Get the geneid from the entry list and use it as a key
 		  // to get the position (rank) of the gene in the sorted list.
-		  HASH_TABLE_ENTRY *hlp = hash_lookup_str(get_nth_string(k,genelist),seqRanks_ht,&dummy);
+		  HASH_TABLE_ENTRY *hlp = hash_lookup_str(hash_get_entry_key(get_nth_entry(k,gene_entry_list)),seqRanks_ht,&dummy);
 		  if (hlp != NULL){
 			group[*((int*)hash_get_entry_value(hlp))] = TRUE;
 			++class_a;
@@ -559,7 +668,7 @@ void run_gomo_on_organism(
 	  }
 	  // if not all genes are assigned to this go term but at least one is
 	  // i.e. some information is found ... proceed
-	  if (seqs > get_num_strings(genelist) && class_a > 0){
+	  if (seqs > get_amount_entries(gene_entry_list) && class_a > 0){
 
 		  set_ranksum_groups(ranksum_dataset, group);
 		  /* perform ranksum test on ordered dataset */
@@ -592,14 +701,14 @@ void run_gomo_on_organism(
 	  } else{
 		  ++orphants;
 		  if (verbosity >= HIGHER_VERBOSE){
-			  fprintf(stderr,"Skip due to all or no GO term assigned to this gene:%d %d %s\n",get_num_strings(genelist), class_a,go_term);
+			  fprintf(stderr,"Skip due to all or no GO term assigned to this gene:%d %d %s\n",get_amount_entries(gene_entry_list), class_a,go_term);
 		  }
 	  }
   }
 
   if (verbosity >= HIGH_VERBOSE){
 	  if (orphants>0)
-		  fprintf(stderr,"%d GO terms have assigned genes which lack any sequence only or for other reasons have no information to work with. These are skipped!\n",orphants);
+		  fprintf(stderr,"%d GO terms have assigned genes which lack a sequence entry or for other reasons have no information to work with. These are skipped!\n",orphants);
   }
   int num_go_terms = get_num_strings(organism_go_terms)-orphants;
 
@@ -839,6 +948,8 @@ void write_combined_organism_output(
 				  for (k=0;k<num_organisms;++k){
 					  pvalue *= pvalues[k];
 				  }
+				  // take nth root
+				  pvalue = pow(pvalue,1.0/num_organisms);
 				  res[j].score = pvalue;
 				  res[j].goterm = go_term;
 				  set_array_item(c++, pvalue, pv);
@@ -1055,9 +1166,7 @@ int main(int argc, char *argv[]) {
 	 	  exit(1);
 	   }
 	   // Create the name of the text output file
-	   // "<dir>/text_filename/" and open it for writing
-//	   char *txt_path = make_path_to_file(output_dirname, TEXT_FILENAME);
-//	   text_output = fopen(txt_path, "w"); //FIXME CEG check for errors
+	   // "<dir>/XML_FILENAME" and open it for writing
 	   xml_path = make_path_to_file(output_dirname, XML_FILENAME);
 	   xml_output = fopen(xml_path, "w");
   }
@@ -1107,13 +1216,15 @@ int main(int argc, char *argv[]) {
 		  fprintf(stderr, "Reading in %s \n", get_nth_string(org_index, scoring_filenames));
 	  }
 	  cisml = read_cisml(get_nth_string(org_index,scoring_filenames));
+
 	  if (verbosity >= NORMAL_VERBOSE){
-		  fprintf(stderr, "Sequence file %s \n", get_cisml_program_name(cisml));
+		  fprintf(stderr, "Sequence file from %s \n", get_cisml_program_name(cisml));
 	  }
 
 	  if (cisml == NULL) {
 		// Wasn't cisml XML
-		die("The scoring file needs to be in CisML format: %s", get_nth_string(org_index,scoring_filenames));
+		die("The scoring file needs to be in CisML format: %s",
+				get_nth_string(org_index,scoring_filenames));
 	  }
 
 	  // estimate number of motifs and create hashtable
@@ -1124,8 +1235,12 @@ int main(int argc, char *argv[]) {
 	  /**********************************************
 	   * Read the go term mapping.
 	   **********************************************/
-	  HASH_TABLE go_ht = hash_create(get_num_strings(all_go_terms)*2); 	// A hash_table recording go terms
-	  read_go_file(get_nth_string(org_index,goterm_filenames), organism_go_terms, &go_ht, &godesc_ht);
+	  // A hash_table recording go terms
+	  HASH_TABLE go_ht = hash_create(get_num_strings(all_go_terms)*2);
+	  // A hash_table recording all sequence ids
+	  HASH_TABLE sequence_list = hash_create(get_num_strings(all_go_terms)*2);
+	  read_go_file(get_nth_string(org_index,goterm_filenames), organism_go_terms,
+			  &go_ht, &godesc_ht, &sequence_list);
 
 	  /**********************************************
 	   * Perform gomo calculations
@@ -1135,8 +1250,10 @@ int main(int argc, char *argv[]) {
 		  fprintf(text_output,"# species %d\n",org_index);
 	  } else {
 		  fprintf(xml_output,"<species id=\"%d\" name=\"%d\">\n",org_index+1, org_index+1);
-		  fprintf(xml_output,"<input-files>\n<scoring-file>%s</scoring-file>\n",get_nth_string(org_index,scoring_filenames));
-		  fprintf(xml_output,"<godb-file>%s</godb-file>\n</input-files>\n",get_nth_string(org_index,goterm_filenames));
+		  fprintf(xml_output,"<input-files>\n<scoring-file>%s</scoring-file>\n",
+				  get_nth_string(org_index,scoring_filenames));
+		  fprintf(xml_output,"<godb-file>%s</godb-file>\n</input-files>\n",
+				  get_nth_string(org_index,goterm_filenames));
 	  }
 
 	  // process each motif
@@ -1152,6 +1269,7 @@ int main(int argc, char *argv[]) {
 	  		get_cisml_patterns(cisml)[i],
 	  		go_ht,
 	  		godesc_ht,
+	  		sequence_list,
 	  		organism_go_terms,
 	  		all_go_terms,
 	  		e_threshold,
@@ -1187,6 +1305,7 @@ int main(int argc, char *argv[]) {
 	  	hash_destroy(go_ht);
 	  	free_cisml(cisml);
 	  	free_string_list(organism_go_terms);
+	  	hash_destroy(sequence_list);
 
 	  	if (!text_only) {
 	  		fflush(text_output);
@@ -1232,7 +1351,7 @@ int main(int argc, char *argv[]) {
 		  myfree(html_path);
 		  myfree(stylesheet_path);
 	  } else {
-		  fprintf(stderr,"Threshold value does not allow HTML output due to size and memory constraint.");
+		  fprintf(stderr,"Threshold value does not allow HTML output due to size and memory constraint.\n");
 	  }
 
 	  myfree(xml_path);

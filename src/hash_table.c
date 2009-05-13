@@ -184,6 +184,21 @@ void* hash_get_entry_value(
 
 /**********************************************************************/
 /*
+	hash_get_entry_key
+
+	Returns the key attached to a given hash entry
+*/
+/**********************************************************************/
+char* hash_get_entry_key(
+  HASH_TABLE_ENTRY *hte         /* hash table entry of interes */
+){
+  assert(hte != NULL);
+  return (hte->key1);
+}
+
+
+/**********************************************************************/
+/*
 	hash_insert_str
 
 	Insert a <string, int> item into a hash table, where the int
