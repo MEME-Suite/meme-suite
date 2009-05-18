@@ -350,7 +350,8 @@ int main(int argc, char *argv[]) {
     //
     int range = PSSM_RANGE;
     range = 10000;	// 10^4 gives same result as 10^5, but 10^3 differs
-    scale_pssm(pssm, range);
+    double scale, offset;
+    scale_pssm(pssm, range, &scale, &offset);
 
     // under background model
     ARRAY_T* pv_lookup = get_pv_lookup(

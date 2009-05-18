@@ -718,7 +718,8 @@ int main(int argc, char *argv[]) {
         remove_matrix_row(0, pssm);
 
         // Build tables to translate log-odds scores to p-values
-        scale_pssm(pssm, PSSM_RANGE);
+        double scale, offset;
+        scale_pssm(pssm, PSSM_RANGE, &scale, &offset);
         pv_lookup = get_pv_lookup(
           pssm,
           PSSM_RANGE,
@@ -803,7 +804,8 @@ int main(int argc, char *argv[]) {
         	remove_matrix_row(0, inverse_pssm);
 
         	// Build tables to translate log-odds scores to p-values
-        	scale_pssm(inverse_pssm, PSSM_RANGE);
+		double scale, offset;
+        	scale_pssm(inverse_pssm, PSSM_RANGE, &scale, &offset);
         	inverse_pv_lookup = get_pv_lookup(
           		inverse_pssm, 
           		PSSM_RANGE,

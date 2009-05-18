@@ -16,6 +16,12 @@
 //
 // Integral PSSM
 //
+// This object was created for AMA because the "scale" and "offset"
+// parameters need to be stored with each PSSM, but were 
+// globals in pssm.c.  This object should be used in all the programs
+// that use PSSMs, since their scale and offset can differ, and their
+// cdfs and pdfs should be kept with them.
+//
 typedef struct pssm_t {
   MATRIX_T *pssm;	// The actual PSSM.
   double scale;		// Scale factor for scores.
@@ -77,8 +83,10 @@ void compute_motif_score_matrix
 *
 **************************************************************************/
 void scale_pssm(
-  MATRIX_T *pssm,			// The PSSM.
-  int range				// The desired range.
+  MATRIX_T *pssm,                       // The PSSM. (IN/OUT)
+  int range,                            // The desired range. (IN)   
+  double *scale_p,                      // score scale (OUT) 
+  double *offset_p                      // score offset (OUT)
 );
 
 /**************************************************************************
@@ -129,7 +137,9 @@ ARRAY_T* get_pv_lookup(
 
 double get_unscaled_score(
   double score,
-  int w
+  int w,
+  double scale,
+  double offset
 );
 
 MATRIX_T* build_motif_pssm(

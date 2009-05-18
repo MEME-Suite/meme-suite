@@ -1593,7 +1593,8 @@ int main(int argc, char *argv[])
     }/* Parsing all targets for the query done. */
 
     /* Scale the pssm */
-    scale_pssm(all_columnwise_scores, BINS);
+    double scale, offset;
+    scale_pssm(all_columnwise_scores, BINS, &scale, &offset);
 
     /* Compute the pvalue distributions */
     int num_pv_lookup_array;		// w * (w+1) / 2

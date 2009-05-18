@@ -56,8 +56,7 @@ double score_sequence(
 
 	char* alphabet = get_alphabet(FALSE);
 	int alph_size = get_alph_size(ALPH_SIZE);
-	//double* odds =  (double*) mm_malloc(sizeof(double)*n*n_motifs);
-	double* log_odds =  (double*) mm_malloc(sizeof(double)*n*n_motifs);
+	double* odds =  (double*) mm_malloc(sizeof(double)*n*n_motifs);
 	int seq_index;
 
 	int i;
@@ -69,17 +68,16 @@ double score_sequence(
 	  MOTIF_T *motif = i==0 ? pos_motif : neg_motif;
 	  // For each site in the sequence
 	  for (seq_index = 0; seq_index < n; seq_index++) {
-	    //double odd = 1.0;
-	    double log_odd = 0;
+	    double odd = 1.0;
 	    // For each position in the motif window
 	    int motif_position;
 	    for (motif_position = 0; motif_position < motif->length; motif_position++) {
 	      char c = raw_seq[seq_index + motif_position];
 	      // Check for gaps at this site
-	      if(c == '-' || c == '.') { N_scored--; log_odd = my_log2(0); break; }
+	      if(c == '-' || c == '.') { N_scored--; odd = 0; break; }
 	      // Check for ambiguity codes at this site
 	      int alph_index = alphabet_index(c, alphabet);
-	      if (alph_index > alph_size) { N_scored--; log_odd = my_log2(0); break; }
+	      if (alph_index > alph_size) { N_scored--; odd = 0; break; }
 	      //odd *= get_matrix_cell(motif_position, alph_index, motif->freqs);
 	      odd += get_matrix_cell(motif_position, alph_index, motif->freqs);
 	    } // position

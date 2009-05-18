@@ -1,6 +1,6 @@
 /********************************************************************
  * FILE: fimo.c
- * AUTHOR: William Stafford Noble, Charles E. Grant
+ * AUTHOR: William Stafford Noble, Charles E. Grant, Timothy Bailey
  * CREATE DATE: 12/17/2004
  * PROJECT: MEME suite
  * COPYRIGHT: 2004-2007, UW
@@ -416,16 +416,18 @@ static void fimo_score_sequence(
           fprintf(stdout, "\t%s", get_seq_name(seq));
           fprintf(stdout, "\t%d", start);
           fprintf(stdout, "\t%d", stop);
+double scale, offset;
           fprintf(
             stdout, 
             "\t%g",
-            get_unscaled_score(scaled_log_odds, motif->length)
+            get_unscaled_score(scaled_log_odds, motif->length, scale, offset)
           );
           fprintf(stdout, "\t%g", pvalue);
           fprintf(stdout, "\t%s\n", window_seq);
         }
       } else {
-        double score = get_unscaled_score(scaled_log_odds, motif->length);
+double scale, offset;
+        double score = get_unscaled_score(scaled_log_odds, motif->length, scale, offset);
         MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
           start, 
           stop, 
@@ -891,7 +893,8 @@ int main(int argc, char *argv[]) {
 
     // Build PSSM for motif and tables to p-value calculation.
     MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
-    scale_pssm(pssm, PSSM_RANGE);
+    double scale, offset;
+    scale_pssm(pssm, PSSM_RANGE, &scale, &offset);
     ARRAY_T* pv_lookup = NULL;
     pv_lookup = get_pv_lookup(
       pssm,
@@ -920,7 +923,8 @@ int main(int argc, char *argv[]) {
       rev_motif = motif + 1;
       ++motif_index;
       rev_pssm = build_motif_pssm(rev_motif, bg_freqs);
-      scale_pssm(rev_pssm, PSSM_RANGE);
+      double scale, offset;
+      scale_pssm(rev_pssm, PSSM_RANGE, &scale, &offset);
       rev_pv_lookup = get_pv_lookup(
         rev_pssm,
         PSSM_RANGE,

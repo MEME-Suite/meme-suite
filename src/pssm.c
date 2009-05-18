@@ -25,8 +25,6 @@
 
 // 2 gives the best speed.
 static int hash_n = 1;	// The number of characters to hash into 1 for efficiency.
-static double scale;
-static double offset;
 
 /**************************************************************************
 *
@@ -35,7 +33,9 @@ static double offset;
 **************************************************************************/
 double get_unscaled_score(
   double score,
-  int w
+  int w,
+  double scale,
+  double offset
 )
 {
   return scaled_to_raw(score, w, scale, offset);
@@ -231,8 +231,10 @@ void reverse_complement_pssm (
 *
 **************************************************************************/
 void scale_pssm(
-  MATRIX_T *pssm,			// The PSSM.
-  int range				// The desired range.
+  MATRIX_T *pssm,			// The PSSM. (IN/OUT)
+  int range,				// The desired range. (IN) 
+  double *scale_p,			// score scale (OUT) 
+  double *offset_p 			// score offset (OUT)
 )
 {
   int i, j;
@@ -240,6 +242,7 @@ void scale_pssm(
   int c = get_num_cols(pssm);
   double small = BIG;
   double large = -BIG;
+  double scale, offset;
 
   // Get the largest and smallest scores in the PSSM.
   for (i=0; i<r; i++) {
@@ -266,6 +269,10 @@ void scale_pssm(
       set_matrix_cell(i, j, x, pssm);
     }
   }
+
+  // return scale and offset of scores
+  *scale_p = scale;
+  *offset_p = offset;
 
 } // scale_pssm
 
@@ -449,7 +456,8 @@ static void set_up_pssm_and_pvalue(
     // Convert background to non-log form.
     ARRAY_T *background = allocate_array(get_array_length(the_hmm->background));
     convert_to_from_log_array(FALSE, the_hmm->background, background);
-    scale_pssm(start_state->pssm, PSSM_RANGE);
+    double scale, offset;
+    scale_pssm(start_state->pssm, PSSM_RANGE, &scale, &offset);
     start_state->pvalues = get_pv_lookup(
       start_state->pssm,
       PSSM_RANGE,
@@ -691,11 +699,12 @@ void convert_motif_to_pssm_in_place(
 )
 {
   MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
-  scale_pssm(pssm, pssm_range);
+  double scale, offset;
+  scale_pssm(pssm, pssm_range, &scale, &offset);
   free_matrix(motif->freqs);
   motif->freqs = pssm;
-  motif->pv_lookup = 
-    get_pv_lookup(pssm, pssm_range, get_num_cols(pssm), bg_freqs);
+  //motif->pv_lookup = 
+   // get_pv_lookup(pssm, pssm_range, get_num_cols(pssm), bg_freqs);
 } // convert_motif_to_pssm_in_place
 
 /*************************************************************************
