@@ -302,7 +302,7 @@ SEQ_T *print_random_seqs (
 */
 /**************************************************************************/
 extern SEQ_T *gendb(
-  FILE *out,			// Output stream.
+  FILE *out,			// Output stream; return output if null.
   int type,			// Type of alphabet.
 				// 0: protein w/ambigs
 				// 1: dna w/ambigs
