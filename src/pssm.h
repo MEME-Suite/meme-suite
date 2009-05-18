@@ -13,6 +13,18 @@
 #define scaled_to_raw(x,w,scale,offset) (((x)/(scale)) + ((w)*(offset)))
 #define raw_to_scaled(x,w,scale,offset) (nint(((x) - ((w)*offset)) * (scale)))
 
+//
+// Integral PSSM
+//
+typedef struct pssm_t {
+  MATRIX_T *pssm;	// The actual PSSM.
+  double scale;		// Scale factor for scores.
+  double offset;	// Offset for scores.
+  BOOLEAN_T is_log;	// True if log-odds.
+  ARRAY_T *cdf;		// Cumulative distribution function for scores.
+  ARRAY_T *pdf;		// Probability distribution function for scores.
+} PSSM_T;
+
 /************************************************************************
  * Given a model in log format:
  * 	1) Create a PSSM for each motif and attach it to the first state
@@ -118,5 +130,20 @@ ARRAY_T* get_pv_lookup(
 double get_unscaled_score(
   double score,
   int w
+);
+
+MATRIX_T* build_motif_pssm(
+  MOTIF_T* motif,
+  ARRAY_T* bg_freqs
+);
+
+/*************************************************************************
+ * Convert a motif in place to a scaled, log-odds PSSM
+ * with a p-value lookup table.
+ *************************************************************************/
+void convert_motif_to_pssm_in_place(
+  MOTIF_T* motif,                       // motif
+  ARRAY_T* bg_freqs,                    // background frequencies
+  int pssm_range                        // range of scaled pssm [0, pssm_range]
 );
 #endif

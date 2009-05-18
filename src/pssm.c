@@ -678,3 +678,70 @@ void compute_motif_score_matrix(
   // Free the hashed sequence.
   if (hash_n>1) myfree(hashed_sequence);
 } // compute_motif_score_matrix
+
+
+/*************************************************************************
+ * Convert a motif in place to a scaled, log-odds PSSM
+ * with a p-value lookup table.
+ *************************************************************************/
+void convert_motif_to_pssm_in_place(
+  MOTIF_T* motif,			// motif
+  ARRAY_T* bg_freqs,			// background frequencies
+  int pssm_range 			// range of scaled pssm [0, pssm_range]
+)
+{
+  MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
+  scale_pssm(pssm, pssm_range);
+  free_matrix(motif->freqs);
+  motif->freqs = pssm;
+  motif->pv_lookup = 
+    get_pv_lookup(pssm, pssm_range, get_num_cols(pssm), bg_freqs);
+} // convert_motif_to_pssm_in_place
+
+/*************************************************************************
+ *  Build a Position Specific Scoring Matrix (PSSM) for a motif.
+ *  The matrix will contain one row for each position in the motif
+ *  and one column for each possible nucleotide.
+ *
+ *  Caller is responsible for freeing the matrix.
+ *************************************************************************/
+MATRIX_T* build_motif_pssm(
+  MOTIF_T* motif,
+  ARRAY_T* bg_freqs
+)
+{
+  assert(motif != NULL);
+  assert(bg_freqs != NULL);
+
+  const int alph_size = get_alph_size(ALPH_SIZE);
+  const int num_motif_positions = get_num_rows(motif->freqs);
+
+  MATRIX_T* pssm = allocate_matrix(num_motif_positions, alph_size);
+
+  // Process in column major order to avoid re-calculating bg_likelihood
+  double total_bg_likelihood = 0.0;
+  double total_fg_likelihood = 0.0;
+  int alph_index;
+  for (alph_index = 0; alph_index < alph_size; alph_index++) {
+    double bg_likelihood = get_array_item(alph_index, bg_freqs);
+    total_bg_likelihood += bg_likelihood;
+    int motif_position_index;
+    for (motif_position_index = 0;
+      motif_position_index < num_motif_positions;
+      motif_position_index++) {
+      double fg_likelihood =
+        get_matrix_cell(motif_position_index, alph_index, motif->freqs);
+      total_fg_likelihood += fg_likelihood;
+      double log_odds = my_log2(fg_likelihood / bg_likelihood);
+      // Caution: we're avoiding the overhead of a function call here
+      // by operating directly on the matrix data structure.
+      pssm->rows[motif_position_index]->items[alph_index] = log_odds;
+    }
+  }
+
+  const double epsilon = 0.001;
+  assert((total_bg_likelihood - 1.0) < epsilon);
+  assert((total_fg_likelihood - (double) num_motif_positions) < epsilon);
+
+  return pssm;
+} // build_motif_pssm
