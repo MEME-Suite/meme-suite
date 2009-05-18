@@ -1,5 +1,5 @@
 /**********************************************************************
- * FILE: ama_scan.j
+ * FILE: ama_scan.h
  * AUTHOR: Fabian Buske / Robert McLeay for refactoring
  * PROJECT: MEME
  * COPYRIGHT: 2007-2008, UQ
@@ -56,7 +56,7 @@ void convert_to_odds_matrix(
   average motif affinity scoring or maximum one. In addition z-scores
   may be calculated.
 
-  The motif has to be converted to log odds in advance (in order
+  The motif has to be converted to odds in advance (in order
   to speed up the scanning). Use convert_to_odds_matrix() once for each
   motif.
 
@@ -65,7 +65,7 @@ void convert_to_odds_matrix(
 void ama_sequence_scan(
 	SEQ_T* sequence,	// the sequence to scan INPUT
 	MOTIF_T* motif,		// the motif to scan with (converted to odds matrix) INPUT
-	MOTIF_T* rev_motif, // the reversed motif
+	MOTIF_T* rev_motif, 	// the reversed motif
 	int scoring,		// the scoring function to apply AVG_ODDS or MAX_ODDS INPUT
 	int zscoring,		// the number of shuffled sequences used for z-score computation INPUT
 	SCANNED_SEQUENCE_T* scanned_seq,	// where the results are put
@@ -81,11 +81,10 @@ void ama_sequence_scan(
  * have been removed in order to speed up the process
  *************************************************************************/
 double score_sequence(
-	SEQ_T*        seq,				// sequence to scan (IN)
-	MOTIF_T*      motif,			// motif already converted to log odds values (IN)
-	char*         feature_type,		// motif name (IN)
-	char*         seq_name,			// sequence name (IN)
-	int 		  method			// method used for scoring (IN)
+	SEQ_T*        seq,			// sequence to scan (IN)
+	MOTIF_T*      pos_motif,		// motif already converted to odds values (IN)
+	MOTIF_T*      neg_motif,		// motif already converted to odds values (IN)
+	int 	      method 			// method used for scoring (IN)
 );
 
 #endif /* AMA_SCAN_H_ */

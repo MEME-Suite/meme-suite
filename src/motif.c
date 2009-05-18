@@ -464,4 +464,3 @@ void free_motif
   a_motif->complexity = NaN();
   free_matrix(a_motif->freqs);
 }
-    

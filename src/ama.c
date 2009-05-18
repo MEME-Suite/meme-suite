@@ -40,6 +40,8 @@
 #include "macros.h"
 #include "motif.h"
 #include "matrix.h"
+#include "gendb.h"
+#include "pssm.h"
 
 #include "ama_scan.h"
 
@@ -251,6 +253,7 @@ int main(int argc, char *argv[]) {
 	int num_motifs = 0;
 	int num_motifs_all = 0;
 	MOTIF_T motifs[2 * MAX_MOTIFS];
+
 	STRING_LIST_T* motif_occurrences = NULL;
 	BOOLEAN_T has_reverse_strand;
 	BOOLEAN_T read_file = FALSE;
@@ -313,12 +316,17 @@ int main(int argc, char *argv[]) {
 	}
 
 	/**************************************************************
-	 * Convert motif matrices into odds matrices.
+	 * Convert motif matrices into log-odds matrices.
+	 * Scale them.
+	 * Compute the lookup tables for log-odds scores.
 	 **************************************************************/
 	for (motif_index = 0; motif_index < num_motifs_all; motif_index++) {
-	  MOTIF_T* motif = &(motifs[motif_index]);
-	  convert_to_odds_matrix(&motifs[motif_index], bg_freqs);
-	  if (scan_both_strands) convert_to_odds_matrix(&motifs[++motif_index], rev_bg_freqs);
+	  //convert_to_odds_matrix(&motifs[motif_index], bg_freqs);
+	  convert_motif_to_pssm_in_place(&(motifs[motif_index]), bg_freqs, PSSM_RANGE);
+	  if (scan_both_strands) {
+            //convert_to_odds_matrix(&motifs[++motif_index], rev_bg_freqs);
+	    convert_motif_to_pssm_in_place(&(motifs[++motif_index]), rev_bg_freqs, PSSM_RANGE);
+          }
 	}
 
 	// Open the FASTA file for reading.
@@ -347,13 +355,12 @@ int main(int argc, char *argv[]) {
 	    char* bare_motif_id = motif_id;
 	    // Drop the strand indicator from the motif id
 	    if (*bare_motif_id == '+' || *bare_motif_id == '-') bare_motif_id++;
-
 	    if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Using motif %s of width %d.\n", motif_id, motif->length);
 	    if ((selected_motifs == NULL) || (have_string(bare_motif_id, selected_motifs) == TRUE)) {
 	      // check if sequence has sufficient length for the motif
 	      if (verbosity >= HIGHER_VERBOSE) {
-		fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n", get_seq_name(sequence),
-		  get_seq_length(sequence), motif_id, motif->length);
+		fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n", 
+		  get_seq_name(sequence), get_seq_length(sequence), motif_id, motif->length);
 	      }
 	      if (get_seq_length(sequence) <= motif->length) {
 		fprintf(stderr, "%s too short for motif %s. Skip entry!\n", get_seq_name(sequence), motif_id);
