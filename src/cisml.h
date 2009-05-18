@@ -1179,5 +1179,17 @@ void  read_matched_elements_from_cisml(
   xmlNode*				firstmatch		// first child of the pattern node
 );
 
+/**********************************************************************
+  set_pattern_max_stored_matches
+
+  Sets the maximum number of matches that will be stored in a cisml
+  pattern object.
+**********************************************************************/
+void set_pattern_max_stored_matches(
+  PATTERN_T *pattern, 
+  int max
+); 
+
+
 
 #endif
