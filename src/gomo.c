@@ -48,7 +48,7 @@
 #define max(a,b)      (a<b)?b:a
 //#define concat(a, b)  a ## b
 
-char* program_name = "GOMO";
+char* program_name = "gomo";
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 const int GFF_FORMAT=0;   // GFF file format
 const int CISML_FORMAT=1; // cisML file format
@@ -554,7 +554,8 @@ void run_gomo_on_organism(
 		PATTERN_T *pattern,		// pattern of interest IN
 		HASH_TABLE go_ht,		// GO-term 2 seq id hashtable IN
 		HASH_TABLE godesc_ht,	// GO-term 2 GO description hashtable IN
-		STRING_LIST_T* sequence_list, // list of all sequences IN
+		//STRING_LIST_T* sequence_list, // list of all sequences IN
+		HASH_TABLE sequence_list, // list of all sequences IN
 		STRING_LIST_T* organism_go_terms,	// all GO terms specific to this species IN
 		STRING_LIST_T* all_go_terms, // all unique Go terms across all species IN
 		double e_threshold,		// threshold for E-value IN

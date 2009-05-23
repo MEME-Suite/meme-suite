@@ -328,14 +328,16 @@ static void fimo_score_sequence(
   char*           feature_type,
   char*           seq_name,
   double          pthresh,
-  MATRIX_T*       pssm,
-  ARRAY_T*        pv_lookup,
+  PSSM_T*         pssm,
   SCANNED_SEQUENCE_T* scanned_seq
 )
 {
   assert(seq != NULL);
   assert(motif != NULL);
   assert(bg_freqs != NULL);
+
+  ARRAY_T* pv_lookup = pssm->pv;
+  MATRIX_T* pssm_matrix = pssm->matrix;
 
   // Get data for sequence
   if (seq_name == NULL) {
@@ -388,7 +390,7 @@ static void fimo_score_sequence(
           break;
       }
 
-      scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm);
+      scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm_matrix);
 
     }
 
@@ -416,18 +418,16 @@ static void fimo_score_sequence(
           fprintf(stdout, "\t%s", get_seq_name(seq));
           fprintf(stdout, "\t%d", start);
           fprintf(stdout, "\t%d", stop);
-double scale, offset;
           fprintf(
             stdout, 
             "\t%g",
-            get_unscaled_score(scaled_log_odds, motif->length, scale, offset)
+            get_unscaled_pssm_score(scaled_log_odds, pssm)
           );
           fprintf(stdout, "\t%g", pvalue);
           fprintf(stdout, "\t%s\n", window_seq);
         }
       } else {
-double scale, offset;
-        double score = get_unscaled_score(scaled_log_odds, motif->length, scale, offset);
+        double score = get_unscaled_pssm_score(scaled_log_odds, pssm);
         MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
           start, 
           stop, 
@@ -864,7 +864,6 @@ int main(int argc, char *argv[]) {
 
     // Print the parameters section of the CisML XML
     print_cisml_parameters(cisml_file, cisml);
-
   }
 
   /**************************************************************
@@ -891,46 +890,32 @@ int main(int argc, char *argv[]) {
         );
     }
 
-    // Build PSSM for motif and tables to p-value calculation.
-    MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
-    double scale, offset;
-    scale_pssm(pssm, PSSM_RANGE, &scale, &offset);
-    ARRAY_T* pv_lookup = NULL;
-    pv_lookup = get_pv_lookup(
-      pssm,
-      PSSM_RANGE,
-      get_num_cols(pssm),
-      bg_freqs
-    );
+    // Build PSSM for motif and tables for p-value calculation.
+// FIXME: the non-averaged freqs should be used for p-values
+    //PSSM_T* pos pssm = build_motif_pssm(motif, pos_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
+    PSSM_T* pos_pssm = build_motif_pssm(motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
+
     if (options.pval_lookup_filename != NULL) {
       // Print the cumulative lookup table.
-      print_array(pv_lookup, 8, 6, TRUE, pval_lookup_file);
-
+      print_array(pos_pssm->pv, 8, 6, TRUE, pval_lookup_file);
       // Also print the non-cumulative version.
       int i;
-      for (i = 1; i < get_array_length(pv_lookup); i++) {
+      for (i = 1; i < get_array_length(pos_pssm->pv); i++) {
         fprintf(pval_lookup_file, "%g ",
-        get_array_item(i-1, pv_lookup) - get_array_item(i, pv_lookup));
+        get_array_item(i-1, pos_pssm->pv) - get_array_item(i, pos_pssm->pv));
       }
       fprintf(pval_lookup_file, "\n");
     }
 
     // If required, do the same for the reverse complement motif.
     MOTIF_T* rev_motif = NULL;
-    MATRIX_T* rev_pssm = NULL;
-    ARRAY_T* rev_pv_lookup = NULL;
+    PSSM_T* rev_pssm = NULL;
     if (options.scan_both_strands) {
       rev_motif = motif + 1;
       ++motif_index;
-      rev_pssm = build_motif_pssm(rev_motif, bg_freqs);
-      double scale, offset;
-      scale_pssm(rev_pssm, PSSM_RANGE, &scale, &offset);
-      rev_pv_lookup = get_pv_lookup(
-        rev_pssm,
-        PSSM_RANGE,
-        get_num_cols(rev_pssm),
-        bg_freqs
-      );
+// FIXME: the non-averaged freqs should be used for p-values
+    //PSSM_T* rev_pssm = build_motif_pssm(motif, rev_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
+      rev_pssm = build_motif_pssm(rev_motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
     }
 
     // Create cisml pattern
@@ -987,8 +972,7 @@ int main(int argc, char *argv[]) {
           options.motif_name,
           seq_name,
           options.pthresh,
-          pssm,
-          pv_lookup,
+          pos_pssm,
           scanned_seq
         );
 
@@ -1006,7 +990,6 @@ int main(int argc, char *argv[]) {
             seq_name,
             options.pthresh,
             rev_pssm,
-            rev_pv_lookup,
             scanned_seq
           );
         }
@@ -1039,10 +1022,8 @@ int main(int argc, char *argv[]) {
       rewind(fasta_file);
 
       // Free memory associated with this motif.
-      free_array(pv_lookup);
-      free_matrix(pssm);
-      free_array(rev_pv_lookup);
-      free_matrix(rev_pssm);
+      free_pssm(pos_pssm);
+      free_pssm(rev_pssm);
 
     }
     else {

@@ -138,13 +138,13 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " common/crp0.meme.html"
     . " motiph/spiked.fasta",
     "motiph/fimo-motif23.txt");
-    
+
 # Test ama without --z-scoring
 &test_program($update, $continue, "ama",
   " --nostatus --verbosity 1" 
     . " gomo/motif.meme"
     . " gomo/seqs.fasta"
-    . " gomo/seqs.bg",
+    . " gomo/seqs.norc.bg",
     "gomo/ama.nozscoring.xml");
     
 # Test ama with --z-scoring

@@ -282,23 +282,23 @@ int main(int argc, char *argv[]) {
     // Get the frequencies under the background model (row 0) 
     // and position-dependent scores (rows 1..w)
     // for each possible alignment column.
-    MATRIX_T* pssm = build_alignment_pssm(
+    MATRIX_T* pssm_matrix = build_alignment_pssm_matrix(
       alignment_species,
       motif->length + 1, 
       models, 
       tree, 
       gap_support
     );
-    ARRAY_T* alignment_col_freqs = allocate_array(get_num_cols(pssm)); 
-    copy_array(get_matrix_row(0, pssm), alignment_col_freqs);
-    remove_matrix_row(0, pssm);		// throw away first row
+    ARRAY_T* alignment_col_freqs = allocate_array(get_num_cols(pssm_matrix)); 
+    copy_array(get_matrix_row(0, pssm_matrix), alignment_col_freqs);
+    remove_matrix_row(0, pssm_matrix);		// throw away first row
     //print_col_frequencies(alignment_col_freqs);
 
     //
     // Get the position-dependent null model alignment column frequencies
     //
     int w = motif->length;
-    int ncols = get_num_cols(pssm); 
+    int ncols = get_num_cols(pssm_matrix); 
     MATRIX_T* pos_dep_bkg = allocate_matrix(w, ncols);
     for (i=0; i<w; i++) {
       // get the evo model corresponding to this column of the motif
@@ -331,7 +331,7 @@ int main(int argc, char *argv[]) {
 	);
       }
       // get the alignment column frequencies using this model
-      MATRIX_T* tmp_pssm = build_alignment_pssm(
+      MATRIX_T* tmp_pssm_matrix = build_alignment_pssm_matrix(
 	alignment_species,
 	2,				// only interested in freqs under bkg
 	models, 
@@ -339,49 +339,38 @@ int main(int argc, char *argv[]) {
 	gap_support
       );
       // assemble the position-dependent background alignment column freqs.
-      set_matrix_row(i, get_matrix_row(0, tmp_pssm), pos_dep_bkg);
+      set_matrix_row(i, get_matrix_row(0, tmp_pssm_matrix), pos_dep_bkg);
       // chuck the pssm (not his real name)
-      free_matrix(tmp_pssm);
+      free_matrix(tmp_pssm_matrix);
     }
 
     //
     // Compute and print the score distribution under the background model
     // and under the (position-dependent) motif model.
     //
-    int range = PSSM_RANGE;
-    range = 10000;	// 10^4 gives same result as 10^5, but 10^3 differs
-    double scale, offset;
-    scale_pssm(pssm, range, &scale, &offset);
+    int range = 10000;	// 10^4 gives same result as 10^5, but 10^3 differs
 
     // under background model
-    ARRAY_T* pv_lookup = get_pv_lookup(
-      pssm, 
-      range,
-      get_num_cols(pssm), 
-      alignment_col_freqs
-    );
+    PSSM_T* pssm = build_matrix_pssm(pssm_matrix, alignment_col_freqs, range);
 
     // under position-dependent background (motif) model
-    ARRAY_T* pv_lookup_pos_dep = get_pv_lookup_pos_dep(
-      pssm, 
-      range,
-      get_num_cols(pssm), 
-      pos_dep_bkg
-    );
+    PSSM_T* pssm_pos_dep = build_matrix_pssm(pssm_matrix, alignment_col_freqs, range);
+    get_pv_lookup_pos_dep(pssm_pos_dep, pos_dep_bkg);
 
     // print FP and FN distributions
-    int num_items = get_array_length(pv_lookup_pos_dep);
+    int num_items = get_pssm_pv_length(pssm_pos_dep);
     for (i=0; i<num_items; i++) {
-      double pvf = get_array_item(i, pv_lookup);
-      double pvt = get_array_item(i, pv_lookup_pos_dep);
+      double pvf = get_pssm_pv(i, pssm);
+      double pvt = get_pssm_pv(i, pssm_pos_dep);
       double fpr = pvf;
       double fnr = 1 - pvt;
       if (fpr >= 0.99999 || fnr == 0) continue;
       printf("%s score %d FPR %.3g FNR %.3g\n", motif_id, i, fpr, fnr);
     }
-    free_array(pv_lookup);
-    free_array(pv_lookup_pos_dep);
 
+    // free stuff
+    free_pssm(pssm);
+    free_pssm(pssm_pos_dep);
     if (models != NULL) {
       int model_index;
       int num_models = motif->length + 1;

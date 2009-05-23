@@ -243,9 +243,9 @@ static void free_state
   free_array(a_state->trans_in);
   free_array(a_state->emit);
   free_array(a_state->emit_odds);
-  free_matrix(a_state->pssm);
-  free_matrix(a_state->npssm);
-  free_array(a_state->pvalues);
+  free_pssm(a_state->pssm);
+  free_pssm(a_state->npssm);
+  //free_array(a_state->pvalues);
 }
 
 /************************************************************************

@@ -33,7 +33,7 @@ extern char* program_name;
  *
  *  The caller is responsible for freeing the returned PSSM.
  *************************************************************************/
-MATRIX_T* build_alignment_pssm(
+MATRIX_T* build_alignment_pssm_matrix(
   STRING_LIST_T* seq_names, 
   int num_models,
   EVOMODEL_T** models, 
@@ -80,7 +80,7 @@ MATRIX_T* build_alignment_pssm(
 
   int num_alignment_cols = (int) pow((double) alph_size, (double) num_labels);
   char* alignment_col = mm_malloc((num_labels + 1) * sizeof(char));
-  MATRIX_T* pssm = allocate_matrix(num_models, num_alignment_cols);
+  MATRIX_T* pssm_matrix = allocate_matrix(num_models, num_alignment_cols);
   EVOMODEL_T* bg_model = models[0];
 
   // Process in column major order to avoid re-calculating bg_likelihood
@@ -109,7 +109,7 @@ MATRIX_T* build_alignment_pssm(
 
     // save background likelihood of this column for use as column frequency
     int row_index = 0;
-    set_matrix_cell(row_index, col_index, bg_likelihood, pssm);
+    set_matrix_cell(row_index, col_index, bg_likelihood, pssm_matrix);
 
     // recompute likelihood if using AVERAGE_MODEL for use in the
     // denominator of the log-odds
@@ -148,7 +148,7 @@ MATRIX_T* build_alignment_pssm(
       total_fg_likelihood += fg_likelihood;
 
       double log_odds = my_log2(fg_likelihood / bg_likelihood);
-      set_matrix_cell(row_index, col_index, log_odds, pssm);
+      set_matrix_cell(row_index, col_index, log_odds, pssm_matrix);
       free_substmatrix_array(fg_substmatrices);
     }
   }
@@ -157,7 +157,7 @@ MATRIX_T* build_alignment_pssm(
   free_substmatrix_table(substmatrix_table);
   myfree(alignment_col);
 
-  return pssm;
+  return pssm_matrix;
 }
 
 /****************************************************************************
@@ -549,8 +549,7 @@ int score_sequence_in_alignment(
   int             window_size,
   EVOMODEL_T**    models, 
   ARRAY_T*        bg_freqs,
-  MATRIX_T*       pssm,
-  ARRAY_T*        pv_lookup,
+  PSSM_T*         pssm,
   int*            coord_conv_table,
   GAP_SUPPORT_T   gap_support,
   double          gap_cost,
@@ -566,15 +565,16 @@ int score_sequence_in_alignment(
   if (pssm == NULL) {
     assert(tree != NULL);
     assert(bg_freqs != NULL);
-    assert(pv_lookup == NULL);
   } else {
     assert(tree == NULL);
     assert(bg_freqs == NULL);
-    assert(pv_lookup != NULL);
   }
 
   // keep track of how many positions were scored
   int n_scored = 0;
+
+  // maximum legal score in pv table
+  int max_score = (pssm != NULL) ? get_pssm_pv_length(pssm) : 0;
 
   // JCH
   // This has been added so that the single mode scan
@@ -585,7 +585,6 @@ int score_sequence_in_alignment(
 
   if (get_model_type(models[0]) == SINGLE_MODEL) {
 
-	//fprintf( stderr, "Alignment has %d seqs and has length %d \n",get_num_aligned_sequences(alignment),  get_alignment_length(alignment));
 	// We need a new alignment file that has just the reference sequence
 	char* seqname = get_seq_name(get_alignment_sequence(ref_seq_index, alignment));
 	new_alignment = remove_alignment_gaps(seqname, alignment);
@@ -600,7 +599,6 @@ int score_sequence_in_alignment(
 	//ALIGNMENT_T* temp = alignment;
 	alignment = new_alignment;
 
-	//fprintf( stderr, "Alignment now has %d seqs and has length %d \n",get_num_aligned_sequences(alignment),  get_alignment_length(alignment));
   }
 
   // Print the bloody thing out and have a look
@@ -707,7 +705,8 @@ int score_sequence_in_alignment(
           get_alignment_col(i + j, alignment_col, alignment);
           alignment_col_index = hash_alignment_col(alignment_col, num_sequences);
         }
-        log_odds += get_matrix_cell(j, alignment_col_index, pssm);
+        //log_odds += get_matrix_cell(j, alignment_col_index, pssm);
+        log_odds += get_pssm_score(j, alignment_col_index, pssm);
       }
 	
       // If no lookup table is provided, compute log-odds the slow way.
@@ -730,10 +729,8 @@ int score_sequence_in_alignment(
     // Retrieve the p-value corresponding to this log-odds.
     double pvalue = 0.0;
     if (pssm != NULL) {
-      if ((int)log_odds >= get_array_length(pv_lookup)) {
-        log_odds = (float)(get_array_length(pv_lookup) - 1);
-      }
-      pvalue = get_array_item((int) log_odds, pv_lookup);
+      if ((int)log_odds >= max_score) log_odds = (float)(max_score - 1);
+      pvalue = get_pssm_pv((int) log_odds, pssm);
     }
 
     // Store information about this site.
@@ -792,12 +789,10 @@ int bls_score_sequence_in_alignment(
   int             window_size,
   ARRAY_T*        bg_freqs,
   EVOMODEL_T**    models, 
-  MATRIX_T*       pssm,
-  ARRAY_T*        pv_lookup,
+  PSSM_T*         pssm,
   char*           inverse_motif_id,
   EVOMODEL_T**    inverse_models, 
-  MATRIX_T*       inverse_pssm,
-  ARRAY_T*        inverse_pv_lookup,
+  PSSM_T*         inverse_pssm,
   int*            coord_conv_table,
   GAP_SUPPORT_T   gap_support,
   double          gap_cost,
@@ -863,7 +858,6 @@ int bls_score_sequence_in_alignment(
 		models, 
 		bg_freqs, 
 		pssm, 
-		pv_lookup, 
 		coord_conv_table, 
 		gap_support, 
 		gap_cost, 
@@ -898,7 +892,6 @@ int bls_score_sequence_in_alignment(
 			inverse_models, 
 			bg_freqs, 
 			inverse_pssm, 
-			inverse_pv_lookup, 
 			coord_conv_table, 
 			gap_support, 
 			gap_cost, 
@@ -1105,12 +1098,7 @@ int bls_score_sequence_in_alignment(
   myfree(cumulativeGapCounts);
 
   return(n_scored);
-
-
 } // bls_score_sequence_in_alignment
-
-
-
 
 /*************************************************************************
  * Get the (index of) the base in the sequence in the alignment column

@@ -30,6 +30,7 @@
 #include "substmatrix-table.h"
 #include "tree.h"
 #include "scored-sites.h"
+#include "pssm.h"
 
 /****************************************************************************
  *  Calculate the likelihood of a phylogenetic tree at one column 
@@ -58,8 +59,7 @@ int score_sequence_in_alignment(
   int             window_size,
   EVOMODEL_T**    models,
   ARRAY_T*        bg_freqs,
-  MATRIX_T*       pssm,
-  ARRAY_T*        pv_lookup,
+  PSSM_T*         pssm,
   int*            coord_conv_table,
   GAP_SUPPORT_T   gap_support,
   double          gap_cost,
@@ -81,12 +81,10 @@ int bls_score_sequence_in_alignment(
   int             window_size,
   ARRAY_T*        bg_freqs,
   EVOMODEL_T**    models, 
-  MATRIX_T*       pssm,
-  ARRAY_T*        pv_lookup,
+  PSSM_T*         pssm,
   char*           inverse_motif_id,
   EVOMODEL_T**    inverse_models, 
-  MATRIX_T*       inverse_pssm,
-  ARRAY_T*        inverse_pv_lookup,
+  PSSM_T*         inverse_pssm,
   int*            coord_conv_table,
   GAP_SUPPORT_T   gap_support,
   double          gap_cost,
@@ -94,26 +92,6 @@ int bls_score_sequence_in_alignment(
   int          	  distThreshold,
   SCANNED_SEQUENCE_T* scanned_seq
 );
-
-/* 
-int bls_score_sequence_in_alignment(
-  int             ref_seq_index,
-  ALIGNMENT_T*    alignment,
-  char*           motif_id,
-  TREE_T*         tree,
-  int             window_size,
-  EVOMODEL_T**    models,
-  ARRAY_T*        bg_freqs,
-  MATRIX_T*       pssm,
-  ARRAY_T*        pv_lookup,
-  int*            coord_conv_table,
-  GAP_SUPPORT_T   gap_support,
-  double          gap_cost,
-  double          pthresh,
-  SCANNED_SEQUENCE_T* scanned_seq
-);
-
-*/
 
 /*************************************************************************
  *  Build a position specific scoring matrix (PSSM) for an alignment
@@ -125,7 +103,7 @@ int bls_score_sequence_in_alignment(
  *
  *  Caller is responsible for freeing the matrix.
  *************************************************************************/
-MATRIX_T* build_alignment_pssm(
+MATRIX_T* build_alignment_pssm_matrix(
   STRING_LIST_T* seq_names,
   int num_models,
   EVOMODEL_T** models,
@@ -144,6 +122,5 @@ int get_base_from_node(
   char* alphabet,
   int alph_size
 );
-
 
 #endif

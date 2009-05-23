@@ -9,10 +9,14 @@
 #ifndef MHMM_STATE_H
 #define MHMM_STATE_H
 
+// referred to by pssm.h
+typedef struct mhmm MHMM_T;
+
 #include "matrix.h"
 #include "array.h"
-#include "utils.h" // Define PROB_T. 
+#include "utils.h" 	// Define PROB_T. 
 #include "motif.h"	// Needed for MAX_MOTIF_ID_LENGTH
+#include "pssm.h"
 
 // Default pseudocounts for emissions and transitions.
 #define DEFAULT_SPACER_LENGTH  100 // Length of spacer region.
@@ -51,10 +55,10 @@ typedef struct mhmm_state {
   ARRAY_T* emit_odds;    // Odds of emission probability distribution. 
   double   alpha;	 // Effective number of sequences in this motif.
   // In addition, the following fields are only valid at START_MOTIF_STATE.
-  MATRIX_T* pssm;	 // PSSM for motif.
-  MATRIX_T* npssm;	 // PSSM for motif on negative strand.
+  PSSM_T* pssm;		// PSSM for motif.
+  PSSM_T* npssm;	// PSSM for motif on negative strand.
   // In addition, the following fields are only valid if using p-value scoring.
-  ARRAY_T* pvalues;      // Lookup table for p-values.
+  //ARRAY_T* pvalues;      // Lookup table for p-values.
   double min_sig_score;	 // Minimum significant score (pv < p_threshold). 
   double min_pvalue;	 // P-value of largest possible score.
 } MHMM_STATE_T;
@@ -64,7 +68,7 @@ typedef enum {INVALID_HMM, LINEAR_HMM, COMPLETE_HMM, STAR_HMM} HMM_T;
 extern char * HMM_STRS[];
 extern int NUM_HMM_T;
 
-typedef struct mhmm {
+struct mhmm {
   HMM_T          type;          // LINEAR_HMM or COMPLETE_HMM 
   BOOLEAN_T      log_odds;      // Is this HMM in log-odds form? 
   int		 num_motifs;	// Number of motifs in this HMM.
@@ -86,7 +90,7 @@ typedef struct mhmm {
   // mode, so using the hot_states list saves loads of time.
   int*		 hot_states;	// States used in dp.
   int		 num_hot_states;// Number of hot states.
-} MHMM_T;
+};
 
 /************************************************************************
  * Dynamically allocate memory for one motif-based HMM.

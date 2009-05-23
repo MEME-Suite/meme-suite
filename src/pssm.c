@@ -26,19 +26,60 @@
 // 2 gives the best speed.
 static int hash_n = 1;	// The number of characters to hash into 1 for efficiency.
 
+/***********************************************************************
+ * allocate memory for a pssm
+ ***********************************************************************/
+PSSM_T* allocate_pssm(int w, int alphsize){
+  PSSM_T* pssm = mm_malloc(sizeof(PSSM_T));
+
+  pssm->matrix = allocate_matrix(w, alphsize);
+  pssm->w = w;
+  pssm->alphsize = alphsize;
+  pssm->matrix_is_log = FALSE;
+  pssm->matrix_is_scaled = FALSE;
+  pssm->scale = 0;
+  pssm->offset = 0;
+  pssm->range = -1;
+  pssm->pv = NULL;
+  pssm->min_score = 0;
+  pssm->max_score = 0;
+  return pssm;
+}
+
 /**************************************************************************
 *
-*	get_unscaled_score
+*	get_unscaled_pssm_score
 *
 **************************************************************************/
-double get_unscaled_score(
+double get_unscaled_pssm_score(
   double score,
-  int w,
-  double scale,
-  double offset
+  PSSM_T* pssm
 )
 {
-  return scaled_to_raw(score, w, scale, offset);
+  return scaled_to_raw(
+           score, 
+	   get_pssm_w(pssm), 
+           get_pssm_scale(pssm), 
+           get_pssm_offset(pssm)
+    );
+}
+
+/**************************************************************************
+*
+*	get_scaled_pssm_score
+*
+**************************************************************************/
+double get_scaled_pssm_score(
+  double score,
+  PSSM_T* pssm
+)
+{
+  return raw_to_scaled(
+           score, 
+	   get_pssm_w(pssm), 
+           get_pssm_scale(pssm), 
+           get_pssm_offset(pssm)
+    );
 }
 
 /**************************************************************************
@@ -48,14 +89,13 @@ double get_unscaled_score(
 *
 **************************************************************************/
 static double get_min_pvalue(
-  MATRIX_T *pssm,			// The PSSM.
-  ARRAY_T* pv 				// p-value lookup table for PSSM.
+  PSSM_T *pssm 			// The PSSM.
 )
 {
   int i, j;
   int max_score;
-  int r = get_num_rows(pssm);
-  int c = get_num_cols(pssm);
+  int r = pssm->w;
+  int c = pssm->alphsize;
   double min_p_value;
 
   // Get the largest score in each row and sum them.
@@ -69,20 +109,20 @@ static double get_min_pvalue(
     max_score += large;
   }
 
-  min_p_value = get_array_item(max_score, pv);
+  min_p_value = get_array_item(max_score, pssm->pv);
 
   return(min_p_value);
 } /* get_min_pvalue */
 
 /**************************************************************************
 *
-	hash_pssm_col
+	hash_pssm_matrix_pos
 
 	Recursively create a single position of a hashed PSSM.
 
 *
 **************************************************************************/
-static void hash_pssm_pos(
+static void hash_pssm_matrix_pos(
   MATRIX_T *pssm, 		// pssm to hash
   MATRIX_T *hashed_pssm, 	// hashed pssm
   int  pos,			// position in pssm
@@ -102,7 +142,7 @@ static void hash_pssm_pos(
     for (i=0; i<=alen; i++) {		// letters + blank
       // not past right edge of motif and not blank?
       double s = (pos<w && i!=alen) ? get_matrix_cell(pos, i, pssm) : 0;
-      hash_pssm_pos(pssm,
+      hash_pssm_matrix_pos(pssm,
 		    hashed_pssm,
 		    pos+1, 		// position in old pssm
 		    hashed_pos, 	// position working on
@@ -111,38 +151,40 @@ static void hash_pssm_pos(
 		    index*(alen+1)+i);	// hashed alphabet index so far
     } // leter
   }
-} // hash_pssm_col
+} // hash_pssm_matrix_pos
 
 /**************************************************************************
 *
 	hash_pssm
 
-	Create a hashed PSSM where each n columns are combined into
+	Hash a PSSM (in place) where each n columns are combined into
 	a single column on the alphabet hashed to the nth power.
-
-	Returns the newly-allocated hashed pssm.
 *
 **************************************************************************/
-static MATRIX_T* hash_pssm(
-  MATRIX_T* pssm,				// PSSM to hash
-  int n 					// hash n columns to 1
+void hash_pssm(
+  PSSM_T* pssm,				// PSSM to hash
+  int n 				// hash n columns to 1
 )
 {
-  int pos, hashed_pos;
-  int w = get_num_rows(pssm);			// width of pssm
-  int alen = get_num_cols(pssm);		// length of alphabet
+  int w = get_pssm_w(pssm);			// width of pssm
+  int alen = get_pssm_alphsize(pssm);		// length of alphabet
   int hashed_w = (w+n-1)/n;			// width of hashed pssm
   int hashed_alen = pow(alen+1, n) + 1;		// length of hashed alphabet
-  MATRIX_T* hashed_pssm;
 
   // Allocate the hashed PSSM.
-  hashed_pssm = allocate_matrix(hashed_w, hashed_alen);
+  MATRIX_T* pssm_matrix = pssm->matrix;
+  MATRIX_T* hashed_pssm_matrix = allocate_matrix(hashed_w, hashed_alen);
 
+  int pos, hashed_pos;
   for (pos=hashed_pos=0; pos<w; pos+=n, hashed_pos++) {	// position in pssm
-    hash_pssm_pos(pssm, hashed_pssm, pos, hashed_pos, n, 0, 0);
+    hash_pssm_matrix_pos(pssm_matrix, hashed_pssm_matrix, pos, hashed_pos, n, 0, 0);
   } // position in pssm
 
-  return(hashed_pssm);
+  free_matrix(pssm_matrix);
+  pssm->matrix = hashed_pssm_matrix;
+  pssm->w = hashed_w;
+  pssm->alphsize = hashed_alen;
+
 } // hash_pssm
 
 /**************************************************************************
@@ -188,28 +230,28 @@ static int* hash_sequence(
 
 /**************************************************************************
 *
-*	reverse_complement_pssm
+*	reverse_complement_pssm_matrix
 *
-*	Turn a pssm into its own reverse complement.
+*	Turn a pssm matrix into its own reverse complement.
 *
  *************************************************************************/
 void reverse_complement_pssm (
-  MATRIX_T* pssm
+  MATRIX_T* pssm_matrix
 )
 {
   int i;
   ARRAY_T* left_scores;
   ARRAY_T* right_scores;
   ARRAY_T* temp_scores;   // Temporary space during swap.
-  int length = get_num_rows(pssm);
+  int length = get_num_rows(pssm_matrix);
 
   // Allocate space.
   temp_scores = allocate_array(get_alph_size(ALL_SIZE));
 
   // Consider each row (position) in the motif.
   for (i = 0; i < (int)((length+1) / 2); i++) {
-    left_scores = get_matrix_row(i, pssm);
-    right_scores = get_matrix_row(length - (i + 1), pssm);
+    left_scores = get_matrix_row(i, pssm_matrix);
+    right_scores = get_matrix_row(length - (i + 1), pssm_matrix);
 
     // Make a temporary copy of one row.
     copy_array(left_scores, temp_scores);
@@ -219,27 +261,26 @@ void reverse_complement_pssm (
     complement_dna_freqs(temp_scores, right_scores);
   }
   free_array(temp_scores);
-} // reverse_complement_pssm
+} // reverse_complement_pssm_matrix
 
 /**************************************************************************
 *	scale_pssm
 *
-*	Scale and round the scores in a PSSM so that they
-*	are in the range [0...range].
+*	Scale and round the scores in a PSSM so that the score of a word
+*	is in the range [0..w*range].
 *
 *	Returns the scaled PSSM.
 *
 **************************************************************************/
 void scale_pssm(
-  MATRIX_T *pssm,			// The PSSM. (IN/OUT)
-  int range,				// The desired range. (IN) 
-  double *scale_p,			// score scale (OUT) 
-  double *offset_p 			// score offset (OUT)
+  PSSM_T *pssm,			// The PSSM. (IN/OUT)
+  int range 			// The desired range. (IN) 
 )
 {
   int i, j;
-  int r = get_num_rows(pssm);
-  int c = get_num_cols(pssm);
+  MATRIX_T* matrix = pssm->matrix;
+  int r = pssm->w;
+  int c = pssm->alphsize;
   double small = BIG;
   double large = -BIG;
   double scale, offset;
@@ -247,15 +288,15 @@ void scale_pssm(
   // Get the largest and smallest scores in the PSSM.
   for (i=0; i<r; i++) {
     for (j=0; j<c; j++) {
-      double x = get_matrix_cell(i, j, pssm);
+      double x = get_matrix_cell(i, j, matrix);
       small = MIN(small, x);
       large = MAX(large, x);
     }
   }
 
-  // Find offset and scale factors so that PSSM entries will be in
-  // range: [0...range]
-  // To avoid error is entire matrix has equal values (SG, 25th June 2006).
+  // Find offset and scale factors so that PSSM scores for words is in the 
+  // range: [0..w*range]
+  // To avoid error if entire matrix has equal values (SG, 25th June 2006).
   if (large == small) {
     small = large - large;
   }
@@ -265,22 +306,23 @@ void scale_pssm(
   // Scale and round the PSSM entries.
   for (i=0; i<r; i++) {
     for (j=0; j<c; j++) {
-      double x = raw_to_scaled(get_matrix_cell(i, j, pssm), 1, scale, offset);
-      set_matrix_cell(i, j, x, pssm);
+      double x = raw_to_scaled(get_matrix_cell(i, j, matrix), 1, scale, offset);
+      set_matrix_cell(i, j, x, matrix);
     }
   }
 
   // return scale and offset of scores
-  *scale_p = scale;
-  *offset_p = offset;
+  pssm->scale = scale;
+  pssm->offset = offset;
+  pssm->range = range;
 
 } // scale_pssm
 
 /**************************************************************************
 *
-*	get_pdf_lookup
+*	get_pdf_table
 *
-*	Create a lookup table for the pdf.
+*	Compute the pdf of a pssm.
 *
 *	Returns an array of pdf values:
 *		pdf[x] = Pr(score == x)
@@ -291,15 +333,16 @@ void scale_pssm(
 *		2) background model is position-dependent, 0-order Markov
 *
 **************************************************************************/
-static ARRAY_T* get_pdf_lookup(
-  MATRIX_T* pssm,				// The PSSM.
-  int w,					// Width of PSSM.
-  int alen,					// Length of alphabet.
-  int range,					// Range of scores.
-  MATRIX_T* background_pssm			// Background model PSSM.
+static ARRAY_T* get_pdf_table(
+  PSSM_T* pssm,				// The PSSM.
+  MATRIX_T* background_matrix		// Background model PSSM matrix.
 )
 {
   int i, j, k;
+  MATRIX_T* matrix = pssm->matrix;	// The PSSM matrix.
+  int w = pssm->w;		// PSSM width.
+  int alen = pssm->alphsize;	// Alphabet size.
+  int range = pssm->range;	// Maximum score in PSSM.
   int size = w*range+1;
   ARRAY_T* pdf_old = allocate_array(size);
   ARRAY_T* pdf_new = allocate_array(size);
@@ -311,11 +354,11 @@ static ARRAY_T* get_pdf_lookup(
   for (i=0; i<w; i++) {
     int max = i * range;
     // get position dependent background model
-    ARRAY_T* background = get_matrix_row(i, background_pssm);
+    ARRAY_T* background = get_matrix_row(i, background_matrix);
     SWAP(ARRAY_T*, pdf_new, pdf_old)
     for (k=0; k<=max+range; k++) set_array_item(k, 0, pdf_new);
     for (j=0; j<alen; j++) {
-      int s = (int) get_matrix_cell(i, j, pssm);
+      int s = (int) get_matrix_cell(i, j, matrix);
       for(k=0; k<=max; k++) {
         double old = get_array_item(k, pdf_old);
         if (old != 0) {
@@ -332,7 +375,7 @@ static ARRAY_T* get_pdf_lookup(
 
   // Return the pdf.
   return(pdf_new);
-}
+} // get_pdf_table
 
 /**************************************************************************
 *
@@ -340,7 +383,7 @@ static ARRAY_T* get_pdf_lookup(
 *
 *	Create a lookup table for motif scores.
 *
-*	Returns an array of pdf values:
+*	Returns an array of p-values:
 *		pv[x] = Pr(score >= x)
 *	for 0<=x<=range*w.
 *
@@ -349,30 +392,26 @@ static ARRAY_T* get_pdf_lookup(
 *		2) background model is 0-order Markov
 *
 **************************************************************************/
-ARRAY_T* get_pv_lookup(
-  MATRIX_T* pssm,		// The PSSM.
-  int range,			// Maximum score in PSSM.
-  int alen,		        // Alphabet size.
-  ARRAY_T* background		// The background model.
+void get_pv_lookup(
+  PSSM_T* pssm,			// The PSSM.
+  ARRAY_T* background 		// The background model.
 )
 {
   int i;
-  int w = get_num_rows(pssm);
+  int w = pssm->w;		// PSSM width.
+  int alen = pssm->alphsize;	// PSSM alphabet size.
+
+  assert(pssm->range > 0);
 
   // Create a temporary position-dependent background where all positions
   // are the same.
-  MATRIX_T* background_pssm = allocate_matrix(0, get_array_length(background));
-  for (i=0; i<w; i++) grow_matrix(background, background_pssm);
+  MATRIX_T* background_matrix = allocate_matrix(0, get_array_length(background));
+  for (i=0; i<w; i++) grow_matrix(background, background_matrix);
 
-  ARRAY_T* pv = get_pv_lookup_pos_dep(pssm, range, alen, background_pssm);
+  get_pv_lookup_pos_dep(pssm, background_matrix);
 
-  free_matrix(background_pssm);
-
-  // Return pvalue lookup table.
-  return(pv);
-
+  free_matrix(background_matrix);
 } // get_pv_lookup
-
 
 /**************************************************************************
 *
@@ -382,7 +421,7 @@ ARRAY_T* get_pv_lookup(
 *	model is position-dependent and has the same width as the
 *	motif.
 *
-*	Returns an array of pdf values:
+*	Returns an array of p-values:
 *		pv[x] = Pr(score >= x)
 *	for 0<=x<=range*w.
 *
@@ -391,30 +430,31 @@ ARRAY_T* get_pv_lookup(
 *		2) background model is 0-order Markov
 *
 **************************************************************************/
-ARRAY_T* get_pv_lookup_pos_dep(
-  MATRIX_T* pssm,		// The PSSM.
-  int range,			// Maximum score in PSSM.
-  int alen,		        // Alphabet size.
-  MATRIX_T* background_pssm 	// The background model PSSM.
+void get_pv_lookup_pos_dep(
+  PSSM_T* pssm,			// The PSSM.
+  MATRIX_T* background_matrix  	// The background model PSSM matrix.
 )
 {
   int i;
-  int w = get_num_rows(pssm);
+  int w = pssm->w;		// PSSM width.
+  int range = pssm->range;	// Maximum score in PSSM.
   int size = w*range+1;
-  ARRAY_T* pv;
+
+  // Free any old pv array.
+  if (pssm->pv != NULL) { free_array(pssm->pv); }
 
   // Get the pdf.
-  pv = get_pdf_lookup(pssm, w, alen, range, background_pssm);
+  ARRAY_T* pv = pssm->pv = get_pdf_table(pssm, background_matrix);
 
   // Get 1-cdf from the pdf.
   for (i=size-2; i>=0; i--) {
-    double p = get_array_item(i, pv) + get_array_item(i+1, pv);
+    double p_iplus1 = get_array_item(i+1, pv);
+    double p_i = get_array_item(i, pv);
+    double p = p_i + p_iplus1;
     set_array_item(i, MIN(1.0, p), pv);
+    if (pssm->max_score==0 && p_iplus1 > 0) pssm->max_score = i+1; 
+    if (p_i > 0) pssm->min_score = i;
   }
-
-  // Return pvalue lookup table.
-  return(pv);
-
 } // get_pv_lookup_pos_dep
 
 /************************************************************************
@@ -432,40 +472,43 @@ static void set_up_pssm_and_pvalue(
   int i;
   int i_motif = the_hmm->states[i_state].i_motif;	// Name of motif.
   MHMM_STATE_T *start_state = the_hmm->states + i_state;// Starting state of motif.
-  MATRIX_T* hashed_pssm;
 
   //
   // Create the PSSM for the motif, storing it in the first state.
   //
+  MATRIX_T* pssm_matrix = NULL;
   for (i=0; i<the_hmm->num_states; i++) { 	// state
     MHMM_STATE_T* state = the_hmm->states + i;	// Current state.
     if (state->type == START_MOTIF_STATE && state->i_motif == i_motif) {
-      start_state->pssm = allocate_matrix(state->w_motif, get_alph_size(ALL_SIZE));
-      set_matrix_row(state->i_position, state->emit_odds, start_state->pssm);
+      pssm_matrix = allocate_matrix(state->w_motif, get_alph_size(ALL_SIZE));
+      set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
     } else if (state->type == MID_MOTIF_STATE && state->i_motif == i_motif) {
-      set_matrix_row(state->i_position, state->emit_odds, start_state->pssm);
+      set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
     } else if (state->type == END_MOTIF_STATE && state->i_motif == i_motif) {
-      set_matrix_row(state->i_position, state->emit_odds, start_state->pssm);
+      set_matrix_row(state->i_position, state->emit_odds, pssm_matrix);
     }
   } // state
+  // Created unscaled pssm with no p-valuve table.
+  start_state->pssm = build_matrix_pssm(pssm_matrix, NULL, 0);
 
   //
   // Scale PSSM and get p-value lookup table.
   //
   if (p_threshold > 0) {
+
     // Convert background to non-log form.
     ARRAY_T *background = allocate_array(get_array_length(the_hmm->background));
     convert_to_from_log_array(FALSE, the_hmm->background, background);
-    double scale, offset;
-    scale_pssm(start_state->pssm, PSSM_RANGE, &scale, &offset);
-    start_state->pvalues = get_pv_lookup(
+
+    // Scale pssm and get p-value table.
+    scale_pssm(start_state->pssm, PSSM_RANGE);
+    get_pv_lookup(
       start_state->pssm,
-      PSSM_RANGE,
-      get_alph_size(ALPH_SIZE),
       background
     );
+
     // Check that p_threshold is not too small.
-    start_state->min_pvalue = get_min_pvalue(start_state->pssm, start_state->pvalues);
+    start_state->min_pvalue = get_min_pvalue(start_state->pssm);
     if (start_state->min_pvalue > p_threshold) {
       if (allow_weak_motifs) {
 	fprintf(stderr,
@@ -477,7 +520,7 @@ static void set_up_pssm_and_pvalue(
       }
     }
     // Find minimum motif score whose p-value is < p_threshold.
-    for (i=0; get_array_item((int) i, start_state->pvalues) > p_threshold; i++);
+    for (i=0; get_array_item((int) i, start_state->pssm->pv) > p_threshold; i++);
     start_state->min_sig_score = i-1;
     free_array(background);
   }
@@ -486,21 +529,16 @@ static void set_up_pssm_and_pvalue(
   // Create PSSM for negative strand.
   //
   if (use_both_strands) {
-    start_state->npssm = allocate_matrix(
-      get_num_rows(start_state->pssm),
-      get_num_cols(start_state->pssm)
-    );
-    copy_matrix(start_state->pssm, start_state->npssm);
-    reverse_complement_pssm(start_state->npssm);
+    reverse_complement_pssm(pssm_matrix);
+    start_state->npssm = build_matrix_pssm(pssm_matrix, NULL, 0);
   }
+  free_matrix(pssm_matrix);
 
   //
   // Create a hashed PSSM for faster scanning.
   //
   if (hash_n > 1) {
-    hashed_pssm = hash_pssm(start_state->pssm, hash_n);
-    free_matrix(start_state->pssm);
-    start_state->pssm = hashed_pssm;
+    hash_pssm(start_state->pssm, hash_n);
   }
 
 } // set_up_pssm_and_pvalue
@@ -596,9 +634,9 @@ static void compute_motif_scores (
 {
   int i, j, k;
   int length = seq_length;				// Length of sequence.
-  MATRIX_T* pssm = the_hmm->states[i_state].pssm;	// PSSM for motif.
+  MATRIX_T* pssm_matrix = the_hmm->states[i_state].pssm->matrix;	// PSSM for motif.
   int w = the_hmm->states[i_state].w_motif;		// The motif width.
-  ARRAY_T* pv = the_hmm->states[i_state].pvalues;	// Lookup table for p-values.
+  ARRAY_T* pv = the_hmm->states[i_state].pssm->pv;	// Lookup table for p-values.
   double min_sig_score = the_hmm->states[i_state].min_sig_score; // Smallest significant score.
   double off = use_pvalues? my_log2(p_threshold) : 0;	// Convert p_threshold to bits.
 
@@ -617,7 +655,7 @@ static void compute_motif_scores (
     // k : position in hashed pssm.
     // seq[j] : letter in hashed sequence.
     for (j=k=0; j<w; j+=hash_n, k++, seq+=hash_n) {
-      score += get_matrix_cell(k, *seq, pssm);
+      score += get_matrix_cell(k, *seq, pssm_matrix);
     }
     if (use_pvalues) {
       score = (score>min_sig_score) ? off-my_log2(get_array_item((int) score, pv)) : off;
@@ -687,47 +725,40 @@ void compute_motif_score_matrix(
   if (hash_n>1) myfree(hashed_sequence);
 } // compute_motif_score_matrix
 
-
-/*************************************************************************
- * Convert a motif in place to a scaled, log-odds PSSM
- * with a p-value lookup table.
- *************************************************************************/
-void convert_motif_to_pssm_in_place(
-  MOTIF_T* motif,			// motif
-  ARRAY_T* bg_freqs,			// background frequencies
-  int pssm_range 			// range of scaled pssm [0, pssm_range]
-)
-{
-  MATRIX_T* pssm = build_motif_pssm(motif, bg_freqs);
-  double scale, offset;
-  scale_pssm(pssm, pssm_range, &scale, &offset);
-  free_matrix(motif->freqs);
-  motif->freqs = pssm;
-  //motif->pv_lookup = 
-   // get_pv_lookup(pssm, pssm_range, get_num_cols(pssm), bg_freqs);
-} // convert_motif_to_pssm_in_place
-
 /*************************************************************************
  *  Build a Position Specific Scoring Matrix (PSSM) for a motif.
  *  The matrix will contain one row for each position in the motif
  *  and one column for each possible nucleotide.
+ *  The matrix will be log likelihood ratio (or likelihood ratio)
+ *  and be scaled to the scores will be in the range [0..w*range].
+ *  The PSSM object will contain the score and offset as well as
+ *  the p-value lookup table.
  *
- *  Caller is responsible for freeing the matrix.
+ *  Caller is responsible for freeing the PSSM.
  *************************************************************************/
-MATRIX_T* build_motif_pssm(
-  MOTIF_T* motif,
-  ARRAY_T* bg_freqs
+PSSM_T* build_motif_pssm(
+  MOTIF_T* motif,	// motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs,	// background frequencies b_a for pssm (IN)
+  ARRAY_T* pv_bg_freqs,	// background frequencies b_a for p-values (IN)
+  int range,		// range of scaled scores is [0..w*range]
+  BOOLEAN_T no_log 	// make likelihood ratio pssm
 )
 {
   assert(motif != NULL);
   assert(bg_freqs != NULL);
+  assert(pv_bg_freqs != NULL);
+  assert (range > 0);
 
   const int alph_size = get_alph_size(ALPH_SIZE);
-  const int num_motif_positions = get_num_rows(motif->freqs);
+  const int w = get_num_rows(motif->freqs);
 
-  MATRIX_T* pssm = allocate_matrix(num_motif_positions, alph_size);
+  PSSM_T* pssm = allocate_pssm(w, alph_size);
+  pssm->matrix_is_log = TRUE;
+  pssm->matrix_is_scaled = TRUE;
 
   // Process in column major order to avoid re-calculating bg_likelihood
+  MATRIX_T* saved_pssm_matrix = NULL;
+  if (no_log) saved_pssm_matrix = allocate_matrix(get_num_rows(pssm->matrix), get_num_cols(pssm->matrix));
   double total_bg_likelihood = 0.0;
   double total_fg_likelihood = 0.0;
   int alph_index;
@@ -736,21 +767,283 @@ MATRIX_T* build_motif_pssm(
     total_bg_likelihood += bg_likelihood;
     int motif_position_index;
     for (motif_position_index = 0;
-      motif_position_index < num_motif_positions;
+      motif_position_index < w;
       motif_position_index++) {
       double fg_likelihood =
         get_matrix_cell(motif_position_index, alph_index, motif->freqs);
       total_fg_likelihood += fg_likelihood;
-      double log_odds = my_log2(fg_likelihood / bg_likelihood);
+      double odds = fg_likelihood / bg_likelihood;
       // Caution: we're avoiding the overhead of a function call here
       // by operating directly on the matrix data structure.
-      pssm->rows[motif_position_index]->items[alph_index] = log_odds;
+      if (no_log) saved_pssm_matrix->rows[motif_position_index]->items[alph_index] = odds;
+      pssm->matrix->rows[motif_position_index]->items[alph_index] = my_log2(odds);
     }
   }
 
+  // Check the input.
   const double epsilon = 0.001;
   assert((total_bg_likelihood - 1.0) < epsilon);
-  assert((total_fg_likelihood - (double) num_motif_positions) < epsilon);
+  assert((total_fg_likelihood - (double) w) < epsilon);
+  
+  // Scale the pssm and set the scale and offset in the PSSM object.
+  scale_pssm(pssm, range);  
+
+  // Get the p-value lookup table for the scaled, log version of the PSSM. 
+  get_pv_lookup(pssm, pv_bg_freqs);
+
+  // Use unscaled matrix for scoring?
+  if (no_log) { 
+    copy_matrix(saved_pssm_matrix, pssm->matrix);
+    free_matrix(saved_pssm_matrix);
+  }
 
   return pssm;
 } // build_motif_pssm
+
+/***********************************************************************
+ * create pssm from a scoring matrix
+ *
+ *	Builds a PSSM from a matrix.
+ *	Scales it if range > 0;
+ *	Computes the distribution if bg_freqs is not NULL.
+ *
+ ***********************************************************************/
+PSSM_T* build_matrix_pssm(
+  MATRIX_T* matrix,	// pssm matrix (IN)
+  ARRAY_T* bg_freqs,	// background frequencies b_a (IN)
+  int range 		// range of scaled scores is [0..w*range] (IN)
+)
+{
+  assert(matrix != NULL);
+
+  int w = get_num_rows(matrix);
+  int alph_size = get_num_cols(matrix);
+
+  // create the pssm
+  PSSM_T* pssm = allocate_pssm(w, alph_size);
+  pssm->matrix_is_log = TRUE;
+  copy_matrix(matrix, pssm->matrix);
+
+  // Scale the pssm and set the scale and offset in the PSSM object.
+  if (range > 0) {
+    scale_pssm(pssm, range);  
+  }
+
+  // Get the pv lookup table if background given.
+  if (bg_freqs != NULL) {
+    get_pv_lookup(pssm, bg_freqs);
+  }
+
+  return(pssm);
+} // build_matrix_pssm
+
+/**********************************************************************
+ average_two_pvs() 
+
+ Compute the pv distribution for the average of two distributions.
+ Distributions are in two rows of the pssm_pair's n_pv_lookup table.
+ **********************************************************************/
+ARRAY_T* average_two_pvs(
+  PSSM_PAIR_T* pssm_pair,		// pssms for pos and neg motifs
+  int r1,				// row with first pv distr.
+  int r2 				// row with second pv distr.
+)
+{
+  MATRIX_T* n_pv_lookup = pssm_pair->n_pv_lookup;	// pv(log2(n), score) table
+  ARRAY_T* scaled_to_ama = pssm_pair->scaled_to_ama;	// precomputed map
+  PSSM_T* pssm = pssm_pair->pos_pssm;
+  int w = pssm->w;			// width of pssms
+  double scale = pssm->scale;		// scale of pssms
+  double offset = pssm->offset;		// offset of pssms
+  int min_score = pssm->min_score;
+
+  // create space for new distribution
+  int ncols = get_num_cols(n_pv_lookup);// number of possible scores
+  ARRAY_T* new_pv = allocate_array(ncols);
+
+  int s1, s2;		// scaled log scores
+  for (s1=min_score; s1<ncols-1; s1++) {
+    //for (s2=min_score; s2<ncols-1; s2++) {
+    // Only do above the diagonal to save time if convolving a row with itself.
+    for (s2 = (r1==r2 ? s1 : min_score); s2<ncols-1; s2++) {
+      // get probability (pdf) of scaled score in row r1
+      double p1 = get_matrix_cell(r1, s1, n_pv_lookup) - get_matrix_cell(r1, s1+1, n_pv_lookup); 
+      // get probability (pdf) of scaled score in row r2
+      double p2 = get_matrix_cell(r2, s2, n_pv_lookup) - get_matrix_cell(r2, s2+1, n_pv_lookup); 
+      // convert scaled log scores to ama scores
+      double ama1 = get_array_item(s1, scaled_to_ama);
+      double ama2 = get_array_item(s2, scaled_to_ama);
+      // average the two ama scores
+      double ama = (ama1 + ama2)/2;
+      // convert new ama score to scaled log score
+      int s = raw_to_scaled(my_log2(ama), w, scale, offset);
+      assert(s < ncols);
+      // Add the joint probability to the new PDF.
+      // Double it for all elements not on the diagonal if convolving
+      // a row with itself.
+      double joint = (r1 == r2 && s1 != s2) ? 2*p1*p2 : p1*p2;
+      double sum = get_array_item(s, new_pv) + joint;
+      set_array_item(s, sum, new_pv);
+    }
+  }
+  // Convert the PDF to 1-CDF (p-values)
+  //printf("pdf: irow %d\n", irow);
+  //print_array(new_pv, 8, 6, TRUE, stdout);
+  int s;
+  for (s=ncols-2; s>=min_score; s--) {
+    double p_splus1 = get_array_item(s+1, new_pv);
+    double p_s = get_array_item(s, new_pv);
+    double p = p_s + p_splus1;
+    set_array_item(s, MIN(1.0, p), new_pv);
+  }
+
+  return(new_pv);
+}
+
+/**********************************************************************
+  get_ama_pv()
+
+  Get the pv of an AMA score.
+  Builds the pv tables for AMA scores "on the fly" from the
+  pv tables for scaled, log likelihood ratio scores stored in the pssms.
+ **********************************************************************/
+double get_ama_pv(
+  double ama_score,			// average likelihood ratio score
+  int seqlen,				// length of sequence scanned
+  PSSM_PAIR_T* pssm_pair		// pssms for pos and neg motifs
+)
+{
+  assert(ama_score >= 0);
+  assert(seqlen > 0);
+  assert(pssm_pair != NULL);
+
+  PSSM_T* pos_pssm = pssm_pair->pos_pssm;
+  PSSM_T* neg_pssm = pssm_pair->neg_pssm;
+  assert(pos_pssm != NULL);
+  int w = pos_pssm->w;				// width of pssm
+  double scale = pos_pssm->scale;
+  double offset = pos_pssm->offset;
+  int ncols = get_array_length(pos_pssm->pv);	// number of possible scores
+
+  // Make sure pssms are compatible.
+  if (neg_pssm != NULL) assert(scale == neg_pssm->scale);
+  if (neg_pssm != NULL) assert(offset == neg_pssm->offset);
+
+  // Convert score to scaled average likelihood ratio score.
+  double log_odds = my_log2(ama_score);
+  int scaled_score = get_scaled_pssm_score(log_odds, pos_pssm);
+  assert(scaled_score < ncols);
+
+  // Get number of pssm scores in average. 
+  int n = seqlen - w + 1;		// number of scores in average
+  double log_n = my_log2(n);
+  int min_log_n = floor(log_n);		// 2**min_log_n <= n
+  double rem_log_n = log_n - min_log_n;	// remainder
+  int max_log_n = rem_log_n > 0 ? min_log_n+1 : min_log_n;
+
+  // The pv lookup table for the average of n scores will be
+  // in row log_2(n), for n=1, 2, 4, ...
+
+  // First time thru?  Create lookup table for n=1.
+  // Set lookup table for converting scaled scores to ama scores.
+  if (!pssm_pair->n_pv_lookup) {
+    // First precalculate scaled to ama score conversion table for speed.
+    pssm_pair->scaled_to_ama = allocate_array(ncols);
+    int s;
+    for (s=0; s<ncols; s++) {
+      set_array_item(s, EXP2(scaled_to_raw(s, w, scale, offset)), pssm_pair->scaled_to_ama);
+    }
+    // Now create the first row (pv for n=1)
+    if (verbosity > NORMAL_VERBOSE) {
+      fprintf(stderr, "Creating pv table for n= %d (%d)\n", 1, 0);
+    }
+    if (neg_pssm) {			// Average pos and neg distributions
+      pssm_pair->n_pv_lookup = allocate_matrix(2, ncols);
+      set_matrix_row(0, pos_pssm->pv, pssm_pair->n_pv_lookup);
+      set_matrix_row(1, neg_pssm->pv, pssm_pair->n_pv_lookup);
+      ARRAY_T* new_pv = average_two_pvs(pssm_pair, 0, 1);
+      remove_matrix_row(1, pssm_pair->n_pv_lookup);
+      set_matrix_row(0, new_pv, pssm_pair->n_pv_lookup);
+    } else {				// Use positive distribution
+      pssm_pair->n_pv_lookup = allocate_matrix(1, ncols);
+      set_matrix_row(0, pos_pssm->pv, pssm_pair->n_pv_lookup);
+    }
+  }
+
+  // Does matrix contain the lookup table for the current n?
+  int nrows = get_num_rows(pssm_pair->n_pv_lookup);
+  if (nrows <= max_log_n) {
+    MATRIX_T* n_pv_lookup = pssm_pair->n_pv_lookup;
+    // Create pv lookup tables for n up to 2**max_log_n.
+    int irow;
+    for (irow=nrows; irow<=max_log_n; irow++) {
+      // Create the next pv_table for n = 2**irow by convolving the pdf for irow-1 with itself.
+      if (verbosity > NORMAL_VERBOSE) {
+        fprintf(stderr, "Creating pv table for n= %d (%d)\n", (int) pow(2,irow), irow);
+      }
+      ARRAY_T* new_pv = average_two_pvs(pssm_pair, irow-1, irow-1);
+      // Add new row to n_pv_lookup matrix.
+      grow_matrix(new_pv, n_pv_lookup);
+    }
+  }
+
+  // Compute the p-value as the weighted average of pvalues for min_log_n and max_log_n samples.
+  double pv1 = get_matrix_cell(min_log_n, scaled_score, pssm_pair->n_pv_lookup);
+  double pv2 = get_matrix_cell(max_log_n, scaled_score, pssm_pair->n_pv_lookup);
+  double pv = (1-rem_log_n)*pv1 + rem_log_n*pv2;
+ 
+  return(pv); 
+}
+
+/**********************************************************************
+  create_pssm_pair()
+
+  Note: Keeps pointers to PSSMs in the object, so they get freed
+  when it does.
+ **********************************************************************/
+PSSM_PAIR_T* create_pssm_pair(
+  PSSM_T* pos_pssm,		// positive strand pssm
+  PSSM_T* neg_pssm 		// negative strand pssm
+)
+{
+  PSSM_PAIR_T* pssm_pair = mm_malloc(sizeof(PSSM_PAIR_T));
+
+  pssm_pair->pos_pssm = pos_pssm; 
+  pssm_pair->neg_pssm = neg_pssm; 
+  pssm_pair->n_pv_lookup = NULL;
+  pssm_pair->scaled_to_ama = NULL;
+
+  return(pssm_pair);
+}
+
+/**********************************************************************
+  free_pssm_pair()
+
+  Note: Frees the PSSMs.
+ **********************************************************************/
+void free_pssm_pair(
+  PSSM_PAIR_T* pssm_pair
+)
+{
+  free_pssm(pssm_pair->pos_pssm);
+  free_pssm(pssm_pair->neg_pssm);
+  free_matrix(pssm_pair->n_pv_lookup);
+  free_array(pssm_pair->scaled_to_ama);
+}
+
+/**************************************************************************
+ * Free a given PSSM.
+ **************************************************************************/
+void free_pssm(
+  PSSM_T* pssm
+)
+{
+  if (pssm == NULL) {
+    return;
+  }
+
+  free_matrix(pssm->matrix);
+  free_array(pssm->pv);
+
+  myfree(pssm);
+} // free_pssm

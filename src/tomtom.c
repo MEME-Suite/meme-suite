@@ -155,7 +155,7 @@ static char *create_logo(
 **************************************************************************/
 void get_pv_lookup_new
   (
-   MATRIX_T* pssm,			// The PSSM.
+   MATRIX_T* pssm_matrix,		// The PSSM.
    int alen,				// Length of alphabet.
    int range,				// Range of scores.
    ARRAY_T* background,			// Background model (uniform).
@@ -165,7 +165,7 @@ void get_pv_lookup_new
 {
 
   int i, j, k;
-  int w = get_num_rows(pssm);		// Width of PSSM.
+  int w = get_num_rows(pssm_matrix);	// Width of PSSM.
   int size = w*range+1;
   int start;				// Starting query motif column
   int address_index = 0;		// next free position in matrix
@@ -173,7 +173,6 @@ void get_pv_lookup_new
   ARRAY_T* pdf_new = allocate_array(size);
 
   // Compute pv tables for groups of motif columns [start...]
-  //for (start=0; start<w; start++) {
   for (start=w-1; start>=0; start--) {
 
     // Compute the pdf recursively.
@@ -184,7 +183,7 @@ void get_pv_lookup_new
       SWAP(ARRAY_T*, pdf_new, pdf_old)
       for (k=0; k<=max+range; k++) set_array_item(k, 0, pdf_new);
       for (j=0; j<alen; j++) {
-	int s = (int) get_matrix_cell(start+i, j, pssm);
+	int s = (int) get_matrix_cell(start+i, j, pssm_matrix);
 	for(k=0; k<=max; k++) {
 	  double old = get_array_item(k, pdf_old);
 	  if (old != 0) {
@@ -207,11 +206,6 @@ void get_pv_lookup_new
 
       // copy the pv lookup table into the lookup matrix
       set_matrix_row(address_index, pv, pv_lookup_matrix);
-      //for(ii=0; ii<get_array_length(pv); ii++){
-//	set_matrix_cell(address_index, ii,
-//			get_array_item(ii, pv),
-//			pv_lookup_matrix);
- //     }
       free_array(pv);
 
       // Store the location of this pv lookup table in the reference array
@@ -1593,8 +1587,15 @@ int main(int argc, char *argv[])
     }/* Parsing all targets for the query done. */
 
     /* Scale the pssm */
-    double scale, offset;
-    scale_pssm(all_columnwise_scores, BINS, &scale, &offset);
+    PSSM_T* pssm = build_matrix_pssm(
+      all_columnwise_scores,	// matrix
+      NULL,		// don't compute pv lookup table
+      BINS 		// range
+    );
+    // Bad--exposing internals of PSSM object.
+    // Get the scaled pssm matrix and throw away the pssm object.
+    SWAP (MATRIX_T *, pssm->matrix, all_columnwise_scores);
+    free_pssm(pssm);
 
     /* Compute the pvalue distributions */
     int num_pv_lookup_array;		// w * (w+1) / 2

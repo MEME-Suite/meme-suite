@@ -1,5 +1,9 @@
 #ifndef PSSM_H
 #define PSSM_H
+
+// referred to by mhmm-state.h
+typedef struct pssm PSSM_T;
+
 #include "mhmm-state.h"
 
 //
@@ -13,8 +17,16 @@
 #define scaled_to_raw(x,w,scale,offset) (((x)/(scale)) + ((w)*(offset)))
 #define raw_to_scaled(x,w,scale,offset) (nint(((x) - ((w)*offset)) * (scale)))
 
+#define get_pssm_w(pssm) ((pssm)->w)
+#define get_pssm_alphsize(pssm) ((pssm)->alphsize)
+#define get_pssm_scale(pssm) ((pssm)->scale)
+#define get_pssm_offset(pssm) ((pssm)->offset)
+#define get_pssm_pv_length(pssm) (get_array_length((pssm)->pv))
+#define get_pssm_pv(score, pssm) (get_array_item(score, (pssm)->pv))
+#define get_pssm_score(row, col, pssm) (get_matrix_cell((row), (col), (pssm)->matrix))
+
 //
-// Integral PSSM
+// PSSM
 //
 // This object was created for AMA because the "scale" and "offset"
 // parameters need to be stored with each PSSM, but were 
@@ -22,36 +34,35 @@
 // that use PSSMs, since their scale and offset can differ, and their
 // cdfs and pdfs should be kept with them.
 //
-typedef struct pssm_t {
-  MATRIX_T *pssm;	// The actual PSSM.
+struct pssm {
+  MATRIX_T *matrix;	// The PSSM score matrix.
+  int w;		// Width of PSSM.
+  int alphsize;		// Wize of PSSM alphabet.
+  BOOLEAN_T matrix_is_log;	// True if matrix is log likelihood ratio.
+  BOOLEAN_T matrix_is_scaled;	// True if matrix is scaled.
   double scale;		// Scale factor for scores.
   double offset;	// Offset for scores.
-  BOOLEAN_T is_log;	// True if log-odds.
-  ARRAY_T *cdf;		// Cumulative distribution function for scores.
-  ARRAY_T *pdf;		// Probability distribution function for scores.
-} PSSM_T;
+  int range;		// Scaled scores in range [0..range].
+  ARRAY_T *pv;		// P-value lookup table for scores.
+  int min_score;	// Smallest index with non-zero pdf.
+  int max_score;	// Largest index with non-zero pdf.
+};
 
-/************************************************************************
- * Given a model in log format:
- * 	1) Create a PSSM for each motif and attach it to the first state
- *	   of that motif.
- *	2) Create a PSSM for the reverse complement of each motif and
- *     	   attach it to the first state of that motif, if requested.
- *	3) Create a p-value lookup table for match scores to each motif,
- *	   and attach it to the first state of that motif.
- *
- * The PSSM is scaled so that match scores to the motif are in the 
- * range [0..w*range], where w is the width of the motif.
- *
- * If hash_n > 1, the PSSM is hashed to combine hash_n letters into 1
- * for speed in computing match scores.
- *
- * Also, set up the list of "hot" states for faster DP in motif-scoring mode.
- *
- * The PSSM(s) and p-value lookup table are allocated here and must be freed 
- * by the caller.
- *
- *************************************************************************/
+//
+// PSSM_PAIR
+//
+// PSSMs for the negative and positive DNA motifs.
+//
+typedef struct pssm_pair {
+  PSSM_T* pos_pssm;		// positive strand PSSM
+  PSSM_T* neg_pssm;		// negative strand PSSM 
+  // Stuff below here is for AMA:
+  // The pv lookup table for the average of n scores will be
+  // in row log_2(n), for n=1, 2, 4, ...
+  MATRIX_T* n_pv_lookup;	// pv[nsamples, score] lookup table
+  ARRAY_T* scaled_to_ama;	// for speed
+} PSSM_PAIR_T;
+
 void set_up_pssms_and_pvalues (
   BOOLEAN_T motif_scoring,		// Motif scoring?
   double p_threshold,			// Scale/offset PSSM and create table if > 0
@@ -60,11 +71,6 @@ void set_up_pssms_and_pvalues (
   MHMM_T*  the_hmm                      // The HMM.
 );
 
-/**************************************************************************
- * Compute a matrix, for a given sequence, of motif scores w.r.t. each
- * sequence position.  The matrix may be pre-allocated, and it will
- * grow if necessary.
- **************************************************************************/
 void compute_motif_score_matrix
   (BOOLEAN_T  use_pvalues,	// Returns scores as p-values, not log-odds.
    double     p_threshold,	// Divide p-values by this.
@@ -73,87 +79,66 @@ void compute_motif_score_matrix
    MHMM_T*    the_hmm,
    MATRIX_T** motif_score_matrix);
 
-/**************************************************************************
-*	scale_pssm
-*
-*	Scale and round the scores in a PSSM so that they
-*	are in the range [0...range].
-*
-*	Returns the scaled PSSM. 
-*
-**************************************************************************/
 void scale_pssm(
-  MATRIX_T *pssm,                       // The PSSM. (IN/OUT)
-  int range,                            // The desired range. (IN)   
-  double *scale_p,                      // score scale (OUT) 
-  double *offset_p                      // score offset (OUT)
+  PSSM_T *pssm,			// The PSSM. (IN/OUT)
+  int range			// The desired range. (IN)   
 );
 
-/**************************************************************************
-*
-*       get_pv_lookup_pos_dep
-*
-*       Create a lookup table for motif scores where the background
-*       model is position dependent and has the same width as the
-*       motif.
-*
-*       Returns an array of pdf values:
-*               pv[x] = Pr(score >= x)
-*       for 0<=x<=range*w.
-*
-*       Assumes:
-*               1) motif scores are non-negative, integral
-*               2) background model is 0-order Markov
-*
-**************************************************************************/
-ARRAY_T* get_pv_lookup_pos_dep(
-  MATRIX_T* pssm,               // The PSSM.
-  int range,                    // Maximum score in PSSM.
-  int alen,                     // Alphabet size.
-  MATRIX_T* background_pssm     // The background model PSSM.
+void get_pv_lookup_pos_dep(
+  PSSM_T* pssm,			// The PSSM.
+  MATRIX_T* background_matrix 	// The background model PSSM matrix.
 );
 
-/**************************************************************************
-*
-*	get_pv_lookup
-*
-*	Create a lookup table for motif scores.
-*
-*	Returns an array of pdf values:
-*		pv[x] = Pr(score >= x)
-*	for 0<=x<=range*w.
-*
-*	Assumes:
-*		1) motif scores are non-negative, integral
-*		2) background model is 0-order Markov
-*
-**************************************************************************/
-ARRAY_T* get_pv_lookup(
-  MATRIX_T* pssm,		// The PSSM.
-  int range,			// Maximum score in PSSM.
-  int alen,		        // Alphabet size.
+void get_pv_lookup(
+  PSSM_T* pssm,			// The PSSM.
   ARRAY_T* background		// The background model.
 );
 
-double get_unscaled_score(
+double get_unscaled_pssm_score(
   double score,
-  int w,
-  double scale,
-  double offset
+  PSSM_T* pssm
 );
 
-MATRIX_T* build_motif_pssm(
-  MOTIF_T* motif,
-  ARRAY_T* bg_freqs
+double get_scaled_pssm_score(
+  double score,
+  PSSM_T* pssm
 );
 
-/*************************************************************************
- * Convert a motif in place to a scaled, log-odds PSSM
- * with a p-value lookup table.
- *************************************************************************/
-void convert_motif_to_pssm_in_place(
-  MOTIF_T* motif,                       // motif
-  ARRAY_T* bg_freqs,                    // background frequencies
-  int pssm_range                        // range of scaled pssm [0, pssm_range]
+PSSM_T* build_motif_pssm(
+  MOTIF_T* motif,       // motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs,    // background frequencies b_a for motif (IN)
+  ARRAY_T* pv_bg_freqs, // background frequencies b_a for p-values (IN)
+  int range,            // range of scaled scores is [0..w*range]
+  BOOLEAN_T get_pdf     // get the PDF rather than the p-value lookup table
+);
+
+PSSM_T* build_matrix_pssm(
+  MATRIX_T* matrix,     // pssm matrix (IN)
+  ARRAY_T* bg_freqs,    // background frequencies b_a (IN)
+  int range             // range of scaled scores is [0..w*range] (IN)
+);
+
+double get_ama_pv(
+  double ama_score,                     // average likelihood ratio score
+  int seqlen,                           // length of sequence scanned
+  PSSM_PAIR_T* pssm_pair                // pssms for pos and neg motifs
+);
+
+PSSM_PAIR_T* create_pssm_pair(
+  PSSM_T* pos_pssm,		// positive strand pssm
+  PSSM_T* neg_pssm 		// negative strand pssm
+);
+
+void free_pssm_pair(
+  PSSM_PAIR_T *pssm_pair
+);
+
+PSSM_T* allocate_pssm(
+  int w, 
+  int alphsize
+);
+
+void free_pssm(
+  PSSM_T* pssm
 );
 #endif

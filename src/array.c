@@ -437,12 +437,17 @@ static int sort_compare
   ATYPE num1 = *((ATYPE*)elem1);
   ATYPE num2 = *((ATYPE*)elem2);
 
-  if (num1 < num2) {
+  if (num1 < num2) {		// less
     return(-1);
-  } else if (num1 > num2) {
+  } else if (num1 > num2) {	// greater
+    return(1);
+  } else if (elem1 < elem2) {	// break ties
+    return(-1);
+  } else if (elem1 > elem2) {	// break ties
     return(1);
   }
-  return(0);
+    
+  return(0);			// identical
 }
 
 static int reverse_sort_compare
@@ -452,12 +457,22 @@ static int reverse_sort_compare
   ATYPE num1 = *((ATYPE*)elem1);
   ATYPE num2 = *((ATYPE*)elem2);
 
-  if (num1 > num2) {
-    return(-1);
-  } else if (num1 < num2) {
+  if (num1 < num2) {		// less
     return(1);
+  } else if (num1 > num2) {	// greater
+    return(-1);
+  } else if (elem1 < elem2) {	// break ties
+    return(1);
+  } else if (elem1 > elem2) {	// break ties
+    return(-1);
   }
   return(0);
+
+  //if (num1 > num2) {
+   // return(-1);
+  //} else if (num1 < num2) {
+   // return(1);
+  //}
 }
 
 void sort_array

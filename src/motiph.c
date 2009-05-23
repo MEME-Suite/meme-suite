@@ -507,17 +507,12 @@ int main(int argc, char *argv[]) {
       use_halpern_bruno
     );
 
-    MATRIX_T* pssm = NULL;
+    PSSM_T* pssm = NULL;
     ARRAY_T* alignment_col_freqs = NULL;
-    ARRAY_T* pv_lookup = NULL;
     OBJECT_LIST_T* pssm_list = new_object_list(equal_string_lists,
 					       (void*)copy_string_list,
 					       free_string_list,
-					       free_matrix);
-    OBJECT_LIST_T* pv_lookup_list = new_object_list(equal_string_lists,
-						    (void*)copy_string_list,
-						    free_string_list,
-						    free_array);
+					       free_pssm);
 
     SCORED_SITES_T* site_list = new_scored_sites();
 
@@ -528,11 +523,9 @@ int main(int argc, char *argv[]) {
     /* -------------------------------------------------------------*/
     MOTIF_T* inverse_motif = NULL;
     EVOMODEL_T** inverse_models = NULL;
-    MATRIX_T* inverse_pssm = NULL;
     ARRAY_T* inverse_alignment_col_freqs = NULL;
-    ARRAY_T* inverse_pv_lookup = NULL;
+    PSSM_T * inverse_pssm = NULL;
     OBJECT_LIST_T* inverse_pssm_list = NULL;
-    OBJECT_LIST_T* inverse_pv_lookup_list = NULL;
 
     if( use_BLS && bls_both_strands ) {
 	// if the motif index is even then the inverse comes after,
@@ -556,11 +549,7 @@ int main(int argc, char *argv[]) {
     	inverse_pssm_list = new_object_list(equal_string_lists,
 					       (void*)copy_string_list,
 					       free_string_list,
-					       free_matrix);
-    	inverse_pv_lookup_list = new_object_list(equal_string_lists,
-						    (void*)copy_string_list,
-						    free_string_list,
-						    free_array);
+					       free_pssm);
     }
 
     // Consider each alignment in turn.
@@ -619,34 +608,33 @@ int main(int argc, char *argv[]) {
       alignment_species = (get_species_names(trimmed_alignment));
       sort_string_list(alignment_species);	// sort species alphabetically
 	
-
       // Try to retrieve the pre-computed PSSM from memory.
-      pssm = (MATRIX_T*)retrieve_object(alignment_species, pssm_list);
-      if(use_BLS && bls_both_strands ) {
+      pssm = (PSSM_T*)retrieve_object(alignment_species, pssm_list);
+      if (use_BLS && bls_both_strands) {
       	// Try to retrieve the pre-computed inverse PSSM from memory.
-      	inverse_pssm = (MATRIX_T*)retrieve_object(alignment_species, inverse_pssm_list);
+      	inverse_pssm = (PSSM_T*)retrieve_object(alignment_species, inverse_pssm_list);
       }
 
 
       // JH - I am going to check whether this needs to be done now
       // so it gets done just the once.
-      if(pssm == NULL || (use_BLS && bls_both_strands && inverse_pssm == NULL)) {
-      		// TLB; Convert the tree to a uniform star tree with
-        	// the target sequence at its center.
-        	if (ustar_label != NULL) {
-          		trimmed_tree = 
-            			convert_to_uniform_star_tree(trimmed_tree, ustar_label);
-          		if (trimmed_tree == NULL) 
-            			die("Tree or alignment missing target %s\n", ustar_label);
-          		if (verbosity >= NORMAL_VERBOSE) {
-            			fprintf(
-              				stderr,
-              				"Target %s placed at center of uniform star tree:\n", 
-               				ustar_label
-            			);
-            			write_tree(trimmed_tree, stderr);
-          		}
-        	}
+      if (pssm == NULL || (use_BLS && bls_both_strands && inverse_pssm == NULL)) {
+	// TLB; Convert the tree to a uniform star tree with
+	// the target sequence at its center.
+	if (ustar_label != NULL) {
+	  trimmed_tree = 
+		  convert_to_uniform_star_tree(trimmed_tree, ustar_label);
+	  if (trimmed_tree == NULL) 
+		  die("Tree or alignment missing target %s\n", ustar_label);
+	  if (verbosity >= NORMAL_VERBOSE) {
+		  fprintf(
+			  stderr,
+			  "Target %s placed at center of uniform star tree:\n", 
+			  ustar_label
+		  );
+		  write_tree(trimmed_tree, stderr);
+	  }
+	}
       }
 
       // Did we fail to retrieve the PSSM?
@@ -656,34 +644,14 @@ int main(int argc, char *argv[]) {
           combine_string_list(alignment_species, "-"));
         }
 
-        // TLB; Convert the tree to a uniform star tree with
-        // the target sequence at its center.
-        if (ustar_label != NULL) {
-          trimmed_tree =
-            convert_to_uniform_star_tree(trimmed_tree, ustar_label);
-          if (trimmed_tree == NULL)
-            die("Tree or alignment missing target %s\n", ustar_label);
-          if (verbosity >= NORMAL_VERBOSE) {
-            fprintf(
-              stderr,
-              "Target %s placed at center of uniform star tree:\n",
-               ustar_label
-            );
-            write_tree(trimmed_tree, stderr);
-          }
-        }
-
-        // Build PSSM for motiph
-        pssm = build_alignment_pssm(
+        // Build PSSM *matrix* for motiph
+        MATRIX_T* pssm_matrix = build_alignment_pssm_matrix(
           alignment_species,
           window_size + 1,
           models,
           trimmed_tree,
           gap_support
         );
-
-	// JH - Do this later 
-        // free_tree(TRUE, trimmed_tree);
 
         // Get the column frequency distribution for computing p-values.
         alignment_col_freqs =
@@ -696,8 +664,8 @@ int main(int argc, char *argv[]) {
           }
           // Get the simulated column frequencies from first row of PSSM.
           // They are based on the single-letter frequencies and the evo model.
-          alignment_col_freqs = allocate_array(get_num_cols(pssm));
-          copy_array(get_matrix_row(0, pssm), alignment_col_freqs);
+          alignment_col_freqs = allocate_array(get_num_cols(pssm_matrix));
+          copy_array(get_matrix_row(0, pssm_matrix), alignment_col_freqs);
           // Save the column frequencies for this species list for future use.
           store_object(
             (void*)alignment_col_freqs,
@@ -715,22 +683,18 @@ int main(int argc, char *argv[]) {
         }
 
         // Remove first row from the PSSM.  It was saved above if needed.
-        remove_matrix_row(0, pssm);
+        remove_matrix_row(0, pssm_matrix);
 
-        // Build tables to translate log-odds scores to p-values
-        double scale, offset;
-        scale_pssm(pssm, PSSM_RANGE, &scale, &offset);
-        pv_lookup = get_pv_lookup(
-          pssm,
-          PSSM_RANGE,
-          get_num_cols(pssm),
-          alignment_col_freqs
-        );
+        // Create a PSSM object. Build tables to translate log-odds scores to p-values.
+	pssm = build_matrix_pssm(
+	  pssm_matrix, 
+	  alignment_col_freqs,
+	  PSSM_RANGE 
+	);
+	free_matrix(pssm_matrix);
 
         // Store them for later use.
         store_object((void*)pssm, (void*)alignment_species, 0, pssm_list);
-        store_object((void*)pv_lookup, (void*)alignment_species, 0,
-		     pv_lookup_list);
       }
 
       // We got the PSSM, so get the other stuff that goes with it.
@@ -744,26 +708,21 @@ int main(int argc, char *argv[]) {
           alignment_species,
           alignment_col_freqs_list
         );
-        pv_lookup = (ARRAY_T*) retrieve_object(
-          alignment_species,
-          pv_lookup_list
-        );
       }
-
 
       /* ----------------------------------------------------------------*/
       // We need to do all of the above again for inverse motif if we are
       // doing BLS on both strands
       /* ----------------------------------------------------------------*/
-      if(use_BLS && bls_both_strands) {
-      	if( inverse_pssm == NULL) {
+      if (use_BLS && bls_both_strands) {
+      	if (inverse_pssm == NULL) {
 		if (verbosity > NORMAL_VERBOSE) {
 	          	fprintf(stderr, "Building Inverse PSSM for %s.\n",
 	          	combine_string_list(alignment_species, "-"));
         	}
 
         	// Build PSSM for Inverse Motif
-        	inverse_pssm = build_alignment_pssm(
+                MATRIX_T* inverse_pssm_matrix = build_alignment_pssm_matrix(
           		alignment_species,
           		window_size + 1, 
           		inverse_models, 
@@ -782,8 +741,8 @@ int main(int argc, char *argv[]) {
           		}
           		// Get the simulated column frequencies from first row of PSSM.
           		// They are based on the single-letter frequencies and the evo model.
-          		inverse_alignment_col_freqs = allocate_array(get_num_cols(inverse_pssm)); 
-          		copy_array(get_matrix_row(0, inverse_pssm), inverse_alignment_col_freqs);
+          		inverse_alignment_col_freqs = allocate_array(get_num_cols(inverse_pssm_matrix)); 
+          		copy_array(get_matrix_row(0, inverse_pssm_matrix), inverse_alignment_col_freqs);
           		// Save the column frequencies for this species list for future use.
           		store_object(
             			(void*)inverse_alignment_col_freqs,
@@ -801,21 +760,18 @@ int main(int argc, char *argv[]) {
         	}
 
         	// Remove first row from the PSSM.  It was saved above if needed.
-        	remove_matrix_row(0, inverse_pssm);
+        	remove_matrix_row(0, inverse_pssm_matrix);
 
         	// Build tables to translate log-odds scores to p-values
-		double scale, offset;
-        	scale_pssm(inverse_pssm, PSSM_RANGE, &scale, &offset);
-        	inverse_pv_lookup = get_pv_lookup(
-          		inverse_pssm, 
-          		PSSM_RANGE,
-          		get_num_cols(inverse_pssm),
-          		inverse_alignment_col_freqs
-        	);
+                inverse_pssm = build_matrix_pssm(
+                  inverse_pssm_matrix, 
+                  inverse_alignment_col_freqs,
+		  PSSM_RANGE 
+                );
+		free_matrix(inverse_pssm_matrix);
 
         	// Store them for later use.
         	store_object((void*)inverse_pssm, (void*)alignment_species, 0, inverse_pssm_list);
-        	store_object((void*)inverse_pv_lookup, (void*)alignment_species, 0, inverse_pv_lookup_list);
 
       	} else {
 
@@ -829,10 +785,6 @@ int main(int argc, char *argv[]) {
         	inverse_alignment_col_freqs = (ARRAY_T*) retrieve_object(
           		alignment_species,
           		alignment_col_freqs_list
-        	);
-        	inverse_pv_lookup = (ARRAY_T*) retrieve_object(
-          		alignment_species, 
-          		inverse_pv_lookup_list
         	);
       	}
       }
@@ -850,7 +802,7 @@ int main(int argc, char *argv[]) {
 					trimmed_alignment
         );
       
-      if(use_BLS) {
+      if (use_BLS) {
 
          n_scored += bls_score_sequence_in_alignment(
            current_ref_seq_index,
@@ -861,11 +813,9 @@ int main(int argc, char *argv[]) {
            NULL, // background frequencies
            models, 
            pssm,
-           pv_lookup,
            inverse_motif->id,
 	   inverse_models,
            inverse_pssm,
-           inverse_pv_lookup,
            coord_conv_table,
            gap_support, 
            gap_cost,
@@ -876,8 +826,6 @@ int main(int argc, char *argv[]) {
 
       } else {
 
-	//fprintf(stderr, "Running non BLS \n");
-
          n_scored += score_sequence_in_alignment(
            current_ref_seq_index,
            trimmed_alignment, 
@@ -887,7 +835,6 @@ int main(int argc, char *argv[]) {
            models, 
            NULL, // background frequencies
            pssm,
-           pv_lookup,
            coord_conv_table,
            gap_support, 
            gap_cost,
@@ -916,16 +863,13 @@ int main(int argc, char *argv[]) {
     }
 
     free_object_list(pssm_list);
-    free_object_list(pv_lookup_list);
+    free_object_list(inverse_pssm_list);
     
   } // score using current motif
 
   // Write out results
   if (text_only) {
-	
-    //output_only_text_results(cisml);
     print_cisml_as_text(cisml);
-	
   }
   else {
     print_full_results(
@@ -958,4 +902,3 @@ int main(int argc, char *argv[]) {
 
   return(0);
 } // main
-

@@ -1,8 +1,8 @@
-# GOMO 4.1.1
+# GOMO 4.2.0
 # Motif accession number 	GO-ID	E-value	q-value	GO description
 # species 0
 HSF1	GO:0006598	1.992e-03	9.960e-04	biological_process: polyamine catabolic process
-HSF1	GO:0000280	5.940e-01	2.970e-01	biological_process: nuclear division
+HSF1	GO:0000280	6.959e-01	3.479e-01	biological_process: nuclear division
 # 2 total go-terms out of 2 satisfying E <= 10 for motif HSF1 
 RPN4	GO:0000280	1.992e-03	9.960e-04	biological_process: nuclear division
 RPN4	GO:0006598	1.164e-02	5.820e-03	biological_process: polyamine catabolic process
@@ -12,7 +12,7 @@ THI2	GO:0006598	4.996e-01	2.498e-01	biological_process: polyamine catabolic proc
 # 2 total go-terms out of 2 satisfying E <= 10 for motif THI2 
 # species 1
 HSF1	GO:0006598	1.992e-03	9.960e-04	biological_process: polyamine catabolic process
-HSF1	GO:0000280	5.940e-01	2.970e-01	biological_process: nuclear division
+HSF1	GO:0000280	6.959e-01	3.479e-01	biological_process: nuclear division
 # 2 total go-terms out of 2 satisfying E <= 10 for motif HSF1 
 RPN4	GO:0000280	1.992e-03	9.960e-04	biological_process: nuclear division
 RPN4	GO:0006598	1.164e-02	5.820e-03	biological_process: polyamine catabolic process
@@ -20,12 +20,12 @@ RPN4	GO:0006598	1.164e-02	5.820e-03	biological_process: polyamine catabolic proc
 THI2	GO:0000280	8.166e-02	4.083e-02	biological_process: nuclear division
 THI2	GO:0006598	4.996e-01	2.498e-01	biological_process: polyamine catabolic process
 # 2 total go-terms out of 2 satisfying E <= 10 for motif THI2 
-# GOMO 4.1.1
+# GOMO 4.2.0
 # Motif accession number 	GO-ID	E-value	q-value	GO description
 # species combined
-HSF1	GO:0006598	1.984e-06	9.921e-07	biological_process: polyamine catabolic process
-HSF1	GO:0000280	1.764e-01	8.822e-02	biological_process: nuclear division
-RPN4	GO:0000280	1.984e-06	9.921e-07	biological_process: nuclear division
-RPN4	GO:0006598	6.774e-05	3.387e-05	biological_process: polyamine catabolic process
-THI2	GO:0000280	3.334e-03	1.667e-03	biological_process: nuclear division
-THI2	GO:0006598	1.248e-01	6.240e-02	biological_process: polyamine catabolic process
+HSF1	GO:0006598	1.992e-03	9.960e-04	biological_process: polyamine catabolic process
+HSF1	GO:0000280	6.959e-01	3.479e-01	biological_process: nuclear division
+RPN4	GO:0000280	1.992e-03	9.960e-04	biological_process: nuclear division
+RPN4	GO:0006598	1.164e-02	5.820e-03	biological_process: polyamine catabolic process
+THI2	GO:0000280	8.166e-02	4.083e-02	biological_process: nuclear division
+THI2	GO:0006598	4.996e-01	2.498e-01	biological_process: polyamine catabolic process

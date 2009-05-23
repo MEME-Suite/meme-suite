@@ -2505,6 +2505,7 @@ static void print_site_diagrams(
     }
 
     /* put the hits in TILING struct */
+    tiling.diagram = NULL;	// to prevent compiler warning
     tiling.hits = hits;
     tiling.pvalues = pvalues;
 

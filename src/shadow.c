@@ -411,7 +411,7 @@ int main(int argc, char *argv[]) {
     // If we need p-values, use a lot more memory.
     if (compute_pvalues) {
       // Build PSSM for motiph
-      MATRIX_T* pssm = build_alignment_pssm(
+      MATRIX_T* pssm_matrix = build_alignment_pssm_matrix(
         alignment_species,
         window_size + 1,
         models,
@@ -424,19 +424,15 @@ int main(int argc, char *argv[]) {
 
       // The first row of the matrix contains the  probabilities for
       // the alignment columns given the background model
-      ARRAY_T* alignment_col_probs = allocate_array(get_num_cols(pssm));
-      copy_array(get_matrix_row(0, pssm), alignment_col_probs);
-      remove_matrix_row(0, pssm);
+      ARRAY_T* alignment_col_probs = allocate_array(get_num_cols(pssm_matrix));
+      copy_array(get_matrix_row(0, pssm_matrix), alignment_col_probs);
+      remove_matrix_row(0, pssm_matrix);
 
       // Build tables to translate log-odds scores to p-values
-      ARRAY_T* pv_lookup = NULL;
-      double scale, offset;
-      scale_pssm(pssm, PSSM_RANGE, &scale, &offset);
-      pv_lookup = get_pv_lookup(
-        pssm,
-        PSSM_RANGE,
-        get_num_cols(pssm),
-        alignment_col_probs
+      PSSM_T* pssm = build_matrix_pssm(
+	pssm_matrix,
+	alignment_col_probs,
+	PSSM_RANGE 
       );
       if (verbosity >= HIGH_VERBOSE) {
         fprintf(stderr, "Created p-value lookup table.\n");
@@ -451,7 +447,6 @@ int main(int argc, char *argv[]) {
         models,
         NULL, // background frequencies
         pssm,
-        pv_lookup,
         coord_conv_table,
         gap_support,
         gap_cost,
@@ -459,8 +454,7 @@ int main(int argc, char *argv[]) {
         scanned_seq
       );
       free_array(alignment_col_probs);
-      free_array(pv_lookup);
-      free_matrix(pssm);
+      free_matrix(pssm_matrix);
     }
 
     // No pvalues; don't precompute and store scores.  Much slower.
@@ -474,7 +468,6 @@ int main(int argc, char *argv[]) {
 				models, // 0 = background, 1 = foreground
 				bg_freqs,
 				NULL, // pssm
-				NULL, // pv_lookup
 				coord_conv_table,
 				gap_support,
 				gap_cost,
