@@ -16,23 +16,30 @@
       <p>
       <b>Description:</b>
       </p>
+
       <p>
+        The name <code>AMA</code> stands for "Average Motif Affinity".
+        The program scores a set of DNA sequences given a DNA-binding motif,
+        treating each position in the sequence as a possible
+        binding event. The score is calculated by averaging the
+        likelihood ratio scores for all feasible binding events to
+        the given sequence and to its reverse strand.
+        The binding strength at each potential site is defined as
+	the likelihood ratio of the site under the motif versus under
+        a zero-order background model provided by the user.
+        By default, <code>AMA</code> reports the average motif affinity score
+        and the <i>p</i>-value of that score for each sequence in its input.
+	<i>P</i>-values are estimated analytically using the given 
+	zero-order background model.
+      </p>
       <p>
-    	The name <code>AMA</code> stands for "Average Motif Affinity."  
-    	The program scores a set of sequences given a known motif, 
-    	treating each position in the sequence as a possible
-        binding event. The score is calculated by averaging the likelihood ratio scores 
-        for all feasible binding events in the given sequence and its reverse strand,
-        assuming a zero-order background model.
-        AMA reports a z-score rather than the odds score if the z-scoring option 
-        was chosen and the number of random sequences required to calculate the 
-        z-score has been specified.
+        AMA can instead be made to report the maximum of the likelihood
+        ratio score, or the <i>z</i>-score of either the average or
+        maximum likelihood score, using the options below.
       </p>
-      <p>  
-    	The program reports a score for each sequence in the sequence database.
-    	In case the motif file contains more than one motif all motifs will be processed
-    	consecutively.
-      </p>
+      <p>
+        If the input file contains more than one motif, the motifs
+        will be processed consecutively.
       </p>
 
       <p><b>Input:</b></p> 
@@ -55,22 +62,24 @@
       
     	<p><b>Output:</b></p>
       <p>
-      AMA writes to standard out. The output format is either gff or 
+      <code>AMA</code> writes to standard out. The output format is either
+      <a href="http://www.sanger.ac.uk/Software/formats/GFF">gff</a> or
       <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>.
       </p>
+
       <p>
       <b>Options:</b> 
       </p>
       <ul>
-    		<li><command-option program="ama" name="o-format"/></li>
-    		<li><command-option program="ama" name="scoring"/></li>
-    		<li><command-option program="ama" name="z-scoring"/></li>
     		<li><command-option name="motif"/></li>
     		<li><command-option name="motif-pseudo"/></li>
     		<li><command-option name="norc"/></li>
-    		<li><command-option name="max-seq-length"/></li>
+    		<li><command-option program="ama" name="scoring"/></li>
+    		<li><command-option program="ama" name="z-scoring"/></li>
+    		<li><command-option program="ama" name="o-format"/></li>
     		<li><command-option name="nostatus"/></li>
     		<li><command-option name="verbosity"/></li>
+    		<li><command-option name="max-seq-length"/></li>
    		</ul>
 		</div>
   </body>

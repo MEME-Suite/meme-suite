@@ -373,7 +373,8 @@
 
   <xsl:template match="command-option[@name='norc']">
     <code>--norc</code>
-    - Do not score the reverse complement DNA strand.
+    - Do not score the reverse complement DNA strand.  Both
+	strands are scored by default.
   </xsl:template>
 
   <xsl:template match="command-option[@name='no-search']">
@@ -403,7 +404,7 @@
   <xsl:template match="command-option[@name='o']">
     <code>--o <i>&lt;dir name&gt;</i></code>
     - Specifies the output directory.
-    If the directory alreay exists, the contents will not be overwritten.
+    If the directory already exists, the contents will not be overwritten.
   </xsl:template>
 
   <xsl:template match="command-option[@name='oc']">
@@ -774,13 +775,19 @@
   
   <xsl:template match="command-option[@program='ama' and @name='scoring']">
     <code>--scoring avg-odds|max-odds </code>
-    - Indicates whether the average or the maximum odds should be calculated (default avg-odds).
+    - Indicates whether the average or the maximum likelihood ratio (odds)
+        score should be calculated (default avg-odds).
+        If max-odds is chosen, no <i>p</i>-value will be printed.
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='z-scoring']">
-    <code>--z-scoring <i>&lt;int&gt;</i></code>
-    - Computes the z-score using the specified number 
-	  of shuffles. By default z-scoring is disabled (0).
+<code>--z-scoring <i>&lt;n&gt;</i></code>
+    - Report the <i>z</i>-score of the underlying score instead of the
+        score.  The <i>z</i>-score for a sequence
+        is computed by shuffling the sequence the given number of times
+        (<code>n</code>) to estimate the mean and
+        standard deviation of the underlying score.
+        No <i>p</i>-value will be printed.
   </xsl:template>
   
 </xsl:stylesheet>
