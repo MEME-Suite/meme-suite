@@ -3216,10 +3216,16 @@ static int matched_elements_compare_by_pvalue
 {
   const double *key1 = (*(MATCHED_ELEMENT_T **)elem1)->pvalue;
   const double *key2 = (*(MATCHED_ELEMENT_T **)elem2)->pvalue;
+  const int start1 = (*(MATCHED_ELEMENT_T **)elem1)->start;
+  const int start2 = (*(MATCHED_ELEMENT_T **)elem2)->start;
 
   if (*key1 < *key2) {
     return(-1);
   } else if (*key1 > *key2) {
+    return(1);
+  } else if (start1 < start2) {
+    return(-1);
+  } else if (start1 > start2) {
     return(1);
   }
   return(0);

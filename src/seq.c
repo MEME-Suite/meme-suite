@@ -526,7 +526,7 @@ void shuffle_sequence(
   unsigned int seed,	/* seed IN */
   SEQ_T** target	/* target sequence OUT */
 ){
-	srand(seed);
+	my_srand(seed);
 	assert(*target==NULL);
 	// reset target if not null
 	if (*target != NULL){
