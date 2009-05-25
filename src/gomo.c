@@ -168,9 +168,10 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
 	"	release CDATA #REQUIRED\n"
 	">\n"
 	"<!ELEMENT program-name (#PCDATA)>\n"
-	"<!ELEMENT model (command_line, pvalue)>\n"
+	"<!ELEMENT model (command_line, significance_threshold,score_E_threshold)>\n"
 	"<!ELEMENT command_line (#PCDATA)>\n"
 	"<!ELEMENT significance_threshold (#PCDATA)>\n"
+	"<!ELEMENT score_E_threshold (#PCDATA)>\n"
 	"<!ELEMENT species (input-files, (pattern+) )>\n"
 	"<!ATTLIST species name CDATA #REQUIRED\n"
 	"   id	CDATA #REQUIRED\n"
@@ -538,7 +539,7 @@ void add_to_motifht(
 			  he = hash_lookup_str(g, tmp_ht, &dummy);
 			  organisms = mm_malloc(sizeof(double)*num_organisms);
 			  for (k=0;k<num_organisms;++k)
-				  organisms[k] = -1.0; // flag as not available / set yet
+				  organisms[k] = 1.0; // set to worst case
 			  hash_set_entry_value(organisms,he);
 		  }
 	}
@@ -566,6 +567,7 @@ void run_gomo_on_organism(
 		BOOLEAN_T text_only,	// FLAG whether to output text only IN
 		FILE* xml_output,		// target for xml output IN
 		FILE* text_output,		// target for txt output IN
+		BOOLEAN_T use_Evalues,  // FLAG whether to use the E-values rather than (Ama) scores
 		STRING_LIST_T* motifs 	// motifs processed for this species OUT
 ){
   int i = 0;
@@ -626,7 +628,10 @@ void run_gomo_on_organism(
   scores = mm_malloc(sizeof(double)*seqs);
   for (j=0;j<seqs;++j){
 	  SCANNED_SEQUENCE_T *seq = get_pattern_scanned_sequences(pattern)[j];
-	  scores[j] = get_scanned_sequence_score(seq);
+	  if (use_Evalues)
+		  scores[j] = get_scanned_sequence_pvalue(seq);
+	  else
+		  scores[j] = get_scanned_sequence_score(seq);
   }
 
   // Copy the scores and the uninitialized classes (group) to
@@ -823,6 +828,7 @@ void run_gomo_on_organism(
 void start_xml_output(FILE *xml_output,
 		char* program_name,
 		double e_threshold,
+		float score_E_thresh,
 		int argc,
 		char *argv[]
 ){
@@ -861,6 +867,7 @@ void start_xml_output(FILE *xml_output,
   fprintf(xml_output,"<model>\n");
   fprintf(xml_output,"<command_line>%s</command_line>\n",command);
   fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",e_threshold);
+  fprintf(xml_output,"<score_E_threshold>%g</score_E_threshold>\n",score_E_thresh);
   fprintf(xml_output,"</model>\n");
 
   myfree(command);
@@ -914,6 +921,7 @@ void write_combined_organism_output(
 		  HASH_TABLE goterms = (HASH_TABLE)hash_get_entry_value(he);
 		  combined_set = new_string_list();
 		  /* determine the go terms that have been found in all organisms */
+		  /*
 		  for (j=0;j<get_num_strings(all_go_terms);++j){
 			  he = hash_lookup_str(get_nth_string(j,all_go_terms), goterms, &dummy);
 			  if (he != NULL) {
@@ -928,8 +936,11 @@ void write_combined_organism_output(
 			  }
 		  }
 
-		  /* combine p_values of go terms that exist in all organisms */
+		  // combine p_values of go terms that exist in all organisms
 		  num_comb_goterms = get_num_strings(combined_set); // number of combined go terms
+
+		  */
+		  num_comb_goterms = get_num_strings(all_go_terms);
 		  if (num_comb_goterms>0)
 			  Resize(res,num_comb_goterms,GOMO_RESULT_T);
 
@@ -941,8 +952,10 @@ void write_combined_organism_output(
 
 		  c=0;
 		  for (j=0;j<num_comb_goterms;++j){
-			  char* go_term = get_nth_string(j,combined_set);
-			  he = hash_lookup_str(get_nth_string(j,combined_set), goterms, &dummy);
+			  //char* go_term = get_nth_string(j,combined_set);
+			  //he = hash_lookup_str(get_nth_string(j,combined_set), goterms, &dummy);
+			  char* go_term = get_nth_string(j,all_go_terms);
+			  he = hash_lookup_str(get_nth_string(j,all_go_terms), goterms, &dummy);
 			  if (he != NULL) {
 				  pvalue = 1.0;
 				  double *pvalues = (double*)hash_get_entry_value(he);
@@ -1001,7 +1014,7 @@ void write_combined_organism_output(
 		  }
 
 		  // free go set
-		  free_string_list(combined_set);
+		  //free_string_list(combined_set);
 		  myfree(res);
 	  }
   }
@@ -1028,11 +1041,13 @@ int main(int argc, char *argv[]) {
   const char *HTML_FILENAME = "gomo.html";
   char *xml_path = NULL;
 
+  float score_E_thresh = 0.0f;
   char* go_term = NULL;
   FILE *text_output = NULL;       	/* destination for text output */
   FILE *xml_output = NULL;       	/* destination for xml output */
   BOOLEAN_T text_only = FALSE;
   BOOLEAN_T status = TRUE;
+  BOOLEAN_T use_Evalues = TRUE;		/* indicates that E-values show be used rather than (Ama) scores */
   HASH_TABLE_ENTRY *he = NULL;
   float e_threshold = SHOW_EVALUE;
 
@@ -1045,12 +1060,13 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 7;
+  const int num_options = 8;
   cmdoption const motif_scan_options[] = {
 	{"motif",REQUIRED_VALUE},
 	{"nostatus", NO_VALUE},
 	{"o", REQUIRED_VALUE},
 	{"oc", REQUIRED_VALUE},
+	{"score-E-thresh", REQUIRED_VALUE},
 	{"text", NO_VALUE},
 	{"t", REQUIRED_VALUE},
 	{"verbosity", REQUIRED_VALUE}
@@ -1063,13 +1079,14 @@ int main(int argc, char *argv[]) {
     "USAGE: gomo [options] <scoring file> <go-term file> [<scoring file> <go-term file>]*\n"
     "\n"
     "   Options:\n"
-	"     --motif <id> (default=all)\n"
-	"     --nostatus FLAG prevent output of the progress report to the terminal\n"
-	"     --o <output dir> name of the directory for output, will not replacing existing dir\n"
-	"     --oc <output dir> name of the directory for output, will replace existing dir\n"
-	"     --text FLAG output in text format only\n"
-	"     --t <float> E-value threshold considered significant (default = 10, t <= 0.0 shows all results)\n"
-	"     --verbosity [1|2|3|4] (default 2)\n"
+	"     --motif <id>\t\t\t(default=all)\n"
+	"     --nostatus\t\t\tFLAG prevent output of the progress report to the terminal\n"
+	"     --o <output dir>\t\t\tname of the directory for output, will not replacing existing dir\n"
+	"     --oc <output dir>\t\t\tname of the directory for output, will replace existing dir\n"
+	"     --score-E-thresh\t\t\t<float> E-value threshold above which all scored sequences obtain the same rank\n"
+	"     --text\t\t\tFLAG output in text format only\n"
+	"     --t <float>\t\t\tE-value threshold considered significant (default = 10, t <= 0.0 shows all results)\n"
+	"     --verbosity [1|2|3|4]\t\t\t(default 2)\n"
 	"\n";
 
   // Parse the command line.
@@ -1112,6 +1129,10 @@ int main(int argc, char *argv[]) {
     	output_dirname = option_value;
     	clobber = TRUE;
     }
+    else if (strcmp(option_name, "score-E-thresh") == 0){
+		float x = atof(option_value);
+		score_E_thresh = x;
+	}
     else if (strcmp(option_name, "text") == 0){
     	text_only = TRUE;
 	}
@@ -1180,7 +1201,7 @@ int main(int argc, char *argv[]) {
 	  fprintf(text_output,"# GOMO %s\n",VERSION);
 	  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
   } else {
-	  start_xml_output(xml_output, program_name, e_threshold, argc, argv);
+	  start_xml_output(xml_output, program_name, e_threshold, score_E_thresh, argc, argv);
   }
 
   /**********************************************
@@ -1217,6 +1238,34 @@ int main(int argc, char *argv[]) {
 		  fprintf(stderr, "Reading in %s \n", get_nth_string(org_index, scoring_filenames));
 	  }
 	  cisml = read_cisml(get_nth_string(org_index,scoring_filenames));
+
+	  // if all sequences containe p-value as well as scores
+	  // convert all p-values to E-value and set all E-value above the
+	  // score_E_threshold to the maximum (equal their ranks)
+	  {
+		  double evalue = 0.0;
+		  PATTERN_T ** patterns = get_cisml_patterns(cisml);
+		  for (i=0; i<get_cisml_num_patterns(cisml) && use_Evalues;++i){
+			  SCANNED_SEQUENCE_T ** sequences = get_pattern_scanned_sequences(patterns[i]);
+			  for (j=0;j<get_pattern_num_scanned_sequences(patterns[i]) && use_Evalues;++j){
+				  // check if p-value is available otherwise use scores only
+				  if (has_scanned_sequence_pvalue(sequences[j]) == FALSE){
+					  use_Evalues = FALSE;
+					  fprintf(stderr,"The sequence score file does not provide "
+							  "p-values, thus GOMO's calculations are based on "
+							  "scores only.\n");
+					  break;
+				  }
+				  evalue = get_scanned_sequence_pvalue(sequences[j])*get_pattern_num_scanned_sequences(patterns[i]);
+				  if (evalue > score_E_thresh){
+					  set_scanned_sequence_pvalue(sequences[j],get_pattern_num_scanned_sequences(patterns[i]));
+				  } else {
+					  set_scanned_sequence_pvalue(sequences[j],evalue);
+				  }
+			  }
+		  }
+
+	  }
 
 	  if (verbosity >= NORMAL_VERBOSE){
 		  fprintf(stderr, "Sequence file from %s \n", get_cisml_program_name(cisml));
@@ -1281,6 +1330,7 @@ int main(int argc, char *argv[]) {
 	  		text_only,
 	  		xml_output,
 	  		text_output,
+	  		use_Evalues,
 	  		motifs
 		  );
 	  }
@@ -1339,7 +1389,7 @@ int main(int argc, char *argv[]) {
 	  fprintf(xml_output,"</gomo>\n");
 	  fclose(xml_output);
 
-	  /* html files are to big for unconstraints e values*/
+	  /* html files become to big for non-constrainted E values*/
 	  if (e_threshold>0.0){
 		  char *stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
 		  char *html_path = make_path_to_file(output_dirname, HTML_FILENAME);

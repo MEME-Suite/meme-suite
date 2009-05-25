@@ -79,9 +79,9 @@
       </p>
       <ul>
     		<li><command-option name="motif"/></li>
-    		<li><command-option name="go-map"/></li>
     		<li><command-option name="o"/></li>
     		<li><command-option name="oc"/></li>
+    		<li><command-option name="score-E-thresh"/></li>
     		<li><command-option name="text"/></li>
     		<li><command-option name="nostatus"/></li>
     		<li><command-option name="verbosity"/></li>

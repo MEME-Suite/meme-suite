@@ -58,13 +58,13 @@ double score_sequence(
       // For each position in the motif window
       int motif_position;
       for (motif_position = 0; motif_position < w; motif_position++) {
-	char c = raw_seq[seq_index + motif_position];
-	// Check for gaps at this site
-	if (c == '-' || c == '.') { N_scored--; odds = 0; break; }
-	// Check for ambiguity codes at this site
-	int alph_index = alphabet_index(c, alphabet);
-	if (alph_index > alph_size) { N_scored--; odds = 0; break; }
-	odds *= get_matrix_cell(motif_position, alph_index, pssm->matrix);
+		char c = raw_seq[seq_index + motif_position];
+		// Check for gaps at this site
+		if (c == '-' || c == '.') { N_scored--; odds = 0; break; }
+		// Check for ambiguity codes at this site
+		int alph_index = alphabet_index(c, alphabet);
+		if (alph_index > alph_size) { N_scored--; odds = 0; break; }
+		odds *= get_matrix_cell(motif_position, alph_index, pssm->matrix);
       } // position
       sum_odds += odds;				// sum of odds
       if (odds > max_odds) max_odds = odds;	// max of odds
@@ -89,7 +89,7 @@ double score_sequence(
   may be calculated.
 
   The motif has to be converted to odds in advance (in order
-  to speed up the scanning). 
+  to speed up the scanning).
 
   The result will be stored in the scanned_sequence parameter.
  **********************************************************************/
@@ -97,22 +97,22 @@ void ama_sequence_scan(
   SEQ_T* sequence,		// the sequence to scan (IN)
   PSSM_PAIR_T* pssm_pair,	// the pos/neg pssms (IN)
   int scoring,			// AVG_ODDS or MAX_ODDS (IN)
-  int zscoring,			// the number of shuffled sequences 
+  int zscoring,			// the number of shuffled sequences
 				// used for z-score computation (IN)
   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
-) 
+)
 {
-        assert(sequence != NULL);
-        assert(pssm_pair != NULL);
-        assert(zscoring >= 0);
+    assert(sequence != NULL);
+    assert(pssm_pair != NULL);
+    assert(zscoring >= 0);
 
 	// Score the sequence.
 	double odds = score_sequence(sequence, pssm_pair, scoring);
 	set_scanned_sequence_score(scanned_seq, odds);
 
 	// Compute the p-value of the AVG_ODDS score.
-        if (scoring == AVG_ODDS && zscoring==0) {
-          double pvalue = get_ama_pv(odds, get_seq_length(sequence), pssm_pair);
+    if (scoring == AVG_ODDS && zscoring==0) {
+      double pvalue = get_ama_pv(odds, get_seq_length(sequence), pssm_pair);
 	  set_scanned_sequence_pvalue(scanned_seq, pvalue);
 	  //printf("FRED %.2g\n", pvalue);
 	}
