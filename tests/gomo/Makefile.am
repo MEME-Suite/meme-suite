@@ -2,16 +2,13 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if METAMEME
 DATAFILES = \
 	motif.tamo \
 	motif.meme \
 	seqs.fasta \
 	ama.nozscoring.xml \
-	ama.withbgfile.xml \
 	GO2Gene.map.csv \
 	gomo.smallthreshold.txt \
 	gomo.multipeSpecies.txt  						
-endif
 
 EXTRA_DIST = $(DATAFILES)

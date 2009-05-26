@@ -7,7 +7,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if MEME
 EXAMPLES = \
   glam2scan.html 
 
@@ -18,7 +17,6 @@ exdir = $(prefix)/doc/examples/glam2scan_example_output_files
 endif
 
 ex_DATA = $(EXAMPLES)
-endif
 
 # If .svnignore file doesn't exist
 # create an empty one

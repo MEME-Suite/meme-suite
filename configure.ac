@@ -206,27 +206,6 @@ AC_ARG_WITH(
         parallel="yes";
      fi])
 
-# enable meme installation
-AC_ARG_ENABLE(
-    meme,
-    [  --enable-meme            Build meme applications. Default is enabled.],
-    meme=$enableval;metameme=no, meme=yes)
-
-# enable metameme installation
-AC_ARG_ENABLE(
-    metameme,
-    [  --enable-metameme        Build metameme applications. Default is disabled.],
-    metameme=$enableval;meme=no, metameme=no)
-
-# enable installation of both meme and metameme
-AC_ARG_ENABLE(
-    both,
-    [  --enable-both            Build meme and metameme applications. Default is disabled.],
-    metameme=$enableval;meme=$enableval, )
-
-AM_CONDITIONAL(MEME, test ["$meme" != no])
-AM_CONDITIONAL(METAMEME, test ["$metameme" != no])
-
 # enable only serial installation
 AC_ARG_ENABLE(
     serial,
@@ -312,13 +291,6 @@ AC_ARG_WITH(
     [URL=$withval],
     [URL="http://$HOSTNAME/meme"])
 
-# set metameme website url
-AC_ARG_WITH(
-    metameme_url,
-    [  --with-metameme-url=URL Set url for the website. Default http://`hostname`/metameme.],
-    [METAMEME_URL=$withval],
-    [METAMEME_URL="$URL"])
-
 # set BLOCKS server url
 AC_ARG_WITH(
     blocks_url,
@@ -333,13 +305,6 @@ AC_ARG_WITH(
     [GOSERVER_URL=$withval],
     [GOSERVER_URL="http://amigo.geneontology.org/cgi-bin/amigo/"])
     
-# set meme user 
-AC_ARG_WITH(
-    user,
-    [  --with-user=USER	  Set user for starting the servers. Default `whoami`.],
-    [MEME_USER=$withval],
-    [MEME_USER="$USER"])
-
 # set contact for website
 AC_ARG_WITH(
     contact,
@@ -347,26 +312,12 @@ AC_ARG_WITH(
     [CONTACT=$withval],
     [CONTACT="$MEME_USER@$HOSTNAME"])
 
-# set contact for website
-AC_ARG_WITH(
-    metameme_contact,
-    [  --with-metameme-contact=EMAIL    Set email of website administrator. Default `whoami`@`hostname`.],
-    [METAMEME_CONTACT=$withval],
-    [METAMEME_CONTACT="$CONTACT"])
-
 # set website location
 AC_ARG_WITH(
     webdir,
     [  --with-webdir=DIR       Set path to website part. Default $prefix/web.],
     [WEBDIR=$withval],
     [WEBDIR="\${prefix}/web"])
-
-# set metameme website location
-AC_ARG_WITH(
-    metameme_webdir,
-    [  --with-metameme-webdir=DIR    Set path to website part. Default $prefix/web.],
-    [METAMEME_WEBDIR=$withval],
-    [METAMEME_WEBDIR="$WEBDIR"])
 
 # set database location
 AC_ARG_WITH(
@@ -427,18 +378,14 @@ AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
 AC_SUBST(URL)
-AC_SUBST(METAMEME_URL)
 AC_SUBST(BLOCKS_URL)
 AC_SUBST(GOSERVER_URL)
 AC_SUBST(CONTACT)
-AC_SUBST(METAMEME_CONTACT)
-AC_SUBST(MEME_USER)
 AC_SUBST(MAIL)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
 AC_SUBST(WEBSERVICE)
 AC_SUBST(WEBDIR)
-AC_SUBST(METAMEME_WEBDIR)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
 AC_SUBST(MAXTIME)
@@ -496,17 +443,12 @@ then
   )
 fi
 
-# Raise errors if external dependencies for Meta-MEME web
-# application are missing.
-if test "$metameme" != "no" -a "$web" != "no"
+# Raise warning if dot utility can't be found.
+if test "$DOT" = ""
 then
-  if test "$DOT" = ""
-  then
-    AC_MSG_WARN( \
-      [The 'dot' utility required for the Meta-MEME web application \
-can't be found.] \
-    )
-  fi
+  AC_MSG_WARN( \
+    [The 'dot' utility can't be found.] \
+  )
 fi
 
 echo \
@@ -532,9 +474,6 @@ echo \
   MEME WEB DIRECTORY:         ${WEBDIR}
   MEME CONTACT:               ${CONTACT}
   MEME_LOGS:                  ${MEME_LOGS}
-  METAMEME URL:               ${METAMEME_URL}
-  METAMEME WEB DIRECTORY:     ${METAMEME_WEBDIR}
-  METAMEME CONTACT:           ${METAMEME_CONTACT}
   BLOCKMAKER URL:             ${BLOCKS_URL}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}

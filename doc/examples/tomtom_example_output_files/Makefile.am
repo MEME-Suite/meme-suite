@@ -16,7 +16,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if METAMEME
 EXAMPLES = \
   logo_1_+1.eps \
   logo_1_+1.png \
@@ -31,8 +30,8 @@ exdir = $(WEBDIR)/doc/examples/tomtom_example_output_files
 else
 exdir = $(prefix)/doc/examples/tomtom_example_output_files
 endif
+
 ex_DATA = $(EXAMPLES)
-endif
 
 # If .svnignore file doesn't exist
 # create an empty one

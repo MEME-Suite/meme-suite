@@ -10,7 +10,6 @@
 
 # This Makefile builds the scripts used to test the Meta-MEME components.
 
-if METAMEME
 .PHONY: profile
 profile:
 	pushd ../../src; \
@@ -23,10 +22,15 @@ profile:
 CLEANFILES = 
 
 # These files should be included with the distribution.
-DATAFILES = MCM1.meme.html fimo.txt fimo-motif23.txt \
-            motiph.gff motiph-motif23.gff shadow.gff \
-            spiked.aln spiked.fasta yeast.tree
-
-endif
+DATAFILES = \
+  fimo.txt \
+  fimo-motif23.txt \
+  MCM1.meme.html \
+  motiph.gff \
+  motiph-motif23.gff \
+  shadow.gff \
+  spiked.aln \
+  spiked.fasta \
+  yeast.tree
 
 EXTRA_DIST = $(DATAFILES)

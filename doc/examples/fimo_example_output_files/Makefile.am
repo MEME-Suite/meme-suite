@@ -16,7 +16,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if METAMEME
 EXAMPLES = fimo.gff fimo.html fimo.txt fimo.xml cisml.css fimo-to-html.xsl
 
 if WEBSITE
@@ -24,8 +23,8 @@ exdir = $(WEBDIR)/doc/examples/fimo_example_output_files
 else
 exdir = $(prefix)/doc/examples/fimo_example_output_files
 endif
+
 ex_DATA = $(EXAMPLES)
-endif
 
 # If .svnignore file doesn't exist
 # create an empty one

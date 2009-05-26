@@ -150,12 +150,8 @@ meme-mast.sh: meme-mast.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
 DATABASE_FILES = \
-  db_ensembl.csv \
-  db_genbank_bacteria.csv \
-  db_genbank_fungi.csv \
   db_general.csv \
   db_other_genomes.csv \
-  db_upstream.csv \
   mast_db_names.csv \
   tomtom_db_names.csv
 

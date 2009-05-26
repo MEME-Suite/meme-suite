@@ -24,7 +24,6 @@ SUBDIRS = \
 	mast_example_output_files \
 	tomtom_example_output_files
 
-if MEME
 EXAMPLES = \
 	At.fa \
   sample-kabat.seq \
@@ -42,7 +41,6 @@ endif
 
 ex_DATA = $(EXAMPLES)
 
-endif
 
 # If .svnignore file doesn't exist
 # create an empty one

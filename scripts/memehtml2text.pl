@@ -1,4 +1,4 @@
-#!/usr/local/bin/perl
+#!@WHICHPERL@
 
 #**********************************************************************/
 #* Copyright (c) University of Washington,                            */

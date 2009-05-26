@@ -6,7 +6,6 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 memecgidir = $(WEBDIR)/cgi-bin
-metamemecgidir = $(METAMEME_WEBDIR)/cgi-bin
 
 SEDSPEC = -e 's%\@sendmail\@%$(SENDMAIL)%' \
           -e 's%\@mail\@%$(MAIL)%' \
@@ -27,63 +26,50 @@ SUFFIXES= .pl .cgi
 %.pm: %.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
-if MEME
-
 MEME_FILES = \
+  fimo.pl \
+  gomo.pl \
   mast.pl \
   meme.pl \
   get_db_list.pl \
   glam2.pl \
   glam2scan.pl \
+  metameme.pl \
+  mhmm_process_request.pl \
+  nph-endpointtest.pl \
+  nph-mcast-submit.pl \
+  nph-placeholder.pl \
   process_request.pl \
   querystatus.pl \
   OpalServices.pm.in \
   OpalTypes.pm.in \
+  submit-verify.pl \
+  tomtom.pl \
   Utils.pm.in
 
 MEME_CGI = \
+  fimo.cgi \
+  gomo.cgi \
   mast.cgi \
   meme.cgi \
   get_db_list.cgi \
   glam2.cgi\
   glam2scan.cgi \
-  process_request.cgi \
-  querystatus.cgi \
-  OpalServices.pm \
-  OpalTypes.pm \
-  Utils.pm
-
-endif
-
-if METAMEME
-
-METAMEME_FILES = \
-  fimo.pl \
-  gomo.pl \
-  metameme.pl \
-  nph-endpointtest.pl \
-  nph-mcast-submit.pl \
-  nph-placeholder.pl \
-  mhmm_process_request.pl \
-  submit-verify.pl \
-  tomtom.pl
-
-METAMEME_CGI = \
-  fimo.cgi \
-  gomo.cgi \
   metameme.cgi \
+  mhmm_process_request.cgi  \
   nph-endpointtest.cgi \
   nph-mcast-submit.cgi \
   nph-placeholder.cgi  \
-  mhmm_process_request.cgi  \
+  OpalServices.pm \
+  OpalTypes.pm \
+  process_request.cgi \
+  querystatus.cgi \
   submit-verify.cgi \
-  tomtom.cgi
-
-endif
+  tomtom.cgi \
+  Utils.pm
 
 if WEBSITE
 memecgi_SCRIPTS = $(MEME_CGI)
-metamemecgi_SCRIPTS = $(METAMEME_CGI)
 endif
 
 # If .svnignore file doesn't exist
@@ -103,7 +89,7 @@ endif
     fi \
   fi
 
-CLEANFILES = $(MEME_CGI) $(METAMEME_CGI)
+CLEANFILES = $(MEME_CGI)
 
 # These files should be included in the distribution.
-EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES)
+EXTRA_DIST = $(MEME_FILES)

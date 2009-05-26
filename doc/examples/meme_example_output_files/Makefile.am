@@ -16,7 +16,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if MEME
 EXAMPLES = \
   meme.xml \
   meme.xsl \
@@ -40,8 +39,8 @@ exdir = $(WEBDIR)/doc/examples/meme_example_output_files
 else
 exdir = $(prefix)/doc/examples/meme_example_output_files
 endif
+
 ex_DATA = $(EXAMPLES)
-endif
 
 # If .svnignore file doesn't exist
 # create an empty one

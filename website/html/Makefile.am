@@ -11,55 +11,27 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
           -e 's%\@METAMEME_CONTACT\@%$(METAMEME_CONTACT)%g' \
           -e 's%\@URL\@%$(URL)%g'
 
-
 SUFFIXES = html
 HEAD = head-copyright
 TAIL = tail-copyright
-
-COMMON_IN_FILES = \
-  $(HEAD) \
-  $(TAIL)
-
-COMMON_BUILT_FILES = \
-  COPYRIGHT.html
-
-COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
-	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
 
 COMMON_INSTALL = $(COMMON_BUILT_FILES)
 
 memehtmldir = $(WEBDIR)
 
-if MEME
-
-MEME_IN_FILES = \
-  meme-suite-menu.in \
-  resources.in \
-  search.in \
-  template-footer.in \
-  update-supported-db.in
-
-MEME_JSFILES = \
-  check-submission-form.js \
-  search.js \
-  template-css.js \
-  template-header.js
-
-# These files must be built from the corresponding .in files
-# and should not be included in the distribution.
-MEME_BUILT_JSFILES = \
-  meme-suite-menu.js \
-  update-supported-db.js \
-  template-footer.js
-
 MEME_FILES = \
-  $(MEME_JSFILES) \
   alternates.html \
+  check-submission-form.js \
+  cisml.css \
+  cisml.pattern.html.xsl \
   documentation.html \
   downloads.html \
+  fimo-intro.html \
   general-faq.html \
   glam2-intro.html \
   glam2scan-intro.html \
+  gomo-intro.html \
+  $(HEAD) \
   help_alphabet.html \
   help_distribution.html \
   help_email.html \
@@ -71,47 +43,38 @@ MEME_FILES = \
   mast-input.html \
   mast-intro.html \
   mast-output.html \
+  mcast-intro.html \
+  mcast-server.html \
   meme-download.html \
   meme-faq.html \
   meme-input.html \
   meme-intro.html \
+  metameme-help-format.html \
+  metameme-intro.html \
+  metameme.css \
+  mhmm-download.html \
+  mhmm-faq.html \
+  mhmm-links.html \
+  mhmm-options.html \
+  mhmm-overview.html \
+  mhmm-papers.html \
   motif_discovery.html \
   motif-format.html \
   motif_search.html \
   papers.html \
-  tomtom-intro.html
+  sample.database \
+  sample.query \
+  search.js \
+  submit-verify.html \
+  $(TAIL) \
+  template-css.js \
+  template-header.js \
+  tomtom-intro.html \
+  validate.js
 
-# These files must be built from the corresponding .in files
-# and should not be included in the distribution.
-MEME_BUILT_FILES = \
-  resources.html \
-  search.html \
-  $(MEME_BUILT_JSFILES)
-
-meme-suite-menu.js: meme-suite-menu.in Makefile
-	$(SED)  $(SEDSPEC) meme-suite-menu.in > $@
-
-resources.html: resources.in Makefile
-	$(SED) $(SEDSPEC) resources.in > $@
-
-search.html: search.in Makefile
-	$(SED) $(SEDSPEC) search.in > $@
-
-template-footer.js: template-footer.in Makefile
-	$(SED)  $(SEDSPEC) template-footer.in > $@
-
-update-supported-db.js: update-supported-db.in Makefile
-	$(SED)  $(SEDSPEC) update-supported-db.in > $@
-
-MEME_INSTALL = $(MEME_FILES) $(MEME_BUILT_FILES) COPYRIGHT.html
-
-endif
-
-metamemehtmldir = $(METAMEME_WEBDIR)
-if METAMEME
-
-METAMEME_IN_FILES = \
+MEME_IN_FILES = \
   cisml.pattern.html.xsl.in \
+  meme-suite-menu.in \
   metameme-help-format.in \
   metameme-intro.in \
   mhmm-download.in \
@@ -120,21 +83,18 @@ METAMEME_IN_FILES = \
   mhmm-options.in \
   mhmm-overview.in \
   mhmm-papers.in \
-  submit-verify.in
+  resources.in \
+  search.in \
+  template-footer.in \
+  submit-verify.in \
+  update-supported-db.in
 
-METAMEME_FILES = \
-  cisml.css \
-  fimo-intro.html \
-  gomo-intro.html \
-  mcast-intro.html \
-  mcast-server.html \
-  metameme.css \
-  sample.database \
-  sample.query \
-  validate.js
-
-METAMEME_BUILT_FILES = \
+# These files must be built from the corresponding .in files
+# and should not be included in the distribution.
+MEME_BUILT_FILES = \
   cisml.pattern.html.xsl \
+  COPYRIGHT.html \
+  meme-suite-menu.js \
   metameme-help-format.html \
   metameme-intro.html \
   mhmm-download.html \
@@ -143,10 +103,20 @@ METAMEME_BUILT_FILES = \
   mhmm-options.html \
   mhmm-overview.html \
   mhmm-papers.html \
-  submit-verify.html
+  submit-verify.html \
+  resources.html \
+  search.html \
+  update-supported-db.js \
+  template-footer.js
 
 cisml.pattern.html.xsl: cisml.pattern.html.xsl.in Makefile
 	$(SED) $(SEDSPEC) cisml.pattern.html.xsl.in > $@
+
+COPYRIGHT.html: $(HEAD) $(top_srcdir)/COPYING
+	/bin/cat $(HEAD) $(top_srcdir)/COPYING $(TAIL) > COPYRIGHT.html
+
+meme-suite-menu.js: meme-suite-menu.in Makefile
+	$(SED)  $(SEDSPEC) meme-suite-menu.in > $@
 
 metameme-help-format.html: metameme-help-format.in Makefile
 	$(SED) $(SEDSPEC) metameme-help-format.in > $@
@@ -172,38 +142,35 @@ mhmm-overview.html: mhmm-overview.in Makefile
 mhmm-papers.html: mhmm-papers.in Makefile
 	$(SED) $(SEDSPEC) mhmm-papers.in > $@
 
+resources.html: resources.in Makefile
+	$(SED) $(SEDSPEC) resources.in > $@
+
+search.html: search.in Makefile
+	$(SED) $(SEDSPEC) search.in > $@
+
 submit-verify.html: submit-verify.in Makefile
 	$(SED) $(SEDSPEC) submit-verify.in > $@
 
+template-footer.js: template-footer.in Makefile
+	$(SED)  $(SEDSPEC) template-footer.in > $@
 
-METAMEME_INSTALL = $(METAMEME_FILES) $(METAMEME_BUILT_FILES)
+update-supported-db.js: update-supported-db.in Makefile
+	$(SED)  $(SEDSPEC) update-supported-db.in > $@
 
-endif
+MEME_INSTALL = $(MEME_FILES) $(MEME_BUILT_FILES) COPYRIGHT.html
+
 
 if WEBSITE
 
-if MEME
 install-data-hook:
 	cd $(WEBDIR); \
 	if [ ! -e index.html ]; then \
 		ln -s intro.html index.html; \
 	fi
-else
-
-if METAMEME
-install-data-hook:
-	cd $(METAMEME_WEBDIR); \
-	if [ ! -e index.html ]; then \
-		ln -s metameme-intro.html index.html; \
-	fi
-endif
 
 endif
 
-endif
-
-memehtml_DATA = $(COMMON_INSTALL) $(MEME_INSTALL)
-metamemehtml_DATA = $(COMMON_INSTALL) $(METAMEME_INSTALL)
+memehtml_DATA = $(MEME_FILES) $(MEME_BUILT_FILES)
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -223,12 +190,11 @@ metamemehtml_DATA = $(COMMON_INSTALL) $(METAMEME_INSTALL)
   fi
 
 CLEANFILES = \
-  $(COMMON_BUILT_FILES) \
   $(MEME_BUILT_FILES) \
-  $(METAMEME_BUILT_FILES) \
   index.html
 
-EXTRA_DIST = $(COMMON_IN_FILES) \
-             $(MEME_FILES) $(MEME_IN_FILES) \
-             $(METAMEME_FILES) $(METAMEME_IN_FILES) \
-             $(HEAD) $(TAIL)
+EXTRA_DIST = \
+  $(MEME_FILES) \
+  $(MEME_IN_FILES) \
+  $(HEAD) \
+  $(TAIL)

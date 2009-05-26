@@ -11,7 +11,6 @@
 # This Makefile adds known good testing output files to the distribution.
 
 # These files should be included in the distribution.
-if METAMEME
 DATAFILES =  \
   crp0.complete.all.mhmms \
   crp0.complete.fim.all.mhmms \
@@ -52,6 +51,5 @@ DATAFILES =  \
   r1635.global.mhmms \
   r1635.maxseqs.mhmms \
   r1635.mhmms
-endif
 
 EXTRA_DIST = $(DATAFILES)

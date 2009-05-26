@@ -4,9 +4,6 @@
 ##
 ##
 
-SCRIPTS_COMMON = fasta-get-markov \
-	jaspar2meme berger2meme scpd2meme tamo2meme
-
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
@@ -14,11 +11,12 @@ SEDSPEC = \
 	-e 's%@WHICHPYTHON@%$(PYTHON)%' \
 	-e 's%@MACH_ID@%$(MACHID)%' \
 	-e 's%@sendmail@%$(SENDMAIL)%' \
-	-e 's%@mail@%$(MAIL)%'\
-	-e 's%@CONTACT@%$(CONTACT)%'\
-	-e 's%@LAM_BIN@%$(LAMBIN)%'\
+	-e 's%@mail@%$(MAIL)%' \
+	-e 's%@CONTACT@%$(CONTACT)%' \
+	-e 's%@LAM_BIN@%$(LAMBIN)%' \
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
+  -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
 	-e 's%@BINDIR@%$(bindir)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
@@ -28,27 +26,23 @@ SEDSPEC = \
 	-e 's%@SITE_URL@%$(URL)%' \
 	-e 's%@DOCDIR@%$(DOCDIR)%'
 
-# Needed by both MEME and Meta-MEME
-fasta-get-markov: fasta-get-markov.txt Makefile
-	$(SED) $(SEDSPEC) fasta-get-markov.txt > $@
-
-jaspar2meme: jaspar2meme.pl Makefile
-	$(SED) $(SEDSPEC) jaspar2meme.pl > $@
-
-scpd2meme: scpd2meme.pl Makefile
-	$(SED) $(SEDSPEC) scpd2meme.pl > $@
-
-tamo2meme: tamo2meme.pl Makefile
-	$(SED) $(SEDSPEC) tamo2meme.pl > $@
-
-berger2meme: berger2meme.pl Makefile
-	$(SED) $(SEDSPEC) berger2meme.pl > $@
-
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = convert2html.pl
 
-convert2html.pl: convert2html.txt Makefile
-	$(SED) $(SEDSPEC) convert2html.txt > $@
+MEME_TESTS = runcheck metatest
+
+if PARALLEL
+PARALLEL_TESTS = runcheck_p
+if PARALLEL_IS_LAM
+runcheck_p: runcheck_p.in Makefile
+	sed -e "s%@mpirun@%$(top_srcdir)/scripts/lrun -n %" $< > runcheck_p; \
+  chmod +x runcheck_p;
+else
+runcheck_p: runcheck_p.in Makefile
+	sed -e "s%@mpirun@%$(MPI_CMD) %" $< > runcheck_p; \
+  chmod +x runcheck_p
+endif
+endif
 
 TXTFILES = \
 	cat_max.txt \
@@ -64,54 +58,17 @@ TXTFILES = \
 	mailer.txt \
 	meme.txt \
 	mast.txt \
+  runtests \
 	transfac2meme.txt \
 	update-plot-usage.txt \
 	roc.txt \
 	update_db.txt
 
-REST = \
-    download \
-    plot-usage \
-    plotgen \
-    rocket \
-    runtests \
-    sd \
-    texit \
-    usage-reports \
-    update_meme_tests  
-
-
-if MEME
-
-if PARALLEL
-MEME_TESTS = runcheck runcheck_p
-if PARALLEL_IS_LAM
-runcheck_p: runcheck_p.in Makefile
-	sed -e "s%@mpirun@%$(top_srcdir)/scripts/lrun -n %" runcheck_p.in > runcheck_p; \
-  chmod +x runcheck_p;
-else
-runcheck_p: runcheck_p.in Makefile
-	sed -e "s%@mpirun@%$(MPI_CMD) %" runcheck_p.in > runcheck_p; \
-  chmod +x runcheck_p
-endif
-else
-MEME_TESTS = runcheck
-endif
-
-if WEBSITE
-SCRIPTS_SERVER = \
-    lrun \
-    mailer \
-    plot-usage \
-    texit \
-    update-plot-usage \
-    usage-reports 
-endif
-
-SCRIPTS_CLIENT = \
-    download \
+UTILS = \
+    berger2meme \
     cat_max \
     compare_dates \
+    download \
     fasta-fetch \
     fasta-get-markov \
     fasta-make-index \
@@ -121,140 +78,105 @@ SCRIPTS_CLIENT = \
     glam2psfm \
     glam2scan2html \
     get_db_csv \
+	  jaspar2meme \
     make_logodds \
     mast \
     mast2html \
     meme \
+    mcast \
+    memehtml2text \
+    mhmm2html \
     plotgen \
     roc \
     rocket \
     sd \
+    scpd2meme \
+    tamo2meme \
     transfac2meme \
     update_db \
     update_meme_tests
 
-mast2html: mast2html.pl Makefile
-	$(SED) $(SEDSPEC) mast2html.pl > $@
-
-glam2html: glam2html.py Makefile
-	$(SED) $(SEDSPEC) glam2html.py > $@
-glam2scan2html: glam2scan2html.py Makefile
-	$(SED) $(SEDSPEC) glam2scan2html.py > $@
-glam2psfm: glam2psfm.py Makefile
-	$(SED) $(SEDSPEC) glam2psfm.py > $@
-
-TXT_FORMATTED = ${TXTFILES:.txt=}
-
-cat_max: cat_max.txt  Makefile
-	$(SED) $(SEDSPEC) cat_max.txt > $@
-compare_dates: compare_dates.txt Makefile
-	$(SED) $(SEDSPEC) compare_dates.txt > $@
-fasta-fetch: fasta-fetch.txt Makefile
-	$(SED) $(SEDSPEC) fasta-fetch.txt > $@
-fasta-make-index: fasta-make-index.txt Makefile
-	$(SED) $(SEDSPEC) fasta-make-index.txt > $@
-fasta-shuffle-letters: fasta-shuffle-letters.txt Makefile
-	$(SED) $(SEDSPEC) fasta-shuffle-letters.txt > $@
-fasta-unique-names: fasta-unique-names.txt Makefile
-	$(SED) $(SEDSPEC) fasta-unique-names.txt > $@
-get_db_csv: get_db_csv.txt Makefile
-	$(SED) $(SEDSPEC) get_db_csv.txt > $@
-lrun: lrun.txt Makefile
-	$(SED) $(SEDSPEC) lrun.txt > $@; \
-  chmod +x $@
-make_logodds: make_logodds.txt Makefile
-	$(SED) $(SEDSPEC) make_logodds.txt > $@
-mailer: mailer.txt Makefile
-	$(SED) $(SEDSPEC) mailer.txt  > $@
-mast: mast.txt Makefile
-	$(SED) $(SEDSPEC) mast.txt > $@
-meme: meme.txt Makefile
-	$(SED) $(SEDSPEC) meme.txt > $@
-transfac2meme: transfac2meme.txt Makefile
-	$(SED) $(SEDSPEC) transfac2meme.txt > $@
-update_db: update_db.txt  Makefile
-	$(SED) $(SEDSPEC) update_db.txt > $@
-update-plot-usage: update-plot-usage.txt Makefile
-	$(SED) $(SEDSPEC) update-plot-usage.txt > $@
-roc: roc.txt Makefile
-	$(SED) $(SEDSPEC) roc.txt > $@
-
-MEME_CLEANFILES = \
-	$(TXT_FORMATTED) \
-	glam2html \
-	glam2psfm \
-        glam2scan2html \
-	mast2html \
-	runcheck_p
-
-# These files should be included in the distribution
-MEME_EXTRA_DIST = \
-	$(TXTFILES) \
-	$(REST) \
-	$(TESTS) \
-        runcheck \
-        runcheck_p.in \
-        glam2html.py \
-        glam2psfm.py \
-        glam2scan2html.py \
-	mast2html.pl 
-
-endif
-
-if METAMEME
-METAMEME_TESTS = metatest-wrapper.sh
-
-# Create wrapper script to call metatest with argument 'normal'
-metatest-wrapper.sh: metatest
-	echo "#!/bin/sh" > metatest-wrapper.sh	
-	echo "$(top_srcdir)/scripts/metatest normal" >> metatest-wrapper.sh	
-	chmod a+x metatest-wrapper.sh
-
-TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
-# Update the testing script with the local path to Perl.
-metatest: metatest.pl Makefile
-	sed -e 's#!/usr/bin/perl#!$(PERL)#'  \
-      -e 's#@MEME_ETC_DIR@#$(top_srcdir)/etc#' \
-      $(srcdir)/metatest.pl > metatest
-	chmod ugo+x metatest
 if WEBSITE
-DOCDIR = $(METAMEME_WEBDIR)/doc
+SERVER_UTILS = \
+    lrun \
+    mailer \
+    plot-usage \
+    texit \
+    update-plot-usage \
+    usage-reports 
 else
-DOCDIR = $(prefix)/doc
+SERVER_UTILS =
 endif
-
-
-# This Makefile builds supporting Perl scripts
-SCRIPTS_METAMEME = mcast mhmm2html memehtml2text
 
 # Descibe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
+berger2meme: berger2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+cat_max: cat_max.txt  Makefile
+	$(SED) $(SEDSPEC) $< > $@
+compare_dates: compare_dates.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+convert2html.pl: convert2html.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+fasta-fetch: fasta-fetch.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+fasta-get-markov: fasta-get-markov.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+fasta-make-index: fasta-make-index.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+fasta-shuffle-letters: fasta-shuffle-letters.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+fasta-unique-names: fasta-unique-names.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+get_db_csv: get_db_csv.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+glam2html: glam2html.py Makefile
+	$(SED) $(SEDSPEC) $< > $@
+glam2scan2html: glam2scan2html.py Makefile
+	$(SED) $(SEDSPEC) $< > $@
+glam2psfm: glam2psfm.py Makefile
+	$(SED) $(SEDSPEC)  $< > $@
+jaspar2meme: jaspar2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+lrun: lrun.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+make_logodds: make_logodds.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+mailer: mailer.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+mast: mast.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+mast2html: mast2html.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
 mcast: mcast.pl Makefile
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' mcast.pl > $@
-mhmm2html: mhmm2html.pl Makefile
-	$(SED) $(SEDSPEC) mhmm2html.pl > $@
+	$(SED) $(SEDSPEC) $< > $@
+meme: meme.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
 memehtml2text: memehtml2text.pl Makefile
-	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' memehtml2text.pl > $@
+	$(SED) $(SEDSPEC) $< > $@
+metatest: metatest.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+	chmod ugo+x metatest
+mhmm2html: mhmm2html.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+roc: roc.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+scpd2meme: scpd2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+tamo2meme: tamo2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+transfac2meme: transfac2meme.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+update_db: update_db.txt  Makefile
+	$(SED) $(SEDSPEC) $< > $@
+update-plot-usage: update-plot-usage.txt Makefile
+	$(SED) $(SEDSPEC) $<  > $@
 
-# Define which files to delete if target is 'make clean'.
-METAMEME_CLEANFILES = $(SCRIPTS_METAMEME) $(METAMEME_TESTS)
-
-METAMEME_EXTRA_DIST = mcast.pl \
-	mhmm2html.pl \
-	memehtml2text.pl \
-  metatest.pl
-
-
-endif
-
-COMMON_EXTRA_DIST = convert2html.txt fasta-get-markov.txt \
-	jaspar2meme.pl  berger2meme.pl scpd2meme.pl tamo2meme.pl
-COMMON_CLEANFILES = fasta-get-markov convert2html.pl \
-	jaspar2meme berger2meme scpd2meme tamo2meme
-
-TESTS = $(MEME_TESTS) $(METAMEME_TESTS)
-bin_SCRIPTS = $(SCRIPTS_COMMON) $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) \
-              $(SCRIPTS_METAMEME)
+# Set automake targets
+TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
+TESTS = $(MEME_TESTS) $(PARALLEL_TESTS)
+bin_SCRIPTS = $(UTILS) $(SERVER_UTILS)
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -275,9 +197,45 @@ bin_SCRIPTS = $(SCRIPTS_COMMON) $(SCRIPTS_SERVER) $(SCRIPTS_CLIENT) \
 
 svndir=$(prefix)
 
-CLEANFILES = $(COMMON_CLEANFILES) $(MEME_CLEANFILES) $(METAMEME_CLEANFILES)
+# Define which files to delete if target is 'make clean'.
+CLEANFILES = \
+  berger2meme \
+  convert2html.pl \
+  fasta-get-markov \
+	glam2html \
+	glam2psfm \
+  glam2scan2html \
+  jaspar2meme \
+	mast2html \
+  scpd2meme \
+  tamo2meme \
+	runcheck_p
 
-EXTRA_DIST =  $(COMMON_EXTRA_DIST) $(MEME_EXTRA_DIST) $(METAMEME_EXTRA_DIST)
+EXTRA_DIST = \
+  berger2meme.pl \
+  convert2html.txt \
+  download \
+  glam2html.py \
+  glam2psfm.py \
+  glam2scan2html.py \
+  jaspar2meme.pl \
+  mast2html.pl \
+  mcast.pl \
+  memehtml2text.pl \
+  metatest.pl \
+  mhmm2html.pl \
+  plotgen \
+  plot-usage \
+  rocket \
+  scpd2meme.pl \
+  sd \
+  tamo2meme.pl \
+	$(TXTFILES) \
+  runcheck \
+  runcheck_p.in \
+  texit \
+  update_meme_tests \
+  usage-reports
 
 dist-hook:
 	rm -f $(distdir)/metatest

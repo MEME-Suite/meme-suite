@@ -16,7 +16,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if MEME
 EXAMPLES = \
   glam2.html \
   logo1.png \
@@ -43,8 +42,8 @@ exdir = $(WEBDIR)/doc/examples/glam2_example_output_files
 else
 exdir = $(prefix)/doc/examples/glam2_example_output_files
 endif
+
 ex_DATA = $(EXAMPLES)
-endif
 
 # If .svnignore file doesn't exist
 # create an empty one

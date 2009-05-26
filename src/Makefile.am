@@ -16,13 +16,20 @@
 #
 #####################################################################
 
+if PARALLEL
+PARALLEL_DIR = parallel
+else
+PARALLEL_DIR =
+endif
+
+SUBDIRS = libxml2 libxslt . $(PARALLEL_DIR)
+
 BUILT_SOURCES = dir.h
 
 dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@; \
   echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
 
-COMMON_PROGS = alphtype getsize readseq xsltproc_lite
 COMMON_LIBS = liblogo.la libcommon.la
 
 # Build the source common to all the binaries into a library
@@ -79,17 +86,6 @@ readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
 xsltproc_lite_SOURCES = xsltproc_lite.c
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-
-if MEME
-
-MEME_PROGS = meme.bin mast.bin meme-xml-html \
-		glam2 glam2format glam2scan glam2mask
-
-if PARALLEL
-PARALLEL_DIR = parallel
-endif
-
-SUBDIRS = libxml2 libxslt . $(PARALLEL_DIR)
 
 mast_bin_LDADD = libcommon.la 
 mast_bin_SOURCES = \
@@ -180,8 +176,6 @@ meme_bin_SOURCES = \
   subseq7.c \
   tcm.c \
   verbosity.c
-
-MEME_DATAFILES = diagram.y
 
 meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
@@ -275,13 +269,11 @@ glam2mask_SOURCES= glam2_glam2mask.c \
                    glam2_util.h
 
 
-endif               
- 
-if METAMEME
 METAMEME_LIBS = libmetameme.la
 
-METAMEME_PROGS = \
-  	ama \
+PROGS = \
+  alphtype \
+  ama \
 	beadstring \
 	ceqlogo \
 	clustalw-io \
@@ -292,9 +284,17 @@ METAMEME_PROGS = \
 	fimo \
 	fitevd \
 	gendb \
+  getsize \
+  glam2 \
+  glam2format \
+  glam2mask \
+  glam2scan \
 	gomo \
 	log-hmm \
+  mast.bin \
+  meme.bin \
 	meme-io \
+  meme-xml-html \
 	mhmm \
 	mhmm-io \
 	mhmme \
@@ -302,6 +302,7 @@ METAMEME_PROGS = \
 	mhmmscan \
 	motiph \
 	pmp_bf \
+  readseq \
 	shadow \
 	tomtom \
 	tree \
@@ -309,9 +310,13 @@ METAMEME_PROGS = \
 	ranksum_test \
 	reconcile-tree-alignment \
 	reduce-alignment \
-	remove-alignment-gaps
+	remove-alignment-gaps \
+  xsltproc_lite
 
 # Describe the dependencies and build options for each executable
+ama_SOURCES = ama.c
+ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+ama_LDADD = $(METAMEME_LIBS)
 beadstring_SOURCES = beadstring.c beadstring.h
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = $(METAMEME_LIBS)
@@ -336,9 +341,6 @@ fasta_io_LDADD = $(METAMEME_LIBS)
 fimo_SOURCES = fimo.c 
 fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 fimo_LDADD = $(METAMEME_LIBS) 
-ama_SOURCES = ama.c
-ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
-ama_LDADD = $(METAMEME_LIBS)
 gomo_SOURCES = gomo.c
 gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 gomo_LDADD = $(METAMEME_LIBS)
@@ -484,11 +486,7 @@ libmetameme_la_SOURCES = \
 libmetameme_la_CFLAGS = -DMETAMEME_URL=\"$(METAMEME_URL)\" $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 
-
-METAMEME_DATAFILES =
-endif
-
-bin_PROGRAMS = $(COMMON_PROGS) $(MEME_PROGS) $(METAMEME_PROGS)
+bin_PROGRAMS = $(PROGS)
 noinst_LTLIBRARIES = $(COMMON_LIBS) $(METAMEME_LIBS)
 
 # If .svnignore file doesn't exist
@@ -511,7 +509,7 @@ noinst_LTLIBRARIES = $(COMMON_LIBS) $(METAMEME_LIBS)
 CLEANFILES = dir.h
 DISTCLEANFILES = dir.h
 
-EXTRA_DIST = $(MEME_DATAFILES) $(METAMEME_DATAFILES)
+EXTRA_DIST = 
 
 dist-hook:
 	echo "#define REVISION \"`svnversion`\"" > projrel.h

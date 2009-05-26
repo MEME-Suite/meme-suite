@@ -26,23 +26,6 @@ SUFFIXES= .txt .pm
 %.pm: %.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
-if MEME
-MEME_FILES = Globals.txt Validation.txt
-MEME_CLEANFILES = Globals.pm Validation.pm
-if WEBSITE
-MODULES_MEME = Globals.pm Validation.pm
-else 
-MODULES_MEME = Globals.pm
-endif
-endif
-
-if METAMEME
-if WEBSITE
-## If we are building the web application then generate the
-## supporting perl scripts with the local Perl path and module path.
-if METAMEME_EXTERNAL
-SCRIPTS_METAMEME = changetoweb metameme oldmeme2meme
-
 changetoweb: changetoweb.txt Makefile
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 metameme: metameme.txt Makefile
@@ -51,45 +34,51 @@ metameme: metameme.txt Makefile
 oldmeme2meme: oldmeme2meme.txt Makefile
 	sed -e 's%#!/usr/bin/perl%#!$(PERL)%' $< > $@
 
-# Build the supporting Perl modules with local configuration information.
-MODULES_METAMEME = \
-                   CGIutil.pm \
-                   Log.pm \
-                   MetaGlobals.pm \
-                   mhmm_globals.pm \
-                   Process.pm \
-                   Queue.pm \
-                   Submit.pm  \
-                   UID.pm
 
-METAMEME_FILES = \
-             changetoweb.txt \
-             Log.txt \
-             CGIutil.pm \
-             metameme.txt \
-             mhmm_globals.txt \
-             MetaGlobals.txt \
-             oldmeme2meme.txt \
-             Process.pm \
-             Queue.pm \
-             Submit.txt \
-             UID.txt
+MEME_FILES = \
+  CGIutil.pm \
+  changetoweb.txt \
+  Globals.txt \
+  Log.txt \
+  metameme.txt \
+  MetaGlobals.txt \
+  mhmm_globals.txt \
+  oldmeme2meme.txt \
+  Process.pm \
+  Queue.pm \
+  Submit.txt \
+  UID.txt \
+  Validation.txt
 
-METAMEME_CLEANFILES = \
-             changetoweb \
-             Log.pm \
-             MetaGlobals.pm \
-             metameme \
-             mhmm_globals.pm \
-             oldmeme2meme \
-             Submit.pm \
-             UID.pm
-else
-$(error Meta-MEME web application cannot find external programs convert and dot)
-endif
-endif
+MEME_CLEANFILES = \
+  changetoweb \
+  Globals.pm \
+  Log.pm \
+  MetaGlobals.pm \
+  metameme \
+  mhmm_globals.pm \
+  oldmeme2meme \
+  Submit.pm \
+  UID.pm \
+  Validation.pm
+
+if WEBSITE
+MODULES_MEME = \
+  Globals.pm \
+  CGIutil.pm \
+  Log.pm \
+  MetaGlobals.pm \
+  mhmm_globals.pm \
+  Process.pm \
+  Queue.pm \
+  Submit.pm  \
+  UID.pm \
+  Validation.pm
+else 
+MODULES_MEME = Globals.pm
 endif
 
+SCRIPTS_METAMEME = changetoweb metameme oldmeme2meme
 module_SCRIPTS = $(MODULES_MEME) $(MODULES_METAMEME)
 bin_SCRIPTS = $(SCRIPTS_METAMEME)
 
@@ -97,11 +86,9 @@ bin_SCRIPTS = $(SCRIPTS_METAMEME)
 # to be in $(bindir) due to restrictions on the PATH set by perl
 # taint mode.
 install-exec-hook:
-if METAMEME
 if WEBSITE
 	if test ! -e $(bindir)/convert; then ln -sf $(CONVERT) $(bindir)/convert; fi
 	if test ! -e $(bindir)/dot; then ln -sf $(DOT) $(bindir)/dot; fi
-endif
 endif
 
 # If .svnignore file doesn't exist
@@ -122,7 +109,7 @@ endif
   fi
 
 # These files should be deleted if the target is 'make clean'
-CLEANFILES = $(MEME_CLEANFILES) $(METAMEME_CLEANFILES)
+CLEANFILES = $(MEME_CLEANFILES)
 
 # These files should included with the distribution
-EXTRA_DIST = $(MEME_FILES) $(METAMEME_FILES)
+EXTRA_DIST = $(MEME_FILES)

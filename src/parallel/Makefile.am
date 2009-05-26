@@ -2,25 +2,6 @@
 ##
 ## Process this file with automake to produce Makefile.in
 ##
-## # $Log$
-## # Revision 1.5  2005/10/25 21:22:09  nadya
-## # add pssm-distr.c to list of sources
-## #
-## # Revision 1.4  2005/10/07 02:48:45  nadya
-## # create a rule for making an *.o file with mpicc
-## # use $< in place of $? to compile on SUN
-## #
-## # Revision 1.3  2005/10/07 02:43:14  nadya
-## # *** empty log message ***
-## #
-## # Revision 1.2  2005/10/01 23:55:05  nadya
-## # redefine make's macros COMPILE and LINK in order to compile with
-## # correct MPI flags when using mpicc
-## #
-## # Revision 1.1.1.1  2005/07/31 19:23:53  nadya
-## # Importing from meme-3.0.14, and adding configure/make
-## #
-##
 
 #
 # To MAKE in DEBUG mode (it will write out lots of status info):
@@ -39,11 +20,9 @@
 
 CC = $(MPICC)
 
-if MEME
-
 bin_PROGRAMS = meme_p
 meme_p_LDADD = ../liblogo.la ../libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-meme_p_CFLAGS = $(MPIFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+meme_p_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 
 meme_p_SOURCES = \
   ../alphabet.c \
@@ -55,6 +34,7 @@ meme_p_SOURCES = \
   ../branching_search.c \
   ../calculate_p_y.c \
   ../calculate_p_y.h \
+  ../dir.h \
   ../discretize.c \
   ../display.c \
   ../display.h \
@@ -124,4 +104,3 @@ meme_p_SOURCES = \
   ../utils.c \
   ../verbosity.c
 
-endif

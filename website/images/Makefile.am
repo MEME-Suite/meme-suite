@@ -19,7 +19,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if MEME
 MEME_IMAGES = \
   acb_logo.png \
   base.gif \
@@ -34,36 +33,26 @@ MEME_IMAGES = \
   join.gif \
   joinbottom.gif \
   line.gif \
+  logo_alignment.png \
   mast.png \
+  mcast-logo.fig \
+  mcast-logo.png \
   meme.png \
   memesuite.png \
   memesuite.eps \
   memesuite.fig \
+  meta-meme.gif \
   minus.gif \
   minusbottom.gif \
   page.gif \
   pasteur_logo.png \
   plus.gif \
-  plusbottom.gif 
+  plusbottom.gif \
+  sdsc.gif  
 
 if WEBSITE
 memeimgdir = $(WEBDIR)/images
 memeimg_DATA = $(MEME_IMAGES)
-endif
-endif
-
-if METAMEME
-METAMEME_IMAGES = \
-  logo_alignment.png \
-  mcast-logo.fig \
-  mcast-logo.png \
-  meta-meme.gif \
-  sdsc.gif  
-
-if WEBSITE
-metamemeimgdir = $(METAMEME_WEBDIR)/images
-metamemeimg_DATA = $(METAMEME_IMAGES)
-endif
 endif
 
 # If .svnignore file doesn't exist
@@ -83,4 +72,4 @@ endif
     fi \
   fi
 
-EXTRA_DIST = $(MEME_IMAGES) $(METAMEME_IMAGES)
+EXTRA_DIST = $(MEME_IMAGES)

@@ -480,22 +480,6 @@
             </p>
 
             <p>
-            The MEME Suite tarball contains the source for two sets
-            of programs: MEME and Meta-MEME. 
-            The MEME programs include MEME, MAST, GLAM2, and GLAM2SCAN.
-            The Meta-MEME programs are FIMO, Mhmm, Mhmms, Motiph, and Tomtom.
-            By default only the MEME programs will be built. If you want to build
-            all the MEME and Meta-MEME programs you must use the 
-            <span class="command">enable-both</span> parameter.
-            For example,
-            <p>
-            <span class="command">$ ./configure --prefix=your-install-path --enable-both</span>
-            </p>
-            <p>
-            This will enable building and installing all of the MEME and Meta-MEME programs.
-            </p>
-
-            <p>
             The MEME Suite depends on the libraries 
             <span class="command"><a href="http://xmlsoft.org">libxml2</a></span>
             and 
@@ -827,11 +811,6 @@
               <td>disabled</td>
             </tr>
             <tr>
-              <td>--enable-both</td>
-              <td>Produces MEME, Fimo and Tomtom executables.</td> 
-              <td>disabled</td>
-            </tr>
-            <tr>
               <td>--enable-debug</td>     
               <td>Produce an executable with debugging symbols.</td>
               <td>no debug</td>
@@ -929,40 +908,6 @@
 
             <p><b>Note 1</b>: see <a href="#parallel"> Parallel MEME</a> section for details.</p>
 
-            <p>A handful of additional options are provided to support building a 
-            separate Meta-MEME web site that supports only the Fimo, mhmm, mhmms, and 
-            Tomtom programs.</p>
-          
-            <center>
-            <table class="large" border="1"  cellspacing="0">
-            <tr>
-              <th class="head" width="30%">Option</th>
-              <th class="head" width="50%">Needed for</th>
-              <th class="head" >Default value</th>
-            </tr>
-            <tr>
-              <td>--enable-metameme</td>
-              <td>Produce Fimo and Tomtom executables</td> 
-              <td>disabled</td>
-            </tr>
-            <tr>
-              <td>--with-metameme-contact=EMAIL</td>
-              <td>Set email of web site administrator for Meta-MEME</td>
-              <td>$USER@$HOSTNAME</td>
-            </tr>
-            <tr>
-              <td>--with-metameme-webdir=DIR</td>
-              <td>Set path to Meta-MEME web site part</td>
-              <td>install-path/web/</td>
-            </tr>
-            <tr>
-              <td>--with-metameme-url=URL</td>
-              <td>Set url for the Meta-MEME web site</td>
-              <td>http://$HOSTNAME/meme</td>
-            </tr>
-            </table>
-            </center>
-
             <p>[<a href="#top"> Top </a>]</p>
 
             <hr />
@@ -1021,7 +966,6 @@
             <br />$ export CATALINA_HOME=/home/meme/tomcat
             <br />$ ./configure \
             <br />    --prefix=/home/meme \
-            <br />    --enable-both \
             <br />    --enable-web=http://host:8080/axis/services
             <br />    --enable-webservice=/home/meme/opal/build.xml \
             <br />    --with-url=http://host:8080/meme \
@@ -1044,7 +988,6 @@
             <br />$ export CATALINA_HOME=/home/meme/tomcat
             <br />$ ./configure \
             <br />    --prefix=/home/meme \
-            <br />    --enable-both \
             <br />    --enable-web=http://host:8080/axis/services
             <br />    --enable-webservice=/home/meme/opal/build.xml \
             <br />    --with-url=http://host/meme \

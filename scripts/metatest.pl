@@ -1,4 +1,4 @@
-#!/usr/bin/perl -w
+#!@WHICHPERL@ -w
 # FILE: metatest
 # AUTHOR: William Stafford Noble
 # CREATE DATE: 7-13-97
@@ -7,16 +7,19 @@
 # DESCRIPTION: Run a complete set of tests on the Meta-MEME software.
 
 my $usage = "
-USAGE: metatest [options] normal|update
+USAGE: metatest [options]
 
-  This script tests each program in the MEME software distribution.
-  In normal mode, it simply run the tests.  In update mode, replace
-  the expected output files with the observed output files when a
-  difference occurs.
+  This script tests the programs ama, fimo, gomo, mhmms, motiph, qvalue, 
+  shadow, tomtom.
 
   Options:
 
-    -complete : Test additional scaffolding programs.
+    -update :   Turns on update mode, replaces expected output files
+                with observed output files when a difference occurs.
+
+    -complete : Test additional scaffolding programs:
+                clustalw2fasta, fasta-io, log-hmm, meme-io, mhmm-io
+
     -continue : Allow the tests to continue after a program test fails.
 
 ";
@@ -25,6 +28,7 @@ USAGE: metatest [options] normal|update
 # Set defaults for global variables.
 my $complete = 0;
 my $continue = 0;
+my $update = 0;
 
 # Parse the command line.
 while (scalar(@ARGV) > 1) {
@@ -33,25 +37,18 @@ while (scalar(@ARGV) > 1) {
     $complete = 1;
   } elsif ($param eq "-continue") {
     $continue = 1;
+  } elsif ($param eq "-update") {
+    $update = 1;
   } else {
     print(STDERR "Unrecognized option ($param).\n");
     print(STDERR $usage);
     exit(1);
   }
 }
-if (scalar(@ARGV) != 1) {
+if (scalar(@ARGV) != 0) {
   print(STDERR $usage);
   exit(1);
 }
-my $update = 0;
-my $mode = $ARGV[0];
-if ($mode eq "update") {
-  $update = 1;
-} elsif ($mode ne "normal") {
-  printf(STDERR "Invalid mode (%s).\n", $mode);
-  exit(1);
-}
-
 
 # Check if the env tell us
 # where to run (needed by 'make distcheck' in build process)

@@ -7,7 +7,6 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-if MEME
 EXAMPLES = \
   mast.html 
 
@@ -16,9 +15,9 @@ exdir = $(WEBDIR)/doc/examples/mast_example_output_files
 else
 exdir = $(prefix)/doc/examples/mast_example_output_files
 endif
+
 ex_DATA = $(EXAMPLES)
 
-endif
 
 # If .svnignore file doesn't exist
 # create an empty one
