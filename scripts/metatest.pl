@@ -31,7 +31,7 @@ my $continue = 0;
 my $update = 0;
 
 # Parse the command line.
-while (scalar(@ARGV) > 1) {
+while (scalar(@ARGV) > 0) {
   $param = shift(@ARGV);
   if ($param eq "-complete") {
     $complete = 1;
