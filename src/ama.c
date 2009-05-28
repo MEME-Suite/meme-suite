@@ -308,7 +308,7 @@ int main(int argc, char *argv[]) {
     assert(num_motifs_all == (2 * num_motifs));
     rev_bg_freqs = allocate_array(get_array_length(pos_bg_freqs));
     complement_dna_freqs(pos_bg_freqs, rev_bg_freqs);
-  } 
+  }
 
   /**************************************************************
    * Convert motif matrices into log-odds matrices.
@@ -318,19 +318,19 @@ int main(int argc, char *argv[]) {
   int ns = scan_both_strands ? 2 : 1;	// number of strands
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     /*
-     *  Note: If scanning both strands, we complement the motif frequencies 
+     *  Note: If scanning both strands, we complement the motif frequencies
      *  the background frequencies so the motif looks the same.
      *  However, the given frequencies are used in computing the p-values
-     *  since they represent the frequencies on the negative strands. 
+     *  since they represent the frequencies on the negative strands.
      *  (If we instead were to complement the input sequence, keeping the
      *  the motif fixed, we would need to use the complemented frequencies
      *  in computing the p-values.  Is that any clearer?)
     */
-    double range = PSSM_RANGE; 
+    double range = PSSM_RANGE;
     range = 300;		// 100 is not very good; 1000 is great but too slow
     PSSM_T* pos_pssm =
       build_motif_pssm(&(motifs[ns*motif_index]), pos_bg_freqs, pos_bg_freqs, range, TRUE);
-    PSSM_T* neg_pssm = (scan_both_strands ? 
+    PSSM_T* neg_pssm = (scan_both_strands ?
       build_motif_pssm(&(motifs[ns*motif_index+1]), rev_bg_freqs, pos_bg_freqs, range, TRUE)
       : NULL
     );
@@ -381,24 +381,24 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Using motif %s of width %d.\n", motif_id, motif->length);
       }
       if ((selected_motifs == NULL) || (have_string(bare_motif_id, selected_motifs) == TRUE)) {
-	if (verbosity >= HIGHER_VERBOSE) {
-	  fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n", 
-	    seq_name, seq_len, motif_id, motif->length);
-	}
-	// check if sequence has sufficient length for the motif
-	if (get_seq_length(sequence) < motif->length) {
-	  fprintf(stderr, "%s too short for motif %s. Skipping!\n", seq_name, motif_id);
-	  continue;
-	}
+		if (verbosity >= HIGHER_VERBOSE) {
+		  fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n",
+			seq_name, seq_len, motif_id, motif->length);
+		}
+		// check if sequence has sufficient length for the motif
+		if (get_seq_length(sequence) < motif->length) {
+		  fprintf(stderr, "%s too short for motif %s. Skipping!\n", seq_name, motif_id);
+		  continue;
+		}
 
-	// Create a scanned_sequence record and save it in the pattern.
-	SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
-	set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
+		// Create a scanned_sequence record and save it in the pattern.
+		SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
+		set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
 
-	// scan the sequence using average/maximum motif affinity
-	ama_sequence_scan(sequence, pssm_pairs[motif_index], scoring, zscoring, scanned_seq);
+		// scan the sequence using average/maximum motif affinity
+		ama_sequence_scan(sequence, pssm_pairs[motif_index], scoring, zscoring, scanned_seq);
       } else {
-	if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
+    	  if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
     } // All motifs parsed
 

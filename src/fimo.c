@@ -100,7 +100,7 @@ static void cleanup_options(FIMO_OPTIONS_T *options) {
   myfree(options->html_stylesheet_path);
   myfree(options->html_stylesheet_local_path);
   myfree(options->css_stylesheet_path);
-  myfree(options->css_stylesheet_local_path); 
+  myfree(options->css_stylesheet_local_path);
   myfree(options->fimo_path);
   myfree(options->cisml_path);
 }
@@ -306,10 +306,10 @@ static void process_command_line(
   options->text_path = make_path_to_file(options->output_dirname, options->TEXT_FILENAME);
   options->gff_path = make_path_to_file(options->output_dirname, options->GFF_FILENAME);
   options->html_stylesheet_path = make_path_to_file(ETC_DIR, options->HTML_STYLESHEET);
-  options->html_stylesheet_local_path 
+  options->html_stylesheet_local_path
     = make_path_to_file(options->output_dirname, options->HTML_STYLESHEET);
   options->css_stylesheet_path = make_path_to_file(ETC_DIR, options->CSS_STYLESHEET);
-  options->css_stylesheet_local_path 
+  options->css_stylesheet_local_path
     = make_path_to_file(options->output_dirname, options->CSS_STYLESHEET);
   options->fimo_path = make_path_to_file(options->output_dirname, options->FIMO_FILENAME);
   options->cisml_path = make_path_to_file(options->output_dirname, options->CISML_FILENAME);
@@ -385,7 +385,7 @@ static void fimo_score_sequence(
       window_seq[motif_position] = c;
 
       // Check for gaps and ambiguity codes at this site
-      if(c == '-' || c == '.' || alph_index > alph_size) {
+      if(c == '-' || c == '.' || alph_index >= alph_size) {
           process_window = FALSE;
           break;
       }
@@ -419,7 +419,7 @@ static void fimo_score_sequence(
           fprintf(stdout, "\t%d", start);
           fprintf(stdout, "\t%d", stop);
           fprintf(
-            stdout, 
+            stdout,
             "\t%g",
             get_unscaled_pssm_score(scaled_log_odds, pssm)
           );
@@ -429,10 +429,10 @@ static void fimo_score_sequence(
       } else {
         double score = get_unscaled_pssm_score(scaled_log_odds, pssm);
         MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
-          start, 
-          stop, 
-          score, 
-          pvalue, 
+          start,
+          stop,
+          score,
+          pvalue,
           scanned_seq
         );
         PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
@@ -721,22 +721,22 @@ void create_output_files(
 
   // Output HTML
   print_xml_filename_to_filename_using_stylesheet(
-    options->fimo_path, 
-    options->html_stylesheet_local_path, 
+    options->fimo_path,
+    options->html_stylesheet_local_path,
     options->html_path
   );
 
   // Output text
   print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path, 
-    options->text_stylesheet_path, 
+    options->cisml_path,
+    options->text_stylesheet_path,
     options->text_path
   );
 
   // Output GFF
   print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path, 
-    options->gff_stylesheet_path, 
+    options->cisml_path,
+    options->gff_stylesheet_path,
     options->gff_path
   );
 }
@@ -855,9 +855,9 @@ int main(int argc, char *argv[]) {
 
     // Print the opening section of the CisML XML
     print_cisml_start(
-      cisml_file, 
-      cisml, 
-      TRUE, // print header 
+      cisml_file,
+      cisml,
+      TRUE, // print header
       options.HTML_STYLESHEET, // Name of HTML XSLT stylesheet
       TRUE // print namespace in XML header
     );
@@ -1006,11 +1006,11 @@ int main(int argc, char *argv[]) {
         add_pattern_elements_to_scanned_seq(pattern);
         print_cisml_start_pattern(cisml, cisml_file, pattern);
         int num_scanned_sequences = get_pattern_num_scanned_sequences(pattern);
-        SCANNED_SEQUENCE_T **scanned_sequences 
+        SCANNED_SEQUENCE_T **scanned_sequences
           = get_pattern_scanned_sequences(pattern);
         print_cisml_scanned_sequences(
           cisml,
-          cisml_file, 
+          cisml_file,
           num_scanned_sequences,
           scanned_sequences
         );

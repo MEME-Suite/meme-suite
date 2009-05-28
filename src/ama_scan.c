@@ -24,7 +24,9 @@
 double score_sequence(
   SEQ_T*        seq,		// sequence to scan (IN)
   PSSM_PAIR_T*  pssm_pair,	// pos and neg pssms (IN)
-  int method 			// method used for scoring (IN)
+  int method, 			// method used for scoring (IN)
+  BOOLEAN_T* isFeasible	// FLAG indicated if there is at least one position
+					    // where the motif could be matched against (OUT)
 )
 {
   assert(pssm_pair != NULL);
@@ -45,9 +47,9 @@ double score_sequence(
 
 
   // For each motif (positive and reverse complement)
-  double max_odds = 0;
-  double sum_odds = 0;
-  double requested_odds = 0;
+  double max_odds = 0.0;
+  double sum_odds = 0.0;
+  double requested_odds = 0.0;
   int i;
   for (i=0; i<n_motifs; i++) { 	// pos (and negative) motif
     PSSM_T* pssm = (i==0 ? pos_pssm : neg_pssm);	// choose +/- motif
@@ -63,7 +65,7 @@ double score_sequence(
 		if (c == '-' || c == '.') { N_scored--; odds = 0; break; }
 		// Check for ambiguity codes at this site
 		int alph_index = alphabet_index(c, alphabet);
-		if (alph_index > alph_size) { N_scored--; odds = 0; break; }
+		if (alph_index >= alph_size || alph_index < 0) { N_scored--; odds = 0; break; }
 		odds *= get_matrix_cell(motif_position, alph_index, pssm->matrix);
       } // position
       sum_odds += odds;				// sum of odds
@@ -71,9 +73,14 @@ double score_sequence(
     } // site
   } // motif
 
+  // has there been anything matched at all?
+  if (N_scored == 0){
+	  fprintf(stderr,"Sequence \'%s\' offers no location to match the motif against (sequence length too short?)\n",get_seq_name(seq));
+	  *isFeasible = FALSE;
+	  return 0.0;
   // return odds as requested (MAX or AVG scoring)
-  if (method == AVG_ODDS) {
-    requested_odds = sum_odds / N_scored;	// mean
+  } else if (method == AVG_ODDS) {
+	requested_odds = sum_odds / N_scored;	// mean
   } else if (method == MAX_ODDS) {
     requested_odds = max_odds;			// maximum
   }
@@ -106,15 +113,23 @@ void ama_sequence_scan(
     assert(pssm_pair != NULL);
     assert(zscoring >= 0);
 
-	// Score the sequence.
-	double odds = score_sequence(sequence, pssm_pair, scoring);
+    // FLAG indicates if sequence was suitable for motif matching
+    BOOLEAN_T isFeasible = TRUE;
+
+    // Score the sequence.
+	double odds = score_sequence(sequence, pssm_pair, scoring, &isFeasible);
 	set_scanned_sequence_score(scanned_seq, odds);
 
 	// Compute the p-value of the AVG_ODDS score.
-    if (scoring == AVG_ODDS && zscoring==0) {
-      double pvalue = get_ama_pv(odds, get_seq_length(sequence), pssm_pair);
+	if (!isFeasible){
+	  fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",get_scanned_sequence_accession(scanned_seq));
+	  set_scanned_sequence_pvalue(scanned_seq, 1.0);
+	} else if (odds < 0.0){
+	  fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",get_scanned_sequence_accession(scanned_seq));
+	  set_scanned_sequence_pvalue(scanned_seq, 1.0);
+	} else if (scoring == AVG_ODDS && zscoring==0) {
+	  double pvalue = get_ama_pv(odds, get_seq_length(sequence), pssm_pair);
 	  set_scanned_sequence_pvalue(scanned_seq, pvalue);
-	  //printf("FRED %.2g\n", pvalue);
 	}
 
 	// compute z score
@@ -139,7 +154,8 @@ void ama_sequence_scan(
 			set_scanned_sequence_length(shuffled_random_seq, get_seq_length(shuffled_s));
 
 			// Score the sequence.
-			double z_odds = score_sequence(shuffled_s, pssm_pair, scoring);
+			isFeasible = TRUE;
+			double z_odds = score_sequence(shuffled_s, pssm_pair, scoring, &isFeasible);
 
 			free_seq(shuffled_s);
 			shuffle_scores[i] = z_odds;
