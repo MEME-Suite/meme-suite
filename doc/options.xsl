@@ -250,10 +250,15 @@
     By default the maximum allowed length is 250000000.
   </xsl:template>
 
-  <xsl:template match="command-option[@name='max-stored-matches']">
-    <code>--max-stored-matches <code><i>&lt;max&gt;</i></code></code>
-    - Set the maximum number of matched elements that will be stored for any motif.
-    By default the maximum number of stored matches is 250000000.
+  <xsl:template match="command-option[@name='max-stored-scores']">
+    <code>--max-stored-scores <code><i>&lt;max&gt;</i></code></code>
+    - Set the maximum number of scores that will be stored.
+    Precise calculation of q-values depends on having a complete list of scores.
+    However, keeping a complete list of scores may exceed available memory.
+    Once the number of stored scores reaches the maximum allowed, 
+    the least significant 50% of scores will be dropped,
+    and approximate q-values will be calculated.
+    By default the maximum number of stored matches is 100,000.
   </xsl:template>
 
   <xsl:template match="command-option[@name='maxseq']">

@@ -52,6 +52,7 @@ int main(int argc, char *argv[]) {
   //FIXME: Eventually, above should be accessible via a command-line switch.
   char *output_dirname = "shadow_out";
   char* bg_filename = NULL;
+  int max_stored_scores = 100000;
   int selected_motif_index = 0;
   double output_pthresh = 1e-4;
   double output_qthresh = 1.0;
@@ -69,7 +70,7 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options.
-  const int num_options = 16;
+  const int num_options = 18;
   cmdoption const shadow_options[] = {
     {"bg", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
@@ -77,6 +78,7 @@ int main(int argc, char *argv[]) {
     {"gap", REQUIRED_VALUE},
     {"gap-cost", REQUIRED_VALUE},
     {"list", NO_VALUE},
+    {"max-stored-scores", REQUIRED_VALUE},
     {"model", REQUIRED_VALUE},
     {"no-pvalue", NO_VALUE},
     {"no-qvalue", NO_VALUE},
@@ -112,6 +114,7 @@ int main(int argc, char *argv[]) {
 
   // Miscellaneous parameters
   strcat(usage, "     --bgfile <background> (default from alignment)\n");
+  strcat(usage, "     --max-stored-scores (Default 100,000)\n");
   strcat(usage, "     --no-pvalue (default false)\n");
   strcat(usage, "     --no-qvalue (default false)\n");
   strcat(usage, "     --o <output dir> (default=shadow_out)\n");
@@ -309,6 +312,7 @@ int main(int argc, char *argv[]) {
 
   // Create cisml pattern and add to cisml record
   PATTERN_T *pattern = allocate_pattern("conservation", "conservation");
+  set_pattern_max_stored_matches(pattern, max_stored_scores);
   add_cisml_pattern(cisml, pattern);
 
 
@@ -487,11 +491,13 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  // All the positions have been scanned
+  set_pattern_is_complete(pattern);
+
   // Compute q-values, if requested.
   if (compute_pvalues && compute_qvalues) {
-    pattern_calculate_qvalues(pattern, output_qthresh);
+    pattern_calculate_qvalues(pattern);
   }
-  add_pattern_elements_to_scanned_seq(pattern);
 
   // Write out results
   if (text_only) {

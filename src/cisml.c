@@ -18,6 +18,7 @@
 #include "dir.h"
 #include "hash_alph.h"
 #include "fasta-io.h"
+#include "heap.h"
 #include "io.h"
 #include "qvalue.h"
 #include "xml-util.h"
@@ -50,19 +51,19 @@ struct pattern {
   int num_allocated_sequences; // Size of child scanned-sequence array.
   int num_allocated_elements; // Size of matched-element array.
   int num_sequences; // Count of child scanned-sequences.
-  int num_scanned_elements; // Count of all positions scanned for
+  int num_scanned_positions; // Count of all positions scanned for
                             // matched_element.
-  int num_matched_elements; // Count of all matched-elements for this pattern.
-                            // <= num_scanned_elements because of filtering.
+  int num_stored_matches; // Count of the matched-elements stored in the elements array.
   int max_stored_matches;   // maximum number of matches to store for this pattern.
   double max_pvalue_retained; // Largest pvalue of retained records.
 
-  BOOLEAN_T has_qvalues; // Have q-values been calcuatled for matched-elements
-  BOOLEAN_T is_complete; // Has retained all matched elements, not just those
-                         // with best p-values.
+  BOOLEAN_T has_all_pvalues;  // Has retained all matched elements, not just those
+                              // with best p-values.
+  BOOLEAN_T qvalues_computed; // Have q-values been calcuatled for matched-elements
+  BOOLEAN_T is_complete;     /// All matched elements have been added to pattern
   SCANNED_SEQUENCE_T **sequences; // Array of child scanned-sequence pointers.
-  MATCHED_ELEMENT_T **elements; // Array of all matched-elements pointers for
-                                // this pattern.
+  HEAP *element_heap; // Heap of matched elements ordered by ascending score.
+  MATCHED_ELEMENT_T **elements; // Array of matched element pointers, ordered by p-value
 };
 
 struct scanned_sequence {
@@ -77,7 +78,7 @@ struct scanned_sequence {
   char* lsid; // May be NULL.
   char* raw_seq; // May be NULL:
 
-  int num_scanned_elements; // Count of all positions scanned for
+  int num_scanned_positions; // Count of all positions scanned for
                             // matched_elements.
   int num_matched_elements; // Count of all matched_elements
                             // <= num_scanned_elements because of filtering.
@@ -127,20 +128,73 @@ struct cisml {
 };
 
 /**********************************************************************
-  add_scanned_sequence_matched_element
+  compare_matched_elements
 
-  Adds a matched element to the array of matched elements in
-  the scanned sequence.
+  Compare two objects, treating them as matched elements
 **********************************************************************/
-static void add_scanned_sequence_matched_element(
-  SCANNED_SEQUENCE_T *sequence,
-  MATCHED_ELEMENT_T *element
-);
+int compare_matched_elements(void *p1, void *p2) {
+
+  MATCHED_ELEMENT_T *e1 = (MATCHED_ELEMENT_T *) p1;
+  MATCHED_ELEMENT_T *e2 = (MATCHED_ELEMENT_T *) p2;
+
+  if (*(e1->pvalue) < *(e2->pvalue)) {
+    return 1;
+  }
+  else if (*(e1->pvalue) > *(e2->pvalue)) {
+    return -1;
+  }
+  else {
+    // If p-values are equal, compare staring postions
+    // to break the time.
+    return e1->start < e2->start ? 1: -1;
+  }
+
+}
+
+/**********************************************************************
+  destroy_matched_element
+
+  Destroy an object, treating it as a matched element
+  For use with HEAP.
+**********************************************************************/
+void destroy_matched_element(void *p) {
+
+  MATCHED_ELEMENT_T *e = (MATCHED_ELEMENT_T *) p;
+  free_matched_element(e);
+
+}
+
+/**********************************************************************
+  copy_matched_element
+
+  Copy an object, treating it as a matched element
+  For use with HEAP.
+**********************************************************************/
+void *copy_matched_element(void *p) {
+
+  MATCHED_ELEMENT_T *e = (MATCHED_ELEMENT_T *) p;
+  MATCHED_ELEMENT_T *new_e = allocate_matched_element_with_score(
+      e->start, 
+      e->stop, 
+      *(e->score),
+      *(e->pvalue),
+      e->parent_sequence
+    );
+  new_e->qvalue = e->qvalue;
+  new_e->clusterid = e->clusterid;
+  new_e->sequence = e->sequence;
+  return new_e;
+
+}
 
 /**********************************************************************
   reduce_pattern_matched_elements
 
-  Reduces the number of stored matched elements.
+  To conserve memory, remove the least significant matched_elements.
+  We want to remove at least PERCENT_ELEMENT_DISCARD * num_matched_elements,
+  but we may remove more if there remain matched elments with a
+  p-value equal to the delected elements.
+
 **********************************************************************/
 static void reduce_pattern_matched_elements(PATTERN_T *pattern);
 
@@ -833,8 +887,6 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   assert(accession != NULL);
   assert(name != NULL);
 
-  const int MAX_STORED_MATCHES = MAX_SEQ;
-
   // Allocate memory and initialze fields
   PATTERN_T *pattern = mm_malloc(sizeof(PATTERN_T));
   pattern->accession = NULL;
@@ -850,12 +902,13 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->num_allocated_elements = 0;
 
   pattern->num_sequences = 0;
-  pattern->num_scanned_elements = 0;
-  pattern->max_stored_matches = MAX_STORED_MATCHES;
-  pattern->num_matched_elements = 0;
+  pattern->num_scanned_positions = 0;
+  pattern->max_stored_matches = 100000;
+  pattern->num_stored_matches = 0;
   pattern->max_pvalue_retained = 1.0;
-  pattern->has_qvalues = FALSE;
-  pattern->is_complete = TRUE;
+  pattern->qvalues_computed = FALSE;
+  pattern->has_all_pvalues = TRUE;
+  pattern->is_complete = FALSE;
 
   // Set required fields
   int length = strlen(accession) + 1;
@@ -864,6 +917,15 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   length = strlen(name) + 1;
   pattern->name = mm_malloc(length * sizeof(char));
   strncpy(pattern->name, name, length);
+  pattern->element_heap = create_heap(
+    pattern->max_stored_matches,
+    compare_matched_elements,
+    copy_matched_element,
+    destroy_matched_element,
+    NULL, // Key function
+    NULL  // Print function
+  );
+  pattern->elements = NULL;
 
   return pattern;
 }
@@ -891,40 +953,100 @@ void free_pattern(PATTERN_T *pattern) {
   pattern->num_sequences = 0;
   myfree(pattern->sequences)
 
-  pattern->num_allocated_elements = 0;
-  pattern->num_scanned_elements = 0;
-  while (pattern->num_matched_elements) {
-    free_matched_element(pattern->elements[--pattern->num_matched_elements]);
+  pattern->num_scanned_positions = 0;
+  destroy_heap(pattern->element_heap);
+  // Free any elements stored in the elements array
+  if (pattern->num_stored_matches > 0) {
+    int i = 0;
+    for (i = 0; i < pattern->num_stored_matches; i++) {
+      free_matched_element(pattern->elements[i]);
+    }
   }
-  myfree(pattern->elements);
-
+  myfree(pattern->elements)
   myfree(pattern);
 
 }
 
 /**********************************************************************
-  get_pattern_is_complete
+  get_pattern_has_all_pvalues
 
   Returns the flag indicating whether or not all matched elements have
   been retained, or only those with the smallest p-values.
 **********************************************************************/
-BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern) {
+BOOLEAN_T get_pattern_has_all_pvalues(PATTERN_T *pattern) {
 
   assert(pattern != NULL);
 
-  return pattern->is_complete;
+  return pattern->has_all_pvalues;
 
+}
+
+/**********************************************************************
+  set_pattern_has_all_pvalues
+
+  Sets the flag indicating whether or not all matched elements have
+  been retained, or only those with the smallest p-values.
+**********************************************************************/
+void set_pattern_has_all_pvalues(PATTERN_T *pattern, BOOLEAN_T has_all_pvalues) {
+  assert(pattern != NULL);
+  pattern->has_all_pvalues = has_all_pvalues;
+}
+
+/**********************************************************************
+  get_pattern_is_complete
+
+  Returns a flag indicating whether or not all matched elements have 
+  been added to the pattern. If flag is true, the element heap is no
+  longer available and all matched elements are stored in an array
+  of matched element pointers, sorted by p-value.
+**********************************************************************/
+BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->is_complete;
 }
 
 /**********************************************************************
   set_pattern_is_complete
 
-  Sets the flag indicating whether or not all matched elements have
-  been retained, or only those with the smallest p-values.
+  Sets the flag indicating that all matched elements have 
+  been added to the pattern to true.  Moves  all matched elments out of 
+  the element heap into an array of matched element pointers, sorted by 
+  p-value. No further elements can be added to the pattern once
+  this function has been called.
 **********************************************************************/
-void set_pattern_is_complete(PATTERN_T *pattern, BOOLEAN_T is_complete) {
+void set_pattern_is_complete(PATTERN_T *pattern) {
+
   assert(pattern != NULL);
-  pattern->is_complete = is_complete;
+  assert(pattern->is_complete == FALSE);
+
+  pattern->is_complete = TRUE;
+
+  // Now that the pattern is complete, move elements from heap to array
+  // sorted by p-value
+  int num_elements = pattern->num_stored_matches;
+  int i_element = 0;
+  MATCHED_ELEMENT_T *element = NULL;
+  pattern->elements = mm_malloc(sizeof(MATCHED_ELEMENT_T *) * num_elements);
+  // Elements come off the heap in descending p-value order
+  // Need to have array in ascending p-value order.
+  for (i_element = num_elements - 1; i_element >= 0; --i_element) {
+    element = (MATCHED_ELEMENT_T *) pop_heap_root(pattern->element_heap);
+    pattern->elements[i_element] = element;
+  }
+
+
+  // Now that the pattern is complete, update the scanned sequeences
+  // with the matched elements
+  add_pattern_elements_to_scanned_seq(pattern);
+
+  if (pattern->has_all_pvalues == FALSE) {
+    fprintf(
+      stderr,
+      "Warning: due to memory limitations, matches with p-value\n"
+      "greater then %0.3e have been discarded.\n", 
+      pattern->max_pvalue_retained
+    );
+  }
 }
 
 /**********************************************************************
@@ -1009,7 +1131,7 @@ double get_pattern_pvalue(PATTERN_T* pattern) {
   Does the matched-elements for the pattern have qvalues available?
 **********************************************************************/
 BOOLEAN_T has_pattern_qvalues(PATTERN_T *pattern) {
-  return pattern->has_qvalues;
+  return pattern->qvalues_computed;
 }
 
 /**********************************************************************
@@ -1142,19 +1264,9 @@ int get_pattern_num_scanned_sequences(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
-  get_pattern_num_scanned_elements
-
-  Gets the number of sites scanned with a cisml pattern object.
-**********************************************************************/
-int get_pattern_num_scanned_elements(PATTERN_T *pattern) {
-  assert(pattern != NULL);
-  return pattern->num_scanned_elements;
-}
-
-/**********************************************************************
   get_pattern_max_stored_matches
 
-  Gets the maximum number of matches that will be stored in a cisml
+  Gets the maximum number of matched elements that will be stored in a cisml
   pattern object.
 **********************************************************************/
 int get_pattern_max_stored_matches(PATTERN_T *pattern) {
@@ -1165,63 +1277,137 @@ int get_pattern_max_stored_matches(PATTERN_T *pattern) {
 /**********************************************************************
   set_pattern_max_stored_matches
 
-  Sets the maximum number of matches that will be stored in a cisml
-  pattern object.
+  Sets the maximum number of matched elements that will be stored in a cisml
+  pattern object. This requires creating a new element heap using the new
+  maximum number of elements, copying the elements from the existing heap,
+  freeing the existing heap, and pointing the pattern to the new heap.
+
+  It fails if the new max is smaller then the current number of nodes.
+
+  Returns TRUE if successful, FALSE otherwise.
 **********************************************************************/
-void set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
+BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
+
   assert(pattern != NULL);
-  pattern->max_stored_matches = max;
+
+  HEAP *current_heap = pattern->element_heap;
+  if (pattern->max_stored_matches == max) {
+    // No point in doing anything, the max isn't changing.
+    return TRUE;
+  }
+  else if (max > get_num_nodes(current_heap)) {
+    HEAP *new_heap = create_heap(
+      max,
+      compare_matched_elements,
+      copy_matched_element,
+      destroy_matched_element,
+      NULL, // Key function
+      NULL  // Print function
+    );
+    MATCHED_ELEMENT_T *element = NULL;
+    while ((element = pop_heap_root(current_heap))) {
+      add_node_heap(new_heap, element);
+    }
+    destroy_heap(current_heap);
+    pattern->element_heap = new_heap;
+    pattern->max_stored_matches = max;
+    return TRUE;
+  }
+  else {
+    // Can't make max size of heap smaller then the current number of nodes.
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+        stderr, 
+        "Warning: The maximum size of the heap cannot be decreased.\n"
+      );
+    }
+    return FALSE;
+  }  
 }
 
 /**********************************************************************
-  get_pattern_num_matched_elements
+  get_pattern_num_scanned_positions
 
-  Gets the total number of matched_element objects contained in a cisml
+  Gets the number of sites scanned with a cisml pattern object.
+**********************************************************************/
+int get_pattern_num_scanned_positions(PATTERN_T *pattern) {
+  assert(pattern != NULL);
+  return pattern->num_scanned_positions;
+}
+
+/**********************************************************************
+  get_pattern_num_stored_matches
+
+  Gets the total number of matched element objects stored in a cisml
   pattern object.
 **********************************************************************/
-int get_pattern_num_matched_elements(PATTERN_T *pattern) {
+int get_pattern_num_stored_matches(PATTERN_T *pattern) {
   assert(pattern != NULL);
-  return pattern->num_matched_elements;
+  return pattern->num_stored_matches;
 }
 
 /**********************************************************************
   add_pattern_matched_element
 
-  Adds a pointer to a matched element to the array of pointers to
+  Adds a pointer to a matched element to the heap of pointers to
   matched_elements in a cisml pattern object.
 
-  Before reallocating, check MAX_STORED_ELEMENTS, and if we've
-  hit the limit, don't reallocate, just discard PERCENT_ELEMENT_DISCARD
-  of the scores.  Set to FALSE the Boolean that indicates that this list
-  of elements is complete.  There is an O(n) algorithm to identify a
-  given percentile, but for starters, just do it by sorting the elements
-  by score.
+  Before adding to the heap, check the pvalue for the element.
+  if it's greater the pvalues we've already thrown away, we refuse to
+  add it. Also, check max_stored_matches. If we've
+  hit the limit, purge the heap of the least significian matched elements.
+  Set to FALSE the Boolean that indicates that set of matched elements
+  is complete.
 
+  Returns TRUE if the element was added, FALSE otherwise
 **********************************************************************/
-static void add_pattern_matched_element(
+BOOLEAN_T add_pattern_matched_element(
   PATTERN_T *pattern,
   MATCHED_ELEMENT_T *element
 ) {
 
-  assert(pattern != NULL);
   assert(element != NULL);
-  assert(pattern->num_matched_elements <= pattern->num_allocated_elements);
+  assert(element->pvalue != NULL);
+  assert(pattern != NULL);
+                                         
+  if (pattern->is_complete == TRUE) {
+    // Don't add matched elements if pattern is marked as complete.
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+        stderr, 
+        "Warning: trying to add matched elements to pattern marked as complete.\n"
+      );
+    }
+    return FALSE;
+  }
 
-  if (pattern->num_matched_elements >= get_pattern_max_stored_matches(pattern)) {
+  ++pattern->num_scanned_positions;
+  if (*(element->pvalue) > pattern->max_pvalue_retained) {
+    // Don't add the matched element if its pvalue is less 
+    // significant then pvalues we've already thrown away.
+    return FALSE;
+  }
+
+  if (pattern->max_stored_matches > 0 
+      && pattern->max_stored_matches <= pattern->num_stored_matches) {
+    // Max element storage has been reached. We have to drop 
+    // the least significant elements.
     reduce_pattern_matched_elements(pattern);
   }
 
-  if (pattern->num_matched_elements == pattern->num_allocated_elements) {
-    pattern->num_allocated_elements += ELEMENT_INCREMENT;
-    pattern->elements = mm_realloc(
-      pattern->elements,
-      pattern->num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
-    );
+  // The least significant pvalue may have changed 
+  // during the reduction.
+  if (*(element->pvalue) <= pattern->max_pvalue_retained) {
+    // Add the element to the pattern.
+    add_node_heap(pattern->element_heap, (void *) element);
+    ++pattern->num_stored_matches;
+    return TRUE;
   }
-  pattern->elements[pattern->num_matched_elements] = element;
-  pattern->num_scanned_elements++;
-  pattern->num_matched_elements++;
-
+  else {
+    // Don't bother adding elements who's pvalue execeeds the 
+    // least sig. matched element retained.
+    return FALSE;
+  }
 }
 
 /**********************************************************************
@@ -1229,13 +1415,18 @@ static void add_pattern_matched_element(
 
   Updates each scanned sequence belonging to pattern with the
   matched_elements assocaited with that sequence.
+  Should  not be called until pattern is complete.
 
 **********************************************************************/
 void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern) {
 
+  assert(pattern != NULL);
+  assert(pattern->is_complete == TRUE);
+  assert(pattern->elements != NULL);
+
   int element_index = 0;
-  for (element_index = 0; element_index < pattern->num_matched_elements; ++element_index) {
-    MATCHED_ELEMENT_T *element = pattern->elements[element_index];
+  for (element_index = 0; element_index < pattern->num_stored_matches; ++element_index) {
+    MATCHED_ELEMENT_T *element = (pattern->elements)[element_index];
     SCANNED_SEQUENCE_T *seq = element->parent_sequence;
     add_scanned_sequence_matched_element(seq, element);
   }
@@ -1258,8 +1449,8 @@ static void move_raw_seq_to_matched_elements(PATTERN_T *pattern) {
 
   // Copy the sub-sequences into the elements.
   int e_index = 0;
-  for (e_index = 0; e_index < pattern->num_matched_elements; e_index++) {
-    MATCHED_ELEMENT_T *element = pattern->elements[e_index];
+  for (e_index = 0; e_index < get_num_nodes(pattern->element_heap); ++e_index) {
+    MATCHED_ELEMENT_T *element = (MATCHED_ELEMENT_T *) get_node(pattern->element_heap, e_index);
     // This call will actually extract the sub-sequence from the
     // parent scanned_sequence.
     char *raw_seq = get_matched_element_sequence(element);
@@ -1270,7 +1461,7 @@ static void move_raw_seq_to_matched_elements(PATTERN_T *pattern) {
 
   // Now free the raw sequences from the scanned_sequences
   int seq_index = 0;
-  for (seq_index = 0; seq_index < pattern->num_sequences; seq_index++) {
+  for (seq_index = 0; seq_index < pattern->num_sequences; ++seq_index) {
     SCANNED_SEQUENCE_T *seq = pattern->sequences[seq_index];
     myfree(seq->raw_seq);
     seq->raw_seq = NULL;
@@ -1289,58 +1480,53 @@ static void move_raw_seq_to_matched_elements(PATTERN_T *pattern) {
 static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
 
   assert(pattern != NULL);
+  assert(pattern->is_complete == FALSE);
 
   const float PERCENT_ELEMENT_DISCARD = 0.5;
   static BOOLEAN_T have_moved_sequences = FALSE;
 
   // If this is the first call we need to move the raw sequences
   // from the scanned sequence to the matched elements
+  /*
+  Disabled for now
   if (!have_moved_sequences) {
     move_raw_seq_to_matched_elements(pattern);
     have_moved_sequences = TRUE;
   }
+  */
 
-  // Sort all matched elements for pattern by pvalue
-  sort_matched_elements(TRUE, pattern->num_matched_elements, pattern->elements);
-
-  // Remove PERCENT_ELEMENT_DISCARD with highest pvalue
-  int num_elements_to_remove = PERCENT_ELEMENT_DISCARD * pattern->num_matched_elements;
+  HEAP *heap = pattern->element_heap;
+  // Delete PERCENT_ELEMENT_DISCARD with highest pvalue
+  int num_elements_to_delete = PERCENT_ELEMENT_DISCARD * get_num_nodes(heap);
   if (verbosity > NORMAL_VERBOSE) {
 	  fprintf(
-      stderr,
-      "Removing at least %d matched elements from pattern %s.\n",
-      num_elements_to_remove,
+      stderr, 
+      "Deleting at least %d matched elements from pattern %s.\n", 
+      num_elements_to_delete,
       pattern->name
     );
   }
   // Delete least significant items.
-  MATCHED_ELEMENT_T *victim = pattern->elements[pattern->num_matched_elements - 1];
-  double min_pvalue = *(victim->pvalue);
-  int e_index = 0;
-  for (e_index = 0; e_index < num_elements_to_remove; e_index++) {
-    victim = pattern->elements[pattern->num_matched_elements - e_index - 1];
+  double max_sig_pvalue = 1.0;
+  MATCHED_ELEMENT_T *victim = NULL;
+  int deletion_count = 0;
+  for (deletion_count = 0; deletion_count  < num_elements_to_delete; ++deletion_count) {
+    victim = (MATCHED_ELEMENT_T *) pop_heap_root(heap);
+    max_sig_pvalue = *(victim->pvalue);
+    --pattern->num_stored_matches;
     free_matched_element(victim);
-    pattern->elements[pattern->num_matched_elements - e_index - 1] = NULL;
   }
-  pattern->num_matched_elements -= num_elements_to_remove;
 
   // Delete further elements with pvalue equal the to the
   // minimum pvalue of the removed elements.
-  victim = pattern->elements[pattern->num_matched_elements - 1];
-  while (*(victim->pvalue) >= min_pvalue) {
+  while (*(((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue) >= max_sig_pvalue) {
+    victim = (MATCHED_ELEMENT_T *) pop_heap_root(heap);
+    --pattern->num_stored_matches;
     free_matched_element(victim);
-    pattern->elements[pattern->num_matched_elements - 1] = NULL;
-    --(pattern->num_matched_elements);
-    victim = pattern->elements[pattern->num_matched_elements - 1];
   }
 
-  fprintf(
-    stderr,
-    "Warning: due to memory limitations, matches with p-value\n"
-    "greater then %0.3e have been discarded.\n",
-    *(victim->pvalue)
-  );
-  set_pattern_is_complete(pattern, FALSE);
+  set_pattern_has_all_pvalues(pattern, FALSE);
+  pattern->max_pvalue_retained = *((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue;
 }
 
 /**********************************************************************
@@ -1384,48 +1570,6 @@ SCANNED_SEQUENCE_T **get_pattern_scanned_sequences(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
-  apply_qthresh_to_pattern
-
-  Free all matched elements associated with this pattern that exceed
-  the q-value threshold.
-**********************************************************************/
-void apply_qthresh_to_pattern(PATTERN_T* pattern, double qthresh) {
-
-  assert(pattern->has_qvalues);
-
-  int num_elements = pattern->num_matched_elements;
-  int num_allocated_elements = 0;
-  int num_retained_elements = 0;
-  MATCHED_ELEMENT_T **retained_elements = NULL;
-  int i_element = 0;
-  for (i_element = 0; i_element < num_elements; i_element++) {
-    MATCHED_ELEMENT_T* element = pattern->elements[i_element];
-    if (*(element->qvalue) <= qthresh) {
-      // Move elements below the q-value threshold to the new
-      // retained_elements array.
-      if (num_allocated_elements <= num_retained_elements) {
-        num_allocated_elements += ELEMENT_INCREMENT;
-        retained_elements = mm_realloc(
-          retained_elements,
-          num_allocated_elements * sizeof(MATCHED_ELEMENT_T *)
-        );
-      }
-      assert(num_retained_elements < num_allocated_elements);
-      retained_elements[num_retained_elements] = element;
-      num_retained_elements++;
-    }
-    free_matched_element(pattern->elements[i_element]);
-    pattern->elements[i_element] = NULL;
-  }
-  // Replace the patterns array of elements with the array of
-  // retained elements.
-  pattern->num_matched_elements = num_retained_elements;
-  myfree(pattern->elements);
-  pattern->elements = retained_elements;
-
-}
-
-/**********************************************************************
   allocate_scanned_sequence
 
   Constructor for the cisml scanned_sequence data structure.
@@ -1451,7 +1595,7 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   scanned_sequence->db = NULL;
   scanned_sequence->lsid = NULL;
   scanned_sequence->raw_seq = NULL;
-  scanned_sequence->num_scanned_elements = 0;
+  scanned_sequence->num_scanned_positions = 0;
   scanned_sequence->num_matched_elements = 0;
   scanned_sequence->num_allocated_elements = 0;
 
@@ -1837,7 +1981,7 @@ char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence) {
   Adds a matched element to the array of matched elements in
   the scanned sequence.
 **********************************************************************/
-static void add_scanned_sequence_matched_element(
+void add_scanned_sequence_matched_element(
   SCANNED_SEQUENCE_T *sequence,
   MATCHED_ELEMENT_T *element
 ) {
@@ -1854,7 +1998,6 @@ static void add_scanned_sequence_matched_element(
     );
   }
   sequence->elements[sequence->num_matched_elements] = element;
-  sequence->num_scanned_elements++;
   sequence->num_matched_elements++;
 }
 
@@ -1865,8 +2008,7 @@ static void add_scanned_sequence_matched_element(
 **********************************************************************/
 void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence) {
   assert(sequence != NULL);
-  sequence->num_scanned_elements++;
-  (sequence->parent_pattern)->num_scanned_elements++;
+  sequence->num_scanned_positions++;
 }
 
 /**********************************************************************
@@ -1881,14 +2023,14 @@ int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
 }
 
 /**********************************************************************
-  get_scanned_sequence_num_scanned_elements
+  get_scanned_sequence_num_scanned_positions
 
   Gets the number of positions in the scanned_sequence where we
   have scanned for a matched_element.
 **********************************************************************/
-int get_scanned_sequence_num_scanned_elements(SCANNED_SEQUENCE_T *sequence) {
+int get_scanned_sequence_num_scanned_positions(SCANNED_SEQUENCE_T *sequence) {
   assert(sequence != NULL);
-  return sequence->num_scanned_elements;
+  return sequence->num_scanned_positions;
 }
 
 /**********************************************************************
@@ -1930,8 +2072,6 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   element->clusterid = NULL;
   element->sequence = NULL;
 
-  add_pattern_matched_element(parent_sequence->parent_pattern, element);
-
   return element;
 }
 
@@ -1964,7 +2104,6 @@ MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   strncpy(element->sequence, seq, length);
 
   element->parent_sequence = parent;
-  add_scanned_sequence_matched_element(parent, element);
 
   // Initialze optional fields
   element->score = NULL;
@@ -1984,9 +2123,6 @@ MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   Sets score and pvalue.
   Other fields set to NULL.
 
-  If parent pattern object is_complete is false and pvalue > max_retained_pvalue,
-  allocation will fail, element will not be added to scanned sequece
-  and null will be returned.
 **********************************************************************/
 MATCHED_ELEMENT_T *allocate_matched_element_with_score(
   int start,
@@ -1996,16 +2132,9 @@ MATCHED_ELEMENT_T *allocate_matched_element_with_score(
   SCANNED_SEQUENCE_T *parent_sequence
 ) {
 
-  PATTERN_T *pattern = parent_sequence->parent_pattern;
-  BOOLEAN_T is_complete = get_pattern_is_complete(pattern);
-  double max_pvalue_retained = get_pattern_max_pvalue_retained(pattern);
-  if (!is_complete && pvalue > max_pvalue_retained) {
-    // Don't allocate matched element if pvalue is larger
-    // then pvalues we've already thrown away.
-    return NULL;
-  }
-
+  // Allocate memory and set required fields
   MATCHED_ELEMENT_T *element = allocate_matched_element(start, stop, parent_sequence);
+
   set_matched_element_score(element, score);
   set_matched_element_pvalue(element, pvalue);
 
@@ -3279,36 +3408,40 @@ void sort_matched_elements(
 }
 
 /*************************************************************************
- * Assuming that the list is sorted, replace p-values with q-values.
+ * Calculate the q-values corresponding from the the p-values of the
+ * matched elements.
  *************************************************************************/
-void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
+void pattern_calculate_qvalues(PATTERN_T *pattern) {
+
+  assert(pattern != NULL);
+  assert(pattern->is_complete == TRUE);
+
+  int num_stored_matches = get_pattern_num_stored_matches(pattern);
+  int num_scanned_positions = get_pattern_num_scanned_positions(pattern);
 
   // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
 	    stderr,
-	    "Computing q-values (%d stored p-values, %d total p-values).\n",
-	    get_pattern_num_matched_elements(pattern),
-	    get_pattern_num_scanned_elements(pattern)
+	    "Computing q-values (%d recorded p-values, %d total p-values).\n",
+	    num_stored_matches,
+	    num_scanned_positions
 	  );
   }
 
-  int num_elements = get_pattern_num_matched_elements(pattern);
-
-  if (num_elements) {
-
-    // Sort by matched-elments by p-value.
-    sort_matched_elements(TRUE, pattern->num_matched_elements, pattern->elements);
+  if (num_stored_matches) {
 
     // Extract the p-values into an array.
-    ARRAY_T* pvalues = allocate_array(num_elements);
+    ARRAY_T* pvalues = allocate_array(num_stored_matches);
     int i_element = 0;
-    for (i_element = 0; i_element < num_elements; i_element++) {
-      set_array_item(i_element, *(pattern->elements[i_element]->pvalue), pvalues);
+    MATCHED_ELEMENT_T *element = NULL;
+    for (i_element = 0; i_element < num_stored_matches; i_element++) {
+      element = pattern->elements[i_element];
+      set_array_item(i_element, *(element->pvalue), pvalues);
     }
 
     //  We can only calculate pi0 if we have all p-values.
-    BOOLEAN_T use_pi0 = get_pattern_is_complete(pattern);
+    BOOLEAN_T use_pi0 = get_pattern_has_all_pvalues(pattern);
     // Convert them to q-values.
     compute_qvalues(
       FALSE, // Don't stop with FDR
@@ -3318,12 +3451,12 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
       NUM_BOOTSTRAP_SAMPLES,
       NUM_LAMBDA,
       MAX_LAMBDA,
-      pattern->num_scanned_elements,
+      num_scanned_positions,
       pvalues
     );
 
-    // Put them back into the list.
-    for (i_element = 0; i_element < num_elements; i_element++) {
+    // Update the matched elements with the q-values.
+    for (i_element = 0; i_element < num_stored_matches; i_element++) {
       set_matched_element_qvalue(
         pattern->elements[i_element],
         get_array_item(i_element, pvalues)
@@ -3337,11 +3470,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh) {
     // matched-elements back into positon order.
   }
 
-  pattern->has_qvalues = TRUE;
-
-  // Filter out matched elements exceeding the q-value threshold.
-  // FIXME[CEG] drop this, filter only on actual output
-  // apply_qthresh_to_pattern(pattern, qthresh);
+  pattern->qvalues_computed = TRUE;
 
 }
 

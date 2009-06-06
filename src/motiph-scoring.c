@@ -752,9 +752,17 @@ int score_sequence_in_alignment(
       }
       MATCHED_ELEMENT_T *element = 
         allocate_matched_element_with_score(start, stop, log_odds, pvalue, scanned_seq);
+      add_scanned_sequence_scanned_element(scanned_seq);
       PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
-      // Sub-set of raw sequence copied to matched element
-      set_matched_element_sequence(element, window_seq);
+      BOOLEAN_T added = add_pattern_matched_element(pattern, element);
+      if (added == TRUE) {
+        // Sub-set of raw sequence copied to matched element
+        set_matched_element_sequence(element, window_seq);
+      }
+      else {
+         // Element was rejected by pattern
+        free_matched_element(element);
+      }
     }
 
     n_scored++;
@@ -1059,11 +1067,11 @@ int bls_score_sequence_in_alignment(
 		targStartSeq, 
 		targStopSeq, 
 		get_matched_element_sequence(targetElements[t]), 
-		scanned_seq);
-        set_matched_element_score(element, score);
-        
-	
+		scanned_seq
+  );
+  set_matched_element_score(element, score);
 	set_matched_element_pvalue(element, 1-score);
+  add_scanned_sequence_matched_element(scanned_seq, element);
 
 	/*
 	float p_val_sub = get_matched_element_pvalue(targetElements[t]);

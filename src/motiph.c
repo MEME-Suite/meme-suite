@@ -73,6 +73,7 @@ int main(int argc, char *argv[]) {
   BOOLEAN_T use_BLS = FALSE;
   int bls_distance = 20;
   int ref_seq_index = 0;  // Which sequence provides reference coords.
+  int max_stored_scores = 100000;
   //FIXME: Eventually, above should be accessible via a command-line switch.
   char* bg_filename = NULL;
   char *output_dirname = "motiph_out";
@@ -100,7 +101,7 @@ int main(int argc, char *argv[]) {
   // Define command line options.
   // FIXME: Note that if you add or remove options you
   // must change n_options.
-  int n_options = 24;
+  int n_options = 27;
   cmdoption const motiph_options[] = {
     {"bg", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
@@ -112,6 +113,7 @@ int main(int argc, char *argv[]) {
     {"gap-cost", REQUIRED_VALUE},
     {"hb", NO_VALUE},
     {"list", NO_VALUE},
+    {"max-stored-scores", REQUIRED_VALUE},
     {"model", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
@@ -162,6 +164,7 @@ int main(int argc, char *argv[]) {
   "     --norc (default false)\n"
   "     --flip true|false (Allow BLS matches in reverse. Default: true)\n"
   "     --bls-dist <int> (Distance threshold for BLS. Default:20)\n"
+  "     --max-stored-scores (Default 100,000)\n"
   "     --o <output dir> (default=motiph_out)\n"
   "     --oc <output dir> (default=motiph_out)\n" 
   "     --print-col-freqs\n"
@@ -272,6 +275,10 @@ int main(int argc, char *argv[]) {
       } else {
         die("Unknown model: %s\n", option_value);
       }
+    }
+    else if (strcmp(option_name, "max-stored-scores") == 0) {
+      // Use atof and cast to be able to read things like 1e8.
+      max_stored_scores = (int)atof(option_value);
     }
     else if (strcmp(option_name, "motif") == 0){
         if (selected_motifs == NULL) {
@@ -472,6 +479,7 @@ int main(int argc, char *argv[]) {
 
     // Create cisml pattern and add to cisml record
     PATTERN_T *pattern = allocate_pattern(motif_id, motif_id);
+    set_pattern_max_stored_matches(pattern, max_stored_scores);
     add_cisml_pattern(cisml, pattern);
 
     // We may have specified on the command line that
@@ -848,10 +856,10 @@ int main(int argc, char *argv[]) {
 
     // Compute q-values, if requested.
     // Doesn't work for the BLS scores
+    set_pattern_is_complete(pattern);
     if (compute_qvalues && !use_BLS) {
-      pattern_calculate_qvalues(pattern, output_qthresh);
+      pattern_calculate_qvalues(pattern);
     }
-    add_pattern_elements_to_scanned_seq(pattern);
 
     if (models != NULL) {
       int model_index;

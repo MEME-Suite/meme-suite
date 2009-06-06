@@ -848,10 +848,15 @@ void add_reverse_complements
   for (i_motif = (*num_motifs)-1; i_motif > -1; i_motif--) {
 
 	// First copy the original to its new place
-	if(i_motif > 0)
+	if(i_motif > 0) {
 	   copy_motif( &(motifs[i_motif]), &(motifs[ 2 * i_motif ]));
+  }
 	// Now make the second copy
 	copy_motif( &(motifs[i_motif]), &(motifs[ 2 * i_motif + 1 ]));
+  // Free freq. matrix from original.
+	if(i_motif > 0) {
+    free_matrix(motifs[i_motif].freqs);
+  }
 
 	// Now add plusses to the original motifs.
         motif_id[0] = '+';
@@ -1234,6 +1239,7 @@ BOOLEAN_T read_meme_xml_file(
 
   // Did it parse?
   if (meme_doc == NULL || ctxt->valid == 0) {
+   xmlFreeDoc(meme_doc);
    xmlFreeParserCtxt(ctxt);
    xmlCleanupParser();
    return FALSE;

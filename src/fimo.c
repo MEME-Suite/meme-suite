@@ -48,7 +48,7 @@ typedef struct options {
   char* seq_name;                        // Use this sequence name in the output.
 
   int max_seq_length; // Maximum allowed sequence length.
-  int max_stored_matches; // Maximum number of matches to store per pattern.
+  int max_stored_scores; // Maximum number of matches to store per pattern.
 
   double pseudocount; // Pseudocount added to Motif PSFM.
   double pthresh;     // Maximum p-value to report.
@@ -119,7 +119,7 @@ static void process_command_line(
   cmdoption const fimo_options[] = {
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
-    {"max-stored-matches", REQUIRED_VALUE},
+    {"max-stored-scores", REQUIRED_VALUE},
     {"motif", REQUIRED_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
     {"norc", NO_VALUE},
@@ -140,7 +140,7 @@ static void process_command_line(
     "   Options:\n"
     "     --bgfile <background> (default from NR sequence database)\n"
     "     --max-seq-length <int> (default=2.5e8)\n"
-    "     --max-stored-matches <int> (default=2.5e8)\n"
+    "     --max-stored-scores <int> (default=100000)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
     "     --norc\n"
@@ -175,7 +175,7 @@ static void process_command_line(
   options->seq_filename = NULL;
 
   options->max_seq_length = MAX_SEQ;
-  options->max_stored_matches = MAX_SEQ;
+  options->max_stored_scores = 100000;
 
   options->pseudocount = 0.1;
   options->pthresh = 1e-4;
@@ -213,9 +213,9 @@ static void process_command_line(
       // Use atof and cast to be able to read things like 1e8.
       options->max_seq_length = (int)atof(option_value);
     }
-    else if (strcmp(option_name, "max-stored-matches") == 0) {
+    else if (strcmp(option_name, "max-stored-scores") == 0) {
       // Use atof and cast to be able to read things like 1e8.
-      options->max_stored_matches = (int)atof(option_value);
+      options->max_stored_scores = (int)atof(option_value);
     }
     else if (strcmp(option_name, "motif") == 0){
       if (options->selected_motifs == NULL) {
@@ -428,6 +428,7 @@ static void fimo_score_sequence(
         }
       } else {
         double score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+        // Create matched element and add too pattern.
         MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
           start,
           stop,
@@ -435,17 +436,22 @@ static void fimo_score_sequence(
           pvalue,
           scanned_seq
         );
+        add_scanned_sequence_scanned_element(scanned_seq);
         PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
-        if (get_pattern_is_complete(pattern)) {
-          // Raw sequence is left in scanned sequence
+        BOOLEAN_T added = add_pattern_matched_element(pattern, element);
+        if (added == TRUE) {
+          if (get_pattern_has_all_pvalues(pattern)) {
+            // Raw sequence is left in scanned sequence
+          }
+          else {
+            // Sub-set of raw sequence copied to matched element
+            set_matched_element_sequence(element, window_seq);
+          }
         }
         else {
-          // Sub-set of raw sequence copied to matched element
-          set_matched_element_sequence(element, window_seq);
+          // Element was rejected by pattern
+          free_matched_element(element);
         }
-      }
-      if (!text_only) {
-        add_scanned_sequence_scanned_element(scanned_seq);
       }
 
     }
@@ -881,52 +887,61 @@ int main(int argc, char *argv[]) {
       bare_motif_id++;
     }
 
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(
-        stderr,
-        "Using motif %s of width %d.\n",
-        motif_id,
-        motif->length
-        );
-    }
-
-    // Build PSSM for motif and tables for p-value calculation.
-// FIXME: the non-averaged freqs should be used for p-values
-    //PSSM_T* pos pssm = build_motif_pssm(motif, pos_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
-    PSSM_T* pos_pssm = build_motif_pssm(motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
-
-    if (options.pval_lookup_filename != NULL) {
-      // Print the cumulative lookup table.
-      print_array(pos_pssm->pv, 8, 6, TRUE, pval_lookup_file);
-      // Also print the non-cumulative version.
-      int i;
-      for (i = 1; i < get_array_length(pos_pssm->pv); i++) {
-        fprintf(pval_lookup_file, "%g ",
-        get_array_item(i-1, pos_pssm->pv) - get_array_item(i, pos_pssm->pv));
-      }
-      fprintf(pval_lookup_file, "\n");
-    }
-
-    // If required, do the same for the reverse complement motif.
-    MOTIF_T* rev_motif = NULL;
-    PSSM_T* rev_pssm = NULL;
-    if (options.scan_both_strands) {
-      rev_motif = motif + 1;
-      ++motif_index;
-// FIXME: the non-averaged freqs should be used for p-values
-    //PSSM_T* rev_pssm = build_motif_pssm(motif, rev_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
-      rev_pssm = build_motif_pssm(rev_motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
-    }
-
-    // Create cisml pattern
-    PATTERN_T* pattern = NULL;
-    if (!options.text_only) {
-      pattern = allocate_pattern(bare_motif_id, bare_motif_id);
-      set_pattern_max_stored_matches(pattern, options.max_stored_matches);
-    }
-
     if ((get_num_strings(options.selected_motifs) == 0)
       || (have_string(bare_motif_id, options.selected_motifs) == TRUE)) {
+
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr,
+          "Using motif %s of width %d.\n",
+          motif_id,
+          motif->length
+        );
+      }
+
+      // Build PSSM for motif and tables for p-value calculation.
+      // FIXME: the non-averaged freqs should be used for p-values
+      //PSSM_T* pos pssm = build_motif_pssm(motif, pos_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
+      PSSM_T* pos_pssm = build_motif_pssm(motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
+
+      if (options.pval_lookup_filename != NULL) {
+        // Print the cumulative lookup table.
+        print_array(pos_pssm->pv, 8, 6, TRUE, pval_lookup_file);
+        // Also print the non-cumulative version.
+        int i;
+        for (i = 1; i < get_array_length(pos_pssm->pv); i++) {
+          fprintf(pval_lookup_file, "%g ",
+          get_array_item(i-1, pos_pssm->pv) - get_array_item(i, pos_pssm->pv));
+        }
+        fprintf(pval_lookup_file, "\n");
+      }
+
+      // If required, do the same for the reverse complement motif.
+      MOTIF_T* rev_motif = NULL;
+      PSSM_T* rev_pssm = NULL;
+      if (options.scan_both_strands) {
+        rev_motif = motif + 1;
+        ++motif_index;
+        motif_id = get_motif_id(rev_motif);
+        // FIXME: the non-averaged freqs should be used for p-values
+        //PSSM_T* rev_pssm = build_motif_pssm(motif, rev_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
+        rev_pssm = build_motif_pssm(rev_motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
+        if (verbosity >= NORMAL_VERBOSE) {
+          fprintf(
+            stderr,
+            "Using motif %s of width %d.\n",
+            motif_id,
+            motif->length
+          );
+        }
+      }
+
+      // Create cisml pattern
+      PATTERN_T* pattern = NULL;
+      if (!options.text_only) {
+        pattern = allocate_pattern(bare_motif_id, bare_motif_id);
+        set_pattern_max_stored_matches(pattern, options.max_stored_scores);
+      }
 
       options.num_seqs = 0;
       options.num_residues = 0;
@@ -952,7 +967,7 @@ int main(int argc, char *argv[]) {
         if (!options.text_only) {
           scanned_seq =
             allocate_scanned_sequence(seq_name, seq_name, pattern);
-          if (get_pattern_is_complete(pattern)) {
+          if (get_pattern_has_all_pvalues(pattern)) {
             // If we are holding all matches, store sequence in scanned_sequence
             set_scanned_sequence_raw_seq(scanned_seq, get_raw_sequence(sequence));
           }
@@ -998,12 +1013,16 @@ int main(int argc, char *argv[]) {
 
       }  // All sequences parsed
 
+      // The pattern is complete.
+      if (!options.text_only) {
+        set_pattern_is_complete(pattern);
+      }
+
       // Compute q-values, if requested.
       if (options.compute_qvalues) {
-        pattern_calculate_qvalues(pattern, options.qthresh);
+        pattern_calculate_qvalues(pattern);
       }
       if (!options.text_only) {
-        add_pattern_elements_to_scanned_seq(pattern);
         print_cisml_start_pattern(cisml, cisml_file, pattern);
         int num_scanned_sequences = get_pattern_num_scanned_sequences(pattern);
         SCANNED_SEQUENCE_T **scanned_sequences
@@ -1049,11 +1068,10 @@ int main(int argc, char *argv[]) {
   }
 
   // Clean up.
+  // The motifs are automatically allocated, but we 
+  // do need to free the frequency matrix for each one.
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    free_motif(&motifs[motif_index]);
-    if (options.scan_both_strands) {
-      free_motif(&motifs[num_motifs + motif_index]);
-    }
+    free_matrix(motifs[motif_index].freqs);
   }
   free_array(bg_freqs);
   free_string_list(options.selected_motifs);

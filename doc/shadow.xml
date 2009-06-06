@@ -85,6 +85,7 @@
   <li> <command-option name="gap"/></li>
   <li> <command-option name="gap-cost"/></li>
   <li> <command-option name="list"/></li>
+  <li> <command-option name="max-stored-scores"/></li>
   <li> <command-option name="model"/></li>
   <li> <command-option name="no-pvalue"/></li>
   <li> <command-option name="no-qvalue"/></li>

@@ -60,6 +60,9 @@ HEAP *create_heap(
   if (heap->get_key != NULL) {
     heap->ht = hash_create(HASH_SIZE);
   }
+  else {
+    heap->ht = NULL;
+  }
   return (heap);
 } // create_heap
 
@@ -325,7 +328,9 @@ void destroy_heap(
     h->destroy(h->node_list[i]);
   } 
   myfree(h->node_list); // Free the node list itself.
-  hash_destroy(h->ht); // Free the hash table.
+  if (h->ht) {
+    hash_destroy(h->ht); // Free the hash table.
+  }
   free(h);
 } // destroy_heap
   

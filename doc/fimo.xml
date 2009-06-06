@@ -36,8 +36,8 @@
       The most accurate estimation of q-values requires FIMO to retain 
       the p-values for all matches to a motif in memory.
       This is not feasible for very large sequence databases.
-      The parameter <code>--max-stored-matches</code> sets the maximum number of matches
-      that will be retained for a motif.  It defaults to 2.5e8.
+      The parameter <code>--max-stored-scores</code> sets the maximum number of matches
+      that will be retained for a motif.  It defaults to 100,000.
       If the number of matches reaches the maximum value allowed, 
       FIMO will discard 50% of the least significant matches,
       and new matches falling below the significance level of the retained matches
@@ -120,7 +120,7 @@
       <ul>
       <li><command-option name="bgfile"/></li>
       <li><command-option name="max-seq-length"/></li>
-      <li><command-option name="max-stored-matches"/></li>
+      <li><command-option name="max-stored-scores"/></li>
       <li><command-option name="motif"/></li>
       <li><command-option name="motif-pseudo"/></li>
       <li><command-option name="norc"/></li>

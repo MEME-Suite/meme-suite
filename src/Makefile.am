@@ -43,6 +43,8 @@ libcommon_la_SOURCES = \
   hash_table.h \
   hash_alph.c \
   hash_alph.h \
+  heap.c \
+  heap.h \
   io.c \
   io.h \
   macros.h \
@@ -124,8 +126,6 @@ meme_bin_SOURCES = \
   em.h \
   hash_table.c \
   hash_table.h \
-  heap.c \
-  heap.h \
   histogram.h \
   init.c  \
   justlike.c \
@@ -483,7 +483,7 @@ libmetameme_la_SOURCES = \
   write-mhmm.c \
   write-mhmm.h
  
-libmetameme_la_CFLAGS = -DMETAMEME_URL=\"$(METAMEME_URL)\" $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+libmetameme_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 
 bin_PROGRAMS = $(PROGS)

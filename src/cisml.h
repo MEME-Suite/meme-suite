@@ -387,20 +387,90 @@ void free_pattern(PATTERN_T *pattern);
 void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern);
 
 /**********************************************************************
-  get_pattern_is_complete
+  add_pattern_matched_element
+
+  Adds a pointer to a matched element to the heap of pointers to
+  matched_elements in a cisml pattern object.
+
+  Before adding to the heap, check the pvalue for the element.
+  if it's greater the pvalues we've already thrown away, we refuse to
+  add it. Also, check max_stored_matches. If we've
+  hit the limit, purge the heap of the least significian matched elements.
+  Set to FALSE the Boolean that indicates that set of matched elements
+  is complete.
+
+**********************************************************************/
+BOOLEAN_T add_pattern_matched_element(
+  PATTERN_T *pattern,
+  MATCHED_ELEMENT_T *element
+);
+
+/**********************************************************************
+  set_pattern_max_stored_matches
+
+  Sets the maximum number of matched elements that will be stored in a cisml
+  pattern object. This requires creating a new element heap using the new
+  maximum number of elements, copying the elements from the existing heap,
+  freeing the existing heap, and pointing the pattern to the new heap.
+
+  It fails if the new max is smaller then the current max_stored_matches.
+
+  Returns TRUE if successful, FALSE otherwise.
+**********************************************************************/
+BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max);
+
+/**********************************************************************
+  get_pattern_max_stored_matches
+
+  Gets the maximum number of elements that will be stored in a cisml
+  pattern object.
+**********************************************************************/
+int get_pattern_max_stored_matches(PATTERN_T *pattern); 
+
+/**********************************************************************
+  get_pattern_num_stored_matches
+
+  Gets the maximum number of elements that will be stored in a cisml
+  pattern object.
+**********************************************************************/
+int get_pattern_num_stored_matches(PATTERN_T *pattern); 
+
+/**********************************************************************
+  get_pattern_has_all_pvalues
 
   Returns the flag indicating whether or not all matched elements have 
   been retained, or only those with the smallest p-values.
+**********************************************************************/
+BOOLEAN_T get_pattern_has_all_pvalues(PATTERN_T *pattern);
+
+/**********************************************************************
+  set_pattern_has_all_pvalues
+
+  Sets the flag indicating whether or not all matched elements have 
+  been retained, or only those with the smallest p-values.
+**********************************************************************/
+void set_pattern_has_all_pvalues(PATTERN_T *pattern, BOOLEAN_T has_all_pvalues);
+
+/**********************************************************************
+  get_pattern_is_complete
+
+  Returns a flag indicating whether or not all matched elements have 
+  been added to the pattern. If flag is true, the element heap is no
+  longer available and all matched elements are stored in an array
+  of matched element pointers, sorted by p-value.
 **********************************************************************/
 BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern);
 
 /**********************************************************************
   set_pattern_is_complete
 
-  Sets the flag indicating whether or not all matched elements have 
-  been retained, or only those with the smallest p-values.
+  Sets the flag indicating that all matched elements have 
+  been added to the pattern to true.  Moves  all matched elments out of 
+  the element heap into an array of matched element pointers, sorted by 
+  p-value. No further elements can be added to the pattern once
+  this function has been called.
 **********************************************************************/
-void set_pattern_is_complete(PATTERN_T *pattern, BOOLEAN_T is_complete);
+void set_pattern_is_complete(PATTERN_T *pattern);
 
 /**********************************************************************
   get_pattern_max_pvalue_retained
@@ -749,6 +819,17 @@ void set_scanned_sequence_lsid(
 char *get_scanned_sequence_lsid(SCANNED_SEQUENCE_T* scanned_sequence);
 
 /**********************************************************************
+  add_scanned_sequence_matched_element
+
+  Adds a matched element to the array of matched elements in
+  the scanned sequence.
+**********************************************************************/
+void add_scanned_sequence_matched_element(
+  SCANNED_SEQUENCE_T *sequence,
+  MATCHED_ELEMENT_T *element
+);
+
+/**********************************************************************
   add_scanned_sequence_scanned_element
 
   Increments the count of scanned elements in a scanned_sequence.
@@ -1035,7 +1116,7 @@ void print_cisml(
  * Calculate the q-values for each matched-element in this pattern
  * from the p-value.
  *************************************************************************/
-void pattern_calculate_qvalues(PATTERN_T *pattern, double qthresh);
+void pattern_calculate_qvalues(PATTERN_T *pattern);
 
 /**********************************************************************
   print_cisml_start_pattern
@@ -1178,18 +1259,5 @@ void  read_matched_elements_from_cisml(
   SCANNED_SEQUENCE_T*	scanned_seq,	// the pattern of interest
   xmlNode*				firstmatch		// first child of the pattern node
 );
-
-/**********************************************************************
-  set_pattern_max_stored_matches
-
-  Sets the maximum number of matches that will be stored in a cisml
-  pattern object.
-**********************************************************************/
-void set_pattern_max_stored_matches(
-  PATTERN_T *pattern, 
-  int max
-); 
-
-
 
 #endif
