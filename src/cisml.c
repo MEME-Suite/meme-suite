@@ -174,8 +174,8 @@ void *copy_matched_element(void *p) {
 
   MATCHED_ELEMENT_T *e = (MATCHED_ELEMENT_T *) p;
   MATCHED_ELEMENT_T *new_e = allocate_matched_element_with_score(
-      e->start, 
-      e->stop, 
+      e->start,
+      e->stop,
       *(e->score),
       *(e->pvalue),
       e->parent_sequence
@@ -995,7 +995,7 @@ void set_pattern_has_all_pvalues(PATTERN_T *pattern, BOOLEAN_T has_all_pvalues) 
 /**********************************************************************
   get_pattern_is_complete
 
-  Returns a flag indicating whether or not all matched elements have 
+  Returns a flag indicating whether or not all matched elements have
   been added to the pattern. If flag is true, the element heap is no
   longer available and all matched elements are stored in an array
   of matched element pointers, sorted by p-value.
@@ -1008,9 +1008,9 @@ BOOLEAN_T get_pattern_is_complete(PATTERN_T *pattern) {
 /**********************************************************************
   set_pattern_is_complete
 
-  Sets the flag indicating that all matched elements have 
-  been added to the pattern to true.  Moves  all matched elments out of 
-  the element heap into an array of matched element pointers, sorted by 
+  Sets the flag indicating that all matched elements have
+  been added to the pattern to true.  Moves  all matched elments out of
+  the element heap into an array of matched element pointers, sorted by
   p-value. No further elements can be added to the pattern once
   this function has been called.
 **********************************************************************/
@@ -1043,7 +1043,7 @@ void set_pattern_is_complete(PATTERN_T *pattern) {
     fprintf(
       stderr,
       "Warning: due to memory limitations, matches with p-value\n"
-      "greater then %0.3e have been discarded.\n", 
+      "greater then %0.3e have been discarded.\n",
       pattern->max_pvalue_retained
     );
   }
@@ -1317,12 +1317,12 @@ BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
     // Can't make max size of heap smaller then the current number of nodes.
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-        stderr, 
+        stderr,
         "Warning: The maximum size of the heap cannot be decreased.\n"
       );
     }
     return FALSE;
-  }  
+  }
 }
 
 /**********************************************************************
@@ -1369,12 +1369,12 @@ BOOLEAN_T add_pattern_matched_element(
   assert(element != NULL);
   assert(element->pvalue != NULL);
   assert(pattern != NULL);
-                                         
+
   if (pattern->is_complete == TRUE) {
     // Don't add matched elements if pattern is marked as complete.
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-        stderr, 
+        stderr,
         "Warning: trying to add matched elements to pattern marked as complete.\n"
       );
     }
@@ -1383,19 +1383,19 @@ BOOLEAN_T add_pattern_matched_element(
 
   ++pattern->num_scanned_positions;
   if (*(element->pvalue) > pattern->max_pvalue_retained) {
-    // Don't add the matched element if its pvalue is less 
+    // Don't add the matched element if its pvalue is less
     // significant then pvalues we've already thrown away.
     return FALSE;
   }
 
-  if (pattern->max_stored_matches > 0 
+  if (pattern->max_stored_matches > 0
       && pattern->max_stored_matches <= pattern->num_stored_matches) {
-    // Max element storage has been reached. We have to drop 
+    // Max element storage has been reached. We have to drop
     // the least significant elements.
     reduce_pattern_matched_elements(pattern);
   }
 
-  // The least significant pvalue may have changed 
+  // The least significant pvalue may have changed
   // during the reduction.
   if (*(element->pvalue) <= pattern->max_pvalue_retained) {
     // Add the element to the pattern.
@@ -1404,7 +1404,7 @@ BOOLEAN_T add_pattern_matched_element(
     return TRUE;
   }
   else {
-    // Don't bother adding elements who's pvalue execeeds the 
+    // Don't bother adding elements who's pvalue execeeds the
     // least sig. matched element retained.
     return FALSE;
   }
@@ -1500,8 +1500,8 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
   int num_elements_to_delete = PERCENT_ELEMENT_DISCARD * get_num_nodes(heap);
   if (verbosity > NORMAL_VERBOSE) {
 	  fprintf(
-      stderr, 
-      "Deleting at least %d matched elements from pattern %s.\n", 
+      stderr,
+      "Deleting at least %d matched elements from pattern %s.\n",
       num_elements_to_delete,
       pattern->name
     );
@@ -2662,20 +2662,21 @@ void print_cisml_patterns(
 
   int i = 0;
   for(i = 0; i < num_patterns; i++) {
-    print_cisml_start_pattern(cisml, out, patterns[i]);
     int num_seq = 0;
     num_seq = get_pattern_num_scanned_sequences(patterns[i]);
+    // only patterns with sequences can be printed to be conform with the DTD
     if (num_seq > 0) {
-      SCANNED_SEQUENCE_T **sequences
+    	print_cisml_start_pattern(cisml, out, patterns[i]);
+    	SCANNED_SEQUENCE_T **sequences
         = get_pattern_scanned_sequences(patterns[i]);
       print_cisml_scanned_sequences(cisml, out, num_seq, sequences);
-    }
 
-    if (has_pattern_qvalues(patterns[i]) == TRUE) {
-      fputs("<mem:has-qvalues>yes</mem:has-qvalues>\n", out);
-    }
+      if (has_pattern_qvalues(patterns[i]) == TRUE) {
+    	  fputs("<mem:has-qvalues>yes</mem:has-qvalues>\n", out);
+      }
 
-    print_cisml_end_pattern(out);
+      print_cisml_end_pattern(out);
+    }
   }
 }
 
