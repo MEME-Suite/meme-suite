@@ -7,7 +7,7 @@ epd,no,yes,yes,Eukaryotic Promoter Database,<a href=http://www.genome.ad.jp/dbge
 
 nr,yes,no,yes,NCBI non-redundant protein database,NR: non-redundant protein sequence database with entries from GenPept+Swissprot+PIR+PDF+PDB+NCBI+RefSeq;,ftp.ncbi.nih.gov/blast/db/FASTA/nr.gz,
 
-nr,no,yes,no,NCBI non-redundant nucleotide database,NT: non-redundant nucleotide entries from all traditional divisions of GenBank+EMBL+DDBJ excluding bulk divisions (gss+sts+pat+est+htg+wgs).,,ftp.ncbi.nih.gov/blast/db/FASTA/nt.gz
+#nr,no,yes,no,NCBI non-redundant nucleotide database,NT: non-redundant nucleotide entries from all traditional divisions of GenBank+EMBL+DDBJ excluding bulk divisions (gss+sts+pat+est+htg+wgs).,,ftp.ncbi.nih.gov/blast/db/FASTA/nt.gz
 
 pdb,yes,yes,yes,Protein Data Bank,PDB protein and nucleotide sequence databases.,ftp.ncbi.nih.gov/blast/db/FASTA/pdbaa.gz,ftp.ncbi.nih.gov/blast/db/FASTA/pdbnt.gz
 
