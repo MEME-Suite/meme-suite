@@ -1210,12 +1210,12 @@ int main(int argc, char *argv[])
   char *query_url_format = "%s";	// no URL format
   float query_pseudocount = DEFAULT_QUERY_PSEUDO; 
   float target_pseudocount = DEFAULT_TARGET_PSEUDO; 
-
+  char* columnwise_scores_filename = NULL;
 
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 13;     // Must be updated if list below is
+  int option_count = 14;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"query", REQUIRED_VALUE},
     {"target", REQUIRED_VALUE},
@@ -1229,7 +1229,8 @@ int main(int argc, char *argv[])
     {"query-pseudo", OPTIONAL_VALUE},
     {"target-pseudo", OPTIONAL_VALUE},
     {"query-url", OPTIONAL_VALUE},
-    {"target-url", OPTIONAL_VALUE}
+    {"target-url", OPTIONAL_VALUE},
+    {"column-scores", OPTIONAL_VALUE}
   };
 
   int option_index = 0;
@@ -1252,6 +1253,7 @@ int main(int argc, char *argv[])
   strcat(usage, "     -text\t\t\toutput in text format (default is HTML)\n");
   strcat(usage, "     -query-url <string>\tformat string for links to query motifs\n\t\t\t\tdefault: none\n");
   strcat(usage, "     -target-url <string>\tformat string for links to target motifs\n\t\t\t\tdefault: none\n");
+  // The "--column-scores <file>" option is undocumented -- developers only.
   strcat(usage, "\n");
 
   /**********************************************
@@ -1323,6 +1325,8 @@ int main(int argc, char *argv[])
       query_url_format = option_value;
     } else if (strcmp(option_name, "target-url") == 0) {
       target_url_format = option_value;
+    } else if (strcmp(option_name, "column-scores") == 0) {
+      columnwise_scores_filename = option_value;
     }
   }
   if ((query_filename == NULL)||(target_filename == NULL)) {
@@ -1585,6 +1589,23 @@ int main(int argc, char *argv[])
 	free_matrix(pairwise_column_scores);
 
     }/* Parsing all targets for the query done. */
+
+    // If requested, store the columnwise scores in an external file.
+    if (columnwise_scores_filename != NULL) {
+      fprintf(stderr, 
+	      "Storing %d by %d matrix of column scores in %s.\n", 
+	      get_num_rows(all_columnwise_scores),
+	      get_num_cols(all_columnwise_scores),
+	      columnwise_scores_filename);
+      FILE* columnwise_scores_file;
+      if (!open_file(columnwise_scores_filename, "r", FALSE, "column scores",
+		     "column scores", &columnwise_scores_file)) {
+	exit(1);
+      }
+      print_matrix(all_columnwise_scores, 10, 7, FALSE,
+		   columnwise_scores_file);
+      fclose(columnwise_scores_file);
+    }
 
     /* Scale the pssm */
     PSSM_T* pssm = build_matrix_pssm(
