@@ -68,14 +68,6 @@ char* make_path_to_file(const char *directory, const char* filename);
  ************************************************************************/
 char* concat_string( const char *string1, const char* string2);
 
-BOOLEAN_T open_file
-  (char*     filename,            /* Name of the file to be opened. */
-   char*     file_mode,           /* Mode to be passed to fopen. */
-   BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
-   char*     file_description,
-   char*     content_description,
-   FILE **         afile);              /* Pointer to the open file. */
-
 /************************************************************************
  * int open_file
  *
