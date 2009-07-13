@@ -1,0 +1,191 @@
+%!PS-Adobe-3.0 EPSF-3.0
+%%Title: Motif Bead-on-string Diagram : Test Bead-on-string Diagram
+%%Creator: MEME
+%%CreationDate: 06/14/2009
+%%BoundingBox:   0  0 1000 108
+%%Pages: 1
+%%DocumentFonts: 
+%%EndComments
+
+% ---- VARIABLES ----
+
+/figure_height 108 def
+/figure_width 1000 def
+/left_margin 18 def
+/right_margin 18 def
+/bead_height 15 def
+/is_stranded true def
+/sequence_width 945 def
+/num_motif_occurrences 8 def
+/min_motif_width 15 def
+/motifs [ 1 2 3 4 1 6 3 8 ] def
+/motif_positions [ 50 100 150 200 250 300 350 900 ] def
+/motif_strands [ 1 -1 1 -1 1 1 -1 -1 ] def
+/motif_widths [ 15 15 10 10 20 20 50 15 ] def
+
+/colors [
+  [ 16#00 16#FF 16#FF ] % aqua
+  [ 16#00 16#00 16#FF ] % blue
+  [ 16#FF 16#00 16#FF ] % fuchsia
+  [ 16#00 16#10 16#00 ] % green
+  [ 16#00 16#FF 16#00 ] % lime
+  [ 16#30 16#00 16#00 ] % maroon
+  [ 16#00 16#00 16#30 ] % navy
+  [ 16#30 16#30 16#00 ] % olive
+  [ 16#30 16#00 16#30 ] % purple
+  [ 16#FF 16#00 16#00 ] % red
+  [ 16#C0 16#C0 16#C0 ] % silver
+  [ 16#00 16#30 16#30 ] % teal
+  [ 16#FF 16#FF 16#00 ] % yellow
+  [ 16#30 16#30 16#30 ] % gray
+  [ 16#FF 16#FF 16#FF ] % white
+  [ 16#00 16#00 16#00 ] % black
+] def
+
+% ---- PROCEDURES ----
+/CenterString { % <string>
+  gsave
+  dup
+  stringwidth pop
+  2 div
+  neg 0 rmoveto
+  show
+  grestore
+} bind def
+
+/CalcTickWidths { % <width> <num ticks>
+  div dup
+  log floor cvi 
+  10 exch exp cvi
+  exch
+  1 index
+  div
+  ceiling
+  mul
+  cvi
+} bind def
+
+/DrawBeadLabel {
+  % Move to the center of the bead.
+  motif_width 2 div 0 rmoveto
+  % Scale so that motif label fits nicely in bead
+  /scalefactor 
+    motifstringwidth min_motif_width lt 
+    { motifstringwidth min_motif_width div } 
+    { 1 } ifelse 
+  def
+  scalefactor dup scale
+  motifstringwidth 2 div neg 
+  motif_strand 0 lt {bead_height 6 add neg } { 6 } ifelse 
+  rmoveto
+  % Print beadlabel in white
+  16#00 16#00 16#00 setrgbcolor
+  motifstring show
+} bind def
+
+/DrawBead {
+  /motif motifs beadindex get def
+  /motifstring motif 3 string cvs def
+  /motifstringwidth motifstring stringwidth pop def
+  /motif_width motif_widths beadindex get def
+  /motif_strand motif_strands beadindex get def
+  /color colors motif 14 mod get def
+  /red color 0 get def
+  /green color 1 get def
+  /blue color 2 get def
+  gsave
+  newpath
+  motif_positions beadindex get 0 moveto
+  motif_width 0 rlineto
+  0 bead_height motif_strand mul rlineto
+  motif_width neg 0 rlineto
+  closepath
+  gsave
+  red green blue setrgbcolor
+  fill
+  grestore
+  gsave
+  stroke
+  grestore
+  gsave
+  DrawBeadLabel
+  grestore
+} bind def
+
+/DrawBeads {
+  gsave
+  /beadindex 0 def
+  num_motif_occurrences { DrawBead /beadindex beadindex 1 add def } repeat
+  grestore
+} bind def
+
+/DrawAxis {
+  gsave
+  sequence_width 0 rlineto
+  stroke
+  grestore
+  is_stranded
+  {
+    gsave
+    /Symbol findfont bead_height scalefont setfont
+    -10 bead_height 2 div moveto
+    (+) show
+    -10 bead_height neg moveto
+    (-) show
+    grestore
+  } if 
+} bind def
+
+/DrawScale {
+  gsave
+  0 bead_height 2 mul neg moveto
+  0.5 setlinewidth
+  sequence_width 0 rlineto
+  stroke
+  grestore
+  /num_ticks 5 def
+  /tick_count 0 def
+  /tick_width sequence_width num_ticks CalcTickWidths def
+  gsave
+  0.5 setlinewidth
+  num_ticks
+  { 
+    tick_width tick_count mul
+    bead_height 2 mul neg moveto
+    0 5 rlineto
+    0 -5 rmoveto
+    /tick_count tick_count 1 add def
+  } repeat
+  stroke
+  grestore
+  gsave
+  /tick_count 0 def
+  0 bead_height 3 mul neg moveto
+  num_ticks
+  { 
+    tick_width tick_count mul
+    dup
+    bead_height 3 mul neg moveto 
+    10 
+    string
+    cvs
+    CenterString
+    /tick_count tick_count 1 add def
+  } repeat
+  stroke
+  grestore
+} bind def
+
+%%EndProlog
+
+%%Page: 1 1
+
+/Helvetica findfont bead_height scalefont setfont
+left_margin figure_height 2 div translate
+figure_width left_margin sub right_margin sub sequence_width div 1 scale
+0 0 moveto
+DrawAxis
+DrawBeads
+DrawScale
+
+%%EOF
