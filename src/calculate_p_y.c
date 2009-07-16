@@ -48,7 +48,7 @@ void get_pY(
     SAMPLE *s = samples[i];
     int lseq = s->length;
     char *res = pYindex<2 ? s->res : s->resic;  /* integer sequence */
-    int *pY = s->pY[pYindex];           /* p(Y_j | theta_1) */
+    int *pY = s->pY[pYindex];           /* log p(Y_j | theta_1) */
 
     if (lseq < w) continue;             /* skip if sequence too short */
 
@@ -85,9 +85,9 @@ void combine_strands(
   for (i=0; i<n_samples; i++) { /* sequence */
     SAMPLE *s = samples[i];
     int lseq = s->length;
-    int *pY = s->pY[0];                 /* p(Y_j | theta_1) both */
-    int *pY1 = s->pY[1];                        /* p(Y_j | theta_1) + strand */
-    int *pY2 = s->pY[2];                        /* p(Y_j | theta_1) - strand */
+    int *pY = s->pY[0];                 	/* log p(Y_j | theta_1) both */
+    int *pY1 = s->pY[1];                        /* log p(Y_j | theta_1) + strand */
+    int *pY2 = s->pY[2];                        /* log p(Y_j | theta_1) - strand */
     char *pYic = s->pYic;                       /* site on - strand */
     int last_j = lseq-w;                        /* last possible site */
     
@@ -362,7 +362,7 @@ extern void next_pY_branching(
       int lseq = curr_seq->length; // Length of current sequence
       // Integer encoding of the sequence:
       char *res = pYindex<2 ? curr_seq->res : curr_seq->resic;
-      int *pY = curr_seq->pY[pYindex]; // p(Y_j | theta_1)
+      int *pY = curr_seq->pY[pYindex]; // log p(Y_j | theta_1)
       
       if (lseq < new_seed_len) continue; // Skip if sequence is too short
       
