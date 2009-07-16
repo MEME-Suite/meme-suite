@@ -4,7 +4,7 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-SUBDIRS = src scripts tests website doc etc
+SUBDIRS = src filters scripts tests website doc etc
 
 install-data-hook: dbdir
 

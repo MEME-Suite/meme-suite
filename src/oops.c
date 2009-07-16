@@ -35,6 +35,7 @@
 /**********************************************************************/
 
 #include "meme.h"
+#include "psp.h"
 
 /**********************************************************************/
 /*
@@ -48,6 +49,7 @@
 	Time: O(n_samples*lseq*lseq)
 */
 /**********************************************************************/
+
 void m_step(
   MODEL *model,			/* the model */
   DATASET *dataset,		/* the dataset */
@@ -241,7 +243,7 @@ double e_step(
     double *zi = s->z;			/* log Pr(Z_i=j | X_i, \phi) */ 
     double *not_o = s->not_o;		/* Pr(V_ij = 1) */
     double *lcb = s->logcumback;	/* log cumulative bkg. probability */
-    double log_Pij = 0;			// log Pr(Z_i=j)
+    double *log_Pij = s->log_psp;	// log Pr(Z_i=j)
     double log_gamma = LOG(gamma);	// log Pr(Z_i != 0)
     double log_pXijtheta1 = 0;		// log Pr(X_i | Z_i > 0, \theta1)
     double log_pXijtheta1n = 0;		// log Pr(X_i | Z_i < 0, \theta1)
@@ -249,26 +251,20 @@ double e_step(
 
     if (lseq < w) continue;		/* skip sequence; too short */
 
-    // Initialize positional prior
-    if (mtype==Oops || mtype==Zoops) {
-      if (m>0) { 
-        log_Pij = invcomp ? -LOG(2.0*m) : -LOG((double)m);
-      } 
-    }
-
-    // initialize log Pr(X_i | \phi)
-    log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + log_1mgamma;
+    // initialize log Pr(X_i | \phi) to =Pr(X_i|Z_i=0,phi)PR(Z_i=0|phi)
+    // log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + log_1mgamma;
+    log_pXiphi = (mtype==Oops) ? LITTLE : lcb[lseq] + 
+      MEME_LOG_SUM(log_1mgamma, log_gamma+log_Pij[0]);
 
     /* calculate P(X_i | Z_i=j, \phi) */
     for (k=0, j=1; k<m; k++,j++) {	// k=seq. pos., j: Z_ij = 1 (Z_i = j)
       
-      // Initialize log Pr(X_i | j>1, \theta1)
+      // Initialize log Pr(X_i | Z_i=j, \theta1):
       // with erasing, priors and probability outside of site
       double init = lcb[lseq] - Log_back(lcb, k, w) + LOG(not_o[k]) + log_gamma;
-      log_pXijtheta1 = init + log_Pij;
-      // Set initial value of log Pr(X_i | j<1, \theta1) to be same as j>1
-      // FIXME: this will change if P_i,j != P_i,-j
-      if (invcomp) log_pXijtheta1n = log_pXijtheta1;
+      log_pXijtheta1 = init + log_Pij[j];
+      // Initialize log Pr(X_i | Z_i=-j, \theta1)
+      if (invcomp) log_pXijtheta1n = init + log_Pij[-j];
 
       //
       // calculate the probability of positions in the site on both strands
@@ -347,4 +343,3 @@ extern void convert_theta_to_log(
     }
   }
 } /* convert_theta_to_log */
-

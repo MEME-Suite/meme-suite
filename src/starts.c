@@ -1,51 +1,6 @@
 /*
  * $Id$
  * 
- * $Log$
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.2  2006/01/20 03:03:32  tbailey
- * Remove obsolete (unused) argument sample_prob from call to subseq7().
- *
- * Revision 1.1.1.1.4.1  2006/01/24 21:08:38  nadya
- * move to branch properly
- *
- * Revision 1.1.1.1.2.10  2006/03/10 06:58:00  twhitington
- * print_heaps and "eval_best_seed" command line switches added.
- *
- * Revision 1.1.1.1.2.9  2006/02/22 07:14:57  twhitington
- * Obtained hsize from input parameters rather than hard coding.
- *
- * Revision 1.1.1.1.2.8  2006/02/10 00:29:52  twhitington
- * Fixed up warning from call to create_heap().
- *
- * Revision 1.1.1.1.2.7  2006/01/31 08:21:18  tbailey
- * Changed way functions are passed to create_heap
- *
- * Revision 1.1.1.1.2.6  2006/01/30 06:09:07  twhitington
- * Made changes to starts.c and subseq7.c for them to be compatible with the
- * recent changes to SEED objects.
- *
- * Revision 1.1.1.1.2.5  2006/01/27 07:32:46  twhitington
- * Debugging changes made to subseq7.c, and debugging problems with get_key
- * in seed.c.
- *
- * Revision 1.1.1.1.2.4  2006/01/20 06:49:59  twhitington
- * Added call to heap within align_top_subsequences. Not finished debugging.
- *
- * Revision 1.1.1.1.2.3  2006/01/19 04:59:08  twhitington
- * Introduced heap objects to S_POINT objects. Changed get_nsites0 and get_starts accordingly, in starts.c. Corresponding changes were required in the seed interface and the Makefile.
- *
- * Revision 1.1.1.1.2.2  2006/01/16 06:04:36  tbailey
- * Add seed.c and seed.h for branching project.
- *
- * Revision 1.1.1.1.2.1  2006/01/13 00:10:45  tbailey
- * Add branching project documentation files.
- *
- * Revision 1.1.1.1  2005/07/29 17:27:03  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
  */
 
 /***********************************************************************
@@ -98,7 +53,8 @@ static int *make_width_prog (
   int max_width,     ///< Maximum integer value in the progression
   double factor,     ///< Factor specifying rate of increase in progression
   int *n_vals,       ///< The final number of values in the progression - OUT
-  BOOLEAN pal        ///< Indicates whether palindromes are being enforced
+  BOOLEAN pal,        ///< Indicates whether palindromes are being enforced
+  BOOLEAN all_widths  /// all widths between min and max
 );
 
 
@@ -144,7 +100,8 @@ extern S_POINT *get_starts(
   int *central_ns = make_geometric_prog(min_nsites, max_nsites, 2, &n_ns);
 
   int n_ws;
-  int *central_ws = make_width_prog(min_w, max_w, sqrt(2), &n_ws, pal);
+  int *central_ws =
+    make_width_prog(min_w, max_w, sqrt(2), &n_ws, pal, model->all_widths);
 
   // Create a matrix of S_POINTS over which global search will be performed.
   // Each S_POINT corresponds to a separate combination of n and w:
@@ -194,7 +151,8 @@ static int *make_width_prog (
   int max_width,     ///< Maximum integer value in the progression
   double factor,     ///< Factor specifying rate of increase in progression
   int *n_vals,       ///< The final number of values in the progression - OUT
-  BOOLEAN pal        ///< Indicates whether palindromes are being enforced 
+  BOOLEAN pal,        ///< Indicates whether palindromes are being enforced 
+  BOOLEAN all_widths  /// all widths between min and max
 ) {
   assert (max_width >= min_width); // Precondition
 
@@ -203,31 +161,34 @@ static int *make_width_prog (
   *n_vals = 0;
 
   for (curr_width = min_width; curr_width < max_width;
-       curr_width = MAX(curr_width+2, (int)(curr_width*factor))) {
+       curr_width = all_widths? curr_width+1 :
+	 (MAX(curr_width+2, (int)(curr_width*factor)))) {
     (*n_vals)++; // Adding an extra value to the progression.
     Resize(progression, *n_vals, int);
     progression[*n_vals - 1] = curr_width;
 
     // If palindromes are being enforced, then make sure adjacent widths are
-    // "central", so that they will be considered for starting points:
-    if (pal) {
-       (*n_vals)++;
-       Resize(progression, *n_vals, int);
-       progression[*n_vals - 1] = curr_width+1;
-	}
-      }
+    // "central", so that they will be considered for starting points (we
+    // don't need to do this is all widths are being considered):
+    if (pal && !all_widths) {
+      (*n_vals)++;
+      Resize(progression, *n_vals, int);
+      progression[*n_vals - 1] = curr_width+1;
+    }
+  }
   // Add the terminal value:
   (*n_vals)++;
   Resize(progression, *n_vals, int);
   progression[*n_vals - 1] = max_width;
 
   // If palindromes are being enforced, then add an extra starting point at
-  // the end of the array:
+  // the end of the array (this time we do need to do this even if all
+  // widths are considered):
   if (pal) {
-     (*n_vals)++;
-     Resize(progression, *n_vals, int);
-     progression[*n_vals - 1] = max_width+1;
-	}
+    (*n_vals)++;
+    Resize(progression, *n_vals, int);
+    progression[*n_vals - 1] = max_width+1;
+  }
 
   assert (progression != NULL); // Postcondition
 
@@ -400,9 +361,6 @@ static void substring_search (
   HASH_TABLE evaluated_seed_ht, ///< A hash table for recording novel seeds
   MODEL *model          ///< The motif model (nascent)
 ) {
-  THETA map = dataset->map;     // letter by frequency mapping matrix
-  BOOLEAN ic = model->invcomp;  // use reverse complement DNA strand, too
-  MTYPE mtype = model->mtype;
 
   /* For each central width in the sp_matrix, perform substring search on the
      appropriate S_POINT array. Finish on curr_w == max_w: */
@@ -417,8 +375,7 @@ static void substring_search (
     S_POINT *curr_sp_row = get_sp_arr(sp_matrix, curr_w);
 
     // Perform substring search under the current width:
-    subseq7(mtype, ic, map, dataset, curr_w, n_nsites, curr_sp_row,
-            evaluated_seed_ht);
+    subseq7(model, dataset, curr_w, n_nsites, curr_sp_row, evaluated_seed_ht);
 
     // set up human readable consensus sequence for starting point
     int sp_idx;
@@ -428,7 +385,7 @@ static void substring_search (
       for (lett_idx=0; lett_idx<curr_w; lett_idx++) {
         curr_sp_row[sp_idx].cons0[lett_idx] =
           (e_cons0 ? unhash(e_cons0[lett_idx]) : 'x');
-  }
+      }
       curr_sp_row[sp_idx].cons0[lett_idx] = 0;
       if (PRINT_STARTS) {
         printf("s=%d, score=%6.0f, w0=%3d, nsites0=%5.0f, cons=%s\n",

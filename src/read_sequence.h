@@ -20,4 +20,5 @@ extern BOOLEAN read_sequence(
   long *length                   /* length of sequence */
 );
 
+
 #endif

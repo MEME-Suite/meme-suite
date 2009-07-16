@@ -52,6 +52,7 @@ TXTFILES = \
 	fasta-make-index.txt \
 	fasta-shuffle-letters.txt \
 	fasta-unique-names.txt \
+	hart2meme-bkg.txt \
 	get_db_csv.txt \
 	make_logodds.txt \
 	lrun.txt \
@@ -74,6 +75,7 @@ UTILS = \
     fasta-make-index \
     fasta-shuffle-letters \
     fasta-unique-names \
+    hart2meme-bkg \
     glam2html \
     glam2psfm \
     glam2scan2html \
@@ -136,6 +138,8 @@ glam2scan2html: glam2scan2html.py Makefile
 	$(SED) $(SEDSPEC) $< > $@
 glam2psfm: glam2psfm.py Makefile
 	$(SED) $(SEDSPEC)  $< > $@
+hart2meme-bkg: hart2meme-bkg.txt Makefile
+	$(SED) $(SEDSPEC)  $< > $@
 jaspar2meme: jaspar2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 lrun: lrun.txt Makefile
@@ -160,6 +164,8 @@ metatest: metatest.pl Makefile
 	chmod ugo+x metatest
 mhmm2html: mhmm2html.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
+priority2meme: priority2meme.pl
+	$(SED) $(SEDSPEC) $? > $@
 roc: roc.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 scpd2meme: scpd2meme.pl Makefile

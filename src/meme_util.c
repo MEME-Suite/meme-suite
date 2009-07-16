@@ -1,13 +1,6 @@
 /*
  * $Id$
  * 
- * $Log$
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 17:22:39  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
  */
 
 /***********************************************************************
@@ -33,7 +26,7 @@
 #include <string.h>
 #include "seed.h"
 #include "meme.h"
-
+#include "psp.h"
 
 static int get_n_diffs_helper(
   char *str1,        ///< A string in the aligned pair
@@ -66,6 +59,7 @@ extern void copy_theta(
   }
 }
 
+
 /**********************************************************************/
 /*
 	get_not_o
@@ -73,13 +67,15 @@ extern void copy_theta(
 	Calculate the probability that each possible site
      	start does not overlap a previously found site;
      	this is taken to be the minimum of all the probabilities
-     	of a site starting within the possible site
+     	of a site starting within the possible site.
+
+	Sets not_o and log_not_o in dataset.
+
 */
 /**********************************************************************/
 extern void get_not_o(
-  DATASET *dataset,			/* the dataset */
-  int w,				/* width of motif */
-  BOOLEAN get_log			/* compute log_not_o if true */
+  DATASET *dataset,		// the dataset
+  int w				// motif width
 )
 {
   int i,j,k;
@@ -91,22 +87,24 @@ extern void get_not_o(
     int lseq = s->length;
     double *weights = s->weights;       /* prb not in a previous site */
     double *not_o = s->not_o;		/* prb not overlapping a site */
-    int *log_not_o = s->log_not_o;	/* prb not overlapping a site */
+    int *log_not_o = s->log_not_o;	/* log prb not overlapping a site */
 
     if (lseq < w) continue;		/* sequence to short for motif */
 
     for (j=0; j <= lseq - w; j++) { 	/* site start */
       not_o[j] = 1.0;			/* assume not overlapping */
       for (k=j; k < j+w; k++) { 	/* position in sequence */
-        if (weights[k] < not_o[j]) not_o[j] = weights[k];
+	if (weights[k] < not_o[j]) not_o[j] = weights[k];
       }
-      if (get_log) log_not_o[j] = INT_LOG(not_o[j]);
-    }
-    for (j=lseq-w+1; j < lseq ; j++) { 	/* beyond possible site starts */
+      log_not_o[j] = INT_LOG(not_o[j]);
+    } /* for j */
+
+    for (j=lseq-w+1; j < lseq; j++) { 	/* beyond possible site starts */
       not_o[j] = 1;
-      if (get_log) log_not_o[j] = 0;
+      log_not_o[j] = 0;
     }
-  }
+
+  } /* for i */
 } /* get_not_o */
 
 /**********************************************************************/

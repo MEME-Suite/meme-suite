@@ -149,7 +149,9 @@ sub get_sequence_data {
     $data,			# data from textbox, if defined
     $datafile_name, 		# open filehandle from CGI.pm, if defined
     $maxsize,			# maximum total sequence size
-    $shuffle			# shuffle sequences if true
+    $shuffle,			# shuffle sequences if true
+    $purge,			# if nonempty options for purge
+    $dust,			# if nonempty options for dust
   ) = @_;
   my (
     $fasta_data,		# sequence data in FASTA format
@@ -336,14 +338,61 @@ sub get_sequence_data {
   } # final checks
 
   # 
-  # prepare sequences and alphabet
+  # prepare sequences and alphabet and do filtering if requested
   #
   if ($sequences_given) {
     # shuffle sequences if requested
     if ($shuffle) {
-      $fasta_data = `$bin/fasta-shuffle-letters -tod < $cooked_seqs`;
+     # $fasta_data = `$bin/fasta-shuffle-letters -tod < $cooked_seqs`;
+	$status = system
+           ("$bin/fasta-shuffle-letters -tod < $cooked_seqs 1>$cooked_seqs.shuffled 2>$error_msg");
+    $error = `cat $error_msg`; unlink $error_msg;
+    if ($error || $status) {
+      &whine("After shuffling, the following errors resulted:<BR>$error
+	<BR>Please check your sequences.
+      ");
+    }
+	`mv $cooked_seqs.shuffled $cooked_seqs`;
+    }
+    $alphabet = get_alph($letters);
+    # here alphabet is "DNA" or "PROTEIN" unless error in input
+    my $dust_input = $cooked_seqs; # changes if $purge
+    if ($purge) {
+	my $purge_opts = "";
+	my $purgemethod = "b"; # BLAST default for protein
+	# purge names output as <infile>.e<N> where <N> is score
+	if ($alphabet eq "DNA") {
+	    $purge_opts = "-n"; # signal DNA to purge
+	    $purgemethod = "e"; # exahustive search for DNA
+	}
+	$purgeout = $cooked_seqs.".$purgemethod".$purge;
+
+	$status = system
+	    ("$bin/purge $cooked_seqs $purge $purge_opts 2>$error_msg");
+	$error = `cat $error_msg`; unlink $error_msg;
+	if ($error || $status) {
+	    &whine("From purge, the following errors resulted:<BR>$error");
+	}
+	$dust_input = $purgeout;
+    }
+# now do dust: if $purgeout exists, use it otherwise use $cooked_seqs
+    my $dustout = "";
+    if ($dust) {
+	&whine ("dust is only good for DNA") unless ($alphabet eq "DNA");
+	$dustout =  $cooked_seqs.".dust";
+	$status = system
+            ("$bin/dust $dust_input $dust 1>$dustout 2>$error_msg");        
+        $error = `cat $error_msg`; unlink $error_msg;
+	if ($error || $status) {
+	    &whine("From dust, the following errors resulted:<BR>$error");
+	}
+    }
+    if ($dustout) {
+	$fasta_data = `cat $dustout`;
+    } elsif ($purgeout) {
+	$fasta_data = `cat $purgeout`;
     } else {
-      $fasta_data = `cat $cooked_seqs`;
+	$fasta_data = `cat $cooked_seqs`;
     }
     my $bad_symbols;
     ($alphabet, $bad_symbols) = get_alph($letters);
@@ -360,11 +409,11 @@ sub get_sequence_data {
       ");
     }
   }
-
   # clean up
   unlink $raw_seqs if $raw_seqs;
   unlink $cooked_seqs if $cooked_seqs;
-  
+  unlink $purgeout if $purgeout;
+
   return($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total);
 } # get_sequence_data
 

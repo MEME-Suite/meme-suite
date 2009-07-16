@@ -108,6 +108,15 @@ func_run_meme () {
         $meme $pargs $dir/common/$dset.s -text -mod $mod $params > $dirout/$memefile
         func_diff $memefile 
     done
+    # test psp
+    mod=zoops_psp
+    dset_save=$dset
+    dset=psp_test
+    memefile=meme/meme.psp_test.zoops$suffix
+    $meme $pargs $dir/common/$dset.s -psp $dir/common/$dset.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -text > $dirout/$memefile
+    func_diff $memefile 
+    dset=$dset_save
+
 }
 
 # remove lines specified by regexpr from the file
@@ -134,7 +143,7 @@ func_diff () {
     f2=$dirout/$1   # second file
 
     # string to print
-	str=`echo $dset $mod | awk '{printf("    %-16s%-8s  ",$1,$2)}'`
+	str=`echo $dset $mod | awk '{printf("    %-16s%-9s  ",$1,$2)}'`
 
     if [ ! -f  $f1 ]; then
         echo "File $f1 does not exist, can't compare output"

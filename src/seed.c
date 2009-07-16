@@ -5,48 +5,6 @@
  *
  * $Id$
  *
- * $Log$
- * Revision 1.1.2.12  2006/03/10 06:58:00  twhitington
- * print_heaps and "eval_best_seed" command line switches added.
- *
- * Revision 1.1.2.11  2006/02/22 07:37:29  twhitington
- * Debugged updated SEED objects, which now don't store an e_seed.
- *
- * Revision 1.1.2.10  2006/02/22 01:53:32  twhitington
- * Changed SEED objects so they don't store e_seed, and are instantiated with
- * ascii strings instead of encoded representations.
- *
- * Revision 1.1.2.9  2006/01/31 08:21:18  tbailey
- * Changed way functions are passed to create_heap
- *
- * Revision 1.1.2.8  2006/01/30 06:37:35  twhitington
- * Updated documentation of get_key parameter of create_heap, in heap.c.
- * Introduced myfree for str_seed in seed.c function free_seed().
- *
- * Revision 1.1.2.7  2006/01/30 06:06:46  twhitington
- * Introduced serial number variable to seed objects.
- * Introduced str_seed variable to seed objects.
- *
- * Revision 1.1.2.6  2006/01/27 10:58:14  tbailey
- * FIXME comments during development phase of branching search.
- *
- * Revision 1.1.2.5  2006/01/27 07:32:46  twhitington
- * Debugging changes made to subseq7.c, and debugging problems with get_key
- * in seed.c.
- *
- * Revision 1.1.2.4  2006/01/23 07:06:13  twhitington
- * Ammemded changes to subseq7.c.
- *
- * Revision 1.1.2.3  2006/01/19 04:59:08  twhitington
- * Introduced heap objects to S_POINT objects. Changed get_nsites0 and get_starts accordingly, in starts.c. Corresponding changes were required in the seed interface and the Makefile.
- *
- * Revision 1.1.2.2  2006/01/18 07:09:08  twhitington
- * Implemented SEED object. Also introduced seed-tests program for testing SEED objects.
- *
- * Revision 1.1.2.1  2006/01/16 06:04:36  tbailey
- * Add seed.c and seed.h for branching project.
- *
- *
  */
 
 

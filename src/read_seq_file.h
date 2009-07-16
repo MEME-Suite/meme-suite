@@ -14,7 +14,10 @@ extern DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   char *alpha,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
-  double seqfrac		/* fraction of input sequences to use */
+  double seqfrac 		/* fraction of input sequences to use */
+);
+extern SAMPLE *get_sample_by_name(
+  char *sample_name
 );
 
 #endif

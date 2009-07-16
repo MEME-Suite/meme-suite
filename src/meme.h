@@ -1,32 +1,6 @@
 /*
  * $Id$
  *
- * $Log$
- * Revision 1.1.1.1.2.7  2006/03/10 06:58:01  twhitington
- * print_heaps and "eval_best_seed" command line switches added.
- *
- * Revision 1.1.1.1.2.6  2006/03/07 00:43:42  twhitington
- * Added and used switch for computing edit distance.
- *
- * Revision 1.1.1.1.2.5  2006/02/22 07:33:36  twhitington
- * Added parameter fields to "Dataset", for new switches.
- *
- * Revision 1.1.1.1.2.4  2006/02/16 00:02:07  twhitington
- * Introduced function calc_pc for calculating the performance coefficient.
- * Modified function print_results() and object MODEL for call to calc_pc.
- *
- * Revision 1.1.1.1.2.3  2006/01/19 04:59:08  twhitington
- * Introduced heap objects to S_POINT objects. Changed get_nsites0 and get_starts accordingly, in starts.c. Corresponding changes were required in the seed interface and the Makefile.
- *
- * Revision 1.1.1.1.2.2  2006/01/13 02:34:44  twhitington
- * Replace hash.(c,h) with new and improved hash_table.(c,h).
- *
- * Revision 1.1.1.1.2.1  2006/01/13 00:10:46  tbailey
- * Add branching project documentation files.
- *
- * Revision 1.1.1.1  2005/07/29 18:44:21  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
  */
 
 #ifndef MEME_H
@@ -148,6 +122,13 @@ typedef struct sample {
   int nsites;     /* number of sites of current motif */
   int *sites;     /* list of sites of current motif */
   double minpv;     /* minimum p-value of sites of current motif */
+  double *psp_original;	// PSP for this sample; only used to set log_psp;
+			// derived for motif width: dataset->psp_w;
+			// NULL if using uniform priors in this sequence
+  double *log_psp;  	// P_ij: log PSP for this sequence, 1 <= i <= length;
+			// P_i0: probability of not site in this sequence;
+			// normalized to width dataset->psp_current_w
+  double max_log_psp;	// always equal to largest value in log_psp for sequence
 } SAMPLE;
 
 typedef double **THETA;
@@ -176,6 +157,7 @@ typedef struct Model {
   MTYPE mtype;      /* type of model */
   int min_w;      /* minimum allowed width */
   int max_w;      /* maximum allowed width */
+  BOOLEAN all_widths; /* consider all widths from min_w to max_w */
   double pw;      /* prior estimate of width */
   double min_nsites;    /* minimum allowed number of sites */
   double max_nsites;    /* maximum allowed number of sites */
@@ -209,7 +191,7 @@ typedef struct Model {
   int ID;       /* processor id */
   int iseq;     /* start sequence */
   int ioff;     /* start sequence offset */
-  double pc;                    // Performance coefficient
+  double pc;	// Performance coefficient
 } MODEL;
 
 /* user-input starting points */
@@ -311,59 +293,62 @@ typedef struct branch_params {
 /* a dataset */
 typedef struct Dataset {
   /* set by read_seq_file */
-  int alength;      /* length of alphabet */
-  char *alphabet;   /* alphabet */
-  int total_res;    /* total size of dataset */
-  double wgt_total_res;   /* weighted (sw*slen) total size of dataset */
-  int n_samples;    /* number samples */
-  SAMPLE **samples;   /* array of (pointers to) samples */
-  long max_slength;   /* maximum length of sequences */
-  long min_slength;   /* minimum length of sequences */
-  double *res_freq;       /* average letter frequencies */
+  int alength;			/* length of alphabet */
+  char *alphabet;		/* alphabet */
+  int total_res;		/* total size of dataset */
+  double wgt_total_res;		/* weighted (sw*slen) total size of dataset */
+  int n_samples;		/* number samples */
+  SAMPLE **samples;		/* array of (pointers to) samples */
+  long max_slength;		/* maximum length of sequences */
+  long min_slength;		/* minimum length of sequences */
+  int psp_w;			// w defined by PSP file; 0 means no PSP file
+  int log_psp_w;  		// log_psp is normalized for this width
+				// 0 means need to normalize first time
+  double *res_freq;		/* average letter frequencies */
   /* *** MEME parameters *** */
-  BOOLEAN dna;      /* dataset used DNA alphabet */
-  BOOLEAN pal;      /* DNA palindrome flag:
-            0 : no palindromes
-                                    1 : force DNA palindromes
-        */
-  THETA map;      /* letter to frequency vector mapping */
-  THETA lomap;      /* letter to logodds vector mapping */
-  MOTIF motifs[NMOTIFS];  /* known motifs in dataset */
-  int nkmotifs;     /* number of known motifs in dataset */
-  NEGTYPE negtype;    /* how to use negative examples */
-  int back_order;   /* order of Markov background model */
-  double *back;     /* Markov background model:
-           back[s2i(wa)] = log Pr(a | wa) */
-  double log_total_prob;  /* total (log) cumulative background prob. */
-  PRIORS *priors;   /* the prior probabilities model */
-  P_POINT *p_point;   /* previously learned starting points */
-  double wnsites;   /* weight on prior on nsites */
-  BOOLEAN ma_adj;   /* adjust width/pos. using mult. algn. method */
-  double wg;      /* gap cost (initialization) */
-  double ws;      /* space cost (extension) */
-  BOOLEAN endgaps;    /* penalize end gaps if TRUE */
-  double distance;    /* convergence radius */
-  double prob;      /* sampling probability for subsq. starts */
-  int nmotifs;      /* number of motifs to find */
-  int maxiter;      /* maximum number of iterations for EM */
-  double evt;     /* E-value threshold */
-  char *mod;      /* name of model */
-  char *mapname;    /* name of spmap */
-  double map_scale;   /* scale of spmap */
-  char *priorname;    /* name of type of prior */
-  double beta;      /* beta for prior */
-  int seed;     /* random seed */
-  double seqfrac;   /* fraction of sequences to use */
-  char *plib_name;    /* name of file with prior library */
-  char *bfile;      /* name of background model file */
-  char *datafile;   /* name of the dataset file */
-  char *negfile;    /* name of negative examples file */
-  char *command;    /* command line */
-  OBJTYPE objfun;   /* objective function */
-  THETA pairwise;   /* contains score matrix for pairwise scores */
-  double min_ic;    /* min per-column information content */
-  char *output_directory;   /* meme output directory */
-  double max_time;    /* maximum allowed CPU time */
+  BOOLEAN dna;      		/* dataset used DNA alphabet */
+  BOOLEAN pal;      		/* DNA palindrome flag:
+  		        		0 : no palindromes
+					1 : force DNA palindromes
+                    		*/
+  THETA map;			/* letter to frequency vector mapping */
+  THETA lomap;			/* letter to logodds vector mapping */
+  MOTIF motifs[NMOTIFS];	/* known motifs in dataset */
+  int nkmotifs;			/* number of known motifs in dataset */
+  NEGTYPE negtype;		/* how to use negative examples */
+  int back_order;		/* order of Markov background model */
+  double *back;     		/* Markov background model: 
+					back[s2i(wa)] = log Pr(a | wa) */
+  double log_total_prob;	/* total (log) cumulative background prob. */
+  PRIORS *priors;		/* the prior probabilities model */
+  P_POINT *p_point;		/* previously learned starting points */
+  double wnsites;		/* weight on prior on nsites */
+  BOOLEAN ma_adj;		/* adjust width/pos. using mult. algn. method */
+  double wg;			/* gap cost (initialization) */
+  double ws;			/* space cost (extension) */
+  BOOLEAN endgaps;		/* penalize end gaps if TRUE */
+  double distance;		/* convergence radius */
+  double prob;			/* sampling probability for subsq. starts */
+  int nmotifs;			/* number of motifs to find */
+  int maxiter;			/* maximum number of iterations for EM */
+  double evt;			/* E-value threshold */
+  char *mod;			/* name of model */
+  char *mapname;		/* name of spmap */
+  double map_scale;		/* scale of spmap */
+  char *priorname;		/* name of type of prior */
+  double beta;			/* beta for prior */
+  int seed;			/* random seed */
+  double seqfrac;		/* fraction of sequences to use */
+  char *plib_name;		/* name of file with prior library */
+  char *bfile;			/* name of background model file */
+  char *datafile;		/* name of the dataset file */
+  char *negfile;		/* name of negative examples file */
+  char *command;		/* command line */
+  OBJTYPE objfun;		/* objective function */
+  THETA pairwise;		/* contains score matrix for pairwise scores */
+  double min_ic;		/* min per-column information content */
+  char *output_directory;   	/* meme output directory */
+  double max_time;		/* maximum allowed CPU time */
   int main_hs;                  /* max size of heaps to be used throughout*/
   double hs_decrease;           /* the rate at which heap size decreases off
                                    central s_points */
@@ -413,14 +398,12 @@ extern int em_subseq(
   S_POINT s_points[]            /* array of starting points: 1 per nsites0 */
 );
 extern void subseq7(
-  MTYPE mtype,      /* type of model */
-  BOOLEAN ic,			/* use reverse complement strand of DNA, too */
-  THETA map,      /* freq x letter map */
-  DATASET *dataset,   /* the dataset */
-  int w,      /* width of motif */
-  int n_nsites0,    /* number of nsites0 values to try */
-  S_POINT s_points[],      /* array of starting points: 1 per nsites0 */
-  HASH_TABLE evaluated_seed_ht  /* A hash table used for remembering which seeds
+  MODEL *model,			// the model
+  DATASET *dataset,   		/* the dataset */
+  int w,                        // w to use
+  int n_nsites0,    		/* number of nsites0 values to try */
+  S_POINT s_points[],      	/* array of starting points: 1 per nsites0 */
+  HASH_TABLE evaluated_seed_ht 	/* A hash table used for remembering which seeds
                                    have been evaluated previously */
 );
 extern int pY_compare(
@@ -428,9 +411,8 @@ extern int pY_compare(
   const void *v2
 );
 extern void get_not_o(
-  DATASET *dataset,     /* the dataset */
-  int w,        /* width of motif */
-  BOOLEAN get_log     /* compute log_not_o if true */
+  DATASET *dataset,     	/* the dataset */
+  int w         		/* width of motif */
 );
 extern double get_log_sig(
   double llr,         /* log likelihood ratio */
@@ -651,6 +633,13 @@ extern void print_site_array(
   FILE *outfile,     //< The stream for output
   int w,             //< The size of each of the sites
   DATASET *dataset   //< Contains the sequences which contain the sites
+);
+
+extern void renormalize (
+  DATASET *dataset,			/* the dataset */
+  int new_w,                             /* new motif width */
+  BOOLEAN invcomp,                        /* reverse complement? */
+  MTYPE mtype                           /* OOPS, ZOOPS or TCM? */
 );
 
 #include "star.h"

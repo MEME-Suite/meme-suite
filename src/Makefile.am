@@ -54,6 +54,8 @@ libcommon_la_SOURCES = \
   matrix.h \
   motif.c \
   motif.h \
+  psp.c \
+  psp.h \
   rdb-matrix.c \
   rdb-matrix.h \
   read_sequence.c \

@@ -23,6 +23,7 @@
 /* em.c */
 
 #include "meme.h"
+#include "psp.h"
  
 static BOOLEAN check_convergence(
   THETA	old_theta,			/* before EM iteration */
@@ -88,7 +89,12 @@ extern void em(
   /* get the probability that a site starting at position x_ij would
      NOT overlap a previously found motif; used in E_STEP.
   */
-  get_not_o(dataset, model->w, TRUE);
+  get_not_o(dataset, model->w);
+
+  // renormalize the PSP to the current motif width.
+  if (model->mtype != Tcm) {
+    psp_renormalize(dataset, model->w, model->invcomp, model->mtype);
+  }
 
   /* Perform EM for number of iterations or until no improvement */
   for (iter=0; iter < maxiter; iter++) {

@@ -174,6 +174,36 @@ Enter the name of a file containing a
 
   my $optional = make_input_table("Optional", $opt_left, $opt_right);
   
+  # filtering options
+  my $filter_purge = "";
+  my $filter_dust = "";
+
+  $filter_purge = qq {
+<!-- purge fields -->
+To use purge to remove similar sequences specify the maximum 
+<A HREF="http://folk.uio.no/einarro/Presentations/blosum62.html"><B>blosum62
+relatedness score</B></A> (100-200 recommended): 
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="purgescore" VALUE="">
+<BR>
+<BR>     
+  }; # end quote
+
+  $filter_dust = qq {
+<!-- purge fields -->
+To use <A HREF="http://www.liebertonline.com/doi/abs/10.1089/cmb.2006.13.1028"><B>dust</B></A>
+to filter low complexity regions from your sequences set the cut-off
+ (10-20 recommended): 
+<BR>
+<INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="dustcutoff" VALUE="">
+<BR>
+<BR>     
+  }; # end quote
+
+  # add the dust and purge input area
+  my $filters = make_input_table("Filters", $filter_purge, $filter_dust);
+  
+
   #
   # print final form
   #
@@ -181,7 +211,7 @@ Enter the name of a file containing a
     make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required, 
-    $optional, 
+    $optional.$filters, 
     make_submit_button("Start search", $email_contact),
     make_submission_form_bottom(),
     make_submission_form_tailer()
@@ -222,6 +252,10 @@ $options .= " -bfile uploaded_bfile" if $upload_bfile_name;
   # extra options
   $options .= " -time $MAXTIME -maxsize $MAXDATASET";
 
+  # filter options
+  $purgeoptions = param('purgescore');
+  $dustoptions = param('dustcutoff');
+
 } # get_params
 
 #
@@ -240,7 +274,8 @@ sub check_params {
 
   # get FASTA sequences and information about them
   ($fasta_data, $alphabet, $num, $min, $max, $ave, $total)
-    = get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle);
+    = get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle, $purgeoptions,
+       $dustoptions);
   $alphabet = lc($alphabet);
 
   # get the background model file

@@ -1,0 +1,44 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+                      "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"
+>
+<html>
+  <head>
+    <title>MEME PSP Format</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <div id="main">
+      <script src="./meme-suite-logo.js" type="text/javascript">></script>
+      <h1>Position-specific prior (MEME PSP) file format</h1>
+
+      <p>Various MEME Suite programs require as input a file
+      containing position-specific priors matching protein or DNA
+      sequences given in a separate, FASTA input file. 
+      These priors files must be in the MEME PSP format, which is similar to
+      FASTA format. The format is very simple.  For example:
+      </p>
+      <pre>
+    &gt;ICYA_MANSE 4 
+    0.075922 0.070764 0.082380 0.030292 0.025101 0.043139 0.032963
+    0.086047 0.057445 <span style="color:blue">0.000000 0.000000 0.000000</span>
+
+    &gt;LACB_BOVIN 4 
+    0.107099 0.099822 0.116208 0.042731 0.035408 0.060854 0.046499
+    <span style="color:blue">0.000000 0.000000 0.000000</span>
+      </pre>
+      <p>
+	Each entry should start with a header line consisting of a sequence
+	name followed by the width, <code>w</code>, of the PSP prior.  The sequence name must
+	the name of a sequence in the corresponding FASTA input file.
+	The following lines contain one number for each position in the identically-named
+	named FASTA sequence, where the number gives the prior probability of a motif
+	site at that position in the sequence (or in the reverse complement if
+	both DNA strands are allowed to contain motif sites).
+	The last <code>w-1</code> numbers for each entry should be
+	0 (shown in blue in the example), since a motif of that width cannot start in those positions.
+	All numbers for an entry must be in the range [0,1], and must sum to a number no greater
+	than 1.
+      </p>
+</div>
+</body>
+</html>

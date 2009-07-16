@@ -100,6 +100,11 @@ extern int read_motifs (
       dataset->samples[seq_no] = (SAMPLE *) mymalloc(sizeof(SAMPLE));
       dataset->samples[seq_no]->sample_name = sample_name;
       dataset->samples[seq_no]->length = length;
+      /* psp fields all to be set before 1st use */
+      dataset->samples[seq_no]->psp_original = NULL;
+      dataset->samples[seq_no]->max_log_psp = LOG(0);
+      dataset->samples[seq_no]->log_psp = NULL;
+
       /* encode the sequence as integers */
       for (i=0; i < length; ++i) {
 	int c = (int) sequence[i];

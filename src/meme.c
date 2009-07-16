@@ -136,6 +136,8 @@ extern int main(
   int n_starts = 0;		/* number of starting points */
   int nmotifs;			/* number of to find */
   double stop_time=0, m1time=0;	/* time when stopped, for motif 1 (secs) */
+  int last_w;                   /* keep track of change for PSP */
+
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
   char * stylesheet_filename = "meme.xsl";
@@ -162,10 +164,13 @@ extern int main(
 
   /* initialize everything from the command line */
   char *output_dirname = NULL;
+  BOOLEAN all_widths;
   init_meme(
     argc, argv, &model, &best_model, &scratch_model, &neg_model,
     &dataset, &neg_dataset, text_filename, &output_dirname, &text_output
   );
+  if (model->all_widths)
+    fprintf(stderr, "all widths from min to max\n");
   nmotifs = dataset->nmotifs;		/* number of motifs to find */
   Resize(candidates, model->max_w+2, CANDIDATE);        /* motif candidates; max_w+2 in case -pal given */
   Resize(motif_summaries, nmotifs, MOTIF_SUMMARY);
@@ -175,7 +180,6 @@ extern int main(
 #else
   if (!no_print && VERBOSE) fprintf(text_output, "\nCPU: unknown\n\n");
 #endif /* UNIX */
-
   /* print the command line */
   if (VERBOSE) {
     argv[0] = "meme";
@@ -234,6 +238,8 @@ extern int main(
     /* run EM on each start and save best final model for each final width */
     best_sig = BIG;				/* best motif significance */
 
+    // psp_w set to min_w if no PSP file
+    last_w = dataset->psp_w;
 #ifdef PARALLEL
     /* Check whether to parallelize this loop. */
     start_start = mpMyID();

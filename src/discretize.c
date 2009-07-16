@@ -69,6 +69,11 @@ static int get_best_nsites (
     s_points[i].evaluate = TRUE;                /* Evaluate at every s_point */
   }
 
+  // Renormalize the prior.
+  get_not_o(dataset, model->w);
+  // TLB: Works better without the following line on Yeast examples.
+  //add_psp_to_log_not_o(dataset, model->w, model->invcomp, model->mtype);
+
   /* 
      align the top nsites sorted subsequences and compute the objective 
      function on each alignment 
@@ -277,6 +282,10 @@ extern double discretize(
   */
   set_pY(model->w, invcomp, pal, dataset, 0);
 
+  // Don't include the PSP probabilities in log_not_o (used in get_max())
+  // because z already takes them into account.
+  get_not_o(dataset, model->w);
+
   /* 
     get the possible sites using maximum width
   */
@@ -296,17 +305,21 @@ extern double discretize(
     RND(z, 11, model->maxima[i].prob);
   }
   qsort((char *) model->maxima, n_maxima, sizeof(p_prob), pY_compare);
+
 #ifdef DEBUG
 #ifdef PARALLEL
 #undef printf
 #endif
-  printf("nmax = %d start %d %d %3.0f %3.0f %s\n", n_maxima, 
-    model->iseq, model->ioff, model->pw, model->psites, model->cons0);
-  print_theta(1000*model->iseq+model->ioff, 1, model->nsites_dis,
-    model->theta, model->w, 0, "", dataset, stdout);
+  //printf("nmax = %d start %d %d %3.0f %3.0f %s\n", n_maxima, 
+  //   model->iseq, model->ioff, model->pw, model->psites, model->cons0);
+  //print_theta(1000*model->iseq+model->ioff, 1, model->nsites_dis,
+  //  model->theta, model->w, 0, "", dataset, stdout);
   for (i=0; i<n_maxima; i++) {
-    printf("max %d %15.12f x %d y %d\n", i, model->maxima[i].prob,
-      model->maxima[i].x, model->maxima[i].y);
+    int x = model->maxima[i].x;
+    int y = model->maxima[i].y;
+    double prob = model->maxima[i].prob;
+    SAMPLE *s = dataset->samples[x];
+    printf("max %d %15.12f x %d y %d psp %.4g\n", i, prob, x, y);
   }
   fflush(stdout);
 #ifdef PARALLEL
@@ -329,15 +342,14 @@ extern double discretize(
     ma_w = ma_adjust(model->maxima, best_nsites, max_w, flank, min_w, dataset, 
       &ma_off);
     max_w = ma_w;				/* new maximum width */
+    /*
+      update the maxima positions by shifting them
+    */
+    for (i=0; i<best_nsites; i++) {
+      BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
+      model->maxima[i].y += (ic ? ini_w-ma_w-ma_off : ma_off);
+    }
   } /* ma_adj */
-
-  /*
-    update the maxima positions by shifting them
-  */
-  for (i=0; i<best_nsites; i++) {
-    BOOLEAN ic = model->maxima[i].ic;			/* on - strand */
-    model->maxima[i].y += (ic ? ini_w-ma_w-ma_off : ma_off);
-  }
 
   /* 
     get the p-values of the columns given the best number of sites

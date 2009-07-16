@@ -13,6 +13,7 @@
 
 /* 9-30-99 tlb; add sequence to SAMPLE */
 /* 6-29-99 tlb; add resic */
+/* 9-22-08 pm; add posprior */
 /*
 	Supports FASTA and SWISSPROT formats.
 
@@ -71,12 +72,10 @@ SWISSPROT Format
 	<ID>		:= "ID   "<id>" "<text>
 	<DE>		:= "DE   "<description>
 	<SQ>		:= "SQ   "<text>
-
 */
 
 #include "meme.h"
 
-/* local functions */
 static SAMPLE *create_sample(
   char *alpha,		/* the alphabet */
   long length,		/* length of sequence */
@@ -97,6 +96,22 @@ static HASH_TABLE ht_seq_names = NULL;	/* hash of dataset seq names */
 
 /**********************************************************************/
 /*
+        get_sample_by_name
+
+        Check if sample name is defined in ht_seq_names hash table
+*/
+/**********************************************************************/
+extern SAMPLE *get_sample_by_name(
+  char *sample_name
+)
+{
+  int hash_value;             // dummy
+  HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(sample_name, ht_seq_names, &hash_value);
+  return(hash_entry != NULL ? (SAMPLE *) hash_entry->value : NULL);
+} // get_sample_by_name
+
+/**********************************************************************/
+/*
 	read_seq_file
 
 	Open a sequence file and read in the sequences. 
@@ -109,11 +124,12 @@ extern DATASET *read_seq_file(
   char *file_name,		/* name of file to open */
   char *alpha,			/* alphabet used in sequences */
   BOOLEAN use_comp,		/* use complementary strands, too */
-  double seqfrac		/* fraction of input sequences to use */
+  double seqfrac 		/* fraction of input sequences to use */
 )
 {
   int i, j;
   FILE *data_file;		/* file with samples to read */
+  FILE *prior_file=NULL;	/* file with positional priors to read */
   char *sample_name;		/* name of sample read */
   char *sample_de;		/* descriptor text for sample */
   char *sequence;		/* sequence read */
@@ -132,8 +148,10 @@ extern DATASET *read_seq_file(
   dataset = (DATASET *) mymalloc(sizeof(DATASET));
   dataset->alength = strlen(alpha);
   dataset->alphabet = alpha;
+  dataset->psp_w = 0;			// indicates no PSP was read
+  dataset->log_psp_w = 0;		// so log_psp will get initialized
 
-  /* open data file */ 
+  /* open data file */
   if (file_name == NULL) {
     fprintf(stderr, "You must specify a data file or `stdin'.\n");
     exit(1);
@@ -197,6 +215,9 @@ extern DATASET *read_seq_file(
     /* see if sequence will be used in random sample; store it if yes */
     if (drand48() >= 1 - seqfrac) {
 
+      HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
+      int hash_value;		// dummy
+
       /* create the sample */
       sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
       if (sample == NULL) {error = TRUE; continue;}
@@ -210,12 +231,18 @@ extern DATASET *read_seq_file(
         Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
       }
       dataset->samples[dataset->n_samples++] = sample;
-
+      hash_entry = hash_lookup_str (sample_name, ht_seq_names, &hash_value);
+      if (!hash_entry) {
+	fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
+	error = TRUE;
+	break;
+      }
+      hash_set_entry_value(sample, hash_entry);
     }
-
+    
   } /* sequences */
   if (length < 0) error = TRUE;			/* read_sequence error */
-
+  
   /* resize the array of samples */
   if (dataset->n_samples) Resize(dataset->samples, dataset->n_samples, SAMPLE*);
 
@@ -223,7 +250,7 @@ extern DATASET *read_seq_file(
   if (!error) {
     if (n_samples == 0) {
       fprintf(stderr, "No sequences found in file `%s'.  Check file format.\n",
-	file_name);
+	      file_name);
       error = TRUE;
     } else if (dataset->n_samples == 0) {
       fprintf(stderr, 
@@ -312,15 +339,18 @@ static SAMPLE *create_sample(
   new1->not_o = (double *) mymalloc(length * (int) sizeof(double));
   new1->log_not_o = (int *) mymalloc(length * (int) sizeof(int));
   new1->logcumback = (double *) mymalloc((length+1) * (int) sizeof(double));
+
   new1->nsites = 0;
   new1->sites = NULL;
+  new1->psp_original = NULL;
   if (revcomp) {
     // Offset pointer -lseq so that z[j], j in [-lseq...+lseq]
     new1->z = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
+    new1->log_psp = length + (double *) mymalloc((2*length+1) * (int) sizeof(double));
   } else {
     new1->z = (double *) mymalloc((length+1) * (int) sizeof(double));
+    new1->log_psp = (double *) mymalloc((length+1) * (int) sizeof(double));
   }
-  // FIXME: put log_psp here
   for (i=0; i<length; i++) { 
     int c = (int) sequence[i];
     int e = hash(c);
@@ -351,4 +381,3 @@ static SAMPLE *create_sample(
 
   return new1;
 } /* create_sample */
-

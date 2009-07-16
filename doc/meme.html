@@ -43,6 +43,7 @@
         [-pal]			force palindromes (requires -dna)
         [-maxiter &lt;maxiter&gt;]	maximum EM iterations to run
         [-distance &lt;distance&gt;]	EM convergence criterion
+        [-psp &lt;pspfile&gt;]	name of positional priors file
         [-prior dirichlet|dmix|mega|megap|addone]
               type of prior to use
         [-b &lt;b&gt;]		strength of the prior
@@ -346,9 +347,7 @@
       <h3>SEARCH</h3>
       <ol style="list-style: upper-latin;">
         <li>
-          <p>
           OBJECTIVE FUNCTION
-          </p>
           <p>
           MEME uses an objective function on motifs to select the "best" motif.
           The objective function is based on the statistical significance of the 
@@ -428,10 +427,9 @@
           sites.  MEME outputs the motif with the lowest <i>E</i>-value.
           </p>
         </li>
+        <br />
         <li>
-          <p>
           NUMBER OF MOTIFS
-          </p>
           <ul>
           <li>
           <code>-nmotifs &lt;n&gt;</code> &#8212; The number of *different* motifs to search for.
@@ -445,10 +443,9 @@
           </li>
           </ul>
         </li>
+        <br />
         <li>
-          <p>
           NUMBER OF MOTIF OCCURRENCES
-          </p>
           <ul>
           <li>
           <code>-nsites &lt;n&gt;</code> <br />
@@ -481,10 +478,9 @@
           </li>
           </ul>
         </li>
+        <br />
         <li>
-          <p>
           MOTIF WIDTH
-          </p>
           <ul>
           <li>
           <code>-w &lt;n&gt;</code><br/>
@@ -547,9 +543,7 @@
           </ul>
         </li>
         <li>
-          <p>
           BACKGROUND MODEL
-          </p>
           <ul>
           <li>
           <code>-bfile &lt;bfile&gt;</code> &#8212; The name of the file containing the background model
@@ -623,6 +617,57 @@
           <code>tests/na.freq</code> (amino acid).
           </p>
         </li>
+	<li>
+            POSITION-SPECIFIC PRIORS
+	  <ul>
+            <li>
+	      <code>-psp &lt;pspfile&gt;</code> &#8212; 
+	      position-specific prior (PSP)
+
+	      <p>
+	      These priors allow the user to bias the search for motifs. 
+	      They give a position-specific prior distribution on the location of motif sites
+	      in sequence(s) in the input dataset.  The MEME PSP format used in the pspfile
+	      includes the name of the sequence for which a prior distribution corresponds.
+	      Sequences not named in the pspfile are given uniform prior distributions on
+	      site locations by MEME.
+	      </p>
+	      <p>
+	      A PSP must be created for a specific width of motif, <code>w</code>. 
+	      This width must be specified for each entry in the pspfile, and must be the same
+	      for all entries.  If MEME varies the motif width during computation, 
+	      MEME renormalises the PSP for each sequence.
+	      </p>
+	      <p>
+		The pspfile should be in MEME PSP format, which is similar to FASTA format.  For example:
+              </p>
+	      <pre>
+    &gt;ICYA_MANSE 4
+    0.075922 0.070764 0.082380 0.030292 0.025101 0.043139 0.032963
+    0.086047 0.057445 <span style="color:blue">0.000000 0.000000 0.000000</span>
+
+    &gt;LACB_BOVIN 4
+    0.107099 0.099822 0.116208 0.042731 0.035408 0.060854 0.046499
+    <span style="color:blue">0.000000 0.000000 0.000000</span>
+	      </pre>
+              <p>
+		Each entry should start with a header line consisting of a sequence
+		name followed by the width, <code>w</code>, of the PSP prior.  The sequence name must
+		the name of a sequence in the FASTA file input to MEME.
+		The following lines contain one number for each position in the identically-named
+		named FASTA sequence, where the number gives the prior probability of a motif
+		site at that position in the sequence (or in the reverse complement if
+		<code>-revcomp</code> is specified).  
+                The last <code>w-1</code> numbers for each entry should be
+		0 (shown in blue in the example), since a motif of that width cannot start in those positions.
+		All numbers for an entry must be in the range [0,1], and must sum to a number no greater
+		than 1.  If they sum to less than 1 and <code>-mod oops</code> is specified,
+	        MEME will rescale the numbers so that they sum to 1.
+	      </p>
+	    </li>
+          </li>
+        </ul>
+
         <li>
           DNA PALINDROMES AND STRANDS
           <ul>
@@ -652,72 +697,70 @@
         <li>
           EM ALGORITHM
           <ul>
-          <li>
-          <code>-maxiter &lt;n&gt;</code> &#8212; The number of iterations of EM to run from
-          any starting point.  EM is run for <code>&lt;n&gt;</code> iterations or until convergence
-          (see <code>-distance</code>, below) from each starting point.
-          Default: 50
-          </li>
-          <li>
-          <code>-distance &lt;a&gt;</code> &#8212; The convergence criterion.  
-          MEME stops iterating EM when the change in the
-          motif frequency matrix is less than &lt;a&gt;
-          (Change is the euclidean distance between
-          two successive frequency matrices.)
-          Default: 0.001
-          </li>
-          <li>
-          <code>-prior &lt;string&gt;</code> &#8212; The prior distribution on the model parameters:
-          <ul>
-          <li>
-          <code>dirichlet</code> &#8212; simple Dirichlet prior. 
-          This is the default for <code>-dna</code> and <code>-alph</code>.  
-          It is based on the non-redundant database letter frequencies.
-          </li>
-          <li>
-          <code>dmix</code> &#8212; mixture of Dirichlets prior. 
-          This is the default for <code>-protein</code>. 
-          </li>
-          <li>
-          <code>mega</code> &#8212; extremely low variance dmix; variance is scaled 
-          inversely with the size of the dataset.
-          </li>
-          <li>
-          <code>megap</code> &#8212; <code>mega</code> for all but last iteration of EM; <code>dmix</code> 
-          on last iteration.
-          </li>
-          <li>
-          <code>addone</code> &#8212; add +1 to each observed count
-          </li>
-          </ul>
-          </li>
-          <li>
-          <code>-b &lt;a&gt;</code> &#8212; The strength of the prior on model parameters:
-          <code>&lt;a&gt; = 0</code> means use intrinsic strength of prior for 
-          <code>prior = dmix</code>.
-          <br />
-          Defaults:
-          <br />
-          <ul>
-          <li>
-          0.01 &#8212; if prior = dirichlet
-          </li>
-          <li>
-          0 &#8212; if prior = dmix
-          </li>
-          </ul>
-          </li>
-          <li>
-          <code>-plib &lt;string&gt;</code>  &#8212; The name of the file containing the Dirichlet prior
-          in the format of file prior30.plib.
-          </li>
+	    <li>
+	      <code>-maxiter &lt;n&gt;</code> &#8212; The number of iterations of EM to run from
+	      any starting point.  EM is run for <code>&lt;n&gt;</code> iterations or until convergence
+	      (see <code>-distance</code>, below) from each starting point.
+	      Default: 50
+	    </li>
+	    <li>
+	      <code>-distance &lt;a&gt;</code> &#8212; The convergence criterion.  
+	      MEME stops iterating EM when the change in the
+	      motif frequency matrix is less than &lt;a&gt;
+	      (Change is the euclidean distance between
+	      two successive frequency matrices.)
+	      Default: 0.001
+	    </li>
+            <li>
+              <code>-prior &lt;string&gt;</code> &#8212; The prior distribution on the model parameters:
+              <ul>
+		<li>
+		  <code>dirichlet</code> &#8212; simple Dirichlet prior. 
+		  This is the default for <code>-dna</code> and <code>-alph</code>.  
+		  It is based on the non-redundant database letter frequencies.
+		</li>
+                <li>
+		  <code>dmix</code> &#8212; mixture of Dirichlets prior. 
+		  This is the default for <code>-protein</code>. 
+		</li>
+		<li>
+		  <code>mega</code> &#8212; extremely low variance dmix; variance is scaled 
+		  inversely with the size of the dataset.
+		</li>
+		<li>
+		  <code>megap</code> &#8212; <code>mega</code> for all but last iteration of EM; 
+		  <code>dmix</code> 
+		on last iteration.
+		</li>
+		<li>
+		  <code>addone</code> &#8212; add +1 to each observed count
+		</li>
+              </ul>
+            </li>
+	    <li>
+	      <code>-b &lt;a&gt;</code> &#8212; The strength of the prior on model parameters:
+	      <code>&lt;a&gt; = 0</code> means use intrinsic strength of prior for 
+	      <code>prior = dmix</code>.
+	      <br />
+	      Defaults:
+	      <br />
+	      <ul>
+	        <li>
+                  0.01 &#8212; if prior = dirichlet
+                </li>
+                <li>
+                  0 &#8212; if prior = dmix
+                </li>
+              </ul>
+            </li>
+	    <li>
+	      <code>-plib &lt;string&gt;</code>  &#8212; The name of the file containing the Dirichlet prior
+	      in the format of file prior30.plib.
+	    </li>
           </ul>
         </li>
-
-        <li>
-          <p>
-          SELECTING STARTS FOR EM
-          </p>
+	<br />
+        <li> SELECTING STARTS FOR EM
           <p>
           The default is for MEME to search the dataset for good starts for EM.  How 
           the starting points are derived from the dataset is specified by the 
@@ -770,10 +813,9 @@
           </ul>
         </li>
 
+        <br />
         <li>
-          <p> 
           BRANCHING SEARCH ON EM STARTS
-          </p>
           <p>
           The search for good EM starting points can be improved by using branching
           search.

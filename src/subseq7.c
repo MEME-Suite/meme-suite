@@ -1,73 +1,6 @@
 /*
  * $Id$
  * 
- * $Log$
- * Revision 1.2.2.1  2006/01/24 20:44:08  nadya
- * update copyright
- *
- * Revision 1.2  2006/01/09 08:17:34  tbailey
- *
- * *** empty log message ***
-
- * Revision 1.1.1.1.2.16  2006/03/10 06:58:00  twhitington
- * print_heaps and "eval_best_seed" command line switches added.
- * Revision 1.3  2006/03/08 20:50:11  nadya
- * merge chamges from v3_5_2 branch
- *
- * Revision 1.1.1.1.2.15  2006/03/07 00:43:42  twhitington
- * Added and used switch for computing edit distance.
- *
- * Revision 1.1.1.1.2.14  2006/03/02 04:20:37  twhitington
- * Removed or commented out trace-writes.
- *
- * Revision 1.1.1.1.2.13  2006/02/22 07:28:38  twhitington
- * Added str_seed parameter to update_s_point_heaps().
- * Obtained hsize and bfactor from input switches rather than hard-coding.
- * Changed to using ascii string instation of SEED objects.
- *
- * Revision 1.1.1.1.2.12  2006/02/13 23:35:41  twhitington
- * Fixed bugs in branching search process.
- *
- * Revision 1.1.1.1.2.11  2006/02/09 23:51:15  twhitington
- * Removed compile-time errors from branching_search module.
- *
- * Revision 1.1.1.1.2.10  2006/02/07 02:00:42  twhitington
- * Modified subseq7 and branching_search to use a new "calculate_p_y" module.
- * Finished fleshing out "evaluate_seed()" of branching_search.
- *
- * Revision 1.1.1.1.2.9  2006/02/01 01:38:45  twhitington
- * Modified subseq7 so that Tcm make test is passed;
- * Catered for rejection of seeds by align_top_subsequences.
- *
- * Revision 1.1.1.1.2.8  2006/01/30 06:09:07  twhitington
- * Made changes to starts.c and subseq7.c for them to be compatible with the
- * recent changes to SEED objects.
- *
- * Revision 1.1.1.1.2.7  2006/01/27 10:58:14  tbailey
- * FIXME comments during development phase of branching search.
- *
- * Revision 1.1.1.1.2.6  2006/01/27 07:32:46  twhitington
- * Debugging changes made to subseq7.c, and debugging problems with get_key
- * in seed.c.
- *
- * Revision 1.1.1.1.2.5  2006/01/23 07:06:13  twhitington
- * Ammemded changes to subseq7.c.
- *
- * Revision 1.1.1.1.2.4  2006/01/20 06:49:59  twhitington
- * Added call to heap within align_top_subsequences. Not finished debugging.
- *
- * Revision 1.1.1.1.2.3  2006/01/16 08:31:33  tbailey
- * Add comments to help with branching search implementation.
- *
- * Revision 1.1.1.1.2.2  2006/01/16 06:04:36  tbailey
- * Add seed.c and seed.h for branching project.
- *
- * Revision 1.1.1.1.2.1  2006/01/13 00:10:45  tbailey
- * Add branching project documentation files.
- *
- * Revision 1.1.1.1  2005/07/29 17:27:24  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
  */
 
 /***********************************************************************
@@ -89,6 +22,7 @@
 #include "calculate_p_y.h"
 #include "heap.h"
 #include "meme.h"
+#include "psp.h"
 #include "seed.h"
 #include "sp_matrix.h"
 #include "macros.h"
@@ -146,8 +80,8 @@ static int local_max(
 	Try subsequences as starting points and choose the
 	one which yields the highest score.
 	Score is computed by:
-		1) computing p(Y | theta_1)
-		2) finding the (sorted) postions of maximum pY
+		1) computing log p(Y | theta_1)
+		2) finding the (sorted) postions of maximum log pY
 		3) aligning the top NSITES0 scores for each value of NSITES0
 		4) computing the expected likelihood for each value of NSITES0
 
@@ -169,17 +103,18 @@ static int local_max(
 */
 /**********************************************************************/
 extern void subseq7(
-  MTYPE mtype,			/* type of model */
-  BOOLEAN ic,			/* use reverse complement strand of DNA, too */
-  THETA map,			/* freq x letter map */
+  MODEL *model,			// the model
   DATASET *dataset,		/* the dataset */
-  int w,			/* width of motif */
+  int w,			// w to use
   int n_nsites0,		/* number of nsites0 values to try */
   S_POINT s_points[],           /* array of starting points: 1 per nsites0 */
-  HASH_TABLE evaluated_seed_ht  /* A hash table used for remembering which seeds
+  HASH_TABLE evaluated_seed_ht 	/* A hash table used for remembering which seeds
                                    have been evaluated previously */
 )
 {
+  MTYPE mtype = model->mtype;		/* type of model */
+  BOOLEAN ic = model->invcomp;		/* use reverse complement strand of DNA, too */
+  THETA map = dataset->map;		/* freq x letter map */
   LOG_THETA_TYPE(ltheta);		/* integer encoded log theta */
   int iseq, ioff;
   int alength = dataset->alength;	/* length of alphabet */
@@ -201,16 +136,22 @@ extern void subseq7(
   // 1. If the sequence model is oops, then n_nsites0 is exactly 1:
   if (mtype == Oops) {
     assert(n_nsites0 == 1);
-    }
+  }
 
   convert_to_lmap(map, lmap, alength);
 
   if (TRACE) { printf("w= %d\n", w); }
 
   /* get the probability that a site starting at position x_ij would
-     NOT overlap a previously found motif
+     NOT overlap a previously found motif.
   */
-  get_not_o(dataset, w, TRUE);
+  get_not_o(dataset, w);
+
+  // Set up log_not_o: log_not_o[site] is:
+  // log ( Pr(site not overlapped) * scaled_to_one_Pr(site) )
+  if (model->mtype != Tcm) {
+    add_psp_to_log_not_o(dataset, w, model->invcomp, model->mtype);
+  }
 
   /* score all the sampled positions saving the best position for
      each value of NSITES0 */
@@ -300,7 +241,7 @@ extern void subseq7(
       // Put highest pY into first scratch array if using both DNA strands:
       if (ic) {
         combine_strands(samples, n_samples, w);
-          }
+      }
 
       /* get a sorted list of the maxima of pY */
       n_maxima = get_max(mtype, dataset, w, maxima, ic, TRUE);
@@ -319,19 +260,19 @@ extern void subseq7(
          of nsites0 and save the alignments with the highest likelihood 
       */
       n_starts += align_top_subsequences(
-                                         mtype,
-                                         w,
-                                         dataset,
-                                         iseq,
-                                         ioff, 
-                                         res+ioff,
-                                         name,
-                                         n_nsites0,
-                                         n_maxima,
-                                         maxima,
-                                         col_scores,
-                                         s_points
-                                         );
+        mtype,
+        w,
+        dataset,
+        iseq,
+        ioff, 
+        res+ioff,
+        name,
+        n_nsites0,
+        n_maxima,
+        maxima,
+        col_scores,
+        s_points
+      );
 
       /* A string version of the current seed is required for updating the
          S_POINT heaps: */
@@ -419,9 +360,9 @@ static void next_pY(
     SAMPLE *s = samples[i];		/* sequence */
     int lseq = s->length;		/* length of sequence */
     char *res = pYindex<2 ? s->res : s->resic;	/* integer sequence */
-    int *pY = s->pY[pYindex];		/* p(Y_j | theta_1) */
+    int *pY = s->pY[pYindex];		/* log p(Y_j | theta_1) */
     char *r = res+lseq-1;		/* last position in sequence */
-    char *r0 = res+lseq-w-1;	/* prior to start of last subsequence */
+    char *r0 = res+lseq-w-1;	        /* prior to start of last subsequence */
     int j, p;
 
     if (lseq < w) continue;		/* skip if sequence too short */
@@ -432,7 +373,7 @@ static void next_pY(
       pY[j] = pY_shifted_1[j] + theta_last[(int)(*r--)] - theta_0[(int)(*r0--)];
     }
 
-    /* calculate p(Y_i0 | theta_1) */
+    /* calculate log p(Y_i0 | theta_1) */
     p = 0;
     r = res;
     for (k=0; k<w; k++) {     		/* position in site */
@@ -446,7 +387,9 @@ static void next_pY(
 /*
 	get_max
 
-	Find the erased maxima of pY.
+	Find the erased maxima of pY.  
+	If add_psp_to_log_not_o() has been called, "erasing" includes
+	the scaled_to_one PSP.
 
 	Returns the length of the (sorted) list of maxima.
 
@@ -484,7 +427,7 @@ extern int get_max(
 	global_max	
 
 	Find the position in each sequence with the globally maximal
-	value of pY * not_o.
+	value of log pY + log_not_o.
 
 	Returns the number of maxima found and
  	the updated array of maxima positions.
@@ -507,9 +450,9 @@ static int global_max(
     SAMPLE *s = samples[i];
     int lseq = s->length;
     int last_j = lseq-w;			/* start of last subseq */
-    int *pY = s->pY[0];				/* p(Y_j | theta_1) */
+    int *pY = s->pY[0];				/* log p(Y_j | theta_1) */
     char *pYic = s->pYic;			/* site on - strand */
-    int *log_not_o = s->log_not_o;		/* Pr(no overlap prior site) */
+    int *log_not_o = s->log_not_o;		// Pr(site) * Pr(no overlap)
     int max_j = 0;				/* best offset */
     int max = pY[0] + log_not_o[0]; 		/* initial maximum */
 
@@ -518,7 +461,8 @@ static int global_max(
     for (j=0; j<=last_j; j++) {			/* subsequence */
       if (pY[j] + log_not_o[j] > max) {		/* new maximum found */
         max_j = j;
-	max = pY[j] + log_not_o[j]; 		/* pY * Pr(no overlap) */
+        // FIXME: We are assumming that priors are always symmetrical here.
+	max = pY[j] + log_not_o[j]; 		// log (pY * Pr(site) * Pr(no overlap))
       } /* new maximum */
     } /* subsequence */
 
@@ -537,7 +481,7 @@ static int global_max(
 /*
 	local_max
 
-	Find the local maxima of pY * not_o 
+	Find the local maxima of pY * log_not_o 
 	subject to the constraint that they are separated by at 
 	least w positions. 
 
@@ -561,8 +505,8 @@ static int local_max(
   for (i=0; i<n_samples; i++) {			/* sequence */
     SAMPLE *s = samples[i];
     int lseq = s->length;			/* length of sequence */
-    int *pY = s->pY[0];				/* p(Y_j | theta_1) */
-    int *log_not_o = s->log_not_o;		/* Pr(no overlap prior site) */
+    int *pY = s->pY[0];				/* log p(Y_j | theta_1) */
+    int *log_not_o = s->log_not_o;		// Pr(site) * Pr(no overlap)
     int last_j = lseq-w;			/* last possible site */
     int max = pY[0]+log_not_o[0]; 		/* initial maximum */
 
@@ -574,7 +518,8 @@ static int local_max(
     next_j = MIN(w, last_j+1);			/* next possible maximum */
 
     for (j=0; j<=last_j; j++) {			/* subsequence */
-      int prob = pY[j]+log_not_o[j]; 		/* pY * Pr(no overlap) */
+      // FIXME: We are assumming that priors are always symmetrical here.
+      int prob = pY[j]+log_not_o[j]; 		/* log (pY * Pr(site) * Pr(no overlap)) */
       if (j==next_j) n_maxima++;		/* candidate not exceeded */
       if (j==next_j || prob>max) {		/* create/overwrite */
         max = prob;				/* new max */
@@ -715,7 +660,17 @@ static int score_llr_pop(
       int off = ic ? s->length-w-y : y;		/* - strand offset from rgt. */
       char *res = ic ? s->resic+off : s->res+off;	/* integer sequence */
       double sw = s->sw;			/* sequence weight */
-      double esw = sw * s->not_o[off];		/* erased weight */
+      //
+      // TLB: Note that log_not_o contains Pr(site) scaled to have max=1
+      // when called from subseq7() but not when called from discretize().
+      //
+      // Why not revert to not_o[y] here?  TLB: Because the other one works
+      // much better, although its kind of a hack.
+      //double esw = sw * s->not_o[y];		// Pr(site not overlapped)
+      //
+      // FIXME: We are assumming that priors are always symmetrical here.
+      double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
+      wN += esw;				/* total sequence wgt */
 
       /* residue counts */
       for (j=0; j<w; j++) {			/* position in sequence */
@@ -728,7 +683,6 @@ static int score_llr_pop(
         
       } /* position */
 
-      wN += esw;				/* total sequence wgt */
     } /* site */
     next_seq = k;				/* next site to align */
     
@@ -753,11 +707,10 @@ static int score_llr_pop(
 	for (j=0; j<alength; j++) {		/* letter */
 	  double f = wN ? counts[i][j] / wN : 1; 	/* observed letter frequency */
 	  double p = back[j];			/* backgrnd letter frequency */
-
-	    double log_f = LOGL(f);
-	    double log_p = LOGL(p);
-	    double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
-	    llr += llr_ij;
+	  double log_f = LOGL(f);
+	  double log_p = LOGL(p);
+	  double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
+	  llr += llr_ij;
 	} /* letter */
 	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
 	llr *= wN;				/* convert entropy to ll */ 
@@ -765,13 +718,13 @@ static int score_llr_pop(
 	log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back); 
 	if (ic < min_ic) log_pv = 0; 		/* ignore low ic columns */
 
-	  if (dataset->use_llr) {
-	    // Using llr instead of pop:
-	    col_scores[i] = log_pv;
-	    log_pop -= llr;
-	  } else {
-	    log_pop += col_scores[i] = log_pv;
-	  }
+	if (dataset->use_llr) {
+	  // Using llr instead of pop:
+	  col_scores[i] = log_pv;
+	  log_pop -= llr;
+	} else {
+	  log_pop += col_scores[i] = log_pv;
+	}
       } /* position in site */
       RND(log_pop, RNDDIG, log_pop);
 
@@ -836,7 +789,6 @@ extern int align_top_subsequences(
   return(score_llr_pop(mtype, w, dataset, iseq, ioff, eseq, name, 
       n_nsites0, n_maxima, maxima, col_scores, s_points));
 } /* align_top_subsequences */
-
 
 /*
  * Local Variables:

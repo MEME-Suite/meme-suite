@@ -2489,6 +2489,7 @@ static void print_site_diagrams(
     double minpv = s->minpv;    /* minimum p-value of sites */
     char hdr[MSN+20];     /* header */
     TILING tiling;      /* tiling struct */
+    tiling.diagram = NULL;	// silence compiler warnings
 
     /*
       create storage for hits and pvalues and clear them

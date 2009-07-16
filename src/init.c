@@ -1,34 +1,6 @@
 /*
  * $Id$
  *
- * $Log$
- * Revision 1.2.2.7  2006/03/10 06:58:00  twhitington
- * print_heaps and "eval_best_seed" command line switches added.
- *
- * Revision 1.2.2.6  2006/03/07 00:43:42  twhitington
- * Added and used switch for computing edit distance.
- *
- * Revision 1.2.2.5  2006/03/06 00:32:40  twhitington
- * Fixed up usage message indentation.
- *
- * Revision 1.2.2.4  2006/02/22 07:17:20  twhitington
- * Introduced flag "branch", and edited switches "bfactor" and "hsize".
- *
- * Revision 1.2.2.3  2006/01/15 23:59:24  twhitington
- * Added log line to heap.c. Also added branching factor parameter to init.c.
- *
- * Revision 1.2.2.2  2006/01/13 05:48:42  twhitington
- * "Introduced validity check for heap_size input parameter."
- *
- * Revision 1.2.2.1  2006/01/13 00:10:45  tbailey
- * Add branching project documentation files.
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 23:34:54  nadya
- * Importing from meme-3.0.14, and adding configure/make
- *
  */
 
 /***********************************************************************
@@ -53,6 +25,7 @@
 #include <unistd.h>
 #include <err.h>
 #include "io.h"
+#include "psp.h"
 
 #ifndef EXP
 #define EXP 0
@@ -64,6 +37,8 @@
 #define PROTEIN_PLIB "prior30.plib"
 #define DNA_PLIB "dna.plib"
 
+#define ROUNDERROR (1E-12)
+
 /* User input parameters */
 static BOOLEAN check_syntax = FALSE;  /* exit after checking syntax if true */
 static char *datafile = NULL; /* positive examples */
@@ -72,13 +47,15 @@ static char *negfile = NULL;  /* negative examples */
 static char *ntype = "pair";  /* output two matrices per motif if negatives */
 static char *obj = "ev";  /* objective function */
 static char *bfile = NULL;  /* use default background Markov model file */
+static char *pspfile = NULL; /* use positional priors */
+static BOOLEAN psp2 = FALSE;  /* true if 2-stranded positional priors */
 static char *default_output_dirname = "meme_out";  /* default name of output
                                                    directory */
 static BOOLEAN clobber = FALSE; /* default is not to overwrite existing files */
 static char *plib_name = NULL;  /* use default library */
 static char *mod = "zoops"; /* model type input string; default ZOOPS */
 static char *alph = "PROTEIN";  /* default alphabet IUPAC protein 1-letter */
-static BOOLEAN invcomp = FALSE; /* don't use reverse complement strand of DNA */
+static BOOLEAN revcomp = FALSE; /* don't use reverse complement strand of DNA */
 static int pal = 0;   /* = 0, no palindromes
            = 1, force DNA palindromes,
         */
@@ -99,6 +76,8 @@ static int max_nsites = 0;  /* maximum nsites0 to try */
 static double wnsites = 0.8;  /* weight on prior on nsites */
 static int w = 0;   /* width of motifs */
 static int min_w = MIN_W; /* minimum W0 to try */
+static BOOLEAN all_widths = FALSE;   /* all widths between min and max */
+static BOOLEAN min_w_set; /* if set on command line don't override */
 static int max_w = MAX_W; /* maximum W0 to try */
 static int min_ic = 0;    /* minimum per column IC */
 static MAP_TYPE map_type;   /* type of sequence to theta mapping */
@@ -232,11 +211,11 @@ extern void init_meme(
      DATA_OPTN(1, wnsites, <wnsites>, \tweight on expected number of sites,
        wnsites=atof(_OPTION_));
      DATA_OPTN(1, w, <w>, \t\tmotif width, w = atoi(_OPTION_));
-     DATA_OPTN(1, minw, <minw>, \t\tminumum motif width,
-       min_w = atoi(_OPTION_));
+     DATA_OPTN(1, minw, <minw>, \t\tminimum motif width,
+	       min_w = atoi(_OPTION_); min_w_set=TRUE);
      DATA_OPTN(1, maxw, <maxw>, \t\tmaximum motif width,
        max_w = atoi(_OPTION_));
-     DATA_OPTN(EXP, minic, <minic>, \tminumum column information content
+     DATA_OPTN(EXP, minic, <minic>, \tminimum column information content
        (default: 0), min_ic = atof(_OPTION_));
      FLAG_OPTN(1, nomatrim,
        \t\tdo not adjust motif width using multiple\n\t\t\t\talignment,
@@ -250,12 +229,16 @@ extern void init_meme(
      DATA_OPTN(1, bfile, <bfile>, \tname of background Markov model file,
        bfile = _OPTION_);
      FLAG_OPTN(1, revcomp, \t\tallow sites on + or - DNA strands,
-       invcomp = TRUE);
+       revcomp = TRUE);
      FLAG_OPTN(1, pal, \t\t\tforce palindromes (requires -dna), pal = 1);
      DATA_OPTN(1, maxiter, <maxiter>, \tmaximum EM iterations to run,
   maxiter = atoi(_OPTION_));
      DATA_OPTN(1, distance, <distance>, \tEM convergence criterion,
        distance = atof(_OPTION_));
+     DATA_OPTN(1, psp, <pspfile>, \tname of positional priors file,
+	pspfile = _OPTION_);
+     DATA_OPTN(EXP, psp2, <pspfile>, \tname of 2-stranded positional priors file\n\t\t\t\t(requires -revcomp),
+	pspfile = _OPTION_;psp2 = TRUE);
      DATA_OPTN(1,
        prior, dirichlet|dmix|mega|megap|addone, \n\t\t\t\ttype of prior to use,
        prior = _OPTION_);
@@ -275,6 +258,8 @@ extern void init_meme(
      FLAG_OPTN(EXP, no_x_branch, \t\tdo not perform x-branching, 
                no_x_branch=TRUE);
      FLAG_OPTN(1, w_branch, \t\tperform width branching, w_branch=TRUE);
+     FLAG_OPTN(1, allw, \t\t\tinclude all motif widths from min to max,
+	       all_widths=TRUE);
      DATA_OPTN(1, bfactor, <bf>,
        \t\tbranching factor for branching search, bfactor = atoi(_OPTION_));
      FLAG_OPTN(EXP, print_pred, \t\tprint out the sites predicted by meme,
@@ -311,7 +296,6 @@ extern void init_meme(
        PRINT_STARTS = TRUE);
   )
 #endif
-
 
   /* exit if check_syntax is on */
   if (check_syntax) exit(0);
@@ -378,6 +362,10 @@ extern void init_meme(
   /* get the model type */
   if (!strcmp(mod, "anr") || !strcmp(mod, "tcm")) {
     mtype = Tcm;
+    if (pspfile) { /* PM FIXME */
+      fprintf (stderr, "-mod anr (-mod tcm) not yet supported for with -psp.\n");
+      exit(1);
+    }
   } else if (!strcmp(mod, "oops")) {
     mtype = Oops;
   } else if (!strcmp(mod, "zoops")) {
@@ -404,18 +392,18 @@ extern void init_meme(
     if (!mapname) mapname = "pam";    /* PAM mapping */
     if (!prior) {
       switch (mtype) {
-  case Oops:
-    prior = "dmix";
-          break;
-  case Zoops:
-  case Tcm:
-    prior = "megap";
-          break;
-  default:
-    prior = "dirichlet"; break;
+	case Oops:
+	  prior = "dmix";
+		break;
+	case Zoops:
+	case Tcm:
+	  prior = "megap";
+		break;
+	default:
+	  prior = "dirichlet"; break;
       }
     }
-    if (invcomp) {
+    if (revcomp) {
       fprintf(stderr, "You cannot use -revcomp with -protein.\n");
       exit(1);
     }
@@ -448,8 +436,22 @@ extern void init_meme(
   alength = setup_hash_alph(alphabet);
 
   /* read the samples and set up globals */
-  dataset = read_seq_file(datafile, alphabet, invcomp, seqfrac);
+  dataset = read_seq_file(datafile, alphabet, revcomp, seqfrac);
   if (!dataset) exit(1);
+
+  // read in psp file if one given
+  if (pspfile) {
+    read_psp_file(pspfile, dataset, psp2, revcomp, mtype);
+
+    // warn that we are using the W in the PSP file as minw 
+    if (!min_w_set) {
+      fprintf(stderr,"Setting minimum motif width to width of the prior in the PSP file: %d\n",
+	dataset->psp_w);
+      min_w = dataset->psp_w;
+    }
+  } else { 			/* no PSP file */
+    dataset->psp_w = min_w;
+  }
 
   /* set dataset alphabet flag */
   dataset->dna = !strcmp(alph, "DNA");
@@ -458,7 +460,7 @@ extern void init_meme(
   dataset->objfun = objfun;
 
   /* initialize the background model */
-  init_meme_background(bfile, invcomp, dataset);
+  init_meme_background(bfile, revcomp, dataset);
 
   /* reset the current alphabet since it may be clobbered by the above */
   (void) setup_hash_alph(alphabet);
@@ -573,6 +575,7 @@ extern void init_meme(
   /* set up globals */
   if (w != 0) {       /* w specified; set min_w and max_w */
     max_w = min_w = w;
+    fprintf(stderr,"w set, setting max and min to %d#######\n",w);
   }
 
   /* oops model: limit max_w to shortest seq */
@@ -600,6 +603,11 @@ extern void init_meme(
 
   /* check that min_w <= max_w */
   if (min_w > max_w) {
+    if (pspfile) {
+      fprintf(stderr, "PSP file w = %d > maxw = %d. Respecify larger -maxw.\n",
+	      dataset->psp_w, max_w);
+      exit(1);
+    }
      fprintf(stderr, "minw > maxw.  Setting minw to %d.\n", max_w);
      min_w = max_w;
   }
@@ -630,7 +638,7 @@ extern void init_meme(
 
   /* check that using right alphabet if model type requires it */
   if (strcmp(alph, "DNA")) {
-    if (invcomp) {
+    if (revcomp) {
       fprintf(stderr,
         "You must use default DNA alphabet if using complementary strand!\n");
       exit(1);
@@ -792,14 +800,13 @@ extern void init_meme(
   }
 
   /* create the model */
-  model = create_model(mtype, invcomp, max_w, alength);
-  best_model = create_model(mtype, invcomp, max_w, alength);
-  scratch_model = create_model(mtype, invcomp, max_w, alength);
+  model = create_model(mtype, revcomp, max_w, alength);
+  best_model = create_model(mtype, revcomp, max_w, alength);
+  scratch_model = create_model(mtype, revcomp, max_w, alength);
 
   /* create the negative dataset and negative model if negative file given */
   if (negfile) {
-    neg_dataset = read_seq_file(negfile, dataset->alphabet,
-      invcomp, seqfrac);
+    neg_dataset = read_seq_file(negfile, dataset->alphabet, revcomp, seqfrac);
     if (!strcmp(ntype, "pair")) {
       neg_dataset->negtype = Pair;
     } else if (!strcmp(ntype, "blend")) {
@@ -810,7 +817,7 @@ extern void init_meme(
     }
     neg_dataset->pal = dataset->pal;
     neg_dataset->back = dataset->back;
-    neg_model = create_model(mtype, invcomp, max_w, alength);
+    neg_model = create_model(mtype, revcomp, max_w, alength);
   }
 
   /* initialize log and exp lookup tables */
@@ -824,6 +831,7 @@ extern void init_meme(
   /* set up scratch models */
   model->min_w = min_w;
   model->max_w = max_w;
+  model->all_widths = all_widths;
   model->min_nsites = min_nsites;
   model->max_nsites = max_nsites;
   copy_model(model, best_model, alength);
