@@ -211,7 +211,8 @@ to filter low complexity regions from your sequences set the cut-off
     make_form_header($PROGRAM, "Submission form"),
     make_submission_form_top($action, $logo, $alt, $form_description),
     $required, 
-    $optional.$filters, 
+    #$optional.$filters, 
+    $optional, 
     make_submit_button("Start search", $email_contact),
     make_submission_form_bottom(),
     make_submission_form_tailer()
