@@ -298,7 +298,7 @@ sub submit_pspm_to_tomtom {
   $ua = LWP::UserAgent->new();
   my $req = POST "$tomtom_url",
     Content_Type => 'multipart/form-data',
-    Content => [ 'query' => $pspm ];
+    Content => [ 'query' => $pspm, 'query_name' => "Motif_$number" ];
   my $request = $ua->request($req);
   $content = $request->content;
 

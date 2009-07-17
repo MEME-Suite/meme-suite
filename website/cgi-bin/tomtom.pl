@@ -49,6 +49,7 @@ sub get_params {
   $address = param('address');
   $address_verify = param('address_verify');
   $query = param('query');
+  $query_name = param('query_name');
   $example_query = param('example_query');
   $description = param('description');
   @database = split(/,/, param('target_db'));
@@ -96,6 +97,7 @@ searches, you can click on the motif ID to get more information.
 TOMTOM will compare your uploaded motif 
 with each motif in a DNA <B>motif database</B>.
 </H3>
+<INPUT TYPE="hidden" NAME="query_name" VALUE="$query_name">
 <INPUT TYPE="hidden" NAME="query" VALUE="
 $query
 ">
@@ -194,7 +196,6 @@ in that position of the motif.
 <INPUT TYPE="hidden" name="address_verify" value="none">
   }; # end quote
 
-
   #
   # optional arguments
   #
@@ -259,11 +260,12 @@ EOF
   close OUT;
 
   # create jaspar formatted query
-  $jaspar = "$out_dir/$res_dir/query.pfm";
-  open (OUT, ">$out_dir/$res_dir/query.pfm");
   if ($action eq "Search with Example Motif") {
     $query = $example_query;
+    $query_name = 'example_query';
   }
+  $jaspar = "$out_dir/$res_dir/$query_name.pfm";
+  open (OUT, ">$jaspar");
 
   # check query
   unless ($query =~ /\S/) {
