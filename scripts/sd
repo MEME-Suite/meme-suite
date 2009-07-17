@@ -11,6 +11,7 @@
 #
 
 if ($#argv < 0 || "$1" == "?") then
+  usage:
   cat << USAGE
   USAGE:
 	sd [-n][-m][-s <sig>][-l][-multi][-sum]
@@ -44,6 +45,8 @@ set t=0; set sig = 2; set l = 0; set multi = 0;
 
 while ("$1" != "")
   switch ($1)
+  case -h:
+    goto usage
   case -n:
     set nonewline = 1; breaksw
   case -m:
@@ -129,8 +132,8 @@ END {
 		    if (multi>0) format = "\\multicolumn{2}{c|}{" format "}";
 		    if (i>1) format = amp format
 		    if (sd[i] > 0) {
-		      t[i] = mean[i]*sqrt(n)/sd[i];
-		      printf(format, t[i]);
+		      tt[i] = mean[i]*sqrt(n)/sd[i];
+		      printf(format, tt[i]);
 		    } else {
 		      format = " Inf";
 		      if (multi>0) format = "\\multicolumn{2}{c|}{" format "}";
@@ -191,8 +194,8 @@ END {
 			format = "%4s";
 		        if (multi>0) format= "\\multicolumn{2}{c|}{" format "}";
 			if (i>1) format = amp format
-			if ((t[i] > 0 && t[i] > ST) ||
-			  (t[i] < 0 && t[i] < -ST)) {
+			if ((tt[i] > 0 && tt[i] > ST) ||
+			  (tt[i] < 0 && tt[i] < -ST)) {
 			  printf(format, "YES")
 			} else {
 			  printf(format, "NO");
