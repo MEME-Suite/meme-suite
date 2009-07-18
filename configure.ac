@@ -408,9 +408,9 @@ AC_CONFIG_FILES([Makefile \
     doc/examples/tomtom_example_output_files/Makefile \
     doc/images/Makefile \
     etc/Makefile \
-    filters/Makefile \
-    filters/purge/Makefile \
-    filters/dust/Makefile \
+    src/filters/Makefile \
+    src/filters/purge/Makefile \
+    src/filters/dust/Makefile \
     scripts/Makefile \
     src/Makefile \
     src/libxml2/Makefile \

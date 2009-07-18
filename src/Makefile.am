@@ -22,7 +22,7 @@ else
 PARALLEL_DIR =
 endif
 
-SUBDIRS = libxml2 libxslt . $(PARALLEL_DIR)
+SUBDIRS = filters libxml2 libxslt . $(PARALLEL_DIR)
 
 BUILT_SOURCES = dir.h
 

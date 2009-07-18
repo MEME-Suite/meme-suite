@@ -29,6 +29,7 @@
 
             <h3>Table of Contents:</h3>
             <ul>
+            <li><a href="#quick">Quick Install</a></li>
             <li><a href="#introduction">Introduction</a></li>
             <li><a href="#prerequisite">Prerequisite software</a></li>
             <li><a href="#getting">Getting the source</a></li>
@@ -47,6 +48,42 @@
             <li><a href="#databases">Installing sequence databases</a></li>
             <li><a href="#issues">Known issues</a></li>
             <li><a href="#report">Reporting problems</a></li>
+            </ul>
+
+            <hr />
+            <h2><a name="quick">Quick Install (for Linux, OS-X and Cygwin systems)</a></h2>
+            <p>
+
+            <ol>
+            <li>Type the following commands and then follow the instructions
+                printed by the configure command.
+            <br /><span class="command">$ tar zxf meme_VERSION.tar.gz</span>
+            <br /><span class="command">$ cd meme_VERSION</span>
+            <br /><span class="command">$ ./configure --prefix=`pwd`/INSTALLED --with-url=http://meme.nbcr.net/meme</span>
+            </li>
+	    <li>Edit your shell configuration file to add
+            <br /><span class="command">$home/meme_VERSION/INSTALLED/bin</span>
+            to your path.
+            </li>
+            </ol>
+
+            <p>
+            <b>Notes:</b>
+            </p>
+            <ul>
+            <li>
+	    This installs only the command-line versions of programs. Refer
+	    to <a href="#installingtar">Installing from a tarball</a> 
+	    if you wish to install your own MEME Suite Web Application as well.
+            </li>
+            <li>
+            The HTML output of programs will contain buttons that send your
+	    data to 
+            <span class="command">http://meme.nbcr.net</span>
+            for additional processing when
+	    clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
+	    if you do not want this feature.
+            </li>
             </ul>
 
             <hr />
