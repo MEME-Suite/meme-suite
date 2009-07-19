@@ -51,7 +51,20 @@ sub list_print {
     for ($i=0; $i<4; $i++) {
       $fields[$i] =~ s/\s+//g;
     }
-    next if ($short_only && $fields[3] eq 'no');
+    #next if ($short_only && $fields[3] eq 'no');
+    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# turn off long DNA if need be
+    # create a list of types and add to name if not a header
+    if ($fields[0] =~ /\S/ && $fields[4] =~ /\S/) {
+      my $db_types;
+      if ($fields[1] eq 'yes' && $fields[2] eq 'yes') {
+	$db_types = "peptide and nucleotide"; 
+      } elsif ($fields[1] eq 'yes') {
+	$db_types = "peptide only"; 
+      } else {
+	$db_types = "nucleotide only"; 
+      }
+      $fields[4] .= " ($db_types)";
+    }
     print join ",", @fields;
   }
 } # list_print 
@@ -69,7 +82,8 @@ sub doc_print {
   for $_ (@lines) {
     next if (/^#/ || !/\S/);		# skip comments and blank lines
     my @fields = split(/,/);
-    next if ($short_only && $fields[3] eq 'no');	# skip categories with only long seqs
+    #next if ($short_only && $fields[3] eq 'no');	# skip categories with only long seqs
+    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# turn off long DNA if need be
     if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) {
       $fields[4] =~ s/^-+//g; $fields[4] =~ s/-+$//g;
       push(@categories, $fields[4]);
@@ -141,7 +155,7 @@ sub doc_add_dbs {
   foreach $_ (@lines) {
     next if (/^#/ || !/\S/);		# skip comments and blank lines
     my @fields = split(/,/);
-    next if ($short_only && $fields[3] eq 'no');	# skip DBs with long seqs
+    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# remove DNA if need be
     if ($fields[0] !~ /\S/) {
       $fields[4] =~ s/^-+//g; $fields[4] =~ s/-+$//g;
       $content .= qq %
@@ -163,8 +177,16 @@ sub doc_add_dbs {
             </dl>
         % ; 		# end of quote
       } else {
+        my $db_types;
+        if ($fields[1] eq 'yes' && $fields[2] eq 'yes') {
+          $db_types = "peptide and nucleotide"; 
+        } elsif ($fields[1] eq 'yes') {
+          $db_types = "peptide only"; 
+        } else {
+          $db_types = "nucleotide only"; 
+        }
 	$content .= qq %
-	      <dd>(protein: $fields[1] nucleotide: $fields[2] short: $fields[3])</dd>
+	      <dd>($db_types)</dd>
             </dl>
         % ; 		# end of quote
       }
