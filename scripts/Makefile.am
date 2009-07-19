@@ -16,7 +16,7 @@ SEDSPEC = \
 	-e 's%@LAM_BIN@%$(LAMBIN)%' \
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-  -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
+        -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
 	-e 's%@BINDIR@%$(bindir)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
@@ -80,7 +80,8 @@ UTILS = \
     glam2psfm \
     glam2scan2html \
     get_db_csv \
-	  jaspar2meme \
+    jaspar2meme \
+    iupac2meme \
     make_logodds \
     mast \
     mast2html \
@@ -140,6 +141,8 @@ glam2psfm: glam2psfm.py Makefile
 	$(SED) $(SEDSPEC)  $< > $@
 hart2meme-bkg: hart2meme-bkg.txt Makefile
 	$(SED) $(SEDSPEC)  $< > $@
+iupac2meme: iupac2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
 jaspar2meme: jaspar2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 lrun: lrun.txt Makefile
@@ -208,14 +211,16 @@ CLEANFILES = \
   berger2meme \
   convert2html.pl \
   fasta-get-markov \
-	glam2html \
-	glam2psfm \
+  glam2html \
+  glam2psfm \
   glam2scan2html \
+  hart2meme \
+  iupac2meme \
   jaspar2meme \
-	mast2html \
+  mast2html \
   scpd2meme \
   tamo2meme \
-	runcheck_p
+  runcheck_p
 
 EXTRA_DIST = \
   berger2meme.pl \
@@ -225,6 +230,8 @@ EXTRA_DIST = \
   glam2psfm.py \
   glam2scan2html.py \
   jaspar2meme.pl \
+  hart2meme-bkg.pl \
+  iupac2meme.pl \
   mast2html.pl \
   mcast.pl \
   memehtml2text.pl \
@@ -236,7 +243,7 @@ EXTRA_DIST = \
   scpd2meme.pl \
   sd \
   tamo2meme.pl \
-	$(TXTFILES) \
+  $(TXTFILES) \
   runcheck \
   runcheck_p.in \
   texit \

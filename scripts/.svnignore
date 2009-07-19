@@ -15,6 +15,8 @@ get_db_csv
 glam2html
 glam2scan2html
 glam2psfm
+hart2meme-bkg
+iupac2meme
 jaspar2meme
 lrun
 mailer
