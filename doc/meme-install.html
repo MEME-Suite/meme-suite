@@ -59,11 +59,11 @@
                 printed by the configure command.
             <br /><span class="command">$ tar zxf meme_VERSION.tar.gz</span>
             <br /><span class="command">$ cd meme_VERSION</span>
-            <br /><span class="command">$ ./configure --prefix=`pwd`/INSTALLED --with-url=http://meme.nbcr.net/meme</span>
+            <br /><span class="command">$ ./configure --prefix=$home/meme --with-url=http://meme.nbcr.net/meme</span>
             </li>
 	    <li>Edit your shell configuration file to add
-            <br /><span class="command">$home/meme_VERSION/INSTALLED/bin</span>
-            to your path.
+            <br /><span class="command">$home/meme/bin</span>
+            to your shell's path.
             </li>
             </ol>
 
@@ -75,6 +75,13 @@
 	    This installs only the command-line versions of programs. Refer
 	    to <a href="#installingtar">Installing from a tarball</a> 
 	    if you wish to install your own MEME Suite Web Application as well.
+            </li>
+            <li>
+	    This will overwrite any previously existing 
+            <span class="command">$home/meme</span> directory
+	    you may have.  You can set the directory to something different in
+	    the <span class="command">configure</span> command using the 
+            <span class="command">--prefix</span> option.
             </li>
             <li>
             The HTML output of programs will contain buttons that send your
