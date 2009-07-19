@@ -5,7 +5,7 @@
 Quick Install of the MEME Suite on Linux, OS-X and Cygwin systems
 ***************************************************************************
 1) Type the following commands and then follow the instructions
-   printed by the configure command.
+   printed by the "configure" command.
 
     $ tar zxf meme_VERSION.tar.gz
     $ cd meme_VERSION 
