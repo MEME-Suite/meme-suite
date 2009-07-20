@@ -13,7 +13,7 @@
 #include "alphabet.h"
 #include "seq.h"
 
-#define MAX_SEQ_NAME 40     // Longest sequence ID.
+#define MAX_SEQ_NAME 100     // Longest sequence ID.
 #define MAX_SEQ_COMMENT 128 // Longest comment.
 
 // Instantiate the SEQ_T type.
