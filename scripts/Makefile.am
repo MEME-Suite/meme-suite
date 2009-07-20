@@ -81,6 +81,7 @@ UTILS = \
     glam2scan2html \
     get_db_csv \
     jaspar2meme \
+    hartemink2psp \
     iupac2meme \
     make_logodds \
     mast \
@@ -144,6 +145,8 @@ hart2meme-bkg: hart2meme-bkg.txt Makefile
 iupac2meme: iupac2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 jaspar2meme: jaspar2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+hartemink2psp: hartemink2psp.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 lrun: lrun.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@; \
@@ -217,6 +220,7 @@ CLEANFILES = \
   hart2meme \
   iupac2meme \
   jaspar2meme \
+  hartemink2psp \
   mast2html \
   scpd2meme \
   tamo2meme \
@@ -230,6 +234,7 @@ EXTRA_DIST = \
   glam2psfm.py \
   glam2scan2html.py \
   jaspar2meme.pl \
+  hartemink2psp.pl \
   hart2meme-bkg.pl \
   iupac2meme.pl \
   mast2html.pl \
