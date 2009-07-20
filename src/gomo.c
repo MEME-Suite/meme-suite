@@ -628,10 +628,11 @@ void run_gomo_on_organism(
   scores = mm_malloc(sizeof(double)*seqs);
   for (j=0;j<seqs;++j){
 	  SCANNED_SEQUENCE_T *seq = get_pattern_scanned_sequences(pattern)[j];
-	  if (use_Evalues)
-		  scores[j] = get_scanned_sequence_pvalue(seq);
-	  else
+	  if (use_Evalues) {
+		  scores[j] = -get_scanned_sequence_pvalue(seq);
+	  } else {
 		  scores[j] = get_scanned_sequence_score(seq);
+          }
   }
 
   // Copy the scores and the uninitialized classes (group) to
@@ -1041,7 +1042,7 @@ int main(int argc, char *argv[]) {
   const char *HTML_FILENAME = "gomo.html";
   char *xml_path = NULL;
 
-  float score_E_thresh = 0.0f;
+  double score_E_thresh = 0.0;
   char* go_term = NULL;
   FILE *text_output = NULL;       	/* destination for text output */
   FILE *xml_output = NULL;       	/* destination for xml output */
@@ -1132,6 +1133,8 @@ int main(int argc, char *argv[]) {
     else if (strcmp(option_name, "score-E-thresh") == 0){
 		float x = atof(option_value);
 		score_E_thresh = x;
+		// check score-E-thresh > 0 
+		if (score_E_thresh <= 0) die("score-E-thresh (%f) must be larger than 0.\n", score_E_thresh);
 	}
     else if (strcmp(option_name, "text") == 0){
     	text_only = TRUE;
@@ -1146,6 +1149,7 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, usage);
     exit(EXIT_FAILURE);
   }
+
 
   STRING_LIST_T* scoring_filenames = new_string_list();
   STRING_LIST_T* goterm_filenames = new_string_list();
@@ -1257,7 +1261,7 @@ int main(int argc, char *argv[]) {
 					  break;
 				  }
 				  evalue = get_scanned_sequence_pvalue(sequences[j])*get_pattern_num_scanned_sequences(patterns[i]);
-				  if (evalue > score_E_thresh){
+				  if (score_E_thresh > 0 && evalue > score_E_thresh) {
 					  set_scanned_sequence_pvalue(sequences[j],get_pattern_num_scanned_sequences(patterns[i]));
 				  } else {
 					  set_scanned_sequence_pvalue(sequences[j],evalue);
