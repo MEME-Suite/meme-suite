@@ -33,7 +33,6 @@ $PGM =~ s#.*/##;                # remove part up to last slash
 #@args = @ARGV;      # arguments to program
 my @args = ("-width W");
 
-my @optargs = ("-mod oops|zoops|tcm", "-epsilon fraction", "-revcomp", "-h");
 $| = 1;        # flush after all prints
 $SIG{'INT'} = \&cleanup;  # interrupt handler
 # Note: so that interrupts work, always use for system calls:
