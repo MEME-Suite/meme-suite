@@ -170,10 +170,47 @@ START_TEST(ranksum_test) {
   destroy_rsr(rst4);
   destroy_rsd(ranksum_dataset);
 
+  int num2 = 16;
+  double* data2 = mm_malloc(sizeof(double)*num2);
+  BOOLEAN_T* group2 = mm_malloc(sizeof(BOOLEAN_T)*num2);
+
+  fprintf(stderr,"Fisher exact test generalization\n");
+  data2[0] = 1.0; group2[0] = TRUE;
+  data2[1] = 1.0; group2[1] = TRUE;
+  data2[2] = 1.0; group2[2] = TRUE;
+  data2[3] = 1.0; group2[3] = TRUE;
+  data2[4] = 1.0; group2[4] = TRUE;
+  data2[5] = 1.0; group2[5] = TRUE;
+  data2[6] = 1.0; group2[6] = TRUE;
+  data2[7] = 1.0; group2[7] = FALSE;
+  data2[8] = 2.0; group2[8] = TRUE;
+  data2[9] = 2.0; group2[9] = FALSE;
+  data2[10] = 2.0; group2[10] = FALSE;
+  data2[11] = 2.0; group2[11] = FALSE;
+  data2[12] = 2.0; group2[12] = FALSE;
+  data2[13] = 2.0; group2[13] = FALSE;
+  data2[14] = 2.0; group2[14] = FALSE;
+  data2[15] = 2.0; group2[15] = FALSE;
+  RSR_T * rst5 = ranksum_from_groups(data2, group2, num2);
+  fprintf(stdout,"u-value %g\n",RSR_get_u(rst5));
+  fail_unless(fabs(RSR_get_u(rst5) - 8) < epsilon, "Failure in u value");
+  fprintf(stdout,"one tail %g\n",RSR_get_p_onetailed(rst5));
+  fail_unless(fabs(RSR_get_p_onetailed(rst5) - 0.00679364) < epsilon, "Failure in one tail test");
+  fprintf(stdout,"two tail %g\n",RSR_get_p_twotailed(rst5));
+  fail_unless(fabs(RSR_get_p_twotailed(rst5) - 0.0135873) < epsilon, "Failure in two tail test");
+  fprintf(stdout,"left %g\n",RSR_get_p_left(rst5));
+  fail_unless(fabs(RSR_get_p_left(rst5) -  0.993206) < epsilon, "Failure in smaller tail test");
+  fprintf(stdout,"right %g\n",RSR_get_p_right(rst5));
+  fail_unless(fabs(RSR_get_p_right(rst5) -  0.00679364) < epsilon, "Failure in greater tail test");
+  destroy_rsr(rst5);
+
   fprintf(stdout,"...successful\n");
 
   myfree(group);
   myfree(data);
+
+  myfree(group2);
+  myfree(data2);
 }
 END_TEST
 

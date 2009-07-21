@@ -187,7 +187,6 @@ RSR_T *ranksum_from_stats(
 	double tb_obs = tab - ta_obs;
 
 	double sd=sqrt((na*nb*(n+1.0))/12.0); 	// the standard deviation is the same in both sets
-
 	double ta_null=na*(n+1.0)/2.0;			// the sum of the "null" case
 	double tb_null=nb*(n+1.0)/2.0;			// the sum of the "null" case
 	double ta_max=na*nb+(na*(na+1.0))/2.0;	// the max sum set A can take
@@ -439,23 +438,15 @@ RSR_T* run_ranksum_test_on_ordered_dataset(
 ){
 	assert(dataset != NULL);
 
-	int i=0;
 	int na=0; // number of samples in  class a
+	double ta_obs = 0.0;	// sum of na ranks in group a
+	int n = dataset->size;	// total number of measurements
 
-	int first = 0;
+	int i=0;
 	for (i=0;i<dataset->size;++i){
 		if (dataset->data_points[i]->group){
 			++na;
-		}
-	}
-
-	int n = dataset->size;	// total number of measurements
-	double ta_obs = 0.0;	// sum of na ranks in group a
-
-	// sum the ranks
-	for (i=0;i<dataset->size;++i){
-		if (dataset->data_points[i]->group){
-			ta_obs += dataset->data_points[i]->rank;
+			ta_obs += dataset->data_points[i]->rank; 	// sum the ranks
 		}
 	}
 

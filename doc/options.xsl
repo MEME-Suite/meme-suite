@@ -786,13 +786,28 @@
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='z-scoring']">
-<code>--z-scoring <i>&lt;n&gt;</i></code>
+  <code>--z-scoring <i>&lt;n&gt;</i></code>
     - Report the <i>z</i>-score of the underlying score instead of the
         score.  The <i>z</i>-score for a sequence
         is computed by shuffling the sequence the given number of times
         (<code>n</code>) to estimate the mean and
         standard deviation of the underlying score.
         No <i>p</i>-value will be printed.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='gomo' and @name='gs']">
+  <code>--gs <i>&lt;n&gt;</i></code>
+    - Indicates that gene scores contained in the cisml file should be 
+        used for the calculations. The gene <i>p</i>-values are used per default.        
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='gomo' and @name='score-E-thresh']">
+  <code>--score-E-thresh <i>&lt;n&gt;</i></code>
+    - Threshold used on the gene score <i>E</i>-values above which all 
+        <i>E</i>-values become maximal in order to reduce the impact of noise. 
+        Subsequently, this results in all genes having <i>E</i>-values above 
+        the threshold to obtain the same rank in the ranksum statistics.
+        The threshold will be ignored when gene scores are used (--gs).         
   </xsl:template>
   
 </xsl:stylesheet>

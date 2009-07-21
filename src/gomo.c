@@ -1061,8 +1061,9 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 8;
+  const int num_options = 9;
   cmdoption const motif_scan_options[] = {
+	{"gs", NO_VALUE},
 	{"motif",REQUIRED_VALUE},
 	{"nostatus", NO_VALUE},
 	{"o", REQUIRED_VALUE},
@@ -1080,6 +1081,7 @@ int main(int argc, char *argv[]) {
     "USAGE: gomo [options] <scoring file> <go-term file> [<scoring file> <go-term file>]*\n"
     "\n"
     "   Options:\n"
+	"     --gs\t\t\tFLAG use gene scores rather than p-values for the calculations\n"
 	"     --motif <id>\t\t\t(default=all)\n"
 	"     --nostatus\t\t\tFLAG prevent output of the progress report to the terminal\n"
 	"     --o <output dir>\t\t\tname of the directory for output, will not replacing existing dir\n"
@@ -1113,6 +1115,9 @@ int main(int argc, char *argv[]) {
     if (strcmp(option_name, "verbosity") == 0){
       verbosity = atoi(option_value);
     }
+    else if (strcmp(option_name, "gs") == 0){
+    	use_Evalues = FALSE;
+	}
     else if (strcmp(option_name, "motif") == 0){
       if (selected_motifs == NULL) {
         selected_motifs = new_string_list();
@@ -1133,7 +1138,7 @@ int main(int argc, char *argv[]) {
     else if (strcmp(option_name, "score-E-thresh") == 0){
 		float x = atof(option_value);
 		score_E_thresh = x;
-		// check score-E-thresh > 0 
+		// check score-E-thresh > 0
 		if (score_E_thresh <= 0) die("score-E-thresh (%f) must be larger than 0.\n", score_E_thresh);
 	}
     else if (strcmp(option_name, "text") == 0){
@@ -1243,7 +1248,7 @@ int main(int argc, char *argv[]) {
 	  }
 	  cisml = read_cisml(get_nth_string(org_index,scoring_filenames));
 
-	  // if all sequences containe p-value as well as scores
+	  // if all sequences contain p-value as well as scores
 	  // convert all p-values to E-value and set all E-value above the
 	  // score_E_threshold to the maximum (equal their ranks)
 	  {
@@ -1251,7 +1256,8 @@ int main(int argc, char *argv[]) {
 		  PATTERN_T ** patterns = get_cisml_patterns(cisml);
 		  for (i=0; i<get_cisml_num_patterns(cisml) && use_Evalues;++i){
 			  SCANNED_SEQUENCE_T ** sequences = get_pattern_scanned_sequences(patterns[i]);
-			  for (j=0;j<get_pattern_num_scanned_sequences(patterns[i]) && use_Evalues;++j){
+			  int num_sequences = get_pattern_num_scanned_sequences(patterns[i]);
+			  for (j=0;j<num_sequences && use_Evalues;++j){
 				  // check if p-value is available otherwise use scores only
 				  if (has_scanned_sequence_pvalue(sequences[j]) == FALSE){
 					  use_Evalues = FALSE;
@@ -1260,9 +1266,9 @@ int main(int argc, char *argv[]) {
 							  "scores only.\n");
 					  break;
 				  }
-				  evalue = get_scanned_sequence_pvalue(sequences[j])*get_pattern_num_scanned_sequences(patterns[i]);
+				  evalue = get_scanned_sequence_pvalue(sequences[j])*num_sequences;
 				  if (score_E_thresh > 0 && evalue > score_E_thresh) {
-					  set_scanned_sequence_pvalue(sequences[j],get_pattern_num_scanned_sequences(patterns[i]));
+					  set_scanned_sequence_pvalue(sequences[j],num_sequences);
 				  } else {
 					  set_scanned_sequence_pvalue(sequences[j],evalue);
 				  }

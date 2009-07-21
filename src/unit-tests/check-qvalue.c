@@ -37,9 +37,9 @@ START_TEST(test_qvalue) {
   // 0.01 * 3 / 1 = 0.03
   fail_if(!(almost_equal(get_array_item(0, pvalues), 0.03, SLOP)));
   // 0.10 * 3 / 2 = 0.15
-  fail_if(!(almost_equal(get_array_item(1, pvalues), 0.15, SLOP)));  
+  fail_if(!(almost_equal(get_array_item(1, pvalues), 0.15, SLOP)));
   // 0.50 * 3 / 3 = 0.50
-  fail_if(!(almost_equal(get_array_item(2, pvalues), 0.50, SLOP)));  
+  fail_if(!(almost_equal(get_array_item(2, pvalues), 0.50, SLOP)));
 
   // Test the case where you get decreasing FDR with increasing score.
   set_array_item(0, 0.02, pvalues);
@@ -191,7 +191,7 @@ START_TEST(test_qvalue) {
   set_array_item(8,  0.8, null_scores);
   set_array_item(9,  0.9, null_scores);
 
-  convert_scores_to_pvalues(TRUE, observed_scores, null_scores);
+  convert_scores_to_pvalues(observed_scores, null_scores);
   fprintf(stderr, "p-values: ");
   print_array(observed_scores, 6, 3, TRUE, stderr);
 
