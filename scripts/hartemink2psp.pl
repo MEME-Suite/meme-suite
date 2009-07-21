@@ -4,27 +4,41 @@
 
 # Convert a Hartemink PSP file into MEME PSP format
 
+# Hartemink format:
+# For each FASTA sequence s[1..L]: Hartemink prior file contains a name line based on
+# the name of the FASTA sequence followed by p[1..2L], where p[1..L] are positive strand
+# priors and p[L+1..Ln] are negative strand priors (complement of s[L..1] = reverse
+# complement of s[1..L]); in both directions last w-1 positions are 0 for priors
+# calculated with motif width w; the prior values are scores p[i,j] representing the
+# probability of a motif starting at location j in sequence i.
+
+# MEME format:
+# Assumes reverse-stranded case is symmetric so only contains priors for one direction.
+# For each FASTA sequence s[1..L]: MEME prior file contains p[1..L] for each sequence
+# in a FASTA-like format in which the name line also includes the width w and the epsilon
+# value used to scale score values > 0 and < 1. The values are a probability distribution
+# rather than scores, that sum to 1 for an oops model, and < 1 per sequence for a zoops
+# model.
+# FIXME: not yet implemented for TCM, for which the probabilities should sum to 1 over
+# all sequences.
+
 # reads stdin
 # writes stdout
 
 use strict;
 use Scalar::Util qw(looks_like_number);
 
-#require 'prior_utils.pl';
-
 my $PGM = $0;			# name of program
 $PGM =~ s#.*/##;                # remove part up to last slash
 #@args = @ARGV;			# arguments to program
 my @args = ("-width int");
 
-my $nameRegex = '(\S+)\s';
 my @optargs = ("[-mod oops | zoops | tcm]", "[-epsilon fraction]", "[-revcomp]", "[-h]");
 $| = 1;				# flush after all prints
 $SIG{'INT'} = \&cleanup;	# interrupt handler
 # Note: so that interrupts work, always use for system calls:
 # 	if ($status = system("$command")) {&cleanup($status)}
 
-# requires
 push(@INC, split(":", $ENV{'PATH'}));	# look in entire path
 
 my $MIN_EPSILON = 1E-200;
@@ -39,8 +53,8 @@ my $usage = <<USAGE;		# usage message
 	it is converted to single-stranded for MEME, which assumes a symmetrical
 	prior for double-stranded DNA.
 	
-	Defaults:
-	-mod $DEFAULT_MOD -epsilon fraction $MIN_EPSILON -revcomp
+	Defaults to single-stranded. Other defaults:
+	-mod $DEFAULT_MOD -epsilon $MIN_EPSILON
 
         Copyright
         (2009) The University of Queensland
@@ -52,9 +66,6 @@ my $nargs = @args;			# number of required args
 if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
 
 my ($width, $epsilon);
-my $ALPHABET = "ACGT";		# sequence alphabet
-my @LETTERS = split(//, $ALPHABET);# array of letters
-my $ALENGTH = length($ALPHABET);	# length of alphabet
 my %models = ('zoops' => 'zoops', 'oops' => 'oops', 'tcm' => 'tcm');
 my $revcomp;
 my $model = 'zoops';
@@ -86,36 +97,25 @@ while ($#ARGV >= 0) {
 $model = $DEFAULT_MOD unless (defined($model));
 $epsilon = $MIN_EPSILON unless (defined($epsilon));
 
-# read int the prior data
+# read in the prior data
 my %raw_seqs = &read_prior_file(\*STDIN);
-#foreach my $name (keys %raw_seqs) {
-#	print "`$name'\n";
-#	my $data = $raw_seqs{$name};
-#	for (my $i = 0; $i < @$data; $i++) {
-#		print "`".$$data[$i]."' ";
-#	}
-#	print "\n";
-#}
 
 # convert reverse-complemented scores to single-stranded scores
+# must keep the scores in range (0..1) for later calculations
 if (defined($revcomp)) {
 	# reduce the data to half the original size, making each element
-	# the sum of the original location + the same location in the reverse comp direction
+	# the mean of the original location + the same location in the reverse comp direction
 	foreach my $name (keys %raw_seqs) {
 		my $data = $raw_seqs{$name};
 		my $L = @$data;
-#print "size of data: ".$L."\n";
-		for (my $i = 0; $i < $L/2; $i++) {
+		# skip w-1 zeros at end though they are unchanged when averaged
+		for (my $i = 0; $i < $L/2-$width+1; $i++) {
+			# position in reverse strand takes into account w-1 zeros
 			$$data[$i] += $$data[$L-$i-$width];
-			$$data[$i] /= 2; #FIXME HALVING HERE
+			$$data[$i] /= 2;
 		}
 		# reset the length of the array to half the previous length
 		$#$data = @$data/2-1;
-#		print "`$name'\n";
-#		for (my $i = 0; $i < @$data; $i++) {
-#			print "`".$$data[$i]."' ";
-#		}
-#		print "\n";
 	}
 }
 
@@ -160,12 +160,12 @@ foreach my $name (keys %raw_seqs) {
 ################################################################################
 #	read_prior_file
 #
-#	Read a PRIOR file and return the values in an
-#	associative array indexed by sequence name (based on read_fasta_file).
+#	Read a PRIOR file and return the values in an associative array indexed
+#   by sequence name (based on read_fasta_file).
 #	Does NOT check validity of data to allow use for a range of prior types.
 #	Only assumes a FASTA-like name line starting with >name followed by a
 #	sequence of values that may contain spaces (unlike read_fasta_file, which
-#	edits out spaces)
+#	edits out spaces).
 #
 #	$file		open file pointer
 #
@@ -198,10 +198,11 @@ sub read_prior_file {
 
 ################################################################################
 #
-#		check_numeric
+#  check_numeric
 #
-#       check if value is  defined and numeric; type, max and min optional
-#		if supplied type "int" signals check if truncated == original
+#  check if value is  defined and numeric; type, max and min optional
+#  if supplied type "int" signals check if truncated == original; any
+#  other value for type means don't do this check
 #
 ################################################################################
 
@@ -226,13 +227,12 @@ sub check_numeric {
 		return 0;
 	}
 }
-
  
 ################################################################################
 #
-#       print_usage
+#  print_usage
 #
-#	Print the usage message and exit.
+#  Print the usage message and exit.
 #
 ################################################################################
 sub print_usage {
@@ -250,9 +250,9 @@ sub print_usage {
 }
  
 ################################################################################
-#       cleanup
+#  cleanup
 #
-#       cleanup stuff
+#  cleanup stuff
 #
 ################################################################################
 sub cleanup {
