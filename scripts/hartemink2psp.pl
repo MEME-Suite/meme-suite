@@ -54,6 +54,7 @@ USAGE: $PGM @args [options]
 	   -epsilon fraction     use epsilon value to rescale scores
 			         from [0..1] to [epsilon..1-epsilon]
 			         before converting to MEME priors
+			         default: $MIN_EPSILON
 	   -revcomp              double-stranded Hartemink prior
 			         default: single-stranded
   Compulsory:
