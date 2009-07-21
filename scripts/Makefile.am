@@ -59,10 +59,9 @@ TXTFILES = \
 	mailer.txt \
 	meme.txt \
 	mast.txt \
-  runtests \
+	runtests \
 	transfac2meme.txt \
 	update-plot-usage.txt \
-	roc.txt \
 	update_db.txt
 
 UTILS = \
@@ -75,12 +74,12 @@ UTILS = \
     fasta-make-index \
     fasta-shuffle-letters \
     fasta-unique-names \
-    hart2meme-bkg \
     glam2html \
     glam2psfm \
     glam2scan2html \
     get_db_csv \
     jaspar2meme \
+    hart2meme-bkg \
     hartemink2psp \
     iupac2meme \
     make_logodds \
@@ -91,8 +90,6 @@ UTILS = \
     memehtml2text \
     mhmm2html \
     plotgen \
-    roc \
-    rocket \
     sd \
     scpd2meme \
     tamo2meme \
@@ -142,11 +139,11 @@ glam2psfm: glam2psfm.py Makefile
 	$(SED) $(SEDSPEC)  $< > $@
 hart2meme-bkg: hart2meme-bkg.txt Makefile
 	$(SED) $(SEDSPEC)  $< > $@
+hartemink2psp: hartemink2psp.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
 iupac2meme: iupac2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 jaspar2meme: jaspar2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-hartemink2psp: hartemink2psp.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 lrun: lrun.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@; \
@@ -172,8 +169,6 @@ mhmm2html: mhmm2html.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 priority2meme: priority2meme.pl
 	$(SED) $(SEDSPEC) $? > $@
-roc: roc.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
 scpd2meme: scpd2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 tamo2meme: tamo2meme.pl Makefile
@@ -218,9 +213,9 @@ CLEANFILES = \
   glam2psfm \
   glam2scan2html \
   hart2meme \
+  hartemink2psp \
   iupac2meme \
   jaspar2meme \
-  hartemink2psp \
   mast2html \
   scpd2meme \
   tamo2meme \
@@ -233,10 +228,10 @@ EXTRA_DIST = \
   glam2html.py \
   glam2psfm.py \
   glam2scan2html.py \
-  jaspar2meme.pl \
   hartemink2psp.pl \
   hart2meme-bkg.pl \
   iupac2meme.pl \
+  jaspar2meme.pl \
   mast2html.pl \
   mcast.pl \
   memehtml2text.pl \
@@ -244,7 +239,6 @@ EXTRA_DIST = \
   mhmm2html.pl \
   plotgen \
   plot-usage \
-  rocket \
   scpd2meme.pl \
   sd \
   tamo2meme.pl \
