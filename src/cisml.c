@@ -1719,9 +1719,7 @@ void clear_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
   Does a scanned_sequence object have a pvalue?
 **********************************************************************/
 BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
-
   assert(scanned_sequence != NULL);
-
   return scanned_sequence->pvalue != NULL ? TRUE : FALSE;
 
 }
@@ -1732,9 +1730,7 @@ BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
   Gets the pvalue member from a cisml scanned_sequence object.
 **********************************************************************/
 double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence) {
-
   assert(scanned_sequence != NULL);
-
   return *(scanned_sequence->pvalue);
 
 }
@@ -1837,6 +1833,7 @@ void clear_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
   Does a scanned_sequence object have a score?
 **********************************************************************/
 BOOLEAN_T has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
+  assert(scanned_sequence != NULL);
   return scanned_sequence->score != NULL ? TRUE : FALSE;
 }
 

@@ -168,10 +168,11 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
 	"	release CDATA #REQUIRED\n"
 	">\n"
 	"<!ELEMENT program-name (#PCDATA)>\n"
-	"<!ELEMENT model (command_line, significance_threshold,score_E_threshold)>\n"
+	"<!ELEMENT model (command_line, significance_threshold,score_E_threshold,use_Evalues)>\n"
 	"<!ELEMENT command_line (#PCDATA)>\n"
 	"<!ELEMENT significance_threshold (#PCDATA)>\n"
 	"<!ELEMENT score_E_threshold (#PCDATA)>\n"
+	"<!ELEMENT use_Evalues (#PCDATA)>\n"
 	"<!ELEMENT species (input-files, (pattern+) )>\n"
 	"<!ATTLIST species name CDATA #REQUIRED\n"
 	"   id	CDATA #REQUIRED\n"
@@ -423,11 +424,34 @@ inline int gomo_result_cmp(const void *v1, const void *v2)
 }
 
 /*************************************************************************
- * sequence_cmp()
+ * sequence_pvalue_cmp()
+ *
+ * Compares two scanned sequences with regard to their p-values
+ * P-values are sorted ascending
+ *************************************************************************/
+inline int sequence_pvalue_cmp(const void *v1, const void *v2)
+{
+  assert(v1 != NULL);
+  assert(v2 != NULL);
+  SCANNED_SEQUENCE_T* s1 = *(SCANNED_SEQUENCE_T **)v1;
+  SCANNED_SEQUENCE_T* s2 = *(SCANNED_SEQUENCE_T **)v2;
+  double diff = get_scanned_sequence_pvalue(s1)-get_scanned_sequence_pvalue(s2);
+  if (diff > 0.0){
+	  return 1;
+  } else if (diff < 0.0){
+	  return -1;
+  } else {
+	  return 0;
+  }
+}
+
+/*************************************************************************
+ * sequence_score_cmp()
  *
  * Compares two scanned sequences with regard to their scores
+ * Scores are sorted decending
  *************************************************************************/
-inline int sequence_cmp(const void *v1, const void *v2)
+inline int sequence_score_cmp(const void *v1, const void *v2)
 {
   assert(v1 != NULL);
   assert(v2 != NULL);
@@ -444,23 +468,34 @@ inline int sequence_cmp(const void *v1, const void *v2)
 }
 
 /*************************************************************************
- * sort_cisml_sequences()
+ * sort_scanned_sequences()
  *
- * Sorts the scanned sequences contained in the cisml data structure
- * regarding their p-value and grouped by the pattern
+ * Sorts the scanned sequences contained in the cisml pattern data structure
+ * regarding their E-value (or scores) depending on use_Evalues
  *************************************************************************/
-void sort_scanned_sequences(PATTERN_T *pattern){
+void sort_scanned_sequences(PATTERN_T *pattern, BOOLEAN_T use_Evalues){
   assert(pattern != NULL);
   SCANNED_SEQUENCE_T ** seq_arr = get_pattern_scanned_sequences(pattern);
   int size = get_pattern_num_scanned_sequences(pattern);
-  qsort(seq_arr,size,sizeof(seq_arr[0]),sequence_cmp);
+  if (use_Evalues)
+	  qsort(seq_arr,size,sizeof(seq_arr[0]),sequence_pvalue_cmp);
+  else
+	  qsort(seq_arr,size,sizeof(seq_arr[0]),sequence_score_cmp);
+
 
   if (verbosity >= HIGHER_VERBOSE){
 	  int i;
 	  fprintf(stderr,"Pattern: %s\nOrdered Sequences:\n",get_pattern_name(pattern));
-	  for (i=0;i<size;++i){
-		  SCANNED_SEQUENCE_T* s = get_pattern_scanned_sequences(pattern)[i];
-		  fprintf(stderr,"%s : %f\n",get_scanned_sequence_accession(s),get_scanned_sequence_score(s));
+	  if (use_Evalues){
+		  for (i=0;i<size;++i){
+			  SCANNED_SEQUENCE_T* s = get_pattern_scanned_sequences(pattern)[i];
+			  fprintf(stderr,"%s : %f\n",get_scanned_sequence_accession(s),get_scanned_sequence_pvalue(s));
+		  }
+	  } else {
+		  for (i=0;i<size;++i){
+			  SCANNED_SEQUENCE_T* s = get_pattern_scanned_sequences(pattern)[i];
+			  fprintf(stderr,"%s : %f\n",get_scanned_sequence_accession(s),get_scanned_sequence_score(s));
+		  }
 	  }
   }
 }
@@ -606,7 +641,7 @@ void run_gomo_on_organism(
   }
 
   // sort scanned sequences with regard to score
-  sort_scanned_sequences(pattern);
+  sort_scanned_sequences(pattern, use_Evalues);
 
   // add motif to motif hashtable if more than one organism is scanned
   if (num_organisms > 1){
@@ -629,10 +664,10 @@ void run_gomo_on_organism(
   for (j=0;j<seqs;++j){
 	  SCANNED_SEQUENCE_T *seq = get_pattern_scanned_sequences(pattern)[j];
 	  if (use_Evalues) {
-		  scores[j] = -get_scanned_sequence_pvalue(seq);
+		  scores[j] = get_scanned_sequence_pvalue(seq);
 	  } else {
 		  scores[j] = get_scanned_sequence_score(seq);
-          }
+      }
   }
 
   // Copy the scores and the uninitialized classes (group) to
@@ -830,6 +865,7 @@ void start_xml_output(FILE *xml_output,
 		char* program_name,
 		double e_threshold,
 		float score_E_thresh,
+		BOOLEAN_T use_Evalues,
 		int argc,
 		char *argv[]
 ){
@@ -869,6 +905,7 @@ void start_xml_output(FILE *xml_output,
   fprintf(xml_output,"<command_line>%s</command_line>\n",command);
   fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",e_threshold);
   fprintf(xml_output,"<score_E_threshold>%g</score_E_threshold>\n",score_E_thresh);
+  fprintf(xml_output,"<use_Evalues>%s</use_Evalues>\n",use_Evalues?"1":"0");
   fprintf(xml_output,"</model>\n");
 
   myfree(command);
@@ -1210,7 +1247,7 @@ int main(int argc, char *argv[]) {
 	  fprintf(text_output,"# GOMO %s\n",VERSION);
 	  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
   } else {
-	  start_xml_output(xml_output, program_name, e_threshold, score_E_thresh, argc, argv);
+	  start_xml_output(xml_output, program_name, e_threshold, score_E_thresh, use_Evalues, argc, argv);
   }
 
   /**********************************************
@@ -1248,23 +1285,24 @@ int main(int argc, char *argv[]) {
 	  }
 	  cisml = read_cisml(get_nth_string(org_index,scoring_filenames));
 
-	  // if all sequences contain p-value as well as scores
+	  // if all sequences contain p-values
 	  // convert all p-values to E-value and set all E-value above the
 	  // score_E_threshold to the maximum (equal their ranks)
-	  {
-		  double evalue = 0.0;
-		  PATTERN_T ** patterns = get_cisml_patterns(cisml);
-		  for (i=0; i<get_cisml_num_patterns(cisml) && use_Evalues;++i){
-			  SCANNED_SEQUENCE_T ** sequences = get_pattern_scanned_sequences(patterns[i]);
-			  int num_sequences = get_pattern_num_scanned_sequences(patterns[i]);
-			  for (j=0;j<num_sequences && use_Evalues;++j){
+	  double evalue = 0.0;
+	  PATTERN_T ** patterns = get_cisml_patterns(cisml);
+	  for (i=0; i<get_cisml_num_patterns(cisml);++i){
+		  SCANNED_SEQUENCE_T ** sequences = get_pattern_scanned_sequences(patterns[i]);
+		  int num_sequences = get_pattern_num_scanned_sequences(patterns[i]);
+		  for (j=0;j<num_sequences;++j){
+			  if (use_Evalues){
 				  // check if p-value is available otherwise use scores only
 				  if (has_scanned_sequence_pvalue(sequences[j]) == FALSE){
-					  use_Evalues = FALSE;
-					  fprintf(stderr,"The sequence score file does not provide "
-							  "p-values, thus GOMO's calculations are based on "
-							  "scores only.\n");
-					  break;
+					  die("The sequence score file does not provide a "
+						  "p-value for sequence %s (pattern %s). "
+						  "Use --gs to prompt GOMO working on "
+						  "gene scores rather than gene-score p-values.\n",
+						  get_scanned_sequence_name(sequences[j]),
+						  get_pattern_accession(patterns[i]));
 				  }
 				  evalue = get_scanned_sequence_pvalue(sequences[j])*num_sequences;
 				  if (score_E_thresh > 0 && evalue > score_E_thresh) {
@@ -1272,9 +1310,17 @@ int main(int argc, char *argv[]) {
 				  } else {
 					  set_scanned_sequence_pvalue(sequences[j],evalue);
 				  }
+			  } else { // use gene scores
+				  if (has_scanned_sequence_score(sequences[j]) == FALSE){
+					  die("The sequence score file does not provide a "
+							  "score for sequence %s (pattern %s). "
+							  "Remove --gs to prompt GOMO working on "
+							  "gene-score p-values rather than gene scores.\n",
+							  get_scanned_sequence_name(sequences[j]),
+							  get_pattern_accession(patterns[i]));
+				  }
 			  }
 		  }
-
 	  }
 
 	  if (verbosity >= NORMAL_VERBOSE){
