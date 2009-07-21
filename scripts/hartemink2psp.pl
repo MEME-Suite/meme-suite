@@ -49,22 +49,21 @@ my $usage = <<USAGE;    # usage message
 USAGE: $PGM @args [options]
 
   Options:
-	   $optargs[0]   create MEME prior for given model
-			           default: zoops
-	   $optargs[1]       use epsilon value to rescale scores
-			           from [0..1] to [epsilon..1-epsilon]
-			           before converting to MEME priors
-	   $optargs[2]                double-stranded Hartemink prior
-			           default: single-stranded
+	   -mod oops|zoops|tcm   create MEME prior for given model
+			         default: zoops
+	   -epsilon fraction     use epsilon value to rescale scores
+			         from [0..1] to [epsilon..1-epsilon]
+			         before converting to MEME priors
+	   -revcomp              double-stranded Hartemink prior
+			         default: single-stranded
+  Compulsory:
+	   -width W              motif width used to construct prior
                    
   Convert Hartemink-format priors to MEME priors format. Hartemink priors
   may be reverse complement (double-stranded) format in which case they
   are converted to single-stranded for MEME, which assumes a symmetrical
   prior for double-stranded DNA.
 
-  Must specify width W of motifs for which the prior was constructed:
-	   -width W
-  
   Reads standard input.
   Writes standard output.
 USAGE
