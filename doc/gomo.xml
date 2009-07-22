@@ -75,6 +75,17 @@
       The <code>--text</code> option will limit output to plain text sent to the standard output.
       </p>
       <p>
+      Per default GOMO calculates the ranksum statistics on the <i>p</i>-values 
+      of each gene given in the 
+      <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a> 
+      input file . 
+      Using the option <code>--gs</code> switches
+      the focus from the <i>p</i>-values to the scores. 
+      Any sequence failing to provide a <i>p</i>-value will prompt GOMO to abort
+      the calculations. The same happens when any of the genes in the CisML file
+      lacks a score attribute and <code>--gs</code> was activated. 
+      </p>
+      <p>
       <b>Options:</b> 
       </p>
       <ul>
