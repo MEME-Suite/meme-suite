@@ -27,22 +27,46 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr />
             <p>
-              <b>MEME version x.x.x</b>
+              <b>MEME version 4.2.0 -- June 22, 2009</b>
             </p>
             <ul>
-	      <li> MEME now can use position-specific priors (PSP) to improve
+	      <li> MEME -- 
+		<br />
+		MEME now can use position-specific priors (PSP) to improve
 		motif discovery.  The PSP is specified using the 
 		<code>-psp pspfile</code> switch to MEME.
 	      <li>
-	      Simplified the build process by removing support for separately building
-	      the tools formerly included in Meta-MEME.
-	      <li>GOMO -- Added the ability to choose either maximum or average
-		binding affinity as the scoring function.  Fixed a bug--was using
+	      <li>GOMO -- 
+		<br />
+		Added the ability to choose either maximum or average
+		binding affinity as the scoring function.  
+		<br />
+		Fixed a bug--was using
 		maximum affinity by default, contrary to the documentation.
-	      <li>AMA -- Improved speed and memory efficiency; was re-reading sequences
-		and storing them in memory.  Fixed bug--was using max-odds by default
+	      <li>AMA -- 
+		<br />
+	        AMA now computes <i>p</i>-value of each sequence based on
+		a 0-order background model for the dataset.
+		<br />
+		Improved speed and memory efficiency; was re-reading sequences
+		and storing them in memory.  
+		<br />
+		Fixed bug--was using max-odds by default
 		and the --scoring switch was being ignored.
-	      <li>Update on-line documentation.
+	      <li>MAST -- website now supports protein databases even when
+		DNA database contains long sequences.
+	      <li>Installation -- 
+		<br />
+                Now all programs in the MEME suite are built.
+	        The --enable-both configure switch is now obsolete.  
+	        <br />
+		Simplified the build process by removing support for separately building
+		the tools formerly included in Meta-MEME.
+	        <br />
+	        Update on-line documentation.
+	        <br />
+                Simplified "quick install" instructions are provided in <code>INSTALL</code>
+		and in <code>doc/meme-install.html</code>.
             </ul>
 
             <p>
