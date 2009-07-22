@@ -145,7 +145,7 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     "gomo/ama.nozscoring.xml");
     
 # Test ama with --z-scoring
-if (0) { TLB; #broken test disabled
+if (0) { # TLB; broken test disabled
 &test_program($update, $continue, "ama",
   " --nostatus --verbosity 1 --z-scoring 10" 
     . " gomo/motif.meme"

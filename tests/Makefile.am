@@ -6,7 +6,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 ## Call additional Makefiles in child directories
 SUBDIRS = common clustalw2fasta draw-mhmm mast meme mhmm mhmms motiph \
-          scaffold tomtom gomo web
+          scaffold tomtom gomo qvalue web
 
 DATAFILES = \
   adh.s \

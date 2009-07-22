@@ -52,7 +52,6 @@ TXTFILES = \
 	fasta-make-index.txt \
 	fasta-shuffle-letters.txt \
 	fasta-unique-names.txt \
-	hart2meme-bkg.txt \
 	get_db_csv.txt \
 	make_logodds.txt \
 	lrun.txt \
@@ -89,6 +88,7 @@ UTILS = \
     mcast \
     memehtml2text \
     mhmm2html \
+    motif2meme.pm \
     plotgen \
     sd \
     scpd2meme \
@@ -137,7 +137,7 @@ glam2scan2html: glam2scan2html.py Makefile
 	$(SED) $(SEDSPEC) $< > $@
 glam2psfm: glam2psfm.py Makefile
 	$(SED) $(SEDSPEC)  $< > $@
-hart2meme-bkg: hart2meme-bkg.txt Makefile
+hart2meme-bkg: hart2meme-bkg.pl Makefile
 	$(SED) $(SEDSPEC)  $< > $@
 hartemink2psp: hartemink2psp.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
@@ -166,6 +166,8 @@ metatest: metatest.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 	chmod ugo+x metatest
 mhmm2html: mhmm2html.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+motif2meme.pm: motif2meme.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 priority2meme: priority2meme.pl
 	$(SED) $(SEDSPEC) $? > $@
@@ -217,6 +219,7 @@ CLEANFILES = \
   iupac2meme \
   jaspar2meme \
   mast2html \
+  iupac2meme.pm \
   scpd2meme \
   tamo2meme \
   runcheck_p
@@ -237,6 +240,7 @@ EXTRA_DIST = \
   memehtml2text.pl \
   metatest.pl \
   mhmm2html.pl \
+  motif2meme.pm.in \
   plotgen \
   plot-usage \
   scpd2meme.pl \

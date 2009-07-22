@@ -430,6 +430,7 @@ AC_CONFIG_FILES([Makefile \
     tests/gomo/Makefile \
     tests/tomtom/Makefile \
     tests/scaffold/Makefile \
+    tests/qvalue/Makefile \
     tests/web/Makefile \
     website/Makefile \
     website/cgi-bin/Makefile \

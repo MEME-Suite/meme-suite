@@ -93,7 +93,7 @@ for each pattern it discovers.
     "<B>Any number</B> of repetitions\n<BR>,tcm"
   );
   my $req_right = make_radio_field($distr, "dist", $checked, @values);
-  $req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to 300."; 
+  #$req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to 300."; 
 
   # make width fields
   $req_right .= qq {

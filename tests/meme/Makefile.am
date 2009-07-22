@@ -19,6 +19,7 @@ DATAFILES = \
 	meme.farntrans5.zoops \
 	meme.lipocalin.oops \
 	meme.lipocalin.tcm \
-	meme.lipocalin.zoops
+	meme.lipocalin.zoops \
+	meme.psp_test.zoops
 
 EXTRA_DIST = $(DATAFILES)

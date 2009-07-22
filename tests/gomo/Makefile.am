@@ -7,6 +7,10 @@ DATAFILES = \
 	motif.meme \
 	seqs.fasta \
 	ama.nozscoring.xml \
+	ama.withMaxodds.xml \
+	ama.zscoring.xml \
+	seqs.bg \
+	seqs.norc.bg \
 	GO2Gene.map.csv \
 	gomo.smallthreshold.txt \
 	gomo.multipeSpecies.txt  						

@@ -33,7 +33,9 @@ DATAFILES = \
 	noq.s \
 	nr.freq \
 	nt.freq \
-  sample.meme \
+	psp_test.psp \
+	psp_test.s \
+	sample.meme \
 	simple.aln \
 	test_tree.txt \
 	uprot.freq \
