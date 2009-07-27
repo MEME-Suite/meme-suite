@@ -34,7 +34,6 @@ meme_p_SOURCES = \
   ../branching_search.c \
   ../calculate_p_y.c \
   ../calculate_p_y.h \
-  ../dir.h \
   ../discretize.c \
   ../display.c \
   ../display.h \
