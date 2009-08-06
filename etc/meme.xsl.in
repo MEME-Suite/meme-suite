@@ -558,7 +558,7 @@ select="site/letter_ref"><xsl:value-of select="id(@letter_id)/@symbol"/></xsl:fo
     <center><big><b>
       <a name="summary{$num_motifs+1}"/>
       <a name="motif-summary"/>
-      <a href="#motif-summary_doc">SUMMARY OF MOTIFS</a>
+      <a href="#motif-summary-doc">SUMMARY OF MOTIFS</a>
     </b></big></center>
     <hr/>
     <hr/>

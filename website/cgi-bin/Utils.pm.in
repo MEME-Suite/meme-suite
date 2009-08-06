@@ -856,7 +856,7 @@ sub make_address_field {
 
   my $content = qq {
 <!-- address fields -->
-Your <A HREF="../help_email.html#e-mail"><B>e-mail address:</B></A>
+Your <A HREF="../help_email.html"><B>e-mail address:</B></A>
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=30 NAME="address" VALUE="$address">
 <BR>

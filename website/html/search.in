@@ -180,7 +180,7 @@
                         <tr>
                           <td valign="top" align="left" colspan="2">
                             <!-- description -->
-                              <a href="mast-input.html#description"><b>Description</b></a> of your motif:
+                              <a href="help_email.html"><b>Description</b></a> of your motif:
                               <input class="maininput" type="text" size="40" name="description" value="" />
                               (optional)
                           </td>
@@ -217,7 +217,7 @@
                         <tr>
                           <td valign="top">
                             <!-- description -->
-                            <a href="mast-input.html#description"><b>Description</b></a> of your motifs (optional):
+                            <a href="help_email.html"><b>Description</b></a> of your motifs (optional):
                             <br />
                             <input class="maininput" type="text" size="40" name="description" value="" />
                           </td>
