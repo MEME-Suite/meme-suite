@@ -920,20 +920,21 @@ static ARRAY_T* estimate_source
   // Compute the denominator.
   double denominator = 0.0;
   int i_hyper;
-  for (i_hyper = 1; i_hyper <= 5; i_hyper++) {
+  int n_hypers = 5;
+  for (i_hyper = 1; i_hyper <= n_hypers; i_hyper++) {
     denominator 
-      += (1.0 / (float)alph_size)
+      += (1.0 / (float) n_hypers)
       * compute_likelihood(dna_hypers[i_hyper], counts);
   }
 
   ARRAY_T* return_value = allocate_array(alph_size);
-  for (i_hyper = 1; i_hyper <= 5; i_hyper++) {
+  for (i_hyper = 1; i_hyper <= n_hypers; i_hyper++) {
   
     /* Compute the posterior.
      *   \Pr(k|n) = \frac{\Pr(k) \Pr(n|k)}{\sum_j \Pr(j) \Pr(n|j)}
      */
     double posterior 
-      = ((1.0 / (float)alph_size) 
+      = ((1.0 / (float) n_hypers) 
 	 * compute_likelihood(dna_hypers[i_hyper], counts))
       / denominator;
 
@@ -988,21 +989,21 @@ static double one_blic_score
   // Second term.
   double second_term = 0.0;
   for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
-    second_term += get_array_item(i_alph, query_source)
+    second_term += get_array_item(i_alph, query_counts)
       * log(get_array_item(i_alph, query_source));
   }
 
   // Third term.
   double third_term = 0.0;
   for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
-    third_term += get_array_item(i_alph, target_source)
+    third_term += get_array_item(i_alph, target_counts)
       * log(get_array_item(i_alph, target_source));
   }
   
   // Fourth term.
   double fourth_term = 0.0;
   for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
-    fourth_term += get_array_item(i_alph, common_source)
+    fourth_term += get_array_item(i_alph, common_counts)
       * log(get_array_item(i_alph, background));
   }
 
@@ -1032,6 +1033,88 @@ static void blic_scores
 
       // Compute the BLiC score according to Equation (2).
       double my_score = one_blic_score(num_dirichlets,
+				       query_counts, 
+				       target_counts,
+				       background);
+      free_array(target_counts);
+      
+      // Store the computed score.
+      set_matrix_cell(index_query, index_target, my_score, *scores);
+    }
+    free_array(query_counts);
+  }
+}
+
+/**************************************************************************
+ * Computes the llr score 
+ **************************************************************************/
+static double one_llr_score
+  (int      num_dirichlets,
+   ARRAY_T* query_counts, 
+   ARRAY_T* target_counts,
+   ARRAY_T* background)
+{
+
+  // Make a vector that sums the two sets of counts.
+  int alphabet_size = get_array_length(query_counts);
+  assert(alphabet_size == 4);  // BLiC only works for DNA.
+  ARRAY_T* common_counts = allocate_array(alphabet_size);
+  copy_array(query_counts, common_counts);
+  sum_array(target_counts, common_counts);
+
+  // Estimate the source distributions.
+  ARRAY_T* query_source = estimate_source(num_dirichlets, query_counts);
+  ARRAY_T* target_source = estimate_source(num_dirichlets, target_counts);
+  ARRAY_T* common_source = estimate_source(num_dirichlets, common_counts);
+
+  // First term.
+  double first_term = 0.0;
+  int i_alph;
+  for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
+    first_term += get_array_item(i_alph, common_counts) 
+      * log(get_array_item(i_alph, common_source));
+  }
+
+  // Second term.
+  double second_term = 0.0;
+  for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
+    second_term += get_array_item(i_alph, query_counts)
+      * log(get_array_item(i_alph, query_source));
+  }
+
+  // Third term.
+  double third_term = 0.0;
+  for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
+    third_term += get_array_item(i_alph, target_counts)
+      * log(get_array_item(i_alph, target_source));
+  }
+
+  return(first_term - (second_term + third_term));
+  
+}
+
+/**************************************************************************
+ * Computes log likelihood ratio scores for all pairs of positions in two motifs.
+ **************************************************************************/
+static void llr_scores
+  (int      num_dirichlets, // Number of Dirichlets [IN]
+   MOTIF_T* query_motif,  // Single query motif [IN].
+   MOTIF_T* target_motif, // Single target motif [IN].
+   ARRAY_T* background,   // Background distribution [IN].
+   MATRIX_T** scores)     // BLiC score matrix, indexed by start. [OUT]
+{
+  // Traverse the query and target motifs
+  int index_query;
+  for (index_query = 0; index_query < query_motif->length; index_query++) {
+    ARRAY_T* query_counts = get_motif_counts(index_query, query_motif);
+
+    int index_target;
+    for (index_target = 0; index_target < target_motif->length;
+	 index_target++) {
+      ARRAY_T* target_counts = get_motif_counts(index_target, target_motif);
+
+      
+      double my_score = one_llr_score(num_dirichlets,
 				       query_counts, 
 				       target_counts,
 				       background);
@@ -1551,9 +1634,25 @@ int main(int argc, char *argv[])
 		      bg_freqs_target,
 		      &pairwise_column_scores
 		      );
+	} else if (strcmp(distance_measure,"llr1") == 0) {
+	  llr_scores(
+		     1,
+		     motif_query,
+		     motif_target,
+		     bg_freqs_target,
+		     &pairwise_column_scores
+		     );
+	} else if (strcmp(distance_measure,"llr5") == 0) {
+	  llr_scores(
+		     5,
+		     motif_query,
+		     motif_target,
+		     bg_freqs_target,
+		     &pairwise_column_scores
+		     );
 	} else {
 	  fprintf(stderr,
-		  "Invalid Distance measure [allr|ed|kullback|pearson|sandelin|blic1|blic5]\n"
+		  "Invalid Distance measure [allr|ed|kullback|pearson|sandelin|blic1|blic5|llr]\n"
 		  );
 	}
 
@@ -1598,7 +1697,7 @@ int main(int argc, char *argv[])
 	      get_num_cols(all_columnwise_scores),
 	      columnwise_scores_filename);
       FILE* columnwise_scores_file;
-      if (!open_file(columnwise_scores_filename, "r", FALSE, "column scores",
+      if (!open_file(columnwise_scores_filename, "w", FALSE, "column scores",
 		     "column scores", &columnwise_scores_file)) {
 	exit(1);
       }
