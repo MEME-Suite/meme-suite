@@ -27,15 +27,10 @@
         The binding strength at each potential site is defined as
 	the likelihood ratio of the site under the motif versus under
         a zero-order background model provided by the user.
-        By default, <code>AMA</code> reports the average motif affinity score
-        and the <i>p</i>-value of that score for each sequence in its input.
-	<i>P</i>-values are estimated analytically using the given 
-	zero-order background model.
-      </p>
-      <p>
-        AMA can instead be made to report the maximum of the likelihood
-        ratio score, or the <i>z</i>-score of either the average or
-        maximum likelihood score, using the options below.
+        By default, <code>AMA</code> reports the average motif affinity score.
+	It can also report <i>p</i>-values, which are estimated analytically 
+	using the given zero-order background model or using the GC-content
+	of each sequence.
       </p>
       <p>
         If the input file contains more than one motif, the motifs
@@ -75,9 +70,9 @@
     		<li><command-option name="motif-pseudo"/></li>
     		<li><command-option name="norc"/></li>
     		<li><command-option program="ama" name="scoring"/></li>
-    		<li><command-option program="ama" name="z-scoring"/></li>
+    		<li><command-option program="ama" name="pvalues"/></li>
+    		<li><command-option program="ama" name="gcbins"/></li>
     		<li><command-option program="ama" name="o-format"/></li>
-    		<li><command-option name="nostatus"/></li>
     		<li><command-option name="verbosity"/></li>
     		<li><command-option name="max-seq-length"/></li>
    		</ul>

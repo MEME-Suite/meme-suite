@@ -901,8 +901,7 @@ int main(int argc, char *argv[]) {
 
       // Build PSSM for motif and tables for p-value calculation.
       // FIXME: the non-averaged freqs should be used for p-values
-      //PSSM_T* pos pssm = build_motif_pssm(motif, pos_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
-      PSSM_T* pos_pssm = build_motif_pssm(motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
+      PSSM_T* pos_pssm = build_motif_pssm(motif, bg_freqs, bg_freqs, PSSM_RANGE, 0, FALSE);
 
       if (options.pval_lookup_filename != NULL) {
         // Print the cumulative lookup table.
@@ -924,8 +923,7 @@ int main(int argc, char *argv[]) {
         ++motif_index;
         motif_id = get_motif_id(rev_motif);
         // FIXME: the non-averaged freqs should be used for p-values
-        //PSSM_T* rev_pssm = build_motif_pssm(motif, rev_bg_freqs, pos_bg_freqs, PSSM_RANGE, FALSE);
-        rev_pssm = build_motif_pssm(rev_motif, bg_freqs, bg_freqs, PSSM_RANGE, FALSE);
+        rev_pssm = build_motif_pssm(rev_motif, bg_freqs, bg_freqs, PSSM_RANGE, 0, FALSE);
         if (verbosity >= NORMAL_VERBOSE) {
           fprintf(
             stderr,

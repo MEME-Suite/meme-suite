@@ -26,6 +26,7 @@ struct seq {
   char* sequence;               // The actual sequence.
   int*  intseq;                 // The sequence in integer format.
   int*  gc;			// Cumulative GC counts; note: 2Gb size limit.
+  double total_gc;		// Total frequency of G and C in sequence; DNA only
   BOOLEAN_T is_complete;        // Is this the end of the sequence?
 };
 
@@ -192,6 +193,21 @@ int* get_gc_sequence
   assert(a_sequence != NULL);
   return(a_sequence->gc);
 }
+
+double get_total_gc_sequence
+  (SEQ_T* a_sequence)
+{
+  assert(a_sequence != NULL);
+  return(a_sequence->total_gc);
+}
+
+void set_total_gc_sequence
+  (SEQ_T* a_sequence, double gc)
+{
+  assert(a_sequence != NULL);
+  a_sequence->total_gc = gc;
+}
+
 
 /**************************************************************************
  * Copy a sequence object.  Memory must be freed by caller.

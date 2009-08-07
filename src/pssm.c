@@ -26,10 +26,15 @@
 // 2 gives the best speed.
 static int hash_n = 1;	// The number of characters to hash into 1 for efficiency.
 
+#define get_gc_bin_value(n, i) (((double) (i)) / ((n) - 1))
+#define get_gc_bin(n, gc) (((n)-1) * (gc))
+#define get_gc_bin_lower(n, gc) floor(((n)-1) * (gc))
+#define get_gc_bin_delta(n) (1.0/((n) - 1))
+
 /***********************************************************************
  * allocate memory for a pssm
  ***********************************************************************/
-PSSM_T* allocate_pssm(int w, int alphsize){
+PSSM_T* allocate_pssm(int w, int alphsize, int num_gc_bins){
   PSSM_T* pssm = mm_malloc(sizeof(PSSM_T));
 
   pssm->matrix = allocate_matrix(w, alphsize);
@@ -41,6 +46,8 @@ PSSM_T* allocate_pssm(int w, int alphsize){
   pssm->offset = 0;
   pssm->range = -1;
   pssm->pv = NULL;
+  pssm->gc_pv = num_gc_bins <= 1 ? NULL : mm_calloc(num_gc_bins, sizeof(ARRAY_T*));
+  pssm->num_gc_bins = num_gc_bins <= 1 ? 0 : num_gc_bins;
   pssm->min_score = 0;
   pssm->max_score = 0;
   return pssm;
@@ -383,8 +390,8 @@ static ARRAY_T* get_pdf_table(
 *
 *	Create a lookup table for motif scores.
 *
-*	Returns an array of p-values:
-*		pv[x] = Pr(score >= x)
+*	Sets an array of p-values:
+*		pssm->pv[x] = Pr(score >= x)
 *	for 0<=x<=range*w.
 *
 *	Assumes:
@@ -421,8 +428,8 @@ void get_pv_lookup(
 *	model is position-dependent and has the same width as the
 *	motif.
 *
-*	Returns an array of p-values:
-*		pv[x] = Pr(score >= x)
+*	Sets an array of p-values:
+*		pssm->pv[x] = Pr(score >= x)
 *	for 0<=x<=range*w.
 *
 *	Assumes:
@@ -741,6 +748,8 @@ PSSM_T* build_motif_pssm(
   ARRAY_T* bg_freqs,	// background frequencies b_a for pssm (IN)
   ARRAY_T* pv_bg_freqs,	// background frequencies b_a for p-values (IN)
   int range,		// range of scaled scores is [0..w*range]
+  int num_gc_bins,	// create pv tables for this number of GC bins
+			// instead of using the pv_bg_freqs
   BOOLEAN_T no_log 	// make likelihood ratio pssm
 )
 {
@@ -752,7 +761,7 @@ PSSM_T* build_motif_pssm(
   const int alph_size = get_alph_size(ALPH_SIZE);
   const int w = get_num_rows(motif->freqs);
 
-  PSSM_T* pssm = allocate_pssm(w, alph_size);
+  PSSM_T* pssm = allocate_pssm(w, alph_size, num_gc_bins);
   pssm->matrix_is_log = TRUE;
   pssm->matrix_is_scaled = TRUE;
 
@@ -789,7 +798,31 @@ PSSM_T* build_motif_pssm(
   scale_pssm(pssm, range);  
 
   // Get the p-value lookup table for the scaled, log version of the PSSM. 
-  get_pv_lookup(pssm, pv_bg_freqs);
+  if (num_gc_bins <= 1) {			// not using GC binning
+    get_pv_lookup(pssm, pv_bg_freqs);
+  } else {					// using GC binning
+    // create pv tables for different GC backgrounds
+    assert(pssm->alphsize == 4);
+    int i_gc_bin;
+    // Allocate the background array big enough to include ambigs.
+    ARRAY_T *bg = allocate_array(get_alph_size(ALL_SIZE));
+    for (i_gc_bin=0; i_gc_bin<num_gc_bins; i_gc_bin++) {	// GC bin
+      // Create background model with given GC content
+      double gc = get_gc_bin_value(num_gc_bins, i_gc_bin);
+      set_array_item(0, (1-gc)/2.0, bg); 	// f(A)  
+      set_array_item(1, gc/2.0, bg); 		// f(C)  
+      set_array_item(2, gc/2.0, bg);	 	// f(G)  
+      set_array_item(3, (1-gc)/2.0, bg); 	// f(T)  
+      // Extend the distribution to account for ambiguous characters.
+      fill_in_ambiguous_chars(FALSE, bg);
+      int min_score = i_gc_bin==0 ? 0 : pssm->min_score;
+      get_pv_lookup(pssm, bg);
+      pssm->gc_pv[i_gc_bin] = pssm->pv;
+      pssm->min_score = min_score;		// don't let min_score change
+      pssm->pv = NULL;
+    }
+    free_array(bg);
+  }
 
   // Use unscaled matrix for scoring?
   if (no_log) { 
@@ -820,7 +853,7 @@ PSSM_T* build_matrix_pssm(
   int alph_size = get_num_cols(matrix);
 
   // create the pssm
-  PSSM_T* pssm = allocate_pssm(w, alph_size);
+  PSSM_T* pssm = allocate_pssm(w, alph_size, 0);
   pssm->matrix_is_log = TRUE;
   copy_matrix(matrix, pssm->matrix);
 
@@ -841,15 +874,16 @@ PSSM_T* build_matrix_pssm(
  average_two_pvs() 
 
  Compute the pv distribution for the average of two distributions.
- Distributions are in two rows of the pssm_pair's n_pv_lookup table.
+ Distributions are in two rows of the pssm_pair's gc_n_pv_lookup table.
  **********************************************************************/
 ARRAY_T* average_two_pvs(
   PSSM_PAIR_T* pssm_pair,		// pssms for pos and neg motifs
   int r1,				// row with first pv distr.
-  int r2 				// row with second pv distr.
+  int r2, 				// row with second pv distr.
+  int gcbin				// which gc_n_pv_lookup table to use
 )
 {
-  MATRIX_T* n_pv_lookup = pssm_pair->n_pv_lookup;	// pv(log2(n), score) table
+  MATRIX_T* n_pv_lookup = pssm_pair->gc_n_pv_lookup[gcbin];// pv(log2(n), score) table
   ARRAY_T* scaled_to_ama = pssm_pair->scaled_to_ama;	// precomputed map
   PSSM_T* pssm = pssm_pair->pos_pssm;
   int w = pssm->w;			// width of pssms
@@ -886,6 +920,7 @@ ARRAY_T* average_two_pvs(
       set_array_item(s, sum, new_pv);
     }
   }
+
   // Convert the PDF to 1-CDF (p-values)
   //printf("pdf: irow %d\n", irow);
   //print_array(new_pv, 8, 6, TRUE, stdout);
@@ -910,11 +945,13 @@ ARRAY_T* average_two_pvs(
 double get_ama_pv(
   double ama_score,			// average likelihood ratio score
   int seqlen,				// length of sequence scanned
+  double seq_gc,			// total GC content of sequence
   PSSM_PAIR_T* pssm_pair		// pssms for pos and neg motifs
 )
 {
   assert(ama_score >= 0);
   assert(seqlen > 0);
+  assert(seq_gc == -1 || (seq_gc >= 0 && seq_gc <= 1));
   assert(pssm_pair != NULL);
 
   PSSM_T* pos_pssm = pssm_pair->pos_pssm;
@@ -923,7 +960,12 @@ double get_ama_pv(
   int w = pos_pssm->w;				// width of pssm
   double scale = pos_pssm->scale;
   double offset = pos_pssm->offset;
-  int ncols = get_array_length(pos_pssm->pv);	// number of possible scores
+  int num_gc_bins = pssm_pair->num_gc_bins;
+  // number of possible scores
+  int ncols = num_gc_bins <= 1 ? get_array_length(pos_pssm->pv) : get_array_length(pos_pssm->gc_pv[0]);
+  // Get number of pssm scores in average. 
+  int n = seqlen - w + 1;		// number of scores in average
+  int i_gc_bin;
 
   // Make sure pssms are compatible.
   if (neg_pssm != NULL) assert(scale == neg_pssm->scale);
@@ -934,63 +976,103 @@ double get_ama_pv(
   int scaled_score = get_scaled_pssm_score(log_odds, pos_pssm);
   assert(scaled_score < ncols);
 
-  // Get number of pssm scores in average. 
-  int n = seqlen - w + 1;		// number of scores in average
-  double log_n = my_log2(n);
-  int min_log_n = floor(log_n);		// 2**min_log_n <= n
-  double rem_log_n = log_n - min_log_n;	// remainder
-  int max_log_n = rem_log_n > 0 ? min_log_n+1 : min_log_n;
-
-  // The pv lookup table for the average of n scores will be
-  // in row log_2(n), for n=1, 2, 4, ...
-
-  // First time thru?  Create lookup table for n=1.
-  // Set lookup table for converting scaled scores to ama scores.
-  if (!pssm_pair->n_pv_lookup) {
-    // First precalculate scaled to ama score conversion table for speed.
+  // Precalculate scaled-to-ama-score conversion table for speed.
+  if (! pssm_pair->scaled_to_ama) {
     pssm_pair->scaled_to_ama = allocate_array(ncols);
     int s;
     for (s=0; s<ncols; s++) {
       set_array_item(s, EXP2(scaled_to_raw(s, w, scale, offset)), pssm_pair->scaled_to_ama);
     }
-    // Now create the first row (pv for n=1)
-    if (verbosity > NORMAL_VERBOSE) {
-      fprintf(stderr, "Creating pv table for n= %d (%d)\n", 1, 0);
-    }
-    if (neg_pssm) {			// Average pos and neg distributions
-      pssm_pair->n_pv_lookup = allocate_matrix(2, ncols);
-      set_matrix_row(0, pos_pssm->pv, pssm_pair->n_pv_lookup);
-      set_matrix_row(1, neg_pssm->pv, pssm_pair->n_pv_lookup);
-      ARRAY_T* new_pv = average_two_pvs(pssm_pair, 0, 1);
-      remove_matrix_row(1, pssm_pair->n_pv_lookup);
-      set_matrix_row(0, new_pv, pssm_pair->n_pv_lookup);
-    } else {				// Use positive distribution
-      pssm_pair->n_pv_lookup = allocate_matrix(1, ncols);
-      set_matrix_row(0, pos_pssm->pv, pssm_pair->n_pv_lookup);
-    }
   }
 
-  // Does matrix contain the lookup table for the current n?
-  int nrows = get_num_rows(pssm_pair->n_pv_lookup);
-  if (nrows <= max_log_n) {
-    MATRIX_T* n_pv_lookup = pssm_pair->n_pv_lookup;
-    // Create pv lookup tables for n up to 2**max_log_n.
-    int irow;
-    for (irow=nrows; irow<=max_log_n; irow++) {
-      // Create the next pv_table for n = 2**irow by convolving the pdf for irow-1 with itself.
+  //
+  // Set up x_1 and x_2, y_1 and y_2 for bilinear interpolation of p-values
+  //
+  int n_1, n_2; 
+  int gc_1, gc_2;
+  // Sequence length bins:
+  // FIXME: test if linear n-axis better
+  double seq_n_bin = my_log2(n); 	// make n-axis logarithmic
+  n_1 = floor(seq_n_bin);
+  n_2 = n_1 == seq_n_bin ? n_1 : n_1 + 1;	// avoid making extra table if on boundary
+  // GC bins:
+  double seq_gc_bin;
+  if (num_gc_bins <= 1) {		// not using GC binning
+    seq_gc_bin = 0;
+    gc_1 = gc_2 = 0;
+  } else {				// using GC binning
+    seq_gc_bin = get_gc_bin(num_gc_bins, seq_gc);
+    gc_1 = get_gc_bin_lower(num_gc_bins, seq_gc);
+    gc_2 = gc_1 == seq_gc_bin ? gc_1 : gc_1 + 1;	// avoid bin for gc > 1.0
+  }
+
+  //
+  // First time a GC content is seen, create tables for n=1.
+  // Create tables for GC contents corresponding to bins gc_1 and/or gc_2.
+  //
+  // The pv lookup table for the average of n scores will be
+  // in row log_2(N), for N=1, 2, 4, ...
+  if (!pssm_pair->gc_n_pv_lookup[gc_1] || !pssm_pair->gc_n_pv_lookup[gc_2]) {
+    for (i_gc_bin=gc_1; i_gc_bin<=gc_2; i_gc_bin++) {
       if (verbosity > NORMAL_VERBOSE) {
-        fprintf(stderr, "Creating pv table for n= %d (%d)\n", (int) pow(2,irow), irow);
+	fprintf(stderr, "Creating pv table for gc_bin %d n= %d (%d)\n", i_gc_bin, 1, 0);
       }
-      ARRAY_T* new_pv = average_two_pvs(pssm_pair, irow-1, irow-1);
-      // Add new row to n_pv_lookup matrix.
-      grow_matrix(new_pv, n_pv_lookup);
-    }
-  }
+      MATRIX_T* n_pv_lookup =
+	pssm_pair->gc_n_pv_lookup[i_gc_bin] = allocate_matrix(2, ncols);
+      if (num_gc_bins == 1) {		// Use pssm->pv table (based on background freqs)
+	set_matrix_row(0, pos_pssm->pv, n_pv_lookup);
+	if (neg_pssm) set_matrix_row(1, neg_pssm->pv, n_pv_lookup);
+      } else {				// Use pssm->gc_pv (based on GC binning)
+	set_matrix_row(0, pos_pssm->gc_pv[i_gc_bin], n_pv_lookup);
+	if (neg_pssm) set_matrix_row(1, neg_pssm->gc_pv[i_gc_bin], n_pv_lookup);
+      }
+      if (neg_pssm) {			// Average pos and neg distributions
+	ARRAY_T* new_pv = average_two_pvs(pssm_pair, 0, 1, i_gc_bin);
+	set_matrix_row(0, new_pv, n_pv_lookup);
+        free_array(new_pv);		// free scratch array
+      }
+      remove_matrix_row(1, n_pv_lookup);// scratch row
+    } // i_gc_bin
+  } // First time one of gc_1 or gc_2 was seen.
 
-  // Compute the p-value as the weighted average of pvalues for min_log_n and max_log_n samples.
-  double pv1 = get_matrix_cell(min_log_n, scaled_score, pssm_pair->n_pv_lookup);
-  double pv2 = get_matrix_cell(max_log_n, scaled_score, pssm_pair->n_pv_lookup);
-  double pv = (1-rem_log_n)*pv1 + rem_log_n*pv2;
+  // Do matrices contain the lookup table for the current n for both gc_1 and gc_2?
+  int nrows_1 = get_num_rows(pssm_pair->gc_n_pv_lookup[gc_1]);
+  int nrows_2 = get_num_rows(pssm_pair->gc_n_pv_lookup[gc_2]);
+  if (nrows_1 <= n_2 || nrows_2 <= n_2) {
+    for (i_gc_bin=gc_1; i_gc_bin<=gc_2; i_gc_bin++) {
+      int nrows = get_num_rows(pssm_pair->gc_n_pv_lookup[i_gc_bin]);
+      if (nrows > n_2) continue;			// Table rows exist already for this GC.
+      MATRIX_T* n_pv_lookup = pssm_pair->gc_n_pv_lookup[i_gc_bin];
+      // Create pv lookup tables for n up to 2**n_2.
+      int irow;
+      for (irow=nrows; irow<=n_2; irow++) {
+	// Create the next pv_table for n = 2**irow by convolving the pdf for irow-1 with itself.
+	if (verbosity > NORMAL_VERBOSE) {
+	  fprintf(stderr, "Creating pv table for gc_bin %d n= %d (%d)\n", i_gc_bin, (int) pow(2,irow), irow);
+	}
+	ARRAY_T* new_pv = average_two_pvs(pssm_pair, irow-1, irow-1, i_gc_bin);
+	// Add new row to n_pv_lookup matrix.
+	grow_matrix(new_pv, n_pv_lookup);
+      } // irow
+    } // i_gc_bin
+  } // using GC bins
+
+  //
+  // Compute p-value using (bi)linear interpolation
+  //
+  double pv1 = get_matrix_cell(n_1, scaled_score, pssm_pair->gc_n_pv_lookup[gc_1]);
+  double pv2 = get_matrix_cell(n_2, scaled_score, pssm_pair->gc_n_pv_lookup[gc_1]);
+  double r1 = n_1==n_2 ? pv1 : ((n_2 - seq_n_bin) * pv1) + ((seq_n_bin - n_1) * pv2);
+  double pv;
+  if (num_gc_bins == 1) {		// linear interpolation on N only
+    pv = r1;
+  } else {				// bilinear interpolation on N and GC
+    pv1 = get_matrix_cell(n_1, scaled_score, pssm_pair->gc_n_pv_lookup[gc_2]);
+    pv2 = get_matrix_cell(n_2, scaled_score, pssm_pair->gc_n_pv_lookup[gc_2]);
+    //double r2 = (((n_1+1) - seq_n_bin) * pv1) + ((seq_n_bin - n_1) * pv2);
+    double r2 = n_1==n_2 ? pv1 : ((n_2 - seq_n_bin) * pv1) + ((seq_n_bin - n_1) * pv2);
+    pv = gc_1==gc_2 ? r1 : ((gc_2 - seq_gc_bin) * r1) + ((seq_gc_bin - gc_1) * r2);
+  }
  
   return(pv); 
 }
@@ -1003,14 +1085,21 @@ double get_ama_pv(
  **********************************************************************/
 PSSM_PAIR_T* create_pssm_pair(
   PSSM_T* pos_pssm,		// positive strand pssm
-  PSSM_T* neg_pssm 		// negative strand pssm
+  PSSM_T* neg_pssm  		// negative strand pssm
 )
 {
+  assert(pos_pssm);
+
+  // Set the number of GC bins to 1 if not using them since
+  // we use the first entry in the gc_n_pv_lookup array in that case.
+  int num_gc_bins = MAX(1, pos_pssm->num_gc_bins);
+
   PSSM_PAIR_T* pssm_pair = mm_malloc(sizeof(PSSM_PAIR_T));
 
   pssm_pair->pos_pssm = pos_pssm; 
   pssm_pair->neg_pssm = neg_pssm; 
-  pssm_pair->n_pv_lookup = NULL;
+  pssm_pair->num_gc_bins = num_gc_bins;
+  pssm_pair->gc_n_pv_lookup = mm_calloc(num_gc_bins, sizeof(MATRIX_T *));
   pssm_pair->scaled_to_ama = NULL;
 
   return(pssm_pair);
@@ -1027,7 +1116,9 @@ void free_pssm_pair(
 {
   free_pssm(pssm_pair->pos_pssm);
   free_pssm(pssm_pair->neg_pssm);
-  free_matrix(pssm_pair->n_pv_lookup);
+  int i;
+  for (i=0; i<pssm_pair->num_gc_bins; i++) free_matrix(pssm_pair->gc_n_pv_lookup[i]);
+  myfree(pssm_pair->gc_n_pv_lookup);
   free_array(pssm_pair->scaled_to_ama);
 }
 
@@ -1044,6 +1135,9 @@ void free_pssm(
 
   free_matrix(pssm->matrix);
   free_array(pssm->pv);
+  int i;
+  for (i=0; i<pssm->num_gc_bins; i++) free_array(pssm->gc_pv[i]);
+  myfree(pssm->gc_pv);
 
   myfree(pssm);
 } // free_pssm

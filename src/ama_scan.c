@@ -104,14 +104,12 @@ void ama_sequence_scan(
   SEQ_T* sequence,		// the sequence to scan (IN)
   PSSM_PAIR_T* pssm_pair,	// the pos/neg pssms (IN)
   int scoring,			// AVG_ODDS or MAX_ODDS (IN)
-  int zscoring,			// the number of shuffled sequences
-				// used for z-score computation (IN)
+  BOOLEAN_T pvalues,		// compute p-values (IN)
   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 )
 {
     assert(sequence != NULL);
     assert(pssm_pair != NULL);
-    assert(zscoring >= 0);
 
     // FLAG indicates if sequence was suitable for motif matching
     BOOLEAN_T isFeasible = TRUE;
@@ -127,47 +125,9 @@ void ama_sequence_scan(
 	} else if (odds < 0.0){
 	  fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",get_scanned_sequence_accession(scanned_seq));
 	  set_scanned_sequence_pvalue(scanned_seq, 1.0);
-	} else if (scoring == AVG_ODDS && zscoring==0) {
-	  double pvalue = get_ama_pv(odds, get_seq_length(sequence), pssm_pair);
+	} else if (pvalues && scoring == AVG_ODDS) {
+	  double pvalue = get_ama_pv(odds, get_seq_length(sequence), get_total_gc_sequence(sequence), pssm_pair);
 	  set_scanned_sequence_pvalue(scanned_seq, pvalue);
 	}
 
-	// compute z score
-	if (zscoring>0) {
-		// Create a temp pattern
-		PATTERN_T *shuffle_pattern = allocate_pattern("shuffled", "shuffled");
-
-		double* shuffle_scores = mm_malloc(sizeof(double)*zscoring);
-
-		/* create the shuffled sequences*/
-		int i;
-		int seed = 0;
-		for (i=0;i<zscoring;++i){
-			SEQ_T* shuffled_s =  NULL;
-			shuffle_sequence(sequence,seed+i,&shuffled_s);
-
-			char* shuffled_seq_name = "shuffled sequences";
-
-			// Create a scanned_sequence record and record it in pattern.
-			SCANNED_SEQUENCE_T *shuffled_random_seq =
-				allocate_scanned_sequence(shuffled_seq_name, shuffled_seq_name, shuffle_pattern);
-			set_scanned_sequence_length(shuffled_random_seq, get_seq_length(shuffled_s));
-
-			// Score the sequence.
-			isFeasible = TRUE;
-			double z_odds = score_sequence(shuffled_s, pssm_pair, scoring, &isFeasible);
-
-			free_seq(shuffled_s);
-			shuffle_scores[i] = z_odds;
-		} // sequence shuffling
-
-		ZSCORE_T *z = allocate_zscore(shuffle_scores, zscoring);
-		double zscore = get_zscore_z(z,odds);
-		set_scanned_sequence_score(scanned_seq, zscore);
-
-		/* free shuffle related stuff since its not required anymore */
-		free_pattern(shuffle_pattern);
-		myfree(shuffle_scores);
-		destroy_zscore(z);
-	} // z score computation
 } // ama_sequence_scan

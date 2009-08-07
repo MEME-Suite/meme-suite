@@ -27,7 +27,6 @@
 #include "seq.h"
 #include "alphabet.h"
 #include "cisml.h"
-#include "zscore.h"
 
 extern char* motif_name; // Use this motif name in the output.
 
@@ -46,8 +45,7 @@ void ama_sequence_scan(
   SEQ_T* sequence,              // the sequence to scan (IN)  
   PSSM_PAIR_T* pssm_pair,       // the pos/neg pssms (IN)  
   int scoring,                  // AVG_ODDS or MAX_ODDS (IN)
-  int zscoring,                 // the number of shuffled sequences
-                                // used for z-score computation (IN)  
+  BOOLEAN_T pvalues,            // compute p-values
   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ); 
 #endif /* AMA_SCAN_H_ */

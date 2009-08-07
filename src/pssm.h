@@ -37,13 +37,15 @@ typedef struct pssm PSSM_T;
 struct pssm {
   MATRIX_T *matrix;	// The PSSM score matrix.
   int w;		// Width of PSSM.
-  int alphsize;		// Wize of PSSM alphabet.
+  int alphsize;		// Size of PSSM alphabet.
   BOOLEAN_T matrix_is_log;	// True if matrix is log likelihood ratio.
   BOOLEAN_T matrix_is_scaled;	// True if matrix is scaled.
   double scale;		// Scale factor for scores.
   double offset;	// Offset for scores.
   int range;		// Scaled scores in range [0..range].
-  ARRAY_T *pv;		// P-value lookup table for scores.
+  ARRAY_T *pv;		// P-value table for scores.
+  int num_gc_bins;	// Number of entries in gc_pv list.  If > 1, then ->pv is NULL.
+  ARRAY_T **gc_pv;	// P-value tables for different GC contents: [gc_bin, score].
   int min_score;	// Smallest index with non-zero pdf.
   int max_score;	// Largest index with non-zero pdf.
 };
@@ -59,7 +61,8 @@ typedef struct pssm_pair {
   // Stuff below here is for AMA:
   // The pv lookup table for the average of n scores will be
   // in row log_2(n), for n=1, 2, 4, ...
-  MATRIX_T* n_pv_lookup;	// pv[nsamples, score] lookup table
+  int num_gc_bins;		// this is the number of n_pv_lookup tables
+  MATRIX_T** gc_n_pv_lookup;	// pv[gcbin, log_2(n), score] lookup table
   ARRAY_T* scaled_to_ama;	// for speed
 } PSSM_PAIR_T;
 
@@ -109,7 +112,9 @@ PSSM_T* build_motif_pssm(
   ARRAY_T* bg_freqs,    // background frequencies b_a for motif (IN)
   ARRAY_T* pv_bg_freqs, // background frequencies b_a for p-values (IN)
   int range,            // range of scaled scores is [0..w*range]
-  BOOLEAN_T get_pdf     // get the PDF rather than the p-value lookup table
+  int num_gc_bins,      // create pv tables for this number of GC bins
+                        // instead of using the pv_bg_freqs
+  BOOLEAN_T no_log      // make likelihood ratio pssm
 );
 
 PSSM_T* build_matrix_pssm(
@@ -121,6 +126,7 @@ PSSM_T* build_matrix_pssm(
 double get_ama_pv(
   double ama_score,                     // average likelihood ratio score
   int seqlen,                           // length of sequence scanned
+  double seq_gc,                        // total GC content of sequence
   PSSM_PAIR_T* pssm_pair                // pssms for pos and neg motifs
 );
 
@@ -135,7 +141,8 @@ void free_pssm_pair(
 
 PSSM_T* allocate_pssm(
   int w, 
-  int alphsize
+  int alphsize,
+  int num_gc_bins
 );
 
 void free_pssm(

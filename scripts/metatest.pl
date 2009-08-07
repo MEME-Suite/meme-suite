@@ -138,25 +138,15 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
 
 # Test ama without --z-scoring
 &test_program($update, $continue, "ama",
-  " --nostatus --verbosity 1" 
+  " --pvalues --verbosity 1" 
     . " gomo/motif.meme"
     . " gomo/seqs.fasta"
     . " gomo/seqs.norc.bg",
     "gomo/ama.nozscoring.xml");
     
-# Test ama with --z-scoring
-if (0) { # TLB; broken test disabled
-&test_program($update, $continue, "ama",
-  " --nostatus --verbosity 1 --z-scoring 10" 
-    . " gomo/motif.meme"
-    . " gomo/seqs.fasta"
-    . " gomo/seqs.bg",
-    "gomo/ama.zscoring.xml");
-}
-    
 # Test ama with maxodds scoring
 &test_program($update, $continue, "ama",
-  " --nostatus --verbosity 1 --scoring max-odds"
+  " --verbosity 1 --scoring max-odds"
     . " gomo/motif.meme"
     . " gomo/seqs.fasta"
     . " gomo/seqs.bg",

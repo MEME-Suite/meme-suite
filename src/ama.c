@@ -1,6 +1,6 @@
 /********************************************************************
  * FILE: ama.c
- * AUTHOR: Fabian Buske
+ * AUTHOR: Fabian Buske and Timothy L. Bailey
  * CREATE DATE: 03/07/2008
  * PROJECT: MEME suite
  * COPYRIGHT: 2008, UQ
@@ -33,7 +33,6 @@
 #include "meme-io.h"
 #include "string-list.h"
 #include "simple-getopt.h"
-#include "zscore.h"
 #include "read_tamo.h"
 #include "array.h"
 #include "alphabet.h"
@@ -111,9 +110,9 @@ int main(int argc, char *argv[]) {
   int output_format = CISML_FORMAT;
   program_name = "ama";
   int scoring = AVG_ODDS;
-  int zscoring = 0;
+  BOOLEAN_T pvalues = FALSE;
+  int num_gc_bins = 1;
   int input_format = MEME_FORMAT;
-  BOOLEAN_T status = TRUE;
   BOOLEAN_T scan_both_strands = TRUE;
   ARRAY_T* pos_bg_freqs = NULL;
   ARRAY_T* rev_bg_freqs = NULL;
@@ -125,19 +124,18 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 11;
+  const int num_options = 10;
   cmdoption const motif_scan_options[] = {
     { "i-format", REQUIRED_VALUE },
     { "max-seq-length", REQUIRED_VALUE },
     { "motif", REQUIRED_VALUE },
     { "motif-pseudo", REQUIRED_VALUE },
-    { "qvalue", NO_VALUE },
-    { "nostatus", NO_VALUE },
+    { "pvalues", NO_VALUE },
     { "norc", NO_VALUE },
     { "o-format", REQUIRED_VALUE },
     { "scoring", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE },
-    { "z-scoring", REQUIRED_VALUE }
+    { "gcbins", REQUIRED_VALUE }
   };
 
   int option_index = 0;
@@ -150,14 +148,17 @@ int main(int argc, char *argv[]) {
     "       \t\t\t\t\tThis option may be repeated.\n"
     "     --motif-pseudo <float>\t\tThe value <float> times the background\n"
     "       \t\t\t\t\tfrequency is added to the count of each letter when creating \n"
-    "       \t\t\t\t\tthe likelihood ratio matrix. (default: %f)\n"
+    "       \t\t\t\t\tthe likelihood ratio matrix. (default: %g)\n"
     "     --norc\t\t\t\tDisables the scanning of the reverse complement strand.\n"
     "     --scoring [avg-odds|max-odds]\tIndicates whether the average or \n"
     "       \t\t\t\t\tthe maximum odds should be calculated (default: avg-odds)\n"
-    "     --z-scoring <int>\t\t\tComputes the z-score using the specified number \n"
-    "       \t\t\t\t\tof shuffles. Default: z-scoring is disabled.\n"
+    "     --pvalues\t\t\t\tPrint p-value of avg-odds score in cisml output.\n"
+    "       \t\t\t\t\tIgnored for max-odds scoring.\n"
+    "       \t\t\t\t\tDefault: p-values are not printed.\n"
+    "     --gcbins <bins>\t\t\tCompensate p-values for GC content of each sequence\n"
+    "       \t\t\t\t\tusing given number of GC range bins. Recommended bins: 41.\n"
+    "       \t\t\t\t\tDefault: p-values are based on frequencies in background file.\n"
     "     --o-format [gff|cisml]\t\tOutput file format (default: cisml)\n"
-    "     --nostatus\t\t\t\tSuppresses the process information.\n"
     "     --verbosity [1|2|3|4]\t\tControls amount of screen output (default: %d)\n"
     "     --max-seq-length <int>\t\tSet the maximum length allowed for \n"
     "       \t\t\t\t\tinput sequences. (default: %d)\n"
@@ -180,11 +181,9 @@ int main(int argc, char *argv[]) {
 	    break;
     } else if (c < 0) {
 	    (void) simple_getopterror(&message);
-	    die("Error processing command line options (%s)\n", message);
+	    die("Error processing command line options (%s).\n", message);
     } else if (strcmp(option_name, "max-seq-length") == 0) {
 	    max_seq_length = atoi(option_value);
-    } else if (strcmp(option_name, "nostatus") == 0) {
-	    status = FALSE;
     } else if (strcmp(option_name, "norc") == 0) {
 	    scan_both_strands = FALSE;
     } else if (strcmp(option_name, "motif") == 0) {
@@ -202,7 +201,7 @@ int main(int argc, char *argv[]) {
 	    else {
 		    if (verbosity >= NORMAL_VERBOSE)
 			    fprintf(stderr,
-					    "Output format not known. Use standard instead (cisML)\n");
+					    "Output format not known. Use standard instead (cisML).\n");
 		    output_format = CISML_FORMAT;
 	    }
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -213,9 +212,13 @@ int main(int argc, char *argv[]) {
 	    else if (strcmp(option_value, "avg-odds") == 0)
 		    scoring = AVG_ODDS;
 	    else
-		    die("Specified scoring scheme not known \n", message);
-    } else if (strcmp(option_name, "z-scoring") == 0) {
-	    zscoring = atoi(option_value);
+		    die("Specified scoring scheme not known.\n", message);
+    } else if (strcmp(option_name, "pvalues") == 0) {
+	    pvalues = TRUE;
+    } else if (strcmp(option_name, "gcbins") == 0) {
+	    num_gc_bins = atoi(option_value);
+	    pvalues = TRUE;
+	    if (num_gc_bins <= 1) die("Number of bins in --gcbins must be greater than 1.\n", message);
     }
     // tamo format is not encouraged
     else if (strcmp(option_name, "i-format") == 0) {
@@ -319,34 +322,21 @@ int main(int argc, char *argv[]) {
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     /*
      *  Note: If scanning both strands, we complement the motif frequencies
-     *  the background frequencies so the motif looks the same.
+     *  but not the background frequencies so the motif looks the same.
      *  However, the given frequencies are used in computing the p-values
      *  since they represent the frequencies on the negative strands.
      *  (If we instead were to complement the input sequence, keeping the
      *  the motif fixed, we would need to use the complemented frequencies
      *  in computing the p-values.  Is that any clearer?)
     */
-    double range = PSSM_RANGE;
-    range = 300;		// 100 is not very good; 1000 is great but too slow
+    double range = 300;		// 100 is not very good; 1000 is great but too slow
     PSSM_T* pos_pssm =
-      build_motif_pssm(&(motifs[ns*motif_index]), pos_bg_freqs, pos_bg_freqs, range, TRUE);
+      build_motif_pssm(&(motifs[ns*motif_index]), pos_bg_freqs, pos_bg_freqs, range, num_gc_bins, TRUE);
     PSSM_T* neg_pssm = (scan_both_strands ?
-      build_motif_pssm(&(motifs[ns*motif_index+1]), rev_bg_freqs, pos_bg_freqs, range, TRUE)
+      build_motif_pssm(&(motifs[ns*motif_index+1]), rev_bg_freqs, pos_bg_freqs, range, num_gc_bins, TRUE)
       : NULL
     );
     pssm_pairs[motif_index] = create_pssm_pair(pos_pssm, neg_pssm);
-
-    // Print the p-value lookup tables.
-    if (0 && motif_index==0) {
-      printf("pos_pssm: n");
-      print_matrix(pos_pssm->matrix, 8, 6, TRUE, stdout);
-      printf("neg_pssm: ");
-      print_matrix(neg_pssm->matrix, 8, 6, TRUE, stdout);
-      printf("pos_pv: min_score %d max_score %d ", pos_pssm->min_score, pos_pssm->max_score);
-      print_array(pos_pssm->pv, 8, 6, TRUE, stdout);
-      printf("neg_pv: min_score %d max_score %d ", neg_pssm->min_score, neg_pssm->max_score);
-      print_array(neg_pssm->pv, 8, 6, TRUE, stdout);
-    }
   }
 
   // Open the FASTA file for reading.
@@ -366,6 +356,17 @@ int main(int argc, char *argv[]) {
     char* seq_name = get_seq_name(sequence);
     int seq_len = get_seq_length(sequence);
 
+    // Get the GC content of the sequence if binning p-values by GC
+    // and store it in the sequence object.
+    if (num_gc_bins > 1) {
+      ARRAY_T *freqs = get_sequence_freqs(sequence);
+      set_total_gc_sequence(sequence,
+        get_array_item(1,freqs) + get_array_item(2,freqs));	// f(C) + f(G)
+      free_array(freqs);			// clean up
+    } else {
+      set_total_gc_sequence(sequence, -1);	// flag ignore
+    }
+
     /**************************************************************
      * Process all motifs.
      **************************************************************/
@@ -381,24 +382,24 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Using motif %s of width %d.\n", motif_id, motif->length);
       }
       if ((selected_motifs == NULL) || (have_string(bare_motif_id, selected_motifs) == TRUE)) {
-		if (verbosity >= HIGHER_VERBOSE) {
-		  fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n",
-			seq_name, seq_len, motif_id, motif->length);
-		}
-		// check if sequence has sufficient length for the motif
-		if (get_seq_length(sequence) < motif->length) {
-		  fprintf(stderr, "%s too short for motif %s. Skipping!\n", seq_name, motif_id);
-		  continue;
-		}
+	if (verbosity >= HIGHER_VERBOSE) {
+	  fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n",
+	    seq_name, seq_len, motif_id, motif->length);
+	}
+	// check if sequence has sufficient length for the motif
+	if (seq_len < motif->length) {
+	  fprintf(stderr, "%s too short for motif %s. Skipping!\n", seq_name, motif_id);
+	  continue;
+	}
 
-		// Create a scanned_sequence record and save it in the pattern.
-		SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
-		set_scanned_sequence_length(scanned_seq, get_seq_length(sequence));
+	// Create a scanned_sequence record and save it in the pattern.
+	SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
+	set_scanned_sequence_length(scanned_seq, seq_len);
 
-		// scan the sequence using average/maximum motif affinity
-		ama_sequence_scan(sequence, pssm_pairs[motif_index], scoring, zscoring, scanned_seq);
+	// scan the sequence using average/maximum motif affinity
+	ama_sequence_scan(sequence, pssm_pairs[motif_index], scoring, pvalues, scanned_seq);
       } else {
-    	  if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
+    	if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
     } // All motifs parsed
 
@@ -407,7 +408,7 @@ int main(int argc, char *argv[]) {
 
   fclose(fasta_file);
   if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "(%d) sequences read in.\n", seq_counter);
-  if (status) fprintf(stderr, "Finished          \n");
+  if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "Finished          \n");
 
   // output results
   if (output_format == GFF_FORMAT) {
@@ -437,5 +438,5 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "cycles (CPU);            %ld cycles\n", (long) c1);
     fprintf(stderr, "elapsed CPU time:        %f seconds\n", (float) (c1-c0) / CLOCKS_PER_SEC);
   }
-	return (0);
+  return (0);
 }
