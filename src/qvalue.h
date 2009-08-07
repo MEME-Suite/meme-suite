@@ -62,7 +62,7 @@ void compute_qvalues
  * NOTE: This function is only exported for use by the unit testing procedures.
  *****************************************************************************/
 void convert_scores_to_pvalues
-  (ARRAY_T* observed_scores, 
+  (BOOLEAN_T good_score_is_low,
+   ARRAY_T* observed_scores, 
    ARRAY_T* null_scores);
-
 #endif
