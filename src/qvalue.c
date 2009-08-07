@@ -23,8 +23,8 @@
 static ARRAY_T* read_scores_from_column
   (char*          score_filename,    // Input filename
    int            num_header_lines,  // Number of lines to skip at start.
-   BOOLEAN_T      print_header,      // Print the header to stdout?
    int            score_column,      // Column index (indexed from 0)
+   STRING_LIST_T* header_lines,      // Store header lines, if not NULL.
    STRING_LIST_T* input_lines        // Store file contents, if not NULL.
    )
 {
@@ -52,8 +52,8 @@ static ARRAY_T* read_scores_from_column
     }
 
     // Print the line, if requested.
-    if (print_header) {
-      printf("%s\tq-value\n", line);
+    if (header_lines != NULL) {
+      add_string(line, header_lines);
     }
 
     i_header++;
@@ -373,12 +373,15 @@ void compute_qvalues
     fclose(pi_zero_file);
   }
 
-  // Compute FDRs.
+  // Traverse p-values from lowest to highest.
   for (i_pvalue = 0; i_pvalue < num_values; i_pvalue++) {
     ATYPE this_pvalue = get_array_item(i_pvalue, pvalues);
+
     ATYPE this_fdr = (pi_zero * this_pvalue * (float)total_values) 
       / (float)(i_pvalue + 1);
-    set_array_item(i_pvalue, MIN(1.0,this_fdr), pvalues);
+
+    // Can't have an FDR > 1.0.
+    set_array_item(i_pvalue, MIN(1.0, this_fdr), pvalues);
   }
 
   // No conversion if we only got one value or if only computing FDR.
@@ -400,41 +403,49 @@ void compute_qvalues
 /*****************************************************************************
  * Convert scores to p-values using an empirical null.
  *
- * The p-value associated with an observed score x is simply (a+1)/(b+1),
- * where a is the number of null scores > x, and b is the total number
- * of null scores.
+ * The p-value associated with an observed score x is simply
+ * (a+1)/(b+1), where a is the number of null scores better than x,
+ * and b is the total number of null scores.
  *
  * The +1 correction is recommended in the article, "A Note on the
  * Calculation of Empirical P Values from Monte Carlo Procedures."
  * http://www.pubmedcentral.nih.gov/articlerender.fcgi?artid=379178
  *****************************************************************************/
 void convert_scores_to_pvalues
-(ARRAY_T* observed_scores, 
- ARRAY_T* null_scores)
+  (BOOLEAN_T good_score_is_low,
+   ARRAY_T*  observed_scores, 
+   ARRAY_T*  null_scores)
 {
-  // Sort both arrays in ascending order.
-  sort_array(FALSE, observed_scores);
-  sort_array(FALSE, null_scores);
+  // Sort both arrays in order, best to worst.
+  sort_array(good_score_is_low != TRUE, observed_scores);
+  sort_array(good_score_is_low != TRUE, null_scores);
 
   int num_observed = get_array_length(observed_scores);
   int num_null = get_array_length(null_scores);
 
-  // Get the first null score.
+  // Get the best null score.
   int i_null = 0;
   ATYPE null_score = get_array_item(i_null, null_scores);
 
-  // Traverse the observed scores, computing a p-value for each.
+  // Traverse the observed scores, best to worst.
   int i_observed;
   for (i_observed = 0; i_observed < num_observed; i_observed++) {
     ATYPE observed_score = get_array_item(i_observed, observed_scores);
 
-    while ((observed_score > null_score) && (i_null < num_null)) {
+    // Find the first null score that is worse than the observed score.
+    while ((((good_score_is_low == TRUE) && (observed_score > null_score)) ||
+	    ((good_score_is_low == FALSE) && (observed_score < null_score))) && 
+	   (i_null < num_null)) {
       i_null++;
       if (i_null < num_null) {
 	null_score = get_array_item(i_null, null_scores);
       }
     }
-    ATYPE pvalue = (ATYPE)((num_null - i_null) + 1) / (ATYPE)(num_null + 1);
+    //    fprintf(stderr, "observed_score=%g ", observed_score);
+    //    fprintf(stderr, "null_score=%g ", null_score);
+    //    fprintf(stderr, "i_null=%d ", i_null);
+    ATYPE pvalue = (ATYPE)(i_null + 1) / (ATYPE)(num_null + 1);
+    //    fprintf(stderr, "pvalue=%g\n", pvalue);
     set_array_item(i_observed, pvalue, observed_scores);
   }
 }
@@ -454,6 +465,7 @@ int main
 
   // Default parameter settings.
   char*     null_filename = NULL; // By default, assume p-value input.
+  BOOLEAN_T good_score_is_low = TRUE; // By default, good score is low.
   BOOLEAN_T compute_fdr = FALSE;  // By default, compute p-value.
   BOOLEAN_T use_pi_zero = FALSE; // By default, compute q-value, not just FDR.
   char*     pi_zero_filename = NULL; //  Store pi-zero in the given file.
@@ -464,9 +476,10 @@ int main
   long      seed = time(0);
   verbosity = NORMAL_VERBOSE;
 
-  const int num_options = 9;
+  const int num_options = 10;
   cmdoption const options[] = {
     { "null", REQUIRED_VALUE },
+    { "good-score", REQUIRED_VALUE },
     { "pi-zero", NO_VALUE },
     { "pi-zero-file", REQUIRED_VALUE },
     { "fdr", NO_VALUE},
@@ -484,6 +497,7 @@ int main
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --null <file>\n");
+  strcat(usage, "     --good-score high|low\n");
   strcat(usage, "     --pi-zero\n");
   strcat(usage, "     --pi-zero-file <file>\n");
   strcat(usage, "     --fdr\n");
@@ -513,6 +527,16 @@ int main
 
     if (strcmp(option_name, "null") == 0) {
       null_filename = option_value;
+    } else if (strcmp(option_name, "good-score") == 0) {
+      if (strcmp(option_value, "high") == 0) {
+	good_score_is_low = FALSE;
+      } else if (strcmp(option_value, "low") == 0) {
+	good_score_is_low = TRUE;
+      } else {
+	fprintf(stderr, "Invalid option (--good-score-is-low %s)\n",
+		option_value);
+	exit(1);
+      }
     } else if (strcmp(option_name, "pi-zero") == 0) {
       use_pi_zero = TRUE;
     } else if (strcmp(option_name, "pi-zero-file") == 0) {
@@ -547,15 +571,19 @@ int main
 
   // Make a string list to store the file contents.
   STRING_LIST_T* input_lines = NULL;
+  STRING_LIST_T* header_lines = NULL;
   if (append_output) {
     input_lines = new_string_list();
+    if (num_header_lines != 0) {
+      header_lines = new_string_list();
+    }
   }
 
   // Read the p-values from the specified column.
   ARRAY_T* pvalues = read_scores_from_column(pvalue_filename,
 					     num_header_lines,
-					     TRUE, // Print header
 					     pvalue_column,
+					     header_lines,
 					     input_lines);
   int num_pvalues = get_array_length(pvalues);
 
@@ -563,26 +591,26 @@ int main
   ARRAY_T* raw_scores = NULL;
   if (null_filename != NULL) {
 
-    // Store a copy of the raw scores for later reference.
+    // Store a copy of the raw scores for later reference, best score first.
     raw_scores = allocate_array(num_pvalues);
     copy_array(pvalues, raw_scores);
-    sort_array(TRUE, raw_scores);
+    sort_array(good_score_is_low != TRUE, raw_scores);
 
     // Read the null scores.
     ARRAY_T* null_scores = read_scores_from_column(null_filename,
 						   num_header_lines,
-						   FALSE, // Do not print header
 						   pvalue_column,
+						   NULL, // Do not store
 						   NULL); // Do not store
 
     // Compute p-values.
-    convert_scores_to_pvalues(pvalues, null_scores);
+    convert_scores_to_pvalues(good_score_is_low, pvalues, null_scores);
   }
 
   // Sort the p-values.
   sort_array(FALSE, pvalues);
   if (append_output == TRUE) {
-    sort_string_list_by_score(input_lines, FALSE);
+    sort_string_list_by_score(input_lines, good_score_is_low != TRUE);
   }
 
   // Make a copy of the p-values.
@@ -600,13 +628,34 @@ int main
 		  get_array_length(qvalues),
 		  qvalues);
 
+  // Print header.
+  if (append_output) {
+    int i_header = 0;
+    for (i_header = 0; i_header < num_header_lines; i_header++) {
+      if (raw_scores != NULL) {
+	printf("%s\tp-value\tq-value\n", 
+	       get_nth_string(i_header, header_lines));
+      } else {
+	printf("%s\tq-value\n", 
+	       get_nth_string(i_header, header_lines));
+      }
+    }
+  }
+
   // Print to stdout.
   int i_pvalue;
   for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
     if (append_output) {
-      printf("%s\t%g\n", 
-	     get_nth_string(i_pvalue, input_lines),
-	     get_array_item(i_pvalue, qvalues));
+      if (raw_scores != NULL) {
+	printf("%s\t%g\t%g\n", 
+	       get_nth_string(i_pvalue, input_lines),
+	       get_array_item(i_pvalue, pvalues),
+	       get_array_item(i_pvalue, qvalues));
+      } else {
+	printf("%s\t%g\n", 
+	       get_nth_string(i_pvalue, input_lines),
+	       get_array_item(i_pvalue, qvalues));
+      }
     } else if (raw_scores != NULL) {
       printf("%g\t%g\t%g\n", 
 	     get_array_item(i_pvalue, raw_scores),
