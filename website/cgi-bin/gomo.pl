@@ -1,5 +1,7 @@
 #!@WHICHPERL@
 
+# Author: Timothy Bailey
+
 use lib qw(@PERLLIBDIR@);
 use Globals;
 use Validation;

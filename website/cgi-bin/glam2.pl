@@ -5,6 +5,7 @@
 ## $Log:$
 ## $Rev: $
 ##
+# Author: Timothy Bailey
 
 #$debug = 1;                     # uncomment to debug this script
 

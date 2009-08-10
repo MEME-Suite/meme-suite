@@ -1,6 +1,7 @@
 #!@WHICHPERL@
 ##
 ## tomtom.cgi made from tomtom.pl by make
+# Author: Timothy Bailey
 
 # Combination CGI to:
 # 1) Create the tomtom input form

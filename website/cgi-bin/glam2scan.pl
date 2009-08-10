@@ -4,6 +4,7 @@
 ## $Log:$
 ## $Rev:$
 ##
+# Author: Timothy Bailey
 
 use lib qw(@PERLLIBDIR@);
 use Globals;

@@ -6,6 +6,7 @@
 ## $Rev$ $Date$ $Author$
 ## uses opal to query job status
 ##
+# Author: Timothy Bailey
 
 use lib qw(@PERLLIBDIR@);
 use Globals;

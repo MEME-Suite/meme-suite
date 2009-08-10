@@ -1,4 +1,5 @@
 #!@WHICHPERL@
+# Author: Timothy Bailey
 ##
 ## $Id$
 ##

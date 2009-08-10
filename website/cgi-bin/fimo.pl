@@ -1,5 +1,7 @@
 #!@WHICHPERL@
 
+# Author: Timothy Bailey
+
 # defaults
 $PROGRAM = "FIMO";
 $NERRORS = 0;				 # no errors yet

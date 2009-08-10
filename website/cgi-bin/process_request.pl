@@ -3,6 +3,7 @@
 ## $Id$
 ##
 ## $Log: process_request.pl,v $
+# Author: Timothy Bailey
 
 use lib qw(@PERLLIBDIR@);
 #use Globals;

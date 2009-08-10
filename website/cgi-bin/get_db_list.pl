@@ -1,5 +1,7 @@
 #!@WHICHPERL@ -w
 
+# Author: Timothy Bailey
+
 # This script copies the list of supported databases to
 # the client. It is intended to support clients using 
 # XMLHttpRequest to update a selection list of supported databases
