@@ -90,6 +90,7 @@ UTILS = \
     mhmm2html \
     motif2meme.pm \
     plotgen \
+    priority2meme \
     sd \
     scpd2meme \
     tamo2meme \
@@ -220,6 +221,7 @@ CLEANFILES = \
   jaspar2meme \
   mast2html \
   iupac2meme.pm \
+  priority2meme \
   scpd2meme \
   tamo2meme \
   runcheck_p
@@ -243,6 +245,7 @@ EXTRA_DIST = \
   motif2meme.pm.in \
   plotgen \
   plot-usage \
+  priority2meme \
   scpd2meme.pl \
   sd \
   tamo2meme.pl \
