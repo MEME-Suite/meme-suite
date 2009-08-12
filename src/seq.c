@@ -516,6 +516,7 @@ ARRAY_T* get_sequence_freqs
     c = get_seq_char(i, seq);
     if (c != '-' && c != '-') {
       alph_index = alphabet_index(c, get_alphabet(FALSE));
+      if (alph_index >= alph_size) continue;
       num_bases[alph_index]++;
       total_bases++;
     }
