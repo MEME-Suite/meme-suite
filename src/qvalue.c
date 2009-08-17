@@ -112,7 +112,7 @@ static ARRAY_T* read_scores_from_column
   fclose(score_file);
   int num_scores = i_score;
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Read %d p-values from %s.\n", num_scores, 
+    fprintf(stderr, "Read %d p-values from %s.\n", num_scores,
 	    score_filename);
   }
 
@@ -133,7 +133,7 @@ static ARRAY_T* read_scores_from_column
  *
  * This is step (b) in Algorithm 3.1 of Storey (2002).
  *
- * The estimated pi_zero is 
+ * The estimated pi_zero is
  *
  *          W(\lambda)
  *        ---------------
@@ -158,7 +158,7 @@ static double estimate_pi_zero_fixed_lambda
   int num_greater = num_pvalues - start;
 
   // Compute pi_zero.
-  double pi_zero = (double)num_greater / 
+  double pi_zero = (double)num_greater /
     ((1.0 - lambda) * (double)num_pvalues);
 
   // If no p-values exceeded the given lambda, we have no estimate for pi_zero.
@@ -183,7 +183,7 @@ static double estimate_pi_zero_fixed_lambda
  * regarding this estimation procedure.
  *
  * "The paper shows that the estimate of pi_0 will always be biased high.
- * 
+ *
  * "A careful reading also will convince one that E[pFDR] in the
  * algorithm is proportional to pi_0, for a fixed lambda.  (This
  * explains why your algorithm works only in terms of pi_0, whereas
@@ -243,20 +243,20 @@ double estimate_pi_zero
     }
 
     // Create an array of bootstrapped p-values.
-    ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values, 
+    ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values,
 						    num_bootstrap_samples);
     sort_array(FALSE, bootstrapped_pvalues);
 
     for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
-      double lambda = ((double)(i_lambda + 1) 
+      double lambda = ((double)(i_lambda + 1)
 		       / (double)num_lambda) * MAX_LAMBDA;
 
       // Get a simple estimate of pi_zero with a fixed lambda.
-      double pi_zero = estimate_pi_zero_fixed_lambda(lambda, 
+      double pi_zero = estimate_pi_zero_fixed_lambda(lambda,
 						     bootstrapped_pvalues);
 
       // Estimated mean-squared error.
-      // See Equation (28) in Storey (2002). 
+      // See Equation (28) in Storey (2002).
       double error = pi_zero - min_pi_zero;
       double squared_error = error * error;
       incr_array_item(i_lambda, squared_error, mean_squared_errors);
@@ -281,7 +281,7 @@ double estimate_pi_zero
 
   // Use the corresponding pi_zero.
   double pi_zero = get_array_item(best_lambda_index, pi_zeroes);
-  
+
   // Ensure the pi_zero estimate is in the right range.
   pi_zero = MAX(MIN(pi_zero, 1.0), 0.0);
 
@@ -377,7 +377,7 @@ void compute_qvalues
   for (i_pvalue = 0; i_pvalue < num_values; i_pvalue++) {
     ATYPE this_pvalue = get_array_item(i_pvalue, pvalues);
 
-    ATYPE this_fdr = (pi_zero * this_pvalue * (float)total_values) 
+    ATYPE this_fdr = (pi_zero * this_pvalue * (float)total_values)
       / (float)(i_pvalue + 1);
 
     // Can't have an FDR > 1.0.
@@ -413,7 +413,7 @@ void compute_qvalues
  *****************************************************************************/
 void convert_scores_to_pvalues
   (BOOLEAN_T good_score_is_low,
-   ARRAY_T*  observed_scores, 
+   ARRAY_T*  observed_scores,
    ARRAY_T*  null_scores)
 {
   // Sort both arrays in order, best to worst.
@@ -434,7 +434,7 @@ void convert_scores_to_pvalues
 
     // Find the first null score that is worse than the observed score.
     while ((((good_score_is_low == TRUE) && (observed_score > null_score)) ||
-	    ((good_score_is_low == FALSE) && (observed_score < null_score))) && 
+	    ((good_score_is_low == FALSE) && (observed_score < null_score))) &&
 	   (i_null < num_null)) {
       i_null++;
       if (i_null < num_null) {
@@ -476,7 +476,7 @@ int main
   long      seed = time(0);
   verbosity = NORMAL_VERBOSE;
 
-  const int num_options = 10;
+  const int num_options = 11;
   cmdoption const options[] = {
     { "null", REQUIRED_VALUE },
     { "good-score", REQUIRED_VALUE },
@@ -618,7 +618,7 @@ int main
   copy_array(pvalues, qvalues);
 
   // Compute q-values.
-  compute_qvalues(compute_fdr, 
+  compute_qvalues(compute_fdr,
 		  use_pi_zero,
 		  pi_zero_filename,
 		  num_bootstraps,
@@ -633,10 +633,10 @@ int main
     int i_header = 0;
     for (i_header = 0; i_header < num_header_lines; i_header++) {
       if (raw_scores != NULL) {
-	printf("%s\tp-value\tq-value\n", 
+	printf("%s\tp-value\tq-value\n",
 	       get_nth_string(i_header, header_lines));
       } else {
-	printf("%s\tq-value\n", 
+	printf("%s\tq-value\n",
 	       get_nth_string(i_header, header_lines));
       }
     }
@@ -647,22 +647,22 @@ int main
   for (i_pvalue = 0; i_pvalue < num_pvalues; i_pvalue++) {
     if (append_output) {
       if (raw_scores != NULL) {
-	printf("%s\t%g\t%g\n", 
+	printf("%s\t%g\t%g\n",
 	       get_nth_string(i_pvalue, input_lines),
 	       get_array_item(i_pvalue, pvalues),
 	       get_array_item(i_pvalue, qvalues));
       } else {
-	printf("%s\t%g\n", 
+	printf("%s\t%g\n",
 	       get_nth_string(i_pvalue, input_lines),
 	       get_array_item(i_pvalue, qvalues));
       }
     } else if (raw_scores != NULL) {
-      printf("%g\t%g\t%g\n", 
+      printf("%g\t%g\t%g\n",
 	     get_array_item(i_pvalue, raw_scores),
 	     get_array_item(i_pvalue, pvalues),
 	     get_array_item(i_pvalue, qvalues));
     } else {
-      printf("%g\t%g\n", 
+      printf("%g\t%g\n",
 	     get_array_item(i_pvalue, pvalues),
 	     get_array_item(i_pvalue, qvalues));
     }
