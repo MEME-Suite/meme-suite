@@ -53,6 +53,8 @@ my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
   The log-odds matrix uses the background frequencies in the denominator
   and is log base 2.
 
+  If a matrix_list.txt file exists and -pfm is given, the JASPAR names of the
+  motifs are read from that file and included in the output.
   
   Writes standard output.
 \n";
@@ -85,7 +87,7 @@ while($#ARGV > 0) {
 }
 
 while (scalar(@ARGV) > 0) {
-    $JAS_DIR = shift(@ARGV);
+  $JAS_DIR = shift(@ARGV);
 }
 $JAS_DIR =~ s/\/$//;
 
@@ -114,6 +116,27 @@ my @files = `ls -1 $JAS_DIR`;
 
 # read in the background frequencies
 read_bg_file($bg_file, \%bg) if ($bg_file);
+
+# get the matrix_list.txt file if there is one and
+# get the motif names from it.
+my %motif_names;
+if ($ext eq "pfm") {
+  foreach my $file (@files) {
+    chop $file;
+    #printf(STDERR "$file\n");
+    if ($file eq "matrix_list.txt") {
+      printf(STDERR "Found matrix_list.txt file.  Reading in motif names.\n");
+      open(IN, "<$JAS_DIR/$file") || die "Can't open file $JAS_DIR/$file\n";
+      while (<IN>) {
+        my @words = split;
+        #printf(STDERR "id %s name %s\n", $words[0], $words[2]);
+        $motif_names{$words[0]} = $words[2];
+      }
+      close IN;
+      last;
+    }
+  }
+}
 
 # 
 # set up file header
@@ -184,8 +207,12 @@ foreach my $file (@files) {
     # print the MEME formatted output
     #
     print $file_header if ($id++ == 0);		# bump ID number
-    $header =~ s/(\d+)$//;
-    $header =~ s/^([^\s]*\s)//;
+    if (defined $motif_names{$jaspar_id}) {
+      $header = $motif_names{$jaspar_id};
+    } else {
+      $header =~ s/(\d+)$//;
+      $header =~ s/^([^\s]*\s)//;
+    }
     if ($use_numbers) {
 	print "MOTIF $id $header\($jaspar_id\)\n\n";
 	print "BL   MOTIF $id width\=$motif_length seqs\=$n_sites\n";

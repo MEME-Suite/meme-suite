@@ -105,7 +105,7 @@ while (scalar(@ARGV) > 0) {
   } elsif ($next_arg eq "-pseudo") {
     $pseudo_total = shift(@ARGV);
   } elsif ($next_arg eq "-logodds") {
-    $print_logodds = shift(@ARGV);
+    $print_logodds = 1;
   } elsif ($next_arg !~ /^-/){
     push(@motif_strings, $next_arg);
   } else {
