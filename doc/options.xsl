@@ -677,8 +677,8 @@
     - Turn on debug tracing. Default value: off.
   </xsl:template>
 
-  <xsl:template match="command-option[@program='gendb' and @name='bg']"> 
-    <code>--bg <i>&lt;file&gt;</i></code>
+  <xsl:template match="command-option[@program='gendb' and @name='bfile']"> 
+    <code>--bfile <i>&lt;file&gt;</i></code>
     - File containg a background model in 
     <a href="bfile-format.html">background model format</a>.
   </xsl:template>
