@@ -665,7 +665,8 @@ extern void init_meme(
   }
 
   /* check that IUPAC alphabet if using PAM mapping */
-  if (mapname == "pam" && alphabet != PROTEIN0) {
+  // mapname == "pam" && alphabet != PROTEIN0
+  if (!strcmp(mapname,"pam") && (strcmp(alphabet,PROTEIN0))) {
     fprintf(stderr,
      "Setting sequence to theta mapping type to `Uni' since alphabet not IUPAC.\n");
     mapname = "uni";
