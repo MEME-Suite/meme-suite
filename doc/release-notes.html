@@ -27,19 +27,27 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr />
             <p>
-              <b>MEME version 4.x.x -- xxx xx, 200x</b>
+              <b>MEME version 4.3.0 -- September 26, 2009</b>
             </p>
             <ul>
-	      <li> AMA -- 
+	      <li>GOMO -- 
+		<br />
+		Added comparative genomics to GOMO.  GOMO can now use
+		multiple, comparative genomes in making its predictions.
+		This substantially increases the sensitivity of predictions of roles
+		for DNA binding motifs.  The GOMO web-service now
+		uses GC-compensated AMA <i>p</i>-values.
+	      <li>AMA -- 
 		<br />
 		<i>P</i>-values are no longer printed by default.  A switch
 		has been added to cause them to be printed.
-		<br />
-	        AMA can now compensate the <i>p</i>-value of each sequence
-		for the sequence's GC content.  This makes the z-scoring
-		option obsolete, and it has been removed.
+    <br />
+	        AMA can now compute GC-content compensated <i>p</i>-values.
+		The GC-content of an individual sequence is used in estimating
+		the <i>p</i>-value of its AMA score.
             </ul>
 
+            <hr />
 
             <p>
               <b>MEME version 4.2.0 -- June 22, 2009</b>
@@ -50,7 +58,6 @@
 		MEME now can use position-specific priors (PSP) to improve
 		motif discovery.  The PSP is specified using the 
 		<code>-psp pspfile</code> switch to MEME.
-	      <li>
 	      <li>GOMO -- 
 		<br />
 		Added the ability to choose either maximum or average
@@ -84,6 +91,8 @@
 		and in <code>doc/meme-install.html</code>.
             </ul>
 
+            <hr />
+
             <p>
               <b>MEME version 4.1.1</b>
             </p>
@@ -94,7 +103,9 @@
             <li>Added links to server activity summary.</li>
             <li>Fixed bug in install process when <code>--enable-both</code> not used.</li>
             </ul>
+
             <hr />
+
             <p>
               <b>MEME version 4.1.0</b>
             </p>

@@ -73,21 +73,21 @@ sub check_address
 
   if (!$address) {
     &whine("
-      You must include a return e-mail address to receive your results.<BR>
+      You must include a return e-mail address to receive your results.<br />
       Please go back and include one.
     ");
   } else {
     $status = valid_address($address);
     if ($status == 0) {
       &whine("
-        There is an error in your return email address:<BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$address</TT><BR>
+        There is an error in your return email address:<br />
+        &nbsp;&nbsp;&nbsp;&nbsp; <tt>$address</tt><br />
         It is possible that your email address is correct, in which case
         the problem may be that your host is behind a firewall and
         is consequently not found by the nslookup routines.  Consult with
         your systems people to see if you have an nslookup-visible email
-        address.  If none is available, please send email to <BR>
-        &nbsp&nbsp&nbsp&nbsp <TT>$email_contact</TT> <BR>
+        address.  If none is available, please send email to <br />
+        &nbsp;&nbsp;&nbsp;&nbsp; <tt>$email_contact</tt> <br />
         mentioning this problem.
       ");
     }
@@ -175,7 +175,7 @@ sub get_sequence_data {
   # check that sequence data was provided   
   if (!$datafile_name && !$data) {
     &whine("
-      You haven't entered any sequence data. <BR>
+      You haven't entered any sequence data. <br />
       If you still wish to submit a query, please go back and enter the
       name of a sequence file or the actual sequences.
     ");
@@ -185,10 +185,10 @@ sub get_sequence_data {
   # don't allow both datafile and data
   if ($datafile_name && $data) {
     &whine("
-      You may not enter <I>both</I> the name of a sequence file and sequences.<BR>
+      You may not enter <i>both</i> the name of a sequence file and sequences.<br />
       If you still wish to submit a query, please go back and erase either
-      what you have written in the <I>name of a file</I> field or
-      in the <I>actual sequences</I> field.
+      what you have written in the <i>name of a file</i> field or
+      in the <i>actual sequences</i> field.
     ");
     $sequences_given = 0;
   }
@@ -217,7 +217,7 @@ sub get_sequence_data {
       my @tmp = split (' ');
       if ($tmp[0] == 0) {
 	&whine("
-	  $PROGRAM could not read your sequence file or it is empty. <BR>
+	  $PROGRAM could not read your sequence file or it is empty. <br />
 	  Make sure the name is correct and that you have read access
 	  to the file.
 	");
@@ -237,8 +237,8 @@ sub get_sequence_data {
     unlink "$error_msg";
     if ($status) {
       &whine("An error occurred when the READSEQ program attempted to convert
-	your dataset to FASTA format.<BR>
-	READSEQ returned: $error
+	your dataset to FASTA format.<br />
+	READSEQ returned: <pre>$error</pre>
       ");
       $sequences_given = 0;
     }
@@ -265,8 +265,8 @@ sub get_sequence_data {
     $error = `cat $error_msg`; unlink $error_msg;
     if ($error || $status) {
       &whine("After converting to FASTA format using the READSEQ program,
-	the following errors in your dataset were detected:<BR>$error
-	<BR>Make sure all your sequences are in the same format since READSEQ
+	the following errors in your dataset were detected:<br /><pre>$error</pre>
+	<br />Make sure all your sequences are in the same format since READSEQ
 	assumes that all sequences are in the same format as the first sequence.
       ");
       unlink $getsize_res;
@@ -278,11 +278,11 @@ sub get_sequence_data {
       ($nseqs, $min, $max, $ave, $total, $letters) = split (' ', "$getsize2");
       # Use original dataset if it is FASTA
       if ($getsize1 eq $getsize2) {
-	#print "<P>Using original dataset<P>";
+	#print "<p>Using original dataset<p>";
 	$error = `cp $raw_seqs $cooked_seqs`;
 	if ($error ne "") {
-	  &whine("An error occurred while trying to copy your data.<BR>
-	    cp returned: $error
+	  &whine("An error occurred while trying to copy your data.<br />
+	    cp returned: <pre>$error</pre>
 	  ");
           $sequences_given = 0;
 	}
@@ -297,8 +297,8 @@ sub get_sequence_data {
     # check for problem reading the dataset
     if ($nseqs <= 0) {
       &whine("Your dataset appears to be in a format that $PROGRAM does not recognize.
-	<BR> Please check to be sure that your data is
-	<A HREF=../help_format.html> formatted</A> properly.
+	<br /> Please check to be sure that your data is
+	<a href=\"../help_format.html\"> formatted</a> properly.
       ");
       &copy_stdout("$raw_seqs");
       $sequences_given = 0;
@@ -306,24 +306,24 @@ sub get_sequence_data {
     # check for bad sequences
     if ($nseqs > 0 && $min == 0) {
       &whine("Your dataset appears to contain one or more zero-length sequences.
-	<BR> Please check to be sure that your data is
-	<BR> Please check to be sure that your data is
-	<A HREF=../help_format.html> formatted</A> properly.
+	<br /> Please check to be sure that your data is
+	<br /> Please check to be sure that your data is
+	<a href=\"../help_format.html\"> formatted</a> properly.
       ");
       $sequences_given = 0;
     }
     # Make sure the data was in FASTA format or got converted correctly.
     if ($NERRORS == 0 && $nseqs == 0 ) {
       &whine("
-	$PROGRAM was unable to read your sequence data. <BR>
+	$PROGRAM was unable to read your sequence data. <br />
 	Please check to be sure that your sequence data is
-	<A HREF=../help_format.html> formatted</A> properly.  <BR>
+	<a href=\"../help_format.html\"> formatted</a> properly.  <br />
 	If you are still having trouble, you can try to convert
 	your data to
-	<A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html>
-	FASTA format</A> using the
-	<A HREF=http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html>
-	ReadSeq</A> program and then resubmit it.
+	<a href=\"http://dot.imgen.bcm.tmc.edu:9331/seq-util/Help/example_input.html\">
+	FASTA format</a> using the
+	<a href=\"http://dot.imgen.bcm.tmc.edu:9331/seq-util/readseq.html\">
+	ReadSeq</a> program and then resubmit it.
       ");
       $sequences_given = 0;
     }
@@ -331,7 +331,7 @@ sub get_sequence_data {
     if ($total > $maxsize) {
       &whine("
 	The data you have entered contains more than $maxsize characters.
-	$PROGRAM cannot process it at this time. <BR>
+	$PROGRAM cannot process it at this time. <br />
 	Please submit a smaller dataset.
       ");
     }
@@ -348,8 +348,8 @@ sub get_sequence_data {
            ("$bin/fasta-shuffle-letters -tod < $cooked_seqs 1>$cooked_seqs.shuffled 2>$error_msg");
     $error = `cat $error_msg`; unlink $error_msg;
     if ($error || $status) {
-      &whine("After shuffling, the following errors resulted:<BR>$error
-	<BR>Please check your sequences.
+      &whine("After shuffling, the following errors resulted:<br /><pre>$error</pre>
+	<br />Please check your sequences.
       ");
     }
 	`mv $cooked_seqs.shuffled $cooked_seqs`;
@@ -371,7 +371,7 @@ sub get_sequence_data {
 	    ("$bin/purge $cooked_seqs $purge $purge_opts 2>$error_msg");
 	$error = `cat $error_msg`; unlink $error_msg;
 	if ($error || $status) {
-	    &whine("From purge, the following errors resulted:<BR>$error");
+	    &whine("From purge, the following errors resulted:<br /><pre>$error<pre>");
 	}
 	$dust_input = $purgeout;
     }
@@ -384,7 +384,7 @@ sub get_sequence_data {
             ("$bin/dust $dust_input $dust 1>$dustout 2>$error_msg");        
         $error = `cat $error_msg`; unlink $error_msg;
 	if ($error || $status) {
-	    &whine("From dust, the following errors resulted:<BR>$error");
+	    &whine("From dust, the following errors resulted:<br /><pre>$error</pre>");
 	}
     }
     if ($dustout) {
@@ -405,7 +405,7 @@ sub get_sequence_data {
         @bad_lines
         <br/>
         Please convert your sequences to one of the recognized sequence
-        <A HREF=../help_alphabet.html>alphabets</A>.
+        <a href=\"../help_alphabet.html\">alphabets</a>.
       ");
     }
   }
@@ -443,15 +443,18 @@ sub get_db_name {
     $short_seqs,	# sequences are all "short"
     $db_menu_name,	# db name for menus
     $db_long_name,	# db name for documentation
-    $db_descr 		# text for verification message
+    $db_descr, 		# text for verification message
+    $prom_start,	# start of promoter (gomo)
+    $prom_end,		# end of promoter (gomo)
+    @extra_dbs    	# extra databases (gomo)
   );	# return values
 
   # get available versions of database
   if ($upload_db_name eq "") {          # local database
     $db_alphabet = "local";
-    ($db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name) = @database;
+    ($db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $prom_start, $prom_end, @extra_dbs) = @database;
     if ($db_root eq "") {
-      &whine("You must specify a supported database or a database to upload.<BR>
+      &whine("You must specify a supported database or a database to upload.<br />
           Please go back and specify one.");
     }
     $db_descr = "";
@@ -467,11 +470,16 @@ sub get_db_name {
     $prot_db = ($db_alphabet eq "PROTEIN") ? "yes" : "no";
     $nuc_db = ($db_alphabet eq "DNA") ? "yes" : "no";
     $short_seqs = "yes";                # allow search 
-    $db_descr = "  <LI>Database type: <B>$db_alphabet</B>
-    <LI>Database sequences: <B>$nseqs</B>
-    <LI>Database size: <B>$total</B>";
+    $db_descr = "  <li>Database type: <b>$db_alphabet</b>
+    <li>Database sequences: <b>$nseqs</b>
+    <li>Database size: <b>$total</b>";
+    #does this mean there are no extra dbs? because the user uploaded this db? I'm not certain
+    @extra_dbs = ();
   }
-
+  my $i;
+  for ($i = 0; $i < @extra_dbs; ++$i) {
+    @extra_dbs[$i] .= ".na";
+  }
   # get desired sequence alphabet
   $target_alphabet = ($motif_alphabet eq "PROTEIN" && !$translate_dna) ? "PROTEIN" : "DNA";
 
@@ -497,7 +505,7 @@ sub get_db_name {
     }
   }
  
-  return($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr);
+  return($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr, \@extra_dbs);
 } # get_db_name
 
 #
@@ -564,7 +572,7 @@ sub check_meme_motifs {
       my @widths;
       # check that MEME version given
       ($version) = ($motif_data =~ /$version_hdr_re/);
-      &whine("Can't find MEME version in motif file.<br>") unless ($version);
+      &whine("Can't find MEME version in motif file.<br />") unless ($version);
       # get the alphabet
       ($alphabet) = ($motif_data =~ /$alph_hdr_re/);
       chop($_ = `$bin/alphtype $alphabet 2>&1`);
@@ -572,7 +580,7 @@ sub check_meme_motifs {
       # check if strands given for DNA
       if ($motif_alphabet eq 'ACGT') {
         ($strands) = ($motif_data =~ /$strand_hdr_re/);
-        &whine("Can't find 'strands:' in motif file.<br>") unless ($strands);
+        &whine("Can't find 'strands:' in motif file.<br />") unless ($strands);
       }
       # get the number of motifs, total columns
       $nmatrices = @widths = ($motif_data =~ /$motif_hdr_re/g);
@@ -588,7 +596,7 @@ sub check_meme_motifs {
     my (@words, $size, $w, @rest, $i);
     my $lo_file = $PROGRAM . ".logodds.$$";
     my $motif_file = $PROGRAM . ".motifs.$$";
-    open(MOTIFS, ">$motif_file") or &whine("Can't open file $motif_file.<br>");
+    open(MOTIFS, ">$motif_file") or &whine("Can't open file $motif_file.<br />");
     print MOTIFS $motif_data;
     close MOTIFS;
     $_ = `csh $bin/make_logodds $motif_file $lo_file 2>&1`;
@@ -703,10 +711,10 @@ sub send_verification
   $content .= "Reply-to: $from\n";
   $content .= "Subject: $PROGRAM Submission Information (job $jobid)\n";
   $content .= "Content-type: text/html\n\n";
-  $content .= "<hr>This is an auto-generated response to your job submission.<br>\n\n";
+  $content .= "<hr>This is an auto-generated response to your job submission.<br />\n\n";
   $content .= $message;
 
-  open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br>");
+  open(SENDMAIL, "|$sendmail") or &whine("Can't open sendmail.<br />");
   print SENDMAIL $content;
   close SENDMAIL;
 } # send_verification
@@ -715,19 +723,29 @@ sub send_verification
 # make form header
 #
 sub make_form_header {
-  my ($program, $form_type) = @_;
+  my ($program, $form_type, $optional_css, $indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
 
-  my $content = qq %
-<html>
-<head>
-<title>$program - $form_type </title>
-
-<!--- provide relative path to html directory (parent of cgi-bin) ---> 
-<script language="javascript" type="text/javascript">var html_path = "../"</script>
-<script src="../check-submission-form.js" type="text/javascript"></script>
- <link href="../doc/meme-suite.css" rel="stylesheet" type="text/css" />
-</head>
-  %;		# end of quote
+  my $content = 
+      $indent."<html>\n".
+      $indent.$tab."<head>\n".
+      $indent.$tab.$tab."<title>$program - $form_type </title>\n".
+      $indent.$tab.$tab."<!-- provide relative path to html directory (parent of cgi-bin) -->\n".
+      $indent.$tab.$tab."<script language=\"javascript\" type=\"text/javascript\">var html_path = \"../\"</script>\n".
+      $indent.$tab.$tab."<script src=\"../check-submission-form.js\" type=\"text/javascript\"></script>\n".
+      $indent.$tab.$tab."<link href=\"../doc/meme-suite.css\" rel=\"stylesheet\" type=\"text/css\" />\n".
+      $indent.$tab.$tab."<!-- provide function for clearing upload field -->\n".
+      $indent.$tab.$tab."<script> function clearFileInputField(tagId) { document.getElementById(tagId).innerHTML = document.getElementById(tagId).innerHTML; } </script>\n";
+  if ($optional_css) {
+      $content .=
+          $indent.$tab.$tab."<style>\n".
+          $optional_css.
+          $indent.$tab.$tab."</style>\n";
+  }
+  $content .=
+      $indent.$tab."</head>\n";
 
  return($content);
 } # make_form_header
@@ -736,15 +754,18 @@ sub make_form_header {
 # make submission form tailer
 #
 sub make_submission_form_tailer {
-  my $content = qq {
-<script src="../template-footer.js" type="text/javascript"></script>
-</div>
-</td>
-</tr>
-</table>
-</body>
-</html>
-  }; # end quote
+  my ($indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $content = 
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab."<script src=\"../template-footer.js\" type=\"text/javascript\" ></script>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."</div>\n".
+      $indent.$tab.$tab.$tab.$tab."</td>\n".
+      $indent.$tab.$tab.$tab."</tr>\n".
+      $indent.$tab.$tab."</table>\n".
+      $indent.$tab."</body>\n".
+      $indent."</html>\n";
 
   return($content);
 } # make_submission_form_tailer
@@ -753,44 +774,47 @@ sub make_submission_form_tailer {
 # make submissiom form top: program name, logo, description
 #
 sub make_submission_form_top {
-  my ($action, $logo, $alt, $description) = @_;
+  my ($action, $logo, $alt, $description, $indent_lvl, $tab) = @_;
   my ($content);
 
-  $content = qq {
-<table class="maintable">
-<tr>
-<td class='menubase'>
-<div id="menu">
-   <script src="../meme-suite-menu.js" type="text/javascript">></script>
-</div>
-</td>
-<td class="maintablewidth">
-  <div id="main">
-  <noscript>
-    <h1>MEME Suite</h1>
-    The MEME Suite web application requires the use of JavaScript
-    <br />
-    Javascript doesn't seem to be available on your browser.
-    </noscript>
-<FORM ENCTYPE="multipart/form-data" METHOD="POST" ACTION="$action">
-<TABLE>
-<COL WIDTH="20%">                
-<TR>
-<TD WIDTH="350" VALIGN="top">
-<IMG SRC="$logo" ALT="$alt">
-<BR>
-<CENTER>
-Version @S_VERSION@
-</VERSION>
-</TD>
-<TD ALIGN="left" VALIGN="bottom">
-<P ALIGN="justify">
-$description
-</P>
-</TD>
-</TR>
-</TABLE>
-  }; # end quote 
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+
+  my $indent = $tab x $indent_lvl;
+
+  $content = 
+      $indent."<table class=\"maintable\">\n".
+      $indent.$tab."<tr>\n".
+      $indent.$tab.$tab."<td class=\"menubase\">\n".
+      $indent.$tab.$tab.$tab."<div id=\"menu\">\n".
+      $indent.$tab.$tab.$tab.$tab."<script src=\"../meme-suite-menu.js\" type=\"text/javascript\"></script>\n".
+      $indent.$tab.$tab.$tab."</div>\n".
+      $indent.$tab.$tab."</td>\n".
+      $indent.$tab.$tab."<td class=\"maintablewidth\">\n".
+      $indent.$tab.$tab.$tab."<div id=\"main\">\n".
+      $indent.$tab.$tab.$tab.$tab."<script src=\"doc/meme-suite-logo.js\" type=\"text/javascript\"></script>\n".
+      $indent.$tab.$tab.$tab.$tab."<noscript>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."<h1>MEME Suite</h1>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."The MEME Suite web application requires the use of JavaScript<br />\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."Javascript doesn't seem to be available on your browser.\n".
+      $indent.$tab.$tab.$tab.$tab."</noscript>\n".
+      $indent.$tab.$tab.$tab.$tab."<form enctype=\"multipart/form-data\" method=\"POST\" action=\"$action\">\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."<table>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab."<col width=\"20%\">\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab."<tr>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<td width=\"350\" valign=\"top\">\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<img src=\"$logo\" alt=\"$alt\"><br />\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<center>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."Version @S_VERSION@\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</center>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</td>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<td align=\"left\" valign=\"bottom\">\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."<p align=\"justify\">\n".
+      $description.
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</p>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab.$tab."</td>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab.$tab."</tr>\n".
+      $indent.$tab.$tab.$tab.$tab.$tab."</table>\n";
 
   return($content);
 } # make_submission_form_top
@@ -799,9 +823,11 @@ $description
 # make submission form bottom
 #
 sub make_submission_form_bottom {
-  my $content = qq {
-</FORM>
-  }; # end quote
+  my ($indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $content = $indent."</form>\n";
 
   return($content);
 } # make_submission_form_bottom
@@ -809,42 +835,46 @@ sub make_submission_form_bottom {
 # make input table
 #
 sub make_input_table {
-  my ($name, $left, $right) = @_;
- 
-  my $content = qq {
-<!-- $name args -->
-<CENTER><LABEL CLASS="mainheadingmedium">$name</LABEL></CENTER>
-<TABLE>
-<TR>
-<TD VALIGN="top" ALIGN="left">
-$left
-</TD>
-<TD VALIGN="top" ALIGN="right">
-<TABLE>
-  <TR>
-    <TD ALIGN="left">
-      $right
-    </TD>
-  </TR>
-</TABLE>
-</TD>
-</TR>
-</TABLE>
-  }; # end quote
+  my ($name, $left, $right, $indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $content = "";
+  $content .= 
+      $indent."<!-- $name args -->\n".
+      $indent."<center><label class=\"mainheadingmedium\">$name</label></center>\n" if $name;
+  $content .=
+      $indent."<table>\n".
+      $indent.$tab."<tr>\n".
+      $indent.$tab.$tab."<td valign=\"top\" align=\"left\">\n".
+      $left.
+      $indent.$tab.$tab."</td>\n".
+      $indent.$tab.$tab."<td valign=\"top\" align=\"right\">\n".
+      $indent.$tab.$tab.$tab."<!-- this is probably possible with a div, but in the absence of a css expert I'm using a table... -->\n".
+      $indent.$tab.$tab.$tab."<table><tr><td align=\"left\">\n".
+      $right.
+      $indent.$tab.$tab.$tab."</td></tr></table>\n".
+      $indent.$tab.$tab."</td>\n".
+      $indent.$tab."</tr>\n".
+      $indent."</table>\n";
 } # make_input_table
 
 #
 # make a description field
 #
 sub make_description_field {
-  my ($subject, $value) = @_;
+  my ($subject, $value, $indent_lvl, $tab) = @_;
 
-  my $content = qq {
-<!-- description -->
-<A HREF="../help_email.html"><B>Description</B></A> of your $subject:
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=40 NAME="description" VALUE="$value">
-  }; # end quote
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+
+  my $indent = $tab x $indent_lvl;
+
+  my $content = 
+      $indent."<!-- description -->\n".
+      $indent."<a href=\"../help_email.html\"><b>Description</b></a> of your $subject:<br />\n".
+      $indent."<input class=\"maininput\" type=\"TEXT\" size=\"40\" name=\"description\" value=\"$value\">\n";
+
   return($content);
 } # make_description_field
 
@@ -852,19 +882,17 @@ sub make_description_field {
 # make address field
 #
 sub make_address_field {
-  my ($address, $address_verify) = @_;
-
-  my $content = qq {
-<!-- address fields -->
-Your <A HREF="../help_email.html"><B>e-mail address:</B></A>
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=30 NAME="address" VALUE="$address">
-<BR>
-Re-enter <b>e-mail address:</b> 
-<BR>
-<INPUT CLASS="maininput" TYPE="TEXT" SIZE=30 NAME="address_verify" VALUE="$address_verify">
-<BR>
-  }; # end quote
+  my ($address, $address_verify, $indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $content = 
+      $indent."<!-- address fields -->\n".
+      $indent."Your <a href=\"../help_email.html#e-mail\"><b>e-mail address:</b></a><br />\n".
+      $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"address\" value=\"$address\"><br />\n".
+      $indent."Re-enter <b>e-mail address:</b><br />\n".
+      $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"address_verify\" value=\"$address_verify\"><br />\n".
+      $indent."<br />\n";
 
   return($content);
 } # make_address_field
@@ -873,41 +901,37 @@ Re-enter <b>e-mail address:</b>
 # make a motif file field
 #
 sub make_motif_field {
-  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4) = @_;
-
+  my ($program, $name, $inline_data, $alphabet, $doc1, $doc2, $doc3, $doc4, $indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
   my $content;
 
   # print the input fields for the motif file unless already input
   if (! $inline_data) {
-
-    $content = qq {
-Your <A HREF="$doc1"><B>motif</B></A> file:
-<INPUT CLASS="maininput" NAME="$name" TYPE="file">
-<BR>
-<A HREF="$doc2"><B>Sample</B></A> $doc4.
-<br/>(Use your browser to save the sample 
-to a file and then use "Browse" to upload it to test $program.)
-    }; # end quote
-
+    $content = 
+        $indent . "Your <a href=\"$doc1\"><b>motif</b></a> file:".
+                  "<input class=\"maininput\" name=\"$name\" type=\"file\" /><br />\n".
+        $indent . "<a href=\"$doc2\"><b>Sample</b></a> $doc4.<br />\n".
+        $indent . "(Use your browser to save the sample to a file and ".
+                  "then use \"Browse\" to upload it to test $program.)\n";
   } else {
-
     my $hidden_value = $doc3;
 
     #$hidden_value =~ s/\s+/_/g;		# replace white space with underline
     $hidden_value =~ s/\'//g;			# remove single quotes
-    $hidden_value =~ s/<TT>//g;			# remove <TT>
-    $hidden_value =~ s/<\/TT>//g;
+    $hidden_value =~ s/<tt>//g;			# remove <tt>
+    $hidden_value =~ s/<\/tt>//g;
 
-    $content = qq {
-<P>
-<H3>
-$PROGRAM will search using your previously provided motif(s):
-$doc3
-</H3>
-<INPUT TYPE="hidden" NAME="alphabet" VALUE="$alphabet">
-<INPUT TYPE="hidden" NAME="inline_name" VALUE="$hidden_value">
-<INPUT TYPE="hidden" NAME="inline_$name" VALUE="$inline_data">
-    }; # end quote
+    $content = 
+        $indent."<p>\n".
+        $indent.$tab."<H3>\n".
+        $indent.$tab.$tab."$PROGRAM will search using your previously provided motif(s):\n".
+        $indent.$tab.$tab."$doc3\n".
+        $indent.$tab."</H3>\n".
+        $indent.$tab."<input type=\"hidden\" name=\"alphabet\" value=\"$alphabet\">\n".
+        $indent.$tab."<input type=\"hidden\" name=\"inline_name\" value=\"$hidden_value\">\n".
+        $indent.$tab."<input type=\"hidden\" name=\"inline_$name\" value=\"$inline_data\">\n";
 
   } # no inline
 
@@ -922,17 +946,31 @@ sub make_supported_databases_field {
     $name, 			# name to give field
     $dbnames_url,		# DB names URL
     $db_doc_url,		# documentation on available DBs
-    $is_motif_db		# defined if motif; sequence otherwise
+    $is_motif_db,		# true if motif; sequence otherwise, 
+                    # accepts empty string as true if 
+                    # indent_lvl is undefined, this is 
+                    # dodgy but required because I 
+                    # can't be certain of finding all 
+                    # places where this function is 
+                    # called to make sure they pass 
+                    # a value.
+    $indent_lvl,    # number of tabs to indent, zero if undefined
+    $tab            # tab character, "\t" if undefined
   ) = @_;
   my (@fields, $db_type, $select_doc);
 
-  if (defined $is_motif_db) {
+  if ($is_motif_db || (!(defined $indent_lvl) && defined $is_motif_db && $is_motif_db == "")) {
     $db_type = "Motif";
+    $dbnames_url .= "&is_motif_db=1";
     $db_doc_url .= "&is_motif_db=1";
   } else {
     $db_type = "Sequence";
+    $dbnames_url .= "&is_motif_db=0";
     $db_doc_url .= "&is_motif_db=0";
   }
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
 
   # get list of databases as option fields from dbnames_url
   my $ua = LWP::UserAgent->new();
@@ -942,20 +980,24 @@ sub make_supported_databases_field {
   my $options = "";
   foreach $_ (@db_names) {
     @fields = split(",");
-    $options .= "<OPTION VALUE='$fields[0],$fields[1],$fields[2],$fields[3],$fields[4],$fields[5],$fields[6]'> $fields[4]\n";
+    @val_fields = @fields[0..7];
+    my $i;
+    for ($i = 8; $i < @fields; $i += 2) {
+      push(@val_fields, @fields[$i]);
+    }
+    $opt_val = join(",", @val_fields);
+    $options .= $indent.$tab."<option value=\'$opt_val\'> $fields[4] </option>\n";
   }
 
-  my $content = qq {
-<BR>$db_type database to search--select <B>one</B> of the following:
-<BR>
-<BR>
-<!-- supported databases -->
-A <A HREF="$db_doc_url"><B>supported database</B></A>:
-<SELECT NAME="$name">
-<OPTION SELECTED VALUE = "">
-$options
-</SELECT>
-  }; # end quote
+  my $content =  
+      $indent."<br />$db_type database to search--select <b>one</b> of the following:<br />\n".
+      $indent."<br />\n".
+      $indent."<!-- supported databases -->\n".
+      $indent."A <a href=\"$db_doc_url\"><b>supported database</b></a>:\n".
+      $indent."<select name=\"$name\">\n".
+      $indent.$tab."<option selected value=\"\"></option>\n".
+      $options.
+      $indent."</select>\n";
 
   return($content);
 } # make_supported_databases_field
@@ -968,12 +1010,15 @@ sub make_upload_fasta_field {
 
   my $content = qq {
 <!-- upload FASTA file -->
-Your <A HREF="../doc/fasta-format.html"><B>FASTA</B></A> sequence file 
+Your <a href="../doc/fasta-format.html"><b>FASTA</b></a> sequence file 
 ($maxsize sequence characters maximum):
-<BR>
-<INPUT class="maininput" NAME="$name" TYPE="file">
-<BR>
-<A HREF="../examples/sample-kabat.seq"><B>Sample</B></A> DNA database.
+<br />
+<div id="upload_fasta_div">
+  <input class="maininput" name="$name" type="file">
+  <a onclick="clearFileInputField('upload_fasta_div')" href="javascript:noAction();"><b>Clear</b></a>
+</div>
+<br />
+<a href="../examples/sample-kabat.seq"><b>Sample</b></a> DNA database.
   }; # end quote
 
   return($content);
@@ -993,28 +1038,31 @@ sub make_upload_sequences_field {
   ) = @_;
 
   my $content = qq {
-<BR>
+<br />
 <!-- sequences fields -->
-Please enter the <A HREF="$seq_doc">
-<B>sequences</B></A> which you believe share one or more
-<BR>
-motifs.  The sequences may contain no more than <B>$maxsize</B>
-<A HREF="$alpha_doc"><B>characters</B></A>
-<BR>
-total in any of a large number of <A HREF="$format_doc"><B>formats</B></A>. 
-<BR>
-<BR>
-Enter the <A HREF="$filename_doc"><B>name of a file</B></A>
+Please enter the <a href="$seq_doc">
+<b>sequences</b></a> which you believe share one or more
+<br />
+motifs.  The sequences may contain no more than <b>$maxsize</b>
+<a href="$alpha_doc"><b>characters</b></a>
+<br />
+total in any of a large number of <a href="$format_doc"><b>formats</b></a>. 
+<br />
+<br />
+Enter the <a href="$filename_doc"><b>name of a file</b></a>
 containing the sequences here: 
-<BR>
-<INPUT CLASS="maininput" NAME="$name1" TYPE="file">
-<BR>
-<B>or</B>
-<BR>
-the <A HREF="$paste_doc"><B>actual sequences</B>
-</A> here (<A HREF="$sample_file" target="$target"><B>Sample $sample_alphabet Input Sequences</B></A>): 
-<BR>
-<TEXTAREA NAME = "$name2" ROWS="5" COLS="60"></TEXTAREA>
+<br />
+<div id="upload_seqs_div">
+  <input class="maininput" name="$name1" type="file">
+  <a onclick="clearFileInputField('upload_seqs_div')" href="javascript:noAction();"><b>Clear</b></a>
+</div>
+<br />
+<b>or</b>
+<br />
+the <a href="$paste_doc"><b>actual sequences</b>
+</a> here (<a href="$sample_file" target="$target"><b>Sample $sample_alphabet Input Sequences</b></a>): 
+<br />
+<textarea name = "$name2" rows="5" cols="60"></textarea>
   }; # end quote
 } # make_upload_sequences_field
 
@@ -1024,15 +1072,18 @@ the <A HREF="$paste_doc"><B>actual sequences</B>
 # Values may be comma-separated "v1,v2"; v1 is printed.
 #
 sub make_radio_field {
-  my ($text, $name, $checked, @values) = @_;
-  my $content = $text;
+  my ($text, $name, $checked, $values, $indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $content = $indent.$text."\n";
 
-  foreach $value (@values) {
+  foreach $value (@$values) {
     ($v1, $v2) = split(/,/, $value); 
     if ($v2 eq $checked) {
-      $content .= "<INPUT CLASS='mainbutton' TYPE='RADIO' NAME='$name' VALUE='$v2' CHECKED> $v1\n";
+      $content .= $indent."<input class=\"mainbutton\" type=\"radio\" name=\"$name\" value=\"$v2\" checked=\"checked\" > $v1\n";
     } else {
-      $content.= "<INPUT CLASS='mainbutton' TYPE='RADIO' NAME='$name' VALUE='$v2'> $v1\n";
+      $content .= $indent."<input class=\"mainbutton\" type=\"radio\" name=\"$name\" value=\"$v2\" > $v1\n";
     }
   }
 
@@ -1054,18 +1105,18 @@ sub make_select_field {
     ($v1, $v2) = split(/,/, $value); 
     $v2 = $v1 unless $v2;
     if ($value eq $selected) {
-      $options .= "<OPTION SELECTED VALUE='$value'> $v2\n";
+      $options .= "<option selected value='$value'> $v2\n";
     } else {
-      $options .= "<OPTION VALUE='$value'> $v2\n";
+      $options .= "<option value='$value'> $v2\n";
     }
   }
 
   my $content = qq {
 <!-- $name select field -->
 $text
-<SELECT NAME='$name'>
+<select name='$name'>
 $options
-</SELECT>
+</select>
   }; # end quote
 
   return($content);
@@ -1075,16 +1126,20 @@ $options
 # print submit button, reset button, email contact
 #
 sub make_submit_button {
-  my ($value, $email_contact) = @_;
+  my ($value, $email_contact, $indent_lvl, $tab) = @_;
+  
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
 
-  my $content = qq {
-<!-- submit and reset buttons -->
-<CENTER>
-<INPUT TYPE="SUBMIT" NAME='target_action' VALUE="$value" onClick="return check(this.form)">
-&nbsp &nbsp &nbsp
-<INPUT TYPE="RESET" VALUE="Clear Input">
-</CENTER>
-  }; # end quote
+  my $indent = $tab x $indent_lvl;
+
+  my $content = 
+      $indent."<!-- submit and reset buttons -->\n".
+      $indent."<center>\n".
+      $indent.$tab."<input type=\"SUBMIT\" name=\"target_action\" value=\"$value\" onClick=\"return check(this.form)\">\n".
+      $indent.$tab."&nbsp; &nbsp; &nbsp;\n".
+      $indent.$tab."<input type=\"RESET\" value=\"Clear Input\">\n".
+      $indent."</center>\n";
 
   return($content);
 } # make_submit_button
@@ -1092,14 +1147,14 @@ sub make_submit_button {
 # 
 # make checkbox
 #
-# Note: $descr should include a </A> tag.
+# Note: $descr should include a </a> tag.
 #
 sub make_checkbox {
   my ($name, $value, $descr, $checked) = @_;
-  my ($check) = $checked ? " CHECKED" : "";
+  my ($check) = $checked ? " checked" : "";
 
   my $content = qq {
-<INPUT CLASS="mainbutton" TYPE="CHECKBOX" NAME="$name" VALUE="$value"$check>
+<input class="mainbutton" type="checkbox" name="$name" value="$value"$check>
 $descr
   }; # end quote
 
@@ -1113,13 +1168,13 @@ sub make_dna_only {
   my ($options) = @_;
 
   my $content = qq {
-<P>
-<CENTER>
-<B>DNA-ONLY OPTIONS</B>
-<BR>
+<p>
+<center>
+<b>DNA-ONLY OPTIONS</b>
+<br />
 (Ignored for protein searches)
-</CENTER>
-</P>
+</center>
+</p>
 $options
   }; # end quote
 
@@ -1127,27 +1182,27 @@ $options
 } # make_dna_only
 
 #
-# make the complete input fomr
+# make the complete input form
 #
 sub make_submission_form {
-  my ($header, $form_top, $required, $optional, $submit, $form_bottom, $tailer)  = @_;
-  my $content = qq {
-$header
-<!-- form body -->
-<BODY CLASS="body">
-$form_top
-<FIELDSET>
-<LEGEND>Data Submission Form</LEGEND>
-$required
-<P></P>
-$optional
-<P></P>
-$submit
-</FIELDSET>
-$form_bottom
-</BODY>
-$tailer
-  }; # end quote
+  my ($header, $form_top, $required, $optional, $submit, $form_bottom, $tailer, $indent_lvl, $tab)  = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $indent2 = $tab x 6;
+  my $content = 
+      $header.
+      $indent."<!-- form body -->\n".
+      $indent."<body class=\"body\">\n".
+      $form_top.
+      $indent.$indent2."<fieldset>\n".
+      $indent.$indent2.$tab."<legend>Data Submission Form</legend>\n".
+      $required.
+      $optional.
+      $submit.
+      $indent.$indent2."</fieldset>\n".
+      $form_bottom.
+      $tailer;
 
   return($content);
 } # make_submission_form
@@ -1161,10 +1216,10 @@ sub print_headers {
   print <<END;
 Content-type: text/html
 
-<HTML>
-  <TITLE> $program - Verification </TITLE>
-  <BODY BACKGROUND=\"../images/bkg.jpg\">
-    <HR>
+<html>
+  <title> $program - Verification </title>
+  <body background=\"../images/bkg.jpg\">
+    <hr />
 END
 } # print_headers
 
@@ -1186,15 +1241,15 @@ sub print_tailers {
       $booboo = "errors";
       $pronoun = "them";
     }
-    print "</B></OL>\n";
-    print "<B>There $tobe $NERRORS $booboo on the form.\n";
-    print "Please correct $pronoun and try again.</B>\n";
+    print "</b></ol>\n";
+    print "<b>There $tobe $NERRORS $booboo on the form.\n";
+    print "Please correct $pronoun and try again.</b>\n";
   }
 
   #
   # finish the response form
   #
-  print "<HR></BODY></HTML>";
+  print "<hr /></body></html>";
 } # print_tailers
 
 #
@@ -1227,11 +1282,11 @@ sub verify_opal_job {
     # print the response form
     print_headers($PROGRAM);
     print $verify;
-    print "You will also receive a confirming message at your email address: <B>$address</B>.";
+    print "You will also receive a confirming message at your email address: <b>$address</b>.";
   } else {
     my $code = $result->faultcode;
     my $errmsg = $result->faultstring;
-    &whine("Your job submission resulted in a fault.<br>  Code: $code<br>  Message: $errmsg<br>");   
+    &whine("Your job submission resulted in a fault.<br />  Code: $code<br />  Message: $errmsg<br />");   
   }
 
 } # verify_opal_job
@@ -1249,9 +1304,9 @@ sub make_verify_header {
   else {
     $activity_url = "$service_url/../dashboard?command=statistics";
   }
-  my $verify = "Your job id is: <B> $jobid </B> <BR>\n";
-  $verify .= "You can view your job results at: <A HREF=\"$query_url\">$query_url</A> <BR>";
-  $verify .= "You can view server activity <A HREF=\"$activity_url\">here</A>.<BR>";
+  my $verify = "Your job id is: <b> $jobid </b> <br />\n";
+  $verify .= "You can view your job results at: <a href=\"$query_url\">$query_url</a> <br />";
+  $verify .= "You can view server activity <a href=\"$activity_url\">here</a>.<br />";
   return($verify);
 } # make_verify_header
 
@@ -1265,10 +1320,10 @@ sub whine {
   if ($NERRORS == 0) {     
     print_headers($PROGRAM);
     print "
-      <H1>Error Report:</H1>       <HR>       <OL>
-      <B>
+      <h1>Error Report:</h1>       <hr />       <ol>
+      <b>
     ";   }
-  print "<LI><B>$msg<B>\n";
+  print "<li><b>$msg</b>\n";
   $NERRORS++;
 } # whine
 
@@ -1278,11 +1333,11 @@ sub whine {
 sub copy_stdout
 {
   open (F, "@_");
-  print "<PRE>";
+  print "<pre>";
   while (<F>) {
     print $_;
   }
-  print "</PRE>";
+  print "</pre>";
 } # copy_stdout
 
 #

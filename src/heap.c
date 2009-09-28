@@ -119,9 +119,8 @@ void *add_node_heap(
   // Check if node with same key already is in heap if we would add this node.
   // Don't add node to heap if one does. 
   if (heap->ht && ((i<=max) || (heap->compare(node, heap->node_list[1]) > 0))) {
-    int hash_value;
     node_key = heap->get_key(new);
-    if (hash_lookup_str(node_key, heap->ht, &hash_value)) return new;
+    if (hash_lookup_str(node_key, heap->ht)) return new;
   }
 
   // add nodes until the heap is full

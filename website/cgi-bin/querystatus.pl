@@ -96,7 +96,7 @@ Content-type: text/html
 <HTML>
 <HEAD>
 <META HTTP-EQUIV="Refresh" CONTENT="$refresh">
-<TITLE> MEME - Query Job Status </TITLE>
+<TITLE> MEME Suite - Query Job Status </TITLE>
 </HEAD>
 <BODY BACKGROUND=\"../images/bkg.jpg\">
 <HR>

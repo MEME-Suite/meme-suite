@@ -152,13 +152,11 @@ extern int main(
   for (i=0; i<6; i++) total_res[i] = 0;	/* total residues (per frame) */
 
   while (read_sequence(data_file, &sample_name, &id, &seq, &length)) {
-    int hash_value;			// dummy variable
-
     /* Skip weights */
     if (strcmp(sample_name, "WEIGHTS")==0) continue;
 
     if (print_duplicates) { /* ignore duplicate (same sample name) sequences */
-      if (hash_lookup_str(sample_name, ht_seq_names, &hash_value) != NULL) {
+      if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
 	fprintf(stderr, "Duplicate sequence: %s.\n", 
           sample_name);
 	/* free up unneeded space */

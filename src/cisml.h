@@ -749,6 +749,13 @@ void set_scanned_sequence_score(
 void clear_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence);
 
 /**********************************************************************
+  has_scanned_sequence_score
+
+  Does a scanned_sequence object have a score?
+**********************************************************************/
+BOOLEAN_T has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence);
+
+/**********************************************************************
   get_scanned_sequence_score
 
   Gets the score member from a cisml scanned_sequence object.

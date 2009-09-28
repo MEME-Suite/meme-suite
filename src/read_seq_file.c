@@ -105,9 +105,8 @@ extern SAMPLE *get_sample_by_name(
   char *sample_name
 )
 {
-  int hash_value;             // dummy
-  HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(sample_name, ht_seq_names, &hash_value);
-  return(hash_entry != NULL ? (SAMPLE *) hash_entry->value : NULL);
+  HASH_TABLE_ENTRY * hash_entry = hash_lookup_str(sample_name, ht_seq_names);
+  return(hash_entry != NULL ? (SAMPLE *) hash_get_entry_value(hash_entry) : NULL);
 } // get_sample_by_name
 
 /**********************************************************************/
@@ -200,8 +199,7 @@ extern DATASET *read_seq_file(
     }
 
     /* ignore duplicate (same sample name) sequences */ 
-    int hash_value;		// dummy
-    if (hash_lookup_str(sample_name, ht_seq_names, &hash_value) != NULL) {
+    if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
       fprintf(stderr, "Skipping sequence '%s'.\n", sample_name);
       myfree(sample_name);
       myfree(sample_de);
@@ -216,7 +214,6 @@ extern DATASET *read_seq_file(
     if (drand48() >= 1 - seqfrac) {
 
       HASH_TABLE_ENTRY *hash_entry; // needed to add pointer to sample
-      int hash_value;		// dummy
 
       /* create the sample */
       sample = create_sample(alpha, length, sample_name, sequence, sample_de, use_comp);
@@ -231,7 +228,7 @@ extern DATASET *read_seq_file(
         Resize(dataset->samples, dataset->n_samples + RCHUNK, SAMPLE *);
       }
       dataset->samples[dataset->n_samples++] = sample;
-      hash_entry = hash_lookup_str (sample_name, ht_seq_names, &hash_value);
+      hash_entry = hash_lookup_str (sample_name, ht_seq_names);
       if (!hash_entry) {
 	fprintf(stderr, "hash error: added sample ID then failed to find it in read_seq_file ()\n");
 	error = TRUE;

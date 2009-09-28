@@ -1439,10 +1439,9 @@ static SORT_SEQ *get_scores(
 	set flag if sequence is known positive and doing ROC 
       */
       if (kmotifs) {
-        int hash_value;     // dummy
-        if (hash_lookup(sample_name, 1, motif[0].ht, &hash_value) != NULL) {
+        if (hash_lookup(sample_name, 1, motif[0].ht) != NULL) {
 	  seq->known_pos = TRUE;
-        } else if (hash_lookup(sample_name, 0, motif[0].ht, &hash_value) != NULL) {
+        } else if (hash_lookup(sample_name, 0, motif[0].ht) != NULL) {
 	 /* skip sequences labeled col=0 in .tag file; "?/P" in Prosite */
 	  (*n_hits)--;
 	} else {

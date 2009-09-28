@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# create link to binary directory
+ln -s @BINARYDIR@ bin
+
 # get log file
 set logfile = @MEMELOGS@/glam2-log
 
@@ -45,7 +48,7 @@ cat > index.html << HERE
 <hr>
 <h2>GLAM2 Job $jobid</h2>
 <ul>
-<li>@BINARYDIR@/glam2 -Q -O . $embed -A '$address' -X '$description' $*</li>
+<li>glam2 -Q -O . $embed -A '$address' -X '$description' $*</li>
 $dtext
 </ul>
 <hr>
@@ -55,7 +58,7 @@ HERE
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
  
 # Run GLAM2
-@BINARYDIR@/glam2 -Q -O . $embed -A "'$address'" -X "'$description'" $*
+bin/glam2 -Q -O . $embed -A "'$address'" -X "'$description'" $*
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

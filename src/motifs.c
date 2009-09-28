@@ -71,7 +71,6 @@ extern int read_motifs (
   char *sequence;			/* sample from dataset */
   long length;				/* length of sample from dataset */
   int seq_no = 0;			/* number of sequences in dataset */
-  int hash_value;			// dummy
 
   /* create a hash table of sequence names */
   ht_seq_names = hash_create(DATA_HASH_SIZE);
@@ -83,7 +82,7 @@ extern int read_motifs (
     /* skip sequence if there was an error */
     if (length < 0) continue;
 
-    if (hash_lookup_str(sample_name, ht_seq_names, &hash_value) != NULL) {
+    if (hash_lookup_str(sample_name, ht_seq_names) != NULL) {
       /* printf("Duplicate sequence: %s\n", sample_name); */
       myfree(sample_name);
       myfree(id);
@@ -167,8 +166,8 @@ extern int read_motifs (
       seq_name[i] = '\0';			/* null terminate name */
      
       /* check that name is valid */
-      //if (!hash_lookup(seq_name, 0, ht_seq_names, &hash_value) != NULL) { 
-      if (hash_lookup_str(seq_name, ht_seq_names, &hash_value) == NULL) { 
+      //if (!hash_lookup(seq_name, 0, ht_seq_names) != NULL) { 
+      if (hash_lookup_str(seq_name, ht_seq_names) == NULL) { 
         if (seq != 0) {		/* don't worry about possibles */
           printf("sample `%s' in motif %d not in dataset\n", seq_name, nmotifs);
         }

@@ -13,7 +13,6 @@ use strict;
 # requires
 push(@INC, split(":", $ENV{'PATH'}));   # look in entire path
 require "motif2meme.pm";
-#require "motif2meme.pm.in";
 
 # Set up global variables.
 my $alph_type = 'DNA';
@@ -149,7 +148,10 @@ foreach $iupac_motif (@motif_strings) {
   @letters = split(//, $iupac_motif);
   $width = scalar @letters;
   $motifs{$motif_name} = {};
+  $motifs{$motif_name}->{name} = $motif_name;
+  $motifs{$motif_name}->{descr} = "";
   $motifs{$motif_name}->{width} = $width;
+  $motifs{$motif_name}->{num_seqs} = $num_seqs;
   $motifs{$motif_name}->{freqs} = {};
   $motif_freqs = $motifs{$motif_name}->{freqs};
 
@@ -175,51 +177,17 @@ foreach $iupac_motif (@motif_strings) {
   }
 } # convert motif to frequencies
 
-# Print the file MEME header.
-print("MEME version 3.0\n\n");
-print("ALPHABET= $alphabet\n\n");
-print("strands: + -\n\n") unless ($alph_type eq "PROTEIN");
-print(
-  "Background letter frequencies " .
-  "(from dataset with add-one prior applied):\n"
-);
-foreach my $residue (@residues) {
-  printf("%s %.5f ", $residue, $bg{$residue});
-}
-print "\n\n";
+# Print the MEME header
+print(&print_meme_header($alph_type, $alphabet, \@residues, \%bg));
 
 #
 # output each motif in MEME format
 #
 my $num_motifs = 0;
 for my $motif_name (sort keys %motifs) {
-
   $num_motifs++;
-  my $width = $motifs{$motif_name}->{width};
-  print(STDERR "Printing motif $motif_name.\n");
-
-  # get the text for the PSPM (and PSSM)
-  my $letter_prob = "letter-probability matrix: alength= $num_residues w= $width nsites= $num_seqs E= 0\n";
-  my $log_odds = "log-odds matrix: alength= $num_residues w= $width n= 0 bayes= 0 E= 0\n";
-  for (my $i = 0; $i < $width; $i++) {
-    foreach my $residue (@residues) {
-      my $freq = $motifs{$motif_name}->{freqs}->{$residue}->[$i];
-      my $val1 = sprintf("%10.6f", $freq);
-      $letter_prob .= "$val1 ";
-      my $val2 = sprintf("%10.6f", $freq > 0 ? log($freq/$bg{$residue}) / log(2.0) : -100);
-      $log_odds .= "$val2 ";
-    }
-    $letter_prob .= "\n";
-    $log_odds .= "\n";
-  }
-  $letter_prob .= "\n";
-  $log_odds .= "\n";
-
-  # Print the motif.
-  print("MOTIF $motif_name\n\n");
-  print("BL   MOTIF $motif_name width=$width seqs=$num_seqs\n");
-  if ($print_logodds) { print $log_odds; }
-  print $letter_prob;
+  my $motif_href = $motifs{$motif_name};
+  print(&print_meme_motif($motif_href, \%bg, \@residues, $print_logodds));
 }
 
 print(STDERR "Converted $num_motifs motifs.\n");

@@ -21,17 +21,19 @@
         <table summary="buttons" align="left" cellspacing="0">
           <tr>
             <td bgcolor="#00FFFF">
-              <a href='#database_and_motifs'><b>Dataset and Motifs</b></a>
+              <a href='#database_and_motifs'><b>Database and Motifs</b></a>
             </td>
             <td bgcolor="#DDFFDD">
               <a href="#sec_i"><b>High-scoring Motif Occurences</b></a>
             </td>
+<!--	diagrams and annotation not supported for fimo 
             <td bgcolor="#FFDDFF">
               <a href="#sec_ii"><b>Motif Diagrams</b></a>
             </td>
             <td bgcolor="#00FF00">
               <a href="#sec_iii"><b>Annotated Sequences</b></a>
             </td>
+-->
             <td bgcolor="#DDDDFF">
               <a href="#debugging_information"><b>Debugging Information</b></a>
             </td>
@@ -50,7 +52,9 @@
         <xsl:call-template name="annotations"/>
         -->
         <xsl:call-template name="debugging_information"/>
+        <!-- Buttons are pointless since there is only one section
         <xsl:call-template name="button_help"/>
+        -->
       </body>
     </html>
   </xsl:template>
@@ -227,7 +231,9 @@
     <table border="1">
       <thead>
         <tr>
+        <!-- Buttons not used now.
         <th>Links</th>
+        -->
         <th>Motif</th>
         <th>Sequence Name</th>
         <th>Start</th>
@@ -246,11 +252,18 @@
               <xsl:sort select="@score" data-type="number" order="descending"/>
               <xsl:variable name="seq_name" select="../@name"/>
               <tr>
+                <!-- make an Entrez link : under development
+                <xsl:if test="$alphabet = 'nucleotide'">nucleotide</xsl:if>
+                <span style="background-color: #DDDDFF;">
+                <a href="http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?db=nucleotide&cmd=Search&term={$seq_name}">E</a></span>
+                -->
+	        <!-- Buttons are pointless since only one section.
                 <td>
                 <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
                 <span style="background-color: #FFDDDD;"><a href="#annotation_{$seq_name}">A</a></span>
                 <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
                 </td>
+                -->
                 <td align="left">
                  <a name="occurrences_{$seq_name}"><xsl:value-of select="../../@name"/></a>
                 </td>
@@ -624,6 +637,8 @@
       This information can be useful in the event you wish to report a
       problem with the FIMO software.
     </p>
+    <hr />
+    <span style="background-color: #DDDDFF"><a href="#top_buttons"><b>Go to top</b></a></span>
 
   </xsl:template>
 
@@ -654,6 +669,8 @@
     <h3><a name="button_help">Button Help</a></h3>
     </center>
     <hr />
+    <span style="background-color: #DDDDFF">S</span>
+    Links to Entrez database at <a href="http://www.ncbi.nlm.nih.gov">NCBI</a>
     <span style="background-color: #DDDD88">S</span>
     Links to motif occurences table(<a href="#sec_i">SECTION I</a>)
     <br/>

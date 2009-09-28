@@ -6,12 +6,19 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# create link to binary directory
+ln -s @BINARYDIR@ bin
+
 # get log file
 set logfile = @MEMELOGS@/gomo-log
 
 # get the background
 set bkg = @MEMEDIR@/etc/bkg.jpg
 if -e $bkg cp $bkg .
+
+# get the path to databases
+ln -s @MEMEDB@/gomo_databases gomo_dbs
+set db_path = gomo_dbs
 
 #
 # Create an empty index file
@@ -27,44 +34,76 @@ cat > index.html << HERE
 <h2>GOMO Job $jobid</h2>
 HERE
 
+# get input arguments
+set options = ()
 set motifs = $1; shift
-set db = $1; shift
-set score_function = $1; shift
+set dbs = ()
+while ("$1" != "END_OF_DBS")
+  set dbs = ($dbs $1)
+  shift
+end
+# get rid of "END_OF_DBS" marker
+shift	
+
+# set main db
+set main_db = $dbs[1]
 
 echo "<h2>Input</h2><blockquote><ul>" >> index.html
 echo "<li> <a href='motifs'>Motifs</a> (input file)</li>" >> index.html
-echo "<li> database : $db </li></ul></blockquote><hr>" >> index.html
+#foreach db ($dbs)
+#  echo "<li> database : $db </li>" >> index.html
+#end
+echo "</ul></blockquote><hr>" >> index.html
 
 echo "<h2>Command</h2><blockquote>" >> index.html
-
-# append local databases
-set db = @MEMEDB@/gomo_databases/$db
 
 # set up the background file and number of sequences in 
 # the db file switches if those local files exist
 #
-set bfile = $db.bfile
+set bfile = $main_db.bfile
 
 # set up go term to sequence mapping
-set gomap = $db.csv
+set gomap = $main_db.csv
 
 # Get start time for log
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 # Run AMA
 echo "Scoring database sequences with given motifs using AMA <br>" >> index.html
-echo "<ul><li>@BINARYDIR@/ama --nostatus --verbosity 0 --scoring $score_function $motifs $db $bfile > ama.cisml</li></ul>" >> index.html
-@BINARYDIR@/ama --nostatus --verbosity 0 --scoring $score_function $motifs $db $bfile > ama.cisml
-set exe_status = $status
+echo "<ul>" >> index.html
+set i = 1
+set ama_files = ()
+foreach db ($dbs)
+  #set ama_file = ama_$i.cisml; @ i++
+  set ama_file = $db.cisml
+  set ama_files = ($ama_files $ama_file)
+  echo "<li>ama --pvalues --verbosity 1 $motifs $db $bfile > $ama_file</li>" >> index.html
+  bin/ama --pvalues --verbosity 1 $motifs $db_path/$db $db_path/$bfile > $ama_file
+  set exe_status = $status
+  if ($exe_status != 0) then
+    rm -f $ama_file
+    goto cleanup
+  endif
+end
+echo "</ul>" >> index.html
 
-if ($exe_status == 0)  gzip -c9 ama.cisml > ama.cisml.gz
-
-echo "Associating GO-terms using GOMO <br>" >> index.html
-echo "<ul><li>@BINARYDIR@/gomo $* --nostatus --oc ./ ama.cisml $gomap</li></ul></blockquote><hr>" >> index.html
 # Run GOMO on output of AMA and the go terms for the corresponding organism
-if ($exe_status == 0) @BINARYDIR@/gomo $* --verbosity 0 --nostatus --oc ./ ama.cisml $gomap
+echo "Associating GO-terms using GOMO <br>" >> index.html
+echo "<ul><li>gomo $* --nostatus --verbosity 1 --oc . $gomap $ama_files</li></ul></blockquote><hr>" >> index.html
+bin/gomo $* --nostatus --verbosity 1 --oc . $db_path/$gomap $ama_files
+set exe_status = $status
+if ($exe_status != 0) goto cleanup
 
-if ($exe_status == 0) rm ama.cisml
+# get the XSL file
+cp @APPCONFIGDIR@/gomo.xsl .
+
+#
+# come here on failure
+#
+cleanup:
+
+# unlink the db path
+rm $db_path
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
@@ -76,19 +115,23 @@ set submit = `cat submit_time_file`
 set email = `cat address_file`
 echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 
-cp @APPCONFIGDIR@/gomo.xsl .
 #
 # finish the index file
 #
 # Results section
-if (-s gomo.xml || -s gomo.html || -s gomo_species0.txt || -s ama.cisml) then
+if (-s gomo.xml || -s gomo.html || -s gomo_species0.txt || -s ama_1.cisml) then
   echo "<h2>Results</h2><blockquote><ul>" >> index.html
   if (-s gomo.html) echo "<li> <a href='gomo.html'>GOMO output as HTML</a> </li>" >> index.html
-  if (-s gomo_species0.txt) echo "<li> <a href='gomo_species0.txt'>GOMO output as plain text</a> </li>" >> index.html
   if (-s gomo.xml) echo "<li> <a href='gomo.xml'>GOMO output as XML</a> </li>" >> index.html
   if (-s gomo.xsl) echo "<li> <a href='gomo.xsl'>XSLT Stylsheet for converting GOMO XML to HTML.</a> </li>" >> index.html
-  if (-s ama.cisml.gz) echo "<li> <a href='ama.cisml.gz'>AMA output as XML (gzip compressed)</a> </li>" >> index.html
-  if (-s sequences) echo "<li> <a href='sequences'>input sequences</a> </li>" >> index.html
+  set i = 1
+  foreach ama_file ($ama_files)
+    set db = $dbs[$i]; @ i++
+    if (-s $ama_file) then
+      gzip $ama_file
+      echo "<li> <a href='$ama_file.gz'>AMA output for $db as XML (gzip compressed)</a> </li>" >> index.html
+    endif
+  end
   echo "</ul></blockquote><hr>" >> index.html
 endif 
 

@@ -36,6 +36,7 @@ MEME_FILES = \
   help_distribution.html \
   help_email.html \
   help_format.html \
+  help_multiple_genomes.html \
   help_sequences.html \
   help_width.html \
   intro.html \

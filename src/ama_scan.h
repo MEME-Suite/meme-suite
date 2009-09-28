@@ -46,6 +46,8 @@ void ama_sequence_scan(
   PSSM_PAIR_T* pssm_pair,       // the pos/neg pssms (IN)  
   int scoring,                  // AVG_ODDS or MAX_ODDS (IN)
   BOOLEAN_T pvalues,            // compute p-values
+  int last,			// use only the last <n> positions,
+				// specify 0 to use all positions (IN)
   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ); 
 #endif /* AMA_SCAN_H_ */

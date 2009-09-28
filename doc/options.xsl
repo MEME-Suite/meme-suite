@@ -250,6 +250,14 @@
     By default the maximum allowed length is 250000000.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='last']">
+    <code>--last<code><i>&lt;max&gt;</i></code></code>
+    -Use only scores of (up to) last &lt;n&gt; sequence
+    positions to compute AMA. If the sequence is shorter
+    than this value the entire sequence is scored. If the
+    motif is longer than this value it will not be scored. 
+  </xsl:template>
+
   <xsl:template match="command-option[@name='max-stored-scores']">
     <code>--max-stored-scores <code><i>&lt;max&gt;</i></code></code>
     - Set the maximum number of scores that will be stored.
@@ -415,7 +423,7 @@
   <xsl:template match="command-option[@name='oc']">
     <code>--oc <i>&lt;dir name&gt;</i></code>
     - Specifies the output directory.
-    If the directory alreay exists, the contents will be overwritten.
+    If the directory already exists, the contents will be overwritten.
   </xsl:template>
 
   <xsl:template match="command-option[@name='order']">
@@ -811,19 +819,41 @@
 	This option is ignored if max-odds scoring is used.
   </xsl:template>
 
+  <xsl:template match="command-option[@program='gomo' and @name='text']">
+    <code>--text</code>
+      - Output in tab separated values format to standard out. 
+        Will not create an output directory or files.
+  </xsl:template>
   <xsl:template match="command-option[@program='gomo' and @name='gs']">
-  <code>--gs <i>&lt;n&gt;</i></code>
+  <code>--gs</code> 
     - Indicates that gene scores contained in the cisml file should be 
-        used for the calculations. The gene <i>p</i>-values are used per default.        
+        used for the calculations. The default is to use the gene <i>p</i>-values.        
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='gomo' and @name='shuffle_scores']">
+  <code>--shuffle_scores <i>&lt;n&gt;</i></code>
+  - Number of times to shuffle the sequence = score assignment and use the shuffled
+      scores to generate empirical p-values.
   </xsl:template>
   
-  <xsl:template match="command-option[@program='gomo' and @name='score-E-thresh']">
-  <code>--score-E-thresh <i>&lt;n&gt;</i></code>
+  <xsl:template match="command-option[@program='gomo' and @name='score_E_thresh']">
+  <code>--score_E_thresh <i>&lt;n&gt;</i></code>
     - Threshold used on the gene score <i>E</i>-values above which all 
         <i>E</i>-values become maximal in order to reduce the impact of noise. 
         Subsequently, this results in all genes having <i>E</i>-values above 
         the threshold to obtain the same rank in the ranksum statistics.
         The threshold will be ignored when gene scores are used (--gs).         
   </xsl:template>
-  
+
+  <xsl:template match="command-option[@program='gomo' and @name='t']">
+  <code>--t <i>&lt;n&gt;</i></code>
+    - Threshold used on the q-values above which results are not considered significant and
+    subsequently will not be reported. Defaults to 0.05 . To show all results use a value of 1.0 .
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='gomo' and @name='min_gene_count']">
+  <code>--min_gene_count <i>&lt;n&gt;</i></code>
+    - Filter out GO-terms which are annotated with less genes. Defaults to 1 which shows all results.
+  </xsl:template>
+
 </xsl:stylesheet>

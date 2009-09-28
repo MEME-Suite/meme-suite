@@ -172,6 +172,7 @@ if ($db ne "UPSTREAM") {		# use ftp
     }
   }
 } else {			# use RSAT web services
+  $prot = 'no';
   my $soap=MyInterfaces::RSATWebServices::RSATWSPortType->new();
   my $server = "http://$host";
   # get supported organisms

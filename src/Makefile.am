@@ -113,8 +113,12 @@ meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 meme_bin_SOURCES = \
   alphabet.h \
   alphabet.c \
+  array-list.c \
+  array-list.h \
   banner.c \
   banner.h \
+  binary-search.c \
+  binary-search.h \
   branching_search.c \
   calculate_p_y.c \
   calculate_p_y.h \
@@ -132,6 +136,8 @@ meme_bin_SOURCES = \
   init.c  \
   justlike.c \
   likelihood.c \
+  linked-list.c \
+  linked-list.h \
   llr.c \
   llr.h \
   logodds.c \
@@ -146,6 +152,8 @@ meme_bin_SOURCES = \
   meme-print-html.c \
   meme-print-html.h \
   meme_util.c \
+  merger.c \
+  merger.h \
   message.c \
   message.h \
   motifs.c \
@@ -162,6 +170,8 @@ meme_bin_SOURCES = \
   pssm-distr.h \
   read_seq_file.c \
   read_seq_file.h \
+	red-black-tree.c \
+	red-black-tree.h \
   regress.c \
   regress.h \
   seed.c \
@@ -410,8 +420,12 @@ libmetameme_la_SOURCES = \
   alignment.h \
   alphabet.c \
   alphabet.h \
+  array-list.c \
+  array-list.h \
   beadstring-xml.c \
   beadstring-xml.h \
+  binary-search.c \
+  binary-search.h \
   build-hmm.c \
   build-hmm.h \
   cisml.c \
@@ -434,10 +448,14 @@ libmetameme_la_SOURCES = \
   gendb.h \
   karlin.c \
   karlin.h \
+  linked-list.c \
+  linked-list.h \
   log-hmm.c \
   log-hmm.h \
   match.c \
   match.h \
+  merger.c \
+  merger.h \
   metameme.c \
   metameme.h \
   mhmm.c \
@@ -464,6 +482,8 @@ libmetameme_la_SOURCES = \
   ranksum_test.h \
   read-mhmm.c \
   read-mhmm.h \
+	red-black-tree.c \
+	red-black-tree.h \
   scored-sites.c \
   scored-sites.h \
   seq.c \

@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# create link to binary directory
+ln -s @BINARYDIR@ bin
+
 # get log file
 set logfile = @MEMELOGS@/mast-log
 
@@ -36,9 +39,13 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 set motifs = $1; shift
 set db = $1; shift
 
-# append the local database path unless DB is an uploaded database
 #
-if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
+# set link to database directory unless using uploaded DB
+# 
+if ($db != "uploaded_db") then
+  ln -s @MEMEDB@/fasta_databases data
+  set db = data/$db
+endif
 
 #
 # set up the background file and number of sequences in 
@@ -52,11 +59,11 @@ if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 #
 # run MAST 
 #
-echo "<ul><li>@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt</li></ul><hr>" >> index.html
+echo "<ul><li>mast $motifs $db $bfile $* $nseqs -text -nostatus -stdout > mast.txt</li></ul><hr>" >> index.html
 #
-eval "@BINARYDIR@/mast $motifs $db $* $nseqs $bfile -text -nostatus -stdout > mast.txt"
+eval "bin/mast $motifs $db $bfile $* $nseqs -text -nostatus -stdout > mast.txt"
 # Create html output
-if ($status == 0) @BINARYDIR@/mast2html < mast.txt > mast.html
+if ($status == 0) bin/mast2html < mast.txt > mast.html
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

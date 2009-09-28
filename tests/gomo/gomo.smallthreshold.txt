@@ -1,12 +1,2 @@
-# GOMO 4.2.0
-# Motif accession number 	GO-ID	E-value	q-value	GO description
-# species 0
-HSF1	GO:0006598	1.992e-03	9.960e-04	biological_process: polyamine catabolic process
-HSF1	GO:0000280	6.698e-01	3.349e-01	biological_process: nuclear division
-# 2 total go-terms out of 2 satisfying E <= 10 for motif HSF1 
-RPN4	GO:0000280	1.992e-03	9.960e-04	biological_process: nuclear division
-RPN4	GO:0006598	1.164e-02	5.820e-03	biological_process: polyamine catabolic process
-# 2 total go-terms out of 2 satisfying E <= 10 for motif RPN4 
-THI2	GO:0000280	8.166e-02	4.083e-02	biological_process: nuclear division
-THI2	GO:0006598	5.224e-01	2.612e-01	biological_process: polyamine catabolic process
-# 2 total go-terms out of 2 satisfying E <= 10 for motif THI2 
+RPN4	GO:0000280	9.960e-04	4.762e-02	4.762e-02
+RPN4	GO:0006598	5.820e-03	4.762e-02	4.762e-02

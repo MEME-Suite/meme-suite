@@ -375,8 +375,7 @@ static void consider_seed (
   if (strcmp(init_str, candidate_seed) == 0) {
     seed_is_novel = FALSE;
   }
-  int hash_value; // dummy: required by stupid hash_lookup interface.
-  if (hash_lookup_str(candidate_seed, evaluated_seed_ht, &hash_value) != NULL) {
+  if (hash_lookup_str(candidate_seed, evaluated_seed_ht) != NULL) {
     seed_is_novel = FALSE;
   }
 

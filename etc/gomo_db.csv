@@ -1,8 +1,9 @@
-# <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
+# <db_base_name>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<prom_start>,<prom_stop>[,comp_db_name,db_long_name]
 ,,,,-----Upstream Sequences-----,,,
-ecolik12_operon_500_full,no,yes,yes,E.coli K12 (500 bps upstream of the first gene in the operon),Upstream sequence (-500) for <I>E.coli K12</I>,-500,0
+bacteria_escherichia_coli_k12_1000_199,no,yes,yes,E.coli K12 (1000 bps upstream of the first gene in the operon 200 bps downstream),Upstream sequence (-1000 to 199) for <I>E.coli K12</I>,-1000,199,bacteria_escherichia_coli_ctf073_1000_199,E.coli CTF073,bacteria_salmonella_enterica_typhi_ty2_1000_199,Salmonella enterica serovar Typhi Ty2,bacteria_yersinia_pestis_co92_1000_199,Yersinia pestis CO92
 drosophila_default,no,yes,yes,Drosophila Melanogaster (3000 bps upstream),Upstream sequences (-3000) for <I>Drosophila melanogaster</I>.,-3000,0
 gallus_default_full_rsat,no,yes,yes,Gallus Gallus (2000 bps upstream),Upstream sequences (-2000) for <I>Gallus Gallus</I>.,-2000,0
-mus_musculus_2000,no,yes,yes,Mus musulus (2000 bps upstream),Upstream sequences (-2000) for <I>Mus musulus</I>.,-2000,0
-scerevisiae_750_full,no,yes,yes,S.cerevisiae (750 bps upstream),Upstream sequences (-750) for <I>S.cerevisiae</I>.,-750,0
+mammal_homo_sapiens_1000_199,no,yes,yes,Homo sapiens (1000 bps upstream 200 bps downstream),Upstream sequences (-1000 to 199) for <I>Homo sapiens</I>.,-1000,199,mammal_mus_musculus_1000_199,Mus musculus (Mouse),mammal_canis_familiaris_1000_199,Canis familiaris (Dog),mammal_equus_caballus_1000_199,Equus caballus (Horse)
+mus_musculus_2000,no,yes,yes,Mus musculus (2000 bps upstream),Upstream sequences (-2000) for <I>Mus musculus</I>.,-2000,0
+yeast_scerevisiae_1000_199,no,yes,yes,S.cerevisiae (1000 bps upstream 200 bps downstream),Upstream sequences (-1000 to 199) for <I>S.cerevisiae</I>.,-1000,199,yeast_sbayanus_1000_199,S. bayanus,yeast_smikatae_1000_199,S. mikatae,yeast_sparadoxus_1000_199,S. paradoxus
 spombe_default_full,no,yes,yes,S.pombe (800 bps upstream),Upstream sequences (-800) for <I>S.pombe</I>.,-800,0

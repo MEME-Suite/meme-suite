@@ -1153,7 +1153,7 @@ void print_tomtom_xml_header(
       " The q-value is the estimated false discovery rate if the occurrence"
       " is accepted as significant."
       " See Storey JD, Tibshirani R. Statistical significance for genome-wide studies."
-      " <i>Proc. Natl Acad. Sci. USA (2003) 100:9440–9445</i>"
+      " <i>Proc. Natl Acad. Sci. USA (2003) 100:9440--9445</i>"
       "</td></tr>\n",
     query_filename,
     target_filename,
@@ -1298,7 +1298,7 @@ int main(int argc, char *argv[])
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 14;     // Must be updated if list below is
+  int option_count = 15;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"query", REQUIRED_VALUE},
     {"target", REQUIRED_VALUE},
@@ -1313,6 +1313,7 @@ int main(int argc, char *argv[])
     {"target-pseudo", OPTIONAL_VALUE},
     {"query-url", OPTIONAL_VALUE},
     {"target-url", OPTIONAL_VALUE},
+    {"verbosity", REQUIRED_VALUE},
     {"column-scores", OPTIONAL_VALUE}
   };
 
@@ -1336,6 +1337,7 @@ int main(int argc, char *argv[])
   strcat(usage, "     -text\t\t\toutput in text format (default is HTML)\n");
   strcat(usage, "     -query-url <string>\tformat string for links to query motifs\n\t\t\t\tdefault: none\n");
   strcat(usage, "     -target-url <string>\tformat string for links to target motifs\n\t\t\t\tdefault: none\n");
+  strcat(usage, "     -verbosity [1|2|3|4]\tdefault: %d\n");
   // The "--column-scores <file>" option is undocumented -- developers only.
   strcat(usage, "\n");
 
@@ -1408,12 +1410,14 @@ int main(int argc, char *argv[])
       query_url_format = option_value;
     } else if (strcmp(option_name, "target-url") == 0) {
       target_url_format = option_value;
+    } else if (strcmp(option_name, "verbosity") == 0) {
+      verbosity = atoi(option_value);
     } else if (strcmp(option_name, "column-scores") == 0) {
       columnwise_scores_filename = option_value;
     }
   }
   if ((query_filename == NULL)||(target_filename == NULL)) {
-    fprintf(stderr, usage, DEFAULT_QUERY_PSEUDO, DEFAULT_QUERY_PSEUDO);
+    fprintf(stderr, usage, DEFAULT_QUERY_PSEUDO, DEFAULT_QUERY_PSEUDO, NORMAL_VERBOSE);
     exit(EXIT_FAILURE);
   }
   if (text_only == TRUE) {
@@ -1424,7 +1428,7 @@ int main(int argc, char *argv[])
     if (output_dirname == default_output_dirname) {
       clobber = TRUE;
     }
-    if (create_output_directory(output_dirname, clobber, TRUE)) {
+    if (create_output_directory(output_dirname, clobber, (verbosity >= NORMAL_VERBOSE))) {
       // Failed to create output directory.       
       die("Unable to create output directory %s.\n", output_dirname);
     }
@@ -1868,6 +1872,7 @@ int main(int argc, char *argv[])
 
       // Check q-value threshold.
       if (my_match->qvalue <= q_thresh) {
+         total_matches++;
 
 	// Print text output.
 	fprintf(text_output,

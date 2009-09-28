@@ -10,8 +10,8 @@ use LWP::UserAgent;
 use HTTP::Request;
 use HTTP::Response;
 
-my $server = 'http://rsat.scmbb.ulb.ac.be/rsat/web_services';
-my $rsat_lib_url = 'http://rsat.scmbb.ulb.ac.be/rsat/web_services/WSDL_2';
+my $server = 'http://rsat.ulb.ac.be/rsat/web_services';
+my $rsat_lib_url = 'http://rsat.ulb.ac.be/rsat/web_services/RSATWS.wsdl';
 
 
 ################################################################################
@@ -288,7 +288,7 @@ sub update_file($$$) {
       if ($type eq "p") {
         `@MEMEDIR@/bin/fasta-get-markov -p < $dest > $dest.bfile 2> /dev/null`;
       } else {
-        `@MEMEDIR@/bin/fasta-get-markov -norc -m 5< $dest > $dest.bfile 2> /dev/null`;
+        `@MEMEDIR@/bin/fasta-get-markov -norc -m 5 < $dest > $dest.bfile 2> /dev/null`;
       }
     } else {
       # remove the temporary file if we failed
@@ -442,8 +442,13 @@ foreach $_ (@lines) {
   #chomp;
   my @words = split /,/;
   my $len = @words;
+  next if ($words[0] eq "");	# skip header lines
   if ($len != 8) {
-    print STDERR "Missing fields in line $line_number of db names file ($len of 8 found)\n";
+    if ($len < 8) {
+      print STDERR "Missing fields in line $line_number of db names file ($len of 8 found)\n";
+    } else {
+      print STDERR "Extra fields in line $line_number of db names file ($len of 8 found)\n";
+    }
     print STDERR "Line is: $_\n";
     print STDERR "No action taken.\n";
     next;

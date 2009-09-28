@@ -20,7 +20,26 @@
 #define two24 	8388610			/* 2**24 */
 #define DUMMY_INT 0                     /* The dummy value */
 
+// Structures
+struct hash_table_entry {
+  char *key1;			/* character key */
+  int key2;				/* integer key */
+  int hash_value;		// hash value of <keq1, key2>
+  void* value;			/* the value assigned to a key (optional)*/
+  HASH_TABLE_ENTRY *next;	/* link to collision list */
+  HASH_TABLE_ENTRY *prev;	/* backward link in collision list */
+};
+
+struct hash_table {
+  int n;			/* number of bins in hash table */
+  int n_entries;                /* total number of entries in the hash table */
+  HASH_TABLE_ENTRY **table;	/* array of entry pointers */
+};
+
 // Functions
+
+// Prototype for internal hash lookup function
+HASH_TABLE_ENTRY *hash_lookup_internal(char *key1, int key2, HASH_TABLE ht, int *hash_value);
 
 /**********************************************************************/
 /*
@@ -259,7 +278,7 @@ BOOLEAN hash_insert_value(
   HASH_TABLE_ENTRY *hte;
   int hash_value;
 
-  if ((hte = hash_lookup(key1, key2, ht, &hash_value)) == NULL) {
+  if ((hte = hash_lookup_internal(key1, key2, ht, &hash_value)) == NULL) {
     /* make a hash-table entry */
     hte = (HASH_TABLE_ENTRY *) mymalloc(sizeof(HASH_TABLE_ENTRY));
     hte->key1 = (char *) mymalloc (strlen(key1) + 1);
@@ -306,7 +325,7 @@ BOOLEAN hash_remove(
   HASH_TABLE_ENTRY *hte;
   int hash_value;
 
-  if ((hte = hash_lookup(key1, key2, ht, &hash_value)) != NULL) {
+  if ((hte = hash_lookup_internal(key1, key2, ht, &hash_value)) != NULL) {
 
     // delete the entry from the table
     if (hte->prev == NULL) {		// at head of list
@@ -355,7 +374,7 @@ BOOLEAN hash_remove_str(
 
 /**********************************************************************/
 /*
-	hash_lookup
+	hash_lookup_internal
 
 	Look up a <string, int> item in a hash table.
 
@@ -364,7 +383,7 @@ BOOLEAN hash_remove_str(
 	Returns ptr to entry if the item is present, NULL otherwise.
 */
 /**********************************************************************/
-HASH_TABLE_ENTRY *hash_lookup(
+HASH_TABLE_ENTRY *hash_lookup_internal(
   char *key1,			/* character key */
   int key2,			/* integer key */
   HASH_TABLE ht,		/* the hash table */
@@ -385,6 +404,24 @@ HASH_TABLE_ENTRY *hash_lookup(
 
 /**********************************************************************/
 /*
+	hash_lookup
+
+	Look up a <string, int> item in a hash table.
+
+	Returns ptr to entry if the item is present, NULL otherwise.
+*/
+/**********************************************************************/
+HASH_TABLE_ENTRY *hash_lookup(
+  char *key1,			/* character key */
+  int key2,			/* integer key */
+  HASH_TABLE ht		/* the hash table */
+)
+{
+  int hash;
+  return hash_lookup_internal(key1, key2, ht, &hash);
+}
+/**********************************************************************/
+/*
 	hash_lookup_str
 
 	Look up a <string, int> item in a hash table, where the int
@@ -392,15 +429,13 @@ HASH_TABLE_ENTRY *hash_lookup(
         of a <string> item will be detected, as long as they have only
         used "hash_insert_str" to insert strings.
 
-	Returns hash value of item in hash_value.
-
 	Returns ptr to entry if the item is present, NULL otherwise.
 */
 /**********************************************************************/
 HASH_TABLE_ENTRY *hash_lookup_str(
   char *key1,			/* character key */
-  HASH_TABLE ht,		/* the hash table */
-  int *hash_value		// hash value of key
+  HASH_TABLE ht		/* the hash table */
 ) {
-  return hash_lookup(key1, DUMMY_INT, ht, hash_value);
+  int hash;
+  return hash_lookup_internal(key1, DUMMY_INT, ht, &hash);
 }

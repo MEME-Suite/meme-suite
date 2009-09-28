@@ -89,6 +89,22 @@ RSD_T *get_ranksum_dataset(
 	int size 			/* the size of sample set  */
 );
 
+/*********************************************************************
+  get_ranksum_dataset2()
+ 
+  As above except uses accessor functions to allow copying of the
+  samples and groups so you don't have to specially copy your data 
+  into arrays of double and boolean.
+ 
+ ********************************************************************/
+RSD_T *get_ranksum_dataset2(
+	void* samples,  	/* the sample set */
+  double (*get_sample)(const void*, int), /* sample accessor */
+	void* group,	/* set of the group each samples belongs to */
+  BOOLEAN_T (*get_group)(const void*, int), /* group accessor */
+	int size 			/* the size of sample set  */
+);
+
 /**********************************************************************
   run_ranksum_test()
 

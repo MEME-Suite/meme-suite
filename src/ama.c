@@ -26,6 +26,7 @@
 #include <math.h>
 #include <ctype.h>
 #include <time.h>
+#include <errno.h>
 #include "matrix.h"
 #include "alphabet.h"
 #include "cisml.h"
@@ -119,12 +120,13 @@ int main(int argc, char *argv[]) {
   clock_t c0, c1; /* measuring cpu_time */
   CISML_T *cisml;
   int i;
+  int last = 0;
 
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 10;
+  const int num_options = 11;
   cmdoption const motif_scan_options[] = {
     { "i-format", REQUIRED_VALUE },
     { "max-seq-length", REQUIRED_VALUE },
@@ -135,7 +137,8 @@ int main(int argc, char *argv[]) {
     { "o-format", REQUIRED_VALUE },
     { "scoring", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE },
-    { "gcbins", REQUIRED_VALUE }
+    { "gcbins", REQUIRED_VALUE },
+    { "last", REQUIRED_VALUE }
   };
 
   int option_index = 0;
@@ -162,6 +165,8 @@ int main(int argc, char *argv[]) {
     "     --verbosity [1|2|3|4]\t\tControls amount of screen output (default: %d)\n"
     "     --max-seq-length <int>\t\tSet the maximum length allowed for \n"
     "       \t\t\t\t\tinput sequences. (default: %d)\n"
+    "     --last <int>\t\t\tUse only scores of (up to) last <n> sequence \n"
+    "       \t\t\t\t\tpositions to compute AMA.\n"
     "\n";
 
   // Parse the command line.
@@ -226,6 +231,23 @@ int main(int argc, char *argv[]) {
 		    input_format = TAMO_FORMAT;
 	    else if (strcmp(option_value, "meme") == 0)
 		    input_format = MEME_FORMAT;
+    }
+    else if (strcmp(option_name, "last") == 0) {
+      int i = 0;
+      if (option_value[0] == '-') ++i;
+      while (option_value[i] != '\0') {
+        if (!isdigit(option_value[i])) {
+          die("Specified parameter 'last' contains non-numeric characters.\n");
+        }
+        ++i;
+      }
+      last = atoi(option_value);
+      if (errno != 0) {
+        die("Specified parameter 'last' could not be parsed as a number as:\n%s\n",strerror(errno));
+      }
+      if (last < 0) {
+        die("Specified parameter 'last' had negative value (%d) when only postive or zero values are allowed \n", last);
+      }
     }
   }
 
@@ -344,6 +366,13 @@ int main(int argc, char *argv[]) {
   if (open_file(fasta_filename, "r", FALSE, "FASTA", "sequences", &fasta_file) == 0) {
     die("Couldn't open the file %s.\n", fasta_filename);
   }
+  if (verbosity >= NORMAL_VERBOSE) {
+    if (last == 0) {
+      fprintf(stderr, "Using entire sequence\n");
+    } else {
+      fprintf(stderr, "Limiting sequence to last %d positions.\n", last);
+    }
+  }
 
   /**************************************************************
    * Read in all sequences and score with all motifs
@@ -355,6 +384,12 @@ int main(int argc, char *argv[]) {
 
     char* seq_name = get_seq_name(sequence);
     int seq_len = get_seq_length(sequence);
+    int scan_len;
+    if (last != 0) {
+      scan_len = last;
+    } else {
+      scan_len = seq_len;
+    }
 
     // Get the GC content of the sequence if binning p-values by GC
     // and store it in the sequence object.
@@ -382,24 +417,24 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Using motif %s of width %d.\n", motif_id, motif->length);
       }
       if ((selected_motifs == NULL) || (have_string(bare_motif_id, selected_motifs) == TRUE)) {
-	if (verbosity >= HIGHER_VERBOSE) {
-	  fprintf(stderr, "Scanning %s sequence with length %d with motif %s with length %d.\n",
-	    seq_name, seq_len, motif_id, motif->length);
-	}
-	// check if sequence has sufficient length for the motif
-	if (seq_len < motif->length) {
-	  fprintf(stderr, "%s too short for motif %s. Skipping!\n", seq_name, motif_id);
-	  continue;
-	}
+        if (verbosity >= HIGHER_VERBOSE) {
+          fprintf(stderr, "Scanning %s sequence with length %d "
+              "abbreviated to %d with motif %s with length %d.\n",
+              seq_name, seq_len, scan_len, motif_id, motif->length);
+        }
+        // check if scanned component of sequence has sufficient length for the motif
+        if (scan_len < motif->length) {
+          fprintf(stderr, "%s too short for motif %s. Skipping!\n", seq_name, motif_id);
+          continue;
+        }
+        // Create a scanned_sequence record and save it in the pattern.
+        SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
+        set_scanned_sequence_length(scanned_seq, scan_len);
 
-	// Create a scanned_sequence record and save it in the pattern.
-	SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
-	set_scanned_sequence_length(scanned_seq, seq_len);
-
-	// scan the sequence using average/maximum motif affinity
-	ama_sequence_scan(sequence, pssm_pairs[motif_index], scoring, pvalues, scanned_seq);
+        // scan the sequence using average/maximum motif affinity
+        ama_sequence_scan(sequence, pssm_pairs[motif_index], scoring, pvalues, last, scanned_seq);
       } else {
-    	if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
+        if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }
     } // All motifs parsed
 

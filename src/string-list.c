@@ -433,38 +433,15 @@ static int score_compare
     return(-1);
   } else if (key1 > key2) {
     return(1);
-  } else if (string1 < string2) {
-    return(-1);
-  } else if (string1 > string2) {
-    return(1);
   }
-  return(0);
+  return(strcmp(string1, string2));
 }
 
 static int score_compare_reverse
   (const void * elem1,
    const void * elem2)
 {
-  const double key1 = ((FORQSORT_T *)elem1)->score;
-  const double key2 = ((FORQSORT_T *)elem2)->score;
-  const char* string1 = ((FORQSORT_T *)elem1)->string;
-  const char* string2 = ((FORQSORT_T *)elem2)->string;
-
-  if (key1 >= key2) {
-    return(-1);
-  } else {
-    return(1);
-  }
-  if (key1 > key2) {
-    return(-1);
-  } else if (key1 < key2) {
-    return(1);
-  } else if (string1 > string2) {
-    return(-1);
-  } else if (string1 < string2) {
-    return(1);
-  }
-  return(0);
+  return score_compare(elem2, elem1);
 }
 
 /*************************************************************************

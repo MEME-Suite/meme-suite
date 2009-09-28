@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# create link to binary directory
+ln -s @BINARYDIR@ bin
+
 # get log file
 set logfile = @MEMELOGS@/fimo-log
 
@@ -33,9 +36,13 @@ HERE
 set motifs = $1; shift
 set db = $1; shift
 
-# append the local database path unless DB is an uploaded database
 #
-if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
+# set link to database directory unless using uploaded DB
+# 
+if ($db != "uploaded_db") then
+  ln -s @MEMEDB@/fasta_databases data
+  set db = data/$db
+endif
 
 #
 # set up the background file and number of sequences in 
@@ -51,9 +58,9 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 #
 # run fimo 
 #
-echo "<ul><li>@BINARYDIR@/fimo $bfile $* $motifs $db </li></ul><hr>" >> index.html
+echo "<ul><li>fimo $bfile $* $motifs $db </li></ul><hr>" >> index.html
 #
-eval "@BINARYDIR@/fimo $bfile $* $motifs $db "
+eval "bin/fimo $bfile $* $motifs $db "
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

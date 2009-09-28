@@ -260,6 +260,52 @@ void add_ranksum_datapoint(
 }
 
 /**********************************************************************
+  get_ranksum_dataset2()
+
+  Creates a ranksum input data set that can be (re-)used with the
+  function run_ranksum_test() or run_ranksum_test_on_ordered_dataset()
+
+  Copies the list of samples and groups to the new data structure.
+  Calculates the (adjusted) rank of each score.
+
+  NOTE: The samples are expected to be sorted already. The arrays
+        of samples and groups have to be of the specified size and each
+        entry in group corresponds to the sample at the same index.
+**********************************************************************/
+RSD_T *get_ranksum_dataset2(
+	void* samples,  	/* the sample set */
+  double (*get_sample)(const void*, int), /* sample accessor */
+	void* group,	/* set of the group each samples belongs to */
+  BOOLEAN_T (*get_group)(const void*, int), /* group accessor */
+	int size 			/* the size of sample set  */
+){
+	assert(samples != NULL);
+	assert(group != NULL);
+	assert(size > 0);
+	int i;
+	// Create data structure 
+	RSD_T *dataset = allocate_and_init_ranksum_data(size);
+	// Fill data structure
+	for (i = 0; i < size; ++i) {
+		RSDP_T* datapoint = allocate_ranksum_datapoint(get_sample(samples, i), get_group(group, i));
+		add_ranksum_datapoint(dataset, datapoint);
+	}
+	// adjust rankings for same value elements
+	adjust_ranking(dataset);
+	return (dataset);
+}
+
+/*
+ * Internal functions to get items from arrays of type double and boolean
+ */
+inline double double_array_get(const void *array, int index) {
+  return ((double*)array)[index];
+}
+inline BOOLEAN_T boolean_array_get(const void *array, int index) {
+  return ((BOOLEAN_T*)array)[index];
+}
+
+/**********************************************************************
   get_ranksum_dataset()
 
   Creates a ranksum input data set that can be (re-)used with the
@@ -277,26 +323,8 @@ RSD_T *get_ranksum_dataset(
 	BOOLEAN_T* group,	/* set of the group each samples belongs to */
 	int size 			/* the size of sample set  */
 ){
-	assert(samples != NULL);
-	assert(group != NULL);
-	assert(size > 0);
-
-	int i;
-
-	/* Create data structure */
-	RSD_T *dataset = allocate_and_init_ranksum_data(size);
-
-	/* Fill data structure */
-	for (i=0;i<size;++i){
-		RSDP_T* datapoint = allocate_ranksum_datapoint(samples[i], group[i]);
-		add_ranksum_datapoint(dataset, datapoint);
-	}
-	// adjust rankings for same value elements
-	adjust_ranking(dataset);
-
-	return (dataset);
+	return get_ranksum_dataset2(samples, double_array_get, group, boolean_array_get, size);
 }
-
 /**********************************************************************
   ranksum_from_groups()
 

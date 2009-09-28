@@ -34,7 +34,7 @@ if (! $action) {
   print_form() unless $NERRORS;
 } else {
   run_query() unless $NERRORS;
-  system("chmod 0777 $out_dir/$res_dir/*"); # make all files deletable
+  system("chmod 0777 *"); # make all files deletable
 }
 
 ################################################################################
@@ -235,11 +235,20 @@ sub run_query {
   srand( time() ^ ($$ + ($$ << 15)) );
   my $random1 = int(rand(1) * 100000000);
   my $random2 = int(rand(1) * 100000000);
-  $res_dir = "tomtom_${random1}_${random2}";
-  mkdir "$out_dir/$res_dir";
-  chmod 0777, "$out_dir/$res_dir";
+  $res_dir = "$out_dir/tomtom_${random1}_${random2}";
+  mkdir "$res_dir";
+  chmod 0777, "$res_dir";
 
-  $final_out = "$out_dir/$res_dir/tomtom_web.html";
+  # change to the output directory
+  chdir($res_dir);
+
+  # create a link to tomtom
+  symlink("$bin_dir/tomtom", "tomtom");
+  symlink("$bin_dir/motif2meme.pm", "motif2meme.pm");
+  # create a link to the database
+  symlink("$db_dir/".$database[1], $database[1]);
+
+  $final_out = "tomtom_web.html";
 
   open OUT, ">$final_out";
   print OUT <<EOF
@@ -265,7 +274,7 @@ EOF
     $query = $example_query;
     $query_name = 'example_query';
   }
-  $jaspar = "$out_dir/$res_dir/$query_name.pfm";
+  $jaspar = "$query_name.pfm";
   open (OUT, ">$jaspar");
 
   # check query
@@ -279,15 +288,15 @@ EOF
   chmod 0777, "$jaspar";
 
   # Make meme formatted query
-  $meme = "$out_dir/$res_dir/query.meme";
-  $err = "$out_dir/$res_dir/jaspar2meme.err";
+  $meme = "query.meme";
+  $err = "jaspar2meme.err";
   $description =~ s/\s+/_/g;			# needed due to MEME BL format restrictions
-  $status = system("$bin_dir/jaspar2meme -pseudo 1e-6 -pfm -descr \'$description\' $out_dir/$res_dir 1> $meme 2> $err");
+  $status = system("$bin_dir/jaspar2meme -pseudo 1e-6 -pfm -descr \'$description\' . 1> $meme 2> $err");
   chmod 0777, "$meme";
   $error = `cat $err`; unlink "$err";
   if ($status) {
     &whine("An error occurred converting your motif to the proper format.<BR>
-      JASPAR2MEME returned: $error"
+      JASPAR2MEME returned: <pre>$error</pre>"
     );
     return(1);
   }
@@ -298,7 +307,7 @@ EOF
     whine("You must choose a motif database to search."); 
     return(1);
   }
-  $target_db = "-target $db_dir/$database[1]";
+  $target_db = "-target $database[1]";
   if ($database[6]) {
     $target_db .= " -target-url $database[6]";
   }
@@ -329,25 +338,24 @@ EOF
     ;
 
   print "<center><h2>TOMTOM Job Status Report</h2></center>\n";
-  print "<h2> Your results will be <a href='$final_out'> here</a>.<h2>\n";
-  #print "<pre>nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist -q-thresh $qthresh 2> $err\n</pre>";
+  print "<h2> Your results will be <a href='$res_dir/$final_out'> here</a>.<h2>\n";
   print "<p><h2>Running...</h2></p>\n";
 
   # run tomtom
-  $err = "$out_dir/$res_dir/tomtom.err";
-  $results = "$out_dir/$res_dir/tomtom.html";
-  $status = system("nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist -q-thresh $qthresh 2> $err");
+  $err = "tomtom.err";
+  $results = "tomtom.html";
+  $status = system("nice -n +19 ./tomtom -oc . -query $meme $target_db -dist $dist -q-thresh $qthresh -verbosity 1 2> $err");
   print "<h2>Done.</h2>\n";
   $error = `cat $err`; unlink "$err";
   if ($status) {
     print "<BR>An error occurred running TOMTOM.<BR>
-      TOMTOM returned: $error"
+      TOMTOM returned: <pre>$error</pre>"
   } else {
-    $status = system("mv -f $results $final_out >& $err");
+    $status = system("mv -f $results tomtom_web.html >& $err");
     $error = `cat $err`; unlink "$err";
     if ($status) {
       print "<BR>An error occurred in mv.<BR>
-	mv returned: $error"
+        mv returned: <pre>$error</pre>"
     }
   }
   print " </body> </html>\n";

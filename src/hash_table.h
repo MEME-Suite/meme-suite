@@ -24,22 +24,9 @@
 
 /* hash table entry */
 typedef struct hash_table_entry HASH_TABLE_ENTRY;
-struct hash_table_entry {
-  char *key1;			/* character key */
-  int key2;				/* integer key */
-  int hash_value;		// hash value of <keq1, key2>
-  void* value;			/* the value assigned to a key (optional)*/
-  HASH_TABLE_ENTRY *next;	/* link to collision list */
-  HASH_TABLE_ENTRY *prev;	/* backward link in collision list */
-};
 
 /* hash table */
 typedef struct hash_table *HASH_TABLE;
-struct hash_table {
-  int n;			/* number of bins in hash table */
-  int n_entries;                /* total number of entries in the hash table */
-  HASH_TABLE_ENTRY **table;	/* array of entry pointers */
-};
 
 // External Functions
 extern int get_num_entries(
@@ -109,14 +96,12 @@ BOOLEAN hash_remove(
 HASH_TABLE_ENTRY *hash_lookup(
   char *key1,		/* character key */
   int key2, 		/* integer key */
-  HASH_TABLE ht,         /* the hash table */
-  int *hash_value	// hash value of keys
+  HASH_TABLE ht         /* the hash table */
 );
 
 HASH_TABLE_ENTRY *hash_lookup_str(
   char *key1,			/* character key */
-  HASH_TABLE ht,		/* the hash table */
-  int *hash_value		// hash value of key
+  HASH_TABLE ht		/* the hash table */
 );
 
 #endif

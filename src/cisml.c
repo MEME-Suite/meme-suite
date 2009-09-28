@@ -1040,12 +1040,14 @@ void set_pattern_is_complete(PATTERN_T *pattern) {
   add_pattern_elements_to_scanned_seq(pattern);
 
   if (pattern->has_all_pvalues == FALSE) {
-    fprintf(
-      stderr,
-      "Warning: due to memory limitations, matches with p-value\n"
-      "greater then %0.3e have been discarded.\n",
-      pattern->max_pvalue_retained
-    );
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+	stderr,
+	"Warning: due to memory limitations, matches with p-value\n"
+	"greater then %0.3e have been discarded.\n",
+	pattern->max_pvalue_retained
+      );
+    }
   }
 }
 
@@ -2902,7 +2904,7 @@ CISML_T* read_cisml(
 		  die("%s is not a valid cisml XML document.\n", cisml_filename);
 	  }
   }
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= HIGH_VERBOSE) {
 	  fprintf(stderr, "File %s is a valid cisml XML file.\n", cisml_filename);
   }
 
@@ -3058,7 +3060,7 @@ void read_patterns_from_cisml(
 
   *num_patterns = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
 
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= HIGH_VERBOSE) {
     fprintf(stderr, "Reading patterns ... ");
   }
 
@@ -3082,7 +3084,7 @@ void read_patterns_from_cisml(
 	  }
   }
 
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= HIGH_VERBOSE) {
     fprintf(stderr, "finished\n");
   }
 }

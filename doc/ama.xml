@@ -75,6 +75,7 @@
     		<li><command-option program="ama" name="o-format"/></li>
     		<li><command-option name="verbosity"/></li>
     		<li><command-option name="max-seq-length"/></li>
+    		<li><command-option name="last"/></li>
    		</ul>
 		</div>
   </body>

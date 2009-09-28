@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# create link to binary directory
+ln -s @BINARYDIR@ bin
+
 # get log file
 set logfile = @MEMELOGS@/meme-log
 
@@ -31,14 +34,14 @@ HERE
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 # Run MEME
-echo "<ul><li>@BINARYDIR@/meme $* </li></ul><hr>" >> index.html
-@BINARYDIR@/meme $* -oc . -nostatus
+echo "<ul><li>meme $* </li></ul><hr>" >> index.html
+bin/meme $* -oc . -nostatus
 set exe_status = $status
 
 # Run MAST on output of MEME and the input sequences
 set bfile = ""
 if (-s uploaded_bfile) set bfile = " -bfile uploaded_bfile"
-if ($exe_status == 0) @BINARYDIR@/mast ./meme.html $1 $bfile -nostatus -stdout > mast.html
+if ($exe_status == 0) bin/mast ./meme.html $1 $bfile -nostatus -stdout > mast.html
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# create link to binary directory
+ln -s @BINARYDIR@ bin
+
 # get log file
 set logfile = @MEMELOGS@/glam2scan-log
 
@@ -34,9 +37,13 @@ set db = $argv[$i]; @ i--
 set aln = $argv[$i]; @ i--
 set alph = $argv[$i]; @ i--
 
-# append the local database path unless DB is an uploaded database
 #
-if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
+# set link to database directory unless using uploaded DB
+# 
+if ($db != "uploaded_db") then
+  ln -s @MEMEDB@/fasta_databases data
+  set db = data/$db
+endif
 
 # Get start time for log
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
@@ -44,11 +51,11 @@ set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 #
 # run GLAM2SCAN
 #
-echo "<ul><li>@BINARYDIR@/glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt</li></ul><hr>" >> index.html
+echo "<ul><li>glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt</li></ul><hr>" >> index.html
 #
-@BINARYDIR@/glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt
+bin/glam2scan $argv[-$i] $alph $aln $db > glam2scan.txt
 # Create html output
-if ($status == 0) @BINARYDIR@/glam2scan2html < glam2scan.txt > glam2scan.html
+if ($status == 0) bin/glam2scan2html < glam2scan.txt > glam2scan.html
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

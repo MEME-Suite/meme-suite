@@ -56,8 +56,7 @@ extern double like_e_step(
     char *sample_name = s->sample_name;
     int lseq = s->length;
     for (j=0; j<=lseq-w; j++) {			/* offset */
-      int hash_value;				// dummy
-      if (hash_lookup(sample_name, j+1, motif.ht, &hash_value) != NULL) {
+      if (hash_lookup(sample_name, j+1, motif.ht) != NULL) {
         Zi(j) = 1;				/* motif start */
         nsites++;
       } else {

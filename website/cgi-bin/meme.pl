@@ -93,7 +93,7 @@ for each pattern it discovers.
     "<B>Zero or one</B> per sequence\n<BR>,zoops",
     "<B>Any number</B> of repetitions\n<BR>,tcm"
   );
-  my $req_right = make_radio_field($distr, "dist", $checked, @values);
+  my $req_right = make_radio_field($distr, "dist", $checked, \@values);
   #$req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to 300."; 
 
   # make width fields
@@ -159,7 +159,10 @@ for each motif within the limits you specify here:
 Enter the name of a file containing a 
 <A HREF="../meme-input.html#bfile"><B>background Markov model</B></A>:
 <BR>
-<INPUT CLASS="maininput" NAME="upload_bfile" TYPE="file">
+<div id="upload_bfile_div">
+  <input class="maininput" name="upload_bfile" type="file" size=18>
+  <a onclick="clearFileInputField('upload_bfile_div')" href="javascript:noAction();"><b>Clear</b></a>
+</div>
   }; # end quote
 
   # DNA-ONLY options
@@ -246,7 +249,7 @@ sub get_params {
   $maxw = param('maxw'); $options .=" -maxw $maxw" if $maxw;
   @bfile = split(/,/, param('bfile'));
   $upload_bfile_name = param('upload_bfile'); 
-$options .= " -bfile uploaded_bfile" if $upload_bfile_name; 
+  $options .= " -bfile uploaded_bfile" if $upload_bfile_name; 
   $evt = param('evt'); $options .= " -evt $evt" if $evt;
   $shuffle = param('shuffle'); $shuffle = 0 unless ($shuffle);
   $pal = param('pal'); $dna_options .= " -pal" if $pal;

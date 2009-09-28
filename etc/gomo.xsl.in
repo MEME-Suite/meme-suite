@@ -18,21 +18,14 @@
     <html>
       <xsl:call-template name="html-head"/>
       <body>
-        <form 
-          enctype="application/x-www-form-urlencoded"
-          method = "POST"
-          target = "_new"
-          action = "@SITE_URL@/cgi-bin/process_request.cgi"
-        >
         <!-- Create the various sub-sections of the document -->
         <xsl:call-template name="top-buttons"/>
-		<xsl:call-template name="gomo-version"/>
+        <xsl:call-template name="gomo-version"/>
         <xsl:call-template name="reference"/>
         <xsl:call-template name="input-data"/>
         <xsl:call-template name="model"/>
         <xsl:call-template name="motifs"/>
         <xsl:call-template name="explanation"/>
-      </form>
       </body>
     </html>
   </xsl:template>
@@ -42,51 +35,62 @@
     <head>
       <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"/>
       <title>GOMO Results</title>
-	  <style type="text/css">
+      <style type="text/css">
         td.left {text-align: left;}
         td.right {text-align: right; padding-right: 1cm;}
-		td {font-size:12px;font-family:verdana,arial,helvetica;}
-		headline {font-size:14px;font-family:verdana,arial,helvetica;text-align: center; font-weight:bold}
-		section {font-size:14px;font-family:verdana,arial,helvetica; font-weight:bold}
-		body {background-color:FFFFFF;font-size:12px;font-family:verdana,arial,helvetica;}
+        td {font-size:12px;font-family:verdana,arial,helvetica;}
+        headline {font-size:14px;font-family:verdana,arial,helvetica;text-align: center; font-weight:bold}
+        section {font-size:14px;font-family:verdana,arial,helvetica; font-weight:bold}
+        body {background-color:FFFFFF;font-size:12px;font-family:verdana,arial,helvetica;}
       </style>
     </head>
   </xsl:template>
   
   <xsl:template name="top-buttons">
-		<a name="top_buttons" />
-		<table summary="buttons" align="left" cellspacing="0"><tr>
-		<td bgcolor="#00FFFF"><a href="#reference"><b>Reference</b></a></td>
-	  	<td bgcolor="#DDDDFF"><a href="#command"><b>Command line</b></a></td>
-		<td bgcolor="#DDFFDD"><a href="#sequences"><b>Input data</b></a></td>
-		<td bgcolor="#FFDDFF"><a href="#motif_association"><b>Motif - GO term association</b></a></td>
-		<td bgcolor="#FFFF00"><a href="#explanation"><b>Explanation</b></a></td>
-		</tr></table><br />
+    <a name="top_buttons" />
+    <table summary="buttons" align="left" cellspacing="0"><tr>
+    <td bgcolor="#00FFFF"><a href="#reference"><b>Reference</b></a></td>
+    <td bgcolor="#DDDDFF"><a href="#command"><b>Command line</b></a></td>
+    <td bgcolor="#DDFFDD"><a href="#sequences"><b>Input data</b></a></td>
+    <td bgcolor="#FFDDFF"><a href="#motif_association"><b>Motif - GO term association</b></a></td>
+    <td bgcolor="#FFFF00"><a href="#explanation"><b>Explanation</b></a></td>
+    </tr></table><br />
   </xsl:template>
 
   <xsl:template name="gomo-version">
     <!-- This template prints the HTML describing the version of GOMO that generated this document. -->
     <hr /><a name="version" />
-    <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA"><tr><td bgcolor="#FFFFFF">
-      <center>
-      <headline><a href="#version_doc"><xsl:value-of select="/gomo/program-name" /> 
-      	(<xsl:value-of select="/gomo/@version"/>) - Gene Ontology for Motifs</a>
-      </headline>
-      </center>
-    </td></tr><tr><td bgcolor="#FFFFFF">
-     <p>
-     For further information on how to interpret these results or to get
-     a copy of the MEME software please access 
-     <a href="http://meme.sdsc.edu">http://meme.sdsc.edu</a>.
-     </p>
-    </td></tr></table><br/>
+    <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA">
+      <tr>
+        <td bgcolor="#FFFFFF">
+          <center>
+            <headline>
+              <a href="#version_doc">
+                <xsl:value-of select="/gomo/program/@name" /> 
+                (<xsl:value-of select="/gomo/@version"/>) - Gene Ontology for Motifs
+              </a>
+            </headline>
+          </center>
+        </td>
+      </tr>
+      <tr>
+        <td bgcolor="#FFFFFF">
+          <p>
+            For further information on how to interpret these results or to get
+            a copy of the MEME software please access 
+            <a href="http://meme.sdsc.edu">http://meme.sdsc.edu</a>.
+          </p>
+        </td>
+      </tr>
+    </table>
+    <br/>
   </xsl:template>
 
   <xsl:template name="reference">
     <!-- This template prints the instructions for citing GOMO. -->
     <a name="reference"/>
     <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA"><tr><td bgcolor="#00FFFF">
-      <section><a href="#reference_doc">REFERENCE</a></section>
+      <section><a href="#reference_doc">Reference</a></section>
     </td></tr><tr><td bgcolor="#FFFFFF">
     <p>
     If you use this program in your research, please cite:
@@ -94,7 +98,7 @@
     <h4>
     Mikael Boden and Timothy L. Bailey,
     "Associating transcription factor binding site motifs with target
-	Go terms and target genes", Nucl. Acids Res (2008).
+  Go terms and target genes", Nucl. Acids Res (2008).
     </h4>
     </td></tr></table><br/>
   </xsl:template>
@@ -104,99 +108,111 @@
       This template prints the HTML describing the input sequences
       that were used to generate this document.
      -->
-  	<a name="sequences"/>
-  	<table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA"><tr><td bgcolor="#DDFFDD">
-        <section><a href="#sequences_doc">INPUT DATA</a></section>
-  	</td></tr><tr><td bgcolor="#FFFFFF">
-  	<xsl:for-each select="/gomo/species">
-    	<xsl:variable name="speciesid" select="@id" />
-    	<xsl:if test="$speciesid != 0">
-	      <b>species (<xsl:value-of select="@id"/>) <xsl:value-of select="@name"/></b><br/>
-  	    scored sequence file: <xsl:value-of select="input-files/scoring-file"/><br/>
-    		go-term-sequence mapping: <xsl:value-of select="input-files/godb-file"/><br/>
-      	<br/>
-      </xsl:if>
-    </xsl:for-each>
-    </td></tr></table><br/>
+    <a name="sequences"/>
+    <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA">
+      <tr>
+        <td bgcolor="#DDFFDD">
+          <section><a href="#sequences_doc">Input Data</a></section>
+        </td>
+      </tr>
+      <tr>
+        <td bgcolor="#FFFFFF">
+          go-term-sequence mapping: <xsl:value-of select="/gomo/program/gomapfile/@path"/><br/>
+          <xsl:for-each select="/gomo/program/seqscorefile">
+            scored sequence file: <xsl:value-of select="@path"/><br/>
+          </xsl:for-each>
+          <br/>
+        </td>
+      </tr>
+    </table>
+    <br/>
   </xsl:template>
 
   <xsl:template name="model">
     <!-- This template print the HTML describing the MEME input parameters. -->
     <a name="command"/>
-    <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA"><tr><td bgcolor="#DDDDFF">
-      <section><a href="#command_doc">COMMAND LINE SUMMARY</a></section>
-    </td></tr><tr><td bgcolor="#FFFFFF">
-    <pre>
+    <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA">
+      <tr>
+        <td bgcolor="#DDDDFF">
+          <section><a href="#command_doc">Command Line Summary</a></section>
+        </td>
+      </tr>
+      <tr>
+        <td bgcolor="#FFFFFF">
+          <pre>
 This information can also be useful in the event you wish to report a
 problem with the GOMO software.
 
-command: <xsl:value-of select="/gomo/model/command_line"/><br/>
-significance threshold: <xsl:value-of select="/gomo/model/significance_threshold"/><br/>
-    </pre>
-    </td></tr></table><br/>
+command: <xsl:value-of select="/gomo/program/@cmd"/><br/>
+significance threshold: <xsl:value-of select="/gomo/program/@q_threshold"/><br/>
+          </pre>
+        </td>
+      </tr>
+    </table>
+    <br/>
   </xsl:template>
 
   <xsl:template name="motifs">
-  	<a name="motif_association"/>
-  	<table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA"><tr><td bgcolor="#FFDDFF">
-  	<section><a href="#motif_doc">Motif - GO term association</a></section>
-    </td></tr>
-    <xsl:for-each select="/gomo/species">
-    	<tr><td bgcolor="#FFDDFF">
-    	<b>Species (<xsl:value-of select="@id"/>) <xsl:value-of select="@name"/></b>
-    	</td></tr><tr><td bgcolor="#FFFFFF">
-      <xsl:call-template name="species"/>
-      </td></tr>
-    </xsl:for-each>
-    </table><br/>
-  </xsl:template>
-
-  <xsl:template name="species">
-  	<xsl:variable name="species" select="@id" />
-  	<section><a href="#motif_doc">Motifs</a>: </section>
-    <xsl:for-each select="pattern">
-    	<xsl:variable name="acc" select="@accession" />
-      <a href="#{$species}_{$acc}"><xsl:value-of select="@accession"/></a>&#160;
-    </xsl:for-each>
-    <br />
-    
-    <xsl:for-each select="pattern">
-    	<xsl:variable name="acc" select="@accession" />
-    	<a name="{$species}_{$acc}" />
-      <b>MOTIF <xsl:value-of select="@accession"/> <xsl:value-of select="@name"/></b><br/>
-      <xsl:call-template name="pattern"/>
-      <br />
-    </xsl:for-each>
+    <a name="motif_association"/>
+    <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA">
+      <tr>
+        <td bgcolor="#FFDDFF">
+          <section><a href="#motif_doc">Motif - GO term association</a></section>
+        </td>
+      </tr>
+      <tr>
+        <td bgcolor="#FFFFFF">
+          <section>Motifs: </section>
+          <xsl:for-each select="/gomo/motif">
+            <xsl:variable name="motif" select="@id" />
+            <a href="#motif_{$motif}"><xsl:value-of select="@id"/></a>&#160;
+          </xsl:for-each>
+          <br />
+          <br /> 
+          <xsl:for-each select="/gomo/motif">
+            <xsl:variable name="motif" select="@id" />
+            <a name="motif_{$motif}" />
+            <b>MOTIF <xsl:value-of select="@id"/></b>
+            <br/>
+            <xsl:call-template name="motif"/>
+            (<a href="#motif_association">top</a>)<br /><br />
+          </xsl:for-each>
+        </td>
+      </tr>
+    </table>
+    <br/>
   </xsl:template>
   
-  <xsl:template name="pattern">
-	  <xsl:choose>
-	  <xsl:when test="goterm">
-	    <table cellspacing='2' cellpadding='2'>
-	    <tr>
-	    	<td>Go term</td>
-	    	<td><i>E</i>-value</td>
-	    	<td>q-value</td>
-	    	<td>GO definition</td>
-	    </tr>
-	    <xsl:for-each select="goterm">
-	      <xsl:call-template name="goterm"/>
-	    </xsl:for-each>
-	    </table>
-	  </xsl:when>
-	  <xsl:otherwise>
-	    <i>... no significant GO-term could be associated with this motif ...</i><br/>
-	  </xsl:otherwise>
-		</xsl:choose>
+  <xsl:template name="motif">
+    <xsl:choose>
+    <xsl:when test="goterm">
+      <table cellspacing='2' cellpadding='2'>
+      <tr>
+        <td>GO term</td>
+        <td>GOMO score</td>
+        <td>Empirical p-value</td>
+        <td>Empirical q-value</td>
+        <td>GO definition</td>
+      </tr>
+      <xsl:for-each select="goterm">
+        <xsl:call-template name="goterm"/>
+      </xsl:for-each>
+      </table>
+    </xsl:when>
+    <xsl:otherwise>
+      <i>... no significant GO-term could be associated with this motif ...</i><br/>
+    </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>  
     
   <xsl:template name="goterm">
-  	<xsl:variable name="gotermid" select="@id" />
+    <xsl:variable name="gotermid" select="@id" />
       <tr valign="top">
-      	<td><a href="@AMIGO_URL@/term-details.cgi?term={$gotermid}" target="go_query"><xsl:value-of select="@id"/></a></td>
-      	<td align="right"><xsl:value-of select="@E-value"/></td>
-      	<td align="right"><xsl:value-of select="@qvalue"/></td>
-      	<td><xsl:value-of select="@description"/></td>
+        <td><a href="@AMIGO_URL@/term-details.cgi?term={$gotermid}" target="go_query"><xsl:value-of select="@id"/></a></td>
+        <td align="right"><xsl:value-of select="@score"/></td>
+        <td align="right"><xsl:value-of select="@pvalue"/></td>
+        <td align="right"><xsl:value-of select="@qvalue"/></td>
+        <td><xsl:value-of select="@description"/></td>
       </tr>
   </xsl:template>
 
@@ -204,7 +220,7 @@ significance threshold: <xsl:value-of select="/gomo/model/significance_threshold
     <!-- This template prints the boilerplate HTML describing the GOMO output document -->
     <a name="explanation"/>
     <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#AAAAAA"><tr><td bgcolor="#FFFF00">
-  	    EXPLANATION OF GOMO RESULTS
+        EXPLANATION OF GOMO RESULTS
     </td></tr><tr><td bgcolor="#FFFFFF">
     <h4>The GOMO results consist of:</h4>
     <ul>
@@ -218,7 +234,7 @@ significance threshold: <xsl:value-of select="/gomo/model/significance_threshold
       </li>
       <li><a name="sequences_doc"/>
         The list of <a href="#sequences"><b>input data</b></a> used for the 
-				the calculations.
+        the calculations.
       </li>
       <li><a name="command_doc"/>
         The <a href="#command"><b>command line summary</b></a> 

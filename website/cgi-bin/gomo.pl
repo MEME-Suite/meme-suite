@@ -25,6 +25,9 @@ $db_doc_url = $dbnames_url . "&doc=1";
 # defaults
 $PROGRAM = "GOMO";
 $NERRORS = 0;				 # no errors yet
+$THRESHOLD_DEFAULT = 0.05;
+$THRESHOLD_MAX = 0.5;
+$SHUFFLE_SCORES_DEFAULT = 100;
 #$MAX_UPLOAD_SIZE = 1000000;
 
 # get the parameters for the query
@@ -47,10 +50,11 @@ if (! $action) {
 # print the input form
 #
 sub print_form {
+  my $tab = " ";
   my $action = "gomo.cgi";
   my $logo = "../images/gomo.png";
   my $alt = "$PROGRAM logo";
-  my $form_description = "Use this form to submit motifs to <B>$PROGRAM</B>. $PROGRAM will use the DNA binding motifs to find putative target genes and analyze their associated GO terms. A list of significant GO terms that can be linked to the given motifs will be produced. <a href=\"../gomo-intro.html\">Click here for more documentation.</a>";
+  my $form_description = make_description_message(11, $tab); 
 
   #
   # required section
@@ -60,33 +64,22 @@ sub print_form {
   my $motif_doc = "../doc/meme-format.html";
   my $motif_example = "../examples/sample-dna-motif.meme-io";
   my $example_type = "DNA minimal motif format file";
-  my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
-  my $req_left = make_address_field($address, $address_verify);
-  $req_left .= "<BR>\n";
+  my $inline_descr = "MEME motifs from sequences in file <tt>'$inline_name'</tt>.";
+  my $req_left = make_address_field($address, $address_verify, 11, $tab);
   $req_left .= make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
-    $motif_doc, $motif_example, $inline_descr, $example_type);
+    $motif_doc, $motif_example, $inline_descr, $example_type, 11, $tab);
 
   # required right side: database
-  my $req_right = make_supported_databases_field("database", $dbnames_url, $db_doc_url);
+  my $req_right = make_supported_databases_field("database", $dbnames_url, $db_doc_url, 0, 12, $tab);
+  
+  my $multi_species = "<a href=\"../help_multiple_genomes.html\"><b>Use multiple genomes:</b></A>";
+  my $checked = "yes";
+  my @values = ("Whenever avaliable,yes", "Single genome only<br />,no");
+  $req_right .= make_radio_field($multi_species, "multispecies", $checked, \@values, 12, $tab);
  
-  $req_right .= qq {
- 	<BR>
-        <BR>
-        <B>Significance threshold</B>:<BR>
-	<i>E</i>-value &le; <INPUT CLASS="maininput" TYPE="TEXT" SIZE="4" NAME="threshold" VALUE="10" />
-	<BR>
-	<BR>
-  };# end quote
-  my $score_function = "<A HREF='../gomo-intro.html'><B>Binding score function:</B></A><BR>";
-  my $checked = "ama";
-  my @values = (
-    "<B>Average</B> binding affinity\n<BR>,avg-odds",
-    "<B>Maximum</B> binding affinity\n<BR>,max-odds"
-  );
-  $req_right .= make_radio_field($score_function, "score_function", $checked, @values);
+  $req_right .= make_significance_threshold(12, $tab);
 
-  #my $required = make_input_table("Required", $req_left, $req_right);
-  my $required = make_input_table("", $req_left, $req_right);
+  my $required = make_input_table("", $req_left, $req_right, 8, $tab);
 
   # 
   # optional arguments
@@ -97,39 +90,80 @@ sub print_form {
   my $opt_left = make_description_field($descr, $description);
 
   #
-  # print final form
+  # finally print form
   #
   my $form = make_submission_form(
-    make_form_header($PROGRAM, "Submission form"),
-    make_submission_form_top($action, $logo, $alt, $form_description),
+    make_form_header($PROGRAM, "Submission form", "", 0, $tab),
+    make_submission_form_top($action, $logo, $alt, $form_description, 2, $tab),
     $required,
-    $optional, 
-    make_submit_button("Start search", $email_contact),
-    make_submission_form_bottom(),
-    make_submission_form_tailer()
+    "", 
+    make_submit_button("Start search", $email_contact, 8, $tab),
+    make_submission_form_bottom(6, $tab),
+    make_submission_form_tailer(0, $tab),
+    1,    #indent_lvl
+    $tab  #tab character
   );
   print "Content-Type: text/html \n\n$form";
 
 
 } # print_form
 
+
+#
+# Make Significance threshold
+#
+sub make_significance_threshold {
+  my ($indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $content =
+      $indent."<br />\n".
+      $indent."<br />\n".
+      $indent."<b>Significance threshold</b>:<br />\n".
+      $indent."<i>q</i>-value &le; <input class=\"maininput\" type=\"text\" ".
+          "size=\"4\" name=\"threshold\" value=\"$THRESHOLD_DEFAULT\" /> ".
+          "(maximum $THRESHOLD_MAX)<br />\n".
+      $indent."<br />\n";
+  return($content);
+}
+
+#
+# Make description message
+#
+sub make_description_message {
+  my ($indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $content =
+      $indent."Use this form to submit motifs to <b>$PROGRAM</b>.\n".
+      $indent."$PROGRAM will use the DNA binding motifs to find putative target genes\n".
+      $indent."and analyze their associated GO terms. A list of significant GO terms\n".
+      $indent."that can be linked to the given motifs will be produced.\n".
+      $indent."<a href=\"../gomo-intro.html\">Click here for more documentation.</a>\n";
+  return($content);
+}
+
+
 #
 # Make verification message in HTML
 #
 sub make_verification {
 
-  my $content = "<HR>\n<UL>\n";
+  my $content = "<hr />\n<ul>\n";
 
-  $content .= "<LI> Description: <B>$description</B>\n" if $description;
-  $content .= "<LI> Motif file name: <B>$motif_file_name</B>\n" if $motif_file_name;
-  $content .= "<LI> Number of motifs: <B>$nmotifs</B>\n" if $nmotifs;
-  $content .= "<LI> Total motif columns: <B>$total_cols</B>\n" if $total_cols;
-  $content .= "<LI> Motif alphabet: <B>$motif_alphabet</B>\n" if $motif_alphabet;
-  $content .= "<LI> Significance threshold:<B> $threshold </B>\n" if $threshold;
-  $content .= "<LI> TF score function:<B> $score_function </B>\n" if $score_function;
-  $content .= "<LI> Database to search: <B>$db_menu_name ($db)</B>\n" if $db_menu_name;
-  $content .= "$db_descr\n" if $db_descr;
-  $content .= "</UL>\n";
+  $content .= "<li> Description: <b>$description</b></li>\n" if $description;
+  $content .= "<li> Motif file name: <b>$motif_file_name</b></li>\n" if $motif_file_name;
+  $content .= "<li> Number of motifs: <b>$nmotifs</b></li>\n" if $nmotifs;
+  $content .= "<li> Total motif columns: <b>$total_cols</b></li>\n" if $total_cols;
+  $content .= "<li> Motif alphabet: <b>$motif_alphabet</b></li>\n" if $motif_alphabet;
+  $content .= "<li> Significance threshold:<b> $threshold </b></li>\n" if $threshold;
+  #$content .= "<li> TF score function:<b> $score_function </b></li>\n" if $score_function;
+  $content .= "<li> Database to search: " if ($db_menu_name || $db_descr);
+  $content .= "<b>$db_menu_name ($db)</b>" if $db_menu_name;
+  $content .= "\n$db_descr" if $db_descr;
+  $content .= "</ul>\n";
 
   return($content);
 
@@ -152,8 +186,12 @@ sub get_params {
   @database = split(/,/, param('database'));
   #  $upload_db_name = param('upload_db');
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs'); 
-  $threshold = param('threshold'); $options .=" --t $threshold" if $threshold;
-  $score_function = param('score_function');
+  $threshold = param('threshold'); $options .= " --t $threshold" if $threshold;
+  $shuffle_scores = param('shuffle_scores'); 
+  $shuffle_scores = $SHUFFLE_SCORES_DEFAULT unless $shuffle_scores;
+  $options .= " --shuffle_scores $shuffle_scores"; 
+  $is_multispecies = (param('multispecies') eq 'yes');
+  #$score_function = param('score_function');
 
 } # get_params
 
@@ -161,7 +199,7 @@ sub get_params {
 # check the user input
 #
 sub check_params {
-
+  my $local_extra_dbs;
   # set working directory to LOGS directory
   chdir($logs) || &whine("Can't cd to $logs");
 
@@ -184,8 +222,14 @@ sub check_params {
   # choose the appropriate database
   if ($motif_alphabet) {
     my $short_dna_only = 0;	# gomo scan long DNA
-    ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
-      get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
+    ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, 
+        $short_seqs, $db_menu_name, $db_long_name, $db_descr, $local_extra_dbs) =
+        get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
+    if ($is_multispecies) {
+      @extra_dbs = @$local_extra_dbs;
+    } else {
+      @extra_dbs = ();
+    }
   }
 
 
@@ -195,13 +239,8 @@ sub check_params {
 # check that threshold is OK
 #
 sub check_threshold {
-
-  if ($threshold < 0) {
-    whine("The threshold you specified ($threshold) is too small.<BR>")
-  }
-  if ($maxw > 100) {
-    whine("The threshold you specified ($threshold) is too large.<BR>")
-  }
+  whine("The threshold you specified ($threshold) is too small.<br />") if $threshold <= 0;
+  whine("The threshold you specified ($threshold) is too large.<br />") if $threshold > $THRESHOLD_MAX;
 } # check_threshold
 
 #
@@ -214,7 +253,8 @@ sub submit
   #
   # create the command
   #
-  my $args = "motifs $db $score_function $options";
+  #@extra_dbs = ("styph.na", "sflex.na");
+  my $args = "motifs $db @extra_dbs END_OF_DBS $options";
 
   #
   # start OPAL request

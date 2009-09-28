@@ -2,7 +2,7 @@
 .svnignore.old
 Makefile
 Makefile.in
-berger2meme
+uniprobe2meme
 cat_max
 compare_dates
 convert2html.pl
@@ -35,6 +35,8 @@ metatest
 metatest-wrapper.sh
 meta-wrapper.sh
 mhmm2html
+motif2meme.pm
+priority2meme
 roc
 runcheck_p
 runtests

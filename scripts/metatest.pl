@@ -69,7 +69,6 @@ if ($complete) {
 
 # Set the location of the stylesheets
 $ENV{'MEME_ETC_DIR'} = '../etc';
-
 # Test mhmms with --maxseqs option (r1635)
 &test_program($update, $continue, "mhmms", 
   "--maxseqs 3 --quiet"
@@ -155,19 +154,18 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
 # Test gomo on single species
 &test_program($update, $continue, "gomo", 
   " --nostatus --verbosity 1 --text" 
-    . " gomo/ama.nozscoring.xml"
-    . " gomo/GO2Gene.map.csv",
+    . " gomo/GO2Gene.map.csv"
+    . " gomo/ama.nozscoring.xml",
     "gomo/gomo.smallthreshold.txt");
 
 # Test gomo on multiple species
 &test_program($update, $continue, "gomo", 
   " --nostatus --verbosity 1 --text" 
-    . " gomo/ama.nozscoring.xml"
     . " gomo/GO2Gene.map.csv"
     . " gomo/ama.nozscoring.xml"
-    . " gomo/GO2Gene.map.csv",
+    . " gomo/ama.nozscoring.xml",
     "gomo/gomo.multipeSpecies.txt");
-    
+
 # Test shadow 
 &test_program($update, $continue, "shadow", 
   "--output-pthresh 0.1 --bg 2.0 --text"
@@ -204,7 +202,6 @@ if (0) { # TLB; broken test
 	      "--null qvalue/null.txt qvalue/observed.txt", 
 	      "qvalue/observed.out");
 }
-
 exit(0);
 
 ###########################################################################

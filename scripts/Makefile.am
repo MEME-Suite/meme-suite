@@ -64,7 +64,6 @@ TXTFILES = \
 	update_db.txt
 
 UTILS = \
-    berger2meme \
     cat_max \
     compare_dates \
     download \
@@ -95,6 +94,7 @@ UTILS = \
     scpd2meme \
     tamo2meme \
     transfac2meme \
+    uniprobe2meme \
     update_db \
     update_meme_tests
 
@@ -112,7 +112,7 @@ endif
 
 # Descibe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
-berger2meme: berger2meme.pl Makefile
+uniprobe2meme: uniprobe2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 cat_max: cat_max.txt  Makefile
 	$(SED) $(SEDSPEC) $< > $@
@@ -209,7 +209,7 @@ svndir=$(prefix)
 
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
-  berger2meme \
+  uniprobe \
   convert2html.pl \
   fasta-get-markov \
   glam2html \
@@ -227,7 +227,7 @@ CLEANFILES = \
   runcheck_p
 
 EXTRA_DIST = \
-  berger2meme.pl \
+  uniprobe2meme.pl \
   convert2html.txt \
   download \
   glam2html.py \
@@ -245,7 +245,7 @@ EXTRA_DIST = \
   motif2meme.pm.in \
   plotgen \
   plot-usage \
-  priority2meme \
+  priority2meme.pl \
   scpd2meme.pl \
   sd \
   tamo2meme.pl \

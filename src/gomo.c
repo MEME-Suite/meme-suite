@@ -14,392 +14,526 @@
  ********************************************************************/
 
 #include <assert.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <float.h>
-#include <math.h>
 #include <ctype.h>
-#include <time.h>
-#include "matrix.h"
-#include "alphabet.h"
-#include "cisml.h"
-#include "fasta-io.h"
-#include "meme-io.h"
-#include "string-list.h"
-#include "hash_table.h"
-#include "simple-getopt.h"
-#include "read_csv.h"
-#include "ranksum_test.h"
-#include "io.h"
-#include "read_tamo.h"
-#include "dir.h"
-#include "qvalue.h"
-#include "xml-util.h"
-#include "config.h"
-#include "projrel.h"
-
+#include <dirent.h>
+#include <errno.h>
+#include <float.h>
 #include <libxslt/xslt.h>
 #include <libxslt/xsltInternals.h>
 #include <libxslt/transform.h>
 #include <libxslt/xsltutils.h>
+#include <limits.h>
+#include <math.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <time.h>
+// matrix.h has some strange requirement that it be defined before arrays.h
+// as one of the .h files below includes arrays.h (I have no idea which) 
+// matrix.h needs to stay at the top...
+#include "matrix.h"
+#include "alphabet.h"
+#include "array-list.h"
+#include "binary-search.h"
+#include "cisml.h"
+#include "config.h"
+#include "dir.h"
+#include "fasta-io.h"
+#include "hash_table.h"
+#include "io.h"
+#include "linked-list.h"
+#include "meme-io.h"
+#include "merger.h"
+#include "projrel.h"
+#include "qvalue.h"
+#include "ranksum_test.h"
+#include "read_csv.h"
+#include "read_tamo.h"
+#include "simple-getopt.h"
+#include "string-list.h"
+#include "xml-util.h"
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a<b)?b:a
-//#define concat(a, b)  a ## b
+#define bool2txt(b)   (b) ?"TRUE":"FALSE"
 
-char* program_name = "gomo";
-VERBOSE_T verbosity = NORMAL_VERBOSE;
-const int GFF_FORMAT=0;   // GFF file format
-const int CISML_FORMAT=1; // cisML file format
-#define HASH_BINS 1000 	/* Number of bins used for hashing. */
-#define SHOW_EVALUE 10 	/* E-value threshold */
-#define MCHUNK 10 			/* size of memory chunks to allocate for lines */
-const int DEFAULT_MAX_ENTRIES = 10; /* maximum number of entries added to the list */
-static BOOLEAN clobber = FALSE; /* default is not to overwrite existing files */
+/*********************************************************************************
+ * Constants 
+ ********************************************************************************/
+#define DEFAULT_Q_VALUE_THRESHOLD 0.05  /* Q-value threshold */
+#define BIN_ALLOC_CHUNK 10 /* number of tuples to increment bins by */
+#define DEFAULT_SHUFFLES 10
+#define DEFAULT_MIN_GENE_COUNT 1
+const char *program_name = "gomo"; /* the program name */
 static char *default_output_dirname = "gomo_out";  /* default name of output */
-
-/* gomo result */
-typedef struct gomo_result GOMO_RESULT_T;
-struct gomo_result {
-  char* goterm;	/* go term */
-  double score;	/* score for go term */
-  int index;
-};
-
-/*************************************************************************
- * indexing data structure
- *************************************************************************/
-typedef struct entry_list_t ENTRY_LIST_T;
-
-struct entry_list_t {
-  int  size;    /* current size of the array. */
-  int  max_size; /* the maximum size */
-  HASH_TABLE_ENTRY** index_list;/* The array itself */
-};
-/**
- * Init new entry list structure
- * @return new list structure
- */
-ENTRY_LIST_T* new_entry_list () {
-  ENTRY_LIST_T* new_list;  /* The list being created. */
-  new_list = (ENTRY_LIST_T*)mm_calloc(1, sizeof(ENTRY_LIST_T));
-  new_list->size = 0;
-  new_list->max_size = 0;
-  new_list->index_list = NULL;
-  return(new_list);
-}
-/**
- * Check list for validity
- * @param a_list
- */
-static void check_null_list (ENTRY_LIST_T*  a_list){
-  if (a_list == NULL) {
-    die("Attempted to access null index list.\n");
-  }
-}
-/**
- * Add an entry to the list
- * @param entry to add
- * @param a_list list to add entry to
- */
-void add_entry (HASH_TABLE_ENTRY* entry, ENTRY_LIST_T* a_list){
-  check_null_list(a_list);
-  int i;
-  for (i=0;i<a_list->size;++i){
-	  if (a_list->index_list[i] == entry)
-		die("try to put entry twice in entrylist");
-  }
-
-  /* Reallocate space if there isn't any. */
-  if (a_list->size >= a_list->max_size) {
-	Resize(a_list->index_list, a_list->max_size+DEFAULT_MAX_ENTRIES, HASH_TABLE_ENTRY*);
-    a_list->max_size += DEFAULT_MAX_ENTRIES;
-  }
-  a_list->index_list[a_list->size] = entry;
-  (a_list->size)++;
-}
-/**
- * Returns number of currently saved entries in the list
- * @param a_list list of interest
- * @return number of entries
- */
-int get_amount_entries (ENTRY_LIST_T*  a_list){
-  check_null_list(a_list);
-  return(a_list->size);
-}
-/**
- * return an entry at the specified position in the list
- * @param n position
- * @param a_list list of interest
- * @return entry at position n
- */
-HASH_TABLE_ENTRY* get_nth_entry (int n, ENTRY_LIST_T*  a_list){
-  check_null_list(a_list);
-  if (n > a_list->max_size) {
-    die("Attempted to access string beyond end of list.\n");
-  } else if (n > a_list->size) {
-    die("Attempted to access uninitialized string.\n");
-  }
-
-  return(a_list->index_list[n]);
-}
-/**
- * free the entry list structure
- * @param a_list list to free
- */
-void free_entry_list (ENTRY_LIST_T* a_list){
-  if (a_list == NULL)
-	  return;
-  myfree(a_list->index_list);
-  myfree(a_list);
-}
+static const char *XML_FILENAME = "gomo.xml";
+static const char *HTML_STYLESHEET = "gomo.xsl";
+static const char *HTML_FILENAME = "gomo.html";
+//for get_gomap_path, which is not used. 
+/*********************************************************************************
+ * Globals
+ ********************************************************************************/
+VERBOSE_T verbosity = NORMAL_VERBOSE;
+BOOLEAN_T status = TRUE;
 
 /*************************************************************************
  * gomo_dts()
  *************************************************************************/
 static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
-	"<?xml-stylesheet type=\"text/xsl\" href=\"gomo.xsl\"?>\n"
-	"<!-- Document definition -->\n"
-	"<!DOCTYPE gomo[\n"
-	"<!ELEMENT gomo (program-name, model, species )>\n"
-	"<!ATTLIST gomo xmlns:xsi CDATA #IMPLIED\n"
-	"	version CDATA #REQUIRED\n"
-	"	release CDATA #REQUIRED\n"
-	">\n"
-	"<!ELEMENT program-name (#PCDATA)>\n"
-	"<!ELEMENT model (command_line, significance_threshold,score_E_threshold,use_Evalues)>\n"
-	"<!ELEMENT command_line (#PCDATA)>\n"
-	"<!ELEMENT significance_threshold (#PCDATA)>\n"
-	"<!ELEMENT score_E_threshold (#PCDATA)>\n"
-	"<!ELEMENT use_Evalues (#PCDATA)>\n"
-	"<!ELEMENT species (input-files, (pattern+) )>\n"
-	"<!ATTLIST species name CDATA #REQUIRED\n"
-	"   id	CDATA #REQUIRED\n"
-	">\n"
-	"<!ELEMENT input-files (scoring-file, godb-file)>\n"
-	"<!ELEMENT scoring-file (#PCDATA)>\n"
-	"<!ELEMENT godb-file (#PCDATA)>\n"
-	"<!ELEMENT pattern (goterm*)>\n"
-	"<!ATTLIST pattern accession CDATA #REQUIRED\n"
-	"	name CDATA #REQUIRED\n"
-	">\n"
-	"<!ELEMENT goterm (#PCDATA)>\n"
-	"<!ATTLIST goterm id CDATA #REQUIRED\n"
-	"	description CDATA #REQUIRED\n"
-	"	E-value CDATA #REQUIRED\n"
-	"	qvalue CDATA #REQUIRED\n"
-	">\n"
-	"]>\n";
+    "<?xml-stylesheet type=\"text/xsl\" href=\"gomo.xsl\"?>\n"
+    "<!-- Document definition -->\n"
+    "<!DOCTYPE gomo[\n"
+    "\t<!ELEMENT gomo (program, motif*)>\n"
+    "\t<!ATTLIST gomo xmlns:xsi CDATA #IMPLIED\n"
+    "\t\t\t version CDATA #REQUIRED\n"
+    "\t\t\t release CDATA #REQUIRED\n"
+    "\t\t\t>\n"
+    "\t\t<!ELEMENT program (gomapfile, seqscorefile+)>\n"
+    "\t\t<!ATTLIST program\n"
+    "\t\t\t\t name CDATA #REQUIRED\n"
+    "\t\t\t\t cmd CDATA #REQUIRED\n"
+    "\t\t\t\t outdir CDATA #REQUIRED\n"
+    "\t\t\t\t clobber CDATA #REQUIRED\n"
+    "\t\t\t\t text_only CDATA #REQUIRED\n"
+    "\t\t\t\t use_e_values CDATA #REQUIRED\n"
+    "\t\t\t\t score_e_thresh CDATA #REQUIRED\n"
+    "\t\t\t\t min_gene_count CDATA #REQUIRED\n"
+    "\t\t\t\t motifs CDATA #IMPLIED\n"
+    "\t\t\t\t shuffle_scores CDATA #REQUIRED\n"
+    "\t\t\t\t q_threshold CDATA #REQUIRED\n"
+    "\t\t\t\t>\n"
+    "\t\t\t<!ELEMENT gomapfile EMPTY>\n"
+    "\t\t\t<!ATTLIST gomapfile path CDATA #REQUIRED >\n"
+    "\t\t\t<!ELEMENT seqscorefile EMPTY>\n"
+    "\t\t\t<!ATTLIST seqscorefile path CDATA #REQUIRED >\n"
+    "\t\t<!ELEMENT motif (goterm*)>\n"
+    "\t\t<!ATTLIST motif id CDATA #REQUIRED >\n"
+    "\t\t\t<!ELEMENT goterm EMPTY>\n"
+    "\t\t\t<!ATTLIST goterm\n"
+    "\t\t\t\t\t id CDATA #REQUIRED\n"
+    "\t\t\t\t\t score CDATA #REQUIRED\n"
+    "\t\t\t\t\t pvalue CDATA #REQUIRED\n"
+    "\t\t\t\t\t qvalue CDATA #REQUIRED\n"
+    "\t\t\t\t\t description CDATA #REQUIRED\n"
+    "\t\t\t\t\t>\n"
+    "]>\n";
 
-/*************************************************************************
- * add_to_hash()
- *
- * Add one sequence go-term pair to the hash
- *************************************************************************/
-inline void add_to_hash(char* go_term, HASH_TABLE* go_ht, HASH_TABLE_ENTRY* seq_entry){
-	assert(go_term != NULL);
-	assert(go_ht != NULL);
-	assert(seq_entry != NULL);
+/***********************************************************************************
+ * Data types
+ **********************************************************************************/
+/*
+ * seq mapping
+ * Provides a mapping from one sequence to another
+ * allowing shuffling of labels on sequence scores.
+ */
+typedef struct seq_mapping SHUFFLER_T;
+struct seq_mapping {
+  int *map;           // list that contains a mapping for all loaded sequences
+                      // provides a conversion from one sequence to another
+                      // a sequential numbering(map[i] = i) provides the
+                      // identity mapping.
+  int map_length;     // the number of entries in map
+  int *rank;          // list that contains lookup for go map sequences
+                      // generated using the seq_map to map a gomap sequence
+                      // to a rank in the sorted score list
+  int rank_length;    // the number of entries in rank
+};
 
-	int dummy; // dummy: required by hash_lookup interface.
-	HASH_TABLE_ENTRY* he = NULL;
-	he = hash_lookup_str(go_term, *go_ht, &dummy);
-	if (he == NULL) {
-		// Record current go term
-		BOOLEAN b = hash_insert_str(go_term, *go_ht);
-		if (b==FALSE)
-			die("Hashing of go term failed!");
-		else
-			he = hash_lookup_str(go_term, *go_ht, &dummy);
-	}
-	if (hash_get_entry_value(he) == NULL){
-		hash_set_entry_value(new_entry_list(),he);
-	}
-	// add sequence (hash entry) to list of sequences assigned to this go term
-	add_entry(seq_entry, (ENTRY_LIST_T*)(hash_get_entry_value(he)));
+/*
+ * ama input
+ */
+typedef struct ama_score AMA_SCORE_T;
+struct ama_score {
+  int index; // the load number of the sequence 
+  double score; // the score for a sequence id, it will be referred to by the index
+};
+
+/*
+ * ama list
+ */
+typedef struct ama_list AMA_LIST_T;
+struct ama_list {
+  AMA_SCORE_T *list;
+  int length;
+};
+
+/* gomo result */
+typedef struct gomo_result GOMO_RESULT_T;
+struct gomo_result {
+  char* go_id; // go term 
+  double gomo_score; // geometric mean of rank sum p-values
+  double empirical_pvalue; // score for go term
+};
+
+/*
+ * contains the description of the go term
+ * and the index of that go term in all mappings
+ */
+typedef struct goinfo_t GOINFO_T;
+struct goinfo_t {
+  char *desc;
+  int index;
+};
+
+/*
+ * A gene list contains a list of genes.
+ * The size is a value that is larger than zero
+ * and is the number of elements in the genes array.
+ * The strings pointed to by 'ids' are not allocated
+ * by this gene list and so should not be deallocated
+ * when the gene list is deallocated.
+ */
+typedef struct seq_list_t SEQ_LIST_T;
+struct seq_list_t {
+  int length;
+  int *seqnums;
+};
+
+/*
+ * A tuple contains the multi-species GOMO p-value associated with 
+ * a given GO term and the counts of Null model items that have been 
+ * better. Note: the go_id is not copied on creation so it
+ * should not be deallocated on destruction.
+ */
+typedef struct tuple_t TUPLE_T;
+struct tuple_t {
+  char *go_id;		// the GO term ID
+  double gomo_score;	// the gomo score of the term 
+  int counts; // number of counts
+};
+
+/*
+ * Each GO term has a number of genes associated with it, called
+ * its "gene_count".  The BIN_T is designed to contain
+ * all of the tuples (goid, pvalue, counts) entries for
+ * all GO terms within the given gene count range.  The tuples are
+ * stored in an array that always has an allocated size that is a 
+ * multiple of BIN_ALLOC_CHUNK. 
+ */
+typedef struct bin_t BIN_T;
+struct bin_t {
+  int low_gene_count; // low bound on gene count (inclusive)
+  int high_gene_count; // high bound on gene count (inclusive)
+  TUPLE_T *tuples;     // array of tuples within gene count range 
+  int tuple_count;  // the number of valid tuples in tuples
+  int total_counts; // the total number of counts added to the bin
+};
+
+/*
+ * All of the bins in lookup will have their is_real value set
+ * the same as is_real in this data type.
+ */
+typedef struct bins_t BINS_T;
+struct bins_t {
+  BIN_T **values; // values[gene-count] contains bin for gene-count
+  int length; //allocated length of values array
+  int total_tuples; //total number of tuples in bins
+};
+
+
+/************************************************************************
+ * Bins, Bin and Tuple structure modification methods
+ ***********************************************************************/
+
+/*
+ * Comparison function for two structures of TUPLE_T.
+ * Compares based on the p-value of the tuple.
+ */
+inline int tuple_pvalue_compar(const void *v1, const void *v2) 
+{
+  TUPLE_T *t1 = (TUPLE_T*)v1;
+  TUPLE_T *t2 = (TUPLE_T*)v2;
+  if (t1->gomo_score < t2->gomo_score) {
+    return -1;
+  } else if (t1->gomo_score > t2->gomo_score) {
+    return 1;
+  } else {
+    return 0;
+  }
 }
 
-/*************************************************************************
- * add_to_description_hash()
+/*
+ * Creates a BIN_T for holding tuples for GO terms that have been annotated
+ * with a number of genes between the inclusive range of 'low_gene_count' and
+ * 'high_gene_count'.
  *
- * Adds one go term - description pair to the hash
- *************************************************************************/
-inline void add_to_description_hash(char* go_term, HASH_TABLE* godesc_ht,
-		char* go_description){
-
-	assert(go_term != NULL);
-	assert(go_description != NULL);
-	assert(godesc_ht != NULL);
-
-	int dummy; // dummy: required by hash_lookup interface.
-	HASH_TABLE_ENTRY* he = NULL;
-	he = hash_lookup_str(go_term, *godesc_ht, &dummy);
-	if (he == NULL) {
-		// add go term to go-description hash
-		if (hash_insert_str(go_term, *godesc_ht)){
-			he = hash_lookup_str(go_term, *godesc_ht, &dummy);
-			// add description copy as the value
-			char* go_desc_copy = NULL;
-			Resize(go_desc_copy, strlen(go_description)+1, char);
-			strcpy(go_desc_copy,go_description);
-			hash_set_entry_value(go_desc_copy,he);
-		} else
-			die("ERROR: Hashing of go description failed.");
-	}
+ * 1. Allocate memory for the bin.
+ * 2. Set all the values of the bin.
+ * 3. Return the bin.
+ */
+BIN_T* bin_create(int low_gene_count, int high_gene_count) 
+{
+  assert(low_gene_count < high_gene_count);
+  BIN_T *bin = mm_malloc(sizeof(BIN_T));
+  bin->low_gene_count = low_gene_count;
+  bin->high_gene_count = high_gene_count;
+  bin->tuple_count = 0;
+  bin->tuples = NULL;
+  bin->total_counts = 0;
+  return bin;
 }
 
-/*************************************************************************
- * get_unique_go_terms()
+/*
+ * Destroys a BIN_T created by bin_create.
  *
- * Reads all go files for a gomo run and returns a unique list of the union
- * of all the go_terms contained in the files
- *************************************************************************/
-void get_unique_go_terms(
-		STRING_LIST_T* gofiles,	// all go files to scan IN
-		STRING_LIST_T* go_terms // STRING_LIST holding the set of unique go terms OUT
-){
-	assert(go_terms != NULL);
-	assert(get_num_strings(go_terms) == 0);
-	assert(gofiles != NULL);
-
-	FILE *inputFilePtr;            	/* Pointer to input file */
-	STRING_LIST_T **content = NULL;	/* content of input file */
-
-	if (verbosity >= HIGH_VERBOSE){
-		fprintf(stderr,"Read in %d go files in total.\n", get_num_strings(gofiles));
-	}
-
-	STRING_LIST_T* processedFiles = new_string_list();
-	int c,i,j,length;
-
-	for (c=0; c<get_num_strings(gofiles);++c){
-		length = 0;
-		content = NULL;	/* content of input file */
-
-		// if file already processed than skip it
-		if (have_string(get_nth_string(c,gofiles),processedFiles)){
-			if (verbosity >= HIGH_VERBOSE)
-				fprintf(stderr,"Skip file %s... (already processed)\n",get_nth_string(c,gofiles));
-			continue;
-		}
-
-		if (verbosity >= HIGH_VERBOSE){
-			fprintf(stderr,"Read file %s...\n",get_nth_string(c,gofiles));
-		}
-
-		inputFilePtr = fopen(get_nth_string(c,gofiles), "r");  	/* Open in TEXT mode */
-		read_csv(inputFilePtr,'#','\t',&content,&length); 		/* Get csv content*/
-		fclose(inputFilePtr);
-
-		for (i=0;i<length;++i){ /* read in each and every line */
-			if (get_num_strings(content[i])>0){
-				char* go_term = get_nth_string(0,content[i]);
-				if (!have_string(go_term,go_terms)){
-					add_string(go_term, go_terms);
-				}
-			}
-			// free content
-			free_string_list(content[i]);
-		}
-		add_string(get_nth_string(c,gofiles), processedFiles);
-		myfree(content);
-	}
-
-	free_string_list(processedFiles);
-
-	if (verbosity >= NORMAL_VERBOSE){
-		fprintf(stderr, "Total number of unique go terms %d\n", get_num_strings(go_terms));
-	}
+ * 1. If there are any tuples, free them.
+ * 2. Free the bin.
+ */
+void bin_destroy(BIN_T *bin) 
+{
+  assert(bin != NULL);
+  if (bin->tuple_count > 0) free(bin->tuples);
+  free(bin);
 }
 
-/*************************************************************************
- * read_go_file()
+/*
+ * Adds a tuple created from the values 'go_term' and 'score'
+ * to the specified bin with a counts value of zero.
  *
- * Reads in go term to sequence file
- *************************************************************************/
-void read_go_file(char* filename, STRING_LIST_T* go_terms, HASH_TABLE* go_ht,
-		HASH_TABLE* godesc_ht, HASH_TABLE* sequence_list){
-	FILE *inputFilePtr;            	/* Pointer to input file */
-	STRING_LIST_T **content = NULL;
-
-	assert(filename != NULL);
-	assert(go_terms != NULL);
-	assert(go_ht != NULL);
-	assert(godesc_ht != NULL);
-	assert(sequence_list != NULL);
-
-	int i,j,hash_value,length = 0;
-	inputFilePtr = fopen(filename, "r");  	/* Open in TEXT mode */
-	read_csv(inputFilePtr,'#','\t',&content,&length); /* Get csv content*/
-	fclose(inputFilePtr);
-
-	if (verbosity >= NORMAL_VERBOSE){
-		fprintf(stderr, "Read in %d lines from %s\n", length,filename);
-	}
-
-	for (i=0;i<length;++i){ /* read in each and every line */
-		if (get_num_strings(content[i])<=2){
-			if (verbosity >= NORMAL_VERBOSE){
-				fprintf(stderr, "Go-term does not exists or lacks assigned sequences. Skip this entry!\n");
-			}
-		} else {
-			char* go_term = get_nth_string(0,content[i]);
-			// link sequence ids to go term via hash
-			for (j=2;j<get_num_strings(content[i]);++j){
-				char* seq_id = get_nth_string(j,content[i]);
-				// get the sequence hash entry from the sequence_list or put in
-				// there if not in yet
-				HASH_TABLE_ENTRY* he = NULL;
-				int dummy;
-				he = hash_lookup_str(seq_id, *sequence_list, &dummy);
-				if (he == NULL) {
-					// Record current sequence id
-					BOOLEAN b = hash_insert_str(seq_id, *sequence_list);
-					if (b==FALSE)
-						die("Hashing of sequence id failed!");
-					else
-						he = hash_lookup_str(seq_id, *sequence_list, &dummy);
-				}
-				// fprintf(stderr,"%s add %s\n",go_term,hash_get_entry_key(he));
-				add_to_hash(go_term, go_ht, he);
-			}
-			/* add go-term to key list if not included yet */
-			if (!have_string(go_term,go_terms)){
-				add_string(go_term, go_terms);
-			}
-			/* add description */
-			add_to_description_hash(go_term, godesc_ht, get_nth_string(1,content[i]));
-		}
-	}
-	// free content
-	for (i=0;i<length;++i){
-		free_string_list(content[i]);
-	}
-	myfree(content);
+ * 1. Ensure there is enough space in the bin->tuples to add a tuple.
+ * 2. Set the values of the tuple.
+ * 3. Increment the tuple count.
+ */
+void bin_add_tuple(char *go_term, double score, BIN_T* bin) 
+{
+  if (bin->tuple_count % BIN_ALLOC_CHUNK == 0) {
+    int new_size = bin->tuple_count + BIN_ALLOC_CHUNK;
+    Resize(bin->tuples, new_size, TUPLE_T);
+  }
+  TUPLE_T* tuple = (bin->tuples)+(bin->tuple_count);
+  tuple->go_id = go_term;
+  tuple->gomo_score = score;
+  tuple->counts = 0;
+  bin->tuple_count += 1;
 }
 
-/*************************************************************************
- * remove_empty_goterms()
+/*
+ * Compares a key with an entry. The key is expected to be a pointer
+ * to a double representing a p-value. The entry is expected to be a
+ * pointer to a TUPLE_T which also contains a p-value. The two p-values
+ * are compared and the function returns -1, 0 or 1 respectively if the
+ * key's p-value is smaller, equal to, or greater, than the entry's p-value.
+ */
+inline int bin_bsearch_compar(const void *key, const void *entry) {
+  double score = *((double*)key);
+  TUPLE_T *tuple = (TUPLE_T*)entry;
+  if (score < tuple->gomo_score) {
+    return -1;
+  } else if (score == tuple->gomo_score) {
+    return 0;
+  }
+  return 1;
+}
+
+/*
+ * Adds a count for a score generated by the null model. The counts allow emperical calculation
+ * of the probability of a score occuring by random chance (p-value).
  *
- * Remove the go terms from the list of terms that lack any associated
- * sequence
- *************************************************************************/
-void remove_empty_goterms(STRING_LIST_T* go_terms, HASH_TABLE* go_ht){
-	int i, dummy;
-	HASH_TABLE_ENTRY* hex = NULL;
-	STRING_LIST_T *remove = new_string_list();
-	for (i=0;i<get_num_strings(go_terms);++i){
-		char* go_term = get_nth_string(i,go_terms);
-		hex = hash_lookup_str(go_term, *go_ht, &dummy);
-		if (hex == NULL){
-			add_string(go_term,remove);
-		}
-	}
-	if (get_num_strings(remove)>0){
-		remove_strings(remove, go_terms);
-	}
-	free_string_list(remove);
+ * 1. binary search the tuples to find a tuple that has the same score or a score just larger.
+ * 2. if such a tuple exists then increment its count.
+ */
+void bin_add_count(double score, BIN_T* bin)
+{
+  int pos = binary_search(&score, bin->tuples, bin->tuple_count, sizeof(TUPLE_T), bin_bsearch_compar);
+  if (pos < 0) pos = -(pos + 1);
+  if (pos < bin->tuple_count) {
+    (bin->tuples+pos)->counts += 1;
+  }
+  bin->total_counts += 1;
+}
+
+
+/*
+ * Sort the tuples in the bin by p-value ascending.
+ */
+void bin_sort(BIN_T *bin) 
+{
+  qsort(bin->tuples, bin->tuple_count, sizeof(TUPLE_T), tuple_pvalue_compar);
+}
+
+/*
+ * Create a bins data structure.
+ * 
+ * 1. Allocate memory for the bins structure and for the pointers to the bin types.
+ * 2. Create the bin(s) so that there is a bin starting at zero and at each division 
+ *    so that the entire possible range of gene counts has a bin allocated.
+ * 3. Return the bins structure.
+ */
+BINS_T* bins_create(int divisions_length, // the number of places to split 
+    int *divisions                         // places to spit the bins
+    ) 
+{
+  assert(divisions_length >= 0);
+  assert(divisions_length == 0 || divisions != NULL);
+  BINS_T *bins = mm_malloc(sizeof(BINS_T));
+  bins->length = 1 + divisions_length; 
+  bins->values = mm_malloc(sizeof(BIN_T*)*bins->length);
+  //create bins upto but not including the divisions
+  int i, low;
+  for (low = 0, i = 0; i < divisions_length; ++i) {
+    assert(low < divisions[i]);
+    bins->values[i] = bin_create(low, divisions[i]-1);
+    low = divisions[i];
+  }
+  //create final bin
+  bins->values[i] = bin_create(low, INT_MAX);
+  bins->total_tuples = 0;
+  return bins;
+}
+
+/*
+ * Destroy a bin structure created by bins_create.
+ */
+void bins_destroy(BINS_T *bins) 
+{
+  assert(bins != NULL);
+  int i;
+  for (i = 0; i < bins->length; i++) {
+    bin_destroy(bins->values[i]);
+  }
+  free(bins->values);
+  free(bins);
+}
+
+inline int bins_bsearch_compar(const void *key, const void *entry) {
+  int gene_count = *((int*)key);
+  BIN_T *bin = *(BIN_T**)entry;
+  if (gene_count >= bin->low_gene_count) {
+    if (gene_count <= bin->high_gene_count) {
+      return 0;
+    } else {
+      return 1;
+    }
+  }
+  return -1;
+}
+
+/*
+ * Use to get a bin for a gene_count. If the bin
+ * doesn't exist then it returns NULL.
+ */
+BIN_T* bins_get_bin(int gene_count, BINS_T *bins) 
+{
+  assert(bins != NULL);
+  assert(gene_count >= 0);
+  int index = binary_search(&gene_count, bins->values, bins->length, sizeof(BIN_T*), bins_bsearch_compar);
+  if (index < 0) return NULL;
+  return bins->values[index];
+}
+
+/*
+ * Bins a tuple based on the number of genes that are associated with the 'go_term'.
+ */
+void bins_add_bin_tuple(char *go_term, double score, int gene_count, BINS_T *bins) 
+{
+  assert(go_term != NULL);
+  assert(bins != NULL);
+  assert(gene_count >= 0); 
+  bin_add_tuple(go_term, score, bins_get_bin(gene_count, bins));
+  bins->total_tuples += 1;
+}
+
+/*
+ * Bins a tuple based on the number of genes that are associated with the 'go_term'.
+ */
+void bins_add_bin_count(double score, int gene_count, BINS_T *bins) 
+{
+  bin_add_count(score, bins_get_bin(gene_count, bins));
+}
+
+/*
+ * Sorts all the bin structures held by bins.
+ */
+void bins_sort(BINS_T *bins) 
+{
+  assert(bins != NULL);
+  int i;
+  for (i = 0; i < bins->length; ++i) {
+    bin_sort(bins->values[i]);
+  }
+}
+
+/*****************************************************************************
+ * Methods relating to the SHUFFLER_T 
+ *
+ ****************************************************************************/
+/*
+ * shuffler_create
+ * Creates a shuffler. The shuffling needs to be defined before this is used.
+ */
+SHUFFLER_T *shuffler_create(int gomap_seq_count, int total_seq_count) 
+{
+  assert(total_seq_count >= gomap_seq_count);
+  SHUFFLER_T *shuffler = (SHUFFLER_T*)mm_malloc(sizeof(SHUFFLER_T));
+  shuffler->map = (int*)mm_malloc(sizeof(int)*total_seq_count);
+  shuffler->map_length = total_seq_count;
+  shuffler->rank = (int*)mm_malloc(sizeof(int)*gomap_seq_count);
+  shuffler->rank_length = gomap_seq_count;
+  return shuffler;
+}
+
+/*
+ * shuffler_destroy
+ * Destroys a shuffler.
+ */
+void shuffler_destroy(SHUFFLER_T *shuffler) 
+{
+  free(shuffler->map);
+  free(shuffler->rank);
+}
+
+/*
+ * shuffler_identity
+ * Sets the shuffler to the identity mapping
+ */
+void shuffler_identity(SHUFFLER_T *shuffler) 
+{
+  int i;
+  for (i = 0; i < shuffler->map_length; ++i) {
+    shuffler->map[i] = i;
+  }
+}
+
+/*
+ * bounded_random
+ * Returns a random number between 0 (inclusive) and max (non inclusive).
+ * Avoids bias by rerolling when the random source generates a number
+ * outside of the range that can be evenly divided up amongst the options.
+ * This has a non-deterministic run time, but nothing is perfect...
+ */
+inline int bounded_random(int max) 
+{
+  assert(max < RAND_MAX);
+  int bound = RAND_MAX;
+  int extra = RAND_MAX % max;
+  if (extra != max - 1) {
+    bound = RAND_MAX - extra - 1;
+  }
+  int rnd;
+  do {
+    rnd = rand();
+  } while (rnd > bound);
+  return rnd % max;
+}
+
+/*
+ * shuffler_shuffle
+ * Shuffles the map. Assumes that all map entries
+ * are unique from a previous call to shuffler_identity
+ */
+void shuffler_shuffle(SHUFFLER_T *shuffler) 
+{
+  int i, s, *list, length;
+  list = shuffler->map;
+  length = shuffler->map_length;
+  for (i = 0; i < length; ++i) {
+    s = bounded_random(length - i) + i;
+    int tmp = list[i];
+    list[i] = list[s];
+    list[s] = tmp;
+  }
 }
 
 /*************************************************************************
@@ -407,453 +541,19 @@ void remove_empty_goterms(STRING_LIST_T* go_terms, HASH_TABLE* go_ht){
  *
  * Compares two gomo results with respect to its scores
  *************************************************************************/
-inline int gomo_result_cmp(const void *v1, const void *v2)
+inline int gomo_result_cmp(const void *v1, const void *v2) 
 {
   assert(v1 != NULL);
   assert(v2 != NULL);
   GOMO_RESULT_T s1 = *(GOMO_RESULT_T *)v1;
   GOMO_RESULT_T s2 = *(GOMO_RESULT_T *)v2;
-  double diff = s1.score - s2.score;
-  if (diff > 0.0){
-	  return 1;
-  } else if (diff < 0.0){
-	  return -1;
+  if (s1.empirical_pvalue > s2.empirical_pvalue){
+    return 1;
+  } else if (s1.empirical_pvalue < s2.empirical_pvalue){
+    return -1;
   } else {
-	  return 0;
+    return 0;
   }
-}
-
-/*************************************************************************
- * sequence_pvalue_cmp()
- *
- * Compares two scanned sequences with regard to their p-values
- * P-values are sorted ascending
- *************************************************************************/
-inline int sequence_pvalue_cmp(const void *v1, const void *v2)
-{
-  assert(v1 != NULL);
-  assert(v2 != NULL);
-  SCANNED_SEQUENCE_T* s1 = *(SCANNED_SEQUENCE_T **)v1;
-  SCANNED_SEQUENCE_T* s2 = *(SCANNED_SEQUENCE_T **)v2;
-  double diff = get_scanned_sequence_pvalue(s1)-get_scanned_sequence_pvalue(s2);
-  if (diff > 0.0){
-	  return 1;
-  } else if (diff < 0.0){
-	  return -1;
-  } else {
-	  return 0;
-  }
-}
-
-/*************************************************************************
- * sequence_score_cmp()
- *
- * Compares two scanned sequences with regard to their scores
- * Scores are sorted decending
- *************************************************************************/
-inline int sequence_score_cmp(const void *v1, const void *v2)
-{
-  assert(v1 != NULL);
-  assert(v2 != NULL);
-  SCANNED_SEQUENCE_T* s1 = *(SCANNED_SEQUENCE_T **)v1;
-  SCANNED_SEQUENCE_T* s2 = *(SCANNED_SEQUENCE_T **)v2;
-  double diff = get_scanned_sequence_score(s1)-get_scanned_sequence_score(s2);
-  if (diff < 0.0){
-	  return 1;
-  } else if (diff > 0.0){
-	  return -1;
-  } else {
-	  return 0;
-  }
-}
-
-/*************************************************************************
- * sort_scanned_sequences()
- *
- * Sorts the scanned sequences contained in the cisml pattern data structure
- * regarding their E-value (or scores) depending on use_Evalues
- *************************************************************************/
-void sort_scanned_sequences(PATTERN_T *pattern, BOOLEAN_T use_Evalues){
-  assert(pattern != NULL);
-  SCANNED_SEQUENCE_T ** seq_arr = get_pattern_scanned_sequences(pattern);
-  int size = get_pattern_num_scanned_sequences(pattern);
-  if (use_Evalues)
-	  qsort(seq_arr,size,sizeof(seq_arr[0]),sequence_pvalue_cmp);
-  else
-	  qsort(seq_arr,size,sizeof(seq_arr[0]),sequence_score_cmp);
-
-
-  if (verbosity >= HIGHER_VERBOSE){
-	  int i;
-	  fprintf(stderr,"Pattern: %s\nOrdered Sequences:\n",get_pattern_name(pattern));
-	  if (use_Evalues){
-		  for (i=0;i<size;++i){
-			  SCANNED_SEQUENCE_T* s = get_pattern_scanned_sequences(pattern)[i];
-			  fprintf(stderr,"%s : %f\n",get_scanned_sequence_accession(s),get_scanned_sequence_pvalue(s));
-		  }
-	  } else {
-		  for (i=0;i<size;++i){
-			  SCANNED_SEQUENCE_T* s = get_pattern_scanned_sequences(pattern)[i];
-			  fprintf(stderr,"%s : %f\n",get_scanned_sequence_accession(s),get_scanned_sequence_score(s));
-		  }
-	  }
-  }
-}
-
-/*************************************************************************
- * hash_sequence_ranks()
- *
- * Hash the sequence ids to its ranks
- *************************************************************************/
-void hash_sequence_ranks(HASH_TABLE* seqRanks_ht, PATTERN_T* pattern){
-  assert(seqRanks_ht != NULL);
-  assert(pattern != NULL);
-  int seqs = get_pattern_num_scanned_sequences(pattern);
-
-  // Hash mapping all sequences to its rank
-  *seqRanks_ht = hash_create(seqs*4);
-  int k,dummy;
-  for (k=0;k<seqs;++k){
-	  SCANNED_SEQUENCE_T *seq = get_pattern_scanned_sequences(pattern)[k];
-	  char* seqName = get_scanned_sequence_accession(seq);
-	  HASH_TABLE_ENTRY *he = hash_lookup_str(seqName,*seqRanks_ht,&dummy);
-	  if (he == NULL){
-		  BOOLEAN b = hash_insert_str(seqName, *seqRanks_ht);
-		  he = hash_lookup_str(seqName, *seqRanks_ht, &dummy);
-		  if (b==FALSE)
-			  die("Hashing of sequences to its rank did not work out! bad luck!");
-
-		  if (hash_get_entry_value(he) == NULL){
-			  int* value = mm_malloc(sizeof(int));
-			  *value = k;
-			  hash_set_entry_value(value,he);
-		  }
-	  } else {
-		  die("Error! Key already exists in the hash table: %s (%s hash_sequence_ranks pattern %s)\n",
-				  seqName,hash_get_entry_key(he),get_pattern_accession(pattern));
-	  }
-  }
-}
-
-
-/*************************************************************************
- * add_to_motifhash()
- *
- * adds a new motif to the motif hashtable if not contained already
- *************************************************************************/
-void add_to_motifht(
-		HASH_TABLE *motif_ht,
-		STRING_LIST_T* motifs,
-		STRING_LIST_T* all_go_terms,
-		char* accession,
-		int num_organisms
-){
-	int dummy,j,k;
-	char* g;
-	double* organisms;
-	HASH_TABLE_ENTRY* he;
-	HASH_TABLE tmp_ht;
-
-	// add motif if not in motif hash yet
-	he = hash_lookup_str(accession,*motif_ht, &dummy);
-	if (he == NULL) {
-		  // add motif to keyset
-		  add_string(accession, motifs);
-		  // add motif to hashtable
-		  hash_insert_str(accession, *motif_ht);
-		  // get corresponding hash entry
-		  he = hash_lookup_str(accession, *motif_ht, &dummy);
-		  // add go term hashtable as value
-		  tmp_ht = hash_create(get_num_strings(all_go_terms)*2);
-		  hash_set_entry_value(tmp_ht,he);
-		  // fill goterm hashtable with all go_terms as key and
-		  // assign an array of size = number of organisms
-		  for (j=0;j<get_num_strings(all_go_terms);++j){
-			  g = get_nth_string(j,all_go_terms);
-			  hash_insert_str(g, tmp_ht);
-			  he = hash_lookup_str(g, tmp_ht, &dummy);
-			  organisms = mm_malloc(sizeof(double)*num_organisms);
-			  for (k=0;k<num_organisms;++k)
-				  organisms[k] = 1.0; // set to worst case
-			  hash_set_entry_value(organisms,he);
-		  }
-	}
-}
-
-/*************************************************************************
- * run_gomo_on_organism()
- *
- *
- *************************************************************************/
-void run_gomo_on_organism(
-		CISML_T* cisml,			// CISML containing scored sequences and patterns IN
-		PATTERN_T *pattern,		// pattern of interest IN
-		HASH_TABLE go_ht,		// GO-term 2 seq id hashtable IN
-		HASH_TABLE godesc_ht,	// GO-term 2 GO description hashtable IN
-		//STRING_LIST_T* sequence_list, // list of all sequences IN
-		HASH_TABLE sequence_list, // list of all sequences IN
-		STRING_LIST_T* organism_go_terms,	// all GO terms specific to this species IN
-		STRING_LIST_T* all_go_terms, // all unique Go terms across all species IN
-		double e_threshold,		// threshold for E-value IN
-		int organism,			// current species of interest
-		int num_organisms,		// all organisms
-  		HASH_TABLE motif_ht,
-		BOOLEAN_T status,		// FLAG whether to output the program status IN
-		BOOLEAN_T text_only,	// FLAG whether to output text only IN
-		FILE* xml_output,		// target for xml output IN
-		FILE* text_output,		// target for txt output IN
-		BOOLEAN_T use_Evalues,  // FLAG whether to use the E-values rather than (Ama) scores
-		STRING_LIST_T* motifs 	// motifs processed for this species OUT
-){
-  int i = 0;
-  int j = 0;
-  int k = 0;
-  int dummy = 0;
-  int s_length = 0;
-  int class_a = 0;
-  double p_value;
-  HASH_TABLE seqRanks_ht = NULL;
-  HASH_TABLE_ENTRY *he = NULL;
-  char* go_term = NULL;
-  int* selected = NULL;
-  double* score_pred = NULL;
-  double* scores = NULL;
-  BOOLEAN_T* group = NULL;
-  RSD_T* ranksum_dataset = NULL;
-  RSR_T *ranksum_result = NULL;
-  ENTRY_LIST_T* gene_entry_list = NULL;
-  char* accession = NULL;		// sequence accession
-  int seqs;				// number of sequences in a pattern
-  ARRAY_T* pv = NULL;	// pvalue array
-  double* v = NULL;		// p-values
-  int orphants=0;		// GO terms with gene id but lacking any sequence for these
-
-  if (status)
-	  fprintf(stderr,"Process organism %d : 0.0 %% \r",organism+1);
-
-  selected = NULL;
-  s_length = 0;
-  seqs = get_pattern_num_scanned_sequences(pattern);
-  accession = get_pattern_accession(pattern);
-
-  if (!text_only){
-	  fprintf(xml_output,"<pattern accession=\"%s\" name=\"%s\">\n",accession,get_pattern_name(pattern));
-  }
-
-  // sort scanned sequences with regard to score
-  sort_scanned_sequences(pattern, use_Evalues);
-
-  // add motif to motif hashtable if more than one organism is scanned
-  if (num_organisms > 1){
-	  add_to_motifht(&motif_ht, motifs, all_go_terms, accession, num_organisms);
-  }
-
-  // create hash that maps gene ids to its rank
-  hash_sequence_ranks(&seqRanks_ht,pattern);
-
-  // predicted score
-  score_pred = mm_malloc(sizeof(double)*get_num_strings(organism_go_terms));
-  // init with -1
-  for (j=0;j<get_num_strings(organism_go_terms);++j){
-	  score_pred[j] = -1.0;
-  }
-  // class of each sequence
-  group = mm_malloc(sizeof(BOOLEAN_T)*seqs);
-  // get the ordered scores list
-  scores = mm_malloc(sizeof(double)*seqs);
-  for (j=0;j<seqs;++j){
-	  SCANNED_SEQUENCE_T *seq = get_pattern_scanned_sequences(pattern)[j];
-	  if (use_Evalues) {
-		  scores[j] = get_scanned_sequence_pvalue(seq);
-	  } else {
-		  scores[j] = get_scanned_sequence_score(seq);
-      }
-  }
-
-  // Copy the scores and the uninitialized classes (group) to
-  // a special object for ranksum routines.  Calculate the
-  // (adjusted) rank of each score.
-  // The group of each score will be reassigned differently for
-  // each GO term.
-  ranksum_dataset = get_ranksum_dataset(scores, group, seqs);
-
-  /* get list f sorted p-values and compute qvalues */
-  Resize(pv,1,ARRAY_T);
-
-  /* check each go-term */
-  for (j=0;j<get_num_strings(organism_go_terms);++j){
-
-	  // number of elements in class a
-	  class_a = 0;
-
-	  // get go-term (key)
-	  go_term = get_nth_string(j,organism_go_terms);
-
-	  // define all entries as not belonging to the GO-term by default
-	  for (k=0;k<seqs;++k){
-		  group[k] = FALSE;
-	  }
-
-	  // look up go-term associated gene ids
-	  he = hash_lookup_str(go_term,go_ht,&dummy);
-	  gene_entry_list = (ENTRY_LIST_T*)(hash_get_entry_value(he));
-
-	  // for each gene id look up its rank
-	  for (k=0;k<get_amount_entries(gene_entry_list);++k){
-		  // Get the geneid from the entry list and use it as a key
-		  // to get the position (rank) of the gene in the sorted list.
-		  HASH_TABLE_ENTRY *hlp = hash_lookup_str(hash_get_entry_key(get_nth_entry(k,gene_entry_list)),seqRanks_ht,&dummy);
-		  if (hlp != NULL){
-			group[*((int*)hash_get_entry_value(hlp))] = TRUE;
-			++class_a;
-		  }
-	  }
-	  // if not all genes are assigned to this go term but at least one is
-	  // i.e. some information is found ... proceed
-	  if (seqs > get_amount_entries(gene_entry_list) && class_a > 0){
-
-		  set_ranksum_groups(ranksum_dataset, group);
-		  /* perform ranksum test on ordered dataset */
-		  ranksum_result = run_ranksum_test_on_ordered_dataset(ranksum_dataset);
-
-		  // returns p-value of left-tailed tests
-		  p_value = RSR_get_p_left(ranksum_result);
-
-		  // look up motif in motif-hashtable if more than one organism investigated
-		  if (num_organisms > 1){
-			  he = hash_lookup_str(accession, motif_ht, &dummy);
-			  if (he != NULL){
-				  // look up go term for motif
-				  he = hash_lookup_str(go_term, (HASH_TABLE)he->value, &dummy);
-				  if (he != NULL){
-					  ((double*)he->value)[organism] = p_value;
-				  } else {
-					  die("Error: Could not lookup go term in hashtable. "
-							  "Something during initialization must have failed.");
-				  }
-			  } else {
-				  die("Error: Could not lookup motif in hashtable. "
-						  "Something during initialization must have failed.");
-			  }
-		  }
-
-		  // save p_value
-		  score_pred[j] = p_value;
-		  destroy_rsr(ranksum_result);
-	  } else{
-		  ++orphants;
-		  if (verbosity >= HIGHER_VERBOSE){
-			  fprintf(stderr,"Skip due to all or no GO term assigned to this gene:%d %d %s\n",get_amount_entries(gene_entry_list), class_a,go_term);
-		  }
-	  }
-  }
-
-  if (verbosity >= HIGH_VERBOSE){
-	  if (orphants>0)
-		  fprintf(stderr,"%d GO terms have assigned genes which lack a sequence entry or for other reasons have no information to work with. These are skipped!\n",orphants);
-  }
-  int num_go_terms = get_num_strings(organism_go_terms)-orphants;
-
-  myfree(scores);
-  myfree(group);
-  destroy_rsd(ranksum_dataset);
-
-  /* order results with respect to p-value */
-  GOMO_RESULT_T* res = NULL;
-
-  Resize(v,num_go_terms,double);
-  pv->items = v;
-  pv->num_items = num_go_terms;
-
-
-  /* correcting for multiple tests */
-  int c=0;
-  for (j=0;j<get_num_strings(organism_go_terms);++j){
-	  if (score_pred[j]!= -1){
-		  set_array_item(c++, score_pred[j], pv);
-		  if (e_threshold <= 0.0 || score_pred[j]*num_go_terms <= e_threshold){
-			  /* resize array of pointers if necessary */
-			  if ((s_length % MCHUNK) == 0){
-				  Resize(selected, s_length+MCHUNK, int);
-			  }
-			  selected[s_length++] = j;
-		  } else if (verbosity >= HIGHER_VERBOSE){
-			  fprintf(stderr,"Not satisfying go term:%s %g\n", go_term, score_pred[j]*num_go_terms);
-		  }
-	  }
-  }
-  sort_array(FALSE,pv);
-
-/*
-  compute_qvalues(FALSE, // Don't stop with FDR.
-		  TRUE,  // Do estimate pi-zero.
-		  NULL,  // Don't store pi-zero in a file.
-		  NUM_BOOTSTRAPS,
-		  NUM_BOOTSTRAP_SAMPLES,
-		  NUM_LAMBDA,
-		  MAX_LAMBDA,
-		  num_go_terms,
-		  pv);
-*/
-
-  /* output results with respect to e-value */
-  if (s_length > 0){
-	  Resize(res,s_length,GOMO_RESULT_T);
-	  for (j=0;j<s_length;++j){
-		  char* go_term = get_nth_string(selected[j],organism_go_terms);
-		  res[j].score = score_pred[selected[j]];
-		  res[j].goterm = go_term;
-		  res[j].index = selected[j];
-	  }
-	  qsort(res,s_length,sizeof(GOMO_RESULT_T),gomo_result_cmp);
-
-	  /* output go-terms*/
-	  for (j=0;j<s_length;++j){
-		  char* go_desc = "";
-		  he = hash_lookup_str(res[j].goterm,godesc_ht,&dummy);
-		  if (he != NULL && hash_get_entry_value(he) != NULL){
-			  go_desc = (char*)(hash_get_entry_value(he));
-		  }
-		  fprintf(text_output,"%s\t%s\t%.3e\t%.3e\t%s\n",get_pattern_accession(pattern),
-				  get_nth_string(res[j].index,organism_go_terms),
-				  res[j].score*num_go_terms,get_array_item(j,pv),go_desc);
-
-		  if (!text_only){
-			  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%.3e\" qvalue=\"%.3e\" description=\"%s\"/>\n",
-					  res[j].goterm,res[j].score*num_go_terms,get_array_item(j,pv),go_desc);
-		  }
-	  }
-  }
-
-  fprintf(text_output,"# %d total go-terms out of %d satisfying E <= %g for motif %s \n",s_length,num_go_terms,e_threshold,get_pattern_accession(pattern));
-
-  /**********
-  * clean up
-  ***********/
-
-  // free sequence hashmap
-  for (k=0;k<seqs;++k){
-	  SCANNED_SEQUENCE_T *seq = get_pattern_scanned_sequences(pattern)[k];
-	  char* seqName = get_scanned_sequence_accession(seq);
-	  he = hash_lookup_str(seqName,seqRanks_ht,&dummy);
-	  if (he != NULL && hash_get_entry_value(he) != NULL){
-		  int* x = (int *)hash_get_entry_value(he);
-		  myfree(x);
-	  }
-  }
-
-  hash_destroy(seqRanks_ht);
-  myfree(score_pred);
-  myfree(selected);
-  myfree(res);
-  free_array(pv);
-
-  if (!text_only){
-	  fprintf(xml_output,"</pattern>\n");
-  }
-
-  if (status)
-	  fprintf(stderr, "Process organism %d: %3.1f %% \r",organism+1,(i)*100.0/(float)get_cisml_num_patterns(cisml));
 }
 
 /*************************************************************************
@@ -862,272 +562,870 @@ void run_gomo_on_organism(
  * initiate the output
  *************************************************************************/
 void start_xml_output(FILE *xml_output,
-		char* program_name,
-		double e_threshold,
-		float score_E_thresh,
-		BOOLEAN_T use_Evalues,
-		int argc,
-		char *argv[]
-){
-  char* command = NULL;
-  int lc = 4;
-  int alloc_size = 0;
-  int i = 0;
-  int j = 0;
-
+    int argc,
+    char *argv[],
+    char *go_map_file,
+    ARRAYLST_T *ama_files,
+    char *outdir,
+    BOOLEAN_T clobber,
+    BOOLEAN_T text_only,
+    BOOLEAN_T use_e_values,
+    double score_e_thresh,
+    int min_gene_count,
+    ARRAYLST_T *motifs,
+    int shuffle_scores,
+    double q_threshold
+    )
+{
   const char *archive_date = ARCHIVE_DATE;
   int a = strlen(archive_date);
 
   fprintf(xml_output,gomo_dts);
   fprintf(xml_output,
-	"<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"%s\" release=\"%.*s\">\n",
-	VERSION,
-	a,
-	archive_date
-  );
-  fprintf(xml_output,"<program-name>%s</program-name>\n",program_name);
+      "<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"%s\" release=\"%.*s\">\n",
+      VERSION, a, archive_date);
 
-  for (i=1;i<argc;++i){
-	  alloc_size += strlen(argv[i])+2;
-  }
   // create command line
-  Resize(command, alloc_size, char);
-  strcpy(command,"gomo");
-  if (argc>0){
-	  for (i=1;i<argc;++i){
-		  command[lc++] = ' ';
-		  for (j=0;j<strlen(argv[i]);++j)
-			  command[lc++] = argv[i][j];
-	  }
+  char *command = NULL;
+  int lc = strlen(program_name);
+  int alloc_size = lc + 1;
+  int i;
+  for (i=1;i<argc;++i){
+    alloc_size += strlen(argv[i])+1;
   }
-  command[lc++] = '\0';
-  fprintf(xml_output,"<model>\n");
-  fprintf(xml_output,"<command_line>%s</command_line>\n",command);
-  fprintf(xml_output,"<significance_threshold>%g</significance_threshold>\n",e_threshold);
-  fprintf(xml_output,"<score_E_threshold>%g</score_E_threshold>\n",score_E_thresh);
-  fprintf(xml_output,"<use_Evalues>%s</use_Evalues>\n",use_Evalues?"1":"0");
-  fprintf(xml_output,"</model>\n");
-
-  myfree(command);
+  command = mm_malloc(sizeof(char)*alloc_size);
+  strncpy(command, program_name, lc);
+  char* ptr;
+  if (argc > 0) {
+    for (i = 1; i < argc; ++i) {
+      command[lc++] = ' ';
+      ptr = argv[i];
+      while (*ptr != '\0') {
+        command[lc++] = *(ptr++);
+      }
+    }
+  }
+  command[lc] = '\0';
+  // output program state 
+  fprintf(xml_output,"\t<program name=\"%s\"\n"
+      "\t\t\t cmd=\"%s\"\n"
+      "\t\t\t outdir=\"%s\" clobber=\"%s\" text_only=\"%s\"\n"
+      "\t\t\t use_e_values=\"%s\" score_e_thresh=\"%g\"\n"
+      "\t\t\t min_gene_count=\"%d\"", 
+      program_name, command, outdir, bool2txt(clobber), bool2txt(text_only), 
+      bool2txt(use_e_values), score_e_thresh, min_gene_count);
+  if (motifs != NULL) {
+    fprintf(xml_output, " motifs=\"%s", (char*)arraylst_get(0, motifs));
+    for (i = 1; i < arraylst_size(motifs); ++i) {
+      fprintf(xml_output, " %s", (char*)arraylst_get(i, motifs));
+    }
+    fprintf(xml_output, "\"");
+  }
+  fprintf(xml_output, "\n\t\t\t shuffle_scores=\"%d\" q_threshold=\"%g\"\n\t\t\t>\n", shuffle_scores, q_threshold);
+  fprintf(xml_output,"\t\t<gomapfile path=\"%s\" />\n", go_map_file);
+  for (i = 0; i < arraylst_size(ama_files); ++i) {
+    fprintf(xml_output,"\t\t<seqscorefile path=\"%s\" />\n", (char*)arraylst_get(i, ama_files));
+  }
+  fprintf(xml_output, "\t</program>\n");
+  // clean up
+  free(command);
 }
 
-/*************************************************************************
- * write_combined_organism_output()
+inline double get_ama_score(const void *scores_ptr, int index) {
+  AMA_LIST_T *scores = (AMA_LIST_T*)scores_ptr;
+  return scores->list[index].score; 
+}
+inline BOOLEAN_T get_false(const void *ignore1, int ignore2) {
+  return FALSE; 
+}
+
+/*
+ * ama_score_compar
+ * Compare two AMA scores. If the first is smaller, the same,
+ * or larger than it will return repectively -1, 0, 1.
+ */
+int ama_score_compar(const void *v1, const void *v2) {
+  AMA_SCORE_T *s1 = (AMA_SCORE_T*)v1;
+  AMA_SCORE_T *s2 = (AMA_SCORE_T*)v2;
+  if (s1->score < s2->score) {
+    return -1;
+  } else if (s1->score > s2->score) {
+    return 1;
+  }
+  return 0;
+}
+
+/*
+ * create_ama_score_list
+ * Makes a copy of only the sequence scores and the identifying
+ * sequence number (the order in which the sequence was loaded from file).
+ * Additionally sorts the sequence list by the score ascending.
+ */
+AMA_LIST_T* create_ama_score_list(
+    PATTERN_T *pattern,     // pattern to copy data from 
+    HASH_TABLE seqid_ht,    // hash table for looking up sequences IN OUT
+    ARRAYLST_T *seqid_keys, // list of keys for seqid ht IN OUT
+    BOOLEAN_T use_e_values, // choose between the score source
+    double ama_e_threshold // if the score source is converted p-values
+                            // then this is the threshold at which the e-values
+                            // are set to the maximum (meaning no association)
+    ) 
+{
+  int seq_count = get_pattern_num_scanned_sequences(pattern);
+  assert(seq_count > 0);
+  // some useful variables
+  AMA_LIST_T *ama_scores;
+  AMA_SCORE_T *input;
+  SCANNED_SEQUENCE_T *sseq;
+  HASH_TABLE_ENTRY *he;
+  int i, seq_num, *seq_num_mem;
+  char *key;
+  //set the sequence number to the next one
+  seq_num = arraylst_size(seqid_keys);
+  //allocate memory for the ama scores 
+  ama_scores = mm_malloc(sizeof(AMA_LIST_T));
+  ama_scores->list = mm_malloc(sizeof(AMA_SCORE_T)*seq_count);
+  ama_scores->length = seq_count;
+  //loop over all sequence scores
+  for (i = 0, input = ama_scores->list; i < seq_count; ++i) {
+    sseq = get_pattern_scanned_sequences(pattern)[i];
+    he =  hash_lookup_str(get_scanned_sequence_name(sseq), seqid_ht);
+    if (he == NULL) { // unknown sequence
+      //put the sequence in to the sequence ht
+      copy_string(&key, get_scanned_sequence_name(sseq));
+      seq_num_mem = (int*)mm_malloc(sizeof(int));
+      *seq_num_mem = seq_num;
+      hash_insert_str_value(key, seq_num_mem, seqid_ht);
+      arraylst_add(key, seqid_keys);
+      // store the sequence loading number
+      input->index = seq_num++;
+    } else {
+      // store the sequence loading number, rather than the sequence name as this speeds up lookup
+      input->index = *((int*)hash_get_entry_value(he));
+    }
+    // select between copying e-values (calculated from pvalues) and sequence scores
+    if (use_e_values) {
+      if (!has_scanned_sequence_pvalue(sseq)) 
+        die("The sequence score file does not provide a "
+            "p-value for sequence %s (pattern %s). "
+            "Use --gs to prompt GOMO working on "
+            "gene scores rather than gene-score p-values.\n",
+            get_scanned_sequence_name(sseq),
+            get_pattern_accession(pattern));
+      // combine the p-value with the sequence count to make an e-value
+      input->score = get_scanned_sequence_pvalue(sseq)*seq_count;
+      // if the e-value is above the specified threshold then consider the
+      // association with the motif to be by random chance and score it accordingly
+      if (ama_e_threshold > 0 && input->score > ama_e_threshold) {
+        input->score = seq_count;
+      }
+    } else {
+      if (!has_scanned_sequence_score(sseq)) 
+        die("The sequence score file does not provide a "
+            "score for sequence %s (pattern %s). "
+            "Remove --gs to prompt GOMO working on "
+            "gene-score p-values rather than gene scores.\n",
+            get_scanned_sequence_name(sseq),
+            get_pattern_accession(pattern));
+      input->score = get_scanned_sequence_score(sseq);
+    }
+    ++input;
+  }
+  // sort the inputs in order of score ascending
+  qsort(ama_scores->list, ama_scores->length, sizeof(AMA_SCORE_T), ama_score_compar);
+  return ama_scores;
+}
+
+/*
+ * destroy_ama_score_list
+ * Frees all memory associated with the passed AMA_LIST_T.
+ */
+void destroy_ama_score_list(AMA_LIST_T *ama_scores) {
+  free(ama_scores->list);
+  free(ama_scores);
+}
+
+
+/******************************************************************************
+ * load_unique_ids()
  *
- * write the output for the combined p_values of several organisms
- * submitted
- *************************************************************************/
-void write_combined_organism_output(
-		FILE* text_output,			/* the text file to write the results in */
-		FILE* xml_output,			/* the xml file to write the results in */
-		HASH_TABLE motif_ht, 		/* the motif hashtable */
-		HASH_TABLE godesc_ht, 		/* the go description hashtable */
-		STRING_LIST_T* motifs, 		/* the list of motifs */
-		STRING_LIST_T* all_go_terms, /* the list of go terms */
-		int num_organisms,			/* the number of organisms */
-		double e_threshold,			/* the  E-value threshold */
-		BOOLEAN_T text_only
-){
-  int c,num_comb_goterms,i,j,k,dummy;			/* bunch of counter variables */
-  STRING_LIST_T* combined_set; 	/* keeps track of the go terms that exist in all organisms */
-  HASH_TABLE_ENTRY* he;
-  GOMO_RESULT_T* res = NULL;
-  float pvalue;
-  ARRAY_T* pv = NULL;	// pvalue array
-  double* v = NULL;		// p-values
-  char *accession;
+ * Reads in the go map for a gomo run
+ * Creates a list of unique go ids and a hash table with the go id as key
+ * and the index and description in a goinfo structure as value. Also creates
+ * a sequence hash table with the sequence id as key and its numbering as value.
+ *****************************************************************************/
+void load_unique_ids(
+    char* go_map, // go map to scan IN
+    ARRAYLST_T** goinfo_keys, // array list holding the set of unique go terms OUT
+    HASH_TABLE* goinfo_ht, // hash table holding the description and index of go term OUT
+    ARRAYLST_T** seq_keys, // arrays list holding the keys for seq_ht OUT
+    HASH_TABLE* seq_ht, // hash table hold the sequences of go terms OUT
+    int min_gene_count  // minimum gene count to be considered for loading
+    ) 
+{
+  assert(go_map != NULL);
+  assert(goinfo_keys != NULL);
+  assert(goinfo_ht != NULL);
+  assert(seq_keys != NULL);
+  assert(seq_ht != NULL);
+  assert(min_gene_count > 0);
 
-  if (text_only) {
-	  fprintf(text_output,"# species combined\n");
-  } else {
-	  fprintf(xml_output,"<species id=\"0\" name=\"combined\">\n");
-	  fprintf(xml_output,"<input-files>\n<scoring-file>none</scoring-file>\n");
-	  fprintf(xml_output,"<godb-file>none</godb-file>\n</input-files>\n");
+  FILE *inputFilePtr;             /* Pointer to input file */
+  STRING_LIST_T **content = NULL; /* content of input file */
+  int i, j, length = 0, gene_count, gonum = 0, seqnum = 0, *num;
+  char *goid, *godesc, *seqid;
+  BOOLEAN_T success;
+  GOINFO_T *goinfo;
+  
+  if (status) fprintf(stderr, "Loading unique ids from \"%s\".\n", go_map);
+
+  inputFilePtr = fopen(go_map, "r");   /* Open in TEXT mode */
+  read_csv(inputFilePtr,'#','\t',&content,&length);     /* Get csv content*/
+  fclose(inputFilePtr);
+
+  //estimate a size, double should be more than enough
+  *goinfo_ht = hash_create(length*2);
+  *goinfo_keys = arraylst_create_sized(length);
+  *seq_ht = hash_create(length*2); //a better way of estimating this would be nice
+  *seq_keys = arraylst_create();
+  num = (int*)mm_malloc(sizeof(int));
+  *num = seqnum;
+  for (i = 0; i < length; ++i) { 
+    gene_count = get_num_strings(content[i]) - 2;
+    if (gene_count >= min_gene_count) {
+      goid = get_nth_string(0, content[i]);
+      godesc = get_nth_string(1, content[i]);
+      goinfo = mm_malloc(sizeof(GOINFO_T));
+      goinfo->index = gonum++;
+      copy_string(&(goinfo->desc), godesc);
+      if (!hash_insert_str_value(goid, goinfo, *goinfo_ht)) {
+        die("GO term '%s' appears more than once!", goid);
+      }
+      // get the key from the goinfo_ht and store it in our list
+      arraylst_add(hash_get_entry_key(hash_lookup_str(goid, *goinfo_ht)), *goinfo_keys);
+      // put each new sequence in the sequence hash table
+      for (j = 2; j < get_num_strings(content[i]); ++j) {
+        seqid = get_nth_string(j, content[i]);
+        success = hash_insert_str_value(seqid, num, *seq_ht); // num is always allocated ahead of time
+        if (success) {
+          // get the key from seq_ht and store it in our list
+          arraylst_add(hash_get_entry_key(hash_lookup_str(seqid, *seq_ht)), *seq_keys);
+          num = (int*)mm_malloc(sizeof(int));
+          *num = ++seqnum;
+        }
+      }
+    }
   }
-
-  // consider each motif
-  for (i=0;i<get_num_strings(motifs);++i){
-	  // get motif accession
-	  accession = get_nth_string(i,motifs);
-	  // lookup motif in hashtable
-	  he = hash_lookup_str(accession, motif_ht, &dummy);
-	  if (he != NULL) {
-
-		  if (!text_only){
-			  fprintf(xml_output,"<pattern accession=\"%s\" name=\"%s\">\n",accession,accession);
-		  }
-		  HASH_TABLE goterms = (HASH_TABLE)hash_get_entry_value(he);
-		  combined_set = new_string_list();
-		  /* determine the go terms that have been found in all organisms */
-		  /*
-		  for (j=0;j<get_num_strings(all_go_terms);++j){
-			  he = hash_lookup_str(get_nth_string(j,all_go_terms), goterms, &dummy);
-			  if (he != NULL) {
-				  c = 0;
-				  double *pvalues = (double*)hash_get_entry_value(he);
-				  for (k=0;k<num_organisms;++k){
-					  if (pvalues[k]>0.0)
-						  ++c;
-				  }
-				  if (c==num_organisms)
-					  add_string(get_nth_string(j,all_go_terms),combined_set);
-			  }
-		  }
-
-		  // combine p_values of go terms that exist in all organisms
-		  num_comb_goterms = get_num_strings(combined_set); // number of combined go terms
-
-		  */
-		  num_comb_goterms = get_num_strings(all_go_terms);
-		  if (num_comb_goterms>0)
-			  Resize(res,num_comb_goterms,GOMO_RESULT_T);
-
-		  /* get list f sorted p-values and compute qvalues */
-		  Resize(pv,1,ARRAY_T);
-		  Resize(v,num_comb_goterms,double);
-		  pv->items = v;
-		  pv->num_items = num_comb_goterms;
-
-		  c=0;
-		  for (j=0;j<num_comb_goterms;++j){
-			  //char* go_term = get_nth_string(j,combined_set);
-			  //he = hash_lookup_str(get_nth_string(j,combined_set), goterms, &dummy);
-			  char* go_term = get_nth_string(j,all_go_terms);
-			  he = hash_lookup_str(get_nth_string(j,all_go_terms), goterms, &dummy);
-			  if (he != NULL) {
-				  pvalue = 1.0;
-				  double *pvalues = (double*)hash_get_entry_value(he);
-				  for (k=0;k<num_organisms;++k){
-					  pvalue *= pvalues[k];
-				  }
-				  // take nth root
-				  pvalue = pow(pvalue,1.0/num_organisms);
-				  res[j].score = pvalue;
-				  res[j].goterm = go_term;
-				  set_array_item(c++, pvalue, pv);
-			  }
-		  }
-		  qsort(res,num_comb_goterms,sizeof(GOMO_RESULT_T),gomo_result_cmp);
-
-		  sort_array(FALSE,pv);
-
-		  /*
-		  compute_qvalues(FALSE, // Don't stop with FDR.
-				  TRUE,  // Do estimate pi-zero.
-				  NULL,  // Don't store pi-zero in a file.
-				  NUM_BOOTSTRAPS,
-				  NUM_BOOTSTRAP_SAMPLES,
-				  NUM_LAMBDA,
-				  MAX_LAMBDA,
-				  num_comb_goterms,
-				  pv);
-*/
-
-		  /* output go-terms*/
-		  for (j=0;j<num_comb_goterms;++j){
-			  char* go_desc = "";
-			  he = hash_lookup_str(res[j].goterm,godesc_ht,&dummy);
-			  if (he != NULL && hash_get_entry_value(he) != NULL){
-				  go_desc = (char*)(hash_get_entry_value(he));
-			  }
-
-			  // multiple hypothesis testing
-			  if (e_threshold<=0.0 || res[j].score*num_comb_goterms <= e_threshold) {
-				  fprintf(text_output,"%s\t%s\t%1.3e\t%.3e\t%s\n",
-						  accession,
-						  res[j].goterm,
-						  res[j].score*num_comb_goterms,
-						  get_array_item(j,pv),
-						  go_desc
-				  );
-				  if (!text_only){
-					  fprintf(xml_output,"<goterm id=\"%s\" E-value=\"%1.3e\" qvalue=\"%.3e\" description=\"%s\"/>\n",
-						  res[j].goterm,res[j].score*num_comb_goterms,get_array_item(j,pv),go_desc);
-				  }
-			  }
-		  }
-
-		  if (!text_only){
-			  fprintf(xml_output,"</pattern>\n");
-		  }
-
-		  // free go set
-		  //free_string_list(combined_set);
-		  myfree(res);
-	  }
+  // deallocate excess memory
+  arraylst_fit(*goinfo_keys);
+  arraylst_fit(*seq_keys);
+  
+  //clean up
+  free(num);//always allocated ahead of time, so there will be one left over to free
+  for (i=0; i < length; i++) {
+    // free content
+    free_string_list(content[i]);
   }
-  if (!text_only){
-	  fprintf(xml_output,"</species>\n");
-	  fflush(xml_output);
+  myfree(content);
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Loaded %d unique GO terms (IDs and descriptions) with %d or more annotations and %d annotating sequence IDs.\n", 
+        arraylst_size(*goinfo_keys), min_gene_count, arraylst_size(*seq_keys));
   }
-  fflush(text_output);
+}
+
+/******************************************************************************
+ * load_go_map()
+ *
+ * Reads in go term to sequence mapping from file
+ *****************************************************************************/
+SEQ_LIST_T* load_go_map(
+    char* filename,         //the file to read IN 
+    HASH_TABLE goinfo_ht,   //the hash table of go terms IN 
+    HASH_TABLE sequence_ht, //the hash table of sequence ids IN
+    int min_gene_count
+  ) 
+{
+  assert(filename != NULL);
+  assert(goinfo_ht != NULL);
+  assert(sequence_ht != NULL);
+  // some useful variables
+  FILE *inputFilePtr;             /* Pointer to input file */
+  STRING_LIST_T **lines = NULL;
+  int i, j, line_count = 0, gene_count, goids_loaded = 0;
+  HASH_TABLE_ENTRY* he = NULL;
+
+  if (status) fprintf(stderr, "Loading GO map from \"%s\".\n", filename);
+  
+  // load in the file
+  inputFilePtr = fopen(filename, "r");    /* Open in TEXT mode */
+  read_csv(inputFilePtr, '#','\t', &lines, &line_count); /* Get csv lines*/
+  fclose(inputFilePtr);
+  if (verbosity >= HIGH_VERBOSE) {
+    fprintf(stderr, "Read in %d lines.\n", line_count);
+  }
+  // allocate mappings
+  SEQ_LIST_T *go_map = (SEQ_LIST_T*)mm_calloc(get_num_entries(goinfo_ht), sizeof(SEQ_LIST_T));
+  // now process the file
+  for (i = 0; i < line_count; ++i) { /* read in each and every line */
+    gene_count = get_num_strings(lines[i]) -2;
+    if (gene_count <= 0) {
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(stderr, "Line %d is empty or has GO term without assigned sequences. Skip this line!\n", i+1);
+      }
+    } else if (gene_count >= min_gene_count) {
+      SEQ_LIST_T * sequences;
+      int size_to_allocate = get_num_strings(lines[i]) - 2;
+      // lookup the go term
+      char* go_term = get_nth_string(0,lines[i]);
+      he = hash_lookup_str(go_term, goinfo_ht);
+      if (he == NULL) { //we've never seen it before!
+        die("New go term '%s' encountered in map file '%s'.\n", go_term, filename);
+      }
+      GOINFO_T *goinfo = (GOINFO_T*)hash_get_entry_value(he);
+      sequences = go_map+(goinfo->index);
+      if (sequences->seqnums == NULL) {
+        sequences->length = size_to_allocate;
+        sequences->seqnums = (int*)mm_malloc(sizeof(int)*size_to_allocate);
+        ++goids_loaded;
+      } else {
+        die("GO term %s appears more than once.\n", go_term);
+      }
+      // link sequence ids to go term so there only
+      // exists one allocation of each sequence id
+      for (j = 2; j < get_num_strings(lines[i]); ++j) {
+        char* seq_id = get_nth_string(j,lines[i]);
+        he = hash_lookup_str(seq_id, sequence_ht);
+        if (he == NULL) {
+          die("New sequence '%s' encountered in shuffled map!\n", seq_id);
+        }
+        sequences->seqnums[j - 2] = *((int*)hash_get_entry_value(he));
+      }
+    }
+  }
+  if (goids_loaded != get_num_entries(goinfo_ht)) {
+    die("Less go ids in go map than expected!\n");
+  }
+  // free lines
+  for (i = 0; i < line_count; ++i) {
+    free_string_list(lines[i]);
+  }
+  myfree(lines);
+  return go_map;
+}
+
+/******************************************************************************
+ * load_ama_scores
+ * Loads CisML files containing average motif afinity scores for sequences and
+ * extracts the sequence scores, the type of which is dependent on the use_e_values
+ * parameter. Creates a hash table with the motif as key and the sequence scores 
+ * for each species as value. If selected_motifs is not null then it will only store
+ * those motifs.
+ *****************************************************************************/
+void load_ama_scores(
+    ARRAYLST_T *ama_files,      // the list of score files to source ama scores
+    HASH_TABLE seqid_ht,        // the hash table of previously loaded sequence ids IN OUT
+    ARRAYLST_T *seqid_keys,     // the keys to the sequence ids hash table IN OUT
+    BOOLEAN_T use_e_values,     // the type of score to extract from the CisML file
+    double ama_e_threshold,     // the threshold for considering random for a e-value
+    ARRAYLST_T *selected_motifs,// the motifs to limit analysis to, or null
+    HASH_TABLE *motif_ht,       // a constructed hash table containing the motifs->scores OUT
+    LINKLST_T **motif_ll        // the motif keys in the motifs_ht OUT
+  ) 
+{
+  assert(ama_files != NULL);
+  assert(arraylst_size(ama_files) > 0);
+  assert(seqid_ht != NULL);
+  assert(seqid_keys != NULL);
+  // some useful variables
+  int i, j;
+  PATTERN_T *pattern;
+  char* accession;
+  AMA_LIST_T **species_scores;
+  // load shared motifs 
+  *motif_ll = linklst_create();
+  size_t input_list_memsize = sizeof(AMA_LIST_T*)*arraylst_size(ama_files);
+  for (i = 0; i < arraylst_size(ama_files); ++i) {
+    char *ama_file = (char*)arraylst_get(i, ama_files);
+    if (status) fprintf(stderr, "Loading scores from \"%s\".\n", ama_file);
+    CISML_T *file = read_cisml(ama_file);
+    if (file == NULL) {
+      // Wasn't cisml XML
+      die("The scoring file needs to be in CisML format: %s",
+          ama_file);
+    }
+    if (verbosity >= HIGHER_VERBOSE) {
+      fprintf(stderr, "Cisml file '%s' for species %d contains %d motifs with sequence scores.\n", 
+          ama_file, i, get_cisml_num_patterns(file));
+    }
+    if (i == 0) {
+      // after we know the upper bound on the motif count, create the hash table
+      // the hash table will have the motif as key and per-species lists of the motif's ama scores as values
+      *motif_ht = hash_create(get_cisml_num_patterns(file)*2);
+      for (j = 0; j < get_cisml_num_patterns(file); ++j) {
+        pattern = get_cisml_patterns(file)[j];  
+        accession = get_pattern_accession(pattern); // motif identifier
+        if (selected_motifs != NULL) {
+          // if this motif hasn't been selected than skip it
+          if (arraylst_bsearch(accession, arraylst_compar_txt, selected_motifs) < 0) continue;
+        }
+        // allocate memory to for the per-species lists of ama scores for this motif
+        species_scores = (AMA_LIST_T**)mm_malloc(input_list_memsize);
+        memset(species_scores, 0, input_list_memsize);
+        // make a copy of everything useful in the pattern
+        species_scores[0] = create_ama_score_list(pattern, seqid_ht, seqid_keys, use_e_values, ama_e_threshold);
+        // associate the per-species sequence scores with the motif
+        if (!hash_insert_str_value(accession, species_scores, *motif_ht)) {
+          // the motif already has scores, this is strange so we should warn the user
+          fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
+              " Only the first occurance will be tested.\n", accession,
+              ama_file);
+          // clean up
+          destroy_ama_score_list(species_scores[0]);
+          free(species_scores);
+        } else {
+          // the motif is definately new, so we add the key to the keylist
+          linklst_add(hash_get_entry_key(hash_lookup_str(accession, *motif_ht)), *motif_ll);
+        }
+      }
+    } else {
+      HASH_TABLE_ENTRY *he;
+      for (j = 0; j < get_cisml_num_patterns(file); ++j) {
+        pattern = get_cisml_patterns(file)[j];  
+        accession = get_pattern_accession(pattern);
+        // check the motif has been in previous cisml files, otherwise skip
+        if ((he = hash_lookup_str(accession, *motif_ht)) != NULL) {
+          // we've seen this motif before, which is good
+          species_scores = hash_get_entry_value(he); 
+          if (species_scores[i-1] == NULL) {
+            // the previous cisml file has not seen this motif though so we must remove it
+            // as we can only work on motifs that all species have data for 
+            hash_remove_str(accession, *motif_ht);
+            // clean up
+            int k = 0;
+            while (species_scores[k] != NULL) {
+              destroy_ama_score_list(species_scores[k]);
+              ++k;
+            }
+            free(species_scores);
+            continue;
+          }
+          if (species_scores[i] != NULL) {
+            // the motif already has scores, this is strange so we should warn the user
+            fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
+                " Only the first occurance will be tested.\n", accession,
+                ama_file);
+          } else {
+            // make a copy of everything useful in the pattern
+            species_scores[i] = create_ama_score_list(pattern, seqid_ht, seqid_keys, use_e_values, ama_e_threshold);
+          }
+        }
+      }
+    }
+    // clean up
+    free_cisml(file);
+  }
+  // remove any items in motif_ll that are no-longer in motif_ht
+  LINK_T *link = linklst_first(*motif_ll);
+  while (link != NULL) {
+    if (hash_lookup_str(link_item(link), *motif_ht) == NULL) {
+      LINK_T *next = link_next(link);
+      linklst_remove(link, *motif_ll);
+      link = next;
+    } else {
+      link = link_next(link);
+    }
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Loaded %d motifs which have sequence scores for all species.\n", 
+        linklst_size(*motif_ll));
+  }
 }
 
 
 /*************************************************************************
- * Entry point for gomo
+ * calculate_ranksum_pvalues
+ * Calculates a p-value for each GO-term using the Mann-Whitney U test.
+ *
+ * For each GO-term the sequences are classified into two groupings, those
+ * that are annotated with the GO-term and those that are not. The ranksum
+ * test (aka Mann-Whitney U test) is run to determine if the scores from the 
+ * two classifications are from the same distribution giving a p-value.
+ *
  *************************************************************************/
-int main(int argc, char *argv[]) {
+double *calculate_ranksum_pvalues(
+    ARRAYLST_T *all_go_terms,
+    SEQ_LIST_T *go_map,
+    AMA_LIST_T *seq_scores,
+    SHUFFLER_T *shuffler,
+    BOOLEAN_T null_score
+  ) 
+{
+  int i, j;
+  int seq_count = seq_scores->length;
 
-  STRING_LIST_T* selected_motifs = NULL;
+  // create mapping of sequence num to its index in the ordered list of scores
+  for (i = 0; i < shuffler->rank_length; ++i) {
+    shuffler->rank[i] = -1;
+  }
+  for (i = 0; i < seq_scores->length; ++i) {
+    int index = seq_scores->list[i].index;
+    index = shuffler->map[index];
+    if (index < shuffler->rank_length) {
+      shuffler->rank[index] = i;
+    }
+  }
 
-  char *output_dirname = default_output_dirname;
-  const char *TEXT_FILENAME = "gomo_species";
-  const char *TEXT_FILESUFFIX = ".txt";
-  const char *XML_FILENAME = "gomo.xml";
-  const char *HTML_STYLESHEET = "gomo.xsl";
-  const char *HTML_FILENAME = "gomo.html";
-  char *xml_path = NULL;
+  // class of each sequence
+  // this is used by the Mann-Whitney U test to define the two groups
+  // that it is trying to determine if they are from the same distribution
+  // in the case of this method the grouping will define which sequences
+  // are linked to the current go term under test
+  BOOLEAN_T *group = (BOOLEAN_T*)mm_malloc(sizeof(BOOLEAN_T)*seq_count);
 
-  double score_E_thresh = 0.0;
-  char* go_term = NULL;
-  FILE *text_output = NULL;       	/* destination for text output */
-  FILE *xml_output = NULL;       	/* destination for xml output */
-  BOOLEAN_T text_only = FALSE;
-  BOOLEAN_T status = TRUE;
-  BOOLEAN_T use_Evalues = TRUE;		/* indicates that E-values show be used rather than (Ama) scores */
-  HASH_TABLE_ENTRY *he = NULL;
-  float e_threshold = SHOW_EVALUE;
+  // Copy the scores and the uninitialized classes (group) to
+  // a special object for ranksum routines.  Calculate the
+  // (adjusted) rank of each score.
+  // The group of each score will be reassigned differently for
+  // each GO term.
+  // By adjusted rank this means that all consecutive equal scores
+  // will have their new ranks made the average of their ranks.
+  // Note that the copying of the group is completely pointless
+  // here because the group variable is not yet set but there
+  // is no way around this because the grouping has to be redone
+  // for each go-term.
+  RSD_T *ranksum_dataset = get_ranksum_dataset2(seq_scores, get_ama_score, group, get_false, seq_count);
 
-  HASH_TABLE motif_ht = NULL;	// A hash_table recording gomo results for each motif
-  STRING_LIST_T* motifs = new_string_list(); // all motifs used as keys in motif_ht
+  int skipped = 0;
+  double *go_scores = (double*)mm_malloc(sizeof(double)*arraylst_size(all_go_terms));
+  // for each go term mark all the mapped sequences as being in class a 
+  for (i=0; i < arraylst_size(all_go_terms); ++i) {
+    char *go_term = arraylst_get(i, all_go_terms);
+    // number of elements in class a
+    int class_a = 0;
+    // define all entries as not belonging to the GO-term by default
+    for (j = 0; j < seq_count; ++j) {
+      group[j] = FALSE;
+    }
+    // look up the sequence ids associated with the go id 
+    SEQ_LIST_T *seqids = go_map+i;
 
-  clock_t c0, c1; /* measuring cpu_time */
+    // for each sequence id look up its rank
+    for (j = 0; j < seqids->length; ++j) {
+      // lookup the rank of the sequence id and
+      // set the the sequence id to be a member
+      // of group a
+      int index = shuffler->rank[seqids->seqnums[j]];
+      if (index != -1) {
+        group[index] = TRUE;
+        ++class_a;
+      }
+    }
+    // can not calculate if all are in one classification 
+    if (class_a < seq_count && class_a > 0) {
+      set_ranksum_groups(ranksum_dataset, group);
+      RSR_T *ranksum_result = run_ranksum_test_on_ordered_dataset(ranksum_dataset);
+      go_scores[i] = RSR_get_p_left(ranksum_result);
+      destroy_rsr(ranksum_result);
+    } else {
+      //no data
+      if (null_score) {
+        // as we're doing lots of samples a random function should average out
+        go_scores[i] = drand48();
+      } else {
+        // only a few samples so can't use rand.
+        go_scores[i] = 0.5; 
+      }
+      ++skipped;
+      if (verbosity >= HIGHER_VERBOSE) {
+        fprintf(stderr, "GO term %s skipped as either all sequences were in its class or none were (%d / %d).\n", go_term, class_a, seq_count);
+      }
+    }
+  }
+  if (verbosity >= HIGH_VERBOSE) {
+    if (skipped > 0)
+      fprintf(stderr,"%d GO terms have assigned genes which lack a sequence entry"
+          " or for other reasons have no information to work with. These are "
+          "skipped!\n",skipped);
+  }
+  
+  // clean up
+  free(group);
+  destroy_rsd(ranksum_dataset);
+
+  return go_scores;
+}
+
+/*************************************************************************
+ * calculate_scores_and_bin
+ * Compute the GOMO multiple-species score for the motif for each GO-term.
+ * Those scores are saved in "bins" indexed by number of genes annotated
+ * to a GO-term.
+ *
+ *   1) Loops over species calling calculate_ranksum_pvalues, which 
+ *      returns an array with all the single-species GOMO scores.
+ *   2) Computes the multiple-species GOMO score for each GOterm by
+ *	    computing the geometric mean over species.
+ *   3) If the data is not from the null model then tuples are added
+ *      recording the goid and score, otherwise counts are added to the
+ *      tuples 
+ ************************************************************************/
+void calculate_scores_and_bin(
+    ARRAYLST_T *all_go_terms, 
+    SEQ_LIST_T* go_map, 
+    AMA_LIST_T **motif_scores, 
+    int species_count, 
+    BOOLEAN_T is_nmod,
+    SHUFFLER_T *shuffler,
+    BINS_T *bins
+  ) 
+{
+  int i, j;
+  // allocate memory for storing a p value for every go term per species
+  double ** go_scores =  (double**)mm_malloc(sizeof(double*)*species_count);
+  // loop on species
+  for (i = 0; i < species_count; ++i) {
+    go_scores[i] = calculate_ranksum_pvalues(all_go_terms, go_map, motif_scores[i], shuffler, is_nmod);
+  }
+  // loop on go ids
+  for (i = 0; i < arraylst_size(all_go_terms); ++i) {
+    char *go_id = arraylst_get(i, all_go_terms);
+    //calculate geometric mean
+    double score = 1.0;
+    for (j = 0; j < species_count && score > 0; ++j) {
+      //Note: if the p value wasn't calculated it will be negative
+      score *= go_scores[j][i];
+    }
+    score = pow(score, 1.0 / species_count);// take nth root
+    //add tuple
+    int gene_count = go_map[i].length;
+    if (is_nmod) {
+      bins_add_bin_count(score, gene_count, bins);
+    } else {
+      bins_add_bin_tuple(go_id, score, gene_count, bins);
+    }
+  }
+  // clean up
+  for (i = 0; i < species_count; ++i) {
+    free(go_scores[i]);
+  }
+  free(go_scores);
+}
+
+/**************************************************************
+ * calculate_qvalues_and_output
+ * Current motif p-values are computed empirically for each gene-count bin,
+ * and outputs all GOterm GOMO scores (etc) for the motif. 
+ * 
+ * The empirical p-values for all GO-terms in a bin are estimated
+ * using the counts of null model p-values that scored lower or equal. 
+ * Then the p-values of all bins are input to the compute_q_value() function.
+ * The E-values are computed by multiplying the empirical p-value by the
+ * number of p-values.
+ *************************************************************/
+void calculate_qvalues_and_output(
+    char *motif, 
+    BINS_T *bins, 
+    HASH_TABLE goinfo_ht, 
+    FILE *xml_output,
+    BOOLEAN_T text_only,
+    double q_threshold,
+    int species_count
+    ) 
+{
+  assert(motif != NULL);
+  assert(bins != NULL);
+  
+  GOMO_RESULT_T *results = (GOMO_RESULT_T*)mm_malloc(sizeof(GOMO_RESULT_T)*bins->total_tuples);
+
+  int i, j, k, num_dupes, running_total; 
+  GOMO_RESULT_T *result = results;
+  for (i = 0; i < bins->length; ++i) {
+    BIN_T *bin = bins->values[i];
+    running_total = 0;
+    for (j = 0; j < bin->tuple_count; j += num_dupes) {
+      num_dupes = 0;
+      // if there is only one species the q-value can be calculated from the rst p-values
+      /*if (species_count == 1) { //FIXME disabled while a decision is made on the validity of this optimisation
+        ++num_dupes;
+        result->go_id = bin->tuples[j].go_id;
+        result->gomo_score = bin->tuples[j].gomo_score;
+        result->empirical_pvalue = bin->tuples[j].gomo_score; // not really an empirical pvalue
+        ++result;
+      } else {*/
+        // check if any of the next tuples have duplicate scores
+        // as we will need to include them in this step
+        do {
+          running_total += bin->tuples[j+num_dupes].counts;
+          ++num_dupes;
+        } while (j+num_dupes < bin->tuple_count && bin->tuples[j].gomo_score == bin->tuples[j+num_dupes].gomo_score);
+        double empirical_pvalue  = (double)(max(running_total, 1)) / (double) (bin->total_counts + 1);
+        for (k = 0; k < num_dupes; ++k) { 
+          result->go_id = bin->tuples[j+k].go_id;
+          result->gomo_score = bin->tuples[j].gomo_score;
+          result->empirical_pvalue = empirical_pvalue; 
+          ++result;
+        }
+      //} //FIXME disabled while a decision is made on the validity of this optimisation
+    }
+  }
+  qsort(results, bins->total_tuples, sizeof(GOMO_RESULT_T), gomo_result_cmp); 
+  //copy to ARRAY_T for processing by compute_qvalues
+  ARRAY_T *score_array = allocate_array(bins->total_tuples);
+  for (i = 0; i < bins->total_tuples; ++i) 
+    set_array_item(i, results[i].empirical_pvalue, score_array);
+  // compute the qvalues
+  compute_qvalues(FALSE, // Don't stop with FDR.
+      TRUE,  // Do estimate pi-zero.
+      NULL,  // Don't store pi-zero in a file.
+      NUM_BOOTSTRAPS,
+      NUM_BOOTSTRAP_SAMPLES,
+      NUM_LAMBDA,
+      MAX_LAMBDA,
+      bins->total_tuples,
+      score_array);
+  //output motif's results to xml
+  if (!text_only) fprintf(xml_output,"\t<motif id=\"%s\">\n", motif);
+  for (i = 0; i < bins->total_tuples; ++i) {
+    char *go_id = results[i].go_id;
+    double score = results[i].gomo_score;
+    double pvalue = results[i].empirical_pvalue;
+    double qvalue = get_array_item(i, score_array);
+
+    if (qvalue > q_threshold) break;
+
+    if (text_only) {
+      fprintf(stdout, "%s\t%s\t%1.3e\t%1.3e\t%1.3e\n",
+          motif, go_id, score, pvalue, qvalue);
+    } else {
+      char *go_desc = ((GOINFO_T*)hash_get_entry_value(hash_lookup_str(go_id, goinfo_ht)))->desc;
+      fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" pvalue=\"%1.3e\" qvalue=\"%1.3e\"\n\t\t\t\tdescription=\"%s\"/>\n",
+          go_id, score, pvalue, qvalue, go_desc);
+    }
+  }
+  if (!text_only) fprintf(xml_output,"\t</motif>\n");
+  //clean up
+  free_array(score_array);
+  free(results);
+}
+
+/*
+ * Attempt to parse an integer from the string.
+ * If the conversion fails then display the passed error message and exit.
+ */
+int parse_integer(char *str, char *no_conversion_msg, char *partial_conversion_msg, char *underflow_msg, char *overflow_msg) {
+  char *end;
+  long l;
+  errno = 0;
+  l = strtol(str, &end, 10);
+  if (end == str) {
+    if (no_conversion_msg) die(no_conversion_msg, str);
+  } else if (*end != '\0') {
+    if (partial_conversion_msg) die(partial_conversion_msg, end);
+  }
+  if (errno == ERANGE || l < INT_MIN || l > INT_MAX) {
+    if (l < INT_MIN) { // underflow
+      if (underflow_msg) die(underflow_msg, str);
+    } else {
+      if (overflow_msg) die(overflow_msg, str);
+    }
+  }
+  return (int)l;
+}
+
+/*
+ * Attempt to parse a double from the string.
+ * If the conversion fails then display the passed error message and exit.
+ */
+double parse_double(char *str, char *no_conversion_msg, char *partial_conversion_msg, char *underflow_msg, char *overflow_msg) {
+  char *end;
+  double d;
+  errno = 0;
+  d = strtod(str, &end);
+  if (end == str) { // no conversion
+    if (no_conversion_msg) die(no_conversion_msg, str);
+  } else if (*end != '\0') {
+    if (partial_conversion_msg) die(partial_conversion_msg, end);
+  }
+  if (errno == ERANGE) {
+    if (d == 0) { // underflow
+      if (underflow_msg) die(underflow_msg, str);
+    } else {
+      if (overflow_msg) die(overflow_msg, str);
+    }
+  }
+  return d;
+}
+
+/*****************************************************************************
+ * process_cmd_line
+ * Extract the required information out of the command line.
+ *****************************************************************************/
+void process_cmd_line(
+    int argc, 
+    char *argv[], 
+    char **output_dirname, 
+    BOOLEAN_T *clobber, 
+    BOOLEAN_T *text_only,
+    ARRAYLST_T **selected_motifs, 
+    BOOLEAN_T *use_E_values, 
+    double *score_E_thresh,
+    int *shuffle_scores,
+    int *min_gene_count,
+    double *q_threshold,
+    char ** go_map_file,
+    ARRAYLST_T **ama_files
+  ) 
+{
+  // set defaults
+  *output_dirname = default_output_dirname;
+  *clobber = TRUE;
+  *text_only = FALSE;
+  *selected_motifs = NULL;
+  *use_E_values = TRUE;
+  *score_E_thresh = 0.0;
+  *shuffle_scores = DEFAULT_SHUFFLES;
+  *min_gene_count = DEFAULT_MIN_GENE_COUNT;
+  *q_threshold = DEFAULT_Q_VALUE_THRESHOLD;
 
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 9;
+  const int num_options = 11;
   cmdoption const motif_scan_options[] = {
-	{"gs", NO_VALUE},
-	{"motif",REQUIRED_VALUE},
-	{"nostatus", NO_VALUE},
-	{"o", REQUIRED_VALUE},
-	{"oc", REQUIRED_VALUE},
-	{"score-E-thresh", REQUIRED_VALUE},
-	{"text", NO_VALUE},
-	{"t", REQUIRED_VALUE},
-	{"verbosity", REQUIRED_VALUE}
+    {"o", REQUIRED_VALUE},
+    {"oc", REQUIRED_VALUE},
+    {"text", NO_VALUE},
+    {"shuffle_scores", REQUIRED_VALUE},
+    {"motif",REQUIRED_VALUE},
+    {"score_E_thresh", REQUIRED_VALUE},
+    {"t", REQUIRED_VALUE},
+    {"min_gene_count", REQUIRED_VALUE},
+    {"gs", NO_VALUE},
+    {"nostatus", NO_VALUE},
+    {"verbosity", REQUIRED_VALUE}
   };
 
   int option_index = 0;
 
   // Define the usage message.
   char usage[] =
-    "USAGE: gomo [options] <scoring file> <go-term file> [<scoring file> <go-term file>]*\n"
+    "USAGE: gomo [options] <go-map file> <scoring file>+\n"
     "\n"
     "   Options:\n"
-	"     --gs\t\t\tFLAG use gene scores rather than p-values for the calculations\n"
-	"     --motif <id>\t\t\t(default=all)\n"
-	"     --nostatus\t\t\tFLAG prevent output of the progress report to the terminal\n"
-	"     --o <output dir>\t\t\tname of the directory for output, will not replacing existing dir\n"
-	"     --oc <output dir>\t\t\tname of the directory for output, will replace existing dir\n"
-	"     --score-E-thresh\t\t\t<float> E-value threshold above which all scored sequences obtain the same rank\n"
-	"     --text\t\t\tFLAG output in text format only\n"
-	"     --t <float>\t\t\tE-value threshold considered significant (default = 10, t <= 0.0 shows all results)\n"
-	"     --verbosity [1|2|3|4]\t\t\t(default 2)\n"
-	"\n";
+    "     --o <output dir>\t\t"         "Name of the directory for output. Will not replacing an existing directory.\n"
+    "     --oc <output dir>\t\t"        "Name of the directory for output. Will replace an existing directory. (default='gomo_out')\n"
+    "     --text\t\t\t"                 "FLAG Output in tab separated values format to standard out. Will not create a output directory or files.\n"
+    "     --motif <id>\t\t"             "Limit results to specified motif. Option may be repeated with additional motifs. (default=all)\n"
+    "     --shuffle_scores <n>\t"       "Generate empirical nulls by shuffling the sequence = score assignment. Repeat n times. (default=10)\n"
+    "     --score_E_thresh <double>\t"  "The E-value threshold above which all scored sequences obtain the same rank. (default=no threshold)\n"
+    "     --t <double>\t\t"             "The q-value threshold considered significant. (default = 0.05, t >= 1.0 shows all results)\n"
+    "     --min_gene_count <n>\t"       "Only load go terms that are annotated with a minimum of n genes. (default = 1).\n"
+    "     --gs\t\t\t"                   "FLAG Use gene scores rather than p-values for the calculations.\n"
+    "     --nostatus\t\t\t"             "FLAG Prevent reporting of progress updates to stderr.\n"
+    "     --verbosity [1|2|3|4]\t"      "1 = Quiet, 2 = Normal, 3 = High, 4 = Very High. (default 2)\n"
+    "\n";
 
   // Parse the command line.
   if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
@@ -1144,327 +1442,306 @@ int main(int argc, char *argv[]) {
     c = simple_getopt(&option_name, &option_value, &option_index);
     if (c == 0) {
       break;
-    }
-    else if (c < 0) {
+    } else if (c < 0) {
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "verbosity") == 0){
-      verbosity = atoi(option_value);
+    //output directory if not already
+    if (strcmp(option_name, "o") == 0) {
+      *output_dirname = option_value;
+      *clobber = FALSE;
     }
-    else if (strcmp(option_name, "gs") == 0){
-    	use_Evalues = FALSE;
-	}
-    else if (strcmp(option_name, "motif") == 0){
-      if (selected_motifs == NULL) {
-        selected_motifs = new_string_list();
+    //output to directory always
+    else if (strcmp(option_name, "oc") == 0) {
+      *output_dirname = option_value;
+      *clobber = TRUE;
+    }
+    else if (strcmp(option_name, "text") == 0) {
+      *text_only = TRUE;  
+    }
+    //only calculate for selected motifs
+    else if (strcmp(option_name, "motif") == 0) {
+      if (*selected_motifs == NULL) {
+        *selected_motifs = arraylst_create();
       }
-      add_string(option_value, selected_motifs);
+      arraylst_add(option_value, *selected_motifs);
     }
-    else if (strcmp(option_name, "o") == 0){
-    	output_dirname = option_value;
+    //shuffle the ama sequence ids n times
+    else if (strcmp(option_name, "shuffle_scores") == 0) {
+      //test that the option is only digits
+      int n = parse_integer(option_value, 
+          "The option shuffle_scores was set to \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option shuffle_scores ended with \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option shuffle_scores was set to %s, it requires a "
+              "number larger than zero.\n",
+          "The option shuffle_scores was set to %s which "
+              "could not be used because the value is too large to "
+              "represent internally.\n");
+      if (n < 1)
+        die ("The option shuffle_scores was set to %d, it requires a "
+            "number larger than zero.\n", n);
+      *shuffle_scores = n;
     }
-    else if (strcmp(option_name, "t") == 0){
-		float x = atof(option_value);
-		e_threshold = x;
+    //E-values (from ama) above the threshold are ranked the same
+    else if (strcmp(option_name, "score_E_thresh") == 0) {
+      double x = parse_double(option_value, 
+          "The option score_E_thresh was set to \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option score_E_thresh ended with \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option score_E_thresh was set to %s, which "
+              "could not be used because the value requires more precision "
+              "then is possible to represent internally.\n",
+          "The option score_E_thresh was set to %s which "
+              "could not be used because the value is too large to "
+              "represent internally.\n");
+      if (x <= 0.0)
+        die ("The option score-E-thresh was set to %f, it requires a "
+            "number larger than zero.\n", x);
+      *score_E_thresh = x;
     }
-    else if (strcmp(option_name, "oc") == 0){
-    	output_dirname = option_value;
-    	clobber = TRUE;
+    //threshold of GOMO qvalues expected to report
+    else if (strcmp(option_name, "t") == 0) {
+      double x = parse_double(option_value, 
+          "The option t was set to \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option t ended with \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option t was set to %s, which "
+              "could not be used because the value requires more precision "
+              "then is possible to represent internally.\n",
+          "The option t was set to %s which "
+              "could not be used because the value is too large to "
+              "represent internally.\n");
+      if (x < 0.0 || x > 1.0)
+        die ("The option t was set to %f, it requires a "
+            "number between 0.0 and 1.0.\n", x);
+      *q_threshold = x;
     }
-    else if (strcmp(option_name, "score-E-thresh") == 0){
-		float x = atof(option_value);
-		score_E_thresh = x;
-		// check score-E-thresh > 0
-		if (score_E_thresh <= 0) die("score-E-thresh (%f) must be larger than 0.\n", score_E_thresh);
-	}
-    else if (strcmp(option_name, "text") == 0){
-    	text_only = TRUE;
-	}
-    else if (strcmp(option_name, "nostatus") == 0){
-    	status = FALSE;
+    //only calculate for go ids that are annotated with more genes than the minimum gene count 
+    else if (strcmp(option_name, "min_gene_count") == 0) {
+      int n = parse_integer(option_value, 
+          "The option min_gene_count was set to \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option min_gene_count ended with \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option min_gene_count was set to %s, it requires a "
+              "number larger than zero.\n",
+          "The option min_gene_count was set to %s which "
+              "could not be used because the value is too large to "
+              "represent internally.\n");
+      if (n < 1)
+        die ("The option min_gene_count was set to %d, it requires a "
+            "number larger than zero.\n", n);
+      *min_gene_count = n;
+    }
+    //use gene scores instead of converting p-values into e-values
+    else if (strcmp(option_name, "gs") == 0) {
+      *use_E_values = FALSE;
+    }
+    //don't report any status information
+    else if (strcmp(option_name, "nostatus") == 0) {
+      status = FALSE;
+    }
+    //the level of output
+    else if (strcmp(option_name, "verbosity") == 0) {
+      int n = parse_integer(option_value, 
+          "The option verbosity was set to \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option verbosity ended with \"%s\" which could "
+              "not be interpreted as a number.\n",
+          "The option verbosity was set to %s, it requires a "
+              "number between 1 and 4 inclusive.\n",
+          "The option verbosity was set to %s it requires a "
+              "number between 1 and 4 inclusive.\n");
+      if (n < 1 || n > 5)
+        die ("The option verbosity was set to %d, it requires a "
+            "number between 1 and 4 inclusive.\n", n);
+      verbosity = n; 
     }
   }
 
-  // Must have scoring file and go term file
-  if (argc < option_index + 2 || (argc - option_index) % 2 != 0) {
+  // if we had any motifs then sort them
+  if (*selected_motifs != NULL) {
+    arraylst_qsort(arraylst_compar_txt, *selected_motifs);
+  }
+
+  // Must have go-map directory and at least one scoring file
+  if (argc < option_index + 2) {
     fprintf(stderr, usage);
     exit(EXIT_FAILURE);
   }
 
+  *go_map_file = argv[option_index++];
 
-  STRING_LIST_T* scoring_filenames = new_string_list();
-  STRING_LIST_T* goterm_filenames = new_string_list();
-  while (option_index < argc){
-	  add_string(argv[option_index],scoring_filenames);
-	  option_index++;
-	  add_string(argv[option_index],goterm_filenames);
-	  option_index++;
+  if (!file_exists(*go_map_file)) {
+    die("GO map file \"%s\" does not exist.\n", *go_map_file);
   }
+
+  *ama_files = arraylst_create();
+  while (option_index < argc) { 
+    char *score_file = argv[option_index++];
+    if (!file_exists(score_file)) {
+      die("Scoring file \"%s\" does not exist.\n", score_file);
+    }
+    arraylst_add(score_file,*ama_files);
+  }
+}
+
+
+/*************************************************************************
+ * Entry point for gomo
+ *************************************************************************/
+int main(int argc, char *argv[]) 
+{
+  int i, j, shuffle_scores, min_gene_count, gomap_seq_count, species_count, status_update_iter;
+  double score_E_thresh, q_threshold;
+  char *output_dirname, *go_map_file, *xml_path;
+  BOOLEAN_T clobber, text_only, use_Evalues;
+  ARRAYLST_T *selected_motifs, *ama_files, *goinfo_keys, *seqid_keys;
+  HASH_TABLE seqid_ht, goinfo_ht, motif_ht;
+  HASH_TABLE_ENTRY *he;
+  SEQ_LIST_T *gomap;
+  LINKLST_T *motif_ll;
+  LINK_T *link;
+  SHUFFLER_T *shuffler;
+  FILE *xml_output;
+  clock_t c0, c1;
+
+  process_cmd_line(
+      argc, 
+      argv,
+      &output_dirname,
+      &clobber,
+      &text_only,
+      &selected_motifs,
+      &use_Evalues,
+      &score_E_thresh,
+      &shuffle_scores,
+      &min_gene_count,
+      &q_threshold,
+      &go_map_file,
+      &ama_files
+    );
+
+  if (status) fprintf(stderr, "Starting\n");
+
+  species_count = arraylst_size(ama_files);
+
+  // how often to output a status message when shuffling
+  status_update_iter = min(50, max(10, shuffle_scores / 10));
 
   set_alphabet(verbosity, "ACGT");
 
   // measure time
   c0 = clock();
 
+  //set seeds on pseudo random number generators
+  srand(0);
+  srand48(0);
 
-  /**********************************************
-   * Get an idea about the number of go terms to
-   * handle
-   **********************************************/
-  STRING_LIST_T* all_go_terms = new_string_list();
-  get_unique_go_terms(goterm_filenames, all_go_terms);
-  // A hash_table mapping of go terms to its description
-  HASH_TABLE godesc_ht = hash_create(get_num_strings(all_go_terms)*2);
+  // load all ids for go terms and sequences, additionally load descriptions for go terms 
+  load_unique_ids(go_map_file, &goinfo_keys, &goinfo_ht, &seqid_keys, &seqid_ht, min_gene_count);
+  gomap_seq_count = arraylst_size(seqid_keys);
 
-  /**********************************************
-   * prepare output
-   **********************************************/
-  if (text_only) {
-    // Legacy: plain text output to standard out.
-    text_output = stdout;
-  }
-  else {
-	  // allow clobbering of the default output directory
-	  if (strcmp(output_dirname,default_output_dirname)==0) {
-	 	  clobber = TRUE;
-	   }
-	   if (create_output_directory(output_dirname, clobber, status)) {
-	 	  // Failed to create output directory.
-	 	  exit(1);
-	   }
-	   // Create the name of the text output file
-	   // "<dir>/XML_FILENAME" and open it for writing
-	   xml_path = make_path_to_file(output_dirname, XML_FILENAME);
-	   xml_output = fopen(xml_path, "w");
-  }
+  // load the go map
+  gomap = load_go_map(go_map_file, goinfo_ht, seqid_ht, min_gene_count);
 
-  /**********************************************
-   * Start output
-   **********************************************/
+  // load ama scores
+  load_ama_scores(ama_files, seqid_ht, seqid_keys, use_Evalues, score_E_thresh, selected_motifs, &motif_ht, &motif_ll);
 
-  if (text_only){
-	  fprintf(text_output,"# GOMO %s\n",VERSION);
-	  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
+  // create shuffler
+  shuffler = shuffler_create(gomap_seq_count, arraylst_size(seqid_keys));
+  
+  if (!text_only) {
+    // configure output
+    if (create_output_directory(output_dirname, clobber, (verbosity >= NORMAL_VERBOSE))) {
+      // Failed to create output directory.
+      exit(1);
+    }
+    // Create the name of the text output file
+    // "<dir>/XML_FILENAME" and open it for writing
+    xml_path = make_path_to_file(output_dirname, XML_FILENAME);
+    xml_output = fopen(xml_path, "w");
+
+    //start output
+    start_xml_output(xml_output, argc, argv, go_map_file, ama_files, 
+        output_dirname, clobber, text_only, use_Evalues, score_E_thresh, 
+        min_gene_count, selected_motifs, shuffle_scores, q_threshold);
   } else {
-	  start_xml_output(xml_output, program_name, e_threshold, score_E_thresh, use_Evalues, argc, argv);
+    xml_path = NULL;
+    xml_output = NULL;
   }
 
-  /**********************************************
-   * Run gomo on each dataset
-   **********************************************/
-  int org_index,i,j,k,dummy;
-  CISML_T *cisml;
+  //Loop on motifs
+  for (i = 1, link = linklst_first(motif_ll); link != NULL; ++i, link = link_next(link)) {
+    char *motif;
+    BINS_T *bins;
+    AMA_LIST_T **motif_scores;
 
-  // process each species
-  int num_organisms = get_num_strings(scoring_filenames);
-  for (org_index=0; org_index<num_organisms;++org_index){
-	  // prepare text output for individual species
-	  if (!text_only) {
-		  char *chIntVal = mymalloc(3);
-		  sprintf(chIntVal, "%d", org_index );
-		  char *fname = concat_string(concat_string(TEXT_FILENAME,chIntVal),TEXT_FILESUFFIX);
-		  char *txt_path = make_path_to_file(output_dirname, fname);
-		  text_output = fopen(txt_path, "w"); //FIXME CEG check for errors
-		  myfree(txt_path);
-		  myfree(fname);
-		  myfree(chIntVal);
-		  fprintf(text_output,"# GOMO %s\n",VERSION);
-		  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
-	  }
+    // create one all inclusive bin 
+    bins = bins_create(0, NULL);
 
-	  // a key list for the hash containing all the go-terms for one species
-	  STRING_LIST_T* organism_go_terms = new_string_list();
+    motif = link_item(link);
+    motif_scores = (AMA_LIST_T**)hash_get_entry_value(hash_lookup_str(motif, motif_ht)); 
+    
+    if (status) fprintf(stderr, "Processing motif %s # %d of %d \n", motif, i, linklst_size(motif_ll));
+    
+    shuffler_identity(shuffler);
+    calculate_scores_and_bin(goinfo_keys, gomap, motif_scores, species_count, FALSE, shuffler, bins);
+    bins_sort(bins);
 
-	  /**********************************************
-	   * Read the scored sequence list.
-	   **********************************************/
-
-	  if (verbosity >= HIGH_VERBOSE){
-		  fprintf(stderr, "Reading in %s \n", get_nth_string(org_index, scoring_filenames));
-	  }
-	  cisml = read_cisml(get_nth_string(org_index,scoring_filenames));
-
-	  // if all sequences contain p-values
-	  // convert all p-values to E-value and set all E-value above the
-	  // score_E_threshold to the maximum (equal their ranks)
-	  double evalue = 0.0;
-	  PATTERN_T ** patterns = get_cisml_patterns(cisml);
-	  for (i=0; i<get_cisml_num_patterns(cisml);++i){
-		  SCANNED_SEQUENCE_T ** sequences = get_pattern_scanned_sequences(patterns[i]);
-		  int num_sequences = get_pattern_num_scanned_sequences(patterns[i]);
-		  for (j=0;j<num_sequences;++j){
-			  if (use_Evalues){
-				  // check if p-value is available otherwise use scores only
-				  if (has_scanned_sequence_pvalue(sequences[j]) == FALSE){
-					  die("The sequence score file does not provide a "
-						  "p-value for sequence %s (pattern %s). "
-						  "Use --gs to prompt GOMO working on "
-						  "gene scores rather than gene-score p-values.\n",
-						  get_scanned_sequence_name(sequences[j]),
-						  get_pattern_accession(patterns[i]));
-				  }
-				  evalue = get_scanned_sequence_pvalue(sequences[j])*num_sequences;
-				  if (score_E_thresh > 0 && evalue > score_E_thresh) {
-					  set_scanned_sequence_pvalue(sequences[j],num_sequences);
-				  } else {
-					  set_scanned_sequence_pvalue(sequences[j],evalue);
-				  }
-			  } else { // use gene scores
-				  if (has_scanned_sequence_score(sequences[j]) == FALSE){
-					  die("The sequence score file does not provide a "
-							  "score for sequence %s (pattern %s). "
-							  "Remove --gs to prompt GOMO working on "
-							  "gene-score p-values rather than gene scores.\n",
-							  get_scanned_sequence_name(sequences[j]),
-							  get_pattern_accession(patterns[i]));
-				  }
-			  }
-		  }
-	  }
-
-	  if (verbosity >= NORMAL_VERBOSE){
-		  fprintf(stderr, "Sequence file from %s \n", get_cisml_program_name(cisml));
-	  }
-
-	  if (cisml == NULL) {
-		// Wasn't cisml XML
-		die("The scoring file needs to be in CisML format: %s",
-				get_nth_string(org_index,scoring_filenames));
-	  }
-
-	  // estimate number of motifs and create hashtable
-	  if (num_organisms >= 1 && org_index==0){
-		  motif_ht = hash_create(get_cisml_num_patterns(cisml)*2);
-	  }
-
-	  /**********************************************
-	   * Read the go term mapping.
-	   **********************************************/
-	  // A hash_table recording go terms
-	  HASH_TABLE go_ht = hash_create(get_num_strings(all_go_terms)*2);
-	  // A hash_table recording all sequence ids
-	  HASH_TABLE sequence_list = hash_create(get_num_strings(all_go_terms)*2);
-	  read_go_file(get_nth_string(org_index,goterm_filenames), organism_go_terms,
-			  &go_ht, &godesc_ht, &sequence_list);
-
-	  /**********************************************
-	   * Perform gomo calculations
-	   **********************************************/
-
-	  if (text_only) {
-		  fprintf(text_output,"# species %d\n",org_index);
-	  } else {
-		  fprintf(xml_output,"<species id=\"%d\" name=\"%d\">\n",org_index+1, org_index+1);
-		  fprintf(xml_output,"<input-files>\n<scoring-file>%s</scoring-file>\n",
-				  get_nth_string(org_index,scoring_filenames));
-		  fprintf(xml_output,"<godb-file>%s</godb-file>\n</input-files>\n",
-				  get_nth_string(org_index,goterm_filenames));
-	  }
-
-	  // process each motif
-	  for (i=0; i<get_cisml_num_patterns(cisml);++i){
-
-		  char* accession = get_pattern_accession(get_cisml_patterns(cisml)[i]);
-		  // check if only a particular motif should be scanned
-		  if (selected_motifs != NULL &&  !have_string(accession,selected_motifs))
-			  continue;
-
-		  run_gomo_on_organism(
-	  		cisml,
-	  		get_cisml_patterns(cisml)[i],
-	  		go_ht,
-	  		godesc_ht,
-	  		sequence_list,
-	  		organism_go_terms,
-	  		all_go_terms,
-	  		e_threshold,
-	  		org_index,
-	  		num_organisms,
-	  		motif_ht,
-	  		status,
-	  		text_only,
-	  		xml_output,
-	  		text_output,
-	  		use_Evalues,
-	  		motifs
-		  );
-	  }
-
-	  if (status){
-	  	  fprintf(stderr, "Process organism %d: 100 %%\n",org_index+1);
-	  	  fprintf(stderr, "Writing output\n");
-	  	}
-
-	  	if (!text_only){
-	  	  fprintf(xml_output,"</species>\n");
-	  	}
-
-	  	// clean
-	  	for (j=0;j<get_num_strings(organism_go_terms);++j){
-	  	  go_term = get_nth_string(j,organism_go_terms);
-	  	  HASH_TABLE_ENTRY *he = hash_lookup_str(go_term,go_ht,&dummy);
-	  	  if (he != NULL && hash_get_entry_value(he) != NULL){
-	  		  char* v = (char*)(hash_get_entry_value(he));
-	  		  myfree(v);
-	  	  }
-	  	}
-	  	hash_destroy(go_ht);
-	  	free_cisml(cisml);
-	  	free_string_list(organism_go_terms);
-	  	hash_destroy(sequence_list);
-
-	  	if (!text_only) {
-	  		fflush(text_output);
-	  		fclose(text_output);
-	  	}
+    //if (species_count >= 2) { //FIXME disabled while a decision is made on the validity of this optimisation
+      if (status) fprintf(stderr, "Starting generation of null model scores\n");
+      for (j = 1; j <= shuffle_scores; ++j) {
+        shuffler_shuffle(shuffler);
+        calculate_scores_and_bin(goinfo_keys, gomap, motif_scores, species_count, TRUE, shuffler, bins);
+        if (status && (j % status_update_iter) == 0) {
+          fprintf(stderr, "Generated %d%%\n", (int)(((double)j / (double)shuffle_scores) * 100.0));
+        }
+      }
+    //} //FIXME disabled while a decision is made on the validity of this optimisation
+    // calculate and output with qvalues
+    calculate_qvalues_and_output(motif, bins, goinfo_ht, xml_output, text_only, q_threshold, species_count);
+    // clean up
+    bins_destroy(bins);
   }
 
-  // write combined organism results
-  if (num_organisms > 1){
-	  // prepare text output for individual species
-	  if (!text_only) {
-		  char *fname = concat_string(concat_string(TEXT_FILENAME,"_combined"),TEXT_FILESUFFIX);
-		  char *txt_path = make_path_to_file(output_dirname, fname);
-		  text_output = fopen(txt_path, "w"); //FIXME CEG check for errors
-		  myfree(txt_path);
-		  myfree(fname);
-	  }
-	  fprintf(text_output,"# GOMO %s\n",VERSION);
-	  fprintf(text_output,"# Motif accession number \tGO-ID\tE-value\tq-value\tGO description\n");
-	  write_combined_organism_output(text_output, xml_output, motif_ht, godesc_ht,
-			  motifs, all_go_terms, num_organisms, e_threshold,text_only);
-	  if (!text_only) {
-		  fflush(text_output);
-		  fclose(text_output);
-	  }
+  if (!text_only) {
+    // finish output
+    fprintf(xml_output,"</gomo>\n");
+    fclose(xml_output);
   }
 
-  // finish output
-  if (!text_only){
-	  fprintf(xml_output,"</gomo>\n");
-	  fclose(xml_output);
+  if (status) fprintf(stderr, "Finished \n");
 
-	  /* html files become to big for non-constrainted E values*/
-	  if (e_threshold>0.0){
-		  char *stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
-		  char *html_path = make_path_to_file(output_dirname, HTML_FILENAME);
-		  print_xml_filename_to_filename_using_stylesheet(
-			    xml_path,        	/* path to XML input file IN */
-			    stylesheet_path,	/* path to MEME XSL stylesheet IN */
-			    html_path   		/* path to HTML output file IN */
-		  );
-
-		  myfree(html_path);
-		  myfree(stylesheet_path);
-	  } else {
-		  fprintf(stderr,"Threshold value does not allow HTML output due to size and memory constraint.\n");
-	  }
-
-	  myfree(xml_path);
+  if (!text_only) {
+    // html files become to big for non-constrainted q-values
+    if (q_threshold <= 0.5) {
+      char *stylesheet_path, *html_path;
+      stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+      html_path = make_path_to_file(output_dirname, HTML_FILENAME);
+      if (file_exists(stylesheet_path)) {
+        print_xml_filename_to_filename_using_stylesheet(
+            xml_path,         /* path to XML input file IN */
+            stylesheet_path,  /* path to MEME XSL stylesheet IN */
+            html_path       /* path to HTML output file IN */
+            );
+      } else {
+        if (verbosity >= NORMAL_VERBOSE) 
+          fprintf(stderr, "Warning: could not find the stylesheet \"%s\" required for transformation of xml to html. Have you installed %s correctly?\n", 
+            stylesheet_path, program_name);
+      }
+      free(stylesheet_path);
+      free(html_path);
+    } else {
+      if (verbosity >= NORMAL_VERBOSE) 
+        fprintf(stderr, "Warning: Reporting threshold for q-value (%g) is too permissive to allow HTML output due to size and memory constraints.\n",
+            q_threshold);
+    }
   }
-
-
 
   // measure time
   c1 = clock();
@@ -1473,27 +1750,56 @@ int main(int argc, char *argv[]) {
  	  fprintf(stderr,"elapsed CPU time:        %f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
   }
 
-  /**************************************
-   * Clean up.
-   **************************************/
-  // free hashtables
-
-  for (j=0;j<get_num_strings(all_go_terms);++j){
-	  char* go_term = get_nth_string(j,all_go_terms);
-	  HASH_TABLE_ENTRY *he = hash_lookup_str(go_term,godesc_ht,&dummy);
-	  if (he != NULL && hash_get_entry_value(he) != NULL){
-		  char* v = (char*)(hash_get_entry_value(he));
-		  myfree(v);
-	  }
+  // clean up
+  if (!text_only) free(xml_path);
+  // destroy go map
+  for (i = 0; i < arraylst_size(goinfo_keys); ++i) {
+      free(gomap[i].seqnums);
   }
-  hash_destroy(godesc_ht);
-
-  //FIXME: free hash appropriately
-  hash_destroy(motif_ht);
-
-  free_string_list(all_go_terms);
-  free_string_list(motifs);
-  free_string_list(scoring_filenames);
-  free_string_list(goterm_filenames);
+  free(gomap);
+  // destroy motifs
+  for (link = linklst_first(motif_ll); link != NULL; link = link_next(link)) {
+    char *motif = link_item(link);
+    if ((he = hash_lookup_str(motif, motif_ht)) != NULL) {
+      AMA_LIST_T **motif_scores = (AMA_LIST_T**)hash_get_entry_value(he); 
+      for (i = 0; i < species_count; ++i) {
+        destroy_ama_score_list(motif_scores[i]);
+      }
+      free(motif_scores);
+    } else {
+      fprintf(stderr, "Warning, cleanup expected hash entry for %s in motif_ht\n", motif);
+    }
+    free(motif);
+  }
+  //destroy shuffler
+  shuffler_destroy(shuffler);
+  //destroy go terms and sequences
+  for (i = 0; i <  arraylst_size(goinfo_keys); ++i) {
+    if ((he = hash_lookup_str(arraylst_get(i, goinfo_keys), goinfo_ht)) != NULL) {
+        GOINFO_T *info = (GOINFO_T*)hash_get_entry_value(he);
+        free(info->desc);
+        free(info);
+    } else {
+      fprintf(stderr, "Warning, cleanup expected hash entry for %s in goinfo_ht\n", (char*)arraylst_get(i, goinfo_keys));
+    }
+  }
+  for (i = 0; i <  arraylst_size(seqid_keys); ++i) {
+    if ((he = hash_lookup_str(arraylst_get(i, seqid_keys), seqid_ht)) != NULL) {
+        int *seqno = (int*)hash_get_entry_value(he);
+        free(seqno);
+    } else {
+      fprintf(stderr, "Warning, cleanup expected hash entry for %s in seqid_ht\n", (char*)arraylst_get(i, seqid_keys));
+    }
+  }
+  arraylst_destroy(seqid_keys);
+  hash_destroy(seqid_ht);
+  arraylst_destroy(goinfo_keys);
+  hash_destroy(goinfo_ht);
+  //destroy file lists
+  arraylst_destroy(ama_files);
+  
+  if (selected_motifs != NULL) arraylst_destroy(selected_motifs);
   return(0);
 }
+
+
