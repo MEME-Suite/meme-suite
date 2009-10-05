@@ -249,7 +249,7 @@
           <xsl:when test="$num_qvalues > 0">
             <!-- q-value are available, so display them in the table -->
             <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
-              <xsl:sort select="@score" data-type="number" order="descending"/>
+              <xsl:sort select="@pvalue" data-type="number" order="ascending"/>
               <xsl:variable name="seq_name" select="../@name"/>
               <tr>
                 <!-- make an Entrez link : under development
