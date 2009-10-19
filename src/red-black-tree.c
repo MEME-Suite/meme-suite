@@ -300,7 +300,7 @@ inline void fix_consecutive_reds(RBTREE_T *tree, RBNODE_T *node) {
  */
 RBNODE_T* rbtree_lookup(RBTREE_T *tree, void *key, BOOLEAN_T create, BOOLEAN_T *created) {
   RBNODE_T *current, *next;
-  BOOLEAN_T left;
+  BOOLEAN_T left = FALSE;
   int cmp;
   current = NULL;
   next = tree->root;

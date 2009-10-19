@@ -79,6 +79,44 @@ static int TRACE = 0;				/* turn off debug trace */
 */
 /******************************************************************************/
 
+static void init_evd(EVD *evd) {
+  evd->lambda = 0.0; // parameters
+  evd->K = 0.0;
+  evd->H = 0.0;
+  evd->n = 0;				 // number of scores used
+  // Other stuff for extreme values.
+  evd->g = 0;				 // length group number
+  evd->min_t = 0.0;  // min_t < t (or gc) <= max_t
+  evd->max_t = 0.0;
+  evd->mid_t = 0.0;		 // midpoint of length range
+  // Exponential parameters.
+  evd->mu1 = 0.0;			// Exponential mean.
+  evd->mu2 = 0.0;			// Gaussian mean.
+  evd->sigma2 = 0.0;	// Gaussian sd.	
+  evd->c = 0.0;				// Mixing parameter.
+  // Log likelihood (applies to both types of distributions).
+  evd->L = 0.0;
+}
+
+static void init_score_set(SCORE_SET *score_set) {
+  score_set->n = 0;         // number of scores in set
+  score_set->scores = NULL; // array containing X = {(s_i,t_i)}
+  score_set->max_t = 0;     // maximum target length (t_i)
+  score_set->q = 0;         // length of query
+  score_set->negatives_only = FALSE; // All negatives?
+  score_set->max_gap = 0;		// Maximum gap allowed.
+  score_set->total_length = 0.0; // Total size of database.
+  score_set->min_e = 0.0;	// Mininum E-value of scores.
+  score_set->avgw = 0.0;	// Average motif width.
+  score_set->phit = 0.0;  // Probability of a false hit.
+  score_set->wimp = 0.0;  // Probability of false hit within max_gap.
+  score_set->egap = 0.0;  // E[gap length]
+  score_set->ehits = 0.0; // E[hits/match]
+  score_set->espan = 0.0; // E[length of match]
+  score_set->e_hit_score = 0.0; // E[score of single hit]
+  score_set->avg_min_pvalue = 0.0; // Geometric mean of min p-values for all motifs.
+}
+
 static int p_compare(
   const void *v1,
   const void *v2
@@ -407,6 +445,9 @@ static EVD em_exp(
   double *z = NULL;				// Missing information array.
   double x_i, z_i,f1, f2;
   EVD evd;					// Return;
+
+  // Initializatio
+  init_evd(&evd);
 
   // Create missing information array.
   mm_resize(z, n, double);
@@ -997,6 +1038,7 @@ EVD get_est (
   double factor = 3.1415/sqrt(6);	/* pi/sqrt(6) */
 
   /* initialize */
+  init_evd(&evd);
   mm_resize(mu, max_bin+1, double);
   mm_resize(var, max_bin+1, double);
   mm_resize(count, max_bin+1, int);
@@ -1640,9 +1682,7 @@ SCORE_SET read_scores ()
   char *s=NULL, **words=NULL;		/* holds lines/words read */
 
   /* initialize */
-  score_set.n = 0;
-  score_set.scores = NULL;
-  score_set.max_t = 0;
+  init_score_set(&score_set);
 
   while (1) {					/* loop over stdin */
     Getline(stdin, s, len);			/* read a line */

@@ -3,7 +3,7 @@
 
 #include "seq.h"
 
-extern SEQ_T *gendb(
+SEQ_T *gendb(
   FILE *out,                    // Output stream.
   int type,                     // Type of alphabet.
                                 // 0: protein w/ambigs

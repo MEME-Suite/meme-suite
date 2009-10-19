@@ -561,7 +561,7 @@ int main
 
   // Read the single required argument.
   if (option_index + 1 != argc) {
-    fprintf(stderr, usage);
+    fprintf(stderr, "%s", usage);
     exit(1);
   }
   char* pvalue_filename = argv[option_index];

@@ -252,7 +252,7 @@ FILE* open_command_pipe
   } else {
 
     // If we failed, print the error message.
-    fprintf(stderr, error_message);
+    fprintf(stderr, "%s", error_message);
     if (stdout_on_error) {
       return_value = stdout;
     } else {

@@ -580,7 +580,7 @@ void start_xml_output(FILE *xml_output,
   const char *archive_date = ARCHIVE_DATE;
   int a = strlen(archive_date);
 
-  fprintf(xml_output,gomo_dts);
+  fprintf(xml_output, "%s", gomo_dts);
   fprintf(xml_output,
       "<gomo xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"%s\" release=\"%.*s\">\n",
       VERSION, a, archive_date);
@@ -1570,7 +1570,7 @@ void process_cmd_line(
 
   // Must have go-map directory and at least one scoring file
   if (argc < option_index + 2) {
-    fprintf(stderr, usage);
+    fprintf(stderr, "%s", usage);
     exit(EXIT_FAILURE);
   }
 

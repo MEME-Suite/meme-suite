@@ -1088,7 +1088,7 @@ static void process_command_line(
       }
       else {
         fprintf(stderr, "Invalid path option: %s.\n", option_value);
-        fprintf(stderr, usage);
+        fprintf(stderr, "%s", usage);
         exit(1);
       }
     } else if (strcmp(option_name, "p-score") == 0) {
@@ -1099,7 +1099,7 @@ static void process_command_line(
   // Read the two required arguments.
   if (option_index + 2 > argc) {
     fprintf(stderr, "Missing required arguments.\n");
-    fprintf(stderr, usage);
+    fprintf(stderr, "%s", usage);
     exit(1);
   }
   options->meme_filename = argv[option_index];

@@ -695,7 +695,7 @@ extern void init_meme(
     }
     p_point->e_cons0[i] = e_cons;
     /* convert the consensus sequence to upper case and encode as integer */
-    for (j=0; (cc = spcons[i][j]) != (int)NULL; j++) {
+    for (j=0; (cc = spcons[i][j]) != 0; j++) {
       char uc = (islower(cc) ? toupper(cc) : cc);
       e_cons[j] = (uc == 'X') ? alength : hash(uc);
       if (e_cons[j] > alength) {

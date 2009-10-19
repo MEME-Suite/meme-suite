@@ -590,7 +590,7 @@ int main (int argc, char * const argv[])
 
     // Read the two required arguments.
     if (option_index + 2 != argc) {
-      fprintf(stderr, usage);
+      fprintf(stderr, "%s", usage);
       exit(1);
     }
     hmm_filename = argv[option_index];

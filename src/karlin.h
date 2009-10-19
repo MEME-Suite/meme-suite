@@ -16,8 +16,8 @@
 #include "alphabet.h"
 #include "array.h"
 
-#define NEW(x,n,t)      (( (x=(t*) calloc(n,sizeof(t)))==NULL) ? \
-                         (t*) (fprintf(stderr,"Out of Memory."),exit(1),0):x)
+#define NEW(x,n,t)      (( (x = calloc(n,sizeof(t))) == NULL) ? \
+                           (fprintf(stderr,"Out of Memory."), exit(1), NULL) : x)
 #define valAlphaR(c,d,A)        ((A)->R[(c)][(d)])
 
 

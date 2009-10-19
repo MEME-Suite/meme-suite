@@ -59,7 +59,16 @@ else
     aclocal
 fi
 
-cp /usr/share/libtool/ltmain.sh config
+if [ -e /usr/share/libtool/ltmain.sh ]
+then
+  cp /usr/share/libtool/ltmain.sh config
+elif [ -e /usr/share/libtool/config/ltmain.sh ]
+then
+  cp /usr/share/libtool/config/ltmain.sh config
+else
+   echo "Error: Couldn't find ltmain.sh."
+   exit 1
+fi
 autoheader
 automake -a -c 
 autoconf

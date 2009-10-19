@@ -1601,7 +1601,7 @@ short writeSeq(FILE *outf, const char *seq, const long seqlen,
 
   short linesout = 0, seqtype = kNucleic;
   long  i, j, l, l1, ibase;
-  char  idword[31], endstr[10];
+  char  idword[31], endstr[14];
   char  seqnamestore[MAXLINE], *seqname = seqnamestore;
   char  s[kMaxseqwidth], *cp=NULL;
   char  nameform[10], numform[10], nocountsymbols[10];

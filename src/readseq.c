@@ -330,7 +330,7 @@ void usage()
 {
   short   i, midi;
 
-  fprintf(stderr,title);
+  fprintf(stderr, "%s", title);
   fprintf(stderr,
   "usage: readseq [-options] in.seq > out.seq\n");
   fprintf(stderr," options\n");
@@ -778,7 +778,7 @@ long      outindexmax= 0, noutindex= 0, *outindex = NULL;
 
   quietly = (dopipe || (gotinputfile && (listonly || whichSeq != 0)));
 
-  if (verbose || (!quietly && !gotinputfile)) fprintf( stderr, title);
+  if (verbose || (!quietly && !gotinputfile)) fprintf( stderr, "%s", title);
   ifile = 1;
 
                             /* UI: Choose output */
@@ -978,7 +978,7 @@ long      outindexmax= 0, noutindex= 0, *outindex = NULL;
               if (seqout == 0) fprintf( foo,"\\\\\\\n");
               break;
             case kASN1:
-              if (seqout == 0) fprintf( foo, kASN1headline);
+              if (seqout == 0) fprintf( foo, "%s", kASN1headline);
               break;
 
             case kPhylip:

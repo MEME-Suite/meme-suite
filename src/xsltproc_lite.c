@@ -18,7 +18,7 @@ int main(int argc, char* argv[]) {
   char* usage = "xsltpro_lite <xslt filename> <xml input filename> <output filename>\n";
 
   if (argc != 4) {
-    fprintf(stderr, usage);
+    fprintf(stderr, "%s", usage);
     exit(0);
   }
 

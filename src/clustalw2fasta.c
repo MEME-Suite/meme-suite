@@ -103,7 +103,7 @@ int main(int argc, char* argv[]) {
 
   // Read the single required argument.
   if (option_index + 1 != argc) {
-    fprintf(stderr, usage);
+    fprintf(stderr, "%s", usage);
     exit(1);
   }
   clustalw_filename = argv[option_index];

@@ -278,7 +278,7 @@ static void process_command_line(
 
   // Must have sequence and motif file names
   if (argc != option_index + 2) {
-    fprintf(stderr, options->usage);
+    fprintf(stderr, "%s", options->usage);
     exit(EXIT_FAILURE);
   }
   // Record the command line

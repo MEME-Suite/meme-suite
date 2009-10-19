@@ -641,7 +641,7 @@ int main
 
   // Read the single required argument.
   if (option_index + 3 != argc) {
-    fprintf(stderr, usage);
+    fprintf(stderr, "%s", usage);
     exit(1);
   }
   int n = atoi(argv[option_index]);option_index++;

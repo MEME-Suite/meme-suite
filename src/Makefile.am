@@ -15,7 +15,6 @@
 #   make CFLAGS=" -ggdb -O0 -DDEBUG"
 #
 #####################################################################
-
 if PARALLEL
 PARALLEL_DIR = parallel
 else

@@ -172,7 +172,7 @@ int main(int argc, char *argv[]) {
 
   // Must have tree and motif file names
   if (argc != option_index + 2) {
-    fprintf(stderr, usage);
+    fprintf(stderr, "%s", usage);
     exit(EXIT_FAILURE);
   } 
 
