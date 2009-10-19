@@ -4,7 +4,7 @@ ALPHABET= ACGT
 
 strands: + -
 
-Background letter frequencies
+Background letter frequencies (from dataset with add-one prior applied):
 A 0.315 C 0.185 G 0.185 T 0.315
 
 MOTIF crp
