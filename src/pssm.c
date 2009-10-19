@@ -110,7 +110,7 @@ static double get_min_pvalue(
   for (i=0; i<r; i++) {
     double large = -BIG;
     for (j=0; j<c; j++) {
-      double x = get_matrix_cell(i, j, pssm);
+      double x = get_matrix_cell(i, j, pssm->matrix);
       large = MAX(large, x);
     }
     max_score += large;

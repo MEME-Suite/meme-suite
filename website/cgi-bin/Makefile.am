@@ -30,6 +30,7 @@ MEME_FILES = \
   fimo.pl \
   gomo.pl \
   mast.pl \
+  mcast.pl \
   meme.pl \
   get_db_list.pl \
   glam2.pl \
@@ -51,6 +52,7 @@ MEME_CGI = \
   fimo.cgi \
   gomo.cgi \
   mast.cgi \
+  mcast.cgi \
   meme.cgi \
   get_db_list.cgi \
   glam2.cgi\

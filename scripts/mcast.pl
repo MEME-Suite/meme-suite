@@ -35,7 +35,6 @@ $usage = "
     [-bg-weight <b>]         Add b * background frequency to each count in query. 
                              (default: b = $b )
     [-bg-file <file>]        File containing n-order Markov background model.
-    [-lowcomp <threshold>]   Remove low complexity motifs from query (default = include all motifs in query).
     [-synth]                 Use synthetic scores for distribution
     [-text]                  Output plain text rather than HTML.
     [-scratch <dir>]         Directory for temporary files (default=current).
@@ -64,10 +63,9 @@ while (scalar(@ARGV) > 2) {
     $transfac2meme_args .= " -bg $bg";
   } elsif ($next_arg eq "-scratch") {
     $scratch_dir = shift(@ARGV);
-  } elsif ($next_arg eq "-meme") {
-    $qformat = "meme";
+  } elsif ($next_arg eq "-transfac") {
+    $qformat = "transfac";
   } elsif (($next_arg eq "-text") ||
-   ($next_arg eq "-lowcomp") ||
    ($next_arg eq "-synth")) {
     $mhmmscan_args .= " -$next_arg";
   } else {
@@ -86,8 +84,7 @@ if ($qformat eq "meme") {
 } else {
   $memefile = "$scratch_dir/mcast.$$.meme.tmp";
   print(STDERR "Converting query to MEME format...\n");
-  #$command = "transfac2meme $transfac2meme_args -pseudo $b $query > $memefile";
-  $command = "transfac2meme $transfac2meme_args -pseudo 0 $query > $memefile";
+  $command = "@BINDIR@/transfac2meme $transfac2meme_args -pseudo 0 $query > $memefile";
   &run_command($command);
 }
 
@@ -96,14 +93,14 @@ if ($qformat eq "meme") {
 #
 print(STDERR "Converting query to MHMM format...\n");
 $mhmmfile = "$scratch_dir/mcast.$$.mhmm.tmp";
-$command = "mhmm --type star --keep-unused $memefile > $mhmmfile";
+$command = "@BINDIR@/mhmm --type star --keep-unused $memefile > $mhmmfile";
 &run_command($command);
 
 #
 # run mhmmscan
 #
 print(STDERR "Running mhmmscan...\n");
-$command = "mhmmscan --p-thresh $pthresh --max-gap $maxgap --e-thresh $ethresh";
+$command = "@BINDIR@/mhmmscan --p-thresh $pthresh --max-gap $maxgap --e-thresh $ethresh";
 $command .= " --eg-cost $egcost --pseudo-weight $b $mhmmscan_args $mhmmfile $database";
 &run_command($command);
 

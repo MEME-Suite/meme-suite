@@ -8,6 +8,7 @@ MEME_IMAGES = \
   fimo_logo.png \
   glam2_logo.png \
   glam2scan_logo.png \
+  mcast-logo.png \
   nbcr_logo_trans.gif \
   ncrr_logo.gif \
   schematic.fig \

@@ -4,6 +4,13 @@
 ##
 ##
 
+# Set installation location for doc files.
+if WEBSITE
+MEME_DOC_DIR = $(WEBDIR)/doc
+else
+MEME_DOC_DIR = $(prefix)/doc
+endif
+
 SEDSPEC = \
 	-e 's%@WHICHPERL@%$(PERL)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
@@ -16,7 +23,7 @@ SEDSPEC = \
 	-e 's%@LAM_BIN@%$(LAMBIN)%' \
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-        -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
+  -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
 	-e 's%@BINDIR@%$(bindir)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
@@ -24,7 +31,7 @@ SEDSPEC = \
 	-e 's%@MEMEUSER@%$(MEME_USER)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%' \
 	-e 's%@SITE_URL@%$(URL)%' \
-	-e 's%@DOCDIR@%$(DOCDIR)%'
+	-e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
 
 perlmoddir=$(libdir)/perl
 perlmod_SCRIPTS = convert2html.pl

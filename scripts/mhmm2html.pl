@@ -147,7 +147,7 @@ sub make_introduction {
   $line = substr($line, 2);
 
   # Make sure it says what it should.
-  if ($line ne "Meta-MEME - Motif-based hidden Markov modeling toolkit.") {
+  if ($line ne "The MEME Suite of motif-based sequence analysis tools.") {
     die("Cannot HTML-ize a file without a header.\n$line\n");
   }
 

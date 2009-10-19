@@ -912,9 +912,7 @@ sub make_motif_field {
     $content = 
         $indent . "Your <a href=\"$doc1\"><b>motif</b></a> file:".
                   "<input class=\"maininput\" name=\"$name\" type=\"file\" /><br />\n".
-        $indent . "<a href=\"$doc2\"><b>Sample</b></a> $doc4.<br />\n".
-        $indent . "(Use your browser to save the sample to a file and ".
-                  "then use \"Browse\" to upload it to test $program.)\n";
+        $indent . "<a href=\"$doc2\"><b>Sample</b></a> $doc4.<br />\n";
   } else {
     my $hidden_value = $doc3;
 
