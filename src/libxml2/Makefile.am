@@ -9,7 +9,7 @@ noinst_LTLIBRARIES = libxml2.la
 INCLUDES = -I@srcdir@ -I@srcdir@/include -I@srcdir@/include/libxml2
 
 # We don't control this code so turn off warnings.
-libxml2_la_CFLAGS =  $(AM_CFLAGS) -w -flat_namespace
+libxml2_la_CFLAGS =  $(AM_CFLAGS) -w
 libxml2_la_LIBADD =  $(ICONV_LIBS) 
 
 libxml2_la_SOURCES = entities.c encoding.c error.c parserInternals.c  \
