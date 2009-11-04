@@ -160,14 +160,19 @@ if ($db ne "UPSTREAM") {		# use ftp
       $name =~ s/_/ /g;
       $id .= $suffix;
       if ($nuc eq "no") {
-        # check that file exists
+        # check that peptide file exists
         my @result = $ftp->ls("$_/$pep_template");
         my $found = @result;
 	if ($found) {
           print "$id,$prot,$nuc,$short_only,$name$extra,$title2 from $db for <I>$name</I>.,$host/$path/$_/$pep_template,\n";
 	}
       } else {
-        print "$id,$prot,$nuc,$short_only,$name$extra,$title2 from $db for <I>$name</I>.,$host/$path/$_/$pep_template,$host/$path/$_/$dna_template\n";
+        # check that nucleotide file exists
+        my @result = $ftp->ls("$_/$dna_template");
+        my $found = @result;
+	if ($found) {
+	  print "$id,$prot,$nuc,$short_only,$name$extra,$title2 from $db for <I>$name</I>.,$host/$path/$_/$pep_template,$host/$path/$_/$dna_template\n";
+        }
       }
     }
   }
