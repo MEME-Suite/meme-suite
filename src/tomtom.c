@@ -107,6 +107,7 @@ static char *create_logo(
   MOTIF_T* target,             // Target motif
   MOTIF_T* query,              // Query motif
   int offset,                  // Offset of target rel. to query
+  BOOLEAN_T ssc, 	       // Small sample correction
   char *output_dirname 	       // Output directory
 ) 
 {
@@ -130,7 +131,7 @@ static char *create_logo(
     query, 		// second motif
     query->id, 		// title
     TRUE,               // error bars
-    TRUE,               // small sample correction
+    ssc,                // small sample correction
     logo_height,        // logo height (cm)
     logo_width,         // logo width (cm)
     get_alphabet(FALSE),// alphabet
@@ -1167,6 +1168,7 @@ void print_tomtom_xml_line(
   FILE *output_path,		// path to output XML file
   TOMTOM_MATCH_T* my_match,	// stored results line
   char *output_dirname,		// name of output directory
+  BOOLEAN_T ssc,   	        // Small sample correction
   MOTIF_T *motifs_query,	// query motifs
   MOTIF_T *motifs_target,	// target motifs
   char *query_url_format,	// format string for query URL
@@ -1183,6 +1185,7 @@ void print_tomtom_xml_line(
     &(motifs_target[my_match->target_index]), 
     &(motifs_query[my_match->query_index]),
     my_match->offset, 
+    ssc,
     output_dirname
   );
 
@@ -1294,11 +1297,12 @@ int main(int argc, char *argv[])
   float query_pseudocount = DEFAULT_QUERY_PSEUDO; 
   float target_pseudocount = DEFAULT_TARGET_PSEUDO; 
   char* columnwise_scores_filename = NULL;
+  BOOLEAN_T ssc = TRUE;			// small sample correction in logos
 
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 15;     // Must be updated if list below is
+  int option_count = 16;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"query", REQUIRED_VALUE},
     {"target", REQUIRED_VALUE},
@@ -1313,6 +1317,8 @@ int main(int argc, char *argv[])
     {"target-pseudo", OPTIONAL_VALUE},
     {"query-url", OPTIONAL_VALUE},
     {"target-url", OPTIONAL_VALUE},
+    {"column-scores", OPTIONAL_VALUE},
+    {"no-ssc", OPTIONAL_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"column-scores", OPTIONAL_VALUE}
   };
@@ -1337,6 +1343,7 @@ int main(int argc, char *argv[])
   strcat(usage, "     -text\t\t\toutput in text format (default is HTML)\n");
   strcat(usage, "     -query-url <string>\tformat string for links to query motifs\n\t\t\t\tdefault: none\n");
   strcat(usage, "     -target-url <string>\tformat string for links to target motifs\n\t\t\t\tdefault: none\n");
+  strcat(usage, "     -no-ssc\t\t\tdon't apply small-sample correction to logos\n\t\t\t\tdefault: use small-sample correction\n");
   strcat(usage, "     -verbosity [1|2|3|4]\tdefault: %d\n");
   // The "--column-scores <file>" option is undocumented -- developers only.
   strcat(usage, "\n");
@@ -1382,6 +1389,8 @@ int main(int argc, char *argv[])
       clobber = TRUE;		// OK to clobber
     } else if (strcmp(option_name, "text") == 0) {
       text_only = TRUE;
+    } else if (strcmp(option_name, "no-ssc") == 0) {
+      ssc = FALSE;
     } else if (strcmp(option_name, "dist") == 0) {
       distance_measure = option_value;
     } else if (strcmp(option_name, "internal") == 0) {
@@ -1894,6 +1903,7 @@ int main(int argc, char *argv[])
 				xml_output, 
 				my_match,
 				output_dirname,
+  				ssc,
 				motifs_query,
 				motifs_target,
 				query_url_format,
