@@ -71,7 +71,7 @@ sub print_form
   my $alt = "$PROGRAM logo";
   my $form_description = qq {  
 <B>
-Use this form to use <A HREF="../doc/tomtom.html"><CODE>TOMTOM</CODE></A>
+Use this form to use <A HREF="../tomtom-into.html"><CODE>TOMTOM</CODE></A>
 to compare your DNA motif against a database of known motifs
 (e.g., JASPAR or Transfac).
 </B>
@@ -80,8 +80,8 @@ to compare your DNA motif against a database of known motifs
 database by the <I>q</I>-value of the similarity score.
 <CODE>TOMTOM</CODE> outputs the <I>q</I>-value of
 each match, and an alignment of LOGOs representing your query
-and the target motif it matches.  For JASPAR and Transfac
-searches, you can click on the motif ID to get more information.
+and the target motif it matches.  
+You can click on the target motif ID in your results to get more information.
 (A Transfac license is required for viewing Transfac details.)
   }; # end quote
 
@@ -342,9 +342,9 @@ EOF
   print "<p><h2>Running...</h2></p>\n";
 
   # run tomtom
-  $err = "tomtom.err";
-  $results = "tomtom.html";
-  $status = system("nice -n +19 ./tomtom -oc . -query $meme $target_db -dist $dist -q-thresh $qthresh -verbosity 1 2> $err");
+  $err = "$out_dir/$res_dir/tomtom.err";
+  $results = "$out_dir/$res_dir/tomtom.html";
+  $status = system("nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist -q-thresh $qthresh -no-ssc 2> $err");
   print "<h2>Done.</h2>\n";
   $error = `cat $err`; unlink "$err";
   if ($status) {
