@@ -18,7 +18,8 @@
 
       <p>
       The <code>Tomtom</code> program searches one or more query
-      motifs against a database of target motifs, and reports for each
+      motifs against a database of target motifs (and their DNA reverse
+      complements), and reports for each
       query a list of target motifs, ranked by q-value.  The q-value
       is the minimal false discovery rate at which the observed
       similarity would be deemed significant.  The output contains
@@ -149,6 +150,17 @@
       This option causes the names of query motifs in the output to
       be inserted into the given C format string in the first two %s elements.
       It is used to create hot-links to the entry for the motif in the given, on-line database.
+
+      <li>
+      <code>-no-ssc</code> 
+      This option causes the LOGOs in the LOGO alignments output by <tt>Tomtom</tt>
+      not to be corrected for small-sample sizes.
+      By default, the height of letters in the LOGOs are reduced when the
+      number of samples on which a motif is based 
+      (<code>nsites</code> in the MEME motif) is small.
+      The default setting can cause motifs based on very few sites to 
+      have "empty" LOGOs, so this switch can be used if your query or target
+      motifs are based on few samples.
 
       <li>
       <code>-text</code> 
