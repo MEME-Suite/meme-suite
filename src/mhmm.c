@@ -301,7 +301,7 @@ static BOOLEAN_T retain_motif(
 }
 
 /***********************************************************************
- * Read just the motifs from a MEME file.
+ * Eliminate motifs that don't meet thresholds or are unused
  ***********************************************************************/
 static void filter_motifs(
   STRING_LIST_T* requested_motifs, // Indices of motifs to include. 
@@ -327,12 +327,17 @@ static void filter_motifs(
   *num_motifs = num_motifs_kept;
 
   /* Tell the user which motifs were retained. */
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= NORMAL_VERBOSE && *num_motifs > 0) {
     fprintf(stderr, "Retaining motif");
     for (i_motif = 0; i_motif < *num_motifs; i_motif++) {
       fprintf(stderr, " %s", get_motif_id(&(motifs[i_motif])));
     }
     fprintf(stderr, ".\n");
+  }
+
+  /* No point in proceeding if no motifs were retained. */
+  if (*num_motifs == 0) {
+    die("No motifs satisfied filters");
   }
     
 }
@@ -361,7 +366,7 @@ static void throw_out_unused_motifs
       (get_array_item(i_motif + 1, col_sums) == 0.0)) {
 
       if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(stderr, "Removing unused motif %s.\n",
+        fprintf(stderr, "Removing unused motif %s. No occurrences of this motif were found.\n",
         get_motif_id(&(motifs[i_motif])));
       }
 
@@ -591,6 +596,11 @@ void process_raw_motifs_for_model(
      double spacer_pseudo              // Spacer transition pseudo-counts IN
 ) {
 
+  // If both strands, make reverse complements.
+  if (has_reverse_strand) {
+    add_reverse_complements(num_motifs, motifs);
+  }
+
   /* Remove motifs not allowed by the command line parameters */
   filter_motifs(
     requested_motifs, 
@@ -600,11 +610,6 @@ void process_raw_motifs_for_model(
     num_motifs, 
     motifs
   );
-
-  // If both strands, make reverse complements.
-  if (has_reverse_strand) {
-    add_reverse_complements(num_motifs, motifs);
-  }
 
   /* Turn the raw motifs and motif occurences into the */
   /* elements of the model */
