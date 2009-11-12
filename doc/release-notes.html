@@ -32,6 +32,10 @@
               <b>MEME version 4.3.1 -- ??? ??, ????</b>
             </p>
             <ul>
+            <li><code>mhmm</code> --
+            <br />
+            Fixed bug in <code>--order</code> option.
+            The option was handling motifs with strand identifiers incorrectly.</li>
 	      <li>Tomtom -- 
 		<br />
 		Added <code>-no-ssc</code> switch to fix problem with
@@ -256,7 +260,7 @@
                  <li>The "MetaMEME" button on the top of MEME results page is still not functional.
                  Users are advised to go to the MetaMEME web site and submit manually at this time.
                  </li>
-                 <li>MAST: Uploaded file names containg quotation marks may cause the search to
+                 <li>MAST: Uploaded file names containing quotation marks may cause the search to
                  fail.</li>
                  <li>MAST: Uploaded sequences in DOS/Windows format may cause the search to fail.</li>
                </ul>
@@ -299,7 +303,7 @@
             <ul>
               <li><b> New Features and Enhancements </b>
                 <ul>
-                  <li>Newly designed web insterface using javascript and css styling.</li>
+                  <li>Newly designed web interface using javascript and css styling.</li>
                   <li>Add support for Macos X server startup.</li>
                   <li>Add meme-install.html with detailed explanation of installation
                     procedures.</li>
@@ -348,7 +352,7 @@
               <li>
                 <b>Enhancements</b> 
                 <ul>
-                  <li> Added support for Macos X (serial verison only, without server)</li>
+                  <li> Added support for Macos X (serial version only, without server)</li>
                   <li> Users can now compare DNA motifs to the motifs in the JASPAR database of transcription
                   factor binding site motifs.  A button is provided in the PSPM section of each DNA motif
                   on the MEME output form for this purpose.  Clicking on the "Compare PSPM x to known motifs
@@ -359,10 +363,10 @@
                   <li>Move job.out file (created when SGE scheduler is used) to LOGS/</li>
                   <li>Add '--with-serial' option to 'configure.ac' for compiling only serial
                   version</li>
-                  <li>Disable installlation of web by default. To install use --with-web configure
+                  <li>Disable installation of web by default. To install use --with-web configure
                   option.</li>
-                  <li>Lower prerequisite verison for autoconf to 2.53, and add missing functions in m4/.
-                      Add check for autoconf verison in bootstrap, and use m4 functions when
+                  <li>Lower prerequisite version for autoconf to 2.53, and add missing functions in m4/.
+                      Add check for autoconf version in bootstrap, and use m4 functions when
                       needed.</li>
                   <li>Change option '--with-mpi' to '--with-mpidir'</li>
                 </ul>
@@ -374,7 +378,8 @@
             <p>
             <b>MEME version 3.5.0 -- September 15, 2005 </b>
             </p>
-            <p>This is the <b>12th year of MEME development</b>. The current anniversary maintenance release 
+            <p>This is the <b>12th year of MEME development</b>. The current anniversary
+            maintenance release 
                for MEME contains a number of improvements to the installation and configuration of MEME/MAST 
                servers and clients. Thanks to Nadya Williams of SDSC/NBCR for this work.
             </p>
@@ -388,12 +393,12 @@
                   <li>Multiple configuration options available via arguments to "configure".</li>
                   <li>Default installation of MEME, MAST server and clients, as well as the web
                   site.</li>
-                  <li>Separate installatiion of server, client or web site if desired.</li>
+                  <li>Separate installation of server, client or web site if desired.</li>
                   <li>Create a small test suite for 'make test'.</li>
                   <li>Implement procedures for standard 'configure', 'make', 'make test', and 'make
                   install'.</li>
                   <li>Create scripts to run MEME/MAST servers as services, and automatically restarted them 
-                      when physical host server reboots. Currenly, Linux and SunOS are supported.</li>
+                      when physical host server reboots. Currently, Linux and SunOS are supported.</li>
                   <li>Simplified start of the servers with 'start-mast' and 'start-meme' scripts.</li>
                   <li>Encapsulate site-specific variables in Globals.pm for perl scripts 
                       and in meme_config for sh scripts.</li>
@@ -416,7 +421,7 @@
                   output.</li>
                   <li>Update FAQ(s) for MEME and MAST.</li>
                   <li>Separate web-related files by type (html, cgi or image) and create a dir structure 
-                      to support it. This simplifies web maintenace.</li>
+                      to support it. This simplifies web maintenance.</li>
                   <li>Add examples of database and motif sequences files.</li> 
                 </ul>
               </li>
@@ -579,7 +584,7 @@
                     <b>Composition-adjusted statistics:</b>  MAST can now use a different
                     random model for each target sequence, based on the letter composition
                     of that sequence.  This can greatly reduce erroneous matches due
-                    to biased sequence compostion.
+                    to biased sequence composition.
                   </li>
                   <li>
                     <b>New databases:</b>
