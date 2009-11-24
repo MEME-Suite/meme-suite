@@ -58,6 +58,7 @@ typedef struct tomtom_match {
   int   offset;
   int   overlap;
   float pvalue;
+  float evalue;
   float qvalue;
   int   query_index;
   int   target_index;
@@ -76,6 +77,7 @@ TOMTOM_MATCH_T* new_tomtom_match
    int     offset,
    int     overlap,
    float   pvalue,
+   float   evalue,
    int     query_index,
    int     target_index,
    int     offset_by_length)
@@ -89,6 +91,7 @@ TOMTOM_MATCH_T* new_tomtom_match
   return_value->offset = offset;
   return_value->overlap = overlap;
   return_value->pvalue = pvalue;
+  return_value->evalue = evalue;
   return_value->query_index = query_index;
   return_value->target_index = target_index;
   return_value->offset_by_length = offset_by_length;
@@ -1137,7 +1140,8 @@ void print_tomtom_xml_header(
   char *query_filename,
   char *target_filename,
   char *distance_measure,
-  float q_thresh
+  char *sig_type,
+  float sig_thresh
 ) 
 {
   fprintf(output_path,
@@ -1150,17 +1154,22 @@ void print_tomtom_xml_header(
     "  <tr> <td align=left colspan=2><b>Query File:</b> %s</td></tr>\n"
     "  <tr> <td align=left colspan=2><b>Target File:</b> %s</td></tr>\n"
     "  <tr> <td align=left colspan=2><b>Distance Measure:</b> %s</td></tr>\n"
-    "  <tr> <td align=left colspan=2><b>All Motif Matches with <i>q</i> value at most:</b> %.2g."
-      " The q-value is the estimated false discovery rate if the occurrence"
-      " is accepted as significant."
-      " See Storey JD, Tibshirani R. Statistical significance for genome-wide studies."
-      " <i>Proc. Natl Acad. Sci. USA (2003) 100:9440--9445</i>"
-      "</td></tr>\n",
+    "  <tr> <td align=left colspan=2><b>All Motif Matches with <i>%s</i>-value at most:</b> %.2g.",
     query_filename,
     target_filename,
     distance_measure,
-    q_thresh
+    sig_type,
+    sig_thresh
   );
+  if (strcmp(sig_type, "q") == 0) {
+    fprintf(output_path,
+      " The <i>q</i>-value is the estimated false discovery rate if the occurrence"
+      " is accepted as significant."
+      " See Storey JD, Tibshirani R. \"Statistical significance for genome-wide studies\"."
+      " <i>Proc. Natl Acad. Sci. USA (2003) 100:9440--9445</i>"
+    );
+  }
+  fprintf(output_path, "</td></tr>\n");
 } // print_tomtom_xml_header
 
 // FIXME: currently prints HTML
@@ -1209,6 +1218,7 @@ void print_tomtom_xml_line(
     "        <tr><th align=left nowrap>Query Motif:</th><td align=right>%s</td></tr>\n"		// query id
     "        <tr><th align=left nowrap>Query Description:</th><td align=right>%s</td></tr>\n"	// query description
     "        <tr><th align=left nowrap><i>p</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// p-value
+    "        <tr><th align=left nowrap><i>E</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// E-value
     "        <tr><th align=left nowrap><i>q</i>-value:</th><td align=right><b>%.2g<b></td></tr>\n"	// q-value
     "        <tr><th align=left nowrap>Overlap:</th><td align=right>%d</td></tr>\n"		// overlap
     "        <tr><th align=left nowrap>Query Offset:</th><td align=right>%d</td></tr>\n"	// offset
@@ -1224,6 +1234,7 @@ void print_tomtom_xml_line(
     query_href, 
     motifs_query[my_match->query_index].id2,	// query description
     my_match->pvalue,
+    my_match->evalue,
     my_match->qvalue,
     my_match->overlap,
     my_match->offset,
@@ -1242,7 +1253,9 @@ void print_tomtom_xml_tailer(
   FILE *output_path,
   int argc,
   char **argv,
-  int total_matches
+  int total_matches,
+  char *sig_type,
+  float sig_thresh
 ) 
 {
   //FIXME: change to XML
@@ -1250,9 +1263,11 @@ void print_tomtom_xml_tailer(
 
   fprintf(output_path, 
     "  <tr>\n"
-    "    <td> <b>Total matches under <i>q-</i>value threshold:</b> %d\n"
+    "    <td> <b>Total matches with <i>%s</i>-value &le; %g:</b> %d\n"
     "    </td>\n"
     "  </tr>\n", 
+    sig_type,
+    sig_thresh,
     total_matches);
   fprintf(output_path, "<tr><th>Command line:</th><td>\n");
   for (i=0; i<argc; i++) {
@@ -1291,7 +1306,8 @@ int main(int argc, char *argv[])
   BOOLEAN_T clobber = FALSE;		// don't clobber existing files
   BOOLEAN_T text_only = FALSE; 		// default is HTML
   char* distance_measure = "ed";
-  float q_thresh = 0.5;
+  char* sig_type = "q";
+  float sig_thresh = 0.5;
   char *target_url_format = "%s"; 	// no URL format
   char *query_url_format = "%s";	// no URL format
   float query_pseudocount = DEFAULT_QUERY_PSEUDO; 
@@ -1302,14 +1318,16 @@ int main(int argc, char *argv[])
   /**********************************************
    * Command line parsing.
    **********************************************/
-  int option_count = 16;     // Must be updated if list below is
+  int option_count = 18;     // Must be updated if list below is
   cmdoption const motif_scan_options[] = {
     {"query", REQUIRED_VALUE},
     {"target", REQUIRED_VALUE},
     {"o", OPTIONAL_VALUE},
     {"oc", OPTIONAL_VALUE},
     {"text", OPTIONAL_VALUE},
+    {"thresh", OPTIONAL_VALUE},
     {"q-thresh", OPTIONAL_VALUE},
+    {"evalue", OPTIONAL_VALUE},
     {"dist", OPTIONAL_VALUE},
     {"internal", OPTIONAL_VALUE},
     {"min-overlap", OPTIONAL_VALUE},
@@ -1332,9 +1350,10 @@ int main(int argc, char *argv[])
   strcat(usage, "\n   USAGE: tomtom [options] -query <query file> -target <target file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
-  strcat(usage, "     -o <output dir>\tname of directory for output files;\n\t\t\t\twill not replace existing directory\n");
-  strcat(usage, "     -oc <output dir>\tname of directory for output files;\n\t\t\t\twill replace existing directory\n");
-  strcat(usage, "     -q-thresh <float>\t\tq-value threshold; default: 0.5\n");
+  strcat(usage, "     -o <output dir>\t\tname of directory for output files;\n\t\t\t\twill not replace existing directory\n");
+  strcat(usage, "     -oc <output dir>\t\tname of directory for output files;\n\t\t\t\twill replace existing directory\n");
+  strcat(usage, "     -thresh <float>\t\tsignificance threshold; default: 0.5\n");
+  strcat(usage, "     -evalue <float>\t\tuse E-value threshold; default: q-value\n");
   strcat(usage, "     -dist allr|ed|kullback|pearson|sandelin|blic1|blic5\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: ed (Euclidean distance)\n");
   strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
   strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
@@ -1372,12 +1391,20 @@ int main(int argc, char *argv[])
       die("Error processing command line options (%s)\n", message);
     }
 
-    if (strcmp(option_name, "q-thresh") == 0) {
+    if (strcmp(option_name, "thresh") == 0) {
+      if (! option_value) {
+        fprintf(stderr, "error: missing value after -thresh.\n");
+        exit(EXIT_FAILURE);
+      }
+      sig_thresh = atof(option_value);
+    } else if (strcmp(option_name, "q-thresh") == 0) {	// kept for backward compatibility
       if (! option_value) {
         fprintf(stderr, "error: missing value after -q-thresh.\n");
         exit(EXIT_FAILURE);
       }
-      q_thresh = atof(option_value);
+      sig_thresh = atof(option_value);
+    } else if (strcmp(option_name, "evalue") == 0) {
+      sig_type = "E";
     } else if (strcmp(option_name, "query") == 0) {
       query_filename = option_value;
     } else if (strcmp(option_name, "target") == 0) {
@@ -1533,7 +1560,7 @@ int main(int argc, char *argv[])
 
   // Print output
   fprintf(text_output, "#Query ID\tTarget ID\tOptimal offset");
-  fprintf(text_output, "\tp-value\tq-value\tOverlap\t");
+  fprintf(text_output, "\tp-value\tE-value\tq-value\tOverlap\t");
   fprintf(text_output, "Query consensus\tTarget consensus\tOrientation\n");
   if (! text_only) { 
     print_tomtom_xml_header(
@@ -1541,7 +1568,8 @@ int main(int argc, char *argv[])
 			    query_filename, 
 			    target_filename,
 			    distance_measure,
-			    q_thresh
+			    sig_type,
+			    sig_thresh
 			    ); 
   }
 
@@ -1821,6 +1849,9 @@ int main(int argc, char *argv[])
       }
       double motif_pvalue = EV(optimal_pvalue, total_configurations * 2);
 
+      // Compute E-value.
+      double motif_evalue = motif_pvalue * num_motifs_target / 2.0;
+
       /* Consensus Sequence */
       char* query_cons;
       get_cons(motif_query->freqs, &query_cons);
@@ -1840,6 +1871,7 @@ int main(int argc, char *argv[])
 			   offset_by_length,
 			   overlapping_bases,
 			   motif_pvalue,
+			   motif_evalue,
 			   curr_query_index,
 			   motif_index_target,
 			   offset_by_length
@@ -1866,7 +1898,7 @@ int main(int argc, char *argv[])
     // Sort the stringlist.
     sort_objects(output_list);
 
-    // Replace p-values with q-values.
+    // Compute q-values.
     convert_tomtom_p_to_q(output_list);
 
     // Do some re-formatting of the output strings.
@@ -1879,17 +1911,19 @@ int main(int argc, char *argv[])
     int index = 0;
     while (my_match != NULL) {
 
-      // Check q-value threshold.
-      if (my_match->qvalue <= q_thresh) {
+      // Check significance threshold.
+      if ( ((strcmp(sig_type, "q") == 0) && my_match->qvalue <= sig_thresh) ||
+        ((strcmp(sig_type, "E") == 0) && my_match->evalue <= sig_thresh) ) {
          total_matches++;
 
 	// Print text output.
 	fprintf(text_output,
-		"%s\t%s\t%d\t%g\t%g\t%d\t%s\t%s\t%c\n",
+		"%s\t%s\t%d\t%g\t%g\t%g\t%d\t%s\t%s\t%c\n",
 		my_match->query_id, 
 		my_match->target_id,
 		my_match->offset,
 		my_match->pvalue,
+		my_match->evalue,
 		my_match->qvalue,
 		my_match->overlap, 
 		my_match->query_consensus,
@@ -1925,7 +1959,7 @@ int main(int argc, char *argv[])
 
   // print XML tailer
   if (! text_only) {
-    print_tomtom_xml_tailer(xml_output, argc, argv, total_matches);
+    print_tomtom_xml_tailer(xml_output, argc, argv, total_matches, sig_type, sig_thresh);
   }
 
   free_motif(motifs_query);

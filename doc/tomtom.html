@@ -19,13 +19,13 @@
       <p>
       The <code>Tomtom</code> program searches one or more query
       motifs against a database of target motifs (and their DNA reverse
-      complements), and reports for each
-      query a list of target motifs, ranked by q-value.  The q-value
+      complements), and reports for each query a list of target motifs, 
+      ranked by <i>p</i>-value. The <i>E</i>-value and the
+      <i>q</i>-value of each match is also reported.  The <i>q</i>-value
       is the minimal false discovery rate at which the observed
       similarity would be deemed significant.  The output contains
       results for each query, in the order that the queries appear in
-      the input file.  With respect to each query, targets are ranked
-      by q-value.
+      the input file.  
 
       <p>
       For a given pair of motifs, the program considers all offsets,
@@ -38,9 +38,14 @@
       frequencies). By default, the background letter frequencies
       included in the MEME input files are used. The scores of columns
       that overlap for a given offset are summed. This summed score is
-      then converted to a p-value. The reported p-value is the minimal
-      q-value over all possible offsets.  For each query motif, the
-      corresponding p-values are then converted to q-values.</p>
+      then converted to a <i>p</i>-value. The reported <i>p</i>-value 
+      is the minimal <i>p</i>-value over all possible offsets.  
+      To compensate for multiple testing, each reported <i>p</i>-value is 
+      converted to an <i>E</i>-value by multiplying it by twice the
+      number of target motifs.  As a second type of multiple-testing
+      correction, <i>q</i>-values for each match are computed 
+      from the set of <i>p</i>-values and reported.
+      </p>
 
 
       </blockquote>
@@ -79,11 +84,13 @@
 
       </p>
 
-      <p>Only matches for which the q-value is greater then threshold set by the
-      <code>--q-thresh</code> (default of 0.5) will be shown.
-      The q-value is the estimated false discovery rate if the occurrence 
+      <p>Only matches for which the significance is less than or equal
+	to the threshold set by the
+      <code>-thresh</code> switch (default of 0.5) will be shown.
+      By default, significance is measured by <i>q</i>-value of the match.
+      The <i>q</i>-value is the estimated false discovery rate if the occurrence 
       is accepted as significant.
-      See Storey JD, Tibshirani R. Statistical significance for genome-wide studies. 
+      See Storey JD, Tibshirani R, "Statistical significance for genome-wide studies". 
       <i>Proc. Natl Acad. Sci. USA (2003) 100:9440–9445</i>
       </p>
 
@@ -104,8 +111,13 @@
       directory already exists, it will be replaced ('clobbered').
 
       <li>
-      <code>-q-thresh &lt;value&gt;</code> - Only report q-values below the
+      <code>-thresh &lt;value&gt;</code> - Only report matches with
+      significance values less than or equal to the
       specified threshold (Default = 0.5).
+
+      <li>
+      <code>-evalue</code> - Use the <i>E</i>-value of the match as the
+      significance threshold (Default: use the <i>q</i>-value).
 
       <li>
       <code>-min-overlap &lt;value&gt;</code> - Only report motif matches
@@ -173,6 +185,8 @@
         <li> Query motif name
         <li> Target motif name
         <li> Optimal offset: the offset between the query and the target motif
+        <li> <i>p</i>-value
+        <li> <i>E</i>-value
         <li> <i>q</i>-value
         <li> Overlap: the number of positions of overlap between the two motifs.
         <li> Query consensus sequence.
