@@ -71,7 +71,7 @@ if ("$memeargs" == "") then
 endif
 
 # check the syntax
-$exe_check $memeargs -check_syntax >& $usage
+$exe_check $memeargs -check_syntax #>& $usage
 set exe_status = $status
 if ($exe_status) then
   goto usage
@@ -86,7 +86,7 @@ exit $exe_status
 
 # Describe MEME and its output format:
 usage:
-cat @MEMEDIR@/etc/meme.doc >> $usage
+cat @MEMEDIR@/etc/meme.doc > $usage
 tty -s                        # see if stdin is a terminal
 if ($status == 0) then
   more $usage
