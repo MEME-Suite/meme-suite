@@ -371,7 +371,7 @@ sub get_sequence_data {
 	    ("$bin/purge $cooked_seqs $purge $purge_opts 2>$error_msg");
 	$error = `cat $error_msg`; unlink $error_msg;
 	if ($error || $status) {
-	    &whine("From purge, the following errors resulted:<br /><pre>$error<pre>");
+	    &whine("From purge, the following errors resulted:<br /><pre>$error</pre>");
 	}
 	$dust_input = $purgeout;
     }
