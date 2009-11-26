@@ -39,9 +39,8 @@ sub fetch_db_list {
   my $ua = LWP::UserAgent->new();
   my $req = HTTP::Request->new(GET => $url);
   my $response = $ua->request($req);
-  if ($response->is_error()) {
-    printf " %s\n", $response->status_line;
-    die "Couldn't get URL $url" unless (defined get("$url"));
+  if ($response->is_error) {
+    printf "Couldn't get URL $url -- " %s\n", $response->status_line;
   } else {
     return($response->content());
   }
@@ -368,7 +367,7 @@ $PGM =~ s#.*/##;                # remove part up to last slash
 my $upstream = 0;
 my $noclobber = 0;
 
-my $csv_file = 'mast_db_names.csv';
+my $csv_file = 'fasta_db.csv';
 
 my $usage = <<USAGE;            # usage message
   USAGE:
@@ -379,7 +378,7 @@ my $usage = <<USAGE;            # usage message
         -noclobber              don't clobber existing upstream DBs;
 				affects "_upstream" DBs only.
 
-	Reads the MEME database configuration file mast_db_names.csv
+	Reads the MEME database configuration file fasta_db.csv
 	(over the web) and downloads the listed sequence databases into 
 	@MEMEDIR@/db.  
         For each file, ".bfile" and ".nseqs" files using "grep"
@@ -429,7 +428,7 @@ if (! $result) {
   die "Couldn't change directory to $db_dir.\n";
 }
 
-# Read each line from the mast_db_names file.
+# Read each line from the fasta_db file.
 # Name of file listing files to download
 my @lines = split /^/m, fetch_db_list($csv_file);
 my $line_number = 0;
