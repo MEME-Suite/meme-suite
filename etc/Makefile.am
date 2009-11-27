@@ -65,10 +65,10 @@ ETCFILES = \
     tomtom_db_names.csv
 
 meme.doc: ../doc/meme.html
-	lynx -dump ../doc/meme.html > meme.doc
+	elinks -dump ../doc/meme.html > meme.doc
 
 mast.doc: ../doc/mast.html
-	lynx -dump ../doc/mast.html > mast.doc
+	elinks -dump ../doc/mast.html > mast.doc
 
 etcdir=$(sysconfdir)
 install-data-hook:

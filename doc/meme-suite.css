@@ -178,3 +178,8 @@ hr.progress {
   height: 8px; 
   background: gray;
 }
+
+DIV.Usage { 
+  font-family: Monospace; 
+  font-size: 10pt; 
+}

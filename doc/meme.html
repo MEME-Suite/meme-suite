@@ -10,59 +10,62 @@
     <div id="main">
       <script src="./meme-suite-logo.js" type="text/javascript">></script>
       <h1>MEME &#8212; Multiple EM for Motif Elicitation</h1>
-      <pre>
-       USAGE:
-        meme	&lt;dataset&gt; [optional arguments]
+      <h2>USAGE:</h2>
+    </div>
 
-        &lt;dataset&gt; 		file containing sequences in FASTA format
-        [-h]			print this message
-        [-o &lt;output dir&gt;]	name of directory for output files
-              will not replace existing directory
-        [-oc &lt;output dir&gt;]	name of directory for output files
-              will replace existing directory
-        [-text]			output in text format (default is HTML)
-        [-dna]			sequences use DNA alphabet
-        [-protein]		sequences use protein alphabet
-        [-mod oops|zoops|anr]	distribution of motifs
-        [-nmotifs &lt;nmotifs&gt;]	maximum number of motifs to find
-        [-evt &lt;ev&gt;]		stop if motif E-value greater than &lt;evt&gt;
-        [-nsites &lt;sites&gt;]	number of sites for each motif
-        [-minsites &lt;minsites&gt;]	minimum number of sites for each motif
-        [-maxsites &lt;maxsites&gt;]	maximum number of sites for each motif
-        [-wnsites &lt;wnsites&gt;]	weight on expected number of sites
-        [-w &lt;w&gt;]		motif width
-        [-minw &lt;minw&gt;]		minumum motif width
-        [-maxw &lt;maxw&gt;]		maximum motif width
-        [-nomatrim]		do not adjust motif width using multiple
-              alignment
-        [-wg &lt;wg&gt;]		gap opening cost for multiple alignments
-        [-ws &lt;ws&gt;]		gap extension cost for multiple alignments
-        [-noendgaps]		do not count end gaps in multiple alignments
-        [-bfile &lt;bfile&gt;]	name of background Markov model file
-        [-revcomp]		allow sites on + or - DNA strands
-        [-pal]			force palindromes (requires -dna)
-        [-maxiter &lt;maxiter&gt;]	maximum EM iterations to run
-        [-distance &lt;distance&gt;]	EM convergence criterion
-        [-psp &lt;pspfile&gt;]	name of positional priors file
-        [-prior dirichlet|dmix|mega|megap|addone]
-              type of prior to use
-        [-b &lt;b&gt;]		strength of the prior
-        [-plib &lt;plib&gt;]		name of Dirichlet prior file
-        [-spfuzz &lt;spfuzz&gt;]	fuzziness of sequence to theta mapping
-        [-spmap uni|pam]	starting point seq to theta mapping type
-        [-cons &lt;cons&gt;]		consensus sequence to start EM from
-        [-heapsize &lt;hs&gt;]	size of heaps for widths where substring 
-              search occurs
-        [-x_branch]		perform x-branching
-        [-w_branch]		perform width branching
-        [-bfactor &lt;bf&gt;]		branching factor for branching search
-        [-maxsize &lt;maxsize&gt;]	maximum dataset size in characters
-        [-nostatus]		do not print progress reports to terminal
-        [-p &lt;np&gt;]		use parallel version with &lt;np&gt; processors
-        [-time &lt;t&gt;]		quit before &lt;t&gt; CPU seconds consumed
-        [-sf &lt;sf&gt;]		print &lt;sf&gt; as name of sequence file
-        [-V]			verbose mode
-      </pre>
+    <div class="Usage">
+      &nbsp;&nbsp;&nbsp&nbsp;</td><td>meme &lt;dataset&gt; [optional arguments]
+      <table>
+        <tr><td>&nbsp;&nbsp&nbsp;</td></tr>
+        <tr><td></td><td>&lt;dataset&gt;</td><td>file containing sequences in FASTA format</td></tr>
+        <tr><td></td><td>[-h]</td><td>print this message</td></tr>
+        <tr><td></td><td>[-o &lt;output dir&gt;]</td><td>name of directory for output files will not replace existing directory</td></tr>
+        <tr><td></td><td>[-oc &lt;output dir&gt;]</td><td>name of directory for output files will replace existing directory</td></tr>
+        <tr><td></td><td>[-text]</td><td>output in text format (default is HTML)</td></tr>
+        <tr><td></td><td>[-dna]</td><td>sequences use DNA alphabet</td></tr>
+        <tr><td></td><td>[-protein]</td><td>sequences use protein alphabet</td></tr>
+        <tr><td></td><td>[-mod oops|zoops|anr]</td><td>distribution of motifs</td></tr>
+        <tr><td></td><td>[-nmotifs &lt;nmotifs&gt;]</td><td>maximum number of motifs to find</td></tr>
+        <tr><td></td><td>[-evt &lt;ev&gt;]</td><td>stop if motif E-value greater than &lt;evt&gt;</td></tr>
+        <tr><td></td><td>[-nsites &lt;sites&gt;]</td><td>number of sites for each motif</td></tr>
+        <tr><td></td><td>[-minsites &lt;minsites&gt;]</td><td>minimum number of sites for each motif</td></tr>
+        <tr><td></td><td>[-maxsites &lt;maxsites&gt;]</td><td>maximum number of sites for each motif</td></tr>
+        <tr><td></td><td>[-wnsites &lt;wnsites&gt;]</td><td>weight on expected number of sites</td></tr>
+        <tr><td></td><td>[-w &lt;w&gt;]</td><td>motif width</td></tr>
+        <tr><td></td><td>[-minw &lt;minw&gt;]</td><td>minumum motif width</td></tr>
+        <tr><td></td><td>[-maxw &lt;maxw&gt;]</td><td>maximum motif width</td></tr>
+        <tr><td></td><td>[-nomatrim]</td><td>do not adjust motif width using multiple alignments </td></tr>
+        <tr><td></td><td>[-wg &lt;wg&gt;]</td><td>gap opening cost for multiple alignments</td></tr>
+        <tr><td></td><td>[-ws &lt;ws&gt;]</td><td>gap extension cost for multiple alignments</td></tr>
+        <tr><td></td><td>[-noendgaps]</td><td>do not count end gaps in multiple alignments</td></tr>
+        <tr><td></td><td>[-bfile &lt;bfile&gt;]</td><td>name of background Markov model file</td></tr>
+        <tr><td></td><td>[-revcomp]</td><td>allow sites on + or - DNA strands</td></tr>
+        <tr><td></td><td>[-pal]</td><td>force palindromes (requires -dna)</td></tr>
+        <tr><td></td><td>[-maxiter &lt;maxiter&gt;]</td><td>maximum EM iterations to run</td></tr>
+        <tr><td></td><td>[-distance &lt;distance&gt;]</td><td>EM convergence criterion</td></tr>
+        <tr><td></td><td>[-psp &lt;pspfile&gt;]</td><td>name of positional priors file</td></tr>
+        <tr><td></td><td>[-prior dirichlet|dmix|</td><td>type of prior to use</td></tr>
+        <tr><td></td><td>&nbsp;&nbsp;mega|megap|addone]</td><td></td></tr>
+        <tr><td></td><td>[-b &lt;b&gt;]</td><td>strength of the prior</td></tr>
+        <tr><td></td><td>[-plib &lt;plib&gt;]</td><td>name of Dirichlet prior file</td></tr>
+        <tr><td></td><td>[-spfuzz &lt;spfuzz&gt;]</td><td>fuzziness of sequence to theta mapping</td></tr>
+        <tr><td></td><td>[-spmap uni|pam]</td><td>starting point seq to theta mapping type</td></tr>
+        <tr><td></td><td>[-cons &lt;cons&gt;]</td><td>consensus sequence to start EM from</td></tr>
+        <tr><td></td><td>[-heapsize &lt;hs&gt;]</td><td>size of heaps for widths where substring </td></tr>
+        <tr><td></td><td></td><td>search occurs</td></tr>
+        <tr><td></td><td>[-x_branch]</td><td>perform x-branching</td></tr>
+        <tr><td></td><td>[-w_branch]</td><td>perform width branching</td></tr>
+        <tr><td></td><td>[-bfactor &lt;bf&gt;]</td><td>branching factor for branching search</td></tr>
+        <tr><td></td><td>[-maxsize &lt;maxsize&gt;]</td><td>maximum dataset size in characters</td></tr>
+        <tr><td></td><td>[-nostatus]</td><td>do not print progress reports to terminal</td></tr>
+        <tr><td></td><td>[-p &lt;np&gt;]</td><td>use parallel version with &lt;np&gt; processors</td></tr>
+        <tr><td></td><td>[-time &lt;t&gt;]</td><td>quit before &lt;t&gt; CPU seconds consumed</td></tr>
+        <tr><td></td><td>[-sf &lt;sf&gt;]</td><td> print &lt;sf&gt; as name of sequence file</td></tr>
+        <tr><td></td><td>[-V]</td><td>verbose mode</td></tr>
+      </table>
+    </div>
+
+    <div id="main">
       <p>
       MEME is a tool for discovering motifs in a group of related DNA or protein sequences.
       </p>
@@ -310,7 +313,7 @@
       <code>oops</code> &#8212; One Occurrence Per Sequence MEME assumes that each sequence in the dataset
       contains exactly one occurrence of each motif.
       This option is the fastest and most sensitive but the motifs returned by MEME may be 
-      "blurry" if any of the sequences is missing them. 	
+      "blurry" if any of the sequences is missing them.        
       </li>
       <li>
       <code>zoops</code> &#8212; Zero or One Occurrence Per Sequence
@@ -326,7 +329,7 @@
       in all of the sequences.
       </li>
       <li>
-      <code>anr</code> &#8212;	Any Number of Repetitions
+      <code>anr</code> &#8212;       Any Number of Repetitions
       MEME assumes each sequence may contain any
       number of non-overlapping occurrences of each
       motif. This option is useful when you suspect
@@ -617,31 +620,31 @@
           <code>tests/na.freq</code> (amino acid).
           </p>
         </li>
-	<li>
+       <li>
             POSITION-SPECIFIC PRIORS
-	  <ul>
+         <ul>
             <li>
-	      <code>-psp &lt;pspfile&gt;</code> &#8212; 
-	      position-specific prior (PSP)
+             <code>-psp &lt;pspfile&gt;</code> &#8212; 
+             position-specific prior (PSP)
 
-	      <p>
-	      These priors allow the user to bias the search for motifs. 
-	      They give a position-specific prior distribution on the location of motif sites
-	      in sequence(s) in the input dataset.  The MEME PSP format used in the pspfile
-	      includes the name of the sequence for which a prior distribution corresponds.
-	      Sequences not named in the pspfile are given uniform prior distributions on
-	      site locations by MEME.
-	      </p>
-	      <p>
-	      A PSP must be created for a specific width of motif, <code>w</code>. 
-	      This width must be specified for each entry in the pspfile, and must be the same
-	      for all entries.  If MEME varies the motif width during computation, 
-	      MEME renormalises the PSP for each sequence.
-	      </p>
-	      <p>
-		The pspfile should be in MEME PSP format, which is similar to FASTA format.  For example:
+             <p>
+             These priors allow the user to bias the search for motifs. 
+             They give a position-specific prior distribution on the location of motif sites
+             in sequence(s) in the input dataset.  The MEME PSP format used in the pspfile
+             includes the name of the sequence for which a prior distribution corresponds.
+             Sequences not named in the pspfile are given uniform prior distributions on
+             site locations by MEME.
+             </p>
+             <p>
+             A PSP must be created for a specific width of motif, <code>w</code>. 
+             This width must be specified for each entry in the pspfile, and must be the same
+             for all entries.  If MEME varies the motif width during computation, 
+             MEME renormalises the PSP for each sequence.
+             </p>
+             <p>
+              The pspfile should be in MEME PSP format, which is similar to FASTA format.  For example:
               </p>
-	      <pre>
+             <pre>
     &gt;ICYA_MANSE 4
     0.075922 0.070764 0.082380 0.030292 0.025101 0.043139 0.032963
     0.086047 0.057445 <span style="color:blue">0.000000 0.000000 0.000000</span>
@@ -649,22 +652,22 @@
     &gt;LACB_BOVIN 4
     0.107099 0.099822 0.116208 0.042731 0.035408 0.060854 0.046499
     <span style="color:blue">0.000000 0.000000 0.000000</span>
-	      </pre>
+             </pre>
               <p>
-		Each entry should start with a header line consisting of a sequence
-		name followed by the width, <code>w</code>, of the PSP prior.  The sequence name must
-		the name of a sequence in the FASTA file input to MEME.
-		The following lines contain one number for each position in the identically-named
-		named FASTA sequence, where the number gives the prior probability of a motif
-		site at that position in the sequence (or in the reverse complement if
-		<code>-revcomp</code> is specified).  
+              Each entry should start with a header line consisting of a sequence
+              name followed by the width, <code>w</code>, of the PSP prior.  The sequence name must
+              the name of a sequence in the FASTA file input to MEME.
+              The following lines contain one number for each position in the identically-named
+              named FASTA sequence, where the number gives the prior probability of a motif
+              site at that position in the sequence (or in the reverse complement if
+              <code>-revcomp</code> is specified).  
                 The last <code>w-1</code> numbers for each entry should be
-		0 (shown in blue in the example), since a motif of that width cannot start in those positions.
-		All numbers for an entry must be in the range [0,1], and must sum to a number no greater
-		than 1.  If they sum to less than 1 and <code>-mod oops</code> is specified,
-	        MEME will rescale the numbers so that they sum to 1.
-	      </p>
-	    </li>
+              0 (shown in blue in the example), since a motif of that width cannot start in those positions.
+              All numbers for an entry must be in the range [0,1], and must sum to a number no greater
+              than 1.  If they sum to less than 1 and <code>-mod oops</code> is specified,
+               MEME will rescale the numbers so that they sum to 1.
+             </p>
+           </li>
           </li>
         </ul>
 
@@ -697,55 +700,55 @@
         <li>
           EM ALGORITHM
           <ul>
-	    <li>
-	      <code>-maxiter &lt;n&gt;</code> &#8212; The number of iterations of EM to run from
-	      any starting point.  EM is run for <code>&lt;n&gt;</code> iterations or until convergence
-	      (see <code>-distance</code>, below) from each starting point.
-	      Default: 50
-	    </li>
-	    <li>
-	      <code>-distance &lt;a&gt;</code> &#8212; The convergence criterion.  
-	      MEME stops iterating EM when the change in the
-	      motif frequency matrix is less than &lt;a&gt;
-	      (Change is the euclidean distance between
-	      two successive frequency matrices.)
-	      Default: 0.001
-	    </li>
+           <li>
+             <code>-maxiter &lt;n&gt;</code> &#8212; The number of iterations of EM to run from
+             any starting point.  EM is run for <code>&lt;n&gt;</code> iterations or until convergence
+             (see <code>-distance</code>, below) from each starting point.
+             Default: 50
+           </li>
+           <li>
+             <code>-distance &lt;a&gt;</code> &#8212; The convergence criterion.  
+             MEME stops iterating EM when the change in the
+             motif frequency matrix is less than &lt;a&gt;
+             (Change is the euclidean distance between
+             two successive frequency matrices.)
+             Default: 0.001
+           </li>
             <li>
               <code>-prior &lt;string&gt;</code> &#8212; The prior distribution on the model parameters:
               <ul>
-		<li>
-		  <code>dirichlet</code> &#8212; simple Dirichlet prior. 
-		  This is the default for <code>-dna</code> and <code>-alph</code>.  
-		  It is based on the non-redundant database letter frequencies.
-		</li>
+              <li>
+                <code>dirichlet</code> &#8212; simple Dirichlet prior. 
+                This is the default for <code>-dna</code> and <code>-alph</code>.  
+                It is based on the non-redundant database letter frequencies.
+              </li>
                 <li>
-		  <code>dmix</code> &#8212; mixture of Dirichlets prior. 
-		  This is the default for <code>-protein</code>. 
-		</li>
-		<li>
-		  <code>mega</code> &#8212; extremely low variance dmix; variance is scaled 
-		  inversely with the size of the dataset.
-		</li>
-		<li>
-		  <code>megap</code> &#8212; <code>mega</code> for all but last iteration of EM; 
-		  <code>dmix</code> 
-		on last iteration.
-		</li>
-		<li>
-		  <code>addone</code> &#8212; add +1 to each observed count
-		</li>
+                <code>dmix</code> &#8212; mixture of Dirichlets prior. 
+                This is the default for <code>-protein</code>. 
+              </li>
+              <li>
+                <code>mega</code> &#8212; extremely low variance dmix; variance is scaled 
+                inversely with the size of the dataset.
+              </li>
+              <li>
+                <code>megap</code> &#8212; <code>mega</code> for all but last iteration of EM; 
+                <code>dmix</code> 
+              on last iteration.
+              </li>
+              <li>
+                <code>addone</code> &#8212; add +1 to each observed count
+              </li>
               </ul>
             </li>
-	    <li>
-	      <code>-b &lt;a&gt;</code> &#8212; The strength of the prior on model parameters:
-	      <code>&lt;a&gt; = 0</code> means use intrinsic strength of prior for 
-	      <code>prior = dmix</code>.
-	      <br />
-	      Defaults:
-	      <br />
-	      <ul>
-	        <li>
+           <li>
+             <code>-b &lt;a&gt;</code> &#8212; The strength of the prior on model parameters:
+             <code>&lt;a&gt; = 0</code> means use intrinsic strength of prior for 
+             <code>prior = dmix</code>.
+             <br />
+             Defaults:
+             <br />
+             <ul>
+               <li>
                   0.01 &#8212; if prior = dirichlet
                 </li>
                 <li>
@@ -753,13 +756,13 @@
                 </li>
               </ul>
             </li>
-	    <li>
-	      <code>-plib &lt;string&gt;</code>  &#8212; The name of the file containing the Dirichlet prior
-	      in the format of file prior30.plib.
-	    </li>
+           <li>
+             <code>-plib &lt;string&gt;</code>  &#8212; The name of the file containing the Dirichlet prior
+             in the format of file prior30.plib.
+           </li>
           </ul>
         </li>
-	<br />
+       <br />
         <li> SELECTING STARTS FOR EM
           <p>
           The default is for MEME to search the dataset for good starts for EM.  How 
