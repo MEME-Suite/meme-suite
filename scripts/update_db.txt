@@ -40,7 +40,7 @@ sub fetch_db_list {
   my $req = HTTP::Request->new(GET => $url);
   my $response = $ua->request($req);
   if ($response->is_error) {
-    printf "Couldn't get URL $url -- " %s\n", $response->status_line;
+    printf "Couldn't get URL $url -- %s\n", $response->status_line;
   } else {
     return($response->content());
   }
@@ -285,9 +285,11 @@ sub update_file($$$) {
       chmod 0644, $dest;
       `grep -c '^>' $dest > $dest.nseqs`;
       if ($type eq "p") {
-        `@MEMEDIR@/bin/fasta-get-markov -p < $dest > $dest.bfile 2> /dev/null`;
+        #`@MEMEDIR@/bin/fasta-get-markov -p < $dest > $dest.bfile 2> /dev/null`;
+        `@MEMEDIR@/bin/getsize -prot $dest > $dest.bfile 2> /dev/null`;
       } else {
-        `@MEMEDIR@/bin/fasta-get-markov -norc -m 0 < $dest > $dest.bfile 2> /dev/null`;
+        #`@MEMEDIR@/bin/fasta-get-markov -norc -m 5 < $dest > $dest.bfile 2> /dev/null`;
+        `@MEMEDIR@/bin/getsize -dna $dest > $dest.bfile 2> /dev/null`;
       }
     } else {
       # remove the temporary file if we failed
@@ -438,15 +440,16 @@ foreach $_ (@lines) {
     next; 		# skip comments, lines with initial blanks
   }
   # Parse the line
-  #chomp;
+  chomp;
   my @words = split /,/;
   my $len = @words;
   next if ($words[0] eq "");	# skip header lines
-  if ($len != 8) {
-    if ($len < 8) {
-      print STDERR "Missing fields in line $line_number of db names file ($len of 8 found)\n";
+  # check that number of fields is right; allow for last field to be blank or missing
+  if ($len > 8 || $len < 7) {
+    if ($len < 7) {
+      print STDERR "\nMissing fields in line $line_number of db names file ($len of 8 found)\n";
     } else {
-      print STDERR "Extra fields in line $line_number of db names file ($len of 8 found)\n";
+      print STDERR "\nExtra fields in line $line_number of db names file ($len of 8 found)\n";
     }
     print STDERR "Line is: $_\n";
     print STDERR "No action taken.\n";
@@ -459,8 +462,7 @@ foreach $_ (@lines) {
   my  $db_menu_name = $words[4];
   my  $db_long_name = $words[5];
   my  $protein_url = $words[6];
-  my  $nucleotide_url = $words[7];
-  chomp $nucleotide_url;
+  my  $nucleotide_url = $len == 8 ? $words[7] : "";
 
   print STDERR "\nDB: $db_root\n";
 
