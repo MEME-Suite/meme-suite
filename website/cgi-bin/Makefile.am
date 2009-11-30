@@ -46,6 +46,7 @@ MEME_FILES = \
   OpalTypes.pm.in \
   submit-verify.pl \
   tomtom.pl \
+  FilterSetup.pm.in \
   Utils.pm.in
 
 MEME_CGI = \
@@ -68,6 +69,7 @@ MEME_CGI = \
   querystatus.cgi \
   submit-verify.cgi \
   tomtom.cgi \
+  FilterSetup.pm \
   Utils.pm
 
 if WEBSITE

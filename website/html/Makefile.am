@@ -35,8 +35,10 @@ MEME_FILES = \
   help_alphabet.html \
   help_distribution.html \
   help_email.html \
+  help_filters.html \
   help_format.html \
   help_multiple_genomes.html \
+  help_psp.html \
   help_sequences.html \
   help_width.html \
   intro.html \

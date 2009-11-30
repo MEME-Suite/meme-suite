@@ -97,6 +97,9 @@ UTILS = \
     motif2meme.pm \
     plotgen \
     priority2meme \
+    prior_utils.pl \
+    psp-gen \
+    read_fasta_file.pl \
     sd \
     scpd2meme \
     tamo2meme \
@@ -154,6 +157,10 @@ iupac2meme: iupac2meme.pl Makefile
 jaspar2meme: jaspar2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 lrun: lrun.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+psp-gen: psp-gen.pl prior_utils.pl \
+ read_fasta_file.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 make_logodds: make_logodds.txt Makefile
@@ -226,6 +233,7 @@ CLEANFILES = \
   hartemink2psp \
   iupac2meme \
   jaspar2meme \
+  psp-gen \
   mast2html \
   iupac2meme.pm \
   priority2meme \
@@ -244,6 +252,7 @@ EXTRA_DIST = \
   hart2meme-bkg.pl \
   iupac2meme.pl \
   jaspar2meme.pl \
+  psp-gen.pl \
   mast2html.pl \
   mcast.pl \
   memehtml2text.pl \
@@ -253,6 +262,8 @@ EXTRA_DIST = \
   plotgen \
   plot-usage \
   priority2meme.pl \
+  prior_utils.pl \
+  read_fasta_file.pl \
   scpd2meme.pl \
   sd \
   tamo2meme.pl \

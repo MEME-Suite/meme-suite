@@ -9,8 +9,8 @@
 my $usage = "
 USAGE: metatest [options]
 
-  This script tests the programs ama, fimo, gomo, mhmms, motiph, qvalue, 
-  shadow, tomtom.
+  This script tests the programs ama, fimo, gomo, mhmms, motiph, psp-gen,
+  qvalue, shadow, tomtom.
 
   Options:
 
@@ -54,6 +54,8 @@ if (scalar(@ARGV) != 0) {
 # where to run (needed by 'make distcheck' in build process)
 my $testbindir = `pwd`;
 chomp $testbindir;
+# directory containing scripts that may need to be tested
+$testscriptdir = $testbindir;
 $testbindir = $testbindir . "/../src";
 if ($ENV{testdir}) {
 	chdir $ENV{testdir};
@@ -117,6 +119,22 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " motiph/yeast.tree"
     . " common/crp0.meme.html",
     "motiph/motiph-motif23.gff");
+
+# Test psp-gen on DNA
+&test_program($update, $continue, "psp-gen", 
+  "-revcomp "
+    . " -pos psp-gen/one-peak-dna.fasta"
+    . " -neg psp-gen/all-A.fasta",
+    "psp-gen/one-peak-dna-revcomp.psp",
+    $testscriptdir);
+
+# Test psp-gen on protein
+&test_program($update, $continue, "psp-gen", 
+  "-alpha prot -maxrange -triples "
+    . " -pos psp-gen/one-peak-protein.fasta"
+    . " -neg psp-gen/all-A.fasta",
+    "psp-gen/one-peak-protein.psp",
+    $testscriptdir);
 
 # Test fimo
 # The MEME_ETC_DIR contains the needed style sheets.
@@ -321,17 +339,23 @@ sub test_core {
 }
 
 ############################################################################
+#
+# programs that are run from src/ need not specify $bindir
+#
+############################################################################
+
 sub test_program {
-  my($update, $continue, $program, $arguments, $good_file) = @_;
+  my($update, $continue, $program, $arguments, $good_file, $bindir) = @_;
   my $output = "/var/tmp/$program.$$.tmp";
   
+  $bindir = $testbindir unless $bindir;
   # Tell the user what's happening.
   printf("************************************************************\n");
   printf("Testing $program . . . \n");
 
   # Run the program and collect the error level.
-  printf("$testbindir/$program $arguments \n");
-  system("$testbindir/$program $arguments > $output");
+  printf("$bindir/$program $arguments \n");
+  system("$bindir/$program $arguments > $output");
   my $result = $? >> 8;
 
   # Eliminate any lines that might differ, but are irrelevant

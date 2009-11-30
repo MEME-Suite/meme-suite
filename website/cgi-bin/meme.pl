@@ -5,7 +5,7 @@
 ##
 ## $Log:$
 ## $Rev$ $Date$ $Author$
-## new meme form-submission file which integrates with opal
+## new meme form-submission file, which integrates with opal
 ##
 ##
 
@@ -18,6 +18,8 @@ use MIME::Base64;
 use OpalServices;
 use OpalTypes;
 require "Utils.pm";
+
+our $upload_negfile_name;
 
 # get the directories using the new installation scheme
 $dir = "@MEME_DIR@";		# installed directory
@@ -94,7 +96,7 @@ for each pattern it discovers.
     "<B>Any number</B> of repetitions\n<BR>,tcm"
   );
   my $req_right = make_radio_field($distr, "dist", $checked, \@values);
-  #$req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to 300."; 
+  #$req_right .= "<B>Note:</B>The maximum number of occurrences of a motif is limited to $MAXSITES.";
 
   # make width fields
   $req_right .= qq {
@@ -105,10 +107,10 @@ $PROGRAM will find the optimum <A HREF="../help_width.html#motif_width"><B>width
 of each motif within the limits you specify here: 
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minw" VALUE=6>
-<B>Minimum</B> width (>= 2) 
+<B>Minimum</B> width (>= $MINW)
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxw" VALUE=50>
-<B><A HREF="../help_width.html#max_width">Maximum</B></A> width (<= 300) 
+<B><A HREF="../help_width.html#max_width">Maximum</B></A> width (<= $MAXW)
 <BR>
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=2 NAME="nmotifs" VALUE=3>
@@ -137,23 +139,25 @@ $PROGRAM will find the optimum
 for each motif within the limits you specify here: 
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="minsites" VALUE="">
-<B>Minimum</B> sites (>= 2)
+<B>Minimum</B> sites (>= $MINSITES)
 <BR>
 <INPUT CLASS="maininput" TYPE="TEXT" SIZE=3 NAME="maxsites" VALUE="">
-<B>Maximum</B> sites (<= 300)
+<B>Maximum</B> sites (<= $MAXSITES)
 <BR>
 <BR>
   }; # end quote
   # shuffle checkbox
-  my $doc = "../help_sequences.html#shuffle";
+  my $doc = "../help_filters.html#shuffle";
   my $text = "<A HREF='$doc'><B>Shuffle</B></A> sequence letters";
   $opt_left .= make_checkbox("shuffle", 1, $text, 0);
 
-  # optional right fields: bfile, shuffle, dna-only: strand, pal
+  # optional right fields: bfile, shuffle, dna-only: strand, pal, PSP
 
 # FIXME: started to implement background model list
   #my $opt_right = "Background model for sequences--select <B>one</B> of the following:<BR>\n";
   #%my $opt_right .= make_supported_databases_field("bfile", $dbnames_url, $db_doc_url);
+# add the options for creating a PSP including uploading a negative set file
+
   $opt_right .= qq {
 <BR>
 Enter the name of a file containing a 
@@ -163,7 +167,20 @@ Enter the name of a file containing a
   <input class="maininput" name="upload_bfile" type="file" size=18>
   <a onclick="clearFileInputField('upload_bfile_div')" href="javascript:noAction();"><b>Clear</b></a>
 </div>
+<font style="background-color: yellow">NEW</font>
+Perform <A HREF="../help_psp.html#discriminative"><B>discriminative</B></A>
+motif discovery &ndash; Enter the name of a file containing
+&lsquo;<A HREF="../help_psp.html#negativeset"><B>negative sequences</B>&rsquo;</A>:
+<BR>
+<div id="upload_neg_div">
+  <input class="maininput" name="upload_negfile" type="file" size=18>
+  <a onclick="clearFileInputField('upload_neg_div')" href="javascript:noAction();"><b>Clear</b></a>
+</div>
   }; # end quote
+
+  my $psp_doc = "../help_psp.html#psp";
+
+  my $triples_doc =  "../help_psp.html#triples";
 
   # DNA-ONLY options
   if (!defined $alphabet || $alphabet eq "ACGT") {
@@ -262,6 +279,12 @@ sub get_params {
   $purgeoptions = param('purgescore');
   $dustoptions = param('dustcutoff');
 
+  # PSP options
+  $upload_negfile_name = param('upload_negfile');
+  if ($upload_negfile_name) {
+      $psp_type = param('psp');
+  }
+
 } # get_params
 
 #
@@ -295,6 +318,33 @@ sub check_params {
     if (! $bfile_data) { 
       whine("The background file '$upload_bfile_name' is empty or non-existent."); 
     }
+  }
+
+# get the negative sequences file if specified; since there is no text box
+# for negative files, the first argument to get_sequence_data is undefined
+# options that don't apply left as undefined
+  $psp_args = ""; # want this empty if no negative sequences supplied
+  if ($upload_negfile_name) {
+      ($neg_data, $neg_alphabet, $neg_num, $neg_min, $neg_max, $neg_ave, $neg_total)
+	  =  get_sequence_data(undef, $upload_negfile_name, $MAXDATASET*4);
+      whine ("negative sequence alphabet ($neg_alphabet) should be same".
+	     " as postive sequence alphabet ($alphabet)")
+	  unless lc($neg_alphabet) eq lc($alphabet);
+      $neg_alphabet = "prot" if lc($neg_alphabet) eq "protein";
+      # use the minw and maxw settings for MEME for finding the PSP but
+      # trim to the allowed range for PSPs
+      # the actual width set by the PSP finder is that with the highest
+      # score before normalizing; allow X or N or other nonspecific residue/base
+      # codes (but score any sites containing them as zero)
+      my $psp_minw = $minw < $MINPSPW ? $MINPSPW : $minw;
+      my $psp_maxw = $maxw > $MAXPSPW ? $MAXPSPW : $maxw;
+      &whine("
+         min width ($psp_minw) must be <= max width ($psp_maxw) for PSPs
+      ") unless ($psp_minw <= $psp_maxw);
+      $psp_args = "-neg negfile -alpha $neg_alphabet -minw $psp_minw -maxw $psp_maxw -arbitraryOK";
+      $psp_args .= ' -maxrange' if ($neg_alphabet eq "prot");
+      $psp_args .= ' -triples' if ($neg_alphabet eq "prot");
+      $psp_meme_options = " -psp priors.psp";
   }
 
 #FIXME tlb; started to implement bfile menu
@@ -333,8 +383,12 @@ sub check_params {
   # add dna options if alphabet permits
   $options .= $dna_options if ($alphabet eq "dna");
 
+  # add PSP options if negative file specified
+  $options .= $psp_meme_options if ($upload_negfile_name);
+
   # finish MEME argument list
-  $args = "sequences -sf $datafile_name -$alphabet $options";
+  $psp_args .= " -pos sequences" if ($psp_args);
+  $args = $psp_args ." meme sequences -sf $datafile_name -$alphabet $options";
  
 } # check_params
 
@@ -419,6 +473,14 @@ sub make_verification {
   $content .= "<LI> Background model file: <B>$bfile_menu_name</B>\n" if $bfile_menu_name;
   $content .= "<LI> Background model file: <B>$upload_bfile_name</B>\n" if $upload_bfile_name;
 
+  if ($upload_negfile_name) {
+    $content .= "<LI> Negative sequence file: <B>$upload_negfile_name</B><BR>";
+    $content .= " PSP options: <B>";
+    $content .= "spaced triples, " if ($neg_alphabet eq "prot");
+    $content .= "discriminative";
+    $content .= " prior</B>";
+  }
+
   $content .= "
     <LI> Statistics on your dataset:
       <TABLE BORDER>
@@ -427,7 +489,16 @@ sub make_verification {
 	<TR> <TD> shortest sequence (residues) <TH ALIGN=RIGHT> $min
 	<TR> <TD> longest sequence (residues) <TH ALIGN=RIGHT> $max
 	<TR> <TD> average sequence length (residues) <TH ALIGN=RIGHT> $ave
-	<TR> <TD> total dataset size (residues) <TH ALIGN=RIGHT> $total
+	<TR> <TD> total dataset size (residues) <TH ALIGN=RIGHT> $total";
+  if ($upload_negfile_name) {
+      $content .= "
+        <TR> <TD> number of <I>negative</I> sequences <TH ALIGN=RIGHT> $neg_num
+	<TR> <TD> shortest <I>negative</I> sequence (residues) <TH ALIGN=RIGHT> $neg_min
+	<TR> <TD> longest <I>negative</I> sequence (residues) <TH ALIGN=RIGHT> $neg_max
+	<TR> <TD> average <I>negative</I> sequence length (residues) <TH ALIGN=RIGHT> $neg_ave
+	<TR> <TD> total <I>negative</I> dataset size (residues) <TH ALIGN=RIGHT> $neg_total";
+  }
+  $content .= "
       </TABLE>
     </UL>
   ";
@@ -461,6 +532,11 @@ sub submit
     $inputfile = InputFileType->new("uploaded_bfile", $bfile_data);
     push(@infilelist, $inputfile);
   }
+  # 2.1) PSP negative set file
+  if ($upload_negfile_name) {
+    $inputfile = InputFileType->new("negfile", $neg_data);
+    push(@infilelist, $inputfile);
+  }
   # 3) Email address file (for logging purposes only)
   $inputfile = InputFileType->new("address_file", $address);
   push(@infilelist, $inputfile);
@@ -476,6 +552,7 @@ sub submit
 
   # Give user the verification form and email message
   $verify = make_verification();
+
   verify_opal_job($result, $address, $email_contact, $verify);
 
 } # submit

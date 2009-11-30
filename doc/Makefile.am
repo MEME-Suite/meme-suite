@@ -53,6 +53,7 @@ COMMON_XML = \
   motiph.xml \
   options.xsl \
   pmp_bf.xml \
+  psp-gen.xml \
   qvalue.xml \
   readseq.xml \
   reconcile-tree-alignment.xml \
@@ -89,6 +90,7 @@ COMMON_BUILT_DOC = \
   modified-template-footer.js \
   motiph.html \
   pmp_bf.html \
+  psp-gen.html \
   qvalue.html \
   readseq.html \
   reconcile-tree-alignment.html \

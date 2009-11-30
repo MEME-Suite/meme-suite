@@ -5,7 +5,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 ## Call additional Makefiles in child directories
-SUBDIRS = common clustalw2fasta draw-mhmm mast meme mhmm mhmms motiph \
+SUBDIRS = common clustalw2fasta draw-mhmm mast meme mhmm mhmms motiph psp-gen \
           scaffold tomtom gomo qvalue web
 
 DATAFILES = \

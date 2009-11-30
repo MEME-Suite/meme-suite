@@ -511,7 +511,7 @@ OPTIONAL ARGUMENTS:
             parameters:
 
                * dirichlet -- simple Dirichlet prior. This is the default for
-                 -dna and -alph. It is based on the non-redundant database
+                 -dna. It is based on the non-redundant database
                  letter frequencies.
                * dmix -- mixture of Dirichlets prior. This is the default for
                  -protein.
@@ -539,7 +539,7 @@ OPTIONAL ARGUMENTS:
 
        The default type of mapping MEME uses is:
 
-          * -spmap uni -- for -dna and -alph <string>
+          * -spmap uni -- for -dna
           * -spmap pam -- for -protein
           * -spfuzz <a> -- The fuzziness of the mapping. Possible values are
             greater than 0. Meaning depends on -spmap, see below.
@@ -705,3 +705,4 @@ EXAMPLES:
        motif is found with E-value greater than 0.01. Motifs with large
        E-values are likely to be statistical artifacts rather than
        biologically significant.
+

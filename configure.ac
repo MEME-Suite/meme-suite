@@ -427,6 +427,7 @@ AC_CONFIG_FILES([Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
     tests/motiph/Makefile \
+    tests/psp-gen/Makefile \
     tests/gomo/Makefile \
     tests/tomtom/Makefile \
     tests/scaffold/Makefile \
