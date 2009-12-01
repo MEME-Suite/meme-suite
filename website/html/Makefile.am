@@ -55,12 +55,6 @@ MEME_FILES = \
   metameme-help-format.html \
   metameme-intro.html \
   metameme.css \
-  mhmm-download.html \
-  mhmm-faq.html \
-  mhmm-links.html \
-  mhmm-options.html \
-  mhmm-overview.html \
-  mhmm-papers.html \
   motif_discovery.html \
   motif-format.html \
   motif_search.html \
@@ -68,7 +62,6 @@ MEME_FILES = \
   sample.database \
   sample.query \
   search.js \
-  submit-verify.html \
   $(TAIL) \
   template-css.js \
   template-header.js \
@@ -88,8 +81,8 @@ MEME_IN_FILES = \
   mhmm-papers.in \
   resources.in \
   search.in \
-  template-footer.in \
   submit-verify.in \
+  template-footer.in \
   update-supported-db.in
 
 # These files must be built from the corresponding .in files
