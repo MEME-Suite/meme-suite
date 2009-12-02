@@ -18,20 +18,17 @@
 <b>Short description:</b>
 </p>
 <p>
-The purpose of <code>psp-gen</code> is to aid MEME in finding sites
-for motifs by using information not available while MEME is running to
-bias MEME towards sites more likely to be a motif start site.
-</p>
-<p>
-<code>psp-gen</code> creates a file that can be used as an additional
-input to MEME, to provide prior probabilities of finding a motif for
-each location in the sequences MEME is searching. <code>psp-gen</code>
-uses the sequences that MEME will search as a <i>positive</i> sequence
-set, and uses a contrasting <i>negative</i> sequence set to weight
-each site for its prior probability of being the starting point for a
-motif. The file created by <code>psp-gen</code> has an initial value
-for the putative best width for a motif, but MEME is able to adjust
-the width of the PSP data for different motif widths.
+<code>psp-gen</code> is used to allow MEME to perform discriminative
+motif discovery&#x2014;to find motifs overrepresented in one set of
+sequences compared to in another set.  It takes two files as
+input&#x2014;the sequence file to be input to MEME, (the "positive"
+file) and a "negative" sequence file of sequences believed not to
+contain the same motifs as in the "positive"
+file.  <code>psp-gen</code> creates a file for use by MEME that
+encapsulates information about probable discriminative motifs.
+<code>psp-gen</code> records its chosen motif width in the file,
+and MEME is able to adjust the data when it tries different motif
+widths.
 </p>
 
 <p><b>Input:</b></p>

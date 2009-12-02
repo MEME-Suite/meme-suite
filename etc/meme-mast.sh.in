@@ -46,7 +46,7 @@ shift
 # PSP generator, otherwise go straight to MEME
 if ("${pspargs}" != "") then
     echo "<ul><li>psp-gen " \
-	"${pspargs} &gt; priors.psp</li></ul><hr>" >> index.html
+	"${pspargs} &gt; priors.psp</li></ul>" >> index.html
     bin/psp-gen ${pspargs} > priors.psp
     set exe_status = $status
 else

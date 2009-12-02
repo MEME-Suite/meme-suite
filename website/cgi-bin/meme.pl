@@ -159,14 +159,6 @@ for each motif within the limits you specify here:
 # add the options for creating a PSP including uploading a negative set file
 
   $opt_right .= qq {
-<BR>
-Enter the name of a file containing a 
-<A HREF="../meme-input.html#bfile"><B>background Markov model</B></A>:
-<BR>
-<div id="upload_bfile_div">
-  <input class="maininput" name="upload_bfile" type="file" size=18>
-  <a onclick="clearFileInputField('upload_bfile_div')" href="javascript:noAction();"><b>Clear</b></a>
-</div>
 <font style="background-color: yellow">NEW</font>
 Perform <A HREF="../help_psp.html#discriminative"><B>discriminative</B></A>
 motif discovery &ndash; Enter the name of a file containing
@@ -175,6 +167,14 @@ motif discovery &ndash; Enter the name of a file containing
 <div id="upload_neg_div">
   <input class="maininput" name="upload_negfile" type="file" size=18>
   <a onclick="clearFileInputField('upload_neg_div')" href="javascript:noAction();"><b>Clear</b></a>
+</div>
+<br><br>
+Enter the name of a file containing a 
+<A HREF="../meme-input.html#bfile"><B>background Markov model</B></A>:
+<BR>
+<div id="upload_bfile_div">
+  <input class="maininput" name="upload_bfile" type="file" size=18>
+  <a onclick="clearFileInputField('upload_bfile_div')" href="javascript:noAction();"><b>Clear</b></a>
 </div>
   }; # end quote
 
@@ -325,6 +325,8 @@ sub check_params {
 # options that don't apply left as undefined
   $psp_args = ""; # want this empty if no negative sequences supplied
   if ($upload_negfile_name) {
+      whine("Any number of repetitions not allowed ".
+	    "for discriminative motif discovery") if($dist eq "tcm");
       ($neg_data, $neg_alphabet, $neg_num, $neg_min, $neg_max, $neg_ave, $neg_total)
 	  =  get_sequence_data(undef, $upload_negfile_name, $MAXDATASET*4);
       whine ("negative sequence alphabet ($neg_alphabet) should be same".

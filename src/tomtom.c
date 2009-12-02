@@ -1346,26 +1346,25 @@ int main(int argc, char *argv[])
   /**********************************************
    * Define the usage message.
    **********************************************/
-  char usage[1000] = "";
-  strcat(usage, "\n   USAGE: tomtom [options] -query <query file> -target <target file>\n");
-  strcat(usage, "\n");
-  strcat(usage, "   Options:\n");
-  strcat(usage, "     -o <output dir>\t\tname of directory for output files;\n\t\t\t\twill not replace existing directory\n");
-  strcat(usage, "     -oc <output dir>\t\tname of directory for output files;\n\t\t\t\twill replace existing directory\n");
-  strcat(usage, "     -thresh <float>\t\tsignificance threshold; default: 0.5\n");
-  strcat(usage, "     -evalue <float>\t\tuse E-value threshold; default: q-value\n");
-  strcat(usage, "     -dist allr|ed|kullback|pearson|sandelin|blic1|blic5\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: ed (Euclidean distance)\n");
-  strcat(usage, "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n");
-  strcat(usage, "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n");
-  strcat(usage, "     -query-pseudo <float>\tdefault: %.1f\n");
-  strcat(usage, "     -target-pseudo <float>\tdefault: %.1f\n");
-  strcat(usage, "     -text\t\t\toutput in text format (default is HTML)\n");
-  strcat(usage, "     -query-url <string>\tformat string for links to query motifs\n\t\t\t\tdefault: none\n");
-  strcat(usage, "     -target-url <string>\tformat string for links to target motifs\n\t\t\t\tdefault: none\n");
-  strcat(usage, "     -no-ssc\t\t\tdon't apply small-sample correction to logos\n\t\t\t\tdefault: use small-sample correction\n");
-  strcat(usage, "     -verbosity [1|2|3|4]\tdefault: %d\n");
+  char * usage = "\n   USAGE: tomtom [options] -query <query file> -target <target file>\n"
+  "\n"
+  "   Options:\n"
+  "     -o <output dir>\t\tname of directory for output files;\n\t\t\t\twill not replace existing directory\n"
+  "     -oc <output dir>\t\tname of directory for output files;\n\t\t\t\twill replace existing directory\n"
+  "     -thresh <float>\t\tsignificance threshold; default: 0.5\n"
+  "     -evalue <float>\t\tuse E-value threshold; default: q-value\n"
+  "     -dist allr|ed|kullback|pearson|sandelin|blic1|blic5\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: ed (Euclidean distance)\n"
+  "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n"
+  "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n"
+  "     -query-pseudo <float>\tdefault: %.1f\n"
+  "     -target-pseudo <float>\tdefault: %.1f\n"
+  "     -text\t\t\toutput in text format (default is HTML)\n"
+  "     -query-url <string>\tformat string for links to query motifs\n\t\t\t\tdefault: none\n"
+  "     -target-url <string>\tformat string for links to target motifs\n\t\t\t\tdefault: none\n"
+  "     -no-ssc\t\t\tdon't apply small-sample correction to logos\n\t\t\t\tdefault: use small-sample correction\n"
+  "     -verbosity [1|2|3|4]\tdefault: %d\n"
   // The "--column-scores <file>" option is undocumented -- developers only.
-  strcat(usage, "\n");
+  "\n";
 
   /**********************************************
    * Parse the command line.
