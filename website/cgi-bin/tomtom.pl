@@ -269,13 +269,23 @@ EOF
     ;
   close OUT;
 
-  # create jaspar formatted query
+  # set up the sample query
   if ($action eq "Search with Example Motif") {
     $query = $example_query;
     $query_name = 'example_query';
   }
+
+  # set up the query from the input box
+  unless (defined $query_name) {
+    $query_name = 'query';	# jaspar2meme won't work with just .pfm as filename
+  }
+  
+  # create jaspar formatted query
   $jaspar = "$query_name.pfm";
-  open (OUT, ">$jaspar");
+  if (! open(OUT, ">$jaspar")) {
+    whine("Unable to create query.");
+    return(1);
+  }
 
   # check query
   unless ($query =~ /\S/) {
