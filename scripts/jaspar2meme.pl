@@ -104,11 +104,11 @@ $JAS_DIR =~ s/\/$//;
 
 ## Print usage if no argument
 if ($JAS_DIR eq '') {
-  print "\nJaspar directory missing\n";
-  print "\nUsage:\n\n";
-  print "jaspar2meme <Jaspar directory containing .sites files>\n\n";
-  print "Meme version 3 format output file is written to stdout\n\n";
-  exit (0);
+  print STDERR "\nJaspar directory missing\n";
+  print STDERR "\nUsage:\n\n";
+  print STDERR "jaspar2meme <Jaspar directory containing .sites files>\n\n";
+  print STDERR "Meme version 3 format output file is written to stdout\n\n";
+  exit (1);
 }
 
 if ($strands == 2) {
@@ -116,7 +116,7 @@ if ($strands == 2) {
 } elsif ($strands == 1){
   $strand_string = " \+"
 } else {
-  print "value of \-strands not valid: should be 1 or 2 default is 2\n";
+  print STDERR "value of \-strands not valid: should be 1 or 2 default is 2\n";
   exit (2);
 }
 
@@ -154,7 +154,7 @@ if ($ext eq "pfm") {
 #
 my $file_header = &print_meme_header($alph_type, $alphabet, \@letters, \%bg);
 
-my %motif = {};
+my %motif = ();
 
 #
 # read in motif files and print motifs

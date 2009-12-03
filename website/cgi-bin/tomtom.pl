@@ -342,20 +342,20 @@ EOF
   print "<p><h2>Running...</h2></p>\n";
 
   # run tomtom
-  $err = "$out_dir/$res_dir/tomtom.err";
-  $results = "$out_dir/$res_dir/tomtom.html";
-  $status = system("nice -n +19 $bin_dir/tomtom -oc $out_dir/$res_dir -query $meme $target_db -dist $dist -q-thresh $qthresh -no-ssc 2> $err");
+  $err = "tomtom.err";
+  $results = "tomtom.html";
+  $status = system("nice -n +19 $bin_dir/tomtom -oc . -query $meme $target_db -dist $dist -q-thresh $qthresh -no-ssc 2> $err");
   print "<h2>Done.</h2>\n";
   $error = `cat $err`; unlink "$err";
   if ($status) {
     print "<BR>An error occurred running TOMTOM.<BR>
       TOMTOM returned: <pre>$error</pre>"
   } else {
-    $status = system("mv -f $results tomtom_web.html >& $err");
-    $error = `cat $err`; unlink "$err";
+    # makes no sense to catch stderr here and breaks on some platforms
+    $status = system("mv -f $results $final_out");
     if ($status) {
       print "<BR>An error occurred in mv.<BR>
-        mv returned: <pre>$error</pre>"
+        mv returned $status<BR>"
     }
   }
   print " </body> </html>\n";
