@@ -361,11 +361,8 @@ EOF
     print "<BR>An error occurred running TOMTOM.<BR>
       TOMTOM returned: <pre>$error</pre>"
   } else {
-    # makes no sense to catch stderr here and breaks on some platforms
-    $status = system("mv -f $results $final_out");
-    if ($status) {
-      print "<BR>An error occurred in mv.<BR>
-        mv returned $status<BR>"
+    if (! rename ($results, $final_out)) {
+      print "<BR>An error occurred in renaming output file.<BR>"
     }
   }
   print " </body> </html>\n";
