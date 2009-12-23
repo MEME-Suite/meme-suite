@@ -35,6 +35,7 @@ MEME_FILES = \
   get_db_list.pl \
   glam2.pl \
   glam2scan.pl \
+	meme_request.pl \
   metameme.pl \
   mhmm_process_request.pl \
   nph-endpointtest.pl \
@@ -54,6 +55,7 @@ MEME_CGI = \
   mast.cgi \
   mcast.cgi \
   meme.cgi \
+	meme_request.cgi \
   get_db_list.cgi \
   glam2.cgi\
   glam2scan.cgi \

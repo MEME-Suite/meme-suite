@@ -56,7 +56,6 @@ MEME_FILES = \
   metameme-intro.html \
   metameme.css \
   motif_discovery.html \
-  motif-format.html \
   motif_search.html \
   papers.html \
   sample.database \

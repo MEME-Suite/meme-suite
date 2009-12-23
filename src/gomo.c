@@ -37,10 +37,12 @@
 #include "alphabet.h"
 #include "array-list.h"
 #include "binary-search.h"
+#include "buffer.h"
 #include "cisml.h"
 #include "config.h"
 #include "dir.h"
 #include "fasta-io.h"
+#include "gomo_highlight.h"
 #include "hash_table.h"
 #include "io.h"
 #include "linked-list.h"
@@ -51,6 +53,7 @@
 #include "ranksum_test.h"
 #include "read_csv.h"
 #include "read_tamo.h"
+#include "red-black-tree.h"
 #include "simple-getopt.h"
 #include "string-list.h"
 #include "xml-util.h"
@@ -62,21 +65,45 @@
 /*********************************************************************************
  * Constants 
  ********************************************************************************/
+#define GO_BLOCK_SIZE 100
 #define DEFAULT_Q_VALUE_THRESHOLD 0.05  /* Q-value threshold */
 #define BIN_ALLOC_CHUNK 10 /* number of tuples to increment bins by */
 #define DEFAULT_SHUFFLES 10
 #define DEFAULT_MIN_GENE_COUNT 1
 const char *program_name = "gomo"; /* the program name */
-static char *default_output_dirname = "gomo_out";  /* default name of output */
+static char *default_out_dir = "gomo_out";  /* default name of output */
+static const char *RES_DIRNAME = "res";
 static const char *XML_FILENAME = "gomo.xml";
 static const char *HTML_STYLESHEET = "gomo.xsl";
 static const char *HTML_FILENAME = "gomo.html";
+static const char *HELP_IMG = "help.gif";
+static const char *LOGO_PREFIX = "logo";
+static const char *LOGO_SUFFIX = ".png";
 //for get_gomap_path, which is not used. 
 /*********************************************************************************
  * Globals
  ********************************************************************************/
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 BOOLEAN_T status = TRUE;
+time_t status_last = 0; //last time a status message was output
+time_t status_delay = 5; //minimum time between status messages
+
+#define DISPLAY_STATUS(status_msg_format, ...) { \
+  if (status) { \
+    fprintf(stderr, status_msg_format, __VA_ARGS__); \
+    status_last = time(NULL); \
+  } \
+} \
+
+#define SKIPABLE_STATUS(status_msg_format, ...) { \
+  if (status) { \
+    time_t status_new = time(NULL); \
+    if (status_new > (status_last + status_delay)) { \
+      fprintf(stderr, status_msg_format, __VA_ARGS__); \
+      status_last = status_new; \
+    } \
+  } \
+} 
 
 /*************************************************************************
  * gomo_dts()
@@ -94,6 +121,7 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
     "\t\t<!ATTLIST program\n"
     "\t\t\t\t name CDATA #REQUIRED\n"
     "\t\t\t\t cmd CDATA #REQUIRED\n"
+    "\t\t\t\t gene_url CDATA #IMPLIED\n"
     "\t\t\t\t outdir CDATA #REQUIRED\n"
     "\t\t\t\t clobber CDATA #REQUIRED\n"
     "\t\t\t\t text_only CDATA #REQUIRED\n"
@@ -109,15 +137,29 @@ static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"n
     "\t\t\t<!ELEMENT seqscorefile EMPTY>\n"
     "\t\t\t<!ATTLIST seqscorefile path CDATA #REQUIRED >\n"
     "\t\t<!ELEMENT motif (goterm*)>\n"
-    "\t\t<!ATTLIST motif id CDATA #REQUIRED >\n"
-    "\t\t\t<!ELEMENT goterm EMPTY>\n"
+    "\t\t<!ATTLIST motif\n"
+    "\t\t\t\t id CDATA #REQUIRED\n"
+    "\t\t\t\t genecount CDATA #REQUIRED\n"
+    "\t\t\t\t logo CDATA #IMPLIED\n"
+    "\t\t\t\t>\n"
+    "\t\t\t<!ELEMENT goterm (gene*)>\n"
     "\t\t\t<!ATTLIST goterm\n"
     "\t\t\t\t\t id CDATA #REQUIRED\n"
     "\t\t\t\t\t score CDATA #REQUIRED\n"
     "\t\t\t\t\t pvalue CDATA #REQUIRED\n"
     "\t\t\t\t\t qvalue CDATA #REQUIRED\n"
-    "\t\t\t\t\t description CDATA #REQUIRED\n"
+    "\t\t\t\t\t annotated CDATA #REQUIRED\n"
+    "\t\t\t\t\t group CDATA #REQUIRED\n"
+    "\t\t\t\t\t nabove CDATA #REQUIRED\n"
+    "\t\t\t\t\t nbelow CDATA #REQUIRED\n"
+    "\t\t\t\t\t implied (u|y|n) #REQUIRED\n"
+    "\t\t\t\t\t name CDATA #REQUIRED\n"
     "\t\t\t\t\t>\n"
+    "\t\t\t\t<!ELEMENT gene EMPTY>\n"
+    "\t\t\t\t<!ATTLIST gene\n"
+    "\t\t\t\t\t\t id CDATA #REQUIRED\n"
+    "\t\t\t\t\t\t rank CDATA #REQUIRED\n"
+    "\t\t\t\t\t\t>\n"
     "]>\n";
 
 /***********************************************************************************
@@ -142,16 +184,24 @@ struct seq_mapping {
 };
 
 /*
- * ama input
+ * ama score
+ * Store the score of a motif for a sequence. This score is loaded from a cisml file
+ * and converted to an e-value if it was a p-value, or the gene score is used.
+ * At the time of loading a unique integer identifier is generated for each
+ * sequence identifier (aka gene/operon ID) in a one to one mapping, this is 
+ * known as the load number of the sequence. 
  */
 typedef struct ama_score AMA_SCORE_T;
 struct ama_score {
-  int index; // the load number of the sequence 
-  double score; // the score for a sequence id, it will be referred to by the index
+  char *seq_id; // the sequence identifier
+  int seq_load_num; // the load number of the sequence 
+  double score; // the score for a sequence, it could be an evalue or a score 
 };
 
 /*
  * ama list
+ * Stores a list of ama scores of sequences for a single motif. The scores 
+ * are sorted best to worst
  */
 typedef struct ama_list AMA_LIST_T;
 struct ama_list {
@@ -159,47 +209,45 @@ struct ama_list {
   int length;
 };
 
-/* gomo result */
+typedef struct ama_group AMA_GROUP_T;
+struct ama_group {
+  AMA_LIST_T **species;
+  int species_count;
+};
+
+/* 
+ * gomo result
+ * Used for collating the result just before it is output.
+ */
 typedef struct gomo_result GOMO_RESULT_T;
 struct gomo_result {
-  char* go_id; // go term 
+  int term_load_num; // index in go map
+  char* term_id; // go term 
   double gomo_score; // geometric mean of rank sum p-values
   double empirical_pvalue; // score for go term
 };
 
 /*
- * contains the description of the go term
- * and the index of that go term in all mappings
- */
-typedef struct goinfo_t GOINFO_T;
-struct goinfo_t {
-  char *desc;
-  int index;
-};
-
-/*
- * A gene list contains a list of genes.
- * The size is a value that is larger than zero
- * and is the number of elements in the genes array.
- * The strings pointed to by 'ids' are not allocated
- * by this gene list and so should not be deallocated
- * when the gene list is deallocated.
+ * sequence list
+ * A list of sequences which have been annotated with a GO term.
+ * The list uses the sequence load numbers.
  */
 typedef struct seq_list_t SEQ_LIST_T;
 struct seq_list_t {
-  int length;
-  int *seqnums;
+  int length; // the number of annotated sequences
+  int *seq_load_nums; //the load numbers of the annotated sequences
 };
 
 /*
- * A tuple contains the multi-species GOMO p-value associated with 
+ * A tuple contains the multi-species GOMO score associated with 
  * a given GO term and the counts of Null model items that have been 
  * better. Note: the go_id is not copied on creation so it
  * should not be deallocated on destruction.
  */
 typedef struct tuple_t TUPLE_T;
 struct tuple_t {
-  char *go_id;		// the GO term ID
+  int term_load_num; //the index in the go map
+  char *term_id;		// the GO term ID
   double gomo_score;	// the gomo score of the term 
   int counts; // number of counts
 };
@@ -207,7 +255,7 @@ struct tuple_t {
 /*
  * Each GO term has a number of genes associated with it, called
  * its "gene_count".  The BIN_T is designed to contain
- * all of the tuples (goid, pvalue, counts) entries for
+ * all of the tuples (go index, goid, gomo score, counts) entries for
  * all GO terms within the given gene count range.  The tuples are
  * stored in an array that always has an allocated size that is a 
  * multiple of BIN_ALLOC_CHUNK. 
@@ -222,12 +270,13 @@ struct bin_t {
 };
 
 /*
- * All of the bins in lookup will have their is_real value set
- * the same as is_real in this data type.
+ * The list of bins sorted in order of range ascending. The bins will 
+ * have non-overlapping ranges and there will be a bin for any possible
+ * gene count. 
  */
 typedef struct bins_t BINS_T;
 struct bins_t {
-  BIN_T **values; // values[gene-count] contains bin for gene-count
+  BIN_T **values; 
   int length; //allocated length of values array
   int total_tuples; //total number of tuples in bins
 };
@@ -239,7 +288,7 @@ struct bins_t {
 
 /*
  * Comparison function for two structures of TUPLE_T.
- * Compares based on the p-value of the tuple.
+ * Compares based on the gomo score of the tuple.
  */
 inline int tuple_pvalue_compar(const void *v1, const void *v2) 
 {
@@ -289,21 +338,22 @@ void bin_destroy(BIN_T *bin)
 }
 
 /*
- * Adds a tuple created from the values 'go_term' and 'score'
+ * Adds a tuple created from the values 'go_index', 'go_term' and 'score'
  * to the specified bin with a counts value of zero.
  *
  * 1. Ensure there is enough space in the bin->tuples to add a tuple.
  * 2. Set the values of the tuple.
  * 3. Increment the tuple count.
  */
-void bin_add_tuple(char *go_term, double score, BIN_T* bin) 
+void bin_add_tuple(int term_load_num, char *term_id, double score, BIN_T* bin) 
 {
   if (bin->tuple_count % BIN_ALLOC_CHUNK == 0) {
     int new_size = bin->tuple_count + BIN_ALLOC_CHUNK;
     Resize(bin->tuples, new_size, TUPLE_T);
   }
   TUPLE_T* tuple = (bin->tuples)+(bin->tuple_count);
-  tuple->go_id = go_term;
+  tuple->term_load_num = term_load_num;
+  tuple->term_id = term_id;
   tuple->gomo_score = score;
   tuple->counts = 0;
   bin->tuple_count += 1;
@@ -311,10 +361,11 @@ void bin_add_tuple(char *go_term, double score, BIN_T* bin)
 
 /*
  * Compares a key with an entry. The key is expected to be a pointer
- * to a double representing a p-value. The entry is expected to be a
- * pointer to a TUPLE_T which also contains a p-value. The two p-values
+ * to a double representing a gomo score. The entry is expected to be a
+ * pointer to a TUPLE_T which also contains a gomo score. The two gomo scores
  * are compared and the function returns -1, 0 or 1 respectively if the
- * key's p-value is smaller, equal to, or greater, than the entry's p-value.
+ * key's gomo score is smaller, equal to, or greater, than the entry's gomo 
+ * score.
  */
 inline int bin_bsearch_compar(const void *key, const void *entry) {
   double score = *((double*)key);
@@ -328,15 +379,18 @@ inline int bin_bsearch_compar(const void *key, const void *entry) {
 }
 
 /*
- * Adds a count for a score generated by the null model. The counts allow emperical calculation
- * of the probability of a score occuring by random chance (p-value).
+ * Adds a count for a score generated by the null model. The counts allow 
+ * emperical calculation of the probability of a score occuring by random 
+ * chance (p-value). This assumes the bin has been sorted.
  *
- * 1. binary search the tuples to find a tuple that has the same score or a score just larger.
+ * 1. binary search the tuples to find a tuple that has the same score or 
+ *    a score just larger.
  * 2. if such a tuple exists then increment its count.
  */
 void bin_add_count(double score, BIN_T* bin)
 {
-  int pos = binary_search(&score, bin->tuples, bin->tuple_count, sizeof(TUPLE_T), bin_bsearch_compar);
+  int pos = binary_search(&score, bin->tuples, bin->tuple_count, 
+      sizeof(TUPLE_T), bin_bsearch_compar);
   if (pos < 0) pos = -(pos + 1);
   if (pos < bin->tuple_count) {
     (bin->tuples+pos)->counts += 1;
@@ -356,9 +410,11 @@ void bin_sort(BIN_T *bin)
 /*
  * Create a bins data structure.
  * 
- * 1. Allocate memory for the bins structure and for the pointers to the bin types.
- * 2. Create the bin(s) so that there is a bin starting at zero and at each division 
- *    so that the entire possible range of gene counts has a bin allocated.
+ * 1. Allocate memory for the bins structure and for the pointers to the 
+ *    bin types.
+ * 2. Create the bin(s) so that there is a bin starting at zero and at 
+ *    each division so that the entire possible range of gene counts has 
+ *    a bin allocated.
  * 3. Return the bins structure.
  */
 BINS_T* bins_create(int divisions_length, // the number of places to split 
@@ -397,6 +453,10 @@ void bins_destroy(BINS_T *bins)
   free(bins);
 }
 
+/*
+ * Compares a gene count (key) with a bin (value) to determine
+ * if the gene count would fit in the bin.
+ */
 inline int bins_bsearch_compar(const void *key, const void *entry) {
   int gene_count = *((int*)key);
   BIN_T *bin = *(BIN_T**)entry;
@@ -426,17 +486,18 @@ BIN_T* bins_get_bin(int gene_count, BINS_T *bins)
 /*
  * Bins a tuple based on the number of genes that are associated with the 'go_term'.
  */
-void bins_add_bin_tuple(char *go_term, double score, int gene_count, BINS_T *bins) 
+void bins_add_bin_tuple(int go_index, char *go_term, double score, int gene_count, BINS_T *bins) 
 {
   assert(go_term != NULL);
   assert(bins != NULL);
   assert(gene_count >= 0); 
-  bin_add_tuple(go_term, score, bins_get_bin(gene_count, bins));
+  bin_add_tuple(go_index, go_term, score, bins_get_bin(gene_count, bins));
   bins->total_tuples += 1;
 }
 
 /*
- * Bins a tuple based on the number of genes that are associated with the 'go_term'.
+ * Bins a count based on the number of genes that are associated with the 'go_term'.
+ * This assumes that the bins have been sorted.
  */
 void bins_add_bin_count(double score, int gene_count, BINS_T *bins) 
 {
@@ -445,6 +506,7 @@ void bins_add_bin_count(double score, int gene_count, BINS_T *bins)
 
 /*
  * Sorts all the bin structures held by bins.
+ * This must be called before counts can be added to bins.
  */
 void bins_sort(BINS_T *bins) 
 {
@@ -565,7 +627,7 @@ void start_xml_output(FILE *xml_output,
     int argc,
     char *argv[],
     char *go_map_file,
-    ARRAYLST_T *ama_files,
+    ARRAYLST_T *ama_paths,
     char *outdir,
     BOOLEAN_T clobber,
     BOOLEAN_T text_only,
@@ -574,7 +636,8 @@ void start_xml_output(FILE *xml_output,
     int min_gene_count,
     ARRAYLST_T *motifs,
     int shuffle_scores,
-    double q_threshold
+    double q_threshold,
+    char *gene_url
     )
 {
   const char *archive_date = ARCHIVE_DATE;
@@ -609,10 +672,11 @@ void start_xml_output(FILE *xml_output,
   // output program state 
   fprintf(xml_output,"\t<program name=\"%s\"\n"
       "\t\t\t cmd=\"%s\"\n"
+      "\t\t\t gene_url=\"%s\"\n"
       "\t\t\t outdir=\"%s\" clobber=\"%s\" text_only=\"%s\"\n"
       "\t\t\t use_e_values=\"%s\" score_e_thresh=\"%g\"\n"
       "\t\t\t min_gene_count=\"%d\"", 
-      program_name, command, outdir, bool2txt(clobber), bool2txt(text_only), 
+      program_name, command, gene_url, outdir, bool2txt(clobber), bool2txt(text_only), 
       bool2txt(use_e_values), score_e_thresh, min_gene_count);
   if (motifs != NULL) {
     fprintf(xml_output, " motifs=\"%s", (char*)arraylst_get(0, motifs));
@@ -623,8 +687,8 @@ void start_xml_output(FILE *xml_output,
   }
   fprintf(xml_output, "\n\t\t\t shuffle_scores=\"%d\" q_threshold=\"%g\"\n\t\t\t>\n", shuffle_scores, q_threshold);
   fprintf(xml_output,"\t\t<gomapfile path=\"%s\" />\n", go_map_file);
-  for (i = 0; i < arraylst_size(ama_files); ++i) {
-    fprintf(xml_output,"\t\t<seqscorefile path=\"%s\" />\n", (char*)arraylst_get(i, ama_files));
+  for (i = 0; i < arraylst_size(ama_paths); ++i) {
+    fprintf(xml_output,"\t\t<seqscorefile path=\"%s\" />\n", (char*)arraylst_get(i, ama_paths));
   }
   fprintf(xml_output, "\t</program>\n");
   // clean up
@@ -640,11 +704,12 @@ inline BOOLEAN_T get_false(const void *ignore1, int ignore2) {
 }
 
 /*
- * ama_score_compar
- * Compare two AMA scores. If the first is smaller, the same,
+ * ama_evalue_compar
+ * Compare two AMA evalues. Used for sorting smallest to biggest
+ * which is best to worst. If the first is smaller, the same,
  * or larger than it will return repectively -1, 0, 1.
  */
-int ama_score_compar(const void *v1, const void *v2) {
+int ama_evalue_compar(const void *v1, const void *v2) {
   AMA_SCORE_T *s1 = (AMA_SCORE_T*)v1;
   AMA_SCORE_T *s2 = (AMA_SCORE_T*)v2;
   if (s1->score < s2->score) {
@@ -656,53 +721,69 @@ int ama_score_compar(const void *v1, const void *v2) {
 }
 
 /*
+ * ama_evalue_compar
+ * Compare two AMA scores. Used for sorting biggest to smallest
+ * which is best to worst. If the first is larger, the same,
+ * or smaller than it will return repectively -1, 0, 1.
+ */
+int ama_score_compar(const void *v1, const void *v2) {
+  AMA_SCORE_T *s1 = (AMA_SCORE_T*)v1;
+  AMA_SCORE_T *s2 = (AMA_SCORE_T*)v2;
+  if (s1->score > s2->score) {
+    return -1;
+  } else if (s1->score < s2->score) {
+    return 1;
+  }
+  return 0;
+}
+
+/*
  * create_ama_score_list
  * Makes a copy of only the sequence scores and the identifying
- * sequence number (the order in which the sequence was loaded from file).
- * Additionally sorts the sequence list by the score ascending.
+ * sequence load number (the order in which the sequence was loaded from file).
+ * Additionally sorts the sequence list by the score best to worst
  */
 AMA_LIST_T* create_ama_score_list(
     PATTERN_T *pattern,     // pattern to copy data from 
-    HASH_TABLE seqid_ht,    // hash table for looking up sequences IN OUT
-    ARRAYLST_T *seqid_keys, // list of keys for seqid ht IN OUT
     BOOLEAN_T use_e_values, // choose between the score source
-    double ama_e_threshold // if the score source is converted p-values
+    double ama_e_threshold, // if the score source is converted p-values
                             // then this is the threshold at which the e-values
                             // are set to the maximum (meaning no association)
+    RBTREE_T *seq_ids       // the already loaded sequence ids
     ) 
 {
-  int seq_count = get_pattern_num_scanned_sequences(pattern);
-  assert(seq_count > 0);
-  // some useful variables
   AMA_LIST_T *ama_scores;
   AMA_SCORE_T *input;
   SCANNED_SEQUENCE_T *sseq;
-  HASH_TABLE_ENTRY *he;
-  int i, seq_num, *seq_num_mem;
-  char *key;
-  //set the sequence number to the next one
-  seq_num = arraylst_size(seqid_keys);
+  int i, seq_count, seq_loading_num;
+  BOOLEAN_T created;
+  RBNODE_T *node;
+  
+  //find out how many scored sequences there are 
+  seq_count = get_pattern_num_scanned_sequences(pattern);
+  //set the sequence loading number to the next one
+  seq_loading_num = rbtree_size(seq_ids);
   //allocate memory for the ama scores 
   ama_scores = mm_malloc(sizeof(AMA_LIST_T));
   ama_scores->list = mm_malloc(sizeof(AMA_SCORE_T)*seq_count);
   ama_scores->length = seq_count;
   //loop over all sequence scores
-  for (i = 0, input = ama_scores->list; i < seq_count; ++i) {
+  for (i = 0, input = ama_scores->list; i < seq_count; ++i, ++input) {
     sseq = get_pattern_scanned_sequences(pattern)[i];
-    he =  hash_lookup_str(get_scanned_sequence_name(sseq), seqid_ht);
-    if (he == NULL) { // unknown sequence
-      //put the sequence in to the sequence ht
-      copy_string(&key, get_scanned_sequence_name(sseq));
-      seq_num_mem = (int*)mm_malloc(sizeof(int));
-      *seq_num_mem = seq_num;
-      hash_insert_str_value(key, seq_num_mem, seqid_ht);
-      arraylst_add(key, seqid_keys);
-      // store the sequence loading number
-      input->index = seq_num++;
+    //make a copy of the sequence name (as I made the decision to not provide a copy function to the constructor)
+    char * sseq_name;
+    copy_string(&sseq_name, get_scanned_sequence_name(sseq));
+    //lookup the seq id
+    node = rbtree_lookup(seq_ids, sseq_name, TRUE, &created);
+    if (created) {// assign it a loading number
+      rbtree_set(seq_ids, node, &seq_loading_num);
+      ++seq_loading_num;
     } else {
-      // store the sequence loading number, rather than the sequence name as this speeds up lookup
-      input->index = *((int*)hash_get_entry_value(he));
+      free(sseq_name);
     }
+    //set the load number for this ama score
+    input->seq_id = (char*)rbtree_key(node);
+    input->seq_load_num = *((int*)rbtree_value(node));
     // select between copying e-values (calculated from pvalues) and sequence scores
     if (use_e_values) {
       if (!has_scanned_sequence_pvalue(sseq)) 
@@ -729,10 +810,15 @@ AMA_LIST_T* create_ama_score_list(
             get_pattern_accession(pattern));
       input->score = get_scanned_sequence_score(sseq);
     }
-    ++input;
   }
-  // sort the inputs in order of score ascending
-  qsort(ama_scores->list, ama_scores->length, sizeof(AMA_SCORE_T), ama_score_compar);
+  // sort the inputs in order of best to worst
+  if (use_e_values) {
+    //for evalues smallest is best
+    qsort(ama_scores->list, ama_scores->length, sizeof(AMA_SCORE_T), ama_evalue_compar);
+  } else {
+    //for scores biggest is best
+    qsort(ama_scores->list, ama_scores->length, sizeof(AMA_SCORE_T), ama_score_compar);
+  }
   return ama_scores;
 }
 
@@ -745,210 +831,296 @@ void destroy_ama_score_list(AMA_LIST_T *ama_scores) {
   free(ama_scores);
 }
 
+/*
+ * create_ama_score_group
+ * Allocates memory for an ama score group
+ * the score lists are left linking to nothing
+ */
+AMA_GROUP_T* create_ama_score_group(int species_count) {
+  AMA_GROUP_T *group;
+
+  group = (AMA_GROUP_T*)mm_malloc(sizeof(AMA_GROUP_T));
+  group->species_count = species_count;
+  group->species = (AMA_LIST_T**)mm_calloc(species_count, sizeof(AMA_LIST_T*));
+
+  return group;
+}
+
+/*
+ * destroy_ama_score_group
+ * Frees all memory associated with the passed AMA_GROUP_T.
+ * It takes a void pointer to be compatible with the red black
+ * tree.
+ */
+void destroy_ama_score_group(void *v1) {
+  int i;
+  AMA_GROUP_T *group;
+  
+  group = (AMA_GROUP_T*)v1;
+  for (i = 0; i < group->species_count; ++i) {
+    if (group->species[i] == NULL) break;
+    destroy_ama_score_list(group->species[i]);
+  }
+  free(group->species);
+  free(group);
+}
+
+
+/*****************************************************************************
+ * File reading helper functions
+ ****************************************************************************/
+
+inline static int is_newline(void *config, int letter) {
+  return (letter == '\n' || letter == '\r');
+}
+
+inline static int is_tab_or_nl(void *config, int letter) {
+  return (letter == '\t' || letter == '\n' || letter == '\r');
+}
+
+/*
+ * read a specified number of bytes
+ */
+char* read_chunk(BUF_T *buffer, FILE *fp, int len) {
+  int i, c;
+  char *chunk;
+
+  if (len <= 0) return NULL;
+  chunk = mm_malloc(sizeof(char)*(len+1));
+  for (i = 0; i < len; ++i) {
+    while ((c = buf_getc(buffer)) == -1) {
+      if (feof(fp)) {
+        die("File ends with %d bytes still expected\n", (len - i));
+      }
+      buf_compact(buffer);
+      buf_fread(buffer, fp);
+      if (ferror(fp)) {
+          die("Error occured while reading the file, error was given as: %s\n", strerror(ferror(fp)));
+      }
+      buf_flip(buffer);
+    }
+    chunk[i] = (char)c; //narrowing conversion
+  }
+  chunk[i] = '\0';
+  return chunk;
+}
+
+/*
+ * skip seperators
+ * keep skipping until encounting something that isn't a newline or a tab
+ * returns true if encountering a new line, false if we only find tabs
+ */
+BOOLEAN_T skip_seperators(BUF_T *buffer, FILE *fp) {
+  BOOLEAN_T newline;
+  int c;
+  newline = FALSE;
+  while (TRUE) {
+    while ((c = buf_getc(buffer)) != -1) {
+      if (c == '\n' || c == '\r') {
+        newline = TRUE;
+      } else if (c != '\t') {
+        //put back non seperator
+        buf_set_position(buffer, buf_position(buffer) - 1);
+        return newline;
+      }
+    }
+    if (feof(fp)) {
+      return newline;
+    }
+    buf_compact(buffer);
+    buf_fread(buffer, fp);
+    if (ferror(fp)) {
+      die("Error while reading, error given as %s\n", strerror(ferror(fp)));
+    }
+    buf_flip(buffer);
+  }
+}
+
+/*
+ * Compare two strings
+ */
+int str_compar(void *v1, void *v2) {
+  return strcmp((const char*)v1, (const char *)v2);
+}
+
+/*
+ * Copy an integer
+ */
+void* int_copy(void *v1) {
+  int *out;
+  out = mm_malloc(sizeof(int));
+  *out = *((int*)v1);
+  return (void*)out;
+}
 
 /******************************************************************************
- * load_unique_ids()
+ * load_map()
  *
  * Reads in the go map for a gomo run
- * Creates a list of unique go ids and a hash table with the go id as key
- * and the index and description in a goinfo structure as value. Also creates
- * a sequence hash table with the sequence id as key and its numbering as value.
+ * Reads the url for looking up information about gene ids.
+ * Reads in unique ids
  *****************************************************************************/
-void load_unique_ids(
-    char* go_map, // go map to scan IN
-    ARRAYLST_T** goinfo_keys, // array list holding the set of unique go terms OUT
-    HASH_TABLE* goinfo_ht, // hash table holding the description and index of go term OUT
-    ARRAYLST_T** seq_keys, // arrays list holding the keys for seq_ht OUT
-    HASH_TABLE* seq_ht, // hash table hold the sequences of go terms OUT
-    int min_gene_count  // minimum gene count to be considered for loading
+SEQ_LIST_T* load_map(
+    char* go_map,       // map to load IN
+    int min_gene_count, // minimum gene count to be considered for loading IN
+    char** gene_url,    // url at which the gene ids can be looked up OUT
+    RBTREE_T **go_ids,  // go ids mapped to their load number OUT
+    RBTREE_T **seq_ids  // seq ids mapped to their load number OUT
     ) 
 {
   assert(go_map != NULL);
-  assert(goinfo_keys != NULL);
-  assert(goinfo_ht != NULL);
-  assert(seq_keys != NULL);
-  assert(seq_ht != NULL);
   assert(min_gene_count > 0);
 
-  FILE *inputFilePtr;             /* Pointer to input file */
-  STRING_LIST_T **content = NULL; /* content of input file */
-  int i, j, length = 0, gene_count, gonum = 0, seqnum = 0, *num;
-  char *goid, *godesc, *seqid;
-  BOOLEAN_T success;
-  GOINFO_T *goinfo;
-  
-  if (status) fprintf(stderr, "Loading unique ids from \"%s\".\n", go_map);
+  BUF_T *buffer;
+  FILE *fp;
+  int i, term_loading_num, seq_loading_num, size, *seq_load_num;
+  char *token;
+  ARRAYLST_T *term_seq_load_nums;
+  BOOLEAN_T created, newline;
+  SEQ_LIST_T *map;
+  RBNODE_T *term_node, *seq_node;
 
-  inputFilePtr = fopen(go_map, "r");   /* Open in TEXT mode */
-  read_csv(inputFilePtr,'#','\t',&content,&length);     /* Get csv content*/
-  fclose(inputFilePtr);
+  *go_ids = rbtree_create(str_compar,NULL,free,int_copy,free);
+  *seq_ids = rbtree_create(str_compar,NULL,free,int_copy,free);
+  term_seq_load_nums = arraylst_create();
 
-  //estimate a size, double should be more than enough
-  *goinfo_ht = hash_create(length*2);
-  *goinfo_keys = arraylst_create_sized(length);
-  *seq_ht = hash_create(length*2); //a better way of estimating this would be nice
-  *seq_keys = arraylst_create();
-  num = (int*)mm_malloc(sizeof(int));
-  *num = seqnum;
-  for (i = 0; i < length; ++i) { 
-    gene_count = get_num_strings(content[i]) - 2;
-    if (gene_count >= min_gene_count) {
-      goid = get_nth_string(0, content[i]);
-      godesc = get_nth_string(1, content[i]);
-      goinfo = mm_malloc(sizeof(GOINFO_T));
-      goinfo->index = gonum++;
-      copy_string(&(goinfo->desc), godesc);
-      if (!hash_insert_str_value(goid, goinfo, *goinfo_ht)) {
-        die("GO term '%s' appears more than once!", goid);
-      }
-      // get the key from the goinfo_ht and store it in our list
-      arraylst_add(hash_get_entry_key(hash_lookup_str(goid, *goinfo_ht)), *goinfo_keys);
-      // put each new sequence in the sequence hash table
-      for (j = 2; j < get_num_strings(content[i]); ++j) {
-        seqid = get_nth_string(j, content[i]);
-        success = hash_insert_str_value(seqid, num, *seq_ht); // num is always allocated ahead of time
-        if (success) {
-          // get the key from seq_ht and store it in our list
-          arraylst_add(hash_get_entry_key(hash_lookup_str(seqid, *seq_ht)), *seq_keys);
-          num = (int*)mm_malloc(sizeof(int));
-          *num = ++seqnum;
+  fp = fopen(go_map, "r");
+  if (fp == NULL) {
+    die("Failed to open file \"%s\", error was given as %s\n", go_map, strerror(errno));
+  }
+  buffer = buf_create(100);
+  buf_flip(buffer);
+
+  DISPLAY_STATUS("Loading map from \"%s\".\n", go_map);
+
+  map = NULL;
+  term_node = NULL;
+  term_loading_num = 0;
+  seq_loading_num = 0;
+  *gene_url = buf_fread_token(buffer, fp, is_newline, NULL, FALSE, NULL, 0, NULL);
+  if (*gene_url == NULL) {
+    die("Error while reading file \"%s\", error was given as %s\n", go_map, strerror(ferror(fp)));
+  }
+  newline = skip_seperators(buffer,fp);
+  while (!feof(fp) || buf_remaining(buffer)) {
+    token = buf_fread_token(buffer, fp, is_tab_or_nl, NULL, FALSE, NULL, 0, NULL);
+    if (token == NULL) {
+      die("Error while reading file \"%s\", error was given as %s\n", go_map, strerror(ferror(fp)));
+    }
+    if (newline) {//new line was previous char
+      // process previous term
+      if (term_loading_num > 0) {
+        if (arraylst_size(term_seq_load_nums) < min_gene_count) { //this term has too few annotations so we don't want it
+          rbtree_delete(*go_ids, term_node, NULL, NULL);
+          --term_loading_num;
+        } else {
+          size = (term_loading_num-1);
+          if (size % GO_BLOCK_SIZE == 0) {
+            Resize(map, size + GO_BLOCK_SIZE, SEQ_LIST_T);
+          }
+          map[size].length = arraylst_size(term_seq_load_nums);
+          map[size].seq_load_nums = mm_malloc(sizeof(int)*arraylst_size(term_seq_load_nums));
+          for (i = 0, seq_load_num = map[size].seq_load_nums; i < arraylst_size(term_seq_load_nums); ++i, ++seq_load_num) {
+            *seq_load_num = *((int*)arraylst_get(i, term_seq_load_nums));
+          }
         }
+        arraylst_clear(term_seq_load_nums);
       }
+      //lookup the term id
+      term_node = rbtree_lookup(*go_ids, token, TRUE, &created);
+      if (!created) {
+        die("Term '%s' appears more than once!", token);
+      }
+      //assign a loading number
+      rbtree_set(*go_ids, term_node, &term_loading_num);
+      ++term_loading_num;
+    } else { //tab was previous char
+      //lookup the seq id
+      seq_node = rbtree_lookup(*seq_ids, token, TRUE, &created);
+      if (created) {// assign it a loading number
+        rbtree_set(*seq_ids, seq_node, &seq_loading_num);
+        ++seq_loading_num;
+      } else { // destroy the unused token
+        free(token);
+      }
+      //keep track of the sequences for this go term
+      arraylst_add(rbtree_value(seq_node), term_seq_load_nums);
+    }
+    newline = skip_seperators(buffer,fp);
+  }
+  // process final term
+  if (term_loading_num > 0) {
+    size = (term_loading_num-1);
+    Resize(map, term_loading_num, SEQ_LIST_T);
+    map[size].length = arraylst_size(term_seq_load_nums);
+    map[size].seq_load_nums = mm_malloc(sizeof(int)*arraylst_size(term_seq_load_nums));
+    for (i = 0, seq_load_num = map[size].seq_load_nums; i < arraylst_size(term_seq_load_nums); ++i, ++seq_load_num) {
+      *seq_load_num = *((int*)arraylst_get(i, term_seq_load_nums));
     }
   }
-  // deallocate excess memory
-  arraylst_fit(*goinfo_keys);
-  arraylst_fit(*seq_keys);
-  
-  //clean up
-  free(num);//always allocated ahead of time, so there will be one left over to free
-  for (i=0; i < length; i++) {
-    // free content
-    free_string_list(content[i]);
-  }
-  myfree(content);
+
+  //cleanup
+  fclose(fp);
+  arraylst_destroy(term_seq_load_nums);
 
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Loaded %d unique GO terms (IDs and descriptions) with %d or more annotations and %d annotating sequence IDs.\n", 
-        arraylst_size(*goinfo_keys), min_gene_count, arraylst_size(*seq_keys));
+    fprintf(stderr, "Loaded %d unique GO terms (IDs) with %d or more annotations and %d annotating sequence IDs.\n", 
+        rbtree_size(*go_ids), min_gene_count, rbtree_size(*seq_ids));
   }
+
+  return map;
 }
 
-/******************************************************************************
- * load_go_map()
- *
- * Reads in go term to sequence mapping from file
- *****************************************************************************/
-SEQ_LIST_T* load_go_map(
-    char* filename,         //the file to read IN 
-    HASH_TABLE goinfo_ht,   //the hash table of go terms IN 
-    HASH_TABLE sequence_ht, //the hash table of sequence ids IN
-    int min_gene_count
-  ) 
-{
-  assert(filename != NULL);
-  assert(goinfo_ht != NULL);
-  assert(sequence_ht != NULL);
-  // some useful variables
-  FILE *inputFilePtr;             /* Pointer to input file */
-  STRING_LIST_T **lines = NULL;
-  int i, j, line_count = 0, gene_count, goids_loaded = 0;
-  HASH_TABLE_ENTRY* he = NULL;
-
-  if (status) fprintf(stderr, "Loading GO map from \"%s\".\n", filename);
-  
-  // load in the file
-  inputFilePtr = fopen(filename, "r");    /* Open in TEXT mode */
-  read_csv(inputFilePtr, '#','\t', &lines, &line_count); /* Get csv lines*/
-  fclose(inputFilePtr);
-  if (verbosity >= HIGH_VERBOSE) {
-    fprintf(stderr, "Read in %d lines.\n", line_count);
-  }
-  // allocate mappings
-  SEQ_LIST_T *go_map = (SEQ_LIST_T*)mm_calloc(get_num_entries(goinfo_ht), sizeof(SEQ_LIST_T));
-  // now process the file
-  for (i = 0; i < line_count; ++i) { /* read in each and every line */
-    gene_count = get_num_strings(lines[i]) -2;
-    if (gene_count <= 0) {
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(stderr, "Line %d is empty or has GO term without assigned sequences. Skip this line!\n", i+1);
-      }
-    } else if (gene_count >= min_gene_count) {
-      SEQ_LIST_T * sequences;
-      int size_to_allocate = get_num_strings(lines[i]) - 2;
-      // lookup the go term
-      char* go_term = get_nth_string(0,lines[i]);
-      he = hash_lookup_str(go_term, goinfo_ht);
-      if (he == NULL) { //we've never seen it before!
-        die("New go term '%s' encountered in map file '%s'.\n", go_term, filename);
-      }
-      GOINFO_T *goinfo = (GOINFO_T*)hash_get_entry_value(he);
-      sequences = go_map+(goinfo->index);
-      if (sequences->seqnums == NULL) {
-        sequences->length = size_to_allocate;
-        sequences->seqnums = (int*)mm_malloc(sizeof(int)*size_to_allocate);
-        ++goids_loaded;
-      } else {
-        die("GO term %s appears more than once.\n", go_term);
-      }
-      // link sequence ids to go term so there only
-      // exists one allocation of each sequence id
-      for (j = 2; j < get_num_strings(lines[i]); ++j) {
-        char* seq_id = get_nth_string(j,lines[i]);
-        he = hash_lookup_str(seq_id, sequence_ht);
-        if (he == NULL) {
-          die("New sequence '%s' encountered in shuffled map!\n", seq_id);
-        }
-        sequences->seqnums[j - 2] = *((int*)hash_get_entry_value(he));
-      }
-    }
-  }
-  if (goids_loaded != get_num_entries(goinfo_ht)) {
-    die("Less go ids in go map than expected!\n");
-  }
-  // free lines
-  for (i = 0; i < line_count; ++i) {
-    free_string_list(lines[i]);
-  }
-  myfree(lines);
-  return go_map;
+/*
+ * str_copy
+ * Copies the string.
+ */
+void* str_copy(void *v1) {
+  char *source, *target;
+  size_t len;
+  source = (char*)v1;
+  len = strlen(source)+1;
+  target = (char*)mm_malloc(sizeof(char)*len);
+  strncpy(target, source, len);
+  return target;
 }
+
 
 /******************************************************************************
  * load_ama_scores
  * Loads CisML files containing average motif afinity scores for sequences and
  * extracts the sequence scores, the type of which is dependent on the use_e_values
  * parameter. Creates a hash table with the motif as key and the sequence scores 
- * for each species as value. If selected_motifs is not null then it will only store
+ * for each species as value. If filter_motifs is not null then it will only store
  * those motifs.
  *****************************************************************************/
 void load_ama_scores(
-    ARRAYLST_T *ama_files,      // the list of score files to source ama scores
-    HASH_TABLE seqid_ht,        // the hash table of previously loaded sequence ids IN OUT
-    ARRAYLST_T *seqid_keys,     // the keys to the sequence ids hash table IN OUT
+    ARRAYLST_T *ama_paths,      // the list of score files to source ama scores
     BOOLEAN_T use_e_values,     // the type of score to extract from the CisML file
     double ama_e_threshold,     // the threshold for considering random for a e-value
-    ARRAYLST_T *selected_motifs,// the motifs to limit analysis to, or null
-    HASH_TABLE *motif_ht,       // a constructed hash table containing the motifs->scores OUT
-    LINKLST_T **motif_ll        // the motif keys in the motifs_ht OUT
+    ARRAYLST_T *filter_motifs,  // the motifs to limit analysis to, or null
+    RBTREE_T *seq_ids,          // the already loaded sequence ids
+    RBTREE_T ** motifs          // the data loaded from the motifs
   ) 
 {
-  assert(ama_files != NULL);
-  assert(arraylst_size(ama_files) > 0);
-  assert(seqid_ht != NULL);
-  assert(seqid_keys != NULL);
+  assert(ama_paths != NULL);
+  assert(arraylst_size(ama_paths) > 0);
+  assert(seq_ids != NULL);
+  assert(motifs != NULL);
   // some useful variables
   int i, j;
   PATTERN_T *pattern;
-  char* accession;
-  AMA_LIST_T **species_scores;
+  char *accession, *ama_file;
+  AMA_GROUP_T *m_scores;
+  RBNODE_T *node;
+  BOOLEAN_T created;
+  CISML_T *file;
   // load shared motifs 
-  *motif_ll = linklst_create();
-  size_t input_list_memsize = sizeof(AMA_LIST_T*)*arraylst_size(ama_files);
-  for (i = 0; i < arraylst_size(ama_files); ++i) {
-    char *ama_file = (char*)arraylst_get(i, ama_files);
-    if (status) fprintf(stderr, "Loading scores from \"%s\".\n", ama_file);
-    CISML_T *file = read_cisml(ama_file);
+  *motifs = rbtree_create(str_compar, str_copy, free, NULL, destroy_ama_score_group);
+  for (i = 0; i < arraylst_size(ama_paths); ++i) {
+    ama_file = (char*)arraylst_get(i, ama_paths);
+    DISPLAY_STATUS("Loading scores from \"%s\".\n", ama_file);
+    file = read_cisml(ama_file);
     if (file == NULL) {
       // Wasn't cisml XML
       die("The scoring file needs to be in CisML format: %s",
@@ -959,65 +1131,52 @@ void load_ama_scores(
           ama_file, i, get_cisml_num_patterns(file));
     }
     if (i == 0) {
-      // after we know the upper bound on the motif count, create the hash table
-      // the hash table will have the motif as key and per-species lists of the motif's ama scores as values
-      *motif_ht = hash_create(get_cisml_num_patterns(file)*2);
       for (j = 0; j < get_cisml_num_patterns(file); ++j) {
         pattern = get_cisml_patterns(file)[j];  
         accession = get_pattern_accession(pattern); // motif identifier
-        if (selected_motifs != NULL) {
+        if (filter_motifs != NULL) {
           // if this motif hasn't been selected than skip it
-          if (arraylst_bsearch(accession, arraylst_compar_txt, selected_motifs) < 0) continue;
+          if (arraylst_bsearch(accession, arraylst_compar_txt, filter_motifs) < 0) continue;
         }
         // allocate memory to for the per-species lists of ama scores for this motif
-        species_scores = (AMA_LIST_T**)mm_malloc(input_list_memsize);
-        memset(species_scores, 0, input_list_memsize);
+        m_scores = create_ama_score_group(arraylst_size(ama_paths));
         // make a copy of everything useful in the pattern
-        species_scores[0] = create_ama_score_list(pattern, seqid_ht, seqid_keys, use_e_values, ama_e_threshold);
+        m_scores->species[0] = create_ama_score_list(pattern, use_e_values, ama_e_threshold, seq_ids);
         // associate the per-species sequence scores with the motif
-        if (!hash_insert_str_value(accession, species_scores, *motif_ht)) {
+        node = rbtree_lookup(*motifs, accession, TRUE, &created);
+        if (!created) {
           // the motif already has scores, this is strange so we should warn the user
           fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
               " Only the first occurance will be tested.\n", accession,
               ama_file);
           // clean up
-          destroy_ama_score_list(species_scores[0]);
-          free(species_scores);
+          destroy_ama_score_group(m_scores);
         } else {
-          // the motif is definately new, so we add the key to the keylist
-          linklst_add(hash_get_entry_key(hash_lookup_str(accession, *motif_ht)), *motif_ll);
+          rbtree_set(*motifs, node, m_scores);
         }
       }
     } else {
-      HASH_TABLE_ENTRY *he;
       for (j = 0; j < get_cisml_num_patterns(file); ++j) {
         pattern = get_cisml_patterns(file)[j];  
         accession = get_pattern_accession(pattern);
         // check the motif has been in previous cisml files, otherwise skip
-        if ((he = hash_lookup_str(accession, *motif_ht)) != NULL) {
+        if ((node = rbtree_lookup(*motifs, accession, FALSE, NULL)) != NULL) {
           // we've seen this motif before, which is good
-          species_scores = hash_get_entry_value(he); 
-          if (species_scores[i-1] == NULL) {
+          m_scores = rbtree_value(node);
+          if (m_scores->species[i-1] == NULL) {
             // the previous cisml file has not seen this motif though so we must remove it
             // as we can only work on motifs that all species have data for 
-            hash_remove_str(accession, *motif_ht);
-            // clean up
-            int k = 0;
-            while (species_scores[k] != NULL) {
-              destroy_ama_score_list(species_scores[k]);
-              ++k;
-            }
-            free(species_scores);
+            rbtree_delete(*motifs, node, NULL, NULL);
             continue;
           }
-          if (species_scores[i] != NULL) {
+          if (m_scores->species[i] != NULL) {
             // the motif already has scores, this is strange so we should warn the user
             fprintf(stderr, "Pattern %s appears more than once in cisml file '%s'."
                 " Only the first occurance will be tested.\n", accession,
                 ama_file);
           } else {
             // make a copy of everything useful in the pattern
-            species_scores[i] = create_ama_score_list(pattern, seqid_ht, seqid_keys, use_e_values, ama_e_threshold);
+            m_scores->species[i] = create_ama_score_list(pattern, use_e_values, ama_e_threshold, seq_ids);
           }
         }
       }
@@ -1025,23 +1184,11 @@ void load_ama_scores(
     // clean up
     free_cisml(file);
   }
-  // remove any items in motif_ll that are no-longer in motif_ht
-  LINK_T *link = linklst_first(*motif_ll);
-  while (link != NULL) {
-    if (hash_lookup_str(link_item(link), *motif_ht) == NULL) {
-      LINK_T *next = link_next(link);
-      linklst_remove(link, *motif_ll);
-      link = next;
-    } else {
-      link = link_next(link);
-    }
-  }
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Loaded %d motifs which have sequence scores for all species.\n", 
-        linklst_size(*motif_ll));
+        rbtree_size(*motifs));
   }
 }
-
 
 /*************************************************************************
  * calculate_ranksum_pvalues
@@ -1054,77 +1201,65 @@ void load_ama_scores(
  *
  *************************************************************************/
 double *calculate_ranksum_pvalues(
-    ARRAYLST_T *all_go_terms,
+    RBTREE_T *go_ids,
     SEQ_LIST_T *go_map,
     AMA_LIST_T *seq_scores,
     SHUFFLER_T *shuffler,
     BOOLEAN_T null_score
   ) 
 {
-  int i, j;
-  int seq_count = seq_scores->length;
+  double ta_obs;
+  int i, j, class_a, seq_count;
+  RBNODE_T *node;
+  
+  seq_count = seq_scores->length;
 
   // create mapping of sequence num to its index in the ordered list of scores
   for (i = 0; i < shuffler->rank_length; ++i) {
     shuffler->rank[i] = -1;
   }
   for (i = 0; i < seq_scores->length; ++i) {
-    int index = seq_scores->list[i].index;
+    int index = seq_scores->list[i].seq_load_num;
     index = shuffler->map[index];
     if (index < shuffler->rank_length) {
       shuffler->rank[index] = i;
     }
   }
 
-  // class of each sequence
-  // this is used by the Mann-Whitney U test to define the two groups
-  // that it is trying to determine if they are from the same distribution
-  // in the case of this method the grouping will define which sequences
-  // are linked to the current go term under test
-  BOOLEAN_T *group = (BOOLEAN_T*)mm_malloc(sizeof(BOOLEAN_T)*seq_count);
-
-  // Copy the scores and the uninitialized classes (group) to
-  // a special object for ranksum routines.  Calculate the
-  // (adjusted) rank of each score.
-  // The group of each score will be reassigned differently for
-  // each GO term.
+  // Copy the scores to the special object for ranksum routines.  
+  // Calculate the (adjusted) rank of each score.
   // By adjusted rank this means that all consecutive equal scores
   // will have their new ranks made the average of their ranks.
-  // Note that the copying of the group is completely pointless
-  // here because the group variable is not yet set but there
-  // is no way around this because the grouping has to be redone
-  // for each go-term.
-  RSD_T *ranksum_dataset = get_ranksum_dataset2(seq_scores, get_ama_score, group, get_false, seq_count);
+  // Note that the group is not used, but it is set to false anyway.
+  RSD_T *ranksum_dataset = get_ranksum_dataset2(seq_scores, get_ama_score, NULL, get_false, seq_count);
 
   int skipped = 0;
-  double *go_scores = (double*)mm_malloc(sizeof(double)*arraylst_size(all_go_terms));
+  double *go_scores = (double*)mm_malloc(sizeof(double)*rbtree_size(go_ids));
   // for each go term mark all the mapped sequences as being in class a 
-  for (i=0; i < arraylst_size(all_go_terms); ++i) {
-    char *go_term = arraylst_get(i, all_go_terms);
-    // number of elements in class a
-    int class_a = 0;
-    // define all entries as not belonging to the GO-term by default
-    for (j = 0; j < seq_count; ++j) {
-      group[j] = FALSE;
-    }
+  for (node = rbtree_first(go_ids); node != NULL; node = rbtree_next(node)) {
+    //get the term loading number
+    i = *((int*)rbtree_value(node));
+    //initilize the stats we need to do a rank-sum from stats 
+    class_a = 0; // number of elements in class a
+    ta_obs = 0.0;	// sum of ranks in class a
+
     // look up the sequence ids associated with the go id 
     SEQ_LIST_T *seqids = go_map+i;
 
     // for each sequence id look up its rank
     for (j = 0; j < seqids->length; ++j) {
-      // lookup the rank of the sequence id and
-      // set the the sequence id to be a member
-      // of group a
-      int index = shuffler->rank[seqids->seqnums[j]];
+      // lookup the position of the sequence id and
+      // extract the adjusted rank to sum for the rank-sum test
+      // also keep count of how many we've summed
+      int index = shuffler->rank[seqids->seq_load_nums[j]];
       if (index != -1) {
-        group[index] = TRUE;
+        ta_obs += get_ranksum_rank(ranksum_dataset, index);
         ++class_a;
       }
     }
     // can not calculate if all are in one classification 
     if (class_a < seq_count && class_a > 0) {
-      set_ranksum_groups(ranksum_dataset, group);
-      RSR_T *ranksum_result = run_ranksum_test_on_ordered_dataset(ranksum_dataset);
+      RSR_T *ranksum_result = ranksum_from_stats(seq_count, class_a, ta_obs);
       go_scores[i] = RSR_get_p_left(ranksum_result);
       destroy_rsr(ranksum_result);
     } else {
@@ -1138,6 +1273,7 @@ double *calculate_ranksum_pvalues(
       }
       ++skipped;
       if (verbosity >= HIGHER_VERBOSE) {
+        char *go_term = (char*)rbtree_key(node);
         fprintf(stderr, "GO term %s skipped as either all sequences were in its class or none were (%d / %d).\n", go_term, class_a, seq_count);
       }
     }
@@ -1150,7 +1286,6 @@ double *calculate_ranksum_pvalues(
   }
   
   // clean up
-  free(group);
   destroy_rsd(ranksum_dataset);
 
   return go_scores;
@@ -1171,45 +1306,66 @@ double *calculate_ranksum_pvalues(
  *      tuples 
  ************************************************************************/
 void calculate_scores_and_bin(
-    ARRAYLST_T *all_go_terms, 
+    RBTREE_T *go_ids, 
     SEQ_LIST_T* go_map, 
-    AMA_LIST_T **motif_scores, 
-    int species_count, 
+    AMA_GROUP_T *m_scores, //all the scores for the motif
     BOOLEAN_T is_nmod,
     SHUFFLER_T *shuffler,
-    BINS_T *bins
+    BINS_T *bins 
   ) 
 {
-  int i, j;
+  int go_load_num, species_index;
+  char *go_id;
+  RBNODE_T *node;
   // allocate memory for storing a p value for every go term per species
-  double ** go_scores =  (double**)mm_malloc(sizeof(double*)*species_count);
+  double ** go_scores =  (double**)mm_malloc(sizeof(double*)*(m_scores->species_count));
   // loop on species
-  for (i = 0; i < species_count; ++i) {
-    go_scores[i] = calculate_ranksum_pvalues(all_go_terms, go_map, motif_scores[i], shuffler, is_nmod);
+  for (species_index = 0; species_index < m_scores->species_count; ++species_index) {
+    go_scores[species_index] = calculate_ranksum_pvalues(go_ids, go_map, m_scores->species[species_index], shuffler, is_nmod);
   }
   // loop on go ids
-  for (i = 0; i < arraylst_size(all_go_terms); ++i) {
-    char *go_id = arraylst_get(i, all_go_terms);
+  for (node = rbtree_first(go_ids); node != NULL; node = rbtree_next(node)) {
+    //get the term and the load number
+    go_id = (char*)rbtree_key(node);
+    go_load_num = *((int*)rbtree_value(node));
     //calculate geometric mean
     double score = 1.0;
-    for (j = 0; j < species_count && score > 0; ++j) {
-      //Note: if the p value wasn't calculated it will be negative
-      score *= go_scores[j][i];
+    for (species_index = 0; species_index < m_scores->species_count && score > 0; ++species_index) {
+      //Note: if their was no information to calculate the p-value it will have been estimated to be 
+      //0.5 if it was a real sample or 
+      //drand48 if it was a null model sample (which will average out to 0.5 over many tests)
+      score *= go_scores[species_index][go_load_num];
     }
-    score = pow(score, 1.0 / species_count);// take nth root
+    score = pow(score, 1.0 / m_scores->species_count);// take nth root
     //add tuple
-    int gene_count = go_map[i].length;
+    int gene_count = go_map[go_load_num].length;
     if (is_nmod) {
       bins_add_bin_count(score, gene_count, bins);
     } else {
-      bins_add_bin_tuple(go_id, score, gene_count, bins);
+      bins_add_bin_tuple(go_load_num, go_id, score, gene_count, bins);
     }
   }
   // clean up
-  for (i = 0; i < species_count; ++i) {
-    free(go_scores[i]);
+  for (species_index = 0; species_index < m_scores->species_count; ++species_index) {
+    free(go_scores[species_index]);
   }
   free(go_scores);
+}
+
+/*
+ * integer comparison function
+ */
+int intcmp(const void *v1, const void *v2) {
+  int i1, i2;
+  i1 = *((int*)v1);
+  i2 = *((int*)v2);
+  if (i1 < i2) {
+    return -1;
+  } else if (i1 == i2) {
+    return 0;
+  } else {
+    return 1;
+  }
 }
 
 /**************************************************************
@@ -1225,12 +1381,14 @@ void calculate_scores_and_bin(
  *************************************************************/
 void calculate_qvalues_and_output(
     char *motif, 
+    char *logo,
     BINS_T *bins, 
-    HASH_TABLE goinfo_ht, 
     FILE *xml_output,
     BOOLEAN_T text_only,
     double q_threshold,
-    int species_count
+    SEQ_LIST_T* go_map, // map
+    AMA_LIST_T *seq_scores, // sequence scores for the last species
+    int best_genes_max // the maximum number of best genes to select, may have less selected
     ) 
 {
   assert(motif != NULL);
@@ -1245,28 +1403,18 @@ void calculate_qvalues_and_output(
     running_total = 0;
     for (j = 0; j < bin->tuple_count; j += num_dupes) {
       num_dupes = 0;
-      // if there is only one species the q-value can be calculated from the rst p-values
-      /*if (species_count == 1) { //FIXME disabled while a decision is made on the validity of this optimisation
+      do {
+        running_total += bin->tuples[j+num_dupes].counts;
         ++num_dupes;
-        result->go_id = bin->tuples[j].go_id;
+      } while (j+num_dupes < bin->tuple_count && bin->tuples[j].gomo_score == bin->tuples[j+num_dupes].gomo_score);
+      double empirical_pvalue  = (double)(max(running_total, 1)) / (double) (bin->total_counts + 1);
+      for (k = 0; k < num_dupes; ++k) { 
+        result->term_load_num = bin->tuples[j+k].term_load_num;
+        result->term_id = bin->tuples[j+k].term_id;
         result->gomo_score = bin->tuples[j].gomo_score;
-        result->empirical_pvalue = bin->tuples[j].gomo_score; // not really an empirical pvalue
+        result->empirical_pvalue = empirical_pvalue; 
         ++result;
-      } else {*/
-        // check if any of the next tuples have duplicate scores
-        // as we will need to include them in this step
-        do {
-          running_total += bin->tuples[j+num_dupes].counts;
-          ++num_dupes;
-        } while (j+num_dupes < bin->tuple_count && bin->tuples[j].gomo_score == bin->tuples[j+num_dupes].gomo_score);
-        double empirical_pvalue  = (double)(max(running_total, 1)) / (double) (bin->total_counts + 1);
-        for (k = 0; k < num_dupes; ++k) { 
-          result->go_id = bin->tuples[j+k].go_id;
-          result->gomo_score = bin->tuples[j].gomo_score;
-          result->empirical_pvalue = empirical_pvalue; 
-          ++result;
-        }
-      //} //FIXME disabled while a decision is made on the validity of this optimisation
+      }
     }
   }
   qsort(results, bins->total_tuples, sizeof(GOMO_RESULT_T), gomo_result_cmp); 
@@ -1285,22 +1433,47 @@ void calculate_qvalues_and_output(
       bins->total_tuples,
       score_array);
   //output motif's results to xml
-  if (!text_only) fprintf(xml_output,"\t<motif id=\"%s\">\n", motif);
+  if (!text_only) {
+    fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", motif, seq_scores->length);
+    if (logo) fprintf(xml_output," logo=\"%s\"", logo);
+    fprintf(xml_output,">\n");
+  }
   for (i = 0; i < bins->total_tuples; ++i) {
-    char *go_id = results[i].go_id;
+    SEQ_LIST_T *go_term_genes = go_map+(results[i].term_load_num);
+    char *term_id = results[i].term_id;
     double score = results[i].gomo_score;
     double pvalue = results[i].empirical_pvalue;
     double qvalue = get_array_item(i, score_array);
+    int annotated = go_term_genes->length;
 
     if (qvalue > q_threshold) break;
 
     if (text_only) {
       fprintf(stdout, "%s\t%s\t%1.3e\t%1.3e\t%1.3e\n",
-          motif, go_id, score, pvalue, qvalue);
+          motif, term_id, score, pvalue, qvalue);
     } else {
-      char *go_desc = ((GOINFO_T*)hash_get_entry_value(hash_lookup_str(go_id, goinfo_ht)))->desc;
-      fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" pvalue=\"%1.3e\" qvalue=\"%1.3e\"\n\t\t\t\tdescription=\"%s\"/>\n",
-          go_id, score, pvalue, qvalue, go_desc);
+      fprintf(xml_output,"\t\t<goterm id=\"%s\" score=\"%1.3e\" pvalue=\"%1.3e\" qvalue=\"%1.3e\" annotated=\"%d\" group=\"\" "
+          "nabove=\"\" nbelow=\"\" implied=\"u\"\n"
+          "\t\t\t\tname=\"\"",
+          term_id, score, pvalue, qvalue, annotated);
+      if (best_genes_max > 0) {
+        int genes_found = 0;
+        int target = min(best_genes_max, annotated);
+        fprintf(xml_output, ">\n");
+        //sort the go map for this gene
+        qsort(go_term_genes->seq_load_nums, go_term_genes->length, sizeof(int), intcmp);
+        //scan down the list for the primary species and find the best genes until we reach max
+        for (j = 0; j < seq_scores->length; ++j) {
+          AMA_SCORE_T *score = seq_scores->list+j;
+          if (binary_search(&(score->seq_load_num), go_term_genes->seq_load_nums, go_term_genes->length, sizeof(int), intcmp) >= 0) {
+            fprintf(xml_output, "\t\t\t<gene id=\"%s\" rank=\"%d\" />\n", score->seq_id, j+1);
+            if (++genes_found >= target) break;
+          }
+        }
+        fprintf(xml_output, "\t\t</goterm>\n");
+      } else {
+        fprintf(xml_output, "/>\n");
+      }
     }
   }
   if (!text_only) fprintf(xml_output,"\t</motif>\n");
@@ -1364,38 +1537,44 @@ double parse_double(char *str, char *no_conversion_msg, char *partial_conversion
 void process_cmd_line(
     int argc, 
     char *argv[], 
-    char **output_dirname, 
+    char **out_dir, 
     BOOLEAN_T *clobber, 
     BOOLEAN_T *text_only,
-    ARRAYLST_T **selected_motifs, 
+    ARRAYLST_T **filter_motifs, 
     BOOLEAN_T *use_E_values, 
     double *score_E_thresh,
     int *shuffle_scores,
     int *min_gene_count,
     double *q_threshold,
-    char ** go_map_file,
-    ARRAYLST_T **ama_files
+    char ** map_path,
+    char ** dag_path,
+    char ** imgs_path,
+    ARRAYLST_T **ama_paths
   ) 
 {
   // set defaults
-  *output_dirname = default_output_dirname;
+  *out_dir = default_out_dir;
   *clobber = TRUE;
   *text_only = FALSE;
-  *selected_motifs = NULL;
+  *filter_motifs = NULL;
   *use_E_values = TRUE;
   *score_E_thresh = 0.0;
   *shuffle_scores = DEFAULT_SHUFFLES;
   *min_gene_count = DEFAULT_MIN_GENE_COUNT;
   *q_threshold = DEFAULT_Q_VALUE_THRESHOLD;
+  *dag_path = NULL;
+  *imgs_path = NULL;
 
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 11;
+  const int num_options = 13;
   cmdoption const motif_scan_options[] = {
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
+    {"dag", REQUIRED_VALUE},
+    {"images", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"shuffle_scores", REQUIRED_VALUE},
     {"motif",REQUIRED_VALUE},
@@ -1416,6 +1595,8 @@ void process_cmd_line(
     "   Options:\n"
     "     --o <output dir>\t\t"         "Name of the directory for output. Will not replacing an existing directory.\n"
     "     --oc <output dir>\t\t"        "Name of the directory for output. Will replace an existing directory. (default='gomo_out')\n"
+    "     --dag <GO DAG>\t\t"           "Path to the optional Gene Ontology DAG to be used for highlighting the specific terms in the gomo xml output.\n"
+    "     --images <images dir>\t"      "Path to the directory containing the motif images from meme or the meme2images tool.\n"
     "     --text\t\t\t"                 "FLAG Output in tab separated values format to standard out. Will not create a output directory or files.\n"
     "     --motif <id>\t\t"             "Limit results to specified motif. Option may be repeated with additional motifs. (default=all)\n"
     "     --shuffle_scores <n>\t"       "Generate empirical nulls by shuffling the sequence = score assignment. Repeat n times. (default=10)\n"
@@ -1448,23 +1629,31 @@ void process_cmd_line(
     }
     //output directory if not already
     if (strcmp(option_name, "o") == 0) {
-      *output_dirname = option_value;
+      *out_dir = option_value;
       *clobber = FALSE;
     }
     //output to directory always
     else if (strcmp(option_name, "oc") == 0) {
-      *output_dirname = option_value;
+      *out_dir = option_value;
       *clobber = TRUE;
+    }
+    // dag
+    else if (strcmp(option_name, "dag") == 0) {
+      *dag_path = option_value;
+    }
+    // motif images
+    else if (strcmp(option_name, "images") == 0) {
+      *imgs_path = option_value;
     }
     else if (strcmp(option_name, "text") == 0) {
       *text_only = TRUE;  
     }
     //only calculate for selected motifs
     else if (strcmp(option_name, "motif") == 0) {
-      if (*selected_motifs == NULL) {
-        *selected_motifs = arraylst_create();
+      if (*filter_motifs == NULL) {
+        *filter_motifs = arraylst_create();
       }
-      arraylst_add(option_value, *selected_motifs);
+      arraylst_add(option_value, *filter_motifs);
     }
     //shuffle the ama sequence ids n times
     else if (strcmp(option_name, "shuffle_scores") == 0) {
@@ -1564,8 +1753,8 @@ void process_cmd_line(
   }
 
   // if we had any motifs then sort them
-  if (*selected_motifs != NULL) {
-    arraylst_qsort(arraylst_compar_txt, *selected_motifs);
+  if (*filter_motifs != NULL) {
+    arraylst_qsort(arraylst_compar_txt, *filter_motifs);
   }
 
   // Must have go-map directory and at least one scoring file
@@ -1574,64 +1763,190 @@ void process_cmd_line(
     exit(EXIT_FAILURE);
   }
 
-  *go_map_file = argv[option_index++];
+  *map_path = argv[option_index++];
 
-  if (!file_exists(*go_map_file)) {
-    die("GO map file \"%s\" does not exist.\n", *go_map_file);
+  if (!file_exists(*map_path)) {
+    die("GO map file \"%s\" does not exist.\n", *map_path);
   }
 
-  *ama_files = arraylst_create();
+  *ama_paths = arraylst_create();
   while (option_index < argc) { 
     char *score_file = argv[option_index++];
     if (!file_exists(score_file)) {
       die("Scoring file \"%s\" does not exist.\n", score_file);
     }
-    arraylst_add(score_file,*ama_files);
+    arraylst_add(score_file,*ama_paths);
   }
 }
 
+/*
+ * duplicate_file
+ * copies the source file to the destination file
+ */
+BOOLEAN_T duplicate_file(const char *source_file, const char *dest_file, BOOLEAN_T warn) {
+  BUF_T *buffer;
+  FILE *fp_in, *fp_out;
+
+  fp_in = fopen(source_file, "r");
+  if (fp_in == NULL) {
+    if (warn)
+      fprintf(stderr, "Unable to open source file \"%s\" for duplicating to \"%s\", error given as %s\n", 
+          source_file, dest_file, strerror(errno));
+    return FALSE;
+  }
+
+  fp_out = fopen(dest_file, "w");
+  if (fp_out == NULL) {
+    if (warn)
+      fprintf(stderr, "Unable to open destination file \"%s\" for duplication of \"%s\", error given as %s\n", 
+          dest_file, source_file, strerror(errno));
+    return FALSE;
+  }
+
+  buffer = buf_create(100);
+
+  while (!feof(fp_in)) {
+    buf_fread(buffer, fp_in);
+    if (ferror(fp_in)) {
+      if (warn)
+        fprintf(stderr, "Unable to read data from source file \"%s\" for duplication to \"%s\", error given as %s\n", 
+            source_file, dest_file, strerror(ferror(fp_in)));
+      fclose(fp_out);
+      fclose(fp_in);
+      buf_destroy(buffer);
+      return FALSE;
+    }
+    buf_flip(buffer);
+    buf_fwrite(buffer, fp_out);
+    if (ferror(fp_out)) {
+      if (warn)
+        fprintf(stderr, "Unable to write data to destination file \"%s\" for duplication of \"%s\", error given as %s\n", 
+            dest_file, source_file, strerror(ferror(fp_out)));
+      fclose(fp_in);
+      fclose(fp_out);
+      buf_destroy(buffer);
+      return FALSE;
+    }
+    buf_compact(buffer);
+  }
+  if (fclose(fp_in)) {
+    if (warn)
+      fprintf(stderr, "Source file \"%s\" closed badly, error given as %s\n", source_file, strerror(errno));
+    fclose(fp_out);
+    buf_destroy(buffer);
+    return FALSE;
+  }
+  buf_flip(buffer);
+  while (buf_remaining(buffer)) {
+    buf_fwrite(buffer, fp_out);
+    if (ferror(fp_out)) {
+      if (warn)
+        fprintf(stderr, "Unable to write data to destination file \"%s\" for duplication of \"%s\", error given as %s\n", 
+            dest_file, source_file, strerror(ferror(fp_out)));
+      fclose(fp_out);
+      buf_destroy(buffer);
+      return FALSE;
+    }
+  }
+  buf_destroy(buffer);
+  if (fclose(fp_out)) {
+    if (warn)
+      fprintf(stderr, "Destination file \"%s\" closed badly, error given as %s\n", dest_file, strerror(errno));
+    return FALSE;
+  }
+  return TRUE; 
+}
+
+/*
+ * clone_file
+ * copy a file from one place to another
+ */
+BOOLEAN_T clone_file(const char *src_dir, const char *src_file, const char *dest_dir, const char *dest_file) {
+  BOOLEAN_T success;
+  char *src_path, *dest_path;
+  src_path = make_path_to_file(src_dir, src_file);
+  dest_path = make_path_to_file(dest_dir, dest_file);
+  success = FALSE;
+  if (file_exists(src_path)) {
+    if (!duplicate_file(src_path, dest_path, TRUE)) {
+      exit(1);
+    }
+    success = TRUE;
+  } else if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Missing file \"%s\"\n", src_path);
+  }
+  free(src_path);
+  free(dest_path);
+  return success;
+}
+
+/*
+ * Generates the name of a logo that would match a motif
+ * Caller is responsible for freeing memory.
+ */
+char* generate_logo_name(const char *motif_name) {
+  char *output, *output_ptr;
+  size_t i, prefix_len, motif_len, suffix_len, len;
+  prefix_len = strlen(LOGO_PREFIX);
+  motif_len = strlen(motif_name);
+  suffix_len = strlen(LOGO_SUFFIX);
+  len = prefix_len + motif_len + suffix_len + 1;
+  output = (char*)mm_malloc(sizeof(char)*len);
+  strncpy(output, LOGO_PREFIX, len);
+  output_ptr = output+prefix_len;
+  for (i = 0; i < motif_len; ++output_ptr, ++i) {
+    if ((motif_name[i] >= 'a' && motif_name[i] <= 'z') ||
+        (motif_name[i] >= 'A' && motif_name[i] <= 'Z') ||
+        (motif_name[i] >= '0' && motif_name[i] <= '9') ||
+        motif_name[i] == '_') {
+      *output_ptr = motif_name[i];
+    } else {
+      *output_ptr = '_';
+    }
+  }
+  strncpy(output+(prefix_len + motif_len), LOGO_SUFFIX, len - (prefix_len + motif_len));
+  output[prefix_len + motif_len + suffix_len] = '\0';
+  return output;
+}
 
 /*************************************************************************
  * Entry point for gomo
  *************************************************************************/
 int main(int argc, char *argv[]) 
 {
-  int i, j, shuffle_scores, min_gene_count, gomap_seq_count, species_count, status_update_iter;
+  int i, j, shuffle_scores, min_gene_count, map_seq_count;
   double score_E_thresh, q_threshold;
-  char *output_dirname, *go_map_file, *xml_path;
+  char *out_dir, *map_path, *xml_path, *res_dir, *dag_path, *imgs_dir, *gene_url, *motif, *logo;
   BOOLEAN_T clobber, text_only, use_Evalues;
-  ARRAYLST_T *selected_motifs, *ama_files, *goinfo_keys, *seqid_keys;
-  HASH_TABLE seqid_ht, goinfo_ht, motif_ht;
-  HASH_TABLE_ENTRY *he;
-  SEQ_LIST_T *gomap;
-  LINKLST_T *motif_ll;
-  LINK_T *link;
+  RBTREE_T *go_ids, *seq_ids, *motifs;
+  RBNODE_T *node;
+  ARRAYLST_T *filter_motifs, *ama_paths;
+  SEQ_LIST_T *map;
   SHUFFLER_T *shuffler;
-  FILE *xml_output;
+  BINS_T *bins;
+  AMA_GROUP_T *m_scores;
+  FILE *xml_fp;
   clock_t c0, c1;
 
   process_cmd_line(
       argc, 
       argv,
-      &output_dirname,
+      &out_dir,
       &clobber,
       &text_only,
-      &selected_motifs,
+      &filter_motifs,
       &use_Evalues,
       &score_E_thresh,
       &shuffle_scores,
       &min_gene_count,
       &q_threshold,
-      &go_map_file,
-      &ama_files
+      &map_path,
+      &dag_path,
+      &imgs_dir,
+      &ama_paths
     );
 
-  if (status) fprintf(stderr, "Starting\n");
-
-  species_count = arraylst_size(ama_files);
-
-  // how often to output a status message when shuffling
-  status_update_iter = min(50, max(10, shuffle_scores / 10));
+  DISPLAY_STATUS("Starting %s\n", program_name);
 
   set_alphabet(verbosity, "ACGT");
 
@@ -1642,87 +1957,124 @@ int main(int argc, char *argv[])
   srand(0);
   srand48(0);
 
-  // load all ids for go terms and sequences, additionally load descriptions for go terms 
-  load_unique_ids(go_map_file, &goinfo_keys, &goinfo_ht, &seqid_keys, &seqid_ht, min_gene_count);
-  gomap_seq_count = arraylst_size(seqid_keys);
-
-  // load the go map
-  gomap = load_go_map(go_map_file, goinfo_ht, seqid_ht, min_gene_count);
+  // load all ids for go terms and sequences
+  map = load_map(map_path, min_gene_count, &gene_url, &go_ids, &seq_ids); 
+  map_seq_count = rbtree_size(seq_ids);
 
   // load ama scores
-  load_ama_scores(ama_files, seqid_ht, seqid_keys, use_Evalues, score_E_thresh, selected_motifs, &motif_ht, &motif_ll);
+  load_ama_scores(ama_paths, use_Evalues, score_E_thresh, filter_motifs, seq_ids, &motifs);
 
   // create shuffler
-  shuffler = shuffler_create(gomap_seq_count, arraylst_size(seqid_keys));
+  shuffler = shuffler_create(map_seq_count, rbtree_size(seq_ids));
   
   if (!text_only) {
     // configure output
-    if (create_output_directory(output_dirname, clobber, (verbosity >= NORMAL_VERBOSE))) {
+    if (create_output_directory(out_dir, clobber, (verbosity >= NORMAL_VERBOSE))) {
       // Failed to create output directory.
       exit(1);
     }
+    //create the resource subdirectory
+    res_dir = make_path_to_file(out_dir, RES_DIRNAME);
+    if (create_output_directory(res_dir, clobber, (verbosity >= NORMAL_VERBOSE))) {
+      // Failed to create resource directory
+      exit(1);
+    }
+    //copy the question mark image
+    clone_file(ETC_DIR, HELP_IMG, res_dir, HELP_IMG);
     // Create the name of the text output file
     // "<dir>/XML_FILENAME" and open it for writing
-    xml_path = make_path_to_file(output_dirname, XML_FILENAME);
-    xml_output = fopen(xml_path, "w");
+    xml_path = make_path_to_file(out_dir, XML_FILENAME);
+    xml_fp = fopen(xml_path, "w");
 
     //start output
-    start_xml_output(xml_output, argc, argv, go_map_file, ama_files, 
-        output_dirname, clobber, text_only, use_Evalues, score_E_thresh, 
-        min_gene_count, selected_motifs, shuffle_scores, q_threshold);
+    start_xml_output(xml_fp, argc, argv, map_path, ama_paths, 
+        out_dir, clobber, text_only, use_Evalues, score_E_thresh, 
+        min_gene_count, filter_motifs, shuffle_scores, q_threshold, 
+        gene_url);
   } else {
     xml_path = NULL;
-    xml_output = NULL;
+    xml_fp = NULL;
+    res_dir = NULL;
   }
 
+  logo = NULL;
+
   //Loop on motifs
-  for (i = 1, link = linklst_first(motif_ll); link != NULL; ++i, link = link_next(link)) {
-    char *motif;
-    BINS_T *bins;
-    AMA_LIST_T **motif_scores;
+  for (i = 1, node = rbtree_first(motifs); node != NULL; ++i, node = rbtree_next(node)) {
+    motif = rbtree_key(node);
+    m_scores = (AMA_GROUP_T*)rbtree_value(node);
+    
+    DISPLAY_STATUS("Processing motif %s # %d of %d \n", motif, i, rbtree_size(motifs));
+
+    if (imgs_dir) {
+      logo = generate_logo_name(motif);
+      //try to copy the logo
+      clone_file(imgs_dir, logo, res_dir, logo);
+    }
 
     // create one all inclusive bin 
     bins = bins_create(0, NULL);
-
-    motif = link_item(link);
-    motif_scores = (AMA_LIST_T**)hash_get_entry_value(hash_lookup_str(motif, motif_ht)); 
-    
-    if (status) fprintf(stderr, "Processing motif %s # %d of %d \n", motif, i, linklst_size(motif_ll));
     
     shuffler_identity(shuffler);
-    calculate_scores_and_bin(goinfo_keys, gomap, motif_scores, species_count, FALSE, shuffler, bins);
+    calculate_scores_and_bin(go_ids, map, m_scores, FALSE, shuffler, bins);
     bins_sort(bins);
 
-    //if (species_count >= 2) { //FIXME disabled while a decision is made on the validity of this optimisation
-      if (status) fprintf(stderr, "Starting generation of null model scores\n");
-      for (j = 1; j <= shuffle_scores; ++j) {
-        shuffler_shuffle(shuffler);
-        calculate_scores_and_bin(goinfo_keys, gomap, motif_scores, species_count, TRUE, shuffler, bins);
-        if (status && (j % status_update_iter) == 0) {
-          fprintf(stderr, "Generated %d%%\n", (int)(((double)j / (double)shuffle_scores) * 100.0));
-        }
-      }
-    //} //FIXME disabled while a decision is made on the validity of this optimisation
+    DISPLAY_STATUS("Generating null model scores for motif %s \n", motif);
+    
+    for (j = 1; j <= shuffle_scores; ++j) {
+      shuffler_shuffle(shuffler);
+      calculate_scores_and_bin(go_ids, map, m_scores, TRUE, shuffler, bins);
+      SKIPABLE_STATUS("Generated %d%%\n", (int)(((double)j / (double)shuffle_scores) * 100.0));  
+    }
     // calculate and output with qvalues
-    calculate_qvalues_and_output(motif, bins, goinfo_ht, xml_output, text_only, q_threshold, species_count);
+    calculate_qvalues_and_output(motif, logo, bins, xml_fp, text_only, q_threshold, map, m_scores->species[0], 10);
     // clean up
     bins_destroy(bins);
+    if (logo) free(logo);
   }
 
   if (!text_only) {
     // finish output
-    fprintf(xml_output,"</gomo>\n");
-    fclose(xml_output);
+    fprintf(xml_fp,"</gomo>\n");
+    fclose(xml_fp);
   }
 
-  if (status) fprintf(stderr, "Finished \n");
+  DISPLAY_STATUS("Finished %s \n", program_name);
 
+  /***************************************************************************
+   * clean up
+   **************************************************************************/
+  // destroy go map
+  for (i = 0; i < rbtree_size(go_ids); ++i) {
+      free(map[i].seq_load_nums);
+  }
+  free(map);
+  // destroy motifs
+  rbtree_destroy(motifs);
+  //destroy shuffler
+  shuffler_destroy(shuffler);
+  //destroy go terms and sequences
+  rbtree_destroy(go_ids);
+  rbtree_destroy(seq_ids);
+  //destroy file lists
+  arraylst_destroy(ama_paths);
+  
+  if (filter_motifs != NULL) arraylst_destroy(filter_motifs);
+
+  /***************************************************************************
+   *  post processing of xml
+   **************************************************************************/
   if (!text_only) {
+    if (dag_path) {
+      GODAG_T *godag = load_go_dag(dag_path);
+      rewrite_gomo_xml(out_dir, xml_path, godag); 
+      destroy_go_dag(godag);
+    }
     // html files become to big for non-constrainted q-values
     if (q_threshold <= 0.5) {
       char *stylesheet_path, *html_path;
       stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
-      html_path = make_path_to_file(output_dirname, HTML_FILENAME);
+      html_path = make_path_to_file(out_dir, HTML_FILENAME);
       if (file_exists(stylesheet_path)) {
         print_xml_filename_to_filename_using_stylesheet(
             xml_path,         /* path to XML input file IN */
@@ -1741,6 +2093,8 @@ int main(int argc, char *argv[])
         fprintf(stderr, "Warning: Reporting threshold for q-value (%g) is too permissive to allow HTML output due to size and memory constraints.\n",
             q_threshold);
     }
+    free(xml_path);
+    free(res_dir);
   }
 
   // measure time
@@ -1750,55 +2104,6 @@ int main(int argc, char *argv[])
  	  fprintf(stderr,"elapsed CPU time:        %f seconds\n", (float) (c1 - c0)/CLOCKS_PER_SEC);
   }
 
-  // clean up
-  if (!text_only) free(xml_path);
-  // destroy go map
-  for (i = 0; i < arraylst_size(goinfo_keys); ++i) {
-      free(gomap[i].seqnums);
-  }
-  free(gomap);
-  // destroy motifs
-  for (link = linklst_first(motif_ll); link != NULL; link = link_next(link)) {
-    char *motif = link_item(link);
-    if ((he = hash_lookup_str(motif, motif_ht)) != NULL) {
-      AMA_LIST_T **motif_scores = (AMA_LIST_T**)hash_get_entry_value(he); 
-      for (i = 0; i < species_count; ++i) {
-        destroy_ama_score_list(motif_scores[i]);
-      }
-      free(motif_scores);
-    } else {
-      fprintf(stderr, "Warning, cleanup expected hash entry for %s in motif_ht\n", motif);
-    }
-    free(motif);
-  }
-  //destroy shuffler
-  shuffler_destroy(shuffler);
-  //destroy go terms and sequences
-  for (i = 0; i <  arraylst_size(goinfo_keys); ++i) {
-    if ((he = hash_lookup_str(arraylst_get(i, goinfo_keys), goinfo_ht)) != NULL) {
-        GOINFO_T *info = (GOINFO_T*)hash_get_entry_value(he);
-        free(info->desc);
-        free(info);
-    } else {
-      fprintf(stderr, "Warning, cleanup expected hash entry for %s in goinfo_ht\n", (char*)arraylst_get(i, goinfo_keys));
-    }
-  }
-  for (i = 0; i <  arraylst_size(seqid_keys); ++i) {
-    if ((he = hash_lookup_str(arraylst_get(i, seqid_keys), seqid_ht)) != NULL) {
-        int *seqno = (int*)hash_get_entry_value(he);
-        free(seqno);
-    } else {
-      fprintf(stderr, "Warning, cleanup expected hash entry for %s in seqid_ht\n", (char*)arraylst_get(i, seqid_keys));
-    }
-  }
-  arraylst_destroy(seqid_keys);
-  hash_destroy(seqid_ht);
-  arraylst_destroy(goinfo_keys);
-  hash_destroy(goinfo_ht);
-  //destroy file lists
-  arraylst_destroy(ama_files);
-  
-  if (selected_motifs != NULL) arraylst_destroy(selected_motifs);
   return(0);
 }
 

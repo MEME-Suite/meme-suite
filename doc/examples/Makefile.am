@@ -31,7 +31,9 @@ EXAMPLES = \
   sample-glam2-aln.protein \
   sample-motif.dna \
   sample-dna-motif.meme-io \
-  sample-protein-motif.meme-io
+  sample-dna-motif.mast-io \
+  sample-protein-motif.meme-io \
+  sample-protein-motif.mast-io
 
 if WEBSITE
 exdir = $(WEBDIR)/examples

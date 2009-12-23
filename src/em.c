@@ -48,7 +48,7 @@ extern void em(
   DATASET *dataset 		/* the dataset */
 )
 {
-  MTYPE mtype = model->mtype;		/* type of model */
+  MOTYPE mtype = model->mtype;		/* type of model */
   int max_w = model->w;			/* width of motif */
   int alength = dataset->alength;	/* length of alphabet */
   PRIORS *priors = dataset->priors;	/* the priors */

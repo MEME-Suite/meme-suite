@@ -41,6 +41,8 @@ MEME_IMAGES = \
   memesuite.png \
   memesuite.eps \
   memesuite.fig \
+  memesuite_icon.png\
+  memesuite_icon.ico\
   meta-meme.gif \
   minus.gif \
   minusbottom.gif \

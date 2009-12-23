@@ -312,11 +312,13 @@ RDB_MATRIX_T* read_rdb_matrix
   col_names = new_string_list();
 
   /* Read the first row. */
-  (void) read_one_row(infile, MAX_ROW, one_row);
+  if (read_one_row(infile, MAX_ROW, one_row) == NULL || one_row[0] == '\0')
+    die("No data in background file\n");
 
   /* Keep reading till we get past the comments. */
   while (is_comment(one_row)) {
-    (void) read_one_row(infile, MAX_ROW, one_row);
+    if (read_one_row(infile, MAX_ROW, one_row) == NULL || one_row[0] == '\0')
+      die("Nothing but commments in background file\n");
   }
     
   // Read and store the names of the columns and the corner string.
@@ -374,6 +376,8 @@ RDB_MATRIX_T* read_rdb_matrix
     while (is_comment(one_row)) {
       if (read_one_row(infile, MAX_ROW, one_row) == NULL) break;
     }
+    //need to test if we actually have something
+    if (one_row[0] == '\0') break;
 
     /* Read the row name and store it. */
     string_ptr = strtok(one_row, sep);

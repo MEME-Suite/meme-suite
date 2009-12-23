@@ -3,18 +3,6 @@
 ## $Id: mast-input.html 2562 2008-04-17 21:39:56Z cegrant $
 ##
 ## $Log$
-## Revision 1.2  2006/03/07 23:30:20  nadya
-## merge branches v3_5_1 and v3_5_2 back to the trunk
-##
-## Revision 1.1.1.1.6.2  2006/02/23 00:23:47  nadya
-## close tags
-##
-## Revision 1.1.1.1.6.1  2006/02/22 20:49:02  nadya
-## enabling styling with js and css
-##
-## Revision 1.1.1.1  2005/07/31 20:14:46  nadya
-## Importing from meme-3.0.14, and adding configure/make
-##
 ##
 -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
@@ -25,6 +13,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>MAST - Input</title>
     <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" type="images/x-icon" href="images/memesuite_icon.ico">
   </head>
   <body class="body">
     <table class="maintable">
@@ -52,14 +41,11 @@
             <li><b>motifs</b><br />
             This is the name of a file on your computer that contains one
             or more of motifs that characterize a group of related sequences.
-            This can be the name of a file that contains the results of a
-            <a href="meme-intro.html"><b>MEME</b></a> analysis, one or more
-            profiles in GCG format, or a motifs from any other source as long
-            as they are in the correct <a href=
-            "motif-format.html"><b>format</b>.</a> A "browse" button is
+            This will normally be the name of a file that contains the results of a
+            <a href="meme-intro.html"><b>MEME</b></a> analysis. If you wish to
+            use motifs from another source it must be first converted to a 
+            compatble <a href="doc/meme-format.html" >format</a>. A "browse" button is
             provided by MAST to help you locate the motif file you wish to use.
-            If you use profiles, the gap opening and extension penalties will
-            be ignored. 
             <li><b><a name="strands">treatment of reverse complement strands</a></b><br />
             MAST can automatically generate the reverse complement strand for
             each <b>nucleotide</b> sequence in the database and treat it in

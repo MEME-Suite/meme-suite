@@ -63,7 +63,7 @@ endif
 # Run MAST on output of MEME and the input sequences
 set bfile = ""
 if (-s uploaded_bfile) set bfile = " -bfile uploaded_bfile"
-if ($exe_status == 0) bin/mast ./meme.html $1 $bfile -nostatus -stdout > mast.html
+if ($exe_status == 0) bin/mast ./meme.html $1 $bfile -nostatus > mast.html
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`

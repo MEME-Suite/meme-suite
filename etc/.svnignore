@@ -2,6 +2,11 @@
 *.xml
 *.xsl
 .svnignore.old
+fasta_db.csv
+gomo_db.csv
 Makefile
 Makefile.in
 mast_db_names.csv
+motif_db.csv
+mast.doc
+meme.doc

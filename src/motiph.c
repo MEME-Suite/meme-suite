@@ -394,6 +394,7 @@ int main(int argc, char *argv[]) {
 		 meme_filename,
 		 bg_filename,
 		 pseudocount,
+     REQUIRE_PSPM,
 		 &num_motifs,
 		 motifs,
 		 &motif_occurrences,

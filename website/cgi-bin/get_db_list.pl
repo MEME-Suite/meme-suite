@@ -7,7 +7,7 @@
 # XMLHttpRequest to update a selection list of supported databases
 # on a web page.
 
-use lib qw(/home/tbailey/meme_svn/meme_4.1.0/INSTALLED/lib/perl);
+use lib qw(@PERLLIBDIR@);
 require "Utils.pm";                     # must come before "whines"
 use CGI qw/:standard/;
 use CGI::Carp qw(fatalsToBrowser set_message);
@@ -24,20 +24,30 @@ $is_motif_db = param('is_motif_db');
 my $dir = "@MEME_DIR@";	# Installation directory
 my $cgi = new CGI;
 
-# Open list of supported databases.
+# Open list of supported databases and read them in.
 my $result = open(DB_NAMES, "<$dir/etc/$csv_file"); 
-
-# Print desired contents (names or documentation)
 if (not $result) {
   print $cgi->header(-status=>'500 Internal Server Error');
   die "Unable to open the list of supported databases.\n";
-} else {
+}
+@DB_NAMES = <DB_NAMES>;
+close(DB_NAMES);
+$db_list_empty = (@DB_NAMES == 0);
+
+# create documentation if the databases haven't been installed
+if ($db_list_empty) {
   if ($doc) {
-    doc_print();
+    $DB_NAMES[0] = ",,,,</a>Click <a href=\"../doc/meme-install.html#$csv_file\">here</a> for database installation instructions.<a>,,,";
   } else {
-    list_print();
+    $DB_NAMES[0] = ",,,,Click on \"supported database\" for database installation instructions.,,,";
   }
-  close(DB_NAMES);
+}
+
+# Print desired contents (names or documentation)
+if ($doc) {
+  doc_print();
+} else {
+  list_print();
 }
 
 #
@@ -45,7 +55,7 @@ if (not $result) {
 #
 sub list_print {
   print "Content-type: text/plain\n\n";
-  while (<DB_NAMES>) {
+  foreach (@DB_NAMES) {
     next if (/^#/ || /^\s*$/);		# skip comments and whitespace
     chomp;
     my @fields = split /,/;
@@ -81,13 +91,10 @@ sub list_print {
 # Output the documentation on supported databases.
 # 
 sub doc_print {
-  # read in the file
-  my @lines = <DB_NAMES>; 
- 
   # get the number of separator lines
   my @categories = ();
   my @descriptions = ();
-  for $_ (@lines) {
+  for $_ (@DB_NAMES) {
     next if (/^#/ || !/\S/);		# skip comments and blank lines
     chomp;
     my @fields = split(/,/);
@@ -135,7 +142,7 @@ sub doc_print {
 
   $form .= make_form_header("$db_type1 Databases", "Documentation", $css, 0, $tab);
   $form .= doc_start_body(\@categories, \@descriptions, 1, $tab);
-  $form .= doc_add_dbs(\@lines, 8, $tab);
+  $form .= doc_add_dbs(\@DB_NAMES, 8, $tab);
   $form .= doc_finish_body(1, $tab);
   $form .= "</html>\n";
 

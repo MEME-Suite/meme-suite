@@ -146,8 +146,8 @@ extern void r2seq(
 */
 /***********************************************************************/
 extern char *get_blast_alphabet(
-  char *old_alph, 		/* old alphabet */
-  int *p[MAXASCII]		/* permutation and substitution matrix */
+  char *old_alph, 		/* old alphabet IN (but converted to uppercase) */
+  int *p[MAXASCII]		/* permutation and substitution matrix OUT */
 )
 {
   int i, j;

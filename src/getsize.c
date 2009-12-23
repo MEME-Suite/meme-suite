@@ -2,26 +2,13 @@
  * $Id$
  * 
  * $Log$
- * Revision 1.3.2.1  2006/01/13 02:34:43  twhitington
- * Replace hash.(c,h) with new and improved hash_table.(c,h).
- *
- * Revision 1.3  2005/12/15 05:32:10  tbailey
- * getsize.c: Change getsize behavior: unless -nd given, duplicate sequences are flagged
- *   and NOT counted.
- * meme-cs.h: remove some Architecture checks to fix Cygwin version
- *
- * Revision 1.2  2005/10/25 19:06:39  nadya
- * rm old macro for Header, all info is taken care of by Id and Log.
- *
- * Revision 1.1.1.1  2005/07/29 00:19:49  nadya
- * Importing from meme-3.0.14, and adding configure/make
  *
  */
 
 /***********************************************************************
 *								       *
-*	MEME++							       *
-*	Copyright 1994, The Regents of the University of California    *
+*	MEME
+*	Copyright 1994--2009, The Regents of the University of California    *
 *	Author: Timothy L. Bailey				       *
 *								       *
 ***********************************************************************/
@@ -70,9 +57,9 @@ extern int main(
   BOOLEAN xlate_dna = FALSE;		/* do not translate DNA */
   BOOLEAN print_codons = FALSE;		/* do not print codon usage */
   HASH_TABLE ht_seq_names;		/* hash of dataset seq names */
-  int codons[LDNAB][LDNAB][LDNAB];	/* counts of used codons */
-  int alphabet[6][MAXASCII];		/* counts of used letters (per frame) */
-  int total_res[6];			/* total letters per frame */
+  double codons[LDNAB][LDNAB][LDNAB];	/* counts of used codons */
+  double alphabet[6][MAXASCII];		/* counts of used letters (per frame) */
+  double total_res[6];			/* total letters per frame */
   char *letters = NULL;			/* string of used letters */
 
   /* set name of command */
@@ -223,8 +210,8 @@ extern int main(
     letters[j] = '\0';
 
     if (!bfile) {
-      printf("%d %ld %ld %10.1f %d %s\n", n_samples, min_slength, max_slength,
-        ((double) total_res[0])/n_samples, total_res[0], letters);
+      printf("%d %ld %ld %10.1f %.0f %s\n", n_samples, min_slength, max_slength,
+        total_res[0]/n_samples, total_res[0], letters);
     }
 
     /*
@@ -238,7 +225,8 @@ extern int main(
       for (i=0; alph_0[i]; i++) {			/* letter */
         int k = hash(alph_0[i]);
         double freq = tot ? alphabet[0][k]/tot : 0;
-	printf("%c  %11.8f\n", alph_0[i], freq);
+	//printf("%c  %11.8f\n", alph_0[i], freq);
+	printf("%c %.3e\n", alph_0[i], freq);
       } /* letters used */
     } /* bfile */
 
@@ -256,7 +244,7 @@ extern int main(
 	for (j=0; letters[j]; j++) {			/* letters used */
 	  char c = letters[j];				/* letter */
 	  int k = hash(c);				/* index */
-	  printf("  %11.8f /* %c */,\n",(double)alphabet[i][k]/total_res[i], c);
+	  printf("  %11.8f /* %c */,\n",alphabet[i][k]/total_res[i], c);
 	} /* letters used */
         printf("  };\n");
       } /* frame */
@@ -269,7 +257,7 @@ extern int main(
             for (k=0; k<alen; k++) {			/* pos 2 */
               char c1 = letters[i]; char c2 = letters[j]; char c3 = letters[k]; 
               printf("  %11.8f /* %c%c%c */,\n", 
-                (double)codons[i][j][k]/total_res[0], c1, c2, c3);
+                codons[i][j][k]/total_res[0], c1, c2, c3);
             } /* pos 2 */
           } /* pos 1 */
         } /* pos 0 */
@@ -291,7 +279,7 @@ extern int main(
           printf("%c", c);
         }
         for (i=0; i<nframes; i++) { 			/* frame */
-	  printf(" & %7.4f", (double)alphabet[i][k]/total_res[i]);
+	  printf(" & %7.4f", alphabet[i][k]/total_res[i]);
         } /* frame */
         printf(" \\\\\n");
       } /* letters used */

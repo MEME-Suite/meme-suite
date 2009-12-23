@@ -109,6 +109,45 @@ sub parse_source($) {
 
 }
 
+# check that files exist and are non-empty: file, file.bfile & file.nseqs
+sub check_file ($) {
+  my($dest) = @_;
+
+  my $bfile = $dest . ".bfile";
+  my $nseqs = $dest . ".nseqs";
+
+  my $file;
+  foreach $file ($dest, $bfile, $nseqs) {
+    if (-z $file) {
+      print("File $file is empty.\n");
+    } elsif (! -e $file) {
+      print("File $file does not exist.\n");
+    }
+  }
+} # checkfile
+
+# create the bfile and nseqs file for a given fasta file
+sub create_bfile_and_nseqs ($$$) {
+  my ($dest, $type, $check) = @_;
+  my $file;
+
+  $file = $dest . ".nseqs";
+  if (!$check || (-z $file || (! -e $file))) {
+    print "Creating file $file.\n" if ($check);
+    `grep -c '^>' $dest > $file`;
+  }
+  $file = $dest . ".bfile";
+  if (!$check || (-z $file || (! -e $file))) {
+    print "Creating file $file.\n" if ($check);
+    if ($type eq "p") {
+      `@MEMEDIR@/bin/getsize -prot $dest > $file 2> /dev/null`;
+    } else {
+      `@MEMEDIR@/bin/getsize -dna $dest > $file 2> /dev/null`;
+    }
+  }
+} # create_bfile_and_nseqs
+
+
 # This subroutine updates a local file with a remote file from an FTP server.
 # If the local file already exists, and is writeable, it compares the 
 # modification timestamp of the local file with that of the remote file,
@@ -126,11 +165,12 @@ sub parse_source($) {
 # explanatory message. If the remote file was not downloaded because its 
 # modification timestamp matches that of the local destination file,
 # $error_status will be 0.
-sub update_file($$$) {
+sub update_file($$$$) {
 
   my $source = shift @_;
   my $dest = shift @_;
   my $type = shift @_;
+  my $check_only = shift @_;
 
   my $result;
   my $message = "";
@@ -138,6 +178,13 @@ sub update_file($$$) {
   my $downloaded_update = 0;
   my $mtime_for_remote_file = 0;
   my $tmp_file_name = "update_db.$$.tmp";
+
+  # just check that the file exists and isn't empty
+  if ($check_only) {
+    check_file($dest);
+    #create_bfile_and_nseqs($dest, $type, 1);
+    return($error_status, $message);
+  }
 
   # Break up the source string into its component pieces.
   (my $host, my $path, my $base_name, my $suffix) = parse_source($source);
@@ -154,7 +201,7 @@ sub update_file($$$) {
     $local_filename_exists = "yes";
     if (! -W $dest || ! -f $dest) {
       $error_status = 1;
-      $message = "Unable to write to $dest.";
+      $message = "Unable to write to $dest.\n";
     }
     elsif (-s $dest) {		# non-zero size
       # Get time stamp of local file
@@ -170,19 +217,19 @@ sub update_file($$$) {
 
     if (! $ftp) {			# connect succeeded
       $error_status = 1;
-      $message = "Unable to connect to $host.";
+      $message = "Unable to connect to $host.\n";
     } else {				# connect failed
       # Login to FTP server and set binary tranfer mode.
       $result = $ftp->login('anonymous','cegrant@u.washington.edu');
       if (! $result) {
         $error_status = 1;
-        $message = "Unable to login as anonymous on $host.";
+        $message = "Unable to login as anonymous on $host.\n";
       }
       if (! $error_status) {
         $result = $ftp->binary();
         if (! $result) {
           $error_status = 1;
-          $message = "Unable to set binary transfer mode on $host.";
+          $message = "Unable to set binary transfer mode on $host.\n";
         }
       }
 
@@ -191,7 +238,7 @@ sub update_file($$$) {
         $result = $ftp->cwd($path);
         if (! $result) {
           $error_status = 1;
-          $message = "Unable to cd to $path on $host.";
+          $message = "Unable to cd to $path on $host.\n";
         }
       }
 
@@ -227,7 +274,7 @@ sub update_file($$$) {
 		$result = system("zcat < $app_file_name >> $tmp_file_name");
 		if ($result) {
 		  $error_status = 1;
-		  $message = "Unable to expand compressed file $app_file_name into $tmp_file_name.";
+		  $message = "Unable to expand compressed file $app_file_name into $tmp_file_name.\n";
 		  unlink "$app_file_name";	# remove partially uncompressed file
 		}
 	      } else {				# not compressed
@@ -237,7 +284,7 @@ sub update_file($$$) {
 		  $result = system("cat $app_file_name >> $tmp_file_name");
 		  if ($result) {
 		    $error_status = 1;
-		    $message = "Unable to expand concatenate file $app_file_name onto $tmp_file_name.";
+		    $message = "Unable to expand concatenate file $app_file_name onto $tmp_file_name.\n";
 		    unlink "$app_file_name";	# remove app file
 		  }
                 }
@@ -245,7 +292,7 @@ sub update_file($$$) {
 	      unlink $app_file_name;		# done with this temp file
 	    } else {
 	      $error_status = 1;
-	      $message = "Unable to get $file from $path on $host.";
+	      $message = "Unable to get $file from $path on $host.\n";
 	      last;
             } # ftp->get
 	  }
@@ -254,7 +301,7 @@ sub update_file($$$) {
           $downloaded_update = 1 unless $error_status;
         } else {				# already up-to-date
           $error_status = 0;
-          $message = "Skipped: Local file $dest is up-to-date.";
+          $message = "Skipped: Local file $dest is up-to-date.\n\n";
         } # compare dates
       } # error_status ?
 
@@ -269,10 +316,10 @@ sub update_file($$$) {
       $result = rename "$tmp_file_name", $dest;
       if ($result == 0) {
 	$error_status = 1;
-	$message = "Unable to rename temporary file: $!\n";
+	$message = "Unable to rename temporary file: $!\n\n";
       } else {
 	$error_status = 0;
-	$message = "Updated $dest from $source.";
+	$message = "Updated $dest from $source.\n";
       }
     }
 
@@ -283,18 +330,14 @@ sub update_file($$$) {
     if ($error_status == 0) {
       utime time, $mtime_for_remote_file, $dest;
       chmod 0644, $dest;
-      `grep -c '^>' $dest > $dest.nseqs`;
-      if ($type eq "p") {
-        #`@MEMEDIR@/bin/fasta-get-markov -p < $dest > $dest.bfile 2> /dev/null`;
-        `@MEMEDIR@/bin/getsize -prot $dest > $dest.bfile 2> /dev/null`;
-      } else {
-        #`@MEMEDIR@/bin/fasta-get-markov -norc -m 5 < $dest > $dest.bfile 2> /dev/null`;
-        `@MEMEDIR@/bin/getsize -dna $dest > $dest.bfile 2> /dev/null`;
-      }
+      create_bfile_and_nseqs($dest, $type, 0);
     } else {
       # remove the temporary file if we failed
       unlink "$tmp_file_name";
     }
+
+    # create the auxiliary files if they are missing/empty
+    create_bfile_and_nseqs($dest, $type, 1);
 
   }
 
@@ -306,15 +349,27 @@ sub update_file($$$) {
 #
 # Download an upstream database from RSAT.
 #
-sub update_file_rsat ($$$$) {
-  my ($organism, $from, $to, $outfile) = @_;
+sub update_file_rsat ($$$$$$) {
+  my ($organism, $from, $to, $outfile, $check_only, $aux_only) = @_;
+
+  my $error_status = 0;
+  my $message = "";
+
+  # just check that the file exists and isn't empty
+  if ($check_only) {
+    check_file($outfile);
+    return($error_status, $message);
+  }
+
+  # just create the auxiliary files if they are missing/empty
+  if ($aux_only) {
+    create_bfile_and_nseqs($outfile, "n", 1);
+    return($error_status, $message);
+  }
 
   # Service call
   require MyInterfaces::RSATWebServices::RSATWSPortType;
   my $soap=MyInterfaces::RSATWebServices::RSATWSPortType->new();
-
-  my $error_status = 0;
-  my $message = "";
 
   my %args = (
     'output' => 'client',
@@ -348,10 +403,7 @@ sub update_file_rsat ($$$$) {
     close OUT;
     # make the file readable by all
     chmod 0644, $outfile;
-    # create a background file
-    `grep -c '^>' $outfile > $outfile.nseqs`;
-    # create an "nseqs" file
-    `@MEMEDIR@/bin/fasta-get-markov -norc < $outfile > $outfile.bfile 2> /dev/null`;
+    create_bfile_and_nseqs($outfile, "n", 0);
   }
 
  undef $soap;
@@ -368,8 +420,10 @@ my $PGM = $0;                   # name of program
 $PGM =~ s#.*/##;                # remove part up to last slash
 my $upstream = 0;
 my $noclobber = 0;
+my $check_only = 0;
 
 my $csv_file = 'fasta_db.csv';
+#my $csv_file = 'mast_db_names.csv';
 
 my $usage = <<USAGE;            # usage message
   USAGE:
@@ -379,6 +433,9 @@ my $usage = <<USAGE;            # usage message
 				DBs with names ending in "_upstream".
         -noclobber              don't clobber existing upstream DBs;
 				affects "_upstream" DBs only.
+	-check-only		don't update files--just check that all 
+				local files that would be downloaded 
+				exist and are non-zero
 
 	Reads the MEME database configuration file fasta_db.csv
 	(over the web) and downloads the listed sequence databases into 
@@ -413,6 +470,8 @@ to the RSATWS perl library to use -upstream.
     eval "use lib '$rsat_lib'";
   } elsif ($_ eq "-noclobber") {
     $noclobber = 1;
+  } elsif ($_ eq "-check-only") {
+    $check_only = 1;
   } else {
     print_usage("$usage", 1);
   }
@@ -464,7 +523,7 @@ foreach $_ (@lines) {
   my  $protein_url = $words[6];
   my  $nucleotide_url = $len == 8 ? $words[7] : "";
 
-  print STDERR "\nDB: $db_root\n";
+  print STDERR "\nDB: $db_root\n" unless ($check_only);
 
   # Download the file(s)
   my $error_status;
@@ -473,11 +532,11 @@ foreach $_ (@lines) {
   # protein
   if (uc $is_protein eq "YES") {
     my $outfile = "$db_root.aa";
-    ($error_status, $message) = update_file($protein_url, $outfile, "p");
+    ($error_status, $message) = update_file($protein_url, $outfile, "p", $check_only);
     if ($error_status) {
-      print STDERR "FAILED to update $outfile. $message\n";
+      print STDERR "FAILED to update $outfile. $message";
     } else {
-      print STDERR "$message\n";
+      print STDERR "$message";
     }
   }
 
@@ -489,22 +548,23 @@ foreach $_ (@lines) {
       my $organism = $1;
       # downloading upstream files as well?
       if ($upstream) {
-        # skip existing, non-empty files?
+        my $from = $protein_url;
+        my $to = $nucleotide_url;
+        # check and update only auxiliary files if sequence file exists and -noclobber
 	if ($noclobber && -e $outfile && -s $outfile) {
-	  $message = "Skipped: -noclobber given and non-empty '$outfile' exists.";
+	  ($error_status, $message) = update_file_rsat($organism, $from, $to, $outfile, $check_only, 1);
+	  $message = "Skipped: -noclobber given and non-empty '$outfile' exists.\n";
 	} else {
-	  my $from = $protein_url;
-	  my $to = $nucleotide_url;
-	  ($error_status, $message) = update_file_rsat($organism, $from, $to, $outfile);
+	  ($error_status, $message) = update_file_rsat($organism, $from, $to, $outfile, $check_only, 0);
         }
       } else {
-        $message = "Skipped: -upstream not given.";
+        $message = "Skipped: -upstream not given.\n";
       }
     } else {					# normal database
-      ($error_status, $message) = update_file($nucleotide_url, "$outfile", "n");
+      ($error_status, $message) = update_file($nucleotide_url, "$outfile", "n", $check_only);
     }
     if ($error_status) {
-      print STDERR "FAILED to update $outfile. $message\n";
+      print STDERR "FAILED to update $outfile. $message";
     } else {
       print STDERR "$message\n";
     }

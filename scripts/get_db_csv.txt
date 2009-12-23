@@ -114,6 +114,8 @@ if ($db eq "ENSEMBL") {
   $path = "genbank/genomes" unless $path;
   ($dna_template, $pep_template) = ("*.fna", "*.faa");
 } elsif ($db eq "UPSTREAM") {
+  $prot = 'no';
+  $short_only = "yes";
   $host = "rsat.scmbb.ulb.ac.be/rsat/web_services" unless $host;
 } elsif ($db ne "") {
   die("Unknown database type given with -db: $db\n");
@@ -177,7 +179,6 @@ if ($db ne "UPSTREAM") {		# use ftp
     }
   }
 } else {			# use RSAT web services
-  $prot = 'no';
   my $soap=MyInterfaces::RSATWebServices::RSATWSPortType->new();
   my $server = "http://$host";
   # get supported organisms

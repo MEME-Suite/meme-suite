@@ -5,6 +5,7 @@
   <head>
     <title>transfac2meme</title>
     <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
   </head>
   <body>
     <div id="main">
@@ -13,13 +14,13 @@
       <p><b>Usage:</b> <code>transfac2meme [options] &lt;matrix file&gt;</code></p>
       <p><b>Description:</b></p>
       <p>
-      Extract motifs from a transfac 'matrix.dat' file and print them in
+      Extract motifs from a TRANSFAC 'matrix.dat' file and print them in
       MEME Version 3.0 format.
       </p>
       <p>
       Counts are converted to frequencies using pseudo-counts determined by
       the backgoround frequencies and the total pseudocounts (see -bg and 
-      -pseudo, above).  The log-odds matrix uses the background frequencies
+      -pseudo, below).  The log-odds matrix uses the background frequencies
       in the denominator and is log base 2.
       </p>
       <p>
@@ -67,6 +68,10 @@
       <p><b>Output</b></p>
       <p>
       Writes MEME format to standard output.
+      </p>
+      <p><b>Sample Input</b></p>
+      <p>
+      <a href="transfac-format.html">TRANSFAC file format</a>
       </p>
     </div>
   </body>

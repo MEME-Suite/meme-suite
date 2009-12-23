@@ -12,6 +12,8 @@
 use Scalar::Util qw(looks_like_number);
 use strict;
 use Data::Dumper;
+use Cwd 'abs_path';
+use File::Basename;
 
 my $PGM = $0;      # name of program
 $PGM =~ s#.*/##;                # remove part up to last slash
@@ -38,10 +40,11 @@ $| = 1;        # flush after all prints
 $SIG{'INT'} = \&cleanup;  # interrupt handler
 # Note: so that interrupts work, always use for system calls:
 #   if ($status = system("$command")) {&cleanup($status)}
-
+my $script_loc = dirname(abs_path($0));
 # requires
 push(@INC, split(":", $ENV{'PATH'}));  # look in entire path
 push(@INC, "@BINDIR@"); # add in location of installed binaries
+push(@INC, $script_loc); # add in script directory
 require 'prior_utils.pl';
 
 my ($min_w, $max_w) = (4,20); # defaults

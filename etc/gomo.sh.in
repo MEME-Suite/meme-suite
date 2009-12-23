@@ -27,11 +27,25 @@ cat > index.html << HERE
 <html>
 <head>
 <title>GOMO Output</title>
+<style type="text/css">
+p {margin-left:50px}
+ul {margin-left:50px; padding-left:1em;}
+</style>
+<script type="text/javascript">
+  function show_details() {
+    document.getElementById('show').style.display = 'none';
+    document.getElementById('details').style.display = 'block';
+  }
+</script>
 </head>
 <body background="bkg.jpg">
 
 <hr>
 <h2>GOMO Job $jobid</h2>
+<div id="show" style="display:block;">
+  <p><a href="javascript:show_details()">Show Details</a></p>
+</div>
+<div id="details" style="display:none;">
 HERE
 
 # get input arguments
@@ -48,19 +62,15 @@ shift
 # set main db
 set main_db = $dbs[1]
 
-echo "<h2>Input</h2><blockquote><ul>" >> index.html
+echo "<h2>Input</h2><ul>" >> index.html
 echo "<li> <a href='motifs'>Motifs</a> (input file)</li>" >> index.html
 #foreach db ($dbs)
 #  echo "<li> database : $db </li>" >> index.html
 #end
-echo "</ul></blockquote><hr>" >> index.html
+echo "</ul><hr>" >> index.html
 
-echo "<h2>Command</h2><blockquote>" >> index.html
+echo "<h2>Command</h2>" >> index.html
 
-# set up the background file and number of sequences in 
-# the db file switches if those local files exist
-#
-set bfile = $main_db.bfile
 
 # set up go term to sequence mapping
 set gomap = $main_db.csv
@@ -69,11 +79,14 @@ set gomap = $main_db.csv
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
 
 # Run AMA
-echo "Scoring database sequences with given motifs using AMA <br>" >> index.html
+set start_time = `@MEMEDIR@/etc/timer.sh`
+echo "<p>Scoring database sequences with given motifs using AMA</p>" >> index.html
 echo "<ul>" >> index.html
 set i = 1
 set ama_files = ()
 foreach db ($dbs)
+  # set up the background file 
+  set bfile = $db.bfile
   #set ama_file = ama_$i.cisml; @ i++
   set ama_file = $db.cisml
   set ama_files = ($ama_files $ama_file)
@@ -82,16 +95,39 @@ foreach db ($dbs)
   set exe_status = $status
   if ($exe_status != 0) then
     rm -f $ama_file
-    goto cleanup
+    goto finish_ama
   endif
 end
+finish_ama:
 echo "</ul>" >> index.html
+echo "<p>(done in " >> index.html
+set time_msg = `@MEMEDIR@/etc/timer.sh $start_time`
+echo $time_msg >> index.html
+echo ")</p><br>" >> index.html
+if ($exe_status != 0) goto cleanup
+
+# Run meme2images on motifs to create logos
+set start_time = `@MEMEDIR@/etc/timer.sh`
+echo "<p>Creating motif logos using meme2images </p>" >> index.html
+echo "<ul><li>meme2images $motifs logos</li></ul>" >> index.html
+bin/meme2images $motifs logos
+set exe_status = $status
+echo "<p>(done in " >> index.html
+set time_msg = `@MEMEDIR@/etc/timer.sh $start_time`
+echo $time_msg >> index.html
+echo ")</p><br>" >> index.html
+if ($exe_status != 0) goto cleanup
 
 # Run GOMO on output of AMA and the go terms for the corresponding organism
-echo "Associating GO-terms using GOMO <br>" >> index.html
-echo "<ul><li>gomo $* --nostatus --verbosity 1 --oc . $gomap $ama_files</li></ul></blockquote><hr>" >> index.html
-bin/gomo $* --nostatus --verbosity 1 --oc . $db_path/$gomap $ama_files
+set start_time = `@MEMEDIR@/etc/timer.sh`
+echo "<p>Associating GO-terms using GOMO <br>" >> index.html
+echo "<ul><li>gomo $* --nostatus --verbosity 1 --oc . --dag go.dag $gomap $ama_files</li></ul>" >> index.html
+bin/gomo $* --nostatus --verbosity 1 --oc . --dag $db_path/go.dag --images logos $db_path/$gomap $ama_files
 set exe_status = $status
+echo "<p>(done in " >> index.html
+set time_msg = `@MEMEDIR@/etc/timer.sh $start_time`
+echo $time_msg >> index.html
+echo ")</p><hr>" >> index.html
 if ($exe_status != 0) goto cleanup
 
 # get the XSL file
@@ -101,6 +137,9 @@ cp @APPCONFIGDIR@/gomo.xsl .
 # come here on failure
 #
 cleanup:
+
+# get rid of the surplus logos
+rm -rf logos
 
 # unlink the db path
 rm $db_path
@@ -118,9 +157,10 @@ echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 #
 # finish the index file
 #
+echo "</div>" >> index.html
 # Results section
-if (-s gomo.xml || -s gomo.html || -s gomo_species0.txt || -s ama_1.cisml) then
-  echo "<h2>Results</h2><blockquote><ul>" >> index.html
+if (-s gomo.xml || -s gomo.html || -s ama_1.cisml) then
+  echo "<h2>Results</h2><ul>" >> index.html
   if (-s gomo.html) echo "<li> <a href='gomo.html'>GOMO output as HTML</a> </li>" >> index.html
   if (-s gomo.xml) echo "<li> <a href='gomo.xml'>GOMO output as XML</a> </li>" >> index.html
   if (-s gomo.xsl) echo "<li> <a href='gomo.xsl'>XSLT Stylsheet for converting GOMO XML to HTML.</a> </li>" >> index.html
@@ -132,15 +172,15 @@ if (-s gomo.xml || -s gomo.html || -s gomo_species0.txt || -s ama_1.cisml) then
       echo "<li> <a href='$ama_file.gz'>AMA output for $db as XML (gzip compressed)</a> </li>" >> index.html
     endif
   end
-  echo "</ul></blockquote><hr>" >> index.html
+  echo "</ul><hr>" >> index.html
 endif 
 
 # Messages section
 if (-s stdout.txt || -s stderr.txt) then
-  echo "<h2>Messages</h2><blockquote><ul>" >> index.html
-#  if (-s stdout.txt) echo "<li><a href='stdout.txt'>Processing Messages</a></li>" >> index.html
-  if (-s stderr.txt) echo "<li><a href='stderr.txt'>Processing Messages</a></li>" >> index.html
-  echo "</ul></blockquote><hr>" >> index.html
+  echo "<h2>Messages</h2><ul>" >> index.html
+  if (-s stdout.txt) echo "<li><a href='stdout.txt'>Processing Messages</a></li>" >> index.html
+  if (-s stderr.txt) echo "<li><a href='stderr.txt'>Error Messages</a></li>" >> index.html
+  echo "</ul><hr>" >> index.html
 endif
 
 # End section

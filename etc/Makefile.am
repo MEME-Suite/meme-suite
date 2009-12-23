@@ -45,24 +45,23 @@ SHELLFILES_IN = \
   gomo.sh.in \
   mast.sh.in \
   mcast.sh.in \
-  meme-mast.sh.in
+  meme-mast.sh.in \
+	timer.sh
 
 ETCFILES = \
     beadstring.xsl \
     bkg.jpg \
     cisml.css \
+    fasta_db.csv \
     fimo.xsl \
-    hmm-text.xsl \
-    mast.doc \
-    mast_db_names.csv \
-    mast_upstream_db.list \
-    meme.doc \
     gomo_db.csv \
+    hmm-text.xsl \
+    meme.doc \
+    motif_db.csv \
     prior1.plib \
     prior30.plib \
     template.eps \
-    template.svg \
-    tomtom_db_names.csv
+    template.svg
 
 meme.doc: ../doc/meme.html
 	elinks -dump ../doc/meme.html > meme.doc
@@ -93,7 +92,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh 
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh timer.sh
 
 etc_DATA = \
   $(ETCFILES) \
@@ -108,6 +107,7 @@ etc_DATA = \
   glam2scan_config.xml \
   gomo_config.xml \
   gomo.xsl \
+	help.gif \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
@@ -164,12 +164,21 @@ meme-mast.sh: meme-mast.sh.in
 DATABASE_FILES = \
   db_general.csv \
   db_other_genomes.csv \
-  mast_db_names.csv \
-  tomtom_db_names.csv
+  fasta_db.csv \
+  gomo_db.csv \
+  motif_db.csv
 
-# if mast_db_names.csv does not exist, create an empty one.
-mast_db_names.csv:
-	echo '#<db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>' > mast_db_names.csv
+# if fasta_db.csv does not exist, create an empty one.
+fasta_db.csv:
+	touch fasta_db.csv
+
+# if gomo_db.csv does not exist, create an empty one.
+gomo_db.csv:
+	touch gomo_db.csv
+
+# if motif_db.csv does not exist, create an empty one.
+motif_db.csv:
+	touch motif_db.csv
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -195,7 +204,9 @@ CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(DATABASE_FILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in gomo.xsl.in \
+             gomo_config.xml.in gomo.xsl.in help.gif \
              mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme.xsl.in \
              fimo-to-html.xsl fimo-to-text.xsl fimo-to-gff.xsl \
              cisml-to-html.xsl cisml-to-text.xsl cisml-to-gff.xsl
+
+

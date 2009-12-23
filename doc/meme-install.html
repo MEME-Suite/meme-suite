@@ -6,6 +6,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>Installing the MEME System</title>
     <link href="meme-suite.css" rel="stylesheet" type="text/css" />
+    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
   </head>
   <body class="body">
     <table class="maintable">
@@ -45,7 +46,9 @@
             <li><a href="#uninstalling">Uninstalling</a></li>
             <li><a href="#using">Using MEME Suite</a></li>
             <li><a href="#regresstest">Running regression tests</a></li>
-            <li><a href="#databases">Installing sequence databases</a></li>
+            <li><a href="#fasta_db.csv">Installing sequence databases</a></li>
+            <li><a href="#gomo_db.csv">Installing GOMO databases</a></li>
+            <li><a href="#motif_db.csv">Installing motif databases</a></li>
             <li><a href="#issues">Known issues</a></li>
             <li><a href="#report">Reporting problems</a></li>
             </ul>
@@ -379,7 +382,7 @@
             <dt><b>db/</b></dt>
             <dd>this directory or DIR specified by --with-db=DIR option is created.
                 Initially, the database directory is empty, and is filled with the
-                databases after running update_db command.</dd>
+                sequence databases after running update_db command.</dd>
 
             <dt><b>doc/</b></dt>
             <dd>Supplementary documentation for some of the MEME Suite tools.</dd>
@@ -387,7 +390,7 @@
             <dt><b>etc/</b></dt>
             <dd>contains the following files
                 <ul>
-                <li>mast_db_names.csv - database information listed as comma separated
+                <li>db_*.csv - sequence database information listed as comma separated
                 values. Used for running update_db command</li>
                 <li>mast.doc, meme.doc - text files used by a few commands to provide
                     usage info</li>
@@ -1145,39 +1148,39 @@
 
             <hr />
 
-            <h2><a name="databases">Installing sequence databases</a></h2>
+            <h2><a name="fasta_db.csv">Installing sequence databases</a></h2>
             <p>
 	    If you have installed MEME Suite web site
             (using the <span class="command">--enable-web</span>
 	    option in the <span class="command">./configure</span> command),
-            you may optionally define a collection of sequences databases.
-            This will define what databases the associated MEME Suite web services
+            you may optionally define a collection of sequence databases.
+            This will define what sequence databases the associated MEME Suite web services
 	    will maintain and allow users to search.  <b>If you do not do this,
 	    you will not be able to use the sequence search tools on your website.</b>
             </p>
 	    <ol>
 	    <li>
-	    Firstly, you must create the list of databases on the <b>web site</b>
+	    Firstly, you must create the list of sequence databases on the <b>web site</b>
 	    using the commands:
 	    <p>
             <span class="command">
 	    <br>$ cd etc
-            <br>$ get_db_csv -db GENBANK -class Bacteria > db_genbank_bacteria.csv
-	    <br>$ get_db_csv -db GENBANK -class Fungi > db_genbank_fungi.csv
-	    <br>$ get_db_csv -db ENSEMBL > db_ensembl.csv
-	    <br>$ get_db_csv -db ENSEMBL_ABINITIO > db_ensembl_abinitio.csv
-	    <br>$ get_db_csv -db UPSTREAM > db_upstream.csv
-            <br>$ cat db_general.csv db_other_genomes.csv db_ensemble.csv db_ensemble_abinitio.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; mast_db_names.csv
+            <br>$ get_db_csv -db GENBANK -class Bacteria &gt; db_genbank_bacteria.csv
+	    <br>$ get_db_csv -db GENBANK -class Fungi &gt; db_genbank_fungi.csv
+	    <br>$ get_db_csv -db ENSEMBL &gt; db_ensembl.csv
+	    <br>$ get_db_csv -db ENSEMBL_ABINITIO &gt; db_ensembl_abinitio.csv
+	    <br>$ get_db_csv -db UPSTREAM &gt; db_upstream.csv
+            <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_ensembl_abinitio.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; fasta_db.csv
             <br>$ make install 
             </span>
             <br><br><b>You should rerun the above commands periodically in order to have the latest
-		list of available databases.</b>
+		list of available sequence databases.</b>
             <br><br>You can also edit the 
-            <span class="command">mast_db_names.csv</span>
-            file to add or remove databases.  (Place a "#" in the first position
-	    of a line to remove a database.)
+            <span class="command">fasta_db.csv</span>
+            file to add or remove sequence databases.  (Place a "#" in the first position
+	    of a line to remove a sequence database.)
 	    Alternatively, you can create your own 
-            <span class="command"> mast_db_names.csv </span> by hand using 
+            <span class="command"> fasta_db.csv </span> by hand using 
             a spreadsheet program.  The meaning of each column is given
 	    in the first line of each of the <span class="command">db_*.csv</span>
             files included in the distribution.
@@ -1186,22 +1189,22 @@
 
 	    <li>
 	    Next you must
-            update (download) the databases on the MEME Suite <b>web services</b>
+            update (download) the sequence databases on the MEME Suite <b>web services</b>
             host (where you installed the web services using 
             the <span class="command">--enable-webservice</span>
 	    option in the <span class="command">./configure</span> command).
 
             <p>
-            The possible commands to update the databases are:
+            The possible commands to update the sequence databases are:
             <span class="command">
 	    <br>$ update_db &gt; dblog.txt
             <br>$ update_db -upstream &gt; dblog.txt
             <br>$ update_db -upstream -noclobber &gt; dblog.txt
             </span>
 	    <br>These commands update, respectively,
-	    1) all databases that do not end with the suffix '_upstream'; 
-            or 2) all databases including '_upstream' ones;
-	    or 3) all databases plus '_upstream' ones that have not yet been downloaded.
+	    1) all sequence databases that do not end with the suffix '_upstream'; 
+            or 2) all sequence databases including '_upstream' ones;
+	    or 3) all sequence databases plus '_upstream' ones that have not yet been downloaded.
             Note that to use '-upstream' you must create the link
 	    'your-install-path/lib/perl/RSATWS'.  This link should point to
 	    the <span class="command">RSATWS</span> perl module library 
@@ -1210,23 +1213,22 @@
             </p>
 
             <p>
-            The resulting files in the databases directory may be many gigabytes,
+            The resulting files in the <span class="command">db/</span> directory may be many gigabytes,
 	    depending on the contents of the 
-            <span class="command">mast_db_names.csv</span>
+            <span class="command">fasta_db.csv</span>
 	    file <b>on the web site host</b> (not the one on the <b>web services host</b>).
-            It can take time to download all the databases, and the connections to some
+            It can take time to download all the sequence databases, and the connections to some
             sites from which files are downloaded may be not always available. 
             Check the output of the script (dblog.txt) for error messages.  
             If there are errors, 
-            the command to install the databases will need to be repeated.
-            The script will skip downloading 'normal' databases that are current with the 
-	    database source, and 'upstream' databases that have already been
-	    downloaded ('-upstream -noclobber') or <b>all</b> upstream databases
-	    if the '-noclobber' switch is omitted.  
+            the command to install the sequence databases will need to be repeated.
+            The script will skip downloading 'normal' sequence databases that are current with the 
+	    database source, and 'upstream' sequence databases that have already been
+	    downloaded if '-upstream -noclobber' is specified. 
 	    </p>
 	   
 	    <p>
-	    In order to keep the databases current, you can place one of
+	    In order to keep the sequence databases current, you can place one of
 	    the above 'update_db' commands
 	    in a <span class="command">chron</span> job that runs at regular intervals.
 	    </p>
@@ -1238,6 +1240,73 @@
 
             <hr />
 
+            <h2><a name="gomo_db.csv">Installing GOMO databases</a></h2>
+            <p>GOMO uses additional databases which need to be downloaded and installed.</p>
+            <ol>
+              <li>Download databases for GOMO from <a href="http://meme.nbcr.net/downloads/databases">here</a>.</li>
+              <li>Extract the databases from the gziped tar:<br />
+                <span class="command">tar xzf gomo_databases.X.tgz</span><br />
+                where "X" is the version number of the GOMO databases file</li>
+              <li>Copy the file 
+                <span class="command">gomo_databases/gomo_db.csv</span> 
+                to the source 
+                <span class="command">etc</span> 
+		directory and proceed though 
+		the normal installation steps until you have run:<br /> 
+		<span class="command">make install</span><br />
+		If you have already done this step just run "<span class="command">make install</span>" again.</li>
+		<li>Move the extracted databases folder (or create a soft link) into the installed 
+                <span class="command">db/</span> 
+		directory ensuring that the folder (or soft link) in the 
+                <span class="command">db/</span> 
+		directory is named 
+                <span class="command">gomo_databases</span>. 
+            </li>
+            </ol>
+            <p>[<a href="#top"> Top </a>]</p>
+
+            <hr />
+
+            <h2><a name="motif_db.csv">Installing motif databases</a></h2>
+            <p>TOMTOM uses additional databases which need to be downloaded and installed.</p>
+            <ol>
+              <li>Download the motif databases from <a href="http://meme.nbcr.net/downloads/databases">here</a>.</li>
+              <li>Extract the databases from the gziped tar:<br /> 
+                <span class="command">tar xzf motif_databases.X.tgz</span><br />
+                where "X" is the version number of the motif databases file</li>
+              <li>Copy the file 
+                <span class="command">motif_databases/motif_db.csv</span> 
+                to the source 
+                <span class="command">etc</span> 
+		directory and proceed though 
+		the normal installation steps until you have run:<br /> 
+		<span class="command">make install</span><br />
+		If you have already done this step just run "<span class="command">make install</span>" again.</li>
+		<li>Move the extracted databases folder (or create a soft link) into the installed 
+                <span class="command">db/</span> 
+		directory ensuring that the folder (or soft link) in the 
+                <span class="command">db/</span> 
+		directory is named 
+                <span class="command">motif_databases</span>. 
+              </li>
+            </ol>
+            <p> <b>Note:</b>Due to copyright restrictions, some motif databases
+		may be absent from the file you downloaded in step 1.  You may
+		"comment out" the line in the 
+		<span class="command">gomo_databases/motif_db.csv</span> file
+		for a missing database by adding a "#" in front of the line
+		for that databases using a text editor.  This will inactivate
+		that motif database.
+		Alternatively, if you own a license for a missing database,
+		you can convert the database to MEME format using a command-line script provided
+		with the MEME Suite.  These scripts are documented under
+		<a href="overview.html#motif_conversion">"motif database conversion utilities"</a>, and have
+		names that begin with the motif database name and end with 
+		<span class="command">2meme</span>.
+            </p>
+            <p>[<a href="#top"> Top </a>]</p>
+
+            <hr />
             <h2><a name="issues">Known issues</a></h2>
 
             <ol>

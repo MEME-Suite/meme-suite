@@ -1495,6 +1495,7 @@ int main(int argc, char *argv[])
 		 query_filename,
 		 "motif-file", // background freq. filename
 		 query_pseudocount,
+     REQUIRE_PSPM,
 		 &num_motifs_query,
 		 motifs_query,
 		 &motif_occurrences,
@@ -1510,6 +1511,7 @@ int main(int argc, char *argv[])
 		 target_filename,
 		 "motif-file", // background freq. filename
 		 target_pseudocount,
+     REQUIRE_PSPM,
 		 &num_motifs_target,
 		 motifs_target,
 		 &motif_occurrences,

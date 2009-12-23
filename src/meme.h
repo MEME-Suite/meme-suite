@@ -154,7 +154,7 @@ typedef struct p_prob {
 
 /* a model */
 typedef struct Model {
-  MTYPE mtype;      /* type of model */
+  MOTYPE mtype;      /* type of model */
   int min_w;      /* minimum allowed width */
   int max_w;      /* maximum allowed width */
   BOOLEAN all_widths; /* consider all widths from min_w to max_w */
@@ -416,7 +416,7 @@ extern void get_not_o(
 );
 extern double get_log_sig(
   double llr,         /* log likelihood ratio */
-  MTYPE mtype,          /* type of model */
+  MOTYPE mtype,          /* type of model */
   int w,          /* width of motif */
   double wN,          /* weighted number of sites */
   int N,          /* number of sites */
@@ -433,7 +433,7 @@ extern double log_comb(
   int n         /* number of segments */
 );
 extern double get_log_nalign(
-  MTYPE mtype,          /* type of model */
+  MOTYPE mtype,          /* type of model */
   int w,          /* width of motif */
   int N,          /* number of occurrences */
   BOOLEAN invcomp,                              /* inv. compl. seq allowed */
@@ -519,7 +519,7 @@ extern void init_meme(
 );
 
 extern MODEL *create_model(
-  MTYPE mtype,        /* type of model */
+  MOTYPE mtype,        /* type of model */
   BOOLEAN invcomp,      /* use inv comp strand  */
   int max_w,        /* maximum width of motif */
   int alength       /* length of alphabet */
@@ -555,7 +555,7 @@ extern LOGODDS make_log_odds(
 );
 
 extern int get_max(
-  MTYPE mtype,    /* the model type */
+  MOTYPE mtype,    /* the model type */
   DATASET *dataset, /* the dataset */
   int w,    /* length of sites */
   P_PROB maxima,  /* array of encoded site starts of local maxima */
@@ -564,7 +564,7 @@ extern int get_max(
 );
 
 extern int align_top_subsequences(
-  MTYPE mtype,        /* type of model */
+  MOTYPE mtype,        /* type of model */
   int w,        /* width of motif */
   DATASET *dataset,     /* the dataset */
   int iseq,       /* sequence number of starting point */
@@ -618,7 +618,7 @@ extern int *make_geometric_prog (
 
 extern int get_pred_sites (
   P_PROB psites,     //< An array to contain the predicted sites
-  MTYPE mtype,       //< Model type
+  MOTYPE mtype,       //< Model type
   int w,             //< Length of seed being evaluated
   char *seed,        //< ASCII version of seed being evaluated
   int *lmotif[MAXSITE], //< Storage space for the motif model
@@ -639,7 +639,7 @@ extern void renormalize (
   DATASET *dataset,			/* the dataset */
   int new_w,                             /* new motif width */
   BOOLEAN invcomp,                        /* reverse complement? */
-  MTYPE mtype                           /* OOPS, ZOOPS or TCM? */
+  MOTYPE mtype                           /* OOPS, ZOOPS or TCM? */
 );
 
 #include "star.h"

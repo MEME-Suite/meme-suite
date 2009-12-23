@@ -38,9 +38,10 @@ my $use_numbers = 0;
 my $num_seqs; # in data file
 my $motif_length; # in data file
 
-my $usage = "USAGE: priority2meme -bg <background file> [options] <matrix file>
+my $usage = "USAGE: priority2meme [options] <matrix file>
 
   Options: 
+        -bg <background file>           MEME-format background file
 	-numbers       		  	use numbers instead of strings as motif 
 					IDs
 	-pseudo <total pseudocounts>	add <total pseudocounts> times f_a to 
@@ -72,37 +73,28 @@ while (scalar(@ARGV) > 1) {
 my $matrix_file;
 ($matrix_file) = @ARGV;
 
-# read the background file
-die "-bg <background file> missing" unless (defined($bg_file));
 my $a;
 my $f;
 my $total_bg;
-open(BG_FILE, $bg_file) || die("Can't open $bg_file.\n");
-$total_bg = 0;
-while (<BG_FILE>) {
-  next if (/^#/);      # skip comments
-  ($a, $f) = split;
-  if ($a eq "A" || $a eq "a") {
-    $bg{"A"} = $f; 
-    $total_bg += $f;
-  } elsif ($a eq "C" || $a eq "c") {
-    $bg{"C"} = $f; 
-    $total_bg += $f;
-  } elsif ($a eq "G" || $a eq "g") {
-    $bg{"G"} = $f; 
-    $total_bg += $f;
-  } elsif ($a eq "T" || $a eq "t") {
-    $bg{"T"} = $f; 
-    $total_bg += $f;
-  }
-}
+# read the background file if defined, otherwise leave %bg on defaults.
+# does no checking on contents of file
+if  ($bg_file) {
+    open(BG_FILE, $bg_file) || die("Can't open $bg_file.\n");
+    $total_bg = 0;
+    while (<BG_FILE>) {
+	next if (/^#/);      # skip comments
+	($a, $f) = split;
+	# stop if we go over order 0 background
+	last if length($a) > 1;
+	$bg{uc $a} = $f;
+	$total_bg += $f;
+    }
 # make sure they sum to 1
-my $key;
-foreach $key (keys %bg) {
-  $bg{$key} /= $total_bg;
-  #printf STDERR "$key $bg{$key}\n";
+    foreach my $key (keys %bg) {
+	$bg{$key} /= $total_bg;
+    }
+    close BG_FILE;
 }
-close BG_FILE;
 
 # Open the matrix file for reading.
 open(MATRIX_FILE, "<$matrix_file") || die("Can't open $matrix_file.\n");
@@ -111,9 +103,11 @@ open(MATRIX_FILE, "<$matrix_file") || die("Can't open $matrix_file.\n");
 print("MEME version 3.0\n\n");
 print("ALPHABET= ACGT\n\n");
 print("strands: + -\n\n");
+
+my $bg_source = ($bg_file) ? "`$bg_file'" : "defaults";
 print(
   "Background letter frequencies " .
-  "(from `$bg_file' with add-one prior applied):\n"
+  "(from $bg_source with add-one prior applied):\n"
 );
 printf("A %f C %f G %f T %f\n\n",  $bg{"A"}, $bg{"C"}, $bg{"G"}, $bg{"T"});
 

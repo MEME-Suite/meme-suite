@@ -12,6 +12,7 @@
 
 #include "user.h"
 #include "hash_alph.h"
+#include "motif.h"
 
 /*
   LOGODDS matrices
@@ -83,6 +84,20 @@ typedef struct lo {
   double ln_lambda1;	/* log( Pr(B)/Pr(P) ) */
   double ln_lambda2;	/* log( Pr(N)/Pr(P) ) */
 } LO;
+
+extern int convert_2_log_odds(
+  BOOLEAN translate_dna,// DNA sequences and protein motifs
+  MOTIF_T *meme_io_motifs, // motifs loaded by meme io
+  int meme_io_num_motifs, // number of motifs loaded by meme io
+  char *alphabet,	// alphabet of log-odds matrices
+  char *blast_alphabet,	// corresponding BLAST alphabet
+  int *p[MAXASCII],	// alphabet permutation/substitution matrix
+  int range, 		// scale entries in logodds matrices to [0..range]
+  LO *los[MAXLO+1],	// log-odds structures
+  double *f,		// null letter frequencies for alphabet (pointer)
+  double psfms[MAXLO][MAXSITE][MAXALPH]
+                        // If non-null, store the psfms for the pssms here
+);
 
 extern int read_log_odds(
   BOOLEAN translate_dna,/* DNA sequences and protein motifs */

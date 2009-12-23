@@ -81,7 +81,3 @@ Detailed notes are given in the MEME wiki:
     ./configure
     make dist
 
-3. Whenever databases are added to MAST:
-	1) add the database to website/mast.html
-	2) add the database to website/mast-databases.html
-	3) add the database to etc/mast_db.list or etc/mast_upstream_db.list 

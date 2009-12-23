@@ -73,7 +73,7 @@ extern void evaluate_seed_DP (
   SEED_DIFFS *s_diffs, ///< An object representing the differences between the
                      ///< seed of interest and the "previous" seed.
   int lmap[MAXALPH][MAXALPH], ///< Matrix representing a seq-to-theta mapping fn
-  MTYPE mtype,       ///< The type of sequence model evaluation is performed
+  MOTYPE mtype,       ///< The type of sequence model evaluation is performed
                      ///< under.
   BOOLEAN ic,        ///< Consider inverse complement in DNA.
   DATASET *dataset,  ///< The dataset, containing the sequences used during

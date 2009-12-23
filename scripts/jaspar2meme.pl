@@ -13,7 +13,7 @@ require "motif2meme.pm";
 
 #defaults:
 my $alph_type = 'DNA';
-my $pseudo_total = 1; 		# default total pseudocounts
+my $pseudo_total = 0; 		# default total pseudocounts
 my $alen = 4;
 my $alphabet = "ACGT";
 my $ext = "sites";
@@ -27,9 +27,10 @@ my @letters = ('A', 'C', 'G', 'T');
 my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
 
   Options: 
-	   -pfm		          read JASPAR count files (.pfm); 
-	   -cm		          read count file with line labels 'A|' etc. (.cm); 
-			                default: site files (.sites)
+     -pfm	      read JASPAR count files (.pfm); 
+		      default: site files (.sites)
+     -cm	      read count file with line labels 'A|' etc. (.cm); 
+		      default: site files (.sites)
      -numbers         use numbers instead of strings as motif IDs
      -strands [1|2]   print '+ -' '+' on the MEME strand line;
                       default: 2 (prints '+ -')
@@ -38,7 +39,7 @@ my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
      -pseudo <A>      add <A> times background frequency to
                       each count when computing letter frequencies
                       default: $pseudo_total
-	   -descr <descr>   description of motif(s); printed if -numbers given
+     -descr <descr>   description of motif(s); printed if -numbers given
      -logodds         print log-odds matrix as well as frequency matrix;
                       default: frequency matrix only
 

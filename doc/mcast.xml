@@ -62,7 +62,7 @@ schema.
 <li><command-option name="max-gap"/></li>
 <li><command-option name="max-seqs"/></li>
 <li><command-option name="motif"/></li>
-<li><command-option name="p-thresh"/></li>
+<li><command-option name="motif-p-thresh"/></li>
 <li><command-option name="progress"/></li>
 <li><command-option name="synth"/></li>
 <li><command-option name="verbosity"/></li>

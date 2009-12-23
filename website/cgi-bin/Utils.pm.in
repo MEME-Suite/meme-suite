@@ -4,7 +4,9 @@
 ##
 use HTTP::Request::Common qw(GET);
 use LWP::UserAgent;
-
+use XML::Simple;
+use HTML::PullParser;
+use CGI::Carp qw( fatalsToBrowser );
 #
 # get the alphabet of a string: DNA or PROTEIN
 #
@@ -567,6 +569,12 @@ sub check_meme_motifs {
     ($motifs_found, $motif_alphabet, $nmatrices, $total_cols) =
       check_meme_motifs_as_xml($motif_data);
 
+    if (!$motifs_found) {
+      # second try parsing as HTML
+      ($motifs_found, $motif_alphabet, $nmatrices, $total_cols) =
+	check_meme_motifs_as_html($motif_data);
+    }
+
     # otherwise, try parsing as HTML or text
     if (!$motifs_found) {
       my @widths;
@@ -588,52 +596,7 @@ sub check_meme_motifs {
       $motifs_found = ($nmatrices > 0);
     }
 
-  } elsif ($type eq "mast") {
-    #
-    # write the motifs to a file and use make_logodds to check them
-    # and get their alphabet
-    #
-    my (@words, $size, $w, @rest, $i);
-    my $lo_file = $PROGRAM . ".logodds.$$";
-    my $motif_file = $PROGRAM . ".motifs.$$";
-    open(MOTIFS, ">$motif_file") or &whine("Can't open file $motif_file.<br />");
-    print MOTIFS $motif_data;
-    close MOTIFS;
-    $_ = `csh $bin/make_logodds $motif_file $lo_file 2>&1`;
-    unlink $motif_file;
-    @words = split();
-    $size = @words;
-    if ($size >= 1 && $size <= 2) {
-      $alphabet = $words[0];
-      chop($_ = `$bin/alphtype $alphabet 2>&1`);
-      $motif_alphabet = $_;                     # DNA/PROTEIN
-      $motifs_found = 1;
-    } else {
-      &whine("@words");
-      $motifs_found = 0;
-    }
-    #
-    # check that there are log-odds matrices
-    #
-    if ($motifs_found) {
-      open (LOGODDS, $lo_file);
-      $nmatrices = 0;
-      $total_cols = 0;
-      # read the logodds matrices one at a time
-      while (<LOGODDS>) {
-	$nmatrices++;
-	($w, @rest) = $_;
-	$total_cols += $w;
-	for ($i=0; $i<$w; $i++) { <LOGODDS>; }
-      }
-      close (LOGODDS);
-      # make sure at least one motif was found
-      if ($nmatrices == 0) {
-	&whine("Your motif file was not in the correct format.");
-      }
-      unlink $lo_file if ($lo_file);
-    } 
-  } # mast
+  } 
 
   if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
     whine("Illegal alphabet: $motif_alphabet");
@@ -674,6 +637,11 @@ sub check_meme_motifs_as_xml {
       @letters = sort @letters;
       my $alphabet_string = join '', @letters;
       chop($motif_alphabet = `$bin/alphtype $alphabet_string 2>&1`);
+      
+      if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
+        whine("Untranslatable alphabet string in XML: $alphabet_string");
+      }
+
       my $model = $ref->{'MEME'}->{'model'};
       $num_motifs = $model->{'nmotifs'};
       my $motifs = $ref->{'MEME'}->{'motifs'}->{'motif'};
@@ -685,11 +653,61 @@ sub check_meme_motifs_as_xml {
     else {
       # Is not a MEME XML file
       $motifs_found = 0;
+      whine("XML but not what we expected.");
     }
   }
   return($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
 } # check_meme_motifs_as_xml
 
+#
+# Check the validity of a MEME HTML file.
+#
+# Returns $motifs_found, $motif_alphabet, $num_motifs and $total_motif_columns
+#
+sub check_meme_motifs_as_html {
+  my $motif_data = pop @_;
+  my ($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
+  my $motif_hdr_re = 'letter-probability matrix:\s+alength=\s+\d+\s+w=\s+(\d+)';
+
+  my $p = HTML::PullParser->new(doc => \$motif_data, start => 'attr', report_tags => qw(input));
+  my $token = $p->get_token;
+  while ($token) {
+    my $hashref = @$token[0]; 
+    my %attrs = %$hashref;
+    if (exists($attrs{"type"}) && $attrs{"type"} =~ m/^hidden$/i && exists($attrs{"name"}) && exists($attrs{"value"})) {
+      my $name = $attrs{"name"};
+      my $value = $attrs{"value"};
+      if ($name =~ m/^nmotifs$/i) {
+        $num_motifs = int($value);
+        if ($num_motifs <= 0) {
+          whine("The number of motifs was smaller than expected: $value");
+        }
+      } elsif ($name =~ m/^alphabet$/i) {
+	chop($motif_alphabet = `$bin/alphtype $value 2>&1`);
+	if ($motif_alphabet ne "PROTEIN" and $motif_alphabet ne "DNA") {
+	  whine("Untranslatable alphabet string in HTML: $value");
+	}
+      } elsif ($name =~ m/^pspm\d+$/i) {
+        my $width = int($value =~ m/letter-probability matrix:\s+alength=\s+\d+\s+w=\s+(\d+)/i);
+        if (defined $total_motif_columns) {
+          if ($width != $total_motif_columns) {
+            whine("$name has a different width ($width) to the expected ($total_motif_columns)");
+          }
+        } else {
+          $total_motif_columns = $width;
+        }
+      } 
+    }
+    $token = $p->get_token;
+  }
+  if (defined $num_motifs && defined $motif_alphabet && defined $total_motif_columns) {
+    $motifs_found = 1;
+  } else {
+    $motifs_found = 0;
+  }
+
+  return($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
+} # check_meme_motifs_as_html
 #
 # send a verification message
 #
@@ -736,6 +754,8 @@ sub make_form_header {
       $indent.$tab.$tab."<script language=\"javascript\" type=\"text/javascript\">var html_path = \"../\"</script>\n".
       $indent.$tab.$tab."<script src=\"../check-submission-form.js\" type=\"text/javascript\"></script>\n".
       $indent.$tab.$tab."<link href=\"../doc/meme-suite.css\" rel=\"stylesheet\" type=\"text/css\" />\n".
+      $indent.$tab.$tab."<link rel=\"icon\" type=\"image/png\" href=\"../images/memesuite_icon.png\">" .
+      $indent.$tab.$tab."<link rel=\"shortcut icon\" type=\"image/x-icon\" href=\"../images/memesuite_icon.ico\">" .
       $indent.$tab.$tab."<!-- provide function for clearing upload field -->\n".
       $indent.$tab.$tab."<script> function clearFileInputField(tagId) { document.getElementById(tagId).innerHTML = document.getElementById(tagId).innerHTML; } </script>\n";
   if ($optional_css) {

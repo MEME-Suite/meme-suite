@@ -54,6 +54,13 @@ RSR_T *ranksum_from_groups(
 	int size 			/* the size of sample set  */
 );
 
+/********************************************************************
+  get_ranksum_rank()
+
+  Gets the rank of the position
+**********************************************************************/
+double get_ranksum_rank(RSD_T *dataset, int position);
+
 /**********************************************************************
   set_ranksum_groups()
 
@@ -69,6 +76,17 @@ void set_ranksum_groups(
 	BOOLEAN_T* groups	/* the groups to be assigned to the data*/
 );
 
+/**********************************************************************
+  set_ranksum_group()
+
+  Assigns the given position to the given group in the dataset structure. 
+  For obvious reasons the position must exist.
+
+  Most beneficial when used in conjuction with get_ranksum_dataset and
+  run_ranksum_test_on_ordered_dataset i.e. when the ranking (ordering)
+  does not change between the ranksum tests but the groups (classes) do.
+**********************************************************************/
+void set_ranksum_group(RSD_T *dataset, int position, BOOLEAN_T group);
 
 /**********************************************************************
   get_ranksum_dataset()
@@ -104,6 +122,7 @@ RSD_T *get_ranksum_dataset2(
   BOOLEAN_T (*get_group)(const void*, int), /* group accessor */
 	int size 			/* the size of sample set  */
 );
+
 
 /**********************************************************************
   run_ranksum_test()

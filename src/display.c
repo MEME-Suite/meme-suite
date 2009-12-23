@@ -57,6 +57,7 @@
 #include "config.h"
 #include "ceqlogo.h"
 #include "dir.h"
+#include "alphabet.h"
 #include <string.h>
 #ifdef UNIX
 #include <unistd.h>
@@ -719,9 +720,9 @@ static void print_meme_scanned_sites_xml(
     // contains info about sequence.
     fprintf(
       outfile, 
-      "<scanned_sites sequence_id=\"sequence_%s\""
+      "<scanned_sites sequence_id=\"sequence_%d\""
       " pvalue=\"%.2e\" num_sites=\"%d\">",
-      name,
+      i_seq,
       tiling.pv,
       num_sites
     );
@@ -909,10 +910,10 @@ static void print_logo(
     MOTIF_T motif;
     strcpy(motif.id, "0");
     motif.num_sites  = model->nsites_obs;
-    motif.freqs      = convert_matrix(model->obs, model->w, dataset->alength);
+    motif.freqs      = convert_matrix(model->obs, model->w, dataset->alength); 
     motif.length     = model->w;
     motif.alph_size  = dataset->alength;
-    motif.ambigs     = 0;
+    motif.ambigs     = 0; //meme does not use ambigous characters it seems
     motif.evalue     = 0.0;
     motif.complexity = 0.0;
 
@@ -937,6 +938,25 @@ static void print_logo(
       "MEME (no SSC)"		// program name
     );
 
+    if (dataset->dna) {
+      reverse_complement_motif(&motif);
+      sprintf(path, "%s/logo_rc%d", logodir, model->imotif);
+      CL_create2(
+        &motif, 			// first motif
+        "", 			// no title 
+        NULL, 			// no second motif
+        "", 			// no x-axis label
+        FALSE, 			// no error bars
+        FALSE,			// ssc
+        logo_height,		// logo height (cm)
+        logo_width,		// logo width (cm)
+        dataset->alphabet, 	// alphabet
+        0, 			// no offset to second motif
+        path,			// output file path
+        "MEME (no SSC)"		// program name
+      );
+    }
+    /*
     // create logo with small sample correction and error bars
     sprintf(path, "%s/logo_ssc%d", logodir, model->imotif);
     CL_create2(
@@ -953,8 +973,10 @@ static void print_logo(
       path,			// output file path
       "MEME (with SSC)"		// program name
     );
+    */
 
     myfree(path);
+    free_matrix(motif.freqs);
   }
 } // print_logo
 
@@ -1917,12 +1939,12 @@ static void print_meme_training_set_xml(
     fprintf(
       outfile,
       "<sequence "
-      "id=\"sequence_%s\" "
+      "id=\"sequence_%d\" "
       "name=\"%s\" "
       "length=\"%ld\" "
       "weight=\"%f\" "
       "/>\n",
-      name,
+      i,
       name,
       dataset->samples[i]->length,
       dataset->samples[i]->sw
@@ -2262,12 +2284,12 @@ static void print_meme_contributing_sites_xml(
       fprintf(
         outfile,
         "<contributing_site"
-        " sequence_id=\"sequence_%s\""
+        " sequence_id=\"sequence_%d\""
         " position=\"%d\""
         " strand=\"%s\""
         " pvalue=\"%.2e\""
         " >\n",
-        s->sample_name,
+        seqno,
         motif_start,
         strand,
         motif_summary->sites[i].prob

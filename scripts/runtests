@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# runtests - created from runtests.txt by make
+# runtests
 #
 # $Id: runtests.txt 1823 2007-05-31 07:09:02Z tom $
 #
@@ -55,14 +55,7 @@ if [ ! $testdir ] ; then
   testdir=$top/tests
 fi
 meme=$top/src/meme.bin
-mast=$top/src/mast.bin
-make_logodds=$top/scripts/make_logodds
-
-if [ ! -f $make_logodds ] ; then
-    echo "$make_logodds does not exist"
-    echo "Run 'make' before running 'make check'"
-    exit 1
-fi
+mast=$top/src/mast
 
 if [ ! -x $meme ] ; then
     echo "$meme does not exist or is not executable"
@@ -111,18 +104,6 @@ func_set_params () {
     params="$params -nostatus -nmotifs 2 -minw 8"
 }
 
-# runs make_logodds on input file and outputs
-# alphabet and database used for corresponding meme run
-# takes a meme filename as an argument
-func_logodds () {
-    logodds=$dirout/logodds.$$
-    info=`perl $make_logodds $1 $logodds`
-    alphabet=`echo $info | awk '{print $1}'`
-    vardb=`echo $info | awk '{print $2}'`
-    database=$dir/`basename $vardb`
-}
-
-
 # run mast tests on all datasets 
 func_run_mast () {
     if [ $nomast ] ; then
@@ -136,16 +117,14 @@ func_run_mast () {
     echo  "    ----------------------------------------------"
     for dset in $datasets
     do
+        database="$dir/common/$dset.s"
         for mod in $models
         do
-        seq=""
+            seq=""
             memefile=meme/meme.$dset.$mod
-            func_logodds $dir/$memefile
-            params="-nostatus -logodds $logodds -alphabet $alphabet \
-               -mf $dir/$memefile"
+            params="$dir/$memefile $database -text -nostatus"
             mastfile=mast/mast.$dset.$mod
-            params="$params -database $database -df $database"
-            $mast "mast $memefile" $params > $dirout/$mastfile
+            $mast $params > $dirout/$mastfile
              line=`echo $dset $mod | \
                awk '{printf("    %-16s%-8s%-14s  ", $1,$2, "")}'`
             func_diff $mastfile 
@@ -161,13 +140,9 @@ func_run_mast () {
 # run additional mast test for adh dataset
 func_run_mast_adn () {
     seq=mini-drosoph.s
-    params="-nostatus -logodds $logodds -alphabet $alphabet \
-      -mf $dir/meme/$memefile"
+    params="$dir/$memefile - -text -nostatus -df stdin -dna -seqp"
     mastfile="mast/mast.$dset.$mod.$seq"
-    args="$memefile -stdin -dna -seqp"
-    params="$params -stdin -df -stdin -dna -seqp"
-    cat $dir/common/$seq | $mast \
-      "mast $args" $params > $dirout/$mastfile
+    cat $dir/common/$seq | $mast $params > $dirout/$mastfile
     func_diff $mastfile 
     func_save $dirout/$mastfile
 }
@@ -212,9 +187,10 @@ func_sed () {
     e10="/Last updated/d"
     e11="/^LAM/d"
     e12="/^$/d"
+    e13="/^mast /d"
     sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
         -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" \
-        -e "$e11" -e "$e12" $1 > $1.sed
+        -e "$e11" -e "$e12" -e "$e13" $1 > $1.sed
 }
 
 # checks two files for differences.  Arguments - a filename

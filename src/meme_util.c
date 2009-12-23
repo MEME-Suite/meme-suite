@@ -115,7 +115,7 @@ extern void get_not_o(
 */
 /**********************************************************************/
 extern MODEL *create_model(
-  MTYPE mtype,				/* type of model */
+  MOTYPE mtype,				/* type of model */
   BOOLEAN invcomp,			/* use inv comp strand  */
   int max_w,				/* maximum width of motif */
   int alength				/* length of alphabet */
@@ -222,7 +222,7 @@ extern SITE *get_sites(
   SITE *sites = NULL;			/* list of sites */
   int n_samples = dataset->n_samples;	/* number of sequences */
   SAMPLE **samples = dataset->samples;	/* the sequences */
-  MTYPE mtype = model->mtype;		/* type of model */
+  MOTYPE mtype = model->mtype;		/* type of model */
   int w = model->w;			/* width of motif */
   BOOLEAN invcomp = model->invcomp;	/* using invcomp strand */
   double best_z = -1;			/* best overall zij */
@@ -379,7 +379,7 @@ extern LOGODDS make_log_odds(
  */
 extern int get_pred_sites (
   P_PROB psites,     ///< An array to contain the predicted sites
-  MTYPE mtype,       ///< Model type
+  MOTYPE mtype,       ///< Model type
   int w,             ///< Length of seed being evaluated
   char *seed,        ///< ASCII version of seed being evaluated
   int *lmotif[MAXSITE], ///< Storage space for the motif model

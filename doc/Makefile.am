@@ -103,6 +103,7 @@ COMMON_DOC = \
   alphabets.html \
   authors.html \
   bfile-format.html \
+  chen2meme.html \
   cite.html \
   clustalw2fasta.html \
   clustalw-format.html \
@@ -120,7 +121,13 @@ COMMON_DOC = \
   GLAM2_method.pdf \
   glam2_ref.html \
   glam2_tut.html \
+  godag-format.html \
+  gomo-format.html \
+  gomo_highlight.html \
   install.html \
+  iupac.html \
+  iupac2meme.html \
+  jaspar2meme.html \
   lipo.fasta \
   lipo.linear.all.mhmms \
   lipo.linear.mhmm \
@@ -139,14 +146,18 @@ COMMON_DOC = \
   mhmm-output.html \
   mhmmscan.html \
   overview.html \
+  priority2meme.html \
   purge.html \
   release-notes.html \
-  transfac2meme.html \
+  scpd2meme.html \
   sdsc.gif \
   select-star-species.html \
   standards.html \
+  tamo2meme.html \
   tomtom.html \
-  transfac-format.html 
+  transfac2meme.html \
+  transfac-format.html \
+  uniprobe2meme.html
 
 # If .svnignore file doesn't exist
 # create an empty one

@@ -5,6 +5,7 @@
   <head>
     <title>MAST: Motif Alignment and Search Tool</title>
     <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+    <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
   </head>
   <body>
     <div id="main">
@@ -12,55 +13,46 @@
       <h1>MAST: Motif Alignment and Search Tool</h1>
       <h2>USAGE:</h2>
       <pre>
-        mast &lt;mfile&gt; [ optional arguments ... ]
-        or
-        mast &lt;mfile&gt; &lt;database&gt; [ optional arguments ... ]
+        mast &lt;motif file&gt; &lt;sequence file&gt; [options]
 
-        &lt;mfile&gt;		file containing motifs to use; may be a MEME 
-            output file or a file with the format given below 
-        [-d &lt;database&gt; | -stdin]
-            search sequences in &lt;database&gt; with motifs;
-            -stdin means read database from standard input;
-            (default: reads database specified inside &lt;mfile&gt;)
-        [-stdout]	print output to standard output instead of file
+        &lt;motif file&gt; 	file containing motifs to use; normally a MEME <a href="meme-format.html">output file</a>
+        &lt;sequence file&gt;	search sequences in FASTA-formatted &lt;database&gt; with motifs;
         [-text]		output in text (ASCII) format;
-            (default: hypertext (HTML) format)
+            		(default: hypertext (HTML) format)
+        [-bfile &lt;file&gt;]	read background frequencies from &lt;file&gt;
         ==================WHICH MOTIFS TO USE===================================
         [-remcorr]	remove highly correlated motifs from query
         [-m &lt;m&gt;]+	use only motif(s) number &lt;m&gt; (overrides -mev)
-        [-c &lt;count&gt;]	only use the first &lt;count&gt; motifs
-            or -stdin must be specified when this option is used
+        [-c &lt;count&gt;]	only use the first &lt;count&gt; motifs or all 
+        		motifs when &lt;count&gt; is zero (default: 0)
         [-mev &lt;mev&gt;]	use only motifs with <i>E</i>-values less than &lt;mev&gt;
         [-diag &lt;diag&gt;]	nominal order and spacing of motifs
         ==================DNA-ONLY OPTIONS======================================
         [-norc]		do not score reverse complement DNA strand
-        [-sep]          score reverse complement DNA strand as a 
-                              separate sequence
+        [-sep]		score reverse complement DNA strand as a 
+        		separate sequence
         [-dna]		translate DNA sequences to protein
-          [-comp]		adjust <i>p</i>-values and <i>E</i>-values for sequence composition
+        [-comp]		adjust <i>p</i>-values and <i>E</i>-values for sequence composition
         ==================WHICH RESULTS TO PRINT================================
         [-ev &lt;ev&gt;]	print results for sequences with <i>E</i>-value &lt; &lt;ev&gt;
-                              (default: 10)
-          [-rank &lt;rank&gt;]	print results starting with &lt;rank&gt; best (default: 1)
+        		(default: 10)
+        [-rank &lt;rank&gt;]	print results starting with &lt;rank&gt; best (default: 1)
         [-smax &lt;smax&gt;]	print results for no more than &lt;smax&gt; 
-                              sequences (default: all)
+        		sequences (default: all)
         [-brief]	brief output--do not print documentation
         [-b]		print only sections I and II
         [-hit_list]	print machine-readable list of all hits only; 
-            implies -text overrides -seqp
+        		implies -text overrides -seqp
         ==================APPEARANCE OF BLOCK DIAGRAMS==========================
         [-mt &lt;mt&gt;]	show motif matches with <i>p</i>-value &lt; mt (default: 0.0001)
         [-w]		show weak matches (mt&lt;<i>p</i>-value&lt;mt*10) in angle brackets
         [-best]		include only the best motif in diagrams
         [-seqp]		use SEQUENCE <i>p</i>-values for motif thresholds
-                              (default: use POSITION <i>p</i>-values)
+        		(default: use POSITION <i>p</i>-values)
         ==================MISCELLANEOUS=========================================
         [-mf &lt;mf&gt;]	print &lt;mf&gt; as motif file name
         [-df &lt;df&gt;]	print &lt;df&gt; as database name
-        [-minseqs &lt;minseqs&gt;]  lower bound on number of sequences in db
-        [-a &lt;alphabet&gt;]	&lt;mfile&gt; is assumed to contain motifs in 
-            the format output by make_logodds
-            and &lt;alphabet&gt; is their alphabet; -d &lt;database&gt;
+        [-minseqs &lt;ms&gt;] lower bound on number of sequences in db
         [-nostatus]	do not print progress report
       </pre>
       <p>
@@ -106,12 +98,12 @@
       <ul>
       <li>the version of MAST and the date it was built,</li>
       <li>the reference to cite if you use MAST in your research,</li>
-      <li>a description of the database and motifs used in the searc,</li> 
+      <li>a description of the database and motifs used in the search,</li> 
       <li>an explanation of the result,</li>
       <li>high-scoring sequences--sequences matching the group of motifs
       above a stated level of statistical significance,</li>
       <li>motif diagrams showing the order and spacing of occurrences of the
-      motifs in the high-scoring sequences an,</li>
+      motifs in the high-scoring sequences and,</li>
       <li>annotated sequences showing the positions and <i>p</i>-values of all motif
       occurrences in each of the high-scoring sequences.</li>
       </ul>
@@ -143,6 +135,21 @@
       and the motif is represented by the position-dependent scoring matrix (where
       each row of the matrix corresponds to a position in the motif) 
       </p>
+      <!--
+      <table>
+        <tr>
+          <th>Position</th><th>A</td><th>C</th><th>G</th><th>T</th>
+        </tr>
+        <tr><td>1</td><td>1.447</td><td>0.188</td><td>-4.025</td><td>-4.095</td></tr>
+        <tr><td>2</td><td>0.739</td><td>1.339</td><td>-3.945</td><td>-2.325</td></tr>
+        <tr><td>3</td><td>1.764</td><td>-3.562</td><td>-4.197</td><td>-3.895</td></tr>
+        <tr><td>4</td><td>1.574</td><td>-3.784</td><td>-1.594</td><td>-1.994</td></tr>
+        <tr><td>5</td><td>1.602</td><td>-3.935</td><td>-4.054</td><td>-1.370</td></tr>
+        <tr><td>6</td><td>0.797</td><td>-3.647</td><td>-0.814</td><td>0.215</td></tr>
+        <tr><td>7</td><td>-1.280</td><td>1.873</td><td>-0.607</td><td>-1.993</td></tr>
+        <tr><td>8</td><td>-3.076</td><td>1.035</td><td>1.414</td><td>-3.913</td></tr>
+      </table>
+      -->
       <pre>
        =========|=================================
        POSITION |   A        C        G        T
@@ -186,7 +193,7 @@
       to a given motif,</li>
       <li>combined <i>p</i>-value: the combined best matches of a sequence to a
       group of motifs, and</li>
-      <li>$E$-value: observing a combined <i>p</i>-value at least as small in a random
+      <li><i>E</i>-value: observing a combined <i>p</i>-value at least as small in a random
       database of the same size.</li>
       </ul>
       <p>
@@ -340,183 +347,52 @@
         ompa +2 5 19  1583.18 2.43e-07
         # mast tests/meme/meme.crp0.oops tests/common/crp0.s -hit_list -m 2 -stdout
       </pre>
-      <h2><a name="motif_format">MOTIF FORMAT</a></h2>
-      <p>
-      MAST can search using (multiple) motifs contained in 
-      </p>
-      <ul>
-      <li>a MEME output file,</li>
-      <li>a GCG profile file,</li>
-      <li>two or more GCG profile filess concatenated together, or</li>
-      <li>a file with the following format.</li>
-      </ul>
-      <h3>Motif file format</h3>
-      <pre>
-            ALPHABET= alphabet
-            log-odds matrix: alength= alength w= w
-            row_1
-            row_2
-            ...
-            row_w  
-      </pre>
-      <p>
-      A motif is represented by a position-dependent scoring matrix. 
-      </p>
-      <p>
-      A scoring matrix is preceded by a line starting with the words
-      log-odds matrix: and specifying alength, the length of
-      the alphabet (number of columns in the scoring matrix), and the w, the
-      width of the motif (number of rows in the scoring matrix). 
-      The following w lines (no blank lines allowed) contain the rows of the
-      scoring matrix. Row i, column j of the matrix gives the score for the j-th
-      letter in alphabet appearing at position i in an occurrence of the
-      motif. 
-      </p>
-      <p>
-      The spaces after the equals signs and the colon are required. 
-      The number of letters in alphabet must equal alength. 
-      Any number of additional motifs may follow the first one. 
-      The motif file must contain a line starting with 
-      </p>
-      <pre>
-                   ALPHABET= 
-      </pre>
-      <p>
-      followed by alphabet, a list containing the letters used in the motifs. 
-      The order of the letters in alphabet must be the same as the order of the
-      columns of scores in the motifs. The order need not be alphabetical
-      and case does not matter, but there should be no spaces in alphabet.
-      The letters in alphabet must be a subset of either the IUB/IUPAC DNA
-      (<code>ABCDGHKMNRSTUVWY*-</code>) or protein
-      (<code>ABCDEFGHIKLMNPQRSTUVWXYZ*-</code>) alphabets. DNA alphabets
-      must contain at least the letters ACGT. Protein alphabets must contain
-      at least the letters <code>ACDEFGHIKLMNPQRSTVWY</code>. All other letters in
-      the alphabets are optional. If any of the optional letters are missing 
-      from alphabet, MAST automatically generates scores for them by taking the
-      weighted average of the scores for the letters which the missing letter
-      could match. (The weights are the frequencies of the replaced letters in
-      the appropriate non-redundant database.) Replacements for the
-      optional letters are given in the following table. 
-      </p>
-      <pre>
-                  LETTERS MATCHED BY OPTIONAL LETTERS
-           =================================================
-           optional          matches 
-           letter      DNA             protein 
-           =================================================
-            B          CGT             DN 
-            D          AGT
-            H          ACT
-            K          GT
-            M          AC
-            N          ACGT
-            R          AG
-            S          CG
-            U          T               ACDEFGHIKLMNPQRSTVWY 
-            V          CAG
-            W          AT
-            X                          ACDEFGHIKLMNPQRSTVWY 
-            Y          CT
-            Z                          EQ 
-            *          ACGT            ACDEFGHIKLMNPQRSTVWY
-            -          ACGT            ACDEFGHIKLMNPQRSTVWY
-           =================================================
-      </pre>
-      <h4>EXAMPLE</h4>
-      <p>
-      Here is an example of a DNA motif file that contains two motifs. 
-      </p>
-      <p>
-      <strong>Sample motif file</strong> 
-      </p>
-      <pre>
-               ALPHABET= ACGT
-               log-odds matrix: alength= 4 w= 9
-                -4.275  -0.182  -4.195   1.408
-                -4.296  -1.487   1.880  -0.816
-                -2.160  -1.492  -4.171   1.474
-                -0.810  -4.076   1.872  -2.164
-                 1.537  -1.487  -4.195  -4.205
-                 0.113   0.340  -0.237  -0.209
-                -0.454   0.923   0.390  -0.834
-                -1.336  -0.082   0.905   0.100
-                 0.674  -4.183   0.130  -0.201
-               log-odds matrix: alength= 4 w= 6
-                -2.032   0.324   1.371  -0.781
-                -0.409   0.560  -0.250   0.119
-                -4.274  -0.519  -0.260   1.167
-                -2.188   2.300  -4.191  -2.465
-                 1.265  -4.111  -0.267  -2.180
-                -1.977   2.158  -1.661  -2.071 
-      </pre>
-      <p> 
-      In the example above, because the order of the letters in alphabet is
-      ACGT, the first column of each motif gives the scores for the letter A at each
-      position in the motif, the second column gives the scores for C and so forth.
-      </p>
-      <p>
-      Note: If <code>-d &lt;database&gt;</code> is not given, MAST looks for database
-      specified inside of <code>&lt;mfile&gt;</code>.
-      </p>
-      <p>
-      Creates file (unless [<code>-stdout</code>] given) after stripping 
-      "<code>.html</code>" from the end of <code>&lt;mfile&gt;</code>:
-      </p>
-      <pre>
-        mast.&lt;mfile&gt;[.&lt;database&gt;][.c&lt;count&gt;][.m&lt;motif&gt;]+[.rank&lt;rank&gt;][.ev&lt;ev&gt;][.mt&lt;mt&gt;][.b]
-      </pre>
       <h2>EXAMPLES:</h2>
       <p>
       The following examples assume that file "meme.results" is the
-      output of a MEME run containing at least 3 motifs and file
+      output of a MEME run containing at least 3 motifs which was
+      created on the trainingset "training.fasta" and file
       SwissProt is a copy of the Swiss-Prot database on your local disk.
       DNA_DB is a copy of a DNA database on your local disk.
       </p> 
       <ol>
       <li>Annotate the training set:
       <pre>
-        mast meme.results
+        mast meme.results training.fasta
       </pre>  
       </li>
       <li>Find sequences matching the motif and annotate them in
       the SwissProt database:
       <pre> 
-        mast meme.results -d SwissProt
+        mast meme.results SwissProt
       </pre> 
       </li>
       <li>Show sequences with weaker combined matches to motifs.
       <pre>
-        mast meme.results -d SwissProt -ev 200
+        mast meme.results SwissProt -ev 200
       </pre>
-      </li>
-      <li>Indicate weaker matches to single motifs in the annotation so
-      that sequences with weak matches to the motifs (but perhaps with
-      the "correct" order and spacing) can be seen:
-      <pre>
-        mast meme.results -d SwissProt -w
-      </pre> 
       </li>
       <li>Include a nominal order and spacing of the first three motifs
       in the calculation of the sequence <i>p</i>-values to increase the
       sensitivity of the search for matching sequences:
       <pre>
-        mast meme.results -d SwissProt -diag "9-[2]-61-[1]-62-[3]-91"
+        mast meme.results SwissProt -diag "9-[2]-61-[1]-62-[3]-91"
       </pre>
       </li>
       <li>Use only the first and third motifs in the search:
       <pre> 
-      mast meme.results -d SwissProt -m 1 -m 3
+      mast meme.results SwissProt -m 1 -m 3
       </pre> 
       </li>
       <li>Use only the first two motifs in the search:
       <pre>
-        mast meme.results -d SwissProt -c 2
+        mast meme.results SwissProt -c 2
       </pre>
       </li>
       <li>Search DNA sequences using protein motifs, adjusting <i>p</i>-values and <i>E</i>-values 
       for each sequence by that sequence's composition:
       <pre>
-        mast meme.results -d DNA_DB -dna -comp
+        mast meme.results DNA_DB -dna -comp
       </pre>
       </li>
       </ol>

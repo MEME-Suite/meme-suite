@@ -48,8 +48,8 @@ if (eval {$status->fault}) {
     # Versions of tomcat before 5.5 have a bug that
     # prevents redirection use <meta refresh tag instead.
     #print redirect(-uri=>$out_url,-status=>302);
-    &printheaders;
-    print "<meta http-equiv=\"refresh\" content=\"0;url=$out_url\" />";
+    printredirect($out_url);
+    exit(0);
   } elsif ($resp_code==4) { # GramJob.STATUS_FAILED
     &printheaders;
     print "<h2>Job Failed</h2><br><hr><br>";
@@ -100,5 +100,21 @@ Content-type: text/html
 </HEAD>
 <BODY BACKGROUND=\"../images/bkg.jpg\">
 <HR>
+END
+}
+
+sub printredirect {
+my $out_url = shift;
+print <<END; 
+Content-type: text/html
+
+<HTML>
+<HEAD>
+<meta http-equiv=\"refresh\" content=\"0;url=$out_url\" />;
+<TITLE> MEME Suite - Query Job Status </TITLE>
+</HEAD>
+<BODY BACKGROUND=\"../images/bkg.jpg\">
+</BODY>
+</HTML>
 END
 }

@@ -111,6 +111,9 @@ while ($#ARGV >= 0) {
   if ($ARGV[0] eq "-e_skip") {
     shift; $MIN_E_SKIP = $ARGV[0];
     shift; $MAX_E_SKIP = $ARGV[0];
+  } elsif ($ARGV[0] eq "-test") {
+    print "mast2html\n";
+    exit(0);
   } else {
     print stderr $usage;
     exit(1);

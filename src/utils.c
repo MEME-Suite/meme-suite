@@ -119,11 +119,11 @@ char* concat_string(const char *string1, const char* string2) {
  * See .h file for description.
  ************************************************************************/
 BOOLEAN_T open_file
-  (char *    filename,            /* Name of the file to be opened. */
-   char *    file_mode,           /* Mode to be passed to fopen. */
+  (const char *    filename,            /* Name of the file to be opened. */
+   const char *    file_mode,           /* Mode to be passed to fopen. */
    BOOLEAN_T allow_stdin,         /* If true, filename "-" is stdin. */
-   char *    file_description,
-   char *    content_description,
+   const char *    file_description,
+   const char *    content_description,
    FILE **         afile)               /* Pointer to the open file. */
 {
   if (filename == NULL) {
@@ -149,6 +149,27 @@ BOOLEAN_T open_file
 }
 
 /*************************************************************************
+ * Add one string to the end of another using the index at to indicate where
+ * the end of the string to be added to is.
+ *************************************************************************/
+static inline void add(char *to, char *from, int max, int *at) {
+  assert(to != NULL);
+  assert(from != NULL);
+  assert(max > 0);
+  assert(at != NULL);
+  assert(*at >= 0);
+  to += (*at);
+  max -= 1;
+  while (*from != '\0' && *at < max) {
+    *to = *from;
+    *at += 1;
+    ++to;
+    ++from;
+  }
+  *to = '\0';
+}
+
+/*************************************************************************
  * Run a program from a given directory with given arguments.  Return
  * the resulting pipe.
  *************************************************************************/
@@ -160,24 +181,28 @@ static FILE* run_program
 {
   char* command;
   FILE* return_value;
+  int size, pos;
+
+  size = (strlen(directory) + strlen(program) + strlen(arguments) + 3);
 
   // Allocate space for the command.
-  command = (char*)mm_malloc(sizeof(char) * (strlen(directory)
-					    + strlen(program)
-					    + strlen(arguments) + 2));
-
-  // Formulate the command.  Deal with directories possibly ending
-  // with a slash or not.
-  if (strlen(directory) == 0) {
-    sprintf(command, "%s %s", program, arguments);
-  } else if (directory[strlen(directory) - 1] == '/') {
-    sprintf(command, "%s%s %s", directory, program, arguments);
-  } else {
-    sprintf(command, "%s/%s %s", directory, program, arguments);
+  command = (char*)mm_malloc(sizeof(char) * size);
+  //Create the path
+  pos = 0;
+  add(command, directory, size, &pos);
+  if (pos > 0 && command[pos-1] != '/') {
+    add(command, "/", size, &pos);
   }
-
-  // Run the program.
-  return_value = popen(command, type);
+  add(command, program, size, &pos);
+  if (access(command, F_OK | X_OK) == 0) {
+    // Formulate the command
+    add(command, " ", size, &pos);
+    add(command, arguments, size, &pos);
+    // Run the program.
+    return_value = popen(command, type);
+  } else {
+    return_value = NULL;
+  }
   myfree(command);
   return(return_value);
 }
@@ -197,6 +222,7 @@ static BOOLEAN_T try_to_run
   FILE* pipe;
   BOOLEAN_T return_value;
 
+
   // Allocate space for the reply.
   reply = (char*)mm_malloc(sizeof(char) * (strlen(expected_reply) + 1));
 
@@ -214,12 +240,13 @@ static BOOLEAN_T try_to_run
     } else {
       return_value = (strcmp(reply, expected_reply) == 0);
     }
+
+    // Close the pipe.
+    if (pclose(pipe) == -1) {
+      return_value = FALSE;
+    }
   }
 
-  // Close the pipe.
-  if (pclose(pipe) == -1) {
-    return_value = FALSE;
-  }
 
   myfree(reply);
   return(return_value);

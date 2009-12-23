@@ -14,6 +14,7 @@ use SOAP::Lite;
 use MIME::Base64;
 use OpalServices;
 use OpalTypes;
+use CGI::Carp qw( fatalsToBrowser );
 require "Utils.pm";
 
 # get the directories using the new installation scheme
@@ -23,7 +24,7 @@ $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/MAST_@S_VERSION@";	
 $email_contact = '@contact@';
 $short_dna_only = 1;            # MAST cannot scan long DNA sequences
-$names_file = 'mast_db_names.csv';
+$names_file = 'fasta_db.csv';
 $dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
 $db_doc_url = $dbnames_url . "&doc=1";
 
@@ -237,7 +238,7 @@ sub check_params {
 
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    check_meme_motifs("mast", $motif_data) if ($motif_data);
+    check_meme_motifs("meme-io", $motif_data) if ($motif_data);
 
   # choose the appropriate database
   if ($motif_alphabet) {

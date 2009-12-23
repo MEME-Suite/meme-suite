@@ -112,7 +112,7 @@ extern void subseq7(
                                    have been evaluated previously */
 )
 {
-  MTYPE mtype = model->mtype;		/* type of model */
+  MOTYPE mtype = model->mtype;		/* type of model */
   BOOLEAN ic = model->invcomp;		/* use reverse complement strand of DNA, too */
   THETA map = dataset->map;		/* freq x letter map */
   LOG_THETA_TYPE(ltheta);		/* integer encoded log theta */
@@ -399,7 +399,7 @@ static void next_pY(
 */
 /**********************************************************************/
 extern int get_max(
-  MTYPE mtype,		/* the model type */
+  MOTYPE mtype,		/* the model type */
   DATASET *dataset,	/* the dataset */
   int w,		/* width of sites */ 
   P_PROB maxima, 	/* array of encoded site starts of local maxima */
@@ -605,7 +605,7 @@ static void init_theta_1(
 */ 
 /**********************************************************************/
 static int score_llr_pop(
-  MTYPE mtype,				/* type of model */
+  MOTYPE mtype,				/* type of model */
   int w,				/* width of motif */
   DATASET *dataset,			/* the dataset */
   int iseq,				/* sequence number of starting point */
@@ -772,7 +772,7 @@ static int score_llr_pop(
 */ 
 /**********************************************************************/
 extern int align_top_subsequences(
-  MTYPE mtype,				/* type of model */
+  MOTYPE mtype,				/* type of model */
   int w,				/* width of motif */
   DATASET *dataset,			/* the dataset */
   int iseq,				/* sequence number of starting point */

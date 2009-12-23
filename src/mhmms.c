@@ -1379,7 +1379,7 @@ int main (int argc, char *argv[])
     int option_count = 24;
     int option_index = 0;
 
-    strcat(usage, "USAGE: mhmms [options] <HMM> <database>\n");
+    strcat(usage, "USAGE: mhmms [options] <HMM file> <FASTA file>\n");
     strcat(usage, "\n");
     strcat(usage, "   Options:\n");
     strcat(usage, "     --paths [single|all] (default=single)\n");

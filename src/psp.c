@@ -70,7 +70,7 @@ extern void read_psp_file(
   DATASET *dataset,		// the dataset
   BOOLEAN psp_revcomp, 		// PSP file contains both strands
   BOOLEAN meme_revcomp,		// MEME using both strands
-  MTYPE mtype			// model type
+  MOTYPE mtype			// model type
 )
 {
   int i, new_w;
@@ -239,7 +239,7 @@ extern void psp_renormalize(
   DATASET *dataset,		/* the dataset */
   int new_w,			/* new motif width */
   BOOLEAN revcomp,		/* reverse complement? */
-  MTYPE mtype			/* OOPS, ZOOPS or TCM? */
+  MOTYPE mtype			/* OOPS, ZOOPS or TCM? */
 )
 {
   // check for improper/unneccesary call
@@ -355,7 +355,7 @@ extern void add_psp_to_log_not_o(
   DATASET *dataset,		/* the dataset */
   int w,			/* motif width */
   BOOLEAN invcomp,		/* reverse complement? */
-  MTYPE mtype 			/* model type */
+  MOTYPE mtype 			/* model type */
 )
 {
   int i,j;

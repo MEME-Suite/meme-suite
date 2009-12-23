@@ -86,7 +86,10 @@ schema.
     - Use only the motif identified by <code><i>&lt;id&gt;</i></code>. 
     This option may be repeated.
   </li>
-<li><command-option name="p-thresh"></command-option></li>
+<li><code>--motif-p-thresh <i>&lt;pv&gt;</i></code>
+    - Only motif occurences with p-values less than 
+    <code><i>&lt;pv&gt;</i></code> will be used to build the HMM.
+  </li>
 <li><code>--progress <i>&lt;value&gt;</i></code>
     - Print to standard error a progress
     message approximately every <code><i>&lt;value&gt;</i></code> seconds.

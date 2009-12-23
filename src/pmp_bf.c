@@ -78,7 +78,7 @@ int main(int argc, char *argv[]) {
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: pmp [options] <tree> <motif>\n");
+  strcat(usage, "USAGE: pmp [options] <tree file> <MEME file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
 
@@ -221,6 +221,7 @@ int main(int argc, char *argv[]) {
 		 meme_filename, 
 		 bg_filename,
 		 pseudocount,
+     REQUIRE_PSPM,
 		 &num_motifs, 
 		 motifs, 
 		 &motif_occurrences,

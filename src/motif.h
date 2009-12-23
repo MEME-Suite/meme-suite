@@ -30,7 +30,11 @@ typedef struct motif_t {
   double evalue;      // E-value associated with this motif.
   double num_sites;   // Number of sites associated with this motif.
   double complexity;  // Complexity of this motif.
-  MATRIX_T* freqs;    // The frequency matrix. (length by alph_size).
+  MATRIX_T* freqs;    // The frequency matrix. [length by alph_size 
+                      //are you sure? meme-io makes this 
+                      //length by (alph_size + ambigs) ]
+  MATRIX_T* scores;   // Position specific scoring matrix
+                      // added so MAST could use meme-io
 } MOTIF_T;
 
 /***********************************************************************
@@ -69,10 +73,34 @@ void set_motif_freqs
    MOTIF_T* motif);
 
 /***********************************************************************
+ * Get the motif length
+ ***********************************************************************/
+double get_motif_length
+  (MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the motif alphabet size (non-ambiguous letters)
+ ***********************************************************************/
+double get_motif_alph_size
+  (MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the motif ambiguous alphabet size (only ambiguous letters)
+ ***********************************************************************/
+double get_motif_ambiguous_size
+  (MOTIF_T* motif);
+
+/***********************************************************************
  * Get the E-value of a motif.
  ***********************************************************************/
 double get_motif_evalue
   (MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the position specific score for a letter
+ ***********************************************************************/
+double get_motif_score
+  (MOTIF_T* motif, int position, int i_alph);
 
 /***********************************************************************
  * Return one column of a motif, as a newly allocated array of counts.

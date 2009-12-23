@@ -148,7 +148,7 @@ extern void init_meme(
 {
   int i, j, cc=0, len, pos;
   OBJTYPE objfun = Ev;    /* type of objective function */
-  MTYPE mtype;      /* type of model */
+  MOTYPE mtype;      /* type of model */
   PTYPE ptype;      /* type of prior */
   PRIORS *priors;       /* the prior probabilities model */
   P_POINT *p_point;   /* previously learned starting points */

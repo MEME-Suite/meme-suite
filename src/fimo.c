@@ -783,7 +783,6 @@ int main(int argc, char *argv[]) {
   int num_motifs = 0;
   int num_motifs_after_rc = 0;
   MOTIF_T motifs[2 * MAX_MOTIFS];
-  STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand;
   ARRAY_T* bg_freqs = NULL;
   FILE *cisml_file = NULL;
@@ -792,9 +791,10 @@ int main(int argc, char *argv[]) {
     options.meme_filename,
     options.bg_filename,
     options.pseudocount,
+    REQUIRE_PSPM,  //need PSPMs
     &num_motifs,
     motifs,
-    &motif_occurrences,
+    NULL, //motif occurrences, not used
     &has_reverse_strand,
     &bg_freqs
   );
@@ -807,7 +807,6 @@ int main(int argc, char *argv[]) {
   }
 
   // We don't make use of the motif occurence data
-  free_string_list(motif_occurrences);
 
   // If motifs use protein alphabet we will not scan both strands
   ALPH_T alphabet_type = which_alphabet();

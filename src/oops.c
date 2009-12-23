@@ -210,7 +210,7 @@ double e_step(
 )
 {
   int i, j, k, ii;
-  MTYPE mtype = model->mtype;		/* type of model */
+  MOTYPE mtype = model->mtype;		/* type of model */
   THETA logtheta1 = model->logtheta;	/* motif log(theta) */
   THETA logtheta1_rc = model->logtheta_rc;/* motif log(theta) rev. comp. */
   int w = model->w;			/* width of motif */

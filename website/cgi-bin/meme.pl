@@ -28,7 +28,7 @@ $bin = "$dir/bin";		# directory for executables
 $service_url = "@OPAL@/MEME_@S_VERSION@";
 $email_contact = '@contact@';
 $short_dna_only = 1;            # only short sequence bfiles
-$names_file = 'mast_db_names.csv';
+$names_file = 'fasta_db.csv';
 $dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
 $db_doc_url = $dbnames_url . "&doc=1";
 

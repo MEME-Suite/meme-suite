@@ -52,6 +52,7 @@ typedef struct
 {
   int             initialized;   /* Flag that the parameters are initialized */
   int             is_nucleotide; /* Nucleotide or amino acid logo */
+  int             is_reversecomp;/* Reverse complement or normal logo */
   char**          names;         /* parameter names */
   char**          values;        /* parameter values */
   int             p_num;         /* number of parameters (names, values) */

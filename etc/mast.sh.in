@@ -59,9 +59,9 @@ if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 #
 # run MAST 
 #
-echo "<ul><li>mast $motifs $db $bfile $* $nseqs -text -nostatus -stdout > mast.txt</li></ul><hr>" >> index.html
+echo "<ul><li>mast $motifs $db $bfile $* $nseqs -text -nostatus > mast.txt</li></ul><hr>" >> index.html
 #
-eval "bin/mast $motifs $db $bfile $* $nseqs -text -nostatus -stdout > mast.txt"
+eval "bin/mast $motifs $db $bfile $* $nseqs -text -nostatus > mast.txt"
 # Create html output
 if ($status == 0) bin/mast2html < mast.txt > mast.html
 

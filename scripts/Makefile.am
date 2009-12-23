@@ -60,11 +60,9 @@ TXTFILES = \
 	fasta-shuffle-letters.txt \
 	fasta-unique-names.txt \
 	get_db_csv.txt \
-	make_logodds.txt \
 	lrun.txt \
 	mailer.txt \
 	meme.txt \
-	mast.txt \
 	runtests \
 	transfac2meme.txt \
 	update-plot-usage.txt \
@@ -87,14 +85,13 @@ UTILS = \
     hart2meme-bkg \
     hartemink2psp \
     iupac2meme \
-    make_logodds \
-    mast \
     mast2html \
     meme \
     mcast \
     memehtml2text \
     mhmm2html \
     motif2meme.pm \
+		obo2dag.jar \
     plotgen \
     priority2meme \
     prior_utils.pl \
@@ -163,11 +160,7 @@ psp-gen: psp-gen.pl prior_utils.pl \
  read_fasta_file.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
-make_logodds: make_logodds.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
 mailer: mailer.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-mast: mast.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 mast2html: mast2html.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@

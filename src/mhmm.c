@@ -722,7 +722,7 @@ int main(int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: mhmm [options] <motifs>\n");
+  strcat(usage, "USAGE: mhmm [options] <MEME file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --type [linear|complete|star] (default=linear)\n");
@@ -889,6 +889,7 @@ int main(int argc, char *argv[])
 		 meme_filename,
 		 "motif-file", // Take bg freq. from motif file.
 		 pseudocount,
+     REQUIRE_PSPM,
 		 &num_motifs,
 		 motifs,
 		 &motif_occurrences,

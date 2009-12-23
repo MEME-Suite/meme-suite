@@ -81,9 +81,11 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
       int j = 0;
       for (j = 0; j < num_seq; ++j) {
 	double score = 0.0;
+        double pvalue = 1.0;
 
 	if (has_scanned_sequence_pvalue(sequences[j])) {
 		score = get_scanned_sequence_score(sequences[j]);
+		pvalue = get_scanned_sequence_pvalue(sequences[j]);
 	}
 	fprintf(gff_file, "%s", get_scanned_sequence_accession(
 			sequences[j]));
@@ -93,6 +95,7 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
 	fprintf(gff_file, "\t%d", get_scanned_sequence_length(
 			sequences[j])); // End
 	fprintf(gff_file, "\t%g", score); // Score
+	fprintf(gff_file, "\t%g", pvalue); // Score
 	fprintf(gff_file, "\t."); // Strand
 	fprintf(gff_file, "\t."); // Frame
 	fprintf(gff_file, "\t.\n"); // Comment
@@ -278,23 +281,15 @@ int main(int argc, char *argv[]) {
   MOTIF_T motifs[2 * MAX_MOTIFS];
   PSSM_PAIR_T* pssm_pairs[MAX_MOTIFS];	// note pssm_pairs is an array of pointers
 
-  STRING_LIST_T* motif_occurrences = NULL;
   BOOLEAN_T has_reverse_strand;
   BOOLEAN_T read_file = FALSE;
 
   if (input_format == MEME_FORMAT) {
-    // Assume MEME XML file.
-    read_file = read_meme_xml_file(motif_filename, bg_filename,
-		    pseudocount, &num_motifs, motifs, &motif_occurrences,
-		    &has_reverse_strand, &pos_bg_freqs);
-    if (read_file == FALSE) {
-      // Wasn't MEME XML, try old file format.
-      read_meme_file(motif_filename, bg_filename, pseudocount,
-			    &num_motifs, motifs, &motif_occurrences,
-			    &has_reverse_strand, &pos_bg_freqs);
-    }
-    // We don't make use of the motif occurrence data
-    free_string_list(motif_occurrences);
+    //this reads any meme file, xml, txt and html
+    read_meme_file(motif_filename, bg_filename, pseudocount,
+        REQUIRE_PSPM, //read pspm, not pssm
+        &num_motifs, motifs, NULL,//motif occurrences
+        &has_reverse_strand, &pos_bg_freqs);
   } else if (input_format == TAMO_FORMAT) {
    set_alphabet(verbosity, "ACGT");
     // read in tamo formatted file

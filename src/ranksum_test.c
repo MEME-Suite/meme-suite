@@ -273,14 +273,12 @@ void add_ranksum_datapoint(
         entry in group corresponds to the sample at the same index.
 **********************************************************************/
 RSD_T *get_ranksum_dataset2(
-	void* samples,  	/* the sample set */
+	void* samples,  	/* the sample set, allows NULL */
   double (*get_sample)(const void*, int), /* sample accessor */
-	void* group,	/* set of the group each samples belongs to */
+	void* group,	/* set of the group each samples belongs to, allows NULL */
   BOOLEAN_T (*get_group)(const void*, int), /* group accessor */
 	int size 			/* the size of sample set  */
 ){
-	assert(samples != NULL);
-	assert(group != NULL);
 	assert(size > 0);
 	int i;
 	// Create data structure 
@@ -323,6 +321,8 @@ RSD_T *get_ranksum_dataset(
 	BOOLEAN_T* group,	/* set of the group each samples belongs to */
 	int size 			/* the size of sample set  */
 ){
+  assert(samples != NULL);
+  assert(group != NULL);
 	return get_ranksum_dataset2(samples, double_array_get, group, boolean_array_get, size);
 }
 /**********************************************************************
@@ -428,6 +428,29 @@ void set_ranksum_groups(RSD_T *dataset, BOOLEAN_T* groups){
 	for (i=0;i<dataset->size;++i){
 		dataset->data_points[i]->group = groups[i];
 	}
+}
+
+/**********************************************************************
+  set_ranksum_group()
+
+  Assigns the given position to the given group in the dataset structure. 
+  For obvious reasons the position must exist.
+
+  Most beneficial when used in conjuction with get_ranksum_dataset and
+  run_ranksum_test_on_ordered_dataset i.e. when the ranking (ordering)
+  does not change between the ranksum tests but the groups (classes) do.
+**********************************************************************/
+void set_ranksum_group(RSD_T *dataset, int position, BOOLEAN_T group){
+  dataset->data_points[position]->group = group;
+}
+
+/********************************************************************
+  get_ranksum_rank()
+
+  Gets the rank of the position
+**********************************************************************/
+double get_ranksum_rank(RSD_T *dataset, int position) {
+  return dataset->data_points[position]->rank;
 }
 
 /**********************************************************************

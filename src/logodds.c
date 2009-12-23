@@ -26,6 +26,163 @@
 
 /**********************************************************************/
 /*
+	convert_2_log_odds
+
+	Convert the next log-odds matrices read using meme-io.
+	Returns the number of matrices converted.
+	Updates los and ff.  Sets up alphabet hash tables.
+
+  ALTERATION TO INTERFACE, on 11-08-06:
+  If the new psfm is non-null, then the logodds are converted to
+  letter frequencies by taking the exponent and multiplying by
+  the background frequencies. If this is done, then the psfm
+  MUST be of an appropriate size to contain all the frequency data.
+
+	Ambiguous letters are given logodds scores equal to the
+	weighted average of the scores of the possible true letters using
+	the background frequencies (ff) as weights.
+
+	If range > 0,
+          1) scale and round the log-odds matrices so that all entries are
+             in range [0...range].
+	  2) Matrix entries will be rounded to log_10(range) significant digits.
+	  3) Bit score values  can be restored (with some loss of significance)
+	       score_bit = (score/scale) + (w*offset)
+
+	See (install-path>/bin/make_logodds for format of logodds file.
+*/
+/**********************************************************************/
+extern int convert_2_log_odds(
+  BOOLEAN translate_dna,// DNA sequences and protein motifs 
+  MOTIF_T *meme_io_motifs, // meme-io motifs 
+  int meme_io_num_motifs, // meme-io num motifs 
+  char *alphabet,	// alphabet of log-odds matrices 
+  char *blast_alphabet,	// corresponding BLAST alphabet 
+  int *p[MAXASCII],	// alphabet permutation/substitution matrix 
+  int range, 		// scale entries in logodds matrices to [0..range] 
+  LO *los[MAXLO+1],	// log-odds structures 
+  double *ff,            // null letter frequencies for alphabet (pointer) 
+  double psfms[MAXLO][MAXSITE][MAXALPH]
+                        // If non-null, store the psfms for the pssms here 
+)
+{
+  int i, j, k;
+  int nmotifs;				// number of motifs 
+  static FILE *fptr;			// file pointer 
+  LO *lo;				// log odds structure pointer 
+  MOTIF_T *mo;
+  int alen = strlen(blast_alphabet); 	// length of BLAST alphabet 
+
+  //Too many logodds matrices?
+  
+  if (meme_io_num_motifs > MAXLO) {
+    fprintf(stderr,
+      "Too many logodds matrices.  Recompile with larger MAXLO.\n");
+    exit(1);
+  }
+
+  //read in all the log-odds matrices
+  
+  for (nmotifs=0; nmotifs < meme_io_num_motifs; nmotifs++) {	// number of logodds matrix 
+    mo = meme_io_motifs+nmotifs;
+
+    lo = NULL; Resize(lo, 1, LO);	// create a log odds structure 
+    los[nmotifs] = lo;			// put pointer to it in the array 
+
+    lo->w = get_motif_length(mo);
+    lo->alen = get_motif_alph_size(mo);
+    lo->ev = get_motif_evalue(mo);
+    lo->pair = FALSE;//according to Tim this isn't used anymore, I haven't investigated...
+
+    //create the score matrix and best matching sequence
+    
+    lo->logodds = NULL; Resize(lo->logodds, lo->w, double *);
+    lo->best_seq = NULL; Resize(lo->best_seq, lo->w+1, char);
+    lo->best_icseq = NULL;
+    for (i = 0; i < lo->w; i++) {
+      double best_score = LITTLE;			// best score in row 
+      char best_letter = 'X';				// best letter in row 
+      double *row = NULL; Resize(row, alen, double);	// temporary row 
+      lo->logodds[i] = NULL; Resize(lo->logodds[i], lo->alen, double); // row 
+      for (j = 0; j < lo->alen; j++) {			// pos in old alph 
+        lo->logodds[i][j] = get_motif_score(mo, i, j); 
+      }
+
+      //permute the columns of the row so they are in alphabetical order
+      //and calculate the scores for any missing, ambiguous letters;
+      //determine best matching letter for row
+      
+      for (j = 0; j < alen; j++) { // position in new alphabet 
+        double score = 0;
+        double freq = 0;
+        int old_p, new_p;
+        // no need for weighted average if only one possible letter 
+        if (p[j][1] < 0) {
+          row[j] = lo->logodds[i][p[j][0]];	// substitute single score 
+        } else {
+          // calculate weighted average of matching letter scores 
+          for (k=0; (old_p = p[j][k]) >= 0; k++) { // p list 
+            new_p = hash(alphabet[old_p]);	// new position of letter 
+            score += lo->logodds[i][old_p] * ff[new_p];	// weighted sum 
+            freq += ff[new_p];			// total frequency 
+          } // p list 
+          row[j] = score / freq;		// weighted average 
+        }
+        if (p[j][1] < 0 && row[j] > best_score) {// update best sgl.let score 
+          best_score = row[j];			// best score 
+          best_letter = blast_alphabet[j];	// best letter 
+        }
+      } // position in new alphabet 
+
+      myfree(lo->logodds[i]);			 // free old space 
+      lo->logodds[i] = row; 	// replace row with permuted/substituted row 
+      lo->best_seq[i] = best_letter;		// build best matching seq 
+    } // position in motif 
+
+    // initialize lo flags 
+    lo->best_seq[i] = '\0';	// terminate best matching sequence 
+    lo->alen = alen; 		// set length of alphabet to new alphabet's 
+    lo->dna = !strcmp(blast_alphabet, DNAB);	// TRUE if DNA motif 
+    lo->name = nmotifs+1;	// name of motif 
+    if (lo->pair) lo->w /= 2;	// double matrix-- divide width in half 
+    lo->ws = lo->w * (translate_dna ? 3 : 1);	// motif width in sequence 
+
+    // create reverse complement of best sequence if DNA motif 
+    Resize(lo->best_icseq, lo->w+1, char);
+    if (lo->dna) {				// DNA motif: reverse comp. 
+      strcpy(lo->best_icseq, lo->best_seq);
+      invcomp_dna(lo->best_icseq, lo->w);
+    } else {					// protein motif: reverse 
+      for (i=0; i<lo->w; i++) lo->best_icseq[i] = lo->best_seq[lo->w-1-i];
+      lo->best_icseq[i] = '\0';
+    }
+  } // motif 
+
+  // 11-08-06: If psfms are required, then convert every pssm to its
+  // corresponding psfm by using the background frequencies:
+   
+  if (psfms != NULL) {
+    // Convert each log-odds matrix (ie pssm) to a psfm:
+    int pssm_idx;
+    for (pssm_idx = 0; pssm_idx < nmotifs; pssm_idx++) {
+      convert_to_psfm(los[pssm_idx], ff, psfms[pssm_idx]);
+    }
+  }
+
+  // Convert motif matrices to integer so entries are in [0...range].
+  
+  if (range>0) scale_lo(los, nmotifs, range);
+
+  //Create a double-letter log-odds matrix for efficiency.
+  
+  make_double_lo(los, nmotifs);
+
+  return nmotifs;
+} // convert_2_log_odds 
+
+
+/**********************************************************************/
+/*
 	read_log_odds
 
 	Read in the next log-odds matrices from a file.

@@ -118,6 +118,7 @@ MHMM_T* build_linear_model(struct options* options) {
 		 options->meme_filename,
 		 options->bg_filename,
 		 options->motif_pseudo,
+     REQUIRE_PSPM, //use pspm
 		 &num_motifs,
 		 motifs,
 		 &motif_occurrences,

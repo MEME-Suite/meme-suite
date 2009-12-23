@@ -5,31 +5,15 @@
   <head>
     <title>GOMO - a Gene Ontology association tool for motifs</title>
     <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
-<style type="text/css">
-<!--
-.bordertable {
-padding: 2px 4px 2px 4px;
-border: 1px solid #660000;
-}
-td {
-vertical-align:top;
-}
--->
-</style>
   </head>
   <body>
     <div id="main">
       <script src="./meme-suite-logo.js" type="text/javascript">></script>
       <img src="images/gomo_logo.png" alt="GOMO logo" />
-      <p><b>Usage:</b></p>
-      <p>
+      <p><b>Usage:</b><br />
       <code>gomo [options] &lt;go-term database&gt; &lt;scoring file&gt;+</code>
       </p>
-      <p>
-      <b>Description:</b>
-      </p>
-      <p>
-      <p>
+      <p><b>Description:</b><br />
       The name <code>GOMO</code> stands for "Gene Ontology for Motifs."  
       The program searches in a set of ranked genes for enriched GO terms
       associated with high ranking genes. The genes can be ranked, for example,
@@ -46,15 +30,17 @@ vertical-align:top;
       specified threshold, outputting a gomo score with emprically calculated 
       p-values and q-values for each.
       </p>
-      </p>
 
       <p><b>Input:</b></p> 
       <ul> 
       <li>
       <code>&lt;go-term database&gt;</code> is a collection of GO terms mapped to
-      to the sequences in the XML file. Database are provided by the 
+      to the sequences in the scoring file. Database are provided by the 
       webservices and are formated using a simple tsv-format:<br />
-      <i>"GO-term" "GO-term description" "Sequence identifiers separated by tabulator"</i>  
+      <i>"GO-term" "Sequence identifiers separated by tabulator"</i> <br />
+      The exception to this rule is the first line which instead contains the 
+      url to lookup the gene ids. The url has ampersands (&amp;) replaced with
+      &amp;amp; and the place for the gene id marked by the token "!!GENEID!!" .
       </li>
       <li>
       <code>&lt;scoring file&gt;</code> is a XML file which contains for each 
@@ -75,101 +61,12 @@ vertical-align:top;
       </p>
       <ul>
       <li>
-      An XML file named <code>gomo.xml</code> providing the results in a machine readable format.
+      An XML file named <code>gomo.xml</code> providing the results in a machine readable <a href="gomo-format.html" >format</a>.
       </li>
       <li>
       An HTML file named <code>gomo.html</code> providing the results in a human readable format.
       </li>
       </ul>
-      <p>
-        The xml uses the following format.
-        <table class="bordertable">
-        <tr>
-          <th>Tag</th><th>Child of</th><th>Description</th>
-        </tr>
-        <tr>
-          <td >&lt;gomo&gt;</td><td >Nothing</td>
-          <td>
-            Information about this run of gomo.
-            <ul>
-              <li>version - The version of gomo that generated the xml file.</li>
-              <li>release - The release date of the version that generated the xml.</li>
-            </ul>
-          </td>
-        </tr>
-        <tr>
-          <td >&lt;program&gt;</td>
-          <td >&lt;gomo&gt;</td>
-          <td>
-            Information about the state of the program when it ran.<br />
-            <ul>
-              <li>name - name of the program.</li>
-              <li>cmd - the command line passed to the program.</li>
-              <li>outdir - the output directory that the program wrote to.</li>
-              <li>clobber - true if gomo was allowed to overwrite the output directory.</li>
-              <li>text_only - true if gomo wrote to stdout, in which case this file would
-                not exist so it must be false.</li>
-              <li>use_e_values - true if gomo used E-values (converted from p-values) as 
-                input scores, false if gomo used gene scores.</li>
-              <li>score_e_thresh - if gomo used E-values then this is the threshold that 
-                gomo assumed the worst E-value (p-value = 1.0) for the gene to smooth out noise.</li>
-              <li>min_gene_count - the minimum number of genes that a GO term was annotated 
-                with before gomo would calculate a score for it.</li>
-              <li>motifs - if present then a space delimited list of the motifs that gomo 
-                calculated a score for, othewise gomo scored all motifs.</li>
-              <li>shuffle_scores - the number of times gomo generated a shuffled mapping of
-                gene id to gene id to be used to generate scores from the null model.</li>
-              <li>q_threshold - gomo filtered the results to only show those with a better
-              (smaller) q-value.</li>
-            </ul>
-          </td>
-        </tr>
-        <tr>
-          <td>&lt;gomapfile&gt;</td>
-          <td>&lt;program&gt;</td>
-          <td>
-            Information about the GO mapping file.<br />
-            <ul>
-              <li>path - the path to the mapping file.</li>
-            </ul>
-          </td>
-        </tr>
-        <tr>
-          <td>&lt;seqscorefile&gt;</td>
-          <td>&lt;program&gt;</td>
-          <td>
-            Information about the sequence scoring file.<br />
-            <ul>
-              <li>path - the path to the sequence scoring file.</li>
-            </ul>
-          </td>
-        </tr>
-        <tr>
-          <td>&lt;motif&gt;</td>
-          <td>&lt;gomo&gt;</td>
-          <td>
-            Information about the motif.<br />
-            <ul>
-              <li>id - the motif identifier.</li>
-            </ul>
-          </td>
-        </tr>
-        <tr>
-          <td>&lt;goterm&gt;</td>
-          <td>&lt;motif&gt;</td>
-          <td>
-            Information about the GO term.<br />
-            <ul>
-              <li>id - the GO identifier.</li>
-              <li>score - the geometic mean across all species of the rank-sum test p-value.</li>
-              <li>pvalue - the empirically calculated p-value.</li>
-              <li>qvalue - the empirically calculated q-value.</li>
-              <li>description - the GO term description.</li>
-            </ul>
-          </td>
-        </tr>
-        </table>
-      </p>
       <p>
         The default output directory can be overridden using the <code>--o</code> or <code>--oc</code>
         options which are described below. <br />
@@ -196,6 +93,7 @@ vertical-align:top;
       <ul>
         <li><command-option name="o"/></li>
         <li><command-option name="oc"/></li>
+        <li><command-option program="gomo" name="dag"/></li>
         <li><command-option program="gomo" name="text"/></li>
         <li><command-option name="motif"/></li>
         <li><command-option program="gomo" name="shuffle_scores"/></li>

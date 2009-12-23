@@ -50,7 +50,7 @@ static int get_best_nsites (
 )
 {
   int i;
-  MTYPE mtype = model->mtype;			/* type of model */
+  MOTYPE mtype = model->mtype;			/* type of model */
   int n_nsites; 				/* number of different nsites */
   int nsites;					/* optimal number of sites */
   S_POINT *s_points = NULL;			/* for use with align_top...*/
@@ -252,7 +252,7 @@ extern double discretize(
   int n_samples = dataset->n_samples;		/* number of sequences */
   BOOLEAN invcomp = model->invcomp;     	/* reverse complement strand */
   BOOLEAN pal = model->pal;     		/* force DNA palindromes */
-  MTYPE mtype = model->mtype;			/* type of model */
+  MOTYPE mtype = model->mtype;			/* type of model */
   int w, best_w, min_w, max_w, ini_w, ma_w;	/* motif width */
   int min_nsites = model->min_nsites;		/* minimum nsites */
   int max_nsites = model->max_nsites;		/* maximum nsites */

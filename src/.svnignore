@@ -6,6 +6,7 @@
 .gdb_history
 .svnignore.old
 alphtype
+ama
 beadstring
 cscope.out
 clustalw2fasta
@@ -17,6 +18,8 @@ dir.h
 fasta-io
 fimo
 fitevd
+gomo
+gomo_highlight
 gendb
 getsize
 glam2
@@ -24,8 +27,9 @@ glam2format
 glam2mask
 glam2scan
 log-hmm
-mast.bin
+mast
 mast-server
+meme2images
 meme.bin
 meme-client.bin
 meme-io
@@ -40,6 +44,7 @@ motif-scan
 motiph
 pmp_bf
 qvalue
+ranksum_test
 readseq
 reconcile-tree-alignment
 reduce-alignment

@@ -57,7 +57,7 @@ static double log_non_overlap_comb(
 /**********************************************************************/
 extern double get_log_sig(
   double score,					/* score of alignment */
-  MTYPE mtype,					/* type of model */
+  MOTYPE mtype,					/* type of model */
   int w,					/* width of motif */
   double wN,					/* weighted number of sites */
   int N,					/* number of sites */
@@ -208,7 +208,7 @@ static double log_non_overlap_comb(
 */
 /**********************************************************************/
 extern double get_log_nalign(
-  MTYPE mtype,					/* type of model */
+  MOTYPE mtype,					/* type of model */
   int w,	 				/* width of motif */
   int N,					/* number of occurrences */
   BOOLEAN invcomp,				/* inv. compl. seq allowed */

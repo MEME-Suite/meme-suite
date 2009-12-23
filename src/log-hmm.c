@@ -319,7 +319,7 @@ int main (int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcat(usage, "USAGE: log-hmm [options] <HMM>\n");
+  strcat(usage, "USAGE: log-hmm [options] <HMM file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --verbosity 1|2|3|4|5 (default=2)\n");

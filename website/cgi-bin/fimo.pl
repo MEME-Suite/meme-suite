@@ -22,7 +22,7 @@ $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/FIMO_@S_VERSION@";
 $email_contact = '@contact@';
-$names_file = "mast_db_names.csv";
+$names_file = "fasta_db.csv";
 $short_dna_only = 0;		# FIMO can scan long DNA sequences
 $dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
 $db_doc_url = $dbnames_url . "&doc=1";

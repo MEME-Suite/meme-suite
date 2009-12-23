@@ -19,7 +19,7 @@
  * Read an emission distribution from a file in MEME -bfile format.
  **************************************************************************/
 ARRAY_T *read_background_file(
-  char*      bg_filename 		// Name of the file to read from. */
+  const char *bg_filename 		// Name of the file to read from. */
 );
 
 /***************************************************************************
@@ -30,13 +30,21 @@ ARRAY_T *read_background_file(
  ***************************************************************************/
 ARRAY_T *get_background(char *bg_filename);
 
+#define WANT_PSSM 1
+#define REQUIRE_PSSM 3
+#define WANT_PSPM 4
+#define REQUIRE_PSPM 12
+#define REQUIRE_EVALUE 16
+#define REQUIRE_NSITES 32
 /***********************************************************************
  * Read motifs from a MEME file.
+ * can read xml, html and txt.
  ***********************************************************************/
 void read_meme_file (
-   char*      meme_filename,          // Name of MEME file  IN
+   char*      meme_filename,          // Name of MEME file or "-" for stdin  IN
    char*      bg_filename,            // Name of background freq. file IN
    double     pseudocount,            // Value of pseudocount IN
+   int        loading_mode,           // Load PSSM or PSPM (bit field) IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,                 // The retrieved motifs 
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
@@ -51,6 +59,7 @@ BOOLEAN_T read_meme_xml_file(
    char*      meme_filename,          // Name of MEME file  IN
    char*      bg_filename,            // Name of background freq. file IN
    double     pseudocount,            // Pseudocount to be applied motif freqs. IN
+   int        loading_mode,           // Load PSSM or PSPM (bit field) IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,                 // The retrieved motifs
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT

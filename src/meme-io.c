@@ -4,13 +4,17 @@
  * AUTHOR: William Stafford Noble
  * PROJECT: MHMM
  * COPYRIGHT: 2001-2008, WSN
- * DESCRIPTION: Read a collection of motifs from a MEME 3.0 output file.
+ * DESCRIPTION: Read a collection of motifs from a MEME 3.x or 4.x output file.
  **************************************************************************/
 #include <assert.h>
+#include <ctype.h>
+#include <errno.h>
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include <libxml/xpath.h>
 #include <libxml/xpathInternals.h>
+#include <limits.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -23,6 +27,10 @@
 #include "xml-util.h"
 #include "alphabet.h"
 #include "hash_alph.h"
+#include "buffer.h"
+
+#define NEED_PSSM 2
+#define NEED_PSPM 8
 
 char* END_TRANSITION = "*";
 
@@ -56,6 +64,222 @@ char* END_OF_MOTIF = "Combined";
 
 #define MAX_XPATH_EXPRESSION 200
 
+/*************************************************************************
+ * Character matching functions
+ ************************************************************************/
+inline static int is_newline(void *config, int letter) {
+  return (letter == '\n' || letter == '\r');
+}
+
+inline static int is_space_or_ab(void *config, int letter) {
+  return (isspace(letter) || letter == '<');
+}
+
+inline static int is_blank(void *config, int letter) {
+  return (isspace(letter) && letter != '\n' && letter != '\r');
+}
+
+inline static int is_quote(void *config, int letter) {
+  return (letter == '"');
+}
+
+inline static int is_quote_or_nl(void *config, int letter) {
+  return (letter = '"' || letter == '\n' || letter == '\r');
+}
+
+/*************************************************************************
+ * Buffer functions
+ ************************************************************************/
+
+/*
+ * find_bm_landmarks
+ * searches for one of the boyer-moore strings and returns the index of the first one found.
+ * if require is true then it must find one before the end of the file.
+ */
+static int find_bm_landmarks(FILE *fp, BUF_T *buf, BOOLEAN_T require, BOOLEAN_T autoskip, int landmarks, BMSTR_T **loc) {
+  int found;
+  if (landmarks <= 0) die("Bad number (%d) of landmarks specified.\n", landmarks);
+  found = buf_fread_until(buf, fp, NULL, landmarks, loc);
+  if (found == -1) {
+    die("File error while finding %d landmark(s) \"%s\", error was %s\n", landmarks, bmstr_text(loc[0]), strerror(ferror(fp)));
+  } else if (found == 0) {
+    if (require)
+      die("Error did not find any of the %d landmark(s) \"%s\" before reaching the end of the file\n", landmarks, bmstr_text(loc[0]));
+    return 0;
+  } else if (found > 0 && found <= landmarks) {
+    if (autoskip) buf_skip(buf, bmstr_length(loc[found-1]));
+    return found;
+  } else {
+    die("Unexpected return of %d from buf_fread_until.\n", found);
+  }
+  exit(1); //this is to make the compiler happy, it thinks that this is reachable, but it isn't as die doen't return.
+}
+
+/*
+ * find_landmarks
+ * searches for one of the strings and returns the index of the first one found.
+ * if require is true then it must find one before the end of the file.
+ */
+static int find_landmarks(FILE *fp, BUF_T *buf, BOOLEAN_T require, BOOLEAN_T autoskip, int landmarks, ...) {
+  BMSTR_T *loc[landmarks];
+  int i, found;
+  va_list landmark_lst;
+  va_start(landmark_lst, landmarks);
+  for (i = 0; i < landmarks; ++i) loc[i] = bmstr_create(va_arg(landmark_lst, char*));
+  va_end(landmark_lst);
+  found = find_bm_landmarks(fp, buf, require, autoskip, landmarks, loc);
+  for (i = 0; i < landmarks; ++i) bmstr_destroy(loc[i]);
+  return found;
+}
+
+/*
+ * look_for
+ * looks for an expected string and returns false if it's not found 
+ */
+static BOOLEAN_T look_for(FILE *fp, BUF_T *buf, char *expect) {
+  int value;
+  value = buf_fread_unexpected(buf, fp, expect, FALSE);
+  if (value == -1) {
+    die("File error while expecting \"%s\", error was %s\n", expect, strerror(ferror(fp)));
+  }
+  return (value != 1);
+}
+
+/*
+ * expect
+ * checks that the following characters match the expected value.
+ */
+static void expect(FILE *fp, BUF_T *buf, char *expect) {
+  int value;
+  value = buf_fread_unexpected(buf, fp, expect, FALSE);
+  if (value == -1) {
+    die("File error while expecting \"%s\", error was %s\n", expect, strerror(ferror(fp)));
+  } else if (value == 1) {
+    die("Error did not read the expected \"%s\"\n", expect);
+  }
+}
+
+/*
+ * consume
+ * wrapper for buf_fread_consume that handles file errors and allows specification of the 
+ * minimum expected delimiters to consume
+ */
+static int consume(FILE *fp, BUF_T *buf, int (*is_delim) (void*, int), void *config, int negate_is_delim, int minlen, char *desc) {
+  int count;
+  count = buf_fread_consume(buf, fp, is_delim, config, negate_is_delim);
+  if (count == -1)
+    die("File error reading %s, error was %s\n", desc, strerror(ferror(fp)));
+  if (count < minlen)
+    die("Error reading %s, too few delimiters to consume, expected %d, got %d\n", minlen, count);
+  return count;
+}
+
+/*
+ * parse_word
+ * gets the next word as delimited by spaces. Optionally consumes the blanks before the first word.
+ */
+static char* parse_word(FILE *fp, BUF_T *buf, char *dest, int destlen, int minlen, BOOLEAN_T consume_space, char *desc) {
+  char *word;
+  int len;
+  if (consume_space) {
+    if (buf_fread_consume(buf, fp, is_blank, NULL, FALSE) == -1)
+      die("File error reading %s, error was %s\n", desc, strerror(ferror(fp)));
+  }
+  word = buf_fread_token(buf, fp, buf_is_delim_space, NULL, FALSE, dest, destlen, &len);
+  if (word == NULL) {
+    if (len == 0) {
+      die("File error reading %s, error was %s\n", desc, strerror(ferror(fp)));
+    } else {
+      die("Error reading %s, exceeded buffer\n", desc);
+    }
+  }
+  if (len < minlen) {
+    die("Error reading %s, word too short expected a minimum length of %d\n", desc, minlen);
+  }
+  return word;
+}
+
+/*
+ * parse_pos_int
+ * gets the next series of digits and converts them to a positive integer
+ */
+static int parse_pos_int(FILE *fp, BUF_T *buf, char *desc) {
+  char tokbuf[20], *token, *end;
+  int len;
+  long int value;
+  token = buf_fread_token(buf, fp, buf_is_delim_digit, NULL, TRUE, tokbuf, 20, &len);
+  if (token == NULL) {
+    if (len == 0) {
+      die("File error reading %s, error was %s\n", desc, strerror(ferror(fp)));
+    } else {
+      die("Error reading %s, exceeded buffer\n", desc);
+    }
+  } else if(len == 0) {
+    die("Error reading %s, no digits found\n", desc);
+  }
+  value = strtol(token, &end, 10);
+  if (value >= INT_MAX) {
+    die("Error reading %s, number too big to convert\n", desc);
+  }
+  return (int)value;
+}
+
+/*
+ * parse_double
+ * gets the next space delimited token and converts it to a double
+ */
+static double parse_double(FILE *fp, BUF_T *buf, char *desc) {
+  char tokbuf[30], *token, *end;
+  int len;
+  double value;
+  token = buf_fread_token(buf, fp, buf_is_delim_space, NULL, FALSE, tokbuf, 30, &len);
+  if (token == NULL) {
+    if (len == 0) {
+      die("File error reading %s, error was %s\n", desc, strerror(ferror(fp)));
+    } else {
+      die("Error reading %s, exceeded buffer\n", desc);
+    }
+  } else if(len == 0) {
+      die("Error reading %s, no number found\n", desc);
+  }
+  value = strtod(token, &end);
+  if (*end != '\0') {
+    die("Error reading %s, some of token wasn't number\n", desc);
+  }
+  if (errno == ERANGE) {
+    die("Error reading %s, number out of convertable range\n", desc);
+  }
+  return value;
+}
+
+/*
+ * parse_prob
+ * gets the next space delimited token skiping leading space and converts it to a probability
+ */
+static ATYPE parse_prob(FILE *fp, BUF_T *buf, char *desc) {
+  char tokbuf[30], *token;
+  int len;
+  ATYPE value;
+  //consume leading spaces
+  if (buf_fread_consume(buf, fp, buf_is_delim_space, NULL, FALSE) == -1)
+      die("File error reading %s, error was %s\n", desc, strerror(ferror(fp)));
+  //get token
+  token = buf_fread_token(buf, fp, buf_is_delim_space, NULL, FALSE, tokbuf, 30, &len);
+  if (token == NULL) {
+    if (len == 0) {
+      die("File error reading %s, error was %s\n", desc, strerror(ferror(fp)));
+    } else {
+      die("Error reading %s, exceeded buffer\n", desc);
+    }
+  } else if(len == 0) {
+      die("Error reading %s, no probability found\n", desc);
+  }
+  if (sscanf(token, PROB_SCAN, &value) != 1) {
+    die("Error reading %s, could not convert probability\n", desc);
+  }
+  return value;
+}
+
 /**************************************************************************
  * Replace the elements an array of frequences with the average
  * over complementary bases.
@@ -84,7 +308,7 @@ void average_freq_with_complement(ARRAY_T *freqs) {
  * Read an emission distribution from a file in MEME -bfile format.
  **************************************************************************/
 ARRAY_T *read_background_file(
-  char*      bg_filename      // Name of the file to read from.
+  const char* bg_filename      // Name of the file to read from.
 )
 {
   int i, j, alen1, alen2;
@@ -171,35 +395,54 @@ ARRAY_T* get_background(char* bg_filename) {
 
 /***********************************************************************
  * Read the version information from a MEME file.
+ * Also looks for a <html> tag. If it finds the version before the html tag
+ * then it assumes that it isn't html.
  * Accept only version 3 or 4.
  ***********************************************************************/
-static char* read_version(FILE* motif_file)
+void read_version(FILE* motif_file, BUF_T *buffer, int* major, int* minor, int* bug, int* is_html)
 {
-  static char version[20];       /* MEME version number. */
-  char        word[MAX_LINE];    /* Buffer for reading. */
-
-  while (TRUE) {
-    if (fgets(word, MAX_LINE, motif_file) == NULL) {
-      fclose(motif_file);
-      die("Can't find MEME version.\n");
-    }
-    if ((sscanf(word, "MEME version %s", version) == 1) ||
-        (sscanf(word, "Meta-MEME version %s", version) == 1)) {
-      if (version[0] == '3' || version[0] == '4') {
-        break;
-      }
-      else if ((version[0] == '1') || (version[0] == '2')) {
-        fclose(motif_file);
-        die("Sorry, MEME version %c output files are no longer supported.\n",
-          version[0]);
-      }
-      else {
-        fclose(motif_file);
-        die("Unknown MEME version: %s\n", version);
-      }
-    }
+  int found;
+  BMSTR_T *vpats[3];
+  //init output vars
+  *major = -1;
+  *minor = 0;
+  *bug = 0;
+  *is_html = 0;
+  //setup search patterns
+  vpats[0] = bmstr_create2("<html>", TRUE);//ignore case
+  vpats[1] = bmstr_create("MEME version ");
+  vpats[2] = bmstr_create("Meta-MEME version ");
+  
+  //look for the html or version strings
+  found = buf_fread_until(buffer, motif_file, NULL, 3, vpats);
+  if (found == 1) {//found html string
+    *is_html = 1;
+    //continue search for only version strings
+    buf_skip(buffer, bmstr_length(vpats[0]));
+    found = buf_fread_until(buffer, motif_file, NULL, 2, vpats+1);
+    if (found > 0) ++found;
   }
-  return(version);
+  if (found >= 2) {//found a version string
+    buf_skip(buffer, bmstr_length(vpats[found-1]));
+    *major = parse_pos_int(motif_file, buffer, "major version number");
+    if (look_for(motif_file, buffer, ".")) {
+      *minor = parse_pos_int(motif_file, buffer, "minor version number");
+      if (look_for(motif_file, buffer, ".")) {
+        *bug = parse_pos_int(motif_file, buffer, "bugfix version number");
+      }
+    }
+  } else {
+    die("Can't find MEME version.\n");
+  }
+  if (*major == 1 || *major == 2) {
+    die("Sorry, MEME version %d output files are no longer supported.\n",
+      *major);
+  } else if (*major != 3 && *major != 4) {
+    die("Unknown MEME version: %d.%d.%d\n", *major, *minor, *bug);
+  }
+  bmstr_destroy(vpats[0]);
+  bmstr_destroy(vpats[1]);
+  bmstr_destroy(vpats[2]);
 }
 
 /***********************************************************************
@@ -231,54 +474,86 @@ static xmlChar* read_version_from_xml(xmlDocPtr meme_doc) {
 }
 
 /***********************************************************************
+ * read_background
+ * checks the source of the background frequencies and if it's the 
+ * default values or from an external file then load the background 
+ * frequencies and return 1. If the background frequencies must be 
+ * loaded from the meme file then return 0.
+ ***********************************************************************/
+static int read_background(const char *bg_filename, const char *meme_filename, ARRAY_T** background) {
+  // Establish the background frequencies.
+  if (bg_filename == NULL) {
+    // Default is to use pre-calculated bg freq. from NR database.
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+        stderr,
+        "Using background frequencies from NR sequence database.\n"
+      );
+    }
+    *background = allocate_array(get_alph_size(ALL_SIZE));
+    get_nrdb_frequencies(*background);
+  } else {
+    if (strcmp(bg_filename, "motif-file") == 0) {
+      // If bg_filename matches "motif-file" read bg freq. from motif file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr,
+          "Using background frequencies from file %s.\n",
+          meme_filename
+        );
+      }
+      return 0;
+    } else {
+      // Otherwise read bg freqs. from external bg file.
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(
+          stderr,
+          "Using background frequencies from file %s.\n",
+          bg_filename
+        );
+      }
+      *background = read_background_file(bg_filename);;
+    }
+  }
+  return 1;
+}
+
+/***********************************************************************
  * Read the alphabet from a file and allocate the given array.
  ***********************************************************************/
 static void read_alphabet
-  (FILE*     motif_file)
+  (FILE *motif_file, BUF_T *buffer)
 {
-  int  alph_size;        /* Size of the alphabet. */
-  char buffer[MAX_LINE]; /* Buffer for reading. */
-
-  alph_size = 0;
-  while (alph_size == 0) {
-    if (fgets(buffer, MAX_LINE, motif_file) == NULL)
-      die("Can't read the alphabet from the motif file.\n");
-    if (sscanf(buffer, "ALPHABET= %s", buffer) == 1) {
-      alph_size = strlen(buffer);
-      set_alphabet(verbosity, buffer);
-    }
-  }
+  char *alphabet;
+  find_landmarks(motif_file, buffer, TRUE, TRUE, 1, "ALPHABET= ");
+  //consume space
+  consume(motif_file, buffer, is_blank, NULL, FALSE, 0, "whitespace between alphabet landmark and alphabet"); 
+  //read all a-z or A-Z letters
+  alphabet = buf_fread_token(buffer, motif_file, buf_is_delim_alpha,
+      NULL, TRUE, NULL, 100, NULL);
+  if (alphabet == NULL) 
+    die("Found alphabet but it's larger than 100 "
+      "chars which can't match any supported alphabet\n");
+  //as long as we find something smaller than 100 chars try to use it...
+  set_alphabet(verbosity, alphabet);
+  free(alphabet);
 }
 
 /***********************************************************************
  * Read a MEME file to find out whether both strands are included.
  ***********************************************************************/
 static BOOLEAN_T read_strand
-  (FILE*     motif_file)
+  (FILE *motif_file, BUF_T *buffer)
 {
-  char buffer[MAX_LINE]; // Buffers for reading.
-  char plus[MAX_LINE];
-  char minus[MAX_LINE];
-  int  num_read; // Number of items read from this line.
-
-  while (1) {
-    if (fgets(buffer, MAX_LINE, motif_file) == NULL) {
-      die("Can't find strand information in the motif file.\n");
-    }
-    num_read = sscanf(buffer, "strands: %s %s", plus, minus);
-    if (num_read == 1) {
-      assert(strcmp(plus, "+") == 0);
-      return(FALSE); // Only has forward strand.
-    }
-    else if (num_read == 2) {
-      assert((strcmp(plus, "+") == 0) && (strcmp(minus, "-") == 0)) ;
-      return(TRUE);  // Has forward and reverse strand.
-    }
-  }
-
-  // This should be unreachable.
-  die("Can't find strand information in the motif file.\n");
-  return(FALSE);
+  find_landmarks(motif_file, buffer, TRUE, TRUE, 1, "strands: ");
+  //remove any whitespace
+  consume(motif_file, buffer, is_blank, NULL, FALSE, 0, "whitespace between strand landmark and strand specifier"); 
+  //expect a plus
+  expect(motif_file, buffer, "+");
+  //remove any whitespace
+  consume(motif_file, buffer, is_blank, NULL, FALSE, 0, "whitespace between strand specifier + and strand specifier -"); 
+  //look for a minus
+  return look_for(motif_file, buffer, "-");
 }
 
 /***********************************************************************
@@ -300,15 +575,42 @@ static BOOLEAN_T read_strand_from_xml(xmlXPathContextPtr xpath_ctxt) {
   return result;
 }
 
-
 /***********************************************************************
  * Read a set of letter frequencies from MEME output.
  ***********************************************************************/
-static ARRAY_T* read_freqs
-  (FILE *   infile)      // An open file in MEME output format.
+static ARRAY_T* read_bg_freqs
+  (FILE *infile, BUF_T *buffer)      // An open file in MEME output format.
 {
-  char     buffer[MAX_LINE]; /* Buffer for reading from the MEME file. */
-  char 	   letter[2];        /* Buffer for reading alphabet. Must be >= 2 bytes! */
+  int i, len, alph_size;
+  char letter[2], number[30];
+  ARRAY_T *frequencies;
+  ATYPE value;
+
+  //now we're at the start of the data
+  frequencies = allocate_array(get_alph_size(ALL_SIZE));
+  alph_size = get_alph_size(ALPH_SIZE);
+  for (i = 0; i < alph_size; ++i) {
+    //consume space
+    consume(infile, buffer, buf_is_delim_space, NULL, FALSE, 0, "whitespace before letters in background frequency"); 
+    //check the letter
+    if (parse_word(infile, buffer, letter, 2, 1, FALSE, "background letter")[0] != get_alph_char(i)) {
+      die("Error reading frequencies for %c.\n", get_alph_char(i));
+    }
+    //consume space
+    consume(infile, buffer, is_blank, NULL, FALSE, 1, "whitespace between letter and background frequency"); 
+    //set the value
+    set_array_item(i, parse_prob(infile, buffer, "background letter frequency"), frequencies);
+  }
+
+  // Make sure the frequencies add up to 1.0. 
+  normalize_subarray(0, alph_size, 0.0, frequencies);
+
+  // Fill in ambiguous characters. 
+  fill_in_ambiguous_chars(FALSE, frequencies);
+  return frequencies;
+  /*
+  char     buffer[MAX_LINE]; // Buffer for reading from the MEME file. 
+  char 	   letter[2];        // Buffer for reading alphabet. Must be >= 2 bytes! 
   int      alph_size;
   int      i;
   ATYPE    value;
@@ -317,7 +619,7 @@ static ARRAY_T* read_freqs
   // Allocate the array.
   return_value = allocate_array(get_alph_size(ALL_SIZE));
 
-  /* Find the right line. */
+  // Find the right line. 
   while (TRUE) {
     if (fgets(buffer, MAX_LINE, infile) == NULL) {
       die("Can't find letter frequencies.");
@@ -327,7 +629,7 @@ static ARRAY_T* read_freqs
     }
   }
 
-  /* Read letter-frequency pairs. */
+  // Read letter-frequency pairs. 
   alph_size = get_alph_size(ALPH_SIZE);
   for (i = 0; i < alph_size; i++) {
     if (fscanf(infile, "%1s", letter) != 1) {
@@ -339,31 +641,119 @@ static ARRAY_T* read_freqs
     }
     set_array_item(i, value, return_value);
 
-    /* Make sure the alphabet corresponds to the dataset's alphabet. */
+    // Make sure the alphabet corresponds to the dataset's alphabet. 
     assert(letter[0] == get_alph_char(i));
   }
 
-  /* Make sure the frequencies add up to 1.0. */
+  // Make sure the frequencies add up to 1.0. 
   normalize_subarray(0, alph_size, 0.0, return_value);
 
-  /* Fill in ambiguous characters. */
+  // Fill in ambiguous characters. 
   fill_in_ambiguous_chars(FALSE, return_value);
   return(return_value);
+  */
 }
 
+
 /***********************************************************************
- * Read a motif frequency matrix.
+ * Read a motif's position specific probability matrix otherwise known
+ * as the letter frequencies
  ***********************************************************************/
-static void read_letter_freq(
-  FILE *    infile,   /* An open file in MEME output format with the
-                         pointer before the requested motif. IN */
-  ARRAY_T* background, /* Pointer to array of bg freqs. */
-  double pseudocount, /* pseudocount IN */
-  MOTIF_T * a_motif   /* The motif. OUT */
+static void read_pspm(
+  FILE *    infile,     /* An open file in MEME output format with the
+                           pointer before the requested motif. IN */
+  BUF_T *buffer,        /* buffer for reading the MEME file */
+  ARRAY_T* background,  /* Pointer to array of bg freqs. */
+  double pseudocount,   /* pseudocount IN */
+  int loading_mode,     /* should the PSSM or PSPM be loaded? */
+  MOTIF_T * a_motif     /* The motif. OUT */
 ) {
-  char     buffer[MAX_LINE];    /* Buffer for reading. */
+  int found, alph_size, is_oldmethod, i, j;
   ARRAY_T* these_freqs;
-  int      alph_size;           /* Size of the alphabet, as read from file. */
+  char *token, tokbuf[30];
+  
+  //set defaults, allows detection of parsing problems
+  alph_size = INT_MIN;
+
+  //read each token on the line
+  while ((token = parse_word(infile, buffer, tokbuf, 30, 0, TRUE, "pspm header"))[0] != '\0') {
+    consume(infile, buffer, is_blank, NULL, FALSE, 1, "spacing"); 
+    if (strcmp(token, "alength=") == 0) {
+      alph_size = parse_pos_int(infile, buffer, "alphabet size");
+    } else if (strcmp(token, "w=") == 0) {
+      a_motif->length = parse_pos_int(infile, buffer, "motif width");
+    } else if (strcmp(token, "E=") == 0) {
+      a_motif->evalue = parse_double(infile, buffer, "motif E-value");
+    } else if (strcmp(token, "nsites=") == 0) {
+      a_motif->num_sites = parse_double(infile, buffer, "motif sites");
+    } else if (strcmp(token, "n=") == 0) {
+      // Issue a warning.
+      static BOOLEAN_T first_time = TRUE;
+      if (first_time) {
+        fprintf(stderr, "\nWarning: This is an old MEME file that contains\n"
+                        "posterior probabilities rather than frequencies.\n"
+                        "Meta-MEME will still work, but it would be better\n"
+                        "to run an updated version of MEME on your data.\n");
+        first_time = FALSE;
+      }
+      a_motif->num_sites = parse_double(infile, buffer, "motif sites");
+    }
+  }
+  //check that everything we need was loaded and the values are sane
+  if (alph_size == INT_MIN) die("Alphabet size not parsed\n");
+  if (a_motif->length == INT_MIN) die("Motif length not parsed\n");
+  //test optional values
+  if (a_motif->evalue == -1) {
+    if (loading_mode & REQUIRE_EVALUE) 
+      die("Motif %s E-value not parsed\n", a_motif->id);
+  } else if (a_motif->evalue < 0) {
+    die("\nThe record for motif %s indicated the Evalue was %lf.\n"
+      "The E-value for a motif must be a positive number.\n",
+      a_motif->id,
+      a_motif->evalue);
+  }
+
+  if (a_motif->num_sites == -1) {
+    if (loading_mode & REQUIRE_NSITES) 
+      die("Motif %s number of sites not parsed\n", a_motif->id);
+  } else if (a_motif->num_sites <= 0.0) {
+    die("\nThe record for motif %s indicated the number of sites was %lf.\n"
+      "The number of sites for a motif must be a positive number.\n",
+      a_motif->id,
+      a_motif->num_sites);
+  }
+
+  // Allocate memory for the matrix. 
+  a_motif->freqs = allocate_matrix(a_motif->length, get_alph_size(ALL_SIZE));
+
+  // Read the letter frequency matrix. 
+  for (i = 0; i < a_motif->length; i++) {
+    these_freqs = get_matrix_row(i, a_motif->freqs);
+
+    double row_sum = 0.0;
+    for (j = 0; j < alph_size; j++) {
+      double letter_freq = 0.0;
+      double bg_letter_freq = get_array_item(j, background);
+      letter_freq = parse_prob(infile, buffer, "letter frequency");
+      // Adjust freq using pseudocount
+      letter_freq =
+        ((a_motif->num_sites * letter_freq) + pseudocount * bg_letter_freq)
+        / (a_motif->num_sites  + pseudocount);
+      row_sum += letter_freq;
+      set_array_item(j, letter_freq, these_freqs);
+    }
+
+    // Normalize the first alph_size positions. (MEME prints six digits of precision.) 
+    normalize_subarray(0, alph_size, 0.00001, these_freqs);
+
+    // Compute values for ambiguous characters. 
+    fill_in_ambiguous_chars(FALSE, these_freqs);
+  }
+
+  /*
+  char     buffer[MAX_LINE];    // Buffer for reading. 
+  ARRAY_T* these_freqs;
+  int      alph_size;           // Size of the alphabet, as read from file. 
   int      i;
   int      j;
   float    evalue;
@@ -391,7 +781,7 @@ static void read_letter_freq(
         " doesn't match expected motif id %s.\n", motif_id, a_motif->id);
   }
 
-  /* Read through the motif until we reach the letter-frequency matrix. */
+  // Read through the motif until we reach the letter-frequency matrix. 
   for (buffer[0] = '\0'; strstr(buffer, "letter-probability matrix: ")
     == NULL; ) {
     if (fgets(buffer, MAX_LINE, infile) == NULL) {
@@ -399,7 +789,7 @@ static void read_letter_freq(
     }
   }
 
-  /* Read the motif parameters, dealing with old MEME format. */
+  // Read the motif parameters, dealing with old MEME format. 
   if (sscanf(buffer,
        "letter-probability matrix: alength= %d w= %d n= %d E= %f",
        &alph_size, &(a_motif->length), &unused_value, &evalue)
@@ -441,10 +831,10 @@ static void read_letter_freq(
   }
   a_motif->evalue = evalue;
 
-  /* Allocate memory for the matrix. */
+  // Allocate memory for the matrix. 
   a_motif->freqs = allocate_matrix(a_motif->length, get_alph_size(ALL_SIZE));
 
-  /* Read the letter frequency matrix. */
+  // Read the letter frequency matrix. 
   for (i = 0; i < a_motif->length; i++) {
     these_freqs = get_matrix_row(i, a_motif->freqs);
 
@@ -464,19 +854,77 @@ static void read_letter_freq(
     }
     //printf("\nroswum=%e", row_sum);
 
-    /* Normalize the first alph_size positions. (MEME prints six
-       digits of precision.) */
+    // Normalize the first alph_size positions. (MEME prints six digits of precision.) 
     normalize_subarray(0, alph_size, 0.00001, these_freqs);
 
-    /* Compute values for ambiguous characters. */
+    // Compute values for ambiguous characters. 
     fill_in_ambiguous_chars(FALSE, these_freqs);
+  }
+  */
+}
+
+/***********************************************************************
+ * Read a motif's position specific scoring matrix otherwise known
+ * as the letter scores
+ ***********************************************************************/
+static void read_pssm(
+  FILE *    infile,     /* An open file in MEME output format with the
+                           pointer before the requested motif. IN */
+  BUF_T *buffer,        /* buffer for reading the MEME file */
+  int   loading_mode,   /* Should PSSM or PSPM be loaded? */
+  MOTIF_T * a_motif     /* The motif. OUT */
+) {
+  int found, alph_size, is_pair, i, j;
+  ARRAY_T* these_freqs;
+  char *token, tokbuf[30];
+
+  //set defaults, allows detection of parsing problems
+  alph_size = INT_MIN;
+  a_motif->length = INT_MIN;
+  a_motif->evalue = -1;
+
+  //read each token on the line
+  while ((token = parse_word(infile, buffer, tokbuf, 30, 0, TRUE, "pssm header"))[0] != '\0') {
+    consume(infile, buffer, is_blank, NULL, FALSE, 1, "spacing"); 
+    if (strcmp(token, "alength=") == 0) {
+      alph_size = parse_pos_int(infile, buffer, "alphabet size");
+    } else if (strcmp(token, "w=") == 0) {
+      a_motif->length = parse_pos_int(infile, buffer, "motif width");
+    } else if (strcmp(token, "E=") == 0) {
+      a_motif->evalue = parse_double(infile, buffer, "motif E-value");
+    }
+  }
+  if (alph_size == INT_MIN) die("Alphabet size not parsed\n");
+  if (a_motif->length == INT_MIN) die("Motif length not parsed\n");
+  if (a_motif->evalue == -1) {
+    if (loading_mode & REQUIRE_EVALUE) die("Motif evalue not parsed\n");
+  } else if (a_motif->evalue < 0) {
+    die("\nThe record for motif %s indicated the evalue of the motif was %f.\n"
+      "The width of a motif must be a positive number.\n",
+      a_motif->id,
+      a_motif->evalue);
+  }
+
+  //Does the caller actually want the pssm?
+  if (!(loading_mode & WANT_PSSM)) return;
+
+  // Allocate memory for the matrix. 
+  a_motif->scores = allocate_matrix(a_motif->length, alph_size);
+
+  // Read the letter frequency matrix. 
+  for (i = 0; i < a_motif->length; i++) {
+    these_freqs = get_matrix_row(i, a_motif->scores);
+
+    for (j = 0; j < alph_size; j++) {
+      set_array_item(j, parse_prob(infile, buffer, "letter score"), these_freqs);
+    }
   }
 }
 
 /***********************************************************************
  * Read a motif frequency matrix from MEME XML into a motif.
  ***********************************************************************/
-static void read_letter_freq_from_xml(
+static void read_pspm_from_xml(
   xmlXPathContextPtr xpath_ctxt,  // XML document stream IN
   ARRAY_T* background, // Pointer to array of bg freqs. IN
   double pseudocount,  // Pseudoount to be applied to motif freq. IN
@@ -534,8 +982,57 @@ static void read_letter_freq_from_xml(
 
   }
 
+}
+
+/***********************************************************************
+ * Read a motif score matrix from MEME XML into a motif.
+ ***********************************************************************/
+static void read_pssm_from_xml(
+  xmlXPathContextPtr xpath_ctxt,  // XML document stream IN
+  char* motif_id,      // XML id attribute for motif IN
+  MOTIF_T* motif       // Motif structure OUT
+) {
+
+  int      motif_col;
+  int      alpha_col;
+  ARRAY_T* these_freqs;
+  ATYPE    value;
+  xmlXPathObjectPtr xpath_obj;
+  char xpath_expression[MAX_XPATH_EXPRESSION];
+
+  motif->scores = allocate_matrix(motif->length, motif->alph_size);
+
+  // Read the letter frequency matrix,
+  // one array per position in the motif
+  for (motif_col = 0; motif_col < motif->length; motif_col++) {
+
+    these_freqs = get_matrix_row(motif_col, motif->scores);
+
+    // Build the XPATH expression to get one row of the freq matrix.
+    snprintf(
+      xpath_expression,
+      MAX_XPATH_EXPRESSION,
+      "/MEME/motifs/motif[@id='%s']/scores/alphabet_matrix/"
+      "alphabet_array[position()=%d]/value",
+      motif_id,
+      motif_col + 1
+    );
+    xpath_obj = xpath_query(xpath_ctxt, xpath_expression);
+    // The number of columns in the freq matrix should should
+    // match the size of the alphabet.
+    assert(motif->alph_size == xpath_obj->nodesetval->nodeNr);
+
+    // Fill in the values of the row from the XPATH result.
+    for (alpha_col = 0; alpha_col < motif->alph_size; alpha_col++) {
+      xmlNodePtr currValueNode = xpath_obj->nodesetval->nodeTab[alpha_col];
+      value = xmlXPathCastNodeToNumber(currValueNode);
+      set_array_item(alpha_col, value, these_freqs);
+    }
+    xmlXPathFreeObject(xpath_obj);
+  }
 
 }
+
 
 /***********************************************************************
  * Read the next motif from a file into a motif data structure.
@@ -543,102 +1040,115 @@ static void read_letter_freq_from_xml(
  * RETURN: Boolean - Was a motif found?
  ***********************************************************************/
 static BOOLEAN_T read_motif(
-  FILE*    infile,      /* An open file in MEME output format. IN */
-  ARRAY_T* background,  /* Pointer to array of bg freqs. IN */
+  FILE    *infile,      /* An open file in MEME output format. IN */
+  BUF_T   *buffer,      /* An open buffer of the infile IN */
+  BMSTR_T **landmarks,     /* Search strings, motif start marker and motifs end marker IN */
+  int      is_html,     /* Is the file html? IN */
+  ARRAY_T *background,  /* Pointer to array of bg freqs. IN */
   double   pseudocount, /* Pseudocount IN */
-  MOTIF_T* a_motif      /* The motif (pre-allocated). OUT */
+  int      loading_mode,/* Should PSSM or PSPM be loaded IN */
+  MOTIF_T *a_motif      /* The motif (pre-allocated). OUT */
 ) {
-  char word[MAX_LINE];          // Buffer for reading.
-  int  num_scanned;             // How many elements were read by fscanf?
-  char *  motif_id_end;          // Use to mark end of MOTIF marker
-  char motif_id[MAX_MOTIF_ID_LENGTH + 5];
-  char motif_id2[MAX_MOTIF_ID_LENGTH + 5];
-                                // ID number of the current motif. Allow enough
-                                // space for trailing </A> in input string
+  char id1buf[MAX_MOTIF_ID_LENGTH+1], id2buf[MAX_MOTIF_ID_LENGTH+1];
+  char *id1, *id2;
+  int found, len;
 
-  /* Read until we reach the next motif. */
-  num_scanned = 1;
-  while (num_scanned == 1) {
-    num_scanned = fscanf(infile, "%s", word);
+  found = buf_fread_until(buffer, infile, NULL, 2, landmarks+2);
 
-    /* If the end of the file is reached, return FALSE. */
-    if ((num_scanned != 1) || (strcmp(word, END_OF_MOTIF) == 0)) {
-      return(FALSE);
-    }
-
-    /* If we found the next motif index, break. */
-    if (strcmp(word, "MOTIF") == 0) {
-      // allow a second word in the ID line to be read as "id2"
-      // for use by Tomtom and possibly future programs
-      char *line_ptr=NULL;
-      int i, j;
-
-      // Read the rest of the line
-      line_ptr = getline2(infile);
-      if (! line_ptr) {
-        die("Error reading motif ID.\n");
-      }
-      int n_read = strlen(line_ptr);
-
-      // copy the ID
-      for (i=0; i<n_read-1 && isspace(line_ptr[i]); i++); // skip whitespace
-      // read ID
-      for (j=0;
-        i<n_read-1 && !isspace(line_ptr[i]) && j<MAX_MOTIF_ID_LENGTH;
-        i++, j++) {
-        motif_id[j] = line_ptr[i];
-      }
-      motif_id[j] = '\0';
-      if (j == 0) {
-        die("Error reading motif ID.\n");
-      }
-
-      // copy the secondary ID
-      for ( ; i<n_read-1 && isspace(line_ptr[i]); i++); // skip whitespace
-      for (j=0;
-        i<n_read-1 && !isspace(line_ptr[i]) && j<MAX_MOTIF_ID_LENGTH;
-        i++, j++) {
-        motif_id2[j] = line_ptr[i];
-      }
-      motif_id2[j] = '\0';
-
-      myfree(line_ptr);
-
-      break;			// done
-    }
-
-    /* Check for the other variant of the motif marker */
-    if (strcmp(word, "HREF=\"#summary_doc\">MOTIF") == 0
-      || strcmp(word, "href=\"#summary_doc\">MOTIF") == 0) {
-      if (fscanf(infile, "%s", motif_id) != 1) {
-        die("Error reading motif number.\n");
-      }
-      motif_id_end = strchr(motif_id, '<');
-      if (motif_id_end == NULL) {
-        die("Error reading motif ID.\n");
-      }
-      *motif_id_end = 0;
-      motif_id2[0] = '\0';	// No secondary ID in this format
-      break;
-    }
+  if (found == 2 || found == 0) {
+    return FALSE;
+  } else if (found != 1) {
+    die("Error reading motif, error was given as %s\n", strerror(ferror(infile))); 
   }
 
-  /* Record the ID of this motif. */
-  set_motif_id(motif_id, a_motif);
-  set_motif_id2(motif_id2, a_motif);
+  // Parse the motif
+  // skip over the motif start string
+  buf_skip(buffer, bmstr_length(landmarks[2]));
+  // skip spaces or tabs (not newlines though)
+  len = buf_fread_consume(buffer, infile, is_blank, NULL, FALSE);
+  if (len == -1) die("Error reading motif, error was given as %s\n", strerror(ferror(infile))); 
+  if (!is_html) {
+    // read id
+    id1 = buf_fread_token(buffer, infile, buf_is_delim_space, NULL, FALSE, id1buf, MAX_MOTIF_ID_LENGTH+1, &len);
+    if (id1 == NULL || len == 0) die("Error reading motif ID.\n");
+    // skip spaces or tabs (not newlines though)
+    len = buf_fread_consume(buffer, infile, is_blank, NULL, FALSE);
+    if (len == -1) die("Error reading motif, error was given as %s\n", strerror(ferror(infile))); 
+    // read id2
+    id2 = buf_fread_token(buffer, infile, buf_is_delim_space, NULL, FALSE, id2buf, MAX_MOTIF_ID_LENGTH+1, &len);
+    if (id2 == NULL) die("Error attempting to read motif ID 2.\n");
+    //check that it's actually an id (id2 is optional and only used by TOMTOM currently)
+    if (strcmp(id2, "width") == 0) {
+      //looks like we're reading an ordinary meme file which doesn't have a second id (yet)
+      id2[0] = '\0'; 
+    }
+  } else {
+    //html only has one id, additionally we need to look for a < as that may terminate the id instead of a space
+    id1 = buf_fread_token(buffer, infile, is_space_or_ab, NULL, FALSE, id1buf, MAX_MOTIF_ID_LENGTH+1, &len);
+    if (id1 == NULL || len == 0) die("Error reading motif ID.\n");
+    id2 = id2buf;
+    id2[0] = '\0';
+  }
+
+  // Record the ID of this motif. 
+  set_motif_id(id1, a_motif);
+  set_motif_id2(id2, a_motif);
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, " %s", get_motif_id(a_motif));
   }
 
-  /* Read the frequency matrix. */
-  read_letter_freq(infile, background, pseudocount, a_motif);
+  //set some defaults
+  a_motif->length = INT_MIN;
+  a_motif->alph_size = -1;
+  a_motif->ambigs = -1;
+  a_motif->evalue = -1;
+  a_motif->num_sites = -1;
+  a_motif->complexity = -1;
+  a_motif->freqs = NULL;
+  a_motif->scores = NULL;
+  
+  //search for pssm or pspm
+  found = find_bm_landmarks(infile, buffer, TRUE, FALSE, 2, landmarks);
+  do {
+    switch (found) {
+    case 1:
+      if (a_motif->scores != NULL) 
+        die("PSSM landmark repeats in motif %s.\n", id1);
+      buf_skip(buffer, bmstr_length(landmarks[0]));
+      read_pssm(infile, buffer, loading_mode, a_motif);
+      break;
+    case 2:
+      if (a_motif->freqs != NULL) 
+        die("PSPM landmark repeats in motif %s.\n", id1);
+      buf_skip(buffer, bmstr_length(landmarks[1]));
+      read_pspm(infile, buffer, background, pseudocount, loading_mode, a_motif);
+      break;
+    } 
+    //search for pssm, pspm, or next motif, or eof
+    found = find_bm_landmarks(infile, buffer, FALSE, FALSE, 4, landmarks);
+  } while (found != 0 && found <= 2);//if next motif or eof then stop searching
 
-  /* Store the alphabet size in the motif. */
+  if (loading_mode & NEED_PSPM && a_motif->freqs == NULL) {
+    die("Motif %s missing PSPM.\n", id1);
+  }
+
+  if (loading_mode & NEED_PSSM && a_motif->scores == NULL) {
+    die("Motif %s missing PSSM.\n", id1);
+  }
+
+  // Store the alphabet size in the motif. 
   a_motif->alph_size = get_alph_size(ALPH_SIZE);
   a_motif->ambigs = get_alph_size(AMBIG_SIZE);
 
-  // Compute and store the motif complexity.
-  a_motif->complexity = compute_motif_complexity(a_motif);
+  if (a_motif->freqs != NULL) {
+    // Compute and store the motif complexity.
+    a_motif->complexity = compute_motif_complexity(a_motif);
+    if (!(loading_mode & WANT_PSPM)) {
+      //the caller doesn't want the pspm, destroy it
+      free_matrix(a_motif->freqs);
+      a_motif->freqs = NULL;
+    }
+  }
 
   return(TRUE);
 }
@@ -647,20 +1157,34 @@ static BOOLEAN_T read_motif(
  * Read just the motifs from a MEME file.
  ***********************************************************************/
 static void read_motifs(
-  FILE*    motif_file,       // MEME file. IN
-  ARRAY_T* background,       // Pointer to array of bg freqs. IN
+  FILE    *motif_file,       // MEME file. IN
+  BUF_T   *buffer,           // buffer IN
+  int      is_html,          // Is the file html? IN
+  ARRAY_T *background,       // Pointer to array of bg freqs. IN
   double   pseudocount,      // Pseudocount IN
-  int*     num_motifs,       // Number of motifs retrieved.  OUT
-  MOTIF_T* motifs            // The retrieved motifs.  OUT
+  int      loading_mode,     // Should PSSM or PSPM be loaded IN
+  int     *num_motifs,       // Number of motifs retrieved.  OUT
+  MOTIF_T *motifs            // The retrieved motifs.  OUT
 ) {
+  BMSTR_T *landmarks[4];
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Reading motif");
   }
+  //setup search strings
+  landmarks[0] = bmstr_create("log-odds matrix: ");
+  landmarks[1] = bmstr_create("letter-probability matrix: ");
+  landmarks[2] = bmstr_create("MOTIF ");
+  landmarks[3] = bmstr_create(END_OF_MOTIF);
 
   *num_motifs = 0;
-  while (read_motif(motif_file, background, pseudocount, &(motifs[*num_motifs]))) {
+  while (read_motif(motif_file, buffer, landmarks, is_html, background, pseudocount, loading_mode, &(motifs[*num_motifs]))) {
     (*num_motifs)++;
   }
+
+  bmstr_destroy(landmarks[0]);
+  bmstr_destroy(landmarks[1]);
+  bmstr_destroy(landmarks[2]);
+  bmstr_destroy(landmarks[3]);
 
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, ".\n");
@@ -676,9 +1200,9 @@ static void read_motifs_from_xml(
   xmlXPathContextPtr xpath_ctxt,    // MEME XPath context.
   ARRAY_T*  background,             // Pointer to array of bg freqs. IN
   double    pseudocount,            // pseudocount to be applied to motif IN
+  int       loading_mode,          // Load PSSM or PSPM IN
   int*      num_motifs,             // Number of motifs retrieved. OUT
-  MOTIF_T*  motifs,                 // The retrieved motifs.  OUT
-  STRING_LIST_T** motif_occurrences // Strings desc. motif occurrences  OUT
+  MOTIF_T*  motifs                  // The retrieved motifs.  OUT
 ) {
 
   xmlXPathObjectPtr xpath_obj = NULL;
@@ -730,19 +1254,44 @@ static void read_motifs_from_xml(
 
     // Get the motif id attribute
     xmlChar* motif_xml_id = read_xml_node_property(currMotifNode, "id");
+
+    //set some defaults
+    motifs[i_motif].freqs = NULL;
+    motifs[i_motif].scores = NULL;
+
+    // As no calculations depend on it, only get the PSSM
+    if (loading_mode & WANT_PSSM) {
+      // Get the score matrix for the motif.
+      read_pssm_from_xml(
+        xpath_ctxt,
+        (char *) motif_xml_id,
+        &motifs[i_motif]
+      );
+    }
     // Get the freq. matrix for the motif.
-    read_letter_freq_from_xml(
+    read_pspm_from_xml(
       xpath_ctxt,
       background,
       pseudocount,
       (char *) motif_xml_id,
       &motifs[i_motif]
     );
-
+    if (loading_mode & NEED_PSSM && motifs[i_motif].scores == NULL) {
+      die("Motif %s missing PSSM.\n", motifs[i_motif].id);
+    }
+    if (loading_mode & NEED_PSPM && motifs[i_motif].freqs == NULL) {
+      die("Motif %s missing PSPM.\n", motifs[i_motif].id);
+    }
     xmlFree(motif_xml_id);
 
     // Compute and store the motif complexity.
     motifs[i_motif].complexity = compute_motif_complexity(&motifs[i_motif]);
+
+    //if the caller doesn't want the pspm, don't store it longer than required
+    if (!(loading_mode & WANT_PSPM)) {
+      free_matrix(motifs[i_motif].freqs);
+      motifs[i_motif].freqs = NULL;
+    }
 
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(stderr, " %s", get_motif_id(&motifs[i_motif]));
@@ -888,7 +1437,7 @@ void add_reverse_complements
  /***********************************************************************/
 
 /***********************************************************************
- * Read the motif occurrences info from a MEME file.
+ * Read the motif occurrences info from a old MEME html file.
  *
  * Each line contains the following items
  *  - sequence id,
@@ -903,12 +1452,59 @@ void add_reverse_complements
  *
  * Return value: Does the given file contain a motif occurrence section?
  ***********************************************************************/
-static BOOLEAN_T read_motif_occurrences(
-  FILE*      motif_file,            /* MEME file. IN */
-  STRING_LIST_T** motif_occurences  /* List of motif occurence strings. OUT */
+static BOOLEAN_T read_motif_occurrences_from_old_html(
+  FILE          *motif_file,        /* MEME file. IN */
+  BUF_T         *buffer,            /* buffer. IN */
+  STRING_LIST_T **motif_occurrences  /* List of motif occurence strings. OUT */
 )
 {
+  int length;
+  char *line;
+
+  assert(motif_file != NULL);
+  assert(buffer != NULL);
+  assert(motif_occurrences != NULL);
+
+  if (!find_landmarks(motif_file, buffer, FALSE, TRUE, 3, START_OCCURRENCES_1, START_OCCURRENCES_2, START_OCCURRENCES_3)) {
+    *motif_occurrences = NULL;
+    return FALSE;
+  }
+
+  if (buf_fread_next_line(buffer, motif_file) < 0)
+    die("File error reading motif occurrences, error was %s\n", strerror(ferror(motif_file)));
+ 
+  //now read the motif occurrences
+  *motif_occurrences = new_string_list();
+  line = NULL;
+  while (buf_remaining(buffer)) {
+    line = buf_fread_token(buffer, motif_file, is_newline, NULL, FALSE, NULL, MAX_LINE, &length);
+    if (line == NULL)
+      die("File error reading motif occurrences, error was %s\n", strerror(ferror(motif_file)));
+    if (buf_fread_consume(buffer, motif_file, is_newline, NULL, FALSE) < 0)
+      die("File error reading motif occurrences, error was %s\n", strerror(ferror(motif_file)));
+    // for compatibility I need to add on a new line char
+    line = mm_realloc(line, sizeof(char)*(length+2));
+    line[length] = '\n';
+    line[length+1] = '\0';
+    // test for end
+    if (strcmp(END_OCCURRENCES_1, line) == 0) break;
+    if (strcmp(END_OCCURRENCES_2, line) == 0) break;
+    // not end so add line to list 
+    // string list is really not a good datastructure choice in this case as it
+    // should only be used with a lot of strings of exactly the same length.
+    // however it would be a lot of bother to change it...
+    add_string(line, *motif_occurrences);
+    free(line);
+    line = NULL;
+  }
+  if (line != NULL) free(line);
+
+  return TRUE;
+
+  /*
   char      line[MAX_LINE]; // Buffer for reading.
+
+  assert(motif_occurences != NULL);
 
   // Look for the beginning of the motif occurrence section.
   while (TRUE) {
@@ -948,8 +1544,169 @@ static BOOLEAN_T read_motif_occurrences(
   }
 
   return(TRUE);
+  */
 }
 
+/***********************************************************************
+ * Read the motif occurrences info from a meme txt file
+ *
+ * Each line contains the following items
+ *  - sequence id,
+ *  - sequence p-value,
+ *  - number n of motif occurrences, and
+ *  - length of sequence.
+ *
+ * This is followed by n triples containing
+ *  - motif id,
+ *  - occurrence position, and
+ *  - occurrence p-value.
+ *
+ * Return value: Does the given file contain a motif occurrence section?
+ ***********************************************************************/
+static BOOLEAN_T read_motif_occurrences_from_txt(
+  FILE          *motif_file,        /* MEME file. IN */
+  BUF_T         *buffer,            /* buffer. IN */
+  int           num_motifs,         /* number of previously parsed motifs */
+  MOTIF_T       *motifs,            /* previously parsed motifs (for the lengths) */
+  STRING_LIST_T **motif_occurrences  /* List of motif occurence strings. OUT */
+)
+{
+  char *seqid, *cpvalue, *diagram, *curr_id, *curr_pvalue, **occur_id, **occur_pvalue, *line;
+  int i, unparsed, grow, seq_len, curr_pos, occurrences, occur_alloc, *occur_pos, line_len, line_pos;
+  //find the heading 2 lines above the block diagram
+  if (!find_landmarks(motif_file, buffer, FALSE, TRUE, 1, "COMBINED P-VALUE")) return FALSE;
+  //skip end of current line
+  if(buf_fread_next_line(buffer, motif_file) < 0) 
+    die("File error while reading motif occurrence section, error was %s\n", strerror(ferror(motif_file)));
+  //skip line containing underlines eg: ------
+  if(buf_fread_next_line(buffer, motif_file) < 0) 
+    die("File error while reading motif occurrence section, error was %s\n", strerror(ferror(motif_file)));
+  //now we parse and construct lines
+  occur_alloc = 2;
+  occur_pos = (int*)mm_malloc(sizeof(int)*occur_alloc);
+  occur_id = (char**)mm_malloc(sizeof(char*)*occur_alloc);
+  occur_pvalue = (char**)mm_malloc(sizeof(char*)*occur_alloc);
+  //allocate initial line
+  line_len = 10;
+  line = (char*)mm_malloc(sizeof(char)*line_len);
+  *motif_occurrences = new_string_list();
+  while (TRUE) {
+    seqid = parse_word(motif_file, buffer, NULL, MAX_LINE+1, 0, FALSE, "sequence id");
+    if (is_newline(NULL, buf_getc(buffer))) {
+      //must have reached end of combined block diagram, seqid will be something like: 
+      //-----------------------------------------------------------------------------
+      free(seqid);
+      break;
+    }
+    cpvalue = parse_word(motif_file, buffer, NULL, MAX_LINE+1, 1, TRUE, "combined p-value");
+    diagram = parse_word(motif_file, buffer, NULL, MAX_LINE+1, 1, TRUE, "motif diagram");
+    //now process the diagram
+    seq_len = 0;
+    occurrences = 0;
+    curr_pos = -1;
+    curr_id = NULL;
+    curr_pvalue = NULL;
+
+    for (i = 0, unparsed = 0; diagram[i] != '\0'; ++i) {
+      if (diagram[i] == '_') {
+        //found an underline, it could be before or after the number
+        if (unparsed < i) { //this is the underline after the number
+          int num;
+          diagram[i] = '\0';
+          num = atoi(diagram+unparsed);
+          if (num <= 0) die("Expected a positive number.");
+          seq_len += num;
+        }
+        unparsed = i + 1;
+      } else if (diagram[i] == '[') {//start of a motif occurrence
+        unparsed = i + 1;
+      } else if (diagram[i] == '(' && unparsed < i) {//work out which motif it is
+        int m_index;
+        //parse the motif id 
+        diagram[i] = '\0';
+        curr_id = diagram+unparsed;
+        if (diagram[unparsed] == '-' || diagram[unparsed] == '+') {
+          ++unparsed;
+        } 
+        for (m_index = 0; m_index < num_motifs; ++m_index)
+          if (strcmp(motifs[m_index].id, diagram+unparsed) == 0) break;
+        if (m_index < num_motifs) {
+          curr_pos = seq_len;
+          seq_len += motifs[m_index].length;
+        } else {
+          die("Could not identify motif id in block diagram\n");
+        }
+        unparsed = i + 1;
+      } else if (diagram[i] == ')' && unparsed < i) {
+        diagram[i] = '\0';
+        curr_pvalue = diagram+unparsed;
+        unparsed = i + 1;
+      } else if (diagram[i] == ']') {
+        if (occurrences == occur_alloc) {
+          occur_alloc += 3;
+          occur_pos = (int*)mm_realloc(occur_pos, sizeof(int)*occur_alloc);
+          occur_id = (char**)mm_realloc(occur_id, sizeof(char*)*occur_alloc);
+          occur_pvalue = (char**)mm_realloc(occur_pvalue, sizeof(char*)*occur_alloc);
+        }
+        if (curr_pos == -1 || curr_id == NULL || curr_pvalue == NULL) {
+          die("Motif not parsed correctly from combined block diagram\n");
+        }
+        occur_pos[occurrences] = curr_pos;
+        occur_id[occurrences] = curr_id;
+        occur_pvalue[occurrences] = curr_pvalue;
+        curr_pos = -1;
+        curr_id = NULL;
+        curr_pvalue = NULL;
+        ++occurrences;
+        unparsed = i + 1;
+      }
+    }
+    if (unparsed < i) {
+      int num;
+      diagram[i] = '\0';
+      num = atoi(diagram+unparsed);
+      if (num <= 0) die("Expected a positive number.");
+      seq_len += num;
+    }
+    // create the line
+    line_pos = 0;
+    do {
+      char *buf = line+line_pos;
+      int   len  = line_len - line_pos;
+      grow = snprintf(buf, sizeof(char)*len, "%s %s %d %d", seqid, cpvalue, occurrences, seq_len);
+      if (grow > len) {
+        line_len = line_pos + grow + 1;
+        line = (char*)mm_realloc(line, line_len); 
+      } else {
+        line_pos += grow;
+        grow = 0;
+      }
+    } while (grow);
+    for (i = 0; i < occurrences; ++i) {
+      do {
+        char *buf = line+line_pos;
+        int   len  = line_len - line_pos;
+        grow = snprintf(buf, sizeof(char)*len, " %s %d %s", occur_id[i], occur_pos[i], occur_pvalue[i]);
+        if (grow > len) {
+          line_len = line_pos + grow + 1;
+          line = (char*)mm_realloc(line, line_len); 
+        } else {
+          line_pos += grow + 1;
+          grow = 0;
+        }
+      } while (grow);
+    }
+    add_string(line, *motif_occurrences); 
+    free(seqid);
+    free(cpvalue);
+    free(diagram);
+  }
+  free(line);
+  free(occur_pos);
+  free(occur_id);
+  free(occur_pvalue);
+  return TRUE;
+}
 /***********************************************************************
  * Look up the sequence name corresponding to a sequence id in
  * the XML file.
@@ -1093,6 +1850,7 @@ static BOOLEAN_T read_motif_occurrences_from_xml(
   xmlXPathContextPtr xpath_ctxt,    // MEME XPath context.
   STRING_LIST_T** motif_occurrences  // List of motif occurrence strings. OUT
 ) {
+  assert(motif_occurrences != NULL);
 
   *motif_occurrences = new_string_list();
 
@@ -1213,6 +1971,7 @@ BOOLEAN_T read_meme_xml_file(
    char*      meme_filename,        // Name of MEME file  IN
    char*      bg_filename,            // Name of background freq. file IN
    double     pseudocount,          // Pseudocount to be applied motif freqs. IN
+   int        loading_mode,           // Load PSSM or PSPM IN
    int*       num_motifs,           // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,               // The retrieved motifs
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
@@ -1303,13 +2062,15 @@ BOOLEAN_T read_meme_xml_file(
     xpath_ctxt,
     *background,
     pseudocount,
+    loading_mode,
     num_motifs,
-    motifs,
-    motif_occurrences
+    motifs
   );
 
   // Read the motif occurences
-  read_motif_occurrences_from_xml(xpath_ctxt, motif_occurrences);
+  if (motif_occurrences) {
+    read_motif_occurrences_from_xml(xpath_ctxt, motif_occurrences);
+  }
 
   /* free up the resulting document */
   xmlXPathFreeContext(xpath_ctxt);
@@ -1321,6 +2082,236 @@ BOOLEAN_T read_meme_xml_file(
 
 }
 
+typedef struct html_reader_data HTMLRD_T;
+
+/*
+ * structure grouping data needed by
+ * the html reading methods
+ */
+struct html_reader_data {
+  FILE *fp;
+  BUF_T *buffer;
+  BMSTR_T **m_input; //matches <input type="hidden"
+  BMSTR_T **m_name; //matches name="
+  BMSTR_T **m_value; //matches value="
+};
+
+/*
+ * creates the html reader data
+ */
+HTMLRD_T* create_html_reader_data(FILE *fp, BUF_T *buf) {
+  HTMLRD_T *data = mm_malloc(sizeof(HTMLRD_T));
+  data->fp = fp;
+  data->buffer = buf;
+  data->m_input = mm_malloc(sizeof(BMSTR_T*));
+  data->m_input[0] = bmstr_create("<input type=\"hidden\"");
+  data->m_name = mm_malloc(sizeof(BMSTR_T*));
+  data->m_name[0] = bmstr_create("name=\"");
+  data->m_value = mm_malloc(sizeof(BMSTR_T*));
+  data->m_value[0] = bmstr_create("value=\"");
+  return data;
+}
+
+/*
+ * destroys the html reader data
+ */
+void destroy_html_reader_data(HTMLRD_T *data) {
+  fclose(data->fp);
+  buf_destroy(data->buffer);
+  bmstr_destroy(data->m_input[0]);
+  free(data->m_input);
+  bmstr_destroy(data->m_name[0]);
+  free(data->m_name);
+  bmstr_destroy(data->m_value[0]);
+  free(data->m_value);
+}
+
+
+/***********************************************************************
+ * Function for reading a hidden input field from a html file.
+ * assumes that the hidden input is layed out like:
+ * <input type="hidden"{possible attributes}name="{field name}"{possible attributes}value="{field value}"{possible attributes}{optional /}>
+ * so the attributes name and value must be in that order and not be repeated. If it is not as above then it probably won't work
+ * This returns the name field and positions the buffer at the start of the value field
+ ***********************************************************************/
+char* read_hidden_input_name(HTMLRD_T* data) {
+  char *name;
+  int namelen;
+  //find the hidden input field
+  if (!find_bm_landmarks(data->fp, data->buffer, FALSE, TRUE, 1, data->m_input)) return NULL;
+  //find the name
+  if (!find_bm_landmarks(data->fp, data->buffer, FALSE, TRUE, 1, data->m_name)) return NULL;
+  //read the name
+  name = buf_fread_token(data->buffer, data->fp, is_quote, NULL, FALSE, NULL, 51, &namelen);
+  if (namelen < 0)
+    die("Meme html file input fields may not have name attributes larger than 50 characters.\n");
+  if (name == NULL)
+    die("File read error while attempting to read the name of a html input field. Error was given as %s.\n", strerror(ferror(data->fp)));
+  //find the value
+  if (!find_bm_landmarks(data->fp, data->buffer, FALSE, TRUE, 1, data->m_value)) {
+    free(name);//can't find value so cleanup
+    return NULL;
+  }
+  return name;
+}
+
+
+/***********************************************************************
+ * Read a MEME html file.
+ * version 4.5.0 and above
+ ***********************************************************************/
+static void read_meme_html_file(
+   const char     *meme_filename,       // Name of MEME file  IN
+   const char     *bg_filename,         // Name of background freq. file IN
+   FILE           *motif_file,          // File ptr for file containing motifs IN
+   BUF_T          *buffer,              // Buffer for motifs in
+   double         pseudocount,          // Value of pseudocount IN
+   int            loading_mode,         // should load PSSM or PSPM IN
+   int            *num_motifs,          // Number of motifs retrieved  OUT
+   MOTIF_T*       motifs,               // The retrieved motifs
+   STRING_LIST_T  **motif_occurrences,  // Strings desc. motif occurrences  OUT
+   BOOLEAN_T      *has_reverse_strand,  // Does this file have both strands? OUT
+   ARRAY_T        **background          // Background emission distribution  OUT
+)
+{
+  //after the epoc of version 4.5 treat html differently to text
+  HTMLRD_T *htmld = create_html_reader_data(motif_file, buffer);
+  BMSTR_T *freqstart[1];
+  BMSTR_T *scorestart[1];
+  int state = 0;
+  char *field;
+  int index, len;
+
+  freqstart[0] = bmstr_create("letter-probability matrix: ");
+  scorestart[0] = bmstr_create("log-odds matrix: ");
+
+  // read in each hidden field in the html file and parse depending on the state
+  while ((field = read_hidden_input_name(htmld)) != NULL) {
+    switch (state) {
+      case 0:
+        if (strcmp(field, "alphabet") == 0) {
+          char *alphabet, alphabuf[100]; 
+          int len;
+          alphabet = buf_fread_token(buffer, motif_file, is_quote, NULL, FALSE, alphabuf, 100, &len);
+          if (alphabet == NULL)
+            die("Failed to read alphabet.\n");
+          set_alphabet(verbosity, alphabet);
+          if (which_alphabet() == DNA_ALPH) {
+            state = 1;
+          } else {
+            *has_reverse_strand = FALSE;
+            //see if we need to read the bg from the meme file
+            if (!read_background(bg_filename, meme_filename, background)) {
+              state = 2;//get bg from meme file
+            } else {
+              state = 3;//we got the bg elsewhere
+            }
+          }
+        }
+        break;
+      case 1:
+        if (strcmp(field, "strands") == 0) {
+          char *strand, strbuf[10];
+          int len;
+          strand = buf_fread_token(buffer, motif_file, is_quote, NULL, FALSE, strbuf, 10, &len);
+          if (strand == NULL)
+            die("Failed to read strand.\n");
+          *has_reverse_strand =  (strcmp(strand, "both") == 0);
+          //see if we need to read the bg from the meme file
+          if (!read_background(bg_filename, meme_filename, background)) {
+            state = 2;//get bg from meme file
+          } else {
+            state = 3;//we got the bg elsewhere
+          }
+        }
+        break;
+      case 2:
+        if (strcmp(field, "bgfreq") == 0) {
+          *background = read_bg_freqs(motif_file, buffer);
+          state = 3;
+        }
+        break;
+      case 3:
+        if (strcmp(field, "combinedblock") == 0) {
+          if (motif_occurrences) {
+            char *line;
+            *motif_occurrences = new_string_list();
+            //the line after the quote (") is the start
+            buf_fread_next_line(buffer, motif_file);
+            while (buf_remaining(buffer) || !feof(motif_file)) {
+              line = buf_fread_token(buffer, motif_file, is_quote_or_nl, NULL, FALSE, NULL, MAX_LINE, &len); 
+              if (line == NULL) die("Couldn't read combined block line.\n"); 
+              if (buf_getc(buffer) == '"') {
+                free(line);
+                break;
+              }
+              add_string(line, *motif_occurrences);
+              buf_fread_consume(buffer, motif_file, is_newline, NULL, FALSE);
+              free(line);
+            }
+          }
+          state = 4;
+        }
+        break;
+      case 4:
+        if (strcmp(field, "nmotifs") == 0) {
+          *num_motifs = parse_pos_int(motif_file, buffer, "number of motifs");
+          state = 5;
+        }
+        break;
+      case 5://parse the block and get the id
+        if (strncmp(field, "motifblock", 10) == 0 && (index = atoi(field+10)) > 0 && index <= *num_motifs) {
+          char *id1, idbuf[20];
+          MOTIF_T *a_motif = motifs+(index-1);
+          buf_fread_consume(buffer, motif_file, buf_is_delim_space, NULL, FALSE);
+          expect(motif_file, buffer, "BL   MOTIF ");
+          id1 = parse_word(motif_file, buffer, idbuf, 20, 1, FALSE, "motif id");
+          set_motif_id(id1, a_motif);
+          set_motif_id2("", a_motif);
+          state = 6;
+        }
+        break;
+      case 6://parse the position specific scoring matrix
+        if (strncmp(field, "pssm", 4) == 0 && (index = atoi(field+4)) > 0 && index <= *num_motifs) {
+          MOTIF_T *a_motif = motifs+(index-1);
+          find_bm_landmarks(motif_file, buffer, TRUE, TRUE, 1, scorestart);
+          read_pssm(motif_file, buffer, loading_mode, a_motif);
+          state = 7;
+        }
+        break;
+      case 7://parse the position specific probability matrix
+        if (strncmp(field, "pspm", 4) == 0 && (index = atoi(field+4)) > 0 && index <= *num_motifs) {
+          MOTIF_T *a_motif = motifs+(index-1);
+          find_bm_landmarks(motif_file, buffer, TRUE, TRUE, 1, freqstart);
+          read_pspm(motif_file, buffer, *background, pseudocount, loading_mode, a_motif);
+
+          // Store the alphabet size in the motif. 
+          a_motif->alph_size = get_alph_size(ALPH_SIZE);
+          a_motif->ambigs = get_alph_size(AMBIG_SIZE);
+
+          // Compute and store the motif complexity.
+          a_motif->complexity = compute_motif_complexity(a_motif);
+
+          if (!(loading_mode & WANT_PSPM)) {
+            //the caller doesn't want the pspm, destroy it
+            free_matrix(a_motif->freqs);
+            a_motif->freqs = NULL;
+          }
+          state = 5;
+        }
+        break;
+    }
+    free(field);
+  }
+  bmstr_destroy(freqstart[0]);
+  bmstr_destroy(scorestart[0]);
+  destroy_html_reader_data(htmld);
+  if (state != 5) {
+    die("Failed to parse properly\n");
+  } 
+}
+
+
 /***********************************************************************
  * Read a MEME file.
  ***********************************************************************/
@@ -1328,6 +2319,7 @@ void read_meme_file(
    char*      meme_filename,          // Name of MEME file  IN
    char*      bg_filename,            // Name of background freq. file IN
    double     pseudocount,            // Value of pseudocount IN
+   int        loading_mode,           // Load PSSM or PSPM IN
    int*       num_motifs,             // Number of motifs retrieved  OUT
    MOTIF_T*   motifs,                 // The retrieved motifs
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
@@ -1335,84 +2327,94 @@ void read_meme_file(
    ARRAY_T**  background              // Background emission distribution  OUT
 )
 {
-  // First try to read the MEME file as XML.
-  BOOLEAN_T read_file = FALSE;
-  read_file = read_meme_xml_file(
-     meme_filename,
-     bg_filename,
-     pseudocount,
-     num_motifs,
-     motifs,
-     motif_occurrences,
-     has_reverse_strand,
-     background
-  );
-  if (read_file) {
-    return;
-  }
-
   // Open the given MEME file.
-  FILE*      motif_file;         // MEME file containing the motifs.
+  FILE *motif_file; // MEME file containing the motifs.
+  BUF_T *buffer;    // Buffer for the file.
   if (open_file(meme_filename, "r", TRUE, "motif", "motifs", &motif_file) == 0)
     exit(1);
 
+  //initilize the buffer
+  buffer = buf_create(100);
+  //read only the first line, which will tell us if it's xml without making it impossible to parse the xml
+  buf_fgets(buffer, motif_file);
+  if (ferror(motif_file)) die("Error reading file \"%s\", error was given as %s\n", meme_filename, strerror(ferror(motif_file)));
+  buf_flip(buffer);
+
+  //see if the first line looks like xml
+  if (!buf_unexpected(buffer, "<?xml", FALSE)) { 
+    //looks like xml so try to read the MEME file as XML.
+    BOOLEAN_T read_file = FALSE;
+    read_file = read_meme_xml_file(
+       meme_filename,
+       bg_filename,
+       pseudocount,
+       loading_mode,
+       num_motifs,
+       motifs,
+       motif_occurrences,
+       has_reverse_strand,
+       background
+    );
+    if (read_file) {
+      buf_destroy(buffer);
+      fclose(motif_file);
+      return;
+    }
+    //uhoh, well this probably won't work but try reading as the other options
+    //and hope that we're not reading from stdin...
+  }
+
   // Check to be sure we can read this version.
-  char* version = read_version(motif_file);
+  int vmajor, vminor, vbug, is_html;
+  read_version(motif_file, buffer, &vmajor, &vminor, &vbug, &is_html);
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Reading %s file vmajor: %d, vminor: %d, vbug: %d\n", (is_html ? "html" : "txt"), vmajor, vminor, vbug);
+  }
+
+  if (is_html && (vmajor > 4 || (vmajor == 4 && (vminor > 3 || vminor == 3 && vbug >= 2)))) {
+    read_meme_html_file(
+       meme_filename,
+       bg_filename,
+       motif_file,
+       buffer,
+       pseudocount,
+       loading_mode,
+       num_motifs,
+       motifs,
+       motif_occurrences,
+       has_reverse_strand,
+       background
+        );
+    return;
+  }
 
   // Read the alphabet.
-  read_alphabet(motif_file);
+  read_alphabet(motif_file, buffer);
 
   // Read the strandedness of the motifs.
   if (which_alphabet() == DNA_ALPH) {
-    *has_reverse_strand = read_strand(motif_file);
-  }
-  else {
+    *has_reverse_strand = read_strand(motif_file, buffer);
+  } else {
     *has_reverse_strand = FALSE;
   }
 
-  // Establish the background frequencies.
-  if (bg_filename == NULL) {
-    // Default is to use pre-calculated bg freq. from NR database.
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(
-        stderr,
-        "Using background frequencies from NR sequence database.\n"
-      );
-    }
-    *background = allocate_array(get_alph_size(ALL_SIZE));
-    get_nrdb_frequencies(*background);
+  if (!read_background(bg_filename, meme_filename, background)) {
+    find_landmarks(motif_file, buffer, TRUE, TRUE, 1, LETTER_FREQUENCY);
+    buf_fread_next_line(buffer, motif_file);
+    *background = read_bg_freqs(motif_file, buffer);
   }
-  else {
-    if (strcmp(bg_filename, "motif-file") == 0) {
-      // If bg_filename matches "motif-file" read bg freq. from motif file.
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(
-          stderr,
-          "Using background frequencies from file %s.\n",
-          meme_filename
-        );
-      }
-      *background = read_freqs(motif_file);
-    }
-    else {
-      // Otherwise read bg freqs. from external bg file.
-      if (verbosity >= NORMAL_VERBOSE) {
-        fprintf(
-          stderr,
-          "Using background frequencies from file %s.\n",
-          bg_filename
-        );
-      }
-      *background = read_background_file(bg_filename);;
-    }
-  }
-
   // Read the specified motifs
-  read_motifs(motif_file, *background, pseudocount, num_motifs, motifs);
+  read_motifs(motif_file, buffer, is_html, *background, pseudocount, loading_mode, num_motifs, motifs);
 
-  // Read the motif occurences
-  read_motif_occurrences(motif_file, motif_occurrences);
-
+  // Read the motif occurences, this is only supported for html files
+  if (motif_occurrences) {
+    if (is_html) {
+      read_motif_occurrences_from_old_html(motif_file, buffer, motif_occurrences);
+    } else {
+      read_motif_occurrences_from_txt(motif_file, buffer, *num_motifs, motifs, motif_occurrences);
+    }
+  }
   /* Close the MEME file. */
   fclose(motif_file);
 }
@@ -1446,9 +2448,8 @@ static void write_motif(
 }
 
 #ifdef MAIN
-#include "simple-getopt.h"
-
 VERBOSE_T verbosity = INVALID_VERBOSE;
+#include "simple-getopt.h"
 
 /*************************************************************************
  * int main
@@ -1503,7 +2504,7 @@ int main(int argc, char *argv[])
 
   // Define the usage message.
   char      usage[1000] = "";
-  strcpy(usage, "USAGE: meme-io [options] <motifs>\n");
+  strcpy(usage, "USAGE: meme-io [options] <motif file>\n");
   strcat(usage, "\n");
   strcat(usage, "   Options:\n");
   strcat(usage, "     --indices\n");
@@ -1619,6 +2620,7 @@ int main(int argc, char *argv[])
      meme_filename,
      "motif-file", // Name of background freq. file
      0.0, // pseudocount
+     WANT_PSSM | WANT_PSPM, //load the PSPMs
      &num_motifs,
      motifs,
      &motif_occurrences,

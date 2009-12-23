@@ -141,6 +141,7 @@ extern int main(
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
   char * stylesheet_filename = "meme.xsl";
+  char * helpimg_filename = "help.gif";
   char * html_filename = "meme.html";
   FILE *text_output = NULL; /* File for text output */
 
@@ -475,6 +476,8 @@ extern int main(
     char * stylesheet_copy_path = make_path_to_file(output_dirname, stylesheet_filename);
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
     char * html_path = make_path_to_file(output_dirname, html_filename);
+    char * helpimg_path = make_path_to_file(ETC_DIR, helpimg_filename);
+    char * helpimg_copy_path = make_path_to_file(output_dirname, helpimg_filename);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At print_meme_file_xml\n", mpMyID()); fflush(stderr);
 #endif
@@ -497,14 +500,17 @@ extern int main(
     );
     // Copy XML to HTML stylesheets to output directory
     copy_file(stylesheet_path, stylesheet_copy_path);
+    copy_file(helpimg_path, helpimg_copy_path);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(stylesheet_path);
+    myfree(helpimg_path);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free stylesheet_copy_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(stylesheet_copy_path);
+    myfree(helpimg_copy_path);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);
 #endif

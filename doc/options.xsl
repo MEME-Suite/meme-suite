@@ -819,6 +819,12 @@
 	This option is ignored if max-odds scoring is used.
   </xsl:template>
 
+  <xsl:template match="command-option[@program='gomo' and @name='dag']">
+    <code>--dag <i>&lt;go dag file&gt;</i></code>
+    - Path to the optional <a href="godag-format.html" >Gene Ontology DAG</a> to be used for 
+    identifying the most specific terms in the gomo xml output
+    so they can be highlighted in the html output. 
+  </xsl:template>
   <xsl:template match="command-option[@program='gomo' and @name='text']">
     <code>--text</code>
       - Output in tab separated values format to standard out. 

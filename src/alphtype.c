@@ -35,6 +35,12 @@ extern int main(
 )
 {
   char *oldalph = argv[1];			/* old alphabet */
+
+  if (argc < 2) {
+    printf("USAGE:\n\talphtype <alphabet>\n");
+    return 0;
+  }
+
   int *dummy[MAXASCII];
   char *newalph = get_blast_alphabet(oldalph, dummy);
 

@@ -17,7 +17,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 int main(int argc, char *argv[]) {
 
   if (argc != 2) {
-    fprintf(stderr, "USAGE: clustalw2phyilip <alignment>\n");
+    fprintf(stderr, "USAGE: clustalw2phyilip <clustalw file>\n");
     exit(1);
   }
   char* clustalw_filename = argv[1];

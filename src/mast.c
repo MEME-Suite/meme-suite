@@ -65,20 +65,23 @@
 
 /**********************************************************************/
 /*
-  mast <logodds> <database> <alphabet> [optional arguments...]
+  mast <memefile> <database> [optional arguments...]
 	See <install-path>/bin/mast for documentation.
-	See <install-path>/bin/make_logodds for format of logodds file.
 */
 /**********************************************************************/
 
 #define DEFINE_GLOBALS
 #include "mast.h"
+#include "dir.h"
+#include "meme-io.h"
+#include "alphabet.h"
 #include "diagram.h"
 #include "projrel.h"
 #include "utils.h"
 
 /* printing */
 BOOLEAN debug = FALSE;		/* turn on debugging features */
+VERBOSE_T verbosity = QUIET_VERBOSE;
 
 #ifndef EXP
 #define EXP 0
@@ -139,8 +142,10 @@ typedef struct {
 */
 
 static int get_motifs(
+  FILE *mast_out,       /* mast output */
   BOOLEAN xlate_dna,		/* database is DNA and motifs protein */
-  char *nlogodds,		/* name of log-odds matrix */
+  MOTIF_T *meme_io_motifs, /* array of motifs loaded by meme-io */
+  int meme_io_motif_num, /* number of motifs loaded by meme-io */
   char *alphabet,		/* alphabet of logodds matrices */
   char *blast_alphabet,		/* corresponding BLAST alphabet */
   int *p[MAXASCII],		/* alphabet permutation/substitution matrix */
@@ -178,6 +183,7 @@ static SORT_SEQ *get_scores(
 );
 
 static double calc_roc(
+  FILE *mast_out,     /* mast output */
   SORT_SEQ *seq,			/* array of score values */
   int nseqs,				/* number of sequences */
   int pos,				/* number of known positives */
@@ -207,7 +213,7 @@ static double calc_p_value(
 );
 
 static void print_mast_results(
-  BOOLEAN read_stdin,			/* read database on stdin */
+  FILE *mast_out,     /* mast output file */
   char *alphabet,			/* alphabet */
   double *back,				/* letter probability distribution */
   char *bfile,				/* no background file */
@@ -264,6 +270,7 @@ static int make_mast_tables(
 );
 
 void print_hit_list(
+  FILE *mast_out,
   FILE *fdata,				// input stream
   LO *los[],                            /* array of pointers to lo matrices */
   int nmotifs,                          /* number motifs read */
@@ -315,13 +322,14 @@ static int get_bad_motifs(
 extern int main (int argc, char *argv[])
 {
   /* defaults */
-  char *nlogodds = "";
+  char *mfile = "";
   char *database = "";
   char *alphabet = "";
   char *mfname = NULL;			/* don't print the motif file name */
   char *dfname = NULL;			/* print actual name of database */
   BOOLEAN print_seq = TRUE;		/* print annotated sequence */
   BOOLEAN weak = FALSE;			/* print weak hits */
+  int first_motifs = 0;   /* read only the first x motifs */
   int rank = 1;				/* print results starting with rank */
   int smax = 0;				/* print all results */
   double e_max = EXPECT;		/* maximum sequence p-value to print */
@@ -342,12 +350,12 @@ extern int main (int argc, char *argv[])
   BOOLEAN best_motifs = FALSE;          /* only print best motif in diagrams */
   BOOLEAN use_seq_comp = FALSE;		/* adjust E-values for actual compos. */
   BOOLEAN rem_corr = FALSE;		/* remove overly corellated motifs */ 
-  BOOLEAN read_stdin = FALSE;		/* read database from stdin */ 
   BOOLEAN hit_list = FALSE;		/* print block diagrams */ 
+  BOOLEAN is_text = FALSE;    /* true if output is text */
   
   /* locals */
   int i, j, k;
-  char *arguments;			/* saved argv[1] */
+  FILE *mast_out = NULL;  /* the output file */
   FILE *fdata = NULL;			/* the database */
   FILE *fsave = NULL;			/* good seqs if reading stdin */
   FILE *hit_file = NULL, *diag_file=NULL, *note_file=NULL;/* temporary files for tables */
@@ -386,76 +394,124 @@ extern int main (int argc, char *argv[])
   (void) myclock();             	/* record CPU time */
 
   /* save script arguments, set command to blank and shift arguments */
-  arguments = argv[1]; argv[1] = ""; argv++; argc--;
+  //arguments = argv[1]; argv[1] = ""; argv++; argc--;//FIXME can this be removed?
+  argv[0] = "mast";
 
   /* get the command line arguments */
   i = 1;
   DO_STANDARD_COMMAND_LINE(1,
-    NON_SWITCH(1, \r,
+    NON_SWITCH(1, <motif file> <sequence file> [options] \n,
       switch (i++) {
-        case 1: break;	/* dummy */
+        case 1:
+          mfile = _OPTION_;
+          break;
+        case 2:
+          database = _OPTION_;
+          break;
         default: COMMAND_LINE_ERROR;
       }
     );
-    DATA_OPTN(2, logodds, , , nlogodds = _OPTION_);
-    DATA_OPTN(2, database, , , database = _OPTION_);
-    DATA_OPTN(2, alphabet, , , alphabet = _OPTION_);
-    FLAG_OPTN(2, stdin, , read_stdin = TRUE);
+    // as stdin can be used it is indicated by a dash, which is picked up as an empty option
+    FLAG_OPTN(2, , , 
+      switch (i++) {
+        case 1:
+          mfile = "-";//read meme file from stdin
+          break;
+        case 2:
+          database = "-";//read sequences from stdin
+          break;
+        default: COMMAND_LINE_ERROR;
+      }
+      );
+    //OPTIONAL INPUT
+    DATA_OPTN(1, bfile, <bfile>, \tread background frequencies from <bfile>,
+      bfile = _OPTION_);
+    //OUTPUT MODE
+    FLAG_OPTN(1, text, \t\toutput in text instead of html, is_text = TRUE);
+    //WHICH MOTIFS TO USE
+    FLAG_OPTN(1, remcorr, \tremove highly correlated motifs from query,
+      rem_corr = TRUE);
+    DATA_OPTN(1, m, <m>,+\tuse only motif(s) number <m> (overrides -mev), 
+      mlist[umotifs++] = atoi(_OPTION_));
+    DATA_OPTN(1, c, <count>,
+      \tonly use the first <count> motifs or all motifs when <count> is zero (default: 0),
+      first_motifs = atoi(_OPTION_));
+    DATA_OPTN(1, mev, <mev>,+\tuse only motifs with E-values less than <mev>, 
+      min_ev = atof(_OPTION_));
+    DATA_OPTN(1, diag, <diag>, \tnominal order and spacing of motifs,
+      diagram = _OPTION_);
+    //DNA ONLY OPTIONS
+    FLAG_OPTN(1, norc, \t\tdo not score reverse complement DNA strand, 
+      stype = Norc);
     FLAG_OPTN(1, sep,
       \t\tscore reverse complement DNA strand as a separate \n\t\t\tsequence, 
       stype = Separate);
-    FLAG_OPTN(1, norc, \t\tdo not score reverse complement DNA strand, 
-      stype = Norc);
     FLAG_OPTN(1, dna, \t\ttranslate DNA sequences to protein, xlate_dna = TRUE);
     FLAG_OPTN(1, comp, \t\tadjust p-values and E-values for sequence composition, 
       use_seq_comp = TRUE);
+    //WHICH RESULTS TO PRINT
+    DATA_OPTN(1, ev, <ev>,
+      \tprint results for sequences with E-value < <ev>\n\t\t\t(default: 10),
+      e_max = atof(_OPTION_)); 
     DATA_OPTN(1, rank, <rank>,
       \tprint results starting with <rank> best (default: 1),
       rank = atoi(_OPTION_));
     DATA_OPTN(1, smax, <smax>,
       \tprint results for no more than <smax> sequences\n\t\t\t(default: all),
       smax = atoi(_OPTION_));
-    DATA_OPTN(1, ev, <ev>,
-      \tprint results for sequences with E-value < <ev>\n\t\t\t(default: 10),
-      e_max = atof(_OPTION_)); 
+    FLAG_OPTN(1, brief, 
+      \tbrief output--do not print documentation, doc = FALSE);
+    FLAG_OPTN(1, b, \t\tprint only sections I and II, print_seq = FALSE);
+    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits; implies -text, hit_list = TRUE);
+    //APPEARANCE OF BLOCK DIAGRAMS
     DATA_OPTN(1, mt, <mt>, 
       \tshow motif matches with p-value < mt (default: 0.0001), 
       m_thresh = atof(_OPTION_)); 
     FLAG_OPTN(1, w, 
       \t\tshow weak matches (mt<p-value<mt*10) in angle brackets, weak = TRUE);
-    DATA_OPTN(1, bfile, <bfile>, \tread background frequencies from <bfile>,
-      bfile = _OPTION_);
+    FLAG_OPTN(1, best, \t\tinclude only the best motif in diagrams,
+      best_motifs = TRUE);
     FLAG_OPTN(1, seqp, \t\tuse SEQUENCE p-values for motif thresholds\n\t\t\t(default: use POSITION p-values), use_seq_p = TRUE);
+    //MISCELLANEOUS
     DATA_OPTN(1, mf, <mf>, \tprint <mf> as motif file name, mfname = _OPTION_);
     DATA_OPTN(1, df, <df>, \tprint <df> as database name, dfname = _OPTION_);
     DATA_OPTN(1, minseqs, <minseqs>, \tlower bound on number of sequences in db,
       min_seqs = atoi(_OPTION_));
-    DATA_OPTN(1, mev, <mev>,+\tuse only motifs with E-values less than <mev>, 
-      min_ev = atof(_OPTION_));
-    DATA_OPTN(1, m, <m>,+\tuse only motif(s) number <m> (overrides -mev), 
-      mlist[umotifs++] = atoi(_OPTION_));
-    DATA_OPTN(1, diag, <diag>, \tnominal order and spacing of motifs,
-      diagram = _OPTION_);
-    FLAG_OPTN(1, best, \t\tinclude only the best motif in diagrams,
-      best_motifs = TRUE);
-    FLAG_OPTN(1, remcorr, \tremove highly correlated motifs from query,
-      rem_corr = TRUE);
-    FLAG_OPTN(1, brief, 
-      \tbrief output--do not print documentation, doc = FALSE);
-    FLAG_OPTN(1, b, \t\tprint only sections I and II, print_seq = FALSE);
     FLAG_OPTN(1, nostatus, \tdo not print progress report, status = FALSE);
-    FLAG_OPTN(1, hit_list, \tprint only a list of non-overlapping hits; implies -text, hit_list = TRUE);
-    /* DEBUG OPTIONS */
+    // DEBUG AND EXPERIMENTAL OPTIONS
     FLAG_OPTN(EXP, deb, \t\tprint p-values and exit; implies -text, debug = TRUE);
-    DATA_OPTN(EXP, k, <k>, 
-      \tfile of known motifs to mark as "+" or for ROC if \n\t\t\t-r given, 
-      motif_file = _OPTION_);
-    DATA_OPTN(EXP, r, <r>, \tcompute roc_<r> using <k>.tag file, 
-      roc_num = atoi(_OPTION_));
     FLAG_OPTN(EXP, shuffle, \tshuffle columns of motifs, shuffle = TRUE);
     FLAG_OPTN(EXP, sonly, \tuse only spacing p-values in product, sonly = TRUE);
     FLAG_OPTN(EXP, lump, \t\tcombine spacings into one p-value, lump = TRUE);
   );
+  // check that the two required parameters have been specified
+  if (i != 3) {
+    fprintf(stderr, "The meme file and sequences file are both required.\n");
+    exit(1);
+  }
+
+  if (!is_text && (hit_list || debug)) {
+    fprintf(stderr, "Warning: text output is required by the specified mode.\n");
+    is_text = TRUE;
+  }
+
+  if (!is_text) {
+    mast_out = open_command_pipe("mast2html", // Program
+      BIN_DIR, // Search directory
+      "-test",     // Test arguments.
+      "mast2html", // Expected reply.
+      "",         // Real arguments.
+      TRUE,        // Return stdout on failure.
+      "Warning: mast2html not found.  Producing text output.\n");
+  } else {
+    mast_out = stdout;
+  }
+
+  /* check that we're not reading both meme file and database from stdin, because that wouldn't work... */
+  if (strcmp(mfile, "-") == 0 && strcmp(database, "-") == 0) {
+    fprintf(stderr, "The meme file and database must not both be from stdin.\n");
+    exit(1);
+  }
 
   /* check input */
   if (rank < 1) {
@@ -474,8 +530,15 @@ extern int main (int argc, char *argv[])
     w_thresh = m_thresh;			/* no weak threshold */
   }
 
+  if (mfname == NULL && strcmp(mfile, "-") != 0) {
+    mfname = mfile;
+  }
+  if (dfname == NULL && strcmp(database, "-") != 0) {
+    dfname = database;
+  }
+
   /* open the datafile or standard input */
-  if (!read_stdin) {
+  if (strcmp(database, "-") != 0) {
     if (!(fdata = fopen(database, "r"))) {
       fprintf(stderr, "Cannot open file `%s'.\n", database);
       exit(1); 
@@ -485,14 +548,41 @@ extern int main (int argc, char *argv[])
     fsave = tmpfile();				/* save good sequences here */
   } /* open database or standard input */
 
-  /* initialize the background frequencies and alphabets */
-  back = init_mast_background(bfile, alphabet, stype, xlate_dna, 
-    &blast_alphabet, perm);
+  /* load motifs using meme-io, this is a bit of a hack since 
+   * I don't want to break anything and so I'm making a minimum
+   * of changes...*/
+  {
+    MOTIF_T meme_io_motifs[MAX_MOTIFS]; 
+    int num_motifs;
+    ARRAY_T *background;
+    BOOLEAN_T has_reverse_strand;
 
-  /* get the motifs and parse the ordering and spacing diagram */
-  nmotifs = get_motifs(xlate_dna, nlogodds, alphabet, blast_alphabet, perm,
-    shuffle, min_ev, umotifs, mlist, motifs, los, back, MAST_RANGE);
+    read_meme_file(mfile,
+       bfile, // bg file name
+       0, //pseudocounts
+       REQUIRE_PSSM,
+       &num_motifs,
+       meme_io_motifs, 
+       NULL,//motif occurrences
+       &has_reverse_strand,
+       &background);
 
+    free_array(background);
+
+    alphabet = get_alphabet(FALSE); 
+
+    //limit the number of motifs
+    if (first_motifs > 0 && first_motifs < num_motifs) {
+      num_motifs = first_motifs;
+    }
+    // initialize the background frequencies and alphabets 
+    back = init_mast_background(bfile, alphabet, stype, xlate_dna, 
+      &blast_alphabet, perm);
+
+    // get the motifs and parse the ordering and spacing diagram
+    nmotifs = get_motifs(mast_out, xlate_dna, meme_io_motifs, num_motifs, alphabet, blast_alphabet, perm,
+      shuffle, min_ev, umotifs, mlist, motifs, los, back, MAST_RANGE);
+  }
   /* get list of motifs that should be removed */
   nbad = get_bad_motifs(MAXCORR, nmotifs, los, bad_list);
 
@@ -544,9 +634,9 @@ extern int main (int argc, char *argv[])
 
   // Create and print a hit list and exit if requested.
   if (hit_list) {
-    print_hit_list(fdata, los, nmotifs, dna, stype, xlate_dna, best_motifs, pv,
+    print_hit_list(mast_out, fdata, los, nmotifs, dna, stype, xlate_dna, best_motifs, pv,
       m_thresh, w_thresh, status);
-    printf("# %s\n", arguments);
+    //fprintf(mast_out,"# %s\n", arguments);//FIXME argments nolonger avaliable
     return 0;				// all done!
   }
 
@@ -564,22 +654,24 @@ extern int main (int argc, char *argv[])
   if (debug) {
     for (i=1; i<nmotifs; i++) {                 /* from motif */
       int j;
-      printf("CORR  %2d ", los[i]->name);
+      fprintf(mast_out,"CORR  %2d ", los[i]->name);
       for (j=0; j<i; j++) {                     /* to motif */
-        printf(" %5.2f", los[i]->corr[j]);
+        fprintf(mast_out," %5.2f", los[i]->corr[j]);
       } /* to motif */
-      printf("\n");
+      fprintf(mast_out,"\n");
     } /* from motif */
     for (i=0; i<n_hits; i++) {
-      printf("NORM %g\n", seqs[i].Pvalue);
+      fprintf(mast_out,"NORM %g\n", seqs[i].Pvalue);
     } /* hit */
+    if (mast_out != stdout) pclose(mast_out);
     exit(0);
   }
 
   /* calculate the ROC of the motifs and exit if doing ROC */
   if (roc_num > 0) {
-    printf("\n\nROC %d = %f\n", roc_num, 
-      calc_roc(seqs, n_hits, motif[0].pos, roc_num, los[0]->thresh));
+    fprintf(mast_out,"\n\nROC %d = %f\n", roc_num, 
+      calc_roc(mast_out, seqs, n_hits, motif[0].pos, roc_num, los[0]->thresh));
+    if (mast_out != stdout) pclose(mast_out);
     exit(0);
   }
 
@@ -596,8 +688,8 @@ extern int main (int argc, char *argv[])
   );
 
   /* print the results */
-  print_mast_results(
-    read_stdin, alphabet, back, bfile, dna, stype, xlate_dna, use_seq_comp,
+  print_mast_results(mast_out,
+    alphabet, back, bfile, dna, stype, xlate_dna, use_seq_comp,
     hit_file, diag_file, note_file, doc, 
     rank, e_max, m_thresh, w_thresh, use_seq_p,
     n_hits, los, bad_list, nbad, rem_corr, mfname, nmotifs, database, dfname,
@@ -605,8 +697,13 @@ extern int main (int argc, char *argv[])
   );
 
   /* print the command line to the script which was saved in argv[1] */
-  printf("%s\n", arguments);
+  fprintf(mast_out,"mast");
+  for (i = 1; i < argc; ++i) {
+    fprintf(mast_out," %s", argv[i]);
+  }
+  fprintf(mast_out,"\n");
 
+  if (mast_out != stdout) pclose(mast_out);
 
   /* finish status report */
   if (status) fprintf(stderr, "\n");
@@ -623,6 +720,7 @@ extern int main (int argc, char *argv[])
 */
 /**********************************************************************/
 static double calc_roc(
+  FILE *mast_out,     /* mast output */
   SORT_SEQ *seqs,			/* array of score values */
   int nseqs,                            /* number of sequences */
   int pos,				/* number of known positives */
@@ -638,7 +736,7 @@ static double calc_roc(
   double fp = 0;			/* false positives so far */
   double newtpp, newfpp;
   int neg = nseqs - pos;		/* number of known negatives */
-  printf("thresh = %f\n", thresh);
+  fprintf(mast_out,"thresh = %f\n", thresh);
 
   /* loop over sequences, best score first */
   for (i=0; i<nseqs; i++) {		/* sequence */
@@ -660,8 +758,8 @@ static double calc_roc(
     tpp = newtpp;
     fpp = newfpp;
  
-    if (seqs[i].known_pos) { printf("+ "); } else { printf("- "); }
-    printf("%-*.*s %8.1e\n", MMSN, MMSN, seqs[i].id, seqs[i].Pvalue);
+    if (seqs[i].known_pos) { fprintf(mast_out,"+ "); } else { fprintf(mast_out,"- "); }
+    fprintf(mast_out,"%-*.*s %8.1e\n", MMSN, MMSN, seqs[i].id, seqs[i].Pvalue);
 
     /* reached limiting number of false positives? */
     if (fp >= roc_num) break;
@@ -811,7 +909,7 @@ static double calc_p_value(
 */
 /**********************************************************************/
 static void print_mast_results(
-  BOOLEAN read_stdin,			/* read database on stdin */
+  FILE *mast_out,     /* where to output */
   char *alphabet,			/* alphabet */
   double *back,				/* letter probability distribution */
   char *bfile,				/* no background file */
@@ -854,118 +952,118 @@ static void print_mast_results(
   */
   const char *archive_date = ARCHIVE_DATE;
   i = strlen(archive_date);
-  printf("%s\n", stars);
-  printf("MAST - Motif Alignment and Search Tool\n");
-  printf("%s\n", stars);
-  printf(
+  fprintf(mast_out,"%s\n", stars);
+  fprintf(mast_out,"MAST - Motif Alignment and Search Tool\n");
+  fprintf(mast_out,"%s\n", stars);
+  fprintf(mast_out,
 "\tMAST version %s (Release date: %.*s)\n\n"
 "\tFor further information on how to interpret these results or to get\n"
 "\ta copy of the MAST software please access http://meme.nbcr.net.\n",
     VERSION, i, archive_date);
-  printf("%s\n", stars);
+  fprintf(mast_out,"%s\n", stars);
 
   /* 
     print reference citation 
   */
-  printf("\n\n%s\n", stars);
-  printf("REFERENCE\n");
-  printf("%s\n", stars);
-  printf(
+  fprintf(mast_out,"\n\n%s\n", stars);
+  fprintf(mast_out,"REFERENCE\n");
+  fprintf(mast_out,"%s\n", stars);
+  fprintf(mast_out,
 "\tIf you use this program in your research, please cite:\n"
 "\n"
 "\tTimothy L. Bailey and Michael Gribskov,\n"
 "\t\"Combining evidence using p-values: application to sequence homology\n"
 "\tsearches\", Bioinformatics, 14(48-54), 1998.\n"
   );
-  printf("%s\n", stars);
+  fprintf(mast_out,"%s\n", stars);
 
   /* 
     print info on the database 
   */
-  printf("\n\n%s\n", stars);
-  printf("DATABASE AND MOTIFS\n");
-  printf("%s\n", stars);
-  printf("\tDATABASE %s (%s)\n", dfname ? dfname : database, dbtype);
+  fprintf(mast_out,"\n\n%s\n", stars);
+  fprintf(mast_out,"DATABASE AND MOTIFS\n");
+  fprintf(mast_out,"%s\n", stars);
+  fprintf(mast_out,"\tDATABASE %s (%s)\n", dfname ? dfname : database, dbtype);
   /* print name (and date if running in UNIX) of database */
 #ifdef UNIX
-  if (!read_stdin) {		/* Get date of database if not reading stdin */
+  if (strcmp(database, "-") != 0) {		/* Get date of database if not reading stdin */
     stat(database, &stbuf);
     database_date = ctime(&stbuf.st_mtime);
-    printf("\tLast updated on %s", database_date);
+    fprintf(mast_out,"\tLast updated on %s", database_date);
   }
 #endif
   /* print number of sequences in database */
   i = stype==Separate ? 2 : 1;			/* only count + strand */
-  printf("\tDatabase contains %d sequences, %.0f residues\n\n", nseqs/i, res/i);
+  fprintf(mast_out,"\tDatabase contains %d sequences, %.0f residues\n\n", nseqs/i, res/i);
   /* print handling of DNA strands */
   if (stype == Combine) {
-    printf("\tScores for positive and reverse complement strands are combined.\n\n");
+    fprintf(mast_out,"\tScores for positive and reverse complement strands are combined.\n\n");
   } else if (stype == Separate) {
-    printf("\tPositive and reverse complement strands are scored separately.\n\n");
+    fprintf(mast_out,"\tPositive and reverse complement strands are scored separately.\n\n");
   } else if (stype == Norc) {
-    printf("\tReverse complement strands are not scored.\n\n");
+    fprintf(mast_out,"\tReverse complement strands are not scored.\n\n");
   }
 
 
   /* 
     print info on the motifs 
   */
-  if (mfname != NULL) printf("\tMOTIFS %s (%s)\n", mfname, mtype);
-  printf("\tMOTIF WIDTH BEST POSSIBLE MATCH\n");
-  printf("\t----- ----- -------------------\n");
+  if (mfname != NULL) fprintf(mast_out,"\tMOTIFS %s (%s)\n", mfname, mtype);
+  fprintf(mast_out,"\tMOTIF WIDTH BEST POSSIBLE MATCH\n");
+  fprintf(mast_out,"\t----- ----- -------------------\n");
   for (i=0; i<nmotifs; i++) {
-    printf("\t%3d   %3d   %*.*s\n", los[i]->name, los[i]->w, 
+    fprintf(mast_out,"\t%3d   %3d   %*.*s\n", los[i]->name, los[i]->w, 
       los[i]->w, los[i]->w, los[i]->best_seq);
   }
   if (diagram != NULL) 
-    printf("\n\tNominal ordering and spacing of motifs:\n\t %s\n", diagram);
+    fprintf(mast_out,"\n\tNominal ordering and spacing of motifs:\n\t %s\n", diagram);
 
   /* 
    print motif correlations 
   */
   if (nmotifs > 1) {
-    printf("\n\tPAIRWISE MOTIF CORRELATIONS:\n");
-    printf("\tMOTIF");
-    for (i=0; i<nmotifs-1; i++) printf(" %5d", los[i]->name);
-    printf("\n");
-    printf("\t-----");
-    for (i=0; i<nmotifs-1; i++) printf(" -----");
-    printf("\n");
+    fprintf(mast_out,"\n\tPAIRWISE MOTIF CORRELATIONS:\n");
+    fprintf(mast_out,"\tMOTIF");
+    for (i=0; i<nmotifs-1; i++) fprintf(mast_out," %5d", los[i]->name);
+    fprintf(mast_out,"\n");
+    fprintf(mast_out,"\t-----");
+    for (i=0; i<nmotifs-1; i++) fprintf(mast_out," -----");
+    fprintf(mast_out,"\n");
     for (i=1; i<nmotifs; i++) {                 /* from motif */
-      printf("\t  %2d ", los[i]->name);
+      fprintf(mast_out,"\t  %2d ", los[i]->name);
       for (j=0; j<i; j++) {                     /* to motif */
-        printf(" %5.2f", los[i]->corr[j]);
+        fprintf(mast_out," %5.2f", los[i]->corr[j]);
       } /* to motif */
-      printf("\n");
+      fprintf(mast_out,"\n");
     } /* from motif */
     if (nbad) {
-      printf(
+      fprintf(mast_out,
 "\tCorrelations above %4.2f may cause some combined p-values and\n"
 "\tE-values to be underestimates.\n", MAXCORR
       );
       if (rem_corr) {
-        printf("\tRemoved motif");
+        fprintf(mast_out,"\tRemoved motif");
       } else {
-        printf("\tRemoving motif");
+        fprintf(mast_out,"\tRemoving motif");
       }
-      if (nbad > 1) printf("s "); else printf(" ");
+      if (nbad > 1) fprintf(mast_out,"s "); else fprintf(mast_out," ");
       for (i=0; i<nbad; i++) {
         if (i==nbad-1) {
-          if (i>0) printf(" and ");
+          if (i>0) fprintf(mast_out," and ");
         } else {
-          if (i>0) printf(", ");
+          if (i>0) fprintf(mast_out,", ");
         }
-        printf("%d", bad_list[i]);
+        fprintf(mast_out,"%d", bad_list[i]);
       }
       if (rem_corr) {
-        printf(
+        fprintf(mast_out,
           " because they have correlation > %4.2f\n\twith the remaining motifs.\n", 
           MAXCORR);
       } else {
-        printf(" from the query may be advisable.\n");
+        fprintf(mast_out," from the query may be advisable.\n");
       }
     } else {
-      printf("\tNo overly similar pairs (correlation > %4.2f) found.\n",
+      fprintf(mast_out,"\tNo overly similar pairs (correlation > %4.2f) found.\n",
         MAXCORR);
     }
   } /* nmotifs > 1 */
@@ -974,40 +1072,40 @@ static void print_mast_results(
   if (!use_seq_comp) {
     int i, pcol;
     char *c;
-    printf("\n\tRandom model letter frequencies (from %s):",
+    fprintf(mast_out,"\n\tRandom model letter frequencies (from %s):",
       bfile ? bfile : "non-redundant database");
     for (c=alphabet, i=0, pcol=80; *c; c++, i++) {
       int lpos = xlate_dna ? protbhash(alphabet[i]) : hash(alphabet[i]);
       pcol += 8;          			/* start of printed thing */
-      if (pcol >= 80) {pcol=15; printf("\n\t");}
-      printf("%c %5.3f ", *c, back[lpos]);
+      if (pcol >= 80) {pcol=15; fprintf(mast_out,"\n\t");}
+      fprintf(mast_out,"%c %5.3f ", *c, back[lpos]);
     }
-    printf("\n");
+    fprintf(mast_out,"\n");
   } else {
-    printf("\n\tUsing random model based on each target sequence composition.\n");
+    fprintf(mast_out,"\n\tUsing random model based on each target sequence composition.\n");
   }
  
   /* end database and motif section */
-  printf("%s\n", stars);
+  fprintf(mast_out,"%s\n", stars);
 
   /* 
     print table of hits documentation
   */
-  printf("\n\n%s\nSECTION I: HIGH-SCORING SEQUENCES\n%s\n", stars, stars);
+  fprintf(mast_out,"\n\n%s\nSECTION I: HIGH-SCORING SEQUENCES\n%s\n", stars, stars);
   if (doc) {
     char *fs1 = xlate_dna && stype==Separate ? 
       "\n\t- The strand and frame of the (best) motif match(es) is shown." : 
       xlate_dna ? "\n\t- The frame of the (best) motif match(es) is shown." : "";
     char *fs2 = xlate_dna ? 
       "\n\t  Frames 1, 2, and 3 are labeled a, b c, respectively." : "";
-    printf(
+    fprintf(mast_out,
 "\t- Each of the following %d sequences has E-value less than %g.\n",
       n_hits, e_max);
     if (rank > 1) {
-      printf(
+      fprintf(mast_out,
 "\t- The %d best-matching sequences have been omitted.\n", rank-1);
     }
-    printf(
+    fprintf(mast_out,
 "\t- The E-value of a sequence is the expected number of sequences\n"
 "\t  in a random database of the same size that would match the motifs as\n"
 "\t  well as the sequence does and is equal to the combined p-value of the\n"
@@ -1016,27 +1114,27 @@ static void print_mast_results(
 "\t  match of the sequence to all the motifs and is calculated by\n"
 "\t    o finding the score of the single best match of each motif\n"
 "\t      to the sequence (best matches may overlap),\n");
-    printf(
+    fprintf(mast_out,
 "\t    o calculating the sequence p-value of each score,\n"
 "\t    o forming the product of the p-values,\n");
     if (norder > 1) {
-      printf(
+      fprintf(mast_out,
 "\t    o multiplying by the p-value of the observed spacing of\n"
 "\t      pairs of adjacent motifs (given the nominal spacing),\n");
     }
-    printf(
+    fprintf(mast_out,
 "\t    o taking the p-value of the product.\n");
-    printf(
+    fprintf(mast_out,
 "\t- The sequence p-value of a score is defined as the\n"
 "\t  probability of a random sequence of the same length containing\n"
 "\t  some match with as good or better a score.\n");
-    printf(
+    fprintf(mast_out,
 "\t- The score for the match of a position in a sequence to a motif\n"
 "\t  is computed by by summing the appropriate entry from each column of\n"
 "\t  the position-dependent scoring matrix that represents the motif.\n"
 "\t- Sequences shorter than one or more of the motifs are skipped.%s%s\n"
 "\t- The table is sorted by increasing E-value.\n", fs1, fs2);
-    printf("%s\n\n", stars);
+    fprintf(mast_out,"%s\n\n", stars);
   } /* doc */
 
   /* 
@@ -1047,16 +1145,16 @@ static void print_mast_results(
     char *st1 = xlate_dna ? "FRAME  " : stype==Separate ? "STRAND " : "";
     char *st2 = xlate_dna ? "-----  " : stype==Separate ? "------ " : "";
     char *f = "%-*s %-*s%s %8s %6s\n";
-    printf(f, MMSN, "SEQUENCE NAME", il, "DESCRIPTION", st1,"E-VALUE ","LENGTH");
-    printf(f, MMSN, "-------------", il, "-----------", st2,"--------","------");
-    copy_file(hit_file, stdout);
-    printf("\n%s\n\n", stars);
+    fprintf(mast_out,f, MMSN, "SEQUENCE NAME", il, "DESCRIPTION", st1,"E-VALUE ","LENGTH");
+    fprintf(mast_out,f, MMSN, "-------------", il, "-----------", st2,"--------","------");
+    copy_file(hit_file, mast_out);
+    fprintf(mast_out,"\n%s\n\n", stars);
   }
 
   /* 
     print table of diagrams documentation
   */
-  printf("\n\n%s\nSECTION II: MOTIF DIAGRAMS\n%s\n", stars, stars);
+  fprintf(mast_out,"\n\n%s\nSECTION II: MOTIF DIAGRAMS\n%s\n", stars, stars);
   if (doc) {
     char *fs0 = stype==Separate ? "the strand and\n\t  " : "";
     char *fs1 = stype==Combine ? "s" : "";
@@ -1068,7 +1166,7 @@ static void print_mast_results(
     char *set = use_seq_p ?
       "some random subsequence in a set of n,\n where n is the sequence length minus the motif width plus 1," :
       "a single random subsequence of the length of the motif";
-    printf(
+    fprintf(mast_out,
 "\t- The ordering and spacing of all non-overlapping motif occurrences\n"
 "\t  are shown for each high-scoring sequence listed in Section I.\n"
 "\t- A motif occurrence is defined as a position in the sequence whose\n"
@@ -1085,13 +1183,13 @@ static void print_mast_results(
 "\t   o -d-    `d' residues separate the end of the preceding motif \n"
 "\t\t    occurrence and the start of the following motif occurrence\n",
       ptype, w_thresh, ptype, set, fs0);
-    printf(
+    fprintf(mast_out,
 "\t   o [%sn%s]  occurrence of motif `n' with p-value less than %g%s\n%s",
       fs1, fs2, m_thresh, fs3, fs4);
-    if (w_thresh != m_thresh) printf(
+    if (w_thresh != m_thresh) fprintf(mast_out,
 "\t   o <%sn%s>  occurrence of motif `n' with %g < p-value < %g%s\n%s",
       fs1, fs2, m_thresh, w_thresh, fs3, fs4);
-    printf("%s\n\n", stars);
+    fprintf(mast_out,"%s\n\n", stars);
   } /* doc */
 
   /*
@@ -1102,19 +1200,19 @@ static void print_mast_results(
     char *st2 = stype==Separate ? "------" : "";	/* strand underline */
     int nl = (*st1=='\0') ? MMSN : MMSN-4;		/* length of name */
     char *f = "%-*s%s %8s  %s\n";			/* format */
-    printf(f, nl, "SEQUENCE NAME", st1, "E-VALUE ", "MOTIF DIAGRAM");
-    printf(f, nl, "-------------", st2, "--------", "-------------");
-    copy_file(diag_file, stdout);
-    printf("\n%s\n\n", stars);
+    fprintf(mast_out,f, nl, "SEQUENCE NAME", st1, "E-VALUE ", "MOTIF DIAGRAM");
+    fprintf(mast_out,f, nl, "-------------", st2, "--------", "-------------");
+    copy_file(diag_file, mast_out);
+    fprintf(mast_out,"\n%s\n\n", stars);
   }
 
   /* 
    print table of annotated sequences documentation and data
   */
   if (note_file) {
-    printf("\n\n%s\n", stars);
-    printf("SECTION III: ANNOTATED SEQUENCES\n");
-    printf("%s\n", stars);
+    fprintf(mast_out,"\n\n%s\n", stars);
+    fprintf(mast_out,"SECTION III: ANNOTATED SEQUENCES\n");
+    fprintf(mast_out,"%s\n", stars);
     if (doc) {
       char *fs1 = xlate_dna ? "/frame" : "";		/* frame string 3 */
       char *fs2 = stype==Combine ? 
@@ -1132,7 +1230,7 @@ static void print_mast_results(
 	  ", and\n\t   o the protein translation of the match.\n" :
           ".\n";
       char *ptype = use_seq_p ? "SEQUENCE" : "POSITION";
-      printf(
+      fprintf(mast_out,
 "\t- The positions and p-values of the non-overlapping motif occurrences\n"
 "\t  are shown above the actual sequence for each of the high-scoring\n"
 "\t  sequences from Section I.\n"
@@ -1154,16 +1252,16 @@ static void print_mast_results(
 "\t   o columns whose match to the motif has a positive score (indicated \n"
 "\t     by a plus sign)%s",
       ptype, w_thresh, fs1, fs2, fs3, fs4, fs5);
-      printf("%s\n", stars);
+      fprintf(mast_out,"%s\n", stars);
     } /* doc */
-    copy_file(note_file, stdout);
-    printf("\n%s\n\n", stars);
+    copy_file(note_file, mast_out);
+    fprintf(mast_out,"\n%s\n\n", stars);
   } /* annotation table */
 
   /* display elapsed time */
-  fflush(stdout);
-  system("echo ''; echo CPU: `hostname`;");
-  printf("Time %f secs.\n\n", myclock()/1E6);
+  fflush(mast_out);
+  fprintf(mast_out, "\nCPU: %s\n", hostname());
+  fprintf(mast_out,"Time %f secs.\n\n", myclock()/1E6);
 } /* print_mast_results */
 
 /**********************************************************************/
@@ -1559,8 +1657,10 @@ static SORT_SEQ *get_scores(
 */
 /**********************************************************************/
 static int get_motifs(
+  FILE *mast_out,     /* mast output */
   BOOLEAN xlate_dna,		/* database is DNA and motifs protein */
-  char *nlogodds,		/* name of log-odds matrix */
+  MOTIF_T *meme_io_motifs, /* array of motifs loaded by meme-io */
+  int meme_io_motif_num, /* number of motifs loaded by meme-io */
   char *alphabet,		/* alphabet of logodds matrices */
   char *blast_alphabet,		/* corresponding BLAST alphabet */
   int *p[MAXASCII],		/* alphabet permutation/substitution matrix */
@@ -1580,7 +1680,7 @@ static int get_motifs(
   /* 
     read in log-odds matrices 
   */
-  nmotifs = read_log_odds(xlate_dna, nlogodds, alphabet, blast_alphabet,
+  nmotifs = convert_2_log_odds(xlate_dna, meme_io_motifs, meme_io_motif_num, alphabet, blast_alphabet,
     p, range, los, back, NULL);
 
   /*
@@ -1723,11 +1823,11 @@ static int get_motifs(
   if (debug) {
     for (i=1; i<nmotifs; i++) {
       int j;
-      printf("SCAL %2d", i+1);
+      fprintf(mast_out,"SCAL %2d", i+1);
       for (j=0; j<i; j++) {
-        printf(" %8.2f", los[i]->corr[j]);
+        fprintf(mast_out," %8.2f", los[i]->corr[j]);
       }
-      printf("\n");
+      fprintf(mast_out,"\n");
     }
   }
 
@@ -2026,6 +2126,7 @@ static int get_bad_motifs(
 */
 /************************************************************************/
 void print_hit_list(
+  FILE *mast_out,
   FILE *fdata,				// input stream
   LO *los[],                            /* array of pointers to lo matrices */
   int nmotifs,                          /* number motifs read */
@@ -2046,8 +2147,8 @@ void print_hit_list(
   TILING tiling;			/* tiling and diagram of sequence */
   int nseqs = 0;
 
-  printf("# All non-overlapping hits in all sequences.\n");
-  printf("# sequence_name motif hit_start hit_end score hit_p-value\n");
+  fprintf(mast_out,"# All non-overlapping hits in all sequences.\n");
+  fprintf(mast_out,"# sequence_name motif hit_start hit_end score hit_p-value\n");
 
   while (read_sequence(fdata, &sample_name, &id, &sequence, &length)) {
     nseqs++;

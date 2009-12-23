@@ -43,15 +43,8 @@ export MEME_DIRECTORY
 if [ ! $testdir ] ; then
   testdir=$top/tests
 fi
-make_logodds=$top/scripts/make_logodds
 meme=$top/src/meme.bin
-mast=$top/src/mast.bin
-
-if [ ! -f $make_logodds ] ; then
-    echo "$make_logodds does not exist"
-    echo "Run 'make' before running 'make check'"
-    exit 1
-fi
+mast=$top/src/mast
 
 if [ ! -x $meme ] ; then
     echo "$meme does not exist or is not executable"
@@ -81,16 +74,9 @@ func_run_mast () {
     do
         memefile=meme/meme.$dset.$mod$suffix
         mastfile=mast/mast.$dset.$mod$suffix
-        logodds=$dirout/mast/logodds.$$
-
-        info=`perl $make_logodds $dir/$memefile $logodds`
-        alphabet=`echo $info | awk '{print $1}'`
-        vardb=`echo $info | awk '{print $2}'`
-        database=$dir/common/`basename $vardb`
-
-        params="-nostatus -logodds $logodds -alphabet $alphabet -mf $dir/$memefile"
-        params="$params -database $database -df $database"
-        $mast "mast $memefile" $params > $dirout/$mastfile
+        database="$dir/common/$dset.s"
+        params="$dir/$memefile $database -text -nostatus"
+        $mast $params > $dirout/$mastfile
         func_diff $mastfile 
     done
 }
@@ -132,8 +118,9 @@ func_sed () {
     e8="/command: /d"
     e9="/Background letter frequencies/d"
     e10="/Last updated/d"
+    e11="/^mast /d"
     sed -e "$e1" -e "$e2" -e "$e3" -e "$e4" -e "$e5" \
-        -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" $1 > $1.sed
+        -e "$e6" -e "$e7" -e "$e8" -e "$e9" -e "$e10" -e "$e11" $1 > $1.sed
 }
 
 # checks two files for differences.  Arguments - a filename

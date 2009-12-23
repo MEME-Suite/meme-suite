@@ -28,6 +28,7 @@ BUILT_SOURCES = dir.h
 dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@; \
   echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
+	echo '#define BIN_DIR "$(bindir)" ' >> $@
 
 COMMON_LIBS = liblogo.la libcommon.la
 
@@ -37,6 +38,8 @@ libcommon_la_SOURCES = \
   array.c \
   background.c \
   background.h \
+	buffer.c \
+	buffer.h \
   general.h \
   hash_table.c \
   hash_table.h \
@@ -63,6 +66,10 @@ libcommon_la_SOURCES = \
   read_csv.h \
   read_tamo.c \
   read_tamo.h \
+	string-list.c \
+	string-list.h \
+	string-match.c \
+	string-match.h \
   user.h \
   utils.c \
   utils.h \
@@ -76,8 +83,12 @@ libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
   
 # Build the source for the logo into a library
 liblogo_la_SOURCES = \
+	alphabet.c \
+	alphabet.h \
   ceqlogo.c \
-  ceqlogo.h
+  ceqlogo.h \
+	motif.c \
+	motif.h
 
 liblogo_la_CFLAGS = $(AM_CFLAGS)
 
@@ -90,8 +101,10 @@ xsltproc_lite_SOURCES = xsltproc_lite.c
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 
-mast_bin_LDADD = libcommon.la 
-mast_bin_SOURCES = \
+mast_LDADD = libcommon.la 
+mast_SOURCES = \
+	alphabet.c \
+	alphabet.h \
   diagram.c \
   diagram.h \
   logodds.c \
@@ -119,6 +132,8 @@ meme_bin_SOURCES = \
   binary-search.c \
   binary-search.h \
   branching_search.c \
+	buffer.c \
+	buffer.h \
   calculate_p_y.c \
   calculate_p_y.h \
   discretize.c \
@@ -184,6 +199,8 @@ meme_bin_SOURCES = \
   starts.c \
   string-list.h \
   string-list.c \
+	string-match.c \
+	string-match.h \
   subseq7.c \
   tcm.c \
   verbosity.c
@@ -196,7 +213,7 @@ meme_xml_html_SOURCES = \
   meme-print-html.h
 
 # Describe glam2 depencies and build options for each executable
-#glam2_LDADD = libcommon.la liblogo.la
+glam2_LDADD = libcommon.la liblogo.la
 #glam2_LDADD = liblogo.la
 glam2_CFLAGS = $(AM_CFLAGS)
 glam2_SOURCES = glam2_alphabet.c \
@@ -283,8 +300,8 @@ glam2mask_SOURCES= glam2_glam2mask.c \
 METAMEME_LIBS = libmetameme.la
 
 PROGS = \
-  alphtype \
-  ama \
+	alphtype \
+	ama \
 	beadstring \
 	ceqlogo \
 	clustalw-io \
@@ -295,17 +312,19 @@ PROGS = \
 	fimo \
 	fitevd \
 	gendb \
-  getsize \
-  glam2 \
-  glam2format \
-  glam2mask \
-  glam2scan \
+	getsize \
+	glam2 \
+	glam2format \
+	glam2mask \
+	glam2scan \
 	gomo \
+	gomo_highlight \
 	log-hmm \
-  mast.bin \
-  meme.bin \
+	mast \
+	meme.bin \
 	meme-io \
-  meme-xml-html \
+	meme-xml-html \
+	meme2images \
 	mhmm \
 	mhmm-io \
 	mhmme \
@@ -355,6 +374,9 @@ fimo_LDADD = $(METAMEME_LIBS)
 gomo_SOURCES = gomo.c
 gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 gomo_LDADD = $(METAMEME_LIBS)
+gomo_highlight_SOURCES = gomo_highlight.c gomo_highlight.h 
+gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
+gomo_highlight_LDADD = $(METAMEME_LIBS)
 fitevd_SOURCES = fitevd.c
 fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
 fitevd_LDADD = $(METAMEME_LIBS) 
@@ -367,6 +389,9 @@ log_hmm_LDADD = $(METAMEME_LIBS)
 meme_io_SOURCES = meme-io.c
 meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
+meme2images_SOURCES = meme2images.c
+meme2images_CFLAGS = $(AM_CFLAGS)
+meme2images_LDADD = $(METAMEME_LIBS)
 mhmm_SOURCES = mhmm.c
 mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
 mhmm_LDADD = $(METAMEME_LIBS) 
@@ -425,6 +450,8 @@ libmetameme_la_SOURCES = \
   beadstring-xml.h \
   binary-search.c \
   binary-search.h \
+	buffer.c \
+	buffer.h \
   build-hmm.c \
   build-hmm.h \
   cisml.c \
@@ -445,6 +472,8 @@ libmetameme_la_SOURCES = \
   fitevd.h \
   gendb.c \
   gendb.h \
+	gomo_highlight.c \
+	gomo_highlight.h \
   karlin.c \
   karlin.h \
   linked-list.c \
@@ -491,6 +520,8 @@ libmetameme_la_SOURCES = \
   simple-getopt.h \
   string-list.c \
   string-list.h \
+	string-match.c \
+	string-match.h \
   subst-matrix.c \
   subst-matrix.h \
   substmatrix-table.c \

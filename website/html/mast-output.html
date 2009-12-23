@@ -6,6 +6,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>MAST - Output</title>
     <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" type="images/x-icon" href="images/memesuite_icon.ico">
   </head>
   <body class="body">
     <table class="maintable">
@@ -88,7 +89,12 @@
             in the same way. <i>Match scores are only calculated if the match
             completely fits within the sequence.</i> Match scores are
             <i>not</i> calculated if the motif would overhang either end of the
-            sequence.
+            sequence.  <b>Note:</b> Scores for any 
+	    <a href="doc/iupac.html">IUPAC ambiguous characters</a> appearing
+	    in a sequence are calculated as the weighted average of the scores
+	    of letters that match the ambiguous character.  The weights are the
+	    background frequencies of the letters specified to MAST.
+	
             <p><a name="pvalues"></a></p>
             <h3>P-values</h3>
             MAST reports all matches of a sequence to a motif or group of
@@ -101,7 +107,7 @@
             of any position within a sequence to a given motif,</li>
             <li><a href="#combined"><b>combined p-value:</b></a> the combined
             best matches of a sequence to a group of motifs, and</li>
-            <li><a href="#evalue"><b>e-value:</b></a> observing a combined
+            <li><a href="#evalue"><b>E-value:</b></a> observing a combined
             p-value at least as small in a random database of the same
             size.</li>
             </ul>
@@ -129,7 +135,7 @@
             <b>product</b> is at least as small as the product of the sequence
             p-values of the matches of the motifs to the given sequence.
             <h4><a name="evalue">E-value</a></h4>
-            The e-value of the match of a <b>sequence</b> in a
+            The E-value of the match of a <b>sequence</b> in a
             <b>database</b> to a a <b>group of motifs</b> is defined as the
             expected number of sequences in a random database of the same size
             that would match the motifs as well as the sequence does and is
@@ -148,7 +154,7 @@
             the motifs are shown. The correlations can range from -1 to +1,
             with +1 meaning that the shorter motif is exactly identical to part
             or all of the longer motif. High correlations can cause some
-            combined p-values and e-values to be inaccurate (too low). It may
+            combined p-values and E-values to be inaccurate (too low). It may
             be advisable to remove enough motifs from the query to insure that
             no pairs of motifs have high correlations. Any high correlations
             are indicated along with the suggestion that one of the motifs be
@@ -157,9 +163,9 @@
             <h3><a href="doc/examples/mast_example_output_files/mast.html#sec_i">High-scoring
             Sequences</a></h3>
             MAST lists the names and part of the descriptive text of all
-            sequences whose <a href="#evalue">e-value</a> is less than
+            sequences whose <a href="#evalue">E-value</a> is less than
             <i>E</i>. Sequences shorter than one or more of the motifs are
-            skipped. The sequences are sorted by increasing e-value. The value
+            skipped. The sequences are sorted by increasing E-value. The value
             of <i>E</i> is set to 10 for the WEB server but is user-selectable
             in the down-loadable version of MAST.
             <p>When nucleotide sequences are searched, the strand (+ or -) is

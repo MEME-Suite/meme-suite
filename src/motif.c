@@ -99,6 +99,43 @@ double get_motif_evalue
 }
 
 /***********************************************************************
+ * Get the motif length
+ ***********************************************************************/
+double get_motif_length
+  (MOTIF_T* motif) 
+{
+  return motif->length;
+}
+
+/***********************************************************************
+ * Get the motif alphabet size (non-ambiguous letters)
+ ***********************************************************************/
+double get_motif_alph_size
+  (MOTIF_T* motif) 
+{
+  return motif->alph_size;
+}
+
+
+/***********************************************************************
+ * Get the motif ambiguous alphabet size (only ambiguous letters)
+ ***********************************************************************/
+double get_motif_ambiguous_size
+  (MOTIF_T* motif)
+{
+  return motif->ambigs;
+}
+
+/***********************************************************************
+ * Get the position specific score for a letter
+ ***********************************************************************/
+double get_motif_score
+  (MOTIF_T* motif, int position, int i_alph)
+{
+  return get_matrix_cell(position, i_alph, motif->scores);
+}
+
+/***********************************************************************
  * Return one column of a motif, as a newly allocated array of counts.
  ***********************************************************************/
 ARRAY_T* get_motif_counts
@@ -228,7 +265,11 @@ void complement_dna_freqs
   set_array_item(2, get_array_item(1, source), dest); // G -> C
   set_array_item(3, get_array_item(0, source), dest); // T -> A
 
-  fill_in_ambiguous_chars(FALSE, dest);
+  //check if the frequencies have ambiguous characters
+  //for example meme does not use ambiguous characters
+  if (get_array_length(source) > 4) {
+    fill_in_ambiguous_chars(FALSE, dest);
+  }
 }
 
 /***********************************************************************
@@ -261,7 +302,8 @@ void reverse_complement_motif
   ARRAY_T* temp_freqs;   // Temporary space during swap.
 
   // Allocate space.
-  temp_freqs = allocate_array(get_alph_size(ALL_SIZE));
+  //temp_freqs = allocate_array(get_alph_size(ALL_SIZE)); //this relys on a global which assumes DNA has ambigs which meme doesn't seem to use 
+  temp_freqs = allocate_array(a_motif->alph_size + a_motif->ambigs);
 
   // Consider each row (position) in the motif.
   for (i = 0; i < (int)((a_motif->length + 1) / 2); i++) {

@@ -303,6 +303,7 @@ RBNODE_T* rbtree_lookup(RBTREE_T *tree, void *key, BOOLEAN_T create, BOOLEAN_T *
   BOOLEAN_T left = FALSE;
   int cmp;
   current = NULL;
+  left = FALSE; //stop a compilier warning (though left is always initilized before use anyway)
   next = tree->root;
   while (next != NULL) {
     current = next;
@@ -616,10 +617,9 @@ RBNODE_T *rbtree_next(RBNODE_T *node) {
   if (node->right == NULL) {
     //no right branch so find the first parent that has this tree as it's left branch
     parent = node->parent;
-    while (parent->right == node) {
+    while (parent != NULL && parent->right == node) {
       node = parent;
       parent = node->parent;
-      if (parent == NULL) return NULL; // found root node, so we had the largest already
     }
     // node is the left tree of parent so parent is next larger
     return parent;
@@ -639,10 +639,9 @@ RBNODE_T *rbtree_prev(RBNODE_T *node) {
   RBNODE_T *parent;
   if (node->left == NULL) {
     parent = node->parent;
-    while (parent->left == node) {
+    while (parent != NULL && parent->left == node) {
       node = parent;
       parent = node->parent;
-      if (parent == NULL) return NULL; // found root node, so we had the smallest already
     }
     // node is the right tree of parent so parent is next smaller
     return parent;

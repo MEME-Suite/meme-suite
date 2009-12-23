@@ -99,6 +99,8 @@ void CL_init(LP_PARAMS_T* params, char* type, char* format) {
 void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, char* alphabet,
                          int shift, char* label) {
   char* format = LP_get_value(params, "$FORMAT");
+  assert(params->is_nucleotide || !(params->is_reversecomp));
+  if (params->is_reversecomp) reverse_complement_motif(motif);
   if(!strcmp(format, "EPS")) {
     EPS_add(params, motif->freqs, motif->num_sites, alphabet, shift, label);
   } else if(!strcmp(format, "SVG")) {
@@ -252,6 +254,7 @@ static void CL_usage() {
    "Available options:\n"
    "  -i <input filename>        Loads all motifs within the file. \n"
    "  -i<n> <input filename>     Loads the n-th motif within the file. \n"
+   "  -r                         Reverse complement motifs loaded by the next -i. \n"
    "  -s <shift>                 Shift for previously loaded motif (-i). \n"
    "  -b <bar bits>              Number of bits in bar (real # > 0). \n"
    "  -c <tic bits>              Number of bits between tic marks. \n"
@@ -263,6 +266,7 @@ static void CL_usage() {
    "  -o <output file>           Output file path. Default is stdout. \n"
    "  -n <sample number>         Number of samples for previously loaded motif (-i).\n"
    "  -t <title label>           Label for title. \n"
+   "  -d <fine print>            Descriptive fine print. \n"
    "  -w <logo width>            Width of output logo in cm (real # > 0). \n"
    "  -x <x-axis label>          Label for x-axis. \n"
    "  -y <y-axis label>          Label for y-axis. \n"
@@ -272,6 +276,7 @@ static void CL_usage() {
    "                             The verbose level [0..3] is optional. \n"
    " \n"
    "Available toggles (all uppercase) \n"
+   "  -S       Toggle small sample correction. \n"
    "  -B       Toggle bar ends  \n"
    "  -E       Toggle error bar  \n"
    "  -O       Toggle outlining of characters \n"
@@ -358,7 +363,7 @@ static void LP_init_all(LP_PARAMS_T* params);
                 $YAXISLABEL  : Label for y-axis   
                 $XAXISLABEL  : Label for x-axis   
                 $TITLE : Label for title         
-		$SSC : Tobbles small sample correction : "true" or "false"
+		$SSC : Toggles small sample correction : "true" or "false"
                 $ERRBAR : Toggles error bars:  "true" or "false"        
                 $ERRORBARFRACTION : Length of error bars [0..1]
                 $SHOWINGBOX : Toggles box around logo letters:  "true" or "false"    
@@ -503,6 +508,7 @@ LP_PARAMS_T* LP_create()
 
   params->initialized   = 0;
   params->is_nucleotide = 1;
+  params->is_reversecomp = 0;
 
   params->p_num         = 32;
   params->names         = (char**)mymalloc(sizeof(char*)*params->p_num);
@@ -675,15 +681,17 @@ void LP_correct_shift(LP_PARAMS_T* params) {
 /*.......................................................................*/
 
 void LP_translate_cmdline(LP_PARAMS_T* params, int argc, char* argv[]) {
-  LP_translate_choices(params, "$LOGOTYPE",         "-k", "NN NA", argc, argv);
+  LP_translate_choices(params, "$LOGOTYPE",         "-k", "AA NA", argc, argv);
   LP_translate_numeric(params, "$BARBITS",          "-b", 0.1,  4.3,   argc, argv);
   LP_translate_numeric(params, "$ERRORBARFRACTION", "-e", 0.01, 1.0,   argc, argv);
   LP_translate_numeric(params, "$TICBITS",          "-c", 0.1,  4.3,   argc, argv);
   LP_translate_numeric(params, "$LOGOHEIGHT",       "-h", 0.01, 100.0, argc, argv);
   LP_translate_numeric(params, "$LOGOWIDTH",        "-w", 0.01, 100.0, argc, argv);
   LP_translate_option(params,  "$TITLE",            "-t", argc, argv);
+  LP_translate_option(params,  "$FINEPRINT",        "-d", argc, argv);
   LP_translate_option(params,  "$XAXISLABEL",       "-x", argc, argv);
   LP_translate_option(params,  "$YAXISLABEL",       "-y", argc, argv);
+  LP_translate_boolean(params, "$SSC",              "-S", argc, argv);
   LP_translate_boolean(params, "$YAXIS",            "-Y", argc, argv);
   LP_translate_boolean(params, "$SHOWENDS",         "-B", argc, argv);
   LP_translate_boolean(params, "$ERRBAR",           "-E", argc, argv);
@@ -862,6 +870,9 @@ static void LP_init_all(LP_PARAMS_T* params) {
   LP_init(params, n++, "$LOGOLINEHEIGHT",      "");                 /* calculated */
   LP_init(params, n++, "$DATA",                "");                 /* calculated, stack data */
   LP_init(params, n++, "$FORMAT",              "EPS");              /* output format EPS,SVG */
+  params->is_reversecomp = FALSE;                                   /* initilize reverse complement to false,
+                                                                       this is only really used for the
+                                                                       command line version */
   assert(n == params->p_num);  /* last index must match param. number! See LP_create() */
 }
 
@@ -2271,25 +2282,32 @@ void CL_parse(int argc, char* argv[]) {
   char* pseudocounts = LP_get_option_default("-p", "0", argc,argv);
 
   LP_PARAMS_T* params = LP_create();
-    LP_translate_cmdline(params, argc, argv);
-    CL_init(params, type, format);
-      for(i=0; i<argc-1; i++) {
-        if(!strncmp("-i", argv[i], 2))                 /* Load motifs */
-          CL_load_motifs(params, argv[i], argv[i+1], atof(pseudocounts));
-        else if(params->l_num > 0) {                   /* There is a motif loaded */
-          LP_LINE_T* line = LP_get_lastline(params);   /* Logo line spec. params */
-          if(!strcmp("-s", argv[i]))                   /* motif shift */
-            line->shift = atoi(argv[i+1]);
-          else if(!strcmp("-l", argv[i]))              /* motif label */
-            E_error("Sorry, label option -l is not supported yet\n");
-          // line->label = STR_copy(argv[i+1]);
-          else if(!strcmp("-n", argv[i]))              /* sample number for motif */
-            line->snum = atoi(argv[i+1]);
-       }
+  LP_translate_cmdline(params, argc, argv);
+  CL_init(params, type, format);
+  for(i=0; i<argc-1; i++) {
+    if(!strncmp("-i", argv[i], 2)) {               /* Load motifs */
+      CL_load_motifs(params, argv[i], argv[i+1], atof(pseudocounts));
+      params->is_reversecomp = FALSE;              /* Clear the reverse complement flag */
+    } else if (!strcmp("-r", argv[i])) {
+      if (strcmp(type, "NA") == 0) {
+        params->is_reversecomp = TRUE;               /* Reverse complement next set of input motifs */
+      } else {
+        CL_error("Can not reverse complement non-nuclotide motifs. The \"-r\" flag was ignored.\n");
       }
-      if(params->l_num == 0)
-        CL_error("Input file is not specified!\n");
-    CL_exit(params, outfile);
+    } else if(params->l_num > 0) {                 /* There is a motif loaded */
+      LP_LINE_T* line = LP_get_lastline(params);   /* Logo line spec. params */
+      if(!strcmp("-s", argv[i]))                   /* motif shift */
+        line->shift = atoi(argv[i+1]);
+      else if(!strcmp("-l", argv[i]))              /* motif label */
+        E_error("Sorry, label option -l is not supported yet\n");
+      // line->label = STR_copy(argv[i+1]);
+      else if(!strcmp("-n", argv[i]))              /* sample number for motif */
+        line->snum = atoi(argv[i+1]);
+    }
+  }
+    if(params->l_num == 0)
+      CL_error("Input file is not specified!\n");
+  CL_exit(params, outfile);
   LP_free(params);
 }
 
@@ -2301,16 +2319,16 @@ void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseud
   int            num_motifs;
   BOOLEAN_T      has_reverse_strand;
   MOTIF_T        motifs[CL_MAX_MOTIFS];
-  STRING_LIST_T* motif_occurrences;
   ARRAY_T*       background;
 
   // Read all motifs into an array.
   read_meme_file(filename,
 		 NULL, // bg file name
 		 pseudocounts,
+     REQUIRE_PSPM, //need PSPMs
 		 &num_motifs,
 		 motifs, 
-		 &motif_occurrences,
+		 NULL,//motif occurrences, not used
 		 &has_reverse_strand,
 		 &background);
 
@@ -2330,8 +2348,7 @@ void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseud
 
   for(i=0; i<num_motifs; i++)                   /* free all loaded motifs */
     free_motif(&motifs[i]);
-  free_string_list(motif_occurrences);          /* not used, kill it */
-  free_array(background);                       /* same thing, die */
+  free_array(background);                       /* not used, destroy! */
 }
 
 #endif
