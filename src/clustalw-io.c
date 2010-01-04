@@ -19,8 +19,7 @@
 #define LONGEST_LINE 10000  // Longest input line allowed.
 
 /****************************************************************************
- * Read and parse the header line from a CLUSTALW file
- * A clustalw file must start with the words "CLUSTAL W"
+ * Read and parse the header line from a CLUSTALW file.
  * We ignore the remainder of the line.
  *
  * Returns TRUE if the correct header line was found, FALSE otherwise.
@@ -36,8 +35,8 @@ static BOOLEAN_T read_clustalw_header(FILE* clustalw_file)
   if (fgets(line, LONGEST_LINE-1, clustalw_file) != NULL) {
 
     // The first line of a CLUSTALW file should always
-    // start with the words "CLUSTAL W" or "CLUSTALW"
-    if ((strncmp(line, "CLUSTAL W", 9) == 0) ||
+    // start with the words "CLUSTAL " or "CLUSTALW"
+    if ((strncmp(line, "CLUSTAL ", 8) == 0) ||
         (strncmp(line, "CLUSTALW", 8) == 0)) {
       result = TRUE;
 
