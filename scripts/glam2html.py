@@ -165,6 +165,36 @@ print '<input type="hidden" name="alphabet" value="' + fields[i] + '">'
 i = i+1
 print '<input type="hidden" name="seq_file" value="' + fields[i] + '">'
 
+def regexp(aln, keypos):
+    '''Write a regexp representation of a motif, similarly to MEME.'''
+    alignedSequences = [row[2] for row in aln]
+    columns = zip(*alignedSequences)
+    regexpString = ''
+    index = 0
+    while index != -1:  # loop over aligned columns
+        # get the regular expression component for this aligned column:
+        residueCounts = {}
+        for residue in columns[index]:
+            if residue.isalpha():
+                residueCounts[residue] = residueCounts.get(residue, 0) + 1
+        matchCount = sum(residueCounts.values())
+        residues = [k for k, v in residueCounts.items()
+                    if v*5 >= matchCount and v > 0]
+        if   len(residues) == 0:  regexpString += '.'
+        elif len(residues) == 1:  regexpString += residues[0]
+        else:                     regexpString += '[' + ''.join(residues) + ']'
+        if '.' in columns[index]: regexpString += '?'
+        # bump the loop variable:
+        start = index + 1
+        index = keypos.find('*', start)  # find the next aligned column
+        # get the regular expression component for the insertion, if any:
+        if index > start:
+            maxInsert = index - start
+            gapSizes = [s[start:index].count('.') for s in alignedSequences]
+            minInsert = maxInsert - max(gapSizes)
+            regexpString += '.{' + str(minInsert) + ',' + str(maxInsert) + '}'
+    print '<b>', regexpString, '</b>'
+
 def alntable(aln, keypos):
     print '<table>'
     print '<tr>'
@@ -235,6 +265,9 @@ for imotif in range(len(alignments)):
     seqlogo(imotif+1, a[0])
     print_aln(imotif+1, t)
     print_pspm(imotif+1, f[0], f[1], f[2], alphabet)
+    print '<br><i>Regular Expression for Motif: </i>'
+    regexp(a[2], a[1])
+    print '<br>'
 
 if len(alignments) < 2:
     print '<strong>No replicates were performed!</strong>'
@@ -249,3 +282,4 @@ if (embed_seqs):
 # close the HTML:
 print '</form></body>'
 print '</html>'
+

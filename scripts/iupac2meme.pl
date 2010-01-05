@@ -190,4 +190,4 @@ for my $motif_name (sort keys %motifs) {
   print(&print_meme_motif($motif_href, \%bg, \@residues, $print_logodds));
 }
 
-print(STDERR "Converted $num_motifs motifs.\n");
+#print(STDERR "Converted $num_motifs motifs.\n");
