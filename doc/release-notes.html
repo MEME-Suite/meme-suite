@@ -32,56 +32,59 @@
               <b>MEME version 4.3.1 -- mon day, year</b>
             </p>
             <ul>
-              <li>
-              <code>meme</code> --<br />
-                Improved meme html format.
-              </li>
-              <li>
-              <code>mast</code> --<br />
-                Removed script wrapper.
-              </li>
-              </li>
-              <li>
-                <code>psp-gen</code> --<br />
-                added <code>psp-gen</code> and integrated PSP generation into web service.
-              </li>
-              <li>
-                <code>mhmm</code> --<br />
-                Fixed bug in <code>--order</code> option.
-                The option was handling motifs with strand identifiers incorrectly.
-              </li>
-              <li><code>Tomtom</code> -- <br />
-                Added <code>-no-ssc</code> switch to fix problem with
-                motifs with few sites having empty logos; this switch is now
-                the default for the TOMTOM website.</li>
-              <li><code>gomo</code> --<br />
-                Improved gomo html format.
-                Added highlighting of the most specific GO terms in 
-                the html output. This is activated by the switch --dag
-                which expects a GO DAG file.</li>
-              <li><code>gomo_highlight</code> --<br />
-                Added a program to post process gomo xml files to
-                identify the go terms which are implied by other
-                more specific go terms to allow the specific terms
-                to be highlighted in the html output. This is used 
-                by gomo when the --dag switch is specified.
-              </li>
-              <li>
-                <code>obo2dag</code> --<br />
-                Added a tool for generating a GO DAG file from a
-                Gene Ontology OBO file.
-              </li>
-              <li>
-                Documented the new GO DAG file format and improved GOMO 
-                documentation as well as the command line overview.
-              </li>
-	      <li>GLAM2 -- <br />
-		The output now prints a regular expression in addition to the logo
-		for each motif found.
-              </li>
-              <li>
-                Fixed errors in motif format description 
-                <code>doc/meme-format.html</code> and example files.
+              <li><b> New Features and Enhancements </b>
+	      <ul>
+		<li>
+		<code>MEME</code> --<br />
+		  Improved meme html format.
+		</li>
+		<li>
+		<code>MAST</code> --<br />
+		  Removed script wrapper.
+		</li>
+		</li>
+		<li>
+		  <code>psp-gen</code> --<br />
+		  added <code>psp-gen</code> and integrated PSP generation into web service.
+		</li>
+		<li>
+		  <code>MHMM</code> --<br />
+		  Fixed bug in <code>--order</code> option.
+		  The option was handling motifs with strand identifiers incorrectly.
+		</li>
+		<li><code>TOMTOM</code> -- <br />
+		  Added <code>-no-ssc</code> switch to fix problem with
+		  motifs with few sites having empty logos; this switch is now
+		  the default for the TOMTOM website.</li>
+		<li><code>GOMO</code> --<br />
+		  Improved gomo html format.
+		  Added highlighting of the most specific GO terms in 
+		  the html output. This is activated by the switch --dag
+		  which expects a GO DAG file.</li>
+		<li><code>gomo_highlight</code> --<br />
+		  Added a program to post process gomo xml files to
+		  identify the go terms which are implied by other
+		  more specific go terms to allow the specific terms
+		  to be highlighted in the html output. This is used 
+		  by gomo when the --dag switch is specified.
+		</li>
+		<li>
+		  <code>obo2dag</code> --<br />
+		  Added a tool for generating a GO DAG file from a
+		  Gene Ontology OBO file.
+		</li>
+		<li>
+		  Documented the new GO DAG file format and improved GOMO 
+		  documentation as well as the command line overview.
+		</li>
+		<li>GLAM2 -- <br />
+		  The output now prints a regular expression in addition to the logo
+		  for each motif found.
+		</li>
+		<li>
+		  Fixed errors in motif format description 
+		  <code>doc/meme-format.html</code> and example files.
+              </ul>
 	    </ul>
 
             <hr />
