@@ -907,7 +907,9 @@ int main(int argc, char *argv[]) {
   free_cisml(cisml);
 
   //FIXME: (tlb) this is useful for checking p-value accuracy
-  fprintf(stderr, "Total number of positions scored: %d\n", n_scored);
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Total number of positions scored: %d\n", n_scored);
+  }
 
   return(0);
 } // main
