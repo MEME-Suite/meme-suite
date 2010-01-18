@@ -4,8 +4,8 @@
 //#include <malloc.h>
 #include <math.h>
 #include <stdlib.h>
-#include "utils.h"
 #include "mhmm-state.h"
+#include "utils.h"
 
 /******************************************************************************/
 /*

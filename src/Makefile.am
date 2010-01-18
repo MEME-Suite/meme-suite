@@ -30,275 +30,6 @@ dir.h: Makefile
   echo '#define ETC_DIR "$(sysconfdir)" ' >> $@  
 	echo '#define BIN_DIR "$(bindir)" ' >> $@
 
-COMMON_LIBS = liblogo.la libcommon.la
-
-# Build the source common to all the binaries into a library
-libcommon_la_SOURCES = \
-  array.h \
-  array.c \
-  background.c \
-  background.h \
-	buffer.c \
-	buffer.h \
-  general.h \
-  hash_table.c \
-  hash_table.h \
-  hash_alph.c \
-  hash_alph.h \
-  heap.c \
-  heap.h \
-  io.c \
-  io.h \
-  macros.h \
-  meme-io.c \
-  meme-io.h \
-  matrix.c \
-  matrix.h \
-  motif.c \
-  motif.h \
-  psp.c \
-  psp.h \
-  rdb-matrix.c \
-  rdb-matrix.h \
-  read_sequence.c \
-  read_sequence.h \
-  read_csv.c \
-  read_csv.h \
-  read_tamo.c \
-  read_tamo.h \
-	string-list.c \
-	string-list.h \
-	string-match.c \
-	string-match.h \
-  user.h \
-  utils.c \
-  utils.h \
-  xml-util.c \
-  xml-util.h \
-  zscore.c \
-  zscore.h
-
-libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-  
-# Build the source for the logo into a library
-liblogo_la_SOURCES = \
-	alphabet.c \
-	alphabet.h \
-  ceqlogo.c \
-  ceqlogo.h \
-	motif.c \
-	motif.h
-
-liblogo_la_CFLAGS = $(AM_CFLAGS)
-
-alphtype_SOURCES = alphtype.c
-alphtype_LDADD = libcommon.la
-getsize_SOURCES = getsize.c
-getsize_LDADD = libcommon.la 
-readseq_SOURCES = readseq.c ureadseq.c ureadseq.h
-xsltproc_lite_SOURCES = xsltproc_lite.c
-xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-
-mast_LDADD = libcommon.la 
-mast_SOURCES = \
-	alphabet.c \
-	alphabet.h \
-  diagram.c \
-  diagram.h \
-  logodds.c \
-  logodds.h \
-  mast.c \
-  mast.h \
-  mast-util.c \
-  motifs.c \
-  motifs.h \
-  projrel.h \
-  pssm-distr.c \
-  pssm-distr.h \
-  regress.c \
-  regress.h 
-
-meme_bin_LDADD = liblogo.la libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-meme_bin_SOURCES = \
-  alphabet.h \
-  alphabet.c \
-  array-list.c \
-  array-list.h \
-  banner.c \
-  banner.h \
-  binary-search.c \
-  binary-search.h \
-  branching_search.c \
-	buffer.c \
-	buffer.h \
-  calculate_p_y.c \
-  calculate_p_y.h \
-  discretize.c \
-  display.c  \
-  display.h \
-  display_globals.h \
-  dpalign.c  \
-  dpalign.h \
-  em.c  \
-  em.h \
-  hash_table.c \
-  hash_table.h \
-  histogram.h \
-  init.c  \
-  justlike.c \
-  likelihood.c \
-  linked-list.c \
-  linked-list.h \
-  llr.c \
-  llr.h \
-  logodds.c \
-  logodds.h \
-  logs.c \
-  logs.h \
-  mast.h \
-  mast-util.c \
-  meme.c \
-  meme.h \
-  meme-dtd.h \
-  meme-print-html.c \
-  meme-print-html.h \
-  meme_util.c \
-  merger.c \
-  merger.h \
-  message.c \
-  message.h \
-  motifs.c \
-  motifs.h \
-  mp.c \
-  mp.h \
-  mtype.h \
-  oops.c \
-  partition.c \
-  partition.h \
-  prior.c \
-  prior.h \
-  pssm-distr.c \
-  pssm-distr.h \
-  read_seq_file.c \
-  read_seq_file.h \
-	red-black-tree.c \
-	red-black-tree.h \
-  regress.c \
-  regress.h \
-  seed.c \
-  seed.h \
-  seed_diffs.c \
-  seed_diffs.h \
-  seq2theta.c \
-  sp_matrix.c \
-  sp_matrix.h \
-  star.h \
-  starts.c \
-  string-list.h \
-  string-list.c \
-	string-match.c \
-	string-match.h \
-  subseq7.c \
-  tcm.c \
-  verbosity.c
-
-meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
-meme_xml_html_SOURCES = \
-  meme-xml-html.c \
-  meme-print-html.c \
-  meme-print-html.h
-
-# Describe glam2 depencies and build options for each executable
-glam2_LDADD = libcommon.la liblogo.la
-#glam2_LDADD = liblogo.la
-glam2_CFLAGS = $(AM_CFLAGS)
-glam2_SOURCES = glam2_alphabet.c \
-                glam2_alphabet.h \
-                glam2_args.c \
-                glam2_args.h \
-                glam2_column_sample.c \
-                glam2_column_sample.h \
-                glam2_dirichlet.c \
-                glam2_dirichlet.h \
-                glam2_dna_prior.c \
-                glam2_dna_prior.h \
-                glam2_fasta.c \
-                glam2_fasta.h \
-                glam2_glam2.c \
-                glam2_glam2.h \
-                glam2_glam2_aln.c \
-                glam2_glam2_aln.h \
-                glam2_init.c \
-                glam2_init.h \
-                glam2_output.c \
-                glam2_output.h \
-                glam2_recode3_20comp.c \
-                glam2_recode3_20comp.h \
-                glam2_site_sample.c \
-                glam2_site_sample.h \
-                glam2_util.c \
-                glam2_util.h \
-                glam2_version.h \
-		utils.c matrix.c array.c io.c ceqlogo.c
-
-
-#glam2scan_LDADD = libcommon.la
-glam2scan_CFLAGS = $(AM_CFLAGS)
-glam2scan_SOURCES = glam2_alignment.c \
-                    glam2_alignment.h \
-                    glam2_alphabet.c \
-                    glam2_alphabet.h \
-                    glam2_dna_prior.c \
-                    glam2_dna_prior.h \
-                    glam2_fasta.c \
-                    glam2_fasta.h \
-		    glam2_dirichlet.c \
-		    glam2_dirichlet.h \
-                    glam2_heap.c \
-                    glam2_heap.h \
-                    glam2_motif.c \
-                    glam2_motif.h \
-                    glam2_scan.c \
-                    glam2_scan.h \
-                    glam2_scan_args.c \
-                    glam2_scan_args.h \
-                    glam2_scan_init.c \
-                    glam2_scan_init.h \
-                    glam2_scan_output.c \
-                    glam2_scan_output.h \
-                    glam2_recode3_20comp.c \
-                    glam2_recode3_20comp.h \
-                    glam2_util.c \
-                    glam2_util.h \
-		    utils.c array.c 
-
-glam2format_LDADD = libcommon.la
-glam2format_CFLAGS = $(AM_CFLAGS)
-glam2format_SOURCES = glam2_glam2format.c \
-                      glam2_alignment.c \
-                      glam2_alignment.h \
-                      glam2_fasta.c \
-                      glam2_fasta.h \
-                      glam2_util.c \
-                      glam2_util.h
-
-glam2mask_LDADD = libcommon.la
-glam2mask_CLFAGS= $(AM_CFLAGS)
-glam2mask_SOURCES= glam2_glam2mask.c \
-                   glam2_alignment.c \
-                   glam2_alignment.h \
-                   glam2_fasta.c \
-                   glam2_fasta.h \
-                   glam2_util.c \
-                   glam2_util.h
-
-
-METAMEME_LIBS = libmetameme.la
-
 PROGS = \
 	alphtype \
 	ama \
@@ -343,203 +74,319 @@ PROGS = \
 	remove-alignment-gaps \
   xsltproc_lite
 
-# Describe the dependencies and build options for each executable
-ama_SOURCES = ama.c
-ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
-ama_LDADD = $(METAMEME_LIBS)
-beadstring_SOURCES = beadstring.c beadstring.h
-beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-beadstring_LDADD = $(METAMEME_LIBS)
-ceqlogo_SOURCES = ceqlogo.c
-ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS)
-ceqlogo_LDADD = $(METAMEME_LIBS) liblogo.la
-clustalw_io_SOURCES = clustalw-io.c
-clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
-clustalw_io_LDADD = $(METAMEME_LIBS) 
-clustalw2fasta_SOURCES = clustalw2fasta.c
-clustalw2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
-clustalw2fasta_LDADD = $(METAMEME_LIBS)
-clustalw2phylip_SOURCES = clustalw2phylip.c
-clustalw2phylip_CFLAGS = -DMAIN $(AM_CFLAGS)
-clustalw2phylip_LDADD = $(METAMEME_LIBS)
-draw_mhmm_SOURCES = draw-mhmm.c
-draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
-draw_mhmm_LDADD = $(METAMEME_LIBS) 
-fasta_io_SOURCES = fasta-io.c
-fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
-fasta_io_LDADD = $(METAMEME_LIBS) 
-fimo_SOURCES = fimo.c 
-fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-fimo_LDADD = $(METAMEME_LIBS) 
-gomo_SOURCES = gomo.c
-gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
-gomo_LDADD = $(METAMEME_LIBS)
-gomo_highlight_SOURCES = gomo_highlight.c gomo_highlight.h 
-gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
-gomo_highlight_LDADD = $(METAMEME_LIBS)
-fitevd_SOURCES = fitevd.c
-fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
-fitevd_LDADD = $(METAMEME_LIBS) 
-gendb_SOURCES = gendb.c
-gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
-gendb_LDADD = $(METAMEME_LIBS) 
-log_hmm_SOURCES = log-hmm.c
-log_hmm_CFLAGS = -DMAIN $(AM_CFLAGS)
-log_hmm_LDADD = $(METAMEME_LIBS) 
-meme_io_SOURCES = meme-io.c
-meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-meme_io_LDADD = $(METAMEME_LIBS) $(LIBXML2_LIBS)
-meme2images_SOURCES = meme2images.c
-meme2images_CFLAGS = $(AM_CFLAGS)
-meme2images_LDADD = $(METAMEME_LIBS)
-mhmm_SOURCES = mhmm.c
-mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
-mhmm_LDADD = $(METAMEME_LIBS) 
-mhmm_io_SOURCES = mhmm-io.c
-mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mhmm_io_LDADD = $(METAMEME_LIBS) 
-mhmme_SOURCES = mhmme.c
-mhmme_LDADD = $(METAMEME_LIBS) 
-mhmms_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mhmms_SOURCES = mhmms.c
-mhmms_LDADD = $(METAMEME_LIBS) 
-mhmmscan_SOURCES = mhmmscan.c
-mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-mhmmscan_LDADD = $(METAMEME_LIBS) libcommon.la 
-motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-motiph_SOURCES = motiph.c
-motiph_LDADD = $(METAMEME_LIBS) 
-pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-pmp_bf_LDADD = $(METAMEME_LIBS) 
-shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-shadow_SOURCES = shadow.c
-shadow_LDADD = $(METAMEME_LIBS) 
-tomtom_SOURCES = tomtom.c tomtom.h
-tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
-tomtom_LDADD = $(METAMEME_LIBS) liblogo.la
-tree_SOURCES = tree.c
-tree_CFLAGS = -DMAIN $(AM_CFLAGS)
-tree_LDADD = $(METAMEME_LIBS) 
-qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
-qvalue_SOURCES = qvalue.c 
-qvalue_LDADD = $(METAMEME_LIBS) -lm
-ranksum_test_CFLAGS = -DMAIN $(AM_CFLAGS)
-ranksum_test_SOURCES = ranksum_test.c 
-ranksum_test_LDADD = $(METAMEME_LIBS) -lm
-reconcile_tree_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
-reconcile_tree_alignment_SOURCES = reconcile-tree-alignment.c 
-reconcile_tree_alignment_LDADD = $(METAMEME_LIBS) -lm
-reduce_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
-reduce_alignment_SOURCES = reduce-alignment.c 
-reduce_alignment_LDADD = $(METAMEME_LIBS) -lm
-remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
-remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
-remove_alignment_gaps_LDADD = $(METAMEME_LIBS) -lm
-
-# Build the source common to all the metameme binaries into a library
-libmetameme_la_SOURCES = \
-  ama_scan.c \
-  ama_scan.h \
-  alignment.c \
-  alignment.h \
-  alphabet.c \
-  alphabet.h \
-  array-list.c \
-  array-list.h \
-  beadstring-xml.c \
-  beadstring-xml.h \
-  binary-search.c \
-  binary-search.h \
-	buffer.c \
-	buffer.h \
-  build-hmm.c \
-  build-hmm.h \
-  cisml.c \
-  cisml.h \
-  cisml-dtd.h \
-  clustalw-io.c \
-  clustalw-io.h \
-  dp.c \
-  dp.h \
-  evomodel.c \
-  evomodel.h \
-  evomodel_with_loss.c \
-  evomodel_with_loss.h \
-  fasta-io.c \
-  fasta-io.h \
-  fcodon.h \
-  fitevd.c \
-  fitevd.h \
-  gendb.c \
-  gendb.h \
-	gomo_highlight.c \
-	gomo_highlight.h \
-  karlin.c \
-  karlin.h \
-  linked-list.c \
-  linked-list.h \
-  log-hmm.c \
-  log-hmm.h \
-  match.c \
-  match.h \
-  merger.c \
-  merger.h \
-  metameme.c \
-  metameme.h \
-  mhmm.c \
-  mhmm.h \
-  mhmms.c \
-  mhmms.h \
-  mhmm-dtd.h \
-  mhmm-state.c \
-  mhmm-state.h \
-  motiph-scoring.c \
-  motiph-scoring.h \
-  object-list.c \
-  object-list.h \
-  order.c \
-  order.h \
-  params.c \
-  params.h \
-  pssm.c \
-  pssm.h \
-  qsort.c \
-  qvalue.c \
-  qvalue.h \
-  ranksum_test.c \
-  ranksum_test.h \
-  read-mhmm.c \
-  read-mhmm.h \
-	red-black-tree.c \
-	red-black-tree.h \
-  scored-sites.c \
-  scored-sites.h \
-  seq.c \
-  seq.h \
-  simple-getopt.c \
-  simple-getopt.h \
-  string-list.c \
-  string-list.h \
-	string-match.c \
-	string-match.h \
-  subst-matrix.c \
-  subst-matrix.h \
-  substmatrix-table.c \
-  substmatrix-table.h \
-  tomtom.c \
-  tomtom.h \
-  tree.c \
-  tree.h \
-  utils.c \
-  utils.h \
-  write-mhmm.c \
-  write-mhmm.h
- 
-libmetameme_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-libmetameme_la_LIBADD = libcommon.la liblogo.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-
 bin_PROGRAMS = $(PROGS)
-noinst_LTLIBRARIES = $(COMMON_LIBS) $(METAMEME_LIBS)
+noinst_LTLIBRARIES = libcommon.la
+
+# Build the source common to all the binaries into a library
+libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+libcommon_la_SOURCES = \
+  alignment.c \
+  alphabet.c \
+  array.c \
+  array-list.c \
+  background.c \
+  binary-search.c \
+  build-hmm.c \
+  buffer.c \
+  ceqlogo.c \
+  cisml.c \
+  clustalw-io.c \
+  dp.c \
+  evomodel.c \
+  evomodel_with_loss.c \
+  fasta-io.c \
+  fitevd.c \
+  gendb.c \
+  hash_alph.c \
+  hash_table.c \
+  heap.c \
+  io.c \
+  karlin.c \
+  log-hmm.c \
+  logodds.c \
+  mast-util.c \
+  match.c \
+  matrix.c \
+  meme-io.c \
+  metameme.c \
+  mhmm.c \
+  mhmms.c \
+  mhmm-state.c \
+  motif.c \
+  motifs.c \
+  motiph-scoring.c \
+  object-list.c \
+  order.c \
+  pssm.c \
+  pssm-distr.c \
+  qvalue.c \
+  rdb-matrix.c \
+  read-mhmm.c \
+  read_sequence.c \
+  read_tamo.c \
+	red-black-tree.c \
+  regress.c \
+  scored-sites.c \
+  seq.c \
+  simple-getopt.c \
+  string-list.c \
+  string-match.c \
+  subst-matrix.c \
+  substmatrix-table.c \
+  tree.c \
+  utils.c \
+  write-mhmm.c \
+  xml-util.c
+
+alphtype_CFLAGS = $(AM_CFLAGS)
+alphtype_LDADD = libcommon.la
+alphtype_SOURCES = alphtype.c
+
+# Describe the source files and build options for each executable
+ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+ama_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+ama_SOURCES = \
+  ama.c \
+  ama_scan.c
+
+beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+beadstring_SOURCES = beadstring.c
+
+ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+ceqlogo_SOURCES = ceqlogo.c 
+
+clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
+clustalw_io_LDADD = libcommon.la
+clustalw_io_SOURCES = clustalw-io.c
+
+clustalw2fasta_CFLAGS = $(AM_CFLAGS)
+clustalw2fasta_LDADD = libcommon.la
+clustalw2fasta_SOURCES = clustalw2fasta.c
+
+clustalw2phylip_CFLAGS = $(AM_CFLAGS)
+clustalw2phylip_LDADD = libcommon.la
+clustalw2phylip_SOURCES = clustalw2phylip.c
+
+draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+draw_mhmm_LDADD = libcommon.la
+draw_mhmm_SOURCES = \
+  draw-mhmm.c \
+  read-mhmm.c
+
+fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
+fasta_io_LDADD = libcommon.la
+fasta_io_SOURCES = fasta-io.c
+
+fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+fimo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+fimo_SOURCES = fimo.c
+
+fitevd_CFLAGS = -DMAIN $(AM_CFLAGS)
+fitevd_LDADD = libcommon.la
+fitevd_SOURCES = fitevd.c
+
+gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
+gendb_LDADD = libcommon.la
+gendb_SOURCES = gendb.c
+
+getsisze_CFLAGS = $(AM_CFLAGS)
+getsize_LDADD = libcommon.la
+getsize_SOURCES = getsize.c
+
+glam2_CFLAGS = $(AM_CFLAGS)
+glam2_LDADD = libcommon.la
+glam2_SOURCES = \
+  glam2_alphabet.c \
+  glam2_args.c \
+  glam2_column_sample.c \
+  glam2_dirichlet.c \
+  glam2_dna_prior.c \
+  glam2_fasta.c \
+  glam2_glam2.c \
+  glam2_glam2_aln.c \
+  glam2_init.c \
+  glam2_output.c \
+  glam2_recode3_20comp.c \
+  glam2_site_sample.c \
+  glam2_util.c
+	
+glam2scan_CFLAGS = $(AM_CFLAGS)
+glam2scan_LDADD = libcommon.la
+glam2scan_SOURCES = \
+  glam2_alignment.c \
+  glam2_alphabet.c \
+  glam2_dna_prior.c \
+  glam2_fasta.c \
+	glam2_dirichlet.c \
+  glam2_heap.c \
+  glam2_motif.c \
+  glam2_scan.c \
+  glam2_scan_args.c \
+  glam2_scan_init.c \
+  glam2_scan_output.c \
+  glam2_recode3_20comp.c \
+  glam2_util.c
+
+glam2format_CFLAGS = $(AM_CFLAGS)
+glam2format_LDADD =  libcommon.la
+glam2format_SOURCES = \
+  glam2_glam2format.c \
+  glam2_alignment.c \
+  glam2_fasta.c \
+  glam2_util.c
+
+glam2mask_CFLAGS = $(AM_CFLAGS)
+glam2mask_LDADD =  libcommon.la
+glam2mask_SOURCES = \
+  glam2_glam2mask.c \
+  glam2_alignment.c \
+  glam2_fasta.c \
+  glam2_util.c
+
+gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+gomo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+gomo_SOURCES = \
+  gomo.c \
+  gomo_highlight.c \
+  linked-list.c \
+  merger.c \
+  ranksum_test.c \
+  read_csv.c
+
+gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
+gomo_highlight_LDADD = libcommon.la
+gomo_highlight_SOURCES = gomo_highlight.c
+
+log_hmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+log_hmm_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+log_hmm_SOURCES = log-hmm.c
+
+mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+mast_SOURCES = \
+  diagram.c \
+  mast.c
+
+meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+meme_bin_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+meme_bin_SOURCES = \
+  banner.c \
+  branching_search.c \
+  calculate_p_y.c \
+  discretize.c \
+  display.c  \
+  dpalign.c  \
+  em.c  \
+  init.c  \
+  justlike.c \
+  likelihood.c \
+  linked-list.c \
+  llr.c \
+  logs.c \
+  meme.c \
+  meme-print-html.c \
+  meme_util.c \
+  message.c \
+  mp.c \
+  oops.c \
+  partition.c \
+  prior.c \
+  psp.c \
+  read_seq_file.c \
+  seed.c \
+  seed_diffs.c \
+  seq2theta.c \
+  sp_matrix.c \
+  starts.c \
+  subseq7.c \
+  tcm.c \
+  verbosity.c
+
+meme_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+meme_io_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+meme_io_SOURCES = meme-io.c
+
+meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
+meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+meme_xml_html_SOURCES = \
+  meme-xml-html.c \
+  meme-print-html.c
+
+meme2images_CFLAGS = $(AM_CFLAGS)
+meme2images_LDADD = libcommon.la
+meme2images_SOURCES = meme2images.c
+
+mhmm_CFLAGS = -DMAIN $(AM_CFLAGS)
+mhmm_LDADD = libcommon.la 
+mhmm_SOURCES = mhmm.c
+
+mhmm_io_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmm_io_LDADD = libcommon.la 
+mhmm_io_SOURCES = mhmm-io.c
+
+mhmme_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmme_LDADD = libcommon.la 
+mhmme_SOURCES = mhmme.c
+
+mhmms_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmms_LDADD = libcommon.la 
+mhmms_SOURCES = mhmms.c
+
+mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mhmmscan_LDADD = libcommon.la libcommon.la 
+mhmmscan_SOURCES = mhmmscan.c
+
+motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+motiph_LDADD = libcommon.la 
+motiph_SOURCES = motiph.c
+
+pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+pmp_bf_LDADD = libcommon.la 
+pmp_bf_SOURCES = pmp_bf.c
+
+readseq_CFLAGS =$(AM_CFLAGS)
+readseq_SOURCES = \
+  readseq.c \
+  ureadseq.c
+
+shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+shadow_LDADD = libcommon.la 
+shadow_SOURCES = shadow.c
+
+tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
+tomtom_LDADD = libcommon.la
+tomtom_SOURCES = tomtom.c
+
+tree_CFLAGS = -DMAIN $(AM_CFLAGS)
+tree_LDADD = libcommon.la 
+tree_SOURCES = tree.c
+
+qvalue_CFLAGS = -DMAIN $(AM_CFLAGS)
+qvalue_LDADD = libcommon.la -lm
+qvalue_SOURCES = qvalue.c 
+
+ranksum_test_CFLAGS = -DMAIN $(AM_CFLAGS)
+ranksum_test_LDADD = libcommon.la -lm
+ranksum_test_SOURCES = ranksum_test.c 
+
+reconcile_tree_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
+reconcile_tree_alignment_LDADD = libcommon.la -lm
+reconcile_tree_alignment_SOURCES = reconcile-tree-alignment.c 
+
+reduce_alignment_CFLAGS = -DMAIN $(AM_CFLAGS)
+reduce_alignment_LDADD = libcommon.la -lm
+reduce_alignment_SOURCES = reduce-alignment.c 
+
+remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
+remove_alignment_gaps_LDADD = libcommon.la -lm
+remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
+
+xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+xsltproc_lite_SOURCES = xsltproc_lite.c
 
 # If .svnignore file doesn't exist
 # create an empty one

@@ -11,6 +11,8 @@
 #include "order.h"
 #include "string-list.h"
 
+char* END_TRANSITION = "*";
+
 /*
  * The motifs are indexed from 1 to n.  In motif_spacers, the value at
  * position i is the length of the spacer following motif i, so

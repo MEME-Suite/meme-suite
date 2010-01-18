@@ -8,7 +8,7 @@
  */
 
 #ifndef HASH_ALPH_H
-#  define HASH_ALPH_H
+#define HASH_ALPH_H
 
 #include "config.h"
 #ifdef DMALLOC

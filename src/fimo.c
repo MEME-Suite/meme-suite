@@ -6,6 +6,7 @@
  * COPYRIGHT: 2004-2007, UW
  ********************************************************************/
 
+#define DEFINE_GLOBALS
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -22,7 +23,6 @@
 #include "pssm.h"
 #include "simple-getopt.h"
 #include "string-list.h"
-#include "tomtom.h"
 #include "utils.h"
 #include "xml-util.h"
 

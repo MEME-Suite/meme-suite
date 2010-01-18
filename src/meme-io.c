@@ -6,6 +6,10 @@
  * COPYRIGHT: 2001-2008, WSN
  * DESCRIPTION: Read a collection of motifs from a MEME 3.x or 4.x output file.
  **************************************************************************/
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <assert.h>
 #include <ctype.h>
 #include <errno.h>
@@ -31,8 +35,6 @@
 
 #define NEED_PSSM 2
 #define NEED_PSPM 8
-
-char* END_TRANSITION = "*";
 
 /* Maximum allowed width of one input line. */
 #define MAX_LINE 10000

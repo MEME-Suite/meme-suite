@@ -6,6 +6,7 @@
  * COPYRIGHT: 2004, UW
  ********************************************************************/
 
+#define DEFINE_GLOBALS
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>

@@ -8,7 +8,6 @@
 #include "utils.h"
 #include "alignment.c"
 
-#ifdef MAIN
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /*************************************************************************
@@ -43,5 +42,3 @@ int main(int argc, char *argv[]) {
   fclose(clustalw_file);
   return(!result);
 }
-
-#endif

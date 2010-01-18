@@ -8,6 +8,9 @@
  * HMM.  Similar to mhmms, but allows arbitrarily long sequences and
  * multiple matches per sequence.
  **************************************************************************/
+
+#define DEFINE_GLOBALS
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,23 +18,25 @@
 #include <math.h>
 #include <time.h>
 #include <assert.h>
-#include "utils.h"       // Generic utilities. 
 #include "matrix.h"      // Routines for floating point matrices. 
 #include "array.h"       // Routines for floating point arrays. 
-#include "metameme.h"    // Global metameme functions. 
 #include "alphabet.h"    // The amino acid / nucleotide alphabet. 
+#include "dp.h"          // Dynamic programming routines.
 #include "fasta-io.h"    // Read FASTA format sequences. 
-#include "meme-io.h"     // Read background freq file.
-#include "mhmm-state.h"  // HMM data structure. 
-#include "read-mhmm.h"   // HMM input/output. 
+#include "fcodon.h"
+#include "fitevd.h"      // Extreme value distribution routines. 
+#include "gendb.h"       // Synthetic sequence generation.
+#include "hash_alph.h"
 #include "log-hmm.h"     // HMM log/log-odds conversion. 
-#include "fitevd.h"   // Extreme value distribution routines. 
-#include "rdb-matrix.h"  // For reading background files 
+#include "meme-io.h"     // Read background freq file.
+#include "metameme.h"    // Global metameme functions. 
+#include "mhmm-state.h"  // HMM data structure. 
 #include "mhmms.h"       // Framework for database search.
 #include "pssm.h"        // Position-specific scoring matrix.
-#include "dp.h"          // Dynamic programming routines.
-#include "gendb.h"   // Synthetic sequence generation.
+#include "rdb-matrix.h"  // For reading background files 
+#include "read-mhmm.h"   // HMM input/output. 
 #include "simple-getopt.h"  // Cmd line processing
+#include "utils.h"       // Generic utilities. 
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 

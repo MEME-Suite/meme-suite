@@ -7,12 +7,12 @@
  * DESCRIPTION: Generate sequences using a Markov model.
  **************************************************************************/
 
-#ifndef MAIN
+#ifdef MAIN
 #define DEFINE_GLOBALS
 #endif
 #include "macros.h"
-#include "fcodon.h"
 #include "background.h"
+#include "fcodon.h"
 #include "gendb.h"
 #include "hash_alph.h"
 #include "seq.h"
@@ -22,7 +22,6 @@
 #define SEQS 10				/* number of sequences */
 #define MAX_ORDER 10			// largest Markov model order
 
-#ifndef MAIN
 /**************************************************************************/
 /*
 	get_letters
@@ -340,8 +339,6 @@ SEQ_T *gendb(
   // Print the random sequences.
   return (print_random_seqs(out, seed, nseqs, min, max, letters, r, c, order, cum));
 } // gendb
-#endif
-
 
 #ifdef MAIN
 #include "simple-getopt.h"
