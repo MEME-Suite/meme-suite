@@ -1352,7 +1352,7 @@ int main(int argc, char *argv[])
   "     -o <output dir>\t\tname of directory for output files;\n\t\t\t\twill not replace existing directory\n"
   "     -oc <output dir>\t\tname of directory for output files;\n\t\t\t\twill replace existing directory\n"
   "     -thresh <float>\t\tsignificance threshold; default: 0.5\n"
-  "     -evalue <float>\t\tuse E-value threshold; default: q-value\n"
+  "     -evalue\t\tuse E-value threshold; default: q-value\n"
   "     -dist allr|ed|kullback|pearson|sandelin|blic1|blic5\n\t\t\t\tdistance metric for scoring alignments;\n\t\t\t\tdefault: ed (Euclidean distance)\n"
   "     -internal\t\t\tonly allow internal alignments;\n\t\t\t\tdefault: allow overhangs\n"
   "     -min-overlap <int>\t\tminimum overlap between query and target;\n\t\t\t\tdefault: 1\n"
