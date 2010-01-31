@@ -61,6 +61,9 @@
       <a href="http://www.sanger.ac.uk/Software/formats/GFF">gff</a> or
       <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>.
       </p>
+      <p>
+      gff output has the format: <pre> &lt;sequence_name&gt; ama sequence 1 &lt;sequence_length&gt; &lt;sequence_score&gt; &lt;sequence_p-value&gt; . . .</pre> 
+      </p>
 
       <p>
       <b>Options:</b> 

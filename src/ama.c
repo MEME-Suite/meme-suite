@@ -83,9 +83,11 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
 	double score = 0.0;
         double pvalue = 1.0;
 
+	if (has_scanned_sequence_score(sequences[j])) {
+	  score = get_scanned_sequence_score(sequences[j]);
+        }
 	if (has_scanned_sequence_pvalue(sequences[j])) {
-		score = get_scanned_sequence_score(sequences[j]);
-		pvalue = get_scanned_sequence_pvalue(sequences[j]);
+	  pvalue = get_scanned_sequence_pvalue(sequences[j]);
 	}
 	fprintf(gff_file, "%s", get_scanned_sequence_accession(
 			sequences[j]));
