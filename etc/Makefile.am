@@ -56,6 +56,7 @@ ETCFILES = \
     fimo.xsl \
     gomo_db.csv \
     hmm-text.xsl \
+    mast.doc \
     meme.doc \
     motif_db.csv \
     prior1.plib \
