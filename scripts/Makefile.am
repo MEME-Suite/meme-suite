@@ -87,7 +87,6 @@ UTILS = \
     iupac2meme \
     mast2html \
     meme \
-    mcast \
     memehtml2text \
     mhmm2html \
     motif2meme.pm \
@@ -163,8 +162,6 @@ psp-gen: psp-gen.pl prior_utils.pl \
 mailer: mailer.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 mast2html: mast2html.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-mcast: mcast.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 meme: meme.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
@@ -247,7 +244,6 @@ EXTRA_DIST = \
   jaspar2meme.pl \
   psp-gen.pl \
   mast2html.pl \
-  mcast.pl \
   memehtml2text.pl \
   metatest.pl \
   mhmm2html.pl \

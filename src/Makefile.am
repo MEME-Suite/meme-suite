@@ -52,6 +52,7 @@ PROGS = \
 	gomo_highlight \
 	log-hmm \
 	mast \
+	mcast \
 	meme.bin \
 	meme-io \
 	meme-xml-html \
@@ -269,6 +270,10 @@ mast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 mast_SOURCES = \
   diagram.c \
   mast.c
+
+mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+mcast_SOURCES = mcast.c
 
 meme_bin_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 meme_bin_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)

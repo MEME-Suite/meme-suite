@@ -11,6 +11,7 @@
 
 #include "cisml.h"
 #include "match.h"
+#include "seq.h"
 
 #define DEFAULT_OUTPUT_WIDTH 132  // Number of chars in output lines.
 #define DEFAULT_E_THRESHOLD 10.0  // Default E-value threshold.
