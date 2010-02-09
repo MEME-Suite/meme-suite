@@ -63,10 +63,12 @@ AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
   ac_cc_warn="-Wall -Wno-unused"
+  ac_cc_debug="-ggdb"
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 else
   ac_cc_opt="-O"
   ac_cc_warn=""
+  ac_cc_debug="-g"
   CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 fi
 
@@ -165,7 +167,7 @@ AC_ARG_ENABLE(
     debug,
     [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
-        DEBUG_FLAGS="-g";
+        DEBUG_FLAGS="$ac_cc_debug";
      fi],
     [DEBUG_FLAGS=""])
 
