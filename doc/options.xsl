@@ -110,6 +110,13 @@
     <code><i>&lt;ev&gt;</i></code>.
   </xsl:template>
 
+  <xsl:template match="command-option[@program='mcast' and @name='e-thresh']">
+    <code>--e-thresh <i>&lt;ev&gt;</i></code>
+    - Only print results with E-values less than 
+    <code><i>&lt;ev&gt;</i></code>.
+    The default threshold is 100.0.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='fg']">
     <code>--fg <i>&lt;float&gt;</i></code>
     - The mutation rate for sites in the foreground model(s).
@@ -230,7 +237,7 @@
     - The value of <code><i>&lt;max-gap&gt;</i></code> specifies
     the longest distance allowed between two hits in a match.
     Hits separated by more than <code><i>&lt;max-gap&gt;</i></code> 
-    will be placed in different matches. 
+    will be placed in different matches. The default value is 200.
     <b>Note</b>:
     Large values of <code><i>&lt;max-gap&gt;</i></code> combined with
     large values of <i>pthresh</i> may prevent <code>MCAST</code> from
@@ -584,6 +591,14 @@
     probabilities.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='transfac']">
+    <code>--transfac</code>
+    - The input motif file is assumed to be in 
+    <a href="transfac-format.html">TRANSFAC format</a>
+    and is converted to 
+    <a href="meme-format.html">MEME format</a>
+    before being used.
+  </xsl:template>
   <xsl:template match="command-option[@name='transition-transversion']">
     <code>--transition-transversion &lt;float&gt;</code>
     - The ratio of the transition rate to the transversion rate.
@@ -609,6 +624,11 @@
     <code>--verbosity 1|2|3|4</code>
     - Set the verbosity of status reports to standard error.
     The default level is 2.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='version']">
+    <code>--version</code>
+    -  Causes the program to report its version number and exit.
   </xsl:template>
 
   <xsl:template match="command-option[@name='zselo']">

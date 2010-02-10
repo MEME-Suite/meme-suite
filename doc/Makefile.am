@@ -37,14 +37,15 @@ COMMON_XML = \
   ceqlogo.xml \
   clustalw2phylip.xml \
   draw-mhmm.xml \
-  fimo.xml \
   fasta-get-markov.xml \
   fasta-io.xml \
+  fimo.xml \
   fitevd.xml \
   gendb.xml \
   getsize.xml \
   gomo.xml \
   log-hmm.xml \
+  mcast.xml \
   meme-io.xml \
   mhmm.xml \
   mhmme.xml \
@@ -82,6 +83,7 @@ COMMON_BUILT_DOC = \
   getsize.html \
   gomo.html \
   log-hmm.html \
+  mcast.html \
   meme-io.html \
   mhmm.html \
   mhmme.html \
@@ -134,7 +136,6 @@ COMMON_DOC = \
   lipo.meme.html \
   lipo.meme.stripped.txt \
   mast.html \
-  mcast.html \
   meme.dtd \
   meme.html \
   meme-format.html \

@@ -1,109 +1,110 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <?xml-stylesheet type='text/xsl' href='options.xsl'?><html xmlns="http://www.w3.org/1999/xhtml">
-	<head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-		<title>mcast - a motif search tool</title>
-		<style> code { font-size: 15px } td { text-align: center } th {
-			text-align: center } </style>
-	</head>
-	<body>
-		<h1>
-			<img height="81" width="444" src="meta-meme.gif" />
-		</h1>
-		<center>
-			<h1>mcast</h1>
-		</center>
-		<b>Usage:</b>
-		<blockquote>
-			<code>mcast [options] &lt;motifs&gt; &lt;database&gt;</code>
-</blockquote>
-<p>
-<b>Description:</b>
-</p>
-<blockquote>
-<code>mcast</code> 
-Searches a sequence database for clusters of known motifs.
-Like <a href="beadstring.xml">beadstring</a>, 
-and <a href="miao.xml">miao</a>, 
-this mode employs a motif-based hidden Markov model, 
-but uses a star topology and a novel scoring algorithm.
-The motifs may appear in any order.
-A full description of the algorithm is found in:
-<blockquote>
-<a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">
-Bailey and Noble. "Searching for statistically significant regulatory
-modules." <i>Bioinformatics (Proceedings of the European Conference on
-Computational Biology)</i>. 19(Suppl. 2):ii16-ii25, 2003.</a>
-</blockquote>
-</blockquote>
-<p><b>Input:</b></p> 
-<ul> 
-<li>
-<code>&lt;motifs&gt;</code> is a list of motifs, in <A HREF="meme-format.html">MEME format</A>.
-</li>
-<li>
-<code>&lt;database&gt;</code> is a collection of sequences in
-<A HREF="fasta-format.html">FASTA</A> format. 
-</li>
-</ul>
-<p><b>Output:</b></p>
-<blockquote>
-<p>
-An XML file using the 
-<a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
-schema.
-</p>
-</blockquote>
-<b>Options:</b> 
-<blockquote>
-<ul>
-<li><code>--bgfile <i>&lt;bfile&gt;</i></code> 
+  <head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>mcast - a motif search tool</title>
+    <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <div id="main">
+      <script src="./meme-suite-logo.js" type="text/javascript">></script>
+      <img src="images/mcast-logo.png" alt="MCAST logo" />
+      <p><b>Usage:</b></p>
+      <code>mcast [options] &lt;motifs&gt; &lt;database&gt;</code>
+      <p><b>Description:</b></p>
+      <p>
+      <code>mcast</code> 
+      Searches a sequence database for clusters of known motifs.
+      Like <a href="beadstring.html">beadstring</a>, 
+      and <a href="miao.html">miao</a>, 
+      this program employs a motif-based hidden Markov model, 
+      but uses a star topology and a novel scoring algorithm.
+      The motifs may appear in any order.
+      A full description of the algorithm is found in:
+      <blockquote>
+      <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">
+      Bailey and Noble. "Searching for statistically significant regulatory
+      modules." <i>Bioinformatics (Proceedings of the European Conference on
+      Computational Biology)</i>. 19(Suppl. 2):ii16-ii25, 2003.</a>
+      </blockquote>
+      </p>
+      <p><b>Input:</b></p>
+      <ul> 
+      <li>
+      <code>&lt;motifs&gt;</code> is a list of motifs, in <A HREF="meme-format.html">MEME format</A>.
+      </li>
+      <li>
+      <code>&lt;database&gt;</code> is a collection of sequences in
+      <A HREF="fasta-format.html">FASTA</A> format. 
+      </li>
+      </ul>
+      <p><b>Output:</b></p>
+      <ul>
+      <li>An HTML file containing a table listing the high scoring matches.</li>
+      <!--
+      An XML file using the 
+      <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
+      schema.
+      -->
+      </ul>
+      <p><b>Options:</b></p>
+      <ul>
+      <li><code>--bgfile <i>&lt;bfile&gt;</i></code> 
     - Read background frequencies from
     <code><i>&lt;bfile&gt;</i></code>.  The default is to use frequencies
     embedded in the application from the non-redundant database.  If the
     argument is the keyword <code>motif-file</code>, then the frequencies
     will be taken from the motif file.
   </li>
-<li><code>--e-thresh <i>&lt;ev&gt;</i></code>
+      <li><code>--e-thresh <i>&lt;ev&gt;</i></code>
     - Only print results with E-values less than 
     <code><i>&lt;ev&gt;</i></code>.
+    The default threshold is 100.0.
   </li>
-<li><code>--max-gap <i>&lt;max-gap&gt;</i></code>
+      <li><code>--max-gap <i>&lt;max-gap&gt;</i></code>
     - The value of <code><i>&lt;max-gap&gt;</i></code> specifies
     the longest distance allowed between two hits in a match.
     Hits separated by more than <code><i>&lt;max-gap&gt;</i></code> 
-    will be placed in different matches. 
+    will be placed in different matches. The default value is 200.
     <b>Note</b>:
     Large values of <code><i>&lt;max-gap&gt;</i></code> combined with
     large values of <i>pthresh</i> may prevent <code>MCAST</code> from
     computing <i>E</i>-values.
   </li>
-<li><code>--max-seqs <code><i>&lt;max&gt;</i></code></code>
-    - Print results for no more than <code><i>&lt;max&gt;</i></code>
-    sequences.  By default, all matches are reported, up to the specified
-    E-value threshold (see <code>--e-thresh</code>).
+      <li><code>--o <i>&lt;dir name&gt;</i></code>
+    - Specifies the output directory.
+    If the directory already exists, the contents will not be overwritten.
   </li>
-<li><code>--motif <i>&lt;id&gt;</i></code>
-    - Use only the motif identified by <code><i>&lt;id&gt;</i></code>. 
-    This option may be repeated.
+      <li><code>--oc <i>&lt;dir name&gt;</i></code>
+    - Specifies the output directory.
+    If the directory already exists, the contents will be overwritten.
   </li>
-<li><code>--motif-p-thresh <i>&lt;pv&gt;</i></code>
-    - Only motif occurences with p-values less than 
-    <code><i>&lt;pv&gt;</i></code> will be used to build the HMM.
+      <li><code>--pseudocounts &lt;float&gt;</code> 
+    - A pseudocount to be added to each count in the motif matrix, 
+    weighted by the background frequencies for the nucleotides (Dirichlet prior), 
+    before converting the motif to probabilities. 
+    The default value is 0.1.
   </li>
-<li><code>--progress <i>&lt;value&gt;</i></code>
-    - Print to standard error a progress
-    message approximately every <code><i>&lt;value&gt;</i></code> seconds.
-  </li>
-<li><code>--synth</code>
+      <li><command-option name="pthresh"></command-option></li>
+      <li><code>--synth</code>
     - Create synthetic sequences for estimating
     <i>E</i>-values. This is useful with small input databases where
     not enough match scores are found to estimate <i>E</i>-values.
   </li>
-<li><code>--verbosity 1|2|3|4</code>
+      <li><code>--transfac</code>
+    - The input motif file is assumed to be in 
+    <a href="transfac-format.html">TRANSFAC format</a>
+    and is converted to 
+    <a href="meme-format.html">MEME format</a>
+    before being used.
+  </li>
+      <li><code>--verbosity 1|2|3|4</code>
     - Set the verbosity of status reports to standard error.
     The default level is 2.
   </li>
-</ul>
-</blockquote>
-</body>
+      <li><code>--version</code>
+    -  Causes the program to report its version number and exit.
+  </li>
+      </ul>
+    </div>
+  </body>
 </html>
