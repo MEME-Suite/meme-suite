@@ -231,6 +231,18 @@
               <th class="head">md5sum</th>
             </tr>
             <tr>
+              <td>meme_4.3.0.tar.gz</td>
+              <td>please see
+              <a href="http://meme.nbcr.net/downloads/meme_4.3.0.md5sum">meme_4.3.0.md5sum</a>
+              </td>
+            </tr>
+            <tr>
+              <td>meme_4.2.0.tar.gz</td>
+              <td>please see
+              <a href="http://meme.nbcr.net/downloads/meme_4.2.0.md5sum">meme_4.2.0.md5sum</a>
+              </td>
+            </tr>
+            <tr>
               <td>meme_4.1.1.tar.gz</td>
               <td>please see
               <a href="http://meme.nbcr.net/downloads/meme_4.1.1.md5sum">meme_4.1.1.md5sum</a>
@@ -964,8 +976,8 @@
             components in /opt/meme. Buttons in the MEME output will submit to the default
             remote server: <a href="http://meme.nbcr.net/meme">NBCR</a>.
             <span class="command">
-            <br />$ tar zxf meme_4.1.1.tar.gz
-            <br />$ cd meme_4.1.1
+            <br />$ tar zxf meme_4.3.0.tar.gz
+            <br />$ cd meme_4.3.0
             <br />$ ./configure --prefix=/opt/meme
             <br />$ make
             <br />$ make test
@@ -976,8 +988,8 @@
             components in /opt/meme. Buttons in the MEME output will submit to the 
             URL: <code>http://meme.imb.uq.edu.au/</code>.
             <span class="command">
-            <br />$ tar zxf meme_4.1.1.tar.gz
-            <br />$ cd meme_4.1.1
+            <br />$ tar zxf meme_4.3.0.tar.gz
+            <br />$ cd meme_4.3.0
             <br />$ ./configure --prefix=/opt/meme --with-url=http://meme.imb.uq.edu.au/
             <br />$ make
             <br />$ make test
@@ -992,8 +1004,8 @@
             <a href="http://ws.ncbr.net/opal2/services">
             http://ws.ncbr.net/opal2/services</a>.
             <span class="command">
-            <br />$ tar zxf meme_4.1.1.tar.gz
-            <br />$ cd meme_4.1.0
+            <br />$ tar zxf meme_4.3.0.tar.gz
+            <br />$ cd meme_4.3.0
             <br />$ ./configure --prefix=/home/meme --enable-web --with-url=http://host/meme
             <br />$ make
             <br />$ make test
@@ -1008,12 +1020,12 @@
             <a href="http://tomcat.apache.org/">Tomcat</a>.
             <code>http://host/meme</code>.
             <span class="command">
-            <br />$ tar zxf meme_4.1.1.tar.gz
-            <br />$ cd meme_4.1.1
+            <br />$ tar zxf meme_4.3.0.tar.gz
+            <br />$ cd meme_4.3.0
             <br />$ export CATALINA_HOME=/home/meme/tomcat
             <br />$ ./configure \
             <br />    --prefix=/home/meme \
-            <br />    --enable-web=http://host:8080/axis/services
+            <br />    --enable-web=http://host:8080/opal/services
             <br />    --enable-webservice=/home/meme/opal/build.xml \
             <br />    --with-url=http://host:8080/meme \
             <br />    --with-webdir=/home/meme/tomcat/webapps/meme
@@ -1030,12 +1042,12 @@
             installation of 
             <a href="http://tomcat.apache.org/">Tomcat</a>.
             <span class="command">
-            <br />$ tar zxf meme_4.1.1.tar.gz
-            <br />$ cd meme_4.1.1
+            <br />$ tar zxf meme_4.3.0.tar.gz
+            <br />$ cd meme_4.3.0
             <br />$ export CATALINA_HOME=/home/meme/tomcat
             <br />$ ./configure \
             <br />    --prefix=/home/meme \
-            <br />    --enable-web=http://host:8080/axis/services
+            <br />    --enable-web=http://host:8080/opal/services
             <br />    --enable-webservice=/home/meme/opal/build.xml \
             <br />    --with-url=http://host/meme \
             <br />    --with-webdir=/home/meme/Sites/meme
