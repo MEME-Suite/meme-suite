@@ -824,6 +824,14 @@
 	This option is ignored if max-odds scoring is used.
   </xsl:template>
 
+  <xsl:template match="command-option[@program='ama' and @name='rma']">
+  <code>--rma</code>
+    - Scale the motif affinity score by the maximum achievable score for
+        each motif. This is termed the <b>R</b>elative <b>M</b>otif 
+	<b>A</b>ffinity score. This allows for direct comparison between
+	different motifs. By default, affinity scores are not scaled.
+  </xsl:template>
+
   <xsl:template match="command-option[@program='ama' and @name='gcbins']">
   <code>--gcbins <i>&lt;bins&gt;</i></code>
     - Compensate <i>p</i>-values for the GC content of each

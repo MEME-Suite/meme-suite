@@ -117,6 +117,7 @@ int main(int argc, char *argv[]) {
   program_name = "ama";
   int scoring = AVG_ODDS;
   BOOLEAN_T pvalues = FALSE;
+  BOOLEAN_T normalize_scores = FALSE;
   int num_gc_bins = 1;
   int input_format = MEME_FORMAT;
   BOOLEAN_T scan_both_strands = TRUE;
@@ -131,12 +132,13 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 11;
+  const int num_options = 12;
   cmdoption const motif_scan_options[] = {
     { "i-format", REQUIRED_VALUE },
     { "max-seq-length", REQUIRED_VALUE },
     { "motif", REQUIRED_VALUE },
     { "motif-pseudo", REQUIRED_VALUE },
+    { "rma", NO_VALUE },
     { "pvalues", NO_VALUE },
     { "norc", NO_VALUE },
     { "o-format", REQUIRED_VALUE },
@@ -160,6 +162,9 @@ int main(int argc, char *argv[]) {
     "     --norc\t\t\t\tDisables the scanning of the reverse complement strand.\n"
     "     --scoring [avg-odds|max-odds]\tIndicates whether the average or \n"
     "       \t\t\t\t\tthe maximum odds should be calculated (default: avg-odds)\n"
+    "     --rma\t\t\t\tScale motif scores to the range 0-1. (Relative Motif Affinity).\n"
+    "       \t\t\t\t\tMotif scores are scaled by the maximum score achievable by that PWM.\n"
+    "       \t\t\t\t\t(default: motif scores are not normalized)\n"
     "     --pvalues\t\t\t\tPrint p-value of avg-odds score in cisml output.\n"
     "       \t\t\t\t\tIgnored for max-odds scoring.\n"
     "       \t\t\t\t\t(default: p-values are not printed)\n"
@@ -225,6 +230,9 @@ int main(int argc, char *argv[]) {
 		    die("Specified scoring scheme not known.\n", message);
     } else if (strcmp(option_name, "pvalues") == 0) {
 	    pvalues = TRUE;
+    } else if (strcmp(option_name, "rma") == 0) {
+	    normalize_scores = TRUE;
+      fprintf(stderr, "Normalizing motif scores using RMA method.\n");
     } else if (strcmp(option_name, "gcbins") == 0) {
 	    num_gc_bins = atoi(option_value);
 	    pvalues = TRUE;
@@ -430,6 +438,27 @@ int main(int argc, char *argv[]) {
 
         // scan the sequence using average/maximum motif affinity
         ama_sequence_scan(sequence, pssm_pairs[motif_index], scoring, pvalues, last, scanned_seq);
+        // Normalize the scores to RMA format if necessary.
+        if (TRUE == normalize_scores) {
+                int k;
+                double maxscore = 1;
+                PSSM_T* pssm = pssm_pairs[motif_index]->pos_pssm;
+                for (k=0;k<motif->length;k++) {
+                        double maxprob = 0;
+                        if (maxprob < get_matrix_cell(k, alphabet_index('A', alphabet), pssm->matrix))
+                                maxprob = get_matrix_cell(k, alphabet_index('A', alphabet), pssm->matrix);
+                        if (maxprob < get_matrix_cell(k, alphabet_index('C', alphabet), pssm->matrix))
+                                maxprob = get_matrix_cell(k, alphabet_index('C', alphabet), pssm->matrix);
+                        if (maxprob < get_matrix_cell(k, alphabet_index('G', alphabet), pssm->matrix))
+                                maxprob = get_matrix_cell(k, alphabet_index('G', alphabet), pssm->matrix);
+                        if (maxprob < get_matrix_cell(k, alphabet_index('T', alphabet), pssm->matrix))
+                                maxprob = get_matrix_cell(k, alphabet_index('T', alphabet), pssm->matrix);
+                        maxscore *= maxprob;
+                }
+                //fprintf(stderr, "Normalizing score for motif %s on sequence %s. Was %g, now %g\n", motif_id, seq_name,
+                //    get_scanned_sequence_score(scanned_seq),get_scanned_sequence_score(scanned_seq)/maxscore );
+                set_scanned_sequence_score(scanned_seq, get_scanned_sequence_score(scanned_seq)/maxscore);
+        }
       } else {
         if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
       }

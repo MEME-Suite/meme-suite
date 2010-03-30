@@ -73,6 +73,7 @@
     		<li><command-option name="motif-pseudo"/></li>
     		<li><command-option name="norc"/></li>
     		<li><command-option program="ama" name="scoring"/></li>
+    		<li><command-option program="ama" name="rma"/></li>
     		<li><command-option program="ama" name="pvalues"/></li>
     		<li><command-option program="ama" name="gcbins"/></li>
     		<li><command-option program="ama" name="o-format"/></li>
