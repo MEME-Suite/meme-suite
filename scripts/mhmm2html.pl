@@ -811,10 +811,11 @@ sub format_text_diagram{
   # whitespace on ends.  This concatenates the motif line from all the
   # alignment blocks
   my $label_line = "";
-  for (my $i_line = $motifline; $i_line < $numlines;
+  for (my $i_line = $motifline; $i_line < $numlines; 
        $i_line += $numlines_per_group) {
-    my $substring = substr($lines[$i_line], $white_space,
-			   length($lines[$i_line]) - (2 * $white_space));
+    my $substring = $lines[$i_line];
+    $substring =~ s/^\s+//;
+    $substring =~ s/\s+$//;
     $label_line .= $substring;
   }
 

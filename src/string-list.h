@@ -129,6 +129,13 @@ BOOLEAN_T have_string
    STRING_LIST_T* a_list);
 
 /*************************************************************************
+ * Does a given sub-string appear in a given list?
+ *************************************************************************/
+BOOLEAN_T have_substring
+  (char*           a_substring,
+   STRING_LIST_T*  a_list);
+
+/*************************************************************************
  * Return index of a string in the given list.
  * Returns -1 if string is not in list.
  *************************************************************************/

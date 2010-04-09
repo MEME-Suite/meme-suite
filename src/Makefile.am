@@ -73,6 +73,7 @@ PROGS = \
 	reconcile-tree-alignment \
 	reduce-alignment \
 	remove-alignment-gaps \
+	transfac2meme \
   xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
@@ -389,6 +390,9 @@ remove_alignment_gaps_CFLAGS = -DMAIN $(AM_CFLAGS)
 remove_alignment_gaps_LDADD = libcommon.la -lm
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 
+transfac2meme_CFLAGS = -DMAIN $(AM_CFLAGS)
+transfac2meme_LDADD = libcommon.la -lm
+transfac2meme_SOURCES = transfac2meme.c
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 xsltproc_lite_SOURCES = xsltproc_lite.c

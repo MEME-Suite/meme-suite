@@ -353,6 +353,26 @@ BOOLEAN_T have_string
 }
 
 /*************************************************************************
+ * Does a given sub-string appear in a given list?
+ *************************************************************************/
+BOOLEAN_T have_substring
+  (char*           a_substring,
+   STRING_LIST_T*  a_list)
+{
+  char* this_string; /* The current string in the list. */
+  int    i_string;    /* Index of the current string. */
+  
+  check_null_list(a_list);
+
+  for (i_string = 0; i_string < get_num_strings(a_list); i_string++) {
+    this_string = get_nth_string(i_string, a_list);
+    if (strstr(this_string, a_substring) != NULL) {
+      return(TRUE);
+    }
+  }
+  return(FALSE);
+}
+/*************************************************************************
  * Return a index of a string in the given list.
  * Returns -1 if string is not in list.
  *************************************************************************/

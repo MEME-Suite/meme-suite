@@ -1,7 +1,22 @@
+/********************************************************************
+ * FILE: transfac2meme.c
+ * AUTHOR: William Stafford Noble, Charles E. Grant, Timothy Bailey
+ * CREATE DATE: 02/24/2010
+ * PROJECT: MEME suite
+ * COPYRIGHT: 2010
+ *
+ * This file provides routines for converting motif files in
+ * Transfac format to minimal MEME format.
+ ********************************************************************/
+
 #include <stdio.h>
 #include "../config.h"
+#include "matrix.h"
+#include "array.h"
+#include "alphabet.h"
 #include "io.h"
 #include "meme-io.h"
+#include "motif.h"
 #include "string-list.h"
 #include "simple-getopt.h"
 #include "utils.h"
@@ -25,7 +40,7 @@ typedef struct transfac2meme_options {
  * This function splits a string at the first occurence of a delmiter
  * by replacing the delimiter with a null character.
  * After the call has returned, the passed in pointer points to the left-hand 
- * of the split and the return pointer points to the right hand portion.
+ * portion of the split and the return pointer points to the right hand portion.
  *
  * RETURNS a pointer to the portion of the string following the first 
  * occurence of the delimiter, or NULL if no occurences of the delimter
@@ -67,6 +82,160 @@ void trim(char *s) {
     strcpy(s, start);
   }
   myfree(copy);
+}
+
+/***********************************************************************
+  Read motif from Transfac format file.
+  The start of a motif is marked by an AC or ID tag.
+  The end of a motif is marked by an XX tag.
+ ***********************************************************************/
+ MOTIF_T *read_motif_from_transfac_file(
+    FILE *transfac_file, 
+    ARRAY_T *background,
+    int pseudocounts,
+    BOOLEAN_T use_acc,
+    STRING_LIST_T *species_list
+  ) {
+
+    // Read the input file.
+    int num_bases = 0;
+    int num_motifs = 0;
+    int num_skipped = 0;
+    const char *id_type = use_acc == TRUE ? "AC" : "ID";
+    char *line = NULL;
+
+    while ((line = getline2(transfac_file)) != NULL) {
+
+      // Split the line into an initial tag and everything else.
+      char *matrix_name = split(line, ' ');
+      if (matrix_name != NULL) { 
+        trim(matrix_name); 
+      }
+      char *tag = line;
+
+      // Have we reached a new matrix?
+      if (strcmp(tag, id_type) == 0) {
+
+        // Replace all '$' in name with '_'
+        size_t index = 0;
+        size_t len = strlen(matrix_name);
+        for (index = 0; index < len; ++index) {
+          if (matrix_name[index] == '$') {
+            matrix_name[index] = '_';
+          }
+        }
+
+        // Read to the beginning of the motif.
+        char *this_species = NULL;
+        char *this_name = NULL;
+        char *this_descr = NULL;
+
+        // Old versions of TRANSFAC use pee-zero; new use pee-oh.
+        char *data = NULL;
+        while (strcmp(tag, "PO") != 0 && strcmp(tag, "P0") != 0) {
+
+          line = getline2(transfac_file);
+          if (line == NULL) {
+            die ("Can't find PO line for TRANSFAC matrix %s.\n", matrix_name);
+          }
+          data = split(line, ' ');
+          if (data != NULL) { 
+            trim(data); 
+          }
+          tag = line;
+
+          // Store the species line.
+          if (strcmp(tag, "BF") == 0) { 
+            add_string(data, species_list);
+          }
+          // Store the name line.
+          else if (strcmp(tag, "NA") == 0) { 
+            this_name = strdup(data); 
+          }
+          // Store the description line.
+          else if (strcmp(tag, "DE") == 0) { 
+            this_descr = strdup(data);
+          }
+        }
+
+        // Count the characters in the Alphabet
+        while (*data) {
+          if (!isspace(*data)) {
+            ++num_bases;
+          }
+          ++data;
+        }
+
+        if (num_bases != get_alph_size(ALPH_SIZE)) {
+          die(
+            "Alphabet in matrix %s doesn't match expected DNA alphabet.\n",
+            matrix_name
+          );
+        }
+
+        // Read the motif.
+        MATRIX_T *motif_counts = NULL;
+        BOOLEAN_T matrix_allocated = FALSE;
+        int motif_position = 0;
+
+        while (TRUE) {
+
+          line = getline2(transfac_file);
+          if (line == NULL) {
+            break;
+          }
+
+          char *data = split(line, ' ');
+          if (data != NULL) { 
+            trim(data); 
+          }
+          tag = line;
+
+          // Look for the end of the motif.
+          if ((strcmp(tag, "XX\n") == 0) || (strcmp(tag, "//\n") == 0)) {
+           break;
+          }
+
+          motif_position = atoi(tag);
+
+          // Store the contents of this row.
+          int count[4];
+          char consensus;
+          sscanf(
+            data, 
+            "%d %d %d %d %c", 
+            &(count[0]), 
+            &(count[1]), 
+            &(count[2]), 
+            &(count[3]),
+            &consensus /* We don't use the consensus */
+          );
+          if (matrix_allocated == FALSE) {
+            // Originall allocation of matrix
+            matrix_allocated = TRUE;
+            motif_counts = allocate_matrix(1, num_bases);
+          }
+          else {
+            // Add new row to matrix
+            ARRAY_T *count_row = allocate_array(num_bases);
+            grow_matrix(count_row, motif_counts);
+          }
+          int i_base;
+          for (i_base = 0; i_base < num_bases; i_base++) {
+            set_matrix_cell(motif_position - 1, i_base, count[i_base], motif_counts);
+          }
+          
+        }
+
+        MOTIF_T *motif = 
+          build_motif_from_counts(motif_counts, background, matrix_name, pseudocounts);
+        return motif;
+
+      }
+   }
+
+   // No motifs found
+   return NULL;
 }
 
 /***********************************************************************
@@ -171,7 +340,7 @@ static void process_command_line(
   // Read and verify the required argument.
   if (option_index + 1 != argc) {
     fprintf(stderr, usage);
-    exit(1);
+    die("Mismatch in required arguments.\n");
   }
   options->matrix_filename = argv[option_index];
      
@@ -183,9 +352,7 @@ int main(int argc, char* argv[]) {
 
   process_command_line(argc, argv, &options);
 
-  int num_bases = 4;
-  double bg[] = { 0.25, 0.25, 0.25, 0.25 }; // TODO duplicate of background?
-  int pseudo_total = 0; // default total pseudocounts
+  int pseudocounts = 0; // default total pseudocounts
   char *id_type = options.use_accession == TRUE ? "AC" : "ID";
 
   // Create an empty list for species
@@ -197,11 +364,20 @@ int main(int argc, char* argv[]) {
     id_list = read_string_list_from_file(options.ids_filename);
   }
 
-  // Read the background file
-  // TODO check default behavior
+  // We're only working with DNA
+  set_alphabet(verbosity, "ACGT");
+
+  // Get the background from the given file or the NR database
   ARRAY_T *background = NULL;
-  if (options.bg_filename != NULL) {
-    background = read_background_file(options.bg_filename); // read the background file
+  background = get_background(options.bg_filename);
+
+  // FIXME CEG Shell script defaulted to uniform background
+  // Check if we should continue to do that or if we should
+  // use background from NR database.
+  int i;
+  int alphsize = get_alph_size(ALPH_SIZE);
+  for (i = 0; i < alphsize; ++i) {
+    set_array_item(i, 0.25, background);
   }
 
   // Open the matrix file for reading.
@@ -214,209 +390,56 @@ int main(int argc, char* argv[]) {
         "",
         &matrix_file
       ) == FALSE) {
-    exit(1);
+    die("Unable to open file %s.\n", matrix_file);
   }
 
-  // Print the MEME header.
-  printf("MEME version 3.0\n\n");
-  printf("ALPHABET= ACGT\n\n");
-  printf("strands: + -\n\n");
-  printf("Background letter frequencies (from dataset with add-one prior applied):\n");
-  printf("A %f C %f G %f T %f\n\n",  bg[0], bg[1], bg[2], bg[3]);
-
-  // Read the input file.
+  MOTIF_T *motif = NULL;
   int num_motifs = 0;
   int num_skipped = 0;
-  char *line = NULL;
-  while ((line = getline2(matrix_file)) != NULL) {
+  while ((motif =
+        read_motif_from_transfac_file(
+          matrix_file, 
+          background,
+          pseudocounts,
+          TRUE /* use acc.*/, 
+          species_list
+        )) != NULL) {
 
-    // Split the line into an initial tag and everything else.
-    char *matrix_name = split(line, ' ');
-    if (matrix_name != NULL) { 
-      trim(matrix_name); 
-    }
-    char *tag = line;
+    ++num_motifs;
 
-    // Have we reached a new matrix?
-    if (strcmp(tag, id_type) == 0) {
-      // Replace all '$' in name with '_'
-      size_t index = 0;
-      size_t len = strlen(matrix_name);
-      for (index = 0; index < len; ++index) {
-        if (matrix_name[index] == '$') {
-          matrix_name[index] = '_';
-        }
-      }
+    // Decide whether to print the motif.
 
-      // Read to the beginning of the motif.
-      char *this_species = NULL;
-      char *this_name = NULL;
-      char *this_descr = NULL;
+    // If no criteria are given, then print it.
+    BOOLEAN_T print_it = TRUE;
 
-      // Old versions of TRANSFAC use pee-zero; new use pee-oh.
-      while (strcmp(tag, "PO") != 0 && strcmp(tag, "P0") != 0) {
-
-        line = getline2(matrix_file);
-        if (line == NULL) {
-          die ("Can't find PO line for TRANSFAC matrix %s.\n", matrix_name);
-        }
-        char *data = split(line, ' ');
-        if (data != NULL) { 
-          trim(data); 
-        }
-        tag = line;
-
-        // Store the species line.
-        if (strcmp(tag, "BF") == 0) { 
-          add_string(data, species_list);
-        }
-        // Store the name line.
-        else if (strcmp(tag, "NA") == 0) { 
-          this_name = strdup(data); 
-        }
-        // Store the description line.
-        else if (strcmp(tag, "DE") == 0) { 
-          this_descr = strdup(data);
-        }
-      }
-
-      // Read the motif.
-      int motif_position = 0;
-      int num_seqs = 0;
-      MATRIX_T *motif_counts = allocate_matrix(40,4);
-      while (TRUE) {
-
-        line = getline2(matrix_file);
-        if (line == NULL) {
-          break;
-        }
-
-        char *data = split(line, ' ');
-        if (data != NULL) { 
-          trim(data); 
-        }
-        tag = line;
-
-        // Look for the end of the motif.
-        if ((strcmp(tag, "XX\n") == 0) || (strcmp(tag, "//\n") == 0)) {
-         break;
-        }
-
-        motif_position = atoi(tag);
-
-        // Store the contents of this row.
-        int count[4];
-        char consensus;
-        sscanf(
-          data, 
-          "%d %d %d %d %c", 
-          &(count[0]), 
-          &(count[1]), 
-          &(count[2]), 
-          &(count[3]),
-          &consensus
-        );
-        int i_base;
-        for (i_base = 0; i_base < num_bases; i_base++) {
-          set_matrix_cell(motif_position - 1, i_base, count[i_base], motif_counts);
-        }
-        
-      }
-
-      int motif_width = motif_position;
-
-      // Convert the motif to frequencies.
-      for (motif_position = 0; motif_position < motif_width; ++motif_position) {
-        // motif columns may have different counts
-        num_seqs = 0;
-        int i_base = 0;
-        for (i_base = 0; i_base < num_bases; i_base++) {
-          num_seqs += get_matrix_cell(motif_position, i_base, motif_counts);
-        }
-        for (i_base = 0; i_base < num_bases; i_base++) {
-            double freq = 
-              get_matrix_cell(motif_position, i_base, motif_counts) 
-              + (pseudo_total * bg[i_base]) / (num_seqs + pseudo_total);
-            set_matrix_cell(motif_position, i_base, freq, motif_counts); 
-        }
-      }
-
-      // Decide whether to print the motif.
-
-      // If no criteria are given, then print it.
-      BOOLEAN_T print_it = TRUE;
-
-      // If we were given a list,
-      if (id_list != NULL) {
-        // was this matrix in the list?
-        print_it = have_string(matrix_name, id_list);
-      }
-      else if (options.species != NULL) {
-        // is this the right species?
-        print_it = have_substring(options.species, species_list);
-        if (get_num_strings(species_list) == 0) {
-          fprintf(stderr, "Warning: No species given for %s.\n", matrix_name);
-        }
-      }
-
-      // Were we explicitly asked to skip this one?
-      if (have_string(matrix_name, options.skip_ids)) {
-        print_it = FALSE;
-      } 
-      
-      // Print the motif.
-      if (print_it == TRUE) {
-        num_motifs++;
-        fprintf(stderr, "Printing motif %s %s.\n", matrix_name, this_name);
-        if (options.use_numbers == TRUE) {
-          printf("MOTIF %d %s\n\n", num_motifs, matrix_name);
-          printf("BL   MOTIF %d width=%d seqs=%d\n", num_motifs, motif_width, num_seqs);
-        } else {
-          printf("MOTIF %s %s\n", matrix_name, this_name);
-          printf("BL   MOTIF %s width=%d seqs=%d\n", matrix_name, motif_width, num_seqs);
-        }
-        
-        // PSSM for MAST
-        printf("log-odds matrix: alength= %d w= %d n= 0 bayes= 0 E= 0\n", num_bases, motif_width);
-        for (motif_position = 0; motif_position < motif_width; motif_position++) {
-          int i_base = 0;
-          double p;
-          double f;
-          double lo;
-          for (i_base = 0; i_base < num_bases; i_base++) {
-            p = get_matrix_cell(motif_position, i_base, motif_counts) / num_seqs;
-            f = bg[i_base];
-            lo = p > 0 ?  log(p/f)/log(2.0) : -100;
-            printf("%7.3f ", lo );
-          }
-          printf("\n");
-        }
-
-        // PSFM for Meta-MEME
-        printf("letter-probability matrix: ");
-        printf("alength= %d w= %d nsites= %d E= 0\n", num_bases, motif_width, num_seqs);
-        for (motif_position = 0; motif_position < motif_width; motif_position++) {
-          int i_base = 0;
-          for (i_base = 0; i_base < num_bases; i_base++) {
-            printf(
-              "%7.3f ", 
-              get_matrix_cell(motif_position, i_base, motif_counts) / num_seqs
-            );
-          }
-          printf("\n");
-        }
-        printf("\n");
-      } else {
-        num_skipped++;
-        fprintf(stderr, "Skipping motif %s.\n", matrix_name);
+    // If given a list of species, is this the right species?
+    if (options.species != NULL) {
+      print_it = have_substring(options.species, species_list);
+      if (get_num_strings(species_list) == 0) {
+        fprintf(stderr, "Warning: No species given for %s.\n", motif->id);
       }
     }
+    // If we were given a list of motifs to convert,
+    // was this matrix in the list?
+    if (id_list != NULL) {
+      print_it = have_string(motif->id, id_list);
+    }
+    // Were we explicitly asked to skip this one?
+    if (have_string(motif->id, options.skip_ids)) {
+      print_it = FALSE;
+    } 
+
+   if (print_it == TRUE) {
+     print_motif_minimal_meme_format(stdout, motif, background);
+    }
+
+   free_motif(motif);
+
   }
 
   fprintf(stderr, "Converted %d motifs.\n", num_motifs);
   fprintf(stderr, "Skipped %d motifs.\n", num_skipped);
   fclose(matrix_file);
-
 
   return 0;
 }

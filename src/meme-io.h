@@ -92,6 +92,11 @@ void compute_naive_transitions_and_spacers
  **************************************************************************/
 void average_freq_with_complement(ARRAY_T *freqs);
 
+/*******************************************************************************
+ * This function prints a motif in the MEME minimal motif format
+ ******************************************************************************/
+void print_motif_minimal_meme_format(FILE *output, MOTIF_T *motif, ARRAY_T *background);
+
 #endif /* MEME_IO_H */
 
 /*

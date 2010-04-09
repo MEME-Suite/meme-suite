@@ -2449,6 +2449,59 @@ static void write_motif(
   fprintf(outfile, "\n\n");
 }
 
+/*******************************************************************************
+ * This function prints a motif in the MEME minimal motif format
+ ******************************************************************************/
+void print_motif_minimal_meme_format(FILE *output, MOTIF_T *motif, ARRAY_T *background) {
+
+  const double *bg = raw_array(background);
+
+  fprintf(stderr, "Printing motif %s.\n", motif->id);
+
+  // Print the MEME header.
+  fprintf(output, "MEME version %s\n\n", VERSION);
+  fprintf(output, "ALPHABET= ACGT\n\n");
+  fprintf(output, "strands: + -\n\n");
+  fprintf(output, "Background letter frequencies (from dataset with add-one prior applied):\n");
+  fprintf(output, "A %f C %f G %f T %f\n\n",  bg[0], bg[1], bg[2], bg[3]);
+
+  fprintf(output, "MOTIF %s\n", motif->id);
+  
+  // Print PSSM needed for MAST
+  fprintf(output, "log-odds matrix: alength= %d w= %d n= 0 bayes= 0 E= 0\n", motif->alph_size, motif->length);
+  int motif_position;
+  for (motif_position = 0; motif_position < motif->length; motif_position++) {
+    int i_base = 0;
+    double p;
+    double f;
+    double lo;
+    for (i_base = 0; i_base < motif->alph_size; i_base++) {
+      lo = get_matrix_cell(motif_position, i_base, motif->scores);
+      fprintf(output, "%7.3f ", lo );
+    }
+    fprintf(output, "\n");
+  }
+
+  // Print PSPM for needed for all other MEME programs
+  fprintf(output, "letter-probability matrix: ");
+  fprintf(
+    output,
+    "alength= %d w= %d nsites= %d E= 0\n", 
+    motif->alph_size,
+    motif->length, 
+    (int) motif->num_sites
+  );
+  for (motif_position = 0; motif_position < motif->length; motif_position++) {
+    int i_base = 0;
+    for (i_base = 0; i_base < motif->alph_size; i_base++) {
+      fprintf(output, "%7.3f ", get_matrix_cell(motif_position, i_base, motif->freqs));
+    }
+    fprintf(output, "\n");
+  }
+  fprintf(output, "\n");
+
+}
+
 #ifdef MAIN
 VERBOSE_T verbosity = INVALID_VERBOSE;
 #include "simple-getopt.h"

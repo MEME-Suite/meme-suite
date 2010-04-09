@@ -348,7 +348,7 @@ static ARRAY_T* get_pdf_table(
   int i, j, k;
   MATRIX_T* matrix = pssm->matrix;	// The PSSM matrix.
   int w = pssm->w;		// PSSM width.
-  int alen = pssm->alphsize;	// Alphabet size.
+  int alen = get_alph_size(ALPH_SIZE);	// Alphabet size.
   int range = pssm->range;	// Maximum score in PSSM.
   int size = w*range+1;
   ARRAY_T* pdf_old = allocate_array(size);

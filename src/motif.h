@@ -61,6 +61,17 @@ MOTIF_T* allocate_motif(
   char *id,
   MATRIX_T* freqs);
 
+/*******************************************************************************
+ * This function builds a motif object from the backround and an matrix
+ * of the observed counts.
+ ******************************************************************************/
+MOTIF_T * build_motif_from_counts(
+  MATRIX_T * motif_counts, 
+  ARRAY_T *background, 
+  char *matrix_name,
+  double pseudocounts
+);
+
 /***********************************************************************
  * Get or set the frequencies
  ***********************************************************************/
