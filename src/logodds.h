@@ -56,7 +56,8 @@ typedef LOGODDS2B **LOGODDS2;	/* [pos][dhash(chash(l1),chash(l2),alen)] */
 /* structure used by read_log_odds */
 typedef struct lo {
   BOOLEAN pair;         /* pair of motifs: m_ij/b_j followed by m_ij/n_ij */
-  int name;		/* name of motif */
+  char *meme_name;      /* the name from the meme file */
+  int imotif;         /* loading order of the motif */
   int w;		/* width of motif */
   int ws;		/* width of motif in sequence */
   double thresh;	/* threshold for scores */
@@ -75,6 +76,7 @@ typedef struct lo {
   LOGODDS logodds;	/* log-odds matrix */
   LOGODDS2 logodds2;	/* two-letter log-odds matrix */
   double *corr;		/* correlations with lower-numbered motifs */
+  BOOLEAN is_bad; /* correlation with other motifs is bad */
   double scale;		/* scale factor (positive motif) for converting 2 bits*/
   double offset;	/* offset (positive motif) for converting 2 bits */
   double scalen;	/* scale factor (negative motif) for converting 2 bits*/

@@ -473,7 +473,6 @@ extern int main(
   fprintf(stderr, "%d: At make_path_to_file\n", mpMyID()); fflush(stderr);
 #endif
     char * stylesheet_path = make_path_to_file(ETC_DIR, stylesheet_filename);
-    char * stylesheet_copy_path = make_path_to_file(output_dirname, stylesheet_filename);
     char * xml_path = make_path_to_file(output_dirname, xml_filename);
     char * html_path = make_path_to_file(output_dirname, html_filename);
     char * helpimg_path = make_path_to_file(ETC_DIR, helpimg_filename);
@@ -499,17 +498,18 @@ extern int main(
       html_path
     );
     // Copy XML to HTML stylesheets to output directory
-    copy_file(stylesheet_path, stylesheet_copy_path);
     copy_file(helpimg_path, helpimg_copy_path);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free stylesheet_path\n", mpMyID()); fflush(stderr);
 #endif
     myfree(stylesheet_path);
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "%d: At free helpimg_path\n", mpMyID()); fflush(stderr);
+#endif
     myfree(helpimg_path);
 #ifdef DEBUG_PARALLEL
-  fprintf(stderr, "%d: At free stylesheet_copy_path\n", mpMyID()); fflush(stderr);
+  fprintf(stderr, "%d: At free helpimg_copy_path\n", mpMyID()); fflush(stderr);
 #endif
-    myfree(stylesheet_copy_path);
     myfree(helpimg_copy_path);
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "%d: At free xml_path\n", mpMyID()); fflush(stderr);

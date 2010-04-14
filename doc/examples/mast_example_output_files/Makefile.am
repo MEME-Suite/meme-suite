@@ -8,7 +8,9 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 EXAMPLES = \
-  mast.html 
+	mast.xml \
+  mast.html \
+	mast.txt
 
 if WEBSITE
 exdir = $(WEBDIR)/doc/examples/mast_example_output_files

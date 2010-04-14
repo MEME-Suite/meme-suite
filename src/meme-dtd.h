@@ -1,5 +1,4 @@
 char *meme_dts = "<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n"
-  "<?xml-stylesheet type='text/xsl' href='meme.xsl'?>\n"
   "<!-- Document definition -->\n"
   "<!DOCTYPE MEME[\n"
   "<!ELEMENT MEME (\n"

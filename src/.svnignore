@@ -28,7 +28,9 @@ glam2mask
 glam2scan
 log-hmm
 mast
+mast2txt
 mast-server
+mcast
 meme2images
 meme.bin
 meme-client.bin

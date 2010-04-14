@@ -61,6 +61,7 @@ MEME_FILES = \
   sample.database \
   sample.query \
   search.js \
+	selectdb.js \
   $(TAIL) \
   template-css.js \
   template-header.js \

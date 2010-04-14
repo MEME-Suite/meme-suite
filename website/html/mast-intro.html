@@ -28,7 +28,8 @@
 	    <img src="images/mast.png" alt="MAST logo">
             <h3>Introduction</h3>
             <h4>MAST is a tool for searching biological sequence databases for
-            sequences that contain one or more of a group of known motifs.</h4>
+              sequences that contain one or more of a group of known motifs.</h4>
+
             <p>A motif is a sequence pattern that occurs repeatedly in a group
             of related protein or DNA sequences. Motifs are represented as
             position-dependent scoring matrices that describe the score of each
@@ -36,24 +37,26 @@
             may not contain gaps. Patterns with variable-length gaps must be
             split into two or more separate motifs before being submitted as
             input to MAST.</p>
+
             <p>MAST takes as <a href="mast-input.html">input</a> a file
             containing the descriptions of one or more motifs and searches a
             sequence database that you select for sequences that match the
             motifs. The motif file can be the output of the <a href=
             "meme-intro.html">MEME</a> motif discovery tool or any file in the
             appropriate format.</p>
-            <p>MAST <a href="mast-output.html">outputs</a> three things:</p>
-            <ol>
-            <li>The names of the <a href="mast-output.html#names">high-scoring
-            sequences</a> sorted by the strength of the combined match of the
-            sequence to all of the motifs in the group.</li>
-            <li><a href="mast-output.html#diagrams">Motif diagrams</a> showing
-            the order and spacing of the motifs within each matching
-            sequence.</li>
-            <li><a href="mast-output.html#annotation">Detailed annotation</a>
-            of each matching sequence showing the sequence and the locations
-            and strengths of matches to the motifs.</li>
-            </ol>
+
+            <p>MAST outputs details on the <a 
+              href="mast-output.html#sequences_doc">top scoring sequences</a> 
+            ordered by score. The score is calculated as the strength of the 
+            <a href="mast-output.html#combined">combined match</a> of the 
+            sequence to all motifs. The basic details shown include the 
+            sequence name, <i>E</i>-value indicating the match strength and 
+            the strong motif occurrences shown in the form of a <a 
+              href="mast-output.html#diagrams">block diagram</a>. 
+            <a href="mast-output.html#expanded_results">Expanded details</a> 
+            available include the sequence comment, combined <i>p</i>-value and 
+            <a href="mast-output.html#annotation">annotated sequence</a>.</p>
+      
             <p>MAST works by calculating <a href="mast-output.html#score">match
             scores</a> for each sequence in the database compared with each of
             the motifs in the group of motifs you provide.  For each sequence,

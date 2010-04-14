@@ -85,12 +85,9 @@ UTILS = \
     hart2meme-bkg \
     hartemink2psp \
     iupac2meme \
-    mast2html \
     meme \
-    memehtml2text \
     mhmm2html \
     motif2meme.pm \
-		obo2dag.jar \
     plotgen \
     priority2meme \
     prior_utils.pl \
@@ -161,11 +158,7 @@ psp-gen: psp-gen.pl prior_utils.pl \
   chmod +x $@
 mailer: mailer.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
-mast2html: mast2html.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
 meme: meme.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-memehtml2text: memehtml2text.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 metatest: metatest.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
@@ -224,7 +217,6 @@ CLEANFILES = \
   iupac2meme \
   jaspar2meme \
   psp-gen \
-  mast2html \
   iupac2meme.pm \
   priority2meme \
   scpd2meme \
@@ -243,11 +235,10 @@ EXTRA_DIST = \
   iupac2meme.pl \
   jaspar2meme.pl \
   psp-gen.pl \
-  mast2html.pl \
-  memehtml2text.pl \
   metatest.pl \
   mhmm2html.pl \
   motif2meme.pm.in \
+	obo2dag.jar \
   plotgen \
   plot-usage \
   priority2meme.pl \

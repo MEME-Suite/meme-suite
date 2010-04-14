@@ -45,14 +45,14 @@ require Exporter;
 	 $MAXPSPW
 	);
 
-$SITE_MAINTAINER = "@SITE_CONTACT@";
-$SITE_URL = "@SITE_URL@";
-$MEME_DIR = "@MEMEDIR@";
-$MEME_LOGS = "@MEMELOGS@";
-$MEME_DB = "@MEMEDB@";
-$MEME_BIN = "@MEMEDIR@/bin";
-$MEME_WEB = "@WEB_DIR@";
-$MAXTIME = "@MAX_TIME@";
+$SITE_MAINTAINER = '@SITE_CONTACT@';
+$SITE_URL = '@SITE_URL@';
+$MEME_DIR = '@MEMEDIR@';
+$MEME_LOGS = '@MEMELOGS@';
+$MEME_DB = '@MEMEDB@';
+$MEME_BIN = '@MEMEDIR@/bin';
+$MEME_WEB = '@WEB_DIR@';
+$MAXTIME = '@MAX_TIME@';
 
 # turn on/off debug output
 $debug = 0;

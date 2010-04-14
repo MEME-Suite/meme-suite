@@ -59,11 +59,14 @@ if (-e $db.nseqs) set nseqs = "-minseqs `cat $db.nseqs`"
 #
 # run MAST 
 #
-echo "<ul><li>mast $motifs $db $bfile $* $nseqs -text -nostatus > mast.txt</li></ul><hr>" >> index.html
+echo "<ul><li>mast $motifs $db $bfile $* $nseqs -oc . -nostatus</li></ul>" >> index.html
 #
-eval "bin/mast $motifs $db $bfile $* $nseqs -text -nostatus > mast.txt"
-# Create html output
-if ($status == 0) bin/mast2html < mast.txt > mast.html
+set start_time = `@MEMEDIR@/etc/timer.sh`
+eval "bin/mast $motifs $db $bfile $* $nseqs -oc . -nostatus"
+echo "<p>(done in " >> index.html
+set time_msg = `@MEMEDIR@/etc/timer.sh $start_time`
+echo $time_msg >> index.html
+echo ")</p><br><hr>" >> index.html
 
 # Get finish time for log
 set t2 = `date -u '+%d/%m/%y %H:%M:%S'`
@@ -82,7 +85,7 @@ echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 if (-s mast.html || -s mast.txt) then
   echo "<h2>Results</h2><blockquote><ul>" >> index.html
   if (-s mast.html) echo "<li><a href='mast.html'>MAST output as HTML</a></li>" >> index.html
-  if (-s mast.txt) echo "<li><a href='mast.txt'>MAST output as plain text</a></li>" >> index.html
+  if (-s mast.xml) echo "<li><a href='mast.xml'>MAST output as xml</a></li>" >> index.html
   if (-s motifs) echo "<li><a href='motifs'>input motifs</a></li>" >> index.html
   #if (-s uploaded_db) echo "<li><a href='uploaded_db'>uploaded database</a></li>" >> index.html
   echo "</ul></blockquote><hr>" >> index.html

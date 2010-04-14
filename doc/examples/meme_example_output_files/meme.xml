@@ -1,5 +1,4 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<?xml-stylesheet type='text/xsl' href='meme.xsl'?>
 <!-- Document definition -->
 <!DOCTYPE MEME[
 <!ELEMENT MEME (
@@ -157,7 +156,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="4.1.0" release="0 PST 20">
+<MEME version="4.3.2" release="Wed Dec 23 18:09:18 EST 2009">
 <training_set datafile="tests/crp0.s" length="18">
 <alphabet id="nucleotide" length="4">
 <letter id="letter_A" symbol="A"/>
@@ -181,24 +180,24 @@
 <letter id="letter_star" symbol="*"/>
 <letter id="letter_-" symbol="-"/>
 </ambigs>
-<sequence id="sequence_ce1cg" name="ce1cg" length="105" weight="1.000000" />
-<sequence id="sequence_ara" name="ara" length="105" weight="1.000000" />
-<sequence id="sequence_bglr1" name="bglr1" length="105" weight="1.000000" />
-<sequence id="sequence_crp" name="crp" length="105" weight="1.000000" />
-<sequence id="sequence_cya" name="cya" length="105" weight="1.000000" />
-<sequence id="sequence_deop2" name="deop2" length="105" weight="1.000000" />
-<sequence id="sequence_gale" name="gale" length="105" weight="1.000000" />
-<sequence id="sequence_ilv" name="ilv" length="105" weight="1.000000" />
-<sequence id="sequence_lac" name="lac" length="105" weight="1.000000" />
-<sequence id="sequence_male" name="male" length="105" weight="1.000000" />
-<sequence id="sequence_malk" name="malk" length="105" weight="1.000000" />
-<sequence id="sequence_malt" name="malt" length="105" weight="1.000000" />
-<sequence id="sequence_ompa" name="ompa" length="105" weight="1.000000" />
-<sequence id="sequence_tnaa" name="tnaa" length="105" weight="1.000000" />
-<sequence id="sequence_uxu1" name="uxu1" length="105" weight="1.000000" />
-<sequence id="sequence_pbr322" name="pbr322" length="105" weight="1.000000" />
-<sequence id="sequence_trn9cat" name="trn9cat" length="105" weight="1.000000" />
-<sequence id="sequence_tdc" name="tdc" length="105" weight="1.000000" />
+<sequence id="sequence_0" name="ce1cg" length="105" weight="1.000000" />
+<sequence id="sequence_1" name="ara" length="105" weight="1.000000" />
+<sequence id="sequence_2" name="bglr1" length="105" weight="1.000000" />
+<sequence id="sequence_3" name="crp" length="105" weight="1.000000" />
+<sequence id="sequence_4" name="cya" length="105" weight="1.000000" />
+<sequence id="sequence_5" name="deop2" length="105" weight="1.000000" />
+<sequence id="sequence_6" name="gale" length="105" weight="1.000000" />
+<sequence id="sequence_7" name="ilv" length="105" weight="1.000000" />
+<sequence id="sequence_8" name="lac" length="105" weight="1.000000" />
+<sequence id="sequence_9" name="male" length="105" weight="1.000000" />
+<sequence id="sequence_10" name="malk" length="105" weight="1.000000" />
+<sequence id="sequence_11" name="malt" length="105" weight="1.000000" />
+<sequence id="sequence_12" name="ompa" length="105" weight="1.000000" />
+<sequence id="sequence_13" name="tnaa" length="105" weight="1.000000" />
+<sequence id="sequence_14" name="uxu1" length="105" weight="1.000000" />
+<sequence id="sequence_15" name="pbr322" length="105" weight="1.000000" />
+<sequence id="sequence_16" name="trn9cat" length="105" weight="1.000000" />
+<sequence id="sequence_17" name="tdc" length="105" weight="1.000000" />
 <letter_frequencies>
 <alphabet_array>
 <value letter_id="letter_A">0.304</value>
@@ -210,7 +209,7 @@
 </training_set>
 <model>
 <command_line>meme tests/crp0.s -dna -mod zoops -nmotifs 3 -revcomp </command_line>
-<host>nbcrdemo.ucsd.edu</host>
+<host>tlb-squirrel</host>
 <type>zoops</type>
 <nmotifs>3</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -248,7 +247,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="1" width="18" sites="18" ic="14.7" re="14.4" llr="180" e_value="1.1e-006" bayes_threshold="6.57872" elapsed_time="3.020541">
+<motif id="motif_1" name="1" width="18" sites="18" ic="14.7" re="14.4" llr="180" e_value="1.1e-006" bayes_threshold="6.57872" elapsed_time="2.590000">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -477,7 +476,7 @@
 [AT][AT][TAG]TGTGA[CGT][GA][TC][ATCGC]G[AT]TC[AG][CA]
 </regular_expression>
 <contributing_sites>
-<contributing_site sequence_id="sequence_ara" position="58" strand="minus" pvalue="2.51e-07" >
+<contributing_site sequence_id="sequence_1" position="58" strand="minus" pvalue="2.51e-07" >
 <left_flank>TGGCATAGCA</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -501,7 +500,7 @@
 </site>
 <right_flank>ATAATCAATG</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_lac" position="8" strand="plus" pvalue="5.35e-07" >
+<contributing_site sequence_id="sequence_8" position="8" strand="plus" pvalue="5.35e-07" >
 <left_flank>AACGCAAT</left_flank>
 <site>
 <letter_ref letter_id="letter_T"/>
@@ -525,7 +524,7 @@
 </site>
 <right_flank>TCATTAGGCA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_malt" position="40" strand="plus" pvalue="8.61e-07" >
+<contributing_site sequence_id="sequence_11" position="40" strand="plus" pvalue="8.61e-07" >
 <left_flank>AAAGATTTGG</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -549,7 +548,7 @@
 </site>
 <right_flank>ATTCAGACAC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_ilv" position="42" strand="minus" pvalue="1.69e-06" >
+<contributing_site sequence_id="sequence_7" position="42" strand="minus" pvalue="1.69e-06" >
 <left_flank>GCAAAGGGAA</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -573,7 +572,7 @@
 </site>
 <right_flank>GTTTTGTACT</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_pbr322" position="56" strand="minus" pvalue="2.85e-06" >
+<contributing_site sequence_id="sequence_15" position="56" strand="minus" pvalue="2.85e-06" >
 <left_flank>CTCCTTACGC</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -597,7 +596,7 @@
 </site>
 <right_flank>ACCGCATATG</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_deop2" position="59" strand="plus" pvalue="2.85e-06" >
+<contributing_site sequence_id="sequence_5" position="59" strand="plus" pvalue="2.85e-06" >
 <left_flank>AGATTTCCTT</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -621,7 +620,7 @@
 </site>
 <right_flank>AGTGTGTTGC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_uxu1" position="16" strand="plus" pvalue="5.17e-06" >
+<contributing_site sequence_id="sequence_14" position="16" strand="plus" pvalue="5.17e-06" >
 <left_flank>AGAGTGAAAT</left_flank>
 <site>
 <letter_ref letter_id="letter_T"/>
@@ -645,7 +644,7 @@
 </site>
 <right_flank>CCAATTAGAA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_trn9cat" position="83" strand="plus" pvalue="5.69e-06" >
+<contributing_site sequence_id="sequence_16" position="83" strand="plus" pvalue="5.69e-06" >
 <left_flank>CTTTTGGCGA</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -669,7 +668,7 @@
 </site>
 <right_flank>CACG</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_ce1cg" position="64" strand="minus" pvalue="7.54e-06" >
+<contributing_site sequence_id="sequence_0" position="64" strand="minus" pvalue="7.54e-06" >
 <left_flank>GGACTTCCAT</left_flank>
 <site>
 <letter_ref letter_id="letter_T"/>
@@ -693,7 +692,7 @@
 </site>
 <right_flank>AAAAACAGTC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_ompa" position="47" strand="plus" pvalue="9.04e-06" >
+<contributing_site sequence_id="sequence_12" position="47" strand="plus" pvalue="9.04e-06" >
 <left_flank>TTTTTTTCAT</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -717,7 +716,7 @@
 </site>
 <right_flank>ACTTGTAAGT</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_crp" position="66" strand="minus" pvalue="9.89e-06" >
+<contributing_site sequence_id="sequence_3" position="66" strand="minus" pvalue="9.89e-06" >
 <left_flank>TACTGCACGG</left_flank>
 <site>
 <letter_ref letter_id="letter_T"/>
@@ -741,7 +740,7 @@
 </site>
 <right_flank>ATACATGCAG</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_male" position="13" strand="plus" pvalue="1.29e-05" >
+<contributing_site sequence_id="sequence_9" position="13" strand="plus" pvalue="1.29e-05" >
 <left_flank>TTACCGCCAA</left_flank>
 <site>
 <letter_ref letter_id="letter_T"/>
@@ -765,7 +764,7 @@
 </site>
 <right_flank>ACAAAGCGAC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_gale" position="45" strand="minus" pvalue="1.41e-05" >
+<contributing_site sequence_id="sequence_6" position="45" strand="minus" pvalue="1.41e-05" >
 <left_flank>AAGATGCGAA</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -789,7 +788,7 @@
 </site>
 <right_flank>ATTAGTGGAA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_tdc" position="81" strand="minus" pvalue="1.53e-05" >
+<contributing_site sequence_id="sequence_17" position="81" strand="minus" pvalue="1.53e-05" >
 <left_flank>AACAGG</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -813,7 +812,7 @@
 </site>
 <right_flank>AAATTAACTT</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_malk" position="60" strand="plus" pvalue="1.67e-05" >
+<contributing_site sequence_id="sequence_10" position="60" strand="plus" pvalue="1.67e-05" >
 <left_flank>ATGTAAGGAA</left_flank>
 <site>
 <letter_ref letter_id="letter_T"/>
@@ -837,7 +836,7 @@
 </site>
 <right_flank>AAAAATCGTG</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_cya" position="49" strand="plus" pvalue="1.81e-05" >
+<contributing_site sequence_id="sequence_4" position="49" strand="plus" pvalue="1.81e-05" >
 <left_flank>TCAATCAGCA</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -861,7 +860,7 @@
 </site>
 <right_flank>GTTTTAGACC</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_tnaa" position="70" strand="plus" pvalue="2.73e-05" >
+<contributing_site sequence_id="sequence_13" position="70" strand="plus" pvalue="2.73e-05" >
 <left_flank>CTCCCCGAAC</left_flank>
 <site>
 <letter_ref letter_id="letter_G"/>
@@ -885,7 +884,7 @@
 </site>
 <right_flank>ATTTAAACAA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_bglr1" position="75" strand="plus" pvalue="8.30e-05" >
+<contributing_site sequence_id="sequence_2" position="75" strand="plus" pvalue="8.30e-05" >
 <left_flank>CAAAGTTAAT</left_flank>
 <site>
 <letter_ref letter_id="letter_A"/>
@@ -911,7 +910,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="2" width="8" sites="2" ic="15.0" re="17.5" llr="24" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="4.906254">
+<motif id="motif_2" name="2" width="8" sites="2" ic="15.0" re="17.5" llr="24" e_value="1.5e+004" bayes_threshold="9.783" elapsed_time="4.170000">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1020,7 +1019,7 @@
 CGG[CT]GGGG
 </regular_expression>
 <contributing_sites>
-<contributing_site sequence_id="sequence_ilv" position="4" strand="plus" pvalue="2.18e-06" >
+<contributing_site sequence_id="sequence_7" position="4" strand="plus" pvalue="2.18e-06" >
 <left_flank>GCTC</left_flank>
 <site>
 <letter_ref letter_id="letter_C"/>
@@ -1034,7 +1033,7 @@ CGG[CT]GGGG
 </site>
 <right_flank>TTTTTTGTTA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_male" position="40" strand="plus" pvalue="5.56e-06" >
+<contributing_site sequence_id="sequence_9" position="40" strand="plus" pvalue="5.56e-06" >
 <left_flank>CACAAAGCGA</left_flank>
 <site>
 <letter_ref letter_id="letter_C"/>
@@ -1050,7 +1049,7 @@ CGG[CT]GGGG
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="3" width="11" sites="2" ic="20.0" re="22.3" llr="31" e_value="2.0e+004" bayes_threshold="9.73809" elapsed_time="6.727978">
+<motif id="motif_3" name="3" width="11" sites="2" ic="20.0" re="22.3" llr="31" e_value="2.0e+004" bayes_threshold="9.73809" elapsed_time="5.750000">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1195,7 +1194,7 @@ CGG[CT]GGGG
 CCTGG[GT]GT[CG]CC
 </regular_expression>
 <contributing_sites>
-<contributing_site sequence_id="sequence_lac" position="32" strand="minus" pvalue="7.89e-08" >
+<contributing_site sequence_id="sequence_8" position="32" strand="minus" pvalue="7.89e-08" >
 <left_flank>AAGTGTAAAG</left_flank>
 <site>
 <letter_ref letter_id="letter_C"/>
@@ -1212,7 +1211,7 @@ CCTGG[GT]GT[CG]CC
 </site>
 <right_flank>TAATGAGTGA</right_flank>
 </contributing_site>
-<contributing_site sequence_id="sequence_trn9cat" position="35" strand="plus" pvalue="2.01e-07" >
+<contributing_site sequence_id="sequence_16" position="35" strand="plus" pvalue="2.01e-07" >
 <left_flank>ATAAATAAAT</left_flank>
 <site>
 <letter_ref letter_id="letter_C"/>
@@ -1233,45 +1232,45 @@ CCTGG[GT]GT[CG]CC
 </motif>
 </motifs>
 <scanned_sites_summary p_thresh="0.0001">
-<scanned_sites sequence_id="sequence_ce1cg" pvalue="7.53e-03" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="64" pvalue="7.54e-06"/>
+<scanned_sites sequence_id="sequence_0" pvalue="7.53e-03" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="64" pvalue="7.54e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_ara" pvalue="9.02e-04" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="58" pvalue="2.51e-07"/>
+<scanned_sites sequence_id="sequence_1" pvalue="9.02e-04" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="58" pvalue="2.51e-07"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_bglr1" pvalue="2.01e-01" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="75" pvalue="8.30e-05"/>
+<scanned_sites sequence_id="sequence_2" pvalue="2.01e-01" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="75" pvalue="8.30e-05"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_crp" pvalue="3.77e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="66" pvalue="9.89e-06"/>
+<scanned_sites sequence_id="sequence_3" pvalue="3.77e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="66" pvalue="9.89e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_cya" pvalue="6.49e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="49" pvalue="1.81e-05"/>
+<scanned_sites sequence_id="sequence_4" pvalue="6.49e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="49" pvalue="1.81e-05"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_deop2" pvalue="1.19e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="59" pvalue="2.85e-06"/>
+<scanned_sites sequence_id="sequence_5" pvalue="1.19e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="59" pvalue="2.85e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_gale" pvalue="6.15e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="45" pvalue="1.41e-05"/>
+<scanned_sites sequence_id="sequence_6" pvalue="6.15e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="45" pvalue="1.41e-05"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_ilv" pvalue="4.50e-06" num_sites="2"><scanned_site motif_id="motif_2" strand="plus" position="4" pvalue="2.18e-06"/>
+<scanned_sites sequence_id="sequence_7" pvalue="4.50e-06" num_sites="2"><scanned_site motif_id="motif_2" strand="plus" position="4" pvalue="2.18e-06"/>
 <scanned_site motif_id="motif_1" strand="minus" position="42" pvalue="1.69e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_lac" pvalue="1.93e-07" num_sites="2"><scanned_site motif_id="motif_1" strand="plus" position="8" pvalue="5.35e-07"/>
+<scanned_sites sequence_id="sequence_8" pvalue="1.93e-07" num_sites="2"><scanned_site motif_id="motif_1" strand="plus" position="8" pvalue="5.35e-07"/>
 <scanned_site motif_id="motif_3" strand="minus" position="32" pvalue="7.89e-08"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_male" pvalue="1.22e-04" num_sites="2"><scanned_site motif_id="motif_1" strand="plus" position="13" pvalue="1.29e-05"/>
+<scanned_sites sequence_id="sequence_9" pvalue="1.22e-04" num_sites="2"><scanned_site motif_id="motif_1" strand="plus" position="13" pvalue="1.29e-05"/>
 <scanned_site motif_id="motif_2" strand="plus" position="40" pvalue="5.56e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_malk" pvalue="1.39e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="60" pvalue="1.67e-05"/>
+<scanned_sites sequence_id="sequence_10" pvalue="1.39e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="60" pvalue="1.67e-05"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_malt" pvalue="5.01e-03" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="40" pvalue="8.61e-07"/>
+<scanned_sites sequence_id="sequence_11" pvalue="5.01e-03" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="40" pvalue="8.61e-07"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_ompa" pvalue="3.94e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="47" pvalue="9.04e-06"/>
+<scanned_sites sequence_id="sequence_12" pvalue="3.94e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="47" pvalue="9.04e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_tnaa" pvalue="2.80e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="74" pvalue="1.41e-05"/>
+<scanned_sites sequence_id="sequence_13" pvalue="2.80e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="74" pvalue="1.41e-05"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_uxu1" pvalue="1.70e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="16" pvalue="5.17e-06"/>
+<scanned_sites sequence_id="sequence_14" pvalue="1.70e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="plus" position="16" pvalue="5.17e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_pbr322" pvalue="6.62e-03" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="56" pvalue="2.85e-06"/>
+<scanned_sites sequence_id="sequence_15" pvalue="6.62e-03" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="56" pvalue="2.85e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_trn9cat" pvalue="5.41e-06" num_sites="2"><scanned_site motif_id="motif_3" strand="plus" position="35" pvalue="2.01e-07"/>
+<scanned_sites sequence_id="sequence_16" pvalue="5.41e-06" num_sites="2"><scanned_site motif_id="motif_3" strand="plus" position="35" pvalue="2.01e-07"/>
 <scanned_site motif_id="motif_1" strand="plus" position="83" pvalue="5.69e-06"/>
 </scanned_sites>
-<scanned_sites sequence_id="sequence_tdc" pvalue="6.53e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="81" pvalue="1.53e-05"/>
+<scanned_sites sequence_id="sequence_17" pvalue="6.53e-02" num_sites="1"><scanned_site motif_id="motif_1" strand="minus" position="81" pvalue="1.53e-05"/>
 </scanned_sites>
 </scanned_sites_summary>
 </MEME>

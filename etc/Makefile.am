@@ -51,12 +51,13 @@ SHELLFILES_IN = \
 ETCFILES = \
     beadstring.xsl \
     bkg.jpg \
+		block-diagram.xsl \
     cisml.css \
     fasta_db.csv \
     fimo.xsl \
     gomo_db.csv \
     hmm-text.xsl \
-    mast.doc \
+		mast-to-html.xsl \
     meme.doc \
     motif_db.csv \
     prior1.plib \
@@ -109,9 +110,11 @@ etc_DATA = \
   gomo_config.xml \
   gomo.xsl \
 	help.gif \
+	logo.js.xsl \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
+	meme.css.xsl \
   meme.xsl
 
 fimo.sh: fimo.sh.in
@@ -141,6 +144,11 @@ gomo_config.xml: gomo_config.xml.in
 gomo.xsl: gomo.xsl.in
 	$(SED) $(SEDSPEC) $? > $@
 	
+logo.js.xsl: logo.js
+	sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' $? > $?.tmp \
+    && sed 's/tname/$?/g' xsl-wrapper.in | sed '3r $?.tmp' > $@ \
+    && rm -f $?.tmp
+
 mast.sh: mast.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
@@ -155,6 +163,11 @@ mcast_config.xml: mcast_config.xml.in
 
 meme.xsl: meme.xsl.in
 	$(SED) $(SEDSPEC) $? > $@
+
+meme.css.xsl: meme.css
+	sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' $? > $?.tmp \
+    && sed 's/tname/$?/g' xsl-wrapper.in | sed '3r $?.tmp' > $@ \
+    && rm -f $?.tmp
 
 meme_config.xml: meme_config.xml.in
 	$(SED) $(SED_MEME_OPAL) $? > $@
@@ -205,9 +218,9 @@ CLEANFILES = fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) $(DATABASE_FILES) \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in gomo.xsl.in help.gif \
-             mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme.xsl.in \
+             gomo_config.xml.in gomo.xsl.in help.gif logo.js \
+             mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme.css meme.xsl.in \
              fimo-to-html.xsl fimo-to-text.xsl fimo-to-gff.xsl \
-             cisml-to-html.xsl cisml-to-text.xsl cisml-to-gff.xsl
+             cisml-to-html.xsl cisml-to-text.xsl cisml-to-gff.xsl xsl-wrapper.in
 
 

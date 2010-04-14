@@ -18,21 +18,20 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 EXAMPLES = \
   meme.xml \
-  meme.xsl \
   meme.html \
   meme.txt \
   logo1.png \
   logo2.png \
   logo3.png \
+  logo_rc1.png \
+  logo_rc2.png \
+  logo_rc3.png \
   logo1.eps \
   logo2.eps \
   logo3.eps \
-  logo_ssc1.png \
-  logo_ssc2.png \
-  logo_ssc3.png \
-  logo_ssc1.eps \
-  logo_ssc2.eps \
-  logo_ssc3.eps 
+  logo_rc1.eps \
+  logo_rc2.eps \
+  logo_rc3.eps
 
 if WEBSITE
 exdir = $(WEBDIR)/doc/examples/meme_example_output_files

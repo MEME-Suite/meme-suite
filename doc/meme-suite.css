@@ -110,6 +110,10 @@
     color: #000000;
     border: #000000 solid 1px
 }
+#main select[disabled] { 
+    color:lightgray;
+    background-color:gray;
+}
 .maininput { 
     background: #E4ECEC;
     font-family: Arial;
@@ -164,7 +168,7 @@
 }
 
 textcopyright { 
-    color: 220044; 
+    color: #220044; 
     font-family: Helvetica; 
     font-size: 11pt;
 }
@@ -183,3 +187,5 @@ DIV.Usage {
   font-family: Monospace; 
   font-size: 10pt; 
 }
+
+

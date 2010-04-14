@@ -6,20 +6,23 @@
 # the client. It is intended to support clients using 
 # XMLHttpRequest to update a selection list of supported databases
 # on a web page.
-
+use strict;
+use warnings;
 use lib qw(@PERLLIBDIR@);
 require "Utils.pm";                     # must come before "whines"
 use CGI qw/:standard/;
 use CGI::Carp qw(fatalsToBrowser set_message);
 
 # Set standard message for error reporting.
-set_message('Please report this message to <a href="mailto:@contact@">@contact@</mailto>.');
+set_message('Please report this message to <a href="mailto:@contact@">@contact@</a>.');
 
-$csv_file = param('db_names');
-$short_only = param('short_only');	# only include databases with "short_seqs"
-					# field set to "yes"
-$doc = param('doc');			# print documentation only if true
-$is_motif_db = param('is_motif_db');
+my $csv_file = param('db_names');
+my $short_only = param('short_only');	# only include databases with "short_seqs"
+my $doc = param('doc');			# print documentation (depreciated, use mode=doc)
+my $mode = param('mode');               # output mode, doc, xml, list (default)
+$mode = "doc" if (!$mode && $doc);      # for backwards compatiblity still support doc
+my $categoryIndex = param('catid');     # filter to category at index (xml mode)
+my $is_motif_db = param('is_motif_db'); # used by doc mode to provide correct titles
 
 my $dir = "@MEME_DIR@";	# Installation directory
 my $cgi = new CGI;
@@ -30,13 +33,13 @@ if (not $result) {
   print $cgi->header(-status=>'500 Internal Server Error');
   die "Unable to open the list of supported databases.\n";
 }
-@DB_NAMES = <DB_NAMES>;
+my @DB_NAMES = <DB_NAMES>;
 close(DB_NAMES);
-$db_list_empty = (@DB_NAMES == 0);
+my $db_list_empty = (@DB_NAMES == 0);
 
 # create documentation if the databases haven't been installed
 if ($db_list_empty) {
-  if ($doc) {
+  if ($mode eq "doc") {
     $DB_NAMES[0] = ",,,,</a>Click <a href=\"../doc/meme-install.html#$csv_file\">here</a> for database installation instructions.<a>,,,";
   } else {
     $DB_NAMES[0] = ",,,,Click on \"supported database\" for database installation instructions.,,,";
@@ -44,14 +47,55 @@ if ($db_list_empty) {
 }
 
 # Print desired contents (names or documentation)
-if ($doc) {
+if ($mode eq "doc") {
   doc_print();
+} elsif ($mode eq "xml") {
+  xml_print();
+} elsif ($mode eq "categories") {
+  cat_list_print();
 } else {
   list_print();
 }
 
+exit(0);
+
+#
+# Ouput the list of categories
+#
+sub cat_list_print {
+  my @categories = ();
+  for $_ (@DB_NAMES) {
+    next if (/^#/ || !/\S/);		# skip comments and blank lines
+    chomp;
+    my @fields = split(/,/);
+    #see if it's a category
+    if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) {
+      #trim the category name to remove the unneeded ---
+      $fields[4] =~ s/^-+//g; 
+      $fields[4] =~ s/-+$//g;
+      push(@categories, $fields[4]);
+    }
+  }
+  my $output = join("\n", @categories);
+
+  print "Content-type: text/plain\n\n";
+  print $output;
+}
+
 #
 # Output the list of databases
+# Fields in db file are:
+# <db_base_name>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<prom_start> or <prot_url>,<prom_stop> or <nucl_url>[,comp_db_name,db_long_name]
+# 0) The file name of the database
+# 1) Is it a protein database
+# 2) Is it a nuc database
+# 3) Is it a short sequence
+# 4) The name that appears in the menu
+# 5) The description that appears on the help page
+# 6) The start of the sequence relative to the TSS or the protein url
+# 7) The stop of the sequence relative to the TSS or the nuc url
+# 8) The name of a comparative database.
+# 9) The description for the comparative database
 #
 sub list_print {
   print "Content-type: text/plain\n\n";
@@ -65,7 +109,6 @@ sub list_print {
       next if $i >= 4 && $i < 8 || $i > 8 && $i % 2;
       $fields[$i] =~ s/\s+//g;
     }
-    #next if ($short_only && $fields[3] eq 'no');
     $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# turn off long DNA if need be
     # create a list of types and add to name if not a header
     if ($fields[0] =~ /\S/ && $fields[4] =~ /\S/) {
@@ -108,12 +151,11 @@ sub doc_print {
     }
   } 
   # set globals
+  my $db_type1 = "Sequence";
+  my $db_type2 = "sequence";
   if ($is_motif_db) {
     $db_type1 = "Motif";
     $db_type2 = "motif";
-  } else {
-    $db_type1 = "Sequence";
-    $db_type2 = "sequence";
   }
   my $tab = " ";
   my $form = "";
@@ -141,7 +183,7 @@ sub doc_print {
       $tabx3."}\n";
 
   $form .= make_form_header("$db_type1 Databases", "Documentation", $css, 0, $tab);
-  $form .= doc_start_body(\@categories, \@descriptions, 1, $tab);
+  $form .= doc_start_body($db_type1, $db_type2, \@categories, \@descriptions, 1, $tab);
   $form .= doc_add_dbs(\@DB_NAMES, 8, $tab);
   $form .= doc_finish_body(1, $tab);
   $form .= "</html>\n";
@@ -150,7 +192,7 @@ sub doc_print {
 } # doc_print
 
 sub doc_start_body {
-  my ($categories_p, $descriptions_p, $indent_lvl, $tab) = @_;
+  my ($db_type1, $db_type2, $categories_p, $descriptions_p, $indent_lvl, $tab) = @_;
 
   $indent_lvl = 0 unless $indent_lvl;
   $tab = "\t" unless $tab;
@@ -210,7 +252,7 @@ sub doc_add_dbs {
     my @extra_dbs = ();
     my $ind;
     for ($ind = 9; $ind < @fields; $ind += 2) {
-      push(@extra_dbs, @fields[$ind]);
+      push(@extra_dbs, $fields[$ind]);
     }
     if ($fields[0] !~ /\S/) {
       $fields[4] =~ s/^-+//g; $fields[4] =~ s/-+$//g;
@@ -243,7 +285,7 @@ sub doc_add_dbs {
         $content .=
             $indent.$tab."<h5 class=\"db\">Comparative database(s):</h5>\n".  
             $indent.$tab."<ul>\n";
-        foreach $db (@extra_dbs) {
+        foreach my $db (@extra_dbs) {
           $content .=
               $indent.$tab.$tab."<li>$db</li>\n";
         }
@@ -274,3 +316,103 @@ sub doc_finish_body {
 
   return($content);
 } # doc_finish_body
+
+
+sub xml_print {
+  my $catid = 0;
+  my $prev = 0;
+  print "content-type:text/xml", "\n\n";
+  print xml_dtd();
+  print "<dblist>\n";
+  for $_ (@DB_NAMES) {
+    next if (/^#/ || !/\S/);		# skip comments and blank lines
+    chomp;
+    my @fields = split(/,/);
+    #why did the skipping get removed?
+    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# turn off long DNA if need be
+    #see if it's a category
+    if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) {
+      $catid = $catid + 1; #increment the category id
+      #optionally filter to a specific category
+      next if (defined($categoryIndex) && $categoryIndex != $catid);
+      #trim the category name to remove the unneeded ---
+      $fields[4] =~ s/^-+//g; 
+      $fields[4] =~ s/-+$//g;
+      if ($prev) {
+        print "</category>\n";
+      }
+      print "<category name=\"", $fields[4], "\" >\n";
+      $prev = 1;
+    } else {
+      #optionally filter to a specific category
+      next if (defined($categoryIndex) && $categoryIndex != $catid);
+      print "<db base=\"", fix($fields[0]), "\" prot=\"", yn($fields[1]), "\" nucl=\"", yn($fields[2]);
+      print "\" short=\"", yn($fields[3]), "\" menu=\"", fix($fields[4]), "\" desc=\"", fix($fields[5]);
+      print "\" ";
+      #see if the field looks like the promoter start and end from gomo dbs
+      if ($fields[6] =~ m/^[+-]?\d+$/) {
+      	print "start=\"", fix($fields[6]), "\" end=\"", fix($fields[7]), "\" ";
+      } else {
+      	print "prot_url=\"", fix($fields[6]), "\" " if ($fields[6]);
+        print "nucl_url=\"", fix($fields[7]), "\" " if ($fields[7]);
+      }
+      print ">\n";
+      for (my $i = 8; ($i + 1) < @fields; $i += 2) {
+        print "<cmp_db base=\"", fix($fields[$i]), "\" desc=\"", fix($fields[$i+1]), "\" />\n";
+      }
+      print "</db>\n";
+    }
+  } 
+  if ($prev) {
+    print "</category>\n";
+  }
+  print "</dblist>\n";
+}
+
+sub yn {
+  my $test = shift;
+  if ($test eq 'yes') {
+    return 'y';
+  } else {
+    return 'n';
+  }
+}
+
+sub fix {
+  my $text = shift;
+  $text =~ s/&/&amp;/g;
+  $text =~ s/</&lt;/g;
+  $text =~ s/>/&gt;/g;
+  $text =~ s/"/&quot;/g;
+  return $text;
+}
+
+sub xml_dtd {
+  my ($indent_lvl, $tab) = @_;
+  $indent_lvl = 0 unless $indent_lvl;
+  $tab = "\t" unless $tab;
+  my $indent = $tab x $indent_lvl;
+  my $dtd =
+      $indent."<?xml version=\"1.0\"?>\n".
+      $indent."<!DOCTYPE dblist [\n".
+      $indent.$tab."<!ELEMENT dblist (category*)>\n".
+      $indent.$tab."<!ELEMENT category (db*)>\n".
+      $indent.$tab."<!ATTLIST category name CDATA #REQUIRED>\n".
+      $indent.$tab."<!ELEMENT db (cmp_db*)>\n".
+      $indent.$tab."<!ATTLIST db base CDATA #REQUIRED>\n".
+      $indent.$tab."<!ATTLIST db prot (y|n) #REQUIRED>\n".
+      $indent.$tab."<!ATTLIST db nucl (y|n) #REQUIRED>\n".
+      $indent.$tab."<!ATTLIST db short (y|n) #REQUIRED>\n".
+      $indent.$tab."<!ATTLIST db menu CDATA #REQUIRED>\n".
+      $indent.$tab."<!ATTLIST db desc CDATA #REQUIRED>\n".
+      $indent.$tab."<!ATTLIST db start CDATA #IMPLIED>\n".
+      $indent.$tab."<!ATTLIST db end CDATA #IMPLIED>\n".
+      $indent.$tab."<!ATTLIST db prot_url CDATA #IMPLIED>\n".
+      $indent.$tab."<!ATTLIST db nucl_url CDATA #IMPLIED>\n".
+      $indent.$tab."<!ELEMENT cmp_db (EMPTY)>\n".
+      $indent.$tab."<!ATTLIST cmp_db base CDATA #REQUIRED>\n".
+      $indent.$tab."<!ATTLIST cmp_db desc CDATA #REQUIRED>\n".
+      $indent."]>\n";
+
+  return($dtd);
+}

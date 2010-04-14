@@ -183,7 +183,7 @@ static double get_q(
   char *str_space   /* space for printing strand direction */
 );
 static LO *create_lo(
-  int name,       /* name of motif */
+  int imotif,       /* load number of motif */
   int w,        /* width of motif */
   int alen,       /* length of alphabet */
   LOGODDS logodds,      /* single-letter logodds matrix */
@@ -581,7 +581,7 @@ extern void print_results(
 */
 /**********************************************************************/
 static LO *create_lo(
-  int name,			/* name of motif */
+  int imotif,			/* index of motif */
   int w,			/* width of motif */
   int alen,			/* length of alphabet */
   LOGODDS logodds,		/* single-letter logodds matrix */
@@ -589,7 +589,7 @@ static LO *create_lo(
   double threshold		/* Bayes optimal threshold */
 )
 {
-  int i, j;
+  int i, j, len, tmp;
   LO *lo = NULL;      /* the LO structure */
 
   /* create a logodds structure */
@@ -599,7 +599,15 @@ static LO *create_lo(
   lo->alen = alen+1;      /* add 'X' column */
   lo->w = lo->ws = w;
   lo->pair = pair;
-  lo->name = name;
+  lo->imotif = imotif;
+  //convert the index into a string
+  len = 1, tmp = imotif;
+  while (tmp >= 1) { 
+    tmp /= 10;
+    ++len;
+  }
+  lo->meme_name = mymalloc(len*sizeof(char));
+  snprintf(lo->meme_name, len, "%d", imotif);
   lo->thresh = threshold;
 
   /* make a copy of the logodds matrix and scale it to [0..range] */
@@ -653,8 +661,8 @@ static void print_block_diagrams(
     char *name = s->sample_name;
     int lseq = s->length;
     char *sequence = s->seq;
-    TILING tiling = score_tile_diagram(sequence, lseq, los, nmotifs,
-      dna, stype, xlate_dna, best_motifs, TRUE, pv, m_thresh, w_thresh,
+    TILING tiling = score_tile_diagram(NULL, sequence, lseq, los, nmotifs,
+      dna, stype, FALSE, xlate_dna, best_motifs, TRUE, pv, m_thresh, w_thresh,
       use_seq_p, FALSE, NULL);
     fprintf(outfile, "%-*.*s %16.2e  %s\n", MSN, MSN, name, tiling.pv,
       tiling.diagram);
@@ -704,8 +712,8 @@ static void print_meme_scanned_sites_xml(
     int lseq = s->length;
     char *sequence = s->seq;
     TILING tiling = score_tile_diagram(
-      sequence, lseq, los, nmotifs,
-      dna, stype, xlate_dna, best_motifs, TRUE, pv, m_thresh, w_thresh,
+      NULL,sequence, lseq, los, nmotifs,
+      dna, stype, FALSE, xlate_dna, best_motifs, TRUE, pv, m_thresh, w_thresh,
       use_seq_p, FALSE, NULL
     );
     // Count the number of sites
@@ -2406,7 +2414,7 @@ static void score_sites(
     if (old_seqno != seqno) {
       BOOLEAN xlate_dna = FALSE;  /* not xlating */
       if (old_seqno >= 0) free_2array(scores, 1);
-      scores = score_sequence(stype, xlate_dna, seq, lseq, 1, &lo);
+      scores = score_sequence(stype, FALSE, xlate_dna, seq, lseq, 1, &lo);
       old_seqno = seqno;
       s->minpv = 1.0;
     }
@@ -2523,7 +2531,7 @@ static void print_site_diagrams(
     /* copy hits from s->nsites into hits array */
     for (j=0; j<s->nsites; j++) {
       int y = abs(s->sites[j]) - 1; /* position of site */
-      int m = (s->sites[j] > 0) ? los[nmotifs-1]->name : -los[nmotifs-1]->name;
+      int m = (s->sites[j] > 0) ? los[nmotifs-1]->imotif : -los[nmotifs-1]->imotif;
       hits[y] = m;      /* +/- motif */
     }
 
@@ -2570,7 +2578,7 @@ static void align_sites(
   P_PROB sites = model->maxima;   /* sites "defining" model */
   int n = model->nsites_dis;    /* number of sites */
   BOOLEAN invcomp = model->invcomp; /* use reverse complement strand, too */
-  int imotif = lo->name;    /* name of motif */
+  int imotif = lo->imotif;    /* name of motif */
   char site[MAXSITE+1], pre[10+1], post[10+1];
 
   /* print header */

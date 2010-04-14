@@ -136,6 +136,7 @@ COMMON_DOC = \
   lipo.meme.html \
   lipo.meme.stripped.txt \
   mast.html \
+	mast2txt.html \
   meme.dtd \
   meme.html \
   meme-format.html \

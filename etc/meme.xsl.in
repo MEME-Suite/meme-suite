@@ -18,7 +18,9 @@
     doctype-public="-//W3C//DTD HTML 4.01 Transitional//EN"
     doctype-system="http://www.w3.org/TR/html4/loose.dtd"
   />
-
+  <xsl:include href="meme.css.xsl"/>
+  <xsl:include href="logo.js.xsl"/>
+  <xsl:include href="block-diagram.xsl"/>
   <!-- Stylesheet processing starts here -->
   <xsl:template match="/MEME">
     <html>
@@ -49,110 +51,26 @@
       <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"/>
       <title>MEME</title>
       <style type="text/css">
-        body { font-size: 12px; font-family: Verdana, Arial, Helvetica, sans-serif;}
-
-        p.spaced { line-height: 1.8em;}
-        
-        p.pad { padding-left: 30px; padding-top: 5px; padding-bottom: 10px;}
-
-        td.jump { font-size: 13px; color: #ffffff; background-color: #00666a;
-          font-family: Georgia, "Times New Roman", Times, serif;}
-
-        a.jump { margin: 15px 0 0; font-style: normal; font-variant: small-caps;
-          font-weight: bolder; font-family: Georgia, "Times New Roman", Times, serif;}
-
-        h2.mainh {font-size: 1.5em; font-style: normal; margin: 15px 0 0;
-          font-variant: small-caps; font-family: Georgia, "Times New Roman", Times, serif;}
-
-        h2.line {border-bottom: 1px solid #CCCCCC; font-size: 1.5em; font-style: normal;
-          margin: 15px 0 0; padding-bottom: 3px; font-variant: small-caps;
-          font-family: Georgia, "Times New Roman", Times, serif;}
-
-        h4 {border-bottom: 1px solid #CCCCCC; font-size: 1.2em; font-style: normal;
-          margin: 10px 0 0; padding-bottom: 3px; font-family: Georgia, "Times New Roman", Times, serif;}
-
-        h5 {margin: 0px}
-
-        a.help { font-size: 9px; font-style: normal; text-transform: uppercase;
-          font-family: Georgia, "Times New Roman", Times, serif;}
-
-        div.pad { padding-left: 30px; padding-top: 5px; padding-bottom: 10px;}
-        
-        div.pad1 { margin: 10px 5px;}
-
-        div.pad2 { margin: 25px 5px 5px;}
-        h2.pad2 { padding: 25px 5px 5px;}
-
-        div.pad3 { padding: 5px 0px 10px 30px;}
-
-        div.box { border: 2px solid #CCCCCC; padding:10px;}
-
-        div.bar { border-left: 7px solid #00666a; padding:5px; margin-top:25px; }
-
-        div.subsection {margin:25px 0px;}
-
-        img {border:0px none;}
-
-        th.majorth {text-align:left;}
-        th.minorth {font-weight:normal; text-align:left; width:8em; padding: 3px 0px;}
-        th.actionth {font-weight:normal; text-align:left;}
-
-        .strand_name {text-align:left;}
-        .strand_side {padding:0px 10px;}
-        .strand_start {padding:0px 10px;}
-        .strand_pvalue {text-align:center; padding:0px 10px;}
-        .strand_lflank {text-align:right; padding-right:5px; font-weight:bold; font-size:large; font-family: 'Courier New', Courier, monospace; color:gray;}
-        .strand_seq {text-align:center; font-weight:bold; font-size:large; font-family: 'Courier New', Courier, monospace;}
-        .strand_rflank {text-align:left; padding-left:5px; font-weight:bold; font-size:large; font-family: 'Courier New', Courier, monospace; color:gray;}
-
-        .block_td {height:1.5em;}
-        .block_container {position:relative; width:99%; height:1.2em; padding:0px; margin:0px;}
-        .block_motif {position:absolute; z-index:3; height:1.2em; top:0em; text-align:center; vertical-align:middle; background-color:cyan;}
-        .block_rule {position:absolute; z-index:2; width:100%; height:4px; top:0.4em; left:0px; background-color:grey;}
-
-        .tic_major {position:absolute; border-left:2px solid blue; height:0.5em; top:0em;}
-        .tic_minor {position:absolute; border-left:1px solid blue; height:0.2em; top:0em;}
-        .tic_label {position:absolute; top:0.5em;  height: 1em; text-align:center; vertical-align:middle}
-
-        .explain h5 {font-size:1em; margin-left: 1em;}
-
-        div.doc {margin-left: 2em; margin-bottom: 3em;}
-        
-        div.tabArea {
-          font-size: 80%;
-          font-weight: bold;
-        }
-
-        a.tab {
-          background-color: #ddddff;
-          border: 1px solid #000000;
-          border-top-width: 0px;
-          padding: 2px 1em 2px 1em;
-          text-decoration: none;
-        }
-
-        a.tab, a.tab:visited {
-          color: #808080;
-        }
-
-        a.tab:hover {
-          background-color: #d0d0d0;
-          color: #606060;
-        }
-        a.tab.activeTab, a.tab.activeTab:hover, a.tab.activeTab:visited {
-          background-color: #f0f0f0;
-          color: #000000;
-        }
-        div.tabMain {
-          border: 1px solid #000000;
-          background-color: #ffffff;
-          padding: 5px;
-          margin-right: 5px;
-        }
+        <xsl:call-template name="meme.css" />
       </style>
 
       <script type="text/javascript">
+        <xsl:call-template name="logo.js" />
         function setup() {
+          var motif_count = <xsl:value-of select="count(/MEME/motifs/motif)"/>;
+          //create canvas logos
+          var alphabet = new Alphabet(document.getElementById("alphabet").value, document.getElementById("bgfreq").value);
+          for (var i = 1; i &lt;= motif_count; i++) {
+            var pspm = new Pspm(document.getElementById("pspm" + i).value);
+            draw_logo(pspm, alphabet, "MEME", "thumbnail_logo_" + i);
+            draw_logo(pspm, alphabet, "MEME", "logo_img_" + i);
+          <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide'">
+            var pspm_rc = pspm.copy().reverse_complement(alphabet);
+            draw_logo(pspm_rc, alphabet, "MEME", "thumbnail_logo_rc_" + i);
+            draw_logo(pspm_rc, alphabet, "MEME", "logo_rc_img_" + i);
+          </xsl:if>
+          }
+          
           //ensure radio buttons have data generated for them by fireing events
           var allInputs = document.getElementsByTagName("input");
           for (var i = 0; i &lt; allInputs.length; i++) {
@@ -167,7 +85,7 @@
           var tbl = document.getElementById("tbl_blocks_combined");
           wireUpTable(tbl, true);
           </xsl:if>
-          for (var i = 1; i &lt;= <xsl:value-of select="count(/MEME/motifs/motif)"/>; i++) {
+          for (var i = 1; i &lt;= motif_count; i++) {
             tbl = document.getElementById("tbl_sites_" + i);
             wireUpTable(tbl, false);
             tbl = document.getElementById("tbl_blocks_" + i);
@@ -301,49 +219,43 @@
             stdTab.setAttribute("class", "tab activeTab");
           }
         }
-        <!--
-        var convert_url = "@SITE_URL@/cgi-bin/convert_block.cgi";
-        function makeHttpRequest() {
-          if (window.XMLHttpRequest) {
-            // code for IE7+, Firefox, Chrome, Opera, Safari;
-            return new XMLHttpRequest();
-          } else if (window.ActiveXObject) {
-            // code for IE6, IE5
-            return new ActiveXObject("Microsoft.XMLHTTP");
-          } 
-          return null;
-        }
-        function showConvertedBlocks(motifnum, conversion) {
-          var txtarea = document.getElementById("format_display_area_" + motifnum);
-          txtarea.style.display = 'none';
-          var params = "conversion=" + conversion + "&amp;block=" + document.getElementById("blocks" + motifnum).value; 
-          var http = makeHttpRequest();
-          if (http == null) {
-            txtarea.value = "Sorry your browser doesn't support asyncronous requests so the " + conversion + " format conversion failed.";
-            txtarea.style.display = 'block';
-            return;
-          }
-          http.open("POST", convert_url, true);
-
-          http.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-          http.setRequestHeader("Content-length", params.length);
-          http.setRequestHeader("Connection", "close");
-
-          http.onreadystatechange=function() {
-            if (http.readyState == 4) {
-              if (http.status == 200) {
-                txtarea.value = xmlhttp.responseText;
-              } else {
-                txtarea.value = "Error";
-              }
-              txtarea.style.display = 'block';
-            }
-          }
-          http.send(params);
-          }
-          -->
       </script>
     </head>
+  </xsl:template>
+
+  <!-- replaces characters that might cause problems in file names, allows motif names to be used in logo file names-->
+  <xsl:template name="sanatize-text">
+    <xsl:param name="text"/>
+    <xsl:param name="pos" select="0"/>
+
+    <xsl:variable name="len" select="string-length($text)"/>
+    <xsl:choose>
+      <xsl:when test="$pos &lt; 0 or $pos &gt;= $len">
+        <xsl:value-of select="$text"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="char" select="substring($text, $pos, 1)"/>
+        <xsl:choose>
+          <xsl:when test="contains('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_', $char)">
+            <xsl:call-template name="sanatize-text">
+              <xsl:with-param name="text" select="$text"/>
+              <xsl:with-param name="pos" select="$pos + 1"/>
+            </xsl:call-template>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:variable name="text2">
+              <xsl:value-of select="substring($text, 0, $pos)"/>
+              <xsl:text>_</xsl:text>
+              <xsl:value-of select="substring($text, $pos+1)"/>
+            </xsl:variable>
+            <xsl:call-template name="sanatize-text">
+              <xsl:with-param name="text" select="$text2"/>
+              <xsl:with-param name="pos" select="$pos + 1"/>
+            </xsl:call-template>
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:template name="hidden">
@@ -354,7 +266,7 @@
     <xsl:variable name="alphabet">
       <xsl:call-template name="alphabet"/>
     </xsl:variable>
-    <input type="hidden" name="alphabet" value="{$alphabet}"/><xsl:text>&newline;</xsl:text>
+    <input type="hidden" name="alphabet" id="alphabet" value="{$alphabet}"/><xsl:text>&newline;</xsl:text>
     <input type="hidden" name="strands" value="{/MEME/model/strands}"/><xsl:text>&newline;</xsl:text>
     <xsl:variable name="bgfreq">
       <xsl:for-each select="/MEME/model/background_frequencies/alphabet_array/value">
@@ -377,24 +289,23 @@
         <xsl:value-of select="@num_sites"/><xsl:text> </xsl:text>
         <xsl:value-of select="id(@sequence_id)/@length"/><xsl:text> </xsl:text>
         <xsl:for-each select="./scanned_site">
+          <xsl:variable name="motif_num" select="count(id(@motif_id)/preceding-sibling::*) + 1" />
           <xsl:choose>
             <xsl:when test="@strand='plus'">
-              <xsl:text>+</xsl:text><xsl:value-of select="id(@motif_id)/@name"/><xsl:text> </xsl:text>
+              <xsl:text>+</xsl:text>
             </xsl:when>
             <xsl:when test="@strand='minus'">
-              <xsl:text>-</xsl:text><xsl:value-of select="id(@motif_id)/@name"/><xsl:text> </xsl:text>
+              <xsl:text>-</xsl:text>
             </xsl:when>
-            <xsl:otherwise>
-              <xsl:value-of select="id(@motif_id)/@name"/><xsl:text> </xsl:text>
-            </xsl:otherwise>
           </xsl:choose>
+          <xsl:value-of select="$motif_num"/><xsl:text> </xsl:text>
           <xsl:value-of select="@position"/><xsl:text> </xsl:text>
           <xsl:value-of select="@pvalue"/><xsl:text> </xsl:text>
         </xsl:for-each>
         <xsl:text>&newline;</xsl:text>
       </xsl:for-each>
     </xsl:variable>
-    <input type="hidden" name="bgfreq" value="{$bgfreq}"/><xsl:text>&newline;</xsl:text>
+    <input type="hidden" name="bgfreq" id="bgfreq" value="{$bgfreq}"/><xsl:text>&newline;</xsl:text>
     <input type="hidden" name="name" value="{/MEME/training_set/@datafile}"/><xsl:text>&newline;</xsl:text>
     <input type="hidden" name="combinedblock" value="{$combinedblock}"/><xsl:text>&newline;</xsl:text>
     <input type="hidden" name="nmotifs" value="{count(/MEME/motifs/motif)}"/><xsl:text>&newline;</xsl:text>
@@ -410,9 +321,14 @@
     <!-- For future reference, xml will ignore white space as long as it is not next to non-white space so
     non-whitespace data should be surrounded in <xsl:text></xsl:text> tags to split it from the whitespace-->
     <!-- construct motif block value -->
+    <xsl:variable name="sane_name">
+      <xsl:call-template name="sanatize-text">
+        <xsl:with-param name="text" select="@name"/>
+      </xsl:call-template>
+    </xsl:variable>
     <xsl:variable name="motifblock" >
       <xsl:text>&newline;</xsl:text>
-      <xsl:text>BL   MOTIF </xsl:text><xsl:value-of select="@name"/>
+      <xsl:text>BL   MOTIF </xsl:text><xsl:value-of select="$sane_name"/>
       <xsl:text> width=</xsl:text><xsl:value-of select="@width"/>
       <xsl:text> seqs=</xsl:text><xsl:value-of select="@sites"/>
       <xsl:text>&newline;</xsl:text>
@@ -504,14 +420,37 @@
           <col style="text-align: center" />
           <col style="text-align: right" />
           <col/>
+          <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide'">
+            <col/>
+          </xsl:if>
           <tbody>
             <xsl:for-each select="/MEME/motifs/motif">
-              <xsl:variable name="motif_name" select="@name" />
+              <xsl:variable name="sane_name">
+                <xsl:call-template name="sanatize-text">
+                  <xsl:with-param name="text" select="@name"/>
+                </xsl:call-template>
+              </xsl:variable>
               <tr>
-                <td><a href="#motif_{$motif_name}">Motif <xsl:value-of select="@name"/></a></td>
-                <td style="padding-left:20px"><a href="#motif_{$motif_name}"><xsl:value-of select="@e_value"/></a></td>
-                <td style="padding-left:20px"><a href="#motif_{$motif_name}"><img src="logo{$motif_name}.png"
-                      height="75" alt="Motif {$motif_name} Logo"/></a></td>
+                <td><a href="#motif_{position()}">Motif <xsl:value-of select="@name"/></a></td>
+                <td style="padding-left:20px"><a href="#motif_{position()}"><xsl:value-of select="@e_value"/></a></td>
+                <td style="padding-left:20px;">
+                  <a href="#motif_{position()}">
+                    <img style="display:block; height:75px; width:{@width*10+20}px;" 
+                      src="logo{$sane_name}.png"
+                      id="thumbnail_logo_{position()}" 
+                      alt="Motif {@name} Logo"/>
+                  </a>
+                </td>
+                <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide'">
+                  <td style="padding-left:20px;">
+                    <a href="#motif_{position()}">
+                      <img style="display:block; height:75px; width:{@width*10+20}px;" 
+                        src="logo_rc{$sane_name}.png"
+                        id="thumbnail_logo_rc_{position()}" 
+                        alt="Motif {@name} Logo"/>
+                    </a>
+                  </td>
+                </xsl:if>
               </tr>
             </xsl:for-each>
           </tbody>
@@ -525,14 +464,14 @@
           onmouseover="javascript:showDesc(this, 'overview_action_desc')" 
           onmouseout="javascript:hideDesc('overview_action_desc')"/>&nbsp;
         <a href="#MAST_doc" title="Click for more information on MAST."
-          class="help"><img src="help.gif" border="0" alt="help"/></a>
+          class="help"><div class="help"/></a>
         &nbsp;&nbsp;&nbsp;&nbsp;
         <input name="do_FIMO_all" value="FIMO" type="submit"
           title="Search sequence databases for all matches with these motifs using FIMO." 
           onmouseover="javascript:showDesc(this, 'overview_action_desc')" 
           onmouseout="javascript:hideDesc('overview_action_desc')"/>&nbsp;
         <a href="#FIMO_doc" title="Click for more information on FIMO."
-          class="help"><img src="help.gif" border="0" alt="help"/></a>
+          class="help"><div class="help"/></a>
         <xsl:choose> 
           <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
             &nbsp;&nbsp;&nbsp;&nbsp;
@@ -541,7 +480,7 @@
               onmouseover="javascript:showDesc(this, 'overview_action_desc')" 
               onmouseout="javascript:hideDesc('overview_action_desc')"/>&nbsp;
             <a href="#GOMO_doc" title="Click for more information on GOMO."
-              class="help"><img src="help.gif" border="0" alt="help"/></a>
+              class="help"><div class="help"/></a>
           </xsl:when>
         </xsl:choose>
         &nbsp;&nbsp;&nbsp;&nbsp;
@@ -551,7 +490,7 @@
           onmouseover="javascript:showDesc(this, 'overview_action_desc')" 
           onmouseout="javascript:hideDesc('overview_action_desc')"/>&nbsp;
         <a href="#BLOCKS_doc" title="Click for more information on BLOCKS."
-          class="help"><img src="help.gif" border="0" alt="help"/></a>
+          class="help"><div class="help"/></a>
         &nbsp;<span id="overview_action_desc">Mouse-over buttons for more information.</span>
       </div>
     </div>
@@ -573,27 +512,26 @@
       <xsl:call-template name="motif-actions"/>
       <xsl:call-template name="motif-formats"/>
       <xsl:call-template name="motif-sites"/>
-      <h4>Block Diagrams <a href="#diagrams_doc" class="help"><img src="help.gif" alt="help"/></a></h4>
+      <h4>Block Diagrams <a href="#diagrams_doc" class="help"><div class="help"/></a></h4>
       <xsl:call-template name="motif-block-diagrams"/>
       <xsl:call-template name="motif-time"/>
     </div>
   </xsl:template>
 
   <xsl:template name="motif-header">
-    <xsl:variable name="prev_motif" select="preceding-sibling::motif[1]/@name"/>
-    <xsl:variable name="next_motif" select="following-sibling::motif[1]/@name"/>
-    <xsl:variable name="motif" select="@name" />
+    <xsl:variable name="prev_motif" select="preceding-sibling::motif[1]"/>
+    <xsl:variable name="next_motif" select="following-sibling::motif[1]"/>
 
     <!-- There is no elegent way to remove this layout table -->
-    <a name="motif_{$motif}"/>
+    <a name="motif_{position()}"/>
     <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
       <tr>
         <td>
           <h2 class="mainh">Motif <xsl:value-of select="@name" /></h2>
         </td>
         <td align="right" valign="bottom">
-          <xsl:if test="$prev_motif"><a href="#motif_{$prev_motif}">Previous</a>&nbsp;</xsl:if>
-          <xsl:if test="$next_motif"><a href="#motif_{$next_motif}">Next</a>&nbsp;</xsl:if>
+          <xsl:if test="$prev_motif"><a href="#motif_{position()-1}">Previous</a>&nbsp;</xsl:if>
+          <xsl:if test="$next_motif"><a href="#motif_{position()+1}">Next</a>&nbsp;</xsl:if>
           <a href="#top_buttons">Top</a>
         </td>
       </tr>
@@ -602,10 +540,15 @@
 
 
   <xsl:template name="motif-logo">
+    <xsl:variable name="sane_name">
+      <xsl:call-template name="sanatize-text">
+        <xsl:with-param name="text" select="@name"/>
+      </xsl:call-template>
+    </xsl:variable>
     <table style="width:100%; background-color:#ddddff">
       <tr>
-        <th class="majorth"><h4>Summary <a href="#summary_doc"><img src="help.gif" alt="help"/></a></h4></th>
-        <th class="majorth"><h4>Sequence Logo <a href="#logo_doc"><img src="help.gif" alt="help"/></a></h4></th>
+        <th class="majorth"><h4>Summary <a href="#summary_doc"><div class="help"/></a></h4></th>
+        <th class="majorth"><h4>Sequence Logo <a href="#logo_doc"><div class="help"/></a></h4></th>
       </tr>
       <tr>
         <td style="width:15em; vertical-align:text-top;">
@@ -628,17 +571,17 @@
           <a href="javascript:showHidden('summary_extra_{position()}')" id="summary_extra_{position()}_activator">show more</a>
           <div id="summary_extra_{position()}_data" style="display:none" >
             <table style="width:100%;" cellspacing="0">
-              <tr><th colspan="2" class="minorth">Log Likelihood Ratio <a href="#llr_doc"><img src="help.gif" alt="help"/></a></th></tr>
+              <tr><th colspan="2" class="minorth">Log Likelihood Ratio <a href="#llr_doc"><div class="help"/></a></th></tr>
               <tr>
                 <td style="width:8em;">&nbsp;</td>
                 <td><xsl:value-of select="@llr"/></td>
               </tr>
-              <tr><th colspan="2" class="minorth">Information Content <a href="#ic_doc"><img src="help.gif" alt="help"/></a></th></tr>
+              <tr><th colspan="2" class="minorth">Information Content <a href="#ic_doc"><div class="help"/></a></th></tr>
               <tr>
                 <td>&nbsp;</td>
                 <td><xsl:value-of select="@ic"/>&nbsp;(bits)</td>
               </tr>
-              <tr><th colspan="2" class="minorth">Relative Entropy <a href="#re_doc"><img src="help.gif" alt="help"/></a></th></tr>
+              <tr><th colspan="2" class="minorth">Relative Entropy <a href="#re_doc"><div class="help"/></a></th></tr>
               <tr>
                 <td>&nbsp;</td>
                 <td><xsl:value-of select="@re"/>&nbsp;(bits)</td>
@@ -650,10 +593,12 @@
         <td>
 
           <div class="tabMain">
-          <img src="logo{position()}.png" style="display:block;" id="logo_img_{position()}" height="140"
+            <img src="logo{$sane_name}.png" style="display:block;" id="logo_img_{position()}" height="140" width="{@width*20+40}"
             alt="PNG LOGOS require CONVERT from ImageMagick; see MEME installation guide" />
-          <img src="logo_rc{position()}.png" style="display:none;" id="logo_rc_img_{position()}" height="140"
-            alt="PNG LOGOS require CONVERT from ImageMagick; see MEME installation guide" />
+            <xsl:if test="/MEME/training_set/alphabet/@id='nucleotide'">
+              <img src="logo_rc{$sane_name}.png" style="display:none;" id="logo_rc_img_{position()}" height="140" width="{@width*20+40}"
+                alt="PNG LOGOS require CONVERT from ImageMagick; see MEME installation guide" />
+            </xsl:if>
           </div>
           <div class="tabArea">
             <a id="logo_tab_std_{position()}" href="javascript:clickLogoTab(false,{position()})" class="tab activeTab">Standard</a>
@@ -662,7 +607,7 @@
             </xsl:if>
           </div>
           <br />
-          Download LOGO <a href="#download_doc" class="help"><img src="help.gif" border="0" alt="help"/></a>
+          Download LOGO <a href="#download_doc" class="help"><div class="help"/></a>
           &nbsp;&nbsp;
           Orientation:
           <select name="logorc_{position()}">
@@ -702,12 +647,12 @@
   </xsl:template>
 
   <xsl:template name="motif-regexp">
-    <h4>Regular expression <a href="#regular_expression_doc" class="help"><img src="help.gif" alt="help"/></a></h4>
+    <h4>Regular expression <a href="#regular_expression_doc" class="help"><div class="help"/></a></h4>
     <p class="pad"><xsl:value-of select="./regular_expression"/></p>
   </xsl:template>
 
   <xsl:template name="motif-actions">
-    <h4>Further Analysis <a href="#further_analysis_doc" class="help"><img src="help.gif" alt="help"/></a></h4>
+    <h4>Further Analysis <a href="#further_analysis_doc" class="help"><div class="help"/></a></h4>
     <div class="pad">
       Submit this motif to
       <input type="submit" name="do_MAST_{position()}" value="MAST"
@@ -715,14 +660,14 @@
         onmouseover="javascript:showDesc(this, 'motif{position()}_action_desc')" 
         onmouseout="javascript:hideDesc('motif{position()}_action_desc')"/>&nbsp;
       <a href="#MAST_doc" title="Click for more information on MAST."
-        class="help"><img src="help.gif" alt="help"/></a>
+        class="help"><div class="help"/></a>
       &nbsp;&nbsp;&nbsp;&nbsp;
       <input type="submit" name="do_FIMO_{position()}" value="FIMO"
         title="Scan sequence databases for all matches with this motif using FIMO."
         onmouseover="javascript:showDesc(this, 'motif{position()}_action_desc')" 
         onmouseout="javascript:hideDesc('motif{position()}_action_desc')"/>&nbsp;
       <a href="#FIMO_doc" title="Click for more information on FIMO." 
-        class="help"><img src="help.gif" alt="help"/></a>
+        class="help"><div class="help"/></a>
       <xsl:choose> 
         <xsl:when test="/MEME/training_set/alphabet/@id='nucleotide'">
           &nbsp;&nbsp;&nbsp;&nbsp;
@@ -731,14 +676,14 @@
             onmouseover="javascript:showDesc(this, 'motif{position()}_action_desc')" 
             onmouseout="javascript:hideDesc('motif{position()}_action_desc')"/>&nbsp;
           <a href="#TOMTOM_doc" title="Click for more information on TOMTOM."
-            class="help"><img src="help.gif" alt="help"/></a>
+            class="help"><div class="help"/></a>
           &nbsp;&nbsp;&nbsp;&nbsp;
           <input type="submit" name="do_GOMO_{position()}" value="GOMO"
             title="Find Genome Ontology terms associated with upstream regions matching this motif using GOMO."
             onmouseover="javascript:showDesc(this, 'motif{position()}_action_desc')" 
             onmouseout="javascript:hideDesc('motif{position()}_action_desc')"/>&nbsp;
           <a href="#GOMO_doc" title="Click for more information on GOMO."
-            class="help"><img src="help.gif" alt="help"/></a>
+            class="help"><div class="help"/></a>
         </xsl:when>
       </xsl:choose>
       &nbsp;&nbsp;&nbsp;&nbsp;
@@ -748,34 +693,34 @@
         onmouseover="javascript:showDesc(this, 'motif{position()}_action_desc')" 
         onmouseout="javascript:hideDesc('motif{position()}_action_desc')"/>&nbsp;
       <a href="#BLOCKS_doc" title="Click for more information on BLOCKS."
-        class="help"><img src="help.gif" alt="help"/></a>
+        class="help"><div class="help"/></a>
       &nbsp;<span id="motif{position()}_action_desc">Mouse-over buttons for more information.</span>
     </div>
   </xsl:template>
   
   <xsl:template name="motif-formats">
-    <h4>Data Formats <a href="#formats_doc" class="help"><img src="help.gif" alt="help"/></a></h4>
+    <h4>Data Formats <a href="#formats_doc" class="help"><div class="help"/></a></h4>
     <div class="pad">
       View the motif in 
       <input name="format_display_{position()}" type="radio" onclick="javascript:showEmbededFormat({position()}, 'pspm')" />PSPM Format&nbsp;
       <a href="#format_PSPM_doc" title="Click for more information on PSPMs."
-        class="help"><img src="help.gif" border="0" alt="help"/></a>
+        class="help"><div class="help"/></a>
       &nbsp;&nbsp;&nbsp;&nbsp;
       <input name="format_display_{position()}" type="radio" onclick="javascript:showEmbededFormat({position()}, 'pssm')" />PSSM Format&nbsp;
       <a href="#format_PSSM_doc" title="Click for more information on PSSMs."
-        class="help"><img src="help.gif" border="0" alt="help"/></a>
+        class="help"><div class="help"/></a>
       &nbsp;&nbsp;&nbsp;&nbsp;
       <input name="format_display_{position()}" type="radio" onclick="javascript:showEmbededFormat({position()}, 'blocks')" />BLOCKS Format&nbsp;
       <a href="#format_BLOCKS_doc" title="Click for more information on BLOCKS format."
-        class="help"><img src="help.gif" border="0" alt="help"/></a>
+        class="help"><div class="help"/></a>
       &nbsp;&nbsp;&nbsp;&nbsp;
       <input name="format_display_{position()}" type="radio" onclick="javascript:showFasta({position()})" />FASTA Format&nbsp;
       <a href="#format_FASTA_doc" title="Click for more information on FASTA format."
-        class="help"><img src="help.gif" border="0" alt="help"/></a>
+        class="help"><div class="help"/></a>
       &nbsp;&nbsp;&nbsp;&nbsp;
       <input name="format_display_{position()}" type="radio" onclick="javascript:showRaw({position()})" />Raw Format&nbsp;
       <a href="#format_raw_doc" title="Click for more information on raw format."
-        class="help"><img src="help.gif" border="0" alt="help"/></a>
+        class="help"><div class="help"/></a>
       &nbsp;&nbsp;&nbsp;&nbsp;
       or
       <input name="format_display_{position()}" type="radio" onclick="javascript:hideFormat({position()})" checked="checked"/>Hide<br />
@@ -785,7 +730,7 @@
   </xsl:template>
 
   <xsl:template name="motif-sites">
-    <h4>Sites <a href="#sites_doc" class="help"><img src="help.gif" alt="help"/></a></h4>
+    <h4>Sites <a href="#sites_doc" class="help"><div class="help"/></a></h4>
     <div class="pad">
       <p>Click on any row to highlight sequence in all motifs.</p>
       <table id="tbl_sites_{position()}" cellpadding="0.5cm">
@@ -806,7 +751,7 @@
             </xsl:if>
             <th>Start</th>
             <th><i>p</i>-value</th>
-            <th colspan="3">Sites <a href="#sites_doc" class="help"><img src="help.gif" alt="help"/></a></th>
+            <th colspan="3">Sites <a href="#sites_doc" class="help"><div class="help"/></a></th>
           </tr>
         </thead>
         <tbody>
@@ -837,6 +782,7 @@
 
   <xsl:template name="motif-block-diagrams">
     <xsl:param name="all_sites" select="contributing_sites/contributing_site" />
+    <xsl:variable name="motif_index" select="position()"/>
     <xsl:variable name="max_seq_len_options">
       <xsl:for-each select="/MEME/training_set/sequence">
         <xsl:sort data-type="number" order="descending" select="@length"/>
@@ -847,8 +793,16 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:variable name="max_seq_len" select="substring-before($max_seq_len_options, ' ')"/>
+    <xsl:variable name="max_log_pvalue">
+      <xsl:call-template name="ln-approx">
+        <xsl:with-param name="base" select="0.0000000001"/>
+      </xsl:call-template>
+    </xsl:variable>
     <div class="pad">
-      <p>Click on any row to highlight sequence in all motifs.</p>
+      <p>
+        The height of the motif "block" is proportional to -log(p-value), truncated at the height for a motif with a p-value of 1e-10.<br />
+        Click on any row to highlight sequence in all motifs. Mouse over the center of the motif blocks to see more information.
+      </p>
       <table id="tbl_blocks_{position()}" style="width:100%;" border="0">
         <col style="width:10em;" />
         <col style="width:5em;" />
@@ -878,15 +832,22 @@
               </td>
               <td class="block_td">
                 <div class="block_container" >
+                  <xsl:if test="/MEME/model/strands='both'">
+                    <div class="block_plus_sym" >+</div>
+                    <div class="block_minus_sym" >-</div>
+                  </xsl:if>
                   <div class="block_rule" style="width:{$seq_fract}%"></div>
                   <xsl:for-each select="$sites">
                     <xsl:sort data-type="number" order="ascending" select="@position"/>
                     <xsl:call-template name="site">
                       <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
+                      <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
                       <xsl:with-param name="position" select="@position"/>
                       <xsl:with-param name="width" select="../../@width"/>
-                      <xsl:with-param name="index" select="../../@name"/>
+                      <xsl:with-param name="index" select="$motif_index"/>
                       <xsl:with-param name="strand" select="@strand"/>
+                      <xsl:with-param name="pvalue" select="@pvalue"/>
+                      <xsl:with-param name="name" select="../../@name"/>
                     </xsl:call-template>
                   </xsl:for-each>
                 </div>
@@ -909,6 +870,29 @@
     </div>
   </xsl:template>
 
+  <xsl:template name="block-diagrams-legend">
+    <div style="text-align:right">
+      <xsl:for-each select="/MEME/motifs/motif">
+        <xsl:variable name="motif_colour">
+          <xsl:call-template name="pick_color">
+            <xsl:with-param name="index" select="position()"/>
+          </xsl:call-template>
+        </xsl:variable>
+        <xsl:variable name="motif_border">
+          <xsl:call-template name="pick_border">
+            <xsl:with-param name="index" select="position()"/>
+          </xsl:call-template>
+        </xsl:variable>
+        <table style="display:inline; padding:5px;">
+        <tr>
+          <td><div style="width: 20px; height: 20px; background-color:{$motif_colour}; border: {$motif_border}"></div></td>
+          <td>Motif <xsl:value-of select="@name" /></td>
+        </tr>
+        </table>
+      </xsl:for-each>
+    </div>
+  </xsl:template>
+
   <xsl:template name="combined-block-diagrams">
     <xsl:variable name="max_seq_len_options">
       <xsl:for-each select="/MEME/training_set/sequence">
@@ -920,12 +904,19 @@
       </xsl:for-each>
     </xsl:variable>
     <xsl:variable name="max_seq_len" select="substring-before($max_seq_len_options, ' ')"/>
+    <xsl:variable name="max_log_pvalue">
+      <xsl:call-template name="ln-approx">
+        <xsl:with-param name="base" select="0.0000000001"/>
+      </xsl:call-template>
+    </xsl:variable>
     <div class="pad">
       <p>
         Non-overlapping sites with a <i>p</i>-value better than<xsl:text> </xsl:text>
-        <xsl:value-of select="/MEME/scanned_sites_summary/@p_thresh"/>.
-        Click on any row to highlight sequence in all motifs.
+        <xsl:value-of select="/MEME/scanned_sites_summary/@p_thresh"/>.<br />
+        The height of the motif "block" is proportional to -log(p-value), truncated at the height for a motif with a p-value of 1e-10.<br />
+        Click on any row to highlight sequence in all motifs. The motif blocks have tool tips with more information.
       </p>
+      <xsl:call-template name="block-diagrams-legend" />
       <table id="tbl_blocks_combined" style="width:100%;" border="0">
         <col style="width:10em;" />
         <col style="width:5em;" />
@@ -950,16 +941,23 @@
               <td class="block_td">
                 <div class="block_container" >
                   <div class="block_rule" style="width:{$seq_fract}%"></div>
+                  <xsl:if test="/MEME/model/strands='both'">
+                    <div class="block_plus_sym" >+</div>
+                    <div class="block_minus_sym" >-</div>
+                  </xsl:if>
                   <xsl:for-each select="$sites">
                     <xsl:sort data-type="number" order="ascending" select="@position"/>
                     <xsl:variable name="site_motif_id" select="@motif_id"/>
                     <xsl:variable name="site_motif" select="/MEME/motifs/motif[@id = $site_motif_id]"/>
                     <xsl:call-template name="site">
                       <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
+                      <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
                       <xsl:with-param name="position" select="@position"/>
                       <xsl:with-param name="width" select="$site_motif/@width"/>
-                      <xsl:with-param name="index" select="$site_motif/@name"/>
+                      <xsl:with-param name="index" select="count($site_motif/preceding-sibling::*) + 1"/>
                       <xsl:with-param name="strand" select="@strand"/>
+                      <xsl:with-param name="pvalue" select="@pvalue"/>
+                      <xsl:with-param name="name" select="$site_motif/@name"/>
                     </xsl:call-template>
                   </xsl:for-each>
                 </div>
@@ -979,119 +977,8 @@
           </tr>
         </tbody>
       </table>
+      <xsl:call-template name="block-diagrams-legend" />
     </div>
-  </xsl:template>
-
-  <xsl:template name="site">
-    <xsl:param name="max_seq_len"/>
-    <xsl:param name="position"/>
-    <xsl:param name="width"/>
-    <xsl:param name="index"/>
-    <xsl:param name="strand"/>
-    <xsl:variable name="motif_fract" select="($width div $max_seq_len) * 100" />
-    <xsl:variable name="offset_fract" select="($position div $max_seq_len) * 100" />
-    <xsl:variable name="motif_color">
-      <xsl:call-template name="pick_color">
-        <xsl:with-param name="index" select="$index"/>
-      </xsl:call-template>
-    </xsl:variable>
-    <xsl:variable name="font_color">
-      <xsl:call-template name="pick_font_color">
-        <xsl:with-param name="index" select="$index"/>
-      </xsl:call-template>
-    </xsl:variable>
-    <xsl:variable name="strand_type">
-      <xsl:choose>
-        <xsl:when test="$strand='plus'">
-          <xsl:text>+</xsl:text>
-        </xsl:when>
-        <xsl:when test="$strand='minus'">
-          <xsl:text>-</xsl:text>
-        </xsl:when>
-      </xsl:choose>
-    </xsl:variable>
-    <div class="block_motif" style="left:{$offset_fract}%; width:{$motif_fract}%; color:{$font_color}; background-color:{$motif_color}">
-      <xsl:value-of select="$strand_type"/><xsl:value-of select="$index"/>
-    </div>
-  </xsl:template>
-
-  <xsl:template name="ruler-tic">
-    <xsl:param name="pos" select="0" />   <!-- the position to put the next tic -->
-    <xsl:param name="step" select="20" /> <!-- the step to increment between tics -->
-    <xsl:param name="max" />              <!-- the maximum value on the ruler -->
-    <xsl:param name="period" select="5" /><!-- the number of minor tics between major tics -->
-    <xsl:param name="cycle" select="0" /> <!-- the current position in the cycle of major/minor tics this is always a mod of peroid -->
-
-    <xsl:variable name="fract" select="($pos div $max) * 100" />
-    <xsl:variable name="label-len" select="string-length($pos)" />
-    <xsl:variable name="label-offset" select="$label-len div 2" />
-
-    <xsl:choose>
-      <xsl:when test="$cycle = 0">
-        <div class="tic_major" style="left:{$fract}%">
-          <div class="tic_label" style="left:-{$label-offset}em; width:{$label-len}em;">
-            <xsl:value-of select="$pos"/>
-          </div>
-        </div>
-      </xsl:when>
-      <xsl:otherwise>
-        <div class="tic_minor" style="left:{$fract}%;"/>
-      </xsl:otherwise>
-    </xsl:choose>
-
-    <xsl:if test="($pos + $step) &lt;= $max">
-      <xsl:call-template name="ruler-tic">
-        <xsl:with-param name="pos" select="$pos + $step" />   
-        <xsl:with-param name="step" select="$step" /> 
-        <xsl:with-param name="period" select="$period" />
-        <xsl:with-param name="cycle" select="($cycle + 1) mod $period" /> 
-        <xsl:with-param name="max" select="$max" />
-      </xsl:call-template>
-    </xsl:if>
-  </xsl:template>
-
-  <xsl:template name="pick_color">
-    <xsl:param name="index" select="1"/>
-    <xsl:choose>
-      <xsl:when test="($index mod 16) = 1">aqua</xsl:when>
-      <xsl:when test="($index mod 16) = 2">blue</xsl:when>
-      <xsl:when test="($index mod 16) = 3">red</xsl:when>
-      <xsl:when test="($index mod 16) = 4">fuchsia</xsl:when>
-      <xsl:when test="($index mod 16) = 5">yellow</xsl:when>
-      <xsl:when test="($index mod 16) = 6">lime</xsl:when>
-      <xsl:when test="($index mod 16) = 7">teal</xsl:when>
-      <xsl:when test="($index mod 16) = 8">#444444</xsl:when>
-      <xsl:when test="($index mod 16) = 9">green</xsl:when>
-      <xsl:when test="($index mod 16) = 10">silver</xsl:when>
-      <xsl:when test="($index mod 16) = 11">purple</xsl:when>
-      <xsl:when test="($index mod 16) = 12">olive</xsl:when>
-      <xsl:when test="($index mod 16) = 13">navy</xsl:when>
-      <xsl:when test="($index mod 16) = 14">maroon</xsl:when>
-      <xsl:when test="($index mod 16) = 15">black</xsl:when>
-      <xsl:when test="($index mod 16) = 0">white</xsl:when>
-    </xsl:choose>
-  </xsl:template>
-
-  <xsl:template name="pick_font_color">
-    <xsl:param name="index" select="1"/>
-    <xsl:choose>
-      <xsl:when test="($index mod 16) = 1">black</xsl:when>
-      <xsl:when test="($index mod 16) = 2">white</xsl:when>
-      <xsl:when test="($index mod 16) = 3">black</xsl:when>
-      <xsl:when test="($index mod 16) = 4">black</xsl:when>
-      <xsl:when test="($index mod 16) = 5">black</xsl:when>
-      <xsl:when test="($index mod 16) = 6">black</xsl:when>
-      <xsl:when test="($index mod 16) = 7">white</xsl:when>
-      <xsl:when test="($index mod 16) = 8">white</xsl:when>
-      <xsl:when test="($index mod 16) = 9">black</xsl:when>
-      <xsl:when test="($index mod 16) = 10">black</xsl:when>
-      <xsl:when test="($index mod 16) = 11">white</xsl:when>
-      <xsl:when test="($index mod 16) = 12">white</xsl:when>
-      <xsl:when test="($index mod 16) = 13">white</xsl:when>
-      <xsl:when test="($index mod 16) = 14">white</xsl:when>
-      <xsl:when test="($index mod 16) = 15">white</xsl:when>
-      <xsl:when test="($index mod 16) = 0">black</xsl:when>
-    </xsl:choose>
   </xsl:template>
 
   <xsl:template name="motif-time">
@@ -1113,7 +1000,7 @@
         </tr>
       </table>
       <div class="box">
-        <h4>Combined Block Diagrams <a href="#combined_doc" class="help"><img src="help.gif" alt="help"/></a></h4>
+        <h4>Combined Block Diagrams <a href="#combined_doc" class="help"><div class="help"/></a></h4>
         <xsl:call-template name="combined-block-diagrams"/>
       </div>
   </xsl:if>
@@ -1186,9 +1073,9 @@
     </div>
   </xsl:template>
 
+  <!-- prints the training set in the specified number of columns -->
   <xsl:template name="trainingset">
     <xsl:param name="cols" select="3" />
-
     <table>
       <xsl:call-template name="ts1">
         <xsl:with-param name="times" select="$cols"/>
@@ -1202,6 +1089,7 @@
 
   </xsl:template>
 
+  <!-- training set helper function, makes col tags -->
   <xsl:template name="ts1">
     <xsl:param name="times"/>
     <xsl:if test="$times &gt; 0">
@@ -1212,19 +1100,20 @@
     </xsl:if>
   </xsl:template>
 
+  <!-- training set helper function 2 -->
   <xsl:template name="ts2">
     <xsl:param name="index" select="0"/>
     <xsl:param name="count"/>
     <xsl:if test="$index &lt; $count">
       <td>
-        <table>
+        <table class="trainingset">
           <col />
           <col />
           <col />
           <tr>
-            <th style="border-bottom: thin dashed black; font-weight:normal; padding:0px 10px;">Sequence name</th>
-            <th style="border-bottom: thin dashed black; font-weight:normal; padding:0px 10px;">Weighting</th>
-            <th style="border-bottom: thin dashed black; font-weight:normal; padding:0px 10px;">Length</th>
+            <th>Sequence name</th>
+            <th>Weighting</th>
+            <th>Length</th>
           </tr>
           <xsl:for-each select="/MEME/training_set/sequence[(position() - 1) mod $count = $index]">
             <tr>
@@ -1242,18 +1131,15 @@
     </xsl:if>
   </xsl:template>
 
-  <xsl:template name="model">
-  </xsl:template>
-
+  <!-- concatenates the symbols of the alphabet into a single string. -->
   <xsl:template name="alphabet">
-    <!-- This template concatenates the symbols of the alphabet into a single string. -->
     <xsl:for-each select="/MEME/training_set/alphabet/letter">
       <xsl:value-of select="@symbol"/>
     </xsl:for-each>
   </xsl:template>
 
+  <!-- prints the HTML for color-coded alphabet symbols for a motif site. -->
   <xsl:template match="site">
-    <!-- This template prints the HTML for color-coded alphabet symbols for a motif site. -->
     <xsl:for-each select="./letter_ref">
       <xsl:call-template name="letter_ref"/>
     </xsl:for-each>
@@ -1456,6 +1342,19 @@
             <a href="#download_doc">Download LOGO</a>.
             The MEME LOGOs without small sample correction are similarly available.
             Error bars are included in the LOGOs with small-sample correction.
+          </p>
+          <p>
+            Modern web browsers supporting the canvas element and it's text manipulation functions as described in the 
+            html 5 standard, can render the sequence LOGOs without needing the images. The browsers which work with this
+            feature are:
+          </p>
+            <ul>
+              <li>Firefox 3.5 and above</li>
+              <li>Safari 4 and above</li>
+              <li>Google Chrome 4 and above</li>
+            </ul>
+          <p>
+            Unfortunately Internet Explorer 8 does not support any html 5 features.          
           </p>
           <p>          
             The information content of each motif position is computed as described in the paper by Schneider and Stephens, 

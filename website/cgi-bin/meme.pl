@@ -353,7 +353,7 @@ sub check_params {
   # get the chosen background model name (from menu)
     #my $short_dna_only = 1;     #  short sequence dbs only
     #($db, $bfile_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $bfile_menu_name, $bfile_long_name, $bfile_descr) =
-   #   get_db_name($alphabet, $upload_bfile_name, 0, $short_dna_only, @bfile);
+   #   get_db_name($alphabet, $upload_bfile_name, $MAX_UPLOAD_SIZE, 0, $short_dna_only, @bfile);
 
   # check that TCM specified if only one sequence
   if (($num == 1) && !($dist eq "tcm")) {

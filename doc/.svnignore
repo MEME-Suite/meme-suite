@@ -2,6 +2,7 @@
 Makefile
 Makefile.in
 .svnignore.old
+ama.html
 alphtype.html
 beadstring.html
 ceqlogo.html
@@ -13,12 +14,16 @@ fimo.html
 fitevd.html
 gendb.html
 getsize.html
+gomo.html
 log-hmm.html
+mcast.html
 mhmm.html
 mhmme.html
 mhmms.html
 miao.html
+modified-template-footer.js
 motiph.html
+psp-gen.html
 readseq.html
 reconcile-tree-alignment.html
 reduce-alignment.html

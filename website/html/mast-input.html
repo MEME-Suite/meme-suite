@@ -46,7 +46,7 @@
             use motifs from another source it must be first converted to a 
             compatble <a href="doc/meme-format.html" >format</a>. A "browse" button is
             provided by MAST to help you locate the motif file you wish to use.
-            <li><b><a name="strands">treatment of reverse complement strands</a></b><br />
+            <li><a name="strands"></a><b>treatment of reverse complement strands</b><br />
             MAST can automatically generate the reverse complement strand for
             each <b>nucleotide</b> sequence in the database and treat it in
             three different ways. ("Given strand" refers to the sequence as it
@@ -62,8 +62,9 @@
             database MAST is searching.)</li>
             <li><b>treat as separate sequence</b><br />
             MAST to search for motifs in both the given strand and its reverse
-            complement, treating them as two, independent sequences. The
-            results are displayed separately for the two strands, as though
+            complement, treating them as two, independent sequences. As of version
+            4.3.2 the results are displayed together in the html though in previous
+            versions the results were displayed separately for the two strands, as though
             both had occurred in the database.</li>
             <li><b>none</b><br />
             MAST searches only the given strand of each sequence in the
@@ -71,7 +72,7 @@
             </ol>
             <b>Note</b>: this field has no effect when the database contains
             protein sequences. <a name="use_seq_comp"></a></li>
-            <li><b>use individual sequence compostion in <i>E</i>-and
+            <li><b>use individual sequence composition in <i>E</i>-and
             <i>p</i>-value</b> calculation<br />
             This option can improve search selectivity when erroneous matches
             are due to <b>biased sequence composition</b>. MAST normally

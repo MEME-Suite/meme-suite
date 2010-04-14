@@ -224,7 +224,7 @@ sub check_params {
     my $short_dna_only = 0;	# gomo scan long DNA
     ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, 
         $short_seqs, $db_menu_name, $db_long_name, $db_descr, $local_extra_dbs) =
-        get_db_name($motif_alphabet, $upload_db_name, $translate_dna, $short_dna_only, @database);
+        get_db_name($motif_alphabet, $upload_db_name, $MAX_UPLOAD_SIZE, $translate_dna, $short_dna_only, @database);
     if ($is_multispecies) {
       @extra_dbs = @$local_extra_dbs;
     } else {

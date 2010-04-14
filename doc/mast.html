@@ -6,55 +6,89 @@
     <title>MAST: Motif Alignment and Search Tool</title>
     <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
     <link rel="icon" type="image/png" href="../images/memesuite_icon.png">
+    <style type="text/css">
+      span.var {
+        color:#708090;
+      }
+      td.high {
+        background-color:#FFFACD;
+      }
+      span.L_A {
+        color:red;
+      }
+      span.L_C {
+        color:blue;
+      }
+      span.L_G {
+        color:orange;
+      }
+      span.L_T {
+        color:green;
+      }
+    </style>
   </head>
   <body>
     <div id="main">
       <script src="./meme-suite-logo.js" type="text/javascript">></script>
       <h1>MAST: Motif Alignment and Search Tool</h1>
-      <h2>USAGE:</h2>
-      <pre>
-        mast &lt;motif file&gt; &lt;sequence file&gt; [options]
-
-        &lt;motif file&gt; 	file containing motifs to use; normally a MEME <a href="meme-format.html">output file</a>
-        &lt;sequence file&gt;	search sequences in FASTA-formatted &lt;database&gt; with motifs;
-        [-text]		output in text (ASCII) format;
-            		(default: hypertext (HTML) format)
-        [-bfile &lt;file&gt;]	read background frequencies from &lt;file&gt;
-        ==================WHICH MOTIFS TO USE===================================
-        [-remcorr]	remove highly correlated motifs from query
-        [-m &lt;m&gt;]+	use only motif(s) number &lt;m&gt; (overrides -mev)
-        [-c &lt;count&gt;]	only use the first &lt;count&gt; motifs or all 
-        		motifs when &lt;count&gt; is zero (default: 0)
-        [-mev &lt;mev&gt;]	use only motifs with <i>E</i>-values less than &lt;mev&gt;
-        [-diag &lt;diag&gt;]	nominal order and spacing of motifs
-        ==================DNA-ONLY OPTIONS======================================
-        [-norc]		do not score reverse complement DNA strand
-        [-sep]		score reverse complement DNA strand as a 
-        		separate sequence
-        [-dna]		translate DNA sequences to protein
-        [-comp]		adjust <i>p</i>-values and <i>E</i>-values for sequence composition
-        ==================WHICH RESULTS TO PRINT================================
-        [-ev &lt;ev&gt;]	print results for sequences with <i>E</i>-value &lt; &lt;ev&gt;
-        		(default: 10)
-        [-rank &lt;rank&gt;]	print results starting with &lt;rank&gt; best (default: 1)
-        [-smax &lt;smax&gt;]	print results for no more than &lt;smax&gt; 
-        		sequences (default: all)
-        [-brief]	brief output--do not print documentation
-        [-b]		print only sections I and II
-        [-hit_list]	print machine-readable list of all hits only; 
-        		implies -text overrides -seqp
-        ==================APPEARANCE OF BLOCK DIAGRAMS==========================
-        [-mt &lt;mt&gt;]	show motif matches with <i>p</i>-value &lt; mt (default: 0.0001)
-        [-w]		show weak matches (mt&lt;<i>p</i>-value&lt;mt*10) in angle brackets
-        [-best]		include only the best motif in diagrams
-        [-seqp]		use SEQUENCE <i>p</i>-values for motif thresholds
-        		(default: use POSITION <i>p</i>-values)
-        ==================MISCELLANEOUS=========================================
-        [-mf &lt;mf&gt;]	print &lt;mf&gt; as motif file name
-        [-df &lt;df&gt;]	print &lt;df&gt; as database name
-        [-minseqs &lt;ms&gt;] lower bound on number of sequences in db
-        [-nostatus]	do not print progress report
-      </pre>
+      <h2>Usage</h2>
+      <p>mast &lt;motif file&gt; &lt;sequence file&gt; [options]</p>
+      <table>
+        <thead>
+          <colgroup>
+            <col />
+          </colgroup>
+          <colgroup style="width:25em">
+            <col/>
+          </colgroup>
+        </thead>
+        <tr><th colspan="2">Inputs</th></tr>
+        <tr><td><span class="var">&lt;motif file&gt;</span></td>
+          <td>file containing motifs to use; normally a MEME <a href="meme-format.html">output file</a></td></tr>
+        <tr><td><span class="var">&lt;sequence file&gt;</span></td><td>search sequences in FASTA-formatted database with motifs;</td></tr>
+        <tr><td>[-bfile <span class="var">&lt;file&gt;</span>]</td><td>read background frequencies from <span class="var">&lt;file&gt;</span></td></tr>
+        <tr><td>[-dblist]</td><td>read the <span class="var">&lt;sequence file&gt;</span> as 
+            a <a href="#dblist">list of FASTA-formatted databases</a></td></tr>
+        <tr><th colspan="2">Outputs</th></tr>
+        <tr><td>[-o <span class="var">&lt;dir&gt;</span>]</td><td>directory to output mast results; directory must not exist</td></tr>
+        <tr><td>[-oc <span class="var">&lt;dir&gt;</span>]</td><td>directory to output mast results with overwriting allowed</td></tr>
+        <tr><td>[-hit_list]</td><td>print a machine-readable list of all hits only; outputs to standard out and overrides -seqp</td></tr>
+        <tr><th colspan="2">Which Motifs To Use</th></tr>
+        <tr><td>[-remcorr]</td><td>remove highly correlated motifs from query</td></tr>
+        <tr><td>[-m <span class="var">&lt;m&gt;</span>]+</td><td>use only motif number <span class="var">&lt;m&gt;</span> 
+            (overrides -mev); this can be repeated to select multiple motifs</td></tr>
+        <tr><td>[-c <span class="var">&lt;count&gt;</span>]</td><td>only use the first <span class="var">&lt;count&gt;</span> 
+            motifs or all motifs when <span class="var">&lt;count&gt;</span> is zero (default: 0)</td></tr>
+        <tr><td>[-mev <span class="var">&lt;mev&gt;</span>]</td><td>use only motifs with <i>E</i>-values less than 
+            <span class="var">&lt;mev&gt;</span></td></tr>
+        <tr><td>[-diag <span class="var">&lt;diag&gt;</span>]</td><td>nominal order and spacing of motifs is 
+            specified by <span class="var">&lt;diag&gt;</span> which is a block diagram</td></tr>
+        <tr><th colspan="2">DNA-Only Options</th></tr>
+        <tr><td>[-norc]</td><td>do not score reverse complement DNA strand</td></tr>
+        <tr><td>[-sep]</td><td>score reverse complement DNA strand as a separate sequence</td></tr>
+        <tr><td>[-dna]</td><td>translate DNA sequences to protein; motifs must be protein; sequences must be DNA</td></tr>
+        <tr><td>[-comp]</td><td>adjust <i>p</i>-values and <i>E</i>-values for sequence composition</td></tr>
+        <tr><th colspan="2">Which Results To Print</th></tr>
+        <tr><td>[-ev <span class="var">&lt;ev&gt;</span>]</td><td>print results for sequences with 
+            <i>E</i>-value &lt; <span class="var">&lt;ev&gt;</span> (default: 10)</td></tr>
+        <tr><th colspan="2">Appearance Of Block Diagrams</th></tr>
+        <tr><td>[-mt <span class="var">&lt;mt&gt;</span>]</td><td>show motif matches with 
+            <i>p</i>-value &lt; <span class="var">&lt;mt&gt;</span> (default: 0.0001)</td></tr>
+        <tr><td>[-w]</td><td>show weak matches (<span class="var">&lt;mt&gt;</span> &lt; <i>p</i>-value &lt; 
+            <span class="var">&lt;mt&gt;</span>*10) in angle brackets in the hit list or when the xml is converted to text</td></tr>
+        <tr><td>[-best]</td><td>include only the best motif hits in -hit_list diagrams</td></tr>
+        <tr><td>[-seqp]</td><td>use SEQUENCE <i>p</i>-values for motif thresholds (default: use POSITION <i>p</i>-values)</td></tr>
+        <tr><th colspan="2">Miscellaneous</th></tr>
+        <tr><td>[-mf <span class="var">&lt;mf&gt;</span>]</td><td>in results use <span class="var">&lt;mf&gt;</span> as motif file name</td></tr>
+        <tr><td>[-df <span class="var">&lt;df&gt;</span>]</td><td>in results use <span class="var">&lt;df&gt;</span> 
+            as database name (ignored when -dblist)</td></tr>
+        <tr><td>[-dl <span class="var">&lt;dl&gt;</span>]</td><td>in results use <span class="var">&lt;dl&gt;</span> as link to search sequence names; 
+            token SEQUENCEID is replaced with the FASTA sequence ID; ignored when -dblist;</td>
+        </tr>
+        <tr><td>[-minseqs <span class="var">&lt;ms&gt;</span>]</td><td>lower bound on number of sequences in db</td></tr>
+        <tr><td>[-nostatus]</td><td>do not print progress report</td></tr>
+        <tr><td>[-nohtml]</td><td>do not create html output</td></tr>
+      </table>
       <p>
       MAST is a tool for searching biological sequence databases for sequences
       that contain one or more of a group of known motifs. 
@@ -72,6 +106,14 @@
       and searches a sequence database that you select for sequences that match
       the motifs. The motif file can be the output of the MEME motif discovery tool 
       or any file in the appropriate format. 
+      </p>
+      <p>
+      MAST outputs an xml file which can then be converted into html or text format.
+      The xml file is designed for machine processing and the html file is designed
+      for human viewing. The text format is available for backwards compatibility 
+      though due to design decisions made to optimise the xml for html generation 
+      the output for separate scoring mode is not identical and some options were 
+      removed.
       </p>
       <p>
       MAST outputs three things: 
@@ -93,26 +135,26 @@
       sequence. 
       </p>
       <p>
-      MAST outputs a file containing:
+      MAST generates a human readable file from the xml output containing:
       </p>
       <ul>
       <li>the version of MAST and the date it was built,</li>
       <li>the reference to cite if you use MAST in your research,</li>
-      <li>a description of the database and motifs used in the search,</li> 
+      <li>a description of the databases and motifs used in the search,</li> 
       <li>an explanation of the result,</li>
-      <li>high-scoring sequences--sequences matching the group of motifs
+      <li>the sequences identifier and score sorted by score matching the group of motifs
       above a stated level of statistical significance,</li>
       <li>motif diagrams showing the order and spacing of occurrences of the
-      motifs in the high-scoring sequences and,</li>
+      motifs in the significant sequences and,</li>
       <li>annotated sequences showing the positions and <i>p</i>-values of all motif
       occurrences in each of the high-scoring sequences.</li>
       </ul>
       <p>
-      Each section of the results file contains an explanation of how to interpret
-      them, except for the first section.  That section lists each motif along
-      with the sequence that would achieve the best possible match score.  In order
-      to avoid biased scores when multiple motif scores are combined, 
-      MAST also computes the pairwise correlations between
+      The html version is the recommended version for human reading and has all 
+      sections documented however the text version has no documentation for the first section.  
+      That section lists each motif along with the sequence that would achieve the 
+      best possible match score.  In order to avoid biased scores when multiple motif 
+      scores are combined, MAST also computes the pairwise correlations between
       each pair of motifs.  The correlation between two motifs is the maximum sum of
       Pearson's correlation coefficients for aligned columns divided
       by the width of the shorter motif.  The maximum is found by trying all alignments 
@@ -128,42 +170,27 @@
       the sequence is 
       </p>
       <pre>
-       TAATGTTGGTGCTGGTTTTTGTGGCATCGGGCGAGAATAGCGC
+       <span style="color:gray;">TAA</span><span class="L_T">T</span><span class="L_G">G</span><span class="L_T">T</span><span class="L_T">T</span><span class="L_G">G</span><span class="L_G">G</span><span class="L_T">T</span><span class="L_G">G</span><span style="color:gray;">CTGGTTTTTGTGGCATCGGGCGAGAATAGCGC</span>
           ========
       </pre>
       <p>
       and the motif is represented by the position-dependent scoring matrix (where
       each row of the matrix corresponds to a position in the motif) 
       </p>
-      <!--
       <table>
         <tr>
-          <th>Position</th><th>A</td><th>C</th><th>G</th><th>T</th>
+          <th>Position</th><th><span class="L_A">A</span></td><th><span class="L_C">C</span></th>
+          <th><span class="L_G">G</span></th><th><span class="L_T">T</span></th>
         </tr>
-        <tr><td>1</td><td>1.447</td><td>0.188</td><td>-4.025</td><td>-4.095</td></tr>
-        <tr><td>2</td><td>0.739</td><td>1.339</td><td>-3.945</td><td>-2.325</td></tr>
-        <tr><td>3</td><td>1.764</td><td>-3.562</td><td>-4.197</td><td>-3.895</td></tr>
-        <tr><td>4</td><td>1.574</td><td>-3.784</td><td>-1.594</td><td>-1.994</td></tr>
-        <tr><td>5</td><td>1.602</td><td>-3.935</td><td>-4.054</td><td>-1.370</td></tr>
-        <tr><td>6</td><td>0.797</td><td>-3.647</td><td>-0.814</td><td>0.215</td></tr>
-        <tr><td>7</td><td>-1.280</td><td>1.873</td><td>-0.607</td><td>-1.993</td></tr>
-        <tr><td>8</td><td>-3.076</td><td>1.035</td><td>1.414</td><td>-3.913</td></tr>
+        <tr><td>1</td><td>1.447</td><td>0.188</td><td>-4.025</td><td class="high">-4.095</td></tr>
+        <tr><td>2</td><td>0.739</td><td>1.339</td><td class="high">-3.945</td><td>-2.325</td></tr>
+        <tr><td>3</td><td>1.764</td><td>-3.562</td><td>-4.197</td><td class="high">-3.895</td></tr>
+        <tr><td>4</td><td>1.574</td><td>-3.784</td><td>-1.594</td><td class="high">-1.994</td></tr>
+        <tr><td>5</td><td>1.602</td><td>-3.935</td><td class="high">-4.054</td><td>-1.370</td></tr>
+        <tr><td>6</td><td>0.797</td><td>-3.647</td><td class="high">-0.814</td><td>0.215</td></tr>
+        <tr><td>7</td><td>-1.280</td><td>1.873</td><td>-0.607</td><td class="high">-1.993</td></tr>
+        <tr><td>8</td><td>-3.076</td><td>1.035</td><td class="high">1.414</td><td>-3.913</td></tr>
       </table>
-      -->
-      <pre>
-       =========|=================================
-       POSITION |   A        C        G        T
-       =========|=================================
-         1      | 1.447    0.188   -4.025   -4.095 
-         2      | 0.739    1.339   -3.945   -2.325 
-         3      | 1.764   -3.562   -4.197   -3.895 
-         4      | 1.574   -3.784   -1.594   -1.994 
-         5      | 1.602   -3.935   -4.054   -1.370 
-         6      | 0.797   -3.647   -0.814    0.215 
-         7      |-1.280    1.873   -0.607   -1.933 
-         8      |-3.076    1.035    1.414   -3.913 
-       =========|=================================
-      </pre>
       <p>
       then the match score of the fourth position in the sequence (underlined)
       would be found by summing the score for T in position 1, G in position 2 and
@@ -199,7 +226,7 @@
       <p>
       All <i>p</i>-values are based on a random sequence model that assumes each
       position in a random sequence is generated according to the average letter
-      frequencies of all sequences in the the appropriate (peptide or nucleotide)
+      frequencies of all sequences in the appropriate (peptide or nucleotide)
       non-redundant database (ftp://ncbi.nlm.nih.gov/blast/db/) on September 22,
       1996. This can be overridden by specifying the <code>-bfile</code>
       or <code>-comp</code> options (see below).  For DNA sequences, 
@@ -277,16 +304,16 @@
       based on the position <i>p</i>-value of matches to the motif. Strong matches
       (<i>p</i>-value &lt; <i>M</i>) are shown in square brackets (`[ ]'), weak matches (<i>M</i> &lt;
       <i>p</i>-value &lt; <i>M</i> x 10) are shown in angle brackets (`&lt; &gt;') and the length of
-      non-motif sequence ("spacer") is shown between dashes (`-'). For example, 
+      non-motif sequence ("spacer") is shown between underscores (`_'). For example, 
       </p>
       <pre>
-             27-[3]-44-&lt;4&gt;-99-[1]-7
+             27_[3]_44_&lt;4&gt;_99_[1]_7
       </pre>
       <p>
       shows an initial spacer of length 27, followed by a strong match to motif 3, a
       spacer of length 44, a weak match to motif 4, a spacer of length 99, a strong
       match to motif 1 and a final non-motif sequence of length 7. The value of <i>M</i> is
-      0.0001 for the WEB server but is user-selectable in the down-loadable
+      0.0001 for the WEB server but is user-selectable in the downloadable
       version of MAST. 
       </p>
       <h2>Annotated Sequences</h2>
@@ -298,14 +325,14 @@
       </p>
       <ul>
       <li>the motif number of the occurrence,</li>
-      <li>the position <i>p</i>-value of the occurence,</li>
+      <li>the position <i>p</i>-value of the occurrence,</li>
       <li>the best possible match to the motif, and</li>
       <li>a plus sign (`+') above each letter in the occurrence that has a positive
       match score to the motif.</li>
       </ul>
       <p>
       The best possible match to a motif is the sequence of letters which would
-      acheive the highest match score. 
+      achieve the highest match score. 
       </p>
       <h2>Hit List</h2>
       <p>
@@ -330,7 +357,7 @@
         &lt;<i>p</i>-value&gt;       is the position <i>p</i>-value of the hit.
       </pre>
       <p>
-      Two comment lines (starting with "#") is written above the list of hits,
+      Two comment lines (starting with "#") are written above the list of hits,
       and the MAST command line is printed as a comment line after the list.
       An example of the output using the <code>-hit_list</code> switch to MAST is:
       </p>
@@ -345,8 +372,25 @@
         ilv -2 6 20  1098.85 6.78e-05
         malk +2 37 51  1085.02 7.56e-05
         ompa +2 5 19  1583.18 2.43e-07
-        # mast tests/meme/meme.crp0.oops tests/common/crp0.s -hit_list -m 2 -stdout
+        # mast tests/meme/meme.crp0.oops tests/common/crp0.s -hit_list -m 2
       </pre>
+      <a name="dblist" ></a>
+      <h2>Loading Multiple Sequence Databases</h2>
+      <p>Multiple sequence databases can be loaded by MAST by putting the file names 
+      into a file and specifying that file instead of the sequence database with the 
+      option -dblist.</p>
+      <p>The file list has one file name on each line with the optional name and link
+      as follows:</p>
+      <pre>
+      &lt;file&gt; [&lt;name&gt; &lt;link&gt;]
+      ...
+      ...
+      </pre>
+      <p>If it is specified then the name will be used instead of the file name in 
+      the output. If the link is specified then all sequences for that database in
+      the html output will have a hyperlink to the URL specified with the text 
+      SEQUENCEID replaced with the FASTA sequence id.</p>
+
       <h2>EXAMPLES:</h2>
       <p>
       The following examples assume that file "meme.results" is the

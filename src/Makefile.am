@@ -52,6 +52,7 @@ PROGS = \
 	gomo_highlight \
 	log-hmm \
 	mast \
+	mast2txt \
 	mcast \
 	meme.bin \
 	meme-io \
@@ -271,6 +272,11 @@ mast_SOURCES = \
   diagram.c \
   mast.c
 
+mast2txt_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+mast2txt_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+mast2txt_SOURCES = \
+  mast2txt.c
+
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 mcast_SOURCES = mcast.c
@@ -413,7 +419,144 @@ xsltproc_lite_SOURCES = xsltproc_lite.c
 CLEANFILES = dir.h
 DISTCLEANFILES = dir.h
 
-EXTRA_DIST = 
+#all the header files
+EXTRA_DIST = \
+	aa.h \
+	align.h \
+	alignment.h \
+	alphabet.h \
+	ama_scan.h \
+	array.h \
+	array-list.h \
+	background.h \
+	banner.h \
+	beadstring.h \
+	beadstring-xml.h \
+	binary-search.h \
+	buffer.h \
+	build-hmm.h \
+	calculate_p_y.h \
+	ceqlogo.h \
+	cisml-dtd.h \
+	cisml.h \
+	clustalw-io.h \
+	curves.h \
+	diagram.h \
+	dir.h \
+	display_globals.h \
+	display.h \
+	dpalign.h \
+	dp.h \
+	em.h \
+	evomodel.h \
+	evomodel_with_loss.h \
+	fasta-io.h \
+	fcodon.h \
+	fitevd.h \
+	gendb.h \
+	general.h \
+	glam2_alignment.h \
+	glam2_alphabet.h \
+	glam2_args.h \
+	glam2_column_sample.h \
+	glam2_convolve.h \
+	glam2_dirichlet.h \
+	glam2_dna_prior.h \
+	glam2_fasta.h \
+	glam2_glam2_aln.h \
+	glam2_glam2.h \
+	glam2_heap.h \
+	glam2_init.h \
+	glam2_motif.h \
+	glam2_output.h \
+	glam2_recode3_20comp.h \
+	glam2_scan_args.h \
+	glam2_scan.h \
+	glam2_scan_init.h \
+	glam2_scan_output.h \
+	glam2_site_sample.h \
+	glam2_util.h \
+	glam2_version.h \
+	gomo_highlight.h \
+	hash_alph.h \
+	hash.h \
+	hash_table.h \
+	hash_table_string.h \
+	hashu.h \
+	heap.h \
+	histogram.h \
+	ic.h \
+	io.h \
+	karlin.h \
+	linked-list.h \
+	llr.h \
+	log-hmm.h \
+	logodds.h \
+	logs.h \
+	macros.h \
+	mast.h \
+	match.h \
+	matrix.h \
+	meme-dtd.h \
+	meme.h \
+	meme-io.h \
+	meme-print-html.h \
+	merger.h \
+	message.h \
+	metameme.h \
+	meta-pssm-distr.h \
+	mhmm-dtd.h \
+	mhmm.h \
+	mhmms.h \
+	mhmm-state.h \
+	motif.h \
+	motifs.h \
+	motiph-scoring.h \
+	mp.h \
+	mtype.h \
+	nrutil.h \
+	object-list.h \
+	order.h \
+	params.h \
+	partition.h \
+	prior.h \
+	projrel.h \
+	psp.h \
+	pssm-distr.h \
+	pssm.h \
+	qvalue.h \
+	ranksum_test.h \
+	rdb-matrix.h \
+	read_csv.h \
+	read-mhmm.h \
+	read_seq_file.h \
+	read_sequence.h \
+	read_tamo.h \
+	red-black-tree.h \
+	regress.h \
+	scored-sites.h \
+	seed_diffs.h \
+	seed.h \
+	seq.h \
+	shuffle_int.h \
+	simple-getopt.h \
+	split.h \
+	sp_matrix.h \
+	star.h \
+	string-list.h \
+	string-match.h \
+	strlcpy.h \
+	subst-matrix.h \
+	substmatrix-table.h \
+	tomtom.h \
+	tree.h \
+	ureadseq.h \
+	user.h \
+	utest.h \
+	utils.h \
+	write-mhmm.h \
+	xml-util.h \
+	zscore.h
 
 dist-hook:
 	echo "#define REVISION \"`svnversion`\"" > projrel.h

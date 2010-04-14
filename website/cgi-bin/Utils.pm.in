@@ -7,9 +7,6 @@ use LWP::UserAgent;
 use XML::Simple;
 use HTML::PullParser;
 use CGI::Carp qw( fatalsToBrowser );
-#
-# get the alphabet of a string: DNA or PROTEIN
-#
 
 #
 # Use POSIX strtod to convert a variable to a number.
@@ -35,6 +32,9 @@ sub getnum {
 #
 sub is_numeric { defined &getnum($_[0]) } 
 
+#
+# get the alphabet of a string: DNA or PROTEIN
+#
 sub get_alph
 {
   my ($letters) = @_;                # get arguments 
@@ -430,6 +430,7 @@ sub get_db_name {
   my (
     $motif_alphabet,	# motif alphabet
     $upload_db_name,	# name of uploaded db file
+    $max_upload_size,   # maximum size of the uploaded file
     $translate_dna,	# scan DNA with protein motifs
     $short_dna_only,	# don't allow DNA search of long sequences
     @database		# record from DB name file
@@ -468,7 +469,7 @@ sub get_db_name {
     }
     my ($min, $max, $ave);
     ($uploaded_data, $db_alphabet, $nseqs, $min, $max, $ave, $total) =
-      get_sequence_data("", $upload_db_name, $MAX_UPLOAD_SIZE, 0);
+      get_sequence_data("", $upload_db_name, $max_upload_size, 0);
     $prot_db = ($db_alphabet eq "PROTEIN") ? "yes" : "no";
     $nuc_db = ($db_alphabet eq "DNA") ? "yes" : "no";
     $short_seqs = "yes";                # allow search 
@@ -480,7 +481,7 @@ sub get_db_name {
   }
   my $i;
   for ($i = 0; $i < @extra_dbs; ++$i) {
-    @extra_dbs[$i] .= ".na";
+    $extra_dbs[$i] .= ".na";
   }
   # get desired sequence alphabet
   $target_alphabet = ($motif_alphabet eq "PROTEIN" && !$translate_dna) ? "PROTEIN" : "DNA";
@@ -747,6 +748,7 @@ sub make_form_header {
   my $indent = $tab x $indent_lvl;
 
   my $content = 
+      $indent."<!DOCTYPE html>\n".
       $indent."<html>\n".
       $indent.$tab."<head>\n".
       $indent.$tab.$tab."<title>$program - $form_type </title>\n".
@@ -977,7 +979,7 @@ sub make_supported_databases_field {
   ) = @_;
   my (@fields, $db_type, $select_doc);
 
-  if ($is_motif_db || (!(defined $indent_lvl) && defined $is_motif_db && $is_motif_db == "")) {
+  if ($is_motif_db || (!(defined $indent_lvl) && defined $is_motif_db && $is_motif_db eq "")) {
     $db_type = "Motif";
     $dbnames_url .= "&is_motif_db=1";
     $db_doc_url .= "&is_motif_db=1";
@@ -990,35 +992,73 @@ sub make_supported_databases_field {
   $tab = "\t" unless $tab;
   my $indent = $tab x $indent_lvl;
 
+  my $db_cat_url = $dbnames_url . "&mode=categories";
+
   # get list of databases as option fields from dbnames_url
   my $ua = LWP::UserAgent->new();
-  my $req = HTTP::Request->new(GET => $dbnames_url);
+  my $req = HTTP::Request->new(GET => $db_cat_url);
   my $response = $ua->request($req);
-  my @db_names = split('\n', $response->content());
-  my $options = "";
-  foreach $_ (@db_names) {
-    @fields = split(",");
-    @val_fields = @fields[0..7];
-    my $i;
-    for ($i = 8; $i < @fields; $i += 2) {
-      push(@val_fields, @fields[$i]);
+  my @db_categories = split("\n", $response->content());
+  my $categories = "";
+  my $databases = "";
+  if (@db_categories == 1) {
+    $req = HTTP::Request->new(GET => $dbnames_url);
+    $response = $ua->request($req);
+    my @db_names = split("\n", $response->content());
+    foreach (@db_names) {
+      chomp;
+      @fields = split(/,/);
+      next if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/);# skip category
+      @val_fields = @fields[0..7];
+      my $i;
+      for ($i = 8; $i < @fields; $i += 2) {
+        push(@val_fields, $fields[$i]);
+      }
+      $opt_val = join(",", @val_fields);
+      
+      $databases .= "<option value=\"".fix($opt_val)."\" >".$fields[4]."</option>"
     }
-    $opt_val = join(",", @val_fields);
-    $options .= $indent.$tab."<option value=\'$opt_val\'> $fields[4] </option>\n";
+  } else {
+    my $catid = 0;
+    for my $cat (@db_categories) {
+      $catid++; 
+      $categories .= $indent.$tab."<option value=\"$catid\">".$cat."</option>\n";
+    }
   }
-
   my $content =  
       $indent."<br />$db_type database to search--select <b>one</b> of the following:<br />\n".
       $indent."<br />\n".
       $indent."<!-- supported databases -->\n".
-      $indent."A <a href=\"$db_doc_url\"><b>supported database</b></a>:\n".
-      $indent."<select name=\"$name\">\n".
-      $indent.$tab."<option selected value=\"\"></option>\n".
-      $options.
-      $indent."</select>\n";
+      $indent."A <a href=\"$db_doc_url\"><b>supported database</b></a>:<br />\n";
+  my $disabled = "";
+  if (@db_categories > 1) {
+    $content .=
+        $indent."<script type=\"text/javascript\" src=\"../selectdb.js\" defer=\"defer\"></script>\n".
+        $indent."Category: <br />\n".
+        $indent."<select onchange=\"send_dblist_request('$dbnames_url', this.value, '$name')\">\n".
+        $indent.$tab."<option value=\"\" selected=\"selected\" ></option>\n".
+        $categories.
+        $indent."</select><br />\n".
+        $indent."Database:\n<br />";
+    $disabled = "disabled=\"disabled\"";
+  }
+  $content .=
+      $indent."<select style=\"min-width:10em;\" id=\"$name\" name=\"$name\" $disabled>\n".
+      $indent.$tab."<option value=\"\" selected=\"selected\"></option>\n".
+      $databases.
+      $indent."</select><br />\n";
 
   return($content);
 } # make_supported_databases_field
+
+sub fix {
+  my $text = shift;
+  $text =~ s/&/&amp;/g;
+  $text =~ s/</&lt;/g;
+  $text =~ s/>/&gt;/g;
+  $text =~ s/"/&quot;/g;
+  return $text;
+}
 
 #
 # make upload FASTA field
@@ -1234,6 +1274,7 @@ sub print_headers {
   print <<END;
 Content-type: text/html
 
+<!DOCTYPE html>
 <html>
   <title> $program - Verification </title>
   <body background=\"../images/bkg.jpg\">
@@ -1363,6 +1404,7 @@ sub copy_stdout
 #
 sub make_html_doc_header {
   my $content = qq {
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />

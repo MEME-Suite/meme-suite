@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 4.1.0 (Release date: 0 PST 20)
+MEME version 4.3.2 (Release date: Wed Dec 23 18:09:18 EST 2009)
 
 For further information on how to interpret these results or to get
 a copy of the MEME software please access http://meme.nbcr.net.
@@ -232,7 +232,7 @@ letter-probability matrix: alength= 4 w= 18 nsites= 18 E= 1.1e-006
 
 
 
-Time  3.02 secs.
+Time  2.59 secs.
 
 ********************************************************************************
 
@@ -331,7 +331,7 @@ CGG[CT]GGGG
 
 
 
-Time  4.91 secs.
+Time  4.17 secs.
 
 ********************************************************************************
 
@@ -436,7 +436,7 @@ CCTGG[GT]GT[CG]CC
 
 
 
-Time  6.73 secs.
+Time  5.75 secs.
 
 ********************************************************************************
 
@@ -477,6 +477,6 @@ tdc                              6.53e-02  81_[-1(1.53e-05)]_6
 Stopped because nmotifs = 3 reached.
 ********************************************************************************
 
-CPU: nbcrdemo.ucsd.edu
+CPU: tlb-squirrel
 
 ********************************************************************************

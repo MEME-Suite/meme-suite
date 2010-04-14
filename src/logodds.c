@@ -92,6 +92,7 @@ extern int convert_2_log_odds(
     lo->w = get_motif_length(mo);
     lo->alen = get_motif_alph_size(mo);
     lo->ev = get_motif_evalue(mo);
+    lo->is_bad = FALSE;
     lo->pair = FALSE;//according to Tim this isn't used anymore, I haven't investigated...
 
     //create the score matrix and best matching sequence
@@ -143,7 +144,8 @@ extern int convert_2_log_odds(
     lo->best_seq[i] = '\0';	// terminate best matching sequence 
     lo->alen = alen; 		// set length of alphabet to new alphabet's 
     lo->dna = !strcmp(blast_alphabet, DNAB);	// TRUE if DNA motif 
-    lo->name = nmotifs+1;	// name of motif 
+    lo->imotif = nmotifs+1;	// loading order of motif 
+    copy_string(&(lo->meme_name), mo->id);
     if (lo->pair) lo->w /= 2;	// double matrix-- divide width in half 
     lo->ws = lo->w * (translate_dna ? 3 : 1);	// motif width in sequence 
 
@@ -222,7 +224,7 @@ extern int read_log_odds(
                         /* If non-null, store the psfms for the pssms here */
 )
 {
-  int i, j, k;
+  int i, j, k, len, tmp;
   int nmotifs;				/* number of motifs */
   static FILE *fptr;			/* file pointer */
   LO *lo;				/* log odds structure pointer */
@@ -325,7 +327,18 @@ extern int read_log_odds(
     lo->best_seq[i] = '\0';	/* terminate best matching sequence */
     lo->alen = alen; 		/* set length of alphabet to new alphabet's */
     lo->dna = !strcmp(blast_alphabet, DNAB);	/* TRUE if DNA motif */
-    lo->name = nmotifs+1;	/* name of motif */
+    lo->is_bad = FALSE;
+    /* measure the length of the string from nmotifs */
+    len = 1, tmp = nmotifs+1;
+    while (tmp >= 1) { 
+      tmp /= 10;
+      ++len;
+    }
+    /* set the name of the motif to be the order in which it was loaded */
+    lo->meme_name = mymalloc(len*sizeof(char));
+    snprintf(lo->meme_name, len, "%d", nmotifs+1);
+    lo->imotif = nmotifs+1;	// loading order of motif 
+
     if (lo->pair) lo->w /= 2;	/* double matrix-- divide width in half */
     lo->ws = lo->w * (translate_dna ? 3 : 1);	/* motif width in sequence */
 

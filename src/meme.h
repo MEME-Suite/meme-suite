@@ -380,7 +380,7 @@ typedef struct {
   double *pvalues;	/* pvalues[i] is p-value of match at position i */
   int  *svalues;	/* svalues[i] is scaled score of match at position i */
   double pv;		/* p-value of product of p-values of best hits */
-  char *diagram;	/* block diagram for printing */
+  char *diagram;
 } TILING;
 
 /* subroutines */
