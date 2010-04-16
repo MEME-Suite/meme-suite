@@ -86,7 +86,7 @@ inline static int is_quote(void *config, int letter) {
 }
 
 inline static int is_quote_or_nl(void *config, int letter) {
-  return (letter = '"' || letter == '\n' || letter == '\r');
+  return (letter == '"' || letter == '\n' || letter == '\r');
 }
 
 /*************************************************************************
@@ -2160,7 +2160,7 @@ char* read_hidden_input_name(HTMLRD_T* data) {
 
 /***********************************************************************
  * Read a MEME html file.
- * version 4.5.0 and above
+ * version 4.3.2 and above
  ***********************************************************************/
 static void read_meme_html_file(
    const char     *meme_filename,       // Name of MEME file  IN
@@ -2176,7 +2176,7 @@ static void read_meme_html_file(
    ARRAY_T        **background          // Background emission distribution  OUT
 )
 {
-  //after the epoc of version 4.5 treat html differently to text
+  //after the epoc of version 4.3.2 treat html differently to text
   HTMLRD_T *htmld = create_html_reader_data(motif_file, buffer);
   BMSTR_T *freqstart[1];
   BMSTR_T *scorestart[1];
