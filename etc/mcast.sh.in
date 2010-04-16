@@ -6,6 +6,9 @@
 set dir = `pwd`
 set jobid  = `basename $dir`
 
+# set path 
+set path = ( @BINARYDIR@ $path )
+
 # get log file
 set logfile = @MEMELOGS@/mcast-log
 
@@ -69,7 +72,7 @@ echo "$host $jobid submit: $submit start: $t1 end: $t2 $* $email" >> $logfile
 #
 # Results section
 echo "<h2>Results</h2><blockquote><ul>" >> index.html
-  if (-s mcast.html) echo "<li><a href='mcast.html'>MCAST output as HTML</a></li>" >> index.html
+  if (-s mcast_out/mcast.html) echo "<li><a href='mcast_out/mcast.html'>MCAST output as HTML</a></li>" >> index.html
   if (-s motifs) echo "<li><a href='motifs'>input motifs</a></li>" >> index.html
   if (-s uploaded_db) echo "<li><a href='uploaded_db'>uploaded database</a></li>" >> index.html
   echo "</ul></blockquote><hr>" >> index.html
