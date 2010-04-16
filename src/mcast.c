@@ -1,4 +1,6 @@
+#include <errno.h>
 #include <libgen.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <sys/wait.h>
@@ -214,6 +216,40 @@ void run_transfactomeme(
 }
 
 /******************************************************************************
+ * This function builds a command string
+ * The caller is responsible for deallocating the string afterwards
+ *****************************************************************************/
+char* build_cmd(char* desc, char * pattern, ...) {
+  va_list ap;
+  int length;
+  char *cmd;
+  //because older versions of vsnprintf just return -1 when something doesn't 
+  //fit, give them a chance to work by having a non-zero test buffer.
+  char test[256];
+  //first measure the string
+  va_start(ap, pattern);
+  length = vsnprintf(test, 256, pattern, ap);
+  va_end(ap);//ap structure is mutated on use, so must end and reinit
+  if (length < 0) {
+    die("Unable to create %s command string, error given as %s", strerror(errno));
+  }
+  //increment by one to include the null byte
+  length += 1;
+  //allocate memory for the command
+  cmd = (char*)mm_malloc(sizeof(char) * length);
+  //va start must be called a second time as the ap structure is mutated on use
+  va_start(ap, pattern);
+  length = vsnprintf(cmd, length, pattern, ap);
+  va_end(ap);
+  if (length < 0) {
+    int error_num = errno;
+    free(cmd);
+    die("Unable to create %s command string, error given as %s", strerror(error_num));
+  }
+  return cmd;
+}
+
+/******************************************************************************
  * This function builds a star topology HMM from a MEME format motif file.
  * The HMM is stored in a text file in the output directory.
  *****************************************************************************/
@@ -227,21 +263,18 @@ void run_mhmm(
   }
 
   // Build the command line for mhmm
-  char cmd[128];
-  int result = 0;
-  result = snprintf(
-             cmd, 
-             127, 
+  char *cmd;
+  cmd = build_cmd(
+             "mhmm", 
              "mhmm --type star --keep-unused %s > %s", 
              motif_filename,
              hmm_filename
            );
-  if (result < 0) {
-    perror("Error generating mhmm command string");
-    die("Unable to create mhmm command string");
-  }
 
   // Execute mhmm
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Executing %s\n", cmd);
+  }
   int status = system(cmd);
   // Check for interrupts
   if (WIFSIGNALED(status) && 
@@ -251,14 +284,15 @@ void run_mhmm(
   if (status == -1) {
     // Unable to start mhmm
     perror("Error starting mhmm command");
-    die("Unable to start mhmm command");
+    die("Unable to start mhmm command (%s)", cmd);
   }
 
   // Check result of running mhmm
-  result = WEXITSTATUS(status);
+  int result = WEXITSTATUS(status);
   if (result != 0) {
-    die("mhmm failed with exit status %d", result);
+    die("mhmm failed with exit status %d, command run was: %s", result, cmd);
   }
+  free(cmd);
 }
 
 /******************************************************************************
@@ -275,12 +309,10 @@ void run_mhmmscan(
     fprintf(stderr, "%s", "Creating HMM from motif file.\n");
   }
 
-  // Build the command line for mhmm
-  char cmd[256];
-  int result = 0;
-  result = snprintf(
-             cmd, 
-             256, 
+  // Build the command line for mhmmscan
+  char *cmd;
+  cmd = build_cmd(
+             "mhmmscan", 
              "%s/mhmmscan --fancy --allow-weak-motifs --p-thresh %s "
              "--max-gap %s --e-thresh %s --eg-cost 1 --pseudo-weight %s "
              "%s %s > %s", 
@@ -293,13 +325,9 @@ void run_mhmmscan(
              seq_filename,
              scores_filename
            );
-  if (result < 0) {
-    perror("Error generating mhmmscan command string");
-    die("Unable to create mhmmscan command string");
-  }
 
-  // Execute mhmm
-  if (verbosity > NORMAL_VERBOSE) {
+  // Execute mhmmscan
+  if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Executing %s\n", cmd);
   }
   int status = system(cmd);
@@ -309,16 +337,17 @@ void run_mhmmscan(
        die("Interrupted while running mhmmscan");
   }
   if (status == -1) {
-    // Unable to start mhmm
+    // Unable to start mhmmscan
     perror("Error starting mhmmscan command");
-    die("Unable to start mhmmscan command");
+    die("Unable to start mhmmscan command (%s)", cmd);
   }
 
-  // Check result of running mhmm
-  result = WEXITSTATUS(status);
+  // Check result of running mhmmscan
+  int result = WEXITSTATUS(status);
   if (result != 0) {
-    die("mhmmscan failed with exit status %d", result);
+    die("mhmmscan failed with exit status %d, command run was: %s", result, cmd);
   }
+  free(cmd);
 }
 int main(int argc, char* argv[]) {
 
