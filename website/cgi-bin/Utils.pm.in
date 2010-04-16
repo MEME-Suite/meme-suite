@@ -654,7 +654,6 @@ sub check_meme_motifs_as_xml {
     else {
       # Is not a MEME XML file
       $motifs_found = 0;
-      whine("XML but not what we expected.");
     }
   }
   return($motifs_found, $motif_alphabet, $num_motifs, $total_motif_columns);
