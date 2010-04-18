@@ -685,6 +685,8 @@ extern TILING score_tile_diagram(
     tiling = tile_sequence(stype, pv, w_thresh, use_seq_p, los, nmotifs, ssize,
       scores, hits, pvalues, svalues, prv_overlap, hit_list);
 
+    tiling.diagram = NULL;
+
     // add the block diagram to the tiling structure
     tiling.diagram = create_diagram(dna, stype, xlate_dna, best_motifs, print_p,
       m_thresh, nmotifs, los, ssize-overlap, hit_list, name, prv_overlap, offset, tiling);

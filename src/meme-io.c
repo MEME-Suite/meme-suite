@@ -2374,7 +2374,7 @@ void read_meme_file(
     fprintf(stderr, "Reading %s file vmajor: %d, vminor: %d, vbug: %d\n", (is_html ? "html" : "txt"), vmajor, vminor, vbug);
   }
 
-  if (is_html && (vmajor > 4 || (vmajor == 4 && (vminor > 3 || vminor == 3 && vbug >= 2)))) {
+  if (is_html && (vmajor > 4 || (vmajor == 4 && (vminor > 3 || (vminor == 3 && vbug >= 2))))) {
     read_meme_html_file(
        meme_filename,
        bg_filename,
