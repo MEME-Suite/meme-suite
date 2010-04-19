@@ -29,97 +29,129 @@
 
             <hr>
             <p>
-              <b>MEME version 4.4.0 -- April 13, 2010</b>
+              <b>MEME version 4.4.0 -- April 19, 2010</b>
             </p>
             <ul>
               <li><b> New Features and Enhancements </b>
               <ul>
                 <li>
+                <code>MCAST</code> --<br />
+                  New tool MCAST for searching for clusters of motifs.
+                </li>
+                <li>
+                <code>MEME</code> --<br />
+                  MEME's html output (<a href="examples/meme_example_output_files/meme.html">sample</a>) has been reorganised to 
+                  make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
+                  include:<br />
+                  <ul>
+                    <li>
+                      A preview of the motifs found, including their reverse complement for DNA, in miniature at the top of the page.
+                    </li>
+                    <li>
+                      Ability to view full sized reverse-complemented DNA logos.
+                    </li>
+                    <li>
+                      Highlighting of all output for a sequence with a single click.
+                    </li>
+                    <li>
+                      New block diagrams that graphically show the strength (and DNA strand) of motifs, 
+                      and that scale with the size of the browser window.
+                    </li>
+                    <li>
+                      Support for the new web standard HTML5. This allows the motif logos to be viewed without the images
+                      on supporting web browsers (Firefox, Chrome, Safari). Unfortunately Opera has inadequate text support for canvas 
+                      (the new HTML5 element required for this feat) and Internet Explorer currently doesn't support canvas at all. 
+                      It is anticipated that Internet Explorer 9 will support this feature.
+                    </li>  
+                  </ul>
+                </li>
+                <li>
                 <code>MAST</code> --<br />
+                  MAST's html output (<a href="examples/mast_example_output_files/mast.html">sample</a>) has been reorganised to 
+                  make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
+                  include:<br />
+                  <ul>
+                    <li>
+                      Everything is now in one place - no longer do you have to search to find the associated annotated sequence for that
+                      high scoring sequence, as with one click the hidden information is displayed directly below. Additionally if DNA 
+                      strands are scored separately then the sequence only appears in the list once based on the better scoring strand.
+                    </li>
+                    <li>
+                      New block diagrams - incorporating all the improvements in the new MEME block diagrams such as graphical display of
+                      motif strength, scaling with the browser window and the DNA strand. As an added bonus separately scored strands 
+                      are visible on the same diagram.
+                    </li>
+                    <li>
+                      Interactive annotated sequence - a new range selector allows you to view the sequence around the motif hits of your 
+                      choice, directly relatable to the block diagram. For separate DNA strand scoring only one strand is visible at a time.
+                    </li>
+                    <li>
+                      Now in colour - the annotated sequence for motif hits now have letters colour coded using the same colour scheme 
+                      as MEME motifs.
+                    </li>
+                  </ul>
+                  <br />
                   Changed MAST so it outputs xml in a similar fashion to MEME. This has resulted in differences to how you would invoke MAST
-                  from the <a href="mast.html">command line</a>. <br />
+                  from the <a href="mast.html">command line</a>. Additionally it no longer has the script wrapper.<br />
                   <br />
                   Changed MAST to use an xml style sheet to create its html output.<br />
-                  <br />
-                  MAST html output has a <a href="examples/mast_example_output_files/mast.html">new design</a>.<br />
-                  <br />
                 </li>
                 <li>
                 <code>mast2txt</code> --<br />
-                  Created program <a href="mast2txt.html">mast2txt</a> for outputing the old text format. Note that there are some
+                  Created program <a href="mast2txt.html">mast2txt</a> for outputting the old text format for MAST. Note that there are some
                   problems with backwards compatibility in separate scoring mode. The use of the text format is no longer recommended.
-                  <br />
-                  <br />
                 </li>
                 <li>
-                  <code>MEME</code> --<br />
-                  MEME's html output now supports the new HTML5 canvas, allowing the motif logos to be viewed without the images 
-                  on supporting web browsers (Firefox, Chrome, Safari). Unfortunately Opera has inadequate text support for canvas
-                  and Internet Explorer currently doesn't support canvas at all. It is anticipated that Internet Explorer 9 will support
-                  this feature.
+                  <code>psp-gen</code> --<br />
+                  added <code>psp-gen</code> and integrated PSP generation into web service.
+                </li>
+                <li>
+                  <code>MHMM</code> --<br />
+                  Fixed bug in <code>--order</code> option.
+                  The option was handling motifs with strand identifiers incorrectly.
+                </li>
+                <li><code>TOMTOM</code> -- <br />
+                  Added <code>-no-ssc</code> switch to fix problem with
+                  motifs with few sites having empty logos; this switch is now
+                  the default for the TOMTOM website.</li>
+                <li><code>GOMO</code> --<br />
+                  Improved gomo html format.
+                  Added highlighting of the most specific GO terms in 
+                  the html output. This is activated by the switch --dag
+                  which expects a GO DAG file.</li>
+                <li><code>gomo_highlight</code> --<br />
+                  Added a program to post process gomo xml files to
+                  identify the go terms which are implied by other
+                  more specific go terms to allow the specific terms
+                  to be highlighted in the html output. This is used 
+                  by gomo when the --dag switch is specified.
+                </li>
+                <li>
+                  <code>obo2dag</code> --<br />
+                  Added a tool for generating a GO DAG file from a
+                  Gene Ontology OBO file.
+                </li>
+                <li>
+                  <code>GO DAG format</code> --<br />
+                  Documented the new GO DAG file format and improved GOMO 
+                  documentation as well as the command line overview.
+                </li>
+                <li>
+                  <code>GLAM2</code> -- <br />
+                  The output now prints a regular expression in addition to the logo
+                  for each motif found.
+                </li>
+                <li>
+                <code>MEME motif format</code> --<br />
+                  Fixed errors in motif format description 
+                  <code>doc/meme-format.html</code> and example files.
+                </li>
+                <li>
+                <code>meme-io</code> --<br />
+                  Updated meme-io to accept the new MEME html format.
                 </li>
               </ul>
             </ul>
-
-            <hr>
-            <p>
-              <b>MEME version 4.3.1</b>
-            </p>
-            <ul>
-              <li><b> New Features and Enhancements </b>
-	      <ul>
-		<li>
-		<code>MEME</code> --<br />
-		  Improved meme html format.
-		</li>
-		<li>
-		<code>MAST</code> --<br />
-		  Removed script wrapper.
-		</li>
-		</li>
-		<li>
-		  <code>psp-gen</code> --<br />
-		  added <code>psp-gen</code> and integrated PSP generation into web service.
-		</li>
-		<li>
-		  <code>MHMM</code> --<br />
-		  Fixed bug in <code>--order</code> option.
-		  The option was handling motifs with strand identifiers incorrectly.
-		</li>
-		<li><code>TOMTOM</code> -- <br />
-		  Added <code>-no-ssc</code> switch to fix problem with
-		  motifs with few sites having empty logos; this switch is now
-		  the default for the TOMTOM website.</li>
-		<li><code>GOMO</code> --<br />
-		  Improved gomo html format.
-		  Added highlighting of the most specific GO terms in 
-		  the html output. This is activated by the switch --dag
-		  which expects a GO DAG file.</li>
-		<li><code>gomo_highlight</code> --<br />
-		  Added a program to post process gomo xml files to
-		  identify the go terms which are implied by other
-		  more specific go terms to allow the specific terms
-		  to be highlighted in the html output. This is used 
-		  by gomo when the --dag switch is specified.
-		</li>
-		<li>
-		  <code>obo2dag</code> --<br />
-		  Added a tool for generating a GO DAG file from a
-		  Gene Ontology OBO file.
-		</li>
-		<li>
-		  Documented the new GO DAG file format and improved GOMO 
-		  documentation as well as the command line overview.
-		</li>
-		<li>GLAM2 -- <br />
-		  The output now prints a regular expression in addition to the logo
-		  for each motif found.
-		</li>
-		<li>
-		  Fixed errors in motif format description 
-		  <code>doc/meme-format.html</code> and example files.
-              </ul>
-	    </ul>
 
             <hr />
             <p>
