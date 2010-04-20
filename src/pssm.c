@@ -349,6 +349,16 @@ static ARRAY_T* get_pdf_table(
   MATRIX_T* matrix = pssm->matrix;	// The PSSM matrix.
   int w = pssm->w;		// PSSM width.
   int alen = pssm->alphsize;	// Alphabet size.
+  if (alen == get_alph_size(ALL_SIZE)) {
+    // CONSIDER We need to review how ambiguity characters are used 
+    // in probability calculation throughout the code.
+    // We don't want to include the background probabilities for ambiguity 
+    // characters in this calculation, only the primary charcters of the alphabet.
+    // However, Motiph the motiph 'alphabet' actually includes all possible
+    // columns of the mutiple alignment, so we skip this clause if 
+    // pssm->alphsize > get_alph_size(ALL_SIZE)
+    alen = get_alph_size(ALPH_SIZE);
+  }
   int range = pssm->range;	// Maximum score in PSSM.
   int size = w*range+1;
   ARRAY_T* pdf_old = allocate_array(size);
