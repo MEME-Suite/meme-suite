@@ -191,7 +191,7 @@ START_TEST(test_qvalue) {
   set_array_item(8,  0.8, null_scores);
   set_array_item(9,  0.9, null_scores);
 
-  convert_scores_to_pvalues(observed_scores, null_scores);
+  convert_scores_to_pvalues(FALSE /* good score is high */, observed_scores, null_scores);
   fprintf(stderr, "p-values: ");
   print_array(observed_scores, 6, 3, TRUE, stderr);
 

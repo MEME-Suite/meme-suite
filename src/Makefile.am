@@ -555,8 +555,7 @@ EXTRA_DIST = \
 	utest.h \
 	utils.h \
 	write-mhmm.h \
-	xml-util.h \
-	zscore.h
+	xml-util.h
 
 dist-hook:
 	echo "#define REVISION \"`svnversion`\"" > projrel.h

@@ -32,6 +32,7 @@ START_TEST(test_read_protein_html_meme_file) {
     meme_filename,
     NULL,
     0.0, /* psedudo count */
+    REQUIRE_PSPM,
     &num_motifs,
     motifs,
     &motif_occurrences,
@@ -86,6 +87,7 @@ START_TEST(test_read_dna_html_meme_file) {
     meme_filename,
     NULL,
     0.0, /* psedudo count */
+    REQUIRE_PSPM,
     &num_motifs,
     motifs,
     &motif_occurrences,
@@ -140,6 +142,7 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
     meme_filename,
     bg_filename,
     0.0, /* psedudo count */
+    REQUIRE_PSPM,
     &num_motifs,
     motifs,
     &motif_occurrences,
@@ -194,6 +197,7 @@ START_TEST(test_read_dna_html_meme_file_using_external_bg) {
     meme_filename,
     bg_filename,
     0.0, /* psedudo count */
+    REQUIRE_PSPM,
     &num_motifs,
     motifs,
     &motif_occurrences,
@@ -246,6 +250,7 @@ START_TEST(test_read_text_meme_file) {
     meme_filename,
     NULL,
     0.0, /* psedudo count */
+    REQUIRE_PSPM,
     &num_motifs,
     motifs,
     &motif_occurrences,

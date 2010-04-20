@@ -55,7 +55,7 @@ if (scalar(@ARGV) != 0) {
 my $testbindir = `pwd`;
 chomp $testbindir;
 # directory containing scripts that may need to be tested
-$testscriptdir = $testbindir;
+$testscriptdir = $testbindir . "/../scripts";
 $testbindir = $testbindir . "/../src";
 if ($ENV{testdir}) {
 	chdir $ENV{testdir};

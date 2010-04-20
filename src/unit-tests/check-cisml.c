@@ -6,6 +6,7 @@
  * DESCRIPTION: Test CisML related code.
  * COPYRIGHT: 2008, UW
  ****************************************************************************/
+#define DEFINE_GLOBALS
 #include <math.h>
 #include <stdio.h>
 #include "check-cisml.h"

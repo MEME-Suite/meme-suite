@@ -30,7 +30,10 @@ SRC = \
   check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
-  ../tomtom.c
+  ../ranksum_test.c \
+  ../read_csv.c \
+  ../tomtom.c \
+  ../zscore.c
 
 # This is the source for the actual 'check' library.
 CHECK_SRC = \
@@ -45,9 +48,7 @@ CHECK_SRC = \
   check/check_str.c
 
 MEME_LIBS = \
-  ../libcommon.la \
-  ../liblogo.la \
-  ../libmetameme.la
+  ../libcommon.la
 
 LIBXML2 := $(shell xml2-config --libs)
 ifeq ( $(LIBXML2), "" )
