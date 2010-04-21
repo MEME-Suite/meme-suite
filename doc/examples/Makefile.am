@@ -22,6 +22,7 @@ SUBDIRS = \
   glam2scan_example_output_files \
   meme_example_output_files \
 	mast_example_output_files \
+	mcast_example_output_files \
 	tomtom_example_output_files
 
 EXAMPLES = \

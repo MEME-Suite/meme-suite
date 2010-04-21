@@ -406,6 +406,7 @@ AC_CONFIG_FILES([Makefile \
     doc/examples/glam2_example_output_files/Makefile \
     doc/examples/glam2scan_example_output_files/Makefile \
     doc/examples/mast_example_output_files/Makefile \
+    doc/examples/mcast_example_output_files/Makefile \
     doc/examples/meme_example_output_files/Makefile \
     doc/examples/tomtom_example_output_files/Makefile \
     doc/images/Makefile \

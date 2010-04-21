@@ -47,7 +47,6 @@ MEME_FILES = \
   mast-intro.html \
   mast-output.html \
   mcast-intro.html \
-  mcast-server.html \
   meme-download.html \
   meme-faq.html \
   meme-input.html \
