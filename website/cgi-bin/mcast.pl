@@ -196,7 +196,7 @@ sub get_params {
   $max_gap = param('max_gap'); 
   $options .= " -max-gap $max_gap";
   $pseudocount_weight = param('pseudocount_weight'); 
-  $options .= " -bg-weight $pseudocount_weight";
+  $options .= " -bgweight $pseudocount_weight";
   $evalue_output_thresh = param('evalue_output_thresh'); 
   $options .= " -e-thresh $evalue_output_thresh";
   @database = split(/,/, param('database'));

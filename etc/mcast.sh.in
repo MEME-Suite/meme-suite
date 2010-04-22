@@ -45,7 +45,7 @@ if ($db != "uploaded_db") set db = @MEMEDB@/fasta_databases/$db
 # the db file switches if those local files exist
 #
 set bfile = ''; set nseqs = ''
-if (-e $db.bfile) set bfile = "-bg-file $db.bfile"
+if (-e $db.bfile) set bfile = "--bgfile $db.bfile"
 
 # Get start time for log
 set t1 = `date -u '+%d/%m/%y %H:%M:%S'`
