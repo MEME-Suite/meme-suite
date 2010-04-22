@@ -228,6 +228,7 @@ CLEANFILES = \
 
 EXTRA_DIST = \
   uniprobe2meme.pl \
+  chen2meme.pl \
   convert2html.txt \
   download \
   glam2html.py \
