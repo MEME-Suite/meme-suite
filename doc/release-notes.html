@@ -27,24 +27,6 @@
             </noscript>
             <h2>MEME Suite System Release Notes </h2>
             <hr>
-	      <p>
-              <b>MEME version 4.X.X -- XXXX XX, 2010</b>
-            </p>
-            <ul>
-              <li><b> New Features and Enhancements </b>
-              <ul>
-                <li>
-		<code>MEME</code> --<br />
-		Discriminative motif search.  If a negative set of
-		sequences is provided on the MEME web form in addition
-		to the sequence set in which the motif is to be found
-		(the positive set), a position-specific prior file is
-		generated from the negative and the positive set, and
-		used in the run of MEME.
-		</li>
-	      </ul>
-	      </li>
-	    </ul>
             <p>
               <b>MEME version 4.4.0 -- April 19, 2010</b>
             </p>
@@ -53,68 +35,85 @@
               <ul>
                 <li>
                 <code>MCAST</code> --<br />
-                  <a href="mcast-intro.html">MCAST</a> is a tool for searching for 
+                  <a href="mcast-intro.html">MCAST</a> 
+		  now been integrated into the MEME Suite web applications.
+		  MCAST is a tool for searching for 
                   statistically significant clusters of motifs in DNA sequences.
-                  MCAST was previously supported on a separate web site, but has now 
-                  been integrated into the MEME Suite web applications.
+                  MCAST was previously supported on a separate web site. 
                 </li>
                 <li>
-                <code>MEME</code> --<br />
+                <code>MEME</code><br />
+                  <ul>
+		  <li><b> Discriminative motif discovery </b> <br />
+		  </li>
+		  The MEME web server now supports discriminative
+		  motif discovery. The user may now provide a set 
+		  of "negative sequences" in addition to the normal
+		  "positive sequences", and MEME will look for 
+		  motifs that are overrepresented in the positive sequences
+		  relative to the negative sequences.
+                  <li><b> Improvements in output format </b> <br />
+		  </li>
                   MEME's html output (<a href="examples/meme_example_output_files/meme.html">sample</a>) has been reorganised to 
                   make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
                   include:<br />
-                  <ul>
-                    <li>
-                      A preview of the motifs found, including their reverse complement for DNA, in miniature at the top of the page.
-                    </li>
-                    <li>
-                      Ability to view full sized reverse-complemented DNA logos.
-                    </li>
-                    <li>
-                      Highlighting of all output for a sequence with a single click.
-                    </li>
-                    <li>
-                      New block diagrams that graphically show the strength (and DNA strand) of motifs, 
-                      and that scale with the size of the browser window.
-                    </li>
-                    <li>
-                      Support for the new web standard HTML5. This allows the motif logos to be viewed without the images
-                      on supporting web browsers (Firefox, Chrome, Safari). Unfortunately Opera has inadequate text support for canvas 
-                      (the new HTML5 element required for this feat) and Internet Explorer currently doesn't support canvas at all. 
-                      It is anticipated that Internet Explorer 9 will support this feature.
-                    </li>  
-                  </ul>
+		    <ul>
+		      <li>
+			A preview of the motifs found, including their reverse complement for DNA, in miniature at the top of the page.
+		      </li>
+		      <li>
+			Ability to view full sized reverse-complemented DNA logos.
+		      </li>
+		      <li>
+			Highlighting of all output for a sequence with a single click.
+		      </li>
+		      <li>
+			New block diagrams that graphically show the strength (and DNA strand) of motifs, 
+			and that scale with the size of the browser window.
+		      </li>
+		      <li>
+			Support for the new web standard HTML5. This allows the motif logos to be viewed without the images
+			on supporting web browsers (Firefox, Chrome, Safari). Unfortunately Opera has inadequate text support for canvas 
+			(the new HTML5 element required for this feat) and Internet Explorer currently doesn't support canvas at all. 
+			It is anticipated that Internet Explorer 9 will support this feature.
+		      </li>  
+		    </ul>
+		  </ul>
                 </li>
                 <li>
                 <code>MAST</code> --<br />
-                  MAST's html output (<a href="examples/mast_example_output_files/mast.html">sample</a>) has been reorganised to 
-                  make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
-                  include:<br />
-                  <ul>
-                    <li>
-                      Everything is now in one place - no longer do you have to search to find the associated annotated sequence for that
-                      high scoring sequence, as with one click the hidden information is displayed directly below. Additionally if DNA 
-                      strands are scored separately then the sequence only appears in the list once based on the better scoring strand.
-                    </li>
-                    <li>
-                      New block diagrams - incorporating all the improvements in the new MEME block diagrams such as graphical display of
-                      motif strength, scaling with the browser window and the DNA strand. As an added bonus separately scored strands 
-                      are visible on the same diagram.
-                    </li>
-                    <li>
-                      Interactive annotated sequence - a new range selector allows you to view the sequence around the motif hits of your 
-                      choice, directly relatable to the block diagram. For separate DNA strand scoring only one strand is visible at a time.
-                    </li>
-                    <li>
-                      Now in colour - the annotated sequence for motif hits now have letters colour coded using the same colour scheme 
-                      as MEME motifs.
-                    </li>
-                  </ul>
-                  <br />
-                  Changed MAST so it outputs xml in a similar fashion to MEME. This has resulted in differences to how you would invoke MAST
-                  from the <a href="mast.html">command line</a>. Additionally it no longer has the script wrapper.<br />
-                  <br />
-                  Changed MAST to use an xml style sheet to create its html output.<br />
+		  <ul>
+		    <li><b> Improvements in output format </b> <br />
+		    </li>
+		    MAST's html output (<a href="examples/mast_example_output_files/mast.html">sample</a>) has been reorganised to 
+		    make important information more accessible as well as to make it aesthetically pleasing. Some of the improvements 
+		    include:<br />
+		    <ul>
+		      <li>
+			Everything is now in one place - no longer do you have to search to find the associated annotated sequence for that
+			high scoring sequence, as with one click the hidden information is displayed directly below. Additionally if DNA 
+			strands are scored separately then the sequence only appears in the list once based on the better scoring strand.
+		      </li>
+		      <li>
+			New block diagrams - incorporating all the improvements in the new MEME block diagrams such as graphical display of
+			motif strength, scaling with the browser window and the DNA strand. As an added bonus separately scored strands 
+			are visible on the same diagram.
+		      </li>
+		      <li>
+			Interactive annotated sequence - a new range selector allows you to view the sequence around the motif hits of your 
+			choice, directly relatable to the block diagram. For separate DNA strand scoring only one strand is visible at a time.
+		      </li>
+		      <li>
+			Now in colour - the annotated sequence for motif hits now have letters colour coded using the same colour scheme 
+			as MEME motifs.
+		      </li>
+		    </ul>
+		    <li> MAST now outputs xml in a similar fashion to MEME. This has resulted in differences to how you would invoke MAST
+		    from the <a href="mast.html">command line</a>. Additionally it no longer has the script wrapper.
+		    </li>
+		    <li>MAST now uses an xml style sheet to create its html output.
+		    </li>
+		  </ul>
                 </li>
                 <li>
                 <code>mast2txt</code> --<br />
