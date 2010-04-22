@@ -71,7 +71,7 @@ sub print_form
   my $alt = "$PROGRAM logo";
   my $form_description = qq {  
 <B>
-Use this form to use <A HREF="../tomtom-into.html"><CODE>TOMTOM</CODE></A>
+Use this form to use <A HREF="../tomtom-intro.html"><CODE>TOMTOM</CODE></A>
 to compare your DNA motif against a database of known motifs
 (e.g., JASPAR or Transfac).
 </B>

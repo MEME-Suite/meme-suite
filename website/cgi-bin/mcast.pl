@@ -22,7 +22,7 @@ $logs = "$dir/LOGS";	# directory for logs
 $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/MCAST_@S_VERSION@";
 $email_contact = '@contact@';
-$names_file = "mast_db_names.csv";
+$names_file = "fasta_db.csv";
 $short_dna_only = 0;		# MCAST can scan long DNA sequences
 $dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
 $db_doc_url = $dbnames_url . "&doc=1";
@@ -97,12 +97,12 @@ sub print_form {
   $opt_right .= make_text_field(
                   '<a href="../doc/mcast.html#max-gap">Maximum allowed distance between adjacent hits</a>',
                   "max_gap",
-                  "200",
+                  "50",
                   "5"
                 );
   # E-value output threshold
-  my @ev_list = ("1", "10", "100", "1000");
-  my $ev_selected = "100";
+  my @ev_list = ("0.01", "0.1", "1", "10", "100", "1000", "10000");
+  my $ev_selected = "10";
   $opt_right .= "<p />\n";
   $opt_right .= make_select_field(
                   '<a href="../doc/mcast.html#e-thresh">Print matches with <i>E</i>-values less than this value</a> ', 

@@ -813,7 +813,6 @@ sub make_submission_form_top {
       $indent.$tab.$tab."</td>\n".
       $indent.$tab.$tab."<td class=\"maintablewidth\">\n".
       $indent.$tab.$tab.$tab."<div id=\"main\">\n".
-      $indent.$tab.$tab.$tab.$tab."<script src=\"doc/meme-suite-logo.js\" type=\"text/javascript\"></script>\n".
       $indent.$tab.$tab.$tab.$tab."<noscript>\n".
       $indent.$tab.$tab.$tab.$tab.$tab."<h1>MEME Suite</h1>\n".
       $indent.$tab.$tab.$tab.$tab.$tab."The MEME Suite web application requires the use of JavaScript<br />\n".
@@ -909,7 +908,7 @@ sub make_address_field {
   my $indent = $tab x $indent_lvl;
   my $content = 
       $indent."<!-- address fields -->\n".
-      $indent."Your <a href=\"../help_email.html#e-mail\"><b>e-mail address:</b></a><br />\n".
+      $indent."Your <a href=\"../help_email.html\"><b>e-mail address:</b></a><br />\n".
       $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"address\" value=\"$address\"><br />\n".
       $indent."Re-enter <b>e-mail address:</b><br />\n".
       $indent."<input class=\"maininput\" type=\"TEXT\" size=\"30\" name=\"address_verify\" value=\"$address_verify\"><br />\n".
@@ -1421,7 +1420,6 @@ sub make_html_doc_header {
         </td>
         <td class="maintablewidth">
           <div id="main">
-            <script src="../meme-suite-logo.js" type="text/javascript"></script>
             <noscript>
               <h1>MEME Suite</h1>
               The MEME Suite web application requires the use of JavaScript
