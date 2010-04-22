@@ -45,10 +45,21 @@
   <xsl:template match="command-option[@name='bgfile']"> 
     <code>--bgfile <i>&lt;bfile&gt;</i></code> 
     - Read background frequencies from
-    <code><i>&lt;bfile&gt;</i></code>.  The default is to use frequencies
+    <code><i>&lt;bfile&gt;</i></code>.  
+    The file should be in 
+    <a href="bfile-format.html">MEME background file format</a>.
+    The default is to use frequencies
     embedded in the application from the non-redundant database.  If the
     argument is the keyword <code>motif-file</code>, then the frequencies
     will be taken from the motif file.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='bgweight']"> 
+    <code>--bgweight <i>&lt;weight&gt;</i></code> 
+    - Add <i>&lt;weight&gt;</i> times the background frequency to
+    the corresponding letter counts in each motif when
+    converting them to postion specific scoring matrices.
+    The default value is 4.0.
   </xsl:template>
 
   <xsl:template match="command-option[@name='blocksize']"> 
@@ -114,7 +125,7 @@
     <code>--e-thresh <i>&lt;ev&gt;</i></code>
     - Only print results with E-values less than 
     <code><i>&lt;ev&gt;</i></code>.
-    The default threshold is 100.0.
+    The default threshold is 10.0.
   </xsl:template>
 
   <xsl:template match="command-option[@name='fg']">
@@ -237,7 +248,7 @@
     - The value of <code><i>&lt;max-gap&gt;</i></code> specifies
     the longest distance allowed between two hits in a match.
     Hits separated by more than <code><i>&lt;max-gap&gt;</i></code> 
-    will be placed in different matches. The default value is 200.
+    will be placed in different matches. The default value is 50.
     <b>Note</b>:
     Large values of <code><i>&lt;max-gap&gt;</i></code> combined with
     large values of <i>pthresh</i> may prevent <code>MCAST</code> from
@@ -530,6 +541,14 @@
     The default value is 0.1.
   </xsl:template>
 
+  <xsl:template match="command-option[@program='mcast' and @name='p-thresh']">
+    <code>--p-thresh <i>&lt;pv&gt;</i></code>
+    - Only motif occurences with p-values less than 
+    <code><i>&lt;pv&gt;</i></code> will be considered in computing
+    the match score. 
+    The default value is 5e-4.
+  </xsl:template>
+
   <xsl:template match="command-option[@name='pur-pyr']">
     <code>--pur-pyr &lt;float&gt;</code>
     - The ratio of the purine transition rate to pyrimidine transition rate.
@@ -574,6 +593,8 @@
     - Create synthetic sequences for estimating
     <i>E</i>-values. This is useful with small input databases where
     not enough match scores are found to estimate <i>E</i>-values.
+    The <code>--bgfile</code> option must also be set when
+    using this option.
   </xsl:template>
 
   <xsl:template match="command-option[@name='text']">
@@ -582,6 +603,11 @@
     text output is unsorted, and q-values are not reported.  This mode
     allows the program to search an arbitrarily large database,
     because results are not stored in memory.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='text' and @program='mcast']">
+    <code>--text</code>
+    Output is plain text rather then HTML.
   </xsl:template>
 
   <xsl:template match="command-option[@name='trans-pseudo']">
