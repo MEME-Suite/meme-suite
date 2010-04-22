@@ -17,6 +17,7 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 typedef struct mcast_options {
   BOOLEAN_T allow_clobber;
   BOOLEAN_T use_synth;
+  BOOLEAN_T text_only;
   MOTIF_FORMAT_T motif_format;
   char *bg_filename;
   char *motif_filename;
@@ -40,22 +41,23 @@ static void process_command_line(
 
   // Set default values for command line arguments
   options->allow_clobber = FALSE;
+  options->text_only = FALSE;
   options->motif_format = MEME_FORMAT;
   options->bg_filename = NULL;
   options->motif_filename = NULL;
   options->output_dirname = "mcast_out";
   options->seq_filename = NULL;
-  options->max_gap = "200";
+  options->max_gap = "50";
   options->pseudo_weight = "4.0";
-  options->e_thresh = "100.0";
+  options->e_thresh = "10.0";
   options->p_thresh = "0.0005";
 
   // Define command line options.
   int option_count = 11;
   int option_index = 0;
   cmdoption const cmdoptions[] = {
-		{"bg-file", REQUIRED_VALUE},
-		{"bg-weight", REQUIRED_VALUE},
+		{"bgfile", REQUIRED_VALUE},
+		{"bgweight", REQUIRED_VALUE},
 		{"e-thresh", REQUIRED_VALUE},
 		{"max-gap", REQUIRED_VALUE},
 		{"o", REQUIRED_VALUE},
@@ -72,13 +74,13 @@ static void process_command_line(
   const char *usage = 
     "USAGE: mcast [options] <query> <database>\n"
      "\n"
-     "  [--bg-file <file>]       File containing n-order Markov background model\n"
-     "  [--bg-weight <b>]        Add b * background frequency to each count in query\n" 
+     "  [--bgfile <file>]       File containing n-order Markov background model\n"
+     "  [--bgweight <b>]        Add b * background frequency to each count in query\n" 
      "                           (default: 4.0 )\n"
      "  [--e-thresh <value>]     Print matches with E-values less than E\n"
-     "                           (default = 100)\n"
+     "                           (default = 10)\n"
      "  [--max-gap <value>]      Maximum allowed distance between adjacent hits\n"
-     "                           (default = 200)\n"
+     "                           (default = 50)\n"
      "  [--o <output dir>]       Name of output directory. Existing files will not be\n"
      "                           overwritten (default=mcast_out)\n"
      "  [--oc <output dir>]      Name of output directory. Existing files will be\n"
@@ -88,8 +90,7 @@ static void process_command_line(
      "  [--synth]                Use synthetic scores for distribution\n"
      "  [--text]                 Output plain text rather than HTML.\n"
      "  [--transfac]             Query is in TRANSFAC format (default: MEME format)\n"
-     "  [--verbosity <value>     Verbosity of error messagess\n"
-     "  [--version               Verbosity of error messagess\n";
+     "  [--verbosity <value>     Verbosity of error messagess\n";
 
   // Parse the command line.
   while (1) { 
@@ -108,9 +109,9 @@ static void process_command_line(
     }
 
     // Assign the parsed value to the appropriate variable
-    if (strcmp(option_name, "bg-file") == 0) {
+    if (strcmp(option_name, "bgfile") == 0) {
       options->bg_filename = option_value;
-    } else if (strcmp(option_name, "bg-weight") == 0) {
+    } else if (strcmp(option_name, "bgweight") == 0) {
       options->pseudo_weight = option_value;
     } else if (strcmp(option_name, "e-thresh") == 0) {
       options->e_thresh = option_value;
@@ -130,6 +131,8 @@ static void process_command_line(
       options->p_thresh = option_value;
     } else if (strcmp(option_name, "synth") == 0) {
       options->use_synth = TRUE;
+    } else if (strcmp(option_name, "text") == 0) {
+      options->text_only = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
@@ -313,10 +316,14 @@ void run_mhmmscan(
   char *cmd;
   cmd = build_cmd(
              "mhmmscan", 
-             "%s/mhmmscan --fancy --allow-weak-motifs --p-thresh %s "
+             "%s/mhmmscan %s %s %s --fancy --allow-weak-motifs %s --p-thresh %s "
              "--max-gap %s --e-thresh %s --eg-cost 1 --pseudo-weight %s "
              "%s %s > %s", 
              BIN_DIR,
+             options->bg_filename != NULL ? "--bg-file" : "",
+             options->bg_filename != NULL ? options->bg_filename : "",
+             options->text_only ? "--text" : "",
+             options->use_synth ? "--synth" : "",
              options->p_thresh,
              options->max_gap,
              options->e_thresh,
@@ -395,7 +402,10 @@ int main(int argc, char* argv[]) {
   //
   // Read and score the sequences using mhmmscan.
   //
-  char *score_path = make_path_to_file(options.output_dirname, "mcast.html");
+  char *score_path = make_path_to_file(
+    options.output_dirname, 
+    options.text_only == TRUE ? "mcast.txt" : "mcast.html"
+  );
   run_mhmmscan(&options, hmm_path, options.seq_filename, score_path);
 
   //
