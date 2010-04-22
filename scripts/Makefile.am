@@ -81,6 +81,7 @@ UTILS = \
     glam2psfm \
     glam2scan2html \
     get_db_csv \
+    chen2meme \
     jaspar2meme \
     hart2meme-bkg \
     hartemink2psp \
@@ -119,6 +120,8 @@ uniprobe2meme: uniprobe2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 cat_max: cat_max.txt  Makefile
 	$(SED) $(SEDSPEC) $< > $@
+chen2meme: chen2meme.pl Makefile
+	$(SED) $(SEDSPEC)  $< > $@
 compare_dates: compare_dates.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 convert2html.pl: convert2html.txt Makefile

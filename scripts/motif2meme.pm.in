@@ -2,6 +2,41 @@
 ##
 ## .pm made from .pm.in by make
 ##
+################################################################################
+#
+# convert_counts_to_freqs()
+#
+################################################################################
+sub convert_counts_to_freqs () {
+  my ($motif_href, $bg_href, $letters_aref, $pseudo_total) = @_;
+
+  my %motif = %$motif_href;
+  my %bg = %$bg_href;
+  my @letters = @$letters_aref;
+
+  my $motif_width = $motif{width};
+  my $total_counts = 0;
+
+  foreach (my $key1=0; $key1<$motif_width; $key1++) {
+    my %vals = ();
+    my $sum_row = 0;
+    foreach my $key2 (@letters) {
+      if (exists($motif{freqs}->{$key2}[$key1])){
+        $sum_row += $vals{$key2} = $motif{freqs}->{$key2}[$key1] + ($pseudo_total * $bg{$key2});
+        $total_counts += $motif{freqs}->{$key2}[$key1];
+      } else {
+        $sum_row += $vals{$key2} = $pseudo_total * $bg{$key2};
+      }
+    }
+
+    foreach my $key (@letters) {
+      $motif{freqs}->{$key}[$key1] = $vals{$key}/$sum_row;
+    }
+  }
+
+  $motif_href->{num_seqs} = $total_counts/$motif_width;
+
+} # convert_counts_to_freqs
 
 ################################################################################
 #
