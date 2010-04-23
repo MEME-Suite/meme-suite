@@ -249,7 +249,8 @@ static double parse_double(FILE *fp, BUF_T *buf, char *desc) {
     die("Error reading %s, some of token wasn't number\n", desc);
   }
   if (errno == ERANGE) {
-    die("Error reading %s, number out of convertable range\n", desc);
+    //Ignore error range, it seems more sensible than choking on really small e-values
+    errno = 0;
   }
   return value;
 }
