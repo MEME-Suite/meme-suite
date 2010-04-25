@@ -257,6 +257,8 @@ extern void psp_renormalize(
     int length = sample->length;		// sequence length
     int new_m = length-new_w+1;			// number of possible new positions
 
+    if (new_m < 1) continue;                    // skip sequence too short for motif
+
     // compute log_psp for this sequence
     if (psp_original == NULL) {			// Create a uniform prior.
       int ns = revcomp ? 2*new_m : new_m;	// possible sites on 1 or 2 strands
