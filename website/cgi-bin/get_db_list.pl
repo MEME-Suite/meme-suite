@@ -51,6 +51,8 @@ if ($mode eq "doc") {
   doc_print();
 } elsif ($mode eq "xml") {
   xml_print();
+} elsif ($mode eq "categories_xml") {
+  cat_xml_print();
 } elsif ($mode eq "categories") {
   cat_list_print();
 } else {
@@ -80,6 +82,29 @@ sub cat_list_print {
 
   print "Content-type: text/plain\n\n";
   print $output;
+}
+
+#
+# Output the xml form of the list of categories
+#
+sub cat_xml_print {
+
+  print "content-type:text/xml", "\n\n";
+  print xml_dtd();
+  print "<dblist>\n";
+  for $_ (@DB_NAMES) {
+    next if (/^#/ || !/\S/);		# skip comments and blank lines
+    chomp;
+    my @fields = split(/,/);
+    #see if it's a category
+    if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) {
+      #trim the category name to remove the unneeded ---
+      $fields[4] =~ s/^-+//g; 
+      $fields[4] =~ s/-+$//g;
+      print "<category name=\"" . $fields[4] . "\"/>\n";
+    }
+  }
+  print "</dblist>\n";
 }
 
 #

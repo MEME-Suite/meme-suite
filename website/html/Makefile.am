@@ -81,8 +81,7 @@ MEME_IN_FILES = \
   resources.in \
   search.in \
   submit-verify.in \
-  template-footer.in \
-  update-supported-db.in
+  template-footer.in
 
 # These files must be built from the corresponding .in files
 # and should not be included in the distribution.
@@ -101,7 +100,6 @@ MEME_BUILT_FILES = \
   submit-verify.html \
   resources.html \
   search.html \
-  update-supported-db.js \
   template-footer.js
 
 cisml.pattern.html.xsl: cisml.pattern.html.xsl.in Makefile
@@ -148,9 +146,6 @@ submit-verify.html: submit-verify.in Makefile
 
 template-footer.js: template-footer.in Makefile
 	$(SED)  $(SEDSPEC) template-footer.in > $@
-
-update-supported-db.js: update-supported-db.in Makefile
-	$(SED)  $(SEDSPEC) update-supported-db.in > $@
 
 MEME_INSTALL = $(MEME_FILES) $(MEME_BUILT_FILES) COPYRIGHT.html
 

@@ -1,3 +1,6 @@
+
+var fasta_db_url;
+
 function check(form) {
 
   var method = form.search_methods
@@ -60,7 +63,7 @@ function isSearchMethodChecked() {
 
 function isSequenceDatabaseSet() {
   if ((document.forms[0].sequence_source[0].checked && document.forms[0].upload_db.value) 
-    || (document.forms[0].sequence_source[1].checked && document.forms[0].database.value)){
+    || (document.forms[0].sequence_source[1].checked && document.forms[0].database.value != "")){
     return true;
   }
   else {
@@ -208,12 +211,12 @@ function setStage(i) {
   }
 }
 
-function OnLoad() {
+function OnLoad(url) {
+  fasta_db_url = url;
   setStage(getStage());
   ChooseSearchMethod();
   ChangeMotifFile();
   ChooseSequenceSource();
-  //update_supported_db_list('database', short_only);
 }
 
 function ChangeEmail() {
@@ -236,14 +239,14 @@ function ChooseSearchMethod() {
     var motif_sample_div = document.getElementById(search_method.value + '_motif_sample');
     var db_doc_div = document.getElementById(search_method.value + '_db_doc');
     if (search_method.checked) {
-      search_parameters_div.style.display = "";
-      motif_text_div.style.display = "";
-      motif_sample_div.style.display = "";
-      db_doc_div.style.display = "";
+      search_parameters_div.style.display = "block";
+      motif_text_div.style.display = "inline";
+      motif_sample_div.style.display = "inline";
+      db_doc_div.style.display = "inline";
       document.forms[0].action = searchActions[i];
       action_field.value = searchActions[i];
       // MAST is short seqs only
-      update_supported_db_list('database', i==1?1:0);
+      do_catlist_update(i==1);
       if (getStage() < 3) {
         setStage(2);
       }
@@ -281,11 +284,33 @@ function ChooseSequenceSource(ctrl) {
 }
 
 function ChangeSequenceDatabase() {
-  if (isSequenceDatabaseSet() && getStage() < 5) {
-    setStage(4);
+  if (isSequenceDatabaseSet()) {
+    if (getStage() < 5) setStage(4);
+  } else {
+    setStage(3);
   }
 }
 
 function ResetForm() {
   setStage(1);
+}
+
+function is_mast() {
+  var mast_radio = document.getElementById('mast_search_method');
+  if (!mast_radio) throw "MAST_RADIO_BUTTON_MISSING";
+  return (mast_radio.selected);
+}
+
+function do_dblist_update(catid) {
+  var url = fasta_db_url;
+  if (is_mast()) url += "&short_only=1";
+  setStage(3); 
+  send_dblist_request(url, catid, "database");//this method is in selectdb.js
+}
+
+function do_catlist_update(is_short_only) {
+  var url = fasta_db_url;
+  if (is_short_only) url += "&short_only=1";
+  send_catlist_request(url, "category"); //this method is in selectdb.js
+  send_dblist_request(url, "", "database"); //this method is in selectdb.js
 }

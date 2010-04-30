@@ -5,11 +5,11 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>Motif Search</title>
-    <script src="update-supported-db.js" type="text/javascript"></script>
+    <script src="selectdb.js" type="text/javascript"></script>
     <script src="search.js" type="text/javascript"></script>
     <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
-  <body class="body" onload="OnLoad();">
+  <body class="body" onload="OnLoad('@URL@/cgi-bin/get_db_list.cgi?db_names=fasta_db.csv');">
     <table class="maintable">
       <tr>
         <td class='menubase'>
@@ -57,7 +57,7 @@
                       -- find matches to <b>individual motifs</b>
                     </p>
                     <p style="text-indent: -2em;">
-                      <input type="radio" name="search_methods" value="MAST" 
+                      <input type="radio" name="search_methods" id="mast_search_method" value="MAST" 
                              onclick="ChooseSearchMethod();" />
                       <a href="mast-intro.html">MAST</a> 
                       -- find sequences that match a <b>set of motifs</b>
@@ -75,7 +75,7 @@
                     <span id="FIMO_motif" style="display: none;">
                       Specify the name of your 
                       <a href="doc/meme-format.html">motif</a> file 
-		      (MEME XML, HTML, text output or miminal motif format):
+                      (MEME XML, HTML, text output or miminal motif format):
                     </span>
                     <span id="MAST_motif" style="display: none;">
                       Specify the name of your 
@@ -125,20 +125,24 @@
                       <input type="radio" name="sequence_source" value="supported_database" 
                              onclick="ChooseSequenceSource(this);" />
                       Select a 
-		      <span id="MAST_db_doc" style="display: none;">
-                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=mast_db_names.csv&short_only=1&doc=1">supported database</a>:
-		      </span>
-		      <span id="FIMO_db_doc" style="display: none;">
-                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=mast_db_names.csv&short_only=0&doc=1">supported database</a>:
-		      </span>
-		      <span id="GLAM2SCAN_db_doc" style="display: none;">
-                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=mast_db_names.csv&short_only=0&doc=1">supported database</a>:
-		      </span>
+                      <span id="MAST_db_doc" style="display: none;">
+                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=fasta_db.csv&short_only=1&mode=doc">supported database</a>:
+                      </span>
+                      <span id="FIMO_db_doc" style="display: none;">
+                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=fasta_db.csv&short_only=0&mode=doc">supported database</a>:
+                      </span>
+                      <span id="GLAM2SCAN_db_doc" style="display: none;">
+                        <a href="@URL@/cgi-bin/get_db_list.cgi?db_names=fasta_db.csv&short_only=0&mode=doc">supported database</a>:
+                      </span>
                       <span style="display: None;" id="supported_database">
-                        <select name="database" id="database" 
-                                onblur="ChangeSequenceDatabase();" 
-                                onchange="ChangeSequenceDatabase();"
-                        >
+                        <br />
+                        Category:
+                        <select name="category" id="category" onchange="do_dblist_update(this.value)">
+                          <option value="" selected="selected" ></option>
+                        </select>
+                        <br />
+                        Database:
+                        <select name="database" id="database" onblur="ChangeSequenceDatabase();" onchange="ChangeSequenceDatabase();">
                         </select>
                       </span>
                     </p>
@@ -166,12 +170,12 @@
                             <input class="maininput" type="text" size="10" name="output_pthresh" value="1e-4" />
                           </td>
                         </tr>
-			<tr>
-			  <td>
-			    Scan <b>given strand</b> only (DNA motifs only):
-			  </td>
-			  <td>
-			    <input class="mainbutton" type="checkbox" name="norc" value="--norc" />
+                        <tr>
+                          <td>
+                            Scan <b>given strand</b> only (DNA motifs only):
+                          </td>
+                          <td>
+                            <input class="mainbutton" type="checkbox" name="norc" value="--norc" />
                           </td>
                         </tr>
                       </table>
