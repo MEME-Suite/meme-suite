@@ -229,7 +229,7 @@ sub check_params
     my $tranlate_dna = 0;		# GLAM2SCAN can't scan DNA with protein
     my $short_dna_only = 0;		# GLAM2SCAN can scan long DNA
     ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
-      get_db_name($motif_alphabet, $upload_db_name, $MAX_UPLOADED_SIZE, $translate_dna, $short_dna_only, @database);
+      get_db_name($motif_alphabet, $upload_db_name, $MAX_UPLOAD_SIZE, $translate_dna, $short_dna_only, @database);
   }
 
   # finish GLAM2SCAN argument list
