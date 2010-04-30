@@ -169,7 +169,7 @@ sub normalized_classifier_scores {
       # scores are stored in a hash table hashed on sequence name
       # sequence names and data are stored in an array indexed by $NAMEPOS and $SEQPOS
       my $last_i_scores = defined ($lastscores) ? $$lastscores{@$seq_data[$NAMEPOS]} : undef;
-      if ($type && $type eq "D") { # FIXME: First t options don't work for protein yet
+      if ($type && $type eq "D") { # FIXME: only D priors work for protein
           score_discrim_w_mer (\@scores, @$seq_data[$SEQPOS], $pos_dictionary, $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
             $absolute, $triples, $fixed_start, $ambigs, $last_i_scores, \%score_cache);
@@ -178,7 +178,7 @@ sub normalized_classifier_scores {
             $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
             $absolute);  #FIXME: doesn't do triples
-      } else { # FIXME: triples not update to latest stuff in score_discrim_w_mer
+      } else { # FIXME: triples not updated to latest stuff in score_discrim_w_mer
           &score_w_mer (\@scores, @$seq_data[$SEQPOS], $pos_dictionary, $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
             $absolute, $triples, $fixed_start, $last_i_scores, \%score_cache);
@@ -202,7 +202,10 @@ sub normalized_classifier_scores {
 #          $width: width of motif for which prior computed
 #          $scale_min, $scale_max: values used to rescale scores before
 #          converting to priors (from [0..1] to [$scale_min .. $scale_max])
-#  output: to stdout
+#          $outfile: optional path to output file; defaults to STDOUT
+#          $names: reference to array of sequence names, use to order
+#          output if not undef
+#  output: to stdout unless $outfile defined
 #          >name 
 #  Basic method (oops, zoops):
 #          For each sequence, rescale scores to form a probability distribution.
@@ -223,7 +226,9 @@ sub printScoreAsPrior {
         $model,
         $width,
         $scale_min,
-        $scale_max) = @_;
+        $scale_max,
+        $outfile,
+        $names) = @_;
     my $alpha = 0;    # for TCM, don't reset in counting loop
     my %allK;         # only used for TCM
     my $OK;    # test if model string OK:
@@ -233,8 +238,11 @@ sub printScoreAsPrior {
             last;
         }
     }
+    $outfile = "-" unless ($outfile); # STDOUT if not defined
+    open(OUTFILE, ">$outfile") or die ("failed to open $outfile\n");
     die "invalid model `$model' in printScoreAsPrior" unless defined $OK;
-    foreach my $name (sort keys %$allscores) {
+    $names = [sort keys %$allscores] if !$names;
+    foreach my $name (@$names) {
       if ($model ne 'tcm') {    # keep accumulating over all seqs for TCM
           $alpha = $model eq 'zoops' ? 1 : 0; # represents K_0 in following summation
       }
@@ -247,7 +255,7 @@ sub printScoreAsPrior {
       }
       
       if ($model ne 'tcm') {
-          &print_prior_seq ($name, $width, $scale_min, $scale_max, \@K, $alpha);
+          &print_prior_seq ($name, $width, $scale_min, $scale_max, \@K, $alpha, *OUTFILE);
       } else  { #tcm
           $allK{$name} = \@K;
       }
@@ -255,8 +263,8 @@ sub printScoreAsPrior {
     # we now have a basis for scaling all values over all sequences to a
     # single probability distribution
     if ($model eq 'tcm') {
-        foreach my $name (sort keys %$allscores) {
-            &print_prior_seq ($name, $width, $scale_min, $scale_max, $allK{$name}, $alpha);
+        foreach my $name (@$names) {
+            &print_prior_seq ($name, $width, $scale_min, $scale_max, $allK{$name}, $alpha, *OUTFILE);
         }
     }
 }
@@ -271,6 +279,7 @@ sub printScoreAsPrior {
 #          $K: ref to array of numbers -- priors before final
 #          scaling to form probability distribution
 #          $alpha: to divide $K values to form probabilities
+#          $outfile: optional path to output file; defaults to STDOUT
 #  output: stdout PSP file format
 #    >name $width epsilon = $epsilon
 #    number number ... number
@@ -285,17 +294,24 @@ sub print_prior_seq {
     $scale_min,   # adjustment to original value range
     $scale_max,
     $K,           # reference to array of partially computed priors
-    $alpha        # value to divide K values to convert to probabilities
+    $alpha,       # value to divide K values to convert to probabilities
+    $outfile      # file handle if defined
     ) = @_;
-    printf '>'.$name." $width scaledmin = %lG scaledmax = %lG\n", $scale_min, $scale_max;
+    local *OUTFILE;
+    if ($outfile) {
+        *OUTFILE = $outfile;
+    } else {
+        *OUTFILE = \*STDOUT;
+    }
+    printf OUTFILE '>'.$name." $width scaledmin = %lG scaledmax = %lG\n", $scale_min, $scale_max;
     foreach my $k_val (@$K) {
-      printf "%8.7lG ", $k_val / $alpha; # was 20.19lG in older versions
+      printf OUTFILE "%8.7lG ", $k_val / $alpha; # was 20.19lG in older versions
     }
     # now print terminating w-1 zeros
     for (my $i = 0; $i < $width - 2; $i++) {
-      print "0 ";
+      print OUTFILE "0 ";
     }
-    print "0\n";
+    print OUTFILE "0\n";
 }
 
 ################################################################################
@@ -508,7 +524,7 @@ sub count_all_prob {
 #
 #  D_prior
 #
-#  use discrimiantion of each w-mer in times it appears in all positive set
+#  use discrimination of each w-mer in times it appears in all positive set
 #  sequences versus the number of times it occurs in each negative set sequences,
 #  as a fraction of the number of sequences.
 #  Datatypes:
@@ -524,11 +540,14 @@ sub count_all_prob {
 #          each also a hash containing values indexed on "count" (count
 #          of that w-mer) and "last" (index of previous place w-mer seen)
 #          $neg_dictionary
-#  Basic method: Normalizes count as average seq length / length of seq in which
-#  w-mer found (unless mean length not defined, in which case presence count
-#  is 1).
+#  Basic method: counts number of occurrence of each word in positive and negative
+#  sets, and calculates a score for each word that is the fraction of all those
+#  occurrences that are in the positive set. Here, we do the count; the fraction is
+#  calculated in normalized_classifier_scores (so named because other methods may
+#  do normalizing).
+#  
 #  Complexity: O(LN) where L is sequence length and N # sequences.
-#  Detail at count_all_norm.
+#  Data structures for counting described at count_all_w_mers.
 #
 ################################################################################
 sub D_prior {
@@ -546,9 +565,7 @@ sub D_prior {
     # then in the negative sequences
     &count_all_w_mers($pos_sequences, $revcomp, $width, $pos_dictionary, $triples, $alternates);
     &count_all_w_mers($neg_sequences, $revcomp, $width, $neg_dictionary, $triples, $alternates);
-#  print STDERR "pos scores :\n".Dumper($pos_dictionary);
-#  print STDERR "neg scores :\n".Dumper($neg_dictionary);
-}
+} # D_prior
 
 
 ################################################################################
@@ -684,7 +701,6 @@ sub hamming_prior {
     return \%prior_values;
 }
 
-
 ################################################################################
 #
 #  count_all_w_mers
@@ -700,7 +716,7 @@ sub hamming_prior {
 #          each also a hash containing values indexed on "count" (count
 #          of that w-mer) and "last" (index of previous place w-mer seen)
 #  Basic method: for each sequence, visit each w-mer once and increment
-#  its count (initialize if never seen before).
+#  its count (initialize if never seen before) in a hash table.
 #  Complexity: O(LN) where L is sequence length and N # sequences.
 #  There is variation for w because there is some caching of precomputed
 #  matches so a larger w with more unique w-mers will result in slower
@@ -730,7 +746,7 @@ sub count_all_w_mers {
       } else { # count_w_mer_triples for don't cares in any position FIXME: put in alternates
           &count_w_mer ($w_mer, $revcomp, $i, $count, $dictionary);
       }
-      $i++;    # finagle the "last seen" count so we count every instance
+      $i++;    # finagle the "last seen" index so we count every instance
     }
   }
 }
@@ -998,7 +1014,8 @@ sub count_w_wide_triples {
 #  count_present
 #
 #  Given an entry in the dictionary, count it if not seen previously in
-#  this sequence.
+#  this sequence. If you want to count all occurrences, imcrement $last
+#  for each call.
 #
 ################################################################################
 sub count_present {
@@ -1037,7 +1054,7 @@ sub score_w_mer_hypergeometric {
 #    extend_w_mer
 #
 #    given scored triples, record pairs representing positions 1,2 and 1,3 with
-#    the missing letter
+#    the missing letter -- EXPERIMENTAL, NOT USED
 #
 ################################################################################
 
@@ -1073,15 +1090,17 @@ sub extend_w_mer {
         $key = "1,3#".$positions[1].":$letters[0].$letters[2]";
         $part_dictionary{$key} = exists($part_dictionary{$key}) ? $part_dictionary{$key}+1 : 1;
     }
-print STDERR "extended dictionary: ".Dumper(\%part_dictionary);
+#print STDERR "extended dictionary: ".Dumper(\%part_dictionary);
 }
 
 ################################################################################
 #
 #    score_discrim_w_mer
 #
-#    for each position for the w_mer starting there, look its score up in the
-#    positive and negative dictionaries and calculate the overall score  as
+#    for D-prior score
+#
+#    for each position for the w_mer starting there, look its count up in the
+#    positive and negative dictionaries and calculate the overall score as
 #    (pos count + [1]) / (pos count + [1] + neg count + [1 + m/n]) where values
 #    in [] are pseudocounts to avoid false peaks for rarely appearing w-mers
 #    where m = no. negative sequences, n = no. positive sequences
@@ -1094,7 +1113,7 @@ print STDERR "extended dictionary: ".Dumper(\%part_dictionary);
 sub score_discrim_w_mer {
   my ($scores,           # reference to array to contain scores for this sequence
       $seq,              # string containing sequence
-      $pos_dictionary,   # for each w_mer in positive set, how many sequences it's in
+      $pos_dictionary,   # for each w_mer in positive set, how often it occurs in total
                          # key is w-mer, entries each a hash: "count" relevant here
       $neg_dictionary,   # for negative set, same data as positive set
       $width,            # width of w_mer under consideration
@@ -1331,6 +1350,19 @@ sub reverse_complement {
   return $_;
 }
 
+################################################################################
+#
+#  roundup
+#
+#  return smallest integer >= given value
+#
+################################################################################
+
+sub roundup {
+    my ($n) = @_;
+    return(($n == int($n)) ? $n : int($n + 1))
+}
+
 
 ################################################################################
 #
@@ -1449,25 +1481,33 @@ sub wmer2pspm {
 #  sequence of values that may contain spaces (unlike read_fasta_file, which
 #  edits out spaces)
 #
+#  if $keepcomments is defined then return a hash containing references
+#  to arrays of references to arrays of PSP, comments (from end of name line)
+#
 #  $file    open file pointer
 #
 ################################################################################
 sub read_prior_file {
-  my ($file) = @_;
+  my ($file, $keepcomments) = @_;
 
   open(F, "<$file") || die("Can't open file $file\n");
   
-  my ($name, $seq) = ("","");
+  my ($name, $seq, $comments) = ("","","");
   my %seqs;
 
   # read the file
   while (<F>) {
-    if (/^>(\S+)\s/) {        # found start of sequence
+    if (/^>(\S+)\s+(\S.*)$/) {        # found start of sequence
       if ($name) {        # save previous sequence in array
           $_ = $seq;
-          $seqs{$name} = [split];
+          if ($keepcomments) {
+              $seqs{$name} = [[split], $comments];
+          } else {
+              $seqs{$name} = [split];
+          }
       }
       $name = $1;        # save sequence name
+      $comments = $2;
       $seq = "";
     } else {
       $seq .= $_;
@@ -1475,7 +1515,11 @@ sub read_prior_file {
   } # read file
   if ($name && $seq) {        # save very last sequence in array
     $_ = $seq;
-    $seqs{$name} = [split];
+    if ($keepcomments) {
+        $seqs{$name} = [[split], $comments];
+    } else {
+        $seqs{$name} = [split];
+    }
   }
 
   %seqs;          # return associative array of names and arrays of values
