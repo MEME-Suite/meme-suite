@@ -96,7 +96,7 @@
                     </span>
                     <span id="MAST_motif_sample" style="display: none;">
                       <br >
-                      <a href="examples/sample-motif.dna">Sample</a> DNA motif (minimal MAST input format).
+                      <a href="examples/sample-dna-motif.mast-io">Sample</a> DNA motif (minimal MAST input format).
                     </span>
                     <span id="GLAM2SCAN_motif_sample" style="display: none;">
                       <br >
