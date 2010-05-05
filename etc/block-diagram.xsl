@@ -213,6 +213,9 @@
       <xsl:with-param name="max" select="$max"/>
       <xsl:with-param name="step">
         <xsl:choose>
+          <xsl:when test="$max &lt; 50">
+            <xsl:value-of select="'1'"/>
+          </xsl:when>
           <xsl:when test="$max &lt; 100">
             <xsl:value-of select="'2'"/>
           </xsl:when>
@@ -239,6 +242,19 @@
           </xsl:when>
           <xsl:otherwise> 
             <xsl:value-of select="floor($max div 20000) * 400" />
+          </xsl:otherwise>
+        </xsl:choose>
+      </xsl:with-param>
+      <xsl:with-param name="period">
+        <xsl:choose>
+          <xsl:when test="$max &lt; 10">
+            <xsl:value-of select="'1'"/>
+          </xsl:when>
+          <xsl:when test="$max &lt; 20">
+            <xsl:value-of select="'2'"/>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:value-of select="'5'"/>
           </xsl:otherwise>
         </xsl:choose>
       </xsl:with-param>

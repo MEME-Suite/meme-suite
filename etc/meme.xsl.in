@@ -842,7 +842,8 @@
                     <xsl:call-template name="site">
                       <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
                       <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
-                      <xsl:with-param name="position" select="@position"/>
+                     <!-- meme positions are zero indexed whereas mast positions are one indexed, this resolves the conflict -->
+                      <xsl:with-param name="position" select="@position + 1"/>
                       <xsl:with-param name="width" select="../../@width"/>
                       <xsl:with-param name="index" select="$motif_index"/>
                       <xsl:with-param name="strand" select="@strand"/>
@@ -859,7 +860,7 @@
             <td colspan="2">&nbsp;</td>
             <td class="block_td" style="color: blue;">
               <div class="block_container" >
-                <xsl:call-template name="ruler-tic">
+                <xsl:call-template name="ruler">
                   <xsl:with-param name="max" select="$max_seq_len" />
                 </xsl:call-template>
               </div>
@@ -873,22 +874,10 @@
   <xsl:template name="block-diagrams-legend">
     <div style="text-align:right">
       <xsl:for-each select="/MEME/motifs/motif">
-        <xsl:variable name="motif_colour">
-          <xsl:call-template name="pick_color">
-            <xsl:with-param name="index" select="position()"/>
-          </xsl:call-template>
-        </xsl:variable>
-        <xsl:variable name="motif_border">
-          <xsl:call-template name="pick_border">
-            <xsl:with-param name="index" select="position()"/>
-          </xsl:call-template>
-        </xsl:variable>
-        <table style="display:inline; padding:5px;">
-        <tr>
-          <td><div style="width: 20px; height: 20px; background-color:{$motif_colour}; border: {$motif_border}"></div></td>
-          <td>Motif <xsl:value-of select="@name" /></td>
-        </tr>
-        </table>
+        <xsl:call-template name="legend_motif">
+          <xsl:with-param name="name" select="@name"/>
+          <xsl:with-param name="index" select="position()"/>
+        </xsl:call-template>
       </xsl:for-each>
     </div>
   </xsl:template>
@@ -952,7 +941,8 @@
                     <xsl:call-template name="site">
                       <xsl:with-param name="max_seq_len" select="$max_seq_len"/>
                       <xsl:with-param name="max_log_pvalue" select="$max_log_pvalue"/>
-                      <xsl:with-param name="position" select="@position"/>
+                     <!-- meme positions are zero indexed whereas mast positions are one indexed, this resolves the conflict -->
+                      <xsl:with-param name="position" select="@position + 1"/>
                       <xsl:with-param name="width" select="$site_motif/@width"/>
                       <xsl:with-param name="index" select="count($site_motif/preceding-sibling::*) + 1"/>
                       <xsl:with-param name="strand" select="@strand"/>
@@ -969,7 +959,7 @@
             <td colspan="2">&nbsp;</td>
             <td class="block_td" style="color: blue;">
               <div class="block_container" >
-                <xsl:call-template name="ruler-tic">
+                <xsl:call-template name="ruler">
                   <xsl:with-param name="max" select="$max_seq_len" />
                 </xsl:call-template>
               </div>
