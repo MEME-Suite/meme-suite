@@ -58,6 +58,7 @@ TXTFILES = \
 	fasta-get-markov.txt \
 	fasta-make-index.txt \
 	fasta-shuffle-letters.txt \
+	fasta-subsample.txt \
 	fasta-unique-names.txt \
 	get_db_csv.txt \
 	lrun.txt \
@@ -76,6 +77,7 @@ UTILS = \
     fasta-get-markov \
     fasta-make-index \
     fasta-shuffle-letters \
+    fasta-subsample \
     fasta-unique-names \
     glam2html \
     glam2psfm \
@@ -133,6 +135,8 @@ fasta-get-markov: fasta-get-markov.txt Makefile
 fasta-make-index: fasta-make-index.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 fasta-shuffle-letters: fasta-shuffle-letters.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+fasta-subsample: fasta-subsample.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 fasta-unique-names: fasta-unique-names.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
