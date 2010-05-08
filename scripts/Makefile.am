@@ -23,7 +23,7 @@ SEDSPEC = \
 	-e 's%@LAM_BIN@%$(LAMBIN)%' \
 	-e 's%@MPICMD@%$(MPI_CMD)%' \
 	-e 's%@MEMEDIR@%$(MEME_DIRECTORY)%' \
-  -e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
+	-e 's%@MEME_ETC_DIR@%$(top_srcdir)/etc%' \
 	-e 's%@BINDIR@%$(bindir)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
@@ -52,6 +52,7 @@ endif
 endif
 
 TXTFILES = \
+	ama-qvalues.txt \
 	cat_max.txt \
 	compare_dates.txt \
 	fasta-fetch.txt \
@@ -70,6 +71,7 @@ TXTFILES = \
 	update_db.txt
 
 UTILS = \
+    ama-qvalues \
     cat_max \
     compare_dates \
     download \
@@ -119,6 +121,8 @@ endif
 # Descibe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
 uniprobe2meme: uniprobe2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
+ama-qvalues: ama-qvalues.txt  Makefile
 	$(SED) $(SEDSPEC) $< > $@
 cat_max: cat_max.txt  Makefile
 	$(SED) $(SEDSPEC) $< > $@
