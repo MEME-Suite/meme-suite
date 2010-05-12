@@ -87,6 +87,7 @@
         </tr>
         <tr><td>[-minseqs <span class="var">&lt;ms&gt;</span>]</td><td>lower bound on number of sequences in db</td></tr>
         <tr><td>[-nostatus]</td><td>do not print progress report</td></tr>
+        <tr><td>[-notext]</td><td>do not create text output</td></tr>
         <tr><td>[-nohtml]</td><td>do not create html output</td></tr>
       </table>
       <p>
@@ -113,7 +114,8 @@
       for human viewing. The text format is available for backwards compatibility 
       though due to design decisions made to optimise the xml for html generation 
       the output for separate scoring mode is not identical and some options were 
-      removed.
+      removed. The text format will be unsupported in future releases and so we 
+      recommend you migrate any programs reading mast output to the xml format.
       </p>
       <p>
       MAST outputs three things: 

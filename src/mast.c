@@ -98,6 +98,8 @@ static char *default_out_dir = "mast_out";  /* default name of output */
 static const char *XML_FILENAME = "mast.xml";
 static const char *HTML_STYLESHEET = "mast-to-html.xsl";
 static const char *HTML_FILENAME = "mast.html";
+static const char *TXT_FILENAME = "mast.txt";
+static const char *MAST2TXT_FILENAME = "mast2txt";
     
 /* MAST DTD */
 /*{{{*/
@@ -1692,6 +1694,7 @@ extern int main (int argc, char *argv[])
   BOOLEAN lump = FALSE;                 /* combine spacings into one p-value */
   BOOLEAN status = TRUE;                /* show progress */
   BOOLEAN html = TRUE;                  /* generate html output */
+  BOOLEAN mast2txt = TRUE;              /* run mast2txt on the xml output */
   STYPE stype = Combine;                /* handling of DNA strands */
   BOOLEAN translate_dna = FALSE;            /* don't translate DNA sequences */
   BOOLEAN best_motifs = FALSE;          /* only print best motif in diagrams */
@@ -1803,6 +1806,7 @@ extern int main (int argc, char *argv[])
     DATA_OPTN(1, minseqs, <ms>, \tlower bound on number of sequences in db,
       min_seqs = atoi(_OPTION_));
     FLAG_OPTN(1, nostatus, \tdo not print progress report, status = FALSE);
+    FLAG_OPTN(1, notext, \tdo not generate text output, mast2txt = FALSE);
     FLAG_OPTN(1, nohtml, \tdo not generate html output, html = FALSE);
     // DEBUG AND EXPERIMENTAL OPTIONS
     FLAG_OPTN(EXP, shuffle, \tshuffle columns of motifs, shuffle = TRUE);
@@ -2004,25 +2008,6 @@ extern int main (int argc, char *argv[])
   // finish xml output
   if (mast_out != stdout) fclose(mast_out);
 
-  if (xml_path && html) {
-    char *stylesheet_path, *html_path;
-    stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
-    html_path = make_path_to_file(out_dir, HTML_FILENAME);
-    if (file_exists(stylesheet_path)) {
-      print_xml_filename_to_filename_using_stylesheet(
-          xml_path,         /* path to XML input file IN */
-          stylesheet_path,  /* path to MAST XSL stylesheet IN */
-          html_path       /* path to HTML output file IN */
-          );
-    } else {
-      if (verbosity >= NORMAL_VERBOSE) 
-        fprintf(stderr, "Warning: could not find the stylesheet \"%s\" required for transformation of xml to html. Have you installed %s correctly?\n", 
-          stylesheet_path, program_name);
-    }
-    myfree(stylesheet_path);
-    myfree(html_path);
-  }
-
   // finish status report
   if (status) fprintf(stderr, "\n");
 
@@ -2042,8 +2027,50 @@ extern int main (int argc, char *argv[])
     myfree(db);
   }
   arraylst_destroy(databases);
-  myfree(xml_path);
 
+  //output alternate formats
+  if (xml_path && html) {
+    char *stylesheet_path, *html_path;
+    stylesheet_path = make_path_to_file(ETC_DIR, HTML_STYLESHEET);
+    html_path = make_path_to_file(out_dir, HTML_FILENAME);
+    if (file_exists(stylesheet_path)) {
+      print_xml_filename_to_filename_using_stylesheet(
+          xml_path,         /* path to XML input file IN */
+          stylesheet_path,  /* path to MAST XSL stylesheet IN */
+          html_path       /* path to HTML output file IN */
+          );
+    } else {
+      if (verbosity >= NORMAL_VERBOSE) 
+        fprintf(stderr, "Warning: could not find the stylesheet \"%s\" required for transformation of xml to html. Have you installed %s correctly?\n", 
+          stylesheet_path, program_name);
+    }
+    myfree(stylesheet_path);
+    myfree(html_path);
+  }
+  if (xml_path && mast2txt) {
+    char *mast2txt_path, *txt_path;
+    mast2txt_path = make_path_to_file(BIN_DIR, MAST2TXT_FILENAME);
+    txt_path = make_path_to_file(out_dir, TXT_FILENAME);
+    if (file_exists(mast2txt_path)) {
+      char *cmd;
+      int len;
+      len = strlen(mast2txt_path) + strlen(xml_path) + strlen(txt_path) + 9;
+      cmd = mm_malloc(sizeof(char) * len);
+      snprintf(cmd, len, "\"%s\" \"%s\" \"%s\"", mast2txt_path, xml_path, txt_path);
+      if (system(cmd)) {
+        fprintf(stderr, "Warning: program mast2txt failed to run.\n");
+      }
+      myfree(cmd);
+    } else {
+      if (verbosity >= NORMAL_VERBOSE) 
+        fprintf(stderr, "Warning: could not find the program \"%s\" required for transformation of xml to txt. Have you installed %s correctly?\n", 
+          mast2txt_path, program_name);
+    }
+    myfree(mast2txt_path);
+    myfree(txt_path);
+  }
+
+  myfree(xml_path);
   return 0;
 } /* main */
 

@@ -86,6 +86,7 @@ if (-s mast.html || -s mast.txt) then
   echo "<h2>Results</h2><blockquote><ul>" >> index.html
   if (-s mast.html) echo "<li><a href='mast.html'>MAST output as HTML</a></li>" >> index.html
   if (-s mast.xml) echo "<li><a href='mast.xml'>MAST output as xml</a></li>" >> index.html
+  if (-s mast.txt) echo "<li><a href='mast.txt'>MAST output as txt (format being phased out in next release)</a></li>" >> index.html
   if (-s motifs) echo "<li><a href='motifs'>input motifs</a></li>" >> index.html
   #if (-s uploaded_db) echo "<li><a href='uploaded_db'>uploaded database</a></li>" >> index.html
   echo "</ul></blockquote><hr>" >> index.html

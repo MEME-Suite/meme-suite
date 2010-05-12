@@ -126,6 +126,9 @@
           calculate_wrap();
           if (previous_wrap != wrap) {
             for (var seqid in loadedSequences) {
+              //exclude inherited properties and undefined properties
+              if (!loadedSequences.hasOwnProperty(seqid) || loadedSequences[seqid] === undefined) continue;
+            
               var sequence = loadedSequences[seqid];
               var annobox = document.getElementById(seqid + "_annotation");
               var leftPos = parseInt(document.getElementById(seqid + "_dnl").firstChild.firstChild.nodeValue);
@@ -871,6 +874,9 @@
           var mysegs = document.getElementById(seqid + "_segs");
           var lines = mysegs.value.split(/\n/);
           for (var i in lines) {
+            //exclude inherited properties and undefined properties
+            if (!lines.hasOwnProperty(i) || lines[i] === undefined) continue;
+          
             var line = lines[i];
             var chunks = line.split(/\t/);
             if (chunks.length != 2) continue;
@@ -881,6 +887,9 @@
           var myhits = document.getElementById(seqid + "_hits");
           lines = myhits.value.split(/\n/);
           for (var i in lines) {
+            //exclude inherited properties and undefined properties
+            if (!lines.hasOwnProperty(i) || lines[i] === undefined) continue;
+            
             var line = lines[i];
             var chunks = line.split(/\t/);
             if (chunks.length != 6) continue;

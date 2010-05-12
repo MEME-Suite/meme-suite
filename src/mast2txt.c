@@ -15,7 +15,7 @@
 #include "utils.h"
 
 /*debugging macros {{{*/
-VERBOSE_T verbosity = HIGH_VERBOSE;
+VERBOSE_T verbosity = QUIET_VERBOSE;
 BOOLEAN_T status = TRUE;
 time_t status_last = 0; //last time a status message was output
 time_t status_delay = 5; //minimum time between status messages
@@ -2234,7 +2234,7 @@ int parse_xml_file(const char *xml_file_name, char *txt_file_name) {
 
 
 int main(int argc, char **argv) {
-
+  int result;
   //Using SAX scan through the xml document
   //load the model parameters,
   //load the alphabet
@@ -2244,11 +2244,12 @@ int main(int argc, char **argv) {
   //keep a ordered tree of scores which haven't been inserted yet and write out the data to file
   //and keep a pointer to it, 
   if (argc == 3) {
-    parse_xml_file(argv[1], argv[2]);
+    result = parse_xml_file(argv[1], argv[2]);
   } else {
     fprintf(stdout, "mast2txt <mast.xml> <mast.txt>\n");
+    result = 1;
   }
 
-  return 0;
+  return result;
 }
 /*}}}*/

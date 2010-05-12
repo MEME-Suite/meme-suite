@@ -227,6 +227,9 @@
       var line_num = 0;
       var col_num = 0;
       for (line_index in lines) {
+        //exclude inherited properties and undefined properties
+        if (!lines.hasOwnProperty(line_index) || lines[line_index] === undefined) continue;
+
         var line = lines[line_index];
         if (is_empty.test(line)) {
           continue;
@@ -248,6 +251,9 @@
         col_num = 0;
         var parts = line.split(/\s+/);
         for (part_index in parts) {
+          //exclude inherited properties and undefined properties
+          if (!parts.hasOwnProperty(part_index) || parts[part_index] === undefined) continue;
+          
           var prob = parts[part_index];
           if (!is_prob.test(prob)) continue;
           if (col_num >= this.alph_length) {
@@ -368,6 +374,9 @@
     function Pspm_to_string() {
       var str = "";
       for (row_index in this.pspm) {
+        //exclude inherited properties and undefined properties
+        if (!this.pspm.hasOwnProperty(row_index) || this.pspm[row_index] === undefined) continue;
+        
         var row = this.pspm[row_index];
         str += row.join("\t") + "\n";
       }
@@ -618,6 +627,9 @@
       var lpad = 2;
       var pos = metrics.stack_height;
       for (var i in symbols) {
+        //exclude inherited properties and undefined properties
+        if (!symbols.hasOwnProperty(i) || symbols[i] === undefined) continue;
+        
         var sym = symbols[i];
         var sym_height = metrics.stack_height*sym.get_scale();
         var letter = metrics.get_letter_metrics(sym.get_symbol());
