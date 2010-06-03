@@ -80,6 +80,9 @@ my $usage = "USAGE: iupac2meme [options] [<iupac_motif>]+
 
   Convert an IUPAC motif to MEME format.
 
+  The motif may also contain regular expression constructs like '[ACT]'.
+  These *must* specify the letters in the order 'ACGT'.
+
   Example IUPAC DNA motif: ACGGWNNYCGT
   Example IUPAC PROTEN motif: IKLVBZYXXHG\n\n";
 
@@ -133,6 +136,13 @@ if ($alph_type eq 'DNA') {
 my @residues = split(//, $alphabet);
 my $num_residues = scalar @residues;
 
+# set up regular expression versions of alphabet codes
+my %re;
+foreach my $key (keys %codes) {
+  $re{$key} = join("", @{$codes{$key}});
+  #printf "key $key re %s\n", $re{$key};
+}
+
 # get the background model
 my %bg = &read_background_file($alphabet, $bg_file);
 
@@ -145,6 +155,13 @@ foreach $iupac_motif (@motif_strings) {
   # set up the dictionary of motifs
   $motif_name = $iupac_motif;
   $iupac_motif =~ y/a-z/A-Z/;		# convert motif to upper case
+
+  # replace any regular expression letter classes with IUPAC symbol
+  foreach my $key (keys %codes) {
+    my $matches = $re{$key};
+    $iupac_motif =~ s/\[$matches\]/$key/g;
+  }
+
   @letters = split(//, $iupac_motif);
   $width = scalar @letters;
   $motifs{$motif_name} = {};
