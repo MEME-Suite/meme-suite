@@ -32,7 +32,7 @@ my %dna_codes = (
   'K' => ['T','G'],
   'W' => ['T','A'],
   'S' => ['C','G'],
-  'B' => ['C','T','G'],
+  'B' => ['C','G','T'],
   'D' => ['A','T','G'],
   'H' => ['A','T','C'],
   'V' => ['A','C','G'],
@@ -140,7 +140,6 @@ my $num_residues = scalar @residues;
 my %re;
 foreach my $key (keys %codes) {
   $re{$key} = join("", @{$codes{$key}});
-  #printf "key $key re %s\n", $re{$key};
 }
 
 # get the background model
