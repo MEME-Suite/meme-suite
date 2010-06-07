@@ -27,10 +27,21 @@
         The binding strength at each potential site is defined as
 	the likelihood ratio of the site under the motif versus under
         a zero-order background model provided by the user.
+      </p>
+      <p>
         By default, <code>AMA</code> reports the average motif affinity score.
 	It can also report <i>p</i>-values, which are estimated analytically 
 	using the given zero-order background model or using the GC-content
-	of each sequence.
+	of each sequence. 
+      </p>
+      <p>
+	<code>AMA</code> can also compute the 
+	sequence-dependent likelihood ratio score used by Clover.  The 
+	denominator of this score depends on the sequence being scored,
+        and is the likelihood of the site under a Markov model derived 
+        from the sequence itself.  Unlike Clover,
+	<code>AMA</code> also allows higher-order sequence-derived Markov
+	models (see <i>--sdbg</i> option below).
       </p>
       <p>
         If the input file contains more than one motif, the motifs
@@ -48,7 +59,7 @@
       <a href="fasta-format.html">FASTA</a> format. 
       </li>
       <li>
-      <code>&lt;background file&gt;</code> is a 0-order Markov model in
+      <code>[&lt;background file&gt;]</code> is a 0-order Markov model in
 	<a href="bfile-format.html">background model format</a>
         such as produced by 
         <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a>.
@@ -69,6 +80,7 @@
       <b>Options:</b> 
       </p>
       <ul>
+    		<li><command-option name="sdbg"/></li>
     		<li><command-option name="motif"/></li>
     		<li><command-option name="motif-pseudo"/></li>
     		<li><command-option name="norc"/></li>

@@ -269,8 +269,8 @@
   </xsl:template>
 
   <xsl:template match="command-option[@name='last']">
-    <code>--last<code><i>&lt;max&gt;</i></code></code>
-    -Use only scores of (up to) last &lt;n&gt; sequence
+    <code>--last <code><i>&lt;max&gt;</i></code></code>
+    - Use only scores of (up to) last &lt;n&gt; sequence
     positions to compute AMA. If the sequence is shorter
     than this value the entire sequence is scored. If the
     motif is longer than this value it will not be scored. 
@@ -564,6 +564,21 @@
     directory <code>doc</code>.
     Other, user-provided score files may be specified as well,
     as long as they are in the proper format.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='sdbg']">
+    <code>--sdbg <i>&lt;n&gt;</i></code>
+    - Use a sequence-dependent Markov model of order <i>&lt;n&gt;</i>
+    when computing likelihood ratios.  
+    A different sequence-dependent Markov model is computed
+    for each sequence in the input and used to compute the
+    likelihood ratio of all sites in that sequence.
+    This option overrides 
+    <code>--pvalues</code>, 
+    <code>--gcbins</code>, and
+    <code>--rma</code>;
+    <code>&lt;background file&gt;</code> is required unless
+    <code>--sdbg</code> is specified.
   </xsl:template>
 
   <xsl:template match="command-option[@name='seed']">
