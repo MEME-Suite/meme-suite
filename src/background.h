@@ -42,6 +42,13 @@ int s2i(
   char *string                                  /* the string to index */
 );
 
+extern double *get_markov_from_sequence(
+  char *seq,                    // the raw ASCII sequence
+  char *alpha,                  // alphabet expected; should contain "X"
+  BOOLEAN rc,                   // average reverse complements if TRUE
+  int order                     // order of Markov model to create
+);
+
 extern double log_cum_back(
   char *seq,					/* the sequence */
   double *a_cp,					/* the conditional probs */

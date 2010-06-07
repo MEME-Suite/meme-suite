@@ -111,6 +111,16 @@ int alphabet_index
 void get_nrdb_frequencies
   (ARRAY_T* freqs);
 
+/********************************************************************/
+/*	get_uniform_frequencies
+*
+*	Fill in array with uniform frequencies for the current 
+*	alphabet.
+*/
+/********************************************************************/
+void get_uniform_frequencies
+  (ARRAY_T* freqs);
+
 /********************************************************************
  * Given an emission distribution, append additional frequencies to
  * the end to account for ambiguous characters in the alphabet.

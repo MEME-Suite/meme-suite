@@ -257,6 +257,25 @@ void get_nrdb_frequencies
   fill_in_ambiguous_chars(FALSE, freqs);
 }
 
+void get_uniform_frequencies
+  (ARRAY_T* freqs) 
+{
+  int i, n=0;
+
+  if (which_alphabet() == PROTEIN_ALPH) {
+    n = 20;
+  } else if (which_alphabet() == DNA_ALPH) {
+    n = 4;
+  } else {
+    die("Illegal alphabet size (%d).\n", alph_size);
+  }
+
+  for (i=0; i<n; i++) { 
+    set_array_item( i, 1.0/n, freqs); 
+  }
+  fill_in_ambiguous_chars(FALSE, freqs);
+
+} // get_uniform_frequencies
 
 /********************************************************************
  * Make one position in an alphabetic frequency array the average of

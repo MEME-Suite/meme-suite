@@ -483,7 +483,11 @@ static xmlChar* read_version_from_xml(xmlDocPtr meme_doc) {
  * frequencies and return 1. If the background frequencies must be 
  * loaded from the meme file then return 0.
  ***********************************************************************/
-static int read_background(const char *bg_filename, const char *meme_filename, ARRAY_T** background) {
+static int read_background(
+  const char *bg_filename, 
+  const char *meme_filename, 
+  ARRAY_T** background) 
+{
   // Establish the background frequencies.
   if (bg_filename == NULL) {
     // Default is to use pre-calculated bg freq. from NR database.
@@ -495,6 +499,15 @@ static int read_background(const char *bg_filename, const char *meme_filename, A
     }
     *background = allocate_array(get_alph_size(ALL_SIZE));
     get_nrdb_frequencies(*background);
+  } else if (strcmp(bg_filename, "--uniform--") == 0) {
+    if (verbosity >= NORMAL_VERBOSE) {
+      fprintf(
+        stderr,
+        "Using uniform background frequencies.\n"
+      );
+    }
+    *background = allocate_array(get_alph_size(ALL_SIZE));
+    get_uniform_frequencies(*background);
   } else {
     if (strcmp(bg_filename, "motif-file") == 0) {
       // If bg_filename matches "motif-file" read bg freq. from motif file.
@@ -2407,6 +2420,7 @@ void read_meme_file(
     buf_fread_next_line(buffer, motif_file);
     *background = read_bg_freqs(motif_file, buffer);
   }
+
   // Read the specified motifs
   read_motifs(motif_file, buffer, is_html, *background, pseudocount, loading_mode, num_motifs, motifs);
 
