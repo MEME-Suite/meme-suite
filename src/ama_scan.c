@@ -41,18 +41,50 @@ double score_sequence(
   PSSM_T* neg_pssm = pssm_pair->neg_pssm;
   int n_motifs = neg_pssm ? 2 : 1;
 
-  char* raw_seq = get_raw_sequence(seq);
+  char* original_raw_seq = get_raw_sequence(seq);
+  char* raw_seq = NULL; // copy over and strip ambigs
   int seq_length = get_seq_length(seq);
   int w = get_num_rows(pos_pssm->matrix);
   int n = seq_length - w + 1;
+
+  // too big if we drop some ambigs
+  Resize(raw_seq,seq_length+1, char);
 
   if (verbosity >= DUMP_VERBOSE) {
     fprintf(stderr, "Debug n_motifs: %d seq_length: %d w: %d n: %d.\n", n_motifs, seq_length, w, n);
   }
 
-  // Get alphabet;
-  char* alphabet = get_alphabet(FALSE);
+  // Get alphabet: initially include ambiguous chars;
+  char* alphabet = get_alphabet(TRUE);
+  // this count does not include ambiguous chars
   int alph_size = get_alph_size(ALPH_SIZE);
+  int ambig_size = get_alph_size(AMBIG_SIZE);
+
+  char* ambigs = NULL;
+  Resize(ambigs, ambig_size+1, char);
+  ambigs = strcpy (ambigs, &alphabet[alph_size]);
+
+  // now take ambigs out of alphabet:
+  alphabet = get_alphabet(FALSE);
+  int i, nexti = 0, ambig_count = 0;
+  for (i = 0; i < seq_length; i++) {
+    int j, ambig = 0;
+    for (j = 0; j < ambig_size; j++) {
+      if (original_raw_seq[i] == ambigs[j])
+	ambig = 1;
+    }
+      if (ambig)
+	ambig_count++; 
+      else
+	raw_seq[nexti++] = original_raw_seq[i];
+  }
+  raw_seq[nexti] = '\0';
+  seq_length -= ambig_count;
+  n -= ambig_count;
+
+  if (verbosity >= DUMP_VERBOSE) {
+    fprintf(stderr, "Debug ambigs: %d nexti: %d n_motifs: %d seq_length: %d w: %d n: %d.\n", ambig_count, nexti, n_motifs, seq_length, w, n);
+  }
 
   //
   // Set up sequence-dependent background model and compute
@@ -81,7 +113,6 @@ double score_sequence(
   double max_odds = 0.0;
   double sum_odds = 0.0;
   double requested_odds = 0.0;
-  int i;
 
   if (verbosity >= HIGHER_VERBOSE) {
     fprintf(stderr, "Starting scan at position %d .\n", start);
@@ -120,6 +151,8 @@ double score_sequence(
       if (odds > max_odds) max_odds = odds;	// max of odds
     } // site
   } // motif
+
+  myfree(raw_seq);
 
   if (verbosity >= HIGHER_VERBOSE) {
     fprintf(stderr, "Scored %d positions with the sum odds %f and the max odds %f.\n", N_scored, sum_odds, max_odds);
