@@ -238,6 +238,7 @@ extern double *get_markov_from_sequence(
 )
 {
   int i, w;
+  double epsilon = 0;		// pseudocount
 
   /* setup the mapping from ascii to integer and back */
   setup_index(alpha);
@@ -249,7 +250,7 @@ extern double *get_markov_from_sequence(
   for (i=1, ntuples=0; i<=maxw; i++) ntuples+= pow(alen, i);
   double *a_p = NULL;
   Resize(a_p, ntuples, double);			/* tuple-prob array */
-  for (i=0; i<ntuples; i++) a_p[i] = 0;		// set counts to 0
+  for (i=0; i<ntuples; i++) a_p[i] = epsilon;	// set counts to epsilon
 
   // initialize the total_counts array
   int *total_count = NULL;
@@ -282,7 +283,7 @@ extern double *get_markov_from_sequence(
   for (w=1; w<=maxw; w++) {
     int j;					// tuple index
     for (j=0; j<pow(alen, w); j++, index++) {
-      a_p[index] /= total_count[w];
+      a_p[index] /= (total_count[w] + ((seqlen-w+1)*epsilon));
     } // j
   } // w
 
@@ -293,6 +294,8 @@ extern double *get_markov_from_sequence(
 
   /* get conditional probabilities */
   double *a_cp = get_cond_prob(a_p, ntuples);
+
+  //print_prob(a_cp, maxw, "", 0, alpha);
 
   return(a_cp);
 
@@ -539,24 +542,25 @@ extern double log_cum_back(
   int len = strlen(seq);			/* length of sequence */
 
   /* compute probability for each position in string */
-  for (i=0, logcumback[0]=0; i<len; i++) {	/* position of "a" */
-    int lp = MIN(i+1, order+1);			/* substring length */
-    char *wa;
-    char *wa_end = &seq[i+1];
-    char save;
-    double log_pwa;				/* log Pr(a | w) */
-#ifdef dumb
-    Substr(wa, seq, i-lp+1, lp);		/* get wa */
-#endif
-    wa = &seq[i-lp+1];				/* next wa */
-    save = *wa_end;				/* save character after wa */
+  int ipos;					// gets reset by ambig
+  for (i=ipos=0, logcumback[0]=0; i<len; i++) {	/* position of "a" */
+    int lp = MIN(ipos+1, order+1);		/* substring length */
+    char *wa = &seq[i-lp+1];			/* next wa */
+    char *wa_end = &seq[i+1];			/* position after wa */
+    char save = *wa_end;			/* save character after wa */
     *wa_end = '\0';				/* make wa a string */
-    log_pwa = log(a_cp[s2i(wa)]);		/* log Pr(a | w) */
+    int index = s2i(wa);			/* index into conditional probs */
+    double log_pwa;				/* log Pr(a | w) */
+    if (index < 0) {				// set prob to 1 and reset ipos
+      log_pwa = 0;
+      ipos = 0;
+    } else { 
+      log_pwa = log(a_cp[index]);		/* log Pr(a | w) */
+      ipos++;
+    }
     logcumback[i+1] = logcumback[i] + log_pwa;
+    //printf("wa:: %s log_pwa %g\n", wa, log_pwa);
     *wa_end = save;				/* restore seq */
-/*
-    myfree(wa);
-*/
   }
   return(logcumback[i]);			/* total cumulative prob. */
 } /* log_cum_back */

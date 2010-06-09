@@ -370,6 +370,21 @@ int main(int argc, char *argv[]) {
       scan_len = seq_len;
     }
 
+    //
+    // Set up sequence-dependent background model and compute
+    // log cumulative probability of sequence.
+    //
+    double *logcumback = NULL;                    // array of log cumulative probs.
+    if (sdbg_order >= 0) {
+      Resize(logcumback, seq_len+1, double);
+      char* raw_seq = get_raw_sequence(sequence);
+      char* alpha = get_alphabet(FALSE);
+      BOOLEAN rc = FALSE;
+      double *a_cp = get_markov_from_sequence(raw_seq, alpha, rc, sdbg_order);
+      log_cum_back(raw_seq, a_cp, sdbg_order, logcumback);
+      myfree(a_cp);
+    }
+
     // Get the GC content of the sequence if binning p-values by GC
     // and store it in the sequence object.
     if (num_gc_bins > 1) {
@@ -411,7 +426,7 @@ int main(int argc, char *argv[]) {
         set_scanned_sequence_length(scanned_seq, scan_len);
 
         // scan the sequence using average/maximum motif affinity
-        ama_sequence_scan(sequence, pssm_pairs[motif_index], sdbg_order, scoring, 
+        ama_sequence_scan(sequence, logcumback, pssm_pairs[motif_index], scoring, 
           pvalues, last, scanned_seq);
 
 	// FIXME: This should be done to the PSSM, not the individual scores!!!
@@ -439,6 +454,8 @@ int main(int argc, char *argv[]) {
     } // All motifs parsed
 
     free_seq(sequence);
+    if (sdbg_order >= 0) myfree(logcumback);
+
   } // read sequences
 
   fclose(fasta_file);

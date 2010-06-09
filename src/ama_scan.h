@@ -43,8 +43,8 @@ extern VERBOSE_T verbosity;
  **********************************************************************/
 void ama_sequence_scan(
   SEQ_T* sequence,              // the sequence to scan (IN)  
+  double *logcumback,           // cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T* pssm_pair,       // the pos/neg pssms (IN)  
-  int sbg_order,                // use sequence-based bkg model if >=0 (IN)
   int scoring,                  // AVG_ODDS or MAX_ODDS (IN)
   BOOLEAN_T pvalues,            // compute p-values
   int last,			// use only the last <n> positions,

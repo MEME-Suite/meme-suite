@@ -24,8 +24,8 @@
  *************************************************************************/
 double score_sequence(
   SEQ_T*        seq,		// sequence to scan (IN)
+  double *logcumback,		// cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T*  pssm_pair,	// pos and neg pssms (IN)
-  int sdbg_order,		// use sequence-based bkg model if >=0 (IN)
   int method, 			// method used for scoring (IN)
   int last, 			//score only last <n> or
 				//score all if <n> is zero (IN)
@@ -53,18 +53,6 @@ double score_sequence(
   // Get alphabet;
   char* alphabet = get_alphabet(FALSE);
   int alph_size = get_alph_size(ALPH_SIZE);
-
-  //
-  // Set up sequence-dependent background model and compute
-  // log cumulative probability of sequence.
-  //
-  double *logcumback = NULL;			// array of log cumulative probs.
-  if (sdbg_order >= 0) {
-    BOOLEAN rc = FALSE;
-    double *a_cp = get_markov_from_sequence(raw_seq, alphabet, rc, sdbg_order);
-    Resize(logcumback, seq_length+1, double);
-    log_cum_back(raw_seq, a_cp, sdbg_order, logcumback);
-  }
 
   // Dependent on the "last" parameter, change the starting point
   int start;
@@ -109,9 +97,10 @@ double score_sequence(
       //
       // Apply sequence-dependent background model.
       //
-      if (sdbg_order >= 0) {
+      if (logcumback) {
         int i_site = seq_index;
         double log_p = logcumback[i_site+w] - logcumback[i_site];	// log Pr(x | background)
+        //printf("log_p:: %g motif_pos %d\n", log_p, motif_position);
         double adjust = exp(w*log(1/4.0) - log_p);	// Pr(x | uniform) / Pr(x | background)
         odds *= adjust;
       }
@@ -155,8 +144,8 @@ double score_sequence(
  **********************************************************************/
 void ama_sequence_scan(
   SEQ_T* sequence,		// the sequence to scan (IN)
+  double *logcumback,		// cumulative bkg probability of sequence (IN)
   PSSM_PAIR_T* pssm_pair,	// the pos/neg pssms (IN)
-  int sdbg_order,		// use sequence-based bkg model if >=0 (IN)
   int scoring,			// AVG_ODDS or MAX_ODDS (IN)
   BOOLEAN_T pvalues,		// compute p-values (IN)
   int last,			// use only last <n> sequence positions
@@ -171,7 +160,7 @@ void ama_sequence_scan(
   BOOLEAN_T isFeasible = TRUE;
 
   // Score the sequence.
-  double odds = score_sequence(sequence, pssm_pair, sdbg_order, scoring, last, &isFeasible);
+  double odds = score_sequence(sequence, logcumback, pssm_pair, scoring, last, &isFeasible);
   set_scanned_sequence_score(scanned_seq, odds);
 
   // Compute the p-value of the AVG_ODDS score.

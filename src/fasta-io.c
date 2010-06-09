@@ -79,6 +79,16 @@ static BOOLEAN_T read_raw_sequence
   i_seq = strlen(raw_sequence);
   assert((int)strlen(raw_sequence) < max_chars);
 
+  // Get the basic alphabet
+  char *alphabet = get_alphabet(FALSE);
+
+  // Set the character to replace unknowns with
+  char any_char = ANY_AMINO;
+  if (strlen(alphabet) == NUM_BASES) any_char = ANY_BASE;
+
+  // Get the full alphabet (with ambigs)
+  alphabet = get_alphabet(TRUE);
+
   // Read character by character.
   while ((a_char = getc(fasta_file)) != EOF) {
 
@@ -98,13 +108,13 @@ static BOOLEAN_T read_raw_sequence
 
     } else {
 
-      // Convert invalid characters to X.
+      // Convert invalid characters to any_char.
       a_char = toupper((int)a_char);
-      if (!char_in_string(get_alphabet(TRUE), a_char)) {
-	fprintf(stderr, "Warning: Converting illegal character %c to X ",
-		a_char);
+      if (!char_in_string(alphabet, a_char)) {
+	fprintf(stderr, "Warning: Converting illegal character %c to %c ",
+		a_char, any_char);
 	fprintf(stderr, "in sequence %s.\n", name);
-	a_char = 'X';
+	a_char = any_char;
       }
       raw_sequence[i_seq] = a_char;
       i_seq++;
