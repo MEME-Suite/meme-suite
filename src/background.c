@@ -232,12 +232,12 @@ extern double *read_markov_model(
 /***************************************************************************/
 extern double *get_markov_from_sequence(
   char *seq,			// the raw ASCII sequence
-  char *alpha,                 	// alphabet expected; should contain "X"
+  char *alpha,                 	// alphabet expected
   BOOLEAN rc,			// average reverse complements if TRUE
   int order			// order of Markov model to create
 )
 {
-  int i;
+  int i, w;
 
   /* setup the mapping from ascii to integer and back */
   setup_index(alpha);
@@ -251,36 +251,38 @@ extern double *get_markov_from_sequence(
   Resize(a_p, ntuples, double);			/* tuple-prob array */
   for (i=0; i<ntuples; i++) a_p[i] = 0;		// set counts to 0
 
+  // initialize the total_counts array
+  int *total_count = NULL;
+  Resize(total_count, maxw+1, int);
+  for (w=1; w<=maxw; w++) total_count[w] = 0;
+
   //
   // Scan the sequence and count tuples of sizes 1 to order+1.
   //
   int seqlen = strlen(seq);
-  int w;
   for (w=1; w<=maxw; w++) {
     char *tuple;
     for (i=0, tuple=seq; i<=seqlen-w; i++, tuple++) {
       char save = tuple[w];			// create the tuple in-line
       tuple[w] = '\0';				// by putting a null after tuple
       int index = s2i(tuple);			// hash the tuple
-      if (index < 0) {
-	fprintf(stderr, "Illegal character around position %d in sequence %s\n",
-	  i, seq);
-	exit(1);
+      // skip tuples containing ambiguous characters
+      if (index >= 0) {
+        a_p[index]++;				// update count of tuple
+        total_count[w]++;			// update count for width w
       }
-      a_p[index]++;				// update count of tuple
       tuple[w] = save;				// remove null
     } // sequence position
   } // w
 
   //
-  // Scan convert counts to probabilities
+  // Convert counts to probabilities
   //
   int index = 0;				// array index
   for (w=1; w<=maxw; w++) {
-    int total_count = seqlen - w + 1;
     int j;					// tuple index
     for (j=0; j<pow(alen, w); j++, index++) {
-      a_p[index] /= total_count;
+      a_p[index] /= total_count[w];
     } // j
   } // w
 
@@ -419,7 +421,7 @@ static void print_prob(
     /* append letter to tuple */
     strcpy(t, tuple); t[tuplew] = alpha[i]; t[tuplew+1] = '\0';
     /* print tuple and probability */
-    printf("%10s %8.4f\n", t, a_p[s2i(t)]);
+    if (a_p[s2i(t)]) printf("%10s %8.4f\n", t, a_p[s2i(t)]);
     /* recur */
     print_prob(a_p, n-1, t, tuplew+1, alpha);
   } /* letter */
@@ -496,9 +498,6 @@ static double *get_cond_prob (
           total_w_prob += a_p[wa+j];
         }
       }
-      //int w = (wa/index_alen)-1;			/* get prefix w */
-      // Pr(a | w) = Pr(wa)/Pr(w)		// wrong because of rc! 
-      //a_cp[wa] = a_p[w] == 0 ? 0 : MIN(a_p[wa]/a_p[w], 1.0);	
       a_cp[wa] = total_w_prob==0 ? 0 : MIN(a_p[wa]/total_w_prob, 1.0);
     }
   }
@@ -603,7 +602,7 @@ static int setup_index(
 	Returns the index or -1 if the string contains illegal characters.
 */
 /***************************************************************************/
-int s2i(
+extern int s2i(
   char *string					/* the string to index */
 )
 {
@@ -623,6 +622,34 @@ int s2i(
 
 /***************************************************************************/
 /*
+	p2i
+
+	Convert a prefix of a string to an array index.
+
+	Return -1 if prefix to long or if it contains illegal characters.
+*/
+/***************************************************************************/
+extern int p2i(
+  char *string,					/* the string to index */
+  int w						// length of prefix
+)
+{
+
+  int i, index;
+  for (i=index=0; i<w; i++) {
+    char a = string[i];
+    if (a == '\0') return(-1);
+    int j = a2i(a);				/* first charcter */
+    if (j < 0) return(-1);
+    index = index_alen*index + (j+1);
+  }
+
+  return(index-1);
+} /* p2i */
+
+
+/***************************************************************************/
+/*
 	i2s
 
 	Convert an array index to a string.
@@ -630,7 +657,7 @@ int s2i(
 	Returns the string.
 */
 /***************************************************************************/
-char *i2s(
+extern char *i2s(
   int index
 )
 {

@@ -34,12 +34,17 @@ extern double *read_markov_model(
   int *order					/* order of model read */
 );
 
-char *i2s(
+extern char *i2s(
   int index
 );
 
-int s2i(
+extern int s2i(
   char *string                                  /* the string to index */
+);
+
+extern int p2i(
+  char *string,                                 /* the string to index */
+  int w                                         // length of prefix
 );
 
 extern double *get_markov_from_sequence(

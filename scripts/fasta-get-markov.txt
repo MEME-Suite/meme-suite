@@ -1,8 +1,5 @@
 #!@WHICHPERL@
 #
-# $Id$
-# $Log$
-#
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: 7-1-2002
 
@@ -37,8 +34,8 @@ $usage = <<USAGE;		# usage message
 
 	Estimate a Markov model from a FASTA file of sequences.
 
-	Ignores (removes) ambiguous characters before computing
-	the model.  Combines both strands of DNA unless -norc is set.
+	Skips tuples containing ambiguous characters.
+	Combines both strands of DNA unless -norc is set.
 
 	Reads standard input.
 	Writes standard output.
@@ -74,11 +71,8 @@ while (($seq = read_fasta_sequence()) ne "") {
 
   printf stderr "Seq: %d\r", ++$i;
 
-  # remove the ambiguous characters
-  $seq = remove_ambigs($seq, $ALPHABET);
-
   # count the tuples
-  count_tuples($seq, $order);
+  count_tuples($seq, $order, $ALPHABET);
 
 } # read next sequence
 
@@ -147,7 +141,7 @@ sub remove_ambigs {
 #
 ###############################################################################
 sub count_tuples {
-  my($seq, $order) = @_;
+  my($seq, $order, $alphabet) = @_;
   local($minw, $maxw, $length, $w, $i, $tuple);
 
   $minw = 1;
@@ -161,9 +155,11 @@ sub count_tuples {
 
     for ($i=0; $i<$length-$w+1; $i++) {		# start of tuple
       $tuple = substr($seq, $i, $w);		# get the tuple
+      next if ($tuple =~ /[^$alphabet]/);	# skip tuples with ambigs
       $cnt{$tuple}++;
       $total[$w]++;
     } # start of tuple
+
   } # width of tuple
 
 } # count_tuples
