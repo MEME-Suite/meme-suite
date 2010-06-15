@@ -258,8 +258,8 @@ sub generate_logo {
   # write the motifs to a temporary file that will be deleted when perl exits
   my ($fh, $tmpname);
   ($fh, $tmpname) = tempfile(UNLINK => 1);
-  $fh->print($motifs);
-  $fh->close();
+  print($fh $motifs);
+  close($fh);
 
   #print "Content-type: text/plain", "\n\n";
   #print "cat $tmpname", "\n";
