@@ -7,6 +7,7 @@
  ********************************************************************/
 
 #include <assert.h>
+#include <float.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
@@ -1508,27 +1509,62 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
       pattern->name
     );
   }
-  // Delete least significant items.
-  double max_sig_pvalue = 1.0;
+  // Delete least significant matched elements.
+  double min_pvalue_discarded = 1.0;
   MATCHED_ELEMENT_T *victim = NULL;
   int deletion_count = 0;
   for (deletion_count = 0; deletion_count  < num_elements_to_delete; ++deletion_count) {
     victim = (MATCHED_ELEMENT_T *) pop_heap_root(heap);
-    max_sig_pvalue = *(victim->pvalue);
+    min_pvalue_discarded = *(victim->pvalue);
     --pattern->num_stored_matches;
     free_matched_element(victim);
   }
 
-  // Delete further elements with pvalue equal the to the
-  // minimum pvalue of the removed elements.
-  while (*(((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue) >= max_sig_pvalue) {
+  // Keep deleting matched elements until we find an element more 
+  // significant then the elements we've already deleted.
+  while (*(((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue) 
+         >= min_pvalue_discarded) {
     victim = (MATCHED_ELEMENT_T *) pop_heap_root(heap);
+    assert(victim != NULL);
     --pattern->num_stored_matches;
     free_matched_element(victim);
+    if (get_num_nodes(heap) == 0) {
+      // All the matched elements have been deleted!
+      break;
+    }
+  }
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(
+      stderr, 
+      "Warning: Reached max stored scores (%d).\n" 
+      "Motif matches with p-value >= %3.2g have been "
+      "deleted to reclaim memory.\n", 
+      pattern->max_stored_matches,
+      min_pvalue_discarded
+    );
+  }
+
+  if (get_num_nodes(heap) > 0) {
+    // Get the largest p-value retained from the top element of the heap.
+    pattern->max_pvalue_retained = *((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue;
+  }
+  else {
+    // All items have been deleted!
+    fprintf(
+      stderr, 
+      "Warning: there are no motif matches with p-value < %3.2g.\n"
+      "Use --max-stored-scores to allocate more space for "
+      "storing motif matches.\n", 
+     min_pvalue_discarded 
+    );
+    // Set the largest p-value retained to something
+    // slightly less the smallest p-value discarded.
+    pattern->max_pvalue_retained 
+      = min_pvalue_discarded - (min_pvalue_discarded/1000);
   }
 
   set_pattern_has_all_pvalues(pattern, FALSE);
-  pattern->max_pvalue_retained = *((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue;
 }
 
 /**********************************************************************
