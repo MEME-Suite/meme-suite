@@ -267,6 +267,16 @@ PROB_T my_log
 )
 
 /**************************************************************************
+ * Return the nearest double smaller then the given double
+ **************************************************************************/
+double get_next_smaller_double(double x);
+
+/**************************************************************************
+ * Return the nearest double larger then the given double
+ **************************************************************************/
+double get_next_larger_double(double x);
+
+/**************************************************************************
  * Test for zero on a value that may be either a log or a raw float.
  **************************************************************************/
 BOOLEAN_T is_zero

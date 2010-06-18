@@ -532,6 +532,30 @@ PROB_T log_prob
   return(lower_value + interpolation);
 }
 
+/**************************************************************************
+ * Return the nearest double smaller then the given double
+ **************************************************************************/
+double get_next_smaller_double(double x) {
+  // IEEE doubles run in lexigraphical order
+  // so if we want the next smaller double
+  // we just need to cast to integer type and
+  // decrement.
+  *(long long *) &x = *(long long *) &x - 1;
+  return x;
+}
+
+/**************************************************************************
+ * Return the nearest double larger then the given double
+ **************************************************************************/
+double get_next_larger_double(double x) {
+  // IEEE doubles run in lexigraphical order
+  // so if we want the next larger double
+  // we just need to cast to integer type and
+  // increment.
+  *(long long *) &x = *(long long *) &x + 1;
+  return x;
+}
+
 
 /**************************************************************************
  * See .h file for description.

@@ -1561,7 +1561,7 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
     // Set the largest p-value retained to something
     // slightly less the smallest p-value discarded.
     pattern->max_pvalue_retained 
-      = min_pvalue_discarded - (min_pvalue_discarded/1000);
+      = get_next_smaller_double(min_pvalue_discarded);
   }
 
   set_pattern_has_all_pvalues(pattern, FALSE);
