@@ -1,7 +1,9 @@
-"""
-This script submits a MEME 
-"""
+# This script submits a FASTA file to the MEME web service at NBCR
+# and downloads the resulting output to the directory meme_out.
+# Based on the script pdb2pqrclient.pl included in the 2.0.0 Opal-Python
+# toolkit, available at http://www.nbcr.net/software/opal/
 
+# Import the Opal libraries
 from AppService_client import \
      AppServiceLocator, getAppMetadataRequest, launchJobRequest, \
      queryStatusRequest, getOutputsRequest, \
@@ -12,25 +14,36 @@ from time import sleep
 from ZSI.TC import String
 
 
-# Retrieve a reference to the MEME 4.4 AppServicePort
-baseURL = "http://ws.nbcr.net/"
+# Set the location of our service
+# A list of NBCR services can be found at http://ws.nbcr.net:8080/opal/servlet/AxisServlet
+serviceURL = "http://ws.nbcr.net/opal2/services/MEME_4.4.0"
+
+# Instantiate a new service object to interact with.  Pass it the service location
 appLocator = AppServiceLocator()
-appServicePort = appLocator.getAppServicePort(baseURL + "opal2/services/MEME_4.4.0")
+appServicePort = appLocator.getAppServicePort(serviceURL)
     
-# Set up non-blocking job
+# Instantiate a new non-blocking job request
 req = launchJobRequest()
+
+# Set the command-line arguments for the job.
+# Use DNA alphabet, and find 3 motifs.
 req._argList = "meme crp0.fasta -dna -mod zoops -nmotifs 3"
-inputFiles = []
-inputFile = ns0.InputFileType_Def('inputFile')
-inputFile._name = 'crp0.fasta'
+
+# Get contents of local file to be used as input
 fastaFile = open("./crp0.fasta", "r")
 fastaFileContents = fastaFile.read()
 fastaFile.close()
+
+# Set name and content of remote input file.
+# Only one input file is used, the FASTA file.
+inputFiles = []
+inputFile = ns0.InputFileType_Def('inputFile')
+inputFile._name = 'crp0.fasta'
 inputFile._contents = fastaFileContents
 inputFiles.append(inputFile)
 req._inputFile = inputFiles
 
-# Launch job and retrieve job ID
+# Launch non-blocking job and retrieve job ID
 print "Launching remote MEME job"
 resp = appServicePort.launchJob(req)
 jobID = resp._jobID
@@ -55,7 +68,7 @@ while 1:
   # Query job status
   status = appServicePort.queryStatus(queryStatusRequest(jobID))
 
-# Retrieve job outputs, if execution is successful
+# If execution is successful retrieve job outputs. 
 if status._code == 8: # 8 = GramJob.STATUS_DONE
 
   # Create local directory to hold output files
@@ -85,7 +98,7 @@ if status._code == 8: # 8 = GramJob.STATUS_DONE
   content = appServicePort.getOutputAsBase64ByName(fileRequest)
   print >>localOutput, content
   localOutput.close()
-  # Loop for all the output files.
+  # Loop for all the other output files.
   for outputFile in outputs._outputFile:
     # List of output files include 'bin' directory which we should skip.
     if outputFile._name == "bin":
@@ -100,16 +113,19 @@ if status._code == 8: # 8 = GramJob.STATUS_DONE
     print >>localOutput, content
     localOutput.close()
 
-# Set up blocking job
+# Instantiate a new blocking job request
 req = launchJobBlockingRequest()
+
+# Set the command-line arguments for the job.
+# Use DNA alphabet, and find 3 motifs.
 req._argList = "meme crp0.fasta -dna -mod zoops -nmotifs 3"
+
+# Set name and content of remote input file.
+# Only one input file is used, the FASTA file.
 inputFiles = []
 inputFile = ns0.InputFileType_Def('inputFile')
 inputFile._name = 'crp0.fasta'
-sampleFile = open("./crp0.fasta", "r")
-sampleFileString = sampleFile.read()
-sampleFile.close()
-inputFile._contents = sampleFileString
+inputFile._contents = fastaFileContents
 inputFiles.append(inputFile)
 req._inputFile = inputFiles
 
@@ -119,7 +135,7 @@ resp = appServicePort.launchJobBlocking(req)
 print "Status:", resp._status._code, "-", resp._status._message
 print "Base Output URL:", resp._status._baseURL
 
-# Retrieve job outputs, if execution is successful
+# If execution is successful retrieve job outputs. 
 if status._code == 8: # 8 = GramJob.STATUS_DONE
   # Create local directory to hold output files
   output_dir = 'blocking_meme_out'
