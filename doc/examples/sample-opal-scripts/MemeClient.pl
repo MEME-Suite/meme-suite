@@ -1,10 +1,14 @@
-#!/usr/bin/perl
+# This script submits a FASTA file to the MEME web service at NBCR
+# and downloads the resulting output to the directory meme_out.
+# Based on the script pdb2pqrclient.pl included in the 1.92 Opal-Perl
+# toolkit, available at http://www.nbcr.net/software/opal/
 
+# Import the Opal libraries
 use OpalServices;
 use OpalTypes;
 use File::Basename;
 
-# Set the location of our service as well as the name of the pdb file to input
+# Set the location of our service as well as the name of the FASTA file to input
 # A list of NBCR services can be found at http://ws.nbcr.net:8080/opal/servlet/AxisServlet
 $location = "http://ws.nbcr.net/opal2/services/MEME_4.4.0";
 $fastaFile = "./crp0.fasta";
@@ -13,6 +17,7 @@ $fastaFile = "./crp0.fasta";
 $memeService = OpalServices->new(service_url => $location);
 
 # Make a remote invocation using the service object to retrieve the application metadata
+# including the usage statement.
 $result = $memeService->getAppMetadata();
 print "App Metadata:\n";
 print "\tUsage: ", $result->getUsage(),"\n";
@@ -25,23 +30,24 @@ print "\nApp Config:\n";
 print "\tBinary Location: ", $result->getBinaryLocation(),"\n";
 print "\tDefault Args: ", $result->getDefaultArgs(),"\n";
 
-# Set up job request
+# Instantiate a new job request
 $req = JobInputType->new();
 
-# Set commandline arguments for job.
+# Set the command-line arguments for the job.
+# Use DNA alphabet, and find 3 motifs.
 $commandline = "meme crp0.fasta -dna -nmotifs 3";
 $req->setArgs($commandline);
 
-# Set up input file for job.
-# Read FASTA into string
+# Set name and content of input file.
+# Only one input file is used, the FASTA file.
 open MYFILE, $fastaFile;
 my $file = do {local $/; <MYFILE>};
-# Set name and content of input file.
 $inputFile = InputFileType->new($fastaFile, $file);
+
 # Attache input file to job.
 $req->setInputFile($inputFile);
 
-# Launch job and retrieve job ID
+# Launch the job and retrieve job ID
 $result = $memeService->launchJob($req);
 print "Job Launched:\n";
 print "\tCode: ", $result->getCode(),"\n";
@@ -61,29 +67,48 @@ while ($statuscode != 8) {
   sleep(5);
 }
 
-# Get list of job output files
+# Download the output files for the job.
+
+# Create output directory
+my $output_dir = "meme_out";
+mkdir $output_dir;
+
+# Retreive output object
 $output = $memeService->getOutputs($jobid);
+
+# The MEME services writes stdout and stderr to
+# files that don't show up in the list of output
+# files, so we handle stdout and stderr separately.
+print "Downloading standard out\n";
+$req = OutputsByNameInputType->new($jobid, "stdout.txt");
+$result = $memeService->getOutputAsBase64ByName($req);
+$outfile = $output_dir . "/stdout.txt";
+open OUTFILE, "> $outfile";
+print OUTFILE $result;
+close OUTFILE;
+print "Downloading standard error\n";
+$req = OutputsByNameInputType->new($jobid, "stderr.txt");
+$result = $memeService->getOutputAsBase64ByName($req);
+$outfile = $output_dir . "/stderr.txt";
+open OUTFILE, "> $outfile";
+print OUTFILE $result;
+close OUTFILE;
+
+# Download all other output files
+print "\nDownloading output files - : \n";
 @list = $output->getFiles();
-print "\nList of output files:\n";
-print "\tStandard Output: ",$output->getStdOut(),"\n";
-print "\tStandard Error: ",$output->getStdErr(),"\n";
 foreach (@list) {
-  print "\t",$_->getName(), ": ",$_->getURL(),"\n";
-  print "\nDownloading output file - : ";
-# $req = OutputsByNameInputType->new($jobid,"sample.pqr");
-# $result = $pdb2pqr->getOutputAsBase64ByName($req);
-# $outfile = "sample.pqr";
-# open OUTFILE, ">sample.pqr";
-# print OUTFILE $result;
-# close OUTFILE;
+  if ($_->getName() eq "bin") {
+    # Don't try to retreive "bin", it's a directory.
+    next;
+  }
+  print "\t", $_->getName(), ": ", $_->getURL(),"\n";
+  $req = OutputsByNameInputType->new($jobid, $_->getName());
+  $result = $memeService->getOutputAsBase64ByName($req);
+  $outfile = $output_dir . "/" . $_->getName();
+  open OUTFILE, "> $outfile";
+  print OUTFILE $result;
+  close OUTFILE;
 }
 
-# Retrieve output file as a Base64 encoded binary
-# print "\nDownloading output file - sample.pqr: ";
-# $req = OutputsByNameInputType->new($jobid,"sample.pqr");
-# $result = $pdb2pqr->getOutputAsBase64ByName($req);
-# $outfile = "sample.pqr";
-# open OUTFILE, ">sample.pqr";
-# print OUTFILE $result;
-# close OUTFILE;
-# print "Done.\n";
+exit 0;
