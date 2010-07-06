@@ -427,6 +427,32 @@ ATYPE array_total
   return(total);
 }
 
+/*************************************************************************
+ * Test whether a given array is already sorted.
+ *************************************************************************/
+BOOLEAN_T is_sorted
+  (BOOLEAN_T good_score_is_low,
+   ARRAY_T*  my_array)
+{
+  ATYPE prev_value = get_array_item(0, my_array);
+  int index = 0;
+  int length = get_array_length(my_array);
+  for (index = 1; index < length; index++) {
+    ATYPE this_value = get_array_item(index, my_array);
+    if (good_score_is_low) {
+      if (this_value < prev_value) {
+	return(FALSE);
+      }
+    } else {
+      if (this_value > prev_value) {
+	return(FALSE);
+      }
+    }      
+    prev_value = this_value;
+  }
+  return(TRUE);
+}
+
 /***********************************************************************
  * Sort the elements in an array. 
  ***********************************************************************/

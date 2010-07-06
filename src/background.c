@@ -190,9 +190,6 @@ extern double *read_markov_model(
   fclose(pfilep);
 
   /* check that all necessary probabilities are defined */
-  /*fprintf(stderr, 
-    "Checking that all necessary probabilities are defined...\n");
-  */
   tuple = check_prob(add_x, a_p, maxw, "", 0, alpha); 
   if (tuple) { 
     fprintf(stderr, "File %s gives no probability for %s.\n", pfile, 

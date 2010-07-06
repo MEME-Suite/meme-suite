@@ -20,6 +20,7 @@ SRC = \
   check-cisml.c \
   check-gomo.c \
   check-clustalw-io.c \
+  check-empirical-qvalue.c \
   check-evomodels.c \
   check-motiph-scoring.c \
   check-substmatrix.c \

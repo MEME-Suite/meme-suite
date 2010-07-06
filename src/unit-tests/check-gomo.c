@@ -9,7 +9,7 @@
 #include <math.h>
 #include <stdio.h>
 #include "check-gomo.h"
-#include "matrix.h"
+#include "../matrix.h"
 #include "../zscore.h"
 #include "../seq.h"
 #include "../read_csv.h"

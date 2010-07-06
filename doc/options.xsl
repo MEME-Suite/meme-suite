@@ -928,7 +928,60 @@
 
   <xsl:template match="command-option[@program='gomo' and @name='min_gene_count']">
   <code>--min_gene_count <i>&lt;n&gt;</i></code>
-    - Filter out GO-terms which are annotated with less genes. Defaults to 1 which shows all results.
+    Filter out GO-terms which are annotated with less genes. Defaults
+    to 1 which shows all results.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='null']">
+  <code>--null &lt;file&gt;</code> Treat the primary input file as raw
+    scores, and begin by estimating p-values from the empirical null
+    scores given in this file.  The <code>--header</code> and
+    <code>--column</code> arguments apply to this file as well as the
+    primary input file.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='']">
+  <code>--good-score low|high</code> When an empirical null
+    distribution is provided with the <code>--null</code> option, this
+    option determines whether the scores are sorted in descending or
+    ascending order.  By default, the "best" score is assumed to be
+    the lowest (least) score in the list.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='']">
+  <code>--pi-zero-file &lt;file&gt;</code> Print to the given file
+    three tab-delimited columns, showing the pi-zero estimate (column
+    2) as a function of p-value threshold (column 1).  The final
+    pi-zero estimate is based on a bootstrap resampling method for
+    selecting one of the estimates shown in column 2.  The final,
+    selected pi-zero value is printed in the third column of the
+    output file.  Note that this option implies
+    the <code>--pi-zero</code> option as well.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fdr']">
+  <code>--fdr</code> Only compute FDR estimates.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='bootstraps']">
+  <code>--bootstraps &lt;int&gt;</code> Number of bootstraps to
+    perform when estimating pi-zero.  Default=1000.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='header']">
+  <code>--header &lt;int&gt;</code> Skip the specified number of lines
+    at the beginning of the given file.  Default=0.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='column']">
+  <code>--column &lt;int&gt;</code> Read the p-value from the
+    specified tab-delimited column number.  Columns are indexed
+    starting from 1.  Default=1.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='append']">
+  <code>--append</code> Print the input file to stdout, with an
+    additional, tab-delimited column containing the q-value.
   </xsl:template>
 
 </xsl:stylesheet>

@@ -203,6 +203,13 @@ void scalar_mult
 ATYPE array_total
   (ARRAY_T* array);
 
+/*************************************************************************
+ * Test whether a given array is already sorted.
+ *************************************************************************/
+BOOLEAN_T is_sorted
+  (BOOLEAN_T good_score_is_low,
+   ARRAY_T*  my_array);
+
 /***********************************************************************
  * Sort the elements in an array. 
  ***********************************************************************/

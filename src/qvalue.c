@@ -18,9 +18,9 @@
  * Read a set of floats from the specified column of a tab-delimited
  * file, skipping a specified number of header lines.
  *************************************************************************/
-#define MAX_SCORES 1000000         // Maximum allowed number of input lines.
-#define MAX_LINE 1000              // Longest allowed input line.
-static ARRAY_T* read_scores_from_column
+#define MAX_SCORES 100000000         // Maximum allowed number of input lines.
+#define MAX_LINE 1000                // Longest allowed input line.
+ARRAY_T* read_scores_from_column
   (char*          score_filename,    // Input filename
    int            num_header_lines,  // Number of lines to skip at start.
    int            score_column,      // Column index (indexed from 0)
@@ -112,7 +112,7 @@ static ARRAY_T* read_scores_from_column
   fclose(score_file);
   int num_scores = i_score;
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Read %d p-values from %s.\n", num_scores,
+    fprintf(stderr, "Read %d values from %s.\n", num_scores,
 	    score_filename);
   }
 
@@ -201,12 +201,17 @@ static double estimate_pi_zero_fixed_lambda
  *****************************************************************************/
 #define MIN_SAMPLES 100            // Minimum number of p-values required.
 double estimate_pi_zero
-  (int      num_bootstraps,        // How many bootstraps to perform.
+  (char*    pi_zero_filename,      // Name of file to store intermediate values.
+   int      num_bootstraps,        // How many bootstraps to perform.
    int      num_bootstrap_samples, // Number of p-values in each bootstrap.
    int      num_lambda,            // Number of lambda values to consider.
    float    max_lambda,            // Maximum lambda value to consider.
    ARRAY_T* p_values)
 {
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Estimating pi_0.\n");
+  }
+  
   int num_pvalues = get_array_length(p_values);
 
   // Sort the p-values in ascending order.
@@ -219,7 +224,7 @@ double estimate_pi_zero
   // Step through the requested lambdas.
   int i_lambda;
   for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
-    double lambda = ((double)(i_lambda + 1) / (double)num_lambda) * MAX_LAMBDA;
+    double lambda = ((double)(i_lambda + 1) / (double)num_lambda) * max_lambda;
 
     // Get a simple estimate of pi_zero with a fixed lambda.
     double pi_zero = estimate_pi_zero_fixed_lambda(lambda, p_values);
@@ -249,7 +254,7 @@ double estimate_pi_zero
 
     for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
       double lambda = ((double)(i_lambda + 1)
-		       / (double)num_lambda) * MAX_LAMBDA;
+		       / (double)num_lambda) * max_lambda;
 
       // Get a simple estimate of pi_zero with a fixed lambda.
       double pi_zero = estimate_pi_zero_fixed_lambda(lambda,
@@ -289,6 +294,25 @@ double estimate_pi_zero
     fprintf(stderr, "Estimated pi_0=%g\n", pi_zero);
   }
 
+  // If requested, store the estimated pi-zero as a function of lambda.
+  if (pi_zero_filename != NULL) {
+    FILE* pi_zero_file = NULL;
+    if (open_file(pi_zero_filename, "w", TRUE, "pi-zero", "pi-zero",
+		&pi_zero_file) == 0) {
+      exit(1);
+    }
+    fprintf(pi_zero_file, "p-value threshold\tlocal pi-zero\tfinal pi-zero\n");
+    for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
+      double lambda = ((double)(i_lambda + 1) 
+		       / (double)num_lambda) * max_lambda;
+      fprintf(pi_zero_file, "%g\t%g\t%g\n", 
+	      lambda,
+	      get_array_item(i_lambda, pi_zeroes),
+	      pi_zero);
+    }
+    fclose(pi_zero_file);
+  }
+
   // Free local dynamic memory.
   free_array(pi_zeroes);
   free_array(mean_squared_errors);
@@ -302,10 +326,6 @@ double estimate_pi_zero
  *
  * The total_values parameter may be larger than the number of values
  * stored in the array of p-values, but then pi_zero cannot be estimated.
- *
- * N.B. The max_lambda parameter is currently ignored.  The code uses
- * the MAX_LAMBDA macro instead.  It turns out that the results change
- * significantly if this is used as a variable rather than a macro.
  *************************************************************************/
 void compute_qvalues
   (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
@@ -333,13 +353,7 @@ void compute_qvalues
   }
 
   // Verify that the p-values are in sorted order.
-  ATYPE prev_pvalue = get_array_item(0, pvalues);
-  for (i_pvalue = 1; i_pvalue < num_values; i_pvalue++) {
-    ATYPE this_pvalue = get_array_item(i_pvalue, pvalues);
-    myassert(1, this_pvalue >= prev_pvalue, "Unsorted p-values (%g < %g)\n",
-	     this_pvalue, prev_pvalue);
-    prev_pvalue = this_pvalue;
-  }
+  myassert(1, is_sorted(TRUE, pvalues), "The p-values are not sorted.");
 
   // Estimate pi_zero, if requested.
   double pi_zero = 1.0;
@@ -354,23 +368,13 @@ void compute_qvalues
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
 
     } else {
-      pi_zero = estimate_pi_zero(num_bootstraps,
+      pi_zero = estimate_pi_zero(pi_zero_filename,
+				 num_bootstraps,
 				 num_bootstrap_samples,
 				 num_lambda,
 				 max_lambda,
 				 pvalues);
     }
-  }
-
-  // If requested, store the estimated pi-zero.
-  if (pi_zero_filename != NULL) {
-    FILE* pi_zero_file = NULL;
-    if (open_file(pi_zero_filename, "w", TRUE, "pi-zero", "pi-zero",
-		&pi_zero_file) == 0) {
-      exit(1);
-    }
-    fprintf(pi_zero_file, "%g\n", pi_zero);
-    fclose(pi_zero_file);
   }
 
   // Traverse p-values from lowest to highest.
@@ -390,7 +394,7 @@ void compute_qvalues
   }
 
   // Convert to q-values.
-  prev_pvalue = get_array_item(num_values - 1, pvalues);
+  ATYPE prev_pvalue = get_array_item(num_values - 1, pvalues);
   for (i_pvalue = num_values - 2; i_pvalue >= 0; i_pvalue--) {
     ATYPE this_pvalue = get_array_item(i_pvalue, pvalues);
     if (prev_pvalue < this_pvalue) {
@@ -416,6 +420,10 @@ void convert_scores_to_pvalues
    ARRAY_T*  observed_scores,
    ARRAY_T*  null_scores)
 {
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Converting scores to p-values.\n");
+  }
+
   // Sort both arrays in order, best to worst.
   sort_array(good_score_is_low != TRUE, observed_scores);
   sort_array(good_score_is_low != TRUE, null_scores);
@@ -441,11 +449,8 @@ void convert_scores_to_pvalues
 	null_score = get_array_item(i_null, null_scores);
       }
     }
-    //    fprintf(stderr, "observed_score=%g ", observed_score);
-    //    fprintf(stderr, "null_score=%g ", null_score);
-    //    fprintf(stderr, "i_null=%d ", i_null);
+
     ATYPE pvalue = (ATYPE)(i_null + 1) / (ATYPE)(num_null + 1);
-    //    fprintf(stderr, "pvalue=%g\n", pvalue);
     set_array_item(i_observed, pvalue, observed_scores);
   }
 }
@@ -533,7 +538,7 @@ int main
       } else if (strcmp(option_value, "low") == 0) {
 	good_score_is_low = TRUE;
       } else {
-	fprintf(stderr, "Invalid option (--good-score-is-low %s)\n",
+	fprintf(stderr, "Invalid option (--good-score %s)\n",
 		option_value);
 	exit(1);
       }
@@ -607,10 +612,12 @@ int main
     convert_scores_to_pvalues(good_score_is_low, pvalues, null_scores);
   }
 
-  // Sort the p-values.
-  sort_array(FALSE, pvalues);
-  if (append_output == TRUE) {
-    sort_string_list_by_score(input_lines, good_score_is_low != TRUE);
+  // Sort the p-values, if necessary.
+  if (!is_sorted(TRUE, pvalues)) {
+    sort_array(FALSE, pvalues);
+    if (append_output == TRUE) {
+      sort_string_list_by_score(input_lines, good_score_is_low != TRUE);
+    }
   }
 
   // Make a copy of the p-values.

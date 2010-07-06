@@ -65,7 +65,7 @@ PROGS = \
 	mhmmscan \
 	motiph \
 	pmp_bf \
-  readseq \
+	readseq \
 	shadow \
 	tomtom \
 	tree \
@@ -74,7 +74,7 @@ PROGS = \
 	reconcile-tree-alignment \
 	reduce-alignment \
 	remove-alignment-gaps \
-  xsltproc_lite
+	xsltproc_lite
 
 bin_PROGRAMS = $(PROGS)
 noinst_LTLIBRARIES = libcommon.la
@@ -95,6 +95,7 @@ libcommon_la_SOURCES = \
   cisml.c \
   clustalw-io.c \
   dp.c \
+  empirical-qvalue.c \
   evomodel.c \
   evomodel_with_loss.c \
   fasta-io.c \
@@ -127,7 +128,7 @@ libcommon_la_SOURCES = \
   read-mhmm.c \
   read_sequence.c \
   read_tamo.c \
-	red-black-tree.c \
+  red-black-tree.c \
   regress.c \
   scored-sites.c \
   seq.c \
@@ -214,7 +215,7 @@ glam2_SOURCES = \
   glam2_recode3_20comp.c \
   glam2_site_sample.c \
   glam2_util.c
-	
+
 glam2scan_CFLAGS = $(AM_CFLAGS)
 glam2scan_LDADD = libcommon.la
 glam2scan_SOURCES = \

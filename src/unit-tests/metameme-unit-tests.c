@@ -4,6 +4,7 @@
 #include "../utils.h"
 #include "check-motif.h"
 #include "check-clustalw-io.h"
+#include "check-empirical-qvalue.h"
 #include "check-evomodels.h"
 #include "check-meme-io.h"
 #include "check-motiph-scoring.h"
@@ -24,6 +25,7 @@ int main (void) {
   srunner_add_suite(sr, make_motif_suite());
   srunner_add_suite(sr, make_clustalw_io_suite());
   srunner_add_suite(sr, make_evomodel_suite());
+  srunner_add_suite(sr, make_empirical_qvalue_suite());
   srunner_add_suite(sr, make_motiph_scoring_suite());
   srunner_add_suite(sr, make_tomtom_suite());
   srunner_add_suite(sr, make_meme_io_suite());
