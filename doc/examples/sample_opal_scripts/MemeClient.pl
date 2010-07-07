@@ -106,7 +106,7 @@ foreach (@list) {
   print "\t", $name, ": ", $_->getURL(),"\n";
   $req = OutputsByNameInputType->new($jobid, $name);
   $result = $memeService->getOutputAsBase64ByName($req);
-  $outfile = $output_dir . "/" . $name();
+  $outfile = $output_dir . "/" . $name;
   open OUTFILE, "> $outfile";
   print OUTFILE $result;
   close OUTFILE;
