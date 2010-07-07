@@ -14,7 +14,7 @@ from time import sleep
 from ZSI.TC import String
 
 # Set the location of our service
-# A list of NBCR services can be found at http://ws.nbcr.net:8080/opal/servlet/AxisServlet
+# A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
 serviceURL = "http://ws.nbcr.net/opal2/services/MEME_4.4.0"
 
 # Instantiate a new service object to interact with.  Pass it the service location

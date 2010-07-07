@@ -9,7 +9,7 @@ use OpalTypes;
 use File::Basename;
 
 # Set the location of our service as well as the name of the FASTA file to input
-# A list of NBCR services can be found at http://ws.nbcr.net:8080/opal/servlet/AxisServlet
+# A list of NBCR services can be found at http://ws.nbcr.net/opal2/dashboard?command=serviceList
 $location = "http://ws.nbcr.net/opal2/services/MEME_4.4.0";
 $fastaFile = "./crp0.fasta";
 
@@ -98,14 +98,15 @@ close OUTFILE;
 print "\nDownloading output files - : \n";
 @list = $output->getFiles();
 foreach (@list) {
-  if ($_->getName() eq "bin") {
-    # Don't try to retreive "bin", it's a directory.
+  my $name = $_->getName();
+  if ($name eq "bin" or $name eq "data") {
+    # Don't try to retreive "bin", or "data", there directories.
     next;
   }
-  print "\t", $_->getName(), ": ", $_->getURL(),"\n";
-  $req = OutputsByNameInputType->new($jobid, $_->getName());
+  print "\t", $name, ": ", $_->getURL(),"\n";
+  $req = OutputsByNameInputType->new($jobid, $name);
   $result = $memeService->getOutputAsBase64ByName($req);
-  $outfile = $output_dir . "/" . $_->getName();
+  $outfile = $output_dir . "/" . $name();
   open OUTFILE, "> $outfile";
   print OUTFILE $result;
   close OUTFILE;
