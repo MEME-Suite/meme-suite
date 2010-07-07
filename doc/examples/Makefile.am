@@ -23,6 +23,7 @@ SUBDIRS = \
   meme_example_output_files \
 	mast_example_output_files \
 	mcast_example_output_files \
+	sample_opal_scripts \
 	tomtom_example_output_files
 
 EXAMPLES = \
