@@ -152,6 +152,7 @@ COMMON_DOC = \
   purge.html \
   release-notes.html \
   scpd2meme.html \
+  scripting.html \
   sdsc.gif \
   select-star-species.html \
   standards.html \
