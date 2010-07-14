@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
@@ -944,6 +945,13 @@ int str_compar(void *v1, void *v2) {
 }
 
 /*
+ * Compare two strings
+ */
+int str_casecompar(void *v1, void *v2) {
+  return strcasecmp((const char*)v1, (const char *)v2);
+}
+
+/*
  * Copy an integer
  */
 void* int_copy(void *v1) {
@@ -981,7 +989,7 @@ SEQ_LIST_T* load_map(
   RBNODE_T *term_node, *seq_node;
 
   *go_ids = rbtree_create(str_compar,NULL,free,int_copy,free);
-  *seq_ids = rbtree_create(str_compar,NULL,free,int_copy,free);
+  *seq_ids = rbtree_create(str_casecompar,NULL,free,int_copy,free);
   term_seq_load_nums = arraylst_create();
 
   fp = fopen(go_map, "r");
