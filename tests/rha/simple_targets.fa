@@ -1,0 +1,15 @@
+>t1 hit at 5' end (9+10) - cannot be extened with error rate 20 (8+0)
+TAGCGCATAGGGGGATAGCGCATAGATATGCGCT
+>t2 partial hit starting from within ending short - can be extened with error rate 20
+TCGCGCATCGCG
+>t3 no hit whatsoever (0+0) - no extension possible
+AAATTTCCCGGG
+>t4 complete hit from 5' to 3' + minor hit to 3' (12+6)
+TATAGCGCATATNNCGCATAC
+>t5 Hit starting from 3' stopping short (8+0) - can be extened with error rate 20 (10+0) 
+AATTGCGCATAT
+>t6 partial hit (8+0) - cannot be extened with error rate 20 (8+0)
+ATATGCGCATAT
+
+
+

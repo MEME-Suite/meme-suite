@@ -297,6 +297,12 @@ void remove_flanking_xs
   sequence->length -= 2;
 }
 
+void allocate_int_sequence
+  (SEQ_T* sequence)
+{
+  sequence->intseq = (int *)mm_malloc(sizeof(int) * sequence->length);
+}
+
 /**************************************************************************
  * Prepare a sequence for recognition by
  *  - making sure it is uppercase,

@@ -10,7 +10,7 @@ my $usage = "
 USAGE: metatest [options]
 
   This script tests the programs ama, fimo, gomo, mhmms, motiph, psp-gen,
-  qvalue, shadow, tomtom.
+  qvalue, rha, shadow, tomtom.
 
   Options:
 
@@ -71,6 +71,8 @@ if ($complete) {
 
 # Set the location of the stylesheets
 $ENV{'MEME_ETC_DIR'} = '../etc';
+
+    
 # Test mhmms with --maxseqs option (r1635)
 &test_program($update, $continue, "mhmms", 
   "--maxseqs 3 --quiet"
@@ -101,24 +103,6 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " mhmms/r1584.hmm"
     . " mhmms/r1584.fasta",
     "mhmms/r1584.mhmms");
-
-# Test motiph
-&test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01 --text "
-    . " motiph/spiked.aln"
-    . " motiph/yeast.tree"
-    . " motiph/MCM1.meme.html",
-    "motiph/motiph.gff");
-
-# Test motiph with --motif option
-&test_program($update, $continue, "motiph", 
-  "--bg 2.0 --pseudocount 0.01 --text  "
-    . " --output-pthresh 1.0"
-    . " --motif 2 --motif 3"
-    . " motiph/spiked.aln"
-    . " motiph/yeast.tree"
-    . " common/crp0.meme.html",
-    "motiph/motiph-motif23.gff");
 
 # Test psp-gen on DNA
 &test_program($update, $continue, "psp-gen", 
@@ -153,6 +137,64 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " motiph/spiked.fasta",
     "motiph/fimo-motif23.txt");
 
+
+
+# Test rha with simple max pair scoring - no errors tolerated
+&test_program($update, $continue, "rha",
+  " --error-rate 0 --verbosity 1 --scoring max-pairs --use-antiseed off --seed 1,9" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_noError_maxpairs.cisml");
+
+# Test rha with simple max pair scoring - no errors tolerated
+&test_program($update, $continue, "rha",
+  " --error-rate 0 --verbosity 1 --scoring max-pairs --use-antiseed off --seed -2,-8" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_noError_maxpairs_3primeSeed.cisml");
+    
+# Test rha with simple max pair scoring - with errors tolerated
+&test_program($update, $continue, "rha",
+  " --error-rate 20 --verbosity 1 --scoring max-pairs --use-antiseed off" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_tolerateError_maxpairs.cisml");
+
+# Test rha with simple avg pair scoring - no errors tolerated
+&test_program($update, $continue, "rha",
+  " --error-rate 0 --verbosity 1 --scoring avg-pairs --use-antiseed off" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_noError_avgpairs.cisml");
+
+# Test rha with simple avg pair scoring - with errors tolerated
+&test_program($update, $continue, "rha",
+  " --error-rate 20 --verbosity 1 --scoring avg-pairs --use-antiseed off" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_tolerateError_avgpairs.cisml");
+    
+# Test rha with max energy scoring - no errors tolerated
+&test_program($update, $continue, "rha",
+  " --verbosity 1 --scoring max-energy --use-antiseed off" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_maxEnergy.cisml");
+    
+# Test rha with max energy scoring - no errors tolerated
+&test_program($update, $continue, "rha",
+  " --verbosity 1 --scoring sum-energy --use-antiseed off" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_sumEnergy.cisml");
+    
+# Test rha with max energy scoring - no errors tolerated
+&test_program($update, $continue, "rha",
+  " --verbosity 1 --scoring avg-energy --use-antiseed off" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_avgEnergy.cisml");
+
 # Test ama without --z-scoring
 &test_program($update, $continue, "ama",
   " --pvalues --verbosity 1" 
@@ -183,6 +225,24 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " gomo/ama.nozscoring.xml"
     . " gomo/ama.nozscoring.xml",
     "gomo/gomo.multipeSpecies.txt");
+
+# Test motiph
+&test_program($update, $continue, "motiph", 
+  "--bg 2.0 --pseudocount 0.01 --text "
+    . " motiph/spiked.aln"
+    . " motiph/yeast.tree"
+    . " motiph/MCM1.meme.html",
+    "motiph/motiph.gff");
+
+# Test motiph with --motif option
+&test_program($update, $continue, "motiph", 
+  "--bg 2.0 --pseudocount 0.01 --text  "
+    . " --output-pthresh 1.0"
+    . " --motif 2 --motif 3"
+    . " motiph/spiked.aln"
+    . " motiph/yeast.tree"
+    . " common/crp0.meme.html",
+    "motiph/motiph-motif23.gff");
 
 # Test shadow 
 &test_program($update, $continue, "shadow", 

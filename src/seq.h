@@ -57,6 +57,8 @@ char* get_raw_sequence
   (SEQ_T* a_sequence);
 int* get_int_sequence
   (SEQ_T* a_sequence);
+void allocate_int_sequence
+  (SEQ_T* a_sequence);
 int* get_gc_sequence
   (SEQ_T* a_sequence);
 double get_total_gc_sequence

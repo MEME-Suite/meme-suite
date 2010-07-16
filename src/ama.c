@@ -37,7 +37,6 @@
 #include "simple-getopt.h"
 #include "read_tamo.h"
 #include "array.h"
-#include "alphabet.h"
 #include "macros.h"
 #include "motif.h"
 #include "matrix.h"
@@ -483,7 +482,8 @@ int main(int argc, char *argv[]) {
   if (scan_both_strands) free_array(rev_bg_freqs);
   free_cisml(cisml);
   free_string_list(selected_motifs);
-
+  myfree(patterns);
+	
   // measure time
   if (verbosity >= NORMAL_VERBOSE) { // starting time
     c1 = clock();

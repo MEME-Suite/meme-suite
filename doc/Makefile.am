@@ -60,6 +60,7 @@ COMMON_XML = \
   reconcile-tree-alignment.xml \
   reduce-alignment.xml \
   remove-alignment-gaps.xml \
+  rha.xml \
   shadow.xml
 
 # Included in distribution, but not installed.
@@ -98,6 +99,7 @@ COMMON_BUILT_DOC = \
   reconcile-tree-alignment.html \
   reduce-alignment.html \
   remove-alignment-gaps.html \
+  rha.html \
   shadow.html
 
 # Files Included in distribution and installed.
