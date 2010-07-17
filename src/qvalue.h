@@ -74,7 +74,7 @@ void compute_qvalues
    int       num_bootstrap_samples, // Number of p-values in each bootstrap.
    int       num_lambda,       // Number of lambda values to consider.
    float     max_lambda,       // Maximum lambda value to consider.
-   int       total_values,     // Total number of values.
+   long      total_values,     // Total number of values.
    ARRAY_T*  pvalues);
 
 /*****************************************************************************

@@ -335,7 +335,7 @@ void compute_qvalues
    int       num_bootstrap_samples, // Number of p-values in each bootstrap.
    int       num_lambda,      // Number of lambda values to consider.
    float     max_lambda,       // Maximum lambda value to consider.
-   int       total_values,     // Total number of values.
+   long       total_values,     // Total number of values.
    ARRAY_T*  pvalues)
 {
   // Make sure we got at least one p-value.
@@ -359,11 +359,11 @@ void compute_qvalues
   double pi_zero = 1.0;
   if (use_pi_zero) {
 
-    if (total_values != num_values) {
+    if (total_values != (long) num_values) {
       fprintf(stderr, "Warning: Cannot estimate pi_zero without the complete range of p-values.\n");
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
 
-    } else if (total_values < MIN_SAMPLES) {
+    } else if (total_values < (long) MIN_SAMPLES) {
       fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MIN_SAMPLES);
       fprintf(stderr, "         Using pi_zero = 1.0.\n");
 

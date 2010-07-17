@@ -599,7 +599,7 @@ int get_pattern_num_scanned_sequences(PATTERN_T *pattern);
 
   Gets the number of sites scanned with a cisml pattern object.
 **********************************************************************/
-int get_pattern_num_scanned_elements(PATTERN_T *pattern);
+long get_pattern_num_scanned_elements(PATTERN_T *pattern);
 
 /**********************************************************************
   get_pattern_num_matched_elements

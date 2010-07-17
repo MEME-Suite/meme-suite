@@ -52,7 +52,7 @@ struct pattern {
   int num_allocated_sequences; // Size of child scanned-sequence array.
   int num_allocated_elements; // Size of matched-element array.
   int num_sequences; // Count of child scanned-sequences.
-  int num_scanned_positions; // Count of all positions scanned for
+  long num_scanned_positions; // Count of all positions scanned for
                             // matched_element.
   int num_stored_matches; // Count of the matched-elements stored in the elements array.
   int max_stored_matches;   // maximum number of matches to store for this pattern.
@@ -79,7 +79,7 @@ struct scanned_sequence {
   char* lsid; // May be NULL.
   char* raw_seq; // May be NULL:
 
-  int num_scanned_positions; // Count of all positions scanned for
+  long num_scanned_positions; // Count of all positions scanned for
                             // matched_elements.
   int num_matched_elements; // Count of all matched_elements
                             // <= num_scanned_elements because of filtering.
@@ -903,7 +903,7 @@ PATTERN_T *allocate_pattern(char *accession, char *name) {
   pattern->num_allocated_elements = 0;
 
   pattern->num_sequences = 0;
-  pattern->num_scanned_positions = 0;
+  pattern->num_scanned_positions = 0L;
   pattern->max_stored_matches = 100000;
   pattern->num_stored_matches = 0;
   pattern->max_pvalue_retained = 1.0;
@@ -954,7 +954,7 @@ void free_pattern(PATTERN_T *pattern) {
   pattern->num_sequences = 0;
   myfree(pattern->sequences)
 
-  pattern->num_scanned_positions = 0;
+  pattern->num_scanned_positions = 0L;
   destroy_heap(pattern->element_heap);
   // Free any elements stored in the elements array
   if (pattern->num_stored_matches > 0) {
@@ -1333,8 +1333,9 @@ BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
 
   Gets the number of sites scanned with a cisml pattern object.
 **********************************************************************/
-int get_pattern_num_scanned_positions(PATTERN_T *pattern) {
+long get_pattern_num_scanned_positions(PATTERN_T *pattern) {
   assert(pattern != NULL);
+  assert(pattern->num_scanned_positions >= 0L);
   return pattern->num_scanned_positions;
 }
 
@@ -1385,6 +1386,7 @@ BOOLEAN_T add_pattern_matched_element(
   }
 
   ++pattern->num_scanned_positions;
+  assert(pattern->num_scanned_positions >= 0L);
   if (*(element->pvalue) > pattern->max_pvalue_retained) {
     // Don't add the matched element if its pvalue is less
     // significant then pvalues we've already thrown away.
@@ -1392,7 +1394,7 @@ BOOLEAN_T add_pattern_matched_element(
   }
 
   if (pattern->max_stored_matches > 0
-      && pattern->max_stored_matches <= pattern->num_stored_matches) {
+      && (long) pattern->max_stored_matches <= pattern->num_stored_matches) {
     // Max element storage has been reached. We have to drop
     // the least significant elements.
     reduce_pattern_matched_elements(pattern);
@@ -1633,7 +1635,7 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   scanned_sequence->db = NULL;
   scanned_sequence->lsid = NULL;
   scanned_sequence->raw_seq = NULL;
-  scanned_sequence->num_scanned_positions = 0;
+  scanned_sequence->num_scanned_positions = 0L;
   scanned_sequence->num_matched_elements = 0;
   scanned_sequence->num_allocated_elements = 0;
 
@@ -2063,7 +2065,7 @@ int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence) {
   Gets the number of positions in the scanned_sequence where we
   have scanned for a matched_element.
 **********************************************************************/
-int get_scanned_sequence_num_scanned_positions(SCANNED_SEQUENCE_T *sequence) {
+long get_scanned_sequence_num_scanned_positions(SCANNED_SEQUENCE_T *sequence) {
   assert(sequence != NULL);
   return sequence->num_scanned_positions;
 }
@@ -3453,13 +3455,13 @@ void pattern_calculate_qvalues(PATTERN_T *pattern) {
   assert(pattern->is_complete == TRUE);
 
   int num_stored_matches = get_pattern_num_stored_matches(pattern);
-  int num_scanned_positions = get_pattern_num_scanned_positions(pattern);
+  long num_scanned_positions = get_pattern_num_scanned_positions(pattern);
 
   // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
 	    stderr,
-	    "Computing q-values (%d recorded p-values, %d total p-values).\n",
+	    "Computing q-values (%d recorded p-values, %ld total p-values).\n",
 	    num_stored_matches,
 	    num_scanned_positions
 	  );
