@@ -668,7 +668,7 @@ double score_sequence(
 		if (detected_pairs < k){
 			continue;
 		} else {
-			fprintf(stderr,"%d %d %d %d\n",target_left, target_right, query_left, query_right);
+//			fprintf(stderr,"%d %d %d %d\n",target_left, target_right, query_left, query_right);
 			score = 0.0;
 			// compute score
 			if ((method == AVG_ODDS || method == MAX_ODDS)){
@@ -827,7 +827,6 @@ void rha_scan_with_antiseed(
 										   last, error_rate, 
 										   xdrop, use_wobble, &isFeasible_antiseed);
 	double score = (query_score)/(antiseed_score+antiseed_pseudo);
-	fprintf(stderr,"score %g %g log:%g\n",query_score,antiseed_score,score);
 	set_scanned_sequence_score(scanned_seq, score);
 	
 } // rha_scan
