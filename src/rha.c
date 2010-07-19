@@ -63,7 +63,8 @@ int main(int argc, char *argv[]) {
   int seed_region_start = 0;
   int seed_region_end = 8;
   double error_rate = 0.01;
-  BOOLEAN_T use_antiseed = TRUE;
+  BOOLEAN_T use_antiseed = FALSE;
+  BOOLEAN_T use_wobble = FALSE;
   double antiseed_pseudocount= 0.1;
   clock_t c0, c1; /* measuring cpu_time */
   CISML_T *cisml;
@@ -76,7 +77,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 12;
+  const int num_options = 13;
   cmdoption const query_scan_options[] = {
     { "max-seq-length", REQUIRED_VALUE },
     { "query", REQUIRED_VALUE },
@@ -87,6 +88,7 @@ int main(int argc, char *argv[]) {
     { "antiseed-pseudo", REQUIRED_VALUE },	  
     { "k", REQUIRED_VALUE },
 	{ "o-format", REQUIRED_VALUE },
+	{ "use-wobble", REQUIRED_VALUE },
     { "scoring", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE },
     { "last", REQUIRED_VALUE }
@@ -112,11 +114,11 @@ int main(int argc, char *argv[]) {
     "     --scoring [avg-odds|max-odds|\tIndicates whether the average or the maximum odds or whether\n"
 	"                avg-energy|max-energy|\tenergy scores (max, average, summed) should be calculated\n"
 	"                sum-energy]\t\t(default: sum-energy)\n"
-    "     --use-antiseed [on|off]\t\tReport the odds of scoring with the query and the anti-seed.\n"
+    "     --use-antiseed [on|off]\t\tReport log10(query score / anti-seed score).\n"
 	"       \t\t\t\t\tThe anti-seed is complementary to the query seed and is used to \n"
 	"       \t\t\t\t\tapproximate the degree of the targeted substring to be involved in\n"
 	"       \t\t\t\t\tintra-molecular base-pairing, which requires unfolding prior to\n"
-	"       \t\t\t\t\thybridization with the query (default on).\n"
+	"       \t\t\t\t\thybridization with the query (default off).\n"
     "     --antiseed-pseudo <float>\t\tThe value <float> is added to both the query scoring\n"
 	"       \t\t\t\t\tand anti-seed scoring. Only used with antiseed enabled\n"
 	"       \t\t\t\t\t(default 0.01).\n"
@@ -138,6 +140,8 @@ int main(int argc, char *argv[]) {
     "     --k <int>\t\t\t\tIndicates the size of a perfect hybridizing substring required\n"
 	"       \t\t\t\t\tin the seed. The maximum k is defined by the length of the \n"
 	"       \t\t\t\t\tseed region (default 6).\n"
+    "     --use-wobble [on|off]\t\tIndicates whether wobble base pairing (G-U) is permitted\n"
+	"       \t\t\t\t\twhen searching for an initial hit in the seed (default off).\n"
     "     --o-format [gff|cisml]\t\tOutput file format (default: cisml)\n"
     "     --verbosity [1|2|3|4]\t\tControls amount of screen output (default: %d).\n"
     "     --max-seq-length <int>\t\tSet the maximum length allowed for \n"
@@ -185,7 +189,16 @@ int main(int argc, char *argv[]) {
       }
     } else if (strcmp(option_name, "verbosity") == 0) {
 	verbosity = atoi(option_value);
-    } else if (strcmp(option_name, "use-antiseed") == 0) {
+    } else if (strcmp(option_name, "use-wobble") == 0) {
+		if (strcmp(option_value, "on") == 0)
+			use_wobble = TRUE;
+		else if (strcmp(option_value, "off") == 0)
+			use_wobble = FALSE;
+		else {
+			fprintf(stderr,"use-wobble specification not recognized: %s\n", option_value);
+			die("");
+		}	
+	} else if (strcmp(option_name, "use-antiseed") == 0) {
 		if (strcmp(option_value, "on") == 0)
 			use_antiseed = TRUE;
 		else if (strcmp(option_value, "off") == 0)
@@ -198,19 +211,23 @@ int main(int argc, char *argv[]) {
 		antiseed_pseudocount = atof(option_value);
     } else if (strcmp(option_name, "scoring") == 0) {
       if (strcmp(option_value, "max-odds") == 0)
-	scoring = MAX_ODDS;
+		  scoring = MAX_ODDS;
       else if (strcmp(option_value, "avg-odds") == 0)
-	scoring = AVG_ODDS;
+		  scoring = AVG_ODDS;
       else if (strcmp(option_value, "avg-energy") == 0)
-	scoring = AVG_ENERGY;
+		  scoring = AVG_ENERGY;
       else if (strcmp(option_value, "max-energy") == 0)
-	scoring = MAX_ENERGY;
+		  scoring = MAX_ENERGY;
       else if (strcmp(option_value, "sum-energy") == 0)
-	scoring = SUM_ENERGY;
+		  scoring = SUM_ENERGY;
 	  else if (strcmp(option_value, "max-pairs") == 0)
-	scoring = MAX_PAIRS;
+		  scoring = MAX_PAIRS;
 	  else if (strcmp(option_value, "avg-pairs") == 0)
-	scoring = AVG_PAIRS;
+		  scoring = AVG_PAIRS;
+	  else if (strcmp(option_value, "sum-seeds") == 0)
+		  scoring = SUM_SEEDS;
+	  else if (strcmp(option_value, "avg-seeds") == 0)
+		  scoring = AVG_SEEDS;
       else
 	die("Specified scoring scheme not known.\n", message);
     } else if (strcmp(option_name, "k") == 0) {
@@ -453,12 +470,12 @@ int main(int argc, char *argv[]) {
         if (use_antiseed){ // scan with antiseed normalization
 			rha_scan_with_antiseed(target_seq, query_seqs[query_index], antiseed_seqs[query_index],
 							  scoring, k, seed_region_start, seed_region_end, last, error_rate, 
-							  xdrop, antiseed_pseudocount, scanned_seq);
+							  xdrop, antiseed_pseudocount, use_wobble, scanned_seq);
 			  
 		} else { // scan without antiseed normalization
 			// scan the sequence using average/maximum query affinity
 			rha_scan_without_antiseed(target_seq, query_seqs[query_index], scoring, k, seed_region_start, 
-							  seed_region_end, last, error_rate, xdrop, scanned_seq);
+							  seed_region_end, last, error_rate, xdrop, use_wobble, scanned_seq);
 		}
       } else {
         if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping query %s.\n", query_id);
@@ -519,6 +536,7 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
     PATTERN_T **patterns = get_cisml_patterns(cisml);
     int i = 0;
     for (i = 0; i < num_patterns; ++i) {
+      char* pattern_id = get_pattern_accession(patterns[i]);
       // iterate over all sequences
       int num_seq = 0;
       num_seq = get_pattern_num_scanned_sequences(patterns[i]);
@@ -546,7 +564,7 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
 	fprintf(gff_file, "\t%g", pvalue); // Score
 	fprintf(gff_file, "\t."); // Strand
 	fprintf(gff_file, "\t."); // Frame
-	fprintf(gff_file, "\t.\n"); // Comment
+	fprintf(gff_file, "\t%s\n",pattern_id); // Comment
       } // num_seq
     } // num_pattern
   } // pattern > 0

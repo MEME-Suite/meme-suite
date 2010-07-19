@@ -83,13 +83,19 @@ inline void make_int_sequence(SEQ_T* sequence)
 /*************************************************************************
  * Holds whether two bases can pair
  ************************************************************************/
-//									"  A      C      G     T/U    N"
-const BOOLEAN_T does_pair[5][5]={	{FALSE, FALSE, FALSE, TRUE,  FALSE}, // "A"
-									{FALSE, FALSE, TRUE,  FALSE, FALSE}, // "C"
-									{FALSE, TRUE,  FALSE, TRUE,  FALSE}, // "G"
-									{TRUE,  FALSE, TRUE,  FALSE, FALSE}, // "T/U"
-									{FALSE, FALSE, FALSE, FALSE, FALSE}, // "N"
-								};
+//											"  A      C      G     T/U    N"
+const BOOLEAN_T does_pair_wobble[5][5]={	{FALSE, FALSE, FALSE, TRUE,  FALSE}, // "A"
+											{FALSE, FALSE, TRUE,  FALSE, FALSE}, // "C"
+											{FALSE, TRUE,  FALSE, TRUE,  FALSE}, // "G"
+											{TRUE,  FALSE, TRUE,  FALSE, FALSE}, // "T/U"
+											{FALSE, FALSE, FALSE, FALSE, FALSE}, // "N"
+											};
+const BOOLEAN_T does_pair_watsoncrick[5][5]={	{FALSE, FALSE, FALSE, TRUE,  FALSE}, // "A"
+											{FALSE, FALSE, TRUE,  FALSE, FALSE}, // "C"
+											{FALSE, TRUE,  FALSE, FALSE, FALSE}, // "G"
+											{TRUE,  FALSE, FALSE, FALSE, FALSE}, // "T/U"
+											{FALSE, FALSE, FALSE, FALSE, FALSE}, // "N"
+											};
 
 //						"A  C  G T/U N"
 const int kbp[5][5]={	{6, 6, 6, 0, 6}, // "A"
@@ -114,6 +120,7 @@ int find_seed(
 			 int query_index,  // query offset (rightmost)
 			 int r_length,     // size of seed range
 			 int k,            // size of perfect match required in seed range
+			 const BOOLEAN_T does_pair[5][5], // the permitted pairings
 			 int* target_left, // left hit index for target (OUT)
 			 int* target_right,// right hit index for target (OUT)
 			 int* query_left,  // left hit index for query (OUT)
@@ -169,7 +176,7 @@ inline double extend_seed(
 	int yPos = (*query_left)-1;
 	int last = 0;
 	while ((tmpScore > score_dropoff) && (xPos >= 0) && (yPos>=0)){
-		if (does_pair[target_seq[xPos]][query_seq[yPos]]){
+		if (does_pair_wobble[target_seq[xPos]][query_seq[yPos]]){
 			last = 0;
 			tmpScore += 1.0;
 			if (tmpScore > 0)
@@ -192,7 +199,7 @@ inline double extend_seed(
 	last = 0;
 	tmpScore= 0;
 	while ((tmpScore > score_dropoff) && (xPos < target_len) && (yPos < query_len)){
-		if (does_pair[target_seq[xPos]][query_seq[yPos]]){
+		if (does_pair_wobble[target_seq[xPos]][query_seq[yPos]]){
 			last = 0;
 			tmpScore += 1.0;
 			if (tmpScore > 0)
@@ -232,7 +239,7 @@ inline void	fill_mismatch_runs(
 	int seed_length = (*target_right)-(*target_left)+1;
 	
 	// Count mismatches at the leftmost positions
-	while(i < seed_length && ! does_pair[target_seq[(*target_left)+i]][query_seq[(*query_left)+i]]) {
+	while(i < seed_length && ! does_pair_wobble[target_seq[(*target_left)+i]][query_seq[(*query_left)+i]]) {
 		++i;
 		++total_errors;
 	}
@@ -249,12 +256,12 @@ inline void	fill_mismatch_runs(
 	// iterate over alignment and append mismatch runs
 	while (i < seed_length){
 		// skip matches
-		while(i < seed_length && does_pair[target_seq[(*target_left)+i]][query_seq[(*query_left)+i]]){
+		while(i < seed_length && does_pair_wobble[target_seq[(*target_left)+i]][query_seq[(*query_left)+i]]){
 			++i;
 		}
 		mismatch_begin = i;
 		// skip and count mismatches
-		while(i < seed_length && !does_pair[target_seq[(*target_left)+i]][query_seq[(*query_left)+i]]){
+		while(i < seed_length && !does_pair_wobble[target_seq[(*target_left)+i]][query_seq[(*query_left)+i]]){
 			++i;
 			++total_errors;
 		}
@@ -375,7 +382,7 @@ stacking(int bp_i,
 		 int bp_p_j)
 {
 	
-	if ((does_pair[bp_p_i][bp_p_j] == TRUE) && (does_pair[bp_i][bp_j] == TRUE))
+	if ((does_pair_wobble[bp_p_i][bp_p_j] == TRUE) && (does_pair_wobble[bp_i][bp_j] == TRUE))
 		return stacking_energies[64*bp_i+16*bp_p_i+4*bp_j+bp_p_j];
 	else
 		return MAX_VALUE;
@@ -392,7 +399,7 @@ double loops(
 			 int bp_p_i_m1, 
 			 int bp_p_j_p1)
 {
-	if ((does_pair[bp_p_i][bp_p_j] == FALSE) || (does_pair[bp_i][bp_j] == FALSE))
+	if ((does_pair_wobble[bp_p_i][bp_p_j] == FALSE) || (does_pair_wobble[bp_i][bp_j] == FALSE))
 		return MAX_VALUE;
 	else
 	{
@@ -428,7 +435,7 @@ score_energy(int* target_seq,
 	double score_list[3] = {0.0,0.0,0.0}; // holds of up to 2 prior position scores
 	int mm_count;			// counter of consequtive non-improved energy scores
 	double in_stack = 0.0;  // score for stacking di-nucleotide pairs
-	double in_loop1  = 0.0; // score for loop of size 1 
+	double in_loop1 = 0.0;  // score for loop of size 1 
 	double in_loop2 = 0.0;  // score for loop of size 2
 	int offset_left = 0;    // number of positions to which the left indexes should be shifted
 	int offset_right = 0;   // number of positions to which the right indexes should be shifted
@@ -598,6 +605,7 @@ double score_sequence(
 						// score all if <n> is zero (IN)
   double error_rate,	// the error rate (IN)
   int xdrop,			// the xdrop (IN)
+  BOOLEAN_T use_wobble,	// whether to permit GU base pairing in the seed
   BOOLEAN_T* isFeasible	// FLAG indicated if there is at least one position
 						// where the motif could be matched against (OUT)
 )
@@ -650,11 +658,17 @@ double score_sequence(
 	
 	for (seq_index = target_len-1; seq_index >= target_len-n ; --seq_index) {
 		// find seed that is 5' most in the query sequence 
-		detected_pairs = find_seed(int_target_seq, seq_index, int_query_seq, query_index, abs(seed_end-seed_start), 
-						  k, &target_left, &target_right, &query_left, &query_right);
+		if (use_wobble){
+			detected_pairs = find_seed(int_target_seq, seq_index, int_query_seq, query_index, abs(seed_end-seed_start), 
+									   k, does_pair_wobble, &target_left, &target_right, &query_left, &query_right);
+		} else {
+			detected_pairs = find_seed(int_target_seq, seq_index, int_query_seq, query_index, abs(seed_end-seed_start), 
+									   k, does_pair_watsoncrick, &target_left, &target_right, &query_left, &query_right);			
+		}
 		if (detected_pairs < k){
 			continue;
 		} else {
+			fprintf(stderr,"%d %d %d %d\n",target_left, target_right, query_left, query_right);
 			score = 0.0;
 			// compute score
 			if ((method == AVG_ODDS || method == MAX_ODDS)){
@@ -673,6 +687,17 @@ double score_sequence(
 				longest_hit(int_target_seq, int_query_seq,  error_rate, k,
 							&target_left, &target_right, &query_left, &query_right, &detected_pairs);
 				score = detected_pairs;
+			} else if ((method == SUM_SEEDS || method == AVG_SEEDS)){
+				score = 1.0;
+				int z;
+//				for (z=query_left ; z<=query_right;++z)
+//					fprintf(stderr,"%d",int_query_seq[z]);
+//				fprintf(stderr,"\n");
+//				for (z=target_left ; z<=target_right;++z)
+//					fprintf(stderr,"%d",int_target_seq[z]);
+//				fprintf(stderr," < found\n");
+						
+					
 			} else if (method == AVG_ENERGY || method == MAX_ENERGY || method == SUM_ENERGY){
 				score = score_energy(int_target_seq, target_len, int_query_seq, query_len, 
 									 target_left, target_right, query_left, query_right);	
@@ -699,7 +724,7 @@ double score_sequence(
     requested_score = sum_score / N_scored;	// mean
   } else if (method == MAX_ODDS || method == MAX_ENERGY|| method == MAX_PAIRS) {
     requested_score = max_score;			// maximum
-  } else if (method == SUM_ENERGY) {
+  } else if (method == SUM_ENERGY || method == SUM_SEEDS) {
 	requested_score = sum_score;			// sum
   }
 
@@ -725,6 +750,7 @@ void rha_scan_without_antiseed(
 						// specify 0 to use all positions (IN)
    double error_rate,	// the error rate (IN)
    int xdrop,			// the xdrop (IN)
+   BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
    SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ) 
 {
@@ -742,7 +768,7 @@ void rha_scan_without_antiseed(
   // Score the sequence.
   double score = score_sequence(int_target_seq, target_len, int_query_seq, query_len, 
 								scoring, k, seed_start, seed_end, last, error_rate, 
-								xdrop, &isFeasible);
+								xdrop, use_wobble, &isFeasible);
   set_scanned_sequence_score(scanned_seq, score);
 
 } 
@@ -768,6 +794,7 @@ void rha_scan_with_antiseed(
    double error_rate,	// the error rate (IN)
    int xdrop,			// the xdrop (IN)
    double antiseed_pseudo,  // antiseed-pseudocount (IN)
+   BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
    SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ) 
 {
@@ -789,7 +816,7 @@ void rha_scan_with_antiseed(
 	// Score with query.
 	double query_score = score_sequence(int_target_seq, target_len, int_query_seq, query_len, 
 										scoring, k, seed_start, seed_end, last, error_rate, 
-										xdrop, &isFeasible_query);
+										xdrop, use_wobble, &isFeasible_query);
 	if (!isFeasible_query && verbosity >= NORMAL_VERBOSE) {
 		fprintf(stderr,"Sequence \'%s\' offers no location to match the motif against "
 				"(sequence length too short?)\n",get_seq_name(target));
@@ -798,8 +825,8 @@ void rha_scan_with_antiseed(
 	double antiseed_score = score_sequence(int_target_seq, target_len, int_antiseed_seq, antiseed_len,
 										   scoring, k, 0, antiseed_len-1,
 										   last, error_rate, 
-										   xdrop, &isFeasible_antiseed);
-	double score = log10((query_score+antiseed_pseudo)/(antiseed_score+antiseed_pseudo));
+										   xdrop, use_wobble, &isFeasible_antiseed);
+	double score = (query_score)/(antiseed_score+antiseed_pseudo);
 	fprintf(stderr,"score %g %g log:%g\n",query_score,antiseed_score,score);
 	set_scanned_sequence_score(scanned_seq, score);
 	

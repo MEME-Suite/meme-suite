@@ -37,6 +37,8 @@ extern VERBOSE_T verbosity;
 #define SUM_ENERGY 4
 #define MAX_PAIRS  5 // for debug purpose
 #define AVG_PAIRS  6 // for debug purpose
+#define SUM_SEEDS  7 // for debug purpose
+#define AVG_SEEDS  8 // for debug purpose
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a>b)?a:b
@@ -69,6 +71,7 @@ void rha_scan_without_antiseed(
 								// specify 0 to use all positions (IN)
   double error_rate,	        // the error rate (IN)
   int xdrop,			        // the xdrop (IN)
+  BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ); 
 
@@ -86,6 +89,7 @@ void rha_scan_with_antiseed(
    double error_rate,	        // the error rate (IN)
    int xdrop,			        // the xdrop (IN)
    double antiseed_pseudo,		// antiseed-pseudocount (IN)
+   BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
    SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ); 
 

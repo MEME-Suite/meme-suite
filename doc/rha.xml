@@ -90,6 +90,7 @@
     		<li><command-option program="rha" name="antiseed-pseudo"/></li>
     		<li><command-option program="rha" name="k"/></li>
     		<li><command-option program="rha" name="o-format"/></li>
+			<li><command-option program="rha" name="use-wobble"/></li>
     		<li><command-option name="verbosity"/></li>
     		<li><command-option name="max-seq-length"/></li>
     		<li><command-option name="last"/></li>

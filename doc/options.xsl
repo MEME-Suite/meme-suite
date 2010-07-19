@@ -927,10 +927,16 @@
 
   <xsl:template match="command-option[@program='rha' and @name='use-antiseed']">
     <code>--use-antiseed on|off</code>
-    - Report the odds of scoring with the query and the anti-seed.
+    - Report log10(query score / anti-seed score).
 	The anti-seed is complementary to the query seed and is used to approximate
 	the degree of the targeted substring to be involved in intra-molecular base-pairing,
-	which requires unfolding prior to hybridization with the query (default on).
+	which requires unfolding prior to hybridization with the query (default off).
+  </xsl:template>
+  
+  <xsl:template match="command-option[@program='rha' and @name='use-wobble']">
+    <code>--use-wobble on|off</code>
+    - Indicates whether wobble base pairing (G-U) is permitted when 
+	searching for an initial hit in the seed (default off).
   </xsl:template>
   	
   <xsl:template match="command-option[@program='rha' and @name='antiseed-pseudo']">
