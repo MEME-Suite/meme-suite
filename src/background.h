@@ -52,7 +52,8 @@ extern double *get_markov_from_sequence(
   char *seq,                    // the raw ASCII sequence
   char *alpha,                  // alphabet expected; should contain "X"
   BOOLEAN rc,                   // average reverse complements if TRUE
-  int order                     // order of Markov model to create
+  int order,                    // order of Markov model to create
+  double pseudocount            // the pseudocount
 );
 
 extern double log_cum_back(

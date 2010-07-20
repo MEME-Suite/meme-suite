@@ -918,31 +918,17 @@
     This option may be repeated.
   </xsl:template>
   
-  <xsl:template match="command-option[@program='rha' and @name='dinucleotide-pseudo']">
-    <code>--dinucleotide-pseudo <i>&lt;float&gt;</i></code>
+  <xsl:template match="command-option[@program='rha' and @name='pseudocount']">
+    <code>--pseudocount <i>&lt;float&gt;</i></code>
     - The value &lt;float&gt; times the background frequency is added to the count of each
 	dinucleotide when creating the likelihood ratio matrix (default: 0.01).
 	Only applies to the [avg-odds|max-odds] scoring scheme.
   </xsl:template>
 
-  <xsl:template match="command-option[@program='rha' and @name='use-antiseed']">
-    <code>--use-antiseed on|off</code>
-    - Report log10(query score / anti-seed score).
-	The anti-seed is complementary to the query seed and is used to approximate
-	the degree of the targeted substring to be involved in intra-molecular base-pairing,
-	which requires unfolding prior to hybridization with the query (default off).
-  </xsl:template>
-  
   <xsl:template match="command-option[@program='rha' and @name='use-wobble']">
     <code>--use-wobble on|off</code>
     - Indicates whether wobble base pairing (G-U) is permitted when 
 	searching for an initial hit in the seed (default off).
-  </xsl:template>
-  	
-  <xsl:template match="command-option[@program='rha' and @name='antiseed-pseudo']">
-    <code>--antiseed-pseudo <i>&lt;float&gt;</i></code>
-    - The value &lt;float&gt;  is added to both the query scoring
-	and anti-seed scoring. Only used with antiseed enabled (default 0.01)
   </xsl:template>
     
   <xsl:template match="command-option[@program='rha' and @name='error-rate']">

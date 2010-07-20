@@ -379,7 +379,7 @@ int main(int argc, char *argv[]) {
       char* raw_seq = get_raw_sequence(sequence);
       char* alpha = get_alphabet(FALSE);
       BOOLEAN rc = FALSE;
-      double *a_cp = get_markov_from_sequence(raw_seq, alpha, rc, sdbg_order);
+      double *a_cp = get_markov_from_sequence(raw_seq, alpha, rc, sdbg_order, 0);
       log_cum_back(raw_seq, a_cp, sdbg_order, logcumback);
       myfree(a_cp);
     }

@@ -81,6 +81,30 @@ inline void make_int_sequence(SEQ_T* sequence)
 }
 
 /*************************************************************************
+ * Convert sequence to dna alphabet
+ ************************************************************************/
+inline void make_dna_sequence(SEQ_T* sequence)
+{
+	int i_seq;
+	for (i_seq = 0; i_seq < get_seq_length(sequence); ++i_seq) {
+		if ((get_raw_sequence(sequence))[i_seq] == 'T')
+			(get_raw_sequence(sequence))[i_seq] = 'U'; 
+	}
+}
+
+/*************************************************************************
+ * Convert sequence to rna alphabet
+ ************************************************************************/
+inline void make_rna_sequence(SEQ_T* sequence)
+{
+	int i_seq;
+	for (i_seq = 0; i_seq < get_seq_length(sequence); ++i_seq) {
+		if ((get_raw_sequence(sequence))[i_seq] == 'U')
+			(get_raw_sequence(sequence))[i_seq] = 'T'; 
+	}
+}
+
+/*************************************************************************
  * Holds whether two bases can pair
  ************************************************************************/
 //											"  A      C      G     T/U    N"
@@ -373,6 +397,108 @@ inline void longest_hit(int* target_seq,
 }
 
 /*************************************************************************
+ * Compute odds
+ ************************************************************************/
+inline double 
+compute_logodds(SEQ_T* target,
+				double* a_cp,
+				int order,
+				int target_left,
+				int target_right
+){
+	int i;
+	char* seq = get_raw_sequence(target);
+	double target_logprob = 0.0;
+	double anti_target_logprob = 0.0;
+	/* compute probability for each position in hit */
+	int ipos;					// gets reset by ambig
+	// compute prob for hit
+	for (i=target_left,ipos=0; i<=target_right; ++i) {	/* position of "a" */
+		int lp = MIN(ipos+1, order+1);		/* substring length */
+		char *wa = &seq[i-lp+1];			/* next wa */
+		char *wa_end = &seq[i+1];			/* position after wa */
+		char save = *wa_end;			/* save character after wa */
+		*wa_end = '\0';				/* make wa a string */
+		int index = s2i(wa);			/* index into conditional probs */
+		double log_pwa;				/* log Pr(a | w) */
+		if (index < 0) {				// set prob to 1 and reset ipos
+			log_pwa = 0;
+			ipos = 0;
+		} else { 
+			log_pwa = log(a_cp[index]);		/* log Pr(a | w) */
+			ipos++;
+		}
+		target_logprob += log_pwa;
+		*wa_end = save;				/* restore seq */
+	}
+	
+	// reset
+	seq = get_raw_sequence(target);
+	// create hybrid sequence pool
+	STRING_LIST_T* was1 = new_string_list();
+	char* tmp_string = "";
+	add_string(tmp_string, was1);
+	// set alphabet
+	char* alp = "ACGT";
+	int alph_size = (int)strlen(alp);
+	int j,l;
+	// compute prob for all anti-targets
+	for (i=target_right,ipos=0; i>=target_left; --i) {	/* position of "a" */
+		int lp = MIN(ipos+1, order+1);		/* substring length */
+		char a = seq[i];  /* a */
+		// find all pairing nucleotides
+		STRING_LIST_T* tmp = new_string_list();
+		double pwa=0;
+		for (j=0;j<alph_size;++j){
+			if (does_pair_watsoncrick[char2int_base(alp[j])][char2int_base(a)]){
+				// extend all existing strings by 
+				for (l=0;l<get_num_strings(was1);++l){
+					char* so = get_nth_string(l,was1);
+					if (strlen(so)<order+1){
+						char sn[strlen(so)+2];
+						strncpy(sn, so, strlen(so));
+						sn[strlen(so)] = alp[j];
+						sn[strlen(so)+1] = '\0';
+						int index = s2i(sn);
+						if (index < 0){
+							pwa += (a_cp[index]);
+							ipos = -1;
+							break;
+						} else {
+							pwa += a_cp[index];		/* log Pr(a | w) */
+							if (! have_string(sn, tmp))
+								add_string(sn, tmp);
+						}
+					} else {
+						char sn[strlen(so)+1];
+						strncpy(sn, so+1, strlen(so)-1);
+						sn[strlen(so)-1] = alp[j];
+						sn[strlen(so)] = '\0';
+						int index = s2i(sn);
+						if (index < 0){
+							pwa = 0;
+							ipos = -1;
+							break;
+						} else {
+							pwa += a_cp[index];		/* log Pr(a | w) */
+							if (! have_string(sn, tmp))
+								add_string(sn, tmp);
+						}
+					}
+				}
+			}
+		}
+		ipos++;
+		free_string_list(was1);
+		was1 = tmp;
+
+		anti_target_logprob += log(pwa);
+	}	
+	free_string_list(was1);
+	return target_logprob - anti_target_logprob;
+}
+
+/*************************************************************************
  * energy functions
  ************************************************************************/
 double 
@@ -593,10 +719,8 @@ score_energy(int* target_seq,
  * Scores sequence with up to two motifs.
  *************************************************************************/
 double score_sequence(
-  int* int_target_seq,	// sequence to scan (IN)
-  int target_len,
-  int* int_query_seq,	// sequence to scan (IN)
-  int query_len,
+  SEQ_T* target,	// sequence to scan (IN)
+  SEQ_T* query,	// sequence to scan (IN)
   int method,			// method used for scoring (IN)
   int k,				// size of requires perfect match
   int seed_start,		// start of a seed
@@ -606,10 +730,16 @@ double score_sequence(
   double error_rate,	// the error rate (IN)
   int xdrop,			// the xdrop (IN)
   BOOLEAN_T use_wobble,	// whether to permit GU base pairing in the seed
+  double* a_cp,			// conditional probabilities
+  int markov_order,		// order of the markov model
   BOOLEAN_T* isFeasible	// FLAG indicated if there is at least one position
 						// where the motif could be matched against (OUT)
 )
-{
+{	
+  int* int_target_seq = get_int_sequence(target);
+  int* int_query_seq = get_int_sequence(query);
+  int target_len = get_seq_length(target);
+  int query_len = get_seq_length(query);
   int n = target_len - k + 1;
 
   if (verbosity >= DUMP_VERBOSE) {
@@ -672,15 +802,11 @@ double score_sequence(
 			score = 0.0;
 			// compute score
 			if ((method == AVG_ODDS || method == MAX_ODDS)){
-//				if (error_rate > 0.0){
-					extend_seed(int_target_seq, target_len, int_query_seq, query_len, xdrop, error_rate, 
-								&target_left, &target_right, &query_left, &query_right);
-//					score = longest_hit(int_target_seq, int_query_seq,  error_rate, k, background,
-//								&target_left, &target_right, &query_left, &query_right, &detected_pairs);
-//				} else {
-//					score = compute_odds(int_target_seq, int_query_seq, 
-//										&target_left, &target_right, &query_left, &query_right, background);
-//				}
+				extend_seed(int_target_seq, target_len, int_query_seq, query_len, xdrop, error_rate, 
+							&target_left, &target_right, &query_left, &query_right);
+				longest_hit(int_target_seq, int_query_seq,  error_rate, k, 
+							&target_left, &target_right, &query_left, &query_right, &detected_pairs);
+				score = compute_logodds(target, a_cp, markov_order, target_left, target_right);
 			} else if ((method == AVG_PAIRS || method == MAX_PAIRS)){
 				extend_seed(int_target_seq, target_len, int_query_seq, query_len, xdrop, error_rate, 
 							&target_left, &target_right, &query_left, &query_right);
@@ -732,14 +858,14 @@ double score_sequence(
 } // score_sequence
 
 /**********************************************************************
-  rha_scan_without_antiseed()
+  rha_scan()
 
   Scan a given sequence with a specified query using either
   average motif affinity scoring or maximum one. 
  
   The result will be stored in the scanned_sequence parameter.
  **********************************************************************/
-void rha_scan_without_antiseed(
+void rha_scan(
    SEQ_T* target,		// the target sequence to scan (IN)  
    SEQ_T* query,		// the query sequence to scan with (IN)  
    int scoring,         // AVG_ODDS, MAX_VALUE_ODDS, AVG_SCORE, MAX_VALUE_SCORE (IN)
@@ -751,6 +877,8 @@ void rha_scan_without_antiseed(
    double error_rate,	// the error rate (IN)
    int xdrop,			// the xdrop (IN)
    BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
+   double* a_cp,		// conditional probabilities
+   int markov_order,	// order of the markov model
    SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ) 
 {
@@ -759,76 +887,13 @@ void rha_scan_without_antiseed(
 
   // FLAG indicates if sequence was suitable for motif matching
   BOOLEAN_T isFeasible = TRUE;
-
-  int* int_target_seq = get_int_sequence(target);
-  int* int_query_seq = get_int_sequence(query);
-  int target_len = get_seq_length(target);
-  int query_len = get_seq_length(query);
 	
   // Score the sequence.
-  double score = score_sequence(int_target_seq, target_len, int_query_seq, query_len, 
+  double score = score_sequence(target, query, 
 								scoring, k, seed_start, seed_end, last, error_rate, 
-								xdrop, use_wobble, &isFeasible);
+								xdrop, use_wobble, a_cp, markov_order, &isFeasible);
   set_scanned_sequence_score(scanned_seq, score);
 
 } 
-
-/**********************************************************************
- rha_scan_with_antiseed()
- 
- Scan a given sequence with a specified query using either
- average motif affinity scoring or maximum one. 
- 
- The result will be stored in the scanned_sequence parameter.
- **********************************************************************/
-void rha_scan_with_antiseed(
-   SEQ_T* target,		// the target sequence to scan (IN)  
-   SEQ_T* query,		// the query sequence to scan with (IN)  
-   SEQ_T* antiseed,		// the antiseed sequence (IN)
-   int scoring,         // AVG_ODDS, MAX_VALUE_ODDS, AVG_SCORE, MAX_VALUE_SCORE (IN)
-   int k,				// size of requires perfect match
-   int seed_start,		// start of a seed
-   int seed_end,		// end of the seed
-   int last,			// use only the last <n> positions,
-   // specify 0 to use all positions (IN)
-   double error_rate,	// the error rate (IN)
-   int xdrop,			// the xdrop (IN)
-   double antiseed_pseudo,  // antiseed-pseudocount (IN)
-   BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
-   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
-) 
-{
-	assert(target != NULL);
-	assert(query != NULL);
-	assert(antiseed != NULL);
-	
-	// FLAG indicates if sequence was suitable for motif matching
-	BOOLEAN_T isFeasible_query = TRUE;
-	BOOLEAN_T isFeasible_antiseed = TRUE;
-	
-	int* int_target_seq = get_int_sequence(target);
-	int* int_query_seq = get_int_sequence(query);
-	int* int_antiseed_seq = get_int_sequence(antiseed);
-	int target_len = get_seq_length(target);
-	int query_len = get_seq_length(query);
-	int antiseed_len = get_seq_length(antiseed);
-	
-	// Score with query.
-	double query_score = score_sequence(int_target_seq, target_len, int_query_seq, query_len, 
-										scoring, k, seed_start, seed_end, last, error_rate, 
-										xdrop, use_wobble, &isFeasible_query);
-	if (!isFeasible_query && verbosity >= NORMAL_VERBOSE) {
-		fprintf(stderr,"Sequence \'%s\' offers no location to match the motif against "
-				"(sequence length too short?)\n",get_seq_name(target));
-	}
-	// Score with antiseed
-	double antiseed_score = score_sequence(int_target_seq, target_len, int_antiseed_seq, antiseed_len,
-										   scoring, k, 0, antiseed_len-1,
-										   last, error_rate, 
-										   xdrop, use_wobble, &isFeasible_antiseed);
-	double score = (query_score)/(antiseed_score+antiseed_pseudo);
-	set_scanned_sequence_score(scanned_seq, score);
-	
-} // rha_scan
 
 // rha_scan

@@ -29,7 +29,6 @@
 #include "simple-getopt.h"
 #include "array.h"
 #include "seq.h"
-#include "alphabet.h"
 #include "macros.h"
 #include "matrix.h"
 #include "gendb.h"
@@ -56,36 +55,33 @@ int main(int argc, char *argv[]) {
   int max_seq_length = MAX_SEQ;
   STRING_LIST_T* selected_queries = NULL;
   STRING_LIST_T* ignored_queries = new_string_list();
-  double dinucleotide_pseudocount = 0.01;
+  double pseudocount = 0.01;
   int output_format = CISML_FORMAT;
   program_name = "rha";
   int scoring = SUM_ENERGY;
   int seed_region_start = 0;
   int seed_region_end = 8;
   double error_rate = 0.01;
-  BOOLEAN_T use_antiseed = FALSE;
   BOOLEAN_T use_wobble = FALSE;
-  double antiseed_pseudocount= 0.1;
   clock_t c0, c1; /* measuring cpu_time */
   CISML_T *cisml;
   int i;
   int k=6;
   int last = 0;
+  int markov_order = 2;
   int xdrop = 2;
 
   /**********************************************
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 13;
+  const int num_options = 11;
   cmdoption const query_scan_options[] = {
     { "max-seq-length", REQUIRED_VALUE },
     { "query", REQUIRED_VALUE },
-    { "dinucleotide-pseudo", REQUIRED_VALUE },
+    { "pseudocount", REQUIRED_VALUE },
     { "error-rate", REQUIRED_VALUE },
     { "seed", REQUIRED_VALUE },
-    { "use-antiseed", REQUIRED_VALUE },	  
-    { "antiseed-pseudo", REQUIRED_VALUE },	  
     { "k", REQUIRED_VALUE },
 	{ "o-format", REQUIRED_VALUE },
 	{ "use-wobble", REQUIRED_VALUE },
@@ -97,51 +93,42 @@ int main(int argc, char *argv[]) {
   int option_index = 0;
 
   // Define the usage message.
-  char usage[] = "USAGE: rha [options] <query file> <target file> [<background file>]\n"
+  char usage[] = "USAGE: rha [options] <query file> <target file>\n"
     "\n"	
     "     Rna Hybridization Affinity (rha) scores two sets of rna sequences for their \n"
     "                                      affinity to pairwise hybridize \n"
     "\n"	
     "     <query file>\tsequence set containing small RNAs such as miRNAs  \n"
-	"     <target file>\tsequence set containing the RNA targets such as all 3' UTRs of a genome.\n"
-	"     \t\t\tBoth files need to be in fasta format.\n"
-	"     <background file>\tbackground di-nucleotide distribution\n"
-	"     \t\t\trequired only for [avg-odds] and [max-odds] scoring \n"
+	"     <target file>\tsequence set containing the RNA targets such as all 3' UTRs\n"
+	"     \t\t\tof a genome. Both files need to be in fasta format.\n"
     "\n"
     "   Options:\n"
     "     --query <id>\t\t\tUse only the query identified by <id>.\n"
     "       \t\t\t\t\tThis option may be repeated.\n"
-    "     --scoring [avg-odds|max-odds|\tIndicates whether the average or the maximum odds or whether\n"
-	"                avg-energy|max-energy|\tenergy scores (max, average, summed) should be calculated\n"
-	"                sum-energy]\t\t(default: sum-energy)\n"
-    "     --use-antiseed [on|off]\t\tReport log10(query score / anti-seed score).\n"
-	"       \t\t\t\t\tThe anti-seed is complementary to the query seed and is used to \n"
-	"       \t\t\t\t\tapproximate the degree of the targeted substring to be involved in\n"
-	"       \t\t\t\t\tintra-molecular base-pairing, which requires unfolding prior to\n"
-	"       \t\t\t\t\thybridization with the query (default off).\n"
-    "     --antiseed-pseudo <float>\t\tThe value <float> is added to both the query scoring\n"
-	"       \t\t\t\t\tand anti-seed scoring. Only used with antiseed enabled\n"
-	"       \t\t\t\t\t(default 0.01).\n"
-    "     --dinucleotide-pseudo <float>\tThe value <float> times the background\n"
+//    "     --scoring [avg-odds|max-odds|\tIndicates whether the average or the maximum odds or whether\n"
+	"     --scoring [avg-energy|max-energy|\tIndicates whether (max, averaged, summed) energy\n"
+	"                sum-energy]\t\tscores should be calculated (default: sum-energy)\n"
+    "     --pseudocount <float>\tThe value <float> times the background\n"
     "       \t\t\t\t\tfrequency is added to the count of each\n"
-    "       \t\t\t\t\tdinucleotide when creating \n"
+    "       \t\t\t\t\tnucleotide when creating \n"
     "       \t\t\t\t\tthe likelihood ratio matrix.\n"
     "       \t\t\t\t\t(default: %g)\n"
     "     --error-rate [0,100]\t\tPercentage of tolerated errors (non-pairing nucleotides)\n"
     "       \t\t\t\t\tthat can occur outside the seed region when using the \n"
 	"       \t\t\t\t\t[avg-odds|max-odds] scoring scheme [default: 10 percent]\n"
-    "     --seed <i,j>\t\t\tIndicates the seed region in the query used for matching.\n"
-    "       \t\t\t\t\tWhere i corresponds to the start and j to the end index,\n"
-	"       \t\t\t\t\tboth inclusive (default: 1,9).\n"
-    "       \t\t\t\t\tPositive values indicate a seed with respect to the 5' end,\n"
-    "       \t\t\t\t\tnegative values indicate a seed with respect to the 3' end\n"
-    "       \t\t\t\t\tof a query sequence.\n"
-    "       \t\t\t\t\tNote, the seed works in conjunction with the k parameter.\n"
-    "     --k <int>\t\t\t\tIndicates the size of a perfect hybridizing substring required\n"
-	"       \t\t\t\t\tin the seed. The maximum k is defined by the length of the \n"
-	"       \t\t\t\t\tseed region (default 6).\n"
-    "     --use-wobble [on|off]\t\tIndicates whether wobble base pairing (G-U) is permitted\n"
-	"       \t\t\t\t\twhen searching for an initial hit in the seed (default off).\n"
+    "     --seed <i,j>\t\t\tIndicates the seed region in the query used for\n"
+    "       \t\t\t\t\tmatching. <i> corresponds to the start and <j> to\n"
+	"       \t\t\t\t\tthe end index, both inclusive. Positive values\n"
+    "       \t\t\t\t\tindicate a seed with respect to the 5' end,\n"
+    "       \t\t\t\t\tnegative values indicate a seed with respect to\n"
+    "       \t\t\t\t\tthe 3' end of a query sequence  (default: 1,9). Note,\n"
+    "       \t\t\t\t\tthe seed works in conjunction with the parameter --k.\n"
+    "     --k <int>\t\t\t\tIndicates the size of a perfect hybridizing substring\n"
+	"       \t\t\t\t\trequired in the seed. The maximum k is defined by the\n"
+	"       \t\t\t\t\tlength of the seed region (default 6).\n"
+    "     --use-wobble [on|off]\t\tIndicates whether wobble base pairing (G-U)\n"
+	"       \t\t\t\t\tis permitted when searching for an initial hit in\n"
+	"       \t\t\t\t\tthe seed (default off).\n"
     "     --o-format [gff|cisml]\t\tOutput file format (default: cisml)\n"
     "     --verbosity [1|2|3|4]\t\tControls amount of screen output (default: %d).\n"
     "     --max-seq-length <int>\t\tSet the maximum length allowed for \n"
@@ -176,7 +163,7 @@ int main(int argc, char *argv[]) {
 	}
 	add_string(option_value, selected_queries);
     } else if (strcmp(option_name, "dinucleotide-pseudo") == 0) {
-	dinucleotide_pseudocount = atof(option_value);
+	pseudocount = atof(option_value);
     } else if (strcmp(option_name, "o-format") == 0) {
       if (strcmp(option_value, "gff") == 0)
 	output_format = GFF_FORMAT;
@@ -198,18 +185,7 @@ int main(int argc, char *argv[]) {
 			fprintf(stderr,"use-wobble specification not recognized: %s\n", option_value);
 			die("");
 		}	
-	} else if (strcmp(option_name, "use-antiseed") == 0) {
-		if (strcmp(option_value, "on") == 0)
-			use_antiseed = TRUE;
-		else if (strcmp(option_value, "off") == 0)
-			use_antiseed = FALSE;
-		else {
-			fprintf(stderr,"use-antiseed specification not recognized: %s\n", option_value);
-			die("");
-		}
-	} else if (strcmp(option_name, "antiseed-pseudo") == 0) {
-		antiseed_pseudocount = atof(option_value);
-    } else if (strcmp(option_name, "scoring") == 0) {
+	} else if (strcmp(option_name, "scoring") == 0) {
       if (strcmp(option_value, "max-odds") == 0)
 		  scoring = MAX_ODDS;
       else if (strcmp(option_value, "avg-odds") == 0)
@@ -285,38 +261,27 @@ int main(int argc, char *argv[]) {
 	
   // Check all required arguments given
   int req_args = 2;
-  if (scoring == MAX_ODDS || scoring == AVG_ODDS) {
-		req_args = 3;
-  }
   if (argc != option_index + req_args) {
-	fprintf(stderr, usage, dinucleotide_pseudocount, verbosity, max_seq_length);
+	fprintf(stderr, usage, pseudocount, verbosity, max_seq_length);
 	exit(EXIT_FAILURE);
-}
+  }
 
   // Get required arguments. 
   char* query_filename = argv[option_index];
   option_index++;
   char* target_filename = argv[option_index];
   option_index++;
-  char* bg_filename;
-  if (req_args == 3) {			// required unless --sdbg given
-	bg_filename = argv[option_index];
-	option_index++;
-  }
 		
   if (verbosity >= HIGHER_VERBOSE) 
   	fprintf(stderr, "Parameter proccessing successful.\n");
 	
   // measure time
   c0 = clock();
-
 	
   // Create cisml data structure for recording results
   set_alphabet(verbosity, "ACGTU");
   cisml = allocate_cisml(program_name, query_filename, target_filename);
-  if (req_args == 3) {	
-	  set_cisml_background_file(cisml, bg_filename);
-  }
+
   /**********************************************
    * Read the queries and background model.
    **********************************************/
@@ -327,7 +292,6 @@ int main(int argc, char *argv[]) {
   seed_region_start *= -1;
 	
   SEQ_T** query_seqs;
-  SEQ_T** antiseed_seqs = NULL;
   // Open the query FASTA file for reading.
   FILE* query_file = NULL;
   if (open_file(query_filename, "r", FALSE, "FASTA", "sequences", &query_file) == 0) {
@@ -342,9 +306,6 @@ int main(int argc, char *argv[]) {
   // make a CISML pattern to hold scores for each query
   PATTERN_T** patterns = NULL;
   Resize(patterns, num_queries, PATTERN_T*);
-  if (use_antiseed)
-	  Resize(antiseed_seqs, num_queries, SEQ_T*);
-	
   int query_index;
   int seed_covered;
 	
@@ -368,25 +329,6 @@ int main(int argc, char *argv[]) {
 		char* raw_query_seq = get_raw_sequence(query);
 		sequence_reverse(raw_query_seq);
 		make_int_sequence(query);
-
-		// add antiseed as well if requested
-		if (use_antiseed){  
-			char* buffer = mm_malloc(sizeof(char) * seed_covered+1);
-			buffer[0] = '\0';
-			if (seed_region_end > 0){ // seed wrt 3' end
-				strncpy(buffer, get_raw_sequence(query)+abs(seed_region_start), seed_covered);
-			} else {// seed wrt 5' end
-				int lo = (get_seq_length(query)-1) - (min(abs(seed_region_end),get_seq_length(query)));
-				strncpy(buffer, get_raw_sequence(query)+lo, seed_covered);
-			}
-			SEQ_T* antiseed_seq = allocate_seq(query_id, "antiseed", 0, buffer);
-			sequence_complement(get_raw_sequence(antiseed_seq));
-			sequence_reverse(get_raw_sequence(antiseed_seq));
-			make_int_sequence(antiseed_seq);
-			antiseed_seqs[query_index] = antiseed_seq;
-//			fprintf(stderr,"query %s\nantiseed %s\n",get_raw_sequence(query),get_raw_sequence(antiseed_seq));
-			myfree(buffer);
-		}
 	}
   }
   if (verbosity >= HIGHER_VERBOSE) 
@@ -414,6 +356,7 @@ int main(int argc, char *argv[]) {
   SEQ_T* target_seq = NULL;
   while (read_one_fasta(target_file, max_seq_length, &target_seq)) {
     seq_counter++;
+	make_dna_sequence(target_seq);
 	make_int_sequence(target_seq);
 	  
     char* seq_name = get_seq_name(target_seq);
@@ -424,7 +367,15 @@ int main(int argc, char *argv[]) {
     } else {
       scan_len = seq_len;
     }
-
+	  
+	double* a_cp = NULL;  
+    if (scoring == MAX_ODDS || scoring == AVG_ODDS){
+		BOOLEAN rc = FALSE;
+		char* raw_seq = get_raw_sequence(target_seq);
+		char* alpha = get_alphabet(FALSE);
+		a_cp = get_markov_from_sequence(raw_seq, alpha, rc, markov_order, pseudocount);
+    }
+	  
 	if (verbosity >= DUMP_VERBOSE) { // starting time
 		int iix = 0;
 		fprintf(stderr, "target sequence\n %s\n ", get_raw_sequence(target_seq));
@@ -467,23 +418,18 @@ int main(int argc, char *argv[]) {
         SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
         set_scanned_sequence_length(scanned_seq, scan_len);
 
-        if (use_antiseed){ // scan with antiseed normalization
-			rha_scan_with_antiseed(target_seq, query_seqs[query_index], antiseed_seqs[query_index],
-							  scoring, k, seed_region_start, seed_region_end, last, error_rate, 
-							  xdrop, antiseed_pseudocount, use_wobble, scanned_seq);
-			  
-		} else { // scan without antiseed normalization
-			// scan the sequence using average/maximum query affinity
-			rha_scan_without_antiseed(target_seq, query_seqs[query_index], scoring, k, seed_region_start, 
-							  seed_region_end, last, error_rate, xdrop, use_wobble, scanned_seq);
-		}
+		// scan the sequence using average/maximum query affinity
+		rha_scan(target_seq, query_seqs[query_index], scoring, k, seed_region_start, 
+				 seed_region_end, last, error_rate, xdrop, use_wobble, a_cp, 
+				 markov_order, scanned_seq);
       } else {
         if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping query %s.\n", query_id);
       }
     } // All queries parsed
 
     free_seq(target_seq);
-
+	myfree(a_cp);
+	  
   } // read sequences
 
   fclose(target_file);
@@ -503,8 +449,6 @@ int main(int argc, char *argv[]) {
    * Clean up.
    **************************************/
   for (query_index = 0; query_index < num_queries; query_index++) {
-	if (use_antiseed && !(have_string(get_seq_name(query_seqs[query_index]), ignored_queries) == TRUE))
-		free_seq(antiseed_seqs[query_index]);
     free_seq(query_seqs[query_index]);
   }
   free_cisml(cisml);
@@ -512,7 +456,6 @@ int main(int argc, char *argv[]) {
   free_string_list(ignored_queries);
   myfree(patterns);
   myfree(query_seqs);
-  myfree(antiseed_seqs);
 	
   // measure time
   if (verbosity >= NORMAL_VERBOSE) { // starting time

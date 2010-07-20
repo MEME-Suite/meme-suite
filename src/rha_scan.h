@@ -59,8 +59,14 @@ int char2int_base(char base);
 // convert sequence to a integer sequence
 void make_int_sequence(SEQ_T* sequence);
 
+// convert sequence to dna alphabet
+void make_dna_sequence(SEQ_T* sequence);
+
+// convert sequence to rna alphabet
+void make_rna_sequence(SEQ_T* sequence);
+
 // scan a target with a query
-void rha_scan_without_antiseed(
+void rha_scan(
   SEQ_T* target,				// the target sequence to scan (IN)  
   SEQ_T* query,					// the query sequence to scan with (IN)  
   int scoring,                  // AVG_ODDS, MAX_ODDS, AVG_SCORE, MAX_SCORE, etc (IN)
@@ -72,25 +78,9 @@ void rha_scan_without_antiseed(
   double error_rate,	        // the error rate (IN)
   int xdrop,			        // the xdrop (IN)
   BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
+  double* a_cp,		// conditional probabilities
+  int markov_order,	// order of the markov model
   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
-); 
-
-// scan a target with a query and the antiseed and report the log ratio
-void rha_scan_with_antiseed(
-   SEQ_T* target,				// the target sequence to scan (IN)  
-   SEQ_T* query,				// the query sequence to scan with (IN)  
-   SEQ_T* antiseed,				// the antiseed sequence (IN)
-   int scoring,                 // AVG_ODDS, MAX_ODDS, AVG_SCORE, MAX_SCORE, etc (IN)
-   int k,						// size of requires perfect match
-   int seed_start,				// start of a seed
-   int seed_end,				// end of the seed
-   int last,					// use only the last <n> positions,
-   // specify 0 to use all positions (IN)
-   double error_rate,	        // the error rate (IN)
-   int xdrop,			        // the xdrop (IN)
-   double antiseed_pseudo,		// antiseed-pseudocount (IN)
-   BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
-   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ); 
 
 #endif /* RHA_SCAN_H_ */

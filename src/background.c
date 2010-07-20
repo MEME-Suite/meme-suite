@@ -231,12 +231,12 @@ extern double *get_markov_from_sequence(
   char *seq,			// the raw ASCII sequence
   char *alpha,                 	// alphabet expected
   BOOLEAN rc,			// average reverse complements if TRUE
-  int order			// order of Markov model to create
+  int order,			// order of Markov model to create
+  double epsilon		// pseudocount
 )
 {
   int i, w;
-  double epsilon = 0;		// pseudocount
-
+  
   /* setup the mapping from ascii to integer and back */
   setup_index(alpha);
 
@@ -612,7 +612,7 @@ extern int s2i(
   int index=0;					/* array index */
 
   /* complete the computation */
-  while ((a = *(string++))) {
+  while ((a = *(string++)) && a!='\0') {
     i = a2i(a);					/* first charcter */
     if (i < 0) return(-1);
     index = index_alen*index + (i+1);
