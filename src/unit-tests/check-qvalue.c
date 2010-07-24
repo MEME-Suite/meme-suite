@@ -162,7 +162,9 @@ START_TEST(test_qvalue) {
   set_array_item(98, 0.0327, pvalues);
   set_array_item(99, 0.624, pvalues);
 
-  double pi_zero = estimate_pi_zero(100,
+  double pi_zero = estimate_pi_zero(
+            NULL,
+            100,
 				    NUM_BOOTSTRAP_SAMPLES,
 				    NUM_LAMBDA,
 				    MAX_LAMBDA,
