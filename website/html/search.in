@@ -9,7 +9,7 @@
     <script src="search.js" type="text/javascript"></script>
     <link href="doc/meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
-  <body class="body" onload="OnLoad('get_db_list.cgi?db_names=fasta_db.csv');">
+  <body class="body" onload="OnLoad('cgi-bin/get_db_list.cgi?db_names=fasta_db.csv');">
     <table class="maintable">
       <tr>
         <td class='menubase'>
