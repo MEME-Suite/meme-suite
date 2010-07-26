@@ -25,7 +25,7 @@ $service_url = "@OPAL@/MAST_@S_VERSION@";
 $email_contact = '@contact@';
 $short_dna_only = 1;            # MAST cannot scan long DNA sequences
 $names_file = 'fasta_db.csv';
-$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
+$dbnames_url = "get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
 $db_doc_url = $dbnames_url . "&doc=1";
 
 # defaults

@@ -19,7 +19,7 @@ $bin = "$dir/bin";	# binary directory
 $service_url = "@OPAL@/GOMO_@S_VERSION@";	
 $email_contact = '@contact@';
 $names_file = "gomo_db.csv";
-$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
+$dbnames_url = "get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
 $db_doc_url = $dbnames_url . "&doc=1";
 
 # defaults

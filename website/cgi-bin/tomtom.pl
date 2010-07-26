@@ -21,7 +21,7 @@ $db_dir = "$dir/db/motif_databases";       # directory containing dbs
 $bin_dir = "$dir/bin";		# directory for executables
 $out_dir = "../output";         # directory for results
 $names_file = "motif_db.csv";
-$dbnames_url = "@SITE_URL@/cgi-bin/get_db_list.cgi?db_names=$names_file";
+$dbnames_url = "get_db_list.cgi?db_names=$names_file";
 $db_doc_url = $dbnames_url . "&doc=1";
 $REFRESH = 20;
 $email_contact = '@contact@';

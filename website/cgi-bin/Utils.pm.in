@@ -994,13 +994,15 @@ sub make_supported_databases_field {
 
   # get list of databases as option fields from dbnames_url
   my $ua = LWP::UserAgent->new();
-  my $req = HTTP::Request->new(GET => $db_cat_url);
+  #need full url for this request
+  my $req = HTTP::Request->new(GET => "@SITE_URL@/cgi-bin/$db_cat_url");
   my $response = $ua->request($req);
   my @db_categories = split("\n", $response->content());
   my $categories = "";
   my $databases = "";
   if (@db_categories == 1) {
-    $req = HTTP::Request->new(GET => $dbnames_url);
+    #need full url for this request
+    $req = HTTP::Request->new(GET => "@SITE_URL@/cgi-bin/$dbnames_url");
     $response = $ua->request($req);
     my @db_names = split("\n", $response->content());
     foreach (@db_names) {
