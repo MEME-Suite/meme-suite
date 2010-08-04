@@ -309,13 +309,21 @@ START_TEST(test_matched_element) {
       pattern
     );
   fail_if(scanned_sequence == NULL);
+  char *raw_seq = malloc(5 * sizeof(char));
+  raw_seq[0] = 'A';
+  raw_seq[1] = 'C';
+  raw_seq[2] = 'G';
+  raw_seq[3] = 'T';
+  raw_seq[4] = 0;
+  set_scanned_sequence_raw_seq(scanned_sequence, raw_seq);
+  set_scanned_sequence_length(scanned_sequence, 4);
   MATCHED_ELEMENT_T *element = 
-    allocate_matched_element(1, 2, scanned_sequence);
+    allocate_matched_element(1, 4, scanned_sequence);
   fail_if(element == NULL);
   int start = get_matched_element_start(element);
   fail_if(start != 1);
   int stop = get_matched_element_stop(element);
-  fail_if(stop != 2);
+  fail_if(stop != 4);
   BOOLEAN_T has_score = has_matched_element_score(element);
   fail_if(has_score != FALSE);
   BOOLEAN_T has_pvalue = has_matched_element_pvalue(element);
@@ -323,7 +331,7 @@ START_TEST(test_matched_element) {
   char *clusterid = get_matched_element_clusterid(element);
   fail_if(clusterid != NULL);
   char *sequence = get_matched_element_sequence(element);
-  fail_if(strcmp(sequence, "ATGC") != 0);
+  fail_if(strcmp(sequence, "ACGT") != 0);
 
   // Test round trip for matched_element.pvalue
   set_matched_element_pvalue(element, 0.85);
