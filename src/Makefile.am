@@ -376,7 +376,7 @@ shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
 
-tomtom_CFLAGS =  $(AM_CFLAGS)
+tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
 tomtom_LDADD = libcommon.la
 tomtom_SOURCES = tomtom.c
 

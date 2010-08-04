@@ -1310,6 +1310,7 @@ void print_tomtom_xml_tailer(
   );
 } // print_tomtom_xml_tailer
 
+#ifdef MAIN
 /*****************************************************************************
 * MAIN
 *****************************************************************************/
@@ -2025,6 +2026,8 @@ int main(int argc, char *argv[]) {
   free_array(bg_freqs_mod);
   return (0);
 }/* Main tomtom*/
+
+#endif // MAIN
 
 /*
 * Local Variables:
