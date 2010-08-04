@@ -188,6 +188,7 @@ void CL_create2(
       char *cmd = (char*)mymalloc(sizeof(char)*cmd_len);
       sprintf(cmd, "%s %s %s.png", CONVERT_PATH, epspath, path);
       system(cmd);
+      myfree(cmd);
     }
   }
   myfree(epspath);
@@ -212,8 +213,8 @@ void CL_create2(
     }
     CL_exit(params, svgpath);
     LP_free(params);
-    myfree(svgpath);
   }
+  myfree(svgpath);
 
 }
 

@@ -2432,6 +2432,8 @@ void read_meme_file(
       read_motif_occurrences_from_txt(motif_file, buffer, *num_motifs, motifs, motif_occurrences);
     }
   }
+  /* Done with the buffer */
+  buf_destroy(buffer);
   /* Close the MEME file. */
   fclose(motif_file);
 }
