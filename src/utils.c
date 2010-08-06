@@ -533,7 +533,7 @@ PROB_T log_prob
 }
 
 /**************************************************************************
- * Return the nearest double smaller then the given double
+ * Return the nearest double smaller than the given double
  **************************************************************************/
 double get_next_smaller_double(double x) {
   // IEEE doubles run in lexigraphical order
@@ -545,7 +545,7 @@ double get_next_smaller_double(double x) {
 }
 
 /**************************************************************************
- * Return the nearest double larger then the given double
+ * Return the nearest double larger than the given double
  **************************************************************************/
 double get_next_larger_double(double x) {
   // IEEE doubles run in lexigraphical order

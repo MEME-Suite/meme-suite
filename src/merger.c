@@ -69,7 +69,7 @@ void merger_destroy(MERGER_T *merger) {
 /*
  * Takes a merger representing a heap and an index to check for
  * the heap property. It will fix the heap property ensuring that
- * the values of the heap elements are always larger then their
+ * the values of the heap elements are always larger than their
  * child elements.
  */
 #define IN_BOUNDS(INDEX) ((INDEX) < merger->num_lists)

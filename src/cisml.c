@@ -1285,7 +1285,7 @@ int get_pattern_max_stored_matches(PATTERN_T *pattern) {
   maximum number of elements, copying the elements from the existing heap,
   freeing the existing heap, and pointing the pattern to the new heap.
 
-  It fails if the new max is smaller then the current number of nodes.
+  It fails if the new max is smaller than the current number of nodes.
 
   Returns TRUE if successful, FALSE otherwise.
 **********************************************************************/
@@ -1317,7 +1317,7 @@ BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
     return TRUE;
   }
   else {
-    // Can't make max size of heap smaller then the current number of nodes.
+    // Can't make max size of heap smaller than the current number of nodes.
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
         stderr,

@@ -413,7 +413,7 @@ BOOLEAN_T add_pattern_matched_element(
   maximum number of elements, copying the elements from the existing heap,
   freeing the existing heap, and pointing the pattern to the new heap.
 
-  It fails if the new max is smaller then the current max_stored_matches.
+  It fails if the new max is smaller than the current max_stored_matches.
 
   Returns TRUE if successful, FALSE otherwise.
 **********************************************************************/
