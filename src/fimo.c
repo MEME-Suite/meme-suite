@@ -638,7 +638,7 @@ static void print_fimo_xml_file(
 
 /**********************************************************************
  * This function saves the sequences containing a hit to a motif
- * which is greater then the output p/q-value threshold. If the sequence
+ * which is greater than the output p/q-value threshold. If the sequence
  * is less then 10k in length, a copy of the complete sequence will be
  * saved.
  *********************************************************************/

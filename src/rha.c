@@ -256,7 +256,7 @@ int main(int argc, char *argv[]) {
     }
   }
   if (k > abs(seed_region_end-seed_region_start)+1){
-	  die("k cannot be greater then the region spanned by the seed.\n");
+	  die("k cannot be greater than the region spanned by the seed.\n");
   }
 	
   // Check all required arguments given

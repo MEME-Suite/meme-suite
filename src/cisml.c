@@ -1045,7 +1045,7 @@ void set_pattern_is_complete(PATTERN_T *pattern) {
       fprintf(
 	stderr,
 	"Warning: due to memory limitations, matches with p-value\n"
-	"greater then %0.3e have been discarded.\n",
+	"greater than %0.3e have been discarded.\n",
 	pattern->max_pvalue_retained
       );
     }
