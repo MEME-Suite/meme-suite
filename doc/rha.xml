@@ -24,7 +24,7 @@
 		Rha first searches for a substring of size <i>k</i> in the specific <i>seed</i> 
 		region of the query that can hybridize with the target sequence perfectly.
 		Valid nucleotide pairings are according to Watson-Crick rules. 
-		In addition the Wobble-pair (G-U) is also permitted.
+		In addition the Wobble-pair (G-U) is also permitted on request.
 	  </p>
 	  <p>
 		Each initial hit is extended to both sites using either an 
@@ -77,7 +77,6 @@
       <ul>
     		<li><command-option program="rha" name="query"/></li>
     		<li><command-option program="rha" name="scoring"/></li>
-    		<li><command-option program="rha" name="pseudocount"/></li>
     		<li><command-option program="rha" name="error-rate"/></li>
     		<li><command-option program="rha" name="seed"/></li>
     		<li><command-option program="rha" name="k"/></li>

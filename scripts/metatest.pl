@@ -159,20 +159,6 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " rha/simple_miRNA.fa"
     . " rha/simple_targets.fa",
     "rha/rha.simple_tolerateError_maxpairs.cisml");
-
-# Test rha with simple avg pair scoring - no errors tolerated
-&test_program($update, $continue, "rha",
-  " --error-rate 0 --verbosity 1 --scoring avg-pairs" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_noError_avgpairs.cisml");
-
-# Test rha with simple avg pair scoring - with errors tolerated
-&test_program($update, $continue, "rha",
-  " --error-rate 20 --verbosity 1 --scoring avg-pairs" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_tolerateError_avgpairs.cisml");
     
 # Test rha with max energy scoring - no errors tolerated
 &test_program($update, $continue, "rha",
@@ -188,6 +174,20 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " rha/simple_targets.fa",
     "rha/rha.simple_sumEnergy.cisml");
     
+# Test rha with simple avg pair scoring - no errors tolerated
+&test_program($update, $continue, "rha",
+  " --error-rate 0 --verbosity 1 --scoring avg-pairs" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_noError_avgpairs.cisml");
+
+# Test rha with simple avg pair scoring - with errors tolerated
+&test_program($update, $continue, "rha",
+  " --error-rate 20 --verbosity 1 --scoring avg-pairs" 
+    . " rha/simple_miRNA.fa"
+    . " rha/simple_targets.fa",
+    "rha/rha.simple_tolerateError_avgpairs.cisml");
+
 # Test rha with max energy scoring - no errors tolerated
 &test_program($update, $continue, "rha",
   " --verbosity 1 --scoring avg-energy" 

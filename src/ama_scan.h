@@ -34,6 +34,7 @@ extern VERBOSE_T verbosity;
 
 #define AVG_ODDS 0
 #define MAX_ODDS 1
+#define SUM_ODDS 2
 
 #define min(a,b)      (a<b)?a:b
 #define max(a,b)      (a>b)?a:b

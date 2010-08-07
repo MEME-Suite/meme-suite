@@ -78,17 +78,21 @@ clusterid CDATA #IMPLIED
 <sequence-filtering on-off="off"/>
 </parameters>
 <pattern accession="mi1" name="">
-<scanned-sequence accession="t1" name="t1" score="0.655172" length="34">
+<scanned-sequence accession="t1" name="t1" score="0.575758" length="34">
 </scanned-sequence>
-<scanned-sequence accession="t2" name="t2" score="0.857143" length="12">
+<scanned-sequence accession="t2" name="t2" score="0.545455" length="12">
 </scanned-sequence>
 <scanned-sequence accession="t3" name="t3" score="0" length="12">
 </scanned-sequence>
-<scanned-sequence accession="t4" name="t4" score="1.125" length="21">
+<scanned-sequence accession="t4" name="t4" score="0.9" length="21">
 </scanned-sequence>
-<scanned-sequence accession="t5" name="t5" score="1.14286" length="12">
+<scanned-sequence accession="t5" name="t5" score="0.727273" length="12">
 </scanned-sequence>
-<scanned-sequence accession="t6" name="t6" score="1.14286" length="12">
+<scanned-sequence accession="t6" name="t6" score="0.727273" length="12">
+</scanned-sequence>
+<scanned-sequence accession="t7" name="t7" score="0.5" length="13">
+</scanned-sequence>
+<scanned-sequence accession="t8" name="t8" score="0.7" length="11">
 </scanned-sequence>
 </pattern>
 </cis-element-search>

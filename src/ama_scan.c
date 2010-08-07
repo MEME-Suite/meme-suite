@@ -124,6 +124,8 @@ double score_sequence(
     requested_odds = sum_odds / N_scored;	// mean
   } else if (method == MAX_ODDS) {
     requested_odds = max_odds;			// maximum
+  } else if (method == SUM_ODDS) {
+	requested_odds = sum_odds ;	// sum
   }
 
   return(requested_odds);

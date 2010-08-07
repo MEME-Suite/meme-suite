@@ -90,5 +90,9 @@ clusterid CDATA #IMPLIED
 </scanned-sequence>
 <scanned-sequence accession="t6" name="t6" score="8" length="12">
 </scanned-sequence>
+<scanned-sequence accession="t7" name="t7" score="6" length="13">
+</scanned-sequence>
+<scanned-sequence accession="t8" name="t8" score="7" length="11">
+</scanned-sequence>
 </pattern>
 </cis-element-search>

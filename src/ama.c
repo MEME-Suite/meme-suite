@@ -197,7 +197,9 @@ int main(int argc, char *argv[]) {
 	scoring = MAX_ODDS;
       else if (strcmp(option_value, "avg-odds") == 0)
 	scoring = AVG_ODDS;
-      else
+      else if (strcmp(option_value, "sum-odds") == 0)
+	scoring = SUM_ODDS;
+	  else
 	die("Specified scoring scheme not known.\n", message);
     } else if (strcmp(option_name, "pvalues") == 0) {
       pvalues = TRUE;
@@ -506,7 +508,8 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
     PATTERN_T **patterns = get_cisml_patterns(cisml);
     int i = 0;
     for (i = 0; i < num_patterns; ++i) {
-      // iterate over all sequences
+	  char* pattern_id = get_pattern_accession(patterns[i]);
+	  // iterate over all sequences
       int num_seq = 0;
       num_seq = get_pattern_num_scanned_sequences(patterns[i]);
       SCANNED_SEQUENCE_T **sequences = get_pattern_scanned_sequences(
@@ -533,7 +536,7 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
 	fprintf(gff_file, "\t%g", pvalue); // Score
 	fprintf(gff_file, "\t."); // Strand
 	fprintf(gff_file, "\t."); // Frame
-	fprintf(gff_file, "\t.\n"); // Comment
+	fprintf(gff_file, "\t%s\n",pattern_id); // Comment
       } // num_seq
     } // num_pattern
   } // pattern > 0

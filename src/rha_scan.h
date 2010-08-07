@@ -78,8 +78,7 @@ void rha_scan(
   double error_rate,	        // the error rate (IN)
   int xdrop,			        // the xdrop (IN)
   BOOLEAN_T use_wobble,			// whether to permit GU base pairing in the seed
-  double* a_cp,		// conditional probabilities
-  int markov_order,	// order of the markov model
+  BOOLEAN_T both_sides,			// screen with seed from opposite side as well
   SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
 ); 
 

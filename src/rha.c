@@ -55,7 +55,6 @@ int main(int argc, char *argv[]) {
   int max_seq_length = MAX_SEQ;
   STRING_LIST_T* selected_queries = NULL;
   STRING_LIST_T* ignored_queries = new_string_list();
-  double pseudocount = 0.01;
   int output_format = CISML_FORMAT;
   program_name = "rha";
   int scoring = SUM_ENERGY;
@@ -63,12 +62,12 @@ int main(int argc, char *argv[]) {
   int seed_region_end = 8;
   double error_rate = 0.01;
   BOOLEAN_T use_wobble = FALSE;
+  BOOLEAN_T both_sides = FALSE;
   clock_t c0, c1; /* measuring cpu_time */
   CISML_T *cisml;
   int i;
   int k=6;
   int last = 0;
-  int markov_order = 2;
   int xdrop = 2;
 
   /**********************************************
@@ -79,12 +78,12 @@ int main(int argc, char *argv[]) {
   cmdoption const query_scan_options[] = {
     { "max-seq-length", REQUIRED_VALUE },
     { "query", REQUIRED_VALUE },
-    { "pseudocount", REQUIRED_VALUE },
     { "error-rate", REQUIRED_VALUE },
     { "seed", REQUIRED_VALUE },
     { "k", REQUIRED_VALUE },
 	{ "o-format", REQUIRED_VALUE },
 	{ "use-wobble", REQUIRED_VALUE },
+	{ "both-sides", REQUIRED_VALUE },
     { "scoring", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE },
     { "last", REQUIRED_VALUE }
@@ -105,14 +104,8 @@ int main(int argc, char *argv[]) {
     "   Options:\n"
     "     --query <id>\t\t\tUse only the query identified by <id>.\n"
     "       \t\t\t\t\tThis option may be repeated.\n"
-//    "     --scoring [avg-odds|max-odds|\tIndicates whether the average or the maximum odds or whether\n"
 	"     --scoring [avg-energy|max-energy|\tIndicates whether (max, averaged, summed) energy\n"
 	"                sum-energy]\t\tscores should be calculated (default: sum-energy)\n"
-    "     --pseudocount <float>\tThe value <float> times the background\n"
-    "       \t\t\t\t\tfrequency is added to the count of each\n"
-    "       \t\t\t\t\tnucleotide when creating \n"
-    "       \t\t\t\t\tthe likelihood ratio matrix.\n"
-    "       \t\t\t\t\t(default: %g)\n"
     "     --error-rate [0,100]\t\tPercentage of tolerated errors (non-pairing nucleotides)\n"
     "       \t\t\t\t\tthat can occur outside the seed region when using the \n"
 	"       \t\t\t\t\t[avg-odds|max-odds] scoring scheme [default: 10 percent]\n"
@@ -129,6 +122,8 @@ int main(int argc, char *argv[]) {
     "     --use-wobble [on|off]\t\tIndicates whether wobble base pairing (G-U)\n"
 	"       \t\t\t\t\tis permitted when searching for an initial hit in\n"
 	"       \t\t\t\t\tthe seed (default off).\n"
+    "     --both-sides [on|off]\t\tIndicates whether the seed should be applied to\n"
+	"       \t\t\t\t\tboth sides in the query (default off).\n"
     "     --o-format [gff|cisml]\t\tOutput file format (default: cisml)\n"
     "     --verbosity [1|2|3|4]\t\tControls amount of screen output (default: %d).\n"
     "     --max-seq-length <int>\t\tSet the maximum length allowed for \n"
@@ -162,8 +157,6 @@ int main(int argc, char *argv[]) {
 	  selected_queries = new_string_list();
 	}
 	add_string(option_value, selected_queries);
-    } else if (strcmp(option_name, "dinucleotide-pseudo") == 0) {
-	pseudocount = atof(option_value);
     } else if (strcmp(option_name, "o-format") == 0) {
       if (strcmp(option_value, "gff") == 0)
 	output_format = GFF_FORMAT;
@@ -185,12 +178,17 @@ int main(int argc, char *argv[]) {
 			fprintf(stderr,"use-wobble specification not recognized: %s\n", option_value);
 			die("");
 		}	
+    } else if (strcmp(option_name, "both-sides") == 0) {
+		if (strcmp(option_value, "on") == 0)
+			both_sides = TRUE;
+		else if (strcmp(option_value, "off") == 0)
+			both_sides = FALSE;
+		else {
+			fprintf(stderr,"both-sides specification not recognized: %s\n", option_value);
+			die("");
+		}	
 	} else if (strcmp(option_name, "scoring") == 0) {
-      if (strcmp(option_value, "max-odds") == 0)
-		  scoring = MAX_ODDS;
-      else if (strcmp(option_value, "avg-odds") == 0)
-		  scoring = AVG_ODDS;
-      else if (strcmp(option_value, "avg-energy") == 0)
+	  if (strcmp(option_value, "avg-energy") == 0)
 		  scoring = AVG_ENERGY;
       else if (strcmp(option_value, "max-energy") == 0)
 		  scoring = MAX_ENERGY;
@@ -262,7 +260,7 @@ int main(int argc, char *argv[]) {
   // Check all required arguments given
   int req_args = 2;
   if (argc != option_index + req_args) {
-	fprintf(stderr, usage, pseudocount, verbosity, max_seq_length);
+	fprintf(stderr, usage, verbosity, max_seq_length);
 	exit(EXIT_FAILURE);
   }
 
@@ -368,14 +366,6 @@ int main(int argc, char *argv[]) {
       scan_len = seq_len;
     }
 	  
-	double* a_cp = NULL;  
-    if (scoring == MAX_ODDS || scoring == AVG_ODDS){
-		BOOLEAN rc = FALSE;
-		char* raw_seq = get_raw_sequence(target_seq);
-		char* alpha = get_alphabet(FALSE);
-		a_cp = get_markov_from_sequence(raw_seq, alpha, rc, markov_order, pseudocount);
-    }
-	  
 	if (verbosity >= DUMP_VERBOSE) { // starting time
 		int iix = 0;
 		fprintf(stderr, "target sequence\n %s\n ", get_raw_sequence(target_seq));
@@ -420,15 +410,13 @@ int main(int argc, char *argv[]) {
 
 		// scan the sequence using average/maximum query affinity
 		rha_scan(target_seq, query_seqs[query_index], scoring, k, seed_region_start, 
-				 seed_region_end, last, error_rate, xdrop, use_wobble, a_cp, 
-				 markov_order, scanned_seq);
+				 seed_region_end, last, error_rate, xdrop, use_wobble, both_sides, scanned_seq);
       } else {
         if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping query %s.\n", query_id);
       }
     } // All queries parsed
 
     free_seq(target_seq);
-	myfree(a_cp);
 	  
   } // read sequences
 
