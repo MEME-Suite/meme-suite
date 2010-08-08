@@ -137,64 +137,6 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " motiph/spiked.fasta",
     "motiph/fimo-motif23.txt");
 
-
-
-# Test rha with simple max pair scoring - no errors tolerated
-&test_program($update, $continue, "rha",
-  " --error-rate 0 --verbosity 1 --scoring max-pairs --seed 1,9" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_noError_maxpairs.cisml");
-
-# Test rha with simple max pair scoring - no errors tolerated
-&test_program($update, $continue, "rha",
-  " --error-rate 0 --verbosity 1 --scoring max-pairs --seed -2,-8" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_noError_maxpairs_3primeSeed.cisml");
-    
-# Test rha with simple max pair scoring - with errors tolerated
-&test_program($update, $continue, "rha",
-  " --error-rate 20 --verbosity 1 --scoring max-pairs" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_tolerateError_maxpairs.cisml");
-    
-# Test rha with max energy scoring - no errors tolerated
-&test_program($update, $continue, "rha",
-  " --verbosity 1 --scoring max-energy" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_maxEnergy.cisml");
-    
-# Test rha with max energy scoring - no errors tolerated
-&test_program($update, $continue, "rha",
-  " --verbosity 1 --scoring sum-energy" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_sumEnergy.cisml");
-    
-# Test rha with simple avg pair scoring - no errors tolerated
-&test_program($update, $continue, "rha",
-  " --error-rate 0 --verbosity 1 --scoring avg-pairs" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_noError_avgpairs.cisml");
-
-# Test rha with simple avg pair scoring - with errors tolerated
-&test_program($update, $continue, "rha",
-  " --error-rate 20 --verbosity 1 --scoring avg-pairs" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_tolerateError_avgpairs.cisml");
-
-# Test rha with max energy scoring - no errors tolerated
-&test_program($update, $continue, "rha",
-  " --verbosity 1 --scoring avg-energy" 
-    . " rha/simple_miRNA.fa"
-    . " rha/simple_targets.fa",
-    "rha/rha.simple_avgEnergy.cisml");
-
 # Test ama without --z-scoring
 &test_program($update, $continue, "ama",
   " --pvalues --verbosity 1" 

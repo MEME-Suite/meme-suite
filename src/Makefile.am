@@ -66,7 +66,6 @@ PROGS = \
 	motiph \
 	pmp_bf \
 	readseq \
-	rha \
 	shadow \
 	tomtom \
 	tree \
@@ -364,13 +363,6 @@ readseq_CFLAGS =$(AM_CFLAGS)
 readseq_SOURCES = \
   readseq.c \
   ureadseq.c
-
-rha_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
-rha_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-rha_SOURCES = \
-  rha.c \
-  rha_scan.c
-
 
 shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 

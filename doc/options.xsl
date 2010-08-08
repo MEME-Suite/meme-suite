@@ -824,7 +824,7 @@
        background frequencies (AT and CG).
   </xsl:template>
   
-  <xsl:template match="command-option[(@program='ama' or @program='rha') and @name='o-format']">
+  <xsl:template match="command-option[@program='ama' and @name='o-format']">
     <code>--o-format gff|cisml</code>
     - Output file format (default cisml).
   </xsl:template>
@@ -853,15 +853,6 @@
     - Indicates whether the average or the maximum likelihood ratio (odds)
         score should be calculated (default avg-odds).
         If max-odds is chosen, no <i>p</i>-value will be printed.
-  </xsl:template>
-  
-  <xsl:template match="command-option[@program='rha' and @name='scoring']">
-    <code>--scoring avg-odds|max-odds|avg-energy|max-energy|sum-energy </code>
-    - Indicates whether the average or the maximum likelihood ratio (odds)
-        score should be calculated or the score represents the 
-		negative free energy value from the best hit (max-energy), all hits
-		together (sum-energy) or the combined free energy normalized according to 
-		sequence length (avg-energy). (default sum-energy).
   </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='pvalues']">
@@ -897,48 +888,6 @@
         By default, uncompensated <i>p</i>-values are printed.
 	This option is ignored if max-odds scoring is used.
   </xsl:template>
-
-  <xsl:template match="command-option[@program='rha' and @name='seed']">
-    <code>--seed &lt;i,j&gt;</code>
-    - Specifies the seed region in the query to range from position &lt;i&gt; 
-	to &lt;j&gt;. The seed region is searched for an initial perfect match of size <i>k</i>. 
-	Positive values indicate a seed with respect to the 5' end,
-	negative values indicate a seed with respect to the 3' end.
-  </xsl:template>
-  
-  <xsl:template match="command-option[@program='rha' and @name='k']">
-    <code>--k &lt;int&gt;</code>
-    - Indicates the size of a perfect hybridizing substring required 
-	in the seed. The maximum <i>k</i> is defined by the length of the seed region (default 6). 
-  </xsl:template>
-  
-  <xsl:template match="command-option[@program='rha' and @name='query']">
-    <code>--query <i>&lt;id&gt;</i></code>
-    - Use only the query identified by <code><i>&lt;id&gt;</i></code>. 
-    This option may be repeated.
-  </xsl:template>
-  
-  <xsl:template match="command-option[@program='rha' and @name='pseudocount']">
-    <code>--pseudocount <i>&lt;float&gt;</i></code>
-    - The value &lt;float&gt; times the background frequency is added to the count of each
-	dinucleotide when creating the likelihood ratio matrix (default: 0.01).
-	Only applies to the [avg-odds|max-odds] scoring scheme.
-  </xsl:template>
-
-  <xsl:template match="command-option[@program='rha' and @name='use-wobble']">
-    <code>--use-wobble on|off</code>
-    - Indicates whether wobble base pairing (G-U) is permitted when 
-	searching for an initial hit in the seed (default off).
-  </xsl:template>
-    
-  <xsl:template match="command-option[@program='rha' and @name='error-rate']">
-    <code>--error-rate &lt;number&gt;</code>
-    - Percentage of tolerated errors (non-pairing nucleotides) 
-	flanking the seed region when using the 
-	[avg-odds|max-odds] scoring scheme. 
-	Valid values are in range 0-100 (default: 10 percent).
-  </xsl:template>
-  
 
   <xsl:template match="command-option[@program='gomo' and @name='dag']">
     <code>--dag <i>&lt;go dag file&gt;</i></code>
