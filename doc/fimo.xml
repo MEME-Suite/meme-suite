@@ -103,7 +103,7 @@
         probability of a random sequence of the same length as the motif
         matching that position of the sequence with a score at least as good.
         </li>
-        <li>The q-vlavlue of the motif occurence.
+        <li>The q-value of the motif occurence.
         The q-value is the estimated
         false discovery rate if the occurrence is accepted as significant.
         See Storey JD, Tibshirani R. Statistical significance for genome-wide studies. 
