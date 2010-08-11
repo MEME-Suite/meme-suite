@@ -76,7 +76,14 @@
       A plain text file named <code>fimo.text</code>
       </li>
       <li>
-      A plain text file in GFF format named <code>fimo.gff</code>
+      A plain text file in 
+      <a href="http://www.sanger.ac.uk/resources/software/gff/">GFF format</a>
+      named <code>fimo.gff</code>
+      </li>
+      <li>
+      A plain text file in 
+      <a href="https://cgwb.nci.nih.gov/goldenPath/help/wiggle.html">wiggle track format</a>
+      named <code>fimo.wig</code>
       </li>
       </ul>
       <p>
