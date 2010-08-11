@@ -101,6 +101,7 @@ etc_DATA = \
   cisml-to-gff.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
+  cisml-to-wiggle.xsl \
   fimo-to-gff.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \

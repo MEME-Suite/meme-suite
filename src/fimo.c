@@ -67,19 +67,23 @@ typedef struct options {
   char *css_stylesheet_local_path; // Path to working copy of CSS stylesheet for CisML
   char *text_stylesheet_path; // Path to plain-text stylesheet for CisML
   char *gff_stylesheet_path; // Path to GFF stylesheeet for CisML
+  char *wiggle_stylesheet_path; // Path to wiggle stylesheeet for CisML
   char *html_path; // Path to FIMO HTML output file
   char *text_path; // Path to FIMO plain-text output file
-  char *gff_path; // Pathe to FIMO GFF output file
+  char *gff_path; // Path to FIMO GFF output file
+  char *wiggle_path; // Path to FIMO wiggle output file
   char *fimo_path; // Pathe to FIMO XML output file
   char *cisml_path; // Path to CisML XML output file
 
   const char* HTML_STYLESHEET;  // Name of HTML XSLT stylesheet.
   const char* CSS_STYLESHEET;   // Name of CSS stylesheet.
   const char* GFF_STYLESHEET;   // Name of GFF XSLT stylesheet.
+  const char* WIGGLE_STYLESHEET;   // Name of wiggle XSLT stylesheet.
   const char* TEXT_STYLESHEET;  // Name of plain-text XSLT stylesheet.
   const char* HTML_FILENAME;    // Name of HTML output file.
   const char* TEXT_FILENAME;    // Name of plain-text output file.
   const char* GFF_FILENAME;     // Name of GFF output file.
+  const char* WIGGLE_FILENAME;  // Name of wiggle output file.
   const char* FIMO_FILENAME;    // Name of FIMO XML output file.
   const char* CISML_FILENAME;   // Name of CisML XML output file.
 
@@ -94,9 +98,11 @@ static void cleanup_options(FIMO_OPTIONS_T *options) {
   myfree(options->command_line);
   myfree(options->text_stylesheet_path);
   myfree(options->gff_stylesheet_path);
+  myfree(options->wiggle_stylesheet_path);
   myfree(options->html_path);
   myfree(options->text_path);
   myfree(options->gff_path);
+  myfree(options->wiggle_path);
   myfree(options->html_stylesheet_path);
   myfree(options->html_stylesheet_local_path);
   myfree(options->css_stylesheet_path);
@@ -294,17 +300,21 @@ static void process_command_line(
   options->HTML_STYLESHEET = "fimo.xsl";
   options->CSS_STYLESHEET = "cisml.css";
   options->GFF_STYLESHEET = "cisml-to-gff.xsl";
+  options->WIGGLE_STYLESHEET = "cisml-to-wiggle.xsl";
   options->TEXT_STYLESHEET = "cisml-to-text.xsl";
   options->HTML_FILENAME = "fimo.html";
   options->TEXT_FILENAME = "fimo.txt";
   options->GFF_FILENAME = "fimo.gff";
+  options->WIGGLE_FILENAME = "fimo.wig";
   options->FIMO_FILENAME = "fimo.xml";
   options->CISML_FILENAME = "cisml.xml";
   options->text_stylesheet_path = make_path_to_file(ETC_DIR, options->TEXT_STYLESHEET);
   options->gff_stylesheet_path = make_path_to_file(ETC_DIR, options->GFF_STYLESHEET);
+  options->wiggle_stylesheet_path = make_path_to_file(ETC_DIR, options->WIGGLE_STYLESHEET);
   options->html_path = make_path_to_file(options->output_dirname, options->HTML_FILENAME);
   options->text_path = make_path_to_file(options->output_dirname, options->TEXT_FILENAME);
   options->gff_path = make_path_to_file(options->output_dirname, options->GFF_FILENAME);
+  options->wiggle_path = make_path_to_file(options->output_dirname, options->WIGGLE_FILENAME);
   options->html_stylesheet_path = make_path_to_file(ETC_DIR, options->HTML_STYLESHEET);
   options->html_stylesheet_local_path
     = make_path_to_file(options->output_dirname, options->HTML_STYLESHEET);
@@ -695,6 +705,7 @@ void print_matched_sequences(FILE *out, FIMO_OPTIONS_T *options, CISML_T *cisml)
  *   html_filename will be the name of the HTML output
  *   text_filename will be the name of the plain text output
  *   gff_filename will be the name of the GFF output
+ *   wiggle_filename will be the name of the wiggle output
  *   allow_clobber will determine whether or not existing files will
  *                 be overwritten.
  *********************************************************************/
@@ -745,6 +756,14 @@ void create_output_files(
     options->gff_stylesheet_path,
     options->gff_path
   );
+
+  // Output wiggle.
+  print_xml_filename_to_filename_using_stylesheet(
+    options->cisml_path,
+    options->wiggle_stylesheet_path,
+    options->wiggle_path
+  );
+
 }
 
 /*************************************************************************
