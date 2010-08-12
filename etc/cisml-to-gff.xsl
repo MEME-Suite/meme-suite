@@ -10,8 +10,8 @@
 
   <xsl:template match="/*">
     <xsl:apply-templates select="cis:pattern/cis:scanned-sequence/cis:matched-element">
-      <xsl:sort order="ascending" data-type="number" select="../../@name"/>
-      <xsl:sort order="ascending" data-type="number" select="@pvalue"/>
+      <xsl:sort order="ascending" data-type="text" select="../@name"/>
+      <xsl:sort order="ascending" data-type="text" select="../../@name"/>
     </xsl:apply-templates>
   </xsl:template>
 
@@ -24,20 +24,40 @@
    <xsl:text>&#9;</xsl:text>
    <!-- feature-->
    <xsl:text>motif </xsl:text><xsl:value-of select="../../@name"/><xsl:text>&#9;</xsl:text>
-   <!-- start -->
-   <xsl:value-of select="@start"/>
-   <xsl:text>&#9;</xsl:text>
-   <!-- end -->
-   <xsl:value-of select="@stop"/>
-   <xsl:text>&#9;</xsl:text>
-   <!-- score -->
-   <xsl:value-of select="@score"/>
-   <!-- strand -->
-   <xsl:text>&#9;.</xsl:text>
+   <!-- start  and stop positions -->
+   <!-- CISML uses start > stop to indicate - strand -->
+   <!-- GFF always wants start < stop, indicate strand in strand column -->
+   <xsl:choose>
+     <xsl:when test="@start &lt; @stop">
+       <!-- start < stop so + strand -->
+       <xsl:value-of select="@start"/>
+       <xsl:text>&#9;</xsl:text>
+       <!-- end -->
+       <xsl:value-of select="@stop"/>
+       <xsl:text>&#9;</xsl:text>
+       <!-- score -->
+       <xsl:value-of select="@score"/>
+       <!-- strand -->
+       <xsl:text>&#9;+</xsl:text>
+       </xsl:when>
+      <xsl:otherwise>
+       <!-- start > stop so - strand -->
+       <!-- end -->
+       <xsl:value-of select="@stop"/>
+       <xsl:text>&#9;</xsl:text>
+       <!-- start -->
+       <xsl:value-of select="@start"/>
+       <xsl:text>&#9;</xsl:text>
+       <!-- score -->
+       <xsl:value-of select="@score"/>
+       <!-- strand -->
+       <xsl:text>&#9;-</xsl:text>
+      </xsl:otherwise>
+   </xsl:choose>
    <!-- frame -->
    <xsl:text>&#9;.</xsl:text>
    <xsl:text>&#9;</xsl:text>
-   <!-- attribute -->
+   <!-- attributes -->
    <!-- attribute pvalue -->
    <xsl:text>pvalue </xsl:text>
    <xsl:value-of select="@pvalue"/>
