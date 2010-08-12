@@ -65,6 +65,7 @@ TXTFILES = \
 	lrun.txt \
 	mailer.txt \
 	meme.txt \
+  meme-get-motif.txt \
 	runtests \
 	transfac2meme.txt \
 	update-plot-usage.txt \
@@ -91,6 +92,7 @@ UTILS = \
     hartemink2psp \
     iupac2meme \
     meme \
+    meme-get-motif \
     mhmm2html \
     motif2meme.pm \
     plotgen \
@@ -171,6 +173,9 @@ mailer: mailer.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 meme: meme.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
+meme-get-motif: meme-get-motif.txt Makefile
+	$(SED) $(SEDSPEC) $< > $@
+	chmod +x $@
 metatest: metatest.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 	chmod ugo+x metatest
