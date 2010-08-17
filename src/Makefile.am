@@ -33,6 +33,7 @@ dir.h: Makefile
 PROGS = \
 	alphtype \
 	ama \
+	bbls\
 	beadstring \
 	ceqlogo \
 	clustalw-io \
@@ -155,6 +156,10 @@ ama_SOURCES = \
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 beadstring_SOURCES = beadstring.c
+
+bbls_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+bbls_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+bbls_SOURCES = bbls.c
 
 ceqlogo_CFLAGS = -DCL_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 ceqlogo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)

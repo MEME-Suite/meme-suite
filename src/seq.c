@@ -94,6 +94,12 @@ int get_seq_length
   return(a_sequence->length);
 }
 
+void set_seq_lgth(SEQ_T * a_sequence,int lgth)
+{
+	assert(a_sequence != NULL);
+	a_sequence->length=lgth;
+}
+
 int get_seq_offset
   (SEQ_T* a_sequence)
 {
@@ -149,6 +155,19 @@ int get_seq_int
   assert(index < a_sequence->length);
   return(a_sequence->intseq[index]);
 }
+
+void set_seq_int
+(int index, int seqint,
+ SEQ_T* a_sequence)
+{
+	assert(a_sequence != NULL);
+	assert(a_sequence->sequence != NULL);
+	assert(index >= 0);
+	assert(index < a_sequence->length);
+	a_sequence->intseq[index]=seqint;
+}
+
+
 
 int get_seq_gc
   (int index,

@@ -33,6 +33,8 @@ char* get_seq_description
   (SEQ_T* a_sequence);
 int get_seq_length
   (SEQ_T* a_sequence);
+void set_seq_lgth
+  (SEQ_T * a_sequence,int lgth);
 int get_seq_offset
   (SEQ_T* a_sequence);
 float get_seq_weight
@@ -50,6 +52,9 @@ void set_seq_char
 int get_seq_int
   (int index,
    SEQ_T* a_sequence);
+void set_seq_int
+ (int index, int seqint,
+ SEQ_T* a_sequence);
 int get_seq_gc
   (int index,
    SEQ_T* a_sequence);
@@ -57,6 +62,7 @@ char* get_raw_sequence
   (SEQ_T* a_sequence);
 int* get_int_sequence
   (SEQ_T* a_sequence);
+
 int* get_gc_sequence
   (SEQ_T* a_sequence);
 double get_total_gc_sequence
