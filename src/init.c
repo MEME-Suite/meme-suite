@@ -548,6 +548,16 @@ extern void init_meme(
     if (!max_nsites) max_nsites = MIN(5*dataset->n_samples, 50);
   }
 
+  /* check that max number of sites >= min number of sites */
+  if (min_nsites > max_nsites) {
+    fprintf(
+      stderr, 
+      "The minimum number of sites is set to %d. It should be less than the max number of sites (%d).\n",
+      min_nsites,
+      max_nsites
+    );
+    exit(1);
+  }
   /* check that there are enough possible sites */
   if (min_nsites < 2) {
     fprintf(stderr, "You must specify a minimum of 2 or more sites.\n");
