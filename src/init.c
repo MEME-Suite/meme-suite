@@ -552,7 +552,8 @@ extern void init_meme(
   if (min_nsites > max_nsites) {
     fprintf(
       stderr, 
-      "The minimum number of sites is set to %d. It should be less than the max number of sites (%d).\n",
+      "The minimum number of sites is set to %d. "
+      "It should be less than the max number of sites (%d).\n",
       min_nsites,
       max_nsites
     );
