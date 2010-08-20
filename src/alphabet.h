@@ -22,15 +22,15 @@ typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH, DNA_ALPH_WITH_GAP } ALPH_T;
         C --> cytidine            S --> G C (strong)
         G --> guanine             W --> A T (weak)
         T --> thymidine           B --> G T C
-        U --> uridine             D --> G A T
+        U --> T (uridine)         D --> G A T
         R --> G A (purine)        H --> A C T
         Y --> T C (pyrimidine)    V --> G C A
         K --> G T (keto)          N --> A G C T (any)
 
  ********************************************************************/
 #define NUM_BASES 4
-#define NUM_BASE_AMBIGS 11
-#define BASE_AMBIGS "RYKMSWBDHVN"
+#define NUM_BASE_AMBIGS 12
+#define BASE_AMBIGS "URYKMSWBDHVN"
 #define ANY_BASE 'N'
 
 

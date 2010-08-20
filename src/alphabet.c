@@ -336,7 +336,8 @@ void fill_in_ambiguous_chars
     break;
 
   case DNA_ALPH :
-    set_ambiguity(log_space, 'R', "GA", freqs);
+    set_ambiguity(log_space, 'U', "T", freqs);
+	set_ambiguity(log_space, 'R', "GA", freqs);
     set_ambiguity(log_space, 'Y', "TC", freqs);
     set_ambiguity(log_space, 'K', "GT", freqs);
     set_ambiguity(log_space, 'M', "AC", freqs);
@@ -419,6 +420,7 @@ void distribute_ambiguous_counts
     break;
 
   case DNA_ALPH :
+    distribute_one_count('U', "T", freqs);		  
     distribute_one_count('R', "GA", freqs);
     distribute_one_count('Y', "TC", freqs);
     distribute_one_count('K', "GT", freqs);
