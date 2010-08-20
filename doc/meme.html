@@ -462,13 +462,11 @@
           for the number of motif occurrences.  These switches are ignored if mod = oops.
           <br />
           Defaults: 
-          <br />
-          <code>-minsites</code> : sqrt(number sequences)<br />
-          <div style="text-indent: -2em; padding-left: 2em;">
-          <code>-maxsites</code> :<br />
-            <code>zoops</code> : number of sequences<br />
-            <code>anr</code> : MIN(5*#sequences, 50)<br />
-          </div>
+          <pre>
+             -minsites : 2
+             -maxsites :
+               zoops : number of sequences
+               anr   : MIN(5*(number of sequences), 50) </pre>
           </li>
           <li>
           <code>-wnsites &lt;n&gt;</code> &#8212; The weight on the prior on nsites.  This controls
