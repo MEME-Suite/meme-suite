@@ -30,10 +30,12 @@ $usage = <<USAGE;		# usage message
 
 	[-m <order>]	order of Markov model to use; default $order
 	[-p]		use protein alphabet; default: use DNA alphabet
-	[-norc]		do not combine forward and reverse complement freqs
+	[-norc]		do not combine forward and reverse complement freqs;
+			this is highly recommended for RNA sequences.
 
 	Estimate a Markov model from a FASTA file of sequences.
 
+	Converts U to T for DNA alphabet for use with RNA sequences.
 	Skips tuples containing ambiguous characters.
 	Combines both strands of DNA unless -norc is set.
 
@@ -70,6 +72,9 @@ printf stderr "Using %s alphabet...\n", ($ALPHABET eq $DNA_ALPHABET) ? "DNA" : "
 while (($seq = read_fasta_sequence()) ne "") {
 
   printf stderr "Seq: %d\r", ++$i;
+
+  # Convert U to T for DNA alphabet.
+  $seq =~ s/U/T/g if ($ALPHABET eq $DNA_ALPHABET);
 
   # count the tuples
   count_tuples($seq, $order, $ALPHABET);
