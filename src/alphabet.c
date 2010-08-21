@@ -135,7 +135,7 @@ char get_alph_char
   if (alph == INVALID_ALPH) {
     die("Alphabet uninitialized.\n");
   } 
-  if ((char_index < 0) || (char_index > get_alph_size(TRUE))) {
+  if ((char_index < 0) || (char_index > get_alph_size(ALL_SIZE))) {
     die("Requested character outside of alphabet (%d).\n", char_index);
   }
   return(alphabet[char_index]);
@@ -278,7 +278,7 @@ void get_uniform_frequencies
 } // get_uniform_frequencies
 
 /********************************************************************
- * Make one position in an alphabetic frequency array the average of
+ * Make one position in an alphabetic frequency array the sum of
  * a set of other positions.
  ********************************************************************/
 static void set_ambiguity
@@ -307,13 +307,6 @@ static void set_ambiguity
     }
   }
 
-  /* Divide by the number of source characters. */
-  if (log_space) {
-    source_count -= my_log2(num_sources);
-  } else {
-    source_count /= num_sources;
-  }
-
   /* Store the result. */
   set_array_item(alphabet_index(target, alphabet), source_count, freqs);
 }
@@ -337,7 +330,7 @@ void fill_in_ambiguous_chars
 
   case DNA_ALPH :
     set_ambiguity(log_space, 'U', "T", freqs);
-	set_ambiguity(log_space, 'R', "GA", freqs);
+    set_ambiguity(log_space, 'R', "GA", freqs);
     set_ambiguity(log_space, 'Y', "TC", freqs);
     set_ambiguity(log_space, 'K', "GT", freqs);
     set_ambiguity(log_space, 'M', "AC", freqs);
@@ -420,7 +413,7 @@ void distribute_ambiguous_counts
     break;
 
   case DNA_ALPH :
-    distribute_one_count('U', "T", freqs);		  
+    distribute_one_count('U', "T", freqs);
     distribute_one_count('R', "GA", freqs);
     distribute_one_count('Y', "TC", freqs);
     distribute_one_count('K', "GT", freqs);

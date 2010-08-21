@@ -22,7 +22,7 @@ typedef enum {INVALID_ALPH, PROTEIN_ALPH, DNA_ALPH, DNA_ALPH_WITH_GAP } ALPH_T;
         C --> cytidine            S --> G C (strong)
         G --> guanine             W --> A T (weak)
         T --> thymidine           B --> G T C
-        U --> T (uridine)         D --> G A T
+        U --> T                   D --> G A T
         R --> G A (purine)        H --> A C T
         Y --> T C (pyrimidine)    V --> G C A
         K --> G T (keto)          N --> A G C T (any)
