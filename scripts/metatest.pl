@@ -73,6 +73,13 @@ if ($complete) {
 $ENV{'MEME_ETC_DIR'} = '../etc';
 
     
+# Test mcast (basic)
+&test_program($update, $continue, "mcast", 
+  "--text -verbosity 1 --quiet"
+    . " meme/meme.lex0.zoops"
+    . " common/lex0.s",
+    "mcast/lex0.zoops.mcast");
+
 # Test mhmms with --maxseqs option (r1635)
 &test_program($update, $continue, "mhmms", 
   "--maxseqs 3 --quiet"
@@ -349,16 +356,30 @@ sub test_core {
 sub test_program {
   my($update, $continue, $program, $arguments, $good_file, $bindir) = @_;
   my $output = "/var/tmp/$program.$$.tmp";
+  my $out_dir = "";
   
   $bindir = $testbindir unless $bindir;
   # Tell the user what's happening.
   printf("************************************************************\n");
   printf("Testing $program . . . \n");
 
+  # Some programs only write to a file in a directory.
+  if ($program eq "mcast") {
+    $out_dir = "$output";
+    system("mkdir $out_dir");
+    $output .= "/$program.txt";
+  }
+
   # Run the program and collect the error level.
-  printf("$bindir/$program $arguments \n");
-  system("$bindir/$program $arguments > $output");
-  my $result = $? >> 8;
+  if ($out_dir) {
+    printf("$bindir/$program --oc $out_dir $arguments \n");
+    system("$bindir/$program --oc $out_dir $arguments");
+    $result = $? >> 8;
+  } else {
+    printf("$bindir/$program $out_dir $arguments \n");
+    system("$bindir/$program $arguments > $output");
+    $result = $? >> 8;
+  }
 
   # Eliminate any lines that might differ, but are irrelevant
   system("sed -e '/xml-stylesheet/d' $output > $output.sed");
@@ -389,6 +410,10 @@ sub test_program {
   }
 
   # Delete the temporary file.
-  unlink($output);
+  if ($out_dir) {
+    system("rm -rf $out_dir");
+  } else {
+    unlink($output);
+  }
   unlink("$output.sed");
 }

@@ -65,7 +65,7 @@ TXTFILES = \
 	lrun.txt \
 	mailer.txt \
 	meme.txt \
-  meme-get-motif.txt \
+        meme-get-motif.txt \
 	runtests \
 	transfac2meme.txt \
 	update-plot-usage.txt \
