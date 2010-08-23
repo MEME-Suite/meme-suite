@@ -362,6 +362,15 @@ void *rbtree_get(RBTREE_T *tree, void *key) {
 }
 
 /*
+ * rbnode_get
+ * Gets the value from a node.
+ */
+void *rbnode_get(RBNODE_T *node) {
+	if (node == NULL) return NULL;
+	return node->value;
+}
+
+/*
  * rbtree_set
  * Updates the value. If the new value equals the previous value by pointer comparison then
  * nothing is done. Otherwise, if there was a previous value it will be freed using value_free 

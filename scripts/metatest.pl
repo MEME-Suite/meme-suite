@@ -160,6 +160,14 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " gomo/seqs.bg",
     "gomo/ama.withMaxodds.xml");
 
+# Test ama with redundant sequences
+&test_program($update, $continue, "ama",
+" --pvalues --verbosity 1 --cs" 
+. " gomo/motif.meme"
+. " gomo/seqs_red.fasta"
+. " gomo/seqs.norc.bg",
+"gomo/ama.redundant.xml");
+
 # Test gomo on single species
 &test_program($update, $continue, "gomo", 
   " --nostatus --verbosity 1 --text" 

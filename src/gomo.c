@@ -53,7 +53,6 @@
 #include "qvalue.h"
 #include "ranksum_test.h"
 #include "read_csv.h"
-#include "read_tamo.h"
 #include "red-black-tree.h"
 #include "simple-getopt.h"
 #include "string-list.h"

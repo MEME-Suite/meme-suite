@@ -13,7 +13,6 @@
 #include "../zscore.h"
 #include "../seq.h"
 #include "../read_csv.h"
-#include "../read_tamo.h"
 #include "../string-list.h"
 #include "../ranksum_test.h"
 
@@ -305,47 +304,6 @@ START_TEST(shuffle_sequence_test){
 }
 END_TEST
 
-/*******************************************************************
- * Reads in a tamo file
- ********************************************************************/
-START_TEST(read_tamo_test) {
-  fprintf(stdout,"check tamo file reader...\n");
-  STRING_LIST_T **content = NULL;
-  int lines = 0;
-  double pseudocount = 0.01;
-  int num_motifs;
-  MOTIF_T *motif = NULL;
-  BOOLEAN_T b = read_tamo("./HSF1.tamo",pseudocount,&num_motifs,&motif);
-  fail_if(!b);
-  fail_if(num_motifs != 1);
-  fail_if(motif->length != 14);
-  fail_if(motif->freqs->num_cols != 15);
-  fail_if(motif->freqs->num_rows != 14);
-
-  double epsilon = 0.001;
-  // first column
-  fail_unless(fabs(get_matrix_cell(0, 0, motif->freqs) - 0.3997) < epsilon,
-  	      "Failure in A");
-  fail_unless(fabs(get_matrix_cell(0, 1, motif->freqs) - 0.1003) < epsilon,
-  	      "Failure in C");
-  fail_unless(fabs(get_matrix_cell(0, 2, motif->freqs) - 0.4997) < epsilon,
-  	      "Failure in G");
-  fail_unless(fabs(get_matrix_cell(0, 3, motif->freqs) - 0.0005) < epsilon,
-  	      "Failure in T");
-  // last column
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 0, motif->freqs) - 0.9486) < epsilon,
-		  "Failure in A");
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 1, motif->freqs) - 0.0504) < epsilon,
-		  "Failure in C");
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 2, motif->freqs) - 0.0005) < epsilon,
-		  "Failure in G");
-  fail_unless(fabs(get_matrix_cell(motif->freqs->num_rows-1, 3, motif->freqs) - 0.0005) < epsilon,
-		  "Failure in T");
-
-
-  fprintf(stdout,"...successful\n");
-}
-END_TEST
 
 static void setup (void) {
 }
@@ -360,7 +318,6 @@ Suite *make_gomo_suite (void) {
   tcase_add_test(standard, read_csv_file);
   tcase_add_test(standard, check_zscore);
   tcase_add_test(standard, shuffle_sequence_test);
-  tcase_add_test(standard, read_tamo_test);
   tcase_add_test(standard, ranksum_test);
   tcase_add_checked_fixture(standard, setup, teardown);
   return s;

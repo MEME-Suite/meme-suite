@@ -823,6 +823,16 @@
     - Disables the averaging of complementary nucleotide 
        background frequencies (AT and CG).
   </xsl:template>
+
+  <xsl:template match="command-option[@program='ama' and @name='cs']">
+    <code>--cs </code>
+    - Enables combining of sequences with the same identifier
+	by taking the average score and the Sidak corrected p-value:  1−(1−α)^1/n.
+	Different sequences with the same identifier are used in GOMO databases
+	if one gene in the reference species has more than one homologous 
+	gene in the related species (one-to-many relationship). By default sequences are 
+	processed independently of each other.
+  </xsl:template>
   
   <xsl:template match="command-option[@program='ama' and @name='o-format']">
     <code>--o-format gff|cisml</code>

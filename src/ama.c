@@ -35,7 +35,6 @@
 #include "meme-io.h"
 #include "string-list.h"
 #include "simple-getopt.h"
-#include "read_tamo.h"
 #include "array.h"
 #include "macros.h"
 #include "motif.h"
@@ -44,6 +43,7 @@
 #include "pssm.h"
 #include "background.h"
 #include "hash_alph.h"
+#include "red-black-tree.h"
 
 #include "ama_scan.h"
 
@@ -61,6 +61,25 @@ VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 void print_score(char* program_name, CISML_T* cisml, FILE* gff_file);
 
+void post_process(CISML_T* cisml, PSSM_PAIR_T** pssm_pairs, BOOLEAN_T normalize_scores);
+
+/*
+ * Compare two strings
+ */
+int str_casecompar(void *v1, void *v2) {
+	return strcasecmp((const char*)v1, (const char *)v2);
+}
+
+/*
+ * Copy an integer
+ */
+void* int_copy(void *v1) {
+	int *out;
+	out = mm_malloc(sizeof(int));
+	*out = *((int*)v1);
+	return (void*)out;
+}
+
 /*************************************************************************
  * Entry point for ama
  *************************************************************************/
@@ -73,6 +92,7 @@ int main(int argc, char *argv[]) {
   int scoring = AVG_ODDS;
   BOOLEAN_T pvalues = FALSE;
   BOOLEAN_T normalize_scores = FALSE;
+  BOOLEAN_T combine_duplicates = FALSE;
   int num_gc_bins = 1;
   int sdbg_order = -1;				// don't use sequence background
   BOOLEAN_T scan_both_strands = TRUE;
@@ -87,7 +107,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 12;
+  const int num_options = 13;
   cmdoption const motif_scan_options[] = {
     { "max-seq-length", REQUIRED_VALUE },
     { "motif", REQUIRED_VALUE },
@@ -96,6 +116,7 @@ int main(int argc, char *argv[]) {
     { "pvalues", NO_VALUE },
     { "sdbg", REQUIRED_VALUE },
     { "norc", NO_VALUE },
+    { "cs", NO_VALUE },
     { "o-format", REQUIRED_VALUE },
     { "scoring", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE },
@@ -119,9 +140,8 @@ int main(int argc, char *argv[]) {
     "       \t\t\t\t\tThis option may be repeated.\n"
     "     --motif-pseudo <float>\t\tThe value <float> times the background\n"
     "       \t\t\t\t\tfrequency is added to the count of each\n"
-    "       \t\t\t\t\tletter when creating \n"
-    "       \t\t\t\t\tthe likelihood ratio matrix.\n"
-    "       \t\t\t\t\t(default: %g)\n"
+    "       \t\t\t\t\tletter when creating the likelihood \n"
+    "       \t\t\t\t\tratio matrix (default: %g).\n"
     "     --norc\t\t\t\tDisables the scanning of the reverse\n"
     "       \t\t\t\t\tcomplement strand.\n"
     "     --scoring [avg-odds|max-odds]\tIndicates whether the average or \n"
@@ -133,15 +153,16 @@ int main(int argc, char *argv[]) {
     "       \t\t\t\t\tscore achievable by that PWM. (default:\n"
     "       \t\t\t\t\tmotif scores are not normalized)\n"
     "     --pvalues\t\t\t\tPrint p-value of avg-odds score in cisml\n"
-    "       \t\t\t\t\toutput.\n"
-    "       \t\t\t\t\tIgnored for max-odds scoring.\n"
+    "       \t\t\t\t\toutput. Ignored for max-odds scoring.\n"
     "       \t\t\t\t\t(default: p-values are not printed)\n"
     "     --gcbins <bins>\t\t\tCompensate p-values for GC content of\n"
-    "       \t\t\t\t\teach sequence\n"
-    "       \t\t\t\t\tusing given number of GC range bins.\n"
-    "       \t\t\t\t\tRecommended bins: 41.\n"
+    "       \t\t\t\t\teach sequence using given number of \n"
+    "       \t\t\t\t\tGC range bins. Recommended bins: 41.\n"
     "       \t\t\t\t\t(default: p-values are based on\n"
     "       \t\t\t\t\tfrequencies in background file)\n"
+    "     --cs\t\t\t\tEnable combining sequences with same\n"
+    "       \t\t\t\t\tidentifier by taking the average score\n"
+    "       \t\t\t\t\tand the Sidac corrected p-value.\n"
     "     --o-format [gff|cisml]\t\tOutput file format (default: cisml)\n"
     "     --verbosity [1|2|3|4]\t\tControls amount of screen output\n"
     "       \t\t\t\t\t(default: %d)\n"
@@ -173,6 +194,8 @@ int main(int argc, char *argv[]) {
 	max_seq_length = atoi(option_value);
     } else if (strcmp(option_name, "norc") == 0) {
 	scan_both_strands = FALSE;
+    } else if (strcmp(option_name, "cs") == 0) {
+		combine_duplicates = TRUE;
     } else if (strcmp(option_name, "motif") == 0) {
 	if (selected_motifs == NULL) {
 	  selected_motifs = new_string_list();
@@ -357,11 +380,17 @@ int main(int argc, char *argv[]) {
   /**************************************************************
    * Read in all sequences and score with all motifs
    **************************************************************/
-  int seq_counter = 0;
+  int seq_loading_num = 0;  // keeps track on the number of sequences read in total
+  int seq_counter = 0;		// holds the index to the seq in the pattern
+  int unique_seqs = 0;      // keeps track on the number of unique sequences
+  BOOLEAN_T need_postprocessing = FALSE;
   SEQ_T* sequence = NULL;
+  RBTREE_T* seq_ids = rbtree_create(str_casecompar,NULL,free,int_copy,free);
+  RBNODE_T* seq_node;
+  BOOLEAN_T created;
   while (read_one_fasta(fasta_file, max_seq_length, &sequence)) {
-    seq_counter++;
-
+    ++seq_loading_num;
+	created = FALSE;
     char* seq_name = get_seq_name(sequence);
     int seq_len = get_seq_length(sequence);
     int scan_len;
@@ -370,7 +399,22 @@ int main(int argc, char *argv[]) {
     } else {
       scan_len = seq_len;
     }
-
+	  
+	// red-black trees are only required if duplicates should be combined
+	if (combine_duplicates){
+		//lookup seq id and create new entry if required, return sequence index
+		char *tmp_id = mm_malloc(strlen(seq_name)+1); // required copy for rb-tree
+		strncpy(tmp_id,seq_name,strlen(seq_name)+1);
+		seq_node = rbtree_lookup(seq_ids, tmp_id, TRUE, &created);
+		if (created) {// assign it a loading number
+			rbtree_set(seq_ids, seq_node, &unique_seqs);
+			seq_counter = unique_seqs;
+			++unique_seqs;
+		} else {
+			seq_counter = *((int*)rbnode_get(seq_node));
+		}
+	}
+	  
     //
     // Set up sequence-dependent background model and compute
     // log cumulative probability of sequence.
@@ -417,37 +461,36 @@ int main(int argc, char *argv[]) {
               "abbreviated to %d with motif %s with length %d.\n",
               seq_name, seq_len, scan_len, motif_id, motif->length);
         }
-        // check if scanned component of sequence has sufficient length for the motif
-        if (scan_len < motif->length) {
-          fprintf(stderr, "%s too short for motif %s. Skipping!\n", seq_name, motif_id);
-          continue;
-        }
-        // Create a scanned_sequence record and save it in the pattern.
-        SCANNED_SEQUENCE_T *scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
-        set_scanned_sequence_length(scanned_seq, scan_len);
+		SCANNED_SEQUENCE_T* scanned_seq = NULL;
 
-        // scan the sequence using average/maximum motif affinity
-        ama_sequence_scan(sequence, logcumback, pssm_pairs[motif_index], scoring, 
-          pvalues, last, scanned_seq);
-
-	// FIXME: This should be done to the PSSM, not the individual scores!!!
-        // Normalize the scores to RMA format if necessary.
-        if (TRUE == normalize_scores) {
-	  double maxscore = 1;
-	  int k;
-	  PSSM_T* pssm = pssm_pairs[motif_index]->pos_pssm;
-	  for (k=0;k<motif->length;k++) {
-	    double maxprob = -BIG;		// These are scores, not probabilities!!!
-            char *letters = "ACGT";		// DNA hard-coded.
-            char c;
-            while ((c = *(letters++))) {
-              double prob = get_matrix_cell(k, alphabet_index(c, alphabet), pssm->matrix);
-	      if (maxprob < prob) maxprob = prob;
-            }
-	    maxscore *= maxprob;
-	  }
-	  set_scanned_sequence_score(scanned_seq, get_scanned_sequence_score(scanned_seq)/maxscore);
-        }
+		
+		if (!combine_duplicates || get_pattern_num_scanned_sequences(pattern) <= seq_counter){
+			// Create a scanned_sequence record and save it in the pattern.
+			scanned_seq = allocate_scanned_sequence(seq_name, seq_name, pattern);
+			set_scanned_sequence_length(scanned_seq, scan_len);
+		} else {
+			// get existing sequence record
+			scanned_seq = get_pattern_scanned_sequences(pattern)[seq_counter];
+			set_scanned_sequence_length(scanned_seq, max(scan_len, get_scanned_sequence_length(scanned_seq)));
+		}
+		
+		// check if scanned component of sequence has sufficient length for the motif
+		if (scan_len < motif->length) {
+			// set score to zero and p-value to 1 if not set yet
+			if(!has_scanned_sequence_score(scanned_seq)){
+				set_scanned_sequence_score(scanned_seq, 0.0);
+			}
+			if(pvalues && !has_scanned_sequence_pvalue(scanned_seq)){
+				set_scanned_sequence_pvalue(scanned_seq, 1.0);
+			} 
+			add_scanned_sequence_scanned_element(scanned_seq); 
+			if (get_scanned_sequence_num_scanned_positions(scanned_seq) > 0L) need_postprocessing = TRUE;
+			if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "%s too short for motif %s. Score set to 0!\n", seq_name, motif_id);
+		} else {  
+			// scan the sequence using average/maximum motif affinity
+			ama_sequence_scan(sequence, logcumback, pssm_pairs[motif_index], scoring, 
+							  pvalues, last, scanned_seq, &need_postprocessing);
+		}
 
       } else {
         if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "Skipping motif %s.\n", motif_id);
@@ -460,9 +503,16 @@ int main(int argc, char *argv[]) {
   } // read sequences
 
   fclose(fasta_file);
-  if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "(%d) sequences read in.\n", seq_counter);
+  if (verbosity >= HIGH_VERBOSE) fprintf(stderr, "(%d) sequences read in.\n", seq_loading_num);
   if (verbosity >= NORMAL_VERBOSE) fprintf(stderr, "Finished          \n");
 
+	
+  // if any sequence identifier was multiple times in the sequence set  then
+  // postprocess of the data is required
+  if (need_postprocessing || normalize_scores){
+	  post_process(cisml, pssm_pairs, normalize_scores);
+  }
+	
   // output results
   if (output_format == GFF_FORMAT) {
     print_score(program_name, cisml, stdout);
@@ -485,6 +535,8 @@ int main(int argc, char *argv[]) {
   free_cisml(cisml);
   free_string_list(selected_motifs);
   myfree(patterns);
+  //destroy sequences
+  rbtree_destroy(seq_ids);
 	
   // measure time
   if (verbosity >= NORMAL_VERBOSE) { // starting time
@@ -540,5 +592,61 @@ void print_score(char* program_name, CISML_T* cisml, FILE* gff_file) {
       } // num_seq
     } // num_pattern
   } // pattern > 0
+}
+
+
+/**********************************************************************
+ post_process()
+ 
+ adjust/normalize scores and p-values
+ **********************************************************************/
+void post_process(CISML_T* cisml, PSSM_PAIR_T** pssm_pairs, BOOLEAN_T normalize_scores){
+	int m_index, seq_index;
+	for (m_index=0; m_index<get_cisml_num_patterns(cisml);++m_index){
+		PATTERN_T* pattern = get_cisml_patterns(cisml)[m_index];
+		double maxscore = 1;
+		
+		// FIXME: This should be done to the PSSM, not the individual scores!!!
+		// Normalize the scores to RMA format if necessary.
+		if (normalize_scores) {
+			int k;
+			PSSM_T* pssm = pssm_pairs[m_index]->pos_pssm;
+			for (k=0;k<pssm->w;k++) {
+				double maxprob = -BIG;		// These are scores, not probabilities!!!
+				char *letters = "ACGT";		// DNA hard-coded.
+				char c;
+				while ((c = *(letters++))) {
+					double prob = get_matrix_cell(k, alphabet_index(c, alphabet), pssm->matrix);
+					if (maxprob < prob) maxprob = prob;
+				}
+				maxscore *= maxprob;
+			}
+		}
+		
+		// adjust each scanned sequence
+		for (seq_index=0; seq_index<get_pattern_num_scanned_sequences(pattern);++seq_index){
+			SCANNED_SEQUENCE_T* scanned_seq = get_pattern_scanned_sequences(pattern)[seq_index];
+			// only adjust scores and p-values if more than one copy was scored
+			// num_scanned_positions is (mis-)used in ama to indicate the number of times 
+			// a sequence identifier 0occured in the set
+			if (get_scanned_sequence_num_scanned_positions(scanned_seq) > 1L){
+				// take average score
+				if(has_scanned_sequence_score(scanned_seq)){
+					double avg_odds = get_scanned_sequence_score(scanned_seq)/get_scanned_sequence_num_scanned_positions(scanned_seq);
+					set_scanned_sequence_score(scanned_seq, avg_odds);
+				}
+				// adjust the minimum p-value for multiple hypothesis testing
+				if(has_scanned_sequence_pvalue(scanned_seq)){
+					double corr_pvalue = 1.0-pow(1.0-get_scanned_sequence_pvalue(scanned_seq),get_scanned_sequence_num_scanned_positions(scanned_seq));
+					set_scanned_sequence_pvalue(scanned_seq, corr_pvalue);
+				}
+			}
+			
+			// normalize if requested
+			if (normalize_scores) {
+				set_scanned_sequence_score(scanned_seq, get_scanned_sequence_score(scanned_seq)/maxscore);
+			}
+		}
+	}
 }
 

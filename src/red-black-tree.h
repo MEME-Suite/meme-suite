@@ -65,6 +65,12 @@ RBNODE_T* rbtree_lookup(RBTREE_T *tree, void *key, BOOLEAN_T create, BOOLEAN_T *
 void *rbtree_get(RBTREE_T *tree, void *key);
 
 /*
+ * rbnode_get
+ * Gets the value from a node.
+ */
+void *rbnode_get(RBNODE_T *node);
+
+/*
  * rbtree_set
  * Updates the value. If the new value equals the previous value by pointer comparison then
  * nothing is done. Otherwise, if there was a previous value it will be freed using value_free 

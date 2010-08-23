@@ -88,6 +88,7 @@
     		<li><command-option program="ama" name="rma"/></li>
     		<li><command-option program="ama" name="pvalues"/></li>
     		<li><command-option program="ama" name="gcbins"/></li>
+    		<li><command-option program="ama" name="cs"/></li>
     		<li><command-option program="ama" name="o-format"/></li>
     		<li><command-option name="verbosity"/></li>
     		<li><command-option name="max-seq-length"/></li>

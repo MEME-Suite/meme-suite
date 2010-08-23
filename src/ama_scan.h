@@ -50,6 +50,7 @@ void ama_sequence_scan(
   BOOLEAN_T pvalues,            // compute p-values
   int last,			// use only the last <n> positions,
 				// specify 0 to use all positions (IN)
-  SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
+  SCANNED_SEQUENCE_T* scanned_seq, // the scanned sequence results (OUT)
+  BOOLEAN_T* need_postprocessing // Flag indicating the need for postprocessing (OUT)
 ); 
 #endif /* AMA_SCAN_H_ */

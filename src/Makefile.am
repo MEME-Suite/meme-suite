@@ -127,7 +127,6 @@ libcommon_la_SOURCES = \
   rdb-matrix.c \
   read-mhmm.c \
   read_sequence.c \
-  read_tamo.c \
   red-black-tree.c \
   regress.c \
   scored-sites.c \
@@ -531,8 +530,7 @@ EXTRA_DIST = \
 	read_csv.h \
 	read-mhmm.h \
 	read_seq_file.h \
-	read_sequence.h \
-	read_tamo.h \
+	read_sequence.h \	
 	red-black-tree.h \
 	regress.h \
 	scored-sites.h \

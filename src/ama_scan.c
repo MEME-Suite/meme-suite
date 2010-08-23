@@ -152,7 +152,8 @@ void ama_sequence_scan(
   BOOLEAN_T pvalues,		// compute p-values (IN)
   int last,			// use only last <n> sequence positions
 				// or 0 if all positions should be used
-  SCANNED_SEQUENCE_T* scanned_seq // the scanned sequence results (OUT)
+  SCANNED_SEQUENCE_T* scanned_seq, // the scanned sequence results (OUT)
+  BOOLEAN_T* need_postprocessing // Flag indicating the need for postprocessing (OUT)
 )
 {
   assert(sequence != NULL);
@@ -163,21 +164,59 @@ void ama_sequence_scan(
 
   // Score the sequence.
   double odds = score_sequence(sequence, logcumback, pssm_pair, scoring, last, &isFeasible);
-  set_scanned_sequence_score(scanned_seq, odds);
-
+	
   // Compute the p-value of the AVG_ODDS score.
-  if (!isFeasible){
-    fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",
-      get_scanned_sequence_accession(scanned_seq));
-    set_scanned_sequence_pvalue(scanned_seq, 1.0);
-  } else if (odds < 0.0){
-    fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",
-      get_scanned_sequence_accession(scanned_seq));
-    set_scanned_sequence_pvalue(scanned_seq, 1.0);
-  } else if (pvalues && scoring == AVG_ODDS) {
-    double pvalue = get_ama_pv(odds, get_scanned_sequence_length(scanned_seq), 
-      get_total_gc_sequence(sequence), pssm_pair);
-    set_scanned_sequence_pvalue(scanned_seq, pvalue);
+  if (get_scanned_sequence_num_scanned_positions(scanned_seq) == 0L){
+	  set_scanned_sequence_score(scanned_seq, odds);
+	  // sequence has not been scanned before
+	  if (!isFeasible){
+		fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",
+		  get_scanned_sequence_accession(scanned_seq));
+		set_scanned_sequence_pvalue(scanned_seq, 1.0);
+	  } else if (odds < 0.0){
+		fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",
+		  get_scanned_sequence_accession(scanned_seq));
+		set_scanned_sequence_pvalue(scanned_seq, 1.0);
+	  } else if (pvalues && scoring == AVG_ODDS) {
+		double pvalue = get_ama_pv(odds, get_scanned_sequence_length(scanned_seq), 
+		  get_total_gc_sequence(sequence), pssm_pair);
+		set_scanned_sequence_pvalue(scanned_seq, pvalue);
+	  }
+	  // scanned_element is used to keep track how often a sequence has been scored
+	  // this feature is used in downstream gomo where a one2many homolog relationship
+	  // is encoded through the same sequence identifier
+	  add_scanned_sequence_scanned_element(scanned_seq); 
+  } else {
+	  // sequence has been scored before
+	  if(!has_scanned_sequence_score(scanned_seq))
+		  // no score set yet, so do
+		  set_scanned_sequence_score(scanned_seq, odds);
+	  else {
+		  // sum scores (take average later)
+		  set_scanned_sequence_score(scanned_seq, odds + get_scanned_sequence_score(scanned_seq));
+	  }
+	  if (!isFeasible){
+		  fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",
+				  get_scanned_sequence_accession(scanned_seq));
+		  if (!has_scanned_sequence_pvalue(scanned_seq))
+			  set_scanned_sequence_pvalue(scanned_seq, 1.0);
+	  } else if (odds < 0.0){
+		  fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",
+				  get_scanned_sequence_accession(scanned_seq));
+		  if (!has_scanned_sequence_pvalue(scanned_seq))
+			  set_scanned_sequence_pvalue(scanned_seq, 1.0);
+	  } else if (pvalues && scoring == AVG_ODDS) {
+		  double pvalue = get_ama_pv(odds, get_scanned_sequence_length(scanned_seq), 
+									 get_total_gc_sequence(sequence), pssm_pair);
+		  if (!has_scanned_sequence_pvalue(scanned_seq))
+			  set_scanned_sequence_pvalue(scanned_seq, pvalue);
+		  else {
+			  // keep minimum p-value only
+			  set_scanned_sequence_pvalue(scanned_seq, min(pvalue, get_scanned_sequence_pvalue(scanned_seq)));
+		  }
+	  }
+	  add_scanned_sequence_scanned_element(scanned_seq); 
+	  *need_postprocessing = TRUE;
   }
 
 } // ama_sequence_scan
