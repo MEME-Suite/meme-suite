@@ -61,6 +61,10 @@ char* START_OCCURRENCES_3 =
   "<input type=\"hidden\" name=\"motif-summary\" value=\" \n";
 char* END_OCCURRENCES_2 = " \">\n";
 
+char* END_OF_TEXT_OCCURRENCES = 
+  "----------------------------------------"
+  "----------------------------------------";
+
 /* String that marks the end of the motif. */
 char* END_OF_MOTIF = "Combined";
 
@@ -1608,9 +1612,10 @@ static BOOLEAN_T read_motif_occurrences_from_txt(
   *motif_occurrences = new_string_list();
   while (TRUE) {
     seqid = parse_word(motif_file, buffer, NULL, MAX_LINE+1, 0, FALSE, "sequence id");
-    if (is_newline(NULL, buf_getc(buffer))) {
-      //must have reached end of combined block diagram, seqid will be something like: 
-      //-----------------------------------------------------------------------------
+    if (strcmp(seqid, END_OF_TEXT_OCCURRENCES) == 0) {
+      // The line
+      // -----------------------------------------------------------------------------
+      // marks the end of the summary of motif occurrences.
       free(seqid);
       break;
     }
@@ -1690,7 +1695,10 @@ static BOOLEAN_T read_motif_occurrences_from_txt(
       char *buf = line+line_pos;
       int   len  = line_len - line_pos;
       grow = snprintf(buf, sizeof(char)*len, "%s %s %d %d", seqid, cpvalue, occurrences, seq_len);
-      if (grow > len) {
+      if (grow >= len) {
+        // Resize if we weren't able to print the full string
+        // NB use >= test because the return value of snprint doesn't 
+        // include the trailing '\0'
         line_len = line_pos + grow + 1;
         line = (char*)mm_realloc(line, line_len); 
       } else {
@@ -1703,7 +1711,10 @@ static BOOLEAN_T read_motif_occurrences_from_txt(
         char *buf = line+line_pos;
         int   len  = line_len - line_pos;
         grow = snprintf(buf, sizeof(char)*len, " %s %d %s", occur_id[i], occur_pos[i], occur_pvalue[i]);
-        if (grow > len) {
+        if (grow >= len) {
+          // Resize if we weren't able to print the full string
+          // NB use >= test because the return value of snprint doesn't 
+          // include the trailing '\0'
           line_len = line_pos + grow + 1;
           line = (char*)mm_realloc(line, line_len); 
         } else {
@@ -1713,6 +1724,8 @@ static BOOLEAN_T read_motif_occurrences_from_txt(
       } while (grow);
     }
     add_string(line, *motif_occurrences); 
+    if (buf_fread_consume(buffer, motif_file, is_newline, NULL, FALSE) < 0)
+      die("File error reading motif occurrences, error was %s\n", strerror(ferror(motif_file)));
     free(seqid);
     free(cpvalue);
     free(diagram);
@@ -2424,7 +2437,7 @@ void read_meme_file(
   // Read the specified motifs
   read_motifs(motif_file, buffer, is_html, *background, pseudocount, loading_mode, num_motifs, motifs);
 
-  // Read the motif occurences, this is only supported for html files
+  // Read the motif occurences
   if (motif_occurrences) {
     if (is_html) {
       read_motif_occurrences_from_old_html(motif_file, buffer, motif_occurrences);

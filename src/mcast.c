@@ -40,7 +40,7 @@ static void process_command_line(
 ) {
 
   // Set default values for command line arguments
-  options->allow_clobber = FALSE;
+  options->allow_clobber = TRUE;
   options->text_only = FALSE;
   options->motif_format = MEME_FORMAT;
   options->bg_filename = NULL;

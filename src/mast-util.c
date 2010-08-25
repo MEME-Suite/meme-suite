@@ -347,7 +347,7 @@ extern char *create_diagram(
   for (i=skip; i < length; i++) {
     int m = abs(hits[i])-1;                     /* motif of hit */
     BOOLEAN ic = hits[i] < 0;                   /* hit on reverse strand */
-    char *strand = stype==Combine ? (ic ? "-" : "+") : ""; 
+    char *strand = stype==Protein ? "" : (ic ? "-" : "+"); 
     int frame = xlate_dna ? i%3 + 1 : 0;        /* frame if translating DNA */
 
     if ((m >= 0) &&                             /* start of new motif */

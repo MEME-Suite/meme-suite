@@ -2090,7 +2090,7 @@ static void print_meme_model_xml(
   for (i = 0; i < dataset->alength; i++) {
     fprintf(
       outfile,
-      "<value letter_id=\"letter_%c\">%f</value>\n",
+      "<value letter_id=\"letter_%c\">%4.3f</value>\n",
       dataset->alphabet[i],
       dataset->back[i]
     );

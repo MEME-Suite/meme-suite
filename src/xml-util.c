@@ -165,6 +165,12 @@ ARRAY_T* read_bg_freqs_from_xml(xmlXPathContextPtr xpath_ctxt) {
     set_array_item(i_node, value, bg_freqs);
   }
 
+  // Make sure the frequencies add up to 1.0. 
+  normalize_subarray(0, alph_size, 0.0, bg_freqs);
+
+  // Fill in ambiguous characters. 
+  fill_in_ambiguous_chars(FALSE, bg_freqs);
+
   return bg_freqs;
 
 }

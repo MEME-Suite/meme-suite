@@ -613,7 +613,7 @@ void process_raw_motifs_for_model(
 
   /* Turn the raw motifs and motif occurences into the */
   /* elements of the model */
-  if (motif_occurrences != NULL) {
+  if (motif_occurrences != NULL && get_num_strings(motif_occurrences) > 0) {
     parse_motif_occurrences(
        motif_occurrences,
        has_reverse_strand,
