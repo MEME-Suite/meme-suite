@@ -728,7 +728,7 @@ static void get_scores(
           st->best_location, range, pv, sonly, lump, norder);
 #ifdef DEBUG
       if (isnan(st->Pvalue)) {
-        fprintf(stderr, "nan: i %d id %s strand %d pvalue %f\n", i, sseq->id, 
+        fprintf(stderr, "nan: i %d id  strand %d pvalue %f\n", i, 
             st->strand, st->Pvalue); 
         for (j=0; j<alen; j++) fprintf(stderr, "%c %f\n", unhash(j), sseq->comp[j]);
         abort();
@@ -741,7 +741,7 @@ static void get_scores(
           st->best_location, range, pv, sonly, lump, norder);
 #ifdef DEBUG
       if (isnan(st->Pvalue)) {
-        fprintf(stderr, "nan: i %d id %s strand %d pvalue %f\n", i, sseq->id, 
+        fprintf(stderr, "nan: i %d id strand %d pvalue %f\n", i,  
             st->strand, st->Pvalue); 
         for (j=0; j<alen; j++) fprintf(stderr, "%c %f\n", unhash(j), sseq->comp[j]);
         abort();
