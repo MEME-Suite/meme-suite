@@ -12,47 +12,88 @@
 #include <assert.h>
 #include "utils.h"
 #include "alphabet.h"
+#include "io.h"
 #include "seq.h"
 #include "fasta-io.h"
 
-#define LONGEST_LINE 50000  // Longest input line allowed.
-
 /****************************************************************************
- * Find the beginning of the next sequence, and read the sequence ID
- * and the comment.
+ * Find the beginning of the next sequence, and read the sequence name
+ * and description. The name is everything after the '>' to the
+ * first white space. The description is everything after all white
+ * space following the name to the end of the line.
+ * After calling *name will point to a buffer containing the name, 
+ * and *description will point to a buffer containing the description. 
+ * The caller is * responsible for freeing the memory in these buffers.
+ *
+ * The return value is TRUE if a title line was read and FALSE otherwise.
  ****************************************************************************/
 static BOOLEAN_T read_title_line
   (FILE* fasta_file,
-   char* name,
-   char* description)
+   char** name,
+   char** description)
 {
-  static char id_line[LONGEST_LINE];  // Line containing the ID and comment.
-  int a_char;                         // The most recently read character.
+  char *id_line = NULL;  // Line containing the ID and comment.
 
   // Read until the first occurrence of ">".
-  while ((a_char = getc(fasta_file)) != '>') {
-    // If we hit the end of the file, return FALSE.
-    if (a_char == EOF) {
-      return(FALSE);
+  do {
+    id_line = getline2(fasta_file);
+  } while (id_line != NULL && id_line[0] != '>');
+
+  if (id_line == NULL) {
+    // We never found a title line
+    return FALSE;
+  }
+
+  // id_line will contain trailing '\n'
+  size_t line_length = strlen(id_line) - 1;
+  id_line[line_length] = 0;
+  if (line_length == 1) {
+    // The sequence must have a name.
+    // but the line contained only a '>'
+    die("Error reading sequence ID.\n");
+  }
+
+  // Separate sequence name from description
+  size_t name_start = 1;
+  size_t description_start = line_length;
+  size_t name_length = 0;
+  size_t description_length = 0;
+  size_t line_index = 0;
+
+  // Find end of sequence name (ends at first white space)
+  for (line_index = 1; line_index < line_length; ++line_index) {
+    if (isspace(id_line[line_index])) {
+      description_start = line_index;
+      break;
+    }
+    name_length = line_index;
+  }
+
+  // Skip over white space at the start of description
+  for(; line_index < line_length; ++line_index) {
+    if (!isspace(id_line[line_index])) {
+      description_start = line_index;
+      break;
     }
   }
 
-  // Read the ID and comment line.
-  if (fgets(id_line, LONGEST_LINE-1, fasta_file) == NULL) {
-    die("Error reading Fasta file.\n");
+  if (description_start < line_length) {
+    description_length = line_length - description_start;
   }
 
-  // Remove EOL.
-  id_line[strlen(id_line) - 1] = '\0';
-
-  // Extract the ID from the beginning of the line.
-  if (sscanf(id_line, "%s", name) != 1) {
-    die("Error reading sequence ID.\n%s\n", id_line);
+  *name = mm_malloc(sizeof(char) * (name_length + 1));
+  strncpy(*name, id_line + 1, name_length);
+  (*name)[name_length] = 0;
+  if (description_length > 0) {
+    *description = mm_malloc(sizeof(char) * (description_length + 1));
+    strncpy(*description, id_line + description_start, description_length);
+    (*description)[description_length] = 0;
+  }
+  else {
+    *description = NULL;
   }
 
-  // Store the rest of the line as the comment.
-  strcpy(description, &(id_line[strlen(name)+1]));
-
+  myfree(id_line);
   return(TRUE);
 }
 
@@ -139,12 +180,12 @@ BOOLEAN_T read_one_fasta
    int       max_seq_length,
    SEQ_T**   sequence)
 {
-  static char name[LONGEST_LINE];     // Just the sequence ID.
-  static char desc[LONGEST_LINE];     // Just the comment field.
-  static char* buffer = NULL;         // The sequence, as it's read in.
+  char *name = NULL;     // Just the sequence ID.
+  char *desc = NULL;     // Just the comment field.
+  char* buffer = NULL;         // The sequence, as it's read in.
 
   // Read the title line.
-  if (!read_title_line(fasta_file, name, desc)) {
+  if (!read_title_line(fasta_file, &name, &desc)) {
     return(FALSE);
   }
   
@@ -161,6 +202,8 @@ BOOLEAN_T read_one_fasta
     
   // Allocate the new sequence object.
   *sequence = allocate_seq(name, desc, 0, buffer);
+  myfree(name);
+  myfree(desc);
   myfree(buffer);
 
   // Tell the user what's up.
@@ -184,8 +227,8 @@ BOOLEAN_T read_one_fasta_segment
    int       max_chars,
    SEQ_T**   sequence)
 {
-  static char name[LONGEST_LINE];     // Just the sequence ID.
-  static char desc[LONGEST_LINE];     // Just the comment field.
+  char *name;     // Just the sequence ID.
+  char *desc;     // Just the comment field.
   int         offset = 0;             // Offset of this sequence.
   char*       new_sequence = (char*)mm_calloc(max_chars + 1, sizeof(char));
   BOOLEAN_T   is_complete;  // Is this a complete sequence?
@@ -203,7 +246,7 @@ BOOLEAN_T read_one_fasta_segment
   
   // Read information from the file.
   else {
-    if (!read_title_line(fasta_file, name, desc)) {
+    if (!read_title_line(fasta_file, &name, &desc)) {
       myfree(new_sequence);
       return(FALSE);
     }
@@ -216,6 +259,8 @@ BOOLEAN_T read_one_fasta_segment
   // Store the new sequence.
   *sequence = allocate_seq(name, desc, offset, new_sequence);
   set_complete(is_complete, *sequence);
+  myfree(name);
+  myfree(desc);
   myfree(new_sequence);
 
   return(TRUE);

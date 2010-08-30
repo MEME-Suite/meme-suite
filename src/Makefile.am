@@ -530,7 +530,7 @@ EXTRA_DIST = \
 	read_csv.h \
 	read-mhmm.h \
 	read_seq_file.h \
-	read_sequence.h \	
+	read_sequence.h \
 	red-black-tree.h \
 	regress.h \
 	scored-sites.h \
