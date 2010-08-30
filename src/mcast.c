@@ -18,6 +18,7 @@ typedef struct mcast_options {
   BOOLEAN_T allow_clobber;
   BOOLEAN_T use_synth;
   BOOLEAN_T text_only;
+  BOOLEAN_T quiet;
   MOTIF_FORMAT_T motif_format;
   char *bg_filename;
   char *motif_filename;
@@ -51,9 +52,11 @@ static void process_command_line(
   options->pseudo_weight = "4.0";
   options->e_thresh = "10.0";
   options->p_thresh = "0.0005";
+  options->quiet = FALSE;
+  options->use_synth = FALSE;
 
   // Define command line options.
-  int option_count = 11;
+  int option_count = 12;
   int option_index = 0;
   cmdoption const cmdoptions[] = {
 		{"bgfile", REQUIRED_VALUE},
@@ -67,6 +70,7 @@ static void process_command_line(
 		{"text", NO_VALUE},
 		{"transfac", NO_VALUE},
 		{"verbosity", REQUIRED_VALUE},
+		{"quiet", NO_VALUE},
   };
   simple_setopt(argc, argv, option_count, cmdoptions);
 
@@ -90,7 +94,7 @@ static void process_command_line(
      "  [--synth]                Use synthetic scores for distribution\n"
      "  [--text]                 Output plain text rather than HTML.\n"
      "  [--transfac]             Query is in TRANSFAC format (default: MEME format)\n"
-     "  [--verbosity <value>     Verbosity of error messagess\n";
+     "  [--verbosity <value>]    Verbosity of error messagess\n";
 
   // Parse the command line.
   while (1) { 
@@ -135,6 +139,8 @@ static void process_command_line(
       options->text_only = TRUE;
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
+    } else if (strcmp(option_name, "quiet") == 0) {
+      options->quiet = TRUE;
     } else if (strcmp(option_name, "verbosity") == 0) {
       verbosity = (VERBOSE_T) atoi(option_value);
     } 
@@ -269,7 +275,8 @@ void run_mhmm(
   char *cmd;
   cmd = build_cmd(
              "mhmm", 
-             "mhmm --type star --keep-unused %s > %s", 
+             "mhmm --type star --keep-unused --verbosity %d %s > %s", 
+             verbosity,
              motif_filename,
              hmm_filename
            );
@@ -317,7 +324,7 @@ void run_mhmmscan(
   cmd = build_cmd(
              "mhmmscan", 
              "%s/mhmmscan %s %s %s --fancy --allow-weak-motifs %s --p-thresh %s "
-             "--max-gap %s --e-thresh %s --eg-cost 1 --pseudo-weight %s "
+             "--max-gap %s --e-thresh %s --eg-cost 1 --pseudo-weight %s %s "
              "%s %s > %s", 
              BIN_DIR,
              options->bg_filename != NULL ? "--bg-file" : "",
@@ -328,6 +335,7 @@ void run_mhmmscan(
              options->max_gap,
              options->e_thresh,
              options->pseudo_weight,
+             options->quiet ? "--quiet" : "",
              hmm_filename,
              seq_filename,
              scores_filename
