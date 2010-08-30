@@ -22,6 +22,7 @@ SRC = \
   check-clustalw-io.c \
   check-empirical-qvalue.c \
   check-evomodels.c \
+  check-fasta-io.c \
   check-motiph-scoring.c \
   check-substmatrix.c \
   check-tomtom.c \
@@ -31,6 +32,7 @@ SRC = \
   check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
+  ../alphabet.c \
   ../ranksum_test.c \
   ../read_csv.c \
   ../tomtom.c \
