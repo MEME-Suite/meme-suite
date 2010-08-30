@@ -59,15 +59,15 @@
    <xsl:text>&#9;</xsl:text>
    <!-- attributes -->
    <!-- attribute pvalue -->
-   <xsl:text>pvalue </xsl:text>
+   <xsl:text>pvalue=</xsl:text>
    <xsl:value-of select="@pvalue"/>
    <xsl:text>; </xsl:text>
    <!-- attribute qvalue -->
-   <xsl:text>qvalue </xsl:text>
+   <xsl:text>qvalue=</xsl:text>
    <xsl:value-of select="./mem:qvalue"/>
    <xsl:text>; </xsl:text>
    <!-- attribute sequence -->
-   <xsl:text>sequence </xsl:text>
+   <xsl:text>sequence=</xsl:text>
    <xsl:value-of select="./cis:sequence"/>
    <xsl:text>;</xsl:text>
    <xsl:text>&#10;</xsl:text>
