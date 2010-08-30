@@ -264,7 +264,8 @@ START_TEST(test_read_text_meme_file) {
   fail_if(motifs[0].length != 24);
   fail_if(motifs[0].alph_size != 4);
   fail_if(motifs[0].num_sites != 16);
-  fail_if(motif_occurrences != NULL);
+  fprintf(stderr, "num strings = %d\n", get_num_strings(motif_occurrences));
+  fail_if(get_num_strings(motif_occurrences) != 16);
   fail_if(has_reverse_strand != TRUE);
   fail_if(fabs(get_array_item(0, background) - 0.281774) > epsilon);
   fail_if(fabs(get_array_item(1, background) - 0.222020) > epsilon);

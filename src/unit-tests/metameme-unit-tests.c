@@ -6,6 +6,7 @@
 #include "check-clustalw-io.h"
 #include "check-empirical-qvalue.h"
 #include "check-evomodels.h"
+#include "check-fasta-io.h"
 #include "check-meme-io.h"
 #include "check-motiph-scoring.h"
 #include "check-substmatrix.h"
@@ -29,6 +30,7 @@ int main (void) {
   srunner_add_suite(sr, make_motiph_scoring_suite());
   srunner_add_suite(sr, make_tomtom_suite());
   srunner_add_suite(sr, make_meme_io_suite());
+  srunner_add_suite(sr, make_fasta_io_suite());
   srunner_add_suite(sr, make_read_mhmm_suite());
   srunner_add_suite(sr, make_motiph_scoring_suite());
   srunner_add_suite(sr, make_substmatrix_suite());
