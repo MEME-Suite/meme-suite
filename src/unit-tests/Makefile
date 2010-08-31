@@ -32,7 +32,6 @@ SRC = \
   check-qvalue.c \
   check-read-mhmm.c \
   check-tree.c \
-  ../alphabet.c \
   ../ranksum_test.c \
   ../read_csv.c \
   ../tomtom.c \
@@ -61,7 +60,7 @@ endif
 all: unittests .svnignore.old
 
 unittests:  $(CHECK_SRC) $(SRC) $(MEME_LIBS)
-	../../libtool --mode=link --tag CXX gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
+	../../libtool --mode=link --tag=CC gcc -I/usr/include/libxml2 -Icheck -I..  $(SRC) $(CHECK_SRC) \
 		$(MEME_LIBS) $(LIBXML2) $(CFLAGS) -o unittests
 
 #Update SVN svn:ignore property
