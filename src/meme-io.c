@@ -1718,7 +1718,7 @@ static BOOLEAN_T read_motif_occurrences_from_txt(
           line_len = line_pos + grow + 1;
           line = (char*)mm_realloc(line, line_len); 
         } else {
-          line_pos += grow + 1;
+          line_pos += grow;
           grow = 0;
         }
       } while (grow);
