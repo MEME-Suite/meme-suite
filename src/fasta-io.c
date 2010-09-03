@@ -90,7 +90,8 @@ static BOOLEAN_T read_title_line
     (*description)[description_length] = 0;
   }
   else {
-    *description = NULL;
+    *description = mm_malloc(sizeof(char));
+    (*description)[0] = '\0';
   }
 
   myfree(id_line);

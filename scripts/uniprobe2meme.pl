@@ -9,127 +9,119 @@
 use warnings;
 use strict;
 
-# requires
-push(@INC, split(":", $ENV{'PATH'}));   # look in entire path
-require "motif2meme.pm";
+use lib qw(@PERLLIBDIR@);
 
-# Set up global variables.
-my $pseudo_total = 0; 		# default total pseudocounts
-my $num_seqs = 20;
-my $print_logodds = 0;
-my $truncate_names = 0;
-my $use_numbers = 0;
-my $alph_type = "DNA";
-my $alphabet = "ACGT";
+use MotifUtils qw(matrix_to_intern intern_to_meme read_background_file);
 
-my $usage = "USAGE: uniprobe2meme [options]
+use Fcntl qw(O_RDONLY);
+use Getopt::Long;
+use Pod::Usage;
 
-  Options: 
-	-numseqs			assume frequencies based on this many
-					sequences; default: $num_seqs
-	-skip <ID> 	   		skip this ID (may be repeated)
-	-numbers       		  	use numbers instead of strings as motif 
-					IDs
-	-bg <background file>		set of f_a
-	-pseudo <total pseudocounts>	add <total pseudocounts> times f_a to 
-                                        each freq default: $pseudo_total\n
-	-logodds			print log-odds matrix, too; 
-					default: print frequency matrix only
-	-truncate_names			truncate names at first underscore
-	-h				print usage message
+=head1 SYNOPSIS
+
+uniprobe2meme [options]
+
+ Options: 
+  -skip <ID>                    skip this ID (may be repeated)
+  -numseqs <numseqs>            assume frequencies based on this many
+                                sequences; default: 20
+  -truncate_names               truncate motif names at first underscore
+  -numbers                      use numbers instead of strings as motif names
+  -bg <background file>         file with background frequencies of letters;
+                                default: uniform background
+  -pseudo <total pseudocounts>  add <total pseudocounts> times letter
+                                background to each frequency; default: 0
+  -logodds                      print log-odds matrix, too;
+                                default: print frequency matrix only
+  -url <website>                website for the motif; The untruncated ID is
+                                substituted for MOTIF_NAME; default: no url
+  -h                            print usage message
 
   Read a UNIPROBE (concatenated) matrix file and convert to MEME format.
 
   Reads standard input.
-  Writes standard output\n\n";
+  Writes standard output
 
-my $next_arg;
-my $bg_file;
+=cut
+
+# Set option defaults
 my %skips;
-while (scalar(@ARGV) > 0) {
-  $next_arg = shift(@ARGV);
-  if ($next_arg eq "-h") {
-    printf(STDERR $usage);
-    exit(0);
-  } elsif ($next_arg eq "-skip") {
-    $skips{shift(@ARGV)} = 1;
-  } elsif ($next_arg eq "-numseqs") {
-    $num_seqs = shift(@ARGV);
-  } elsif ($next_arg eq "-numbers") {
-    $use_numbers = 1;
-  } elsif ($next_arg eq "-bg") {
-    $bg_file = shift(@ARGV);
-  } elsif ($next_arg eq "-pseudo") {
-    $pseudo_total = shift(@ARGV);
-  } elsif ($next_arg eq "-truncate_names") {
-    $truncate_names = 1;
-  } elsif ($next_arg eq "-logodds") {
-    $print_logodds = 1;
-  } else {
-    print(STDERR "Illegal argument ($next_arg)\n");
-    printf(STDERR $usage);
-    exit(1);
-  }
-}
+my $num_seqs = 20;
+my $truncate_names = 0;
+my $use_numbers = 0;
+my $bg_file;
+my $pseudo_total = 0; # default total pseudocounts
+my $print_logodds = 0;
+my $url_pattern = '';
+my $help;
 
-my @residues = split //, $alphabet;
-my $output = "";
+GetOptions("skip=s" => sub {$skips{$_[1]} = 1}, "numseqs=i" => \$num_seqs,
+  "truncate_names" => \$truncate_names, "numbers" => \$use_numbers, 
+  "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
+  "url=s" => \$url_pattern, "h" => \$help) or pod2usage(2);
+#check num seqs
+pod2usage("Option -numseqs must have a positive value.") if ($num_seqs < 0);
+#check pseudo total
+pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
+
+# output help if requested
+pod2usage(1) if $help;
 
 # Get the background model.
-my %bg = &read_background_file($alphabet, $bg_file);
-
-# Print the MEME header.
-$output = &print_meme_header($alph_type, $alphabet, \@residues, \%bg);
+my %bg = &read_background_file(1, $bg_file); #DNA background file
 
 # Read the input file.
 my $num_skipped = 0;
+my $num_motifs = 0;
+my $num_bad = 0;
 my (%motifs, $motif_name, $motif_freqs);
-#while (<MATRIX_FILE>) {
-while (<>) {
-
-  next if (/^\s*$/); 		# skip blank lines
+my %rows = ();
+my $id;
+while (my $line = <>) {
+  chomp($line);
+  next if ($line =~ /^\s*$/); # skip blank lines
 
   # Split the line into identifier and everything else.
-  (my $id, my @data) = split('\t');
-
-  if ($id =~ /^\s*(\S):$/) {
-    # frequency line
-    my $base = $1;
-    $motif_freqs->{$base} = \@data; 
-    $motifs{$motif_name}->{width} = scalar @data;
-  } else {
-    # motif id line
-    # remove the stuff after the underscore: "Alx3_3418.2"
-    if ($truncate_names) {
-      ($motif_name, my @rest) = split('_', $id);
-    } else {
-      chop $id;
-      $motif_name = $id;
-    }
-    # create the motif entry
-    $motifs{$motif_name} = {};
-    $motifs{$motif_name}->{name} = $motif_name;
-    $motifs{$motif_name}->{descr} = "";
-    $motifs{$motif_name}->{num_seqs} = $num_seqs;
-    $motifs{$motif_name}->{freqs} = {};
-    $motif_freqs = $motifs{$motif_name}->{freqs};
+  my ($first, $rest) = split('\t', $line, 2);
+  if ($first =~ /^\s*([ACGT]):$/i) { # frequency line
+    my $base = uc($1);
+    $rows{$base} = $rest;
+  } else { # found start of next motif
+    #check if there was a previous motif
+    conditional_motif_output();
+    #record information for new motif
+    chomp($first);
+    $id = $first;
+    %rows = ();
   }
 }
+#check if there was a previous motif
+conditional_motif_output();
 
-my $num_motifs = 0;
-for my $motif_name (sort keys %motifs) {
 
-  # Print the motif.
-  if ( defined($skips{$motif_name})) {
-    $num_skipped++;
-  } else {
-    my $motif_href = $motifs{$motif_name};
-    $output .= &print_meme_motif($motif_href, \%bg, \@residues, $print_logodds);
-    $num_motifs++;
-  }
-
-}
 print(STDERR "Converted $num_motifs motifs.\n");
 print(STDERR "Skipped $num_skipped motifs.\n");
 
-print $output unless ($num_motifs == 0);
+
+sub conditional_motif_output {
+  if (%rows) {
+    if ($skips{$id}) {
+      $num_skipped++;
+    } else {
+      my $url = $url_pattern;
+      $url =~ s/MOTIF_NAME/$id/g;
+      my $name = $id;
+      my $alt = '';
+      $name =~ s/^([^_]+)_.*$/$1/ if $truncate_names;
+      if ($use_numbers) {
+        $alt = $name;
+        $name = $num_motifs + 1;
+      }
+      my $matrix = $rows{A} . "\n" . $rows{C} . "\n" . $rows{G} . "\n" . $rows{T};
+      my ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'col', $num_seqs, $pseudo_total, id => $name, alt => $alt, url => $url);
+      print(STDERR join("\n", @{$errors}), "\n") if @{$errors};
+      $num_bad++ unless $motif;
+      print intern_to_meme($motif, $print_logodds, 1, !($num_motifs++)) if $motif;
+    }
+  }
+}

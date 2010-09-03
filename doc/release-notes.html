@@ -28,30 +28,77 @@
             <h2>MEME Suite System Release Notes </h2>
             <hr>
             <p>
-              <b>MEME version NEXT </b>
+              <b>MEME version 4.4.1 -- September 3, 2010</b>
             </p>
-	    <ul>
-              <li>The output for FIMO now includes a 
-              <a href="https://cgwb.nci.nih.gov/goldenPath/help/wiggle.html">wiggle track format file</a>.
-              </li>
-              <li>
+            <ul>
+              <li><b>New Features and Enhancements</b>
+              <ul>
+                <li>
+                <code>Tomtom</code> --<br />
+                <ul>
+                  <li><b>Search multiple databases</b><br />
+                  Tomtom can now search more than one motif database. 
+                  To keep the ability to have web links for each motif
+                  they were moved into the MEME motif format itself.
+                  See the <a href="tomtom.html">documentation</a>.
+                  </li>
+                  <li><b>Improvements in submission form</b><br />
+                  Tomtom's submission form has many new enhancements.
+                  Motifs can now be specified in 3 formats: IUPAC motifs,
+                  frequency matrices, and MEME format files.
+                  Go <a href="../cgi-bin/tomtom.cgi">try it</a>.
+                  </li>
+                  <li><b>Improvements in output format</b><br />
+                  Tomtom now outputs an XML file which it converts into
+                  the HTML output. The HTML output can dynamically
+                  draw the motif logos when the images aren't available
+                  on web browsers supporting HTML5. Additional improvements
+                  include a summary table at the top giving direct links to the
+                  top 20 matches for each motif. See the 
+                  <a href="examples/tomtom_example_output_files/tomtom.html">sample</a>.
+                  </li>
+                </ul>
+                </li>
+                <li><code>FIMO</code> --<br />
+                The output for FIMO now includes a 
+                <a href="https://cgwb.nci.nih.gov/goldenPath/help/wiggle.html">wiggle track format file</a>.
+                </li>
+                <li>MEME file format --<br />
+                The MEME file format now includes an optional URL for each motif. This is used
+                to create the links in the Tomtom output. All the XXXX2meme scripts have been
+                retrofitted to take this URL parameter.
+                </li>
+                <li>
+                <code>ama-qvalues</code> --<br />
+                New script. See the <a href="ama-qvalues.html">documentation</a>.
+                </li>
+                <li>
                 <code>fasta-subsample</code> --<br />
-		New script for extracting a random sampling of the sequences
-		in a FASTA file.  This is especially useful for ChIP-seq
-		peak datasets to be input to MEME.  Using this script, a
-		FASTA file containing a subset of the ChIP-seq peak sequences
-		(or any other FASTA file) can be created.  The total
-		number of sequences should be less than 1000 (peferably less
-		than 500), and the total sequence length should be less
-		than a few hundred thousand. MEME typically takes about 20 minutes
-		per motif with files of 100,000 characters (DNA, both strands, ZOOPS model), 
-		and scales quadratically in the total sequence length (so a file of
-		200,000 characters will take four times as long.)
-		This new script can also output the remaining sequences (in a sepqrate
-		file) for use in cross-validation.
+                New script for extracting a random sampling of the sequences
+                in a FASTA file.  This is especially useful for ChIP-seq
+                peak datasets to be input to MEME.  Using this script, a
+                FASTA file containing a subset of the ChIP-seq peak sequences
+                (or any other FASTA file) can be created.  The total
+                number of sequences should be less than 1000 (preferably less
+                than 500), and the total sequence length should be less
+                than a few hundred thousand. MEME typically takes about 20 minutes
+                per motif with files of 100,000 characters (DNA, both strands, ZOOPS model), 
+                and scales quadratically in the total sequence length (so a file of
+                200,000 characters will take four times as long.)
+                This new script can also output the remaining sequences (in a seperate
+                file) for use in cross-validation. See the <a href="fasta-subsample.html">documentation</a>.
+                </li>
+                <li>
+                <code>meme2meme</code> --<br />
+                New script. See the <a href="meme2meme.html">documentation</a>.
+                </li>
+                <li>
+                <code>rna2meme</code> --<br />
+                New script. See the <a href="rna2meme.html">documentation</a>.
+                </li>
+              </ul>
               </li>
-	    </ul>
-
+            </ul>
             <hr>
             <p>
               <b>MEME version 4.4.0 -- April 23, 2010</b>

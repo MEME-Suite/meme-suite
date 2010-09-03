@@ -6,43 +6,57 @@
 ## $Log:$
 ## $Rev$ $Date$ $Author$
 
+use strict;
+use warnings;
+
 use lib qw(@PERLLIBDIR@);
-use Globals;
-use Validation;
-use CGI qw/:standard/;          # use the CGI package
-use SOAP::Lite;
+
+use CGI qw(:standard);
 use MIME::Base64;
+use SOAP::Lite;
+
+use Globals;
 use OpalServices;
 use OpalTypes;
-use CGI::Carp qw( fatalsToBrowser );
-require "Utils.pm";
+use MemeWebUtils;
 
 # get the directories using the new installation scheme
-$dir = "@MEME_DIR@";	# installed directory
-$logs = "$dir/LOGS";	# directory for logs
-$bin = "$dir/bin";	# binary directory
-$service_url = "@OPAL@/MAST_@S_VERSION@";	
-$email_contact = '@contact@';
-$short_dna_only = 1;            # MAST cannot scan long DNA sequences
-$names_file = 'fasta_db.csv';
-$dbnames_url = "get_db_list.cgi?db_names=$names_file&short_only=$short_dna_only";
-$db_doc_url = $dbnames_url . "&doc=1";
+my $logs = "@MEME_DIR@/LOGS";	# directory for logs
+my $bin = "@MEME_DIR@/bin";	# binary directory
+my $service_url = "@OPAL@/MAST_@S_VERSION@";	
+my $email_contact = '@contact@';
+my $index_path = "@MEME_DIR@/etc/fasta_db.index";
+my $query_url = "get_db_list.cgi?db_names=fasta_db.csv&mode=xml&catid=~category~&short_only=1";
+my $doc_url =   "get_db_list.cgi?db_names=fasta_db.csv&mode=doc&short_only=1";
 
-# defaults
-$PROGRAM = "MAST";
-$NERRORS = 0;				 # no errors yet
-$MAX_UPLOAD_SIZE = 1000000;
+# constant globals
+my $PROGRAM = "MAST";
+my $MAX_UPLOAD_SIZE = 1000000;
+
+# globals for get_params
+my ($options, $dna_options, $action, $address, $address_verify, $description, 
+  $alphabet, $inline_motifs, $inline_name, $upload_db_name, $translate_dna, $use_seq_p, $ev, 
+  $use_seq_comp, $strands, $strands_text, $mev, $motif_file_name);
+my $database_id;
+
+# globals for check_params
+my ($motif_data, $motifs_found, $motif_alphabet, $nmotifs, $total_cols, $db, 
+  $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, 
+  $short_seqs, $db_menu_name, $db_long_name, $db_descr);
+
+#utils
+my $utils = new MemeWebUtils($PROGRAM, $bin);
 
 # get the parameters for the query
 get_params();
 
 # if there is no action specified, print an input form
 if (! $action) {
-  print_form() unless $NERRORS;
+  print_form() unless $utils->has_errors();
 } else {
   check_params();
-  submit() unless $NERRORS;
-  print_tailers();
+  submit_to_opal() unless $utils->has_errors();
+  $utils->print_tailers();
 }
 
 ##############################
@@ -66,20 +80,20 @@ sub print_form {
   my $motif_doc = "../mast-input.html#motif-file";
   my $motif_example = "../examples/sample-dna-motif.mast-io";
   my $example_type = "DNA motifs";
-  my $inline_descr = "MEME motifs from sequences in file <TT>'$inline_name'</TT>.";
-  my $req_left = make_address_field($address, $address_verify);
+  my $inline_descr = "MEME motifs from sequences in file <TT>'".(defined $inline_name ? $inline_name : "")."'</TT>.";
+  my $req_left = $utils->make_address_field($address, $address_verify);
   $req_left .= "<BR>\n";
-  $req_left .= make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
+  $req_left .= $utils->make_motif_field($PROGRAM, "motifs", $inline_motifs, $alphabet, 
     $motif_doc, $motif_example, $inline_descr, $example_type);
 
   # required right side: database
 
   my $sample_db = "../examples/sample-kabat.seq";
-  my $req_right = make_supported_databases_field("database", $dbnames_url, $db_doc_url);
+  my $req_right = $utils->make_supported_databases_field("database", "Sequence", $index_path, $query_url, $doc_url);
   $req_right .= "<BR>\n<B>or</B>\n<BR>\n";
-  $req_right .= make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $sample_db);
+  $req_right .= $utils->make_upload_fasta_field("upload_db", $MAX_UPLOAD_SIZE, $sample_db);
 
-  my $required = make_input_table("Required", $req_left, $req_right);
+  my $required = $utils->make_input_table("Required", $req_left, $req_right);
 
   # 
   # optional arguments
@@ -87,72 +101,72 @@ sub print_form {
 
   # optional left: description, ev, mev, use_seq_comp
   my $descr = "motifs";
-  my $opt_left = make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, $description);
 
   # make EV field
-  my $doc = "../mast-input.html#ev";
-  my $ev_text = "<A HREF='$doc'><B>Display sequences</A></B> with <I>E</I>-value below:";
+  my $ev_doc = "../mast-input.html#ev";
+  my $ev_text = "<A HREF='$ev_doc'><B>Display sequences</A></B> with <I>E</I>-value below:";
   my $ev_name = "ev";
   my $ev_selected = "10";
   my @ev_list = ("0.01", "0.1", "1", "10", "20", "50", "100", "200", "500", "1000");
   $opt_left .= "<BR>\n<P>\n" .
-    make_select_field($ev_text, $ev_name, $ev_selected, @ev_list) .
+    $utils->make_select_field($ev_text, $ev_name, $ev_selected, @ev_list) .
     "</P>\n";
 
   # make MEV field
-  my $doc = "../mast-input.html#mev";
-  my $mev_text = "<A HREF='$doc'><B>Ignore motifs</A></B> if <I>E</I>-value above:";
+  my $mev_doc = "../mast-input.html#mev";
+  my $mev_text = "<A HREF='$mev_doc'><B>Ignore motifs</A></B> if <I>E</I>-value above:";
   my $mev_name = "mev";
   my $mev_selected = "use all motifs";
   my @mev_list = ("use all motifs", "100", "50", "20", "10", "5", "2", "1", "0.5", "0.2", "0.1", "0.05", "0.02", "0.01", "0.005", "0.002", "0.001", "1e-5", "1e-10", "1e-50", "1e-100");
   $opt_left .= "<P>\n" .
-    make_select_field($mev_text, $mev_name, $mev_selected, @mev_list) .
+    $utils->make_select_field($mev_text, $mev_name, $mev_selected, @mev_list) .
     "</P>\n";
 
   # make seq_comp checkbox
-  my $doc = "../mast-input.html#use_seq_comp";
-  my $descr = "Use individual <A HREF='$doc'><B> sequence composition</B></A><BR>in <I>E</I>- and <I>p</I>-value calculation";
-  $opt_left .= make_checkbox("use_seq_comp", "-comp", $descr, 0);
+  my $seq_comp_doc = "../mast-input.html#use_seq_comp";
+  my $seq_comp_descr = "Use individual <A HREF='$seq_comp_doc'><B> sequence composition</B></A><BR>in <I>E</I>- and <I>p</I>-value calculation";
+  $opt_left .= $utils->make_checkbox("use_seq_comp", "-comp", $seq_comp_descr, 0);
 
   # optional right side: scale, translate, dna-only
 
   # make scale threshold checkbox
-  my $doc = "../mast-input.html#use_seq_p";
-  my $descr = "<A HREF='$doc'><B>Scale motif display threshold</B></A> by sequence length";
-  my $opt_right = make_checkbox("use_seq_p", "-seqp -mt 0.01", $descr, 0);
+  my $use_seq_p_doc = "../mast-input.html#use_seq_p";
+  my $use_seq_p_descr = "<A HREF='$use_seq_p_doc'><B>Scale motif display threshold</B></A> by sequence length";
+  my $opt_right = $utils->make_checkbox("use_seq_p", "-seqp -mt 0.01", $use_seq_p_descr, 0);
 
   # make translate DNA checkbox
-  my $doc = "../mast-input.html#dna";
-  my $descr = "<A HREF='$doc'><B>Search nucleotide</B></A> database with protein motifs";
+  my $translate_dna_doc = "../mast-input.html#dna";
+  my $translate_dna_descr = "<A HREF='$translate_dna_doc'><B>Search nucleotide</B></A> database with protein motifs";
   $opt_right .= "<P>\n" .
-    make_checkbox("dna", "-dna", $descr, 0) .
+    $utils->make_checkbox("dna", "-dna", $translate_dna_descr, 0) .
     "</P>\n";
 
   # DNA options
   if (!defined $alphabet || $alphabet eq "ACGT") {
     # make strands menu
-    my $doc = "../mast-input.html#strands";
-    my $text = "Treatment of <A HREF='$doc'><B>reverse complement</B></A> strands:<BR>";
-    my $name = "strands";
-    my $selected = ",combine with given strand";
-    my @list = ($selected, "-sep,treat as separate sequence", "-norc,none");
-    my $options = make_select_field($text, $name, $selected, @list);
-    $opt_right .= make_dna_only($options);
+    my $strands_doc = "../mast-input.html#strands";
+    my $strands_text = "Treatment of <A HREF='$strands_doc'><B>reverse complement</B></A> strands:<BR>";
+    my $strands_name = "strands";
+    my $strands_selected = ",combine with given strand";
+    my @strands_list = ($strands_selected, "-sep,treat as separate sequence", "-norc,none");
+    my $strands_options = $utils->make_select_field($strands_text, $strands_name, $strands_selected, @strands_list);
+    $opt_right .= $utils->make_dna_only($strands_options);
   } # dna options
 
-  my $optional = make_input_table("Optional", $opt_left, $opt_right);
+  my $optional = $utils->make_input_table("Optional", $opt_left, $opt_right);
 
   #
   # print final form
   #
-  my $form = make_submission_form(
-    make_form_header($PROGRAM, "Submission form"),
-    make_submission_form_top($action, $logo, $alt, $form_description),
+  my $form = $utils->make_submission_form(
+    $utils->make_form_header($PROGRAM, "Submission form"),
+    $utils->make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional, 
-    make_submit_button("Start search", $email_contact),
-    make_submission_form_bottom(),
-    make_submission_form_tailer()
+    $utils->make_submit_button("Start search", $email_contact),
+    $utils->make_submission_form_bottom(),
+    $utils->make_submission_form_tailer()
   );
   print "Content-Type: text/html\n\n$form";
 
@@ -177,7 +191,7 @@ sub make_verification {
   $content .= "<LI> Searching <B>nucleotide</B> database with <B>protein</B> motifs\n" if $translate_dna;
   $content .= "<LI> Displaying sequences with <B><I>E</I>-value < $ev </B>\n" if $ev;
   $content .= "<LI> Adjusting p-values and E-values for <B>sequence composition</B>\n" if $use_seq_comp;
-  $pvalue_text = $use_seq_p ? "sequence" : "motif";
+  my $pvalue_text = $use_seq_p ? "sequence" : "motif";
   $content .= "<LI> Motif display threshold: <B>$pvalue_text <I>p</I>-value < 0.0001 </B>\n"; 
   $content .= "<LI> Using only motifs with <B><I>E</I>-value < $mev</B>\n" if $mev;
 
@@ -204,14 +218,14 @@ sub get_params {
   $alphabet = param('alphabet');
   $inline_motifs = param('inline_motifs');
   $inline_name = param('inline_name'); $options .= " -mf '$inline_name'" if $inline_name;
-  @database = split(/,/, param('database'));
+  $database_id = param('database');
   $upload_db_name = param('upload_db');
   $translate_dna = param('dna'); $dna_options .= " $translate_dna" if $translate_dna;
   $use_seq_p = param('use_seq_p'); $options .= " $use_seq_p" if $use_seq_p;
   $ev = param('ev'); $options .= " -ev $ev" if $ev;
   $use_seq_comp = param('use_seq_comp'); $options .= " $use_seq_comp" if $use_seq_comp;
-  ($strands, $strands_text) = split(/,/, param('strands')); $dna_options .= " $strands" if $strands;
-  $mev = param('mev') + 0; $options .= " -mev $mev" if $mev;
+  ($strands, $strands_text) = defined param('strands') ? split(/,/, param('strands')) : (); $dna_options .= " $strands" if $strands;
+  $mev = defined param('mev') ? param('mev') + 0 : 0; $options .= " -mev $mev" if $mev;
 
   # name and file handle of motif file
   $motif_file_name = $inline_motifs ? $inline_name : param('motifs');
@@ -225,31 +239,31 @@ sub get_params {
 sub check_params {
 
   # set working directory to LOGS directory
-  chdir($logs) || &whine("Can't cd to $logs");
+  chdir($logs) || $utils->whine("Can't cd to $logs");
 
   # check that valid email address was provided
-  check_address($address);
+  $utils->check_address($address);
 
   # check description field
-  check_description($description);
+  $utils->check_description($description);
 
   # create file containing motifs
-  $motif_data = upload_motif_file($motif_file_name, $inline_motifs);
+  $motif_data = $utils->upload_motif_file($motif_file_name, $inline_motifs);
 
   # check motifs and get the alphabet
   ($motifs_found, $motif_alphabet, $nmotifs, $total_cols) = 
-    check_meme_motifs("meme-io", $motif_data) if ($motif_data);
+    $utils->check_meme_motifs("meme-io", $motif_data) if ($motif_data);
 
   # choose the appropriate database
   if ($motif_alphabet) {
     my $short_dna_only = 1;	# mast can't scan long DNA
     ($db, $uploaded_data, $db_alphabet, $target_alphabet, $db_root, $prot_db, $nuc_db, $short_seqs, $db_menu_name, $db_long_name, $db_descr) =
-      get_db_name($motif_alphabet, $upload_db_name, $MAX_UPLOAD_SIZE, $translate_dna, $short_dna_only, @database);
+      $utils->get_db_name($motif_alphabet, $upload_db_name, $MAX_UPLOAD_SIZE, $translate_dna, $short_dna_only, $index_path, $database_id);
   }
 
   # check validity of options
   if ($translate_dna && $motif_alphabet ne "PROTEIN") {
-    whine("You specified searching a nucleotide database with protein motifs, but your motifs are DNA.  Go back and uncheck that box.\n");
+    $utils->whine("You specified searching a nucleotide database with protein motifs, but your motifs are DNA.  Go back and uncheck that box.\n");
   }
 
 } # check_params
@@ -257,9 +271,9 @@ sub check_params {
 #
 # Submit job to OPAL
 #
-sub submit
+sub submit_to_opal
 {
-  $mast = OpalServices->new(service_url => $service_url);
+  my $mast = OpalServices->new(service_url => $service_url);
 
   #
   # create the command
@@ -272,15 +286,15 @@ sub submit
   #
   # start OPAL request
   #
-  $req = JobInputType->new();
+  my $req = JobInputType->new();
   $req->setArgs($args);
 
   #
   # create list of OPAL file objects
   #
-  @infilelist = ();
+  my @infilelist = ();
   # Motif File
-  $inputfile = InputFileType->new("motifs", $motif_data);
+  my $inputfile = InputFileType->new("motifs", $motif_data);
   push(@infilelist, $inputfile);
   # Uploaded sequence file
   if ($db_alphabet ne "local") {
@@ -298,10 +312,10 @@ sub submit
   $req->setInputFile(@infilelist);
 
   # Submit the request to OPAL
-  $result = $mast->launchJob($req);
+  my $result = $mast->launchJob($req);
 
   # Give user the verification form and email message
   my $verify = make_verification();
-  verify_opal_job($result, $address, $email_contact, $verify);
+  $utils->verify_opal_job($result, $address, $email_contact, $verify);
 
-} # submit
+} # submit_to_opal

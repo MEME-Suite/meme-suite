@@ -5,7 +5,7 @@
 ##
 
 AC_PREREQ(2.53)
-AC_INIT([meme], [4.4.0])
+AC_INIT([meme], [4.4.1])
 AM_CONFIG_HEADER([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
@@ -60,17 +60,16 @@ AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
 AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 
 # Check for compiler-specific settings
-LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
 if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
   ac_cc_warn="-Wall -Wno-unused"
   ac_cc_debug="-ggdb"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 else
   ac_cc_opt="-O"
   ac_cc_warn=""
   ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 fi
 
 # Set up default libxml2 settings

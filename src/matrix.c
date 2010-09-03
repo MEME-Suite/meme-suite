@@ -204,7 +204,7 @@ static void matrix_row_check
     die("Invalid matrix row (%d).\n", row);
   } else if (row > get_num_rows(matrix)) {
     die("Matrix row out of bounds (%d > %d).\n",
-  row > get_num_rows(matrix));
+        row, get_num_rows(matrix));
   }
 #else
   /* Avoid compiler warning. */

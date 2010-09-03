@@ -9,48 +9,60 @@
 
 #$debug = 1;                     # uncomment to debug this script
 
+use strict;
+use warnings;
+
 use lib qw(@PERLLIBDIR@);
-use Globals;
-use Validation;
-use CGI qw/:standard/;          # use the CGI package
+
+use CGI qw(:standard);
 use SOAP::Lite;
 use MIME::Base64;
+
+use Globals;
 use OpalServices;
 use OpalTypes;
-require "Utils.pm";
+use MemeWebUtils;
 
 # get the directories using the new installation scheme
-$dir = "@MEME_DIR@";		# installed directory
-$logs = "$dir/LOGS";		# directory for temp files
-$bin = "$dir/bin";		# directory for executables 
-$service_url = "@OPAL@/GLAM2_@S_VERSION@";
-#$email_contact = "&#x67;&#108;&#x61;&#x6d;&#50;&#x40;&#105;&#x6d;&#x62;&#x2e;&#117;&#x71;&#46;&#101;&#100;&#x75;&#46;&#97;&#117;";
-$email_contact = '@contact@';
+my $dir = "@MEME_DIR@";		# installed directory
+my $logs = "$dir/LOGS";		# directory for temp files
+my $bin = "$dir/bin";		# directory for executables 
+my $service_url = "@OPAL@/GLAM2_@S_VERSION@";
+my $email_contact = '@contact@';
 
-# defaults
-$PROGRAM = "GLAM2";
-$NERRORS = 0; 			# no errors yet
+# constant globals
+my $PROGRAM = "GLAM2";
+my $MINSEQS = 2;
+my $MINCOLS = 2;
+my $MAXCOLS = 300;
+my $MINREPS = 1;
+my $MAXREPS = 100;
+my $MINITER = 1;
+my $MAXITER = 1000000;
+my $MINPSEU = 0;
 
-# limits
-$MINSEQS = 2;
-$MINCOLS = 2;
-$MAXCOLS = 300;
-$MINREPS = 1;
-$MAXREPS = 100;
-$MINITER = 1;
-$MAXITER = 1000000;
-$MINPSEU = 0;
+# globals from get_params
+my ($options, $dna_options, $action, $address, $address_verify, 
+  $description, $datafile_name, $data, $min_seqs, $min_cols, $max_cols, 
+  $ini_cols, $nreps, $niter, $niter_attr, $del_pseu, $no_del_pseu, 
+  $ins_pseu, $no_ins_pseu, $both_str, $shuffle, $embed_seqs);
+
+# globals from check_params
+my ($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total, $args);
+
+#utils
+my $utils = new MemeWebUtils($PROGRAM, $bin);
 
 # get the parameters for the query
 get_params();
 
 # if there is no action specified, print an input form
 if (! $action) {
-  print_form();
+  print_form() unless $utils->has_errors();
 } else {
   check_params();
-  submit() unless $NERRORS;
-  print_tailers();
+  submit_to_opal() unless $utils->has_errors();
+  $utils->print_tailers();
 }
 
 ################################################################################# 
@@ -87,7 +99,8 @@ $PROGRAM will analyze your sequences for <B>gapped</B> motifs.
     my $paste_doc = "../help_sequences.html#actual-sequences";
     my $sample_file = "../examples/At.fa";
     my $sample_alphabet = "Protein";
-    $req_left = make_upload_sequences_field("datafile", "data", $MAXDATASET,
+    my $target = undef;
+    $req_left = $utils->make_upload_sequences_field("datafile", "data", $MAXDATASET,
       $seq_doc, $alpha_doc, $format_doc, $filename_doc, $paste_doc, 
       $sample_file, $sample_alphabet, $target);
   } else {
@@ -101,18 +114,18 @@ $PROGRAM will analyze your sequences for <B>gapped</B> motifs.
   # required right side: email, embed
   #
 
-  my $req_right = make_address_field($address, $address_verify);
+  my $req_right = $utils->make_address_field($address, $address_verify);
   $req_right .= "<BR>\n";
-  my $text = qq {
+  my $embed_text = qq {
 <B>Embed</B> the input sequences in the HTML results so 
 that your query can be easily resubmitted and modified. 
 This will increase the size of your output HTML file 
 substantially if your sequence data is large!
   }; # end quote
-  $req_right .= make_checkbox("embed_seqs", 1, $text, 1);
+  $req_right .= $utils->make_checkbox("embed_seqs", 1, $embed_text, 1);
 
   # finish required fields
-  my $required = make_input_table("Required", $req_left, $req_right);
+  my $required = $utils->make_input_table("Required", $req_left, $req_right);
 
   #
   # optional fields
@@ -120,7 +133,7 @@ substantially if your sequence data is large!
 
   # optional left: description, limits
   my $descr = "sequences";
-  my $opt_left = make_description_field($descr, $description);
+  my $opt_left = $utils->make_description_field($descr, $description);
 
   # limits fields
   $opt_left .= qq {
@@ -164,31 +177,31 @@ substantially if your sequence data is large!
 <BR>
 <BR>
   }; # end quote
-  my $doc = "../help_sequences.html#shuffle";
-  my $text = "<A HREF='$doc'><B>Shuffle</B></A> sequence letters";
-  $opt_right .= make_checkbox("shuffle", 1, $text, 0);
+  my $shuffle_doc = "../help_sequences.html#shuffle";
+  my $shuffle_text = "<A HREF='$shuffle_doc'><B>Shuffle</B></A> sequence letters";
+  $opt_right .= $utils->make_checkbox("shuffle", 1, $shuffle_text, 0);
 
   # DNA-ONLY options
   if (!defined $alphabet || $alphabet eq "n") {
-    my $text = "<B>Examine both strands</B> - forward and reverse complement";
-    my $options = make_checkbox("-2", 1, $text, 1);
-    $opt_right .= make_dna_only($options);
+    my $strands_text = "<B>Examine both strands</B> - forward and reverse complement";
+    my $strands_options = $utils->make_checkbox("-2", 1, $strands_text, 1);
+    $opt_right .= $utils->make_dna_only($strands_options);
   }
 
   # finish optional part
-  my $optional = make_input_table("Optional", $opt_left, $opt_right);
+  my $optional = $utils->make_input_table("Optional", $opt_left, $opt_right);
 
   #
   # print final form
   #
-  my $form = make_submission_form(
-    make_form_header($PROGRAM, "Submission form"),
-    make_submission_form_top($action, $logo, $alt, $form_description),
+  my $form = $utils->make_submission_form(
+    $utils->make_form_header($PROGRAM, "Submission form"),
+    $utils->make_submission_form_top($action, $logo, $alt, $form_description),
     $required,
     $optional,
-    make_submit_button("Start search", $email_contact),
-    make_submission_form_bottom(),
-    make_submission_form_tailer()
+    $utils->make_submit_button("Start search", $email_contact),
+    $utils->make_submission_form_bottom(),
+    $utils->make_submission_form_tailer()
   );
   print "Content-Type: text/html\n\n$form";
 
@@ -199,6 +212,7 @@ substantially if your sequence data is large!
 #
 sub get_params
 {
+
   # command options
   $options = "";
   $dna_options = "";
@@ -234,23 +248,22 @@ sub get_params
 #
 sub check_params
 {
-
   # change working directory to LOGS
-  chdir($logs) || &whine("Can't cd to $logs");
+  chdir($logs) || $utils->whine("Can't cd to $logs");
 
   # check that valid email address was provided
-  check_address($address, $email_contact);
+  $utils->check_address($address, $email_contact);
 
   # check description field
-  check_description($description);
+  $utils->check_description($description);
 
   # get FASTA sequences and information about them
   ($fasta_data, $alphabet, $nseqs, $min, $max, $ave, $total)
-    = get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle);
+    = $utils->get_sequence_data($data, $datafile_name, $MAXDATASET, $shuffle);
 
   # check min_seqs
   if ($nseqs > 0 && ($min_seqs < $MINSEQS || $min_seqs > $nseqs)) {
-    &whine("
+    $utils->whine("
        You must specify <I>Minimum number of sequences in the alignment</I> between
        $MINSEQS and the number of sequences in your dataset ($nseqs), inclusive.
     ");
@@ -258,31 +271,31 @@ sub check_params
 
   # check min/max/intial numbers of columns
   if ($min_cols < $MINCOLS || $min_cols > $MAXCOLS) {
-    &whine("
+    $utils->whine("
        You must specify <I>Minimum number of aligned columns</I> 
        between $MINCOLS and $MAXCOLS, inclusive.
     ");
   }
   if ($max_cols < $MINCOLS || $max_cols > $MAXCOLS) {
-    &whine("
+    $utils->whine("
        You must specify <I>Maximum number of aligned columns</I> 
        between $MINCOLS and $MAXCOLS, inclusive.
     ");
   }
   if ($ini_cols < $MINCOLS || $ini_cols > $MAXCOLS) {
-    &whine("
+    $utils->whine("
        You must specify <I>Initial number of aligned columns</I> ($ini_cols)
        between $MINCOLS and $MAXCOLS, inclusive.
     ");
   }
   if ($max_cols < $min_cols) {
-    &whine("
+    $utils->whine("
        You must specify <I>Minimum number of aligned columns</I> 
        no greater than the <I>Maximum number of aligned columns</I>.
     ");
   }
   if ($ini_cols < $min_cols || $ini_cols > $max_cols) {
-    &whine("
+    $utils->whine("
        You must specify <I>Initial number of aligned columns</I> ($ini_cols)
        between
        the <I>Minimum number of aligned columns</I> ($min_cols),
@@ -292,13 +305,13 @@ sub check_params
 
   # check number of replicates and iterations
   if ($nreps < $MINREPS || $nreps > $MAXREPS) {
-    &whine("
+    $utils->whine("
        You must specify <I>Number of alignment replicates</I> ($nreps)
        between $MINREPS and $MAXREPS, inclusive.
     ");
   }
   if ($niter < $MINITER || $niter > $MAXITER) {
-    &whine("
+    $utils->whine("
        You must specify <I>Number of alignment iterations without improvement</I> ($niter)
        between $MINITER and $MAXITER, inclusive.
     ");
@@ -306,19 +319,19 @@ sub check_params
 
   # check that pseudocounts are OK
   if ($del_pseu <= $MINPSEU) {
-    &whine("
+    $utils->whine("
        You must specify <I>Deletion pseudocount</I> ($del_pseu)
        greater than $MINPSEU.
     ");
   }
   if ($no_del_pseu <= $MINPSEU) {
-    &whine("
+    $utils->whine("
        You must specify <I>No-deletion pseudocount</I> ($no_del_pseu)
        greater than $MINPSEU.
     ");
   }
   if ($ins_pseu <= $MINPSEU) {
-    &whine("
+    $utils->whine("
        You must specify <I>Insertion pseudocount</I> ($ins_pseu)
        greater than $MINPSEU.
     ");
@@ -356,22 +369,22 @@ END
 #
 # Submit job to webservice via OPAL
 #
-sub submit
+sub submit_to_opal
 {
-  $service = OpalServices->new(service_url => $service_url);
+  my $service = OpalServices->new(service_url => $service_url);
 
   #
   # start OPAL requst
   #
-  $req = JobInputType->new();
+  my $req = JobInputType->new();
   $req->setArgs($args);
 
   #
   # create list of OPAL file objects
   #
-  @infilelist = ();
+  my @infilelist = ();
   # 1) Sequence file
-  $inputfile = InputFileType->new("sequences", $fasta_data);
+  my $inputfile = InputFileType->new("sequences", $fasta_data);
   push(@infilelist, $inputfile);
   $inputfile = InputFileType->new("address", $address);
   push(@infilelist, $inputfile);
@@ -392,12 +405,12 @@ sub submit
   $req->setInputFile(@infilelist);
 
   # Submit the request to OPAL
-  $result = $service->launchJob($req);
+  my $result = $service->launchJob($req);
 
   # Give user the verification form and email message
-  $verify = make_verification();
-  verify_opal_job($result, $address, $email_contact, $verify);
-} # submit
+  my $verify = make_verification();
+  $utils->verify_opal_job($result, $address, $email_contact, $verify);
+} # submit_to_opal
 
 #
 # make the verification message in HTML

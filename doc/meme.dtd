@@ -106,6 +106,7 @@
                 bayes_threshold CDATA #REQUIRED
                 e_value CDATA #REQUIRED
                 elapsed_time CDATA #REQUIRED
+                url CDATA ""
 >
 <!ELEMENT scores (alphabet_matrix)>
 <!ELEMENT probabilities (alphabet_matrix)>

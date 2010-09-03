@@ -47,8 +47,7 @@ MEME_FILES = \
   Process.pm \
   Queue.pm \
   Submit.txt \
-  UID.txt \
-  Validation.txt
+  UID.txt
 
 MEME_CLEANFILES = \
   changetoweb \
@@ -59,8 +58,7 @@ MEME_CLEANFILES = \
   mhmm_globals.pm \
   oldmeme2meme \
   Submit.pm \
-  UID.pm \
-  Validation.pm
+  UID.pm
 
 if WEBSITE
 MODULES_MEME = \
@@ -72,8 +70,7 @@ MODULES_MEME = \
   Process.pm \
   Queue.pm \
   Submit.pm  \
-  UID.pm \
-  Validation.pm
+  UID.pm
 else 
 MODULES_MEME = Globals.pm
 endif

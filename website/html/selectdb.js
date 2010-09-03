@@ -18,150 +18,93 @@ function get_request_obj() {
  * categories and an empty item
  */
 function send_catlist_request(url, list_id) {
-  var list = document.getElementById(list_id);
-  if (list === undefined) {
+  var list_obj = document.getElementById(list_id);
+  if (list_obj === undefined) {
     alert("List id \"" + list_id + "\" not found.");
     return;
   }
-  //clear the existing nodes
-  list.disabled = true;
-  if (list.hasChildNodes()) {
-    while (list.childNodes.length >= 1) {
-      list.removeChild(list.lastChild);       
-    } 
-  }
-  //add an status line
-  list.options[list.options.length] = new Option("loading", "");
-  //now send the request
-  url += "&mode=categories_xml";
-  var req = get_request_obj();
-  //setup the response handler
-  req.onreadystatechange=function() {
-    switch (req.readyState) {
-    case 0: //not initilized
-    case 1: //setup
-    case 2: //sent
-    case 3: //in progress
-      break;
-    case 4: //complete
-      parse_catlist_response(list, req);
-    }
-  }
-  //send an asynchronos request for the url
-  req.open("GET", url, true);
-  req.send(null);
+  //send the request
+  send_list_request(list_obj, url);
 }
 
-function parse_catlist_response(list, req) {
-  if (req.status != 200) {
-    alert("AJAX failed");
-    return;
-  }
-  var xmlDoc = req.responseXML.documentElement;
-  //clear the existing nodes
-  if (list.hasChildNodes()) {
-    while (list.childNodes.length >= 1) {
-      list.removeChild(list.lastChild);       
-    } 
-  }
-  //add an empty line
-  list.options[list.options.length] = new Option("", "");
-  //fill with loaded data
-  var cats = xmlDoc.getElementsByTagName("category");
-  for (var i = 0; i < cats.length; i++) {
-    var cat = cats[i];
-    list.options[list.options.length] = new Option(cat.getAttribute("name"), "" + (i+1));
-  }
-  list.disabled = false;
-}
-
-function send_dblist_request(url, catid, list_id) {
-  var list = document.getElementById(list_id);
-  if (list === undefined) {
+function send_dblist_request(url_pattern, category_index, list_id) {
+  var list_obj = document.getElementById(list_id);
+  if (list_obj === undefined) {
     alert("List id \"" + list_id + "\" not found.");
     return;
-  }
-  //clear the existing nodes
-  list.disabled = true;
-  if (list.hasChildNodes()) {
-    while (list.childNodes.length >= 1) {
-      list.removeChild(list.lastChild);       
-    } 
   }
   //exit if no category to query
-  if (catid == "") {
-    //add an empty line
-    list.options[list.options.length] = new Option("", "");
+  if (category_index == "") {
+    list_obj.disabled = true;
+    clear_list(list_obj);
+    add_option(list_obj, "", "");
     return;
   }
+  //create the url to query
+  var url = url_pattern.replace(/~category~/i, category_index);
+  //send the request
+  send_list_request(list_obj, url);
+}
+
+function send_list_request(list_obj, url) {
+  //clear the existing nodes
+  list_obj.disabled = true;
+  clear_list(list_obj);
   //add an status line
-  list.options[list.options.length] = new Option("loading", "");
+  add_option(list_obj, "", "loading");
   //now send the request
-  url += "&mode=xml&catid=" + catid;
-  var req = get_request_obj();
+  var request_obj = get_request_obj();
   //setup the response handler
-  req.onreadystatechange=function() {
-    switch (req.readyState) {
+  request_obj.onreadystatechange=function() {
+    switch (request_obj.readyState) {
     case 0: //not initilized
     case 1: //setup
     case 2: //sent
     case 3: //in progress
       break;
     case 4: //complete
-      parse_dblist_response(list, req);
+      parse_list_response(list_obj, request_obj);
     }
   }
   //send an asynchronos request for the url
-  req.open("GET", url, true);
-  req.send(null);
+  request_obj.open("GET", url, true);
+  request_obj.send(null);
 }
 
-function parse_dblist_response(list, req) {
-  if (req.status != 200) {
+function parse_list_response(list_obj, request_obj) {
+  if (request_obj.status != 200) {
     alert("AJAX failed");
     return;
   }
-  var xmlDoc = req.responseXML.documentElement;
+  var xmlDoc = request_obj.responseXML.documentElement;
   //clear the existing nodes
-  if (list.hasChildNodes()) {
-    while (list.childNodes.length >= 1) {
-      list.removeChild(list.lastChild);       
+  clear_list(list_obj);
+  //add an empty line
+  add_option(list_obj, "", "");
+  //parse the list
+  var items = xmlDoc.getElementsByTagName("item");
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var item_value = item.getAttribute("index");
+    var item_text = item.getAttribute("name");
+    add_option(list_obj, item_value, item_text);
+  }
+  list_obj.disabled = false;
+}
+
+function clear_list(list_obj) {
+  if (list_obj.hasChildNodes()) {
+    while (list_obj.childNodes.length >= 1) {
+      list_obj.removeChild(list_obj.lastChild);       
     } 
   }
-  //add an empty line
-  var emptyOpt = document.createElement("option");
-  list.options[list.options.length] = new Option("", "");
-  //fill with loaded data
-  var dbs = xmlDoc.getElementsByTagName("db");
-  for (var i = 0; i < dbs.length; i++) {
-    var db = dbs[i];
-    var is_prot = (db.getAttribute("prot") == "y");
-    var is_nucl = (db.getAttribute("nucl") == "y");
-    var is_short = (db.getAttribute("short") == "y");
-    var opttext = db.getAttribute("menu");
-    if (is_prot && is_nucl) {
-      opttext += " (peptide and nucleotide)";
-    } else if (is_prot) {
-      opttext += " (peptide only)";
-    } else if (is_nucl) {
-      opttext += " (nucleotide only)";
-    } else {
-      opttext += " (unknown database type)";
-    }
-    var optvalue = db.getAttribute("base") + "," + 
-        (is_prot ? "yes" : "no") + "," + 
-        (is_nucl ? "yes" : "no") + "," + 
-        (is_short ? "yes" : "no") + "," +
-        db.getAttribute("menu") + "," +
-        db.getAttribute("desc") + "," +
-        (db.getAttribute("start") ? db.getAttribute("start") : "") + "," +
-        (db.getAttribute("end") ? db.getAttribute("end") : "");
-    var cmpdbs = db.getElementsByTagName("cmp_db");
-    for (var j = 0; j < cmpdbs.length; j++) {
-      var cmpdb = cmpdbs[j];
-      optvalue += "," + cmpdb.getAttribute("base");
-    }
-    list.options[list.options.length] = new Option(opttext, optvalue);
-  }
-  list.disabled = false;
+}
+
+function add_option(list_obj, value, text) {
+  list_obj.options[list_obj.options.length] = new Option(text, value);
+  // DOM method which doesn't work on IE... sigh. Left here as a warning.
+  //var opt = document.createElement("option");
+  //opt.value = value;
+  //opt.text = text;
+  //list_obj.appendChild(opt);
 }

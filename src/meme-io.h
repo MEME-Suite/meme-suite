@@ -9,6 +9,7 @@
 #ifndef MEME_IO_H
 #define MEME_IO_H
 
+#include "array-list.h"
 #include "matrix.h"
 #include "array.h"
 #include "motif.h"
@@ -39,6 +40,8 @@ ARRAY_T *get_background(char *bg_filename);
 /***********************************************************************
  * Read motifs from a MEME file.
  * can read xml, html and txt.
+ * Note: because of the arbitrary limit on number of motifs
+ * this method is now depreciated in favor of read_meme_file2
  ***********************************************************************/
 void read_meme_file (
    char*      meme_filename,          // Name of MEME file or "-" for stdin  IN
@@ -53,28 +56,49 @@ void read_meme_file (
 );
 
 /***********************************************************************
- * Read a MEME file in XML format using the libxml2 XML parsing tools.
+ * Read motifs from a MEME file.
+ * can read xml, html and txt.
+ * Note that the motifs array list may contain motifs already.
  ***********************************************************************/
-BOOLEAN_T read_meme_xml_file(
-   char*      meme_filename,          // Name of MEME file  IN
+void read_meme_file2 (
+   char*      meme_filename,          // Name of MEME file or "-" for stdin  IN
    char*      bg_filename,            // Name of background freq. file IN
-   double     pseudocount,            // Pseudocount to be applied motif freqs. IN
+   double     pseudocount,            // Value of pseudocount IN
    int        loading_mode,           // Load PSSM or PSPM (bit field) IN
-   int*       num_motifs,             // Number of motifs retrieved  OUT
-   MOTIF_T*   motifs,                 // The retrieved motifs
+   ARRAYLST_T* motifs,                // The retrieved motifs 
    STRING_LIST_T** motif_occurrences, // Strings desc. motif occurrences  OUT
    BOOLEAN_T* has_reverse_strand,     // Does this file have both strands? OUT
    ARRAY_T**  background              // Background emission distribution  OUT
+);
+
+
+/***********************************************************************
+ * Free an array list and the contained motifs
+ ***********************************************************************/
+void free_motifs(
+    ARRAYLST_T *motif_list
 );
 
 /***********************************************************************
  * Create two copies of each motif.  The new IDs are preceded by "+"
  * and "-", and the "-" version is the reverse complement of the "+"
  * version.
+ * Note: because of the arbitrary limit on number of motifs
+ * this methods is now depreciated in favor of add_reverse_complements2
  ***********************************************************************/
 void add_reverse_complements
   (int* num_motifs,
    MOTIF_T* motifs);
+
+/***********************************************************************
+ * Create two copies of each motif.  The new IDs are preceded by "+"
+ * and "-", and the "-" version is the reverse complement of the "+"
+ * version.
+ *
+ * The reverse complement is always listed directly after the original.
+ ***********************************************************************/
+void add_reverse_complements2
+  (ARRAYLST_T* motifs);
 
 /*************************************************************************
  * Setup motif-to-motif occurrence and spacer length frequency

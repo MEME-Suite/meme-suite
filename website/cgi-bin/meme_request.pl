@@ -50,7 +50,7 @@ if ($nmotifs > 0) {
     } elsif ($program eq "BLOCKS") {
       $content = submit_block($blocks_url, $start, $end);
     } elsif ($program eq "TOMTOM") {
-      $content = submit_pspm_to_tomtom($tomtom_url, $start);
+      $content = search($tomtom_url, $start, $end);
     } elsif ($program eq "LOGO") {
       #this produces an image which requires different headers so it calls exit and does not return
       generate_logo($start);
@@ -76,7 +76,7 @@ sub get_motif {
   my ($motif, $i);
 
   $motif = $query->param('version') . "\n\nALPHABET= " . $query->param('alphabet') . 
-      "\n\nstrands: + - \n\nBackground letter frequencies (from dataset with add-one prior applied):" . 
+      "\n\nstrands: + - \n\nBackground letter frequencies (from dataset with add-one prior applied):\n" . 
       $query->param('bgfreq') . "\n";
   for ($i = $start; $i <= $stop; $i++) { 
     $motif .= "\nMOTIF ".$i." m" . $i . "\n";

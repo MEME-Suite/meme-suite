@@ -127,6 +127,8 @@
 	  for a motif, you should put the log-odds matrix format first.
           Each of the sections has a header line followed by one line of letter 
           score/frequencies for each position in the motif, as detailed below.
+    It is recommended, though not required, that you included a URL line listing
+    the webpage where more information can be found on the motif.
 	  <br/>
 	  <br/>
 	  <b>The motif format for MAST is:</b>
@@ -137,6 +139,7 @@ log-odds matrix: alength= 4 w= 22 E= 0
   ...
   ... lines of log-odds scores; each line is list of scores for each letter ... 
   ...
+URL website
 	  </pre>
 	  <b>The motif format for all other programs that accept MEME minimal motif format is:</b>
 	  <pre>
@@ -145,6 +148,7 @@ letter-probability matrix: alength= 4 w= 22 nsites= 49 E= 0
   ...
   ... lines of probabilities; each line is list of probabilities of each letter ... 
   ...
+URL website
 	  </pre>
 	  The first line should be exactly as shown, except the word "<b>motif_name</b>"
 	  should be replaced with the name of the motif, which may be any word (without spaces).
@@ -167,9 +171,12 @@ letter-probability matrix: alength= 4 w= 22 nsites= 49 E= 0
           lines.  Each line specifies "<b>alength</b>" log-odds scores or probabilities,
 	  one for each letter in the alphabet.
 	  Within a line, scores or probabilities are listed for each letter in the order of the
-	  motif alphabet.
+    motif alphabet.
+    <br />
+    <br/>
+    The last line is optional, but if included should have the word "<b>website</b>" 
+    replaced with the web address of more information on the motif.
         </li>
-
       </ol>
      
 <!--

@@ -130,9 +130,6 @@ echo $time_msg >> index.html
 echo ")</p><hr>" >> index.html
 if ($exe_status != 0) goto cleanup
 
-# get the XSL file
-cp @APPCONFIGDIR@/gomo.xsl .
-
 #
 # come here on failure
 #
@@ -163,7 +160,6 @@ if (-s gomo.xml || -s gomo.html || -s ama_1.cisml) then
   echo "<h2>Results</h2><ul>" >> index.html
   if (-s gomo.html) echo "<li> <a href='gomo.html'>GOMO output as HTML</a> </li>" >> index.html
   if (-s gomo.xml) echo "<li> <a href='gomo.xml'>GOMO output as XML</a> </li>" >> index.html
-  if (-s gomo.xsl) echo "<li> <a href='gomo.xsl'>XSLT Stylsheet for converting GOMO XML to HTML.</a> </li>" >> index.html
   set i = 1
   foreach ama_file ($ama_files)
     set db = $dbs[$i]; @ i++

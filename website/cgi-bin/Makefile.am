@@ -35,7 +35,7 @@ MEME_FILES = \
   get_db_list.pl \
   glam2.pl \
   glam2scan.pl \
-	meme_request.pl \
+  meme_request.pl \
   metameme.pl \
   mhmm_process_request.pl \
   nph-endpointtest.pl \
@@ -47,7 +47,13 @@ MEME_FILES = \
   OpalTypes.pm.in \
   submit-verify.pl \
   tomtom.pl \
-  Utils.pm.in
+  tomtom_request.pl
+
+MEME_TEMPLATES = \
+  db_list_view.tmpl \
+  job_status.tmpl \
+  tomtom.tmpl \
+  tomtom_verify.tmpl
 
 MEME_CGI = \
   fimo.cgi \
@@ -55,7 +61,7 @@ MEME_CGI = \
   mast.cgi \
   mcast.cgi \
   meme.cgi \
-	meme_request.cgi \
+  meme_request.cgi \
   get_db_list.cgi \
   glam2.cgi\
   glam2scan.cgi \
@@ -70,11 +76,12 @@ MEME_CGI = \
   querystatus.cgi \
   submit-verify.cgi \
   tomtom.cgi \
-  Utils.pm
+  tomtom_request.cgi
 
-if WEBSITE
+#if WEBSITE
 memecgi_SCRIPTS = $(MEME_CGI)
-endif
+memecgi_DATA = $(MEME_TEMPLATES)
+#endif
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -96,4 +103,4 @@ endif
 CLEANFILES = $(MEME_CGI)
 
 # These files should be included in the distribution.
-EXTRA_DIST = $(MEME_FILES)
+EXTRA_DIST = $(MEME_FILES) $(MEME_TEMPLATES)

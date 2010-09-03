@@ -31,6 +31,7 @@
 #include <unistd.h>
 #include <math.h>
 #include <ctype.h>
+#include <sys/wait.h>
 
 #include "macros.h"
 #include "matrix.h"
@@ -184,10 +185,15 @@ void CL_create2(
     if (result == 0 
         && S_ISREG (file_status.st_mode) 
         && access(CONVERT_PATH, X_OK) == 0) {
+      int ret;
       int cmd_len = strlen(CONVERT_PATH) + 1 + 2*strlen(epspath) + 2;
       char *cmd = (char*)mymalloc(sizeof(char)*cmd_len);
       sprintf(cmd, "%s %s %s.png", CONVERT_PATH, epspath, path);
-      system(cmd);
+      ret = system(cmd);
+
+      if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+        fprintf(stderr, "Warning: conversion to png format failed. Please check that Imagemagick is installed.\n");
+      }
       myfree(cmd);
     }
   }
@@ -1075,17 +1081,27 @@ int F_exists(const char *name) {
 /*.......................................................................*/
 
 void F_rmdir(char* dir, char* mode) {
+  int ret;
   char cmdline[500];
   sprintf(cmdline, "rm %s %s",mode,dir);
-  system(cmdline);
+  ret = system(cmdline);
+
+  if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+    fprintf(stderr, "Warning: failed to remove directory (%s).\n", dir);
+  }
 }
 
 /*.......................................................................*/
 
 void F_mkdir(char* dir, char* mode) {
+  int ret;
   char cmdline[500];
   sprintf(cmdline, "mkdir %s %s",mode,dir);
-  system(cmdline);
+  ret = system(cmdline);
+
+  if (!(WIFEXITED(ret) && WEXITSTATUS(ret) == 0)) {
+    fprintf(stderr, "Warning: failed to make directory (%s).\n", dir);
+  }
 }
 
 /*.......................................................................*/

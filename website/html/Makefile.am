@@ -21,6 +21,7 @@ memehtmldir = $(WEBDIR)
 
 MEME_FILES = \
   alternates.html \
+  canvas-test.html \
   check-submission-form.js \
   cisml.css \
   cisml.pattern.html.xsl \
@@ -60,11 +61,13 @@ MEME_FILES = \
   sample.database \
   sample.query \
   search.js \
-	selectdb.js \
+  selectdb.js \
+  site.css \
   $(TAIL) \
   template-css.js \
   template-header.js \
   tomtom-intro.html \
+  tomtom.js \
   validate.js
 
 MEME_IN_FILES = \

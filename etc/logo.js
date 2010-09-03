@@ -76,7 +76,12 @@
       var red = "rgb(204,0,0)";
       var blue = "rgb(0,0,204)";
       var orange = "rgb(255,179,0)";
-      var green = "rgb(0,127,0)";
+      var green = "rgb(0,128,0)";
+      var yellow = "rgb(255,255,0)";
+      var purple = "rgb(204,0,204)";
+      var magenta = "rgb(255,0,255)";
+      var pink = "rgb(255,204,204)";
+      var turquoise = "rgb(51,230,204)";
       if (alph_index < 0 || alph_index >= this.letter_count) {
         throw "BAD_ALPHABET_INDEX";
       }
@@ -109,18 +114,18 @@
             return green;
           case "D":
           case "E":
-            return "magenta";
+            return magenta;
           case "K":
           case "R":
             return red;
           case "H":
-            return "pink";
+            return pink;
           case "G":
             return orange;
           case "P":
-            return "yellow";
+            return yellow;
           case "Y":
-            return "turquoise";
+            return turquoise;
         }
       }
       return "black";
@@ -205,11 +210,14 @@
     //======================================================================
     // start Pspm object
     //======================================================================
-    function Pspm(pssm) {
+    function Pspm(pssm, name) {
       //variable prototype
       this.alph_length = 0;
       this.motif_length = 0;
       this.pspm = new Array();
+      this.name = (typeof name == "string" ? name : "");
+      this.nsites = 0;
+      this.evalue = 0;
       //function prototype
       this.copy = Pspm_copy;
       this.reverse_complement = Pspm_reverse_complement;
@@ -219,7 +227,7 @@
       this.get_alph_length = Pspm_get_alph_length;
       this.toString = Pspm_to_string;
       //construct
-      var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)\s+/;
+      var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)(\s+nsites=\s+(\S+))?(\s+E=\s+(\S+))?\s*/;
       var is_prob = /^((1(\.0+)?)|(0(\.\d+)?))$/;
       var is_empty = /^\s*$/;
       var lines = pssm.split(/\s*\n\s*/);
@@ -240,6 +248,8 @@
             read_pssm = true;
             this.alph_length = (+header_match[1]);
             this.motif_length = (+header_match[2]);
+            if (header_match[4]) this.nsites = parseFloat(header_match[4]);//not always an integer
+            if (header_match[6]) this.evalue = parseFloat(header_match[6]);
             this.pspm = new Array(this.motif_length);
           }
           continue;
@@ -356,11 +366,18 @@
         if (row[i] == 0) continue;
         H -= (row[i] * (Math.log(row[i]) / Math.LN2));
       }
+      return alphabet.get_ic() - H;
+    }
+
+    function Pspm_get_error(alphabet) {
+      var asize;
+      if (this.nsites == 0) return 0;
       if (alphabet.is_nucleotide()) {
-        return 2 - H;
+        asize = 4;
       } else {
-        return (Math.log(20)/Math.LN2) - H;
+        asize = 20;
       }
+      return (asize-1) / (2 * Math.log(2)*this.nsites);
     }
 
     function Pspm_get_motif_length() {
@@ -385,66 +402,243 @@
     //======================================================================
     // end Pspm object
     //======================================================================
+    
+    //======================================================================
+    // start Logo object
+    //======================================================================
+    function Logo(alphabet, fine_text) {
+      this.alphabet = alphabet;
+      this.fine_text = fine_text;
+      this.pspm_list = [];
+      this.pspm_column = [];
+      this.rows = 0;
+      this.columns = 0;
+
+      //functions
+      this.add_pspm = Logo_add_pspm;
+      this.get_columns = Logo_get_columns;
+      this.get_rows = Logo_get_rows;
+      this.get_pspm = Logo_get_pspm;
+      this.get_offset = Logo_get_offset;
+    }
+
+    function Logo_add_pspm(pspm, column) {
+      if (column === undefined) column = 0;
+      else if (column < 0) throw "COLUMN_OUT_OF_BOUNDS";
+      this.pspm_list[this.rows] = pspm;
+      this.pspm_column[this.rows] = column;
+      this.rows++;
+      var col = column + pspm.get_motif_length();
+      if (col > this.columns) this.columns = col;
+    }
+
+    function Logo_get_columns() {
+      return this.columns;
+    }
+
+    function Logo_get_rows() {
+      return this.rows;
+    }
+
+    function Logo_get_pspm(row_index) {
+      if (row_index < 0 || row_index >= this.rows) throw "INDEX_OUT_OF_BOUNDS";
+      return this.pspm_list[row_index];
+    }
+
+    function Logo_get_offset(row_index) {
+      if (row_index < 0 || row_index >= this.rows) throw "INDEX_OUT_OF_BOUNDS";
+      return this.pspm_column[row_index];
+    }
 
     //======================================================================
-    // start TextMetrics
+    // end Logo object
     //======================================================================
-    function TextMetrics(ctx, canvas_width, canvas_height, letter) {
+
+    //======================================================================
+    // start RasterizedAlphabet
+    //======================================================================
+
+    // Rasterize Alphabet
+    // 1) Measure width of text at default font for all symbols in alphabet
+    // 2) sort in width ascending
+    // 3) Drop the top and bottom 10% (designed to ignore outliers like 'W' and 'I')
+    // 4) Calculate the average as the maximum scaling factor (designed to stop I becoming a rectangular blob).
+    // 5) Assume scale of zero would result in width of zero, interpolate scale required to make perfect width font
+    // 6) Draw text onto temp canvas at calculated scale
+    // 7) Find bounds of drawn text
+    // 8) Paint on to another canvas at the desired height (but only scaling width to fit if larger).
+    function RasterizedAlphabet(alphabet, font, target_width) {
       //variable prototypes
-      this.ascent = 0;
-      this.descent = 0;
-      this.width = 0;
+      this.lookup = []; //a map of letter to index
+      this.rasters = []; //a list of rasters
+      this.dimensions = []; //a list of dimensions
+
       //function prototypes
-      this.get_height = TextMetrics_get_height;
+      this.draw = RasterizedAlphabet_draw;
+
       //construct
-      var baseline = Math.round(canvas_height/2);
-      ctx.clearRect(0, 0, canvas_width, canvas_height);
-      ctx.fillText(letter, 0, baseline);
-      var data = ctx.getImageData(0, 0, canvas_width, canvas_height).data;
-      var r = 0, c = 0;
-      var start_line = -1, finish_line = -1;
-      // Find the first line with a non-white pixel
-      for(r = 0; r <= baseline; r++) {
-        for(c = 0; c < canvas_width; c++) {
-          if(data[r * canvas_width * 4 + c * 4 + 3]) {
-            start_line = r;
+      var default_size = 60; // size of square to assume as the default width
+      var safety_pad = 20; // pixels to pad around so we don't miss the edges
+      // create a canvas to do our rasterizing on
+      var canvas = document.createElement("canvas");
+      // assume the default font would fit in a canvas of 100 by 100
+      canvas.width = default_size + 2 * safety_pad;
+      canvas.height = default_size + 2 * safety_pad;
+      // check for canvas support before attempting anything
+      if (!canvas.getContext) throw "NO_CANVAS_SUPPORT";
+      var ctx = canvas.getContext('2d');
+      // check for html5 text drawing support
+      if (!supports_text(ctx)) throw "NO_CANVAS_TEXT_SUPPORT";
+      // calculate the middle
+      var middle = Math.round(canvas.width / 2);
+      // calculate the baseline
+      var baseline = Math.round(canvas.height - safety_pad);
+      // list of widths
+      var widths = [];
+      var count = 0;
+      var letters = [];
+      //now measure each letter in the alphabet
+      for (var i = 0; i < alphabet.get_size(); ++i) {
+        if (alphabet.is_ambig(i)) continue; //skip ambigs as they're never rendered
+        var letter = alphabet.get_letter(i);
+        letters.push(letter);
+        var pos = count++;
+        this.lookup[letter] = pos;
+        //clear the canvas
+        canvas.width = canvas.width;
+        // get the context and prepare to draw our width test
+        var ctx = canvas.getContext('2d');
+        ctx.font = font;
+        ctx.fillStyle = alphabet.get_colour(i);
+        ctx.textAlign = "center";
+        ctx.translate(middle, baseline);
+        // draw the test text
+        ctx.fillText(letter, 0, 0);
+        //measure
+        var size = RasterizedAlphabet_measure(ctx, canvas.width, canvas.height);
+        if (size.width == 0) throw "INVISIBLE_LETTER"; //maybe the fill was white on white?
+        widths.push(size.width);
+        this.dimensions[pos] = size;
+      }
+      //sort the widths
+      widths.sort(function(a,b) {return a - b;});
+      //drop 10% of the items off each end
+      var tenpercent = Math.floor(widths.length / 10);
+      for (var i = 0; i < tenpercent; ++i) {
+        widths.pop();
+        widths.shift();
+      }
+      //calculate average width
+      var avg_width = 0;
+      for (var i = 0; i < widths.length; ++i) avg_width += widths[i];
+      avg_width /= widths.length;
+      // calculate scales
+      for (var i = 0; i < this.dimensions.length; ++i) {
+        var size = this.dimensions[i];
+        // calculate scale
+        var scale = target_width / Math.max(avg_width, size.width);
+        // estimate scaled height
+        var target_height = size.height * scale;
+        // create an approprately sized canvas
+        var raster = document.createElement("canvas");
+        raster.width = target_width; // if it goes over the edge too bad...
+        raster.height = target_height + safety_pad * 2;
+        // calculate the middle
+        middle = Math.round(raster.width / 2);
+        // calculate the baseline
+        baseline = Math.round(raster.height - safety_pad);
+        // get the context and prepare to draw the rasterized text
+        ctx = raster.getContext('2d');
+        ctx.font = font;
+        ctx.fillStyle = alphabet.get_colour(i);
+        ctx.textAlign = "center";
+        ctx.translate(middle, baseline);
+        ctx.save();
+        ctx.scale(scale, scale);
+        // draw the rasterized text
+        ctx.fillText(letters[i], 0, 0);
+        ctx.restore();
+        this.rasters[i] = raster;
+        this.dimensions[i] = RasterizedAlphabet_measure(ctx, raster.width, raster.height);
+      }
+    }
+
+    function RasterizedAlphabet_measure(ctx, cwidth, cheight) {
+      var data = ctx.getImageData(0, 0, cwidth, cheight).data;
+      var r = 0, c = 0;// r: row, c: column
+      var top_line = -1, bottom_line = -1, left_line = -1, right_line = -1;
+      var txt_width = 0, txt_height = 0;
+      // Find the top-most line with a non-white pixel
+      for (r = 0; r < cheight; r++) {
+        for (c = 0; c < cwidth; c++) {
+          if (data[r * cwidth * 4 + c * 4 + 3]) {
+            top_line = r;
             break;
           }
         }
-        if (start_line != -1) break;
+        if (top_line != -1) break;
       }
-      if (start_line == -1) throw "LETTER_INVISIBLE";
       
       //find the last line with a non-white pixel
-      for (r = canvas_height-1; r >= start_line; r--) {
-        for(c = 0; c < canvas_width; c++) {
-          if(data[r * canvas_width * 4 + c * 4 + 3]) {
-            finish_line = r;
+      if (top_line != -1) {
+        for (r = cheight-1; r >= top_line; r--) {
+          for(c = 0; c < cwidth; c++) {
+            if(data[r * cwidth * 4 + c * 4 + 3]) {
+              bottom_line = r;
+              break;
+            }
+          }
+          if (bottom_line != -1) break;
+        }
+        txt_height = bottom_line - top_line + 1;
+      }
+
+      // Find the left-most line with a non-white pixel
+      for (c = 0; c < cwidth; c++) {
+        for (r = 0; r < cheight; r++) {
+          if (data[r * cwidth * 4 + c * 4 + 3]) {
+            left_line = c;
             break;
           }
         }
-        if (finish_line != -1) break;
+        if (left_line != -1) break;
       }
-      ctx.clearRect(0, 0, canvas_width, canvas_height);
-      this.ascent = baseline - start_line;
-      this.descent = (finish_line > baseline ? finish_line - baseline : 0);
-      this.width = ctx.measureText(letter).width;
+
+      //find the right most line with a non-white pixel
+      if (left_line != -1) {
+        for (c = cwidth-1; c >= left_line; c--) {
+          for(r = 0; r < cheight; r++) {
+            if(data[r * cwidth * 4 + c * 4 + 3]) {
+              right_line = c;
+              break;
+            }
+          }
+          if (right_line != -1) break;
+        }
+        txt_width = right_line - left_line + 1;
+      }
+
+      //return the bounds
+      return {bound_top: top_line, bound_bottom: bottom_line, bound_left: left_line, bound_right: right_line, width: txt_width, height: txt_height};
     }
 
-    function TextMetrics_get_height() {
-      return this.ascent + this.descent;
+    function RasterizedAlphabet_draw(ctx, letter, dx, dy, dWidth, dHeight) {
+      var index = this.lookup[letter];
+      var raster = this.rasters[index];
+      var size = this.dimensions[index];
+      ctx.drawImage(raster, 0, size.bound_top -1, raster.width, size.height+1, dx, dy, dWidth, dHeight);
     }
 
     //======================================================================
-    // end TextMetrics
+    // end RasterizedAlphabet
     //======================================================================
 
     //======================================================================
     // start LogoMetrics object
     //======================================================================
 
-    function LogoMetrics(ctx, canvas_width, canvas_height, alphabet, positions, use_preferred_and_scale) {
-      if (use_preferred_and_scale === undefined) use_preferred_and_scale = false;
+    function LogoMetrics(ctx, canvas_width, canvas_height, logo_columns, logo_rows, allow_space_for_names) {
+      if (allow_space_for_names === undefined) allow_space_for_names = false;
       //variable prototypes
       this.canvas_width = canvas_width;
       this.canvas_height = canvas_height;
@@ -454,31 +648,35 @@
       this.pad_left = 10;
       this.pad_right = 5;
       this.pad_bottom = 0;
+      this.pad_middle = 20;
+      this.name_height = 14;
+      this.name_font = "bold " + this.name_height + "px Times, sans-serif";
+      this.name_spacer = 0;
       this.y_label = "bits"
-      this.y_label_height = 11;
-      this.y_label_font = "bold " + this.y_label_height + "px sans-serif";
+      this.y_label_height = 12;
+      this.y_label_font = "bold " + this.y_label_height + "px Helvetica, sans-serif";
       this.y_label_spacer = 3;
       this.y_num_height = 12;
       this.y_num_width = 0;
-      this.y_num_font = "bold " + this.y_num_height + "px sans-serif";
+      this.y_num_font = "bold " + this.y_num_height + "px Helvetica, sans-serif";
       this.y_tic_width = 5;
       this.stack_pad_left = 0;
-      this.stack_preferred_width = 25;
-      this.stack_preferred_height = 200;
-      this.stack_font = "bold 20px sans-serif";
-      this.stack_height = 0;
-      this.stack_width = 0;
-      this.stacks_pad_right = 10;
+      this.stack_font = "bold 25px Helvetica, sans-serif";
+      this.stack_height = 90;
+      this.stack_width = 26;
+      this.stacks_pad_right = 5;
       this.x_num_above = 2;
-      this.x_num_height = 14;
+      this.x_num_height = 12;
       this.x_num_width = 0;
-      this.x_num_font = "bold " + this.x_num_height + "px sans-serif";
-      this.fine_txt_height = 7;
+      this.x_num_font = "bold " + this.x_num_height + "px Helvetica, sans-serif";
+      this.fine_txt_height = 6;
       this.fine_txt_above = 2;
-      this.fine_txt_font = "italic " + this.fine_txt_height + "px sans-serif";
+      this.fine_txt_font = "normal " + this.fine_txt_height + "px Helvetica, sans-serif";
       this.letter_metrics = new Array();
+      this.summed_width = 0;
+      this.summed_height = 0;
       //function prototypes
-      this.get_letter_metrics = LogoMetrics_get_letter_metrics;
+      //none
       //calculate the width of the y axis numbers
       ctx.font = this.y_num_font;
       for (var i = 0; i <= 2; i++) {
@@ -486,53 +684,69 @@
       }
       //calculate the width of the x axis numbers (but they are rotated so it becomes height)
       ctx.font = this.x_num_font;
-      for (var i = 1; i <= positions; i++) {
+      for (var i = 1; i <= logo_columns; i++) {
         this.x_num_width = Math.max(this.x_num_width, ctx.measureText("" + i).width);
       }
-      //calculate how much vertical space is left over for drawing the stack
-      var extra_height = this.pad_bottom + this.fine_txt_height + this.fine_txt_above + 
-          Math.max(this.y_num_height/2,
-            this.fine_txt_height + this.fine_txt_above + this.x_num_height + this.x_num_above) +
-          this.pad_top + this.y_num_height/2;
-      if (use_preferred_and_scale) {
-        this.stack_height = this.stack_preferred_height;
-        this.scale_y = this.canvas_height / (extra_height + this.stack_height);
+      
+      //calculate how much vertical space we want to draw this
+      //first we add the padding at the top and bottom since that's always there
+      this.summed_height += this.pad_top + this.pad_bottom;
+      //all except the last row have the same amount of space allocated to them
+      if (logo_rows > 1) {
+        var row_height = this.stack_height + this.pad_middle;
+        if (allow_space_for_names) {
+          row_height += this.name_height;
+          //the label is allowed to overlap into the spacer
+          row_height += Math.max(this.y_num_height/2, this.name_spacer); 
+          //the label is allowed to overlap the space used by the other label
+          row_height += Math.max(this.y_num_height/2, this.x_num_height + this.x_num_above); 
+        } else {
+          row_height += this.y_num_height/2; 
+          //the label is allowed to overlap the space used by the other label
+          row_height += Math.max(this.y_num_height/2, this.x_num_height + this.x_num_above); 
+        }
+        this.summed_height += row_height * (logo_rows - 1);
+      }
+      //the last row has the name and fine text below it but no padding
+      this.summed_height += this.stack_height + this.y_num_height/2;
+      if (allow_space_for_names) {
+        this.summed_height += this.fine_txt_height + this.fine_txt_above + this.name_height;
+        this.summed_height += Math.max(this.y_num_height/2, this.x_num_height + this.x_num_above + this.name_spacer);
       } else {
-        this.stack_height = this.canvas_height - extra_height;
+        this.summed_height += Math.max(this.y_num_height/2, this.x_num_height + this.x_num_above + this.fine_txt_height + this.fine_txt_above);
       }
-      if (this.stack_height <= 0) {
-        throw "TOO_SMALL_FOR_STACK";
-      }
-      //calculate how much horizontal space is left over for drawing the stack
-      var extra_width = this.pad_left + this.y_label_height + this.y_label_spacer + 
-          this.y_num_width + this.y_tic_width + this.stacks_pad_right + this.pad_right;
-      if (use_preferred_and_scale) {
-        this.stack_width = this.stack_preferred_width;
-        this.scale_x = this.canvas_width / (extra_width + (this.stack_width * positions));
-      } else {
-        this.stack_width = ((this.canvas_width - extra_width) / positions) - this.stack_pad_left;
-      }
-      //calculate the height of the letters, used for scaling
-      ctx.font = this.stack_font;
-      for (var i = 0; i < alphabet.get_size(); i++) {
-        if (alphabet.is_ambig(i)) continue;
-        this.letter_metrics[alphabet.get_letter(i)] =
-            new TextMetrics(ctx, canvas_width, canvas_height, alphabet.get_letter(i));
-      }
-    }
 
-    function LogoMetrics_get_letter_metrics(letter) {
-      var metrics = this.letter_metrics[letter];
-      if (metrics == null) {
-        throw "LETTER_NOT_CALCULATED";
+      //calculate how much horizontal space we want to draw this
+      //first add the padding at the left and right since that's always there
+      this.summed_width += this.pad_left + this.pad_right;
+      //add on the space for the y-axis label
+      this.summed_width += this.y_label_height + this.y_label_spacer;
+      //add on the space for the y-axis
+      this.summed_width += this.y_num_width + this.y_tic_width;
+      //add on the space for the stacks
+      this.summed_width += (this.stack_pad_left + this.stack_width) * logo_columns;
+      //add on the padding after the stacks (an offset from the fine text)
+      this.summed_width += this.stacks_pad_right;
+
+      //calculate scaling factors
+      this.scale_y = this.canvas_height / this.summed_height;
+      this.scale_x = this.canvas_width / this.summed_width;
+
+      //maintain aspect ratio
+      if (this.scale_y > this.scale_x) {
+        this.scale_y = this.scale_x;
+      } else {
+        this.scale_x = this.scale_y;
       }
-      return metrics;
+
+
     }
 
     //======================================================================
     // end LogoMetrics object
     //======================================================================
-    
+
+
     //found this trick at http://talideon.com/weblog/2005/02/detecting-broken-images-js.cfm
     function image_ok(img) {
       // During the onload event, IE correctly identifies any images that
@@ -541,14 +755,12 @@
       if (!img.complete) {
         return false;
       }
-
       // However, they do have two very useful properties: naturalWidth and
       // naturalHeight. These give the true size of the image. If it failed
       // to load, either of these should be zero.
       if (typeof img.naturalWidth != "undefined" && img.naturalWidth == 0) {
         return false;
       }
-
       // No other way of checking: assume it's ok.
       return true;
     }
@@ -562,11 +774,9 @@
     //draws the scale, returns the width
     function draw_scale(ctx, metrics, alphabet_ic) {
       var tic_height = metrics.stack_height / alphabet_ic;
-
       ctx.save();
-
+      ctx.lineWidth = 1.5;
       ctx.translate(metrics.y_label_height, metrics.y_num_height/2);
-
       //draw the axis label
       ctx.save();
       ctx.font = metrics.y_label_font;
@@ -585,7 +795,7 @@
       ctx.translate(0, metrics.stack_height);
       ctx.font = metrics.y_num_font;
       ctx.textAlign = "right";
-      ctx.textBaseline = "middle"
+      ctx.textBaseline = "middle";
       for (var i = 0; i <= alphabet_ic; i++) {
         //draw the number
         ctx.fillText("" + i, 0, 0);
@@ -612,7 +822,7 @@
     function draw_stack_num(ctx, metrics, row_index) {
       ctx.save();
       ctx.font = metrics.x_num_font;
-      ctx.translate(0, metrics.stack_height + metrics.x_num_above);
+      ctx.translate(metrics.stack_width / 2, metrics.stack_height + metrics.x_num_above);
       ctx.save();
       ctx.rotate(-(Math.PI / 2));
       ctx.textBaseline = "middle"
@@ -622,9 +832,39 @@
       ctx.restore();
     }
 
+    function draw_stack(ctx, metrics, symbols, raster) {
+      var preferred_pad = 0;
+      var sym_min = 5;
+
+      ctx.save();//1
+      ctx.translate(0, metrics.stack_height);
+      for (var i in symbols) {
+        //exclude inherited properties and undefined properties
+        if (!symbols.hasOwnProperty(i) || symbols[i] === undefined) continue;
+        
+        var sym = symbols[i];
+        var sym_height = metrics.stack_height * sym.get_scale();
+        
+        var pad = preferred_pad;
+        if (sym_height - pad < sym_min) {
+          pad = Math.min(pad, Math.max(0, sym_height - sym_min));
+        }
+        sym_height -= pad;
+
+        //translate to the correct position
+        ctx.translate(0, -(pad/2 + sym_height));
+        //draw
+        raster.draw(ctx, sym.get_symbol(), 0, 0, metrics.stack_width, sym_height);
+        //translate past the padding
+        ctx.translate(0, -(pad/2));
+      }
+      ctx.restore();//1
+    }
+
     //draws a stack of symbols
-    function draw_stack(ctx, metrics, symbols) {
+    function draw_stack_old(ctx, metrics, symbols) {
       var lpad = 2;
+      var sym_min = 5;
       var pos = metrics.stack_height;
       for (var i in symbols) {
         //exclude inherited properties and undefined properties
@@ -637,28 +877,178 @@
         if (sym_height >= 1) {
           //it's better to see the letter than to pad it
           var pad = lpad;
-          if (sym_height - pad < 5) {
-            pad = Math.max(0, sym_height - 5);
+          if (sym_height - pad < sym_min) {
+            pad = Math.min(pad, Math.max(0, sym_height - sym_min));
           }
-          //draw letter
-          ctx.save();
+          //move to the correct drawing position
+          ctx.save();//s1
           ctx.translate(0, pos);
+          //create a clipping rectangle to ensure the letter doesn't overlap when it's distorted
+          ctx.save();//s2
+          //ctx.beginPath(); //disabled clipping because after the improvements in the text metrics it looks better without
+          //ctx.moveTo(-metrics.stack_width/2,0);
+          //ctx.lineTo(metrics.stack_width/2, 0);
+          //ctx.lineTo(metrics.stack_width/2, -sym_height);
+          //ctx.lineTo(-metrics.stack_width/2, -sym_height);
+          //ctx.lineTo(-metrics.stack_width/2,0);
+          //ctx.clip();
+          //now draw
           ctx.translate(0, -(pad/2));
+          ctx.translate(0, -letter.get_descent(sym_height - pad));
           ctx.fillStyle = sym.get_colour();
           ctx.textAlign = "center";
-          ctx.save();
-          ctx.scale(metrics.stack_width/letter.width, (sym_height - pad)/letter.get_height());
-          ctx.translate(0, -letter.descent);
+          ctx.save();//s3
+          ctx.scale(letter.wscale, letter.get_hscale(sym_height - pad));
           ctx.fillText(sym.get_symbol(), 0, 0);
-          ctx.restore();
-          ctx.restore();
+          ctx.restore();//s3
+
+          ctx.restore();//s2
+          ctx.restore();//s1
         }
 
         pos = pos - sym_height;
       }
     }
 
-    function draw_logo(pspm, alphabet, fine_txt, image_id) {
+    function draw_logo_on_canvas(logo, canvas, show_names, scale) {
+      var draw_name = (typeof show_names == "boolean" ? show_names : (logo.get_rows() > 1));
+      var cwidth = canvas.width;
+      var cheight = canvas.height;
+      //need a minimum 46 x 120 canvas to draw the font size checks on
+      if (canvas.width < 46) canvas.width = 46;
+      if (canvas.height < 120) canvas.height = 120;
+      var ctx = canvas.getContext('2d');
+      //assume that the user wants the canvas scaled equally so calculate what the best width for this image should be
+      var metrics = new LogoMetrics(ctx, canvas.width, canvas.height, logo.get_columns(), logo.get_rows(), draw_name);
+      ctx.save();//s1
+      if (typeof scale == "number") {
+        //resize the canvas to fit the scaled logo
+        cwidth = metrics.summed_width * scale;
+        cheight = metrics.summed_height * scale;
+      } else {
+        if (cwidth == 0 || cheight == 0 || scale == 0) {
+          throw "CANVAS_MUST_HAVE_DIMENSIONS";
+        }
+        scale = Math.min(cwidth / metrics.summed_width, cheight / metrics.summed_height);
+      }
+      var raster = new RasterizedAlphabet(logo.alphabet, metrics.stack_font, metrics.stack_width * scale * 2);
+      if (cwidth != canvas.width || cheight != canvas.height) {
+        canvas.width = cwidth;
+        canvas.height = cheight;
+        //as the canvas has been resized the context is now out of date
+        ctx = canvas.getContext('2d');
+      }
+      ctx.scale(scale, scale);
+      ctx.save();//s2
+      ctx.save();//s7
+      //create margin
+      ctx.translate(metrics.pad_left, metrics.pad_top);
+      for (var pspm_i = 0; pspm_i < logo.get_rows(); ++pspm_i) {
+        var pspm = logo.get_pspm(pspm_i);
+        var offset = logo.get_offset(pspm_i);
+        //optionally draw name if this isn't the last row or is the only row 
+        if (draw_name && (logo.get_rows() == 1 || pspm_i != (logo.get_rows()-1))) {
+          ctx.save();//s4
+          ctx.translate(metrics.summed_width/2, metrics.name_height);
+          ctx.font = metrics.name_font;
+          ctx.textAlign = "center";
+          ctx.fillText(pspm.name, 0, 0);
+          ctx.restore();//s4
+          ctx.translate(0, metrics.name_height + Math.min(0, metrics.name_spacer - metrics.y_num_height/2));
+        }
+        //draw scale
+        draw_scale(ctx, metrics, logo.alphabet.get_ic());
+        ctx.save();//s5
+        //translate across past the scale
+        ctx.translate(metrics.y_label_height + metrics.y_label_spacer + 
+            metrics.y_num_width + metrics.y_tic_width, 0);
+        //draw letters
+        ctx.translate(0, metrics.y_num_height / 2);
+        for (var col_index = 0; col_index < logo.get_columns(); col_index++) {
+          ctx.translate(metrics.stack_pad_left,0);
+          if (col_index >= offset && col_index < (offset + pspm.get_motif_length())) {
+            var motif_position = col_index - offset;
+            draw_stack_num(ctx, metrics, motif_position);
+            draw_stack(ctx, metrics, pspm.get_stack(motif_position, logo.alphabet), raster);
+          }
+          ctx.translate(metrics.stack_width, 0);
+        }
+        ctx.restore();//s5
+        ////optionally draw name if this is the last row but isn't the only row 
+        if (draw_name && (logo.get_rows() != 1 && pspm_i == (logo.get_rows()-1))) {
+          //translate vertically past the stack and axis's        
+          ctx.translate(0, metrics.y_num_height/2 + metrics.stack_height + 
+              Math.max(metrics.y_num_height/2, metrics.x_num_above + metrics.x_num_width + metrics.name_spacer));
+
+          ctx.save();//s6
+          ctx.translate(metrics.summed_width/2, metrics.name_height);
+          ctx.font = metrics.name_font;
+          ctx.textAlign = "center";
+          ctx.fillText(pspm.name, 0, 0);
+          ctx.restore();//s6
+          ctx.translate(0, metrics.name_height);
+        } else {
+          //translate vertically past the stack and axis's        
+          ctx.translate(0, metrics.y_num_height/2 + metrics.stack_height + Math.max(metrics.y_num_height/2, metrics.x_num_above + metrics.x_num_width));
+        }
+        //if not the last row then add middle padding
+        if (pspm_i != (logo.get_rows() -1)) {
+          ctx.translate(0, metrics.pad_middle);
+        }
+      }
+      ctx.restore();//s7
+      ctx.translate(metrics.summed_width - metrics.pad_right, metrics.summed_height - metrics.pad_bottom);
+      ctx.font = metrics.fine_txt_font;
+      ctx.textAlign = "right";
+      ctx.fillText(logo.fine_text, 0,0);
+      ctx.restore();//s2
+      ctx.restore();//s1
+    }
+
+    function create_canvas(c_width, c_height, c_id, c_title, c_display) {
+      var canvas = document.createElement("canvas");
+      //check for canvas support before attempting anything
+      if (!canvas.getContext) return null;
+      var ctx = canvas.getContext('2d');
+      //check for html5 text drawing support
+      if (!supports_text(ctx)) return null;
+      //size the canvas
+      canvas.width = c_width;
+      canvas.height = c_height;
+      canvas.id = c_id;
+      canvas.title = c_title;
+      canvas.style.display = c_display;
+      return canvas;
+    }
+
+    function logo_1(alphabet, fine_text, pspm) {
+      var logo = new Logo(alphabet, fine_text);
+      logo.add_pspm(pspm);
+      return logo;
+    }
+    
+    function logo_2(alphabet, fine_text, target, query, query_offset) {
+      var logo = new Logo(alphabet, fine_text);
+      if (query_offset < 0) {
+        logo.add_pspm(target, -query_offset);
+        logo.add_pspm(query);
+      } else {
+        logo.add_pspm(target);
+        logo.add_pspm(query, query_offset);
+      }      
+      return logo;
+    }
+
+    /*
+     * Specifies an alternate source for an image.
+     * If the image with the image_id specified has
+     * not loaded then a generated logo will be used 
+     * to replace it.
+     *
+     * Note that the image must either have dimensions
+     * or a scale must be set.
+     */
+    function alternate_logo(logo, image_id, scale) {
       var image = document.getElementById(image_id);
       if (!image) {
         alert("Can't find specified image id (" +  image_id + ")");
@@ -666,49 +1056,32 @@
       }
       //if the image has loaded then there is no reason to use the canvas
       if (image_ok(image)) return;
-      //the image has failed to load so replace it with a canvas if we can
-      var canvas = document.createElement("canvas");
-      //check for canvas support before attempting anything
-      if (!canvas.getContext) return;
-      var ctx = canvas.getContext('2d');
-      //check for html5 text drawing support
-      if (!supports_text(ctx)) return;
-      //size the canvas the same as the image (this means I'll have to set it in html)
-      canvas.width = image.width;
-      canvas.height = image.height;
-      canvas.id = image.id;
-      canvas.alt = image.alt;
-      canvas.style.display = image.style.display;
+      //the image has failed to load so replace it with a canvas if we can.
+      var canvas = create_canvas(image.width, image.height, image_id, image.title, image.style.display);
+      if (canvas == null) return;
+      //draw the logo on the canvas
+      draw_logo_on_canvas(logo, canvas, undefined, scale);
       //replace the image with the canvas
       image.parentNode.replaceChild(canvas, image);
-      //assume that the user wants the canvas scaled equally so calculate what the best width for this image should be
-      var metrics = new LogoMetrics(ctx, canvas.width, canvas.height, alphabet, pspm.get_motif_length(), true);
-      ctx.save();
-      ctx.scale(metrics.scale_x, metrics.scale_y);
-      ctx.save();
-      //create margin
-      ctx.translate(metrics.pad_left, metrics.pad_top);
-      //draw scale
-      draw_scale(ctx, metrics, alphabet.get_ic());
-      ctx.translate(metrics.y_label_height + metrics.y_label_spacer + 
-          metrics.y_num_width + metrics.y_tic_width, 0);
-      //draw letters
-      ctx.font = metrics.stack_font;
-      ctx.translate(metrics.stack_width/2, metrics.y_num_height / 2);
-      for (var row_index = 0; row_index < pspm.get_motif_length(); row_index++) {
-        ctx.translate(metrics.stack_pad_left,0);
-        draw_stack_num(ctx, metrics, row_index);
-        draw_stack(ctx, metrics, pspm.get_stack(row_index, alphabet));
-        ctx.translate(metrics.stack_width, 0);
+    }
+
+    /*
+     * Specifes that the element with the specified id
+     * should be replaced with a generated logo.
+     */
+    function replace_logo(logo, replace_id, scale, title_txt, display_style) {
+      var element = document.getElementById(replace_id);
+      if (!replace_id) {
+        alert("Can't find specified id (" + replace_id + ")");
+        return;
       }
-      ctx.translate(metrics.stacks_pad_right - metrics.stack_width/2, metrics.stack_height +
-          metrics.x_num_above + metrics.x_num_width + 
-          metrics.fine_txt_above + metrics.fine_txt_height);
-      ctx.font = metrics.fine_txt_font;
-      ctx.textAlign = "right";
-      ctx.fillText(fine_txt, 0,0);
-      ctx.restore();
-      ctx.restore();
+      //found the element!
+      var canvas = create_canvas(50, 120, replace_id, title_txt, display_style);
+      if (canvas == null) return;
+      //draw the logo on the canvas
+      draw_logo_on_canvas(logo, canvas, undefined, scale);
+      //replace the element with the canvas
+      element.parentNode.replaceChild(canvas, element);
     }
 
     //example code for creating a logo

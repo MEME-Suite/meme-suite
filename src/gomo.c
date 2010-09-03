@@ -74,7 +74,7 @@ const char *program_name = "gomo"; /* the program name */
 static char *default_out_dir = "gomo_out";  /* default name of output */
 static const char *RES_DIRNAME = "res";
 static const char *XML_FILENAME = "gomo.xml";
-static const char *HTML_STYLESHEET = "gomo.xsl";
+static const char *HTML_STYLESHEET = "gomo-to-html.xsl";
 static const char *HTML_FILENAME = "gomo.html";
 static const char *HELP_IMG = "help.gif";
 static const char *LOGO_PREFIX = "logo";
@@ -109,7 +109,6 @@ time_t status_delay = 5; //minimum time between status messages
  * gomo_dts()
  *************************************************************************/
 static char *gomo_dts = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
-    "<?xml-stylesheet type=\"text/xsl\" href=\"gomo.xsl\"?>\n"
     "<!-- Document definition -->\n"
     "<!DOCTYPE gomo[\n"
     "\t<!ELEMENT gomo (program, motif*)>\n"

@@ -18,7 +18,7 @@
         </td>
         <td class="maintablewidth">
           <div id="main">
-            <script src="doc/meme-suite-logo.js" type="text/javascript">></script>
+            <script src="doc/meme-suite-logo.js" type="text/javascript"></script>
             <noscript>
               <h1>MEME Suite</h1>
               The MEME Suite web application requires the use of JavaScript
@@ -26,7 +26,20 @@
               Javascript doesn't seem to be available on your browser.
             </noscript>	    
             <center>
-              <img src="doc/images/webserver_schema.png" border="0" alt="[webserver schema]" />
+              <map name="webserver_schema_map">
+                <area shape="rect" coords="132,66,204,91" href="cgi-bin/meme.cgi" alt="MEME"/>
+                <area shape="rect" coords="132,91,204,115" href="cgi-bin/glam2.cgi" alt="GLAM2"/>
+                <area shape="rect" coords="370,51,442,82" href="cgi-bin/tomtom.cgi" alt="Tomtom"/>
+                <area shape="rect" coords="370,102,442,121" href="cgi-bin/fimo.cgi" alt="FIMO"/>
+                <area shape="rect" coords="370,121,442,135" href="cgi-bin/mast.cgi" alt="MAST"/>
+                <area shape="rect" coords="370,135,442,147" href="cgi-bin/mcast.cgi" alt="MCAST"/>
+                <area shape="rect" coords="370,147,442,172" href="cgi-bin/glam2scan.cgi" alt="GLAM2SCAN"/>
+                <area shape="rect" coords="370,194,442,224" href="cgi-bin/gomo.cgi" alt="GOMO"/>
+                <area shape="rect" coords="297,142,350,187" href="cgi-bin/get_db_list.cgi?db_names=fasta_db.csv&mode=doc" alt="Sequence Databases"/>
+                <area shape="rect" coords="297,6,351,52" href="cgi-bin/get_db_list.cgi?db_names=motif_db.csv&mode=doc&is_motif_db=1" alt="Motif Databases"/>
+                <area shape="rect" coords="297,225,351,271" href="http://www.geneontology.org/" alt="Gene Ontology Terms Database"/>
+              </map>
+              <img src="doc/images/webserver_schema.png" border="0" alt="[webserver schema]" usemap="#webserver_schema_map" />
 	          </center>
             <h1 style="font-weight: normal;">The MEME Suite allows you to:</h1>
             <ul>

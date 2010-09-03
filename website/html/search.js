@@ -298,11 +298,12 @@ function ResetForm() {
 function is_mast() {
   var mast_radio = document.getElementById('mast_search_method');
   if (!mast_radio) throw "MAST_RADIO_BUTTON_MISSING";
-  return (mast_radio.selected);
+  return (mast_radio.checked);
 }
 
 function do_dblist_update(catid) {
   var url = fasta_db_url;
+  url += "&mode=xml&catid=~category~";
   if (is_mast()) url += "&short_only=1";
   setStage(3); 
   send_dblist_request(url, catid, "database");//this method is in selectdb.js
@@ -310,7 +311,8 @@ function do_dblist_update(catid) {
 
 function do_catlist_update(is_short_only) {
   var url = fasta_db_url;
+  url += "&mode=categories_xml";
   if (is_short_only) url += "&short_only=1";
   send_catlist_request(url, "category"); //this method is in selectdb.js
-  send_dblist_request(url, "", "database"); //this method is in selectdb.js
+  send_dblist_request("", "", "database"); //this method is in selectdb.js
 }

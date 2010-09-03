@@ -140,7 +140,7 @@ extern int main(
 
   char * text_filename = "meme.txt";
   char * xml_filename = "meme.xml";
-  char * stylesheet_filename = "meme.xsl";
+  char * stylesheet_filename = "meme-to-html.xsl";
   char * helpimg_filename = "help.gif";
   char * html_filename = "meme.html";
   FILE *text_output = NULL; /* File for text output */

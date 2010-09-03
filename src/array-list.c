@@ -216,6 +216,32 @@ void arraylst_add(void *item, ARRAYLST_T *arraylst) {
 }
 
 /*
+ * arraylst_set
+ * The passed item is set to be at the passed index.
+ */
+void arraylst_set(int index, void *item, ARRAYLST_T *arraylst) {
+  // test parameters
+  if (arraylst == NULL)                     die("arraylst_set: arraylst is NULL!\n");
+  if (index < 0 || index >= arraylst->size) die("arraylst_set: index must be within bounds.\n");
+  arraylst->array[index] = item;
+}
+
+/*
+ * arraylst_swap
+ * The items at the passed indexes are swapped
+ */
+void arraylst_swap(int index1, int index2, ARRAYLST_T *arraylst) {
+  void *temp;
+  // test parameters
+  if (arraylst == NULL)                       die("arraylst_set: arraylst is NULL!\n");
+  if (index1 < 0 || index1 >= arraylst->size) die("arraylst_set: index1 must be within bounds.\n");
+  if (index2 < 0 || index2 >= arraylst->size) die("arraylst_set: index2 must be within bounds.\n");
+  temp = arraylst->array[index1];
+  arraylst->array[index1] = arraylst->array[index2];
+  arraylst->array[index2] = temp;
+}
+
+/*
  * arraylst_get
  * Gets the item at the passed index. Dies if the index is
  * out of bounds.

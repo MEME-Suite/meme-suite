@@ -17,32 +17,26 @@ PROJECT: MEME Suite
 &lt;matrix file&gt;</code></p>
 <p><b>Description:</b></p>
 <p>
-Convert a PRIORITY file into a MEME version 3 formatted file
+Convert a PRIORITY file into a MEME version 4 formatted file
 suitable for use with MAST and other MEME Suite programs.
 </p>
 <p><b>Input:</b></p>
-<p>A PRIORITY file describes a motif in terms of a position weight matrix.
-A file with background frequencies in
-<a href="bfile-format.html">MEME background file format</a> is also
-required.
-</p>
-<p>A log-odds matrix and a probability matrix are output for the
+<p>A PRIORITY file describes a motif in terms of a position weight matrix.</p>
+
+<p>A probability matrix and optionally a log-odds matrix are output for the
 motif. The probability matrix is computed using
 pseudo-counts consisting of the background frequency (see -bg, below)
 multiplied by the total pseudocounts (see -pseudo, below). The log-odds
 matrix uses the background frequencies in the denominator and is log
 base 2.</p>
 <p><b>Options:</b></p>
-<ul>
-	<li><code>-numbers</code> Use numbers instead of strings as motif
-	IDs</li>
-	<li><code>-bg <bfile></code> file with background
-	frequencies in <a href="bfile-format.html">MEME background file
-	format</a>; default: uniform frequencies</li>
-	<li><code>-pseudo &lt;A&gt;</code> add <code>&lt;A&gt;</code>
-	times background frequency to each count when computing letter
-	frequencies default: 0</li>
-</ul>
+<dl>
+  <dt>-numbers</dt><dd>use numbers instead of strings as motif names;</dd>
+  <dt>-bg &lt;background file&gt;</dt><dd>file with background frequencies of letters; default: uniform background</dd>
+  <dt>-pseudo &lt;total pseudocounts&gt;</dt><dd>add &lt;total pseudocounts&gt; times letter background to each frequency; default: 0</dd>
+  <dt>-logodds</dt><dd>print log-odds matrix, too; default: print frequency matrix only</dd>
+  <dt>-url &lt;website&gt;</dt><dd>website for the motif; default: no url</dd>
+</dl>
 <p><b>Output:</b></p>
 <p>
 Writes MEME format to standard output.

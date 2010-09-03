@@ -34,19 +34,16 @@ xmlXPathObjectPtr xpath_query(
 
 /***********************************************************************
  * Check if property from an XML node exists.
- * Caller is responsible for freeing the xmlChar string.
  ***********************************************************************/
 BOOLEAN_T check_xml_node_property(
   xmlNodePtr node, 
   char* property_name
 ) {
-
+  BOOLEAN_T exists;
   xmlChar* property = xmlGetProp(node, BAD_CAST property_name);
-  if (property == NULL) {
-    return FALSE;
-  } else {
-	return TRUE;
-  }
+  exists = (property != NULL);
+  free(property);
+  return exists;
 }
 
 /***********************************************************************
@@ -284,4 +281,3 @@ BOOLEAN_T print_xml_filename_to_filename_using_stylesheet(
   return TRUE;
 
 } /* print_xml_file_html */
-

@@ -1939,6 +1939,13 @@ static void print_meme_training_set_xml(
       }
     }
   }
+  // FIXME HACK
+  // The BLAST DNA alphabet does not include X but X can occur for DNA in the 
+  // current implementation of MEME
+  // This is the nicest of the possible hacks to get around that problem
+  if (dataset->dna) {
+    fprintf(outfile, "<letter id=\"letter_X\" symbol=\"X\"/>\n");
+  }
   fprintf(outfile, "</ambigs>\n");
   // Print sequences in training set
   for(i = 0; i < dataset->n_samples; i++) {

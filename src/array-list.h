@@ -95,6 +95,18 @@ void arraylst_put(int index, void *item, ARRAYLST_T *arraylst);
 void arraylst_add(void *item, ARRAYLST_T *arraylst);
 
 /*
+ * arraylst_set
+ * The passed item is set to be at the passed index.
+ */
+void arraylst_set(int index, void *item, ARRAYLST_T *arraylst);
+
+/*
+ * arraylst_swap
+ * The items at the passed indexes are swapped
+ */
+void arraylst_swap(int index1, int index2, ARRAYLST_T *arraylst);
+
+/*
  * arraylst_get
  * Gets the item at the passed index. Dies if the index is
  * out of bounds.

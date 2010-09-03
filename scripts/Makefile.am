@@ -30,11 +30,13 @@ SEDSPEC = \
 	-e 's%@HOST_NAME@%$(HOSTNAME)%' \
 	-e 's%@MEMEUSER@%$(MEME_USER)%' \
 	-e 's%@MPI_TYPE@%$(MPITYPE)%' \
+	-e 's%@S_VERSION@%$(VERSION)%' \
 	-e 's%@SITE_URL@%$(URL)%' \
+	-e 's%@OPAL@%$(OPAL_URL)%' \
 	-e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
 
 perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = convert2html.pl
+perlmod_SCRIPTS = convert2html.pl MemeWebUtils.pm MotifUtils.pm CatList.pm
 
 MEME_TESTS = runcheck metatest
 
@@ -65,9 +67,8 @@ TXTFILES = \
 	lrun.txt \
 	mailer.txt \
 	meme.txt \
-        meme-get-motif.txt \
+	meme-get-motif.txt \
 	runtests \
-	transfac2meme.txt \
 	update-plot-usage.txt \
 	update_db.txt
 
@@ -93,13 +94,14 @@ UTILS = \
     iupac2meme \
     meme \
     meme-get-motif \
+    meme2meme \
     mhmm2html \
-    motif2meme.pm \
     plotgen \
     priority2meme \
     prior_utils.pl \
     psp-gen \
     read_fasta_file.pl \
+    rna2meme \
     sd \
     scpd2meme \
     tamo2meme \
@@ -107,6 +109,13 @@ UTILS = \
     uniprobe2meme \
     update_db \
     update_meme_tests
+
+if WEBSERVICE
+WEBSERVICES = \
+  tomtom_webservice
+else
+WEBSERVICES =
+endif
 
 if WEBSITE
 SERVER_UTILS = \
@@ -122,6 +131,8 @@ endif
 
 # Descibe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
+MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
+	$(SED) $(SEDSPEC) $< > $@
 uniprobe2meme: uniprobe2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 ama-qvalues: ama-qvalues.txt  Makefile
@@ -175,31 +186,34 @@ meme: meme.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
 meme-get-motif: meme-get-motif.txt Makefile
 	$(SED) $(SEDSPEC) $< > $@
-	chmod +x $@
+meme2meme: meme2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
 metatest: metatest.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 	chmod ugo+x metatest
 mhmm2html: mhmm2html.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
-motif2meme.pm: motif2meme.pm.in Makefile
-	$(SED) $(SEDSPEC) $< > $@
 priority2meme: priority2meme.pl
 	$(SED) $(SEDSPEC) $? > $@
+rna2meme: rna2meme.pl Makefile
+	$(SED) $(SEDSPEC)  $< > $@
 scpd2meme: scpd2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 tamo2meme: tamo2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
-transfac2meme: transfac2meme.txt Makefile
+transfac2meme: transfac2meme.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
 update_db: update_db.txt  Makefile
 	$(SED) $(SEDSPEC) $< > $@
 update-plot-usage: update-plot-usage.txt Makefile
 	$(SED) $(SEDSPEC) $<  > $@
+tomtom_webservice: tomtom_webservice.pl
+	$(SED) $(SEDSPEC) $< > $@
 
 # Set automake targets
 TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
 TESTS = $(MEME_TESTS) $(PARALLEL_TESTS)
-bin_SCRIPTS = $(UTILS) $(SERVER_UTILS)
+bin_SCRIPTS = $(UTILS) $(SERVER_UTILS) $(WEBSERVICES)
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -232,14 +246,20 @@ CLEANFILES = \
   hartemink2psp \
   iupac2meme \
   jaspar2meme \
+	meme2meme \
   psp-gen \
   iupac2meme.pm \
   priority2meme \
   scpd2meme \
   tamo2meme \
+	transfac2meme \
+  rna2meme \
   runcheck_p
 
 EXTRA_DIST = \
+	CatList.pm \
+	MemeWebUtils.pm.in \
+	MotifUtils.pm \
   uniprobe2meme.pl \
   chen2meme.pl \
   convert2html.txt \
@@ -252,9 +272,9 @@ EXTRA_DIST = \
   iupac2meme.pl \
   jaspar2meme.pl \
   psp-gen.pl \
+	meme2meme.pl \
   metatest.pl \
   mhmm2html.pl \
-  motif2meme.pm.in \
 	obo2dag.jar \
   plotgen \
   plot-usage \
@@ -264,7 +284,10 @@ EXTRA_DIST = \
   scpd2meme.pl \
   sd \
   tamo2meme.pl \
+	transfac2meme.pl \
+	tomtom_webservice.pl \
   $(TXTFILES) \
+  rna2meme.pl \
   runcheck \
   runcheck_p.in \
   texit \

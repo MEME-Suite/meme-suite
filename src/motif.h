@@ -20,6 +20,7 @@
 
 // Maximum number of characters in a motif ID.
 #define MAX_MOTIF_ID_LENGTH 100
+#define MAX_MOTIF_URL_LENGTH 500
 
 typedef struct motif_t {
   char id[MAX_MOTIF_ID_LENGTH+1]; // The motif ID.
@@ -35,6 +36,7 @@ typedef struct motif_t {
                       //length by (alph_size + ambigs) ]
   MATRIX_T* scores;   // Position specific scoring matrix
                       // added so MAST could use meme-io
+  char *url;          // Optional url, empty string if not set.
 } MOTIF_T;
 
 /***********************************************************************
@@ -97,6 +99,12 @@ double get_motif_evalue
   (MOTIF_T* motif);
 
 /***********************************************************************
+ * Get the number of sites of a motif.
+ ***********************************************************************/
+double get_motif_nsites
+  (MOTIF_T* motif);
+
+/***********************************************************************
  * Get the position specific score for a letter
  ***********************************************************************/
 double get_motif_score
@@ -108,6 +116,19 @@ double get_motif_score
 ARRAY_T* get_motif_counts
   (int      position,
    MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the url of a motif
+ ***********************************************************************/
+char* get_motif_url
+  (MOTIF_T* motif);
+
+/***********************************************************************
+ * Set the url of a motif
+ ***********************************************************************/
+void set_motif_url
+  (char    *url,
+   MOTIF_T *motif);
 
 /***********************************************************************
  * Determine whether a given motif is in a given list of motifs.

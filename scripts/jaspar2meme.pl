@@ -7,44 +7,44 @@
 #* All rights reserved.                                               */
 #**********************************************************************/
 
-# requires
-push(@INC, split(":", $ENV{'PATH'}));   # look in entire path
-require "motif2meme.pm";
+use warnings;
+use strict;
 
-#defaults:
-my $alph_type = 'DNA';
-my $pseudo_total = 0; 		# default total pseudocounts
-my $alen = 4;
-my $alphabet = "ACGT";
-my $ext = "sites";
-my $strands = 2;
-my $use_numbers = 0;
-my $descr = "";
-my $print_logodds = 0;
+use lib qw(@PERLLIBDIR@);
 
-my @letters = ('A', 'C', 'G', 'T');
+use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_meme read_background_file);
 
-my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
-
-  Options: 
-     -pfm	      read JASPAR count files (.pfm); 
-		      default: site files (.sites)
-     -cm	      read count file with line labels 'A|' etc. (.cm); 
-		      default: site files (.sites)
-     -numbers         use numbers instead of strings as motif IDs
-     -strands [1|2]   print '+ -' '+' on the MEME strand line;
-                      default: 2 (prints '+ -')
-     -bg <bfile>      file with background frequencies in MEME
-                      -bfile format; default: uniform frequencies
-     -pseudo <A>      add <A> times background frequency to
-                      each count when computing letter frequencies
-                      default: $pseudo_total
-     -descr <descr>   description of motif(s); printed if -numbers given
-     -logodds         print log-odds matrix as well as frequency matrix;
-                      default: frequency matrix only
+use Fcntl qw(O_RDONLY);
+use Getopt::Long;
+use Pod::Usage;
 
 
-  Convert a directory of JASPAR files into a MEME version 3 formatted 
+=head1 NAME
+
+=head1 SYNOPSIS
+
+jaspar2meme [options] <Jaspar directory>
+
+ Options: 
+  -pfm            read JASPAR count files (.pfm); 
+                  default: site files (.sites)
+  -cm             read count file with line labels 'A|' etc. (.cm);
+                  default: site files (.sites)
+  -numbers        use numbers instead of strings as motif names
+  -strands 1|2    print '+ -' '+' on the MEME strand line;
+                  default: 2 (prints '+ -')
+  -bg <bfile>     file with background frequencies in MEME
+                  -bfile format; default: uniform frequencies
+  -pseudo <A>     add <A> times background frequency to
+                  each count when computing letter frequencies
+                  default: 0
+  -logodds        print log-odds matrix as well as frequency matrix;
+                  default: frequency matrix only
+  -url <website>  website for the motif; The motif name
+                  is substituted for MOTIF_NAME;
+
+
+  Convert a directory of JASPAR files into a MEME version 4 formatted 
   file suitable for use with MAST and other MEME Suite programs.
 
   A JASPAR '.sites' file describes a motif in terms of a multiple
@@ -67,211 +67,107 @@ my $usage = "USAGE: jaspar2meme [options] <Jaspar directory>
   motifs are read from that file and included in the output.
   
   Writes standard output.
-\n";
 
-if (scalar(@ARGV) == 0) {
-  printf(STDERR $usage);
-  exit(1);
-}
+=cut
 
-while($#ARGV > 0) {
-  $arg = shift;
-  if ($arg eq "-pfm") {
-    $ext = "pfm";
-  } elsif ($arg eq "-cm") {
-    $ext = "cm";
-  } elsif ($arg eq "-numbers") {
-    $use_numbers = 1;
-  } elsif ($arg eq "-strands") {
-    $strands = shift @ARGV;
-  } elsif ($arg eq "-bg") {
-    $bg_file = shift @ARGV;
-  } elsif ($arg eq "-pseudo") {
-    $pseudo_total = shift @ARGV;
-  } elsif ($arg eq "-logodds") {
-    $print_logodds = 1;
-  } elsif ($arg eq "-descr") {
-    $descr = shift @ARGV;
-  } else {
-    print(STDERR "Illegal argument ($arg)\n");
-    exit(1);
-  }
-}
+# Set option defaults
+my $ext = "sites";
+my $strands = 2;
+my $use_numbers = 0;
+my $bg_file;
+my $pseudo_total = 0;
+my $print_logodds = 0;
+my $url_pattern = '';
 
-while (scalar(@ARGV) > 0) {
-  $JAS_DIR = shift(@ARGV);
-}
-$JAS_DIR =~ s/\/$//;
-
-## Print usage if no argument
-if ($JAS_DIR eq '') {
-  print STDERR "\nJaspar directory missing\n";
-  print STDERR "\nUsage:\n\n";
-  print STDERR "jaspar2meme <Jaspar directory containing .sites files>\n\n";
-  print STDERR "Meme version 3 format output file is written to stdout\n\n";
-  exit (1);
-}
-
-if ($strands == 2) {
-  $strand_string = " \+ \-"
-} elsif ($strands == 1){
-  $strand_string = " \+"
-} else {
-  print STDERR "value of \-strands not valid: should be 1 or 2 default is 2\n";
-  exit (2);
-}
-
-#
-# get the directory listing
-#
-my @files = `ls -1 $JAS_DIR`;
+GetOptions("pfm" => sub {$ext = "pfm"}, "cm" => sub {$ext = "cm"}, 
+  "numbers" => \$use_numbers, "strands=i" => \$strands, "bg=s" => \$bg_file, 
+  "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds, 
+  "url=s" => \$url_pattern) or pod2usage(2);
+#check directory
+pod2usage("A directory must be specified for the conversion.") unless @ARGV;
+my $target_directory = shift(@ARGV);
+pod2usage("Only one directory may be specified for the conversion.") if @ARGV;
+#check strands
+pod2usage("Option -strands must be either 1 or 2.") unless ($strands == 1 || $strands == 2);
+#check pseudo total
+pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 
 # get the background model
-my %bg = &read_background_file($alphabet, $bg_file);
+my %bg = &read_background_file(1, $bg_file);
+
+# change into the jaspar directory
+chdir($target_directory) or die("Failed to change into the Jaspar directory at \"$target_directory\".\n");
 
 # get the matrix_list.txt file if there is one and
 # get the motif names from it.
 my %motif_names;
+my $fp;
 if ($ext eq "pfm") {
-  foreach my $file (@files) {
-    chop $file;
-    #printf(STDERR "$file\n");
-    if ($file eq "matrix_list.txt") {
-      printf(STDERR "Found matrix_list.txt file.  Reading in motif names.\n");
-      open(IN, "<$JAS_DIR/$file") || die "Can't open file $JAS_DIR/$file\n";
-      while (<IN>) {
-        my @words = split;
-        #printf(STDERR "id %s name %s\n", $words[0], $words[2]);
-        $motif_names{$words[0]} = $words[2];
-      }
-      close IN;
-      last;
+  my $names_file = "matrix_list.txt";
+  if (-e $names_file) {
+    printf(STDERR "Found $names_file file.  Reading in motif names.\n");
+    sysopen($fp, $names_file, O_RDONLY) || die "Can't open file \"$names_file\" in directory \"$target_directory\".\n";
+    while (my $line = <$fp>) {
+      my @words = split(/\s+/, $line);
+      $motif_names{$words[0]} = $words[2];
     }
+    close($fp);
   }
 }
 
-# 
-# set up file header
-#
-my $file_header = &print_meme_header($alph_type, $alphabet, \@letters, \%bg);
-
-my %motif = ();
-
-#
 # read in motif files and print motifs
-#
-my $id = 0;				# motif ID number
+my $count = 0; # number of motifs written
+my @files = glob("*.$ext");
 foreach my $file (@files) {
-
-  next unless ($file =~ m/(\S*)\.$ext/);
-
+  # get the id from the file name
+  $file =~ m/(\S*)\.$ext/;
   my $jaspar_id = $1;
-  chomp $file;
-  open(IN, "<$JAS_DIR/$file") || die "Can't open file $JAS_DIR/$file\n";
-
-  my $motif_length;
-  my %counts = ();
-  my $n_sites = 0;
-  my $header = "";
-
-  if ($ext eq "pfm" || $ext eq "cm") {	# read a counts file (.pfm, .cm)
-    my $letter_index = -1;
-    while (<IN>) {
-      next if (/^#/ || /^\s*$/); 		# skip comment, blank lines
-      my @words = split;
-      shift @words if ($ext eq "cm");	# discard line labels
-      $motif_length = @words;
-      $letter_index++;
-      my $curr_letter = $letters[$letter_index];
-      for (my $i=0; $i<$motif_length; $i++) {
-        $counts{$i}{$curr_letter} = $words[$i]; 
-        $n_sites += $words[$i];
+  my $name = ($use_numbers ? $count + 1 : $jaspar_id);
+  my $alt = $motif_names{$jaspar_id};
+  $alt .= "($jaspar_id)" if $use_numbers;
+  my $url = $url_pattern;
+  $url =~ s/MOTIF_NAME/$jaspar_id/g;
+  # open the file
+  sysopen($fp, $file, O_RDONLY) || die "Can't open file \"$file\" in directory \"$target_directory\"\n";
+  # read the file
+  my ($motif, $errors);
+  if ($ext eq "pfm" || $ext eq "cm") {  # read a counts file (.pfm, .cm)
+    my $matrix = '';
+    while (my $line = <$fp>) {
+      $line =~ s/#.*$//; # delete comments
+      $line =~ s/^\s*[A-Za-z]\s*\|// if ($ext eq "cm");# discard line labels
+      $matrix .= $line;
+    }
+    ($motif, $errors) = matrix_to_intern(\%bg, $matrix, 'col', 1, $pseudo_total, 
+      strands => $strands, id => $name, alt => $alt, url => $url); #note: given site_count of 1
+  } elsif ($ext eq "sites") { # read a sites file
+    my $seq = '';
+    my $is_site = 0;
+    while (my $line = <$fp>) {
+      chomp($line);
+      if ($is_site) {
+        $line =~ s/[a-z]//g; # delete lower case letters
+        $seq .= $line . "\n";
+        $is_site = 0;
+      } elsif ($line =~ m/^\>/) {
+        # the line looks like:
+        # >MA0001	AGL3	1
+        if ($line =~ m/^\>\S+\s+(\S+)\s/ && !defined($alt)) {
+          $alt = $1;
+          $alt .= "($jaspar_id)" if $use_numbers;
+        }
+        $is_site = 1;
       }
     }
-    $n_sites /= $motif_length; 
-  } elsif ($ext eq "sites") { 		# read a sites file
-    my @seq = ();
-    while (my $l = <IN>) {
-      chomp $l;
-      $l =~ s/\r//g;
-      if ($l =~ m/^\>/) {
-        $header = $l;
-        $seq[$n_sites] = <IN>;
-        chomp $seq[$n_sites];
-        $seq[$n_sites] =~s /\r//g;
-        $seq[$n_sites] =~ s/[a-z]//g;
-        $n_sites ++;
-      }
-    } # End of file
-
-    # convert sites to counts
-    $motif_length = length $seq[0];
-    for (my $query_child_index = 0; 
-      $query_child_index < $n_sites;
-      $query_child_index++
-    ) {
-      my $length_index;
-      for ($length_index = 0; 
-        $length_index < $motif_length;
-        $length_index++
-      ) {
-        my $curr_letter = substr($seq[$query_child_index],
-          $length_index,1);
-        $counts{$length_index}{$curr_letter}++;
-      }
-    }
-  } # read a file 
-
-  #
-  # print the MEME formatted output
-  #
-  print $file_header if ($id++ == 0);		# bump ID number
-
-  $motif{width} = $motif_length;
-  $motif{num_seqs} = $n_sites;
-  $motif{freqs} = {};
-
-  if (defined $motif_names{$jaspar_id}) {
-    $header = $motif_names{$jaspar_id};
-  } else {
-    if (defined $motif_names{$jaspar_id}) {
-      $header = $motif_names{$jaspar_id};
-    } else {
-      $header =~ s/(\d+)$//;
-      $header =~ s/^([^\s]*\s)//;
-    }
-  }
-  if ($use_numbers) {
-    $motif{name} = $id;
-    $motif{descr} = "$header\($jaspar_id\)";
-  } else {
-    $motif{name} = $jaspar_id;
-    $motif{descr} = "$header $descr";
-  }
-
-  #
-  # convert counts to frequencies
-  #
-  foreach (my $key1=0; $key1<$motif_length; $key1++) {
-    my %vals = ();
-    my $sum_row = 0;
-    foreach my $key2 (@letters) {
-      if (exists($counts{$key1}{$key2})){
-        $sum_row += $vals{$key2} = $counts{$key1}{$key2} + ($pseudo_total * $bg{$key2});
-      } else {
-        $sum_row += $vals{$key2} = $pseudo_total * $bg{$key2};
-      }
-    }
-
-    foreach my $key (@letters) {
-      $motif{freqs}{$key}->[$key1] = $vals{$key}/$sum_row;
-    }
-  }
-
-  #
+    ($motif, $errors) = seq_to_intern(\%bg, $seq, 1, $pseudo_total, 
+      strands => $strands, id => $name, alt => $alt, url => $url);
+  } # read file
+  # close the file
+  close($fp);
+  #print errors
+  print(STDERR join("\n", @{$errors}), "\n") if @{$errors};
+  print STDERR "Conversion of \"$file\" failed.\n" unless $motif;
+  next unless $motif;
   # print motif
-  #
-  print(&print_meme_motif(\%motif, \%bg, \@letters, $print_logodds));
-
-  close IN;
+  print STDOUT intern_to_meme($motif, $print_logodds, 1, !($count++));
 } # foreach file

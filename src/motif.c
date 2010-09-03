@@ -63,12 +63,14 @@ MOTIF_T* allocate_motif(char *id, MATRIX_T* freqs){
 	motif->num_sites = 0.0;
 	motif->complexity = 0.0;
 	motif->freqs = duplicate_matrix(freqs);
+  motif->scores = NULL;
 	// Set required fields.
 	int length = strlen(id) + 1;
 	strncpy(motif->id, id, min(length,MAX_MOTIF_ID_LENGTH));
 
 	motif->alph_size = get_num_cols(motif->freqs);
 	motif->length = get_num_rows(motif->freqs);
+  motif->url = NULL;
 	return motif;
 }
 
@@ -96,6 +98,15 @@ double get_motif_evalue
   (MOTIF_T* motif)
 {
   return motif->evalue;
+}
+
+/***********************************************************************
+ * Get the E-value of a motif.
+ ***********************************************************************/
+double get_motif_nsites
+  (MOTIF_T* motif)
+{
+  return motif->num_sites;
 }
 
 /***********************************************************************
@@ -155,6 +166,29 @@ ARRAY_T* get_motif_counts
 }
 
 /***********************************************************************
+ * Get the url of a motif
+ ***********************************************************************/
+char* get_motif_url
+  (MOTIF_T *motif)
+{
+  return motif->url;
+}
+
+/***********************************************************************
+ * Set the url of a motif
+ ***********************************************************************/
+void set_motif_url
+  (char    *url,
+   MOTIF_T *motif)
+{
+  if (motif->url) {
+    free(motif->url);
+    motif->url = NULL;
+  }
+  copy_string(&(motif->url), url);
+}
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif
@@ -189,12 +223,23 @@ void copy_motif
   dest->evalue = source->evalue;
   dest->num_sites = source->num_sites;
   dest->complexity = source->complexity;
-
-  /* Allocate memory for the matrix. */
-  dest->freqs = allocate_matrix(dest->length, dest->alph_size + dest->ambigs);
-
-  /* Copy the matrix. */
-  copy_matrix(source->freqs, dest->freqs);
+  if (source->freqs) {
+    // Allocate memory for the matrix.
+    dest->freqs = allocate_matrix(dest->length, dest->alph_size + dest->ambigs);
+    // Copy the matrix.
+    copy_matrix(source->freqs, dest->freqs);
+  } else {
+    dest->freqs = NULL;
+  }
+  if (source->scores) {
+    // Allocate memory for the matrix. Note that scores don't contain ambigs.
+    dest->scores = allocate_matrix(get_num_rows(source->scores), get_num_cols(source->scores));
+    // Copy the matrix.
+    copy_matrix(source->scores, dest->scores);
+  } else {
+    dest->scores = NULL;
+  }
+  copy_string(&(dest->url), source->url);
 }
 
 /***********************************************************************
@@ -292,6 +337,7 @@ void balance_complementary_dna_freqs
 
 /***********************************************************************
  * Turn a given motif into its own reverse complement.
+ * TODO this does not handle the scores matrix, and it should.
  ***********************************************************************/
 void reverse_complement_motif
   (MOTIF_T* a_motif)
@@ -463,24 +509,32 @@ int get_info_content_position
  * Caller is responsible for freeing string.
  ***********************************************************************/
 char *get_best_possible_match(MOTIF_T *motif) {
+  int mpos, apos; 
+  char *match_string;
+  
+  assert(motif != NULL);
+  assert(motif->freqs != NULL);
+  assert(motif->length == motif->freqs->num_rows);
+  assert(motif->alph_size <= motif->freqs->num_cols); 
 
-  char *match_string = mm_malloc(sizeof(char) * (motif->length + 1));
+  match_string = mm_malloc(sizeof(char) * (motif->length + 1));
 
   // Find the higest scoring character at each position in the motif.
-  int motif_pos = 0;
-  for(motif_pos = 0; motif_pos < motif->length; ++motif_pos) {
-    ARRAY_T *row = motif->freqs->rows[motif_pos];
-    double row_max = get_array_maximum(row);
-    int alph_pos = 0;
-    for(alph_pos = 0; alph_pos < motif->alph_size; ++alph_pos) {
-     if (row->items[alph_pos] >= row_max) {
-       match_string[motif_pos] =  get_alph_char(alph_pos);
+  for(mpos = 0; mpos < motif->length; ++mpos) {
+    ARRAY_T *row = motif->freqs->rows[mpos];
+    double max_v = row->items[0];
+    int max_i = 0;
+    for(apos = 1; apos < motif->alph_size; ++apos) {
+     if (row->items[apos] >= max_v) {
+        max_i = apos;
+        max_v = row->items[apos];
      }
     }
+    match_string[mpos] = get_alph_char(max_i);
   }
 
   //  Add null termination
-  match_string[motif->length] = 0;
+  match_string[motif->length] = '\0';
 
   return match_string;
 }
@@ -505,4 +559,7 @@ void free_motif
   a_motif->num_sites = NaN();
   a_motif->complexity = NaN();
   free_matrix(a_motif->freqs);
+  free_matrix(a_motif->scores);
+  if (a_motif->url) free(a_motif->url);
+  a_motif->url = NULL;
 }

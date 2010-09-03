@@ -1,443 +1,223 @@
 #!@WHICHPERL@ -w
 
-# Author: Timothy Bailey
-
-# This script copies the list of supported databases to
-# the client. It is intended to support clients using 
-# XMLHttpRequest to update a selection list of supported databases
-# on a web page.
 use strict;
 use warnings;
+
 use lib qw(@PERLLIBDIR@);
-require "Utils.pm";                     # must come before "whines"
-use CGI qw/:standard/;
+use CatList qw(load_categories load_entry open_entries_iterator :index_constants G_COMP_DESC);
+use CGI;
 use CGI::Carp qw(fatalsToBrowser set_message);
+use HTML::Template;
 
 # Set standard message for error reporting.
 set_message('Please report this message to <a href="mailto:@contact@">@contact@</a>.');
 
-my $csv_file = param('db_names');
-my $short_only = param('short_only');	# only include databases with "short_seqs"
-my $doc = param('doc');			# print documentation (depreciated, use mode=doc)
-my $mode = param('mode');               # output mode, doc, xml, list (default)
-$mode = "doc" if (!$mode && $doc);      # for backwards compatiblity still support doc
-my $categoryIndex = param('catid');     # filter to category at index (xml mode)
-my $is_motif_db = param('is_motif_db'); # used by doc mode to provide correct titles
-
-my $dir = "@MEME_DIR@";	# Installation directory
-my $cgi = new CGI;
-
-# Open list of supported databases and read them in.
-my $result = open(DB_NAMES, "<$dir/etc/$csv_file"); 
-if (not $result) {
-  print $cgi->header(-status=>'500 Internal Server Error');
-  die "Unable to open the list of supported databases.\n";
-}
-my @DB_NAMES = <DB_NAMES>;
-close(DB_NAMES);
-my $db_list_empty = (@DB_NAMES == 0);
-
-# create documentation if the databases haven't been installed
-if ($db_list_empty) {
-  if ($mode eq "doc") {
-    $DB_NAMES[0] = ",,,,</a>Click <a href=\"../doc/meme-install.html#$csv_file\">here</a> for database installation instructions.<a>,,,";
-  } else {
-    $DB_NAMES[0] = ",,,,Click on \"supported database\" for database installation instructions.,,,";
-  }
-}
-
-# Print desired contents (names or documentation)
-if ($mode eq "doc") {
-  doc_print();
-} elsif ($mode eq "xml") {
-  xml_print();
-} elsif ($mode eq "categories_xml") {
-  cat_xml_print();
-} elsif ($mode eq "categories") {
-  cat_list_print();
-} else {
-  list_print();
-}
-
+process_request();
 exit(0);
 
 #
-# Ouput the list of categories
+# process_request
+#
+# Process the request.
+#
+# Parameters
+# db_names    - one of gomo_db.csv, motif_db.csv or fasta_db.csv
+# mode        - one of doc, xml, categories_xml, categories or list
+# doc         - for backwards compatibility, enable doc mode
+# short_only  - filter the DNA sequences to only allow short versions
+# catid       - the category id (for xml mode)
+#
+sub process_request {
+  my $q = CGI->new;
+
+  # Get the name of the database and select the associated file.
+  # This used to just take the parameter and append the path but 
+  # that had the nasty effect of exposing all files accessable 
+  # to the server.
+  my $dbname = $q->param('db_names'); #get the database name
+  $dbname = "fasta_db.csv" unless (defined $dbname);
+  my $index_file = "@MEME_DIR@/etc/";
+  my $append_types = 0;
+  if ($dbname eq "gomo_db.csv") {
+    $index_file .= "gomo_db.index";
+  } elsif ($dbname eq "motif_db.csv") {
+    $index_file .= "motif_db.index";
+  } else { # assume fasta_db.csv
+    $index_file .= "fasta_db.index";
+    $append_types = 1;
+  }
+
+  # get the output mode
+  my $mode = $q->param('mode');                   # output mode: doc, xml, categories_xml, categories, list (default)
+  $mode = "list" unless (defined $mode);
+  $mode = "doc" if (!$mode && $q->param('doc'));  # for backwards compatiblity still support doc flag
+
+  #read some filtering parameters
+  my $short_only = $q->param('short_only');   # filter to only include dna databases with "short_seqs"
+  my $category_index = $q->param('catid');     # filter to category at index (xml mode)
+
+  # Print desired contents (names or documentation)
+  if ($mode eq "doc") {
+    doc_print($q, $index_file, $append_types, $short_only);
+  } elsif ($mode eq "xml") {
+    xml_print($q, $index_file, $append_types, $short_only, $category_index);
+  } elsif ($mode eq "categories_xml") {
+    cat_xml_print($q, $index_file);
+  } elsif ($mode eq "categories") {
+    cat_list_print($q, $index_file); #this may be removed in future as categories_xml does its job
+  } else {
+    list_print($q, $index_file, $append_types, $short_only); #used by update_db.pl which is possibly on another server
+  }
+}
+
+#
+# cat_list_print
+#
+# Print out a list of categories with one on each line.
 #
 sub cat_list_print {
-  my @categories = ();
-  for $_ (@DB_NAMES) {
-    next if (/^#/ || !/\S/);		# skip comments and blank lines
-    chomp;
-    my @fields = split(/,/);
-    #see if it's a category
-    if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) {
-      #trim the category name to remove the unneeded ---
-      $fields[4] =~ s/^-+//g; 
-      $fields[4] =~ s/-+$//g;
-      push(@categories, $fields[4]);
-    }
-  }
-  my $output = join("\n", @categories);
-
-  print "Content-type: text/plain\n\n";
-  print $output;
+  my ($q, $index_filename) = @_;
+  my @categories = load_categories($index_filename);
+  print $q->header('text/plain'), join("\n", @categories);
 }
 
 #
-# Output the xml form of the list of categories
+# list_print
 #
-sub cat_xml_print {
-
-  print "content-type:text/xml", "\n\n";
-  print xml_dtd();
-  print "<dblist>\n";
-  for $_ (@DB_NAMES) {
-    next if (/^#/ || !/\S/);		# skip comments and blank lines
-    chomp;
-    my @fields = split(/,/);
-    #see if it's a category
-    if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) {
-      #trim the category name to remove the unneeded ---
-      $fields[4] =~ s/^-+//g; 
-      $fields[4] =~ s/-+$//g;
-      print "<category name=\"" . $fields[4] . "\"/>\n";
-    }
-  }
-  print "</dblist>\n";
-}
-
-#
-# Output the list of databases
-# Fields in db file are:
-# <db_base_name>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<prom_start> or <prot_url>,<prom_stop> or <nucl_url>[,comp_db_name,db_long_name]
-# 0) The file name of the database
-# 1) Is it a protein database
-# 2) Is it a nuc database
-# 3) Is it a short sequence
-# 4) The name that appears in the menu
-# 5) The description that appears on the help page
-# 6) The start of the sequence relative to the TSS or the protein url
-# 7) The stop of the sequence relative to the TSS or the nuc url
-# 8) The name of a comparative database.
-# 9) The description for the comparative database
+# Print out the content of the csv file but with:
+# - yes/no converted into 1/0
+# - types appended based on $append_types
+# - filtered for short DNA sequences based on $short_only
 #
 sub list_print {
-  print "Content-type: text/plain\n\n";
-  foreach (@DB_NAMES) {
-    next if (/^#/ || /^\s*$/);		# skip comments and whitespace
-    chomp;
-    my @fields = split /,/;
-    # remove invisible whitespace from name and yes/no fields
-    my $i;
-    for ($i=0; $i<@fields; $i++) {
-      next if $i >= 4 && $i < 8 || $i > 8 && $i % 2;
-      $fields[$i] =~ s/\s+//g;
+  my ($q, $index_filename, $append_types, $short_only) = @_;
+  my $iter = open_entries_iterator($index_filename);
+  print $q->header('text/plain');
+  while ($iter->load_next()) { #will auto close
+    if (!($iter->get_seen())) { # is this the first sighting of the category
+      print ',,,,-----', $iter->get_category(), '-----', "\n";
     }
-    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# turn off long DNA if need be
-    # create a list of types and add to name if not a header
-    if ($fields[0] =~ /\S/ && $fields[4] =~ /\S/) {
-      my $db_types;
-      if ($is_motif_db) {
-        $db_types = "";
-      } elsif ($fields[1] eq 'yes' && $fields[2] eq 'yes') {
-        $db_types = "(peptide and nucleotide)"; 
-      } elsif ($fields[1] eq 'yes') {
-        $db_types = "(peptide only)"; 
-      } elsif ($fields[2] eq 'yes') {
-        $db_types = "(nucleotide only)"; 
-      } else {
-        $db_types = "(unknown database type)"; 
-      }
-      $fields[4] .= " $db_types";
+    my @entry = modify_entry([$iter->get_entry()], $append_types, $short_only);
+    if (@entry) {
+      print join(',', @entry), "\n";
     }
-    print join(",", @fields) . "\n";
   }
-} # list_print 
+}
 
 #
-# Output the documentation on supported databases.
-# 
+# doc_print
+#
+# Print out the documentation. Uses the template db_list_view.tmpl .
+#
 sub doc_print {
-  # get the number of separator lines
-  my @categories = ();
-  my @descriptions = ();
-  for $_ (@DB_NAMES) {
-    next if (/^#/ || !/\S/);		# skip comments and blank lines
-    chomp;
-    my @fields = split(/,/);
-    #next if ($short_only && $fields[3] eq 'no');	# skip categories with only long seqs
-    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# turn off long DNA if need be
-    if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) { # check for category
-      $fields[4] =~ s/^-+//g; 
-      $fields[4] =~ s/-+$//g;
-      push(@categories, $fields[4]);    #db menu name
-      push(@descriptions, $fields[5]);  #db long name
+  my ($q, $index_filename, $append_types, $short_only) = @_;
+  #open the template
+  my $template = HTML::Template->new(filename => 'db_list_view.tmpl');
+  
+  #fill in parameters
+  my $iter = open_entries_iterator($index_filename);
+  my @cat_loop_links = ();
+  my @cat_loop_main = ();
+  my $entries;
+  while ($iter->load_next()) { #will auto close
+    if (!$iter->get_seen()) {
+      my $i = scalar(@cat_loop_main);
+      my $category = $iter->get_category();
+      push(@cat_loop_links, {i => $i, name => $category});
+      $entries = {i => $i, name => $category, db_loop => []};
+      push(@cat_loop_main, $entries);
     }
-  } 
-  # set globals
-  my $db_type1 = "Sequence";
-  my $db_type2 = "sequence";
-  if ($is_motif_db) {
-    $db_type1 = "Motif";
-    $db_type2 = "motif";
-  }
-  my $tab = " ";
-  my $form = "";
-  my $tabx3 = $tab x 3;
-  my $css = 
-      $tabx3."h4 {\n".
-      $tabx3.$tab."margin-bottom: 0;\n".
-      $tabx3."}\n".
-      $tabx3."h5 {\n".
-      $tabx3.$tab."font-size: 14px;\n".
-      $tabx3.$tab."font-family: Arial;\n".
-      $tabx3.$tab."font-weight: bold;\n".
-      $tabx3."}\n".
-      $tabx3.".db {\n".
-      $tabx3.$tab."margin-left: 1.5em;\n".
-      $tabx3.$tab."margin-top: 0px;\n".
-      $tabx3.$tab."margin-bottom: 0px;\n".
-      $tabx3."}\n".
-      $tabx3."#main ul {\n".
-      $tabx3.$tab."margin-top: 0;\n".
-      $tabx3.$tab."margin-bottom: 0;\n".
-      $tabx3."}\n".
-      $tabx3."#main li {\n".
-      $tabx3.$tab."font-size: 12px;\n".
-      $tabx3."}\n";
-
-  $form .= make_form_header("$db_type1 Databases", "Documentation", $css, 0, $tab);
-  $form .= doc_start_body($db_type1, $db_type2, \@categories, \@descriptions, 1, $tab);
-  $form .= doc_add_dbs(\@DB_NAMES, 8, $tab);
-  $form .= doc_finish_body(1, $tab);
-  $form .= "</html>\n";
-
-  print "Content-type: text/html\n\n$form";
-} # doc_print
-
-sub doc_start_body {
-  my ($db_type1, $db_type2, $categories_p, $descriptions_p, $indent_lvl, $tab) = @_;
-
-  $indent_lvl = 0 unless $indent_lvl;
-  $tab = "\t" unless $tab;
-
-  my $indent = $tab x $indent_lvl;
-
-  # create list of categories
-  my ($i, $cat_descr);
-  my $ncats = @{$categories_p};
-  my $desc_indent = $indent . ($tab x 6);
-  for ($i=1; $i<=$ncats; $i++) {
-    my $cat = $categories_p->[$i-1];
-    my $descr = $descriptions_p->[$i-1];
-    $cat_descr .= $desc_indent."<li><h3><a href=#cat$i>$cat</a></h3>\n";
-    $cat_descr .= $desc_indent.$descr."\n";
-  }
-  my $groups_desc = "$ncats categories";
-  if ($ncats == 1) {
-    $groups_desc = "1 category";
-  }
-
-  my $content = 
-      $indent."<body class=\"body\">\n".
-      $indent.$tab."<table class=\"maintable\">\n".
-      $indent.$tab.$tab."<tr>\n".
-      $indent.$tab.$tab.$tab."<td class=\"maintablewidth\">\n".
-      $indent.$tab.$tab.$tab.$tab."<div id=\"main\">\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<script src=\"../doc/meme-suite-logo.js\" type=\"text/javascript\"></script>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<noscript>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab."<h1>MEME Suite</h1>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab."The MEME Suite web application requires the use of JavaScript<br />\n".
-      $indent.$tab.$tab.$tab.$tab.$tab.$tab."Javascript doesn't seem to be available on your browser.\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."</noscript>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<hr />\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<h1 align=\"center\">$db_type1 databases available for search</h1>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<hr />\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<h3>The $db_type2 databases that can be searched are grouped into $groups_desc:</h3>\n".
-      $indent.$tab.$tab.$tab.$tab.$tab."<ul>\n".
-      $cat_descr.
-      $indent.$tab.$tab.$tab.$tab.$tab."</ul>\n";
-} # doc_start_body
-
-sub doc_add_dbs {
-  my ($lines, $indent_lvl, $tab) = @_;
-  $indent_lvl = 0 unless $indent_lvl;
-  $tab = "\t" unless $tab;
-  my $indent = $tab x $indent_lvl;
-
-  my $i = 1;
-  my $content;
-
-  foreach $_ (@$lines) {
-    next if (/^#/ || !/\S/);		# skip comments and blank lines
-    chomp;
-    my @fields = split(/,/);
-    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# remove DNA if need be
-    my @extra_dbs = ();
-    my $ind;
-    for ($ind = 9; $ind < @fields; $ind += 2) {
-      push(@extra_dbs, $fields[$ind]);
+    my @entry = modify_entry([$iter->get_entry()], $append_types, $short_only);
+    my @comp_dbs = ();
+    for (my $i = G_COMP_DESC; $i < scalar(@entry); $i += 2) {
+      push(@comp_dbs, {name => $entry[$i]});
     }
-    if ($fields[0] !~ /\S/) {
-      $fields[4] =~ s/^-+//g; $fields[4] =~ s/-+$//g;
-      $content .= 
-          $indent."<hr />\n".
-          $indent."<a name=\"cat$i\"></a>\n".
-          $indent."<h3>$fields[4]</h3>\n".
-          $indent."<hr />\n";
-      $i++;
-    } else {
-      my $db_types;
-      if ($is_motif_db) {
-        $db_types = "";
-      } else {
-        if ($fields[1] eq 'yes' && $fields[2] eq 'yes') {
-          $db_types = "peptide and nucleotide"; 
-        } elsif ($fields[1] eq 'yes') {
-          $db_types = "peptide only"; 
-        } elsif ($fields[2] eq 'yes') {
-          $db_types = "nucleotide only"; 
-        } else {
-          $db_types = "unknown database type"; 
-        }
-      }
-      $content .= 
-          $indent.$tab."<h4>$fields[4]</h4>\n".
-          $indent.$tab."<p class=\"db\">$fields[5]</p>\n";
-      $content .= $indent.$tab."<p class=\"db\" >($db_types)</p>\n" unless ($is_motif_db); 
-      if (@extra_dbs > 0) {
-        $content .=
-            $indent.$tab."<h5 class=\"db\">Comparative database(s):</h5>\n".  
-            $indent.$tab."<ul>\n";
-        foreach my $db (@extra_dbs) {
-          $content .=
-              $indent.$tab.$tab."<li>$db</li>\n";
-        }
-        $content .=
-            $indent.$tab."</ul>\n";
-      }
-    }
+    my $db = {name => $entry[DB_NAME], desc => $entry[DB_DESC], is_nucl => $entry[DB_NUCL], is_prot => $entry[DB_PROT], comp_dbs => \@comp_dbs};
+    push(@{$entries->{db_loop}}, $db);
   }
-  $content .= 
-      $indent."<hr />\n";
+  $template->param(cat_loop_links => \@cat_loop_links);
+  $template->param(cat_loop_main => \@cat_loop_main);
 
-  return($content);
-} # doc_add_dbs
+  #output the html
+  print $q->header;
+  $template->output(print_to => *STDOUT);
+}
 
-sub doc_finish_body {
-  my ($indent_lvl, $tab) = @_;
-  $indent_lvl = 0 unless $indent_lvl;
-  $tab = "\t" unless $tab;
-  my $indent = $tab x $indent_lvl;
-
-  my $content .= 
-      $indent.$tab.$tab.$tab.$tab.$tab."<script src=\"../template-footer.js\" type=\"text/javascript\"></script>\n".
-      $indent.$tab.$tab.$tab.$tab."</div>\n".
-      $indent.$tab.$tab.$tab."</td>\n".
-      $indent.$tab.$tab."</tr>\n".
-      $indent.$tab."</table>\n".
-      $indent."</body>\n";
-
-  return($content);
-} # doc_finish_body
-
-
+#
+# xml_print
+#
+# Output an xml formatted list of database entries names for a particular category.
+#
 sub xml_print {
-  my $catid = 0;
-  my $prev = 0;
-  print "content-type:text/xml", "\n\n";
-  print xml_dtd();
-  print "<dblist>\n";
-  for $_ (@DB_NAMES) {
-    next if (/^#/ || !/\S/);		# skip comments and blank lines
-    chomp;
-    my @fields = split(/,/);
-    #why did the skipping get removed?
-    $fields[2] = 'no' if ($short_only && $fields[3] eq 'no');	# turn off long DNA if need be
-    #see if it's a category
-    if ($fields[0] !~ /\S/ && $fields[4] =~ /\S/) {
-      $catid = $catid + 1; #increment the category id
-      #optionally filter to a specific category
-      next if (defined($categoryIndex) && $categoryIndex != $catid);
-      #trim the category name to remove the unneeded ---
-      $fields[4] =~ s/^-+//g; 
-      $fields[4] =~ s/-+$//g;
-      if ($prev) {
-        print "</category>\n";
-      }
-      print "<category name=\"", $fields[4], "\" >\n";
-      $prev = 1;
-    } else {
-      #optionally filter to a specific category
-      next if (defined($categoryIndex) && $categoryIndex != $catid);
-      print "<db base=\"", fix($fields[0]), "\" prot=\"", yn($fields[1]), "\" nucl=\"", yn($fields[2]);
-      print "\" short=\"", yn($fields[3]), "\" menu=\"", fix($fields[4]), "\" desc=\"", fix($fields[5]);
-      print "\" ";
-      #see if the field looks like the promoter start and end from gomo dbs
-      if ($fields[6] =~ m/^[+-]?\d+$/) {
-      	print "start=\"", fix($fields[6]), "\" end=\"", fix($fields[7]), "\" ";
-      } else {
-      	print "prot_url=\"", fix($fields[6]), "\" " if ($fields[6]);
-        print "nucl_url=\"", fix($fields[7]), "\" " if ($fields[7]);
-      }
-      print ">\n";
-      for (my $i = 8; ($i + 1) < @fields; $i += 2) {
-        print "<cmp_db base=\"", fix($fields[$i]), "\" desc=\"", fix($fields[$i+1]), "\" />\n";
-      }
-      print "</db>\n";
+  my ($q, $index_filename, $append_types, $short_only, $cat_id) = @_;
+  my $iter = open_entries_iterator($index_filename, $cat_id);
+  print $q->header('text/xml'), list_dtd(), "\n<list>\n";
+  while ($iter->load_next()) { #will auto close
+    my @entry = modify_entry([$iter->get_entry()], $append_types, $short_only);
+    if (@entry) {
+      my $i = $iter->get_index();
+      my $name = $entry[DB_NAME];
+      print "  <item index=\"$i\" name=\"$name\"/>\n"
     }
-  } 
-  if ($prev) {
-    print "</category>\n";
   }
-  print "</dblist>\n";
+  print "</list>";
 }
 
-sub yn {
-  my $test = shift;
-  if ($test eq 'yes') {
-    return 'y';
-  } else {
-    return 'n';
+#
+# cat_xml_print
+#
+# Output an xml formatted list of database categories.
+#
+sub cat_xml_print {
+  my ($q, $index_filename) = @_;
+  my @categories = load_categories($index_filename);
+  print $q->header('text/xml'), list_dtd(), "\n<list>\n";
+  for (my $i = 0; $i < scalar(@categories); $i++) {
+    my $name = $categories[$i];
+    print "  <item index=\"$i\" name=\"$name\"/>\n"
   }
+  print "</list>";
 }
 
-sub fix {
-  my $text = shift;
-  $text =~ s/&/&amp;/g;
-  $text =~ s/</&lt;/g;
-  $text =~ s/>/&gt;/g;
-  $text =~ s/"/&quot;/g;
-  return $text;
+#
+# list_dtd
+#
+# Returns the XML DTD for a simple list.
+#
+sub list_dtd {
+  return
+      '<?xml version="1.0"?>'."\n".
+      '<!DOCTYPE list ['."\n".
+      '  <!ELEMENT list (item)>'."\n".
+      '  <!ELEMENT item EMPTY>'."\n".
+      '  <!ATTLIST item index CDATA #REQUIRED name CDATA #REQUIRED>'."\n".
+      ']>';
 }
 
-sub xml_dtd {
-  my ($indent_lvl, $tab) = @_;
-  $indent_lvl = 0 unless $indent_lvl;
-  $tab = "\t" unless $tab;
-  my $indent = $tab x $indent_lvl;
-  my $dtd =
-      $indent."<?xml version=\"1.0\"?>\n".
-      $indent."<!DOCTYPE dblist [\n".
-      $indent.$tab."<!ELEMENT dblist (category*)>\n".
-      $indent.$tab."<!ELEMENT category (db*)>\n".
-      $indent.$tab."<!ATTLIST category name CDATA #REQUIRED>\n".
-      $indent.$tab."<!ELEMENT db (cmp_db*)>\n".
-      $indent.$tab."<!ATTLIST db base CDATA #REQUIRED>\n".
-      $indent.$tab."<!ATTLIST db prot (y|n) #REQUIRED>\n".
-      $indent.$tab."<!ATTLIST db nucl (y|n) #REQUIRED>\n".
-      $indent.$tab."<!ATTLIST db short (y|n) #REQUIRED>\n".
-      $indent.$tab."<!ATTLIST db menu CDATA #REQUIRED>\n".
-      $indent.$tab."<!ATTLIST db desc CDATA #REQUIRED>\n".
-      $indent.$tab."<!ATTLIST db start CDATA #IMPLIED>\n".
-      $indent.$tab."<!ATTLIST db end CDATA #IMPLIED>\n".
-      $indent.$tab."<!ATTLIST db prot_url CDATA #IMPLIED>\n".
-      $indent.$tab."<!ATTLIST db nucl_url CDATA #IMPLIED>\n".
-      $indent.$tab."<!ELEMENT cmp_db (EMPTY)>\n".
-      $indent.$tab."<!ATTLIST cmp_db base CDATA #REQUIRED>\n".
-      $indent.$tab."<!ATTLIST cmp_db desc CDATA #REQUIRED>\n".
-      $indent."]>\n";
-
-  return($dtd);
+#
+# modify_entry
+#
+# Returns a modified entry with the types appended 
+# if $append_types is enabled and filters for short DNA
+# sequences if $short_only is enabled.
+#
+sub modify_entry {
+  my ($entry_ref, $append_types, $short_only) = @_;
+  my @fields = @{$entry_ref};
+  if ($short_only) { # turn off long DNA
+    $fields[DB_NUCL] = '0' if (!$fields[DB_SHORT]);
+  }
+  if ($append_types) {
+    #add type to name
+    if ($fields[DB_PROT] && $fields[DB_NUCL]) {
+      $fields[DB_NAME] .= " (peptide and nucleotide)"; 
+    } elsif ($fields[DB_PROT]) {
+      $fields[DB_NAME] .= " (peptide only)"; 
+    } elsif ($fields[DB_NUCL]) {
+      $fields[DB_NAME] .= " (nucleotide only)"; 
+    } else {
+      return (); #non-valid entry that needs skipping
+    }
+  }
+  return @fields;
 }

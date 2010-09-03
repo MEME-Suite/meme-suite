@@ -139,6 +139,7 @@ libcommon_la_SOURCES = \
   tree.c \
   utils.c \
   write-mhmm.c \
+	xml-out.c \
   xml-util.c
 
 alphtype_CFLAGS = $(AM_CFLAGS)
@@ -367,8 +368,8 @@ shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
 
-tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS)
-tomtom_LDADD = libcommon.la
+tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+tomtom_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 tomtom_SOURCES = tomtom.c
 
 tree_CFLAGS = -DMAIN $(AM_CFLAGS)
@@ -448,6 +449,7 @@ EXTRA_DIST = \
 	dpalign.h \
 	dp.h \
 	em.h \
+	empirical-qvalue.h \
 	evomodel.h \
 	evomodel_with_loss.h \
 	fasta-io.h \
@@ -554,6 +556,7 @@ EXTRA_DIST = \
 	utest.h \
 	utils.h \
 	write-mhmm.h \
+	xml-out.h \
 	xml-util.h
 
 dist-hook:

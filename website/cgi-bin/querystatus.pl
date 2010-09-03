@@ -8,25 +8,28 @@
 ##
 # Author: Timothy Bailey
 
+use strict;
+use warnings;
+
 use lib qw(@PERLLIBDIR@);
 use Globals;
-use Validation;
 use CGI qw/:standard/;          # use the CGI package
 use SOAP::Lite;
 use OpalServices;
 use OpalTypes;
 
-$service_url = "@OPAL@";
-$service_version = "@S_VERSION@";
-$refresh = 60;
+my $service_url = "@OPAL@";
+my $service_version = "@S_VERSION@";
+my $refresh = 60;
+my $activity_url;
 if (substr $service_url, -1, 1 eq '/') {
   $activity_url = "$service_url../dashboard?command=statistics";
 }
 else {
   $activity_url = "$service_url/../dashboard?command=statistics";
 }
-$jobid = param('jobid');
-$service = param('service');
+my $jobid = param('jobid');
+my $service = param('service');
 
 $service_url=$service_url."/".$service."_$service_version";
 
@@ -41,9 +44,9 @@ if (eval {$status->fault}) {
   print "Code:".$status->faultcode."<br>";
 } else { # our soap call didn't fail
   # find out what our status is
-  $resp_code = $status->getCode();
-  $resp_msg = $status->getMessage();
-  $out_url = $status->getBaseURL();
+  my $resp_code = $status->getCode();
+  my $resp_msg = $status->getMessage();
+  my $out_url = $status->getBaseURL();
   if ($resp_code==8) { # GramJob.STATUS_DONE
     # Versions of tomcat before 5.5 have a bug that
     # prevents redirection use <meta refresh tag instead.
@@ -110,7 +113,7 @@ Content-type: text/html
 
 <HTML>
 <HEAD>
-<meta http-equiv=\"refresh\" content=\"0;url=$out_url\" />;
+<meta http-equiv=\"refresh\" content=\"0;url=$out_url\" />
 <TITLE> MEME Suite - Query Job Status </TITLE>
 </HEAD>
 <BODY BACKGROUND=\"../images/bkg.jpg\">

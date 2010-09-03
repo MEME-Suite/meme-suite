@@ -30,7 +30,8 @@ mast2html
 mcast
 meme
 meme-get-motif
-meme2html
+meme2meme
+MemeWebUtils.pm
 memed
 memehtml2text
 metatest
@@ -40,6 +41,7 @@ mhmm2html
 motif2meme.pm
 priority2meme
 psp-gen
+rna2meme
 roc
 runcheck_p
 runtests
@@ -47,6 +49,7 @@ scpd2meme
 tags
 transfac2meme
 tamo2meme
+tomtom_webservice
 uniprobe2meme
 update_db
 update-plot-usage
