@@ -1,5 +1,4 @@
-#!/usr/bin/perl
-##!@WHICHPERL@
+#!@WHICHPERL@
 
 my $pgm = $0;                   # name of program
 $pgm =~ s#.*/##;                # remove part up to last slash
@@ -32,7 +31,9 @@ $usage = <<USAGE;               # usage message
 	cross-validation.
 
 	You can also choose to only output portions of each sequence
-	using the -off and -len switches.
+	using the -off and -len switches.  If the sequences have 
+	UCSC BED file headers (e.g., ">chr1:0-99999"), the headers will
+	be adjusted to reflect -off and -len.
 
 	Writes to standard output.
 USAGE
@@ -110,8 +111,10 @@ sub print_fasta_seq_portion {
   my $addr = $index{$id};		# address of sequence 
   die "Can't find target $id.\n" if ($addr eq undef);
   seek($fasta, $addr, 0);		# move to start of target
-  $_ = <$fasta>;
-  print $output $_;			# print ID for this sequence
+
+  # save ID line
+  $id_line = <$fasta>;
+
   my $seq = "";
   # read in sequence lines for this sequence
   while (<$fasta>) {			# read sequence lines
@@ -119,6 +122,26 @@ sub print_fasta_seq_portion {
     chop;
     $seq .= $_;
   }
+
+  # get length of sequence
+  $length = length($seq);
+
+  # print ID of FASTA sequence
+  $_ = $id_line;
+  if (/^(>chr\d+):(\d+)-(\d+)/i) {	# handle BED format
+    $chr = $1;
+    $start = $2;
+    $end = $3;
+    $comment = $'; 
+    $start = $start + ($off - 1);	# new start; 0-based
+    # BED end is really "end+1"
+    $end = ($len != -1) ? $start + $len : $start + $length;
+    # print ID for the sequence in BED format, adjusting for offset and length
+    printf($output "%s:%s-%s%s", $chr, $start, $end, $comment);
+  } else {				# handle other formats
+    printf($output $_);			# print ID for this sequence
+  }
+
   # print sequence in lines of length $line_size
   # get portion of sequence to print if -off and/or -len given
   if ($off != 1 || $len != -1) {
