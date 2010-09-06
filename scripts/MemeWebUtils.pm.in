@@ -20,7 +20,7 @@ use HTML::Template;
 use lib qw(@PERLLIBDIR@);
 use CatList qw(load_categories load_entry);
 
-my $template_dir = "@MEMEDIR@/web/cgi-bin";
+my $template_dir = '@WEB_DIR@/cgi-bin';
 ##############################################################################
 #          Functions
 ##############################################################################

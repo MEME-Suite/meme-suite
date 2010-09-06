@@ -12,6 +12,7 @@ MEME_DOC_DIR = $(prefix)/doc
 endif
 
 SEDSPEC = \
+	-e 's%@WEB_DIR@%$(WEBDIR)%' \
 	-e 's%@WHICHPERL@%$(PERL)%' \
 	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
 	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \

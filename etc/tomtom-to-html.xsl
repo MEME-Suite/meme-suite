@@ -816,7 +816,7 @@
             <dt>SSC</dt>
             <dd>Toggle adding pseudocounts for <b>S</b>mall <b>S</b>ample <b>C</b>orrection.</dd>
             <dt>Flip</dt>
-            <dd>Toggle a full reverse complement the alignment.</dd>
+            <dd>Toggle a full reverse complement of the alignment.</dd>
             <dt>Width</dt>
             <dd>Specify the width of the generated motif.</dd>
             <dt>Height</dt>
