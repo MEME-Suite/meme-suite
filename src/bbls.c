@@ -3,10 +3,21 @@
 * A bayesian Branch Length Algorithm for scoring TFBS 
 * Written by Chris Leat commencing 21st July 2010
 * based on fimo.c and motiph.c as template
-* with apologies to Xie et al. and Stark et al.
+* based upon Xie et al. "Motifmap a human genome wide map of candidate regulatory motif sites"
+* Modications from the original Xie description include 
+		*a gaussian weighting function for smoothly decreasing the impact of site PWM upon leaf scores as Mult. Algn. distance increases
+		*a posterior probability is computed from the likelihood ratio of the PWM score.   Xie specifies a linear function of LLR
+		*all positions in the reference genome receive a BBLS
+		*The BBLS is symmetric (if not filtered on ref genome pwm score) wrt species. : thus a poor pwm scoring site on the reference 
+			genome might receive a high bbls due to other species scores - including at shifted locations due to the use of windowing.
+			However this site could not bind the TF.  A way of combining the PWM on the ref genome and the bbls is to convert the bbls
+			to a prior for the reference species (although a posterior in terms of the prob. of other species tree having a conserved 
+			motif, given the other species sequences, and assuming highest leaf score on the reference species) and to multiply this 
+			by the reference species posterior.  This dispenses with arbitrary thresholds.
 *******************************************************************************/
 #define DEFINE_GLOBALS
 #define MAX_MOTIFS_BBLS 1
+#define MAX_ALIGNMENT_NAME 40     // Longest alignment ID.
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -38,6 +49,8 @@ typedef struct bblsoptions {
 	BOOLEAN_T output_score_thresh_set; // p-value threshold has been set from command line.
 	BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
 	BOOLEAN_T text_only;          // Generate only plain text output
+	int window_method;		// 0 - uniform weighting in window, 1- gaussian weighting in window
+	int bbls_method;        // 0 - Xie symmetric bbls method, 1 - assymetric treatment of ref species
 	char* bg_filename;                     // Name of file file containg background freq.
 	char* command_line;                    // Full command line
 	char* meme_filename;                   // Name of file containg motifs.
@@ -50,28 +63,21 @@ typedef struct bblsoptions {
 	const char* CISML_FILENAME;   // Name of CisML XML output file.
 	const char* HTML_STYLESHEET;  // Name of HTML XSLT stylesheet.
 	int max_seq_length; // Maximum allowed sequence length.
-	int max_stored_scores; // Maximum number of matches to store per pattern.
 	int num_species; //number of species in fasta file
-	
 	double pseudocount; // Pseudocount added to Motif PSFM.
-	double pthresh;     // Maximum p-value to report.
-	double qthresh;     // Maximum q-value to report.
 	double output_score_thresh; //minimum score threshold to report
-	double sequence_score_thresh; //minimum score in ref species to trigger bbls calc
+	double half_window;//window width to allow unaligned species scores to support a ref species score
 	double motif_prior; // prior probability of finding a motif instance, used to compute the posterior from the likelihood
-	
+	double scale_bbls; // used to transform bbls to LLR.  From Xie, LLR>=k*bbls+const....scale_bbls is k
 	ALPH_T alphabet;    // Alphabet specified by MEME file.
 	STRING_LIST_T* selected_motifs; // Indices of requested motifs.
 	int num_seqs;     // Number of sequences in FASTA file
 	int num_residues; // Number of residues in FASTA file
-	
 	char* pval_lookup_filename;   // Print p-value lookup table.
-	char *text_path; // Path to FIMO plain-text output file
-	
+	char *text_path; // Path to bbls plain-text output file
 	const char* TEXT_FILENAME;    // Name of plain-text output file.
-		
 	const char* usage; // Usage statment
-	
+			
 } BBLS_OPTIONS_T;
 
 /***********************************************************************
@@ -84,18 +90,20 @@ static void process_command_line(
 ) {
 	
 	// Define command line options.
-	const int num_options = 11;
+	const int num_options = 14;
 	cmdoption const bbls_options[] = {
 		{"bgfile", OPTIONAL_VALUE},
 		{"max-seq-length", REQUIRED_VALUE},
-		{"max-stored-scores", REQUIRED_VALUE},
 		{"motif", REQUIRED_VALUE},
 		{"motif-pseudo", OPTIONAL_VALUE},
+		{"half-window", OPTIONAL_VALUE},
+		{"window-method", OPTIONAL_VALUE},
+		{"scale-bbls",OPTIONAL_VALUE},
+		{"bbls-method", REQUIRED_VALUE},
 		{"norc", NO_VALUE},
 		{"o", REQUIRED_VALUE},
 		{"oc", REQUIRED_VALUE},
 		{"output-score-thresh", REQUIRED_VALUE},
-		{"sequence-score-thresh", REQUIRED_VALUE},
 		{"motif-prior",OPTIONAL_VALUE},
 		{"verbosity", REQUIRED_VALUE} // This option is hidden from users.
 	};
@@ -107,14 +115,16 @@ static void process_command_line(
     "   Options:\n"
     "     --bgfile <background> (default is to use motif file --uniform-- will set uniform bg)\n"
     "     --max-seq-length <int> (default=2.5e8)\n"
-    "     --max-stored-scores <int> (default=100000)\n"
+	"	  --bbls-method <int> 0 - symmetric; 1 - ref-species specific (default 1)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
-    "     --norc (don't scan both strands) \n"
-    "     --o <output dir> (default=fimo_out)\n"
-    "     --oc <output dir> (default=fimo_out)\n"
-    "     --output-score-thresh <float> (default xxx)\n"
-    "     --sequence-score-thresh <float> (default yyy)\n"
+	"	  --half-window <int> (default=10)\n"
+	"	  --window-method <int> 0 - default uniform, 1 -gaussian\n"
+	"	  --scale-bbls <float> (default 1000)\n"
+    "     --norc (don't scan both strands, default do scan both) \n"
+    "     --o <output dir> (default=bbls_out)\n"
+	"	  --oc <output dir> (default bbls_out)\n"
+    "     --output-score-thresh <float> (default 0.0)\n"
 	"	  --motif-prior <float> (default 0.001)\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
@@ -139,17 +149,19 @@ static void process_command_line(
 	options->tree_filename = NULL;
 	
 	options->max_seq_length = MAX_SEQ;
-	options->max_stored_scores = 100000;
+	options->half_window=10;
+	options->window_method=0;
+	options->bbls_method=1; // asymmetric method wrt species
+	options->scale_bbls=1000;
 	
 	options->pseudocount = 0.1;
-	options->output_score_thresh = 2;
-	options->sequence_score_thresh = 2.0;
+	options->output_score_thresh = 0;
+	
 	options->selected_motifs = new_string_list();
 	options->num_seqs = 0;
 	options->num_species = 0;
 	options->pval_lookup_filename = NULL;
-	options->pthresh = 1e-3;
-	options->qthresh=0.9;
+	
 	options->motif_prior=0.001;
 	verbosity = 2;
 	
@@ -178,16 +190,28 @@ static void process_command_line(
 			// Use atof and cast to be able to read things like 1e8.
 			options->max_seq_length = (int)atof(option_value);
 		}
-		else if (strcmp(option_name, "max-stored-scores") == 0) {
+		//else if (strcmp(option_name, "max-stored-scores") == 0) {
 			// Use atof and cast to be able to read things like 1e8.
-			options->max_stored_scores = (int)atof(option_value);
-		}
+			//options->max_stored_scores = (int)atof(option_value);
+		//}
 		else if (strcmp(option_name, "motif") == 0){
 			 (options->motif_name =option_value);
 		}
 		else if (strcmp(option_name, "motif-pseudo") == 0){
 			options->pseudocount = atof(option_value);
 		}
+		else if (strcmp(option_name, "half-window") == 0){
+			options->half_window = atof(option_value);
+		}
+		else if (strcmp(option_name, "window-method") == 0){
+			options->window_method = atof(option_value);
+		}
+		else if (strcmp(option_name, "bbls-method") == 0){
+			options->bbls_method = atof(option_value);
+		}
+		else if (strcmp(option_name, "scale-bbls") == 0){
+			options->scale_bbls = atof(option_value);
+		}		
 		else if (strcmp(option_name, "norc") == 0){
 			options->scan_both_strands = FALSE;
 		}
@@ -203,13 +227,7 @@ static void process_command_line(
 		}
 		else if (strcmp(option_name, "output-score-thresh") == 0){
 			options->output_score_thresh = atof(option_value);
-			
 		}
-		else if (strcmp(option_name, "sequence-score-thresh") == 0){
-			options->sequence_score_thresh = atof(option_value);
-			
-		}
-				
 		else if (strcmp(option_name, "verbosity") == 0){
 			verbosity = atoi(option_value);
 		}
@@ -267,7 +285,8 @@ static void bbls_score_sequence(
 	MATRIX_T* pssm_matrix = pssm->matrix;
 	double scalew = get_pssm_scale(pssm);
 	double offset = get_pssm_offset(pssm);
-	int scaled_zero_score=nint(-offset*scalew);//scaled pssm score for 0 scor
+	int scaled_zero_score=nint(-offset*scalew);//scaled pssm score for 0 score
+	int scaled_worst_score=1;
 	// Get data for sequence
 	if (seq_name == NULL) {
 		seq_name = get_seq_name(seq);
@@ -324,7 +343,8 @@ static void bbls_score_sequence(
 				
 				scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm_matrix);
 			}else{ //must be an unknown character, in which case it is treated same as linear combination of background, score is unaffected 
-				scaled_log_odds += scaled_zero_score; //equivalent of adding zero to unscaled log-odds score
+				scaled_log_odds += scaled_worst_score;
+				//scaled_log_odds += scaled_zero_score; //equivalent of adding zero to unscaled log-odds score
 				
 			}
 			
@@ -350,23 +370,22 @@ static void bbls_score_sequence(
 int make_index_vectors(ALIGNMENT_T * alignment_in, //IN
 					   int * ref_seq_index, // IN
 					   SEQ_T ** ungapped_sequences, //OUT
-					   int ** indexes//OUT
+					   int ** indexes,//OUT
+					   int verbosity //IN
 )
 { 
 	
 	int num_sequences=get_num_aligned_sequences(alignment_in);//FIXME currently assumes that the ref sequence is 0
 	SEQ_T ** gapped_sequences;
 	gapped_sequences=(SEQ_T**)malloc(num_sequences*sizeof(SEQ_T*));
-	
-	//indexes=(int **)malloc((num_sequences)*sizeof(int*));
-	//*(gapped_sequences+*ref_seq_index)=get_alignment_sequence(*ref_seq_index,alignment_in);
 	*(gapped_sequences+0)=get_alignment_sequence(0,alignment_in);
 	*(ungapped_sequences+0)=copy_sequence(*(gapped_sequences+0));
 	int num_gapped_chars;
 	num_gapped_chars=get_seq_length(*(gapped_sequences+0));
 	int seq_idx; 
-	//fprintf(stderr, "Treating sequence %s as reference species \n",get_seq_name(*(gapped_sequences+*ref_seq_index)));
-	fprintf(stderr, "Treating sequence %s as reference species \n",get_seq_name(*(gapped_sequences+0)));
+	if (verbosity>=NORMAL_VERBOSE){
+		fprintf(stderr, "Treating sequence %s as reference species \n",get_seq_name(*(gapped_sequences+0)));
+	}
 	for (seq_idx=1;seq_idx<num_sequences;seq_idx++){
 		*(gapped_sequences+seq_idx)=get_alignment_sequence(seq_idx, alignment_in);//place ungapped sequences where they are accessible
 		*(ungapped_sequences+seq_idx)=copy_sequence(*(gapped_sequences+seq_idx));//initialise ungapped sequences
@@ -427,6 +446,10 @@ int make_index_vectors(ALIGNMENT_T * alignment_in, //IN
 		free(gapped_sequences); 
 }					   
 //end make_index_vectors
+
+/************************************************************************************
+ *function to convert tree to tabular structure
+ ************************************************************************************/
 void bbls_make_tree_index(
 						  const TREE_T * in_tree,			//in
 						  const int num_nodes,				//in
@@ -469,6 +492,11 @@ void bbls_make_tree_index(
 	}
 }
 
+/**************************************************************************
+ *function to fill the values of the probability that the complement tree has
+ * no leaves that are motif instances (single position only)
+ **************************************************************************/
+
 void bbls_fill_comp_tree(double p_comp_tree_zero[],
 						 double p_sigma_zero[],
 						 const int tree_index_table[][4],
@@ -490,6 +518,139 @@ void bbls_fill_comp_tree(double p_comp_tree_zero[],
 	}
 
 }
+
+/***********************************************************************
+ * function to compute the leaf values for the non-reference species, 
+ * from the pwm scores (converted to posteriors) on the ungapped non-reference species.
+ * Takes into account allowable MA errors or movement of the TFBS site etc, via a window 
+ * with a uniform or optional gaussian weighting  function.
+ *leaf scores are placed into vectors equal in length to the ungapped reference species length
+ ***********************************************************************/
+
+void bbls_get_leaf_scores(int index_table[],			//IN
+						  double raw_score_vector_f[],	//IN
+						  double raw_score_vector_r[],	//IN
+						  int scan_both_strands,		//IN
+						  int ref_seq_length,			//IN
+						  int this_seq_length,			//IN
+						  double leaf_scores_matrix[],	//OUT
+						  int method,					//IN
+						  int half_window				//IN
+						   ){
+	int i,j,k,upper_limit,lower_limit;
+	double raw_score;
+	const double pi=3.1412;
+	//first zero the leaf scores
+	for (j=0;j<ref_seq_length;j++){
+		leaf_scores_matrix[j]=0;
+	}
+	//now go through the raw scores, attributing them towards leaves within the window range
+	if (method==0){ //
+		for (i=0;i<this_seq_length;i++){
+			raw_score=raw_score_vector_f[i];
+			if (scan_both_strands){
+			if (raw_score<raw_score_vector_r[i]) raw_score=raw_score_vector_r[i];
+			}
+			j=index_table[i]; //what is corresponding position in the ref sequence?
+			lower_limit=j-half_window; //lower end of positions in ref seq affected by this position
+			if (lower_limit<0) lower_limit=0;
+			upper_limit=j+half_window; // upper limit of positions in ref seq affected by this position
+			if (upper_limit>=this_seq_length) upper_limit=this_seq_length-1;
+			for (k=lower_limit;k<upper_limit+1;k++){
+				if (raw_score>leaf_scores_matrix[k]) leaf_scores_matrix[k]=raw_score;
+						
+			}
+		}
+	}else{
+		double sigma;
+		int new_half_window;
+		if (half_window!=0){
+			sigma=half_window/sqrt(2*pi); //sigma is sized to give the same integral as the rectangular window
+			new_half_window=nint(4*sigma); //truncation limit ... a compromise between accuracy and computation time
+		}else{
+			sigma=1; //prevent division by zero error for 0 window
+			new_half_window=half_window;
+		}
+		double inverse_2_sigma_squared=1/(2*sigma*sigma);
+		double gaussian_window[new_half_window+1];
+		double new_score;
+		int subscript;
+		for (k=0;k<new_half_window+1;k++){ //fill window function with pre-computed values
+			gaussian_window[k]=exp(-1*inverse_2_sigma_squared*k*k);
+		}
+		for (i=0;i<this_seq_length;i++){
+			raw_score=raw_score_vector_f[i];
+			if (scan_both_strands){
+				if (raw_score<raw_score_vector_r[i]) raw_score=raw_score_vector_r[i];
+			}
+			j=index_table[i];
+			lower_limit=-1*new_half_window;
+			if (lower_limit+j<0) lower_limit=-1*j;
+			upper_limit=new_half_window;
+			if ((upper_limit+j)>=this_seq_length) upper_limit=this_seq_length-j-1;
+			for (k=lower_limit;k<upper_limit+1;k++){
+				subscript=nint(fabs(k));
+				new_score=raw_score*gaussian_window[subscript];
+				if (new_score>leaf_scores_matrix[k+j]) leaf_scores_matrix[k+j]=new_score;
+			}
+			
+		}
+			
+	}
+		
+}
+void bbls_write_text_file(int length,
+						  double * bbls,
+						  double * bbls_joint,
+						  double * bbls_priors,
+						  int bbls_method,
+						  double thresh,
+						  char * text_path,
+						  BOOLEAN_T allow_clobber,
+						  char * name)
+{
+	//open text file
+	FILE * fp;
+	FILE * fp2;
+	char * filename;
+	char * filename2;
+	char * text_path2=(char*)malloc(MAX_ALIGNMENT_NAME *sizeof(char));
+	
+	int i;
+	if (bbls_method==0){
+		filename=strcat(text_path,".symmetric");
+		fp=fopen(filename,"w");
+		fprintf(fp, ">%s\n",name);
+		for (i=0;i<length;i++){
+			if (bbls[i]>thresh)	fprintf(fp,"%d %10.3e\n",i,bbls[i]);
+		}
+		fprintf(fp,"\n");
+		
+	}else{
+		strcpy(text_path2,text_path);
+		filename=strcat(text_path, ".priors");
+		filename2=strcat(text_path2,".joint");
+		fp=fopen(filename,"w");
+		fp2=fopen(filename2,"w");
+		fprintf(fp, ">%s\n",name);
+		fprintf(fp2,">%s\n",name);
+		for (i=0;i<length;i++){
+			fprintf(fp,"%10.3e ",bbls_priors[i]);
+			if (bbls_joint[i]>thresh) fprintf(fp2,"%d %10.3e\n",i,bbls_joint[i]);
+		}
+		fprintf(fp,"\n");
+		fprintf(fp2,"\n");
+		fflush(fp2);
+		fclose(fp2);
+	
+	}
+	
+	
+	fflush(fp);
+	
+	fclose(fp);
+	free(text_path2);
+}
 /************************************************************************
  *Entry point for bbls
  ************************************************************************/
@@ -506,7 +667,7 @@ int main(int argc, char *argv[]) {
 	/**********************************************
 	 * Read the motifs.
 	 **********************************************/
-	if (verbosity>=NORMAL_VERBOSE){
+	if (verbosity>=DUMP_VERBOSE){
 	fprintf(stderr,"motif prior probability is %5.3e \n",options.motif_prior);
 	}
 	int num_motifs = 0;
@@ -565,7 +726,7 @@ int main(int argc, char *argv[]) {
 	/************************************************
 	 *ungap alignments and make index tables for later scanning
 	 ************************************************/
-	make_index_vectors(alignment, &current_ref_seq_index, ungapped_sequences,index_table);	
+	make_index_vectors(alignment, &current_ref_seq_index, ungapped_sequences,index_table,verbosity);	
 	if (verbosity>=NORMAL_VERBOSE){
 		int j;
 		int seq_length_ungapped=0;
@@ -584,7 +745,7 @@ int main(int argc, char *argv[]) {
 	 * Process the motifs
 	 ************************************************************************/
 	
-	// If motifs use protein alphabet we will not scan both strands
+	// If motifs use protein alphabet we will flag and die
 	ALPH_T alphabet_type = which_alphabet();
 	if (alphabet_type == PROTEIN_ALPH) {
 		die("There is a problem with the motif - it is a protein motif");
@@ -672,12 +833,12 @@ int main(int argc, char *argv[]) {
 	
 	
 	double ** score_matrix; //the arrays pointed to will hold the leaf posterior (i.e. after scanning) probabilities of being a motif site (transformed from likelihood)
-	if (options.scan_both_strands){
+	//if (options.scan_both_strands){
 		score_matrix=(double**)malloc(2*num_sequences*sizeof(double*));
 		
-	}else{
-	score_matrix=(double**)malloc(num_sequences*sizeof(double*));
-	}
+	//}else{
+	//score_matrix=(double**)malloc(num_sequences*sizeof(double*));
+	//}
 	
 	int i;
 	for (i=0;i<num_sequences;i++) { //for each ungapped sequence  
@@ -700,12 +861,14 @@ int main(int argc, char *argv[]) {
 							*(score_matrix+i)
 							);
 		int iii;
-		for (iii=0;iii<seq_length;iii++){
-			if (*(iii+*(score_matrix+i))>0.05 && i!=0){
-				int j=*(iii+*(index_table+i));
-				fprintf(stderr,"%5s %5d %5d %10.3e \n",seq_name,j,iii,*(iii+*(score_matrix+i)));	
+		if (verbosity>=DUMP_VERBOSE){
+			for (iii=0;iii<seq_length;iii++){
+				if (*(iii+*(score_matrix+i))>0.05 && i!=0){
+					int j=*(iii+*(index_table+i));
+					fprintf(stderr,"%5s %5d %5d %10.3e \n",seq_name,j,iii,*(iii+*(score_matrix+i)));	
+				}
+												
 			}
-											
 		}
 		if (options.scan_both_strands){//score the reverse strand if requested
 			
@@ -726,13 +889,15 @@ int main(int argc, char *argv[]) {
 							);
 
 			int iii;
-			for (iii=0;iii<seq_length;iii++){
-				if (*(iii+*(score_matrix+num_sequences+i))>0.05 && i!=0){
-					int j=*(iii+*(index_table+i));
-					fprintf(stderr,"%5s %5d %5d %10.3e \n",seq_name,j,iii,*(iii+*(score_matrix+num_sequences+i)));	
+			if (verbosity>=DUMP_VERBOSE){
+				for (iii=0;iii<seq_length;iii++){
+					if (*(iii+*(score_matrix+num_sequences+i))>0.05 && i!=0){
+						int j=*(iii+*(index_table+i));
+						fprintf(stderr,"%5s %5d %5d %10.3e \n",seq_name,j,iii,*(iii+*(score_matrix+num_sequences+i)));	
+					}
+					
 				}
-				
-			}		
+			}
 		
 		}
 		
@@ -743,6 +908,35 @@ int main(int argc, char *argv[]) {
 	// Free memory associated with this motif.
 	free_pssm(pos_pssm);
 	free_pssm(rev_pssm);
+	
+	/******************************************************************************************************
+	//generate the leaf probabilities at locations corresponding to the reference genome ungapped positions
+	//this can be done in various ways depending on how wide a window is used, whether maximums or averages 
+	//are used, and what kind of window function is used
+	 *****************************************************************************************************/
+	
+	//first we need a matrix to hold the new leaf scores, of identical length to the reference ungapped sequence
+	int ref_seq_length=get_seq_length(*(ungapped_sequences+0));// 0 redundant but makes explicit we are interested in the ref.
+	int seq_index;
+	double **leaf_scores_matrix=(double**)malloc(num_sequences*sizeof(double*));
+	for (seq_index=1;seq_index<num_sequences;seq_index++){
+		leaf_scores_matrix[seq_index]=(double*)malloc(ref_seq_length*sizeof(double));
+	}
+	
+	//double leaf_scores_matrix[num_sequences][ref_seq_length];
+	int this_seq_length;
+	int window_method=options.window_method;//needs to be a option attribute later FIXME
+	int half_window=options.half_window;//allowable movement of motifs in other species in MA
+	
+	for (seq_index=1;seq_index<num_sequences;seq_index++){
+		this_seq_length=get_seq_length(*(ungapped_sequences+seq_index));
+		bbls_get_leaf_scores(*(index_table+seq_index),*(score_matrix+seq_index),*(score_matrix+num_sequences+seq_index),
+							 options.scan_both_strands,ref_seq_length,this_seq_length,
+							 leaf_scores_matrix[seq_index], window_method, half_window);
+		
+		
+		
+	}
 	
 	
 	/**************************************************************************************************
@@ -773,12 +967,14 @@ int main(int argc, char *argv[]) {
 	int next_row=1;
 	//*next_row=1;
 	bbls_make_tree_index(tree, num_nodes, 0,-1,-1,&next_row,tree_index_table, tree_labels, length_vector);
-	if (verbosity>=NORMAL_VERBOSE){
+	if (verbosity>=DUMP_VERBOSE){
 		fprintf(stderr,"read phylogenetic tree from file %s\n",options.tree_filename); 
 		fprintf(stderr," number of extant species (leaves) %d number of nodes %d \n",num_leaves,num_nodes);
 		int iii;
+		fprintf(stderr,"array form of phylogenetic tree - index of -1 indicates N/A\n" );
+		fprintf(stderr,"index \t name \t child 0  child 1 parent sibling \t length\n");
 		for (iii=0;iii<num_nodes;iii++){
-		fprintf(stderr," index %d name %s child0 %d child1 %d parent %d sibling %d length %10.2e  \n",
+		fprintf(stderr,"%d \t %10s \t %3d \t %3d \t %3d \t %3d \t %10.2e  \n",
 				iii,
 				tree_labels[iii],
 				tree_index_table[iii][0],
@@ -802,7 +998,7 @@ int main(int argc, char *argv[]) {
 		}
 		if (*seq_name == *tree_labels[j]) {
 			align2tree[i]=j;
-			if (verbosity>=NORMAL_VERBOSE){
+			if (verbosity>=DUMP_VERBOSE){
 				fprintf(stderr," alignment index: %d tree row: %d \n", i,align2tree[i]);
 			}
 		}else{
@@ -813,13 +1009,13 @@ int main(int argc, char *argv[]) {
 	
 	
 	/********************************************************************************************
-	 *Calculate the BBLS
-	 *loop over the number of ungapped positions in the reference species
+	 *work out the node filling order for going from leaves to root
+	 *
 	 ********************************************************************************************/
 	double p_sigma_zero[num_nodes]; //the vector of probabilties that a motif instance doesn't occur at a node
 	double p_comp_tree_zero[num_nodes]; //the vector of probabilities that the complement tree contains 0 instances of motif in its leaves
 	double bbls_length_vector[num_nodes];// the vector of the bbls weighted branch length below a node
-	int leaf2tree_order[num_nodes-num_sequences]; //an sequential list for the sequence of filling node numbers with p_sigma_zero
+	int leaf2tree_order[num_nodes-num_sequences]; //a sequential list for the sequence of filling node numbers with p_sigma_zero
 	int node_flags[num_nodes];
 	int c1,c2;
 	{ // work out order to fill p_sigma_zero up the tree - a fairly slow algorithm but only done once
@@ -855,30 +1051,40 @@ int main(int argc, char *argv[]) {
 						
 			}
 		}
-	}// now have a list of node (row) numbers that can be expected to have available children values, if processed in order. This avoids working this out for each position ad nauseum
-	
-	
+	}// now have a list of node (row) numbers that can be expected to have available children values, if processed in order. 
+	//  This avoids working this out for each position ad nauseum
+	double temp_exp;
+	double bbls_post;
+	double scale_bbls=options.scale_bbls;  // used to transform the bbls to LLR:  LLR=scale_bbls*bbls+Const
+	double bbls_prior=options.motif_prior; //FIXME this might require being set independently
+	int bbls_method=options.bbls_method;		// 0 - symmetric bbls, 1 - ref species specific 
 	int length_bbls=get_seq_length(*(ungapped_sequences+0));
-	double bbls[length_bbls]; //the final score vector
+	double * bbls=(double*)malloc(length_bbls*sizeof(double));//the final score vector
+	double * bbls_joint=(double*)malloc(length_bbls*sizeof(double));//the final assymetrical joint probability
+	double * bbls_posteriors=(double*)malloc(length_bbls*sizeof(double));
+	
 	i=leaf2tree_order[num_nodes-num_sequences-1];
-	length_vector[i]=0;//The branch length from the root justs adds a constant factor that is not relevant
+	length_vector[i]=0;//The branch length from the root justs adds a constant term that is not relevant
 	int iii;
 	int jjj;
 	for (iii=0;iii<length_bbls;iii++) {
 		////////////////////////////////////////////////////
 		//fill the node not-motif probabilities P(sigma(i)=0)
 		i=0;
-		j=align2tree[i];
-		p_sigma_zero[j]=1-*(iii+*(score_matrix+i));//
-		for (i=1;i<num_sequences;i++){
-			// -first place the leaf values of the (not-motif) probability into the relevant vector*/
-			j=align2tree[i];
-			//find the index in the other sequence that corresponds with iii
-			for (jjj=0;jjj<get_seq_length(*(ungapped_sequences+i));jjj++){
-				if (iii==*(jjj+*(index_table+i))){ //get the location in the other ungapped sequence position
-					p_sigma_zero[j]=1-*(jjj+*(score_matrix+i));//this is a simple inefficient version that doesn't allow motif movement - FIXME with a function
-				}
+		j=align2tree[i];//i and j refer to living and hypothetical species numbers, not position in sequence
+		if (bbls_method==0){//Xie original bbls - symmetrical method
+			p_sigma_zero[j]=1-*(iii+*(score_matrix+i));// i=0
+			if (options.scan_both_strands){
+				if (p_sigma_zero[j]<(1-*(iii+*(score_matrix+num_sequences+i)))) p_sigma_zero[j]<(1-*(iii+*(score_matrix+num_sequences+i)));
 			}
+		}else{
+			p_sigma_zero[j]=1;//we want to calculate the posterior bbls, given that reference position has a conserved motif - ref species pwm score will be used later 
+		}
+		
+		for (i=1;i<num_sequences;i++){
+			// -first place the leaf values of the (not-motif) probability into the relevant vector
+			j=align2tree[i];
+			p_sigma_zero[j]=1-leaf_scores_matrix[i][iii];
 		}
 			//now progress towards the root of the tree, filling in the p_sigma_zero (pruning algorithm)
 		for (i=0;i<(num_nodes-num_sequences);i++){
@@ -909,25 +1115,60 @@ int main(int argc, char *argv[]) {
 		bbls_fill_comp_tree(p_comp_tree_zero,p_sigma_zero,tree_index_table,c1);
 		bbls_fill_comp_tree(p_comp_tree_zero,p_sigma_zero,tree_index_table,c2);
 		////////////////////////////////////////////////////
-		//compute bbls
+		//  Compute bbls   Compute bbls   Compute bbls
 		////////////////////////////////////////////////////
 		bbls[iii]=0;
+		bbls_joint[iii]=0;
 		for (i=0;i<(num_nodes-num_sequences);i++){
 			j=leaf2tree_order[i]; //no particular order is actually required, but this is as good as any
 			c1=tree_index_table[j][0];
 			c2=tree_index_table[j][1];
 			bbls[iii]=bbls[iii]+(1-p_sigma_zero[c1])*(1-p_sigma_zero[c2])*p_comp_tree_zero[j]*(bbls_length_vector[c1]+bbls_length_vector[c2]);
-					
-			
 		}
-		if (bbls[iii]>1E-6){
-		fprintf(stderr, "%d %10.2e \n",iii-1985,bbls[iii]);
+		if (bbls_method!=0){//compute the asymmetrical joint probability
+			temp_exp=exp(scale_bbls*bbls[iii])*bbls_prior;
+			bbls_post=temp_exp/(temp_exp+1-bbls_prior);
+			bbls_posteriors[iii]=bbls_post;
+			bbls_joint[iii]=*(iii+*(score_matrix+0))*bbls_post; //FIXME include reverse strand here via maximum
+			if (options.scan_both_strands){
+			if (bbls_joint[iii]<*(iii+*(score_matrix+num_sequences+0))*bbls_post) bbls_joint[iii]=*(iii+*(score_matrix+num_sequences+0))*bbls_post;
+			}
 		}
+
+		if (bbls_joint[iii]>options.output_score_thresh && options.bbls_method && verbosity>=NORMAL_VERBOSE){
+			fprintf(stderr, "pos: %d bbls|ref=1: %10.2e joint prob: %10.2e \n",iii,bbls[iii],bbls_joint[iii]);
+		}
+		if (bbls[iii]>options.output_score_thresh && !options.bbls_method && verbosity>=NORMAL_VERBOSE){
+			fprintf(stderr, "pos: %d bbls: %10.2e \n",iii,bbls[iii]);
+		}		
+	}
+	
+	bbls_write_text_file(length_bbls,bbls,bbls_joint,bbls_posteriors,bbls_method,options.output_score_thresh,options.text_path,options.allow_clobber,get_seq_name(*(ungapped_sequences)));
+	
+	//free memory
+	
+	for (seq_index=1;seq_index<num_sequences;seq_index++){
+		free(leaf_scores_matrix[seq_index]);
+		free(ungapped_sequences[seq_index]);
+		free(index_table[seq_index]);
 		
 	}
-							 
-							
-	
+	if (options.scan_both_strands){
+		for (seq_index=0;seq_index<(2*num_sequences);seq_index++){
+			free(score_matrix[seq_index]);
+		}
+	}else{
+		for (seq_index=0;seq_index<num_sequences;seq_index++){
+			free(score_matrix[seq_index]);
+		}
+	}
+	free(alignment);
+	free(ungapped_sequences);
+	free(index_table);
+	free(score_matrix);
+	free(leaf_scores_matrix);
+	free(bbls_joint);						
+	free(bbls);
 	return 0;
 }
 
