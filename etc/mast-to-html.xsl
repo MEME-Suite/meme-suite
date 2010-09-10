@@ -898,18 +898,28 @@
           this.append_labels = Sequence_append_labels;
           this.append_boundary = Sequence_append_boundary;
           //init
+          //made this parser much more permissive as a new
+          //version of libxml2 broke the translate call I was
+          //using to remove whitespace characters
           var mysegs = document.getElementById(seqid + "_segs");
-          var lines = mysegs.value.split(/\n/);
-          for (var i in lines) {
-            //exclude inherited properties and undefined properties
-            if (!lines.hasOwnProperty(i) || lines[i] === undefined) continue;
-          
-            var line = lines[i];
-            var chunks = line.split(/\t/);
-            if (chunks.length != 2) continue;
-            var start = chunks[0];
-            var segment = chunks[1];
-            this.segs.push(new Seg(start, segment));
+          var tokens = mysegs.value.split(/\s+/);
+          var offsetnum = "";
+          var seqchunk = "";
+          for (var i = 0; i &lt; tokens.length; i++) {
+            var token = tokens[i];
+            if (token == "") continue;
+            if (token.match(/\d+/)) {
+              if (offsetnum != "" &amp;&amp; seqchunk != "") {
+                this.segs.push(new Seg(offsetnum, seqchunk));
+              }
+              offsetnum = parseInt(token, 10);
+              seqchunk = "";
+              continue;
+            }
+            seqchunk += token;
+          }
+          if (offsetnum != "" &amp;&amp; seqchunk != "") {
+            this.segs.push(new Seg(offsetnum, seqchunk));
           }
           var myhits = document.getElementById(seqid + "_hits");
           lines = myhits.value.split(/\n/);
