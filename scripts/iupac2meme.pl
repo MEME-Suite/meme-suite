@@ -38,6 +38,7 @@ iupac2meme [options] <iupac motif>+
                                 (PSPM) motifs; default: PSPM motif only
   -url <website>                website for the motif; The motif name is 
                                 substituted for MOTIF_NAME; default: no url
+  -nosort			don't sort the order of motifs
  
  Converts IUPAC motifs into MEME motifs.
  
@@ -55,11 +56,12 @@ my $bg_file;
 my $pseudo_total = 0;
 my $print_logodds = 0;
 my $url_pattern = "";
+my $no_sort = 0;
 my @motif_strings = ();
 
 GetOptions("alpha=s" => \$alph_type, "numseqs=i" => \$num_seqs, 
   "bg=s" => \$bg_file, "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds,
-  "url=s" => \$url_pattern) or pod2usage(2);
+  "url=s" => \$url_pattern, "nosort" => \$no_sort) or pod2usage(2);
 @motif_strings = @ARGV;
 
 #check alpha type
@@ -73,7 +75,7 @@ pod2usage("Option -pseudo must have a positive value.") if ($pseudo_total < 0);
 pod2usage("At least one IUPAC motif must be specified.") if (!@motif_strings);
 
 #sort the motifs
-@motif_strings = sort(@motif_strings);
+@motif_strings = sort(@motif_strings) unless $no_sort;
 
 # get the background model
 my %bg = &read_background_file($alph_type eq 'DNA', $bg_file);
