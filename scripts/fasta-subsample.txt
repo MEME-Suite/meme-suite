@@ -128,7 +128,7 @@ sub print_fasta_seq_portion {
 
   # print ID of FASTA sequence
   $_ = $id_line;
-  if (/^(>chr\d+):(\d+)-(\d+)/i) {	# handle BED format
+  if (/^(>chr[\dXY]+):(\d+)-(\d+)/i) {	# handle BED format
     $chr = $1;
     $start = $2;
     $end = $3;
