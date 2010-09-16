@@ -303,9 +303,9 @@ sub print_prior_seq {
     } else {
         *OUTFILE = \*STDOUT;
     }
-    printf OUTFILE '>'.$name." $width scaledmin = %lG scaledmax = %lG\n", $scale_min, $scale_max;
+    printf OUTFILE '>'.$name." $width scaledmin = %G scaledmax = %G\n", $scale_min, $scale_max;
     foreach my $k_val (@$K) {
-      printf OUTFILE "%8.7lG ", $k_val / $alpha; # was 20.19lG in older versions
+      printf OUTFILE "%8.7G ", $k_val / $alpha; # was 20.19lG in older versions
     }
     # now print terminating w-1 zeros
     for (my $i = 0; $i < $width - 2; $i++) {
