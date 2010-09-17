@@ -1,0 +1,71 @@
+#ifndef PRIOR_BLOCK_READER_H
+#define PRIOR_BLOCK_READER_H
+
+/******************************************************************************
+ * FILE: prior-block-reader.h
+ * AUTHOR: Charles Grant and Bill Noble
+ * CREATION DATE: 2010-09-16
+ * COPYRIGHT: 2010 UW
+ * 
+ * This file contains the declarations for data structures and functions used 
+ * for the prior-block-reader, the abstraction of IO for reading priors from
+ * a file handle.
+ *****************************************************************************/
+
+#include "prior-block.h"
+#include "utils.h"
+
+typedef struct prior_block_reader PRIOR_BLOCK_READER_T;
+
+/******************************************************************************
+ * This function closes the reader.
+ *
+ * Returns TRUE if successful, FALSE otherwize. Further information about the
+ * status of the request can be found in the status output variable.
+ *****************************************************************************/
+BOOLEAN_T close_prior_block_reader(
+  PRIOR_BLOCK_READER_T *reader, 
+  int *status // OUT
+);
+
+/******************************************************************************
+ * This function directs the reader to read the next block of priors from the
+ * file. The results are filled into the prior block structure passed in the
+ * argument list.
+ *
+ * Returns TRUE if successful, FALSE otherwize. Further information about the
+ * status of the request can be found in the status output variable.
+ *****************************************************************************/
+BOOLEAN_T get_next_prior_block(
+  PRIOR_BLOCK_READER_T *reader, 
+  PRIOR_BLOCK_T *prior_block, // OUT
+  int *status // OUT
+);
+
+/******************************************************************************
+ * This function directs the reader to advance to the first prior in the next
+ * sequence in the file. As a side effect, sets the value of the seq_name for 
+ * the reader.
+ *
+ * Returns TRUE if successful, FALSE otherwize. Further information about the
+ * status of the request can be found in the status output variable.
+ *****************************************************************************/
+BOOLEAN_T go_to_next_sequence(
+  PRIOR_BLOCK_READER_T *reader, 
+  int *status // OUT
+);
+
+/******************************************************************************
+ * This function resets the reader to the start of the file.
+ * As a side effect, sets the value of the seq_name for 
+ * the reader to NULL.
+ *
+ * Returns TRUE if successful, FALSE otherwize. Further information about the
+ * status of the request can be found in the status output variable.
+ *****************************************************************************/
+BOOLEAN_T reset_prior_block_reader(
+  PRIOR_BLOCK_READER_T *reader, 
+  int *status // OUT
+);
+
+#endif
