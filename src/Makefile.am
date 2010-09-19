@@ -121,6 +121,8 @@ libcommon_la_SOURCES = \
   motiph-scoring.c \
   object-list.c \
   order.c \
+  prior-block.c \
+  prior-block-reader.c \
   pssm.c \
   pssm-distr.c \
   qvalue.c \
@@ -523,6 +525,8 @@ EXTRA_DIST = \
 	partition.h \
 	prior.h \
 	projrel.h \
+  prior-blocks.h \
+  prior-block-reader.h \
 	psp.h \
 	pssm-distr.h \
 	pssm.h \

@@ -18,7 +18,7 @@
  * reader interface.
  *****************************************************************************/
 struct prior_block_reader {
-  FILE *input;
+  vod *data;
   char *seq_name;
   BOOLEAN_T (*close_prior_block_reader_imp)(
     PRIOR_BLOCK_READER_T *reader,
@@ -97,3 +97,24 @@ BOOLEAN_T reset_prior_block_reader(
   return reader->reset_prior_block_reader_imp(reader, status);
 }
 
+/******************************************************************************
+ * This function gets the data member for the prior block reader.
+ * The data member contains implementation specific information about the 
+ * reader. The data should not be freed by the caller. It will be freed
+ * by when close_prior_block_reader() is called.
+ *
+ * Returns a void pointer to the data. The underlying implementation routines
+ * will cast it to the appropriate type.
+ *****************************************************************************/
+void *get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader) {
+  return reader->data;
+}
+
+/******************************************************************************
+ * This function sets the data member for the prior block reader.
+ * The data member contains implementation specific information about the 
+ * reader. 
+ *****************************************************************************/
+void get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader, void *data) {
+  reader->data = data;
+}
