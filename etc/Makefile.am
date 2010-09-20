@@ -55,12 +55,12 @@ ETCFILES = \
     bkg.jpg \
     block-diagram.xsl \
     cisml.css \
-    cisml-to-gff.xsl \
+    cisml-to-gff3.xsl \
     cisml-to-html.xsl \
     cisml-to-text.xsl \
-    cisml-to-wiggle.xsl \
+    fimo-to-wiggle.xsl \
     fimo.xsl \
-    fimo-to-gff.xsl \
+    fimo-to-gff3.xsl \
     fimo-to-html.xsl \
     fimo-to-text.xsl \
     gomo-to-html.xsl \

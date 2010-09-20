@@ -9,7 +9,6 @@
 #define DEFINE_GLOBALS
 #include <assert.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "matrix.h"
@@ -44,7 +43,6 @@ typedef struct options {
   char* command_line;                    // Full command line
   char* meme_filename;                   // Name of file containg motifs.
   char* motif_name;                      // Use this motif name in the output.
-  char* priors_filename;                 // Name of file with position specific priors
   char* output_dirname;                  // Name of the output directory
   char* seq_filename;                    // Name of file containg sequences.
   char* seq_name;                        // Use this sequence name in the output.
@@ -52,7 +50,6 @@ typedef struct options {
   int max_seq_length; // Maximum allowed sequence length.
   int max_stored_scores; // Maximum number of matches to store per pattern.
 
-  double alpha;       // scale factor for non-motif specific priors.
   double pseudocount; // Pseudocount added to Motif PSFM.
   double pthresh;     // Maximum p-value to report.
   double qthresh;     // Maximum q-value to report.
@@ -126,7 +123,6 @@ static void process_command_line(
   // Define command line options.
   const int num_options = 14;
   cmdoption const fimo_options[] = {
-    {"alpha", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
@@ -138,7 +134,6 @@ static void process_command_line(
     {"output-pthresh", REQUIRED_VALUE},
     {"output-qthresh", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
-    {"priorsfile", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"pval-lookup", REQUIRED_VALUE} // This option is hidden from users.
@@ -149,19 +144,17 @@ static void process_command_line(
     "USAGE: fimo [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
-    "     --alpha <float> (default 1.0)\n"
     "     --bgfile <background> (default from NR sequence database)\n"
     "     --max-seq-length <int> (default=2.5e8)\n"
     "     --max-stored-scores <int> (default=100000)\n"
     "     --motif <id> (default=all)\n"
     "     --motif-pseudo <float> (default=0.1)\n"
-    "     --no-qvalue\n"
     "     --norc\n"
     "     --o <output dir> (default=fimo_out)\n"
     "     --oc <output dir> (default=fimo_out)\n"
     "     --output-pthresh <float> (default 1e-4)\n"
     "     --output-qthresh <float> (default 1.0)\n"
-    "     --priorsfile <PSP file name> (default all priors = 1.0)"
+    "     --no-qvalue\n"
     "     --text\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
@@ -183,7 +176,6 @@ static void process_command_line(
   options->command_line = NULL;
   options->meme_filename = NULL;
   options->motif_name = "motif";
-  options->priors_filename = NULL;
   options->seq_name = NULL;
   options->output_dirname = "fimo_out";
   options->seq_filename = NULL;
@@ -191,7 +183,6 @@ static void process_command_line(
   options->max_seq_length = MAX_SEQ;
   options->max_stored_scores = 100000;
 
-  options->alpha = 1.0;
   options->pseudocount = 0.1;
   options->pthresh = 1e-4;
   options->qthresh = 1.0;
@@ -221,19 +212,7 @@ static void process_command_line(
       (void) simple_getopterror(&message);
       die("Error processing command line options (%s)\n", message);
     }
-    if (strcmp(option_name, "alpha") == 0) {
-      char *end = NULL;
-      options->alpha = strtod(option_value, &end);
-      if (end == option_value || options->alpha < 0.0 || options->alpha > 1.0) {
-        die(
-          "Invalid argument to --alpha: %s.\n"
-          "Argument should be a floating point number, "
-          "between 0.0 and 1.0.",
-          option_value
-        );
-      }
-    }
-    else if (strcmp(option_name, "bgfile") == 0){
+    if (strcmp(option_name, "bgfile") == 0){
       options->bg_filename = option_value;
     }
     else if (strcmp(option_name, "max-seq-length") == 0) {
@@ -252,9 +231,6 @@ static void process_command_line(
     }
     else if (strcmp(option_name, "motif-pseudo") == 0){
       options->pseudocount = atof(option_value);
-    }
-    else if (strcmp(option_name, "no-qvalue") == 0){
-      options->compute_qvalues = FALSE;
     }
     else if (strcmp(option_name, "norc") == 0){
       options->scan_both_strands = FALSE;
@@ -279,8 +255,8 @@ static void process_command_line(
       options->pthresh = 1.0;
       options->output_qthresh_set = TRUE;
     }
-    else if (strcmp(option_name, "priorsfile") == 0){
-      options->priors_filename = option_value;
+    else if (strcmp(option_name, "no-qvalue") == 0){
+      options->compute_qvalues = FALSE;
     }
     else if (strcmp(option_name, "text") == 0){
       options->text_only = TRUE;
@@ -323,8 +299,8 @@ static void process_command_line(
   // Set up path values for needed stylesheets and output files.
   options->HTML_STYLESHEET = "fimo.xsl";
   options->CSS_STYLESHEET = "cisml.css";
-  options->GFF_STYLESHEET = "cisml-to-gff.xsl";
-  options->WIGGLE_STYLESHEET = "cisml-to-wiggle.xsl";
+  options->GFF_STYLESHEET = "fimo-to-gff3.xsl";
+  options->WIGGLE_STYLESHEET = "fimo-to-wiggle.xsl";
   options->TEXT_STYLESHEET = "cisml-to-text.xsl";
   options->HTML_FILENAME = "fimo.html";
   options->TEXT_FILENAME = "fimo.txt";
@@ -507,19 +483,12 @@ static  void print_settings_xml(
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "MEME file name", options->meme_filename);
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "sequence file name", options->seq_filename);
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "background file name", options->bg_filename);
-  fprintf(out, "<setting name=\"%s\">%s</setting>\n", "priors file name", options->priors_filename);
   if (options->motif_name) {
     fprintf(out, "<setting name=\"%s\">%s</setting>\n", "motif name", options->motif_name);
   }
   if (options->seq_name) {
     fprintf(out, "<setting name=\"%s\">%s</setting>\n", "sequence name", options->seq_name);
   }
-  fprintf(
-    out,
-    "<setting name=\"%s\">%4.3f</setting>\n",
-    "alpha",
-    options->alpha
-  );
   fprintf(
     out,
     "<setting name=\"%s\">%s</setting>\n",
@@ -783,7 +752,7 @@ void create_output_files(
 
   // Output GFF
   print_xml_filename_to_filename_using_stylesheet(
-    options->cisml_path,
+    options->fimo_path,
     options->gff_stylesheet_path,
     options->gff_path
   );
