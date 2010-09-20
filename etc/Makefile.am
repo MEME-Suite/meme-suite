@@ -190,6 +190,8 @@ tomtom_config.xml: tomtom_config.xml.in
 	$(SED) $(SED_TOMTOM_OPAL) $? > $@
 
 DATABASE_FILES = \
+  db_general.csv \
+  db_other_genomes.csv \
   fasta_db.csv \
   fasta_db.index \
   gomo_db.csv \
@@ -244,7 +246,7 @@ CLEANFILES = constants.xsl fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
              meme_config.xml meme-mast.sh 
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
-             constants.xsl.in \
+             constants.xsl.in db_general.csv db_other_genomes.csv \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              gomo_config.xml.in logo.js \
              mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme.css \

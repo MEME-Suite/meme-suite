@@ -15,7 +15,7 @@ use File::Temp qw(tempdir);
 use HTML::Template;
 use List::Util qw(sum);
 
-use CatList qw(open_entries_iterator load_entry :index_constants);
+use CatList qw(open_entries_iterator load_entry DB_ROOT DB_NAME);
 use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
 use MemeWebUtils qw(getnum valid_meme_version add_status_msg update_status);
 use OpalServices;
