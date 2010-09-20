@@ -18,7 +18,7 @@
  * reader interface.
  *****************************************************************************/
 struct prior_block_reader {
-  vod *data;
+  void *data;
   char *seq_name;
   BOOLEAN_T (*close_prior_block_reader_imp)(
     PRIOR_BLOCK_READER_T *reader,
@@ -31,7 +31,6 @@ struct prior_block_reader {
   );
   BOOLEAN_T (*go_to_next_sequence_imp)(
     PRIOR_BLOCK_READER_T *reader,
-    PRIOR_BLOCK_T *prior_block,
     int *status;
   );
   BOOLEAN_T (*reset_prior_block_reader_imp)(
@@ -56,7 +55,7 @@ BOOLEAN_T get_next_prior_block(
   if (reader->get_next_prior_block_imp == NULL) {
     die("Prior block reader doesn't support get_next_prior_block!\n");
   }
-  return reader->go_to_next_sequence_imp(reader, prior_block, status);
+  return reader->get_next_prior_block_imp(reader, prior_block, status);
 }
 
 /******************************************************************************
@@ -115,6 +114,6 @@ void *get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader) {
  * The data member contains implementation specific information about the 
  * reader. 
  *****************************************************************************/
-void get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader, void *data) {
+void set_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader, void *data) {
   reader->data = data;
 }

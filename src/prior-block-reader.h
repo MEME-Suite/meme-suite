@@ -27,6 +27,16 @@ BOOLEAN_T close_prior_block_reader(
   PRIOR_BLOCK_READER_T *reader, 
   int *status // OUT
 );
+/******************************************************************************
+ * This function closes the reader.
+ *
+ * Returns TRUE if successful, FALSE otherwize. Further information about the
+ * status of the request can be found in the status output variable.
+ *****************************************************************************/
+BOOLEAN_T close_prior_block_reader(
+  PRIOR_BLOCK_READER_T *reader, 
+  int *status // OUT
+);
 
 /******************************************************************************
  * This function directs the reader to read the next block of priors from the
@@ -84,6 +94,6 @@ void *get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader);
  * The data member contains implementation specific information about the 
  * reader. 
  *****************************************************************************/
-void get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader, void *data);
+void set_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader, void *data);
 
 #endif

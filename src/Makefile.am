@@ -123,6 +123,7 @@ libcommon_la_SOURCES = \
   order.c \
   prior-block.c \
   prior-block-reader.c \
+  prior-reader-from-psp.c \
   pssm.c \
   pssm-distr.c \
   qvalue.c \
@@ -527,6 +528,7 @@ EXTRA_DIST = \
 	projrel.h \
   prior-blocks.h \
   prior-block-reader.h \
+  prior-reader-from-psp.c \
 	psp.h \
 	pssm-distr.h \
 	pssm.h \
