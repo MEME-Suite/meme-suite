@@ -8,8 +8,8 @@
  * COPYRIGHT: 2010 UW
  * 
  * This file contains the declarations for data structures and functions used 
- * for the prior-block-reader, the abstraction of IO for reading priors from
- * a file handle.
+ * for the prior-block-reader, the abstract interface for reading priors from
+ * some input source.
  *****************************************************************************/
 
 #include "prior-block.h"
@@ -18,7 +18,41 @@
 typedef struct prior_block_reader PRIOR_BLOCK_READER_T;
 
 /******************************************************************************
- * This function closes the reader.
+ * This function creates an instanace of the abstract prior block reader ADT.
+ * It is only intended to be called by the actual implemenations of the prior 
+ * block reader interface.
+ *
+ * Returns a pointer to a instance of a prior block reader ADT.
+ *****************************************************************************/
+PRIOR_BLOCK_READER_T *create_prior_block_reader(
+  void *data,
+  void (*free_prior_block_reader)(PRIOR_BLOCK_READER_T *reader),
+  BOOLEAN_T (*close_prior_block_reader)(
+    PRIOR_BLOCK_READER_T *reader, 
+    int *status
+  ),
+  BOOLEAN_T (*reset_prior_block_reader)(
+    PRIOR_BLOCK_READER_T *reader, 
+    int *status
+  ),
+  BOOLEAN_T (*get_next_block_from_prior_block_reader)(
+    PRIOR_BLOCK_READER_T *reader, 
+    PRIOR_BLOCK_T *prior_block, 
+    int *status
+  ),
+  BOOLEAN_T (*go_to_next_sequence_prior_block_reader)(
+    PRIOR_BLOCK_READER_T *reader, 
+    int *status
+  )
+);
+
+/******************************************************************************
+ * This function frees an instanace of the abstract prior block reader ADT.
+ *****************************************************************************/
+void free_prior_block_reader(PRIOR_BLOCK_READER_T *reader);
+
+/******************************************************************************
+ * This function closes the prior block reader.
  *
  * Returns TRUE if successful, FALSE otherwize. Further information about the
  * status of the request can be found in the status output variable.
@@ -27,54 +61,43 @@ BOOLEAN_T close_prior_block_reader(
   PRIOR_BLOCK_READER_T *reader, 
   int *status // OUT
 );
-/******************************************************************************
- * This function closes the reader.
- *
- * Returns TRUE if successful, FALSE otherwize. Further information about the
- * status of the request can be found in the status output variable.
- *****************************************************************************/
-BOOLEAN_T close_prior_block_reader(
-  PRIOR_BLOCK_READER_T *reader, 
-  int *status // OUT
-);
 
 /******************************************************************************
- * This function directs the reader to read the next block of priors from the
- * file. The results are filled into the prior block structure passed in the
- * argument list.
- *
- * Returns TRUE if successful, FALSE otherwize. Further information about the
- * status of the request can be found in the status output variable.
- *****************************************************************************/
-BOOLEAN_T get_next_prior_block(
-  PRIOR_BLOCK_READER_T *reader, 
-  PRIOR_BLOCK_T *prior_block, // OUT
-  int *status // OUT
-);
-
-/******************************************************************************
- * This function directs the reader to advance to the first prior in the next
- * sequence in the file. As a side effect, sets the value of the seq_name for 
- * the reader.
- *
- * Returns TRUE if successful, FALSE otherwize. Further information about the
- * status of the request can be found in the status output variable.
- *****************************************************************************/
-BOOLEAN_T go_to_next_sequence(
-  PRIOR_BLOCK_READER_T *reader, 
-  int *status // OUT
-);
-
-/******************************************************************************
- * This function resets the reader to the start of the file.
- * As a side effect, sets the value of the seq_name for 
- * the reader to NULL.
+ * This function resets the reader to the start of the input by calling
+ * the implemenation provided when this reader was created.
  *
  * Returns TRUE if successful, FALSE otherwize. Further information about the
  * status of the request can be found in the status output variable.
  *****************************************************************************/
 BOOLEAN_T reset_prior_block_reader(
   PRIOR_BLOCK_READER_T *reader, 
+  int *status // OUT
+);
+
+/******************************************************************************
+ * This function directs the reader to advance to the first prior in the next
+ * sequence in the input. As a side effect, sets the value of the seq_name for 
+ * the reader.
+ *
+ * Returns TRUE if successful, FALSE otherwize. Further information about the
+ * status of the request can be found in the status output variable.
+ *****************************************************************************/
+BOOLEAN_T go_to_next_sequence_in_prior_block_reader(
+  PRIOR_BLOCK_READER_T *reader, 
+  int *status // OUT
+);
+
+/******************************************************************************
+ * This function directs the reader to read the next block of priors from the
+ * input. The results are filled into the prior block structure passed in the
+ * argument list.
+ *
+ * Returns TRUE if successful, FALSE otherwize. Further information about the
+ * status of the request can be found in the status output variable.
+ *****************************************************************************/
+BOOLEAN_T get_next_block_from_prior_block_reader(
+  PRIOR_BLOCK_READER_T *reader, 
+  PRIOR_BLOCK_T *prior_block, // OUT
   int *status // OUT
 );
 
@@ -88,12 +111,5 @@ BOOLEAN_T reset_prior_block_reader(
  * will cast it to the appropriate type.
  *****************************************************************************/
 void *get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader);
-
-/******************************************************************************
- * This function sets the data member for the prior block reader.
- * The data member contains implementation specific information about the 
- * reader. 
- *****************************************************************************/
-void set_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader, void *data);
 
 #endif
