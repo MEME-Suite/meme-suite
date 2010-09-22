@@ -9,6 +9,7 @@
 #include "check-fasta-io.h"
 #include "check-meme-io.h"
 #include "check-motiph-scoring.h"
+#include "check-psp-prior-block-reader.h"
 #include "check-substmatrix.h"
 #include "check-tomtom.h"
 #include "check-tree.h"
