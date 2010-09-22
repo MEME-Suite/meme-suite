@@ -24,6 +24,7 @@ my $usage = <<USAGE;		# usage message
 
 	[-id <modif_id>]+	id of motif to extract from MEME .txt file
 	[-all]			get all motifs in the MEME .txt file
+	[-noll]			MEME file is missing log-odds matrices
 
 	Extract a motifs from a MEME-formated motif database
 	or from a MEME output file (.txt format).
@@ -49,6 +50,8 @@ while ($#ARGV >= 0) {
     &print_usage("$usage", 0);
   } elsif ($_ eq "-all") {
     $get_all = 1;
+  } elsif ($_ eq "-noll") {
+    $no_ll = 1;
   } elsif ($_ eq "-id") {
     $_ = shift;
     $id_list{$_} = 1; 
@@ -93,7 +96,7 @@ while (<STDIN>) {
           $_ = <STDIN>;
           print;
         }
-        last if ($n_reps++ >= 1);		# done after letter-probability printed
+        last if ($no_ll || $n_reps++ >= 1);		# done after letter-probability printed
       }
     }
     exit(1) if (!$get_all && $n_left<=0);			# all done
