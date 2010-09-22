@@ -39,6 +39,7 @@ int main (void) {
   srunner_add_suite(sr, make_gomo_suite());
   srunner_add_suite(sr, make_qvalue_suite());
   srunner_add_suite(sr, make_object_list_suite());
+  srunner_add_suite(sr, make_prior_block_reader_from_psp_suite());
   srunner_run_all(sr, CK_NORMAL);
   nf = srunner_ntests_failed(sr);
   srunner_free(sr);
