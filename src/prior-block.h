@@ -25,19 +25,6 @@ PRIOR_BLOCK_T *create_prior_block(int count);
 void free_prior_block(PRIOR_BLOCK_T *prior_block);
 
 /******************************************************************************
- * This function returns a pointer to the name of the sequence containing
- * this block of priors. The user should not free this string. It will be freed
- * when the prior block is freed.
- *****************************************************************************/
-char *get_seq_name_for_prior_block(PRIOR_BLOCK_T *prior_block);
-
-/******************************************************************************
- * This function sets the sequence name for a prior block.
- * A copy is made of the given string.
- *****************************************************************************/
-void set_seq_name_for_prior_block(PRIOR_BLOCK_T *prior_block, char *name);
-
-/******************************************************************************
  * This function returns the coordinate of the first prior in 
  * this block of priors.
  *****************************************************************************/
@@ -52,13 +39,13 @@ void set_start_pos_for_prior_block(PRIOR_BLOCK_T *prior_block, int start);
 /******************************************************************************
  * This function returns the number of priors this block of priors.
  *****************************************************************************/
-int get_count_for_prior_block(PRIOR_BLOCK_T *prior_block);
+int get_count_from_prior_block(PRIOR_BLOCK_T *prior_block);
 
 /******************************************************************************
  * This function returns the array of priors for this block of priors.
  * The user should not free this array. It will be freed when the prior block
  * is freed.
  *****************************************************************************/
-double *get_priors_for_prior_block(PRIOR_BLOCK_T *prior_block);
+double *get_priors_from_prior_block(PRIOR_BLOCK_T *prior_block);
 
 #endif
