@@ -15,29 +15,36 @@
  ********************************************************************/
 START_TEST(test_psp_reader) {
     
-  char *filename = "../../test/psp-gen/one-peak-dna-revcomp.psp";
+  char *filename = "../../tests/psp-gen/one-peak-dna-revcomp.psp";
   int status = 0;
   BOOLEAN_T result = FALSE;
   PRIOR_BLOCK_READER_T *reader = create_prior_block_reader_from_psp(filename);
   PRIOR_BLOCK_T *prior_block = create_prior_block(5);
   char *sequence = NULL;
-  while(
-    (result = go_to_next_sequence_in_prior_block_reader(reader, &status))
-    == TRUE
-  ) {
-    fail_if(get_current_sequence_from_prior_block_reader(reader, &sequence) != TRUE); 
-    fail_if(strcmp(sequence, "nopeak 4 scaledmin = 0.1 scaledmax = 0.9") != 0);
-    while (
-      (result = get_next_block_from_prior_block_reader(reader, prior_block)) 
-      == TRUE) {
-      int count = get_count_from_prior_block(prior_block);
-      double *priors = get_priors_from_prior_block(prior_block);
-      int prior_index = 0;
-      for (prior_index = 0; prior_index < count; ++prior_index) {
-        printf("Prior %d: %g\n", prior_index, priors[prior_index]);
-      }
-    }
-    free(sequence);
+  fail_if((result = go_to_next_sequence_in_prior_block_reader(reader, &status)) != TRUE);
+  fail_if(get_current_sequence_from_prior_block_reader(reader, &sequence) != TRUE); 
+  fail_if(strcmp(sequence, "nopeak 4 scaledmin = 0.1 scaledmax = 0.9") != 0);
+  fail_if((result = get_next_block_from_prior_block_reader(reader, prior_block)) != TRUE);
+  int count = get_count_from_prior_block(prior_block);
+  fail_if(count != 5);
+  double *priors = get_priors_from_prior_block(prior_block);
+  fail_if(priors == NULL);
+  int prior_index = 0;
+  for (prior_index = 0; prior_index < count; ++prior_index) {
+    fail_if(!almost_equal(priors[prior_index], 0.009433962, 0.001)); 
+  }
+  free(sequence);
+  fail_if((result = go_to_next_sequence_in_prior_block_reader(reader, &status)) != TRUE);
+  fail_if(get_current_sequence_from_prior_block_reader(reader, &sequence) != TRUE); 
+  fail_if(strcmp(sequence, "peak 4 scaledmin = 0.1 scaledmax = 0.9") != 0);
+  fail_if((result = get_next_block_from_prior_block_reader(reader, prior_block)) != TRUE);
+  count = get_count_from_prior_block(prior_block);
+  fail_if(count != 5);
+  priors = get_priors_from_prior_block(prior_block);
+  fail_if(priors == NULL);
+  prior_index = 0;
+  for (prior_index = 0; prior_index < count; ++prior_index) {
+    fail_if(!almost_equal(priors[prior_index], 0.001458154, 0.001)); 
   }
   result = close_prior_block_reader(reader, &status);
   free_prior_block(prior_block);
