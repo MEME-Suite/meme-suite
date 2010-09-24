@@ -17,17 +17,17 @@ function get_request_obj() {
  * and sets the passed list to contain those
  * categories and an empty item
  */
-function send_catlist_request(url, list_id) {
+function send_catlist_request(url, list_id, default_index) {
   var list_obj = document.getElementById(list_id);
   if (list_obj === undefined) {
     alert("List id \"" + list_id + "\" not found.");
     return;
   }
   //send the request
-  send_list_request(list_obj, url);
+  send_list_request(list_obj, url, default_index);
 }
 
-function send_dblist_request(url_pattern, category_index, list_id) {
+function send_dblist_request(url_pattern, category_index, list_id, default_index) {
   var list_obj = document.getElementById(list_id);
   if (list_obj === undefined) {
     alert("List id \"" + list_id + "\" not found.");
@@ -43,10 +43,10 @@ function send_dblist_request(url_pattern, category_index, list_id) {
   //create the url to query
   var url = url_pattern.replace(/~category~/i, category_index);
   //send the request
-  send_list_request(list_obj, url);
+  send_list_request(list_obj, url, default_index);
 }
 
-function send_list_request(list_obj, url) {
+function send_list_request(list_obj, url, default_index) {
   //clear the existing nodes
   list_obj.disabled = true;
   clear_list(list_obj);
@@ -63,7 +63,7 @@ function send_list_request(list_obj, url) {
     case 3: //in progress
       break;
     case 4: //complete
-      parse_list_response(list_obj, request_obj);
+      parse_list_response(list_obj, request_obj, default_index);
     }
   }
   //send an asynchronos request for the url
@@ -71,7 +71,7 @@ function send_list_request(list_obj, url) {
   request_obj.send(null);
 }
 
-function parse_list_response(list_obj, request_obj) {
+function parse_list_response(list_obj, request_obj, default_index) {
   if (request_obj.status != 200) {
     alert("AJAX failed");
     return;
@@ -89,6 +89,7 @@ function parse_list_response(list_obj, request_obj) {
     var item_text = item.getAttribute("name");
     add_option(list_obj, item_value, item_text);
   }
+  if (!(default_index === undefined))list_obj.selectedIndex = default_index;
   list_obj.disabled = false;
 }
 

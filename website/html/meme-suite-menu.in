@@ -44,6 +44,7 @@ var TREE_ITEMS = [
          ['Alternate Servers',html_path+'alternates.html',
            ['NBCR', 'http://meme.nbcr.net'],
            ['QFAB (Australia)', 'http://meme.qfab.org/index.html']
+           ['GenOuest', 'http://tools.genouest.org/tools/meme/intro.html']
          ],
 
          ['Authors', html_path+'/doc/authors.html',, ],

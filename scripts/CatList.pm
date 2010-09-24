@@ -182,24 +182,26 @@ sub open_entries_iterator {
   binmode($db_fp) or die("binmode failed!");
 
   my ($total_categories, $total_entries) = read_header($db_fp);
-  die("Category index must be a number smaller than the number of categories.") 
-      unless ((not defined $category_index) || ($category_index < $total_categories));
-    
+
   my $self;
+  if ((not defined $category_index) || ($category_index < $total_categories)) {
 
-  if (defined $category_index) {
-    seek($db_fp, CINDEX_SIZE * $category_index, SEEK_CUR);
-  }
+    if (defined $category_index) {
+      seek($db_fp, CINDEX_SIZE * $category_index, SEEK_CUR);
+    }
 
-  if ($total_categories > 0) {
-    #read the file position for the start of the entries
-    my $entries_fpos = read_fpos($db_fp);
-    #seek to the start of the entries
-    seek($db_fp, $entries_fpos, SEEK_SET);
+    if ($total_categories > 0) {
+      #read the file position for the start of the entries
+      my $entries_fpos = read_fpos($db_fp);
+      #seek to the start of the entries
+      seek($db_fp, $entries_fpos, SEEK_SET);
+    }
+  } else {
+    warn("Category index $category_index is not smaller than the total number of categories $total_categories.");
   }
   $self = {
     _database_file => $db_fp,
-    _remaining_category_count => (defined $category_index ? 1 : $total_categories),
+    _remaining_category_count => (defined $category_index ? ($category_index < $total_categories ? 1 : 0) : $total_categories),
     _category_entry_count => 0,
     _category_name => undef,
     _current_entry => undef,

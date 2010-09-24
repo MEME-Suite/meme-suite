@@ -1435,7 +1435,7 @@ sub make_supported_databases_field {
       $indent."A <a href=\"$docs\"><b>supported database</b></a>:<br />\n".
       $indent."<script type=\"text/javascript\" src=\"../selectdb.js\" defer=\"defer\"></script>\n".
       $indent."Category: <br />\n".
-      $indent."<select onchange=\"send_dblist_request('$query', this.value, '$name')\">\n".
+      $indent."<select id=\"category\" onchange=\"send_dblist_request('$query', this.value, '$name')\">\n".
       $indent.$tab."<option value=\"\" selected=\"selected\" ></option>\n";
   for (my $i = 0; $i < scalar(@categories); $i++) {
     $content .= $indent.$tab."<option value=\"$i\">" . $categories[$i] . "</option>\n";
@@ -1445,7 +1445,33 @@ sub make_supported_databases_field {
       $indent."Database:\n<br />".
       $indent."<select style=\"min-width:10em;\" id=\"$name\" name=\"$name\" disabled=\"disabled\">\n".
       $indent.$tab."<option value=\"\" selected=\"selected\"></option>\n".
-      $indent."</select><br />\n";
+      $indent."</select><br />\n".      
+      $indent."<!-- attempt to fix partially cached pages causing the select boxes to be unusable -->\n".
+      $indent."<script type=\"text/javascript\">\n".
+      $indent.$tab."var last_db_index = 0;\n".
+      $indent.$tab."function fixPage(e) {\n".
+      $indent.$tab.$tab."send_dblist_request('$query', document.getElementById('category').value, '$name', last_db_index);\n".
+      $indent.$tab."}\n".
+      $indent.$tab."function fixPersistedPage(e) {\n".
+      $indent.$tab.$tab."if (e.persisted) fixPage(e);\n".
+      $indent.$tab."}\n".
+      $indent.$tab."function storePageState(e) {\n".
+      $indent.$tab.$tab."last_db_index = document.getElementById('$name').selectedIndex;\n".
+      $indent.$tab."}\n".
+      $indent.$tab."if (window.addEventListener) {\n".
+      $indent.$tab.$tab."window.addEventListener('load', fixPage, false);\n".
+      $indent.$tab.$tab."window.addEventListener( 'pageshow', fixPersistedPage, false );\n".
+      $indent.$tab.$tab."window.addEventListener( 'pagehide', storePageState, false );\n".
+      $indent.$tab."} else if (window.attachEvent) {\n".
+      $indent.$tab.$tab."window.attachEvent('onload', fixPage);\n".
+      $indent.$tab.$tab."window.attachEvent('onpageshow', fixPersistedPage);\n".
+      $indent.$tab.$tab."window.attachEvent('onpagehide', storePageState);\n".
+      $indent.$tab."} else {\n".
+      $indent.$tab.$tab."window.onload = fixPage;\n".
+      $indent.$tab.$tab."window.onpageshow = fixPersistedPage;\n".
+      $indent.$tab.$tab."window.onpagehide = storePageState;\n".
+      $indent.$tab."}\n".
+      $indent."</script>\n";
   return $content;
 } # make_supported_databases_field
 
