@@ -24,6 +24,7 @@ SRC = \
   check-evomodels.c \
   check-fasta-io.c \
   check-psp-prior-block-reader.c \
+  check-fasta-block-reader.c \
   check-motiph-scoring.c \
   check-substmatrix.c \
   check-tomtom.c \

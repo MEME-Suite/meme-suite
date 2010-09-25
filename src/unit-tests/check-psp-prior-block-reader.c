@@ -18,37 +18,37 @@ START_TEST(test_psp_reader) {
   char *filename = "../../tests/psp-gen/one-peak-dna-revcomp.psp";
   int status = 0;
   BOOLEAN_T result = FALSE;
-  PRIOR_BLOCK_READER_T *reader = create_prior_block_reader_from_psp(filename);
-  PRIOR_BLOCK_T *prior_block = create_prior_block(5);
+  DATA_BLOCK_READER_T *reader = create_data_block_reader_from_psp(filename);
+  DATA_BLOCK_T *data_block = create_priors_block(5);
   char *sequence = NULL;
-  fail_if((result = go_to_next_sequence_in_prior_block_reader(reader, &status)) != TRUE);
-  fail_if(get_current_sequence_from_prior_block_reader(reader, &sequence) != TRUE); 
+  fail_if((result = go_to_next_sequence_in_data_block_reader(reader, &status)) != TRUE);
+  fail_if(get_current_sequence_from_data_block_reader(reader, &sequence) != TRUE); 
   fail_if(strcmp(sequence, "nopeak 4 scaledmin = 0.1 scaledmax = 0.9") != 0);
-  fail_if((result = get_next_block_from_prior_block_reader(reader, prior_block)) != TRUE);
-  int count = get_count_from_prior_block(prior_block);
+  fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
+  int count = get_count_from_data_block(data_block);
   fail_if(count != 5);
-  double *priors = get_priors_from_prior_block(prior_block);
+  double *priors = get_priors_from_data_block(data_block);
   fail_if(priors == NULL);
-  int prior_index = 0;
-  for (prior_index = 0; prior_index < count; ++prior_index) {
-    fail_if(!almost_equal(priors[prior_index], 0.009433962, 0.001)); 
+  int data_index = 0;
+  for (data_index = 0; data_index < count; ++data_index) {
+    fail_if(!almost_equal(priors[data_index], 0.009433962, 0.001)); 
   }
   free(sequence);
-  fail_if((result = go_to_next_sequence_in_prior_block_reader(reader, &status)) != TRUE);
-  fail_if(get_current_sequence_from_prior_block_reader(reader, &sequence) != TRUE); 
+  fail_if((result = go_to_next_sequence_in_data_block_reader(reader, &status)) != TRUE);
+  fail_if(get_current_sequence_from_data_block_reader(reader, &sequence) != TRUE); 
   fail_if(strcmp(sequence, "peak 4 scaledmin = 0.1 scaledmax = 0.9") != 0);
-  fail_if((result = get_next_block_from_prior_block_reader(reader, prior_block)) != TRUE);
-  count = get_count_from_prior_block(prior_block);
+  fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
+  count = get_count_from_data_block(data_block);
   fail_if(count != 5);
-  priors = get_priors_from_prior_block(prior_block);
+  priors = get_priors_from_data_block(data_block);
   fail_if(priors == NULL);
-  prior_index = 0;
-  for (prior_index = 0; prior_index < count; ++prior_index) {
-    fail_if(!almost_equal(priors[prior_index], 0.001458154, 0.001)); 
+  data_index = 0;
+  for (data_index = 0; data_index < count; ++data_index) {
+    fail_if(!almost_equal(priors[data_index], 0.001458154, 0.001)); 
   }
-  result = close_prior_block_reader(reader, &status);
-  free_prior_block(prior_block);
-  free_prior_block_reader(reader);
+  result = close_data_block_reader(reader, &status);
+  free_data_block(data_block);
+  free_data_block_reader(reader);
 }
 END_TEST
 
@@ -58,7 +58,7 @@ static void setup (void) {
 static void teardown (void) {
 }
 
-Suite *make_prior_block_reader_from_psp_suite (void) {
+Suite *make_data_block_reader_from_psp_suite (void) {
   Suite *s = suite_create("\nUnit tests for prior-block-reader-from-psp\n");
   TCase *standard = tcase_create("standard");
   suite_add_tcase(s, standard);
