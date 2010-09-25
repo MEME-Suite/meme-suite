@@ -1,5 +1,5 @@
-#ifndef PRIOR_BLOCK_READER_H
-#define PRIOR_BLOCK_READER_H
+#ifndef DATA_BLOCK_READER_H
+#define DATA_BLOCK_READER_H
 
 /******************************************************************************
  * FILE: prior-block-reader.h
@@ -15,7 +15,7 @@
 #include "prior-block.h"
 #include "utils.h"
 
-typedef struct prior_block_reader PRIOR_BLOCK_READER_T;
+typedef struct data_block_reader DATA_BLOCK_READER_T;
 
 /******************************************************************************
  * This function creates an instanace of the abstract prior block reader ADT.
@@ -24,27 +24,27 @@ typedef struct prior_block_reader PRIOR_BLOCK_READER_T;
  *
  * Returns a pointer to a instance of a prior block reader ADT.
  *****************************************************************************/
-PRIOR_BLOCK_READER_T *create_prior_block_reader(
+DATA_BLOCK_READER_T *create_data_block_reader(
   void *data,
-  void (*free_prior_block_reader)(PRIOR_BLOCK_READER_T *reader),
-  BOOLEAN_T (*close_prior_block_reader)(
-    PRIOR_BLOCK_READER_T *reader, 
+  void (*free_data_block_reader)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*close_data_block_reader)(
+    DATA_BLOCK_READER_T *reader, 
     int *status
   ),
-  BOOLEAN_T (*reset_prior_block_reader)(
-    PRIOR_BLOCK_READER_T *reader, 
+  BOOLEAN_T (*reset_data_block_reader)(
+    DATA_BLOCK_READER_T *reader, 
     int *status
   ),
-  BOOLEAN_T (*get_next_block_from_prior_block_reader)(
-    PRIOR_BLOCK_READER_T *reader, 
-    PRIOR_BLOCK_T *prior_block 
+  BOOLEAN_T (*get_next_block_from_data_block_reader)(
+    DATA_BLOCK_READER_T *reader, 
+    DATA_BLOCK_T *data_block 
   ),
-  BOOLEAN_T (*go_to_next_sequence_prior_block_reader)(
-    PRIOR_BLOCK_READER_T *reader, 
+  BOOLEAN_T (*go_to_next_sequence_data_block_reader)(
+    DATA_BLOCK_READER_T *reader, 
     int *status
   ),
-  BOOLEAN_T (*get_current_sequence_from_prior_block_reader)(
-    PRIOR_BLOCK_READER_T *reader, 
+  BOOLEAN_T (*get_current_sequence_from_data_block_reader)(
+    DATA_BLOCK_READER_T *reader, 
     char **sequence
   )
 );
@@ -52,7 +52,7 @@ PRIOR_BLOCK_READER_T *create_prior_block_reader(
 /******************************************************************************
  * This function frees an instanace of the abstract prior block reader ADT.
  *****************************************************************************/
-void free_prior_block_reader(PRIOR_BLOCK_READER_T *reader);
+void free_data_block_reader(DATA_BLOCK_READER_T *reader);
 
 /******************************************************************************
  * This function closes the prior block reader.
@@ -60,8 +60,8 @@ void free_prior_block_reader(PRIOR_BLOCK_READER_T *reader);
  * Returns TRUE if successful, FALSE otherwize. Further information about the
  * status of the request can be found in the status output variable.
  *****************************************************************************/
-BOOLEAN_T close_prior_block_reader(
-  PRIOR_BLOCK_READER_T *reader, 
+BOOLEAN_T close_data_block_reader(
+  DATA_BLOCK_READER_T *reader, 
   int *status // OUT
 );
 
@@ -72,8 +72,8 @@ BOOLEAN_T close_prior_block_reader(
  * Returns TRUE if successful, FALSE otherwize. Further information about the
  * status of the request can be found in the status output variable.
  *****************************************************************************/
-BOOLEAN_T reset_prior_block_reader(
-  PRIOR_BLOCK_READER_T *reader, 
+BOOLEAN_T reset_data_block_reader(
+  DATA_BLOCK_READER_T *reader, 
   int *status // OUT
 );
 
@@ -85,8 +85,8 @@ BOOLEAN_T reset_prior_block_reader(
  * Returns TRUE if successful, FALSE otherwize. Further information about the
  * status of the request can be found in the status output variable.
  *****************************************************************************/
-BOOLEAN_T go_to_next_sequence_in_prior_block_reader(
-  PRIOR_BLOCK_READER_T *reader, 
+BOOLEAN_T go_to_next_sequence_in_data_block_reader(
+  DATA_BLOCK_READER_T *reader, 
   int *status // OUT
 );
 
@@ -98,8 +98,8 @@ BOOLEAN_T go_to_next_sequence_in_prior_block_reader(
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
  * at the start of the file.
  *****************************************************************************/
-BOOLEAN_T get_current_sequence_from_prior_block_reader(
-  PRIOR_BLOCK_READER_T *reader, 
+BOOLEAN_T get_current_sequence_from_data_block_reader(
+  DATA_BLOCK_READER_T *reader, 
   char **sequence // OUT
 );
 
@@ -111,20 +111,20 @@ BOOLEAN_T get_current_sequence_from_prior_block_reader(
  * Returns TRUE if successful, FALSE otherwize. Further information about the
  * status of the request can be found in the status output variable.
  *****************************************************************************/
-BOOLEAN_T get_next_block_from_prior_block_reader(
-  PRIOR_BLOCK_READER_T *reader, 
-  PRIOR_BLOCK_T *prior_block // OUT
+BOOLEAN_T get_next_block_from_data_block_reader(
+  DATA_BLOCK_READER_T *reader, 
+  DATA_BLOCK_T *data_block // OUT
 );
 
 /******************************************************************************
  * This function gets the data member for the prior block reader.
  * The data member contains implementation specific information about the 
  * reader. The data should not be freed by the caller. It will be freed
- * by when close_prior_block_reader() is called.
+ * by when close_data_block_reader() is called.
  *
  * Returns a void pointer to the data. The underlying implementation routines
  * will cast it to the appropriate type.
  *****************************************************************************/
-void *get_prior_block_reader_data(PRIOR_BLOCK_READER_T *reader);
+void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader);
 
 #endif

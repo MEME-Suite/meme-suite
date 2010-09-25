@@ -94,6 +94,7 @@ libcommon_la_SOURCES = \
   ceqlogo.c \
   cisml.c \
   clustalw-io.c \
+  data-block-reader-from-fasta.c \
   dp.c \
   empirical-qvalue.c \
   evomodel.c \
@@ -445,6 +446,7 @@ EXTRA_DIST = \
 	cisml.h \
 	clustalw-io.h \
 	curves.h \
+  data-block-reader-from-fasta.h \
 	diagram.h \
 	dir.h \
 	display_globals.h \

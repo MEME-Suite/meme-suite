@@ -19,6 +19,7 @@
 #include "hash_alph.h"
 #include "io.h"
 #include "meme-io.h"
+#include "data-block-reader-from-fasta.h"
 #include "projrel.h"
 #include "pssm.h"
 #include "simple-getopt.h"

@@ -14,6 +14,6 @@
 #include "prior-block.h"
 #include "prior-block-reader.h"
 
-PRIOR_BLOCK_READER_T *create_prior_block_reader_from_psp(char *filenae);
+DATA_BLOCK_READER_T *create_data_block_reader_from_psp(char *filenae);
 
 #endif
