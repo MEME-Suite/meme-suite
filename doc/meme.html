@@ -655,7 +655,9 @@
               <p>
               Each entry should start with a header line consisting of a sequence
               name followed by the width, <code>w</code>, of the PSP prior.  The sequence name must
-              the name of a sequence in the FASTA file input to MEME.
+              the name of a sequence in the FASTA file input to MEME. Any other
+              text on the header line after the name and <code>w</code> is
+              ignored by MEME.
               The following lines contain one number for each position in the identically-named
               named FASTA sequence, where the number gives the prior probability of a motif
               site at that position in the sequence (or in the reverse complement if
@@ -665,6 +667,9 @@
               All numbers for an entry must be in the range [0,1], and must sum to a number no greater
               than 1.  If they sum to less than 1 and <code>-mod oops</code> is specified,
                MEME will rescale the numbers so that they sum to 1.
+             </p>
+             <p>For more detail on generation of PSP data, see documentation
+             of our simple tool <a href="psp-gen.html">psp-gen</a>.
              </p>
            </li>
           </li>

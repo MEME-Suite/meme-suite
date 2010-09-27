@@ -48,7 +48,6 @@ similar in most respects, but differing in the features that you would
 like to associate with motifs.
 </p>
 
-
 <p><b>Output:</b></p>
 <ul>
 <li>
@@ -63,7 +62,15 @@ or <code>-verbose</code> options are set.
 The output contains an entry for every sequence in the original data,
 in a FASTA-like format. The original FASTA name lines are retained,
 with additional annotation indicating the motif width and the scaling
-applied to raw scores. Instead of sequence data, the output contains a
+applied to raw scores.
+</p>
+<p>
+Only the name and the motif width are interpreted by MEME; the scaling
+information is recored as documentation of the run of <code>psp-gen</code>
+that generate the PSP file.
+</p>
+<p>
+Instead of sequence data, the output contains a
 number for each position in the sequence, representing the probability
 that a motif starts at that position. For example:
 </p>
@@ -74,7 +81,8 @@ that a motif starts at that position. For example:
 <p>
 starts with a name line indicating that the original sequence is called
 "<code>A2ACQ1</code>", <code>psp-gen</code> found the "best" motif
-scores with a width of 3, and scores were scaled to 0.1..0.9. The next
+scores with a width of 3, and scores were scaled to 0.1..0.9, before
+converting them to probabilities. The next
 line contains the first 5 positional prior values for
 sequence <code>A2ACQ1</code>.
 </p>

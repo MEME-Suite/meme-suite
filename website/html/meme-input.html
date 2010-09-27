@@ -139,6 +139,15 @@
               MEME searches for motifs on both the given DNA strand <b>and</b>
               the reverse complement strand by default. Checking this box will
               cause MEME to search the given DNA strand only. <a name=
+              "discriminiative"></a></li>
+              <li><b>discriminative motif discovery</b><br />
+              Providing <i>negative</i> sequences using this option results in creation of a
+              <i>position-specific prior</i> (PSP), with the negative sequences and the main (<i>positive</i>)
+              sequences as inputs to a PSP generator program, which is run as an
+	      extra step before running MEME. The resulting 
+              PSP file is used as an additional input to MEME. For more detail,
+              see documentation on <a href="help_psp.html">discriminative motif discovery</a>.
+              </li> <a name=
               "pal"></a></li>
               <li><b>look for palindromes only</b><br />
               Checking this box causes MEME to search only for DNA palindromes.
