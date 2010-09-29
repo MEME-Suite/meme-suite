@@ -15,18 +15,18 @@ typedef struct data_block DATA_BLOCK_T;
 
 /******************************************************************************
  * This function creates and intializes a prior block structure able 
- * to accomodate the given count of priors.
+ * to accomodate the given number of priors.
  *****************************************************************************/
-DATA_BLOCK_T *create_priors_block(int count);
+DATA_BLOCK_T *create_priors_block(int block_size);
 
 /******************************************************************************
  * This function creates and intializes a prior block structure able 
- * to accomodate the given count of priors.
+ * to accomodate the given number of sequence characters.
  *****************************************************************************/
-DATA_BLOCK_T *create_sequence_block(int count);
+DATA_BLOCK_T *create_sequence_block(int block_size);
 
 /******************************************************************************
- * This function frees a prior block structure
+ * This function frees a data block structure
  *****************************************************************************/
 void free_data_block(DATA_BLOCK_T *data_block);
 
@@ -43,9 +43,19 @@ int get_start_pos_for_data_block(DATA_BLOCK_T *data_block);
 void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, int start);
 
 /******************************************************************************
- * This function returns the number of priors this block of priors.
+ * This function returns the number of data items allowed in this data block
  *****************************************************************************/
-int get_count_from_data_block(DATA_BLOCK_T *data_block);
+int get_block_size_from_data_block(DATA_BLOCK_T *data_block);
+
+/******************************************************************************
+ * This function returns the number of data items obtained in the last read
+ *****************************************************************************/
+int get_num_read_from_data_block(DATA_BLOCK_T *data_block);
+
+/******************************************************************************
+ * This function the number of data items read in the last read
+ *****************************************************************************/
+void set_num_read_for_data_block(DATA_BLOCK_T *data_block, int num_read);
 
 /******************************************************************************
  * This function returns the array of priors for this block of priors.

@@ -345,14 +345,15 @@ BOOLEAN_T get_next_data_block_from_psp_data_block_reader(
 
   // Fill up the block with priors
   int block_index = 0;
-  int len = get_count_from_data_block(data_block);
+  int block_size = get_block_size_from_data_block(data_block);
   double *priors = get_priors_from_data_block(data_block);
-  for (block_index = 0; block_index < len; ++block_index) {
+  for (block_index = 0; block_index < block_size; ++block_index) {
     result = get_next_data_from_psp_data_block_reader(psp_reader, priors + block_index);
     if (result == FALSE) {
       break;
     }
   }
+  set_num_read_for_data_block(data_block, block_index);
 
   return result;
 

@@ -94,7 +94,6 @@ libcommon_la_SOURCES = \
   ceqlogo.c \
   cisml.c \
   clustalw-io.c \
-  data-block-reader-from-fasta.c \
   dp.c \
   empirical-qvalue.c \
   evomodel.c \
@@ -135,6 +134,7 @@ libcommon_la_SOURCES = \
   regress.c \
   scored-sites.c \
   seq.c \
+  seq-reader-from-fasta.c \
   simple-getopt.c \
   string-list.c \
   string-match.c \
@@ -446,7 +446,6 @@ EXTRA_DIST = \
 	cisml.h \
 	clustalw-io.h \
 	curves.h \
-  data-block-reader-from-fasta.h \
 	diagram.h \
 	dir.h \
 	display_globals.h \
@@ -547,6 +546,7 @@ EXTRA_DIST = \
 	seed_diffs.h \
 	seed.h \
 	seq.h \
+  seq-reader-from-fasta.h \
 	shuffle_int.h \
 	simple-getopt.h \
 	split.h \
