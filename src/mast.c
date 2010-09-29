@@ -1,5 +1,5 @@
 /*
- * $Id: mast.c 4911 2010-09-03 07:10:33Z james_johnson $
+ * $Id$
  * 
  * $Log$
  * Revision 1.5  2006/03/08 20:50:11  nadya
