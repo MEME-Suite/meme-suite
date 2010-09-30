@@ -236,8 +236,16 @@ BOOLEAN_T read_one_fasta_segment
 
   // Extract information from the current sequence.
   if (*sequence != NULL) {
-    strcpy(name, get_seq_name(*sequence));
-    strcpy(desc, get_seq_description(*sequence));
+    // FIXME CEG This is inefficient. We should really add a 
+    // method to allow setting the sequence in SEQ_T objects
+    char *old_name = get_seq_name(*sequence);
+    int len = strlen(old_name) + 1;
+    name = mm_malloc(sizeof(char) * len);
+    strcpy(name, old_name);
+    char *old_desc = get_seq_description(*sequence);
+    len = strlen(old_desc) + 1;
+    desc = mm_malloc(sizeof(char) * len);
+    strcpy(desc, old_desc);
     assert(get_seq_length(*sequence) < max_chars);
     strcpy(new_sequence, get_raw_sequence(*sequence));
     offset = get_seq_offset(*sequence);
