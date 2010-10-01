@@ -9,7 +9,7 @@
  *****************************************************************************/
 
 #include <stdlib.h>
-#include "prior-block.h"
+#include "data-block.h"
 #include "utils.h"
 
 struct data_block {

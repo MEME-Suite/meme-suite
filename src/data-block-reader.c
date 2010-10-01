@@ -10,7 +10,7 @@
  *****************************************************************************/
 
 #include <stdlib.h>
-#include "prior-block-reader.h"
+#include "data-block-reader.h"
 
 /******************************************************************************
  * This structure the ADT for prior block reader interface.
@@ -44,7 +44,7 @@ struct data_block_reader {
     int *status;
   );
 
-  BOOLEAN_T (*get_current_sequence_from_data_block_reader)(
+  BOOLEAN_T (*get_current_sequence_name_from_data_block_reader)(
     DATA_BLOCK_READER_T *reader,
     char **sequence;
   );
@@ -76,7 +76,7 @@ DATA_BLOCK_READER_T *create_data_block_reader(
     DATA_BLOCK_READER_T *reader, 
     int *status
   ),
-  BOOLEAN_T (*get_current_sequence_from_data_block_reader)(
+  BOOLEAN_T (*get_current_sequence_name_from_data_block_reader)(
     DATA_BLOCK_READER_T *reader, 
     char **sequence
   )
@@ -90,8 +90,8 @@ DATA_BLOCK_READER_T *create_data_block_reader(
     = get_next_block_from_data_block_reader;
   reader->go_to_next_sequence_in_data_block_reader 
     = go_to_next_sequence_in_data_block_reader;
-  reader->get_current_sequence_from_data_block_reader 
-    = get_current_sequence_from_data_block_reader;
+  reader->get_current_sequence_name_from_data_block_reader 
+    = get_current_sequence_name_from_data_block_reader;
   return reader;
 }
 
@@ -163,17 +163,17 @@ BOOLEAN_T go_to_next_sequence_in_data_block_reader(
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
  * at the start of the file.
  *****************************************************************************/
-BOOLEAN_T get_current_sequence_from_data_block_reader(
+BOOLEAN_T get_current_sequence_name_from_data_block_reader(
   DATA_BLOCK_READER_T *reader, 
   char **sequence // OUT
 ) {
-  if (reader->get_current_sequence_from_data_block_reader == NULL) {
+  if (reader->get_current_sequence_name_from_data_block_reader == NULL) {
     die(
       "Prior block reader doesn't support "
-      "get_current_sequence_from_data_block_reader!\n"
+      "get_current_sequence_name_from_data_block_reader!\n"
     );
   }
-  return reader->get_current_sequence_from_data_block_reader(reader, sequence);
+  return reader->get_current_sequence_name_from_data_block_reader(reader, sequence);
 }
 
 /******************************************************************************

@@ -12,7 +12,7 @@
  * some input source.
  *****************************************************************************/
 
-#include "prior-block.h"
+#include "data-block.h"
 #include "utils.h"
 
 typedef struct data_block_reader DATA_BLOCK_READER_T;
