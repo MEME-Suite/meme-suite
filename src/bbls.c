@@ -3,7 +3,7 @@
 * A bayesian Branch Length Algorithm for scoring TFBS 
 * Written by Chris Leat commencing 21st July 2010
 * based on fimo.c and motiph.c as template
-* based upon Xie et al. "Motifmap a human genome wide map of candidate regulatory motif sites"
+* based upon Xie et al. "Motifmap a human genome-wide map of candidate regulatory motif sites"
 * Modications from the original Xie description include 
 		*a gaussian weighting function for smoothly decreasing the impact of site PWM upon leaf scores as Mult. Algn. distance increases
 		*a posterior probability is computed from the likelihood ratio of the PWM score.   Xie specifies a linear function of LLR
@@ -665,7 +665,7 @@ int main(int argc, char *argv[]) {
 	 **********************************************/
 	process_command_line(argc, argv, &options);
 	/**********************************************
-	 * Read the motifs.
+	 * Read the motif.
 	 **********************************************/
 	if (verbosity>=DUMP_VERBOSE){
 	fprintf(stderr,"motif prior probability is %5.3e \n",options.motif_prior);
@@ -769,7 +769,7 @@ int main(int argc, char *argv[]) {
 			
 	
 	int motif_index=0;
-	//for (motif_index = 0; motif_index < num_motifs; motif_index++) {
+	//for (motif_index = 0; motif_index < num_motifs; motif_index++) { single motif scanned only}
 	
 	MOTIF_T* motif = &(motifs[motif_index]);
 	char* motif_id = get_motif_id(motif);
@@ -997,7 +997,7 @@ int main(int argc, char *argv[]) {
 			j++;
 		}
 		if (*seq_name == *tree_labels[j]) {
-			align2tree[i]=j;
+			align2tree[i]=j; //that's what we're after.
 			if (verbosity>=DUMP_VERBOSE){
 				fprintf(stderr," alignment index: %d tree row: %d \n", i,align2tree[i]);
 			}
@@ -1010,9 +1010,9 @@ int main(int argc, char *argv[]) {
 	
 	/********************************************************************************************
 	 *work out the node filling order for going from leaves to root
-	 *
+	 *This is used to fill p(sigma=0) values
 	 ********************************************************************************************/
-	double p_sigma_zero[num_nodes]; //the vector of probabilties that a motif instance doesn't occur at a node
+	double p_sigma_zero[num_nodes]; //the vector of probabilties that a motif instance doesn't occur at a node:P(sigma=0)  More efficent than p(sigma=1)
 	double p_comp_tree_zero[num_nodes]; //the vector of probabilities that the complement tree contains 0 instances of motif in its leaves
 	double bbls_length_vector[num_nodes];// the vector of the bbls weighted branch length below a node
 	int leaf2tree_order[num_nodes-num_sequences]; //a sequential list for the sequence of filling node numbers with p_sigma_zero
@@ -1143,7 +1143,7 @@ int main(int argc, char *argv[]) {
 		}		
 	}
 	
-	bbls_write_text_file(length_bbls,bbls,bbls_joint,bbls_posteriors,bbls_method,options.output_score_thresh,options.text_path,options.allow_clobber,get_seq_name(*(ungapped_sequences)));
+	//bbls_write_text_file(length_bbls,bbls,bbls_joint,bbls_posteriors,bbls_method,options.output_score_thresh,options.text_path,options.allow_clobber,get_seq_name(*(ungapped_sequences)));
 	
 	//free memory
 	
