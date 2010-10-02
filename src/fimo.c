@@ -22,6 +22,7 @@
 #include "seq-reader-from-fasta.h"
 #include "projrel.h"
 #include "pssm.h"
+#include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "string-list.h"
 #include "utils.h"
@@ -57,9 +58,6 @@ typedef struct options {
 
   ALPH_T alphabet;    // Alphabet specified by MEME file.
   STRING_LIST_T* selected_motifs; // Indices of requested motifs.
-
-  int num_seqs;     // Number of sequences in FASTA file
-  int num_residues; // Number of residues in FASTA file
 
   char* pval_lookup_filename;   // Print p-value lookup table.
   char *html_stylesheet_path; // Path to master copy of HTML stlesheet for CisML
@@ -177,7 +175,6 @@ static void process_command_line(
   options->command_line = NULL;
   options->meme_filename = NULL;
   options->motif_name = "motif";
-  options->seq_name = NULL;
   options->output_dirname = "fimo_out";
   options->seq_filename = NULL;
 
@@ -187,9 +184,6 @@ static void process_command_line(
   options->pseudocount = 0.1;
   options->pthresh = 1e-4;
   options->qthresh = 1.0;
-
-  options->num_seqs = 0;
-  options->num_residues = 0;
 
   options->selected_motifs = new_string_list();
   options->pval_lookup_filename = NULL;
@@ -332,35 +326,36 @@ static void process_command_line(
  * site in the sequence using the given nucleotide frequencies.
  *************************************************************************/
 static void fimo_score_sequence(
-  BOOLEAN_T       text_only,
-  SEQ_T*          seq,
-  MOTIF_T*        motif,
-  ARRAY_T*        bg_freqs,
-  char*           feature_type,
-  char*           seq_name,
-  double          pthresh,
-  PSSM_T*         pssm,
-  SCANNED_SEQUENCE_T* scanned_seq
+  FIMO_OPTIONS_T *options,
+  DATA_BLOCK_READER_T *fasta_reader,
+  MOTIF_T* motif,
+  MOTIF_T* rev_motif,
+  ARRAY_T* bg_freqs,
+  PSSM_T*  pssm,
+  PSSM_T*  rev_pssm,
+  PATTERN_T* pattern
 )
 {
-  assert(seq != NULL);
   assert(motif != NULL);
   assert(bg_freqs != NULL);
+  assert(pssm != NULL);
+
+  char *seq_name = NULL;
+  BOOLEAN_T result 
+    = get_current_sequence_from_data_block_reader(fasta_reader, &seq_name);
+  if (result == FALSE) {
+    die("Unable to read sequence name.\n");
+  }
+  // Create a scanned_sequence record and record it in pattern.
+  SCANNED_SEQUENCE_T* scanned_seq = NULL;
+  if (!options->text_only) {
+    scanned_seq =
+      allocate_scanned_sequence(seq_name, seq_name, pattern);
+  }
+
 
   ARRAY_T* pv_lookup = pssm->pv;
   MATRIX_T* pssm_matrix = pssm->matrix;
-
-  // Get data for sequence
-  if (seq_name == NULL) {
-    seq_name = get_seq_name(seq);
-  }
-  char* raw_seq = get_raw_sequence(seq);
-  int seq_length = get_seq_length(seq);
-
-  // Prepare storage for the string representing the portion
-  // of the reference sequence within the window.
-  char* window_seq = (char *) mm_malloc(sizeof(char) * (motif->length + 1));
-  window_seq[motif->length] = '\0';
 
   // Get a character for the strand.
   char strand = 0;
@@ -372,32 +367,27 @@ static void fimo_score_sequence(
     strand = '.';
   }
 
-  int max_index = seq_length - motif->length + 1;
   char* alphabet = get_alphabet(FALSE);
   int alph_size = get_alph_size(ALPH_SIZE);
 
-  // For each site in the sequence
-  int seq_index;
-  for (seq_index = 0; seq_index < max_index; seq_index++) {
+  // For each block in the sequence
+  DATA_BLOCK_T *block = create_sequence_block(motif->length);
+  while (get_next_block_from_data_block_reader(fasta_reader, block) != FALSE) {
 
-    BOOLEAN_T process_window = TRUE;
+    BOOLEAN_T scorable_block = TRUE;
     double scaled_log_odds = 0.0;
+    char *raw_seq = get_sequence_from_data_block(block);
 
-    if ((verbosity >= HIGH_VERBOSE) && (((seq_index + 1) % 10000000) == 0)) {
-      fprintf(stderr, "Scoring position %d.\n", seq_index + 1);
-    }
-
-    // For each site in the motif window
+    // For each site in the data block
     int motif_position;
     for (motif_position = 0; motif_position < motif->length; motif_position++) {
 
-      char c = raw_seq[seq_index + motif_position];
+      char c = raw_seq[motif_position];
       int alph_index = alphabet_index(c, alphabet);
-      window_seq[motif_position] = c;
 
       // Check for gaps and ambiguity codes at this site
       if(c == '-' || c == '.' || alph_index >= alph_size) {
-          process_window = FALSE;
+          scorable_block = FALSE;
           break;
       }
 
@@ -405,7 +395,7 @@ static void fimo_score_sequence(
 
     }
 
-    if (process_window == TRUE) {
+    if (scorable_block == TRUE) {
       if ((int)scaled_log_odds >= get_array_length(pv_lookup)) {
         scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
       }
@@ -416,17 +406,17 @@ static void fimo_score_sequence(
       int stop = 0;
       if (strand == '-') {
         // Reverse the sense of start/stop for the reverse strand
-        start = seq_index + motif->length;
-        stop = seq_index + 1;
+        start = motif->length;
+        stop = 1;
       }
       else {
-        start = seq_index + 1;
-        stop = seq_index + motif->length;
+        start = 1;
+        stop = motif->length;
       }
-      if (text_only) {
-        if (pvalue <= pthresh) {
+      if (options->text_only) {
+        if (pvalue <= options->pthresh) {
           fprintf(stdout, "%s", get_motif_id(motif));
-          fprintf(stdout, "\t%s", get_seq_name(seq));
+          fprintf(stdout, "\t%s", seq_name);
           fprintf(stdout, "\t%d", start);
           fprintf(stdout, "\t%d", stop);
           fprintf(
@@ -435,7 +425,7 @@ static void fimo_score_sequence(
             get_unscaled_pssm_score(scaled_log_odds, pssm)
           );
           fprintf(stdout, "\t%g", pvalue);
-          fprintf(stdout, "\t%s\n", window_seq);
+          fprintf(stdout, "\t%s\n", raw_seq);
         }
       } else {
         double score = get_unscaled_pssm_score(scaled_log_odds, pssm);
@@ -448,7 +438,6 @@ static void fimo_score_sequence(
           scanned_seq
         );
         add_scanned_sequence_scanned_element(scanned_seq);
-        PATTERN_T* pattern = get_scanned_sequence_parent(scanned_seq);
         BOOLEAN_T added = add_pattern_matched_element(pattern, element);
         if (added == TRUE) {
           if (get_pattern_has_all_pvalues(pattern)) {
@@ -456,7 +445,7 @@ static void fimo_score_sequence(
           }
           else {
             // Sub-set of raw sequence copied to matched element
-            set_matched_element_sequence(element, window_seq);
+            set_matched_element_sequence(element, raw_seq);
           }
         }
         else {
@@ -468,7 +457,8 @@ static void fimo_score_sequence(
     }
   }
 
-  myfree(window_seq);
+  free_data_block(block);
+
 }
 
 /***********************************************************************
@@ -486,9 +476,6 @@ static  void print_settings_xml(
   fprintf(out, "<setting name=\"%s\">%s</setting>\n", "background file name", options->bg_filename);
   if (options->motif_name) {
     fprintf(out, "<setting name=\"%s\">%s</setting>\n", "motif name", options->motif_name);
-  }
-  if (options->seq_name) {
-    fprintf(out, "<setting name=\"%s\">%s</setting>\n", "sequence name", options->seq_name);
   }
   fprintf(
     out,
@@ -575,9 +562,11 @@ static void print_fimo_xml_file(
   FILE *out,
   FIMO_OPTIONS_T *options,
   MOTIF_T *motifs,
-  int num_motifs,
   ARRAY_T *bgfreq,
-  char  *stylesheet
+  char  *stylesheet,
+  int num_motifs,
+  int num_seqs,
+  int num_residues
 ) {
 
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
@@ -604,8 +593,8 @@ static void print_fimo_xml_file(
   fprintf(
     out,
     "<sequence-data num-sequences=\"%d\" num-residues=\"%d\"/>\n",
-    options->num_seqs,
-    options->num_residues
+    num_seqs,
+    num_residues
   );
   fprintf(
     out,
@@ -712,10 +701,12 @@ void print_matched_sequences(FILE *out, FIMO_OPTIONS_T *options, CISML_T *cisml)
  *********************************************************************/
 void create_output_files(
   CISML_T *cisml,
+  ARRAY_T *bgfreqs,
   FIMO_OPTIONS_T *options,
   MOTIF_T *motifs,
   int num_motifs,
-  ARRAY_T *bgfreqs
+  int num_seqs,
+  int num_residues
 ) {
 
   // Copy XML to HTML and CSS stylesheets to output directory
@@ -731,9 +722,11 @@ void create_output_files(
     fimo_file,
     options,
     motifs,
-    num_motifs,
     bgfreqs,
-    "fimo.xsl"
+    "fimo.xsl",
+    num_motifs,
+    num_seqs,
+    num_residues
   );
   fclose(fimo_file);
 
@@ -820,11 +813,13 @@ int main(int argc, char *argv[]) {
   );
 
   // Open the FASTA file for reading.
-  FILE* fasta_file = NULL;
-  if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences",
-    &fasta_file) == 0) {
-    die("Couldn't open the file %s.\n", options.seq_filename);
-  }
+  //FILE* fasta_file = NULL;
+  //if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences",
+  //  &fasta_file) == 0) {
+  //  die("Couldn't open the file %s.\n", options.seq_filename);
+  //}
+  DATA_BLOCK_READER_T *fasta_reader 
+    = create_seq_block_reader_from_fasta(options.seq_filename);
 
   // We don't make use of the motif occurence data
 
@@ -895,6 +890,8 @@ int main(int argc, char *argv[]) {
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index;
+  int num_seqs;
+  int num_residues;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = &(motifs[motif_index]);
@@ -960,73 +957,26 @@ int main(int argc, char *argv[]) {
         set_pattern_max_stored_matches(pattern, options.max_stored_scores);
       }
 
-      options.num_seqs = 0;
-      options.num_residues = 0;
       SEQ_T* sequence = NULL;
 
       // Read the FASTA file one sequence at a time.
-      while (read_one_fasta(fasta_file, options.max_seq_length, &sequence)) {
+      int status;
+      num_seqs = 0;
+      num_residues = 0;
+      while (go_to_next_sequence_in_data_block_reader(fasta_reader, &status) != FALSE) {
 
-        int seq_length = get_seq_length(sequence);
+        ++num_seqs;
 
-        ++options.num_seqs;
-        options.num_residues += seq_length;
-        char * seq_name = NULL;
-        if (options.seq_name) {
-         seq_name = options.seq_name;
-        }
-        else {
-          seq_name = get_seq_name(sequence);
-        }
-
-        // Create a scanned_sequence record and record it in pattern.
-        SCANNED_SEQUENCE_T* scanned_seq = NULL;
-        if (!options.text_only) {
-          scanned_seq =
-            allocate_scanned_sequence(seq_name, seq_name, pattern);
-          if (get_pattern_has_all_pvalues(pattern)) {
-            // If we are holding all matches, store sequence in scanned_sequence
-            set_scanned_sequence_raw_seq(scanned_seq, get_raw_sequence(sequence));
-          }
-          set_scanned_sequence_length(scanned_seq, seq_length);
-        }
-
-        if (verbosity >= DUMP_VERBOSE) {
-          fprintf(stderr, "Scoring forward strand.\n");
-        }
-
-        // Score the forward strand.
         fimo_score_sequence(
-          options.text_only,
-          sequence,
+          &options,
+          fasta_reader,
           motif,
+          rev_motif,
           bg_freqs,
-          options.motif_name,
-          seq_name,
-          options.pthresh,
           pos_pssm,
-          scanned_seq
+          rev_pssm,
+          pattern
         );
-
-        // Score the reverse strand.
-        if (options.scan_both_strands) {
-          if (verbosity >= DUMP_VERBOSE) {
-            fprintf(stderr, "Scoring reverse strand.\n");
-          }
-          fimo_score_sequence(
-            options.text_only,
-            sequence,
-            rev_motif,
-            bg_freqs,
-            options.motif_name,
-            seq_name,
-            options.pthresh,
-            rev_pssm,
-            scanned_seq
-          );
-        }
-
-        free_seq(sequence);
 
       }  // All sequences parsed
 
@@ -1055,7 +1005,8 @@ int main(int argc, char *argv[]) {
       }
 
 
-      rewind(fasta_file);
+      // rewind(fasta_file);
+      reset_data_block_reader(fasta_reader, &status);
 
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
@@ -1077,10 +1028,21 @@ int main(int argc, char *argv[]) {
   else {
     // print cisml end
     print_cisml_end(cisml_file);
-    fclose(fasta_file);
+    // fclose(fasta_file);
+    int status;
+    close_data_block_reader(fasta_reader, &status);
+    free_data_block_reader(fasta_reader);
     fclose(cisml_file);
     // Output other file formats
-    create_output_files(cisml, &options, motifs, num_motifs, bg_freqs);
+    create_output_files(
+      cisml,
+      bg_freqs,
+      &options,
+      motifs,
+      num_motifs,
+      num_seqs,
+      num_residues
+    );
     free_cisml(cisml);
   }
 
