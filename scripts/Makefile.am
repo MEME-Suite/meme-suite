@@ -115,7 +115,7 @@ if WEBSERVICE
 WEBSERVICES = \
   tomtom_webservice
 else
-WEBSERVICES =
+WEBSERVICES = tomtom_webservice #needed for local invocation
 endif
 
 if WEBSITE
