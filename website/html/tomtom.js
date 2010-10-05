@@ -247,7 +247,7 @@ function addMsg(msg, header, indent) {
 // Adds an error to the log box.
 //
 function addError(msg) {
-  addMsg(msg, "Error: ");
+  addMsg(msg, "Bad Input: ");
   logo_error_count++;
 }
 
@@ -381,7 +381,7 @@ function consensus_logo() {
   var alpha = getAlphabet('s_bg_');
   var seq = document.getElementById('motif_s').value;
   if (seq.length == 0) {
-    addError("Empty sequence");
+    addError("No IUPAC motif.");
     return null;
   }
   //==========================================================================
@@ -462,7 +462,7 @@ function consensus_logo() {
   // check for content to continue with
   //==========================================================================
   if (nums.length == 0) {
-    addError("Sequence unrecognized");
+    addError("No recognised IUPAC codes.");
     return null;
   }
   //==========================================================================
@@ -595,6 +595,10 @@ function matrix_logo() {
     // check the dimensions
     if (orientation == "col" && height != 4) {
       addError("A column oriented matrix must have 4 entries per column.");
+      return null;
+    }
+    if (width == -1) {
+      addError("No matrix.");
       return null;
     }
     if (orientation == "auto" && width != 4 && height != 4) {
