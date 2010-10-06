@@ -403,10 +403,17 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename);
 
 /******************************************************************
  * This function checks the environment for a variable pointing
- * to where the MEME files are installed.
- *
+ * to where the MEME etc files are installed. If the environment
+ * variable is not found, it returns the definitions from the configuration.
 ******************************************************************/
 const char* get_meme_etc_dir();
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME executable files are installed. If the environment
+ * variable is not found it returns the definition from the configuration.
+******************************************************************/
+const char* get_meme_bin_dir();
 
 /******************************************************************
  *

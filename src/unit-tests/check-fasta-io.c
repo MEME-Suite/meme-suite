@@ -51,7 +51,7 @@ START_TEST(test_read_one_fasta) {
   name = get_seq_name(seq);
   description = get_seq_description(seq);
   fail_if(strncmp(name, "name", 4) != 0);
-  fail_if(strncmp(description, " ", 2) != 0);
+  fail_if(strncmp(description, "", 2) != 0);
   fclose(fasta_file);
   free_seq(seq);
   seq = NULL;

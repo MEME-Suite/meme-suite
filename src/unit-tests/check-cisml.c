@@ -565,6 +565,8 @@ START_TEST(test_cisml_readwrite) {
 				  set_matched_element_pvalue(element,(i*j*k+1));
           //  set_matched_element_qvalue(element,(i*j*k+2));
 				  set_matched_element_clusterid(element,cluster);
+          add_scanned_sequence_scanned_element(scanned_seq);
+          add_pattern_matched_element(pattern, element);
 				  
 			  }
 		  }
@@ -575,9 +577,9 @@ START_TEST(test_cisml_readwrite) {
 	  print_cisml(
       fp, 
       cisml, 
-      FALSE, /* Don't print header */
+      TRUE, /* Don't print header */
       NULL,  /* No stylesheet used */ 
-      TRUE   /* Print namespace */
+      FALSE   /* Print namespace */
     );
 	  fail_if(fclose(fp));
 	  free_cisml(cisml);

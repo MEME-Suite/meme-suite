@@ -70,9 +70,8 @@ static BOOLEAN_T read_title_line
   }
 
   // Skip over white space at the start of description
-  for(; line_index < line_length; ++line_index) {
-    if (!isspace(id_line[line_index])) {
-      description_start = line_index;
+  for(; description_start < line_length; ++description_start) {
+    if (!isspace(id_line[description_start])) {
       break;
     }
   }

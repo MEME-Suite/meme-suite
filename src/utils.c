@@ -933,8 +933,8 @@ BOOLEAN_T copy_file(char *from_filename, char *to_filename) {
 
 /******************************************************************
  * This function checks the environment for a variable pointing
- * to where the MEME files are installed.
- *
+ * to where the MEME etc files are installed. If the environment
+ * variable is not found, it returns the definitions from the configuration.
 ******************************************************************/
 const char* get_meme_etc_dir() {
   extern char **environ;
@@ -942,13 +942,33 @@ const char* get_meme_etc_dir() {
   const char *var_name = "MEME_ETC_DIR=";
   const size_t var_name_length = strlen(var_name);
   while(*var != NULL) {
-    // Look for MEME_DIR variable
+    // Look for MEME_ETC_DIR variable
     if (strncmp(*var, var_name, var_name_length) == 0) {
       return *var + var_name_length;
     }
     var++;
   }
   return ETC_DIR;
+}
+
+/******************************************************************
+ * This function checks the environment for a variable pointing
+ * to where the MEME executable files are installed. If the environment
+ * variable is not found it returns the definition from the configuration.
+******************************************************************/
+const char* get_meme_bin_dir() {
+  extern char **environ;
+  char **var = environ;
+  const char *var_name = "MEME_BIN_DIR=";
+  const size_t var_name_length = strlen(var_name);
+  while(*var != NULL) {
+    // Look for MEME_BIN_DIR variable
+    if (strncmp(*var, var_name, var_name_length) == 0) {
+      return *var + var_name_length;
+    }
+    var++;
+  }
+  return BIN_DIR;
 }
 
 /******************************************************************

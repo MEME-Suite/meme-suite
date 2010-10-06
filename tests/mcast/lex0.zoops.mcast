@@ -1,22 +1,22 @@
-recn                 nan   25.92          2         60         71        130                                                        
-cloacin-df13         nan   23.62          1         20         97        116                                                        
-umu-operon           nan   20.26          1         20         91        110                                                        
-lexA                 nan   19.56          3         82         14         95                                                        
-muc-operon           nan   18.50          1         20         49         68                                                        
-uvrb                 nan   15.38          1         20         71         90                                                        
-reca                 nan   14.89          1         20         71         90                                                        
-sula                 nan   12.96          1         20         85        104                                                        
-uvrd                 nan   12.75          1         20        102        121                                                        
-colicin-ib           nan   12.75          1         20         99        118                                                        
-colicin-ia           nan   12.75          1         20         99        118                                                        
-colicin-a            nan   12.65          1         20         34         53                                                        
-colicin-e1           nan   12.26          1         20         97        116                                                        
-uvra                 nan   11.97          1         20         60         79                                                        
+recn                 nan   25.73          2         60         71        130                                                        
+cloacin-df13         nan   23.37          1         20         97        116                                                        
+umu-operon           nan   19.91          1         20         91        110                                                        
+lexA                 nan   19.22          3         82         14         95                                                        
+muc-operon           nan   18.13          1         20         49         68                                                        
+uvrb                 nan   15.64          1         20         71         90                                                        
+reca                 nan   14.41          1         20         71         90                                                        
+sula                 nan   13.00          1         20         85        104                                                        
+uvrd                 nan   12.74          1         20        102        121                                                        
+colicin-ib           nan   12.74          1         20         99        118                                                        
+colicin-ia           nan   12.74          1         20         99        118                                                        
+colicin-a            nan   12.49          1         20         34         53                                                        
+colicin-e1           nan   12.24          1         20         97        116                                                        
+uvra                 nan   12.00          1         20         60         79                                                        
  -----------------------------------------------------------------------------------------------------------------------------------
 
-recn                 nan   25.92          2         60         71        130                                                        
+recn                 nan   25.73          2         60         71        130                                                        
 
-                                                                                 2.5e-09                                            
+                                                                                 2.9e-09                                            
                                                                                  *__________1_______*                               
                                                                                  TACTGTATATATATACAGTA....................           
                                                                                  TACTGTATATA A +CAGT+                               
@@ -29,9 +29,9 @@ recn                 nan   25.92          2         60         71        130
        111 TAATGGTTTTTCATACAGGAAACGACTATGTTGGCACAACTGACCATCAGCAACTTTGCTATCGTTCGTGAGCTTGAGATTGATTTTCAT                            200
 
 
-cloacin-df13         nan   23.62          1         20         97        116                                                        
+cloacin-df13         nan   23.37          1         20         97        116                                                        
 
-                                                                                                           3.9e-11                  
+                                                                                                           4.6e-11                  
                                                                                                            *__________1__           
                                                                                                            TACTGTATATATAT           
                                                                                                            TACTGT TATATAT           
@@ -44,63 +44,63 @@ cloacin-df13         nan   23.62          1         20         97        116
        111 ACAGTATTTTGGTTTTAATTTATTGTTTTAAATGTCAAAGAGGAAAACGATATGAGTGGTGGAGACGGTCGAGGTCCGGGTAATTCAGGT                            200
 
 
-umu-operon           nan   20.26          1         20         91        110                                                        
+umu-operon           nan   19.91          1         20         91        110                                                        
 
-                                                                                                     4.0e-10                        
+                                                                                                     5.1e-10                        
                                                                                                      *__________1_______*           
                                                                                                      TACTGTATATATATACAGTA           
                                                                                                      TACTGTATATA A ACAGTA           
          1 GCACAAGATAAGAGAACGAAAAATCAGCAGCCTATGCAGCGACAAATATTGATAGCCTGAATCAGTATTGATCTGCTGGCAAGAACAGACTACTGTATATAAAAACAGTA        110
 
 
-lexA                 nan   19.56          3         82         14         95                                                        
+lexA                 nan   19.22          3         82         14         95                                                        
 
-                        9.8e-05                                  7.3e-06              9.5e-08                                       
+                        1.0e-04                                  8.4e-06              1.0e-07                                       
                         *__________1_______*                     *__________1_______* *__________1_______*                          
                         TACTGTATATATATACAGTA.....................TACTGTATATATATACAGTA.TACTGTATATATATACAGTA                          
                           CTG+ T   T T CAGT+                     T CTGTATATA   ACAG A +ACTGTATATA A +CAG                            
          1 GAATTCGATAAATCTCTGGTTTATTGTGCAGTTTATGGTTCCAAAATCGCCTTTTGCTGTATATACTCACAGCATAACTGTATATACACCCAGGGGGCGGAATGAAAGCG        110
 
 
-muc-operon           nan   18.50          1         20         49         68                                                        
+muc-operon           nan   18.13          1         20         49         68                                                        
 
-                                                           1.4e-09                                                                  
+                                                           1.7e-09                                                                  
                                                            *__________1_______*                                                     
                                                            TACTGTATATATATACAGTA                                                     
                                                            TACTGTATA ATA ACAGT+                                                     
          1 CATATAGTAGAGAACCTGTAAAACTTGCCAACCTGACCATAACAGCGATACTGTATAAATAAACAGTTATTTGGAAGATCGCTATGAAGGTCGATATTTTTGAAAGCTCC        110
 
 
-uvrb                 nan   15.38          1         20         71         90                                                        
+uvrb                 nan   15.64          1         20         71         90                                                        
 
-                                                                                 1.2e-08                                            
+                                                                                 9.8e-09                                            
                                                                                  *__________1_______*                               
                                                                                  TACTGTATATATATACAGTA                               
                                                                                  +ACTGT T T TAT+CAGTA                               
          1 TCGCCACAGAGTAAATTTTGCTCATGATTGACAGCGGAGTTTACGCTGTATCAGAAATATTATGGTGATGAACTGTTTTTTTATCCAGTATAATTTGTTGGCATAATTAA        110
 
 
-reca                 nan   14.89          1         20         71         90                                                        
+reca                 nan   14.41          1         20         71         90                                                        
 
-                                                                                 1.6e-08                                            
+                                                                                 2.3e-08                                            
                                                                                  *__________1_______*                               
                                                                                  TACTGTATATATATACAGTA                               
                                                                                  TACTGTAT    ATACAGTA                               
          1 ATGCGGTGCGTCGTCAGGCTACTGCGTATGCTTGCAGACCTTGTGGCAACAATTTCTACAAAACACTTGATACTGTATGAGCATACAGTATAATTGCTTCAACAGAACAT        110
 
 
-sula                 nan   12.96          1         20         85        104                                                        
+sula                 nan   13.00          1         20         85        104                                                        
 
-                                                                                               6.3e-08                              
+                                                                                               6.1e-08                              
                                                                                                *__________1_______*                 
                                                                                                TACTGTATATATATACAGTA                 
                                                                                                TACTGTA AT  ATACAGTA                 
          1 ATTAATTTATGTTTTCCCGTCACCAACGACAAAATTTGCGAGGCTCTTTCCGAAAATAGGGTTGATCTTTGTTGTCACTGGATGTACTGTACATCCATACAGTAACTCAC        110
 
 
-uvrd                 nan   12.75          1         20        102        121                                                        
+uvrd                 nan   12.74          1         20        102        121                                                        
 
-                                                                                                                7.2e-08             
+                                                                                                                7.3e-08             
                                                                                                                 *________           
                                                                                                                 TACTGTATA           
                                                                                                                 + CTGTATA           
@@ -113,9 +113,9 @@ uvrd                 nan   12.75          1         20        102        121
        111 TATACCCAGCTTTTTGGCGGAGGGCGTTGCGCTTCTCCGCCCAACCTATTTTTACGCGGCGGTGCCAATGGACGTTTCTTACCTGCTCGA                            200
 
 
-colicin-ib           nan   12.75          1         20         99        118                                                        
+colicin-ib           nan   12.74          1         20         99        118                                                        
 
-                                                                                                             7.2e-08                
+                                                                                                             7.3e-08                
                                                                                                              *__________1           
                                                                                                              TACTGTATATAT           
                                                                                                              TACTGTATAT T           
@@ -128,9 +128,9 @@ colicin-ib           nan   12.75          1         20         99        118
        111 ATCCATATACGTAAGCAGTTAATTCATTTGTTTTCCTCAGAGGATGAAGGAGATACCGAATGTCTGACCCTGTACGTATTACAAATCCCG                            200
 
 
-colicin-ia           nan   12.75          1         20         99        118                                                        
+colicin-ia           nan   12.74          1         20         99        118                                                        
 
-                                                                                                             7.2e-08                
+                                                                                                             7.3e-08                
                                                                                                              *__________1           
                                                                                                              TACTGTATATAT           
                                                                                                              TACTGTATAT T           
@@ -143,16 +143,16 @@ colicin-ia           nan   12.75          1         20         99        118
        111 ATCCATATGCGTAAGCAGTTAATTCATTTGTTTTCCTCAGAGGATGAAGGAGATACCGAATGTCTGACCCTGTACGTATTACAAATCCCG                            200
 
 
-colicin-a            nan   12.65          1         20         34         53                                                        
+colicin-a            nan   12.49          1         20         34         53                                                        
 
-                                            7.8e-08                                                                                 
+                                            8.7e-08                                                                                 
                                             *__________1_______*                                                                    
                                             TACTGTATATATATACAGTA                                                                    
                                             TACTGTATATA A ACA  +                                                                    
          1 GACAGCATGGAACTGCCGGGCGTAGTATCATTTTACTGTATATAAACACATGTGAATATATACAGTTTTTGGTGTGGCAGAGCACTTATAACAGCGTGGCGGCAGGTAGC        110
 
 
-colicin-e1           nan   12.26          1         20         97        116                                                        
+colicin-e1           nan   12.24          1         20         97        116                                                        
 
                                                                                                            1.0e-07                  
                                                                                                            *__________1__           
@@ -167,7 +167,7 @@ colicin-e1           nan   12.26          1         20         97        116
        111 CCAGTGGTTATATGTACAGTATTTATTTTTAACTTATTGTTTTAAAAGTCAAAGAGGATTTTATAATGGAAACCGCGGTAGCGTACTATA                            200
 
 
-uvra                 nan   11.97          1         20         60         79                                                        
+uvra                 nan   12.00          1         20         60         79                                                        
 
                                                                       1.2e-07                                                       
                                                                       *__________1_______*                                          

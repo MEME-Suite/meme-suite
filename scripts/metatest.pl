@@ -57,6 +57,7 @@ chomp $testbindir;
 # directory containing scripts that may need to be tested
 $testscriptdir = $testbindir . "/../scripts";
 $testbindir = $testbindir . "/../src";
+$testetcdir = $testbindir . "/../etc";
 if ($ENV{testdir}) {
 	chdir $ENV{testdir};
 	print("testdir = $ENV{testdir}\n");
@@ -70,17 +71,18 @@ if ($complete) {
 #&test_core("lipo", 0);
 
 # Set the location of the stylesheets
-$ENV{'MEME_ETC_DIR'} = '../etc';
+$ENV{'MEME_ETC_DIR'} = "$testetcdir";
+$ENV{'MEME_BIN_DIR'} = "$testbindir";
 
     
 # Test mcast (basic) - disabled due to 
 # problems with calling mhmm and mhmmscan
 # without a path.
-#&test_program($update, $continue, "mcast", 
-#  "--text -verbosity 1 --quiet"
-#    . " meme/meme.lex0.zoops"
-#    . " common/lex0.s",
-#    "mcast/lex0.zoops.mcast");
+&test_program($update, $continue, "mcast", 
+  "--text -verbosity 1 --quiet"
+    . " meme/meme.lex0.zoops"
+    . " common/lex0.s",
+    "mcast/lex0.zoops.mcast");
 
 # Test mhmms with --maxseqs option (r1635)
 &test_program($update, $continue, "mhmms", 

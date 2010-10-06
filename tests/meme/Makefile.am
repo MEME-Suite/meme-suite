@@ -17,6 +17,7 @@ DATAFILES = \
 	meme.farntrans5.oops \
 	meme.farntrans5.tcm \
 	meme.farntrans5.zoops \
+	meme.lex0.zoops \
 	meme.lipocalin.oops \
 	meme.lipocalin.tcm \
 	meme.lipocalin.zoops \

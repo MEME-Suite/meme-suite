@@ -272,10 +272,12 @@ void run_mhmm(
   }
 
   // Build the command line for mhmm
+  const char *bin_dir = get_meme_bin_dir();
   char *cmd;
   cmd = build_cmd(
              "mhmm", 
-             "mhmm --type star --keep-unused --verbosity %d %s > %s", 
+             "%s/mhmm --type star --keep-unused --verbosity %d %s > %s", 
+             bin_dir,
              verbosity,
              motif_filename,
              hmm_filename
@@ -320,13 +322,14 @@ void run_mhmmscan(
   }
 
   // Build the command line for mhmmscan
+  const char *bin_dir = get_meme_bin_dir();
   char *cmd;
   cmd = build_cmd(
              "mhmmscan", 
              "%s/mhmmscan %s %s %s --fancy --allow-weak-motifs %s --p-thresh %s "
              "--max-gap %s --e-thresh %s --eg-cost 1 --pseudo-weight %s %s "
              "%s %s > %s", 
-             BIN_DIR,
+             bin_dir,
              options->bg_filename != NULL ? "--bg-file" : "",
              options->bg_filename != NULL ? options->bg_filename : "",
              options->text_only ? "--text" : "",

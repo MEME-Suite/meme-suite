@@ -428,6 +428,7 @@ AC_CONFIG_FILES([Makefile \
     tests/meme/Makefile \
     tests/clustalw2fasta/Makefile \
     tests/draw-mhmm/Makefile \
+    tests/mcast/Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \
     tests/motiph/Makefile \
