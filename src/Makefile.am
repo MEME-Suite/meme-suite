@@ -81,7 +81,7 @@ noinst_LTLIBRARIES = libcommon.la
 
 # Build the source common to all the binaries into a library
 libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
 libcommon_la_SOURCES = \
   alignment.c \
   alphabet.c \
@@ -322,7 +322,7 @@ meme_io_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 meme_io_SOURCES = meme-io.c
 
 meme_xml_html_CFLAGS = ${meme_bin_CFLAGS}
-meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+meme_xml_html_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
 meme_xml_html_SOURCES = \
   meme-xml-html.c \
   meme-print-html.c
@@ -397,7 +397,7 @@ remove_alignment_gaps_LDADD = libcommon.la -lm
 remove_alignment_gaps_SOURCES = remove-alignment-gaps.c
 
 xsltproc_lite_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
-xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+xsltproc_lite_LDADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
 xsltproc_lite_SOURCES = xsltproc_lite.c
 
 # If .svnignore file doesn't exist
