@@ -32,3 +32,5 @@ purge_SOURCES = \
 	sequence.c \
 	sequence.h \
 	stdinc.h
+
+purge_LDADD = -lm

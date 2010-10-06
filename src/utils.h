@@ -30,6 +30,13 @@ typedef int VERBOSE_T;
 
 extern VERBOSE_T verbosity;
 
+/*
+ * Support LLVM as a compiler.
+ */
+#ifdef __llvm__
+#define inline
+#endif
+
 /***********************************************************************
  * Return a not-a-number.
  ***********************************************************************/
