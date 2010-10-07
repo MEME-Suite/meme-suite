@@ -43,7 +43,7 @@ var TREE_ITEMS = [
          ],
          ['Alternate Servers',html_path+'alternates.html',
            ['NBCR', 'http://meme.nbcr.net'],
-           ['QFAB (Australia)', 'http://meme.qfab.org/index.html']
+           ['QFAB (Australia)', 'http://meme.qfab.org/index.html'],
            ['GenOuest', 'http://tools.genouest.org/tools/meme/intro.html']
          ],
 
