@@ -77,7 +77,6 @@ struct scanned_sequence {
   int *length; // May be NULL.
   char* db; // May be NULL.
   char* lsid; // May be NULL.
-  char* raw_seq; // May be NULL:
 
   long num_scanned_positions; // Count of all positions scanned for
                             // matched_elements.
@@ -95,9 +94,12 @@ struct matched_element {
   int start; // Required.
   int stop; // Required.
 
-  double *score; // May be NULL.
-  double *pvalue; // May be NULL.
-  double *qvalue; // May be NULL.
+  double score;
+  BOOLEAN_T has_score;
+  double pvalue;
+  BOOLEAN_T has_pvalue;
+  double qvalue;
+  BOOLEAN_T has_qvalue;
   char* clusterid; // May be NULL.
   char* sequence; // May be NULL.
 
@@ -138,10 +140,10 @@ int compare_matched_elements(void *p1, void *p2) {
   MATCHED_ELEMENT_T *e1 = (MATCHED_ELEMENT_T *) p1;
   MATCHED_ELEMENT_T *e2 = (MATCHED_ELEMENT_T *) p2;
 
-  if (*(e1->pvalue) < *(e2->pvalue)) {
+  if (e1->pvalue < e2->pvalue) {
     return 1;
   }
-  else if (*(e1->pvalue) > *(e2->pvalue)) {
+  else if (e1->pvalue > e2->pvalue) {
     return -1;
   }
   else {
@@ -177,8 +179,8 @@ void *copy_matched_element(void *p) {
   MATCHED_ELEMENT_T *new_e = allocate_matched_element_with_score(
       e->start,
       e->stop,
-      *(e->score),
-      *(e->pvalue),
+      e->score,
+      e->pvalue,
       e->parent_sequence
     );
   new_e->qvalue = e->qvalue;
@@ -1371,7 +1373,6 @@ BOOLEAN_T add_pattern_matched_element(
 ) {
 
   assert(element != NULL);
-  assert(element->pvalue != NULL);
   assert(pattern != NULL);
 
   if (pattern->is_complete == TRUE) {
@@ -1387,7 +1388,7 @@ BOOLEAN_T add_pattern_matched_element(
 
   ++pattern->num_scanned_positions;
   assert(pattern->num_scanned_positions >= 0L);
-  if (*(element->pvalue) > pattern->max_pvalue_retained) {
+  if (element->pvalue > pattern->max_pvalue_retained) {
     // Don't add the matched element if its pvalue is less
     // significant then pvalues we've already thrown away.
     return FALSE;
@@ -1402,7 +1403,7 @@ BOOLEAN_T add_pattern_matched_element(
 
   // The least significant pvalue may have changed
   // during the reduction.
-  if (*(element->pvalue) <= pattern->max_pvalue_retained) {
+  if (element->pvalue <= pattern->max_pvalue_retained) {
     // Add the element to the pattern.
     add_node_heap(pattern->element_heap, (void *) element);
     ++pattern->num_stored_matches;
@@ -1439,41 +1440,6 @@ void add_pattern_elements_to_scanned_seq(PATTERN_T *pattern) {
 }
 
 /**********************************************************************
-  move_raw_seq_to_matched_elements
-
-  We save store the full raw sequence in the scanned_sequences
-  as long as we are keeping all matched elements. The sequence for
-  a matched element is extracted on demand from the full sequence.
-  However, once we start dropping matched elements to save memory
-  we need to move the raw sequence data into the matched_elements themselves
-  and delete the raw sequence data from the scanned sequences.
-**********************************************************************/
-static void move_raw_seq_to_matched_elements(PATTERN_T *pattern) {
-
-  assert(pattern != NULL);
-
-  // Copy the sub-sequences into the elements.
-  int e_index = 0;
-  for (e_index = 0; e_index < get_num_nodes(pattern->element_heap); ++e_index) {
-    MATCHED_ELEMENT_T *element = (MATCHED_ELEMENT_T *) get_node(pattern->element_heap, e_index);
-    // This call will actually extract the sub-sequence from the
-    // parent scanned_sequence.
-    char *raw_seq = get_matched_element_sequence(element);
-    // Now store the raw sequence in the matched_element.
-    set_matched_element_sequence(element, raw_seq);
-    myfree(raw_seq);
-  }
-
-  // Now free the raw sequences from the scanned_sequences
-  int seq_index = 0;
-  for (seq_index = 0; seq_index < pattern->num_sequences; ++seq_index) {
-    SCANNED_SEQUENCE_T *seq = pattern->sequences[seq_index];
-    myfree(seq->raw_seq);
-    seq->raw_seq = NULL;
-  }
-}
-
-/**********************************************************************
   reduce_pattern_matched_elements
 
   To conserve memory, remove the least significant matched_elements.
@@ -1490,17 +1456,8 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
   const float PERCENT_ELEMENT_DISCARD = 0.5;
   static BOOLEAN_T have_moved_sequences = FALSE;
 
-  // If this is the first call we need to move the raw sequences
-  // from the scanned sequence to the matched elements
-  /*
-  Disabled for now
-  if (!have_moved_sequences) {
-    move_raw_seq_to_matched_elements(pattern);
-    have_moved_sequences = TRUE;
-  }
-  */
-
   HEAP *heap = pattern->element_heap;
+
   // Delete PERCENT_ELEMENT_DISCARD with highest pvalue
   int num_elements_to_delete = PERCENT_ELEMENT_DISCARD * get_num_nodes(heap);
   if (verbosity > NORMAL_VERBOSE) {
@@ -1517,14 +1474,14 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
   int deletion_count = 0;
   for (deletion_count = 0; deletion_count  < num_elements_to_delete; ++deletion_count) {
     victim = (MATCHED_ELEMENT_T *) pop_heap_root(heap);
-    min_pvalue_discarded = *(victim->pvalue);
+    min_pvalue_discarded = victim->pvalue;
     --pattern->num_stored_matches;
     free_matched_element(victim);
   }
 
   // Keep deleting matched elements until we find an element more 
   // significant then the elements we've already deleted.
-  while (*(((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue) 
+  while (((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue 
          >= min_pvalue_discarded) {
     victim = (MATCHED_ELEMENT_T *) pop_heap_root(heap);
     assert(victim != NULL);
@@ -1549,7 +1506,7 @@ static void reduce_pattern_matched_elements(PATTERN_T *pattern) {
 
   if (get_num_nodes(heap) > 0) {
     // Get the largest p-value retained from the top element of the heap.
-    pattern->max_pvalue_retained = *((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue;
+    pattern->max_pvalue_retained = ((MATCHED_ELEMENT_T *) get_node(heap, 1))->pvalue;
   }
   else {
     // All items have been deleted!
@@ -1634,7 +1591,6 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   scanned_sequence->length = NULL;
   scanned_sequence->db = NULL;
   scanned_sequence->lsid = NULL;
-  scanned_sequence->raw_seq = NULL;
   scanned_sequence->num_scanned_positions = 0L;
   scanned_sequence->num_matched_elements = 0;
   scanned_sequence->num_allocated_elements = 0;
@@ -1661,7 +1617,6 @@ void free_scanned_sequence(SCANNED_SEQUENCE_T *scanned_sequence) {
 
   assert(scanned_sequence != NULL);
 
-  myfree(scanned_sequence->raw_seq);
   myfree(scanned_sequence->lsid);
   myfree(scanned_sequence->db);
   myfree(scanned_sequence->length);
@@ -1772,69 +1727,6 @@ BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence) {
 double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence) {
   assert(scanned_sequence != NULL);
   return *(scanned_sequence->pvalue);
-
-}
-
-/**********************************************************************
-  clear_scanned_sequence_raw_seq
-
-  Sets the raw_seq member in a cisml scanned_sequence object to null.
-**********************************************************************/
-void clear_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence) {
-
-  assert(scanned_sequence != NULL);
-
-  if (scanned_sequence->raw_seq != NULL) {
-    myfree(scanned_sequence->raw_seq);
-  }
-  scanned_sequence->raw_seq = NULL;
-
-}
-
-/**********************************************************************
-  has_scanned_sequence_raw_seq
-
-  Does a scanned_sequence object have a raw seq?
-**********************************************************************/
-BOOLEAN_T has_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence) {
-
-  assert(scanned_sequence != NULL);
-
-  return scanned_sequence->raw_seq != NULL ? TRUE : FALSE;
-
-}
-
-/**********************************************************************
-  get_scanned_sequence_raw_ seq
-
-  Retruns a copy of the raw_seq member in a cisml scanned_sequence object.
-**********************************************************************/
-char* get_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence) {
-
-  assert(scanned_sequence != NULL);
-
-  return scanned_sequence->raw_seq != NULL ?
-    strdup(scanned_sequence->raw_seq) : NULL;
-
-}
-
-/**********************************************************************
-  set_scanned_sequence_raw_ seq
-
-  Sets the raw_seq member in a cisml scanned_sequence object.
-**********************************************************************/
-void set_scanned_sequence_raw_seq(
-  SCANNED_SEQUENCE_T *scanned_sequence,
-  char *seq
-) {
-
-  assert(scanned_sequence != NULL);
-
-  if (scanned_sequence->raw_seq != NULL) {
-    myfree(scanned_sequence->raw_seq);
-  }
-
-  scanned_sequence->raw_seq = strdup(seq);
 
 }
 
@@ -2103,9 +1995,12 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   element->parent_sequence = parent_sequence;
 
   // Initialze optional fields
-  element->score = NULL;
-  element->pvalue = NULL;
-  element->qvalue = NULL;
+  element->score = 0.0;
+  element->has_score = FALSE;
+  element->pvalue = 0.0;
+  element->has_pvalue = FALSE;
+  element->qvalue = 0.0;
+  element->has_qvalue = FALSE;
   element->clusterid = NULL;
   element->sequence = NULL;
 
@@ -2143,9 +2038,12 @@ MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   element->parent_sequence = parent;
 
   // Initialze optional fields
-  element->score = NULL;
-  element->pvalue = NULL;
-  element->qvalue = NULL;
+  element->score = 0.0;
+  element->has_score = FALSE;
+  element->pvalue = 0.0;
+  element->has_pvalue = FALSE;
+  element->qvalue = 0.0;
+  element->has_qvalue = FALSE;
   element->clusterid = NULL;
 
   return element;
@@ -2187,9 +2085,6 @@ void free_matched_element(MATCHED_ELEMENT_T *element) {
 
   assert(element != NULL);
 
-  myfree(element->score);
-  myfree(element->pvalue);
-  myfree(element->qvalue);
   myfree(element->clusterid);
   myfree(element->sequence);
 
@@ -2242,23 +2137,8 @@ void set_matched_element_score(
   double score
 ) {
   assert(element != NULL);
-  if (element->score == NULL) {
-    element->score = mm_malloc(sizeof(double));
-  }
-  *(element->score) = score;
-}
-
-/**********************************************************************
-  clear_matched_element_score
-
-  Sets the score member in a cisml matched_element object to null.
-**********************************************************************/
-void clear_matched_element_score(MATCHED_ELEMENT_T *element) {
-  assert(element != NULL);
-  if (element->score != NULL) {
-    myfree(element->score);
-  }
-  element->score = NULL;
+  element->score = score;
+  element->has_score = TRUE;
 }
 
 /**********************************************************************
@@ -2267,7 +2147,7 @@ void clear_matched_element_score(MATCHED_ELEMENT_T *element) {
   Does a matched_element object have a score?
 **********************************************************************/
 BOOLEAN_T has_matched_element_score(MATCHED_ELEMENT_T *element) {
-  return element->score != NULL ? TRUE : FALSE;
+  return element->has_score;
 }
 
 /**********************************************************************
@@ -2277,7 +2157,7 @@ BOOLEAN_T has_matched_element_score(MATCHED_ELEMENT_T *element) {
 **********************************************************************/
 double get_matched_element_score(MATCHED_ELEMENT_T* element) {
   assert(element != NULL);
-  return *(element->score);
+  return element->score;
 }
 
 /**********************************************************************
@@ -2290,23 +2170,8 @@ void set_matched_element_pvalue(
   double pvalue
 ) {
   assert(element != NULL);
-  if (element->pvalue == NULL) {
-    element->pvalue = mm_malloc(sizeof(double));
-  }
-  *(element->pvalue) = pvalue;
-}
-
-/**********************************************************************
-  clear_matched_element_pvalue
-
-  Sets the pvalue member in a cisml matched_element object to null.
-**********************************************************************/
-void clear_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
-  assert(element != NULL);
-  if (element->pvalue != NULL) {
-    myfree(element->pvalue);
-  }
-  element->pvalue = NULL;
+  element->pvalue = pvalue;
+  element->has_pvalue = TRUE;
 }
 
 /**********************************************************************
@@ -2315,7 +2180,7 @@ void clear_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
   Does a matched_element object have a pvalue?
 **********************************************************************/
 BOOLEAN_T has_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
-  return element->pvalue != NULL ? TRUE : FALSE;
+  return element->has_pvalue;
 }
 
 /**********************************************************************
@@ -2325,7 +2190,7 @@ BOOLEAN_T has_matched_element_pvalue(MATCHED_ELEMENT_T *element) {
 **********************************************************************/
 double get_matched_element_pvalue(MATCHED_ELEMENT_T* element) {
   assert(element != NULL);
-  return *(element->pvalue);
+  return element->pvalue;
 }
 
 /**********************************************************************
@@ -2338,23 +2203,8 @@ void set_matched_element_qvalue(
   double qvalue
 ) {
   assert(element != NULL);
-  if (element->qvalue == NULL) {
-    element->qvalue = mm_malloc(sizeof(double));
-  }
-  *(element->qvalue) = qvalue;
-}
-
-/**********************************************************************
-  clear_matched_element_qvalue
-
-  Sets the qvalue member in a cisml matched_element object to null.
-**********************************************************************/
-void clear_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
-  assert(element != NULL);
-  if (element->qvalue != NULL) {
-    myfree(element->qvalue);
-  }
-  element->qvalue = NULL;
+  element->qvalue = qvalue;
+  element->has_qvalue = TRUE;
 }
 
 /**********************************************************************
@@ -2363,7 +2213,7 @@ void clear_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
   Does a matched_element object have a qvalue?
 **********************************************************************/
 BOOLEAN_T has_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
-  return element->qvalue != NULL ? TRUE : FALSE;
+  return element->has_qvalue;
 }
 
 /**********************************************************************
@@ -2373,7 +2223,7 @@ BOOLEAN_T has_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
 **********************************************************************/
 double get_matched_element_qvalue(MATCHED_ELEMENT_T* element) {
   assert(element != NULL);
-  return *(element->qvalue);
+  return element->qvalue;
 }
 
 /**********************************************************************
@@ -2429,31 +2279,11 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element) {
   Gets the sequence member from a cisml matched_element object.
   Caller is responsible for freeing the returned string.
 **********************************************************************/
-char *get_matched_element_sequence(MATCHED_ELEMENT_T* element) {
+const char *get_matched_element_sequence(MATCHED_ELEMENT_T* element) {
 
   assert(element != NULL);
 
-  char *raw_seq = NULL;
-  if (element->sequence != NULL) {
-    // The raw sub-sequence has been stored in the matched element.
-    raw_seq = strdup(element->sequence);
-  }
-  else {
-    // The raw sequence remains in the sequence.
-    // Extract the portion corresponging to the matched element.
-    SCANNED_SEQUENCE_T *parent_sequence = element->parent_sequence;
-    assert(parent_sequence != NULL);
-    assert(parent_sequence->raw_seq != NULL);
-    int start = MIN(element->start, element->stop);
-    int stop = MAX(element->start, element->stop);
-    int length = stop - start + 1;
-
-    raw_seq = mm_malloc(sizeof(char) * (length + 1));
-    strncpy(raw_seq, (parent_sequence->raw_seq + start - 1), length);
-    raw_seq[length] = 0; // Add terminating null character.
-  }
-
-  return raw_seq;
+  return (const char *) element->sequence;
 
 }
 
@@ -2502,7 +2332,7 @@ void print_cisml_matched_elements(
 
     MATCHED_ELEMENT_T *element = elements[i_element];
 
-    if (*(element->pvalue) > pthresh || *(element->qvalue) > qthresh) {
+    if (element->pvalue > pthresh || element->qvalue > qthresh) {
       continue;
     }
 
@@ -2525,10 +2355,9 @@ void print_cisml_matched_elements(
       fprintf(out, " clusterid=\"%s\"", clusterid);
     }
     fprintf(out, ">\n");
-    char *sequence = get_matched_element_sequence(element);
+    const char *sequence = get_matched_element_sequence(element);
     if (sequence !=  NULL) {
       fprintf(out, "<sequence>%s</sequence>\n", sequence);
-      myfree(sequence);
     }
     if (has_matched_element_qvalue(element)) {
       double qvalue = get_matched_element_qvalue(element);
@@ -3385,14 +3214,14 @@ static int matched_elements_compare_by_pvalue
   (const void* elem1,
    const void* elem2)
 {
-  const double *key1 = (*(MATCHED_ELEMENT_T **)elem1)->pvalue;
-  const double *key2 = (*(MATCHED_ELEMENT_T **)elem2)->pvalue;
-  const int start1 = (*(MATCHED_ELEMENT_T **)elem1)->start;
-  const int start2 = (*(MATCHED_ELEMENT_T **)elem2)->start;
+  const double key1 = ((MATCHED_ELEMENT_T *) elem1)->pvalue;
+  const double key2 = ((MATCHED_ELEMENT_T *) elem2)->pvalue;
+  const int start1 = ((MATCHED_ELEMENT_T *)elem1)->start;
+  const int start2 = ((MATCHED_ELEMENT_T *)elem2)->start;
 
-  if (*key1 < *key2) {
+  if (key1 < key2) {
     return(-1);
-  } else if (*key1 > *key2) {
+  } else if (key1 > key2) {
     return(1);
   } else if (start1 < start2) {
     return(-1);
@@ -3475,7 +3304,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern) {
     MATCHED_ELEMENT_T *element = NULL;
     for (i_element = 0; i_element < num_stored_matches; i_element++) {
       element = pattern->elements[i_element];
-      set_array_item(i_element, *(element->pvalue), pvalues);
+      set_array_item(i_element, element->pvalue, pvalues);
     }
 
     //  We can only calculate pi0 if we have all p-values.

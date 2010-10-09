@@ -59,7 +59,7 @@ BOOLEAN_T close_psp_data_block_reader(DATA_BLOCK_READER_T *reader, int *status) 
   return result;
 }
 
-BOOLEAN_T reset_psp_data_block_reader(DATA_BLOCK_READER_T *reader, int *status) {
+BOOLEAN_T reset_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
   return FALSE;
 }
 

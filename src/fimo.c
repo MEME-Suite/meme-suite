@@ -91,6 +91,19 @@ typedef struct options {
 } FIMO_OPTIONS_T;
 
 /***********************************************************************
+  Print plain text record for motif site to standard output.
+ ***********************************************************************/
+static void print_site_as_text(
+  const char *motif_id,
+  const char *seq_name,
+  const char *raw_seq,
+  int start,
+  int stop,
+  double score,
+  double pvalue
+);
+
+/***********************************************************************
   Free memory allocated in options processing
  ***********************************************************************/
 static void cleanup_options(FIMO_OPTIONS_T *options) {
@@ -322,8 +335,56 @@ static void process_command_line(
 }
 
 /*************************************************************************
- * Calculate the log odds score for each motif-sized window at each
- * site in the sequence using the given nucleotide frequencies.
+ * Calculate the log odds score for a single motif-sized window.
+ *************************************************************************/
+static BOOLEAN_T score_motif_site(
+  char *seq,
+  PSSM_T *pssm,
+  double *pvalue, // OUT
+  double *score // OUT
+) {
+
+  ARRAY_T* pv_lookup = pssm->pv;
+  MATRIX_T* pssm_matrix = pssm->matrix;
+  char* alphabet = get_alphabet(FALSE);
+  int alph_size = get_alph_size(ALPH_SIZE);
+  BOOLEAN_T scorable_site = TRUE;
+  double scaled_log_odds = 0.0;
+
+  // For each position in the site
+  int motif_position;
+  for (motif_position = 0; motif_position < pssm->w; motif_position++) {
+
+    char c = seq[motif_position];
+    int alph_index = alphabet_index(c, alphabet);
+
+    // Check for gaps and ambiguity codes at this site
+    if(c == '-' || c == '.' || alph_index >= alph_size) {
+        scorable_site = FALSE;
+        break;
+    }
+
+    scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm_matrix);
+  }
+
+  if (scorable_site == TRUE) {
+
+    if ((int) scaled_log_odds >= get_array_length(pv_lookup)) {
+      scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
+    }
+
+    *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
+    *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+
+  }
+
+  return scorable_site;
+
+}
+
+/*************************************************************************
+ * Calculate and record the log-odds score and p-value for each 
+ * possible motif site in the sequence.
  *************************************************************************/
 static void fimo_score_sequence(
   FIMO_OPTIONS_T *options,
@@ -340,12 +401,14 @@ static void fimo_score_sequence(
   assert(bg_freqs != NULL);
   assert(pssm != NULL);
 
+  char *motif_id = get_motif_id(motif);
   char *seq_name = NULL;
   BOOLEAN_T result 
     = get_current_sequence_from_data_block_reader(fasta_reader, &seq_name);
   if (result == FALSE) {
     die("Unable to read sequence name.\n");
   }
+
   // Create a scanned_sequence record and record it in pattern.
   SCANNED_SEQUENCE_T* scanned_seq = NULL;
   if (!options->text_only) {
@@ -353,83 +416,31 @@ static void fimo_score_sequence(
       allocate_scanned_sequence(seq_name, seq_name, pattern);
   }
 
-
-  ARRAY_T* pv_lookup = pssm->pv;
-  MATRIX_T* pssm_matrix = pssm->matrix;
-
-  // Get a character for the strand.
-  char strand = 0;
-  if (motif->id!= NULL) {
-    strand = *motif->id; /* FIXME: This will not work when we generalize
-                            the motif naming convention. */
-  }
-  else {
-    strand = '.';
-  }
-
-  char* alphabet = get_alphabet(FALSE);
-  int alph_size = get_alph_size(ALPH_SIZE);
-
-  // For each block in the sequence
-  DATA_BLOCK_T *block = create_sequence_block(motif->length);
+  // Score and record each possible motif site in the sequence
+  DATA_BLOCK_T *block = create_sequence_block(pssm->w);
   while (get_next_block_from_data_block_reader(fasta_reader, block) != FALSE) {
 
-    BOOLEAN_T scorable_block = TRUE;
-    double scaled_log_odds = 0.0;
+    double pvalue = 0.0;
+    double score = 0.0;
     char *raw_seq = get_sequence_from_data_block(block);
+    int start = 1;
+    int stop = motif->length;
 
-    // For each site in the data block
-    int motif_position;
-    for (motif_position = 0; motif_position < motif->length; motif_position++) {
+    // Score and record forward strand
+    BOOLEAN_T scoreable_site = score_motif_site(raw_seq, pssm, &pvalue, &score);
 
-      char c = raw_seq[motif_position];
-      int alph_index = alphabet_index(c, alphabet);
-
-      // Check for gaps and ambiguity codes at this site
-      if(c == '-' || c == '.' || alph_index >= alph_size) {
-          scorable_block = FALSE;
-          break;
-      }
-
-      scaled_log_odds += get_matrix_cell(motif_position, alph_index, pssm_matrix);
-
-    }
-
-    if (scorable_block == TRUE) {
-      if ((int)scaled_log_odds >= get_array_length(pv_lookup)) {
-        scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
-      }
-      double pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
-
-      // Skip matches with pvalue less then the threshold.
-      int start = 0;
-      int stop = 0;
-      if (strand == '-') {
-        // Reverse the sense of start/stop for the reverse strand
-        start = motif->length;
-        stop = 1;
-      }
-      else {
-        start = 1;
-        stop = motif->length;
-      }
+    if (pvalue <= options->pthresh) {
       if (options->text_only) {
-        if (pvalue <= options->pthresh) {
-          fprintf(stdout, "%s", get_motif_id(motif));
-          fprintf(stdout, "\t%s", seq_name);
-          fprintf(stdout, "\t%d", start);
-          fprintf(stdout, "\t%d", stop);
-          fprintf(
-            stdout,
-            "\t%g",
-            get_unscaled_pssm_score(scaled_log_odds, pssm)
+          print_site_as_text(
+            motif_id,
+            seq_name, 
+            raw_seq,
+            start,
+            stop,
+            score,
+            pvalue
           );
-          fprintf(stdout, "\t%g", pvalue);
-          fprintf(stdout, "\t%s\n", raw_seq);
-        }
       } else {
-        double score = get_unscaled_pssm_score(scaled_log_odds, pssm);
-        // Create matched element and add too pattern.
         MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
           start,
           stop,
@@ -439,26 +450,91 @@ static void fimo_score_sequence(
         );
         add_scanned_sequence_scanned_element(scanned_seq);
         BOOLEAN_T added = add_pattern_matched_element(pattern, element);
+        // If already have dropped elements of greater p-value
+        // we won't be keeping this one.
         if (added == TRUE) {
-          if (get_pattern_has_all_pvalues(pattern)) {
-            // Raw sequence is left in scanned sequence
-          }
-          else {
-            // Sub-set of raw sequence copied to matched element
-            set_matched_element_sequence(element, raw_seq);
-          }
+          set_matched_element_sequence(element, raw_seq);
         }
         else {
-          // Element was rejected by pattern
           free_matched_element(element);
         }
       }
+    }
+    else {
+      set_pattern_has_all_pvalues(pattern, FALSE);
+    }
+
+    // Score and record reverse strand if appropriate.
+    if (rev_pssm != NULL) {
+
+      pvalue = 0.0;
+      score = 0.0;
+      scoreable_site = score_motif_site(raw_seq, rev_pssm, &pvalue, &score);
+
+      if (pvalue <= options->pthresh) {
+        if (options->text_only) {
+            print_site_as_text(
+              motif_id,
+              seq_name,
+              raw_seq,
+              stop,
+              start,
+              score,
+              pvalue
+            );
+        } else {
+          MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
+            stop,
+            start,
+            score,
+            pvalue,
+            scanned_seq
+          );
+          add_scanned_sequence_scanned_element(scanned_seq);
+          BOOLEAN_T added = add_pattern_matched_element(pattern, element);
+          // If already have dropped elements of greater p-value
+          // we won't be keeping this one.
+          if (added == TRUE) {
+             set_matched_element_sequence(element, raw_seq);
+          }
+          else {
+            free_matched_element(element);
+          }
+        }
+      }
+      else {
+        set_pattern_has_all_pvalues(pattern, FALSE);
+      }
 
     }
+
   }
 
   free_data_block(block);
+  myfree(seq_name);
 
+}
+
+static void print_site_as_text(
+  const char *motif_id,
+  const char *seq_name,
+  const char *raw_seq,
+  int start,
+  int stop,
+  double score,
+  double pvalue
+) {
+  fprintf(
+    stdout, 
+    "%s\t%s\t%d\t%d\t%g\t%g\t%s\n", 
+    motif_id,
+    seq_name,
+    start,
+    stop,
+    score,
+    pvalue,
+    raw_seq
+  );
 }
 
 /***********************************************************************
@@ -812,12 +888,6 @@ int main(int argc, char *argv[]) {
     &bg_freqs
   );
 
-  // Open the FASTA file for reading.
-  //FILE* fasta_file = NULL;
-  //if (open_file(options.seq_filename, "r", TRUE, "FASTA", "sequences",
-  //  &fasta_file) == 0) {
-  //  die("Couldn't open the file %s.\n", options.seq_filename);
-  //}
   DATA_BLOCK_READER_T *fasta_reader 
     = create_seq_block_reader_from_fasta(options.seq_filename);
 
@@ -831,6 +901,7 @@ int main(int argc, char *argv[]) {
   }
   else {
     options.alphabet = DNA_ALPH;
+    options.scan_both_strands = TRUE;
   }
 
   if (options.scan_both_strands == TRUE) {
@@ -1006,7 +1077,7 @@ int main(int argc, char *argv[]) {
 
 
       // rewind(fasta_file);
-      reset_data_block_reader(fasta_reader, &status);
+      reset_data_block_reader(fasta_reader);
 
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
@@ -1051,6 +1122,7 @@ int main(int argc, char *argv[]) {
   // do need to free the frequency matrix for each one.
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
     free_matrix(motifs[motif_index].freqs);
+    free(motifs[motif_index].url);
   }
   free_array(bg_freqs);
   free_string_list(options.selected_motifs);

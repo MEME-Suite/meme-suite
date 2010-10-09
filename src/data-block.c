@@ -44,7 +44,8 @@ DATA_BLOCK_T *create_sequence_block(int block_size) {
   data_block->start = -1;
   data_block->block_size = block_size;
   data_block->num_read = 0;
-  char *seq = mm_malloc(sizeof(char) * block_size);
+  char *seq = mm_malloc(sizeof(char) * (block_size + 1));
+  memset(seq, 0, block_size + 1);
   data_block->data = seq;
   return data_block;
 }

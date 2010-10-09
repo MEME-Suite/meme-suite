@@ -59,8 +59,11 @@ BOOLEAN_T close_fasta_data_block_reader(DATA_BLOCK_READER_T *reader, int *status
   return result;
 }
 
-BOOLEAN_T reset_fasta_data_block_reader(DATA_BLOCK_READER_T *reader, int *status) {
-  return FALSE;
+BOOLEAN_T reset_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
+  FASTA_DATA_BLOCK_READER_T *fasta_reader 
+    = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  rewind(fasta_reader->fasta_file);
+  return TRUE;
 }
 
 /******************************************************************************
@@ -222,6 +225,16 @@ BOOLEAN_T go_to_next_sequence_fasta_data_block_reader(DATA_BLOCK_READER_T *reade
   return result;
 }
 
+/******************************************************************************
+ * Fills in the next data block for the sequence. 
+ * During the first call for the sequence it fills in the full data block.
+ * On successive calls, shifts the sequence in the block down one position
+ * and reads one more character.
+ * 
+ * Returns TRUE if it was able to completely fill the block, FALSE if 
+ * the next sequence or EOF was reached before the block was filled.
+ * Dies if other errors encountered.
+ *****************************************************************************/
 BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
   DATA_BLOCK_READER_T *reader, 
   DATA_BLOCK_T *data_block
@@ -230,14 +243,23 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
   BOOLEAN_T result = FALSE;
   char *raw_seq = get_sequence_from_data_block(data_block);
   int block_size = get_block_size_from_data_block(data_block);
-  int num_read = 0;
+  int num_read = get_num_read_from_data_block(data_block);
 
   FASTA_DATA_BLOCK_READER_T *fasta_reader 
     = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
 
+  if (num_read == block_size) {
+    // Block is alread full, shift all elements in the block down by one position
+    // FIXME CEG: Inefficient, replace with circular buffer.
+    memmove(raw_seq, raw_seq + 1, block_size - 1);
+    raw_seq[block_size - 1] = 0;
+    num_read = block_size - 1;
+  }
+
   int c = 0;
   while((c = fgetc(fasta_reader->fasta_file)) != EOF) {
     if (isspace(c)) {
+      // Skip over white space
       if (c == '\n') {
         fasta_reader->at_start_of_line = TRUE;
       }
@@ -247,24 +269,35 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
       continue;
     }
     else if (c == '>' && fasta_reader->at_start_of_line == TRUE) {
-      // We found the start of a new sequence.
+      // We found the start of a new sequence while trying
+      // to fill the block. Leave the block incomplete.
       c = ungetc(c, fasta_reader->fasta_file);
+      raw_seq[num_read] = 0;
       if (ferror(fasta_reader->fasta_file)) {
+        die(
+          "Error while reading file:%s.\nError message: %s\n", 
+          fasta_reader->filename,
+          strerror(ferror(fasta_reader->fasta_file))
+        );
       }
+      break;
     }
     else {
+      // Fill in another a character in the block
       raw_seq[num_read] = c;
       ++num_read;
-      if (num_read >= block_size) {
+      if (num_read == block_size) {
+        // block is full
+        result = TRUE;
         break;
       }
     }
   }
 
-  // EOF could mean a real EOF or that an error occurred.
   if (c == EOF) {
     if (feof(fasta_reader->fasta_file)) {
-      // Reached real EOF before reaching the start of a prior
+      // Real EOF
+      raw_seq[num_read] = 0;
       result = FALSE;
     }
     else {
@@ -275,17 +308,14 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
         "Expected file error not found!\n"
       );
       die(
-        "Error reading file:%s.\nError message: %s\n", 
+        "Error while reading file:%s.\nError message: %s\n", 
         fasta_reader->filename,
         strerror(ferror(fasta_reader->fasta_file))
       );
     }
   }
-  
+
   set_num_read_for_data_block(data_block, num_read);
-  if (num_read == block_size) {
-    result = TRUE;
-  }
   return result;
 
 }

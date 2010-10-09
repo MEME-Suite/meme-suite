@@ -701,37 +701,6 @@ BOOLEAN_T has_scanned_sequence_pvalue(SCANNED_SEQUENCE_T *scanned_sequence);
 double get_scanned_sequence_pvalue(SCANNED_SEQUENCE_T* scanned_sequence);
 
 /**********************************************************************
-  clear_scanned_sequence_raw_seq
-
-  Sets the raw_seq member in a cisml scanned_sequence object to null.
-**********************************************************************/
-void clear_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
-
-/**********************************************************************
-  has_scanned_sequence_raw_seq
-
-  Does a scanned_sequence object have a raw seq?
-**********************************************************************/
-BOOLEAN_T has_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
-
-/**********************************************************************
-  get_scanned_sequence_raw_ seq
-
-  Retruns a copy of the raw_seq member in a cisml scanned_sequence object.
-**********************************************************************/
-char* get_scanned_sequence_raw_seq(SCANNED_SEQUENCE_T *scanned_sequence);
-
-/**********************************************************************
-  set_scanned_sequence_raw_ seq
-
-  Sets the raw_seq member in a cisml scanned_sequence object.
-**********************************************************************/
-void set_scanned_sequence_raw_seq(
-  SCANNED_SEQUENCE_T *scanned_sequence,
-  char *seq 
-);
-
-/**********************************************************************
   set_scanned_sequence_score
 
   Sets the score member in a cisml scanned_sequence object.
@@ -978,13 +947,6 @@ void set_matched_element_score(
 );
 
 /**********************************************************************
-  clear_matched_element_score
-
-  Sets the score member in a cisml matched_element object to null.
-**********************************************************************/
-void clear_matched_element_score(MATCHED_ELEMENT_T *element);
-
-/**********************************************************************
   has_matched_element_score
 
   Does a matched_element object have a score?
@@ -1007,13 +969,6 @@ void set_matched_element_pvalue(
   MATCHED_ELEMENT_T *element,
   double pvalue
 );
-
-/**********************************************************************
-  clear_matched_element_pvalue
-
-  Sets the pvalue member in a cisml matched_element object to null.
-**********************************************************************/
-void clear_matched_element_pvalue(MATCHED_ELEMENT_T *element);
 
 /**********************************************************************
   has_matched_element_pvalue
@@ -1053,7 +1008,7 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element);
   Gets the sequence member from a cisml matched_element object.
   May return NULL.
 **********************************************************************/
-char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
+const char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
 
 
 /*************************************************************************

@@ -25,6 +25,7 @@ VERBOSE_T verbosity;
 int main (void) {
   int nf;
   SRunner *sr = srunner_create(NULL);
+  srunner_add_suite(sr, make_data_block_reader_from_fasta_suite());
   srunner_add_suite(sr, make_motif_suite());
   srunner_add_suite(sr, make_clustalw_io_suite());
   srunner_add_suite(sr, make_evomodel_suite());
@@ -42,7 +43,6 @@ int main (void) {
   srunner_add_suite(sr, make_qvalue_suite());
   srunner_add_suite(sr, make_object_list_suite());
   srunner_add_suite(sr, make_data_block_reader_from_psp_suite());
-  srunner_add_suite(sr, make_data_block_reader_from_fasta_suite());
   srunner_run_all(sr, CK_NORMAL);
   nf = srunner_ntests_failed(sr);
   srunner_free(sr);

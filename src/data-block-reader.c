@@ -30,8 +30,7 @@ struct data_block_reader {
   );
 
   BOOLEAN_T (*reset_data_block_reader)(
-    DATA_BLOCK_READER_T *reader,
-    int *status;
+    DATA_BLOCK_READER_T *reader
   );
 
   BOOLEAN_T (*get_next_block_from_data_block_reader)(
@@ -65,8 +64,7 @@ DATA_BLOCK_READER_T *create_data_block_reader(
     int *status
   ),
   BOOLEAN_T (*reset_data_block_reader)(
-    DATA_BLOCK_READER_T *reader, 
-    int *status
+    DATA_BLOCK_READER_T *reader
   ),
   BOOLEAN_T (*get_next_block_from_data_block_reader)(
     DATA_BLOCK_READER_T *reader, 
@@ -127,13 +125,12 @@ BOOLEAN_T close_data_block_reader(
  * status of the request can be found in the status output variable.
  *****************************************************************************/
 BOOLEAN_T reset_data_block_reader(
-  DATA_BLOCK_READER_T *reader, 
-  int *status // OUT
+  DATA_BLOCK_READER_T *reader 
 ) {
   if (reader->reset_data_block_reader == NULL) {
     die("Prior block reader doesn't support reset!\n");
   }
-  return reader->reset_data_block_reader(reader, status);
+  return reader->reset_data_block_reader(reader);
 }
 
 /******************************************************************************
