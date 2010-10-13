@@ -103,6 +103,7 @@ COMMON_BUILT_DOC = \
 # Files Included in distribution and installed.
 COMMON_DOC = \
   alphabets.html \
+  ama-qvalues.html \
   authors.html \
   bfile-format.html \
   chen2meme.html \
@@ -111,6 +112,7 @@ COMMON_DOC = \
   clustalw-format.html \
   copyright.html \
   fasta-format.html \
+  fasta-subsample.html \
   glam2.css \
   glam2format_man.html \
   glam2mask_man.html \
@@ -136,9 +138,10 @@ COMMON_DOC = \
   lipo.meme.html \
   lipo.meme.stripped.txt \
   mast.html \
-	mast2txt.html \
+  mast2txt.html \
   meme.dtd \
   meme.html \
+  meme2meme.html \
   meme-format.html \
   meme-install.html \
   meme-suite-logo.js \
@@ -151,6 +154,7 @@ COMMON_DOC = \
   priority2meme.html \
   purge.html \
   release-notes.html \
+  rna2meme.html \
   scpd2meme.html \
   scripting.html \
   sdsc.gif \
@@ -160,7 +164,8 @@ COMMON_DOC = \
   tomtom.html \
   transfac2meme.html \
   transfac-format.html \
-  uniprobe2meme.html
+  uniprobe2meme.html \
+  web-clients.html
 
 # If .svnignore file doesn't exist
 # create an empty one
