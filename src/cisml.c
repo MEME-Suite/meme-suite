@@ -1045,10 +1045,10 @@ void set_pattern_is_complete(PATTERN_T *pattern) {
   if (pattern->has_all_pvalues == FALSE) {
     if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
-	stderr,
-	"Warning: due to memory limitations, matches with p-value\n"
-	"greater than %0.3e have been discarded.\n",
-	pattern->max_pvalue_retained
+        stderr,
+        "Warning: due to memory limitations, matches with p-value\n"
+        "greater than %0.3e have been discarded.\n",
+        pattern->max_pvalue_retained
       );
     }
   }
@@ -1063,6 +1063,17 @@ void set_pattern_is_complete(PATTERN_T *pattern) {
 double get_pattern_max_pvalue_retained(PATTERN_T *pattern) {
   assert(pattern != NULL);
   return pattern->max_pvalue_retained;
+}
+
+/**********************************************************************
+  set_pattern_max_pvalue_retained
+
+  Sets the maximum p-value of the matched elements retained by
+  the pattern.
+**********************************************************************/
+void set_pattern_max_pvalue_retained(PATTERN_T *pattern, double max_pvalue) {
+  assert(pattern != NULL);
+  pattern->max_pvalue_retained = max_pvalue;
 }
 
 /**********************************************************************

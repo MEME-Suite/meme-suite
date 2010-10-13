@@ -420,6 +420,14 @@ BOOLEAN_T add_pattern_matched_element(
 BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max);
 
 /**********************************************************************
+  set_pattern_max_pvalue_retained
+
+  Sets the maximum p-value of the matched elements retained by
+  the pattern.
+**********************************************************************/
+void set_pattern_max_pvalue_retained(PATTERN_T *pattern, double max_pvalue);
+
+/**********************************************************************
   get_pattern_max_stored_matches
 
   Gets the maximum number of elements that will be stored in a cisml

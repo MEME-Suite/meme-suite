@@ -13,7 +13,7 @@
 #include "utils.h"
 
 struct data_block {
-  int start;
+  int position;
   int block_size;
   int num_read;
   void *data;
@@ -26,7 +26,7 @@ struct data_block {
 DATA_BLOCK_T *create_priors_block(int block_size) {
   DATA_BLOCK_T *data_block = NULL;
   data_block = mm_malloc(sizeof(DATA_BLOCK_T) * 1);
-  data_block->start = -1;
+  data_block->position = 0;
   data_block->block_size = block_size;
   data_block->num_read = 0;
   double *priors = mm_malloc(sizeof(double) * block_size);
@@ -41,7 +41,7 @@ DATA_BLOCK_T *create_priors_block(int block_size) {
 DATA_BLOCK_T *create_sequence_block(int block_size) {
   DATA_BLOCK_T *data_block = NULL;
   data_block = mm_malloc(sizeof(DATA_BLOCK_T) * 1);
-  data_block->start = -1;
+  data_block->position = 0;
   data_block->block_size = block_size;
   data_block->num_read = 0;
   char *seq = mm_malloc(sizeof(char) * (block_size + 1));
@@ -58,7 +58,7 @@ void free_data_block(DATA_BLOCK_T *data_block) {
   data_block->data = NULL;
   data_block->block_size = 0;
   data_block->num_read = 0;
-  data_block->start = -1;
+  data_block->position = 0;
   myfree(data_block);
 }
 
@@ -67,15 +67,15 @@ void free_data_block(DATA_BLOCK_T *data_block) {
  * this block of priors.
  *****************************************************************************/
 int get_start_pos_for_data_block(DATA_BLOCK_T *data_block) {
-  return data_block->start;
+  return data_block->position;
 }
 
 /******************************************************************************
  * This function sets the coordinate of the first prior in 
  * this block of priors.
  *****************************************************************************/
-void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, int start) {
-  data_block->start = start;
+void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, int start_pos) {
+  data_block->position = start_pos;
 }
 
 /******************************************************************************

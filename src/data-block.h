@@ -40,7 +40,7 @@ int get_start_pos_for_data_block(DATA_BLOCK_T *data_block);
  * This function sets the coordinate of the first data in 
  * this block of data.
  *****************************************************************************/
-void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, int start);
+void set_start_pos_for_data_block(DATA_BLOCK_T *data_block, int start_pos);
 
 /******************************************************************************
  * This function returns the number of data items allowed in this data block

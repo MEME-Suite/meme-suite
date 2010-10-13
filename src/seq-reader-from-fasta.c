@@ -16,6 +16,7 @@
 
 typedef struct fasta_data_block_reader {
   BOOLEAN_T at_start_of_line;
+  int current_position;
   char* filename;
   size_t filename_len; // Includes trailing '\0'
   size_t filename_buffer_len;
@@ -44,6 +45,7 @@ BOOLEAN_T close_fasta_data_block_reader(DATA_BLOCK_READER_T *reader, int *status
   BOOLEAN_T result = FALSE;
   FASTA_DATA_BLOCK_READER_T *fasta_reader 
     = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  fasta_reader->current_position = 0;
   if (fasta_reader->fasta_file != NULL) {
     if (fclose(fasta_reader->fasta_file) == EOF) {
       die(
@@ -63,6 +65,7 @@ BOOLEAN_T reset_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
   FASTA_DATA_BLOCK_READER_T *fasta_reader 
     = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
   rewind(fasta_reader->fasta_file);
+  fasta_reader->current_position = -1;
   return TRUE;
 }
 
@@ -189,6 +192,7 @@ BOOLEAN_T go_to_next_sequence_fasta_data_block_reader(DATA_BLOCK_READER_T *reade
   BOOLEAN_T result = FALSE;
   FASTA_DATA_BLOCK_READER_T *fasta_reader 
     = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  fasta_reader->current_position = 0;
   int c = 0;
   while((c = fgetc(fasta_reader->fasta_file)) != EOF) {
     if (fasta_reader->at_start_of_line == TRUE && c == '>') {
@@ -314,7 +318,8 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
       );
     }
   }
-
+  ++fasta_reader->current_position;
+  set_start_pos_for_data_block(data_block, fasta_reader->current_position);
   set_num_read_for_data_block(data_block, num_read);
   return result;
 
@@ -337,6 +342,7 @@ DATA_BLOCK_READER_T *create_seq_block_reader_from_fasta(char *filename) {
       strerror(errno)
     );
   }
+  fasta_reader->current_position = 0;
 
   DATA_BLOCK_READER_T *reader = create_data_block_reader(
     (void *) fasta_reader,

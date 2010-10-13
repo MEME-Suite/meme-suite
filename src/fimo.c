@@ -19,7 +19,6 @@
 #include "hash_alph.h"
 #include "io.h"
 #include "meme-io.h"
-#include "seq-reader-from-fasta.h"
 #include "projrel.h"
 #include "pssm.h"
 #include "seq-reader-from-fasta.h"
@@ -41,15 +40,15 @@ typedef struct options {
   BOOLEAN_T text_only;          // Generate only plain text output
   BOOLEAN_T scan_both_strands;  // Scan forward and reverse strands
 
-  char* bg_filename;                     // Name of file file containg background freq.
-  char* command_line;                    // Full command line
-  char* meme_filename;                   // Name of file containg motifs.
-  char* motif_name;                      // Use this motif name in the output.
-  char* output_dirname;                  // Name of the output directory
-  char* seq_filename;                    // Name of file containg sequences.
-  char* seq_name;                        // Use this sequence name in the output.
+  char* bg_filename;            // Name of file file containg background freq.
+  char* command_line;           // Full command line
+  char* meme_filename;          // Name of file containg motifs.
+  char* motif_name;             // Use this motif name in the output.
+  char* output_dirname;         // Name of the output directory
+  char* seq_filename;           // Name of file containg sequences.
+  char* seq_name;               // Use this sequence name in the output.
 
-  int max_seq_length; // Maximum allowed sequence length.
+  int max_seq_length;    // Maximum allowed sequence length.
   int max_stored_scores; // Maximum number of matches to store per pattern.
 
   double pseudocount; // Pseudocount added to Motif PSFM.
@@ -423,69 +422,28 @@ static void fimo_score_sequence(
     double pvalue = 0.0;
     double score = 0.0;
     char *raw_seq = get_sequence_from_data_block(block);
-    int start = 1;
-    int stop = motif->length;
+    int start = get_start_pos_for_data_block(block);
+    int stop = start + motif->length - 1;
 
     // Score and record forward strand
     BOOLEAN_T scoreable_site = score_motif_site(raw_seq, pssm, &pvalue, &score);
 
-    if (pvalue <= options->pthresh) {
-      if (options->text_only) {
-          print_site_as_text(
-            motif_id,
-            seq_name, 
-            raw_seq,
-            start,
-            stop,
-            score,
-            pvalue
-          );
-      } else {
-        MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
-          start,
-          stop,
-          score,
-          pvalue,
-          scanned_seq
-        );
-        add_scanned_sequence_scanned_element(scanned_seq);
-        BOOLEAN_T added = add_pattern_matched_element(pattern, element);
-        // If already have dropped elements of greater p-value
-        // we won't be keeping this one.
-        if (added == TRUE) {
-          set_matched_element_sequence(element, raw_seq);
-        }
-        else {
-          free_matched_element(element);
-        }
-      }
-    }
-    else {
-      set_pattern_has_all_pvalues(pattern, FALSE);
-    }
-
-    // Score and record reverse strand if appropriate.
-    if (rev_pssm != NULL) {
-
-      pvalue = 0.0;
-      score = 0.0;
-      scoreable_site = score_motif_site(raw_seq, rev_pssm, &pvalue, &score);
-
+    if (scoreable_site == TRUE) {
       if (pvalue <= options->pthresh) {
         if (options->text_only) {
             print_site_as_text(
               motif_id,
-              seq_name,
+              seq_name, 
               raw_seq,
-              stop,
               start,
+              stop,
               score,
               pvalue
             );
         } else {
           MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
-            stop,
             start,
+            stop,
             score,
             pvalue,
             scanned_seq
@@ -495,7 +453,7 @@ static void fimo_score_sequence(
           // If already have dropped elements of greater p-value
           // we won't be keeping this one.
           if (added == TRUE) {
-             set_matched_element_sequence(element, raw_seq);
+            set_matched_element_sequence(element, raw_seq);
           }
           else {
             free_matched_element(element);
@@ -504,6 +462,51 @@ static void fimo_score_sequence(
       }
       else {
         set_pattern_has_all_pvalues(pattern, FALSE);
+      }
+    }
+
+    // Score and record reverse strand if appropriate.
+    if (rev_pssm != NULL) {
+
+      pvalue = 0.0;
+      score = 0.0;
+      scoreable_site = score_motif_site(raw_seq, rev_pssm, &pvalue, &score);
+
+      if (scoreable_site == TRUE) {
+        if (pvalue <= options->pthresh) {
+          if (options->text_only) {
+              print_site_as_text(
+                motif_id,
+                seq_name,
+                raw_seq,
+                stop,
+                start,
+                score,
+                pvalue
+              );
+          } else {
+            MATCHED_ELEMENT_T *element = allocate_matched_element_with_score(
+              stop,
+              start,
+              score,
+              pvalue,
+              scanned_seq
+            );
+            add_scanned_sequence_scanned_element(scanned_seq);
+            BOOLEAN_T added = add_pattern_matched_element(pattern, element);
+            // If already have dropped elements of greater p-value
+            // we won't be keeping this one.
+            if (added == TRUE) {
+               set_matched_element_sequence(element, raw_seq);
+            }
+            else {
+              free_matched_element(element);
+            }
+          }
+        }
+        else {
+          set_pattern_has_all_pvalues(pattern, FALSE);
+        }
       }
 
     }
@@ -891,8 +894,6 @@ int main(int argc, char *argv[]) {
   DATA_BLOCK_READER_T *fasta_reader 
     = create_seq_block_reader_from_fasta(options.seq_filename);
 
-  // We don't make use of the motif occurence data
-
   // If motifs use protein alphabet we will not scan both strands
   ALPH_T alphabet_type = which_alphabet();
   if (alphabet_type == PROTEIN_ALPH) {
@@ -1021,14 +1022,13 @@ int main(int argc, char *argv[]) {
         }
       }
 
-      // Create cisml pattern
+      // Create cisml pattern for this motif.
       PATTERN_T* pattern = NULL;
       if (!options.text_only) {
         pattern = allocate_pattern(bare_motif_id, bare_motif_id);
         set_pattern_max_stored_matches(pattern, options.max_stored_scores);
+        set_pattern_max_pvalue_retained(pattern, options.pthresh);
       }
-
-      SEQ_T* sequence = NULL;
 
       // Read the FASTA file one sequence at a time.
       int status;
@@ -1075,8 +1075,8 @@ int main(int argc, char *argv[]) {
         free_pattern(pattern);
       }
 
-
-      // rewind(fasta_file);
+      // There may be more motifs, so reset 
+      // to start of sequence data.
       reset_data_block_reader(fasta_reader);
 
       // Free memory associated with this motif.
