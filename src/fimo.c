@@ -400,7 +400,6 @@ static void fimo_score_sequence(
   assert(bg_freqs != NULL);
   assert(pssm != NULL);
 
-  char *motif_id = get_motif_id(motif);
   char *seq_name = NULL;
   BOOLEAN_T result 
     = get_current_sequence_from_data_block_reader(fasta_reader, &seq_name);
@@ -430,9 +429,9 @@ static void fimo_score_sequence(
 
     if (scoreable_site == TRUE) {
       if (pvalue <= options->pthresh) {
-        if (options->text_only) {
+        if (options->text_only == TRUE) {
             print_site_as_text(
-              motif_id,
+              get_motif_id(motif),
               seq_name, 
               raw_seq,
               start,
@@ -460,7 +459,7 @@ static void fimo_score_sequence(
           }
         }
       }
-      else {
+      else if (options->text_only == FALSE) {
         set_pattern_has_all_pvalues(pattern, FALSE);
       }
     }
@@ -473,10 +472,10 @@ static void fimo_score_sequence(
       scoreable_site = score_motif_site(raw_seq, rev_pssm, &pvalue, &score);
 
       if (scoreable_site == TRUE) {
-        if (pvalue <= options->pthresh) {
+        if (pvalue <= options->pthresh == TRUE) {
           if (options->text_only) {
               print_site_as_text(
-                motif_id,
+                get_motif_id(rev_motif),
                 seq_name,
                 raw_seq,
                 stop,
@@ -504,7 +503,7 @@ static void fimo_score_sequence(
             }
           }
         }
-        else {
+        else if (options->text_only == FALSE) {
           set_pattern_has_all_pvalues(pattern, FALSE);
         }
       }
