@@ -97,6 +97,7 @@ UTILS = \
     meme-get-motif \
     meme2meme \
     mhmm2html \
+    nmica2meme \
     plotgen \
     priority2meme \
     prior_utils.pl \
@@ -194,6 +195,8 @@ metatest: metatest.pl Makefile
 	chmod ugo+x metatest
 mhmm2html: mhmm2html.pl Makefile
 	$(SED) $(SEDSPEC) $< > $@
+nmica2meme: nmica2meme.pl Makefile
+	$(SED) $(SEDSPEC) $< > $@
 priority2meme: priority2meme.pl
 	$(SED) $(SEDSPEC) $? > $@
 rna2meme: rna2meme.pl Makefile
@@ -247,13 +250,14 @@ CLEANFILES = \
   hartemink2psp \
   iupac2meme \
   jaspar2meme \
-	meme2meme \
+  meme2meme \
+  nmica2meme \
   psp-gen \
   iupac2meme.pm \
   priority2meme \
   scpd2meme \
   tamo2meme \
-	transfac2meme \
+  transfac2meme \
   rna2meme \
   runcheck_p
 
@@ -273,10 +277,11 @@ EXTRA_DIST = \
   iupac2meme.pl \
   jaspar2meme.pl \
   psp-gen.pl \
-	meme2meme.pl \
+  meme2meme.pl \
   metatest.pl \
   mhmm2html.pl \
-	obo2dag.jar \
+  nmica2meme.pl \
+  obo2dag.jar \
   plotgen \
   plot-usage \
   priority2meme.pl \
@@ -285,8 +290,8 @@ EXTRA_DIST = \
   scpd2meme.pl \
   sd \
   tamo2meme.pl \
-	transfac2meme.pl \
-	tomtom_webservice.pl \
+  transfac2meme.pl \
+  tomtom_webservice.pl \
   $(TXTFILES) \
   rna2meme.pl \
   runcheck \
