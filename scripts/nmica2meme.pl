@@ -82,7 +82,7 @@ my $data = $xml->XMLin('-');		# read from standard input
 
 my $n = @bases;
 my $num_motifs = 0;
-foreach my $motif_name (keys %{$data->{motif}}) {
+foreach my $motif_name (sort keys %{$data->{motif}}) {
   my $weight_matrix = $data->{motif}->{$motif_name}->{weightmatrix};
   my $w = $weight_matrix->{columns};
   my $alt = "";
