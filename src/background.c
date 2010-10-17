@@ -494,7 +494,7 @@ static double *get_cond_prob (
       // get the total probability of this prefix summed over all suffixes
       if (wa % index_alen == 0) {		
         int j;
-        for (j=0, total_w_prob=0; j<index_alen; j++) {
+        for (j=0, total_w_prob=0; j<index_alen-1; j++) {	// ignore last letter (X)
           total_w_prob += a_p[wa+j];
         }
       }

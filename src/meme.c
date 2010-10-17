@@ -275,7 +275,7 @@ extern int main(
         P_PROB pred_sites = model->maxima;
         int n_psites = model->nsites_dis;
         fprintf(stdout,
-                "PREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
+                "\nPREDICTED SITES AFTER EM FROM STARTING POINT WITH W = %i AND"
                 " NSITES = %f:\n", s_point->w0, s_point->nsites0); //model->w, n_psites);
         print_site_array(pred_sites, n_psites, stdout, model->w, dataset);
         double sig = dataset->objfun==Pv ? model->logpv : model->logev;
@@ -617,6 +617,7 @@ static BOOLEAN init_model(
 
   /* initialize the new motif */
   strcpy(model->cons0, s_point->cons0);
+  if (VERBOSE) { fprintf(stderr, "\nStarting point: %s\n", model->cons0); }
   w0 = model->w = model->pw = s_point->w0;
   init_theta(model->theta, s_point->e_cons0, w0, dataset->map,dataset->alength);
 
