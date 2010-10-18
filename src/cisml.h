@@ -893,7 +893,7 @@ MATCHED_ELEMENT_T *allocate_matched_element(
 MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   int start, 
   int stop, 
-  char *seq,
+  const char *seq,
   SCANNED_SEQUENCE_T *parent
 );
 

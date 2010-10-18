@@ -27,22 +27,16 @@ typedef struct data_block_reader DATA_BLOCK_READER_T;
 DATA_BLOCK_READER_T *create_data_block_reader(
   void *data,
   void (*free_data_block_reader)(DATA_BLOCK_READER_T *reader),
-  BOOLEAN_T (*close_data_block_reader)(
-    DATA_BLOCK_READER_T *reader, 
-    int *status
-  ),
-  BOOLEAN_T (*reset_data_block_reader)(
-    DATA_BLOCK_READER_T *reader 
-  ),
+  BOOLEAN_T (*close_data_block_reader)(DATA_BLOCK_READER_T *reader),
+  BOOLEAN_T (*reset_data_block_reader)(DATA_BLOCK_READER_T *reader),
   BOOLEAN_T (*get_next_block_from_data_block_reader)(
     DATA_BLOCK_READER_T *reader, 
     DATA_BLOCK_T *data_block 
   ),
   BOOLEAN_T (*go_to_next_sequence_data_block_reader)(
-    DATA_BLOCK_READER_T *reader, 
-    int *status
+    DATA_BLOCK_READER_T *reader
   ),
-  BOOLEAN_T (*get_current_sequence_from_data_block_reader)(
+  BOOLEAN_T (*get_seq_name_from_data_block_reader)(
     DATA_BLOCK_READER_T *reader, 
     char **sequence
   )
@@ -56,36 +50,27 @@ void free_data_block_reader(DATA_BLOCK_READER_T *reader);
 /******************************************************************************
  * This function closes the prior block reader.
  *
- * Returns TRUE if successful, FALSE otherwize. Further information about the
- * status of the request can be found in the status output variable.
+ * Returns TRUE if successful, FALSE otherwize.
  *****************************************************************************/
-BOOLEAN_T close_data_block_reader(
-  DATA_BLOCK_READER_T *reader, 
-  int *status // OUT
-);
+BOOLEAN_T close_data_block_reader(DATA_BLOCK_READER_T *reader);
 
 /******************************************************************************
  * This function resets the reader to the start of the input by calling
  * the implemenation provided when this reader was created.
  *
- * Returns TRUE if successful, FALSE otherwize. Further information about the
- * status of the request can be found in the status output variable.
+ * Returns TRUE if successful, FALSE otherwize.
  *****************************************************************************/
-BOOLEAN_T reset_data_block_reader(
-  DATA_BLOCK_READER_T *reader 
-);
+BOOLEAN_T reset_data_block_reader(DATA_BLOCK_READER_T *reader);
 
 /******************************************************************************
  * This function directs the reader to advance to the first prior in the next
  * sequence in the input. As a side effect, sets the value of the seq_name for 
  * the reader.
  *
- * Returns TRUE if successful, FALSE otherwize. Further information about the
- * status of the request can be found in the status output variable.
+ * Returns TRUE if successful, FALSE otherwize.
  *****************************************************************************/
 BOOLEAN_T go_to_next_sequence_in_data_block_reader(
-  DATA_BLOCK_READER_T *reader, 
-  int *status // OUT
+  DATA_BLOCK_READER_T *reader
 );
 
 /******************************************************************************
@@ -106,11 +91,10 @@ BOOLEAN_T get_current_sequence_from_data_block_reader(
  * input. The results are filled into the prior block structure passed in the
  * argument list.
  *
- * Returns TRUE if successful, FALSE otherwize. Further information about the
- * status of the request can be found in the status output variable.
+ * Returns TRUE if successful, FALSE otherwize.
  *****************************************************************************/
 BOOLEAN_T get_next_block_from_data_block_reader(
-  DATA_BLOCK_READER_T *reader, 
+  DATA_BLOCK_READER_T *reader,
   DATA_BLOCK_T *data_block // OUT
 );
 

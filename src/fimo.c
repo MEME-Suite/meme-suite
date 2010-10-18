@@ -336,7 +336,7 @@ static void process_command_line(
 /*************************************************************************
  * Calculate the log odds score for a single motif-sized window.
  *************************************************************************/
-static BOOLEAN_T score_motif_site(
+static inline BOOLEAN_T score_motif_site(
   char *seq,
   PSSM_T *pssm,
   double *pvalue, // OUT
@@ -402,7 +402,7 @@ static void fimo_score_sequence(
 
   char *seq_name = NULL;
   BOOLEAN_T result 
-    = get_current_sequence_from_data_block_reader(fasta_reader, &seq_name);
+    = get_seq_name_from_data_block_reader(fasta_reader, &seq_name);
   if (result == FALSE) {
     die("Unable to read sequence name.\n");
   }
@@ -868,6 +868,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
+
   /**********************************************
    * Read the motifs.
    **********************************************/
@@ -1030,10 +1031,9 @@ int main(int argc, char *argv[]) {
       }
 
       // Read the FASTA file one sequence at a time.
-      int status;
       num_seqs = 0;
       num_residues = 0;
-      while (go_to_next_sequence_in_data_block_reader(fasta_reader, &status) != FALSE) {
+      while (go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE) {
 
         ++num_seqs;
 
@@ -1099,8 +1099,7 @@ int main(int argc, char *argv[]) {
     // print cisml end
     print_cisml_end(cisml_file);
     // fclose(fasta_file);
-    int status;
-    close_data_block_reader(fasta_reader, &status);
+    close_data_block_reader(fasta_reader);
     free_data_block_reader(fasta_reader);
     fclose(cisml_file);
     // Output other file formats

@@ -16,11 +16,12 @@
 
 typedef struct psp_data_block_reader {
   BOOLEAN_T at_start_of_line;
+  int current_position;
   char* filename;
   size_t filename_len; // Includes trailing '\0'
   size_t filename_buffer_len;
-  char* sequence;
-  size_t sequence_len; // Includes trailing '\0'
+  char* sequence_header;
+  size_t sequence_header_len; // Includes trailing '\0'
   size_t sequence_buffer_len;
   FILE *psp_file;
 } PSP_DATA_BLOCK_READER_T;
@@ -34,13 +35,13 @@ void free_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
   free(psp_reader->filename);
   psp_reader->filename_len = 0;
   psp_reader->filename_buffer_len = 0;
-  free(psp_reader->sequence);
-  psp_reader->sequence_len = 0;
+  free(psp_reader->sequence_header);
+  psp_reader->sequence_header_len = 0;
   psp_reader->sequence_buffer_len = 0;
   myfree(psp_reader);
 }
 
-BOOLEAN_T close_psp_data_block_reader(DATA_BLOCK_READER_T *reader, int *status) {
+BOOLEAN_T close_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
   BOOLEAN_T result = FALSE;
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
@@ -60,7 +61,11 @@ BOOLEAN_T close_psp_data_block_reader(DATA_BLOCK_READER_T *reader, int *status) 
 }
 
 BOOLEAN_T reset_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
-  return FALSE;
+  PSP_DATA_BLOCK_READER_T *psp_reader 
+    = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  rewind(psp_reader->psp_file);
+  psp_reader->current_position = -1;
+  return TRUE;
 }
 
 /******************************************************************************
@@ -72,16 +77,15 @@ BOOLEAN_T reset_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
  * are encountered.
  *****************************************************************************/
 BOOLEAN_T read_sequence_from_psp_data_block_reader(
-  PSP_DATA_BLOCK_READER_T *psp_reader,
-  int *status
+  PSP_DATA_BLOCK_READER_T *psp_reader
 ) {
 
   int result = FALSE;
 
   // Initial allocation of sequence buffer
   const size_t initial_buffer_len = 100;
-  if (psp_reader->sequence == NULL) {
-     psp_reader->sequence = mm_malloc(sizeof(char) * initial_buffer_len);
+  if (psp_reader->sequence_header == NULL) {
+     psp_reader->sequence_header = mm_malloc(sizeof(char) * initial_buffer_len);
      psp_reader->sequence_buffer_len = initial_buffer_len;
   }
 
@@ -92,15 +96,15 @@ BOOLEAN_T read_sequence_from_psp_data_block_reader(
     if (c == '\n') {
       if (seq_index >= psp_reader->sequence_buffer_len) {
         // Need to grow buffer
-        psp_reader->sequence 
+        psp_reader->sequence_header 
           = mm_realloc(
-            psp_reader->sequence, 
+            psp_reader->sequence_header, 
             2 * psp_reader->sequence_buffer_len
           );
         psp_reader->sequence_buffer_len = 2 * psp_reader->sequence_buffer_len;
       }
-      psp_reader->sequence[seq_index] = '\0';
-      psp_reader->sequence_len = seq_index + 1;
+      psp_reader->sequence_header[seq_index] = '\0';
+      psp_reader->sequence_header_len = seq_index + 1;
       psp_reader->at_start_of_line = TRUE;
       result = TRUE;
       break;
@@ -108,21 +112,20 @@ BOOLEAN_T read_sequence_from_psp_data_block_reader(
     else {
       if (seq_index >= psp_reader->sequence_buffer_len) {
         // Need to grow buffer
-        psp_reader->sequence 
+        psp_reader->sequence_header 
           = mm_realloc(
-              psp_reader->sequence, 
+              psp_reader->sequence_header, 
               2 * psp_reader->sequence_buffer_len
             );
         psp_reader->sequence_buffer_len = 2 * psp_reader->sequence_buffer_len;
       }
-      psp_reader->sequence[seq_index] = c;
+      psp_reader->sequence_header[seq_index] = c;
       ++seq_index;
     }
   }
 
   // At this point c is EOL or EOF
   if (c == '\n') {
-    *status = 0;
     result = TRUE;
   }
   else {
@@ -135,9 +138,8 @@ BOOLEAN_T read_sequence_from_psp_data_block_reader(
     }
     else if (feof(psp_reader->psp_file)) {
         // Reached EOF before reaching EOL for the sequence.
-        psp_reader->sequence[0] = '\0';
-        psp_reader->sequence_len = 0;
-        *status = EOF;
+        psp_reader->sequence_header[0] = '\0';
+        psp_reader->sequence_header_len = 0;
         result = FALSE;
     }
   }
@@ -161,12 +163,12 @@ BOOLEAN_T get_current_sequence_from_psp_data_block_reader(
   BOOLEAN_T result = FALSE;
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
-  if (psp_reader->sequence == NULL) {
+  if (psp_reader->sequence_header == NULL) {
     result = FALSE;
   }
   else {
-    char *buffer = mm_malloc(sizeof(char) * psp_reader->sequence_len);
-    strncpy(buffer, psp_reader->sequence, psp_reader->sequence_len);
+    char *buffer = mm_malloc(sizeof(char) * psp_reader->sequence_header_len);
+    strncpy(buffer, psp_reader->sequence_header, psp_reader->sequence_header_len);
     *sequence = buffer;
     result = TRUE;
   }
@@ -182,7 +184,9 @@ BOOLEAN_T get_current_sequence_from_psp_data_block_reader(
  * EOF reached before the next sequence was found. Dies if other errors
  * encountered.
  *****************************************************************************/
-BOOLEAN_T go_to_next_sequence_psp_data_block_reader(DATA_BLOCK_READER_T *reader, int *status) {
+BOOLEAN_T go_to_next_sequence_psp_data_block_reader(
+  DATA_BLOCK_READER_T *reader
+) {
   BOOLEAN_T result = FALSE;
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
@@ -200,10 +204,7 @@ BOOLEAN_T go_to_next_sequence_psp_data_block_reader(DATA_BLOCK_READER_T *reader,
   }
   // At this point c is '>' or EOF
   if (c == '>') {
-    result = read_sequence_from_psp_data_block_reader(
-      psp_reader, 
-      status
-    );
+    result = read_sequence_from_psp_data_block_reader(psp_reader);
   }
   else {
     if (ferror(psp_reader->psp_file)) {
@@ -215,7 +216,6 @@ BOOLEAN_T go_to_next_sequence_psp_data_block_reader(DATA_BLOCK_READER_T *reader,
     }
     else if (feof(psp_reader->psp_file)) {
         // Reached EOF before reaching the start of the sequence
-        *status = EOF;
         result = FALSE;
     }
   }
@@ -366,8 +366,8 @@ DATA_BLOCK_READER_T *create_data_block_reader_from_psp(char *filename) {
   psp_reader->filename = mm_malloc(sizeof(char)* filename_len);
   psp_reader->filename_len = filename_len;
   strncpy(psp_reader->filename, filename, filename_len);
-  psp_reader->sequence = NULL;
-  psp_reader->sequence_len = 0;
+  psp_reader->sequence_header = NULL;
+  psp_reader->sequence_header_len = 0;
   psp_reader->psp_file = fopen(psp_reader->filename, "r");
   if (psp_reader->psp_file == NULL) {
     die(
