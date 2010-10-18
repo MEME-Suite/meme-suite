@@ -51,6 +51,8 @@ typedef struct options {
   int max_seq_length;    // Maximum allowed sequence length.
   int max_stored_scores; // Maximum number of matches to store per pattern.
 
+  double alpha;       // Non-motif specific scale factor.
+  double beta;        // Expected number of sites
   double pseudocount; // Pseudocount added to Motif PSFM.
   double pthresh;     // Maximum p-value to report.
   double qthresh;     // Maximum q-value to report.
@@ -58,7 +60,9 @@ typedef struct options {
   ALPH_T alphabet;    // Alphabet specified by MEME file.
   STRING_LIST_T* selected_motifs; // Indices of requested motifs.
 
-  char* pval_lookup_filename;   // Print p-value lookup table.
+  char *psp_filename; // Path to file containing position specific priors (PSP)
+  char *prior_distribution_filename; // Path to file containing prior distribution
+  char *pval_lookup_filename;   // Print p-value lookup table.
   char *html_stylesheet_path; // Path to master copy of HTML stlesheet for CisML
   char *html_stylesheet_local_path; // Path to working copy of HTML stylesheet for CisML
   char *css_stylesheet_path; // Path to master copy of CSS style sheet for CisML
@@ -132,8 +136,10 @@ static void process_command_line(
 ) {
 
   // Define command line options.
-  const int num_options = 14;
+  const int num_options = 18;
   cmdoption const fimo_options[] = {
+    {"alpha", REQUIRED_VALUE},
+    {"beta", REQUIRED_VALUE},
     {"bgfile", REQUIRED_VALUE},
     {"max-seq-length", REQUIRED_VALUE},
     {"max-stored-scores", REQUIRED_VALUE},
@@ -145,6 +151,8 @@ static void process_command_line(
     {"output-pthresh", REQUIRED_VALUE},
     {"output-qthresh", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
+    {"psp", REQUIRED_VALUE},
+    {"prior-distr", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"pval-lookup", REQUIRED_VALUE} // This option is hidden from users.
@@ -155,6 +163,8 @@ static void process_command_line(
     "USAGE: fimo [options] <motif file> <sequence file>\n"
     "\n"
     "   Options:\n"
+    "     --alpha <double> (default 1.0)\n"
+    "     --beta <double> (default 1.0)\n"
     "     --bgfile <background> (default from NR sequence database)\n"
     "     --max-seq-length <int> (default=2.5e8)\n"
     "     --max-stored-scores <int> (default=100000)\n"
@@ -166,6 +176,8 @@ static void process_command_line(
     "     --output-pthresh <float> (default 1e-4)\n"
     "     --output-qthresh <float> (default 1.0)\n"
     "     --no-qvalue\n"
+    "     --psp <PSP filename> (default none)\n"
+    "     --prior-distr <PSP distribution filename> (default none)\n"
     "     --text\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
@@ -188,11 +200,16 @@ static void process_command_line(
   options->meme_filename = NULL;
   options->motif_name = "motif";
   options->output_dirname = "fimo_out";
+  options->psp_filename = NULL;
+  options->prior_distribution_filename = NULL;
   options->seq_filename = NULL;
 
   options->max_seq_length = MAX_SEQ;
   options->max_stored_scores = 100000;
 
+  options->alpha = 1.0;
+  options->beta = 1.0;
+  options->pseudocount = 0.1;
   options->pseudocount = 0.1;
   options->pthresh = 1e-4;
   options->qthresh = 1.0;
@@ -221,6 +238,22 @@ static void process_command_line(
     }
     if (strcmp(option_name, "bgfile") == 0){
       options->bg_filename = option_value;
+    }
+    else if (strcmp(option_name, "psp") == 0){
+      options->psp_filename = option_value;
+    }
+    else if (strcmp(option_name, "priors-distr") == 0){
+      options->prior_distribution_filename = option_value;
+    }
+    else if (strcmp(option_name, "max-seq-length") == 0) {
+      // Use atof and cast to be able to read things like 1e8.
+      options->max_seq_length = (int)atof(option_value);
+    }
+    else if (strcmp(option_name, "alpha") == 0) {
+      options->alpha = atof(option_value);
+    }
+    else if (strcmp(option_name, "beta") == 0) {
+      options->beta = atof(option_value);
     }
     else if (strcmp(option_name, "max-seq-length") == 0) {
       // Use atof and cast to be able to read things like 1e8.
