@@ -6,7 +6,7 @@
 # FILE: scpd2meme
 # AUTHOR: William Stafford Noble, Timothy L. Bailey, Charles Grant
 # CREATE DATE: 1/06/2006
-# DESCRIPTION: Convert a file containing list of TFBS motif matrices from SCPD
+# DESCRIPTION: Convert a file containing list of TFBS motif matrices from SCPD 
 # to MEME output format.
 
 use warnings;

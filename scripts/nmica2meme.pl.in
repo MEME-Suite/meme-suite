@@ -4,7 +4,7 @@
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: 16/10/2010
 # DESCRIPTION: Convert a file containing list of TFBS motif matrices from 
-# nestedMICA (BioTiffin/XMS) format to MEME output format.
+# nestedMICA (BioTiffin/XMS) format to MEME output format. 
 
 use warnings;
 use strict;

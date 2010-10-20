@@ -5,7 +5,7 @@
 # FILE: iupac2meme
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: 3/06/2010
-# DESCRIPTION: Convert a DNA IUPAC motif to MEME format
+# DESCRIPTION: Convert a DNA IUPAC motif to MEME format 
 
 use warnings;
 use strict;

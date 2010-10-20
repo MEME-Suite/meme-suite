@@ -3,7 +3,7 @@
 # FILE: meme2meme
 # AUTHOR: James Johnson
 # CREATE DATE: 20/8/2010
-# DESCRIPTION: Extract motifs out of a set of meme formatted files and compile them into a single motif database
+# DESCRIPTION: Extract motifs out of a set of meme formatted files and compile them into a single motif database 
 # 
 
 use warnings;

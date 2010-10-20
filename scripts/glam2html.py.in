@@ -1,5 +1,5 @@
 #!@WHICHPYTHON@
-# Read GLAM2 output: write an HTML version of it
+# Read GLAM2 output: write an HTML version of it 
 import fileinput, os, tempfile, sys
 from string import replace
 

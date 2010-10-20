@@ -3,7 +3,7 @@
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: May 21, 2008
 ## This script requires that the environment variable point to the RSATWS
-## perl library provided by http://rsat.ulb.ac.be/rsat/.
+## perl library provided by http://rsat.ulb.ac.be/rsat/. 
 
 use strict;
 use File::Find;

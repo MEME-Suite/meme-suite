@@ -4,7 +4,7 @@
 # AUTHOR: Timothy L. Bailey
 # CREATE DATE: 18/12/2009
 # DESCRIPTION: Convert a file containing list of TFBS motif matrices from 
-# CHEN to MEME output format.
+# CHEN to MEME output format. 
 
 use warnings;
 use strict;

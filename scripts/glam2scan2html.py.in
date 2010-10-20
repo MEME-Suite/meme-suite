@@ -1,5 +1,5 @@
 #!@WHICHPYTHON@
-# Read GLAM2SCAN output: write an HTML version of it
+# Read GLAM2SCAN output: write an HTML version of it 
 import fileinput
 
 version = ''

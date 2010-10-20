@@ -36,81 +36,71 @@ SEDSPEC = \
 	-e 's%@OPAL@%$(OPAL_URL)%' \
 	-e 's%@DOCDIR@%$(MEME_DOC_DIR)/%'
 
+BUILT_PERL_MOD = MemeWebUtils.pm convert2html.pl
+
 perlmoddir=$(libdir)/perl
-perlmod_SCRIPTS = convert2html.pl MemeWebUtils.pm MotifUtils.pm CatList.pm
+perlmod_SCRIPTS = $(BUILT_PERL_MOD) MotifUtils.pm CatList.pm
 
 MEME_TESTS = runcheck metatest
 
 if PARALLEL
 PARALLEL_TESTS = runcheck_p
 if PARALLEL_IS_LAM
-runcheck_p: runcheck_p.in Makefile
+runcheck_p: runcheck_p.sh.in Makefile
 	sed -e "s%@mpirun@%$(top_srcdir)/scripts/lrun -n %" $< > runcheck_p; \
   chmod +x runcheck_p;
 else
-runcheck_p: runcheck_p.in Makefile
+runcheck_p: runcheck_p.sh.in Makefile
 	sed -e "s%@mpirun@%$(MPI_CMD) %" $< > runcheck_p; \
   chmod +x runcheck_p
 endif
 endif
 
-TXTFILES = \
-	ama-qvalues.txt \
-	cat_max.txt \
-	compare_dates.txt \
-	fasta-fetch.txt \
-	fasta-get-markov.txt \
-	fasta-make-index.txt \
-	fasta-shuffle-letters.txt \
-	fasta-subsample.txt \
-	fasta-unique-names.txt \
-	get_db_csv.txt \
-	lrun.txt \
-	mailer.txt \
-	meme.txt \
-	meme-get-motif.txt \
-	runtests \
-	update-plot-usage.txt \
-	update_db.txt
+
+INPUT_FILES = $(wildcard *.in)
+
+BUILT_UTILS = \
+  ama-qvalues \
+  cat_max \
+  compare_dates \
+  fasta-fetch \
+  fasta-get-markov \
+  fasta-make-index \
+  fasta-shuffle-letters \
+  fasta-subsample \
+  fasta-unique-names \
+  glam2html \
+  glam2psfm \
+  glam2scan2html \
+  get_db_csv \
+  chen2meme \
+  jaspar2meme \
+  hart2meme-bkg \
+  hartemink2psp \
+  iupac2meme \
+  meme \
+  meme-get-motif \
+  meme2meme \
+  mhmm2html \
+  nmica2meme \
+  priority2meme \
+  psp-gen \
+  rna2meme \
+  scpd2meme \
+  taipale2meme \
+  tamo2meme \
+  transfac2meme \
+  uniprobe2meme \
+  update_db
 
 UTILS = \
-    ama-qvalues \
-    cat_max \
-    compare_dates \
-    download \
-    fasta-fetch \
-    fasta-get-markov \
-    fasta-make-index \
-    fasta-shuffle-letters \
-    fasta-subsample \
-    fasta-unique-names \
-    glam2html \
-    glam2psfm \
-    glam2scan2html \
-    get_db_csv \
-    chen2meme \
-    jaspar2meme \
-    hart2meme-bkg \
-    hartemink2psp \
-    iupac2meme \
-    meme \
-    meme-get-motif \
-    meme2meme \
-    mhmm2html \
-    nmica2meme \
-    plotgen \
-    priority2meme \
-    prior_utils.pl \
-    psp-gen \
-    read_fasta_file.pl \
-    rna2meme \
-    sd \
-    scpd2meme \
-    tamo2meme \
-    transfac2meme \
-    uniprobe2meme \
-    update_db \
-    update_meme_tests
+  download \
+  plotgen \
+  prior_utils.pl \
+  read_fasta_file.pl \
+  sd \
+  update_meme_tests \
+  $(BUILT_UTILS)
 
 if WEBSERVICE
 WEBSERVICES = \
@@ -120,99 +110,46 @@ WEBSERVICES = tomtom_webservice #needed for local invocation
 endif
 
 if WEBSITE
-SERVER_UTILS = \
+BUILT_SERVER_UTILS =\
     lrun \
     mailer \
+    update-plot-usage
+SERVER_UTILS = \
     plot-usage \
     texit \
-    update-plot-usage \
-    usage-reports 
+    usage-reports \
+    $(BUILT_SERVER_UTILS)
 else
+BUILT_SERVER_UTILS =
 SERVER_UTILS =
 endif
 
+
 # Descibe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
+
+# input files with unusual build names
+convert2html.pl: convert2html.pl.in
+	$(SED) $(SEDSPEC) $< > $@; \
+	chmod +x $@
 MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
-uniprobe2meme: uniprobe2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-ama-qvalues: ama-qvalues.txt  Makefile
-	$(SED) $(SEDSPEC) $< > $@
-cat_max: cat_max.txt  Makefile
-	$(SED) $(SEDSPEC) $< > $@
-chen2meme: chen2meme.pl Makefile
-	$(SED) $(SEDSPEC)  $< > $@
-compare_dates: compare_dates.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-convert2html.pl: convert2html.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-fasta-fetch: fasta-fetch.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-fasta-get-markov: fasta-get-markov.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-fasta-make-index: fasta-make-index.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-fasta-shuffle-letters: fasta-shuffle-letters.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-fasta-subsample: fasta-subsample.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-fasta-unique-names: fasta-unique-names.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-get_db_csv: get_db_csv.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-glam2html: glam2html.py Makefile
-	$(SED) $(SEDSPEC) $< > $@
-glam2scan2html: glam2scan2html.py Makefile
-	$(SED) $(SEDSPEC) $< > $@
-glam2psfm: glam2psfm.py Makefile
-	$(SED) $(SEDSPEC)  $< > $@
-hart2meme-bkg: hart2meme-bkg.pl Makefile
-	$(SED) $(SEDSPEC)  $< > $@
-hartemink2psp: hartemink2psp.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-iupac2meme: iupac2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-jaspar2meme: jaspar2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-lrun: lrun.txt Makefile
+
+# csh input files
+%: %.csh.in
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
-psp-gen: psp-gen.pl prior_utils.pl \
- read_fasta_file.pl Makefile
+
+# perl input files
+%: %.pl.in
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
-mailer: mailer.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-meme: meme.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-meme-get-motif: meme-get-motif.txt Makefile
-	$(SED) $(SEDSPEC) $< > $@
-meme2meme: meme2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-metatest: metatest.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-	chmod ugo+x metatest
-mhmm2html: mhmm2html.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-nmica2meme: nmica2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-priority2meme: priority2meme.pl
-	$(SED) $(SEDSPEC) $? > $@
-rna2meme: rna2meme.pl Makefile
-	$(SED) $(SEDSPEC)  $< > $@
-scpd2meme: scpd2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-tamo2meme: tamo2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-transfac2meme: transfac2meme.pl Makefile
-	$(SED) $(SEDSPEC) $< > $@
-update_db: update_db.txt  Makefile
-	$(SED) $(SEDSPEC) $< > $@
-update-plot-usage: update-plot-usage.txt Makefile
-	$(SED) $(SEDSPEC) $<  > $@
-tomtom_webservice: tomtom_webservice.pl
-	$(SED) $(SEDSPEC) $< > $@
+
+# python input files
+%: %.py.in
+	$(SED) $(SEDSPEC) $< > $@; \
+  chmod +x $@
+
 
 # Set automake targets
 TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
@@ -240,65 +177,29 @@ svndir=$(prefix)
 
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
-  uniprobe \
-  convert2html.pl \
-  fasta-get-markov \
-  glam2html \
-  glam2psfm \
-  glam2scan2html \
-  hart2meme \
-  hartemink2psp \
-  iupac2meme \
-  jaspar2meme \
-  meme2meme \
-  nmica2meme \
-  psp-gen \
-  iupac2meme.pm \
-  priority2meme \
-  scpd2meme \
-  tamo2meme \
-  transfac2meme \
-  rna2meme \
-  runcheck_p
+  $(BUILT_PERL_MOD) \
+  $(BUILT_UTILS) \
+  $(BUILT_SERVER_UTILS) \
+  $(WEBSERVICES)
 
 EXTRA_DIST = \
-	CatList.pm \
-	MemeWebUtils.pm.in \
-	MotifUtils.pm \
-  uniprobe2meme.pl \
-  chen2meme.pl \
-  convert2html.txt \
+  CatList.pm \
+	comb-dynamicprog.pl \
   download \
-  glam2html.py \
-  glam2psfm.py \
-  glam2scan2html.py \
-  hartemink2psp.pl \
-  hart2meme-bkg.pl \
-  iupac2meme.pl \
-  jaspar2meme.pl \
-  psp-gen.pl \
-  meme2meme.pl \
-  metatest.pl \
-  mhmm2html.pl \
-  nmica2meme.pl \
+	hypergeometric-dynamicprog.pl \
+  MotifUtils.pm \
   obo2dag.jar \
   plotgen \
   plot-usage \
-  priority2meme.pl \
   prior_utils.pl \
-  read_fasta_file.pl \
-  scpd2meme.pl \
-  sd \
-  tamo2meme.pl \
-  transfac2meme.pl \
-  tomtom_webservice.pl \
-  $(TXTFILES) \
-  rna2meme.pl \
+	read_fasta_file.pl \
   runcheck \
-  runcheck_p.in \
+  runtests \
+  sd \
   texit \
   update_meme_tests \
-  usage-reports
+  usage-reports \
+  $(INPUT_FILES)
 
 dist-hook:
 	rm -f $(distdir)/metatest

@@ -9,7 +9,7 @@
 # FILE: transfac2meme
 # AUTHOR: William Stafford Noble and Timothy L. Bailey
 # CREATE DATE: 4/22/99
-# DESCRIPTION: Convert a Transfac matrix file to MEME output format.
+# DESCRIPTION: Convert a Transfac matrix file to MEME output format. 
 
 use strict;
 use warnings;

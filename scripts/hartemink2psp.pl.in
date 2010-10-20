@@ -20,7 +20,7 @@
 # rather than scores, that sum to 1 for an oops model, and < 1 per sequence for a zoops
 # model.
 # FIXME: not yet implemented for TCM, for which the probabilities should sum to 1 over
-# all sequences.
+# all sequences. 
 
 # reads stdin
 # writes stdout

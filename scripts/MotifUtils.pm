@@ -246,12 +246,14 @@ sub seq_to_intern {
 #  alt           - use value for motif alternate name 
 #  strands       - only relevant to dna; the strands used to create the motif
 #  url           - use value for motif information website
+#  rescale       - force the use of the site count, even when the matrix is already counts
 #
 sub matrix_to_intern {
   my ($bg, $matrix, $orientation, $site_count, $pseudo_total, %opt) = @_;
-  my ($id, $alt, $strands, $url) = ($opt{id}, $opt{alt}, $opt{strands}, $opt{url});
+  my ($id, $alt, $strands, $url, $rescale) = ($opt{id}, $opt{alt}, $opt{strands}, $opt{url}, $opt{rescale});
   $strands = ($bg->{dna} ? 2 : 1) unless defined $strands;
   $alt = '' unless defined($alt);
+  $rescale = 0 unless defined($rescale);
 
   #initilize the internal motif datastructure
   #NB width refers to the motif width not the matrix width
@@ -344,13 +346,20 @@ sub matrix_to_intern {
     $width = $asize;
   }
   #should now have a row matrix
-  #detect probability matrix
-  my $row_avg = $total / $height;
-  if (int($row_avg + 0.5) > 1) { # probably a count matrix
-    $site_count = int($row_avg + 0.5); #int truncates toward zero so this rounds for positive numbers
-  } elsif (not defined($site_count)) {
-    push(@errors, "Error: Expected count matrix but got probability matrix. Can't continue without site count.");
-    return (undef, \@errors);
+  if ($rescale) {
+    if (not defined($site_count)) {
+      push(@errors, "Error: Rescale option requires a site count. Can't continue without a site count.");
+      return (undef, \@errors);
+    }
+  } else {
+    #detect probability matrix
+    my $row_avg = $total / $height;
+    if (int($row_avg + 0.5) > 1) { # probably a count matrix
+      $site_count = int($row_avg + 0.5); #int truncates toward zero so this rounds for positive numbers
+    } elsif (not defined($site_count)) {
+      push(@errors, "Error: Expected count matrix but got probability matrix. Can't continue without site count.");
+      return (undef, \@errors);
+    }
   }
 
   #set sites and width

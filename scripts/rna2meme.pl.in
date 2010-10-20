@@ -19,7 +19,7 @@ use Pod::Usage;
 
 =head1 NAME
 
-rna2meme - takes a fasta file with short RNA sequences and creates MEME motifs.
+rna2meme - takes a fasta file with short RNA sequences and creates MEME motifs. 
 
 =head1 SYNOPSIS
 

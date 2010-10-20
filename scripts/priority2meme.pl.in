@@ -20,7 +20,7 @@
 ###skip any lines until one starting
 # Phi:  ### followed by a line starting with 1 ending with a number
 ### that number must be = Motif length: <number>
-## next 4 lines should be of form
+## next 4 lines should be of form 
 # <base> <number> <number> ... # where base is one of a, c, g, t
 ## rest of file is ignored
 

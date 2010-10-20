@@ -2,7 +2,7 @@
 # AUTHOR: Haoyuan Zhu and William Stafford Noble and Timothy L. Bailey
 # CREATE DATE: 1/29/2002
 # PROJECT: MHMM
-# DESCRIPTION: Convert Meta-MEME files to HTML format.
+# DESCRIPTION: Convert Meta-MEME files to HTML format. 
 use strict;
 
 # To do list:
