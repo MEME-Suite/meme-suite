@@ -14,6 +14,6 @@
 #include "data-block.h"
 #include "data-block-reader.h"
 
-DATA_BLOCK_READER_T *create_data_block_reader_from_psp(char *filenae);
+DATA_BLOCK_READER_T *create_data_block_reader_from_psp(const char *filenae);
 
 #endif

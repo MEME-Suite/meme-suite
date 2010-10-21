@@ -14,10 +14,10 @@
 typedef struct data_block DATA_BLOCK_T;
 
 /******************************************************************************
- * This function creates and intializes a data block structure able 
- * to accomodate the given number of priors.
+ * This function creates and intializes a data block structure
+ * containing one prior.
  *****************************************************************************/
-DATA_BLOCK_T *create_priors_block(int block_size);
+DATA_BLOCK_T *create_priors_block();
 
 /******************************************************************************
  * This function creates and intializes a data block structure able 
@@ -62,7 +62,7 @@ void set_num_read_for_data_block(DATA_BLOCK_T *data_block, int num_read);
  * The user should not free this array. It will be freed when the data block
  * is freed.
  *****************************************************************************/
-double *get_priors_from_data_block(DATA_BLOCK_T *data_block);
+double *get_prior_from_data_block(DATA_BLOCK_T *data_block);
 
 /******************************************************************************
  * This function returns the array of priors for this block of data.

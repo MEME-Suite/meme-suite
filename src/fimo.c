@@ -21,6 +21,7 @@
 #include "meme-io.h"
 #include "projrel.h"
 #include "pssm.h"
+#include "prior-reader-from-psp.h"
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "string-list.h"
@@ -207,6 +208,7 @@ static void process_command_line(
   options->max_seq_length = MAX_SEQ;
   options->max_stored_scores = 100000;
 
+
   options->alpha = 1.0;
   options->beta = 1.0;
   options->pseudocount = 0.1;
@@ -366,11 +368,13 @@ static void process_command_line(
 
 }
 
-/*************************************************************************
+/**********************************************************psp***************
  * Calculate the log odds score for a single motif-sized window.
  *************************************************************************/
 static inline BOOLEAN_T score_motif_site(
+  FIMO_OPTIONS_T *options,
   char *seq,
+  double *prior,
   PSSM_T *pssm,
   double *pvalue, // OUT
   double *score // OUT
@@ -405,8 +409,14 @@ static inline BOOLEAN_T score_motif_site(
       scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
     }
 
+    double prior_log_odds_score = 0.0L;
+    if (prior != NULL) {
+      prior_log_odds_score 
+        = my_log2(options->alpha * (*prior) / (1.0L - options->alpha * (*prior)));
+    }
     *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
-    *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+    *score = get_unscaled_pssm_score(scaled_log_odds, pssm) 
+      + prior_log_odds_score;
 
   }
 
@@ -420,7 +430,9 @@ static inline BOOLEAN_T score_motif_site(
  *************************************************************************/
 static void fimo_score_sequence(
   FIMO_OPTIONS_T *options,
+  char *seq_name,
   DATA_BLOCK_READER_T *fasta_reader,
+  DATA_BLOCK_READER_T *psp_reader,
   MOTIF_T* motif,
   MOTIF_T* rev_motif,
   ARRAY_T* bg_freqs,
@@ -433,13 +445,6 @@ static void fimo_score_sequence(
   assert(bg_freqs != NULL);
   assert(pssm != NULL);
 
-  char *seq_name = NULL;
-  BOOLEAN_T result 
-    = get_seq_name_from_data_block_reader(fasta_reader, &seq_name);
-  if (result == FALSE) {
-    die("Unable to read sequence name.\n");
-  }
-
   // Create a scanned_sequence record and record it in pattern.
   SCANNED_SEQUENCE_T* scanned_seq = NULL;
   if (!options->text_only) {
@@ -448,17 +453,38 @@ static void fimo_score_sequence(
   }
 
   // Score and record each possible motif site in the sequence
-  DATA_BLOCK_T *block = create_sequence_block(pssm->w);
-  while (get_next_block_from_data_block_reader(fasta_reader, block) != FALSE) {
+  DATA_BLOCK_T *seq_block = create_sequence_block(pssm->w);
+  DATA_BLOCK_T *psp_block = NULL;
+  if (psp_reader != NULL) {
+    psp_block = create_priors_block();
+  }
+
+  while (get_next_block_from_data_block_reader(fasta_reader, seq_block) != FALSE) {
 
     double pvalue = 0.0;
     double score = 0.0;
-    char *raw_seq = get_sequence_from_data_block(block);
-    int start = get_start_pos_for_data_block(block);
+    double *prior = NULL;
+
+    // Get corresponding block of priors.
+    if (psp_block != NULL) { 
+      if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
+        die(
+          "Reached end of data for sequence %s in prior file %s before reaching end of\n"
+          "data in fasta file %s.\n",
+          seq_name,
+          options->psp_filename,
+          options->seq_filename
+        );
+      }
+      prior = get_prior_from_data_block(psp_block);
+    }
+
+    char *raw_seq = get_sequence_from_data_block(seq_block);
+    int start = get_start_pos_for_data_block(seq_block);
     int stop = start + motif->length - 1;
 
     // Score and record forward strand
-    BOOLEAN_T scoreable_site = score_motif_site(raw_seq, pssm, &pvalue, &score);
+    BOOLEAN_T scoreable_site = score_motif_site(options, raw_seq, prior, pssm, &pvalue, &score);
 
     if (scoreable_site == TRUE) {
       if (pvalue <= options->pthresh) {
@@ -502,7 +528,7 @@ static void fimo_score_sequence(
 
       pvalue = 0.0;
       score = 0.0;
-      scoreable_site = score_motif_site(raw_seq, rev_pssm, &pvalue, &score);
+      scoreable_site = score_motif_site(options, raw_seq, prior, rev_pssm, &pvalue, &score);
 
       if (scoreable_site == TRUE) {
         if (pvalue <= options->pthresh == TRUE) {
@@ -545,8 +571,10 @@ static void fimo_score_sequence(
 
   }
 
-  free_data_block(block);
-  myfree(seq_name);
+  if (psp_block != NULL) {
+    free_data_block(psp_block);
+  }
+  free_data_block(seq_block);
 
 }
 
@@ -634,7 +662,7 @@ static  void print_settings_xml(
     out,
     "<setting name=\"%s\">%3.2g</setting>\n",
     "output q-value threshold",
-    options->qthresh);
+      options->qthresh);
   fprintf(
     out,
     "<setting name=\"%s\">%3.2g</setting>\n",
@@ -927,6 +955,12 @@ int main(int argc, char *argv[]) {
   DATA_BLOCK_READER_T *fasta_reader 
     = create_seq_block_reader_from_fasta(options.seq_filename);
 
+
+  DATA_BLOCK_READER_T *psp_reader = NULL;
+  if (options.psp_filename != NULL) {
+    psp_reader = create_data_block_reader_from_psp(options.psp_filename);
+  }
+
   // If motifs use protein alphabet we will not scan both strands
   ALPH_T alphabet_type = which_alphabet();
   if (alphabet_type == PROTEIN_ALPH) {
@@ -1066,13 +1100,49 @@ int main(int argc, char *argv[]) {
       // Read the FASTA file one sequence at a time.
       num_seqs = 0;
       num_residues = 0;
-      while (go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE) {
+      while (
+        go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE
+      ) {
+
+        char *fasta_seq_name = NULL;
+        char *psp_seq_name = NULL;
+
+        BOOLEAN_T fasta_result 
+          = get_seq_name_from_data_block_reader(fasta_reader, &fasta_seq_name);
+
+        if (psp_reader != NULL) {
+          BOOLEAN_T psp_result = go_to_next_sequence_in_data_block_reader(psp_reader);
+          if (psp_result == FALSE) {
+            die(
+              "Reached end of sequences in prior file %s before reaching end of\n"
+              "sequences in fasta file %s.\n",
+              options.psp_filename,
+              options.seq_filename
+            );
+          }
+          // Sequences must be in the same order in the FASTA file and PSP file.
+          psp_result 
+            = get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name);
+
+          if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
+            die(
+              "Sequence name %s from PSP file %s doesn't match\n"
+              "sequence name %s from FASTA file %s.\n",
+              psp_seq_name,
+              options.psp_filename,
+              fasta_seq_name,
+              options.seq_filename
+            );
+          }
+        }
 
         ++num_seqs;
 
         fimo_score_sequence(
           &options,
+          fasta_seq_name,
           fasta_reader,
+          psp_reader,
           motif,
           rev_motif,
           bg_freqs,
@@ -1080,6 +1150,9 @@ int main(int argc, char *argv[]) {
           rev_pssm,
           pattern
         );
+
+        myfree(fasta_seq_name);
+        myfree(psp_seq_name);
 
       }  // All sequences parsed
 
@@ -1110,6 +1183,9 @@ int main(int argc, char *argv[]) {
       // There may be more motifs, so reset 
       // to start of sequence data.
       reset_data_block_reader(fasta_reader);
+      if (psp_reader) {
+        reset_data_block_reader(psp_reader);
+      }
 
       // Free memory associated with this motif.
       free_pssm(pos_pssm);
@@ -1125,15 +1201,9 @@ int main(int argc, char *argv[]) {
 
   } // All motifs parsed
 
-  if (options.text_only) {
-    // Close text file
-  }
-  else {
+  if (options.text_only == FALSE) {
     // print cisml end
     print_cisml_end(cisml_file);
-    // fclose(fasta_file);
-    close_data_block_reader(fasta_reader);
-    free_data_block_reader(fasta_reader);
     fclose(cisml_file);
     // Output other file formats
     create_output_files(
@@ -1149,6 +1219,15 @@ int main(int argc, char *argv[]) {
   }
 
   // Clean up.
+
+  // Close input readers
+  close_data_block_reader(fasta_reader);
+  if (psp_reader != NULL) {
+    close_data_block_reader(psp_reader);
+    free_data_block_reader(psp_reader);
+  }
+  free_data_block_reader(fasta_reader);
+
   // The motifs are automatically allocated, but we 
   // do need to free the frequency matrix for each one.
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {

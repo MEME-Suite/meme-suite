@@ -20,17 +20,17 @@ struct data_block {
 };
 
 /******************************************************************************
- * This function creates and intializes a prior block structure able 
- * to accomodate the given number of priors.
+ * This function creates and intializes a data block structure
+ * containing one prior.
  *****************************************************************************/
-DATA_BLOCK_T *create_priors_block(int block_size) {
+DATA_BLOCK_T *create_priors_block() {
   DATA_BLOCK_T *data_block = NULL;
   data_block = mm_malloc(sizeof(DATA_BLOCK_T) * 1);
   data_block->position = 0;
-  data_block->block_size = block_size;
+  data_block->block_size = 1;
   data_block->num_read = 0;
-  double *priors = mm_malloc(sizeof(double) * block_size);
-  data_block->data = priors;
+  double *prior = mm_malloc(sizeof(double) * 1);
+  data_block->data = prior;
   return data_block;
 }
 
@@ -113,6 +113,6 @@ char *get_sequence_from_data_block(DATA_BLOCK_T *data_block) {
  * The user should not free this array. It will be freed when the prior block
  * is freed.
  *****************************************************************************/
-double *get_priors_from_data_block(DATA_BLOCK_T *data_block) {
+double *get_prior_from_data_block(DATA_BLOCK_T *data_block) {
   return (double *) data_block->data;
 }

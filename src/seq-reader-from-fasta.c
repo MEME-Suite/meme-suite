@@ -66,6 +66,7 @@ BOOLEAN_T reset_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
     = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
   rewind(fasta_reader->fasta_file);
   fasta_reader->current_position = -1;
+  fasta_reader->at_start_of_line = TRUE;
   return TRUE;
 }
 
@@ -177,7 +178,7 @@ BOOLEAN_T get_seq_name_from_fasta_data_block_reader(
     }
     myassert(
       TRUE, 
-      name_len < fasta_reader->sequence_header_len, 
+      name_len <= fasta_reader->sequence_header_len, 
       "Error parsing seq.  name\n"
     );
     char *buffer = mm_malloc(sizeof(char) * (name_len + 1));
@@ -262,8 +263,8 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
     // Block is alread full, shift all elements in the block down by one position
     // FIXME CEG: Inefficient, replace with circular buffer.
     memmove(raw_seq, raw_seq + 1, block_size - 1);
-    raw_seq[block_size - 1] = 0;
     num_read = block_size - 1;
+    raw_seq[num_read] = 0;
   }
 
   int c = 0;
@@ -282,7 +283,6 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
       // We found the start of a new sequence while trying
       // to fill the block. Leave the block incomplete.
       c = ungetc(c, fasta_reader->fasta_file);
-      raw_seq[num_read] = 0;
       if (ferror(fasta_reader->fasta_file)) {
         die(
           "Error while reading file:%s.\nError message: %s\n", 
@@ -290,6 +290,7 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
           strerror(ferror(fasta_reader->fasta_file))
         );
       }
+      raw_seq[num_read] = 0;
       break;
     }
     else {
@@ -304,26 +305,14 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
     }
   }
 
-  if (c == EOF) {
-    if (feof(fasta_reader->fasta_file)) {
-      // Real EOF
-      raw_seq[num_read] = 0;
-      result = FALSE;
-    }
-    else {
-      // An error occurred
-      myassert(
-        TRUE, 
-        ferror(fasta_reader->fasta_file) != 0, 
-        "Expected file error not found!\n"
-      );
-      die(
-        "Error while reading file:%s.\nError message: %s\n", 
-        fasta_reader->filename,
-        strerror(ferror(fasta_reader->fasta_file))
-      );
-    }
+  if (c == EOF && ferror(fasta_reader->fasta_file)) {
+    die(
+      "Error while reading file:%s.\nError message: %s\n", 
+      fasta_reader->filename,
+      strerror(ferror(fasta_reader->fasta_file))
+    );
   }
+
   ++fasta_reader->current_position;
   set_start_pos_for_data_block(data_block, fasta_reader->current_position);
   set_num_read_for_data_block(data_block, num_read);

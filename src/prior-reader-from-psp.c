@@ -65,6 +65,7 @@ BOOLEAN_T reset_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
   rewind(psp_reader->psp_file);
   psp_reader->current_position = -1;
+  psp_reader->at_start_of_line = TRUE;
   return TRUE;
 }
 
@@ -149,16 +150,16 @@ BOOLEAN_T read_sequence_from_psp_data_block_reader(
 }
 
 /******************************************************************************
- * This function gets the name of the current sequence from the prior block
+ * This function gets the name of the current sequence from the data block
  * reader. The name of the sequence is passed using the sequence parameter.
  * The caller is responsible for freeing the memory for the sequence name.
  *
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
  * at the start of the file.
  *****************************************************************************/
-BOOLEAN_T get_current_sequence_from_psp_data_block_reader(
+BOOLEAN_T get_seq_name_from_prior_data_block_reader(
   DATA_BLOCK_READER_T *reader, 
-  char **sequence // OUT
+  char **name // OUT
 ) {
   BOOLEAN_T result = FALSE;
   PSP_DATA_BLOCK_READER_T *psp_reader 
@@ -167,9 +168,21 @@ BOOLEAN_T get_current_sequence_from_psp_data_block_reader(
     result = FALSE;
   }
   else {
-    char *buffer = mm_malloc(sizeof(char) * psp_reader->sequence_header_len);
-    strncpy(buffer, psp_reader->sequence_header, psp_reader->sequence_header_len);
-    *sequence = buffer;
+    int name_len = 0;
+    for (name_len = 0; name_len < psp_reader->sequence_header_len; ++name_len) {
+      if (isspace(psp_reader->sequence_header[name_len])) {
+          break;
+      }
+    }
+    myassert(
+      TRUE, 
+      name_len <= psp_reader->sequence_header_len, 
+      "Error parsing seq. name.\n"
+    );
+    char *buffer = mm_malloc(sizeof(char) * (name_len + 1));
+    strncpy(buffer, psp_reader->sequence_header, name_len);
+    buffer[name_len] = 0;
+    *name = buffer;
     result = TRUE;
   }
 
@@ -222,18 +235,27 @@ BOOLEAN_T go_to_next_sequence_psp_data_block_reader(
   return result;
 }
 
-BOOLEAN_T get_next_data_from_psp_data_block_reader(
-  PSP_DATA_BLOCK_READER_T *psp_reader, 
-  double *prior
+BOOLEAN_T get_next_data_block_from_psp_data_block_reader(
+  DATA_BLOCK_READER_T *reader, 
+  DATA_BLOCK_T *data_block
 ) {
 
   BOOLEAN_T result = FALSE;
-  int buffer_index = 0;
-  char buffer[100];
+  const int buffer_size = 100;
+  char buffer[buffer_size];
+  int num_read = 0;
+
+  PSP_DATA_BLOCK_READER_T *psp_reader 
+    = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+
+  double *output_prior = get_prior_from_data_block(data_block);
+  *output_prior = NaN();
+
+  int c = 0;
 
   // Skip over leading white space
-  int c = 0;
   while((c = fgetc(psp_reader->psp_file)) != EOF) {
+
     if (isspace(c)) {
       if (c == '\n') {
         psp_reader->at_start_of_line = TRUE;
@@ -248,31 +270,9 @@ BOOLEAN_T get_next_data_from_psp_data_block_reader(
     }
   }
 
-  // c is now non-space, or EOF
-  
-  // EOF could mean a real EOF or that an error occurred.
-  if (c == EOF) {
-    if (feof(psp_reader->psp_file)) {
-      // Reached real EOF before reaching the start of a prior
-      result = FALSE;
-    }
-    else {
-      // An error occurred
-      myassert(
-        TRUE, 
-        ferror(psp_reader->psp_file) != 0, 
-        "Expected file error not found!\n"
-      );
-      die(
-        "Error reading file:%s.\nError message: %s\n", 
-        psp_reader->filename,
-        strerror(ferror(psp_reader->psp_file))
-      );
-    }
-  }
-  else if (psp_reader->at_start_of_line == TRUE && c == '>') {
-    // c is non-space.
-    // We found the start of a new sequence.
+  if (c == '>' && psp_reader->at_start_of_line == TRUE) {
+    // We found the start of a new sequence while trying
+    // to find a prior.
     c = ungetc(c, psp_reader->psp_file);
     if (ferror(psp_reader->psp_file)) {
       die(
@@ -283,83 +283,61 @@ BOOLEAN_T get_next_data_from_psp_data_block_reader(
     }
   }
   else {
-    // c is non-space
     // We are at start of a prior.
     // Read prior string until next space or EOF.
+    int buffer_index = 0;
     while(c != EOF && !isspace(c)) {
       buffer[buffer_index] = c;
-      c = fgetc(psp_reader->psp_file);
       ++buffer_index;
+      if (buffer_index >= (buffer_size - 1)) {
+        // No prior string should be this long
+        buffer[buffer_size - 1] = 0;
+        die("File %s contains invalid prior value: %s\n", psp_reader->filename, buffer);
+      }
+      c = fgetc(psp_reader->psp_file);
     }
-    // c is now space or EOF
-    if (isspace(c) || feof(psp_reader->psp_file)) {
-      buffer[buffer_index] = '\0';
+
+    if (c == '\n') {
+      psp_reader->at_start_of_line = TRUE;
     }
     else {
-      // An error occurred
-      myassert(
-        TRUE, 
-        ferror(psp_reader->psp_file) != 0,
-        "Expected file error not found!\n"
-      );
-      die(
-        "Error reading file:%s.\nError message: %s\n", 
-        psp_reader->filename,
-        strerror(ferror(psp_reader->psp_file))
-      );
+      psp_reader->at_start_of_line = FALSE;
     }
 
-    // The buffer contains a string represnting the prior.
+    buffer[buffer_index] = '\0';
+
+    // The buffer now contains a string represnting the prior.
     // Convert it to a double.
-    myassert(
-      TRUE, 
-      buffer_index > 0,
-      "Prior buffer unexpectedly empty!\n"
-    );
     char *end_ptr = NULL;
-    *prior = strtod(buffer, &end_ptr);
-    if (end_ptr == buffer || *end_ptr != '\0') {
-      die("FIle %s contains invalid prior value: %s\n", psp_reader->filename, buffer);
+    double prior = strtod(buffer, &end_ptr);
+    if (end_ptr == buffer 
+        || *end_ptr != '\0' 
+        || prior < 0.0L 
+        || prior > 1.0L
+    ) {
+      die("File %s contains invalid prior value: %s\n", psp_reader->filename, buffer);
     }
-    if (*prior < 0.0L || *prior > 1.0L) {
-      die(
-        "FIle %s contains invalid prior value: %s\n"
-        "Prior must be between 0.0 and 1.0.\n", 
-        psp_reader->filename, buffer
-      );
-    }
+    *output_prior = prior;
+    num_read = 1;
+    ++psp_reader->current_position;
     result = TRUE;
+
   }
 
+  if (c == EOF && ferror(psp_reader->psp_file)) {
+    die(
+      "Error while reading file:%s.\nError message: %s\n", 
+      psp_reader->filename,
+      strerror(ferror(psp_reader->psp_file))
+    );
+  }
+
+  set_start_pos_for_data_block(data_block, psp_reader->current_position);
+  set_num_read_for_data_block(data_block, num_read);
   return result;
 }
 
-BOOLEAN_T get_next_data_block_from_psp_data_block_reader(
-  DATA_BLOCK_READER_T *reader, 
-  DATA_BLOCK_T *data_block
-) {
-
-  BOOLEAN_T result = FALSE;
-  PSP_DATA_BLOCK_READER_T *psp_reader 
-    = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
-
-  // Fill up the block with priors
-  int block_index = 0;
-  int block_size = get_block_size_from_data_block(data_block);
-  double *priors = get_priors_from_data_block(data_block);
-  for (block_index = 0; block_index < block_size; ++block_index) {
-    result = get_next_data_from_psp_data_block_reader(psp_reader, priors + block_index);
-    if (result == FALSE) {
-      break;
-    }
-  }
-  set_num_read_for_data_block(data_block, block_index);
-
-  return result;
-
-}
-
-DATA_BLOCK_READER_T *create_data_block_reader_from_psp(char *filename) {
+DATA_BLOCK_READER_T *create_data_block_reader_from_psp(const char *filename) {
   PSP_DATA_BLOCK_READER_T *psp_reader = mm_malloc(sizeof(PSP_DATA_BLOCK_READER_T) * 1);
   psp_reader->at_start_of_line = TRUE;
   int filename_len = strlen(filename) + 1;
@@ -384,7 +362,7 @@ DATA_BLOCK_READER_T *create_data_block_reader_from_psp(char *filename) {
     reset_psp_data_block_reader,
     get_next_data_block_from_psp_data_block_reader,
     go_to_next_sequence_psp_data_block_reader,
-    get_current_sequence_from_psp_data_block_reader
+    get_seq_name_from_prior_data_block_reader
   );
   return reader;
 }
