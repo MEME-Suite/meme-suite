@@ -860,7 +860,7 @@ int main(int argc, char *argv[]) {
     // Doesn't work for the BLS scores
     set_pattern_is_complete(pattern);
     if (compute_qvalues && !use_BLS) {
-      pattern_calculate_qvalues(pattern);
+      pattern_calculate_qvalues(pattern, NULL);
     }
 
     if (models != NULL) {

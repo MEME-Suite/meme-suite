@@ -132,6 +132,7 @@ libcommon_la_SOURCES = \
   read_sequence.c \
   red-black-tree.c \
   regress.c \
+  reservoir.c \
   scored-sites.c \
   seq.c \
   seq-reader-from-fasta.c \
@@ -535,6 +536,7 @@ EXTRA_DIST = \
 	pssm.h \
 	qvalue.h \
 	ranksum_test.h \
+  reservoir.h \
 	rdb-matrix.h \
 	read_csv.h \
 	read-mhmm.h \

@@ -496,7 +496,7 @@ int main(int argc, char *argv[]) {
 
   // Compute q-values, if requested.
   if (compute_pvalues && compute_qvalues) {
-    pattern_calculate_qvalues(pattern);
+    pattern_calculate_qvalues(pattern, NULL);
   }
 
   // Write out results

@@ -22,6 +22,7 @@
 #include "projrel.h"
 #include "pssm.h"
 #include "prior-reader-from-psp.h"
+#include "reservoir.h"
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "string-list.h"
@@ -430,6 +431,7 @@ static inline BOOLEAN_T score_motif_site(
  *************************************************************************/
 static void fimo_score_sequence(
   FIMO_OPTIONS_T *options,
+  RESERVOIR_SAMPLER_T *reservoir,
   char *seq_name,
   DATA_BLOCK_READER_T *fasta_reader,
   DATA_BLOCK_READER_T *psp_reader,
@@ -531,7 +533,7 @@ static void fimo_score_sequence(
       scoreable_site = score_motif_site(options, raw_seq, prior, rev_pssm, &pvalue, &score);
 
       if (scoreable_site == TRUE) {
-        if (pvalue <= options->pthresh == TRUE) {
+        if ((pvalue <= (options->pthresh)) == TRUE) {
           if (options->text_only) {
               print_site_as_text(
                 get_motif_id(rev_motif),
@@ -1025,12 +1027,18 @@ int main(int argc, char *argv[]) {
     print_cisml_parameters(cisml_file, cisml);
   }
 
+  // Create p-value sampling reservoir
+  RESERVOIR_SAMPLER_T *reservoir = NULL;
+  if (!options.text_only) {
+    reservoir = create_reservoir_sampler(10000);
+  }
+
   /**************************************************************
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
-  int motif_index;
-  int num_seqs;
-  int num_residues;
+  int motif_index = 0;
+  int num_seqs = 0;
+  int num_residues = 0;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = &(motifs[motif_index]);
@@ -1140,6 +1148,7 @@ int main(int argc, char *argv[]) {
 
         fimo_score_sequence(
           &options,
+          reservoir,
           fasta_seq_name,
           fasta_reader,
           psp_reader,
@@ -1163,7 +1172,7 @@ int main(int argc, char *argv[]) {
 
       // Compute q-values, if requested.
       if (options.compute_qvalues) {
-        pattern_calculate_qvalues(pattern);
+        pattern_calculate_qvalues(pattern, reservoir);
       }
       if (!options.text_only) {
         print_cisml_start_pattern(cisml, cisml_file, pattern);
@@ -1198,6 +1207,9 @@ int main(int argc, char *argv[]) {
       }
     }
 
+    if (!options.text_only) {
+      clear_reservoir(reservoir);
+    }
 
   } // All motifs parsed
 
@@ -1227,6 +1239,10 @@ int main(int argc, char *argv[]) {
     free_data_block_reader(psp_reader);
   }
   free_data_block_reader(fasta_reader);
+
+  if (reservoir != NULL) {
+    free_reservoir(reservoir);
+  }
 
   // The motifs are automatically allocated, but we 
   // do need to free the frequency matrix for each one.

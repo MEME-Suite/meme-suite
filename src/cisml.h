@@ -20,6 +20,7 @@
 #ifndef CISML_H
 #define CISML_H
 
+#include "reservoir.h"
 #include "utils.h"
 #include "xml-util.h"
 
@@ -1086,7 +1087,10 @@ void print_cisml(
  * Calculate the q-values for each matched-element in this pattern
  * from the p-value.
  *************************************************************************/
-void pattern_calculate_qvalues(PATTERN_T *pattern);
+void pattern_calculate_qvalues(
+  PATTERN_T *pattern,
+  RESERVOIR_SAMPLER_T *reservoir
+);
 
 /**********************************************************************
   print_cisml_start_pattern

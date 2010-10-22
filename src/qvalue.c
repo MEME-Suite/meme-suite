@@ -200,6 +200,7 @@ static double estimate_pi_zero_fixed_lambda
  * in any depth."
  *****************************************************************************/
 #define MIN_SAMPLES 100            // Minimum number of p-values required.
+
 double estimate_pi_zero
   (char*    pi_zero_filename,      // Name of file to store intermediate values.
    int      num_bootstraps,        // How many bootstraps to perform.

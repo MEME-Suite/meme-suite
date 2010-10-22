@@ -22,6 +22,7 @@
 #include "heap.h"
 #include "io.h"
 #include "qvalue.h"
+#include "reservoir.h"
 #include "xml-util.h"
 #include "cisml-dtd.h"
 
@@ -3289,7 +3290,10 @@ void sort_matched_elements(
  * Calculate the q-values corresponding from the the p-values of the
  * matched elements.
  *************************************************************************/
-void pattern_calculate_qvalues(PATTERN_T *pattern) {
+void pattern_calculate_qvalues(
+  PATTERN_T *pattern,
+  RESERVOIR_SAMPLER_T *reservoir
+) {
 
   assert(pattern != NULL);
   assert(pattern->is_complete == TRUE);
@@ -3299,10 +3303,11 @@ void pattern_calculate_qvalues(PATTERN_T *pattern) {
 
   // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
+    int num_samples_retained = get_reservoir_num_samples_retained(reservoir);
     fprintf(
 	    stderr,
-	    "Computing q-values (%d recorded p-values, %ld total p-values).\n",
-	    num_stored_matches,
+	    "Computing q-values (%d sampled p-values, %ld total p-values).\n",
+	    num_samples_retained,
 	    num_scanned_positions
 	  );
   }

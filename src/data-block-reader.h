@@ -81,9 +81,9 @@ BOOLEAN_T go_to_next_sequence_in_data_block_reader(
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
  * at the start of the file.
  *****************************************************************************/
-BOOLEAN_T get_current_sequence_from_data_block_reader(
+BOOLEAN_T get_seq_name_from_data_block_reader(
   DATA_BLOCK_READER_T *reader, 
-  char **sequence // OUT
+  char **name // OUT
 );
 
 /******************************************************************************
