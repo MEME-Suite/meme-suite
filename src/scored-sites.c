@@ -261,15 +261,18 @@ void convert_pvalues_to_qvalues
   }
 
   // Convert them to q-values.
-  compute_qvalues(FALSE, // Don't stop with FDR.
-		  TRUE, // Don't estimate pi-zero.
-		  NULL, // Don't store pi-zero in a file.
-		  NUM_BOOTSTRAPS,
-		  NUM_BOOTSTRAP_SAMPLES,
-		  NUM_LAMBDA,
-		  MAX_LAMBDA,
-		  site_list->total_sites,
-		  pvalues);
+  compute_qvalues(
+    FALSE, // Don't stop with FDR.
+		TRUE, // Don't estimate pi-zero.
+		NULL, // Don't store pi-zero in a file.
+		NUM_BOOTSTRAPS,
+		NUM_BOOTSTRAP_SAMPLES,
+		NUM_LAMBDA,
+		MAX_LAMBDA,
+		site_list->total_sites,
+		pvalues,
+    NULL // No sampled p-values
+  );
 
   // Put them back into the list.
   for (i_site = 0; i_site < num_sites; i_site++) {

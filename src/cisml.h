@@ -20,7 +20,6 @@
 #ifndef CISML_H
 #define CISML_H
 
-#include "reservoir.h"
 #include "utils.h"
 #include "xml-util.h"
 
@@ -830,20 +829,20 @@ void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence);
 int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
-  get_scanned_sequence_num_scanned_elements
-
-  Gets the number of positions in the scanned_sequence where we
-  have scanned for a matched_element.
-**********************************************************************/
-int get_scanned_sequence_num_scanned_elements(SCANNED_SEQUENCE_T *sequence);
-
-/**********************************************************************
   get_scanned_sequence_num_matched_elements
 
   Gets the number of matched_element objects in a cisml
   scanned_sequence object.
 **********************************************************************/
 int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
+
+/**********************************************************************
+  get_scanned_sequence_num_scanned_positions
+
+  Gets the number of positions in the scanned_sequence where we
+  have scanned for a matched_element.
+**********************************************************************/
+long get_scanned_sequence_num_scanned_positions(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
   get_scanned_sequences_elements
@@ -1089,7 +1088,7 @@ void print_cisml(
  *************************************************************************/
 void pattern_calculate_qvalues(
   PATTERN_T *pattern,
-  RESERVOIR_SAMPLER_T *reservoir
+  ARRAY_T *sampled_pvalues
 );
 
 /**********************************************************************

@@ -489,7 +489,18 @@ static void fimo_score_sequence(
     BOOLEAN_T scoreable_site = score_motif_site(options, raw_seq, prior, pssm, &pvalue, &score);
 
     if (scoreable_site == TRUE) {
-      if (pvalue <= options->pthresh) {
+      if (options->text_only != TRUE) {
+        add_scanned_sequence_scanned_element(scanned_seq);
+      }
+      if (reservoir != NULL) {
+        reservoir_sample(reservoir, pvalue);
+      }
+      if (pvalue > options->pthresh) {
+        if (options->text_only != TRUE) {
+          set_pattern_has_all_pvalues(pattern, FALSE);
+        }
+      }
+      else {
         if (options->text_only == TRUE) {
             print_site_as_text(
               get_motif_id(motif),
@@ -508,7 +519,6 @@ static void fimo_score_sequence(
             pvalue,
             scanned_seq
           );
-          add_scanned_sequence_scanned_element(scanned_seq);
           BOOLEAN_T added = add_pattern_matched_element(pattern, element);
           // If already have dropped elements of greater p-value
           // we won't be keeping this one.
@@ -520,20 +530,26 @@ static void fimo_score_sequence(
           }
         }
       }
-      else if (options->text_only == FALSE) {
-        set_pattern_has_all_pvalues(pattern, FALSE);
-      }
     }
 
     // Score and record reverse strand if appropriate.
     if (rev_pssm != NULL) {
 
-      pvalue = 0.0;
-      score = 0.0;
       scoreable_site = score_motif_site(options, raw_seq, prior, rev_pssm, &pvalue, &score);
 
       if (scoreable_site == TRUE) {
-        if ((pvalue <= (options->pthresh)) == TRUE) {
+        if (options->text_only != TRUE) {
+          add_scanned_sequence_scanned_element(scanned_seq);
+        }
+        if (reservoir != NULL) {
+          reservoir_sample(reservoir, pvalue);
+        }
+        if (pvalue > options->pthresh) {
+          if (options->text_only != TRUE) {
+            set_pattern_has_all_pvalues(pattern, FALSE);
+          }
+        }
+        else {
           if (options->text_only) {
               print_site_as_text(
                 get_motif_id(rev_motif),
@@ -552,7 +568,6 @@ static void fimo_score_sequence(
               pvalue,
               scanned_seq
             );
-            add_scanned_sequence_scanned_element(scanned_seq);
             BOOLEAN_T added = add_pattern_matched_element(pattern, element);
             // If already have dropped elements of greater p-value
             // we won't be keeping this one.
@@ -564,13 +579,8 @@ static void fimo_score_sequence(
             }
           }
         }
-        else if (options->text_only == FALSE) {
-          set_pattern_has_all_pvalues(pattern, FALSE);
-        }
       }
-
     }
-
   }
 
   if (psp_block != NULL) {
@@ -731,12 +741,7 @@ static void print_fimo_xml_file(
   fputs("  xmlns:fimo=\"http://noble.gs.washington.edu/schema/fimo\"\n>\n", out);
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   print_settings_xml(out, options);
-  fprintf(
-    out,
-    "<sequence-data num-sequences=\"%d\" num-residues=\"%d\"/>\n",
-    num_seqs,
-    num_residues
-  );
+  fprintf(out, "<sequence-data num-sequences=\"%d\"/>\n", num_seqs);
   fprintf(
     out,
     "<alphabet>%s</alphabet>\n",
@@ -1037,8 +1042,8 @@ int main(int argc, char *argv[]) {
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index = 0;
-  int num_seqs = 0;
-  int num_residues = 0;
+  int num_scanned_sequences = 0;
+  int num_scanned_positions = 0;
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
     MOTIF_T* motif = &(motifs[motif_index]);
@@ -1106,8 +1111,6 @@ int main(int argc, char *argv[]) {
       }
 
       // Read the FASTA file one sequence at a time.
-      num_seqs = 0;
-      num_residues = 0;
       while (
         go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE
       ) {
@@ -1144,8 +1147,6 @@ int main(int argc, char *argv[]) {
           }
         }
 
-        ++num_seqs;
-
         fimo_score_sequence(
           &options,
           reservoir,
@@ -1172,11 +1173,17 @@ int main(int argc, char *argv[]) {
 
       // Compute q-values, if requested.
       if (options.compute_qvalues) {
-        pattern_calculate_qvalues(pattern, reservoir);
+        int num_samples = get_reservoir_num_samples_retained(reservoir);
+        ARRAY_T *sampled_pvalues = allocate_array(num_samples);
+        fill_array(get_reservoir_samples(reservoir), sampled_pvalues);
+        pattern_calculate_qvalues(pattern, sampled_pvalues);
+        free_array(sampled_pvalues);
       }
+
       if (!options.text_only) {
         print_cisml_start_pattern(cisml, cisml_file, pattern);
-        int num_scanned_sequences = get_pattern_num_scanned_sequences(pattern);
+        num_scanned_sequences = get_pattern_num_scanned_sequences(pattern);
+        num_scanned_positions = get_pattern_num_scanned_elements(pattern);
         SCANNED_SEQUENCE_T **scanned_sequences
           = get_pattern_scanned_sequences(pattern);
         print_cisml_scanned_sequences(
@@ -1224,8 +1231,8 @@ int main(int argc, char *argv[]) {
       &options,
       motifs,
       num_motifs,
-      num_seqs,
-      num_residues
+      num_scanned_sequences,
+      num_scanned_positions
     );
     free_cisml(cisml);
   }

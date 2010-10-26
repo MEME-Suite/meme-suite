@@ -22,7 +22,6 @@
 #include "heap.h"
 #include "io.h"
 #include "qvalue.h"
-#include "reservoir.h"
 #include "xml-util.h"
 #include "cisml-dtd.h"
 
@@ -1043,16 +1042,6 @@ void set_pattern_is_complete(PATTERN_T *pattern) {
   // with the matched elements
   add_pattern_elements_to_scanned_seq(pattern);
 
-  if (pattern->has_all_pvalues == FALSE) {
-    if (verbosity >= NORMAL_VERBOSE) {
-      fprintf(
-        stderr,
-        "Warning: due to memory limitations, matches with p-value\n"
-        "greater than %0.3e have been discarded.\n",
-        pattern->max_pvalue_retained
-      );
-    }
-  }
 }
 
 /**********************************************************************
@@ -1347,7 +1336,7 @@ BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
 
   Gets the number of sites scanned with a cisml pattern object.
 **********************************************************************/
-long get_pattern_num_scanned_positions(PATTERN_T *pattern) {
+long get_pattern_num_scanned_elements(PATTERN_T *pattern) {
   assert(pattern != NULL);
   assert(pattern->num_scanned_positions >= 0L);
   return pattern->num_scanned_positions;
@@ -1398,7 +1387,6 @@ BOOLEAN_T add_pattern_matched_element(
     return FALSE;
   }
 
-  ++pattern->num_scanned_positions;
   assert(pattern->num_scanned_positions >= 0L);
   if (element->pvalue > pattern->max_pvalue_retained) {
     // Don't add the matched element if its pvalue is less
@@ -1950,6 +1938,7 @@ void add_scanned_sequence_matched_element(
 void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence) {
   assert(sequence != NULL);
   sequence->num_scanned_positions++;
+  sequence->parent_pattern->num_scanned_positions++;
 }
 
 /**********************************************************************
@@ -3290,52 +3279,44 @@ void sort_matched_elements(
  * Calculate the q-values corresponding from the the p-values of the
  * matched elements.
  *************************************************************************/
-void pattern_calculate_qvalues(
-  PATTERN_T *pattern,
-  RESERVOIR_SAMPLER_T *reservoir
-) {
+void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
 
   assert(pattern != NULL);
   assert(pattern->is_complete == TRUE);
 
   int num_stored_matches = get_pattern_num_stored_matches(pattern);
-  long num_scanned_positions = get_pattern_num_scanned_positions(pattern);
+  long num_scanned_positions = get_pattern_num_scanned_elements(pattern);
+  fprintf(stderr, "Num stored matches %d\n", num_stored_matches);
+  fprintf(stderr, "Num scanned positions %ld\n", num_scanned_positions);
 
   // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
-    int num_samples_retained = get_reservoir_num_samples_retained(reservoir);
-    fprintf(
-	    stderr,
-	    "Computing q-values (%d sampled p-values, %ld total p-values).\n",
-	    num_samples_retained,
-	    num_scanned_positions
-	  );
+    fprintf(stderr, "Computing q-values.\n");
   }
 
   if (num_stored_matches) {
 
     // Extract the p-values into an array.
-    ARRAY_T* pvalues = allocate_array(num_stored_matches);
     int i_element = 0;
+    ARRAY_T* pvalues = allocate_array(num_stored_matches);
     MATCHED_ELEMENT_T *element = NULL;
     for (i_element = 0; i_element < num_stored_matches; i_element++) {
       element = pattern->elements[i_element];
       set_array_item(i_element, element->pvalue, pvalues);
     }
 
-    //  We can only calculate pi0 if we have all p-values.
-    BOOLEAN_T use_pi0 = get_pattern_has_all_pvalues(pattern);
     // Convert them to q-values.
     compute_qvalues(
       FALSE, // Don't stop with FDR
-      use_pi0,
+      TRUE, // Try to esimate pi0
       NULL, // Don't store pi-zero in a file.
       NUM_BOOTSTRAPS,
       NUM_BOOTSTRAP_SAMPLES,
       NUM_LAMBDA,
       MAX_LAMBDA,
       num_scanned_positions,
-      pvalues
+      pvalues,
+      sampled_pvalues
     );
 
     // Update the matched elements with the q-values.
