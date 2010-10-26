@@ -1387,7 +1387,6 @@ BOOLEAN_T add_pattern_matched_element(
     return FALSE;
   }
 
-  assert(pattern->num_scanned_positions >= 0L);
   if (element->pvalue > pattern->max_pvalue_retained) {
     // Don't add the matched element if its pvalue is less
     // significant then pvalues we've already thrown away.
