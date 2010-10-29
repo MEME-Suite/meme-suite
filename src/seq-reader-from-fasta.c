@@ -295,7 +295,7 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
     }
     else {
       // Fill in another a character in the block
-      raw_seq[num_read] = c;
+      raw_seq[num_read] = toupper(c);
       ++num_read;
       if (num_read == block_size) {
         // block is full
