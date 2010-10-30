@@ -175,7 +175,7 @@ START_TEST(test_qvalue) {
 				    pvalues);
 
   fprintf(stderr, "pi_zero=%g\n", pi_zero);
-  fail_if(!almost_equal(pi_zero, 0.830105, 0.00001));
+  fail_if(!almost_equal(pi_zero, 0.821918, 0.00001));
   free_array(pvalues);
 
   ARRAY_T* observed_scores = allocate_array(5);
@@ -203,19 +203,19 @@ START_TEST(test_qvalue) {
   print_array(observed_scores, 6, 3, TRUE, stderr);
 
   fail_if(!almost_equal(get_array_item(0, observed_scores),
-			10.0 / 11.0,
+			1.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(1, observed_scores),
-			6.0 / 11.0,
+			3.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(2, observed_scores),
 			6.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(3, observed_scores),
-			3.0 / 11.0,
+			6.0 / 11.0,
 			0.000001));
   fail_if(!almost_equal(get_array_item(4, observed_scores),
-			1.0 / 11.0,
+			10.0 / 11.0,
 			0.000001));
 
   free_array(observed_scores);
