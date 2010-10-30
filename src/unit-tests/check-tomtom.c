@@ -66,11 +66,13 @@ int new_tomtom_motif(MOTIF_T* a_motif, char * id, int length,
   // Free any existing freq. matrix.
   free_matrix(a_motif->freqs);
   a_motif->freqs = allocate_matrix(1, 4);
-
   set_matrix_cell(0, 0, a_freq, a_motif->freqs);
   set_matrix_cell(0, 1, c_freq, a_motif->freqs);
   set_matrix_cell(0, 2, g_freq, a_motif->freqs);
   set_matrix_cell(0, 3, t_freq, a_motif->freqs);
+
+  a_motif->scores = NULL;
+  a_motif->url = NULL;
 
   return 0;
 }

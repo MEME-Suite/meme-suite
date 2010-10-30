@@ -315,10 +315,9 @@ START_TEST(test_matched_element) {
   raw_seq[2] = 'G';
   raw_seq[3] = 'T';
   raw_seq[4] = 0;
-  set_scanned_sequence_raw_seq(scanned_sequence, raw_seq);
-  set_scanned_sequence_length(scanned_sequence, 4);
   MATCHED_ELEMENT_T *element = 
     allocate_matched_element(1, 4, scanned_sequence);
+  set_matched_element_sequence(element, raw_seq);
   fail_if(element == NULL);
   int start = get_matched_element_start(element);
   fail_if(start != 1);
@@ -330,7 +329,7 @@ START_TEST(test_matched_element) {
   fail_if(has_pvalue != FALSE);
   char *clusterid = get_matched_element_clusterid(element);
   fail_if(clusterid != NULL);
-  char *sequence = get_matched_element_sequence(element);
+  const char *sequence = get_matched_element_sequence(element);
   fail_if(strcmp(sequence, "ACGT") != 0);
 
   // Test round trip for matched_element.pvalue
@@ -339,7 +338,6 @@ START_TEST(test_matched_element) {
   fail_if(has_pvalue != TRUE);
   double pvalue = get_matched_element_pvalue(element);
   fail_if(pvalue != 0.85);
-  clear_matched_element_pvalue(element);
   has_pvalue = has_matched_element_pvalue(element);
   fail_if(has_pvalue != FALSE);
 
@@ -349,7 +347,6 @@ START_TEST(test_matched_element) {
   fail_if(has_score != TRUE);
   double score = get_matched_element_score(element);
   fail_if(score != 1.85);
-  clear_matched_element_score(element);
   has_score = has_matched_element_score(element);
   fail_if(has_score != FALSE);
 
@@ -575,9 +572,9 @@ START_TEST(test_cisml_readwrite) {
 	  print_cisml(
       fp, 
       cisml, 
-      FALSE, /* Don't print header */
+      TRUE, /* Don't print header */
       NULL,  /* No stylesheet used */ 
-      TRUE   /* Print namespace */
+      FALSE   /* Print namespace */
     );
 	  fail_if(fclose(fp));
 	  free_cisml(cisml);
@@ -695,7 +692,7 @@ START_TEST(test_cisml_readwrite) {
     	    	  fail_if(pvalue != i*j*k+1);
     	    	  char* r_cluster = get_matched_element_clusterid(matches[k]);
     	    	  fail_if(strcmp(r_cluster, cluster) != 0);
-    	    	  char* r_sequence = get_matched_element_sequence(matches[k]);
+    	    	  const char* r_sequence = get_matched_element_sequence(matches[k]);
     	    	  fail_if(strcmp(r_sequence, sequence) != 0);
     	      }
           }

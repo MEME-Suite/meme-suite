@@ -33,7 +33,9 @@ START_TEST(test_qvalue) {
 		  NUM_LAMBDA,
 		  MAX_LAMBDA,
 		  3, // total_values
-		  pvalues);
+		  pvalues,
+      NULL // No sampled pvalues
+    );
   // 0.01 * 3 / 1 = 0.03
   fail_if(!(almost_equal(get_array_item(0, pvalues), 0.03, SLOP)));
   // 0.10 * 3 / 2 = 0.15
@@ -46,14 +48,16 @@ START_TEST(test_qvalue) {
   set_array_item(1, 0.03, pvalues);
   set_array_item(2, 0.04, pvalues);
   compute_qvalues(FALSE, // Don't stop after FDR.
-		  FALSE, // use_pi_zero
-		  FALSE, // Don't store pi-zero in a file.
-		  NUM_BOOTSTRAPS,
-		  NUM_BOOTSTRAP_SAMPLES,
-		  NUM_LAMBDA,
-		  MAX_LAMBDA,
-		  3, // total_values
-		  pvalues);
+		FALSE, // use_pi_zero
+		FALSE, // Don't store pi-zero in a file.
+		NUM_BOOTSTRAPS,
+		NUM_BOOTSTRAP_SAMPLES,
+		NUM_LAMBDA,
+		MAX_LAMBDA,
+		3, // total_values
+		pvalues,
+    NULL // No sampled pvalues
+  );
   fail_if(get_array_item(0, pvalues) != 0.04); // 0.02 * 3 / 1 = 0.06  -> 0.04
   fail_if(get_array_item(1, pvalues) != 0.04); // 0.03 * 3 / 2 = 0.045 -> 0.04
   fail_if(get_array_item(2, pvalues) != 0.04); // 0.04 * 3 / 3 = 0.04  -> 0.04

@@ -32,12 +32,16 @@ MOTIF_T* new_motif
   a_motif = mymalloc(sizeof(MOTIF_T));
 
   // Free any existing freq. matrix.
-  free_matrix(a_motif->freqs);
+  if (a_motif->freqs == NULL) {
+    free_matrix(a_motif->freqs);
+  }
 
   // Store the given matrix.
   a_motif->length = get_num_rows(frequencies);
   a_motif->alph_size = get_num_cols(frequencies);
   a_motif->freqs = duplicate_matrix(frequencies);
+  a_motif->scores = NULL;
+  a_motif->url = NULL;
 
   return(a_motif);
 }

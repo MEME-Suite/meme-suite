@@ -17,6 +17,7 @@
 # These are the source files containing the MEME Suite unit tests.
 SRC = \
   metameme-unit-tests.c \
+  check-array.c \
   check-cisml.c \
   check-gomo.c \
   check-clustalw-io.c \

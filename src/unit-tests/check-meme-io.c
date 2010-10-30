@@ -133,8 +133,7 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
   char* meme_filename = "crp0.meme.4.4.0.html";
   char* bg_filename = "motif-file";
   int num_motifs = 0;
-  MOTIF_T motifs[MAX_MOTIFS];
-  STRING_LIST_T* motif_occurrences = NULL;
+  MOTIF_T motifs[2 * MAX_MOTIFS];
   BOOLEAN_T has_reverse_strand = FALSE;
   ARRAY_T* background = NULL;
 
@@ -145,7 +144,7 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
     REQUIRE_PSPM,
     &num_motifs,
     motifs,
-    &motif_occurrences,
+    NULL, /* motif occurrences not used */
     &has_reverse_strand,
     &background
   );
@@ -163,8 +162,6 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
   fail_if(motifs[0].num_sites != 16);
   fail_if(motifs[1].num_sites != 16);
   fail_if(motifs[2].num_sites != 16);
-  fail_if(motif_occurrences == NULL);
-  fail_if(get_num_strings(motif_occurrences) != 16);
   fail_if(has_reverse_strand != TRUE);
   fail_if(fabs(get_array_item(0, background) - 0.300) > epsilon);
   fail_if(fabs(get_array_item(1, background) - 0.200) > epsilon);
@@ -175,7 +172,6 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
     free_motif(&(motifs[i]));
   }
   free_array(background);
-  free_string_list(motif_occurrences);
 }
 END_TEST
 
