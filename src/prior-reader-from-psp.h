@@ -11,6 +11,7 @@
  * prior-block-reader for plain text PSP files originally support by MEME.
  *****************************************************************************/
 
+#include "array.h"
 #include "data-block.h"
 #include "data-block-reader.h"
 

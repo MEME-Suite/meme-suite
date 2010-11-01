@@ -22,11 +22,11 @@ START_TEST(test_psp_reader) {
   char *sequence = NULL;
   fail_if((result = go_to_next_sequence_in_data_block_reader(reader)) != TRUE);
   fail_if(get_seq_name_from_data_block_reader(reader, &sequence) != TRUE); 
-  fail_if(strcmp(sequence, "nopeak 4 scaledmin = 0.1 scaledmax = 0.9") != 0);
+  fail_if(strcmp(sequence, "nopeak") != 0);
   fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
   int count = get_num_read_from_data_block(data_block);
   printf("count = %d\n", count);
-  fail_if(count != 5);
+  fail_if(count != 1);
   double *prior = get_prior_from_data_block(data_block);
   fail_if(prior == NULL);
   int data_index = 0;
@@ -36,10 +36,10 @@ START_TEST(test_psp_reader) {
   free(sequence);
   fail_if((result = go_to_next_sequence_in_data_block_reader(reader)) != TRUE);
   fail_if(get_seq_name_from_data_block_reader(reader, &sequence) != TRUE); 
-  fail_if(strcmp(sequence, "peak 4 scaledmin = 0.1 scaledmax = 0.9") != 0);
+  fail_if(strcmp(sequence, "peak") != 0);
   fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
   count = get_num_read_from_data_block(data_block);
-  fail_if(count != 5);
+  fail_if(count != 1);
   prior = get_prior_from_data_block(data_block);
   fail_if(prior == NULL);
   data_index = 0;

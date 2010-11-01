@@ -329,13 +329,16 @@ DATA_BLOCK_READER_T *create_seq_block_reader_from_fasta(char *filename) {
   strncpy(fasta_reader->filename, filename, filename_len);
   fasta_reader->sequence_header = NULL;
   fasta_reader->sequence_header_len = 0;
-  fasta_reader->fasta_file = fopen(fasta_reader->filename, "r");
-  if (fasta_reader->fasta_file == NULL) {
-    die(
-      "Unable to open file: %s.\nError message: %s.\n", 
-      fasta_reader->filename, 
-      strerror(errno)
-    );
+  if (
+    open_file(
+      filename, 
+      "r", 
+      TRUE, 
+      "FASTA", 
+      "sequences", 
+      &(fasta_reader->fasta_file
+    )) == FALSE) {
+    die("Couldn't open the file %s.\n", filename);
   }
   fasta_reader->current_position = 0;
 

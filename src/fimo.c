@@ -968,6 +968,11 @@ int main(int argc, char *argv[]) {
     psp_reader = create_data_block_reader_from_psp(options.psp_filename);
   }
 
+  ARRAY_T *prior_dist = NULL;
+  if (options.prior_distribution_filename) {
+    prior_dist = read_array_from_file(options.prior_distribution_filename);
+  }
+
   // If motifs use protein alphabet we will not scan both strands
   ALPH_T alphabet_type = which_alphabet();
   if (alphabet_type == PROTEIN_ALPH) {
