@@ -36,10 +36,13 @@ START_TEST(test_seq_reader) {
   seq = get_sequence_from_data_block(data_block);
   fail_if(seq == NULL);
   fail_if(seq[0] != 'A');
+  free(seq);
   free(seq_name);
+  free_data_block(data_block);
   fail_if((result = go_to_next_sequence_in_data_block_reader(reader)) != TRUE);
   fail_if(get_seq_name_from_data_block_reader(reader, &seq_name) != TRUE); 
   fail_if(strcmp(seq_name, "ara") != 0);
+  data_block = create_sequence_block(5);
   fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
   count = get_num_read_from_data_block(data_block);
   fail_if(count != 5);
@@ -53,9 +56,10 @@ START_TEST(test_seq_reader) {
   fail_if(seq == NULL);
   fail_if(seq[0] != 'A');
   result = close_data_block_reader(reader);
+  free(seq);
+  free(seq_name);
   free_data_block(data_block);
   free_data_block_reader(reader);
-  free(seq_name);
 }
 END_TEST
 
