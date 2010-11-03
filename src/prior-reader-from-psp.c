@@ -306,21 +306,23 @@ BOOLEAN_T get_next_data_block_from_psp_data_block_reader(
 
     buffer[buffer_index] = '\0';
 
-    // The buffer now contains a string represnting the prior.
-    // Convert it to a double.
-    char *end_ptr = NULL;
-    double prior = strtod(buffer, &end_ptr);
-    if (end_ptr == buffer 
-        || *end_ptr != '\0' 
-        || prior < 0.0L 
-        || prior > 1.0L
-    ) {
-      die("File %s contains invalid prior value: %s\n", psp_reader->filename, buffer);
+    // If the buffer is not empty, it should contain a string
+    // representing the prior. Convert it to a double.
+    if (buffer_index != 0) {
+      char *end_ptr = NULL;
+      double prior = strtod(buffer, &end_ptr);
+      if (end_ptr == buffer 
+          || *end_ptr != '\0' 
+          || prior < 0.0L 
+          || prior > 1.0L
+      ) {
+        die("File %s contains invalid prior value: %s\n", psp_reader->filename, buffer);
+      }
+      *output_prior = prior;
+      num_read = 1;
+      ++psp_reader->current_position;
+      result = TRUE;
     }
-    *output_prior = prior;
-    num_read = 1;
-    ++psp_reader->current_position;
-    result = TRUE;
 
   }
 
