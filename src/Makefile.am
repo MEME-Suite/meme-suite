@@ -38,6 +38,7 @@ PROGS = \
 	clustalw-io \
 	clustalw2fasta \
 	clustalw2phylip \
+  compute-dist \
 	draw-mhmm \
 	fasta-io \
 	fimo \
@@ -177,6 +178,10 @@ clustalw2fasta_SOURCES = clustalw2fasta.c
 clustalw2phylip_CFLAGS = $(AM_CFLAGS)
 clustalw2phylip_LDADD = libcommon.la
 clustalw2phylip_SOURCES = clustalw2phylip.c
+
+compute_dist_CFLAGS = $(AM_CFLAGS)
+compute_dist_LDADD = libcommon.la
+compute_dist_SOURCES = compute-dist.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 draw_mhmm_LDADD = libcommon.la
