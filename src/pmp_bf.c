@@ -356,7 +356,11 @@ int main(int argc, char *argv[]) {
 
     // under position-dependent background (motif) model
     PSSM_T* pssm_pos_dep = build_matrix_pssm(pssm_matrix, alignment_col_freqs, range);
-    get_pv_lookup_pos_dep(pssm_pos_dep, pos_dep_bkg);
+    get_pv_lookup_pos_dep(
+      pssm_pos_dep, 
+      pos_dep_bkg, 
+      NULL // no priors used
+    );
 
     // print FP and FN distributions
     int num_items = get_pssm_pv_length(pssm_pos_dep);

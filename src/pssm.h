@@ -89,9 +89,17 @@ void scale_pssm(
   int range 			 // The desired range. (IN) 
 );
 
+void scale_prior_dist(
+  ARRAY_T *priors, // Distribution of priors (IN/OUT)
+  int range,			 // The desired range. (IN) 
+  double scale,    // The desired scale. (IN)
+  double offset    // The desired offset. (IN)
+);
+
 void get_pv_lookup_pos_dep(
-  PSSM_T* pssm,			// The PSSM.
-  MATRIX_T* background_matrix 	// The background model PSSM matrix.
+  PSSM_T* pssm,			           // The PSSM.
+  MATRIX_T* background_matrix, // The background model PSSM matrix.
+  ARRAY_T* scaled_prior_dist    // Scaled distribution of priors.
 );
 
 void get_pv_lookup(

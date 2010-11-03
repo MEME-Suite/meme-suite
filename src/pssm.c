@@ -376,6 +376,45 @@ void scale_pssm(
 } // scale_pssm
 
 /**************************************************************************
+*	scale_prior_dist
+*
+*	Scale and round the distribution of priors in an ARRAY_T so that the 
+*	values are in the range [0..(w+1)*range].
+*
+*	Scaling is done in place, modifying the array passed in.
+*
+**************************************************************************/
+void scale_prior_dist(
+  ARRAY_T *prior_dist, // Distribution of priors (IN/OUT)
+  int range,			     // The desired range. (IN) 
+  double scale,
+  double offset
+) {
+
+  if (prior_dist == NULL) {
+    return;
+  }
+
+  int len = get_array_length(prior_dist);
+  // FIXME CEG: need to support cases where length
+  // of prior dist. does not match range.
+  myassert(
+    TRUE,
+    range == len, 
+    "Prior dist. size differs from range.\n"
+  );
+  int prior_index = 0;
+  for (prior_index = 0; prior_index < len; ++prior_index) {
+    double value = get_array_item(prior_index, prior_dist);
+    set_array_item(
+      prior_index, 
+      raw_to_scaled(value, range, scale, offset),
+      prior_dist
+    );
+  }
+}
+
+/**************************************************************************
 *
 *	get_pdf_table
 *
@@ -391,8 +430,9 @@ void scale_pssm(
 *
 **************************************************************************/
 static ARRAY_T* get_pdf_table(
-  PSSM_T* pssm,				// The PSSM.
-  MATRIX_T* background_matrix		// Background model PSSM matrix.
+  PSSM_T* pssm,				         // The PSSM.
+  MATRIX_T* background_matrix, // Background model PSSM matrix.
+  ARRAY_T* scaled_prior_dist   // Scaled distribution of priors.
 )
 {
   int i, j, k;
@@ -476,7 +516,7 @@ void get_pv_lookup(
   MATRIX_T* background_matrix = allocate_matrix(0, get_array_length(background));
   for (i=0; i<w; i++) grow_matrix(background, background_matrix);
 
-  get_pv_lookup_pos_dep(pssm, background_matrix);
+  get_pv_lookup_pos_dep(pssm, background_matrix, scaled_prior_dist);
 
   free_matrix(background_matrix);
 } // get_pv_lookup
@@ -499,8 +539,9 @@ void get_pv_lookup(
 *
 **************************************************************************/
 void get_pv_lookup_pos_dep(
-  PSSM_T* pssm,			// The PSSM.
-  MATRIX_T* background_matrix  	// The background model PSSM matrix.
+  PSSM_T* pssm,			           // The PSSM.
+  MATRIX_T* background_matrix, // The background model PSSM matrix.
+  ARRAY_T* scaled_prior_dist   // Scaled distribution of priors.
 )
 {
   int i;
@@ -512,7 +553,7 @@ void get_pv_lookup_pos_dep(
   if (pssm->pv != NULL) { free_array(pssm->pv); }
 
   // Get the pdf.
-  ARRAY_T* pv = pssm->pv = get_pdf_table(pssm, background_matrix);
+  ARRAY_T* pv = pssm->pv = get_pdf_table(pssm, background_matrix, scaled_prior_dist);
 
   // Get 1-cdf from the pdf.
   for (i=size-2; i>=0; i--) {
@@ -869,20 +910,7 @@ PSSM_T* build_motif_pssm(
   
   // Scale the pssm and set the scale and offset in the PSSM object.
   scale_pssm(pssm, prior_dist, alpha, range);  
-
-  if (prior_dist != NULL) {
-    // Scale prior distribution
-    int len = get_array_length(prior_dist);
-    int prior_index = 0;
-    for (prior_index = 0; prior_index < len; ++prior_index) {
-      double value = get_array_item(prior_index, prior_dist);
-      set_array_item(
-        prior_index, 
-        raw_to_scaled(value, range, pssm->scale, pssm->offset),
-        prior_dist
-      );
-    }
-  }
+  scale_prior_dist(prior_dist, range, pssm->scale, pssm->offset);
 
   // Get the p-value lookup table for the scaled, log version of the PSSM. 
   if (num_gc_bins <= 1) {			// not using GC binning
