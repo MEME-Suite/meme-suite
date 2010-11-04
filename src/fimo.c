@@ -154,7 +154,7 @@ static void process_command_line(
     {"output-qthresh", REQUIRED_VALUE},
     {"no-qvalue", NO_VALUE},
     {"psp", REQUIRED_VALUE},
-    {"prior-distr", REQUIRED_VALUE},
+    {"prior-dist", REQUIRED_VALUE},
     {"text", NO_VALUE},
     {"verbosity", REQUIRED_VALUE},
     {"pval-lookup", REQUIRED_VALUE} // This option is hidden from users.
@@ -179,7 +179,7 @@ static void process_command_line(
     "     --output-qthresh <float> (default 1.0)\n"
     "     --no-qvalue\n"
     "     --psp <PSP filename> (default none)\n"
-    "     --prior-distr <PSP distribution filename> (default none)\n"
+    "     --prior-dist <PSP distribution filename> (default none)\n"
     "     --text\n"
     "     --verbosity [1|2|3|4] (default 2)\n"
     "\n"
@@ -245,7 +245,7 @@ static void process_command_line(
     else if (strcmp(option_name, "psp") == 0){
       options->psp_filename = option_value;
     }
-    else if (strcmp(option_name, "priors-distr") == 0){
+    else if (strcmp(option_name, "prior-dist") == 0){
       options->prior_distribution_filename = option_value;
     }
     else if (strcmp(option_name, "max-seq-length") == 0) {

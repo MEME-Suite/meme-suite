@@ -408,7 +408,7 @@ void scale_prior_dist(
     double value = get_array_item(prior_index, prior_dist);
     set_array_item(
       prior_index, 
-      raw_to_scaled(value, range, scale, offset),
+      raw_to_scaled(my_log2(value), range, scale, 0.0L),
       prior_dist
     );
   }
@@ -456,6 +456,13 @@ static ARRAY_T* get_pdf_table(
 
   init_array(0, pdf_new);
   set_array_item(0, 1, pdf_new);		// Prob(0)
+
+  if (scaled_prior_dist != NULL) {
+    for (k=0; k<=range; k++) {
+      double prob = get_array_item(k, scaled_prior_dist);
+      set_array_item(k, prob, pdf_new);
+    }
+  }
 
   // Compute the pdf recursively.
   for (i=0; i<w; i++) {
