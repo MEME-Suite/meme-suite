@@ -282,7 +282,7 @@ double get_min_lo_prior(ARRAY_T *priors_dist, double alpha) {
   int i;
   for (i = 0; i < len; ++i) {
     if (get_array_item(i, priors_dist) > 0.0L) {
-      double min_prior = (double) i / len;
+      double min_prior = (double) (i + 0.5) / len;
       return my_log2((alpha * min_prior) / (1 - alpha * min_prior));
     }
   }
@@ -301,7 +301,7 @@ double get_max_lo_prior(ARRAY_T *priors_dist, double alpha) {
   int i;
   for (i = len - 1; i >= 0; --i) {
     if (get_array_item(i, priors_dist) > 0.0L) {
-      double max_prior = (double) i / len;
+      double max_prior = (double) (i + 0.5) / len;
       return my_log2((alpha * max_prior) / (1 - alpha * max_prior));
     }
   }
@@ -376,42 +376,41 @@ void scale_pssm(
 } // scale_pssm
 
 /**************************************************************************
-*	scale_prior_dist
+*	get_scale_prior_dist
 *
-*	Scale and round the distribution of priors in an ARRAY_T so that the 
-*	values are in the range [0..(w+1)*range].
+*	Takes the log2 of the priors and scales and rounds them to be
+*	in the range [0..(w+1)*range].
 *
-*	Scaling is done in place, modifying the array passed in.
-*
+*	
+* Returns a new array containing the scaled priors
 **************************************************************************/
-void scale_prior_dist(
+ARRAY_T  *get_scaled_prior_dist(
   ARRAY_T *prior_dist, // Distribution of priors (IN/OUT)
-  int range,			     // The desired range. (IN) 
+  double alpha,			   
   double scale,
   double offset
 ) {
 
-  if (prior_dist == NULL) {
-    return;
-  }
+  ARRAY_T *scaled_prior_dist = NULL;
 
-  int len = get_array_length(prior_dist);
-  // FIXME CEG: need to support cases where length
-  // of prior dist. does not match range.
-  myassert(
-    TRUE,
-    range == len, 
-    "Prior dist. size differs from range.\n"
-  );
-  int prior_index = 0;
-  for (prior_index = 0; prior_index < len; ++prior_index) {
-    double value = get_array_item(prior_index, prior_dist);
-    set_array_item(
-      prior_index, 
-      raw_to_scaled(my_log2(value), range, scale, 0.0L),
-      prior_dist
-    );
+  if (prior_dist != NULL) {
+
+    int len = get_array_length(prior_dist);
+    scaled_prior_dist = allocate_array(len);
+    init_array(0.0L, scaled_prior_dist);
+    int prior_index = 0;
+    for (prior_index = 0; prior_index < len; ++prior_index) {
+      double value = get_array_item(prior_index, prior_dist);
+      double old_value = get_array_item(scaled_index, scaled_prior_dist);
+      double prior = (prior_index + 0.5) / len;
+      double log_prior = my_log2(alpha * prior / (1 - (alpha * prior)));
+      int scaled_index = raw_to_scaled(log_prior, 1, scale, offset);
+      if (value != 0.0L) {
+        set_array_item(scaled_index, value + old_value, scaled_prior_dist);
+      }
+    }
   }
+  return scaled_prior_dist;
 }
 
 /**************************************************************************
@@ -917,11 +916,22 @@ PSSM_T* build_motif_pssm(
   
   // Scale the pssm and set the scale and offset in the PSSM object.
   scale_pssm(pssm, prior_dist, alpha, range);  
-  scale_prior_dist(prior_dist, range, pssm->scale, pssm->offset);
+  ARRAY_T *scaled_prior_dist = NULL;
+  if (prior_dist != NULL) {
+    // FIXME CEG: need to support cases where length
+    // of prior dist. does not match range.
+    myassert(
+      TRUE,
+      range == get_array_length(prior_dist), 
+      "Prior dist. size differs from range.\n"
+    );
+    scaled_prior_dist 
+      = get_scaled_prior_dist(prior_dist, alpha, pssm->scale, pssm->offset);
+  }
 
   // Get the p-value lookup table for the scaled, log version of the PSSM. 
   if (num_gc_bins <= 1) {			// not using GC binning
-    get_pv_lookup(pssm, pv_bg_freqs, prior_dist);
+    get_pv_lookup(pssm, pv_bg_freqs, scaled_prior_dist);
   } else {					// using GC binning
     // create pv tables for different GC backgrounds
     assert(pssm->alphsize == 4);
@@ -938,13 +948,15 @@ PSSM_T* build_motif_pssm(
       // Extend the distribution to account for ambiguous characters.
       fill_in_ambiguous_chars(FALSE, bg);
       int min_score = i_gc_bin==0 ? 0 : pssm->min_score;
-      get_pv_lookup(pssm, bg, prior_dist);
+      get_pv_lookup(pssm, bg, scaled_prior_dist);
       pssm->gc_pv[i_gc_bin] = pssm->pv;
       pssm->min_score = min_score;		// don't let min_score change
       pssm->pv = NULL;
     }
     free_array(bg);
   }
+
+  free_array(scaled_prior_dist);
 
   // Use unscaled matrix for scoring?
   if (no_log) { 

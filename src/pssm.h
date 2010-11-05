@@ -89,7 +89,7 @@ void scale_pssm(
   int range 			 // The desired range. (IN) 
 );
 
-void scale_prior_dist(
+ARRAY_T *scale_prior_dist(
   ARRAY_T *priors, // Distribution of priors (IN/OUT)
   int range,			 // The desired range. (IN) 
   double scale,    // The desired scale. (IN)
