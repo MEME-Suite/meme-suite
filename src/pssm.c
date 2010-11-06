@@ -282,8 +282,8 @@ double get_min_lo_prior(ARRAY_T *priors_dist, double alpha) {
   int i;
   for (i = 0; i < len; ++i) {
     if (get_array_item(i, priors_dist) > 0.0L) {
-      double min_prior = (double) (i + 0.5) / len;
-      return my_log2((alpha * min_prior) / (1 - alpha * min_prior));
+      double min_prior = (((double) i) + 0.1L) / len;
+      return my_log2((alpha * min_prior) / (1.0L - alpha * min_prior));
     }
   }
   die("No priors found in prior distribution.\n");
@@ -299,10 +299,10 @@ double get_min_lo_prior(ARRAY_T *priors_dist, double alpha) {
 double get_max_lo_prior(ARRAY_T *priors_dist, double alpha) {
   int len = get_array_length(priors_dist);
   int i;
-  for (i = len - 1; i >= 0; --i) {
+  for (i = len - 1; i > 0; --i) {
     if (get_array_item(i, priors_dist) > 0.0L) {
-      double max_prior = (double) (i + 0.5) / len;
-      return my_log2((alpha * max_prior) / (1 - alpha * max_prior));
+      double max_prior = (((double) i) + 0.1L) / len;
+      return my_log2((alpha * max_prior) / (1.0L - alpha * max_prior));
     }
   }
   die("No priors found in prior distribution.\n");
@@ -379,8 +379,9 @@ void scale_pssm(
 *	get_scale_prior_dist
 *
 *	Takes the log2 of the priors and scales and rounds them to be
-*	in the range [0..(w+1)*range].
+*	in the range [0...range].
 *
+* FIXME CEG: assumes that the length of the priors array is equal to the range.
 *	
 * Returns a new array containing the scaled priors
 **************************************************************************/
@@ -401,11 +402,11 @@ ARRAY_T  *get_scaled_prior_dist(
     int prior_index = 0;
     for (prior_index = 0; prior_index < len; ++prior_index) {
       double value = get_array_item(prior_index, prior_dist);
-      double old_value = get_array_item(scaled_index, scaled_prior_dist);
-      double prior = (prior_index + 0.5) / len;
-      double log_prior = my_log2(alpha * prior / (1 - (alpha * prior)));
-      int scaled_index = raw_to_scaled(log_prior, 1, scale, offset);
-      if (value != 0.0L) {
+      double prior = (((double) prior_index) + 0.1L) / len;
+      double log_prior = my_log2(alpha * prior / (1.0L - (alpha * prior)));
+      int scaled_index = raw_to_scaled(log_prior, 1.0L, scale, offset);
+      if (scaled_index < len) {
+        double old_value = get_array_item(scaled_index, scaled_prior_dist);
         set_array_item(scaled_index, value + old_value, scaled_prior_dist);
       }
     }
@@ -1003,7 +1004,7 @@ PSSM_T* build_matrix_pssm(
 
   // Get the pv lookup table if background given.
   if (bg_freqs != NULL) {
-    get_pv_lookup(pssm, bg_freqs, NULL);
+    get_pv_lookup(pssm, bg_freqs, NULL /* no prior distribution */ );
   }
 
   return(pssm);
