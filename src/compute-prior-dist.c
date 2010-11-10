@@ -17,7 +17,7 @@
  ********************************************************************/
 int main(int argc, char *argv[]) {
 
-  char *usage = "compute-prior-dist num-bins psp-file";
+  char *usage = "compute-prior-dist <num-bins> <psp-file>";
 
   if (argc != 3) {
     fprintf(stderr, "Usage: %s\n", usage);

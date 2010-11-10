@@ -282,7 +282,7 @@ double get_min_lo_prior(ARRAY_T *priors_dist, double alpha) {
   int i;
   for (i = 0; i < len; ++i) {
     if (get_array_item(i, priors_dist) > 0.0L) {
-      double min_prior = (((double) i) + 0.1L) / len;
+      double min_prior = (((double) i) + 0.5L) / len;
       return my_log2((alpha * min_prior) / (1.0L - alpha * min_prior));
     }
   }
@@ -299,9 +299,9 @@ double get_min_lo_prior(ARRAY_T *priors_dist, double alpha) {
 double get_max_lo_prior(ARRAY_T *priors_dist, double alpha) {
   int len = get_array_length(priors_dist);
   int i;
-  for (i = len - 1; i > 0; --i) {
+  for (i = len - 1; i >= 0; --i) {
     if (get_array_item(i, priors_dist) > 0.0L) {
-      double max_prior = (((double) i) + 0.1L) / len;
+      double max_prior = (((double) i) + 0.5L) / len;
       return my_log2((alpha * max_prior) / (1.0L - alpha * max_prior));
     }
   }
@@ -402,7 +402,7 @@ ARRAY_T  *get_scaled_prior_dist(
     int prior_index = 0;
     for (prior_index = 0; prior_index < len; ++prior_index) {
       double value = get_array_item(prior_index, prior_dist);
-      double prior = (((double) prior_index) + 0.1L) / len;
+      double prior = (((double) prior_index) + 0.5L) / len;
       double log_prior = my_log2(alpha * prior / (1.0L - (alpha * prior)));
       int scaled_index = raw_to_scaled(log_prior, 1.0L, scale, offset);
       if (scaled_index < len) {
@@ -451,6 +451,10 @@ static ARRAY_T* get_pdf_table(
   }
   int range = pssm->range;	// Maximum score in PSSM.
   int size = w*range+1;
+  if (scaled_prior_dist != NULL) {
+    // Having priors expands the range of possible scores
+    size += range;
+  }
   ARRAY_T* pdf_old = allocate_array(size);
   ARRAY_T* pdf_new = allocate_array(size);
 
@@ -466,7 +470,14 @@ static ARRAY_T* get_pdf_table(
 
   // Compute the pdf recursively.
   for (i=0; i<w; i++) {
-    int max = i * range;
+    int max;
+    if (scaled_prior_dist == NULL) {
+      max = i * range;
+    }
+    else {
+      // Having priors expands the range of possible scores
+      max = (i + 1) * range;
+    }
     // get position dependent background model
     ARRAY_T* background = get_matrix_row(i, background_matrix);
     SWAP(ARRAY_T*, pdf_new, pdf_old)

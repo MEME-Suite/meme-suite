@@ -320,7 +320,7 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
 
 }
 
-DATA_BLOCK_READER_T *create_seq_block_reader_from_fasta(char *filename) {
+DATA_BLOCK_READER_T *create_seq_block_reader_from_fasta(const char *filename) {
   FASTA_DATA_BLOCK_READER_T *fasta_reader = mm_malloc(sizeof(FASTA_DATA_BLOCK_READER_T) * 1);
   fasta_reader->at_start_of_line = TRUE;
   int filename_len = strlen(filename) + 1;

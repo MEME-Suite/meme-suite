@@ -14,6 +14,6 @@
 #include "data-block.h"
 #include "data-block-reader.h"
 
-DATA_BLOCK_READER_T *create_seq_block_reader_from_fasta(char *filenae);
+DATA_BLOCK_READER_T *create_seq_block_reader_from_fasta(const char *filenae);
 
 #endif
