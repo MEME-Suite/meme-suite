@@ -3,7 +3,7 @@
 
 /******************************************************************************
  * FILE: data-block.h
- * AUTHOR: Charles Grant and Bill Noble
+ * AUTHOR: Charles Grant, Bill Noble, and Tim Bailey
  * CREATION DATE: 2010-09-16
  * COPYRIGHT: 2010 UW
  * 
@@ -53,7 +53,7 @@ int get_block_size_from_data_block(DATA_BLOCK_T *data_block);
 int get_num_read_from_data_block(DATA_BLOCK_T *data_block);
 
 /******************************************************************************
- * This function the number of data items read in the last read
+ * This function setsthe number of data items read in the last read
  *****************************************************************************/
 void set_num_read_for_data_block(DATA_BLOCK_T *data_block, int num_read);
 
