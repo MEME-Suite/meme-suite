@@ -406,21 +406,23 @@ static inline BOOLEAN_T score_motif_site(
 
   if (scorable_site == TRUE) {
 
+    int w = pssm->w;
+    *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+
     if (prior != NULL) {
+      ++w; // prior increases with of table by 1
       double prior_log_odds = (options->alpha) * (*prior);
       prior_log_odds = my_log2(prior_log_odds / (1.0L - prior_log_odds));
-      double scaled_prior_log_odds 
-        = raw_to_scaled(prior_log_odds, 1.0L, pssm->scale, pssm->offset);
-      scaled_log_odds += scaled_prior_log_odds;
+      *score += prior_log_odds;
+      scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
     }
 
     // Handle scores that are out of range
     if ((int) scaled_log_odds >= get_array_length(pv_lookup)) {
       scaled_log_odds = (float)(get_array_length(pv_lookup) - 1);
+      *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
     }
-
     *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
-    *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
 
   }
 
