@@ -21,7 +21,8 @@
 #define DNA0 "ACGT"                             /* minimal DNA alphabet */
 #define DNAB "ABCDGHKMNRSTUVWY*-"               /* BLAST DNA alphabet */
 #define PROTEIN0 "ACDEFGHIKLMNPQRSTVWY"         /* minimal protein alphabet */
-#define PROTEINB "ABCDEFGHIKLMNPQRSTUVWXYZ*-"   /* BLAST PROTEIN alphabet */
+//#define PROTEINB "ABCDEFGHIKLMNPQRSTUVWXYZ*-"   /* BLAST PROTEIN alphabet */
+#define PROTEINB "ABCDEFGHIJKLMNOPQRSTUVWXYZ*-"   /* BLAST PROTEIN alphabet */
 
 /*
   alphabet substitutions 
@@ -60,16 +61,18 @@
     "G",        /* G */
     "H",        /* H */
     "I",        /* I */
+    "IL",       /* J */
     "K",        /* K */
     "L",        /* L */
     "M",        /* M */
     "N",        /* N */
+    PROTEIN0,   /* O pyrrolysine */
     "P",        /* P */
     "Q",        /* Q */
     "R",        /* R */
     "S",        /* S */
     "T",        /* T */
-    PROTEIN0,   /* U */
+    PROTEIN0,   /* U selenocysteine */
     "V",        /* V */
     "W",        /* W */
     PROTEIN0,   /* X */
