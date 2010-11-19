@@ -391,6 +391,11 @@
                           <xsl:value-of select="$target/@id"/>
                         </xsl:otherwise>
                       </xsl:choose>
+                      <xsl:choose>
+                        <xsl:when test="$target/@alt">
+                          (<xsl:value-of select="$target/@alt"/>)
+                        </xsl:when>
+                      </xsl:choose>
                     </a>
                     <xsl:if test="position() != last() and position() != $nmatch">
                       <xsl:text>, </xsl:text>
