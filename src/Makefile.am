@@ -126,6 +126,7 @@ libcommon_la_SOURCES = \
   data-block.c \
   data-block-reader.c \
   prior-reader-from-psp.c \
+  psp-dist.c \
   pssm.c \
   pssm-distr.c \
   qvalue.c \
@@ -538,6 +539,7 @@ EXTRA_DIST = \
 	partition.h \
 	prior.h \
 	projrel.h \
+  psp-dist.h \
   data-blocks.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
