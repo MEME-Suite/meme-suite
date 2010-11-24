@@ -259,13 +259,7 @@ void read_array
  * Read an array of unknown length from a file.
  * Caller is resposbile for freeing array.
  ***********************************************************************/
-ARRAY_T *read_array_from_file(char* filename);
-
-/***********************************************************************
- * Read an array of unknown length from a file.
- * Caller is resposbile for freeing array.
- ***********************************************************************/
-ARRAY_T *read_array_from_file(char* filename);
+ARRAY_T *read_array_from_file(const char* filename);
 
 /***********************************************************************
  * Write an array to a file.

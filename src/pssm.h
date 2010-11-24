@@ -5,6 +5,7 @@
 typedef struct pssm PSSM_T;
 
 #include "mhmm-state.h"
+#include "prior-dist.h"
 
 //
 // Range of integral score values for a PSSM column.
@@ -83,10 +84,10 @@ void compute_motif_score_matrix
    MATRIX_T** motif_score_matrix);
 
 void scale_pssm(
-  PSSM_T *pssm,		 // The PSSM. (IN/OUT)
-  ARRAY_T *priors, // Distribution of priors (IN)
-  double alpha,    // Fraction of all TFBS that are the TFBS of interest
-  int range 			 // The desired range. (IN) 
+  PSSM_T *pssm,		          // The PSSM. (IN/OUT)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (IN)
+  double alpha,             // Fraction of all TFBS that are the TFBS of interest
+  int range 			          // The desired range. (IN) 
 );
 
 ARRAY_T *scale_prior_dist(
@@ -119,16 +120,16 @@ double get_scaled_pssm_score(
 );
 
 PSSM_T* build_motif_pssm(
-  MOTIF_T* motif,	      // motif frequencies p_ia (IN)
-  ARRAY_T* bg_freqs,	  // background frequencies b_a for pssm (IN)
-  ARRAY_T* pv_bg_freqs,	// background frequencies b_a for p-values (IN)
-  ARRAY_T* prior_dist,  // Distribution of priors. May be NULL (IN)
-  double alpha,         // Scale factor for non-specific priors. 
-                        // Unused if prior_dist is NULL.
-  int range,		        // range of scaled scores is [0..w*range]
-  int num_gc_bins,	    // create pv tables for this number of GC bins
-			                  // instead of using the pv_bg_freqs
-  BOOLEAN_T no_log  	  // make likelihood ratio pssm
+  MOTIF_T* motif,	           // motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs,	       // background frequencies b_a for pssm (IN)
+  ARRAY_T* pv_bg_freqs,	     // background frequencies b_a for p-values (IN)
+  PRIOR_DIST_T* prior_dist,  // Distribution of priors. May be NULL (IN)
+  double alpha,              // Scale factor for non-specific priors. 
+                             // Unused if prior_dist is NULL.
+  int range,		             // range of scaled scores is [0..w*range]
+  int num_gc_bins,	         // create pv tables for this number of GC bins
+			                       // instead of using the pv_bg_freqs
+  BOOLEAN_T no_log  	       // make likelihood ratio pssm
 );
 
 PSSM_T* build_matrix_pssm(

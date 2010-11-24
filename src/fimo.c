@@ -973,9 +973,9 @@ int main(int argc, char *argv[]) {
     psp_reader = create_data_block_reader_from_psp(options.psp_filename);
   }
 
-  ARRAY_T *prior_dist = NULL;
+  PRIOR_DIST_T *prior_dist = NULL;
   if (options.prior_distribution_filename) {
-    prior_dist = read_array_from_file(options.prior_distribution_filename);
+    prior_dist = new_prior_dist(options.prior_distribution_filename);
   }
 
   // If motifs use protein alphabet we will not scan both strands
@@ -1279,6 +1279,10 @@ int main(int argc, char *argv[]) {
 
   if (reservoir != NULL) {
     free_reservoir(reservoir);
+  }
+
+  if (prior_dist != NULL) {
+    free_prior_dist(prior_dist);
   }
 
   // The motifs are automatically allocated, but we 

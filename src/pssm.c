@@ -277,17 +277,9 @@ void reverse_complement_pssm (
 *	Returns the minimum log-odds prior from the disbtribution of priors.
 *
 **************************************************************************/
-double get_min_lo_prior(ARRAY_T *priors_dist, double alpha) {
-  int len = get_array_length(priors_dist);
-  int i;
-  for (i = 0; i < len; ++i) {
-    if (get_array_item(i, priors_dist) > 0.0L) {
-      double min_prior = (((double) i) + 0.5L) / len;
-      return my_log2((alpha * min_prior) / (1.0L - alpha * min_prior));
-    }
-  }
-  die("No priors found in prior distribution.\n");
-  return -BIG; // Should never get here
+double get_min_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double min_prior = get_prior_dist_minimum(prior_dist);
+  return my_log2((alpha * min_prior) / (1.0L - alpha * min_prior));
 }
 
 /**************************************************************************
@@ -296,17 +288,9 @@ double get_min_lo_prior(ARRAY_T *priors_dist, double alpha) {
 *	Returns the maximum log-odds prior from the disbtribution of priors.
 *
 **************************************************************************/
-double get_max_lo_prior(ARRAY_T *priors_dist, double alpha) {
-  int len = get_array_length(priors_dist);
-  int i;
-  for (i = len - 1; i >= 0; --i) {
-    if (get_array_item(i, priors_dist) > 0.0L) {
-      double max_prior = (((double) i) + 0.5L) / len;
-      return my_log2((alpha * max_prior) / (1.0L - alpha * max_prior));
-    }
-  }
-  die("No priors found in prior distribution.\n");
-  return BIG; // Should never get here
+double get_max_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double max_prior = get_prior_dist_maximum(prior_dist);
+  return my_log2((alpha * max_prior) / (1.0L - alpha * max_prior));
 }
 
 /**************************************************************************
@@ -319,10 +303,10 @@ double get_max_lo_prior(ARRAY_T *priors_dist, double alpha) {
 *
 **************************************************************************/
 void scale_pssm(
-  PSSM_T *pssm,		 // The PSSM. (IN/OUT)
-  ARRAY_T *priors, // Distribution of priors (IN)
-  double alpha,    // Fraction of all TFBS that are the TFBS of interest
-  int range 			 // The desired range. (IN) 
+  PSSM_T *pssm,		          // The PSSM. (IN/OUT)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (IN)
+  double alpha,             // Fraction of all TFBS that are the TFBS of interest
+  int range 			          // The desired range. (IN) 
 )
 {
   int i, j;
@@ -344,9 +328,9 @@ void scale_pssm(
 
   // Get the smallest and largest prior log-odds from the prior distribution
   // and use them to adjust small and large.
-  if (priors != NULL) {
-    double min_lo_prior = get_min_lo_prior(priors, alpha);
-    double max_lo_prior = get_max_lo_prior(priors, alpha);
+  if (prior_dist != NULL) {
+    double min_lo_prior = get_min_lo_prior(prior_dist, alpha);
+    double max_lo_prior = get_max_lo_prior(prior_dist, alpha);
     small = MIN(small, min_lo_prior);
     large = MAX(large, max_lo_prior);
   }
@@ -386,7 +370,7 @@ void scale_pssm(
 * Returns a new array containing the scaled priors
 **************************************************************************/
 ARRAY_T  *get_scaled_prior_dist(
-  ARRAY_T *prior_dist, // Distribution of priors (IN/OUT)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (IN/OUT)
   double alpha,			   
   double scale,
   double offset
@@ -396,13 +380,16 @@ ARRAY_T  *get_scaled_prior_dist(
 
   if (prior_dist != NULL) {
 
-    int len = get_array_length(prior_dist);
+    ARRAY_T *dist_array = get_prior_dist_array(prior_dist);
+    double max_prior = get_prior_dist_maximum(prior_dist);
+    double min_prior = get_prior_dist_minimum(prior_dist);
+    int len = get_array_length(dist_array);
     scaled_prior_dist = allocate_array(len);
     init_array(0.0L, scaled_prior_dist);
     int prior_index = 0;
     for (prior_index = 0; prior_index < len; ++prior_index) {
-      double value = get_array_item(prior_index, prior_dist);
-      double prior = (((double) prior_index) + 0.5L) / len;
+      double value = get_array_item(prior_index, dist_array);
+      double prior = (((double) prior_index) + 0.5L) / (max_prior - min_prior);
       double log_prior = my_log2(alpha * prior / (1.0L - (alpha * prior)));
       int scaled_index = raw_to_scaled(log_prior, 1.0L, scale, offset);
       if (scaled_index < len) {
@@ -411,7 +398,9 @@ ARRAY_T  *get_scaled_prior_dist(
       }
     }
   }
+
   return scaled_prior_dist;
+
 }
 
 /**************************************************************************
@@ -873,7 +862,7 @@ PSSM_T* build_motif_pssm(
   MOTIF_T* motif,	      // motif frequencies p_ia (IN)
   ARRAY_T* bg_freqs,	  // background frequencies b_a for pssm (IN)
   ARRAY_T* pv_bg_freqs,	// background frequencies b_a for p-values (IN)
-  ARRAY_T* prior_dist,  // Distribution of priors. May be NULL (IN)
+  PRIOR_DIST_T* prior_dist,  // Distribution of priors. May be NULL (IN)
   double alpha,         // Scale factor for non-specific priors. 
                         // Unused if prior_dist is NULL.
   int range,		        // range of scaled scores is [0..w*range]
@@ -927,14 +916,15 @@ PSSM_T* build_motif_pssm(
   assert((total_fg_likelihood - (double) w) < epsilon);
   
   // Scale the pssm and set the scale and offset in the PSSM object.
-  scale_pssm(pssm, prior_dist, alpha, range);  
+  scale_pssm(pssm, prior_dist, alpha, range);
   ARRAY_T *scaled_prior_dist = NULL;
   if (prior_dist != NULL) {
     // FIXME CEG: need to support cases where length
     // of prior dist. does not match range.
     myassert(
       TRUE,
-      range == get_array_length(prior_dist), 
+      range == get_prior_dist_length(prior_dist)
+        || get_prior_dist_maximum(prior_dist) == get_prior_dist_minimum(prior_dist) , 
       "Prior dist. size differs from range.\n"
     );
     scaled_prior_dist 

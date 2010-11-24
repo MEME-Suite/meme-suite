@@ -50,6 +50,16 @@ int main(int argc, char *argv[]) {
       }
     }
   }
+  // Print min and max
+  printf("%6.5f\n", min_prior);
+  printf("%6.5f\n", max_prior);
+
+  // Special case if priors are
+  // exactly uniform.
+  if (min_prior == max_prior) {
+    printf("%6.5f\n", 1.0);
+    return 0;
+  }
 
   // With min and max in hand we reset the prior reader
   // and re-read all the priors assigning them to bins.
@@ -77,7 +87,7 @@ int main(int argc, char *argv[]) {
 
   for (dist_index = 0; dist_index < num_bins; ++dist_index) {
     // Print normalized bin counts
-    // prior_dist[dist_index] /= num_priors;
+    prior_dist[dist_index] /= num_priors;
     printf("%6.5f\n", prior_dist[dist_index]);
   }
 
