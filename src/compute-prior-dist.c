@@ -32,28 +32,52 @@ int main(int argc, char *argv[]) {
 
   const char *filename = argv[2];
 
+  // Reach each prior, find max and min of distribution.
   DATA_BLOCK_READER_T *psp_reader = NULL;
   psp_reader = create_data_block_reader_from_psp(filename);
   DATA_BLOCK_T *psp_block = create_priors_block();
-  double *prior_dist = mm_malloc(num_bins * sizeof(double));
+  double min_prior = 1.0;
+  double max_prior = 0.0;
 
-  int dist_index = 0;
-  for (dist_index = 0; dist_index < num_bins; ++dist_index) {
-    prior_dist[dist_index] = 0.0L;
-  }
-
-  int num_priors = 0;
   while (go_to_next_sequence_in_data_block_reader(psp_reader) != FALSE) {
     while (get_next_block_from_data_block_reader(psp_reader, psp_block) != FALSE) {
       double *prior = get_prior_from_data_block(psp_block);
-      dist_index = floor(*prior * num_bins);
+      if (*prior > max_prior) {
+        max_prior = *prior;
+      }
+      if (*prior < min_prior) {
+        min_prior = *prior;
+      }
+    }
+  }
+
+  // With min and max in hand we reset the prior reader
+  // and re-read all the priors assigning them to bins.
+
+  // Create the array of bins, intialized to 0.
+  double *prior_dist = mm_calloc(num_bins, sizeof(double));
+
+  reset_data_block_reader(psp_reader);
+  free_data_block(psp_block);
+  psp_block = create_priors_block();
+  size_t num_priors = 0;
+  size_t dist_index = 0;
+  while (go_to_next_sequence_in_data_block_reader(psp_reader) != FALSE) {
+    while (get_next_block_from_data_block_reader(psp_reader, psp_block) != FALSE) {
+      double *prior = get_prior_from_data_block(psp_block);
+      dist_index = floor(*prior / (max_prior - min_prior) * num_bins);
       ++prior_dist[dist_index];
       ++num_priors;
     }
   }
 
+  // Print min and max
+  printf("%6.5f\n", min_prior);
+  printf("%6.5f\n", max_prior);
+
   for (dist_index = 0; dist_index < num_bins; ++dist_index) {
-    prior_dist[dist_index] /= num_priors;
+    // Print normalized bin counts
+    // prior_dist[dist_index] /= num_priors;
     printf("%6.5f\n", prior_dist[dist_index]);
   }
 

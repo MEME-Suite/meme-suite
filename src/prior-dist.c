@@ -3,7 +3,7 @@
 
 typedef struct psp_dist {
   double min;
-  double max
+  double max;
   ARRAY_T *dist;
 } PRIOR_DIST_T;
 
@@ -13,11 +13,11 @@ typedef struct psp_dist {
  ***********************************************************************/
 PRIOR_DIST_T *new_prior_dist(const char *filename) {
     
-  PRIOR_DIST_T *prior_dist = mm_malloc(sizeof(PRIOT_DIST_T));
-  prior_dist->dist = read_array_from_file(options.prior_distribution_filename);
-  priot_dist->min = get_array_minimum(prior_dist->dist);
-  priot_dist->max = get_array_maximum(prior_dist->dist);
-  return priot_dist;
+  PRIOR_DIST_T *prior_dist = mm_malloc(sizeof(PRIOR_DIST_T));
+  prior_dist->dist = read_array_from_file(filename);
+  prior_dist->min = get_array_minimum(prior_dist->dist);
+  prior_dist->max = get_array_maximum(prior_dist->dist);
+  return prior_dist;
 }
 
 /***********************************************************************
