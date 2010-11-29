@@ -372,6 +372,7 @@ void scale_pssm(
 ARRAY_T  *get_scaled_prior_dist(
   PRIOR_DIST_T *prior_dist, // Distribution of priors (IN/OUT)
   double alpha,			   
+  int range,
   double scale,
   double offset
 ) {
@@ -383,18 +384,25 @@ ARRAY_T  *get_scaled_prior_dist(
     ARRAY_T *dist_array = get_prior_dist_array(prior_dist);
     double max_prior = get_prior_dist_maximum(prior_dist);
     double min_prior = get_prior_dist_minimum(prior_dist);
-    int len = get_array_length(dist_array);
-    scaled_prior_dist = allocate_array(len);
+    scaled_prior_dist = allocate_array(range);
     init_array(0.0L, scaled_prior_dist);
-    int prior_index = 0;
-    for (prior_index = 0; prior_index < len; ++prior_index) {
-      double value = get_array_item(prior_index, dist_array);
-      double prior = (((double) prior_index) + 0.5L) / (max_prior - min_prior);
-      double log_prior = my_log2(alpha * prior / (1.0L - (alpha * prior)));
-      int scaled_index = raw_to_scaled(log_prior, 1.0L, scale, offset);
-      if (scaled_index < len) {
-        double old_value = get_array_item(scaled_index, scaled_prior_dist);
-        set_array_item(scaled_index, value + old_value, scaled_prior_dist);
+    if (max_prior == min_prior) {
+        double value = 1.0;
+        double log_prior = my_log2(alpha * max_prior / (1.0L - (alpha * max_prior)));
+        int scaled_index = raw_to_scaled(log_prior, 1.0L, scale, offset);
+        set_array_item(scaled_index, value, scaled_prior_dist);
+    }
+    else {
+      int prior_index = 0;
+      for (prior_index = 0; prior_index < range; ++prior_index) {
+        double value = get_array_item(prior_index, dist_array);
+        double prior = (((double) prior_index) + 0.5L) / (max_prior - min_prior);
+        double log_prior = my_log2(alpha * prior / (1.0L - (alpha * prior)));
+        int scaled_index = raw_to_scaled(log_prior, 1.0L, scale, offset);
+        if (scaled_index < range) {
+          double old_value = get_array_item(scaled_index, scaled_prior_dist);
+          set_array_item(scaled_index, value + old_value, scaled_prior_dist);
+        }
       }
     }
   }
@@ -928,7 +936,7 @@ PSSM_T* build_motif_pssm(
       "Prior dist. size differs from range.\n"
     );
     scaled_prior_dist 
-      = get_scaled_prior_dist(prior_dist, alpha, pssm->scale, pssm->offset);
+      = get_scaled_prior_dist(prior_dist, alpha, range, pssm->scale, pssm->offset);
   }
 
   // Get the p-value lookup table for the scaled, log version of the PSSM. 

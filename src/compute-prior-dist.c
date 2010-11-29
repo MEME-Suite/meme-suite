@@ -81,10 +81,6 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // Print min and max
-  printf("%6.5f\n", min_prior);
-  printf("%6.5f\n", max_prior);
-
   for (dist_index = 0; dist_index < num_bins; ++dist_index) {
     // Print normalized bin counts
     prior_dist[dist_index] /= num_priors;
