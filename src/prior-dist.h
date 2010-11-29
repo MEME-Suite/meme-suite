@@ -44,4 +44,17 @@ ARRAY_T *get_prior_dist_array(PRIOR_DIST_T *prior_dist);
  ***********************************************************************/
 int get_prior_dist_length(PRIOR_DIST_T *prior_dist);
 
+/***********************************************************************
+ * Get the offset for converting an index into the prior dist array
+ * into a raw value and visa versa
+ ***********************************************************************/
+double get_prior_dist_offset(PRIOR_DIST_T *prior_dist);
+
+/***********************************************************************
+ * Get the scale for converting an index into the prior dist array
+ * into a raw value and visa verse
+ * a PRIOR_DIST_T object.
+ ***********************************************************************/
+double get_prior_dist_scale(PRIOR_DIST_T *prior_dist);
+
 #endif

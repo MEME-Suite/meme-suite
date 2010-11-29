@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "prior-reader-from-psp.h"
+#include "pssm.h"
 
 
 /********************************************************************
@@ -42,6 +43,10 @@ int main(int argc, char *argv[]) {
   while (go_to_next_sequence_in_data_block_reader(psp_reader) != FALSE) {
     while (get_next_block_from_data_block_reader(psp_reader, psp_block) != FALSE) {
       double *prior = get_prior_from_data_block(psp_block);
+      if (*prior == 0.0L) {
+        // Skip priors that are exactly 0.0L
+        continue;
+      }
       if (*prior > max_prior) {
         max_prior = *prior;
       }
@@ -70,12 +75,14 @@ int main(int argc, char *argv[]) {
   reset_data_block_reader(psp_reader);
   free_data_block(psp_block);
   psp_block = create_priors_block();
+  double scale = num_bins / (max_prior - min_prior);
+  double offset = min_prior;
   size_t num_priors = 0;
   size_t dist_index = 0;
   while (go_to_next_sequence_in_data_block_reader(psp_reader) != FALSE) {
     while (get_next_block_from_data_block_reader(psp_reader, psp_block) != FALSE) {
       double *prior = get_prior_from_data_block(psp_block);
-      dist_index = floor(*prior / (max_prior - min_prior) * num_bins);
+      dist_index = raw_to_scaled(*prior, 1, scale, offset);
       ++prior_dist[dist_index];
       ++num_priors;
     }

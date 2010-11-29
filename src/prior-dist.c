@@ -4,6 +4,9 @@
 typedef struct psp_dist {
   double min;
   double max;
+  double offset;
+  double scale;
+  double range;
   ARRAY_T *dist;
 } PRIOR_DIST_T;
 
@@ -21,6 +24,9 @@ PRIOR_DIST_T *new_prior_dist(const char *filename) {
   remove_array_item(0, prior_dist->dist);
   prior_dist->max = get_array_item(0, prior_dist->dist);
   remove_array_item(0, prior_dist->dist);
+  prior_dist->range = get_array_length(prior_dist->dist);
+  prior_dist->offset = prior_dist->min;
+  prior_dist->scale = prior_dist->range / (prior_dist->max - prior_dist->min);
 
   return prior_dist;
 }
@@ -62,4 +68,20 @@ ARRAY_T *get_prior_dist_array(PRIOR_DIST_T *prior_dist) {
  ***********************************************************************/
 int get_prior_dist_length(PRIOR_DIST_T *prior_dist) {
   return get_array_length(prior_dist->dist);
+}
+
+/***********************************************************************
+ * Get the offset for converting an index into the prior dist array
+ * into a raw value and visa versa
+ ***********************************************************************/
+double get_prior_dist_offset(PRIOR_DIST_T *prior_dist) {
+  return prior_dist->offset;
+}
+/***********************************************************************
+ * Get the scale for converting an index into the prior dist array
+ * into a raw value and visa verse
+ * a PRIOR_DIST_T object.
+ ***********************************************************************/
+double get_prior_dist_scale(PRIOR_DIST_T *prior_dist) {
+  return prior_dist->scale;
 }
