@@ -1,11 +1,11 @@
 /******************************************************************************
  * FILE: prior-reader-from-psp.c
- * AUTHOR: Charles Grant and Bill Noble
+ * AUTHOR: Charles Grant, Bill Noble, Tim Bailey
  * CREATION DATE: 2010-09-17
  * COPYRIGHT: 2010 UW
  * 
- * This file contains the implementation of a prior block reader ADT for 
- * plain text PSP files originally support by MEME.
+ * This file contains the concrete implementation for a data block reader UDT
+ * for reading priors from plain text PSP files originally support by MEME.
  *****************************************************************************/
 
 #include <errno.h>
@@ -26,10 +26,65 @@ typedef struct psp_data_block_reader {
   FILE *psp_file;
 } PSP_DATA_BLOCK_READER_T;
 
+// Forward declarations
+
+DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filename);
+void free_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T close_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T reset_prior_reader_from_psp(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T read_sequence_from_prior_reader_from_psp(
+  PSP_DATA_BLOCK_READER_T *psp_reader
+);
+BOOLEAN_T get_seq_name_from_prior_reader_from_psp(
+  DATA_BLOCK_READER_T *reader, 
+  char **name // OUT
+);
+BOOLEAN_T go_to_next_sequence_in_prior_reader_from_psp(
+  DATA_BLOCK_READER_T *reader
+);
+BOOLEAN_T get_next_data_block_from_prior_reader_from_psp(
+  DATA_BLOCK_READER_T *reader, 
+  DATA_BLOCK_T *data_block
+);
+
 /******************************************************************************
- * This function frees an instanace of the PSP prior block reader ADT.
+ * This function creates an instance of a data block reader UDT for reading
+ * priors from a MEME PSP file.
  *****************************************************************************/
-void free_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
+DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filename) {
+  PSP_DATA_BLOCK_READER_T *psp_reader = mm_malloc(sizeof(PSP_DATA_BLOCK_READER_T) * 1);
+  psp_reader->at_start_of_line = TRUE;
+  int filename_len = strlen(filename) + 1;
+  psp_reader->filename = mm_malloc(sizeof(char)* filename_len);
+  psp_reader->filename_len = filename_len;
+  strncpy(psp_reader->filename, filename, filename_len);
+  psp_reader->sequence_header = NULL;
+  psp_reader->sequence_header_len = 0;
+  psp_reader->psp_file = fopen(psp_reader->filename, "r");
+  if (psp_reader->psp_file == NULL) {
+    die(
+      "Unable to open file: %s.\nError message: %s.\n", 
+      psp_reader->filename, 
+      strerror(errno)
+    );
+  }
+
+  DATA_BLOCK_READER_T *reader = new_data_block_reader(
+    (void *) psp_reader,
+    free_prior_reader_from_psp,
+    close_prior_reader_from_psp,
+    reset_prior_reader_from_psp,
+    get_next_data_block_from_prior_reader_from_psp,
+    go_to_next_sequence_in_prior_reader_from_psp,
+    get_seq_name_from_prior_reader_from_psp
+  );
+  return reader;
+}
+
+/******************************************************************************
+ * This function frees an instance of the MEME PSP prior block reader UDT.
+ *****************************************************************************/
+void free_prior_reader_from_psp(DATA_BLOCK_READER_T *reader) {
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
   free(psp_reader->filename);
@@ -41,7 +96,10 @@ void free_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
   myfree(psp_reader);
 }
 
-BOOLEAN_T close_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
+/******************************************************************************
+ * This function closes a MEME PSP prior block reader UDT.
+ *****************************************************************************/
+BOOLEAN_T close_prior_reader_from_psp(DATA_BLOCK_READER_T *reader) {
   BOOLEAN_T result = FALSE;
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
@@ -60,7 +118,10 @@ BOOLEAN_T close_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
   return result;
 }
 
-BOOLEAN_T reset_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
+/******************************************************************************
+ * This function resets a MEME PSP prior block reader UDT.
+ *****************************************************************************/
+BOOLEAN_T reset_prior_reader_from_psp(DATA_BLOCK_READER_T *reader) {
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
   rewind(psp_reader->psp_file);
@@ -77,7 +138,7 @@ BOOLEAN_T reset_psp_data_block_reader(DATA_BLOCK_READER_T *reader) {
  * EOF reached before the terminal newline was found. Dies if other errors
  * are encountered.
  *****************************************************************************/
-BOOLEAN_T read_sequence_from_psp_data_block_reader(
+BOOLEAN_T read_sequence_from_prior_reader_from_psp(
   PSP_DATA_BLOCK_READER_T *psp_reader
 ) {
 
@@ -157,7 +218,7 @@ BOOLEAN_T read_sequence_from_psp_data_block_reader(
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
  * at the start of the file.
  *****************************************************************************/
-BOOLEAN_T get_seq_name_from_prior_data_block_reader(
+BOOLEAN_T get_seq_name_from_prior_reader_from_psp(
   DATA_BLOCK_READER_T *reader, 
   char **name // OUT
 ) {
@@ -197,7 +258,7 @@ BOOLEAN_T get_seq_name_from_prior_data_block_reader(
  * EOF reached before the next sequence was found. Dies if other errors
  * encountered.
  *****************************************************************************/
-BOOLEAN_T go_to_next_sequence_psp_data_block_reader(
+BOOLEAN_T go_to_next_sequence_in_prior_reader_from_psp(
   DATA_BLOCK_READER_T *reader
 ) {
   BOOLEAN_T result = FALSE;
@@ -217,7 +278,7 @@ BOOLEAN_T go_to_next_sequence_psp_data_block_reader(
   }
   // At this point c is '>' or EOF
   if (c == '>') {
-    result = read_sequence_from_psp_data_block_reader(psp_reader);
+    result = read_sequence_from_prior_reader_from_psp(psp_reader);
   }
   else {
     if (ferror(psp_reader->psp_file)) {
@@ -235,7 +296,7 @@ BOOLEAN_T go_to_next_sequence_psp_data_block_reader(
   return result;
 }
 
-BOOLEAN_T get_next_data_block_from_psp_data_block_reader(
+BOOLEAN_T get_next_data_block_from_prior_reader_from_psp(
   DATA_BLOCK_READER_T *reader, 
   DATA_BLOCK_T *data_block
 ) {
@@ -335,37 +396,6 @@ BOOLEAN_T get_next_data_block_from_psp_data_block_reader(
   }
 
   set_start_pos_for_data_block(data_block, psp_reader->current_position);
-  set_num_read_for_data_block(data_block, num_read);
+  set_num_read_into_data_block(data_block, num_read);
   return result;
 }
-
-DATA_BLOCK_READER_T *create_data_block_reader_from_psp(const char *filename) {
-  PSP_DATA_BLOCK_READER_T *psp_reader = mm_malloc(sizeof(PSP_DATA_BLOCK_READER_T) * 1);
-  psp_reader->at_start_of_line = TRUE;
-  int filename_len = strlen(filename) + 1;
-  psp_reader->filename = mm_malloc(sizeof(char)* filename_len);
-  psp_reader->filename_len = filename_len;
-  strncpy(psp_reader->filename, filename, filename_len);
-  psp_reader->sequence_header = NULL;
-  psp_reader->sequence_header_len = 0;
-  psp_reader->psp_file = fopen(psp_reader->filename, "r");
-  if (psp_reader->psp_file == NULL) {
-    die(
-      "Unable to open file: %s.\nError message: %s.\n", 
-      psp_reader->filename, 
-      strerror(errno)
-    );
-  }
-
-  DATA_BLOCK_READER_T *reader = create_data_block_reader(
-    (void *) psp_reader,
-    free_psp_data_block_reader,
-    close_psp_data_block_reader,
-    reset_psp_data_block_reader,
-    get_next_data_block_from_psp_data_block_reader,
-    go_to_next_sequence_psp_data_block_reader,
-    get_seq_name_from_prior_data_block_reader
-  );
-  return reader;
-}
-

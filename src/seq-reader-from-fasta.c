@@ -1,11 +1,11 @@
 /******************************************************************************
- * FILE: data-block-reader-from-fasta.c
- * AUTHOR: Charles Grant and Bill Noble
+ * FILE: seq-reader-from-fasta.c
+ * AUTHOR: Charles Grant, Bill Noble, Tim Bailey
  * CREATION DATE: 2010-09-17
  * COPYRIGHT: 2010 UW
  * 
- * This file contains the implementation of a data block reader ADT for 
- * FASTA files.
+ * This file contains the concrete implementation for a 
+ * data-block-reader UDT for reading sequence segments from a FASTA file.
  *****************************************************************************/
 
 #include <errno.h>
@@ -14,7 +14,7 @@
 #include <string.h>
 #include "seq-reader-from-fasta.h"
 
-typedef struct fasta_data_block_reader {
+typedef struct seq_reader_from_fasta {
   BOOLEAN_T at_start_of_line;
   int current_position;
   char* filename;
@@ -24,14 +24,73 @@ typedef struct fasta_data_block_reader {
   size_t sequence_header_len; // Includes trailing '\0'
   size_t sequence_buffer_len;
   FILE *fasta_file;
-} FASTA_DATA_BLOCK_READER_T;
+} SEQ_READER_FROM_FASTA_T;
+
+// Forward declarations
+
+DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename);
+void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T close_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
+BOOLEAN_T read_seq_header_from_seq_reader_from_fasta(
+  SEQ_READER_FROM_FASTA_T *fasta_reader
+);
+BOOLEAN_T get_seq_name_from_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader, 
+  char **name // OUT
+);
+BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader
+);
+BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader, 
+  DATA_BLOCK_T *data_block
+);
 
 /******************************************************************************
- * This function frees an instanace of the FASTA data block reader ADT.
+ * This function creates an instance of a data block reader UDT for reading
+ * sequence segments from a FASTA file.
  *****************************************************************************/
-void free_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
-  FASTA_DATA_BLOCK_READER_T *fasta_reader 
-    = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename) {
+  SEQ_READER_FROM_FASTA_T *fasta_reader = mm_malloc(sizeof(SEQ_READER_FROM_FASTA_T) * 1);
+  fasta_reader->at_start_of_line = TRUE;
+  int filename_len = strlen(filename) + 1;
+  fasta_reader->filename = mm_malloc(sizeof(char)* filename_len);
+  fasta_reader->filename_len = filename_len;
+  strncpy(fasta_reader->filename, filename, filename_len);
+  fasta_reader->sequence_header = NULL;
+  fasta_reader->sequence_header_len = 0;
+  if (
+    open_file(
+      filename, 
+      "r", 
+      TRUE, 
+      "FASTA", 
+      "sequences", 
+      &(fasta_reader->fasta_file
+    )) == FALSE) {
+    die("Couldn't open the file %s.\n", filename);
+  }
+  fasta_reader->current_position = 0;
+
+  DATA_BLOCK_READER_T *reader = new_data_block_reader(
+    (void *) fasta_reader,
+    free_seq_reader_from_fasta,
+    close_seq_reader_from_fasta,
+    reset_seq_reader_from_fasta,
+    get_next_data_block_from_seq_reader_from_fasta,
+    go_to_next_sequence_in_seq_reader_from_fasta,
+    get_seq_name_from_seq_reader_from_fasta
+  );
+  return reader;
+}
+
+/******************************************************************************
+ * This function frees an instance of the sequence FASTA reader UDT.
+ *****************************************************************************/
+void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
   free(fasta_reader->filename);
   fasta_reader->filename_len = 0;
   fasta_reader->filename_buffer_len = 0;
@@ -41,10 +100,13 @@ void free_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
   myfree(fasta_reader);
 }
 
-BOOLEAN_T close_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
+/******************************************************************************
+ * This function closes a sequence FASTA reader UDT.
+ *****************************************************************************/
+BOOLEAN_T close_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   BOOLEAN_T result = FALSE;
-  FASTA_DATA_BLOCK_READER_T *fasta_reader 
-    = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
   fasta_reader->current_position = 0;
   if (fasta_reader->fasta_file != NULL) {
     if (fclose(fasta_reader->fasta_file) == EOF) {
@@ -61,9 +123,12 @@ BOOLEAN_T close_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
   return result;
 }
 
-BOOLEAN_T reset_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
-  FASTA_DATA_BLOCK_READER_T *fasta_reader 
-    = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+/******************************************************************************
+ * This function resets a sequence FASTA reader UDT.
+ *****************************************************************************/
+BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
   rewind(fasta_reader->fasta_file);
   fasta_reader->current_position = -1;
   fasta_reader->at_start_of_line = TRUE;
@@ -71,7 +136,7 @@ BOOLEAN_T reset_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
 }
 
 /******************************************************************************
- * Obtain sequence name.
+ * This function reads the entire sequence header at the start of a new sequence.
  * The current position is assumed to be start of a new sequence.
  * Read from the current position to the end of the current line.
  *
@@ -79,8 +144,8 @@ BOOLEAN_T reset_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
  * EOF reached before the terminal newline was found. Dies if other errors
  * are encountered.
  *****************************************************************************/
-BOOLEAN_T read_seq_header_from_fasta_data_block_reader(
-  FASTA_DATA_BLOCK_READER_T *fasta_reader
+BOOLEAN_T read_seq_header_from_seq_reader_from_fasta(
+  SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
 
   int result = FALSE;
@@ -159,13 +224,13 @@ BOOLEAN_T read_seq_header_from_fasta_data_block_reader(
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
  * at the start of the file.
  *****************************************************************************/
-BOOLEAN_T get_seq_name_from_fasta_data_block_reader(
+BOOLEAN_T get_seq_name_from_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader, 
   char **name // OUT
 ) {
   BOOLEAN_T result = FALSE;
-  FASTA_DATA_BLOCK_READER_T *fasta_reader 
-    = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
   if (fasta_reader->sequence_header == NULL) {
     result = FALSE;
   }
@@ -199,10 +264,10 @@ BOOLEAN_T get_seq_name_from_fasta_data_block_reader(
  * EOF reached before the next sequence was found. Dies if other errors
  * encountered.
  *****************************************************************************/
-BOOLEAN_T go_to_next_sequence_fasta_data_block_reader(DATA_BLOCK_READER_T *reader) {
+BOOLEAN_T go_to_next_sequence_in_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   BOOLEAN_T result = FALSE;
-  FASTA_DATA_BLOCK_READER_T *fasta_reader 
-    = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
   fasta_reader->current_position = 0;
   int c = 0;
   while((c = fgetc(fasta_reader->fasta_file)) != EOF) {
@@ -218,7 +283,7 @@ BOOLEAN_T go_to_next_sequence_fasta_data_block_reader(DATA_BLOCK_READER_T *reade
   }
   // At this point c is '>' or EOF
   if (c == '>') {
-    result = read_seq_header_from_fasta_data_block_reader(fasta_reader);
+    result = read_seq_header_from_seq_reader_from_fasta(fasta_reader);
   }
   else {
     if (ferror(fasta_reader->fasta_file)) {
@@ -246,7 +311,7 @@ BOOLEAN_T go_to_next_sequence_fasta_data_block_reader(DATA_BLOCK_READER_T *reade
  * the next sequence or EOF was reached before the block was filled.
  * Dies if other errors encountered.
  *****************************************************************************/
-BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
+BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
   DATA_BLOCK_READER_T *reader, 
   DATA_BLOCK_T *data_block
 ) {
@@ -254,10 +319,10 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
   BOOLEAN_T result = FALSE;
   char *raw_seq = get_sequence_from_data_block(data_block);
   int block_size = get_block_size_from_data_block(data_block);
-  int num_read = get_num_read_from_data_block(data_block);
+  int num_read = get_num_read_into_data_block(data_block);
 
-  FASTA_DATA_BLOCK_READER_T *fasta_reader 
-    = (FASTA_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
 
   if (num_read == block_size) {
     // Block is alread full, shift all elements in the block down by one position
@@ -315,42 +380,7 @@ BOOLEAN_T get_next_data_block_from_fasta_data_block_reader(
 
   ++fasta_reader->current_position;
   set_start_pos_for_data_block(data_block, fasta_reader->current_position);
-  set_num_read_for_data_block(data_block, num_read);
+  set_num_read_into_data_block(data_block, num_read);
   return result;
 
 }
-
-DATA_BLOCK_READER_T *create_seq_block_reader_from_fasta(const char *filename) {
-  FASTA_DATA_BLOCK_READER_T *fasta_reader = mm_malloc(sizeof(FASTA_DATA_BLOCK_READER_T) * 1);
-  fasta_reader->at_start_of_line = TRUE;
-  int filename_len = strlen(filename) + 1;
-  fasta_reader->filename = mm_malloc(sizeof(char)* filename_len);
-  fasta_reader->filename_len = filename_len;
-  strncpy(fasta_reader->filename, filename, filename_len);
-  fasta_reader->sequence_header = NULL;
-  fasta_reader->sequence_header_len = 0;
-  if (
-    open_file(
-      filename, 
-      "r", 
-      TRUE, 
-      "FASTA", 
-      "sequences", 
-      &(fasta_reader->fasta_file
-    )) == FALSE) {
-    die("Couldn't open the file %s.\n", filename);
-  }
-  fasta_reader->current_position = 0;
-
-  DATA_BLOCK_READER_T *reader = create_data_block_reader(
-    (void *) fasta_reader,
-    free_fasta_data_block_reader,
-    close_fasta_data_block_reader,
-    reset_fasta_data_block_reader,
-    get_next_data_block_from_fasta_data_block_reader,
-    go_to_next_sequence_fasta_data_block_reader,
-    get_seq_name_from_fasta_data_block_reader
-  );
-  return reader;
-}
-

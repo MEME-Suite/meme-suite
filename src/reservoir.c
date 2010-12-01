@@ -26,7 +26,7 @@ struct reservoir_sampler {
 /***********************************************************************
   Creates a reservoir sampler.
  ***********************************************************************/
-RESERVOIR_SAMPLER_T *create_reservoir_sampler(size_t size) {
+RESERVOIR_SAMPLER_T *new_reservoir_sampler(size_t size) {
 
   RESERVOIR_SAMPLER_T *reservoir = mm_malloc(sizeof(RESERVOIR_SAMPLER_T) * 1);
   reservoir->size = size;
@@ -49,7 +49,7 @@ void free_reservoir(RESERVOIR_SAMPLER_T *reservoir) {
 }
 
 /***********************************************************************
-  Rests the values in the reservoir sampler.
+  Resets the values in the reservoir sampler.
  ***********************************************************************/
 void clear_reservoir(RESERVOIR_SAMPLER_T *reservoir) {
   reservoir->num_samples_seen = 0;
@@ -107,4 +107,3 @@ void reservoir_sample(RESERVOIR_SAMPLER_T *reservoir, double sample) {
     }
   }
 }
-

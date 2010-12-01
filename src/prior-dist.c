@@ -1,3 +1,13 @@
+/********************************************************************
+ * FILE: prior-dist.c
+ * AUTHOR: Charles Grant, Bill Noble, Tim Bailey
+ * CREATION DATE: 2010-11-19
+ * COPYRIGHT: 2010 UW
+ *
+ * This file contains the public interface for the data structures and
+ * functions used to store and manipulate the distribution of priors.
+ ********************************************************************/
+
 #include "array.h"
 #include "utils.h"
 
@@ -54,7 +64,7 @@ double get_prior_dist_maximum(PRIOR_DIST_T *prior_dist) {
 }
 
 /***********************************************************************
- * Get array containing distribution from PRIOR_DIST_T object.
+ * Get the array containing distribution from PRIOR_DIST_T object.
  * The caller should not free this array. It will be freed when
  * the PRIOR_DIST_T is freed.
  ***********************************************************************/

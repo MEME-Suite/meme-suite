@@ -1,14 +1,17 @@
+/********************************************************************
+ * FILE: prior-dist.h
+ * AUTHOR: Charles Grant, Bill Noble, Tim Bailey
+ * CREATION DATE: 2010-11-19
+ * COPYRIGHT: 2010 UW
+ *
+ * This file contains the public interface for the data structures and
+ * functions used to store and manipulate the distribution of priors.
+ ********************************************************************/
+
 #ifndef PSP_DIST_H
 #define PSP_DIST_H
 
 typedef struct prior_dist PRIOR_DIST_T;
-
-/********************************************************************
- * FILE: psp-dist.h
- * AUTHOR: Charles E. Grant, William Stafford Noble, Timothy Bailey
- * CREATION DATE: 2010-11-19
- * COPYRIGHT: 2010 UW
- ********************************************************************/
 
 /***********************************************************************
  * Create a new PRIOR_DIST_T object by reading the distribution 
@@ -32,7 +35,7 @@ double get_prior_dist_minimum(PRIOR_DIST_T *prior_dist);
 double get_prior_dist_maximum(PRIOR_DIST_T *prior_dist);
 
 /***********************************************************************
- * Get array containing distribution from PRIOR_DIST_T object.
+ * Get the array containing distribution from PRIOR_DIST_T object.
  * The caller should not free this array. It will be freed when
  * the PRIOR_DIST_T is freed.
  ***********************************************************************/

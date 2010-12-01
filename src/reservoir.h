@@ -1,9 +1,6 @@
-#ifndef RESERVOIR_H
-#define RESERVOIR_H
-
 /******************************************************************************
  * FILE: reservoir.h
- * AUTHOR: Charles Grant and Bill Noble
+ * AUTHOR: Charles Grant, Bill Noble, Tim Bailey
  * CREATION DATE: 2010-10-22
  * COPYRIGHT: 2010 UW
  * 
@@ -12,6 +9,9 @@
  * Algorithm R. pgs. 138-139
  *****************************************************************************/
 
+#ifndef RESERVOIR_H
+#define RESERVOIR_H
+
 #include <stdlib.h>
 
 typedef struct reservoir_sampler RESERVOIR_SAMPLER_T;
@@ -19,15 +19,15 @@ typedef struct reservoir_sampler RESERVOIR_SAMPLER_T;
 /***********************************************************************
   Creates a reservoir sampler.
  ***********************************************************************/
-RESERVOIR_SAMPLER_T *create_reservoir_sampler(size_t size);
+RESERVOIR_SAMPLER_T *new_reservoir_sampler(size_t size);
 
 /***********************************************************************
-  Frees memory associated with a reservoir sampler
+  Frees memory associated with a reservoir sampler.
  ***********************************************************************/
 void free_reservoir(RESERVOIR_SAMPLER_T *reservoir);
 
 /***********************************************************************
-  Rests the values in the reservoir sampler.
+  Resets the values in the reservoir sampler.
  ***********************************************************************/
 void clear_reservoir(RESERVOIR_SAMPLER_T *reservoir);
 

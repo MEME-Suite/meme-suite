@@ -410,7 +410,10 @@ static inline BOOLEAN_T score_motif_site(
     *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
 
     if (prior != NULL) {
-      ++w; // prior increases with of table by 1
+      // Use the prior to adjust the motif site score.
+      // Using the log-odds prior increases the width
+      // of the scaled score table by 1.
+      ++w;
       double prior_log_odds = (options->alpha) * (*prior);
       prior_log_odds = my_log2(prior_log_odds / (1.0L - prior_log_odds));
       *score += prior_log_odds;
@@ -460,10 +463,10 @@ static void fimo_score_sequence(
   }
 
   // Score and record each possible motif site in the sequence
-  DATA_BLOCK_T *seq_block = create_sequence_block(pssm->w);
+  DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
   DATA_BLOCK_T *psp_block = NULL;
   if (psp_reader != NULL) {
-    psp_block = create_priors_block();
+    psp_block = new_prior_block();
   }
 
   while (get_next_block_from_data_block_reader(fasta_reader, seq_block) != FALSE) {
@@ -472,7 +475,7 @@ static void fimo_score_sequence(
     double score = 0.0;
     double *prior = NULL;
 
-    // Get corresponding block of priors.
+    // Get corresponding prior.
     if (psp_block != NULL) { 
       if (get_next_block_from_data_block_reader(psp_reader, psp_block) == FALSE) {
         die(
@@ -965,12 +968,12 @@ int main(int argc, char *argv[]) {
   );
 
   DATA_BLOCK_READER_T *fasta_reader 
-    = create_seq_block_reader_from_fasta(options.seq_filename);
+    = new_seq_reader_from_fasta(options.seq_filename);
 
 
   DATA_BLOCK_READER_T *psp_reader = NULL;
   if (options.psp_filename != NULL) {
-    psp_reader = create_data_block_reader_from_psp(options.psp_filename);
+    psp_reader = new_prior_reader_from_psp(options.psp_filename);
   }
 
   PRIOR_DIST_T *prior_dist = NULL;
@@ -1045,7 +1048,7 @@ int main(int argc, char *argv[]) {
   // Create p-value sampling reservoir
   RESERVOIR_SAMPLER_T *reservoir = NULL;
   if (!options.text_only) {
-    reservoir = create_reservoir_sampler(10000);
+    reservoir = new_reservoir_sampler(10000);
   }
 
   /**************************************************************
@@ -1152,6 +1155,7 @@ int main(int argc, char *argv[]) {
           = get_seq_name_from_data_block_reader(fasta_reader, &fasta_seq_name);
 
         if (psp_reader != NULL) {
+          // Go to what should be the corresponding sequence in the PSP
           BOOLEAN_T psp_result = go_to_next_sequence_in_data_block_reader(psp_reader);
           if (psp_result == FALSE) {
             die(
@@ -1161,10 +1165,10 @@ int main(int argc, char *argv[]) {
               options.seq_filename
             );
           }
-          // Sequences must be in the same order in the FASTA file and PSP file.
           psp_result 
             = get_seq_name_from_data_block_reader(psp_reader, &psp_seq_name);
 
+          // Sequences must be in the same order in the FASTA file and PSP file.
           if (strcmp(fasta_seq_name, psp_seq_name) != 0) {
             die(
               "Sequence name %s from PSP file %s doesn't match\n"

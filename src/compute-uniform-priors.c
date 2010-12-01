@@ -18,7 +18,7 @@
  ********************************************************************/
 int main(int argc, char *argv[]) {
 
-  char *usage = "create-uniform-prior [prior-value] <psp file>";
+  char *usage = "compute-uniform-prior [prior-value] <psp file>";
 
   const char *filename = NULL;
   double uniform_prior = -1.0L;
@@ -38,8 +38,8 @@ int main(int argc, char *argv[]) {
   char *seq_name = NULL;
 
   DATA_BLOCK_READER_T *prior_reader 
-    = create_data_block_reader_from_psp(filename);
-  DATA_BLOCK_T *prior_block = create_priors_block();
+    = new_prior_reader_from_psp(filename);
+  DATA_BLOCK_T *prior_block = new_prior_block();
 
   if (uniform_prior < 0.0L) {
     // Set uniform_prior to mean of all priors in the file
@@ -47,7 +47,7 @@ int main(int argc, char *argv[]) {
     double sum_priors = 0.0L;
     while (go_to_next_sequence_in_data_block_reader(prior_reader) != FALSE) {
       while (get_next_block_from_data_block_reader(prior_reader, prior_block) != FALSE) {
-        num_priors += get_num_read_from_data_block(prior_block);
+        num_priors += get_num_read_into_data_block(prior_block);
         sum_priors += *get_prior_from_data_block(prior_block);
       }
     }

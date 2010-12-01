@@ -13,8 +13,8 @@
 
 
 /********************************************************************
- * This program reads a MEME PSP file and computes the distribution
- * of priors. The distribution is writen to stdout.
+ * This program reads a MEME PSP file and computes the binned
+ * distribution of priors. The distribution is writen to stdout.
  ********************************************************************/
 int main(int argc, char *argv[]) {
 
@@ -33,10 +33,10 @@ int main(int argc, char *argv[]) {
 
   const char *filename = argv[2];
 
-  // Reach each prior, find max and min of distribution.
+  // Read each prior, find max and min of distribution.
   DATA_BLOCK_READER_T *psp_reader = NULL;
-  psp_reader = create_data_block_reader_from_psp(filename);
-  DATA_BLOCK_T *psp_block = create_priors_block();
+  psp_reader = new_prior_reader_from_psp(filename);
+  DATA_BLOCK_T *psp_block = new_prior_block();
   double min_prior = 1.0;
   double max_prior = 0.0;
 
@@ -59,8 +59,7 @@ int main(int argc, char *argv[]) {
   printf("%6.5f\n", min_prior);
   printf("%6.5f\n", max_prior);
 
-  // Special case if priors are
-  // exactly uniform.
+  // Special case if priors are exactly uniform.
   if (min_prior == max_prior) {
     printf("%6.5f\n", 1.0);
     return 0;
@@ -73,8 +72,9 @@ int main(int argc, char *argv[]) {
   double *prior_dist = mm_calloc(num_bins, sizeof(double));
 
   reset_data_block_reader(psp_reader);
+  // Since we've reset the reader we need a new data block.
   free_data_block(psp_block);
-  psp_block = create_priors_block();
+  psp_block = new_prior_block();
   double scale = num_bins / (max_prior - min_prior);
   double offset = min_prior;
   size_t num_priors = 0;
