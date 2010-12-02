@@ -3,7 +3,7 @@
 # FILE: meme2meme
 # AUTHOR: James Johnson
 # CREATE DATE: 20/8/2010
-# DESCRIPTION: Extract motifs out of a set of meme formatted files and compile them into a single motif database 
+# DESCRIPTION: Extract motifs out of a set of meme formatted files and compile them into a single motif database
 # 
 
 use warnings;
@@ -516,11 +516,14 @@ sub parse_meme_text {
   my @motif_list = ();
   my $motif = {};
   my $index = 0;
+  my $new_pssm_ref;
+  my $new_pspm_ref;
   while ($line) {
     
     #look for the start of a motif
     if ($line =~ m/^MOTIF\s+(.*)$/) {
       my @words = split(/\s+/, $1);
+      die("Motif $index in $file missing motif name.\n") unless scalar(@words) > 0 && $words[0] ne "";
       # if there was a previous motif then add it to the list
       push(@motif_list, $motif) if $motif->{id};
 
@@ -530,22 +533,25 @@ sub parse_meme_text {
         $pssm{$letter} = [];
         $pspm{$letter} = [];
       }
+      $new_pssm_ref = \%pssm;
+      $new_pspm_ref = \%pspm;
 
       my $id = $words[0];
-      my $alt = ($words[1] ne "width" ? $words[1] : "");
+      my $alt = (scalar(@words) > 1 && $words[1] ne "width" ? $words[1] : "");
 
       my $url = $url_pattern;
       $url =~ s/MOTIF_NAME/$id/g; #use the original id in the url
 
       $motif = {id => $id, alt => $alt, bg => \%bg, 
-        strands => $strands, url => $url, width => 0, sites => 0, pseudo => 0, evalue => 0,
-        pssm => \%pssm, pspm => \%pspm};
-
+        strands => $strands, url => $url, width => 0, sites => 0, pseudo => 0, evalue => 0};
+      
+      $index += 1;
     } 
     #look for the start of a log odds matrix
     elsif ($line =~ m/log-odds matrix:\s+(.*)$/) {
       $line = $1;
       $line =~ s/\s+$//; #trim right
+      $motif->{pssm} = $new_pssm_ref;
       my %motif_params = split(/\s+/, $line);
       #check that we have the parameters we require
       die("Motif $index in $file is missing required parameter(s) in log-odds matrix.\n") 
@@ -569,6 +575,7 @@ sub parse_meme_text {
     elsif ($line =~ m/^letter-probability matrix:\s+(.*)$/) {
       $line = $1;
       $line =~ s/\s+$//; #trim right
+      $motif->{pspm} = $new_pspm_ref;
       my %motif_params = split(/\s+/, $line);
       #check that we have the parameters we require
       die("Motif $index in $file is missing required parameter(s) in letter-probability matrix.\n") 

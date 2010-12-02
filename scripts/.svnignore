@@ -39,6 +39,7 @@ metatest-wrapper.sh
 meta-wrapper.sh
 mhmm2html
 motif2meme.pm
+nmica2meme
 priority2meme
 psp-gen
 rna2meme
@@ -47,9 +48,10 @@ runcheck_p
 runtests
 scpd2meme
 tags
-transfac2meme
+taipale2meme
 tamo2meme
 tomtom_webservice
+transfac2meme
 uniprobe2meme
 update_db
 update-plot-usage

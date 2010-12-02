@@ -391,11 +391,9 @@
                           <xsl:value-of select="$target/@id"/>
                         </xsl:otherwise>
                       </xsl:choose>
-                      <xsl:choose>
-                        <xsl:when test="$target/@alt">
-                          (<xsl:value-of select="$target/@alt"/>)
-                        </xsl:when>
-                      </xsl:choose>
+                      <xsl:if test="$target/@alt">
+                        (<xsl:value-of select="$target/@alt"/>)
+                      </xsl:if>
                     </a>
                     <xsl:if test="position() != last() and position() != $nmatch">
                       <xsl:text>, </xsl:text>
@@ -576,7 +574,8 @@
 
 
   <xsl:template name="logo-name">
-    <xsl:text>logo_</xsl:text><xsl:value-of select="../motif/@name"/><xsl:text>_</xsl:text>
+    <xsl:text>align_</xsl:text><xsl:value-of select="../motif/@name"/><xsl:text>_</xsl:text>
+    <xsl:value-of select="id(@target)/../@index"/><xsl:text>_</xsl:text>
     <xsl:choose><xsl:when test="@orientation = 'forward'"><xsl:text>+</xsl:text></xsl:when>
       <xsl:otherwise><xsl:text>-</xsl:text></xsl:otherwise></xsl:choose>
     <xsl:value-of select="id(@target)/@name"/><xsl:text>.png</xsl:text>

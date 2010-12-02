@@ -26,6 +26,7 @@ taipale2meme - Process tab separated value files that have been exported from sp
 taipale2meme [options]
 
  Options:
+  -postfix <append>       text to append to motif names.
   -strands 1|2            print '+ -' or '+' on the MEME strand line;
                           default: 2 (prints '+ -')
   -bg <background file>   file with background frequencies of letters; 
@@ -50,6 +51,7 @@ my $is_dna = 1;
 my $sites = 20;
 
 # set option defaults
+my $postfix = "";
 my $strands = 2;
 my $bg_file;
 my $pseudo_total = 0;
@@ -58,7 +60,7 @@ my $url_pattern = "";
 my $help = 0;
 
 
-GetOptions("strands=i" => \$strands, "bg=s" => \$bg_file, 
+GetOptions("postfix=s" => \$postfix, "strands=i" => \$strands, "bg=s" => \$bg_file, 
   "pseudo=f" => \$pseudo_total, "logodds" => \$print_logodds, 
   "url=s" => \$url_pattern, "h" => \$help) or pod2usage(2);
 
@@ -94,7 +96,7 @@ while (<>) {
     my $name;
     foreach (split(/\t/,$l5l[0])) {
       if ($_ =~ m/^(["']?)(.+)\1$/) {
-        $name = $2;
+        $name = $2 . $postfix;
         last;
       }
     }

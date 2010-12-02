@@ -74,7 +74,8 @@ const char* tomtom_dtd =
 "     the motifs are not listed in any particular order -->\n"
 "<!ELEMENT targets (target_file+)>\n"
 "<!ELEMENT target_file (motif*)>\n"
-"<!ATTLIST target_file source CDATA #REQUIRED name CDATA #REQUIRED loaded CDATA #REQUIRED excluded CDATA #REQUIRED last_mod_date CDATA #REQUIRED>\n"
+"<!ATTLIST target_file index CDATA #REQUIRED source CDATA #REQUIRED name CDATA #REQUIRED \n"
+"  loaded CDATA #REQUIRED excluded CDATA #REQUIRED last_mod_date CDATA #REQUIRED>\n"
 "<!-- currently there can only be one query file (but users should not assume this will always be true)\n"
 "     the query motifs are specified in the order that they appear in the file\n"
 "     the matches are ordered from best to worst -->\n"
@@ -123,6 +124,7 @@ struct tomtom_match {
  * An object for storing information about a file containing a set of motifs
  **************************************************************************/
 struct motif_db {
+  int id; //an id assigned to the database based on the order it was listed
   char *source;
   char *name;
   time_t last_mod;
@@ -193,7 +195,7 @@ void* copy_int(void *v) {
  * Makes a copy of the strings so there is no confusion on what can be
  * freed later.
  **************************************************************************/
-static MOTIF_DB_T* create_motif_db(char *source, char *name, time_t now) {
+static MOTIF_DB_T* create_motif_db(int id, char *source, char *name, time_t now) {
   MOTIF_DB_T *db;
 
   assert(source != NULL);
@@ -201,6 +203,7 @@ static MOTIF_DB_T* create_motif_db(char *source, char *name, time_t now) {
 
   db = mm_malloc(sizeof(MOTIF_DB_T));
   memset(db, 0, sizeof(MOTIF_DB_T));
+  db->id = id;
   copy_string(&(db->source), source);
   copy_string(&(db->name), name);
   //if the input is from stdin, or we can't do any better than use now as the timestamp
@@ -246,6 +249,7 @@ static void destroy_motif_db(MOTIF_DB_T *db) {
  *
  **************************************************************************/
 static char *create_logo(
+  MOTIF_DB_T* target_db,       // Target Database
   MOTIF_T* target,             // Target motif
   MOTIF_T* query,              // Query motif
   int offset,                  // Offset of target rel. to query
@@ -253,18 +257,31 @@ static char *create_logo(
   char *output_dirname         // Output directory
 ) {
   char *logo_filename, *logo_path;
+  int num_len, num;
   double logo_height = LOGOHEIGHT;
   double logo_width
     = offset <= 0
       ? MAX(query->length, (target->length - offset))
       : MAX((query->length + offset), target->length);
 
+  // calculate the length of the id even though technically it should be 1 in a large number of cases
+  num_len = 1;
+  num = target_db->id;
+  if (num < 0) {
+    num_len++;
+    num = -num;
+  }
+  while (num >= 10) {
+    num_len++;
+    num /= 10;
+  }
+
   // create name of logo file
   logo_filename
     = (char*) malloc(
-        sizeof(char) * (5 + strlen(query->id) + 1 + strlen(target->id) + 1)
+        sizeof(char) * (6 + strlen(query->id) + 1 + num_len + 1 + strlen(target->id) + 1)
       );
-  sprintf(logo_filename, "logo_%s_%s", query->id, target->id);
+  sprintf(logo_filename, "align_%s_%d_%s", query->id, target_db->id, target->id);
 
   // create output file path
   logo_path = make_path_to_file(output_dirname, logo_filename);
@@ -1537,10 +1554,12 @@ static void print_xml_query_start(FILE *file, MOTIF_T *motif, char **buffer, int
  *****************************************************************************/
 static void print_xml_query_match(FILE *file, TOMTOM_MATCH_T *match, char **buffer, int *buffer_len) {
   char *target_id;
+  int db_id;
 
   target_id = get_motif_id(match->target)+1;
-  fprintf(file, "\t\t\t\t<match target=\"t_%s\" orientation=\"%s\" offset=\"%d\" pvalue=\"%g\" evalue=\"%g\" qvalue=\"%g\"/>\n", 
-      replace_xml_chars2(target_id, buffer, buffer_len, 0,  TRUE), (match->orientation == '+' ? "forward" : "reverse"), 
+  db_id = match->db->id;
+  fprintf(file, "\t\t\t\t<match target=\"t_%d_%s\" orientation=\"%s\" offset=\"%d\" pvalue=\"%g\" evalue=\"%g\" qvalue=\"%g\"/>\n", 
+      db_id, replace_xml_chars2(target_id, buffer, buffer_len, 0,  TRUE), (match->orientation == '+' ? "forward" : "reverse"), 
       match->offset, match->pvalue, match->evalue, match->qvalue);
 }
 
@@ -1619,8 +1638,27 @@ static void print_xml_results(FILE *xml_output,
     for (i = 0; i < arraylst_size(target_dbs); ++i) {
       MOTIF_DB_T *db;
       RBNODE_T *node;
+      int db_id_len, prefix_len, num;
+      char *prefix;
+
       db = arraylst_get(i, target_dbs);
-      fprintf(xml_output, "\t\t<target_file ");
+
+      db_id_len = 1;
+      num = db->id;
+      if (num < 0) {
+        num = -num;
+        db_id_len++;
+      }
+      while (num >= 10) {
+        db_id_len++;
+        num /= 10;
+      }
+
+      prefix_len = 2 + db_id_len + 2;
+      prefix = (char*)mm_malloc(sizeof(char) * prefix_len);
+      snprintf(prefix, prefix_len, "t_%d_", db->id);
+
+      fprintf(xml_output, "\t\t<target_file index=\"%d\" ", db->id);
       fprintf(xml_output, "source=\"%s\" ", replace_xml_chars2(db->source, buffer, buffer_len, 0,  TRUE)); 
       fprintf(xml_output, "name=\"%s\" ", replace_xml_chars2(db->name, buffer, buffer_len, 0,  TRUE)); 
       fprintf(xml_output, "loaded=\"%d\" ", db->loaded);
@@ -1629,7 +1667,7 @@ static void print_xml_results(FILE *xml_output,
       for (node = rbtree_first(db->matched_motifs); node != NULL; node = rbtree_next(node)) {
         MOTIF_T *target;
         target = (MOTIF_T*)rbtree_value(node);
-        print_xml_motif(xml_output, "t_", get_motif_id(target)+1, target, "\t\t\t", "\t", buffer, buffer_len);
+        print_xml_motif(xml_output, prefix, get_motif_id(target)+1, target, "\t\t\t", "\t", buffer, buffer_len);
       }
       fprintf(xml_output, "\t\t</target_file>\n");
     }
@@ -1916,6 +1954,7 @@ int main(int argc, char *argv[])
   // allow one of them to use stdin
   {
     BOOLEAN_T stdin_used = FALSE;
+    int target_db_id = 1;
     query_filename = argv[option_index++];
     query_last_mod = now;
     if (strcmp(query_filename, "-") == 0) {
@@ -1953,7 +1992,7 @@ int main(int argc, char *argv[])
         die("Target file \"%s\" does not exist.\n", target_file);
         target_name = NULL;//make the complier happy
       }
-      db = create_motif_db(target_file, target_name, now);
+      db = create_motif_db(target_db_id++, target_file, target_name, now);
       arraylst_add(db, target_dbs);
     }
   }
@@ -2012,7 +2051,7 @@ int main(int argc, char *argv[])
       int num, i;
       //note num is protected location index plus 1
       num = *((int*)rbtree_key(node));
-      if (num < 0) continue;//check for bad numbers (note zero is accepted despite the first num being 1 
+      if (num < 0) break;//check for bad numbers (note zero is accepted despite the first num being 1 
                             //because we want to remove the range down to index zero)
       for (i = last_index - 1; i >= num; --i) {
         MOTIF_T *motif;
@@ -2037,17 +2076,19 @@ int main(int argc, char *argv[])
   int i, j;
   ARRAYLST_T *target_motifs = arraylst_create();
   {
-    RBTREE_T *ids;
     BOOLEAN_T created, printed_warning;
     MOTIF_T *motif;
     ARRAY_T *background;
     BOOLEAN_T has_reverse_strand;
-    ids = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
     //for each target database
     for (i = 0, j = 0; i < arraylst_size(target_dbs); ++i) {
+      RBTREE_T *ids;
       MOTIF_DB_T *db;
+      //for duplicate checking within the database (other databases may share the same identifiers)
+      ids = rbtree_create(compare_strings, NULL, NULL, NULL, NULL);
       
       db = (MOTIF_DB_T*)arraylst_get(i, target_dbs);
+      //record the starting index of the motifs for this database
       db->list_index = j;
       background = NULL;
       has_reverse_strand = FALSE;
@@ -2064,6 +2105,7 @@ int main(int argc, char *argv[])
           &background
           );
 
+      //record the number of motifs in this database
       db->loaded = arraylst_size(target_motifs) - db->list_index;
 
       //check that the background is the same
@@ -2097,7 +2139,7 @@ int main(int argc, char *argv[])
         bg_freqs_target = background;
         has_reverse_strand_target = has_reverse_strand;
       }
-      //check for duplicate identifiers
+      //check for duplicate identifiers in the same file
       for (; j < arraylst_size(target_motifs); ++j) {
         motif = (MOTIF_T*)arraylst_get(j, target_motifs);
         rbtree_lookup(ids, get_motif_id(motif), TRUE, &created);
@@ -2120,8 +2162,9 @@ int main(int argc, char *argv[])
         if (db->excluded) fprintf(stderr, "Warning, %d target motif(s) with duplicate ids in \"%s\" were removed.\n", db->excluded, db->name);
       }
       db->list_entries = j - db->list_index;
+      //destroy the set of ids for this database
+      rbtree_destroy(ids);
     }//for each target db
-    rbtree_destroy(ids);
   }//end loading motifs
 
   /**********************************************
@@ -2488,7 +2531,7 @@ int main(int argc, char *argv[])
         if (!text_only) {
           // create alignment logo
           char *logo_filename 
-            = create_logo(target_motif, query_motif, my_match->offset, ssc, output_dirname);
+            = create_logo(target_db, target_motif, query_motif, my_match->offset, ssc, output_dirname);
 
           print_xml_query_match(match_output, my_match, &xml_convert_buffer, &xml_convert_buffer_len);
 
