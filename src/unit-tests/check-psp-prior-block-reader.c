@@ -17,15 +17,14 @@ START_TEST(test_psp_reader) {
     
   char *filename = "../../tests/psp-gen/one-peak-dna-revcomp.psp";
   BOOLEAN_T result = FALSE;
-  DATA_BLOCK_READER_T *reader = create_data_block_reader_from_psp(filename);
-  DATA_BLOCK_T *data_block = create_priors_block(5);
+  DATA_BLOCK_READER_T *reader = new_prior_reader_from_psp(filename);
+  DATA_BLOCK_T *data_block = new_prior_block(5);
   char *sequence = NULL;
   fail_if((result = go_to_next_sequence_in_data_block_reader(reader)) != TRUE);
   fail_if(get_seq_name_from_data_block_reader(reader, &sequence) != TRUE); 
   fail_if(strcmp(sequence, "nopeak") != 0);
   fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
-  int count = get_num_read_from_data_block(data_block);
-  printf("count = %d\n", count);
+  int count = get_num_read_into_data_block(data_block);
   fail_if(count != 1);
   double *prior = get_prior_from_data_block(data_block);
   fail_if(prior == NULL);
@@ -38,7 +37,7 @@ START_TEST(test_psp_reader) {
   fail_if(get_seq_name_from_data_block_reader(reader, &sequence) != TRUE); 
   fail_if(strcmp(sequence, "peak") != 0);
   fail_if((result = get_next_block_from_data_block_reader(reader, data_block)) != TRUE);
-  count = get_num_read_from_data_block(data_block);
+  count = get_num_read_into_data_block(data_block);
   fail_if(count != 1);
   prior = get_prior_from_data_block(data_block);
   fail_if(prior == NULL);

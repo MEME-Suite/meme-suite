@@ -263,8 +263,6 @@ START_TEST(test_scores_distance_measures) {
   
   /* Free motif definition arrays */
   free_array(bg_freqs);
-  free_motif(a_motif);
-  free_motif(b_motif);
   free_array(array_pearson);
   free_array(array_fish);
 }

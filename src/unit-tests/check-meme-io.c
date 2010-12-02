@@ -61,10 +61,6 @@ START_TEST(test_read_protein_html_meme_file) {
   fail_if(fabs(get_array_item(1, background) - 0.018163) > epsilon);
   fail_if(fabs(get_array_item(2, background) - 0.051793) > epsilon);
   fail_if(fabs(get_array_item(3, background) - 0.062340) > epsilon);
-  int i;
-  for (i = 0; i < num_motifs; i++) {
-    free_motif(&(motifs[i]));
-  }
   free_array(background);
   free_string_list(motif_occurrences);
 }
@@ -115,10 +111,6 @@ START_TEST(test_read_dna_html_meme_file) {
   fail_if(fabs(get_array_item(1, background) - 0.222020) > epsilon);
   fail_if(fabs(get_array_item(2, background) - 0.228876) > epsilon);
   fail_if(fabs(get_array_item(3, background) - 0.267330) > epsilon);
-  int i;
-  for (i = 0; i < num_motifs; i++) {
-    free_motif(&(motifs[i]));
-  }
   free_array(background);
   free_string_list(motif_occurrences);
 }
@@ -167,10 +159,6 @@ START_TEST(test_read_dna_html_meme_file_using_meme_bg) {
   fail_if(fabs(get_array_item(1, background) - 0.200) > epsilon);
   fail_if(fabs(get_array_item(2, background) - 0.200) > epsilon);
   fail_if(fabs(get_array_item(3, background) - 0.300) > epsilon);
-  int i;
-  for (i = 0; i < num_motifs; i++) {
-    free_motif(&(motifs[i]));
-  }
   free_array(background);
 }
 END_TEST
@@ -221,10 +209,6 @@ START_TEST(test_read_dna_html_meme_file_using_external_bg) {
   fail_if(fabs(get_array_item(1, background) - 0.1778) > epsilon);
   fail_if(fabs(get_array_item(2, background) - 0.1770) > epsilon);
   fail_if(fabs(get_array_item(3, background) - 0.3217) > epsilon);
-  int i;
-  for (i = 0; i < num_motifs; i++) {
-    free_motif(&(motifs[i]));
-  }
   free_array(background);
   free_string_list(motif_occurrences);
 }
@@ -267,10 +251,6 @@ START_TEST(test_read_text_meme_file) {
   fail_if(fabs(get_array_item(1, background) - 0.222020) > epsilon);
   fail_if(fabs(get_array_item(2, background) - 0.228876) > epsilon);
   fail_if(fabs(get_array_item(3, background) - 0.267330) > epsilon);
-  int i;
-  for (i = 0; i < num_motifs; i++) {
-    free_motif(&(motifs[i]));
-  }
   free_array(background);
   free_string_list(motif_occurrences);
 }
