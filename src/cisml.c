@@ -2943,7 +2943,7 @@ void read_patterns_from_cisml(
 	  // get scanned sequences
 	  read_scanned_sequences_from_cisml(cisml, pattern, currPatternNode->children);
 
-	  // check if at least on sequence has been assigned
+	  // check if at least one sequence has been assigned
 	  int num_seq = 0;
 	  num_seq = get_pattern_num_scanned_sequences(pattern);
 	  if (num_seq == 0){
