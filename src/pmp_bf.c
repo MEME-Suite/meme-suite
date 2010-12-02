@@ -100,7 +100,8 @@ int main(int argc, char *argv[]) {
   strcat(usage, "     --pseudocount <float> (default=0.1)\n");
   strcat(usage, "     --ustar <label>\n");	// TLB; create uniform star tree
   strcat(usage, "     --verbosity [1|2|3|4] (default 2)\n");
-  strcat(usage, "\n");
+  strcat(usage, "\n    Prints the FP and FN rate at each of 10000 score values.\n");
+  strcat(usage, "\n    Output format: [<motif_id> score <score> FPR <fpr> TPR <tpr>]+\n");
 
   // Parse the command line.
   if (simple_setopt(argc, argv, n_options, pmp_options) != NO_ERROR) {
