@@ -45,14 +45,14 @@ DATA_BLOCK_READER_T *new_data_block_reader(
 );
 
 /******************************************************************************
- * This function frees an instanace of the data block reader UDT.
+ * This function frees an instance of the data block reader UDT.
  *****************************************************************************/
 void free_data_block_reader(DATA_BLOCK_READER_T *reader);
 
 /******************************************************************************
  * This function closes the data block reader.
  *
- * Returns TRUE if successful, FALSE otherwize.
+ * Returns TRUE if successful, FALSE otherwise.
  *****************************************************************************/
 BOOLEAN_T close_data_block_reader(DATA_BLOCK_READER_T *reader);
 
@@ -71,7 +71,7 @@ BOOLEAN_T reset_data_block_reader(DATA_BLOCK_READER_T *reader);
  * sequence in the input. As a side effect, it sets the value of the seq_name for 
  * the reader.
  *
- * Returns TRUE if successful, FALSE otherwize.
+ * Returns TRUE if successful, FALSE otherwise.
  *****************************************************************************/
 BOOLEAN_T go_to_next_sequence_in_data_block_reader(
   DATA_BLOCK_READER_T *reader
@@ -95,7 +95,7 @@ BOOLEAN_T get_seq_name_from_data_block_reader(
  * input. The results are filled into the data block structure passed in the
  * argument list.
  *
- * Returns TRUE if successful, FALSE otherwize.
+ * Returns TRUE if successful, FALSE otherwise.
  *****************************************************************************/
 BOOLEAN_T get_next_block_from_data_block_reader(
   DATA_BLOCK_READER_T *reader,
@@ -104,7 +104,7 @@ BOOLEAN_T get_next_block_from_data_block_reader(
 
 /******************************************************************************
  * This function gets the data member for the data block reader.
- * The data member contains information specific to the concrete implemenation
+ * The data member contains information specific to the concrete implementation
  * of the reader. The data should not be freed by the caller. It will be freed
  * by when close_data_block_reader() is called.
  *

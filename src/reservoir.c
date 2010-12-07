@@ -79,7 +79,7 @@ size_t get_reservoir_num_samples_retained(RESERVOIR_SAMPLER_T *reservoir) {
 }
 
 /***********************************************************************
-  Retreive the samples values form the reservoir sampler.
+  Retrieve the samples values form the reservoir sampler.
   The user should not free these values.
   They will be freed when the reservoir sampler is freed.
  ***********************************************************************/
@@ -91,9 +91,9 @@ double *get_reservoir_samples(RESERVOIR_SAMPLER_T *reservoir) {
   Submit one sample to the reservoir sampler.
  ***********************************************************************/
 void reservoir_sample(RESERVOIR_SAMPLER_T *reservoir, double sample) {
-  // The first samples go directory into the reservoir
-  // untill it is filled.
   if (reservoir->num_samples_retained < reservoir->size) {
+    // The first samples go directory into the reservoir
+    // until it is filled.
     (reservoir->samples)[reservoir->num_samples_retained] = sample;
     ++reservoir->num_samples_seen;
     ++reservoir->num_samples_retained;

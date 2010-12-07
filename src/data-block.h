@@ -10,20 +10,20 @@
  * This file contains the public declarations for data structures and functions used 
  * to store and access a block of data. The meaning of a "block of data" is
  * determined by the constructor function, and the implementation of the 
- * functions providing the data_block_reader interface. Current implemenations
+ * functions providing the data_block_reader interface. Current implementations
  * include priors from MEME PSP files and sequence segments from FASTA files.
  *****************************************************************************/
 
 typedef struct data_block DATA_BLOCK_T;
 
 /******************************************************************************
- * This function creates and intializes a data block structure
+ * This function creates and initializes a data block structure
  * which will contain one prior as a double.
  *****************************************************************************/
 DATA_BLOCK_T *new_prior_block();
 
 /******************************************************************************
- * This function creates and intializes a data block structure able 
+ * This function creates and initializes a data block structure
  * which will contain a sequence segment of the given length.
  *****************************************************************************/
 DATA_BLOCK_T *new_sequence_block(int block_size);
@@ -34,7 +34,7 @@ DATA_BLOCK_T *new_sequence_block(int block_size);
 void free_data_block(DATA_BLOCK_T *data_block);
 
 /******************************************************************************
- * This function returns the coordinate of the first data in 
+ * This function returns the coordinate of the first data element in 
  * this block of data.
  *****************************************************************************/
 int get_start_pos_for_data_block(DATA_BLOCK_T *data_block);
@@ -70,7 +70,7 @@ void set_num_read_into_data_block(DATA_BLOCK_T *data_block, int num_read);
 char *get_sequence_from_data_block(DATA_BLOCK_T *data_block);
 
 /******************************************************************************
- * This function returns the a pointer to a single prior.
+ * This function returns a pointer to a single prior.
  *
  * The user should not free this array. It will be freed when the data block
  * is freed.

@@ -720,10 +720,9 @@ static  void print_settings_xml(
 static void print_fimo_xml_file(
   FILE *out,
   FIMO_OPTIONS_T *options,
-  MOTIF_T *motifs,
+  ARRAYLST_T *motifs,
   ARRAY_T *bgfreq,
   char  *stylesheet,
-  int num_motifs,
   int num_seqs,
   int num_residues
 ) {
@@ -755,18 +754,20 @@ static void print_fimo_xml_file(
     "<alphabet>%s</alphabet>\n",
     options->alphabet == DNA_ALPH ? "nucleotide" : "protein"
   );
+  int num_motifs = arraylst_size(motifs);
   for (i = 0; i < num_motifs; i++) {
-    char *bare_motif_id = motifs[i].id;
+    MOTIF_T *motif = arraylst_get(i, motifs);
+    char *bare_motif_id = motif->id;
     // Drop the strand indicator from the motif id
     if (*bare_motif_id == '+' || *bare_motif_id == '-') {
       bare_motif_id++;
     }
-    char *best_possible_match = get_best_possible_match(&(motifs[i]));
+    char *best_possible_match = get_best_possible_match(motif);
     fprintf(
       out,
       "<motif name=\"\%s\" width=\"%d\" best-possible-match=\"%s\"/>\n",
       bare_motif_id,
-      motifs[i].length,
+      motif->length,
       best_possible_match
     );
     myfree(best_possible_match);
@@ -857,8 +858,7 @@ void create_output_files(
   CISML_T *cisml,
   ARRAY_T *bgfreqs,
   FIMO_OPTIONS_T *options,
-  MOTIF_T *motifs,
-  int num_motifs,
+  ARRAYLST_T *motifs,
   int num_seqs,
   int num_residues
 ) {
@@ -878,7 +878,6 @@ void create_output_files(
     motifs,
     bgfreqs,
     "fimo.xsl",
-    num_motifs,
     num_seqs,
     num_residues
   );
@@ -948,28 +947,27 @@ int main(int argc, char *argv[]) {
   /**********************************************
    * Read the motifs.
    **********************************************/
-  int num_motifs = 0;
-  int num_motifs_after_rc = 0;
-  MOTIF_T motifs[2 * MAX_MOTIFS];
   BOOLEAN_T has_reverse_strand;
   ARRAY_T* bg_freqs = NULL;
   FILE *cisml_file = NULL;
 
-  read_meme_file(
+  ARRAYLST_T *motifs = arraylst_create();
+  read_meme_file2(
     options.meme_filename,
     options.bg_filename,
     options.pseudocount,
     REQUIRE_PSPM,  //need PSPMs
-    &num_motifs,
     motifs,
     NULL, //motif occurrences, not used
     &has_reverse_strand,
     &bg_freqs
   );
 
+  // Doesn't include rev comp motifs
+  int num_motif_names = arraylst_size(motifs);
+
   DATA_BLOCK_READER_T *fasta_reader 
     = new_seq_reader_from_fasta(options.seq_filename);
-
 
   DATA_BLOCK_READER_T *psp_reader = NULL;
   if (options.psp_filename != NULL) {
@@ -1002,7 +1000,7 @@ int main(int argc, char *argv[]) {
     normalize_subarray(0, alph_size, 0.0, bg_freqs);
     fill_in_ambiguous_chars(FALSE, bg_freqs);
     // Make reverse complement motifs.
-    add_reverse_complements(&num_motifs, motifs);
+    add_reverse_complements2(motifs);
   }
 
   // Print the text-only header line.
@@ -1057,9 +1055,11 @@ int main(int argc, char *argv[]) {
   int motif_index = 0;
   int num_scanned_sequences = 0;
   int num_scanned_positions = 0;
+  // Count of all motifs including rev. comp. motifs
+  int num_motifs = arraylst_size(motifs);
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
 
-    MOTIF_T* motif = &(motifs[motif_index]);
+    MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_id(motif);
     char* bare_motif_id = motif_id;
 
@@ -1110,8 +1110,8 @@ int main(int argc, char *argv[]) {
       MOTIF_T* rev_motif = NULL;
       PSSM_T* rev_pssm = NULL;
       if (options.scan_both_strands) {
-        rev_motif = motif + 1;
         ++motif_index;
+        rev_motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
         motif_id = get_motif_id(rev_motif);
         // FIXME: the non-averaged freqs should be used for p-values
         rev_pssm 
@@ -1230,11 +1230,13 @@ int main(int argc, char *argv[]) {
         free_pattern(pattern);
       }
 
-      // There may be more motifs, so reset 
-      // to start of sequence data.
-      reset_data_block_reader(fasta_reader);
-      if (psp_reader) {
-        reset_data_block_reader(psp_reader);
+      // If there are more motifs, reset to start of sequence data.
+      if (get_num_strings(options.selected_motifs) != 1 
+          && num_motif_names > 1) {
+        reset_data_block_reader(fasta_reader);
+        if (psp_reader) {
+          reset_data_block_reader(psp_reader);
+        }
       }
 
       // Free memory associated with this motif.
@@ -1264,7 +1266,6 @@ int main(int argc, char *argv[]) {
       bg_freqs,
       &options,
       motifs,
-      num_motifs,
       num_scanned_sequences,
       num_scanned_positions
     );
@@ -1289,12 +1290,7 @@ int main(int argc, char *argv[]) {
     free_prior_dist(prior_dist);
   }
 
-  // The motifs are automatically allocated, but we 
-  // do need to free the frequency matrix for each one.
-  for (motif_index = 0; motif_index < num_motifs; motif_index++) {
-    free_matrix(motifs[motif_index].freqs);
-    free(motifs[motif_index].url);
-  }
+  free_motifs(motifs);
   free_array(bg_freqs);
   free_string_list(options.selected_motifs);
   cleanup_options(&options);

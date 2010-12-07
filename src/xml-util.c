@@ -274,9 +274,11 @@ BOOLEAN_T print_xml_filename_to_filename_using_stylesheet(
     );
   }
 
+  xsltFreeStylesheet(stylesheet);
   xmlFreeDoc(output_doc);
   xmlFreeDoc(input_doc);
-  xsltFreeStylesheet(stylesheet);
+  xsltCleanupGlobals();
+  xmlCleanupParser();
 
   return TRUE;
 

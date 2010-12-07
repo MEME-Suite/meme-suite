@@ -91,10 +91,10 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename) {
 void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   SEQ_READER_FROM_FASTA_T *fasta_reader 
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
-  free(fasta_reader->filename);
+  myfree(fasta_reader->filename);
   fasta_reader->filename_len = 0;
   fasta_reader->filename_buffer_len = 0;
-  free(fasta_reader->sequence_header);
+  myfree(fasta_reader->sequence_header);
   fasta_reader->sequence_header_len = 0;
   fasta_reader->sequence_buffer_len = 0;
   myfree(fasta_reader);
@@ -129,7 +129,12 @@ BOOLEAN_T close_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
 BOOLEAN_T reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   SEQ_READER_FROM_FASTA_T *fasta_reader 
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
-  rewind(fasta_reader->fasta_file);
+  if (fasta_reader->fasta_file == stdin) {
+    die("Unable to rewind when reading sequence from standard input\n");
+  }
+  else {
+    rewind(fasta_reader->fasta_file);
+  }
   fasta_reader->current_position = -1;
   fasta_reader->at_start_of_line = TRUE;
   return TRUE;
@@ -161,16 +166,19 @@ BOOLEAN_T read_seq_header_from_seq_reader_from_fasta(
   int c = 0;
   int seq_index = 0;
   while((c = fgetc(fasta_reader->fasta_file)) != EOF) {
-    if (c == '\n') {
-      if (seq_index >= fasta_reader->sequence_buffer_len) {
-        // Need to grow buffer
-        fasta_reader->sequence_header
-          = mm_realloc(
-            fasta_reader->sequence_header,
+
+    if (seq_index >= fasta_reader->sequence_buffer_len) {
+      // Need to grow buffer
+      fasta_reader->sequence_header
+        = mm_realloc(
+            fasta_reader->sequence_header, 
             2 * fasta_reader->sequence_buffer_len
           );
-        fasta_reader->sequence_buffer_len = 2 * fasta_reader->sequence_buffer_len;
-      }
+      fasta_reader->sequence_buffer_len = 2 * fasta_reader->sequence_buffer_len;
+    }
+
+    if (c == '\n') {
+      // Found EOL
       fasta_reader->sequence_header[seq_index] = '\0';
       fasta_reader->sequence_header_len = seq_index + 1;
       fasta_reader->at_start_of_line = TRUE;
@@ -178,26 +186,17 @@ BOOLEAN_T read_seq_header_from_seq_reader_from_fasta(
       break;
     }
     else {
-      if (seq_index >= fasta_reader->sequence_buffer_len) {
-        // Need to grow buffer
-        fasta_reader->sequence_header
-          = mm_realloc(
-              fasta_reader->sequence_header, 
-              2 * fasta_reader->sequence_buffer_len
-            );
-        fasta_reader->sequence_buffer_len = 2 * fasta_reader->sequence_buffer_len;
-      }
+      // Keep looking for EOL
       fasta_reader->sequence_header[seq_index] = c;
       ++seq_index;
     }
+
   }
 
   // At this point c is EOL or EOF
-  if (c == '\n') {
-    result = TRUE;
-  }
-  else {
+  if (c == EOF) {
     if (ferror(fasta_reader->fasta_file)) {
+      // EOF could actually indicate an error.
       die(
         "Error reading file:%s.\nError message: %s\n", 
         fasta_reader->filename,
@@ -208,7 +207,6 @@ BOOLEAN_T read_seq_header_from_seq_reader_from_fasta(
         // Reached EOF before reaching EOL for the sequence.
         fasta_reader->sequence_header[0] = '\0';
         fasta_reader->sequence_header_len = 0;
-        result = FALSE;
     }
   }
 
@@ -218,7 +216,7 @@ BOOLEAN_T read_seq_header_from_seq_reader_from_fasta(
 
 /******************************************************************************
  * This function gets the name of the current sequence from the data block
- * reader. The name of the sequence is passed using the sequence parameter.
+ * reader. The name of the sequence is passed using the name parameter.
  * The caller is responsible for freeing the memory for the sequence name.
  *
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
@@ -231,7 +229,7 @@ BOOLEAN_T get_seq_name_from_seq_reader_from_fasta(
   BOOLEAN_T result = FALSE;
   SEQ_READER_FROM_FASTA_T *fasta_reader 
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
-  if (fasta_reader->sequence_header == NULL) {
+  if (fasta_reader->sequence_header == NULL || fasta_reader->sequence_header_len <= 0) {
     result = FALSE;
   }
   else {
@@ -359,7 +357,7 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
       break;
     }
     else {
-      // Fill in another a character in the block
+      // Fill in another character in the block
       raw_seq[num_read] = toupper(c);
       ++num_read;
       if (num_read == block_size) {

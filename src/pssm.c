@@ -368,10 +368,6 @@ void scale_pssm(
 *	priors are scaled to be in the same range as the PSSM	log odds using
 *	the input parameters pssm_range, pssm_scale, and pssm_offset.
 *
-*	To avoid a complex interpolation scheme we require that the number of bins
-*	for the prior distribution be greater then or equal to the number of bins
-*	in the PSSM log odds, given by the pssm_range parameter.
-*
 *	Special handling is required for a uniform distribution of priors.
 *	In that case the max_prior == min_prior, and the distribution only 
 *	contains one bin.
@@ -408,10 +404,6 @@ ARRAY_T  *get_scaled_lo_prior_dist(
         set_array_item(scaled_index, value, scaled_lo_prior_dist);
     }
     else {
-      // For now we require that the number of bins of the prior distribution
-      // be greater then or equal the number of score bins, except in the
-      // case of uniform priors.
-      assert(len_prior_dist >= pssm_range);
       int prior_index = 0;
       for (prior_index = 0; prior_index < len_prior_dist; ++prior_index) {
         double value = get_array_item(prior_index, dist_array);

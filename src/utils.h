@@ -294,11 +294,9 @@ BOOLEAN_T almost_equal
 /*************************************************************************
  * Convert a boolean to and from a "true" or "false" string.
  *************************************************************************/
-char*  boolean_to_string
- (BOOLEAN_T the_boolean);
+const char*  boolean_to_string(BOOLEAN_T the_boolean);
 
-BOOLEAN_T boolean_from_string
-  (char* true_or_false);
+BOOLEAN_T boolean_from_string(char* true_or_false);
 
 /**************************************************************************
  * Does a given character appear in a given string?

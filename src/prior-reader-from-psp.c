@@ -87,10 +87,10 @@ DATA_BLOCK_READER_T *new_prior_reader_from_psp(const char *filename) {
 void free_prior_reader_from_psp(DATA_BLOCK_READER_T *reader) {
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
-  free(psp_reader->filename);
+  myfree(psp_reader->filename);
   psp_reader->filename_len = 0;
   psp_reader->filename_buffer_len = 0;
-  free(psp_reader->sequence_header);
+  myfree(psp_reader->sequence_header);
   psp_reader->sequence_header_len = 0;
   psp_reader->sequence_buffer_len = 0;
   myfree(psp_reader);
@@ -155,16 +155,18 @@ BOOLEAN_T read_sequence_from_prior_reader_from_psp(
   int c = 0;
   int seq_index = 0;
   while((c = fgetc(psp_reader->psp_file)) != EOF) {
+
+    if (seq_index >= psp_reader->sequence_buffer_len) {
+      // Need to grow buffer
+      psp_reader->sequence_header 
+        = mm_realloc(
+          psp_reader->sequence_header, 
+          2 * psp_reader->sequence_buffer_len
+        );
+      psp_reader->sequence_buffer_len = 2 * psp_reader->sequence_buffer_len;
+    }
+
     if (c == '\n') {
-      if (seq_index >= psp_reader->sequence_buffer_len) {
-        // Need to grow buffer
-        psp_reader->sequence_header 
-          = mm_realloc(
-            psp_reader->sequence_header, 
-            2 * psp_reader->sequence_buffer_len
-          );
-        psp_reader->sequence_buffer_len = 2 * psp_reader->sequence_buffer_len;
-      }
       psp_reader->sequence_header[seq_index] = '\0';
       psp_reader->sequence_header_len = seq_index + 1;
       psp_reader->at_start_of_line = TRUE;
@@ -172,26 +174,15 @@ BOOLEAN_T read_sequence_from_prior_reader_from_psp(
       break;
     }
     else {
-      if (seq_index >= psp_reader->sequence_buffer_len) {
-        // Need to grow buffer
-        psp_reader->sequence_header 
-          = mm_realloc(
-              psp_reader->sequence_header, 
-              2 * psp_reader->sequence_buffer_len
-            );
-        psp_reader->sequence_buffer_len = 2 * psp_reader->sequence_buffer_len;
-      }
       psp_reader->sequence_header[seq_index] = c;
       ++seq_index;
     }
   }
 
   // At this point c is EOL or EOF
-  if (c == '\n') {
-    result = TRUE;
-  }
-  else {
+  if (c == EOF) {
     if (ferror(psp_reader->psp_file)) {
+      // EOF could actually indicate an error.
       die(
         "Error reading file:%s.\nError message: %s\n", 
         psp_reader->filename,
@@ -199,10 +190,9 @@ BOOLEAN_T read_sequence_from_prior_reader_from_psp(
       );
     }
     else if (feof(psp_reader->psp_file)) {
-        // Reached EOF before reaching EOL for the sequence.
-        psp_reader->sequence_header[0] = '\0';
-        psp_reader->sequence_header_len = 0;
-        result = FALSE;
+      // Reached EOF before reaching EOL for the sequence.
+      psp_reader->sequence_header[0] = '\0';
+      psp_reader->sequence_header_len = 0;
     }
   }
 
@@ -212,7 +202,7 @@ BOOLEAN_T read_sequence_from_prior_reader_from_psp(
 
 /******************************************************************************
  * This function gets the name of the current sequence from the data block
- * reader. The name of the sequence is passed using the sequence parameter.
+ * reader. The name of the sequence is passed using the name parameter.
  * The caller is responsible for freeing the memory for the sequence name.
  *
  * Returns TRUE if successful, FALSE if there is no current sequence, as 
@@ -225,7 +215,7 @@ BOOLEAN_T get_seq_name_from_prior_reader_from_psp(
   BOOLEAN_T result = FALSE;
   PSP_DATA_BLOCK_READER_T *psp_reader 
     = (PSP_DATA_BLOCK_READER_T *) get_data_block_reader_data(reader);
-  if (psp_reader->sequence_header == NULL) {
+  if (psp_reader->sequence_header == NULL || psp_reader->sequence_header_len <= 0) {
     result = FALSE;
   }
   else {
