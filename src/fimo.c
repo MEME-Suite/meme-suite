@@ -312,6 +312,21 @@ static void process_command_line(
     }
   }
 
+  // Check that positiion specific priors options are consistent
+  if (options->psp_filename != NULL 
+      && options->prior_distribution_filename == NULL) {
+    die(
+      "Setting the --psp option requires that the"
+      " --prior-dist option be set as well.\n"
+    );
+  }
+  if (options->psp_filename == NULL 
+      && options->prior_distribution_filename != NULL) {
+    die(
+      "Setting the --prior-dist option requires that the"
+      " --psp option be set as well.\n");
+  }
+
   // Check that qvalue options are consistent
   if (options->compute_qvalues == FALSE && options->output_qthresh_set == TRUE) {
     die("The --no-qvalue option cannot be used with the --output-qthresh options");
