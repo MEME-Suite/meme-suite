@@ -133,9 +133,9 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
 # The MEME_ETC_DIR contains the needed style sheets.
 &test_program($update, $continue, "fimo", 
   "--text --motif-pseudo 0.01"
-    . " motiph/MCM1.meme.html"
-    . " motiph/spiked.fasta",
-    "motiph/fimo.txt");
+    . " fimo/MCM1.meme.html"
+    . " fimo/spiked.fasta",
+    "fimo/fimo.txt");
 
 # Test fimo with --motif option
 # The MEME_ETC_DIR contains the needed style sheets.
@@ -144,7 +144,17 @@ $ENV{'MEME_ETC_DIR'} = '../etc';
     . " --output-pthresh 0.01"
     . " common/crp0.meme.html"
     . " motiph/spiked.fasta",
-    "motiph/fimo-motif23.txt");
+    "fimo/fimo-motif23.txt");
+
+# Test fimo with --psp and --prior-dist options
+# The MEME_ETC_DIR contains the needed style sheets.
+&test_program($update, $continue, "fimo", 
+  "--text "
+    . " --psp fimo/GCN4_YPD.psp "
+    . " --prior-dist fimo/prior.dist.txt "
+    . " fimo/GCN4.meme "
+    . " fimo/GCN4_YPD.fasta",
+    "fimo/fimo-priors.txt");
 
 # Test ama without --z-scoring
 &test_program($update, $continue, "ama",
