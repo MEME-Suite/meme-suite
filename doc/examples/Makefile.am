@@ -17,6 +17,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 SUBDIRS = \
+  compute_prior_dist_example_output_files \
   fimo_example_output_files \
   glam2_example_output_files \
   glam2scan_example_output_files \

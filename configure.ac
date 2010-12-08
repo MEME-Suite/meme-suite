@@ -403,6 +403,7 @@ AC_SUBST(OPAL_XML)
 AC_CONFIG_FILES([Makefile \
     doc/Makefile \
     doc/examples/Makefile \
+    doc/examples/compute_prior_dist_example_output_files/Makefile \
     doc/examples/fimo_example_output_files/Makefile \
     doc/examples/glam2_example_output_files/Makefile \
     doc/examples/glam2scan_example_output_files/Makefile \

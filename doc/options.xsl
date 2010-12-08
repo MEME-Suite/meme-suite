@@ -995,4 +995,19 @@
     additional, tab-delimited column containing the q-value.
   </xsl:template>
 
+  <xsl:template match="command-option[@name='psp']"> 
+    <code>--psp <i>&lt;file&gt;</i></code>
+    - File containing position specific priors (PSP) in
+    <a href="meme.html#MEME-PSP">MEME PSP format</a>.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='prior-dist']"> 
+    <code>--prior-dist <i>&lt;file&gt;</i></code>
+    - File containing binned distribution of priors.
+    This file can be generated from a 
+    <a href="meme.html#MEME-PSP">MEME PSP format file</a>.
+    using the
+    <a href="compute-prior-dist.html">compute-prior-dist</a> utility.
+  </xsl:template>
+
 </xsl:stylesheet>
