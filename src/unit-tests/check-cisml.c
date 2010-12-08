@@ -315,10 +315,9 @@ START_TEST(test_matched_element) {
   raw_seq[2] = 'G';
   raw_seq[3] = 'T';
   raw_seq[4] = 0;
-  set_scanned_sequence_raw_seq(scanned_sequence, raw_seq);
-  set_scanned_sequence_length(scanned_sequence, 4);
   MATCHED_ELEMENT_T *element = 
     allocate_matched_element(1, 4, scanned_sequence);
+  set_matched_element_sequence(element, raw_seq);
   fail_if(element == NULL);
   int start = get_matched_element_start(element);
   fail_if(start != 1);
@@ -330,7 +329,7 @@ START_TEST(test_matched_element) {
   fail_if(has_pvalue != FALSE);
   char *clusterid = get_matched_element_clusterid(element);
   fail_if(clusterid != NULL);
-  char *sequence = get_matched_element_sequence(element);
+  const char *sequence = get_matched_element_sequence(element);
   fail_if(strcmp(sequence, "ACGT") != 0);
 
   // Test round trip for matched_element.pvalue
@@ -339,9 +338,6 @@ START_TEST(test_matched_element) {
   fail_if(has_pvalue != TRUE);
   double pvalue = get_matched_element_pvalue(element);
   fail_if(pvalue != 0.85);
-  clear_matched_element_pvalue(element);
-  has_pvalue = has_matched_element_pvalue(element);
-  fail_if(has_pvalue != FALSE);
 
   // Test round trip for matched_element.score
   set_matched_element_score(element, 1.85);
@@ -349,9 +345,6 @@ START_TEST(test_matched_element) {
   fail_if(has_score != TRUE);
   double score = get_matched_element_score(element);
   fail_if(score != 1.85);
-  clear_matched_element_score(element);
-  has_score = has_matched_element_score(element);
-  fail_if(has_score != FALSE);
 
   // Test round trip for matched_element.clusterid
   set_matched_element_clusterid(element, "matched_element clusterid");
@@ -519,7 +512,7 @@ START_TEST(test_cisml_readwrite) {
 	  int numPatterns = 2;
 	  int numSequences = 3;
 	  int numMatches = 4;
-	  for (i=0;i<numPatterns;++i){
+	  for (i=0;i<numPatterns;++i) {
 		  char name[50];
 		  char accession[50];
 		  char db[50];
@@ -560,16 +553,16 @@ START_TEST(test_cisml_readwrite) {
 				  sprintf(sequence,"sequence %d",k);
 				  sprintf(cluster,"cluster %d",k);
 				  			  
-				  MATCHED_ELEMENT_T *element = allocate_matched_element(k,k+10, scanned_seq);
-				  set_matched_element_score(element,(i*j*k));
-				  set_matched_element_pvalue(element,(i*j*k+1));
+				  MATCHED_ELEMENT_T *element = allocate_matched_element(k, k+10, scanned_seq);
+				  set_matched_element_score(element, (i*j*k));
+				  set_matched_element_pvalue(element, 0.000001L);
           //  set_matched_element_qvalue(element,(i*j*k+2));
 				  set_matched_element_clusterid(element,cluster);
-          add_scanned_sequence_scanned_element(scanned_seq);
-          add_pattern_matched_element(pattern, element);
-				  
+          fail_if(add_pattern_matched_element(pattern, element) != TRUE);
+          set_matched_element_sequence(element, "ACGT");
 			  }
 		  }
+      set_pattern_is_complete(pattern);
 	  }
 	  
 	  FILE *fp ;
@@ -623,7 +616,7 @@ START_TEST(test_cisml_readwrite) {
 	  fail_if(num_patterns != numPatterns);
 	  PATTERN_T **patterns = get_cisml_patterns(cisml);
 	  fail_if(patterns == NULL);
-	  for (i=0;i<num_patterns;++i){
+	  for (i=0; i<num_patterns; ++i) {
 		  char name[50];
 		  char accession[50];
 		  char db[50];
@@ -636,71 +629,71 @@ START_TEST(test_cisml_readwrite) {
 		  fail_if(strcmp(r_accession, accession) != 0);
 		  char *r_name = get_pattern_name(patterns[i]);
 		  fail_if(strcmp(r_name, name) != 0);
-	      double r_score = get_pattern_score(patterns[i]);
-	      fail_if(r_score != i);
-	      double r_pvalue = get_pattern_pvalue(patterns[i]);
-	      fail_if(r_pvalue != i);
-	      char* r_db = get_pattern_db(patterns[i]);
-	      fail_if(strcmp(r_db, db) != 0);
-	      char* r_lsid = get_pattern_lsid(patterns[i]);
-	      fail_if(strcmp(r_lsid, lsid) != 0);
-	      
-          // Test sequences
-          int num_sequences = get_pattern_num_scanned_sequences(patterns[i]);
-          fail_if(num_sequences != numSequences);
-          SCANNED_SEQUENCE_T ** sequences = get_pattern_scanned_sequences(patterns[i]);
-          fail_if(sequences == NULL);     
-          for (j=0;j<num_sequences;++j){
+      double r_score = get_pattern_score(patterns[i]);
+      fail_if(r_score != i);
+      double r_pvalue = get_pattern_pvalue(patterns[i]);
+      fail_if(r_pvalue != i);
+      char* r_db = get_pattern_db(patterns[i]);
+      fail_if(strcmp(r_db, db) != 0);
+      char* r_lsid = get_pattern_lsid(patterns[i]);
+      fail_if(strcmp(r_lsid, lsid) != 0);
+      
+      // Test sequences
+      int num_sequences = get_pattern_num_scanned_sequences(patterns[i]);
+      fail_if(num_sequences != numSequences);
+      SCANNED_SEQUENCE_T ** sequences = get_pattern_scanned_sequences(patterns[i]);
+      fail_if(sequences == NULL);     
+      for (j=0;j<num_sequences;++j) {
 
-            char sname[50];
-            char saccession[50];
-            char sdb[50];
-            char slsid[50];
-            sprintf(saccession,"accession %d",j);
-            sprintf(sname,"name %d",j);
-            sprintf(sdb,"db %d",j);
-            sprintf(slsid,"lsid %d",j);
-  			  
-    	      r_accession = get_scanned_sequence_accession(sequences[j]);
-    	      fail_if(strcmp(r_accession, saccession) != 0);
-    	      r_name = get_scanned_sequence_name(sequences[j]);
-    	      fail_if(strcmp(r_name, sname) != 0);
-    	      r_score = get_scanned_sequence_score(sequences[j]);
-    	      fail_if(r_score != i*j);
-    	      r_pvalue = get_scanned_sequence_pvalue(sequences[j]);
-    	      fail_if(r_pvalue != i*j+1);
-    	      int r_length = get_scanned_sequence_length(sequences[j]);
-    	      fail_if(r_length != j);
-    	      r_db = get_scanned_sequence_db(sequences[j]);
-    	      fail_if(strcmp(r_db, sdb) != 0);
-    	      r_lsid = get_scanned_sequence_lsid(sequences[j]);
-    	      fail_if(strcmp(r_lsid, slsid) != 0);
-    	      
-    	      // test matches
-    	      int num_matches = get_scanned_sequence_num_matched_elements(sequences[j]);
-    	      fail_if(num_matches != numMatches);
-    	      MATCHED_ELEMENT_T ** matches = get_scanned_sequence_matched_elements(sequences[j]);
-    	      fail_if(matches == NULL);
-    	      for (k=0;k<num_matches;++k){
-    	    	  char sequence[50];
-    	    	  char cluster[50];
-    	    	  sprintf(sequence,"sequence %d",k);
-    	    	  sprintf(cluster,"cluster %d",k);
-    	    	  
-    	    	  int start = get_matched_element_start(matches[k]);
-    	    	  fail_if(start != k);
-    	    	  int stop = get_matched_element_stop(matches[k]);
-    	    	  fail_if(stop != k+10);
-    	    	  double score = get_matched_element_score(matches[k]);
-    	    	  fail_if(score != i*j*k);
-    	    	  double pvalue = get_matched_element_pvalue(matches[k]);
-    	    	  fail_if(pvalue != i*j*k+1);
-    	    	  char* r_cluster = get_matched_element_clusterid(matches[k]);
-    	    	  fail_if(strcmp(r_cluster, cluster) != 0);
-    	    	  char* r_sequence = get_matched_element_sequence(matches[k]);
-    	    	  fail_if(strcmp(r_sequence, sequence) != 0);
-    	      }
-          }
+        char sname[50];
+        char saccession[50];
+        char sdb[50];
+        char slsid[50];
+        sprintf(saccession,"accession %d",j);
+        sprintf(sname,"name %d",j);
+        sprintf(sdb,"db %d",j);
+        sprintf(slsid,"lsid %d",j);
+      
+        r_accession = get_scanned_sequence_accession(sequences[j]);
+        fail_if(strcmp(r_accession, saccession) != 0);
+        r_name = get_scanned_sequence_name(sequences[j]);
+        fail_if(strcmp(r_name, sname) != 0);
+        r_score = get_scanned_sequence_score(sequences[j]);
+        fail_if(r_score != i*j);
+        r_pvalue = get_scanned_sequence_pvalue(sequences[j]);
+        fail_if(r_pvalue != i*j+1);
+        int r_length = get_scanned_sequence_length(sequences[j]);
+        fail_if(r_length != j);
+        r_db = get_scanned_sequence_db(sequences[j]);
+        fail_if(strcmp(r_db, sdb) != 0);
+        r_lsid = get_scanned_sequence_lsid(sequences[j]);
+        fail_if(strcmp(r_lsid, slsid) != 0);
+        
+        // test matches
+        int num_matches = get_scanned_sequence_num_matched_elements(sequences[j]);
+        fail_if(num_matches != numMatches);
+        MATCHED_ELEMENT_T ** matches = get_scanned_sequence_matched_elements(sequences[j]);
+        fail_if(matches == NULL);
+        for (k=0;k<num_matches;++k){
+          char sequence[50];
+          char cluster[50];
+          sprintf(sequence,"sequence %d",k);
+          sprintf(cluster,"cluster %d",k);
+          
+          int start = get_matched_element_start(matches[k]);
+          fail_if(start != k);
+          int stop = get_matched_element_stop(matches[k]);
+          fail_if(stop != k+10);
+          double score = get_matched_element_score(matches[k]);
+          fail_if(score != i*j*k);
+          double pvalue = get_matched_element_pvalue(matches[k]);
+          fail_if(pvalue != i*j*k+1);
+          char* r_cluster = get_matched_element_clusterid(matches[k]);
+          fail_if(strcmp(r_cluster, cluster) != 0);
+          const char* r_sequence = get_matched_element_sequence(matches[k]);
+          fail_if(strcmp(r_sequence, sequence) != 0);
+        }
+      }
 	  }
 
 	  remove(location);

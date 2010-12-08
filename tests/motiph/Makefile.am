@@ -23,8 +23,6 @@ CLEANFILES =
 
 # These files should be included with the distribution.
 DATAFILES = \
-  fimo.txt \
-  fimo-motif23.txt \
   MCM1.meme.html \
   motiph.gff \
   motiph-motif23.gff \

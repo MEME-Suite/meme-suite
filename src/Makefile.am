@@ -38,6 +38,8 @@ PROGS = \
 	clustalw-io \
 	clustalw2fasta \
 	clustalw2phylip \
+  compute-prior-dist \
+  compute-uniform-priors \
 	draw-mhmm \
 	fasta-io \
 	fimo \
@@ -121,6 +123,10 @@ libcommon_la_SOURCES = \
   motiph-scoring.c \
   object-list.c \
   order.c \
+  data-block.c \
+  data-block-reader.c \
+  prior-reader-from-psp.c \
+  prior-dist.c \
   pssm.c \
   pssm-distr.c \
   qvalue.c \
@@ -129,8 +135,10 @@ libcommon_la_SOURCES = \
   read_sequence.c \
   red-black-tree.c \
   regress.c \
+  reservoir.c \
   scored-sites.c \
   seq.c \
+  seq-reader-from-fasta.c \
   simple-getopt.c \
   string-list.c \
   string-match.c \
@@ -172,6 +180,14 @@ clustalw2fasta_SOURCES = clustalw2fasta.c
 clustalw2phylip_CFLAGS = $(AM_CFLAGS)
 clustalw2phylip_LDADD = libcommon.la
 clustalw2phylip_SOURCES = clustalw2phylip.c
+
+compute_prior_dist_CFLAGS = $(AM_CFLAGS)
+compute_prior_dist_LDADD = libcommon.la
+compute_prior_dist_SOURCES = compute-prior-dist.c
+
+compute_uniform_priors_CFLAGS = $(AM_CFLAGS)
+compute_uniform_priors_LDADD = libcommon.la
+compute_uniform_priors_SOURCES = compute-uniform-priors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 draw_mhmm_LDADD = libcommon.la
@@ -523,11 +539,16 @@ EXTRA_DIST = \
 	partition.h \
 	prior.h \
 	projrel.h \
+  prior-dist.h \
+  data-block.h \
+  data-block-reader.h \
+  prior-reader-from-psp.h \
 	psp.h \
 	pssm-distr.h \
 	pssm.h \
 	qvalue.h \
 	ranksum_test.h \
+  reservoir.h \
 	rdb-matrix.h \
 	read_csv.h \
 	read-mhmm.h \
@@ -539,6 +560,7 @@ EXTRA_DIST = \
 	seed_diffs.h \
 	seed.h \
 	seq.h \
+  seq-reader-from-fasta.h \
 	shuffle_int.h \
 	simple-getopt.h \
 	split.h \

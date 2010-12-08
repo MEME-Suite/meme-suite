@@ -17,12 +17,15 @@
 # These are the source files containing the MEME Suite unit tests.
 SRC = \
   metameme-unit-tests.c \
+  check-array.c \
   check-cisml.c \
   check-gomo.c \
   check-clustalw-io.c \
   check-empirical-qvalue.c \
   check-evomodels.c \
   check-fasta-io.c \
+  check-psp-prior-block-reader.c \
+  check-fasta-block-reader.c \
   check-motiph-scoring.c \
   check-substmatrix.c \
   check-tomtom.c \

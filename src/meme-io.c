@@ -2202,7 +2202,7 @@ static void read_meme_html_file(
           num_motifs = parse_pos_int(motif_file, buffer, "number of motifs");
           arraylst_preallocate(arraylst_size(motifs) + num_motifs, motifs);
           for (i = 0; i < num_motifs; i++) {
-            MOTIF_T *motif = (MOTIF_T*)mm_malloc(sizeof(MOTIF_T));
+            MOTIF_T *motif = (MOTIF_T*)mm_calloc(0, sizeof(MOTIF_T));
             arraylst_add(motif, motifs);
           }
           state = 5;

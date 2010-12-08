@@ -356,9 +356,27 @@ int main(int argc, char *argv[]) {
     */
     double range = 300;		// 100 is not very good; 1000 is great but too slow
     PSSM_T* pos_pssm =
-      build_motif_pssm(&(motifs[ns*motif_index]), pos_bg_freqs, pos_bg_freqs, range, num_gc_bins, TRUE);
+      build_motif_pssm(
+        &(motifs[ns*motif_index]), 
+        pos_bg_freqs, 
+        pos_bg_freqs, 
+        NULL, // Priors not used
+        0.0L, // alpha not used
+        range, 
+        num_gc_bins, 
+        TRUE
+      );
     PSSM_T* neg_pssm = (scan_both_strands ?
-      build_motif_pssm(&(motifs[ns*motif_index+1]), rev_bg_freqs, pos_bg_freqs, range, num_gc_bins, TRUE)
+      build_motif_pssm(
+        &(motifs[ns*motif_index+1]), 
+        rev_bg_freqs, 
+        pos_bg_freqs, 
+        NULL, // Priors not used
+        0.0L, // alpha not used
+        range, 
+        num_gc_bins, 
+        TRUE
+      )
       : NULL
     );
     pssm_pairs[motif_index] = create_pssm_pair(pos_pssm, neg_pssm);

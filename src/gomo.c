@@ -1426,18 +1426,22 @@ void calculate_qvalues_and_output(
   qsort(results, bins->total_tuples, sizeof(GOMO_RESULT_T), gomo_result_cmp); 
   //copy to ARRAY_T for processing by compute_qvalues
   ARRAY_T *score_array = allocate_array(bins->total_tuples);
-  for (i = 0; i < bins->total_tuples; ++i) 
+  for (i = 0; i < bins->total_tuples; ++i) {
     set_array_item(i, results[i].empirical_pvalue, score_array);
+  }
   // compute the qvalues
-  compute_qvalues(FALSE, // Don't stop with FDR.
-      TRUE,  // Do estimate pi-zero.
-      NULL,  // Don't store pi-zero in a file.
-      NUM_BOOTSTRAPS,
-      NUM_BOOTSTRAP_SAMPLES,
-      NUM_LAMBDA,
-      MAX_LAMBDA,
-      bins->total_tuples,
-      score_array);
+  compute_qvalues(
+    FALSE, // Don't stop with FDR.
+    TRUE,  // Do estimate pi-zero.
+    NULL,  // Don't store pi-zero in a file.
+    NUM_BOOTSTRAPS,
+    NUM_BOOTSTRAP_SAMPLES,
+    NUM_LAMBDA,
+    MAX_LAMBDA,
+    bins->total_tuples,
+    score_array,
+    NULL // No sampled p-values provided
+  );
   //output motif's results to xml
   if (!text_only) {
     fprintf(xml_output,"\t<motif id=\"%s\" genecount=\"%d\"", motif, seq_scores->length);

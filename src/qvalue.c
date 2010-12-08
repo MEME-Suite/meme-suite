@@ -200,6 +200,7 @@ static double estimate_pi_zero_fixed_lambda
  * in any depth."
  *****************************************************************************/
 #define MIN_SAMPLES 100            // Minimum number of p-values required.
+
 double estimate_pi_zero
   (char*    pi_zero_filename,      // Name of file to store intermediate values.
    int      num_bootstraps,        // How many bootstraps to perform.
@@ -324,20 +325,26 @@ double estimate_pi_zero
  * be in sorted (ascending) order.  This function replaces them with
  * the corresponding q-values.
  *
- * The total_values parameter may be larger than the number of values
- * stored in the array of p-values, but then pi_zero cannot be estimated.
+ * In order to estimate pi0 we need to have the distribution of pvalues.
+ * We can get the distribution from the pvalues array only if it contains
+ * all the observed pvalues. If we don't have all the observed p-values
+ * we can use the uniformly sampled subset of pvalues stored in the reservoir 
+ * sampler. If neither the full set of pvalues, or uniformly sampled pvalues
+ * are avilable, then we can't estimate pi0, and simply use pi0 = 1.0.
  *************************************************************************/
-void compute_qvalues
-  (BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
-   BOOLEAN_T use_pi_zero,      // Estimate pi_zero; else just use 1.0.
-   char*     pi_zero_filename, // Filename to store pi-zero estimate in.
-   int       num_bootstraps,   // How many bootstraps to perform.
-   int       num_bootstrap_samples, // Number of p-values in each bootstrap.
-   int       num_lambda,      // Number of lambda values to consider.
-   float     max_lambda,       // Maximum lambda value to consider.
-   long       total_values,     // Total number of values.
-   ARRAY_T*  pvalues)
-{
+void compute_qvalues(
+  BOOLEAN_T compute_fdr,      // If true, only compute FDR, not q-value.
+  BOOLEAN_T use_pi_zero,      // Estimate pi_zero; else just use 1.0.
+  char*     pi_zero_filename, // Filename to store pi-zero estimate in.
+  int       num_bootstraps,   // How many bootstraps to perform.
+  int       num_bootstrap_samples, // Number of p-values in each bootstrap.
+  int       num_lambda,       // Number of lambda values to consider.
+  float     max_lambda,       // Maximum lambda value to consider.
+  long      total_values,     // Total number of p-values observed.
+  ARRAY_T*  pvalues,         // retained pvalues
+  ARRAY_T*  sampled_pvalues  // uniformly sampled pvalues
+) {
+
   // Make sure we got at least one p-value.
   int num_values = get_array_length(pvalues);
   if (num_values == 0) {
@@ -355,25 +362,82 @@ void compute_qvalues
   // Verify that the p-values are in sorted order.
   myassert(1, is_sorted(TRUE, pvalues), "The p-values are not sorted.");
 
-  // Estimate pi_zero, if requested.
   double pi_zero = 1.0;
+  
+  // Estimate pi_zero, if requested.
   if (use_pi_zero) {
 
-    if (total_values != (long) num_values) {
-      fprintf(stderr, "Warning: Cannot estimate pi_zero without the complete range of p-values.\n");
-      fprintf(stderr, "         Using pi_zero = 1.0.\n");
+    BOOLEAN_T have_all_pvalues = (total_values == (long) num_values);
 
-    } else if (total_values < (long) MIN_SAMPLES) {
-      fprintf(stderr, "Warning: Cannot estimate pi_zero accurately from fewer than %d p-values.\n", MIN_SAMPLES);
-      fprintf(stderr, "         Using pi_zero = 1.0.\n");
-
-    } else {
-      pi_zero = estimate_pi_zero(pi_zero_filename,
-				 num_bootstraps,
-				 num_bootstrap_samples,
-				 num_lambda,
-				 max_lambda,
-				 pvalues);
+    if (have_all_pvalues) {
+      if (num_values > (long) MIN_SAMPLES) {
+        // Estimate pi0 from complete set of pvalues
+        if (verbosity >= NORMAL_VERBOSE) {
+          fprintf(
+            stderr, 
+            "Estimating pi_0 from all %d observed p-values.\n",
+            num_values
+          );
+        }
+        pi_zero = estimate_pi_zero(
+           pi_zero_filename,
+           num_bootstraps,
+           num_bootstrap_samples,
+           num_lambda,
+           max_lambda,
+           pvalues
+        );
+      } 
+      else {
+        if (verbosity >= NORMAL_VERBOSE) {
+          fprintf(
+            stderr, 
+            "Warning: Cannot estimate pi_0 accurately from fewer than %d p-values."
+            "         total p-values = %d. Using pi_zero = 1.0.\n",
+            MIN_SAMPLES,
+            num_values
+          );
+        }
+      }
+    } 
+    else if (sampled_pvalues != NULL) {
+      int num_samples = get_array_length(sampled_pvalues);
+      if (num_samples > MIN_SAMPLES) {
+        // Estimate pi0 from uniformly sampled pvalues
+        if (verbosity >= NORMAL_VERBOSE) {
+          fprintf(
+            stderr,
+            "Estimating pi_0 from a uniformly sampled set "
+            "of %d p-values.\n",
+            num_samples
+          );
+        }
+        pi_zero = estimate_pi_zero(
+           pi_zero_filename,
+           num_bootstraps,
+           num_bootstrap_samples,
+           num_lambda,
+           max_lambda,
+           sampled_pvalues
+        );
+      } 
+      else {
+        fprintf(
+          stderr, 
+          "Warning: Cannot estimate pi_0 accurately from fewer "
+          "than %d sampled p-values.\n"
+          "         only %d p-values were sampled. Using pi_zero = 1.0.\n",
+          MIN_SAMPLES,
+          num_samples
+        );
+      }
+    }
+    else {
+      fprintf(
+        stderr, 
+        "Warning: Cannot estimate pi_zero without the complete range of p-values,\n"
+        "         or a uniformly sampled subset of pvalues. Using pi_zero = 1.0.\n"
+      );
     }
   }
 
@@ -625,7 +689,8 @@ int main
   copy_array(pvalues, qvalues);
 
   // Compute q-values.
-  compute_qvalues(compute_fdr,
+  compute_qvalues(
+      compute_fdr,
 		  use_pi_zero,
 		  pi_zero_filename,
 		  num_bootstraps,
@@ -633,7 +698,9 @@ int main
 		  NUM_LAMBDA,
 		  MAX_LAMBDA,
 		  get_array_length(qvalues),
-		  qvalues);
+		  qvalues,
+      NULL
+    );
 
   // Print header.
   if (append_output) {

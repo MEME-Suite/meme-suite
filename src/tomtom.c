@@ -404,7 +404,8 @@ static void convert_tomtom_p_to_q(OBJECT_LIST_T* output_list) {
     NUM_LAMBDA,
     MAX_LAMBDA,
     get_array_length(pvalues), 
-    pvalues
+    pvalues,
+    NULL    // No sampled p-values provided
   );
   ARRAY_T* qvalues = pvalues;
 

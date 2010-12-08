@@ -36,6 +36,7 @@ COMMON_XML = \
   beadstring.xml \
   ceqlogo.xml \
   clustalw2phylip.xml \
+  compute-prior-dist.xml \
   draw-mhmm.xml \
   fasta-get-markov.xml \
   fasta-io.xml \
@@ -74,6 +75,7 @@ COMMON_BUILT_DOC = \
   beadstring.html \
   ceqlogo.html \
   clustalw2phylip.html \
+  compute-prior-dist.html \
   draw-mhmm.html \
   fasta-get-markov.html \
   fasta-io.html \

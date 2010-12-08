@@ -209,14 +209,14 @@ int alphabet_index
   }
 
   // Retrieve the index from the inverse array.
-  return_value = alph_indices[(int)(letter - 'A')];
+  return_value = alph_indices[index];
 
   //  Die if the character is not in our alphabet.
   if (return_value == -1) {
     die("Non-alphabetic character (%c).\n", letter);
   }
 
-  return(return_value);
+  return return_value;
 }
 
 /********************************************************************

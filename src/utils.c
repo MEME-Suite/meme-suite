@@ -591,23 +591,9 @@ BOOLEAN_T almost_equal
 /*************************************************************************
  * Convert a boolean to and from a "true" or "false" string.
  *************************************************************************/
-char* boolean_to_string
- (BOOLEAN_T the_boolean)
-{
-  static char * true_or_false;
-  static BOOLEAN_T first_time = TRUE;
-
-  if (first_time) {
-    true_or_false = (char *)mm_malloc(sizeof(char) * 6);
-    first_time = FALSE;
-  }
-
-  if (the_boolean) {
-    strcpy(true_or_false, "true");
-  } else {
-    strcpy(true_or_false, "false");
-  }
-  return(true_or_false);
+const char* boolean_to_string
+ (BOOLEAN_T the_boolean) {
+  return the_boolean == TRUE ? "true" : "false";
 }
 
 BOOLEAN_T boolean_from_string

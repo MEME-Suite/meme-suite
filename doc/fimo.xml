@@ -3,7 +3,7 @@
 >
 <html>
   <head>
-    <title>fimo - a motif search tool</title>
+    <title>FIMO - a motif search tool</title>
     <link href="./meme-suite.css" rel="stylesheet" type="text/css" />
   </head>
   <body>
@@ -18,33 +18,39 @@
       <b>Description:</b>
       </p>
       <p>
-      The name <code>fimo</code> stands for "find individual motif
-      occurences."  The program searches a sequence database for occurrences
-      of known motifs, treating each motif independently.  The program uses
-      a dynamic programming algorithm to convert log-odds scores into
-      p-values, assuming a zero-order background model.  The p-values for
-      each motif are then converted to q-values following the method of
-      Benjamini and Hochberg (where "q-value" is defined as the minimal
+      The name <code>FIMO</code> stands for "Find Individual Motif Occurences."  
+      The program searches a sequence database for occurrences of known motifs,
+      treating each motif independently.  
+      The program uses a dynamic programming algorithm to convert log-odds scores into p-values,
+      assuming a zero-order background model.
+      The program reports all motif occurrences that have p-values smaller than 
+      the output p-value threshold.  
+      The p-value threshold can be set using the <code>--outptu-pthresh</code> option.
+      The default p-value threshold is <code>1e-4</code>.
+      The p-values for each motif occurence are converted to q-values following the method of
+      Benjamini and Hochberg ("q-value" is defined as the minimal
       false discovery rate at which a given motif occurrence is deemed significant).
-      The program reports
-      all motif occurrences that receive q-values smaller than a specified
-      threshold.  If a given motif has the <code>strand</code> feature set
+      If a motif has the <code>strand</code> feature set
       to <code>+/-</code> (rather than <code>+</code>), then
       <code>fimo</code> will search both strands for occurrences.
       </p>
       <p>
-      The most accurate estimation of q-values requires FIMO to retain 
-      the p-values for all matches to a motif in memory.
-      This is not feasible for very large sequence databases.
-      The parameter <code>--max-stored-scores</code> sets the maximum number of matches
-      that will be retained for a motif.  It defaults to 100,000.
-      If the number of matches reaches the maximum value allowed, 
+      The parameter <code>--max-stored-scores</code> sets the maximum number of motif
+      occurrences that will be retained in memory.
+      It defaults to 100,000.
+      If the number of matches found reaches the maximum value allowed, 
       FIMO will discard 50% of the least significant matches,
       and new matches falling below the significance level of the retained matches
       will also be discarded.
-      If FIMO has to discard matches it will not be able to use boostraping on the 
-      complete set of p-values to estimate the parameter pi<sub>0</sub>.
-      In this case FIMO will calculate q-values using  pi<sub>0</sub> = 1.0;
+      </p>
+      <p>
+      <code>FIMO</code> can make use of position specific priors (PSP) to improve its
+      identification of true motif occurrences.
+      To take advantage of PSP in FIMO you use must provide two command line options.
+      The <code>--psp</code> option is  used to set the name of a 
+      <a href="meme.html#MEME-PSP">MEME PSP file</a>,
+      and the <code>--prior-dist</code> option is used to set the name of a file
+      containing the binned distribution of priors.
       </p>
 
       <p><b>Input:</b></p> 
@@ -130,12 +136,14 @@
       <li><command-option name="max-stored-scores"/></li>
       <li><command-option name="motif"/></li>
       <li><command-option name="motif-pseudo"/></li>
+      <li><command-option name="no-qvalue"/></li>
       <li><command-option name="norc"/></li>
       <li><command-option name="o"/></li>
       <li><command-option name="oc"/></li>
       <li><command-option name="output-pthresh"/></li>
       <li><command-option name="output-qthresh"/></li>
-      <li><command-option name="no-qvalue"/></li>
+      <li><command-option prorgram="fimo" name="psp"/></li>
+      <li><command-option prorgram="fimo" name="prior-dist"/></li>
       <li><command-option name="text"/></li>
       <li><command-option name="verbosity"/></li>
       </ul>

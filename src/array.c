@@ -6,11 +6,12 @@
  * VERSION: $Revision: 1.1.1.1 $
  * DESCRIPTION: Some simple array-handling routines.
  ********************************************************************/
+#include <assert.h>
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 #include <string.h>
-#include <assert.h>
 #include "array.h"
 
 
@@ -634,6 +635,46 @@ void read_array
     }
     set_array_item(i_item, value, array);
   }
+}
+
+/***********************************************************************
+ * Read an array of unknown length from a file.
+ * Caller is resposbile for freeing array.
+ ***********************************************************************/
+ARRAY_T *read_array_from_file(const char* filename) {
+
+  int array_size = 100;
+  int i_item = 0;
+  int num_read = 0;
+  ATYPE value;
+  
+  FILE *array_file = fopen(filename, "r");
+  if (array_file == NULL) {
+    die(
+      "Unable to open file: %s.\nError message: %s.\n", 
+      filename, 
+      strerror(errno)
+    );
+  }
+
+  ARRAY_T *array = allocate_array(array_size);
+  while ((num_read = fscanf(array_file, ASCAN, &value)) == 1) {
+    set_array_item(i_item, value, array);
+    ++i_item;
+    if (i_item >= array_size) {
+      resize_array(array, 2 * array_size);
+      array_size = 2 *array_size;
+    }
+  }
+
+  if (num_read == 0) {
+    die("Error reading array at position %d.\n", i_item);
+  }
+  fclose(array_file);
+
+  resize_array(array, i_item);
+
+  return array;
 }
 
 /***********************************************************************

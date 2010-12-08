@@ -256,6 +256,12 @@ void read_array
    ARRAY_T* array);
 
 /***********************************************************************
+ * Read an array of unknown length from a file.
+ * Caller is resposbile for freeing array.
+ ***********************************************************************/
+ARRAY_T *read_array_from_file(const char* filename);
+
+/***********************************************************************
  * Write an array to a file.
  ***********************************************************************/
 void print_array

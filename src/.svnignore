@@ -1,6 +1,7 @@
 *.a
 *.o
 *.swp
+*.log
 .deps
 .libs
 .gdb_history

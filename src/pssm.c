@@ -6,6 +6,7 @@
  * COPYRIGHT: 1998-2002, WNG, 2001-2002, TLB
  * DESCRIPTION: Core sequence routines for PSSM scoring and statistics.
  **************************************************************************/
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -271,6 +272,28 @@ void reverse_complement_pssm (
 } // reverse_complement_pssm_matrix
 
 /**************************************************************************
+*	get_min_lo_priors
+*
+*	Returns the minimum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_min_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double min_prior = get_prior_dist_minimum(prior_dist);
+  return my_log2((alpha * min_prior) / (1.0L - alpha * min_prior));
+}
+
+/**************************************************************************
+*	get_max_lo_priors
+*
+*	Returns the maximum log-odds prior from the disbtribution of priors.
+*
+**************************************************************************/
+double get_max_lo_prior(PRIOR_DIST_T *prior_dist, double alpha) {
+  double max_prior = get_prior_dist_maximum(prior_dist);
+  return my_log2((alpha * max_prior) / (1.0L - alpha * max_prior));
+}
+
+/**************************************************************************
 *	scale_pssm
 *
 *	Scale and round the scores in a PSSM so that the score of a word
@@ -280,8 +303,10 @@ void reverse_complement_pssm (
 *
 **************************************************************************/
 void scale_pssm(
-  PSSM_T *pssm,			// The PSSM. (IN/OUT)
-  int range 			// The desired range. (IN) 
+  PSSM_T *pssm,		          // The PSSM. (IN/OUT)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (IN)
+  double alpha,             // Fraction of all TFBS that are the TFBS of interest
+  int range 			          // The desired range. (IN) 
 )
 {
   int i, j;
@@ -301,6 +326,15 @@ void scale_pssm(
     }
   }
 
+  // Get the smallest and largest prior log-odds from the prior distribution
+  // and use them to adjust small and large.
+  if (prior_dist != NULL) {
+    double min_lo_prior = get_min_lo_prior(prior_dist, alpha);
+    double max_lo_prior = get_max_lo_prior(prior_dist, alpha);
+    small = MIN(small, min_lo_prior);
+    large = MAX(large, max_lo_prior);
+  }
+  
   // Find offset and scale factors so that PSSM scores for words is in the 
   // range: [0..w*range]
   // To avoid error if entire matrix has equal values (SG, 25th June 2006).
@@ -326,6 +360,73 @@ void scale_pssm(
 } // scale_pssm
 
 /**************************************************************************
+*	get_scaled_lo_prior_dist
+*
+*	Takes a scaled distribution of priors and creates a scaled distribution of
+*	log odds priors. The parameters for the scaling of the input priors are
+*	in the PRIOR_DIST_T data structure. The output distribution of log odss
+*	priors are scaled to be in the same range as the PSSM	log odds using
+*	the input parameters pssm_range, pssm_scale, and pssm_offset.
+*
+*	Special handling is required for a uniform distribution of priors.
+*	In that case the max_prior == min_prior, and the distribution only 
+*	contains one bin.
+*
+* Returns a new array containing the scaled log odds priors
+**************************************************************************/
+ARRAY_T  *get_scaled_lo_prior_dist(
+  PRIOR_DIST_T *prior_dist,
+  double alpha,			   
+  int pssm_range,
+  double pssm_scale,
+  double pssm_offset
+) {
+
+  assert(prior_dist != NULL);
+  // Alocate enought space for elements in [0 ... pssm_range]
+  ARRAY_T *scaled_lo_prior_dist = allocate_array(pssm_range + 1);
+
+  if (prior_dist != NULL) {
+
+    ARRAY_T *dist_array = get_prior_dist_array(prior_dist);
+    int len_prior_dist = get_array_length(dist_array);
+    double max_prior = get_prior_dist_maximum(prior_dist);
+    double min_prior = get_prior_dist_minimum(prior_dist);
+    double prior_dist_scale = get_prior_dist_scale(prior_dist);
+    double prior_dist_offset = get_prior_dist_offset(prior_dist);
+    init_array(0.0L, scaled_lo_prior_dist);
+    if (max_prior == min_prior) {
+        // Special case for uniform priors
+        double value = 1.0;
+        double lo_prior = my_log2(alpha * max_prior / (1.0L - (alpha * max_prior)));
+        // Convert lo_prior to PSSM scale
+        int scaled_index = raw_to_scaled(lo_prior, 1.0L, pssm_scale, pssm_offset);
+        set_array_item(scaled_index, value, scaled_lo_prior_dist);
+    }
+    else {
+      int prior_index = 0;
+      for (prior_index = 0; prior_index < len_prior_dist; ++prior_index) {
+        double value = get_array_item(prior_index, dist_array);
+        // Convert index giving scaled prior to raw prior.
+        double scaled_prior = ((double) prior_index) + 0.5L;
+        double prior \
+          = scaled_to_raw(scaled_prior, 1, prior_dist_scale, prior_dist_offset);
+        double lo_prior = my_log2(alpha * prior / (1.0L - (alpha * prior)));
+        // Scale raw lo_prior using parameters from PSSM.
+        int scaled_index = raw_to_scaled(lo_prior, 1.0L, pssm_scale, pssm_offset);
+        if (scaled_index < pssm_range) {
+          double old_value = get_array_item(scaled_index, scaled_lo_prior_dist);
+          set_array_item(scaled_index, value + old_value, scaled_lo_prior_dist);
+        }
+      }
+    }
+  }
+
+  return scaled_lo_prior_dist;
+
+}
+
+/**************************************************************************
 *
 *	get_pdf_table
 *
@@ -341,8 +442,9 @@ void scale_pssm(
 *
 **************************************************************************/
 static ARRAY_T* get_pdf_table(
-  PSSM_T* pssm,				// The PSSM.
-  MATRIX_T* background_matrix		// Background model PSSM matrix.
+  PSSM_T* pssm,				          // The PSSM.
+  MATRIX_T* background_matrix,  // Background model PSSM matrix.
+  ARRAY_T* scaled_lo_prior_dist // Scaled distribution of log odds priors.
 )
 {
   int i, j, k;
@@ -361,19 +463,41 @@ static ARRAY_T* get_pdf_table(
   }
   int range = pssm->range;	// Maximum score in PSSM.
   int size = w*range+1;
+  if (scaled_lo_prior_dist != NULL) {
+    // Having priors expands the range of possible scores
+    size += range;
+  }
   ARRAY_T* pdf_old = allocate_array(size);
   ARRAY_T* pdf_new = allocate_array(size);
 
   init_array(0, pdf_new);
   set_array_item(0, 1, pdf_new);		// Prob(0)
 
+  if (scaled_lo_prior_dist != NULL) {
+    // Use distribution of log odds priors to 
+    // initialize starting probabilities.
+    for (k=0; k<=range; k++) {
+      double prob = get_array_item(k, scaled_lo_prior_dist);
+      set_array_item(k, prob, pdf_new);
+    }
+  }
+
   // Compute the pdf recursively.
   for (i=0; i<w; i++) {
-    int max = i * range;
+    int max;
+    if (scaled_lo_prior_dist == NULL) {
+      max = i * range;
+    }
+    else {
+      // Having priors expands the range of possible scores
+      max = (i + 1) * range;
+    }
     // get position dependent background model
     ARRAY_T* background = get_matrix_row(i, background_matrix);
     SWAP(ARRAY_T*, pdf_new, pdf_old)
-    for (k=0; k<=max+range; k++) set_array_item(k, 0, pdf_new);
+    for (k=0; k<=max+range; k++) {
+      set_array_item(k, 0, pdf_new);
+    }
     for (j=0; j<alen; j++) {
       int s = (int) get_matrix_cell(i, j, matrix);
       for(k=0; k<=max; k++) {
@@ -410,8 +534,9 @@ static ARRAY_T* get_pdf_table(
 *
 **************************************************************************/
 void get_pv_lookup(
-  PSSM_T* pssm,			// The PSSM.
-  ARRAY_T* background 		// The background model.
+  PSSM_T* pssm,			            // The PSSM.
+  ARRAY_T* background,          // The background model.
+  ARRAY_T* scaled_lo_prior_dist // Scaled distribution of log odds priors.
 )
 {
   int i;
@@ -425,7 +550,7 @@ void get_pv_lookup(
   MATRIX_T* background_matrix = allocate_matrix(0, get_array_length(background));
   for (i=0; i<w; i++) grow_matrix(background, background_matrix);
 
-  get_pv_lookup_pos_dep(pssm, background_matrix);
+  get_pv_lookup_pos_dep(pssm, background_matrix, scaled_lo_prior_dist);
 
   free_matrix(background_matrix);
 } // get_pv_lookup
@@ -448,8 +573,9 @@ void get_pv_lookup(
 *
 **************************************************************************/
 void get_pv_lookup_pos_dep(
-  PSSM_T* pssm,			// The PSSM.
-  MATRIX_T* background_matrix  	// The background model PSSM matrix.
+  PSSM_T* pssm,			            // The PSSM.
+  MATRIX_T* background_matrix,  // The background model PSSM matrix.
+  ARRAY_T* scaled_lo_prior_dist // Scaled distribution of log odds priors.
 )
 {
   int i;
@@ -461,7 +587,8 @@ void get_pv_lookup_pos_dep(
   if (pssm->pv != NULL) { free_array(pssm->pv); }
 
   // Get the pdf.
-  ARRAY_T* pv = pssm->pv = get_pdf_table(pssm, background_matrix);
+  ARRAY_T* pv = pssm->pv 
+    = get_pdf_table(pssm, background_matrix, scaled_lo_prior_dist);
 
   // Get 1-cdf from the pdf.
   for (i=size-2; i>=0; i--) {
@@ -518,10 +645,16 @@ static void set_up_pssm_and_pvalue(
     convert_to_from_log_array(FALSE, the_hmm->background, background);
 
     // Scale pssm and get p-value table.
-    scale_pssm(start_state->pssm, PSSM_RANGE);
+    scale_pssm(
+      start_state->pssm, 
+      NULL, // No priors dist.
+      0.0L, // alpha not used
+      PSSM_RANGE
+    );
     get_pv_lookup(
       start_state->pssm,
-      background
+      background,
+      NULL // Dist. of priors not used
     );
 
     // Check that p_threshold is not too small.
@@ -754,13 +887,16 @@ void compute_motif_score_matrix(
  *  Caller is responsible for freeing the PSSM.
  *************************************************************************/
 PSSM_T* build_motif_pssm(
-  MOTIF_T* motif,	// motif frequencies p_ia (IN)
-  ARRAY_T* bg_freqs,	// background frequencies b_a for pssm (IN)
+  MOTIF_T* motif,	      // motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs,	  // background frequencies b_a for pssm (IN)
   ARRAY_T* pv_bg_freqs,	// background frequencies b_a for p-values (IN)
-  int range,		// range of scaled scores is [0..w*range]
-  int num_gc_bins,	// create pv tables for this number of GC bins
-			// instead of using the pv_bg_freqs
-  BOOLEAN_T no_log 	// make likelihood ratio pssm
+  PRIOR_DIST_T* prior_dist,  // Distribution of priors. May be NULL (IN)
+  double alpha,         // Scale factor for non-specific priors. 
+                        // Unused if prior_dist is NULL.
+  int range,		        // range of scaled scores is [0..w*range]
+  int num_gc_bins,	    // create pv tables for this number of GC bins
+			                  // instead of using the pv_bg_freqs
+  BOOLEAN_T no_log  	  // make likelihood ratio pssm
 )
 {
   assert(motif != NULL);
@@ -777,7 +913,10 @@ PSSM_T* build_motif_pssm(
 
   // Process in column major order to avoid re-calculating bg_likelihood
   MATRIX_T* saved_pssm_matrix = NULL;
-  if (no_log) saved_pssm_matrix = allocate_matrix(get_num_rows(pssm->matrix), get_num_cols(pssm->matrix));
+  if (no_log) {
+    saved_pssm_matrix 
+      = allocate_matrix(get_num_rows(pssm->matrix), get_num_cols(pssm->matrix));
+  }
   double total_bg_likelihood = 0.0;
   double total_fg_likelihood = 0.0;
   int alph_index;
@@ -805,11 +944,16 @@ PSSM_T* build_motif_pssm(
   assert((total_fg_likelihood - (double) w) < epsilon);
   
   // Scale the pssm and set the scale and offset in the PSSM object.
-  scale_pssm(pssm, range);  
+  scale_pssm(pssm, prior_dist, alpha, range);
+  ARRAY_T *scaled_lo_prior_dist = NULL;
+  if (prior_dist != NULL) {
+    scaled_lo_prior_dist 
+      = get_scaled_lo_prior_dist(prior_dist, alpha, range, pssm->scale, pssm->offset);
+  }
 
   // Get the p-value lookup table for the scaled, log version of the PSSM. 
   if (num_gc_bins <= 1) {			// not using GC binning
-    get_pv_lookup(pssm, pv_bg_freqs);
+    get_pv_lookup(pssm, pv_bg_freqs, scaled_lo_prior_dist);
   } else {					// using GC binning
     // create pv tables for different GC backgrounds
     assert(pssm->alphsize == 4);
@@ -826,13 +970,15 @@ PSSM_T* build_motif_pssm(
       // Extend the distribution to account for ambiguous characters.
       fill_in_ambiguous_chars(FALSE, bg);
       int min_score = i_gc_bin==0 ? 0 : pssm->min_score;
-      get_pv_lookup(pssm, bg);
+      get_pv_lookup(pssm, bg, scaled_lo_prior_dist);
       pssm->gc_pv[i_gc_bin] = pssm->pv;
       pssm->min_score = min_score;		// don't let min_score change
       pssm->pv = NULL;
     }
     free_array(bg);
   }
+
+  free_array(scaled_lo_prior_dist);
 
   // Use unscaled matrix for scoring?
   if (no_log) { 
@@ -869,12 +1015,17 @@ PSSM_T* build_matrix_pssm(
 
   // Scale the pssm and set the scale and offset in the PSSM object.
   if (range > 0) {
-    scale_pssm(pssm, range);  
+    scale_pssm(
+      pssm, 
+      NULL, // No priors dist.
+      0.0L, // alpha not used
+      range
+    );  
   }
 
   // Get the pv lookup table if background given.
   if (bg_freqs != NULL) {
-    get_pv_lookup(pssm, bg_freqs);
+    get_pv_lookup(pssm, bg_freqs, NULL /* no prior distribution */ );
   }
 
   return(pssm);

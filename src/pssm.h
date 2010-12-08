@@ -5,6 +5,7 @@
 typedef struct pssm PSSM_T;
 
 #include "mhmm-state.h"
+#include "prior-dist.h"
 
 //
 // Range of integral score values for a PSSM column.
@@ -83,18 +84,29 @@ void compute_motif_score_matrix
    MATRIX_T** motif_score_matrix);
 
 void scale_pssm(
-  PSSM_T *pssm,			// The PSSM. (IN/OUT)
-  int range			// The desired range. (IN)   
+  PSSM_T *pssm,		          // The PSSM. (IN/OUT)
+  PRIOR_DIST_T *prior_dist, // Distribution of priors (IN)
+  double alpha,             // Fraction of all TFBS that are the TFBS of interest
+  int range 			          // The desired range. (IN) 
+);
+
+ARRAY_T *scale_prior_dist(
+  ARRAY_T *priors, // Distribution of priors (IN/OUT)
+  int range,			 // The desired range. (IN) 
+  double scale,    // The desired scale. (IN)
+  double offset    // The desired offset. (IN)
 );
 
 void get_pv_lookup_pos_dep(
-  PSSM_T* pssm,			// The PSSM.
-  MATRIX_T* background_matrix 	// The background model PSSM matrix.
+  PSSM_T* pssm,			           // The PSSM.
+  MATRIX_T* background_matrix, // The background model PSSM matrix.
+  ARRAY_T* scaled_prior_dist    // Scaled distribution of priors.
 );
 
 void get_pv_lookup(
-  PSSM_T* pssm,			// The PSSM.
-  ARRAY_T* background		// The background model.
+  PSSM_T* pssm,			         // The PSSM.
+  ARRAY_T* background,       // The background model.
+  ARRAY_T* scaled_prior_dist // Scaled distribution of priors.
 );
 
 double get_unscaled_pssm_score(
@@ -108,13 +120,16 @@ double get_scaled_pssm_score(
 );
 
 PSSM_T* build_motif_pssm(
-  MOTIF_T* motif,       // motif frequencies p_ia (IN)
-  ARRAY_T* bg_freqs,    // background frequencies b_a for motif (IN)
-  ARRAY_T* pv_bg_freqs, // background frequencies b_a for p-values (IN)
-  int range,            // range of scaled scores is [0..w*range]
-  int num_gc_bins,      // create pv tables for this number of GC bins
-                        // instead of using the pv_bg_freqs
-  BOOLEAN_T no_log      // make likelihood ratio pssm
+  MOTIF_T* motif,	           // motif frequencies p_ia (IN)
+  ARRAY_T* bg_freqs,	       // background frequencies b_a for pssm (IN)
+  ARRAY_T* pv_bg_freqs,	     // background frequencies b_a for p-values (IN)
+  PRIOR_DIST_T* prior_dist,  // Distribution of priors. May be NULL (IN)
+  double alpha,              // Scale factor for non-specific priors. 
+                             // Unused if prior_dist is NULL.
+  int range,		             // range of scaled scores is [0..w*range]
+  int num_gc_bins,	         // create pv tables for this number of GC bins
+			                       // instead of using the pv_bg_freqs
+  BOOLEAN_T no_log  	       // make likelihood ratio pssm
 );
 
 PSSM_T* build_matrix_pssm(
