@@ -16,6 +16,13 @@ CLEANFILES =
 # These files should be included with the distribution.
 DATAFILES = \
   fimo.txt \
-  fimo-motif23.txt
+  fimo-motif23.txt \
+  fimo-priors.txt \
+  GCN4.meme \
+  GCN4_YPD.fasta \
+  GCN4_YPD.psp \
+  MCM1.meme.html \
+  prior.dist.txt \
+  spiked.fasta
 
 EXTRA_DIST = $(DATAFILES)
