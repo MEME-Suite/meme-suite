@@ -540,7 +540,7 @@ EXTRA_DIST = \
 	prior.h \
 	projrel.h \
   prior-dist.h \
-  data-blocks.h \
+  data-block.h \
   data-block-reader.h \
   prior-reader-from-psp.h \
 	psp.h \
