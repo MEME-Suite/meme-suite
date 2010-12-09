@@ -451,8 +451,10 @@ static inline BOOLEAN_T score_motif_site(
 /*************************************************************************
  * Calculate and record the log-odds score and p-value for each 
  * possible motif site in the sequence.
+ *
+ * Returns the length of the sequence.
  *************************************************************************/
-static void fimo_score_sequence(
+static long fimo_score_sequence(
   FIMO_OPTIONS_T *options,
   RESERVOIR_SAMPLER_T *reservoir,
   char *seq_name,
@@ -469,6 +471,8 @@ static void fimo_score_sequence(
   assert(motif != NULL);
   assert(bg_freqs != NULL);
   assert(pssm != NULL);
+
+  long num_positions = 0L;
 
   // Create a scanned_sequence record and record it in pattern.
   SCANNED_SEQUENCE_T* scanned_seq = NULL;
@@ -489,6 +493,9 @@ static void fimo_score_sequence(
     double pvalue = 0.0;
     double score = 0.0;
     double *prior = NULL;
+
+    // Track number of positions in sequence
+    ++num_positions;
 
     // Get corresponding prior.
     if (psp_block != NULL) { 
@@ -606,10 +613,15 @@ static void fimo_score_sequence(
     }
   }
 
+  // Count reminaing positions in the sequence.
+  num_positions += get_num_read_into_data_block(seq_block);
+
   if (psp_block != NULL) {
     free_data_block(psp_block);
   }
   free_data_block(seq_block);
+
+  return  num_positions;
 
 }
 
@@ -739,7 +751,7 @@ static void print_fimo_xml_file(
   ARRAY_T *bgfreq,
   char  *stylesheet,
   int num_seqs,
-  int num_residues
+  long num_residues
 ) {
 
   fputs("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n", out);
@@ -763,7 +775,12 @@ static void print_fimo_xml_file(
   fputs("  xmlns:fimo=\"http://noble.gs.washington.edu/schema/fimo\"\n>\n", out);
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   print_settings_xml(out, options);
-  fprintf(out, "<sequence-data num-sequences=\"%d\"/>\n", num_seqs);
+  fprintf(
+    out, 
+    "<sequence-data num-sequences=\"%d\" num-residues=\"%ld\" />\n", 
+    num_seqs,
+    num_residues
+  );
   fprintf(
     out,
     "<alphabet>%s</alphabet>\n",
@@ -875,7 +892,7 @@ void create_output_files(
   FIMO_OPTIONS_T *options,
   ARRAYLST_T *motifs,
   int num_seqs,
-  int num_residues
+  long num_residues
 ) {
 
   // Copy XML to HTML and CSS stylesheets to output directory
@@ -1068,8 +1085,9 @@ int main(int argc, char *argv[]) {
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index = 0;
-  int num_scanned_sequences = 0;
-  int num_scanned_positions = 0;
+  int num_scanned_sequences;
+  long num_scanned_positions;
+
   // Count of all motifs including rev. comp. motifs
   int num_motifs = arraylst_size(motifs);
   for (motif_index = 0; motif_index < num_motifs; motif_index++) {
@@ -1159,6 +1177,8 @@ int main(int argc, char *argv[]) {
       }
 
       // Read the FASTA file one sequence at a time.
+      num_scanned_positions = 0L;
+      num_scanned_sequences = 0L;
       while (
         go_to_next_sequence_in_data_block_reader(fasta_reader) != FALSE
       ) {
@@ -1196,7 +1216,7 @@ int main(int argc, char *argv[]) {
           }
         }
 
-        fimo_score_sequence(
+        num_scanned_positions += fimo_score_sequence(
           &options,
           reservoir,
           fasta_seq_name,
@@ -1209,6 +1229,7 @@ int main(int argc, char *argv[]) {
           rev_pssm,
           pattern
         );
+        ++num_scanned_sequences;
 
         myfree(fasta_seq_name);
         myfree(psp_seq_name);
@@ -1231,8 +1252,6 @@ int main(int argc, char *argv[]) {
 
       if (!options.text_only) {
         print_cisml_start_pattern(cisml, cisml_file, pattern);
-        num_scanned_sequences = get_pattern_num_scanned_sequences(pattern);
-        num_scanned_positions = get_pattern_num_scanned_elements(pattern);
         SCANNED_SEQUENCE_T **scanned_sequences
           = get_pattern_scanned_sequences(pattern);
         print_cisml_scanned_sequences(

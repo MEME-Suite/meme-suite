@@ -1336,7 +1336,7 @@ BOOLEAN_T set_pattern_max_stored_matches(PATTERN_T *pattern, int max) {
 
   Gets the number of sites scanned with a cisml pattern object.
 **********************************************************************/
-long get_pattern_num_scanned_elements(PATTERN_T *pattern) {
+long get_pattern_num_scanned_positions(PATTERN_T *pattern) {
   assert(pattern != NULL);
   assert(pattern->num_scanned_positions >= 0L);
   return pattern->num_scanned_positions;
@@ -3284,7 +3284,7 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
   assert(pattern->is_complete == TRUE);
 
   int num_stored_matches = get_pattern_num_stored_matches(pattern);
-  long num_scanned_positions = get_pattern_num_scanned_elements(pattern);
+  long num_scanned_positions = get_pattern_num_scanned_positions(pattern);
   fprintf(stderr, "Num stored matches %d\n", num_stored_matches);
   fprintf(stderr, "Num scanned positions %ld\n", num_scanned_positions);
 
