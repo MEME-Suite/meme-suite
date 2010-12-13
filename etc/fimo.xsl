@@ -26,14 +26,6 @@
             <td bgcolor="#DDFFDD">
               <a href="#sec_i"><b>High-scoring Motif Occurences</b></a>
             </td>
-<!--	diagrams and annotation not supported for fimo 
-            <td bgcolor="#FFDDFF">
-              <a href="#sec_ii"><b>Motif Diagrams</b></a>
-            </td>
-            <td bgcolor="#00FF00">
-              <a href="#sec_iii"><b>Annotated Sequences</b></a>
-            </td>
--->
             <td bgcolor="#DDDDFF">
               <a href="#debugging_information"><b>Debugging Information</b></a>
             </td>
@@ -185,6 +177,9 @@
   </xsl:template>
 
   <xsl:template name="high_scoring_motif_occurrences">
+    <xsl:variable name="alphabet">
+      <xsl:value-of select="/fimo/alphabet"/>
+    </xsl:variable>
     <xsl:variable name="num_qvalues">
       <xsl:value-of
       select="count(document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element/mem:qvalue)"/>
@@ -201,11 +196,11 @@
     motif occurrences has 
     <xsl:choose>
       <xsl:when test="/fimo/settings/setting[@name='output q-threshold set'] = 'true'">
-        q-value less then
+        q-value less than
         <xsl:value-of select="/fimo/settings/setting[@name='output q-value threshold' = 'true']"/>
       </xsl:when>
       <xsl:otherwise>
-        p-value less then 
+        p-value less than 
         <xsl:value-of select="/fimo/settings/setting[@name='output p-value threshold']"/>
       </xsl:otherwise>
     </xsl:choose>
@@ -215,7 +210,7 @@
     matching that position of the sequence with as good or better a score.
     </li>
     <li> The score for the match of a position in a sequence to a motif
-    is computed by by summing the appropriate entries from each column of
+    is computed by summing the appropriate entries from each column of
     the position-dependent scoring matrix that represents the motif.
     </li>
     <xsl:if test="$num_qvalues > 0">
@@ -224,88 +219,85 @@
     </li>
     </xsl:if>
     <li>The table is sorted by increasing p-value.</li>
-    <li>If the start position is larger then the end position,
+    <li>If the start position is larger than the end position,
     the motif occurrence is on the reverse strand.
     </li>
     </ul>
     <table border="1">
       <thead>
         <tr>
-        <!-- Buttons not used now.
-        <th>Links</th>
-        -->
-        <th>Motif</th>
-        <th>Sequence Name</th>
-        <th>Start</th>
-        <th>End</th>
-        <th>p-value</th>
-        <xsl:if test="$num_qvalues > 0">
-          <th>q-value</th>
-        </xsl:if>
+          <th>Motif</th>
+          <th>Sequence Name</th>
+          <xsl:if test="$alphabet='nucleotide'">
+            <th>Strand</th>
+          </xsl:if>
+          <th>Start</th>
+          <th>End</th>
+          <th>p-value</th>
+          <xsl:if test="$num_qvalues > 0">
+            <th>q-value</th>
+          </xsl:if>
+          <th>Matched Sequence</th>
         </tr>
       </thead>
       <tbody>
-        <xsl:choose>
-          <xsl:when test="$num_qvalues > 0">
-            <!-- q-value are available, so display them in the table -->
-            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
-              <xsl:sort select="@pvalue" data-type="number" order="ascending"/>
-              <xsl:variable name="seq_name" select="../@name"/>
-              <tr>
-                <!-- make an Entrez link : under development
-                <xsl:if test="$alphabet = 'nucleotide'">nucleotide</xsl:if>
-                <span style="background-color: #DDDDFF;">
-                <a href="http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?db=nucleotide&cmd=Search&term={$seq_name}">E</a></span>
-                -->
-	        <!-- Buttons are pointless since only one section.
-                <td>
-                <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
-                <span style="background-color: #FFDDDD;"><a href="#annotation_{$seq_name}">A</a></span>
-                <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
-                </td>
-                -->
-                <td align="left">
-                 <a name="occurrences_{$seq_name}"><xsl:value-of select="../../@name"/></a>
-                </td>
-                <td align="left">
-                 <xsl:value-of select="../@name"/>
-                </td>
-                <td align="left">
-                 <xsl:value-of select="@start"/>
-                </td>
-                <td align="left">
-                 <xsl:value-of select="@stop"/>
-                </td>
-                <td align="right">
-                 <xsl:value-of select="@pvalue"/>
-                </td>
-                <td align="right">
-                 <xsl:value-of select="./mem:qvalue"/>
-                </td>
-              </tr>
-            </xsl:for-each>
-          </xsl:when>
-          <xsl:otherwise>
-            <!-- No q-values available -->
-            <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
-              <xsl:sort select="@score" data-type="number" order="descending"/>
-              <xsl:variable name="seq_name" select="../@name"/>
-              <tr>
-                <td>
-                  <span style="background-color: #DDFFDD;"><a href="#diagram_{$seq_name}">D</a></span>
-                  <span style="background-color: #FFDDDD;"><a href="#annotation_{$seq_name}">A</a></span>
-                  <span style="background-color: #FFFFFF;"><a href="#button_help">?</a></span>
-                </td>
-                <td align="left">
-                 <xsl:value-of select="../@name"/>
-                </td>
-                <td align="right">
-                 <xsl:value-of select="@pvalue"/>
-                </td>
-              </tr>
-            </xsl:for-each>
-          </xsl:otherwise>
-        </xsl:choose>
+        <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
+          <xsl:sort select="../../@name" order="ascending"/>
+          <xsl:sort select="@pvalue" data-type="number" order="ascending"/>
+          <xsl:variable name="seq_name" select="../@name"/>
+          <tr>
+            <td align="left">
+             <a name="occurrences_{$seq_name}"><xsl:value-of select="../../@name"/></a>
+            </td>
+            <td align="left">
+             <xsl:value-of select="../@name"/>
+            </td>
+            <!-- start  and stop positions -->
+            <!-- CISML uses start > stop to indicate - strand -->
+            <!-- For HTML we want start < stop, indicate strand in strand column -->
+            <xsl:if test="$alphabet='nucleotide'">
+              <xsl:choose>
+                <xsl:when test="@start &gt; @stop">
+                  <!-- start > stop so - strand -->
+                 <td align="center"><xsl:text>&#8722;</xsl:text></td>
+                 </xsl:when>
+                 <xsl:otherwise>
+                   <td align="center"><xsl:text>+</xsl:text></td>
+                 </xsl:otherwise>
+              </xsl:choose>
+            </xsl:if>
+             <xsl:choose>
+               <xsl:when test="@start &gt; @stop">
+                 <!-- start > stop so - strand -->
+                 <td align="left">
+                   <xsl:value-of select="@stop"/>
+                 </td>
+                 <td align="left">
+                   <xsl:value-of select="@start"/>
+                 </td>
+               </xsl:when>
+               <xsl:otherwise>
+                 <td align="left">
+                   <xsl:value-of select="@start"/>
+                 </td>
+                 <td align="left">
+                   <xsl:value-of select="@stop"/>
+                 </td>
+               </xsl:otherwise>
+            </xsl:choose>
+            <td align="left">
+             <xsl:value-of select="@pvalue"/>
+            </td>
+            <xsl:if test="$num_qvalues > 0">
+              <td align="left">
+               <xsl:value-of select="./mem:qvalue"/>
+              </td>
+            </xsl:if>
+            <td align="left">
+             <code style="font-size: x-large;"><xsl:value-of select="./cis:sequence"/></code>
+            </td>
+          </tr>
+        </xsl:for-each>
       </tbody>
     </table>
   </xsl:template>
@@ -570,7 +562,7 @@
   <xsl:template name="annotations">
     <!--
       This template draws the motif/sequence annotations for each
-      of the scanned sequence lessthen 10kb.
+      of the scanned sequence less than 10kb.
     -->
     <hr/>
     <center>

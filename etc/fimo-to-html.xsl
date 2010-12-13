@@ -57,7 +57,7 @@
       <td><xsl:value-of select="@score" /></td>
       <td><xsl:value-of select="@pvalue" /></td>
       <td><xsl:value-of select="mem:qvalue" /></td>
-      <td><xsl:value-of select="cis:sequence" /></td>
+      <td><xsl:value-of select="./cis:sequence" /></td>
     </tr>
   </xsl:template>
 

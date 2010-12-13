@@ -1085,8 +1085,8 @@ int main(int argc, char *argv[]) {
    * Score each of the sites for each of the selected motifs.
    **************************************************************/
   int motif_index = 0;
-  int num_scanned_sequences;
-  long num_scanned_positions;
+  int num_scanned_sequences = 0;
+  long num_scanned_positions = 0;
 
   // Count of all motifs including rev. comp. motifs
   int num_motifs = arraylst_size(motifs);
