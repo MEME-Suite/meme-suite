@@ -68,8 +68,11 @@
       
     	<p><b>Output:</b></p>
       <p>
-      <code>AMA</code> writes to standard out. The output format is either
-      <a href="http://www.sanger.ac.uk/Software/formats/GFF">gff</a> or
+      <code>AMA</code> writes to standard out, unless you specify one of
+      <code>--o</code> or <code>--oc</code> in which case the <code>o-format</code>
+      option (if given) is ignored and separate files containing each output format are
+      written to the named directory. The available output formats are
+      <a href="http://www.sanger.ac.uk/Software/formats/GFF">gff</a> and
       <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>.
       </p>
       <p>
@@ -90,6 +93,8 @@
     		<li><command-option program="ama" name="gcbins"/></li>
     		<li><command-option program="ama" name="cs"/></li>
     		<li><command-option program="ama" name="o-format"/></li>
+    		<li><command-option name="o"/></li>
+    		<li><command-option name="oc"/></li>
     		<li><command-option name="verbosity"/></li>
     		<li><command-option name="max-seq-length"/></li>
     		<li><command-option name="last"/></li>

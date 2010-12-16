@@ -829,6 +829,14 @@ void add_scanned_sequence_scanned_element( SCANNED_SEQUENCE_T *sequence);
 int get_scanned_sequence_num_matched_elements(SCANNED_SEQUENCE_T *sequence);
 
 /**********************************************************************
+  get_scanned_sequence_num_scanned_positions
+
+  Gets the number of positions in the scanned_sequence where we
+  have scanned for a matched_element.
+**********************************************************************/
+long get_scanned_sequence_num_scanned_positions(SCANNED_SEQUENCE_T *sequence);
+
+/**********************************************************************
   get_scanned_sequence_num_matched_elements
 
   Gets the number of matched_element objects in a cisml

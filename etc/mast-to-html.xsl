@@ -2060,7 +2060,7 @@
           <xsl:text>&newline;</xsl:text>
           <xsl:for-each select="seg"> 
             <xsl:value-of select="@start"/><xsl:text>&tab;</xsl:text>
-            <xsl:value-of select="translate(data, ' &#10;&#9;', '')" />
+            <xsl:value-of select="translate(data, ' &newline;&tab;', '')" />
             <xsl:text>&newline;</xsl:text>
           </xsl:for-each>
         </xsl:variable>

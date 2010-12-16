@@ -13,6 +13,7 @@ GOMO_BINARY = $(sysconfdir)/gomo.sh
 MAST_BINARY = $(sysconfdir)/mast.sh
 MCAST_BINARY = $(sysconfdir)/mcast.sh
 MEME_BINARY = $(sysconfdir)/meme-mast.sh
+MEMECHIP_BINARY = $(sysconfdir)/meme-chip
 TOMTOM_SERVICE = $(bindir)/tomtom_webservice
 
 SEDSPEC = \
@@ -24,17 +25,22 @@ SEDSPEC = \
 	-e 's%@AMIGO_URL@%$(GOSERVER_URL)%'
 	
 SEDBIN = \
+	-e 's%@WHICHPERL@%$(PERL)%' \
+	-e 's%@PERLMODDIR@%$(perlmoddir)%' \
+	-e 's%@PERLLIBDIR@%$(libdir)/perl%' \
 	-e 's%@MEMEDIR@%$(prefix)%' \
 	-e 's%@MEMEDB@%$(MEME_DB)%' \
 	-e 's%@MEMELOGS@%$(MEME_LOGS)%' \
 	-e 's%@BINARYDIR@%$(bindir)%' \
-	-e 's%@APPCONFIGDIR@%$(sysconfdir)%'
+	-e 's%@APPCONFIGDIR@%$(sysconfdir)%' \
+	-e 's%@SITE_URL@%$(URL)%'
 
 SED_FIMO_OPAL = -e 's%@BINARYLOCATION@%$(FIMO_BINARY)%'
 SED_GLAM2_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2_BINARY)%'
 SED_GLAM2SCAN_OPAL = -e 's%@BINARYLOCATION@%$(GLAM2SCAN_BINARY)%'
 SED_GOMO_OPAL = -e 's%@BINARYLOCATION@%$(GOMO_BINARY)%'
 SED_MEME_OPAL = -e 's%@BINARYLOCATION@%$(MEME_BINARY)%'
+SED_MEMECHIP_OPAL = -e 's%@BINARYLOCATION@%$(MEMECHIP_BINARY)%'
 SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
 SED_MCAST_OPAL = -e 's%@BINARYLOCATION@%$(MCAST_BINARY)%'
 SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
@@ -48,6 +54,7 @@ SHELLFILES_IN = \
   mast.sh.in \
   mcast.sh.in \
   meme-mast.sh.in \
+  meme-chip.txt \
   timer.sh
 
 ETCFILES = \
@@ -89,6 +96,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MCAST_${VERSION} -DappConfig=${sysconfdir}/mcast_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=MEMECHIP_${VERSION} -DappConfig=${sysconfdir}/meme-chip_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=TOMTOM_${VERSION} -DappConfig=${sysconfdir}/tomtom_config.xml
@@ -101,12 +109,13 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MAST_${VERSION} -DappConfig=${sysconfdir}/mast_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MCAST_${VERSION} -DappConfig=${sysconfdir}/mcast_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MEME_${VERSION} -DappConfig=${sysconfdir}/meme_config.xml
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=MEMECHIP_${VERSION} -DappConfig=${sysconfdir}/meme-chip_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=TOMTOM_${VERSION} -DappConfig=${sysconfdir}/tomtom_config.xml
 endif
 
-etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh timer.sh
+etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh meme-chip timer.sh
 
 etc_DATA = \
   $(DATABASE_FILES) \
@@ -120,6 +129,7 @@ etc_DATA = \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
+  meme-chip_config.xml \
   meme.css.xsl \
   tomtom_config.xml
 
@@ -183,7 +193,13 @@ meme.css.xsl: meme.css
 meme_config.xml: meme_config.xml.in
 	$(SED) $(SED_MEME_OPAL) $? > $@
 
+meme-chip_config.xml: meme-chip_config.xml.in
+	$(SED) $(SED_MEMECHIP_OPAL) $? > $@
+
 meme-mast.sh: meme-mast.sh.in
+	$(SED) $(SEDBIN) $? > $@
+
+meme-chip: meme-chip.txt
 	$(SED) $(SEDBIN) $? > $@
 
 tomtom_config.xml: tomtom_config.xml.in
@@ -243,13 +259,14 @@ gomo_db.index: gomo_db.csv
 CLEANFILES = constants.xsl fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
              glam2scan.sh glam2scan_config.xml gomo.sh gomo_config.xml gomo_db.index \
              mast.sh mast_config.xml mcast.sh mcast_config.xml \
-             meme_config.xml meme-mast.sh 
+             meme_config.xml meme-chip_config.xml meme-chip meme-mast.sh 
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
              constants.xsl.in db_general.csv db_other_genomes.csv \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              gomo_config.xml.in logo.js \
-             mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme.css \
+             mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme-chip_config.xml.in \
+             meme.css \
 						 tomtom_config.xml.in \
              xsl-wrapper.in
 

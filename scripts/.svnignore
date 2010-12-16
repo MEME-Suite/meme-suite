@@ -11,6 +11,7 @@ fasta-fetch
 fasta-get-markov
 fasta-make-index
 fasta-shuffle-letters
+fasta-center
 fasta-subsample
 fasta-unique-names
 get_db_csv

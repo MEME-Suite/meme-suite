@@ -882,7 +882,8 @@ void compute_motif_score_matrix(
  *  The matrix will be log likelihood ratio (or likelihood ratio)
  *  and be scaled to the scores will be in the range [0..w*range].
  *  The PSSM object will contain the score and offset as well as
- *  the p-value lookup table.
+ *  the p-value lookup table. It will contain a pointer to the original
+ *  motif data.
  *
  *  Caller is responsible for freeing the PSSM.
  *************************************************************************/

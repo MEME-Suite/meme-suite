@@ -63,8 +63,14 @@ BUILT_UTILS = \
   ama-qvalues \
   cat_max \
   compare_dates \
+  dreme \
+  fasta-center \
+  fasta-dinucleotide-shuffle \
+  fasta-dinucleotide-shuffle.py \
   fasta-fetch \
   fasta-get-markov \
+  fasta-hamming-enrich \
+  fasta-hamming-enrich.py \
   fasta-make-index \
   fasta-shuffle-letters \
   fasta-subsample \
@@ -125,7 +131,7 @@ SERVER_UTILS =
 endif
 
 
-# Descibe dependencies and build instructions for scripts.
+# Describe dependencies and build instructions for scripts.
 # (substitute in local path to Perl).
 
 # input files with unusual build names
@@ -134,6 +140,12 @@ convert2html.pl: convert2html.pl.in
 	chmod +x $@
 MemeWebUtils.pm: MemeWebUtils.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
+
+# need these to allow use as a Python library or for command line
+fasta-hamming-enrich.py: fasta-hamming-enrich
+	cp fasta-hamming-enrich fasta-hamming-enrich.py
+fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
+	cp fasta-dinucleotide-shuffle fasta-dinucleotide-shuffle.py
 
 # csh input files
 %: %.csh.in
@@ -186,6 +198,7 @@ EXTRA_DIST = \
   CatList.pm \
 	comb-dynamicprog.pl \
   download \
+  hypergeometric.py \
 	hypergeometric-dynamicprog.pl \
   MotifUtils.pm \
   obo2dag.jar \
@@ -196,6 +209,7 @@ EXTRA_DIST = \
   runcheck \
   runtests \
   sd \
+  sequence.py \
   texit \
   update_meme_tests \
   usage-reports \

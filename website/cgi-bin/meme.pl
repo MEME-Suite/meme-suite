@@ -213,7 +213,7 @@ Enter the name of a file containing a
     $opt_right .= $utils->make_dna_only($options);
   } # dna options
 
-  my $optional = $utils->make_input_table("Optional", $opt_left, $opt_right);
+  my $optional = $utils->make_input_table("Options", $opt_left, $opt_right, undef, undef); # add 1 at end to make visibility toggle
   
   # filtering options
   my $filter_purge = "";

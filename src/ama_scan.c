@@ -116,7 +116,9 @@ double score_sequence(
 
   // has there been anything matched at all?
   if (N_scored == 0){
-	  fprintf(stderr,"Sequence \'%s\' offers no location to match the motif against (sequence length too short?)\n",get_seq_name(seq));
+      if (verbosity >= NORMAL_VERBOSE) {
+	    fprintf(stderr,"Sequence \'%s\' offers no location to match the motif against (sequence length too short?)\n",get_seq_name(seq));
+      }
 	  *isFeasible = FALSE;
 	  return 0.0;
     // return odds as requested (MAX or AVG scoring)
@@ -170,12 +172,16 @@ void ama_sequence_scan(
 	  set_scanned_sequence_score(scanned_seq, odds);
 	  // sequence has not been scanned before
 	  if (!isFeasible){
-		fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",
-		  get_scanned_sequence_accession(scanned_seq));
+          if (verbosity >= NORMAL_VERBOSE) {
+          fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",
+            get_scanned_sequence_accession(scanned_seq));
+          }
 		set_scanned_sequence_pvalue(scanned_seq, 1.0);
 	  } else if (odds < 0.0){
-		fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",
-		  get_scanned_sequence_accession(scanned_seq));
+          if (verbosity >= NORMAL_VERBOSE) {
+            fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",
+		       get_scanned_sequence_accession(scanned_seq));
+          }
 		set_scanned_sequence_pvalue(scanned_seq, 1.0);
 	  } else if (pvalues && scoring == AVG_ODDS) {
 		double pvalue = get_ama_pv(odds, get_scanned_sequence_length(scanned_seq), 
@@ -196,13 +202,17 @@ void ama_sequence_scan(
 		  set_scanned_sequence_score(scanned_seq, odds + get_scanned_sequence_score(scanned_seq));
 	  }
 	  if (!isFeasible){
-		  fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",
+          if (verbosity >= NORMAL_VERBOSE) {
+              fprintf(stderr,"Sequence '%s' not suited for motif. P-value set to 1.0!\n",
 				  get_scanned_sequence_accession(scanned_seq));
+          }
 		  if (!has_scanned_sequence_pvalue(scanned_seq))
 			  set_scanned_sequence_pvalue(scanned_seq, 1.0);
 	  } else if (odds < 0.0){
-		  fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",
+          if (verbosity >= NORMAL_VERBOSE) {
+              fprintf(stderr,"Sequence '%s' got invalid (negative) odds score. P-value set to 1.0!\n",
 				  get_scanned_sequence_accession(scanned_seq));
+          }
 		  if (!has_scanned_sequence_pvalue(scanned_seq))
 			  set_scanned_sequence_pvalue(scanned_seq, 1.0);
 	  } else if (pvalues && scoring == AVG_ODDS) {

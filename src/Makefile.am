@@ -33,6 +33,7 @@ dir.h: Makefile
 PROGS = \
 	alphtype \
 	ama \
+        ame \
 	beadstring \
 	ceqlogo \
 	clustalw-io \
@@ -101,6 +102,8 @@ libcommon_la_SOURCES = \
   evomodel.c \
   evomodel_with_loss.c \
   fasta-io.c \
+  fisher_exact.c \
+  fisher_exact.h \
   fitevd.c \
   gendb.c \
   hash_alph.c \
@@ -119,6 +122,7 @@ libcommon_la_SOURCES = \
   mhmms.c \
   mhmm-state.c \
   motif.c \
+  motif_regexp.c \
   motifs.c \
   motiph-scoring.c \
   object-list.c \
@@ -130,6 +134,8 @@ libcommon_la_SOURCES = \
   pssm.c \
   pssm-distr.c \
   qvalue.c \
+  ranksum_test.c \
+  ranksum_test.h \
   rdb-matrix.c \
   read-mhmm.c \
   read_sequence.c \
@@ -140,6 +146,8 @@ libcommon_la_SOURCES = \
   seq.c \
   seq-reader-from-fasta.c \
   simple-getopt.c \
+  spearman-rank-correlation.c \
+  spearman-rank-correlation.h \
   string-list.c \
   string-match.c \
   subst-matrix.c \
@@ -160,6 +168,10 @@ ama_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 ama_SOURCES = \
   ama.c \
   ama_scan.c
+
+ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+ame_SOURCES = ame.c
+ame_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm 
 
 beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
@@ -442,6 +454,7 @@ EXTRA_DIST = \
 	align.h \
 	alignment.h \
 	alphabet.h \
+	ame.h \
 	ama_scan.h \
 	array.h \
 	array-list.h \
@@ -528,6 +541,7 @@ EXTRA_DIST = \
 	mhmms.h \
 	mhmm-state.h \
 	motif.h \
+        motif_regexp.h \
 	motifs.h \
 	motiph-scoring.h \
 	mp.h \

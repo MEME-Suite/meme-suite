@@ -228,7 +228,6 @@
       this.toString = Pspm_to_string;
       //construct
       var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)(\s+nsites=\s+(\S+))?(\s+E=\s+(\S+))?\s*/;
-      var is_prob = /^((1(\.0+)?)|(0(\.\d+)?))$/;
       var is_empty = /^\s*$/;
       var lines = pssm.split(/\s*\n\s*/);
       var read_pssm = false;
@@ -265,11 +264,14 @@
           if (!parts.hasOwnProperty(part_index) || parts[part_index] === undefined) continue;
           
           var prob = parts[part_index];
-          if (!is_prob.test(prob)) continue;
           if (col_num >= this.alph_length) {
             throw "TOO_MANY_COLS";
           }
           this.pspm[line_num][col_num] = (+prob);
+          //check the probability is within bounds
+          if (this.pspm[line_num][col_num] > 1 || this.pspm[line_num][col_num] < 0) {
+            throw "NUM_NOT_PROB";
+          }
           col_num++;
         }
         if (col_num != this.alph_length) {
@@ -1083,13 +1085,4 @@
       //replace the element with the canvas
       element.parentNode.replaceChild(canvas, element);
     }
-
-    //example code for creating a logo
-    //function do_load() {
-    //  var alphabet = new Alphabet(document.getElementById("alphabet").value, document.getElementById("bgfreq").value);
-    //  var pspm = new Pspm(document.getElementById("pspm1").value);
-    //  var pspm_rc = pspm.copy().reverse_complement(alphabet);
-    //  draw_logo(pspm, alphabet, "Motif 1", "logo1");
-    //  draw_logo(pspm_rc, alphabet, "Motif 1 Reverse Complement", "logo_rc1");
-    //}
 

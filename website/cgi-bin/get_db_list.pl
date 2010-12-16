@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 use lib qw(@PERLLIBDIR@);
-use CatList qw(load_categories load_entry open_entries_iterator DB_PROT DB_NUCL DB_SHORT DB_NAME DB_DESC G_COMP_DESC);
+use CatList qw(load_categories load_entry open_entries_iterator :index_constants G_COMP_DESC);
 use CGI;
 use CGI::Carp qw(fatalsToBrowser set_message);
 use HTML::Template;

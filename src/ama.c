@@ -33,6 +33,7 @@
 #include "cisml.h"
 #include "fasta-io.h"
 #include "meme-io.h"
+#include "io.h"
 #include "string-list.h"
 #include "simple-getopt.h"
 #include "array.h"
@@ -49,8 +50,15 @@
 
 const int GFF_FORMAT = 0; // GFF file format
 const int CISML_FORMAT = 1; // cisML file format
+const int DIRECTORY_FORMAT = 2; // all file formats available to a single directory
 
 char* program_name = NULL;
+
+#define DEFAULTDIR "ama_out"
+
+static char *default_output_dirname = DEFAULTDIR;  // default output directory name
+static const char *text_filename = "ama.txt";
+static const char *cisml_filename = "ama.xml";
 
 // Nucleotide alphabet order as in motif.h
 extern char alphabet[];
@@ -100,6 +108,8 @@ int main(int argc, char *argv[]) {
   ARRAY_T* rev_bg_freqs = NULL;
   clock_t c0, c1; /* measuring cpu_time */
   CISML_T *cisml;
+  char * out_dir = NULL;
+  BOOLEAN_T clobber = FALSE;
   int i;
   int last = 0;
 
@@ -107,7 +117,7 @@ int main(int argc, char *argv[]) {
    * COMMAND LINE PROCESSING
    **********************************************/
 
-  const int num_options = 13;
+  const int num_options = 15;
   cmdoption const motif_scan_options[] = {
     { "max-seq-length", REQUIRED_VALUE },
     { "motif", REQUIRED_VALUE },
@@ -118,6 +128,8 @@ int main(int argc, char *argv[]) {
     { "norc", NO_VALUE },
     { "cs", NO_VALUE },
     { "o-format", REQUIRED_VALUE },
+    { "o", REQUIRED_VALUE },
+    { "oc", REQUIRED_VALUE },
     { "scoring", REQUIRED_VALUE },
     { "verbosity", REQUIRED_VALUE },
     { "gcbins", REQUIRED_VALUE },
@@ -164,6 +176,13 @@ int main(int argc, char *argv[]) {
     "       \t\t\t\t\tidentifier by taking the average score\n"
     "       \t\t\t\t\tand the Sidac corrected p-value.\n"
     "     --o-format [gff|cisml]\t\tOutput file format (default: cisml)\n"
+    "       \t\t\t\t\tignored if --o or --oc option used\n"
+    "     --o <directory>\t\t\tOutput all available formats to\n"
+    "       \t\t\t\t\t<directory>; give up if <directory>\n"
+    "       \t\t\t\t\texists\n"
+    "     --oc <directory>\t\t\tOutput all available formats to\n"
+    "       \t\t\t\t\t<directory>; if <directory> exists\n"
+    "       \t\t\t\t\toverwrite contents\n"
     "     --verbosity [1|2|3|4]\t\tControls amount of screen output\n"
     "       \t\t\t\t\t(default: %d)\n"
     "     --max-seq-length <int>\t\tSet the maximum length allowed for \n"
@@ -176,6 +195,9 @@ int main(int argc, char *argv[]) {
   if (simple_setopt(argc, argv, num_options, motif_scan_options) != NO_ERROR) {
     die("Error processing command line options: option name too long.\n");
   }
+    
+    BOOLEAN_T setoutputformat = FALSE;
+    BOOLEAN_T setoutputdirectory = FALSE;
 
   while (TRUE) {
     int c = 0;
@@ -204,15 +226,31 @@ int main(int argc, char *argv[]) {
     } else if (strcmp(option_name, "motif-pseudo") == 0) {
 	pseudocount = atof(option_value);
     } else if (strcmp(option_name, "o-format") == 0) {
-      if (strcmp(option_value, "gff") == 0)
-	output_format = GFF_FORMAT;
-      else if (strcmp(option_value, "cisml") == 0)
-	output_format = CISML_FORMAT;
-      else {
-	if (verbosity >= NORMAL_VERBOSE)
-	  fprintf(stderr, "Output format not known. Use standard instead (cisML).\n");
-	output_format = CISML_FORMAT;
-      }
+        if (setoutputdirectory) {
+            if (verbosity >= NORMAL_VERBOSE)
+                fprintf(stderr, "output directory specified, ignoring --o-format\n");
+        } else {
+            setoutputformat = TRUE;
+            if (strcmp(option_value, "gff") == 0)
+                output_format = GFF_FORMAT;
+            else if (strcmp(option_value, "cisml") == 0)
+                output_format = CISML_FORMAT;
+            else {
+                if (verbosity >= NORMAL_VERBOSE)
+                  fprintf(stderr, "Output format not known. Using standard instead (cisML).\n");
+                  output_format = CISML_FORMAT;
+            }
+        }
+    } else if (strcmp(option_name, "o") == 0 || strcmp(option_name, "oc") == 0) {
+        setoutputdirectory = TRUE;
+        if (setoutputformat) {
+            if (verbosity >= NORMAL_VERBOSE)
+                fprintf(stderr, "output directory specified, ignoring --o-format\n");
+        }
+        clobber = strcmp(option_name, "oc") == 0;
+        out_dir = (char*) malloc (sizeof(char)*(strlen(option_value)+1));
+        strcpy(out_dir, option_value);
+        output_format = DIRECTORY_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
 	verbosity = atoi(option_value);
     } else if (strcmp(option_name, "scoring") == 0) {
@@ -532,7 +570,25 @@ int main(int argc, char *argv[]) {
   }
 	
   // output results
-  if (output_format == GFF_FORMAT) {
+  if (output_format == DIRECTORY_FORMAT) {
+      if (!out_dir)
+          die("no directory name specified");
+      if (create_output_directory(out_dir, clobber, verbosity > QUIET_VERBOSE)) { // only warn in higher verbose modes
+          fprintf(stderr, "failed to create output directory `%s' or already exists\n", out_dir);
+          exit(1);
+      }
+      char *path = make_path_to_file(out_dir, text_filename);
+      FILE * text_output, *cisml_output;
+      text_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+      myfree(path);
+      path = make_path_to_file(out_dir, cisml_filename);
+      cisml_output = fopen(path, "w"); //FIXME check for errors
+      myfree(path);
+      print_cisml(cisml_output, cisml, TRUE, NULL, FALSE);
+      print_score(program_name, cisml, text_output);
+      fclose(cisml_output);
+      fclose(text_output);
+  } else if (output_format == GFF_FORMAT) {
     print_score(program_name, cisml, stdout);
   } else if (output_format == CISML_FORMAT) {
     print_cisml(stdout, cisml, TRUE, NULL, FALSE);

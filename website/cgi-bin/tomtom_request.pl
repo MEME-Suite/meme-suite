@@ -136,8 +136,8 @@ sub meme_nucleotide_file {
   # write the motifs to a temporary file that will be deleted when perl exits
   my ($fh, $tmpname);
   ($fh, $tmpname) = tempfile(UNLINK => 1);
-  print $fh $motif;
-  close $fh;
+  $fh->print($motif);
+  $fh->close();
   return $tmpname;
 }
 

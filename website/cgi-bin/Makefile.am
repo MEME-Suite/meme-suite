@@ -32,6 +32,7 @@ MEME_FILES = \
   mast.pl \
   mcast.pl \
   meme.pl \
+  meme-chip.pl \
   get_db_list.pl \
   glam2.pl \
   glam2scan.pl \
@@ -61,6 +62,7 @@ MEME_CGI = \
   mast.cgi \
   mcast.cgi \
   meme.cgi \
+  meme-chip.cgi \
   meme_request.cgi \
   get_db_list.cgi \
   glam2.cgi\

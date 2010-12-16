@@ -391,6 +391,11 @@ BOOLEAN_T is_eoln
  ************************************************************************/
 BOOLEAN_T file_exists(char* file_path);
 
+/************************************************************************
+ *  Is a file executable?
+ ************************************************************************/
+BOOLEAN_T file_executable(char* file_path);
+
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.

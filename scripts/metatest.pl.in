@@ -243,6 +243,32 @@ if (0) { # TLB; broken test
 	      "--null qvalue/null.txt qvalue/observed.txt", 
 	      "qvalue/observed.out");
 }
+
+# Test fasta-center 
+&test_program($update, $continue, "fasta-center", 
+  "-len 100 < ../doc/examples/sample-dna-Klf1-200.fa",
+    "../doc/examples/sample-dna-Klf1-200-100.fa",
+    "../scripts");
+
+# Test dinuc shuffle
+&test_program($update, $continue, "fasta-dinucleotide-shuffle", 
+  "-f ../doc/examples/sample-dna-Klf1-200-100.fa -t -dinuc",
+    "../doc/examples/sample-dna-Klf1-200-100-shuffled.fa",
+    "../scripts");
+
+# combine dinuc output with sequences to make a background for AME:
+# we should really slurp and dump to be non-UNIX-dependent
+`cat ../doc/examples/sample-dna-Klf1-200-100.fa ../doc/examples/sample-dna-Klf1-200-100-shuffled.fa > /var/tmp/sample-dna-Klf1-$$`;
+
+# Test AME
+&test_program($update, $continue, "ame", 
+  "--silent --verbose 1 --fix-partition 169 --bgformat 0 /var/tmp/sample-dna-Klf1-$$ ".
+    "../doc/examples/Jaspar-subset.meme",
+    "../doc/examples/sample-dna-Klf1-200-100-ame.txt",
+    "../src",    # default binary directory
+    undef,    # no named output file
+    "/var/tmp/ame.$$.tmp"); # output to a directory
+
 exit(0);
 
 ###########################################################################
@@ -364,13 +390,16 @@ sub test_core {
 ############################################################################
 #
 # programs that are run from src/ need not specify $bindir
+# $stdin and $out_dir if undefined default respectively to
+# the input file being on the command line, and no output directory
+# if $output is defined, this name is used to redirect stdin
 #
 ############################################################################
 
 sub test_program {
-  my($update, $continue, $program, $arguments, $good_file, $bindir) = @_;
-  my $output = "/var/tmp/$program.$$.tmp";
-  my $out_dir = "";
+  my($update, $continue, $program, $arguments, $good_file, $bindir, $output, $out_dir) = @_;
+  $output = "/var/tmp/$program.$$.tmp" unless defined($output) || defined ($out_dir);
+  $out_dir = "" unless defined($out_dir); # exact same semantics as before changing to argument
   
   $bindir = $testbindir unless $bindir;
   # Tell the user what's happening.
@@ -382,6 +411,13 @@ sub test_program {
     $out_dir = "$output";
     system("mkdir $out_dir");
     $output .= "/$program.txt";
+  } elsif ($out_dir) {
+      $output = "$program.txt" unless $output;
+      $output = $out_dir."/".$output;
+  }
+
+  if (defined($stdin)) {
+      $arguments .= " < $stdin";
   }
 
   # Run the program and collect the error level.
@@ -423,7 +459,7 @@ sub test_program {
     printf("SUCCESS\n");
   }
 
-  # Delete the temporary file.
+  # Delete temporary file(s).
   if ($out_dir) {
     system("rm -rf $out_dir");
   } else {

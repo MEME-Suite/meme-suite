@@ -9,7 +9,7 @@
   />
 
   <!-- 
-    This templates in this stylesheet contain the text describing the command line
+    The templates in this stylesheet contain the text describing the command line
     options for all of the programs in the MEME Suite. This is done to standardize
     the descriptions across the programs, avoiding duplication and inconsitencies.
 
@@ -993,6 +993,54 @@
   <xsl:template match="command-option[@name='append']">
   <code>--append</code> Print the input file to stdout, with an
     additional, tab-delimited column containing the q-value.
+  </xsl:template>
+  <!-- 
+    Additions for AME.
+  -->
+  <xsl:template match="command-option[@program='ame' and @name='bgfile']"> 
+    <code>--bgfile <i>&lt;bfile&gt;</i></code> 
+    - Read background frequencies from
+    <code><i>&lt;bfile&gt;</i></code>.  
+    The file should be in 
+    <a href="bfile-format.html">MEME background file format</a>.
+    The default is to use frequencies
+    based on the motif file or files. See also <code>--bgformat</code>
+  </xsl:template>
+
+
+
+  <xsl:template match="command-option[@name='bgformat']">
+  <code>--bgformat 0..2</code> - Source for determining background frequencies<br />
+  <p>
+    0: uniform background<br />
+    1: MEME motif file<br />
+    2: Background file
+  </p>
+  </xsl:template>
+  
+  <xsl:template match="command-option[@name='length-correction']">
+  <code>--length-correction</code> - Correct for length bias: subtract expected hits.
+  Default=no length correction.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='pvalue-threshold']">
+  <code>--pvalue-threshold &lt;float, default=2e-4&gt;</code> - Threshold to consider single
+  motif hit significant.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='fix-partition']">
+  <code>--fix-partition</code> - Number of positive sequences; the balance are
+  used as the background.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='pvalue-report-threshold']">
+  <code>--pvalue-report-threshold &lt;float, default=1e-3&gt;</code> - Corrected
+  <i>p</i>-value threshold for reporting a motif.
+  </xsl:template>
+
+  <xsl:template match="command-option[@name='verbose']">
+  <code>--verbose &lt;1...5&gt;</code> - Integer describing verbosity (low number is
+  less verbose). Best placed first.
   </xsl:template>
 
   <xsl:template match="command-option[@name='psp']"> 

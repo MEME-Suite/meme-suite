@@ -29,9 +29,16 @@ SUBDIRS = \
 
 EXAMPLES = \
 	At.fa \
+  Jaspar-subset.meme \
   sample-kabat.seq \
   sample-glam2-aln.dna \
   sample-glam2-aln.protein \
+  sample-dna-Klf1-200-100.fa \
+  sample-dna-Klf1-200-100-ame.html \
+  sample-dna-Klf1-200-100-ame.txt \
+  sample-dna-Klf1-200-100-shuffled.fa \
+  sample-dna-Klf1-200.fa \
+  sample-dna-Klf1.fa \
   sample-dna-motif.meme-io \
   sample-dna-motif.mast-io \
   sample-protein-motif.meme-io \

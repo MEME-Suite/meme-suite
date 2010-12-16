@@ -25,6 +25,7 @@ AC_PATH_PROG(SENDMAIL, sendmail, [/usr/lib/sendmail], [$PATH:/usr/lib:/usr/sbin]
 AC_PATH_PROG(PERL, perl)
 AC_PATH_PROG(PYTHON, python)
 AC_PATH_PROG(CONVERT, convert)
+AC_PATH_PROG(GHOSTSCRIPT, gs)
 AC_PATH_PROG(DOT, dot)
 AC_PATH_PROG(XML2_CONFIG, xml2-config)
 AC_PATH_PROG(XSLT_CONFIG, xslt-config)
@@ -60,17 +61,16 @@ AC_CHECK_FUNCS([strlcpy], [have_strlcpy=yes], [have_strlcpy=no])
 AM_CONDITIONAL(WANT_STRLCPY, test ["$have_strlcpy" = no])
 
 # Check for compiler-specific settings
-LARGE_FILE_SUPPORT=`getconf LFS_CFLAGS`
 if test "${CC}" = "gcc"; then
   ac_cc_opt="-O3"
   ac_cc_warn="-Wall -Wno-unused"
   ac_cc_debug="-ggdb"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 else
   ac_cc_opt="-O"
   ac_cc_warn=""
   ac_cc_debug="-g"
-  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__ $LARGE_FILE_SUPPORT"
+  CFLAGS="$ac_cc_warn -DUNIX -D__USE_FIXED_PROTOTYPES__"
 fi
 
 # Set up default libxml2 settings
@@ -344,6 +344,15 @@ AC_ARG_WITH(
     [AC_PATH_PROG(CONVERT, convert)])
 AC_DEFINE_UNQUOTED(CONVERT_PATH, "$CONVERT", [Path to convert utility] )
 
+
+# set path to ghostscript utility (to replace convert)
+AC_ARG_WITH(
+    gs,
+    [  --with-gs=NAME     Set path to ghostscript utility. Default is to take from user's PATH.],
+    [GHOSTSCRIPT=$withval],
+    [AC_PATH_PROG(GHOSTSCRIPT, gs)])
+AC_DEFINE_UNQUOTED(GHOSTSCRIPT_PATH, "$GHOSTSCRIPT", [Path to ghostscript utility] )
+
 # set path to dot utility
 AC_ARG_WITH(
     dot,
@@ -427,10 +436,11 @@ AC_CONFIG_FILES([Makefile \
     tests/Makefile \
     tests/common/Makefile \
     tests/mast/Makefile \
+    tests/mcast/Makefile \
     tests/meme/Makefile \
     tests/clustalw2fasta/Makefile \
     tests/draw-mhmm/Makefile \
-    tests/mcast/Makefile \
+    tests/fasta-center/Makefile \
     tests/fimo/Makefile \
     tests/mhmm/Makefile \
     tests/mhmms/Makefile \

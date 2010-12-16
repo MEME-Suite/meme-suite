@@ -49,6 +49,7 @@ struct pssm {
   ARRAY_T **gc_pv;	// P-value tables for different GC contents: [gc_bin, score].
   int min_score;	// Smallest index with non-zero pdf.
   int max_score;	// Largest index with non-zero pdf.
+  MOTIF_T * motif;      // may be NULL but can be useful e.g. for id
 };
 
 //
@@ -65,6 +66,7 @@ typedef struct pssm_pair {
   int num_gc_bins;		// this is the number of n_pv_lookup tables
   MATRIX_T** gc_n_pv_lookup;	// pv[gcbin, log_2(n), score] lookup table
   ARRAY_T* scaled_to_ama;	// for speed
+  MOTIF_T* motif;               // use with care in case motif deallocated
 } PSSM_PAIR_T;
 
 void set_up_pssms_and_pvalues (

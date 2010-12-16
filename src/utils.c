@@ -858,6 +858,40 @@ BOOLEAN_T file_exists(char* file_path) {
   return result;
 }
 
+/************************************************************************
+ *  Is a file executable?
+ ************************************************************************/
+BOOLEAN_T file_executable(char* file_path) {
+
+  struct stat file_status;
+  BOOLEAN_T result = FALSE;
+
+  // Is there a path at all?
+  if (file_path == NULL) {
+    return FALSE;
+  }
+  
+  // Does the file exist?
+  if (stat(file_path, &file_status)) {
+    if (errno == ENOENT) {
+      // stat failed because the path doesn't exist.
+      return FALSE;
+    } else {
+      // stat failed for some other reason
+      die(
+        "Unable to check for status of file '%s'.\n"
+        "Error: %s.\n",
+        file_path,
+        strerror(errno)
+      );
+    }
+  }
+  //stat worked, now check if it's a regular executable
+  if (!(S_ISREG(file_status.st_mode) && access(file_path, X_OK) == 0)) return FALSE;
+  return TRUE;
+}
+
+
 /******************************************************************
  * This function copies the contents of the file named by the first
  * argument into the file named by the second argument.
