@@ -9,7 +9,7 @@
 use Scalar::Util qw(looks_like_number);
 use strict;
 use Data::Dumper;
-use Math::CDF qw(:all);
+#use Math::CDF qw(:all);
 
 my $PGM = $0;      # name of program
 $PGM =~ s#.*/##;                # remove part up to last slash

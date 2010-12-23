@@ -194,8 +194,8 @@ def make_and_print_pwm(re, pos_seqs, ev_string, unerased_ev_string, hamming_dist
 	Convert to PWM and print the PWM.
 	"""
 	
-	# make the PWM
-	(pwm, nsites) = make_pwm_from_re(re, pos_seqs, hamming_dist)
+	# make the PWM with no pseudo-count added
+	(pwm, nsites) = make_pwm_from_re(re, pos_seqs, 0, hamming_dist)
 
 	# print PWM in MEME format
 	alen = len(_dna_alphabet)
@@ -205,8 +205,17 @@ def make_and_print_pwm(re, pos_seqs, ev_string, unerased_ev_string, hamming_dist
         for row in pwm.pretty(): print row
 	print ""
 
+	# print PWM as log-odds matrix for MAST 
+	# make the PWM with no pseudo-count 1 added to each cell to avoid log(0)
+	(pwm, nsites) = make_pwm_from_re(re, pos_seqs, 1.0, hamming_dist)
+	print "log-odds matrix: alength= %d w= %d n= %d bayes= 0 E= %s" % \
+		(alen, w, nsites, ev_string)
+	bkg = [neg_freqs[a] for a in _dna_alphabet]
+        for row in pwm.logoddsPretty(bkg): print row
+	print ""
 
-def make_pwm_from_re(re, seqs, hamming_dist=-1):
+
+def make_pwm_from_re(re, seqs, pseudo_count=0.0, hamming_dist=-1):
 	"""
 	Align all non-overlapping matches of the RE on
 	either strand of the given sequences.
@@ -222,7 +231,7 @@ def make_pwm_from_re(re, seqs, hamming_dist=-1):
 
 	# make the PWM
 	pwm = sequence.PWM(sequence.getAlphabet('DNA'))
-	pwm.setFromAlignment(aln)
+	pwm.setFromAlignment(aln, pseudo_count)
 
 	return (pwm, len(aln))
 
@@ -432,6 +441,9 @@ def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings, new_re_pvalues, 
 	Add expansions to new_re_pvalues dictionary.
 	"""
 
+	# adjust p-values for multiple tests
+	log_adjust = log(len(re_pvalues))
+
 	# get numbers of positive and negative sequences
 	value = re_pvalues[re]
 	P = value[1]
@@ -451,12 +463,13 @@ def re_generalize(re, re_pvalues, alph, ambigs, ambig_mappings, new_re_pvalues, 
 			new_re = re[:i] + k + re[i+1:]
 			index = min(new_re, get_rc(new_re))
 			# only add significant REs to current RE
+		        #if re_pvalues.has_key(index) and (re_pvalues[index][4] + log_adjust) < log_add_pthresh:
 			if re_pvalues.has_key(index) and re_pvalues[index][4] < log_add_pthresh:
 				c_counts[k] = (re_pvalues[index][0], re_pvalues[index][2])
 
 		# Build up the table of c_count records for # REs that are 
 		# identical except have an ambiguous character in column "i".  
-		# The order is important # because we are doing dynamic programming here.
+		# The order is important because we are doing dynamic programming here.
 		for ambig in ambigs:
 			pair = ambig_mappings[ambig]
 			if c_counts.has_key(pair[0]) and c_counts.has_key(pair[1]):
@@ -1083,12 +1096,40 @@ def re_find_cores(pos_seqs, neg_seqs, ngen, minw, maxw, log_add_pthresh, given_o
 	return re_pvalues
 
 
-def print_meme_header(alphabet):
+def print_meme_header(alphabet, probs):
 	print >> sys.stdout, "\nMEME version 4.5\n\nALPHABET= %s\n\nstrands: + -\n\nBackground letter frequencies (from" % alphabet
-	# FIXME: put in real background frequencies
-	print >> sys.stdout, "A 0.25 C 0.25 G 0.25 T 0.25\n"
-	print >> sys.stdout, "# VALUES AFTER ERASING BEST WORD"
+	for char in alphabet:
+		print >> sys.stdout, "%s %0.3f " % (char, probs[char]),
+	print >> sys.stdout, "\n\n# VALUES AFTER ERASING BEST WORD"
 	print >> sys.stdout, "# WORD RC_WORD 	p 	P 	n 	N   p-value   E-value"
+
+
+def get_probs(seqs, alphabet_string):
+	""" Get the observed probabilities of the letters in a set
+	of sequences.  Ambiguous characters are ignored.
+	Uses an "add-one" prior."""
+
+	freqs = {}
+	# initialize with add-one count
+	for char in alphabet_string:
+		freqs[char] = 1
+	# get the frequencies of DNA letters in the sequences
+	for seq in seqs:
+		for char in seq:
+			if freqs.has_key(char):
+				freqs[char] += 1
+			else:
+				freqs[char] = 0		# ambiguous letter
+	# get the total number of non-ambiguous letters
+	n = 0.0
+	for char in alphabet_string:
+		n += freqs[char]
+	# normalize the probabilities
+	probs = {}
+	for char in alphabet_string:
+		probs[char] = freqs[char]/n
+
+	return probs
 
 
 def main():
@@ -1322,8 +1363,12 @@ def main():
 		random.seed(seed)		# so repeatable!
 		neg_seqs = [ shuffle.dinuclShuffle(s) for s in pos_seqs ]
 
+	# get background frequencies of *negative* sequences for use in MAST output
+	global neg_freqs
+	neg_freqs = get_probs(neg_seqs, _dna_alphabet)
+
 	# print meme header
-	print_meme_header(_dna_alphabet)
+	print_meme_header(_dna_alphabet, neg_freqs)
 
 	#
 	# find, erase loop

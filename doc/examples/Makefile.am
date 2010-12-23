@@ -14,7 +14,12 @@
 ## #
 ##
 
+##############################################
+# some examples are also used in tests: check
+# scripts/metatest.pl.in before changing
+
 AUTOMAKE_OPTIONS = no-dependencies
+
 
 SUBDIRS = \
   compute_prior_dist_example_output_files \
@@ -22,19 +27,20 @@ SUBDIRS = \
   glam2_example_output_files \
   glam2scan_example_output_files \
   meme_example_output_files \
-	mast_example_output_files \
-	mcast_example_output_files \
-	sample_opal_scripts \
-	tomtom_example_output_files
+  mast_example_output_files \
+  mcast_example_output_files \
+  sample_opal_scripts \
+  tomtom_example_output_files
 
 EXAMPLES = \
-	At.fa \
+  At.fa \
   Jaspar-subset.meme \
   sample-kabat.seq \
   sample-glam2-aln.dna \
   sample-glam2-aln.protein \
   sample-dna-Klf1-200-100.fa \
   sample-dna-Klf1-200-100-ame.html \
+  sample-dna-Klf1-200-100-dreme.txt \
   sample-dna-Klf1-200-100-ame.txt \
   sample-dna-Klf1-200-100-shuffled.fa \
   sample-dna-Klf1-200.fa \
@@ -44,14 +50,21 @@ EXAMPLES = \
   sample-protein-motif.meme-io \
   sample-protein-motif.mast-io
 
+EXAMPLES_TAR = \
+  memechip_example_output_files.tgz
+
 if WEBSITE
 exdir = $(WEBDIR)/examples
+other_exdir = $(WEBDIR)/doc/examples
 else
 exdir = $(prefix)/doc/examples
+other_exdir = $(exdir)
 endif
 
 ex_DATA = $(EXAMPLES)
 
+install-data-hook:
+	tar xzvf memechip_example_output_files.tgz -C $(other_exdir)
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -70,4 +83,4 @@ ex_DATA = $(EXAMPLES)
     fi \
   fi
 
-EXTRA_DIST = $(EXAMPLES)
+EXTRA_DIST = $(EXAMPLES) $(EXAMPLES_TAR)

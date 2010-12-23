@@ -9,8 +9,8 @@
 my $usage = "
 USAGE: metatest [options]
 
-  This script tests the programs ama, fimo, gomo, mhmms, motiph, psp-gen,
-  qvalue, rha, shadow, tomtom.
+  This script tests the programs ama, dreme, fasta-dinucleotide-shuffle, fasta-center,
+  fimo, gomo, mhmms, motiph, psp-gen, qvalue, rha, shadow, tomtom.
 
   Options:
 
@@ -268,6 +268,12 @@ if (0) { # TLB; broken test
     "../src",    # default binary directory
     undef,    # no named output file
     "/var/tmp/ame.$$.tmp"); # output to a directory
+
+# Test dreme
+&test_program($update, $continue, "dreme", 
+  "-v 1  -p ../doc/examples/sample-dna-Klf1-200-100.fa",
+    "../doc/examples/sample-dna-Klf1-200-100-dreme.txt",
+    "../scripts");
 
 exit(0);
 

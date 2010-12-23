@@ -51,6 +51,7 @@ MEME_FILES = \
   meme-download.html \
   meme-faq.html \
   meme-input.html \
+  memechip-intro.html \
   meme-intro.html \
   metameme-help-format.html \
   metameme-intro.html \

@@ -336,7 +336,11 @@ sub check_params {
   my $psp_args = ""; # placeholder: not doing PSP in this version
   # FIXME: replace array contents below by DB(s) from user interface
   my @databases = ("JASPAR_CORE_2009.meme");
- 
+
+  #################################################
+  # sequences is the name of the file Opal will set up for the back
+  # end script in submit_to_opal
+
   # Add command lines in the order they should run in the back end here.
   # General rule: |<name>| rewritten in back end, <name>: a variable whose
   # value is the rest of the arguments up to another "<..>" or <name>:
@@ -345,14 +349,19 @@ sub check_params {
   # onto the end of the TOMTOM args and FIX IN meme-chip back end script
   # FIXME: SpaMo taken out until a good version is available.
   $args = " <MEME> |MEMESEQUENCES| -sf $datafile_name -$alphabet $options".
-      " <TOMTOMMEME> -min-overlap 5 -dist pearson -evalue -thresh 10 -no-ssc ".
+      " <|UP|> ".
+      " <TOMTOMMEME> -min-overlap 5 -dist pearson -evalue -thresh 0.1 -no-ssc ".
       "|MEMEDIR|/meme.html |MOTIFDB|".
-      " <MAST> |MEMEDIR|/meme.html sequences -ev |NSEQS|".
+      " <MEMEMAST> |MEMEDIR|/meme.html sequences -ev |NSEQS|".
       " <AMA> --sdbg 0 |MEMEDIR|/meme.html sequences".
+      " <|DOWN|>".
       " <DREME> -p |DREMESEQUENCES|".
-      " <TOMTOMDREME> -min-overlap 5 -dist pearson -evalue -thresh 10 -no-ssc ".
+      " <|UP|> ".
+      " <TOMTOMDREME> -min-overlap 5 -dist pearson -evalue -thresh 0.1 -no-ssc ".
       " |DREMEDIR|/dreme.txt |MOTIFDB|".
+      " <DREMEMAST> |DREMEDIR|/dreme.txt sequences -ev |NSEQS| -mt DMASTTHRESH:0.0005".
 #      " <SPAMO> -png -r 1 sequences |MEMEDIR|/meme.html ||". # same DB as AME FIXME: reinstate
+      " <|DOWN|>".
       " <AME> --fix-partition |AMESIZE| --bgformat 0 |AMESEQUENCES|".
       " MOTIFDB:@databases".
       " <END>";

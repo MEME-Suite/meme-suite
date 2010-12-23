@@ -39,6 +39,7 @@ COMMON_XML = \
   clustalw2phylip.xml \
   compute-prior-dist.xml \
   draw-mhmm.xml \
+  dreme.xml \
   fasta-get-markov.xml \
   fasta-io.xml \
   fimo.xml \
@@ -80,6 +81,7 @@ COMMON_BUILT_DOC = \
   clustalw2phylip.html \
   compute-prior-dist.html \
   draw-mhmm.html \
+  dreme.html \
   fasta-get-markov.html \
   fasta-io.html \
   fimo.html \

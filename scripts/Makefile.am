@@ -101,10 +101,12 @@ BUILT_UTILS = \
 
 UTILS = \
   download \
+  hypergeometric.py \
   plotgen \
   prior_utils.pl \
   read_fasta_file.pl \
   sd \
+  sequence.py \
   update_meme_tests \
   $(BUILT_UTILS)
 
@@ -158,7 +160,7 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
   chmod +x $@
 
 # python input files
-%: %.py.in
+%: %.py.in sequence.py hypergeometric.py
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 
@@ -192,7 +194,8 @@ CLEANFILES = \
   $(BUILT_PERL_MOD) \
   $(BUILT_UTILS) \
   $(BUILT_SERVER_UTILS) \
-  $(WEBSERVICES)
+  $(WEBSERVICES) \
+  metatest
 
 EXTRA_DIST = \
   CatList.pm \

@@ -43,7 +43,7 @@
 		<distance_measure value="pearson"/>
 		<threshold type="evalue">10</threshold>
 		<background from="first_target" A="0.25" C="0.25" G="0.25" T="0.25"/>
-		<host>vm2.ucsd.edu</host>
+		<host>meme.nbcr.net</host>
 		<when>Mon Aug 30 18:59:26 2010</when>
 	</model>
 	<targets>

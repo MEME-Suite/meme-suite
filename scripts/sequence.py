@@ -252,10 +252,10 @@ def writeFASTA(sequence, filename):
 
 class Distrib(object):
 	"""Class for storing a multinomial probability distribution over the symbols in an alphabet""" 
-	def __init__(self, alpha):
+	def __init__(self, alpha, pseudo_count = 0.0):
 		self.alpha = alpha
-		self.tot = 0
-		self.cnt = [0.0 for _ in range( self.alpha.getLen() )]
+		self.tot = pseudo_count * self.alpha.getLen()
+		self.cnt = [pseudo_count for _ in range( self.alpha.getLen() )]
 		
 	def count(self, syms = None ):
 		"""Count an observation of a symbol"""
@@ -349,14 +349,15 @@ import math
 
 class PWM(Motif):
 	"""This motif subclass defines a pattern in terms of a position weight matrix.
-	An alphabet must be provided. A uniform background distribution is used by default.
+	An alphabet must be provided. A pseudo-count to be added to each count is
+	optional.  A uniform background distribution is used by default.
 	"""
 	def __init__(self, alpha):
-		Motif.__init__(self, alpha)                   # set alphabet of this multinomial distribution
-		self.background = Distrib(alpha)            # the default background ...
-		self.background.count(alpha.getSymbols())   # ... is uniform
+		Motif.__init__(self, alpha)			# set alphabet of this multinomial distribution
+		self.background = Distrib(alpha)		# the default background ...
+		self.background.count(alpha.getSymbols())   	# ... is uniform
 		
-	def setFromAlignment(self, aligned):
+	def setFromAlignment(self, aligned, pseudo_count = 0.0):
 		"""Set the probabilities in the PWM from an alignment.
 		The alignment is a list of equal-length strings (see readStrings), OR
 		a list of Sequence.
@@ -380,7 +381,7 @@ class PWM(Motif):
 				raise RuntimeError("Sequences in alignment are not of equal length")
 			seqs.append(s)
 		# The line below initializes the list of Distrib (one for each column of the alignment)
-		self.counts = [Distrib(Motif.getAlphabet(self)) for _ in range(self.cols)]
+		self.counts = [Distrib(Motif.getAlphabet(self), pseudo_count) for _ in range(self.cols)]
 		# Next, we do the counting, column by column
 		for c in range( self.cols ):     # iterate through columns
 			for s in seqs:               # iterate through rows
@@ -403,6 +404,15 @@ class PWM(Motif):
 		table = []
 		for row in PWM.getFreq(self):
 			table.append("".join(["%8.6f " % y for y in row]))
+		return table    
+
+	def logoddsPretty(self, bkg):
+		"""Retrieve the (base-2) log-odds for all positions in the PWM as a pretty table (a list of text strings)"""
+		table = []
+		for row in PWM.getFreq(self):
+			#table.append("".join(["%8.6f " % (math.log((row[i]+1e-6)/bkg[i])/math.log(2)) for i in range(len(row))]))
+			table.append("".join(["%8.6f " % (math.log((row[i])/bkg[i])/math.log(2)) for i in range(len(row))]))
+			#table.append("".join(["%8.6f " % row[i] for i in range(len(row))]))
 		return table    
 
 

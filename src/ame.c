@@ -470,6 +470,12 @@ void rsc_getopt(int argc, char *argv[]) {
 		option_index++;
 	}
 
+	if (args.fix_partition <= 0) { // FIXME: take out when restoring lost modes
+	    fprintf(stderr, "Must set --fix-partition > 0\n");
+	    rsc_usage();
+	    rsc_terminate(1);
+	}
+
 	if (args.pvalue_method == LINREG_METHOD || args.pvalue_method == SPEARMAN_METHOD) {
 		if (args.linreg_switchxy) {
 			fprintf(stderr, "In LR/Spearman mode, x=PWM, y=fluorescence\n");

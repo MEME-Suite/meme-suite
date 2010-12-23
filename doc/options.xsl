@@ -899,6 +899,66 @@
 	This option is ignored if max-odds scoring is used.
   </xsl:template>
 
+  <xsl:template match="command-option[@program='dreme' and @name='h']">
+    <code>-h</code>
+    - print this usage message
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='e']">
+    <code>-e &lt;ethresh&gt; </code>
+    - stop if motif E-value &gt; &lt;ethresh&gt;
+       default: 0.05.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='m']">
+    <code>-m &lt;m&gt; </code>
+    - stop if &lt;m&gt; motifs have been output;
+       default: only stop at E-value threshold.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='g']">
+    <code>-g &lt;ngen&gt; </code>
+    - number of REs to generalize;
+       default: 100.
+       Hint: increasing &lt;ngen&gt; will make the motif
+             search more thoroughly at some cost in speed.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='s']">
+    <code>-s &lt;seed&gt; </code>
+    - seed for shuffling sequences; ignored if -n &lt;filename&gt; given;
+       default: 1
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='v']">
+    <code>-v &lt;verbosity&gt; </code>
+    - 1..5 for varying degrees of extra output;
+       default: 2
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='mink']">
+    <code>-mink &lt;mink&gt; </code>
+    - minimum width of core;
+       default: 3.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='maxk']">
+    <code>-maxk &lt;maxk&gt; </code>
+    - maximum width of core;
+       default: 7.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='k']">
+    <code>-k &lt;k&gt; </code>
+    - sets mink=maxk=&lt;k&gt;.
+  </xsl:template>
+
+  <xsl:template match="command-option[@program='dreme' and @name='l']">
+    <code>-l </code>
+    - print list of enrichment of all REs tested.
+  </xsl:template>
+
+
   <xsl:template match="command-option[@program='gomo' and @name='dag']">
     <code>--dag <i>&lt;go dag file&gt;</i></code>
     - Path to the optional <a href="godag-format.html" >Gene Ontology DAG</a> to be used for 

@@ -18,15 +18,18 @@
       </p>
 
       <p>
-        The name <code>AME</code> stands for "Analysis of Motif Enrichment".
-        The program scores a set of DNA sequences given a set of DNA-binding motifs,
+        <code>AME</code> (Analysis of Motif Enrichment)
+        scores a set of DNA sequences given a set of DNA-binding motifs,
         treating each position in the sequence as a the starting point of a possible
         binding event. AME counts the number of cases where the <i>p</i>-value of
         the binding event for each motif is below a given threshold, and performs
-        a Fisher exact test to determine the <i>p</i>-value of the count for each motif. 
+        a Fisher exact test versus the number of binding events in a background sequence
+	set to determine the <i>p</i>-value of the count for each motif. The background
+	set is appended to the main sequence set in the input file, and the offset within
+	the file where the background starts is specified on the command line.
       </p>
       <p>
-        A previously published version of AME has a range of options not implemented
+        A previously described version of AME has a range of options not implemented
         in this version. 
       </p>
       <p><b>Input:</b></p> 
@@ -66,15 +69,16 @@
    		</ul>
    		<p>
    		The default output directory is <code>ame_out</code>, and is
-   		not overwritten (i.e., the default is the same as <code>--o ame_out</code>.
+   		not overwritten (i.e., the default is the same as <code>--o ame_out</code>).
    		</p>
 
    <h3>Notes</h3>
    <p>
      This version of AME does not implement a number of alternative scoring
-     modes previously reported. In the version, only Fisher exact test and 
+     modes previously described. In the version, only Fisher exact test and 
      total hits modes are implemented, with a fixed partition between foreground
-     and background sequences.
+     and background sequences. <code>fix-partition</code> in this version
+     is therefore required rather than optional.
    </p>
 
    <h3>Citing ame</h3>
