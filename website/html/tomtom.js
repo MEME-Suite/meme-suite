@@ -87,10 +87,14 @@ function check() {
   }
   //check the database
   var database = document.getElementById('target_db').value;
+  var db_file = document.getElementById("db_file").value;
   if (database == null || database.match(/^\s*$/)) {
     alert("Please select a database to search.");
     return false;
-  } 
+  } else if (database === "upload" && db_file == "") {
+    alert("Please select a motif database file to upload.");
+    return false;
+  }
   //check the email
   if (need_email()) {
     var email = document.getElementById('email').value;
