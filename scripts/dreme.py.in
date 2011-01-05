@@ -7,7 +7,7 @@
 # DREME -- Discriminative Regular Expression Motif Elicitation
 #
 
-import sys, time, string, re, copy, numpy, commands, random
+import sys, time, string, re, copy, commands, random
 from re import findall, compile, finditer
 from math import log, pow, floor, exp
 import sequence
@@ -86,6 +86,10 @@ _dna_ambig_mappings = {
 INVALID_VERBOSE, QUIET_VERBOSE, NORMAL_VERBOSE, HIGH_VERBOSE, HIGHER_VERBOSE, DUMP_VERBOSE = range(6)
 
 _verbosity = NORMAL_VERBOSE     # progress output, not debug output
+
+# get array of int zeros (numpy is not standard)
+def int_zeros(size):
+	return [0] * size
 
 # print very large or small numbers
 def sprint_logx(logx, prec, format):
@@ -266,7 +270,7 @@ def get_best_offset(re, seqs):
 	counts = [] 
 	for s in seqs:
 		if len(counts) < len(s):
-			counts.extend(numpy.zeros(len(s)-len(counts), int))
+			counts.extend(int_zeros(len(s)-len(counts)))
 		for m in finditer(m_given, s):
 			offset = m.start()
 			counts[offset] += 1

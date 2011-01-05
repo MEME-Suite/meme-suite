@@ -1,6 +1,6 @@
 #!@WHICHPYTHON@
 
-import sys, string, numpy, copy, time
+import sys, string, copy, time
 import sequence
 from math import log, pow, floor, exp
 from hypergeometric import getLogFETPvalue
@@ -40,6 +40,10 @@ _ambig_to_dna = {
         'V' : 'ACG',
         'N' : 'ACGT'
         }
+
+# get array of int zeros (numpy is not standard)
+def int_zeros(size):
+        return [0] * size
 
 # Too slow!!!  Not used...
 def hamdist(str1, str2):
@@ -101,9 +105,9 @@ def get_min_hamming_dists(seqs, word, use_rc=True):
 	if use_rc: rc_word = get_rc(word)
 
 	# get minimum distances
-	counts = numpy.zeros(w+1, int)
-	dists = numpy.zeros(len(seqs), int)
-	offsets = numpy.zeros(len(seqs), int)
+	counts = int_zeros(w+1)
+	dists = int_zeros(len(seqs))
+	offsets = int_zeros(len(seqs))
 	for seqno in range(len(seqs)):
 		s = seqs[seqno]
 		s = s.upper()
