@@ -877,8 +877,8 @@ void compute_motif_score_matrix(
 
 /*************************************************************************
  *  Build a Position Specific Scoring Matrix (PSSM) for a motif.
- *  The matrix will contain one row for each position in the motif
- *  and one column for each possible nucleotide.
+ *  The matrix will contain one row for each position in the motif that 
+ *  has not been trimmed and one column for each possible nucleotide.
  *  The matrix will be log likelihood ratio (or likelihood ratio)
  *  and be scaled to the scores will be in the range [0..w*range].
  *  The PSSM object will contain the score and offset as well as
@@ -906,7 +906,9 @@ PSSM_T* build_motif_pssm(
   assert (range > 0);
 
   const int alph_size = get_alph_size(ALPH_SIZE);
-  const int w = get_num_rows(motif->freqs);
+  const int trim_left = get_motif_trim_left(motif);
+  const int trim_right = get_motif_trim_right(motif);
+  const int w = get_motif_length(motif) - trim_left - trim_right;
 
   PSSM_T* pssm = allocate_pssm(w, alph_size, num_gc_bins);
   pssm->matrix_is_log = TRUE;
@@ -924,10 +926,10 @@ PSSM_T* build_motif_pssm(
   for (alph_index = 0; alph_index < alph_size; alph_index++) {
     double bg_likelihood = get_array_item(alph_index, bg_freqs);
     total_bg_likelihood += bg_likelihood;
-    int motif_position_index;
-    for (motif_position_index = 0;
-      motif_position_index < w;
-      motif_position_index++) {
+    int motif_position_index, pssm_position_index;
+    for (motif_position_index = trim_left, pssm_position_index = 0;
+      pssm_position_index < w;
+      motif_position_index++, pssm_position_index++) {
       double fg_likelihood =
         get_matrix_cell(motif_position_index, alph_index, motif->freqs);
       total_fg_likelihood += fg_likelihood;
@@ -935,7 +937,7 @@ PSSM_T* build_motif_pssm(
       // Caution: we're avoiding the overhead of a function call here
       // by operating directly on the matrix data structure.
       if (no_log) saved_pssm_matrix->rows[motif_position_index]->items[alph_index] = odds;
-      pssm->matrix->rows[motif_position_index]->items[alph_index] = my_log2(odds);
+      pssm->matrix->rows[pssm_position_index]->items[alph_index] = my_log2(odds);
     }
   }
 

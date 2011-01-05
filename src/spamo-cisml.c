@@ -8,51 +8,98 @@
 #include "spamo-output.h"
 #include "utils.h"
 
+// datastructure to keep track of the loading of the primary cisml file
 typedef struct PRIMARY_LOADER PRIMARY_LOADER_T;
 struct PRIMARY_LOADER {
+  // the primary motif
   MOTIF_T *motif;
+  // the margin or minimum distance from the edge of a sequence that a primary can appear
   int margin;
+  // the sequences
   RBTREE_T *sequences;
+  // the current sequence for which scores are being read
   SEQUENCE_T *current_sequence;
+  // the current best score for the sequence (0 means no hit)
   double current_score;
+  // are we currently reading data for the primary motif?
   BOOLEAN_T in_motif;
+  // a list of positions that have the best score
   int *hits;
+  // the allocated size of the hits array
   int hits_size;
+  // the number of hits currently set
   int hit_count;
+  // the minimum score allowed for a hit
   double score_threshold;
 };
 
+// datastructure to keep track of the loading of the secondary cisml file
 typedef struct SECONDARY_LOADER SECONDARY_LOADER_T;
 struct SECONDARY_LOADER {
+  // should sequence matches be dumped?
   BOOLEAN_T output_sequences;
+  // the output directory
   char *output_directory;
+  // the area on either side of the primary hit that a secondary can appear
   int margin;
+  // the bin size used for graphing and calculating p-values
   int bin;
+  // the largest pvalue considered significant
   double significant_pvalue;
+  // the maximum distance from the primary that pvalues are calculated
+  int test_max;
+  // the total number of tests, used for Bonferroni correction
+  int total_tests;
+  // the current motif database being loaded
+  int db_id;
+  // the trimmed, centered, filtered sequences
   RBTREE_T *sequences;
+  // the current sequence for which scores are being read
   SEQUENCE_T *current_sequence;
+  // the primary motif
   MOTIF_T *primary_motif;
+  // cached value for the leftmost position of the primary motif
+  // in the original sequence
   int primary_lpos;
+  // cached value for the rightmost position of the primary motif
+  // in the original sequence
   int primary_rpos;
-  int primary_rc;
+  // the secondary motifs
   RBTREE_T *secondary_motifs;
+  // the current secondary motif for which scores are being read
   SECONDARY_MOTIF_T *secondary_motif;
+  // a best match for each sequence
   int *secondary_matches;
-  int *secondary_pos;
+  // the best score for the current sequence
   double secondary_score;
+  // a list of positions that have the best score
   int *hits;
+  // the allocated size of the list of hits
   int hits_size;
+  // the current count of positions that have the best score
   int hit_count;
+  // the minimum score allowed for a hit
   double score_threshold;
 };
 
 //parsing functions for reading the CISML file
 
+/**************************************************************************
+ * Callback invoked when matching an opening pattern tag in the CISML file 
+ * for the primary motif. Checks to see if the pattern refers to the primary
+ * motif and sets the flag in_motif to indicate this.
+ **************************************************************************/
 void motif_primary(void *ctx, char *accession, char *name, char *db, char *lsId, double *pvalue, double *score) {
   PRIMARY_LOADER_T *loader = (PRIMARY_LOADER_T*)ctx;
   loader->in_motif = (strcmp(get_motif_id(loader->motif), accession) == 0);
 }
 
+/**************************************************************************
+ * Callback invoked when matching an opening scanned_sequence tag in the 
+ * CISML file for the primary motif. Checks if the sequence is one we are 
+ * scoring and if so records it as the current sequence as well as clearing
+ * the hits list.
+ **************************************************************************/
 void sequence_primary(void *ctx, char *accession, char *name, char *db, char *lsId, double *score, double *pvalue, long *length) {
   PRIMARY_LOADER_T *loader = (PRIMARY_LOADER_T*)ctx;
   if (!(loader->in_motif)) {
@@ -71,6 +118,20 @@ void sequence_primary(void *ctx, char *accession, char *name, char *db, char *ls
   }
 }
 
+/**************************************************************************
+ * Callback invoked when matching a matched_element tag in the CISML file
+ * for the primary motif. If we are recording scores for this motif and
+ * sequence then it:
+ * 1) Checks that a score was supplied
+ * 2) Checks that the start and stop are correctly spaced for the expected 
+ *    motif.
+ * 3) Checks that the hit does not overlap the margin on each end of the
+ *    sequence.
+ * 4) If we don't have a best score, or this score is better: 
+ *      - clear the list of best hits and add this one.
+ * 5) Alternately if this score is equal to the existing one:
+ *      - add the hit to the list of best hits.
+ **************************************************************************/
 void match_primary(void *ctx, long start, long stop, double *score, double *pvalue, char *clusterId) {
   PRIMARY_LOADER_T *loader = (PRIMARY_LOADER_T*)ctx;
   int lpos, rpos, rc;
@@ -119,6 +180,13 @@ void match_primary(void *ctx, long start, long stop, double *score, double *pval
   }
 }
 
+/**************************************************************************
+ * Callback invoked when matching a scanned_sequence closing tag in the
+ * CISML file for the primary motif. If there are no hits for the sequence 
+ * then set the primary match to zero. If there is one hit then record it as 
+ * the primary match. If there are many hits then select one at random to
+ * record as the primary match.
+ **************************************************************************/
 void sequence_end_primary(void *ctx) {
   PRIMARY_LOADER_T *loader = (PRIMARY_LOADER_T*)ctx;
   int match;
@@ -135,6 +203,11 @@ void sequence_end_primary(void *ctx) {
   loader->current_sequence->primary_match = match;
 }
 
+/**************************************************************************
+ * Reads a CISML file containing scores for the primary motif for each
+ * of the sequences and records the best match above the score threshold
+ * for each sequence.
+ **************************************************************************/
 void load_spamo_primary(const char *file, int margin, double score_threshold, RBTREE_T *sequences, MOTIF_T *motif) {
   CISML_CALLBACKS_T callbacks;
   PRIMARY_LOADER_T data;
@@ -158,11 +231,19 @@ void load_spamo_primary(const char *file, int margin, double score_threshold, RB
 
 
 
+/**************************************************************************
+ * Callback invoked when matching an opening pattern tag for a CISML file 
+ * of a secondary motif database. It checks that the motif should be scored,
+ * clears out the list of sequence matches and stores the current motif.
+ **************************************************************************/
 void motif_secondary(void *ctx, char *accession, char *name, char *db, char *lsId, double *pvalue, double *score) {
   SECONDARY_LOADER_T *loader = (SECONDARY_LOADER_T*)ctx;
+  SECONDARY_KEY_T key;
   RBNODE_T *node;
   int i, seq_count;
-  node = rbtree_lookup(loader->secondary_motifs, accession, FALSE, NULL);
+  key.db_id = loader->db_id;
+  key.motif_id = accession;
+  node = rbtree_lookup(loader->secondary_motifs, &key, FALSE, NULL);
   if (node != NULL) {
     loader->secondary_motif = (SECONDARY_MOTIF_T*)rbtree_value(node);
     if (!(loader->secondary_motif->loaded)) {
@@ -176,32 +257,54 @@ void motif_secondary(void *ctx, char *accession, char *name, char *db, char *lsI
   }
 }
 
+/**************************************************************************
+ * Callback invoked when matching an opening scanned_sequence tag for a
+ * CISML file of a secondary motif database. It calcualtes and caches the
+ * left and right bounds of the primary motif and stores the current 
+ * sequence.
+ **************************************************************************/
 void sequence_secondary(void *ctx, char *accession, char *name, char *db, char *lsId, double *score, double *pvalue, long *length) {
   SECONDARY_LOADER_T *loader = (SECONDARY_LOADER_T*)ctx;
   RBNODE_T *node;
+  int pmatch;
   if (loader->secondary_motif == NULL) return;
   node = rbtree_lookup(loader->sequences, accession, FALSE, NULL);
   if (node != NULL) {
     loader->current_sequence = (SEQUENCE_T*)rbtree_value(node);
-    loader->primary_rc = (loader->current_sequence->primary_match < 0);
-    loader->primary_lpos = (loader->primary_rc ? -(loader->current_sequence->primary_match) : loader->current_sequence->primary_match);
+    pmatch = loader->current_sequence->primary_match;
+    loader->primary_lpos = (pmatch < 0 ? -pmatch : pmatch);
     loader->primary_rpos = loader->primary_lpos + get_motif_length(loader->primary_motif) - 1;
-    loader->secondary_pos = (loader->secondary_matches)+(loader->current_sequence->index);
-    if (*(loader->secondary_pos) != 0) {
+    if (loader->secondary_matches[loader->current_sequence->index] != 0) {
       die("Already seen this sequence!");
     }
     loader->secondary_score = 0;
     loader->hit_count = 0;
   } else {
-    loader->secondary_pos = NULL;
+    loader->current_sequence = NULL;
   }
 }
 
+/**************************************************************************
+ * Callback invoked when matching an opening matched_element tag for a 
+ * CISML file of a secondary motif database. A hit must pass the checks:
+ * 1) The current match is for a sequence/motif that we're interested in.
+ * 2) A score is supplied.
+ * 3) The score supplied is better or equal to the existing best score.
+ * 4) Consistant with CISML format so start and stop are larger than 0.
+ * 5) The distance between the start and stop matches the motif.
+ * 6) It fits within the margin region around the primary motif
+ * 7) It does not overlap the primary motif. 
+ * Provided all those checks pass then the hit is calculated relative to
+ * the start of the matched region. If the score is equal to the current
+ * best then the relative hit position is added to the list of best hits,
+ * otherwise the list is cleared, the best score is updated and the hit
+ * is added to the previously empty list.
+ **************************************************************************/
 void match_secondary(void *ctx, long start, long stop, double *score, double *pvalue, char *clusterId) {
   SECONDARY_LOADER_T *loader = (SECONDARY_LOADER_T*)ctx;
   int lpos, rpos, rc, relative_position, match;
   //check if we're loading this match
-  if (loader->secondary_pos == NULL) return;
+  if (loader->current_sequence == NULL) return;
   //check if this match has enough information to be considered
   if (score == NULL) return;
   //check to see if the existing match is better
@@ -255,11 +358,18 @@ void match_secondary(void *ctx, long start, long stop, double *score, double *pv
   }
 }
 
+/**************************************************************************
+ * Callback invoked when matching a closing scanned_sequence tag for a CISML
+ * file of a secondary motif database. If no hits were found then the 
+ * secondary match is set to zero. If one hit was found then the secondary
+ * match is set to the hit. If multiple best hits were found then one is 
+ * picked at random to become the secondary match.
+ **************************************************************************/
 void sequence_end_secondary(void *ctx) {
   SECONDARY_LOADER_T *loader = (SECONDARY_LOADER_T*)ctx;
   int match;
   //check we're actually loading data
-  if (loader->secondary_pos == NULL) return;
+  if (loader->current_sequence == NULL) return;
   if (loader->hit_count == 0 || loader->secondary_score < loader->score_threshold) {
     match = 0;
   } else if (loader->hit_count == 1) {
@@ -268,15 +378,21 @@ void sequence_end_secondary(void *ctx) {
     //we had multiple matches at the best score so pick one at random
     match = loader->hits[(int)(loader->hit_count * ((double)rand()/RAND_MAX))];
   }
-  *(loader->secondary_pos) = match;
+  loader->secondary_matches[loader->current_sequence->index] = match;
 }
 
+/**************************************************************************
+ * Callback invoked when matching a closing pattern tag for a CISML file of
+ * a secondary motif database. Processes the matches found (see 
+ * spamo-matches.c for more details) and if the motif had a significant 
+ * spacing it optionally dumps the sequence matches to file.
+ **************************************************************************/
 void motif_end_secondary(void *ctx) {
   SECONDARY_LOADER_T *loader = (SECONDARY_LOADER_T*)ctx;
   if (loader->secondary_motif == NULL) return;
   // process matches
-  process_matches(loader->margin, loader->bin, loader->significant_pvalue, 
-      loader->primary_motif, loader->secondary_motifs, loader->sequences, loader->secondary_motif, loader->secondary_matches);
+  process_matches(loader->margin, loader->bin, loader->significant_pvalue, loader->test_max, loader->total_tests,
+      loader->primary_motif, loader->sequences, loader->secondary_motif, loader->secondary_matches);
   // dump sequences (if requested)
   if (loader->output_sequences && loader->secondary_motif->sig_count > 0) {
     output_sequence_matches(loader->output_directory, loader->margin, loader->sequences, 
@@ -284,10 +400,15 @@ void motif_end_secondary(void *ctx) {
   }
 }
 
+/**************************************************************************
+ * Reads a CISML file containing the scores for secondary motif database
+ * and tallys the spacings of the best matches of primary motifs to secondary
+ * motifs.
+ **************************************************************************/
 void load_spamo_secondary(
     const char *file, int margin, double score_threshold, int bin, double sigthresh, 
-    BOOLEAN_T output_sequences, char *output_directory, RBTREE_T *sequences, 
-    MOTIF_T *primary_motif, RBTREE_T *secondary_motifs
+    int test_max, int total_tests, BOOLEAN_T output_sequences, char *output_directory, 
+    RBTREE_T *sequences, MOTIF_T *primary_motif, RBTREE_T *secondary_motifs, int db_id
   ) {
   CISML_CALLBACKS_T callbacks;
   SECONDARY_LOADER_T data;
@@ -302,19 +423,21 @@ void load_spamo_secondary(
   data.margin = margin;
   data.bin = bin;
   data.significant_pvalue = sigthresh;
+  data.test_max = test_max;
+  data.total_tests = total_tests;
   data.sequences = sequences;
   data.primary_motif = primary_motif;
   data.primary_lpos = 0;
   data.primary_rpos = 0;
-  data.primary_rc = FALSE;
   data.secondary_motifs = secondary_motifs;
   data.secondary_motif = NULL;
   data.secondary_matches = mm_malloc(sizeof(int) * rbtree_size(sequences));
-  data.secondary_pos = NULL;
   data.hits_size = 10;
   data.hits = mm_malloc(sizeof(int) * data.hits_size);
   data.hit_count = 0;
   data.score_threshold = score_threshold;
+  data.db_id = db_id;
   parse_cisml(&callbacks, &data, file);
   free(data.secondary_matches);
+  free(data.hits);
 }

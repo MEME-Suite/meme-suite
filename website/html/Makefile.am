@@ -57,6 +57,8 @@ MEME_FILES = \
   metameme-intro.html \
   metameme.css \
   motif_discovery.html \
+	motif_input.css \
+  motif_input.js \
   motif_search.html \
   papers.html \
   sample.database \
@@ -65,6 +67,7 @@ MEME_FILES = \
   selectdb.js \
   showhide.js \
   site.css \
+	spamo.js \
   $(TAIL) \
   template-css.js \
   template-header.js \

@@ -7,7 +7,12 @@ cat_max
 chen2meme
 compare_dates
 convert2html.pl
+dreme
+fasta-dinucleotide-shuffle
+fasta-dinucleotide-shuffle.py
 fasta-fetch
+fasta-hamming-enrich
+fasta-hamming-enrich.py
 fasta-get-markov
 fasta-make-index
 fasta-shuffle-letters
@@ -48,6 +53,7 @@ roc
 runcheck_p
 runtests
 scpd2meme
+spamo_webservice
 tags
 taipale2meme
 tamo2meme

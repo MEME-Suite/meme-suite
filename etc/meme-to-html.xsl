@@ -21,7 +21,7 @@
   <!-- contains constant site_url -->
   <xsl:include href="constants.xsl"/>
   <xsl:include href="meme.css.xsl"/>
-  <xsl:include href="logo.js.xsl"/>
+  <xsl:include href="motif_logo.js.xsl"/>
   <xsl:include href="block-diagram.xsl"/>
   <!-- Stylesheet processing starts here -->
   <xsl:template match="/MEME">
@@ -57,7 +57,7 @@
       </style>
 
       <script type="text/javascript">
-        <xsl:call-template name="logo.js" />
+        <xsl:call-template name="motif_logo.js" />
         function setup() {
           var motif_count = <xsl:value-of select="count(/MEME/motifs/motif)"/>;
           //create canvas logos

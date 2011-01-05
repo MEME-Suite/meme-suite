@@ -19,6 +19,28 @@
 #define min(a,b)      (a<b)?a:b
 
 /***********************************************************************
+ * Calculates the information content of a position of the motif.
+ *
+ * Assumes that alph_size does not include ambigious characters.
+ ***********************************************************************/
+static inline double position_information_content(
+  MOTIF_T *a_motif,
+  int position
+) {
+  int i;
+  double H, item;
+  ARRAY_T *freqs;
+
+  H = 0;
+  freqs = get_matrix_row(position, a_motif->freqs);
+  for (i = 0; i < a_motif->alph_size; ++i) {
+    item = get_array_item(i, freqs);
+    H -= item*log2(item);
+  }
+  return log2(a_motif->alph_size) - H;
+}
+
+/***********************************************************************
  * Get or set the index number of a motif.
  ***********************************************************************/
 char* get_motif_id
@@ -71,6 +93,8 @@ MOTIF_T* allocate_motif(char *id, MATRIX_T* freqs){
 	motif->alph_size = get_num_cols(motif->freqs);
 	motif->length = get_num_rows(motif->freqs);
   motif->url = NULL;
+  motif->trim_left = 0;
+  motif->trim_right = 0;
 	return motif;
 }
 
@@ -116,6 +140,15 @@ double get_motif_length
   (MOTIF_T* motif) 
 {
   return motif->length;
+}
+
+/***********************************************************************
+ * Get the motif length after trimming
+ ***********************************************************************/
+int get_motif_trimmed_length
+  (MOTIF_T* motif)
+{
+  return motif->length - motif->trim_left - motif->trim_right;
 }
 
 /***********************************************************************
@@ -189,6 +222,34 @@ void set_motif_url
 }
 
 /***********************************************************************
+ * Get the number of positions to trim from the left of the motif
+ ***********************************************************************/
+int get_motif_trim_left
+  (MOTIF_T *motif)
+{
+  return motif->trim_left;
+}
+
+/***********************************************************************
+ * Get the number of positions to trim from the right of the motif
+ ***********************************************************************/
+int get_motif_trim_right
+  (MOTIF_T *motif)
+{
+  return motif->trim_right;
+}
+
+/***********************************************************************
+ * Clear the motif trim
+ ***********************************************************************/
+void clear_motif_trim
+  (MOTIF_T *motif)
+{
+  motif->trim_left = 0;
+  motif->trim_right = 0;
+}
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif
@@ -223,6 +284,8 @@ void copy_motif
   dest->evalue = source->evalue;
   dest->num_sites = source->num_sites;
   dest->complexity = source->complexity;
+  dest->trim_left = source->trim_left;
+  dest->trim_right = source->trim_right;
   if (source->freqs) {
     // Allocate memory for the matrix.
     dest->freqs = allocate_matrix(dest->length, dest->alph_size + dest->ambigs);
@@ -342,7 +405,7 @@ void balance_complementary_dna_freqs
 void reverse_complement_motif
   (MOTIF_T* a_motif)
 {
-  int i;
+  int i, temp_trim;
   ARRAY_T* left_freqs;
   ARRAY_T* right_freqs;
   ARRAY_T* temp_freqs;   // Temporary space during swap.
@@ -364,6 +427,38 @@ void reverse_complement_motif
     complement_dna_freqs(temp_freqs, right_freqs);
   }
   free_array(temp_freqs);
+  //swap the trimming variables
+  temp_trim = a_motif->trim_left;
+  a_motif->trim_left = a_motif->trim_right;
+  a_motif->trim_right = temp_trim;
+}
+
+/***********************************************************************
+ * Set the trimming bounds on the motif.
+ *
+ * Reads from the left and right until it finds a motif position with
+ * an information content larger or equal to the threshold in bits.
+ * 
+ ***********************************************************************/
+void trim_motif_by_bit_threshold(
+  MOTIF_T *a_motif, 
+  double threshold_bits
+) {
+  int i, len;
+
+  len = a_motif->length;
+  for (i = 0; i < len; ++i) {
+    if (position_information_content(a_motif, i) >= threshold_bits) break;
+  }
+  a_motif->trim_left = i;
+  if (i == len) {
+    a_motif->trim_right = 0;
+    return;
+  }
+  for (i = len-1; i >= 0; --i) {
+    if (position_information_content(a_motif, i) >= threshold_bits) break;
+  }
+  a_motif->trim_right = len - i - 1;
 }
 
 /***********************************************************************

@@ -112,6 +112,7 @@ UTILS = \
 
 if WEBSERVICE
 WEBSERVICES = \
+	spamo_webservice \
   tomtom_webservice
 else
 WEBSERVICES = tomtom_webservice #needed for local invocation

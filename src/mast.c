@@ -1942,8 +1942,8 @@ extern int main (int argc, char *argv[])
     double evalue = st->Pvalue * nseqs;
     if (evalue <= e_max) break;
   }
-  if (++i < arraylst_size(hits)) {
-    arraylst_remove_range(i, arraylst_size(hits) - i, hits);
+  if (++i < arraylst_size(hits)) {//TODO FIXME check if the hits are freed somewhere
+    arraylst_remove_range(i, arraylst_size(hits) - i, NULL, hits);
   }
 
   //output
@@ -1969,7 +1969,7 @@ extern int main (int argc, char *argv[])
     SSEQ_T *sseq = (SSEQ_T*)arraylst_get(i, sequences);
     sseq_destroy(sseq, nmotifs);
   }
-  arraylst_destroy(sequences);
+  arraylst_destroy(NULL, sequences);
   for (i = 0; i < arraylst_size(databases); ++i) {
     DATABASE_T *db = (DATABASE_T*)arraylst_get(i, databases);
     myfree(db->source);
@@ -1979,7 +1979,7 @@ extern int main (int argc, char *argv[])
     if (db->file != stdin) fclose(db->file);
     myfree(db);
   }
-  arraylst_destroy(databases);
+  arraylst_destroy(NULL, databases);
 
   //output alternate formats
   if (xml_path && html) {

@@ -15,7 +15,7 @@
   <!-- contains variable site_url -->
   <xsl:include href="constants.xsl"/>
   <xsl:include href="meme.css.xsl"/>
-  <xsl:include href="logo.js.xsl"/>
+  <xsl:include href="motif_logo.js.xsl"/>
 
   <!-- Stylesheet processing starts here -->
   <xsl:template match="/">
@@ -60,7 +60,7 @@
       var task_delay = 100;
       var my_alphabet;
       var query_pspm;
-      <xsl:call-template name="logo.js"/>
+      <xsl:call-template name="motif_logo.js"/>
       function LoadQueryTask(target_id, query_name) {
         this.target_id = target_id;
         this.query_name = query_name;
@@ -71,9 +71,10 @@
         var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
         replace_logo(logo_1(alpha, "Tomtom", query_pspm), this.target_id, 0.5, "Preview of " + this.query_name, "block");
       }
-      function FixLogoTask(image_id, query_name, target_name, target_rc, target_offset) {
+      function FixLogoTask(image_id, query_name, target_db_id, target_name, target_rc, target_offset) {
         this.image_id = image_id;
         this.query_name = query_name;
+        this.target_db_id = target_db_id;
         this.target_name = target_name;
         this.target_rc = target_rc;
         this.target_offset = target_offset;
@@ -85,7 +86,7 @@
         if (canvas == null) return;
         var alpha = new Alphabet("ACGT");
         var query_pspm = new Pspm(document.getElementById('q_' + this.query_name).value, this.query_name);
-        var target_pspm = new Pspm(document.getElementById('t_' + this.target_name).value, this.target_name);
+        var target_pspm = new Pspm(document.getElementById('t_' + this.target_db_id + '_' + this.target_name).value, this.target_name);
         if (this.target_rc) target_pspm.reverse_complement(alpha);
         var logo = logo_2(alpha, "Tomtom", target_pspm, query_pspm, this.target_offset);
         draw_logo_on_canvas(logo, canvas, true, 1);
@@ -556,7 +557,7 @@
         </xsl:variable>
         <div class="logo_container" >
           <img id="m_{$query_index}_{$match_index}" src="{$logo_name}" class="logo" 
-            onerror='push_task(new FixLogoTask(this.id, &quot;{$query/@name}&quot;, &quot;{$target/@name}&quot;, {$target_rc}, {@offset}));'/>
+            onerror='push_task(new FixLogoTask(this.id, &quot;{$query/@name}&quot;, {$target/../@index}, &quot;{$target/@name}&quot;, {$target_rc}, {@offset}));'/>
         </div>
       </td>
     </tr>

@@ -45,6 +45,38 @@ RBTREE_T *rbtree_create(
 void rbtree_destroy(RBTREE_T *tree);
 
 /*
+ * rbtree_alter_key_copy
+ * Changes the function used to copy the key. Might be useful if you are
+ * loading from multiple sources one of which you want to copy the key
+ * and the other you just want to use it as is. If NULL is passed then
+ * no attempt will be made to copy the keys.
+ */
+void rbtree_alter_key_copy(RBTREE_T *tree, void* (*key_copy)(void*));
+
+/*
+ * rbtree_alter_key_free
+ * Changes the function used to free the key.
+ * If NULL is passed then no attempt will be made to free the keys.
+ */
+void rbtree_alter_key_free(RBTREE_T *tree, void (*key_free)(void*));
+
+/*
+ * rbtree_alter_value_copy
+ * Changes the function used to copy the value. Might be useful if you are
+ * loading from multiple sources, one of which you want to copy the value
+ * and the other you just want to use it as is. If NULL is passed then
+ * no attempt will be made to copy the values.
+ */
+void rbtree_alter_value_copy(RBTREE_T *tree, void* (*value_copy)(void*));
+
+/*
+ * rbtree_alter_value_free
+ * Changes the function used to free the value. If NULL is passed then
+ * no attempt will be made to free the values.
+ */
+void rbtree_alter_value_free(RBTREE_T *tree, void (*value_free)(void*));
+
+/*
  * rbtree_size
  * number of nodes in a red-black tree
  */
@@ -141,6 +173,37 @@ void *rbtree_key(RBNODE_T *node);
  * Returns the value.
  */
 void *rbtree_value(RBNODE_T *node);
+
+/*
+ * rbtree_strcmp
+ * Utility function for using the red-black tree with normal strings.
+ * Returns the result of comparing two strings using the strcmp function.
+ */
+int rbtree_strcmp(void *p1, void *p2);
+
+/*
+ * rbtree_strcpy
+ * Utility function for using the red-black tree with normal strings.
+ * Note that the free function can be used as the counterpart.
+ * Returns a copy of the passed string.
+ */
+void* rbtree_strcpy(void *p);
+
+/*
+ * rbtree_intcmp
+ * Utility function for using the red-black tree with pointers to integers.
+ * Returns -1, 0 or 1 respectively if ints p1 < p2, p1 == p2 or p1 > p2.
+ */
+int rbtree_intcmp(void *p1, void *p2);
+
+/*
+ * rbtree_intcpy
+ * Utility function for using the red-black tree with pointers to integers.
+ * Note that the free function can be used as the counterpart.
+ * Returns a malloc'ed copy of the passed int.
+ */
+void* rbtree_intcpy(void *p);
+
 
 #endif
 

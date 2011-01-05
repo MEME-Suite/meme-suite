@@ -230,7 +230,8 @@ static MOTIF_DB_T* create_motif_db(int id, char *source, char *name, time_t now)
 /**************************************************************************
  * Destroys the motif database entry.
  **************************************************************************/
-static void destroy_motif_db(MOTIF_DB_T *db) {
+void destroy_motif_db(void *ptr) {
+  MOTIF_DB_T *db = (MOTIF_DB_T*)ptr;
   rbtree_destroy(db->matched_motifs);
   free(db->source);
   free(db->name);
@@ -2603,11 +2604,7 @@ int main(int argc, char *argv[])
     //fclose(old_html_output);
   }
   // clean up motif dbs
-  while (arraylst_size(target_dbs)) {
-    MOTIF_DB_T *db = (MOTIF_DB_T*)arraylst_take(target_dbs);
-    destroy_motif_db(db);
-  }
-  arraylst_destroy(target_dbs);
+  arraylst_destroy(destroy_motif_db, target_dbs);
   // clean up query and target motifs
   free_motifs(query_motifs);
   free_motifs(target_motifs);

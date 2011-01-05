@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
  <head>
-  <title>Sequence Databases - Documentation </title>
+  <title><!-- TMPL_VAR NAME=title --> - Documentation </title>
   <!-- provide relative path to html directory (parent of cgi-bin) -->
   <script language="javascript" type="text/javascript">var html_path = "../"</script>
   <link href="../doc/meme-suite.css" rel="stylesheet" type="text/css" />
@@ -42,7 +42,7 @@
        Javascript doesn't seem to be available on your browser.
       </noscript>
       <hr />
-      <h1 align="center">Databases available for search</h1>
+      <h1 align="center"><!-- TMPL_VAR NAME=title --> available for search</h1>
       <hr />
 
       <h3>The databases that can be searched are grouped into <!-- TMPL_VAR NAME=cat_count --> categories:</h3>
@@ -58,7 +58,9 @@
       <!-- TMPL_LOOP NAME=db_loop -->
       <h4><!-- TMPL_VAR NAME=name --></h4>
       <p class="db"><!-- TMPL_VAR NAME=desc --></p>
+      <!-- TMPL_IF NAME=append_types -->
       <p class="db" ><!-- TMPL_IF NAME=is_nucl --><!-- TMPL_IF NAME=is_prot -->(protein and nucleotide)<!-- TMPL_ELSE -->(nucleotide only)<!-- /TMPL_IF --><!-- TMPL_ELSE --><!-- TMPL_IF NAME=is_prot -->(protein only)<!-- /TMPL_IF --><!-- /TMPL_IF --></p>
+      <!-- /TMPL_IF -->
       <!-- TMPL_IF NAME=comp_dbs -->
       <h5 class="db">Comparative database(s):</h5>
       <ul><!-- TMPL_LOOP NAME=comp_dbs -->

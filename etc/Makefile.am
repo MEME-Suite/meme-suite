@@ -15,6 +15,7 @@ MCAST_BINARY = $(sysconfdir)/mcast.sh
 MEME_BINARY = $(sysconfdir)/meme-mast.sh
 MEMECHIP_BINARY = $(sysconfdir)/meme-chip
 TOMTOM_SERVICE = $(bindir)/tomtom_webservice
+SPAMO_SERVICE = $(bindir)/spamo_webservice
 
 SEDSPEC = \
 	-e 's%@MEMEDIR@%$(prefix)%' \
@@ -44,6 +45,7 @@ SED_MEMECHIP_OPAL = -e 's%@BINARYLOCATION@%$(MEMECHIP_BINARY)%'
 SED_MAST_OPAL = -e 's%@BINARYLOCATION@%$(MAST_BINARY)%'
 SED_MCAST_OPAL = -e 's%@BINARYLOCATION@%$(MCAST_BINARY)%'
 SED_TOMTOM_OPAL = -e 's%@TOMTOM_SERVICE@%$(TOMTOM_SERVICE)%'
+SED_SPAMO_OPAL = -e 's%@SPAMO_SERVICE@%$(SPAMO_SERVICE)%'
 
 
 SHELLFILES_IN = \
@@ -78,6 +80,8 @@ ETCFILES = \
     meme.doc \
     prior1.plib \
     prior30.plib \
+    spamo_template.eps \
+    spamo-to-html.xsl \
     template.eps \
     template.svg \
     tomtom-to-html.xsl
@@ -100,6 +104,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
 	$(ANT) -f $(OPAL_XML) deploy -DserviceName=TOMTOM_${VERSION} -DappConfig=${sysconfdir}/tomtom_config.xml
+	$(ANT) -f $(OPAL_XML) deploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
 uninstall-hook:
@@ -113,6 +118,7 @@ if WEBSERVICE
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2_${VERSION} -DappConfig=${sysconfdir}/glam2_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=GLAM2SCAN_${VERSION} -DappConfig=${sysconfdir}/glam2scan_config.xml
 	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=TOMTOM_${VERSION} -DappConfig=${sysconfdir}/tomtom_config.xml
+	$(ANT) -f $(OPAL_XML) undeploy -DserviceName=SPAMO_${VERSION} -DappConfig=${sysconfdir}/spamo_config.xml
 endif
 
 etc_SCRIPTS = fimo.sh glam2.sh glam2scan.sh gomo.sh mast.sh mcast.sh meme-mast.sh meme-chip timer.sh
@@ -121,28 +127,36 @@ etc_DATA = \
   $(DATABASE_FILES) \
   $(ETCFILES) \
   constants.xsl \
+  delay_draw.js.xsl \
   fimo_config.xml \
   glam2_config.xml \
   glam2scan_config.xml \
   gomo_config.xml \
-  logo.js.xsl \
+  motif_logo.js.xsl \
   mast_config.xml \
   mcast_config.xml \
   meme_config.xml \
   meme-chip_config.xml \
   meme.css.xsl \
+  spamo-to-html.css.xsl \
+  spamo-to-html.js.xsl \
+  spamo_graph.js.xsl \
+  spamo_config.xml \
   tomtom_config.xml
 
 if WEBSITE
 memehtmldir = $(WEBDIR)
 # _DATA doesn't automaticaly include the file in the distribution so it needs to be in EXTRA_DIST too
 memehtml_DATA = \
-  logo.js \
+  motif_logo.js \
   meme.css
 endif
 
 constants.xsl: constants.xsl.in
 	$(SED) $(SEDSPEC) $? > $@
+
+%.xsl: %
+	$(SED) 's/tname/$?/' xsl-wrapper.in | $(SED) '5r $?' > $@
 
 fimo.sh: fimo.sh.in
 	$(SED) $(SEDBIN) $? > $@
@@ -168,11 +182,6 @@ gomo.sh: gomo.sh.in
 gomo_config.xml: gomo_config.xml.in
 	$(SED) $(SED_GOMO_OPAL) $? > $@
 
-logo.js.xsl: logo.js
-	sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' $? > $?.tmp \
-    && sed 's/tname/$?/g' xsl-wrapper.in | sed '3r $?.tmp' > $@ \
-    && rm -f $?.tmp
-
 mast.sh: mast.sh.in
 	$(SED) $(SEDBIN) $? > $@
 
@@ -184,11 +193,6 @@ mcast.sh: mcast.sh.in
 
 mcast_config.xml: mcast_config.xml.in
 	$(SED) $(SED_MCAST_OPAL) $? > $@
-
-meme.css.xsl: meme.css
-	sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' $? > $?.tmp \
-    && sed 's/tname/$?/g' xsl-wrapper.in | sed '3r $?.tmp' > $@ \
-    && rm -f $?.tmp
 
 meme_config.xml: meme_config.xml.in
 	$(SED) $(SED_MEME_OPAL) $? > $@
@@ -202,42 +206,33 @@ meme-mast.sh: meme-mast.sh.in
 meme-chip: meme-chip.txt
 	$(SED) $(SEDBIN) $? > $@
 
+spamo_config.xml: spamo_config.xml.in
+	$(SED) $(SED_SPAMO_OPAL) $? > $@
+
 tomtom_config.xml: tomtom_config.xml.in
 	$(SED) $(SED_TOMTOM_OPAL) $? > $@
+
+DATABASE_INDEXES = \
+  fasta_db.index \
+  gomo_db.index \
+  motif_db.index
 
 DATABASE_FILES = \
   db_general.csv \
   db_other_genomes.csv \
   fasta_db.csv \
-  fasta_db.index \
   gomo_db.csv \
-  gomo_db.index \
   motif_db.csv \
-  motif_db.index
+  $(DATABASE_INDEXES)
 
-# if fasta_db.csv does not exist, create an empty one.
-fasta_db.csv:
-	touch fasta_db.csv
+# if database does not exist, create an empty one.
+%_db.csv:
+	touch $@
 
-# if gomo_db.csv does not exist, create an empty one.
-gomo_db.csv:
-	touch gomo_db.csv
-
-# if motif_db.csv does not exist, create an empty one.
-motif_db.csv:
-	touch motif_db.csv
-
-# index the fasta database
-fasta_db.index: fasta_db.csv
+# index the database
+%_db.index: %_db.csv
 	$(PERL) -I ../scripts/ -MCatList -e 'CatList::index_catlist_csv("$?", "$@")'
 
-# index the motif database
-motif_db.index: motif_db.csv
-	$(PERL) -I ../scripts/ -MCatList -e 'CatList::index_catlist_csv("$?", "$@")'
-
-# index the gomo database
-gomo_db.index: gomo_db.csv
-	$(PERL) -I ../scripts/ -MCatList -e 'CatList::index_catlist_csv("$?", "$@")'
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -256,18 +251,20 @@ gomo_db.index: gomo_db.csv
     fi \
   fi
 
-CLEANFILES = constants.xsl fimo.sh fimo_config.xml glam2.sh glam2_config.xml \
-             glam2scan.sh glam2scan_config.xml gomo.sh gomo_config.xml gomo_db.index \
-             mast.sh mast_config.xml mcast.sh mcast_config.xml \
-             meme_config.xml meme-chip_config.xml meme-chip meme-mast.sh 
+CLEANFILES = constants.xsl delay_draw.js.xsl fimo.sh fimo_config.xml glam2.sh \
+             glam2_config.xml glam2scan.sh glam2scan_config.xml gomo.sh \
+             gomo_config.xml gomo_db.index mast.sh mast_config.xml mcast.sh \
+             mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
+             meme-chip  meme-mast.sh motif_logo.js.xsl spamo-to-html.css.xsl \ 
+             spamo-to-html.js.xsl spamo_graph.js.xsl $(DATABASE_INDEXES)
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
-             constants.xsl.in db_general.csv db_other_genomes.csv \
+             constants.xsl.in db_general.csv db_other_genomes.csv delay_draw.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
-             gomo_config.xml.in logo.js \
-             mast_config.xml.in mcast_config.xml.in meme_config.xml.in meme-chip_config.xml.in \
-             meme.css \
-						 tomtom_config.xml.in \
+             gomo_config.xml.in motif_logo.js mast_config.xml.in \
+             mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \ 
+             meme.css spamo-to-html.css spamo-to-html.js spamo_graph.js \
+             spamo_config.xml.in tomtom_config.xml.in \
              xsl-wrapper.in
 
 

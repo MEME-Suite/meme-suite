@@ -6,10 +6,12 @@
 # wider than a given threshold.  If string to be printed
 # contains only "n" and "N" characters, nothing is printed.
 
-use Scalar::Util qw(looks_like_number);
 use strict;
+
+use Cwd qw(abs_path);
 use Data::Dumper;
-#use Math::CDF qw(:all);
+use File::Basename qw(dirname);
+use Scalar::Util qw(looks_like_number);
 
 my $PGM = $0;      # name of program
 $PGM =~ s#.*/##;                # remove part up to last slash
@@ -36,9 +38,11 @@ $SIG{'INT'} = \&cleanup;  # interrupt handler
 #   if ($status = system("$command")) {&cleanup($status)}
 
 # requires
+my $script_loc = dirname(abs_path($0));
 push(@INC, split(":", $ENV{'PATH'}));  # look in entire path
 push(@INC, "@PERLLIBDIR@"); # add in location of installed libraries
 push(@INC, "@BINDIR@"); # add in location of installed binaries
+push(@INC, $script_loc); # add in script directory
 require 'prior_utils.pl';
 
 my $centre_size = 100;

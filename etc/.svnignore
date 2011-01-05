@@ -8,6 +8,7 @@ gomo_db.csv
 gomo_db.index
 Makefile
 Makefile.in
+meme-chip
 meme-mast-chipseq
 mast_db_names.csv
 motif_db.csv

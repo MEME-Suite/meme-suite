@@ -3285,9 +3285,10 @@ void pattern_calculate_qvalues(PATTERN_T *pattern, ARRAY_T *sampled_pvalues) {
 
   int num_stored_matches = get_pattern_num_stored_matches(pattern);
   long num_scanned_positions = get_pattern_num_scanned_positions(pattern);
-  fprintf(stderr, "Num stored matches %d\n", num_stored_matches);
-  fprintf(stderr, "Num scanned positions %ld\n", num_scanned_positions);
-
+  if (verbosity >= HIGH_VERBOSE) {
+    fprintf(stderr, "Num stored matches %d\n", num_stored_matches);
+    fprintf(stderr, "Num scanned positions %ld\n", num_scanned_positions);
+  }
   // Tell the user what's up.
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Computing q-values.\n");

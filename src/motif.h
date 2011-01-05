@@ -37,6 +37,8 @@ typedef struct motif_t {
   MATRIX_T* scores;   // Position specific scoring matrix
                       // added so MAST could use meme-io
   char *url;          // Optional url, empty string if not set.
+  int trim_left;      // count of columns trimmed on left, 0 = untrimmed
+  int trim_right;     // count of columns trimmed on right, 0 = untrimmed
 } MOTIF_T;
 
 /***********************************************************************
@@ -78,6 +80,12 @@ void set_motif_freqs
  * Get the motif length
  ***********************************************************************/
 double get_motif_length
+  (MOTIF_T* motif);
+
+/***********************************************************************
+ * Get the motif length after trimming
+ ***********************************************************************/
+int get_motif_trimmed_length
   (MOTIF_T* motif);
 
 /***********************************************************************
@@ -131,6 +139,24 @@ void set_motif_url
    MOTIF_T *motif);
 
 /***********************************************************************
+ * Get the number of positions to trim from the left of the motif
+ ***********************************************************************/
+int get_motif_trim_left
+  (MOTIF_T *motif);
+
+/***********************************************************************
+ * Get the number of positions to trim from the right of the motif
+ ***********************************************************************/
+int get_motif_trim_right
+  (MOTIF_T *motif);
+
+/***********************************************************************
+ * Clear the motif trim
+ ***********************************************************************/
+void clear_motif_trim
+  (MOTIF_T *motif);
+
+/***********************************************************************
  * Determine whether a given motif is in a given list of motifs.
  ***********************************************************************/
 BOOLEAN_T have_motif
@@ -177,6 +203,18 @@ void balance_complementary_dna_freqs
  ***********************************************************************/
 void reverse_complement_motif
   (MOTIF_T* a_motif);
+
+/***********************************************************************
+ * Set the trimming bounds on the motif.
+ *
+ * Reads from the left and right until it finds a motif position with
+ * an information content larger or equal to the threshold in bits.
+ * 
+ ***********************************************************************/
+void trim_motif_by_bit_threshold(
+  MOTIF_T *a_motif, 
+  double threshold_bits
+);
 
 /***********************************************************************
  * Compute the complexity of a motif as a number between 0 and 1.

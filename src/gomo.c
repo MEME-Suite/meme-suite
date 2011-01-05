@@ -289,7 +289,7 @@ struct bins_t {
  * Comparison function for two structures of TUPLE_T.
  * Compares based on the gomo score of the tuple.
  */
-inline int tuple_pvalue_compar(const void *v1, const void *v2) 
+int tuple_pvalue_compar(const void *v1, const void *v2) 
 {
   TUPLE_T *t1 = (TUPLE_T*)v1;
   TUPLE_T *t2 = (TUPLE_T*)v2;
@@ -366,7 +366,7 @@ void bin_add_tuple(int term_load_num, char *term_id, double score, BIN_T* bin)
  * key's gomo score is smaller, equal to, or greater, than the entry's gomo 
  * score.
  */
-inline int bin_bsearch_compar(const void *key, const void *entry) {
+int bin_bsearch_compar(const void *key, const void *entry) {
   double score = *((double*)key);
   TUPLE_T *tuple = (TUPLE_T*)entry;
   if (score < tuple->gomo_score) {
@@ -456,7 +456,7 @@ void bins_destroy(BINS_T *bins)
  * Compares a gene count (key) with a bin (value) to determine
  * if the gene count would fit in the bin.
  */
-inline int bins_bsearch_compar(const void *key, const void *entry) {
+int bins_bsearch_compar(const void *key, const void *entry) {
   int gene_count = *((int*)key);
   BIN_T *bin = *(BIN_T**)entry;
   if (gene_count >= bin->low_gene_count) {
@@ -564,7 +564,7 @@ void shuffler_identity(SHUFFLER_T *shuffler)
  * outside of the range that can be evenly divided up amongst the options.
  * This has a non-deterministic run time, but nothing is perfect...
  */
-inline int bounded_random(int max) 
+static inline int bounded_random(int max) 
 {
   assert(max < RAND_MAX);
   int bound = RAND_MAX;
@@ -602,7 +602,7 @@ void shuffler_shuffle(SHUFFLER_T *shuffler)
  *
  * Compares two gomo results with respect to its scores
  *************************************************************************/
-inline int gomo_result_cmp(const void *v1, const void *v2) 
+int gomo_result_cmp(const void *v1, const void *v2) 
 {
   assert(v1 != NULL);
   assert(v2 != NULL);
@@ -694,11 +694,11 @@ void start_xml_output(FILE *xml_output,
   free(command);
 }
 
-inline double get_ama_score(const void *scores_ptr, int index) {
+double get_ama_score(const void *scores_ptr, int index) {
   AMA_LIST_T *scores = (AMA_LIST_T*)scores_ptr;
   return scores->list[index].score; 
 }
-inline BOOLEAN_T get_false(const void *ignore1, int ignore2) {
+BOOLEAN_T get_false(const void *ignore1, int ignore2) {
   return FALSE; 
 }
 
@@ -1030,7 +1030,7 @@ SEQ_LIST_T* load_map(
             *seq_load_num = *((int*)arraylst_get(i, term_seq_load_nums));
           }
         }
-        arraylst_clear(term_seq_load_nums);
+        arraylst_clear(NULL, term_seq_load_nums);
       }
       //lookup the term id
       term_node = rbtree_lookup(*go_ids, token, TRUE, &created);
@@ -1067,7 +1067,7 @@ SEQ_LIST_T* load_map(
 
   //cleanup
   fclose(fp);
-  arraylst_destroy(term_seq_load_nums);
+  arraylst_destroy(NULL, term_seq_load_nums);
 
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Loaded %d unique GO terms (IDs) with %d or more annotations and %d annotating sequence IDs.\n", 
@@ -2067,9 +2067,9 @@ int main(int argc, char *argv[])
   rbtree_destroy(go_ids);
   rbtree_destroy(seq_ids);
   //destroy file lists
-  arraylst_destroy(ama_paths);
+  arraylst_destroy(NULL, ama_paths);
   
-  if (filter_motifs != NULL) arraylst_destroy(filter_motifs);
+  if (filter_motifs != NULL) arraylst_destroy(NULL, filter_motifs);
 
   /***************************************************************************
    *  post processing of xml

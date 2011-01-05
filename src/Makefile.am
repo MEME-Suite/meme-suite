@@ -70,6 +70,7 @@ PROGS = \
 	pmp_bf \
 	readseq \
 	shadow \
+	spamo \
 	tomtom \
 	tree \
 	qvalue \
@@ -396,6 +397,18 @@ shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
 
+
+spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+spamo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
+spamo_SOURCES = \
+  cisml-sax.c \
+  linked-list.c \
+  spamo.c \
+  spamo-cisml.c \
+	spamo-matches.c \
+	spamo-output.c \
+	spamo-scan.c
+
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 tomtom_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 tomtom_SOURCES = tomtom.c
@@ -469,6 +482,7 @@ EXTRA_DIST = \
 	ceqlogo.h \
 	cisml-dtd.h \
 	cisml.h \
+	cisml-sax.h \
 	clustalw-io.h \
 	curves.h \
 	diagram.h \
@@ -577,6 +591,10 @@ EXTRA_DIST = \
   seq-reader-from-fasta.h \
 	shuffle_int.h \
 	simple-getopt.h \
+	spamo-cisml.h \
+	spamo-matches.h \
+	spamo-output.h \
+	spamo-scan.h \
 	split.h \
 	sp_matrix.h \
 	star.h \

@@ -296,6 +296,9 @@ sub submit_to_opal
   # Add file objects to request
   $req->setInputFile(@infilelist);
 
+  # output HTTP header
+  print "Content-type: text/html\n\n";
+
   # Submit the request to OPAL
   my $result = $mcast->launchJob($req);
 

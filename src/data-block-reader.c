@@ -43,7 +43,7 @@ struct data_block_reader {
 
   BOOLEAN_T (*get_seq_name_from_data_block_reader)(
     DATA_BLOCK_READER_T *reader,
-    char **sequence;
+    char **sequence
   );
 };
 

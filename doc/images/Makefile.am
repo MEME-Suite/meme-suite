@@ -15,7 +15,8 @@ MEME_IMAGES = \
   schematic.fig \
   schematic.png \
   sdsc_logo.png \
-	tomtom_logo.png \
+  spamo_logo.png \
+  tomtom_logo.png \
   uq_logo.png \
   ucsd_logo.png \
   UWlogo150p.gif \

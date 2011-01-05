@@ -218,7 +218,7 @@ RSR_T *ranksum_from_stats(
  *
  * Compares two ranksum_data structures
  *************************************************************************/
-inline int ranksum_data_cmp(const void *v1, const void *v2)
+int ranksum_data_cmp(const void *v1, const void *v2)
 {
   assert(v1 != NULL);
   assert(v2 != NULL);
@@ -296,10 +296,10 @@ RSD_T *get_ranksum_dataset2(
 /*
  * Internal functions to get items from arrays of type double and boolean
  */
-inline double double_array_get(const void *array, int index) {
+double double_array_get(const void *array, int index) {
   return ((double*)array)[index];
 }
-inline BOOLEAN_T boolean_array_get(const void *array, int index) {
+BOOLEAN_T boolean_array_get(const void *array, int index) {
   return ((BOOLEAN_T*)array)[index];
 }
 

@@ -201,3 +201,6 @@ a.tab.active_tab, a.tab.active_tab:hover, a.tab.active_tab:visited {
   background-color: #c0c0c0;
   color: #000000;
 }
+
+dl.meanings dt {font-weight: bold;}
+dl.meanings dd {margin-left: 10px;}

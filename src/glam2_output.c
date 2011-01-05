@@ -164,6 +164,8 @@ void print_logo(glam2_aln *aln, data *d, int imotif) {
   motif.ambigs     = 0;
   motif.evalue     = 0.0;
   motif.complexity = 0.0;
+  motif.trim_left = 0;
+  motif.trim_right = 0;
   // convert counts to frequencies
   motif.freqs = allocate_matrix(width, alph_size);
   for (i = 0; i < width; ++i) {

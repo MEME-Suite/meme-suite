@@ -3,11 +3,14 @@ Makefile
 Makefile.in
 .svnignore.old
 ama.html
+ame.html
 alphtype.html
 beadstring.html
 ceqlogo.html
 clustalw2phylip.html
+compute-prior-dist.html
 draw-mhmm.html
+dreme.html
 fasta-get-markov.html
 fasta-io.html
 fimo.html
@@ -17,6 +20,7 @@ getsize.html
 gomo.html
 log-hmm.html
 mcast.html
+meme-chip-tutorial.html
 mhmm.html
 mhmme.html
 mhmms.html

@@ -47,12 +47,16 @@ MEME_FILES = \
   OpalServices.pm.in \
   OpalTypes.pm.in \
   submit-verify.pl \
+  spamo.pl \
   tomtom.pl \
   tomtom_request.pl
 
 MEME_TEMPLATES = \
   db_list_view.tmpl \
   job_status.tmpl \
+  motif_input.tmpl \
+  spamo.tmpl \
+  spamo_verify.tmpl \
   tomtom.tmpl \
   tomtom_verify.tmpl
 
@@ -76,6 +80,7 @@ MEME_CGI = \
   OpalTypes.pm \
   process_request.cgi \
   querystatus.cgi \
+  spamo.cgi \
   submit-verify.cgi \
   tomtom.cgi \
   tomtom_request.cgi

@@ -924,6 +924,8 @@ static void print_logo(
     motif.ambigs     = 0; //meme does not use ambigous characters it seems
     motif.evalue     = 0.0;
     motif.complexity = 0.0;
+    motif.trim_left = 0;
+    motif.trim_right = 0;
 
     // create the output path
     char *path = NULL;

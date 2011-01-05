@@ -8,12 +8,15 @@
 .svnignore.old
 alphtype
 ama
+ame
 beadstring
-cscope.out
+ceqlogo
 clustalw2fasta
 clustalw2phylip
 clustalw-io
-ceqlogo
+compute-prior-dist
+compute-uniform-priors
+cscope.out
 draw-mhmm
 dir.h
 fasta-io
@@ -54,6 +57,7 @@ reduce-alignment
 remove-alignment-gaps
 select-star-species
 shadow
+spamo
 tags
 test
 tree

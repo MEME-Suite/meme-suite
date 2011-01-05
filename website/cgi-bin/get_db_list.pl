@@ -4,7 +4,7 @@ use strict;
 use warnings;
 
 use lib qw(@PERLLIBDIR@);
-use CatList qw(load_categories load_entry open_entries_iterator :index_constants G_COMP_DESC);
+use CatList qw(load_categories load_entry open_entries_iterator DB_PROT DB_NUCL DB_SHORT DB_NAME DB_DESC G_COMP_DESC);
 use CGI;
 use CGI::Carp qw(fatalsToBrowser set_message);
 use HTML::Template;
@@ -38,13 +38,17 @@ sub process_request {
   $dbname = "fasta_db.csv" unless (defined $dbname);
   my $index_file = "@MEME_DIR@/etc/";
   my $append_types = 0;
+  my $title = "";
   if ($dbname eq "gomo_db.csv") {
     $index_file .= "gomo_db.index";
+    $title = "Sequence Databases";
   } elsif ($dbname eq "motif_db.csv") {
     $index_file .= "motif_db.index";
+    $title = "Motif Databases";
   } else { # assume fasta_db.csv
     $index_file .= "fasta_db.index";
     $append_types = 1;
+    $title = "GOMO Databases";
   }
 
   # get the output mode
@@ -58,7 +62,7 @@ sub process_request {
 
   # Print desired contents (names or documentation)
   if ($mode eq "doc") {
-    doc_print($q, $index_file, $append_types, $short_only);
+    doc_print($q, $index_file, $append_types, $short_only, $title);
   } elsif ($mode eq "xml") {
     xml_print($q, $index_file, $append_types, $short_only, $category_index);
   } elsif ($mode eq "categories_xml") {
@@ -110,9 +114,11 @@ sub list_print {
 # Print out the documentation. Uses the template db_list_view.tmpl .
 #
 sub doc_print {
-  my ($q, $index_filename, $append_types, $short_only) = @_;
+  my ($q, $index_filename, $append_types, $short_only, $title) = @_;
   #open the template
   my $template = HTML::Template->new(filename => 'db_list_view.tmpl');
+  $template->param(title => $title);
+  $template->param(append_types => $append_types);
   
   #fill in parameters
   my $iter = open_entries_iterator($index_filename);

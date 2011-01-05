@@ -960,7 +960,7 @@ static MOTIF_T* read_motif(
   // Record the ID of this motif. 
   set_motif_id(id1, a_motif);
   set_motif_id2(id2, a_motif);
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= HIGH_VERBOSE) {
     fprintf(stderr, " %s", get_motif_id(a_motif));
   }
 
@@ -974,6 +974,8 @@ static MOTIF_T* read_motif(
   a_motif->freqs = NULL;
   a_motif->scores = NULL;
   a_motif->url = NULL;
+  a_motif->trim_left = 0;
+  a_motif->trim_right = 0;
   
   //search for pssm or pspm
   found = find_bm_landmarks(infile, buffer, TRUE, FALSE, 3, landmarks);
@@ -1043,9 +1045,11 @@ static void read_motifs(
   int      loading_mode,     // Should PSSM or PSPM be loaded IN
   ARRAYLST_T *motifs            // The retrieved motifs.  OUT
 ) {
+  int initial_motif_count;
   BMSTR_T *landmarks[5];
   MOTIF_T *motif;
-  if (verbosity >= NORMAL_VERBOSE) {
+  initial_motif_count = arraylst_size(motifs);
+  if (verbosity >= HIGH_VERBOSE) {
     fprintf(stderr, "Reading motif");
   }
   //setup search strings
@@ -1066,8 +1070,11 @@ static void read_motifs(
   bmstr_destroy(landmarks[3]);
   bmstr_destroy(landmarks[4]);
 
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= HIGH_VERBOSE) {
     fprintf(stderr, ".\n");
+  }
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Read %d motifs.\n", (arraylst_size(motifs) - initial_motif_count));
   }
 }
 
@@ -1082,10 +1089,12 @@ static void read_motifs_from_xml(
   int       loading_mode,          // Load PSSM or PSPM IN
   ARRAYLST_T* motifs               // The retrieved motifs.  OUT
 ) {
-
+  int initial_motif_count;
   xmlXPathObjectPtr xpath_obj = NULL;
   xmlChar* property = NULL;
   char* path = "/MEME/motifs/motif"; // This path will select all motifs.
+
+  initial_motif_count = arraylst_size(motifs);
 
   // Use XPATH to get the set of motifs.
   xpath_obj = xpath_query(xpath_ctxt, path);
@@ -1093,7 +1102,7 @@ static void read_motifs_from_xml(
   int num_motifs = (xpath_obj->nodesetval ? xpath_obj->nodesetval->nodeNr : 0);
   arraylst_preallocate(arraylst_size(motifs) + num_motifs, motifs);
 
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= HIGH_VERBOSE) {
     fprintf(stderr, "Reading motif ");
   }
 
@@ -1150,6 +1159,8 @@ static void read_motifs_from_xml(
     //set some defaults
     motif->freqs = NULL;
     motif->scores = NULL;
+    motif->trim_left = 0;
+    motif->trim_right = 0;
 
     // As no calculations depend on it, only get the PSSM
     if (loading_mode & WANT_PSSM) {
@@ -1185,14 +1196,18 @@ static void read_motifs_from_xml(
       motif->freqs = NULL;
     }
 
-    if (verbosity >= NORMAL_VERBOSE) {
+    if (verbosity >= HIGH_VERBOSE) {
       fprintf(stderr, " %s", get_motif_id(motif));
     }
 
   }
 
-  if (verbosity >= NORMAL_VERBOSE) {
+  if (verbosity >= HIGH_VERBOSE) {
     fprintf(stderr, ".\n");
+  }
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Read %d motifs.\n", (arraylst_size(motifs) - initial_motif_count));
   }
 
   /* Cleanup */
@@ -1369,6 +1384,27 @@ void add_reverse_complements2
   }
 }
  /***********************************************************************/
+
+
+/***********************************************************************
+ * Sets the trim boundaries for all the motifs by scanning inward until 
+ * a position with an information content larger or equal to the 
+ * threshold is encountered.
+ ***********************************************************************/
+void trim_motifs_by_bit_threshold(
+  ARRAYLST_T* motifs, 
+  double threshold_bits
+) {
+  int i, len;
+  MOTIF_T *motif;
+  len = arraylst_size(motifs);
+  for (i = 0; i < len; ++i) {
+    motif = (MOTIF_T*)arraylst_get(i, motifs);
+    trim_motif_by_bit_threshold(motif, threshold_bits);
+  }
+}
+ /***********************************************************************/
+
 
 /***********************************************************************
  * Read the motif occurrences info from a old MEME html file.
@@ -2117,6 +2153,7 @@ static void read_meme_html_file(
 )
 {
   //after the epoc of version 4.3.2 treat html differently to text
+  int initial_motif_count;
   HTMLRD_T *htmld = create_html_reader_data(motif_file, buffer);
   BMSTR_T *freqstart[1];
   BMSTR_T *scorestart[1];
@@ -2124,6 +2161,8 @@ static void read_meme_html_file(
   int num_motifs = 0;
   char *field;
   int index, len;
+
+  initial_motif_count = arraylst_size(motifs);
 
   freqstart[0] = bmstr_create("letter-probability matrix: ");
   scorestart[0] = bmstr_create("log-odds matrix: ");
@@ -2202,8 +2241,11 @@ static void read_meme_html_file(
           num_motifs = parse_pos_int(motif_file, buffer, "number of motifs");
           arraylst_preallocate(arraylst_size(motifs) + num_motifs, motifs);
           for (i = 0; i < num_motifs; i++) {
-            MOTIF_T *motif = (MOTIF_T*)mm_calloc(0, sizeof(MOTIF_T));
-            arraylst_add(motif, motifs);
+            MOTIF_T *a_motif = (MOTIF_T*)mm_malloc(sizeof(MOTIF_T));
+            //set some defaults that won't be set in the meme file
+            a_motif->trim_left = 0;
+            a_motif->trim_right = 0;
+            arraylst_add(a_motif, motifs);
           }
           state = 5;
         }
@@ -2275,6 +2317,9 @@ static void read_meme_html_file(
   if (state != 5 && state != 8) {
     die("Failed to parse properly\n");
   } 
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Read %d motifs.\n", (arraylst_size(motifs) - initial_motif_count));
+  }
 }
 
 /***********************************************************************
@@ -2454,7 +2499,7 @@ void free_motifs(
     free(tmp);
     tmp = NULL;
   }
-  arraylst_destroy(motif_list);
+  arraylst_destroy(NULL, motif_list);
 }
 
 /***********************************************************************

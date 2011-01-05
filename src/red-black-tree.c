@@ -54,7 +54,7 @@ struct rbnode_t {
  * Debugging function. Checks that the node and all subnodes are consistant with a red-black tree's structure.
  * Should only be called by rbtree_check.
  */
-int check_recursive(RBNODE_T *node, BOOLEAN_T must_be_black, int (*cmp)(void*, void*), int *black_nodes_to_leaf) {
+static int check_recursive(RBNODE_T *node, BOOLEAN_T must_be_black, int (*cmp)(void*, void*), int *black_nodes_to_leaf) {
   if (node->is_red && must_be_black) die("A node that must be black is red\n");
   int count = 1, left_black_nodes = 0, right_black_nodes = 0;
   if (node->left != NULL) {
@@ -163,6 +163,46 @@ void rbtree_destroy(RBTREE_T *tree) {
 }
 
 /*
+ * rbtree_alter_key_copy
+ * Changes the function used to copy the key. Might be useful if you are
+ * loading from multiple sources one of which you want to copy the key
+ * and the other you just want to use it as is. If NULL is passed then
+ * no attempt will be made to copy the keys.
+ */
+void rbtree_alter_key_copy(RBTREE_T *tree, void* (*key_copy)(void*)) {
+  tree->key_copy = key_copy;
+}
+
+/*
+ * rbtree_alter_key_free
+ * Changes the function used to free the key.
+ * If NULL is passed then no attempt will be made to free the keys.
+ */
+void rbtree_alter_key_free(RBTREE_T *tree, void (*key_free)(void*)) {
+  tree->key_free = key_free;
+}
+
+/*
+ * rbtree_alter_value_copy
+ * Changes the function used to copy the value. Might be useful if you are
+ * loading from multiple sources, one of which you want to copy the value
+ * and the other you just want to use it as is. If NULL is passed then
+ * no attempt will be made to copy the values.
+ */
+void rbtree_alter_value_copy(RBTREE_T *tree, void* (*value_copy)(void*)) {
+  tree->value_copy = value_copy;
+}
+
+/*
+ * rbtree_alter_value_free
+ * Changes the function used to free the value. If NULL is passed then
+ * no attempt will be made to free the values.
+ */
+void rbtree_alter_value_free(RBTREE_T *tree, void (*value_free)(void*)) {
+  tree->value_free = value_free;
+}
+
+/*
  * rbtree_size
  * number of nodes in a red-black tree
  */
@@ -181,7 +221,7 @@ int rbtree_size(RBTREE_T *tree) {
  *   / \         (around x)        / \
  *  A   B                         B   C
  */
-inline void rotate_tree_right(RBTREE_T *tree, RBNODE_T *x) {
+static inline void rotate_tree_right(RBTREE_T *tree, RBNODE_T *x) {
   RBNODE_T *y;
   assert(x != NULL);
   y = x->left;
@@ -212,7 +252,7 @@ inline void rotate_tree_right(RBTREE_T *tree, RBNODE_T *x) {
  *       / \     (around x)    / \
  *      B   C                 A   B
  */
-inline void rotate_tree_left(RBTREE_T *tree, RBNODE_T *x) {
+static inline void rotate_tree_left(RBTREE_T *tree, RBNODE_T *x) {
   RBNODE_T *y;
   assert(x != NULL);
   y = x->right;
@@ -238,7 +278,7 @@ inline void rotate_tree_left(RBTREE_T *tree, RBNODE_T *x) {
  * fix_consecutive_reds
  * fixes consecutive reds in the red-black tree structure after an insert has occured.
  */
-inline void fix_consecutive_reds(RBTREE_T *tree, RBNODE_T *node) {
+static inline void fix_consecutive_reds(RBTREE_T *tree, RBNODE_T *node) {
   RBNODE_T *current, *parent, *uncle, *grandparent, *greatgrandparent;
   current = node;
   parent = node->parent; // assumes this is non-null
@@ -410,7 +450,7 @@ RBNODE_T* rbtree_put(RBTREE_T *tree, void *key, void *value) {
  * state a black node can be in when it combines with it's leaf node just
  * prior to deletion.
  */
-inline void fix_double_black(RBTREE_T *tree, RBNODE_T *double_black_node) {
+static inline void fix_double_black(RBTREE_T *tree, RBNODE_T *double_black_node) {
   RBNODE_T *current, *parent, *sibling, *far_nephew, *near_nephew;
   current = double_black_node;
   parent = double_black_node->parent;
@@ -487,7 +527,7 @@ inline void fix_double_black(RBTREE_T *tree, RBNODE_T *double_black_node) {
  * Removes a passed node from the passed tree and ensures the tree maintains
  * the red-black tree properties. Does not alter the node.
  */
-void delete_internal(RBTREE_T *tree, RBNODE_T *node) {
+static void delete_internal(RBTREE_T *tree, RBNODE_T *node) {
   RBNODE_T *left, *right, *parent, *successor;
 
   parent = node->parent;
@@ -679,3 +719,56 @@ void *rbtree_value(RBNODE_T *node) {
   return node->value;
 }
 
+
+/*
+ * rbtree_strcmp
+ * Utility function for using the red-black tree with normal strings.
+ * Returns the result of comparing two strings using the strcmp function.
+ */
+int rbtree_strcmp(void *p1, void *p2) {
+  return strcmp((char*)p1, (char*)p2);
+}
+
+/*
+ * rbtree_strcpy
+ * Utility function for using the red-black tree with normal strings.
+ * Note that the free function can be used as the counterpart.
+ * Returns a copy of the passed string.
+ */
+void* rbtree_strcpy(void *p) {
+  char *original = (char*)p;
+  int size = (strlen(original) + 1);
+  char *copy = (char*)mm_malloc(sizeof(char) * size);
+  strncpy(copy, original, size);
+  return copy;
+}
+
+/*
+ * rbtree_intcmp
+ * Utility function for using the red-black tree with pointers to integers.
+ * Returns -1, 0 or 1 respectively if ints p1 < p2, p1 == p2 or p1 > p2.
+ */
+int rbtree_intcmp(void *p1, void *p2) {
+  int i1, i2;
+  i1 = *((int*)p1);
+  i2 = *((int*)p2);
+  if (i1 < i2) {
+    return -1;
+  } else if (i1 == i2) {
+    return 0;
+  } else {
+    return 1;
+  }
+}
+
+/*
+ * rbtree_intcpy
+ * Utility function for using the red-black tree with pointers to integers.
+ * Note that the free function can be used as the counterpart.
+ * Returns a malloc'ed copy of the passed int.
+ */
+void* rbtree_intcpy(void *p) {
+  int *copy = (int*)mm_malloc(sizeof(int));
+  *copy = *((int*)p);
+  return copy;
+}

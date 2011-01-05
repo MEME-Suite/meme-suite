@@ -101,26 +101,36 @@ void *linklst_pop(LINKLST_T *linklst);
  */
 void *linklst_remove(LINK_T *link, LINKLST_T *linklst);
 
-
+/*
+ * linklst_sort
+ * sorts the list using the passed
+ * comparator to compare items.
+ */
+void linklst_sort(int (*comparator)(void*,void*), LINKLST_T *linklst);
 
 /*
- * link_next
+ * linklst_next
  * gets the next link
  */
-LINK_T *link_next(LINK_T *link);
+LINK_T *linklst_next(LINK_T *link);
 
 /*
- * link_prev
+ * linklst_prev
  * gets the previous link
  */
-LINK_T *link_prev(LINK_T *link);
+LINK_T *linklst_prev(LINK_T *link);
 
 /*
- * link_item
+ * linklst_get
  * gets the item contained in the link
  */
-void *link_item(LINK_T *link);
+void *linklst_get(LINK_T *link);
 
+/*
+ * linklst_set
+ * sets the item contained in the link
+ */
+void linklst_set(void *item, LINK_T *link);
 
 #endif
 

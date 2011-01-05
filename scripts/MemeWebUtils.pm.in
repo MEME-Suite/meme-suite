@@ -1988,22 +1988,20 @@ sub make_submission_form {
 # Used by
 # Utils
 #
-sub print_headers {
+sub print_html_top {
   my $self = shift;
   die("Expected Utils object") unless ref($self) eq 'MemeWebUtils';
   my $PROGRAM = $self->{PROGRAM};
   my ($program) = @_;
 
   print <<END;
-Content-type: text/html
-
 <!DOCTYPE html>
 <html>
   <title> $program - Verification </title>
   <body background=\"../images/bkg.jpg\">
     <hr />
 END
-} # print_headers
+} # print_html_top
 
 #
 # print the tailer for a response form
@@ -2060,6 +2058,8 @@ sub print_tailers {
 # gomo.pl
 # mast.pl
 # mcast.pl
+# tomtom.pl
+# spamo.pl
 #
 sub verify_opal_job {
   my $self = shift;
@@ -2087,7 +2087,7 @@ sub verify_opal_job {
     $self->send_verification($address, $email_contact, $jobid, $verify);
 
     # print the response form
-    $self->print_headers($PROGRAM);
+    $self->print_html_top($PROGRAM);
     print $verify;
     print "You will also receive a confirming message at your email address: <b>$address</b>.";
   } else {
@@ -2147,7 +2147,8 @@ sub whine {
   #TODO make use of the multiple lines to correctly indent
   my $msg_str = join("\n", @msg);
   if ($self->{NERRORS} == 0) {
-    $self->print_headers($PROGRAM);
+    print "Content-type: text/html\n\n";
+    $self->print_html_top($PROGRAM);
     print "
       <h1>Error Report:</h1>       <hr />       <ol>
       <b>

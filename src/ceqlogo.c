@@ -103,9 +103,11 @@ void CL_add_motif(LP_PARAMS_T* params, MOTIF_T *motif, char* alphabet,
   assert(params->is_nucleotide || !(params->is_reversecomp));
   if (params->is_reversecomp) reverse_complement_motif(motif);
   if(!strcmp(format, "EPS")) {
-    EPS_add(params, motif->freqs, motif->num_sites, alphabet, shift, label);
+    EPS_add(params, motif->freqs, motif->num_sites, motif->trim_left, 
+        motif->trim_right, alphabet, shift, label);
   } else if(!strcmp(format, "SVG")) {
-    SVG_add(params, motif->freqs, motif->num_sites, alphabet, shift, label);
+    SVG_add(params, motif->freqs, motif->num_sites,motif->trim_left, 
+        motif->trim_right, alphabet, shift, label);
   } else {
     E_system("Invalid output format: %s\n", format);
   }
@@ -558,8 +560,8 @@ void LP_free(LP_PARAMS_T* params) {
 
 /*.......................................................................*/
 
-void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
-             int shift, char* label) {
+void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
+        int rtrim, char* alphabet, int shift, char* label) {
   if(!params->initialized)
     E_system("Parameter set is not initialized!\n");
   if((strlen(alphabet) >= 20 && params->is_nucleotide) ||
@@ -578,6 +580,8 @@ void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
   LP_LINE_T* line = LP_get_lastline(params);
   line->mat       = duplicate_matrix(mat);
   line->snum      = snum;
+  line->ltrim     = ltrim;
+  line->rtrim     = rtrim;
   line->shift     = shift;
   line->alphabet  = STR_copy(alphabet);
   line->label     = label==NULL ? NULL : STR_copy(label);
@@ -768,13 +772,21 @@ void LP_file_replace(LP_PARAMS_T* params, FILE *fin, FILE *fout, size_t len) {
 
 char* LP_DNAcolordict() {
   char* colordict =
-    "/colorDict <<\n"
+    "/fullColourDict <<\n"
     " (G)  orange\n"
     " (T)  green\n"
     " (C)  blue\n"
     " (A)  red\n"
     " (U)  green\n"
-    ">> def\n";
+    ">> def\n"
+    "/mutedColourDict <<\n"
+    " (G)  lightorange\n"
+    " (T)  lightgreen\n"
+    " (C)  lightblue\n"
+    " (A)  lightred\n"
+    " (U)  lightgreen\n"
+    ">> def\n"
+    "/colorDict fullColourDict def\n";
   return(colordict);
 }
 
@@ -782,7 +794,7 @@ char* LP_DNAcolordict() {
 
 char* LP_AAcolordict() {
   char* colordict =
-    "/colorDict <<\n"
+    "/fullColourDict <<\n"
     " (A)  blue\n"
     " (C)  blue\n"
     " (F)  blue\n"
@@ -803,7 +815,30 @@ char* LP_AAcolordict() {
     " (G)  orange\n"
     " (P)  yellow\n"
     " (Y)  turquoise\n"
-    ">> def\n";
+    ">> def\n"
+    "/mutedColourDict <<\n"
+    " (A)  lightblue\n"
+    " (C)  lightblue\n"
+    " (F)  lightblue\n"
+    " (I)  lightblue\n"
+    " (L)  lightblue\n"
+    " (V)  lightblue\n"
+    " (W)  lightblue\n"
+    " (M)  lightblue\n"
+    " (N)  lightgreen\n"
+    " (Q)  lightgreen\n"
+    " (S)  lightgreen\n"
+    " (T)  lightgreen\n"
+    " (D)  lightmagenta\n"
+    " (E)  lightmagenta\n"
+    " (K)  lightred\n"
+    " (R)  lightred\n"
+    " (H)  lightpink\n"
+    " (G)  lightorange\n"
+    " (P)  lightyellow\n"
+    " (Y)  lightturquoise\n"
+    ">> def\n"
+    "/colorDict fullColourDict def\n";
   return(colordict);
 }
 
@@ -821,7 +856,17 @@ char* LP_colordef() {
     "/cyan [0 1.0 1.0] def\n"
     "/pink [1.0 0.8 0.8] def\n"
     "/turquoise [0.2 0.9 0.8] def\n"
-    "/orange [1 0.7 0] def\n";
+    "/orange [1 0.7 0] def\n"
+    "/lightred [0.8 0.56 0.56] def\n"
+    "/lightgreen [0.35 0.5 0.35] def\n"
+    "/lightblue [0.56 0.56 0.8] def\n"
+    "/lightyellow [1 1 0.71] def\n"
+    "/lightpurple [0.8 0.56 0.8] def\n"
+    "/lightmagenta [1.0 0.7 1.0] def\n"
+    "/lightcyan [0.7 1.0 1.0] def\n"
+    "/lightpink [1.0 0.9 0.9] def\n"
+    "/lightturquoise [0.81 0.9 0.89] def\n"
+    "/lightorange [1 0.91 0.7] def\n";
   return(colordef);
 }
 
@@ -1870,9 +1915,9 @@ void SVG_init(LP_PARAMS_T* params, char* type) {
 
 /*.......................................................................*/
 
-void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
-             int shift, char* label) {
-  LP_add_line(params, mat, snum, alphabet, shift, label);
+void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, 
+    int ltrim, int rtrim, char* alphabet, int shift, char* label) {
+  LP_add_line(params, mat, snum, ltrim, rtrim, alphabet, shift, label);
 }
 
 /*.......................................................................*/
@@ -2100,17 +2145,21 @@ void EPS_init(LP_PARAMS_T* params, char* type) {
 
 /*.......................................................................*/
 
-void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
-             int shift, char* label) {
-  LP_add_line(params, mat, snum, alphabet, shift, label);
+void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
+             int rtrim, char* alphabet, int shift, char* label) {
+  LP_add_line(params, mat, snum, ltrim, rtrim, alphabet, shift, label);
 }
 
 /*.......................................................................*/
 
 void EPS_add_motifs(LP_PARAMS_T* params, MOTIF_T* motifs, int num_motifs, char* alphabet) {
   int i;
-  for(i=0; i<num_motifs; i++)
-    EPS_add(params, motifs[i].freqs, 0, alphabet, 0, motifs[i].id);
+  MOTIF_T *motif;
+  for(i = 0; i < num_motifs; i++) {
+    motif = motifs+i;
+    EPS_add(params, motifs->freqs, get_motif_nsites(motif), get_motif_trim_left(motif), 
+        get_motif_trim_right(motif), alphabet, 0, motifs[i].id);
+  }
 }
 
 /*.......................................................................*/
@@ -2138,7 +2187,24 @@ void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
       STR_append(&data, "\nStartLine\n");
       for(row=0; row<line->shift; row++)                   /* write empty stack for shifting */
         STR_append(&data, "() startstack\nendstack\n\n");
+      if (line->ltrim > 0) {
+        // mute the colour to indicate trimming
+        STR_append(&data, "MuteColour\n");
+        sprintf(buffer, "%d DrawTrimBg\n", line->ltrim);
+        STR_append(&data, "DrawTrimEdge\n");
+        STR_append(&data, buffer);
+      }
       for(row=0; row<mat->num_rows; row++) {               /* Over all positions */
+        if (row == line->ltrim && row != 0) {
+          // enable full colour
+          STR_append(&data, "DrawTrimEdge\n");
+          STR_append(&data, "RestoreColour\n");
+        } else if (row == (mat->num_rows - line->rtrim)) {
+          // mute the colour to indicate trimming
+          STR_append(&data, "MuteColour\n");
+          sprintf(buffer, "%d DrawTrimBg\n", line->rtrim);
+          STR_append(&data, buffer);
+        }
         sprintf(buffer, "(%d) startstack\n", row+1);
         STR_append(&data, buffer);
         LS_calc(row,line->snum,mat,line->alphabet,lstack,ssc); /* letter sizes in stack */
@@ -2154,6 +2220,10 @@ void EPS_exit(LP_PARAMS_T* params, FILE *fout) {
           STR_append(&data, buffer);
         }
         STR_append(&data, "endstack\n\n");
+      }
+      if (line->rtrim > 0 || line->ltrim == mat->num_rows) {
+        // enable full colour
+        STR_append(&data, "RestoreColour\n");
       }
       STR_append(&data, "EndLine\n");
     LS_free(lstack);
@@ -2335,19 +2405,22 @@ void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseud
   int            index;
   int            num_motifs;
   BOOLEAN_T      has_reverse_strand;
-  MOTIF_T        motifs[CL_MAX_MOTIFS];
+  ARRAYLST_T    *motifs;
   ARRAY_T*       background;
 
+
+  motifs = arraylst_create();
   // Read all motifs into an array.
-  read_meme_file(filename,
+  read_meme_file2(filename,
 		 NULL, // bg file name
 		 pseudocounts,
      REQUIRE_PSPM, //need PSPMs
-		 &num_motifs,
 		 motifs, 
 		 NULL,//motif occurrences, not used
 		 &has_reverse_strand,
 		 &background);
+
+  num_motifs = arraylst_size(motifs);
 
   /* global alphabet is set by read_meme_file */
   char *alphabet = get_alphabet(FALSE);
@@ -2358,13 +2431,13 @@ void CL_load_motifs(LP_PARAMS_T* params, char* mode, char *filename, float pseud
   if(index >= num_motifs)                       /* invalid motif index */
     CL_error("Invalid motif index: %d\n", index+1);
   else if(index >= 0)                           /* load specified motif */
-     CL_add_motif(params, &motifs[index], alphabet, 0, NULL);
+     CL_add_motif(params, (MOTIF_T*)arraylst_get(index, motifs), alphabet, 0, NULL);
   else
-    for(i=0; i<num_motifs; i++)                 /* load all motifs */
-      CL_add_motif(params, &motifs[i], alphabet, 0, NULL);
+    for(i=0; i < num_motifs; i++)                 /* load all motifs */
+      CL_add_motif(params, (MOTIF_T*)arraylst_get(i, motifs), alphabet, 0, NULL);
 
-  for(i=0; i<num_motifs; i++)                   /* free all loaded motifs */
-    free_motif(&motifs[i]);
+  /* free all loaded motifs */
+  free_motifs(motifs);
   free_array(background);                       /* not used, destroy! */
 }
 

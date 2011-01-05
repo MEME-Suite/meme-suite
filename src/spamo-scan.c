@@ -8,7 +8,21 @@
 
 #include <stdlib.h>
 
-static inline int best_in_region(PSSM_T *pssm, PSSM_T *pssm_rc, char *seq, int *regions, double score_threshold, int *hits, int hits_size) {
+/**************************************************************************
+ * Scans specified regions of a sequence with a PSSM and its reverse 
+ * complement and returns a single best match if it found a position that
+ * scores above the specified score threshold. If there were multiple 
+ * equally good matches then one is picked at random.
+ **************************************************************************/
+static inline int best_in_region(
+  PSSM_T *pssm,             // the motif score matrix
+  PSSM_T *pssm_rc,          // the revese complement motif score matrix
+  char *seq,                // the sequence to score
+  int *regions,             // the regions to scan
+  double score_threshold,   // the minimum score considered a hit
+  int *hits,                // the pre-allocated hits cache should be large enough to store a hit for every position
+  int hits_size             // the size of the pre-allocatted hits cache.
+) {
   int region_index, position_index, motif_offset, motif_length, region_end, alphabet_size, alph_index, success, hit_count;
   char c, *alphabet;
   double lo, lo_rc, best_lo;
@@ -98,7 +112,10 @@ static inline int best_in_region(PSSM_T *pssm, PSSM_T *pssm_rc, char *seq, int *
   return 0;
 }
 
-
+/**************************************************************************
+ * Scan all the sequences with the primary motif and store the best match
+ * for each in the sequence data structure.
+ **************************************************************************/
 void scan_spamo_primary(
   int margin, 
   double score_threshold, 
@@ -124,8 +141,8 @@ void scan_spamo_primary(
   copy_motif(motif, motif_rc);
   reverse_complement_motif(motif_rc);
   //convert the motif and the reverse complement into PSSMs
-  pssm =    build_motif_pssm(motif,    background, background, PSSM_RANGE, 0, FALSE);
-  pssm_rc = build_motif_pssm(motif_rc, background, background, PSSM_RANGE, 0, FALSE);
+  pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+  pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
   //scan each sequence
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);
@@ -146,7 +163,10 @@ void scan_spamo_primary(
   free(hits);
 }
 
-
+/**************************************************************************
+ * Scan all the sequences with the secondary motif and store the best match
+ * for each in matches list.
+ **************************************************************************/
 void scan_spamo_secondary(
   int margin, 
   double score_threshold,
@@ -175,8 +195,8 @@ void scan_spamo_secondary(
   copy_motif(motif, motif_rc);
   reverse_complement_motif(motif_rc);
   // convert the motif and the reverse complement into PSSMs
-  pssm =    build_motif_pssm(motif,    background, background, PSSM_RANGE, 0, FALSE);
-  pssm_rc = build_motif_pssm(motif_rc, background, background, PSSM_RANGE, 0, FALSE);
+  pssm =    build_motif_pssm(motif,    background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
+  pssm_rc = build_motif_pssm(motif_rc, background, background, NULL, 0, PSSM_RANGE, 0, FALSE);
   // scan all the sequences
   for (node = rbtree_first(sequences); node != NULL; node = rbtree_next(node)) {
     sequence = (SEQUENCE_T*)rbtree_value(node);

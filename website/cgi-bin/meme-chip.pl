@@ -100,7 +100,7 @@ href="../doc/meme-chip-tutorial.html">Tutorial</a></span>.
   my $format_doc = "../help_format.html";
   my $filename_doc = "../help_sequences.html#filename";
   my $paste_doc = "../help_sequences.html#actual-sequences";
-  my $sample_file = "../examples/sample-dna-Klf7.fa";
+  my $sample_file = "../examples/sample-dna-Klf1.fa";
   my $sample_alphabet = "DNA";
   my $address_verify = undef; #TODO why isn't this set anywhere?
   my $target = undef; #TODO investigate what this is for and why it isn't declared!!!!
@@ -510,6 +510,7 @@ sub submit_to_opal
   # Give user the verification form and email message
   my $verify = make_verification();
 
+  print "Content-Type: text/html\n\n";
   $utils->verify_opal_job($result, $address, $email_contact, $verify);
 
 } # submit_to_opal

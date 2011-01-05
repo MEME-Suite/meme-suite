@@ -26,7 +26,7 @@
               Javascript doesn't seem to be available on your browser.
             </noscript>
             <h1><a name="top">Installing MEME</a></h1>
-            <h1>(version 4.4.1 or later)</h1>
+            <h1>(version 4.6.0 or later)</h1>
 
             <h3>Table of Contents:</h3>
             <ul>
@@ -64,7 +64,7 @@
             <br /><span class="command">$ cd meme_VERSION</span>
             <br /><span class="command">$ ./configure --prefix=$home/meme --with-url=http://meme.nbcr.net/meme</span>
             </li>
-	    <li>Edit your shell configuration file to add
+            <li>Edit your shell configuration file to add
             <br /><span class="command">$home/meme/bin</span>
             to your shell's path.
             </li>
@@ -75,24 +75,24 @@
             </p>
             <ul>
             <li>
-	    This installs only the command-line versions of programs. Refer
-	    to <a href="#installingtar">Installing from a tarball</a> 
-	    if you wish to install your own MEME Suite Web Application as well.
+            This installs only the command-line versions of programs. Refer
+            to <a href="#installingtar">Installing from a tarball</a> 
+            if you wish to install your own MEME Suite Web Application as well.
             </li>
             <li>
-	    This will overwrite any previously existing 
+            This will overwrite any previously existing 
             <span class="command">$home/meme</span> directory
-	    you may have.  You can set the directory to something different in
-	    the <span class="command">configure</span> command using the 
+            you may have.  You can set the directory to something different in
+            the <span class="command">configure</span> command using the 
             <span class="command">--prefix</span> option.
             </li>
             <li>
             The HTML output of programs will contain buttons that send your
-	    data to 
+            data to 
             <span class="command">http://meme.nbcr.net</span>
             for additional processing when
-	    clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
-	    if you do not want this feature.
+            clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
+            if you do not want this feature.
             </li>
             </ul>
 
@@ -115,6 +115,15 @@
             <li>Perl (v.5.8.8 or higher) is needed to run some scripts. 
                 See <a href="http://www.perl.org">http://www.perl.org </a> for download 
                 and installation instructions.
+            </li>
+            <li>Python (v2.5.1 up to v2.7.x) is needed to run some scripts (including Dreme).
+                See <a href="http://www.python.org">http://www.python.org</a> for download
+                and installation instructions.
+            </li>
+            <li>Psyco, the Python Specializing Compiler, is highly recommended because it gives
+                2 - 3 times speedups for running Dreme. See 
+                <a href="http://sourceforge.net/projects/psyco/">http://sourceforge.net/projects/psyco/</a>
+                for download and installation instructions.
             </li>
             <li>Bourne compatible shell</li>
             <li>Make utility</li>
@@ -182,7 +191,7 @@
 
             <hr />
             <h2><a name="getting">Getting the source</a></h2>
-            <p>The current version of MEME is 4.4.1 and is available from <a
+            <p>The current version of MEME is 4.5.0 and is available from <a
             href="http://meme.nbcr.net/downloads/">http://meme.nbcr.net/downloads/</a>.</p>
 
             <p>
@@ -489,38 +498,38 @@
             The <a href="#directories">MEME Suite directories</a> 
             will be created  under <span class="command">$HOME</span>.
             The buttons and hyperlinks in the HTML output of the tools
-	    will not work if you use this command (unless you also install
-	    a MEME Suite web server on the same host).  This is safe (you
-	    won't be able to send your data over the internet accidentally),
-	    but not very useful.  However, if this is what you want the
-	    simplest command is:
+            will not work if you use this command (unless you also install
+            a MEME Suite web server on the same host).  This is safe (you
+            won't be able to send your data over the internet accidentally),
+            but not very useful.  However, if this is what you want the
+            simplest command is:
             </p>
 
             <p>
             <span class="command">$ ./configure</span>
             </p>
 
-	    <p>
-	    MEME Suite tool output files contain buttons that will send your results
-	    over the Internet when clicked. This is a very useful and powerful feature
-	    of the MEME Suite tools. 
+            <p>
+            MEME Suite tool output files contain buttons that will send your results
+            over the Internet when clicked. This is a very useful and powerful feature
+            of the MEME Suite tools. 
             If you want the buttons and hyperlinks in the HTML output of the tools
             to access the MEME Suite web server at <a href="http://meme.nbcr.net/meme">NBCR</a>,
-	    the simplest configuration command is</p>
+            the simplest configuration command is</p>
 
             <p>
-	    <b>
+            <b>
             <span class="command">$ ./configure --with-url="http://meme.nbcr.net/meme"</span>
-	    </b>
+            </b>
             </p>
 
             <p>The installation root directory can be specified using
             the parameter <span class="command">prefix</span>.
             For example,
             <p>
-	    <b>
+            <b>
             <span class="command">$ ./configure --prefix=your-install-path --with-url="http://meme.nbcr.net/meme"</span>
-	    </b>
+            </b>
             </p>
             <p>
             This will install only the command-line versions of the MEME Suite tools 
@@ -1157,90 +1166,90 @@
 
             <h2><a name="fasta_db.csv">Installing sequence databases</a></h2>
             <p>
-	    If you have installed MEME Suite web site
+            If you have installed MEME Suite web site
             (using the <span class="command">--enable-web</span>
-	    option in the <span class="command">./configure</span> command),
+            option in the <span class="command">./configure</span> command),
             you may optionally define a collection of sequence databases.
             This will define what sequence databases the associated MEME Suite web services
-	    will maintain and allow users to search.  <b>If you do not do this,
-	    you will not be able to use the sequence search tools on your website.</b>
+            will maintain and allow users to search.  <b>If you do not do this,
+            you will not be able to use the sequence search tools on your website.</b>
             </p>
-	    <ol>
-	    <li>
-	    Firstly, you must create the list of sequence databases on the <b>web site</b>
-	    using the commands:
-	    <p>
+            <ol>
+            <li>
+            Firstly, you must create the list of sequence databases on the <b>web site</b>
+            using the commands:
+            <p>
             <span class="command">
-	    <br>$ cd etc
+            <br>$ cd etc
             <br>$ get_db_csv -db GENBANK -class Bacteria &gt; db_genbank_bacteria.csv
-	    <br>$ get_db_csv -db GENBANK -class Fungi &gt; db_genbank_fungi.csv
-	    <br>$ get_db_csv -db ENSEMBL &gt; db_ensembl.csv
-	    <br>$ get_db_csv -db ENSEMBL_ABINITIO &gt; db_ensembl_abinitio.csv
-	    <br>$ get_db_csv -db UPSTREAM &gt; db_upstream.csv
+            <br>$ get_db_csv -db GENBANK -class Fungi &gt; db_genbank_fungi.csv
+            <br>$ get_db_csv -db ENSEMBL &gt; db_ensembl.csv
+            <br>$ get_db_csv -db ENSEMBL_ABINITIO &gt; db_ensembl_abinitio.csv
+            <br>$ get_db_csv -db UPSTREAM &gt; db_upstream.csv
             <br>$ cat db_general.csv db_other_genomes.csv db_ensembl.csv db_ensembl_abinitio.csv db_genbank_fungi.csv db_genbank_bacteria.csv db_upstream.csv &gt; fasta_db.csv
             <br>$ make install 
             </span>
             <br><br><b>You should rerun the above commands periodically in order to have the latest
-		list of available sequence databases.</b>
+                list of available sequence databases.</b>
             <br><br>You can also edit the 
             <span class="command">fasta_db.csv</span>
             file to add or remove sequence databases.  (Place a "#" in the first position
-	    of a line to remove a sequence database.)
-	    Alternatively, you can create your own 
+            of a line to remove a sequence database.)
+            Alternatively, you can create your own 
             <span class="command"> fasta_db.csv </span> by hand using 
             a spreadsheet program.  The meaning of each column is given
-	    in the first line of each of the <span class="command">db_*.csv</span>
+            in the first line of each of the <span class="command">db_*.csv</span>
             files included in the distribution.
             </p>
-	    </li>
+            </li>
 
-	    <li>
-	    Next you must
+            <li>
+            Next you must
             update (download) the sequence databases on the MEME Suite <b>web services</b>
             host (where you installed the web services using 
             the <span class="command">--enable-webservice</span>
-	    option in the <span class="command">./configure</span> command).
+            option in the <span class="command">./configure</span> command).
 
             <p>
             The possible commands to update the sequence databases are:
             <span class="command">
-	    <br>$ update_db &gt; dblog.txt
+            <br>$ update_db &gt; dblog.txt
             <br>$ update_db -upstream &gt; dblog.txt
             <br>$ update_db -upstream -noclobber &gt; dblog.txt
             </span>
-	    <br>These commands update, respectively,
-	    1) all sequence databases that do not end with the suffix '_upstream'; 
+            <br>These commands update, respectively,
+            1) all sequence databases that do not end with the suffix '_upstream'; 
             or 2) all sequence databases including '_upstream' ones;
-	    or 3) all sequence databases plus '_upstream' ones that have not yet been downloaded.
+            or 3) all sequence databases plus '_upstream' ones that have not yet been downloaded.
             Note that to use '-upstream' you must create the link
-	    'your-install-path/lib/perl/RSATWS'.  This link should point to
-	    the <span class="command">RSATWS</span> perl module library 
-	    available from <a href="http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz">
-	    http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz</a>.
+            'your-install-path/lib/perl/RSATWS'.  This link should point to
+            the <span class="command">RSATWS</span> perl module library 
+            available from <a href="http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz">
+            http://rsat.scmbb.ulb.ac.be/rsat/web_services/RSATWS.tar.gz</a>.
             </p>
 
             <p>
             The resulting files in the <span class="command">db/</span> directory may be many gigabytes,
-	    depending on the contents of the 
+            depending on the contents of the 
             <span class="command">fasta_db.csv</span>
-	    file <b>on the web site host</b> (not the one on the <b>web services host</b>).
+            file <b>on the web site host</b> (not the one on the <b>web services host</b>).
             It can take time to download all the sequence databases, and the connections to some
             sites from which files are downloaded may be not always available. 
             Check the output of the script (dblog.txt) for error messages.  
             If there are errors, 
             the command to install the sequence databases will need to be repeated.
             The script will skip downloading 'normal' sequence databases that are current with the 
-	    database source, and 'upstream' sequence databases that have already been
-	    downloaded if '-upstream -noclobber' is specified. 
-	    </p>
-	   
-	    <p>
-	    In order to keep the sequence databases current, you can place one of
-	    the above 'update_db' commands
-	    in a <span class="command">chron</span> job that runs at regular intervals.
-	    </p>
+            database source, and 'upstream' sequence databases that have already been
+            downloaded if '-upstream -noclobber' is specified. 
+            </p>
+           
+            <p>
+            In order to keep the sequence databases current, you can place one of
+            the above 'update_db' commands
+            in a <span class="command">chron</span> job that runs at regular intervals.
+            </p>
 
-	    </li>
+            </li>
             </ol>
 
             <p>[<a href="#top"> Top </a>]</p>
@@ -1258,15 +1267,15 @@
                 <span class="command">gomo_databases/gomo_db.csv</span> 
                 to the source 
                 <span class="command">etc</span> 
-		directory and proceed though 
-		the normal installation steps until you have run:<br /> 
-		<span class="command">make install</span><br />
-		If you have already done this step just run "<span class="command">make install</span>" again.</li>
-		<li>Move the extracted databases folder (or create a soft link) into the installed 
+                directory and proceed though 
+                the normal installation steps until you have run:<br /> 
+                <span class="command">make install</span><br />
+                If you have already done this step just run "<span class="command">make install</span>" again.</li>
+                <li>Move the extracted databases folder (or create a soft link) into the installed 
                 <span class="command">db/</span> 
-		directory ensuring that the folder (or soft link) in the 
+                directory ensuring that the folder (or soft link) in the 
                 <span class="command">db/</span> 
-		directory is named 
+                directory is named 
                 <span class="command">gomo_databases</span>. 
             </li>
             </ol>
@@ -1285,31 +1294,31 @@
                 <span class="command">motif_databases/motif_db.csv</span> 
                 to the source 
                 <span class="command">etc</span> 
-		directory and proceed though 
-		the normal installation steps until you have run:<br /> 
-		<span class="command">make install</span><br />
-		If you have already done this step just run "<span class="command">make install</span>" again.</li>
-		<li>Move the extracted databases folder (or create a soft link) into the installed 
+                directory and proceed though 
+                the normal installation steps until you have run:<br /> 
+                <span class="command">make install</span><br />
+                If you have already done this step just run "<span class="command">make install</span>" again.</li>
+                <li>Move the extracted databases folder (or create a soft link) into the installed 
                 <span class="command">db/</span> 
-		directory ensuring that the folder (or soft link) in the 
+                directory ensuring that the folder (or soft link) in the 
                 <span class="command">db/</span> 
-		directory is named 
+                directory is named 
                 <span class="command">motif_databases</span>. 
               </li>
             </ol>
             <p> <b>Note:</b>Due to copyright restrictions, some motif databases
-		may be absent from the file you downloaded in step 1.  You may
-		"comment out" the line in the 
-		<span class="command">gomo_databases/motif_db.csv</span> file
-		for a missing database by adding a "#" in front of the line
-		for that databases using a text editor.  This will inactivate
-		that motif database.
-		Alternatively, if you own a license for a missing database,
-		you can convert the database to MEME format using a command-line script provided
-		with the MEME Suite.  These scripts are documented under
-		<a href="overview.html#motif_conversion">"motif database conversion utilities"</a>, and have
-		names that begin with the motif database name and end with 
-		<span class="command">2meme</span>.
+                may be absent from the file you downloaded in step 1.  You may
+                "comment out" the line in the 
+                <span class="command">gomo_databases/motif_db.csv</span> file
+                for a missing database by adding a "#" in front of the line
+                for that databases using a text editor.  This will inactivate
+                that motif database.
+                Alternatively, if you own a license for a missing database,
+                you can convert the database to MEME format using a command-line script provided
+                with the MEME Suite.  These scripts are documented under
+                <a href="overview.html#motif_conversion">"motif database conversion utilities"</a>, and have
+                names that begin with the motif database name and end with 
+                <span class="command">2meme</span>.
             </p>
             <p>[<a href="#top"> Top </a>]</p>
 
@@ -1318,7 +1327,7 @@
 
             <ol>
             </li>
-	    </ol>
+            </ol>
 
             <p>[<a href="#top"> Top </a>]</p>
 

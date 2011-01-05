@@ -100,6 +100,14 @@ void add_reverse_complements
 void add_reverse_complements2
   (ARRAYLST_T* motifs);
 
+/***********************************************************************
+ * Sets the trim boundaries for all the motifs by scanning inward until 
+ * a position with an information content larger or equal to the 
+ * threshold is encountered.
+ ***********************************************************************/
+void trim_motifs_by_bit_threshold
+  (ARRAYLST_T* motifs, double threshold_bits);
+
 /*************************************************************************
  * Setup motif-to-motif occurrence and spacer length frequency
  * transition matrices in a naive fashion, without taking into account

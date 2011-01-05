@@ -15,7 +15,7 @@ use File::Temp qw(tempdir);
 use HTML::Template;
 use List::Util qw(sum);
 
-use CatList qw(open_entries_iterator load_entry :index_constants);
+use CatList qw(open_entries_iterator load_entry DB_ROOT DB_NAME);
 use MotifUtils qw(seq_to_intern matrix_to_intern intern_to_iupac intern_to_meme motif_id motif_width);
 use MemeWebUtils qw(getnum valid_meme_version add_status_msg update_status);
 use OpalServices;
@@ -302,6 +302,9 @@ sub submit_to_opal {
   push(@infilelist, InputFileType->new("submit_time_file", `date -u '+%d/%m/%y %H:%M:%S'`));
   # Add file objects to request
   $req->setInputFile(@infilelist);
+
+  # output HTTP header
+  print $q->header('text/html');
 
   # Submit the request to OPAL
   my $result = $service->launchJob($req);

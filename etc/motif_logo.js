@@ -210,7 +210,9 @@
     //======================================================================
     // start Pspm object
     //======================================================================
-    function Pspm(pssm, name) {
+    function Pspm(pssm, name, ltrim, rtrim) {
+      if (ltrim === undefined) ltrim = 0;
+      if (rtrim === undefined) rtrim = 0;
       //variable prototype
       this.alph_length = 0;
       this.motif_length = 0;
@@ -218,6 +220,8 @@
       this.name = (typeof name == "string" ? name : "");
       this.nsites = 0;
       this.evalue = 0;
+      this.ltrim = ltrim;
+      this.rtrim = rtrim;
       //function prototype
       this.copy = Pspm_copy;
       this.reverse_complement = Pspm_reverse_complement;
@@ -225,6 +229,8 @@
       this.get_stack_ic = Pspm_get_stack_ic;
       this.get_motif_length = Pspm_get_motif_length;
       this.get_alph_length = Pspm_get_alph_length;
+      this.get_left_trim = Pspm_get_left_trim;
+      this.get_right_trim = Pspm_get_right_trim;
       this.toString = Pspm_to_string;
       //construct
       var pspm_header = /letter-probability matrix:\s+alength=\s+(\d+)\s+w=\s+(\d+)(\s+nsites=\s+(\S+))?(\s+E=\s+(\S+))?\s*/;
@@ -292,6 +298,11 @@
       //so far only a shallow copy, need to copy everything
       clone.alph_length = (0+this.alph_length);
       clone.motif_length = (0+this.motif_length);
+      clone.name = (""+this.name);
+      clone.nsites = (0+this.nsites);
+      clone.evalue = (0+this.evalue);
+      clone.ltrim = (0+this.ltrim);
+      clone.rtrim = (0+this.rtrim);
       clone.pspm = new Array(this.motif_length);
       for (row = 0; row < this.motif_length; row++) {
         clone.pspm[row] = new Array(this.alph_length);
@@ -335,6 +346,10 @@
         row[c_index] = row[g_index];
         row[g_index] = temp;
       }
+      //swap triming
+      var temp_trim = this.ltrim;
+      this.ltrim = this.rtrim;
+      this.rtrim = temp_trim;
       //note that ambigs are ignored because they don't effect motifs
       return this; //allow function chaining...
     }
@@ -388,6 +403,14 @@
 
     function Pspm_get_alph_length() {
       return this.alph_length;
+    }
+
+    function Pspm_get_left_trim() {
+      return this.ltrim;
+    }
+
+    function Pspm_get_right_trim() {
+      return this.rtrim;
     }
 
     function Pspm_to_string() {
@@ -911,6 +934,62 @@
         pos = pos - sym_height;
       }
     }
+    
+    function draw_dashed_line(ctx, pattern, start, x1, y1, x2, y2) {
+        var x, y, len, i;
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var tlen = Math.pow(dx*dx + dy*dy, 0.5);
+        var theta = Math.atan2(dy,dx);
+        var mulx = Math.cos(theta);
+        var muly = Math.sin(theta);
+        var lx = [];
+        var ly = [];
+        for (i = 0; i < pattern; ++i) {
+          lx.push(pattern[i] * mulx);
+          ly.push(pattern[i] * muly);
+        }
+        i = start;
+        x = x1;
+        y = y1;
+        len = 0;
+        ctx.beginPath();
+        while (len + pattern[i] < tlen) {
+          ctx.moveTo(x, y);
+          x += lx[i];
+          y += ly[i];
+          ctx.lineTo(x, y);
+          len += pattern[i];
+          i = (i + 1) % pattern.length;
+          x += lx[i];
+          y += ly[i];
+          len += pattern[i];
+          i = (i + 1) % pattern.length;
+        }
+        if (len < tlen) {
+          ctx.moveTo(x, y);
+          x += mulx * (tlen - len);
+          y += muly * (tlen - len);
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+    }
+
+    function draw_trim_background(ctx, metrics, pspm, offset) {
+      var lwidth = metrics.stack_width * pspm.get_left_trim();
+      var rwidth = metrics.stack_width * pspm.get_right_trim();
+      var mwidth = metrics.stack_width * pspm.get_motif_length();
+      var rstart = mwidth - rwidth;
+      ctx.save();//s8
+      ctx.translate(offset * metrics.stack_width, 0);
+      ctx.fillStyle = "rgb(240, 240, 240)";
+      if (pspm.get_left_trim() > 0) ctx.fillRect(0, 0, lwidth, metrics.stack_height);
+      if (pspm.get_right_trim() > 0) ctx.fillRect(rstart, 0, rwidth, metrics.stack_height);
+      ctx.fillStyle = "rgb(51, 51, 51)";
+      if (pspm.get_left_trim() > 0) draw_dashed_line(ctx, [3], 0, lwidth-0.5, 0, lwidth-0.5,  metrics.stack_height);
+      if (pspm.get_right_trim() > 0) draw_dashed_line(ctx, [3], 0, rstart+0.5, 0, rstart+0.5,  metrics.stack_height);
+      ctx.restore();//s8
+    }
 
     function draw_logo_on_canvas(logo, canvas, show_names, scale) {
       var draw_name = (typeof show_names == "boolean" ? show_names : (logo.get_rows() > 1));
@@ -964,6 +1043,10 @@
         //translate across past the scale
         ctx.translate(metrics.y_label_height + metrics.y_label_spacer + 
             metrics.y_num_width + metrics.y_tic_width, 0);
+        //draw the trimming background
+        if (pspm.get_left_trim() > 0 || pspm.get_right_trim() > 0) {
+          draw_trim_background(ctx, metrics, pspm, offset);
+        }
         //draw letters
         ctx.translate(0, metrics.y_num_height / 2);
         for (var col_index = 0; col_index < logo.get_columns(); col_index++) {

@@ -1193,7 +1193,11 @@
               </xsl:if>
               top_label += ") ";
             </xsl:if>
-            top_label += "Motif " + o.hit.motif.name;
+            if (o.hit.motif.name.match(/^\d+$/)) {
+              top_label += "Motif " + o.hit.motif.name;
+            } else {
+              top_label += o.hit.motif.name;
+            }
             var div_top_label = document.createElement('div');
             div_top_label.className = "sequence_label sequence_label_top";
             div_top_label.style.width = "" + top_label.length + "em";
@@ -1373,7 +1377,7 @@
               <xsl:text> was</xsl:text>
             </xsl:otherwise>
           </xsl:choose>
-          <xsl:text> supplied to mast.</xsl:text>
+          <xsl:text> supplied to MAST.</xsl:text>
         </p>
         <table class="padded-table" border="0" >
           <col />
@@ -1410,7 +1414,7 @@
       <a name="motifs" />
       <h4>Motifs <a href="#motifs_doc" class="help"><div class="help"/></a></h4>
       <div class="pad">
-        <p>The following motifs were supplied to mast from &quot;<xsl:value-of select="/mast/motifs/@name" />&quot; last modified on <xsl:value-of 
+        <p>The following motifs were supplied to MAST from &quot;<xsl:value-of select="/mast/motifs/@name" />&quot; last modified on <xsl:value-of 
             select="/mast/motifs/@last_mod_date"/>.
           <xsl:if test="count(/mast/motifs/motif[@bad = 'y']) &gt; 0">
             <xsl:choose>
@@ -1467,7 +1471,12 @@
                 </xsl:otherwise>
               </xsl:choose>
               <xsl:for-each select="/mast/motifs/motif">
-                <th>Motif <xsl:value-of select="@name" /></th>
+                <th>
+                  <xsl:if test="number(@name) = NaN">
+                    <xsl:text>Motif </xsl:text>
+                  </xsl:if>
+                  <xsl:value-of select="@name" />
+                </th>
               </xsl:for-each>
             </tr>
           </thead>
@@ -2060,7 +2069,7 @@
           <xsl:text>&newline;</xsl:text>
           <xsl:for-each select="seg"> 
             <xsl:value-of select="@start"/><xsl:text>&tab;</xsl:text>
-            <xsl:value-of select="translate(data, ' &newline;&tab;', '')" />
+            <xsl:value-of select="translate(data, ' &#10;&#9;', '')" />
             <xsl:text>&newline;</xsl:text>
           </xsl:for-each>
         </xsl:variable>

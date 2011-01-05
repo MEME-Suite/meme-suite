@@ -43,6 +43,8 @@ typedef struct
   MATRIX_T* mat;      /* PWM of the logo */
   char*     alphabet; /* Alphabet used by the PWM */
   int       snum;     /* Number of samples the PWM is derived from. Can be 0 */
+  int       ltrim;    /* Number of positions from the left to display trimmed */
+  int       rtrim;   /* Number of positions from the right to display trimmed */
   int       shift;    /* horizontal shift of a logo line */
   char*     label;    /* label for the logo line */
 } LP_LINE_T;
@@ -294,8 +296,8 @@ void LP_free(LP_PARAMS_T* params);
 
 /*.......................................................................*/
 
-void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
-             int shift, char* label);
+void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
+             int rtrim, char* alphabet, int shift, char* label);
 /*
   Description   : Adds an additional line to the logo.
 
@@ -305,6 +307,8 @@ void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
                   to the size of the alphabet.
     snum        : Number of samples the PWM was derived from. Can be 0 and is
                   only used to calc. a small sample correction and error bars.
+    ltrim       : Number of positions from the left to display trimmed.
+    rtrim       : Number of positions from the right to display trimmed.
     alphabet    : Alphabet used by the PWM.
                   Must match with the type of the logo (see EPS_init()).
     shift       : Shifting of the logo. Can be negative.
@@ -315,9 +319,9 @@ void LP_add_line(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
 
   Example       :
     LP_PARAMS_T* params = LP_create();
-      LP_add_line(params, mat1, 0, "ACTG", 0, NULL);
-      LP_add_line(params, mat2, 0, "ACTG", 0, "Query");
-      LP_add_line(params, mat3, 0, "ACTG", 1, "Target");
+      LP_add_line(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
+      LP_add_line(params, mat2, 0, 0, 0, "ACTG", 0, "Query");
+      LP_add_line(params, mat3, 0, 0, 0, "ACTG", 1, "Target");
     LP_free(params);
 */
 
@@ -1170,8 +1174,8 @@ void SVG_init(LP_PARAMS_T* params, char* type);
 
 /*.......................................................................*/
 
-void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
-             int shift, char* label);
+void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
+             int rtrim, char* alphabet, int shift, char* label);
 /*
   Description   : Adds a PWM and therefore an additional line to the logo.
                   SVG_init() must have been called at some stage.
@@ -1184,6 +1188,8 @@ void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
                   to the size of the alphabet.
     snum        : Number of samples the PWM was derived from. Can be 0 and is
                   only used to calc. a small sample correction and error bars.
+    ltrim       : Number of positions to display trimmed from the left.
+    rtrim       : Number of positions to display trimmed from the right.
     alphabet    : Alphabet used by the PWM.
                   Must match with the type of the logo (see SVG_init()).
     shift       : Shifting of the logo. Can be negative.
@@ -1194,9 +1200,9 @@ void SVG_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
 
   Example       :
     SVG_init(params, "NA");
-      SVG_add(params, mat1, 0, "ACTG", 0, NULL);
-      SVG_add(params, mat2, 0, "ACTG", 0, "label");
-      SVG_add(params, mat3, 1, "ACTG", 2, NULL);
+      SVG_add(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
+      SVG_add(params, mat2, 0, 0, 0, "ACTG", 0, "label");
+      SVG_add(params, mat3, 1, 0, 0, "ACTG", 2, NULL);
     SVG_exit(params, fout);
 */
 
@@ -1214,7 +1220,7 @@ void SVG_exit(LP_PARAMS_T* params, FILE* fout);
   Example       :
     FILE* fout = F_open("output.eps", "w");
       SVG_init(params, "NA");
-        SVG_add(params, mat1, 0, "ACTG", 0, NULL);
+        SVG_add(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
       SVG_exit(params, fout);
     F_close(fout);
 */
@@ -1336,8 +1342,8 @@ void EPS_init(LP_PARAMS_T* params, char* type);
 
 /*.......................................................................*/
 
-void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
-             int shift, char* label);
+void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, int ltrim, 
+             int rtrim, char* alphabet, int shift, char* label);
 /*
   Description   : Adds a PWM and therefore an additional line to the logo.
                   EPS_init() must have been called at some stage.
@@ -1350,6 +1356,8 @@ void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
                   to the size of the alphabet.
     snum        : Number of samples the PWM was derived from. Can be 0 and is
                   only used to calc. a small sample correction and error bars.
+    ltrim       : Number of positions to display trimmed from the left.
+    rtrim       : Number of positions to display trimmed from the right.
     alphabet    : Alphabet used by the PWM.
                   Must match with the type of the logo (see EPS_init()).
     shift       : Shifting of the logo. Can be negative.
@@ -1360,9 +1368,9 @@ void EPS_add(LP_PARAMS_T* params, MATRIX_T* mat, int snum, char* alphabet,
 
   Example       :
     EPS_init(params, "NA");
-      EPS_add(params, mat1, 0, "ACTG", 0, NULL);
-      EPS_add(params, mat2, 0, "ACTG", 0, "Query");
-      EPS_add(params, mat3, 0, "ACTG", 1, "Target");
+      EPS_add(params, mat1, 0, 0, 0, "ACTG", 0, NULL);
+      EPS_add(params, mat2, 0, 0, 0, "ACTG", 0, "Query");
+      EPS_add(params, mat3, 0, 0, 0, "ACTG", 1, "Target");
     EPS_exit(params, fout);
 */
 
@@ -1414,7 +1422,7 @@ void EPS_exit(LP_PARAMS_T* params, FILE* fout);
   Example       :
     FILE* fout = F_open("output.eps", "w");
       EPS_init(params, "NA");
-        EPS_add(params, mat, 0, "ACTG", 0, NULL);
+        EPS_add(params, mat, 0, 0, 0, "ACTG", 0, NULL);
       EPS_exit(params, fout);
     F_close(fout);
 */

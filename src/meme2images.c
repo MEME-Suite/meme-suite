@@ -5,6 +5,7 @@
 #include "matrix.h"
 #include "alphabet.h"
 #include "array.h"
+#include "array-list.h"
 #include "config.h"
 #include "motif.h"
 #include "ceqlogo.h"
@@ -41,16 +42,15 @@ void copy_and_sanatise_name(char *target, char *source, int max_len) {
 }
 
 void generate_ceq_logos(char *meme_path, char *output_dir) {
-  int i, num_motifs, dir_len, prefix_len, path_len;
+  int i, dir_len, prefix_len, path_len;
   ARRAY_T *background;
   BOOLEAN_T has_reverse_strand;
   char *path, *alphabet;
   double logo_height, logo_width;
-  /* this is a strange way to do this, 
-   * but meme-io forces me to preallocate 
-   * the number of motifs I want, even 
-   * when I have no idea how many there are! */
-  MOTIF_T motifs[MAX_MOTIFS];  
+  ARRAYLST_T *motifs;
+  MOTIF_T *motif;
+
+  motifs = arraylst_create();
 
   logo_height = LOGOHEIGHT;
   //make the path
@@ -66,11 +66,10 @@ void generate_ceq_logos(char *meme_path, char *output_dir) {
   strncpy(path+dir_len, LOGO_PREFIX, path_len - dir_len);
 
   // Read all motifs into an array.
-  read_meme_file(meme_path,
+  read_meme_file2(meme_path,
 		 NULL, // bg file name
 		 DEFAULT_PSEUDOCOUNTS,
      REQUIRE_PSPM,
-		 &num_motifs,
 		 motifs, 
 		 NULL,//motif occurrences
 		 &has_reverse_strand,
@@ -84,11 +83,13 @@ void generate_ceq_logos(char *meme_path, char *output_dir) {
     exit(1);
   }
 
-  for(i = 0; i < num_motifs; i++) {
-    logo_width = motifs[i].length <= MAXLOGOWIDTH ? motifs[i].length : MAXLOGOWIDTH;
-    copy_and_sanatise_name(path+(dir_len+prefix_len), motifs[i].id, path_len - (dir_len + prefix_len)); 
+  for(i = 0; i < arraylst_size(motifs); i++) {
+    motif = (MOTIF_T*)arraylst_get(i, motifs);
+    logo_width = get_motif_length(motif);
+    if (logo_width > MAXLOGOWIDTH) logo_width = MAXLOGOWIDTH;
+    copy_and_sanatise_name(path+(dir_len+prefix_len), get_motif_id(motif), path_len - (dir_len + prefix_len)); 
     CL_create2(
-      &(motifs[i]), 			// motif
+      motif, 			        // motif
       "", 			          // no title 
       NULL, 			        // no second motif
       "", 			          // no x-axis label
@@ -102,9 +103,7 @@ void generate_ceq_logos(char *meme_path, char *output_dir) {
       "MEME (no SSC)"		  // program name
     );
   }
-  for(i=0; i<num_motifs; i++) { // free all loaded motifs
-    free_motif(&motifs[i]);
-  }
+  free_motifs(motifs);
   free_array(background); // not used 
   free(path);
 }
