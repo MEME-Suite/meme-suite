@@ -27,6 +27,9 @@
       /* set alternating row colours (note uses css3 feature nth-child so may not work many places) */
       div.sp_scroll table>tbody tr, div.sp_fixed table>tbody tr {height: auto; background: #ccccee;}
       div.sp_scroll table>tbody tr:nth-child(odd), div.sp_fixed table>tbody tr:nth-child(odd) {background: #eeeeee;}
+      /* check box scrolling */
+      div.ck_scroll {width: 99%; height: 120px; overflow: auto; margin: 0 auto; margin:1px;}
+      div.ck_fixed {width: 99%; margin: 0 auto; margin:1px;}
       /* set column alignment */
       td.sp_gap, td.sp_count {text-align:right;}
       td.sp_gap {padding-right: 0.5em;}

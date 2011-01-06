@@ -770,7 +770,8 @@ static void read_pssm(
       a_motif->id,
       a_motif->evalue);
   }
-
+  //ensure it is initialized
+  a_motif->scores = NULL;
   //Does the caller actually want the pssm?
   if (!(loading_mode & WANT_PSSM)) return;
 

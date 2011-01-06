@@ -116,6 +116,8 @@ typedef struct SPAMO_OPTIONS {
   // CISML files containing the results of pre-scanning the sequences
   // with the secondary meme files
   ARRAYLST_T *secondary_cismls;
+  //DEVELOPER ONLY OPTIONS
+  BOOLEAN_T output_peak_sets;
 } SPAMO_OPTIONS_T;
 
 /**************************************************************************
@@ -174,7 +176,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -joint <fract>   fraction of sites making up the most significant\n"
     "                     spacing that must be in both sets for the less\n"
     "                     significant motif to be considered redundant;\n "
-    "                     default: 0.7\n"
+    "                     default: 0.5\n"
     "    -pseudo <count>  pseudocount added to loaded motifs;\n"
     "                     default: 0.1\n"
     "    -bgfile <file>   file containing background frequency information\n"
@@ -226,6 +228,7 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
 #define PRIMARY_INDEX 504
 #define PSEUDOCOUNT 505
 #define BACKGROUND 506
+#define DEV_PEAKS 507
 
 /**************************************************************************
  * Checks the consistency of arguments and loads them into the options 
@@ -261,6 +264,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
     {"exclude", required_argument, NULL, 'x'},
     {"help", no_argument, NULL, 'h'},
     {"verbosity", required_argument, NULL, 'v'},
+    {"zpeaks", no_argument, NULL, DEV_PEAKS},
     {NULL, 0, NULL, 0} //boundary indicator
   };
 
@@ -282,7 +286,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   options->score_threshold = 7;
   options->pvalue_cutoff = 0.05;
   options->overlap = 2;
-  options->joint = 0.7;
+  options->joint = 0.5;
   options->primary_name = NULL;
   options->primary_index = 0;
   options->keep_primary = FALSE;
@@ -296,7 +300,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
   //meme file loading defaults (same as FIMO)
   options->pseudocount = 0.1;
   options->bg_filename = NULL;
-
+  
+  // developer options
+  options->output_peak_sets = FALSE;
 
   // parse optional arguments
   while (1) {
@@ -383,6 +389,9 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
         if (verbosity < 1 || verbosity > 5) {
           usage(options, "Verbosity must be between 1 and 5 inclusive. Got \"%s\".", optarg);
         }
+        break;
+      case DEV_PEAKS:
+        options->output_peak_sets = TRUE;
         break;
       case '?':           //unrecognised or ambiguous argument
         bad_argument = TRUE;
@@ -919,55 +928,69 @@ int calculate_bin_max(LINKLST_T* sorted_secondary_motifs) {
 }
 
 /**************************************************************************
+ * Calculate the maximum overlap of the two best peaks
+ **************************************************************************/
+static inline int peak_overlap(int bin_size, SECONDARY_MOTIF_T *smot1, SECONDARY_MOTIF_T *smot2) {
+  int mot1_closest, mot1_furthest, mot2_closest, mot2_furthest, overlap;
+
+  mot1_closest = smot1->sigs->bin * bin_size + 1;
+  mot1_furthest = (smot1->sigs->bin + 1) * bin_size + get_motif_trimmed_length(smot1->motif) - 1;
+
+  mot2_closest = smot2->sigs->bin * bin_size + 1;
+  mot2_furthest = (smot2->sigs->bin + 1) * bin_size + get_motif_trimmed_length(smot2->motif) - 1;
+
+  //check for overlap
+  if (mot1_furthest < mot2_closest) return FALSE; //no overlap
+  if (mot2_furthest < mot1_closest) return FALSE; //no overlap
+
+  if (mot1_closest < mot2_closest) {
+    overlap = mot1_furthest - mot2_closest + 1;
+  } else {
+    overlap = mot2_furthest - mot1_closest + 1;
+  }
+  return overlap;
+}
+
+/**************************************************************************
+ * Count the intersection of two sorted sets of numbers.
+ **************************************************************************/
+static inline int set_intersect_count(int *list1, int count1, int *list2, int count2) {
+  int same = 0;
+  while (count1 > 0 && count2 > 0) {
+    if (*list1 == *list2) {
+      ++same;
+      ++list1;
+      --count1;
+      ++list2;
+      --count2;
+    } else if (*list1 < *list2) {
+      ++list1;
+      --count1;
+    } else {
+      ++list2;
+      --count2;
+    }
+  }
+  return same;
+}
+
+/**************************************************************************
  * Determines if a motif has a result set so similar that it should be
  * declared redundant.
  **************************************************************************/
 int is_redundant(SPAMO_OPTIONS_T *options, SECONDARY_MOTIF_T *best, SECONDARY_MOTIF_T *other) {
-  int *seq1, *seq2, seq1c, seq2c, same, seq1_closest, seq1_furtherest, seq2_closest, seq2_furtherest, overlap, joint, i;
+  int same, overlap, i;
+  double joint;
   //calculate the overlap
   //check that they're on the same side
   if (SIDE(best->sigs->quad) != SIDE(other->sigs->quad)) return FALSE;//different side
 
-  seq1_closest = best->sigs->bin * options->bin + 1;
-  seq1_furtherest = (best->sigs->bin + 1) * options->bin + get_motif_trimmed_length(best->motif) - 1;
-
-  seq2_closest = other->sigs->bin * options->bin + 1;
-  seq2_furtherest = (other->sigs->bin + 1) * options->bin + get_motif_trimmed_length(other->motif) - 1;
-
-  //check for overlap
-  if (seq1_furtherest < seq2_closest) return FALSE; //no overlap
-  if (seq2_furtherest < seq1_closest) return FALSE; //no overlap
-
-  if (seq1_closest < seq2_closest) {
-    overlap = seq1_furtherest - seq2_closest + 1;
-  } else {
-    overlap = seq2_furtherest - seq1_closest + 1;
-  }
-
   //check that the overlap is large enough
+  overlap = peak_overlap(options->bin, best, other);
   if (overlap < options->overlap) return FALSE;
 
   //check that the sequence set is similar enough
-  seq1 = best->seqs;
-  seq1c = best->seq_count;
-  seq2 = other->seqs;
-  seq2c = other->seq_count;
-  same = 0;
-  while (seq1c > 0 && seq2c > 0) {
-    if (*seq1 == *seq2) {
-      ++same;
-      ++seq1;
-      --seq1c;
-      ++seq2;
-      --seq2c;
-    } else if (*seq1 < *seq2) {
-      ++seq1;
-      --seq1c;
-    } else {
-      ++seq2;
-      --seq2c;
-    }
-  }
+  same = set_intersect_count(best->seqs, best->seq_count, other->seqs, other->seq_count);
   if (best->seq_count < other->seq_count) {
     joint = (double)same / best->seq_count;
   } else {
@@ -999,6 +1022,52 @@ void group_secondary_motifs(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondar
     }
     linklst_set(group, best_node);
   }
+}
+
+
+/**************************************************************************
+ * Debugging
+ * Outputs a grid of similarity information. Currently not finished...
+ **************************************************************************/
+void output_similarity_grid(SPAMO_OPTIONS_T *options, LINKLST_T* sorted_secondary_motifs) {
+  char *sim_file;
+  FILE *sim_output;
+  LINK_T *node1, *node2;
+  SECONDARY_MOTIF_T *smot1, *smot2;
+  int i, j;
+
+  //make xml output file
+  sim_file = make_path_to_file(options->outdir, "similarity_grid.txt");
+  if ((sim_output = fopen(sim_file, "w")) == NULL) {
+    die("Could not open similarity file \"%s\" for writing.\n", sim_file);
+  }
+
+  //print the position, strand, and extent of the peak, print the set of sequences (by id)
+  for (j = 0, node1 = linklst_first(sorted_secondary_motifs); 
+      node1 != NULL; j++, node1 = linklst_next(node1)) {
+    smot1 = (SECONDARY_MOTIF_T*)linklst_get(node1);
+    fprintf(sim_output, "%3d %50s len=%2g side=%s bin=%3d set:", j, get_motif_id(smot1->motif), get_motif_length(smot1->motif), 
+        (SIDE(smot1->sigs->quad) ? "d" : "u"), smot1->sigs->bin);
+    for (i = 0; i < smot1->seq_count; i++) {
+      fprintf(sim_output, " %6d", smot1->seqs[i]); 
+    }
+    fputs("\n", sim_output);
+  }
+
+
+  for (node1 = linklst_first(sorted_secondary_motifs); 
+      node1 != NULL; node1 = linklst_next(node1)) {
+    smot1 = (SECONDARY_MOTIF_T*)linklst_get(node1);
+    for (node2 = linklst_first(sorted_secondary_motifs);
+        node2 != NULL; node2 = linklst_next(node2)) {
+      smot2 = (SECONDARY_MOTIF_T*)linklst_get(node2);
+
+    }
+  }
+
+
+  fclose(sim_output);
+  free(sim_file);
 }
 
 /**************************************************************************
@@ -1188,6 +1257,11 @@ int main(int argc, char **argv) {
   sorted_secondary_motifs = sort_secondary_motifs(secondary_motifs);
 
   bin_max = calculate_bin_max(sorted_secondary_motifs);
+
+  //debugging
+  if (options.output_peak_sets) {
+    output_similarity_grid(&options, sorted_secondary_motifs);
+  }
 
   group_secondary_motifs(&options, sorted_secondary_motifs);
 

@@ -292,11 +292,19 @@
           <xsl:if test="redundant">
           <fieldset class="sm_group">
             <h4>Secondary motifs with similar spacings<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_redundant')"/>--></h4>
+            <xsl:variable name="ck_scroll">
+              <xsl:choose>
+                <xsl:when test="count(redundant/secondary_motif) &gt; 6">ck_scroll</xsl:when>
+                <xsl:otherwise>ck_fixed</xsl:otherwise>
+              </xsl:choose>
+            </xsl:variable>
+            <div class="{$ck_scroll}">
             <xsl:for-each select="redundant/secondary_motif">
             <label><input type="checkbox" autocomplete="off" onclick="toggle_group(&quot;{concat($id, '_', position())}&quot;)"/>
               <xsl:call-template name="motif-name"/>
             </label>
             </xsl:for-each>
+            </div>
           </fieldset>
           </xsl:if>
           </td>
@@ -451,6 +459,9 @@ consensus.
     note this assumes a bin size of 1
     -->
     <xsl:variable name="natural_indent">
+      <!-- calculate the trimmed length -->
+      <xsl:variable name="mot1_tlen" select="$mot1/@length - $mot1/@ltrim - $mot1/@rtrim"/>
+      <xsl:variable name="mot2_tlen" select="$mot2/@length - $mot2/@ltrim - $mot2/@rtrim"/>
       <xsl:variable name="mot1_trim">
         <xsl:choose>
           <xsl:when test="$sp1/@strand = 'same'">
@@ -473,8 +484,8 @@ consensus.
       </xsl:variable>
       <xsl:choose>
         <xsl:when test="$sp1/@side = 'left'"><!-- both are upstream -->
-          <xsl:variable name="sp1_offset" select="$sp1/@bin - $mot1_trim + $mot1/@length"/>
-          <xsl:variable name="sp2_offset" select="$sp2/@bin - $mot2_trim + $mot2/@length"/>
+          <xsl:variable name="sp1_offset" select="$sp1/@bin + $mot1_tlen + $mot1_trim"/>
+          <xsl:variable name="sp2_offset" select="$sp2/@bin + $mot2_tlen + $mot2_trim"/>
           <xsl:value-of select="$sp1_offset - $sp2_offset"/>
         </xsl:when>
         <xsl:otherwise><!-- both are downstream -->

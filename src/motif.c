@@ -654,7 +654,9 @@ void free_motif
   a_motif->num_sites = NaN();
   a_motif->complexity = NaN();
   free_matrix(a_motif->freqs);
+  a_motif->freqs = NULL;
   free_matrix(a_motif->scores);
+  a_motif->freqs = NULL;
   if (a_motif->url) free(a_motif->url);
   a_motif->url = NULL;
 }
