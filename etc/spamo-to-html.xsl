@@ -285,7 +285,7 @@
             <xsl:call-template name="secondary-motif-spacings"/>
           </td>
           <td class="details" style="vertical-align:top">
-            <h4>Total sequences with spacing<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/>--></h4>
+            <h4>Total sequences with primary and secondary motif<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/>--></h4>
             <xsl:value-of select="histogram/@total"/><br/>
             <h4>Motif Database<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_motifdb')"/>--></h4><!-- TODO add popup -->
             <xsl:value-of select="id(motif/@db)/@name"/><br/>
@@ -324,7 +324,7 @@
               <xsl:call-template name="secondary-motif-spacings"/>
             </td>
             <td class="details" style="vertical-align:top">
-              <h4>Total sequences with spacing<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/>--></h4>
+              <h4>Total sequences with primary and secondary motif<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_seqtotal')"/>--></h4>
             <xsl:value-of select="histogram/@total"/>
             <xsl:choose>
               <xsl:when test="/spamo/model/bin_size = 1">
@@ -904,7 +904,7 @@ consensus.
           </dl>
         </div>
         <a name="doc_seqtotal"/>
-        <h5>Total sequences with spacing</h5>
+        <h5>Total sequences with primary and secondary motif</h5>
         <div class="doc">
           <p>The number of sequences shown on the graph. The graph shows only the sequences which had 
             binding sites for both the primary and secondary motifs.</p>

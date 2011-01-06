@@ -36,17 +36,20 @@
           <form enctype="multipart/form-data" method="POST" action="spamo.cgi" onsubmit="return check()">
             <fieldset>
               <legend>Data Submission Form</legend>
-              <p class="meme">Search for significant spacings between a choosen motif and a database of motifs on a set of sequences.</p> 
+              <p class="meme">Search a set of sequences for enriched spacings between a 
+                 <b>primary motif</b> and each motif in database of <b>secondary motifs</b>.  
+                 Typically, the sequences will be centered on ChIP-seq peaks.</p> 
               
-              <h2 class="meme">Input email address</h2>
+              <h2 class="meme">Input email address:</h2>
               <input type="email" name="email" />
-              <h2 class="meme">Verify email address</h2>
+              <h2 class="meme">Verify email address:</h2>
               <input type="email" name="email_confirm" />
-              <h2 class="meme">Choose the sequences</h2>
+              <h2 class="meme">Choose the sequences (<a href="../doc/examples/memechip_example_output_files/sequences">sample FASTA sequence file</a>):</h2>
               <input type="file" name="sequences" />
-              <h2 class="meme">Choose the Primary Motif (first motif will be used)</h2>
+              <h2 class="meme">Choose the primary motif (<a href="../doc/examples/memechip_example_output_files/dreme.txt">sample motif file</a>):</h2>
               <input type="file" name="primary_motif" />
-              <h2 class="meme">Choose the secondary motifs</h2>
+              <br \>(note: only the first motif in file will be used as the primary motif)
+              <h2 class="meme">Choose the secondary motifs:</h2>
               <select name="secondary_db" id="target_db" onchange="show_db_upload()">
                 <!-- TMPL_LOOP NAME=dbs -->
                 <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" <!-- TMPL_IF NAME=checked -->checked<!-- /TMPL_IF -->><!-- TMPL_VAR NAME=db_name --></option>
