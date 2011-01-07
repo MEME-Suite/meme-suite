@@ -548,10 +548,18 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
   (*sequence_db)->loaded = count;
 
+  nomatch_count = 0;
+
   // create our set, ensuring no duplicate ids
   seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
   for (i = 0; i < count; ++i) {
     current = all_sequences[i];
+    // check that the sequence is long enough to have at minimum a single site for the primary
+    if (get_seq_length(current) < trim_len) {
+      nomatch_count++;
+      continue;
+    }
+
     node = rbtree_lookup(seqs, get_seq_name(current), TRUE, &created);
     if (!created) die("Duplicate sequence identifier \"%s\" in FASTA file\n", get_seq_name(current));
     sequence = (SEQUENCE_T*)mm_malloc(sizeof(SEQUENCE_T));
@@ -571,7 +579,6 @@ static void calculate_trimmed_filtered_sequences(
     scan_spamo_primary(options->margin, options->score_threshold, background, primary_motif, seqs);
   }
   DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
-  nomatch_count = 0;
   //remove sequences that don't have a match
   node = rbtree_first(seqs);
   while (node != NULL) {
