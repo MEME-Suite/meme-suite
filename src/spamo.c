@@ -592,6 +592,7 @@ static void calculate_trimmed_filtered_sequences(
   }
   DEBUG_MSG(NORMAL_VERBOSE, "Eliminating Sequences Without Primary Matches\n");
   //remove sequences that don't have a match
+  nomatch_count = 0;
   node = rbtree_first(seqs);
   while (node != NULL) {
     next = rbtree_next(node);
