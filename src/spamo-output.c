@@ -39,8 +39,9 @@ const char* spamo_dtd =
 "<!ELEMENT files (sequence_db, motif_db+)>\n"
 "<!ELEMENT sequence_db EMPTY>\n"
 "<!ATTLIST sequence_db name CDATA #REQUIRED loaded CDATA #REQUIRED\n"
-"  excluded_no_match CDATA #REQUIRED excluded_similar CDATA #REQUIRED\n"
-"  last_modified CDATA #REQUIRED source CDATA #REQUIRED>\n"
+"  excluded_too_short CDATA #REQUIRED excluded_no_match CDATA #REQUIRED\n"
+"  excluded_similar CDATA #REQUIRED last_modified CDATA #REQUIRED\n"
+"  source CDATA #REQUIRED>\n"
 "<!ELEMENT motif_db EMPTY>\n"
 "<!ATTLIST motif_db id ID #REQUIRED name CDATA #REQUIRED\n"
 "  loaded CDATA #REQUIRED excluded CDATA #REQUIRED\n"
@@ -95,9 +96,12 @@ void output_sequence_database(FILE *xml_output, SEQUENCE_DB_T *db, char *tab, in
   output_indent(xml_output, tab, indent);
   fputs("<sequence_db ", xml_output);
   
-  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_no_match=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n",
-      replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_nomatch, db->excluded_similar, 
-      strtok(ctime(&(db->last_mod)), "\n"));
+  fprintf(xml_output, "name=\"%s\" loaded=\"%d\" excluded_too_short=\"%d\"\n",
+      replace_xml_chars2(db->name, buffer, buffer_len, 0, TRUE), db->loaded, db->excluded_tooshort);
+
+  output_indent(xml_output, tab, indent+2);
+  fprintf(xml_output, "excluded_no_match=\"%d\" excluded_similar=\"%d\" last_modified=\"%s\"\n", 
+      db->excluded_nomatch, db->excluded_similar, strtok(ctime(&(db->last_mod)), "\n"));
 
   output_indent(xml_output, tab, indent+2);
   fprintf(xml_output, "source=\"%s\"", replace_xml_chars2(db->source, buffer, buffer_len, 0, TRUE));

@@ -158,7 +158,8 @@ static void usage(SPAMO_OPTIONS_T *options, char *format, ...) {
     "    -numgen <seed>   specify the random seed for initializing the pseudo-\n"
     "                     random number generator used in breaking ties;\n"
     "                     the seed is included in the output so experiments\n"
-    "                     can be repeated; default: system clock\n"
+    "                     can be repeated; special value 'time' seeds to the\n"
+    "                     system clock; default: 1\n"
     "    -margin <size>   edge margin excluded for primary motif matches and\n"
     "                     the maximum distance from the primary motif to the\n"
     "                     secondary motif; default: 150\n"
@@ -270,7 +271,7 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
 
   // set option defaults
   options->start = time(NULL);
-  options->prng_seed = options->start;
+  options->prng_seed = 1;
   options->clobber = TRUE;
   options->outdir = "spamo_out";
   options->load_cismls = FALSE;
@@ -326,8 +327,12 @@ static void process_arguments(int argc, char **argv, SPAMO_OPTIONS_T *options) {
       case 'd':           //-dumpseqs
         options->dump_seqs = TRUE;
         break;
-      case 'n':           //-numgen <seed>
-        options->prng_seed = strtoul(optarg, NULL, 10);
+      case 'n':           //-numgen <seed>|time
+        if (strcmp(optarg, "time") == 0) {
+          options->prng_seed = options->start;
+        } else {
+          options->prng_seed = strtoul(optarg, NULL, 10);
+        }
         break;
       case 'm':           //-margin <num>
         options->margin = strtol(optarg, NULL, 10);
@@ -529,7 +534,7 @@ static void calculate_trimmed_filtered_sequences(
   RBNODE_T *node, *node2, *next;
   SEQUENCE_T *sequence, *sequence2;
   SEQ_T **all_sequences, *current;
-  int count, i, trim_len, match, match2, similarity, max_similarity, name_len, nomatch_count, duplicate_count;
+  int count, i, trim_len, match, match2, similarity, max_similarity, name_len, tooshort_count, nomatch_count, duplicate_count;
   char *seq_dest, *p1, *p2, *name;
   FILE *fasta_fp;
   BOOLEAN_T created;
@@ -548,7 +553,7 @@ static void calculate_trimmed_filtered_sequences(
   DEBUG_FMT(NORMAL_VERBOSE, "Loaded %d Sequences\n", count);
   (*sequence_db)->loaded = count;
 
-  nomatch_count = 0;
+  tooshort_count = 0;
 
   // create our set, ensuring no duplicate ids
   seqs = rbtree_create(rbtree_strcmp, rbtree_strcpy, free, NULL, free);
@@ -556,7 +561,7 @@ static void calculate_trimmed_filtered_sequences(
     current = all_sequences[i];
     // check that the sequence is long enough to have at minimum a single site for the primary
     if (get_seq_length(current) < trim_len) {
-      nomatch_count++;
+      tooshort_count++;
       continue;
     }
 
@@ -570,6 +575,13 @@ static void calculate_trimmed_filtered_sequences(
     sequence->primary_match = 0;
     rbtree_set(seqs, node, sequence);
   }
+  if (tooshort_count > 0) {
+    DEBUG_FMT(QUIET_VERBOSE, "Warning: Eliminated %d sequences that were too "
+        "short to be scanned with the current margin (%d) and primary motif "
+        "length (%d). Sequences must be at minimum %d long.\n", tooshort_count, 
+        options->margin, get_motif_trimmed_length(primary_motif), trim_len);
+  }
+  (*sequence_db)->excluded_tooshort = tooshort_count;
 
   DEBUG_MSG(NORMAL_VERBOSE, "Determining Best Primary Matches\n");
   // if the primary has already been scanned then use the CISML input, otherwise we scan it ourselves

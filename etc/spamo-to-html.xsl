@@ -70,6 +70,7 @@
       <!--<xsl:call-template name="help-popups"/>-->
       <xsl:call-template name="top"/>
       <xsl:call-template name="primary-summary"/>
+      <xsl:call-template name="sequence-summary"/>
       <xsl:call-template name="secondary-summary"/>
       <xsl:call-template name="primary-motifs"/>
       <xsl:call-template name="program"/>
@@ -93,6 +94,8 @@
     <div class="pad2">
       <a class="jump" href="#primary_summary">Primary Motif</a>
       <xsl:text>&nbsp;&nbsp;|&nbsp;&nbsp;</xsl:text>
+      <a class="jump" href="#sequence_summary">Sequence Database</a>
+      <xsl:text>&nbsp;&nbsp;|&nbsp;&nbsp;</xsl:text>
       <a class="jump" href="#secondary_summary">Secondary Databases</a>
       <xsl:text>&nbsp;&nbsp;|&nbsp;&nbsp;</xsl:text>
       <a class="jump" href="#spacing_analysis">Spacing Analysis</a>
@@ -103,11 +106,44 @@
     </div>
   </xsl:template>
 
+  <xsl:template name="sequence-summary">
+    <xsl:call-template name="header">
+      <xsl:with-param name="title" select="'Sequence Database'"/>
+      <xsl:with-param name="self" select="'sequence_summary'"/>
+      <xsl:with-param name="next" select="'secondary_summary'"/>
+      <xsl:with-param name="prev" select="'primary_summary'"/>
+    </xsl:call-template>
+    <xsl:variable name="seq" select="/spamo/files/sequence_db"/>
+    <div class="box" >
+      <table class="preview">
+        <tr>
+          <th>Name</th>
+          <th>Last Modified</th>
+          <th>Loaded</th>
+          <th>Too Short</th>
+          <th>No Primary</th>
+          <th>Too Similar</th>
+          <th>Used</th>
+        </tr>
+        <tr>
+          <td><xsl:value-of select="$seq/@name"/></td>
+          <td><xsl:value-of select="$seq/@last_modified"/></td>
+          <td><xsl:value-of select="$seq/@loaded"/></td>
+          <td><xsl:value-of select="$seq/@excluded_too_short"/></td>
+          <td><xsl:value-of select="$seq/@excluded_no_match"/></td>
+          <td><xsl:value-of select="$seq/@excluded_similar"/></td>
+          <td><xsl:value-of select="$seq/@loaded - $seq/@excluded_too_short - $seq/@excluded_no_match - $seq/@excluded_similar"/></td>
+        </tr>
+      </table>
+    </div>
+  </xsl:template>
+
   <xsl:template name="primary-summary">
+    <xsl:variable name="top-list" select="20"/>
     <xsl:call-template name="header">
       <xsl:with-param name="title" select="'Primary Motif'"/>
       <xsl:with-param name="self" select="'primary_summary'"/>
-      <xsl:with-param name="next" select="'secondary_summary'"/>
+      <xsl:with-param name="next" select="'sequence_summary'"/>
     </xsl:call-template>
     <div class="box" >
       <table class="preview">
@@ -115,8 +151,10 @@
           <th>Name<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary_motif_name')"/>--></th>
           <th>Preview<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary_motif_preview')"/>--></th>
           <th>Significant Secondaries<!--&nbsp;<div class="help" onclick="help_popup(this, 'pop_primary_motif_sig_motifs')"/>--></th>
+          <th>List</th>
         </tr>
         <xsl:for-each select="spamo/primary_motif">
+          <xsl:variable name="primary_pos" select="position()"/>
           <tr>
             <td><xsl:call-template name="motif-name"/></td>
             <td>
@@ -128,6 +166,17 @@
               </xsl:call-template>
             </td>
             <td><xsl:value-of select="count(secondary_motif)"/></td>
+            <td>
+              <xsl:for-each select="secondary_motif[position() &lt;= $top-list]">
+                <xsl:variable name="link" select="concat('s_', $primary_pos, '_', position())"/>
+                <a href="#{$link}">
+                  <xsl:call-template name="motif-name"/>
+                </a>
+                <xsl:if test="position() != last() and position() &lt; $top-list">
+                  <xsl:text>, </xsl:text>
+                </xsl:if>
+              </xsl:for-each>
+            </td>
           </tr>
         </xsl:for-each>
       </table>
@@ -138,7 +187,7 @@
     <xsl:call-template name="header">
       <xsl:with-param name="title" select="'Secondary Databases'"/>
       <xsl:with-param name="self" select="'secondary_summary'"/>
-      <xsl:with-param name="prev" select="'primary_summary'"/>
+      <xsl:with-param name="prev" select="'sequence_summary'"/>
       <xsl:with-param name="next" select="'spacing_analysis'"/>
     </xsl:call-template>
     <div class="box">
@@ -169,13 +218,12 @@
       <xsl:for-each select="/spamo/primary_motif">
         <xsl:variable name="primary_pos" select="position()"/>
         <xsl:variable name="primary_last" select="position() = last()"/>
-        <div style="">
           <xsl:for-each select="secondary_motif">
             <xsl:choose>
               <xsl:when test="$primary_last and position() = last()">
                <a name="last_spacing_analysis"/>
              </xsl:when>
-             <xsl:when test="$primary_last">
+             <xsl:when test="position() = last()">
                <a name="l_{$primary_pos}"/>
              </xsl:when>
             </xsl:choose>
@@ -208,7 +256,6 @@
               </xsl:with-param>
             </xsl:call-template>
           </xsl:for-each>
-        </div>
       </xsl:for-each>
   </xsl:template>
 
@@ -256,6 +303,7 @@
           <td>
             <xsl:call-template name="motif-logo">
               <xsl:with-param name="motif_id" select="$id"/>
+              <xsl:with-param name="replace_id" select="concat($id, '_sm')"/>
               <xsl:with-param name="title_text" select="concat('Secondary: ', motif/@name)"/>
             </xsl:call-template>
           </td>
@@ -321,7 +369,7 @@
             <td colspan="2" style="width:350px;">
               <xsl:call-template name="secondary-motif-histogram">
                 <xsl:with-param name="graph_id" select="concat($sid, '_hist')"/>
-                <xsl:with-param name="img" select="concat('hist_', ../../../motif/@name, '_', motif/@name, '.png')"/>
+                <xsl:with-param name="img" select="concat('hist_', ../../../motif/@name, '_', motif/@db, '_', motif/@name, '.png')"/>
                 <xsl:with-param name="group_id" select="$sid"/>
               </xsl:call-template>
             </td>
@@ -576,7 +624,7 @@ consensus.
   <xsl:template name="secondary-motif-histogram">
     <xsl:param name="graph_id"/>
     <xsl:param name="replace_id" select="$graph_id"/>
-    <xsl:param name="img" select="concat('hist_', ../motif/@name, '_', motif/@name, '.png')"/>
+    <xsl:param name="img" select="concat('hist_', ../motif/@name, '_', motif/@db, '_', motif/@name, '.png')"/>
     <xsl:param name="group_id" select="''"/>
 
     <noscript><img src="{$img}"/></noscript>
@@ -699,6 +747,8 @@ consensus.
       <div class="subsection">
         <a name="reference"/>
         <h5>Reference</h5>
+        "Inferring transcription factor complexes from ChIP-seq data", Tom Whitington, Martin C. Frith, James Johnson, and Timothy L. Bailey,
+        submitted for publication.        
       </div>
       <div class="subsection">
         <a name="command" />
@@ -1259,7 +1309,6 @@ consensus.
     <xsl:param name="prev" select="''" />
     <xsl:param name="next" select="''" />
 
-    <a name="{$self}"/>
     <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
       <tr>
         <td>
@@ -1268,7 +1317,7 @@ consensus.
         <td align="right" valign="bottom">
           <xsl:if test="$prev != ''"><a href="#{$prev}">Previous</a>&nbsp;</xsl:if>
           <xsl:if test="$next != ''"><a href="#{$next}">Next</a>&nbsp;</xsl:if>
-          <a href="#top">Top</a>
+          <a name="{$self}" href="#top">Top</a>
         </td>
       </tr>
     </table>
