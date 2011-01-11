@@ -24,7 +24,11 @@ install-data-local:
 	chmod a+w $(WEBDIR)/user-files
 
 else
+if WEBSERVICE
+SUBDIRS = scripts cgi-bin
+else
 SUBDIRS = scripts 
+endif
 endif
 
 # If .svnignore file doesn't exist

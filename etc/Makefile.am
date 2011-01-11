@@ -255,14 +255,14 @@ CLEANFILES = constants.xsl delay_draw.js.xsl fimo.sh fimo_config.xml glam2.sh \
              glam2_config.xml glam2scan.sh glam2scan_config.xml gomo.sh \
              gomo_config.xml gomo_db.index mast.sh mast_config.xml mcast.sh \
              mcast_config.xml meme.css.xsl meme_config.xml meme-chip_config.xml \
-             meme-chip  meme-mast.sh motif_logo.js.xsl spamo-to-html.css.xsl \ 
+             meme-chip  meme-mast.sh motif_logo.js.xsl spamo-to-html.css.xsl \
              spamo-to-html.js.xsl spamo_graph.js.xsl $(DATABASE_INDEXES)
 
 EXTRA_DIST = $(SHELLFILES_IN) $(ETCFILES) \
              constants.xsl.in db_general.csv db_other_genomes.csv delay_draw.js \
              fimo_config.xml.in glam2_config.xml.in glam2scan_config.xml.in \
              gomo_config.xml.in motif_logo.js mast_config.xml.in \
-             mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \ 
+             mcast_config.xml.in meme_config.xml.in  meme-chip_config.xml.in \
              meme.css spamo-to-html.css spamo-to-html.js spamo_graph.js \
              spamo_config.xml.in tomtom_config.xml.in \
              xsl-wrapper.in

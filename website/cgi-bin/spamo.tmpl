@@ -54,10 +54,10 @@
                 <!-- TMPL_LOOP NAME=dbs -->
                 <option value="<!-- TMPL_VAR ESCAPE=HTML NAME=db_id -->" <!-- TMPL_IF NAME=checked -->checked<!-- /TMPL_IF -->><!-- TMPL_VAR NAME=db_name --></option>
                 <!-- /TMPL_LOOP -->
-                <option value="upload" style="font-style:italic;">Upload Your Own <a href="../doc/meme-format.html">MEME</a> DNA Motif Database</option>
+                <option value="upload" style="font-style:italic;">Upload Your Own Database</option>
               </select>
               <div style="display:none;" id="db_upload_div">
-              <h2 class="meme">Choose a set of secondaries to upload</h2>
+              <h2 class="meme">Choose a set of secondaries to upload (<a href="../doc/meme-format.html">MEME DNA motif format</a>)</h2>
               <input type="file" name="secondary_file" />
               </div>
               <!-- Search and clear buttons -->
