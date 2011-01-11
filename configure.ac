@@ -337,6 +337,22 @@ AC_ARG_WITH(
     [MEME_LOGS=$withval],
     [MEME_LOGS="\${prefix}/LOGS"])
 
+# set path to Perl
+AC_ARG_WITH(
+    perl,
+    [  --with-perl=NAME     Set path to Perl. Default is to take from user's PATH.],
+    [PERL=$withval],
+    [AC_PATH_PROG(PERL, perl)])
+AC_DEFINE_UNQUOTED(PERL, "$PERL", [Path to Perl] )
+
+# set path to Python
+AC_ARG_WITH(
+    python,
+    [  --with-python=NAME     Set path to Python. Default is to take from user's PATH.],
+    [PYTHON=$withval],
+    [AC_PATH_PROG(PYTHON, python)])
+AC_DEFINE_UNQUOTED(PYTHON, "$PYTHON", [Path to Python] )
+
 # set path to convert utility
 AC_ARG_WITH(
     convert,
@@ -501,6 +517,7 @@ echo \
   BLOCKMAKER URL:             ${BLOCKS_URL}
   GO-SERVER URL:              ${GOSERVER_URL}
   PERL:                       ${PERL}
+  PYTHON:                     ${PYTHON}
   CONVERT:                    ${CONVERT}
   DOT:                        ${DOT}
   BUILD LIBXML2:              ${build_libxml2}
