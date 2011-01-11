@@ -60,31 +60,31 @@ SHELLFILES_IN = \
   timer.sh
 
 ETCFILES = \
-    beadstring.xsl \
-    bkg.jpg \
-    block-diagram.xsl \
-    cisml.css \
-    cisml-to-gff3.xsl \
-    cisml-to-html.xsl \
-    cisml-to-text.xsl \
-    fimo-to-wiggle.xsl \
-    fimo.xsl \
-    fimo-to-gff3.xsl \
-    fimo-to-html.xsl \
-    fimo-to-text.xsl \
-    gomo-to-html.xsl \
-    help.gif \
-    hmm-text.xsl \
-    mast-to-html.xsl \
-    meme-to-html.xsl \
-    meme.doc \
-    prior1.plib \
-    prior30.plib \
-    spamo_template.eps \
-    spamo-to-html.xsl \
-    template.eps \
-    template.svg \
-    tomtom-to-html.xsl
+  beadstring.xsl \
+  bkg.jpg \
+  block-diagram.xsl \
+  cisml.css \
+  cisml-to-gff3.xsl \
+  cisml-to-html.xsl \
+  cisml-to-text.xsl \
+  fimo-to-wiggle.xsl \
+  fimo.xsl \
+  fimo-to-gff3.xsl \
+  fimo-to-html.xsl \
+  fimo-to-text.xsl \
+  gomo-to-html.xsl \
+  help.gif \
+  hmm-text.xsl \
+  mast-to-html.xsl \
+  meme-to-html.xsl \
+  meme.doc \
+  prior1.plib \
+  prior30.plib \
+  spamo_template.eps \
+  spamo-to-html.xsl \
+  template.eps \
+  template.svg \
+  tomtom-to-html.xsl
 
 meme.doc: ../doc/meme.html
 	elinks -dump ../doc/meme.html > meme.doc

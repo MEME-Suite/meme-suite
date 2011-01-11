@@ -51,16 +51,21 @@ MEME_FILES = \
   tomtom.pl \
   tomtom_request.pl
 
-MEME_TEMPLATES = \
+WEBSITE_TEMPLATES = \
   db_list_view.tmpl \
-  job_status.tmpl \
   motif_input.tmpl \
   spamo.tmpl \
-  spamo_verify.tmpl \
-  tomtom.tmpl \
+  tomtom.tmpl
+
+# Templates on both sides of a split install
+DUALUSE_TEMPLATES = \
+  job_status.tmpl \
   tomtom_verify.tmpl
 
-MEME_CGI = \
+WEBSERVICE_TEMPLATES = \
+  spamo_verify.tmpl
+
+WEBSITE_CGI = \
   fimo.cgi \
   gomo.cgi \
   mast.cgi \
@@ -85,10 +90,29 @@ MEME_CGI = \
   tomtom.cgi \
   tomtom_request.cgi
 
-#if WEBSITE
+MEME_TEMPLATES =
+MEME_CGI =
+
+# WEBSITE OR WEBSERVICE
+if WEBSITE
+MEME_TEMPLATES += $(DUALUSE_TEMPLATES)
+else !WEBSITE
+if WEBSERVICE
+MEME_TEMPLATES += $(DUALUSE_TEMPLATES)
+endif WEBSERVICE
+endif !WEBSITE
+
+if WEBSITE
+MEME_TEMPLATES += $(WEBSITE_TEMPLATES)
+MEME_CGI += $(WEBSITE_CGI)
+endif
+
+if WEBSERVICE
+MEME_TEMPLATES += $(WEBSERVICE_TEMPLATES)
+endif
+
 memecgi_SCRIPTS = $(MEME_CGI)
 memecgi_DATA = $(MEME_TEMPLATES)
-#endif
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -110,4 +134,4 @@ memecgi_DATA = $(MEME_TEMPLATES)
 CLEANFILES = $(MEME_CGI)
 
 # These files should be included in the distribution.
-EXTRA_DIST = $(MEME_FILES) $(MEME_TEMPLATES)
+EXTRA_DIST = $(MEME_FILES) $(WEBSITE_TEMPLATES) $(DUALUSE_TEMPLATES) $(WEBSERVICE_TEMPLATES)

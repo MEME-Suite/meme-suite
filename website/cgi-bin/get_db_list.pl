@@ -116,7 +116,7 @@ sub list_print {
 sub doc_print {
   my ($q, $index_filename, $append_types, $short_only, $title) = @_;
   #open the template
-  my $template = HTML::Template->new(filename => 'db_list_view.tmpl');
+  my $template = HTML::Template->new(filename => 'db_list_view.tmpl', global_vars => 1);
   $template->param(title => $title);
   $template->param(append_types => $append_types);
   

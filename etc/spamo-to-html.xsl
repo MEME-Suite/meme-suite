@@ -1309,6 +1309,7 @@ consensus.
     <xsl:param name="prev" select="''" />
     <xsl:param name="next" select="''" />
 
+    <a name="{$self}"/>
     <table width="100%" border="0" cellspacing="1" cellpadding="4" bgcolor="#FFFFFF">
       <tr>
         <td>
@@ -1317,7 +1318,7 @@ consensus.
         <td align="right" valign="bottom">
           <xsl:if test="$prev != ''"><a href="#{$prev}">Previous</a>&nbsp;</xsl:if>
           <xsl:if test="$next != ''"><a href="#{$next}">Next</a>&nbsp;</xsl:if>
-          <a name="{$self}" href="#top">Top</a>
+          <a href="#top">Top</a>
         </td>
       </tr>
     </table>

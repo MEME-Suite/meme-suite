@@ -110,27 +110,44 @@ UTILS = \
   update_meme_tests \
   $(BUILT_UTILS)
 
-if WEBSERVICE
-WEBSERVICES = \
-	spamo_webservice \
+# services
+DUALUSE_SERVICES = \
   tomtom_webservice
-else
-WEBSERVICES = tomtom_webservice #needed for local invocation
+
+WEBSERVICE_SERVICES = \
+  spamo_webservice
+
+#utilities
+WEBSITE_BUILT_WEBUTILS = \
+  lrun \
+  mailer \
+  update-plot-usage
+
+WEBSITE_WEBUTILS = \
+  plot-usage \
+  texit \
+  usage-reports \
+  $(WEBSITE_BUILT_WEBUTILS)
+
+MEME_SERVICES =
+MEME_WEBUTILS =
+
+# WEBSITE OR WEBSERVICE
+if WEBSITE
+MEME_SERVICES += $(DUALUSE_SERVICES)
+else !WEBSITE
+if WEBSERVICE
+MEME_SERVICES += $(DUALUSE_SERVICES)
+endif WEBSERVICE
+endif !WEBSITE
+
+
+if WEBSERVICE
+MEME_SERVICES += $(WEBSERVICE_SERVICES)
 endif
 
 if WEBSITE
-BUILT_SERVER_UTILS =\
-    lrun \
-    mailer \
-    update-plot-usage
-SERVER_UTILS = \
-    plot-usage \
-    texit \
-    usage-reports \
-    $(BUILT_SERVER_UTILS)
-else
-BUILT_SERVER_UTILS =
-SERVER_UTILS =
+MEME_WEBUTILS += $(WEBSITE_WEBUTILS)
 endif
 
 
@@ -169,7 +186,7 @@ fasta-dinucleotide-shuffle.py: fasta-dinucleotide-shuffle
 # Set automake targets
 TESTS_ENVIRONMENT = testdir=$(top_srcdir)/tests
 TESTS = $(MEME_TESTS) $(PARALLEL_TESTS)
-bin_SCRIPTS = $(UTILS) $(SERVER_UTILS) $(WEBSERVICES)
+bin_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 
 # If .svnignore file doesn't exist
 # create an empty one
@@ -194,22 +211,22 @@ svndir=$(prefix)
 CLEANFILES = \
   $(BUILT_PERL_MOD) \
   $(BUILT_UTILS) \
-  $(BUILT_SERVER_UTILS) \
-  $(WEBSERVICES) \
+  $(WEBSITE_BUILT_WEBUTILS) \
+  $(MEME_SERVICES) \
   metatest
 
 EXTRA_DIST = \
   CatList.pm \
-	comb-dynamicprog.pl \
+  comb-dynamicprog.pl \
   download \
   hypergeometric.py \
-	hypergeometric-dynamicprog.pl \
+  hypergeometric-dynamicprog.pl \
   MotifUtils.pm \
   obo2dag.jar \
   plotgen \
   plot-usage \
   prior_utils.pl \
-	read_fasta_file.pl \
+  read_fasta_file.pl \
   runcheck \
   runtests \
   sd \
