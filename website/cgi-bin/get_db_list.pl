@@ -41,14 +41,14 @@ sub process_request {
   my $title = "";
   if ($dbname eq "gomo_db.csv") {
     $index_file .= "gomo_db.index";
-    $title = "Sequence Databases";
+    $title = "GOMO Databases";
   } elsif ($dbname eq "motif_db.csv") {
     $index_file .= "motif_db.index";
     $title = "Motif Databases";
   } else { # assume fasta_db.csv
     $index_file .= "fasta_db.index";
     $append_types = 1;
-    $title = "GOMO Databases";
+    $title = "Sequence Databases";
   }
 
   # get the output mode
