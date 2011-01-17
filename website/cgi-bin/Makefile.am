@@ -55,15 +55,15 @@ WEBSITE_TEMPLATES = \
   db_list_view.tmpl \
   motif_input.tmpl \
   spamo.tmpl \
-  tomtom.tmpl
+  spamo_verify.tmpl \
+  tomtom.tmpl \
+  tomtom_verify.tmpl
 
 # Templates on both sides of a split install
 DUALUSE_TEMPLATES = \
-  job_status.tmpl \
-  tomtom_verify.tmpl
+  job_status.tmpl
 
-WEBSERVICE_TEMPLATES = \
-  spamo_verify.tmpl
+WEBSERVICE_TEMPLATES = 
 
 WEBSITE_CGI = \
   fimo.cgi \
