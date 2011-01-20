@@ -35,9 +35,9 @@ static inline double position_information_content(
   freqs = get_matrix_row(position, a_motif->freqs);
   for (i = 0; i < a_motif->alph_size; ++i) {
     item = get_array_item(i, freqs);
-    H -= item*log2(item);
+    H -= item*my_log2(item);
   }
-  return log2(a_motif->alph_size) - H;
+  return my_log2(a_motif->alph_size) - H;
 }
 
 /***********************************************************************
@@ -67,6 +67,17 @@ void set_motif_id2
    MOTIF_T* motif)
 {
   strcpy(motif->id2, id2);
+}
+
+char* get_bare_motif_id
+  (MOTIF_T* motif)
+{
+  char *bare_motif_id = motif->id;
+  // Drop the strand indicator from the motif id
+  if (*bare_motif_id == '+' || *bare_motif_id == '-') {
+    bare_motif_id++;
+  }
+  return bare_motif_id;
 }
 
 /***********************************************************************
