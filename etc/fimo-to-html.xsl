@@ -242,7 +242,6 @@
       </thead>
       <tbody>
         <xsl:for-each select="document('cisml.xml')/cis:cis-element-search/cis:pattern/cis:scanned-sequence/cis:matched-element">
-          <xsl:sort select="../../@name" order="ascending"/>
           <xsl:sort select="@pvalue" data-type="number" order="ascending"/>
           <xsl:variable name="seq_name" select="../@name"/>
           <tr>
