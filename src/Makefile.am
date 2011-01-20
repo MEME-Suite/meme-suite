@@ -84,7 +84,7 @@ bin_PROGRAMS = $(PROGS)
 noinst_LTLIBRARIES = libcommon.la
 
 # Build the source common to all the binaries into a library
-libcommon_la_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+libcommon_la_CFLAGS = -fno-strict-aliasing $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 libcommon_la_LIBADD = $(LIBXML2_LIBS) $(LIBXSLT_LIBS) -lm
 libcommon_la_SOURCES = \
   alignment.c \

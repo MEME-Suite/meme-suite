@@ -10,8 +10,8 @@
 #include "macros.h"
 #include "spearman-rank-correlation.h"
 
-static int compare_spearman_rank_t_data(const spearman_rank_t *a, const spearman_rank_t *b);
-static int compare_spearman_rank_t_orig_rank(const spearman_rank_t *a, const spearman_rank_t *b);
+static int compare_spearman_rank_t_data(const void *a, const void *b);
+static int compare_spearman_rank_t_orig_rank(const void *a, const void *b);
 
 /*
  * 	spearman_rank_correlation:
@@ -111,9 +111,9 @@ double spearman_rank_correlation(
 
 }
 
-static int compare_spearman_rank_t_data(const spearman_rank_t *a, const spearman_rank_t *b)
+static int compare_spearman_rank_t_data(const void *a, const void *b)
 {
-	double temp = a->data - b->data;
+	double temp = ((spearman_rank_t *) a)->data - ((spearman_rank_t *) b)->data;
 	if (temp > 0)
 		return 1;
 	else if (temp < 0)
@@ -122,9 +122,9 @@ static int compare_spearman_rank_t_data(const spearman_rank_t *a, const spearman
 		return 0;
 }
 
-static int compare_spearman_rank_t_orig_rank(const spearman_rank_t *a, const spearman_rank_t *b)
+static int compare_spearman_rank_t_orig_rank(const void *a, const void *b)
 {
-	double temp = a->orig_rank - b->orig_rank;
+	double temp = ((spearman_rank_t *) a)->orig_rank - ((spearman_rank_t *) b)->orig_rank;
 	if (temp > 0)
 		return 1;
 	else if (temp < 0)
