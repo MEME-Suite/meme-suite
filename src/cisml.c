@@ -102,6 +102,7 @@ struct matched_element {
   BOOLEAN_T has_qvalue;
   char* clusterid; // May be NULL.
   char* sequence; // May be NULL.
+  char strand;
 
   SCANNED_SEQUENCE_T *parent_sequence; // Pointer to containing scanned-sequence.
 
@@ -186,6 +187,7 @@ void *copy_matched_element(void *p) {
   new_e->qvalue = e->qvalue;
   new_e->clusterid = e->clusterid;
   new_e->sequence = e->sequence;
+  new_e->strand = e->strand;
   return new_e;
 
 }
@@ -2003,6 +2005,7 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   element->has_qvalue = FALSE;
   element->clusterid = NULL;
   element->sequence = NULL;
+  element->strand = '\0';
 
   return element;
 }
@@ -2045,6 +2048,7 @@ MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   element->qvalue = 0.0;
   element->has_qvalue = FALSE;
   element->clusterid = NULL;
+  element->strand = '\0';
 
   return element;
 }
@@ -2113,9 +2117,6 @@ void set_matched_element_start(MATCHED_ELEMENT_T* matched_element, int newstart)
   assert(matched_element != NULL);
   matched_element->start = newstart;
 }
-
-
-
 
 /**********************************************************************
   get_matched_element_stop
@@ -2300,6 +2301,32 @@ void set_matched_element_sequence(MATCHED_ELEMENT_T* element, char *seq) {
     myfree(element->sequence);
   }
   element->sequence = strdup(seq);
+
+}
+
+/**********************************************************************
+  set_matched_element_strand
+
+  Sets the strand member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_strand(MATCHED_ELEMENT_T* element, char strand) {
+
+  assert(element != NULL);
+
+  element->strand = strand;
+
+}
+
+/**********************************************************************
+  get_matched_element_strand
+
+  Gets the strand member in a cisml matched_element object.
+**********************************************************************/
+char get_matched_element_strand(MATCHED_ELEMENT_T* element, char strand) {
+
+  assert(element != NULL);
+
+  return element->strand;
 
 }
 

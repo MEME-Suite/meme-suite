@@ -68,7 +68,6 @@ ETCFILES = \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
   fimo-to-wiggle.xsl \
-  fimo.xsl \
   fimo-to-gff3.xsl \
   fimo-to-html.xsl \
   fimo-to-text.xsl \

@@ -104,6 +104,7 @@ static void print_site_as_text(
   const char *raw_seq,
   int start,
   int stop,
+  char strand,
   double score,
   double pvalue
 );
@@ -355,7 +356,7 @@ static void process_command_line(
   option_index++;
 
   // Set up path values for needed stylesheets and output files.
-  options->HTML_STYLESHEET = "fimo.xsl";
+  options->HTML_STYLESHEET = "fimo-to-html.xsl";
   options->CSS_STYLESHEET = "cisml.css";
   options->GFF_STYLESHEET = "fimo-to-gff3.xsl";
   options->WIGGLE_STYLESHEET = "fimo-to-wiggle.xsl";
@@ -458,6 +459,7 @@ static long fimo_score_sequence(
   FIMO_OPTIONS_T *options,
   RESERVOIR_SAMPLER_T *reservoir,
   char *seq_name,
+  char strand,
   DATA_BLOCK_READER_T *fasta_reader,
   DATA_BLOCK_READER_T *psp_reader,
   MOTIF_T* motif,
@@ -533,11 +535,12 @@ static long fimo_score_sequence(
       else {
         if (options->text_only == TRUE) {
             print_site_as_text(
-              get_motif_id(motif),
+              get_bare_motif_id(motif),
               seq_name, 
               raw_seq,
               start,
               stop,
+              strand,
               score,
               pvalue
             );
@@ -554,6 +557,7 @@ static long fimo_score_sequence(
           // we won't be keeping this one.
           if (added == TRUE) {
             set_matched_element_sequence(element, raw_seq);
+            set_matched_element_strand(element, strand);
           }
           else {
             free_matched_element(element);
@@ -580,13 +584,21 @@ static long fimo_score_sequence(
           }
         }
         else {
+          // Since we're using the reverse complemment motif
+          // convert sequence to reverse complment for output.
+          char *invcomp_seq = strdup(raw_seq);
+          if (invcomp_seq == NULL) {
+            die("Unable to allocate memory for RC sequence string while printing\n");
+          }
+          invcomp_dna(invcomp_seq, motif->length);
           if (options->text_only) {
               print_site_as_text(
-                get_motif_id(rev_motif),
+                get_bare_motif_id(rev_motif),
                 seq_name,
-                raw_seq,
-                stop,
+                invcomp_seq,
                 start,
+                stop,
+                '-',
                 score,
                 pvalue
               );
@@ -602,12 +614,14 @@ static long fimo_score_sequence(
             // If already have dropped elements of greater p-value
             // we won't be keeping this one.
             if (added == TRUE) {
-               set_matched_element_sequence(element, raw_seq);
+               set_matched_element_sequence(element, invcomp_seq);
+               set_matched_element_strand(element, '-');
             }
             else {
               free_matched_element(element);
             }
           }
+          myfree(invcomp_seq);
         }
       }
     }
@@ -631,16 +645,18 @@ static void print_site_as_text(
   const char *raw_seq,
   int start,
   int stop,
+  char strand,
   double score,
   double pvalue
 ) {
   fprintf(
     stdout, 
-    "%s\t%s\t%d\t%d\t%g\t%g\t%s\n", 
+    "%s\t%s\t%d\t%d\t%c\t%g\t%g\t%s\n", 
     motif_id,
     seq_name,
     start,
     stop,
+    strand,
     score,
     pvalue,
     raw_seq
@@ -789,11 +805,7 @@ static void print_fimo_xml_file(
   int num_motifs = arraylst_size(motifs);
   for (i = 0; i < num_motifs; i++) {
     MOTIF_T *motif = arraylst_get(i, motifs);
-    char *bare_motif_id = motif->id;
-    // Drop the strand indicator from the motif id
-    if (*bare_motif_id == '+' || *bare_motif_id == '-') {
-      bare_motif_id++;
-    }
+    char *bare_motif_id = get_bare_motif_id(motif);
     char *best_possible_match = get_best_possible_match(motif);
     fprintf(
       out,
@@ -909,7 +921,7 @@ void create_output_files(
     options,
     motifs,
     bgfreqs,
-    "fimo.xsl",
+    "fimo-to-html.xsl",
     num_seqs,
     num_residues
   );
@@ -1094,12 +1106,7 @@ int main(int argc, char *argv[]) {
 
     MOTIF_T* motif = (MOTIF_T *) arraylst_get(motif_index, motifs);
     char* motif_id = get_motif_id(motif);
-    char* bare_motif_id = motif_id;
-
-    // Drop the strand indicator from the motif id
-    if (*bare_motif_id == '+' || *bare_motif_id == '-') {
-      bare_motif_id++;
-    }
+    char* bare_motif_id = get_bare_motif_id(motif);
 
     if ((get_num_strings(options.selected_motifs) == 0)
       || (have_string(bare_motif_id, options.selected_motifs) == TRUE)) {
@@ -1168,6 +1175,8 @@ int main(int argc, char *argv[]) {
         }
       }
 
+      char strand = (which_alphabet() == PROTEIN_ALPH ? '.' : '+');
+
       // Create cisml pattern for this motif.
       PATTERN_T* pattern = NULL;
       if (!options.text_only) {
@@ -1220,6 +1229,7 @@ int main(int argc, char *argv[]) {
           &options,
           reservoir,
           fasta_seq_name,
+          strand,
           fasta_reader,
           psp_reader,
           motif,

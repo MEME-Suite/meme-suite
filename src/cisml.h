@@ -1026,6 +1026,19 @@ char *get_matched_element_clusterid(MATCHED_ELEMENT_T* element);
 **********************************************************************/
 const char *get_matched_element_sequence(MATCHED_ELEMENT_T* element);
 
+/**********************************************************************
+  set_matched_element_strand
+
+  Sets the strand member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_strand(MATCHED_ELEMENT_T* element, char strand);
+
+/**********************************************************************
+  get_matched_element_strand
+
+  Gets the strand member in a cisml matched_element object.
+**********************************************************************/
+char get_matched_element_strand(MATCHED_ELEMENT_T* element, char strand);
 
 /*************************************************************************
  * sort_matched_elements

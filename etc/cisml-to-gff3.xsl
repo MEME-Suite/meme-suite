@@ -49,14 +49,7 @@
        <!-- score -->
        <xsl:value-of select="@score"/>
        <!-- strand -->
-       <xsl:choose>
-         <xsl:when test="$alphabet='nucleotide'">
-            <xsl:text>&#9;+</xsl:text>
-         </xsl:when>
-         <xsl:otherwise>
-            <xsl:text>&#9;.</xsl:text>
-         </xsl:otherwise>
-       </xsl:choose>
+       <xsl:text>&#9;+</xsl:text>
       </xsl:when>
       <xsl:otherwise>
        <!-- start > stop so - strand -->

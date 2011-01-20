@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "alphabet.h"
 #include "seq-reader-from-fasta.h"
 
 typedef struct seq_reader_from_fasta {
@@ -24,6 +25,7 @@ typedef struct seq_reader_from_fasta {
   size_t sequence_header_len; // Includes trailing '\0'
   size_t sequence_buffer_len;
   FILE *fasta_file;
+  char *alphabet;
 } SEQ_READER_FROM_FASTA_T;
 
 // Forward declarations
@@ -60,6 +62,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(const char *filename) {
   strncpy(fasta_reader->filename, filename, filename_len);
   fasta_reader->sequence_header = NULL;
   fasta_reader->sequence_header_len = 0;
+  fasta_reader->alphabet = get_alphabet(TRUE /* include ambiguity codes */);
   if (
     open_file(
       filename, 
@@ -359,6 +362,22 @@ BOOLEAN_T get_next_data_block_from_seq_reader_from_fasta(
     else {
       // Fill in another character in the block
       raw_seq[num_read] = toupper(c);
+      // Check that character is legal in alphabet. 
+      // If not, replace with wild card character.
+      if (!char_in_string(fasta_reader->alphabet, raw_seq[num_read])) {
+        ALPH_T alphabet_type = which_alphabet();
+        char wild_card = (alphabet_type ==  PROTEIN_ALPH ? ANY_AMINO : ANY_BASE);
+        raw_seq[num_read] = wild_card;
+	      fprintf(
+          stderr, 
+          "Warning: %c is not a valid character in alphabet %s.\n"
+          "         Converting %c to %c.\n",
+		      c,
+          fasta_reader->alphabet,
+		      c,
+          raw_seq[num_read]
+        );
+      }
       ++num_read;
       if (num_read == block_size) {
         // block is full
