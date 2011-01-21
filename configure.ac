@@ -170,6 +170,7 @@ AC_ARG_ENABLE(
     [  --enable-debug           Produce an executable with debugging symbols. Default is disabled.],
     [if test "$enableval" = "yes"; then
         DEBUG_FLAGS="$ac_cc_debug";
+	ac_cc_opt="-O0";
      fi],
     [DEBUG_FLAGS=""])
 
