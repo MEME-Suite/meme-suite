@@ -1053,7 +1053,6 @@ void rsc_get_scores(int argc, char *argv[]) {
 	rsc_result_t** rsr;
 	rsc_result_t* result;
 	rsc_rank_t** rankings;
-	double highest_score = 0; //We use this to make sure that a pwm has scored on at least 1 seq.
 
 
 	seq_num = get_num_strings(seq_ids); //number of sequences
@@ -1061,8 +1060,9 @@ void rsc_get_scores(int argc, char *argv[]) {
 	rsr = malloc(sizeof(rsc_result_t*)*motifs.num);
 
 	for(i=0;i<motifs.num;i++) {
+		double highest_score = 0; //We use this to make sure that a pwm has scored on at least 1 seq.
 
-	  //fprintf(stderr, "\rDoing rank scoring %i of %i motifs...", i+1, motifs.num);
+	//fprintf(stdout, "Doing rank scoring %i of %i motifs...\n", i+1, motifs.num);
 
 
 
@@ -1080,11 +1080,11 @@ void rsc_get_scores(int argc, char *argv[]) {
 		//Try shuffling here.
 		shuffle((void**)rankings, seq_num);
 
-		///Debugging code.
-		if (args.verbose >= HIGHER_VERBOSE) {
-			fprintf(stderr, "\n");
+		///*Debugging code.
+		if (args.verbose > HIGHER_VERBOSE) {
+			fprintf(stdout, "\n");
 			for (j=0; j < seq_num; j++) {
-				fprintf(stdout, "M: %s - Rankings[%i] -\tpwm: %.8f\tprank: %i\tf: %.8f\tfrank: %i\n", motifs.motifs[i].id, j,
+				fprintf(stdout, "M1: %s - Rankings[%i] -\tpwm: %.8f\tprank: %i\tf: %.8f\tfrank: %i\n", motifs.motifs[i*2].id, j,
 						rankings[j]->pwm_score, rankings[j]->pwm_rank,
 						rankings[j]->f_score, rankings[j]->f_rank);
 			}
@@ -1106,9 +1106,9 @@ void rsc_get_scores(int argc, char *argv[]) {
 
 		///Debugging code.
 		if (args.verbose > HIGHER_VERBOSE) {
-			fprintf(stderr, "\n");
+			fprintf(stdout, "\n");
 			for (j=0; j < seq_num; j++) {
-				fprintf(stdout, "M: %s - Seq: %s Rankings[%i] -\tpwm: %.8f\tprank: %i\tf: %.8f\tfrank: %i\n", motifs.motifs[i].id, get_nth_string(j,seq_ids), j,
+				fprintf(stdout, "M2: %s - Seq: %s Rankings[%i] -\tpwm: %.8f\tprank: %i\tf: %.8f\tfrank: %i\n", motifs.motifs[i*2].id, get_nth_string(j,seq_ids), j,
 						rankings[j]->pwm_score, rankings[j]->pwm_rank,
 						rankings[j]->f_score, rankings[j]->f_rank);
 			}
@@ -1129,7 +1129,8 @@ void rsc_get_scores(int argc, char *argv[]) {
 			}
 		} else {
 			//If no sequence has scored at all, then we give a null result.
-            init_result (NULL, &motifs.motifs[i], seq_num, 1, 1, 1, -1);
+			// Bugfix, rsr[i] was not assigned the null result.
+            rsr[i] = init_result (NULL, &motifs.motifs[i], seq_num, 1, 1, 1, -1);
 		}
 
 		//Free up some space - TODO: Move this into a more appropriate place
@@ -1552,7 +1553,7 @@ rsc_result_t* rsc_do_fisher_test(rsc_rank_t** rankings, int motif_index) {
 		lowest_pval = pboth;
         init_result (lowest_motif_result, &motifs.motifs[motif_index*2], i+1, pboth, pboth, pboth, -1);
 		if (args.verbose >= HIGH_VERBOSE) {
-			fprintf(stderr, "M: %s Threshold: %i a: %i b: %i c: %i d: %i Ptwo: %g P-left: %g P-right: %g P-this %g\n",
+			fprintf(stdout, "M3: %s Threshold: %i a: %i b: %i c: %i d: %i Ptwo: %g P-left: %g P-right: %g P-this %g\n",
 					motifs.motifs[motif_index*2].id, i, a,b,c,d, pboth, pleft, pright, p);
 		}
 	} else {
