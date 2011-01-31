@@ -58,6 +58,10 @@ use strict;
 use lib qw(@PERLLIBDIR@);
 use Globals;
 
+my $argfile;
+open($argfile, '>', "/tmp/args.txt") or die $!;
+print $argfile join("\n", @ARGV);
+close $argfile;
 ####################################################################
 # basic setup
 ####################################################################
@@ -161,29 +165,29 @@ my %arguments = (
 #  "PSP" =>  [$pspargs, "FIXME: not used in this version"],
   "TOMTOMMEME" => [$tomtomargs.$tomtommemedir,
             "tomtom", ["tomtom.html", "tomtom.txt", "tomtom.xml"],
-	    $tomtommemedir,
+            $tomtommemedir,
             "Motifs from |MOTIFDBNAMES|"." that match motifs ".
             "MEME discovers."],
   "AMA" =>  [$amaargs,
             "ama",
             ["", "ama.txt", "ama.xml"],
             $amadir,
-	    "Estimated binding affinity of each MEME motif to each input sequence."],
+            "Estimated binding affinity of each MEME motif to each input sequence."],
   "AME" =>  [$ameargs,
             "ame", ["ame.html", "ame.txt", ""],
             $amedir,
             '|MOTIFDBNAMES|'." motifs enriched in the trimmed (central $CMAX".
-	    "bp) input sequences."],
+            "bp) input sequences."],
 #  "SPAMO" => [$spamoargs, "FIXME: not used in this version"],
   "TOMTOMDREME" => [$tomtomargs.$tomtomdremedir,
             "tomtom", ["tomtom.html", "tomtom.txt", "tomtom.xml"],
-	    $tomtomdremedir,
+            $tomtomdremedir,
             "Motifs from |MOTIFDBNAMES|"." that match motifs ".
              "DREME discovers."],
   "DREME" => [$dremeargs,
            "dreme", ["", "dreme.txt", ""], $dremedir,
-	   "Motifs discovered in the trimmed (central $CMAX".
-	   "bp) input sequences.",
+           "Motifs discovered in the trimmed (central $CMAX".
+           "bp) input sequences.",
            undef, "dreme.txt"],
   "MEMEMAST"  => [$mastargs." -oc $mememastdir",
            "mast", ["mast.html", "mast.txt", "mast.xml"], $mememastdir,
@@ -229,6 +233,7 @@ print HTMLFILE $htmlstartlist;
 ####################################################################
 
 my $args = join(' ', @ARGV);
+
 # harvest any values defined in the command line in ":" variables
 # and store each as |<name>| to allow referencing in backend command lines
 # delete the part of the command line after <name>: in case we need to
@@ -257,12 +262,12 @@ while ($args =~ /\s*?(\S+?):(.+?)(\s+<|\s*$)/) {
 my $argsleft = $args;
 $argsleft =~ s/\s+$//; # should be no white space at end but make sure
 &end_runs(\*HTMLFILE, $htmlstartind, $htmlreport, $htmlendind,$htmlreportinputs,
-		      $htmlreportcommands, 1)
+                      $htmlreportcommands, 1)
    unless $argsleft =~ /<END>$/; # must end with <END>
 while ($argsleft ne "<END>") {
     my $name;
     die "malformed argument string: `$args'"
-	unless ($argsleft =~ /^(\s*?)<(\S+?)>(.*?)</);
+        unless ($argsleft =~ /^(\s*?)<(\S+?)>(.*?)</);
     my $name = $2;
     my $prefix = $1."<".$2.">";
 
@@ -275,13 +280,13 @@ while ($argsleft ne "<END>") {
       next;
     }
     die "arguments for $2 defined more than once"
-	if exists($variables{$name});
+        if exists($variables{$name});
     my $value = $3;
     if (exists($arguments{$name})) {
-	$_ = ($arguments{$name});
-	my $oldarg = \$$_[0];
-	$$oldarg = $$oldarg.$value;
-	$args_log .= '<'.$name.'> '.$$_[0]." ";
+        $_ = ($arguments{$name});
+        my $oldarg = \$$_[0];
+        $$oldarg = $$oldarg.$value;
+        $args_log .= '<'.$name.'> '.$$_[0]." ";
     } else {
         print HTMLFILE "No predefined command line for `$name'<br>\n";
         &end_runs (\*HTMLFILE, $htmlstartind, $htmlreport, $htmlendind,$htmlreportinputs,
@@ -352,10 +357,10 @@ if ($Ncentered > $MAXMEMESEQS) {
         "seqs-sampled"));
     $final_seqs = "seqs-sampled";
     $htmlreportinputs .= &report_job (
-	"fasta-subsample (used)", ["seqs-sampled","",""], "",
+        "fasta-subsample (used)", ["seqs-sampled","",""], "",
         "a random sample of $MAXMEMESEQS of the centered sequences, used by MEME", $lowercase);
     $htmlreportinputs .= &report_job (
-	"fasta-subsample (discarded)", ["seqs-discarded","",""], "",
+        "fasta-subsample (discarded)", ["seqs-discarded","",""], "",
         "the centered sequences omitted from the sample used by MEME", $lowercase);
 } else {
     $variables{'|SAMPLEDTEXT|'} = "";
@@ -380,12 +385,12 @@ foreach my $tag (@commands) {
     &substitute ($oldcomment, \%variables);
     next;
     while ($$oldarg =~ /(\|\w+?\|)/) {
-	my $name = $1;
-	die "$name doesn't exist in `$$oldarg' or `$$oldcomment'" unless exists $variables{$name};
-	my $name_search = $name;
-	# change all "|" to escaped "\|" so as not to confuse regex search
-	$name_search =~ s/\|/\\\|/g;
-	$$oldarg =~ s/$name_search/$variables{$name}/;
+        my $name = $1;
+        die "$name doesn't exist in `$$oldarg' or `$$oldcomment'" unless exists $variables{$name};
+        my $name_search = $name;
+        # change all "|" to escaped "\|" so as not to confuse regex search
+        $name_search =~ s/\|/\\\|/g;
+        $$oldarg =~ s/$name_search/$variables{$name}/;
     }
 }
 
@@ -416,7 +421,8 @@ foreach my $command (@commands) {
 print HTMLFILE $htmlendlist; # close the list used for command line reporting
 # log the run and finish the html
 &end_runs (\*HTMLFILE, $htmlstartind, $htmlreport, $htmlendind,$htmlreportinputs,
-	  $htmlreportcommands, 0);
+          $htmlreportcommands, 0);
+
 
 ################################################################################
 #                       Subroutines                                            #
@@ -543,7 +549,7 @@ sub set_db_names {
     my @db_no_paths = split (/, /, $databases);
     my $dbs_with_paths = "";
     for (my $i = 0; $i < @db_no_paths; $i++) {
-    	$dbs_with_paths .= $path."/".$db_no_paths[$i]." ";
+            $dbs_with_paths .= $path."/".$db_no_paths[$i]." ";
     }
     chop ($dbs_with_paths); # cut trailing space
     my $databasereport = $databases;
@@ -569,9 +575,9 @@ sub set_db_names {
 #       report_and_run
 #
 #       run a job as specified un an entry in %arguments and return the
-#	output and command line reports
+#        output and command line reports
 #    arguments (all string unless otherwise specified):
-#	 $level:      if defined, the number of indents for 1st table element
+#         $level:      if defined, the number of indents for 1st table element
 #        $bindir:     directory containing executables
 #        $args:       command line arguments
 #        $program:    program name (executable's name)
@@ -587,12 +593,25 @@ sub set_db_names {
 sub report_and_run {
     my ($level, $bindir, $args, $program, $outputs, $outputdir, $comment, $newstdin,
        $newstdout) = @_;
+      my $errorfile = $outputdir . "_stderr.txt";
+      my $cmd = "";
+      my $report = "";
+      eval {
+      $cmd = &command_list (&run_job ($bindir, $program." ".$args, $newstdin, $newstdout, $errorfile),
+                 $program, $outputs, $outputdir, $comment);
+      };
+      if ($@) {
+        $cmd = $@;
+      }
+      eval {
+      $report = &report_job ($program, $outputs, $outputdir, $comment, undef, $level);
+      };
+      if ($@) {
+        $report = $@;
+      }
 
-     return (
-           	 &command_list (&run_job ($bindir, $program." ".$args, $newstdin, $newstdout),
-                 $program, $outputs, $outputdir, $comment),
-		 &report_job ($program, $outputs, $outputdir, $comment, undef,
-		   $level));
+
+     return ($cmd, $report);             
 }
 
 ################################################################################
@@ -604,7 +623,7 @@ sub report_and_run {
 #       STDOUT before completion; if a path should be appeneded to
 #       the command or files, do that before calling run_job
 #    arguments:
-#	 $bindir: directory containing the binary; if empty or undef add no path
+#         $bindir: directory containing the binary; if empty or undef add no path
 #        $commandline: command to execute with arguments
 #        $stdin: alternative to standard input
 #        $stdout: alternative to standard output
@@ -615,7 +634,7 @@ sub report_and_run {
 #
 ################################################################################
 sub run_job {
-  my($bindir, $commandline, $stdin, $stdout) = @_;
+  my($bindir, $commandline, $stdin, $stdout, $stderr) = @_;
   $_ = ($bindir?$bindir."/":"").$commandline;
   my @run_options = split;
   # hints from http://perldoc.perl.org/functions/open.html
@@ -629,21 +648,26 @@ sub run_job {
       open OLDOUT, ">&STDOUT"     or die "Can't dup STDOUT: $!";
       open STDOUT, '>', $stdout or die "Can't redirect STDOUT: $!";
   }
+  if ($stderr) {
+      open OLDERR, ">&STDERR"     or die "Can't dup STDERR: $!";
+      open STDERR, '>', $stderr or die "Can't redirect STDERR: $!";
+  }
   # hints from http://perldoc.perl.org/functions/system.html and
   # http://stackoverflow.com/questions/1348639/how-can-i-reinitialize-perls-stdin-stdout-stderr
   system(@run_options);
   if ($? == -1) {
-    print STDERR "failed to execute: $!\n";
+    print STDERR "Failed to execute command '$commandline': $!\n";
   }
   elsif ($? & 127) {
-  printf STDERR "child died with signal %d, %s coredump\n",
+  printf STDERR "Process executing command '$commandline' died with signal %d, %s coredump.\n",
     ($? & 127), ($? & 128) ? 'with' : 'without';
   }
-  else {
-    printf STDERR "child exited with value %d\n", $? >> 8;
+  elsif ($? != 0) {
+    printf STDERR "Process executing command '$commandline' exited with value %d indicating failure.\n", $? >> 8;
   }
-  open STDIN, "<&OLDIN" or die "Can't redirect STDIN: $!" if ($stdin);
-  open STDOUT, ">&OLDOUT" or die "Can't dup \$oldout: $!" if ($stdout);
+  open STDIN, "<&OLDIN" or die "Can't reset STDIN: $!" if ($stdin);
+  open STDOUT, ">&OLDOUT" or die "Can't reset STDOUT: $!" if ($stdout);
+  open STDERR, ">&OLDERR" or die "Can't reset STDERR: $!" if ($stderr);
   return $commandline . ($stdin ? " < $stdin" : "") . ($stdout ? " > $stdout" : "");
 }
 
@@ -660,7 +684,7 @@ sub run_job {
 #    arguments:
 #        $command: use to identify output file(s)
 #            if undefined leave blank
-#	     if "input" replace "output" by "input" in file description
+#             if "input" replace "output" by "input" in file description
 #        $outputs: array of file names for outputs: report
 #            each only if the file exists
 #        -   if name is of form <file>.<format> report as
@@ -671,7 +695,7 @@ sub run_job {
 #        $outputdir: if defined, add to front of each output file
 #            assumes no path separator ends the given name
 #        $comment: if defined, add to end of output line
-#	 $lowercase: if defined, don't change case of $command
+#         $lowercase: if defined, don't change case of $command
 #        $level: if defined and > 0, indent by 2 * nonbreaking spaces
 #    returns:
 #        string containing HTML to report output files
@@ -686,6 +710,12 @@ sub report_job {
       $lowercase,
       $level
       ) = @_;
+    my $errorfile = $outputdir."_stderr.txt";
+    if ($outputdir) {
+      $outputdir = $outputdir."/"; # add path separator
+    } else { # make sure it's empty string, not undefined
+      $outputdir = "";
+    }
     my $commandwidth = 225;
     my $filewidth = 150;
     my $indent = $level && $level > 0 ? '&nbsp;' x ($level*4) : "";
@@ -694,62 +724,33 @@ sub report_job {
     (defined($command)?  # if command contains "input" don't call it output ##
        ($command =~ /input/?
               $command:
-              ($lowercase?$command:uc($command))." output"):"").":</td>";
-    if ($outputdir) {
-        $outputdir = $outputdir."/"; # add path separator
-    } else { # make sure it's empty string, not undefined
-        $outputdir = "";
+              ($lowercase?$command:uc($command))." output"):"").":";
+    if (-s $errorfile) {
+      $outputstring .= "<br />".$indent."<a href=\"$errorfile\">(Errors Occurred)</a>";
     }
-    my $emptyseen = 0;
+
+    $outputstring .= "</td>";
     foreach my $filespec (@$outputs) {
-        my $format = $filespec;
-        # only report nonempty outputs, but leave space for the empty ones
-        $outputstring .= "<td width=\"FIXWIDTH\">" unless $emptyseen;
-        # if $filespec is empty or undefined don't add the path
-	if ($filespec) {
-           $filespec = $outputdir."$filespec" ; # add the path if any
-           if (-s $filespec) {
-	      my $totalwidth = &fixwidth($emptyseen, $filewidth);
-	      if ($emptyseen) { # finish off the empty cells, start full one
-                 $outputstring .= "</td>\n<td width=\"$filewidth\">";
-	      }
-	      $outputstring =~ s/FIXWIDTH/$totalwidth/;
-	      $outputstring .= "";
-              if ($format =~ /^([\w-.]+)\.([\w-]+)$/) {
-                  $format = uc $2;
-                  $format = "plain text" if $format eq "TXT";
-              }
-              $outputstring .= "<a href=\'$filespec\'>$format</a>";
-              $outputstring .= "</td>";
-	      $emptyseen = 0;
-           } else { # although specified output doesn't exist: empty cell
-	     $emptyseen++;
-	   }
-	} else  { # no output specified: empty cell
-	     $emptyseen++;
-	}
-    }
-    
-    if ($emptyseen) {
-      # patch this in here because an empty string at the end of outputs can
-      # be missed by the foreach loop
-      $outputstring .= "<td width=\"FIXWIDTH\">" unless $outputstring =~ /FIXWIDTH/;
-      my $totalwidth = &fixwidth($emptyseen, $filewidth);
-      $outputstring =~ s/FIXWIDTH/$totalwidth/;
+      my $format = $filespec;
+      # only report nonempty outputs, but leave space for the empty ones
+      $outputstring .= "<td width=\"$filewidth\">";
+      # if $filespec is empty or undefined don't add the path
+      if ($filespec) {
+        $filespec = $outputdir."$filespec" ; # add the path if any
+        if (-s $filespec) {
+          if ($format =~ /^([\w-.]+)\.([\w-]+)$/) {
+            $format = uc $2;
+            $format = "plain text" if $format eq "TXT";
+          }
+          $outputstring .= "<a href=\'$filespec\'>$format</a>";
+        }
+      }
       $outputstring .= "</td>";
     }
     $outputstring .= "<td>$comment</td>" if ($comment);
     $outputstring .= "</tr>\n";
     return $outputstring;
 }
-
-sub fixwidth {
-    my ($emptyseen, $width) = @_;
-    return $width if $emptyseen < 1;
-    # for each veritical line we lose, we lose its width + 1 px padding either side
-    return $width * $emptyseen + ($emptyseen - 1)*3;
-}
-
 
 ################################################################################
 #
@@ -768,25 +769,25 @@ sub create_HTML_header {
 <title>MEME ChIP Output</title>
 <style type="text/css">
 table {
-	border-width: 1px;
-	border-spacing: 2px;
-	border-style: outset;
-	border-color: gray;
-	border-collapse: collapse;
+        border-width: 1px;
+        border-spacing: 2px;
+        border-style: outset;
+        border-color: gray;
+        border-collapse: collapse;
 }
 table th {
-	border-width: 1px;
-	padding: 1px;
-	border-style: inset;
-	border-color: gray;
-	-moz-border-radius: 0px 0px 0px 0px;
+        border-width: 1px;
+        padding: 1px;
+        border-style: inset;
+        border-color: gray;
+        -moz-border-radius: 0px 0px 0px 0px;
 }
 table td {
-	border-width: 1px;
-	padding: 1px;
-	border-style: inset;
-	border-color: gray;
-	-moz-border-radius: 0px 0px 0px 0px;
+        border-width: 1px;
+        padding: 1px;
+        border-style: inset;
+        border-color: gray;
+        -moz-border-radius: 0px 0px 0px 0px;
 }
 </style>
 </head>
@@ -861,7 +862,7 @@ sub end_runs {
        $htmlstartlist ."\n<table>\n". $htmlreportinputs . "</table>\n" . $htmlendlist;
 
     print $htmlfile "<h2>Commands</h2>\n".
-    	  $htmlstartlist."\n".
+              $htmlstartlist."\n".
           $htmlreportcommands.$endcommandlist."\n".$htmlendlist;
 
     &finish_html (\*HTMLFILE);
@@ -873,7 +874,7 @@ sub end_runs {
 #       command_list
 #
 #       put a command line into a HTML  code format, with
-#	any redirects sanitised
+#        any redirects sanitised
 #    arguments:
 #       $command: string to turn into HTML
 #    returns:
