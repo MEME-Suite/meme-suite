@@ -631,8 +631,17 @@ sub run_job {
   }
   # hints from http://perldoc.perl.org/functions/system.html and
   # http://stackoverflow.com/questions/1348639/how-can-i-reinitialize-perls-stdin-stdout-stderr
-  system(@run_options) == 0 or die "running `$commandline' ".defined($stdin) ? "< $stdin":"".
-    defined($stdout)?" > $stdout":""."' failed: $!";
+  system(@run_options);
+  if ($? == -1) {
+    print STDERR "failed to execute: $!\n";
+  }
+  elsif ($? & 127) {
+  printf STDERR "child died with signal %d, %s coredump\n",
+    ($? & 127), ($? & 128) ? 'with' : 'without';
+  }
+  else {
+    printf STDERR "child exited with value %d\n", $? >> 8;
+  }
   open STDIN, "<&OLDIN" or die "Can't redirect STDIN: $!" if ($stdin);
   open STDOUT, ">&OLDOUT" or die "Can't dup \$oldout: $!" if ($stdout);
   return $commandline . ($stdin ? " < $stdin" : "") . ($stdout ? " > $stdout" : "");
