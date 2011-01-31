@@ -351,9 +351,9 @@ sub check_params {
   $args = " <MEME> |MEMESEQUENCES| -sf $datafile_name -$alphabet $options".
       " <|UP|> ".
       " <TOMTOMMEME> -min-overlap 5 -dist pearson -evalue -thresh 0.1 -no-ssc ".
-      "|MEMEDIR|/meme.html |MOTIFDB|".
-      " <MEMEMAST> |MEMEDIR|/meme.html sequences -ev |NSEQS|".
-      " <AMA> --sdbg 0 |MEMEDIR|/meme.html sequences".
+      "|MEMEDIR|/meme.txt |MOTIFDB|".
+      " <MEMEMAST> |MEMEDIR|/meme.txt sequences -ev |NSEQS|".
+      " <AMA> --sdbg 0 |MEMEDIR|/meme.txt sequences".
       " <|DOWN|>".
       " <DREME> -p |DREMESEQUENCES|".
       " <|UP|> ".
