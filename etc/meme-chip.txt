@@ -58,10 +58,6 @@ use strict;
 use lib qw(@PERLLIBDIR@);
 use Globals;
 
-my $argfile;
-open($argfile, '>', "/tmp/args.txt") or die $!;
-print $argfile join("\n", @ARGV);
-close $argfile;
 ####################################################################
 # basic setup
 ####################################################################
