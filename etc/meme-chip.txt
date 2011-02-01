@@ -596,15 +596,16 @@ sub report_and_run {
       my $errorfile = $outputdir . "_stderr.txt";
       my $cmd = "";
       my $report = "";
+      my $status = 0;
       eval {
-      $cmd = &command_list (&run_job ($bindir, $program." ".$args, $newstdin, $newstdout, $errorfile),
-                 $program, $outputs, $outputdir, $comment);
+        $cmd = &command_list (&run_job ($bindir, $program." ".$args, $newstdin, $newstdout, $errorfile, \$status),
+                   $program, $outputs, $outputdir, $comment);
       };
       if ($@) {
         $cmd = $@;
       }
       eval {
-      $report = &report_job ($program, $outputs, $outputdir, $comment, undef, $level);
+        $report = &report_job ($program, $outputs, $outputdir, $comment, undef, $level, $status);
       };
       if ($@) {
         $report = $@;
@@ -634,7 +635,7 @@ sub report_and_run {
 #
 ################################################################################
 sub run_job {
-  my($bindir, $commandline, $stdin, $stdout, $stderr) = @_;
+  my($bindir, $commandline, $stdin, $stdout, $stderr, $status_ref) = @_;
   $_ = ($bindir?$bindir."/":"").$commandline;
   my @run_options = split;
   # hints from http://perldoc.perl.org/functions/open.html
@@ -655,6 +656,9 @@ sub run_job {
   # hints from http://perldoc.perl.org/functions/system.html and
   # http://stackoverflow.com/questions/1348639/how-can-i-reinitialize-perls-stdin-stdout-stderr
   system(@run_options);
+  if (defined $status_ref) {
+    $$status_ref = $?;
+  }
   if ($? == -1) {
     print STDERR "Failed to execute command '$commandline': $!\n";
   }
@@ -708,7 +712,8 @@ sub report_job {
       $outputdir,
       $comment,
       $lowercase,
-      $level
+      $level,
+      $status
       ) = @_;
     my $errorfile = $outputdir."_stderr.txt";
     if ($outputdir) {
@@ -726,7 +731,13 @@ sub report_job {
               $command:
               ($lowercase?$command:uc($command))." output"):"").":";
     if (-s $errorfile) {
-      $outputstring .= "<br />".$indent."<a href=\"$errorfile\">(Errors Occurred)</a>";
+      $outputstring .= "<br />".$indent."(<a href=\"$errorfile\">";
+      if ($status) {
+        $outputstring .= "Errors Occurred";
+      } else {
+        $outputstring .= "Warnings";
+      }
+      $outputstring .= "</a>)";
     }
 
     $outputstring .= "</td>";
